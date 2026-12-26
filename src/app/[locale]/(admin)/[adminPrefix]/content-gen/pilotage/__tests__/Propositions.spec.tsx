@@ -5,10 +5,21 @@ vi.mock("@/server/actions/content-gen/pilotage-corrections-indexation", () => ({
   validerCorrectionIndexation: vi.fn(),
   ecarterCorrectionIndexation: vi.fn(),
 }));
+vi.mock("@/server/actions/content-gen/pilotage-explorees", () => ({
+  arreterEssaiExplorees: vi.fn(),
+  demarrerEssaiExplorees: vi.fn(),
+  ecarterExploree: vi.fn(),
+  fusionnerExploree: vi.fn(),
+  marquerExploreeEnrichie: vi.fn(),
+  reecrireExploree: vi.fn(),
+}));
 vi.mock("@/server/actions/content-gen/pilotage-decider", () => ({
   validerPropositionSeo: async () => {},
   refuserPropositionSeo: async () => {},
   annulerEnMesureSeo: async () => {},
+}));
+vi.mock("@/server/actions/content-gen/pilotage-concurrents", () => ({
+  enregistrerConcurrentsSeo: async () => {},
 }));
 vi.mock("@/server/actions/content-gen/pilotage-ia-generative", () => ({
   deposerIaGenerative: async () => {},
@@ -98,16 +109,45 @@ describe("onglets Propositions et En mesure", () => {
         lignes={[
           {
             id: "m1",
+            titre: null,
             page: "/fr/blog/x",
             champ: "metaDescription",
             etat: "appliquee",
             appliqueeLe: "2026-12-01",
             echeance: "2026-12-29",
+            annulable: true,
+            recette: null,
+            verdict: null,
           },
         ]}
       />,
     );
     for (const t of ["01/12/2026", "29/12/2026", "Annuler"]) expect(h).toContain(t);
+  });
+
+  it("En mesure : la recette réellement écrite a un libellé, sans « Annuler » si non annulable", () => {
+    const h = renderToStaticMarkup(
+      <EnMesure
+        lignes={[
+          {
+            id: "m2",
+            titre: null,
+            page: "/fr/blog/y",
+            champ: "metaDescription",
+            etat: "mesuree",
+            appliqueeLe: "2026-12-01",
+            echeance: "2026-12-29",
+            annulable: false,
+            recette: "titre_meta",
+            verdict: "perturbe",
+          },
+        ]}
+      />,
+    );
+    expect(h).toContain("Réécriture du titre ou de la description");
+    expect(h).not.toContain("titre_meta");
+    expect(h).not.toContain(">perturbe<");
+    expect(h).not.toContain("Annuler");
   });
 });
 

@@ -629,8 +629,8 @@ export const FICHES_BRIQUES: ReadonlyArray<FicheBrique> = [
         icone: "t-pen",
       },
       {
-        titre: "Un interlocuteur identifié",
-        texte: "Un point de contact, de la conception à l’exploitation.",
+        titre: "Un suivi dans la durée",
+        texte: "Une équipe à vos côtés, de la conception à la mise en service.",
         public: "Tous",
         icone: "t-people",
       },
@@ -731,3 +731,34 @@ export const FAQ_TECHNO: ReadonlyArray<{ q: string; r: string }> = [
     r: "Next.js, Laravel, Django, Rails, FastAPI, Node.js pour le backend. OpenAI, Anthropic, Mistral pour les LLMs. Pinecone, pgvector pour les bases vectorielles. Make, n8n pour le no-code. On s'adapte à votre stack existante.",
   },
 ];
+
+/** FAQ de `par-fonction` : visible ET déclarée (FAQPage, émis par `Faq`), jamais l'un sans l'autre. Aucun prix. */
+export const FAQ_FONCTION: ReadonlyArray<QuestionFaq> = [
+  {
+    q: "Par quelle fonction commencer la mise en place de l’IA ?",
+    r: "Commencez par la fonction où la même tâche revient le plus souvent. Au service client, c’est souvent le tri des mails. Dans l’administratif, c’est souvent la saisie des factures. Vous hésitez entre plusieurs fonctions ? La Journée IA chiffre le gain de chaque tâche et classe vos priorités. Son rapport recommande l’ordre à suivre.",
+  },
+  {
+    q: "Faut-il traiter toutes les fonctions de l’entreprise ?",
+    r: "Non, une seule fonction suffit pour démarrer. Vous pouvez même commencer par une seule tâche, celle qui pèse le plus sur vos équipes. Vous jugez ensuite sur du concret, avec vos propres dossiers. Les autres fonctions viennent plus tard, si vous le décidez. Le devis écrit précise les tâches retenues : rien n’est ajouté sans votre accord.",
+  },
+  {
+    q: "Qui s’occupe du projet, dans mon entreprise et chez Axion-IA.com ?",
+    r: "L’équipe d’Axion-IA.com suit votre dossier, du premier échange à la mise en place. Elle relie l’IA à vos outils et règle son fonctionnement avec vous. De votre côté, il faut une personne qui connaît bien la tâche à confier à l’IA. Elle montre comment le travail se fait aujourd’hui, puis relit les premiers résultats. Aucune équipe technique n’est nécessaire.",
+  },
+  {
+    q: "Combien coûte la mise en place de l’IA dans une fonction ?",
+    r: "La mise en place est sur devis, après un échange. Le montant dépend des tâches confiées à l’IA, des outils à relier et du volume à traiter. Le premier pas est un échange gratuit et sans engagement : vous décrivez votre besoin, nous vous disons ce qui est possible. Vous recevez ensuite un devis écrit, et vous décidez.",
+  },
+  {
+    q: "Que deviennent mes outils actuels ?",
+    r: "Vous les gardez. L’IA se relie aux outils que vous utilisez déjà : messagerie, tableur, logiciel de gestion ou CRM. Vos équipes conservent leurs habitudes. La compatibilité avec vos logiciels est vérifiée avant le devis. Si l’un d’eux ne se relie pas directement, une autre voie est étudiée, comme l’échange de fichiers.",
+  },
+];
+
+/** H2 de la FAQ de `par-fonction`. */
+export const H2_FAQ_FONCTION = {
+  avant: "Vos ",
+  accent: "questions",
+  apres: " avant de commencer",
+} as const;

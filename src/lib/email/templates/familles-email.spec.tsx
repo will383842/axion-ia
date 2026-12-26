@@ -31,6 +31,7 @@
  */
 
 import { texteAvenantExemple } from "@/server/email/apercu/payloads-exemple";
+import { famille2027 } from "../v2027/familles";
 import { SITE_URL } from "@/lib/site-url";
 import { describe, it, expect } from "vitest";
 import { renderEmailTemplate, EMAIL_TEMPLATE_NAMES, familleDuHtml } from "./index";
@@ -40,6 +41,7 @@ import { EMAIL_LEGAL } from "../legal-footer";
 import { GROUPES, PREHEADER_DEPUIS_TEXTE_LIBRE } from "./__tests__/cliquets";
 import {
   corpsParagraphes,
+  ouvertureParagraphes,
   fautePreEnTete,
   lignesSalutationIsolee,
 } from "./__tests__/regles-chassis";
@@ -69,6 +71,9 @@ const PAYLOAD_APPEL: Record<string, unknown> = {
 };
 
 const PAYLOAD: Record<string, unknown> = {
+  // Changement de session (L5d) : le rendu refuse de partir sans « cas » connu.
+  cas: "modification",
+  changements: ["dates"],
   // `apporteur-avenant-appel-enregistre` : la copie de l'avenant accepté (le rendu échoue sans elle).
   texteAvenant: texteAvenantExemple(),
   // E-mail 1 de changement de compte : exige https, l'hôte du site et le chemin de demande.
@@ -426,7 +431,10 @@ describe("Référentiel e-mail — régime de famille (§2.5, §5.1, §5.4)", ()
       // 2026-09-29 (Will) : plus de variante tutoyée — tous les gabarits
       // vouvoient, tunnel apporteur compris.
       const soupape = /Répondez simplement à cet e-mail/;
-      if (regime.soupapeReponse) {
+      // S11 : une alerte interne (à l'équipe) ne demande pas de répondre.
+      if (famille2027(name) === "alertes") {
+        expect(html, `${name} : alerte interne sans soupape de réponse`).not.toMatch(soupape);
+      } else if (regime.soupapeReponse) {
         expect(html, `${name} : soupape de réponse attendue en famille ${famille}`).toMatch(
           soupape,
         );
@@ -522,6 +530,8 @@ describe("Référentiel e-mail — première phrase optimisée pour les résumé
   for (const name of EMAIL_TEMPLATE_NAMES) {
     it(`${name} (fr) : aucune salutation isolée dans le corps, pré-en-tête sans salutation`, async () => {
       const { html } = await renderEmailTemplate(name, "fr", payloadDe(name));
+      // Le bloc ouverture n'a aucune dette : une salutation seule y est toujours refusée.
+      expect(lignesSalutationIsolee(ouvertureParagraphes(html)), `${name} : ouverture`).toEqual([]);
       const isolees = lignesSalutationIsolee(corpsParagraphes(html));
       if (!enDette.has(name)) {
         expect(

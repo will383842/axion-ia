@@ -1,0 +1,117 @@
+{
+  "id": "OC-39",
+  "requete_principale": "dicter une réception de marchandise",
+  "titre_question": "Comment dicter une réception de marchandise avec l'IA ?",
+  "meta_description": "Dicter une réception de marchandise avec l'IA : quantités, colis abîmés et stock notés, relus avant d'entrer dans le suivi. Exemple fictif.",
+  "reponse_directe": "L'IA permet de dicter une réception de marchandise les mains prises : après un geste pour démarrer, la phrase devient une ligne de suivi à relire. Axion-IA.com met en place cette dictée ; seul le texte que vous avez relu entre dans votre suivi.",
+  "definition": "Dicter une réception de marchandise consiste à énoncer à voix haute les produits livrés, leurs quantités et les colis abîmés, pour les inscrire dans un suivi.",
+  "intertitres": {
+    "gain": "Noter pendant que les mains travaillent",
+    "demonstration": "Une livraison, quatre lignes à relire",
+    "situation": "Le bout de papier disparu",
+    "moyen": "De la phrase à la ligne",
+    "conditions": "Ce que la dictée ne fait pas seule",
+    "validation": "Quand la ligne entre-t-elle au suivi ?",
+    "questions": "Vos questions sur la dictée en réserve"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA transcrit la phrase dictée, range chaque information dans la bonne colonne et signale les quantités à vérifier.",
+  "demonstration": {
+    "entree": [
+      "Jeudi 8 octobre, réserve. La dictée est lancée d'un appui.",
+      "« Reçu 12 kilos de poisson, 3 cagettes de tomates dont une abîmée, 5 sacs de farine. »",
+      "« Étagère des huiles : reste 2 bidons. » Commande notée pour la farine : 6 sacs."
+    ],
+    "traitement": [
+      "Chaque produit forme une ligne.",
+      "Un écart avec la commande notée est signalé.",
+      "Seule une ligne relue entre dans le suivi."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : lignes dictées à la réception du 8 octobre",
+      "colonnes": ["Produit", "Quantité", "Remarque", "État"],
+      "lignes": [
+        ["Poisson", "12 kg", "Aucune", "À relire"],
+        ["Tomates", "3 cagettes", "Une abîmée", "À relire"],
+        ["Farine", "5 sacs", "6 commandés", "À vérifier"],
+        ["Huile", "2 bidons", "Stock restant", "À relire"]
+      ]
+    },
+    "lecture": "Aucune ligne n'est encore au suivi. La farine montre un écart d'un sac avec la commande : on recompte, on corrige au besoin, puis on relit."
+  },
+  "prerequis": [
+    "Un téléphone ou un boîtier posé près de la zone de réception.",
+    "Une liste des produits courants avec leurs unités habituelles.",
+    "Un suivi existant, même un simple tableau partagé."
+  ],
+  "limites": [
+    "Dans un lieu très bruyant, la phrase peut être mal comprise : un essai sur place reste nécessaire.",
+    "Une livraison non dictée ne figure nulle part, comme un papier que personne n'a rempli.",
+    "La ligne dictée reprend ce qui est annoncé ; elle ne compte pas les colis à votre place."
+  ],
+  "questions_longues": [
+    {
+      "question": "La dictée comprend-elle les mots dans une cuisine bruyante ?",
+      "reponse": "La compréhension de la dictée dans une cuisine bruyante dépend du lieu et du matériel. Faites un essai aux heures chargées, avec vos vrais noms de produits. Si la qualité ne suit pas, déplacez le point de dictée vers la réserve ou parlez par phrases plus courtes."
+    },
+    {
+      "question": "Comment démarrer une dictée avec les mains prises ?",
+      "reponse": "Une dictée démarre par un geste volontaire, par exemple un appui sur un bouton ou sur l'écran. Choisissez le plus commode au poste, avec un boîtier fixé à hauteur si besoin. Sans ce geste, rien n'est capté ; la phrase dite, la dictée s'arrête."
+    },
+    {
+      "question": "Que faire d'une quantité mal comprise ?",
+      "reponse": "Une quantité mal comprise se corrige au moment de la relecture, avant que la ligne n'entre dans le suivi. Les valeurs inhabituelles ou différentes de la commande sont signalées. Recomptez les colis concernés, saisissez le bon chiffre, puis faites entrer la ligne dans le suivi."
+    },
+    {
+      "question": "Peut-on aussi dicter une panne de matériel ?",
+      "reponse": "Oui, un incident matériel se dicte comme une livraison : l'équipement, ce qui se passe et ce qui a été tenté. La phrase devient une ligne du suivi des incidents, à relire. Pour une panne qui bloque le service, appelez d'abord la personne qui peut agir."
+    },
+    {
+      "question": "Faut-il changer de logiciel de stock ?",
+      "reponse": "Changer de logiciel de stock n'est pas un point de départ : les lignes peuvent alimenter un tableau ou l'outil que vous utilisez, quand il le permet. La liaison se vérifie au début. À défaut, un fichier à reprendre chaque soir reste possible."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois lignes dictées fictives sur quatre ; la farine, à vérifier, est mise en couleur.",
+    "legende": "Données fictives : un sac de farine manque à la réception.",
+    "lignes": [
+      ["Poisson", "À relire"],
+      ["Tomates", "À relire"],
+      ["Farine", "À vérifier"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "La réception se dicte sur place et se relit avant d'être rangée",
+    "resume_court": "Réceptions, stocks et incidents matériels se dictent d'un geste, puis seul le texte relu entre dans le suivi.",
+    "ce_que_ca_change": "La livraison est notée au moment où elle arrive : un colis abîmé ou un sac manquant se voit à temps pour en parler au fournisseur.",
+    "ligne_des_comptes": "Achats de marchandises",
+    "situation_depart": "En cuisine, les mains sont prises. Quelqu'un note « poisson reçu, une cagette abîmée » sur un coin de papier. En fin de journée, le papier a disparu, et la réclamation au fournisseur ne peut plus s'appuyer sur rien de précis.",
+    "moyen": "D'un geste, vous lancez la dictée et annoncez produits, quantités, colis abîmés ou stock restant. La phrase devient des lignes rangées par colonne, avec les écarts signalés, puis relues avant d'entrer dans le suivi.",
+    "etapes": [
+      "Vous choisissez les suivis à alimenter",
+      "La dictée est réglée avec vos produits",
+      "L'équipe lance la dictée à la réception",
+      "Les lignes relues rejoignent le suivi"
+    ],
+    "validation_humaine": "Les lignes sont relues et corrigées ; seul le texte relu entre dans le suivi.",
+    "formation_associee": "Votre équipe apprend à dicter une livraison et à relire les lignes.",
+    "secteurs": [
+      "hôtellerie-restauration",
+      "bâtiment et travaux publics",
+      "artisan",
+      "transport",
+      "industrie"
+    ]
+  },
+  "a_verifier_droit": null
+}

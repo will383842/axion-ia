@@ -1,4 +1,4 @@
-// La case = la phrase de Williams, mot pour mot (version `obs-score-v1`). Égalité STRICTE du rendu.
+// La case = la phrase de Williams, mot pour mot (version `obs-score-v2`). Égalité STRICTE du rendu.
 
 import * as React from "react";
 import { describe, it, expect, vi } from "vitest";
@@ -11,12 +11,12 @@ vi.mock("@/server/actions/score-ia-pme/ajouter-a-l-observatoire", () => ({
 }));
 
 const PHRASE_DE_WILLIAMS =
-  "J'accepte que mes réponses, sans nom ni e-mail, rejoignent l'Observatoire de l'IA dans les PME d'Axion-IA. Je peux les retirer avec mon code.";
+  "J'accepte que mes réponses, sans nom ni e-mail, rejoignent l'Observatoire de l'IA dans les PME d'Axion-IA.com. Je peux les retirer avec mon code.";
 
 describe("case de consentement", () => {
-  it("la constante est exactement la phrase validée, version obs-score-v1", () => {
+  it("la constante est exactement la phrase validée, version obs-score-v2", () => {
     expect(TEXTE_CONSENTEMENT).toBe(PHRASE_DE_WILLIAMS);
-    expect(CONSENT_VERSION).toBe("obs-score-v1");
+    expect(CONSENT_VERSION).toBe("obs-score-v2");
   });
 
   it("le libellé rendu est strictement égal à la phrase, et la case n'est PAS cochée", () => {

@@ -5,6 +5,7 @@ import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027"
 import { BandeauNuit } from "@/components/pages-2027/socle/BandeauNuit";
 import { BoutonAppel } from "@/components/pages-2027/socle/BoutonAppel";
 import { Faq } from "@/components/pages-2027/socle/Faq";
+import { FaqRetrouvee } from "@/components/pages-2027/socle/FaqRetrouvee";
 import { FilAriane } from "@/components/pages-2027/socle/FilAriane";
 import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
 import { Section } from "@/components/pages-2027/socle/Section";
@@ -19,10 +20,36 @@ import {
   SURCOUCHE_FICHES,
 } from "./contenu-2027";
 import { preparerFiche } from "./fiche-donnees";
+import { faqRetrouveeFiche } from "./fiche-faq-retrouvee";
 import { Fleche, Icone, SpriteFormations } from "./Icone";
 import { grapheFiche2027 } from "./jsonld-2027";
 
 const VISUEL_FICHE = "/refonte/pages/formations/carte-formations.svg";
+
+/** Ligne d'appui par défaut du premier écran (les fiches sans appui propre). */
+const APPUI_FICHE = "Vos équipes pratiquent sur leurs propres dossiers, pas sur des diapositives.";
+
+/** La transformation, en une phrase, après la réponse à la demande du client (message du 22/12/2026). */
+const TRANSFORMATION_FICHE =
+  "La formation est l’un des moyens d’Axion-IA.com pour transformer une entreprise : vos marges, votre chiffre d’affaires, votre productivité, c’est là que nous travaillons.";
+
+/** « … les équipes : » : le mot qui précède reste collé aux deux-points, jamais de « : » seul en début de ligne. */
+function TitreAvant({ texte }: { texte: string }) {
+  const morceaux = texte.split(/(\S+\s:)(?=\s|$)/);
+  return (
+    <>
+      {morceaux.map((m, i) =>
+        i % 2 === 1 ? (
+          <span className="fo-nb" key={i}>
+            {m}
+          </span>
+        ) : (
+          m
+        ),
+      )}
+    </>
+  );
+}
 
 const MOTS = ["", "Un", "Deux", "Trois", "Quatre", "Cinq", "Six", "Sept", "Huit", "Neuf"];
 
@@ -75,6 +102,7 @@ export function CorpsFormationFiche2027({ slug }: { slug: string }) {
   const d = preparerFiche(slug);
   if (!d) return null;
   const sur = SURCOUCHE_FICHES[slug] ?? {};
+  const faqBas = faqRetrouveeFiche(d);
   const icone = METIERS[slug]?.icone ?? SECTEURS[slug]?.icone ?? "etincelle";
   const nbModules = d.modules.length;
   const titreModules: TexteAccent = sur.titreModules ?? {
@@ -101,8 +129,9 @@ export function CorpsFormationFiche2027({ slug }: { slug: string }) {
   return (
     <CadrePage2027 cle="formation-fiche">
       <FeuillePage2027 cle="formations" />
+      <FeuillePage2027 cle="formation-fiche" />
       <SpriteFormations />
-      <section className="fm-fiche" aria-labelledby="fm-h1">
+      <section className="fm-fiche fo-hero" aria-labelledby="fm-h1">
         <div className="p27-in fm-hero-in">
           <div>
             <FilAriane
@@ -113,7 +142,7 @@ export function CorpsFormationFiche2027({ slug }: { slug: string }) {
               ]}
             />
             <h1 className="p27-h p27-h--1" id="fm-h1">
-              {d.h1.avant}
+              <TitreAvant texte={d.h1.avant} />
               {d.h1.accent ? (
                 <span className="fm-soul">
                   <em className="p27-acc">{d.h1.accent}</em>
@@ -130,11 +159,8 @@ export function CorpsFormationFiche2027({ slug }: { slug: string }) {
                 </span>
               ) : null}
             </h1>
-            {d.appui ? <p className="fm-appui">{d.appui}</p> : null}
-            <p className="fm-appui-long" data-en-bref>
-              {d.enBref}
-            </p>
-            <ul className="fm-pills">
+            <p className="fo-appui">{d.appui ?? APPUI_FICHE}</p>
+            <ul className="fm-pills fo-faits">
               {d.pastilles.map((p) => (
                 <li key={p}>{p}</li>
               ))}
@@ -148,11 +174,31 @@ export function CorpsFormationFiche2027({ slug }: { slug: string }) {
               />
             </div>
           </div>
-          <figure className="fm-vis" aria-hidden="true">
+          {/* Visuel propre à la fiche : la salle de formation, avec les dossiers de CE métier épinglés dessus. */}
+          <figure className="fm-vis fo-vis" aria-hidden="true">
             <Image src={VISUEL_FICHE} alt="" width={480} height={320} unoptimized priority />
+            <ul className="fo-notes">
+              {d.situations.slice(0, 3).map((s) => (
+                <li key={s.titre}>{s.titre}</li>
+              ))}
+            </ul>
+            <span className="fo-cachet">
+              <Icone nom={icone} />
+            </span>
           </figure>
         </div>
       </section>
+
+      {/* « En bref » : sous le premier écran, toujours visible (texte citable) ; puis la transformation, en une phrase. */}
+      <div className="fo-bande">
+        <div className="p27-in fo-bande-in">
+          <div className="fo-bref">
+            <b>En bref</b>
+            <p data-en-bref>{d.enBref}</p>
+          </div>
+          <p className="fo-transfo">{TRANSFORMATION_FICHE}</p>
+        </div>
+      </div>
 
       {d.avantApres ? (
         <Section id="avant-apres" etiquette="t-ab">
@@ -265,7 +311,9 @@ export function CorpsFormationFiche2027({ slug }: { slug: string }) {
 
       <Section id="questions" etiquette="t-faq">
         <Titre niveau={2} texte={titreFaq} large id="t-faq" />
-        {d.faq.length > 0 ? <Faq id="faq-fiche" questions={d.faq} jsonLd autresApres={3} /> : null}
+        {d.faq.length > 0 ? (
+          <Faq id="faq-fiche" questions={d.faq} jsonLd autresApres={3} enPlus={faqBas} />
+        ) : null}
         <div className="fm-plus">
           <details>
             <summary>Objectifs et public</summary>
@@ -388,6 +436,7 @@ export function CorpsFormationFiche2027({ slug }: { slug: string }) {
           </Link>
         </nav>
       </BandeauNuit>
+      <FaqRetrouvee sujet="cette formation" questions={faqBas} />
       <JsonLd graphe={grapheFiche2027(d)} />
     </CadrePage2027>
   );

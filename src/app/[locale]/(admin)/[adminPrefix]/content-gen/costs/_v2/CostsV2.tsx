@@ -13,6 +13,7 @@ import {
 } from "@/components/admin/ui";
 import type { AdminTableColumn } from "@/components/admin/ui";
 import { getCostsStats } from "@/server/actions/content-gen/geo";
+import { montantUsd } from "@/lib/montant-usd";
 
 export async function CostsV2(): Promise<React.ReactElement> {
   const stats = await getCostsStats();
@@ -21,7 +22,7 @@ export async function CostsV2(): Promise<React.ReactElement> {
 
   const columns: ReadonlyArray<AdminTableColumn<ProviderRow>> = [
     { key: "provider", header: "Fournisseur", cell: (p) => p.provider },
-    { key: "cost", header: "Coût", cell: (p) => `$${p.costUsd.toFixed(2)}` },
+    { key: "cost", header: "Coût", cell: (p) => montantUsd(p.costUsd) },
     {
       key: "tokensIn",
       header: "Jetons entrée",
@@ -38,7 +39,7 @@ export async function CostsV2(): Promise<React.ReactElement> {
       cell: (p) => {
         const config = stats.providers.find((c) => c.provider === p.provider);
         const cap = config?.monthlyCapUsd ?? 0;
-        return cap > 0 ? `$${cap.toFixed(2)}` : "—";
+        return cap > 0 ? montantUsd(cap) : "—";
       },
     },
     {
@@ -62,7 +63,7 @@ export async function CostsV2(): Promise<React.ReactElement> {
     <AdminPageShell width="wide">
       <AdminPageHeader
         title="Coûts & budget"
-        description={`Mois courant : $${stats.totalMonthUsd.toFixed(2)} · 7 j : $${stats.total7dUsd.toFixed(2)}`}
+        description={`Mois courant : ${montantUsd(stats.totalMonthUsd)} · 7 j : ${montantUsd(stats.total7dUsd)}`}
       />
 
       <AdminCard variant="compact" className="mb-[var(--space-admin-5)]">

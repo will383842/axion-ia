@@ -4,6 +4,11 @@ import { Text } from "@react-email/components";
 import { EmailLayout, emailStyles } from "./_layout";
 import { PiecesJointesRecues } from "./_pieces-jointes-recues";
 import { salutation } from "../salutation";
+import { libelleDemande } from "../../contact/libelle-demande";
+import {
+  UNIFIED_CONTACT_TYPES,
+  type UnifiedContactType,
+} from "../../schemas/unified-contact-schema";
 import type { Locale } from "../../../../prisma/generated/client";
 
 interface Payload {
@@ -13,6 +18,9 @@ interface Payload {
   prenom?: string;
   nomFamille?: string;
   submissionId: string;
+  /** Type de la demande (liste fermée) et sous-type (jamais recopié, voir `libelleDemande`). */
+  type?: unknown;
+  subType?: unknown;
   /** [E2] Demande venue de la page d'un collaborateur : accusé fusionné (champ facultatif). */
   equipe?: EquipePayload;
   /** [Règle « appel réel », C1] Accusé qui annonce qui rappelle (champ facultatif ; absent : rendu d'avant, à l'octet). */
@@ -130,7 +138,7 @@ const EQUIPE_FR = {
   /** [DEM-1g] Phrase F2 de l'e-mail : Axion-IA.com seule, toujours une date. */
   rappelLe: (jour: string) => `Vous êtes rappelé le ${jour}.`,
   question: "Une simple question ? Répondez à cet e-mail.",
-  cta: "Réserver un appel (45 min, gratuit)",
+  cta: "Réserver un appel (gratuit)",
   /** [L5] Textes validés du régime garde (axion-plans-prive, demandes-garde/emails.md, n° 9). */
   garde: {
     recu: "Votre message à Axion-IA.com est bien arrivé.",
@@ -155,17 +163,6 @@ const COPY = {
     // que le message est arrivé ; celui-ci rappelle que la référence de la demande
     // est dans le message. Aucun délai de réponse n'est promis (décision du 11/11/2026).
     preview: "Message bien reçu — la référence de votre demande est dans le message.",
-    // §12.2 question 2 : « La première phrase parle-t-elle de LUI plutôt que
-    // de nous ? » « Nous avons bien reçu… » parlait de nous. La refonte du
-    // 2026-08-31 avait corrigé l'ORDRE (l'info avant la politesse) sans
-    // corriger la VOIX — deux choses distinctes.
-    body: "Votre message est bien arrivé. Nous revenons vers vous.",
-    // 🔴 Corrigé le 2026-08-16. Le texte promettait « notre calendrier de
-    // réservation » et le bouton disait « Voir le calendrier » — alors que le
-    // site n'expose pas de calendrier public, mais une page de réservation
-    // d'appel. Changer la destination sans changer le libellé aurait laissé la
-    // moitié du défaut : un bouton qui annonce autre chose que ce qu'il ouvre.
-    next: "Pour les sujets urgents (intervention sous 7 jours), réservez directement un appel avec nous.",
     cta: "Réserver un appel",
     // Lot L3b : un accusé automatique tombe parfois dans les indésirables.
     indesirables: "Si vous ne voyez pas notre réponse, vérifiez vos indésirables.",
@@ -178,8 +175,6 @@ const COPY = {
   en: {
     title: "Message received",
     preview: "Message received — your request reference is in the message.",
-    body: "Your message has arrived. We will get back to you.",
-    next: "For urgent topics (session within 7 days), book a call with us directly.",
     cta: "Book a call",
     indesirables: "If you do not see our reply, please check your spam folder.",
     pasVous:
@@ -188,16 +183,226 @@ const COPY = {
   },
 } as const;
 
-export const contactConfirmedSubject = (locale: Locale, p: Record<string, unknown>): string =>
-  locale === "fr"
-    ? lireAppel(p["appel"])
-      ? COPY_APPEL_CLIENT.objet
-      : lireEquipe(p["equipe"])?.promesse
-        ? "Votre demande est bien arrivée"
-        : lireEquipe(p["equipe"])
-          ? EQUIPE_FR.objet
-          : "Message bien reçu"
-    : "Message received";
+/**
+ * Fiche L1 : un accusé qui parle de SA demande. Ni délai, ni identifiant, ni texte saisi.
+ * `audit`, `implementation` et `devis` ont leur gabarit : reçus ici (charge d'une application
+ * ancienne, accusé fusionné ignoré en anglais), ils prennent la variante `general`.
+ */
+type Variante = Exclude<UnifiedContactType, "audit" | "implementation" | "devis"> | "general";
+
+interface TexteVariante {
+  /** Objet de l'e-mail et titre. */
+  objet: string;
+  preview: string;
+  surtitre: string;
+  /** Suit la salutation, sur la même ligne. */
+  recu: (libelle: string | null) => string;
+  suite: string;
+}
+
+const VARIANTES: Record<"fr" | "en", Record<Variante, TexteVariante>> = {
+  fr: {
+    journee_ia: {
+      objet: "Votre demande de Journée IA est bien reçue",
+      preview: "Un premier échange, puis nous choisissons la date avec vous.",
+      surtitre: "Demande de Journée IA",
+      recu: () => "nous avons bien reçu votre demande de Journée IA.",
+      suite:
+        "Nous revenons vers vous pour un premier échange : votre activité, vos outils et ce que vous voulez améliorer. Nous choisissons ensuite la date avec vous.",
+    },
+    formation: {
+      objet: "Votre demande de formation est bien reçue",
+      preview: "Un premier échange pour adapter la formation à votre équipe.",
+      surtitre: "Demande de formation",
+      recu: (l) =>
+        l
+          ? `nous avons bien reçu votre demande de formation «\u00a0${l}\u00a0».`
+          : "nous avons bien reçu votre demande de formation.",
+      suite:
+        "Nous allons vous contacter pour un premier échange : votre équipe, ce qu'elle fait aujourd'hui et ce que vous attendez de la formation. C'est à partir de cet échange que nous vous proposons un programme, des dates et un devis.",
+    },
+    un_a_un: {
+      objet: "Votre demande de coaching est bien reçue",
+      preview: "Un premier échange pour définir ce que vous voulez travailler.",
+      surtitre: "Demande de coaching",
+      recu: () => "nous avons bien reçu votre demande de coaching individuel.",
+      suite:
+        "Nous allons vous contacter pour un premier échange : vos outils, vos priorités et ce que vous voulez obtenir. Nous vous proposons ensuite un format et des dates.",
+    },
+    presse: {
+      objet: "Votre demande presse est bien reçue",
+      preview: "Nous revenons vers vous pour convenir du format.",
+      surtitre: "Demande presse",
+      recu: () => "nous avons bien reçu votre demande presse.",
+      suite:
+        "Nous revenons vers vous pour convenir du format : interview, informations ou visuels. Si votre sujet a une date de bouclage, indiquez-la-nous : nous en tiendrons compte.",
+    },
+    recrutement: {
+      objet: "Votre candidature est bien reçue",
+      preview: "Elle est enregistrée ; nous vous recontactons si un besoin correspond.",
+      surtitre: "Candidature",
+      recu: () => "nous avons bien reçu votre candidature.",
+      suite:
+        "Elle est lue par notre équipe. Si un besoin correspond à votre profil, nous vous recontactons pour en parler.",
+    },
+    investisseur: {
+      objet: "Votre prise de contact est bien reçue",
+      preview: "Votre message est transmis à notre fondateur, qui le lit personnellement.",
+      surtitre: "Prise de contact investisseur",
+      recu: () =>
+        "nous avons bien reçu votre message au sujet d'un investissement ou d'un rapprochement.",
+      suite:
+        "Il est transmis à notre fondateur, qui le lit personnellement. S'il y a lieu d'aller plus loin, il revient vers vous pour convenir d'un échange.",
+    },
+    speaker: {
+      objet: "Votre invitation est bien reçue",
+      preview: "Nous regardons la date, le public et le format de votre événement.",
+      surtitre: "Invitation à intervenir",
+      recu: () => "nous avons bien reçu votre invitation à intervenir lors de votre événement.",
+      suite:
+        "Nous regardons la date, le public et le format proposés, puis nous revenons vers vous pour en parler. Si certains éléments manquent encore (date, lieu, durée, public attendu), vous pouvez nous les transmettre.",
+    },
+    support_client: {
+      objet: "Votre demande d'assistance est bien reçue",
+      preview: "Notre équipe la lit, puis revient vers vous.",
+      surtitre: "Demande d'assistance",
+      recu: () => "nous avons bien reçu votre demande d'assistance.",
+      suite:
+        "Notre équipe la lit et revient vers vous pour la résoudre. Si un élément nouveau apparaît d'ici là (message d'erreur, capture d'écran), vous pouvez nous l'envoyer en répondant à cet e-mail.",
+    },
+    partenariat: {
+      objet: "Votre proposition est bien reçue",
+      preview: "Nous l'étudions, puis nous revenons vers vous pour en parler.",
+      surtitre: "Proposition de partenariat",
+      recu: () => "nous avons bien reçu votre proposition de partenariat.",
+      suite:
+        "Nous l'étudions pour voir comment elle s'articule avec ce que nous faisons pour nos clients, puis nous revenons vers vous pour en parler.",
+    },
+    autre: {
+      objet: "Votre message est bien reçu",
+      preview: "Il est lu par notre équipe, qui revient vers vous.",
+      surtitre: "Message",
+      recu: () => "nous avons bien reçu votre message.",
+      suite: "Il est lu par notre équipe, et nous revenons vers vous.",
+    },
+    general: {
+      objet: "Votre demande est bien reçue",
+      preview: "Elle est lue par notre équipe, qui revient vers vous.",
+      surtitre: "Demande",
+      recu: () => "nous avons bien reçu votre demande.",
+      suite: "Elle est lue par notre équipe, et nous revenons vers vous.",
+    },
+  },
+  en: {
+    journee_ia: {
+      objet: "Your AI Day request has been received",
+      preview: "A first conversation, then we choose the date together.",
+      surtitre: "AI Day request",
+      recu: () => "we have received your AI Day request.",
+      suite:
+        "We will get back to you for a first conversation: your business, your tools and what you want to improve. We then choose the date with you.",
+    },
+    formation: {
+      objet: "Your training request has been received",
+      preview: "A first conversation to tailor the training to your team.",
+      surtitre: "Training request",
+      recu: (l) =>
+        l
+          ? `we have received your training request “${l}”.`
+          : "we have received your training request.",
+      suite:
+        "We will contact you for a first conversation: your team, how it works today and what you expect from the training. From that conversation we propose a programme, dates and a quote.",
+    },
+    un_a_un: {
+      objet: "Your coaching request has been received",
+      preview: "A first conversation to define what you want to work on.",
+      surtitre: "Coaching request",
+      recu: () => "we have received your one-to-one coaching request.",
+      suite:
+        "We will contact you for a first conversation: your tools, your priorities and what you want to achieve. We then propose a format and dates.",
+    },
+    presse: {
+      objet: "Your press request has been received",
+      preview: "We will get back to you to agree on the format.",
+      surtitre: "Press request",
+      recu: () => "we have received your press request.",
+      suite:
+        "We will get back to you to agree on the format: interview, information or visuals. If your piece has a deadline, let us know and we will take it into account.",
+    },
+    recrutement: {
+      objet: "Your application has been received",
+      preview: "It is on file; we will contact you if a need matches your profile.",
+      surtitre: "Application",
+      recu: () => "we have received your application.",
+      suite:
+        "Our team reads it. If a need matches your profile, we will contact you to talk about it.",
+    },
+    investisseur: {
+      objet: "Your message has been received",
+      preview: "Your message goes to our founder, who reads it personally.",
+      surtitre: "Investor enquiry",
+      recu: () => "we have received your message about an investment or a merger.",
+      suite:
+        "It goes to our founder, who reads it personally. If there is a case for going further, he will get back to you to arrange a conversation.",
+    },
+    speaker: {
+      objet: "Your invitation has been received",
+      preview: "We are looking at the date, audience and format of your event.",
+      surtitre: "Speaking invitation",
+      recu: () => "we have received your invitation to speak at your event.",
+      suite:
+        "We are looking at the proposed date, audience and format, and will get back to you to discuss it. If some details are still missing (date, venue, length, expected audience), feel free to send them to us.",
+    },
+    support_client: {
+      objet: "Your support request has been received",
+      preview: "Our team reads it, then gets back to you.",
+      surtitre: "Support request",
+      recu: () => "we have received your support request.",
+      suite:
+        "Our team reads it and will get back to you to resolve it. If anything new comes up in the meantime (error message, screenshot), you can send it by replying to this email.",
+    },
+    partenariat: {
+      objet: "Your proposal has been received",
+      preview: "We are reviewing it and will get back to you to discuss it.",
+      surtitre: "Partnership proposal",
+      recu: () => "we have received your partnership proposal.",
+      suite:
+        "We are reviewing how it fits with what we do for our clients, and will get back to you to discuss it.",
+    },
+    autre: {
+      objet: "Your message has been received",
+      preview: "Our team reads it and will get back to you.",
+      surtitre: "Message",
+      recu: () => "we have received your message.",
+      suite: "Our team reads it, and we will get back to you.",
+    },
+    general: {
+      objet: "Your request has been received",
+      preview: "Our team reads it and will get back to you.",
+      surtitre: "Request",
+      recu: () => "we have received your request, thank you.",
+      suite: "Our team reads it, and we will get back to you.",
+    },
+  },
+};
+
+/** La variante d'une charge : valeur hors liste fermée (ou absente) = « general ». */
+function varianteDe(type: unknown): Variante {
+  const connu = UNIFIED_CONTACT_TYPES.find((t) => t === type);
+  if (!connu || connu === "audit" || connu === "implementation" || connu === "devis") {
+    return "general";
+  }
+  return connu;
+}
+
+export const contactConfirmedSubject = (locale: Locale, p: Record<string, unknown>): string => {
+  if (locale === "fr") {
+    if (lireAppel(p["appel"])) return COPY_APPEL_CLIENT.objet;
+    const equipe = lireEquipe(p["equipe"]);
+    if (equipe) return equipe.promesse ? "Votre demande est bien arrivée" : EQUIPE_FR.objet;
+  }
+  return VARIANTES[locale][varianteDe(p["type"])].objet;
+};
 
 export function ContactConfirmedEmail({
   locale,
@@ -257,6 +462,33 @@ export function ContactConfirmedEmail({
       </EmailLayout>
     );
   }
+  if (!equipe) {
+    const type = varianteDe(p.type);
+    const v = VARIANTES[locale][type];
+    const libelle = libelleDemande(type, p.subType, locale);
+    return (
+      <EmailLayout
+        famille="B"
+        signature="equipe"
+        preview={v.preview}
+        title={v.objet}
+        eyebrow={v.surtitre}
+        ouverture={`${salutation(p, locale)} ${v.recu(libelle)}`}
+        cta={{
+          label: t.cta,
+          href: `${baseUrl}/${locale === "en" ? "en/book-a-call" : "fr/appel"}?depuis=email-contact`,
+        }}
+        locale={locale}
+      >
+        <Text style={emailStyles.paragraphStyle}>{v.suite}</Text>
+        <PiecesJointesRecues locale={locale} payload={payload} />
+        <Text style={emailStyles.paragraphStyle}>{t.indesirables}</Text>
+        <Text style={{ ...emailStyles.paragraphStyle, color: emailStyles.COLORS.textMuted }}>
+          {t.pasVous}
+        </Text>
+      </EmailLayout>
+    );
+  }
   return (
     <EmailLayout
       famille="B"
@@ -269,28 +501,24 @@ export function ContactConfirmedEmail({
       // directement par notre calendrier de réservation ») atterrissait sur
       // autre chose. La page de réservation du site est `/appel`.
       cta={{
-        label: garde ? EQUIPE_FR.garde.cta : equipe ? EQUIPE_FR.cta : t.cta,
+        label: garde ? EQUIPE_FR.garde.cta : EQUIPE_FR.cta,
         href: garde
-          ? `${baseUrl}/fr/contact?depuis=${equipe?.depuis ?? "email-contact"}`
-          : equipe
-            ? `${baseUrl}/fr/appel?depuis=${equipe.depuis}`
-            : `${baseUrl}/${locale === "en" ? "en/book-a-call" : "fr/appel"}?depuis=email-contact`,
+          ? `${baseUrl}/fr/contact?depuis=${equipe.depuis}`
+          : `${baseUrl}/fr/appel?depuis=${equipe.depuis}`,
       }}
       locale={locale}
     >
       <Text style={emailStyles.paragraphStyle}>{salutation(p, locale)}</Text>
       <Text style={emailStyles.paragraphStyle}>
-        {equipe
-          ? equipe.informe
-            ? `${EQUIPE_FR.recu} ${EQUIPE_FR.informe(equipe.prenom, equipe.accord)}`
-            : EQUIPE_FR.recu
-          : t.body}
+        {equipe.informe
+          ? `${EQUIPE_FR.recu} ${EQUIPE_FR.informe(equipe.prenom, equipe.accord)}`
+          : EQUIPE_FR.recu}
       </Text>
-      {equipe?.informe && equipe.rappelSouhaite ? (
+      {equipe.informe && equipe.rappelSouhaite ? (
         <Text style={emailStyles.paragraphStyle}>
           {EQUIPE_FR.rappel(equipe.prenom, equipe.accord, equipe.rappelLe)}
         </Text>
-      ) : equipe?.rappelLe ? (
+      ) : equipe.rappelLe ? (
         <Text style={emailStyles.paragraphStyle}>{EQUIPE_FR.rappelLe(equipe.rappelLe)}</Text>
       ) : null}
       <PiecesJointesRecues locale={locale} payload={payload} />
@@ -298,7 +526,7 @@ export function ContactConfirmedEmail({
         {t.refRow(p.submissionId)}
       </Text>
       <Text style={emailStyles.paragraphStyle}>{t.indesirables}</Text>
-      <Text style={emailStyles.paragraphStyle}>{equipe ? EQUIPE_FR.question : t.next}</Text>
+      <Text style={emailStyles.paragraphStyle}>{EQUIPE_FR.question}</Text>
       <Text style={{ ...emailStyles.paragraphStyle, color: emailStyles.COLORS.textMuted }}>
         {t.pasVous}
       </Text>

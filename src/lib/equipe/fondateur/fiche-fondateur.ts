@@ -19,14 +19,14 @@ const PASTILLE = "Fondateur · Axion-IA.com";
 const ROLE = "Fondateur et CEO";
 const ROLE_COMPLET = "Fondateur et CEO d’Axion-IA.com";
 const PRESENTATION = [
-  "Williams Jullin a fondé Axion-IA.com, une start-up française.",
+  "Williams Jullin a fondé Axion-IA.com, une entreprise française.",
   "Fondateur et CEO, il dirige collaborateurs et spécialistes. Il fixe le cap.",
-  "Nous prenons vos tâches en charge et nous installons l’IA dans vos outils : nous vous rendons du temps.",
+  "Nous transformons votre entreprise. L’IA est le moyen : nous l’installons dans vos outils.",
 ].join("\n\n");
 const REPONSE_COURTE =
-  "Williams Jullin, fondateur et CEO, dirige l’équipe d’Axion-IA.com, une start-up française. Nous prenons des tâches en charge et installons l’IA dans vos outils.";
+  "Williams Jullin, fondateur et CEO, dirige l’équipe d’Axion-IA.com, une entreprise française. Nous prenons des tâches en charge et installons l’IA dans vos outils.";
 const ZONE =
-  "Nous intervenons partout en France, outre-mer compris. Les données sont hébergées dans l’Union européenne.";
+  "Nous intervenons partout en France. Les données sont hébergées dans l’Union européenne.";
 
 /** Année (4 chiffres) lue dans une période fournie, pour le repère « Parcours depuis ». */
 function anneeDe(periode: string): number | undefined {
@@ -140,20 +140,20 @@ export function ficheFondateurPourGabarit({
         {
           numero: "01",
           moment: "Avec vous",
-          titre: "Chiffrer",
-          texte: "Nous mesurons ce que l’IA peut vous faire gagner.",
+          titre: "Repérer",
+          texte: "Nous repérons les tâches où l’IA est utile, et leur coût.",
         },
         {
           numero: "02",
           moment: "Avec Axion-IA.com",
-          titre: "Essayer",
-          texte: "Nous installons l’IA dans vos outils, sur un cas réel.",
+          titre: "Mettre en place",
+          texte: "Nous mettons l’IA en place dans vos outils.",
         },
         {
           numero: "03",
           moment: "Avec vous",
-          titre: "Trancher",
-          texte: "Vous décidez de la suite.",
+          titre: "Faire durer",
+          texte: "Nous formons vos équipes pour que l’usage dure.",
         },
       ],
       conclusion: b.methode.phrase,

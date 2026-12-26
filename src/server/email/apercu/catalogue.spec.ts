@@ -45,10 +45,12 @@
  * remonter à l'analyse syntaxique plutôt que durcir le motif.
  */
 
+import { GABARITS_FINANCEMENT_TIERS_EN_SOMMEIL as ENDORMIS } from "@/server/qualiopi/financements/sommeil";
+import { gabaritEnSommeil } from "@/server/qualiopi/financements/sommeil";
 import { describe, it, expect } from "vitest";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, sep } from "node:path";
-import { CATALOGUE, DORMANTS } from "./catalogue";
+import { CATALOGUE, DORMANTS, gabaritEteintParInterrupteur } from "./catalogue";
 import type { EmailJobName } from "@/server/queue/types";
 
 const RACINE = join(process.cwd(), "src");
@@ -145,10 +147,18 @@ describe("le catalogue décrit le code réel", () => {
     "%s : déclaré dormant, et vraiment sans appelant",
     (nom) => {
       if ((nom as string) === "(aucun)") return;
+      // Un gabarit coupé par l'interrupteur de financement a un appelant, mais ne part pas
+      // (`sommeil.ts`, gardé par `aucun-e-mail-ne-parle-de-financement-tiers.spec.tsx`).
+      if (gabaritEnSommeil(nom)) return;
+      // Coupé par `EMAIL_MANUEL_ACTIF` : un appelant existe, rien ne part.
+      if (gabaritEteintParInterrupteur(nom)) return;
       // `envois.ts` NOMME ces gabarits dans ses listes sans les envoyer (B3a1, B6a) ; il appelle `enqueueEmail` pour
       // d'autres gabarits, d'où l'association du scan : exemption nominative, par fichier ET par nom.
       const NOMME_SANS_ETRE_ENVOYE: Readonly<Record<string, string>> = {
         "apporteur-page-precisions": "features/apporteurs-reseau/envois.ts",
+        // L5d, temps 1 : le filet du départ les nomme pour les relire, sans les envoyer.
+        "session-changement-entreprise": "server/email/relecture-au-depart.ts",
+        "session-changement-stagiaire": "server/email/relecture-au-depart.ts",
       };
       const reels = [...(APPELANTS.get(nom) ?? [])].filter(
         (f) => f.split(sep).join("/") !== NOMME_SANS_ETRE_ENVOYE[nom as string],
@@ -172,15 +182,16 @@ describe("le catalogue décrit le code réel", () => {
       // Rappels d'invitation arrêtés le 26/10/2026 : plus aucun passage ne les programme.
       "apporteur-invitation-relance",
       "cancellation-confirmed-by-user",
-      // Règle « appel réel » (lot S3) : trois gabarits encore sans émetteur (A2, A10a, A10b).
-      "demande-appel-decision-declaration",
-      "demande-appel-question-declaration",
-      "demande-appel-rappel-offre",
+      // En sommeil tant que `EMAIL_MANUEL_ACTIF` est éteint.
+      "email-manuel",
+      // En sommeil tant que la certification n'est pas obtenue (`sommeil.ts`).
+      ENDORMIS[1],
       "force-majeure-notice",
       // 17/12/2026 : plus aucun e-mail de contrôle envers le client (offre de priorité).
       "garde-client-message",
       "garde-client-temoin",
       "newsletter-confirm-optin",
+      ENDORMIS[0],
       "payment-failed",
       "payment-link",
       "payment-receipt",

@@ -1,0 +1,112 @@
+{
+  "id": "CV-54",
+  "requete_principale": "appels manqués heure par heure",
+  "titre_question": "Comment suivre les appels manqués heure par heure avec l'IA ?",
+  "meta_description": "Suivre les appels manqués heure par heure avec l'IA : repérez pics et creux avant de revoir les présences. Exemple sur données fictives et limites.",
+  "reponse_directe": "Vous pouvez suivre les appels manqués heure par heure avec l'IA, qui classe aussi les messages et montre les pics et les creux. Axion-IA.com met en place ce comptage avec les TPE et PME ; vous décidez des horaires avec l'équipe.",
+  "definition": "Un appel manqué est un appel reçu par l'entreprise auquel personne n'a répondu ; compté par heure, il montre à quels moments l'accueil ne suffit plus.",
+  "intertitres": {
+    "gain": "Placer les présences quand les clients appellent",
+    "demonstration": "Un lundi, neuf appels manqués",
+    "situation": "Débordés le matin, au calme ensuite",
+    "moyen": "Du journal des appels au relevé du lundi",
+    "conditions": "Compter ne suffit pas pour décider",
+    "validation": "Qui fixe les présences de la semaine ?",
+    "questions": "Vos questions sur le comptage des appels"
+  },
+  "forme": "chiffres",
+  "role_ia": "L'IA regroupe les appels par heure, classe les motifs laissés sur le répondeur ou par écrit et rédige la page du lundi.",
+  "demonstration": {
+    "entree": [
+      "Lundi fictif, 9 h à 10 h : 18 appels reçus, 12 décrochés.",
+      "De 11 h à 12 h : 14 reçus, 11 décrochés.",
+      "De 14 h à 15 h : 8 reçus, 8 décrochés.",
+      "De 16 h à 17 h : 5 reçus, 5 décrochés.",
+      "Répondeur, de 9 h à 10 h : 4 messages pour un rendez-vous."
+    ],
+    "traitement": [
+      "Appels manqués = appels reçus − appels décrochés.",
+      "Les personnes ne sont ni notées ni classées."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : appels manqués sur quatre créneaux d'un lundi",
+      "colonnes": ["Créneau", "Appels reçus", "Décrochés", "Manqués"],
+      "lignes": [
+        ["9 h à 10 h", "18", "12", "6"],
+        ["11 h à 12 h", "14", "11", "3"],
+        ["14 h à 15 h", "8", "8", "0"],
+        ["16 h à 17 h", "5", "5", "0"]
+      ]
+    },
+    "lecture": "Le matin concentre les neuf appels manqués, dont six dès 9 h. Quatre messages demandaient un rendez-vous : une réservation en ligne est à étudier avec l'équipe."
+  },
+  "prerequis": [
+    "Un téléphone ou une messagerie qui garde l'heure des demandes.",
+    "Plusieurs semaines de relevés avant de changer les horaires.",
+    "Une équipe informée de ce qui est compté et pourquoi.",
+    "Un créneau fixe chaque lundi pour lire la page."
+  ],
+  "limites": [
+    "Un seul lundi ne dit rien d'une semaine ordinaire : comparez plusieurs semaines avant de décider.",
+    "Si les visites au comptoir ne sont pas comptées, une heure calme au téléphone peut tromper.",
+    "Un même client qui rappelle plusieurs fois gonfle le total tant qu'on ne regroupe pas ses essais."
+  ],
+  "questions_longues": [
+    {
+      "question": "Mon téléphone permet-il de compter les appels manqués ?",
+      "reponse": "Le comptage des appels manqués dépend de votre installation téléphonique et de ce qu'elle enregistre. On vérifie d'abord si elle donne l'heure de chaque appel et s'il a été décroché. Sinon, un réglage, un autre service ou un relevé simple peut compléter."
+    },
+    {
+      "question": "La page du lundi sert-elle à noter l'équipe ?",
+      "reponse": "Non, la page du lundi compte les demandes, pas les personnes. Elle ne compare pas les membres de l'équipe et ne donne pas de note. Expliquez à chacun ce qui est mesuré avant la mise en route et laissez l'équipe poser ses questions."
+    },
+    {
+      "question": "Que faire si les pics montrent un manque de monde ?",
+      "reponse": "Un pic répété montre un manque à un moment précis, pas forcément un besoin d'embauche. Regardez d'abord un décalage d'horaires, une réservation en ligne ou une réponse sur le site. Si le manque persiste, vous avez des faits pour étudier un renfort ou un recrutement."
+    },
+    {
+      "question": "Combien de semaines faut-il regarder avant de changer ?",
+      "reponse": "Plusieurs semaines sont nécessaires, assez pour voir si le même créneau déborde de façon régulière. Une promotion, des vacances ou une panne faussent une semaine isolée. Notez ces événements à côté des chiffres, puis essayez un changement d'horaire et comparez la suite avec prudence."
+    },
+    {
+      "question": "Les messages écrits comptent-ils comme des appels ?",
+      "reponse": "Non, les messages écrits sont comptés à part des appels, sur la page du lundi. Un message peut attendre un peu, alors qu'un appel non décroché peut faire partir le client. Vous choisissez à partir de quand un message est considéré comme resté sans réponse."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre officiel retenu ne porte sur les appels manqués heure par heure dans une petite entreprise.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Quatre créneaux fictifs d'un lundi ; le créneau de 9 h compte six appels manqués.",
+    "legende": "Données fictives : le matin déborde.",
+    "lignes": [
+      ["9 h", "6 manqués"],
+      ["11 h", "3 manqués"],
+      ["14 h", "aucun"],
+      ["16 h", "aucun"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Voir les heures où l'accueil déborde avant de changer les présences",
+    "resume_court": "Appels et messages sont comptés heure par heure, les pics apparaissent, et vous décidez des présences avec votre équipe.",
+    "ce_que_ca_change": "Vous placez les présences sur les heures chargées et vous étudiez un renfort avec des faits. Vous voyez aussi à quels moments des demandes restent sans réponse.",
+    "ligne_des_comptes": "Charges de personnel, chiffre d'affaires",
+    "situation_depart": "Le lundi matin, deux personnes n'arrivent pas à suivre et les appels sonnent dans le vide. Le jeudi après-midi, les deux mêmes attendent. Vous pensez recruter depuis un an, sans relevé précis des appels pour décider.",
+    "moyen": "Les heures des appels et messages sont reprises de votre téléphone et de votre messagerie. Elles sont rangées par créneau sur une page à lire chaque lundi, avec les demandes restées sans réponse et leur motif quand il est connu.",
+    "etapes": [
+      "Vous vérifiez ce que votre téléphone enregistre",
+      "Le comptage et la page sont réglés",
+      "Vous lisez les créneaux chaque lundi",
+      "Vous ajustez les horaires avec votre équipe"
+    ],
+    "validation_humaine": "Vous décidez des horaires avec votre équipe ; la page ne note personne.",
+    "formation_associee": "Votre équipe apprend à lire les pics et à ajuster les présences."
+  }
+}

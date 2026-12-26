@@ -1,0 +1,110 @@
+{
+  "id": "CV-38",
+  "requete_principale": "dossier de dépannage en atelier",
+  "titre_question": "Comment ouvrir un dossier de dépannage en atelier avec l'IA ?",
+  "meta_description": "Ouvrir un dossier de dépannage en atelier avec l'IA : historique joint, numéro de série et photo demandés. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut ouvrir un dossier de dépannage en atelier dès le premier message, y joindre l'historique et demander au client les éléments manquants. Axion-IA.com met en place cette ouverture avec les TPE et les PME ; le responsable décide de la prise en charge.",
+  "definition": "Un dossier de dépannage en atelier réunit, pour un appareil en panne, la demande du client, l'identification de la machine, son historique et les éléments encore attendus.",
+  "intertitres": {
+    "gain": "Commencer le dépannage avec les bonnes informations",
+    "demonstration": "Une machine à café qui ne chauffe plus",
+    "situation": "Trois échanges avant le premier tournevis",
+    "moyen": "Du message reçu à la fiche ouverte",
+    "conditions": "Quand le dossier reste à moitié vide",
+    "validation": "Qui dit oui à la réparation ?",
+    "questions": "Vos questions sur le dossier de panne"
+  },
+  "forme": "echange",
+  "role_ia": "L'IA ouvre le dossier, reprend le message et l'historique, puis envoie au client la demande des éléments qui manquent.",
+  "demonstration": {
+    "entree": [
+      "Message reçu du Café Lormel : « Notre machine à café ne chauffe plus. »",
+      "Fichier clients : modèle B12, achetée le 3 mars 2026, détartrage en juin 2026.",
+      "Liste convenue : panne, modèle et achat, historique, numéro de série, photo."
+    ],
+    "traitement": [
+      "Ce qui figure dans le message ou le fichier est « Réuni ».",
+      "Le reste est demandé au client et noté « Demandé »."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : dossier de la machine du Café Lormel",
+      "colonnes": ["Élément", "Contenu", "État"],
+      "lignes": [
+        ["Panne", "Ne chauffe plus", "Réuni"],
+        ["Modèle et achat", "B12, 3 mars 2026", "Réuni"],
+        ["Historique", "Détartrage en juin 2026", "Réuni"],
+        ["Numéro de série", "À envoyer par le client", "Demandé"],
+        ["Photo", "À envoyer par le client", "Demandé"]
+      ]
+    },
+    "lecture": "La demande part avec deux points seulement : le numéro de série et la photo. Le technicien voit déjà la panne, le modèle et le détartrage de juin dans le même dossier."
+  },
+  "prerequis": [
+    "Un fichier clients où retrouver les machines et les réparations passées.",
+    "La liste des informations utiles pour chaque type d'appareil.",
+    "Une adresse ou un formulaire où arrivent les demandes de panne."
+  ],
+  "limites": [
+    "Un client absent du fichier n'a aucun historique à joindre : le dossier part alors de zéro.",
+    "Une photo floue ou un numéro mal recopié obligent le technicien à reposer la question.",
+    "Le dossier rassemble les éléments, mais il ne pose aucun diagnostic sur la machine en panne."
+  ],
+  "questions_longues": [
+    {
+      "question": "Le client sera-t-il rebuté par les questions envoyées ?",
+      "reponse": "Un client est moins rebuté quand la demande est courte et ne porte que sur ce qui manque vraiment. Elle reprend ce que l'atelier sait déjà, pour éviter de le redemander. Si le client préfère parler, vous l'appelez et vous complétez la fiche pendant la conversation."
+    },
+    {
+      "question": "Les photos envoyées sont-elles rangées avec le dossier ?",
+      "reponse": "Oui, les photos envoyées sont rangées avec le dossier de la machine concernée, quand le client répond par le canal prévu. Une image reçue autrement, par exemple sur le téléphone d'un collègue, doit être ajoutée à la main. Le technicien la consulte avant de commencer la réparation."
+    },
+    {
+      "question": "Comment l'IA retrouve-t-elle l'historique d'un client ?",
+      "reponse": "L'IA retrouve l'historique en rapprochant le nom, l'adresse ou le numéro du client avec votre fichier. Quand deux fiches se ressemblent, elle les propose au lieu de choisir seule. Vous indiquez la bonne, puis les réparations précédentes apparaissent dans le dossier ouvert."
+    },
+    {
+      "question": "Que faire si le client ne répond pas à la demande ?",
+      "reponse": "Un client qui ne répond pas reste visible dans la liste des dossiers incomplets, avec les éléments attendus. Vous choisissez alors de le rappeler, d'envoyer un nouveau message ou de recevoir la machine sans ces éléments. Le technicien sait ainsi ce qu'il devra relever à l'arrivée de l'appareil."
+    },
+    {
+      "question": "Et pour une demande arrivée par téléphone ?",
+      "reponse": "Une demande arrivée par téléphone s'ouvre aussi en dossier, à partir de quelques lignes saisies ou dictées pendant l'appel. L'historique est joint de la même façon. Les éléments manquants peuvent être demandés tout de suite de vive voix, sans envoyer de message."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois lignes du dossier fictif ; le numéro de série, demandé au client, est mis en couleur.",
+    "legende": "Données fictives : deux éléments sont encore attendus du client.",
+    "lignes": [
+      ["Panne", "Réuni"],
+      ["N° de série", "Demandé"],
+      ["Photo", "Demandé"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Le dossier de panne ouvert dès le premier message du client",
+    "resume_court": "Dès la demande, un dossier s'ouvre, l'historique est joint et les éléments absents sont demandés au client.",
+    "ce_que_ca_change": "Le technicien ouvre une fiche déjà remplie avec la panne et l'historique. Les allers-retours portent sur les seuls éléments qui manquent encore.",
+    "ligne_des_comptes": "Charges de personnel",
+    "situation_depart": "Le client écrit « mon appareil ne marche plus ». Il faut lui demander le numéro de série, la date d'achat et une photo, l'un après l'autre. Trois échanges passent avant de chercher la panne ou de prévoir le dépôt.",
+    "moyen": "Le premier message ouvre un dossier. L'historique trouvé dans votre fichier y est joint, puis ce qui est déjà connu est comparé à votre liste. La demande envoyée au client ne porte que sur les points encore absents.",
+    "etapes": [
+      "Vous listez les informations à réunir",
+      "La demande type est réglée avec vous",
+      "Le client complète son dossier",
+      "Le responsable décide de la suite"
+    ],
+    "validation_humaine": "Le responsable du service après-vente décide de la prise en charge au vu du dossier.",
+    "formation_associee": "Votre équipe apprend à traiter les demandes et à compléter un dossier."
+  },
+  "a_verifier_droit": null
+}

@@ -42,6 +42,7 @@ import {
   QUESTIONS_REELLES,
 } from "./questionnaire-en-ligne/constantes";
 import { versionRemplacable } from "./questionnaire-en-ligne/regles";
+import { ADRESSES_UTILISABLES, adresseDeLAccuse } from "./questionnaire-en-ligne/destinataire";
 
 type Db = PrismaClient;
 
@@ -317,8 +318,16 @@ export async function ecrireQuestions(
  * lien secret s'ouvre — un questionnaire « à copier » n'est jamais exposé sans
  * ce geste) et, s'il était en brouillon, `copie` (il part chez le client). La
  * page publique n'ouvre QUE ce couple `en_ligne` + `copie`.
+ *
+ * `contactId` : la personne de la fiche qui recevra l'accusé de réception (L5c),
+ * écrite dans la même mise à jour. `null` : aucun choix — le lien s'ouvre quand
+ * même, et une personne déjà désignée est gardée.
  */
-export async function ouvrirLienEnLigne(db: Db, questionnaireId: string): Promise<string> {
+export async function ouvrirLienEnLigne(
+  db: Db,
+  questionnaireId: string,
+  contactId: string | null = null,
+): Promise<string> {
   const q = await exigerQuestionnaire(db, questionnaireId);
   if (q.statut === "clos") throw new GesteRefuse("Ce questionnaire est clos.");
   if (q.statut === "reponse_recue") {
@@ -332,14 +341,58 @@ export async function ouvrirLienEnLigne(db: Db, questionnaireId: string): Promis
   if (visibles === 0) {
     throw new GesteRefuse("Aucune question à montrer au client : écrivez d'abord vos questions.");
   }
+  if (contactId !== null) await exigerContactPourAccuse(db, q.clientId, contactId);
   await db.questionnaireCadrage.update({
     where: { id: q.id },
-    data:
-      q.statut === "brouillon"
-        ? { mode: "en_ligne", statut: "copie", copieLe: new Date() }
-        : { mode: "en_ligne" },
+    data: {
+      mode: "en_ligne",
+      ...(q.statut === "brouillon" ? { statut: "copie", copieLe: new Date() } : {}),
+      ...(contactId !== null ? { contactDestinataireId: contactId } : {}),
+    },
   });
-  return "Lien prêt : copiez-le et mettez-le sous un bouton de votre e-mail.";
+  const pret = "Lien prêt : copiez-le et mettez-le sous un bouton de votre e-mail.";
+  if (contactId !== null) return `${pret} La personne choisie recevra un accusé de réception.`;
+  const deja = await accuseDejaPrevu(db, q.id, q.clientId);
+  if (deja === "recevra") return `${pret} La personne déjà choisie recevra un accusé de réception.`;
+  return deja === "personne"
+    ? `${pret} Aucun accusé de réception ne partira : aucune personne n'est choisie.`
+    : `${pret} Aucun accusé de réception ne partira : la personne choisie ne peut plus le recevoir.`;
+}
+
+/** La personne choisie : de CE client, toujours là, avec une adresse utilisable. */
+async function contactPourAccuse(db: Db, clientId: string, contactId: string) {
+  return db.clientContact.findFirst({
+    where: { id: contactId, clientId },
+    select: { statut: true, adresses: ADRESSES_UTILISABLES },
+  });
+}
+
+async function exigerContactPourAccuse(db: Db, clientId: string, contactId: string) {
+  const c = await contactPourAccuse(db, clientId, contactId);
+  if (!c) throw new GesteRefuse("Cette personne n'est pas sur la fiche de ce client.");
+  if (c.statut !== "actif") {
+    throw new GesteRefuse("Cette personne a quitté l'entreprise : choisissez-en une autre.");
+  }
+  if (adresseDeLAccuse(c.adresses) === null) {
+    throw new GesteRefuse("Cette personne n'a pas d'adresse e-mail sur sa fiche.");
+  }
+}
+
+/** Sans nouveau choix : la personne gardée peut-elle encore recevoir l'accusé ? */
+async function accuseDejaPrevu(
+  db: Db,
+  questionnaireId: string,
+  clientId: string,
+): Promise<"personne" | "recevra" | "ne_peut_plus"> {
+  const q = await db.questionnaireCadrage.findUnique({
+    where: { id: questionnaireId },
+    select: { contactDestinataireId: true },
+  });
+  if (!q?.contactDestinataireId) return "personne";
+  const c = await contactPourAccuse(db, clientId, q.contactDestinataireId);
+  return c !== null && c.statut === "actif" && adresseDeLAccuse(c.adresses) !== null
+    ? "recevra"
+    : "ne_peut_plus";
 }
 
 /**

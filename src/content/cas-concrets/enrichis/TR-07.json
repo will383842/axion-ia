@@ -1,0 +1,109 @@
+{
+  "id": "TR-07",
+  "requete_principale": "préparer un colis pour l'étranger",
+  "titre_question": "Comment préparer un colis pour l'étranger avec l'IA ?",
+  "meta_description": "Comment préparer un colis pour l'étranger avec l'IA : commande, poids, quantités et pièces manquantes avant le départ. Exemple fictif.",
+  "reponse_directe": "L'IA aide à préparer un colis pour l'étranger en reprenant la commande, l'adresse, les poids et quantités, puis en signalant les pièces manquantes. Axion-IA.com met en place cette préparation avec les TPE et les PME ; votre déclarant en douane contrôle les documents et les envoie.",
+  "definition": "Préparer un colis pour l'étranger consiste à réunir, avant son départ, les informations de la commande et les pièces demandées par la personne chargée de la douane.",
+  "intertitres": {
+    "gain": "Voir ce qui manque avant le départ",
+    "demonstration": "Trois commandes, deux dossiers à compléter",
+    "situation": "Une pièce oubliée le jour de l'envoi",
+    "moyen": "De la commande au dossier",
+    "conditions": "Ce que la reprise ne vérifie pas",
+    "validation": "Le déclarant contrôle et envoie",
+    "questions": "Vos questions sur les envois à l'étranger"
+  },
+  "forme": "document",
+  "role_ia": "L'IA reprend les informations de chaque commande, les compare à la liste de pièces et signale ce qui manque.",
+  "demonstration": {
+    "entree": [
+      "14 septembre. Liste du déclarant : facture, liste de colisage (contenu du colis), fiche produit.",
+      "Commande 118 : adresse saisie, 24 flacons, 6 kg, les trois pièces prêtes.",
+      "Commande 121 : adresse saisie, 12 flacons, 3 kg, fiche produit absente.",
+      "Commande 125 : adresse incomplète, 36 flacons, 9 kg, liste de colisage absente."
+    ],
+    "traitement": [
+      "Pièce absente ou adresse incomplète : « À compléter ».",
+      "Pièces et adresse complètes : « Prêt à contrôler »."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : dossiers d'envoi au 14 septembre",
+      "colonnes": ["Commande", "Quantité", "Poids", "Manque", "État"],
+      "lignes": [
+        ["118", "24 flacons", "6 kg", "Rien", "Prêt à contrôler"],
+        ["121", "12 flacons", "3 kg", "Fiche produit", "À compléter"],
+        ["125", "36 flacons", "9 kg", "Colisage, adresse", "À compléter"]
+      ]
+    },
+    "lecture": "La commande 118 peut passer au contrôle du déclarant. La 121 attend sa fiche produit ; la 125, sa liste de colisage et une adresse complète, avant le départ."
+  },
+  "prerequis": [
+    "Les commandes saisies avec adresse, quantités et poids de chaque article.",
+    "La liste des pièces fournie par le déclarant de l'entreprise.",
+    "Les fiches produit rangées dans un dossier que l'outil peut lire."
+  ],
+  "limites": [
+    "Un poids saisi à l'estime sera recopié tel quel : pesez le colis avant de valider le dossier.",
+    "Une liste de pièces non mise à jour par le déclarant laisse passer un dossier jugé complet.",
+    "L'outil vérifie qu'une pièce du dossier d'envoi est présente, pas que son contenu est juste."
+  ],
+  "questions_longues": [
+    {
+      "question": "L'IA remplace-t-elle le déclarant en douane ?",
+      "reponse": "Non, la préparation du colis avec l'IA ne remplace pas le déclarant en douane. L'outil reprend les informations déjà saisies et signale les pièces absentes de sa liste. Le déclarant choisit les codes, contrôle les documents et les envoie. Ses remarques servent ensuite à compléter la préparation."
+    },
+    {
+      "question": "Comment tenir compte de destinations différentes ?",
+      "reponse": "Des destinations différentes se traitent avec une liste de pièces par destination, fournie et mise à jour par votre déclarant. La commande indique le pays, et la liste correspondante est appliquée. Sans liste connue pour une destination, le dossier reste à voir avec lui."
+    },
+    {
+      "question": "D'où viennent les informations du dossier ?",
+      "reponse": "Les informations du dossier viennent de la commande : client, adresse, articles, quantités et poids. Les pièces, comme la fiche produit, viennent du dossier que l'outil peut lire. Rien n'est ressaisi à la main sauf ce qui manque, et la personne qui prépare vérifie avant transmission."
+    },
+    {
+      "question": "Qui met à jour la liste de pièces ?",
+      "reponse": "La liste de pièces est mise à jour par votre déclarant, ou à partir de ce qu'il vous transmet. Une seule version doit servir à l'atelier et au bureau. Notez sa date sur le document, pour savoir avec quelle liste un dossier a été préparé."
+    },
+    {
+      "question": "Que faire quand un colis attend une pièce ?",
+      "reponse": "Un colis qui attend une pièce reste marqué à compléter, avec le nom de ce qui manque. Vous demandez la pièce à la personne qui la détient. Prévenez le client de la date de départ envisagée, avec un message relu. Le dossier passe au contrôle quand la pièce est déposée."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Dossiers fictifs de trois commandes ; la 121, sans fiche produit, est mise en couleur.",
+    "legende": "Données fictives : deux dossiers sont à compléter.",
+    "lignes": [
+      ["Commande 118", "Prêt à contrôler"],
+      ["Commande 121", "À compléter"],
+      ["Commande 125", "À compléter"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Des colis pour l'étranger dont les pièces manquantes sont signalées avant le départ",
+    "resume_court": "La commande alimente le dossier d'envoi, et les pièces manquantes sont signalées avant le départ du colis.",
+    "ce_que_ca_change": "Les oublis se voient pendant que le colis est encore chez vous. La personne qui prépare sait quelle pièce ou quelle adresse demander.",
+    "ligne_des_comptes": "Chiffre d'affaires",
+    "situation_depart": "Un fabricant de cosmétiques de douze personnes décroche une commande à l'étranger. Le colis part sans sa liste de colisage, reste bloqué en douane, et le client s'impatiente pendant que le bureau cherche la pièce manquante.",
+    "moyen": "La commande fournit adresse, quantités et poids. Le dossier est comparé à la liste de pièces du déclarant, et chaque absence est signalée.",
+    "etapes": [
+      "Le déclarant fournit sa liste",
+      "La reprise des commandes est réglée avec vous",
+      "L'équipe complète les pièces manquantes",
+      "Le déclarant contrôle et envoie"
+    ],
+    "validation_humaine": "Le déclarant en douane choisit les codes, contrôle les documents et les envoie.",
+    "formation_associee": "Votre équipe apprend à préparer un dossier d'envoi prêt à contrôler."
+  },
+  "a_verifier_droit": null
+}

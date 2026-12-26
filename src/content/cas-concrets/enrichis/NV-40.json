@@ -1,0 +1,115 @@
+{
+  "id": "NV-40",
+  "requete_principale": "coût de chaque action",
+  "titre_question": "Comment calculer le coût de chaque action associative avec l'IA ?",
+  "meta_description": "Calculer le coût de chaque action d'une association avec l'IA : salaires, frais et part des charges communes. Exemple fictif et limites.",
+  "reponse_directe": "L'IA peut aider une association à calculer le coût de chaque action : salaires, frais et part des charges communes, comparés aux ressources. Axion-IA.com met en place ce calcul avec les associations ; l'expert-comptable relit ensuite la répartition proposée et le bureau élu décide.",
+  "definition": "Le coût de chaque action d'une association réunit ses dépenses directes et sa part des charges communes, à comparer avec les ressources que cette action apporte.",
+  "intertitres": {
+    "gain": "Voir ce que coûte chaque action",
+    "demonstration": "Trois actions, un écart pour chacune",
+    "situation": "Une subvention baisse, quelles actions garder ?",
+    "moyen": "Des comptes globaux au détail par action",
+    "conditions": "Ce que le calcul ne tranche pas",
+    "validation": "Qui relit la répartition et décide ?",
+    "questions": "Vos questions sur les comptes par action"
+  },
+  "forme": "chiffres",
+  "role_ia": "L'IA découpe les comptes par action, répartit les charges communes selon les heures totales et prépare des brouillons de demandes de financement.",
+  "demonstration": {
+    "entree": [
+      "Espaces verts : ressources de l'année 100 000 €, salaires et frais 90 000 €, 4 000 heures.",
+      "Recyclerie : ressources 110 000 €, salaires et frais 84 000 €, 4 000 heures.",
+      "Accompagnement : ressources 40 000 €, salaires et frais 35 000 €, 2 000 heures.",
+      "Charges communes annuelles à répartir entre les trois actions : 45 000 €."
+    ],
+    "traitement": [
+      "Coût = salaires et frais + part commune (45 000 € × heures de l'action ÷ 10 000 heures au total).",
+      "Écart = ressources − coût."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : coût et ressources de trois actions",
+      "colonnes": ["Action", "Ressources", "Part commune", "Coût", "Écart"],
+      "lignes": [
+        ["Espaces verts", "100 000 €", "18 000 €", "108 000 €", "−8 000 €"],
+        ["Recyclerie", "110 000 €", "18 000 €", "102 000 €", "+8 000 €"],
+        ["Accompagnement", "40 000 €", "9 000 €", "44 000 €", "−4 000 €"]
+      ]
+    },
+    "lecture": "Ensemble, les trois écarts font −4 000 €. La recyclerie couvre ses coûts dans cet exemple, les deux autres actions non : le bureau choisit lesquelles soutenir et comment."
+  },
+  "prerequis": [
+    "Des comptes de l'année exportables, avec leurs justificatifs rangés.",
+    "Des heures totales par action, notées sans aucun nom.",
+    "Une clé de répartition discutée avec votre expert-comptable."
+  ],
+  "limites": [
+    "Une clé de répartition différente change le coût affiché de chaque action, parfois jusqu'à inverser l'écart.",
+    "Le calcul montre des montants, mais ne dit rien de l'utilité d'une action pour le territoire."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment répartir les charges communes entre les actions ?",
+      "reponse": "Les charges communes se répartissent avec une règle écrite, par exemple les heures totales consacrées à chaque action. D'autres règles sont possibles, comme les surfaces occupées. Choisissez-en une avec votre expert-comptable, appliquez-la à toutes les actions et notez-la sous le tableau."
+    },
+    {
+      "question": "Que faire si une action utile coûte plus qu'elle n'apporte ?",
+      "reponse": "Une action utile qui coûte plus qu'elle n'apporte peut rester au programme : le choix revient au bureau. Le tableau montre l'écart à financer. Vous pouvez chercher une ressource dédiée, revoir son organisation ou la soutenir avec d'autres actions, en disant pourquoi."
+    },
+    {
+      "question": "Comment obtenir un total d'heures pour chaque action ?",
+      "reponse": "Le total d'heures de chaque action se demande à son responsable, sur une période choisie avec le bureau, sans nom ni détail par personne. Une estimation expliquée vaut pour un premier calcul. Comparez la somme des actions au total connu avant de répartir les charges communes."
+    },
+    {
+      "question": "Comment préparer une demande de financement avec le coût de chaque action ?",
+      "reponse": "Une demande de financement se prépare en reprenant le coût et les ressources de l'action concernée, saisis une seule fois. Le brouillon suit la trame du financeur que vous fournissez. Vous ajoutez le projet, ses publics et ses objectifs, puis relisez chaque montant avant l'envoi."
+    },
+    {
+      "question": "Les bénévoles du bureau pourront-ils lire le tableau des actions ?",
+      "reponse": "Les bénévoles du bureau peuvent lire un tableau d'une ligne par action, avec des mots courants : ce qui rentre, ce qui sort, ce qui manque. Le directeur et le trésorier présentent la règle de répartition en premier, puis les hypothèses du budget à discuter."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Écarts fictifs de trois actions d'une association ; les espaces verts, en déficit, sont mis en couleur.",
+    "legende": "Données fictives : deux actions ne couvrent pas leurs coûts.",
+    "lignes": [
+      ["Espaces verts", "−8 000 €"],
+      ["Recyclerie", "+8 000 €"],
+      ["Accompagnement", "−4 000 €"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Le coût et les ressources de chaque action mis côte à côte",
+    "resume_court": "Les comptes sont découpés par action et les demandes de financement sont préparées à partir des mêmes chiffres.",
+    "ce_que_ca_change": "Le bureau discute des actions avec leurs ressources et leurs coûts sous les yeux, et prépare ses demandes sur la même base.",
+    "ligne_des_comptes": "Produits par action",
+    "situation_depart": "Une petite association d'insertion apprend que l'aide de son principal financeur baissera l'an prochain. Les comptes donnent un total, pas ce que coûte chaque action.",
+    "moyen": "Les comptes sont découpés par action. Des totaux d'heures, sans nom, servent à répartir les charges communes. Les demandes de financement reprennent les mêmes chiffres. Aucune information sur les bénéficiaires n'entre dans l'outil.",
+    "etapes": [
+      "Les comptes sont découpés avec le trésorier",
+      "Les heures sont totalisées par action",
+      "L'expert-comptable relit la répartition",
+      "Le bureau compare les actions et décide"
+    ],
+    "validation_humaine": "L'expert-comptable relit la répartition et le bureau de l'association décide.",
+    "formation_associee": "Votre équipe apprend à monter une demande de financement sur ses chiffres.",
+    "secteurs": [
+      "association d'insertion",
+      "centre social",
+      "association culturelle",
+      "club sportif employeur",
+      "mission locale"
+    ]
+  },
+  "a_verifier_droit": null
+}

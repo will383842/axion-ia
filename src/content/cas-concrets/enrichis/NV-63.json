@@ -1,0 +1,108 @@
+{
+  "id": "NV-63",
+  "requete_principale": "coût de chaque engin",
+  "titre_question": "Comment suivre le coût de chaque engin avec l'IA ?",
+  "meta_description": "Suivre le coût de chaque engin avec l'IA : litres, heures, entretien et arrêts réunis chaque mois. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut aider une carrière à suivre le coût de chaque engin, en réunissant ses heures, ses litres, son entretien et ses arrêts. Axion-IA.com met en place ce tableau avec les TPE et les PME ; le relevé porte sur la machine et ne nomme personne.",
+  "definition": "Suivre le coût de chaque engin consiste à rattacher à une machine son carburant, ses réparations, ses heures de marche et ses jours d'arrêt.",
+  "intertitres": {
+    "gain": "Comparer les machines une par une",
+    "demonstration": "Deux chargeuses jumelles sur un mois",
+    "situation": "Carburant et entretien suivis en bloc",
+    "moyen": "De la cuve au tableau mensuel",
+    "conditions": "Ce que les chiffres n'expliquent pas",
+    "validation": "Le chef de carrière interprète l'écart",
+    "questions": "Vos questions sur le suivi des engins"
+  },
+  "forme": "chiffres",
+  "role_ia": "L'IA lit le relevé de la cuve et les factures, rattache chaque montant à un engin et calcule sa consommation et son coût du mois.",
+  "demonstration": {
+    "entree": [
+      "Mars 2027, chargeuse C1 : 1 500 litres pour 100 heures.",
+      "Chargeuse C2 : 1 900 litres pour 95 heures.",
+      "Entretien HT : C1 300 €, C2 1 100 €. Carburant : 1 € HT le litre.",
+      "Arrêts : C1 1 jour, C2 4 jours."
+    ],
+    "traitement": [
+      "Consommation = litres ÷ heures ; coût = litres × prix du litre + entretien.",
+      "Un écart entre deux engins semblables est signalé."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : deux chargeuses comparées en mars 2027",
+      "colonnes": ["Engin", "Litres par heure", "Coût du mois HT", "Arrêts", "État"],
+      "lignes": [
+        ["C1", "15", "1 800 €", "1 jour", "Repère"],
+        ["C2", "20", "3 000 €", "4 jours", "À examiner"],
+        ["Écart", "+5", "+1 200 €", "+3 jours", "À expliquer"]
+      ]
+    },
+    "lecture": "La chargeuse C2 coûte 1 200 € de plus que C1 ce mois-ci, carburant et entretien compris. Terrain, usure ou réglage : le chef de carrière vérifie avant de conclure."
+  },
+  "prerequis": [
+    "Un relevé de cuve qui indique l'engin ravitaillé.",
+    "Les heures de marche relevées sur chaque machine à date régulière.",
+    "Les factures d'entretien classées avec le numéro de l'engin."
+  ],
+  "limites": [
+    "Un plein noté sur le mauvais engin fausse la comparaison des deux machines.",
+    "Un terrain plus dur ou un travail plus lourd peut expliquer un écart sans panne.",
+    "Le tableau décrit les coûts passés ; il ne prévoit pas la prochaine casse."
+  ],
+  "questions_longues": [
+    {
+      "question": "D'où peut venir un écart entre deux engins ?",
+      "reponse": "Un écart entre deux engins semblables peut venir du terrain travaillé, de l'usure d'une pièce ou d'un réglage à revoir. Le tableau le signale, sans choisir la cause. Le chef de carrière examine la machine et son mois de travail avant de décider d'une intervention."
+    },
+    {
+      "question": "Et si les pleins ne sont pas notés par engin ?",
+      "reponse": "Sans pleins notés par engin, le relevé de la cuve doit être organisé au départ, avec le numéro de la machine à chaque ravitaillement. Sinon le suivi reste incomplet. Commencez par les deux engins les plus gourmands, puis étendez la méthode quand elle tient."
+    },
+    {
+      "question": "Le suivi dit-il quand remplacer un tombereau ?",
+      "reponse": "Le suivi montre ce qu'un tombereau a coûté en carburant et en réparations, ainsi que ses jours d'arrêt. Il ne fixe pas la date de son remplacement. Le dirigeant compare ces chiffres à ses moyens de financement et au besoin de production."
+    },
+    {
+      "question": "Le coût par tonne produite est-il calculable ?",
+      "reponse": "Le coût par tonne peut être calculé si la production du mois est connue pour l'ensemble de la carrière. On divise alors les dépenses des engins par les tonnes sorties. Pour répartir ce coût par machine, il faudrait savoir quel tonnage chacune a réellement traité."
+    },
+    {
+      "question": "Faut-il équiper les engins de capteurs pour commencer ?",
+      "reponse": "Les capteurs ne sont pas nécessaires pour commencer : le relevé de la cuve, les heures lues sur le compteur de la machine et les factures d'entretien suffisent. Si vos engins transmettent déjà des données, elles peuvent être reprises. Vérifiez d'abord que chaque montant porte un numéro d'engin."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Deux chargeuses fictives ; la C2, à 3 000 € sur le mois, est mise en couleur.",
+    "legende": "Données fictives : la C2 coûte davantage que sa jumelle ce mois-ci.",
+    "lignes": [
+      ["Chargeuse C1", "1 800 € HT"],
+      ["Chargeuse C2", "3 000 € HT"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Voyez ce que coûte chaque engin de votre carrière",
+    "resume_court": "Heures, litres, entretien et arrêts sont réunis machine par machine dans un tableau mensuel.",
+    "ce_que_ca_change": "Les machines qui consomment ou s'arrêtent le plus apparaissent, et vous décidez lesquelles examiner en premier.",
+    "ligne_des_comptes": "Carburant et entretien",
+    "situation_depart": "Vous exploitez des pelles, des chargeuses et un concasseur. Carburant et entretien pèsent lourd dans les comptes, mais sont suivis en bloc. Personne ne sait quelle chargeuse consomme le plus. Un tombereau est souvent en panne ; son coût reste inconnu.",
+    "moyen": "Le relevé de cuve, les heures de marche et les factures d'entretien sont rattachés à chaque engin, puis un tableau mensuel signale les écarts entre machines semblables. Le chef de carrière examine ces écarts chaque mois.",
+    "etapes": [
+      "Vous choisissez les relevés à faire",
+      "Les heures sont relevées sur chaque machine",
+      "Le tableau mensuel est réglé avec vous",
+      "Vous examinez les écarts puis décidez"
+    ],
+    "validation_humaine": "Le chef de carrière interprète les écarts ; le dirigeant décide des investissements.",
+    "formation_associee": "Votre équipe apprend à noter l'engin à chaque plein et à lire le tableau."
+  },
+  "a_verifier_droit": null
+}

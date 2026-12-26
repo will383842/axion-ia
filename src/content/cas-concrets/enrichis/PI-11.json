@@ -1,0 +1,110 @@
+{
+  "id": "PI-11",
+  "requete_principale": "ventes de la veille",
+  "titre_question": "Comment recevoir les ventes de la veille avec l'IA ?",
+  "meta_description": "Recevoir les ventes de la veille avec l'IA : total du mois, comparaison, encaissé et commandes sur téléphone. Exemple fictif, conditions et limites.",
+  "reponse_directe": "L'IA peut envoyer chaque matin sur votre téléphone les ventes de la veille, le total du mois, la comparaison, l'encaissé et les commandes signées. Axion-IA.com met en place cet envoi avec les TPE et les PME ; le comptable vérifie à la clôture.",
+  "definition": "Les ventes de la veille sont le montant vendu le jour précédent, lu chaque matin à côté du total du mois pour voir tôt une avance ou un retard.",
+  "intertitres": {
+    "gain": "Voir le retard pendant le mois",
+    "demonstration": "Cinq chiffres reçus un vendredi matin",
+    "situation": "Le mois découvert trop tard",
+    "moyen": "De la caisse à votre téléphone",
+    "conditions": "Quand le chiffre du matin trompe",
+    "validation": "Qui confirme les chiffres à la clôture ?",
+    "questions": "Vos questions sur le message quotidien"
+  },
+  "forme": "chiffres",
+  "role_ia": "L'IA lit la caisse ou la facturation, calcule le total et l'écart, puis envoie le message à l'heure choisie aux personnes désignées.",
+  "demonstration": {
+    "entree": [
+      "Vendredi 18 septembre 2026, envoi à 7 h. Ventes du 17 : 2 300 € HT ; du 1er au 17 : 31 400 € HT.",
+      "Du 1er au 17 septembre 2025 : 36 000 € HT.",
+      "Le 17 : encaissé 1 900 € TTC, commandes signées 4 200 € HT."
+    ],
+    "traitement": [
+      "Écart = total du mois − total de la même période en 2025.",
+      "Le message reprend les chiffres saisis dans vos logiciels, sans les corriger."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : message reçu le matin du 18 septembre 2026",
+      "colonnes": ["Chiffre", "Montant", "Repère"],
+      "lignes": [
+        ["Ventes du 17", "2 300 € HT", "Veille"],
+        ["Total du mois", "31 400 € HT", "4 600 € HT sous 2025"],
+        ["Même période 2025", "36 000 € HT", "Comparaison"],
+        ["Encaissé le 17", "1 900 € TTC", "Veille"],
+        ["Commandes signées le 17", "4 200 € HT", "Veille"]
+      ]
+    },
+    "lecture": "Le mois accuse 4 600 € HT de retard sur 2025 à la même date. La dirigeante peut relancer des devis en attente, préparer une offre ou différer une dépense."
+  },
+  "prerequis": [
+    "Des ventes saisies chaque jour dans la caisse ou la facturation.",
+    "Un historique de l'an dernier consultable pour la comparaison.",
+    "Des logiciels qui permettent une connexion ou un export régulier."
+  ],
+  "limites": [
+    "Une vente saisie en retard manque au message et fait croire à une journée faible.",
+    "Une fermeture, une fête ou un jour décalé peut fausser la comparaison avec l'an dernier.",
+    "Le chiffre du matin reste provisoire jusqu'à la vérification par le comptable à la clôture."
+  ],
+  "questions_longues": [
+    {
+      "question": "Pourquoi le chiffre du matin diffère-t-il de la comptabilité ?",
+      "reponse": "Le chiffre du matin peut différer de la comptabilité parce qu'il vient des saisies du jour, avant les corrections. Un avoir, une annulation ou une facture datée autrement crée un écart. Le comptable compare les deux à chaque clôture et vous indique d'où vient la différence."
+    },
+    {
+      "question": "Que montre le message après un jour de fermeture ?",
+      "reponse": "Après un jour de fermeture, le message indique des ventes à zéro ou signale qu'aucune donnée n'est arrivée. Ces deux cas doivent être distingués. Vous pouvez renseigner vos jours fermés à l'avance, pour qu'un zéro attendu ne soit pas pris pour une panne."
+    },
+    {
+      "question": "Comment comparer avec l'an dernier sans se tromper ?",
+      "reponse": "La comparaison avec l'an dernier se lit sur la même période, en regardant aussi le nombre de jours ouverts. Choisissez avec votre comptable la règle : mêmes dates ou mêmes jours de semaine. Gardez la même ensuite, sinon les écarts d'un matin à l'autre deviennent illisibles."
+    },
+    {
+      "question": "Qui peut recevoir les chiffres sur son téléphone ?",
+      "reponse": "Les chiffres arrivent seulement aux personnes que vous désignez, avec un contenu qui peut varier selon le rôle. Un responsable de magasin peut voir ses ventes sans l'encaissé de l'entreprise. Retirez l'envoi quand une personne change de poste, et protégez les téléphones par un code."
+    },
+    {
+      "question": "Que faire si le message n'arrive pas un matin ?",
+      "reponse": "Un message qui n'arrive pas signale souvent une caisse non synchronisée, un export manquant ou un accès expiré. Désignez une personne à prévenir et consultez le logiciel d'origine en attendant. Le montant manquant n'est pas remplacé par une estimation, pour éviter une décision sur un faux chiffre."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois lignes du message fictif du matin ; le total du mois, en retard, est mis en couleur.",
+    "legende": "Données fictives : le retard du mois se voit le 18.",
+    "lignes": [
+      ["Veille", "2 300 € HT"],
+      ["Mois", "31 400 € HT"],
+      ["2025", "36 000 € HT"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les ventes de la veille et le total du mois chaque matin",
+    "resume_court": "Chaque matin, les ventes de la veille, le total du mois, la comparaison, l'encaissé et les commandes signées arrivent sur votre téléphone.",
+    "ce_que_ca_change": "Un retard se voit pendant le mois, quand vous pouvez encore relancer un devis, préparer une offre ou différer une dépense. Vous partez chaque matin des mêmes repères pour décider.",
+    "situation_depart": "Le 18 du mois, la dirigeante croit être en avance. Elle accorde une remise, reporte une relance. Le 10 du mois suivant, elle découvre que le mois a été le plus faible de l'année, sans avoir rien tenté à temps.",
+    "moyen": "Les montants viennent de votre caisse ou de votre logiciel de facturation. Ils sont additionnés depuis le début du mois, comparés à la même période passée, puis envoyés à l'heure choisie.",
+    "etapes": [
+      "Vous vérifiez que les ventes sont saisies",
+      "La caisse ou la facturation est reliée",
+      "Vous choisissez l'heure et les destinataires",
+      "La dirigeante lit et décide chaque matin",
+      "Le comptable vérifie l'écart en clôture"
+    ],
+    "validation_humaine": "Le comptable confirme l'écart avec la comptabilité à chaque clôture.",
+    "formation_associee": "Votre équipe apprend à lire le chiffre du matin et à choisir une action."
+  },
+  "a_verifier_droit": null
+}

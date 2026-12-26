@@ -177,7 +177,7 @@ export const FICHE_ROMANS_SUR_ISERE: FicheLocale = {
       "Fin 2025, l’Urssaf compte à Romans-sur-Isère 1 058 établissements employeurs privés, pour 11 035 salariés. Le commerce l’emporte par le nombre d’établissements (307) et réunit 1 807 salariés. Mais c’est le poste « Autres produits industriels » qui emploie le plus : 48 établissements seulement, et pourtant 2 418 salariés, soit le premier effectif de la commune. L’agroalimentaire ajoute 1 040 salariés pour 28 établissements. Les services scientifiques et administratifs (139 établissements) et la construction (107) viennent ensuite : la ville garde un socle industriel que son nombre d’établissements ne laisse pas deviner.",
     ecosysteme:
       "Selon la Banque des Territoires, l’économie de Valence Romans Agglo s’est diversifiée après les délocalisations d’une partie de la production de chaussures. L’agglomération gère ses zones d’activités. Côté transports, la gare de Romans-Bourg-de-Péage se trouve place Carnot, et la gare TGV est à Alixan, dans la zone Rovaltain. Ces organismes ne sont pas des références de notre travail.",
-    zone: "Romans-sur-Isère est l’une des 54 communes de Valence Romans Agglo (226 240 habitants), aux côtés de Bourg-de-Péage, Alixan, Chatuzange-le-Goubet, Génissieux, Peyrins et Valence. Dans le bassin de Valence et de Romans, la journée a lieu chez le client ; un entretien gratuit de 45 minutes la prépare, avec un point sur vos documents et vos habitudes de travail.",
+    zone: "Romans-sur-Isère est l’une des 54 communes de Valence Romans Agglo (226 240 habitants), aux côtés de Bourg-de-Péage, Alixan, Chatuzange-le-Goubet, Génissieux, Peyrins et Valence. Dans le bassin de Valence et de Romans, la journée a lieu chez le client ; un entretien gratuit la prépare, avec un point sur vos documents et vos habitudes de travail.",
   },
   faqLocale: [
     {
@@ -186,7 +186,7 @@ export const FICHE_ROMANS_SUR_ISERE: FicheLocale = {
     },
     {
       q: "Une entreprise de Bourg-de-Péage ou de Valence peut-elle réserver ?",
-      a: "Oui : Bourg-de-Péage et Valence sont dans la même agglomération de 54 communes. La journée se tient sur votre site, et la formation accueille 15 personnes au plus. La date est arrêtée pendant le Diagnostic IA, gratuit, qui précède la réservation.",
+      a: "Oui : Bourg-de-Péage et Valence sont dans la même agglomération de 54 communes. La journée se tient sur votre site, et la formation accueille 15 personnes au plus. La date est arrêtée pendant le premier échange, gratuit, qui précède la réservation.",
     },
     {
       q: "Intervenez-vous dans la filière cuir et chaussure ?",

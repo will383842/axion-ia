@@ -6,8 +6,9 @@
 
 import { AdminCard } from "@/components/admin/ui";
 import type { PanneauJob } from "@/server/content-gen/chaine/vue-job-io";
+import { montantUsd } from "@/lib/montant-usd";
 
-const usd = (n: number | null): string => (n === null ? "indisponible" : `${n.toFixed(2)} $`);
+const usd = (n: number | null): string => (n === null ? "indisponible" : montantUsd(n));
 
 const LIBELLE_ISSUE: Readonly<Record<string, string>> = {
   a_relire: "à relire par un humain",

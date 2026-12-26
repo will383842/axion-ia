@@ -31,11 +31,16 @@ describe("affichagesZoneParPage (position 5 à 20)", () => {
   it("écarte la marque, les mots interdits et les requêtes rares", () => {
     const m = affichagesZoneParPage([
       l("axion ia formation", "/fr/p", 100, 8),
-      l("formation ia grenoble", "/fr/p", 100, 8),
+      l("formation ia qualiopi", "/fr/p", 100, 8),
       l("rare", "/fr/p", 2, 8),
       l("ia pme", "/fr/p", 7, 8),
     ]);
     expect(m.get("/fr/p")).toBe(7);
+  });
+
+  it("ne met plus Grenoble de côté", () => {
+    const m = affichagesZoneParPage([l("formation ia grenoble", "/fr/p", 100, 8)]);
+    expect(m.get("/fr/p")).toBe(100);
   });
 
   it("regroupe `/x/` et `/x`", () => {
@@ -101,10 +106,23 @@ describe("lireOpportunitesParValeur", () => {
   function db(over: Record<string, unknown> = {}) {
     return {
       seoOpportunite: {
-        findMany: async () => [
-          { cible: "/fr/p", detecteur: "a", priorite: 2, details: { motif: "x" } },
-          { cible: "/fr/q", detecteur: "d", priorite: 9, details: { kind: "fusion" } },
-        ],
+        // Les lectures des « jamais affichées » (`f`) et des signalements ne trouvent rien ici.
+        findMany: async (a: { where: { detecteur: { in?: string[]; contains?: string } } }) => {
+          const semaine = new Date("2026-12-07T00:00:00Z");
+          const { in: parmi, contains } = a.where.detecteur;
+          return parmi || contains
+            ? []
+            : [
+                { semaine, cible: "/fr/p", detecteur: "a", priorite: 2, details: { motif: "x" } },
+                {
+                  semaine,
+                  cible: "/fr/q",
+                  detecteur: "d",
+                  priorite: 9,
+                  details: { kind: "fusion" },
+                },
+              ];
+        },
       },
       gscPageRequeteJour: {
         groupBy: async () => [

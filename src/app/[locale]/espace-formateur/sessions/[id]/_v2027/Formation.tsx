@@ -43,6 +43,8 @@ const dateFmt = new Intl.DateTimeFormat("fr-FR", {
   day: "numeric",
   month: "long",
   year: "numeric",
+  // Même fuseau que le feuillet de calendrier : sinon une date proche de minuit s'affiche avec un jour d'écart.
+  timeZone: "Europe/Paris",
 });
 
 const TON: Record<string, TonPastille> = {
@@ -184,7 +186,7 @@ export function Formation2027({
           <h2 className="fv-h2">Cette mission attend votre réponse</h2>
           <MissionReponseForm
             cible={{ missionId: mission.id }}
-            resume={`Proposée le ${dateFmt.format(mission.solliciteAt)} comme ${libelle(ROLE_FORMATEUR_LABELS, mission.role).toLowerCase()}. Acceptez-vous d'animer cette session ?${refusLibre ? "" : " Un refus doit être motivé."}`}
+            resume={`Proposée le ${dateFmt.format(mission.solliciteAt)} comme ${libelle(ROLE_FORMATEUR_LABELS, mission.role).toLowerCase()}. Acceptez-vous d'animer cette session\u00a0?${refusLibre ? "" : " Un refus doit être motivé."}`}
             motifMin={MOTIF_REFUS_MIN}
             refusLibre={refusLibre}
           />
@@ -209,28 +211,19 @@ export function Formation2027({
         </p>
       ) : null}
 
-      {/* 2. Infos pratiques : chaque ligne s'affiche si elle est renseignée, jamais de « — ». */}
+      {/* 2. Infos pratiques : chaque ligne s'affiche si elle est renseignée, jamais de « — ».
+          Dates, lieu, effectif et rôle sont dans le bandeau : pas répétés ici. */}
       <section id="pratique" className="fv-sec" aria-labelledby="fn-pratique-t">
         <h2 id="fn-pratique-t" className="fv-h2 fn-t">
-          Pour arriver et entrer
+          {session.modalite === "distanciel" ? "Pour se connecter" : "Pour arriver et entrer"}
         </h2>
         <dl className="fn-tuiles">
-          <Tuile picto="calendrier" nom="Dates">
-            Du {dateFmt.format(session.dateDebut)}
-            <br />
-            au {dateFmt.format(session.dateFin)}
-          </Tuile>
           <Tuile picto="ecran" nom="Modalité">
             {libelle(MODALITE_LABELS, session.modalite)}
           </Tuile>
           {horaires ? (
             <Tuile picto="horloge" nom="Horaires" large>
               {horaires}
-            </Tuile>
-          ) : null}
-          {lieu ? (
-            <Tuile picto="lieu" nom="Lieu" large>
-              {lieu}
             </Tuile>
           ) : null}
           {session.lieuSalle ? (
@@ -251,13 +244,10 @@ export function Formation2027({
             </Tuile>
           ) : null}
           {contact ? (
-            <Tuile picto="telephone" nom="Contact sur place">
+            <Tuile picto="telephone" nom="Contact sur place" large>
               {contact}
             </Tuile>
           ) : null}
-          <Tuile picto="groupe" nom="Effectif">
-            {effectif}
-          </Tuile>
           {session.consignesAcces ? (
             <Tuile picto="cle" nom="Consignes d'accès" large>
               <span className="fn-pre">{session.consignesAcces}</span>
@@ -268,18 +258,13 @@ export function Formation2027({
               {session.dureeReelleHeures} h
             </Tuile>
           ) : null}
-          <Tuile picto="badge" nom="Votre rôle">
-            {libelle(ROLE_FORMATEUR_LABELS, session.role)}
-          </Tuile>
         </dl>
-        {/* Rôle et droit de clôture */}
-        <p className="fn-cloture">
-          Vous consultez cette formation en tant que{" "}
-          <strong>{libelle(ROLE_FORMATEUR_LABELS, session.role).toLowerCase()}</strong>.
-          {session.peutCloturerEmargement === false
-            ? " Seul le formateur principal peut clôturer l'émargement de cette session."
-            : ""}
-        </p>
+        {/* Droit de clôture (le rôle est dit dans le bandeau) */}
+        {session.peutCloturerEmargement === false ? (
+          <p className="fn-cloture">
+            Seul le formateur principal peut clôturer l&apos;émargement de cette session.
+          </p>
+        ) : null}
       </section>
 
       {/* Kit formateur imprimé : la parade quand l'outil tombe en salle */}

@@ -1,0 +1,113 @@
+{
+  "id": "MV-23",
+  "requete_principale": "transmission familiale en menuiserie",
+  "titre_question": "Transmission familiale en menuiserie : que peut faire l'IA ?",
+  "meta_description": "Suivre une transmission familiale en menuiserie avec l'IA : calendrier, documents et présentations aux clients. Exemple sur données fictives.",
+  "reponse_directe": "L'IA peut aider à suivre une transmission familiale en menuiserie : calendrier, documents réunis et présentations aux clients. Axion-IA.com met en place ce suivi avec les TPE et les PME ; la famille décide des grandes étapes et les professionnels conduisent les leurs.",
+  "definition": "Suivre une transmission familiale en menuiserie consiste à tenir ensemble les rendez-vous, les documents et les présentations qui permettent à l'enfant repreneur de prendre sa place.",
+  "intertitres": {
+    "gain": "Présenter votre fille aux bons clients",
+    "demonstration": "Quatre rendez-vous, une date à fixer",
+    "situation": "Les clients demandent encore le père",
+    "moyen": "Des agendas séparés au plan commun",
+    "conditions": "Quand le calendrier ne suffit pas",
+    "validation": "Qui fixe les grandes étapes ?",
+    "questions": "Vos questions sur le passage de relais"
+  },
+  "forme": "organisation",
+  "role_ia": "L'IA réunit les rendez-vous et documents dans un calendrier, prépare une fiche par client et signale les dates à fixer.",
+  "demonstration": {
+    "entree": [
+      "Au 1er avril 2027, Paul prépare le relais avec sa fille Emma.",
+      "Hôtel des Pins : visite à deux le 8 avril, fiche client prête.",
+      "Notaire le 15 avril ; expert-comptable le 22 avril.",
+      "Architecte Roux : présentation à deux, à fixer ; fiche client à compléter.",
+      "Avocat le 4 mai. Pour ces professionnels, les pièces restent à réunir."
+    ],
+    "traitement": [
+      "Les lignes datées sont classées dans l'ordre.",
+      "Une présentation sans date est marquée « À fixer »."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : calendrier du relais dans une menuiserie",
+      "colonnes": ["Date", "Rendez-vous", "Document", "État"],
+      "lignes": [
+        ["8 avril", "Hôtel des Pins", "Fiche prête", "Prévu"],
+        ["15 avril", "Notaire", "Pièces à réunir", "Prévu"],
+        ["22 avril", "Expert-comptable", "Pièces à réunir", "Prévu"],
+        ["4 mai", "Avocat", "Pièces à réunir", "Prévu"],
+        ["Sans date", "Architecte Roux", "Fiche à compléter", "À fixer"]
+      ]
+    },
+    "lecture": "Quatre rendez-vous sont placés entre avril et mai. La présentation à l'architecte Roux n'a ni date ni fiche complète : Paul peut l'appeler et réserver un créneau avec Emma."
+  },
+  "prerequis": [
+    "Une liste des clients réguliers à présenter à la repreneuse.",
+    "Les agendas des personnes concernées, ou leurs dates notées.",
+    "Une famille d'accord pour partager un même calendrier."
+  ],
+  "limites": [
+    "Un client attaché au père peut rester réservé même après une présentation bien préparée.",
+    "Un rendez-vous pris de vive voix et non inscrit manque au calendrier commun.",
+    "Le plan rend les désaccords visibles, mais il ne les règle pas à votre place."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment préparer la présentation à un client ?",
+      "reponse": "La présentation à un client se prépare avec une fiche courte : chantiers passés, commandes en cours, habitudes et sujets sensibles. Le père la relit et ajoute ce qui n'est écrit nulle part. La fille arrive ainsi au rendez-vous en connaissant l'histoire, sans la faire répéter."
+    },
+    {
+      "question": "Quels documents réunir dans le dossier partagé ?",
+      "reponse": "Le dossier partagé peut réunir la liste des clients, le carnet de commandes, les plans en cours, les contacts des fournisseurs et les comptes rendus de rendez-vous. Les professionnels indiquent eux-mêmes les pièces dont ils ont besoin. Chaque document est rangé à une place connue."
+    },
+    {
+      "question": "Le plan dit-il comment céder l'entreprise ?",
+      "reponse": "Non, le plan ne dit pas comment céder l'entreprise : il suit des dates, des documents et des présentations. Le notaire, l'avocat et l'expert-comptable conduisent leurs propres étapes et répondent à vos questions. Leurs rendez-vous figurent simplement comme des lignes du calendrier."
+    },
+    {
+      "question": "Que faire si les avis divergent dans la famille ?",
+      "reponse": "Quand les avis divergent dans la famille, notez le point à trancher, les options évoquées et la date prévue pour en reparler. La famille décide, avec les professionnels si elle le souhaite. Un sujet écrit une fois se discute plus calmement qu'un reproche répété entre deux chantiers."
+    },
+    {
+      "question": "Et si ma fille connaît déjà l'atelier ?",
+      "reponse": "Même si votre fille connaît déjà l'atelier, certains clients n'ont parlé qu'à vous. Commencez par eux et par les fournisseurs habitués à tout régler de vive voix. Le calendrier montre qui a été rencontré à deux et qui attend encore une visite."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois lignes du calendrier fictif ; l'architecte Roux, sans date, est mis en couleur.",
+    "legende": "Données fictives : une présentation reste à fixer.",
+    "lignes": [
+      ["Notaire", "15 avril"],
+      ["Expert-comptable", "22 avril"],
+      ["Architecte Roux", "À fixer"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Un calendrier commun pour passer la main en menuiserie",
+    "resume_court": "Rendez-vous, documents et présentations aux clients sont réunis dans un plan que la famille consulte.",
+    "ce_que_ca_change": "Vous voyez quels clients la nouvelle dirigeante a rencontrés, lesquels attendent une visite et quels documents restent à réunir.",
+    "ligne_des_comptes": "Chiffre d'affaires",
+    "situation_depart": "Un menuisier veut passer la main à sa fille. Au téléphone, les clients demandent encore le père. Les rendez-vous sont dans deux agendas, les plans à l'atelier et les notes dans la tête de chacun.",
+    "moyen": "Les rendez-vous, les documents et la liste des clients sont réunis dans un plan partagé. Une fiche prépare chaque présentation. Les rendez-vous avec les professionnels y apparaissent comme de simples dates du calendrier.",
+    "etapes": [
+      "La famille fixe les grandes étapes",
+      "Le plan partagé est préparé avec vous",
+      "Père et fille préparent les présentations",
+      "Les professionnels conduisent leurs étapes"
+    ],
+    "validation_humaine": "La famille décide des étapes, et les professionnels conduisent les leurs.",
+    "formation_associee": "La repreneuse et l'équipe apprennent à tenir le calendrier et les fiches clients.",
+    "secteurs": ["menuiserie"]
+  },
+  "a_verifier_droit": null
+}

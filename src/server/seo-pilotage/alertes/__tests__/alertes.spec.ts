@@ -275,6 +275,77 @@ describe("tâche : interrupteur, anti-répétition, sources indisponibles", () =
     return { deps, redis, envoyer, journaliser };
   }
 
+  it("les alertes Bing sont bien collectées (relevé élargi allumé)", async () => {
+    const f = fabrique({ env: { BING_RELEVE_ELARGI_ENABLED: "true" } });
+    Object.assign(f.deps.prisma, {
+      seoMotifJour: {
+        findMany: vi.fn(async () => [{ date: MAINTENANT, motif: "cle_refusee", nombre: 1 }]),
+      },
+    });
+    await tacheAlertes(f.deps);
+    expect(f.envoyer.mock.calls[0]?.[0].text).toContain("Clé Bing refusée");
+  });
+
+  const releveEntite = (f: ReturnType<typeof fabrique>, grave = false) =>
+    Object.assign(f.deps.prisma.contentGenConfig, {
+      findUnique: vi.fn(async (a: { where: { key: string } }) =>
+        a.where.key === "seo_entite_dernier"
+          ? {
+              value: {
+                releveLe: new Date(MAINTENANT.getTime() - 86_400_000).toISOString(),
+                ecarts: [
+                  {
+                    cle: "entite-siege",
+                    titre: "Siège",
+                    quoi: "q",
+                    action: "a",
+                    ...(grave ? { grave } : {}),
+                  },
+                ],
+              },
+            }
+          : null,
+      ),
+    });
+
+  it("sonde entité éteinte : le dernier relevé n'envoie plus rien", async () => {
+    const f = fabrique({});
+    releveEntite(f);
+    expect(await tacheAlertes(f.deps)).toMatchObject({ detectees: 0 });
+    expect(f.envoyer).not.toHaveBeenCalled();
+  });
+
+  it("sonde entité allumée : relevé mensuel, donc un e-mail par mois et non par jour", async () => {
+    for (const [grave, duree] of [
+      [false, 28 * 86_400],
+      [true, 86_400],
+    ] as const) {
+      const f = fabrique({ env: { ENTITE_SONDE_ENABLED: "true" } });
+      releveEntite(f, grave);
+      expect(await tacheAlertes(f.deps)).toMatchObject({ detectees: 1, envoyees: 1 });
+      const pose = vi
+        .mocked(f.redis.set)
+        .mock.calls.find((a: unknown[]) => String(a[0]).endsWith("entite-siege"));
+      expect(pose?.[3]).toBe(duree);
+    }
+  });
+
+  it("images et vidéos : l'alerte ne lit que les jours qu'elle compare", async () => {
+    const f = fabrique({ env: { SEO_IMAGES_VIDEOS_ENABLED: "true" } });
+    const groupBy = vi.fn(
+      async (_a: { where?: { date?: { gte?: Date }; typeRecherche?: unknown } }) => [],
+    );
+    Object.assign(f.deps.prisma.gscPageJour, { groupBy });
+    await tacheAlertes(f.deps);
+    const lue = groupBy.mock.calls.find(([a]) =>
+      JSON.stringify(a.where?.typeRecherche ?? "").includes("discover"),
+    )?.[0].where?.date?.gte;
+    const jours = (MAINTENANT.getTime() - (lue?.getTime() ?? 0)) / 86_400_000;
+    // Dernier jour vieux de 10 jours au plus, plus deux semaines comparées.
+    expect(jours).toBeGreaterThanOrEqual(24);
+    expect(jours).toBeLessThanOrEqual(26);
+  });
+
   it("éteint par défaut : rien lu, rien envoyé", async () => {
     const { deps, envoyer, redis } = fabrique({ env: { CONTENT_PILOTAGE_ALERTES: "" } });
     expect(await tacheAlertes(deps)).toEqual({ issue: "saute", motif: "alertes_eteintes" });
@@ -284,6 +355,18 @@ describe("tâche : interrupteur, anti-répétition, sources indisponibles", () =
     }
     expect(envoyer).not.toHaveBeenCalled();
     expect(redis.set).not.toHaveBeenCalled();
+  });
+  it("apparences : archive lue seulement avec GSC_APPARENCES_ALERTE_ENABLED", async () => {
+    for (const [env, fois] of [
+      [{}, 0],
+      [{ GSC_APPARENCES_ALERTE_ENABLED: "true" }, 1],
+    ] as const) {
+      const f = fabrique({ env });
+      const findMany = vi.fn(async () => []);
+      Object.assign(f.deps.prisma, { gscApparenceJour: { findMany } });
+      await tacheAlertes(f.deps);
+      expect(findMany).toHaveBeenCalledTimes(fois);
+    }
   });
   it("pilotage éteint ou build stub : saute", async () => {
     expect(await tacheAlertes(fabrique({ env: { CONTENT_PILOTAGE_SEO: "" } }).deps)).toEqual({
@@ -559,6 +642,25 @@ describe("tâche : interrupteur, anti-répétition, sources indisponibles", () =
     expect(await tacheAlertes(f.deps)).toEqual({ issue: "fait", detectees: 1, envoyees: 1 });
     expect(f.envoyer.mock.calls[0]![0].text).toContain("21");
   });
+  it("départements passés en noindex exprès : aucune alerte de sorties du plan", async () => {
+    const disparues = Object.fromEntries(
+      Array.from({ length: 60 }, (_, i) => [
+        `https://axion-ia.com/fr/implantations/r/departement/${i}`,
+        { le: "2026-12-04", cause: "departement_sans_contenu" },
+      ]),
+    );
+    const f = fabrique({
+      registre: {
+        version: 1,
+        dernierTotal: 500,
+        dernierJour: "2026-12-04",
+        dernierPassage: { jour: "2026-12-04", issue: "fait" },
+        disparues,
+      },
+    });
+    expect(await tacheAlertes(f.deps)).toMatchObject({ detectees: 0 });
+    expect(f.envoyer).not.toHaveBeenCalled();
+  });
   it("Redis illisible : on se tait", async () => {
     const f = fabrique({
       depense: async () => ({ jourUsd: 1.9, moisUsd: 0, plafondJourUsd: 2, plafondMoisUsd: 30 }),
@@ -588,8 +690,8 @@ describe("sorties du plan du site (P-technique-2)", () => {
     expect(a.map((x) => x.cle)).toEqual(["plan-illisible"]);
   });
 
-  it("alerte « plan tronqué » et « plan vide », avec la procédure de réamorçage", () => {
-    for (const issue of ["plan_tronque", "plan_vide"]) {
+  it("alerte « plan tronqué », avec la procédure de réamorçage", () => {
+    for (const issue of ["plan_tronque"]) {
       const a = alertesSortiesPlan(
         { jour: "2026-12-01", sortiesDuJour: 0, passage: { jour, issue } },
         MAINTENANT,
@@ -598,6 +700,16 @@ describe("sorties du plan du site (P-technique-2)", () => {
       expect(a[0]?.action).toContain("reamorcerRegistreDisparues");
       expect(a[0]?.action).toContain("dernierTotal");
     }
+  });
+
+  it("alerte « plan vide » : sa propre action (réparer le plan), sans réamorçage", () => {
+    const a = alertesSortiesPlan(
+      { jour: "2026-12-01", sortiesDuJour: 0, passage: { jour, issue: "plan_vide" } },
+      MAINTENANT,
+    );
+    expect(a.map((x) => x.cle)).toEqual(["plan-vide"]);
+    expect(a[0]?.action).toContain("/sitemap-index.xml");
+    expect(a[0]?.action).not.toContain("reamorcer");
   });
 
   it("se tait : registre absent, passage trop ancien, passage sain", () => {

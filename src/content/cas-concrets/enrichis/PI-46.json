@@ -1,0 +1,111 @@
+{
+  "id": "PI-46",
+  "requete_principale": "comparer les transporteurs par colis",
+  "titre_question": "Comment comparer les transporteurs par colis avec l'IA ?",
+  "meta_description": "Comparer les transporteurs par colis avec l'IA : poids, destination, délai et tarifs convenus. Exemple sur données fictives, conditions et limites.",
+  "reponse_directe": "L'IA peut comparer les transporteurs par colis selon le poids, la destination, le délai voulu et vos tarifs. Axion-IA.com met en place cette comparaison avec les TPE et les PME ; le responsable expédition valide le transporteur avant la préparation de l'étiquette.",
+  "definition": "Comparer les transporteurs par colis consiste à rapprocher, pour chaque envoi, les prix et les délais proposés afin de retenir l'offre adaptée à ce colis.",
+  "intertitres": {
+    "gain": "Choisir le service selon chaque envoi",
+    "demonstration": "Trois colis, deux offres à départager",
+    "situation": "Le bouton du haut choisit pour vous",
+    "moyen": "Comment la commande devient une étiquette",
+    "conditions": "Ce qui fausse le prix comparé",
+    "validation": "Qui tranche avant l'étiquette ?",
+    "questions": "Vos questions sur le choix du transporteur"
+  },
+  "forme": "chiffres",
+  "role_ia": "L'IA réunit les commandes, compare vos tarifs, propose un transporteur en expliquant pourquoi, puis prépare l'étiquette après validation.",
+  "demonstration": {
+    "entree": [
+      "Colis 1 : 0,8 kg pour Lyon, livraison voulue sous deux jours.",
+      "Colis 2 : 4 kg pour Lille, livraison voulue sous deux jours.",
+      "Colis 3 : 2 kg pour Brest, livraison voulue le lendemain.",
+      "Transporteur A, en deux jours, pour les colis 1, 2 et 3 : 6,20 €, 9,80 € et 7,40 € HT.",
+      "Transporteur B, le lendemain, même ordre : 8,90 €, 9,50 € et 11,30 € HT. Suppléments compris."
+    ],
+    "traitement": [
+      "Écarter l'offre qui dépasse le délai voulu.",
+      "Parmi les offres restantes, proposer le prix HT le plus bas."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : deux offres comparées pour trois colis",
+      "colonnes": ["Colis", "Délai voulu", "A : prix HT", "B : prix HT", "Proposé"],
+      "lignes": [
+        ["1 (Lyon)", "Deux jours", "6,20 €", "8,90 €", "A"],
+        ["2 (Lille)", "Deux jours", "9,80 €", "9,50 €", "B"],
+        ["3 (Brest)", "Lendemain", "7,40 € (trop lent)", "11,30 €", "B"]
+      ]
+    },
+    "lecture": "Pour Brest, l'offre la moins chère arrive trop tard : B est proposé. Le responsable expédition valide les trois choix, ou en change un avant toute étiquette."
+  },
+  "prerequis": [
+    "Vos grilles de tarifs à jour, suppléments compris.",
+    "Le poids et les dimensions réels de chaque colis.",
+    "Les commandes à expédier réunies avec leur adresse complète.",
+    "Une personne responsable des expéditions pour valider les choix."
+  ],
+  "limites": [
+    "Un colis pesé au jugé peut changer de tranche et fausser le prix comparé avant l'envoi.",
+    "Une grille ancienne ou un supplément oublié rend la proposition trompeuse, même si le calcul est juste.",
+    "Le délai annoncé par un transporteur reste une indication, et un colis peut arriver plus tard."
+  ],
+  "questions_longues": [
+    {
+      "question": "Les tarifs négociés avec nos transporteurs sont-ils utilisés ?",
+      "reponse": "Les tarifs négociés sont utilisés quand vous fournissez les grilles correspondantes, avec leurs tranches et leurs suppléments. La comparaison part alors de vos prix, et non d'un tarif public. Pensez à remplacer la grille dès qu'un transporteur la modifie, sinon le choix proposé repose sur d'anciens montants."
+    },
+    {
+      "question": "Le transporteur est-il choisi sans intervention humaine ?",
+      "reponse": "Non, le transporteur n'est pas choisi sans vous : l'IA propose une offre et explique le critère retenu. Le responsable expédition valide, ou retient une autre offre, par exemple pour un objet fragile ou un client qui a une préférence. L'étiquette est préparée après ce choix."
+    },
+    {
+      "question": "Comment repérer un supplément à contester sur la facture ?",
+      "reponse": "Un supplément à contester se repère en rapprochant la facture du transporteur des envois réellement partis. Un poids facturé différent du poids noté ou un frais inattendu est listé avec le numéro du colis. Vous joignez la preuve disponible, puis vous décidez d'envoyer ou non la réclamation."
+    },
+    {
+      "question": "Que se passe-t-il quand le poids d'un colis manque ?",
+      "reponse": "Un colis sans poids renseigné reste en attente au lieu de recevoir un prix supposé. La liste signale la donnée manquante, et la personne à l'emballage pèse le paquet. La comparaison reprend ensuite pour ce colis. Une balance placée près du poste d'emballage rend ce geste simple."
+    },
+    {
+      "question": "La comparaison convient-elle aux envois fragiles ou volumineux ?",
+      "reponse": "La comparaison convient aux envois fragiles ou volumineux si les contraintes sont décrites avant de comparer. Indiquez les dimensions, le besoin de protection et les services exclus par chaque grille. Un cas inhabituel reste à traiter à la main, avec le transporteur, plutôt que sur la seule base du prix."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois colis fictifs et le transporteur proposé avec son prix HT ; le colis 3 est mis en couleur.",
+    "legende": "Données fictives : le délai écarte l'offre la moins chère.",
+    "lignes": [
+      ["Colis 1", "A, 6,20 € HT"],
+      ["Colis 2", "B, 9,50 € HT"],
+      ["Colis 3", "B, 11,30 € HT"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Un transporteur choisi pour chaque colis selon son délai",
+    "resume_court": "Les offres sont comparées selon le poids, la destination et le délai, puis le choix proposé vous est expliqué.",
+    "ligne_des_comptes": "Charges externes, transport",
+    "ce_que_ca_change": "Chaque colis reçoit une offre qui tient compte de son poids et de son délai. La facture du transporteur peut ensuite être rapprochée des envois partis.",
+    "situation_depart": "Un colis de 800 grammes part au tarif de cinq kilos, parce que c'est le bouton du haut sur l'écran. Personne ne reprend ensuite la facture du transporteur : elle fait trente pages, et toute l'équipe a d'autres colis à préparer.",
+    "moyen": "Les commandes à expédier sont réunies avec poids et adresse. Vos grilles servent à comparer les offres qui respectent le délai. Après votre choix, l'étiquette et le bordereau sont préparés. La facture est ensuite rapprochée des envois.",
+    "etapes": [
+      "Vous transmettez vos grilles et habitudes",
+      "La comparaison est réglée avec vous",
+      "Le responsable valide chaque proposition",
+      "Il examine ensuite les suppléments signalés"
+    ],
+    "validation_humaine": "Le responsable expédition valide le transporteur et regarde de près les envois sensibles.",
+    "formation_associee": "Votre équipe apprend à peser, comparer et valider un envoi."
+  },
+  "a_verifier_droit": null
+}

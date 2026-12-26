@@ -237,7 +237,7 @@ export const PUTEAUX_COPY: VilleCopy = {
     },
     {
       q: "Sous quel délai Axion-IA.com intervient à Puteaux ?",
-      a: `Pour une TPE, PME ou ETI implantée à Puteaux, l'Audit sur place est planifiable sous 5 jours ouvrés. ${DELAI_ACCES_PHRASE} La date de la formation est convenue avec vous.`,
+      a: `Pour une TPE ou PME implantée à Puteaux, l'Audit sur place est planifiable sous 5 jours ouvrés. ${DELAI_ACCES_PHRASE} La date de la formation est convenue avec vous.`,
     },
     {
       q: "Couvrez-vous les communes proches de Puteaux ?",

@@ -10,6 +10,8 @@ import { Titre } from "@/components/pages-2027/socle/Titre";
 import type { TexteAccent } from "@/components/pages-2027/socle/texte";
 import { StarRating } from "@/components/reviews/StarRating";
 import { ReviewAvatar } from "@/components/reviews/ReviewAvatar";
+import { FeuilleFamilleAvis } from "./famille";
+import { VISUELS_TETE, type VisuelTete } from "./visuels-tete";
 import type { PublicReview } from "@/server/reviews/queries";
 import { reviewAuthorName, reviewMetaLine } from "@/lib/reviews/display";
 import { getOffre } from "@/lib/reviews/offres";
@@ -30,20 +32,24 @@ export type FilItem = { nom: string; href: string };
 export function CadreAvis({ children }: { children: ReactNode }) {
   return (
     <CadrePage2027 cle="avis">
+      <FeuilleFamilleAvis />
       <FeuillePage2027 cle="avis" />
       {children}
     </CadrePage2027>
   );
 }
 
-/** Haut de page : fil d'Ariane, étiquette, H1, texte d'ordinateur, texte court de téléphone, actions. */
+/**
+ * Haut de page : fil d'Ariane, étiquette, H1, visuel, phrase d'appui (la même sur tous les écrans), actions. Même
+ * premier écran que les fiches et les facettes (`avm-hero`) : ivoire, halo pêche, texte à gauche, visuel à droite.
+ */
 export function HeroAvis({
   fil,
   etiquette = "Avis",
   titre,
   intro,
-  introTel,
   chiffres,
+  visuel = "hub",
   children,
 }: {
   /** Absent = ni fil visible ni BreadcrumbList (pages à jeton). */
@@ -51,32 +57,42 @@ export function HeroAvis({
   etiquette?: string;
   titre: TexteAccent;
   intro: string;
-  /** Version courte du texte, seule visible sous 768 px. */
+  /** Ancienne version courte pour le téléphone : acceptée, plus rendue (la phrase `intro` est visible partout). */
   introTel?: string;
   chiffres?: ReadonlyArray<{ n: string; t: string }>;
+  visuel?: VisuelTete;
   children?: ReactNode;
 }) {
   return (
-    <Section fond="brique" etiquette="av-h1">
-      {fil ? <FilAriane items={fil} /> : null}
-      <p className="av-chip">{etiquette}</p>
-      <Titre niveau={1} texte={titre} id="av-h1" large />
-      <p data-en-bref className={introTel ? "av-tel-non" : undefined}>
-        {intro}
-      </p>
-      {introTel ? <p className="av-tel-seul">{introTel}</p> : null}
-      {chiffres?.length ? (
-        <ul className="av-chiffres">
-          {chiffres.map((c) => (
-            <li key={c.t}>
-              <b>{c.n}</b>
-              <span>{c.t}</span>
-            </li>
-          ))}
-        </ul>
-      ) : null}
-      {children ? <div className="av-actions">{children}</div> : null}
-    </Section>
+    <section className="avm-hero" aria-labelledby="av-h1">
+      <div className="p27-in">
+        {fil ? <FilAriane items={fil} /> : null}
+        <div className="avm-hero-g">
+          <div className="avm-hero-t">
+            <p className="avm-chip">{etiquette}</p>
+            <Titre niveau={1} texte={titre} id="av-h1" />
+            {/* La phrase sous le H1 est la même au téléphone et à l'ordinateur (norme N12, audit GEO du 22/12/2026). */}
+            <p className="avm-appui" data-en-bref>
+              {intro}
+            </p>
+            {chiffres?.length ? (
+              <ul className="av-chiffres">
+                {chiffres.map((c) => (
+                  <li key={c.t}>
+                    <b>{c.n}</b>
+                    <span>{c.t}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+            {children ? <div className="avm-actions">{children}</div> : null}
+          </div>
+          <figure className="avt-scene" aria-hidden="true">
+            {VISUELS_TETE[visuel]}
+          </figure>
+        </div>
+      </div>
+    </section>
   );
 }
 
@@ -87,7 +103,7 @@ export const Bouton = ({ href, children }: { href: string; children: ReactNode }
 );
 
 export const LienDiscret = ({ href, children }: { href: string; children: ReactNode }) => (
-  <Link className="av-lien" href={href} prefetch={false}>
+  <Link className="avm-lien" href={href} prefetch={false}>
     {children}
   </Link>
 );

@@ -26,6 +26,10 @@ const h = vi.hoisted(() => ({
 // « validation » et les deux premiers scénarios ne passeraient plus par le chemin « auto »).
 vi.mock("@/server/email/outbox-service", () => ({ resoudreMode: async () => h.mode }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
+// B3-S1 : la garde d'accès aux échanges lit la session (rôle habilité ici).
+vi.mock("@/auth", () => ({
+  auth: async () => ({ user: { id: "u-1", role: "super_admin" } }),
+}));
 vi.mock("@/server/actions/qualiopi/_guards", () => ({
   requireAdminWrite: vi.fn(async () => ({
     userId: "00000000-0000-4000-8000-0000000000aa",
@@ -342,6 +346,7 @@ describe("envoi simultané du même brouillon, Postgres réel (B1)", () => {
         statut: "envoye",
         sentAt: new Date(),
         documentGenereId: piece.id,
+        fichierPdfUrl: "documents/2026/devis/TEST-DOC-B2R.pdf",
         dateValidite: dansUnAn,
       },
     });
@@ -363,6 +368,9 @@ describe("envoi simultané du même brouillon, Postgres réel (B1)", () => {
           sujet: "Votre devis",
           entityType: "Devis",
           entityId: devis.id,
+          attachments: [
+            { filename: "TEST-DEV-B2R.pdf", r2Key: "documents/2026/devis/TEST-DOC-B2R.pdf" },
+          ] as never,
         },
       });
       creees.outbox.push(ligne.id);

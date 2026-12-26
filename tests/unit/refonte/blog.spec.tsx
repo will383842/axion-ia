@@ -77,6 +77,7 @@ const SOURCES_FAMILLE = [
   `${B}/_v2027/Corps.tsx`,
   `${B}/_v2027/CorpsRubrique.tsx`,
   `${B}/_v2027/CorpsFacette.tsx`,
+  `${B}/_v2027/faq-retrouvee-rubriques.ts`,
   `${B}/_v2027/CorpsArticle.tsx`,
   `${B}/_v2027/commun.tsx`,
   `${B}/_v2027/facettes.ts`,
@@ -110,11 +111,9 @@ const jsonLd = (html: string): Array<Record<string, unknown>> =>
   );
 
 describe("interrupteur", () => {
-  it("hub et article sont « nouvelle » ; rubrique et facette restent « ancienne » (écarts à la maquette, facettes en 301)", () => {
-    for (const cle of CLES) {
-      const attendue = cle === "blog" || cle === "blog-article" ? "nouvelle" : "ancienne";
-      expect((REFONTE.pages as Record<string, string>)[cle], cle).toBe(attendue);
-    }
+  it("les quatre clés de la famille sont allumées (rubrique et facette au lot 10)", () => {
+    for (const cle of CLES)
+      expect((REFONTE.pages as Record<string, string>)[cle], cle).toBe("nouvelle");
   });
   it("chaque route porte pageNouvelle(<clé>) et n'importe _v2027 qu'à la demande", () => {
     for (const [cle, f] of PAGES) {
@@ -249,9 +248,12 @@ describe("rendu serveur du hub et des rubriques", () => {
     expect(html).not.toContain("ia-moins-de-10-salaries");
     expect(html).toContain('href="/fr/implementation"');
     const faq = jsonLd(html).find((g) => g["@type"] === "FAQPage") as { mainEntity: unknown[] };
-    expect(faq.mainEntity).toHaveLength(
-      RUBRIQUES_BLOG_2027.find((r) => r.slug === "blog-implementations-ia")?.faq.length ?? -1,
-    );
+    // FAQPage = questions visibles : celles de la rubrique, plus celles de l'ancienne page remises en bas.
+    const visibles = html.match(/<summary data-faq-q/g) ?? [];
+    expect(faq.mainEntity).toHaveLength(visibles.length);
+    expect(visibles.length).toBe((rub?.faq.length ?? 0) + 1);
+    // Fil d'Ariane : le niveau « Rubriques » de l'ancienne page est gardé.
+    expect(html).toContain('href="/fr/blog/categorie"');
   });
 
   it("les cinq rubriques se rendent sans valeur interdite et avec un seul h1", async () => {
@@ -299,6 +301,32 @@ describe("rendu serveur des facettes et de l'article", () => {
     expect(liste.itemListElement).toHaveLength(2);
     expect(texte(html)).toContain("2 articles");
     expect(html).toContain("/refonte/pages/blog-facettes.css");
+  });
+
+  it("facettes « service » et « auteur » : prestation liée et données structurées de l'ancienne page gardées", async () => {
+    const { CorpsFacette2027 } = await import("@/app/[locale]/blog/_v2027/CorpsFacette");
+    const service = renderToStaticMarkup(
+      <CorpsFacette2027
+        type="service"
+        nom="Audit IA"
+        chemin="/blog/service/audit"
+        articles={cartes}
+      />,
+    );
+    expect(service).toContain('href="/fr/audit"');
+    const page = jsonLd(service).find((g) => g["@type"] === "CollectionPage");
+    expect(page?.["about"]).toMatchObject({ "@type": "Service" });
+    const auteur = renderToStaticMarkup(
+      <CorpsFacette2027
+        type="auteur"
+        nom="Williams Jullin"
+        chemin="/blog/auteur/williams"
+        articles={cartes}
+      />,
+    );
+    const profil = jsonLd(auteur).find((g) => g["@type"] === "ProfilePage");
+    expect(profil?.["mainEntity"]).toMatchObject({ "@type": "Person", name: "Williams Jullin" });
+    expect(h1(auteur)).toHaveLength(1);
   });
 
   it("facette « taille » : seules les tailles du public sont proposées (TPE et PME)", async () => {
@@ -461,6 +489,10 @@ describe("feuille de la famille", () => {
   });
   it("le corps de l'article rétablit paragraphes, listes et tableaux (reset Tailwind)", () => {
     expect(css).toMatch(/\.bl-prose ul\s*\{[^}]*list-style:\s*disc/);
+    // Gabarit d'article : les trois jetons bleus sont repris en brique (aucun bleu, charte).
+    const gabarit = /\.bgp \[data-gabarit\]\{([^}]*)\}/.exec(css)?.[1] ?? "";
+    for (const j of ["primary", "primary-hover", "primary-soft"])
+      expect(gabarit, j).toMatch(new RegExp(`--color-${j}:var\\(--color-terracotta`));
     expect(css).toMatch(/\.bl-prose p,[\s\S]*?margin:\s*0 0 var\(--s-3\)/);
   });
   it("aucune police sous 16 px", () => {

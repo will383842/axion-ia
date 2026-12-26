@@ -1,0 +1,111 @@
+{
+  "id": "IS-27",
+  "requete_principale": "isoler la caisse du Wi-Fi",
+  "titre_question": "Comment isoler la caisse du Wi-Fi d'un café avec l'IA ?",
+  "meta_description": "Comment isoler la caisse du Wi-Fi d'un café avec l'IA : appareils recensés, trois réseaux proposés, réglages listés. Exemple fictif et limites.",
+  "reponse_directe": "L'IA peut vous aider à isoler la caisse du Wi-Fi des clients en classant vos appareils et en préparant un plan de réseaux séparés. Axion-IA.com met en place cette séparation avec les TPE et les PME ; le responsable donne son accord avant tout réglage.",
+  "definition": "Isoler la caisse du Wi-Fi consiste à la placer sur un réseau distinct de celui des clients, pour limiter ce que leurs appareils peuvent atteindre.",
+  "intertitres": {
+    "gain": "Limiter les passages vers la caisse",
+    "demonstration": "Quatre groupes d'appareils, trois réseaux",
+    "situation": "Le code écrit sur l'ardoise",
+    "moyen": "De la liste des appareils aux réglages",
+    "conditions": "Ce que la séparation ne couvre pas",
+    "validation": "Qui donne le feu vert aux réglages ?",
+    "questions": "Vos questions sur le réseau du café"
+  },
+  "forme": "document",
+  "role_ia": "L'IA classe les appareils relevés, propose un réseau pour chacun et rédige la liste des réglages à préparer puis à essayer.",
+  "demonstration": {
+    "entree": [
+      "Appareils relevés : la caisse, son terminal de paiement, l'ordinateur des commandes et une caméra.",
+      "Les téléphones des clients utilisent le même réseau, avec le code écrit sur l'ardoise.",
+      "La caméra garde son code d'usine.",
+      "La box peut créer trois réseaux."
+    ],
+    "traitement": [
+      "Caisse et terminal sur « Encaissement » ; ordinateur et caméra sur « Travail » ; clients sur « Visiteurs ».",
+      "Aucun passage n'est prévu entre les trois réseaux ; chacun reçoit son code, et tout code d'usine est changé."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : plan de réseaux préparé pour un café",
+      "colonnes": ["Appareil", "Réseau prévu", "Réglage du code", "État"],
+      "lignes": [
+        ["Caisse et terminal", "Encaissement", "Nouveau code réseau", "À préparer"],
+        ["Caméra", "Travail", "Code d'usine à changer", "À préparer"],
+        ["Ordinateur des commandes", "Travail", "Nouveau code réseau", "À préparer"],
+        ["Téléphones des clients", "Visiteurs", "Code à afficher", "À préparer"]
+      ]
+    },
+    "lecture": "Les clients auraient leur propre réseau, sans passage prévu vers la caisse. La caméra recevrait un nouveau code. Rien n'est réglé : le plan attend l'accord du responsable."
+  },
+  "prerequis": [
+    "La liste des appareils branchés, caméra et terminal de paiement compris.",
+    "L'accès aux réglages de la box, avec son code administrateur.",
+    "Le nom des prestataires de la caisse et du paiement."
+  ],
+  "limites": [
+    "Isoler la caisse du Wi-Fi n'écarte pas tous les risques : une caméra peut encore partager le réseau de l'ordinateur.",
+    "Certaines box ne proposent qu'un réseau invité et demandent alors un équipement complémentaire.",
+    "Un appareil de caisse ancien peut perdre sa liaison avec l'imprimante après un changement de réseau."
+  ],
+  "questions_longues": [
+    {
+      "question": "Faut-il acheter du matériel pour créer un réseau clients ?",
+      "reponse": "Pas toujours : certaines box savent déjà créer un réseau clients distinct du réseau de travail. Regardez d'abord le modèle et ses réglages. Si la box ne permet pas de séparer les appareils comme prévu, un équipement complémentaire est à envisager, après comparaison avec ce que propose votre fournisseur d'accès."
+    },
+    {
+      "question": "La caisse sera-t-elle coupée pendant le changement de réseau ?",
+      "reponse": "Une coupure de la caisse est possible pendant le changement de réseau, donc préparez l'intervention hors des heures d'ouverture et prévenez le prestataire de la caisse. Gardez les anciens réglages notés pour revenir en arrière. Après la séparation, essayez une vente, un paiement par carte et l'impression d'un ticket avant de rouvrir aux clients."
+    },
+    {
+      "question": "Ma caméra restera-t-elle visible sur mon téléphone ?",
+      "reponse": "La caméra peut rester visible sur votre téléphone si son accès à distance est réglé pour fonctionner depuis un autre réseau. Cela dépend du modèle et de son application. Essayez l'image après la séparation, avec le Wi-Fi puis avec la connexion mobile, et retirez les comptes qui ne servent plus."
+    },
+    {
+      "question": "Comment vérifier que les clients ne voient pas la caisse ?",
+      "reponse": "La vérification de la séparation des réseaux se fait avec un téléphone connecté au réseau clients, comme le ferait un visiteur. On essaie alors d'atteindre la caisse, l'ordinateur et la caméra : ces accès doivent échouer. Si l'un d'eux s'ouvre, un réglage est à reprendre. Recommencez après tout changement de box ou d'appareil."
+    },
+    {
+      "question": "Que dire à l'équipe quand un client demande le code ?",
+      "reponse": "Quand un client demande le code, l'équipe donne uniquement celui du réseau visiteurs, affiché au comptoir. Les codes des réseaux de travail et d'encaissement ne figurent pas sur l'ardoise. Prévoyez une fiche courte qui dit où les retrouver et qui prévenir si la caisse perd sa connexion."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Plan fictif répartissant quatre groupes d'appareils d'un café sur trois réseaux ; la ligne des clients est en couleur.",
+    "legende": "Données fictives : les clients sont prévus sur leur propre réseau.",
+    "lignes": [
+      ["Caisse", "Encaissement"],
+      ["Caméra", "Travail"],
+      ["Commandes", "Travail"],
+      ["Clients", "Visiteurs"]
+    ],
+    "decisive": 3
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Le Wi-Fi des clients placé à part de la caisse",
+    "resume_court": "Vos appareils sont listés, puis un plan sépare les clients, la caisse et le matériel de travail avant les réglages.",
+    "ce_que_ca_change": "Un problème venu du téléphone d'un visiteur dispose de moins de chemins vers la caisse. Vous savez aussi quels appareils sont branchés au café et quel code donner au comptoir.",
+    "ligne_des_comptes": "Chiffre d'affaires encaissé en caisse",
+    "situation_depart": "Dans votre café, le code du Wi-Fi est écrit sur l'ardoise. La caisse, l'ordinateur des commandes et la caméra utilisent ce même réseau. La caméra porte encore le code d'usine, et personne ne tient la liste complète des appareils branchés.",
+    "moyen": "Les appareils sont relevés sur place, puis classés selon leur usage. Le plan sépare visiteurs, caisse et matériel de travail. Après l'accord du responsable, les réglages sont faits un par un, puis la caisse et les accès sont essayés.",
+    "etapes": [
+      "Les appareils branchés sont relevés",
+      "Le responsable accepte le plan",
+      "Les réseaux sont séparés et essayés",
+      "L'équipe apprend quel code donner"
+    ],
+    "validation_humaine": "Le responsable accepte le plan et la liste des appareils autorisés.",
+    "formation_associee": "L'équipe apprend à donner le bon code et à signaler une coupure."
+  },
+  "a_verifier_droit": null
+}

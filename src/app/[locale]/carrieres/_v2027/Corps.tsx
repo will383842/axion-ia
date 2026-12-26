@@ -29,6 +29,7 @@ import { CarteOffre } from "./CarteOffre";
 import { CLE_CARRIERES } from "./cles";
 import {
   DECOUVRIR,
+  DESCRIPTION_JSONLD,
   FAQ,
   FAQ_TITRE,
   FIL,
@@ -81,8 +82,10 @@ export async function CorpsCarrieres2027({
     locale: "fr",
     path: "/carrieres",
     id: `${SITE_URL}/fr/carrieres#webpage`,
-    name: "Emploi start-up IA · Axion-IA.com",
-    speakable: { selectors: ["h1", "[data-speakable]"] },
+    name: "Emploi IA · Axion-IA.com",
+    description: DESCRIPTION_JSONLD,
+    breadcrumb: { "@id": `${SITE_URL}/fr/carrieres#breadcrumb` },
+    speakable: { selectors: ["h1", "[data-en-bref]"] },
   });
 
   return (
@@ -110,9 +113,8 @@ export async function CorpsCarrieres2027({
                   </span>
                 </p>
               ) : null}
-              <p className="car-lead" data-speakable>
-                <span className="car-m">{HERO.court}</span>
-                <span className="car-d">{HERO.long}</span>
+              <p className="car-lead" data-speakable data-en-bref>
+                {HERO.enBref}
               </p>
               <div className="car-actions">
                 <a className="p27-btn" href="#offres" data-cta="careers-hero-see-offers">
@@ -247,7 +249,7 @@ export async function CorpsCarrieres2027({
                 return (
                   <div
                     key={cat.slug}
-                    className={`car-groupe${liste.length > 4 ? "car-groupe--large" : ""}`}
+                    className={`car-groupe ${liste.length > 4 ? "car-groupe--large" : ""}`}
                   >
                     <h3 className="car-groupe-t">
                       <span className={`car-groupe-p car-vig--${metier(cat.slug).teinte}`}>

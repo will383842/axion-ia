@@ -11,21 +11,29 @@
  * aucune alerte. Aucune requête de recherche ni donnée personnelle dans le courriel.
  */
 import { Prisma, EmailLogStatus, type PrismaClient } from "../../../../prisma/generated/client";
-import { adminPath } from "@/lib/admin-path";
-import { destinataireRapportHebdo } from "@/lib/destinataires-internes";
+import { adminPath } from "../adaptateur/axion-lib-admin-path";
+import { destinataireRapportHebdo } from "../adaptateur/axion-lib-destinataires-internes";
 import { PAGES_STRATEGIQUES } from "../inspection/priorites";
 import { enDate, enJour } from "../ingestion/dates";
 import { buildStub, pilotageSeoActif } from "../interrupteur";
+import { CLE_CONFIG_HOTE, hoteActif, type InstantaneHote } from "../hote/tache";
 import { collecterSectionPilotage } from "../rapport-donnees";
 import { HOTE_PAR_DEFAUT, requeteBornee, type Fetcher } from "../sondes/http";
 import { etapeRobotsDiff } from "../sondes/robots-diff";
-import { urlsDuSitemap } from "../sondes/tache";
+import { CLE_CONFIG_SONDES, sondesActives, urlsDuSitemap } from "../sondes/tache";
+import type { RenduResultat } from "../sondes/rendu";
 import { CLE_REGISTRE_DISPARUES, lireRegistre } from "../inventaire/registre-disparues";
 import { CLE_REFUS_ROBOTS_IA } from "../geo/robots-cloudflare";
+import { CLE_CONFIG_DERIVE } from "../cloudflare-derive/tache";
+import { alertesHoraire, CLE_HORAIRE, lireDocHoraire } from "../cloudflare/horaire";
+import { CLE_CONFIG_ENTITE, ecartsDepuisReleve, sondeEntiteActive } from "../entite/sonde";
 import { construireCourrielAlertes } from "./courriel";
+import { lireAlertesBing } from "../bing/alertes";
+import { lireAlertesClarity } from "../clarity/tache";
+import { lireAlertesSourcesTrafic } from "../sources-trafic/tache";
 import { lireClicsGoogleParTypePageEtJour } from "../lecture-unique/clics-google";
 import { lireMotifsParJour } from "../lecture-unique/etalonnage-indexation";
-import { lireDeploiementsEntre } from "@/server/deploiement/journal";
+import { lireDeploiementsEntre } from "../adaptateur/axion-server-deploiement-journal";
 import {
   alertes404Hausse,
   alertesBaisseGabarit,
@@ -52,7 +60,13 @@ import {
   alertesExploration,
   alertesSondeurRobots,
   alertesRobotsIaRefuses,
+  alertesCloudflareDerive,
+  type DeriveCloudflareLue,
   type RefusRobotsIaLu,
+  alertesPrives,
+  alertesSentinelle,
+  constatsPrivesFrais,
+  constatsSentinelleFrais,
   alertesSitemaps,
   type SitemapLu,
   type SondeurRobotsLu,
@@ -69,13 +83,28 @@ import {
   type LigneInspection,
   type PageEnPanne,
   type RunCollecte,
+  alertesHote,
+  alertesDomaine,
+  alertesRedirections,
+  alertesRendu,
 } from "./detecteurs";
+import { alerteApparencesActive, alerteFraicheActive, alertesApparences } from "./apparences";
+import { lireApparencesBrutes, lireCompletJusquau } from "../lecture-unique/apparences";
 import { motifsJourActif } from "../motifs/compte-jour";
 import { lireJournalMotifs } from "../lecture-unique/motifs";
 import {
   CLE_TITRES_DESCRIPTIONS,
   lireEtatTitres,
-} from "@/server/site-explorer/titres-descriptions";
+} from "../adaptateur/axion-server-site-explorer-titres-descriptions";
+import {
+  alertesChuteTypes,
+  imagesVideosActif,
+  JOURS_LUS_ALERTE,
+  lireEntreeTypes,
+} from "../images-videos/lecture";
+import { alertesApercus } from "../apercus/alertes";
+import { CLE_CONFIG_APERCUS } from "../apercus/tache";
+import { controleImagesActif } from "../images/tache";
 
 /** P-mesure-4 : interrupteur des alertes de valeur (éteint par défaut, comparaison exacte). */
 export function alertesValeurActives(
@@ -126,10 +155,14 @@ export interface DepsAlertes {
     | "gscPageRequeteJour"
     | "gscInspection"
     | "contentGenConfig"
+    | "seoUrlConnue"
+    | "siteRoute"
     | "$queryRaw"
   > &
     /** P-mesure-4 : tables lues seulement si l'interrupteur de valeur est allumé ; absentes = lecture vide. */
-    Partial<Pick<PrismaClient, "seoMotifJour" | "seoUrlConnue" | "seoDeploiement" | "siteSetting">>;
+    Partial<Pick<PrismaClient, "seoMotifJour" | "seoDeploiement" | "siteSetting">> &
+    /** P-mesure-2 : lue seulement si l'alerte des apparences est allumée ; absente = silence. */
+    Partial<Pick<PrismaClient, "gscApparenceJour">>;
   readonly redis: RedisMinimal;
   readonly envoyer: (m: {
     to: string;
@@ -201,8 +234,8 @@ async function lireDepenseReelle(
   maintenant: Date,
 ): Promise<Depense | null> {
   const [{ CLES_PILOTAGE, lireSousPlafondsPilotage }, ledger] = await Promise.all([
-    import("@/server/content-gen/providers/blog-claude-plafonds"),
-    import("@/server/content-gen/providers/blog-claude-ledger"),
+    import("../adaptateur/axion-server-content-gen-providers-blog-claude-plafonds"),
+    import("../adaptateur/axion-server-content-gen-providers-blog-claude-ledger"),
   ]);
   const lignes = await prisma.contentGenConfig.findMany({
     where: { key: { in: [CLES_PILOTAGE.jour, CLES_PILOTAGE.mois] } },
@@ -298,7 +331,6 @@ export async function collecterAlertesValeur(
         : null,
     ),
     sans<Omit<Entree404, "serie"> | null>(async () => {
-      if (!d.prisma.seoUrlConnue) return null;
       // Adresses du DERNIER export du motif 404 (import « Pages ») : seules celles-là sont classées.
       const l = await d.prisma.seoUrlConnue.findMany({
         where: { motifCsv: MOTIF_404, csvLe: { gte: enDate(enJour(jours(14))) } },
@@ -420,8 +452,10 @@ async function collecterAlertes(d: DepsAlertes, maintenant: Date): Promise<Alert
     return {
       jour: r.dernierJour,
       sortiesDuJour:
-        Object.values(r.disparues).filter((e) => e.le === r.dernierJour).length +
-        (r.ignoreesDuJour ?? 0),
+        // L10 : un département sorti parce qu'il est vide l'est exprès, pas d'alerte.
+        Object.values(r.disparues).filter(
+          (e) => e.le === r.dernierJour && e.cause !== "departement_sans_contenu",
+        ).length + (r.ignoreesDuJour ?? 0),
       passage: r.dernierPassage ?? null,
     };
   });
@@ -432,12 +466,15 @@ async function collecterAlertes(d: DepsAlertes, maintenant: Date): Promise<Alert
     });
     const v = ligne?.value as {
       mesureLe?: unknown;
-      caddy?: { robots?: Array<Record<string, unknown>> } | null;
+      verification?: {
+        robots?: Array<Record<string, unknown>>;
+        incomplets?: unknown;
+      } | null;
       ttfb?: { p75Ms?: unknown } | null;
       robotsTxt?: { modifieLe?: unknown } | null;
     } | null;
     if (!v || typeof v.mesureLe !== "string") return null;
-    const robots = v.caddy?.robots ?? null;
+    const robots = v.verification?.robots ?? null;
     const g = robots?.find((r) => r["robot"] === "googlebot");
     const b = robots?.find((r) => r["robot"] === "bingbot");
     const type = (r: Record<string, unknown> | undefined, k: string): number =>
@@ -450,6 +487,7 @@ async function collecterAlertes(d: DepsAlertes, maintenant: Date): Promise<Alert
             page: type(g, "page"),
             refus: Number(g["refus"] ?? 0),
             erreurs5xx: Number(g["erreurs5xx"] ?? 0),
+            partiel: Number(v.verification?.incomplets ?? 0) > 0,
           }
         : null,
       bingRefus: Number(b?.["refus"] ?? 0),
@@ -477,6 +515,22 @@ async function collecterAlertes(d: DepsAlertes, maintenant: Date): Promise<Alert
         .filter((r) => /^[a-z0-9-]+$/.test(r.robot)),
     };
   });
+
+  // R14 : écarts déjà calculés par le relevé hebdomadaire (clé `seo:cloudflare-derive`).
+  const deriveCloudflare = await sans<DeriveCloudflareLue | null>(async () => {
+    const ligne = await d.prisma.contentGenConfig.findUnique({
+      where: { key: CLE_CONFIG_DERIVE },
+    });
+    return (ligne?.value as DeriveCloudflareLue | null) ?? null;
+  });
+  // P-obs-6 : relevé horaire Cloudflare ; éteint avec `EXPLORATION_HORAIRE_ENABLED`, illisible = silence.
+  const horaire =
+    env["EXPLORATION_HORAIRE_ENABLED"] === "true"
+      ? await sans(async () => {
+          const ligne = await d.prisma.contentGenConfig.findUnique({ where: { key: CLE_HORAIRE } });
+          return lireDocHoraire(ligne?.value ?? null);
+        })
+      : null;
 
   // K5 : le même journal que la console et l'alerte Telegram ; éteint avec `SEO_MOTIFS_JOUR_ENABLED`.
   const motifs = await sans<JournalMotifsLu | null>(async () => {
@@ -509,6 +563,43 @@ async function collecterAlertes(d: DepsAlertes, maintenant: Date): Promise<Alert
     };
   });
 
+  // R6 : l'instantané de l'hôte ; éteint avec `HOTE_ENABLED` (un instantané figé ne dit rien).
+  const hote = await sans<InstantaneHote | null>(async () => {
+    if (!hoteActif(env)) return null;
+    const ligne = await d.prisma.contentGenConfig.findUnique({ where: { key: CLE_CONFIG_HOTE } });
+    const v = ligne?.value as Partial<InstantaneHote> | null | undefined;
+    return v?.leJour && v.robots && v.dns && v.connexion && v.redirections && v.propriete
+      ? (v as InstantaneHote)
+      : null;
+  });
+
+  // R13 : éteint avec `SEO_SONDES_ENABLED`.
+  const rendu = await sans<{ releveLe: string; rendu: RenduResultat } | null>(async () => {
+    if (!sondesActives(env)) return null;
+    const ligne = await d.prisma.contentGenConfig.findUnique({ where: { key: CLE_CONFIG_SONDES } });
+    const v = ligne?.value as { releveLe?: unknown; rendu?: Partial<RenduResultat> } | null;
+    return typeof v?.releveLe === "string" && Array.isArray(v.rendu?.defauts)
+      ? { releveLe: v.releveLe, rendu: v.rendu as RenduResultat }
+      : null;
+  });
+
+  // R4 : aperçus de partage ; éteint avec `CONTROLE_IMAGES_ENABLED`.
+  const apercus = controleImagesActif(env)
+    ? await sans(async () => {
+        const ligne = await d.prisma.contentGenConfig.findUnique({
+          where: { key: CLE_CONFIG_APERCUS },
+        });
+        return ligne?.value ?? null;
+      })
+    : null;
+
+  // P-ia-13 : écarts du dernier relevé de la sonde entité ; éteint avec `ENTITE_SONDE_ENABLED`, illisible = silence.
+  const ecartsEntite = await sans<Alerte[]>(async () => {
+    if (!sondeEntiteActive(env)) return [];
+    const ligne = await d.prisma.contentGenConfig.findUnique({ where: { key: CLE_CONFIG_ENTITE } });
+    return ecartsDepuisReleve(ligne?.value, maintenant);
+  });
+
   const [pages, depense] = await Promise.all([
     sans(() => sonderPages(fetcher, pause)),
     sans(() => (d.lireDepense ?? (() => lireDepenseReelle(d.prisma, maintenant)))()),
@@ -521,7 +612,10 @@ async function collecterAlertes(d: DepsAlertes, maintenant: Date): Promise<Alert
       ? await sans(async () => {
           const lister =
             d.listerSitemaps ??
-            (async () => (await import("@/server/content-gen/seo/gsc-client")).gscListerSitemaps());
+            (async () =>
+              (
+                await import("../adaptateur/axion-server-content-gen-seo-gsc-client")
+              ).gscListerSitemaps());
           const r = await lister();
           const liste = r.etat === "ok" && r.sitemaps ? [...r.sitemaps] : null;
           if (liste) vuEnAttenteLe = await dateursAttente(d.redis, liste, maintenant);
@@ -548,7 +642,35 @@ async function collecterAlertes(d: DepsAlertes, maintenant: Date): Promise<Alert
     await sans(() => enregistrerAlertesValeur(d.prisma, valeursLues, maintenant));
   }
 
+  // P-images-1 : images, vidéos, Discover, Lens. Éteint sans SEO_IMAGES_VIDEOS_ENABLED (aucune lecture).
+  const types = imagesVideosActif(env)
+    ? await sans(async () =>
+        alertesChuteTypes(
+          await lireEntreeTypes(d.prisma, maintenant, JOURS_LUS_ALERTE),
+          maintenant,
+        ),
+      )
+    : null;
+  // P-mesure-2 : éteint sans GSC_APPARENCES_ALERTE_ENABLED ; table absente = `null` = silence.
+  const apparences = alerteApparencesActive(env)
+    ? await lireApparencesBrutes(d.prisma, maintenant)
+    : null;
+  const releveSondes = await sans(async () => {
+    const ligne = await d.prisma.contentGenConfig.findUnique({
+      where: { key: CLE_CONFIG_SONDES },
+      select: { value: true },
+    });
+    return ligne?.value ?? null;
+  });
+  const constatsSentinelle = constatsSentinelleFrais(releveSondes, maintenant);
+  const constatsPrives = constatsPrivesFrais(releveSondes, maintenant);
+  // P-gsc-3 : jours récents complets, derrière son propre interrupteur.
+  const completJusquau =
+    apparences && alerteFraicheActive(env) ? await lireCompletJusquau(d.prisma, maintenant) : null;
+
   return [
+    ...(types ?? []),
+    ...alertesApparences(apparences, maintenant, completJusquau),
     ...alertesPagesEnPanne(pages),
     ...alertesSitemaps(sitemaps, maintenant, vuEnAttenteLe),
     ...alertesDesindexation(inspections, maintenant),
@@ -556,13 +678,29 @@ async function collecterAlertes(d: DepsAlertes, maintenant: Date): Promise<Alert
     ...alertesExploration(statsExploration, maintenant),
     ...alertesSortiesPlan(sortiesPlan, maintenant),
     ...alertesSondeurRobots(sondeurRobots, maintenant),
+    ...alertesHote(hote, maintenant),
+    ...alertesDomaine(hote?.domaine, maintenant),
+    ...alertesRendu(rendu, maintenant),
+    ...alertesRedirections(releveSondes, maintenant),
+    ...alertesApercus(apercus, maintenant),
     ...alertesRobotsIaRefuses(refusRobotsIa, maintenant),
+    ...alertesCloudflareDerive(deriveCloudflare, maintenant),
+    ...alertesHoraire(horaire, maintenant),
     ...robotsDiff,
     ...alertesCollecte(runs, maintenant),
     ...alertesMotifsJour(motifs, maintenant),
     ...alertesTitresDescriptions(titres, maintenant),
     ...alertesDepense(depense),
+    ...alertesPrives(constatsPrives),
+    ...alertesSentinelle(constatsSentinelle),
     ...valeurs,
+    ...(ecartsEntite ?? []),
+    // P-bing-5 : clé, quota, réglages ; aucune lecture sans `BING_RELEVE_ELARGI_ENABLED`.
+    ...(await lireAlertesBing(d.prisma, maintenant, env)),
+    // R18 : autres moteurs et IA ; aucune lecture sans `SOURCES_TRAFIC_ENABLED`.
+    ...(await lireAlertesSourcesTrafic(d.prisma, maintenant, env)),
+    // R19 : gêne par page (Clarity) ; aucune lecture sans `CLARITY_LECTURE_ENABLED`.
+    ...(await lireAlertesClarity(d.prisma, maintenant, env)),
   ];
 }
 
@@ -631,7 +769,7 @@ async function notifierGraveParDefaut(a: {
   action: string;
   lien: string;
 }): Promise<void> {
-  const { notify } = await import("@/server/notifications");
+  const { notify } = await import("../adaptateur/axion-server-notifications");
   // `sync: true` : en sévérité « error », notify détache l'envoi et rend « queued » ; on veut le vrai résultat.
   const r = await notify({
     sync: true,
@@ -777,7 +915,7 @@ async function journaliserParDefaut(e: {
   erreur?: string;
   jobId: string;
 }): Promise<void> {
-  const { cloturerJournal } = await import("@/server/email/email-log");
+  const { cloturerJournal } = await import("../adaptateur/axion-server-email-email-log");
   await cloturerJournal({
     template: JOURNAL_GABARIT,
     recipient: e.destinataire,

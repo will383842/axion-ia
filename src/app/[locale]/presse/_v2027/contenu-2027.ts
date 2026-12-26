@@ -29,13 +29,13 @@ export const mailto = (objet: string): string =>
 
 // ── Le pitch : la phrase citable, reprise à l'identique partout (page, texte à copier, JSON-LD) ─────────────────────
 
-export const PITCH = `Axion-IA.com est une start-up française qui met l’IA au travail dans les entreprises, associations, collectivités et organisations. Sa première prestation, la Journée IA : un spécialiste de l’équipe se rend dans les locaux de l’organisation, partout en France, pour auditer les tâches le matin et former les équipes l’après-midi. Prix : ${PRIX_HT}.`;
+export const PITCH = `Axion-IA.com est une entreprise française qui met l’IA au travail dans les entreprises, associations, collectivités et organisations. Sa première prestation, la Journée IA : un spécialiste de l’équipe se rend dans les locaux de l’organisation, partout en France, pour auditer les tâches le matin et former les équipes l’après-midi. Prix : ${PRIX_HT}.`;
 export const NB_MOTS_PITCH = PITCH.split(/\s+/).length;
 
 // ── Salle de presse /fr/presse ──────────────────────────────────────────────────────────────────────────────────────
 
-export const TITRE_META = "Salle de presse Axion-IA.com : faits, communiqués, porte-parole";
-export const DESCRIPTION_META = `Journalistes : Axion-IA.com en ${NB_MOTS_PITCH} mots, faits à citer, communiqués datés, porte-parole en français et en anglais, contact presse.`;
+export const TITRE_META = "Salle de presse Axion-IA.com : faits, communiqués, contact";
+export const DESCRIPTION_META = `Journalistes : Axion-IA.com en ${NB_MOTS_PITCH} mots, des faits à citer, communiqués datés, porte-parole en français et en anglais, contact presse.`;
 export const OG_IMAGE_ALT =
   "Salle de presse Axion-IA.com : faits à citer, communiqués datés et porte-parole.";
 
@@ -49,7 +49,7 @@ export const SURTITRE = "Journalistes · rédactions · podcasts";
 
 /** « En bref » citable (norme N10 : 40 mots au plus). */
 export const EN_BREF =
-  "Axion-IA.com, marque d’AXION IA SAS, start-up française, met l’IA au travail dans les entreprises, associations, collectivités et organisations. Cette salle de presse réunit les faits à citer, les communiqués datés et le porte-parole.";
+  "Axion-IA.com, entreprise française, met l’IA au travail dans les entreprises, associations, collectivités et organisations. Cette salle de presse réunit les faits à citer, les communiqués datés et le porte-parole.";
 
 export const TITRE_PITCH = { avant: `Axion-IA.com en ${NB_MOTS_PITCH} `, accent: "mots" } as const;
 export const NOTE_PITCH_AVANT =
@@ -75,8 +75,8 @@ export interface Fait {
 export const FAITS: ReadonlyArray<Fait> = [
   {
     icone: "societe",
-    valeur: "AXION IA SAS",
-    texte: "Société par actions simplifiée française. Marque : Axion-IA.com. Numéro et siège :",
+    valeur: "Axion-IA.com",
+    texte: "Société par actions simplifiée française. Raison sociale, numéro et siège :",
     lien: { href: "/mentions-legales", libelle: "mentions légales" },
   },
   {
@@ -94,6 +94,8 @@ export const FAITS: ReadonlyArray<Fait> = [
 ];
 
 export const TITRE_COMMUNIQUES = { avant: "Le communiqué de ", accent: "lancement" } as const;
+/** Aucun communiqué publié : le titre n'en promet pas un. */
+export const TITRE_COMMUNIQUES_VIDE = { avant: "Les ", accent: "communiqués" } as const;
 export const COMMUNIQUES_VIDE =
   "Aucun communiqué n’est publié pour le moment. Les prochains s’ajoutent ici, du plus récent au plus ancien.";
 export const COMMUNIQUES_SUITE =
@@ -122,16 +124,16 @@ export interface QuestionPresse {
 }
 export const FAQ: ReadonlyArray<QuestionPresse> = [
   {
-    q: "Qui est derrière Axion-IA.com ?",
+    q: "Qui est derrière Axion-IA.com\u202f?",
     r: [
-      "Axion-IA.com est la marque d’AXION IA SAS, société par actions simplifiée française, qui met l’IA au travail dans les entreprises, associations, collectivités et organisations. ",
-      `${FOUNDER.fullName} en est le fondateur et le dirigeant. Le numéro d’immatriculation et le siège figurent dans les `,
+      "Axion-IA.com est la marque d’une société par actions simplifiée française, qui met l’IA au travail dans les entreprises, associations, collectivités et organisations. ",
+      `${FOUNDER.fullName} en est le fondateur et le dirigeant. La raison sociale, le numéro d’immatriculation et le siège figurent dans les `,
       { href: "/mentions-legales", texte: "mentions légales" },
       ", que vous pouvez citer telles quelles.",
     ],
   },
   {
-    q: "Acceptez-vous les interviews écrites, audio, vidéo et podcast ?",
+    q: "Acceptez-vous les interviews écrites, audio, vidéo et podcast\u202f?",
     r: [
       `Oui. ${FOUNDER.fullName} répond en français et en anglais, par écrit, par téléphone ou en visio, en vidéo comme en podcast. Écrivez à `,
       { href: mailto("Demande presse"), texte: EMAIL_PRESSE },
@@ -139,25 +141,25 @@ export const FAQ: ReadonlyArray<QuestionPresse> = [
     ],
   },
   {
-    q: "Puis-je reprendre vos visuels et vos textes ?",
+    q: "Puis-je reprendre vos visuels et vos textes\u202f?",
     r: [
-      "Oui. Les logos en vectoriel, la charte couleur, le portrait du fondateur et les textes prêts à reprendre sont dans le ",
+      "Oui, sauf les photos du fondateur : tous droits réservés, reproduction sur accord écrit préalable. Les logos en vectoriel, la charte couleur et les textes prêts à reprendre sont dans le ",
       { href: CHEMIN_KIT, texte: "kit média" },
       ". Les images de la ",
       { href: "/galerie", texte: "galerie" },
-      " sont sous licence CC BY 4.0, avec la mention « © Axion-IA.com », hors logos et images à droits réservés.",
+      " sont sous licence CC BY 4.0, avec la mention «\u00a0© Axion-IA.com\u00a0», hors logos et images à droits réservés. Les images faites par IA n’annoncent aucune licence.",
     ],
   },
   {
-    q: "Proposez-vous des exclusivités ?",
+    q: "Proposez-vous des exclusivités\u202f?",
     r: [
       "Oui, sous réserve de réciprocité éditoriale. Écrivez à ",
       { href: mailto("Exclusivité"), texte: EMAIL_PRESSE },
-      " avec l’objet « Exclusivité », en précisant votre média et votre sujet. Les conditions se fixent ensemble, média par média, par écrit et avant toute publication.",
+      " avec l’objet «\u00a0Exclusivité\u00a0», en précisant votre média et votre sujet. Les conditions se fixent ensemble, média par média, par écrit et avant toute publication.",
     ],
   },
   {
-    q: "Une information sur vous est fausse : que faire ?",
+    q: "Une information sur vous est fausse\u00a0: que faire\u202f?",
     r: [
       "Écrivez-nous depuis la page ",
       { href: "/corrections", texte: "Corrections" },
@@ -172,11 +174,11 @@ export const FAQ: ReadonlyArray<QuestionPresse> = [
 
 /** Final de la maquette : « Une question ? Nous écrire. », une seule action (pas de second lien vers le kit). */
 export const APPEL_FINAL_SALLE = {
-  titre: { avant: "Une question ? Nous ", accent: "écrire", apres: "." },
+  titre: { avant: "Une question\u202f? Nous ", accent: "écrire", apres: "." },
   appui: `${FOUNDER.fullName} répond lui-même aux journalistes.`,
   bouton: "Écrire au porte-parole",
   micro: "Écrit, voix, vidéo, podcast.",
-  objet: "Demande presse — Axion-IA.com",
+  objet: "Demande presse : Axion-IA.com",
 } as const;
 
 /** Pied de production de la maquette (rédigé avec l'aide d'une IA, sous la responsabilité du fondateur). */
@@ -192,14 +194,15 @@ export const ACTIONS_HERO_SALLE = {
 /** Texte de reprise du héros (maquette). Le prix est LU de `pricing.ts`. */
 export const HERO_PITCH_DEBUT =
   "La salle de presse d’Axion-IA.com réunit faits, communiqué et porte-parole. Axion-IA.com aide entreprises, associations et collectivités à gagner du temps et de la rentabilité, avec l’IA appliquée à leurs propres tâches.";
-export const HERO_PITCH_SUITE = ` Intervention dans les locaux de l’organisation, partout en France. Prix : ${PRIX_HT} (conditions : CGV).`;
+export const HERO_PITCH_SUITE = ` Intervention dans les locaux de l’organisation, partout en France. Prix\u00a0: ${PRIX_HT} (conditions\u00a0: CGV).`;
 export const HERO_NOTE = {
   titre: "À savoir pour les lecteurs",
   texte:
-    "Texte libre de reprise, avec la mention « Axion-IA.com ». Ce prix est celui de la Journée IA ; les autres prestations sont sur devis.",
+    "Texte libre de reprise, avec la mention «\u00a0Axion-IA.com\u00a0». Ce prix est celui de la Journée IA ; les autres prestations sont sur devis.",
 } as const;
 export const ALT_LOGO_PREUVE = "Logos Axion-IA.com, à télécharger dans le kit média";
 export const LEGENDE_PREUVES = "Portrait du porte-parole, logo, communiqué et parutions";
+export const LEGENDE_PREUVES_SANS_COMMUNIQUE = "Portrait du porte-parole, logo et parutions";
 export const PREUVES = {
   communique: { cle: "Communiqué", valeur: "Lancement" },
   parutions: { cle: "Parutions", valeur: "FormaVerse" },
@@ -334,7 +337,7 @@ export const TITRE_PORTRAIT = { avant: "Le ", accent: "portrait" } as const;
 export const PORTRAIT = {
   fichier: "/images/axion-ia-fondateur-williams-jullin-portrait-professionnel.jpg",
   bouton: "Télécharger le portrait (JPG)",
-  note: "Mention : « © Axion-IA.com ». Format carré, 2 048 × 2 048 px.",
+  note: "Tous droits réservés : reproduction sur accord écrit préalable. Mention : «\u00a0© Axion-IA.com\u00a0». Format carré, 2\u202f048\u00a0×\u00a02\u202f048\u00a0px.",
 } as const;
 
 export const TITRE_TEXTES = {
@@ -343,10 +346,10 @@ export const TITRE_TEXTES = {
   apres: " sur Axion-IA.com",
 } as const;
 const PHRASE =
-  "Axion-IA.com est une start-up française qui met l’IA au travail dans les entreprises, associations, collectivités et organisations.";
-const BIO_COURTE = `${FOUNDER.fullName} est le fondateur et dirigeant d’Axion-IA.com, start-up française. Après plus de trente ans de direction d’entreprises, il se consacre à l’intelligence artificielle appliquée à l’entreprise.`;
+  "Axion-IA.com est une entreprise française qui met l’IA au travail dans les entreprises, associations, collectivités et organisations.";
+const BIO_COURTE = `${FOUNDER.fullName} est le fondateur et dirigeant d’Axion-IA.com, entreprise française. Après plus de trente ans de direction d’entreprises, il se consacre à l’intelligence artificielle appliquée à l’entreprise.`;
 const BIO_LONGUE = [
-  `${FOUNDER.fullName} est le fondateur et dirigeant d’Axion-IA.com, start-up française qui met l’intelligence artificielle au travail dans les entreprises, associations, collectivités et organisations.`,
+  `${FOUNDER.fullName} est le fondateur et dirigeant d’Axion-IA.com, entreprise française qui met l’intelligence artificielle au travail dans les entreprises, associations, collectivités et organisations.`,
   "Il dirige des entreprises depuis plus de trente ans, en France et à l’international. Il connaît de l’intérieur les contraintes d’un dirigeant : la rentabilité à protéger, le temps qui manque, les équipes à embarquer sans les brusquer.",
   "Il se consacre à l’intelligence artificielle appliquée à l’entreprise : des assistants qui prennent une tâche en charge du début à la fin, et l’IA branchée sur les outils existants. Axion-IA.com est une entreprise avec ses équipes : ses spécialistes interviennent dans les entreprises, dans leurs locaux.",
 ] as const;
@@ -387,13 +390,13 @@ export const TEXTES: ReadonlyArray<TexteACopier> = [
 ];
 export const RESUME_REPLI = "Lire le texte";
 
-export const TITRE_VISUELS = { avant: "Des visuels ", accent: "libres de droits" } as const;
+export const TITRE_VISUELS = { avant: "Des visuels ", accent: "réutilisables" } as const;
 export const LIENS_VISUELS: ReadonlyArray<{ href: string; titre: string; texte: string }> = [
   {
     href: "/galerie",
     titre: "Voir la banque d’images",
     texte:
-      "Licence CC BY 4.0, avec la mention « © Axion-IA.com — axion-ia.com ». Hors logos et images à droits réservés.",
+      "Licence CC BY 4.0, avec la mention «\u00a0© Axion-IA.com, axion-ia.com\u00a0». Hors logos et images à droits réservés. Les images faites par IA n’annoncent aucune licence.",
   },
   { href: CHEMIN, titre: "Salle de presse", texte: "Faits, communiqués datés, porte-parole." },
 ];
@@ -412,7 +415,7 @@ export const CONTACT_CONFIDENTIALITE = {
 } as const;
 
 export const APPEL_FINAL_KIT = {
-  titre: { avant: "Besoin des faits ", accent: "à citer", apres: " ?" },
+  titre: { avant: "Besoin des faits ", accent: "à citer", apres: "\u202f?" },
   appui: "La salle de presse réunit les faits, les communiqués datés et le porte-parole.",
 } as const;
 
@@ -439,6 +442,8 @@ export const TELECHARGER_PDF = "Télécharger le PDF";
 export const FAITS_LEGAUX = {
   titre: "Identité légale",
   raisonSociale: "Raison sociale",
+  /** La raison sociale ne s'écrit que dans les mentions légales et les CGV (audit GEO du 22/12/2026, S11). */
+  raisonSocialeLien: "Voir les mentions légales",
   immatriculation: "Immatriculation",
   siren: "SIREN",
   siege: "Siège social",
@@ -452,7 +457,8 @@ export const PORTE_PAROLE_PLUS = {
   linkedinUrl: "https://www.linkedin.com/in/williamsjullin/",
   telecharger: "Télécharger le portrait",
   portraitFichier: "/images/axion-ia-fondateur-williams-jullin-portrait-professionnel.jpg",
-  mention: "Portrait en haute résolution, libre pour un usage éditorial de presse.",
+  mention:
+    "Portrait en haute résolution. Tous droits réservés : reproduction sur accord écrit préalable.",
   langueCodes: ["FR", "EN"],
   expertises: [
     "IA opérationnelle",
@@ -478,7 +484,7 @@ export const COUVERTURE = {
 export const BANQUE = {
   titre: { avant: "La banque d’", accent: "images", apres: " Axion-IA.com" },
   texte:
-    "Visuels sous licence CC BY 4.0, avec la mention « © Axion-IA.com — axion-ia.com ». Hors logos et images à droits réservés.",
+    "Visuels sous licence CC BY 4.0, avec la mention «\u00a0© Axion-IA.com, axion-ia.com\u00a0». Hors logos et images à droits réservés. Les images faites par IA n’annoncent aucune licence.",
   bouton: "Voir la galerie",
 } as const;
 
@@ -490,5 +496,5 @@ export const FORMULAIRE_SALLE = {
   titre: { avant: "Envoyer une ", accent: "demande presse" },
   appui:
     "Interview, kit média, citation, podcast, vérification d’un fait : décrivez votre demande, nous vous répondons par e-mail.",
-  objet: "Demande presse — Axion-IA.com",
+  objet: "Demande presse : Axion-IA.com",
 } as const;

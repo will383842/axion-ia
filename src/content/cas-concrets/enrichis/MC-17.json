@@ -1,0 +1,109 @@
+{
+  "id": "MC-17",
+  "requete_principale": "dernière version des plans",
+  "titre_question": "Comment diffuser la dernière version des plans avec l'IA ?",
+  "meta_description": "Diffuser la dernière version des plans avec l'IA : classement, réceptions suivies et relances préparées. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut aider à diffuser la dernière version des plans en classant chaque dépôt, en listant les réceptions confirmées et en préparant les messages manquants. Axion-IA.com met en place ce suivi avec les agences et bureaux d'études ; l'architecte valide chaque envoi.",
+  "definition": "La dernière version des plans est le document le plus récent retenu par l'agence, qui remplace les précédents et sert de référence aux entreprises du chantier.",
+  "intertitres": {
+    "gain": "Voir qui travaille sur l'ancien plan",
+    "demonstration": "Trois entreprises, deux réceptions encore ouvertes",
+    "situation": "Un plan parti à la mauvaise adresse",
+    "moyen": "Du dépôt à la réception confirmée",
+    "conditions": "Quand un plan échappe au suivi",
+    "validation": "Qui valide chaque diffusion ?",
+    "questions": "Vos questions sur la diffusion des plans"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA classe chaque version déposée, compare avec les réceptions confirmées et prépare les messages, envoyés seulement après validation par l'architecte.",
+  "demonstration": {
+    "entree": [
+      "Lundi 14 septembre. Maison Lenoir : plan version C déposé le 11, version B remplacée.",
+      "Maçonnerie Roy : réception de la version C confirmée.",
+      "Électricité Sanz : version C envoyée le 11, aucune réponse.",
+      "Plomberie Teil : seulement la version B ; adresse à vérifier avant envoi."
+    ],
+    "traitement": [
+      "Seule une réponse de l'entreprise vaut réception confirmée.",
+      "Toute entreprise sans version C confirmée reste ouverte."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : réception du plan version C au 14 septembre",
+      "colonnes": ["Entreprise", "Version C", "Action préparée", "État"],
+      "lignes": [
+        ["Maçonnerie Roy", "Envoyée", "Aucune", "Réception confirmée"],
+        ["Électricité Sanz", "Envoyée le 11", "Relance", "Sans réponse"],
+        ["Plomberie Teil", "Non envoyée", "Adresse à vérifier, envoi", "À envoyer"]
+      ]
+    },
+    "lecture": "Deux réceptions sur trois restent ouvertes au 14 septembre. L'architecte vérifie l'adresse de la plomberie, puis valide la relance et l'envoi de la version C."
+  },
+  "prerequis": [
+    "Un dossier unique où l'agence dépose chaque nouvelle version.",
+    "Des noms de fichiers qui indiquent le projet et la version.",
+    "La liste des destinataires de chaque lot, tenue à jour."
+  ],
+  "limites": [
+    "Une réception confirmée ne prouve pas que le bon plan a été imprimé et emporté sur le chantier.",
+    "Un plan envoyé depuis une boîte personnelle, hors du dossier commun, échappe complètement au suivi.",
+    "Le classement ne vérifie ni le dessin ni les cotes : l'agence les relit avant le dépôt."
+  ],
+  "questions_longues": [
+    {
+      "question": "Les entreprises du chantier doivent-elles changer d'outil ?",
+      "reponse": "Les entreprises du chantier n'ont pas à changer d'outil : elles peuvent recevoir un message avec un lien vers le plan. Elles répondent pour confirmer la réception. Celles qui préfèrent le téléphone peuvent être notées à la main dans le suivi, avec la date de l'appel."
+    },
+    {
+      "question": "Que devient un plan remplacé par une version plus récente ?",
+      "reponse": "Un plan remplacé est marqué comme périmé et reste consultable, pour garder l'historique du projet. La liste montre les entreprises qui n'ont confirmé que l'ancienne version. Un message leur est préparé, précisant quel plan remplace l'autre, que vous relisez avant qu'il parte."
+    },
+    {
+      "question": "L'IA peut-elle modifier un plan avant de l'envoyer ?",
+      "reponse": "L'IA ne modifie aucun plan : elle classe les fichiers, compte les réceptions et prépare les messages. Le dessin reste celui que l'agence a déposé. Si une erreur est repérée après l'envoi, l'agence corrige le plan, dépose une nouvelle version, et le suivi des réceptions repart pour cette version."
+    },
+    {
+      "question": "Que faire quand une entreprise ne confirme pas la réception ?",
+      "reponse": "Quand une entreprise ne confirme pas la réception du plan, la ligne reste ouverte et une relance est préparée. Un appel est souvent plus sûr si les travaux concernés commencent bientôt. Notez la date et la personne jointe, puis évoquez le point à la réunion de chantier suivante."
+    },
+    {
+      "question": "Le suivi fonctionne-t-il avec plusieurs chantiers en même temps ?",
+      "reponse": "Le suivi des plans peut couvrir plusieurs chantiers, à condition que chaque dépôt soit rattaché au bon projet. Chaque chantier garde sa liste de destinataires et sa version en cours. Une vue commune montre les réceptions encore ouvertes, ce qui aide à choisir qui rappeler en premier."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Suivi fictif de réception d'un plan par trois entreprises ; Teil, à envoyer, est mise en couleur.",
+    "legende": "Données fictives : la version C reste à envoyer à la plomberie.",
+    "lignes": [
+      ["Roy", "Confirmée"],
+      ["Sanz", "Sans réponse"],
+      ["Teil", "À envoyer"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "La dernière version de chaque plan suivie jusqu'à sa réception",
+    "resume_court": "Les versions sont classées par projet, les réceptions confirmées sont listées et les envois manquants sont préparés.",
+    "ce_que_ca_change": "Vous repérez avant la réunion les entreprises restées sur une ancienne version. Vous pouvez les joindre avec le bon plan en main, tant que l'ouvrage concerné n'est pas commencé.",
+    "ligne_des_comptes": "Reprises, honoraires",
+    "situation_depart": "Une entreprise travaille avec un plan dépassé, parce que le nouveau est parti à une ancienne adresse. L'agence le découvre en réunion, devant un mur à reprendre, et fouille ses messages pour retrouver qui a reçu quoi.",
+    "moyen": "Chaque version déposée est rangée par projet et désignée comme version en cours. La liste des destinataires montre qui a confirmé. Les messages destinés aux autres entreprises sont préparés, puis partent seulement après accord de l'architecte.",
+    "etapes": [
+      "L'agence fixe le classement des plans",
+      "La diffusion et le suivi sont réglés avec vous",
+      "L'équipe dépose chaque nouvelle version",
+      "L'architecte valide chaque diffusion"
+    ],
+    "validation_humaine": "L'architecte ou le chef de projet valide chaque diffusion et relit chaque message avant son envoi.",
+    "formation_associee": "Votre équipe apprend à diffuser un plan et à suivre sa réception."
+  },
+  "a_verifier_droit": null
+}

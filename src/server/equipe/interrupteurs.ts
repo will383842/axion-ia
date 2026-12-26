@@ -4,7 +4,7 @@
 // Sûreté : clé absente, valeur mal formée, erreur de base ou build (stub.invalid) = ÉTEINT.
 // Lu par l'app ET par le worker : pas de `server-only`, pas de `next/*`.
 // Deux voies d'écriture : la commande `cli/interrupteur.ts` (pilote) et l'écran « Interrupteurs » de la console
-// (`actions/apporteurs/interrupteurs.ts`, super administrateur seul, 44 clés de la liste fermée). Les deux passent
+// (`actions/apporteurs/interrupteurs.ts`, super administrateur seul, 52 clés de la liste fermée). Les deux passent
 // par `ecrireInterrupteurEquipe`.
 
 import { prisma } from "@/lib/prisma";
@@ -85,6 +85,10 @@ export const CLES_EQUIPE = {
   nouvelArrivant: "equipe.nouvel_arrivant",
   /** Console des demandes : écran « À appeler maintenant » (file des clients à appeler). Éteint par défaut. */
   consoleAppels: "equipe.console_appels",
+  /** E-mails de suivi des demandes d'appel (rappel avant la fin de l'offre, question, décision). Éteint par défaut. */
+  emailsDemandeAppel: "equipe.e_mails_demande_appel",
+  /** E-mail à l'apporteur « l'entreprise vous a répondu », à son interrupteur propre. Éteint par défaut. */
+  emailReponseClient: "equipe.e_mail_reponse_client",
   /** Fiche locale par département : la recherche (compte désigné, sous plafonds). Éteint par défaut. */
   fichesDepartement: "equipe.fiches_departement",
   /** Fiche locale par département : l'affichage sur les pages. Éteint par défaut. */
@@ -406,7 +410,7 @@ export async function ecrireInterrupteurEquipe(
  * `equipe.garde_demandes` ET `equipe.appel_reception` sont allumés (`reception-en-service.ts`).
  */
 export const PHRASE_DEPENDANCE_RECEPTION_APPEL =
-  "La réception « appel » ne fonctionne que si « equipe.garde_demandes » et « equipe.appel_reception » sont allumés ensemble : sans le premier, aucune offre ne naît.";
+  "La réception « appel » ne fonctionne que si « Demandes de clients : offre de priorité » (equipe.garde_demandes) et « Demandes de clients : réception sous le régime appel » (equipe.appel_reception) sont allumés ensemble : sans le premier, aucune offre ne naît.";
 
 export const LIBELLES_INTERRUPTEURS: Record<
   CleEquipe,
@@ -551,7 +555,7 @@ export const LIBELLES_INTERRUPTEURS: Record<
   [CLES_EQUIPE.maPageV2]: {
     nom: "« Ma page » v2",
     allume:
-      "« Ma page » v2 (questions, exemples, brouillon, refus, état `en_apercu`, aperçu, « C'est bon pour moi ») ; le nouvel e-mail « page en ligne » part à la mise en ligne",
+      "la personne utilise la nouvelle « Ma page » : questions avec exemples, brouillon, aperçu avant la mise en ligne, puis « C'est bon pour moi » ou refus ; le nouvel e-mail « page en ligne » part à la mise en ligne",
     eteint:
       "« Ma page » v1 actuelle ; à la mise en ligne, l'ancien e-mail « page en ligne » part comme aujourd'hui",
   },
@@ -664,7 +668,7 @@ export const LIBELLES_INTERRUPTEURS: Record<
   [CLES_EQUIPE.examenPages]: {
     nom: "Examen des pages avant mise en ligne",
     allume:
-      "la chaîne d'examen tourne au passage « à valider » et sur « Relancer l'examen » ; la mise en ligne demande une page « prête » (examen frais) ou un forçage",
+      "la chaîne d'examen tourne au passage « à valider » et sur « Relancer l'examen » ; son avis CONSEILLE et ne bloque pas la mise en ligne",
     eteint:
       "aucune tâche, aucun appel ; le bloc de console dit « Examen avant mise en ligne : éteint » ; « Valider et mettre en ligne » marche comme avant",
   },
@@ -673,6 +677,20 @@ export const LIBELLES_INTERRUPTEURS: Record<
     allume:
       "la rubrique « Demandes reçues » montre la file des clients à appeler (délai promis, cause, bouton « Noter l'appel »), en deux sections : à appeler maintenant, chez un apporteur ; les gestes de l'équipe et l'examen d'un appel déclaré s'ouvrent avec le même interrupteur ; l'écran « À relancer » apparaît aussi, en lecture seule, sans aucun envoi",
     eteint: "la rubrique « Demandes reçues » garde l'écran actuel, sans aucune requête de plus",
+  },
+  [CLES_EQUIPE.emailsDemandeAppel]: {
+    nom: "E-mails de suivi des demandes d'appel",
+    allume:
+      "trois e-mails à l'apporteur : le rappel avant la fin de l'offre (s'il l'a demandé), la décision de l'équipe quand elle maintient l'appel qu'il a noté, et la question que le super administrateur lui pose sur cet appel depuis la fiche de la demande (bouton « Envoyer la question », visible si la console des appels est allumée aussi)",
+    eteint:
+      "aucun de ces e-mails ne part ; rien n'est mis en file ; le bouton « Envoyer la question » n'apparaît pas",
+  },
+  [CLES_EQUIPE.emailReponseClient]: {
+    nom: "E-mail « l'entreprise vous a répondu »",
+    allume:
+      "un e-mail à l'apporteur quand le client répond par écrit, pour les seules réponses enregistrées après l'allumage, sur une demande d'appel que l'apporteur a déjà prise",
+    eteint:
+      "cet e-mail ne part pas et rien n'est mis en file ; la réponse du client est enregistrée comme d'habitude",
   },
   [CLES_EQUIPE.fenetreRappel]: {
     nom: "Ancien régime : fenêtre de rappel (remplacé par l'offre de priorité)",

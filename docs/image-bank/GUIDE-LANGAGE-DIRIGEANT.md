@@ -75,7 +75,7 @@ Interdit dans le titre, l'alt, la méta, la légende, le résumé et les mots-cl
 7. « Quick wins » devient « Les premiers changements, faciles à faire. »
 8. « Tableau de bord KPI » devient « Les quelques chiffres qui vous disent si l'entreprise va bien. »
 9. « Analyse des processus métier » devient « On regarde comment votre équipe travaille, tâche par tâche. »
-10. « Montée en compétences » devient « Vos salariés apprennent à s'en servir sur leurs vrais dossiers. »
+10. « Montée en compétences » devient « Vos salariés apprennent à s'en servir sur leurs propres dossiers. »
 11. « Implémentation sur mesure » devient « Mise en place dans votre entreprise, à votre façon de travailler. »
 12. « Exploiter vos données » devient « Tirer parti de vos devis, factures et fichiers clients. »
 13. « Transformation digitale » devient « Changer vos habitudes de travail pas à pas, en douceur. »
@@ -105,9 +105,9 @@ Choisissez le ou les processus que VOTRE image évoque, puis l'offre liée (Jour
 - La description s'ouvre par une question où le dirigeant se reconnaît, écrite pour cette fiche et jamais reprise.
 - TPE, par exemple : « Vous êtes seul à tout gérer et vos devis attendent le soir ? »
 - PME, par exemple : « Votre équipe passe ses matinées à ressaisir les mêmes commandes ? »
-- ETI, par exemple : « Vos services avancent chacun à leur rythme et des dossiers attendent entre deux équipes ? »
+- Association ou collectivité, par exemple : « Vos services avancent chacun à leur rythme et des dossiers attendent entre deux équipes ? »
 - Résultat désiré : du temps, de la sérénité, une équipe moins sous pression.
-- La vraisemblance vient de la méthode concrète (on part de vos vrais dossiers, attestation par participant), jamais d'une garantie, d'un témoignage ni d'une preuve sociale.
+- La vraisemblance vient de la méthode concrète (on part de vos propres dossiers, attestation par participant), jamais d'une garantie, d'un témoignage ni d'une preuve sociale.
 - Réservé à la Journée IA : « dans vos locaux » et « on commence par une journée ». Effort : « rien de technique à préparer ».
 - On s'inspire des principes, on ne recopie aucune phrase.
 

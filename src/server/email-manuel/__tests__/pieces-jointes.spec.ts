@@ -10,7 +10,7 @@
  */
 
 import { randomBytes, randomUUID } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -413,7 +413,6 @@ describe("ouvrir les envois", () => {
     "ancien.doc",
     "tableau.xls",
     "deck.ppt",
-    "rapport.odt",
     "x.pdf.exe",
     "virus.exe",
     "macro.docm",
@@ -595,6 +594,19 @@ describe("finaliser : contrôle, copie définitive, refus conservés", () => {
     const r = await fin(a);
     expect(ligne).toMatchObject({ statut: "refusee", motifRefus: "macros" });
     expect(r.ok && r.pieces[0]!.message).toMatch(/macros/);
+    expect(ligne.cleStockage.startsWith(PREFIXE_REFUSEES_EMAIL)).toBe(true);
+  });
+
+  it("un ODT à macros cachées dans un sous-document : refusé, jamais accepté", async () => {
+    const odt = fabriquerZip([
+      ["mimetype", "application/vnd.oasis.opendocument.text"],
+      ["content.xml", "<office:document-content/>"],
+      ["Object 1/Basic/Standard/Module1.xml", "Sub Main"],
+    ]);
+    const { a, ligne } = await envoyer("rapport.odt", odt);
+    await fin(a);
+    expect(ligne).toMatchObject({ statut: "refusee", motifRefus: "macros" });
+    expect(ligne.statut).not.toBe("acceptee");
     expect(ligne.cleStockage.startsWith(PREFIXE_REFUSEES_EMAIL)).toBe(true);
   });
 
@@ -1028,11 +1040,12 @@ describe("rangement protégé", () => {
     expect(l.motifRefus).toBe("format");
   });
 
-  it("18. ODT refusé à l'ouverture, message sans « ODT »", async () => {
+  it("18. ODT accepté à l'ouverture : une ligne `attendue`, message de format avec « ODT »", async () => {
     const r = await ouvrir([{ nom: "rapport.odt", taille: 1000 }]);
-    expect(r).toMatchObject({ ok: false, refus: "annonce" });
-    expect(!r.ok && r.message).not.toMatch(/ODT/);
-    expect(MESSAGES_PIECES_EMAIL.format("x")).not.toMatch(/ODT/);
+    expect(r.ok).toBe(true);
+    expect(h.lignes).toHaveLength(1);
+    expect(h.lignes[0]).toMatchObject({ statut: "attendue", format: "odt" });
+    expect(MESSAGES_PIECES_EMAIL.format("x")).toMatch(/ODT/);
   });
 
   it("19. clés traçables : chaque clé commence par un des 3 dossiers de son e-mail", async () => {
@@ -1320,15 +1333,22 @@ describe("garde de source : jamais de suppression", () => {
     expect(src).not.toMatch(/supprimerObjet|supprimerSansBruit/);
   });
 
+  const VERROU = "src/server/email-manuel/verrou-email.ts";
+
   it("le critère « neutralisé » est le journal d'effacement, pas l'objet", () => {
-    const src = readFileSync(path.join(racine, fichiers[0]!), "utf8");
+    const src = readFileSync(path.join(racine, VERROU), "utf8");
     expect(src).toContain("effacements_journal");
     expect(src).toContain("':contenu'");
     expect(src).not.toContain("OBJET_EMAIL_MANUEL_EFFACE");
   });
 
   it("C1. aucune instruction SQL ne mêle le verrou FOR UPDATE et le journal d'effacement", () => {
-    const src = readFileSync(path.join(racine, fichiers[0]!), "utf8");
+    // Tout le dossier : aucun module ne doit refaire la lecture en une seule instruction.
+    const dossier = path.join(racine, "src/server/email-manuel");
+    const src = readdirSync(dossier)
+      .filter((f) => f.endsWith(".ts"))
+      .map((f) => readFileSync(path.join(dossier, f), "utf8"))
+      .join("\n");
     const instructions = [...src.matchAll(/\$queryRaw[^`]*`([^`]*)`/g)].map((m) => m[1]!);
     expect(instructions.length).toBeGreaterThanOrEqual(3);
     expect(instructions.some((q) => /FOR UPDATE/.test(q))).toBe(true);
@@ -1339,7 +1359,7 @@ describe("garde de source : jamais de suppression", () => {
   });
 
   it("C1b. OPTIONS_TRANSACTION porte l'isolation ReadCommitted (photo neuve pour la seconde instruction)", () => {
-    const src = readFileSync(path.join(racine, fichiers[0]!), "utf8");
+    const src = readFileSync(path.join(racine, VERROU), "utf8");
     const bloc = /const OPTIONS_TRANSACTION = \{([^}]*)\}/.exec(src)?.[1] ?? "";
     expect(bloc).toMatch(/isolationLevel:\s*Prisma\.TransactionIsolationLevel\.ReadCommitted/);
   });

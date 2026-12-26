@@ -6,7 +6,7 @@ import { notFound } from "next/navigation";
 import { ArrowRight, Download, Mail } from "lucide-react";
 
 import { routing, type Locale } from "@/i18n/routing";
-import { BRAND, FOUNDER, FOUNDER_PERSON_ID, founderUrl } from "@/lib/brand";
+import { BRAND, FOUNDER, FOUNDER_PERSON_ID, founderUrl, NOM_ENTITE_JSONLD } from "@/lib/brand";
 import { Section } from "@/components/layout/Section";
 import { Container } from "@/components/layout/Container";
 import { Button } from "@/components/ui/button";
@@ -51,8 +51,10 @@ import {
   buildFaqSpeakableJsonLd,
   buildPageImageGraphJsonLd,
   SITE_URL,
+  urlCarteParDefaut,
 } from "@/lib/seo";
 import { buildSpeakableSpecification } from "@/lib/seo/speakable-universal";
+import { WILLIAMS_PHOTO_URL } from "@/lib/seo/williams-person";
 import { Link } from "@/i18n/navigation";
 import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { readLatestSnapshot } from "@/server/observatoire/snapshot";
@@ -286,7 +288,7 @@ export default async function PressePage({ params, searchParams }: Props) {
               inLanguage: loc,
               author: {
                 "@type": "Organization",
-                name: "Axion-IA",
+                name: NOM_ENTITE_JSONLD,
                 "@id": `${SITE_URL}/#organization`,
               },
               // publisher.logo (ImageObject) requis par les guidelines Google
@@ -295,12 +297,12 @@ export default async function PressePage({ params, searchParams }: Props) {
               publisher: {
                 "@type": "Organization",
                 "@id": `${SITE_URL}/#organization`,
-                name: BRAND.name,
+                name: NOM_ENTITE_JSONLD,
                 legalName: BRAND.legalName,
                 url: SITE_URL,
                 logo: { "@type": "ImageObject", url: `${SITE_URL}/opengraph-image` },
               },
-              image: `${SITE_URL}/api/og?title=${encodeURIComponent(r.title)}`,
+              image: urlCarteParDefaut(`/presse/${r.slug}`),
             },
           })),
         }
@@ -309,7 +311,7 @@ export default async function PressePage({ params, searchParams }: Props) {
   const faqJsonLd = buildFaqSpeakableJsonLd({ items: faqItems });
 
   // Person (porte-parole) — expose le fondateur comme source interviewable pour
-  // Google / AI Overviews sur « interview fondateur start-up IA », « porte-parole
+  // Google / AI Overviews sur « interview fondateur entreprise IA », « porte-parole
   // Axion-IA.com ». Rattaché à l'Organization via worksFor @id.
   // Audit GEO 2026-11-11 : même entité que le reste du site — `@id` canonique
   // (`FOUNDER_PERSON_ID`, …/fr/equipe/williams#person) et nom complet, au lieu d'un
@@ -322,20 +324,20 @@ export default async function PressePage({ params, searchParams }: Props) {
     url: founderUrl(),
     jobTitle: loc === "fr" ? FOUNDER.jobTitleFr : FOUNDER.jobTitleEn,
     description: founder[loc].bio,
-    image: `${SITE_URL}/illustrations/home-founder-william.jpg`,
+    image: WILLIAMS_PHOTO_URL,
     knowsLanguage: founder.languages.map((l) => (l === "fr" ? "French" : "English")),
     knowsAbout: [...founder.knowsAbout],
     sameAs: [founder.linkedinUrl],
     worksFor: {
       "@type": "Organization",
       "@id": `${SITE_URL}/#organization`,
-      name: "Axion-IA",
+      name: NOM_ENTITE_JSONLD,
     },
   };
 
   // ImageObject @graph — Sprint AEO Phase 4 2026-05-28 (Will). Photo
   // équipe + portrait fondateur pour exposition Google Images + AI Overviews
-  // sur requêtes « presse Axion-IA.com », « interview fondateur start-up IA »,
+  // sur requêtes « presse Axion-IA.com », « interview fondateur entreprise IA »,
   // « press kit IA opérationnelle France ».
   const pressImagesJsonLd = buildPageImageGraphJsonLd({ locale: loc, path: "/presse" });
 
@@ -462,12 +464,12 @@ export default async function PressePage({ params, searchParams }: Props) {
         <PressSpokesperson
           person={spokesperson}
           photo={{
-            src: "/illustrations/home-founder-william.avif",
+            src: "/illustrations/axion-ia-williams-jullin-fondateur-portrait.avif",
             alt: isFr
               ? "Portrait de Williams Jullin, fondateur d'Axion-IA.com : cheveux gris, veste beige, feuillage vert en arrière-plan"
               : "Portrait of Williams Jullin, Axion-IA.com founder, available for FR + EN press interviews.",
-            width: 800,
-            height: 1000,
+            width: 2048,
+            height: 2048,
           }}
           photoDownloadUrl="/images/axion-ia-fondateur-williams-jullin-portrait-professionnel.jpg"
           labels={{
@@ -480,8 +482,8 @@ export default async function PressePage({ params, searchParams }: Props) {
             linkedin: "LinkedIn",
             downloadPhoto: isFr ? "Télécharger le portrait" : "Download portrait",
             interviewReady: isFr
-              ? "Portrait haute résolution — libre pour usage éditorial presse."
-              : "High-resolution portrait — free for editorial press use.",
+              ? "Portrait haute résolution. Tous droits réservés : reproduction sur accord écrit préalable."
+              : "High-resolution portrait. All rights reserved: reproduction requires prior written consent.",
           }}
         />
         <ul
@@ -767,8 +769,8 @@ export default async function PressePage({ params, searchParams }: Props) {
                   previewUrl:
                     "/images/axion-ia-equipe-ia-service-humain-12-personnes-photo-groupe.webp",
                   previewAlt: isFr
-                    ? "Illustration Axion-IA.com — start-up française d'IA appliquée à l'entreprise"
-                    : "Axion-IA.com illustration — French applied AI start-up",
+                    ? "Illustration Axion-IA.com — entreprise française d'IA appliquée à l'entreprise"
+                    : "Axion-IA.com illustration — French applied AI company",
                 },
                 {
                   id: "cas-concrets",

@@ -15,7 +15,7 @@ const DESCRIPTION = [
   "<p>Vous connaissez des dirigeants de PME : présentez-leur la Journée IA. Axion-IA.com prend le rendez-vous, fait le devis, anime la journée et facture.</p>",
   "<p>Vous intervenez comme indépendant, avec un SIREN actif, dans le cadre d’un contrat d’apport d’affaires. Ce n’est pas un contrat de travail : pas d’horaires, pas de quota ni d’objectif, pas d’exclusivité, pas de reporting, pas de frais d’entrée.</p>",
   "<p>Une commission est due sur chaque Journée IA payée : elle vous est due quand l’entreprise a réglé sa facture ; elle est réduite au prorata en cas de remise et reprise en cas d’avoir. Le montant perçu dépend uniquement des Journées IA payées : aucun revenu n’est promis.</p>",
-  "<p>La suite : un échange de 15 minutes en visio, puis le contrat à lire avant de signer.</p>",
+  "<p>La suite : un échange en visio, puis le contrat à lire avant de signer.</p>",
 ].join("");
 
 export function buildApporteurJobPostingJsonLd(locale: string): Record<string, unknown> | null {

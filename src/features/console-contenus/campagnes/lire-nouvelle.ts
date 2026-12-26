@@ -18,6 +18,12 @@ import {
   relectureObligatoire,
   type PolitiquesRelecture,
 } from "@/server/content-gen/quality/relecture-obligatoire";
+import { coutMaxParContenuUsd } from "@/server/content-gen/chaine/journee";
+import {
+  CLE_INSTANTANE_DRAPEAUX_PLAN_2027,
+  envAvecInstantane,
+  lireInstantane,
+} from "@/server/content-gen/plan-365/instantane-drapeaux";
 import { type ContexteNouvelle, type VilleCandidate } from "./nouvelle-pure";
 
 export interface RegionChoisie {
@@ -49,10 +55,11 @@ export async function lireContexteNouvelle(
   db: Pick<typeof prisma, "contentGenJob" | "coverageCampaign"> = prisma,
 ): Promise<ContexteNouvelle> {
   const indexees = VILLES_CORE.filter((v) => VILLES_INDEXEES.has(v.slug));
-  const [genereBase, budgetBase, politiques, parVille, engage] = await Promise.all([
+  const [genereBase, budgetBase, politiques, instantane, parVille, engage] = await Promise.all([
     readContentGenConfigDirect<unknown>(CLE_PLAFOND_GENERATION, null),
     readContentGenConfigDirect<unknown>(CLE_BUDGET_JOUR_USD, null),
     readContentGenConfigDirect<PolitiquesRelecture>("policies", {}),
+    readContentGenConfigDirect<unknown>(CLE_INSTANTANE_DRAPEAUX_PLAN_2027, null),
     db.contentGenJob.groupBy({
       by: ["anchorVilleSlug"],
       where: {
@@ -90,6 +97,10 @@ export async function lireContexteNouvelle(
     villes,
     plafondGenerationJour: appliqueGeneration(entrees).valeur ?? GENERATION_JOUR_DEFAUT,
     dejaUtiliseJour: engage._sum.dailyArticles ?? 0,
+    // Réglage posé sur le worker seulement : lu dans son instantané. Inconnu = 3 $, la valeur par défaut.
+    coutMaxParContenuUsd: coutMaxParContenuUsd(
+      envAvecInstantane({}, lireInstantane(instantane, maintenant)),
+    ),
     budgetJour: appliqueBudget(entrees),
     relectureObligatoire: relectureObligatoire(politiques),
   };

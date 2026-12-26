@@ -1,0 +1,111 @@
+{
+  "id": "AO-11",
+  "requete_principale": "retrouver une référence de chantier",
+  "titre_question": "Comment retrouver une référence de chantier avec l'IA ?",
+  "meta_description": "Retrouver une référence de chantier avec l'IA : travaux, montants, attestations et photos cherchés en mots simples. Exemple fictif et limites.",
+  "reponse_directe": "L'IA peut vous aider à retrouver une référence de chantier en cherchant dans vos fiches, attestations et photos à partir d'une phrase simple. Axion-IA.com met en place ce catalogue avec les TPE et les PME ; vous choisissez les références à présenter.",
+  "definition": "Retrouver une référence de chantier, c'est ressortir un travail déjà mené, semblable à celui demandé, avec son année, son montant, son attestation et ses photos.",
+  "intertitres": {
+    "gain": "Montrer la bonne preuve dans l'offre",
+    "demonstration": "Une demande, quatre chantiers comparés",
+    "situation": "La lettre du client, introuvable",
+    "moyen": "Des dossiers épars au catalogue",
+    "conditions": "Quand la recherche tourne court",
+    "validation": "Qui choisit les références présentées ?",
+    "questions": "Vos questions sur vos références"
+  },
+  "forme": "document",
+  "role_ia": "L'IA lit les fiches de chantier, les compare à votre demande et indique pour chacune les pièces disponibles ou manquantes.",
+  "demonstration": {
+    "entree": [
+      "Votre demande : « trois rénovations de bureaux à partir de 2023, de plus de 30 000 € HT ».",
+      "École Vallon, salles de classe, 2025, 62 000 € HT, attestation et photos.",
+      "Cabinet Orme, bureaux, 2024, 48 000 € HT, attestation et photos.",
+      "Agence Pivoine, bureaux, 2023, 35 000 € HT, photos seules.",
+      "Société Galet, bureaux, 2026, 41 000 € HT, attestation seule."
+    ],
+    "traitement": [
+      "Retenir les bureaux, à partir de 2023, au-dessus de 30 000 € HT.",
+      "Signaler chaque attestation ou photo absente."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : références proposées pour une rénovation de bureaux",
+      "colonnes": ["Chantier", "Année", "Montant HT", "Pièces", "Résultat"],
+      "lignes": [
+        ["Cabinet Orme", "2024", "48 000 €", "Attestation, photos", "Proposée"],
+        ["Société Galet", "2026", "41 000 €", "Attestation", "Photos à ajouter"],
+        ["Agence Pivoine", "2023", "35 000 €", "Photos", "Attestation à chercher"],
+        ["École Vallon", "2025", "62 000 €", "Attestation, photos", "Écartée : école"]
+      ]
+    },
+    "lecture": "Trois chantiers de bureaux répondent à la demande, dont deux avec une pièce à retrouver. L'école Vallon, au montant le plus élevé, est écartée : ce ne sont pas des bureaux."
+  },
+  "prerequis": [
+    "Les chantiers terminés notés avec métier, année et montant.",
+    "Les attestations et les photos disponibles en fichiers lisibles.",
+    "Une personne qui complète la fiche après chaque chantier."
+  ],
+  "limites": [
+    "Un chantier jamais saisi reste introuvable, même si toute l'équipe s'en souvient très bien.",
+    "Une fiche mal remplie, avec un mauvais métier ou montant, écarte à tort une bonne référence.",
+    "La recherche propose des chantiers semblables, mais ne juge pas lequel convaincra l'acheteur."
+  ],
+  "questions_longues": [
+    {
+      "question": "Par quoi commencer si les dossiers sont en désordre ?",
+      "reponse": "Commencez par les chantiers récents que vos offres citent le plus souvent. Créez pour chacun une fiche courte : métier, lieu, année, montant, attestation, photos. Les dossiers plus anciens s'ajoutent ensuite, quand une offre les réclame ou lors d'un moment calme."
+    },
+    {
+      "question": "La recherche comprend-elle des mots courants ?",
+      "reponse": "Oui, la recherche peut comprendre une phrase courante comme « des bureaux refaits en site occupé ». Elle s'appuie sur les mots de vos fiches : une précision jamais écrite, comme le site occupé, ne sera pas devinée. Ajoutez cette précision aux fiches des chantiers concernés."
+    },
+    {
+      "question": "Comment le catalogue reste-t-il à jour ?",
+      "reponse": "Le catalogue reste à jour si la fin d'un chantier entraîne une courte tâche : remplir la fiche, joindre les photos, demander l'attestation. Un rappel peut signaler les fiches incomplètes. Sans ce geste régulier, des chantiers récents et utiles manqueront à la recherche."
+    },
+    {
+      "question": "Les références de chantier servent-elles aussi dans un devis privé ?",
+      "reponse": "Oui, les références de chantier peuvent aussi servir dans un devis ou une présentation à un client privé. Vous relancez la recherche avec ses besoins à lui. Adaptez ensuite la description, car un particulier ne lit pas comme un acheteur d'entreprise."
+    },
+    {
+      "question": "Peut-on filtrer sur le montant ou l'année demandée ?",
+      "reponse": "Oui, les références peuvent être filtrées sur le montant, l'année, le métier ou le lieu quand ces informations figurent dans les fiches. Précisez toujours si le montant est hors taxes. Une fiche sans montant est signalée à part plutôt que classée au hasard."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois références fictives de bureaux ; le Cabinet Orme, complet, est mis en couleur.",
+    "legende": "Données fictives : une référence complète, deux à compléter.",
+    "lignes": [
+      ["Orme", "Proposée"],
+      ["Galet", "Sans photos"],
+      ["Pivoine", "Sans attestation"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Vos références de chantier rangées et retrouvées par une phrase",
+    "resume_court": "Références, attestations et photos sont classées par métier, puis cherchées avec des mots courants quand vous préparez une offre.",
+    "ce_que_ca_change": "Vos offres s'appuient sur des chantiers proches de la demande. Les pièces absentes apparaissent avant la rédaction, quand il reste possible de les chercher.",
+    "ligne_des_comptes": "Chiffre d'affaires",
+    "situation_depart": "Une offre demande trois chantiers semblables. Personne ne sait dans quel dossier se trouvent les photos de ces bureaux refaits l'an passé, et la lettre du client manque. Le soir, on recopie une ancienne référence, moins proche de la demande.",
+    "moyen": "Chaque chantier terminé reçoit une fiche : métier, année, montant, attestation et photos. Vous décrivez ensuite en une phrase la référence cherchée, et les fiches proches sortent avec leurs attestations et leurs photos, ou la mention de ce qui manque.",
+    "etapes": [
+      "L'équipe rassemble les attestations et les photos",
+      "Le catalogue interrogeable est construit avec vous",
+      "Vous choisissez les références de l'offre",
+      "L'équipe ajoute chaque chantier terminé"
+    ],
+    "validation_humaine": "Vous choisissez les références à présenter, ouvrez leurs pièces et vérifiez que chaque client est d'accord.",
+    "formation_associee": "Votre équipe apprend à remplir et à tenir à jour les fiches de chantier."
+  },
+  "a_verifier_droit": null
+}

@@ -32,9 +32,9 @@ interface Props {
 }
 
 const TITRE = "Livres sur l’IA pour dirigeants d’entreprise · Axion-IA.com";
-const DESCRIPTION = `Les livres d’Axion-IA.com sur l’IA au travail : guides pratiques pour dirigeants de TPE, PME, ETI et grands groupes. Aperçu, extraits, auteur : ${FOUNDER.fullName}.`;
+const DESCRIPTION = `Les livres d’Axion-IA.com sur l’IA au travail : guides pratiques pour dirigeants d’entreprises, d’associations et de collectivités. Aperçu, extraits, auteur : ${FOUNDER.fullName}.`;
 const H1 = "Livres sur l’IA pour dirigeants";
-const REPONSE = `Les livres d’Axion-IA.com parlent de l’IA au travail, pour les dirigeants de TPE, PME, ETI et grands groupes. Chaque fiche présente le contenu, des extraits et l’auteur, ${FOUNDER.fullName}, fondateur d’Axion-IA.com. Un livre n’est présenté comme disponible qu’une fois en vente ; les autres sont annoncés « à paraître ».`;
+const REPONSE = `Les livres d’Axion-IA.com parlent de l’IA au travail, pour les dirigeants de TPE et de PME, d’associations et de collectivités. Chaque fiche présente le contenu, des extraits et l’auteur, ${FOUNDER.fullName}, fondateur d’Axion-IA.com. Un livre n’est présenté comme disponible qu’une fois en vente ; les autres sont annoncés « à paraître ».`;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
@@ -49,7 +49,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   });
 
   const meta: Metadata = pageLivresIndexable() ? base : { ...base, robots: "noindex, follow" };
-  // Refonte 2027 (clé « livres », à créer dans pages.ts) : mêmes balises ; `noindex, nofollow` en aperçu admin.
+  // Refonte 2027 (clé « livres » de pages.ts) : mêmes balises ; `noindex, nofollow` en aperçu admin.
   return (await pageACreerNouvelle("livres", locale)) ? avecApercuACreer("livres", meta) : meta;
 }
 

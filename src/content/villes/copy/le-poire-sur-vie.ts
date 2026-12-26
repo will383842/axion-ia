@@ -61,7 +61,7 @@ export const LE_POIRE_SUR_VIE_COPY: VilleCopy = {
     },
     {
       q: "Quel est le tarif d'un audit IA au Poiré-sur-Vie ?",
-      a: "L'Audit sur place démarre à {{price:audit-flash|flat}}. Tarifs publics consultables sur notre site. Devis adapté selon la taille de votre structure (TPE, PME, ETI) et la complexité de vos processus métier.",
+      a: "L'Audit sur place démarre à {{price:audit-flash|flat}}. Tarifs publics consultables sur notre site. Devis adapté selon la taille de votre structure (TPE et PME) et la complexité de vos processus métier.",
     },
     {
       q: "Comment se déroule une mission IA au Poiré-sur-Vie ?",

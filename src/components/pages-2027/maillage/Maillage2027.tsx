@@ -3,6 +3,11 @@
  * Composants SERVEUR, aucun JavaScript client. Les liens sont dans le HTML envoyé par le serveur ; la liste des villes
  * est dans un `<details>` fermé (le texte court reste voulu : la charte demande peu de texte, pas moins de maillage).
  * Feuille : `public/refonte/pages/maillage.css` (fichier statique, jamais importé).
+ *
+ * UNE SEULE FEUILLE PAR PAGE. La feuille de page n'est plus dédoublonnée par React (cf. feuille-en-ligne.tsx) : chaque
+ * composant qui l'écrit l'écrit en entier. Une page qui pose `Actions2027` ET `Maillage2027` écrit donc
+ * `<FeuilleMaillage2027 />` une fois, juste avant le premier des deux, et leur passe `feuille={false}`.
+ * Par défaut (`feuille` absent), chaque composant écrit encore sa feuille : il reste habillé posé seul.
  */
 import Link from "next/link";
 
@@ -18,7 +23,14 @@ export interface VilleLien2027 {
   nameFr: string;
 }
 
+/** La feuille `maillage.css`, à écrire UNE fois par page, avant le premier composant de ce fichier. */
+export function FeuilleMaillage2027() {
+  return <FeuillePage2027 cle="maillage" />;
+}
+
 interface Props {
+  /** `false` : la page a déjà écrit `<FeuilleMaillage2027 />` plus haut. Défaut : le composant écrit sa feuille. */
+  feuille?: boolean;
   /** Id du titre de la section (unique dans la page). */
   id?: string;
   termes?: readonly TermeGlossaire2027[];
@@ -40,6 +52,7 @@ interface Props {
 }
 
 export function Maillage2027({
+  feuille = true,
   id = "t-maillage",
   termes = [],
   villes = [],
@@ -61,7 +74,7 @@ export function Maillage2027({
     return null;
   return (
     <>
-      <FeuillePage2027 cle="maillage" />
+      {feuille ? <FeuilleMaillage2027 /> : null}
       <section
         className="p27-sec p27-sec--sable p27-mail"
         aria-labelledby={id}
@@ -170,10 +183,13 @@ export interface ActionObjet2027 {
  * Cible tactile de 44 px au moins (cf. `maillage.css`).
  */
 export function Actions2027({
+  feuille = true,
   id,
   titre,
   actions,
 }: {
+  /** `false` : la page a déjà écrit `<FeuilleMaillage2027 />` plus haut. Défaut : le composant écrit sa feuille. */
+  feuille?: boolean;
   id: string;
   titre: { avant: string; accent: string; apres?: string };
   actions: readonly ActionObjet2027[];
@@ -181,7 +197,7 @@ export function Actions2027({
   if (actions.length === 0) return null;
   return (
     <>
-      <FeuillePage2027 cle="maillage" />
+      {feuille ? <FeuilleMaillage2027 /> : null}
       <section className="p27-sec p27-mail" aria-labelledby={id} data-maillage="actions">
         <div className="p27-in">
           <Titre niveau={2} texte={titre} id={id} />

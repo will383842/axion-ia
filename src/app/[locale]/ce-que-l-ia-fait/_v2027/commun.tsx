@@ -14,8 +14,18 @@ import { CHEMIN_HUB, DATE_MAJ_ISO } from "./donnees";
 /** Prix de la Journée IA, formaté par `pricing.ts`. */
 export const PRIX_HT: string = formatTierPrice(JOURNEE_IA_TIER, "fr");
 
+/**
+ * Pour l'AFFICHAGE seulement : `pricing.ts` sépare les milliers par une espace fine insécable (U+202F), que la police
+ * Manrope 2027 rend sur 0,08 em (« 1490 € », lu collé, surtout en grand corps). La maquette emploie l'espace insécable
+ * (U+00A0). `PRIX_HT`, lu aussi par les réponses de FAQ et le JSON-LD, reste tel quel.
+ */
+const lisible = (montant: string): string => montant.replace(/\u202f/g, "\u00a0");
+
+/** Prix de la Journée IA tel qu'il s'affiche dans les blocs de prix et le texte courant des pages. */
+export const PRIX_HT_AFFICHE: string = lisible(PRIX_HT);
+
 /** « 10 000 € » (mise en forme de `formatAmount`) ; la phrase y ajoute « HT ». */
-const SEUIL = formatAmount(SEUIL_REMBOURSEMENT_EUR, "fr", { compact: true });
+const SEUIL = lisible(formatAmount(SEUIL_REMBOURSEMENT_EUR, "fr", { compact: true }));
 
 /** La règle courte, mot pour mot (grille 9,5). */
 export const REGLE_COURTE = `Au moins ${SEUIL}\u00a0HT de gains identifiés par an. Sinon, la journée est remboursée intégralement.`;

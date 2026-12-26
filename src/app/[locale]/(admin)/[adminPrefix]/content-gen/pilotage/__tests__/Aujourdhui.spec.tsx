@@ -49,6 +49,16 @@ describe("Aujourdhui (rendu)", () => {
     expect(h).toContain("03/12/2026");
   });
 
+  it("article modifié : son titre et son adresse ; le reste garde sa seule adresse", () => {
+    const [c] = sain.changements!;
+    expect(rendre({ ...sain, changements: [{ ...c!, titre: "L'IA en PME" }] })).toContain(
+      "« L&#x27;IA en PME », ",
+    );
+    expect(rendre({ ...sain, changements: [{ ...c!, titre: null }] })).toContain(
+      'modifié sur <span class="break-all">/fr/blog/x</span>',
+    );
+  });
+
   it("problème : rouge accompagné d'un mot et d'une action, accessible (liste, aucun tableau)", () => {
     const h = rendre(sain);
     expect(h).toContain("Problème : ");
@@ -82,5 +92,34 @@ describe("Aujourdhui (rendu)", () => {
     expect(h).not.toContain("Problème : ");
     expect(h).toContain("Rien n&#x27;attend votre accord");
     expect(h).toContain("État inconnu");
+  });
+});
+
+describe("courbe horaire (P-gsc-4)", () => {
+  it("absente sans relevé ; présente avec repère de mise en ligne et heures partielles", () => {
+    expect(rendre(sain)).not.toContain("Google, heure par heure");
+    const point = (h: number, partiel: boolean) => ({
+      heure: `2026-12-04T0${h}:00:00.000Z`,
+      clics: 1,
+      impressions: 10,
+      partiel,
+    });
+    const h = renderToStaticMarkup(
+      <Aujourdhui
+        base={BASE}
+        vue={{
+          ...construireAujourdhui(sain),
+          horaire: {
+            calculeLe: "2026-12-04T09:13:00.000Z",
+            points: [point(5, false), point(6, false), point(7, true)],
+            misesEnLigne: [{ sha: "abcdef1", le: "2026-12-04T06:30:00.000Z", prs: [12] }],
+          },
+        }}
+      />,
+    );
+    expect(h).toContain("Google, heure par heure");
+    expect(h).toContain("abcdef1");
+    expect(h).toContain("stroke-dasharray");
+    expect(h).toContain("partielles");
   });
 });

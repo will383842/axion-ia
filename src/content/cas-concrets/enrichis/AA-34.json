@@ -1,0 +1,111 @@
+{
+  "id": "AA-34",
+  "requete_principale": "écart entre caisse et banque",
+  "titre_question": "Comment expliquer un écart entre caisse et banque avec l'IA ?",
+  "meta_description": "Expliquer un écart entre caisse et banque avec l'IA : cartes, site, livraison et titres-restaurant. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut aider à expliquer un écart entre caisse et banque en rapprochant les ventes de chaque canal des versements, frais et remboursements connus. Axion-IA.com met en place ce rapprochement avec les TPE et les PME ; vous examinez les sommes inexpliquées.",
+  "definition": "Un écart entre caisse et banque est la différence entre les ventes enregistrées par le commerce et les sommes arrivées sur son compte pour ces mêmes ventes.",
+  "intertitres": {
+    "gain": "Savoir où est passée la différence",
+    "demonstration": "Une journée de ventes, quatre moyens d'encaisser",
+    "situation": "La ligne « écart » notée en fin de journée",
+    "moyen": "De la vente au versement",
+    "conditions": "Ce qui laisse une somme inexpliquée",
+    "validation": "Qui réclame le versement manquant ?",
+    "questions": "Vos questions sur les écarts d'encaissement"
+  },
+  "forme": "controle",
+  "role_ia": "L'IA rassemble les ventes de chaque canal, les rapproche des versements, déduit les frais connus et isole la somme sans explication.",
+  "demonstration": {
+    "entree": [
+      "Ventes TTC du samedi 6 mars 2027 : carte 1 200 €, site 380 €, livraison 200 €, titres-restaurant 240 €.",
+      "Reçu en banque au 10 mars : carte 1 182 €, site 331 €, livraison 130 €.",
+      "Frais relevés : carte 18 €, site 19 €, livraison 50 €.",
+      "Site : 30 € remboursés. Titres-restaurant : versement non arrivé."
+    ],
+    "traitement": [
+      "Reste = vente − reçu − frais − remboursement.",
+      "Un versement pas encore arrivé est noté attendu."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : rapprochement des ventes d'un samedi avec la banque",
+      "colonnes": ["Canal", "Vendu TTC", "Reçu", "Frais, remboursement", "État"],
+      "lignes": [
+        ["Carte", "1 200 €", "1 182 €", "18 €", "Expliqué"],
+        ["Site", "380 €", "331 €", "49 €", "Expliqué"],
+        ["Livraison", "200 €", "130 €", "50 €", "20 € à vérifier"],
+        ["Titres-restaurant", "240 €", "0 €", "0 €", "Attendu"]
+      ]
+    },
+    "lecture": "Sur 2 020 € vendus, 1 643 € sont reçus, 117 € s'expliquent et 240 € sont attendus. Restent 20 € sur la livraison, sans explication : demandez le détail à la plateforme."
+  },
+  "prerequis": [
+    "Une caisse et un site capables d'exporter leurs ventes.",
+    "Les relevés bancaires et les relevés de vos plateformes.",
+    "Une personne qui examine chaque semaine les sommes inexpliquées."
+  ],
+  "limites": [
+    "Une vente saisie avec le mauvais moyen de paiement crée deux écarts, à corriger dans la caisse.",
+    "Quand une plateforme verse plusieurs jours en une somme, sans détail, le rapprochement reste partiel.",
+    "Le rapprochement montre une différence, mais il ne prouve pas qu'un versement est réellement perdu."
+  ],
+  "questions_longues": [
+    {
+      "question": "Une caisse ancienne est-elle utilisable pour le rapprochement avec la banque ?",
+      "reponse": "Une caisse ancienne est utilisable si elle permet d'exporter ses ventes avec la date, le montant et le moyen de paiement. Ce point se vérifie avant tout le reste. Sans export, il faudrait ressaisir les totaux à la main, avec un détail bien plus pauvre et des erreurs possibles."
+    },
+    {
+      "question": "Comment les titres-restaurant sont-ils suivis ?",
+      "reponse": "Les titres-restaurant sont suivis à part, comme un moyen de paiement distinct de la carte et des espèces. Leur versement arrive plus tard que la vente : la somme reste notée comme attendue. Quand elle arrive, vous la rapprochez des journées concernées, frais déduits, et regardez ce qui manque."
+    },
+    {
+      "question": "Que faire d'un écart qui ne s'explique pas ?",
+      "reponse": "Un écart qui ne s'explique pas reste affiché avec sa date, son canal et son montant. Vous demandez le détail à la plateforme ou à la banque, ou vous reprenez les tickets du jour. Notez la réponse reçue : la même cause peut revenir les semaines suivantes."
+    },
+    {
+      "question": "Peut-on voir ce que coûte chaque canal de vente ?",
+      "reponse": "Oui, les frais de chaque canal de vente peuvent être additionnés à partir des relevés de carte, de site et de plateforme. Vous comparez alors ce qu'il reste sur une même somme vendue. La comparaison ne dit pas tout : un canal coûteux peut aussi vous amener des clients."
+    },
+    {
+      "question": "Les espèces entrent-elles dans le rapprochement ?",
+      "reponse": "Les espèces entrent dans le rapprochement si vous notez le comptage du tiroir et chaque dépôt à la banque. L'outil compare alors les ventes en espèces au comptage, puis le comptage au dépôt. Une dépense payée avec le tiroir doit être notée, sinon elle apparaît comme un manque."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Rapprochement fictif sur quatre canaux de vente ; les 20 € de la livraison sont mis en couleur.",
+    "legende": "Données fictives : une somme de la livraison reste à vérifier.",
+    "lignes": [
+      ["Carte", "Expliqué"],
+      ["Site", "Expliqué"],
+      ["Livraison", "20 € à vérifier"],
+      ["Titres-restaurant", "Attendu"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Vos ventes en boutique et en ligne rapprochées de la banque",
+    "resume_court": "Ventes de la caisse, du site et des plateformes comparées aux versements, avec les frais visibles et les sommes à vérifier.",
+    "ce_que_ca_change": "Vous voyez les frais de chaque moyen de vente et les sommes qui manquent. Vous demandez une explication avec la date et le montant sous les yeux.",
+    "ligne_des_comptes": "Chiffre d'affaires et frais bancaires",
+    "situation_depart": "La caisse dit une chose, la banque une autre. Entre les deux passent des frais de carte, un remboursement, des titres-restaurant et une livraison payée sur une plateforme. Vous finissez par écrire « écart » en marge et passez à autre chose.",
+    "moyen": "Chaque soir, les exports de la caisse, du site et des plateformes sont rassemblés. Les versements déjà arrivés sont rapprochés des ventes, canal par canal ; les autres restent notés comme attendus jusqu'à leur arrivée.",
+    "etapes": [
+      "Vous listez vos canaux de vente",
+      "Les exports sont vérifiés puis reliés avec vous",
+      "Le responsable examine les sommes inexpliquées",
+      "Il réclame ou revoit un canal"
+    ],
+    "validation_humaine": "Le responsable examine les sommes inexpliquées et décide de les réclamer.",
+    "formation_associee": "Votre équipe apprend à expliquer un écart et à vérifier les frais."
+  },
+  "a_verifier_droit": null
+}

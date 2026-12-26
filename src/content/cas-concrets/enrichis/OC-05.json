@@ -1,0 +1,109 @@
+{
+  "id": "OC-05",
+  "requete_principale": "résumer un fil de messages",
+  "titre_question": "Comment résumer un fil de messages avec l'IA ?",
+  "meta_description": "Résumer un fil de messages avec l'IA : décisions, points ouverts et actions de chacun avant de répondre. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut résumer un fil de messages en séparant les décisions, les points ouverts et les actions de chacun. Axion-IA.com met en place ce résumé avec les TPE et les PME ; vous vérifiez les points importants, puis vous répondez au client.",
+  "definition": "Résumer un fil de messages consiste à ramener un long échange à quelques lignes : ce qui est décidé, ce qui reste ouvert et ce que chacun doit faire.",
+  "intertitres": {
+    "gain": "Répondre sans contredire l'équipe",
+    "demonstration": "Un échange relu en trois lignes",
+    "situation": "Quarante messages au retour des congés",
+    "moyen": "Du long échange aux points clés",
+    "conditions": "Les nuances qu'un résumé perd",
+    "validation": "Qui vérifie avant de répondre ?",
+    "questions": "Vos questions sur le résumé d'échanges"
+  },
+  "forme": "document",
+  "role_ia": "L'IA lit l'échange choisi, repère les accords, les demandes restées sans réponse et les actions, puis renvoie vers les messages d'origine.",
+  "demonstration": {
+    "entree": [
+      "Extraits d'un fil de quarante messages. 2 septembre : le client demande une remise.",
+      "4 septembre : Léa accorde 200 € HT de remise au client.",
+      "9 septembre : le fournisseur avance la livraison au 24 septembre.",
+      "10 septembre : Marc écrit qu'il confirmera cette date au client.",
+      "11 septembre : le client demande une seconde remise, sans réponse. Ce choix vous revient."
+    ],
+    "traitement": [
+      "Un accord exprimé devient « Décidée » ; une action annoncée, « À confirmer ».",
+      "Une demande sans réponse reste « Ouverte »."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : résumé d'un échange client et fournisseur",
+      "colonnes": ["Point", "État", "Qui agit", "Message source"],
+      "lignes": [
+        ["Remise de 200 € HT", "Décidée", "Aucune action", "4 septembre"],
+        ["Livraison le 24 septembre", "À confirmer", "Marc", "10 septembre"],
+        ["Seconde remise", "Ouverte", "Vous", "11 septembre"]
+      ]
+    },
+    "lecture": "Avant d'écrire au client, vous savez qu'une remise est déjà accordée. La seconde attend votre choix, et Marc doit encore confirmer la date de livraison."
+  },
+  "prerequis": [
+    "Les messages réunis dans la messagerie, avec leurs réponses et transferts.",
+    "Des interlocuteurs identifiables, pour attribuer chaque action à quelqu'un.",
+    "Une règle sur les échanges sensibles à exclure du résumé."
+  ],
+  "limites": [
+    "Un accord donné au téléphone ou dans un couloir, jamais écrit, ne peut pas figurer dans le résumé.",
+    "L'ironie, un « on verra » ou une réponse ambiguë peuvent être lus à tort comme un accord.",
+    "Des pièces jointes ou des images peuvent contenir un détail que le résumé ne reprend pas."
+  ],
+  "questions_longues": [
+    {
+      "question": "Le résumé peut-il oublier un engagement pris ?",
+      "reponse": "Oui, le résumé peut oublier un engagement ou le formuler de travers. Avant de parler d'un prix, d'une remise ou d'une date, ouvrez le message source indiqué en face de la ligne. En cas de doute sur une phrase, demandez à la personne qui l'a écrite."
+    },
+    {
+      "question": "Les pièces jointes sont-elles prises en compte ?",
+      "reponse": "Les pièces jointes peuvent être prises en compte selon leur format et leur lisibilité, ce qui se vérifie sur vos propres exemples. Un devis en fichier texte se lit mieux qu'une photo de travers. Quand une pièce n'a pas pu être lue, mieux vaut l'indiquer clairement."
+    },
+    {
+      "question": "Les messages de l'entreprise restent-ils confidentiels ?",
+      "reponse": "La confidentialité des messages se règle avant la mise en place : où ils sont traités, combien de temps ils sont gardés et qui peut demander un résumé. Certains échanges, comme ceux qui concernent le personnel, peuvent être exclus. Votre conseil habituel peut vous aider à fixer ces règles."
+    },
+    {
+      "question": "Que faire quand deux messages se contredisent ?",
+      "reponse": "Deux messages qui se contredisent doivent apparaître comme un point ouvert, avec leurs deux dates. Le plus récent n'est pas forcément le bon : vérifiez qui avait le pouvoir de décider selon vos règles internes. Puis écrivez la position retenue dans le fil, pour tous."
+    },
+    {
+      "question": "Quand demander un résumé plutôt que tout relire ?",
+      "reponse": "Un résumé est utile quand un échange est long, réunit plusieurs personnes et que vous le reprenez après une absence. Pour quelques messages, lisez-les directement. Pour un litige ou un sujet délicat, le résumé sert de plan de lecture, mais relisez l'échange en entier."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Résumé fictif d'un échange en trois lignes ; la seconde remise, encore ouverte, est mise en couleur.",
+    "legende": "Données fictives : une demande attend encore votre réponse.",
+    "lignes": [
+      ["Remise 200 € HT", "Décidée"],
+      ["Date du 24", "À confirmer"],
+      ["Seconde remise", "Ouverte"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les longs échanges résumés avant de répondre au client",
+    "resume_court": "Un long fil de messages devient quelques lignes avec les décisions, les points ouverts et les actions de chacun.",
+    "ce_que_ca_change": "Au retour d'une absence, vous reprenez le dossier avec les décisions sous les yeux, et vous limitez le risque de promettre autre chose.",
+    "situation_depart": "Quarante messages entre client, fournisseur et trois collègues vous attendent au retour de congés. Il faut tout relire pour savoir où l'on en est, et vous hésitez à répondre, de peur de contredire une décision, comme une remise déjà accordée.",
+    "moyen": "Vous désignez l'échange à reprendre. Les messages sont lus dans l'ordre, puis ramenés à trois rubriques : décidé, ouvert, à faire. Chaque ligne renvoie à son message, pour vérifier la formulation exacte avant de vous engager envers client ou fournisseur.",
+    "etapes": [
+      "Vous choisissez l'échange à résumer",
+      "Le résumé est installé dans votre messagerie",
+      "Vous vérifiez les points dans le fil",
+      "Vous répondez au client"
+    ],
+    "validation_humaine": "Vous relisez le résumé ; l'échange d'origine reste consultable à tout moment.",
+    "formation_associee": "Votre équipe apprend à relire un résumé et à décider juste."
+  },
+  "a_verifier_droit": null
+}

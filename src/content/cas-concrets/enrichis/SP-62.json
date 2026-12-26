@@ -1,0 +1,110 @@
+{
+  "id": "SP-62",
+  "requete_principale": "pesée et facture de déchets",
+  "titre_question": "Comment rapprocher pesée et facture de déchets avec l'IA ?",
+  "meta_description": "Rapprocher pesée et facture de déchets avec l'IA : carton ou bois, un suivi interne de chaque enlèvement. Exemple sur données fictives.",
+  "reponse_directe": "L'IA aide à rapprocher pesée et facture de déchets pour chaque enlèvement, avec le client, le poids, la destination et la pièce reçue. Axion-IA.com met en place ce suivi interne avec les TPE et les PME ; le responsable vérifie avant l'envoi au client.",
+  "definition": "Rapprocher pesée et facture de déchets consiste à comparer, pour chaque enlèvement chez un client, le poids relevé sur le ticket avec le poids facturé.",
+  "intertitres": {
+    "gain": "Une ligne pour chaque passage",
+    "demonstration": "Trois passages de carton et de bois",
+    "situation": "Trois endroits à ouvrir pour répondre",
+    "moyen": "De l'enlèvement à la facture",
+    "conditions": "Là où le rapprochement coince",
+    "validation": "La vérification avant envoi au client",
+    "questions": "Vos questions sur le suivi des passages"
+  },
+  "forme": "controle",
+  "role_ia": "L'IA crée une ligne par enlèvement, la rapproche de la pesée et de la facture, puis signale les pièces absentes.",
+  "demonstration": {
+    "entree": [
+      "Semaine du 7 septembre.",
+      "Menuiserie Lafon : bois, 640 kg, vers le centre de tri Est, pesée reçue, facturé 640 kg.",
+      "Magasin Bruno : carton, 210 kg, vers l'usine à papier, pesée reçue, facturé 250 kg.",
+      "Entrepôt Sol : carton, vers l'usine à papier, pesée non reçue, facture en attente."
+    ],
+    "traitement": [
+      "Poids pesé égal au poids facturé : « Concorde ».",
+      "Poids différents : « Écart à vérifier ».",
+      "Pesée absente : « Pièce à réclamer »."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : enlèvements de la semaine du 7 septembre",
+      "colonnes": ["Client", "Matière et destination", "Pesé", "Facturé", "État"],
+      "lignes": [
+        ["Menuiserie Lafon", "Bois, centre de tri Est", "640 kg", "640 kg", "Concorde"],
+        ["Magasin Bruno", "Carton, usine à papier", "210 kg", "250 kg", "Écart à vérifier"],
+        ["Entrepôt Sol", "Carton, usine à papier", "Non reçu", "En attente", "Pièce à réclamer"]
+      ]
+    },
+    "lecture": "Chez Lafon, pesée et facture concordent. Chez Bruno, 40 kg séparent les deux poids ; chez Sol, la pesée manque. Le responsable vérifie avant tout envoi."
+  },
+  "prerequis": [
+    "La liste des passages prévus, avec le client et la matière.",
+    "Les tickets de pesée déposés au même endroit que les passages.",
+    "Les factures préparées dans un fichier lisible par l'outil."
+  ],
+  "limites": [
+    "Un ticket de pesée illisible ou sans nom de client ne peut pas être rattaché au bon passage.",
+    "Deux passages le même jour chez un client demandent une heure ou un numéro pour les distinguer."
+  ],
+  "questions_longues": [
+    {
+      "question": "Que faire quand la pesée et la facture diffèrent ?",
+      "reponse": "Un écart entre la pesée et la facture se vérifie en ouvrant les deux pièces. Regardez la date, le client et l'unité, puis demandez au site de pesée en cas de doute. Corrigez la facture avant son départ, ou notez pourquoi les deux poids diffèrent."
+    },
+    {
+      "question": "Le client peut-il recevoir son relevé de passages ?",
+      "reponse": "Oui, le client peut recevoir un relevé de ses passages avec les dates, les matières, les poids et les destinations notés. Le responsable le vérifie avant de l'envoyer. C'est un simple récapitulatif de votre activité, établi à partir des pièces que vous avez reçues."
+    },
+    {
+      "question": "Comment le chauffeur note-t-il un passage ?",
+      "reponse": "Le chauffeur peut noter un passage sur un téléphone ou sur une feuille : client, matière, heure et destination. La ligne se crée avec ces éléments, puis la pesée la complète. Gardez une saisie très courte, faute de quoi elle sera remise à plus tard."
+    },
+    {
+      "question": "Les anciens classeurs doivent-ils être repris ?",
+      "reponse": "Non, les anciens classeurs n'ont pas à être repris pour démarrer. Commencez par les passages de la semaine en cours, puis remontez pour un client qui demande son historique. La reprise se fait par période, en vérifiant chaque ligne recopiée avec le ticket de pesée."
+    },
+    {
+      "question": "Comment retrouver les passages sans pièce reçue ?",
+      "reponse": "Les passages sans pièce reçue restent marqués dans la liste et peuvent être affichés seuls, par client ou par destination. Un rappel au site de tri est préparé à partir de ces lignes. Vous le relisez avant envoi, puis notez la date de la demande."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Contrôle fictif de trois enlèvements ; le magasin Bruno, avec un écart, est mis en couleur.",
+    "legende": "Données fictives : un écart et une pièce à réclamer.",
+    "lignes": [
+      ["Lafon", "Concorde"],
+      ["Bruno", "Écart"],
+      ["Sol", "Pièce à réclamer"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les enlèvements de déchets rapprochés de la pesée et de la facture",
+    "resume_court": "Chaque enlèvement crée une ligne rapprochée de la pesée et de la facture, avec les pièces manquantes.",
+    "ce_que_ca_change": "Les écarts de poids et les pièces absentes se voient avant l'envoi. La réponse à un client s'appuie sur une seule liste.",
+    "ligne_des_comptes": "Chiffre d'affaires",
+    "situation_depart": "Un client demande le détail de ses enlèvements de carton. La secrétaire ouvre un classeur, un tableau de pesées et la facturation. Il manque un ticket, et deux poids ne se ressemblent pas.",
+    "moyen": "Chaque passage crée une ligne avec client, matière, poids et destination. Elle est rapprochée du ticket de pesée et de la facture préparée.",
+    "etapes": [
+      "Vous décrivez matières et clients",
+      "Le rapprochement est mis en place",
+      "L'équipe dépose les tickets",
+      "Le responsable vérifie puis envoie"
+    ],
+    "validation_humaine": "Le responsable vérifie le relevé avant de l'envoyer au client.",
+    "formation_associee": "Votre équipe apprend à rapprocher un passage, sa pesée et sa facture.",
+    "secteurs": ["collecte de déchets", "recyclage"]
+  },
+  "a_verifier_droit": null
+}

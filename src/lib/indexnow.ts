@@ -185,7 +185,7 @@ export async function submitToIndexNow(
 export interface RapportSignalement {
   /** `null` : clé absente, IndexNow non tenté. */
   readonly indexnow: IndexNowResult | null;
-  /** `null` : Bing non tenté (mode « repli » et IndexNow a accepté). */
+  /** `null` : Bing non tenté (mode « jamais », ou « repli » et IndexNow a accepté). */
   readonly bing: BingSubmitDetail | null;
 }
 
@@ -211,6 +211,9 @@ function echecRepresentatif(echecs: ReadonlyArray<EchecEndpoint> | undefined) {
  *   Plus utilisé par le worker `content-indexnow` (audit M11 : Yandex accepte pendant que
  *   Microsoft refuse, donc le repli ne partait jamais) ; il passe en « toujours ».
  *
+ * - `bing: "jamais"` : IndexNow seul. Pour le ping de mise en ligne : l'envoi quotidien donne à Bing
+ *   les pages modifiées (`daily-indexnow-resubmit.ts`).
+ *
  * Alerte IndexNow : seulement quand AUCUN endpoint n'accepte (type : `echecRepresentatif`).
  * Alerte `microsoft-refus` : dès qu'un point d'accès Microsoft (api.indexnow.org,
  * www.bing.com) répond 403, même si un autre moteur a accepté ; au plus une par jour.
@@ -223,7 +226,12 @@ export async function signalerAuxMoteurs(
   key: string | undefined,
   urls: ReadonlyArray<string>,
   label: string,
-  options: { bing?: "toujours" | "repli"; timeoutMs?: number } = {},
+  options: {
+    bing?: "toujours" | "repli" | "jamais";
+    timeoutMs?: number;
+    /** IndexNow a déjà accepté ces adresses : seul Bing reste à prévenir. */
+    indexnowDejaFait?: boolean;
+  } = {},
 ): Promise<RapportSignalement> {
   const mode = options.bing ?? "toujours";
   const timeoutMs = options.timeoutMs ?? DELAI_INDEXNOW_PAR_DEFAUT_MS;
@@ -233,7 +241,7 @@ export async function signalerAuxMoteurs(
       return null;
     });
   const versIndexNow = (): Promise<IndexNowResult | null> =>
-    key
+    key && !options.indexnowDejaFait
       ? submitToIndexNow(host, key, urls, { timeoutMs }).catch((err: unknown) => ({
           accepted: null,
           attempts: [err instanceof Error ? err.message : String(err)],
@@ -247,7 +255,7 @@ export async function signalerAuxMoteurs(
     [indexnow, bing] = await Promise.all([versIndexNow(), versBing()]);
   } else {
     indexnow = await versIndexNow();
-    bing = indexnow?.accepted ? null : await versBing();
+    bing = mode === "jamais" || indexnow?.accepted ? null : await versBing();
   }
 
   const bingOk = bing != null && bing.configured && bing.failed === 0 && bing.submitted > 0;
@@ -266,7 +274,9 @@ export async function signalerAuxMoteurs(
           ? "API Bing a pris le relais (soumission acceptée)"
           : bing?.configured
             ? "API Bing tentée mais en échec aussi"
-            : "aucun repli configuré (BING_WMT_API_KEY absente)",
+            : mode === "jamais"
+              ? "API Bing servie par l'envoi quotidien (pages modifiées)"
+              : "aucun repli configuré (BING_WMT_API_KEY absente)",
       });
     }
     const bingAccepteSansRefus =
@@ -300,11 +310,13 @@ export async function signalerAuxMoteurs(
         detail: premier?.detail || `${bing.failed} url(s) refusée(s)`,
         nbUrls: bing.failed,
         contexte: label,
-        repli: !key
-          ? "aucun repli configuré (INDEXNOW_KEY absente)"
-          : indexnow?.accepted
-            ? `IndexNow a pris le relais (${indexnow.accepted})`
-            : "IndexNow tenté mais en échec aussi",
+        repli: options.indexnowDejaFait
+          ? "IndexNow avait déjà accepté"
+          : !key
+            ? "aucun repli configuré (INDEXNOW_KEY absente)"
+            : indexnow?.accepted
+              ? `IndexNow a pris le relais (${indexnow.accepted})`
+              : "IndexNow tenté mais en échec aussi",
       });
     }
   } catch {

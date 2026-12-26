@@ -64,7 +64,7 @@ describe("resolveLegacyRedirect — aplatissement des chaînes (audit indexation
 describe("blog sans préfixe locale : un seul saut vers la cible finale", () => {
   it("chaque redirection /:locale/blog/<slug> de next.config est aplatie", async () => {
     const { readFileSync } = await import("node:fs");
-    const cfg = readFileSync("next.config.ts", "utf8");
+    const cfg = readFileSync("src/lib/redirections/regles-next.ts", "utf8");
     const paires = [
       ...cfg.matchAll(
         /source: "\/:locale\(fr\|en\)\/blog\/([a-z0-9/-]+)",\s*destination: "\/:locale\/blog\/([a-z0-9-]+)"/g,

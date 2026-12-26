@@ -1,6 +1,6 @@
-import { detecterInterdits } from "@/lib/contenu/interdits-publication";
-import { evaluerSujetCible } from "@/server/content-gen/sujet-cible";
-import { normaliserUrl } from "@/server/content-gen/strategie/carte-requetes";
+import { detecterInterdits } from "../adaptateur/axion-lib-contenu-interdits-publication";
+import { evaluerSujetCible } from "../adaptateur/axion-server-content-gen-sujet-cible";
+import { normaliserUrl } from "../adaptateur/axion-server-content-gen-strategie-carte-requetes";
 import type { Proposition, Signalement, Sortie } from "./types";
 
 /**
@@ -43,6 +43,7 @@ export const CHEMINS_PROTEGES: readonly string[] = [
   "/accessibilite",
   "/mes-donnees",
   "/desabonnement",
+  "/robot",
   "/confirmation",
   "/sous-processeurs",
 ];
@@ -72,16 +73,9 @@ const OPTIONS = { actualite: false, financementPublicAutorise: false } as const;
 
 /** Les filtres d'interdits écartent EN SILENCE toute proposition dont la requête porte un interdit (OPCO, CPF, Qualiopi…), même sur une page existante : choix voulu, par prudence légale. */
 /** Raisons de `evaluerSujetCible` qui écartent une requête pour tout type d'action. */
-const RAISONS_ECARTEES_TOUJOURS = new Set(["grenoble"]);
-
-function contientGrenoble(...textes: (string | undefined)[]): boolean {
-  return textes.some(
-    (t) => t !== undefined && /grenoble/i.test(t.normalize("NFD").replace(/\p{Diacritic}/gu, "")),
-  );
-}
+const RAISONS_ECARTEES_TOUJOURS = new Set<string>();
 
 function ecartee(p: Proposition): boolean {
-  if (contientGrenoble(p.requete, p.url, p.pageCible, p.motif)) return true;
   if (p.requete) {
     const v = evaluerSujetCible(p.requete);
     if (!v.accepte && RAISONS_ECARTEES_TOUJOURS.has(v.raison)) return true;
@@ -98,9 +92,7 @@ export function appliquerGardeFous(
   signalements: readonly Signalement[] = [],
 ): Sortie {
   const sortiesProp: Proposition[] = [];
-  const sortiesSig: Signalement[] = signalements.filter(
-    (s) => !contientGrenoble(s.requete, s.url, s.motif),
-  );
+  const sortiesSig: Signalement[] = [...signalements];
   for (const p of propositions) {
     if (ecartee(p)) continue;
     if (estCheminProtege(p.url)) {

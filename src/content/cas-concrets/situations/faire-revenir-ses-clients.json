@@ -1,0 +1,193 @@
+{
+  "slug": "faire-revenir-ses-clients",
+  "requete_principale": "fidéliser ses clients",
+  "titre_question": "Comment fidéliser ses clients déjà venus une fois ?",
+  "meta_description": "Comment fidéliser ses clients : notez le prochain passage utile, rappelez-le au bon moment, suivez contrats et cartes, et soignez chaque accueil.",
+  "reponse_directe": "Pour fidéliser ses clients, commencez par noter à chaque passage ce que la personne a acheté et quand elle pourrait en avoir de nouveau besoin, puis recontactez-la à ce moment. Axion-IA.com aide les TPE et les PME à organiser ce suivi avec l'IA ; vous validez chaque message.",
+  "definition": "Fidéliser ses clients, c'est leur donner une raison de revenir et les recontacter au bon moment, pour qu'ils pensent à vous quand un nouveau besoin se présente.",
+  "intro": "Le client est reparti content. Il a dit qu'il reviendrait. Puis les semaines passent, personne ne lui écrit, et une autre adresse se présente à lui au moment du besoin.\n\nLa satisfaction ne suffit pas toujours. Il faut aussi une raison de revenir et un rappel au bon moment. Cette information se perd souvent dans un agenda, une caisse ou la mémoire d'un salarié.\n\nUn suivi simple répond à trois questions : qui est venu, pour quoi, et quand lui reparler. Vous pouvez commencer avec les clients de cette semaine.",
+  "signaux": [
+    "Vous servez des clients satisfaits que vous ne revoyez jamais.",
+    "Vous comptez sur chacun pour penser seul à reprendre rendez-vous.",
+    "Vous découvrez qu'un contrat d'entretien n'a pas été reconduit faute de rappel.",
+    "Vous envoyez la même promotion à tout le monde, faute de savoir ce que chacun achète.",
+    "Vous tenez les cartes de fidélité ou les cartes cadeaux sur un carnet peu fiable.",
+    "Vous perdez la mémoire d'un client quand un salarié s'absente."
+  ],
+  "parties": [
+    {
+      "intertitre": "Noter la prochaine raison de revenir",
+      "texte": "Au moment de l'encaissement, écrivez ce que le client a pris et ce dont il aura besoin ensuite. Un entretien revient, un stock se vide, une saison recommence.\n\nDemandez-lui s'il souhaite être prévenu, et par quel moyen. Respectez sa réponse.\n\nInscrivez une date de rappel plutôt qu'une simple intention. Une personne doit être chargée de regarder cette liste chaque semaine.",
+      "cas": [
+        {
+          "id": "SP-37",
+          "slug": "cavistes-et-restaurateurs-relances-a-temps",
+          "phrase": "Pour un domaine viticole, la fiche de chaque professionnel montre ses cuvées et son rythme d'achat ; un message est préparé, que le vigneron valide."
+        },
+        {
+          "id": "MC-45",
+          "slug": "contrats-entretien-visites-planifiees-renouveles",
+          "phrase": "Pour un métier d'entretien, les visites sont proposées au client, regroupées par secteur, et le compte rendu part après chaque passage."
+        }
+      ]
+    },
+    {
+      "intertitre": "Proposer la suite avant la date",
+      "texte": "Quand le client est lié à vous par un contrat, la prochaine échéance est connue. Préparez le contact assez tôt pour parler de ce qui a bien marché et de ce qui doit changer.\n\nN'envoyez pas seulement un prix. Rappelez le service rendu et proposez un échange.\n\nPour les termes du contrat, voyez votre avocat.",
+      "cas": [
+        {
+          "id": "CV-35",
+          "slug": "anticipez-renouvellements-et-fins-de-contrat",
+          "phrase": "Vos échéances sont suivies et un rappel arrive des semaines avant, avec une proposition prête dont vous validez les conditions."
+        },
+        {
+          "id": "SP-54",
+          "slug": "renouvellements-de-contrats-anticipes",
+          "phrase": "Avec des contrats renouvelables, vous abordez le renouvellement en connaissant l'usage du client, ses demandes d'assistance et les risques de départ."
+        }
+      ]
+    },
+    {
+      "intertitre": "Récompenser sans brader",
+      "texte": "Une remise générale coûte de la marge, y compris sur les achats que le client aurait faits sans elle. Choisissez plutôt un avantage clair, lié à un retour ou à un parrainage.\n\nFixez une règle que toute l'équipe peut expliquer en une phrase. Gardez la liberté de faire un geste.\n\nRegardez ensuite si les personnes concernées reviennent vraiment.",
+      "cas": [
+        {
+          "id": "TR-13",
+          "slug": "cartes-cadeaux-points-parrainage-solde-juste",
+          "phrase": "Vos points, parrainages et cartes cadeaux tiennent sur une seule carte, avec un solde juste que toute l'équipe peut lire."
+        }
+      ]
+    },
+    {
+      "intertitre": "Rendre chaque visite plus utile",
+      "texte": "Le client revient aussi quand il repart avec tout ce qu'il lui faut. S'il doit chercher ailleurs ce qui manque, il peut y prendre ses habitudes.\n\nPréparez avec vos vendeurs une courte liste d'articles qui vont ensemble. Proposez un complément seulement quand il sert le client.\n\nUn refus reste une réponse normale. N'insistez pas.",
+      "cas": [
+        {
+          "id": "CV-34",
+          "slug": "proposez-le-bon-complement-de-vente",
+          "phrase": "Vos vendeurs voient quelques compléments utiles, choisis selon la marge et le stock, et décident eux-mêmes de les proposer ou non."
+        }
+      ]
+    },
+    {
+      "intertitre": "Soigner l'accueil quand le moment compte",
+      "texte": "Certains métiers voient rarement le même client. La fidélité passe alors par la recommandation. Une personne écoutée et jamais obligée de répéter ses informations en parle autour d'elle.\n\nRéunissez dans un seul dossier les demandes, les démarches et leur état. Celui qui répond sait où l'on en est.\n\nLes échanges délicats restent menés par une personne.",
+      "cas": [
+        {
+          "id": "MC-20",
+          "slug": "dossier-famille-obseques-suivi-complet",
+          "phrase": "Dans les pompes funèbres, un dossier réunit souhaits et démarches : la famille répète moins, et le conseiller mène seul les échanges."
+        }
+      ]
+    }
+  ],
+  "exemple": {
+    "intertitre": "Planifier les rappels d'un atelier de vélos",
+    "entree": "Un atelier de vélos fictif prépare ses rappels le 1er mars 2027. Le mécanicien a choisi un délai de retour pour chaque client. L'atelier envoie son message deux semaines avant la date conseillée.",
+    "tableau": {
+      "titre": "Exemple fictif : quatre rappels d'entretien classés par date d'envoi",
+      "colonnes": [
+        "Client",
+        "Dernier passage",
+        "Retour conseillé après",
+        "Date conseillée",
+        "Message à envoyer"
+      ],
+      "lignes": [
+        ["Mme Arnal", "5 octobre 2026", "6 mois", "5 avril 2027", "22 mars 2027"],
+        ["M. Brun", "13 janvier 2027", "3 mois", "13 avril 2027", "30 mars 2027"],
+        ["M. Diallo", "3 novembre 2026", "6 mois", "3 mai 2027", "19 avril 2027"],
+        ["Mme Costa", "21 septembre 2026", "12 mois", "21 septembre 2027", "7 septembre 2027"]
+      ]
+    },
+    "lecture": "Mme Arnal reçoit le premier message, le 22 mars. M. Brun est venu plus récemment, mais son délai court le fait passer avant M. Diallo. Mme Costa attend septembre. Le mécanicien relit chaque message avant l'envoi."
+  },
+  "premier_pas": "Lundi, reprenez les factures ou les tickets nominatifs du mois dernier. Choisissez vingt clients. Écrivez pour chacun ce qu'il a acheté et la date à laquelle un nouveau besoin paraît probable.\n\nRepérez ceux dont la date tombe dans les deux prochaines semaines. Appelez-les ou écrivez-leur un message personnel, s'ils acceptent ce contact.\n\nPuis ajoutez à votre caisse ou à votre agenda une question de fin de visite : quand souhaitez-vous que nous vous fassions signe ?",
+  "limites": [
+    "L'IA ne rend pas un client satisfait : la qualité du travail et de l'accueil reste l'affaire de votre équipe.",
+    "L'IA ne choisit ni vos avantages, ni vos prix, ni le moment d'un geste commercial : vous les décidez et les validez.",
+    "L'IA ne règle pas les questions de droit sur les messages envoyés aux clients : demandez à votre avocat ce qui vous concerne.",
+    "L'IA propose des rappels à partir de ce qui est noté : une fiche vide ou fausse donne un message mal placé."
+  ],
+  "chiffres_publics": [],
+  "questions": [
+    {
+      "question": "Comment fidéliser sans faire de remises ?",
+      "reponse": "Vous pouvez faire revenir un client sans remise en lui rendant le retour simple et utile. Rappelez-lui le bon moment, gardez la trace de ses choix et préparez ce dont il aura besoin. Proposez un créneau réservé ou un conseil d'usage. La qualité du travail reste la première raison de revenir."
+    },
+    {
+      "question": "À quel moment recontacter un client après sa visite ?",
+      "reponse": "Recontactez un client quand un nouveau besoin devient probable, et non à date fixe pour tout le monde. Un entretien, une consommation ou une saison donne ce repère. Ajoutez, si cela a du sens, un court message peu après la visite pour vérifier que tout va bien. Notez sa réponse."
+    },
+    {
+      "question": "Une carte de fidélité est-elle utile pour un petit commerce ?",
+      "reponse": "Une carte de fidélité est utile à un petit commerce si la règle est simple et le solde fiable. Elle peut tenir sur un téléphone ou sur papier. Observez ensuite quels avantages font réellement revenir. Si une récompense ne change rien aux habitudes, retirez-la ou remplacez-la."
+    },
+    {
+      "question": "Comment ne pas ennuyer ses clients avec des messages ?",
+      "reponse": "Écrivez peu, et seulement quand le message sert le client. Demandez son accord et le moyen qu'il préfère. Parlez de ce qu'il a acheté plutôt que d'envoyer la même annonce à tous. Offrez une façon claire d'arrêter les messages. Une personne doit relire les envois sensibles ou inhabituels."
+    },
+    {
+      "question": "L'IA peut-elle écrire les messages à mes clients ?",
+      "reponse": "L'IA peut préparer des messages à partir de la fiche du client, que vous relisez avant l'envoi. Elle reprend le dernier achat, le besoin attendu et le ton choisi. Vérifiez les noms, les dates et les offres. Ne la laissez pas promettre un délai, un prix ou un geste que vous n'avez pas décidé."
+    },
+    {
+      "question": "Que faire quand on ne note rien sur ses clients ?",
+      "reponse": "Si vous ne notez rien sur vos clients, commencez aujourd'hui avec les prochains, sans chercher à tout reconstituer. Notez le nom, le contact accepté, l'achat et la date du prochain rappel. Un tableur ou un agenda suffit. Après quelques semaines, vous verrez quelles informations servent vraiment et lesquelles vous pouvez abandonner."
+    }
+  ],
+  "image": {
+    "alt": "Tableau fictif de quatre rappels d'entretien de vélos classés par date d'envoi ; Mme Arnal vient en premier.",
+    "legende": "Exemple type : écrire à chaque client avant sa date conseillée.",
+    "lignes": [
+      ["Mme Arnal", "22/03/2027"],
+      ["M. Brun", "30/03/2027"],
+      ["M. Diallo", "19/04/2027"],
+      ["Mme Costa", "07/09/2027"]
+    ],
+    "decisive": 0
+  },
+  "mention": "Exemples types, non tirés de clients réels.",
+  "cas_lies": [
+    {
+      "code": "CV-35",
+      "slug": "anticipez-renouvellements-et-fins-de-contrat"
+    },
+    {
+      "code": "TR-13",
+      "slug": "cartes-cadeaux-points-parrainage-solde-juste"
+    },
+    {
+      "code": "SP-54",
+      "slug": "renouvellements-de-contrats-anticipes"
+    },
+    {
+      "code": "MC-45",
+      "slug": "contrats-entretien-visites-planifiees-renouveles"
+    },
+    {
+      "code": "SP-37",
+      "slug": "cavistes-et-restaurateurs-relances-a-temps"
+    },
+    {
+      "code": "MC-20",
+      "slug": "dossier-famille-obseques-suivi-complet"
+    },
+    {
+      "code": "CV-34",
+      "slug": "proposez-le-bon-complement-de-vente"
+    },
+    {
+      "code": "MC-02",
+      "slug": "clients-garage-rappels-entretien-prevenus"
+    },
+    {
+      "code": "MC-13",
+      "slug": "echeances-trois-agences-clients-gardes"
+    },
+    {
+      "code": "CV-37",
+      "slug": "lettre-d-information-reguliere-aux-clients"
+    }
+  ]
+}

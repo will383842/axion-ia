@@ -293,6 +293,16 @@ export const EXCLUSIONS_EXPORT_DOSSIER: ReadonlyArray<{
       "prénoms) et peuvent citer d'autres personnes : réponse manuelle sous un mois, tiers " +
       "occultés (contact@axion-ia.com).",
   },
+  {
+    modele: "ApporteurReseauOpposition",
+    motif:
+      "opposition d'un apporteur à l'animation du réseau, reçue du CRM : exportée avec son dossier d'apporteur (`rgpd-reseau-apporteur.ts`, champ `oppositionReseau`), pas avec le dossier client.",
+  },
+  {
+    modele: "CrmReseauDementi",
+    motif:
+      "démenti d'une présentation : pas dans la partie « dossier client » ; si vous êtes la personne présentée, il est rendu à part une fois confirmé, dans la partie « reseauApporteurs » de cet export (`presenteePar`, champ `dementi`), retrouvé par l'empreinte de votre adresse.",
+  },
 ];
 
 /**

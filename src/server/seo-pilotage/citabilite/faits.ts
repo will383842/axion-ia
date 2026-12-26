@@ -5,9 +5,12 @@
  * Si l'un de ces fichiers change, la comparaison suit toute seule.
  */
 
-import { JOURNEE_IA_TIER } from "@/content/pricing";
-import { DELAI_RAPPORT_JOURS_OUVRES } from "@/content/journee-ia-commun";
-import { detecterInterditsSurface, type CodeInterdit } from "@/lib/contenu/interdits-publication";
+import { JOURNEE_IA_TIER } from "../adaptateur/axion-content-pricing";
+import { DELAI_RAPPORT_JOURS_OUVRES } from "../adaptateur/axion-content-journee-ia-commun";
+import {
+  detecterInterditsSurface,
+  type CodeInterdit,
+} from "../adaptateur/axion-lib-contenu-interdits-publication";
 
 export interface FaitsCanon {
   /** Prix unique de la Journée IA, en euros. */
@@ -114,12 +117,45 @@ const CODES_REDACTION_ARTICLE: ReadonlySet<CodeInterdit> = new Set<CodeInterdit>
   "etiquette-tpe-pme",
 ]);
 
+/**
+ * Pages légales : un texte de droit nomme forcément l'adresse, l'immatriculation, les sous-traitants,
+ * les frais prévus au contrat et les garanties juridiques. Ces règles visent les textes commerciaux :
+ * là, c'est une fausse alerte. Toutes les autres règles restent actives sur ces pages.
+ */
+const PAGES_LEGALES: ReadonlySet<string> = new Set([
+  "/fr/mentions-legales",
+  "/fr/politique-confidentialite",
+  "/fr/conditions-generales",
+  "/fr/cookies",
+]);
+const CODES_PERMIS_PAGE_LEGALE: ReadonlySet<CodeInterdit> = new Set<CodeInterdit>([
+  "ancrage-local",
+  "siren-espace",
+  "numero-legal",
+  "reservation-paiement",
+  "frais-deplacement",
+  "frais-venue",
+]);
+
+/**
+ * Formules juridiques des pages légales que la règle « promesse de résultat » prend pour une promesse :
+ * l'absence de garantie, et la garantie de droit due au client. Le reste de la règle y reste actif.
+ */
+const GARANTIES_JURIDIQUES =
+  /aucun (?:résultat|gain|succès) (?:n['’]est )?garanti|axion-?ia(?:\.com)? garantit (?=qu['’]elle détient|le client contre )/gi;
+
+/** Outil d'affichage des offres de `/fr/carrieres` : gratuit pour de vrai, sans lien avec un financement. */
+const PAGE_CARRIERES = "/fr/carrieres";
+const OUTIL_GRATUIT = /100\s?% gratuit, sans compte/gi;
+
 /** Mots interdits de la doctrine (source unique : `interdits-publication.ts`) dans un texte. */
-export function detecterInterditsDoctrine(texte: string): InterditTrouve[] {
-  return detecterInterditsSurface(
-    { page: texte },
-    { actualite: false, financementPublicAutorise: false },
-  )
+export function detecterInterditsDoctrine(texte: string, chemin?: string): InterditTrouve[] {
+  const legale = chemin !== undefined && PAGES_LEGALES.has(chemin);
+  let page = texte;
+  if (chemin === PAGE_CARRIERES) page = page.replace(OUTIL_GRATUIT, " ");
+  if (legale) page = page.replace(GARANTIES_JURIDIQUES, " ");
+  return detecterInterditsSurface({ page }, { actualite: false, financementPublicAutorise: false })
     .filter((i) => !CODES_REDACTION_ARTICLE.has(i.code))
+    .filter((i) => !legale || !CODES_PERMIS_PAGE_LEGALE.has(i.code))
     .map((i) => ({ code: i.code, extrait: i.extrait }));
 }

@@ -13,6 +13,8 @@ import {
   planifierFacturationDevis,
   ACTIVITES_EXONERABLES,
   htPourTtcAvoir,
+  dateDeSolde,
+  tauxDeFactureSansLignes,
 } from "./facture-libre-pur";
 import { computeTotauxFacture } from "@/server/qualiopi/legal/tva";
 import type { LigneFacture } from "@/server/qualiopi/documents/templates/facture";
@@ -312,5 +314,76 @@ describe("htPourTtcAvoir (garantie Journée IA : le remboursement saisi est un T
       );
       expect(t.totalTtcCents).toBe(-ttc);
     }
+  });
+});
+
+describe("dateDeSolde", () => {
+  const p = (amountCents: number, j: string | null) => ({
+    amountCents,
+    paidAt: j === null ? null : new Date(`2026-10-${j}T10:00:00Z`),
+  });
+  const le = (j: string) => new Date(`2026-10-${j}T10:00:00Z`);
+
+  it("trie par date : l'ordre de saisie ne compte pas", () => {
+    expect(dateDeSolde([p(400, "20"), p(600, "05")], 1000)).toEqual(le("20"));
+  });
+  it("première date où le cumul atteint le dû, pas la dernière", () => {
+    expect(dateDeSolde([p(500, "25"), p(1000, "10")], 1000)).toEqual(le("10"));
+  });
+  it("1 centime manquant → null ; comblé → la date du complément", () => {
+    expect(dateDeSolde([p(999, "05")], 1000)).toBeNull();
+    expect(dateDeSolde([p(999, "05"), p(1, "12")], 1000)).toEqual(le("12"));
+  });
+  it("dû = 0 : la première date connue ; sans paiement, null", () => {
+    expect(dateDeSolde([p(100, "12"), p(100, "05")], 0)).toEqual(le("05"));
+    expect(dateDeSolde([], 0)).toBeNull();
+  });
+  it("un paiement sans date ne compte pas", () => {
+    expect(dateDeSolde([p(900, null), p(100, "05")], 1000)).toBeNull();
+  });
+});
+
+describe("tauxDeFactureSansLignes (facture importée, sans lignes)", () => {
+  const taux = (ht: number, tva: number, regime = "assujetti" as const) =>
+    tauxDeFactureSansLignes(ht, tva, regime, 20);
+
+  it.each([
+    [100_000, 20_000, 20],
+    [100_000, 10_000, 10],
+    [100_000, 5_500, 5.5],
+    [100_000, 2_100, 2.1],
+    [100_003, 20_000, 20],
+  ])("HT %i, TVA %i : taux %f %%", (ht, tva, attendu) => {
+    expect(taux(ht, tva)).toEqual({ ok: true, tauxPercent: attendu });
+  });
+
+  it("le taux standard configuré est essayé en premier", () => {
+    expect(tauxDeFactureSansLignes(100_000, 8_500, "assujetti", 8.5)).toEqual({
+      ok: true,
+      tauxPercent: 8.5,
+    });
+  });
+
+  it("mélange de taux (écart de plus d'un centime) : refus en clair", () => {
+    for (const tva of [15_000, 20_002]) {
+      const r = taux(100_000, tva);
+      expect(r.ok).toBe(false);
+      if (!r.ok) expect(r.message).toMatch(/taux.*non déterminable/i);
+    }
+  });
+
+  it("TVA à zéro : refus si `assujetti`, taux 0 sinon", () => {
+    const r = taux(100_000, 0);
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.message).toMatch(/TVA n'est pas renseignée/);
+    for (const regime of ["exoneration_261", "franchise_293b"] as const) {
+      expect(tauxDeFactureSansLignes(100_000, 0, regime, 20)).toEqual({ ok: true, tauxPercent: 0 });
+    }
+  });
+});
+
+describe("htPourTtcAvoir : même arrondi que la facture annulée", () => {
+  it("retrouve le HT d'une facture dont la TVA tombe sur un demi-centime", () => {
+    expect(htPourTtcAvoir(110_006, "assujetti", 10, 20)).toEqual({ ok: true, htCents: 100_005 });
   });
 });

@@ -6,6 +6,7 @@ const refuser = vi.fn();
 const annuler = vi.fn();
 const revalidatePath = vi.fn();
 const killSwitch = vi.fn();
+const ligneModification = vi.fn();
 const tx = { __tx: true };
 
 vi.mock("@/auth", () => ({ auth: () => auth() }));
@@ -15,6 +16,7 @@ vi.mock("@/lib/rate-limit", () => ({
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     contentGenConfig: { findUnique: (...a: unknown[]) => killSwitch(...a) },
+    seoModification: { findUnique: (...a: unknown[]) => ligneModification(...a) },
     $transaction: (f: (t: unknown) => unknown) => f(tx),
   },
 }));
@@ -181,6 +183,16 @@ describe("pilotage-decider : décisions", () => {
     expect(r).toContain("resultat=eteint");
   });
 
+  it("base en panne : les trois gestes le disent au lieu de remplacer l'écran par une erreur", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    for (const f of [appliquer, refuser, annuler])
+      f.mockRejectedValueOnce(new Error("base perdue"));
+    for (const action of [validerPropositionSeo, refuserPropositionSeo, annulerEnMesureSeo]) {
+      expect(await aller(() => action(form()))).toContain("resultat=decision_indisponible");
+    }
+    expect(revalidatePath).not.toHaveBeenCalled();
+  });
+
   it("Annuler : conflit rendu avec son motif", async () => {
     annuler.mockResolvedValue({ ok: false, motif: "conflit" });
     expect(await aller(() => annulerEnMesureSeo(form("m3")))).toContain("resultat=conflit");
@@ -197,4 +209,91 @@ describe("pilotage-decider : décisions", () => {
       expect(annuler).not.toHaveBeenCalled();
     },
   );
+});
+
+describe("pilotage-decider : double clic (essai 497)", () => {
+  beforeEach(() => {
+    for (const m of [auth, appliquer, refuser, annuler, revalidatePath, killSwitch]) m.mockReset();
+    ligneModification.mockReset();
+    killSwitch.mockResolvedValue(null);
+    appliquer.mockResolvedValue({ ok: false, motif: "deja_traitee" });
+    refuser.mockResolvedValue({ ok: false });
+    annuler.mockResolvedValue({ ok: false, motif: "deja_traitee" });
+    vi.stubEnv("CONTENT_PILOTAGE_SEO", "true");
+    admin();
+  });
+  const cas = [
+    ["Valider", validerPropositionSeo, "appliquee", "decidePar", "valide"],
+    ["Refuser", refuserPropositionSeo, "refusee", "decidePar", "refuse"],
+    ["Annuler", annulerEnMesureSeo, "annulee", "annulePar", "annule"],
+  ] as const;
+
+  it.each(cas)(
+    "%s deux fois : le second envoi annonce le même résultat",
+    async (_n, action, etat, par, attendu) => {
+      ligneModification.mockResolvedValue({ etat, decidePar: null, annulePar: null, [par]: "u1" });
+      expect(await aller(() => action(form()))).toContain(`resultat=${attendu}`);
+    },
+  );
+
+  it.each(cas)(
+    "%s déjà fait par une autre personne : « déjà traitée »",
+    async (_n, action, etat, par) => {
+      ligneModification.mockResolvedValue({ etat, decidePar: null, annulePar: null, [par]: "u2" });
+      expect(await aller(() => action(form()))).toContain("resultat=deja_traitee");
+    },
+  );
+
+  // Envois VRAIMENT simultanés : le second a lu la ligne « proposée » avant la fin du premier. Il bute
+  // alors sur le texte (« conflit »), le verrou de 28 jours ou le journal, pas sur « déjà traitée ».
+  it.each(["conflit", "verrou"])(
+    "Valider simultané rendu « %s » : même résultat",
+    async (motif) => {
+      appliquer.mockResolvedValue({ ok: false, motif });
+      ligneModification.mockResolvedValue({ etat: "appliquee", decidePar: "u1", annulePar: null });
+      expect(await aller(() => validerPropositionSeo(form()))).toContain("resultat=valide");
+      ligneModification.mockResolvedValue({ etat: "appliquee", decidePar: "u2", annulePar: null });
+      expect(await aller(() => validerPropositionSeo(form()))).toContain(`resultat=${motif}`);
+      ligneModification.mockResolvedValue({ etat: "proposee", decidePar: null, annulePar: null });
+      expect(await aller(() => validerPropositionSeo(form()))).toContain(`resultat=${motif}`);
+      expect(revalidatePath).not.toHaveBeenCalled();
+    },
+  );
+
+  it("Valider simultané, journal déjà écrit par le premier envoi : même résultat", async () => {
+    const { SlugModifieError } = await import("@/server/seo-pilotage/actions/appliquer");
+    appliquer.mockRejectedValue(new SlugModifieError("a1"));
+    ligneModification.mockResolvedValue({ etat: "appliquee", decidePar: "u1", annulePar: null });
+    expect(await aller(() => validerPropositionSeo(form()))).toContain("resultat=valide");
+    ligneModification.mockResolvedValue({ etat: "proposee", decidePar: null, annulePar: null });
+    expect(await aller(() => validerPropositionSeo(form()))).toContain("resultat=slug_modifie");
+  });
+
+  it("Annuler simultané rendu « conflit » : même résultat, un vrai conflit reste dit", async () => {
+    annuler.mockResolvedValue({ ok: false, motif: "conflit" });
+    ligneModification.mockResolvedValue({ etat: "annulee", decidePar: "u2", annulePar: "u1" });
+    expect(await aller(() => annulerEnMesureSeo(form()))).toContain("resultat=annule");
+    ligneModification.mockResolvedValue({ etat: "annulee", decidePar: "u1", annulePar: "u2" });
+    expect(await aller(() => annulerEnMesureSeo(form()))).toContain("resultat=conflit");
+    ligneModification.mockResolvedValue({ etat: "appliquee", decidePar: "u1", annulePar: null });
+    expect(await aller(() => annulerEnMesureSeo(form()))).toContain("resultat=conflit");
+  });
+
+  it("deux décisions différentes de la même personne : la seconde n'est pas annoncée faite", async () => {
+    ligneModification.mockResolvedValue({ etat: "refusee", decidePar: "u1", annulePar: null });
+    expect(await aller(() => validerPropositionSeo(form()))).toContain("resultat=deja_traitee");
+    ligneModification.mockResolvedValue({ etat: "appliquee", decidePar: "u1", annulePar: null });
+    expect(await aller(() => refuserPropositionSeo(form()))).toContain("resultat=deja_traitee");
+  });
+
+  it("un arrêt d'urgence ou un mode fermé reste dit, même sur une ligne traitée par moi", async () => {
+    ligneModification.mockResolvedValue({ etat: "appliquee", decidePar: "u1", annulePar: null });
+    appliquer.mockResolvedValue({ ok: false, motif: "arret_urgence" });
+    expect(await aller(() => validerPropositionSeo(form()))).toContain("resultat=arret_urgence");
+  });
+
+  it("lecture impossible : on reste sur « déjà traitée »", async () => {
+    ligneModification.mockRejectedValue(new Error("base"));
+    expect(await aller(() => refuserPropositionSeo(form()))).toContain("resultat=deja_traitee");
+  });
 });

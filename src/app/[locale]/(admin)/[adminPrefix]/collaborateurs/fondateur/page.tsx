@@ -12,7 +12,7 @@ import { gardeLectureEchanges } from "@/features/dossier-client/acces";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "Page fondateur | Axion-IA Admin",
+  title: "Page fondateur | Axion-IA.com Admin",
   robots: { index: false, follow: false },
 };
 

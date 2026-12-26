@@ -1,0 +1,110 @@
+{
+  "id": "OR-30",
+  "requete_principale": "relevé de ristourne",
+  "titre_question": "Comment préparer un relevé de ristourne avec l'IA ?",
+  "meta_description": "Préparer un relevé de ristourne avec l'IA : règle fournie par la coopérative, opérations détaillées et montant à contrôler. Exemple fictif.",
+  "reponse_directe": "L'IA peut préparer un relevé de ristourne par associé, avec les opérations qui expliquent le montant, selon la règle fournie par la coopérative. Axion-IA.com met en place ce relevé avec les petites structures ; le comptable contrôle chaque montant avant tout envoi.",
+  "definition": "Un relevé de ristourne est une page remise à un associé qui montre les opérations retenues, la règle appliquée et le montant qui en résulte pour lui.",
+  "intertitres": {
+    "gain": "Un montant qui s'explique ligne par ligne",
+    "demonstration": "Trois associés, un relevé à reprendre",
+    "situation": "Des fichiers lourds et des appels",
+    "moyen": "Des opérations au relevé individuel",
+    "conditions": "Ce qui fausse un relevé",
+    "validation": "Qui contrôle avant l'envoi ?",
+    "questions": "Vos questions sur le relevé individuel"
+  },
+  "forme": "chiffres",
+  "role_ia": "L'IA rassemble les livraisons de chaque associé, applique la règle fournie, rédige un relevé et signale les opérations à vérifier.",
+  "demonstration": {
+    "entree": [
+      "Règle fournie et validée par la coopérative : 3 € par tonne livrée.",
+      "Associé A : livraisons de 40 t et 60 t.",
+      "Associé B : livraisons de 55 t et 25 t.",
+      "Associé C : livraisons de 30 t et 30 t ; le second bon est sans date."
+    ],
+    "traitement": [
+      "Tonnes retenues = somme des livraisons de l'associé.",
+      "Montant = tonnes retenues × 3 €.",
+      "Bon sans date : ligne « À vérifier »."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : relevés de ristourne préparés pour trois associés",
+      "colonnes": ["Associé", "Livraisons", "Total (t)", "Montant", "État"],
+      "lignes": [
+        ["A", "40 t + 60 t", "100", "300 €", "À contrôler"],
+        ["B", "55 t + 25 t", "80", "240 €", "À contrôler"],
+        ["C", "30 t + 30 t", "60", "180 €", "À vérifier"]
+      ]
+    },
+    "lecture": "Les trois relevés restent à contrôler par le comptable avant envoi. Celui de l'associé C demande d'abord de retrouver la date du second bon de livraison."
+  },
+  "prerequis": [
+    "Une règle de calcul écrite et fournie par la coopérative.",
+    "Des livraisons enregistrées par associé, avec leur date et leur volume.",
+    "Un comptable disponible pour contrôler les montants avant l'envoi."
+  ],
+  "limites": [
+    "Un bon saisi sur le mauvais associé fausse deux relevés à la fois.",
+    "Une règle avec de nombreuses exceptions doit être écrite en détail avant tout calcul.",
+    "Le relevé explique un montant, mais ne discute pas la règle elle-même."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment le comptable vérifie-t-il un montant proposé ?",
+      "reponse": "Le comptable vérifie un montant en remontant du total aux opérations listées sur le relevé. Il compare quelques lignes avec les bons d'origine, refait le calcul sur des cas choisis et examine chaque ligne signalée. Il corrige la source, puis demande un nouveau relevé avant l'envoi."
+    },
+    {
+      "question": "Qui fournit la règle utilisée pour le calcul ?",
+      "reponse": "La coopérative fournit la règle utilisée, sous la forme qu'elle a validée. L'IA l'applique aux opérations et n'en invente aucune. Quand un cas n'est pas prévu, la ligne est mise de côté avec la question à poser, au lieu de recevoir un montant supposé."
+    },
+    {
+      "question": "Que doit contenir un relevé facile à lire ?",
+      "reponse": "Un relevé facile à lire montre le nom de l'associé, la période, les opérations retenues, la règle en une phrase et le montant. Une personne à contacter complète la page. Évitez les abréviations internes, et testez le modèle auprès de quelques associés avant de le généraliser."
+    },
+    {
+      "question": "Que faire quand un associé s'interroge sur son montant ?",
+      "reponse": "Une question d'associé sur son montant se traite à partir des opérations du relevé. Vérifiez avec lui les livraisons listées et recherchez une ligne manquante ou répétée. Si l'écart est réel, le comptable corrige la source. Sur la règle elle-même, renvoyez vers la direction."
+    },
+    {
+      "question": "L'IA peut-elle reprendre nos fichiers de calcul actuels ?",
+      "reponse": "L'IA peut reprendre vos fichiers actuels si leurs colonnes sont lisibles et stables d'une année à l'autre. Les formules cachées et les saisies à la main doivent d'abord être expliquées. Comparez les relevés produits avec un exercice déjà traité avant de les utiliser pour de nouveaux envois."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Relevés fictifs de ristourne pour trois associés ; la ligne de l'associé C est mise en couleur.",
+    "legende": "Données fictives : un bon sans date reste à vérifier avant l'envoi.",
+    "lignes": [
+      ["Associé A", "300 €"],
+      ["Associé B", "240 €"],
+      ["Associé C", "180 €"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Un relevé individuel qui montre d'où vient chaque montant",
+    "resume_court": "Chaque associé a un relevé avec ses opérations, la règle fournie par la coopérative et le montant, contrôlé par le comptable avant envoi.",
+    "ce_que_ca_change": "Vous répondez à un associé avec ses opérations sous les yeux. Le comptable passe du recalcul à la main au contrôle des montants et des lignes signalées.",
+    "ligne_des_comptes": "Charges de personnel",
+    "situation_depart": "En fin d'exercice, le comptable prépare les montants dans des fichiers lourds. Un associé appelle pour comprendre le sien, et il faut retrouver ses livraisons une à une dans plusieurs onglets.",
+    "moyen": "La coopérative donne la règle. Les opérations de chaque associé sont réunies, le montant est calculé, puis une page individuelle est rédigée avec les lignes à vérifier à part.",
+    "etapes": [
+      "La coopérative fournit la règle validée",
+      "Le calcul et le relevé sont réglés avec vous",
+      "Le comptable contrôle chaque montant proposé",
+      "La coopérative envoie les relevés contrôlés"
+    ],
+    "validation_humaine": "Le comptable contrôle chaque montant avant tout envoi aux associés.",
+    "formation_associee": "Votre équipe apprend à contrôler un relevé et à l'expliquer."
+  },
+  "a_verifier_droit": null
+}

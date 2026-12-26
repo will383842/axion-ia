@@ -6,6 +6,7 @@ import { corrigerMarque } from "@/lib/equipe/corriger-marque";
 import { LIBELLES_TOLERES_PERSONNE, motsInterdits } from "@/lib/equipe/garde-independance";
 import { GARANTIE_V3 } from "./consigne";
 import { detecterTutoiement } from "../quality/vouvoiement";
+import { premierInterditDerive } from "@/lib/contenu/interdits-publication";
 import {
   estJamaisAuModele,
   questionsEnvoyeesAuModele,
@@ -21,7 +22,6 @@ export type CodeConstat =
   | "prix"
   | "coordonnee"
   | "mot_interdit"
-  | "grenoble"
   | "tutoiement"
   | "mention_ia"
   | "balise"
@@ -173,10 +173,11 @@ export function controlerSection(
   const interditsAmeliore = motsInterdits(amelioree, "public", {
     villePropre: opts.villePropre,
   }).filter((m) => !(LIBELLES_PERSONNE.has(m) && dansOrigine.has(m)));
-  if (interditsAmeliore.length > 0) {
+  // Liste commune du site (AUD-L2).
+  const commun = premierInterditDerive(sansGarantie);
+  if (interditsAmeliore.length > 0 || commun) {
     c.push("mot_interdit");
   }
-  if (/grenoble/i.test(amelioree) && !/grenoble/i.test(opts.villePropre ?? "")) c.push("grenoble");
   if (detecterTutoiement(amelioree).tutoie) c.push("tutoiement");
   if (MENTION_IA.test(amelioree)) c.push("mention_ia");
   if (BALISE.test(amelioree)) c.push("balise");

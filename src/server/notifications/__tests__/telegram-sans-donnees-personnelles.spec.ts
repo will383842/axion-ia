@@ -309,6 +309,7 @@ const PAYLOADS: Record<NotificationCategory, Record<string, unknown>> = {
   },
   DEPLOY_SUCCESS: { sha: "abc1234" },
   DEPLOY_FAILED: { sha: "abc1234" },
+  CONTROLE_MISE_EN_LIGNE: { sha: "abc1234-warm" },
   BACKUP_SUCCESS: { type: "db" },
   BACKUP_FAILED: { type: "db" },
   INCIDENT_DETECTED: { title: "Incident" },
@@ -506,7 +507,11 @@ const IDENTIFIANT_INTERDIT =
   /\b(e-?mail\w*|\w*Email|contact_email|telephone|tel|phone|\w*Phone|nom|nomComplet|contactName|inviteeName|leaderName|authorName|fullName|lastName|question|besoin_resume|besoin|motivation\w*|salary\w*|answersText|answers|excerpt|activityExcerpt|adresse|address|iban|bic|rib)\b|\b(input|data|d|p|payload|body|values)\.message\b/;
 
 function sourcesDeSrc(): string[] {
-  return execFileSync("git", ["ls-files", "src/**/*.ts", "src/**/*.tsx"], { encoding: "utf-8" })
+  return execFileSync("git", ["ls-files", "src/**/*.ts", "src/**/*.tsx"], {
+    encoding: "utf-8",
+    // La liste approche 1 Mo, la limite par défaut (ENOBUFS au-delà).
+    maxBuffer: 64 * 1024 * 1024,
+  })
     .trim()
     .split("\n")
     .filter((f) => !/__tests__|\.(spec|test)\.tsx?$/.test(f));

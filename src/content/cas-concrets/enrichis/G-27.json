@@ -1,0 +1,111 @@
+{
+  "id": "G-27",
+  "requete_principale": "prévoir ses commandes saisonnières",
+  "titre_question": "Comment prévoir ses commandes saisonnières avec l'IA ?",
+  "meta_description": "Prévoir ses commandes saisonnières avec l'IA : ventes passées, devis en cours et stock par famille de produits. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut aider à prévoir ses commandes saisonnières, famille par famille, à partir des ventes passées, des devis en cours et du stock. Axion-IA.com met en place cette prévision avec les PME ; le dirigeant ajuste les quantités et valide chaque commande.",
+  "definition": "Prévoir ses commandes saisonnières consiste à estimer, avant la saison, les quantités de chaque famille de produits à acheter et la date à laquelle les commander.",
+  "intertitres": {
+    "gain": "Acheter selon la saison qui vient",
+    "demonstration": "Trois familles, deux commandes à passer",
+    "situation": "Le stock qui dort, le modèle qui manque",
+    "moyen": "Des ventes passées aux commandes",
+    "conditions": "Quand la prévision se trompe",
+    "validation": "Qui valide chaque commande ?",
+    "questions": "Vos questions sur les achats de saison"
+  },
+  "forme": "chiffres",
+  "role_ia": "L'IA calcule pour chaque famille la quantité à commander, à partir des ventes passées, des devis et du stock disponible.",
+  "demonstration": {
+    "entree": [
+      "Magasin de motoculture, 15 janvier.",
+      "Ventes de mars à mai 2026 : tondeuses 40, débroussailleuses 25, motobineuses 12.",
+      "Devis en cours pour ce printemps : tondeuses 6, débroussailleuses 3, motobineuses 0.",
+      "Stock : tondeuses 14, débroussailleuses 30, motobineuses 4.",
+      "Délai fournisseur : 6, 4 et 5 semaines. Arrivée voulue au 1er mars."
+    ],
+    "traitement": [
+      "Besoin = ventes du printemps passé + devis en cours.",
+      "À commander = besoin − stock, au minimum zéro.",
+      "Commander au plus tard : 1er mars moins le délai."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : commandes de printemps à valider au 15 janvier",
+      "colonnes": ["Famille", "Besoin", "Stock", "À commander", "Au plus tard le"],
+      "lignes": [
+        ["Tondeuses", "46", "14", "32", "18 janvier"],
+        ["Débroussailleuses", "28", "30", "0", "Sans objet"],
+        ["Motobineuses", "12", "4", "8", "25 janvier"]
+      ]
+    },
+    "lecture": "Les tondeuses pressent : 32 à commander au plus tard le 18 janvier. Les débroussailleuses suffisent déjà en stock. Le dirigeant peut corriger chaque quantité avant de valider la commande."
+  },
+  "prerequis": [
+    "Des ventes passées enregistrées par produit et par date.",
+    "Un stock compté récemment, même pour les grosses familles seulement.",
+    "Les délais habituels de vos principaux fournisseurs.",
+    "Un dirigeant disponible pour relire les quantités avant commande."
+  ],
+  "limites": [
+    "Une rupture de l'an passé fait paraître la demande plus faible qu'elle ne l'était.",
+    "Une météo inhabituelle ou un nouveau concurrent change les ventes sans que la prévision le voie.",
+    "Un produit sans historique demande votre propre estimation, à partir d'un modèle voisin."
+  ],
+  "questions_longues": [
+    {
+      "question": "Une prévision sert-elle quand les ventes dépendent de la météo ?",
+      "reponse": "Une prévision de commandes reste utile même quand la météo pèse sur les ventes, comme base à corriger. Vous pouvez commander une première partie tôt, puis suivre les ventes des premières semaines avant de compléter. Vérifiez alors auprès du fournisseur qu'un réapprovisionnement reste possible dans les temps."
+    },
+    {
+      "question": "Combien d'années de ventes faut-il pour commencer ?",
+      "reponse": "Une seule année de ventes détaillées permet de commencer, avec beaucoup de prudence sur le résultat. Plusieurs saisons aident à distinguer une année particulière d'une habitude. On part de ce que votre caisse ou votre facturation a gardé, et votre jugement compte d'autant plus que l'historique est court."
+    },
+    {
+      "question": "La prévision passe-t-elle les commandes toute seule ?",
+      "reponse": "Non, la prévision propose des quantités et des dates, mais aucune commande ne part sans votre validation. Vous ajustez avec ce que les chiffres ignorent : travaux dans la rue, arrivée d'un concurrent, nouveau gros client. La commande est ensuite passée par votre moyen habituel."
+    },
+    {
+      "question": "Comment décider des renforts à partir des ventes attendues ?",
+      "reponse": "Les renforts de saison se décident à partir des semaines où les ventes et les réparations attendues montent. Comparez cette charge avec l'équipe présente, puis fixez une date de recherche assez tôt pour former la personne. La prévision éclaire la décision ; elle ne dit pas qui recruter."
+    },
+    {
+      "question": "Que faire quand les ventes réelles s'écartent de la prévision ?",
+      "reponse": "Un écart entre les ventes réelles et les ventes prévues se regarde chaque mois, famille par famille. Cherchez d'abord la cause : rupture, météo, promotion ou erreur de stock. Corrigez ensuite les quantités restant à commander, et notez l'explication pour la saison suivante, où elle servira."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Commandes fictives de trois familles ; les tondeuses, 32 à commander, sont mises en couleur.",
+    "legende": "Données fictives : les tondeuses sont à commander en premier.",
+    "lignes": [
+      ["Tondeuses", "32"],
+      ["Débroussailleuses", "0"],
+      ["Motobineuses", "8"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Des commandes et des renforts préparés avant la saison",
+    "resume_court": "Une prévision par famille de produits aide à fixer quoi commander, quand, et quels renforts envisager.",
+    "ce_que_ca_change": "Vous pouvez immobiliser moins d'argent dans le stock et repérer plus tôt les risques de rupture. Les renforts se préparent avant la pointe.",
+    "situation_depart": "Un magasin de motoculture commande comme l'an dernier. En février, l'argent est immobilisé dans des machines qui attendent. En mai, le modèle demandé manque, le client va l'acheter ailleurs. Et le renfort de saison arrive quand l'atelier déborde déjà.",
+    "moyen": "Les ventes passées sont regroupées par famille de produits, puis complétées par les devis en cours. Le stock compté est déduit, et le délai du fournisseur donne la date de commande. Chaque mois, le réel corrige.",
+    "etapes": [
+      "Vous transmettez ventes, devis, stock et délais",
+      "La prévision par famille de produits est mise en place",
+      "L'équipe compare chaque mois le prévu et le réel",
+      "Vous ajustez et validez chaque commande"
+    ],
+    "validation_humaine": "Le dirigeant ajuste avec ce que les chiffres ignorent et valide chaque commande.",
+    "formation_associee": "L'équipe apprend à prévoir ses ventes pour mieux préparer ses achats."
+  },
+  "a_verifier_droit": null
+}

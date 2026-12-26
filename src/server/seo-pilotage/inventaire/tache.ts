@@ -16,13 +16,17 @@
  * mêmes lignes. Aucune suppression : une adresse n'est jamais retirée de l'inventaire.
  */
 import type { PrismaClient } from "../../../../prisma/generated/client";
-import { SITE_URL } from "@/lib/seo";
+import { SITE_URL } from "../adaptateur/axion-lib-seo";
+import { RAISONS_HORS_INDEX } from "../adaptateur/axion-server-site-explorer-indexability";
 import { extraireLocs, extraireSousPlans } from "../coherence-plan/analyser";
 import { buildStub, estTableAbsente, pilotageSeoActif } from "../interrupteur";
 import { normaliserAdresse, type AdresseNormalisee } from "./adresse";
 import { lireCheminsGsc, PAGE_GSC, type PrismaGscChemins } from "./chemins-gsc";
-import { classerAdresse, type ContexteFamilles } from "./familles";
+import { ecartPlanActif, lireHub, majEcartPlan, type PrismaEcartPlan } from "./ecart-plan";
+import { classerAdresse, type ContexteFamilles, type FamilleHorsIndex } from "./familles";
+import { lireDepartementsSansContenu } from "../adaptateur/axion-lib-equipe-departements-sans-contenu";
 import { majRegistreDisparues, type IssueRegistre } from "./registre-disparues";
+import { lecteurDeRedirections } from "../redirections-declarees/declarations";
 
 export const TAILLE_LOT = 500;
 export { PAGE_GSC };
@@ -44,7 +48,7 @@ export interface DepsInventaire {
     readonly gscPageJour: PrismaGscChemins["gscPageJour"];
     /** P-technique-2 : registre des URL disparues du plan. Absent = registre non tenu. */
     readonly contentGenConfig?: Pick<PrismaClient["contentGenConfig"], "findUnique" | "upsert">;
-  };
+  } & Partial<Pick<PrismaEcartPlan, "articleTranslation" | "knowledgeTranslation">>;
   readonly env?: Readonly<Record<string, string | undefined>>;
   readonly fetchImpl?: typeof fetch;
   readonly maintenant?: () => Date;
@@ -61,6 +65,20 @@ export type IssueInventaire =
       readonly parSource: Readonly<Record<"siteRoute" | "plan" | "gscPerf", number>>;
       readonly registre?: IssueRegistre | { readonly issue: "saute"; readonly motif: "erreur" };
     };
+
+/**
+ * Raison écrite par la découverte des pages → famille, donc réponse attendue. Une raison absente d'ici
+ * (ville hors liste, palier d'article…) garde les règles de `familles.ts`. `robots` n'y est pas : un
+ * téléchargement est déjà reconnu à son adresse.
+ */
+const FAMILLE_PAR_RAISON: Readonly<Record<string, FamilleHorsIndex>> = {
+  [RAISONS_HORS_INDEX.fermee]: "page_fermee",
+  [RAISONS_HORS_INDEX.privee]: "page_privee",
+  [RAISONS_HORS_INDEX.ficheNoindex]: "page_fermee",
+  [RAISONS_HORS_INDEX.redirigee]: "page_redirigee",
+  [RAISONS_HORS_INDEX.canoniqueAilleurs]: "page_canonique_ailleurs",
+  [RAISONS_HORS_INDEX.eteinte]: "page_eteinte",
+};
 
 interface Candidat {
   readonly norm: AdresseNormalisee;
@@ -132,7 +150,7 @@ export async function tacheInventaireUrls(deps: DepsInventaire): Promise<IssueIn
           NOT: { pathRendered: { contains: "[" } },
         },
         orderBy: { pathRendered: "asc" },
-        select: { id: true, pathRendered: true, isIndexable: true },
+        select: { id: true, pathRendered: true, isIndexable: true, noindexReason: true },
       }),
       lireCheminsGsc(deps.prisma, depuisGsc),
       lirePlan(f, base),
@@ -151,14 +169,21 @@ export async function tacheInventaireUrls(deps: DepsInventaire): Promise<IssueIn
       if (id && !c.siteRouteId) c.siteRouteId = id;
     };
     const routesIndexables = new Set<string>();
+    const fermees: Array<readonly [string, FamilleHorsIndex]> = [];
     for (const r of routes) {
       if (!r.pathRendered) continue;
       prendre(`${base}${r.pathRendered}`, "siteRoute", r.id);
       if (r.isIndexable) {
         const n = normaliserAdresse(`${base}${r.pathRendered}`);
         if (n) routesIndexables.add(n.chemin);
+        continue;
       }
+      const famille = r.noindexReason ? FAMILLE_PAR_RAISON[r.noindexReason] : undefined;
+      const n = famille ? normaliserAdresse(`${base}${r.pathRendered}`) : null;
+      if (famille && n) fermees.push([n.chemin, famille]);
     }
+    // Deux lignes pour un même chemin : « à indexer » l'emporte, un écart ne se cache pas.
+    const horsIndex = new Map(fermees.filter(([c]) => !routesIndexables.has(c)));
     const cheminsDuPlan = new Set<string>();
     for (const u of adressesPlan ?? []) {
       prendre(u, "plan");
@@ -170,7 +195,9 @@ export async function tacheInventaireUrls(deps: DepsInventaire): Promise<IssueIn
     // Plan illisible : sans lui, une page indexable serait classée « noindex voulu » à tort : on ne
     // reclasse rien ce soir-là (les nouvelles adresses restent « à classer »).
     const contexte: ContexteFamilles | null =
-      adressesPlan === null ? null : { cheminsDuPlan, routesIndexables };
+      adressesPlan === null
+        ? null
+        : { cheminsDuPlan, routesIndexables, horsIndex, estRedirigee: lecteurDeRedirections() };
 
     const existantes = await deps.prisma.seoUrlConnue.findMany({
       select: { adresse: true, famille: true, etatAttendu: true, siteRouteId: true },
@@ -254,10 +281,44 @@ export async function tacheInventaireUrls(deps: DepsInventaire): Promise<IssueIn
             siteRoute: deps.prisma.siteRoute,
             contentGenConfig: deps.prisma.contentGenConfig,
           },
-          { adressesPlan, jour, planComplet: adressesPlan !== null, env },
+          {
+            adressesPlan,
+            jour,
+            planComplet: adressesPlan !== null,
+            env,
+            departementsSansContenu: lireDepartementsSansContenu,
+          },
         );
       } catch {
         registre = { issue: "saute", motif: "erreur" };
+      }
+    }
+
+    // 5. P-sitemap-6 : écart plan ↔ base (éteint par défaut). Une panne ici ne fait pas échouer l'inventaire.
+    const { contentGenConfig } = deps.prisma;
+    if (ecartPlanActif(env) && contentGenConfig) {
+      try {
+        const routesVivantes = new Set<string>();
+        for (const r of routes) {
+          const n = r.pathRendered ? normaliserAdresse(`${base}${r.pathRendered}`) : null;
+          if (n) routesVivantes.add(n.chemin);
+        }
+        await majEcartPlan(
+          { ...deps.prisma, contentGenConfig },
+          {
+            adressesPlan,
+            routesIndexables,
+            routesVivantes,
+            jour: jour.toISOString().slice(0, 10),
+            env,
+            base,
+            lire: (url) => lireHub(f, url),
+          },
+        );
+      } catch (e) {
+        console.error(
+          `[seo-pilotage] écart plan/base en échec : ${e instanceof Error ? e.name : "erreur"}`,
+        );
       }
     }
 

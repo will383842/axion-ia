@@ -16,6 +16,7 @@ import { hashPrompt } from "../provenance/provenance-logger";
 import { retrieve as kbRetrieve } from "../kb-client";
 import { parseLlmJson } from "../shared/parse-llm-json";
 import { escapeLlmInput } from "../shared/prompt-input-escape";
+import { avecConsigneConvictionCourte } from "../brand/guide-conviction";
 
 // ---------------------------------------------------------------------------
 // Output schema (Zod)
@@ -87,7 +88,8 @@ export async function generateVilleSecteurs(
   const safeRegion = escapeLlmInput(ville.regionFr, { maxLen: 80 });
   const safeVerticale = escapeLlmInput(verticale, { maxLen: 60 });
 
-  const systemPrompt = `Tu es expert SEO/AEO/GEO 2026 + content writer brand Axion-IA (consulting IA opérationnelle FR).
+  const systemPrompt =
+    avecConsigneConvictionCourte(`Tu es expert SEO/AEO/GEO 2026 + content writer brand Axion-IA.com (entreprise française de l'IA en entreprise).
 
 Contexte : page ville ${safeVille} (${safeRegion}), verticale ${safeVerticale}.
 
@@ -101,7 +103,7 @@ INTERDICTIONS STRICTES (cause de rejet auto si violé) :
 OBLIGATIONS :
 - Mention naturelle "${safeVille}" 2-3 fois (pas keyword stuffing)
 - Brand voice : sobre, factuel, opérationnel
-- Output JSON strict : { "content": "...", "speakable_selectors": ["..."] }`;
+- Output JSON strict : { "content": "...", "speakable_selectors": ["..."] }`);
 
   const userPrompt = `Génère une section "Secteurs économiques dominants" pour la ville ${safeVille} (${safeRegion}), applicable à la verticale ${safeVerticale}.
 

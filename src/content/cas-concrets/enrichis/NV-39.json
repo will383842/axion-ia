@@ -1,0 +1,115 @@
+{
+  "id": "NV-39",
+  "requete_principale": "formation sur les tâches réelles",
+  "titre_question": "Comment apprendre l'IA par une formation sur les tâches réelles ?",
+  "meta_description": "Organiser une formation sur les tâches réelles avec l'IA : devis, comptes rendus, fournisseurs, adoption suivie par service. Exemple fictif.",
+  "reponse_directe": "L'IA peut s'apprendre dans une formation sur les tâches réelles de chaque service : devis, comptes rendus ou réponses aux fournisseurs. Axion-IA.com la met en place avec les TPE et les PME ; la direction fixe ses règles de confidentialité avant de commencer.",
+  "definition": "Une formation sur les tâches réelles fait travailler chaque participant sur ses propres travaux du jour, pour qu'il reparte avec une méthode applicable dès son retour au poste.",
+  "intertitres": {
+    "gain": "Passer de la conférence au travail quotidien",
+    "demonstration": "Trois services, deux tâches adoptées",
+    "situation": "La conférence a plu, rien n'a changé",
+    "moyen": "Du compte de résultat à la séance",
+    "conditions": "Une tâche mal choisie ne prend pas",
+    "validation": "Qui choisit les lignes et les tâches ?",
+    "questions": "Vos questions sur la formation par service"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA aide à rédiger devis, comptes rendus et réponses aux fournisseurs ; un tableau compte l'usage par tâche et par service.",
+  "demonstration": {
+    "entree": [
+      "Vendredi 18 décembre 2026. Une tâche montrée par service, sans nom de personne.",
+      "Commerce, devis : 12 dossiers sur 15 avec la nouvelle méthode.",
+      "Service après-vente, comptes rendus : 3 sur 14.",
+      "Achats, réponses aux fournisseurs : 9 sur 12."
+    ],
+    "traitement": [
+      "Au moins la moitié des dossiers : « Adoptée ».",
+      "Sinon : « À revoir » avec le référent."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : adoption par service au 18 décembre",
+      "colonnes": ["Service", "Tâche", "Dossiers préparés ainsi", "État"],
+      "lignes": [
+        ["Commerce", "Devis", "12 sur 15", "Adoptée"],
+        ["Après-vente", "Comptes rendus", "3 sur 14", "À revoir"],
+        ["Achats", "Réponses fournisseurs", "9 sur 12", "Adoptée"]
+      ]
+    },
+    "lecture": "Deux tâches sont adoptées, les devis et les réponses aux fournisseurs. Pour les comptes rendus, le référent cherche avec l'équipe ce qui bloque avant le prochain point."
+  },
+  "prerequis": [
+    "Une direction qui choisit deux lignes du compte de résultat.",
+    "Des règles de confidentialité écrites avant la première séance.",
+    "Un référent par service avec du temps réservé chaque semaine."
+  ],
+  "limites": [
+    "Une séance sur des exemples inventés, loin des dossiers du poste, change peu les habitudes.",
+    "L'usage d'une méthode ne prouve pas à lui seul un effet sur les comptes de l'entreprise."
+  ],
+  "questions_longues": [
+    {
+      "question": "Quelle différence avec une conférence sur l'intelligence artificielle ?",
+      "reponse": "Une formation sur des tâches réelles fait travailler chacun sur ses propres dossiers, alors qu'une conférence s'écoute. Les participants repartent avec un devis, un compte rendu ou une réponse préparés. Un référent reprend ensuite les difficultés au fil des semaines, dans le service."
+    },
+    {
+      "question": "Comment choisir les trois tâches d'un service ?",
+      "reponse": "Les trois tâches d'un service se choisissent parmi celles qui reviennent souvent et pèsent sur les lignes retenues par la direction. Écartez les dossiers sensibles. Demandez à l'équipe ce qui la ralentit : devis répétitifs, comptes rendus en attente ou réponses aux fournisseurs qui s'accumulent."
+    },
+    {
+      "question": "Comment préparer les dossiers de la première séance ?",
+      "reponse": "Les dossiers de la première séance se choisissent parmi les travaux courants du jour : un devis à rédiger, un compte rendu en attente, une réponse à un fournisseur. Chaque participant en apporte deux. Un exemple simple passe en premier, puis un cas plus délicat."
+    },
+    {
+      "question": "Que faire si un service n'adopte pas la méthode ?",
+      "reponse": "Un service qui n'adopte pas la méthode mérite une discussion sur la tâche, pas sur les personnes. La consigne est peut-être mal adaptée, les modèles absents ou la tâche trop rare. Le référent ajuste, teste sur un dossier du jour, puis vous refaites le point."
+    },
+    {
+      "question": "Que fait le référent de service pendant trois mois ?",
+      "reponse": "Le référent de service est le premier appui de ses collègues pendant trois mois. Il rassemble les difficultés, partage les consignes qui fonctionnent et signale les tâches à revoir. Il fait le point avec la direction à dates fixes. Réservez-lui un créneau chaque semaine, sinon ce rôle disparaît sous l'urgence."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Adoption fictive de trois tâches par service ; les comptes rendus à revoir sont mis en couleur.",
+    "legende": "Données fictives : une tâche reste à revoir avec son référent.",
+    "lignes": [
+      ["Devis", "Tâche adoptée"],
+      ["Comptes rendus", "À revoir"],
+      ["Fournisseurs", "Tâche adoptée"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Une formation faite sur le travail de chaque service",
+    "resume_court": "Chaque service refait trois tâches courantes sur ses propres dossiers, et l'adoption est suivie par tâche.",
+    "ce_que_ca_change": "La formation se prolonge dans les dossiers du lundi. La direction sait quelles tâches ont changé de méthode et lesquelles restent à reprendre.",
+    "ligne_des_comptes": "Charges externes",
+    "situation_depart": "Une PME de négoce et de service après-vente de cent vingt personnes a organisé une conférence sur l'intelligence artificielle. Elle a plu. Le lundi, chacun a repris ses habitudes.",
+    "moyen": "La direction choisit deux lignes des comptes. Chaque service retient trois tâches, puis s'exerce en petit groupe sur ses dossiers. Un référent suit l'usage pendant trois mois.",
+    "etapes": [
+      "La direction fixe règles et lignes visées",
+      "Chaque service retient trois tâches",
+      "Les équipes s'exercent sur leurs dossiers",
+      "Un référent suit l'usage par tâche"
+    ],
+    "validation_humaine": "La direction choisit les lignes et fixe ses règles de confidentialité ; chaque responsable de service arrête les tâches retenues.",
+    "formation_associee": "Votre équipe apprend à refaire trois tâches courantes de son service.",
+    "secteurs": [
+      "PME de négoce",
+      "PME industrielle",
+      "entreprise de services",
+      "coopérative",
+      "association de grande taille"
+    ]
+  },
+  "a_verifier_droit": null
+}

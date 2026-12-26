@@ -5,6 +5,7 @@
 
 import { Text } from "@react-email/components";
 import { EmailLayout, emailStyles } from "./_layout";
+import { salutationDeCharge } from "../salutation-de-charge";
 import type { Locale } from "../../../../prisma/generated/client";
 
 interface Payload {
@@ -21,7 +22,6 @@ const COPY = {
     // §7.8 : « dans 70 % des cas c'est une carte expirée, pas un refus de payer ».
     // Le pré-en-tête rassure AVANT l'ouverture — c'est le moment de friction.
     preview: "Aucun débit n'a été effectué. Le créneau reste pré-réservé 48 h.",
-    intro: (n: string) => `Bonjour ${n},`,
     body: (n: string, a: string) =>
       `Le paiement de ${a} pour la facture ${n} n'a pas pu aboutir. Aucun débit n'a été effectué sur votre compte.`,
     reasonGeneric:
@@ -35,7 +35,6 @@ const COPY = {
   en: {
     title: "Payment failed",
     preview: "No debit was made. Your slot stays pre-reserved for 48 hours.",
-    intro: (n: string) => `Hello ${n},`,
     body: (n: string, a: string) =>
       `The payment of ${a} for invoice ${n} could not be completed. No debit was made on your account.`,
     reasonGeneric: "The cause may be insufficient funds, an expired card, or a 3D Secure refusal.",
@@ -67,7 +66,7 @@ export function PaymentFailedEmail({
     : { label: t.ctaContact, href: `${baseUrl}/${locale}/contact` };
   return (
     <EmailLayout famille="B" preview={t.preview} title={t.title} cta={cta} locale={locale}>
-      <Text style={emailStyles.paragraphStyle}>{t.intro(p.contactName)}</Text>
+      <Text style={emailStyles.paragraphStyle}>{salutationDeCharge(payload, locale)}</Text>
       <Text style={emailStyles.paragraphStyle}>{t.body(p.invoiceNumber, p.amountTtc)}</Text>
       <Text style={emailStyles.paragraphStyle}>{t.reasonGeneric}</Text>
       <Text style={emailStyles.paragraphStyle}>{t.nextRetry}</Text>

@@ -48,7 +48,6 @@ export function PageHubType({
   const appel = `/fr/appel?depuis=equipe-${hubSlug}`;
   const carte = preparerCarte(fichesCarte, [], { avecDirigeant: false });
   const pointsCarte = carte.total;
-  const nbVilles = carte.regions.reduce((n, r) => n + r.villes.length, 0);
   const groupes: GroupePersonnes[] = categoriesOrdonnees()
     .map((c) => ({
       categorie: { id: c.id, libellePluriel: CATEGORIES[c.id].libellePluriel },
@@ -76,9 +75,6 @@ export function PageHubType({
         motAccent={type.libellePublic}
         reponse={type.phraseHub ?? null}
         majIso={derniereMaj ? derniereMaj.toISOString().slice(0, 10) : null}
-        nbCollaborateurs={hub.total}
-        accordsCollaborateurs={hub.fiches.map((f) => f.accord)}
-        nbVilles={nbVilles}
         carteDispo={pointsCarte > 0}
         carteHref="#hub-type-carte"
         appelHref={appel}

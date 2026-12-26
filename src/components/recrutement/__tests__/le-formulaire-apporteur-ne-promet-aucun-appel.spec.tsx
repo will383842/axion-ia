@@ -4,7 +4,7 @@
  *
  * 🔴 POURQUOI. La page, son bouton, sa case de consentement et l'e-mail qui
  * suit disaient tous qu'on RAPPELAIT la personne. Or depuis le même jour,
- * l'échange de 15 minutes part sur invitation, depuis la console, aux seuls
+ * l'échange part sur invitation, depuis la console, aux seuls
  * profils retenus : promettre un appel à chacun, c'était annoncer un service
  * qu'on ne rend pas — et faire signer un consentement à un traitement (le
  * démarchage téléphonique) qui n'a pas lieu.
@@ -104,6 +104,7 @@ describe("le formulaire court ne promet plus d'appel", () => {
   });
 
   it("nouvelle version du consentement : la preuve pointe vers le nouveau texte", () => {
-    expect(LEAD_APPORTEUR_CONSENT_VERSION).toBe("lead-apporteur-facebook-v3-2026-10-07");
+    expect(LEAD_APPORTEUR_CONSENT_VERSION).toBe("lead-apporteur-facebook-v4-2026-12-23");
+    expect(FORMULAIRE.consent).toContain("qu'Axion-IA.com m'écrive");
   });
 });

@@ -65,6 +65,9 @@ export const EMAILS_A_VALIDER_PAR_DEFAUT: readonly string[] = [
   // Lot B10 — brouillon au dirigeant, toujours relu par Will. L'approbation passe par
   // `bypassValidation` (email-outbox.ts) : elle ne re-gare pas.
   "questionnaire-relance-equipe",
+  // L5d — « la session a changé » : préparé par un clic, et toujours relu avant de partir.
+  "session-changement-stagiaire",
+  "session-changement-entreprise",
 ] as const;
 
 /**
@@ -146,6 +149,8 @@ export const EMAILS_AUTOMATIQUES_PAR_DEFAUT: readonly string[] = [
   // a répondu »), sans contenu de réponse. Garée, elle serait une alerte perdue
   // — même raisonnement que `qualiopi-alerte-interne`.
   "questionnaire-reponses-recues",
+  // Accusé au client de ses réponses de cadrage (L5c) : il suit son propre envoi, rien à relire.
+  "questionnaire-cadrage-recu",
   // Devis signé par le client (2026-11-04) : notification INTERNE à l'organisme (numéro du devis
   // et lien console, aucune donnée personnelle), jamais au client. Garée, ce serait une alerte
   // perdue : le devis resterait à contresigner sans que personne le sache.
@@ -176,6 +181,9 @@ export const EMAILS_AUTOMATIQUES_PAR_DEFAUT: readonly string[] = [
   "apporteur-email-deja-utilisee",
   "apporteur-email-change",
   "apporteur-email-demande-bloquee",
+  // E-mail écrit à la main depuis la console : sa validation est l'aperçu relu par son auteur, le
+  // garer une seconde fois en corbeille serait un double contrôle. Gabarit prêt, aucun émetteur.
+  "email-manuel",
 ] as const;
 
 /**
@@ -212,6 +220,7 @@ export function gabaritLitLeMessage(template: string): boolean {
  * que de passer pour un nom de code assumé.
  */
 export const LIBELLE_TEMPLATE_EMAIL: Record<string, string> = {
+  "email-manuel": "E-mail écrit à la main depuis la console",
   // Formateurs indépendants (lot L-ENV) : dérivés du texte, jamais recopiés.
   ...Object.fromEntries(
     (Object.keys(TEXTES_FORMATEUR) as GabaritFormateurIndependant[]).map((g) => [
@@ -333,6 +342,8 @@ export const LIBELLE_TEMPLATE_EMAIL: Record<string, string> = {
   "qualiopi-emargement-lien": "Lien de signature de présence",
   "qualiopi-presence-confirmation": "Demande de confirmation de présence (stagiaire)",
   "qualiopi-presence-entreprise": "Information de l'entreprise : présence non confirmée",
+  "session-changement-stagiaire": "Changement de session : information du stagiaire",
+  "session-changement-entreprise": "Changement de session : information de l'entreprise",
   "formateur-contresignature": "Demande de contresignature de l'émargement au formateur",
   "qualiopi-alerte-interne": "Alerte interne",
   "qualiopi-relance-impayee": "Relance d'impayé",
@@ -344,6 +355,7 @@ export const LIBELLE_TEMPLATE_EMAIL: Record<string, string> = {
   "alerte-demande-client": "Alerte : demande d'un client (interne)",
   "recap-demandes-clients": "Récap quotidien des demandes de clients (interne)",
   "questionnaire-reponses-recues": "Questionnaire en ligne : réponses reçues (interne)",
+  "questionnaire-cadrage-recu": "Questionnaire en ligne : accusé au client",
   "questionnaire-avant-audit": "Questionnaire de pré-audit envoyé par Will",
   "questionnaire-avant-audit-relance": "Relance du questionnaire de pré-audit (J+2, J+5, J+10)",
   "questionnaire-avant-audit-confirmation": "Questionnaire de pré-audit : réponses bien arrivées",

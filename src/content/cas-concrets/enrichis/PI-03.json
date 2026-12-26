@@ -1,0 +1,110 @@
+{
+  "id": "PI-03",
+  "requete_principale": "commande saisie une seule fois",
+  "titre_question": "L'IA peut-elle reprendre une commande saisie une seule fois ?",
+  "meta_description": "Une commande saisie une seule fois avec l'IA : suivi, livraison, stock et facture préparés ensemble. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut reprendre une commande saisie une seule fois pour préparer le suivi, le planning, le stock et la facture dans vos outils. Axion-IA.com met en place ces liaisons avec les TPE et les PME ; la personne qui saisit relit avant le report.",
+  "definition": "Une commande saisie une seule fois est notée à un seul endroit, puis reprise dans les autres outils de l'entreprise, sans que personne la recopie à la main.",
+  "intertitres": {
+    "gain": "Recopier moins entre la commande et la facture",
+    "demonstration": "Une commande de panneaux, quatre reports préparés",
+    "situation": "La quantité fausse au troisième passage",
+    "moyen": "De l'appel du client aux outils",
+    "conditions": "Ce qui empêche un report fiable",
+    "validation": "Qui relit avant le report ?",
+    "questions": "Vos questions sur la saisie des commandes"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA lit la commande saisie, prépare les lignes de chaque outil, calcule le total et signale les informations manquantes.",
+  "demonstration": {
+    "entree": [
+      "Mardi 6 octobre, appel de la menuiserie Aubert : 12 panneaux à 45 € HT pièce.",
+      "Livraison demandée le 9 octobre.",
+      "Stock enregistré avant la commande : 30 panneaux."
+    ],
+    "traitement": [
+      "Total HT = quantité × prix unitaire.",
+      "Stock prévu = stock enregistré − quantité commandée.",
+      "Aucun report avant la relecture du récapitulatif."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : récapitulatif de la commande Aubert avant report",
+      "colonnes": ["Outil", "Ligne préparée", "État"],
+      "lignes": [
+        ["Suivi", "Aubert, 12 panneaux", "À relire"],
+        ["Planning", "Livraison le 9 octobre", "À relire"],
+        ["Stock", "30 − 12 = 18 panneaux", "À relire"],
+        ["Facture", "12 × 45 € = 540 € HT", "À relire"]
+      ]
+    },
+    "lecture": "Les quatre lignes reprennent la même quantité de 12 panneaux. Si le client en voulait 10, vous corrigez la commande à la source avant le report, et les calculs sont refaits."
+  },
+  "prerequis": [
+    "Des outils capables d'échanger des fichiers ou de se connecter.",
+    "Des noms d'articles et des prix identiques d'un outil à l'autre.",
+    "Une personne désignée pour relire chaque récapitulatif avant report."
+  ],
+  "limites": [
+    "Une quantité mal comprise au téléphone sera reprise partout si le récapitulatif est validé trop vite.",
+    "Un outil sans liaison possible garde une étape manuelle, qui doit rester visible dans le suivi.",
+    "Un stock jamais recompté donne un reste prévu faux, même quand la commande est exacte."
+  ],
+  "questions_longues": [
+    {
+      "question": "Que se passe-t-il si le client modifie sa commande ?",
+      "reponse": "La modification du client se saisit sur la commande d'origine, jamais dans un seul des outils. Un nouveau récapitulatif montre les lignes qui changent : suivi, livraison, stock et facture. Vous le relisez avant le report. Si la marchandise est déjà partie, traitez le cas à part avec l'équipe."
+    },
+    {
+      "question": "Comment relier un vieux logiciel de facturation sans connexion ?",
+      "reponse": "Un vieux logiciel de facturation peut parfois recevoir un fichier importé, ce qui se vérifie au départ avec votre outil réel. Quand aucun import n'existe, la ligne préparée reste à saisir à la main. Elle apparaît alors comme telle dans la liste, pour que personne ne la croie transmise."
+    },
+    {
+      "question": "L'IA peut-elle lire une commande reçue par e-mail ?",
+      "reponse": "Oui, l'IA peut lire une commande reçue par e-mail et proposer le client, les articles, les quantités et la date demandée. Vous comparez avec le message avant de valider. Une référence floue ou une quantité ambiguë est signalée, et vous rappelez le client au lieu de deviner."
+    },
+    {
+      "question": "La facture part-elle toute seule après le report ?",
+      "reponse": "Non, la facture ne part pas toute seule : elle est préparée à partir de la commande, puis reste à relire. Vous comparez les quantités commandées et livrées. Si elles diffèrent, vous corrigez la commande d'origine, et la ligne de facture est préparée de nouveau."
+    },
+    {
+      "question": "Comment éviter de saisir deux fois la même commande ?",
+      "reponse": "La même commande saisie deux fois peut être repérée quand le client, les articles et la date demandée se ressemblent. La seconde est alors signalée au lieu d'être reportée. Vous décidez s'il s'agit d'une répétition ou d'un vrai réassort, puis vous annulez ou confirmez."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Récapitulatif fictif d'une commande à reporter dans quatre outils ; la ligne de facture est mise en couleur.",
+    "legende": "Données fictives : une commande, quatre lignes à relire.",
+    "lignes": [
+      ["Suivi", "12 panneaux"],
+      ["Planning", "9 octobre"],
+      ["Stock", "18 panneaux"],
+      ["Facture", "540 € HT"]
+    ],
+    "decisive": 3
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Une commande notée une fois, reprise dans vos outils",
+    "resume_court": "La commande saisie prépare les lignes du suivi, du planning, du stock et de la facture, à relire avant report.",
+    "ce_que_ca_change": "Les recopies entre outils se réduisent. Une quantité douteuse se vérifie sur le récapitulatif, avant de devenir un avoir ou une seconde livraison.",
+    "situation_depart": "Une commande de panneaux arrive par téléphone. On la note dans l'agenda, on la recopie dans le tableau de suivi, puis dans le logiciel de facturation. Au troisième passage, la quantité diffère et personne ne sait laquelle est juste.",
+    "moyen": "On part d'une commande réelle et on repère ensemble chaque recopie. Les outils qui le permettent sont ensuite reliés : la saisie de départ alimente des lignes préparées, réunies dans un récapitulatif à relire.",
+    "etapes": [
+      "Vous montrez le trajet d'une commande réelle",
+      "Les liaisons entre vos outils sont réglées",
+      "La personne qui saisit relit le récapitulatif",
+      "L'équipe note les cas restés manuels"
+    ],
+    "validation_humaine": "La personne qui saisit relit le récapitulatif avant tout report dans les autres outils.",
+    "formation_associee": "Votre équipe apprend à relire le récapitulatif avant le report."
+  },
+  "a_verifier_droit": null
+}

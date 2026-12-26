@@ -48,7 +48,7 @@ describe("T-07 recherche d'offre (déterministe, sans LLM)", () => {
     expect(r.cards.every((c) => c.urlFR.startsWith("/fr"))).toBe(true);
     // R7 (08/11/2026) : aucun montant au public hors Journée IA.
     expect(r.cards.every((c) => c.prix === "Sur devis" || c.id === "journee-ia")).toBe(true);
-    expect(r.text).toMatch(/sur devis, parlons-en lors du rendez-vous gratuit de 45 minutes/);
+    expect(r.text).toMatch(/sur devis, après un échange gratuit\./);
     expect(r.rdvUrl).toBeDefined();
     // D-CONFIRM : pas de raccourci → on annonce et on demande avant d'envoyer.
     expect(r.sendLinks).toBe(false);
@@ -302,7 +302,7 @@ describe("doctrine des interdits en sortie (lot R3)", () => {
     tokensOutput: 1,
   };
 
-  it("ne sert pas la réponse fautive, ne l'écrit pas dans le cache, oriente vers les 45 minutes", async () => {
+  it("ne sert pas la réponse fautive, ne l'écrit pas dans le cache, oriente vers l'échange gratuit", async () => {
     const cacheWrite = vi.fn(async () => {});
     const r = await handleTurn(
       "c'est quoi un audit ?",
@@ -314,7 +314,7 @@ describe("doctrine des interdits en sortie (lot R3)", () => {
       },
     );
     expect(r.text).not.toMatch(/qualiopi|100 ?%/i);
-    expect(r.text).toMatch(/Diagnostic IA de 45 minutes, sans engagement/);
+    expect(r.text).toMatch(/échange gratuit, sans engagement/);
     expect(r.escalate).toBe(false); // le lien vers le rendez-vous suffit
     expect(r.rdvUrl).toBeTruthy();
     expect(r.guard.ok).toBe(false);
@@ -369,14 +369,14 @@ describe("cache : seules les violations de doctrine écartent une entrée", () =
 });
 
 describe("réponse financement (mots interdits en public)", () => {
-  it("ne cite ni CPF, ni OPCO, et oriente vers les 45 minutes", async () => {
+  it("ne cite ni CPF, ni OPCO, et oriente vers l'échange gratuit", async () => {
     const r = await handleTurn(
       "est-ce finançable par mon OPCO ?",
       { tenant },
       { retrieve: noopRetrieve },
     );
     expect(r.text).not.toMatch(/cpf|opco|qualiopi/i);
-    expect(r.text).toMatch(/Diagnostic IA de 45 minutes, sans engagement/);
+    expect(r.text).toMatch(/échange gratuit, sans engagement/);
     expect(r.text).not.toMatch(/factur/i);
   });
 });

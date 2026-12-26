@@ -1,0 +1,222 @@
+/*
+ * Fiche d'une formation (v2027), passe qualité du 22/12/2026. Feuille PROPRE à la fiche : elle s'ajoute à
+ * formations.css sans la modifier. Préfixe `fo-`. Aucun hex, aucun rgba : jetons. Texte ≥ 1rem partout.
+ * Idée visuelle : la salle de formation, avec les vrais dossiers de CE métier épinglés dessus.
+ */
+.p27 .fo-hero {
+  padding-block: var(--s-2) clamp(56px, 6vw, 88px);
+  background:
+    radial-gradient(circle at 88% 6%, color-mix(in srgb, var(--color-pep-peche) 70%, transparent), transparent 50%),
+    var(--color-bg);
+}
+.p27 .fo-hero .fm-hero-in {
+  gap: var(--s-3);
+}
+.p27 .fo-hero .p27-h--1 {
+  max-width: 16ch;
+  font-size: clamp(2.125rem, 1.25rem + 3vw, 3.75rem);
+  line-height: 1.03;
+}
+.p27 .fo-nb {
+  white-space: nowrap;
+}
+/* Le trait passe SOUS le mot d'accent (il le barrait : hauteur calculée sur la largeur). */
+.p27 .fo-hero .fm-soul svg {
+  bottom: -0.16em;
+  height: 0.16em;
+  aspect-ratio: auto;
+}
+.p27 .fo-appui {
+  margin: 18px 0 0;
+  max-width: 34ch;
+  font: 600 1.0625rem/1.35 var(--font-sans);
+  color: var(--color-fg-soft);
+}
+/* Les trois faits de la fiche : une seule tenue (papier, filet encre), plus trois couleurs. */
+.p27 .fo-hero .fo-faits {
+  gap: 8px;
+  margin-top: 14px;
+}
+.p27 .fo-hero .fo-faits li,
+.p27 .fo-hero .fo-faits li:nth-child(2),
+.p27 .fo-hero .fo-faits li:nth-child(3) {
+  padding: 8px 12px;
+  border: 2px solid var(--color-ink);
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+.p27 .fo-hero .fm-act {
+  margin-top: 18px;
+  gap: 8px;
+}
+.p27 .fo-hero .fm-act .p27-btn {
+  width: 100%;
+}
+
+/* Visuel : illustration + trois dossiers épinglés + cachet du métier */
+.p27 .fo-vis {
+  justify-self: center;
+  max-width: 520px;
+  padding: 0 6px 34px 0;
+}
+.p27 .fo-vis > img {
+  border: 2px solid var(--color-ink);
+  border-radius: 22px;
+  box-shadow: 6px 6px 0 var(--color-ink);
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+}
+.p27 .fo-notes {
+  position: absolute;
+  left: -4px;
+  right: 22px;
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.p27 .fo-notes li {
+  padding: 8px 12px;
+  border: 2px solid var(--color-ink);
+  border-radius: 12px 12px 12px 3px;
+  background: var(--color-pep-safran);
+  color: var(--color-ink);
+  font: 800 1rem/1.2 var(--font-sans);
+  box-shadow: 3px 3px 0 var(--color-ink);
+  transform: rotate(-1.5deg);
+}
+.p27 .fo-notes li:nth-child(2) {
+  background: var(--color-paper);
+  transform: rotate(1.2deg);
+}
+.p27 .fo-notes li:nth-child(3) {
+  display: none;
+  background: var(--color-pep-peche);
+  transform: rotate(-0.6deg);
+}
+.p27 .fo-cachet {
+  position: absolute;
+  top: -14px;
+  right: -4px;
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  border: 2px solid var(--color-ink);
+  border-radius: 50%;
+  background: var(--color-terracotta);
+  color: var(--color-paper);
+  transform: rotate(8deg);
+}
+.p27 .fo-cachet svg {
+  width: 28px;
+  height: 28px;
+}
+
+/* Bande « En bref » et phrase de transformation, sous le premier écran */
+.p27 .fo-bande {
+  padding-block: var(--s-3);
+  background: var(--color-bg);
+}
+.p27 .fo-bande-in {
+  display: grid;
+  gap: var(--s-2);
+}
+.p27 .fo-bref {
+  padding: 16px 20px;
+  border-left: 6px solid var(--color-terracotta);
+  border-radius: 4px 18px 18px 4px;
+  background: var(--color-paper);
+}
+.p27 .fo-bref b {
+  display: block;
+  margin-bottom: 6px;
+  font: 800 1rem/1 var(--font-sans);
+  color: var(--color-terracotta);
+}
+.p27 .fo-bref p {
+  margin: 0;
+  font: 500 1rem/1.5 var(--font-sans);
+}
+.p27 .fo-transfo {
+  margin: 0;
+  padding-left: 16px;
+  border-left: 3px solid var(--color-pep-safran);
+  font: 600 1rem/1.5 var(--font-sans);
+  color: var(--color-fg-soft);
+}
+
+@media (min-width: 600px) {
+  .p27 .fo-hero .fm-act .p27-btn {
+    width: auto;
+  }
+  .p27 .fo-notes li:nth-child(3) {
+    display: block;
+  }
+}
+@media (min-width: 900px) {
+  .p27 .fo-hero {
+    padding-block: var(--s-3) clamp(64px, 7vw, 104px);
+  }
+  .p27 .fo-hero .fm-hero-in {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(32px, 4vw, 72px);
+  }
+  .p27 .fo-appui {
+    margin-top: 26px;
+    font-size: 1.3125rem;
+  }
+  .p27 .fo-hero .fo-faits {
+    margin-top: 20px;
+  }
+  .p27 .fo-hero .fm-act {
+    margin-top: 26px;
+  }
+  .p27 .fo-vis {
+    justify-self: end;
+    max-width: 660px;
+    padding: 0 0 64px 44px;
+  }
+  .p27 .fo-vis > img {
+    border-radius: 30px;
+    box-shadow: 10px 10px 0 var(--color-ink);
+    transform: rotate(1.4deg);
+  }
+  .p27 .fo-notes {
+    left: 0;
+    right: 60px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .p27 .fo-notes li {
+    padding: 12px 18px;
+    border-radius: 16px 16px 16px 4px;
+    font-size: 1.125rem;
+    box-shadow: 5px 5px 0 var(--color-ink);
+  }
+  .p27 .fo-notes li:nth-child(2) {
+    margin-left: 34px;
+  }
+  .p27 .fo-notes li:nth-child(3) {
+    margin-left: 10px;
+  }
+  .p27 .fo-cachet {
+    top: -26px;
+    right: -14px;
+    width: 92px;
+    height: 92px;
+  }
+  .p27 .fo-cachet svg {
+    width: 42px;
+    height: 42px;
+  }
+  .p27 .fo-bande-in {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: center;
+    gap: var(--s-6);
+  }
+}

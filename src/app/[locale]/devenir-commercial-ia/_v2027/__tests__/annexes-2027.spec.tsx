@@ -1,7 +1,7 @@
 /**
  * Pages annexes de la landing apporteurs v2027 (`/apporteur-affaires`, `/apporteur-affaires-independant-…`) : clé
- * éteinte = ancienne page, même corps que la landing sans fil d'Ariane ni données structurées, `noindex`, mesure
- * conservée (`landing`, `?depuis=`), aucune valeur interdite, interrupteur en import dynamique dans les deux routes.
+ * éteinte = ancienne page, même corps que la landing sans fil d'Ariane visible, données structurées sur la seule page
+ * indexable (`tests/unit/refonte/rejoindre-apporteurs-riche.spec.tsx`), mesure conservée (`landing`, `?depuis=`), aucune valeur interdite, interrupteur en import dynamique dans les deux routes.
  */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -12,6 +12,7 @@ import {
   sansCommentaires,
   trouverInterdits,
 } from "../../../../../../tests/unit/refonte/outils/garde-valeurs";
+import { atteints, estClient } from "../../../../../../tests/unit/refonte/outils/imports";
 import { REFONTE } from "@/lib/refonte/pages";
 import { lireDepuis } from "@/server/calendly/choix-rendez-vous";
 
@@ -24,10 +25,13 @@ vi.mock("@/i18n/navigation", () => ({
 const Mesure = ({ landing }: { landing: string }) => <i data-vue={landing} />;
 
 import { ANNEXES, CLE_ANNEXES, type Annexe } from "../annexes-2027";
-import { TITRE_META } from "../contenu-2027";
+import { DESCRIPTION_META, TITRE_META } from "../contenu-2027";
 import { metaAnnexeApporteurs2027 } from "../meta-2027";
 import { PageAnnexeApporteurs2027 } from "../PageAnnexe";
+import robots from "@/app/robots";
+import { isNoindexStubRoute } from "@/lib/seo-noindex-routes";
 import { TunnelFacebookShell } from "@/components/recrutement/TunnelFacebookShell";
+import { TUNNEL_FACEBOOK_META } from "@/content/recrutement/tunnel-facebook";
 
 const APP = resolve(__dirname, "../../..");
 const ROUTES: Record<Annexe, string> = {
@@ -55,9 +59,9 @@ const texteDe = (html: string) =>
     .replace(/\s+/g, " ");
 
 describe("interrupteur", () => {
-  it("la clé lue est éteinte : rien ne change pour le visiteur", () => {
+  it("la clé lue est allumée (lot 5) : les annexes 2027 sont servies", () => {
     expect(CLE_ANNEXES).toBe("landing-annonce");
-    expect(REFONTE.pages[CLE_ANNEXES]).toBe("ancienne");
+    expect(REFONTE.pages[CLE_ANNEXES]).toBe("nouvelle");
   });
 
   it.each(NOMS)("%s : la route lit la clé, en import dynamique, et garde l'ancien rendu", (a) => {
@@ -101,10 +105,16 @@ describe.each(NOMS)("rendu de l'annexe %s", (a) => {
     expect(doc.querySelectorAll('main, [role="main"]')).toHaveLength(0);
   });
 
-  it("ni fil d'Ariane ni données structurées (page noindex, la principale garde le référencement)", () => {
-    expect(html).not.toContain("application/ld+json");
+  it("pas de fil d'Ariane visible ; données structurées sur la page indexable seulement, jamais de JobPosting", () => {
     expect(html).not.toContain("Fil d&#x27;Ariane");
-    expect(html).not.toMatch(/JobPosting|BreadcrumbList|FAQPage/);
+    expect(html).not.toContain("JobPosting");
+    if (a === "facebook") {
+      for (const t of ["WebPage", "BreadcrumbList", "FAQPage"])
+        expect(html.split(`"@type":"${t}"`)).toHaveLength(2);
+    } else {
+      expect(html).not.toContain("application/ld+json");
+      expect(html).not.toMatch(/BreadcrumbList|FAQPage/);
+    }
   });
 
   it("trois boutons de réservation, avec les valeurs de mesure de l'ancienne page", () => {
@@ -142,11 +152,13 @@ describe("poids des lots JavaScript publics (Gate B, somme des page chunks publi
     ].map((m) => m[1]!);
 
   it.each(["PageAnnexe.tsx", "CorpsCommun.tsx"])(
-    "%s n'importe ni données structurées ni coquille",
+    "%s n'importe ni composant de données structurées ni coquille",
     (f) => {
       const imports = importsDe(f);
       expect(imports.length).toBeGreaterThan(3);
       for (const i of imports) {
+        // Fonctions de données pures, sans module client (test suivant) : permises dans `PageAnnexe` seulement.
+        if (f === "PageAnnexe.tsx" && i === "./jsonld-2027") continue;
         expect(i).not.toMatch(
           /JsonLd|jsonld|socle\/Faq$|FilAriane|next\/script|TunnelFacebookShell/,
         );
@@ -154,6 +166,16 @@ describe("poids des lots JavaScript publics (Gate B, somme des page chunks publi
       }
     },
   );
+
+  it("jsonld-2027.ts n'atteint ni module client ni next/script", () => {
+    const racine = resolve(APP, "../../..");
+    const fichiers = [...atteints(racine, [resolve(__dirname, "../jsonld-2027.ts")])];
+    expect(fichiers.length).toBeGreaterThan(3);
+    for (const f of fichiers) {
+      expect(estClient(f), f).toBe(false);
+      expect(sansCommentaires(readFileSync(f, "utf8")), f).not.toMatch(/["']next\/script["']/);
+    }
+  });
 
   it("la liste de FAQ du socle n'atteint aucun module", () => {
     const src = readFileSync(
@@ -198,18 +220,64 @@ describe("coquille", () => {
 });
 
 describe("métadonnées", () => {
-  it.each(NOMS)("%s : titre de la maquette, noindex et follow, description courte", async (a) => {
+  it.each(NOMS)("%s : description courte, sans mot interdit", async (a) => {
     const m = await metaAnnexeApporteurs2027(a);
-    expect(m.title).toEqual({ absolute: TITRE_META });
-    expect(m.robots).toEqual({ index: false, follow: true });
     expect(String(m.description).length).toBeLessThanOrEqual(160);
     expect(trouverInterdits(String(m.description))).toEqual([]);
   });
 
-  it("la page indépendant garde sa canonique vers elle-même ; la page Facebook n'en pose pas", async () => {
-    const ind = await metaAnnexeApporteurs2027("independant");
-    expect(JSON.stringify(ind.alternates?.canonical)).toContain(ANNEXES.independant.chemin);
-    expect(JSON.stringify(ind.alternates)).not.toContain("devenir-commercial-ia");
-    expect((await metaAnnexeApporteurs2027("facebook")).alternates).toBeUndefined();
+  it("la page des apporteurs, indexable, n'a ni le titre ni la description de la page principale", async () => {
+    const m = await metaAnnexeApporteurs2027("facebook");
+    expect(m.title).toEqual({ absolute: TUNNEL_FACEBOOK_META.title });
+    expect(m.description).toBe(TUNNEL_FACEBOOK_META.description);
+    expect(TUNNEL_FACEBOOK_META.title).not.toBe(TITRE_META);
+    expect(TUNNEL_FACEBOOK_META.description).not.toBe(DESCRIPTION_META);
+    expect((await metaAnnexeApporteurs2027("independant")).title).toEqual({ absolute: TITRE_META });
+  });
+
+  it("la page des apporteurs est indexable, la page indépendant reste en noindex", async () => {
+    expect((await metaAnnexeApporteurs2027("facebook")).robots).toMatchObject({
+      index: true,
+      follow: true,
+    });
+    expect((await metaAnnexeApporteurs2027("independant")).robots).toEqual({
+      index: false,
+      follow: true,
+    });
+  });
+
+  it.each(NOMS)(
+    "%s : hors français, noindex et follow ; en français, rien ne change",
+    async (a) => {
+      expect((await metaAnnexeApporteurs2027(a, "en")).robots).toEqual({
+        index: false,
+        follow: true,
+      });
+      expect(await metaAnnexeApporteurs2027(a, "fr")).toEqual(await metaAnnexeApporteurs2027(a));
+    },
+  );
+
+  it.each(NOMS)("%s : canonique vers elle-même", async (a) => {
+    const { alternates } = await metaAnnexeApporteurs2027(a);
+    expect(alternates?.canonical).toBe(`/fr${ANNEXES[a].chemin}`);
+    expect(JSON.stringify(alternates)).not.toContain("devenir-commercial-ia");
+  });
+
+  it("ni robots.txt ni en-tête X-Robots-Tag ne ferment la page des apporteurs", () => {
+    const chemin = `/fr${ANNEXES.facebook.chemin}`;
+    expect(isNoindexStubRoute(chemin)).toBe(false);
+    const regles = [robots().rules].flat().find((r) => r.userAgent === "*")!;
+    const motifs = [regles.disallow ?? []].flat();
+    const ferme = (c: string) =>
+      motifs.some((m) =>
+        new RegExp(
+          `^${m
+            .split("*")
+            .map((x) => x.replace(/[.?+^$()[\]{}|\\]/g, "\\$&"))
+            .join(".*")}`,
+        ).test(c),
+      );
+    expect(ferme("/fr/appel/reporter")).toBe(true); // témoin : la lecture des motifs marche
+    expect(ferme(chemin)).toBe(false);
   });
 });

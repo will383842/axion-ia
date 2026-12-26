@@ -26,6 +26,7 @@ vi.mock("@/lib/seo", async (importOriginal) => {
 import { GET as getLlms } from "./llms.txt/route";
 import { GET as getLlmsFull } from "./llms-full.txt/route";
 import { BRAND, FOUNDER } from "@/lib/brand";
+import { SLOGAN_AXION_LONG, SLOGAN_AXION_LONG_EN } from "@/lib/marque/slogan";
 import { JOURNEE_IA_TIER, formatTierPrice } from "@/content/pricing";
 import {
   DESCRIPTION_ENTITE_FR,
@@ -39,8 +40,6 @@ import {
   WILLIAMS_CHIFFRES_CLES,
 } from "@/content/equipe/williams";
 
-const POSITIONNEMENT =
-  "Le partenaire IA de bout en bout des PME : on chiffre, on forme, on met en place.";
 const ROOT = path.resolve(__dirname, "../..");
 const lire = (rel: string) => readFileSync(path.join(ROOT, rel), "utf8");
 
@@ -113,7 +112,7 @@ describe("llms.txt / llms-full.txt — cible, rendez-vous, Qualiopi", () => {
     async (_n, get) => {
       // Depuis la refonte du 20/11/2026, le message principal des deux fichiers est la présentation
       // officielle (`DESCRIPTION_ENTITE_FR`), en citation juste sous le titre. Le slogan des données
-      // structurées (`POSITIONNEMENT`) reste verrouillé plus bas, sur le nœud Organization.
+      // structurées (`SLOGAN_AXION_LONG`) reste verrouillé plus bas, sur le nœud Organization.
       const corps = await (await get()).text();
       expect(corps.startsWith(`# Axion-IA.com\n\n> ${DESCRIPTION_ENTITE_FR}\n`)).toBe(true);
       expect(DESCRIPTION_ENTITE_FR).toMatch(
@@ -155,9 +154,9 @@ describe("llms.txt / llms-full.txt — cible, rendez-vous, Qualiopi", () => {
 });
 
 describe("slogan des données structurées (décision n°13)", () => {
-  it("le slogan est le positionnement, en FR et en EN", () => {
-    expect(BRAND.sloganFr).toBe(POSITIONNEMENT);
-    expect(BRAND.sloganEn).toMatch(/end-to-end AI partner for SMEs/);
+  it("le slogan est le slogan long de la source unique, en FR et en EN", () => {
+    expect(BRAND.sloganFr).toBe(SLOGAN_AXION_LONG);
+    expect(BRAND.sloganEn).toBe(SLOGAN_AXION_LONG_EN);
     expect(`${BRAND.sloganFr} ${BRAND.sloganEn}`).not.toMatch(
       /idée à l.impact|idea to impact|Un seul partenaire/i,
     );
@@ -380,7 +379,9 @@ describe("relecture Opus : accueil, régions, presse, transparence (décisions n
   });
 
   it("mineurs : point final EN en a-propos, regex sansVille supprimé, commentaires seo.ts", () => {
-    expect(page("src/app/[locale]/a-propos/page.tsx")).toMatch(/based in France\. It supports/);
+    expect(page("src/app/[locale]/a-propos/page.tsx")).toMatch(
+      /French company for AI in business\. It supports/,
+    );
     expect(lire("src/app/llms-full.txt/route.ts")).not.toMatch(/sansVille/);
     const seo = lire("src/lib/seo.ts");
     expect(seo).not.toMatch(/siège[^\n]{0,20}Grenoble|address Grenoble réelle|Grenoble réel\)/);

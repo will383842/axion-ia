@@ -8,7 +8,7 @@ import { semaineIso } from "../donnees/agregats";
 import type {
   EtatProposition,
   PropositionMaj,
-} from "@/server/content-gen/quality/source-opportunites";
+} from "../adaptateur/axion-server-content-gen-quality-source-opportunites";
 
 export const PREFIXE_CLE_MAJ = "seo:maj-propositions:";
 const TTL_SECONDES = 35 * 24 * 3600;
@@ -75,6 +75,17 @@ export async function decider(
   if (p.etat !== "a_valider") return "deja_traitee";
   await redis.hset(cle(semaine), slug, JSON.stringify({ ...p, etat }));
   return "ok";
+}
+
+/** Rend « à valider » une proposition validée dont la tâche n'a pas pu être posée : rien n'est perdu. */
+export async function remettreAValider(
+  redis: RedisMaj,
+  semaine: string,
+  slug: string,
+): Promise<void> {
+  const p = lire(await redis.hget(cle(semaine), slug));
+  if (p?.etat !== "validee") return;
+  await redis.hset(cle(semaine), slug, JSON.stringify({ ...p, etat: "a_valider" }));
 }
 
 /** Les `n` dernières semaines ISO, la courante d'abord. */

@@ -19,6 +19,12 @@ vi.mock("@/components/lp/VslVideoDiffere", async () => {
   const { VslVideo } = await import("@/components/lp/VslVideo");
   return { VslVideoDiffere: VslVideo };
 });
+// Ce fichier garde l'ANCIENNE page (celle que rend la clé repassée à « ancienne ») ; la version 2027, en ligne depuis
+// l'allumage du lot 4, a ses propres tests dans `_v2027/__tests__`.
+vi.mock("@/lib/refonte/cles-a-creer", () => ({
+  pageACreerNouvelle: async () => false,
+  avecApercuACreer: (_cle: string, meta: unknown) => meta,
+}));
 vi.mock("next-intl/server", () => ({ setRequestLocale: () => undefined }));
 vi.mock("@/i18n/navigation", () => ({
   useRouter: () => ({ push: () => undefined }),

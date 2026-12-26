@@ -85,6 +85,23 @@ curl -X POST "http://178.105.55.15:8000/api/v1/applications/mqbmlz1bcwsdwi3t9fxs
 
 ### 6. Re-trigger deploy après fix
 
+Étape `garde` rouge (avant tout envoi à Coolify) :
+
+| Message                                     | Lancement automatique | Lancement manuel                          |
+| ------------------------------------------- | --------------------- | ----------------------------------------- |
+| « Empreinte … illisible » (site en panne)   | bloqué                | part, avertissement dans le résumé du run |
+| « Comparaison … illisible » (API GitHub)    | bloqué                | part, avertissement dans le résumé du run |
+| « N nouvelles migrations »                  | bloqué                | part (déblocage, sur demande de Will)     |
+| « La prod sert déjà … » (commit identique)  | sauté                 | redéploie                                 |
+| « La prod sert déjà … » (prod plus récente) | sauté                 | sauté, sauf `-f forcer=true`              |
+| « … n'est pas main » (étiquette, branche)   | sans objet            | bloqué, sauf `-f forcer=true`             |
+
+Avant de rejouer ou de relancer :
+
+- Rejouer le run d'une fusion déjà servie (« identical ») ne purge pas, ne réchauffe pas et n'annonce rien : seul un lancement manuel répare.
+- Ne jamais rejouer un run d'avant la fusion de la PR #4572 (ancien workflow, sans l'étape `garde`).
+- Un worker non parti après une attente expirée (« Coolify toujours occupé après 20 min ») se relance à la main : « Redeploy » du worker dans Coolify, quand aucun autre déploiement n'y tourne.
+
 ```bash
 gh workflow run deploy-coolify.yml --ref main
 # OU
@@ -104,7 +121,10 @@ curl -X POST "http://178.105.55.15:8000/api/v1/applications/mqbmlz1bcwsdwi3t9fxs
 
 - Coolify auto-rollback si configuré.
 - Sinon manuel API (§4 ci-dessus).
+- Ou remettre un ancien commit par le workflow, depuis une étiquette posée dessus : `gh workflow run deploy-coolify.yml --ref <étiquette> -f forcer=true`. L'étiquette doit porter un `deploy-coolify.yml` qui connaît `forcer`. Le schéma ne recule pas, le worker est reconstruit depuis la tête de `main`, et le prochain passage automatique remet `main` en ligne.
+- Ou, sans reconstruire, par le script : voir [`retour-arriere-mise-en-ligne.md`](retour-arriere-mise-en-ligne.md) (il refuse si une migration sépare les deux versions).
 - Pour rollback durable : revert commit sur main + push.
+- Pour que le passage automatique ne remette pas `main` en ligne avant le revert : une fois le retour arrière lancé, `gh workflow disable deploy-coolify.yml`, puis, le revert fusionné sur `main`, `gh workflow enable deploy-coolify.yml`. La désactivation n'arrête pas un run déjà lancé ou en file : vérifier avec `gh run list --workflow=deploy-coolify.yml` et annuler les autres. La fusion du revert, faite workflow désactivé, ne déclenche rien : lancer `gh workflow run deploy-coolify.yml --ref main`.
 
 ## Escalation
 

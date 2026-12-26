@@ -8,6 +8,11 @@
  * donne `etat: "vide"`, et un dernier relevé trop ancien donne `perime: true` — jamais un faux vert.
  */
 
+import {
+  tauxCitation,
+  type TauxCitation,
+} from "../adaptateur/axion-server-content-gen-seo-panel-geo-moteurs-taux";
+
 const MS_JOUR = 86_400_000;
 export const JOURS_ROBOTS = 28;
 export const SEMAINES_BING = 12;
@@ -295,6 +300,197 @@ export async function lireIndexNowJours(
       ...construireIndexNowJours(lignes, maintenant),
       tronque: lignes.length >= LIMITE_LIGNES,
     };
+  } catch {
+    return null;
+  }
+}
+
+/* ───────────────────────── Relevé Bing quotidien (P-bing-5) ───────────────────────── */
+
+export interface LigneMotifLue {
+  readonly date: Date;
+  readonly motif: string;
+  readonly nombre: number;
+}
+
+export interface ReleveBingEcran {
+  readonly etat: "ok" | "vide";
+  readonly dernierReleve: string | null;
+  readonly perime: boolean;
+  /** Valeurs du dernier relevé ; une clé absente = non lue (jamais 0). */
+  readonly dernier: Readonly<Record<string, number>>;
+  /** Liens entrants : jours relevés, du plus ancien au plus récent. */
+  readonly liens: ReadonlyArray<{ readonly jour: string; readonly nombre: number }>;
+  /** Dernier relevé des liens trop ancien (relevé élargi arrêté). */
+  readonly liensPerimes?: boolean;
+  /** Plus grand quota restant du jour relevé sur 14 jours ; `null` = aucun. */
+  readonly quotaVuMax?: number | null;
+}
+
+export const JOURS_RELEVE_BING = 90;
+
+export function construireReleveBing(
+  toutes: ReadonlyArray<LigneMotifLue>,
+  maintenant: Date,
+): ReleveBingEcran {
+  // Les compteurs du médecin (P-bing-6) sont des actions, pas une lecture : ils ne datent rien.
+  const lignes = toutes.filter((l) => !l.motif.startsWith("medecin_"));
+  // `cle_refusee` n'est pas une lecture : elle ne date rien et ne rend rien frais.
+  const jours = lignes
+    .filter((l) => l.motif !== "cle_refusee")
+    .map((l) => jourIso(l.date.getTime()))
+    .sort();
+  const dernierReleve = jours[jours.length - 1] ?? null;
+  const dernier: Record<string, number> = {};
+  for (const l of lignes) {
+    if (jourIso(l.date.getTime()) === dernierReleve) dernier[l.motif] = l.nombre;
+  }
+  // L'état de la clé vaut s'il est récent et pas plus vieux que la dernière lecture.
+  const ancien = (j: string) =>
+    debutJour(jourIso(maintenant.getTime())) - debutJour(j) > PEREMPTION_ROBOTS_JOURS * MS_JOUR;
+  delete dernier["cle_refusee"];
+  const cle = lignes
+    .filter((l) => l.motif === "cle_refusee")
+    .sort((a, b) => b.date.getTime() - a.date.getTime())[0];
+  if (cle) {
+    const j = jourIso(cle.date.getTime());
+    if (!ancien(j) && (dernierReleve === null || j >= dernierReleve)) {
+      dernier["cle_refusee"] = cle.nombre;
+    }
+  }
+  const liens = lignes
+    .filter((l) => l.motif === "liens_entrants")
+    .map((l) => ({ jour: jourIso(l.date.getTime()), nombre: l.nombre }))
+    .sort((a, b) => a.jour.localeCompare(b.jour));
+  const depuisQuota = jourIso(maintenant.getTime() - 14 * MS_JOUR);
+  const quotas = lignes
+    .filter((l) => l.motif === "quota_soumission_jour" && jourIso(l.date.getTime()) > depuisQuota)
+    .map((l) => l.nombre);
+  const dernierLien = liens[liens.length - 1]?.jour;
+  return {
+    etat: dernierReleve === null ? "vide" : "ok",
+    dernierReleve,
+    perime: dernierReleve === null || ancien(dernierReleve),
+    dernier,
+    liens,
+    liensPerimes: dernierLien !== undefined && ancien(dernierLien),
+    quotaVuMax: quotas.length > 0 ? Math.max(...quotas) : null,
+  };
+}
+
+export async function lireReleveBing(
+  prisma: { readonly seoMotifJour: { findMany(a: never): Promise<unknown[]> } },
+  maintenant: Date,
+): Promise<ReleveBingEcran | null> {
+  try {
+    const lignes = (await prisma.seoMotifJour.findMany({
+      where: {
+        source: "bing_releve",
+        date: { gte: new Date(maintenant.getTime() - JOURS_RELEVE_BING * MS_JOUR) },
+      },
+      select: { date: true, motif: true, nombre: true },
+      orderBy: { date: "desc" },
+      take: LIMITE_LIGNES,
+    } as never)) as LigneMotifLue[];
+    return construireReleveBing(lignes, maintenant);
+  } catch {
+    return null;
+  }
+}
+
+/* ───────────────────────── Panel IA (P-ia-5) ───────────────────────── */
+
+/** Trois mois : un mois seul (90 réponses par moteur) donne un intervalle trop large pour une tendance. */
+export const JOURS_PANEL_IA = 90;
+/** Le panel passe du lundi au vendredi : trois jours séparent un vendredi d'un lundi. */
+export const PEREMPTION_PANEL_JOURS = 4;
+/** Moteurs toujours affichés : sans réponse, « indisponible » (clé absente, jamais 0 %). */
+export const MOTEURS_PANEL_IA = ["claude-web-search", "openai", "perplexity", "gemini"] as const;
+
+export interface LignePanelLue {
+  readonly date: Date;
+  readonly version: string;
+  readonly moteur: string;
+  readonly presente: boolean;
+  readonly marqueCitee: boolean | null;
+  readonly faitsExacts: string | null;
+}
+
+export interface MoteurPanelIa {
+  readonly moteur: string;
+  /** Réponses qui citent une page du site, avec lien. */
+  readonly citation: TauxCitation | "indisponible";
+  /** Réponses qui nomment la marque, parmi celles où c'est mesuré. */
+  readonly mention: TauxCitation | "indisponible";
+  readonly sansLien: number;
+  readonly faitsVrais: number;
+  readonly faitsFaux: number;
+}
+
+export interface PanelIaEcran {
+  readonly etat: "ok" | "vide";
+  readonly dernierReleve: string | null;
+  readonly perime: boolean;
+  readonly moteurs: ReadonlyArray<MoteurPanelIa>;
+  readonly tronque?: boolean;
+}
+
+export function construirePanelIa(
+  toutes: ReadonlyArray<LignePanelLue>,
+  maintenant: Date,
+): PanelIaEcran {
+  const derniere = toutes.reduce<LignePanelLue | null>(
+    (a, l) => (a === null || l.date > a.date ? l : a),
+    null,
+  );
+  // Deux versions de la liste ne posent pas les mêmes questions : leurs taux ne se mélangent pas.
+  const lignes = toutes.filter((l) => l.version === derniere?.version);
+  const autres = [...new Set(lignes.map((l) => l.moteur))].filter(
+    (m) => !(MOTEURS_PANEL_IA as ReadonlyArray<string>).includes(m),
+  );
+  const dernierReleve = derniere === null ? null : jourIso(derniere.date.getTime());
+  return {
+    etat: derniere === null ? "vide" : "ok",
+    dernierReleve,
+    perime:
+      dernierReleve === null ||
+      debutJour(jourIso(maintenant.getTime())) - debutJour(dernierReleve) >
+        PEREMPTION_PANEL_JOURS * MS_JOUR,
+    moteurs: [...MOTEURS_PANEL_IA, ...autres].map((moteur) => {
+      const l = lignes.filter((x) => x.moteur === moteur);
+      const mesurees = l.filter((x) => x.marqueCitee !== null);
+      const nommees = mesurees.filter((x) => x.marqueCitee === true);
+      return {
+        moteur,
+        citation: tauxCitation(l.filter((x) => x.presente).length, l.length),
+        mention: tauxCitation(nommees.length, mesurees.length),
+        sansLien: nommees.filter((x) => !x.presente).length,
+        faitsVrais: l.filter((x) => x.faitsExacts === "vrai").length,
+        faitsFaux: l.filter((x) => x.faitsExacts === "faux").length,
+      };
+    }),
+  };
+}
+
+export async function lirePanelIa(
+  prisma: { readonly geoPanelReponse: { findMany(a: never): Promise<unknown[]> } },
+  maintenant: Date,
+): Promise<PanelIaEcran | null> {
+  try {
+    const lignes = (await prisma.geoPanelReponse.findMany({
+      where: { date: { gte: new Date(maintenant.getTime() - JOURS_PANEL_IA * MS_JOUR) } },
+      select: {
+        date: true,
+        version: true,
+        moteur: true,
+        presente: true,
+        marqueCitee: true,
+        faitsExacts: true,
+      },
+      orderBy: { date: "desc" },
+      take: LIMITE_LIGNES,
+    } as never)) as LignePanelLue[];
+    return { ...construirePanelIa(lignes, maintenant), tronque: lignes.length >= LIMITE_LIGNES };
   } catch {
     return null;
   }

@@ -99,7 +99,7 @@ describe("A5a : écritures de l'équipe APRÈS l'accord du relais", () => {
   );
 
   it("un envoi ÉCHOUÉ n'appelle rien", async () => {
-    d.sendEmail.mockRejectedValue(new Error("SMTP 421"));
+    d.sendEmail.mockRejectedValue(Object.assign(new Error("SMTP 421"), { responseCode: 421 }));
     await expect(processeur()(job("equipe-page-en-ligne", { memberId: "m" }))).rejects.toThrow(
       "SMTP 421",
     );

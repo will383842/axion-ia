@@ -1,0 +1,109 @@
+{
+  "id": "NV-23",
+  "requete_principale": "clients directs en traduction",
+  "titre_question": "Comment trouver des clients directs en traduction avec l'IA ?",
+  "meta_description": "Trouver des clients directs en traduction avec l'IA : spécialité repérée, entreprises trouvées en ligne et messages à relire. Exemple fictif.",
+  "reponse_directe": "L'IA peut aider à chercher des clients directs en traduction, en repérant votre spécialité puis en préparant pour vous cinq messages par semaine. Axion-IA.com met en place ce travail avec les indépendants et les TPE ; vous relisez et envoyez vous-même.",
+  "definition": "Les clients directs en traduction sont les entreprises qui confient leurs textes au traducteur sans passer par une agence, et avec qui il convient lui-même du travail.",
+  "intertitres": {
+    "gain": "Ne plus attendre les envois d'agence",
+    "demonstration": "Trois domaines comparés, un retenu",
+    "situation": "Deux agences, et des mois qui se vident",
+    "moyen": "Des anciennes missions à la liste d'entreprises",
+    "conditions": "Ce que la prospection ne promet pas",
+    "validation": "Qui écrit vraiment aux entreprises ?",
+    "questions": "Vos questions sur la prospection en traduction"
+  },
+  "forme": "chiffres",
+  "role_ia": "L'IA trie les missions passées par domaine, compare les montants, cherche des entreprises dans des sources publiques et prépare les messages.",
+  "demonstration": {
+    "entree": [
+      "Notices d'appareils médicaux : 14 missions, 9 800 € HT.",
+      "Marketing : 10 missions, 4 000 € HT.",
+      "Tourisme : 6 missions, 1 800 € HT.",
+      "Lundi 7 décembre 2026 : cinq fabricants d'appareils médicaux, trouvés par sources publiques, hors clients d'agences."
+    ],
+    "traitement": [
+      "Moyenne = montant du domaine ÷ nombre de missions.",
+      "Domaine retenu : la moyenne la plus élevée."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : trois domaines de traduction comparés",
+      "colonnes": ["Domaine", "Missions", "Montant HT", "Moyenne HT", "Choix"],
+      "lignes": [
+        ["Notices médicales", "14", "9 800 €", "700 €", "Retenu"],
+        ["Marketing", "10", "4 000 €", "400 €", "En réserve"],
+        ["Tourisme", "6", "1 800 €", "300 €", "En réserve"]
+      ]
+    },
+    "lecture": "Les notices médicales ressortent avec 700 € HT en moyenne par mission. Cinq messages sont préparés pour les cinq fabricants : vous les relisez, puis envoyez ceux que vous retenez."
+  },
+  "prerequis": [
+    "Des factures classables par domaine et par type de mission.",
+    "Une présentation courte de votre spécialité, écrite avec vos mots.",
+    "Un moment fixe chaque semaine pour relire et envoyer."
+  ],
+  "limites": [
+    "Des messages bien ciblés peuvent rester sans réponse pendant des semaines, parfois sans aucune suite.",
+    "Une spécialité tirée de quelques missions seulement donne une comparaison fragile entre les domaines.",
+    "Un montant moyen élevé peut venir de textes plus longs : comparez aussi le temps passé."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment repérer la spécialité à mettre en avant en traduction ?",
+      "reponse": "La spécialité à mettre en avant se repère en classant vos missions par domaine et par type, puis en comparant les montants moyens. Ajoutez votre propre avis : un domaine bien payé mais pénible ou trop rare n'est pas forcément celui que vous voulez développer."
+    },
+    {
+      "question": "D'où vient la liste des entreprises à contacter ?",
+      "reponse": "La liste des entreprises à contacter vient de sources publiques : sites d'entreprises, annuaires professionnels et programmes de salons. Les clients de vos agences en sont écartés. Vous relisez les noms avant tout message et retirez les entreprises qui ne correspondent pas à votre spécialité."
+    },
+    {
+      "question": "Pourquoi préparer seulement cinq messages par semaine ?",
+      "reponse": "Cinq messages par semaine restent faciles à relire avec soin, même quand des textes attendent. Chaque message cite le domaine de l'entreprise et le type de mission proposé. Vous pouvez baisser ce rythme pendant une période chargée ; la liste reste là pour la semaine suivante."
+    },
+    {
+      "question": "Que faire si vous n'aimez pas prospecter ?",
+      "reponse": "La prospection pèse moins quand le premier brouillon et le suivi sont préparés. Il vous reste à relire, envoyer et répondre. Choisissez un créneau court et fixe, et notez les réponses au même endroit : vous saurez qui recontacter sans repartir d'une page blanche."
+    },
+    {
+      "question": "Comment suivre les réponses des entreprises contactées ?",
+      "reponse": "Les réponses des entreprises contactées se suivent sur une seule liste : nom de l'entreprise, date d'envoi, réponse reçue et suite prévue. Vous la complétez après chaque échange. Elle évite d'écrire deux fois à la même adresse et montre qui a demandé à être recontacté plus tard."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Comparaison fictive de trois domaines de traduction ; les notices médicales sont mises en couleur.",
+    "legende": "Données fictives : un domaine ressort par sa moyenne par mission.",
+    "lignes": [
+      ["Médical", "700 € HT"],
+      ["Marketing", "400 € HT"],
+      ["Tourisme", "300 € HT"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Votre spécialité de traduction présentée directement aux entreprises",
+    "resume_court": "Vos missions sont triées par domaine, des entreprises sont repérées et cinq messages sont préparés chaque semaine.",
+    "ce_que_ca_change": "Vous avez une piste de prospection claire à côté des agences. Chaque semaine, quelques messages ciblés attendent votre relecture.",
+    "ligne_des_comptes": "Chiffre d'affaires",
+    "situation_depart": "Une traductrice indépendante vit surtout de deux agences. L'une envoie moins de textes et les mois se vident. Elle a dix ans de factures mais n'a jamais prospecté.",
+    "moyen": "Les missions sont triées par domaine et par type, sans nom de client ni contenu de texte, pour faire ressortir une spécialité. Des entreprises sont cherchées dans des sources publiques, puis cinq messages sont préparés chaque semaine.",
+    "etapes": [
+      "Vous réunissez vos factures par mission",
+      "Les domaines sont comparés avec vous",
+      "Cinq messages sont préparés chaque semaine",
+      "Vous relisez, envoyez et suivez"
+    ],
+    "validation_humaine": "Vous relisez et envoyez vous-même chaque message.",
+    "formation_associee": "Vous apprenez à relire et envoyer cinq prises de contact par semaine."
+  },
+  "a_verifier_droit": null
+}

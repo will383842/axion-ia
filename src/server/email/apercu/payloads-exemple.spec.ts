@@ -30,8 +30,12 @@
 import { describe, it, expect } from "vitest";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
-import { PAYLOAD_EXEMPLE } from "./payloads-exemple";
+import { PAYLOAD_EXEMPLE, VARIANTES_EXEMPLE } from "./payloads-exemple";
 import { renderEmailTemplate, EMAIL_TEMPLATE_NAMES } from "@/lib/email/templates";
+import {
+  GABARITS_FORMATEUR_INDEPENDANT,
+  TEXTES_FORMATEUR,
+} from "@/lib/email/templates/formateur-independant-textes";
 
 const DOSSIER = join(process.cwd(), "src", "lib", "email", "templates");
 
@@ -217,7 +221,11 @@ describe("le jeu de données d'exemple couvre tous les gabarits", () => {
     // RELEVÉ À 116 : `demande-garde` (lot L5, huit gabarits dans un fichier) ; champs tous facultatifs, valeurs d'exemple déclarées.
     // RELEVÉ À 117 : `demande-appel` (règle « appel réel », lot S3, onze gabarits dormants dans un fichier) ; la charge
     // exige `v: 1` (échec franc sinon), les autres champs ont leur exemple déclaré.
-    expect(tous.length).toBe(117);
+    // RELEVÉ À 118 : `questionnaire-cadrage-recu` (L5c) ; champs tous facultatifs.
+    // RELEVÉ À 119 : `session-changement` (L5d, deux gabarits dans un fichier, sans émetteur) ; champs
+    // facultatifs, mais `cas` et `changements` ont leur valeur d'exemple (le rendu échoue sans eux).
+    // RELEVÉ À 120 : `email-manuel` (message écrit à la main) ; tous ses champs sont facultatifs.
+    expect(tous.length).toBe(120);
   });
 
   it.each(tous.map((g) => g.nom))("%s : tous ses champs requis ont une valeur d'exemple", (nom) => {
@@ -277,13 +285,43 @@ describe("le jeu de données d'exemple couvre tous les gabarits", () => {
     // Rendre tout le registre dépasse les 5 s par défaut de Vitest.
   }, 60_000);
 
+  /**
+   * Les e-mails aux formateurs écrivent leurs valeurs entre [crochets] : un crochet sans valeur reste visible
+   * à l'aperçu. On rend chaque `formateur-*` : l'aperçu par défaut, chaque variante d'aperçu et chaque étape.
+   * Dérivé des textes : un crochet neuf sans valeur d'exemple rougit ici.
+   */
+  it("aucun e-mail aux formateurs ne montre un [crochet], quelle que soit l'étape", async () => {
+    const noms = EMAIL_TEMPLATE_NAMES.filter((n) => n.startsWith("formateur-"));
+    for (const g of GABARITS_FORMATEUR_INDEPENDANT) expect(noms).toContain(g);
+    const restants: string[] = [];
+    for (const nom of noms) {
+      const etapes = Object.entries(TEXTES_FORMATEUR).find(([g]) => g === nom)?.[1].variantes ?? [];
+      const cas: ReadonlyArray<readonly [string, Record<string, unknown>]> = [
+        ["par défaut", {}],
+        ...Object.entries(VARIANTES_EXEMPLE[nom] ?? {}),
+        ...etapes.map((_, i) => [`étape ${i + 1}`, { etape: i + 1 }] as const),
+      ];
+      for (const [libelle, plus] of cas) {
+        const r = await renderEmailTemplate(nom, "fr", { ...PAYLOAD_EXEMPLE, ...plus });
+        // Sans les styles ni les commentaires Outlook (« [if mso] »), qui portent leurs propres crochets.
+        const corps = r.html.replace(/<style[\s\S]*?<\/style>|<!--[\s\S]*?-->|<[^>]+>/g, " ");
+        const vus = `${r.subject}\n${corps}\n${r.text}`.match(/\[[^[\]]+\]/g) ?? [];
+        if (vus.length > 0) restants.push(`${nom} (${libelle}) → ${[...new Set(vus)].join(" ")}`);
+      }
+    }
+    expect(restants, "ajoute la valeur à `valeurs` dans payloads-exemple.ts").toEqual([]);
+  }, 60_000);
+
   it("n'expose AUCUNE donnée réelle", () => {
     // Un aperçu de console qui afficherait un vrai prospect, ou un lien vers la
     // production, transformerait une page de documentation en fuite.
     // Exception unique : `signatureUrl`. Le gabarit n'affiche le bouton de signature que si le lien
     // est sur l'hôte du site (`lienSignatureValide`, hôte de `SITE_URL`) ; l'exemple y porte donc le domaine du site
     // avec un faux jeton lisible (`jeton-de-demonstration`), jamais un vrai jeton.
-    const valeurs = Object.entries(PAYLOAD_EXEMPLE)
+    const valeurs = [
+      ...Object.entries(PAYLOAD_EXEMPLE),
+      ...Object.entries(PAYLOAD_EXEMPLE["valeurs"] as Record<string, unknown>),
+    ]
       .filter(([cle]) => cle !== "signatureUrl")
       .map(([, v]) => v)
       .filter((v): v is string => typeof v === "string")

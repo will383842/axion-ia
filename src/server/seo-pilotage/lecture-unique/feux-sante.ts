@@ -13,6 +13,7 @@ import type { LigneTache, VueAujourdhui } from "../ecran/aujourdhui";
 import type { VueInventaire } from "./inventaire";
 import { formaterDollars, type JournalEquipe } from "./depenses";
 import { lirePlafondsEquipe } from "./plafonds-equipe";
+import type { LigneControle } from "../ci-releve/lecture";
 import {
   CATALOGUE_TACHES,
   NON_VERIFIE_DEPENSES,
@@ -35,7 +36,8 @@ export type CleDomaine =
   | "inventaire"
   | "ecarts"
   | "depenses-equipe"
-  | "valeurs";
+  | "valeurs"
+  | "accessibilite";
 
 export interface FeuSante {
   readonly cle: CleDomaine;
@@ -45,14 +47,19 @@ export interface FeuSante {
   readonly constat: string;
   /** Dernier passage réussi d'une tâche du domaine (ISO), `null` si aucun relevé. */
   readonly derniereReussite: string | null;
+  /** Pied de carte propre au domaine, quand il n'a pas de tâche à dater. */
+  readonly pied?: string;
   /** Onglet où voir le détail. */
   readonly onglet: string;
+  /** Section de l'onglet (attribut `id`). Présente même quand le relevé manque. */
+  readonly ancre: string;
 }
 
 interface DomaineDef {
   readonly cle: CleDomaine;
   readonly titre: string;
   readonly onglet: string;
+  readonly ancre: string;
   readonly taches: ReadonlyArray<string>;
 }
 
@@ -61,20 +68,29 @@ export const DOMAINES: ReadonlyArray<DomaineDef> = [
     cle: "indexation",
     titre: "Indexation",
     onglet: "google",
+    ancre: "sec-trouvees",
     taches: ["ingestion-gsc", "inspection", "tendances-indexation"],
   },
   // K5 : relevé quotidien des raisons de non-présence dans Google ; alerte si l'une est nouvelle ou si une page est sortie.
-  { cle: "motifs", titre: "Motifs", onglet: "google", taches: ["motifs-jour"] },
+  {
+    cle: "motifs",
+    titre: "Motifs",
+    onglet: "google",
+    ancre: "idx-motifs",
+    taches: ["motifs-jour"],
+  },
   {
     cle: "exploration",
     titre: "Exploration",
     onglet: "exploration",
+    ancre: "expl-releves",
     taches: ["exploration", "exploration-dossiers", "sondes", "hote"],
   },
   {
     cle: "ia-bing",
     titre: "IA et Bing",
     onglet: "ia-bing",
+    ancre: "sec-citabilite",
     taches: ["robots-ia", "panel-geo", "bing-releve", "citabilite"],
   },
   // Ce feu ne mesure QUE l'arrivée des visites (relevé Plausible `sources-site`), pas les prospects.
@@ -82,21 +98,29 @@ export const DOMAINES: ReadonlyArray<DomaineDef> = [
     cle: "prospects",
     titre: "Visites du site",
     onglet: "prospects",
+    ancre: "pro-audience",
     taches: ["sources-site"],
   },
   {
     cle: "equipe",
     titre: "Équipe",
     onglet: "equipe",
+    ancre: "sec-pistes",
     taches: ["opportunites", "propositions", "propositions-maj", "mesure-effets"],
   },
-  { cle: "depenses", titre: "Dépenses", onglet: "depenses", taches: [] },
+  { cle: "depenses", titre: "Dépenses", onglet: "depenses", ancre: "sec-dep-journal", taches: [] },
   // K6 : l'inventaire des adresses connues de Google (tâche quotidienne : périmé au-delà de 2 jours) et
   // ses écarts (lus dans `lecture-unique/inventaire.ts`, pas dans la vue « Aujourd'hui »).
-  { cle: "inventaire", titre: "Inventaire", onglet: "exploration", taches: ["inventaire-urls"] },
-  { cle: "ecarts", titre: "Écarts", onglet: "exploration", taches: [] },
+  {
+    cle: "inventaire",
+    titre: "Inventaire",
+    onglet: "exploration",
+    ancre: "expl-inventaire",
+    taches: ["inventaire-urls"],
+  },
+  { cle: "ecarts", titre: "Écarts", onglet: "exploration", ancre: "expl-familles", taches: [] },
   // P-mesure-4 : valeurs (motifs d'exclusion, 404, gabarits). Affiché seulement quand la fonction est allumée.
-  { cle: "valeurs", titre: "Valeurs", onglet: "indexation", taches: [] },
+  { cle: "valeurs", titre: "Valeurs", onglet: "indexation", ancre: "idx-motifs", taches: [] },
 ];
 
 const GRAVITE: Readonly<Record<EtatFeu, number>> = {
@@ -133,8 +157,10 @@ function lireTache(t: LigneTache, maintenant: number): Lecture {
     case "echec":
       return {
         etat: "alerte",
-        constat: `« ${t.libelle} » a échoué${t.quand ? ` le ${jourFr(t.quand)}` : ""}.`,
+        constat: `« ${t.libelle} » a échoué${t.quand ? ` le ${jourFr(t.quand)}` : ""}${t.cause ? ` : ${t.cause}` : ""}.`,
       };
+    case "interrompu":
+      return { etat: "attention", constat: `« ${t.libelle} » : ${t.phrase}` };
     case "saute":
       return { etat: "attention", constat: `« ${t.libelle} » est passée sans rien faire.` };
     case "eteinte":
@@ -145,7 +171,13 @@ function lireTache(t: LigneTache, maintenant: number): Lecture {
         constat: `« ${t.libelle} » n'est pas encore branchée : pas de relevé.`,
       };
     case "inconnu":
-      return { etat: "indisponible", constat: `« ${t.libelle} » : pas encore de relevé.` };
+      return {
+        etat: "indisponible",
+        constat:
+          t.donneesLe === undefined
+            ? `« ${t.libelle} » : pas encore de relevé.`
+            : `« ${t.libelle} » : dernières données du ${jourFr(t.donneesLe)}, on ne sait pas si son dernier passage a réussi.`,
+      };
     case "fait": {
       const age = t.quand === null ? NaN : maintenant - Date.parse(t.quand);
       if (!Number.isFinite(age)) {
@@ -203,9 +235,11 @@ function lireEcarts(inventaire: VueInventaire | null | undefined): Lecture {
   }
   if (inventaire.ecartsIndexables > 0) {
     const n = inventaire.ecartsIndexables;
+    const a = inventaire.attenteIndexables ?? 0;
+    const attente = a > 0 ? ` En attente de Google, sans contradiction : ${a}.` : "";
     return {
       etat: "attention",
-      constat: `${n} ${pluriel(n, "adresse à indexer est contredite", "adresses à indexer sont contredites")} par Google.`,
+      constat: `${n} ${pluriel(n, "adresse à indexer est contredite", "adresses à indexer sont contredites")} par Google.${attente}`,
     };
   }
   return { etat: "ok", constat: "Aucun écart sur les adresses à indexer." };
@@ -217,6 +251,9 @@ export const HEURES_NON_SOLDEE_SIGNAL = 3;
 export const PART_MOIS_ATTENTION = 0.7;
 
 const dollars = formaterDollars;
+
+/** Pied d'un feu d'argent dont la lecture a réussi, quel que soit son état (il n'a pas de tâche à dater). */
+const PIED_MOIS_LU = "Relevé du mois en cours lu.";
 
 /**
  * Feu « Dépenses de l'équipe » (L8). `null` = table absente ou illisible : « indisponible »,
@@ -231,6 +268,7 @@ export function construireFeuEquipe(
     cle: "depenses-equipe" as const,
     titre: "Dépenses de l'équipe",
     onglet: "depenses",
+    ancre: "sec-dep-equipe",
   };
   if (journal === null) {
     return {
@@ -240,11 +278,12 @@ export function construireFeuEquipe(
       derniereReussite: null,
     };
   }
+  const lu = { ...base, pied: PIED_MOIS_LU };
   // Plafond non renseigné : aucune conclusion de dépassement ni de pourcentage.
   const plafondMois = plafondMensuelUsd === null ? null : plafondMensuelUsd * 10000;
   if (journal.depassements.length > 0) {
     return {
-      ...base,
+      ...lu,
       etat: "alerte",
       constat: "Une dépense a dépassé sa réservation : vérifier le détail dans l'onglet Dépenses.",
       derniereReussite: null,
@@ -255,7 +294,7 @@ export function construireFeuEquipe(
   // semaine atteint, une fois le passage soldé : orange (réserve Opus de la relecture du 09/12).
   if (journal.restantMoisUnites === 0) {
     return {
-      ...base,
+      ...lu,
       etat: "alerte",
       constat: "Le plafond du mois de l'équipe est atteint : plus aucune dépense n'est accordée.",
       derniereReussite: null,
@@ -266,7 +305,7 @@ export function construireFeuEquipe(
     (journal.restantJourUnites === 0 || journal.restantSemaineUnites === 0)
   ) {
     return {
-      ...base,
+      ...lu,
       etat: "attention",
       constat:
         "Le plafond du jour ou de la semaine de l'équipe est atteint : plus de dépense jusqu'à la prochaine période.",
@@ -278,7 +317,7 @@ export function construireFeuEquipe(
   );
   if (vieilles.length > 0) {
     return {
-      ...base,
+      ...lu,
       etat: "attention",
       constat: `${vieilles.length} dépense${vieilles.length > 1 ? "s" : ""} non soldée${vieilles.length > 1 ? "s" : ""} depuis plus de ${HEURES_NON_SOLDEE_SIGNAL} h, comptée${vieilles.length > 1 ? "s" : ""} au maximum.`,
       derniereReussite: null,
@@ -286,14 +325,14 @@ export function construireFeuEquipe(
   }
   if (plafondMois !== null && journal.moisUnites >= plafondMois * PART_MOIS_ATTENTION) {
     return {
-      ...base,
+      ...lu,
       etat: "attention",
       constat: `${dollars(journal.moisUnites)} dépensés ce mois-ci sur ${dollars(plafondMois)} : 70 % du plafond atteint.`,
       derniereReussite: null,
     };
   }
   return {
-    ...base,
+    ...lu,
     etat: "ok",
     constat: journal.aucunPassagePaye
       ? "Aucun passage payé ce mois-ci."
@@ -342,8 +381,11 @@ function construireFeuxDomaines(
     vue.nonVerifie.includes(NON_VERIFIE_VALEURS) ||
     vue.problemes.some((p) => p.id.startsWith(PREFIXE_PROBLEME_VALEUR));
   return DOMAINES.filter((d) => d.cle !== "valeurs" || valeursPresent).map<FeuSante>((d) => {
+    // Le tableau des écarts n'est rendu qu'avec un inventaire lu ; sinon, le bloc qui dit pourquoi.
+    const ancre = d.cle === "ecarts" && !inventaire ? "expl-inventaire" : d.ancre;
     const lectures: Lecture[] = [...problemesDuDomaine(d.cle, vue)];
     let derniere: string | null = null;
+    let donneesLe: string | null = null;
 
     if (d.taches.length > 0) {
       if (vue.taches.etat === "indisponible") {
@@ -361,6 +403,9 @@ function construireFeuxDomaines(
           lectures.push(lireTache(ligne, maintenant));
           if (ligne.etat === "fait" && ligne.quand !== null) {
             if (derniere === null || ligne.quand > derniere) derniere = ligne.quand;
+          }
+          if (ligne.donneesLe !== undefined && ligne.donneesLe > (donneesLe ?? "")) {
+            donneesLe = ligne.donneesLe;
           }
         }
       }
@@ -399,8 +444,19 @@ function construireFeuxDomaines(
             : "Aucun plafond approché ce mois-ci.",
         derniereReussite: null,
         onglet: d.onglet,
+        ancre,
       };
     }
+
+    const jourInventaire =
+      d.cle === "ecarts" && inventaire?.ecartsIndexables != null ? inventaire.majLe : null;
+    const pied = jourInventaire
+      ? { pied: `Inventaire du ${jourFr(jourInventaire)}/${jourInventaire.slice(0, 4)}` }
+      : d.cle === "depenses" && !vue.nonVerifie.includes(NON_VERIFIE_DEPENSES)
+        ? { pied: PIED_MOIS_LU }
+        : derniere === null && donneesLe !== null
+          ? { pied: `Dernières données : ${jourFr(donneesLe)}/${donneesLe.slice(0, 4)}` }
+          : {};
 
     const pire = lectures.reduce((a, b) => (GRAVITE[b.etat] > GRAVITE[a.etat] ? b : a));
     if (pire.etat === "ok") {
@@ -410,7 +466,9 @@ function construireFeuxDomaines(
         etat: "ok",
         constat: `${lectures.length} ${pluriel(lectures.length, "contrôle", "contrôles")} à jour.`,
         derniereReussite: derniere,
+        ...pied,
         onglet: d.onglet,
+        ancre,
       };
     }
     const autres = lectures.filter((l) => l !== pire && l.etat !== "ok").length;
@@ -421,7 +479,57 @@ function construireFeuxDomaines(
       constat:
         autres > 0 ? `${pire.constat} (et ${autres} autre${autres > 1 ? "s" : ""}).` : pire.constat,
       derniereReussite: derniere,
+      ...pied,
       onglet: d.onglet,
+      ancre,
     };
   });
+}
+
+/** R12 : l'axe-core nocturne est jugé périmé au-delà de 3 jours sans passage lu. */
+export const PERIME_ACCESSIBILITE_JOURS = 3;
+
+/**
+ * R12 : feu « Accessibilité », lu sur la ligne axe-core des contrôles de la CI. `undefined` = non
+ * chargé (feu absent), `null` = illisible. Jamais un vert sans passage réussi daté.
+ */
+export function construireFeuAccessibilite(
+  lignes: ReadonlyArray<LigneControle> | null | undefined,
+  maintenant: string,
+): FeuSante | null {
+  // Non chargé, ou drapeau éteint (aucune ligne) : pas de feu.
+  if (lignes === undefined || lignes?.length === 0) return null;
+  const base = {
+    cle: "accessibilite" as const,
+    titre: "Accessibilité",
+    onglet: "exploration",
+    ancre: "expl-controles",
+  };
+  const axe = lignes?.find((l) => l.cle === "axe") ?? null;
+  if (axe === null || axe.etat === "indisponible" || axe.date === null) {
+    return {
+      ...base,
+      etat: "indisponible",
+      constat: axe?.constat ?? "Les contrôles d'accessibilité n'ont pas pu être lus.",
+      derniereReussite: null,
+    };
+  }
+  const age = Date.parse(maintenant) - Date.parse(axe.date);
+  const perime = Number.isFinite(age) && age > PERIME_ACCESSIBILITE_JOURS * 86_400_000;
+  if (axe.etat === "echec") {
+    return {
+      ...base,
+      etat: "alerte",
+      constat: `axe-core : ${axe.constat}`,
+      derniereReussite: null,
+    };
+  }
+  return {
+    ...base,
+    etat: perime ? "perime" : "ok",
+    constat: perime
+      ? `Dernier passage réussi d'axe-core il y a plus de ${String(PERIME_ACCESSIBILITE_JOURS)} jours.`
+      : `axe-core : ${axe.constat}`,
+    derniereReussite: axe.date,
+  };
 }

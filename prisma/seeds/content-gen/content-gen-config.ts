@@ -105,15 +105,15 @@ const SEEDS: ReadonlyArray<ConfigSeed> = [
   // §9bis — llms.txt content (placeholder, édition admin)
   {
     key: "llms_txt",
-    value: `# Axion-IA — Cabinet IA opérationnel français
+    value: `# Axion-IA.com
 
-> Cabinet IA opérationnel français pour TPE, PME, ETI et grands comptes.
+> Axion-IA.com aide les TPE et PME à mettre l'IA au travail.
 > Auteur principal : Manon (IA disclosed, doctrine éditoriale v2.1).
 > Périmètre : audit IA, intervention, implémentation, conseil stratégique.
 
 ## Pages canoniques
 - /fr — accueil
-- /fr/interventions — taxonomie 4 familles
+- /fr/formations — formations IA
 - /fr/audit — audit IA opérationnel
 - /fr/implementation — implémentation IA
 - /fr/methodologie — méthodologie 5 étapes

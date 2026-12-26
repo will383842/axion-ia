@@ -1,0 +1,110 @@
+{
+  "id": "PI-26",
+  "requete_principale": "confirmation de livraison fournisseur",
+  "titre_question": "L'IA peut-elle obtenir la confirmation de livraison fournisseur ?",
+  "meta_description": "Demander une confirmation de livraison fournisseur avec l'IA : dates promises, silences et reports par chantier. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut préparer et envoyer la demande de confirmation de livraison fournisseur avant la date promise, puis signaler reports et silences. Axion-IA.com met en place ce suivi pour les TPE et les PME ; vous fixez le délai et le message, puis décidez de la suite.",
+  "definition": "Une confirmation de livraison fournisseur est la réponse qui redit, quelques jours avant l'échéance, que la marchandise commandée arrivera bien à la date annoncée.",
+  "intertitres": {
+    "gain": "Déplacer l'équipe avant qu'elle attende",
+    "demonstration": "Trois livraisons proches, deux à traiter",
+    "situation": "Un report perdu dans une boîte",
+    "moyen": "De la date promise à l'alerte",
+    "conditions": "Quand une date confirmée reste fragile",
+    "validation": "Relancer ou changer de source ?",
+    "questions": "Vos questions sur les dates promises"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA relève les dates promises, envoie au fournisseur la demande de confirmation, lit sa réponse et vous signale reports et silences.",
+  "demonstration": {
+    "entree": [
+      "Nous sommes le 8 mars. Règle choisie : écrire au fournisseur sept jours avant la date promise.",
+      "Fenêtres, chantier Morel : promises le 12 mars. Réponse reçue : report au 22 mars.",
+      "Carrelage, chantier Petit : promis le 11 mars, aucune réponse. Plaques, chantier Roux : 10 mars, confirmé.",
+      "Porte, chantier Blanc : promise le 26 mars."
+    ],
+    "traitement": [
+      "Date de demande = date promise moins sept jours.",
+      "Report ou silence : alerte avec le chantier concerné."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : livraisons suivies au 8 mars",
+      "colonnes": ["Article", "Chantier", "Date promise", "État"],
+      "lignes": [
+        ["Fenêtres", "Morel", "12 mars", "Reportée au 22 mars"],
+        ["Carrelage", "Petit", "11 mars", "Sans réponse"],
+        ["Plaques", "Roux", "10 mars", "Confirmée"],
+        ["Porte", "Blanc", "26 mars", "Demande le 19 mars"]
+      ]
+    },
+    "lecture": "Les fenêtres du chantier Morel glissent de dix jours : l'équipe peut être placée ailleurs. Pour le carrelage, resté sans réponse, vous appelez le fournisseur avant le 11 mars."
+  },
+  "prerequis": [
+    "Des confirmations de commande rassemblées, avec la date promise.",
+    "Le chantier ou la commande client rattaché à chaque achat.",
+    "Une adresse de contact à jour pour chaque fournisseur."
+  ],
+  "limites": [
+    "Un fournisseur peut confirmer une date puis livrer en retard : la confirmation reste une simple annonce.",
+    "Une date changée par téléphone et jamais notée reste fausse dans le suivi, sans aucune alerte.",
+    "Si le chantier n'est pas rattaché à la commande, l'alerte ne dit pas quelle équipe déplacer."
+  ],
+  "questions_longues": [
+    {
+      "question": "Que faire quand le fournisseur ne répond pas ?",
+      "reponse": "Un fournisseur qui ne répond pas apparaît dans la liste avec la mention « Sans réponse ». Le responsable des achats est prévenu et choisit la relance. Un appel reste souvent le plus direct quand la date approche. La date donnée par téléphone est ensuite notée dans le suivi."
+    },
+    {
+      "question": "Les dates annoncées par téléphone sont-elles suivies ?",
+      "reponse": "Une date annoncée par téléphone est suivie seulement si quelqu'un la note. Prévoyez un geste simple : saisir la nouvelle date sur la commande pendant l'appel ou juste après. Sans cette saisie, le suivi garde l'ancienne date et la demande de confirmation part sur une base fausse."
+    },
+    {
+      "question": "Le transport de la marchandise est-il suivi aussi ?",
+      "reponse": "Le transport de la marchandise peut être suivi quand le transporteur fournit un numéro ou une page de suivi exploitable. La faisabilité se vérifie transporteur par transporteur au départ. Sinon, la date promise par le fournisseur reste la référence, et un colis bloqué en route n'est pas signalé."
+    },
+    {
+      "question": "Combien de jours avant faut-il demander la confirmation ?",
+      "reponse": "Le bon délai pour demander la confirmation est celui qui vous laisse le temps de réorganiser l'équipe ou de trouver une autre source. Il peut différer selon l'article : une fenêtre sur mesure demande plus d'avance qu'une fourniture courante. Ajustez-le après quelques semaines d'usage."
+    },
+    {
+      "question": "Comment repérer quel chantier un report touche ?",
+      "reponse": "Le chantier touché par un report se repère parce que chaque commande d'achat porte son nom au départ. L'alerte l'affiche à côté de l'article et de la nouvelle date. Une commande groupée pour plusieurs chantiers doit être détaillée ligne par ligne, sinon le lien reste imprécis."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois lignes du tableau fictif de livraisons ; le report des fenêtres est mis en couleur.",
+    "legende": "Données fictives : un report se voit avant le jour prévu.",
+    "lignes": [
+      ["Fenêtres", "Reportée au 22"],
+      ["Carrelage", "Sans réponse"],
+      ["Plaques", "Confirmée"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Vos dates de livraison redemandées avant le jour prévu",
+    "resume_court": "Chaque fournisseur est interrogé quelques jours avant la date promise ; un report ou un silence vous est signalé avec le chantier.",
+    "ce_que_ca_change": "Un report connu plus tôt laisse le temps d'avancer un autre chantier et de prévenir le client, au lieu de découvrir l'absence de livraison le matin même.",
+    "ligne_des_comptes": "Chiffre d'affaires",
+    "situation_depart": "Lundi à 8 heures, deux compagnons attendent au chantier les fenêtres promises ce matin-là. Le fournisseur avait annoncé vendredi un glissement de dix jours. Son e-mail est arrivé chez une personne en congé, et personne ne l'a lu à temps.",
+    "moyen": "Les dates sont relevées dans vos confirmations de commande. Au délai choisi, le fournisseur reçoit un message rédigé avec vous. Sa réponse met la ligne à jour ; un report ou un silence remonte avec le chantier concerné.",
+    "etapes": [
+      "Vous transmettez les confirmations de commande",
+      "Le délai et le message sont réglés ensemble",
+      "Les demandes partent aux dates prévues",
+      "Vous traitez les reports et les silences"
+    ],
+    "validation_humaine": "Le responsable des achats décide de relancer, d'attendre ou de changer de fournisseur.",
+    "formation_associee": "Votre équipe apprend à noter une date promise et à relancer un fournisseur."
+  },
+  "a_verifier_droit": null
+}

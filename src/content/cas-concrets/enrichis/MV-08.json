@@ -1,0 +1,109 @@
+{
+  "id": "MV-08",
+  "requete_principale": "réunir deux fichiers clients",
+  "titre_question": "Comment réunir deux fichiers clients après un rachat avec l'IA ?",
+  "meta_description": "Réunir deux fichiers clients avec l'IA après un rachat : fiches en deux exemplaires, tarifs comparés. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut aider à réunir deux fichiers clients après un rachat : elle repère les clients présents deux fois, compare les tarifs et liste les contrats. Axion-IA.com met en place ce rapprochement avec les PME ; vos équipes vérifient les fiches et la direction décide.",
+  "definition": "Réunir deux fichiers clients, c'est rassembler les fiches de deux entreprises en une seule base, en repérant les clients présents des deux côtés et les informations qui se contredisent.",
+  "intertitres": {
+    "gain": "Savoir qui facturer, et à quel prix",
+    "demonstration": "Cinq fiches de départ, deux cas ouverts",
+    "situation": "Deux factures, ou aucune",
+    "moyen": "Du rapprochement au plan de travail",
+    "conditions": "Les fiches qui trompent",
+    "validation": "Qui choisit le tarif appliqué ?",
+    "questions": "Vos questions après le rachat"
+  },
+  "forme": "controle",
+  "role_ia": "L'IA rapproche noms, adresses et contacts, propose les fiches à réunir, compare les tarifs et contrats, puis isole les cas à vérifier.",
+  "demonstration": {
+    "entree": [
+      "Fichier repreneur : Garage Lemoine, 12 rue des Forges, 62 € HT l'heure ; Ets Faure, 65 € HT.",
+      "Fichier repris : Lemoine Auto, même adresse, 55 € HT ; Faure SARL, autre ville, 65 € HT.",
+      "Fichier repris seul : Boulangerie Aubry, contrat d'entretien, 58 € HT."
+    ],
+    "traitement": [
+      "Même adresse et nom proche : même client probable.",
+      "Nom proche, autre ville : à vérifier, sans fusion.",
+      "Tarifs différents : écart signalé."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : rapprochement de deux fichiers clients après un rachat",
+      "colonnes": ["Client", "Tarif repreneur HT", "Tarif repris HT", "État"],
+      "lignes": [
+        ["Lemoine", "62 €", "55 €", "Même client ?"],
+        ["Faure", "65 €", "65 €", "À vérifier"],
+        ["Aubry", "Absent", "58 €", "Client à accueillir"]
+      ]
+    },
+    "lecture": "Lemoine présente un écart de 7 € HT l'heure à trancher avant toute facturation. Les deux fiches Faure restent séparées, et Aubry attend son message d'accueil."
+  },
+  "prerequis": [
+    "Un export des clients et fournisseurs de chaque entreprise.",
+    "Les grilles de tarifs et les contrats en cours, lisibles.",
+    "Une personne de chaque équipe qui connaît ses clients."
+  ],
+  "limites": [
+    "Deux établissements d'un même client peuvent sembler identiques et ne doivent pas toujours être fusionnés.",
+    "Des arrangements de prix convenus à l'oral n'apparaissent dans aucun fichier et échappent à la comparaison.",
+    "Le rapprochement ne dit pas quels engagements reprendre : voyez ce point avec vos conseils habituels."
+  ],
+  "questions_longues": [
+    {
+      "question": "Que faire quand les deux fichiers sont très différents ?",
+      "reponse": "Deux fichiers très différents se rapprochent d'abord en faisant correspondre leurs colonnes : nom, adresse, contact, tarif et contrat. Un échantillon est vérifié avant de traiter le reste. Les champs sans équivalent sont conservés à part, pour que rien ne disparaisse dans l'opération."
+    },
+    {
+      "question": "Les fiches qui se ressemblent sont-elles fusionnées automatiquement ?",
+      "reponse": "Non, les fiches qui se ressemblent sont proposées à vos équipes, et rien n'est fusionné sans leur accord. Chaque proposition montre les deux fiches côte à côte, avec les éléments qui concordent ou diffèrent. Gardez une copie des fichiers de départ pour revenir en arrière."
+    },
+    {
+      "question": "Quand faut-il aligner les tarifs des clients repris ?",
+      "reponse": "Le moment d'aligner les tarifs des clients repris relève de la direction, pas de l'outil. La comparaison montre les écarts et les clients concernés. Avant de changer un prix, vérifiez l'accord en cours et demandez à votre conseil habituel ce qu'il permet."
+    },
+    {
+      "question": "Que dit-on aux clients repris ?",
+      "reponse": "Les clients repris ont surtout besoin de savoir qui appeler, comment joindre l'équipe et ce qui change pour eux. Un message d'accueil peut être préparé à partir du plan de travail. La direction le relit et le valide avant tout envoi."
+    },
+    {
+      "question": "Comment suivre les chantiers qui restent après le rapprochement ?",
+      "reponse": "Les chantiers restants se suivent sur un plan partagé qui indique chaque action, son responsable et sa date. Les fiches douteuses, les contrats à relire et les tarifs à trancher y figurent. Faites un point régulier avec les deux équipes pour le mettre à jour."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois clients fictifs comparés ; l'écart de tarif chez Lemoine est mis en couleur.",
+    "legende": "Données fictives : un écart de prix à trancher.",
+    "lignes": [
+      ["Lemoine", "Écart 7 € HT"],
+      ["Faure", "À vérifier"],
+      ["Aubry", "À accueillir"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les fichiers clients de deux entreprises rapprochés après un rachat",
+    "resume_court": "Fiches, tarifs et contrats des deux entreprises sont comparés, et les cas douteux sont soumis à vos équipes.",
+    "ce_que_ca_change": "Vos équipes travaillent sur des informations communes et voient les écarts de prix avant de facturer. Les clients repris peuvent savoir qui appeler.",
+    "ligne_des_comptes": "Chiffre d'affaires et contrats repris",
+    "situation_depart": "Une PME de maintenance rachète un concurrent local. Chacune a son fichier, ses tarifs, ses habitudes. Un client commun reçoit deux factures, un autre aucune. Au téléphone, les techniciens ignorent quel prix annoncer et qui suit le dossier.",
+    "moyen": "Les exports des deux entreprises sont placés dans les mêmes colonnes. Les fiches proches sont mises côte à côte, avec adresses, tarifs et contrats. Les cas incertains vont dans une liste à part, avec un responsable et une date.",
+    "etapes": [
+      "La direction fixe l'ordre des chantiers",
+      "Axion-IA.com rapproche les fichiers et signale les fiches jumelles",
+      "Les équipes vérifient les fiches et les contrats",
+      "La direction arrête les tarifs et le message"
+    ],
+    "validation_humaine": "Vos équipes confirment chaque fiche à réunir ; la direction choisit les tarifs et l'organisation.",
+    "formation_associee": "Votre équipe apprend à réunir deux fichiers et à vérifier les cas douteux."
+  },
+  "a_verifier_droit": null
+}

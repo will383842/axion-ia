@@ -172,7 +172,7 @@ export function CorpsIntervention2027({ config: c }: { config: ConfigInterventio
                 {k.texte}
                 {"lien" in k ? (
                   <>
-                    {" · "}
+                    {" "}
                     <Link href={k.lien.href} prefetch={false}>
                       {k.lien.libelle}
                     </Link>

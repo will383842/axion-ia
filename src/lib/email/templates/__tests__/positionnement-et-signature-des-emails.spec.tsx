@@ -1,7 +1,7 @@
 /**
  * Positionnement et signature des e-mails (2026-11-08, audit d'harmonie, P1).
  *
- * - La tagline dit la cible « PME » (positionnement du 07/11), jamais « ETI et
+ * - La tagline est le slogan court (source unique, 22/12/2026), jamais « ETI et
  *   grands groupes » ; la ligne de services ne promet ni financement OPCO.
  * - Les rendez-vous sont signés Williams ; les accusés techniques « L'équipe ».
  * - Le pied légal garde l'adresse complète (LCEN) : seule exception à « Grenoble ».
@@ -13,6 +13,7 @@ import * as React from "react";
 import { EmailLayout } from "../_layout";
 import { AppelRappelEmail } from "../appel-rappel";
 import { EMAIL_LEGAL } from "@/lib/email/legal-footer";
+import { SLOGAN_AXION_COURT, SLOGAN_AXION_COURT_EN } from "@/lib/marque/slogan";
 
 function texte(h: string): string {
   return h
@@ -33,7 +34,7 @@ async function layout(locale: "fr" | "en", signature: "equipe" | "fondateur") {
 }
 
 describe("tagline et services", () => {
-  it.each(["fr", "en"] as const)("%s : cible PME, aucun OPCO ni ETI", async (locale) => {
+  it.each(["fr", "en"] as const)("%s : aucun OPCO ni ETI", async (locale) => {
     for (const sig of ["equipe", "fondateur"] as const) {
       const t = await layout(locale, sig);
       expect(t).not.toMatch(/OPCO/i);
@@ -41,8 +42,9 @@ describe("tagline et services", () => {
     }
   });
 
-  it("fr : la tagline est le positionnement PME", async () => {
-    expect(await layout("fr", "equipe")).toContain("PME");
+  it("la tagline est le slogan court, en français et en anglais", async () => {
+    expect(await layout("fr", "equipe")).toContain(SLOGAN_AXION_COURT);
+    expect(await layout("en", "equipe")).toContain(SLOGAN_AXION_COURT_EN);
   });
 
   it("le pied légal garde l'adresse complète du siège (LCEN)", async () => {

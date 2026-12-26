@@ -1,0 +1,108 @@
+{
+  "id": "SA-17",
+  "requete_principale": "planning des manipulateurs en imagerie",
+  "titre_question": "L'IA peut-elle aider au planning des manipulateurs en imagerie ?",
+  "meta_description": "Faire le planning des manipulateurs en imagerie avec l'IA : absences, appareils et créneaux libérés. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut aider à tenir le planning des manipulateurs en imagerie en reliant appareils, absences et créneaux libérés, puis en proposant des solutions. Axion-IA.com met en place ce planning avec les centres ; le responsable valide chaque proposition avant tout rappel.",
+  "definition": "Le planning des manipulateurs en imagerie répartit les personnes entre les appareils, les salles et les horaires, en tenant compte des absences et des rendez-vous prévus.",
+  "intertitres": {
+    "gain": "Proposer une solution au créneau libéré",
+    "demonstration": "Une annulation, une absence, une journée",
+    "situation": "Le planning refait à chaque absence",
+    "moyen": "De l'absence signalée au planning proposé",
+    "conditions": "Quand la proposition ne tient pas",
+    "validation": "Qui arrête le planning final ?",
+    "questions": "Vos questions sur le planning d'imagerie"
+  },
+  "forme": "organisation",
+  "role_ia": "L'IA croise appareils, présences et liste d'attente, propose un remplacement et prépare les rappels, envoyés après validation du responsable.",
+  "demonstration": {
+    "entree": [
+      "Mardi 15 septembre. IRM : rendez-vous de 10 h annulé ; patient A en attente, libre le matin.",
+      "Scanner, après-midi : Léo absent ; Nora disponible, scanner inscrit à sa fiche.",
+      "Radiographie, journée : Inès présente, planning inchangé."
+    ],
+    "traitement": [
+      "Un remplacement n'est proposé qu'avec une compétence inscrite.",
+      "Le rappel ne mentionne jamais l'examen."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : propositions de planning du 15 septembre",
+      "colonnes": ["Appareil", "Créneau", "Proposition", "État"],
+      "lignes": [
+        ["IRM", "10 h", "Patient A, liste d'attente", "À valider"],
+        ["Scanner", "Après-midi", "Nora remplace Léo", "À valider"],
+        ["Radiographie", "Journée", "Inès, inchangé", "Maintenu"]
+      ]
+    },
+    "lecture": "Deux propositions attendent le responsable. Si la proposition pour l'IRM est acceptée, l'équipe contacte le patient A, et le créneau n'est pris qu'après sa réponse."
+  },
+  "prerequis": [
+    "La liste des appareils, des salles et des horaires d'ouverture.",
+    "Les compétences de chaque manipulateur, notées et tenues à jour.",
+    "Une liste d'attente avec les disponibilités déclarées des patients."
+  ],
+  "limites": [
+    "Une absence annoncée par message privé et non saisie laisse le planning faux jusqu'à sa découverte.",
+    "Un créneau libéré très tard peut rester vide si aucun patient de la liste n'est joignable.",
+    "La préparation exigée par un examen ne se devine pas : le centre la vérifie avant de proposer."
+  ],
+  "questions_longues": [
+    {
+      "question": "Les compétences des manipulateurs sont-elles prises en compte ?",
+      "reponse": "Les compétences des manipulateurs sont prises en compte quand elles sont inscrites comme règles du planning, appareil par appareil. Une personne sans compétence notée n'est pas proposée. Le responsable vérifie tout de même chaque remplacement, car une fiche peut être ancienne ou incomplète."
+    },
+    {
+      "question": "Que se passe-t-il quand un appareil tombe en panne ?",
+      "reponse": "Quand un appareil tombe en panne, les rendez-vous concernés peuvent être listés avec leurs horaires. Des reports ou un autre créneau sont proposés si le planning le permet. L'équipe décide de chaque report et prévient les patients, en commençant par les rendez-vous les plus proches."
+    },
+    {
+      "question": "Comment proposer un créneau libéré à un patient en attente ?",
+      "reponse": "Un créneau libéré se propose d'abord aux patients en attente qui ont déclaré être disponibles à cette heure. Le responsable valide la proposition, puis l'équipe contacte la personne avec la date, l'heure et le lieu. Le créneau n'est noté comme pris qu'après sa réponse."
+    },
+    {
+      "question": "Faut-il remplacer le logiciel de rendez-vous du centre ?",
+      "reponse": "Le logiciel de rendez-vous du centre peut rester en place s'il permet de lire ou d'exporter les créneaux. Cela se vérifie au départ avec son éditeur ou la personne qui le gère. Sinon, une saisie ou un export manuel peut suffire pour commencer sur un appareil."
+    },
+    {
+      "question": "Comment traiter une annulation reçue le matin même ?",
+      "reponse": "Une annulation reçue le matin même est saisie aussitôt, puis les patients en attente compatibles sont listés. L'équipe appelle plutôt qu'elle n'écrit, faute de temps. Si personne ne peut venir, le créneau reste libre et peut servir à absorber un retard dans la journée."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Planning fictif sur trois appareils ; le remplacement au scanner est mis en couleur.",
+    "legende": "Données fictives : un remplacement attend l'accord du responsable.",
+    "lignes": [
+      ["IRM", "À valider"],
+      ["Scanner", "Nora, à valider"],
+      ["Radiographie", "Maintenu"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Appareils et manipulateurs réunis sur un même planning d'imagerie",
+    "resume_court": "Absences, annulations et appareils sont rapprochés, et des propositions sont préparées pour le responsable du centre.",
+    "ce_que_ca_change": "Une annulation ou une absence devient une proposition à examiner, et le responsable voit quels appareils restent sans solution avant que la journée soit trop avancée.",
+    "ligne_des_comptes": "Chiffre d'affaires, occupation des appareils",
+    "situation_depart": "Les appareils sont coûteux et des créneaux restent vides après des annulations tardives. Quand un manipulateur est absent, le responsable reprend le planning à la main, appelle les collègues un par un et cherche quel patient pourrait venir plus tôt.",
+    "moyen": "Appareils, salles, compétences et présences sont réunis dans un même planning. Un changement saisi fait apparaître les créneaux touchés, avec des remplacements possibles. Le responsable du centre accepte, modifie ou refuse ensuite chacune des propositions préparées.",
+    "etapes": [
+      "Le responsable décrit appareils, salles et règles",
+      "Le planning et les rappels sont reliés",
+      "L'équipe saisit absences et annulations",
+      "Le responsable valide le planning final"
+    ],
+    "validation_humaine": "Le responsable du centre valide le planning final et chaque remplacement proposé.",
+    "formation_associee": "Votre équipe apprend à traiter les créneaux libérés des appareils."
+  },
+  "a_verifier_droit": null
+}

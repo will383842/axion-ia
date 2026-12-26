@@ -28,13 +28,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!hasLocale(routing.locales, locale) || !isClientSectorSlug(secteur)) return {};
   const label = clientSectorLabel(secteur);
   if (await pageNouvelle("avis-facette", locale)) {
-    const { metaFacette2027 } = await import("../../_v2027/meta-2027");
+    const { metaFacette2027, titreAvecMarque } = await import("../../_v2027/meta-2027");
+    const { etatFacette } = await import("../../_v2027/facette-ouverte");
+    const etat = await etatFacette({ clientSector: secteur });
     return avecApercu(
       "avis-facette",
       await metaFacette2027({
         path: `/avis/secteur/${secteur}`,
-        title: `Avis clients Axion-IA.com — secteur ${label}`,
+        title: titreAvecMarque(`Avis clients, secteur ${label}`, `Avis clients ${label}`),
         description: `Retours d'expérience de clients Axion-IA.com dans le secteur ${label}.`,
+        ouverte: etat.ouverte,
       }),
     );
   }
@@ -71,10 +74,11 @@ export default async function AvisSecteurFacetPage({ params }: Props) {
     const { CorpsFacette2027 } = await import("../../_v2027/CorpsFacette");
     return (
       <CorpsFacette2027
+        genre="secteur"
+        repere={label}
         etiquette="Avis par secteur"
-        titre={{ avant: "Avis clients — ", accent: label }}
+        titre={{ avant: "Avis clients du secteur ", accent: label }}
         intro={`Ce que disent les clients d'Axion-IA.com dans le secteur ${label}.`}
-        introTel={`Secteur : ${label}.`}
         nom={label}
         chemin={`/avis/secteur/${secteur}`}
         avis={reviews.items}

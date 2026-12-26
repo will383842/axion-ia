@@ -32,6 +32,18 @@ const h = vi.hoisted(() => {
     annule: false,
     /** Rôle pendant lequel l'annulation tombe (après son appel, avant le suivant). */
     annuleDansRole: null as null | "mailleur" | "conformite",
+    /** Vérification web : ce qu'elle a déjà inscrit au registre (hors rédaction). */
+    coutVerification: 0,
+    /** Coût que la prochaine vérification web simulée inscrit au registre. */
+    coutProchaineVerification: 0,
+    /** La vérification web simulée annule le job après avoir payé. */
+    annuleApresVerification: false,
+    /** Coût que chaque écriture du générateur inscrit au registre. */
+    coutParEcriture: 0,
+    /** Plafond Claude du jour atteint juste après la vérification finale. */
+    plafondJourApresVerification: false,
+    /** L'article vient de la chaîne éditoriale. */
+    chaine: false,
   };
   // Les écritures du worker sont conditionnelles (`updateMany`, jeton d'exécution) : même suivi.
   const ecriture = vi.fn(async (_a?: unknown) => ({ count: 1 }));
@@ -153,8 +165,29 @@ vi.mock("@/server/content-gen/providers/blog-claude-ledger", () => ({
     if (h.state.plafondApresReecriture && h.ordre.filter((r) => r === "generateur").length >= 2)
       return 3.5;
     if (h.state.appelsCout >= h.state.echecCoutDepuis) throw new Error("registre muet");
-    return h.state.appelsCout >= h.state.depasseDepuis ? 3.5 : h.state.cout;
+    return h.state.appelsCout >= h.state.depasseDepuis
+      ? 3.5
+      : h.state.cout + h.state.coutVerification;
   },
+  coutHorsVerificationWebJobUsd: async () => h.state.cout,
+}));
+vi.mock("@/server/content-gen/fact-check/verification-web-elargie", async (orig) => ({
+  ...(await orig<object>()),
+  verifierSortie: vi.fn(async (sortie: { totalCostUsd: number }) => {
+    h.ordre.push("verification-web");
+    const cout = h.state.coutProchaineVerification;
+    h.state.coutVerification += cout;
+    if (h.state.annuleApresVerification) h.state.annule = true;
+    return {
+      ...sortie,
+      totalCostUsd: sortie.totalCostUsd + cout,
+      verificationWeb: {
+        statut: "complete",
+        verdicts: [{ affirmation: "a", statut: "verifiee", note: "", sources: [] }],
+        sources: [],
+      },
+    };
+  }),
 }));
 vi.mock("@/server/content-gen/strategie/carte-requetes-source", () => ({
   chargerCarteRequetes: vi.fn(async () => ({})),
@@ -185,6 +218,7 @@ vi.mock("@/server/content-gen/generators", async () => {
           () => "ok",
           (e: Error) => `refus : ${e.message}`,
         );
+        h.state.cout += h.state.coutParEcriture;
         if (h.state.generateur === "ok") return { ...h.articleTest };
         throw Object.assign(new Error("STOP-TEST"), { entree: input });
       }),
@@ -192,7 +226,16 @@ vi.mock("@/server/content-gen/generators", async () => {
   };
 });
 vi.mock("@/server/actions/content-gen/_settings", () => ({
-  readContentGenConfig: async (_k: string, def: unknown) => def,
+  readContentGenConfig: async (k: string, def: unknown) => {
+    // Première lecture du worker après la vérification finale.
+    if (h.state.plafondJourApresVerification && k === "policies") {
+      throw Object.assign(new Error("plafond du jour"), {
+        name: "BlogClaudeRefusError",
+        code: "plafond_jour",
+      });
+    }
+    return def;
+  },
 }));
 vi.mock("@/server/qualiopi/config/financing", () => ({ financementPublicCitable: () => false }));
 vi.mock("@/server/content-gen/shared/content-gen-alerts", () => ({
@@ -243,6 +286,16 @@ vi.mock("@/server/content-gen/fact-check/verificateur-deux-phases", () => ({
   constituerDossierPreuves: vi.fn(async () => null),
   PLAFOND_RECHERCHES_PHASE_A: 6,
 }));
+vi.mock("@/server/content-gen/chaine/branchement/execution-io", async (orig) => {
+  const reel = await orig<typeof import("@/server/content-gen/chaine/branchement/execution-io")>();
+  return {
+    ...reel,
+    sujetDepuisCharge: (...a: Parameters<typeof reel.sujetDepuisCharge>) =>
+      h.state.chaine ? { n: 1, id: "E01", secteurSlug: null } : reel.sujetDepuisCharge(...a),
+    chaineTraiteCeJob: async () => h.state.chaine,
+    produireParChaine: async () => ({ issue: "a_relire", sortie: { ...h.articleTest } }),
+  };
+});
 vi.mock("@/server/content-gen/images/select-hero-image", () => ({
   selectHeroImage: vi.fn(async () => null),
 }));
@@ -252,22 +305,28 @@ vi.mock("@/server/content-gen/shared/ensure-direct-answer", () => ({
 
 import { addQualityLoopSpend } from "../content-quality-improver-worker";
 import { startContentGenWorker } from "../content-gen-worker";
+import { decisionFactCheckClaude } from "@/server/content-gen/fact-check/fact-check-claude";
+import { verifierSortie } from "@/server/content-gen/fact-check/verification-web-elargie";
+import { constituerDossierPreuves } from "@/server/content-gen/fact-check/verificateur-deux-phases";
+import { selectHeroImage } from "@/server/content-gen/images/select-hero-image";
+import { ensureDirectAnswer } from "@/server/content-gen/shared/ensure-direct-answer";
 import { produireBrief } from "@/server/content-gen/equipe/strategie";
 import { decider } from "@/server/content-gen/equipe/gardien";
 import { chargerCarteRequetes } from "@/server/content-gen/strategie/carte-requetes-source";
+import { enChefSortie } from "@/server/content-gen/equipe/circuit-article";
 import { releaseKeywordLock } from "@/server/content-gen/lib/keyword-lock";
 import { verifierPlafondJob } from "@/server/content-gen/providers/plafond-job";
 
 const ENV_SAUVEES = { ...process.env };
 
-function lancer() {
+function lancer(contentType = "blog_article") {
   startContentGenWorker();
   const proc = h.state.processeur;
   if (!proc) throw new Error("processeur non capturé");
   return proc({
     data: {
       contentGenJobId: "job-1",
-      contentType: "blog_article",
+      contentType,
       targetSearchIntent: "informational",
       inputPayload: { primaryKeyword: "ia pme" },
     },
@@ -299,6 +358,12 @@ beforeEach(() => {
   h.state.consoleMarche = true;
   h.state.annule = false;
   h.state.annuleDansRole = null;
+  h.state.coutVerification = 0;
+  h.state.coutProchaineVerification = 0;
+  h.state.annuleApresVerification = false;
+  h.state.coutParEcriture = 0;
+  h.state.plafondJourApresVerification = false;
+  h.state.chaine = false;
   vi.mocked(addQualityLoopSpend).mockClear();
   h.prisma.contentGenJob.findUnique.mockResolvedValue({
     id: "job-1",
@@ -412,6 +477,33 @@ describe("worker content-gen : équipe éditoriale allumée", () => {
     expect(produireBrief).not.toHaveBeenCalled();
     expect(decider).not.toHaveBeenCalled();
     expect(err.entree?.improvementFeedback).toBeUndefined();
+  });
+});
+
+describe("worker content-gen : barrières enregistrées (AUD-L7b)", () => {
+  it("garde le `detail` de la barrière, marqué comme venant de la génération", async () => {
+    h.state.generateur = "ok";
+    h.state.factCheck = true;
+    const detail = { contredites: 1, non_verifiees: 0, constats: [] };
+    vi.mocked(decisionFactCheckClaude).mockResolvedValueOnce({
+      barriere: { code: "fact-check-claude", libelle: "1 contredite", detail },
+      sources: [],
+      coutUsd: 0,
+      affirmations: 1,
+      recherches: 0,
+    });
+    await lancer().catch(() => undefined);
+    const barrieres = miseAJours().flatMap(
+      (m) =>
+        (m.data["outputJsonRaw"] as { barrieresRelecture?: Array<{ code: string }> } | undefined)
+          ?.barrieresRelecture ?? [],
+    );
+    expect(barrieres).toContainEqual({
+      code: "fact-check-claude",
+      libelle: "1 contredite",
+      detail,
+      origine: "generation",
+    });
   });
 });
 
@@ -702,5 +794,335 @@ describe("worker content-gen : équipe éteinte = chemin d'avant", () => {
     expect(decider).not.toHaveBeenCalled();
     expect(err.entree?.improvementFeedback).toBeUndefined();
     expect(releaseKeywordLock).not.toHaveBeenCalled();
+  });
+});
+
+describe("worker content-gen : équipe et vérification web (AUD-L5b-6)", () => {
+  beforeEach(() => {
+    process.env["CONTENT_GEN_CLAUDE_TYPES"] = "tous";
+    process.env["CONTENU_VERIFICATION_WEB_ELARGIE"] = "true";
+    h.state.generateur = "ok";
+  });
+  const sortieFinale = () =>
+    miseAJours().find((m) => m.data["outputJsonRaw"] && m.data["qualityScore"])!.data;
+
+  it("le plafond de l'équipe lit le cumul hors vérification : 2,40 $ + 0,90 $ ne l'arrêtent pas", async () => {
+    h.state.cout = 2.4;
+    h.state.coutVerification = 0.9;
+    await lancer("guide_pilier");
+    expect(h.ordre).toContain("generateur");
+    expect(h.ordre).toContain("redacteur-en-chef");
+  });
+
+  it("`costUsd` final : le registre total, vérification comprise", async () => {
+    h.state.cout = 2;
+    h.state.coutProchaineVerification = 0.9;
+    await lancer("guide_pilier");
+    expect(h.ordre).toContain("verification-web");
+    expect(sortieFinale()["costUsd"]).toBeCloseTo(2.9);
+  });
+
+  it("reprise arrêtée après paiement : la vérification compte dans le mois de la boucle qualité", async () => {
+    await jobEnReprise();
+    h.state.coutParEcriture = 0.5;
+    h.state.coutProchaineVerification = 0.9;
+    h.state.annuleApresVerification = true;
+    await lancer("guide_pilier");
+    expect(h.ordre).toContain("verification-web");
+    expect(h.ordre).not.toContain("redacteur-en-chef");
+    expect(h.state.depensesBoucle).toHaveLength(1);
+    expect(h.state.depensesBoucle[0]).toBeCloseTo(1.4);
+  });
+
+  it("renvoi : le texte régénéré garde la note payée, signalée « réécrit », sans second appel", async () => {
+    vi.mocked(enChefSortie).mockImplementationOnce(async () => {
+      h.ordre.push("redacteur-en-chef");
+      return {
+        decision: {
+          type: "renvoi",
+          renvois: [{ role: "redacteur", suite: [], criteres: ["Q1"], passages: ["p"] }],
+        },
+        coutJugeUsd: 0.1,
+      } as never;
+    });
+    await lancer("guide_pilier");
+    expect(h.ordre.filter((r) => r === "generateur")).toHaveLength(2);
+    expect(h.ordre.filter((r) => r === "verification-web")).toHaveLength(1);
+    expect(sortieFinale()["outputJsonRaw"]).toMatchObject({
+      verificationWeb: { statut: "complete", texteReecrit: true },
+    });
+  });
+
+  it("renvoi : une vérification impossible reste dite sur le texte régénéré", async () => {
+    vi.mocked(verifierSortie).mockImplementationOnce(async (sortie) => {
+      h.ordre.push("verification-web");
+      return {
+        ...sortie,
+        verificationWeb: {
+          statut: "impossible",
+          raison: "Plafond du jour",
+          verdicts: [],
+          sources: [],
+        },
+      };
+    });
+    vi.mocked(enChefSortie).mockImplementationOnce(async () => {
+      h.ordre.push("redacteur-en-chef");
+      return {
+        decision: {
+          type: "renvoi",
+          renvois: [{ role: "redacteur", suite: [], criteres: ["Q1"], passages: ["p"] }],
+        },
+        coutJugeUsd: 0.1,
+      } as never;
+    });
+    await lancer("guide_pilier");
+    expect(h.ordre.filter((r) => r === "generateur")).toHaveLength(2);
+    expect(sortieFinale()["outputJsonRaw"]).toMatchObject({
+      verificationWeb: { statut: "impossible", raison: "Plafond du jour", texteReecrit: true },
+    });
+  });
+});
+
+describe("worker content-gen : vérification finale payée, puis job relancé", () => {
+  const CLE = "verificationFinalePayee";
+  const DOSSIER = { preuves: [], refusees: 0, recherches: 4, coutUsd: 0.3, sources: [] };
+  const MEMOIRE = {
+    version: 1 as const,
+    dossier: DOSSIER,
+    lots: [
+      {
+        empreinte: "e1",
+        verifieLe: new Date().toISOString(),
+        resultat: {
+          phrases: [
+            {
+              phrase: "p",
+              statut: "confirmee" as const,
+              url: "https://a.fr",
+              via: "lecture" as const,
+              note: "",
+            },
+          ],
+          aRetirer: [],
+          recherches: 1,
+          lectures: 1,
+          coutUsd: 0.44,
+          sources: [],
+        },
+      },
+    ],
+  };
+  type Options = Parameters<typeof decisionFactCheckClaude>[2];
+  let options: Options[] = [];
+  /** Vérification simulée : range son résultat s'il n'est pas déjà là, comme la vraie. */
+  const verifier = (apres?: () => void) =>
+    vi.mocked(decisionFactCheckClaude).mockImplementation(async (_a, _v, o) => {
+      options.push(o);
+      if (o?.memoire && !o.memoire.lire()) await o.memoire.enregistrer(MEMOIRE);
+      apres?.();
+      return {
+        barriere: null,
+        sources: [],
+        coutUsd: 0.44,
+        affirmations: 1,
+        recherches: 1,
+      };
+    });
+  const brouillons = () =>
+    miseAJours()
+      .map((m) => m.data["outputJsonRaw"] as Record<string, unknown> | undefined)
+      .filter((o): o is Record<string, unknown> => o?.["generationTerminee"] === true);
+  const relancerAvec = async (outputJsonRaw: unknown) => {
+    const base = await h.prisma.contentGenJob.findUnique();
+    h.prisma.contentGenJob.findUnique.mockResolvedValue({
+      ...base,
+      outputJsonRaw: JSON.parse(JSON.stringify(outputJsonRaw)),
+    });
+    h.prisma.contentGenJob.update.mockClear();
+    vi.mocked(constituerDossierPreuves).mockClear();
+    vi.mocked(ensureDirectAnswer).mockClear();
+    h.ordre.length = 0;
+    options = [];
+  };
+
+  beforeEach(() => {
+    options = [];
+    h.state.generateur = "ok";
+    h.state.factCheck = true;
+    process.env["CONTENU_PLAFOND_VERIFICATION_V1"] = "true";
+    vi.mocked(constituerDossierPreuves).mockReset().mockResolvedValue(DOSSIER);
+    verifier();
+  });
+  afterEach(() => {
+    vi.mocked(decisionFactCheckClaude)
+      .mockReset()
+      .mockResolvedValue({
+        barriere: null,
+        sources: [{ url: "https://exemple.test", title: "src" }],
+        coutUsd: 0.05,
+        affirmations: 1,
+        recherches: 1,
+      });
+    vi.mocked(constituerDossierPreuves)
+      .mockReset()
+      .mockResolvedValue(null as never);
+  });
+
+  for (const equipe of [true, false]) {
+    it(`${equipe ? "avec" : "sans"} équipe : rangée avec le brouillon, reprise à la relance, absente de l'article`, async () => {
+      if (!equipe) h.state.consoleMarche = false;
+      await lancer();
+      const brouillon = brouillons().find((b) => b[CLE]);
+      expect(brouillon).toMatchObject({ title: "Titre de test", [CLE]: MEMOIRE });
+      const finale = miseAJours().find((m) => m.data["qualityScore"])!.data["outputJsonRaw"];
+      expect(finale).not.toHaveProperty(CLE);
+
+      // Arrêt avant l'écriture finale : la file relance le job sur ce brouillon.
+      await relancerAvec(brouillon);
+      await lancer();
+      expect(h.ordre).not.toContain("generateur");
+      expect(constituerDossierPreuves).not.toHaveBeenCalled();
+      expect(ensureDirectAnswer).not.toHaveBeenCalled(); // texte vérifié non retouché
+      expect(options).toHaveLength(1);
+      expect(options[0]?.dossier).toEqual(DOSSIER);
+      expect(options[0]?.memoire?.lire()).toEqual(MEMOIRE);
+      const finale2 = miseAJours().find((m) => m.data["qualityScore"])!.data["outputJsonRaw"];
+      expect(finale2).toHaveProperty("bodyHtml");
+      expect(finale2).not.toHaveProperty(CLE);
+    });
+  }
+
+  it("réglage éteint : ni mémoire ni brouillon en plus, dossier et retouches refaits", async () => {
+    delete process.env["CONTENU_PLAFOND_VERIFICATION_V1"];
+    await lancer();
+    expect(options[0]).toEqual({ dossier: DOSSIER });
+    expect(brouillons()).toHaveLength(1);
+    await relancerAvec({ ...brouillons()[0], [CLE]: MEMOIRE });
+    await lancer();
+    expect(options[0]).toEqual({ dossier: DOSSIER });
+    expect(constituerDossierPreuves).toHaveBeenCalledTimes(1);
+    expect(ensureDirectAnswer).toHaveBeenCalled();
+    const finale = miseAJours().find((m) => m.data["qualityScore"])!.data["outputJsonRaw"];
+    expect(finale).not.toHaveProperty(CLE);
+  });
+
+  it("réécriture demandée (texte neuf) : aucune mémoire lue ni écrite", async () => {
+    await relancerAvec({
+      judgeIssues: "à étoffer",
+      title: "T",
+      bodyHtml: "<p>x</p>",
+      [CLE]: MEMOIRE,
+    });
+    await lancer();
+    expect(options[0]?.memoire).toBeUndefined();
+    expect(brouillons().filter((b) => b[CLE])).toEqual([]);
+  });
+
+  /** Écritures de brouillon portant la vérification payée, avec leur condition. */
+  const rangements = () =>
+    (
+      h.prisma.contentGenJob.update.mock.calls as unknown as Array<
+        [{ where: { startedAt?: unknown }; data: { outputJsonRaw?: Record<string, unknown> } }]
+      >
+    )
+      .map((c) => c[0])
+      .filter((e) => e.data.outputJsonRaw?.[CLE]);
+
+  it("rangement refusé à une exécution remplacée : l'écriture porte le jeton d'exécution", async () => {
+    await lancer();
+    const [premier] = rangements();
+    expect(premier!.where.startedAt).toBeInstanceOf(Date);
+  });
+
+  it("rangement avec la photo déjà choisie", async () => {
+    vi.mocked(selectHeroImage).mockResolvedValueOnce({
+      url: "https://images.exemple.test/a.jpg",
+      alt: "Une équipe au travail dans un atelier",
+      source: "image_bank",
+      assetId: "asset-1",
+      photographerName: null,
+      photographerUrl: null,
+    } as never);
+    await lancer();
+    expect(rangements()[0]!.data.outputJsonRaw).toMatchObject({
+      heroImageFilePath: "https://images.exemple.test/a.jpg",
+    });
+  });
+
+  it("plafond du jour juste après : le brouillon reporté garde la vérification ET le texte vérifié", async () => {
+    vi.mocked(ensureDirectAnswer).mockResolvedValueOnce({
+      repaired: true,
+      directAnswer: "Réponse directe retouchée avant la vérification.",
+      costUsd: 0,
+    } as never);
+    h.state.plafondJourApresVerification = true;
+    await lancer().catch(() => undefined);
+    expect(options).toHaveLength(1);
+    // Brouillon généré, rangement de la vérification, puis report.
+    expect(brouillons()).toHaveLength(3);
+    const reporte = brouillons().at(-1)!;
+    expect(reporte).toHaveProperty(CLE, MEMOIRE);
+    expect(reporte["directAnswer"]).toBe("Réponse directe retouchée avant la vérification.");
+  });
+
+  it("vérification web faite à la relance : son brouillon garde la vérification payée", async () => {
+    await lancer("guide_pilier");
+    await relancerAvec(brouillons().find((b) => b[CLE]));
+    process.env["CONTENU_VERIFICATION_WEB_ELARGIE"] = "true";
+    process.env["CONTENT_GEN_CLAUDE_TYPES"] = "tous";
+    await lancer("guide_pilier");
+    expect(h.ordre).toContain("verification-web");
+    const avecNote = brouillons().filter((b) => b["verificationWeb"]);
+    expect(avecNote.length).toBeGreaterThan(0);
+    for (const b of avecNote) expect(b).toHaveProperty(CLE, MEMOIRE);
+  });
+
+  it("article de la chaîne éditoriale : ni mémoire ni brouillon rangé", async () => {
+    h.state.chaine = true;
+    await lancer();
+    expect(options).toHaveLength(1);
+    expect(options[0]?.memoire).toBeUndefined();
+    expect(rangements()).toEqual([]);
+  });
+
+  for (const depasseDepuis of [1, 2]) {
+    it(`relance arrêtée pour de bon (plafond, lecture ${depasseDepuis}) : clé retirée, le reste intact`, async () => {
+      await lancer();
+      const brouillon = brouillons().find((b) => b[CLE])!;
+      await relancerAvec(brouillon);
+      h.state.appelsCout = 0;
+      h.state.depasseDepuis = depasseDepuis;
+      await lancer();
+      const arret = miseAJours().find((m) => m.data["status"] === "cancelled");
+      expect(arret).toBeDefined();
+      const { [CLE]: _m, ...reste } = JSON.parse(JSON.stringify(brouillon));
+      void _m;
+      const { equipe, ...ecrit } = arret!.data["outputJsonRaw"] as Record<string, unknown>;
+      expect(equipe).toBeDefined();
+      expect(ecrit).toEqual(reste);
+    });
+  }
+
+  it("réécriture arrêtée avant la première écriture : clé retirée, l'article gardé", async () => {
+    const article = { judgeIssues: "à étoffer", title: "T", bodyHtml: "<p>x</p>" };
+    await relancerAvec({ ...article, [CLE]: MEMOIRE });
+    h.state.appelsCout = 0;
+    h.state.depasseDepuis = 5; // après la phase A, juste avant l'écriture
+    await lancer();
+    expect(h.ordre).not.toContain("generateur");
+    expect(constituerDossierPreuves).toHaveBeenCalledTimes(1);
+    const sortie = miseAJours().find((m) => m.data["status"] === "needs_review")!;
+    expect(sortie.data["outputJsonRaw"]).toMatchObject(article);
+    expect(sortie.data["outputJsonRaw"]).not.toHaveProperty(CLE);
+  });
+
+  it("erreur que la file relancera : la vérification payée reste dans le job", async () => {
+    await lancer();
+    await relancerAvec(brouillons().find((b) => b[CLE]));
+    vi.mocked(produireBrief).mockRejectedValueOnce(new Error("réseau coupé"));
+    await lancer().catch(() => undefined);
+    const ecrit = miseAJours().find((m) => m.data["outputJsonRaw"])!;
+    expect(ecrit.data["outputJsonRaw"]).toHaveProperty(CLE, MEMOIRE);
   });
 });

@@ -70,7 +70,7 @@ describe("fiche Williams rendue — plan des titres", () => {
       "H3 Zéro technique pour vous",
     ]);
     // Méthode (3), Journée IA (5), puis les services, la transformation, mise en avant, en premier.
-    expect(h3.slice(16, 19)).toEqual(["H3 Chiffrer", "H3 Essayer", "H3 Trancher"]);
+    expect(h3.slice(16, 19)).toEqual(["H3 Repérer", "H3 Mettre en place", "H3 Faire durer"]);
     expect(h3.slice(24, 29)).toEqual([
       "H3 Transformation de l'entreprise avec l'IA",
       "H3 Mise en place et solutions IA sur mesure",
@@ -99,7 +99,7 @@ describe("fiche Williams rendue — accessibilité et contenu", () => {
     const { container } = rendre();
     const r = container.querySelector(".speakable[data-answer]");
     expect(r?.getAttribute("itemprop")).toBe("text");
-    expect(r?.textContent).toMatch(/^Williams Jullin dirige Axion-IA.com, la start-up française/);
+    expect(r?.textContent).toMatch(/^Williams Jullin dirige Axion-IA.com, l’entreprise française/);
   });
 
   it("date visible dans une balise <time> égale à la date de révision", () => {
@@ -121,7 +121,7 @@ describe("fiche Williams rendue — accessibilité et contenu", () => {
     const d = container.querySelectorAll("details");
     expect(d).toHaveLength(10);
     expect(d[0]?.querySelector("summary h3")).not.toBeNull();
-    expect(d[0]?.textContent).toMatch(/start-up française/);
+    expect(d[0]?.textContent).toMatch(/entreprise française/);
   });
 
   it("aucun mot interdit dans le HTML", () => {

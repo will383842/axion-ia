@@ -19,11 +19,22 @@ import { getBullConnectionOrThrow } from "../connection";
 import { captureWorkerError } from "../lib/sentry-worker";
 import { redactEmailValue, sansAdresse } from "../lib/sanitize-job-data";
 import { sendEmail, verifyTransport } from "@/lib/email/client";
+import type { SendEmailParams } from "@/lib/email/client";
 import { composerEnTetesFil, reponsesEntetesFilActives } from "@/lib/email/entetes-fil";
 import type { EnTetesFil } from "@/lib/email/entetes-fil";
 import { decryptPii, isDecryptedEmailUsable } from "@/lib/pii-crypto";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
 import * as gabarits from "@/lib/email/templates";
+import {
+  champsTouches,
+  estChampSalutation,
+  memeRendu,
+  poserSalutation,
+  PRENOM_TEMOIN,
+  retirerTexteChiffre,
+  seuleLaSalutationChange,
+} from "@/lib/texte-chiffre";
+import { signalerTexteChiffre } from "@/lib/signaler-texte-chiffre";
 import { renderEmailTemplate } from "@/lib/email/templates";
 import {
   GABARITS_A_PHRASE_PIECES_JOINTES,
@@ -38,7 +49,13 @@ import {
 import { prisma } from "@/lib/prisma";
 import { redis } from "@/lib/redis";
 import { demarrerSurveillanceLimite } from "./email-limite-envoi-alerte";
-import { cloturerJournal, marquerAnnule, noterTentativeEchouee } from "@/server/email/email-log";
+import {
+  cloturerJournal,
+  marquerAnnule,
+  noterTentativeEchouee,
+  noterIssueInconnue,
+} from "@/server/email/email-log";
+import { motifIssueDouteuse } from "@/server/email/motif-issue-inconnue";
 import { enregistrerCopieEnvoi } from "@/server/email/copie-envoi";
 import { GABARITS_A_CODE_UNIQUE } from "@/lib/email/gabarits-a-code";
 import { GABARITS_COPIE_SANS_COORDONNEES } from "@/lib/email/gabarits-copie-sans-coordonnees";
@@ -61,7 +78,17 @@ import {
 // Le registre des relectures au départ (CAMP-1) : base, déchiffrement, règles pures
 // seulement — même garde de graphe que `verdict-envoi`.
 import { gabaritEnSommeil } from "@/server/qualiopi/financements/sommeil";
+import { signalerRelanceDevisRetenue } from "@/server/qualiopi/devis/alerte-relance-retenue";
 import { RELECTURES_AU_DEPART } from "@/server/email/relecture-au-depart";
+import { lienSignatureRefuseAuRendu } from "@/lib/email/lien-signature";
+import { corpsPorteLienDeDesabonnement } from "@/lib/email/v2027/regles";
+import { traiterLienSignatureRefuse } from "@/server/email/lien-signature-refuse-au-rendu";
+import {
+  MOTIF_LIEN_RETIRE_AU_DEPART,
+  ecarterLiensRemplaces,
+  porteUnLienMort,
+  revoquerLiensNonPartis,
+} from "@/server/email/lien-signature-echec";
 import {
   MOTIF_ECHEC_SANS_ENVOI,
   MOTIF_ISSUE_INCONNUE,
@@ -71,7 +98,12 @@ import {
   cleMarqueurEnvoiReponse,
   cleVerrouEnvoiReponse,
 } from "@/lib/email/reponse-manuelle-etat";
-import type { GabaritReponse } from "@/lib/email/reponse-manuelle-etat";
+import type { GabaritEnvoiUnique } from "@/lib/email/reponse-manuelle-etat";
+import {
+  adaptateurEmailManuel,
+  estIdentifiantEmailManuel,
+  type ControleDepart,
+} from "./email-manuel-worker";
 import { EmailLogStatus } from "../../../../prisma/generated/client";
 import type { EmailJobData, EmailJobName } from "../types";
 
@@ -107,6 +139,8 @@ async function ficheEffacee(submissionId: string): Promise<boolean | null> {
   }
 }
 
+const MOTIF_RETENUE_REBOND = "adresse en rebond définitif";
+
 /**
  * 🔴 2026-09-19 — LE FILET DU DÉPART, pour les sollicitations du réseau
  * d'apporteurs (relances J+2 / J+7, invitation, kit du dossier commencé).
@@ -135,7 +169,7 @@ async function motifDeRetenueAuDepart(data: EmailJobData, jobId?: string): Promi
     return verdict.motif === "oppose"
       ? "la personne s'est opposée aux sollicitations"
       : verdict.motif === "rebond_dur"
-        ? "adresse en rebond définitif"
+        ? MOTIF_RETENUE_REBOND
         : verdict.motif === "ecarte_effacement"
           ? "la personne a demandé l'effacement (mise à l'écart de tout envoi)"
           : "désabonnement";
@@ -213,6 +247,16 @@ export const REPORTS_GABARIT_INCONNU_MAX = 9;
 export const DELAI_REPORT_GABARIT_INCONNU_MS = 10 * 60_000;
 
 /**
+ * S3-S1 — jamais un repli : une réponse écrite à la main a son propre circuit (ligne en base,
+ * verrou, marqueur d'envoi), qu'un repli contournerait.
+ */
+export const GABARITS_INTERDITS_EN_REPLI: readonly string[] = [
+  "submission-reply",
+  "candidature-reponse",
+  "email-manuel",
+];
+
+/**
  * Lot S3 — ce worker connaît-il ce gabarit ? Tolérant : si le contrôle lui-même est indisponible
  * (export absent), on rend « connu » et le chemin historique s'applique inchangé.
  */
@@ -233,15 +277,25 @@ const LIMITE_ENVOIS_PAR_HEURE = 40;
  */
 export type EmailRetenu = { retenu: string };
 
-/** Vrai seulement pour le résultat d'un job retenu ; tout autre résultat = le relais a accepté. */
+/** Vrai seulement pour le résultat d'un job retenu (les autres sorties : cf. les ensembles plus bas). */
 export function estEmailRetenu(r: unknown): r is EmailRetenu {
   return typeof r === "object" && r !== null && typeof (r as EmailRetenu).retenu === "string";
 }
+
+/** Jobs pour lesquels `sendEmail` a abouti : sert au seul journal `completed` (cf. plus bas). */
+const jobsAyantEnvoye = new WeakSet<object>();
+/** W1-S5 — `true` tant que CET essai n'a pas appelé le relais : un échec y est certain. */
+const jobsSansTransmission = new WeakMap<object, boolean>();
+/** Jobs terminés sur une réponse dont on ne sait pas si elle est partie : même usage. */
+const jobsIssueInconnue = new WeakSet<object>();
+/** Reprise qui a trouvé le marqueur « le relais a accepté » et remis la ligne en `sent`. */
+const jobsEtatRepare = new WeakSet<object>();
 
 export function startEmailWorker(): Worker<EmailJobData, EmailRetenu | void, EmailJobName> {
   const worker = new Worker<EmailJobData, EmailRetenu | void, EmailJobName>(
     "emails",
     async (job, token) => {
+      jobsSansTransmission.set(job, true);
       const { to, locale, payload, marketing, entityType, entityId } = job.data;
       let { template } = job.data;
       // Lot S3 — rempli seulement quand l'envoi part par le gabarit de repli (trace au journal).
@@ -274,6 +328,13 @@ export function startEmailWorker(): Worker<EmailJobData, EmailRetenu | void, Ema
         return;
       }
 
+      // E-mail écrit à la main depuis la console : même circuit « un seul envoi », table
+      // `emails_manuels`. Pas de journal `EmailLog`, adresse relue en base.
+      if (template === "email-manuel") {
+        await handleEmailManuel(payload, contexteEssai);
+        return;
+      }
+
       // L9b — e-mail en sommeil (fiche L9) : un job déjà en file, rejoué ou réessayé ne part pas.
       // Journal clos « annulé » (jamais « échec »), pas de throw : BullMQ ne réessaie pas.
       if (gabaritEnSommeil(job.data.template)) {
@@ -299,14 +360,20 @@ export function startEmailWorker(): Worker<EmailJobData, EmailRetenu | void, Ema
           throw new DelayedError();
         }
         const repli = (payload as { gabaritRepli?: unknown } | null | undefined)?.gabaritRepli;
-        if (typeof repli === "string" && gabaritConnu(repli)) {
+        // Le contrôle du sommeil plus haut ne voit que le gabarit d'origine : il se redit ici.
+        if (
+          typeof repli === "string" &&
+          gabaritConnu(repli) &&
+          !GABARITS_INTERDITS_EN_REPLI.includes(repli) &&
+          !gabaritEnSommeil(repli)
+        ) {
           console.warn(
             `[email-worker] rendu par repli : ${repli} (gabarit « ${template} » inconnu)`,
           );
           template = repli as EmailJobName;
           noteRepli = `rendu par le gabarit de repli ${repli}`;
         } else {
-          const motif = `gabarit inconnu de ce worker : « ${template} » (aucun gabarit de repli connu)`;
+          const motif = `gabarit inconnu de ce worker : « ${template} » (gabarit de repli absent ou refusé)`;
           await cloturerJournal({
             template,
             recipient: to,
@@ -378,6 +445,14 @@ export function startEmailWorker(): Worker<EmailJobData, EmailRetenu | void, Ema
           const motif = await motifDeRetenueAuDepart({ ...job.data, template }, job.id);
           if (motif !== null) {
             const trace = `Retenu à l'envoi : ${motif}`;
+            // Même alerte que la retenue pour rebond des autres gabarits : la personne n'a rien reçu.
+            if (
+              motif === MOTIF_RETENUE_REBOND &&
+              !estSollicitationSoumiseAOpposition(template, payload)
+            ) {
+              await signalerRetenueRebondAuDepart(to, template);
+            }
+            await signalerRelanceDevisRetenue({ ...job.data, template, jobId: job.id });
             if (job.id) {
               await marquerAnnule(job.id, trace);
             } else {
@@ -440,6 +515,54 @@ export function startEmailWorker(): Worker<EmailJobData, EmailRetenu | void, Ema
       }
       if (retenu) return { retenu: motifRetenu };
 
+      // Garde du lien de signature AU RENDU : un lien que ce serveur refuserait masquerait le
+      // bouton, l'e-mail partirait sans lien alors que l'ancien est révoqué. Échec définitif visible.
+      if (lienSignatureRefuseAuRendu(template, payload)) {
+        await traiterLienSignatureRefuse({
+          job,
+          template,
+          to,
+          locale,
+          marketing: marketing === true,
+          attempts,
+          entityType,
+          entityId,
+          payload,
+        });
+      }
+
+      // W1-S5 — lien de signature mort (retiré après un échec puis « Renvoyer », remplacé,
+      // périmé, inconnu) : rien ne part. Après les retenues (« annulé ») et le refus au rendu.
+      let lienRetire = false;
+      try {
+        lienRetire = await porteUnLienMort(payload);
+      } catch (err) {
+        return echecAuDepart(err);
+      }
+      if (lienRetire) {
+        // Au mieux : un lien remplacé et jamais parti ne doit pas pouvoir être rendu.
+        // Sauf après un blocage : un essai précédent a pu transmettre ce lien.
+        if (!(job.stalledCounter > 0)) await ecarterLiensRemplaces(payload).catch(() => {});
+        await cloturerJournal({
+          template,
+          recipient: to,
+          locale,
+          marketing: marketing === true,
+          attempts,
+          status: EmailLogStatus.failed,
+          error: MOTIF_LIEN_RETIRE_AU_DEPART,
+          failedAt: new Date(),
+          ...(entityType ? { entityType } : {}),
+          ...(entityId ? { entityId } : {}),
+          ...(jobId ? { jobId } : {}),
+        });
+        throw new UnrecoverableError(MOTIF_LIEN_RETIRE_AU_DEPART);
+      }
+
+      // W1-S6 — vrai dès l'appel au relais : avant, rien n'a pu partir (rendu, pièces jointes).
+      let transmissionTentee = false;
+      // Garde sur le texte des envois : un envoi retenu est un échec définitif dès ce passage.
+      let texteRetenu = false;
       try {
         // Pièces résolues AVANT le rendu : la phrase « pièces jointes » de certains gabarits ne
         // cite que les annexes réellement parties (une facultative omise au GET n'est pas promise).
@@ -451,30 +574,78 @@ export function startEmailWorker(): Worker<EmailJobData, EmailRetenu | void, Ema
               resolues.omises.map((o) => o.filename),
             )
           : payloadRendu;
-        const {
-          subject: subjectRendu,
-          html,
-          text,
-          famille,
-        } = await renderEmailTemplate(template, locale, payloadDuRendu, {
-          destinataire: to,
-        });
+        const rendre = (donnees: Record<string, unknown>) =>
+          renderEmailTemplate(template, locale, donnees, { destinataire: to });
+        let rendu = await rendre(payloadDuRendu);
         const attachments = resolues.pieces.length > 0 ? resolues.pieces : undefined;
         const notePieces = notePiecesFacultatives(resolues);
-        const noteCloture = [noteRepli, notePieces].filter(Boolean).join(" ");
         // Lot 2 : l'objet forcé depuis la corbeille prime sur celui du gabarit.
-        const subject = job.data.sujet?.trim() ? job.data.sujet.trim() : subjectRendu;
+        const objet = () => job.data.sujet?.trim() || rendu.subject;
+        // Contrôle APRÈS rendu : un code scellé présent dans la charge mais absent du rendu en
+        // clair n'est pas concerné. Rien n'est jamais déchiffré ici.
+        const controler = () =>
+          champsTouches({
+            destinataire: to,
+            objet: objet(),
+            html: rendu.html,
+            texte: rendu.text,
+            piecesJointes: attachments?.map((a) => a.filename).join("\n"),
+          });
+        let touches = controler();
+        const champsIllisibles = retirerTexteChiffre(payloadDuRendu).champs;
+        const prenoms = champsIllisibles.filter(estChampSalutation);
+        let noteSalutation: string | undefined;
+        if (touches.length > 0 || prenoms.length > 0) {
+          const signales = [...new Set([...touches, ...champsIllisibles])];
+          const rienDeTouche = touches.length === 0;
+          // Partir sans la valeur n'est permis que si TOUT ce qui est illisible est un prénom de
+          // salutation (un gabarit peut aussi l'écarter de lui-même : le rendu est alors propre).
+          const queLaSalutation =
+            prenoms.length > 0 &&
+            prenoms.length === champsIllisibles.length &&
+            !touches.includes("destinataire") &&
+            !touches.includes("piecesJointes");
+          let permis = false;
+          if (prenoms.length > 0 && (rienDeTouche || queLaSalutation)) {
+            try {
+              const sans = await rendre(poserSalutation(payloadDuRendu, prenoms, ""));
+              const avec = await rendre(poserSalutation(payloadDuRendu, prenoms, PRENOM_TEMOIN));
+              if (seuleLaSalutationChange(avec, sans)) {
+                rendu = sans;
+                touches = controler();
+                permis = touches.length === 0;
+                // Champ que le gabarit n'emploie pas : rien n'est retiré, rien à noter.
+                if (permis && !memeRendu(avec, sans)) {
+                  noteSalutation = `champ retiré (valeur illisible) : ${prenoms.join(", ")} ; envoyé sans prénom`;
+                }
+              }
+            } catch {
+              // Le gabarit ne se rend pas sans la valeur : l'envoi reste retenu.
+            }
+          }
+          if (!permis || noteSalutation) {
+            await signalerTexteChiffre({
+              canal: "email",
+              gabarit: template,
+              jobId,
+              champs: signales,
+            });
+          }
+          if (!permis) {
+            texteRetenu = true;
+            throw new UnrecoverableError(
+              `texte illisible dans l'envoi (${(touches.length > 0 ? touches : prenoms).join(", ")}) : rien n'est parti`,
+            );
+          }
+        }
+        const noteCloture = [noteRepli, noteSalutation, notePieces].filter(Boolean).join(" ");
+        const subject = objet();
+        const { html, text } = rendu;
         // RFC 8058 List-Unsubscribe (P0-RGPD-3 fix audit final 2026-05-09).
-        // Marketing emails ET transactionnels qui contiennent un lien
-        // unsubscribe DOIVENT exposer les headers `List-Unsubscribe` +
-        // `List-Unsubscribe-Post` pour Gmail/Yahoo/Apple/Outlook 2024+.
-        //
-        // Lot 1b (2026-09-02) : hors famille A, l'en-tête porte le jeton
-        // d'OPPOSITION du destinataire quand le gabarit n'apporte pas de jeton
-        // newsletter. Le bouton natif « Se désabonner » de Gmail existe donc
-        // sur le rapport ROI, la confirmation de contact, le rappel — et il
-        // fait la même chose que le lien du pied de page. Jamais en famille A :
-        // une facture ou un lien de connexion ne se « désabonne » pas.
+        // En-tête posé SI ET SEULEMENT SI le corps rendu porte un lien d'opposition ou de
+        // désabonnement (S2-S1) : ni famille, ni liste de gabarits, qui divergeraient du corps.
+        // Jeton : celui de la lettre s'il y en a un, sinon celui de la page du guide, sinon
+        // le jeton d'OPPOSITION du destinataire (lot 1b).
         const jetonNewsletter =
           payload && typeof payload === "object" && "unsubscribeToken" in payload
             ? typeof (payload as { unsubscribeToken?: unknown }).unsubscribeToken === "string"
@@ -494,10 +665,11 @@ export function startEmailWorker(): Worker<EmailJobData, EmailRetenu | void, Ema
           lireJetonOpposition(jetonPage) === normaliserAdresse(to)
             ? jetonPage
             : undefined;
-        const unsubscribeToken =
-          jetonNewsletter ??
-          jetonOppositionPage ??
-          (famille !== null && famille !== "A" ? jetonOpposition(to) : undefined);
+        const unsubscribeToken = corpsPorteLienDeDesabonnement(html)
+          ? (jetonNewsletter ?? jetonOppositionPage ?? jetonOpposition(to))
+          : undefined;
+        transmissionTentee = true;
+        jobsSansTransmission.set(job, false);
         const result = await sendEmail({
           to,
           subject,
@@ -507,6 +679,7 @@ export function startEmailWorker(): Worker<EmailJobData, EmailRetenu | void, Ema
           ...(unsubscribeToken ? { unsubscribeToken } : {}),
           ...(attachments ? { attachments } : {}),
         });
+        jobsAyantEnvoye.add(job);
         // Journalisation fail-soft : ne jamais rethrow après un envoi réussi
         // (sinon retry BullMQ → email renvoyé).
         await cloturerJournal({
@@ -577,8 +750,28 @@ export function startEmailWorker(): Worker<EmailJobData, EmailRetenu | void, Ema
         // attente », en CRÉAIT une autre. Un email livré au 2ᵉ essai laissait
         // un « échec » à vie dans la console ; un job mort en laissait cinq ; et
         // l'alarme « 3 e-mails en échec » comptait des lignes, pas des envois.
+        // W1-S6 — issue DOUTEUSE (l'e-mail a pu partir), testée AVANT `definitif`, au premier comme
+        // au dernier essai : la ligne reste « en attente » avec le marqueur, jamais « échec » (les
+        // renvois et les tâches planifiées reprennent les échecs), et le job n'est pas rejoué.
+        if (transmissionTentee && classerEchecEnvoi(errBrut) === "ambigu") {
+          await noterIssueInconnue({
+            template,
+            recipient: to,
+            locale,
+            marketing: marketing === true,
+            attempts,
+            error: motifIssueDouteuse(msg).slice(0, 2000),
+            ...(entityType ? { entityType } : {}),
+            ...(entityId ? { entityId } : {}),
+            ...(jobId ? { jobId } : {}),
+          });
+          // BullMQ lit ce nom : aucun nouvel essai. Code et pile d'origine conservés pour Sentry.
+          if (!(err instanceof Error)) throw new UnrecoverableError(msg);
+          err.name = "UnrecoverableError";
+          throw err;
+        }
         const tentativesMax = job.opts.attempts ?? 1;
-        const definitif = attempts >= tentativesMax;
+        const definitif = texteRetenu || attempts >= tentativesMax;
         if (!definitif) {
           await noterTentativeEchouee({
             template,
@@ -681,15 +874,24 @@ export function startEmailWorker(): Worker<EmailJobData, EmailRetenu | void, Ema
   // deja comme donnee personnelle et la masque avant Sentry. On ne protegeait
   // que le canal SaaS, jamais les journaux du conteneur. Le domaine reste
   // visible : c'est lui qui sert au diagnostic, et il n'identifie personne.
-  // « sent » seulement si le relais a accepté ; un job retenu au départ « termine » aussi côté
-  // BullMQ (sans throw), mais rien n'est parti : on journalise « retenu », jamais « sent ».
-  worker.on("completed", (job, resultat) =>
-    console.log(
-      estEmailRetenu(resultat)
-        ? `[email-worker] retenu: ${job.name} → ${redactEmailValue(String(job.data.to))} (${resultat.retenu})`
-        : `[email-worker] sent: ${job.name} → ${redactEmailValue(String(job.data.to))}`,
-    ),
-  );
+  // 🔑 « sent: » seulement si `sendEmail` a réellement abouti pour CE job (BullMQ rend au
+  // gestionnaire la même instance que celle du processeur). Un job « termine » aussi sans throw
+  // quand rien n'est parti (retenu au départ, déjà parti, écarté, verrou perdu) ou quand l'issue
+  // est inconnue : chacun a son libellé, jamais « sent: ».
+  worker.on("completed", (job, resultat) => {
+    const cible = `${job.name} → ${redactEmailValue(String(job.data.to))}`;
+    if (estEmailRetenu(resultat)) {
+      console.log(`[email-worker] retenu: ${cible} (${resultat.retenu})`);
+    } else if (jobsAyantEnvoye.has(job)) {
+      console.log(`[email-worker] sent: ${cible}`);
+    } else if (jobsIssueInconnue.has(job)) {
+      console.log(`[email-worker] issue inconnue, à vérifier dans ZeptoMail : ${cible}`);
+    } else if (jobsEtatRepare.has(job)) {
+      console.log(`[email-worker] déjà parti, état réparé : ${cible}`);
+    } else {
+      console.log(`[email-worker] terminé sans envoi : ${cible}`);
+    }
+  });
   worker.on("failed", (job, err) => {
     // STOP-T1b — jamais `err.message` brut : un refus du relais y cite l'adresse. Nom et code
     // de l'erreur seulement ; le détail reste dans Sentry (message masqué) et dans le journal.
@@ -701,13 +903,40 @@ export function startEmailWorker(): Worker<EmailJobData, EmailRetenu | void, Ema
     );
     // Sprint Final P1-2 (audit final 2026-05-22) — Sentry capture email-worker.
     captureWorkerError("email", "emails", job, err);
+    // W1-S5 — échec FINAL d'un e-mail qui n'est pas parti : son lien de signature est retiré.
+    // Certain aussi : un échec avant toute transmission (PDF introuvable, rendu, lien refusé au
+    // rendu, base illisible). Jamais après un blocage, même sur un refus du relais : un essai
+    // précédent a pu transmettre.
+    // Issue douteuse (dont le blocage BullMQ, `MESSAGE_BLOCAGE_BULLMQ`, que `classerEchecEnvoi`
+    // ne reconnaît pas comme « rien parti ») : le lien reste, la personne l'a peut-être reçu.
+    if (
+      job &&
+      typeof job.finishedOn === "number" &&
+      job.data?.template !== "submission-reply" &&
+      job.data?.template !== "candidature-reponse" &&
+      job.data?.template !== "email-manuel" &&
+      !(job.stalledCounter > 0) &&
+      (classerEchecEnvoi(err) === "rien_parti" || jobsSansTransmission.get(job) === true)
+    ) {
+      // Message fixe : l'erreur de la base n'est pas reprise (jamais de lien ni de jeton).
+      revoquerLiensNonPartis(job.data.payload).catch(() =>
+        captureWorkerError(
+          "email",
+          "emails",
+          job,
+          new Error("lien de signature non retiré après un échec définitif"),
+        ),
+      );
+    }
     // Échec FINAL d'une réponse (plus aucun essai) ou job tué deux fois : BullMQ ne rappelle pas
     // le processeur, la ligne resterait `pending`. `finishedOn` n'est posé que si le job ne sera
     // plus réessayé (bullmq `job.js` moveToFailed) ; le texte de BullMQ reste un second signal.
     if (
       job &&
       (typeof job.finishedOn === "number" || err.message === MESSAGE_BLOCAGE_BULLMQ) &&
-      (job.data?.template === "submission-reply" || job.data?.template === "candidature-reponse")
+      (job.data?.template === "submission-reply" ||
+        job.data?.template === "candidature-reponse" ||
+        job.data?.template === "email-manuel")
     ) {
       cloreEchecFinal({
         id: job.id,
@@ -846,7 +1075,7 @@ interface LigneReponse {
 }
 
 interface AdaptateurReponse<L extends LigneReponse> {
-  gabarit: GabaritReponse;
+  gabarit: GabaritEnvoiUnique;
   /** Relit la ligne (null si absente). */
   lire(replyId: string): Promise<L | null>;
   /** Pose un état sur la ligne, jamais si `sentAt` est rempli. */
@@ -867,22 +1096,37 @@ interface AdaptateurReponse<L extends LigneReponse> {
    * Ne doit jamais lever (une erreur de lecture = pas d'en-têtes de fil, l'envoi part comme avant).
    */
   enTetesFil?(ligne: L): Promise<EnTetesFil | null>;
+  /**
+   * Facultatif (e-mails écrits à la main) : contrôles propres, appelés SOUS LE VERROU avant
+   * l'envoi. `arret` = rien ne part (l'état est déjà écrit) ; sinon paramètres d'envoi en plus.
+   * Lève si une lecture est impossible. Absent : envoi inchangé.
+   */
+  avantEnvoi?(ligne: L, adresse: string): Promise<ControleDepart>;
+  /** Facultatif : dernière relecture juste avant l'envoi ; `false` = rien ne part. */
+  encoreAEnvoyer?(ligne: L): Promise<boolean>;
+  /**
+   * Facultatif : trace une issue inconnue quel que soit l'état lu (ligne close ou remise en file
+   * entre-temps). Absent : seule une ligne `pending`/`failed` est écrite.
+   */
+  noterIssueInconnue?(id: string): Promise<void>;
+  /** Facultatif : états, hors `pending`/`failed`, où le marqueur « parti » est quand même lu. */
+  marqueurAussiSur?: readonly string[];
 }
 
 const attendre = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 // Clés Redis `verrou:envoi-reponse:<gabarit>:<replyId>` et `envoye:envoi-reponse:…` : construites
 // par le module pur (AGENTS.md s'appuie sur ce littéral comme marqueur de contenu du conteneur).
-const cleVerrou = (gabarit: GabaritReponse, replyId: string) =>
+const cleVerrou = (gabarit: GabaritEnvoiUnique, replyId: string) =>
   cleVerrouEnvoiReponse(gabarit, replyId);
-const cleMarqueur = (gabarit: GabaritReponse, replyId: string) =>
+const cleMarqueur = (gabarit: GabaritEnvoiUnique, replyId: string) =>
   cleMarqueurEnvoiReponse(gabarit, replyId);
 
 export type IssueEchecEnvoi = "rien_parti" | "ambigu";
 
 /**
  * Un nouvel essai automatique n'est permis que si l'erreur PROUVE que le relais n'a pas pris le
- * message ; tout le reste est ambigu (champs d'erreur de nodemailer 9.0.5 : `code`, `responseCode`,
- * `syscall`). Si un texte de nodemailer change, l'erreur tombe en « ambigu » : jamais de doublon.
+ * message ; tout le reste est ambigu (champs d'erreur de nodemailer 10.6.7, version verrouillée :
+ * `code`, `responseCode`, `syscall`). Si un texte de nodemailer change, l'erreur tombe en « ambigu » : jamais de doublon.
  */
 export function classerEchecEnvoi(e: unknown): IssueEchecEnvoi {
   if (!(e instanceof Error)) return "ambigu";
@@ -912,10 +1156,21 @@ export function classerEchecEnvoi(e: unknown): IssueEchecEnvoi {
   ) {
     return "rien_parti";
   }
+  // 7. Pool à `maxRequeues: 0` (client.ts) : la connexion s'est fermée sans que l'envoi ait reçu de
+  //    réponse ni d'erreur, c'est-à-dire avant que le moindre octet du message soit lu (coupure à
+  //    l'accueil, ou à MAIL FROM sur une connexion réutilisée). Couple EXACT code + message ; le
+  //    pool rend le même à sa propre fermeture forcée, que client.ts ne fait que sans envoi en vol.
+  //    Éprouvé contre un faux relais (`email-worker.classer-echec-envoi-smtp.spec.ts`).
+  if (
+    x.code === "ECONNECTION" &&
+    x.message === "Reached maximum number of retries after connection was closed"
+  ) {
+    return "rien_parti";
+  }
   // Restent « ambigu » volontairement : « Unexpected socket close » (sans pool, elle peut survenir
   // après l'acceptation du message), `ECONNECTION` « Connection closed unexpectedly »,
   // `ETIMEDOUT` « Timeout », `ESOCKET` sans `syscall: "connect"` (certificats TLS compris),
-  // « Reached maximum number of retries after connection was closed ».
+  // « Reached maximum number of retries after connection was closed » SANS le code `ECONNECTION`.
   return "ambigu";
 }
 
@@ -951,6 +1206,11 @@ async function sondeDetenteur(
   if (tokenBull === null) return "mort"; // job non actif : aucun passage vivant ne le traite
   if (tokenCourant !== undefined && tokenBull === tokenCourant) return "mort"; // NOTRE passage (relance après blocage)
   return "vivant";
+}
+
+/** Ce verrou a-t-il été posé par un démarrage du job `jobId` ? */
+function estJetonDuJob(valeurVerrou: string, jobId: string | undefined): boolean {
+  return jobId !== undefined && RE_JETON.exec(valeurVerrou)?.[1] === jobId;
 }
 
 /** Reporte le job SANS consommer d'essai (`skipAttempt`) ni émettre `failed`. */
@@ -994,7 +1254,8 @@ async function dejaParti<L extends LigneReponse>(
     if (l.sentAt !== null && l.deliveryStatus !== "sent") await a.reparerEnvoye(l.id);
     return true;
   }
-  if (l.deliveryStatus !== "pending" && l.deliveryStatus !== "failed") return true;
+  const horsCircuit = l.deliveryStatus !== "pending" && l.deliveryStatus !== "failed";
+  if (horsCircuit && !a.marqueurAussiSur?.includes(l.deliveryStatus)) return true;
   const issueInconnue =
     l.deliveryStatus === "failed" && (l.errorMsg ?? "").startsWith(PREFIXE_ISSUE_INCONNUE);
   let marqueur: string | null;
@@ -1004,6 +1265,7 @@ async function dejaParti<L extends LigneReponse>(
       marqueur = await redis.get(cleMarqueur(a.gabarit, replyId));
     } catch (e) {
       captureWorkerError("email", "emails", ctx.job as Job, e);
+      jobsIssueInconnue.add(ctx.job as object);
       return true; // ni envoi, ni écriture, ni erreur relevée
     }
   } else {
@@ -1017,10 +1279,30 @@ async function dejaParti<L extends LigneReponse>(
       captureWorkerError("email", "emails", ctx.job as Job, echec);
       await reporter(ctx, delaiReportCroissant(ctx, REPORT_ECRITURE_MS));
     }
+    jobsEtatRepare.add(ctx.job as object);
     return true;
   }
+  // Ligne close par le site pendant un envoi, sans marqueur : si le verrou porte un AUTRE
+  // démarrage de ce même job, celui-ci a été tué en cours d'envoi. La trace doit le dire, sinon un
+  // rejeu après l'expiration du verrou renverrait l'e-mail.
+  if (
+    horsCircuit &&
+    a.noterIssueInconnue &&
+    !(l.errorMsg ?? "").startsWith(PREFIXE_ISSUE_INCONNUE)
+  ) {
+    const valeur = await redisAvantEnvoi(a, l.id, ctx, () =>
+      redis.get(cleVerrou(a.gabarit, replyId)),
+    );
+    const courant = `${ctx.jobId ?? "sans-id"}-${ctx.essai}-${ctx.demarrage}`;
+    if (valeur !== null && valeur !== courant && estJetonDuJob(valeur, ctx.jobId)) {
+      await a.noterIssueInconnue(l.id);
+      jobsIssueInconnue.add(ctx.job as object);
+      return true;
+    }
+  }
   // Issue inconnue : seul un humain la débloque (« Réessayer » remet `errorMsg: null`).
-  return issueInconnue;
+  if (issueInconnue) jobsIssueInconnue.add(ctx.job as object);
+  return horsCircuit || issueInconnue;
 }
 
 async function libererVerrou(cle: string, valeur: string): Promise<boolean> {
@@ -1062,16 +1344,25 @@ async function cloreIssueInconnue<L extends LigneReponse>(
       if (echec !== null) return echecEcriture(echec);
     } else if (dejaClos) {
       if (ligne.deliveryStatus !== "sent") await a.reparerEnvoye(ligne.id);
-    } else if (ligne.deliveryStatus === "pending" || ligne.deliveryStatus === "failed") {
+    } else if (
+      a.noterIssueInconnue ||
+      ligne.deliveryStatus === "pending" ||
+      ligne.deliveryStatus === "failed"
+    ) {
       try {
-        await a.ecrireSiNonEnvoye(ligne.id, {
-          deliveryStatus: "failed",
-          failedAt: maintenant,
-          errorMsg: MOTIF_ISSUE_INCONNUE,
-        });
+        if (a.noterIssueInconnue) {
+          await a.noterIssueInconnue(ligne.id);
+        } else {
+          await a.ecrireSiNonEnvoye(ligne.id, {
+            deliveryStatus: "failed",
+            failedAt: maintenant,
+            errorMsg: MOTIF_ISSUE_INCONNUE,
+          });
+        }
       } catch (err) {
         return echecEcriture(err);
       }
+      if (job) jobsIssueInconnue.add(job);
       captureWorkerError(
         "email",
         "emails",
@@ -1188,12 +1479,41 @@ async function envoyerReponseUnSeulEnvoi<L extends LigneReponse>(
       });
       return;
     }
+    let propres: Partial<SendEmailParams> = {};
+    if (a.avantEnvoi) {
+      const controle = await a.avantEnvoi(ligne, to);
+      if (controle.arret) return;
+      propres = controle.params;
+    }
+
     // Mis en file avec `to = ""` : la mise à l'écart se relit ICI, sur l'adresse déchiffrée.
     if ((await dateDeMiseAEcart(to, a.gabarit)) !== null) {
       await a.ecrireSiNiEnvoyeNiIssueInconnue(ligne.id, {
         deliveryStatus: "failed",
         failedAt: new Date(),
         errorMsg: "retenu : la personne a demandé l'effacement (mise à l'écart de tout envoi)",
+      });
+      return;
+    }
+
+    // Garde sur le texte des envois : échec franc, le texte rédigé n'est pas réécrit.
+    const illisibles = champsTouches({
+      destinataire: to,
+      objet: ligne.subject,
+      html: ligne.bodyHtml,
+      texte: ligne.bodyText,
+    });
+    if (illisibles.length > 0) {
+      await a.ecrireSiNiEnvoyeNiIssueInconnue(ligne.id, {
+        deliveryStatus: "failed",
+        failedAt: new Date(),
+        errorMsg: `retenu : texte illisible dans le message (${illisibles.join(", ")}), rien n'est parti`,
+      });
+      await signalerTexteChiffre({
+        canal: "email",
+        gabarit: a.gabarit,
+        jobId: ctx.jobId,
+        champs: illisibles,
       });
       return;
     }
@@ -1234,6 +1554,9 @@ async function envoyerReponseUnSeulEnvoi<L extends LigneReponse>(
       }
     }
 
+    // Dernière relecture : la ligne a pu être retenue ou remise en file depuis les contrôles.
+    if (a.encoreAEnvoyer && !(await a.encoreAEnvoyer(ligne))) return;
+
     let messageId: string;
     envoiTente = true;
     try {
@@ -1243,9 +1566,16 @@ async function envoyerReponseUnSeulEnvoi<L extends LigneReponse>(
         html: ligne.bodyHtml,
         text: ligne.bodyText,
         replyTo,
+        // S2-S1 : même règle que les gabarits — l'en-tête suit le corps déjà rendu (la réponse à
+        // un candidat apporteur porte le lien d'opposition).
+        ...(corpsPorteLienDeDesabonnement(ligne.bodyHtml)
+          ? { unsubscribeToken: jetonOpposition(to) }
+          : {}),
         ...(fil ? fil : {}),
+        ...propres,
       });
       messageId = resultat.messageId;
+      jobsAyantEnvoye.add(ctx.job as object);
     } catch (e) {
       if (classerEchecEnvoi(e) === "ambigu") {
         // Le relais a pu prendre le message : issue inconnue tout de suite, aucun nouvel essai,
@@ -1322,19 +1652,38 @@ async function cloreEchecFinal(job: {
   data: { template: string; payload: Record<string, unknown> };
   moveToDelayed(timestamp: number, token?: string): Promise<void>;
 }): Promise<void> {
-  const replyId = job.data.payload["replyId"];
+  const manuel = job.data.template === "email-manuel";
+  const replyId = job.data.payload[manuel ? "emailManuelId" : "replyId"];
   if (typeof replyId !== "string") return;
-  const a: AdaptateurReponse<LigneSubmissionReply> | AdaptateurReponse<LigneCandidature> | null =
-    job.data.template === "submission-reply"
+  const a = manuel
+    ? adaptateurEmailManuel(job.data.payload)
+    : job.data.template === "submission-reply"
       ? adaptateurSubmissionReply()
       : job.data.template === "candidature-reponse"
         ? adaptateurCandidature()
         : null;
   if (!a) return;
-  const ar = a as AdaptateurReponse<LigneReponse>;
+  const ar = a as unknown as AdaptateurReponse<LigneReponse>;
   const ligne = await ar.lire(replyId);
-  if (!ligne || ligne.deliveryStatus !== "pending") return;
+  if (!ligne) return;
   if (ligne.sentAt !== null || ligne.providerMessageId !== null) return;
+  if (ligne.deliveryStatus !== "pending") {
+    // Ligne close par le site pendant que ce job envoyait : un verrou de CE job encore posé dit que
+    // l'issue est inconnue (`cloreIssueInconnue` écrit aussi « envoyé » si le marqueur est là).
+    if (!ar.marqueurAussiSur?.includes(ligne.deliveryStatus)) return;
+    let pose: string | null;
+    try {
+      pose = await redis.get(cleVerrou(ar.gabarit, replyId));
+    } catch (e) {
+      // Verrou illisible : on ne sait pas si l'e-mail est parti, « Réessayer » doit être refusé.
+      captureWorkerError("email", "emails", job as Job, e);
+      await ar.noterIssueInconnue?.(ligne.id);
+      return;
+    }
+    if (pose === null || !estJetonDuJob(pose, job.id)) return;
+    await cloreIssueInconnue(ar, replyId, job, undefined, pose, () => false);
+    return;
+  }
 
   let marqueur: string | null;
   let valeur: string | null;
@@ -1515,4 +1864,14 @@ async function handleCandidatureReponse(
   ctx: ContexteEssai,
 ): Promise<void> {
   await envoyerReponseUnSeulEnvoi(payload, ctx, adaptateurCandidature());
+}
+
+// email-manuel : la charge porte `emailManuelId` (et non `replyId`), `piecesIds` et `n`.
+async function handleEmailManuel(
+  payload: Record<string, unknown>,
+  ctx: ContexteEssai,
+): Promise<void> {
+  const id = payload["emailManuelId"];
+  if (!estIdentifiantEmailManuel(id)) return; // rien à relire : rien ne part
+  await envoyerReponseUnSeulEnvoi({ replyId: id }, ctx, adaptateurEmailManuel(payload));
 }

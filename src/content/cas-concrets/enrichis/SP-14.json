@@ -1,0 +1,109 @@
+{
+  "id": "SP-14",
+  "requete_principale": "acquéreurs d'un programme neuf",
+  "titre_question": "Comment suivre les acquéreurs d'un programme neuf avec l'IA ?",
+  "meta_description": "Suivre les acquéreurs d'un programme neuf avec l'IA : pièces, choix, réponses dues et relances préparées. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut suivre les acquéreurs d'un programme neuf : pièces reçues, choix de finition, réponses que vous devez, et relances préparées. Axion-IA.com met en place ce suivi avec les TPE et les PME ; le responsable de programme confirme les étapes et envoie les relances.",
+  "definition": "Suivre les acquéreurs d'un programme neuf consiste à noter pour chacun les étapes franchies, les pièces reçues, les choix faits et les réponses encore attendues.",
+  "intertitres": {
+    "gain": "Voir le dossier qui n'avance plus",
+    "demonstration": "Quatre lots, deux dossiers à reprendre",
+    "situation": "Une question de carrelage restée sans réponse",
+    "moyen": "Des dépôts à la liste du responsable",
+    "conditions": "Quand le tableau ignore un appel",
+    "validation": "Qui traite les dossiers difficiles ?",
+    "questions": "Vos questions sur les dossiers de réservation"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA lit les dates du dossier, repère les pièces en retard et les réponses dues, puis rédige les relances sans les envoyer.",
+  "demonstration": {
+    "entree": [
+      "Lundi 5 octobre 2026. Lot 3, Garnier : question sur le carrelage posée le 14 septembre.",
+      "Lot 5, Benali : accord de prêt attendu le 25 septembre, non reçu.",
+      "Lot 8, Perrin : choix de cuisine attendu le 19 octobre. Lot 9, Costa : complet le 2 octobre."
+    ],
+    "traitement": [
+      "Question sans réponse ou date dépassée : en tête.",
+      "Les échéances à venir suivent, puis les dossiers complets."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : suivi de quatre lots au 5 octobre",
+      "colonnes": ["Lot", "Acquéreur", "Point suivi", "Date", "État"],
+      "lignes": [
+        ["3", "Garnier", "Question carrelage", "14 septembre", "À répondre"],
+        ["5", "Benali", "Accord de prêt", "25 septembre", "En retard"],
+        ["8", "Perrin", "Choix de cuisine", "19 octobre", "À venir"],
+        ["9", "Costa", "Dossier", "2 octobre", "Complet"]
+      ]
+    },
+    "lecture": "Garnier attend votre réponse depuis trois semaines et la pièce de Benali a dix jours de retard. Deux dossiers passent en tête, avec une relance à relire pour Benali."
+  },
+  "prerequis": [
+    "La liste des étapes et des choix propre au programme.",
+    "Une date limite inscrite pour chaque pièce et chaque choix.",
+    "Les appels importants notés dans le dossier le jour même."
+  ],
+  "limites": [
+    "Une réponse donnée de vive voix et non notée laisse le dossier marqué comme en attente.",
+    "Une pièce déposée peut être illisible ou incomplète : quelqu'un doit l'ouvrir avant de la compter.",
+    "Le tableau montre un retard, mais ne négocie pas avec un acquéreur qui hésite à poursuivre."
+  ],
+  "questions_longues": [
+    {
+      "question": "Que trouve chaque acquéreur dans son espace ?",
+      "reponse": "Chaque acquéreur trouve dans son espace ses étapes, les pièces demandées, les choix à faire et leurs dates. Il dépose ses documents au même endroit. Chaque demande affiche sa date limite. Relisez les libellés avec une personne extérieure avant d'ouvrir le premier espace."
+    },
+    {
+      "question": "Que faire d'un choix de finition reçu trop tard ?",
+      "reponse": "Un choix de finition reçu trop tard est signalé au responsable de programme, qui vérifie avec l'entreprise de travaux ce qui reste possible. Il accepte, propose une autre solution ou refuse, puis l'explique à l'acquéreur. Sa réponse est notée dans le dossier, avec la date."
+    },
+    {
+      "question": "Peut-on préparer un état des ventes pour la banque ?",
+      "reponse": "Oui, un état des ventes peut être préparé à partir du tableau, lot par lot, avec les étapes franchies et les pièces manquantes. Vérifiez chaque ligne avant de l'envoyer, surtout les dernières semaines. La banque peut demander une autre présentation : partez alors de son modèle."
+    },
+    {
+      "question": "Comment reprendre un programme déjà en cours ?",
+      "reponse": "Un programme déjà en cours se reprend lot par lot, en commençant par les dossiers les plus proches d'une échéance. Saisissez seulement les étapes faites, les pièces reçues et les points ouverts. Les anciens échanges restent dans vos messageries et se consultent quand une question les concerne."
+    },
+    {
+      "question": "Les relances partent-elles seules aux acquéreurs ?",
+      "reponse": "Non, les relances aux acquéreurs ne partent pas seules : elles sont rédigées, puis relues et envoyées par le responsable de programme. Vous pouvez en retenir une après un appel, ou changer son ton pour un acquéreur inquiet. La date d'envoi est notée au dossier."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois lignes du tableau fictif des lots ; le lot 5, en retard, en couleur.",
+    "legende": "Données fictives : une pièce en retard ressort.",
+    "lignes": [
+      ["Lot 3", "À répondre"],
+      ["Lot 5", "En retard"],
+      ["Lot 9", "Complet"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Chaque dossier d'acquéreur suivi jusqu'aux clés",
+    "resume_court": "Étapes, pièces et choix de chaque acquéreur sont réunis, et les dossiers en attente passent en tête.",
+    "ce_que_ca_change": "Vous pouvez repérer un dossier arrêté ou une réponse que vous devez, puis agir avant de préparer l'état des ventes pour la banque.",
+    "ligne_des_comptes": "Chiffre d'affaires",
+    "situation_depart": "Il reste quatre lots à conclure avant la tranche suivante. Un acquéreur attend une réponse sur son carrelage depuis trois semaines, un autre n'a pas envoyé son accord de prêt. Personne ne l'avait vu, et la banque demande des nouvelles.",
+    "moyen": "Chaque acquéreur dépose ses pièces et ses choix dans son espace. Les dates prévues sont comparées à ce qui est reçu, et l'équipe voit d'abord les retards et les réponses qu'elle doit encore donner.",
+    "etapes": [
+      "Le responsable fixe les étapes et les choix",
+      "L'espace acquéreur est réglé avec vous",
+      "Les acquéreurs déposent leurs pièces et choix",
+      "Le responsable répond et envoie les relances"
+    ],
+    "validation_humaine": "Le responsable de programme confirme les étapes importantes, envoie les relances et traite les dossiers difficiles.",
+    "formation_associee": "Votre équipe apprend à tenir un dossier jusqu'à la remise des clés."
+  },
+  "a_verifier_droit": null
+}

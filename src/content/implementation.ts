@@ -103,7 +103,7 @@ export const IMPLEMENTATIONS: ReadonlyArray<ImplementationContent> = [
     en: makeEn({
       eyebrow: "Premium service · Module 3",
       title: "Custom enterprise AI (on quote)",
-      answer: `Tailor-made AI implementation for large accounts: models fine-tuned on your data, deep integration into your systems, dedicated team. Pricing on request, ${IA_CUSTOM_TIER.durationEn} delivery.`,
+      answer: `Tailor-made AI implementation for demanding projects: models fine-tuned on your data, deep integration into your systems, dedicated team. Pricing on request, ${IA_CUSTOM_TIER.durationEn} delivery.`,
     }),
   },
   {

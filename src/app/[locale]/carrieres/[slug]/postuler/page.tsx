@@ -23,6 +23,8 @@ import {
 import { pageNouvelle } from "@/lib/refonte/choix";
 import type { PageRefonte } from "@/lib/refonte/pages";
 
+import { titreOngletOffre } from "../textes-offre";
+
 /** Clé proposée, absente de `pages.ts` (réservé) : sans elle, la version 2027 ne se voit qu'en aperçu admin. Même valeur que dans `_v2027/cles.ts`. */
 const CLE_POSTULER = "carriere-postuler" as PageRefonte;
 
@@ -38,10 +40,11 @@ export async function generateMetadata({
   const isFr = locale === "fr";
   const offer = await getJobOfferBySlug(slug);
   const title = offer ? (isFr ? offer.titleFr : offer.titleEn) : isFr ? "offre" : "role";
+  const titreOnglet = titreOngletOffre(isFr ? `Postuler · ${title}` : `Apply · ${title}`);
   const base = await buildProductMetadata({
     locale: locale as Locale,
     path: `/carrieres/${slug}/postuler`,
-    title: isFr ? `Postuler · ${title} · Axion-IA.com` : `Apply · ${title} · Axion-IA.com`,
+    title: titreOnglet,
     // L14 — une offre d'intervenant ne promet pas un « CV optionnel » : le CV de
     // moins de 24 mois est une pièce vérifiée au parcours.
     description: estOffreIntervenant(offer)
@@ -52,7 +55,7 @@ export async function generateMetadata({
         ? "Postulez en quelques minutes — CV optionnel."
         : "Apply in a few minutes — CV optional.",
   });
-  return { ...base, robots: { index: false, follow: true } };
+  return { ...base, title: { absolute: titreOnglet }, robots: { index: false, follow: true } };
 }
 
 export default async function PostulerPage({

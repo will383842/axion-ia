@@ -140,7 +140,7 @@ export const FICHE_LIMOGES: FicheLocale = {
     },
     {
       q: "Venez-vous à Panazol ou au Palais-sur-Vienne ?",
-      a: "Oui, nous couvrons les 20 communes de Limoges Métropole, d’Aureil à Verneuil-sur-Vienne. Aucune adresse limousine n’est à rejoindre : c’est l’équipe qui vient jusqu’à vos bureaux ou votre atelier. Le entretien préalable gratuit de 45 minutes arrête le lieu, la date et la liste des participants.",
+      a: "Oui, nous couvrons les 20 communes de Limoges Métropole, d’Aureil à Verneuil-sur-Vienne. Aucune adresse limousine n’est à rejoindre : c’est l’équipe qui vient jusqu’à vos bureaux ou votre atelier. Le entretien préalable gratuit arrête le lieu, la date et la liste des participants.",
     },
     {
       q: "Qu’est-ce qui est cité comme repères publics à Limoges ?",

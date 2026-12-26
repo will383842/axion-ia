@@ -4,6 +4,7 @@ import { Titre } from "@/components/pages-2027/socle/Titre";
 import { buildWebPageJsonLd } from "@/lib/seo";
 import { AppelFinalAvis, Bouton, CadreAvis, HeroAvis, VoirAussi } from "./commun";
 import { REGLES } from "./contenu-2027";
+import { ReglesAvis } from "./famille";
 import { RUBRIQUES } from "@/lib/reviews/charte-rubriques";
 import { DESCRIPTION_CHARTE, TITRE_CHARTE } from "./meta-2027";
 
@@ -35,6 +36,7 @@ export function CorpsCharte2027() {
         ]}
         titre={{ avant: "Comment nous ", accent: "contrôlons", apres: " les avis" }}
         intro="Nos règles, en clair : qui peut déposer un avis, comment il est relu, ce qui est publié et pendant combien de temps."
+        visuel="charte"
         introTel="Nos règles, en clair."
       >
         <Bouton href="/fr/avis/deposer">Déposer un avis</Bouton>
@@ -46,38 +48,33 @@ export function CorpsCharte2027() {
           texte={{ avant: "L’essentiel en ", accent: "quatre règles" }}
           id="av-resume"
         />
-        <ul className="av-tuiles">
-          {REGLES.map((r) => (
-            <li key={r.t}>
-              <b>{r.t}</b>
-              <span className="av-tel-non">{r.d}</span>
-            </li>
-          ))}
-        </ul>
+        <ReglesAvis regles={REGLES} />
       </Section>
 
       <Section etiquette="av-rubriques">
         <Titre niveau={2} texte={{ avant: "Les ", accent: "dix rubriques" }} id="av-rubriques" />
-        <nav className="av-sommaire av-tel-non" aria-label="Sommaire de la charte">
-          <ol>
-            {RUBRIQUES.map((r, i) => (
-              <li key={r.titre}>
-                <a href={`#${ancre(i)}`}>{r.titre}</a>
-              </li>
-            ))}
-          </ol>
-        </nav>
-        <div className="av-rubriques">
-          {RUBRIQUES.map((r, i) => (
-            <details key={r.titre} className="av-rub" id={ancre(i)}>
-              <summary>
-                <h3>{r.titre}</h3>
-              </summary>
-              {r.corps.map((p) => (
-                <p key={p}>{p}</p>
+        <div className="av-charte">
+          <nav className="av-sommaire av-tel-non" aria-label="Sommaire de la charte">
+            <ol>
+              {RUBRIQUES.map((r, i) => (
+                <li key={r.titre}>
+                  <a href={`#${ancre(i)}`}>{r.titre}</a>
+                </li>
               ))}
-            </details>
-          ))}
+            </ol>
+          </nav>
+          <div className="av-rubriques">
+            {RUBRIQUES.map((r, i) => (
+              <details key={r.titre} className="av-rub" id={ancre(i)}>
+                <summary>
+                  <h3>{r.titre}</h3>
+                </summary>
+                {r.corps.map((p) => (
+                  <p key={p}>{p}</p>
+                ))}
+              </details>
+            ))}
+          </div>
         </div>
       </Section>
 

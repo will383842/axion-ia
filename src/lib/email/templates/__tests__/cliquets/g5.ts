@@ -25,6 +25,8 @@ export const GROUPE_G5 = {
     "qualiopi-presence-confirmation",
     "qualiopi-presence-entreprise",
     "documents-nouvelle-version",
+    "session-changement-stagiaire",
+    "session-changement-entreprise",
   ] as const,
   dettes: {
     nonMigre: [
@@ -44,6 +46,9 @@ export const GROUPE_G5 = {
       "qualiopi-presence-confirmation",
       "qualiopi-presence-entreprise",
       "documents-nouvelle-version",
+      // L5d : aucun gabarit ne porte encore la marque de migration (comme l'accusé L5c en G2).
+      "session-changement-stagiaire",
+      "session-changement-entreprise",
     ],
     salutationHorsOuverture: [
       "qualiopi-convocation",
@@ -63,23 +68,7 @@ export const GROUPE_G5 = {
       "qualiopi-presence-entreprise",
       "documents-nouvelle-version",
     ],
-    salutationNomComplet: [
-      "qualiopi-convocation",
-      "qualiopi-rappel-j7",
-      "qualiopi-rappel-j1",
-      "qualiopi-satisfaction-j1",
-      "qualiopi-suivi-j30",
-      "qualiopi-positionnement",
-      "qualiopi-questionnaire-relance",
-      "qualiopi-enquete-entreprise",
-      "qualiopi-liste-stagiaires",
-      "qualiopi-adaptation-stagiaire",
-      "qualiopi-attestation-disponible",
-      "qualiopi-portail-acces",
-      "qualiopi-emargement-lien",
-      "qualiopi-presence-confirmation",
-      "qualiopi-presence-entreprise",
-    ],
+    salutationNomComplet: [],
     signatureDansLeCorps: [],
     repondezDansLeCorps: [],
     delaiEnDur: [],

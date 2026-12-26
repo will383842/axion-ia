@@ -2,7 +2,7 @@
 /**
  * Lots L4 + L5 — le hub nu `/fr/galerie` est un sommaire par thème : un H1, des H2 par thème dans
  * l'ordre de `THEMES`, des H3 par tâche et par région, un lien « voir tout » par section,
- * jamais de lien vers `/appel`, jamais Grenoble, aucun composant client.
+ * jamais de lien vers `/appel`, Grenoble listée comme les autres villes, aucun composant client.
  */
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -35,6 +35,9 @@ vi.mock("next/image", () => ({
 
 import { THEMES, VITRINES } from "@/content/galerie/classement";
 import { IMAGES_MASQUEES } from "@/content/galerie/images-masquees";
+import { TEXTES_PHOTOS_FONDATEUR } from "@/content/galerie/textes-photos-fondateur";
+import { IMAGES_FAITES_PAR_IA } from "@/content/galerie/images-ia";
+import { estPhotoDuFondateur } from "@/content/galerie/photos-fondateur";
 import GalleryIndexPage from "../page";
 import { buildQueryString } from "../filtres";
 import { HUB_GENERAL_FR, TITRES_SECTIONS } from "../hub-contenu";
@@ -94,6 +97,14 @@ const VILLES = [
     geoPlacename: "Grenoble, France",
   }),
 ];
+
+/** Tous les nœuds `ImageObject` d'un JSON-LD, à toute profondeur. */
+function images(n: unknown): Record<string, unknown>[] {
+  if (!n || typeof n !== "object") return [];
+  const o = n as Record<string, unknown>;
+  const ici = o["@type"] === "ImageObject" ? [o] : [];
+  return [...ici, ...Object.values(o).flatMap(images)];
+}
 
 async function rendre(): Promise<string> {
   return decoder(
@@ -200,9 +211,10 @@ describe("hub nu en sections", () => {
     expect(html).toContain('href="/fr/journee-ia"');
   });
 
-  it("aucun « Grenoble » dans le HTML, même quand la base en renvoie une image", async () => {
+  it("Grenoble est liée à sa fiche, sous sa région, quand la base en renvoie une image", async () => {
     const html = await rendre();
-    expect(html).not.toMatch(/grenobl/i);
+    const region = /<section id="ville-auvergne-rhone-alpes".*?<\/section>/s.exec(html)?.[0] ?? "";
+    expect(region).toContain('<a href="/fr/galerie/axion-ia-ville-grenoble">Grenoble</a>');
   });
 
   it("aucun « généré par IA »", async () => {
@@ -227,7 +239,59 @@ describe("hub nu en sections", () => {
     const html = await rendre();
     expect(html).toContain(HUB_GENERAL_FR.h1);
     expect(html).toContain(TITRES_SECTIONS.villes);
-    expect(html).toContain(">0 image libres de droits");
+    expect(html).toContain(">0 image · licence CC BY 4.0, hors logos et images réservées");
+  });
+
+  it("les images réservées ne comptent pas parmi les images libres", async () => {
+    // 156 images par rubrique, dont 9 logos (cf. `charger`) : 147 hors logos.
+    bd.count.mockResolvedValue(7);
+    expect(await rendre()).toContain(
+      ">140 images · licence CC BY 4.0, hors logos et images réservées",
+    );
+    const [arg] = bd.count.mock.calls[0] as [{ where: { AND: unknown[] } }];
+    expect(JSON.stringify(arg.where)).toContain("axion-ia-williams-jullin-reunion-dirigeant");
+  });
+
+  it("les images faites par IA ne comptent pas parmi les images sous CC BY", async () => {
+    type Condition = {
+      slug?: { in: string[] };
+      translations?: { some: { slug: { in: string[] } } };
+    };
+    const slugs = IMAGES_FAITES_PAR_IA.map((i) => i.slug);
+    // Base en mémoire : autant de fiches que d'images faites par IA, toutes en CC BY en base.
+    bd.count.mockImplementation(async (arg: { where: { AND: Array<{ OR?: Condition[] }> } }) => {
+      const ou = arg.where.AND.flatMap((c) => c.OR ?? []);
+      return slugs.filter((s) => ou.some((c) => c.slug?.in.includes(s))).length;
+    });
+    expect(await rendre()).toContain(`>${147 - slugs.length} images · licence CC BY 4.0`);
+    // Le slug d'une image peut n'être que dans sa traduction : elle est écartée aussi.
+    const ou = bd.count.mock.calls[0]![0].where.AND.flatMap(
+      (c: { OR?: Condition[] }) => c.OR ?? [],
+    );
+    expect(ou).toContainEqual({ translations: { some: { slug: { in: slugs } } } });
+  });
+
+  it("JSON-LD du hub : une photo du fondateur, en cc-by-4.0 en base, n'a aucune licence", async () => {
+    const theme = THEMES.find((t) =>
+      VITRINES[t.cle]?.some((s) => estPhotoDuFondateur({ slug: s })),
+    );
+    const slug = VITRINES[theme!.cle]!.find((s) => estPhotoDuFondateur({ slug: s }))!;
+    const temoin = VITRINES[theme!.cle]!.find((s) => !estPhotoDuFondateur({ slug: s }))!;
+    const ligne = { module: theme!.module, licenseType: "cc-by-4.0" };
+    charger([image(slug, ligne), image(temoin, ligne)]);
+    const html = await rendre();
+    const noeuds = [
+      ...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs),
+    ].flatMap((m) => images(JSON.parse(m[1]!)));
+    const du = (s: string) => noeuds.filter((n) => String(n["contentUrl"]).includes(`/${s}.`));
+    expect(du(slug).length).toBeGreaterThan(0);
+    for (const n of du(slug)) {
+      expect(n).not.toHaveProperty("license");
+      expect(n).not.toHaveProperty("acquireLicensePage");
+      expect(n["copyrightNotice"]).toContain("Tous droits réservés");
+    }
+    // Témoin : une image ordinaire de la même rubrique garde sa licence.
+    expect(du(temoin).some((n) => "license" in n)).toBe(true);
   });
 
   it("une seule image prioritaire : la première vitrine", async () => {
@@ -245,13 +309,35 @@ describe("hub nu en sections", () => {
 describe("images masquées (noindex) : retirées du hub", () => {
   it("toutes les requêtes du hub écartent les images masquées par leur slug", async () => {
     await rendre();
-    const requetes = [...bd.findMany.mock.calls, ...bd.groupBy.mock.calls];
+    // La recherche des fiches `noindex` (textes seuls, rien d'affiché) n'est pas une requête de liste.
+    const listes = bd.findMany.mock.calls.filter(
+      ([a]) => !a.select?.translations?.select?.description,
+    );
+    const requetes = [...listes, ...bd.groupBy.mock.calls];
     expect(requetes.length).toBeGreaterThanOrEqual(4);
     const masques = IMAGES_MASQUEES.map((i) => i.slug);
     for (const [arg] of requetes) {
       const json = JSON.stringify(arg.where.AND);
       expect(json).toContain(masques[0] as string);
       expect(json).toContain(masques[masques.length - 1] as string);
+    }
+  });
+});
+
+describe("fiches noindex : jamais liées depuis le hub", () => {
+  it("chaque requête de liste et de décompte écarte leurs identifiants", async () => {
+    // La recherche des fiches rend ces deux-là sans texte : leurs fiches sont `noindex`.
+    charger([image("sans-texte-a"), image("sans-texte-b")]);
+    await rendre();
+    const listes = bd.findMany.mock.calls.filter(
+      ([a]) => !a.select?.translations?.select?.description,
+    );
+    const requetes = [...listes, ...bd.groupBy.mock.calls, ...bd.count.mock.calls];
+    expect(requetes.length).toBeGreaterThanOrEqual(5);
+    for (const [arg] of requetes) {
+      expect(arg.where.AND).toContainEqual({
+        id: { notIn: ["id-sans-texte-a", "id-sans-texte-b"] },
+      });
     }
   });
 });
@@ -266,5 +352,21 @@ describe("villes rangées par région (L5)", () => {
     expect(html.match(/>Paris/g)).toHaveLength(1);
     expect(html).toContain(">Lyon</a>");
     expect(html).toContain('href="/fr/galerie?module=ville&region=ile-de-france"');
+  });
+});
+
+describe("photos du fondateur dans la galerie", () => {
+  it("la vignette porte le titre et le texte alternatif de sa fiche, jamais l'accroche de la base", async () => {
+    const connus = Object.values(VITRINES)
+      .flat()
+      .filter((slug) => slug in TEXTES_PHOTOS_FONDATEUR);
+    expect(connus.length).toBeGreaterThan(0);
+    charger(connus.map((slug) => image(slug)));
+    const html = await rendre();
+    for (const slug of connus) {
+      expect(html, slug).toContain(TEXTES_PHOTOS_FONDATEUR[slug]!.title);
+      expect(html, slug).toContain(TEXTES_PHOTOS_FONDATEUR[slug]!.alt);
+      expect(html, slug).not.toContain(`Titre ${slug}`);
+    }
   });
 });

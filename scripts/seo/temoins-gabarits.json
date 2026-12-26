@@ -1,5 +1,5 @@
 {
-  "commentaire": "Pages témoins de la garde O3 : chemins du site seulement, 1 à 3 par gabarit. `depuis` + `motif` = première (ou dernière) adresse de la page `depuis` dont le chemin satisfait `motif` (les pages fixes de /fr/carrieres, liées avant et après la liste des offres, sont exclues du motif des offres).",
+  "commentaire": "Pages témoins de la garde O3 : chemins du site seulement, 1 à 3 par gabarit. `depuis` + `motif` = première (ou dernière) adresse de la page `depuis` dont le chemin satisfait `motif` (les pages fixes de /fr/carrieres, liées avant et après la liste des offres, sont exclues du motif des offres). Depuis le 22/12/2026, la liste porte aussi les gabarits de la refonte 2027 dont le JSON-LD a été rebranché (formations, appel, audit, coaching, FAQ, presse, comparatif) : la garde mesure le rendu servi, donc la version 2027 dès que sa clé est à « nouvelle » dans `src/lib/refonte/pages.ts` ; pour une clé encore à « ancienne », le témoin fixe le plancher que la bascule ne devra pas réduire.",
   "temoins": [
     { "gabarit": "accueil", "chemin": "/fr" },
     { "gabarit": "a-propos", "chemin": "/fr/a-propos" },
@@ -20,6 +20,35 @@
     },
     { "gabarit": "implantations", "chemin": "/fr/implantations" },
     { "gabarit": "galerie", "chemin": "/fr/galerie" },
-    { "gabarit": "blog", "chemin": "/fr/blog" }
+    { "gabarit": "blog", "chemin": "/fr/blog" },
+    {
+      "gabarit": "cas-usage",
+      "depuis": "/fr/ce-que-l-ia-fait",
+      "motif": "^/fr/ce-que-l-ia-fait/[^/]+$",
+      "rang": "premier"
+    },
+    { "gabarit": "formations", "chemin": "/fr/formations" },
+    { "gabarit": "formation-fiche", "chemin": "/fr/formations/ia-pour-bien-commencer" },
+    { "gabarit": "formations-metiers", "chemin": "/fr/formations/metiers" },
+    { "gabarit": "formations-secteurs", "chemin": "/fr/formations/secteurs" },
+    { "gabarit": "appel", "chemin": "/fr/appel" },
+    { "gabarit": "audit", "chemin": "/fr/audit" },
+    { "gabarit": "coaching", "chemin": "/fr/un-a-un" },
+    { "gabarit": "faq-thematique", "chemin": "/fr/faq/par-thematique/general" },
+    { "gabarit": "faq-fiche", "chemin": "/fr/faq/comment-commencer" },
+    { "gabarit": "presse", "chemin": "/fr/presse" },
+    { "gabarit": "comparatif-fiche", "chemin": "/fr/comparaisons/fine-tuning-vs-rag" },
+    {
+      "gabarit": "blog-article",
+      "depuis": "/fr/blog",
+      "motif": "^/fr/blog/(?!categorie/|secteur/|service/|tag/|taille/|auteur/|page/|apercu-gabarit|feed\\.xml)[^/]+$",
+      "rang": "premier"
+    },
+    { "gabarit": "region", "chemin": "/fr/implantations/auvergne-rhone-alpes" },
+    { "gabarit": "departement", "chemin": "/fr/implantations/auvergne-rhone-alpes/departement/69" },
+    { "gabarit": "ville", "chemin": "/fr/implantations/auvergne-rhone-alpes/lyon" },
+    { "gabarit": "equipe", "chemin": "/fr/equipe" },
+    { "gabarit": "equipe-fiche", "chemin": "/fr/equipe/williams" },
+    { "gabarit": "contact", "chemin": "/fr/contact" }
   ]
 }

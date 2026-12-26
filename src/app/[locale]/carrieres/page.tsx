@@ -60,11 +60,9 @@ export async function generateMetadata({
   const base = await buildProductMetadata({
     locale: locale as Locale,
     path: "/carrieres",
-    title: isFr
-      ? "Emploi start-up IA : nos offres ouvertes · Axion-IA.com"
-      : "Careers · join Axion-IA.com",
+    title: isFr ? "Emploi IA : nos offres ouvertes · Axion-IA.com" : "Careers · join Axion-IA.com",
     description: isFr
-      ? "Axion-IA.com, start-up française de l’IA en entreprise, recrute. Voyez les postes ouverts et postulez sur le site, ou envoyez une candidature spontanée."
+      ? "Axion-IA.com, entreprise française de l’IA, recrute. Voyez les postes ouverts et postulez sur le site, ou envoyez une candidature spontanée."
       : "Join Axion-IA.com, the operational AI firm. Browse our open positions and apply in minutes — on-site, hybrid or remote across France.",
   });
   // FR-only : EN désactivé → noindex explicite (ceinture + bretelles avec le 301).
@@ -169,7 +167,7 @@ export default async function CarrieresHubPage({
           locale: loc,
           path: "/carrieres",
           id: `${SITE_URL}/${loc}/carrieres#webpage`,
-          name: isFr ? "Emploi start-up IA · Axion-IA.com" : "Careers · Axion-IA.com",
+          name: isFr ? "Emploi IA · Axion-IA.com" : "Careers · Axion-IA.com",
           speakable: { selectors: ["h1", "[data-speakable]"] },
         })}
       />
@@ -183,7 +181,7 @@ export default async function CarrieresHubPage({
             ? `Offres d'emploi · ${all.length} poste${all.length > 1 ? "s" : ""} ouvert${all.length > 1 ? "s" : ""} 🚀`
             : `Job openings · ${all.length} open role${all.length > 1 ? "s" : ""} 🚀`
         }
-        title={isFr ? "Emploi start-up IA :" : "We're hiring — build the AI that"}
+        title={isFr ? "Emploi IA :" : "We're hiring — build the AI that"}
         titleEm={isFr ? "rejoignez Axion-IA.com" : "actually changes how companies work"}
         description={isFr ? EMPLOYER_BRAND.heroIntroFr : EMPLOYER_BRAND.heroIntroEn}
         ctas={

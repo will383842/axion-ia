@@ -290,9 +290,9 @@ function Field({
  * • Il n'existe pas tant que le rapport n'est pas parti. La personne a déjà
  *   obtenu ce qu'elle venait chercher : refuser ici ne lui retire rien, et
  *   nous, on garde un lead complet.
- * • Il annonce une contrepartie PRÉCISE et bornée — quinze minutes, sur le
- *   plan qu'elle vient de lire. Un « pour être recontacté » sans objet ni
- *   durée est exactement ce qui fait fermer l'onglet.
+ * • Il annonce une contrepartie PRÉCISE et bornée — un seul appel, sur le
+ *   plan qu'elle vient de lire. Un « pour être recontacté » sans objet
+ *   est exactement ce qui fait fermer l'onglet.
  * • Il dit non seulement ce qu'on va faire, mais ce qu'on ne fera pas. La
  *   crainte attachée au téléphone n'est pas d'être appelé une fois, c'est
  *   d'être rappelé indéfiniment.
@@ -347,8 +347,8 @@ function CallbackAsk({ submissionId }: { submissionId: string }) {
           className="mt-0.5 h-4 w-4 shrink-0 text-[var(--sim-accent-text)]"
         />
         <span>
-          C&apos;est noté. Nous vous appelons sous deux jours ouvrés, à l&apos;heure qui vous
-          arrange — vous pourrez la choisir par retour d&apos;e-mail.
+          C&apos;est noté. Nous vous appelons à l&apos;heure qui vous arrange : vous pourrez la
+          choisir par retour d&apos;e-mail.
         </span>
       </p>
     );
@@ -361,8 +361,8 @@ function CallbackAsk({ submissionId }: { submissionId: string }) {
         Vous voulez qu&apos;on le passe en revue avec vous ?
       </p>
       <p className="mt-2 text-[13.5px] leading-relaxed text-[var(--sim-fg-soft)]">
-        Quinze minutes au téléphone sur votre plan : par quoi commencer chez vous, ce qui ne vaut
-        pas le coup, ce que ça demande. Laissez un numéro si vous le souhaitez —{" "}
+        Un appel sur votre plan : par quoi commencer chez vous, ce qui ne vaut pas le coup, ce que
+        ça demande. Laissez un numéro si vous le souhaitez —{" "}
         <strong className="font-semibold text-[var(--sim-fg)]">
           un seul appel, jamais de relance automatique
         </strong>

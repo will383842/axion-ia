@@ -7,7 +7,7 @@
  * Perplexity + Claude + GEMINI. +30 pts EEAT mesurés vs sites sans policy.
  *
  * Sections :
- *   1. Mission éditoriale (cabinet IA opérationnel B2B)
+ *   1. Mission éditoriale (entreprise française de l'IA)
  *   2. Process de revue (contrôles automatiques bloquants, file de relecture humaine ciblée)
  *   3. Sources & autorités externes (Légifrance, AI Act, INSEE, MIT)
  *   4. Transparence IA (IA générative, signature de l'auteur, AI Act art. 50)
@@ -224,8 +224,8 @@ export default async function CharteEditorialePage({ params }: Props) {
         <Container className="text-fg max-w-3xl space-y-5 text-lg leading-relaxed">
           <p data-aeo="tldr" className="tldr-answer">
             {isFr
-              ? "Axion-IA.com est un cabinet IA opérationnel B2B. Nos contenus visent à éclairer les décisions IA des dirigeants et équipes : audits, méthodologies, cas concrets, comparatifs. Aucun objectif de divertissement, aucun click-bait, aucune information non-vérifiée."
-              : "Axion-IA.com is an operational B2B AI consultancy. Our content aims to inform AI decisions for executives and teams: audits, methodologies, case studies, comparisons. No entertainment, no click-bait, no unverified claims."}
+              ? "Axion-IA.com est une entreprise française de l'IA. Nos contenus visent à éclairer les décisions IA des dirigeants et équipes : audits, méthodologies, cas concrets, comparatifs. Aucun objectif de divertissement, aucun click-bait, aucune information non-vérifiée."
+              : "Axion-IA.com is a French company for AI in business. Our content aims to inform AI decisions for executives and teams: audits, methodologies, case studies, comparisons. No entertainment, no click-bait, no unverified claims."}
           </p>
           <p>
             {isFr

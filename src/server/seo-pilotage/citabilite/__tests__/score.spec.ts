@@ -6,7 +6,7 @@ import {
   type EntreePage,
   type IdCritere,
 } from "../score";
-import { detecterFaitsDivergents, faitsCanon } from "../faits";
+import { detecterFaitsDivergents, detecterInterditsDoctrine, faitsCanon } from "../faits";
 import { JOURNEE_IA_TIER } from "@/content/pricing";
 import { DELAI_RAPPORT_JOURS_OUVRES, DEDUCTION_JOURNEE_IA } from "@/content/journee-ia-commun";
 
@@ -239,6 +239,10 @@ describe("calculerCitabilite — un fixture par critère", () => {
     const tete = `<link rel="canonical" href="${URL_PAGE}"><meta name="robots" content="noindex">`;
     expect(points(page({ tete })).indexable).toBe(0);
   });
+  it("indexable : max-image-preview:none n'est pas un noindex", () => {
+    const tete = `<link rel="canonical" href="${URL_PAGE}"><meta name="robots" content="max-image-preview:none">`;
+    expect(points(page({ tete })).indexable).toBe(10);
+  });
   it("indexable : canonique vers une autre page → 0", () => {
     const tete = `<link rel="canonical" href="https://axion-ia.com/fr/autre">`;
     expect(points(page({ tete })).indexable).toBe(0);
@@ -292,22 +296,32 @@ describe("calculerCitabilite — pénalités", () => {
     expect(r.divergences).toEqual([]);
   });
 
-  it("« Grenoble » : −20", () => {
-    const r = calculerCitabilite(entree(page({ extra: "<p>Nous sommes à Grenoble.</p>" })));
-    expect(r.interdits.map((i) => i.code)).toContain("grenoble");
+  it("« Grenoble » (siège) : aucune pénalité", () => {
+    const r = calculerCitabilite(entree(page({ extra: "<p>Notre siège est à Grenoble.</p>" })));
+    expect(r.interdits).toEqual([]);
+    expect(r.score).toBe(r.sousTotal);
+  });
+
+  it("formule interdite (faux partenariat) : −20", () => {
+    const r = calculerCitabilite(entree(page({ extra: "<p>Ils nous font confiance.</p>" })));
+    expect(r.interdits.length).toBeGreaterThan(0);
     expect(r.score).toBe(r.sousTotal - 20);
   });
 
   it("les deux pénalités se cumulent, le score ne passe jamais sous 0", () => {
     const r = calculerCitabilite(
-      entree("<html><body><p>La Journée IA à 10 € à Grenoble.</p></body></html>"),
+      entree(
+        "<html><body><p>La Journée IA à 10 €.</p><p>Ils nous font confiance.</p></body></html>",
+      ),
     );
     expect(r.penalites).toHaveLength(2);
     expect(r.score).toBeGreaterThanOrEqual(0);
   });
 
   it("un mot interdit dans un script n'est pas du texte visible", () => {
-    const r = calculerCitabilite(entree(page({ extra: `<script>var v = "Grenoble";</script>` })));
+    const r = calculerCitabilite(
+      entree(page({ extra: `<script>var v = "Ils nous font confiance";</script>` })),
+    );
     expect(r.interdits).toEqual([]);
   });
 });
@@ -559,5 +573,70 @@ describe("page réelle — rendu complet (gabarit Next : layout, JSON-LD global,
     // Le <time> n'est que dans le pied de page : la date visible n'est pas créditée.
     expect(ok("dateVisible")).toBe(false);
     expect(r.score).toBeGreaterThan(50);
+  });
+});
+
+describe("« Formulation interdite » : fausses alertes (défaut 531)", () => {
+  const codes = (texte: string, chemin?: string) =>
+    detecterInterditsDoctrine(texte, chemin).map((i) => i.code);
+  const LEGAL = [
+    "Axion-IA, société située à Grenoble.",
+    "Immatriculée au RCS sous le numéro SIREN 123 456 789.",
+    "L'agenda est hébergé par Calendly.",
+    "Les frais de déplacement figurent au devis.",
+    "Axion-IA garantit qu'elle détient les droits.",
+  ];
+
+  it.each(LEGAL)("page légale : « %s » est permis là, et seulement là", (texte) => {
+    for (const p of ["mentions-legales", "politique-confidentialite", "conditions-generales"]) {
+      expect(codes(texte, `/fr/${p}`)).toEqual([]);
+    }
+    expect(codes(texte, "/fr/blog/a").length).toBeGreaterThan(0);
+    expect(codes(texte).length).toBeGreaterThan(0);
+  });
+
+  it("page légale : les autres règles restent actives", () => {
+    expect(codes("Formation certifiée Qualiopi.", "/fr/mentions-legales")).toContain("qualiopi");
+    expect(codes("Nos partenaires officiels.", "/fr/conditions-generales")).toContain(
+      "partenariat",
+    );
+  });
+
+  it("carrières : l'outil d'affichage gratuit n'est pas un financement ; une formation gratuite, si", () => {
+    const outil = "100 % gratuit, sans compte";
+    expect(codes(outil, "/fr/carrieres")).toEqual([]);
+    expect(codes("Formation 100 % gratuite", "/fr/carrieres")).toContain("financement-100");
+    // Hors de sa page, la même phrase reste signalée.
+    for (const p of [undefined, "/fr/blog/a", "/fr/carrieres/offre"]) {
+      expect(codes(`Formation ${outil}`, p)).toContain("financement-100");
+    }
+  });
+
+  it("pages légales : la formule juridique est permise, une promesse de résultat reste signalée", () => {
+    for (const p of ["mentions-legales", "politique-confidentialite", "conditions-generales"]) {
+      for (const permis of [
+        "Aucun résultat n'est garanti.",
+        "Axion-IA garantit le Client contre toute action d'un tiers.",
+      ]) {
+        expect(codes(permis, `/fr/${p}`)).toEqual([]);
+      }
+      for (const promesse of [
+        "Résultat garanti.",
+        "Nous vous garantissons un gain.",
+        "Axion-IA garantit des économies.",
+        "Axion-IA garantit que vous gagnerez du temps.",
+        "Aucun résultat n'est garanti, mais satisfait ou remboursé.",
+      ]) {
+        expect(codes(promesse, `/fr/${p}`)).toContain("promesse-garantie");
+      }
+    }
+  });
+
+  it("le chemin de la page est bien transmis par le calcul de la note", () => {
+    const html = `<html><body><main><p>${LEGAL.join(" ")}</p></main></body></html>`;
+    const note = (url: string) =>
+      calculerCitabilite({ html, url, dansSitemap: true, pagesFortes: [], maintenant: MAINTENANT });
+    expect(note("https://axion-ia.com/fr/mentions-legales").interdits).toEqual([]);
+    expect(note("https://axion-ia.com/fr/blog/a").interdits.length).toBeGreaterThan(0);
   });
 });

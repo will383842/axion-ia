@@ -1,0 +1,111 @@
+{
+  "id": "AA-03",
+  "requete_principale": "ranger les pièces comptables",
+  "titre_question": "Comment ranger les pièces comptables avec l'IA ?",
+  "meta_description": "Comment ranger les pièces comptables avec l'IA : documents reconnus, nommés, classés et doutes mis de côté. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut ranger les pièces comptables : elle reconnaît chaque document reçu, le nomme clairement, le classe au bon endroit et signale un courrier à traiter. Axion-IA.com met en place ce classement avec les TPE et les PME ; vous tranchez les documents douteux.",
+  "definition": "Ranger les pièces comptables consiste à nommer et classer les factures, tickets et justificatifs d'une entreprise pour retrouver chacun d'eux quand on en a besoin.",
+  "intertitres": {
+    "gain": "Retrouver la pièce sans fouiller",
+    "demonstration": "Quatre documents reçus, un à trancher",
+    "situation": "La facture de mars introuvable",
+    "moyen": "Du dépôt au bon dossier",
+    "conditions": "Les pièces qui résistent",
+    "validation": "Qui décide en cas de doute ?",
+    "questions": "Vos questions sur le classement des pièces"
+  },
+  "forme": "document",
+  "role_ia": "L'IA lit chaque document, propose un nom, le classe selon votre plan, signale le courrier daté et isole les lectures douteuses.",
+  "demonstration": {
+    "entree": [
+      "E-mail : facture Bois Morin, 4 mars, 540 € TTC.",
+      "Photo : ticket Station Lumen, 12 mars, 64,20 € TTC.",
+      "Scan : courrier d'un organisme daté du 16 mars, réponse demandée avant le 30 mars. Claire suit les courriers.",
+      "Photo floue : Quincaillerie Sud, montant illisible."
+    ],
+    "traitement": [
+      "Nom : date, émetteur, montant ou date de réponse.",
+      "Bois Morin en achats, Lumen en carburant.",
+      "Lecture incertaine : document mis de côté."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : classement de quatre documents reçus en mars",
+      "colonnes": ["Nom proposé", "Dossier", "État"],
+      "lignes": [
+        ["4 mars, Bois Morin, 540 € TTC", "Achats", "Rangée"],
+        ["12 mars, Station Lumen, 64,20 € TTC", "Carburant", "Rangée"],
+        ["16 mars, organisme, réponse avant le 30", "Courriers", "Signalé à Claire"],
+        ["Quincaillerie Sud, montant illisible", "À trancher", "Mise de côté"]
+      ]
+    },
+    "lecture": "Deux pièces sont rangées, le courrier est signalé à Claire et la pièce floue attend une décision. Vous retrouvez l'original pour lire le montant avant le classement."
+  },
+  "prerequis": [
+    "Un plan de classement simple, validé avec votre comptable.",
+    "Une adresse ou un dossier unique où déposer les documents.",
+    "Une personne désignée pour trancher les documents mis de côté."
+  ],
+  "limites": [
+    "Une photo floue, pliée ou coupée peut tromper la lecture d'un montant ou d'une date.",
+    "Les pièces jamais déposées, restées dans un véhicule ou une poche, ne peuvent pas être rangées.",
+    "Le classement ne remplace ni la saisie comptable ni le contrôle de votre expert-comptable."
+  ],
+  "questions_longues": [
+    {
+      "question": "Que devient un document que l'IA ne reconnaît pas ?",
+      "reponse": "Un document que l'IA ne reconnaît pas est mis de côté dans une courte liste à trancher. Vous ouvrez la pièce, choisissez son dossier et complétez son nom. Il vaut mieux une ligne en attente qu'un montant deviné et classé sans que personne le remarque."
+    },
+    {
+      "question": "Faut-il reprendre tous les anciens dossiers ?",
+      "reponse": "Non, vous pouvez commencer par les nouvelles pièces et laisser les anciens dossiers en place. La reprise se décide ensuite, par période ou par fournisseur, selon ce que vous cherchez souvent. Gardez les originaux et vérifiez un échantillon avant de traiter un volume important."
+    },
+    {
+      "question": "Comment sont prises en compte les factures sur papier ?",
+      "reponse": "Les factures sur papier sont prises en photo ou scannées, puis déposées avec les autres documents. Cadrez la page entière, à plat et bien éclairée. Décidez avec votre expert-comptable du sort des originaux : ne les jetez pas avant d'avoir son avis."
+    },
+    {
+      "question": "Où sont conservés les documents classés ?",
+      "reponse": "Les documents classés sont conservés dans un espace choisi avec vous, avec des accès définis pour chaque personne. Il peut s'agir d'un outil que vous utilisez déjà. Prévoyez aussi une copie de secours, et vérifiez de temps en temps qu'un fichier s'ouvre bien."
+    },
+    {
+      "question": "Le courrier urgent est-il toujours repéré ?",
+      "reponse": "Non, un courrier urgent peut échapper au repérage, surtout s'il est manuscrit ou si aucune date n'y apparaît clairement. Continuez à ouvrir votre courrier. Le signalement sert de filet : la personne prévenue lit le document en entier et décide de la suite."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune donnée officielle vérifiée ne porte sur le classement des pièces comptables.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Classement fictif de quatre documents ; la pièce au montant illisible est mise en couleur.",
+    "legende": "Données fictives : un document attend votre décision.",
+    "lignes": [
+      ["Bois Morin", "Achats"],
+      ["Lumen", "Carburant"],
+      ["Organisme", "Signalé"],
+      ["Quincaillerie", "À trancher"]
+    ],
+    "decisive": 3
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Vos factures et justificatifs nommés et classés à leur arrivée",
+    "resume_court": "Chaque document reçu est reconnu, nommé clairement et classé, et les lectures douteuses sont mises de côté.",
+    "ce_que_ca_change": "Vous cherchez une facture par sa date ou son fournisseur. Les doutes forment une courte liste, au lieu de se perdre dans une pile.",
+    "situation_depart": "Le comptable réclame une facture de mars. Elle est peut-être restée dans les e-mails, dans la boîte à gants ou sous un courrier jamais ouvert. Une heure plus tard, faute de l'avoir retrouvée, vous demandez une copie au fournisseur.",
+    "moyen": "Chaque document reçu par e-mail ou déposé en photo est lu, puis nommé avec sa date, son émetteur et son montant. Il rejoint le dossier prévu par votre plan de classement. Un courrier daté est signalé à la bonne personne.",
+    "etapes": [
+      "Vous fixez avec nous le plan de classement",
+      "Les arrivées de documents sont reliées",
+      "L'équipe dépose les pièces papier en photo",
+      "Vous tranchez les documents douteux"
+    ],
+    "validation_humaine": "Quand un document est ambigu, il est mis de côté et vous décidez de son classement.",
+    "formation_associee": "Votre équipe apprend à déposer un document et à trancher les doutes."
+  },
+  "a_verifier_droit": null
+}

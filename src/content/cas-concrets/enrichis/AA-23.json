@@ -1,0 +1,112 @@
+{
+  "id": "AA-23",
+  "requete_principale": "hausses sur factures récurrentes",
+  "titre_question": "Comment voir les hausses sur factures récurrentes avec l'IA ?",
+  "meta_description": "Repérer les hausses sur factures récurrentes avec l'IA : montants comparés, tarifs convenus et services en ligne à vérifier. Exemple fictif et limites.",
+  "reponse_directe": "L'IA peut repérer les hausses sur factures récurrentes en comparant chaque montant au précédent et au tarif convenu, et signaler des services en ligne à vérifier. Axion-IA.com met en place cette synthèse avec les TPE et les PME ; vous décidez ligne par ligne.",
+  "definition": "Les hausses sur factures récurrentes sont les augmentations qui touchent une dépense régulière, comme un service en ligne, un contrat d'entretien ou une livraison, d'une facture à la suivante.",
+  "intertitres": {
+    "gain": "Décider avant que la dépense s'installe",
+    "demonstration": "Quatre dépenses d'octobre, trois à vérifier",
+    "situation": "Des montants payés sans relecture",
+    "moyen": "De la facture à la synthèse mensuelle",
+    "conditions": "Ce qui échappe à la comparaison",
+    "validation": "Qui garde, renégocie ou résilie ?",
+    "questions": "Vos questions sur les dépenses régulières"
+  },
+  "forme": "controle",
+  "role_ia": "L'IA lit les factures, compare chaque montant au mois précédent et au tarif convenu, puis liste les écarts à vérifier.",
+  "demonstration": {
+    "entree": [
+      "Factures HT de septembre puis d'octobre.",
+      "Logiciel de devis : 40 € puis 58 €, aucun tarif enregistré.",
+      "Téléphonie : 120 € puis 132 €, tarif convenu 120 €.",
+      "Accès messagerie de Paul, parti en août : 12 € puis 12 €.",
+      "Entretien du photocopieur : 90 € puis 90 €, tarif convenu 90 €."
+    ],
+    "traitement": [
+      "Hausse ou dépassement du tarif convenu : ligne signalée.",
+      "Compte d'une personne partie : accès à vérifier."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : quatre dépenses régulières comparées en octobre",
+      "colonnes": ["Dépense", "Septembre HT", "Octobre HT", "À vérifier"],
+      "lignes": [
+        ["Logiciel de devis", "40 €", "58 €", "Hausse de 18 €"],
+        ["Téléphonie", "120 €", "132 €", "12 € au-dessus"],
+        ["Messagerie de Paul", "12 €", "12 €", "Accès à vérifier"],
+        ["Photocopieur", "90 €", "90 €", "Aucun écart"]
+      ]
+    },
+    "lecture": "Trois lignes demandent une décision ou une vérification. Vous pouvez interroger l'éditeur du logiciel, contester l'écart de téléphonie et contrôler si l'accès de Paul sert encore."
+  },
+  "prerequis": [
+    "Les factures des dépenses régulières, au moins deux par fournisseur.",
+    "Les tarifs convenus, quand vous disposez d'un devis ou d'un contrat.",
+    "La liste des personnes parties et de leurs anciens accès."
+  ],
+  "limites": [
+    "Un prélèvement sans facture déposée reste invisible tant que vous n'ajoutez pas le relevé bancaire.",
+    "Une hausse peut être justifiée par une option ajoutée, que la seule facture ne décrit pas toujours.",
+    "La synthèse ne sait pas si un service en ligne sert encore : seul son utilisateur peut le confirmer."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment savoir qu'un service en ligne ne sert plus ?",
+      "reponse": "Un service en ligne qui ne sert plus se confirme auprès de la personne censée l'utiliser. La synthèse propose des pistes : compte d'une personne partie, essai devenu payant, deux outils proches. Avant de résilier, vérifiez qu'aucune donnée utile ne reste dans l'outil et qu'aucun collègue ne s'en sert."
+    },
+    {
+      "question": "La résiliation part-elle toute seule ?",
+      "reponse": "Non, aucune résiliation ne part toute seule : vous décidez ligne par ligne de garder, renégocier ou résilier. L'IA peut préparer un projet de message au fournisseur, que vous relisez avant de l'envoyer. Relisez aussi les conditions du contrat, avec votre conseil habituel en cas de doute."
+    },
+    {
+      "question": "Faut-il connecter le compte bancaire pour commencer ?",
+      "reponse": "Non, les factures suffisent pour commencer à comparer vos dépenses régulières. Le relevé bancaire peut être ajouté ensuite, pour retrouver les prélèvements dont aucune facture n'a été déposée. Un export du relevé convient pour un premier essai, si vous préférez ne relier aucun compte."
+    },
+    {
+      "question": "Une consommation variable est-elle signalée comme une hausse ?",
+      "reponse": "Une facture qui suit la consommation peut ressortir sans que le tarif ait changé. C'est le cas de l'énergie, du carburant ou d'un forfait dépassé. Quand la facture détaille quantité et prix unitaire, les deux sont comparés séparément. Sinon, la ligne reste à vérifier par vous."
+    },
+    {
+      "question": "Que faire quand aucun tarif convenu n'est enregistré ?",
+      "reponse": "Sans tarif convenu, la comparaison se limite au montant de la facture précédente. Une hausse ancienne, déjà installée, peut alors passer inaperçue. Ajoutez les devis et contrats que vous retrouvez, en commençant par les plus grosses dépenses : chaque tarif saisi donne un second point de contrôle."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Quatre dépenses fictives avec leur écart ; la hausse du logiciel est mise en couleur.",
+    "legende": "Données fictives : le prix d'un service en ligne a augmenté entre septembre et octobre.",
+    "lignes": [
+      ["Logiciel", "+18 €"],
+      ["Téléphonie", "+12 €"],
+      ["Messagerie", "À vérifier"],
+      ["Photocopieur", "Aucun écart"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Vos hausses et services en ligne à revoir, réunis chaque mois",
+    "resume_court": "Chaque mois, les montants qui montent, les écarts au tarif convenu et les accès à vérifier sont réunis dans une synthèse.",
+    "ligne_des_comptes": "Charges externes",
+    "ce_que_ca_change": "Vous voyez les dépenses régulières qui dérivent et décidez de les renégocier, de les résilier ou de les garder en connaissance de cause.",
+    "situation_depart": "Le prix d'un service en ligne est passé de 40 à 58 euros hors taxes, un contrat d'entretien se poursuit sans relecture, un accès reste payé après un départ. Chaque montant semble petit, et les prélèvements passent sans question.",
+    "moyen": "Les factures déposées sont lues puis rapprochées des précédentes et des tarifs convenus. Une synthèse mensuelle liste les écarts, les essais devenus payants et les accès à contrôler. Vous la relisez avant toute démarche auprès d'un fournisseur.",
+    "etapes": [
+      "Vous rassemblez les factures de vos dépenses régulières",
+      "La synthèse mensuelle est réglée avec vous",
+      "Chaque utilisateur confirme ce qui sert encore",
+      "Vous résiliez, renégociez ou gardez"
+    ],
+    "validation_humaine": "Le dirigeant décide de résilier, renégocier ou conserver chaque ligne.",
+    "formation_associee": "Votre équipe apprend à trier : garder, renégocier ou résilier."
+  },
+  "a_verifier_droit": null
+}

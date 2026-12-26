@@ -36,7 +36,8 @@ export default async function ImageBankOverviewPage({ params }: PageProps) {
       prisma.imageAsset.count({ where: { deletedAt: null, requiresHumanReview: true } }),
       prisma.imageAsset.aggregate({
         _avg: { seoScore: true },
-        where: { deletedAt: null, publishedAt: { not: null } },
+        // 0 = pas encore notée (posé à l'import) : hors moyenne.
+        where: { deletedAt: null, publishedAt: { not: null }, seoScore: { gt: 0 } },
       }),
       prisma.imageAsset.findMany({
         where: { deletedAt: null },
@@ -60,7 +61,9 @@ export default async function ImageBankOverviewPage({ params }: PageProps) {
       totalCount={totalCount}
       publishedCount={publishedCount}
       pendingReviewCount={pendingReviewCount}
-      avgSeoScore={Math.round(avgSeoScore._avg.seoScore ?? 0)}
+      avgSeoScore={
+        avgSeoScore._avg.seoScore === null ? null : Math.round(avgSeoScore._avg.seoScore)
+      }
       recentImages={recentImages.map((img) => ({
         id: img.id,
         slug: img.slug,
@@ -68,6 +71,8 @@ export default async function ImageBankOverviewPage({ params }: PageProps) {
         seoScore: img.seoScore,
         embedCount: img.embedCount,
         downloadCount: img.downloadCount,
+        width: img.width,
+        height: img.height,
         thumbSrc: resolveAdminThumbSrc(img),
         lqipDataUri: img.lqipDataUri,
         translations: img.translations.map((t) => ({ title: t.title })),
@@ -79,6 +84,8 @@ export default async function ImageBankOverviewPage({ params }: PageProps) {
         seoScore: img.seoScore,
         embedCount: img.embedCount,
         downloadCount: img.downloadCount,
+        width: img.width,
+        height: img.height,
         thumbSrc: resolveAdminThumbSrc(img),
         lqipDataUri: img.lqipDataUri,
         translations: img.translations.map((t) => ({ title: t.title })),

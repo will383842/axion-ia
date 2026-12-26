@@ -2,7 +2,7 @@
  * Contenu — interdits de publication (doctrine Axion-IA.com), module PUR.
  *
  * Audit blog/RAG du 24/10/2026 : seule la faute « SIREN » bloquait vraiment la
- * publication ; Qualiopi, CPF, « 100 % financé », faux partenariats, Grenoble,
+ * publication ; Qualiopi, CPF, « 100 % financé », faux partenariats,
  * « garanti »… ne faisaient que baisser la note, et le titre, la méta, la FAQ,
  * le point clé et l'avis d'expert n'étaient jamais contrôlés.
  *
@@ -37,7 +37,6 @@ export type CodeInterdit =
   | "temoignage-axion"
   | "citation-temoin"
   | "stat-axion"
-  | "grenoble"
   | "ancrage-local"
   | "promesse-garantie"
   | "faites-le-vous-meme"
@@ -51,7 +50,13 @@ export type CodeInterdit =
   | "frais-venue"
   | "multiple-garantie"
   | "seuil-garantie-euros"
-  | "preuve-sociale-vague";
+  | "preuve-sociale-vague"
+  | "faux-client"
+  | "promesse-conformite"
+  | "fausse-equipe-locale"
+  | "superlatif-marche"
+  | "ancienne-offre"
+  | "suppression-postes";
 
 export interface OptionsInterdits {
   /** Contenu d'actualité (RSS) : une citation d'un tiers est permise. */
@@ -84,6 +89,86 @@ export interface MotifInterdit {
   /** Condition qui désactive le motif. */
   readonly sauf?: "actualite" | "financement-public-autorise";
   readonly raison: string;
+  /** Le motif lit le texte AVEC ses majuscules et accents (noms propres), HTML retiré. */
+  readonly surBrut?: boolean;
+  /** Une phrase négative (« ne … pas », « aucun », « jamais ») ou une question n'est pas refusée. */
+  readonly saufNegation?: "simple" | "avec-sans";
+  /** La phrase de l'occurrence doit aussi correspondre à ce motif. */
+  readonly exige?: RegExp;
+  /** La phrase de l'occurrence qui correspond à ce motif est permise. */
+  readonly excuse?: RegExp;
+  /** Simple avertissement : absent de `detecterInterdits`, rendu par `detecterAvertissements`. */
+  readonly avertissement?: boolean;
+}
+
+/**
+ * Texte lisible qui garde majuscules et accents : balises retirées, espaces et apostrophes
+ * unifiées. Sert aux motifs `surBrut`.
+ */
+function texteBrut(t: string): string {
+  return (t ?? "")
+    .replace(/<[^>]*>/g, " ")
+    .replace(/&nbsp;|&#160;/gi, " ")
+    .replace(/&rsquo;|&#8217;|&apos;|&#39;/gi, "'")
+    .replace(/[\u2018\u2019\u02BC]/g, "'")
+    .normalize("NFC")
+    .replace(/[\s\u00a0\u202f]+/g, " ");
+}
+
+/** Vrai si la phrase qui mène à l'occurrence (occurrence comprise) est négative. */
+function estNegative(texte: string, debut: number, trouve: string, avecSans: boolean): boolean {
+  // Une négation avant « : » ou « ; » porte sur une autre proposition.
+  const avant =
+    texte
+      .slice(0, debut)
+      .split(/[.!?](?![a-z0-9])|[:;]/i)
+      .pop() ?? "";
+  const phrase = `${avant}${trouve}`.toLowerCase();
+  if (/(?<![a-z])(?:ne |n'|pas(?![a-z])|jamais(?![a-z])|aucune?(?![a-z]))/.test(phrase))
+    return true;
+  return avecSans && /(?<![a-z])sans(?![a-z])/.test(phrase);
+}
+
+/** Vrai si la phrase qui suit l'occurrence se termine par « ? ». */
+function estQuestion(texte: string, fin: number): boolean {
+  return /^(?:[^.!?]|[.!?](?=[a-z0-9]))*\?/i.test(texte.slice(fin));
+}
+
+/** La phrase entière qui contient l'occurrence, en minuscules. */
+function phraseAutour(texte: string, debut: number, longueur: number): string {
+  const avant =
+    texte
+      .slice(0, debut)
+      .split(/[.!?](?![a-z0-9])/i)
+      .pop() ?? "";
+  const apres = texte.slice(debut + longueur).split(/[.!?](?![a-z0-9])/i)[0] ?? "";
+  return `${avant}${texte.slice(debut, debut + longueur)}${apres}`.toLowerCase();
+}
+
+/** Occurrences d'un motif, sur le bon texte, négations écartées. */
+function occurrencesDe(
+  m: MotifInterdit,
+  normalise: string,
+  brut: string,
+): { texte: string; occ: RegExpMatchArray[] } {
+  const texte = m.surBrut ? brut : normalise;
+  let occ = [...texte.matchAll(m.re)];
+  const negation = m.saufNegation;
+  if (negation) {
+    occ = occ.filter(
+      (o) =>
+        !estNegative(texte, o.index ?? 0, o[0], negation === "avec-sans") &&
+        !estQuestion(texte, (o.index ?? 0) + o[0].length),
+    );
+  }
+  const { exige, excuse } = m;
+  if (exige || excuse) {
+    occ = occ.filter((o) => {
+      const phrase = phraseAutour(texte, o.index ?? 0, o[0].length);
+      return (!exige || exige.test(phrase)) && !excuse?.test(phrase);
+    });
+  }
+  return { texte, occ };
 }
 
 /**
@@ -133,6 +218,105 @@ const MULTIPLE_AUTRE = String.raw`(?:(?:[0-9]+(?:[.,][0-9]+)?|un|deux|quatre|cin
 // Motif NDA / certificat suivi d'un numéro (repris de doctrine-check.ts, porté
 // sur le texte normalisé).
 const NUMERO_LEGAL = String.raw`(?:declaration d['e]? ?activite|certificat|certification qualiopi|qualiopi|${B}nda${E}) ?(?:qualiopi ?)?(?:n[°ºo]|numero|:) ?\d|${B}nda${E} ?\d{3}`;
+
+// Briques de la règle « stat-axion » (texte normalisé). Un « caractère de phrase » n'est jamais une
+// fin de phrase (un point collé à une lettre ou un chiffre, « 2.3 » ou « Axion-IA.com », en reste
+// un) ; les portées sont bornées à 160 caractères.
+const CAR_PHRASE = String.raw`(?:[^.!?]|[.!?](?=[a-z0-9]))`;
+const PORTEE = `${CAR_PHRASE}{0,160}`;
+const AXION = String.raw`axion-?ia(?:\.com)?`;
+/** Nombre présenté comme un résultat (%, fois, heures, points, « 8 sur 10 »), hors durée annoncée. */
+const NOMBRE_STAT = String.raw`(?<![0-9.,])(?<!(?:dure|durent|prend|duree de|pendant) )[0-9]{1,6}(?:[.,][0-9]{1,3})? ?(?:%|pour ?cent${E}|(?:fois|heures?|points?)${E}|sur (?:5|10)${E})`;
+const NOTE_SUR_5 = String.raw`(?<![0-9.,])[0-5](?:[.,][0-9]{1,2})? ?(?:/|sur )5(?![0-9])`;
+/** « nos données », « nos chiffres »… : un corpus maison (hors « mesures de sécurité »). */
+const CORPUS_MAISON = String.raw`${B}(?:nos|notre) (?:propres? )?(?:donnees|chiffres?|mesures?(?! de securite)|observations?|retours?|evaluations?|cohortes?|statistiques?|etudes?)${E}`;
+const CORPUS_INTERNE = String.raw`${B}(?<!vos )donnees (?:internes|de suivi)${E}`;
+const CORPUS_SUIVI = String.raw`${B}(?:(?:nos|notre) (?:propres? )?suivi|(?<!vos )suivi interne)${E}`;
+const SELON_AXION = String.raw`${B}(?:(?:selon|d'apres) |etude (?:de |d')(?:l'entreprise )?)${AXION}${E}`;
+
+/** Pourcentage, 100 % exclu (« chiffrées à 100 % » n'est pas une statistique). */
+const POURCENT_HORS_100 = String.raw`(?<![0-9.,])(?!100 ?(?:%|pour))[0-9]{1,3}(?:[.,][0-9]{1,3})? ?(?:%|pour ?cent${E})`;
+/** `NOMBRE_STAT`, 100 % exclu. */
+const NOMBRE_STAT_HORS_100 = String.raw`(?!100 ?(?:%|pour))${NOMBRE_STAT}`;
+/** Nombre de statistique : pourcentage, multiplicateur, note sur 5 ou 10, millions, milliards. */
+const NOMBRE_DE_STATISTIQUE = String.raw`(?:[0-9] ?(?:%|pour ?cent${E}|x${E}|(?:/|sur )(?:5|10)(?![0-9])|(?:millions?|milliards?)${E})|${B}[x×] ?[0-9])`;
+/** Résultat d'un client : un pourcentage ou « 3,5x » (jamais « fois » : « payer en 3 fois »). */
+const RESULTAT = String.raw`(?:[0-9] ?%|[0-9] ?x${E})`;
+/** Verbes qui annoncent un résultat. */
+const VERBE_RESULTAT = String.raw`${B}(?:obtiennent|gagnent|economisent|reduisent|constatent|enregistrent|atteignent|voient|constate une (?:baisse|hausse)|(?<!sur )mesure|observe|releve)${E}`;
+const PROCHE = `${CAR_PHRASE}{0,60}`;
+const CLIENTS = String.raw`${B}(?:nos clients|que nous (?:animons|formons|accompagnons|realisons))${E}`;
+/** Ancre « nos clients » avec un verbe de résultat à proximité, avant ou après. */
+const CLIENTS_AVEC_VERBE = `${CLIENTS}(?:(?=${PROCHE}${VERBE_RESULTAT})|(?<=${VERBE_RESULTAT}${PROCHE}${CLIENTS}))`;
+const DEUX_A_QUATRE_HEURES = String.raw`${B}(?:2 a 4 heures(?: de travail)? (?:hebdomadaires?|par semaine)|hebdomadaire de 2 a 4 heures)`;
+const MOT_DE_GAIN = String.raw`${B}(?:gains?|gagn(?:er|e|ent)|economis(?:er|e|ent)|reductions?|liber(?:er|e|ent))${E}`;
+/** Phrase qui cite une source externe : sa statistique n'est pas attribuée à Axion-IA.com. */
+const SOURCE_EXTERNE = new RegExp(
+  String.raw`${B}(?:france num|insee|dge|bpifrance|bcg|mckinsey|deloitte|gartner|eurostat|ocde|microsoft|g2|syntec|idc|forrester|pwc|kpmg|accenture|capgemini|dares|cnil|commission europeenne|banque de france|medef|cpme|ifop|opinionway|statista|harvard|mit|stanford|openai|anthropic|google|linkedin)${E}`,
+);
+
+/** Vrai quand `ancre` et `voisin` sont dans la même phrase, dans un ordre ou dans l'autre. */
+function dansLaPhrase(ancre: string, voisin: string): string {
+  return `(?=${ancre})(?:(?<=${voisin}${PORTEE})${ancre}|${ancre}(?=${PORTEE}${voisin}))`;
+}
+
+/**
+ * Élargissement de « stat-axion », livré ÉTEINT (`CONTENU_STAT_AXION_ELARGI`) : la règle est aussi
+ * lue au rendu, à la régénération et dans l'audit de la console.
+ */
+const STAT_AXION_ELARGI = [
+  // Note de satisfaction maison sur 5.
+  dansLaPhrase(
+    NOTE_SUR_5,
+    String.raw`${B}(?:(?:nos|notre) ${PORTEE}(?:satisfaction|evalu|note)|(?:satisfaction|evalu[a-z]{0,8}|note[a-z]{0,3}) ${PORTEE}(?:nos|notre|${AXION})${E})`,
+  ),
+  // Corpus maison ou interne + nombre (100 % exclu ; « suivi » : pourcentage seulement).
+  dansLaPhrase(CORPUS_MAISON, NOMBRE_STAT_HORS_100),
+  dansLaPhrase(CORPUS_INTERNE, NOMBRE_STAT_HORS_100),
+  dansLaPhrase(CORPUS_SUIVI, POURCENT_HORS_100),
+  // « Selon Axion-IA », « (source Axion-IA) » + nombre.
+  dansLaPhrase(SELON_AXION, NOMBRE_DE_STATISTIQUE),
+  dansLaPhrase(
+    String.raw`\((?:source ?:? ?)?${AXION}(?:,? 20[0-9]{2})? ?\)`,
+    NOMBRE_DE_STATISTIQUE,
+  ),
+  // Public formé par Axion-IA, en pourcentage.
+  String.raw`[0-9] ?% (?:des |de nos )?(?:equipes|participants|stagiaires|apprenants)(?: formee?s)? par ${AXION}${E}`,
+  // Cohortes datées.
+  String.raw`${B}(?:suivi|cohortes?|evaluations?) (?:post-formation )?20[0-9]{2} ?- ?20[0-9]{2}`,
+  // Statistiques maison connues comme inventées (68 % des équipes formées, 89 % avec référent,
+  // satisfaction sur 5, 2 à 4 heures par semaine) et résultats chiffrés attribués à nos clients
+  // ou à Axion-IA.
+  dansLaPhrase(NOTE_SUR_5, String.raw`${B}taux de satisfaction${E}`),
+  String.raw`${B}68 ?% des (?:equipes(?: formees)?|entreprises formees)${PORTEE}(?:integr|utilis|adopt)`,
+  String.raw`${B}68 ?%${PORTEE}equipes formees`,
+  String.raw`${B}taux d.adoption(?: de l.ia)? de 68 ?%`,
+  dansLaPhrase(String.raw`${B}89 ?%`, String.raw`${B}(?:champion|referent) (?:ia|interne)${E}`),
+  String.raw`${B}ce (?:taux|chiffre) (?:monte|grimpe|atteint|passe) a 89 ?%`,
+  dansLaPhrase(String.raw`${B}selon notre experience${E}`, String.raw`[0-9] ?%`),
+  dansLaPhrase(DEUX_A_QUATRE_HEURES, MOT_DE_GAIN),
+  dansLaPhrase(CLIENTS_AVEC_VERBE, RESULTAT),
+  dansLaPhrase(
+    String.raw`${B}${AXION} (?:constate|observe|mesure|releve|enregistre)${E}`,
+    RESULTAT,
+  ),
+].join("|");
+
+const RAISON_STAT_AXION =
+  "Statistique attribuée à Axion-IA.com (données internes, étude, évaluations, taille d'échantillon) : invérifiable. Citer une source publique ou formuler sans chiffre.";
+
+/** Seconde entrée « stat-axion » : présente seulement quand le réglage est allumé. */
+function statAxionElargi(actif: boolean): ReadonlyArray<MotifInterdit> {
+  if (!actif) return [];
+  return [
+    {
+      code: "stat-axion",
+      re: new RegExp(STAT_AXION_ELARGI, "g"),
+      excuse: SOURCE_EXTERNE,
+      raison: RAISON_STAT_AXION,
+    },
+  ];
+}
 
 /**
  * Motifs interdits, appliqués au texte passé par `normaliserPourControle`.
@@ -210,14 +394,9 @@ export const MOTIFS_INTERDITS: ReadonlyArray<MotifInterdit> = [
       String.raw`${B}(?:donnees|mesures|chiffres|statistiques?|etude|enquete|barometre|observatoire|analyse)s? (?:internes? )?(?:d'|de |du )?axion-?ia|${B}axion-?ia,? \(?20[0-9]{2}|source ?: ?axion|${B}etude interne|${B}evaluations? 20[0-9]{2}|${B}n ?= ?[0-9]`,
       "g",
     ),
-    raison:
-      "Statistique attribuée à Axion-IA.com (données internes, étude, évaluations, taille d'échantillon) : invérifiable. Citer une source publique ou formuler sans chiffre.",
+    raison: RAISON_STAT_AXION,
   },
-  {
-    code: "grenoble",
-    re: new RegExp(String.raw`${B}grenobl`, "g"),
-    raison: "« Grenoble » est interdit en communication : écrire « partout en France ».",
-  },
+  ...statAxionElargi(process.env.CONTENU_STAT_AXION_ELARGI === "true"),
   {
     code: "ancrage-local",
     re: new RegExp(
@@ -370,11 +549,20 @@ export const MOTIFS_INTERDITS: ReadonlyArray<MotifInterdit> = [
 export function motifInterdit(code: CodeInterdit): RegExp {
   const m = TOUS_MOTIFS().find((x) => x.code === code);
   if (!m) throw new Error(`aucun motif pour le code d'interdit « ${code} »`);
-  return new RegExp(m.re.source, m.re.flags.replace("g", ""));
+  // « stat-axion » élargi tient en deux entrées : le motif rendu réunit les deux (sans `excuse`).
+  const source =
+    code === "stat-axion"
+      ? TOUS_MOTIFS()
+          .filter((x) => x.code === code)
+          .map((x) => x.re.source)
+          .join("|")
+      : m.re.source;
+  return new RegExp(source, m.re.flags.replace("g", ""));
 }
 
 /** Raison lisible d'un code (journaux, rapports). */
-export function raisonInterdit(code: CodeInterdit): string {
+export function raisonInterdit(code: CodeInterdit | "ancien-slogan"): string {
+  if (code === "ancien-slogan") return MOTIFS_ANCIENS_SLOGANS_GENERATION[0]!.raison;
   return TOUS_MOTIFS().find((m) => m.code === code)?.raison ?? code;
 }
 
@@ -395,17 +583,34 @@ function extraitAutour(texte: string, debut: number, longueur: number): string {
  * Renvoie un élément par code trouvé, avec le nombre d'occurrences.
  */
 export function detecterInterdits(texte: string, opts: OptionsInterdits): InterditDetecte[] {
+  return detecter(texte, opts, false);
+}
+
+/** Constats notés qui ne retiennent rien (motifs `avertissement`). */
+export function detecterAvertissements(texte: string, opts: OptionsInterdits): InterditDetecte[] {
+  return detecter(texte, opts, true);
+}
+
+function detecter(
+  texte: string,
+  opts: OptionsInterdits,
+  avertissements: boolean,
+): InterditDetecte[] {
   const normalise = normaliserPourControle(texte);
   if (!normalise) return [];
   const trouves: InterditDetecte[] = [];
+  const brut = texteBrut(texte);
   for (const m of TOUS_MOTIFS()) {
+    if ((m.avertissement === true) !== avertissements) continue;
     if (!motifActif(m, opts)) continue;
-    const occ = [...normalise.matchAll(m.re)];
+    // Seconde entrée « stat-axion » : un seul constat par code.
+    if (m.code === "stat-axion" && trouves.some((t) => t.code === m.code)) continue;
+    const { texte: lu, occ } = occurrencesDe(m, normalise, brut);
     if (occ.length === 0) continue;
     const premiere = occ[0]!;
     trouves.push({
       code: m.code,
-      extrait: extraitAutour(normalise, premiere.index ?? 0, premiere[0].length),
+      extrait: extraitAutour(lu, premiere.index ?? 0, premiere[0].length),
       occurrences: occ.length,
     });
   }
@@ -430,7 +635,78 @@ export function detecterInterditsSurface(
   return out;
 }
 
+/**
+ * Liste commune pour les DÉRIVÉS (vidéo, épingle, image, pages collaborateurs). `exclure` : les
+ * codes que le garde juge lui-même avec sa propre règle (Qualiopi ou financement selon les
+ * réglages). Rend le premier interdit restant, sinon un ancien slogan, sinon `null`.
+ */
+export function premierInterditDerive(
+  texte: string,
+  exclure: ReadonlyArray<CodeInterdit> = [],
+  financementPublicAutorise = false,
+): InterditDetecte | InterditAncienSlogan | null {
+  return (
+    detecterInterdits(texte, { actualite: false, financementPublicAutorise }).find(
+      (d) => !exclure.includes(d.code),
+    ) ??
+    // Un dérivé est toujours un contenu neuf : les anciens slogans y sont refusés.
+    detecterAnciensSlogans(texte)[0] ??
+    null
+  );
+}
+
 /** Motifs de base + motifs de doctrine (fichier séparé). */
 function TOUS_MOTIFS(): ReadonlyArray<MotifInterdit> {
   return [...MOTIFS_INTERDITS, ...MOTIFS_DOCTRINE];
+}
+
+/**
+ * Anciens slogans retirés : interdits UNIQUEMENT à la création d'un contenu NEUF.
+ *
+ * Décision de Will : les articles déjà publiés ne sont ni modifiés, ni re-contrôlés, ni signalés,
+ * ni dépubliés pour ces expressions, y compris lors de leur mise à jour. Cette liste est donc
+ * volontairement HORS de `MOTIFS_INTERDITS` et de `TOUS_MOTIFS` : l'audit du blog existant, la file
+ * de mise à jour, le crible du stock, la console, les barrières de publication et le garde-fou du
+ * chatbot ne la lisent jamais. Seuls l'appellent : le chemin de création du worker de génération,
+ * les gardes des dérivés (`premierInterditDerive`), et le geste manuel « remplacer un passage » de
+ * la console (SLOG-8), qui refuse un ancien slogan absent du champ avant la correction.
+ */
+export interface MotifAncienSlogan {
+  readonly code: "ancien-slogan";
+  readonly re: RegExp;
+  readonly raison: string;
+}
+
+export const MOTIFS_ANCIENS_SLOGANS_GENERATION: ReadonlyArray<MotifAncienSlogan> = [
+  {
+    code: "ancien-slogan",
+    re: new RegExp(
+      String.raw`${B}l'ia prepare,? ?(?:et )?vous validez|${B}ai prepares,? ?(?:and )?you validate|${B}partenaire ia de bout en bout|${B}end[- ]to[- ]end ai partner|${B}cabinet ia operationnel|${B}operational ai firm|${B}de l'idee a l'impact|${B}un seul partenaire ia${E}`,
+      "g",
+    ),
+    raison:
+      "Ancien slogan retiré (positionnement abandonné) : ne pas le reprendre dans un nouveau contenu.",
+  },
+];
+
+export type InterditAncienSlogan = Omit<InterditDetecte, "code"> & {
+  readonly code: "ancien-slogan";
+};
+
+/** Cherche les anciens slogans dans un texte brut (normalisé ici). Un élément par occurrence trouvée. */
+export function detecterAnciensSlogans(texte: string): InterditAncienSlogan[] {
+  const normalise = normaliserPourControle(texte);
+  if (!normalise) return [];
+  const trouves: InterditAncienSlogan[] = [];
+  for (const m of MOTIFS_ANCIENS_SLOGANS_GENERATION) {
+    const occ = [...normalise.matchAll(m.re)];
+    if (occ.length === 0) continue;
+    const premiere = occ[0]!;
+    trouves.push({
+      code: m.code,
+      extrait: extraitAutour(normalise, premiere.index ?? 0, premiere[0].length),
+      occurrences: occ.length,
+    });
+  }
+  return trouves;
 }

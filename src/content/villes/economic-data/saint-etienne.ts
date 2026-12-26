@@ -1,4 +1,4 @@
-// Saint-Étienne (42218) — data économique enrichie sourcée V3 multi-taille.
+// Saint-Étienne (42218) — data économique enrichie sourcée V3.
 //
 // Sprint City Quality V3 ville #14 (2026-05-18).
 // Contrat zéro invention : chaque champ a un `source` vérifiable.
@@ -285,7 +285,7 @@ export const SAINT_ETIENNE_ECONOMIC_DATA: VilleEconomicData = {
     },
   ],
 
-  // ─── Couche 3 — Multi-taille TPE/PME/ETI/GE ─────────────────────────
+  // ─── Couche 3 — Tissu économique local ──────────────────────────────
 
   // Label EPV : sans source individuelle confirmée par entreprise stéphanoise,
   // champ vide pour respecter zéro invention. À compléter en cross-référençant

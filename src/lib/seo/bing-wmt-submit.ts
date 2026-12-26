@@ -30,6 +30,15 @@
 // commentaire. Le citer littéralement ici ferait rougir ce fichier-ci — c'est
 // arrivé, et c'est exactement le genre de rouge qui use une garde utile.)
 
+import {
+  cleBingRefusee,
+  plafondDeclare,
+  planifierEnvoiBing,
+  type QuotaRestant,
+} from "./bing-wmt-quota";
+import { noterEnvoiBing } from "./bing-envois-compteur";
+import { memoriserDebutQuota } from "./bing-wmt-quota-memoire";
+
 const BING_WMT_API = "https://ssl.bing.com/webmaster/api.svc/json";
 const DEFAULT_SITE_URL = "https://axion-ia.com";
 
@@ -101,8 +110,46 @@ export async function submitUrlsToBingDetaille(
   }
 
   const siteUrl = process.env["NEXT_PUBLIC_SITE_URL"] ?? DEFAULT_SITE_URL;
+  // La clé est dans l'adresse appelée : une réponse ou une erreur peut la recopier.
+  const masquer = (t: string): string =>
+    t.split(apiKey).join("[clé]").split(encodeURIComponent(apiKey)).join("[clé]");
   let submitted = 0;
   let failed = 0;
+
+  // P-bing-5 : garde de quota, éteinte par défaut. Quota illisible : on envoie comme avant.
+  // LIMITE : aucun verrou entre envois simultanés (site, worker, ping du déploiement). Deux envois
+  // lancés ensemble lisent le même restant et peuvent à eux deux dépasser 90 % ; Bing refuse alors
+  // lui-même au-delà du quota. Le ping du déploiement n'a pas de base : il juge sans mémoire.
+  if (process.env["BING_QUOTA_GARDE_ENABLED"] === "true") {
+    const garde = await lireQuotaAvantEnvoi(apiKey, siteUrl);
+    if (garde === "refusee") {
+      console.warn(`[bing-submit] ${context} — clé Bing refusée (révoquée ?) : rien n'est envoyé`);
+      echecs.push({ statut: 401, detail: "clé Bing refusée (révoquée ?)" });
+      return { configured: true, submitted: 0, failed: urls.length, echecs };
+    }
+    if (garde) {
+      const debut = await memoriserDebutQuota(garde);
+      const plan = planifierEnvoiBing(urls.length, garde, plafondDeclare(), debut);
+      if (plan.incoherent) {
+        console.warn(
+          `[bing-submit] ${context} — BING_QUOTA_PLAFOND_JOUR incohérent avec le quota réel : ignoré`,
+        );
+      }
+      if (plan.alerte) {
+        console.warn(
+          `[bing-submit] ${context} — quota Bing à surveiller : ${plan.envoyer} envoyée(s), ${plan.retenues} retenue(s)`,
+        );
+      }
+      if (plan.retenues > 0) {
+        failed += plan.retenues;
+        echecs.push({
+          statut: 429,
+          detail: `quota Bing à 90 % : ${plan.retenues} URL retenue(s)`,
+        });
+        urls = urls.slice(0, plan.envoyer);
+      }
+    }
+  }
 
   for (let i = 0; i < urls.length; i += MAX_URLS_PAR_LOT) {
     const lot = urls.slice(i, i + MAX_URLS_PAR_LOT);
@@ -120,7 +167,8 @@ export async function submitUrlsToBingDetaille(
         failed += lot.length;
         // Le corps de Bing porte souvent la cause exacte (quota, site non
         // vérifié, clé invalide) : le journaliser evite un aller-retour.
-        const corps = await res.text().catch(() => "");
+        // Masquer AVANT de tronquer : une clé coupée ne serait plus reconnue.
+        const corps = masquer(await res.text().catch(() => ""));
         echecs.push({ statut: res.status, detail: corps.slice(0, 200) });
         console.warn(
           `[bing-submit] ${context} — HTTP ${res.status} sur ${lot.length} URLs : ${corps.slice(0, 200)}`,
@@ -128,14 +176,32 @@ export async function submitUrlsToBingDetaille(
       }
     } catch (err) {
       failed += lot.length;
-      echecs.push({
-        statut: null,
-        detail: err instanceof Error ? err.message : String(err),
-        erreur: err,
-      });
-      console.warn(`[bing-submit] ${context} — echec reseau sur ${lot.length} URLs :`, err);
+      const detail = masquer(err instanceof Error ? err.message : String(err));
+      // Copie masquée : l'erreur d'origine porte l'adresse, donc la clé. Le nom sert à classer l'échec.
+      const erreur = new Error(detail);
+      if (err instanceof Error) erreur.name = err.name;
+      echecs.push({ statut: null, detail, erreur });
+      console.warn(`[bing-submit] ${context} — echec reseau sur ${lot.length} URLs : ${detail}`);
     }
   }
 
+  await noterEnvoiBing(context, submitted, failed);
   return { configured: true, submitted, failed, echecs };
+}
+
+/** Quota restant, `"refusee"` si la clé est refusée, `null` si illisible. L'URL (clé) n'est jamais journalisée. */
+export async function lireQuotaAvantEnvoi(
+  apiKey: string,
+  siteUrl: string,
+): Promise<QuotaRestant | "refusee" | null> {
+  const url = `${BING_WMT_API}/GetUrlSubmissionQuota?apikey=${encodeURIComponent(apiKey)}&siteUrl=${encodeURIComponent(siteUrl)}`;
+  try {
+    const res = await fetch(url, { method: "GET", signal: AbortSignal.timeout(10_000) });
+    if (!res.ok) return (await cleBingRefusee(res)) ? "refusee" : null;
+    const d = ((await res.json()) as { d?: Record<string, unknown> }).d;
+    const n = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : null);
+    return d ? { dailyQuota: n(d["DailyQuota"]), monthlyQuota: n(d["MonthlyQuota"]) } : null;
+  } catch {
+    return null;
+  }
 }

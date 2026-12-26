@@ -48,7 +48,8 @@ describe("consigne de rédaction", () => {
   it("(3) Grenoble ville propre ⇒ autorisation ; Lyon ⇒ interdiction", () => {
     const g = construireConsigneRedaction({ ...lyonne, ville: "Grenoble", departementCode: "38" });
     expect(g).toContain("Le mot « Grenoble » est permis : c'est le lieu de la personne.");
-    expect(construireConsigneRedaction(lyonne)).toContain("Tu n'écris jamais le mot « Grenoble ».");
+    expect(construireConsigneRedaction(lyonne)).toContain("jamais comme seule zone d'action");
+    expect(construireConsigneRedaction(lyonne)).not.toContain("c'est le lieu de la personne");
   });
 
   it("chaîne figée : le rendu ne change pas sans changer la version", () => {
@@ -149,12 +150,12 @@ describe("consigne de rédaction", () => {
   });
 });
 
-const EMPREINTE_REDACTION = "f09247b09ac108522564c459f0889351a078c5d6e163923c6c7a6eab1aef4990";
+const EMPREINTE_REDACTION = "db3ce82569a9ce3f4d8db6e48f17929812f71dee80c1464f131dc8c77cccde4a";
 const EMPREINTE_CONTROLE = "0a0528e97c4d787060ac0c19e21ab37494387f18029d9ad1ac685a07a39faa1a";
 
 describe("règle du rôle de l'apporteur (décision de Will, 14/12)", () => {
   it("la consigne v3 porte la règle : présente, met en relation, ne réalise ni Journée IA ni formation", () => {
-    const t = construireConsigneRedaction(lyonne, "pc-redaction-v3");
+    const t = construireConsigneRedaction(lyonne, "pc-redaction-v3.1");
     expect(t).toContain("il PRÉSENTE Axion-IA.com et met l'entreprise en relation avec l'équipe");
     expect(t).toContain("il ne réalise ni la Journée IA ni aucune formation");
     expect(t).toContain("présenter, faire connaître, mettre en relation, orienter, introduire");

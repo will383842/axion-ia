@@ -1,0 +1,109 @@
+{
+  "id": "NV-27",
+  "requete_principale": "devis et avancement de chantier",
+  "titre_question": "Comment préparer devis et avancement de chantier avec l'IA ?",
+  "meta_description": "Préparer devis et avancement de chantier avec l'IA : devis, situations et attestations de l'entreprise. Exemple fictif inclus.",
+  "reponse_directe": "L'IA peut préparer devis et avancement de chantier en brouillons chiffrés, à partir du métré dicté et des quantités saisies sur place. Axion-IA.com met en place cette préparation avec les TPE et les PME ; votre assistante relit et envoie chaque document.",
+  "definition": "Préparer devis et avancement de chantier consiste à chiffrer les travaux proposés, puis à facturer par étapes ce qui est déjà exécuté sur un chantier en cours.",
+  "intertitres": {
+    "gain": "Alléger le bureau quand les chantiers s'ajoutent",
+    "demonstration": "Un devis, une situation, un rappel",
+    "situation": "Deux gros clients et une seule assistante",
+    "moyen": "Du métré dicté au document relu",
+    "conditions": "Quand la préparation reste à reprendre",
+    "validation": "Qui relit, et qui décide d'embaucher ?",
+    "questions": "Vos questions sur le travail de bureau"
+  },
+  "forme": "document",
+  "role_ia": "L'IA transforme le métré dicté et l'avancement saisi en brouillons chiffrés, et signale une attestation proche de son expiration.",
+  "demonstration": {
+    "entree": [
+      "Lundi 14 décembre 2026. Devis Rivoli : métré dicté 120 m², peinture à 18 € HT le m².",
+      "Chantier Arcole : cloisons à 450 € HT, 12 posées, 8 déjà facturées.",
+      "Dossier d'attestations Arcole : une pièce expire le 31 décembre."
+    ],
+    "traitement": [
+      "Devis = surface × prix au m².",
+      "Situation = (cloisons posées − déjà facturées) × prix. Pièce expirant sous trente jours : rappel préparé."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : trois préparations du bureau au 14 décembre",
+      "colonnes": ["Document", "Calcul ou date", "Montant HT", "État"],
+      "lignes": [
+        ["Devis Rivoli", "120 × 18 €", "2 160 €", "À relire"],
+        ["Situation Arcole", "4 × 450 €", "1 800 €", "À relire"],
+        ["Dossier Arcole", "Expire le 31", "Aucun", "Rappel préparé"]
+      ]
+    },
+    "lecture": "Deux documents chiffrés attendent la relecture de l'assistante : 2 160 € et 1 800 € HT. Le rappel pour la pièce d'attestation est préparé avant son expiration du 31 décembre."
+  },
+  "prerequis": [
+    "Vos prix unitaires écrits et à jour pour les travaux courants.",
+    "Un métré dicté avec surfaces, supports et finitions de chaque pièce.",
+    "L'avancement saisi sur le chantier avant la fin du mois."
+  ],
+  "limites": [
+    "Un métré dicté sans support ni finition donne un devis à compléter avant tout envoi.",
+    "Un avancement saisi trop tard ou de mémoire fausse la situation préparée pour le client.",
+    "Un rappel ne récupère pas l'attestation : votre assistante doit encore la demander et la relire."
+  ],
+  "questions_longues": [
+    {
+      "question": "La préparation des documents par l'IA remplace-t-elle votre assistante de bureau ?",
+      "reponse": "La préparation des documents ne remplace pas votre assistante : c'est votre assistante qui relit, corrige et envoie chaque pièce. Elle connaît les clients, repère une remise convenue ou un travail en plus. L'IA recopie les chiffres du chantier dans le brouillon ; votre assistante garde ces vérifications et le contact avec le client."
+    },
+    {
+      "question": "Que faire quand le métré dicté est incomplet ?",
+      "reponse": "Un métré incomplet est signalé dans le devis préparé, ligne par ligne : surface absente, finition non précisée ou support inconnu. L'assistante demande le complément au conducteur de travaux avant d'envoyer. Aucune quantité n'est devinée pour combler le manque dans le document."
+    },
+    {
+      "question": "Comment préparer une situation de travaux sans ressaisie ?",
+      "reponse": "Une situation de travaux se prépare à partir du devis accepté et de l'avancement saisi sur le chantier. Les quantités déjà facturées sont retirées, puis le brouillon affiche le reste à facturer. Votre assistante compare avec le terrain et corrige avant l'envoi au client."
+    },
+    {
+      "question": "Comment suivre le dossier d'attestations de l'entreprise ?",
+      "reponse": "Le dossier d'attestations se suit avec la liste des pièces demandées par chaque client et la date de fin lue sur chacune. Un rappel est préparé avant cette date. L'assistante récupère la nouvelle pièce, la relit et l'envoie au client qui l'attend."
+    },
+    {
+      "question": "Comment savoir si une embauche au bureau reste nécessaire ?",
+      "reponse": "La nécessité d'une embauche s'éclaire en listant une semaine de tâches, puis en la refaisant après la mise en place. Regardez ce qui reste à la main et ce qui déborde encore. La décision vous appartient, avec votre carnet de chantiers des mois à venir."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois préparations fictives du bureau ; le devis Rivoli à relire est mis en couleur.",
+    "legende": "Données fictives : des brouillons préparés attendent la relecture.",
+    "lignes": [
+      ["Devis", "2 160 € HT"],
+      ["Situation", "1 800 € HT"],
+      ["Dossier", "Rappel"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Devis, situations et attestations préparés depuis le chantier",
+    "resume_court": "Les devis, les situations de travaux et le dossier d'attestations sont préparés à partir des saisies du chantier.",
+    "ce_que_ca_change": "Le bureau part d'un brouillon chiffré au lieu d'une page blanche. Vous voyez aussi, tâche par tâche, ce qui demande encore du monde.",
+    "ligne_des_comptes": "Charges de personnel",
+    "situation_depart": "Une entreprise de plâtrerie-peinture de vingt-deux personnes a gagné deux gros clients. La même assistante fait devis, situations, commandes et attestations. Vous hésitez à embaucher.",
+    "moyen": "Une semaine du bureau est listée. Les devis partent du métré dicté, les situations de l'avancement saisi, et le dossier d'attestations est suivi avec rappel avant expiration.",
+    "etapes": [
+      "Votre assistante liste une semaine de tâches",
+      "Le conducteur dicte métré et avancement",
+      "Devis, situations et rappels sont préparés",
+      "L'assistante relit et envoie"
+    ],
+    "validation_humaine": "Votre assistante relit et envoie chaque document. Vous décidez seul de l'embauche.",
+    "formation_associee": "Votre équipe apprend à dicter un métré et à relire un devis préparé.",
+    "secteurs": ["plâtrerie-peinture", "électricité", "maçonnerie"]
+  },
+  "a_verifier_droit": null
+}

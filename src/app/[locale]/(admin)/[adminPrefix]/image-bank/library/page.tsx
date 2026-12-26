@@ -6,6 +6,13 @@ import type { Metadata } from "next";
 
 import { prisma } from "@/lib/prisma";
 import { resolveAdminThumbSrc } from "@/server/image-bank/utils/paths";
+import {
+  IMAGES_PAR_PAGE,
+  ORDRE_BIBLIOTHEQUE,
+  lireFiltres,
+  lirePageDemandee,
+  trancheDePage,
+} from "@/server/image-bank/utils/pagination-bibliotheque";
 import { LibraryV2 } from "./_v2/LibraryV2";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import { gardePage } from "@/server/auth/garde-page";
@@ -18,7 +25,7 @@ export const metadata: Metadata = {
 
 interface PageProps {
   params: Promise<{ locale: "fr" | "en"; adminPrefix: string }>;
-  searchParams?: Promise<{ status?: string; module?: string }>;
+  searchParams?: Promise<Partial<Record<"status" | "module" | "page", string | string[]>>>;
 }
 
 export default async function LibraryPage({ params, searchParams }: PageProps) {
@@ -30,31 +37,40 @@ export default async function LibraryPage({ params, searchParams }: PageProps) {
   }
   const base = `/${locale}/${adminPrefix}/image-bank`;
 
+  const { status, module } = lireFiltres(sp);
   const where = {
     deletedAt: null,
-    ...(sp.status === "published" ? { publishedAt: { not: null } } : {}),
-    ...(sp.status === "draft" ? { publishedAt: null } : {}),
-    ...(sp.module ? { module: sp.module } : {}),
+    ...(status === "published" ? { publishedAt: { not: null } } : {}),
+    ...(status === "draft" ? { publishedAt: null } : {}),
+    ...(module ? { module } : {}),
   };
+
+  const total = await prisma.imageAsset.count({ where });
+  const tranche = trancheDePage(lirePageDemandee(sp.page), total);
 
   const images = await prisma.imageAsset.findMany({
     where,
-    orderBy: { createdAt: "desc" },
-    take: 60,
+    orderBy: ORDRE_BIBLIOTHEQUE,
+    skip: tranche.skip,
+    take: IMAGES_PAR_PAGE,
     include: { translations: { where: { languageCode: locale } } },
   });
 
   return (
     <LibraryV2
       base={base}
-      status={sp.status}
-      module={sp.module}
+      status={status}
+      module={module}
+      total={total}
+      tranche={tranche}
       images={images.map((img) => ({
         id: img.id,
         slug: img.slug,
         module: img.module,
         seoScore: img.seoScore,
         publishedAt: img.publishedAt,
+        width: img.width,
+        height: img.height,
         thumbSrc: resolveAdminThumbSrc(img),
         lqipDataUri: img.lqipDataUri,
         translations: img.translations.map((t) => ({ title: t.title })),

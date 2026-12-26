@@ -53,13 +53,76 @@ const QUEUE_NAME = "content-psi-monitor";
  * renouvellements échouent pendant le run — solution la plus simple et la plus
  * sûre (pas de plomberie `job.extendLock` manuelle à entretenir).
  */
-const PSI_JOB_LOCK_DURATION_MS = 30 * 60_000;
+// Doublée pour le relevé « bureau » (ALL-PSI) : 30 appels au lieu de 15.
+const PSI_JOB_LOCK_DURATION_MS = 60 * 60_000;
+const CLE_PSI_BUREAU = "seo:psi-bureau";
+
+/**
+ * Défaut 537 : le relevé dure plusieurs minutes et n'écrivait qu'à la fin ; coupé par une mise en ligne,
+ * il repartait de zéro et pouvait perdre la semaine. L'avance est gardée page par page dans Redis, par
+ * numéro de travail : un travail repris garde son numéro, celui de la semaine suivante en a un autre.
+ * Une panne de Redis ne gêne pas le relevé : la page est simplement mesurée de nouveau.
+ */
+const EXPIRATION_AVANCE_S = 3 * 24 * 3600;
+const CHAMP_MOBILE_FAIT = "_mobile_fait";
+interface Avance {
+  readonly lire: (champ: string) => Promise<string | null>;
+  readonly garder: (champ: string, valeur: string) => Promise<void>;
+}
+
+function avanceDuTravail(id: string | undefined): Avance {
+  const cle = `seo:psi-avance:${id}`;
+  return {
+    lire: async (champ) => {
+      if (!id) return null;
+      try {
+        return await (await import("@/lib/redis")).redis.hget(cle, champ);
+      } catch {
+        return null;
+      }
+    },
+    garder: async (champ, valeur) => {
+      if (!id) return;
+      try {
+        const { redis } = await import("@/lib/redis");
+        await redis.hset(cle, champ, valeur);
+        await redis.expire(cle, EXPIRATION_AVANCE_S);
+      } catch {
+        /* au pire, la page sera mesurée de nouveau */
+      }
+    },
+  };
+}
+
+/** Mesures d'une page : reprises de l'avance, sinon demandées à Google. Une page en échec n'est pas gardée. */
+async function mesurerPage(
+  avance: Avance,
+  url: string,
+  apiKey: string,
+  strategie: "MOBILE" | "DESKTOP",
+): Promise<PsiSample[]> {
+  const champ = `${strategie}:${url}`;
+  const garde = await avance.lire(champ);
+  if (garde) {
+    try {
+      return JSON.parse(garde) as PsiSample[];
+    } catch {
+      /* illisible : la page est mesurée de nouveau */
+    }
+  }
+  const psi = await fetchPsi(url, apiKey, strategie);
+  const mesures = psi ? parsePsi(url, psi) : [];
+  if (psi) await avance.garder(champ, JSON.stringify(mesures));
+  // Throttle 2s entre URLs pour rester très en dessous du quota PSI.
+  await new Promise((r) => setTimeout(r, 2000));
+  return mesures;
+}
 
 /** 15 URLs stratégiques mesurées chaque lundi (top business + 3 pSEO pilotes). */
 const TARGET_URLS: ReadonlyArray<string> = [
   "https://axion-ia.com/fr",
   "https://axion-ia.com/fr/audit",
-  "https://axion-ia.com/fr/interventions",
+  "https://axion-ia.com/fr/formations",
   "https://axion-ia.com/fr/implementation",
   "https://axion-ia.com/fr/methodologie",
   "https://axion-ia.com/fr/cas-concrets",
@@ -105,13 +168,46 @@ interface PsiSample {
 }
 
 /**
+ * ALL-PSI : relevé « bureau » des mêmes pages, ÉTEINT sans `PSI_BUREAU_ENABLED="true"`.
+ * Gardé à part (`seo:psi-bureau`) : dans `WebVitalSample`, il se mêlerait aux mesures mobiles
+ * des visiteurs que lisent la console et l'alerte de budget. Pas d'alerte.
+ */
+async function releverBureau(apiKey: string, avance: Avance): Promise<void> {
+  if (process.env.PSI_BUREAU_ENABLED !== "true") return;
+  const mesures: Array<{ url: string; metrique: string; valeur: number }> = [];
+  for (const url of TARGET_URLS) {
+    for (const s of await mesurerPage(avance, url, apiKey, "DESKTOP")) {
+      if (s.metric !== "INP")
+        mesures.push({ url: new URL(url).pathname, metrique: s.metric, valeur: s.labValue });
+    }
+  }
+  console.log(`[content-psi-monitor] bureau : ${mesures.length} mesure(s)`);
+  // Rien de lu : on garde le relevé précédent.
+  if (mesures.length === 0) return;
+  const value = { leJour: new Date().toISOString().slice(0, 10), mesures };
+  try {
+    await prisma.contentGenConfig.upsert({
+      where: { key: CLE_PSI_BUREAU },
+      update: { value },
+      create: { key: CLE_PSI_BUREAU, value, description: "PageSpeed bureau, dernier relevé" },
+    });
+  } catch (err) {
+    console.warn("[content-psi-monitor] relevé bureau non gardé :", err);
+  }
+}
+
+/**
  * Query PSI API pour une URL en mobile strategy. Throttle 1 req/sec par
  * IP côté Google (donc OK pour 15 URLs séquentielles avec await between).
  */
-async function fetchPsi(url: string, apiKey: string): Promise<PsiResponse | null> {
+async function fetchPsi(
+  url: string,
+  apiKey: string,
+  strategie: "MOBILE" | "DESKTOP" = "MOBILE",
+): Promise<PsiResponse | null> {
   const endpoint = new URL("https://www.googleapis.com/pagespeedonline/v5/runPagespeed");
   endpoint.searchParams.set("url", url);
-  endpoint.searchParams.set("strategy", "MOBILE");
+  endpoint.searchParams.set("strategy", strategie);
   endpoint.searchParams.set("category", "PERFORMANCE");
   endpoint.searchParams.set("key", apiKey);
   // PSI peut bloquer 30-60s en froid. Timeout 90s.
@@ -222,7 +318,7 @@ async function loadRumP75ByUrlMetric(): Promise<Map<string, number>> {
   return out;
 }
 
-async function processJob(_job: Job): Promise<void> {
+async function processJob(job: Job): Promise<void> {
   const apiKey = process.env.GOOGLE_PSI_API_KEY;
   if (!apiKey) {
     console.warn("[content-psi-monitor] GOOGLE_PSI_API_KEY absent — skip tick");
@@ -242,13 +338,19 @@ async function processJob(_job: Job): Promise<void> {
     return;
   }
 
+  const avance = avanceDuTravail(job?.id);
+  // Coupé pendant le relevé « bureau » : le mobile est déjà écrit et signalé, on ne le refait pas.
+  if ((await avance.lire(CHAMP_MOBILE_FAIT)) === null) {
+    await releverMobile(apiKey, avance);
+    await avance.garder(CHAMP_MOBILE_FAIT, "1");
+  }
+  await releverBureau(apiKey, avance);
+}
+
+async function releverMobile(apiKey: string, avance: Avance): Promise<void> {
   const psiSamples: PsiSample[] = [];
   for (const url of TARGET_URLS) {
-    const psi = await fetchPsi(url, apiKey);
-    if (!psi) continue;
-    psiSamples.push(...parsePsi(url, psi));
-    // Throttle 2s entre URLs pour rester très en dessous du quota PSI.
-    await new Promise((r) => setTimeout(r, 2000));
+    psiSamples.push(...(await mesurerPage(avance, url, apiKey, "MOBILE")));
   }
 
   console.log(`[content-psi-monitor] collected ${psiSamples.length} PSI samples`);
@@ -366,8 +468,9 @@ export async function stopContentPsiMonitorWorker(): Promise<void> {
  * P2-29 — Test E2E hook. Permet de jouer un tick complet sans Worker BullMQ.
  * Le test mock prisma + fetch + alertWebVitalsBulk puis appelle ce wrapper.
  */
-export async function runPsiTickForTest(): Promise<void> {
-  await processJob({ id: "test", data: {} } as unknown as Job);
+export async function runPsiTickForTest(id?: string): Promise<void> {
+  // Sans numéro de travail, aucune avance n'est lue ni gardée.
+  await processJob({ id, data: {} } as unknown as Job);
 }
 
 export const _internals = { TARGET_URLS, DIVERGENCE_THRESHOLD_PCT, p75, parsePsi };

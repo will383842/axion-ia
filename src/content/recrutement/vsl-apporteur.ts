@@ -33,7 +33,7 @@ export const VSL_PATH = VSL_PAGE_PATH;
 export const VSL_META = {
   title: "Apporteur d'affaires IA : présentez, nous faisons le reste",
   description:
-    "Vous connaissez des dirigeants de PME ? Présentez-les à Axion-IA. Nous nous occupons de la vente, de la facturation et de la formation.",
+    "Vous connaissez des dirigeants de PME ? Présentez-les à Axion-IA.com. Nous nous occupons de la vente, de la facturation et de la formation.",
 } as const;
 
 export const VSL_HERO = {
@@ -41,7 +41,7 @@ export const VSL_HERO = {
   h1: "Vous connaissez des dirigeants de PME ?",
   h1Em: "Présentez-les. Nous nous occupons du reste.",
   sousTitre:
-    "Axion-IA forme les équipes des entreprises à l'IA. Vous recommandez, nous nous occupons de la vente, de la facturation et de la formation.",
+    "Axion-IA.com forme les équipes des entreprises à l'IA. Vous recommandez, nous nous occupons de la vente, de la facturation et de la formation.",
   // 2026-10-10 (décision de Will) : la cible apporte DÉJÀ des affaires, elle ne
   // « candidate » pas. Jamais « candidature », « inscription » dans le tunnel vidéo.
   cta: "Devenir apporteur",
@@ -143,7 +143,7 @@ export const VSL_PAS_POUR_QUI =
 export const VSL_ETAPES: readonly { readonly titre: string; readonly texte: string }[] = [
   {
     titre: "Vous présentez",
-    texte: "Vous mettez en relation Axion-IA et un dirigeant que vous connaissez.",
+    texte: "Vous mettez en relation Axion-IA.com et un dirigeant que vous connaissez.",
   },
   {
     titre: "Nous nous occupons du reste",
@@ -175,7 +175,7 @@ export const VSL_PREUVES = {
     texte: "Versée quand l'entreprise a payé.",
   },
   echange: {
-    titre: "Un échange de 15 minutes avant tout engagement",
+    titre: "Un échange avant tout engagement",
   },
   /**
    * L'espace de l'apporteur (`src/app/apporteur/dossier/[id]/[jeton]/`) : après
@@ -237,7 +237,7 @@ export function faqVsl(commissionParJournee: string | null): readonly {
       id: "apres",
       question: "Que se passe-t-il après ma demande ?",
       answer:
-        "Vous choisissez un créneau de 15 minutes et la confirmation vous est envoyée par e-mail ; si vous ne réservez pas tout de suite, le lien vous est envoyé un peu plus tard. Si nous poursuivons ensemble, vous complétez un dossier en ligne, puis un contrat vous est proposé.",
+        "Vous choisissez un créneau et la confirmation vous est envoyée par e-mail ; si vous ne réservez pas tout de suite, le lien vous est envoyé un peu plus tard. Si nous poursuivons ensemble, vous complétez un dossier en ligne, puis un contrat vous est proposé.",
     },
   ];
 }

@@ -37,6 +37,9 @@ import {
 } from "../../shared/titre-unique";
 import { GABARITS, type Gabarit } from "../roles/structure-hn";
 import { slugSeo } from "./slug-seo";
+import { significantKeywordTokens } from "../../shared/keyword-match";
+import { contientDonneePersonnelle } from "../roles/chercheur-besoins";
+import type { Question } from "../../equipe/brief";
 
 /** Marqueur du fact-check Claude en aval : la chaîne ne le pose JAMAIS (conception § 3.5). */
 export const MARQUEUR_FACT_CHECK_CLAUDE = "factCheckClaudePasse";
@@ -99,14 +102,63 @@ export function contextePlanDepuisSujet(sujet: SujetPlan365): ContextePlan365 {
   };
 }
 
+export const MAX_QUESTIONS_CONNUES = 20;
+
+/** Entrées déjà lues (voir `lireSourcesQuestionsConnues`) : ce module reste sans entrée-sortie. */
+export interface SourcesQuestionsConnuesPures {
+  readonly requetesSearchConsole?: ReadonlyArray<{ readonly requete: string }>;
+  readonly besoinsReserve?: ReadonlyArray<{ readonly question: string; readonly id?: string }>;
+}
+
+const RE_FORME_QUESTION =
+  /\?\s*$|^\s*(?:comment|combien|quel(?:le)?s?|pourquoi|quand|qui|que|qu'|quoi|où|ou est|est[- ]ce|faut[- ]il|peut[- ]on|puis[- ]je|doit[- ]on|a[- ]t[- ]on|y a[- ]t[- ]il)(?![\p{L}])/iu;
+
+/**
+ * Questions réelles pour le stratège (C64) : requêtes Search Console en forme de question, puis
+ * besoins « nouveau » de la réserve, qui partagent un mot significatif avec le mot-clé du sujet.
+ * Dédoublonnées, sans donnée personnelle, 20 au plus ; une source absente ne produit rien.
+ * Origine « search-console » (référence = la requête) ; la réserve prend « autre-source », seule
+ * autre origine du schéma du brief (référence `reserve:<id>`).
+ */
+export function questionsConnuesDepuis(
+  sujet: SujetPlan365,
+  sources: SourcesQuestionsConnuesPures | undefined,
+): Question[] {
+  if (!sources) return [];
+  const mots = new Set(significantKeywordTokens(sujet.motCle).filter((t) => t.length > 2));
+  const partage = (q: string) => significantKeywordTokens(q).some((t) => mots.has(t));
+  const vues = new Set<string>([sujet.question.trim().toLowerCase()]);
+  const sortie: Question[] = [];
+  const ajouter = (question: string, origine: Question["origine"], reference: string) => {
+    const q = question.trim().replace(/\s+/g, " ");
+    const cle = q.toLowerCase().replace(/\s*\?$/, "");
+    if (q.length < 8 || q.length > 300 || reference.trim() === "") return;
+    if (contientDonneePersonnelle(q) || vues.has(cle) || !partage(q)) return;
+    if (sortie.length >= MAX_QUESTIONS_CONNUES) return;
+    vues.add(cle);
+    sortie.push({ question: q, origine, reference: reference.trim().slice(0, 300) });
+  };
+  for (const r of sources.requetesSearchConsole ?? []) {
+    if (RE_FORME_QUESTION.test(r.requete)) ajouter(r.requete, "search-console", r.requete);
+  }
+  for (const b of sources.besoinsReserve ?? []) {
+    ajouter(b.question, "autre-source", `reserve:${b.id ?? "besoin"}`);
+  }
+  return sortie;
+}
+
 /**
  * `Besoin` de l'orchestrateur pour un sujet du plan 365.
  *  - `noteTerrain` : TOUJOURS `null` (aucune note n'existe ni n'est demandée) ;
  *  - `donneePropreDisponible` : `false` tant qu'aucune donnée propre réelle n'existe ;
- *  - `questionsConnues` : vide, le plan ne porte aucune question réelle de plus que la sienne ;
+ *  - `questionsConnues` : vide sans `sources` ; sinon les vraies questions (voir `questionsConnuesDepuis`) ;
  *  - l'angle, la longueur, les liens et les sources du plan passent en DONNÉES (`contextePlan`).
  */
-export function besoinDepuisSujetPlan365(sujet: SujetPlan365, contenuId: string): Besoin {
+export function besoinDepuisSujetPlan365(
+  sujet: SujetPlan365,
+  contenuId: string,
+  sources?: SourcesQuestionsConnuesPures,
+): Besoin {
   const tacheSujet = tacheDuSujet(sujet);
   return {
     contenuId,
@@ -117,7 +169,7 @@ export function besoinDepuisSujetPlan365(sujet: SujetPlan365, contenuId: string)
         reference: `${PREFIXE_REFERENCE_PLAN365}${sujet.id}`,
       },
       noteTerrain: null,
-      questionsConnues: [],
+      questionsConnues: questionsConnuesDepuis(sujet, sources),
       donneePropreDisponible: false,
       contextePlan: contextePlanDepuisSujet(sujet),
     },
@@ -249,6 +301,10 @@ export function sortieDepuisContenu(
   const assaini = sanitizeContentGenHtmlSansH1(contenu.article.bodyHtml);
   const sansInterdits = retirerLiensInterdits(assaini);
   if (sansInterdits.retires > 0) journal.push(`liens_interdits_retires:${sansInterdits.retires}`);
+  const nonTestables = (contenu.correctionsARelire ?? []).filter(
+    (c) => c.probleme === "lien_non_testable",
+  ).length;
+  if (nonTestables > 0) journal.push(`lien_non_testable:${nonTestables}`);
 
   const vus = new Set<string>();
   const sources: Array<{ url: string; title: string }> = [];

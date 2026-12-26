@@ -9,9 +9,9 @@ export const LAUDUN_L_ARDOISE_COPY: VilleCopy = {
   pitchEn:
     "Laudun-l'Ardoise (30), commune du nord Gard entre vallée du Rhône et garrigue, reconnue pour son vignoble Laudun (Côtes du Rhône Villages) et la proximité du site nucléaire de Marcoule. Tissu TPE/PME viticulture, sous-traitance industrielle, commerces et artisanat BTP. Axion-IA.com y déploie son expertise pour toutes les organisations du nord Gard rhodanien.",
   directAnswerFr:
-    "Axion-IA.com est un cabinet de conseil en intelligence artificielle qui intervient à Laudun-l'Ardoise (30). Nous accompagnons les TPE, PME et ETI locales : viticulteurs Côtes du Rhône Villages Laudun, sous-traitants nucléaire Marcoule, commerçants, artisans BTP et professions libérales du nord Gard. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet de conseil en intelligence artificielle qui intervient à Laudun-l'Ardoise (30). Nous accompagnons les TPE et PME locales : viticulteurs Côtes du Rhône Villages Laudun, sous-traitants nucléaire Marcoule, commerçants, artisans BTP et professions libérales du nord Gard. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA.com est un cabinet de conseil en intelligence artificielle qui intervient à Laudun-l'Ardoise (30). Nous accompagnons les TPE, PME et ETI locales : viticulteurs Côtes du Rhône Villages Laudun, sous-traitants nucléaire Marcoule, commerçants, artisans BTP et professions libérales du nord Gard. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet de conseil en intelligence artificielle qui intervient à Laudun-l'Ardoise (30). Nous accompagnons les TPE et PME locales : viticulteurs Côtes du Rhône Villages Laudun, sous-traitants nucléaire Marcoule, commerçants, artisans BTP et professions libérales du nord Gard. Audit sur place sur mesure.",
   seoHook: "vallée du",
   ecosystemFr:
     "Laudun-l'Ardoise (~6 800 hab) est une commune viticole du nord Gard (AOP Côtes du Rhône Villages Laudun). Proximité site nucléaire Marcoule (CEA/Orano), sous-traitance industrielle, artisanat BTP, commerces et services. Double économie viticole et nucléaire structurante.",

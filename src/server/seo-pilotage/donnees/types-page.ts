@@ -80,6 +80,7 @@ const PAR_SEGMENT: Readonly<Record<string, TypePage>> = {
   catalogue: "offre",
   secteurs: "offre",
   pour: "offre",
+  "ce-que-l-ia-fait": "offre",
   "certification-qualiopi": "offre",
   "prix-audit-ia": "offre",
   // Contenu et institutionnel
@@ -116,6 +117,7 @@ const PAR_SEGMENT: Readonly<Record<string, TypePage>> = {
   accessibilite: "legal",
   "mes-donnees": "legal",
   desabonnement: "legal",
+  robot: "legal",
   confirmation: "legal",
   reclamations: "legal",
   "reglement-interieur": "legal",

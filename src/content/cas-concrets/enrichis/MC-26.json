@@ -1,0 +1,109 @@
+{
+  "id": "MC-26",
+  "requete_principale": "suivre les cautions",
+  "titre_question": "Comment suivre les cautions du matériel loué avec l'IA ?",
+  "meta_description": "Location de matériel : suivre les cautions avec l'IA, montant, emplacement, état au retour et date de restitution. Exemple fictif et limites.",
+  "reponse_directe": "L'IA peut aider un loueur de matériel à suivre les cautions : montant, mode, emplacement, état au départ et au retour, date de restitution. Axion-IA.com met en place ce suivi avec vous ; votre responsable examine ensuite seul chaque caution en attente.",
+  "definition": "Suivre les cautions consiste à noter pour chaque location la somme déposée, son mode, l'endroit où elle est gardée et ce qu'elle devient au retour.",
+  "intertitres": {
+    "gain": "Retrouver chaque dépôt au comptoir",
+    "demonstration": "Trois cautions, une en attente",
+    "situation": "Le chèque au fond d'une enveloppe",
+    "moyen": "Du départ du matériel au retour",
+    "conditions": "Ce qui fausse la liste des dépôts",
+    "validation": "Qui examine un retour abîmé ?",
+    "questions": "Vos questions sur les dépôts reçus"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA tient la liste des cautions, rapproche départ et retour, rappelle les dates choisies et met de côté les écarts d'état.",
+  "demonstration": {
+    "entree": [
+      "Lundi 14 septembre : Chantiers Verne, 500 € par chèque, tiroir 2.",
+      "Toitures Alba, 800 € par virement sur le compte ; Peintures Roux, 300 € en espèces, coffre.",
+      "Retours : Verne complet ; Alba, godet ébréché ; Roux attendu le 16.",
+      "Restitution de Verne choisie par le loueur : 16 septembre."
+    ],
+    "traitement": [
+      "Retour sans écart : la date choisie est rappelée.",
+      "Écart d'état : la ligne attend le responsable."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : trois cautions de location au 14 septembre",
+      "colonnes": ["Client", "Caution", "Emplacement", "Retour", "État"],
+      "lignes": [
+        ["Chantiers Verne", "500 € chèque", "Tiroir 2", "Complet", "À rendre le 16"],
+        ["Toitures Alba", "800 € virement", "Compte", "Godet ébréché", "En attente"],
+        ["Peintures Roux", "300 € espèces", "Coffre", "Attendu le 16", "En location"]
+      ]
+    },
+    "lecture": "La caution de Verne sera rendue le 16 septembre. Celle d'Alba reste en attente : le responsable regarde seul le godet et l'état noté au départ."
+  },
+  "prerequis": [
+    "Une liste du matériel loué avec son état au départ.",
+    "Le montant, le mode et l'emplacement notés au comptoir.",
+    "Une personne désignée pour examiner les retours qui diffèrent."
+  ],
+  "limites": [
+    "Un état de départ noté trop vite rend difficile la comparaison avec le matériel revenu.",
+    "Une caution rendue sans être pointée dans le suivi reste affichée comme détenue.",
+    "Le suivi des cautions rassemble les faits notés, il ne décide pas ce que devient une somme."
+  ],
+  "questions_longues": [
+    {
+      "question": "Que noter au départ du matériel ?",
+      "reponse": "Au départ du matériel, notez l'état visible, les accessoires remis, le niveau de carburant s'il y en a, et la personne qui emporte. Quelques photos datées complètent la fiche. Faites ce relevé au comptoir avec le client, pendant que le matériel est devant vous, pour éviter les discussions de mémoire."
+    },
+    {
+      "question": "Comment retrouver un chèque gardé dans une autre agence ?",
+      "reponse": "Un chèque gardé dans une autre agence se retrouve grâce à l'emplacement noté sur la ligne : agence, tiroir ou coffre. Quand il change de lieu, la personne qui le déplace met la ligne à jour. Un pointage régulier des chèques présents permet de repérer un écart."
+    },
+    {
+      "question": "Que se passe-t-il si le retour est en retard ?",
+      "reponse": "Un retour en retard reste visible avec la date attendue, et la personne du comptoir appelle le client. La caution garde son état « En location » tant que le matériel n'est pas revenu. Notez la nouvelle date convenue, pour que le collègue suivant n'appelle pas une seconde fois."
+    },
+    {
+      "question": "Comment gérer une location avec plusieurs matériels ?",
+      "reponse": "Une location avec plusieurs matériels se suit avec une ligne par article et une caution commune. Chaque retour est pointé à part, et le suivi montre ce qui manque encore. La restitution se prépare quand le responsable a regardé l'ensemble, selon les choix de votre entreprise."
+    },
+    {
+      "question": "Qui explique au client une caution mise en attente ?",
+      "reponse": "Le responsable explique lui-même au client pourquoi sa caution est en attente, en lui montrant l'état noté au départ et au retour. Le suivi garde la date de l'échange et la suite décidée. Un appel rapide après le retour évite que le client découvre la situation plus tard."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois cautions fictives de location ; celle de Toitures Alba, en attente, est en couleur.",
+    "legende": "Données fictives : un retour abîmé attend le responsable.",
+    "lignes": [
+      ["Verne", "À rendre"],
+      ["Alba", "En attente"],
+      ["Roux", "En location"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Chaque caution suivie du départ à la restitution",
+    "resume_court": "Montant, mode, emplacement et état au retour sont notés, et la date de restitution choisie par le loueur est rappelée.",
+    "ligne_des_comptes": "Dépôts reçus",
+    "ce_que_ca_change": "Au comptoir, vous savez où se trouve chaque caution et ce qu'elle attend. Les dates de restitution que vous choisissez restent visibles de l'équipe.",
+    "situation_depart": "Une caution prise au comptoir se perd dans une enveloppe, le chèque d'une entreprise cliente est oublié, puis rendu avec retard. Le vendeur qui l'avait reçu est absent et ses collègues ne savent pas où chercher ni quoi répondre.",
+    "moyen": "Au départ, l'équipe note la somme, son mode, son emplacement et l'état du matériel. Au retour, elle note l'état. L'IA rapproche les deux états, rappelle la date que vous avez choisie et met à part les écarts.",
+    "etapes": [
+      "Vous fixez les informations à noter",
+      "Le suivi des cautions est installé",
+      "L'équipe note chaque départ et chaque retour",
+      "Le responsable examine seul les cas en attente"
+    ],
+    "validation_humaine": "Le responsable examine seul chaque caution en attente et l'explique au client.",
+    "formation_associee": "L'équipe apprend à noter un départ et un retour au comptoir."
+  },
+  "a_verifier_droit": null
+}

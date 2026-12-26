@@ -5,8 +5,8 @@
 //   - l'objet FORCÉ depuis la corbeille prime sur celui du gabarit (lot 2) ;
 //   - une tentative ratée non définitive laisse la ligne « en attente » et
 //     relance ; seule la dernière clôt en « échec » (lot 2) ;
-//   - hors famille A, l'en-tête RFC 8058 porte le jeton d'opposition du
-//     destinataire ; jamais en famille A (lot 1b).
+//   - l'en-tête RFC 8058 porte le jeton d'opposition du destinataire quand le
+//     corps porte le lien, jamais sinon (lot 1b, S2-S1).
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
@@ -78,6 +78,12 @@ const RENDU = {
   famille: "A" as const,
 };
 
+const AVEC_LIEN = {
+  ...RENDU,
+  html: '<a href="https://axion-ia.com/api/unsubscribe?token=op1.a.b">Stop</a>',
+  famille: "B" as const,
+};
+
 beforeEach(() => {
   vi.clearAllMocks();
   d.render.mockResolvedValue(RENDU);
@@ -124,7 +130,9 @@ describe("objet forcé depuis la corbeille (lot 2)", () => {
 
 describe("journal : une ligne par job (lot 2)", () => {
   it("🔴 une tentative ratée NON définitive note la tentative et relance, sans clôturer", async () => {
-    d.sendEmail.mockRejectedValue(new Error("SMTP 421 réessayer"));
+    d.sendEmail.mockRejectedValue(
+      Object.assign(new Error("SMTP 421 réessayer"), { responseCode: 421 }),
+    );
     await expect(
       processeur()(
         job(
@@ -140,7 +148,7 @@ describe("journal : une ligne par job (lot 2)", () => {
   });
 
   it("la DERNIÈRE tentative clôt en « échec », une seule fois", async () => {
-    d.sendEmail.mockRejectedValue(new Error("SMTP 550"));
+    d.sendEmail.mockRejectedValue(Object.assign(new Error("SMTP 550"), { responseCode: 550 }));
     await expect(
       processeur()(
         job(
@@ -157,7 +165,7 @@ describe("journal : une ligne par job (lot 2)", () => {
   });
 
   it("un job sans rejeu (attempts: 1) clôt dès la première tentative", async () => {
-    d.sendEmail.mockRejectedValue(new Error("x"));
+    d.sendEmail.mockRejectedValue(Object.assign(new Error("x"), { responseCode: 451 }));
     await expect(
       processeur()(
         job(
@@ -182,15 +190,15 @@ describe("journal : une ligne par job (lot 2)", () => {
   });
 });
 
-describe("en-tête RFC 8058 selon la famille (lot 1b)", () => {
-  it("🔴 hors famille A, l'en-tête porte le jeton d'opposition du destinataire", async () => {
-    d.render.mockResolvedValue({ ...RENDU, famille: "B" });
+describe("en-tête RFC 8058 selon le corps (lot 1b, S2-S1)", () => {
+  it("🔴 corps avec le lien : l'en-tête porte le jeton d'opposition du destinataire", async () => {
+    d.render.mockResolvedValue(AVEC_LIEN);
     await processeur()(job({ template: "roi-report", to: "a@b.fr", locale: "fr", payload: {} }));
     const appel = d.sendEmail.mock.calls[0]![0] as { unsubscribeToken?: string };
     expect(appel.unsubscribeToken).toMatch(/^op1\./);
   });
 
-  it("en famille A, aucun en-tête de désabonnement", async () => {
+  it("corps sans lien, aucun en-tête de désabonnement", async () => {
     d.render.mockResolvedValue({ ...RENDU, famille: "A" });
     await processeur()(job({ template: "facture-envoi", to: "a@b.fr", locale: "fr", payload: {} }));
     const appel = d.sendEmail.mock.calls[0]![0] as { unsubscribeToken?: string };
@@ -198,7 +206,7 @@ describe("en-tête RFC 8058 selon la famille (lot 1b)", () => {
   });
 
   it("un jeton newsletter fourni par le gabarit prime sur le jeton d'opposition", async () => {
-    d.render.mockResolvedValue({ ...RENDU, famille: "B" });
+    d.render.mockResolvedValue(AVEC_LIEN);
     await processeur()(
       job({
         template: "newsletter-confirm-optin",

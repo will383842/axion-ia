@@ -36,6 +36,7 @@ import {
 import type { MotsClesDejaVises } from "./lib/mot-cle-deja-vise";
 import { MOTIF_QUESTION_DIRIGEANT_SQL } from "./questions-dirigeants";
 import { chargerCorpusCampagne, doublonDeCampagne } from "./lib/garde-doublon-campagne";
+import { ciblesActives } from "./keywords-cibles";
 import type { ContenuExistant } from "./quality/garde-doublon-sujet";
 
 // ── Mapping vertical (ServiceSector) → KeywordModule ─────────────────────────
@@ -162,6 +163,66 @@ export interface SelectedKeyword {
   readonly clusterId: string | null;
 }
 
+// ── SUJ-S2 : mot-clé selon le type d'article ───────────────────────────────────
+
+const COMPARATIFS = ["comparatif", "commercial_investigation"] as const;
+const REPONSES = ["informationnel", "informational", "aeo", "ai_overview", "featured_snippet"];
+
+const INTENTIONS_PAR_TYPE: Readonly<Record<string, readonly string[]>> = {
+  comparison: COMPARATIFS,
+  vs_comparator: COMPARATIFS,
+  alternative_to: COMPARATIFS,
+  top_x_in_y: COMPARATIFS,
+  faq_standalone: REPONSES,
+  qa_derived: REPONSES,
+  glossary_term: REPONSES,
+  what_is_x: REPONSES,
+  landing_ville: ["transactionnel", "transactional", "local"],
+};
+
+const TYPES_DEFINITION: ReadonlySet<string> = new Set(["what_is_x", "glossary_term"]);
+
+/**
+ * Premier critère de tri du vivier quand `SUJETS_MOTCLE_PAR_TYPE_ENABLED` est allumé (ÉTEINT par
+ * défaut). Une préférence, pas un filtre : faute de mot-clé adapté, l'ordre habituel s'applique.
+ * Seuls les mots-clés adaptés non pris depuis 90 jours passent devant : sinon les quelques mêmes
+ * seraient retirés sans fin (dont les sujets déjà visés, consommés puis écartés).
+ */
+function ordreParType(contentType: string | undefined): Prisma.Sql {
+  if (process.env.SUJETS_MOTCLE_PAR_TYPE_ENABLED !== "true" || !contentType) return Prisma.empty;
+  const intentions = INTENTIONS_PAR_TYPE[contentType];
+  if (!intentions) return Prisma.empty;
+  const libre = Prisma.sql`(k.last_used_at IS NULL OR k.last_used_at < NOW() - INTERVAL '90 days')`;
+  const definition = TYPES_DEFINITION.has(contentType)
+    ? Prisma.sql`CASE WHEN k.term ILIKE 'qu''est-ce%' AND ${libre} THEN 0 ELSE 1 END,`
+    : Prisma.empty;
+  return Prisma.sql`${definition}
+                 CASE WHEN k.search_intent IN (${Prisma.join([...intentions])}) AND ${libre} THEN 0 ELSE 1 END,`;
+}
+
+// ── SUJ-S3 : volume de recherche avant ancienneté ──────────────────────────────
+
+/**
+ * Critère placé juste avant « le plus ancien » quand `SUJETS_VOLUME_PRIORITAIRE_ENABLED` est allumé
+ * (ÉTEINT par défaut). Seul un volume connu et positif compte : inconnu (ou zéro) laisse l'ordre
+ * actuel. Même garde de 90 jours que SUJ-S2, sinon les plus gros volumes reviendraient sans fin.
+ */
+function ordreParVolume(): Prisma.Sql {
+  if (process.env.SUJETS_VOLUME_PRIORITAIRE_ENABLED !== "true") return Prisma.empty;
+  return Prisma.sql`CASE WHEN k.search_volume > 0 AND (k.last_used_at IS NULL OR k.last_used_at < NOW() - INTERVAL '90 days') THEN k.search_volume END DESC NULLS LAST,`;
+}
+
+// ── SUJ-S1 : priorité 1 d'abord ────────────────────────────────────────────────
+
+/**
+ * Avec `SUJETS_CIBLES_ENABLED` allumé (ÉTEINT par défaut), les mots-clés de priorité 1 non pris
+ * depuis 90 jours passent devant. Éteint, la requête ne nomme pas les nouvelles colonnes.
+ */
+function ordreParPriorite(): Prisma.Sql {
+  if (!ciblesActives()) return Prisma.empty;
+  return Prisma.sql`CASE WHEN k.priorite = 1 AND (k.last_used_at IS NULL OR k.last_used_at < NOW() - INTERVAL '90 days') THEN 0 ELSE 1 END,`;
+}
+
 /**
  * Sélectionne le prochain keyword + ses métadonnées (intent + cluster).
  *
@@ -185,6 +246,9 @@ export async function selectKeywordRich(
 ): Promise<SelectedKeyword | null> {
   const { vertical, campaignId, city, rotationSeed, jobId, surErreurBase, surSujetsSautes } =
     options;
+  const preferenceType = ordreParType(options.contentType);
+  const preferenceVolume = ordreParVolume();
+  const preferencePriorite = ordreParPriorite();
 
   // ⚠️ Fix 2026-08-15 — le mode géo était placé ICI, AVANT la base, et il
   // court-circuitait donc le vivier pour TOUT job portant une ville.
@@ -290,8 +354,11 @@ export async function selectKeywordRich(
         ) c ON c.cluster_id = k.cluster_id
         WHERE k.vertical = ${vertical}
         ${campaignFilter}
-        ORDER BY c.cluster_last ASC NULLS FIRST,
+        ORDER BY ${preferenceType}
+                 ${preferencePriorite}
+                 c.cluster_last ASC NULLS FIRST,
                  CASE WHEN k.term ~* ${MOTIF_QUESTION_DIRIGEANT_SQL} THEN 0 ELSE 1 END,
+                 ${preferenceVolume}
                  k.last_used_at ASC NULLS FIRST,
                  k.search_volume DESC NULLS LAST,
                  k.usage_count ASC,

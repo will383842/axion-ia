@@ -114,10 +114,6 @@ export const routing = defineRouting({
       fr: "/audit/strategique-pme",
       en: "/audit/strategic-pme",
     },
-    "/audit/strategique-eti": {
-      fr: "/audit/strategique-eti",
-      en: "/audit/strategic-eti",
-    },
     "/audit/demande": { fr: "/audit/demande", en: "/audit/request" },
 
     // Sprint X.5bis (Booking V1) — parcours B « devis qualifié » dédié pour
@@ -244,6 +240,11 @@ export const routing = defineRouting({
     // Cas concrets
     "/cas-concrets": { fr: "/cas-concrets", en: "/case-studies" },
     "/cas-concrets/[slug]": { fr: "/cas-concrets/[slug]", en: "/case-studies/[slug]" },
+    // Pages de situation (`src/lib/cas-concrets/situations-config.ts`). Gabarit : hors `pages.xml`.
+    "/cas-concrets/situations/[slug]": {
+      fr: "/cas-concrets/situations/[slug]",
+      en: "/case-studies/situations/[slug]",
+    },
 
     // Bénéfices client — la visibilité offerte (podcast, interviews, page dédiée,
     // backlink dofollow, LinkedIn) valable pour TOUS les services (2026-07-05).
@@ -452,6 +453,8 @@ export const routing = defineRouting({
     "/mes-donnees": { fr: "/mes-donnees", en: "/my-data" },
     "/mes-donnees/export": { fr: "/mes-donnees/export", en: "/my-data/export" },
     "/accessibilite": { fr: "/accessibilite", en: "/accessibility" },
+    // Présentation du robot de collecte : français seulement (la page répond 404 hors « fr »), noindex, hors menus.
+    "/robot": { fr: "/robot", en: "/robot" },
 
     // pSEO services × villes (Sprint 14.10.1) — ranking #1 sur « audit IA <ville> »,
     // « formation IA <ville> », « implémentation IA <ville> ». Pattern aligné sur

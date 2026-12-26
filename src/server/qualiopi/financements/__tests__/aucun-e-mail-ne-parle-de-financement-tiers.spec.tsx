@@ -268,6 +268,8 @@ const CONNUS: ReadonlySet<string> = new Set([
   "src/server/qualiopi/financements/transmission-remboursement-opco.spec.ts",
   "src/server/qualiopi/financements/transmission-remboursement-opco.ts",
   "src/server/queue/types.ts",
+  // Test du refus au départ : il cite les deux noms pour prouver que le worker les REFUSE en sommeil, aucun envoi.
+  "src/server/queue/workers/__tests__/email-worker-gabarit-inconnu.spec.ts",
   // L9 : la mise en sommeil et sa garde.
   "src/server/qualiopi/financements/sommeil.ts",
   "src/server/qualiopi/financements/__tests__/aucun-e-mail-ne-parle-de-financement-tiers.spec.tsx",

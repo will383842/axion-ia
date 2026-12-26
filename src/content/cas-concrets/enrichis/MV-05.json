@@ -1,0 +1,112 @@
+{
+  "id": "MV-05",
+  "requete_principale": "ouvrir une deuxième adresse",
+  "titre_question": "Comment ouvrir une deuxième adresse avec l'IA ?",
+  "meta_description": "Ouvrir une deuxième adresse avec l'IA : tâches, responsables, dates et budget sur un plan partagé. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut vous aider à ouvrir une deuxième adresse en réunissant tâches, responsables, dates et budget sur un plan partagé. Axion-IA.com met en place ce suivi avec les TPE et les PME ; vous validez le plan, le budget et la décision d'ouvrir.",
+  "definition": "Ouvrir une deuxième adresse consiste à lancer un nouveau lieu d'activité en menant de front les travaux, les achats, l'équipe, les fournisseurs et le budget.",
+  "intertitres": {
+    "gain": "Voir ce qui bloque avant la veille",
+    "demonstration": "Quatre tâches suivies, un dépassement",
+    "situation": "Tout tient dans la tête du dirigeant",
+    "moyen": "Du plan de départ à la veille",
+    "conditions": "Ce que le plan ne fait pas avancer",
+    "validation": "Qui décide d'ouvrir ?",
+    "questions": "Vos questions sur la seconde adresse"
+  },
+  "forme": "organisation",
+  "role_ia": "L'IA propose une première liste de tâches à partir de vos notes, rapproche les dépenses du budget et signale dates proches et dépassements.",
+  "demonstration": {
+    "entree": [
+      "Point du 1er mars ; ouverture visée le 15 avril d'un second restaurant.",
+      "Travaux (Nadia), fin le 2 avril : 40 000 € HT prévus, 43 500 € HT engagés.",
+      "Cuisine (Hugo), commandée pour le 2 avril : 25 000 € HT prévus, 24 000 € HT engagés.",
+      "Boissons (Léa), commande avant le 25 mars : 4 000 € HT prévus, rien d'engagé.",
+      "Communication (Léa), le 8 avril : 3 000 € HT prévus, rien d'engagé."
+    ],
+    "traitement": [
+      "Engagé supérieur au prévu : signalé.",
+      "Tâche non faite : affichée avec sa date."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : plan d'ouverture d'un second restaurant au 1er mars",
+      "colonnes": ["Tâche", "Date", "Prévu HT", "Engagé HT", "État"],
+      "lignes": [
+        ["Travaux (Nadia)", "2 avril", "40 000 €", "43 500 €", "Dépassement"],
+        ["Cuisine (Hugo)", "2 avril", "25 000 €", "24 000 €", "Commandée"],
+        ["Boissons (Léa)", "25 mars", "4 000 €", "0 €", "À commander"],
+        ["Communication (Léa)", "8 avril", "3 000 €", "0 €", "À préparer"]
+      ]
+    },
+    "lecture": "Les travaux dépassent leur budget de 3 500 € HT. Les boissons restent à commander avant le 25 mars. Vous le voyez au 1er mars et pouvez arbitrer avant d'engager la communication."
+  },
+  "prerequis": [
+    "Une date d'ouverture visée et un budget, même provisoires.",
+    "Un responsable désigné pour chaque grande tâche de l'ouverture.",
+    "Les devis, commandes et factures transmis au fil de l'eau."
+  ],
+  "limites": [
+    "Une commande passée par téléphone et non notée manque au budget engagé, qui paraît alors rassurant.",
+    "Le plan signale un retard de travaux, mais ne fait pas avancer le chantier ni l'artisan.",
+    "Les autorisations du nouveau lieu se vérifient avec votre conseil habituel, pas avec le plan partagé."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment bâtir le plan d'ouverture quand rien n'est écrit ?",
+      "reponse": "Le plan d'ouverture peut partir de vos notes dictées ou d'une conversation avec vous. L'IA en tire une première liste de tâches, que vous complétez avec l'équipe. Ajoutez ensuite un responsable et une date à chaque ligne, puis relisez le tout ensemble."
+    },
+    {
+      "question": "Comment voir qu'on dépasse le budget de l'ouverture ?",
+      "reponse": "Un dépassement du budget d'ouverture se voit en plaçant le montant engagé à côté du montant prévu, poste par poste. Saisissez les commandes dès qu'elles sont passées, sans attendre la facture du fournisseur. Vous gardez la main sur les dépenses suivantes."
+    },
+    {
+      "question": "Que faire quand les travaux prennent du retard ?",
+      "reponse": "Un retard de travaux oblige à revoir les tâches qui en dépendent, comme la livraison du matériel ou la mise en place de la salle. Changez la date des travaux dans le plan, puis relisez les lignes liées avec leurs responsables. La date d'ouverture reste votre choix."
+    },
+    {
+      "question": "L'équipe actuelle peut-elle suivre le plan sur téléphone ?",
+      "reponse": "L'équipe peut consulter et mettre à jour ses tâches sur téléphone si l'outil retenu le permet, ce qui se vérifie au départ. Chaque responsable peut retrouver ses seules tâches et leurs dates. Les montants du budget peuvent rester réservés à la direction."
+    },
+    {
+      "question": "À quoi sert la liste de la veille d'ouverture ?",
+      "reponse": "La liste de la veille d'ouverture rassemble les derniers contrôles : stocks reçus, matériel en service, moyens de paiement, horaires affichés, personnes attendues. L'équipe la prépare à partir du plan. Chaque point coché l'est par quelqu'un qui a vérifié sur place, pas par l'IA."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois lignes du plan d'ouverture fictif ; le dépassement des travaux est mis en couleur.",
+    "legende": "Données fictives : les travaux dépassent leur budget.",
+    "lignes": [
+      ["Travaux", "Dépassement"],
+      ["Cuisine", "Commandée"],
+      ["Boissons", "À commander"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Ouvrir votre deuxième adresse avec un budget suivi",
+    "resume_court": "Tâches, responsables, dates, fournisseurs et dépenses de la seconde adresse sont réunis sur un seul plan, avec une liste pour la veille.",
+    "ce_que_ca_change": "Les tâches en attente et les dépenses au-dessus du prévu se voient sur une même page. Vous pouvez ainsi arbitrer pendant les travaux, sans attendre la dernière facture pour découvrir l'écart.",
+    "situation_depart": "Votre restaurant marche bien et vous préparez une seconde adresse. Travaux, recrutements, fournisseurs et communication avancent en même temps, entre votre mémoire et des bouts de papier. La veille de l'ouverture, vous découvrez que les boissons n'ont pas été commandées.",
+    "moyen": "Vos notes, devis et commandes alimentent un plan partagé. Chaque tâche porte un responsable, une date et, au besoin, un montant. Les dépenses saisies sont placées face au budget. La liste de la veille est tirée de ce plan.",
+    "etapes": [
+      "Vous listez les grandes étapes, leurs responsables et le budget prévu pour chacune",
+      "Le plan partagé et le suivi des dépenses sont réglés avec vous",
+      "Chaque responsable tient ses tâches à jour et signale vite ce qui bloque",
+      "Vous transmettez les devis et commandes pour suivre les montants engagés",
+      "L'équipe prépare la liste de la veille, puis vous décidez d'ouvrir"
+    ],
+    "validation_humaine": "Vous validez le plan, le budget et la décision d'ouvrir.",
+    "formation_associee": "Votre équipe apprend à tenir le plan et à lire le budget.",
+    "ligne_des_comptes": "Dépenses d'ouverture, chiffre d'affaires"
+  },
+  "a_verifier_droit": null
+}

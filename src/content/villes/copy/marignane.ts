@@ -9,9 +9,9 @@ export const MARIGNANE_COPY: VilleCopy = {
   pitchEn:
     "Marignane, dans les Bouches-du-Rhône, abrite l'aéroport Marseille-Provence et le siège mondial d'Airbus Helicopters, premier hélicoptériste de la planète. Autour de ce pôle aéronautique et logistique de l'étang de Berre gravitent des centaines de TPE et PME : sous-traitants mécaniques, ateliers d'usinage, transitaires, commerces et services aux entreprises. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne ces dirigeants pour transformer une corvée administrative en automatisation fiable et mesurable.",
   directAnswerFr:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Marignane (13, Bouches-du-Rhône). Nous accompagnons en priorité les TPE puis les PME du bassin aéronautique de l'étang de Berre : sous-traitants aéronautiques, ateliers d'usinage, transitaires de l'aéroport Marseille-Provence, commerces et services. Audit, automatisation des devis et relances, agents conversationnels, formation des équipes sur site. Les ETI restent un public marginal pour nous. Tarifs publics, ROI documenté.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Marignane (13, Bouches-du-Rhône). Nous accompagnons en priorité les TPE puis les PME du bassin aéronautique de l'étang de Berre : sous-traitants aéronautiques, ateliers d'usinage, transitaires de l'aéroport Marseille-Provence, commerces et services. Audit, automatisation des devis et relances, agents conversationnels, formation des équipes sur site. Tarifs publics, ROI documenté.",
   directAnswerEn:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Marignane (13, Bouches-du-Rhône). Nous accompagnons en priorité les TPE puis les PME du bassin aéronautique de l'étang de Berre : sous-traitants aéronautiques, ateliers d'usinage, transitaires de l'aéroport Marseille-Provence, commerces et services. Audit, automatisation des devis et relances, agents conversationnels, formation des équipes sur site. Les ETI restent un public marginal pour nous. Tarifs publics, ROI documenté.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Marignane (13, Bouches-du-Rhône). Nous accompagnons en priorité les TPE puis les PME du bassin aéronautique de l'étang de Berre : sous-traitants aéronautiques, ateliers d'usinage, transitaires de l'aéroport Marseille-Provence, commerces et services. Audit, automatisation des devis et relances, agents conversationnels, formation des équipes sur site. Tarifs publics, ROI documenté.",
   seoHook: "aéronautique & logistique aéroportuaire",
   ecosystemFr:
     "Marignane structure son économie autour de l'aéroport Marseille-Provence et du siège mondial d'Airbus Helicopters, qui irrigue une dense filière de sous-traitants mécaniques et électroniques. La ZAC des Florides et les zones logistiques de l'étang de Berre concentrent transitaires, ateliers d'usinage et entreprises de maintenance aéronautique. Ce tissu de TPE et PME industrielles et de services, souvent en flux tendu, offre un terrain idéal pour l'automatisation des tâches répétitives par l'IA opérationnelle.",
@@ -238,7 +238,7 @@ export const MARIGNANE_COPY: VilleCopy = {
     },
     {
       q: "Accompagnez-vous les TPE et PME de Marignane en priorité ?",
-      a: "Oui. Les TPE puis les PME sont notre public prioritaire à Marignane. Nous adaptons les formats aux petites structures industrielles et de services. Les ETI restent un public marginal de notre activité.",
+      a: "Oui. Les TPE puis les PME sont notre public prioritaire à Marignane. Nous adaptons les formats aux petites structures industrielles et de services.",
     },
     {
       q: "Quels services pour les commerces et transitaires de la ZAC des Florides ?",

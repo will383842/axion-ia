@@ -32,9 +32,7 @@ const EXCLUS: Readonly<Record<string, string>> = {
   "plan-du-site":
     "refonte 2027 : page fermée (404) tant que la clé est éteinte ; type à poser à l'allumage",
   retrouvez:
-    "refonte 2027 : page fermée (404) tant que la clé est absente ; type à poser à l'allumage",
-  "ce-que-l-ia-fait":
-    "refonte 2027 : pages fermées (404) tant que les clés `cas-usage*` sont éteintes ; type à poser à l'allumage",
+    "refonte 2027 : page ouverte (lot 5) ; type de mesure encore à poser, comme pour /plan-du-site",
   // Sitemaps techniques : ce ne sont pas des sections du site.
   index: "sitemap d'index",
   "images-blog": "sitemap d'images",

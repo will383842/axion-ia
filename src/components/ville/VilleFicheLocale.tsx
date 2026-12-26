@@ -12,6 +12,7 @@ import { Container } from "@/components/layout/Container";
 import { JOURNEE_IA_TIER, formatTierPrice } from "@/content/pricing";
 import { CHEMIN_JOURNEE_IA } from "@/content/journee-ia-commun";
 import type { FicheLocale } from "@/content/villes/fiches-locales/types";
+import { descriptionInstitution } from "@/content/villes/fiches-locales/description-institution";
 
 /** Passe à `true` quand la page /fr/cartographie est en ligne (PR 2125 fusionnée, route en 200). */
 export const CARTOGRAPHIE_EN_LIGNE = false;
@@ -52,18 +53,6 @@ function LienExterne({ href, children }: { href: string; children: React.ReactNo
     </a>
   );
 }
-
-const CATEGORIE: Record<string, string> = {
-  pole: "Pôle de compétitivité",
-  technopole: "Technopôle",
-  zone: "Zone d’activité",
-  universite: "Université",
-  ecole: "École",
-  "french-tech": "French Tech",
-  gare: "Gare",
-  aeroport: "Aéroport",
-  cci: "CCI",
-};
 
 export function VilleFicheLocale({ fiche }: { fiche: FicheLocale }) {
   const v = fiche.nomVille;
@@ -171,9 +160,7 @@ export function VilleFicheLocale({ fiche }: { fiche: FicheLocale }) {
               {fiche.institutions.map((i) => (
                 <li key={i.nom}>
                   <LienExterne href={i.url}>{i.nom}</LienExterne>
-                  <span className="text-fg-soft">
-                    {` : ${CATEGORIE[i.categorie] ?? i.categorie}, ${i.role}.`}
-                  </span>
+                  <span className="text-fg-soft">{` : ${descriptionInstitution(i)}.`}</span>
                 </li>
               ))}
             </ul>
@@ -233,7 +220,7 @@ export function VilleFicheLocale({ fiche }: { fiche: FicheLocale }) {
               {`Nos accompagnements à ${v}`}
             </h2>
             <p className="text-fg-soft mt-5 text-base leading-relaxed">
-              {`Le matin : audit (entreprises de 2 à 250 salariés, 2 à 4 h selon la structuration de l’entreprise) ; l’après-midi : formation de 4 h, jusqu’à 15 personnes. ${prix} la journée.`}
+              {`Le matin : audit (2 à 4 h selon la structuration de l’entreprise) ; l’après-midi : formation de 4 h, jusqu’à 15 personnes. ${prix} la journée.`}
             </p>
             <ul className="mt-4 space-y-2 text-[15px]">
               <li>

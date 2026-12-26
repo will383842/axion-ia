@@ -13,6 +13,7 @@
  * C'est volontaire.
  */
 
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 
@@ -69,6 +70,11 @@ import {
 import { pageNouvelle } from "@/lib/refonte/choix";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: { absolute: "Ma formation · Espace formateur · Axion-IA.com" },
+  robots: { index: false, follow: false },
+};
 
 const dateFmt = new Intl.DateTimeFormat("fr-FR", {
   weekday: "long",
@@ -557,7 +563,7 @@ export default async function Page({
         {/* `id="emargement"` : l'ancre visée par la demande de contresignature —
             dans l'e-mail, en tête de cette page et depuis l'accueil. */}
         <section id="emargement" className="scroll-mt-24 space-y-3">
-          <h2 className="text-espresso font-serif text-xl">Émargement</h2>
+          <h2 className="text-mocha font-serif text-xl">Émargement</h2>
           <p className="text-mocha efb-t text-sm">
             Faites signer un stagiaire qui n&apos;a pas pu utiliser son lien personnel. Vous
             attestez alors de son identité : votre nom sera enregistré avec la signature. Puis
@@ -586,7 +592,7 @@ export default async function Page({
       */}
         {etatReleve !== null && (
           <section className="space-y-3">
-            <h2 className="text-espresso font-serif text-xl">Relevé de connexion</h2>
+            <h2 className="text-mocha font-serif text-xl">Relevé de connexion</h2>
             <p className="text-mocha efb-t text-sm">
               Le relevé atteste la réalité du distanciel. Il porte deux signatures internes : la
               vôtre et le visa du responsable pédagogique.

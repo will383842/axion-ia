@@ -9,6 +9,8 @@
  * JAMAIS « éteint ».
  */
 
+import { ENV_PLAFOND_VERIFICATION } from "../providers/blog-claude-plafonds";
+
 export const CLE_INSTANTANE_DRAPEAUX_PLAN_2027 = "plan_2027_drapeaux_worker";
 
 /** Le passage du plan a lieu toutes les 15 minutes : au-delà de trois passages manqués, on ne sait plus. */
@@ -20,6 +22,8 @@ const ENV_PAR_JOUR = "CONTENT_PLAN_365_PAR_JOUR";
 export const DRAPEAUX_BOOLEENS_INSTANTANE: ReadonlyArray<string> = [
   "CONTENT_PLAN_365",
   "CONTENT_PLAN_365_PUBLICATION_AUTO",
+  "CONTENT_PLAN_365_ETALEMENT",
+  ENV_PLAFOND_VERIFICATION,
   "CONTENT_CHAINE_EDITORIALE",
   "CONTENT_CHAINE_ROLE_STRATEG",
   "CONTENT_CHAINE_ROLE_COLLECTEUR",

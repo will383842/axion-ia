@@ -17,6 +17,7 @@
  *    Les deux périmètres ne s'additionnent JAMAIS.
  */
 
+import { ttcCents } from "@/server/qualiopi/financements/facture-vivante";
 import { FACTURE_HORS_ESSAI, SESSION_REELLE } from "@/server/qualiopi/essai/perimetre";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
@@ -441,7 +442,7 @@ const ORDRE_ACTIVITES_FACTURATION: ReadonlyArray<ActiviteFacturation> = [
 /**
  * Ventilation émis TTC / encaissé par activité de facturation sur la plage
  * (année en cours). Réduction JS et non `groupBy _sum` : `montantTtcCents` est
- * null sur les anciennes factures → repli `?? montantHtCents` ligne à ligne
+ * null sur les anciennes factures → repli HT + TVA (`ttcCents`) ligne à ligne
  * (un `_sum` raterait ces lignes). Les avoirs (montants négatifs) restent
  * inclus : ils rectifient le CA émis. Encaissé = `Payment` succeeded rattachés
  * à une `FactureFormation`, ventilés par l'activité de la facture.
@@ -455,7 +456,12 @@ async function caParActivitePlage(plage: Plage): Promise<CaParActiviteLigne[]> {
           statut: { in: ["emise", "partiellement_payee", "en_retard", "payee"] },
           emiseAt: { gte: plage.gte, lt: plage.lt },
         },
-        select: { activite: true, montantTtcCents: true, montantHtCents: true },
+        select: {
+          activite: true,
+          montantTtcCents: true,
+          montantHtCents: true,
+          montantTvaCents: true,
+        },
         take: MAX_LIGNES_FINANCES,
       }),
       prisma.payment.findMany({
@@ -471,8 +477,7 @@ async function caParActivitePlage(plage: Plage): Promise<CaParActiviteLigne[]> {
     ]);
     const emis = new Map<ActiviteFacturation | null, number>();
     for (const f of factures) {
-      const ttc = f.montantTtcCents ?? f.montantHtCents;
-      emis.set(f.activite, (emis.get(f.activite) ?? 0) + ttc);
+      emis.set(f.activite, (emis.get(f.activite) ?? 0) + ttcCents(f));
     }
     const encaisse = new Map<ActiviteFacturation | null, number>();
     for (const p of paiements) {

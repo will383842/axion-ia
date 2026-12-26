@@ -67,6 +67,85 @@ describe("P-obs-7 : requête et refus", () => {
   });
 });
 
+describe("404 par robot : dans la réponse déjà demandée", () => {
+  const META = "meta-externalagent/1.1";
+  const g = (date: string, chemin: string, code: number, count: number) => ({
+    count,
+    dimensions: {
+      date,
+      userAgent: META,
+      clientRequestPath: chemin,
+      edgeResponseStatus: code,
+    },
+  });
+  const jouer = async (
+    env: Record<string, string>,
+    groupes: (jour: string) => unknown[],
+  ): Promise<{ appels: number; ecrit: Record<string, unknown> | undefined }> => {
+    const tx = { robotIaJour: { deleteMany: vi.fn(), createMany: vi.fn() } };
+    const upsert = vi.fn();
+    const f = vi.fn(async (_u: unknown, init: { body: string }) =>
+      reponseGraphql(
+        groupes((JSON.parse(init.body) as { variables: { jour: string } }).variables.jour),
+      ),
+    );
+    await tacheRobotsIa({
+      prisma: {
+        $transaction: async (fn: (t: typeof tx) => unknown) => fn(tx),
+        contentGenConfig: { upsert },
+      } as never,
+      env: { ...ENV_OK, ...env },
+      fetchFn: f as never,
+      maintenant: NOW,
+    });
+    const appel = upsert.mock.calls.find((c) => c[0].where.key === "robots_ia_404");
+    return { appels: f.mock.calls.length, ecrit: appel?.[0].update.value };
+  };
+  const ADMIN = { ADMIN_URL_PREFIX: "console-secrete" };
+
+  it("garde le compte par forme d'adresse sur les trois jours, sans requête de plus", async () => {
+    const r = await jouer(ADMIN, (j) => [
+      g(j, "/fr/blog/a?email=x@y.fr", 404, 2),
+      g(j, "/fr/console-secrete/x", 404, 1),
+      g(j, "/fr", 200, 50),
+    ]);
+    expect(r.appels).toBe(3);
+    expect(r.ecrit).toEqual({
+      jours: ["2026-11-25", "2026-11-26", "2026-11-27"],
+      joursIncomplets: 0,
+      mesureLe: "2026-11-28T06:00:00.000Z",
+      robots: [
+        {
+          robot: "meta-externalagent",
+          total: 9,
+          gabarits: [
+            { gabarit: "/fr/blog/*", nombre: 6 },
+            { gabarit: "/(console-admin)", nombre: 3 },
+          ],
+        },
+      ],
+    });
+    expect(JSON.stringify(r.ecrit)).not.toMatch(/secrete|email|externalagent\/1/);
+  });
+
+  it("aucune 404 sur des jours lus : un vrai zéro est écrit", async () => {
+    const r = await jouer(ADMIN, (j) => [g(j, "/fr", 200, 50)]);
+    expect(r.ecrit).toMatchObject({ robots: [] });
+  });
+
+  it("jour tronqué : non compté et dit ; aucun jour lu : le relevé d'avant est gardé", async () => {
+    const plein = (j: string) => Array.from({ length: 10_000 }, () => g(j, "/fr/x", 404, 1));
+    const un = await jouer(ADMIN, (j) => (j === "2026-11-26" ? plein(j) : [g(j, "/fr/x", 404, 1)]));
+    expect(un.ecrit).toMatchObject({ jours: ["2026-11-25", "2026-11-27"], joursIncomplets: 1 });
+    expect((await jouer(ADMIN, plein)).ecrit).toBeUndefined();
+    expect((await jouer(ADMIN, () => [])).ecrit).toBeUndefined();
+  });
+
+  it("préfixe de la console inconnu : rien n'est gardé (il ne pourrait pas être masqué)", async () => {
+    expect((await jouer({}, (j) => [g(j, "/fr/x", 404, 1)])).ecrit).toBeUndefined();
+  });
+});
+
 describe("fenêtre de collecte", () => {
   it("trois jours finis, le plus ancien d'abord, jamais le jour en cours (UTC)", () => {
     expect(fenetreJours(NOW())).toEqual(["2026-11-25", "2026-11-26", "2026-11-27"]);
@@ -260,7 +339,7 @@ describe("tâche robots-ia", () => {
     expect(JSON.stringify(r)).toContain("Analytics:Read");
   });
 
-  it("disponible : écrit, puis ménage au-delà de 400 jours", async () => {
+  it("disponible : écrit, sans rien supprimer d'ancien (P-mesure-7)", async () => {
     const tx = { robotIaJour: { deleteMany: vi.fn(), createMany: vi.fn() } };
     const prisma = {
       $transaction: vi.fn(async (fn: (t: typeof tx) => unknown) => fn(tx)),
@@ -274,9 +353,6 @@ describe("tâche robots-ia", () => {
       maintenant: NOW,
     });
     expect(r).toMatchObject({ tache: "robots-ia", issue: "fait", lignes: 0 });
-    const arg = prisma.robotIaJour.deleteMany.mock.calls[0] as unknown as [
-      { where: { date: { lt: Date } } },
-    ];
-    expect(arg[0].where.date.lt.toISOString().slice(0, 10)).toBe("2025-10-24");
+    expect(prisma.robotIaJour.deleteMany).not.toHaveBeenCalled();
   });
 });

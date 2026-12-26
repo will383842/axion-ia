@@ -22,14 +22,27 @@ import type { ConfigListe } from "./config-liste";
 
 const BASE = "/refonte/pages/formations";
 
-export function ListeFormations2027({ config: c }: { config: ConfigListe }): ReactNode {
+export function ListeFormations2027({
+  config: c,
+  visuel,
+}: {
+  config: ConfigListe;
+  /**
+   * Visuel propre à la liste (passe du 22/12/2026, « par secteur ») : il remplace l'illustration commune, et
+   * « En bref » passe alors sous le premier écran, déplié. Sans lui, le gabarit ne change pas (« par métier »).
+   */
+  visuel?: ReactNode;
+}): ReactNode {
   const formations = getFormationsV2ByCategorie(c.categorie);
   const n = formations.length;
   return (
     <CadrePage2027 cle={c.cle}>
       <FeuillePage2027 cle="formations" />
       <FeuillePage2027 cle="formations-listes" />
-      <section className="fm-hero" aria-labelledby="hero-heading">
+      <section
+        className={visuel ? "fm-hero fl-hero-propre" : "fm-hero"}
+        aria-labelledby="hero-heading"
+      >
         <div className="p27-in fm-hero-in">
           <div>
             <FilAriane
@@ -42,10 +55,12 @@ export function ListeFormations2027({ config: c }: { config: ConfigListe }): Rea
             <p className="fl-chip">{c.chip(n)}</p>
             <Titre niveau={1} texte={c.h1} id="hero-heading" />
             <p className="fm-appui">{c.appui}</p>
-            <details className="fl-bref">
-              <summary>En bref</summary>
-              <p data-en-bref>{c.enBref(n)}</p>
-            </details>
+            {visuel ? null : (
+              <details className="fl-bref">
+                <summary>En bref</summary>
+                <p data-en-bref>{c.enBref(n)}</p>
+              </details>
+            )}
             <ul className="fl-puces">
               {c.puces.map((p) => (
                 <li key={p.libelle}>
@@ -58,20 +73,32 @@ export function ListeFormations2027({ config: c }: { config: ConfigListe }): Rea
               <BoutonAppel depuis={c.depuis} micro />
             </div>
           </div>
-          <figure className="fm-vis">
-            {/* eslint-disable-next-line @next/next/no-img-element -- SVG statique de la maquette, décor */}
-            <img
-              src={`${BASE}/carte-formations.svg`}
-              alt=""
-              aria-hidden="true"
-              width={480}
-              height={320}
-              decoding="async"
-              fetchPriority="high"
-            />
-          </figure>
+          {visuel ? (
+            <div className="fl-vis-propre">{visuel}</div>
+          ) : (
+            <figure className="fm-vis">
+              {/* eslint-disable-next-line @next/next/no-img-element -- SVG statique de la maquette, décor */}
+              <img
+                src={`${BASE}/carte-formations.svg`}
+                alt=""
+                aria-hidden="true"
+                width={480}
+                height={320}
+                decoding="async"
+                fetchPriority="high"
+              />
+            </figure>
+          )}
         </div>
       </section>
+      {visuel ? (
+        <div className="fl-bande-bref">
+          <div className="p27-in">
+            <b>En bref</b>
+            <p data-en-bref>{c.enBref(n)}</p>
+          </div>
+        </div>
+      ) : null}
 
       <Section id="liste" etiquette="t-liste">
         <Titre niveau={2} texte={c.titreListe} large id="t-liste" />
@@ -151,6 +178,9 @@ export function ListeFormations2027({ config: c }: { config: ConfigListe }): Rea
             <BoutonAppel depuis={`${c.depuis}-fin`} />
             <Link className="fm-nuit-ecrire" href="/fr/formations" prefetch={false}>
               Voir toutes les formations
+            </Link>
+            <Link className="fm-nuit-ecrire" href="/fr/journee-ia" prefetch={false}>
+              Voir la Journée IA
             </Link>
           </div>
         </div>

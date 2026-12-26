@@ -17,6 +17,7 @@ import {
   type CodeEcheance,
 } from "./echeances";
 import { DELAI_PASSAGE_MORT_MS, TENTATIVES_MAX } from "@/server/seo-pilotage/ingestion/jour";
+import { lireSommeClicsGoogle } from "@/server/seo-pilotage/lecture-unique/clics-google";
 import {
   citationsIaActives,
   detailsCitationsIa,
@@ -25,6 +26,7 @@ import {
   type ObservationPanel,
 } from "@/server/content-gen/chaine/citations-ia";
 import { construireResultat, type MesureGsc } from "./resultat";
+import { lireMotsCles, suiviMotsClesActif } from "./mots-cles";
 
 export const HOTE_SITE = "https://axion-ia.com";
 // 90 jours + 30 de marge : une collecte arrêtée quelques semaines ne fait pas perdre J90.
@@ -42,6 +44,11 @@ type PrismaSuivi = Pick<
   | "contentGenConfig"
   | "contenuRendezVousOrigine"
   | "geoPanelReponse"
+  | "gscPageRequeteJour"
+  | "gscRequete"
+  | "articleTranslation"
+  | "contentGenJob"
+  | "contenuBrief"
 >;
 
 export interface DepsSuivi {
@@ -98,12 +105,13 @@ export async function tacheSuiviResultats(deps: DepsSuivi): Promise<BilanSuivi> 
     faites.set(l.url, s);
   }
 
+  const motsCles = suiviMotsClesActif();
   let ecrites = 0;
   let dejaEcrites = 0;
   for (const c of contenus) {
     if (ecrites >= MAX_LIGNES_PAR_PASSAGE) break;
     const url = `${HOTE_SITE}${c.chemin}`;
-    const dues = echeancesDues(c.publieLe, faites.get(url) ?? new Set(), maintenant);
+    const dues = echeancesDues(c.publieLe, faites.get(url) ?? new Set(), maintenant, motsCles);
     for (const code of dues) {
       const ligne = await mesurer(
         deps.prisma,
@@ -116,6 +124,10 @@ export async function tacheSuiviResultats(deps: DepsSuivi): Promise<BilanSuivi> 
       );
       // Fenêtre Search Console pas encore entièrement collectée : on attend le passage suivant.
       if (ligne === null) continue;
+      if (motsCles && (code === "j14" || code === "j28") && ligne.clics !== null) {
+        const f = fenetreGsc(code, c.publieLe);
+        ligne.details["motsCles"] = await lireMotsCles(deps.prisma, c.chemin, f.debut, f.finExclue);
+      }
       try {
         await deps.prisma.contenuResultat.create({
           data: {
@@ -216,10 +228,7 @@ async function mesurer(
   const inspectionOuverte = { chemin, inspecteLe: { gte: jourUtc(publieLe), lt: finEcheance } };
   const [agregat, avant, apres, rdv] = await Promise.all([
     fenetreComplete
-      ? prisma.gscPageJour.aggregate({
-          where: { chemin, typeRecherche: "web", date: { gte: debut, lt: finExclue } },
-          _sum: { clics: true, impressions: true, positionSum: true },
-        })
+      ? lireSommeClicsGoogle(prisma, { debut, finExclue, chemin })
       : Promise.resolve(null),
     // L'état EN VIGUEUR à l'échéance : la rotation n'écrit une ligne que quand un champ change.
     prisma.gscInspection.findFirst({
@@ -239,9 +248,9 @@ async function mesurer(
   const inspection = estPass(avant) ? avant : estPass(apres) ? apres : (avant ?? apres);
   const gsc: MesureGsc | null = agregat
     ? {
-        impressions: agregat._sum.impressions ?? 0,
-        clics: agregat._sum.clics ?? 0,
-        positionSum: agregat._sum.positionSum ?? 0,
+        impressions: agregat.impressions,
+        clics: agregat.clics,
+        positionSum: agregat.positionSum,
         joursAvecDonnees: joursReussis,
       }
     : null;

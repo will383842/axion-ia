@@ -1,0 +1,26 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`Poitiers : override du texte brut > modifie les seuls passages figés 1`] = `
+[
+  [
+    "ou de financement par alternance",
+    "",
+  ],
+  [
+    "ou des financements via OPCO ou alternance",
+    "",
+  ],
+  [
+    "Le financement est possible pour certaines formations certifiantes (OpenClassrooms notamment), mais il ne couvre pas les accompagnements opérationnels sur mesure.",
+    "",
+  ],
+  [
+    "ou financement alternance",
+    "",
+  ],
+  [
+    "si vous cherchez une certification reconnue par France Compétences , ou si votre budget est contraint et que vous pouvez mobiliser le dispositif de financement",
+    "ou si vous cherchez une certification reconnue par France Compétences",
+  ],
+]
+`;

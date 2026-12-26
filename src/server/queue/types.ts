@@ -100,6 +100,8 @@ export type EmailJobName =
   // Lot 1 du chantier recrutement (2026-09-03) — réponse écrite à la main à un
   // candidat. Jumeau de `submission-reply`, sur `JobApplicationReply`.
   | "candidature-reponse"
+  // E-mail écrit à la main depuis la console (chantier e-mails, lot 1 : gabarit seul, aucun émetteur).
+  | "email-manuel"
   // Lot 2 — rappel d'entretien au candidat, J-1 puis H-1.
   | "candidature-entretien-rappel"
   // T15 — emails auto Qualiopi lifecycle stagiaires + alertes internes
@@ -132,6 +134,9 @@ export type EmailJobName =
   // de l'entreprise (P-12, étapes 3 et 4).
   | "qualiopi-presence-confirmation"
   | "qualiopi-presence-entreprise"
+  // L5d — « la session a changé », préparé par le bouton « Prévenir les inscrits ».
+  | "session-changement-stagiaire"
+  | "session-changement-entreprise"
   | "qualiopi-attestation-disponible"
   | "qualiopi-relance-impayee"
   | "qualiopi-portail-acces"
@@ -236,7 +241,7 @@ export type EmailJobName =
   | "garde-collaborateur-annulee"
   | "garde-client-temoin"
   | "garde-client-message"
-  // Règle « appel réel » (lot S3) : DORMANTS, livrés au worker AVANT leurs émetteurs ; aucun repli sûr (charge `v: 1` exigée).
+  // Règle « appel réel » (lot S3) : émis par `equipe/demandes/emetteurs-appel.ts` ; aucun repli sûr (charge `v: 1` exigée).
   | "demande-appel-offre"
   | "demande-appel-rappel-offre"
   | "demande-appel-coordonnees"
@@ -302,6 +307,8 @@ export type EmailJobName =
   // Questionnaire de cadrage EN LIGNE (2026-10-01) — e-mail INTERNE : un client
   // a envoyé ses réponses. Aucune réponse dans le message, un lien vers la console.
   | "questionnaire-reponses-recues"
+  // L5c, temps 1 — accusé au CLIENT de ses réponses de cadrage, enfilé par l'action de la page publique.
+  | "questionnaire-cadrage-recu"
   // Devis signé par le client (2026-11-04) — e-mail INTERNE (numéro + lien console, aucune donnée
   // personnelle), enfilé après la signature par lien (`notification-interne-devis.ts`).
   | "devis-signe-a-contresigner"

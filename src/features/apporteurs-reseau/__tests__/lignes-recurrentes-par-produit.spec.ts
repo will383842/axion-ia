@@ -5,7 +5,11 @@ import { describe, expect, it } from "vitest";
 import { MAINTENANCE_TIERS, UN_A_UN_RECURRING_TIER } from "@/content/pricing";
 import { lignesVersFormulaire } from "@/components/admin/qualiopi/devis-edition-lignes";
 
-import { htLignesRecurrentesCents, TIERS_RECURRENTS } from "../regles";
+import {
+  htLignesRecurrentesCents,
+  htLignesRecurrentesRestantesCents,
+  TIERS_RECURRENTS,
+} from "../regles";
 
 const l = (o: Record<string, unknown>) => ({ quantite: 1, prixUnitaireHtCents: 10_000, ...o });
 
@@ -85,5 +89,25 @@ describe("le filet de désignation, en dernier recours (lignes libres sans produ
         l({ designation: "Support mensuel", quantite: 0 }),
       ]),
     ).toBe(99_999);
+  });
+});
+
+describe("facture et avoir pèsent le même récurrent", () => {
+  const ligne = (prixUnitaireHtCents: number) => ({
+    designation: "Maintenance fictive",
+    offreCode: "maintenance-standard",
+    quantite: 1.5,
+    prixUnitaireHtCents,
+  });
+
+  it("au demi-centime : même valeur pour 33 333 et -33 333", () => {
+    expect(htLignesRecurrentesCents([ligne(-33_333)])).toBe(
+      htLignesRecurrentesCents([ligne(33_333)]),
+    );
+  });
+
+  it("facture entièrement rendue : aucun récurrent restant", () => {
+    const facture = [ligne(33_333)];
+    expect(htLignesRecurrentesRestantesCents(facture, [[ligne(-33_333)]], [facture])).toBe(0);
   });
 });

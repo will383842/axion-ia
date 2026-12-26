@@ -219,7 +219,7 @@
 .p27 .g-som details[open]{background:var(--color-terracotta-soft);border-color:transparent}
 .p27 .g-som ul{list-style:none;padding:0 18px 16px 88px;display:grid;gap:6px;font:500 1rem/1.4 var(--font-sans)}
 .p27 .g-som ul li{display:flex;justify-content:space-between;gap:12px}.p27 .g-som ul li span{color:var(--color-fg-soft);font-weight:700;font-size:.875rem;white-space:nowrap}
-.p27 .g-pro{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.p27 .g-pro{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
 .p27 .g-pro article{height:100%;border-radius:24px;padding:22px;background:var(--color-paper);border:2px solid var(--color-mocha);display:flex;flex-direction:column;gap:10px}
 .p27 .g-pro h3{font:800 clamp(1.5rem,1.2rem + 1vw,2rem)/1 var(--font-sans);letter-spacing:-.04em}
 .p27 .g-pro .eff{font:800 1rem/1.2 var(--font-sans);color:var(--color-terracotta-deep);text-transform:uppercase;letter-spacing:.04em}
@@ -549,7 +549,7 @@
     width: 72px;
   }
   .p27 .k-pg .g-hero h1.k-h1 {
-    font-size: 1.75rem;
+    font-size: clamp(2rem, 1rem + 4.2vw, 2.75rem);
     line-height: 1.05;
   }
   .p27 .g-hero .g-form {

@@ -1,5 +1,6 @@
 import { CAS_CONCRETS_AFFICHES } from "@/content/preuves-sociales";
 import { classeEvenementAppel } from "@/lib/appel/evenement-appel";
+import { casConcretsAllumes } from "@/lib/cas-concrets/cle";
 import { getLocale } from "next-intl/server";
 import { useId } from "react";
 import Image from "next/image";
@@ -8,6 +9,12 @@ import { Link } from "@/i18n/navigation";
 import { MENTION_NON_AGREMENT, NDA_NUMERO } from "@/server/qualiopi/legal/legal-mentions";
 import { BRAND } from "@/lib/brand";
 import { EMAIL_LEGAL } from "@/lib/email/legal-footer";
+import {
+  LIGNE_INFO_AXION_AMORCE,
+  LIGNE_INFO_AXION_EN_AMORCE,
+  SLOGAN_AXION_LONG,
+  SLOGAN_AXION_LONG_EN,
+} from "@/lib/marque/slogan";
 import { ROUTES } from "@/lib/routes";
 import { avisPublies } from "@/server/reviews/presence";
 import { FeuilleNav2027 } from "./FeuilleNav2027";
@@ -44,7 +51,7 @@ const SRC_LOGO = "/images/axion-ia-logo-vectoriel-couleur.svg";
  *   `legal-mentions.ts`), « Prix hors taxes. Prestations réservées aux professionnels. », © et raison sociale.
  * - ⛔ Retirés par décision de Williams : accroche « Partenaire IA des PME et TPE », badge et lien Qualiopi,
  *   badge « Site réalisé par CodeTrendy », double entrée « Gérer mes cookies ».
- * - Sous interrupteur (éteints par défaut) : « Avis clients » (tant qu'aucun avis n'est publié) et « Cas concrets ».
+ * - Sous interrupteur : « Avis clients » (tant qu'aucun avis n'est publié) et « Cas concrets » (anciens cas ou hub 2027).
  * - ⚠️ Pas de ligne « Page mise à jour le … » : aucune constante de fraîcheur À L'ÉCHELLE DU SITE.
  * - 🔑 F0 : aucun titre `h1`-`h6` (des paragraphes ; chaque liste est nommée par `aria-labelledby`).
  * - 🔑 `data-chrome="pied-public"` : sentinelle lue par le layout admin pour masquer le pied (console, portail).
@@ -56,7 +63,7 @@ export async function FooterV2027() {
   // Lien « Avis clients » : présent dès qu'au moins un avis est publié (règle automatique,
   // src/content/preuves-sociales.ts ; compte en cache 5 min).
   const avisEnLigne = await avisPublies();
-  const opts = { isFr, avis: avisEnLigne, cas: CAS_CONCRETS_AFFICHES };
+  const opts = { isFr, avis: avisEnLigne, cas: CAS_CONCRETS_AFFICHES || casConcretsAllumes() };
   const l = (x: LienNav) => libelle(x, isFr);
 
   const classeAppel = classeEvenementAppel("pied");
@@ -140,13 +147,9 @@ export async function FooterV2027() {
               className="pd-logo"
             />
           </Link>
-          <p className="pd-baseline">
-            {isFr ? "L’IA prépare, vous validez." : "AI prepares, you approve."}
-          </p>
+          <p className="pd-baseline">{isFr ? SLOGAN_AXION_LONG : SLOGAN_AXION_LONG_EN}</p>
           <p className="pd-regions">
-            {isFr
-              ? "Partout en France, dans vos locaux : "
-              : "Everywhere in France, at your premises: "}
+            {isFr ? LIGNE_INFO_AXION_AMORCE : LIGNE_INFO_AXION_EN_AMORCE}
             <Link href={REGIONS.href as never} prefetch={false} className="pd-fort">
               {l(REGIONS)}
             </Link>
@@ -251,7 +254,7 @@ export async function FooterV2027() {
             {isFr
               ? "Prix hors taxes. Prestations réservées aux professionnels. "
               : "Prices exclude VAT. Services for professionals only. "}
-            <span className="pd-copy">{`© ${year} ${BRAND.legalName}${isFr ? ", start-up française" : ""}`}</span>
+            <span className="pd-copy">{`© ${year} ${BRAND.legalName}${isFr ? ", entreprise française" : ""}`}</span>
           </p>
         </div>
       </div>

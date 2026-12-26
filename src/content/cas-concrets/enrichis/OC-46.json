@@ -1,0 +1,111 @@
+{
+  "id": "OC-46",
+  "requete_principale": "demande de matériel en interne",
+  "titre_question": "Comment suivre une demande de matériel en interne avec l'IA ?",
+  "meta_description": "Suivre une demande de matériel en interne avec l'IA : une seule adresse, un responsable, des relances. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut orienter chaque demande de matériel en interne vers son responsable et relancer en cas de silence. Axion-IA.com met en place cette adresse unique avec les PME ; chaque responsable accepte, refuse ou transmet, et les achats attendent son accord.",
+  "definition": "Une demande de matériel en interne est le message par lequel un salarié signale qu'il lui faut un outil, une réparation, un prêt ou un achat.",
+  "intertitres": {
+    "gain": "Savoir qui s'en occupe",
+    "demonstration": "Trois demandes et une question suivies",
+    "situation": "La perceuse en panne fait le tour",
+    "moyen": "D'un message à une réponse",
+    "conditions": "Ce qu'une adresse unique ne fait pas",
+    "validation": "Qui accepte ou refuse ?",
+    "questions": "Vos questions sur les demandes internes"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA comprend le message, l'envoie au bon responsable, relance après un jour sans réponse et indique qui s'occupe d'une question.",
+  "demonstration": {
+    "entree": [
+      "Aujourd'hui : 14 octobre.",
+      "Perceuse en panne, signalée le 13 ; le magasin en prête une neuve, au second dépôt.",
+      "Badge demandé le 12 octobre, sans réponse.",
+      "Échelle à acheter, demandée le 14.",
+      "Question : « Qui gère la camionnette ? » ; responsable logistique."
+    ],
+    "traitement": [
+      "Matériel : magasin ; badge : bureau ; achat : chef d'atelier.",
+      "Sans réponse après un jour : relance.",
+      "Aucun achat sans accord."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : suivi des demandes internes au 14 octobre",
+      "colonnes": ["Demande", "Envoyée à", "État", "Suite"],
+      "lignes": [
+        ["Perceuse en panne", "Magasin", "Acceptée", "Neuve du second dépôt"],
+        ["Badge", "Bureau", "Relance envoyée", "Réponse attendue"],
+        ["Échelle", "Chef d'atelier", "À valider", "Accord d'achat"],
+        ["Camionnette", "Aucun transfert", "Répondue", "Voir la logistique"]
+      ]
+    },
+    "lecture": "La perceuse neuve évite ici une location. Le badge est relancé, l'échelle attend un accord et la question trouve tout de suite le bon service."
+  },
+  "prerequis": [
+    "La liste des types de demandes avec un responsable chacun.",
+    "Un remplaçant désigné pour les absences de chaque responsable.",
+    "Une adresse ou un numéro connu de toute l'équipe.",
+    "Un relevé du matériel disponible dans chaque dépôt."
+  ],
+  "limites": [
+    "Une demande lancée à un collègue dans un couloir n'apparaît nulle part et ne sera pas suivie.",
+    "Si le relevé du matériel est faux, on peut promettre un outil déjà sorti ou en panne.",
+    "Le suivi des demandes montre les retards, mais ne répare rien et ne remplace pas une décision du responsable."
+  ],
+  "questions_longues": [
+    {
+      "question": "Faut-il un ordinateur pour faire une demande ?",
+      "reponse": "Non, un ordinateur n'est pas nécessaire pour faire une demande : un message depuis le téléphone peut suffire. Une phrase simple avec l'objet, le lieu et l'urgence aide à l'orienter. Une personne du bureau peut aussi saisir la demande d'un collègue qui n'a pas d'appareil."
+    },
+    {
+      "question": "Que se passe-t-il quand la demande n'est pas claire ?",
+      "reponse": "Une demande peu claire n'est pas envoyée au hasard : une question est renvoyée à son auteur, par exemple pour préciser le matériel ou le dépôt. Si le doute persiste, une personne désignée la classe à la main. Cette correction aide à mieux nommer vos catégories."
+    },
+    {
+      "question": "Les achats partent-ils sans accord du responsable ?",
+      "reponse": "Non, aucun achat ne part sans l'accord du responsable désigné. La demande reste à valider tant qu'il n'a pas répondu. Il peut refuser avec un motif, proposer un matériel déjà disponible ou transmettre au dirigeant quand le montant dépasse ce qu'il peut décider."
+    },
+    {
+      "question": "Le salarié sait-il où en est sa demande ?",
+      "reponse": "Le salarié peut savoir où en est sa demande grâce à un état simple et au nom de la personne attendue. Un message l'informe quand elle est acceptée, refusée ou transmise. Il n'a plus à appeler plusieurs services pour retrouver qui détient son besoin."
+    },
+    {
+      "question": "Comment traiter une demande urgente sur un chantier ?",
+      "reponse": "Une demande urgente sur un chantier doit être désignée comme telle par son auteur et accompagnée d'un appel au responsable. L'adresse unique garde la trace et la suite donnée. Pour tout danger, appliquez d'abord vos consignes de sécurité, sans attendre une réponse écrite."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Recherche du 22/12/2026 (DARES, INSEE, Anact) : aucun chiffre officiel trouvé sur le suivi des demandes internes de matériel.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois des quatre lignes d'un suivi fictif ; le badge, avec une relance envoyée, est mis en couleur.",
+    "legende": "Données fictives : une relance part pour le badge.",
+    "lignes": [
+      ["Perceuse", "Acceptée"],
+      ["Badge", "Relance envoyée"],
+      ["Échelle", "À valider"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "« À qui je demande ? » : une seule adresse pour toute l'équipe",
+    "resume_court": "Chaque demande interne arrive au bon responsable et reste suivie jusqu'à sa réponse.",
+    "ce_que_ca_change": "Vous voyez les besoins qui attendent et qui doit répondre. Avant de louer ou d'acheter, le responsable peut regarder ce que les autres dépôts ont déjà en stock.",
+    "situation_depart": "La perceuse tombe en panne. Le compagnon appelle le bureau, qui l'envoie au magasin, puis au chef d'équipe, en congé. Le lendemain, il en loue une de sa poche. Une neuve attendait pourtant dans l'autre dépôt, à l'insu de tous.",
+    "moyen": "L'équipe écrit à une seule adresse ou à un seul numéro. Le message est classé par type, puis placé dans une liste avec son responsable et son état. Chaque réponse met à jour cette liste.",
+    "etapes": [
+      "Vous désignez un responsable par type de demande",
+      "L'adresse unique et le suivi sont réglés avec vous",
+      "L'équipe envoie ses demandes",
+      "Chaque responsable accepte, refuse ou transmet"
+    ],
+    "validation_humaine": "Chaque responsable accepte, refuse ou transmet ; les achats restent soumis à son accord.",
+    "formation_associee": "Votre équipe apprend à faire une demande et à suivre la réponse."
+  }
+}

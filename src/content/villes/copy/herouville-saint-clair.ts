@@ -9,9 +9,9 @@ export const HEROUVILLE_SAINT_CLAIR_COPY: VilleCopy = {
   pitchEn:
     "Axion-IA.com accompagne les TPE et PME d'Hérouville-Saint-Clair, deuxième ville du Calvados et pôle tertiaire de l'agglomération caennaise. Cabinet d'experts IA seniors, nous nous déplaçons sur site pour automatiser tâches administratives, relances et gestion de dossiers au profit des services, commerces et structures de santé du territoire.",
   directAnswerFr:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui aide les TPE et PME d'Hérouville-Saint-Clair à intégrer l'intelligence artificielle dans leur quotidien. Ville tertiaire et de santé en lien direct avec Caen, Hérouville concentre des activités de services, de commerce et un pôle médical où l'IA allège la charge administrative. Nous intervenons sur site pour auditer vos processus, automatiser les tâches répétitives et déployer des outils concrets, avec des tarifs publics et un démarrage rapide. Priorité aux TPE, puis aux PME, les ETI restant marginales.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui aide les TPE et PME d'Hérouville-Saint-Clair à intégrer l'intelligence artificielle dans leur quotidien. Ville tertiaire et de santé en lien direct avec Caen, Hérouville concentre des activités de services, de commerce et un pôle médical où l'IA allège la charge administrative. Nous intervenons sur site pour auditer vos processus, automatiser les tâches répétitives et déployer des outils concrets, avec des tarifs publics et un démarrage rapide. Priorité aux TPE, puis aux PME.",
   directAnswerEn:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui aide les TPE et PME d'Hérouville-Saint-Clair à intégrer l'intelligence artificielle dans leur quotidien. Ville tertiaire et de santé en lien direct avec Caen, Hérouville concentre des activités de services, de commerce et un pôle médical où l'IA allège la charge administrative. Nous intervenons sur site pour auditer vos processus, automatiser les tâches répétitives et déployer des outils concrets, avec des tarifs publics et un démarrage rapide. Priorité aux TPE, puis aux PME, les ETI restant marginales.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui aide les TPE et PME d'Hérouville-Saint-Clair à intégrer l'intelligence artificielle dans leur quotidien. Ville tertiaire et de santé en lien direct avec Caen, Hérouville concentre des activités de services, de commerce et un pôle médical où l'IA allège la charge administrative. Nous intervenons sur site pour auditer vos processus, automatiser les tâches répétitives et déployer des outils concrets, avec des tarifs publics et un démarrage rapide. Priorité aux TPE, puis aux PME.",
   seoHook: "tertiaire & santé caennaise",
   ecosystemFr:
     "Hérouville-Saint-Clair forme avec Caen un bassin d'emploi tourné vers le tertiaire, les services aux entreprises et la santé. La ville accueille des zones d'activités, un tissu de commerces et un secteur médico-social dense, à proximité immédiate de l'Université de Caen Normandie et du CHU. Cet environnement génère beaucoup de tâches administratives, de prise de rendez-vous et de gestion de dossiers, terrains idéaux pour l'IA. Axion-IA.com cible en priorité les TPE de services et de soins, puis les PME du commerce et du tertiaire local.",
@@ -238,7 +238,7 @@ export const HEROUVILLE_SAINT_CLAIR_COPY: VilleCopy = {
     },
     {
       q: "Faut-il être une grande entreprise pour travailler avec Axion-IA.com ?",
-      a: "Non. Nous accompagnons en priorité les TPE puis les PME d'Hérouville-Saint-Clair. Les structures de quelques salariés sont notre cœur de cible, les ETI restant marginales sur ce territoire.",
+      a: "Non. Nous accompagnons en priorité les TPE puis les PME d'Hérouville-Saint-Clair. Les structures de quelques salariés sont notre cœur de cible.",
     },
     {
       q: "Comment se déroule un audit IA à Hérouville-Saint-Clair ?",

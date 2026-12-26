@@ -44,7 +44,8 @@ export function EmargementDemandeContresignature({
       <p className="text-mocha efb-t mt-1 text-sm">
         Vos stagiaires ont émargé :{" "}
         {n > 1 ? "ces demi-journées attendent" : "cette demi-journée attend"} votre contresignature.
-        Elle atteste que vous les avez animées, et personne ne peut la signer à votre place.
+        Elle atteste que vous {n > 1 ? "les avez animées" : "l'avez animée"}, et personne ne peut la
+        signer à votre place.
       </p>
       <ul className="text-mocha efb-t mt-2 list-disc pl-5 text-sm">
         {demiJournees.map((d) => (

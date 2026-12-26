@@ -1,0 +1,110 @@
+{
+  "id": "IS-04",
+  "requete_principale": "qui ouvre les dossiers partagés",
+  "titre_question": "Comment vérifier qui ouvre les dossiers partagés avec l'IA ?",
+  "meta_description": "Vérifier qui ouvre les dossiers partagés avec l'IA : accès par poste, liens ouverts et retraits à décider. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut vous aider à savoir qui ouvre les dossiers partagés ou peut encore y accéder : salariés, anciens, prestataires et liens ouverts à tous. Axion-IA.com met en place cette revue des accès avec les TPE et PME ; la direction valide chaque retrait avant son application.",
+  "definition": "Savoir qui ouvre les dossiers partagés, c'est tenir la liste des personnes autorisées et des liens qui donnent accès à chaque dossier de l'entreprise.",
+  "intertitres": {
+    "gain": "Réserver vos prix aux bons postes",
+    "demonstration": "Quatre dossiers, trois retraits proposés",
+    "situation": "Le tableau trouvé par hasard",
+    "moyen": "Des réglages à la liste lisible",
+    "conditions": "Les accès que la liste manque",
+    "validation": "Qui accorde le retrait d'un accès ?",
+    "questions": "Vos questions sur les accès partagés"
+  },
+  "forme": "controle",
+  "role_ia": "L'IA regroupe par dossier les droits exportés de vos outils, puis signale les liens ouverts et les accès sans rapport avec le poste.",
+  "demonstration": {
+    "entree": [
+      "Dossier des salaires : direction, comptable et un commercial.",
+      "Dossier des tarifs et marges : direction et équipe commerciale.",
+      "Fichier clients : équipe commerciale et un ancien prestataire.",
+      "Anciens devis : toute personne qui a le lien."
+    ],
+    "traitement": [
+      "Chaque accès est comparé au poste, jamais aux consultations.",
+      "Tout accès sans besoin connu est proposé au retrait."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : revue des accès à quatre dossiers",
+      "colonnes": ["Dossier", "Qui peut l'ouvrir", "Proposition", "État"],
+      "lignes": [
+        ["Salaires", "Direction, comptable, commercial", "Je retire le commercial", "À valider"],
+        ["Tarifs et marges", "Direction, commerciaux", "Je garde", "Inchangé"],
+        ["Fichier clients", "Commerciaux, prestataire", "Je retire le prestataire", "À valider"],
+        ["Anciens devis", "Toute personne avec le lien", "Je retire le lien", "À valider"]
+      ]
+    },
+    "lecture": "Trois retraits attendent la décision de la direction, et un dossier reste inchangé. Rien n'est modifié tant que chaque ligne proposée n'a pas reçu son accord."
+  },
+  "prerequis": [
+    "Un accès aux réglages de vos outils de partage de fichiers.",
+    "La liste des postes et des prestataires encore actifs.",
+    "Une personne désignée pour appliquer les retraits validés."
+  ],
+  "limites": [
+    "Les copies déjà téléchargées sur un ordinateur ou envoyées par e-mail échappent à la liste.",
+    "Un outil qui n'exporte pas ses droits doit être relevé à la main, dossier par dossier.",
+    "La liste montre les droits d'accès, pas ce que chacun consulte, et ne juge personne."
+  ],
+  "questions_longues": [
+    {
+      "question": "Les salariés vont-ils croire à de la méfiance ?",
+      "reponse": "La revue des accès vise les postes et les dossiers, pas la conduite des personnes. Dites à l'équipe ce qui est regardé : les droits d'ouverture, sans relevé des consultations. Chacun garde ce qu'il lui faut pour travailler, et peut demander qu'un accès retiré soit rouvert s'il manque."
+    },
+    {
+      "question": "Que faire si un accès retiré manque à quelqu'un ?",
+      "reponse": "Un accès retiré par erreur se rouvre sur demande auprès de la personne désignée. Notez le dossier, le poste concerné et la raison, puis corrigez la liste pour la prochaine revue. Faites les retraits à un moment calme, pour repérer vite ce qui bloque un travail en cours."
+    },
+    {
+      "question": "Pourquoi les liens ouverts à tous posent-ils problème ?",
+      "reponse": "Un lien ouvert à tous permet à quiconque le reçoit d'ouvrir le document, même hors de l'entreprise. Il a pu être transféré sans que vous le sachiez. La revue isole ces liens pour que vous décidiez : supprimer le lien, ou le remplacer par un accès nommé avec une date de fin."
+    },
+    {
+      "question": "L'informaticien doit-il garder tous les droits ?",
+      "reponse": "L'informaticien a besoin de droits étendus pour certaines tâches, pas forcément en permanence sur chaque dossier. La liste montre les siens comme ceux des autres. Demandez-lui lesquels servent au dépannage, puis décidez ensemble de ceux qui peuvent être ouverts seulement le temps d'une intervention précise."
+    },
+    {
+      "question": "À quelle fréquence refaire la revue des accès ?",
+      "reponse": "La revue des accès peut se refaire chaque trimestre, et aussi après un départ, une arrivée ou la fin d'une mission de prestataire. La liste précédente sert de base : seuls les changements sont à relire. Vous répondez alors « je garde » ou « je retire » en face de chaque nouveauté."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois lignes de la revue fictive des dossiers partagés ; les salaires sont en couleur.",
+    "legende": "Données fictives : des accès attendent la décision de la direction.",
+    "lignes": [
+      ["Salaires", "À valider"],
+      ["Tarifs", "Inchangés"],
+      ["Clients", "À valider"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Qui peut ouvrir vos salaires, vos marges et vos fichiers clients ?",
+    "resume_court": "Une liste montre qui ouvre chaque dossier partagé, et chaque retrait attend l'accord de la direction.",
+    "ligne_des_comptes": "Marge des ventes",
+    "ce_que_ca_change": "Vous savez quels postes accèdent à vos prix et à votre fichier clients. Les accès en trop deviennent visibles et se décident un par un.",
+    "situation_depart": "Un commercial cherche un modèle de devis et tombe sur le tableau des salaires. La gérante découvre ensuite qu'un dossier de prix est ouvert à toute personne ayant le lien, et qu'un ancien prestataire y accède toujours sans raison connue.",
+    "moyen": "Les droits de chaque dossier sont relevés dans vos outils, puis réunis sur une liste lisible. En face de chaque accès, le responsable propose de le garder ou de le retirer. La direction lit la liste et tranche chaque ligne.",
+    "etapes": [
+      "Les accès et liens sont relevés",
+      "Le responsable propose garder ou retirer",
+      "La direction valide chaque retrait",
+      "Les retraits validés sont appliqués"
+    ],
+    "validation_humaine": "La direction valide chaque retrait avant qu'il soit appliqué.",
+    "formation_associee": "L'équipe apprend à partager un dossier avec les seules personnes utiles."
+  },
+  "a_verifier_droit": null
+}

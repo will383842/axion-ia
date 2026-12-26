@@ -9,9 +9,12 @@ import {
   AdminCard,
   AdminEmptyState,
   AdminFilterTabs,
+  AdminPagination,
 } from "@/components/admin/ui";
 import { AdminImageThumb } from "@/components/admin/image-bank/AdminImageThumb";
+import { libelleNote } from "@/components/admin/image-bank/note-image";
 import { libelleModule } from "@/server/image-bank/taxonomy";
+import type { TranchePage } from "@/server/image-bank/utils/pagination-bibliotheque";
 
 interface ImageRow {
   id: string;
@@ -19,6 +22,8 @@ interface ImageRow {
   module: string | null;
   seoScore: number | null;
   publishedAt: Date | null;
+  width: number;
+  height: number;
   thumbSrc: string | null;
   lqipDataUri: string | null;
   translations: ReadonlyArray<{ title: string }>;
@@ -28,17 +33,38 @@ interface Props {
   base: string;
   status: string | undefined;
   module: string | undefined;
+  /** Nombre d'images du filtre courant, toutes pages confondues. */
+  total: number;
+  tranche: TranchePage;
   images: ReadonlyArray<ImageRow>;
 }
 
-export function LibraryV2({ base, status, images }: Props): React.ReactElement {
+export function LibraryV2({
+  base,
+  status,
+  module,
+  total,
+  tranche,
+  images,
+}: Props): React.ReactElement {
+  // Les onglets repartent de la page 1 (aucun `page` dans le lien) et gardent le module.
+  const lienOnglet = (valeur?: string) => {
+    const params = new URLSearchParams();
+    if (valeur) params.set("status", valeur);
+    if (module) params.set("module", module);
+    const requete = params.toString();
+    return requete ? `${base}/library?${requete}` : `${base}/library`;
+  };
+
   return (
     <AdminPageShell width="wide">
       <AdminPageHeader
         title="Bibliothèque"
-        description={`${images.length} image${images.length > 1 ? "s" : ""} affiché${
-          images.length > 1 ? "es" : "e"
-        } (max 60)`}
+        description={
+          total === 0
+            ? "0 image"
+            : `${tranche.debut} à ${tranche.fin} sur ${total} image${total > 1 ? "s" : ""}`
+        }
         actions={
           <Link href={`${base}/upload`} className="admin-button">
             + Téléverser
@@ -50,9 +76,9 @@ export function LibraryV2({ base, status, images }: Props): React.ReactElement {
         className="mb-[var(--space-admin-5)]"
         current={status ?? "all"}
         options={[
-          { value: "all", label: "Tous", href: `${base}/library` },
-          { value: "published", label: "Publiés", href: `${base}/library?status=published` },
-          { value: "draft", label: "Brouillons", href: `${base}/library?status=draft` },
+          { value: "all", label: "Tous", href: lienOnglet() },
+          { value: "published", label: "Publiés", href: lienOnglet("published") },
+          { value: "draft", label: "Brouillons", href: lienOnglet("draft") },
         ]}
       />
 
@@ -76,13 +102,14 @@ export function LibraryV2({ base, status, images }: Props): React.ReactElement {
                   <Link href={`${base}/library/${img.id}`} className="admin-card admin-card-inline">
                     <AdminImageThumb
                       src={img.thumbSrc}
-                      lqip={img.lqipDataUri}
                       alt={tr?.title ?? img.slug}
+                      width={img.width}
+                      height={img.height}
                     />
                     <p className="admin-meta-strong">{tr?.title ?? img.slug}</p>
                     <p className="admin-meta-small">
-                      {libelleModule(img.module)} · score {img.seoScore ?? 0} ·{" "}
-                      {img.publishedAt ? "publié" : "brouillon"}
+                      {libelleModule(img.module)} · {libelleNote(img.seoScore, (n) => `score ${n}`)}{" "}
+                      · {img.publishedAt ? "publié" : "brouillon"}
                     </p>
                   </Link>
                 </li>
@@ -91,6 +118,13 @@ export function LibraryV2({ base, status, images }: Props): React.ReactElement {
           </ul>
         </AdminCard>
       )}
+
+      <AdminPagination
+        page={tranche.page}
+        totalPages={tranche.totalPages}
+        baseHref={`${base}/library`}
+        preservedParams={{ status, module }}
+      />
     </AdminPageShell>
   );
 }

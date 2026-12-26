@@ -116,7 +116,7 @@ export const FORMATION_DUREES_META: ReadonlyArray<DureeMeta> = [
     labelFr: "Formats 2 jours",
     shortFr: "2 j",
     heuresFr: "2 jours (12-14 h)",
-    taglineFr: "Intégration : jour 1 la maîtrise, jour 2 vos vrais dossiers traités en séance.",
+    taglineFr: "Intégration : jour 1 la maîtrise, jour 2 vos propres dossiers traités en séance.",
   },
   {
     id: "3j",
@@ -172,7 +172,7 @@ export const FORMATION_GAMMES_META: ReadonlyArray<GammeMeta> = [
     slug: "agents",
     labelFr: "Agents & Automatisations",
     taglineFr:
-      "Vos équipes créent leurs propres automatisations en code source qui appartient à l'entreprise — sans savoir coder, zéro abonnement. Groupes limités à 12.",
+      "Vos équipes créent leurs propres automatisations en code source qui appartient à l'entreprise — sans savoir coder. Groupes limités à 12.",
     accent: "sage",
     thematique: true,
   },
@@ -267,7 +267,7 @@ const SUR_MESURE_TOUTES: ReadonlyArray<SurMesureMeta> = [
     labelFr: "Formation 100 % sur mesure",
     dureeFr: "toute durée, tout thème",
     descriptionFr:
-      "Nous construisons votre formation de A à Z : contenu, durée, format, équipes concernées — de la PME au grand groupe. Combinaisons métier × secteur possibles, multi-sites, secteurs réglementés.",
+      "Nous construisons votre formation de A à Z : contenu, durée, format, équipes concernées — de la TPE à la PME. Combinaisons métier × secteur possibles, multi-sites, secteurs réglementés.",
   },
 ];
 

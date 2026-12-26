@@ -585,7 +585,7 @@ describe("🔴 le contenu : mots interdits, typographie, SEO", () => {
     const service = graphe[1] ?? {};
     expect(service["provider"]).toEqual({
       "@id": expect.stringMatching(/\/#organization$/),
-      name: "Axion-IA",
+      name: "Axion-IA.com",
       url: expect.stringMatching(/^https?:\/\//),
     });
     // Le JSON-LD dit la même chose que le texte visible : les six questions, mot pour mot.
@@ -616,7 +616,7 @@ describe("🔴 le Tour est une OFFRE aux entreprises, pas un événement (JSON-L
     expect(service["areaServed"]).toEqual({ "@type": "Country", name: "France" });
     expect(service["audience"]).toEqual({
       "@type": "BusinessAudience",
-      name: "Entreprises, de la TPE à l’ETI",
+      name: "Entreprises, de la TPE à la PME",
     });
   });
 
@@ -848,7 +848,7 @@ describe("🔴 le nom « Tour France IA » et l'adresse /tour-france-ia (correct
 
 describe("🔴 page éteinte : redirection 301 vers la Journée IA", () => {
   it("next.config redirige les variantes de langue de /tour-france-ia vers /fr/journee-ia (301)", () => {
-    const cfg = lire("next.config.ts");
+    const cfg = lire("src/lib/redirections/regles-next.ts");
     expect(cfg).toContain('source: "/:locale(fr|en)/tour-france-ia/:path*"');
     expect(cfg).toContain('source: "/:locale(fr|en)/tour-france-ia"');
     expect(cfg).toContain('destination: "/fr/journee-ia"');

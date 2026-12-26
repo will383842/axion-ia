@@ -242,7 +242,7 @@ export const LA_SEYNE_SUR_MER_COPY: VilleCopy = {
     },
     {
       q: "Quels secteurs économiques seynois ciblez-vous en priorité ?",
-      a: "Nous accompagnons en priorité les TPE et PME du tourisme et de la restauration (Sablettes, Tamaris), de la plaisance et du nautisme, de l'artisanat BTP, des PME industrielles autour de CNIM, et de la santé libérale. Les ETI sont accompagnées de façon plus marginale.",
+      a: "Nous accompagnons en priorité les TPE et PME du tourisme et de la restauration (Sablettes, Tamaris), de la plaisance et du nautisme, de l'artisanat BTP, des PME industrielles autour de CNIM, et de la santé libérale.",
     },
     {
       q: "Intervenez-vous aussi dans les communes proches de La Seyne-sur-Mer ?",

@@ -53,7 +53,7 @@ export default async function ContactsMessageDetailPage({ params }: PageProps) {
       adminPrefix={adminPrefix}
       id={id}
       backHref={`/fr/${adminPrefix}/contacts/messages`}
-      backLabel="← Messages"
+      backLabel="← Tous les messages"
     />
   );
 }

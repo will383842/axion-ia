@@ -210,8 +210,8 @@ export function TrameEchangeApporteur({
                   <b>Pour qui</b>
                 </td>
                 <td>
-                  Toute entreprise de 2 à 250 salariés, tout secteur, partout en France (outre-mer
-                  compris). La formation de l&apos;après-midi : 15 personnes au plus.
+                  Les TPE et les PME, les associations, les collectivités, tout secteur, partout en
+                  France. La formation de l&apos;après-midi : 15 personnes au plus.
                 </td>
               </tr>
               <tr>
@@ -227,7 +227,7 @@ export function TrameEchangeApporteur({
                   <b>L&apos;après-midi</b>
                 </td>
                 <td>
-                  Formation de l&apos;équipe sur ses vrais cas. Attestations remises aux
+                  Formation de l&apos;équipe sur ses propres cas. Attestations remises aux
                   participants.
                 </td>
               </tr>

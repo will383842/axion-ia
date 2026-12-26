@@ -2,7 +2,8 @@
  * Le hub « Questions fréquentes » v2027 : composant SERVEUR, aucun JavaScript client. Rendu seulement si
  * `pageNouvelle("faq", locale)` (aperçu admin, ou clé à « nouvelle »). Les 87 questions sont des liens (index complet,
  * sans recherche en direct : la recherche de la page ancienne demandait du JavaScript, cf. description de la PR).
- * Aucun `FAQPage` ici : les réponses ne sont pas visibles sur le hub (règle de Williams, 16/12).
+ * `FAQPage` des seules questions « pour démarrer », dont la réponse est à l'écran ; les questions de l'index n'ont
+ * pas de réponse visible ici et n'y entrent pas (règle de Williams, 16/12).
  */
 import Link from "next/link";
 import { Fragment } from "react";
@@ -14,13 +15,13 @@ import { Section } from "@/components/pages-2027/socle/Section";
 import { Titre } from "@/components/pages-2027/socle/Titre";
 
 import { AppelFinal, Feuille, Fleche, LienFleche, adresse } from "./commun";
-import { DATE_MAJ_ISO, DATE_MAJ_LISIBLE, HUB, TEINTE_THEME, resoudre, typo } from "./contenu-2027";
+import { DATE_MAJ_ISO, DATE_MAJ_LISIBLE, HUB, TEINTE_THEME, typo } from "./contenu-2027";
 import { Pic, ICONE_THEME } from "./icones";
 import { BarreAppel } from "./BarreAppel";
 import { PointsDefilement } from "./PointsDefilement";
 import { RechercheFaq } from "./RechercheFaq";
-import { QUESTIONS, THEMES, questionParId, questionsDuTheme, resumeReponse } from "./donnees-2027";
-import { jsonLdHub } from "./jsonld-2027";
+import { QUESTIONS, THEMES, questionsDuTheme } from "./donnees-2027";
+import { jsonLdHub, questionsVisiblesHub } from "./jsonld-2027";
 
 /** Illustration décorative du héros (maquette 24-faq) : médaillon « ? » et bulles de questions. */
 function HeroVisuel() {
@@ -91,17 +92,14 @@ function HeroVisuel() {
 
 /** Grandes tuiles (deux colonnes) de la maquette 24-faq. */
 const TUILE_LARGE = new Set(["general", "audit", "sites-web", "un-a-un"]);
-/** Libellés courts du hub (maquette 24-faq) ; les pages thème gardent le libellé complet. */
-const LIBELLE_TUILE: Record<string, string> = { "sites-web": "Sites web IA" };
-const LIBELLE_INDEX: Record<string, string> = {
-  implementation: "Implémentation",
-  "sites-web": "Sites web IA",
-};
+/**
+ * Libellés courts du hub (maquette 24-faq) ; les pages thème gardent le libellé complet. Une seule table pour les tuiles
+ * et pour l'index : un sujet porte le même nom dans les deux blocs.
+ */
+const LIBELLE_COURT: Record<string, string> = { "sites-web": "Sites web IA" };
 
 export function CorpsHub2027() {
-  const depart = HUB.depart
-    .map((id) => questionParId(id))
-    .filter((q): q is NonNullable<typeof q> => q !== undefined);
+  const depart = questionsVisiblesHub();
 
   return (
     <CadrePage2027 cle="faq">
@@ -170,7 +168,7 @@ export function CorpsHub2027() {
                     <Pic nom={ICONE_THEME[t.slug] ?? "help"} />
                   </span>
                   <span>
-                    <b>{LIBELLE_TUILE[t.slug] ?? t.label}</b>
+                    <b>{LIBELLE_COURT[t.slug] ?? t.label}</b>
                     <small>
                       <span>{n} questions</span>
                       <Fleche />
@@ -189,7 +187,7 @@ export function CorpsHub2027() {
           {depart.map((q) => (
             <article key={q.id}>
               <h3>{q.q}</h3>
-              <p>{typo(resoudre(HUB.departTexte[q.id] ?? resumeReponse(q)))}</p>
+              <p>{q.r}</p>
               <LienFleche href={`/faq/${q.id}`} etiquette={`Lire la réponse : ${q.q}`}>
                 Lire la réponse
               </LienFleche>
@@ -208,6 +206,11 @@ export function CorpsHub2027() {
             </Fragment>
           ))}
         </p>
+        <p className="fq-offres">
+          <Link href={adresse(HUB.tarifs.href)} prefetch={false}>
+            {HUB.tarifs.nom}
+          </Link>
+        </p>
       </Section>
 
       <Section fond="sable" id="questions" etiquette="titre-toutes">
@@ -224,7 +227,7 @@ export function CorpsHub2027() {
                   >
                     <Pic nom={ICONE_THEME[t.slug] ?? "help"} />
                   </span>
-                  <span>{LIBELLE_INDEX[t.slug] ?? t.label}</span>
+                  <span>{LIBELLE_COURT[t.slug] ?? t.label}</span>
                   <span className="fq-k">{qs.length}</span>
                 </summary>
                 <ul>

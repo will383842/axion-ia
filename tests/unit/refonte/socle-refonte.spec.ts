@@ -126,12 +126,16 @@ describe("interrupteur", () => {
       "pour-administrations",
       "pour-federations",
       "preferences-cookies",
+      // Allumage lot 5 : annonces (Indeed, Le Bon Coin) et page « Retrouvez Axion-IA.com ».
+      "landing-annonce",
+      "retrouvez",
       "espace-ressources",
       "verifier-attestation",
       "questionnaire-client",
       "desabonnement",
       "mes-donnees",
       "vivier-opposition",
+      "robot",
       "appel-annuler",
       "appel-reporter",
       "legal",
@@ -171,11 +175,50 @@ describe("interrupteur", () => {
       "erreur",
       "cas-usage-hub",
       "cas-usage",
+      "cas-concrets",
       "demande-devis",
       "podcast",
       "memo-isere",
       "visibilite-entreprise",
       "confirmation-newsletter",
+      // Lot 7 :
+      "diagnostic",
+      "questionnaire-barometre",
+      "simulateur-tunnel",
+      // Lot 8 :
+      "connaissances",
+      "implantations",
+      "actualite",
+      "presse-communique",
+      // Lot 9 :
+      "livres",
+      "livre-fiche",
+      // Lot 10 :
+      "blog-rubrique",
+      "blog-facette",
+      "porte-formateur",
+      "espace-formateur",
+      // Lot 11 :
+      "porte-apporteur",
+      // Lot 12 :
+      "landing-qr",
+      // Allumage lot 4 : carrières et candidatures, apporteurs, départements.
+      "carrieres",
+      "carriere-offre",
+      "carriere-postuler",
+      "candidature-spontanee",
+      "carrieres-widget",
+      "carrieres-widget-builder",
+      "completer-candidature",
+      "candidature-supprimer",
+      "apporteur-dossier",
+      "apporteur-commissions",
+      "apporteur-video",
+      "apporteur-video-merci",
+      "departement",
+      // Lot 6 :
+      "interventions",
+      "actualites",
     ];
     expect(REFONTE.header).toBe("nouvelle");
     expect(REFONTE.footer).toBe("nouvelle");

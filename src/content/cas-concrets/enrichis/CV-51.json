@@ -1,0 +1,111 @@
+{
+  "id": "CV-51",
+  "requete_principale": "commandes à emporter en boulangerie",
+  "titre_question": "Comment gérer les commandes à emporter en boulangerie avec l'IA ?",
+  "meta_description": "Gérer les commandes à emporter en boulangerie avec l'IA : créneaux de retrait et message quand c'est prêt. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut aider à gérer les commandes à emporter en boulangerie par créneau de retrait, avec confirmation puis message quand c'est prêt. Axion-IA.com met en place ce service avec les TPE et les PME ; votre équipe fixe les créneaux et les quantités.",
+  "definition": "Les commandes à emporter en boulangerie sont les produits demandés à l'avance par les clients, préparés par l'équipe puis retirés au comptoir à l'heure choisie.",
+  "intertitres": {
+    "gain": "Préparer avant que la file arrive",
+    "demonstration": "Quatre commandes à l'heure du déjeuner",
+    "situation": "Une commande notée sur un sac",
+    "moyen": "Du choix de l'heure au comptoir",
+    "conditions": "Quand le créneau annoncé ne tient pas",
+    "validation": "Qui ouvre et ferme les créneaux ?",
+    "questions": "Vos questions sur le retrait des commandes"
+  },
+  "forme": "organisation",
+  "role_ia": "L'IA range chaque commande dans son créneau, ferme le créneau plein, envoie la confirmation, puis le message « prête » après le signal de l'équipe.",
+  "demonstration": {
+    "entree": [
+      "Le 12 mars 2027 à 12 h 05. Limite : trois commandes par quart d'heure.",
+      "En ligne : Nadia, 2 formules, 12 h 15, déjà cochée ; Inès, 3 sandwichs, 12 h 15.",
+      "Au téléphone, saisie par l'équipe : Paul, 1 formule, 12 h 15.",
+      "En ligne : Hugo, 1 salade, 12 h 30."
+    ],
+    "traitement": [
+      "À trois commandes, le créneau n'est plus proposé.",
+      "Le message « prête » part quand l'équipe coche la commande."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : écran de préparation du 12 mars à 12 h 05",
+      "colonnes": ["Retrait", "Client", "Commande", "État"],
+      "lignes": [
+        ["12 h 15", "Nadia", "2 formules", "Prête"],
+        ["12 h 15", "Paul", "1 formule", "À préparer"],
+        ["12 h 15", "Inès", "3 sandwichs", "À préparer"],
+        ["12 h 30", "Hugo", "1 salade", "À préparer"]
+      ]
+    },
+    "lecture": "Le créneau de 12 h 15 est plein et n'est plus proposé. Nadia a reçu son message ; l'équipe prépare ensuite Paul et Inès, puis la salade de Hugo."
+  },
+  "prerequis": [
+    "Une carte à emporter courte, avec prix et quantités disponibles.",
+    "Un écran visible depuis le poste de préparation.",
+    "Une personne chargée de cocher chaque commande terminée.",
+    "Un numéro ou une adresse e-mail pour prévenir chaque client."
+  ],
+  "limites": [
+    "Une limite de trois commandes ignore leur taille : une grosse commande peut saturer le créneau.",
+    "Si l'équipe oublie de cocher, le client ne reçoit pas le message annonçant que c'est prêt.",
+    "Les clients servis sans commande restent à compter dans les quantités disponibles au comptoir."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment noter une commande reçue par téléphone ?",
+      "reponse": "Une commande reçue par téléphone est saisie par l'équipe sur le même écran que les commandes en ligne. Elle prend une place dans le créneau et apparaît dans la préparation. Répétez l'heure et le contenu au client avant de raccrocher, puis notez son nom."
+    },
+    {
+      "question": "Peut-on fermer la commande quand le service déborde ?",
+      "reponse": "Oui, l'équipe peut fermer un créneau ou réduire les quantités quand le service déborde. Les commandes déjà acceptées restent affichées et sont à honorer ou à décaler avec le client. Désignez la personne qui prend cette décision pendant le coup de feu, pour aller vite."
+    },
+    {
+      "question": "Faut-il faire payer la commande à l'avance ?",
+      "reponse": "Le paiement de la commande à l'avance reste votre choix : il limite les préparations jamais retirées, mais peut freiner certains habitués. Vous pouvez commencer sans, observer les commandes oubliées, puis décider. Prévoyez comment traiter une annulation et dites-le clairement sur la page de commande."
+    },
+    {
+      "question": "Que faire si un produit manque avant midi ?",
+      "reponse": "Un produit qui manque avant midi est retiré de la carte en ligne par l'équipe, dès le constat. Les clients qui l'ont déjà commandé sont à prévenir avec une solution de remplacement. L'écran montre quelles commandes le contiennent, ce qui évite de parcourir tous les bons."
+    },
+    {
+      "question": "Le client sans téléphone peut-il encore commander ?",
+      "reponse": "Oui, un client sans téléphone peut encore commander au comptoir pour plus tard dans la journée. L'équipe saisit son nom et son heure sur l'écran. Il ne reçoit pas de message : rappelez-lui l'heure de retrait avant son départ, et gardez sa commande prête au comptoir."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois des quatre commandes fictives de midi ; celle de Nadia, prête, est mise en couleur.",
+    "legende": "Données fictives : la commande prête se distingue des autres.",
+    "lignes": [
+      ["Nadia", "Prête"],
+      ["Paul", "À préparer"],
+      ["Hugo", "À préparer"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Le retrait à heure choisie aux heures de pointe",
+    "resume_court": "Le client commande et choisit son heure de retrait ; l'équipe voit sur un écran ce qu'il faut préparer et pour quand.",
+    "ligne_des_comptes": "Chiffre d'affaires",
+    "ce_que_ca_change": "À midi, l'équipe prépare selon les heures annoncées, et le client qui a commandé sait quand venir chercher son repas.",
+    "situation_depart": "À 12 h 10, la file atteint la porte et le téléphone sonne : « Deux formules pour 12 h 30. » La vendeuse le note sur un sac en papier. À 12 h 30, découragé par la file, le client repart.",
+    "moyen": "Le client choisit ses produits et un créneau encore ouvert. Une confirmation lui est envoyée. La commande s'affiche à son heure sur l'écran de préparation. Une fois que l'équipe l'a cochée, un message invite le client à la retirer.",
+    "etapes": [
+      "Vous fixez les créneaux, les quantités et le paiement",
+      "La commande et l'écran sont installés avec vous",
+      "Le client choisit son heure de retrait",
+      "L'équipe prépare, coche et remet"
+    ],
+    "validation_humaine": "L'équipe fixe les créneaux, les quantités disponibles et les exceptions, et peut fermer un créneau à tout moment.",
+    "formation_associee": "Votre équipe apprend à régler les créneaux et à suivre l'écran."
+  },
+  "a_verifier_droit": null
+}

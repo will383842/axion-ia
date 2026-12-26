@@ -1,0 +1,110 @@
+{
+  "id": "SP-16",
+  "requete_principale": "révisions de loyer d'un parc",
+  "titre_question": "Comment calculer les révisions de loyer d'un parc avec l'IA ?",
+  "meta_description": "Préparer les révisions de loyer d'un parc avec l'IA : dates, indices notés, charges et courriers à relire. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut préparer les révisions de loyer d'un parc : dates suivies, loyers proposés, décomptes de charges et projets de courriers. Axion-IA.com met en place cette préparation avec les TPE et les PME ; vous vérifiez chaque bail et envoyez les courriers.",
+  "definition": "Les révisions de loyer d'un parc sont les mises à jour de prix que prévoient les baux gérés, chacun avec sa date, sa formule et son indice.",
+  "intertitres": {
+    "gain": "Préparer chaque échéance avant qu'elle passe",
+    "demonstration": "Trois locaux, un indice qui manque",
+    "situation": "Des dates éparpillées dans les baux",
+    "moyen": "Du bail au projet de courrier",
+    "conditions": "Les baux qui demandent une lecture",
+    "validation": "Qui envoie les courriers aux locataires ?",
+    "questions": "Vos questions sur les loyers et charges"
+  },
+  "forme": "chiffres",
+  "role_ia": "L'IA relève les dates et indices notés, calcule les montants proposés et prépare courriers et décomptes, sans rien envoyer.",
+  "demonstration": {
+    "entree": [
+      "Loyers mensuels HT, révisables en mars : Acacia 800 €, Bleuets 1 500 €, Cèdre 950 €.",
+      "Indices fictifs, ancien puis nouveau : Acacia 100 et 103, Bleuets 100 et 102, Cèdre 100 et absent.",
+      "Charges de l'année HT, versées puis dépensées : Acacia 600 et 660 €.",
+      "Bleuets 900 et 840 € ; Cèdre 480 et 480 €."
+    ],
+    "traitement": [
+      "Formule de ces baux fictifs : loyer × nouvel indice ÷ ancien.",
+      "Solde de charges = dépenses − sommes versées.",
+      "Indice absent : aucun loyer calculé."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : préparation de mars pour trois locaux loués",
+      "colonnes": ["Local", "Loyer actuel HT", "Loyer proposé HT", "Solde charges HT", "État"],
+      "lignes": [
+        ["Acacia", "800 €", "824 €", "60 € à demander", "À relire"],
+        ["Bleuets", "1 500 €", "1 530 €", "60 € à rendre", "À relire"],
+        ["Cèdre", "950 €", "Non calculé", "0 €", "Indice à trouver"]
+      ]
+    },
+    "lecture": "Acacia passerait à 824 € HT et Bleuets à 1 530 € HT, sous réserve de votre relecture. Les trois décomptes de charges sont calculés. Pour Cèdre, l'indice manquant bloque encore le calcul du loyer proposé."
+  },
+  "prerequis": [
+    "Les baux disponibles en fichier, avec leurs avenants s'il y en a.",
+    "La liste des loyers actuels et des sommes versées pour charges.",
+    "Les dépenses de l'année rattachées à chaque local ou immeuble."
+  ],
+  "limites": [
+    "Un bail ambigu ou modifié à la main peut conduire à reprendre une mauvaise date ou formule.",
+    "Des dépenses rattachées au mauvais immeuble faussent le décompte, même quand l'addition est juste.",
+    "La préparation ne tranche aucune question de droit : votre conseil habituel reste la bonne adresse."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment l'IA sait-elle quel indice utiliser ?",
+      "reponse": "L'IA reprend l'indice écrit dans le bail et le montre à côté du calcul pour que vous le vérifiiez. Quand le texte est peu lisible ou que deux indices apparaissent, la ligne reste à compléter. Vous ouvrez alors le bail, notez le bon indice et relancez le calcul."
+    },
+    {
+      "question": "Que se passe-t-il quand un indice n'est pas encore connu ?",
+      "reponse": "Un indice encore inconnu laisse le loyer sans proposition, avec la mention de ce qui manque. Aucun chiffre n'est estimé à sa place. Vous notez la valeur quand vous l'avez trouvée à sa source, puis le calcul et le projet de courrier sont préparés et vous les relisez."
+    },
+    {
+      "question": "Comment rendre un décompte de charges lisible pour le locataire ?",
+      "reponse": "Un décompte de charges se lit mieux avec trois montants en évidence : ce qui a été versé, ce qui a été dépensé et la différence. Ajoutez le détail par poste en dessous, avec des intitulés courants. Une phrase dit si le solde est à demander ou à rendre."
+    },
+    {
+      "question": "Peut-on préparer les courriers de plusieurs immeubles d'un coup ?",
+      "reponse": "Les courriers de plusieurs immeubles peuvent être préparés en une fois, à partir d'un même modèle et des montants de chaque bail. Relisez-les ensuite un par un, surtout les noms, les adresses et les dates. Les lignes incomplètes sont mises à part au lieu de produire un courrier."
+    },
+    {
+      "question": "Faut-il saisir tous les baux avant de commencer ?",
+      "reponse": "Les baux peuvent être repris petit à petit, en commençant par ceux dont la date de révision approche. Pour chacun, vérifiez une fois la date, la formule et l'indice repris. Les autres suivent ensuite ; tant qu'un bail n'est pas saisi, suivez-le comme vous le faites aujourd'hui."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Préparation fictive de loyers pour trois locaux ; le local Cèdre, sans indice, est mis en couleur.",
+    "legende": "Données fictives : un loyer attend son indice.",
+    "lignes": [
+      ["Acacia", "824 € HT"],
+      ["Bleuets", "1 530 € HT"],
+      ["Cèdre", "Indice à trouver"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Révisions de loyer et charges préparées pour tous vos baux",
+    "resume_court": "Chaque bail est suivi à sa date, et les loyers proposés, décomptes et courriers sont préparés pour votre relecture.",
+    "ce_que_ca_change": "Vous voyez les échéances qui approchent et les informations manquantes, puis vous relisez des calculs posés au lieu de les reconstruire.",
+    "ligne_des_comptes": "Chiffre d'affaires, trésorerie",
+    "situation_depart": "Chaque bail géré a sa date, sa formule et son indice. Le gestionnaire les cherche entre deux longs appels, puis attaque le décompte des charges. Une échéance passe alors, et le loyer reste inchangé sans que personne l'ait décidé.",
+    "moyen": "Les baux sont d'abord lus un à un, puis vérifiés par vous. À l'approche de chaque date, l'IA prépare le calcul, le décompte des charges et le courrier, avec les valeurs utilisées affichées.",
+    "etapes": [
+      "Vous réunissez les baux et les montants",
+      "Le suivi des dates est réglé avec vous",
+      "Le gestionnaire contrôle chaque calcul proposé",
+      "Il envoie les courriers après sa relecture"
+    ],
+    "validation_humaine": "Le gestionnaire vérifie chaque calcul et chaque décompte, puis envoie lui-même les courriers.",
+    "formation_associee": "Votre équipe apprend à relire une révision de loyer proposée."
+  },
+  "a_verifier_droit": null
+}

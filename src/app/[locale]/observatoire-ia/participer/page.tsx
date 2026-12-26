@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { NOM_ENTITE_JSONLD } from "@/lib/brand";
 import { setRequestLocale, getTranslations } from "next-intl/server";
 import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
@@ -126,7 +127,7 @@ export default async function ParticiperPage({ params }: Props) {
     about: {
       "@type": "Organization",
       "@id": `${SITE_URL}/#organization`,
-      name: "Axion-IA",
+      name: NOM_ENTITE_JSONLD,
       url: SITE_URL,
     },
   });

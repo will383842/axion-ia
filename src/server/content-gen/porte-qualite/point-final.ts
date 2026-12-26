@@ -29,6 +29,7 @@ import {
 } from "./observation";
 import { evaluerPorte } from "./porte";
 import { evaluerB01, evaluerB03 } from "./criteres/doctrine";
+import { sujetDejaCouvert } from "./criteres/intention";
 import type { ContenuPorte, ContextePorte, Source, VerdictPorte } from "./types";
 
 export const DRAPEAU_POINT_FINAL = "CONTENT_PORTE_QUALITE";
@@ -144,6 +145,22 @@ export interface DepsPointFinal {
         readonly compterPublies: () => Promise<number>;
       }
     | undefined;
+  /**
+   * AUD-L6-SUITES-DOUBLON : contrôle de doublon de sujet rejoué quand la comparaison par le sens
+   * n'a pas pu tourner (aucun appel payant). Rend le doublon trouvé, `null` s'il n'y en a pas, et
+   * LÈVE s'il ne peut pas répondre. Absent = pas de rejeu, l'article est retenu.
+   */
+  readonly rejouerDoublon?:
+    | ((entree: {
+        readonly jobId: string;
+        readonly titre: string;
+        readonly sortie: unknown;
+      }) => Promise<{ readonly detail: string } | null>)
+    | undefined;
+  /** Alerte (au plus une par jour, géré par l'appelé) quand le rejeu échoue aussi. */
+  readonly alerterDoublonEnPanne?: (() => Promise<void>) | undefined;
+  /** Alerte (au plus une par jour) quand la comparaison par le sens est en panne et que le rejeu répond. */
+  readonly alerterComparaisonSensEnPanne?: (() => Promise<void>) | undefined;
 }
 
 const estTableAbsente = (e: unknown): boolean =>
@@ -293,6 +310,75 @@ export async function appliquerPointFinal(
           "publication sans relecture humaine refusée, le contenu attend une relecture humaine.",
         verdict,
       };
+    }
+    // AUD-L6 (P0-4, P0-5) : sans relecture humaine, l'article attend une personne (jamais abandonné)
+    // si le contrôle de doublon par le sens n'a pas tourné et que le rejeu sur les titres ne répond
+    // pas non plus (ou trouve un doublon), ou si le sujet est déjà couvert. La
+    // décision unique reste inchangée : la publication à la main passe toujours.
+    if (passe && validePar === "") {
+      if (verdict.criteres.find((c) => c.id === "B06")?.statut !== "ok") {
+        const cause = verdict.criteres.find((c) => c.id === "B06")?.raison ?? "non évalué";
+        // Rejeu seulement si la comparaison n'a PAS tourné (source absente ou indisponible). Des
+        // voisins lus mais illisibles restent retenus : l'un d'eux peut être un vrai doublon.
+        const nonTournee =
+          !contexte.voisinsSemantiques || contexte.voisinsSemantiques.etat === "indisponible";
+        let rejeu: { readonly detail: string } | null | "echec" = "echec";
+        if (nonTournee && deps.rejouerDoublon) {
+          try {
+            rejeu = await deps.rejouerDoublon({
+              jobId: entree.jobId,
+              titre: contenu.titre,
+              sortie: entree.sortie,
+            });
+          } catch {
+            deps.journal("porte_point_final_doublon_rejeu_erreur", { jobId: entree.jobId });
+            try {
+              await deps.alerterDoublonEnPanne?.();
+            } catch {
+              // L'alerte ne change jamais la décision.
+            }
+          }
+        }
+        if (nonTournee && rejeu !== "echec") {
+          try {
+            await deps.alerterComparaisonSensEnPanne?.();
+          } catch {
+            // L'alerte ne change jamais la décision.
+          }
+        }
+        if (rejeu === "echec") {
+          return {
+            action: "retenir",
+            code: "porte_doublon_non_controle",
+            raison:
+              `Contrôle de ressemblance par le sens non effectué (${cause}) : ` +
+              "publication sans relecture humaine refusée, le contenu attend une relecture humaine.",
+            verdict,
+          };
+        }
+        if (rejeu) {
+          return {
+            action: "retenir",
+            code: "porte_doublon_sujet",
+            raison:
+              `Doublon de sujet (${rejeu.detail}) : ` +
+              "publication sans relecture humaine refusée, le contenu attend une relecture humaine.",
+            verdict,
+          };
+        }
+        deps.journal("porte_point_final_doublon_rejoue", { jobId: entree.jobId });
+      }
+      if (sujetDejaCouvert(contexte)) {
+        const cause = verdict.criteres.find((c) => c.id === "B05")?.raison ?? "B05";
+        return {
+          action: "retenir",
+          code: "porte_sujet_deja_couvert",
+          raison:
+            `Sujet déjà couvert (${cause}) : ` +
+            "publication sans relecture humaine refusée, le contenu attend une relecture humaine.",
+          verdict,
+        };
+      }
     }
     if (passe) {
       if (decision.notesForme.length > 0) {

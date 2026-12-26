@@ -1,0 +1,108 @@
+{
+  "id": "MC-03",
+  "requete_principale": "pièces en stock entre garages",
+  "titre_question": "Comment voir les pièces en stock entre garages avec l'IA ?",
+  "meta_description": "Voir les pièces en stock entre garages avec l'IA, avant de commander : transfert, rayon ou achat groupé. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut montrer les pièces en stock entre garages d'une même entreprise avant chaque commande et indiquer les achats à regrouper. Axion-IA.com met en place ce stock commun ; les chefs d'atelier confirment pièce et transfert, le gérant décide des accords fournisseurs.",
+  "definition": "Partager les pièces en stock entre garages, c'est permettre à chaque atelier de voir, avant d'acheter, ce que les autres sites ont déjà en rayon et peuvent céder.",
+  "intertitres": {
+    "gain": "Regarder chez vous avant d'acheter",
+    "demonstration": "Trois besoins, trois réponses différentes",
+    "situation": "La même pièce, à vingt minutes",
+    "moyen": "Des factures au stock commun",
+    "conditions": "Une référence ne suffit pas toujours",
+    "validation": "Qui confirme le transfert ?",
+    "questions": "Vos questions sur le stock partagé"
+  },
+  "forme": "controle",
+  "role_ia": "L'IA tient le stock commun d'après factures et ordres de réparation, puis compare chaque besoin avec les rayons des deux ateliers.",
+  "demonstration": {
+    "entree": [
+      "Lundi 8 mars. Atelier Nord : besoin d'un alternateur A12, d'un kit de freins F40 et d'un filtre H7.",
+      "Rayon Nord : cinq filtres H7, aucun alternateur ni kit.",
+      "Rayon Sud : un alternateur A12 depuis le 12 octobre, aucun kit F40.",
+      "Atelier Sud : un kit de freins F40 à commander."
+    ],
+    "traitement": [
+      "Pièce sur place : la prendre.",
+      "Pièce sur l'autre site : proposer le transfert.",
+      "Pièce absente : regrouper les commandes."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : besoins comparés au stock des deux garages",
+      "colonnes": ["Pièce", "Besoin initial", "Stock trouvé", "Proposition"],
+      "lignes": [
+        ["Alternateur A12", "1 au Nord", "1 au Sud", "Transfert à confirmer"],
+        ["Kit de freins F40", "1 au Nord, 1 au Sud", "aucun", "Commande groupée de 2"],
+        ["Filtre H7", "1 au Nord", "5 au Nord", "Prendre en rayon"]
+      ]
+    },
+    "lecture": "L'alternateur attend au Sud depuis le 12 octobre : le transfert peut éviter un nouvel achat. Les deux kits peuvent partir en une commande, le filtre vient du rayon."
+  },
+  "prerequis": [
+    "Des références saisies de la même façon dans les deux ateliers.",
+    "Les factures des fournisseurs transmises dès la réception des pièces.",
+    "Des ordres de réparation qui indiquent les pièces réellement posées."
+  ],
+  "limites": [
+    "Une pièce posée sans être notée reste affichée en rayon alors qu'elle n'y est plus.",
+    "Deux références proches peuvent désigner des pièces non interchangeables : le chef d'atelier doit vérifier le véhicule.",
+    "Si le transfert entre les sites arrive trop tard, une livraison directe peut rester préférable."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment savoir si la pièce signalée convient au véhicule ?",
+      "reponse": "Seul le chef d'atelier peut dire si la pièce signalée convient, en vérifiant la référence et le véhicule concerné. L'outil rapproche les références enregistrées, sans examiner la pièce. Regardez aussi son état, surtout si elle attend sur l'étagère depuis longtemps ou revient d'un montage annulé."
+    },
+    {
+      "question": "Qui peut refuser le transfert d'une pièce ?",
+      "reponse": "Le chef de l'atelier qui détient la pièce peut refuser le transfert, par exemple s'il la réserve à un client attendu. La demande reste alors à traiter par une commande. Notez la réservation dans le stock commun, pour que l'autre site ne la sollicite plus."
+    },
+    {
+      "question": "Faut-il inventorier les deux ateliers avant de démarrer ?",
+      "reponse": "Un inventaire complet des deux ateliers n'est pas indispensable pour démarrer un stock partagé. Comptez d'abord les pièces coûteuses et celles qui attendent depuis longtemps. Les factures et les ordres de réparation complètent ensuite le stock. Tant qu'une famille n'est pas comptée, vérifiez en rayon avant de commander."
+    },
+    {
+      "question": "Que se passe-t-il si le stock affiché est faux ?",
+      "reponse": "Un stock affiché faux peut provoquer un trajet pour rien ou masquer une pièce disponible. Demandez une confirmation avant tout déplacement, avec une photo de l'étiquette si besoin. Corrigez ensuite la quantité et cherchez l'oubli : réception non saisie, pose non notée ou retour fournisseur."
+    },
+    {
+      "question": "Les achats groupés obligent-ils à attendre l'autre atelier ?",
+      "reponse": "Non, les achats groupés restent une proposition : un atelier pressé peut commander seul. Le regroupement sert quand les délais des deux besoins sont compatibles. Le gérant décide des accords avec les fournisseurs, et chaque chef d'atelier signale les réparations qui ne peuvent pas attendre."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre public retenu : aucune donnée générale n'explique les achats répétés entre deux ateliers précis.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois pièces fictives : alternateur à transférer, en couleur, freins à commander, filtre en rayon.",
+    "legende": "Données fictives : l'alternateur est déjà dans l'autre atelier.",
+    "lignes": [
+      ["Alternateur", "Transfert"],
+      ["Freins", "Commande : 2"],
+      ["Filtre", "En rayon"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Deux ateliers, un seul stock à consulter avant d'acheter",
+    "resume_court": "Avant chaque commande, la pièce déjà en rayon dans un des deux ateliers est signalée.",
+    "ce_que_ca_change": "Vous savez avant d'acheter si la pièce attend dans un de vos ateliers. Vous choisissez entre la prendre, la déplacer ou la commander avec l'autre site.",
+    "situation_depart": "Vous tenez deux garages à vingt minutes l'un de l'autre. Lundi, le premier commande un alternateur en livraison express. La même pièce attend depuis l'automne au second, et la voiture du client reste une journée de plus sur le pont.",
+    "moyen": "Les factures des fournisseurs ajoutent les pièces au stock commun, les ordres de réparation les retirent. Chaque besoin y est comparé avant l'achat, pour signaler la pièce en rayon ou les commandes à regrouper.",
+    "etapes": [
+      "Vous choisissez les familles de pièces à suivre",
+      "Le stock commun est mis en place avec vos ateliers",
+      "Chaque chef d'atelier confirme la pièce et le transfert",
+      "Vous décidez des accords avec les fournisseurs de pièces"
+    ],
+    "validation_humaine": "Les chefs d'atelier confirment pièce et transfert ; le gérant décide des accords fournisseurs.",
+    "formation_associee": "Votre équipe apprend à partager un stock entre deux ateliers."
+  }
+}

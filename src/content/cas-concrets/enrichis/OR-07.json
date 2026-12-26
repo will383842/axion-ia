@@ -1,0 +1,110 @@
+{
+  "id": "OR-07",
+  "requete_principale": "dossier d'assemblée d'association",
+  "titre_question": "Comment réunir le dossier d'assemblée d'association avec l'IA ?",
+  "meta_description": "Préparer un dossier d'assemblée d'association avec l'IA : pièces et versions réunies, liste des décisions suivie. Exemple sur données fictives.",
+  "reponse_directe": "L'IA peut aider à préparer un dossier d'assemblée d'association : elle réunit les pièces reçues, repère les versions différentes et tient la liste des décisions. Axion-IA.com met en place ce dossier ; le secrétaire rédige et envoie lui-même la convocation aux membres.",
+  "definition": "Un dossier d'assemblée d'association rassemble au même endroit l'ordre du jour, les rapports, les comptes et les autres pièces utiles à la réunion et à sa suite.",
+  "intertitres": {
+    "gain": "Une seule version de chaque pièce",
+    "demonstration": "Quatre pièces, une version à trancher",
+    "situation": "Des rapports éparpillés dans les e-mails",
+    "moyen": "Du dépôt des pièces aux décisions",
+    "conditions": "Les pièces qui arrivent trop tard",
+    "validation": "Qui corrige le compte rendu ?",
+    "questions": "Vos questions sur la préparation de la réunion"
+  },
+  "forme": "document",
+  "role_ia": "L'IA classe les pièces reçues, signale les versions concurrentes et propose depuis les notes un projet de compte rendu.",
+  "demonstration": {
+    "entree": [
+      "Ordre du jour reçu le 3 novembre.",
+      "Rapport d'activité : une version du 5 novembre et une du 9 novembre.",
+      "Comptes reçus du trésorier le 10 novembre. Budget prévu : pas encore reçu."
+    ],
+    "traitement": [
+      "Une pièce a une seule version retenue.",
+      "Deux versions différentes sont signalées au secrétaire.",
+      "Une pièce attendue et absente reste visible."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : dossier de réunion au 10 novembre",
+      "colonnes": ["Pièce", "Version la plus récente", "État"],
+      "lignes": [
+        ["Ordre du jour", "3 novembre", "Versée"],
+        ["Rapport d'activité", "9 novembre", "À choisir"],
+        ["Comptes", "10 novembre", "Versée"],
+        ["Budget prévu", "Aucune", "Attendue"]
+      ]
+    },
+    "lecture": "Le secrétaire choisit la version du rapport et relance le trésorier pour le budget. Il rédige et envoie lui-même la convocation. Après la séance, les décisions notées rejoindront le même dossier."
+  },
+  "prerequis": [
+    "Un espace commun où déposer les pièces de la réunion.",
+    "Une personne désignée pour trancher entre deux versions.",
+    "Des notes prises pendant la séance, même courtes."
+  ],
+  "limites": [
+    "Une pièce envoyée hors de l'espace commun n'entre pas dans le dossier et peut être oubliée.",
+    "Des notes de séance trop brèves donnent un projet de compte rendu pauvre, à reprendre largement.",
+    "Le classement ne juge pas le contenu des rapports : leurs chiffres restent à relire."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment repérer la bonne version d'un rapport de réunion ?",
+      "reponse": "La bonne version d'un rapport se repère à sa date, à son auteur et aux différences signalées avec la précédente. Quand deux fichiers se contredisent, le secrétaire choisit. La version retenue reste dans le dossier, l'ancienne est mise à part pour éviter de l'envoyer par mégarde."
+    },
+    {
+      "question": "Le compte rendu de la séance est-il rédigé sans nous ?",
+      "reponse": "Le compte rendu de la séance n'est pas rédigé sans vous : un projet est tiré des notes prises pendant la réunion. Le président et le secrétaire le corrigent, ajoutent les nuances et retirent ce qui est mal compris. Des notes claires réduisent beaucoup ce travail."
+    },
+    {
+      "question": "Le dossier d'assemblée sert-il aussi au conseil d'administration ?",
+      "reponse": "Le principe du dossier d'assemblée sert aussi au conseil d'administration : ordre du jour, pièces à jour, puis liste des décisions avec une personne et une date. Gardez un dossier par réunion. Avant la séance suivante, on relit les actions ouvertes pour savoir lesquelles restent à mener."
+    },
+    {
+      "question": "Que mettre dans la liste des décisions après la réunion ?",
+      "reponse": "La liste des décisions indique, pour chacune, l'action à mener, la personne qui s'en charge et la date visée. Une phrase suffit par ligne. Écrivez un verbe clair, comme « réserver la salle » ou « chiffrer les travaux », plutôt qu'un simple titre de sujet."
+    },
+    {
+      "question": "Les membres de l'équipe doivent-ils changer leurs habitudes ?",
+      "reponse": "Les membres de l'équipe gardent leurs outils pour écrire les rapports, mais déposent la pièce dans l'espace commun. C'est le principal changement. Un nom de fichier convenu, avec le sujet et la date, aide à reconnaître les documents sans les ouvrir un par un."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois pièces fictives sur quatre ; le rapport d'activité, à choisir, est mis en couleur.",
+    "legende": "Données fictives : deux versions d'un rapport demandent un choix.",
+    "lignes": [
+      ["Ordre du jour", "Versé"],
+      ["Rapport", "À choisir"],
+      ["Budget prévu", "Attendu"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les pièces de la réunion réunies et les décisions suivies",
+    "resume_court": "Pièces, versions et décisions sont tenues dans un dossier unique pour l'assemblée et le conseil d'administration.",
+    "ce_que_ca_change": "L'équipe cherche moins la dernière version d'un rapport, et chaque décision notée après la réunion garde une personne et une date.",
+    "ligne_des_comptes": "Charges de personnel",
+    "situation_depart": "Avant chaque assemblée, les rapports et les comptes circulent par e-mail en plusieurs versions. Personne ne sait laquelle est la dernière. Les derniers jours deviennent une course, et après la réunion les décisions restent dans des carnets.",
+    "moyen": "Les pièces déposées sont réunies dans un dossier unique, avec leur version. Après la séance, les notes donnent un projet de compte rendu et une liste de décisions avec personnes et dates.",
+    "etapes": [
+      "Le secrétaire ouvre le dossier de réunion",
+      "L'équipe y dépose les pièces à jour",
+      "Le secrétaire rédige et envoie la convocation",
+      "Le compte rendu est corrigé puis suivi"
+    ],
+    "validation_humaine": "Le président et le secrétaire corrigent le projet de compte rendu tiré des notes.",
+    "formation_associee": "Votre équipe apprend à tenir un dossier de réunion et ses versions."
+  },
+  "a_verifier_droit": null
+}

@@ -14,9 +14,10 @@
  *      Q13 Manon est le seul gate humain, le reste avance sans demande)
  *   3. Step 2 : Per-section LLM calls séquentiels — chaque section génère
  *      son texte (~250-450 mots) à partir du brief + contexte KB partagé
- *   4. Assembly : concatène body avec marqueurs `## Étape N : Title`
- *      (compatibles avec `parseStepsFromBody` du loader /fr/guides/[slug]
- *      Batch 3.A — déclenche JSON-LD HowTo automatiquement)
+ *   4. Assembly : un `<h2 id="etape-N">Étape N : Title</h2>` par section. Cette
+ *      forme HTML n'est PAS reconnue par `parseStepsFromBody` du loader
+ *      /fr/guides/[slug] : aucun JSON-LD HowTo n'en découle. Avec
+ *      `CONTENU_GUIDES_H1_V1=true`, chaque `<h2>` porte aussi un marqueur d'étape.
  *   5. Quality checks identiques (doctrine + readability + SEO + intent)
  *   6. Coûts cumulés step 1 + N×step 2 (typically 8-12 LLM calls = 8-12×
  *      coût d'un blog standard)
@@ -50,12 +51,14 @@ import {
 import { computeSeoScore } from "../quality/seo-score";
 import { checkDoctrine } from "../quality/doctrine-check";
 import { sanitizeContentGenHtmlSansH1 } from "../shared/html-sanitizer";
+import { guidesH1V1Allume, MARQUEUR_ETAPE_GUIDE } from "../shared/guides-h1-v1";
 import { parseLlmJson } from "../shared/parse-llm-json";
 import { escapeLlmInput, escapeSlugInput } from "../shared/prompt-input-escape";
 import { regleTitreActuel } from "./consigne-passe";
 import type { Generator, GeneratorBaseInput, GeneratorOutput } from "./types";
 import { ECONOMIC_DATA_BY_SLUG } from "@/content/villes/economic-data";
 import { injectBrandVoice } from "../brand/brand-voice";
+import { avecConsignesLecteur } from "./consignes-lecteur";
 import {
   REGLE_TITRES_PROMPT,
   consigneCorrectionTitres,
@@ -65,6 +68,7 @@ import { consigneAngle } from "../brand/positionnement";
 import { appliquerEchecsSections } from "./echecs-sections";
 import { REGLE_CHIFFRES_SOURCES, sectionChiffresVerifies } from "../kb/chiffres-verifies";
 import { pickInternalExpert, buildExpertQuote } from "../brand/expert-bank";
+import { CONSIGNE_AVIS, CONSIGNE_FAQ_VALIDE, CONSIGNE_POINT_CLE } from "../brand/consigne-briques";
 import { getGlossaryContext } from "../brand/glossary-context";
 import { blocFichesGuide } from "./branchement-guide";
 import { avecConsigneContenuUtile, consigneContenuUtile } from "../brand/consigne-contenu-utile";
@@ -77,8 +81,8 @@ const QUALITY_THRESHOLD = 60;
 
 const SYSTEM_PROMPT_OUTLINE = injectBrandVoice(
   `Tu rédiges pour Axion-IA.com (article signé Williams Jullin ; aucun prénom de persona dans le texte).
-Cabinet IA opérationnel français. Doctrine v2.5 stricte :
-- Axion-IA-centric ≥ 95 % (méthodologie + exemples chiffrés présentés comme des simulations + tarifs SSOT)
+Axion-IA.com transforme l'entreprise ; l'IA est le moyen. Doctrine v2.5 stricte :
+- Exemples chiffrés présentés comme des simulations ; tarifs SSOT uniquement
 - SIREN : [SIREN à compléter] · FR uniquement
 
 Mission STEP 1 : tu produis UNIQUEMENT le PLAN (outline) d'un guide pilier
@@ -88,8 +92,9 @@ courts (1-2 phrases par section).
 Cible : 8-15 sections (idéalement 10-12). Chaque section couvre un sous-thème
 distinct, avec progression logique débutant→intermédiaire→avancé.
 
-- "keyTakeaway": 1 à 2 phrases = LE point clé à retenir (synthèse autonome, citable telle quelle par une IA).
-- "expertTake": 1 à 2 phrases = prise de position d'expert (perspective/insight concret), SANS statistique inventée, signée par l'expert nommé dans le prompt utilisateur.
+- ${CONSIGNE_POINT_CLE}
+- ${CONSIGNE_AVIS}
+- ${CONSIGNE_FAQ_VALIDE}
 
 ${REGLE_TITRES_PROMPT}
 
@@ -104,7 +109,7 @@ Output STRICT JSON (zéro prose hors JSON) :
     {"position": 1, "title": "string", "brief": "1-2 phrases résumé"}
   ],
   "tags": ["..."],
-  "faq": [{"q": "...", "a": "..."}],
+  "faq": [{"q": "...", "a": "..."}] (OBLIGATOIREMENT 6 à 8 questions-réponses, réponses de 40 à 60 mots),
   "keyTakeaway": "...",
   "expertTake": "..."
 }`,
@@ -113,7 +118,7 @@ Output STRICT JSON (zéro prose hors JSON) :
 
 const SYSTEM_PROMPT_SECTION = injectBrandVoice(
   `Tu rédiges pour Axion-IA.com (article signé Williams Jullin ; aucun prénom de persona dans le texte).
-Doctrine v2.5 stricte (FR · Axion-IA-centric ≥ 95 %).
+Doctrine v2.5 stricte (FR).
 
 Mission STEP 2 : tu rédiges UNE seule section d'un guide pilier (la section
 demandée par l'utilisateur). Texte 250-450 mots, ton expert-accessible, sans
@@ -238,7 +243,7 @@ Consigne : ancrer le contenu sur ces réalités locales pour différencier de pa
 
     // ─── STEP 1 : Outline ─────────────────────────────────────────────────
     const lastPromptHash = hashPrompt(
-      SYSTEM_PROMPT_OUTLINE +
+      avecConsignesLecteur(SYSTEM_PROMPT_OUTLINE) +
         getIntentPromptAddendum(input.targetSearchIntent) +
         (input.primaryKeyword ?? "IA en entreprise") +
         (input.anchorVilleSlug ?? ""),
@@ -268,7 +273,7 @@ ${kbContext}
 ${externalLinksCtx.markdownSection}${localEconomicContext}${improvementSection}
 ${glossaryContext ? `\n${glossaryContext}` : ""}
 ## Avis d'expert
-"expertTake" = une prise de position de ${expert.name} (${expert.title}) : perspective d'expert concise et utile sur le sujet, sans chiffre inventé.
+${CONSIGNE_AVIS}
 ${consigneAngle(input.jobId)}
 ${sectionChiffresVerifies()}${consigneContenuUtile("plan")}${blocFichesGuide(input)}
 
@@ -279,9 +284,11 @@ Rappel : 8-15 sections, output JSON strict (cf. system prompt) incluant keyTakea
       contentType: "guide_pilier",
       role: "text",
       blogClaudeRole: "ecriture",
-      systemPrompt: avecConsigneContenuUtile(
-        SYSTEM_PROMPT_OUTLINE + getIntentPromptAddendum(input.targetSearchIntent),
-        "plan",
+      systemPrompt: avecConsignesLecteur(
+        avecConsigneContenuUtile(
+          SYSTEM_PROMPT_OUTLINE + getIntentPromptAddendum(input.targetSearchIntent),
+          "plan",
+        ),
       ),
       userPrompt: outlineUserPrompt,
       maxTokens: maxTokensChemin("guide_pilier", 2048, 6_000),
@@ -313,9 +320,11 @@ Rappel : 8-15 sections, output JSON strict (cf. system prompt) incluant keyTakea
           contentType: "guide_pilier",
           role: "text",
           blogClaudeRole: "ecriture",
-          systemPrompt: avecConsigneContenuUtile(
-            SYSTEM_PROMPT_OUTLINE + getIntentPromptAddendum(input.targetSearchIntent),
-            "plan",
+          systemPrompt: avecConsignesLecteur(
+            avecConsigneContenuUtile(
+              SYSTEM_PROMPT_OUTLINE + getIntentPromptAddendum(input.targetSearchIntent),
+              "plan",
+            ),
           ),
           userPrompt: `${outlineUserPrompt}${consigneCorrectionTitres(defautsTitres)}`,
           maxTokens: maxTokensChemin("guide_pilier", 2048, 6_000),
@@ -369,7 +378,9 @@ ${consigneContenuUtile("section")}`;
           contentType: "guide_pilier",
           role: "text",
           blogClaudeRole: "ecriture",
-          systemPrompt: avecConsigneContenuUtile(SYSTEM_PROMPT_SECTION, "section"),
+          systemPrompt: avecConsignesLecteur(
+            avecConsigneContenuUtile(SYSTEM_PROMPT_SECTION, "section"),
+          ),
           userPrompt: sectionUserPrompt,
           maxTokens: maxTokensChemin("guide_pilier", 900, 2_300),
           temperature: 0.7,
@@ -391,12 +402,13 @@ ${consigneContenuUtile("section")}`;
     }
 
     // ─── Assembly ────────────────────────────────────────────────────────
-    // Marqueurs `## Étape N : Title` reconnus par parseStepsFromBody du loader
-    // /fr/guides/[slug] (Batch 3.A) → déclenche JSON-LD HowTo automatique.
+    // Un <h2> « Étape N : Title » par section. parseStepsFromBody ne reconnaît pas cette forme HTML ;
+    // le marqueur (interrupteur allumé) désigne les étapes sans changer l'affichage.
+    const marqueur = guidesH1V1Allume() ? ` ${MARQUEUR_ETAPE_GUIDE}` : "";
     const assembledBody = sections
       .map((s, idx) => {
         const html = sectionBodies[idx] ?? PLACEHOLDER_SECTION_HTML;
-        return `<h2 id="etape-${s.position}">Étape ${s.position} : ${s.title}</h2>\n${html}`;
+        return `<h2 id="etape-${s.position}"${marqueur}>Étape ${s.position} : ${s.title}</h2>\n${html}`;
       })
       .join("\n\n");
 

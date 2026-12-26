@@ -45,7 +45,7 @@ function MemeEquipe() {
   );
 }
 
-export function GabaritEquipe({ cas, proches, dates, enrichi }: DonneesPageCas) {
+export function GabaritEquipe({ cas, proches, dates, enrichi, situation }: DonneesPageCas) {
   // La démonstration suit le gain ; pour un échange ou un contrôle, le problème vécu passe avant (modèle § 4).
   const apres = demonstrationApresSituation(enrichi);
   const demo = <BlocDemonstration cas={cas} enrichi={enrichi} fond="sable" />;
@@ -71,7 +71,7 @@ export function GabaritEquipe({ cas, proches, dates, enrichi }: DonneesPageCas) 
       <BlocMain cas={cas} enrichi={enrichi} fond="peche" />
       <BlocPourQui cas={cas} enrichi={enrichi} />
       <BlocQuestions cas={cas} enrichi={enrichi} fond="sable" />
-      <BlocProches cas={cas} enrichi={enrichi} proches={proches} />
+      <BlocProches situation={situation} cas={cas} enrichi={enrichi} proches={proches} />
       <BlocAppel cas={cas} enrichi={enrichi} dates={dates} fond="mocha" />
     </CadreCas>
   );

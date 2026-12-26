@@ -55,6 +55,8 @@ const TOLERANCE_RELEVE_JOURS = 10;
 export interface CauseProbable {
   readonly texte: string;
   readonly onglet: string;
+  /** Section précise, quand la cause est connue ; absente : la section de l'objectif. */
+  readonly ancre?: string;
 }
 
 export interface LigneObjectif {
@@ -317,7 +319,7 @@ async function lireBingClics(
 /** Baisse minimale (en part) d'un type de résultat enrichi, et plancher de clics avant. */
 const SEUIL_BAISSE_ENRICHI = 0.2;
 const PLANCHER_CLICS_ENRICHI = 20;
-/** Retard maximal du relevé des apparences (relevé hebdomadaire, le mardi) sur la fin de fenêtre. */
+/** Retard maximal du relevé des apparences (hebdomadaire le mardi, quotidien avec l'archive) sur la fin de fenêtre. */
 const RETARD_RELEVE_APPARENCES_MAX_JOURS = 7;
 
 /**
@@ -406,6 +408,7 @@ export function causeProbable(
       return {
         texte: `Cause probable : le motif d'exclusion « ${a.motif} » a grossi de ${jolie(a.avant)} à ${jolie(a.apres)} pages.`,
         onglet: "google",
+        ancre: "idx-motifs",
       };
     }
   }

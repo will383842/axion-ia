@@ -1,25 +1,21 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
+import { Map as MapIcone, MapPin, Store } from "lucide-react";
 import { Faq } from "@/components/pages-2027/socle/Faq";
 import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
 import { Section } from "@/components/pages-2027/socle/Section";
 import { Titre } from "@/components/pages-2027/socle/Titre";
 import { ReviewFilters as BarreFiltres } from "@/components/reviews/ReviewFilters";
 import { clientSectorLabel } from "@/content/sectors";
+import { getVilleCore } from "@/content/villes/core";
 import { buildCollectionPageJsonLd, buildItemListJsonLd, SITE_URL } from "@/lib/seo";
 import { getOffre } from "@/lib/reviews/offres";
 import { slugFacetteOffre } from "@/lib/reviews/offre-avis";
 import { orgAggregateJsonLd } from "@/server/reviews/jsonld";
 import type { AggregateRatingData, PublicReview } from "@/server/reviews/queries";
-import {
-  AppelFinalAvis,
-  Bouton,
-  CadreAvis,
-  GrilleAvis,
-  HeroAvis,
-  LienDiscret,
-  VoirAussi,
-} from "./commun";
-import { ETAPES, FAQ_HUB, REGLES } from "./contenu-2027";
+import { AppelFinalAvis, Bouton, CadreAvis, GrilleAvis, HeroAvis, LienDiscret } from "./commun";
+import { ETAPES, FAQ_HUB, LIENS_HUB, REGLES } from "./contenu-2027";
+import { ReglesAvis, VoirAussiFamille } from "./famille";
 
 type Facette = { key: string; count: number };
 
@@ -31,7 +27,10 @@ const joli = (slug: string) =>
 
 export interface PropsHub {
   avis: ReadonlyArray<PublicReview>;
+  /** Avis qui répondent aux filtres en cours. */
   total: number;
+  /** Tous les avis publiés, sans filtre : le seul nombre annoncé en tête. */
+  totalPublies: number;
   page: number;
   pages: number;
   /** Note moyenne : déjà filtrée par le seuil de 5 avis (sinon null). */
@@ -51,6 +50,38 @@ function lienPage(filtres: PropsHub["filtres"], p: number): string {
   return `/fr/avis${s ? `?${s}` : ""}`;
 }
 
+const noteFr = (n: number) => n.toLocaleString("fr-FR", { minimumFractionDigits: 1 });
+
+const PICTO = { "aria-hidden": true, width: 32, height: 32, strokeWidth: 2 } as const;
+
+/** Une façon de parcourir les avis (ville, département ou secteur) : une carte à pictogramme. Rien si la liste est vide. */
+function Lieux({
+  titre,
+  picto,
+  liens,
+}: {
+  titre: string;
+  picto: ReactNode;
+  liens: ReadonlyArray<{ href: string; nom: string; n: number }>;
+}) {
+  if (!liens.length) return null;
+  return (
+    <div className="av-lieu">
+      <span className="av-lieu-p">{picto}</span>
+      <h3 className="av-h3">{titre}</h3>
+      <ul className="av-puces">
+        {liens.map((l) => (
+          <li key={l.href}>
+            <Link href={l.href} prefetch={false}>
+              {l.nom} <span>{l.n}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 /** Hub v2027. Serveur seulement. Seuls les avis publiés sont rendus ; aucune note si moins de 5 avis. */
 export function CorpsHub2027(p: PropsHub) {
   const collection = buildCollectionPageJsonLd({
@@ -59,6 +90,7 @@ export function CorpsHub2027(p: PropsHub) {
     name: "Avis clients Axion-IA.com",
     description:
       "Retours d'expérience clients sur les services IA d'Axion-IA.com (audit, formation, mise en place, accompagnement, sites web augmentés).",
+    speakable: { selectors: ["#av-h1", "[data-en-bref]"] },
   });
   const liste = p.avis.length
     ? buildItemListJsonLd({
@@ -72,6 +104,10 @@ export function CorpsHub2027(p: PropsHub) {
         })),
       })
     : null;
+  const filtreActif = Object.values(p.filtres).some(Boolean);
+  // Le nom accentué vient des avis affichés, puis de la liste des communes ; à défaut, il est refait depuis l'adresse.
+  const nomVille = (slug: string) =>
+    p.avis.find((r) => r.citySlug === slug)?.cityName ?? getVilleCore(slug)?.nameFr ?? joli(slug);
   return (
     <CadreAvis>
       <JsonLd graphe={[collection, liste, orgAggregateJsonLd(p.agg)]} />
@@ -85,9 +121,13 @@ export function CorpsHub2027(p: PropsHub) {
         introTel="Relus à la main, positifs comme négatifs."
         chiffres={[
           {
-            n: String(p.total),
-            t: p.total > 1 ? "avis publiés à ce jour" : "avis publié à ce jour",
+            n: String(p.totalPublies),
+            t: p.totalPublies > 1 ? "avis publiés à ce jour" : "avis publié à ce jour",
           },
+          // Visible dès que `AggregateRating` est émis (même agrégat) : le balisage suit toujours la page.
+          ...(p.agg
+            ? [{ n: `${noteFr(p.agg.ratingValue)}/5`, t: "note moyenne de ces avis" }]
+            : []),
           { n: "15 jours", t: "ouvrés au plus pour publier ou refuser" },
           { n: "5 ans", t: "d’affichage" },
         ]}
@@ -112,9 +152,9 @@ export function CorpsHub2027(p: PropsHub) {
             ))}
           </ul>
         ) : null}
-        <details className="av-filtres">
+        <details className="av-filtres" open={filtreActif}>
           <summary>Filtrer les avis</summary>
-          <BarreFiltres values={p.filtres} resetHref="/avis" />
+          <BarreFiltres values={p.filtres} resetHref="/fr/avis" />
         </details>
         <p className="av-compte" aria-live="polite">
           {p.total} avis
@@ -122,13 +162,10 @@ export function CorpsHub2027(p: PropsHub) {
         {p.avis.length ? (
           <GrilleAvis avis={p.avis} />
         ) : (
-          <p>
-            Aucun avis ne correspond à ces critères.{" "}
-            <Link href="/fr/avis" prefetch={false}>
-              Voir tous les avis
-            </Link>
-            .
-          </p>
+          <div className="av-aucun">
+            <p>Aucun avis ne correspond à ces critères.</p>
+            <LienDiscret href="/fr/avis">Voir tous les avis</LienDiscret>
+          </div>
         )}
         {p.pages > 1 ? (
           <nav className="av-pages" aria-label="Pagination des avis">
@@ -156,14 +193,7 @@ export function CorpsHub2027(p: PropsHub) {
           id="av-regles"
         />
         <p className="av-tel-non">Quatre règles, écrites noir sur blanc dans la charte des avis.</p>
-        <ul className="av-tuiles">
-          {REGLES.map((r) => (
-            <li key={r.t}>
-              <b>{r.t}</b>
-              <span className="av-tel-non">{r.d}</span>
-            </li>
-          ))}
-        </ul>
+        <ReglesAvis regles={REGLES} />
       </Section>
 
       {p.villes.length || p.departements.length || p.secteurs.length ? (
@@ -175,55 +205,42 @@ export function CorpsHub2027(p: PropsHub) {
           />
           <details className="av-plie" open>
             <summary>Ville, département, secteur</summary>
-            {p.villes.length ? (
-              <>
-                <h3 className="av-h3">Par ville</h3>
-                <ul className="av-puces">
-                  {p.villes.map((f) => (
-                    <li key={f.key}>
-                      <Link href={`/fr/avis/ville/${f.key}`} prefetch={false}>
-                        {joli(f.key)} <span>{f.count}</span>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </>
-            ) : null}
-            {p.departements.length ? (
-              <>
-                <h3 className="av-h3">Par département</h3>
-                <ul className="av-puces">
-                  {p.departements.map((f) => (
-                    <li key={f.key}>
-                      <Link href={`/fr/avis/departement/${f.key}`} prefetch={false}>
-                        Dép. {f.key} <span>{f.count}</span>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </>
-            ) : null}
-            {p.secteurs.length ? (
-              <>
-                <h3 className="av-h3">Par secteur d’activité</h3>
-                <ul className="av-puces">
-                  {p.secteurs.map((f) => (
-                    <li key={f.key}>
-                      <Link href={`/fr/avis/secteur/${f.key}`} prefetch={false}>
-                        {clientSectorLabel(f.key)} <span>{f.count}</span>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </>
-            ) : null}
+            <div className="av-lieux">
+              <Lieux
+                titre="Par ville"
+                picto={<MapPin {...PICTO} />}
+                liens={p.villes.map((f) => ({
+                  href: `/fr/avis/ville/${f.key}`,
+                  nom: nomVille(f.key),
+                  n: f.count,
+                }))}
+              />
+              <Lieux
+                titre="Par département"
+                picto={<MapIcone {...PICTO} />}
+                liens={p.departements.map((f) => ({
+                  href: `/fr/avis/departement/${f.key}`,
+                  nom: `Dép. ${f.key}`,
+                  n: f.count,
+                }))}
+              />
+              <Lieux
+                titre="Par secteur d’activité"
+                picto={<Store {...PICTO} />}
+                liens={p.secteurs.map((f) => ({
+                  href: `/fr/avis/secteur/${f.key}`,
+                  nom: clientSectorLabel(f.key),
+                  n: f.count,
+                }))}
+              />
+            </div>
           </details>
         </Section>
       ) : null}
 
-      <Section etiquette="av-etapes">
+      <Section fond="peche" etiquette="av-etapes">
         <Titre niveau={2} texte={{ avant: "Comment ", accent: "ça marche" }} id="av-etapes" />
-        <ol className="av-etapes">
+        <ol className="av-etapes av-etapes--ligne">
           {ETAPES.map((e, i) => (
             <li key={e.t}>
               <i>{i + 1}</i>
@@ -236,7 +253,7 @@ export function CorpsHub2027(p: PropsHub) {
         </ol>
       </Section>
 
-      <Section fond="sable" etiquette="av-faq">
+      <Section etiquette="av-faq">
         <Titre
           niveau={2}
           texte={{ avant: "Vos questions sur les ", accent: "avis clients" }}
@@ -245,14 +262,7 @@ export function CorpsHub2027(p: PropsHub) {
         <Faq id="faq-avis" questions={FAQ_HUB} />
       </Section>
 
-      <VoirAussi
-        liens={[
-          { href: "/fr/avis/charte", nom: "Comment nous contrôlons les avis" },
-          { href: "/fr/avis/deposer", nom: "Déposer un avis" },
-          { href: "/fr/journee-ia", nom: "La Journée IA" },
-          { href: "/fr/contact", nom: "Contact" },
-        ]}
-      />
+      <VoirAussiFamille liens={LIENS_HUB} />
       <AppelFinalAvis />
     </CadreAvis>
   );

@@ -88,7 +88,7 @@ export async function rendreCgvPdfArchivee(version: string): Promise<Buffer | nu
 
 async function produireCgvPdf(fr: TexteCgvFr, version: string, libelle: string): Promise<Buffer> {
   const doc = (
-    <Document title={`${fr.title} ${fr.titleEm ?? ""}`.trim()} author="Axion-IA">
+    <Document title={`${fr.title} ${fr.titleEm ?? ""}`.trim()} author="Axion-IA.com">
       <Page size="A4" style={s.page} wrap>
         <Text style={s.titre}>{nettoyer(`${fr.title}${fr.titleEm ? ` ${fr.titleEm}` : ""}`)}</Text>
         <Text style={s.version}>{`Version du ${libelle} (${version})`}</Text>

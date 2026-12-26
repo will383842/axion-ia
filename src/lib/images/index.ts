@@ -29,7 +29,7 @@ export { OCTETS_MAX } from "./borne";
 export { ROLES, type Role, type DonneesEntree } from "./regles";
 export { FORMATS, type NomFormat } from "./formats";
 
-export const ALT_NEUTRE = `${NOM_MARQUE}, start-up française de transformation des entreprises par l'IA.`;
+export const ALT_NEUTRE = `${NOM_MARQUE}, société française de transformation des entreprises par l'IA.`;
 
 interface Resolu<R extends Role> {
   role: R;

@@ -30,22 +30,15 @@ const KW_JURIDIQUE: KeywordSeed[] = [
     priorite: 1,
     niveau: 2,
     injection: {
-      h1: "Comment les cabinets d'avocats gagnent 8 h/semaine grâce à l'IA",
-      metaTitle: "IA pour cabinet d'avocats — Axion-IA France",
+      h1: "Comment les cabinets d'avocats peuvent gagner du temps grâce à l'IA",
+      metaTitle: "IA pour cabinet d'avocats — Axion-IA.com France",
       metaDescription:
-        "Axion-IA déploie l'IA dans les cabinets d'avocats : rédaction, recherche juridique, conformité. Résultats mesurables dès 4 semaines.",
+        "Axion-IA.com déploie l'IA dans les cabinets d'avocats : rédaction, recherche juridique, conformité.",
       h2Variants: [
         "Quels cas d'usage IA pour un cabinet d'avocats ?",
         "Formation IA pour juristes : ce que change Claude en pratique",
         "ROI de l'IA dans un cabinet juridique : chiffres réels",
       ],
-    },
-    variables: {
-      process: "recherche et rédaction juridique",
-      resultat: "-8 h/semaine/associé",
-      chiffre: "8",
-      unite: "heures/semaine",
-      delai: "dès le 1er mois",
     },
     urlCible: "/fr/secteurs/juridique",
     canonicalParent: "/fr/secteurs",
@@ -62,22 +55,15 @@ const KW_JURIDIQUE: KeywordSeed[] = [
     priorite: 1,
     niveau: 3,
     injection: {
-      h1: "Rédiger vos contrats 5× plus vite avec l'IA — guide pratique avocat",
-      metaTitle: "Automatiser rédaction contrats IA avocat — Axion-IA",
+      h1: "Rédiger vos contrats plus vite avec l'IA — guide pratique avocat",
+      metaTitle: "Automatiser rédaction contrats IA avocat — Axion-IA.com",
       metaDescription:
-        "Pipeline IA pour rédiger, réviser et harmoniser vos contrats juridiques. Déploiement clé en main par Axion-IA, cabinet IA B2B France.",
+        "Pipeline IA pour rédiger, réviser et harmoniser vos contrats juridiques. Déploiement clé en main par Axion-IA.com, spécialiste IA B2B France.",
       h2Variants: [
         "Étapes pour automatiser la rédaction de contrats avec l'IA",
         "Quels types de contrats passer en autopilote ?",
         "Risques et garde-fous : l'avocat garde le dernier mot",
       ],
-    },
-    variables: {
-      process: "rédaction contrats",
-      resultat: "5× plus rapide",
-      chiffre: "5",
-      unite: "× gain de vitesse",
-      delai: "en 4 semaines",
     },
     urlCible: "/fr/secteurs/juridique",
     canonicalParent: "/fr/secteurs/juridique",
@@ -95,21 +81,14 @@ const KW_JURIDIQUE: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Formation IA pour juristes : maîtriser Claude et les LLM en cabinet",
-      metaTitle: "Formation IA juriste — Axion-IA cabinet IA B2B",
+      metaTitle: "Formation IA juriste — Axion-IA.com spécialiste IA B2B",
       metaDescription:
-        "Formation IA sur mesure pour juristes et avocats : prompting, recherche documentaire, conformité RGPD. Certifiée et déployable en présentiel.",
+        "Formation IA sur mesure pour juristes et avocats : prompting, recherche documentaire, conformité RGPD. En présentiel.",
       h2Variants: [
         "Programme formation IA juriste — 1 jour intensif",
         "Ce que les juristes apprennent vraiment sur l'IA",
         "Attestation de formation IA et reconnaissance barreau",
       ],
-    },
-    variables: {
-      process: "montée en compétence IA",
-      resultat: "autonomie opérationnelle en 1 jour",
-      chiffre: "1",
-      unite: "jour",
-      delai: "dès la formation",
     },
     urlCible: "/fr/interventions-formations/juridique",
     canonicalParent: "/fr/interventions-formations",
@@ -126,21 +105,14 @@ const KW_JURIDIQUE: KeywordSeed[] = [
     priorite: 2,
     niveau: 3,
     injection: {
-      h1: "Déployer l'IA dans toute votre équipe juridique — formation collective Axion-IA",
-      metaTitle: "Formation IA équipe juridique PME & ETI — Axion-IA",
+      h1: "Déployer l'IA dans toute votre équipe juridique — formation collective Axion-IA.com",
+      metaTitle: "Formation IA équipe juridique PME & ETI — Axion-IA.com",
       metaDescription:
-        "Formez vos juristes, paralégaux et secrétaires juridiques à l'IA. Session sur site, cas concrets cabinet.",
+        "Formez vos juristes, paralégaux et secrétaires juridiques à l'IA. Session sur site, cas concrets du métier.",
       h2Variants: [
         "Pourquoi former l'équipe entière plutôt que 1 référent ?",
         "Modules adaptés : juriste, paralégal, secrétariat",
       ],
-    },
-    variables: {
-      process: "formation collective",
-      resultat: "adoption IA > 80 % équipe",
-      chiffre: "80",
-      unite: "% d'adoption",
-      delai: "en 30 jours",
     },
     urlCible: "/fr/interventions-formations/juridique",
     canonicalParent: "/fr/interventions-formations",
@@ -156,22 +128,15 @@ const KW_JURIDIQUE: KeywordSeed[] = [
     priorite: 2,
     niveau: 3,
     injection: {
-      h1: "Audit IA pour cabinet juridique : identifier vos 3 gains rapides en 48 h",
-      metaTitle: "Audit IA cabinet juridique — Axion-IA France",
+      h1: "Audit IA pour cabinet juridique : identifier vos gains rapides",
+      metaTitle: "Audit IA cabinet juridique — Axion-IA.com France",
       metaDescription:
-        "Audit IA complet pour cabinets d'avocats et études notariales : cartographie des processus automatisables, ROI estimé, feuille de route 90 jours.",
+        "Audit IA pour cabinets d'avocats et études notariales : processus automatisables, retour estimé, feuille de route.",
       h2Variants: [
-        "Déroulé de l'audit IA cabinet juridique en 48 h",
+        "Déroulé de l'audit IA en cabinet juridique",
         "Processus les plus automatisables dans un cabinet",
         "Rapport d'audit : ce que vous recevez exactement",
       ],
-    },
-    variables: {
-      process: "audit processus juridiques",
-      resultat: "3 quick wins identifiés",
-      chiffre: "3",
-      unite: "quick wins",
-      delai: "en 48 h",
     },
     urlCible: "/fr/audit/juridique",
     canonicalParent: "/fr/audit",
@@ -187,22 +152,15 @@ const KW_JURIDIQUE: KeywordSeed[] = [
     priorite: 2,
     niveau: 3,
     injection: {
-      h1: "L'IA dans l'étude notariale : cas d'usage concrets et gains mesurés",
-      metaTitle: "IA pour notaire France — cabinet IA Axion-IA",
+      h1: "L'IA dans l'étude notariale : cas d'usage concrets",
+      metaTitle: "IA pour notaire France — spécialiste IA Axion-IA.com",
       metaDescription:
-        "Axion-IA accompagne les notaires dans l'adoption de l'IA : actes, recherche cadastrale, accueil client automatisé. Conformité RGPD garantie.",
+        "Axion-IA.com accompagne les notaires dans l'adoption de l'IA : actes, recherche cadastrale, accueil des clients, dans le respect du RGPD.",
       h2Variants: [
         "3 usages IA immédiatement déployables en étude notariale",
         "Sécurité et confidentialité : l'IA dans le secret professionnel notarial",
         "Formation IA notaire : à quoi s'attendre ?",
       ],
-    },
-    variables: {
-      process: "rédaction et recherche actes",
-      resultat: "-40 % temps administratif",
-      chiffre: "40",
-      unite: "%",
-      delai: "en 6 semaines",
     },
     urlCible: "/fr/secteurs/juridique",
     canonicalParent: "/fr/secteurs/juridique",
@@ -218,10 +176,10 @@ const KW_JURIDIQUE: KeywordSeed[] = [
     priorite: 1,
     niveau: 2,
     injection: {
-      h1: "Axion-IA, l'agence IA spécialisée secteur juridique",
-      metaTitle: "Agence IA juridique France — Axion-IA",
+      h1: "Axion-IA.com, l'agence IA spécialisée secteur juridique",
+      metaTitle: "Agence IA juridique France — Axion-IA.com",
       metaDescription:
-        "Axion-IA est le cabinet IA B2B de référence pour les professionnels du droit : audit, formation, implémentation et codage sur mesure.",
+        "Axion-IA.com, spécialiste IA B2B pour les professionnels du droit : audit, formation, implémentation et codage sur mesure.",
       h2Variants: [
         "Pourquoi choisir une agence IA spécialisée plutôt qu'un généraliste ?",
         "Nos références secteur juridique",
@@ -244,7 +202,7 @@ const KW_JURIDIQUE: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "IA et droit des affaires : automatiser la veille, les contrats et la conformité",
-      metaTitle: "Intelligence artificielle droit des affaires — Axion-IA",
+      metaTitle: "Intelligence artificielle droit des affaires — Axion-IA.com",
       metaDescription:
         "Comment les équipes juridiques ETI utilisent l'IA pour la veille réglementaire, la M&A due diligence et la gestion contractuelle. Guide complet.",
       h2Variants: [
@@ -252,13 +210,6 @@ const KW_JURIDIQUE: KeywordSeed[] = [
         "Veille réglementaire automatisée avec les LLM",
         "Conformité RGPD et AI Act pour les équipes juridiques",
       ],
-    },
-    variables: {
-      process: "veille et conformité droit des affaires",
-      resultat: "-60 % temps veille",
-      chiffre: "60",
-      unite: "%",
-      delai: "dès le 1er mois",
     },
     urlCible: "/fr/secteurs/juridique",
     canonicalParent: "/fr/secteurs/juridique",
@@ -275,21 +226,14 @@ const KW_JURIDIQUE: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Résumer automatiquement vos documents juridiques avec l'IA — guide technique",
-      metaTitle: "Résumé automatique documents juridiques IA — Axion-IA",
+      metaTitle: "Résumé automatique documents juridiques IA — Axion-IA.com",
       metaDescription:
-        "Pipeline IA pour résumer contrats, décisions, actes et jurisprudence en secondes. Déploiement sécurisé, souveraineté des données garantie.",
+        "Pipeline IA pour résumer contrats, décisions, actes et jurisprudence. Déploiement sécurisé, avec attention à la souveraineté des données.",
       h2Variants: [
         "Quelle technologie pour résumer les documents juridiques ?",
         "Précision et risques : comment valider les résumés IA",
         "Intégration dans votre workflow cabinet existant",
       ],
-    },
-    variables: {
-      process: "lecture et synthèse documents",
-      resultat: "100 pages résumées en 30 s",
-      chiffre: "30",
-      unite: "secondes",
-      delai: "dès le déploiement",
     },
     urlCible: "/fr/secteurs/juridique",
     canonicalParent: "/fr/secteurs/juridique",
@@ -306,21 +250,14 @@ const KW_JURIDIQUE: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "IA en cabinet d'avocats : combien d'heures économisées par associé et par mois ?",
-      metaTitle: "Heures économisées IA cabinet avocats — calculateur Axion-IA",
+      metaTitle: "Heures économisées IA cabinet avocats — Axion-IA.com",
       metaDescription:
         "Calculez le gain horaire réel de l'IA dans votre cabinet : rédaction, recherche, administratif. Données issues de nos déploiements France 2025-2026.",
       h2Variants: [
-        "Benchmark : 8 à 15 h économisées/semaine selon la spécialité",
+        "Temps économisé : ce qui le fait varier selon la spécialité",
         "Quels postes bénéficient le plus de l'IA en cabinet ?",
         "Calculateur ROI IA cabinet d'avocats — estimez votre gain",
       ],
-    },
-    variables: {
-      process: "tâches répétitives juridiques",
-      resultat: "8-15 h/semaine économisées",
-      chiffre: "8-15",
-      unite: "heures/semaine",
-      delai: "dès le 1er mois",
     },
     urlCible: "/fr/secteurs/juridique",
     canonicalParent: "/fr/secteurs/juridique",
@@ -346,21 +283,14 @@ const KW_COMPTABILITE: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "L'IA au service des experts-comptables : gains concrets et déploiement rapide",
-      metaTitle: "IA pour expert-comptable France — Axion-IA",
+      metaTitle: "IA pour expert-comptable France — Axion-IA.com",
       metaDescription:
-        "Axion-IA accompagne les cabinets d'expertise comptable dans l'adoption de l'IA : saisie, liasse, relances. Résultats mesurables en 30 jours.",
+        "Axion-IA.com accompagne les cabinets d'expertise comptable dans l'IA : saisie, liasse, relances.",
       h2Variants: [
         "Quels processus comptables automatiser en priorité avec l'IA ?",
         "IA et secret professionnel comptable : sécurité des données",
-        "Témoignages : experts-comptables qui utilisent l'IA au quotidien",
+        "Experts-comptables : utiliser l'IA au quotidien",
       ],
-    },
-    variables: {
-      process: "saisie et contrôle comptable",
-      resultat: "-50 % temps saisie",
-      chiffre: "50",
-      unite: "%",
-      delai: "dès le 1er mois",
     },
     urlCible: "/fr/secteurs/expertise-comptable",
     canonicalParent: "/fr/secteurs",
@@ -378,21 +308,14 @@ const KW_COMPTABILITE: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Automatiser la saisie comptable avec l'IA : pipeline complet en 3 étapes",
-      metaTitle: "Automatisation saisie comptable IA — Axion-IA France",
+      metaTitle: "Automatisation saisie comptable IA — Axion-IA.com France",
       metaDescription:
-        "De la facture PDF à l'écriture comptable sans intervention humaine. Déploiement IA clé en main par Axion-IA, compatible EBP, Sage, Cegid.",
+        "De la facture PDF à l'écriture comptable sans intervention humaine. Déploiement IA clé en main par Axion-IA.com, compatible EBP, Sage, Cegid.",
       h2Variants: [
         "Comment l'IA lit et catégorise vos factures fournisseurs",
         "Intégration avec votre logiciel comptable existant",
         "Contrôle qualité et gestion des exceptions automatisées",
       ],
-    },
-    variables: {
-      process: "saisie factures et rapprochement bancaire",
-      resultat: "90 % des écritures en automatique",
-      chiffre: "90",
-      unite: "%",
-      delai: "en 6 semaines",
     },
     urlCible: "/fr/secteurs/expertise-comptable",
     canonicalParent: "/fr/secteurs/expertise-comptable",
@@ -409,7 +332,7 @@ const KW_COMPTABILITE: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Formation IA pour cabinet comptable : passer de spectateur à opérateur en 1 jour",
-      metaTitle: "Formation IA cabinet comptable — Axion-IA",
+      metaTitle: "Formation IA cabinet comptable — Axion-IA.com",
       metaDescription:
         "Formation IA sur mesure pour experts-comptables et collaborateurs : automatisation, prompting, conformité OEC. Présentiel ou distanciel.",
       h2Variants: [
@@ -417,13 +340,6 @@ const KW_COMPTABILITE: KeywordSeed[] = [
         "L'OEC et la formation IA : recommandations et bonnes pratiques",
         "Exercices pratiques : votre propre cabinet en cas d'usage",
       ],
-    },
-    variables: {
-      process: "montée en compétence IA",
-      resultat: "premiers gains dès J+1",
-      chiffre: "1",
-      unite: "jour",
-      delai: "dès la formation",
     },
     urlCible: "/fr/interventions-formations/expertise-comptable",
     canonicalParent: "/fr/interventions-formations",
@@ -439,22 +355,15 @@ const KW_COMPTABILITE: KeywordSeed[] = [
     priorite: 2,
     niveau: 3,
     injection: {
-      h1: "Audit IA cabinet d'expertise comptable : cartographier vos 5 gains en 48 h",
-      metaTitle: "Audit IA cabinet expertise comptable — Axion-IA",
+      h1: "Audit IA cabinet d'expertise comptable : cartographier vos pistes de gains",
+      metaTitle: "Audit IA cabinet expertise comptable — Axion-IA.com",
       metaDescription:
-        "Axion-IA audite les processus de votre cabinet comptable et identifie les automatisations à ROI immédiat. Rapport livré en 48 h.",
+        "Axion-IA.com audite les processus de votre cabinet comptable et identifie les automatisations à fort retour attendu.",
       h2Variants: [
         "Ce qu'on analyse lors d'un audit IA cabinet comptable",
         "Processus les plus automatisables : saisie, liasse, relances, reporting",
         "Feuille de route post-audit : par où commencer ?",
       ],
-    },
-    variables: {
-      process: "audit processus comptables",
-      resultat: "5 automations prioritaires identifiées",
-      chiffre: "5",
-      unite: "automations",
-      delai: "en 48 h",
     },
     urlCible: "/fr/audit/expertise-comptable",
     canonicalParent: "/fr/audit",
@@ -470,10 +379,10 @@ const KW_COMPTABILITE: KeywordSeed[] = [
     priorite: 2,
     niveau: 3,
     injection: {
-      h1: "Axion-IA, l'agence IA dédiée aux cabinets comptables et PME",
-      metaTitle: "Agence IA comptabilité PME — Axion-IA France",
+      h1: "Axion-IA.com, l'agence IA dédiée aux cabinets comptables et PME",
+      metaTitle: "Agence IA comptabilité PME — Axion-IA.com France",
       metaDescription:
-        "Cabinet IA B2B spécialisé comptabilité PME : audit, formation, implémentation des LLM et automatisation des workflows financiers.",
+        "Spécialiste IA de la comptabilité des PME : audit, formation, implémentation des LLM et automatisation des workflows financiers.",
       h2Variants: [
         "Pourquoi une agence IA comptabilité spécialisée fait la différence",
         "Nos déploiements IA dans des cabinets comptables",
@@ -495,21 +404,14 @@ const KW_COMPTABILITE: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Automatiser la préparation de la liasse fiscale avec l'IA : guide 2026",
-      metaTitle: "IA liasse fiscale automatisation — Axion-IA",
+      metaTitle: "IA liasse fiscale automatisation — Axion-IA.com",
       metaDescription:
-        "Réduisez le temps de production de la liasse fiscale de 40 % grâce à l'IA. Pipeline IA déployé par Axion-IA, compatible DGFiP EDI.",
+        "Réduisez le temps de production de la liasse fiscale grâce à un pipeline IA déployé par Axion-IA.com.",
       h2Variants: [
         "Quelles étapes de la liasse fiscale sont automatisables par l'IA ?",
         "Risques et contrôles : l'expert garde la main sur la signature",
         "Intégration liasse fiscale IA avec Cegid, Sage et ACD",
       ],
-    },
-    variables: {
-      process: "production liasse fiscale",
-      resultat: "-40 % temps de production",
-      chiffre: "40",
-      unite: "%",
-      delai: "dès le 1er exercice",
     },
     urlCible: "/fr/secteurs/expertise-comptable",
     canonicalParent: "/fr/secteurs/expertise-comptable",
@@ -526,9 +428,9 @@ const KW_COMPTABILITE: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Intelligence artificielle et expertise comptable : ce qui change vraiment en 2026",
-      metaTitle: "Intelligence artificielle expert-comptable 2026 — Axion-IA",
+      metaTitle: "Intelligence artificielle expert-comptable 2026",
       metaDescription:
-        "État de l'art de l'IA pour les experts-comptables en France : outils, usages, risques, conformité OEC. Guide complet par Axion-IA.",
+        "État de l'art de l'IA pour les experts-comptables en France : outils, usages, risques, conformité OEC. Guide complet par Axion-IA.com.",
       h2Variants: [
         "Quels LLM pour les experts-comptables en 2026 ?",
         "L'IA remplace-t-elle l'expert-comptable ? La vraie réponse",
@@ -551,21 +453,14 @@ const KW_COMPTABILITE: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Automatiser les relances clients impayés avec l'IA : zéro oubli, 0 stress",
-      metaTitle: "Automatiser relances comptables IA — Axion-IA",
+      metaTitle: "Automatiser relances comptables IA — Axion-IA.com",
       metaDescription:
-        "Pipeline IA de relances comptables : détection impayés, rédaction email personnalisé, envoi automatique, escalade. +20 % taux d'encaissement.",
+        "Pipeline IA de relances comptables : détection des impayés, e-mail personnalisé, envoi automatisé, escalade.",
       h2Variants: [
         "Comment l'IA rédige des relances personnalisées sans friction client",
         "Paramétrer les seuils et escalades automatiques",
-        "Résultats mesurés : taux d'encaissement et délai moyen de paiement",
+        "Taux d'encaissement et délai moyen de paiement : quoi mesurer",
       ],
-    },
-    variables: {
-      process: "relances impayés",
-      resultat: "+20 % encaissements, 0 oubli",
-      chiffre: "20",
-      unite: "%",
-      delai: "dès le 1er mois",
     },
     urlCible: "/fr/secteurs/expertise-comptable",
     canonicalParent: "/fr/secteurs/expertise-comptable",
@@ -581,22 +476,15 @@ const KW_COMPTABILITE: KeywordSeed[] = [
     priorite: 2,
     niveau: 3,
     injection: {
-      h1: "ROI de l'IA dans un cabinet comptable : calculateur et benchmarks réels",
-      metaTitle: "ROI IA cabinet comptable — Axion-IA France",
+      h1: "ROI de l'IA dans un cabinet comptable : la méthode de calcul",
+      metaTitle: "ROI IA cabinet comptable — Axion-IA.com France",
       metaDescription:
         "Calculez le retour sur investissement de l'IA pour votre cabinet : coût, gains horaires, chiffre d'affaires libéré. Données réelles 2025-2026.",
       h2Variants: [
         "Modèle de calcul ROI IA pour cabinets comptables",
-        "Benchmark ROI IA : petits vs grands cabinets",
+        "ROI de l'IA : petits et grands cabinets",
         "Délai de retour sur investissement IA moyen en expertise comptable",
       ],
-    },
-    variables: {
-      process: "investissement IA cabinet",
-      resultat: "ROI positif en 3 mois",
-      chiffre: "3",
-      unite: "mois",
-      delai: "dès le 3e mois",
     },
     urlCible: "/fr/secteurs/expertise-comptable",
     canonicalParent: "/fr/secteurs/expertise-comptable",
@@ -613,7 +501,7 @@ const KW_COMPTABILITE: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Comment l'IA aide les experts-comptables au quotidien ? 7 exemples concrets",
-      metaTitle: "Comment l'IA aide les experts-comptables ? — Axion-IA",
+      metaTitle: "Comment l'IA aide les experts-comptables ? — Axion-IA.com",
       metaDescription:
         "De la saisie aux relances en passant par la liasse fiscale : 7 façons dont l'IA transforme le quotidien des experts-comptables en France.",
       h2Variants: [
@@ -647,21 +535,14 @@ const KW_BTP: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "L'IA dans les entreprises BTP : gain de temps, moins d'erreurs, plus de marges",
-      metaTitle: "IA pour entreprise BTP France — Axion-IA",
+      metaTitle: "IA pour entreprise BTP France — Axion-IA.com",
       metaDescription:
-        "Axion-IA déploie l'IA dans les entreprises du bâtiment et des travaux publics : devis, planning, gestion chantier. ROI mesuré dès 6 semaines.",
+        "Axion-IA.com déploie l'IA dans les entreprises du bâtiment et des travaux publics : devis, planning, gestion de chantier.",
       h2Variants: [
         "Quels processus BTP automatiser avec l'IA en priorité ?",
         "IA et sécurité chantier : conformité et documentation automatisée",
-        "Témoignages : entrepreneurs BTP qui ont adopté l'IA",
+        "Entrepreneurs du BTP : comment adopter l'IA",
       ],
-    },
-    variables: {
-      process: "gestion administrative chantiers",
-      resultat: "-30 % temps administratif",
-      chiffre: "30",
-      unite: "%",
-      delai: "en 6 semaines",
     },
     urlCible: "/fr/secteurs/btp-construction",
     canonicalParent: "/fr/secteurs",
@@ -679,21 +560,14 @@ const KW_BTP: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Générer des devis chantier avec l'IA : de 4 h à 20 min par devis",
-      metaTitle: "Automatisation devis chantier IA — Axion-IA France",
+      metaTitle: "Automatisation devis chantier IA — Axion-IA.com France",
       metaDescription:
-        "Pipeline IA pour générer des devis travaux précis en quelques minutes : lecture plans, métrés, prix matériaux, mise en page. Déployé par Axion-IA.",
+        "Pipeline IA pour générer des devis travaux précis en quelques minutes : lecture plans, métrés, prix matériaux, mise en page. Déployé par Axion-IA.com.",
       h2Variants: [
         "Comment l'IA lit un plan de chantier et génère un devis",
         "Intégration avec vos logiciels devis BTP (Batigest, EBP Bâtiment…)",
         "Précision et validation humaine : le conducteur garde la main",
       ],
-    },
-    variables: {
-      process: "établissement devis chantier",
-      resultat: "4 h → 20 min par devis",
-      chiffre: "20",
-      unite: "minutes",
-      delai: "dès le déploiement",
     },
     urlCible: "/fr/secteurs/btp-construction",
     canonicalParent: "/fr/secteurs/btp-construction",
@@ -710,20 +584,13 @@ const KW_BTP: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Formation IA pour conducteur de travaux : planifier, piloter et documenter plus vite",
-      metaTitle: "Formation IA conducteur de travaux — Axion-IA",
+      metaTitle: "Formation IA conducteur de travaux — Axion-IA.com",
       metaDescription:
         "Formation pratique IA dédiée aux conducteurs de travaux : planning, rapports de chantier, suivi sous-traitants. 1 jour sur site, cas réels.",
       h2Variants: [
         "Programme formation IA conducteur de travaux — contenu et durée",
         "IA et planification chantier : exercice pratique en temps réel",
       ],
-    },
-    variables: {
-      process: "planification et reporting chantier",
-      resultat: "-50 % temps rapports chantier",
-      chiffre: "50",
-      unite: "%",
-      delai: "dès la formation",
     },
     urlCible: "/fr/interventions-formations/btp-construction",
     canonicalParent: "/fr/interventions-formations",
@@ -740,7 +607,7 @@ const KW_BTP: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "IA et gestion de chantier PME : 5 cas d'usage opérationnels en 2026",
-      metaTitle: "IA gestion chantier PME — Axion-IA France",
+      metaTitle: "IA gestion chantier PME — Axion-IA.com France",
       metaDescription:
         "Planning, documents de sécurité, comptes rendus de chantier, suivi des marchés : comment les PME du BTP utilisent l'IA au quotidien.",
       h2Variants: [
@@ -748,13 +615,6 @@ const KW_BTP: KeywordSeed[] = [
         "Suivi des sous-traitants et fournisseurs avec l'IA",
         "IA et plan de prévention : conformité sécurité accélérée",
       ],
-    },
-    variables: {
-      process: "pilotage chantiers PME",
-      resultat: "5× moins de paperasse administrative",
-      chiffre: "5",
-      unite: "× moins de paperasse",
-      delai: "en 4 semaines",
     },
     urlCible: "/fr/secteurs/btp-construction",
     canonicalParent: "/fr/secteurs/btp-construction",
@@ -770,12 +630,12 @@ const KW_BTP: KeywordSeed[] = [
     priorite: 1,
     niveau: 2,
     injection: {
-      h1: "Axion-IA, le cabinet IA expert secteur BTP et construction",
-      metaTitle: "Agence IA BTP construction France — Axion-IA",
+      h1: "Axion-IA.com, le spécialiste IA du secteur BTP et construction",
+      metaTitle: "Agence IA BTP construction France — Axion-IA.com",
       metaDescription:
-        "Axion-IA est le cabinet IA B2B spécialisé BTP : audit, formation, implémentation et automatisation pour les entreprises du bâtiment.",
+        "Axion-IA.com est le spécialiste IA B2B du BTP : audit, formation, implémentation et automatisation pour les entreprises du bâtiment.",
       h2Variants: [
-        "Pourquoi choisir un cabinet IA spécialisé BTP ?",
+        "Pourquoi choisir un spécialiste IA du BTP ?",
         "Nos références secteur bâtiment et construction",
         "Services IA pour PME BTP de 5 à 200 salariés",
       ],
@@ -795,9 +655,9 @@ const KW_BTP: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Intelligence artificielle et construction en France : état des lieux 2026",
-      metaTitle: "IA construction BTP France 2026 | Axion-IA",
+      metaTitle: "IA construction BTP France 2026 | Axion-IA.com",
       metaDescription:
-        "Panorama complet de l'IA dans le BTP français : maturité, cas d'usage, acteurs, réglementation et perspectives 2026-2028. Guide Axion-IA.",
+        "Panorama complet de l'IA dans le BTP français : maturité, cas d'usage, acteurs, réglementation et perspectives 2026-2028. Guide Axion-IA.com.",
       h2Variants: [
         "Maturité digitale des entreprises BTP françaises en 2026",
         "Quels acteurs IA ciblent le secteur construction ?",
@@ -819,21 +679,14 @@ const KW_BTP: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Automatiser le planning chantier avec l'IA : réduction des retards dès le mois 1",
-      metaTitle: "Automatiser planning chantier IA — Axion-IA France",
+      metaTitle: "Automatiser planning chantier IA — Axion-IA.com France",
       metaDescription:
-        "L'IA optimise votre planning chantier en temps réel : anticipation retards, réaffectation ressources, alertes sous-traitants. Déployé par Axion-IA.",
+        "L'IA optimise votre planning chantier en temps réel : anticipation retards, réaffectation ressources, alertes sous-traitants. Déployé par Axion-IA.com.",
       h2Variants: [
         "Comment l'IA génère un planning chantier optimisé",
         "Alertes automatiques : retards, météo, disponibilité matériaux",
         "Intégration planning IA avec MS Project et outils BTP existants",
       ],
-    },
-    variables: {
-      process: "planification et optimisation planning",
-      resultat: "-25 % retards de livraison",
-      chiffre: "25",
-      unite: "%",
-      delai: "dès le 1er chantier",
     },
     urlCible: "/fr/secteurs/btp-construction",
     canonicalParent: "/fr/secteurs/btp-construction",
@@ -849,22 +702,15 @@ const KW_BTP: KeywordSeed[] = [
     priorite: 2,
     niveau: 3,
     injection: {
-      h1: "L'IA pour l'artisan du bâtiment : devis, relances, planning en 2× moins de temps",
-      metaTitle: "IA pour artisan bâtiment — Axion-IA France",
+      h1: "L'IA pour l'artisan du bâtiment : devis, relances et planning en moins de temps",
+      metaTitle: "IA pour artisan bâtiment — Axion-IA.com France",
       metaDescription:
-        "Même sans DSI, les artisans du bâtiment adoptent l'IA : devis automatiques, relances clients, planning simplifié. Accompagnement clé en main Axion-IA.",
+        "Même sans DSI, les artisans du bâtiment adoptent l'IA : devis automatiques, relances clients, planning simplifié. Accompagnement clé en main Axion-IA.com.",
       h2Variants: [
         "3 outils IA immédiatement utilisables par un artisan",
-        "IA sans abonnement complexe : solutions adaptées aux TPE bâtiment",
-        "Témoignage : artisan plombier qui a réduit son admin de moitié",
+        "IA pour TPE du bâtiment : des solutions simples à prendre en main",
+        "Exemple : un artisan plombier qui veut alléger son administratif",
       ],
-    },
-    variables: {
-      process: "devis, relances et admin artisan",
-      resultat: "-50 % temps administratif",
-      chiffre: "50",
-      unite: "%",
-      delai: "en 2 semaines",
     },
     urlCible: "/fr/secteurs/btp-construction",
     canonicalParent: "/fr/secteurs/btp-construction",
@@ -880,22 +726,15 @@ const KW_BTP: KeywordSeed[] = [
     priorite: 2,
     niveau: 3,
     injection: {
-      h1: "Audit IA pour entreprise BTP : vos 4 gains prioritaires en 48 h",
-      metaTitle: "Audit IA entreprise BTP — Axion-IA France",
+      h1: "Audit IA pour entreprise du BTP : repérer vos gains prioritaires",
+      metaTitle: "Audit IA entreprise BTP — Axion-IA.com France",
       metaDescription:
-        "Audit IA complet pour PME du bâtiment : cartographie des processus automatisables, ROI estimé, feuille de route 90 jours. Livré en 48 h.",
+        "Audit IA pour PME du bâtiment : processus automatisables, retour estimé, feuille de route.",
       h2Variants: [
         "Déroulé d'un audit IA PME BTP",
         "Processus BTP les plus rentables à automatiser",
         "Ce que contient votre rapport d'audit IA",
       ],
-    },
-    variables: {
-      process: "audit processus BTP",
-      resultat: "4 automations prioritaires",
-      chiffre: "4",
-      unite: "automations",
-      delai: "en 48 h",
     },
     urlCible: "/fr/audit/btp-construction",
     canonicalParent: "/fr/audit",
@@ -912,21 +751,14 @@ const KW_BTP: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Combien l'IA fait économiser dans le BTP ? Chiffres réels 2026",
-      metaTitle: "Économies IA secteur BTP — Axion-IA France",
+      metaTitle: "Économies IA secteur BTP — Axion-IA.com France",
       metaDescription:
-        "De 5 000 € à 40 000 €/an économisés selon la taille de l'entreprise BTP. Calculateur ROI IA et benchmarks sectoriels par Axion-IA.",
+        "Ce que l'IA peut faire économiser à une entreprise du BTP dépend de sa taille et de ses process. Simulateur ROI Axion-IA.com.",
       h2Variants: [
         "Gains IA par poste : devis, planning, admin, sécurité",
         "Calculateur ROI IA BTP — estimez votre gain annuel",
         "Cas concrets : PME BTP et leurs économies IA réelles",
       ],
-    },
-    variables: {
-      process: "ensemble des processus BTP",
-      resultat: "5 000–40 000 €/an économisés",
-      chiffre: "5000-40000",
-      unite: "€/an",
-      delai: "dès le 1er an",
     },
     urlCible: "/fr/secteurs/btp-construction",
     canonicalParent: "/fr/secteurs/btp-construction",
@@ -953,21 +785,14 @@ const KW_IT: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "L'IA dans les ESN françaises : productivité dev, avant-vente et delivery accélérés",
-      metaTitle: "IA pour ESN France — Axion-IA cabinet IA B2B",
+      metaTitle: "IA pour ESN France — Axion-IA.com spécialiste IA B2B",
       metaDescription:
-        "Axion-IA accompagne les ESN dans l'adoption des LLM : productivité développeurs, avant-vente automatisée, delivery client accéléré. Résultats dès J+30.",
+        "Axion-IA.com accompagne les ESN dans l'adoption des LLM : productivité des développeurs, avant-vente assistée, livraison client accélérée.",
       h2Variants: [
         "Quels processus ESN automatiser avec l'IA en priorité ?",
         "IA et confidentialité client : gouvernance données ESN",
-        "ROI IA pour une ESN de 50 à 500 consultants",
+        "ROI de l'IA pour une ESN de 50 à 500 consultants",
       ],
-    },
-    variables: {
-      process: "avant-vente, delivery, admin consultants",
-      resultat: "+30 % productivité développeurs",
-      chiffre: "30",
-      unite: "%",
-      delai: "dès le 1er mois",
     },
     urlCible: "/fr/secteurs/it-numerique",
     canonicalParent: "/fr/secteurs",
@@ -985,21 +810,14 @@ const KW_IT: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Automatiser votre cycle de développement logiciel avec l'IA : de l'idée au déploiement",
-      metaTitle: "Automatisation développement logiciel IA — Axion-IA",
+      metaTitle: "Automatisation développement logiciel IA — Axion-IA.com",
       metaDescription:
-        "Tests, documentation, revue de code, génération de features : comment l'IA accélère chaque étape du cycle de développement. Cas réels Axion-IA.",
+        "Tests, documentation, revue de code, génération de fonctionnalités : comment l'IA accélère chaque étape du développement.",
       h2Variants: [
         "IA et génération de code : ce qui marche, ce qui ne marche pas",
-        "Tests automatiques avec l'IA : couverture +40 % sans effort",
+        "Tests automatisés avec l'IA : élargir la couverture avec moins d'effort",
         "IA pour la documentation technique : de 0 à 100 % en 1 run",
       ],
-    },
-    variables: {
-      process: "cycle de développement logiciel",
-      resultat: "+40 % vitesse de livraison features",
-      chiffre: "40",
-      unite: "%",
-      delai: "en 4 semaines",
     },
     urlCible: "/fr/secteurs/it-numerique",
     canonicalParent: "/fr/secteurs/it-numerique",
@@ -1016,7 +834,7 @@ const KW_IT: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Formation IA pour équipes techniques : passer de l'expérimentation à la production",
-      metaTitle: "Formation IA équipe technique IT — Axion-IA",
+      metaTitle: "Formation IA équipe technique IT — Axion-IA.com",
       metaDescription:
         "Formation IA pour développeurs, DevOps et tech leads : API Claude, patterns LLM, sécurité, gouvernance. Présentiel ou remote, 1 à 2 jours.",
       h2Variants: [
@@ -1024,13 +842,6 @@ const KW_IT: KeywordSeed[] = [
         "Hands-on : déployer votre premier agent IA en production",
         "Gouvernance IA pour équipes techniques : sécurité et conformité",
       ],
-    },
-    variables: {
-      process: "formation LLM et IA en production",
-      resultat: "1er agent IA en prod dès J+3",
-      chiffre: "3",
-      unite: "jours",
-      delai: "dès la formation",
     },
     urlCible: "/fr/interventions-formations/it-numerique",
     canonicalParent: "/fr/interventions-formations",
@@ -1047,21 +858,14 @@ const KW_IT: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Intégrer l'API Claude dans vos produits ESN : playbook technique complet",
-      metaTitle: "Claude API intégration ESN — Axion-IA France",
+      metaTitle: "Claude API intégration ESN — Axion-IA.com France",
       metaDescription:
-        "Playbook d'intégration de l'API Claude Anthropic pour ESN et éditeurs : auth, rate limits, caching, coût maîtrisé, déploiement prod. Par Axion-IA.",
+        "Playbook d'intégration de l'API Claude Anthropic pour ESN et éditeurs : auth, rate limits, caching, coût maîtrisé, déploiement prod. Par Axion-IA.com.",
       h2Variants: [
         "Architecture recommandée : Claude API + caching + fallback",
         "Gestion des coûts API Claude en production ESN",
         "Sécurité et conformité RGPD lors de l'intégration Claude API",
       ],
-    },
-    variables: {
-      process: "intégration API LLM en production",
-      resultat: "time-to-prod divisé par 3",
-      chiffre: "3",
-      unite: "× plus rapide",
-      delai: "en 2 semaines",
     },
     urlCible: "/fr/secteurs/it-numerique",
     canonicalParent: "/fr/secteurs/it-numerique",
@@ -1078,12 +882,12 @@ const KW_IT: KeywordSeed[] = [
     priorite: 1,
     niveau: 2,
     injection: {
-      h1: "Axion-IA, le cabinet IA expert secteur IT et numérique",
-      metaTitle: "Agence IA IT numérique France — Axion-IA",
+      h1: "Axion-IA.com, le spécialiste IA du secteur IT et numérique",
+      metaTitle: "Agence IA IT numérique France — Axion-IA.com",
       metaDescription:
-        "Axion-IA est le cabinet IA B2B de référence pour les acteurs IT : ESN, éditeurs, startups. Audit, formation, implémentation et codage sur mesure.",
+        "Axion-IA.com, spécialiste IA B2B pour les acteurs de l'IT : ESN, éditeurs, startups. Audit, formation, implémentation et codage sur mesure.",
       h2Variants: [
-        "Pourquoi un cabinet IA spécialisé IT plutôt qu'un généraliste ?",
+        "Pourquoi un spécialiste IA de l'IT plutôt qu'un généraliste ?",
         "Nos déploiements IA dans les entreprises IT françaises",
         "Services IA : de l'audit à l'agent IA autonome en production",
       ],
@@ -1102,22 +906,15 @@ const KW_IT: KeywordSeed[] = [
     priorite: 2,
     niveau: 3,
     injection: {
-      h1: "Booster la productivité des développeurs avec l'IA : +30 % en 30 jours",
-      metaTitle: "IA productivité développeurs — Axion-IA France",
+      h1: "Booster la productivité des développeurs avec l'IA",
+      metaTitle: "IA productivité développeurs — Axion-IA.com France",
       metaDescription:
-        "Revue de code, génération tests, documentation, debugging : 7 façons concrètes d'augmenter la productivité dev avec l'IA. Guide Axion-IA 2026.",
+        "Revue de code, génération tests, documentation, debugging : 7 façons concrètes d'augmenter la productivité dev avec l'IA. Guide Axion-IA.com 2026.",
       h2Variants: [
         "7 usages IA qui augmentent la productivité des développeurs",
         "Mesurer le gain de productivité dev avec l'IA : méthode",
         "Quels outils IA pour développeurs en 2026 ?",
       ],
-    },
-    variables: {
-      process: "développement logiciel quotidien",
-      resultat: "+30 % vélocité équipe dev",
-      chiffre: "30",
-      unite: "%",
-      delai: "en 30 jours",
     },
     urlCible: "/fr/secteurs/it-numerique",
     canonicalParent: "/fr/secteurs/it-numerique",
@@ -1133,12 +930,12 @@ const KW_IT: KeywordSeed[] = [
     priorite: 2,
     niveau: 2,
     injection: {
-      h1: "Axion-IA : le cabinet IA spécialiste du secteur IT et des entreprises numériques",
-      metaTitle: "Cabinet IA spécialiste IT — Axion-IA France",
+      h1: "Axion-IA.com : le spécialiste IA du secteur IT et des entreprises numériques",
+      metaTitle: "Spécialiste IA IT — Axion-IA.com France",
       metaDescription:
-        "Axion-IA combine expertise IA et profondeur sectorielle IT pour accompagner ESN, éditeurs et startups numériques vers la performance opérationnelle.",
+        "Axion-IA.com combine expertise IA et profondeur sectorielle IT pour accompagner ESN, éditeurs et startups numériques vers la performance opérationnelle.",
       h2Variants: [
-        "Ce qui distingue un cabinet IA spécialisé IT d'un généraliste",
+        "Ce qui distingue un spécialiste IA de l'IT d'un généraliste",
         "Notre équipe : ingénieurs IA + experts métier IT",
         "Références et cas clients secteur IT France",
       ],
@@ -1158,9 +955,9 @@ const KW_IT: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Intégrateur IA pour solutions numériques : de l'API au produit en production",
-      metaTitle: "Intégrateur IA solutions numériques — Axion-IA",
+      metaTitle: "Intégrateur IA solutions numériques — Axion-IA.com",
       metaDescription:
-        "Axion-IA intègre les meilleurs LLM (Claude, GPT-4o, Gemini) dans vos produits numériques : architecture, sécurité, coût maîtrisé, déploiement.",
+        "Axion-IA.com intègre les meilleurs LLM (Claude, GPT-4o, Gemini) dans vos produits numériques : architecture, sécurité, coût maîtrisé, déploiement.",
       h2Variants: [
         "Quelle stack LLM choisir pour vos solutions numériques ?",
         "Sécurité et données : intégration IA conforme RGPD",
@@ -1182,21 +979,14 @@ const KW_IT: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "IA et DevOps : automatiser déploiements, monitoring et incidents avec les LLM",
-      metaTitle: "IA DevOps automatisation — Axion-IA France",
+      metaTitle: "IA DevOps automatisation — Axion-IA.com France",
       metaDescription:
-        "Pipelines CI/CD intelligents, détection d'anomalies, runbooks automatiques : comment l'IA transforme le DevOps. Implémentation par Axion-IA.",
+        "Pipelines CI/CD intelligents, détection d'anomalies, runbooks automatiques : comment l'IA transforme le DevOps. Implémentation par Axion-IA.com.",
       h2Variants: [
         "IA pour la détection et résolution automatique d'incidents",
         "Générer et maintenir des runbooks DevOps avec l'IA",
         "IA dans le pipeline CI/CD : tests, sécurité, déploiement",
       ],
-    },
-    variables: {
-      process: "opérations DevOps et incidents",
-      resultat: "-60 % temps résolution incidents",
-      chiffre: "60",
-      unite: "%",
-      delai: "en 8 semaines",
     },
     urlCible: "/fr/secteurs/it-numerique",
     canonicalParent: "/fr/secteurs/it-numerique",
@@ -1212,22 +1002,15 @@ const KW_IT: KeywordSeed[] = [
     priorite: 2,
     niveau: 3,
     injection: {
-      h1: "IA pour startups numériques françaises : aller 3× plus vite sans recruter",
-      metaTitle: "IA pour startup numérique France — Axion-IA",
+      h1: "IA pour startups numériques françaises : aller plus vite avec la même équipe",
+      metaTitle: "IA pour startup numérique France — Axion-IA.com",
       metaDescription:
-        "Axion-IA aide les startups tech à intégrer l'IA dans leur produit et leur ops sans recruter de Data Scientists. Impact rapide, budget startup.",
+        "Axion-IA.com aide les startups tech à intégrer l'IA dans leur produit et leur ops sans recruter de Data Scientists. Impact rapide, budget startup.",
       h2Variants: [
         "3 usages IA immédiats pour une startup numérique",
         "Budget IA startup : combien investir au démarrage ?",
         "IA et time-to-market : accélérer sans sacrifier la qualité",
       ],
-    },
-    variables: {
-      process: "product + ops startup",
-      resultat: "3× plus rapide sur les features",
-      chiffre: "3",
-      unite: "×",
-      delai: "en 4 semaines",
     },
     urlCible: "/fr/secteurs/it-numerique",
     canonicalParent: "/fr/secteurs/it-numerique",
@@ -1253,21 +1036,14 @@ const KW_RH: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "L'IA pour les DRH de PME : recruter, onboarder et piloter plus vite",
-      metaTitle: "IA pour DRH PME France — Axion-IA",
+      metaTitle: "IA pour DRH PME France — Axion-IA.com",
       metaDescription:
-        "Axion-IA accompagne les DRH de PME dans l'adoption de l'IA : tri CV, onboarding, gestion administrative RH. Gains mesurables dès 30 jours.",
+        "Axion-IA.com accompagne les DRH de PME dans l'IA : tri de CV, onboarding, gestion administrative des ressources humaines.",
       h2Variants: [
         "Quels processus RH automatiser avec l'IA en priorité ?",
         "IA et droit du travail : conformité et risques",
-        "Témoignages DRH PME : leurs 1ers gains avec l'IA",
+        "DRH de PME : les premiers gains à viser avec l'IA",
       ],
-    },
-    variables: {
-      process: "processus RH quotidiens",
-      resultat: "-40 % temps administratif RH",
-      chiffre: "40",
-      unite: "%",
-      delai: "en 30 jours",
     },
     urlCible: "/fr/secteurs/rh-recrutement",
     canonicalParent: "/fr/secteurs",
@@ -1284,21 +1060,14 @@ const KW_RH: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Trier les CV automatiquement avec l'IA : 200 candidatures analysées en 5 min",
-      metaTitle: "Automatiser tri CV avec l'IA — Axion-IA France",
+      metaTitle: "Automatiser tri CV avec l'IA — Axion-IA.com France",
       metaDescription:
-        "Pipeline IA de présélection CV : lecture, scoring, classement, synthèse par candidat. RGPD et non-discrimination by design. Déployé par Axion-IA.",
+        "Pipeline IA de présélection CV : lecture, scoring, classement, synthèse par candidat. RGPD et non-discrimination by design. Déployé par Axion-IA.com.",
       h2Variants: [
         "Comment l'IA score et classe les CV sans biais",
         "RGPD et non-discrimination : cadre légal du tri IA",
         "Intégration avec votre ATS existant : Workday, Greenhouse, ICIMS",
       ],
-    },
-    variables: {
-      process: "présélection candidatures",
-      resultat: "200 CV analysés en 5 min",
-      chiffre: "200",
-      unite: "CV / 5 min",
-      delai: "dès le déploiement",
     },
     urlCible: "/fr/secteurs/rh-recrutement",
     canonicalParent: "/fr/secteurs/rh-recrutement",
@@ -1316,20 +1085,13 @@ const KW_RH: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Formation IA pour équipes RH : automatiser sans déshumaniser",
-      metaTitle: "Formation IA équipe RH PME — Axion-IA",
+      metaTitle: "Formation IA équipe RH PME — Axion-IA.com",
       metaDescription:
         "Formation IA sur mesure pour DRH, RRH et chargés de recrutement : tri CV, onboarding, reporting RH, chatbot interne. Cas pratiques réels.",
       h2Variants: [
         "Programme formation IA RH — 1 jour ou 2 jours selon profil",
         "IA et éthique RH : formation au bon usage des algorithmes",
       ],
-    },
-    variables: {
-      process: "montée en compétence IA RH",
-      resultat: "équipe autonome en 1 jour",
-      chiffre: "1",
-      unite: "jour",
-      delai: "dès la formation",
     },
     urlCible: "/fr/interventions-formations/rh-recrutement",
     canonicalParent: "/fr/interventions-formations",
@@ -1346,7 +1108,7 @@ const KW_RH: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Automatiser l'onboarding des salariés avec l'IA : parcours personnalisé en 1 clic",
-      metaTitle: "IA onboarding salariés PME — Axion-IA France",
+      metaTitle: "IA onboarding salariés PME — Axion-IA.com France",
       metaDescription:
         "Parcours d'intégration automatisé, chatbot RH répondant aux 50 questions fréquentes : l'IA transforme l'onboarding PME.",
       h2Variants: [
@@ -1354,13 +1116,6 @@ const KW_RH: KeywordSeed[] = [
         "Personnaliser le parcours d'intégration avec l'IA",
         "Mesurer l'efficacité de l'onboarding IA : KPIs RH",
       ],
-    },
-    variables: {
-      process: "intégration nouveaux salariés",
-      resultat: "-70 % questions basiques au RH",
-      chiffre: "70",
-      unite: "%",
-      delai: "dès le déploiement",
     },
     urlCible: "/fr/secteurs/rh-recrutement",
     canonicalParent: "/fr/secteurs/rh-recrutement",
@@ -1376,10 +1131,10 @@ const KW_RH: KeywordSeed[] = [
     priorite: 2,
     niveau: 3,
     injection: {
-      h1: "Axion-IA, le cabinet IA spécialisé recrutement et RH PME",
-      metaTitle: "Agence IA recrutement PME — Axion-IA France",
+      h1: "Axion-IA.com, le spécialiste IA du recrutement et des RH en PME",
+      metaTitle: "Agence IA recrutement PME — Axion-IA.com France",
       metaDescription:
-        "Axion-IA accompagne les PME dans l'automatisation de leur recrutement et de leur gestion RH grâce à l'IA. Audit, formation, implémentation.",
+        "Axion-IA.com accompagne les PME dans l'automatisation de leur recrutement et de leur gestion RH grâce à l'IA. Audit, formation, implémentation.",
       h2Variants: [
         "Pourquoi automatiser son recrutement avec l'IA PME ?",
         "Services IA RH pour PME de 10 à 500 salariés",
@@ -1401,13 +1156,13 @@ const KW_RH: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Intelligence artificielle et gestion RH : état de l'art 2026 pour les PME françaises",
-      metaTitle: "Intelligence artificielle gestion RH 2026 — Axion-IA",
+      metaTitle: "Intelligence artificielle gestion RH 2026 — Axion-IA.com",
       metaDescription:
         "Panorama complet de l'IA en GRH : recrutement, formation, paie, absentéisme, GPEC. Quels outils, quels risques, quel ROI pour les PME en France ?",
       h2Variants: [
         "Cartographie des solutions IA RH pour PME en 2026",
         "IA et données RH : ce que dit le RGPD",
-        "ROI moyen de l'IA en gestion RH PME",
+        "ROI de l'IA en gestion RH en PME",
       ],
     },
     urlCible: "/fr/secteurs/rh-recrutement",
@@ -1424,22 +1179,15 @@ const KW_RH: KeywordSeed[] = [
     priorite: 2,
     niveau: 3,
     injection: {
-      h1: "Réduire votre délai de recrutement de 50 % avec l'IA : méthode et résultats",
-      metaTitle: "Réduire temps de recrutement IA — Axion-IA France",
+      h1: "Raccourcir votre délai de recrutement avec l'IA : la méthode",
+      metaTitle: "Réduire temps de recrutement IA — Axion-IA.com France",
       metaDescription:
-        "Time-to-hire divisé par 2 grâce à l'IA : présélection automatique, scoring candidats, planification entretiens. Benchmarks réels PME France 2026.",
+        "Présélection, classement des candidatures, planification des entretiens : raccourcir le recrutement, avec une décision humaine.",
       h2Variants: [
         "Les étapes de recrutement les plus chronophages à automatiser",
-        "Benchmark time-to-hire avec et sans IA",
+        "Time-to-hire avec et sans IA : quoi comparer",
         "Calculateur ROI IA recrutement PME",
       ],
-    },
-    variables: {
-      process: "cycle complet de recrutement",
-      resultat: "time-to-hire / 2",
-      chiffre: "50",
-      unite: "%",
-      delai: "dès le 1er recrutement",
     },
     urlCible: "/fr/secteurs/rh-recrutement",
     canonicalParent: "/fr/secteurs/rh-recrutement",
@@ -1455,22 +1203,15 @@ const KW_RH: KeywordSeed[] = [
     priorite: 2,
     niveau: 3,
     injection: {
-      h1: "Audit IA processus RH : cartographier vos gains en 48 h",
-      metaTitle: "Audit IA processus RH entreprise — Axion-IA",
+      h1: "Audit IA des processus RH : cartographier vos gains",
+      metaTitle: "Audit IA processus RH entreprise — Axion-IA.com",
       metaDescription:
-        "Axion-IA audite vos processus RH et identifie les automatisations à ROI rapide : recrutement, onboarding, paie, reporting. Rapport en 48 h.",
+        "Axion-IA.com audite vos processus RH et identifie les automatisations utiles : recrutement, onboarding, paie, reporting.",
       h2Variants: [
-        "Déroulé de l'audit IA processus RH en 48 h",
-        "Processus RH les plus automatisables selon notre benchmark",
+        "Déroulé de l'audit IA des processus RH",
+        "Les processus RH les plus automatisables",
         "Rapport d'audit RH IA : ce que vous recevez",
       ],
-    },
-    variables: {
-      process: "audit processus RH",
-      resultat: "5 automations prioritaires RH",
-      chiffre: "5",
-      unite: "automations",
-      delai: "en 48 h",
     },
     urlCible: "/fr/audit/rh-recrutement",
     canonicalParent: "/fr/audit",
@@ -1486,22 +1227,15 @@ const KW_RH: KeywordSeed[] = [
     priorite: 2,
     niveau: 3,
     injection: {
-      h1: "Déployer un chatbot RH IA en PME : répondre à 80 % des questions salariés automatiquement",
-      metaTitle: "Chatbot RH IA PME — Axion-IA France",
+      h1: "Déployer un chatbot RH en PME pour répondre aux questions courantes des salariés",
+      metaTitle: "Chatbot RH IA PME — Axion-IA.com France",
       metaDescription:
-        "Chatbot RH alimenté par LLM : congés, paie, mutuelle, règlement intérieur. Déployé par Axion-IA en 4 semaines, RGPD by design.",
+        "Chatbot RH alimenté par LLM : congés, paie, mutuelle, règlement intérieur. Déployé par Axion-IA.com, RGPD dès la conception.",
       h2Variants: [
         "Ce qu'un chatbot RH IA sait répondre automatiquement",
         "Intégration chatbot RH dans Slack, Teams ou intranet",
         "RGPD et chatbot RH : données personnelles et droits des salariés",
       ],
-    },
-    variables: {
-      process: "questions salarié au RH",
-      resultat: "80 % questions répondues en automatique",
-      chiffre: "80",
-      unite: "%",
-      delai: "en 4 semaines",
     },
     urlCible: "/fr/secteurs/rh-recrutement",
     canonicalParent: "/fr/secteurs/rh-recrutement",
@@ -1518,21 +1252,14 @@ const KW_RH: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Combien de temps l'IA fait-elle économiser à votre équipe RH ? Chiffres réels",
-      metaTitle: "Temps économisé IA équipe RH — Axion-IA France",
+      metaTitle: "Temps économisé IA équipe RH — Axion-IA.com France",
       metaDescription:
-        "De 5 à 15 h/semaine économisées par RRH grâce à l'IA. Calculateur de gains et benchmarks sectoriels par Axion-IA.",
+        "Ce que l'IA peut faire gagner à une équipe RH : méthode de calcul et simulateur par Axion-IA.com.",
       h2Variants: [
-        "Benchmark : heures RH économisées par taille d'entreprise",
+        "Heures RH économisées selon la taille d'entreprise : comment estimer",
         "Quelles tâches RH consomment le plus de temps et s'automatisent le mieux",
-        "Calculateur ROI IA RH — estimez vos gains en 2 minutes",
+        "Simulateur ROI IA RH — estimez vos gains",
       ],
-    },
-    variables: {
-      process: "ensemble processus RH",
-      resultat: "5-15 h/semaine économisées par RRH",
-      chiffre: "5-15",
-      unite: "h/semaine",
-      delai: "dès le 1er mois",
     },
     urlCible: "/fr/secteurs/rh-recrutement",
     canonicalParent: "/fr/secteurs/rh-recrutement",
@@ -1559,21 +1286,14 @@ const KW_COMMERCE: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "L'IA pour les e-commerçants PME : automatiser les ventes sans recruter",
-      metaTitle: "IA pour e-commerce PME France — Axion-IA",
+      metaTitle: "IA pour e-commerce PME France — Axion-IA.com",
       metaDescription:
-        "Axion-IA accompagne les PME e-commerce dans l'IA : fiches produits, service client, recommandations, abandon panier. ROI en 30 jours.",
+        "Axion-IA.com accompagne les PME e-commerce dans l'IA : fiches produit, service client, recommandations, abandon de panier.",
       h2Variants: [
         "Quels processus e-commerce automatiser avec l'IA en priorité ?",
         "IA et conversion : comment augmenter le taux de conversion avec l'IA",
-        "Cas clients PME e-commerce : leurs résultats réels",
+        "E-commerce en PME : les résultats à viser",
       ],
-    },
-    variables: {
-      process: "opérations e-commerce PME",
-      resultat: "+20 % conversion avec IA",
-      chiffre: "20",
-      unite: "%",
-      delai: "en 30 jours",
     },
     urlCible: "/fr/secteurs/commerce-retail",
     canonicalParent: "/fr/secteurs",
@@ -1589,22 +1309,15 @@ const KW_COMMERCE: KeywordSeed[] = [
     priorite: 1,
     niveau: 3,
     injection: {
-      h1: "Automatiser votre service client retail avec l'IA : 80 % des tickets traités en automatique",
-      metaTitle: "Automatiser service client IA retail — Axion-IA",
+      h1: "Automatiser votre service client retail avec l'IA pour les demandes courantes",
+      metaTitle: "Automatiser service client IA retail — Axion-IA.com",
       metaDescription:
-        "Chatbot service client, traitement retours, réponse avis : comment l'IA prend en charge 80 % des demandes retail sans intervention humaine.",
+        "Chatbot, traitement des retours, réponses aux avis : comment l'IA prend en charge les demandes courantes du commerce.",
       h2Variants: [
         "Quels tickets service client automatiser avec l'IA ?",
         "Escalade intelligente : quand l'IA passe la main à un humain",
         "Mesurer la satisfaction client avec un service client IA",
       ],
-    },
-    variables: {
-      process: "service client retail",
-      resultat: "80 % tickets traités en automatique",
-      chiffre: "80",
-      unite: "%",
-      delai: "en 4 semaines",
     },
     urlCible: "/fr/secteurs/commerce-retail",
     canonicalParent: "/fr/secteurs/commerce-retail",
@@ -1620,22 +1333,15 @@ const KW_COMMERCE: KeywordSeed[] = [
     priorite: 1,
     niveau: 3,
     injection: {
-      h1: "Déployer un chatbot commercial IA en PME : qualifier les leads 24h/24",
-      metaTitle: "Chatbot commercial IA PME — Axion-IA France",
+      h1: "Déployer un chatbot commercial en PME : qualifier les contacts à toute heure",
+      metaTitle: "Chatbot commercial IA PME — Axion-IA.com France",
       metaDescription:
-        "Chatbot IA commercial : qualification leads, réponse devis, relance panier abandonné, recommandation produit. Déployé par Axion-IA en 4 semaines.",
+        "Chatbot commercial : qualification des contacts, réponse aux devis, relance de panier, recommandation. Déployé par Axion-IA.com.",
       h2Variants: [
         "Ce qu'un chatbot commercial IA PME peut faire automatiquement",
         "Intégration chatbot IA avec votre CRM et e-commerce",
         "RGPD et chatbot commercial : consentement et données clients",
       ],
-    },
-    variables: {
-      process: "qualification et nurturing leads",
-      resultat: "+35 % leads qualifiés 24h/24",
-      chiffre: "35",
-      unite: "%",
-      delai: "en 4 semaines",
     },
     urlCible: "/fr/secteurs/commerce-retail",
     canonicalParent: "/fr/secteurs/commerce-retail",
@@ -1651,14 +1357,14 @@ const KW_COMMERCE: KeywordSeed[] = [
     priorite: 2,
     niveau: 2,
     injection: {
-      h1: "Axion-IA, le cabinet IA spécialisé commerce et distribution",
-      metaTitle: "Agence IA commerce distribution France — Axion-IA",
+      h1: "Axion-IA.com, le spécialiste IA du commerce et de la distribution",
+      metaTitle: "Agence IA commerce distribution France — Axion-IA.com",
       metaDescription:
-        "Axion-IA est le cabinet IA de référence pour les entreprises du commerce et de la distribution : audit, formation, implémentation, chatbot commercial.",
+        "Axion-IA.com, spécialiste IA pour le commerce et la distribution : audit, formation, implémentation, chatbot commercial.",
       h2Variants: [
         "Nos déploiements IA dans le secteur commerce distribution",
         "Services IA retail : de l'audit au chatbot commercial en production",
-        "Pourquoi spécialiser son cabinet IA sur le commerce ?",
+        "Pourquoi choisir un spécialiste IA du commerce ?",
       ],
     },
     urlCible: "/fr/secteurs/commerce-retail",
@@ -1675,22 +1381,15 @@ const KW_COMMERCE: KeywordSeed[] = [
     priorite: 2,
     niveau: 3,
     injection: {
-      h1: "Comment l'IA améliore les ventes en PME : 6 leviers concrets et mesurés",
-      metaTitle: "IA pour améliorer les ventes PME — Axion-IA",
+      h1: "Comment l'IA améliore les ventes en PME : 6 leviers concrets",
+      metaTitle: "IA pour améliorer les ventes PME — Axion-IA.com",
       metaDescription:
         "Recommandations personnalisées, upsell automatique, relance panier, fiches produits optimisées : 6 façons dont l'IA augmente le CA PME.",
       h2Variants: [
-        "Recommandations produits IA : +15 % panier moyen",
-        "Relance panier abandonné IA : récupérer 25 % des ventes perdues",
+        "Recommandations produit par IA : viser un panier moyen plus élevé",
+        "Relance de panier abandonné par IA : récupérer des ventes",
         "Fiches produits générées par IA : SEO et conversion optimisés",
       ],
-    },
-    variables: {
-      process: "cycle de vente PME commerce",
-      resultat: "+15 % CA en 60 jours",
-      chiffre: "15",
-      unite: "%",
-      delai: "en 60 jours",
     },
     urlCible: "/fr/secteurs/commerce-retail",
     canonicalParent: "/fr/secteurs/commerce-retail",
@@ -1707,9 +1406,9 @@ const KW_COMMERCE: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Intelligence artificielle et commerce de détail : guide complet 2026",
-      metaTitle: "Intelligence artificielle commerce de détail 2026 — Axion-IA",
+      metaTitle: "Intelligence artificielle commerce de détail 2026",
       metaDescription:
-        "Panorama de l'IA dans le retail français : state of the art, cas d'usage, ROI, risques et acteurs. Par Axion-IA, cabinet IA B2B France.",
+        "Panorama de l'IA dans le retail français : state of the art, cas d'usage, ROI, risques et acteurs. Par Axion-IA.com, spécialiste IA B2B France.",
       h2Variants: [
         "Maturité de l'IA dans le commerce de détail français en 2026",
         "Quels retailers français utilisent déjà l'IA ?",
@@ -1731,7 +1430,7 @@ const KW_COMMERCE: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Formation IA pour équipes commerciales : prospecter, qualifier et closer avec l'IA",
-      metaTitle: "Formation IA équipe commerciale PME — Axion-IA",
+      metaTitle: "Formation IA équipe commerciale PME — Axion-IA.com",
       metaDescription:
         "Formation IA sur mesure pour commerciaux et responsables vente : prompting, CRM enrichi par IA, rédaction devis, suivi clients automatisé.",
       h2Variants: [
@@ -1739,13 +1438,6 @@ const KW_COMMERCE: KeywordSeed[] = [
         "IA pour la prospection BtoB : scraping, enrichissement, séquences",
         "Exercices pratiques : vos propres outils commerciaux en cas d'usage",
       ],
-    },
-    variables: {
-      process: "prospection et closing commercial",
-      resultat: "+25 % taux de closing",
-      chiffre: "25",
-      unite: "%",
-      delai: "en 30 jours",
     },
     urlCible: "/fr/interventions-formations/commerce-retail",
     canonicalParent: "/fr/interventions-formations",
@@ -1762,7 +1454,7 @@ const KW_COMMERCE: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Fidéliser vos clients retail avec l'IA : personnalisation à grande échelle",
-      metaTitle: "IA fidélisation client retail PME — Axion-IA",
+      metaTitle: "IA fidélisation client retail PME — Axion-IA.com",
       metaDescription:
         "Segmentation IA, emails personnalisés, offres dynamiques, détection churn : comment l'IA améliore la fidélisation client retail PME.",
       h2Variants: [
@@ -1770,13 +1462,6 @@ const KW_COMMERCE: KeywordSeed[] = [
         "Emails de fidélisation personnalisés générés par IA",
         "Détection précoce du churn avec l'IA : agir avant la perte",
       ],
-    },
-    variables: {
-      process: "fidélisation et rétention clients",
-      resultat: "+20 % taux de réachat",
-      chiffre: "20",
-      unite: "%",
-      delai: "en 60 jours",
     },
     urlCible: "/fr/secteurs/commerce-retail",
     canonicalParent: "/fr/secteurs/commerce-retail",
@@ -1793,7 +1478,7 @@ const KW_COMMERCE: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Automatiser la gestion des commandes avec l'IA : zéro erreur, livraison accélérée",
-      metaTitle: "Automatiser commandes IA PME retail — Axion-IA",
+      metaTitle: "Automatiser commandes IA PME retail — Axion-IA.com",
       metaDescription:
         "Confirmation automatique, gestion stocks, alertes rupture, tracking livraison : pipeline IA de gestion des commandes clé en main pour PME retail.",
       h2Variants: [
@@ -1801,13 +1486,6 @@ const KW_COMMERCE: KeywordSeed[] = [
         "IA et gestion des stocks : anticipation ruptures et réassorts",
         "Intégration IA avec Shopify, WooCommerce et ERP PME",
       ],
-    },
-    variables: {
-      process: "traitement commandes et livraisons",
-      resultat: "0 erreur saisie commande, +30 % vélocité",
-      chiffre: "30",
-      unite: "%",
-      delai: "en 6 semaines",
     },
     urlCible: "/fr/secteurs/commerce-retail",
     canonicalParent: "/fr/secteurs/commerce-retail",
@@ -1823,22 +1501,15 @@ const KW_COMMERCE: KeywordSeed[] = [
     priorite: 2,
     niveau: 3,
     injection: {
-      h1: "ROI de l'IA pour les commerces de détail : calculateur et benchmarks 2026",
-      metaTitle: "ROI IA commerces de détail — Axion-IA France",
+      h1: "ROI de l'IA pour les commerces de détail : méthode et simulateur",
+      metaTitle: "ROI IA commerces de détail — Axion-IA.com France",
       metaDescription:
-        "Calculez le retour sur investissement de l'IA pour votre commerce de détail. Données réelles issues de déploiements Axion-IA en France 2025-2026.",
+        "Calculez le retour sur investissement de l'IA pour votre commerce de détail. Données réelles issues de déploiements Axion-IA.com en France 2025-2026.",
       h2Variants: [
         "Modèle de calcul ROI IA pour commerces de détail",
-        "Benchmark ROI IA retail : en ligne vs physique",
+        "ROI de l'IA dans le commerce : en ligne et en magasin",
         "Délai moyen de retour sur investissement IA retail PME",
       ],
-    },
-    variables: {
-      process: "ensemble opérations commerce",
-      resultat: "ROI positif en 4 mois",
-      chiffre: "4",
-      unite: "mois",
-      delai: "dès le 4e mois",
     },
     urlCible: "/fr/secteurs/commerce-retail",
     canonicalParent: "/fr/secteurs/commerce-retail",
@@ -1864,21 +1535,14 @@ const KW_SANTE: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "L'IA dans les cliniques médicales françaises : administratif automatisé, médecins focalisés",
-      metaTitle: "IA pour clinique médicale France — Axion-IA",
+      metaTitle: "IA pour clinique médicale France — Axion-IA.com",
       metaDescription:
-        "Axion-IA accompagne les cliniques et centres de santé dans l'IA : secrétariat médical, dossiers patients, rappels automatiques. RGPD et HDS.",
+        "Axion-IA.com accompagne les cliniques et centres de santé dans l'IA : secrétariat médical, dossiers patients, rappels automatiques. RGPD et HDS.",
       h2Variants: [
         "Quels processus médicaux automatiser avec l'IA en conformité HDS ?",
         "IA et secret médical : architecture sécurisée HDS",
-        "Témoignages : cliniques qui ont adopté l'IA administrative",
+        "Cliniques : adopter l'IA administrative",
       ],
-    },
-    variables: {
-      process: "administratif médical clinique",
-      resultat: "-50 % temps administratif médecin",
-      chiffre: "50",
-      unite: "%",
-      delai: "en 6 semaines",
     },
     urlCible: "/fr/secteurs/sante-medical",
     canonicalParent: "/fr/secteurs",
@@ -1896,7 +1560,7 @@ const KW_SANTE: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Automatiser l'administratif du cabinet médical avec l'IA : agenda, relances, courriers",
-      metaTitle: "Automatisation administrative médecin cabinet IA — Axion-IA",
+      metaTitle: "Automatisation administrative médecin spécialiste IA",
       metaDescription:
         "L'IA prend en charge la gestion de l'agenda, les rappels patients, les lettres aux confrères et la documentation. Cabinet médical libéré de l'admin.",
       h2Variants: [
@@ -1904,13 +1568,6 @@ const KW_SANTE: KeywordSeed[] = [
         "Génération de courriers médicaux avec l'IA : conformité et relecture",
         "Intégration IA avec Doctolib, Mediboard et logiciels métier",
       ],
-    },
-    variables: {
-      process: "gestion administrative cabinet médical",
-      resultat: "-3 h/jour d'administratif médecin",
-      chiffre: "3",
-      unite: "heures/jour",
-      delai: "en 4 semaines",
     },
     urlCible: "/fr/secteurs/sante-medical",
     canonicalParent: "/fr/secteurs/sante-medical",
@@ -1926,22 +1583,15 @@ const KW_SANTE: KeywordSeed[] = [
     priorite: 2,
     niveau: 3,
     injection: {
-      h1: "IA pour secrétariat médical : gérer 80 % des appels et tâches administratives",
-      metaTitle: "IA pour secrétariat médical — Axion-IA France",
+      h1: "IA pour secrétariat médical : alléger les appels et les tâches administratives",
+      metaTitle: "IA pour secrétariat médical — Axion-IA.com France",
       metaDescription:
-        "Assistante IA médicale : réponse appels entrants, prise RDV, rappels patients, courriers. Solution clé en main by Axion-IA, conforme HDS.",
+        "Assistante IA médicale : réponse appels entrants, prise RDV, rappels patients, courriers. Solution clé en main by Axion-IA.com, conforme HDS.",
       h2Variants: [
         "Ce qu'une IA de secrétariat médical peut gérer automatiquement",
         "Intégration avec l'agenda médical et le logiciel de cabinet",
-        "RGPD et données santé : comment garantir la conformité",
+        "RGPD et données de santé : comment travailler en conformité",
       ],
-    },
-    variables: {
-      process: "secrétariat médical inbound",
-      resultat: "80 % appels traités sans humain",
-      chiffre: "80",
-      unite: "%",
-      delai: "en 6 semaines",
     },
     urlCible: "/fr/secteurs/sante-medical",
     canonicalParent: "/fr/secteurs/sante-medical",
@@ -1958,9 +1608,9 @@ const KW_SANTE: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Intelligence artificielle et santé PME en France : guide 2026 et cadre réglementaire",
-      metaTitle: "Intelligence artificielle santé PME France 2026 — Axion-IA",
+      metaTitle: "Intelligence artificielle santé PME France 2026",
       metaDescription:
-        "État de l'art de l'IA pour les acteurs de santé PME en France : usages, conformité HDS et RGPD, acteurs, ROI. Guide complet Axion-IA.",
+        "État de l'art de l'IA pour les acteurs de santé PME en France : usages, conformité HDS et RGPD, acteurs, ROI. Guide complet Axion-IA.com.",
       h2Variants: [
         "Quels usages IA en santé sont autorisés et matures en 2026 ?",
         "Hébergement données santé HDS : obligations et solutions",
@@ -1982,20 +1632,13 @@ const KW_SANTE: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Formation IA pour équipes médicales : usages administratifs et aide à la décision",
-      metaTitle: "Formation IA équipe médicale — Axion-IA France",
+      metaTitle: "Formation IA équipe médicale — Axion-IA.com France",
       metaDescription:
         "Formation IA sur mesure pour médecins, secrétaires médicales et cadres de santé. Focus administratif et conformité HDS/RGPD.",
       h2Variants: [
         "Programme formation IA équipe médicale — contenu et durée",
         "Ce que l'IA peut faire (et ne peut pas faire) en médecine",
       ],
-    },
-    variables: {
-      process: "montée en compétence IA santé",
-      resultat: "équipe autonome en 1 jour",
-      chiffre: "1",
-      unite: "jour",
-      delai: "dès la formation",
     },
     urlCible: "/fr/interventions-formations/sante-medical",
     canonicalParent: "/fr/interventions-formations",
@@ -2021,21 +1664,14 @@ const KW_AGRO: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "L'IA dans l'industrie agroalimentaire française : traçabilité, qualité, productivité",
-      metaTitle: "IA pour agroalimentaire France — Axion-IA",
+      metaTitle: "IA pour agroalimentaire France — Axion-IA.com",
       metaDescription:
-        "Axion-IA déploie l'IA dans les entreprises agroalimentaires : traçabilité, contrôle qualité automatisé, documentation réglementaire. ROI mesuré.",
+        "Axion-IA.com déploie l'IA dans l'agroalimentaire : traçabilité, contrôle qualité automatisé, documentation réglementaire.",
       h2Variants: [
         "Quels processus agroalimentaires automatiser avec l'IA ?",
         "IA et normes agroalimentaires : HACCP, IFS, BRC automatisés",
         "Cas d'usage IA industrie agroalimentaire PME France",
       ],
-    },
-    variables: {
-      process: "traçabilité et contrôle qualité",
-      resultat: "-40 % non-conformités",
-      chiffre: "40",
-      unite: "%",
-      delai: "en 8 semaines",
     },
     urlCible: "/fr/secteurs/agroalimentaire",
     canonicalParent: "/fr/secteurs",
@@ -2053,7 +1689,7 @@ const KW_AGRO: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Automatiser la traçabilité agroalimentaire avec l'IA : conformité totale, 0 saisie manuelle",
-      metaTitle: "Automatisation traçabilité IA agroalimentaire — Axion-IA",
+      metaTitle: "Automatisation traçabilité IA agroalimentaire — Axion-IA.com",
       metaDescription:
         "Pipeline IA de traçabilité agroalimentaire : lecture étiquettes, enregistrement lot, alertes non-conformité, génération documents réglementaires.",
       h2Variants: [
@@ -2061,13 +1697,6 @@ const KW_AGRO: KeywordSeed[] = [
         "Alertes qualité IA : détecter une non-conformité avant le contrôle",
         "Intégration traçabilité IA avec vos ERP agroalimentaires",
       ],
-    },
-    variables: {
-      process: "traçabilité et documentation réglementaire",
-      resultat: "0 saisie manuelle traçabilité",
-      chiffre: "100",
-      unite: "% automatisé",
-      delai: "en 8 semaines",
     },
     urlCible: "/fr/secteurs/agroalimentaire",
     canonicalParent: "/fr/secteurs/agroalimentaire",
@@ -2084,20 +1713,13 @@ const KW_AGRO: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Formation IA pour l'industrie agroalimentaire : opérateurs, responsables qualité et direction",
-      metaTitle: "Formation IA industrie agroalimentaire — Axion-IA France",
+      metaTitle: "Formation IA industrie agroalimentaire — Axion-IA.com France",
       metaDescription:
         "Formation IA sur mesure pour les acteurs agroalimentaires : traçabilité, qualité, commercial, admin. Présentiel en usine, cas métier réels.",
       h2Variants: [
         "Programme formation IA agroalimentaire — niveaux et durées",
         "IA et HACCP : comment l'IA accélère la mise en conformité",
       ],
-    },
-    variables: {
-      process: "montée en compétence IA équipes agro",
-      resultat: "équipes opérationnelles en 2 jours",
-      chiffre: "2",
-      unite: "jours",
-      delai: "dès la formation",
     },
     urlCible: "/fr/interventions-formations/agroalimentaire",
     canonicalParent: "/fr/interventions-formations",
@@ -2114,9 +1736,9 @@ const KW_AGRO: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Intelligence artificielle et filières agricoles françaises : état de l'art 2026",
-      metaTitle: "Intelligence artificielle filière agricole 2026 — Axion-IA",
+      metaTitle: "Intelligence artificielle filière agricole 2026",
       metaDescription:
-        "Comment l'IA transforme les coopératives, exploitations et filières agricoles françaises. Usages concrets, acteurs, ROI. Guide Axion-IA.",
+        "Comment l'IA transforme les coopératives, exploitations et filières agricoles françaises. Usages concrets, acteurs, ROI. Guide Axion-IA.com.",
       h2Variants: [
         "IA et agriculture de précision : quels usages pour les filières ?",
         "Coopératives agricoles et IA : exemples français 2026",
@@ -2137,14 +1759,14 @@ const KW_AGRO: KeywordSeed[] = [
     priorite: 2,
     niveau: 3,
     injection: {
-      h1: "Axion-IA, le cabinet IA expert secteur agroalimentaire",
-      metaTitle: "Agence IA agroalimentaire PME — Axion-IA France",
+      h1: "Axion-IA.com, le spécialiste IA du secteur agroalimentaire",
+      metaTitle: "Agence IA agroalimentaire PME — Axion-IA.com France",
       metaDescription:
-        "Axion-IA accompagne les PME agroalimentaires dans l'adoption de l'IA : audit, formation, implémentation traçabilité et qualité. Résultats mesurés.",
+        "Axion-IA.com accompagne les PME agroalimentaires dans l'IA : audit, formation, mise en place de la traçabilité et de la qualité.",
       h2Variants: [
         "Nos déploiements IA dans l'industrie agroalimentaire française",
         "Services IA pour PME agroalimentaires de 20 à 500 salariés",
-        "Pourquoi un cabinet IA spécialisé agroalimentaire fait la différence",
+        "Pourquoi un spécialiste IA de l'agroalimentaire fait la différence",
       ],
     },
     urlCible: "/fr/secteurs/agroalimentaire",
@@ -2170,21 +1792,14 @@ export const KW_COACHING_G6: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Coaching IA pour dirigeant de PME : maîtriser l'IA en 4 séances individuelles",
-      metaTitle: "Coaching IA dirigeant PME France — Axion-IA",
+      metaTitle: "Coaching IA dirigeant PME France — Axion-IA.com",
       metaDescription:
-        "Coaching IA 1-to-1 pour dirigeants de PME : comprendre, choisir et déployer l'IA dans votre entreprise. 4 séances personnalisées avec un expert Axion-IA.",
+        "Coaching IA 1-to-1 pour dirigeants de PME : comprendre, choisir et déployer l'IA. 4 séances personnalisées avec un expert Axion-IA.com.",
       h2Variants: [
         "Programme coaching IA dirigeant PME — 4 séances clés",
         "Ce qu'un dirigeant apprend en coaching IA individuel",
         "Résultats : ce que nos dirigeants coachés accomplissent en 30 jours",
       ],
-    },
-    variables: {
-      process: "acculturation et déploiement IA dirigeant",
-      resultat: "1er projet IA lancé en 30 jours",
-      chiffre: "30",
-      unite: "jours",
-      delai: "dès la 1re séance",
     },
     urlCible: "/fr/coaching-1-to-1/dirigeants",
     canonicalParent: "/fr/coaching-1-to-1",
@@ -2200,22 +1815,15 @@ export const KW_COACHING_G6: KeywordSeed[] = [
     priorite: 1,
     niveau: 3,
     injection: {
-      h1: "Coaching IA individuel pour CEO de PME : de zéro à stratège IA en 4 semaines",
-      metaTitle: "Coaching individuel IA CEO PME — Axion-IA",
+      h1: "Coaching IA individuel pour dirigeant de PME : de la découverte à la stratégie",
+      metaTitle: "Coaching individuel IA CEO PME — Axion-IA.com",
       metaDescription:
-        "Coaching 1-to-1 exclusif pour CEO de PME : stratégie IA, cas d'usage prioritaires, pilotage équipe. Séances hebdomadaires avec un expert Axion-IA.",
+        "Coaching 1-to-1 exclusif pour CEO de PME : stratégie IA, cas d'usage prioritaires, pilotage équipe. Séances hebdomadaires avec un expert Axion-IA.com.",
       h2Variants: [
         "Profil idéal : quel CEO tire le plus du coaching IA individuel ?",
         "Séances de coaching IA CEO : format et contenu",
-        "ROI du coaching IA CEO : témoignages et résultats mesurés",
+        "ROI du coaching IA pour dirigeant : quoi mesurer",
       ],
-    },
-    variables: {
-      process: "stratégie IA et leadership",
-      resultat: "roadmap IA validée en 4 semaines",
-      chiffre: "4",
-      unite: "semaines",
-      delai: "dès la 1re séance",
     },
     urlCible: "/fr/coaching-1-to-1/dirigeants",
     canonicalParent: "/fr/coaching-1-to-1",
@@ -2231,9 +1839,9 @@ export const KW_COACHING_G6: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Accompagnement IA 1 pour 1 pour dirigeants : votre expert IA dédié, votre agenda",
-      metaTitle: "Accompagnement IA dirigeant 1 pour 1 — Axion-IA",
+      metaTitle: "Accompagnement IA dirigeant 1 pour 1 — Axion-IA.com",
       metaDescription:
-        "Un expert IA Axion-IA dédié uniquement à vous : sessions à la demande, coaching régulier sur devis. Formule 1-to-1 premium pour dirigeants.",
+        "Un expert IA Axion-IA.com dédié uniquement à vous : sessions à la demande, coaching régulier sur devis. Formule 1-to-1 premium pour dirigeants.",
       h2Variants: [
         "En quoi l'accompagnement IA 1 pour 1 diffère d'une formation",
         "Votre expert IA dédié : profil et méthode de travail",
@@ -2254,21 +1862,14 @@ export const KW_COACHING_G6: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Formation personnalisée IA pour dirigeant : sur mesure, sans parcours standard",
-      metaTitle: "Formation personnalisée IA dirigeant — Axion-IA",
+      metaTitle: "Formation personnalisée IA dirigeant — Axion-IA.com",
       metaDescription:
-        "Formation IA sur mesure pour dirigeants : contenu adapté à votre secteur, vos enjeux et votre niveau. Par Axion-IA, cabinet IA B2B France.",
+        "Formation IA sur mesure pour dirigeants : contenu adapté à votre secteur, vos enjeux et votre niveau. Par Axion-IA.com, spécialiste IA B2B France.",
       h2Variants: [
         "Comment personnaliser une formation IA pour un dirigeant ?",
         "Différence entre formation catalogue et formation IA sur mesure",
         "Exemples de contenus formation IA dirigeant par secteur",
       ],
-    },
-    variables: {
-      process: "formation IA personnalisée dirigeant",
-      resultat: "100 % adapté à votre contexte",
-      chiffre: "100",
-      unite: "%",
-      delai: "dès la 1re séance",
     },
     urlCible: "/fr/coaching-1-to-1/dirigeants",
     canonicalParent: "/fr/coaching-1-to-1",
@@ -2283,12 +1884,12 @@ export const KW_COACHING_G6: KeywordSeed[] = [
     priorite: 1,
     niveau: 2,
     injection: {
-      h1: "Votre coach IA : un expert Axion-IA dédié à votre transformation digitale",
-      metaTitle: "Coach IA dirigeant d'entreprise France — Axion-IA",
+      h1: "Votre coach IA : un expert Axion-IA.com dédié à votre transformation digitale",
+      metaTitle: "Coach IA dirigeant d'entreprise France — Axion-IA.com",
       metaDescription:
-        "Axion-IA met à votre disposition un coach IA expert pour vous guider dans l'adoption de l'IA : stratégie, cas d'usage, déploiement, mesure ROI.",
+        "Axion-IA.com met à votre disposition un coach IA expert pour vous guider dans l'adoption de l'IA : stratégie, cas d'usage, déploiement, mesure ROI.",
       h2Variants: [
-        "Profil de votre coach IA Axion-IA : expertise et méthode",
+        "Profil de votre coach IA Axion-IA.com : expertise et méthode",
         "Comment se déroule une séance de coaching IA dirigeant ?",
         "Coach IA vs consultant IA : quelle différence pour un dirigeant ?",
       ],
@@ -2308,9 +1909,9 @@ export const KW_COACHING_G6: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Comment un dirigeant de PME apprend-il vraiment l'IA ? 4 chemins comparés",
-      metaTitle: "Comment un dirigeant PME apprend l'IA ? — Axion-IA",
+      metaTitle: "Comment un dirigeant PME apprend l'IA ? — Axion-IA.com",
       metaDescription:
-        "Formation collective, MOOC, coaching 1-to-1, consultant : comparatif des 4 façons d'apprendre l'IA pour un dirigeant de PME. Guide Axion-IA.",
+        "Formation collective, MOOC, coaching 1-to-1, consultant : comparatif des 4 façons d'apprendre l'IA pour un dirigeant de PME. Guide Axion-IA.com.",
       h2Variants: [
         "MOOC IA vs coaching IA dirigeant : ce que vous apprenez vraiment",
         "Le coaching 1-to-1 : le format le plus adapté aux dirigeants de PME",
@@ -2332,12 +1933,12 @@ export const KW_COACHING_G6: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Accompagnement IA 1-to-1 : résultats réels de nos dirigeants coachés",
-      metaTitle: "Accompagnement IA 1-to-1 résultats — Axion-IA France",
+      metaTitle: "Accompagnement IA 1-to-1 résultats — Axion-IA.com France",
       metaDescription:
-        "Découvrez les résultats concrets obtenus par les dirigeants coachés par Axion-IA en 1-to-1 : projets IA lancés, heures économisées, CA impacté.",
+        "Découvrez les résultats concrets obtenus par les dirigeants coachés par Axion-IA.com en 1-to-1 : projets IA lancés, heures économisées, CA impacté.",
       h2Variants: [
-        "Études de cas : dirigeants PME coachés en IA 1-to-1",
-        "Témoignages dirigeants : leur bilan après 4 séances coaching IA",
+        "Dirigeants de PME et coaching IA 1-to-1 : cas d'usage",
+        "Faire le bilan après un parcours de coaching IA",
       ],
     },
     urlCible: "/fr/coaching-1-to-1/dirigeants",
@@ -2354,21 +1955,14 @@ export const KW_COACHING_G6: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Coaching IA pour directeur général d'ETI : piloter la transformation IA à l'échelle",
-      metaTitle: "Coaching IA ETI directeur général — Axion-IA",
+      metaTitle: "Coaching IA ETI directeur général — Axion-IA.com",
       metaDescription:
-        "Coaching IA 1-to-1 pour DG d'ETI : gouvernance IA, sélection prestataires, pilotage DSI, communication COMEX. Accompagnement Axion-IA niveau exécutif.",
+        "Coaching IA 1-to-1 pour DG d'ETI : gouvernance IA, sélection prestataires, pilotage DSI, communication COMEX. Accompagnement Axion-IA.com niveau exécutif.",
       h2Variants: [
         "Enjeux IA spécifiques aux directeurs généraux d'ETI",
         "Comment piloter la transformation IA d'une ETI depuis la direction ?",
         "Coaching IA DG ETI : format, fréquence et livrables",
       ],
-    },
-    variables: {
-      process: "pilotage transformation IA ETI",
-      resultat: "feuille de route IA ETI validée en 6 semaines",
-      chiffre: "6",
-      unite: "semaines",
-      delai: "dès le 1er mois",
     },
     urlCible: "/fr/coaching-1-to-1/dirigeants",
     canonicalParent: "/fr/coaching-1-to-1",
@@ -2383,12 +1977,12 @@ export const KW_COACHING_G6: KeywordSeed[] = [
     priorite: 2,
     niveau: 3,
     injection: {
-      h1: "Combien coûte une séance de coaching IA pour dirigeant ? Tarifs Axion-IA 2026",
-      metaTitle: "Séance coaching IA dirigeant tarif — Axion-IA France",
+      h1: "Combien coûte une séance de coaching IA pour dirigeant ? Tarifs Axion-IA.com 2026",
+      metaTitle: "Séance coaching IA dirigeant tarif — Axion-IA.com France",
       metaDescription:
-        "Tarifs et formules de coaching IA 1-to-1 pour dirigeants par Axion-IA : séance unique, forfait 4 séances, coaching régulier sur devis. Demandez un devis.",
+        "Coaching IA 1-to-1 pour dirigeants par Axion-IA.com : séance unique, forfait 4 séances ou coaching régulier sur devis. Demandez un devis.",
       h2Variants: [
-        "Formules et tarifs coaching IA dirigeant Axion-IA",
+        "Formules et tarifs coaching IA dirigeant Axion-IA.com",
         "Séance découverte coaching IA dirigeant : ce qui est inclus",
         "ROI d'une séance de coaching IA : qu'est-ce que ça rapporte concrètement ?",
       ],
@@ -2408,9 +2002,9 @@ export const KW_COACHING_G6: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Coach IA opérationnel en France : concret, mesurable, sans jargon inutile",
-      metaTitle: "Coach IA opérationnel France — Axion-IA",
+      metaTitle: "Coach IA opérationnel France — Axion-IA.com",
       metaDescription:
-        "Le coaching IA Axion-IA est opérationnel : chaque séance produit un livrable actionnable. Pas de slides, pas de théorie creuse — des résultats terrain.",
+        "Le coaching IA Axion-IA.com est opérationnel : chaque séance produit un livrable actionnable. Pas de slides, pas de théorie creuse — des résultats terrain.",
       h2Variants: [
         "Ce qui distingue un coaching IA opérationnel d'une conférence",
         "Livrables de chaque séance coaching IA opérationnel",

@@ -163,8 +163,8 @@ describe("rendez-vous : l'interrupteur reste éteint", () => {
 });
 
 describe("rendez-vous : chaque message rendu en 2027", () => {
-  it("la famille compte ses 13 noms", () => {
-    expect(NOMS.length).toBe(13);
+  it("la famille compte ses 15 noms", () => {
+    expect(NOMS.length).toBe(15);
   });
 
   it("estampille de famille, pastille « Rendez-vous » quand le gabarit n'en pose pas", () => {
@@ -330,7 +330,7 @@ describe("recapRendezVous : valeurs telles que posées par l'émetteur", () => {
     expect(r?.lignes).toContainEqual({ cle: "Durée", valeur: "30 minutes" });
     expect(
       recapRendezVous("rencontre-invitation", { debutIso: "pas une date" }, "fr")?.lignes,
-    ).toEqual([{ cle: "Où", valeur: "Visioconférence Google Meet" }]);
+    ).toEqual([{ cle: "Où", valeur: "En visioconférence" }]);
   });
 
   it("les autres noms et les noms inconnus n'ont aucun récapitulatif", () => {

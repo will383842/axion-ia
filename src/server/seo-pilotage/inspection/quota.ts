@@ -3,7 +3,7 @@
  * propriété, et 600 par minute. UN compteur Redis par propriété et par jour du Pacifique
  * (`gsc:inspection:quota:<propriete>:<jour>`, un hash : un champ par usage). Répartition :
  * suivi 150, vérificateur 200, enrichis 100, diagnostic 150, rotation 1 000 (dont hors liste 300 quand
- * son interrupteur est allumé), manuel 200, réserve 200. La réserve n'est JAMAIS prise automatiquement.
+ * son interrupteur est allumé, et 50 pour l'échantillon par famille), manuel 200, réserve 200. La réserve n'est JAMAIS prise automatiquement.
  *
  * Bascule : l'ancienne clé `gsc:inspection:quota:<jour>` (sans propriété) est additionnée par le script
  * Lua à la nouvelle, pour le décompte par usage comme pour la somme ; seules les écritures vont à la nouvelle.
@@ -11,6 +11,8 @@
  * La réservation est ATOMIQUE (script Lua) : deux workers ne peuvent pas dépasser le plafond.
  * Module sans I/O direct : le magasin est injecté.
  */
+
+import { estProprieteActuelle } from "../adaptateur/propriete";
 export const CLE_QUOTA_PREFIXE = "gsc:inspection:quota:";
 export const PLAFOND_JOUR = 2000;
 /** Propriété par défaut (nom d'hôte du site, public). */
@@ -22,6 +24,8 @@ export const QUOTA_PAR_USAGE = {
   diagnostic: 150,
   rotation: 1000,
   hors_liste: 300,
+  /** P-dc-7 : échantillon stratifié par famille d'URL (≈ 350 par semaine). */
+  familles: 50,
   manuel: 200,
   reserve: 200,
 } as const;
@@ -40,15 +44,23 @@ export const PLAFOND_AUTOMATIQUE = PLAFOND_JOUR - QUOTA_PAR_USAGE.reserve;
  * (ses 300 sont prises sur la rotation, jamais sur un autre usage). Le plafond total reste vérifié dans
  * le script Lua sur la somme de TOUS les champs.
  */
-export function partRotation(horsListeActif: boolean): number {
-  return QUOTA_PAR_USAGE.rotation - (horsListeActif ? QUOTA_PAR_USAGE.hors_liste : 0);
+export function partRotation(horsListeActif: boolean, famillesActif = false): number {
+  return (
+    QUOTA_PAR_USAGE.rotation -
+    (horsListeActif ? QUOTA_PAR_USAGE.hors_liste : 0) -
+    (famillesActif ? QUOTA_PAR_USAGE.familles : 0)
+  );
 }
 
 export interface OptionsReservation {
   /** Interrupteur « hors liste » allumé : la rotation cède 300. */
   readonly horsListeActif?: boolean;
+  /** Échantillon par famille (P-dc-7) allumé : la rotation cède 50. */
+  readonly famillesActif?: boolean;
   /** Propriété Search Console ; défaut : le site. */
   readonly propriete?: string;
+  /** Environnement lu pour reconnaître la propriété du site. Défaut : `process.env`. */
+  readonly env?: Readonly<Record<string, string | undefined>>;
 }
 /** 600 par minute chez Google ; on reste à la moitié (5 appels par seconde). */
 export const DEBIT_MAX_PAR_MINUTE = 300;
@@ -90,9 +102,21 @@ export interface MagasinQuota {
   lire?(cles: readonly string[]): Promise<Record<string, number>>;
 }
 
-function clesDuJour(maintenant: Date, propriete?: string): { cle: string; ancienne: string } {
+function clesDuJour(
+  maintenant: Date,
+  propriete?: string,
+  env: Readonly<Record<string, string | undefined>> = process.env,
+): { cle: string; ancienne: string | undefined } {
   const jour = jourPacifique(maintenant);
-  return { cle: cleQuota(jour, propriete), ancienne: cleQuotaAncienne(jour) };
+  // L'ancienne clé sans propriété appartient au site : une autre propriété ne l'additionne pas.
+  // Demandée par son adresse (`GSC_PROPERTY_URL`), la propriété du site garde son compteur unique.
+  const duSite = propriete === PROPRIETE_PAR_DEFAUT || estProprieteActuelle(propriete, env);
+  // Même normalisation que les autres clés : un `sc-domain` en capitales n'ouvre pas un 2e quota.
+  const autre = /^sc-domain:/i.test(propriete ?? "") ? propriete?.toLowerCase() : propriete;
+  return {
+    cle: cleQuota(jour, duSite ? PROPRIETE_PAR_DEFAUT : autre),
+    ancienne: duSite ? cleQuotaAncienne(jour) : undefined,
+  };
 }
 
 export async function reserverInspections(
@@ -108,12 +132,14 @@ export async function reserverInspections(
   if (!(demande > 0)) return 0;
   // Exploitation : allumer `SEO_INSPECTION_HORS_LISTE_ENABLED` de préférence AVANT 07 h 00 (Paris). Allumé en
   // cours de journée après que la rotation a pris 1 000, le hors liste prend 300 (le total reste ≤ 1 800).
-  const { cle, ancienne } = clesDuJour(maintenant, options.propriete);
+  const { cle, ancienne } = clesDuJour(maintenant, options.propriete, options.env);
   return magasin.reserver(
     cle,
     usage,
     demande,
-    usage === "rotation" ? partRotation(options.horsListeActif === true) : QUOTA_PAR_USAGE[usage],
+    usage === "rotation"
+      ? partRotation(options.horsListeActif === true, options.famillesActif === true)
+      : QUOTA_PAR_USAGE[usage],
     PLAFOND_AUTOMATIQUE,
     ancienne,
   );
@@ -129,10 +155,11 @@ export async function reserverSuivi(
   max: number,
   maintenant: Date,
   propriete?: string,
+  env?: Readonly<Record<string, string | undefined>>,
 ): Promise<number> {
   const demande = Math.floor(n);
   if (!(demande > 0)) return 0;
-  const { cle, ancienne } = clesDuJour(maintenant, propriete);
+  const { cle, ancienne } = clesDuJour(maintenant, propriete, env);
   return magasin.reserver(
     cle,
     "suivi",
@@ -150,17 +177,23 @@ export interface ConsommationUsage {
   readonly reste: number;
 }
 
-/** Lecture « consommation par usage » du jour (nouvelle + ancienne clé additionnées). */
+/**
+ * Lecture « consommation par usage » du jour (nouvelle + ancienne clé additionnées).
+ * `null` = le magasin ne sait pas lire : jamais un faux zéro.
+ */
 export async function consommationParUsage(
   magasin: MagasinQuota,
   maintenant: Date,
   options: OptionsReservation = {},
-): Promise<ConsommationUsage[]> {
-  const { cle, ancienne } = clesDuJour(maintenant, options.propriete);
-  const h = (await magasin.lire?.([cle, ancienne])) ?? {};
+): Promise<ConsommationUsage[] | null> {
+  if (!magasin.lire) return null;
+  const { cle, ancienne } = clesDuJour(maintenant, options.propriete, options.env);
+  const h = await magasin.lire(ancienne ? [cle, ancienne] : [cle]);
   return (Object.keys(QUOTA_PAR_USAGE) as UsageQuota[]).map((usage) => {
     const plafond =
-      usage === "rotation" ? partRotation(options.horsListeActif === true) : QUOTA_PAR_USAGE[usage];
+      usage === "rotation"
+        ? partRotation(options.horsListeActif === true, options.famillesActif === true)
+        : QUOTA_PAR_USAGE[usage];
     const consomme = Math.max(0, Math.floor(h[usage] ?? 0));
     return { usage, plafond, consomme, reste: Math.max(0, plafond - consomme) };
   });

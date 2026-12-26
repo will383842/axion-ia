@@ -29,6 +29,8 @@
 // Fail-soft + stub-safe (ADR 0026) : `<urlset>` vide valide si DB absente / build
 // stub (le garde `stub.invalid` retourne [] avant même le call Prisma).
 
+import { reponseSitemapConditionnelle } from "@/lib/seo/sitemap-conditionnel";
+import { lecteurLastmod, texteLastmod } from "@/lib/seo/lastmod-reel";
 import { prisma } from "@/lib/prisma";
 import {
   SitemapDbIndisponibleError,
@@ -102,7 +104,7 @@ export async function listEvergreenNewsEntries(): Promise<Array<{ loc: string; l
   return entries;
 }
 
-export async function GET(): Promise<Response> {
+export async function GET(req?: Request): Promise<Response> {
   let entries: Awaited<ReturnType<typeof listEvergreenNewsEntries>>;
   try {
     entries = await listEvergreenNewsEntries();
@@ -113,11 +115,13 @@ export async function GET(): Promise<Response> {
     }
     throw err;
   }
+  // K8 : dates réelles (éteint : la date actuelle).
+  const lastmodPour = await lecteurLastmod(entries.map((e) => e.loc));
   const urlBlocks = entries.map(
     ({ loc, lastmod }) =>
       `  <url>
     <loc>${loc}</loc>
-    <lastmod>${lastmod}</lastmod>
+    <lastmod>${texteLastmod(lastmodPour(loc, lastmod))}</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>`,
@@ -129,10 +133,8 @@ ${urlBlocks.join("\n")}
 </urlset>
 `;
 
-  return new Response(body, {
-    headers: {
-      "Content-Type": "application/xml; charset=utf-8",
-      "Cache-Control": "public, max-age=300, s-maxage=600, stale-while-revalidate=3600",
-    },
+  return reponseSitemapConditionnelle(req, body, {
+    "Content-Type": "application/xml; charset=utf-8",
+    "Cache-Control": "public, max-age=300, s-maxage=600, stale-while-revalidate=3600",
   });
 }

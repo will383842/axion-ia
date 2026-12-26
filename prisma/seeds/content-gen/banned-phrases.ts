@@ -48,12 +48,12 @@ const BANNED_PHRASES: ReadonlyArray<SeedBannedPhrase> = [
   // Cf. RETIRED_PATTERNS ci-dessous pour la désactivation de la ligne en base.
   {
     pattern: "studio",
-    reason: "Naming brand — utiliser 'cabinet IA opérationnel'",
+    reason: "Naming brand — utiliser « Axion-IA.com »",
     severity: "warn",
   },
   {
     pattern: "atelier",
-    reason: "Naming brand — utiliser 'cabinet IA opérationnel'",
+    reason: "Naming brand — utiliser « Axion-IA.com »",
     severity: "warn",
   },
 
@@ -66,7 +66,7 @@ const BANNED_PHRASES: ReadonlyArray<SeedBannedPhrase> = [
   },
   {
     pattern: "appel de cadrage",
-    reason: "Mot interdit : on dit « Diagnostic IA » (S4 §4.1)",
+    reason: "Mot interdit : on dit « premier échange gratuit » (S4 §4.1)",
     severity: "block",
   },
   {
@@ -131,7 +131,7 @@ const BANNED_PHRASES: ReadonlyArray<SeedBannedPhrase> = [
   { pattern: "game changer", reason: "Marketing-hype anglicisme", severity: "warn" },
   {
     pattern: "ADN",
-    reason: "Métaphore creuse interdite (cabinet IA opérationnel = ROI, pas ADN)",
+    reason: "Métaphore creuse interdite (Axion-IA.com = ROI, pas ADN)",
     severity: "warn",
   },
   { pattern: "écosystème", reason: "Buzzword sur-utilisé", severity: "warn" },

@@ -26,6 +26,14 @@ describe("workflow retrait-mentions-financement : garde-fous", () => {
     expect(yml).toContain("backupRun.findFirst");
     expect(yml).toContain("24*3600*1000");
   });
+  it("juge les entrées en entier, pas ligne par ligne", () => {
+    const debut = yml.indexOf("- name: Valider les entrées");
+    const etape = yml.slice(debut, yml.indexOf("- name: Setup SSH"));
+    expect(debut).toBeGreaterThan(-1);
+    expect(etape).toContain('[[ ! "$PLAN_SHA" =~ $MOTIF_SHA ]]');
+    expect(etape).toContain('[[ ! "$ONLY" =~ $MOTIF_IDS ]]');
+    expect(etape).not.toContain("| grep");
+  });
   it("purge par lots de 30 puis IndexNow", () => {
     expect(yml).toContain("split -l 30");
     expect(yml).toContain("api.indexnow.org");
@@ -51,7 +59,7 @@ describe("script retrait-mentions-financement : garde-fous", () => {
     expect(script).toContain("--apply exige --plan-sha");
   });
   it("restore écrit aussi --urls et --report ; la FAQ fille purge la page de l'article parent", () => {
-    const restore = script.slice(script.indexOf('if (o.mode === "restore")'));
+    const restore = script.slice(script.indexOf('if (o.mode === "restore" ||'));
     expect(restore.slice(0, restore.indexOf("return;"))).toMatch(
       /fs\.writeFileSync\(o\.rapport[\s\S]*fs\.writeFileSync\(o\.urls/,
     );

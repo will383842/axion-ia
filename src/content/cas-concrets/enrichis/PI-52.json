@@ -1,0 +1,108 @@
+{
+  "id": "PI-52",
+  "requete_principale": "matériel manquant au retour",
+  "titre_question": "Comment facturer le matériel manquant au retour avec l'IA ?",
+  "meta_description": "Facturer le matériel manquant au retour avec l'IA : quantités sorties et rendues comparées, facture à valider. Exemple sur données fictives.",
+  "reponse_directe": "L'IA aide à repérer le matériel manquant au retour en comparant les quantités sorties et rendues, puis prépare la facture. Axion-IA.com met en place ce suivi avec les loueurs de matériel, TPE et PME ; le responsable valide les frais avant envoi.",
+  "definition": "Le matériel manquant au retour désigne les articles notés à la sortie d'une location qui ne sont pas rendus lorsque le client rapporte le reste.",
+  "intertitres": {
+    "gain": "Compter avant de clore la location",
+    "demonstration": "Six colliers absents, une roulette cassée",
+    "situation": "Au dépôt, les oublis passent inaperçus",
+    "moyen": "Du bon de sortie à la facture",
+    "conditions": "Sans comptage fiable, pas de facture",
+    "validation": "Qui valide les frais ?",
+    "questions": "Vos questions sur les retours"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA compare les quantités rendues aux quantités sorties, signale manques et retards, puis prépare la facture à valider.",
+  "demonstration": {
+    "entree": [
+      "Aujourd'hui : 12 juin. Location Mercier, retour prévu le 10 juin.",
+      "Sortis : 20 planchers, 40 colliers, 4 roulettes.",
+      "Rendus le 10 juin : 20 planchers, 34 colliers, 4 roulettes dont une cassée.",
+      "Tarifs : collier manquant 6 € HT, roulette cassée 45 € HT.",
+      "Location : 320 € HT, pas encore facturée."
+    ],
+    "traitement": [
+      "Manquant = quantité sortie − quantité rendue.",
+      "À facturer = quantité manquante ou cassée × tarif HT."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : articles sortis, rendus et à facturer après une location",
+      "colonnes": ["Article", "Sortis", "Rendus", "À facturer HT"],
+      "lignes": [
+        ["Planchers", "20", "20", "0 €"],
+        ["Colliers", "40", "34", "36 €"],
+        ["Roulettes", "4", "4, dont une cassée", "45 €"]
+      ]
+    },
+    "lecture": "Six colliers manquent et une roulette est cassée, soit 81 € HT. Avec la location de 320 € HT, la facture préparée atteint 401 € HT ; le responsable vérifie avant tout envoi."
+  },
+  "prerequis": [
+    "Une liste des articles loués, avec leur quantité et leur tarif.",
+    "Un bon de sortie rempli avant le départ du matériel.",
+    "Une personne qui compte et contrôle chaque retour au dépôt."
+  ],
+  "limites": [
+    "Un comptage fait à la hâte, ou oublié au départ, rend le manque impossible à établir.",
+    "Le suivi compte les articles, mais il ne juge pas seul l'usure normale d'un outil."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment compter vite les petites pièces au retour ?",
+      "reponse": "Les petites pièces se comptent plus vite quand elles sortent en lots identifiés, comme un bac de quarante colliers. Au retour, la personne du dépôt saisit la quantité présente sur son téléphone ou sa tablette. L'écart avec la sortie s'affiche alors, avant que le client soit parti."
+    },
+    {
+      "question": "Que faire si le client rapporte le matériel en plusieurs fois ?",
+      "reponse": "Un retour en plusieurs fois s'enregistre à chaque passage, avec la date et les quantités rapportées. La location reste ouverte tant qu'il manque des articles. Le responsable décide du moment où le solde est considéré comme manquant, selon ce qui a été convenu avec le client."
+    },
+    {
+      "question": "Comment repérer une location qui n'est pas rentrée ?",
+      "reponse": "Une location qui n'est pas rentrée apparaît dans la liste dès que sa date de retour prévue est passée. Le comptoir peut alors appeler le client pour convenir d'un jour. La suite, y compris d'éventuels jours ajoutés, reste une décision du responsable selon vos conditions."
+    },
+    {
+      "question": "Le matériel retrouvé après la facture peut-il être repris ?",
+      "reponse": "Oui, le matériel retrouvé après la facture peut être repris si le responsable l'accepte. Le retour tardif est noté dans la location, puis une correction de la facture est préparée pour validation. Demandez à votre expert-comptable la manière habituelle de passer cette correction."
+    },
+    {
+      "question": "Faut-il enregistrer chaque article avec un numéro ?",
+      "reponse": "Non, un numéro par article n'est utile que pour les machines ou les pièces de valeur. Les planchers, colliers ou chaises se suivent par quantité, ce qui va plus vite au comptoir. Choisissez le niveau de détail avant de commencer, famille de matériel par famille."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Recherche du 22/12/2026 (INSEE, DGCCRF, ministère de l'Intérieur) : aucun chiffre officiel trouvé sur le matériel non rendu en location.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Retour fictif de trois articles ; les colliers, 34 rendus sur 40, sont mis en couleur.",
+    "legende": "Données fictives : 34 colliers rendus sur 40 sortis.",
+    "lignes": [
+      ["Planchers", "20 sur 20"],
+      ["Colliers", "34 sur 40"],
+      ["Roulettes", "1 cassée"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Le matériel loué est compté au retour, les manques sont facturés",
+    "resume_court": "Chaque sortie est notée, chaque retour compté, et les manques sont proposés à la facture après accord du responsable.",
+    "ce_que_ca_change": "Les manques et la casse sont repérés au moment du retour. Vous les voyez sur la facture préparée avec la location, au lieu de les découvrir à la sortie suivante.",
+    "situation_depart": "Une entreprise loue des outils, des échafaudages ou du matériel de réception. Au retour, on pose tout au dépôt sans compter. Le client suivant découvre qu'il manque des colliers, et personne ne sait plus qui les avait.",
+    "moyen": "Les articles et quantités sont notés à la sortie, avec la date de retour. Au retour, la saisie des quantités présentes fait apparaître les écarts, et une facture est préparée pour validation.",
+    "etapes": [
+      "Vous listez le matériel loué et les tarifs",
+      "Le bon de sortie et de retour est réglé ensemble",
+      "L'équipe compte et note l'état au retour",
+      "Le responsable valide les frais avant la facture"
+    ],
+    "validation_humaine": "Le responsable valide l'état au retour, les frais retenus et l'envoi de la facture.",
+    "formation_associee": "La formation apprend à votre équipe à noter départs et retours."
+  },
+  "a_verifier_droit": null
+}

@@ -1,0 +1,197 @@
+/*
+ * /fr/formations/secteurs (v2027), passe qualité du 22/12/2026. Feuille PROPRE à la page : elle s'ajoute à
+ * formations.css et formations-listes.css sans les modifier. Aucun hex, aucun rgba : jetons. Texte ≥ 1rem.
+ * Idée visuelle : la mosaïque des secteurs (une tuile par formation, tailles inégales).
+ */
+.p27 .fm-hero.fl-hero-propre {
+  padding-block: var(--s-2) clamp(56px, 6vw, 88px);
+  background:
+    radial-gradient(circle at 90% 4%, color-mix(in srgb, var(--color-pep-peche) 70%, transparent), transparent 50%),
+    var(--color-bg);
+}
+.p27 .fm-hero.fl-hero-propre .fm-hero-in {
+  gap: var(--s-3);
+}
+.p27 .fm-hero.fl-hero-propre .fl-chip {
+  margin-bottom: var(--s-2);
+}
+.p27 .fm-hero.fl-hero-propre .p27-h--1 {
+  max-width: 17ch;
+  font-size: clamp(2.125rem, 1.25rem + 3vw, 3.75rem);
+  line-height: 1.03;
+}
+.p27 .fm-hero.fl-hero-propre .p27-acc {
+  white-space: nowrap;
+}
+.p27 .fm-hero.fl-hero-propre .fm-appui {
+  margin-top: 16px;
+  max-width: 36ch;
+  font-size: 1.0625rem;
+  line-height: 1.4;
+}
+.p27 .fm-hero.fl-hero-propre .fl-puces {
+  display: none;
+}
+.p27 .fm-hero.fl-hero-propre .fm-act {
+  margin-top: 18px;
+  gap: 8px;
+}
+.p27 .fm-hero.fl-hero-propre .fm-act .p27-btn {
+  width: 100%;
+}
+.p27 .fl-vis-propre {
+  min-width: 0;
+}
+
+/* La mosaïque : huit tuiles, tailles inégales, deux inclinées */
+.p27 .fs-mosaique {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 4px 4px 8px 0;
+  list-style: none;
+}
+.p27 .fs-mosaique li {
+  grid-column: span 2;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 8px 12px;
+  border: 2px solid var(--color-ink);
+  border-radius: 16px;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  box-shadow: 3px 3px 0 var(--color-ink);
+}
+.p27 .fs-mosaique b {
+  font: 800 1rem/1.15 var(--font-sans);
+}
+.p27 .fs-mosaique svg {
+  width: 22px;
+  height: 22px;
+  flex: none;
+}
+.p27 .fs-mosaique li:nth-child(1) {
+  background: var(--color-pep-safran);
+  transform: rotate(-1.5deg);
+}
+.p27 .fs-mosaique li:nth-child(3) {
+  background: var(--color-pep-peche);
+}
+.p27 .fs-mosaique li:nth-child(4) {
+  background: var(--color-mocha);
+  color: var(--color-mocha-fg);
+}
+.p27 .fs-mosaique li:nth-child(5) {
+  grid-column: span 4;
+  background: var(--color-terracotta);
+  color: var(--color-paper);
+  transform: rotate(0.8deg);
+}
+.p27 .fs-mosaique li:nth-child(6) {
+  background: var(--color-sand);
+}
+.p27 .fs-mosaique li:nth-child(8) {
+  background: var(--color-pep-jaune-clair);
+}
+.p27 .fs-mosaique li:nth-child(7) {
+  grid-column: span 2;
+}
+
+/* « En bref », sous le premier écran, déplié */
+.p27 .fl-bande-bref {
+  padding-block: var(--s-3) 0;
+  background: var(--color-bg);
+}
+.p27 .fl-bande-bref .p27-in > b {
+  display: block;
+  margin-bottom: 6px;
+  font: 800 1rem/1 var(--font-sans);
+  color: var(--color-terracotta);
+}
+.p27 .fl-bande-bref p {
+  margin: 0;
+  max-width: 80ch;
+  padding: 14px 20px;
+  border-left: 6px solid var(--color-terracotta);
+  border-radius: 4px 18px 18px 4px;
+  background: var(--color-paper);
+  font: 500 1rem/1.5 var(--font-sans);
+}
+
+@media (min-width: 600px) {
+  .p27 .fm-hero.fl-hero-propre .fm-act .p27-btn {
+    width: auto;
+  }
+}
+@media (min-width: 900px) {
+  .p27 .fm-hero.fl-hero-propre {
+    padding-block: var(--s-3) clamp(64px, 7vw, 104px);
+  }
+  .p27 .fm-hero.fl-hero-propre .fm-hero-in {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(32px, 4vw, 72px);
+  }
+  .p27 .fm-hero.fl-hero-propre .fm-appui {
+    margin-top: 24px;
+    font-size: 1.3125rem;
+  }
+  .p27 .fm-hero.fl-hero-propre .fl-puces {
+    display: flex;
+    margin-top: 20px;
+  }
+  .p27 .fm-hero.fl-hero-propre .fm-act {
+    margin-top: 26px;
+  }
+  .p27 .fs-mosaique {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 14px;
+    padding: 8px 10px 12px 0;
+  }
+  .p27 .fs-mosaique li {
+    grid-column: span 2;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 18px;
+    min-height: 132px;
+    padding: 18px;
+    border-radius: 24px;
+    box-shadow: 6px 6px 0 var(--color-ink);
+  }
+  .p27 .fs-mosaique b {
+    font-size: 1.25rem;
+  }
+  .p27 .fs-mosaique svg {
+    width: 34px;
+    height: 34px;
+  }
+  .p27 .fs-mosaique li:nth-child(1),
+  .p27 .fs-mosaique li:nth-child(2),
+  .p27 .fs-mosaique li:nth-child(7),
+  .p27 .fs-mosaique li:nth-child(8) {
+    grid-column: span 3;
+  }
+  .p27 .fs-mosaique li:nth-child(3),
+  .p27 .fs-mosaique li:nth-child(6) {
+    grid-column: span 2;
+  }
+  .p27 .fs-mosaique li:nth-child(4),
+  .p27 .fs-mosaique li:nth-child(5) {
+    grid-column: span 4;
+  }
+}
+/* Appel final : le lien « Voir toutes les formations » ne colle plus au bouton. */
+.p27[data-page="formations-secteurs"] .fm-nuit-act {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+}
+.p27[data-page="formations-secteurs"] .fm-nuit-ecrire {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}

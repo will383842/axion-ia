@@ -150,7 +150,7 @@ export function intentionDe(
 }
 
 const PAGES_ABSENTES = ["/glossaire/base-vectorielle", "/guides/mettre-en-place-ia-pme"];
-const MOTS_INTERDITS = /qualiopi|\bopco\b|\bcpf\b|certification|certifi[ée]|financement|grenoble/i;
+const MOTS_INTERDITS = /qualiopi|\bopco\b|\bcpf\b|certification|certifi[ée]|financement/i;
 const GAIN_GARANTI = /aucun\s+gain\s+garanti/i;
 const WILLIAMS_SEUL = /williams\s+seul/i;
 // Ces deux contrôles de l'intention « locale » portent sur la page (JSON-LD, balises géo), pas
@@ -167,7 +167,7 @@ const GARANTI = /(?<![a-z])garantie?s?(?![a-z])/;
 function mentionsInterdites(texte: string): string[] {
   const p: string[] = [];
   if (MOTS_INTERDITS.test(texte)) {
-    p.push("mention interdite (certification, Qualiopi, CPF, OPCO, financement ou Grenoble)");
+    p.push("mention interdite (certification, Qualiopi, CPF, OPCO ou financement)");
   }
   const interdits = detecterInterdits(texte, {
     actualite: false,
@@ -175,7 +175,7 @@ function mentionsInterdites(texte: string): string[] {
   });
   for (const i of interdits) p.push(`interdit de publication : ${i.code}`);
   if (GAIN_GARANTI.test(texte)) p.push("« Aucun gain garanti » interdit");
-  if (WILLIAMS_SEUL.test(texte)) p.push("Axion-IA est une start-up avec collaborateurs");
+  if (WILLIAMS_SEUL.test(texte)) p.push("Axion-IA.com est une entreprise avec collaborateurs");
   if (MENTION_IA.test(normaliserPourControle(texte))) {
     p.push("mention « généré ou rédigé par une IA » interdite");
   }
@@ -202,7 +202,7 @@ function problemesDeFaq(html: string): string[] {
 }
 
 /** Au moins un tableau avec en-tête et 3 lignes de contenu. */
-function aUnTableauUtile(html: string): boolean {
+export function aUnTableauUtile(html: string): boolean {
   return [...html.matchAll(/<table\b[^>]*>([\s\S]*?)<\/table>/gi)].some((m) => {
     const tableau = m[1] ?? "";
     if (!/<thead\b/i.test(tableau)) return false;

@@ -1,16 +1,21 @@
 /**
- * Blocs communs au hub et à la fiche secteur v2027 : composants SERVEUR, balisage et classes des maquettes
+ * Blocs communs au hub, à la fiche secteur et à la page secteur × activité v2027 : composants SERVEUR, balisage et classes des maquettes
  * (27-secteurs/maquette-secteurs.html, maquette-secteur.html). Les adresses sont écrites avec `/fr`.
  */
 import Link from "next/link";
 
 import { BoutonAppel } from "@/components/pages-2027/socle/BoutonAppel";
+import { REGLE_REMBOURSEMENT } from "@/content/journee-ia-commun";
+import { JOURNEE_IA_TIER, formatTierPrice } from "@/content/pricing";
 
 import { DATE_MAJ_ISO, DATE_MAJ_LISIBLE, MICRO_LIGNE, type Secteur2027 } from "./contenu-2027";
 import { Fleche, Icone } from "./icones";
 import { T } from "./typo";
 
 const IMG = "/refonte/secteurs";
+
+const insecable = (t: string): string => t.replace(/[\u202f\u00a0 ]/g, "\u00a0");
+export const ponctuation = (t: string): string => t.replace(/ ([:;?!»€%])/g, "\u00a0$1");
 
 export const urlSecteur = (slug: string): string => `/fr/secteurs/${slug}`;
 
@@ -82,7 +87,7 @@ export function H2({
 export function FilAriane({ items }: { items: ReadonlyArray<{ href?: string; nom: string }> }) {
   return (
     <nav aria-label="Fil d’Ariane">
-      <ol className={`sc-fil${items.length > 3 ? "long" : ""}`}>
+      <ol className={items.length > 3 ? "sc-fil long" : "sc-fil"}>
         {items.map((it) => (
           <li key={it.nom}>
             {it.href ? (
@@ -288,5 +293,104 @@ export function BarreCollee({ depuis }: { depuis: string }) {
     <div className="sc-coll" id="sc-coll">
       <BoutonPlein depuis={depuis} />
     </div>
+  );
+}
+
+/** Avant / avec l'IA : deux panneaux et leurs dessins (décor), tracés aux jetons de la charte. */
+export function AvantApres({ avant, apres }: { avant: string; apres: string }) {
+  return (
+    <div className="sc-ap">
+      <div className="pn av">
+        <em>Aujourd’hui</em>
+        <p>
+          <T>{avant}</T>
+        </p>
+        <SvgAvant />
+      </div>
+      <div className="fl" aria-hidden="true">
+        <Fleche />
+      </div>
+      <div className="pn ap">
+        <em>Avec l’IA</em>
+        <p>
+          <T>{apres}</T>
+        </p>
+        <SvgApres />
+      </div>
+    </div>
+  );
+}
+
+/** Offre : prix (`pricing.ts`), règle de remboursement et condition (`journee-ia-commun.ts`), lien CGV. */
+export function OffreJournee() {
+  const prix = insecable(formatTierPrice(JOURNEE_IA_TIER));
+  return (
+    <section className="band peche" id="offre" aria-labelledby="t-o">
+      <div className="in">
+        <H2 id="t-o" avant="La Journée IA, chez " accent="vous" />
+        <div className="sc-of">
+          <div className="prix">
+            <b>{prix}</b>
+            <span>la journée, dans vos locaux, partout en France</span>
+          </div>
+          <div className="reg">
+            <p className="f">{ponctuation(REGLE_REMBOURSEMENT.phrase)}</p>
+            <div className="cond">
+              <p className="c">{ponctuation(REGLE_REMBOURSEMENT.condition)}</p>
+              <p>
+                <Link className="cg" href="/fr/conditions-generales#article-47" prefetch={false}>
+                  Voir les conditions (CGV, article 47)
+                </Link>
+              </p>
+            </div>
+            <p>
+              <Link className="btn-p" href="/fr/journee-ia" prefetch={false}>
+                Voir la Journée IA <Fleche />
+              </Link>
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function SvgAvant() {
+  return (
+    <svg className="v" viewBox="0 0 200 150" aria-hidden="true" focusable="false">
+      <g transform="rotate(-8 60 50)">
+        <rect x="14" y="20" width="76" height="62" rx="8" fill="var(--color-pep-safran)" />
+        <rect x="26" y="38" width="46" height="7" rx="3.5" fill="var(--color-ink)" opacity=".5" />
+        <rect x="26" y="52" width="32" height="7" rx="3.5" fill="var(--color-ink)" opacity=".3" />
+      </g>
+      <g transform="rotate(6 130 60)">
+        <rect x="96" y="40" width="70" height="58" rx="8" fill="var(--color-terracotta-on-mocha)" />
+        <rect x="108" y="58" width="44" height="7" rx="3.5" fill="var(--color-ink)" opacity=".5" />
+      </g>
+      <g transform="rotate(-3 90 110)">
+        <rect x="40" y="86" width="84" height="48" rx="8" fill="var(--color-mocha-fg)" />
+        <rect x="52" y="104" width="52" height="7" rx="3.5" fill="var(--color-ink)" opacity=".4" />
+      </g>
+    </svg>
+  );
+}
+
+function SvgApres() {
+  return (
+    <svg className="v" viewBox="0 0 200 150" aria-hidden="true" focusable="false">
+      <rect x="24" y="24" width="152" height="104" rx="14" fill="var(--color-mocha-fg)" />
+      <rect x="40" y="44" width="120" height="12" rx="6" fill="var(--color-terracotta)" />
+      <rect x="40" y="68" width="92" height="12" rx="6" fill="var(--color-sand-deep)" />
+      <rect x="40" y="92" width="104" height="12" rx="6" fill="var(--color-sand-deep)" />
+      <circle cx="160" cy="112" r="22" fill="var(--color-hm-corail-clair)" />
+      <path
+        d="m150 112 7 7 13-15"
+        fill="none"
+        stroke="var(--color-ink)"
+        strokeWidth="5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
   );
 }

@@ -239,6 +239,28 @@ async function defaireDansUneTransaction(
         liens.push("un fait à rendre cite une personne de la fiche restée");
       }
     }
+    // (f) un questionnaire et la personne désignée pour son accusé doivent rester
+    // ensemble : les deux à rendre, ou les deux restés.
+    const designations = await tx.questionnaireCadrage.findMany({
+      where: {
+        contactDestinataireId: { not: null },
+        OR: [{ projetId: { in: projets } }, { contactDestinataireId: { in: contacts } }],
+      },
+      select: { projetId: true, contactDestinataireId: true },
+    });
+    if (
+      designations.some(
+        (d) =>
+          projetsRendus.has(d.projetId) !== personnesRendues.has(d.contactDestinataireId ?? ""),
+      )
+    ) {
+      liens.push(
+        "la personne qui reçoit l'accusé d'un questionnaire n'est pas sur la même fiche que lui " +
+          "(tant que son lien est ouvert, choisissez sur ce questionnaire une personne qui " +
+          "venait de la même fiche que lui avant la fusion ; une fois les réponses reçues ou " +
+          "le questionnaire clos, la personne ne peut plus être changée depuis la console)",
+      );
+    }
     if (liens.length > 0) {
       throw new ErreurDefaireFusion(
         "Cette fusion ne peut pas être défaite tant que ces liens existent : " +

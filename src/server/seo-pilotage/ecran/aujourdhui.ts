@@ -3,10 +3,13 @@
  * Entrée = ce que les lectures ont rendu ; `null` = source illisible. Une source illisible produit
  * une phrase qui le dit, JAMAIS un zéro ni un « tout va bien ».
  */
+import { phraseCause } from "./cause-echec";
+import { libelleChampModifie } from "./libelles-champs";
 import { typePageDepuisChemin } from "../donnees/types-page";
 import type { IndexationEcran } from "./indexation";
 import type { EtalonnageIndexation } from "../lecture-unique/etalonnage-indexation";
 import type { SourceEtat } from "./sources";
+import type { VueHoraire } from "./horaire";
 
 const MS_JOUR = 86_400_000;
 export const JOURS_FAITS = 7;
@@ -124,8 +127,8 @@ export const CATALOGUE_TACHES: ReadonlyArray<TacheCatalogue> = [
   {
     cle: "sondes",
     libelle: "Contrôles techniques du site",
-    cadence: "chaque mardi",
-    quotidienne: false,
+    cadence: "chaque jour",
+    quotidienne: true,
   },
   {
     cle: "liens",
@@ -225,6 +228,12 @@ export const CATALOGUE_TACHES: ReadonlyArray<TacheCatalogue> = [
     quotidienne: true,
   },
   {
+    cle: "bing-releve-jour",
+    libelle: "Relevé Bing quotidien",
+    cadence: "chaque jour",
+    quotidienne: true,
+  },
+  {
     cle: "etalonnage-marque",
     libelle: "Part marque selon le classement officiel de Google",
     cadence: "chaque mercredi",
@@ -242,14 +251,106 @@ export const CATALOGUE_TACHES: ReadonlyArray<TacheCatalogue> = [
     cadence: "chaque lundi",
     quotidienne: false,
   },
+  {
+    cle: "gsc-horaire",
+    libelle: "Chiffres de Google heure par heure",
+    cadence: "toutes les 3 heures",
+    quotidienne: true,
+  },
+  {
+    cle: "gsc-ia-generative",
+    libelle: "Présence dans les réponses d'IA de Google",
+    cadence: "chaque jour",
+    quotidienne: true,
+  },
+  {
+    cle: "echantillon-familles",
+    libelle: "Échantillon « Explorée, non indexée » par famille d'URL",
+    cadence: "chaque jour",
+    quotidienne: true,
+  },
+  {
+    cle: "analytique-horaire",
+    libelle: "Relevé heure par heure de Cloudflare (erreurs et cache)",
+    cadence: "toutes les heures",
+    quotidienne: true,
+  },
+  {
+    cle: "enrichis-serie",
+    libelle: "Courbe des résultats enrichis (estimation)",
+    cadence: "chaque jour",
+    quotidienne: true,
+  },
+  {
+    cle: "pages-temoins",
+    libelle: "Pages témoins comparées à chaque mise en ligne",
+    cadence: "toutes les 20 minutes",
+    quotidienne: true,
+  },
+  {
+    cle: "plans-du-site",
+    libelle: "Remplissage des plans du site (alerte à 60 % et 80 % des limites)",
+    cadence: "chaque jour",
+    quotidienne: true,
+  },
+  {
+    cle: "entite",
+    libelle: "Mêmes faits sur l'entreprise partout (registre, JSON-LD, llms, Wikidata)",
+    cadence: "le 1er de chaque mois",
+    quotidienne: false,
+  },
+  {
+    cle: "sources-trafic",
+    libelle: "Visites venues des autres moteurs et des IA",
+    cadence: "chaque lundi",
+    quotidienne: false,
+  },
+  {
+    cle: "clarity",
+    libelle: "Gêne des visiteurs par page (Microsoft Clarity)",
+    cadence: "chaque lundi",
+    quotidienne: false,
+  },
+  {
+    cle: "offres-google",
+    libelle: "Retraits des offres expirées auprès de Google",
+    cadence: "chaque jour",
+    quotidienne: true,
+  },
+  {
+    cle: "veille-google",
+    libelle: "Incidents signalés par la recherche Google",
+    cadence: "chaque jour",
+    quotidienne: true,
+  },
+  {
+    cle: "veille-docs-google",
+    libelle: "Nouveautés de la documentation Google à relire",
+    cadence: "chaque mois",
+    quotidienne: false,
+  },
+  {
+    cle: "emails-gsc",
+    libelle: "Messages de Google sur les actions manuelles et la sécurité",
+    cadence: "toutes les heures",
+    quotidienne: true,
+  },
+  {
+    cle: "rapport-mensuel",
+    libelle: "Rapport d'une page envoyé par e-mail chaque mois",
+    cadence: "à partir du 1er lundi du mois",
+    quotidienne: false,
+  },
 ];
 
 /** Dernier passage connu d'une tâche (tel que lu dans la file ou en base). */
 export interface PassageLu {
   readonly quand: string;
   readonly issue: "fait" | "saute" | "echec";
-  /** Motif du saut (« interrupteur_eteint », « non_branche »…). */
+  /** Motif du saut (« interrupteur_eteint », « non_branche »…) ou code de cause d'un échec (`cause-echec.ts`). */
   readonly motif: string | null;
+  /** Passage « fait » coupé (arrêt du worker, erreurs de Google) : pages contrôlées avant la coupure. */
+  readonly interrompuApres?: number;
 }
 export interface TacheLue {
   readonly cle: string;
@@ -258,6 +359,8 @@ export interface TacheLue {
 }
 export interface ChangementLu {
   readonly id: string;
+  /** Titre de l'article ; `null` ou absent quand la cible n'en est pas un. */
+  readonly titre?: string | null;
   readonly page: string;
   readonly champ: string;
   readonly etat: string;
@@ -294,6 +397,10 @@ export interface EntreeAujourdhui {
     readonly titre: string;
     readonly quoi: string;
   }> | null;
+  /** Tâche → jour (`AAAA-MM-JJ`) de ses dernières données ; ne dit rien de l'issue du passage. */
+  readonly donnees?: Readonly<Record<string, string>>;
+  /** P-mesure-2 : archive des apparences allumée, le relevé devient quotidien. */
+  readonly apparencesQuotidiennes?: boolean;
 }
 
 /** Libellés de `nonVerifie` lus par les feux de l'onglet Santé : constantes PARTAGÉES (un test les relie). */
@@ -315,6 +422,7 @@ export interface Probleme {
 }
 export interface FaitAujourdhui {
   readonly id: string;
+  readonly titre?: string;
   readonly page: string;
   readonly champ: string;
   readonly le: string;
@@ -326,7 +434,8 @@ export interface AValider {
   readonly phrase: string;
   readonly lien: { readonly onglet: string; readonly texte: string };
 }
-export type EtatTache = "fait" | "echec" | "eteinte" | "non_branchee" | "saute" | "inconnu";
+export type EtatTache =
+  "fait" | "interrompu" | "echec" | "eteinte" | "non_branchee" | "saute" | "inconnu";
 export interface LigneTache {
   readonly cle: string;
   readonly libelle: string;
@@ -334,6 +443,10 @@ export interface LigneTache {
   readonly etat: EtatTache;
   readonly quand: string | null;
   readonly phrase: string;
+  /** Issue inconnue seulement : jour (`AAAA-MM-JJ`) des dernières données écrites par la tâche. */
+  readonly donneesLe?: string;
+  /** Échec seulement : la cause, en une phrase simple. */
+  readonly cause?: string;
 }
 export type Section<T> =
   | { readonly etat: "ok"; readonly lignes: ReadonlyArray<T> }
@@ -351,13 +464,10 @@ export interface VueAujourdhui {
   readonly taches: Section<LigneTache>;
   /** P-mesure-4 : vrai quand les alertes de valeur ont été lues (le feu « Valeurs » peut alors être vert). */
   readonly valeursLues?: boolean;
+  /** P-gsc-4 : absent tant qu'aucun relevé horaire récent n'existe (tâche éteinte par défaut). */
+  readonly horaire?: VueHoraire;
 }
 
-const CHAMPS: Readonly<Record<string, string>> = {
-  metaTitle: "Titre dans Google",
-  metaDescription: "Description dans Google",
-  body: "Texte de l'article",
-};
 const FOURNISSEURS: Readonly<Record<string, string>> = {
   openai: "OpenAI",
   anthropic: "Claude (Anthropic)",
@@ -373,20 +483,30 @@ const pluriel = (n: number, un: string, plusieurs: string): string => (n > 1 ? p
 function etatDeTache(dernier: PassageLu | null): EtatTache {
   if (dernier === null) return "inconnu";
   if (dernier.issue === "echec") return "echec";
-  if (dernier.issue === "fait") return "fait";
+  if (dernier.issue === "fait") {
+    return dernier.interrompuApres === undefined ? "fait" : "interrompu";
+  }
   const motif = dernier.motif ?? "";
   if (motif.includes("eteint")) return "eteinte";
   if (motif.includes("non_branche")) return "non_branchee";
   return "saute";
 }
 
-function phraseTache(etat: EtatTache, quand: string | null): string {
+function phraseTache(
+  etat: EtatTache,
+  quand: string | null,
+  cause?: string,
+  pagesControlees = 0,
+  donneesLe?: string,
+): string {
   const le = quand === null ? "" : ` le ${jourFr(quand)}`;
   switch (etat) {
     case "fait":
       return `Dernier passage${le}.`;
+    case "interrompu":
+      return `Passage${quand === null ? "" : ` du ${jourFr(quand)}`} interrompu, ${pagesControlees} ${pluriel(pagesControlees, "page contrôlée", "pages contrôlées")}.`;
     case "echec":
-      return `A échoué${le}.`;
+      return `A échoué${le}${cause ? ` : ${cause}` : ""}.`;
     case "eteinte":
       return "Éteinte : elle ne tourne pas.";
     case "non_branchee":
@@ -394,7 +514,9 @@ function phraseTache(etat: EtatTache, quand: string | null): string {
     case "saute":
       return `Passée${le} sans rien faire (conditions non réunies).`;
     case "inconnu":
-      return "Aucun passage retrouvé dans l'historique conservé : on ne sait pas.";
+      return donneesLe === undefined
+        ? "Aucun passage retrouvé dans l'historique conservé : on ne sait pas."
+        : `Aucun passage retrouvé dans l'historique conservé : on ne sait pas s'il a réussi (dernières données du ${jourFr(donneesLe)}).`;
   }
 }
 
@@ -418,8 +540,9 @@ export function construireAujourdhui(e: EntreeAujourdhui): VueAujourdhui {
       .sort((a, b) => ms(b.appliqueeLe) - ms(a.appliqueeLe))
       .map<FaitAujourdhui>((c) => ({
         id: c.id,
+        ...(c.titre ? { titre: c.titre } : {}),
         page: c.page,
-        champ: CHAMPS[c.champ] ?? c.champ,
+        champ: libelleChampModifie(c.champ),
         le: c.appliqueeLe,
         // Le retour arrière existe (bouton « Annuler » de l'onglet des changements publiés) : on
         // n'y renvoie que pour un changement encore appliqué ou en suivi.
@@ -492,20 +615,35 @@ export function construireAujourdhui(e: EntreeAujourdhui): VueAujourdhui {
     nonVerifie.push("l'état des tâches automatiques");
   } else {
     const parCle = new Map(e.taches.map((t) => [t.cle, t.dernier]));
-    const lignes = CATALOGUE_TACHES.map<LigneTache>((t) => {
+    const catalogue = e.apparencesQuotidiennes
+      ? CATALOGUE_TACHES.map((t) =>
+          t.cle === "apparences-gsc" ? { ...t, cadence: "chaque jour", quotidienne: true } : t,
+        )
+      : CATALOGUE_TACHES;
+    const lignes = catalogue.map<LigneTache>((t) => {
       const dernier = parCle.get(t.cle) ?? null;
       const etat = etatDeTache(dernier);
+      const donneesLe = etat === "inconnu" ? e.donnees?.[t.cle] : undefined;
+      const cause = etat === "echec" ? phraseCause(dernier?.motif ?? null) : undefined;
       return {
         cle: t.cle,
         libelle: t.libelle,
         cadence: t.cadence,
         etat,
         quand: dernier?.quand ?? null,
-        phrase: phraseTache(etat, dernier?.quand ?? null),
+        phrase: phraseTache(
+          etat,
+          dernier?.quand ?? null,
+          cause,
+          dernier?.interrompuApres,
+          donneesLe,
+        ),
+        ...(donneesLe ? { donneesLe } : {}),
+        ...(cause ? { cause } : {}),
       };
     });
     lignesTaches = { etat: "ok", lignes };
-    for (const t of CATALOGUE_TACHES) {
+    for (const t of catalogue) {
       const l = lignes.find((x) => x.cle === t.cle)!;
       if (
         l.etat === "echec" &&
@@ -514,14 +652,14 @@ export function construireAujourdhui(e: EntreeAujourdhui): VueAujourdhui {
       ) {
         problemes.push({
           id: `echec-${t.cle}`,
-          titre: `La tâche « ${t.libelle} » a échoué le ${jourFr(l.quand)}.`,
+          titre: `La tâche « ${t.libelle} » a échoué le ${jourFr(l.quand)}${l.cause ? ` : ${l.cause}` : ""}.`,
           quoiFaire:
             "Elle repart d'elle-même à son prochain passage. Si elle échoue encore, prévenez votre développeur en citant son nom.",
           lien: null,
         });
       } else if (
         t.quotidienne &&
-        l.etat === "fait" &&
+        (l.etat === "fait" || l.etat === "interrompu") &&
         l.quand !== null &&
         maintenant - ms(l.quand) > JOURS_ARRET * MS_JOUR
       ) {

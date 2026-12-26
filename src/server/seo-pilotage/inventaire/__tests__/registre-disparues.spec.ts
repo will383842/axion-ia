@@ -206,6 +206,20 @@ describe("registre des URL disparues du plan", () => {
     expect(d[`${B}/fr/x5`]?.cause).toBe("inconnue");
   });
 
+  it("département sorti parce qu'il n'a plus rien : sortie voulue, cause dite", async () => {
+    const d35 = `${B}/fr/implantations/bretagne/departement/35`;
+    const d56 = `${B}/fr/implantations/bretagne/departement/56`;
+    const f = faux({ vus: [...plan(100), d35, d56], config: reference(102) });
+    await majRegistreDisparues(f.prisma, {
+      adressesPlan: plan(100),
+      jour: J2,
+      departementsSansContenu: async () => new Set(["35"]),
+    });
+    expect(f.lire().disparues[d35]?.cause).toBe("departement_sans_contenu");
+    // Un département qui a du contenu et sort quand même n'est pas excusé.
+    expect(f.lire().disparues[d56]?.cause).toBe("inconnue");
+  });
+
   it("l'interrupteur EN ouvert n'explique plus la sortie d'une page anglaise", async () => {
     const f = faux({
       vus: [
@@ -246,6 +260,22 @@ describe("registre des URL disparues du plan", () => {
     const r = await majRegistreDisparues(f.prisma, { adressesPlan: plan(10), jour: J2 });
     expect(r).toMatchObject({ issue: "fait", nouvelles: 0, ignorees: 3 });
     expect(f.lire().ignoreesDuJour).toBe(3);
+  });
+
+  it("un second passage le même jour garde le compte des sorties ignorées", async () => {
+    const pleines: Record<string, { le: string; vuLe: string | null }> = {};
+    for (let i = 0; i < REGISTRE_MAX; i++)
+      pleines[`${B}/fr/old${i}`] = { le: "2026-12-01", vuLe: null };
+    const f = faux({
+      vus: [...plan(10), `${B}/fr/s1`, `${B}/fr/s2`],
+      config: { ...reference(10), disparues: pleines },
+    });
+    await majRegistreDisparues(f.prisma, { adressesPlan: plan(10), jour: J2 });
+    await majRegistreDisparues(f.prisma, { adressesPlan: plan(10), jour: J2 });
+    expect(f.lire().ignoreesDuJour).toBe(2);
+    // Le lendemain repart de zéro.
+    await majRegistreDisparues(f.prisma, { adressesPlan: plan(10), jour: J3 });
+    expect(f.lire().ignoreesDuJour).toBeUndefined();
   });
 
   it("réamorçage explicite : dernierTotal repart de zéro, la liste est gardée, le prochain plan sain devient la référence", async () => {

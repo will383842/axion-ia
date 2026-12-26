@@ -1,0 +1,109 @@
+{
+  "id": "CV-22",
+  "requete_principale": "nettoyer le fichier d'adresses",
+  "titre_question": "Comment nettoyer le fichier d'adresses avec l'IA ?",
+  "meta_description": "Nettoyer le fichier d'adresses avec l'IA avant un catalogue : fiches répétées, adresses incomplètes, refus. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut vous aider à nettoyer le fichier d'adresses avant un envoi, en repérant les fiches proches, les adresses incomplètes et les demandes de ne plus rien recevoir. Axion-IA.com met en place ce contrôle avec les TPE et les PME ; vous décidez de chaque fusion.",
+  "definition": "Nettoyer le fichier d'adresses consiste à repérer les fiches répétées, incomplètes ou à écarter, puis à les corriger avant d'imprimer et de poster un envoi.",
+  "intertitres": {
+    "gain": "Un fichier relu avant d'imprimer les enveloppes",
+    "demonstration": "Cinq fiches avant le catalogue d'automne",
+    "situation": "Trois catalogues pour une seule cliente",
+    "moyen": "Comment les fiches proches sont rapprochées",
+    "conditions": "Les fiches que la revue juge mal",
+    "validation": "Qui décide de réunir deux fiches ?",
+    "questions": "Vos questions sur le fichier d'envoi"
+  },
+  "forme": "controle",
+  "role_ia": "L'IA rapproche les fiches qui se ressemblent, liste les adresses incomplètes et écarte de l'envoi les personnes notées comme refusant vos courriers.",
+  "demonstration": {
+    "entree": [
+      "Fiches 1 à 3 : Durand Marie, Durant M., Mme Marie Durand, toutes au 4 rue des Lilas.",
+      "Fiche 4 : Paul Petit, noté « ne plus envoyer ».",
+      "Fiche 5 : société Martel, rue sans numéro, dernier courrier revenu."
+    ],
+    "traitement": [
+      "Des noms proches à la même adresse sont présentés côte à côte.",
+      "Une demande de ne plus rien recevoir écarte la fiche de l'envoi.",
+      "Une adresse incomplète, ou dont le courrier est revenu, est à compléter."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : revue de cinq fiches avant le catalogue d'automne",
+      "colonnes": ["Contact", "Constat", "Proposition", "État"],
+      "lignes": [
+        ["Durand", "3 fiches proches", "Réunir en une", "À décider"],
+        ["Petit", "Refus noté", "Ne pas envoyer", "Écarté"],
+        ["Martel", "Numéro absent, courrier revenu", "Compléter l'adresse", "À compléter"]
+      ]
+    },
+    "lecture": "Les trois fiches Durand attendent votre choix. Si vous les réunissez, un seul catalogue partira à cette adresse. Petit est écarté, et Martel reste à compléter avant tout envoi."
+  },
+  "prerequis": [
+    "Un fichier clients exportable, même issu d'un simple tableur.",
+    "Les retours de courrier et les refus notés quelque part.",
+    "Une personne qui connaît les clients pour trancher les doutes."
+  ],
+  "limites": [
+    "Deux homonymes à la même adresse peuvent être proposés à tort comme une seule personne.",
+    "Une adresse bien écrite mais ancienne passe la revue tant qu'aucun courrier n'est revenu.",
+    "Un refus exprimé au téléphone et jamais noté ne peut pas être pris en compte."
+  ],
+  "questions_longues": [
+    {
+      "question": "Que deviennent les achats des fiches réunies ?",
+      "reponse": "Les achats des fiches réunies doivent être rassemblés sur la fiche conservée, et cela se vérifie avant la première fusion. Testez sur quelques clients, puis comparez leur historique. Travaillez d'abord sur un export, pour repérer un rapprochement faux avant de toucher au logiciel."
+    },
+    {
+      "question": "Comment distinguer deux clients qui portent le même nom ?",
+      "reponse": "Deux clients de même nom se distinguent par l'adresse, le téléphone, l'adresse e-mail et les achats. Quand ces indices se contredisent, la paire reste à décider et rien n'est réuni. Vous pouvez interroger le vendeur qui les connaît, ou marquer les deux fiches comme distinctes."
+    },
+    {
+      "question": "Que faire d'une enveloppe revenue pour adresse inconnue ?",
+      "reponse": "Une enveloppe revenue se note sur la fiche du client, avec la date du retour. La fiche passe alors dans la liste des adresses à compléter. Cherchez une adresse plus récente sur une commande ou par un appel, puis notez sur la fiche la date de la correction."
+    },
+    {
+      "question": "Faut-il traiter tout le fichier en une seule fois ?",
+      "reponse": "Non, la comparaison porte sur tout le fichier, mais vos décisions peuvent se prendre par petits paquets. Commencez par les clients qui achètent le plus, et réglez les doutes avec la personne qui les connaît. Les paires restantes sont revues plus tard, avant la campagne suivante."
+    },
+    {
+      "question": "Comment éviter que les fiches répétées reviennent ensuite ?",
+      "reponse": "Les fiches répétées reviennent surtout quand plusieurs personnes saisissent sans chercher d'abord le client. Demandez une recherche par nom et par téléphone avant toute création. Relancez la revue avant chaque campagne : les nouvelles paires proches y apparaissent, et la saisie peut être corrigée à sa source."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois contacts fictifs, dont Petit écarté et Martel à compléter ; les trois fiches Durand en couleur.",
+    "legende": "Données fictives : trois fiches attendent une seule décision.",
+    "lignes": [
+      ["Durand", "3 fiches"],
+      ["Petit", "Écarté"],
+      ["Martel", "À compléter"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Un fichier clients revu avant chaque envoi",
+    "resume_court": "Avant une campagne, les fiches répétées, les adresses incomplètes et les refus sont repérés, et vous choisissez les fusions.",
+    "ce_que_ca_change": "Vous préparez l'envoi avec un fichier relu. Vous voyez les adresses douteuses avant d'imprimer, et vous savez quels clients recontacter pour les compléter.",
+    "ligne_des_comptes": "Charges externes (envois)",
+    "situation_depart": "Le catalogue de printemps vient de partir. Mme Durand le reçoit trois fois, sous trois écritures différentes. Un client qui ne voulait plus rien recevoir l'a aussi dans sa boîte. Des enveloppes imprimées, timbrées et payées reviennent « inconnu à l'adresse ».",
+    "moyen": "Avant chaque envoi, le fichier exporté est passé en revue. Les noms, adresses et téléphones sont comparés malgré les fautes de frappe. Les paires douteuses sont affichées côte à côte, et les informations manquantes sont listées par client.",
+    "etapes": [
+      "Votre fichier est examiné avant l'envoi",
+      "Vous choisissez les fiches à réunir",
+      "L'équipe complète les adresses des clients importants",
+      "Les refus notés restent écartés à chaque nouvel import"
+    ],
+    "validation_humaine": "Vous acceptez ou refusez chaque fusion ; rien n'est effacé sans votre accord.",
+    "formation_associee": "Votre équipe apprend à traiter les fusions et à noter les refus."
+  },
+  "a_verifier_droit": null
+}

@@ -1,15 +1,14 @@
 /**
  * Landing « Devenir collaborateur : apporteur d'affaires » v2027, textes (maquette `41-landing-apporteurs`, 17/12/2026).
- * Aucun prix ni montant n'est tapé ici : la commission vient de `pricing.ts` (via `chiffres.ts`), les primes de
- * `primes-2027.ts`. Vocabulaire du lexique : « palier » et « prime » (jamais « challenge », « objectif », « classement »),
+ * Aucun prix ni montant n'est tapé ici : la commission vient de `pricing.ts` (via `chiffres.ts`). Les primes et les
+ * challenges changent chaque mois : ni montant ni palier sur la page, elle renvoie à l'espace apporteur.
+ * Vocabulaire du lexique : « prime » et « challenge » (jamais « palier », « objectif », « classement »),
  * jamais « parrainage », jamais « Présenter un contact ». « Apporteur d'affaires » est permis ici : c'est le côté
  * recrutement (jamais sur un support vu par un client).
  */
 import { COMMISSIONS_PUBLIQUES_AFFICHEES } from "@/content/recrutement/commission-publique";
 import { chiffresApporteurs } from "@/components/recrutement/landings/chiffres";
 import type { TexteAccent } from "@/components/pages-2027/socle/texte";
-
-import { PALIERS_DU_MOIS, PALIER_MAX, PREMIERS_PAS } from "./primes-2027";
 
 export const CLE_PAGE = "landing-apporteurs" as const;
 export const CHEMIN = "/devenir-commercial-ia";
@@ -18,10 +17,6 @@ export const LIBELLE_BOUTON = "Devenir collaborateur Axion-IA.com";
 export const DATE_MAJ_ISO = "2026-12-17";
 export const DATE_MAJ_LISIBLE = "17 décembre 2026";
 
-const NBSP = "\u00a0";
-export const euros = (n: number): string =>
-  `${n.toLocaleString("fr-FR").replace(/[\u202f\s]/g, NBSP)}${NBSP}€`;
-
 const c = chiffresApporteurs();
 /** Vrai tant que la commission de la Journée IA peut s'afficher chiffrée (interrupteur R7). */
 export const COMMISSION_VISIBLE = COMMISSIONS_PUBLIQUES_AFFICHEES && c.commissionPublique;
@@ -29,7 +24,7 @@ export const COMMISSION = c.commission;
 
 export const TITRE_META = "Devenir collaborateur : apporteur d’affaires | Axion-IA.com";
 export const DESCRIPTION_META = COMMISSION_VISIBLE
-  ? `Présentez des entreprises à Axion-IA.com : ${COMMISSION} HT sur chaque Journée IA payée, une page web à votre nom, des primes et un espace personnel.`
+  ? `Présentez des entreprises à Axion-IA.com : ${COMMISSION} HT à titre indicatif par Journée IA payée, une page web à votre nom, des primes et un espace personnel.`
   : "Présentez des entreprises à Axion-IA.com : une commission sur chaque Journée IA payée, une page web à votre nom, des primes et un espace personnel.";
 
 export const FIL = [
@@ -40,8 +35,8 @@ export const FIL = [
 export const SURTITRE = "Apporteurs d’affaires";
 export const H1: TexteAccent = { avant: "Présentez. ", accent: "Soyez payé." };
 export const HERO = {
-  court: "Sur chaque Journée IA payée.",
-  long: "Pour chaque Journée IA vendue à une entreprise que vous présentez, une fois le client payé.",
+  court: "Sur chaque Journée IA payée, à titre indicatif.",
+  long: "Montant donné à titre indicatif, pour chaque Journée IA vendue à une entreprise que vous présentez, une fois que le client a payé.",
   /** Sans montant public : phrase de repli (interrupteur R7 éteint). */
   sansMontant: "Une commission sur chaque Journée IA payée, détaillée dans votre contrat.",
   prudence:
@@ -71,33 +66,32 @@ export const PAGE_WEB = {
 
 export const PRIMES = {
   titre: { avant: "Les ", accent: "primes" } as TexteAccent,
-  court: "Des primes en plus.",
-  long: "Des primes en plus de votre commission, sur les Journées IA payées.",
+  court: "Des primes et des challenges en plus.",
+  long: "Des primes et des challenges en plus de votre commission, sur les Journées IA payées. Ils changent chaque mois.",
+  /** Aucun montant ni palier ici : les primes et les challenges changent chaque mois (décision du dirigeant, 24/12/2026). */
   cartes: [
     {
-      id: "premiers-pas",
-      titre: "Premiers pas",
-      gros: euros(PREMIERS_PAS.maxEur),
-      texte: `HT au plus, à ${euros(PREMIERS_PAS.parJourneeEur)} HT par Journée, jusqu’à ${PREMIERS_PAS.journees} Journées, dans vos ${PREMIERS_PAS.jours} premiers jours`,
+      id: "mois",
+      titre: "Chaque mois",
+      gros: "Nouveau",
+      texte: "de nouveaux challenges et de nouvelles primes",
     },
     {
-      id: "paliers",
-      titre: "Paliers du mois",
-      gros: euros(PALIER_MAX.montantEur),
-      texte: `${PALIERS_DU_MOIS.map((p) => `${euros(p.montantEur)} HT à ${p.journees} Journées`).join(", ")}`,
+      id: "espace",
+      titre: "Dans votre espace",
+      gros: "En clair",
+      texte: "ceux du mois en cours, avec leur règlement",
     },
     {
-      id: "annee",
-      titre: "Toute l’année",
-      gros: "Chaque mois",
-      texte: "les mêmes paliers, chaque mois",
+      id: "regle",
+      titre: "La règle",
+      gros: "Journée\u00a0IA payée",
+      texte: "une prime n’existe que pour une Journée IA apportée par vous et payée en entier",
     },
   ],
-  /** Rappel posé sous les cartes de primes, au plus près des montants : même phrase que le premier écran. */
-  prudence: HERO.prudence,
   regle: "Journée IA apportée et payée",
   detail:
-    "Une prime n’existe que pour une Journée IA apportée par vous et payée en entier par l’entreprise. Dans un même mois, seul le plus haut palier atteint est payé. Les conditions de chaque prime sont dans son règlement.",
+    "Une prime n’existe que pour une Journée IA apportée par vous et payée en entier par l’entreprise. Les primes et les challenges changent chaque mois : ceux du mois en cours sont dans l’espace apporteur, avec leur règlement.",
   legende: "Écran des primes dans l’espace apporteur",
 };
 
@@ -119,7 +113,8 @@ export const LIENS = {
 
 export const COMMISSIONS = {
   titre: { avant: "Votre ", accent: "commission" } as TexteAccent,
-  libelle: "sur chaque Journée IA payée",
+  /** « à titre indicatif » reste VISIBLE à côté du montant (Williams, 11/11/2026). */
+  libelle: "sur chaque Journée IA payée, à titre indicatif",
   /** Rappel de prudence repris du balisage JobPosting (texte visible = texte balisé). */
   regle:
     "Elle vous est due quand l’entreprise a réglé sa facture ; elle est réduite au prorata en cas de remise et reprise en cas d’avoir.",
@@ -143,7 +138,7 @@ export interface QuestionApporteur {
 export const FAQ: ReadonlyArray<QuestionApporteur> = [
   {
     q: "Faut-il une entreprise pour devenir collaborateur Axion-IA.com ?",
-    r: "Oui : le contrat se signe avec un numéro SIREN valide et actif. Sans SIREN, nous vous expliquons comment créer une micro-entreprise en quelques jours.",
+    r: "Oui : vous intervenez comme indépendant (micro-entreprise ou société) et le contrat se signe avec un numéro SIREN valide et actif. Sans SIREN, nous vous expliquons comment créer une micro-entreprise en quelques jours.",
   },
   {
     q: "Quand suis-je payé ?",
@@ -151,7 +146,7 @@ export const FAQ: ReadonlyArray<QuestionApporteur> = [
   },
   {
     q: "Les primes concernent-elles toutes les prestations ?",
-    r: "Non. Elles portent sur les Journées IA que vous avez apportées et que l’entreprise a payées en entier. Les autres ventes gardent leur commission normale et ne comptent dans aucun palier.",
+    r: "Non. Elles portent sur les Journées IA que vous avez apportées et que l’entreprise a payées en entier. Les autres ventes gardent leur commission normale et ne comptent ni pour les primes ni pour les challenges du mois.",
   },
   {
     q: "Qui rencontre l’entreprise ?",
@@ -164,8 +159,8 @@ export const FAQ: ReadonlyArray<QuestionApporteur> = [
   {
     q: "Combien puis-je gagner ?",
     r: COMMISSION_VISIBLE
-      ? `À titre indicatif, ${COMMISSION} HT sur chaque Journée IA payée, selon le contrat, plus les primes décrites sur cette page. Cela dépend des entreprises que vous présentez et de celles qui signent : sans exclusivité, sans frais d’entrée, à votre rythme. Aucun revenu n’est promis.`
-      : "Une commission sur chaque Journée IA payée, détaillée dans votre contrat, plus les primes décrites sur cette page. Cela dépend des entreprises que vous présentez et de celles qui signent : sans exclusivité, sans frais d’entrée, à votre rythme. Aucun revenu n’est promis.",
+      ? `À titre indicatif, ${COMMISSION} HT sur chaque Journée IA payée, selon le contrat, plus les primes et les challenges du mois. Cela dépend des entreprises que vous présentez et de celles qui signent : sans exclusivité, sans frais d’entrée, à votre rythme. Aucun revenu n’est promis.`
+      : "Une commission sur chaque Journée IA payée, détaillée dans votre contrat, plus les primes et les challenges du mois. Cela dépend des entreprises que vous présentez et de celles qui signent : sans exclusivité, sans frais d’entrée, à votre rythme. Aucun revenu n’est promis.",
   },
   {
     q: "Y a-t-il des frais, un quota, une exclusivité ?",
@@ -173,7 +168,7 @@ export const FAQ: ReadonlyArray<QuestionApporteur> = [
   },
   {
     q: "Que se passe-t-il après ma demande ?",
-    r: "Vous réservez un échange de 15 minutes en visio, sans CV, directement en ligne. Vous recevez un e-mail de confirmation, puis, si nous poursuivons ensemble, un contrat à lire avant de signer.",
+    r: "Vous réservez un premier échange en visio, sans CV, directement en ligne. Vous recevez un e-mail de confirmation, puis, si nous poursuivons ensemble, un contrat à lire avant de signer.",
   },
   {
     q: "Puis-je en parler sur mes réseaux ?",
@@ -182,7 +177,7 @@ export const FAQ: ReadonlyArray<QuestionApporteur> = [
 ];
 
 export const APPEL_FINAL = {
-  titre: { avant: "Prêt à ", accent: "présenter", apres: " ?" } as TexteAccent,
+  titre: { avant: "Prêt à ", accent: "présenter", apres: "\u00a0?" } as TexteAccent,
 };
 export const STATUT_PIED =
   "Les collaborateurs d’Axion-IA.com exercent sous leur propre statut professionnel.";

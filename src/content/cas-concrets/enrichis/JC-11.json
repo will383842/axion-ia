@@ -1,0 +1,110 @@
+{
+  "id": "JC-11",
+  "requete_principale": "tournée d'actes à signifier",
+  "titre_question": "Comment préparer une tournée d'actes à signifier avec l'IA ?",
+  "meta_description": "Préparer une tournée d'actes à signifier avec l'IA : actes regroupés par secteur, échéances visibles, adresses à vérifier. Exemple fictif.",
+  "reponse_directe": "L'IA peut préparer une tournée d'actes à signifier en les regroupant par secteur, d'après les échéances et les adresses saisies par l'étude. Axion-IA.com met en place ce suivi avec les petites études ; le commissaire de justice vérifie, puis arrête l'ordre.",
+  "definition": "Une tournée d'actes à signifier est le parcours d'une sortie de l'étude, préparé pour remettre plusieurs actes regroupés selon leurs adresses et leurs échéances.",
+  "intertitres": {
+    "gain": "Partir avec une liste déjà triée",
+    "demonstration": "Quatre actes, une adresse à vérifier",
+    "situation": "La carte annotée au crayon",
+    "moyen": "De l'acte reçu au compte rendu",
+    "conditions": "Ce que la liste par secteur ignore",
+    "validation": "Qui arrête l'ordre de passage ?",
+    "questions": "Vos questions sur la tournée d'actes"
+  },
+  "forme": "organisation",
+  "role_ia": "L'IA lit les fiches d'actes saisies, les regroupe par secteur, classe les échéances et met à part les adresses incomplètes.",
+  "demonstration": {
+    "entree": [
+      "Préparation du lundi 8 mars, saisie par l'étude.",
+      "Acte 101 : secteur Nord, échéance au 9 mars.",
+      "Acte 102 : secteur Sud, échéance au 17 mars.",
+      "Acte 103 : secteur Nord, échéance au 16 mars.",
+      "Acte 104 : adresse sans numéro, échéance au 10 mars."
+    ],
+    "traitement": [
+      "Regrouper par secteur, l'échéance la plus proche en premier.",
+      "Adresse incomplète : l'acte reste à part, signalé à l'étude."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : préparation d'une tournée pour quatre actes",
+      "colonnes": ["Acte", "Secteur", "Échéance", "Préparation"],
+      "lignes": [
+        ["101", "Nord", "9 mars", "Nord, 1er passage"],
+        ["103", "Nord", "16 mars", "Nord, 2e passage"],
+        ["104", "Non placé", "10 mars", "Adresse à vérifier"],
+        ["102", "Sud", "17 mars", "Autre tournée"]
+      ]
+    },
+    "lecture": "La tournée Nord est proposée avec l'acte 101 d'abord. L'acte 104 arrive à échéance dans deux jours : son adresse est à compléter avant de le placer dans un parcours."
+  },
+  "prerequis": [
+    "Une fiche par acte avec son adresse complète et son échéance.",
+    "Des secteurs définis par l'étude, avec leurs communes et leurs rues.",
+    "Un téléphone pour saisir le compte rendu depuis le terrain."
+  ],
+  "limites": [
+    "Une échéance mal saisie place un acte urgent en fin de liste, sans que rien ne l'indique.",
+    "Le regroupement par secteur ignore la circulation, les horaires de présence et les accès difficiles à une adresse.",
+    "Le suivi de tournée prépare la sortie ; il ne dit rien sur la validité d'un acte ou de sa remise."
+  ],
+  "questions_longues": [
+    {
+      "question": "L'IA calcule-t-elle l'échéance d'un acte ?",
+      "reponse": "Non, l'IA ne calcule pas l'échéance d'un acte à signifier : elle reprend la date saisie par l'étude. La détermination de cette date reste entièrement chez vous. La liste sert à la garder sous les yeux pendant la préparation, et à placer les dates proches en tête."
+    },
+    {
+      "question": "Comment sont traitées les adresses incomplètes ?",
+      "reponse": "Les adresses incomplètes sont mises à part avec leur échéance, sans secteur attribué à l'aveugle. Quelqu'un de l'étude vérifie auprès du donneur d'ordre ou dans vos sources habituelles. L'acte rejoint une tournée seulement après que l'adresse a été corrigée puis relue."
+    },
+    {
+      "question": "Peut-on saisir le compte rendu sans réseau ?",
+      "reponse": "La saisie du compte rendu sans réseau peut être possible, mais elle doit être essayée sur vos secteurs avant de compter dessus. La fiche remplie attend alors le retour de la connexion. Vérifiez à l'arrivée à l'étude que chaque compte rendu de la journée est bien remonté."
+    },
+    {
+      "question": "Que devient un acte non remis pendant la tournée ?",
+      "reponse": "Un acte non remis pendant la tournée reste dans le suivi, avec le compte rendu saisi sur place et la même échéance. L'étude décide de la suite à donner selon ses règles. Il réapparaît dans la préparation suivante, où vous pouvez le replacer dans un parcours."
+    },
+    {
+      "question": "Le donneur d'ordre peut-il recevoir un retour après la sortie ?",
+      "reponse": "Oui, un retour au donneur d'ordre peut être préparé à partir du compte rendu saisi sur le terrain. Le message reprend le dossier concerné et ce qui a été noté. L'étude le relit, le corrige si besoin, puis choisit de l'envoyer ou d'attendre."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois lignes du tableau : actes 101, 103 et 104, ce dernier en couleur, à vérifier.",
+    "legende": "Données fictives : l'adresse de l'acte 104 reste à vérifier.",
+    "lignes": [
+      ["Acte 101", "Nord, 1er"],
+      ["Acte 103", "Nord, 2e"],
+      ["Acte 104", "À vérifier"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les actes à signifier suivis et préparés par secteur",
+    "resume_court": "Échéances et adresses réunies pour préparer la tournée, avec un compte rendu saisi depuis le terrain.",
+    "ce_que_ca_change": "Vous préparez la sortie à partir d'une liste par secteur, avec les échéances visibles. Les adresses douteuses se traitent avant le départ, et le compte rendu n'attend pas le soir.",
+    "situation_depart": "Des actes arrivent chaque jour à l'étude, avec des échéances à suivre et des adresses à vérifier. La tournée se prépare au crayon sur une carte, et les comptes rendus sont ressaisis le soir, quand tout le monde est fatigué.",
+    "moyen": "Chaque acte reçu devient une fiche : adresse, secteur, échéance, donneur d'ordre. Les fiches sont triées par zone et date, les incomplètes mises à part. Sur place, quelques champs ou une dictée alimentent le compte rendu, relu ensuite à l'étude.",
+    "etapes": [
+      "Vous fixez les secteurs et les priorités de l'étude.",
+      "Axion-IA.com met en place avec vous le suivi et la saisie mobile.",
+      "L'étude enregistre chaque acte reçu avec son échéance.",
+      "Le commissaire de justice arrête la tournée, puis relit les comptes rendus."
+    ],
+    "validation_humaine": "Le commissaire de justice choisit les actes de la sortie et leur ordre, selon les règles de l'étude.",
+    "formation_associee": "Votre équipe apprend à préparer la liste du matin et à saisir un compte rendu."
+  },
+  "a_verifier_droit": null
+}

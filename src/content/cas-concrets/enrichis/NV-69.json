@@ -1,0 +1,110 @@
+{
+  "id": "NV-69",
+  "requete_principale": "bilan d'une animation commerciale",
+  "titre_question": "Comment faire le bilan d'une animation commerciale avec l'IA ?",
+  "meta_description": "Faire le bilan d'une animation commerciale avec l'IA : chèques utilisés par boutique et avis des commerçants. Exemple sur données fictives.",
+  "reponse_directe": "L'IA peut aider une union de commerçants à faire le bilan d'une animation commerciale, avec les chèques utilisés et les avis recueillis. Axion-IA.com met en place ce bilan avec vos bénévoles ; le bureau relit la page avant de la diffuser aux commerçants.",
+  "definition": "Le bilan d'une animation commerciale résume, après l'événement, ce que les boutiques ont observé, dont les chèques-cadeaux utilisés et leur avis déclaré.",
+  "intertitres": {
+    "gain": "Montrer à quoi sert l'union",
+    "demonstration": "Une quinzaine vue par trois boutiques",
+    "situation": "Des chèques comptés feuille après feuille",
+    "moyen": "Du formulaire à la page de bilan",
+    "conditions": "Un avis n'est pas une mesure",
+    "validation": "Le bureau relit avant diffusion",
+    "questions": "Vos questions sur le bilan d'animation"
+  },
+  "forme": "document",
+  "role_ia": "L'IA additionne les chèques utilisés par boutique, regroupe les réponses du formulaire et rédige le brouillon du bilan.",
+  "demonstration": {
+    "entree": [
+      "Quinzaine de décembre 2027, réponses de trois boutiques.",
+      "Chèques utilisés : Fleurs 12, Librairie 8, Chaussures 5.",
+      "Ventes ressenties : Fleurs en hausse, Librairie stables, Chaussures en baisse."
+    ],
+    "traitement": [
+      "Les chèques utilisés des trois boutiques sont additionnés.",
+      "Les ventes ressenties sont présentées comme un avis déclaré."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : relevé et total du bilan, quinzaine de décembre 2027",
+      "colonnes": ["Boutique", "Chèques utilisés", "Ventes ressenties (avis)", "État"],
+      "lignes": [
+        ["Fleurs", "12", "En hausse", "À relire"],
+        ["Librairie", "8", "Stables", "À relire"],
+        ["Chaussures", "5", "En baisse", "À relire"],
+        ["Total du bilan", "25", "Une en hausse, une stable, une en baisse", "À relire"]
+      ]
+    },
+    "lecture": "Seul le total du bilan passe dans la page diffusée : 25 chèques utilisés et trois avis différents. Le détail par boutique reste chez le bénévole qui prépare le bilan."
+  },
+  "prerequis": [
+    "Le nombre de chèques utilisés, noté par chaque boutique participante.",
+    "Un formulaire de trois questions, choisi par le bureau.",
+    "Un bénévole qui relit la page avant sa diffusion."
+  ],
+  "limites": [
+    "Une boutique qui ne répond pas laisse un vide dans le bilan.",
+    "Les ventes ressenties restent un avis : deux commerçants jugent différemment le même mois.",
+    "Un chèque utilisé ne dit pas si le client serait venu sans lui."
+  ],
+  "questions_longues": [
+    {
+      "question": "Sans salarié, qui va tenir le suivi de l'animation commerciale ?",
+      "reponse": "Sans salarié, le suivi repose sur chaque boutique, qui indique son nombre de chèques utilisés, et sur un bénévole qui relit le bilan. L'IA assemble les réponses et rédige la page. Choisissez une date limite simple pour éviter que les retours traînent."
+    },
+    {
+      "question": "Les ventes ressenties sont-elles un chiffre fiable ?",
+      "reponse": "Les ventes ressenties ne sont pas un chiffre fiable : c'est un avis déclaré par chaque commerçant. Le bilan les présente ainsi, à côté du nombre de chèques utilisés, qui est un comptage. Gardez les deux séparés pour que le lecteur ne les confonde pas."
+    },
+    {
+      "question": "Une boutique voit-elle le relevé des autres ?",
+      "reponse": "Le relevé d'une boutique reste pour elle : le bilan partagé donne seulement des totaux et une synthèse des avis. Le tableau détaillé par boutique sert au bénévole qui prépare la page. Vous réglez l'accès avant la première animation et l'expliquez aux commerçants."
+    },
+    {
+      "question": "Combien de questions poser après l'animation ?",
+      "reponse": "Trois questions courtes après l'animation suffisent souvent : l'affluence observée, les ventes ressenties et ce qu'il faudrait changer. Un formulaire bref a plus de chances d'être rempli par les boutiques. Le bureau choisit les questions une fois, pour comparer les animations entre elles."
+    },
+    {
+      "question": "Comment décider de reconduire une animation ?",
+      "reponse": "La décision de reconduire une animation revient au bureau, qui lit le bilan à côté du temps passé par les bénévoles et du budget. L'IA prépare les éléments sans choisir. Comparer deux bilans construits avec les mêmes questions aide à discuter."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Chèques fictifs utilisés par trois boutiques ; le total du bilan, 25, est mis en couleur.",
+    "legende": "Données fictives : seul le total passe dans la page diffusée.",
+    "lignes": [
+      ["Fleurs", "12"],
+      ["Librairie", "8"],
+      ["Chaussures", "5"],
+      ["Total", "25 chèques"]
+    ],
+    "decisive": 3
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Faites le bilan des animations avec les boutiques participantes",
+    "resume_court": "Le total des chèques utilisés et la synthèse des avis sont réunis dans une page relue avant diffusion.",
+    "ce_que_ca_change": "Le bureau répond avec des comptages et des avis clairement séparés quand un commerçant demande à quoi sert l'union.",
+    "ligne_des_comptes": "Cotisations",
+    "situation_depart": "Votre union de commerçants n'a pas de salarié. Des bénévoles organisent une braderie et une quinzaine. Quand un commerçant demande à quoi sert l'union, personne n'a de bilan à montrer. Les chèques-cadeaux restent comptés à la main, feuille après feuille.",
+    "moyen": "Chaque boutique indique ses chèques utilisés et répond à trois questions. Les réponses sont réunies, les avis séparés des comptages, puis une page de bilan est rédigée. Le bureau relit cette page avant de la diffuser.",
+    "etapes": [
+      "Le bureau choisit les trois questions du bilan",
+      "Le formulaire est réglé avec vous",
+      "Les boutiques notent les chèques utilisés",
+      "Le bureau relit la page avant diffusion"
+    ],
+    "validation_humaine": "Le bureau relit chaque bilan avant diffusion ; le relevé d'une boutique reste pour elle.",
+    "formation_associee": "Votre équipe apprend à compter les chèques utilisés et à lire un bilan."
+  },
+  "a_verifier_droit": null
+}

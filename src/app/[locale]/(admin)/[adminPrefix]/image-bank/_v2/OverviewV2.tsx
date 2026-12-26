@@ -6,6 +6,7 @@ import Link from "next/link";
 import { CheckCircle2, Gauge, Hourglass, Image as ImageIcon } from "lucide-react";
 import { AdminPageShell, AdminPageHeader, AdminCard, AdminStatCard } from "@/components/admin/ui";
 import { AdminImageThumb } from "@/components/admin/image-bank/AdminImageThumb";
+import { libelleNote } from "@/components/admin/image-bank/note-image";
 import { libelleModule } from "@/server/image-bank/taxonomy";
 
 interface ImageRow {
@@ -15,6 +16,8 @@ interface ImageRow {
   seoScore: number | null;
   embedCount: number;
   downloadCount: number;
+  width: number;
+  height: number;
   thumbSrc: string | null;
   lqipDataUri: string | null;
   translations: ReadonlyArray<{ title: string }>;
@@ -27,7 +30,8 @@ interface Props {
   totalCount: number;
   publishedCount: number;
   pendingReviewCount: number;
-  avgSeoScore: number;
+  /** Moyenne des images publiées et notées ; `null` si aucune ne l'est. */
+  avgSeoScore: number | null;
   recentImages: ReadonlyArray<ImageRow>;
   topEmbedded: ReadonlyArray<ImageRow>;
 }
@@ -83,8 +87,8 @@ export function OverviewV2({
         />
         <AdminStatCard
           label="Score SEO moyen"
-          value={`${avgSeoScore}/100`}
-          tone={avgSeoScore >= 80 ? "success" : "warning"}
+          value={avgSeoScore === null ? "Aucune note" : `${avgSeoScore}/100`}
+          tone={avgSeoScore === null ? "default" : avgSeoScore >= 80 ? "success" : "warning"}
           icon={Gauge}
         />
       </section>
@@ -107,12 +111,13 @@ export function OverviewV2({
                 >
                   <AdminImageThumb
                     src={img.thumbSrc}
-                    lqip={img.lqipDataUri}
                     alt={tr?.title ?? img.slug}
+                    width={img.width}
+                    height={img.height}
                   />
                   <p className="admin-meta-strong">{tr?.title ?? img.slug}</p>
                   <p className="admin-meta-small">
-                    {libelleModule(img.module)} · score {img.seoScore ?? "?"}
+                    {libelleModule(img.module)} · {libelleNote(img.seoScore, (n) => `score ${n}`)}
                   </p>
                 </Link>
               );
@@ -137,8 +142,9 @@ export function OverviewV2({
                 >
                   <AdminImageThumb
                     src={img.thumbSrc}
-                    lqip={img.lqipDataUri}
                     alt={tr?.title ?? img.slug}
+                    width={img.width}
+                    height={img.height}
                   />
                   <p className="admin-meta-strong">{tr?.title ?? img.slug}</p>
                   <p className="admin-meta-small">

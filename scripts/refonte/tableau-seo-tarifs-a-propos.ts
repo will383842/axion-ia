@@ -27,7 +27,7 @@ sortie.push(
   ),
   l(
     "description",
-    "La Journée IA : prix, rapport sous 10 jours ouvrés, remboursement écrit. Formations, audit approfondi et projets IA : sur devis écrit.",
+    "La Journée IA : prix, remboursement écrit. Formations, audit approfondi et projets IA : sur devis écrit.",
     T.DESCRIPTION_META,
     "prix lu de pricing.ts",
   ),
@@ -67,14 +67,14 @@ sortie.push(
   l("---", "---", "---", "---"),
 );
 sortie.push(
-  l("title", "Qui est Axion-IA.com ? Start-up française de l’IA", A.TITRE_META, "FICHE-SEO 23"),
+  l("title", "Qui est Axion-IA.com ? Entreprise française de l’IA", A.TITRE_META, "FICHE-SEO 23"),
   l(
     "description",
-    "Axion-IA.com est une start-up française fondée par Williams Jullin…",
+    "Axion-IA.com est une entreprise française fondée par Williams Jullin…",
     A.DESCRIPTION_META,
     "—",
   ),
-  l("H1", "Axion-IA.com, start-up française de l’IA en entreprise", texte(A.H1), "identique"),
+  l("H1", "Axion-IA.com, entreprise française de l’IA", texte(A.H1), "identique"),
   l(
     "H2",
     "(sections historique, équipe, valeurs)",

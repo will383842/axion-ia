@@ -228,6 +228,7 @@ describe("lireModelePilotage", () => {
           findMany: vi.fn().mockResolvedValue([
             { id: 1, texte: "formation ia" },
             { id: 2, texte: "formation ia grenoble" },
+            { id: 3, texte: "formation ia qualiopi" },
           ]),
         },
       }),
@@ -235,6 +236,6 @@ describe("lireModelePilotage", () => {
       aujourdhui: "2026-11-27",
     });
     if (m.etat !== "actif") throw new Error("attendu actif");
-    expect(m.requetes?.map((r) => r.requete)).toEqual(["formation ia"]);
+    expect(m.requetes?.map((r) => r.requete)).toEqual(["formation ia", "formation ia grenoble"]);
   });
 });

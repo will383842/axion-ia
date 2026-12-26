@@ -36,6 +36,7 @@ export default async function ContactsPartenariatsPage({ params, searchParams }:
       adminPrefix={adminPrefix}
       searchParams={sp}
       basePath="contacts/partenariats"
+      title="Partenariats"
       forcedTypes={PARTENARIAT_TYPES}
     />
   );

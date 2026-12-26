@@ -1,16 +1,18 @@
 import { expect, test } from "@playwright/test";
 
 /**
- * Une adresse de collaborateur qui n'existe pas (ou plus) renvoie, côté serveur, vers le formulaire
- * d'Axion-IA.com : jamais de 404. Aucune ligne n'est ajoutée à /contact : la page ne bouge pas.
+ * Une adresse de collaborateur jamais en ligne répond 404 ; celle qui a été en ligne renvoie, côté
+ * serveur, vers le formulaire d'Axion-IA.com. Aucune ligne n'est ajoutée à /contact : la page ne bouge pas.
  */
 
-test("une adresse inconnue renvoie en 307 vers le formulaire (en-tête HTTP)", async ({
+test("une adresse jamais en ligne répond 404, sans redirection, fiche et sous-page de contact", async ({
   request,
 }) => {
-  const r = await request.get("/fr/equipe/slug-qui-nexiste-pas", { maxRedirects: 0 });
-  expect(r.status()).toBe(307);
-  expect(r.headers()["location"] ?? "").toContain("/fr/contact?depuis=relais-equipe#formulaire");
+  for (const chemin of ["slug-qui-nexiste-pas", "slug-qui-nexiste-pas/contact"]) {
+    const r = await request.get(`/fr/equipe/${chemin}`, { maxRedirects: 0 });
+    expect(r.status(), chemin).toBe(404);
+    expect(r.headers()["location"] ?? "", chemin).toBe("");
+  }
 });
 
 test("l'arrivée par `#formulaire` ne décale pas la page (CLS = 0)", async ({ page }) => {

@@ -1,0 +1,109 @@
+{
+  "id": "AO-09",
+  "requete_principale": "chiffrer d'après ses anciens chantiers",
+  "titre_question": "Comment chiffrer d'après ses anciens chantiers avec l'IA ?",
+  "meta_description": "Chiffrer d'après ses anciens chantiers avec l'IA : coûts réels poste par poste et écarts à revoir. Exemple sur données fictives, conditions et limites.",
+  "reponse_directe": "L'IA peut aider à chiffrer d'après ses anciens chantiers : elle rapproche les coûts réels poste par poste et signale les écarts à revoir. Axion-IA.com met en place cette base avec les TPE et les PME ; la direction fixe la marge et valide le prix.",
+  "definition": "Pour un dirigeant, chiffrer d'après ses anciens chantiers consiste à partir des coûts réellement constatés sur des travaux comparables pour estimer chaque poste d'une nouvelle offre.",
+  "intertitres": {
+    "gain": "Partir du coût constaté",
+    "demonstration": "Deux cloisons passées, une nouvelle",
+    "situation": "Le prix fixé de mémoire",
+    "moyen": "Des factures aux postes",
+    "conditions": "Deux chantiers rarement identiques",
+    "validation": "Qui décide de la marge ?",
+    "questions": "Vos questions sur le chiffrage"
+  },
+  "forme": "chiffres",
+  "role_ia": "L'IA classe les coûts anciens par poste, calcule une moyenne au mètre carré et signale les écarts à examiner.",
+  "demonstration": {
+    "entree": [
+      "Chantier A, 100 m² de cloison : fournitures 2 200 €, main-d'œuvre 1 600 €, déchets 300 €.",
+      "Chantier B, 60 m² : fournitures 1 440 €, main-d'œuvre 1 200 €, déchets 180 €.",
+      "Nouvelle offre : 80 m². Tous les montants sont hors taxes."
+    ],
+    "traitement": [
+      "Coût moyen au m² : total des deux chantiers, rapporté à 160 m².",
+      "Estimation : ce coût moyen appliqué aux 80 m² demandés."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : coût estimé d'une cloison de 80 m²",
+      "colonnes": ["Poste", "A, HT par m²", "B, HT par m²", "Total HT, 80 m²", "À vérifier"],
+      "lignes": [
+        ["Fournitures", "22 €", "24 €", "1 820 €", "Tarifs du jour"],
+        ["Main-d'œuvre", "16 €", "20 €", "1 400 €", "Écart A et B"],
+        ["Déchets", "3 €", "3 €", "240 €", "Accès au site"],
+        ["Total du coût", "41 €", "47 €", "3 460 €", "Marge à fixer"]
+      ]
+    },
+    "lecture": "Le coût estimé atteint 3 460 € hors taxes, avant votre marge. La main-d'œuvre diffère nettement entre les deux chantiers : demandez au chef d'équipe ce qui l'explique."
+  },
+  "prerequis": [
+    "Des factures d'achat et des heures rattachées à chaque chantier.",
+    "Des quantités comparables, comme les mètres carrés ou les mètres.",
+    "Vos tarifs fournisseurs du moment pour actualiser les fournitures."
+  ],
+  "limites": [
+    "Deux chantiers seulement donnent un repère fragile, surtout si les accès diffèrent beaucoup.",
+    "Des heures mal réparties entre chantiers faussent le coût de main-d'œuvre de chaque poste.",
+    "La base estime un coût ; elle ne sait pas quel prix votre client acceptera."
+  ],
+  "questions_longues": [
+    {
+      "question": "Que faire si les heures n'ont jamais été notées par chantier ?",
+      "reponse": "Sans heures notées par chantier, commencez à chiffrer avec les factures d'achat et les plannings qui existent. La main-d'œuvre sera alors estimée avec le chef d'équipe, et marquée comme telle. Demandez ensuite une saisie simple sur chaque nouveau chantier : nom, date, poste et durée."
+    },
+    {
+      "question": "Comment choisir les chantiers qui servent de référence ?",
+      "reponse": "Les chantiers de référence doivent ressembler à la nouvelle offre : même type de travaux, quantité proche, accès et finitions comparables. Écartez ceux marqués par un incident exceptionnel, ou signalez-le. Le chiffreur garde la possibilité de retirer un chantier et de voir le résultat changer."
+    },
+    {
+      "question": "Les anciens prix de matériaux restent-ils utilisables ?",
+      "reponse": "Les anciens prix de matériaux servent de repère, pas de prix d'achat actuel. Remplacez-les par vos tarifs fournisseurs du moment avant de remettre l'offre. La quantité consommée par mètre carré reste utile, car elle inclut les chutes et les reprises constatées sur vos propres travaux."
+    },
+    {
+      "question": "Peut-on chiffrer des prestations qui ne sont pas des travaux ?",
+      "reponse": "Oui, des prestations répétées peuvent être chiffrées à partir de leurs coûts passés : maintenance, étude, campagne ou transport. Il faut choisir une unité comparable, comme l'intervention, la journée ou le trajet. Quand chaque mission est très différente, la comparaison aide surtout à ne pas oublier un poste."
+    },
+    {
+      "question": "Faut-il comparer le chiffrage avec le résultat après coup ?",
+      "reponse": "Oui, comparer après coup le chiffrage aux coûts constatés permet de corriger la base. Notez les postes dépassés et leur raison, sans chercher un coupable. Le chantier terminé devient ensuite une référence de plus, avec ses particularités écrites pour le prochain chiffreur."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois postes du tableau fictif, estimés pour 80 m² ; la main-d'œuvre, à vérifier, est mise en couleur.",
+    "legende": "Données fictives : un poste varie entre les deux chantiers.",
+    "lignes": [
+      ["Fournitures", "1 820 € HT"],
+      ["Main-d'œuvre", "1 400 € HT"],
+      ["Déchets", "240 € HT"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Chiffrer une offre à partir des coûts de vos chantiers passés",
+    "resume_court": "Les coûts réels d'anciens chantiers sont classés par poste et servent de base à la nouvelle offre, que la direction valide.",
+    "ce_que_ca_change": "Vous discutez chaque poste à partir de coûts constatés chez vous. Les écarts entre chantiers se voient avant de remettre le prix.",
+    "situation_depart": "Un client attend cette semaine votre prix pour une cloison. Vous vous souvenez vaguement d'un chantier proche, mais plus du temps de pose. Les factures sont chez la comptable, les heures dans un carnet. Le chiffre part de mémoire.",
+    "moyen": "Les factures et les heures d'anciens chantiers sont rattachées à des postes communs. Pour une nouvelle offre, les quantités demandées sont appliquées à ces coûts, avec les écarts visibles.",
+    "etapes": [
+      "L'équipe rassemble les coûts d'anciens chantiers",
+      "Les postes sont définis avec vous",
+      "Le chiffreur compare la proposition au terrain",
+      "Il actualise les tarifs des fournisseurs",
+      "La direction fixe la marge et valide"
+    ],
+    "validation_humaine": "La direction valide le prix final et décide de la marge visée.",
+    "formation_associee": "Votre équipe apprend à chiffrer à partir de ses chantiers passés."
+  },
+  "a_verifier_droit": null
+}

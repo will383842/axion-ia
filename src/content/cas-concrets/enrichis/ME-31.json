@@ -1,0 +1,109 @@
+{
+  "id": "ME-31",
+  "requete_principale": "demandes de voirie en mairie",
+  "titre_question": "Comment trier les demandes de voirie en mairie avec l'IA ?",
+  "meta_description": "Trier les demandes de voirie en mairie avec l'IA : service désigné, réponse préparée et suivi pour l'habitant. Exemple fictif et limites.",
+  "reponse_directe": "L'IA peut aider à trier les demandes de voirie en mairie, à les attribuer au bon service et à préparer une réponse. Axion-IA.com met en place ce tri avec les collectivités ; un agent relit chaque réponse et les services décident.",
+  "definition": "Trier les demandes de voirie en mairie consiste à reconnaître l'objet de chaque signalement, à désigner le service concerné et à suivre son traitement jusqu'à la clôture.",
+  "intertitres": {
+    "gain": "Voir ce qui attend une réponse",
+    "demonstration": "Quatre demandes arrivées le même lundi",
+    "situation": "Des messages qui passent de main en main",
+    "moyen": "Du signalement à la réponse",
+    "conditions": "Ce que le tri ne sait pas",
+    "validation": "Qui décide de la réponse ?",
+    "questions": "Vos questions sur les demandes des habitants"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA reconnaît l'objet de chaque message, propose le service, calcule la date interne et rédige un brouillon de réponse.",
+  "demonstration": {
+    "entree": [
+      "Lundi 14 septembre : trottoir abîmé, lampadaire éteint, dépôt sauvage, réservation de salle.",
+      "Délais internes fixés par la commune : voirie 4 jours, éclairage 2, propreté 1, accueil (pour la salle) 3. Brouillons déjà rédigés : trottoir et salle."
+    ],
+    "traitement": [
+      "Chaque demande reçoit un service et un accusé de réception.",
+      "Date interne = date de réception + délai du service. Brouillon rédigé : « À relire » ; sinon : « Attribuée »."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : demandes reçues en mairie le 14 septembre",
+      "colonnes": ["Demande", "Service", "Date interne", "État"],
+      "lignes": [
+        ["Trottoir", "Voirie", "18 septembre", "À relire"],
+        ["Lampadaire", "Éclairage", "16 septembre", "Attribuée"],
+        ["Dépôt sauvage", "Propreté", "15 septembre", "Attribuée"],
+        ["Salle", "Accueil", "17 septembre", "À relire"]
+      ]
+    },
+    "lecture": "La propreté a la date la plus proche, le 15 septembre. Les réponses sur le trottoir et la salle attendent la relecture d'un agent avant tout envoi à l'habitant."
+  },
+  "prerequis": [
+    "Une liste des services avec le type de demandes traitées.",
+    "Des délais internes choisis par la collectivité pour son organisation.",
+    "Des agents désignés pour relire et envoyer les réponses préparées."
+  ],
+  "limites": [
+    "Un message vague, sans lieu précis, ne permet pas de désigner la bonne rue à visiter.",
+    "Le tri propose un service, et un agent le corrige quand le message mêle plusieurs sujets.",
+    "La réponse préparée ne tient pas compte de ce qu'un élu ou un service a déjà promis oralement."
+  ],
+  "questions_longues": [
+    {
+      "question": "Une demande peut-elle être envoyée au mauvais service ?",
+      "reponse": "Oui, une demande peut être envoyée au mauvais service, surtout quand le message mêle plusieurs sujets. L'agent qui la reçoit la réattribue, et la nouvelle destination est notée dans le suivi. L'habitant n'a rien à recommencer, et les corrections répétées montrent quelles règles de tri ajuster."
+    },
+    {
+      "question": "Que voit l'habitant du traitement de son signalement ?",
+      "reponse": "L'habitant voit l'état de son propre signalement : reçu, attribué, en cours ou clos, avec la réponse relue par un agent. Il ne voit pas les demandes des autres. Choisissez des mots simples pour ces états, pour éviter les appels de personnes qui ne les comprennent pas."
+    },
+    {
+      "question": "Que faire pour un habitant qui n'a pas internet ?",
+      "reponse": "Un habitant sans internet passe par le courrier, le téléphone ou l'accueil, qui restent ouverts. L'agent saisit la demande dans le même suivi et peut remettre un accusé de réception imprimé. Ainsi, les services voient toutes les demandes au même endroit, quel que soit leur canal d'arrivée."
+    },
+    {
+      "question": "La réponse préparée peut-elle partir sans relecture ?",
+      "reponse": "Non, la réponse préparée ne part pas sans relecture d'un agent. Elle peut se tromper sur une date de passage ou promettre un travail non décidé. L'agent la corrige, ajoute ce qu'il sait du dossier, puis l'envoie. Les arbitrages sur les travaux restent aux services et aux élus."
+    },
+    {
+      "question": "Qui choisit les délais affichés dans le suivi ?",
+      "reponse": "La collectivité choisit elle-même ses délais internes, pour organiser le travail de ses services. L'outil calcule la date à partir du jour de réception et la montre aux agents. Vous pouvez modifier ces délais selon la saison ou les effectifs, et la liste signale les demandes qui approchent."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois lignes du tableau fictif ; la réponse sur le trottoir, à relire, est mise en couleur.",
+    "legende": "Données fictives : des réponses attendent la relecture.",
+    "lignes": [
+      ["Trottoir", "À relire"],
+      ["Lampadaire", "Attribuée"],
+      ["Salle", "À relire"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Des demandes d'habitants attribuées et suivies, des réponses préparées",
+    "resume_court": "Voirie, éclairage, propreté ou salle : chaque demande reçoit un service, un accusé de réception et un suivi.",
+    "ce_que_ca_change": "Les services voient ce qui attend, sans chercher dans plusieurs boîtes, et l'habitant concerné suit sa demande sans avoir à rappeler.",
+    "ligne_des_comptes": "Charges de personnel",
+    "situation_depart": "Un trottoir abîmé arrive par courrier, un lampadaire éteint par téléphone, une salle à réserver par e-mail. Chacun est transmis à un service, et l'habitant ne sait plus où en est sa demande.",
+    "moyen": "Chaque demande est classée, attribuée à un service et datée selon les délais de la collectivité. Une réponse est préparée, et l'habitant concerné voit où elle en est.",
+    "etapes": [
+      "La collectivité désigne services et délais internes",
+      "Le tri et le suivi sont réglés avec vous",
+      "Les agents relisent et envoient les réponses",
+      "Les services et les élus décident"
+    ],
+    "validation_humaine": "Un agent relit chaque réponse ; les services et les élus décident.",
+    "formation_associee": "Les agents apprennent à trier les demandes et à répondre clairement.",
+    "secteurs": ["mairie", "communauté de communes", "syndicat intercommunal", "office de tourisme"]
+  },
+  "a_verifier_droit": null
+}

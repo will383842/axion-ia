@@ -8,7 +8,6 @@
  * CSS : `public/refonte/pages/presse.css` (statique, sous `.p27`).
  */
 import {
-  ArrowRight,
   Building2,
   Download,
   ExternalLink,
@@ -39,8 +38,7 @@ import { getPublishedPressReleases } from "@/server/press/queries";
 import { buildPageImageGraphJsonLd } from "@/lib/seo";
 import { PRESS_SPOKESPERSONS } from "@/content/press";
 
-import { LiensFichesFondateur } from "@/components/equipe/PhotosFondateurIndexables";
-import { PhotosFondateur2027 } from "./PhotosFondateur";
+import { FichesGalerie2027, PhotosFondateur2027 } from "./PhotosFondateur";
 import {
   BanqueImages,
   Etude,
@@ -72,6 +70,7 @@ import {
   HERO_PITCH_DEBUT,
   HERO_PITCH_SUITE,
   LEGENDE_PREUVES,
+  LEGENDE_PREUVES_SANS_COMMUNIQUE,
   LIRE_COMMUNIQUE,
   LOGOS,
   LOGO_HAUTEUR,
@@ -85,6 +84,7 @@ import {
   PORTE_PAROLE,
   SURTITRE,
   TITRE_COMMUNIQUES,
+  TITRE_COMMUNIQUES_VIDE,
   TITRE_FAITS,
   TITRE_FAQ,
   TITRE_PARUTIONS,
@@ -92,8 +92,8 @@ import {
   mailto,
   type IconeFait,
 } from "./contenu-2027";
-import { jsonLdPresse2027 } from "./jsonld-2027";
-import { Morceaux } from "./Morceaux";
+import { jsonLdPorteParole2027, jsonLdPresse2027 } from "./jsonld-2027";
+import { Morceaux, typo } from "./Morceaux";
 
 const BASE = "/refonte/pages/presse";
 
@@ -113,10 +113,6 @@ const FORMATS: ReactNode[] = [
   <Video key="v" aria-hidden="true" focusable="false" />,
 ];
 
-function Fleche() {
-  return <ArrowRight className="pr-chev" aria-hidden="true" focusable="false" />;
-}
-
 export async function CorpsPresse2027({
   filtres = SANS_FILTRE,
 }: { filtres?: FiltresCommuniques } = {}) {
@@ -128,12 +124,19 @@ export async function CorpsPresse2027({
   });
   // Le JSON-LD décrit TOUS les communiqués, quel que soit le filtre affiché.
   const tous = actif ? await getPublishedPressReleases("fr") : communiques;
+  // Aucun communiqué publié : ni tuile, ni titre « de lancement », ni filtres, qui ne mèneraient à rien.
+  const aucun = tous.length === 0;
   const porteParole = PRESS_SPOKESPERSONS[0]!.fr;
   return (
     <CadrePage2027 cle={CLE_PAGE}>
       <FeuillePage2027 cle={CLE_PAGE} />
       <JsonLd
-        graphe={[jsonLdPresse2027(tous), buildPageImageGraphJsonLd({ locale: "fr", path: CHEMIN })]}
+        graphe={[
+          jsonLdPresse2027(tous),
+          jsonLdPorteParole2027(),
+          // Les nœuds de l'image, à plat : un `@graph` dans un `@graph` n'est pas lu.
+          ...(buildPageImageGraphJsonLd({ locale: "fr", path: CHEMIN })?.["@graph"] ?? []),
+        ]}
       />
 
       {/* 1. Héros (maquette) : texte de reprise, « Voir le kit média », note, puis les quatre preuves réelles.
@@ -152,7 +155,7 @@ export async function CorpsPresse2027({
             </div>
             <div className="pr-act">
               <Link className="p27-btn" href={`/fr${CHEMIN_KIT}`} prefetch={false}>
-                {ACTIONS_HERO_SALLE.kit} <Fleche />
+                {ACTIONS_HERO_SALLE.kit}
               </Link>
             </div>
             <details className="pr-pli pr-note" open>
@@ -160,7 +163,10 @@ export async function CorpsPresse2027({
               <p className="pr-cond">{HERO_NOTE.texte}</p>
             </details>
           </div>
-          <figure className="pr-preuves" aria-label={LEGENDE_PREUVES}>
+          <figure
+            className="pr-preuves"
+            aria-label={aucun ? LEGENDE_PREUVES_SANS_COMMUNIQUE : LEGENDE_PREUVES}
+          >
             <a className="pv pv-portrait" href="#porte-parole">
               <Image
                 src={`${BASE}/williams-jullin-visage-600.webp`}
@@ -182,12 +188,14 @@ export async function CorpsPresse2027({
                 alt={ALT_LOGO_PREUVE}
               />
             </Link>
-            <a className="pv pv-com" href="#communiques">
-              <span className="pv-k">{PREUVES.communique.cle}</span>
-              <b>{PREUVES.communique.valeur}</b>
-            </a>
+            {aucun ? null : (
+              <a className="pv pv-com" href="#communiques">
+                <span className="pv-k">{PREUVES.communique.cle}</span>{" "}
+                <b>{PREUVES.communique.valeur}</b>
+              </a>
+            )}
             <a className="pv pv-parus" href="#parutions">
-              <span className="pv-k">{PREUVES.parutions.cle}</span>
+              <span className="pv-k">{PREUVES.parutions.cle}</span>{" "}
               <b>{PREUVES.parutions.valeur}</b>
             </a>
           </figure>
@@ -220,13 +228,13 @@ export async function CorpsPresse2027({
       </Section>
 
       <PhotosFondateur2027 />
-      <LiensFichesFondateur />
+      <FichesGalerie2027 />
 
       {/* 4. Communiqués : ceux publiés en console, du plus récent au plus ancien */}
       <Section fond="sable" id="communiques" etiquette="t-com">
-        <Titre niveau={2} id="t-com" texte={TITRE_COMMUNIQUES} />
-        <FiltresCommuniquesForm actif={filtres} />
-        {actif && communiques.length === 0 ? (
+        <Titre niveau={2} id="t-com" texte={aucun ? TITRE_COMMUNIQUES_VIDE : TITRE_COMMUNIQUES} />
+        {aucun ? null : <FiltresCommuniquesForm actif={filtres} />}
+        {actif && !aucun && communiques.length === 0 ? (
           <p className="pr-cond">{FILTRES.aucunResultat}</p>
         ) : null}
         {[...communiques]
@@ -240,11 +248,11 @@ export async function CorpsPresse2027({
                   <span className="mois">{fmtDate(d, "fr").replace(/^\d+(?:er)?\s/, "")}</span>
                 </div>
                 <div className="corps">
-                  <h3 id={`com-${c.slug}`}>{c.title}</h3>
+                  <h3 id={`com-${c.slug}`}>{typo(c.title)}</h3>
                   {c.dek ? <p>{c.dek}</p> : null}
                   <div className="pr-act">
                     <Link className="p27-btn" href={`/fr${CHEMIN}/${c.slug}`} prefetch={false}>
-                      {LIRE_COMMUNIQUE} <Fleche />
+                      {LIRE_COMMUNIQUE}
                     </Link>
                     {c.pdfUrl ? (
                       <a className="pr-btn2" href={c.pdfUrl} download>
@@ -262,7 +270,7 @@ export async function CorpsPresse2027({
         </p>
         <p className="pr-vide">
           <Newspaper aria-hidden="true" focusable="false" />
-          <span>{tous.length === 0 ? COMMUNIQUES_VIDE : COMMUNIQUES_SUITE}</span>
+          <span>{aucun ? COMMUNIQUES_VIDE : COMMUNIQUES_SUITE}</span>
         </p>
       </Section>
 
@@ -309,7 +317,7 @@ export async function CorpsPresse2027({
             </ul>
             <div className="pr-act">
               <a className="p27-btn" href={mailto("Demande d’interview")}>
-                {ACTIONS_PORTE_PAROLE.interview} <Fleche />
+                {ACTIONS_PORTE_PAROLE.interview}
               </a>
               <a className="pr-btn2" href={PORTE_PAROLE_PLUS.portraitFichier} download>
                 <Download aria-hidden="true" focusable="false" />
@@ -348,16 +356,18 @@ export async function CorpsPresse2027({
 
       {/* 6. Questions des journalistes (texte visible ; pas de FAQPage, décision de la fiche SEO) */}
       <Section fond="sable" id="faq" etiquette="t-faq">
-        <Titre niveau={2} id="t-faq" texte={TITRE_FAQ} />
-        <div className="p27-faq pr-faq-w">
-          {FAQ.map((x, i) => (
-            <details key={x.q} name="faq-presse" open={i === 0}>
-              <summary data-faq-q>{x.q}</summary>
-              <p className="p27-rep" data-faq-a>
-                <Morceaux liste={x.r} />
-              </p>
-            </details>
-          ))}
+        <div className="pr-faq-g">
+          <Titre niveau={2} id="t-faq" texte={TITRE_FAQ} />
+          <div className="p27-faq pr-faq-w">
+            {FAQ.map((x, i) => (
+              <details key={x.q} name="faq-presse" open={i === 0}>
+                <summary data-faq-q>{x.q}</summary>
+                <p className="p27-rep" data-faq-a>
+                  <Morceaux liste={x.r} />
+                </p>
+              </details>
+            ))}
+          </div>
         </div>
       </Section>
 
@@ -372,7 +382,7 @@ export async function CorpsPresse2027({
           <p>{APPEL_FINAL_SALLE.appui}</p>
           <div className="pr-act">
             <a className="p27-btn" href={mailto(APPEL_FINAL_SALLE.objet)}>
-              {APPEL_FINAL_SALLE.bouton} <Fleche />
+              {APPEL_FINAL_SALLE.bouton}
             </a>
           </div>
           <p className="pr-cond pr-micro">{APPEL_FINAL_SALLE.micro}</p>

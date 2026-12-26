@@ -1,0 +1,109 @@
+{
+  "id": "ME-21",
+  "requete_principale": "classer les documents d'une session",
+  "titre_question": "L'IA peut-elle classer les documents d'une session de formation ?",
+  "meta_description": "Classer les documents d'une session de formation avec l'IA : dates réelles et pièces manquantes visibles. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut vous aider à classer les documents d'une session de formation, avec leur date réelle et la liste des manques. Axion-IA.com met en place ce classement avec les TPE et les PME ; vous fournissez la liste attendue et votre responsable qualité contrôle le dossier.",
+  "definition": "Classer les documents d'une session consiste à ranger dans un même dossier les pièces recueillies pour cette formation, en repérant celles qui sont encore absentes.",
+  "intertitres": {
+    "gain": "Voir les manques pendant l'année",
+    "demonstration": "Une session, quatre pièces attendues",
+    "situation": "Des feuilles éparpillées après la formation",
+    "moyen": "Du document reçu au dossier",
+    "conditions": "Ce qui bloque un classement propre",
+    "validation": "Qui relit le dossier de session ?",
+    "questions": "Vos questions sur le classement des sessions"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA reconnaît chaque document reçu, le range dans la bonne session avec sa date et dresse la liste des manques.",
+  "demonstration": {
+    "entree": [
+      "Lundi 9 novembre : session Tableur des 5 et 6 octobre.",
+      "Liste de l'organisme : présences, avis à chaud, avis à froid, attestations.",
+      "Reçus : présences des 5 et 6 octobre, avis à chaud du 6 octobre, attestations du 9 octobre."
+    ],
+    "traitement": [
+      "Chaque document garde la date à laquelle il a été établi.",
+      "Une pièce de la liste absente du dossier est notée manquante."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : dossier de la session Tableur d'octobre",
+      "colonnes": ["Document", "Date", "État"],
+      "lignes": [
+        ["Présences", "5 et 6 octobre", "Classées"],
+        ["Avis à chaud", "6 octobre", "Classés"],
+        ["Avis à froid", "Aucune", "Manquants"],
+        ["Attestations", "9 octobre", "Classées"]
+      ]
+    },
+    "lecture": "Les avis à froid, c'est-à-dire les évaluations de la formation remplies plus tard par les stagiaires, manquent au dossier. La responsable les demande, et leur vraie date sera conservée."
+  },
+  "prerequis": [
+    "Une liste des documents attendus, fournie par votre organisme.",
+    "Des sessions nommées de la même façon par toute l'équipe.",
+    "Des documents recueillis sous forme de fichiers ou de photos lisibles."
+  ],
+  "limites": [
+    "Un document jamais recueilli reste manquant : le classement ne le fabrique pas et ne l'antidate pas.",
+    "Une photo floue ou coupée peut être rangée dans la mauvaise session et demander une correction.",
+    "Une liste d'attendus incomplète laisse passer des absences que personne ne verra sur le dossier."
+  ],
+  "questions_longues": [
+    {
+      "question": "Peut-on compléter après coup un document qui manque ?",
+      "reponse": "Un document qui manque peut encore être demandé, mais rien n'est complété ni daté après coup à la place de quelqu'un. S'il arrive plus tard, il est rangé avec sa date réelle. La liste garde ainsi une image fidèle de ce que contient le dossier."
+    },
+    {
+      "question": "Comment les feuilles papier rejoignent-elles le dossier numérique ?",
+      "reponse": "Les feuilles papier rejoignent le dossier numérique par un scan ou une photo prise à la fin de la session. Vérifiez que la page entière est lisible. Le classement propose la session à partir du titre et des dates, et vous corrigez la proposition quand elle se trompe."
+    },
+    {
+      "question": "Qui décide de la liste des documents attendus ?",
+      "reponse": "Votre organisme décide de la liste des documents attendus et la fournit avant la mise en place. Elle peut différer d'une formation à l'autre. Quand elle change, la responsable met à jour la liste, puis vérifie les dossiers des sessions encore ouvertes."
+    },
+    {
+      "question": "Le classement juge-t-il les stagiaires ou les formateurs ?",
+      "reponse": "Non, le classement ne juge personne : il range des documents et signale ceux qui manquent. Les évaluations concernées sont celles de la formation, remplies par les stagiaires. La lecture de leurs remarques et les suites à donner restent l'affaire de la responsable et de son équipe."
+    },
+    {
+      "question": "Un formateur indépendant peut-il classer seul ses documents de formation ?",
+      "reponse": "Oui, un formateur indépendant peut classer seul ses documents de formation, avec une liste courte et un dossier par session. Il dépose ses fichiers après chaque formation, puis regarde les manques. Le plus utile est de le faire la semaine même, tant que les stagiaires répondent encore facilement."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois lignes du tableau d'une session fictive ; les avis à froid manquants sont mis en couleur.",
+    "legende": "Données fictives : une pièce manque au dossier.",
+    "lignes": [
+      ["Présences", "Classées"],
+      ["Avis à froid", "Manquants"],
+      ["Attestations", "Classées"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les documents de chaque session rangés au fil de l'eau",
+    "resume_court": "Présences, évaluations et attestations sont classées par session avec leur date réelle, et les pièces absentes sont listées.",
+    "ce_que_ca_change": "La responsable qualité voit les pièces absentes pendant l'année. Elle peut les demander tant que la session est encore récente, au lieu de fouiller plusieurs endroits des mois plus tard.",
+    "ligne_des_comptes": "Charges de personnel",
+    "situation_depart": "Après une session, les feuilles de présence restent dans un sac, les évaluations dans une messagerie et les attestations sur un ordinateur. La responsable qualité les cherche une par une, des mois plus tard.",
+    "moyen": "Chaque document recueilli est déposé à un seul endroit. Il est rattaché à sa session avec sa date réelle, puis comparé à la liste fournie par l'organisme pour signaler les absences.",
+    "etapes": [
+      "La responsable fournit la liste des documents attendus",
+      "Le classement par session est réglé avec vous",
+      "Formateurs et équipe déposent les documents",
+      "La responsable qualité contrôle le dossier"
+    ],
+    "validation_humaine": "La responsable qualité contrôle le dossier ; rien n'est complété ni daté après coup.",
+    "formation_associee": "Votre équipe apprend à tenir les dossiers de session au fil de l'eau."
+  },
+  "a_verifier_droit": null
+}

@@ -6,6 +6,12 @@
 
 export type GabaritReponse = "submission-reply" | "candidature-reponse";
 
+/**
+ * Gabarits qui passent par le circuit « un seul envoi » : type des seules clés Redis.
+ * `GabaritReponse` reste inchangé (le marquage manuel et la veille s'en servent).
+ */
+export type GabaritEnvoiUnique = GabaritReponse | "email-manuel";
+
 export const TTL_MARQUEUR_ENVOYE_SEC = 2_592_000;
 
 export const PREFIXE_ISSUE_INCONNUE = "[issue-inconnue] ";
@@ -23,14 +29,23 @@ export const MOTIF_ECHEC_SANS_ENVOI =
   "Envoi non abouti après plusieurs essais, rien n'est parti (erreur technique avant l'envoi). Vous pouvez réessayer.";
 
 /** Clé du verrou d'envoi d'une réponse. */
-export const cleVerrouEnvoiReponse = (g: GabaritReponse, id: string): string =>
+export const cleVerrouEnvoiReponse = (g: GabaritEnvoiUnique, id: string): string =>
   `verrou:envoi-reponse:${g}:${id}`;
 
 /** Clé du marqueur « le relais a accepté » d'une réponse. */
-export const cleMarqueurEnvoiReponse = (g: GabaritReponse, id: string): string =>
+export const cleMarqueurEnvoiReponse = (g: GabaritEnvoiUnique, id: string): string =>
   `envoye:envoi-reponse:${g}:${id}`;
 
 /** Vrai si le message d'erreur de la ligne est une « issue inconnue ». */
 export function estIssueInconnue(errorMsg: string | null | undefined): boolean {
   return (errorMsg ?? "").startsWith(PREFIXE_ISSUE_INCONNUE);
 }
+
+/** `cibleType` de l'alerte récapitulative des réponses interrompues (liste dans ses métadonnées). */
+export const CIBLE_LOT_REPONSES = "ReponsesEcritesLot";
+
+/**
+ * Réponses signalées au plus par liste et par passage de la veille ; la suite attend le passage
+ * suivant. Une liste qui atteint ce nombre est peut-être incomplète.
+ */
+export const LOT_PAR_PASSAGE = 50;

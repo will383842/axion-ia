@@ -6,6 +6,7 @@ const m = vi.hoisted(() => ({ photos: vi.fn(), fiches: vi.fn() }));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     apporteurReseauSiret: { findUnique: async () => null },
+    crmReseauSynchro: { findUnique: async () => null },
     apporteurReseau: {
       findUnique: async () => ({
         id: "11111111-1111-4111-8111-111111111111",
@@ -34,6 +35,7 @@ vi.mock("@/lib/prisma", () => ({
     teamPageBrouillon: { findUnique: async () => null },
     teamPageRefus: { findUnique: async () => null },
     challengePrime: { findMany: async () => [] },
+    apporteurReseauOpposition: { findUnique: async () => null },
     challengeAnnonce: { findMany: async () => [] },
     apporteurConnexion: { findMany: async () => [] },
     apporteurBlocageDeclaration: { findMany: async () => [] },

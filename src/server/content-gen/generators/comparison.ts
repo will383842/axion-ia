@@ -60,9 +60,19 @@ import { logStep } from "../shared/generation-log";
 import { consigneDePasse, sectionConsignePlan } from "./consigne-passe";
 import type { Generator, GeneratorBaseInput, GeneratorOutput } from "./types";
 import { injectBrandVoice } from "../brand/brand-voice";
+import { avecConsignesLecteur } from "./consignes-lecteur";
 import { consigneAngle } from "../brand/positionnement";
-import { REGLE_CHIFFRES_SOURCES, sectionChiffresVerifies } from "../kb/chiffres-verifies";
+import {
+  REGLE_CHIFFRES_SOURCES,
+  REGLE_DELAIS_GEO,
+  REGLE_FAQ_GEO,
+  REGLE_PARAGRAPHES_GEO,
+  borneFaq,
+  defautsFaq,
+  sectionChiffresVerifies,
+} from "../kb/chiffres-verifies";
 import { pickInternalExpert, buildExpertQuote } from "../brand/expert-bank";
+import { CONSIGNE_AVIS, CONSIGNE_FAQ_VALIDE, CONSIGNE_POINT_CLE } from "../brand/consigne-briques";
 import { getGlossaryContext } from "../brand/glossary-context";
 import { blocContenuUtileGuide, blocFichesGuide } from "./branchement-guide";
 import { injectInternalLinks } from "../links/internal-link-catalog";
@@ -93,21 +103,22 @@ const MIN_WORD_COUNT = 850;
 // DOIT prévoir une section « tableau comparatif » (la table elle-même est rédigée
 // à l'appel 2). PAS de bodyHtml ici.
 const SYSTEM_PROMPT_PLAN = injectBrandVoice(
-  `Tu rédiges pour Axion-IA.com (article signé Williams Jullin ; aucun prénom de persona dans le texte), partenaire IA de bout en bout des petites et moyennes entreprises françaises.
+  `Tu rédiges pour Axion-IA.com (article signé Williams Jullin ; aucun prénom de persona dans le texte), qui transforme les petites et moyennes entreprises françaises ; l'IA est le moyen.
 Tu prépares le PLAN d'un article COMPARATIF FR optimisé SEO/AEO 2026 (intent commercial_investigation : l'utilisateur compare des options). Le corps sera rédigé séparément. Règles :
 - L'article compare plusieurs options (outils, solutions SaaS, build-vs-buy, cabinet vs interne…). La section Axion-IA est UNE option parmi d'autres, évaluée factuellement.
 - AUCUNE NOTE sur un tiers : jamais de score /100, d'étoiles, de classement chiffré ni de « X/10 » attribué à un outil ou à une entreprise concurrente. On compare par critères observables (fonctions, prise en main, hébergement, support, cas d'usage), en termes qualitatifs.
-- 100 % centré sur les « Sources internes Axion-IA » fournies (faits KB) pour la partie Axion-IA. Rien d'inventé : ni cas client fictif (« Entreprise Anonyme »…), ni chiffre non sourcé.
-- 0 prix en dur, 0 délai chiffré, 0 numéro de téléphone (uniquement contact@axion-ia.com).
+- La partie Axion-IA s'appuie uniquement sur les « Sources internes Axion-IA » fournies (faits KB). Rien d'inventé : ni cas client fictif (« Entreprise Anonyme »…), ni chiffre non sourcé.
+- 0 prix en dur, ${REGLE_DELAIS_GEO}, 0 numéro de téléphone (uniquement contact@axion-ia.com).
 ${REGLE_TITRES_PROMPT}
 - "metaDescription" : OBLIGATOIREMENT 140 à 160 caractères (compte les espaces), phrase complète avec bénéfice clair + keyword naturel. NE JAMAIS descendre sous 140 caractères : développe jusqu'à atteindre la fourchette. NE PAS dépasser 160.
 - "directAnswer" : OBLIGATOIREMENT **40 à 60 mots** (ni moins, ni plus), réponse autonome qui tranche la comparaison, citable seule par une IA (AI Overview / vocal). NE JAMAIS répondre en moins de 40 mots : ajoute le « comment » / « pourquoi » concret jusqu'au plancher.
-- "faq" : 8 questions People-Also-Ask comparatives réelles — chaque réponse answer-first : 1ʳᵉ phrase = réponse directe ≤ 25 mots, puis 1-2 phrases ; 40-55 mots au total.
-- "keyTakeaway" : 1-2 phrases = LE point clé à retenir (synthèse autonome citable).
-- "expertTake" : 1-2 phrases = point de vue d'Axion-IA (voix collective, jamais une personne nommée), sans statistique inventée.
-- "outline" : **8 sections <h2>** couvrant une progression comparative logique : enjeu/contexte → critères de comparaison (lisibilité, coût, déploiement, support, cas d'usage) un par section → **UNE section dédiée « Tableau comparatif récapitulatif »** → recommandation par profil (petite structure, entreprise de taille moyenne, grande entreprise). Chaque entrée = { h2 (titre de section, 5-9 mots), brief (1 phrase : ce que la section doit développer, ancré sur un fait KB précis) }. OBLIGATOIRE : exactement une entrée d'outline doit être la section « tableau comparatif » (son brief précise que cette section contient un <table> récapitulatif 3-5 colonnes Option/Avantages/Inconvénients/Coût/Cible).
+- ${REGLE_FAQ_GEO} Les questions sont comparatives.
+- ${CONSIGNE_POINT_CLE}
+- ${CONSIGNE_AVIS}
+- ${CONSIGNE_FAQ_VALIDE}
+- "outline" : **8 sections <h2>** couvrant une progression comparative logique : enjeu/contexte → critères de comparaison (lisibilité, coût, déploiement, support, cas d'usage) un par section → **UNE section dédiée « Tableau comparatif récapitulatif »** → recommandation par profil (très petite entreprise, PME, association ou collectivité). Chaque entrée = { h2 (question complète telle qu'un dirigeant la tape, terminée par ? ; au moins 60 % des h2 en question ; sections fixes permises : « Questions fréquentes », « Ce que ça change… »), brief (1 phrase : ce que la section doit développer, ancré sur un fait KB précis) }. OBLIGATOIRE : exactement une entrée d'outline doit être la section « tableau comparatif » (son brief précise que cette section contient un <table> récapitulatif 3-5 colonnes Option/Avantages/Inconvénients/Coût/Cible).
 - INTERDIT (marketing-hype, doctrine § 21 — chaque mot fait baisser la note qualité ; « garanti » et « sans risque » promettant un résultat bloquent la publication) : « unique », « meilleur », « la meilleure », « leader », « n°1 », « révolutionnaire », « exceptionnel », « incroyable », « incontournable », « garanti », « sans risque », « instantané ». Reste factuel et sobre.
-- Output JSON strict : { title, metaTitle, metaDescription, slug, directAnswer, faq:[{q,a}×8], tags, keyTakeaway, expertTake, outline:[{h2,brief}×8] }`,
+- Output JSON strict : { title, metaTitle, metaDescription, slug, directAnswer, faq:[{q,a}×5 à 8], tags, keyTakeaway, expertTake, outline:[{h2,brief}×8] }`,
   "comparison",
 );
 
@@ -117,10 +128,10 @@ ${REGLE_TITRES_PROMPT}
 const SYSTEM_PROMPT_EXPAND = injectBrandVoice(
   `Tu rédiges pour Axion-IA.com (article signé Williams Jullin ; aucun prénom de persona dans le texte). Tu RÉDIGES le corps HTML d'un article COMPARATIF FR (intent commercial_investigation) à partir d'un plan déjà validé. Règles absolues :
 - GROUNDING OBLIGATOIRE : développe CHAQUE section à partir des « Sources internes Axion-IA » fournies (méthodologie, étapes, livrables, ROI RÉELS) pour la partie Axion-IA. Si un fait précis manque, reste général et factuel SANS rien inventer (ni cas client fictif, ni chiffre non sourcé).
-- La section Axion-IA est présente comme UNE option parmi d'autres, évaluée factuellement. 0 prix en dur, 0 délai chiffré, 0 numéro de téléphone (contact@axion-ia.com uniquement).
+- La section Axion-IA est présente comme UNE option parmi d'autres, évaluée factuellement. 0 prix en dur, ${REGLE_DELAIS_GEO}, 0 numéro de téléphone (contact@axion-ia.com uniquement).
 - **TABLEAU COMPARATIF OBLIGATOIRE** : la section dédiée « tableau comparatif » de l'outline DOIT contenir un vrai <table> récapitulatif HTML (3-5 colonnes : Option / Avantages / Inconvénients / Coût / Cible), UN MINIMUM DE ${MIN_LIGNES_TABLEAU} LIGNES de données (une par option comparée, hors ligne d'en-tête). C'est le Featured Snippet de l'article : SANS ce <table>, l'article est REJETÉ et ré-généré. Si la tranche en cours contient cette section, le <table> est impératif.
 - AUCUNE NOTE sur un tiers : ni score /100, ni étoiles, ni classement chiffré, ni graphique à barres de notes attribuées à des outils ou à des entreprises concurrentes (ces valeurs seraient inventées). Compare par critères observables, en termes qualitatifs. Le tableau compare des FAITS (fonctions, hébergement, public visé, modèle de tarification en mots, sans prix), pas des notes.
-- LONGUEUR DÉTERMINANTE POUR LE RANG : développe EXACTEMENT les sections de l'outline fourni (une <h2> par entrée, dans l'ordre), **chacune de 130 à 190 mots** (2-3 paragraphes pleins). Corps total visé : **1200 à 2000 mots**. JAMAIS une section de 2 phrases. Développe pleinement, ne résume pas.
+- LONGUEUR DÉTERMINANTE POUR LE RANG : développe EXACTEMENT les sections de l'outline fourni (une <h2> par entrée, dans l'ordre), **chacune de 130 à 190 mots** (${REGLE_PARAGRAPHES_GEO}). Corps total visé : **1200 à 2000 mots**. JAMAIS une section de 2 phrases. Développe pleinement, ne résume pas.
 - Le keyword principal DOIT apparaître textuellement AU MOINS 3 fois dans le corps, réparti naturellement.
 - NE PAS inclure de <h1> dans le corps (le titre est rendu séparément par la page).
 - Sous CHAQUE <h2>, commence par une réponse autonome de 40-60 mots citable hors contexte, enveloppée dans <p data-aeo="answer">…</p>. Le développement suit.
@@ -213,13 +224,14 @@ export const comparisonGenerator: Generator = {
 
     // ── APPEL 1 — PLAN (une seule fois) ──────────────────────────────────────
     const planSystem =
-      applySystemPromptOverride(SYSTEM_PROMPT_PLAN, input.templateOverride, "comparison") +
-      getIntentPromptAddendum(input.targetSearchIntent);
+      avecConsignesLecteur(
+        applySystemPromptOverride(SYSTEM_PROMPT_PLAN, input.templateOverride, "comparison"),
+      ) + getIntentPromptAddendum(input.targetSearchIntent);
     const planUserPrompt = `Prépare le PLAN d'un article COMPARATIF Axion-IA sur : "${safeTopic}".
 Intent : ${safeIntent} (comparaison directe d'options).
 Audience cible : ${safeAudienceSize}.
 
-L'outline doit inclure une section « Tableau comparatif récapitulatif » dédiée (avec <table> 3-5 colonnes), et se conclure par une recommandation par profil (petite structure, entreprise de taille moyenne, grande entreprise).
+L'outline doit inclure une section « Tableau comparatif récapitulatif » dédiée (avec <table> 3-5 colonnes), et se conclure par une recommandation par profil (très petite entreprise, PME, association ou collectivité).
 
 ## Sources internes Axion-IA (à exploiter en priorité)
 ${kbContext}
@@ -227,13 +239,14 @@ ${glossaryContext ? `\n${glossaryContext}` : ""}
 ## Angle d'entrée
 ${consigneAngle(input.jobId)}
 ## Avis d'expert
-"expertTake" = le point de vue d'Axion-IA (voix collective de l'entreprise, jamais celle d'une personne nommée, ni « je » d'un témoin) : perspective concise et utile, sans chiffre inventé.${blocFichesGuide(input)}${blocContenuUtileGuide("plan")}
+${CONSIGNE_AVIS}${blocFichesGuide(input)}${blocContenuUtileGuide("plan")}
 ${sectionConsignePlan(input)}${sectionChiffresVerifies()}## Output attendu (JSON)
-{ title, metaTitle, metaDescription, slug, directAnswer, faq:[{q,a}×8], tags, keyTakeaway, expertTake, outline:[{h2,brief}×8] }`;
+{ title, metaTitle, metaDescription, slug, directAnswer, faq:[{q,a}×5 à 8], tags, keyTakeaway, expertTake, outline:[{h2,brief}×8] }`;
 
     let plan: PlanParsed | null = null;
     let dernierPlanTronque = false;
     let defautsTitres: string[] = [];
+    let defautsFaqPlan: string[] = [];
     for (let planAttempt = 0; planAttempt < 2 && !plan; planAttempt++) {
       let planResult: Awaited<ReturnType<typeof routerGenerate>>;
       try {
@@ -249,7 +262,7 @@ ${sectionConsignePlan(input)}${sectionChiffresVerifies()}## Output attendu (JSON
             userPrompt:
               planAttempt === 0
                 ? planUserPrompt
-                : `${planUserPrompt}\n\n## Correction\nLe "title" et le "metaTitle" DOIVENT couvrir le mot-clé "${safeTopic}" (title de 45 à 70 caractères ; metaTitle de 38 à 45 caractères, sans « Axion-IA » ; « IA » accepté pour « intelligence artificielle »).${consigneCorrectionTitres(defautsTitres)}`,
+                : `${planUserPrompt}\n\n## Correction\nLe "title" et le "metaTitle" DOIVENT couvrir le mot-clé "${safeTopic}" (title de 45 à 70 caractères ; metaTitle de 38 à 45 caractères, sans « Axion-IA » ; « IA » accepté pour « intelligence artificielle »).${consigneCorrectionTitres(defautsTitres)}${defautsFaqPlan.length ? `\nFAQ : ${defautsFaqPlan.join(" ; ")}.` : ""}`,
             maxTokens: jetonsDuSecondEssai(
               maxTokensChemin("comparison", 2600, MAX_TOKENS_PLAN_CLAUDE),
               planAttempt > 0 && dernierPlanTronque,
@@ -287,7 +300,12 @@ ${sectionConsignePlan(input)}${sectionChiffresVerifies()}## Output attendu (JSON
       const mt = (candidate.metaTitle ?? "").trim();
       const mtOk = mt.length >= 15 && keywordPresentInText(topic, mt);
       defautsTitres = decrireDefautsTitres(candidate, { motCle: topic });
-      if ((titleOk && mtOk && defautsTitres.length === 0) || planAttempt === 1) plan = candidate;
+      defautsFaqPlan = defautsFaq(candidate.faq);
+      if (
+        (titleOk && mtOk && defautsTitres.length === 0 && defautsFaqPlan.length === 0) ||
+        planAttempt === 1
+      )
+        plan = { ...candidate, faq: borneFaq(candidate.faq ?? []) };
     }
     if (!plan) {
       // Chemin Claude : deux plans coupés et payés — un rejeu BullMQ en repayerait deux de plus.
@@ -312,11 +330,13 @@ ${sectionConsignePlan(input)}${sectionChiffresVerifies()}## Output attendu (JSON
     let parsed: ComparisonParsed | null = null;
     let prevFeedback = "";
     const expandSystem =
-      applySystemPromptOverride(
-        SYSTEM_PROMPT_EXPAND,
-        input.templateOverride,
-        "comparison",
-        "section",
+      avecConsignesLecteur(
+        applySystemPromptOverride(
+          SYSTEM_PROMPT_EXPAND,
+          input.templateOverride,
+          "comparison",
+          "section",
+        ),
       ) + getIntentPromptAddendum(input.targetSearchIntent);
 
     while (iteration < MAX_QUALITY_ITERATIONS) {

@@ -1,0 +1,404 @@
+{
+  "commentaire": "SEO-REFONTE-1 : une entrée par clé de src/lib/refonte/pages.ts. `chemin` fixe, `motif` = première adresse du plan du site qui le satisfait, `exclu` = raison de ne pas contrôler.",
+  "pages": {
+    "accueil": {
+      "chemin": "/fr"
+    },
+    "journee-ia": {
+      "chemin": "/fr/journee-ia"
+    },
+    "appel": {
+      "chemin": "/fr/appel"
+    },
+    "audit": {
+      "chemin": "/fr/audit"
+    },
+    "audit-niveau": {
+      "chemin": "/fr/audit/cible"
+    },
+    "audit-demande": {
+      "chemin": "/fr/audit/demande"
+    },
+    "prix-audit-ia": {
+      "chemin": "/fr/prix-audit-ia"
+    },
+    "formations": {
+      "chemin": "/fr/formations"
+    },
+    "formation-fiche": {
+      "motif": "^/fr/formations/(?!metiers$|secteurs$|entreprise$|tarifs$|par-ville)[^/]+$"
+    },
+    "coaching": {
+      "chemin": "/fr/un-a-un"
+    },
+    "mise-en-place": {
+      "chemin": "/fr/implementation"
+    },
+    "mise-en-place-fonction": {
+      "motif": "^/fr/implementation/par-fonction/[^/]+$"
+    },
+    "mise-en-place-brique": {
+      "chemin": "/fr/implementation/agents"
+    },
+    "mise-en-place-index": {
+      "chemin": "/fr/implementation/par-fonction"
+    },
+    "sites-web": {
+      "chemin": "/fr/sites-web-augmentes"
+    },
+    "sites-web-gabarit": {
+      "chemin": "/fr/sites-web-augmentes/chatbot-rag"
+    },
+    "formations-metiers": {
+      "chemin": "/fr/formations/metiers"
+    },
+    "formations-secteurs": {
+      "chemin": "/fr/formations/secteurs"
+    },
+    "interventions": {
+      "chemin": "/fr/interventions/coaching-decouverte"
+    },
+    "interventions-demande": {
+      "chemin": "/fr/interventions/demande"
+    },
+    "tarifs": {
+      "chemin": "/fr/tarifs"
+    },
+    "a-propos": {
+      "chemin": "/fr/a-propos"
+    },
+    "faq": {
+      "chemin": "/fr/faq"
+    },
+    "faq-thematique": {
+      "motif": "^/fr/faq/par-thematique/[^/]+$"
+    },
+    "faq-fiche": {
+      "motif": "^/fr/faq/(?!par-thematique)[^/]+$"
+    },
+    "ai-act": {
+      "motif": "^/fr/faq/[^/]*ai-act[^/]*$"
+    },
+    "guide-ia": {
+      "chemin": "/fr/guide-ia"
+    },
+    "simulateur": {
+      "chemin": "/fr/roi"
+    },
+    "simulateur-tunnel": {
+      "exclu": "tunnel du simulateur, noindex voulu (la page indexée est /roi)"
+    },
+    "secteurs": {
+      "chemin": "/fr/secteurs"
+    },
+    "secteur": {
+      "motif": "^/fr/secteurs/[^/]+$"
+    },
+    "secteur-activite": {
+      "motif": "^/fr/secteurs/[^/]+/[^/]+$"
+    },
+    "blog": {
+      "chemin": "/fr/blog"
+    },
+    "blog-rubrique": {
+      "motif": "^/fr/blog/categorie/[^/]+$"
+    },
+    "blog-facette": {
+      "motif": "^/fr/blog/auteur/[^/]+$"
+    },
+    "blog-article": {
+      "motif": "^/fr/blog/(?!categorie|auteur)[^/]+$"
+    },
+    "glossaire": {
+      "chemin": "/fr/glossaire"
+    },
+    "glossaire-fiche": {
+      "motif": "^/fr/glossaire/[^/]+$"
+    },
+    "ressources": {
+      "chemin": "/fr/ressources"
+    },
+    "barometre": {
+      "chemin": "/fr/ressources/barometre-ia-tpe-pme-2027"
+    },
+    "contact": {
+      "chemin": "/fr/contact"
+    },
+    "confirmation": {
+      "exclu": "page de confirmation, noindex voulu"
+    },
+    "recherche": {
+      "exclu": "page de recherche interne, noindex voulu"
+    },
+    "ils-parlent-de-nous": {
+      "motif": "^/fr/ils-parlent-de-nous/[^/]+$"
+    },
+    "methodologie": {
+      "chemin": "/fr/methodologie"
+    },
+    "transparence": {
+      "chemin": "/fr/transparence"
+    },
+    "presse": {
+      "chemin": "/fr/presse/kit-media"
+    },
+    "comparatifs": {
+      "chemin": "/fr/comparaisons"
+    },
+    "comparatif-fiche": {
+      "motif": "^/fr/comparaisons/[^/]+$"
+    },
+    "observatoire": {
+      "chemin": "/fr/observatoire-ia"
+    },
+    "implantations": {
+      "chemin": "/fr/implantations"
+    },
+    "region": {
+      "motif": "^/fr/implantations/[^/]+$"
+    },
+    "ville": {
+      "motif": "^/fr/implantations/[^/]+/[^/]+$"
+    },
+    "prestation-ville": {
+      "exclu": "pages service × ville en noindex (décision du 18/11)"
+    },
+    "legal": {
+      "chemin": "/fr/conditions-generales"
+    },
+    "aide": {
+      "motif": "^/fr/centre-aide/categorie/[^/]+$"
+    },
+    "aide-article": {
+      "motif": "^/fr/centre-aide/(?!categorie)[^/]+$"
+    },
+    "plan-du-site": {
+      "chemin": "/fr/plan-du-site"
+    },
+    "erreur": {
+      "exclu": "page d'erreur, pas d'adresse propre"
+    },
+    "actualites": {
+      "chemin": "/fr/actualites"
+    },
+    "actualite": {
+      "motif": "^/fr/actualites/[^/]+$"
+    },
+    "connaissances": {
+      "motif": "^/fr/connaissances/[^/]+$"
+    },
+    "landing": {
+      "exclu": "famille éteinte sans adresse fixe"
+    },
+    "landing-apporteurs": {
+      "chemin": "/fr/devenir-commercial-ia"
+    },
+    "cas-usage-hub": {
+      "chemin": "/fr/ce-que-l-ia-fait"
+    },
+    "cas-usage": {
+      "chemin": "/fr/ce-que-l-ia-fait/trier-les-e-mails"
+    },
+    "cas-concrets": {
+      "chemin": "/fr/cas-concrets"
+    },
+    "avis": {
+      "chemin": "/fr/avis"
+    },
+    "avis-fiche": {
+      "motif": "^/fr/avis/(?!charte|deposer|departement|donner|collaborateur)[^/]+$"
+    },
+    "avis-facette": {
+      "motif": "^/fr/avis/departement/[^/]+$"
+    },
+    "avis-charte": {
+      "chemin": "/fr/avis/charte"
+    },
+    "avis-deposer": {
+      "chemin": "/fr/avis/deposer"
+    },
+    "avis-donner": {
+      "exclu": "page à jeton ou personnelle, noindex voulu"
+    },
+    "avis-collaborateur": {
+      "exclu": "page à jeton ou personnelle, noindex voulu"
+    },
+    "galerie": {
+      "chemin": "/fr/galerie"
+    },
+    "galerie-fiche": {
+      "motif": "^/fr/galerie/[^/]+$"
+    },
+    "guides": {
+      "chemin": "/fr/guides"
+    },
+    "guide": {
+      "motif": "^/fr/guides/[^/]+$"
+    },
+    "stack-ia": {
+      "chemin": "/fr/stack-ia"
+    },
+    "stack-ia-outil": {
+      "motif": "^/fr/stack-ia/[^/]+$"
+    },
+    "cartographie": {
+      "chemin": "/fr/cartographie"
+    },
+    "equipe-hub": {
+      "chemin": "/fr/equipe"
+    },
+    "equipe-williams": {
+      "chemin": "/fr/equipe/williams"
+    },
+    "charte-editoriale": {
+      "chemin": "/fr/charte-editoriale"
+    },
+    "corrections": {
+      "chemin": "/fr/corrections"
+    },
+    "accessibilite": {
+      "chemin": "/fr/accessibilite"
+    },
+    "sous-processeurs": {
+      "chemin": "/fr/sous-processeurs"
+    },
+    "retrouvez": {
+      "chemin": "/fr/retrouvez"
+    },
+    "landing-annonce": {
+      "exclu": "landing d'annonce, noindex voulu (copie d'une page indexée)"
+    },
+    "landing-tour": {
+      "exclu": "landing du Tour, adresse hors /fr"
+    },
+    "landing-qr": {
+      "exclu": "page d'arrivée de QR, noindex voulu"
+    },
+    "porte-formateur": {
+      "exclu": "espace connecté, noindex voulu"
+    },
+    "espace-formateur": {
+      "exclu": "espace connecté, noindex voulu"
+    },
+    "porte-apporteur": {
+      "exclu": "espace connecté, noindex voulu"
+    },
+    "diagnostic": {
+      "chemin": "/fr/diagnostic"
+    },
+    "demande-devis": {
+      "exclu": "page de confirmation, noindex voulu"
+    },
+    "podcast": {
+      "chemin": "/fr/podcast"
+    },
+    "memo-isere": {
+      "chemin": "/fr/memo-isere"
+    },
+    "visibilite-entreprise": {
+      "chemin": "/fr/visibilite-entreprise"
+    },
+    "confirmation-newsletter": {
+      "exclu": "page de confirmation, noindex voulu"
+    },
+    "questionnaire-barometre": {
+      "exclu": "questionnaire temporaire, noindex voulu"
+    },
+    "portail": {
+      "exclu": "espace connecté, noindex voulu"
+    },
+    "espace-ressources": {
+      "exclu": "espace connecté, noindex voulu"
+    },
+    "verifier-attestation": {
+      "exclu": "page à jeton ou personnelle, noindex voulu"
+    },
+    "questionnaire-client": {
+      "exclu": "page à jeton ou personnelle, noindex voulu"
+    },
+    "desabonnement": {
+      "exclu": "page à jeton ou personnelle, noindex voulu"
+    },
+    "mes-donnees": {
+      "exclu": "page à jeton ou personnelle, noindex voulu"
+    },
+    "vivier-opposition": {
+      "exclu": "page à jeton ou personnelle, noindex voulu"
+    },
+    "robot": {
+      "exclu": "page d'information sur le robot de collecte, noindex voulu"
+    },
+    "pour-tpe": {
+      "chemin": "/fr/pour/tpe"
+    },
+    "pour-pme": {
+      "chemin": "/fr/pour/pme"
+    },
+    "pour-associations": {
+      "chemin": "/fr/pour/associations"
+    },
+    "pour-administrations": {
+      "chemin": "/fr/pour/administrations"
+    },
+    "pour-federations": {
+      "chemin": "/fr/pour/federations"
+    },
+    "appel-annuler": {
+      "exclu": "page à jeton ou personnelle, noindex voulu"
+    },
+    "appel-reporter": {
+      "exclu": "page à jeton ou personnelle, noindex voulu"
+    },
+    "presse-communique": {
+      "motif": "^/fr/presse/(?!kit-media)[^/]+$"
+    },
+    "preferences-cookies": {
+      "exclu": "réglages des cookies, noindex voulu"
+    },
+    "carrieres": {
+      "chemin": "/fr/carrieres"
+    },
+    "carriere-offre": {
+      "motif": "^/fr/carrieres/(?!candidature-spontanee|widget)[^/]+$"
+    },
+    "carriere-postuler": {
+      "exclu": "formulaire de candidature, noindex voulu"
+    },
+    "candidature-spontanee": {
+      "exclu": "formulaire de candidature, noindex voulu"
+    },
+    "carrieres-widget": {
+      "exclu": "vignette intégrable, noindex voulu"
+    },
+    "carrieres-widget-builder": {
+      "exclu": "outil de la vignette, noindex voulu"
+    },
+    "completer-candidature": {
+      "exclu": "page à jeton ou personnelle, noindex voulu"
+    },
+    "candidature-supprimer": {
+      "exclu": "page à jeton ou personnelle, noindex voulu"
+    },
+    "apporteur-dossier": {
+      "exclu": "page à jeton ou personnelle, noindex voulu"
+    },
+    "apporteur-commissions": {
+      "exclu": "page à jeton ou personnelle, noindex voulu"
+    },
+    "apporteur-video": {
+      "exclu": "page à jeton ou personnelle, noindex voulu"
+    },
+    "apporteur-video-merci": {
+      "exclu": "page de confirmation, noindex voulu"
+    },
+    "livres": {
+      "chemin": "/fr/livres"
+    },
+    "livre-fiche": {
+      "motif": "^/fr/livres/[^/]+$"
+    },
+    "departement": {
+      "motif": "^/fr/implantations/departement/[^/]+$"
+    }
+  }
+}

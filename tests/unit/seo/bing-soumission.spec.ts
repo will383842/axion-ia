@@ -36,7 +36,11 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { isBingSubmitReady, submitUrlsToBing } from "@/lib/seo/bing-wmt-submit";
+import {
+  isBingSubmitReady,
+  submitUrlsToBing,
+  submitUrlsToBingDetaille,
+} from "@/lib/seo/bing-wmt-submit";
 
 const CLE = process.env["BING_WMT_API_KEY"];
 
@@ -149,5 +153,40 @@ describe("soumission Bing — le chemin nominal (GEO-105)", () => {
     const r = await submitUrlsToBing([]);
     expect(appels).toEqual([]);
     expect(r).toEqual({ configured: true, submitted: 0, failed: 0 });
+  });
+});
+
+describe("la clé n'apparaît ni dans un journal ni dans le détail d'un échec", () => {
+  // Caractères encodés dans l'adresse : les deux écritures doivent être masquées.
+  const SECRET = "cle+bing/fictive";
+  const formes = /cle\+bing|cle%2Bbing/i;
+  let sorties: unknown[][] = [];
+  beforeEach(() => {
+    process.env["BING_WMT_API_KEY"] = SECRET;
+    sorties = [];
+    for (const m of ["log", "warn", "error"] as const)
+      vi.spyOn(console, m).mockImplementation((...a) => void sorties.push(a));
+  });
+  afterEach(() => vi.restoreAllMocks());
+
+  it.each([
+    [
+      "erreur réseau qui recopie l'adresse",
+      (u: string) => Promise.reject(new TypeError(`échec ${u}`)),
+    ],
+    [
+      "refus qui recopie l'adresse, clé à cheval sur la coupure",
+      (u: string) =>
+        Promise.resolve(new Response(`${"x".repeat(195)}${SECRET} ${u}`, { status: 400 })),
+    ],
+  ])("%s", async (_nom, reponse) => {
+    vi.stubGlobal("fetch", reponse);
+    const r = await submitUrlsToBingDetaille(["https://axion-ia.com/fr"]);
+    expect(r.failed).toBe(1);
+    const tout = [...sorties.flat(), ...r.echecs.flatMap((e) => [e.detail, e.erreur])]
+      .map((x) => (x instanceof Error ? `${x.message} ${x.stack}` : String(x)))
+      .join("\n");
+    expect(tout).not.toMatch(formes);
+    expect(tout).not.toContain("cle+b");
   });
 });

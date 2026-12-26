@@ -40,6 +40,8 @@ function brouillonVide(echoue: boolean): QuestionnaireDuProjet {
     reponseRecueLe: null,
     repondant: null,
     lienEnLigne: null,
+    contactDestinataireId: null,
+    destinataires: [],
     remplacable: false,
     questions: [],
   };

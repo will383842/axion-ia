@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import type { Locale } from "@/i18n/routing";
+import { EntiteComplete } from "@/components/seo/EntiteComplete";
 import Image from "next/image";
 import { setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
@@ -34,7 +36,7 @@ import type { ClientSectorSlug } from "@/content/sectors";
 import { buildProductMetadata } from "@/lib/seo";
 import { EquipePartoutEnFrance } from "@/components/equipe/EquipePartoutEnFrance";
 import { lireEquipeAccueil } from "@/lib/equipe/carte-source";
-import { CarteFrance } from "./_accueil/CarteFrance";
+import { CarteFranceUnique } from "@/components/carte-france/CarteFranceUnique";
 import { SchemaCourriels, SchemaDevis, SchemaRelances } from "./_accueil/Schemas";
 import { CONTENU, DESCRIPTION_META, OG_EYEBROW, OG_IMAGE_ALT, TITRE } from "./_accueil/contenu";
 import { jsonLdAccueil, questionsAccueil } from "./_accueil/jsonld";
@@ -136,7 +138,12 @@ export default async function Home({ params }: HomeProps) {
   setRequestLocale(locale);
   if (await pageNouvelle("accueil", locale)) {
     const { CorpsAccueil2027 } = await import("./_v2027/Corps");
-    return <CorpsAccueil2027 />;
+    return (
+      <>
+        <EntiteComplete locale={locale as Locale} />
+        <CorpsAccueil2027 />
+      </>
+    );
   }
 
   const { heros, deuxFacons, enBref, miseEnPlace, williams, pmeTpe, secteurs, france, faq } =
@@ -488,7 +495,7 @@ export default async function Home({ params }: HomeProps) {
               className={`${styles.photo} bg-sand relative mx-auto aspect-[4/3] w-full max-w-md overflow-hidden rounded-3xl lg:aspect-[4/5]`}
             >
               <Image
-                src="/illustrations/home-founder-william.avif"
+                src="/illustrations/axion-ia-williams-jullin-fondateur-portrait.avif"
                 alt={williams.altPortrait}
                 fill
                 sizes="(min-width: 1024px) 440px, (min-width: 640px) 448px, 90vw"
@@ -622,7 +629,7 @@ export default async function Home({ params }: HomeProps) {
 
           <div
             id="france"
-            className={`${styles.panneauFrance} mt-16 grid items-center gap-10 lg:grid-cols-[1fr_480px] lg:gap-16`}
+            className={`${styles.panneauFrance} mt-16 grid grid-cols-[minmax(0,1fr)] gap-10`}
           >
             <div>
               <h2 className={H2}>{france.titre}</h2>
@@ -649,7 +656,8 @@ export default async function Home({ params }: HomeProps) {
                 ))}
               </ul>
             </div>
-            <CarteFrance ariaLabel={france.ariaCarte} />
+            {/* Charte : le panneau prend toute la largeur, sous le texte, jamais dans une colonne à côté. */}
+            <CarteFranceUnique usage="reference" sansListes />
           </div>
         </Container>
       </section>
@@ -765,6 +773,7 @@ export default async function Home({ params }: HomeProps) {
 
       <BlocAvis portee={PORTEES["accueil"]} />
 
+      <EntiteComplete locale={locale as Locale} />
       {jsonLdAccueil().map((noeud, i) => (
         <JsonLd key={i} data={noeud} />
       ))}

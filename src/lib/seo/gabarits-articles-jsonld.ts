@@ -1,10 +1,11 @@
 /**
  * Données structurées des gabarits d'articles (PR M-J1, PLAN §8).
  *
- * Appelé UNIQUEMENT par les gabarits v2, donc derrière l'interrupteur BLOG_GABARITS_V2 : les
- * pages V1 gardent leur graphe. Fonctions pures, serveur, sans import (l'origine est lue sur
- * l'URL de la page). Règles : chaque champ reprend un contenu visible ; ni avis, ni note, ni
- * prix, ni durée ; aucun `BreadcrumbList` (émis par `<Breadcrumbs>`) ni second `FAQPage` ;
+ * Appelé par les gabarits v2 du blog, et aussi par les étapes marquées des guides (chargeur et
+ * page `/guides`), hors de l'interrupteur BLOG_GABARITS_V2. Fonctions pures, serveur, sans
+ * import (l'origine est lue sur l'URL de la page). Règles : chaque champ reprend un contenu
+ * visible ; ni avis, ni note, ni prix, ni durée ; aucun `BreadcrumbList` (émis par
+ * `<Breadcrumbs>`) ni second `FAQPage` ;
  * les `@id` existants sont conservés.
  */
 

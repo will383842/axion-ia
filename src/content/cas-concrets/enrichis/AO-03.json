@@ -1,0 +1,112 @@
+{
+  "id": "AO-03",
+  "requete_principale": "répondre ou non au marché",
+  "titre_question": "Comment décider de répondre ou non au marché avec l'IA ?",
+  "meta_description": "Répondre ou non au marché avec l'IA : métier, planning, références et marge sur une page avant d'écrire. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut vous aider à choisir de répondre ou non au marché en comparant le métier, le planning, les références et la marge attendue. Axion-IA.com met en place cette page avec les TPE et les PME ; votre équipe complète la charge, vous tranchez.",
+  "definition": "Choisir de répondre ou non au marché consiste à vérifier, avant de rédiger, que l'entreprise sait faire le travail, peut le placer au planning et y garde une marge.",
+  "intertitres": {
+    "gain": "Choisir avant d'écrire le mémoire",
+    "demonstration": "Cinq critères, deux alertes sur la page",
+    "situation": "La marge calculée trop tard",
+    "moyen": "De l'annonce à la page de décision",
+    "conditions": "Ce que la grille ignore",
+    "validation": "Qui décide de répondre ?",
+    "questions": "Vos questions avant de répondre"
+  },
+  "forme": "controle",
+  "role_ia": "L'IA lit l'annonce, la rapproche de vos dossiers et de votre planning, calcule la marge envisagée et signale les points qui coincent.",
+  "demonstration": {
+    "entree": [
+      "Annonce : pose de cloisons en mars et avril, 60 jours de travail, deux références demandées.",
+      "Planning de l'équipe : 35 jours libres sur ces deux mois.",
+      "Anciens chiffrages : prix envisagé 48 000 € HT, coût 44 500 € HT.",
+      "Marge minimale que vous visez : 6 000 € HT.",
+      "Dossiers : deux chantiers comparables ; concurrents inconnus."
+    ],
+    "traitement": [
+      "Marge envisagée = prix − coût.",
+      "Tout écart avec vos moyens ou votre seuil est signalé."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : page de décision pour un marché de cloisons",
+      "colonnes": ["Critère", "Constat", "Signal"],
+      "lignes": [
+        ["Métier", "Cloisons, votre activité", "Correspond"],
+        ["Planning", "60 jours demandés, 35 libres", "Manque 25 jours"],
+        ["Marge", "3 500 € HT envisagés", "Sous votre seuil"],
+        ["Références", "2 demandées, 2 disponibles", "Correspond"],
+        ["Concurrents", "Non connus", "À vérifier"]
+      ]
+    },
+    "lecture": "Le métier et les références conviennent, mais il manque 25 jours et la marge reste sous votre seuil. Vous pouvez renoncer, ou revoir le prix et l'organisation."
+  },
+  "prerequis": [
+    "Vos anciens chiffrages, avec les coûts réellement constatés si possible.",
+    "Un planning qui montre les jours déjà pris par l'équipe.",
+    "Des critères de décision choisis par vous avant le premier marché."
+  ],
+  "limites": [
+    "Un coût ancien ou incomplet donne une marge envisagée trompeuse, même si le calcul est juste.",
+    "La page de décision ne connaît ni les habitudes de l'acheteur ni les concurrents que vos dossiers ignorent.",
+    "Un planning non tenu à jour peut montrer des jours libres qui sont en réalité déjà promis."
+  ],
+  "questions_longues": [
+    {
+      "question": "La grille peut-elle se tromper sur un marché ?",
+      "reponse": "Oui, la grille de décision peut se tromper sur un marché, car elle ne travaille qu'avec les informations disponibles. Un acheteur que vous connaissez bien ou un chantier qui ouvre une porte ne s'y voit pas forcément. Lisez les signaux, ajoutez ce que vous savez, puis décidez vous-même."
+    },
+    {
+      "question": "D'où vient la marge affichée sur la page de décision ?",
+      "reponse": "La marge affichée vient de vos propres dossiers : le prix envisagé, diminué du coût estimé à partir de chantiers ou de chiffrages comparables. La page indique les éléments manquants. Avant de vous y fier, vérifiez que les achats et le temps de travail y figurent."
+    },
+    {
+      "question": "Que faire si nous répondons aujourd'hui à presque tout ?",
+      "reponse": "Si vous répondez à presque tout, commencez par comparer quelques annonces récentes avec les mêmes critères. Vous verrez lesquelles demandent beaucoup de rédaction pour un intérêt faible. Fixez ensuite un seuil de marge et une règle de planning, que vous pourrez assouplir au cas par cas."
+    },
+    {
+      "question": "Quels critères mettre sur la page de décision ?",
+      "reponse": "La page de décision réunit les critères qui changent vraiment votre choix : métier, disponibilité de l'équipe, marge, références et concurrents connus. Vous pouvez y ajouter l'éloignement ou le matériel nécessaire. Gardez-la courte, pour qu'elle se discute en réunion sans préparation."
+    },
+    {
+      "question": "L'IA rédige-t-elle aussi la réponse au marché ?",
+      "reponse": "Non, l'IA prépare la page de décision, pas la réponse au marché. La rédaction ne commence qu'après votre choix. Si vous répondez, les éléments réunis sur le métier, le planning et les références servent de point de départ à la personne qui écrit."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Quatre lignes de la page fictive de décision ; le manque de jours au planning est mis en couleur.",
+    "legende": "Données fictives : le planning ne suffit pas pour ce marché.",
+    "lignes": [
+      ["Métier", "Correspond"],
+      ["Planning", "Manque 25 jours"],
+      ["Marge HT", "3 500 €"],
+      ["Références", "Disponibles"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Une page pour choisir avant de rédiger la réponse",
+    "resume_court": "Une page compare métier, planning, références et marge envisagée, avant que la rédaction ne commence.",
+    "ce_que_ca_change": "Vous réservez vos journées de rédaction aux marchés qui collent à vos moyens, et la marge se regarde avant d'écrire.",
+    "situation_depart": "Lundi matin, le cahier des charges est là. Vous répondez, comme toujours. Quatre jours plus tard, le mémoire est écrit et la marge enfin calculée : presque rien. Et l'équipe, déjà prise, n'aurait pas pu intervenir en mars.",
+    "moyen": "Avant la première ligne, une page est préparée à partir de l'annonce, de vos anciens chiffrages, références et planning. Les informations absentes sont signalées. La discussion part de ces constats, lus ensemble en réunion, avant que quiconque ne rédige.",
+    "etapes": [
+      "Vous choisissez les critères qui comptent",
+      "La page est construite à partir de vos dossiers",
+      "L'équipe complète la charge du moment",
+      "Vous tranchez en réunion"
+    ],
+    "validation_humaine": "La page éclaire le choix ; la direction décide seule de répondre ou non.",
+    "formation_associee": "Votre équipe apprend à peser un marché, chiffres en main."
+  },
+  "a_verifier_droit": null
+}

@@ -48,18 +48,18 @@ import {
   MODELE_OPUS,
   MODELES_ROLES,
   modeleAutorise,
+  PLAFOND_ROLE_USD,
+  PlafondAtteintError,
   type AppelModele,
+  type LectureRatee,
+  type MesureAppel,
   type ReponseModele,
   type RequeteModele,
   type RoleChaine,
   type SourceLue,
 } from "../roles/commun";
 import { schemaZodDe, type SchemaJson } from "../roles/schema-json";
-import {
-  normaliserEnums,
-  normaliserUrl,
-  retirerSourcesNonRenvoyees,
-} from "../roles/sortie-structuree";
+import { cleUrl, normaliserEnums, retirerSourcesNonRenvoyees } from "../roles/sortie-structuree";
 
 /** Reprises au plus d'un tour en pause (`pause_turn`) par appel. */
 export const MAX_REPRISES_PAUSE = 2;
@@ -67,6 +67,9 @@ export const OUTIL_RECHERCHE_CHAINE = "web_search_20260318";
 export const OUTIL_LECTURE_CHAINE = "web_fetch_20260318";
 /** Borne du texte d'une page lue (jetons) : alignée sur la réserve de `estimerCoutMax` (8 000). */
 export const JETONS_PAR_LECTURE_CHAINE = 8000;
+
+/** Cache de 5 minutes : écriture 1,25 fois le tarif d'entrée, relecture bien en dessous. */
+const CACHE_COURT = { type: "ephemeral" } as const;
 
 export interface DependancesAppelChaine {
   readonly appeler?: AppelMessages;
@@ -97,6 +100,18 @@ export function estRefusDeSchema(err: unknown): boolean {
   );
 }
 
+/** Plafond du JOB : réservation refusée « plafond_job », ou garde de l'équipe (reconnue par son nom). */
+function estPlafondJob(e: unknown): boolean {
+  if (e instanceof BlogClaudeRefusError) return e.code === "plafond_job";
+  return e instanceof Error && e.name === "PlafondJobAtteint";
+}
+
+/** Une réponse partielle se lit-elle ? JSON valide pour le rôle, ou à défaut de schéma, un objet JSON. */
+function exploitable(texte: string, schemaJson: SchemaJson | undefined): boolean {
+  if (schemaJson && schemaZodDe(schemaJson)) return jsonValideDuRole(texte, schemaJson) !== null;
+  return jsonDuTexte(texte) !== null;
+}
+
 /** Frais fixes des outils ajoutés à la réservation : recherches payées + texte des pages lues. */
 export function fraisFixesOutilsUsd(modele: string, requete: RequeteModele): number {
   const sansOutils = { ...requete, maxRecherches: 0, maxLectures: 0 };
@@ -106,14 +121,29 @@ export function fraisFixesOutilsUsd(modele: string, requete: RequeteModele): num
 /** Document rendu par `web_fetch` : texte brut (`source.type` « text ») ou fichier encodé (« base64 », PDF). */
 interface DocumentLu {
   readonly url: string;
+  /** Adresse demandée par le modèle (bloc `server_tool_use` du même identifiant). */
+  readonly demandee?: string;
   readonly titre?: string;
   readonly typeSource: string;
   readonly mediaType: string;
   readonly data: string;
 }
 
+/** Adresse demandée par chaque lecture, par identifiant de bloc `server_tool_use`. */
+function adressesDemandees(reponse: ReponseMessages): Map<unknown, string> {
+  const demandes = new Map<unknown, string>();
+  for (const bloc of reponse.content as ReadonlyArray<
+    ReponseMessages["content"][number] & { id?: unknown; input?: { url?: unknown } | null }
+  >) {
+    if (bloc.type === "server_tool_use" && bloc.name === "web_fetch" && urlValide(bloc.input?.url))
+      demandes.set(bloc.id, bloc.input.url);
+  }
+  return demandes;
+}
+
 function documentsLus(reponse: ReponseMessages): DocumentLu[] {
   const docs: DocumentLu[] = [];
+  const demandes = adressesDemandees(reponse);
   for (const bloc of reponse.content) {
     if (bloc.type !== "web_fetch_tool_result") continue;
     const c = bloc.content as
@@ -128,8 +158,10 @@ function documentsLus(reponse: ReponseMessages): DocumentLu[] {
       | undefined;
     if (!c || c.type !== "web_fetch_result" || !urlValide(c.url)) continue;
     const src = c.content?.source;
+    const demandee = demandes.get((bloc as { tool_use_id?: unknown }).tool_use_id);
     docs.push({
       url: c.url,
+      ...(demandee !== undefined && cleUrl(demandee) !== cleUrl(c.url) ? { demandee } : {}),
       ...(typeof c.content?.title === "string" ? { titre: c.content.title } : {}),
       typeSource: typeof src?.type === "string" ? src.type : "text",
       mediaType: typeof src?.media_type === "string" ? src.media_type : "",
@@ -164,10 +196,15 @@ export function sourcesDeLaReponse(reponse: ReponseMessages): SourceLue[] {
     parUrl.set(url, { url, titre });
   }
   for (const d of documentsLus(reponse)) {
+    const demandees = [
+      ...(parUrl.get(d.url)?.adressesDemandees ?? []),
+      ...(d.demandee !== undefined ? [d.demandee] : []),
+    ];
     parUrl.set(d.url, {
       url: d.url,
       titre: d.titre ?? parUrl.get(d.url)?.titre ?? "",
       texte: texteDuDocument(d),
+      ...(demandees.length > 0 ? { adressesDemandees: [...new Set(demandees)] } : {}),
     });
   }
   return [...parUrl.values()];
@@ -196,14 +233,35 @@ export async function sourcesDeLaReponseAvecPdf(reponse: ReponseMessages): Promi
  * silence, ils entrent au diagnostic d'un abandon « pas de matière ». Bloc sans code lisible : « inconnu ».
  */
 export function erreursLectureDeLaReponse(reponse: ReponseMessages): string[] {
-  const codes: string[] = [];
+  return lecturesRateesDeLaReponse(reponse).map((l) => l.code);
+}
+
+/** Lectures échouées, avec l'adresse que le modèle avait demandée (bloc `server_tool_use` lié). */
+export function lecturesRateesDeLaReponse(reponse: ReponseMessages): LectureRatee[] {
+  const demandes = adressesDemandees(reponse);
+  const ratees: LectureRatee[] = [];
   for (const bloc of reponse.content) {
     if (bloc.type !== "web_fetch_tool_result") continue;
     const c = bloc.content as { type?: unknown; error_code?: unknown } | undefined;
     if (!c || c.type === "web_fetch_result") continue;
-    codes.push(typeof c.error_code === "string" && c.error_code !== "" ? c.error_code : "inconnu");
+    const url = demandes.get((bloc as { tool_use_id?: unknown }).tool_use_id);
+    ratees.push({
+      code: typeof c.error_code === "string" && c.error_code !== "" ? c.error_code : "inconnu",
+      ...(url !== undefined ? { url } : {}),
+    });
   }
-  return codes;
+  return ratees;
+}
+
+/**
+ * Outils appelés par un bloc `tool_use`, donc attendus du CLIENT. La chaîne ne déclare que des outils
+ * serveur : l'API s'arrête alors avec `stop_reason: "tool_use"` et attend un résultat que personne ne
+ * rendra (doc « Stop reasons », « Server tools »). Le nom entre au diagnostic, rien n'est exécuté.
+ */
+export function outilsSansSuiteDeLaReponse(reponse: ReponseMessages): string[] {
+  return reponse.content
+    .filter((b) => b.type === "tool_use")
+    .map((b) => (typeof b.name === "string" && b.name !== "" ? b.name : "inconnu"));
 }
 
 function enOutils(requete: RequeteModele): Array<Record<string, unknown>> {
@@ -287,6 +345,16 @@ export function creerAppelModeleChaine(
       entree: number;
       sortie: number;
     };
+    const mesure: { -readonly [K in keyof MesureAppel]: MesureAppel[K] } = {
+      requetes: 0,
+      miseEnForme: false,
+      recherches: 0,
+      lectures: 0,
+      jetonsEntree: 0,
+      jetonsCacheLus: 0,
+      jetonsCacheEcrits: 0,
+      jetonsSortie: 0,
+    };
     // `partage` : réservation DÉJÀ prise (deux appels d'un rôle à outils + schéma, réservés d'un bloc,
     // frais d'outils comptés une fois). La passe n'en prend alors pas d'autre et ne solde pas : le
     // solde du bloc est fait une fois, à la somme des passes.
@@ -330,9 +398,18 @@ export function creerAppelModeleChaine(
             ? { format: { type: "json_schema", schema: requete.schemaJson } }
             : {}),
         },
-        system: p.system,
-        messages: p.messages,
-        ...(p.avecOutils && outils.length > 0 ? { tools: outils } : {}),
+        // Cache des invites, appels À OUTILS seulement : la boucle d'outils du serveur relit à chaque tour
+        // toutes les pages déjà lues. Dès qu'une requête porte un `cache_control`, l'API pose elle-même un
+        // point de cache sur chaque résultat d'outil : les relectures passent au tarif du cache. Le champ
+        // de premier niveau couvre la reprise d'un `pause_turn`. Le contenu envoyé ne change pas.
+        ...(p.avecOutils && outils.length > 0
+          ? {
+              system: [{ type: "text", text: p.system, cache_control: CACHE_COURT }],
+              cache_control: CACHE_COURT,
+              messages: p.messages,
+              tools: outils,
+            }
+          : { system: p.system, messages: p.messages }),
       });
       let rep: ReponseMessages;
       try {
@@ -377,10 +454,36 @@ export function creerAppelModeleChaine(
         computeCost(modele, usage.input_tokens, usage.output_tokens, lecture, ecriture) +
         recherchesFacturees(rep) * PRIX_RECHERCHE_USD;
       const entree = usage.input_tokens + lecture + ecriture;
+      mesure.requetes += 1;
+      mesure.recherches += recherchesFacturees(rep);
+      mesure.lectures += lecturesFaites(rep);
+      mesure.jetonsEntree += usage.input_tokens;
+      mesure.jetonsCacheLus += lecture;
+      mesure.jetonsCacheEcrits += ecriture;
+      mesure.jetonsSortie += usage.output_tokens;
       if (partage === undefined) {
         await solder(accord.reservation.id, cout, { input: entree, output: usage.output_tokens });
       }
       return { reponse: rep, coutUsd: cout, entree, sortie: usage.output_tokens };
+    };
+
+    // Coût payé par cet appel, toutes passes confondues (le groupe des deux appels compris).
+    let paye = 0;
+    let plafondPendantPause: string | null = null;
+    let partielleGardee = false;
+    // Relu avant CHAQUE reprise : une reprise qui pourrait dépasser le plafond du rôle n'est pas lancée.
+    const plafondAvantReprise = async (): Promise<string | null> => {
+      const reste = requete.resteRoleUsd ?? PLAFOND_ROLE_USD[role];
+      if (paye + estimerCoutMax(modele, requete) > reste + 1e-9) {
+        return `Plafond de coût du rôle ${role} (${PLAFOND_ROLE_USD[role]} $) atteint pendant un tour en pause`;
+      }
+      try {
+        await verifierPlafondJob(jobId);
+      } catch (e) {
+        if (!estPlafondJob(e)) throw e;
+        return `Plafond de coût du job atteint pendant un tour en pause : ${(e as Error).message}`;
+      }
+      return null;
     };
 
     // Un appel complet : un tour en pause (`pause_turn`, outils web) est repris, la réponse partielle
@@ -399,17 +502,38 @@ export function creerAppelModeleChaine(
       const messages: Array<Record<string, unknown>> = [{ role: "user", content: p.user }];
       const premiere = await passe({ ...p, messages, frais }, partage);
       let { reponse, coutUsd } = premiere;
+      paye += premiere.coutUsd;
       const blocs: Array<ReponseMessages["content"][number]> = [...reponse.content];
       for (
         let n = 0;
         n < MAX_REPRISES_PAUSE && p.avecOutils && reponse.stop_reason === "pause_turn";
         n++
       ) {
-        messages.push({ role: "assistant", content: reponse.content });
-        const suite = await passe({ ...p, messages, frais });
+        let arret = await plafondAvantReprise();
+        let suite: Passe | null = null;
+        if (arret === null) {
+          messages.push({ role: "assistant", content: reponse.content });
+          try {
+            suite = await passe({ ...p, messages, frais });
+          } catch (e) {
+            // La réservation de la reprise est refusée au plafond du job : rien n'est parti.
+            if (!estPlafondJob(e)) throw e;
+            arret = (e as Error).message;
+          }
+        }
+        if (suite === null) {
+          // Réponse partielle gardée si elle se lit ; sinon erreur de plafond, levée après le solde.
+          if (!exploitable(texteDe({ ...reponse, content: blocs }), requete.schemaJson)) {
+            plafondPendantPause = arret;
+          } else partielleGardee = true;
+          console.warn(`[chaine-c34] rôle « ${role} » : pas de reprise, ${arret}`);
+          break;
+        }
+        paye += suite.coutUsd;
         reponse = suite.reponse;
         coutUsd += suite.coutUsd;
-        blocs.push(...reponse.content);
+        // Séparateur de passes : leurs textes restent sur deux lignes (cf. `texteDe`).
+        blocs.push({ type: "reprise" }, ...reponse.content);
       }
       return { reponse: { ...reponse, content: blocs }, coutUsd, premiere };
     };
@@ -419,7 +543,7 @@ export function creerAppelModeleChaine(
     let premiere: ReponseMessages; // l'appel 1 : seul porteur des outils et des sources
     let coutUsd = 0;
     let dejaMisEnForme = false;
-    const retires: Array<{ enonce: string }> = [];
+    const retires: Array<{ enonce: string; url?: string }> = [];
     let texteFinal: string | null = null; // texte déjà corrigé (appel 2 filtré), sinon texte de la réponse
     if (deuxAppels) {
       // Les DEUX appels sont réservés d'avance, d'un bloc : frais fixes des outils comptés UNE fois,
@@ -458,20 +582,23 @@ export function creerAppelModeleChaine(
         sortieGroupe = a1.premiere.sortie;
         premiere = reponse = a1.reponse;
         coutUsd = a1.coutUsd;
-        if (premiere.stop_reason === "end_turn") {
+        if (premiere.stop_reason === "end_turn" || partielleGardee) {
           const texte1 = texteDe(premiere);
           // URL admises : celles de l'appel 1, plus celles que la consigne du rôle fournit elle-même.
           const urls = new Set(
             [
-              ...sourcesDeLaReponse(premiere).map((x) => x.url),
+              ...sourcesDeLaReponse(premiere).flatMap((x) => [
+                x.url,
+                ...(x.adressesDemandees ?? []),
+              ]),
               ...(requete.urlsAutorisees ?? []),
-            ].map(normaliserUrl),
+            ].map(cleUrl),
           );
           const dejaValide = jsonValideDuRole(texte1, requete.schemaJson);
           if (dejaValide !== null) {
             // Le texte de l'appel 1 est DÉJÀ un JSON valide : pas de second appel (pas de double paiement).
             texteFinal = JSON.stringify(garantirSources(role, dejaValide, urls, retires));
-          } else if (texte1.includes("{")) {
+          } else if (!partielleGardee && texte1.includes("{")) {
             // APPEL 2 : sans outil, AVEC format ; il met en forme, il n'invente rien.
             const a2 = await appelComplet(
               {
@@ -489,6 +616,7 @@ export function creerAppelModeleChaine(
             reponse = a2.reponse;
             coutUsd += a2.coutUsd;
             dejaMisEnForme = true;
+            mesure.miseEnForme = true;
             if (reponse.stop_reason === "end_turn") {
               const lu = jsonDuTexte(texteDe(reponse));
               if (lu !== null) {
@@ -527,24 +655,53 @@ export function creerAppelModeleChaine(
       }
     }
 
+    if (plafondPendantPause !== null) {
+      throw new PlafondAtteintError(plafondPendantPause, role, coutUsd);
+    }
+
+    const lecturesRatees = lecturesRateesDeLaReponse(premiere);
+    const outilsSansSuite = outilsSansSuiteDeLaReponse(premiere);
     return {
       // Texte filtré par le code quand la sortie structurée a été lue ; sinon texte brut, relu par zod.
       texte: texteFinal ?? texteDe(reponse),
       coutUsd,
       sources: await sourcesDeLaReponseAvecPdf(premiere),
       arret: reponse.stop_reason ?? null,
-      erreursLecture: erreursLectureDeLaReponse(premiere),
+      erreursLecture: lecturesRatees.map((l) => l.code),
+      ...(lecturesRatees.length > 0 ? { lecturesRatees } : {}),
+      ...(outilsSansSuite.length > 0 ? { outilsSansSuite } : {}),
+      mesure: { ...mesure },
       ...(dejaMisEnForme ? { dejaMisEnForme: true } : {}),
       ...(retires.length > 0 ? { retiresUrlNonLue: retires } : {}),
     };
   };
 }
 
+/** Lectures de pages demandées : compteur de l'API, sinon blocs présents. */
+function lecturesFaites(r: ReponseMessages): number {
+  const n = r.usage?.server_tool_use?.web_fetch_requests;
+  if (typeof n === "number") return n;
+  return r.content.filter((b) => b.type === "server_tool_use" && b.name === "web_fetch").length;
+}
+
+/**
+ * Texte écrit par le modèle. Avec les outils web, l'API coupe une même phrase en plusieurs blocs « text »
+ * (un par citation) : des blocs qui se suivent se recollent TELS QUELS. Un saut de ligne au milieu d'une
+ * chaîne rendait un JSON valide illisible et payait un second appel de mise en forme.
+ */
 function texteDe(r: ReponseMessages): string {
-  return r.content
-    .filter((b) => b.type === "text" && typeof b.text === "string")
-    .map((b) => b.text as string)
-    .join("\n");
+  const morceaux: string[] = [];
+  let suite = false;
+  for (const b of r.content) {
+    if (b.type !== "text" || typeof b.text !== "string") {
+      suite = false;
+      continue;
+    }
+    if (suite) morceaux[morceaux.length - 1] += b.text;
+    else morceaux.push(b.text);
+    suite = true;
+  }
+  return morceaux.join("\n");
 }
 
 /** Premier objet JSON d'un texte, ou `null` (illisible). */
@@ -576,11 +733,14 @@ function garantirSources(
   role: RoleChaine,
   valeur: unknown,
   urls: ReadonlySet<string>,
-  retires: Array<{ enonce: string }>,
+  retires: Array<{ enonce: string; url?: string }>,
 ): unknown {
   const r = retirerSourcesNonRenvoyees(valeur, urls);
   for (const x of r.elementsRetires) {
-    if (typeof x["enonce"] === "string") retires.push({ enonce: x["enonce"] });
+    if (typeof x["enonce"] === "string") {
+      const url = x["url"];
+      retires.push({ enonce: x["enonce"], ...(typeof url === "string" ? { url } : {}) });
+    }
   }
   if (r.retirees > 0) {
     console.warn(

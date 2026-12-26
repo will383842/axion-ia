@@ -4,7 +4,10 @@
  * plus ancien, jusqu'à 16 mois). Le quota Search Console s'arrête proprement : le premier échec
  * (quota 429 compris) stoppe le passage, sans brûler les tentatives des jours suivants.
  */
-import { gscDernierJourFinal, type GscEtat } from "@/server/content-gen/seo/gsc-client";
+import {
+  gscDernierJourFinal,
+  type GscEtat,
+} from "../adaptateur/axion-server-content-gen-seo-gsc-client";
 import { ajouterJours, enDate, enJour, MOIS_HISTORIQUE, reculerMois } from "./dates";
 import {
   DELAI_PASSAGE_MORT_MS,
@@ -31,6 +34,8 @@ export interface DepsRattrapage extends DepsIngestion {
   readonly pause?: (ms: number) => Promise<void>;
   readonly horloge?: () => number;
   readonly joursParPassage?: number;
+  /** Vrai dès que le worker s'arrête : lu entre deux jours. Pas de suite à poser, repris dans 20 min. */
+  readonly arretDemande?: (() => boolean) | undefined;
 }
 
 export type IssueTache =
@@ -42,7 +47,7 @@ export type IssueTache =
       readonly issue: "lot";
       readonly jours: ReadonlyArray<IssueJour>;
       /** Pourquoi le passage s'est arrêté. */
-      readonly arret: "plafond" | "echec" | "temps" | "historique_complet";
+      readonly arret: "plafond" | "echec" | "temps" | "historique_complet" | "arret_worker";
     };
 
 async function dernierJour(
@@ -96,6 +101,7 @@ export async function tacheRattrapageGsc(deps: DepsRattrapage): Promise<IssueTac
         if (maintenant.getTime() - run.debutLe.getTime() < DELAI_PASSAGE_MORT_MS) continue;
       }
     }
+    if (deps.arretDemande?.()) return { tache, issue: "lot", jours, arret: "arret_worker" };
     if (jours.length >= plafond) return { tache, issue: "lot", jours, arret: "plafond" };
     if (jours.length > 0) {
       if (horloge() - debut >= BUDGET_PASSAGE_MS)

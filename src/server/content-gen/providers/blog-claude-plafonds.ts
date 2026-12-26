@@ -10,6 +10,36 @@
 /** Bornes de GARDE (pas les plafonds réels). */
 export const BORNE_JOUR_USD = 100;
 export const BORNE_MOIS_USD = 1000;
+/**
+ * Coût maximal d'UN appel (C20), comparé au coût maximal RÉSERVÉ (frais d'outils compris) AVANT
+ * dépense. Garde de dernier recours contre un appel démesuré. Les appels ordinaires réservent au plus
+ * environ 2 $ (les appels à recherche web réservent large : 1,44 $ pour le dossier de preuves). La
+ * vérification finale des faits a son propre plafond, ci-dessous.
+ */
+export const PLAFOND_APPEL_USD = 3;
+/**
+ * Plafond par appel des deux phases de `fact-check/verificateur-deux-phases.ts`, et d'elles seules.
+ * Réservation maximale de la vérification finale (Sonnet 5.5, 2 $/M en entrée, 10 $/M en sortie,
+ * 2,50 $/M en écriture de cache), dossier vide donc 6 recherches et 3 lectures, reprise à 16 000 jetons :
+ *   recherches          6 × 0,01 $                                  = 0,06 $
+ *   résultats relus     30 000 × (6×7/2 + 6×3) = 1 170 000 jetons   = 2,34 $
+ *   pages relues        3 × 15 000 × (6+3+1)   =   450 000 jetons   = 0,90 $
+ *   sortie par tour     16 000 × 9             =   144 000 jetons   = 1,44 $
+ *   sortie de l'appel   16 000 jetons                               = 0,16 $
+ * soit 4,90 $, plus le prompt (environ 0,01 $ pour 25 phrases de 280 caractères).
+ * La marge (environ 0,09 $) couvre quelque 70 000 caractères de prompt.
+ */
+export const PLAFOND_APPEL_VERIFICATION_FAITS_USD = 5;
+/** Interrupteur du plafond propre à la vérification finale. Posé sur le worker seulement. */
+export const ENV_PLAFOND_VERIFICATION = "CONTENU_PLAFOND_VERIFICATION_V1";
+
+/** Éteint par défaut : seule la valeur exacte « true » l'allume. Relu à chaque réservation. */
+export function plafondVerificationActif(
+  env: Readonly<Record<string, string | undefined>> = process.env,
+): boolean {
+  return env[ENV_PLAFOND_VERIFICATION] === "true";
+}
+
 /** Borne de garde du nombre de relectures par jour. */
 export const BORNE_JUGE_MAX_JOUR = 500;
 

@@ -2,7 +2,7 @@
  * Sites web IA, corps v2027 (hub + gabarit des 13 pages) : composants SERVEUR, aucun JavaScript client.
  * Rendus seulement si `pageNouvelle("sites-web" | "sites-web-gabarit", locale)` (aperçu admin, ou clé à « nouvelle »).
  *
- * Carte « Partout en France » : `CarteFranceUnique`, alimenté par `lireCarteCollaborateurs()`.
+ * Carte « Partout en France » : la carte de référence, dans `CarteHubSites.tsx` (hub seulement).
  * Formulaires : aucun (le lien « Nous écrire » mène au formulaire de contact existant, inchangé).
  * CSS : `public/refonte/pages/sites-web.css` (fichier statique, sous `.p27`), lié par `FeuillePage2027`.
  */
@@ -11,15 +11,12 @@ import { preload } from "react-dom";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import { CarteFranceUnique } from "@/components/carte-france/CarteFranceUnique";
 import { BoutonAppel } from "@/components/pages-2027/socle/BoutonAppel";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
 import { FilAriane } from "@/components/pages-2027/socle/FilAriane";
 import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
 import type { SitesWebSlug } from "@/content/sites-web";
-import { lireCarteCollaborateurs } from "@/lib/equipe/carte-source";
-import { lireMiniFichesCarte } from "@/lib/equipe/mini-fiche-carte";
 
 import {
   CHAT_ARIA,
@@ -286,7 +283,7 @@ function BandeauFin({
   liens: ReadonlyArray<{ texte: string; href: string }>;
 }) {
   return (
-    <section className="band sw-fin" aria-labelledby="t-fin">
+    <section className="band sw-fin" aria-labelledby="t-fin" data-appel-final="">
       <div className="in">
         <h2 className="h2" id="t-fin">
           <TexteAccent texte={titre} />
@@ -306,7 +303,8 @@ function BandeauFin({
 
 /* ------------------------------------------------------------------------------------------- HUB */
 
-export async function CorpsHub2027() {
+/** `carte` : rendue par `CarteHubSites`, passée par la page (les pages filles partagent ce fichier sans la carte). */
+export function CorpsHub2027({ carte }: { carte: ReactNode }) {
   // « Manrope 2027 » (`@font-face` de la feuille de la page) n'est découverte qu'avec la feuille : sans ce préchargement
   // elle arrive après le premier affichage et le haut de page glisse au changement de police (CLS mesuré en local).
   // Même fichier que celui du site : aucun octet de plus. Même modèle que la page contact.
@@ -315,8 +313,6 @@ export async function CorpsHub2027() {
     type: "font/woff2",
     crossOrigin: "anonymous",
   });
-  const { fiches } = await lireCarteCollaborateurs();
-  const miniFiches = await lireMiniFichesCarte();
   const faq = faqHub();
 
   return (
@@ -494,12 +490,7 @@ export async function CorpsHub2027() {
 
       {/* 8. Partout en France : la carte unique (composant existant), puis les villes */}
       <section className="band brique" id="partout" aria-labelledby="t-fr">
-        <div className={fiches.length > 0 ? "in sw-fr" : "in sw-fr sw-fr--seule"}>
-          {fiches.length > 0 ? (
-            <div className="sw-fr-carte">
-              <CarteFranceUnique usage="collaborateurs" fiches={fiches} miniFiches={miniFiches} />
-            </div>
-          ) : null}
+        <div className="in sw-fr">
           <div>
             <div className="tete sw-fr-tete">
               <h2 className="h2" id="t-fr">
@@ -523,6 +514,7 @@ export async function CorpsHub2027() {
               </div>
             </details>
           </div>
+          <div className="sw-fr-carte">{carte}</div>
         </div>
       </section>
 

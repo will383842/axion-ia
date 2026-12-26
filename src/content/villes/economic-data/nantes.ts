@@ -1,4 +1,4 @@
-// Nantes (44109) — data économique enrichie sourcée V3 multi-taille.
+// Nantes (44109) — data économique enrichie sourcée V3.
 //
 // Sprint City Quality V3 2026-05-18, ville n°6.
 // Contrat zéro invention : chaque champ a un `source` vérifiable.
@@ -331,7 +331,7 @@ export const NANTES_ECONOMIC_DATA: VilleEconomicData = {
     },
   ],
 
-  // ─── Couche 3 — Multi-taille TPE/PME/ETI/GE ─────────────────────────
+  // ─── Couche 3 — Tissu économique local ──────────────────────────────
 
   // Label EPV : sans source individuelle confirmée par entreprise pour Nantes,
   // champ honnêtement vide pour respecter zéro invention. Annuaire officiel :

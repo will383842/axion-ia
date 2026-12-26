@@ -2,6 +2,8 @@
 // use-client: un bouton qui envoie un POST et affiche le résultat sans quitter la page.
 import { useState, useTransition } from "react";
 
+import { messageCoupure } from "@/features/apporteurs-reseau/appel-sur";
+
 import { TEXTES_COMPTE as T } from "../../../[id]/[jeton]/textes-compte";
 
 /** Résultat d'un geste : `message` (facultatif) remplace le texte affiché après un clic réussi. */
@@ -37,7 +39,11 @@ export function FormulaireLien({
     <form
       action={(fd) =>
         demarrer(async () => {
-          const r = await action(fd);
+          // Une coupure n'est pas un refus : le lien reste valable, jamais « mort ».
+          const r = await action(fd).catch((): ResultatGeste => ({
+            ok: false,
+            reessayer: messageCoupure(),
+          }));
           if (r.ok && r.message) setMessage(r.message);
           // Panne technique : le lien reste valable, on invite à réessayer au lieu de le déclarer mort.
           if (!r.ok && r.reessayer) {

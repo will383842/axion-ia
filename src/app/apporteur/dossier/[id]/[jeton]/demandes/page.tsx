@@ -27,7 +27,7 @@ import { EspaceCadre } from "../EspaceCadre";
 import { TEXTES } from "../textes";
 import { lireResultat } from "./appel/lecture-resultat";
 import { CaseRappelGarde } from "./CaseRappelGarde";
-import { avecGardes, existeDemandeAppel, gardeAllumee } from "./garde-lecture";
+import { avecGardes, existeDemandeAppel, gardeAllumee, rappelAppelAllume } from "./garde-lecture";
 import { fenetreRappelAllumee, lireDemandesPourEspace } from "./lecture";
 import { lireRefusDemande } from "./lecture-refus";
 import { TEXTES_DEMANDES } from "./textes-demandes";
@@ -90,11 +90,16 @@ export default async function DemandesPage({
   }
 
   // Même règle que les envois : réception en service OU une offre « appel » déjà posée sur l'une des demandes.
-  const messageDisponible =
-    (await messagesAppelAllumes()) || (demandes?.some((d) => d.appel) ?? false);
+  const receptionAppel = await messagesAppelAllumes();
+  const messageDisponible = receptionAppel || (demandes?.some((d) => d.appel) ?? false);
   const avecOffres = demandes?.some((d) => d.garde) ?? false;
-  // La case de rappel suit l'interrupteur : éteint, aucun rappel ne part.
-  const rappelCoche = avecOffres && gardeEstAllumee ? await rappelGardeActif(dossier.id) : false;
+  // La case n'est proposée que si un rappel peut vraiment partir : offre de priorité (son interrupteur), ou offre
+  // d'appel (`equipe.e_mails_demande_appel`, et une offre encore ouverte ou une réception en service).
+  const rappelAppel =
+    (demandes?.some((d) => d.appel && (receptionAppel || d.appel.etat === "offre")) ?? false) &&
+    (await rappelAppelAllume());
+  const avecRappel = (avecOffres && gardeEstAllumee) || rappelAppel;
+  const rappelCoche = avecRappel ? await rappelGardeActif(dossier.id) : false;
 
   if (espaceV10Pour(dossier.id))
     return (
@@ -138,7 +143,7 @@ export default async function DemandesPage({
             messageDisponible={messageDisponible}
           />
         )}
-        {avecOffres && gardeEstAllumee ? (
+        {avecRappel ? (
           <div className="mt-6">
             <CaseRappelGarde id={dossier.id} jeton={jeton} coche={rappelCoche} />
           </div>

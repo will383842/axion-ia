@@ -1,0 +1,239 @@
+{
+  "slug": "trop-de-temps-administratif",
+  "requete_principale": "réduire les tâches administratives",
+  "titre_question": "Réduire les tâches administratives : que faire ?",
+  "meta_description": "Comment réduire les tâches administratives : listez vos papiers, rangez les pièces, faites préparer les documents répétés et gardez la décision.",
+  "reponse_directe": "Pour réduire les tâches administratives, commencez par noter pendant une semaine chaque papier traité et les minutes passées, puis choisissez celui qui pèse le plus. Axion-IA.com aide les TPE et les PME à le faire préparer avec l'IA ; une personne relit et décide.",
+  "definition": "Une tâche administrative est un travail de papiers, de saisie ou de suivi qui fait tourner l'entreprise sans être le métier que vos clients achètent.",
+  "intro": "La journée commence par un devis ou un chantier. Elle finit souvent par une facture introuvable, une attestation à refaire et un message auquel personne n'a répondu.\n\nPris un par un, ces papiers semblent petits. Ensemble, ils repoussent le métier au soir. Le but n'est pas de tout changer d'un coup.\n\nIl faut repérer ce qui revient, décider qui s'en occupe, puis faire préparer ce qui peut l'être. Vous gardez la relecture et les choix.",
+  "signaux": [
+    "Vous cherchez une facture dans les courriels, la voiture et les piles du bureau.",
+    "Vous recopiez l'adresse et le numéro de l'entreprise dans chaque nouveau dossier.",
+    "Vous gardez le soir les tickets et les notes de la journée à saisir.",
+    "Vous apprenez qu'une pièce manquait seulement quand le cabinet comptable la réclame.",
+    "Vous êtes la seule personne à savoir à qui adresser une demande interne."
+  ],
+  "parties": [
+    {
+      "intertitre": "Attraper les pièces dès leur arrivée",
+      "texte": "Une pièce rangée le jour même ne se cherche plus. Choisissez un seul point d'arrivée pour les factures, les courriers et les tickets : une boîte, un dossier partagé, une photo depuis le téléphone. Pour les factures électroniques, interrogez votre expert-comptable.\n\nFixez ensuite une règle de nom simple : date, émetteur, montant. Les documents douteux vont dans une courte pile que quelqu'un tranche.",
+      "cas": [
+        {
+          "id": "AA-03",
+          "slug": "pieces-rangees-sans-y-toucher",
+          "phrase": "Vos pièces reçues sont reconnues, nommées et rangées, et un courrier pressant est signalé à la personne qui doit s'en occuper."
+        },
+        {
+          "id": "AA-01",
+          "slug": "dictez-vos-depenses-sur-le-moment",
+          "phrase": "Vous dictez une dépense au moment de l'achat, avec la photo du ticket, et la retrouvez classée dans le récapitulatif de la semaine."
+        }
+      ]
+    },
+    {
+      "intertitre": "Faire circuler chaque facture et chaque demande",
+      "texte": "Beaucoup de temps part à demander qui doit répondre. Désignez une personne pour chaque type de facture et de demande, et un remplaçant en cas d'absence.\n\nChacun voit ce qui l'attend. Vous n'avez plus à courir après une réponse, ni à servir de relais entre le bureau et le terrain.",
+      "cas": [
+        {
+          "id": "AA-19",
+          "slug": "factures-envoyees-a-la-bonne-personne",
+          "phrase": "Chaque facture fournisseur arrive chez la bonne personne, qui l'accepte ou la refuse depuis son téléphone, avec un rappel si elle tarde."
+        },
+        {
+          "id": "OC-46",
+          "slug": "une-seule-adresse-pour-les-demandes",
+          "phrase": "Votre équipe envoie toutes ses demandes à une seule adresse, et chacune reste suivie jusqu'à la réponse du responsable désigné."
+        }
+      ]
+    },
+    {
+      "intertitre": "Préparer les documents qui se répètent",
+      "texte": "Avenant, attestation, inscription, formalité : ces documents redemandent les mêmes informations. Tenez une fiche à jour de votre entreprise, de vos clients et de vos salariés.\n\nLe document part de cette fiche, déjà rempli. Vous le relisez, puis vous le signez ou l'envoyez. Pour tout point de droit, demandez à votre conseil.",
+      "cas": [
+        {
+          "id": "OC-38",
+          "slug": "dossiers-administratifs-preremplis-sans-ressaisie",
+          "phrase": "Vos dossiers d'aide ou d'inscription sont préremplis depuis la fiche de l'entreprise, avec les pièces courantes, et attendent votre relecture."
+        },
+        {
+          "id": "AO-20",
+          "slug": "avenant-pret-a-signer-le-jour-meme",
+          "phrase": "Vos avenants, attestations et courriers types se remplissent depuis la fiche du client ou du salarié, prêts à être relus."
+        },
+        {
+          "id": "JC-21",
+          "slug": "formalites-de-societe-et-assemblees-suivies",
+          "phrase": "Vos formalités de société sont datées et les procès-verbaux préremplis, puis relus par votre conseil avant la signature des associés."
+        },
+        {
+          "id": "SP-65",
+          "slug": "manuscrits-recus-suivis-jusqu-a-la-reponse",
+          "phrase": "Si vous êtes éditeur, chaque manuscrit reçu est enregistré, suivi dans son circuit de lecture et reçoit la réponse décidée."
+        }
+      ]
+    },
+    {
+      "intertitre": "Contrôler la banque et la paie sans tout repointer",
+      "texte": "Pointer chaque ligne prend du temps et cache les vraies anomalies. Laissez l'IA associer les lignes de banque évidentes et concentrez-vous sur les lignes douteuses.\n\nPour la paie, réunissez absences, heures et primes avant de les transmettre. Chaque écart va à la personne qui peut l'expliquer, pas à vous par défaut.",
+      "cas": [
+        {
+          "id": "AA-30",
+          "slug": "rapprochement-bancaire-presque-tout-seul",
+          "phrase": "Vous recevez les mouvements bancaires déjà rapprochés des factures, et seules les lignes douteuses restent à confirmer par votre comptable."
+        },
+        {
+          "id": "AA-40",
+          "slug": "elements-de-paie-controles-avant-calcul",
+          "phrase": "Les heures, absences et primes sont réunies avant la paie, et les incohérences sont signalées à la personne capable de les expliquer."
+        }
+      ]
+    },
+    {
+      "intertitre": "Préparer le bilan mois après mois",
+      "texte": "Le bilan devient lourd quand tout se cherche en une fois. Chaque mois, listez les dépenses sans pièce, les factures sans règlement et les montants inhabituels.\n\nPréparez aussi les écritures qui reviennent. Votre comptable fixe les règles ; vous validez et posez vos questions tant que les faits sont frais.",
+      "cas": [
+        {
+          "id": "AA-06",
+          "slug": "ecritures-repetitives-preparees-chaque-mois",
+          "phrase": "Les écritures qui reviennent chaque mois sont préparées à la bonne date, puis présentées pour accord avec les écarts signalés."
+        },
+        {
+          "id": "AA-08",
+          "slug": "dossier-de-bilan-pret-avant-le-comptable",
+          "phrase": "Vous traitez chaque mois les pièces manquantes et les montants étranges, et le dossier destiné au cabinet se remplit peu à peu."
+        }
+      ]
+    }
+  ],
+  "exemple": {
+    "intertitre": "Trier les papiers d'une semaine",
+    "entree": "Une menuiserie fictive note ses papiers pendant cinq jours. Elle compte combien de fois chacun revient et les minutes passées à chaque fois.",
+    "tableau": {
+      "titre": "Exemple fictif : une semaine de papiers dans une menuiserie",
+      "colonnes": ["Papier", "Fois par semaine", "Minutes par fois", "Minutes par semaine"],
+      "lignes": [
+        ["Factures à retrouver", "10", "10", "100"],
+        ["Tickets à saisir", "20", "3", "60"],
+        ["Attestations à refaire", "2", "20", "40"],
+        ["Accords de facture", "15", "2", "30"]
+      ]
+    },
+    "lecture": "Le total fait 230 minutes. Les factures à retrouver pèsent le plus, avec 100 minutes, alors que les tickets reviennent plus souvent. La menuiserie commence donc par le rangement des pièces reçues."
+  },
+  "premier_pas": "Lundi, posez une feuille sur le bureau. À chaque papier traité, notez son nom, la personne qui s'en occupe et les minutes passées. Demandez à votre équipe de faire pareil toute la semaine.\n\nVendredi, additionnez par type de papier. Choisissez celui qui pèse le plus. Écrivez en quelques lignes d'où il arrive, qui le traite, où il finit et ce qui bloque.\n\nTestez une règle simple sur ce seul papier avant d'acheter quoi que ce soit.",
+  "limites": [
+    "L'IA prépare et classe, mais une personne relit, signe, paie et décide.",
+    "L'IA ne dit pas ce que le droit vous impose : votre expert-comptable ou votre avocat répond à ces questions.",
+    "L'IA se trompe parfois sur une photo floue ou un document inhabituel, qui doit alors être vérifié.",
+    "L'IA ne remplace pas une règle claire : sans responsable désigné, les papiers continuent de s'entasser."
+  ],
+  "chiffres_publics": [],
+  "questions": [
+    {
+      "question": "Par quelle tâche administrative faut-il commencer ?",
+      "reponse": "Commencez par le papier qui vous prend le plus de temps sur une semaine entière. La fréquence seule trompe, car une tâche rare peut être longue. Choisissez aussi un papier simple, avec une règle que vous savez expliquer. Un premier essai réussi aide l'équipe à accepter la suite."
+    },
+    {
+      "question": "Faut-il changer de logiciel pour avoir moins de paperasse ?",
+      "reponse": "Changer de logiciel n'est pas la première chose à faire contre la paperasse. Regardez d'abord ce que vos outils actuels savent déjà ranger, préparer ou rappeler. Notez ensuite ce qui manque vraiment. Vous pourrez alors juger un nouvel outil sur un besoin précis, et non sur une démonstration."
+    },
+    {
+      "question": "Peut-on confier ses factures à l'IA sans risque d'erreur ?",
+      "reponse": "L'IA peut se tromper en lisant une facture, surtout sur une photo floue ou un format inhabituel. C'est pourquoi les documents douteux sont mis de côté et vérifiés par une personne. Gardez aussi un contrôle avant tout paiement : le montant, le bénéficiaire et les coordonnées bancaires."
+    },
+    {
+      "question": "Comment faire si je travaille seul, sans assistante ?",
+      "reponse": "Quand vous travaillez seul, traitez chaque papier au moment où il arrive. Photographiez le ticket à la caisse, dictez la dépense, rangez le courrier dans un seul dossier. Réservez ensuite un court créneau fixe par semaine pour relire ce qui a été classé et répondre aux demandes."
+    },
+    {
+      "question": "Mon équipe devra-t-elle changer ses habitudes ?",
+      "reponse": "Votre équipe devra changer quelques gestes, comme déposer chaque pièce au même endroit. Expliquez pourquoi, montrez sur un vrai document et laissez un temps d'essai. Gardez la règle courte. Si un collègue la contourne, demandez ce qui le gêne avant d'ajouter une nouvelle consigne."
+    },
+    {
+      "question": "Quelles tâches administratives garder à la main ?",
+      "reponse": "Vous gardez à la main tout ce qui engage l'entreprise : accepter une dépense, signer un document, lancer un paiement, répondre à un sujet délicat. L'IA prépare le dossier et signale les écarts. La décision reste celle de la personne désignée, avec l'aide de votre expert-comptable quand il le faut."
+    }
+  ],
+  "image": {
+    "alt": "Tableau fictif d'une semaine de papiers ; les factures à retrouver prennent le plus de minutes.",
+    "legende": "Exemple type : commencer par le papier qui pèse le plus.",
+    "lignes": [
+      ["Factures", "100 minutes"],
+      ["Tickets", "60 minutes"],
+      ["Attestations", "40 minutes"],
+      ["Accords", "30 minutes"]
+    ],
+    "decisive": 0
+  },
+  "mention": "Exemples types, non tirés de clients réels.",
+  "cas_lies": [
+    {
+      "code": "AA-03",
+      "slug": "pieces-rangees-sans-y-toucher"
+    },
+    {
+      "code": "AA-40",
+      "slug": "elements-de-paie-controles-avant-calcul"
+    },
+    {
+      "code": "AA-19",
+      "slug": "factures-envoyees-a-la-bonne-personne"
+    },
+    {
+      "code": "AA-30",
+      "slug": "rapprochement-bancaire-presque-tout-seul"
+    },
+    {
+      "code": "AA-06",
+      "slug": "ecritures-repetitives-preparees-chaque-mois"
+    },
+    {
+      "code": "OC-38",
+      "slug": "dossiers-administratifs-preremplis-sans-ressaisie"
+    },
+    {
+      "code": "AO-20",
+      "slug": "avenant-pret-a-signer-le-jour-meme"
+    },
+    {
+      "code": "AO-16",
+      "slug": "contrats-clients-depuis-une-fiche"
+    },
+    {
+      "code": "ME-28",
+      "slug": "attestations-fiscales-envoyees-sans-rush"
+    },
+    {
+      "code": "OC-46",
+      "slug": "une-seule-adresse-pour-les-demandes"
+    },
+    {
+      "code": "ME-21",
+      "slug": "preuves-d-audit-formation-toujours-pretes"
+    },
+    {
+      "code": "NV-27",
+      "slug": "absorbez-plus-activite-au-bureau-sans-embaucher"
+    },
+    {
+      "code": "JC-21",
+      "slug": "formalites-de-societe-et-assemblees-suivies"
+    },
+    {
+      "code": "SP-65",
+      "slug": "manuscrits-recus-suivis-jusqu-a-la-reponse"
+    },
+    {
+      "code": "AA-01",
+      "slug": "dictez-vos-depenses-sur-le-moment"
+    },
+    {
+      "code": "AA-08",
+      "slug": "dossier-de-bilan-pret-avant-le-comptable"
+    },
+    {
+      "code": "AA-26",
+      "slug": "note-de-frais-avec-une-photo"
+    }
+  ]
+}

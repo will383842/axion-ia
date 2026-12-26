@@ -144,7 +144,7 @@ export const FICHE_NANCY: FicheLocale = {
       "Dans les relevés de l’Urssaf (31 décembre 2025), Nancy pèse 3 662 employeurs privés (établissements) et 37 233 salariés. Le commerce reste en tête (706 établissements), suivi des services scientifiques et administratifs (667). Particularité nancéienne : l’hébergement-restauration (546 établissements) devance les autres services (480), et la finance-assurance compte 265 établissements pour 2 807 salariés. L’information et la communication réunit 1 358 salariés répartis sur 138 établissements, tandis que les transports en emploient 3 470 dans seulement 59 : un rapport élevé, signe de grosses équipes. Ce relevé reste une photographie de fin d’année : nous n’en tirons aucune tendance et aucune promesse pour votre entreprise.",
     ecosysteme:
       "Nancy est d’abord une ville d’enseignement supérieur : l’Université de Lorraine, Mines Nancy et Polytech Nancy, deux écoles d’ingénieurs, puis l’ENSAD, école nationale supérieure d’art et de design. Mines Nancy propose aussi des masters spécialisés, des masters et un doctorat. Ces quatre établissements sont de simples repères publics, relevés sur leurs pages officielles ; aucun contrat ne nous lie à eux, et nous ne mentionnons aucune entreprise privée ici, pour qu’on ne lise pas cette fiche comme une liste de clients. Les entreprises établies comme les jeunes structures ont leurs propres tâches administratives à alléger.",
-    zone: "La Métropole du Grand Nancy réunit 20 communes et 257 066 habitants, dont 103 671 à Nancy. Laxou, Maxéville, Tomblaine et Vandœuvre-lès-Nancy en font partie. Sans local dans l’agglomération, nous travaillons chez le client : le matin, un audit de 2 à 4 h ; l’après-midi, une formation de 4 h pour 15 personnes au plus. C’est le Diagnostic IA gratuit, 45 minutes au téléphone ou en visio, qui arrête l’adresse et la date. Les très petites structures sans service informatique sont les bienvenues autant que les PME plus étoffées.",
+    zone: "La Métropole du Grand Nancy réunit 20 communes et 257 066 habitants, dont 103 671 à Nancy. Laxou, Maxéville, Tomblaine et Vandœuvre-lès-Nancy en font partie. Sans local dans l’agglomération, nous travaillons chez le client : le matin, un audit de 2 à 4 h ; l’après-midi, une formation de 4 h pour 15 personnes au plus. C’est le premier échange gratuit, qui arrête l’adresse et la date. Les très petites structures sans service informatique sont les bienvenues autant que les PME plus étoffées.",
   },
   faqLocale: [
     {
@@ -153,7 +153,7 @@ export const FICHE_NANCY: FicheLocale = {
     },
     {
       q: "Une société de Laxou ou de Maxéville peut-elle réserver ?",
-      a: "Oui, comme dans chacune des 20 communes de la métropole. Il n’existe pas de bureau Axion-IA.com à Nancy : audit et formation ont lieu dans vos locaux, avec 15 personnes au maximum pour la formation. Adresse et date sont décidées pendant le Diagnostic IA gratuit, avant toute réservation de la journée.",
+      a: "Oui, comme dans chacune des 20 communes de la métropole. Il n’existe pas de bureau Axion-IA.com à Nancy : audit et formation ont lieu dans vos locaux, avec 15 personnes au maximum pour la formation. Adresse et date sont décidées pendant le premier échange gratuit, avant toute réservation de la journée.",
     },
     {
       q: "Quels repères universitaires et artistiques publics existent autour de Nancy ?",
@@ -174,7 +174,7 @@ export const FICHE_NANCY: FicheLocale = {
       },
       {
         texte:
-          "La Bergamote de Nancy (IGP) est un bonbon dur, carré et ambré, fait uniquement de sucre, de sirop de glucose et d’essence naturelle de bergamote ; l’INAO la présente comme la première confiserie française à avoir reçu l’IGP, en 1996. En décembre, la ville se tourne vers saint Nicolas, que René II fit patron de la Lorraine après la bataille de Nancy de 1477 : le ministère de la Culture consacre une fiche d’inventaire du patrimoine culturel immatériel à ces fêtes, que la Ville coordonne.",
+          "La Bergamote de Nancy (IGP) est un bonbon dur, carré et ambré, fait uniquement de sucre, de sirop de glucose et d’essence naturelle de bergamote ; l’INAO la présente comme la première confiserie française à avoir reçu l’IGP, en 1996. En décembre, la ville se tourne vers saint Nicolas, que René II fit protecteur de la Lorraine après la bataille de Nancy de 1477 : le ministère de la Culture consacre une fiche d’inventaire du patrimoine culturel immatériel à ces fêtes, que la Ville coordonne.",
         sources: [
           "https://www.inao.gouv.fr/node/5706/printable/pdf",
           "https://extranet.inao.gouv.fr/fichier/3-CDCIGPBergamoteNancyQCOMUE042018.pdf",

@@ -40,6 +40,7 @@ function faux(o: { mode?: unknown; opportunites?: unknown[]; traductions?: unkno
       }),
     },
     seoModification: {
+      findMany: vi.fn(async () => []),
       count: vi.fn().mockResolvedValue(0),
       create,
       updateMany: vi.fn().mockResolvedValue({ count: 0 }),
@@ -65,6 +66,7 @@ function deps(f: ReturnType<typeof faux>, over: Partial<DepsTachePropositions> =
     fabriquerProduireTexte: fabrique,
     conforme: async () => true,
     traiterAuto: auto,
+    disjoncte: async () => false,
     ...over,
   };
   return { d, produire, fabrique, creerPorteur, auto };
@@ -78,6 +80,15 @@ describe("tâche `propositions` (lot 2) et `auto-borne` (lot 5)", () => {
     expect(f.prisma.seoOpportunite.findMany).not.toHaveBeenCalled();
     expect(creerPorteur).not.toHaveBeenCalled();
     expect(produire).not.toHaveBeenCalled();
+    expect(auto).not.toHaveBeenCalled();
+    expect(f.create).not.toHaveBeenCalled();
+  });
+
+  it("disjoncteur déclenché : aucun appel payant, aucune proposition, file auto non traitée", async () => {
+    const f = faux({ mode: { mode: "auto_borne" }, opportunites: [opp("a")] });
+    const { d, creerPorteur, auto } = deps(f, { disjoncte: async () => true });
+    expect(await tachePropositions(d)).toEqual({ issue: "saute", motif: "disjoncteur" });
+    expect(creerPorteur).not.toHaveBeenCalled();
     expect(auto).not.toHaveBeenCalled();
     expect(f.create).not.toHaveBeenCalled();
   });

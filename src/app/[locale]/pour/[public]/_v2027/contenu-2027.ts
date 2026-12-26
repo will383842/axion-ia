@@ -70,7 +70,7 @@ const PAGES_BRUTES: readonly PagePour[] = [
     pastille: "Pour les TPE",
     titreMeta: "IA pour les TPE : plus de temps client · Axion-IA.com",
     descriptionMeta:
-      "Devis, saisie des dépenses, suivi des factures, avis clients : l’IA prépare, vous validez. Journée IA dans vos locaux, partout en France, dès 2 salariés.",
+      "Devis, saisie des dépenses, suivi des factures, avis : vous validez ce que l’IA prépare. Journée IA dans vos locaux, partout en France, dès 2 salariés.",
     ogAlt: "L’IA pour les TPE : plus de temps pour vos clients, Axion-IA.com",
     h1: {
       avant: "L’IA pour les TPE : plus de temps pour vos ",
@@ -96,7 +96,7 @@ const PAGES_BRUTES: readonly PagePour[] = [
         icone: "p-croissance",
         titre: "Chiffre d’affaires",
         texte:
-          "Un devis envoyé le jour même et des clients suivis à temps : moins d’affaires perdues en route.",
+          "Des devis envoyés sans attendre et des clients suivis à temps : moins d’affaires perdues en route.",
       },
       {
         icone: "p-masse",
@@ -121,7 +121,8 @@ const PAGES_BRUTES: readonly PagePour[] = [
         icone: "t-contract",
         titre: "Devis depuis vos documents",
         avant: "Recopié le soir, envoyé trop tard",
-        apres: "L’IA reprend vos prix et vos modèles ; vous relisez et envoyez le jour même.",
+        apres:
+          "Votre devis est prêt à partir de vos prix et de vos modèles ; vous relisez et vous l’envoyez.",
         gardeFou: "Les prix restent validés par vous.",
         fiche: "devis-a-partir-de-vos-documents",
       },
@@ -155,7 +156,7 @@ const PAGES_BRUTES: readonly PagePour[] = [
         avant: "Questions sans réponse le soir",
         apres:
           "Un assistant répond jour et nuit aux questions courantes et vous transmet le reste.",
-        gardeFou: "Il s’annonce comme une IA (AI Act, article 50).",
+        gardeFou: "Il s’annonce comme une IA.",
         fiche: "repondre-aux-clients-24h-sur-24",
       },
       {
@@ -183,7 +184,7 @@ const PAGES_BRUTES: readonly PagePour[] = [
       {
         titre: "Un budget connu d’avance",
         texte:
-          "La Journée IA a un prix fixe, sans abonnement imposé. Le rapport classe les usages par effort et par gain, pour commencer par ceux qui rapportent le plus tôt.",
+          "La Journée IA a un prix fixe ; la suite se chiffre sur devis, après un échange. Le rapport classe les usages par effort et par gain, pour commencer par ceux qui rapportent le plus tôt.",
       },
       {
         titre: "Votre façon de travailler",
@@ -214,10 +215,7 @@ const PAGES_BRUTES: readonly PagePour[] = [
         r: "Rien ne part sans votre accord. Pendant l’audit, nous listons ce qui peut être confié à un outil et ce qui doit rester dans vos dossiers, notamment les données de vos clients. Vous repartez avec des règles simples, écrites pour votre entreprise et faciles à respecter au quotidien.",
       },
     ],
-    lienAudit: {
-      href: "/fr/audit/tpe-1-jour",
-      texte: "Audit TPE en une journée",
-    },
+    lienAudit: null,
     perimetre: null,
   },
   {
@@ -675,7 +673,7 @@ const PAGES_BRUTES: readonly PagePour[] = [
     faq: [
       {
         q: "L’IA prend-elle des décisions à la place des agents ?",
-        r: "Non. L’IA prépare des projets de courriers, des résumés de dossiers et des grilles d’analyse. L’agent les relit, les corrige si besoin et décide. Les usages proposés sont choisis pour que la responsabilité reste clairement humaine, comme l’attend aussi l’AI Act pour les usages publics.",
+        r: "Non. L’IA prépare des projets de courriers, des résumés de dossiers et des grilles d’analyse. L’agent les relit, les corrige si besoin et décide. Les usages proposés sont choisis pour que la responsabilité reste clairement humaine.",
       },
       {
         q: "Comment sont protégées les données des usagers ?",

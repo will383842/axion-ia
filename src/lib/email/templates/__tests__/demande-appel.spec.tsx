@@ -106,7 +106,7 @@ describe("textes exacts : l'apporteur", () => {
     const t = plat(r.text);
     expect(r.subject).toBe("Coordonnées d'Atelier Démo");
     expect(t).toContain(
-      "Vous avez pris la demande de Atelier Démo. Ses coordonnées sont dans votre espace. Vous pouvez l'appeler d'ici jeudi 17 décembre, 18 h, puis noter ce qui s'est dit. L'entreprise vous est réservée quand vous déclarez lui avoir parlé.",
+      "Vous avez pris la demande d'Atelier Démo. Ses coordonnées sont dans votre espace. Vous pouvez l'appeler d'ici jeudi 17 décembre, 18 h, puis noter ce qui s'est dit. L'entreprise vous est réservée quand vous déclarez lui avoir parlé.",
     );
     expect(t).toContain("Voir les coordonnées");
     expect((await rendre(A.a3, { entreprise: "Maison Démo" })).subject).toBe(
@@ -158,13 +158,18 @@ describe("textes exacts : l'apporteur", () => {
     const a = await rendre(A.a10a);
     expect(a.subject).toBe("Une question sur l'appel que vous avez noté");
     expect(plat(a.text)).toContain(
-      "Nous avons une question sur l'appel que vous avez noté le 17 décembre : Quelle était la durée de l'appel ? Répondez à cet e-mail ou dans votre espace.",
+      "Nous avons une question sur l'appel que vous avez noté le 17 décembre : Quelle était la durée de l'appel ? Répondez à cet e-mail.",
     );
     const b = await rendre(A.a10b);
     expect(b.subject).toBe("Notre réponse sur l'appel que vous avez noté");
     expect(plat(b.text)).toContain(
       "Notre réponse : appel maintenu. Pourquoi : la durée est cohérente avec l'historique. Vous n'êtes pas d'accord ? Écrivez-nous en répondant à cet e-mail ; nous vous répondons sous 30 jours.",
     );
+  });
+
+  it("A10a : ni le texte ni l'aperçu ne promettent une réponse dans l'espace", async () => {
+    const r = await rendre(A.a10a);
+    expect(plat(`${r.text} ${r.html}`)).not.toMatch(/ou (dans|depuis) votre espace/);
   });
 
   it("A10a : une question sans point d'interrogation reçoit un point, sans doublon", async () => {
@@ -185,7 +190,7 @@ describe("textes exacts : le client (C2)", () => {
     const t = plat(r.text);
     expect(r.subject).toBe("Nous avons essayé de vous joindre");
     expect(t).toContain(
-      "Bonjour. Dominique, collaborateur indépendant d'Axion-IA.com, a essayé de vous joindre au sujet de votre demande.",
+      "Bonjour, au sujet de votre demande, Dominique, de l'équipe Axion-IA.com, a essayé de vous joindre.",
     );
     expect(t).toContain("Répondez à cet e-mail avec le moment qui vous convient.");
     expect(t).not.toContain("Atelier Démo");
@@ -194,7 +199,7 @@ describe("textes exacts : le client (C2)", () => {
   it("sans prénom : omis proprement", async () => {
     const t = plat((await rendre(A.c2, { collaborateur: "" })).text);
     expect(t).toContain(
-      "Bonjour. Un collaborateur indépendant d'Axion-IA.com a essayé de vous joindre",
+      "Bonjour, au sujet de votre demande, un membre de l'équipe Axion-IA.com a essayé de vous joindre",
     );
   });
 
@@ -268,6 +273,25 @@ describe("garde-fous communs", () => {
   });
 });
 
+describe("le bouton vers l'espace : rappel, question, décision, réponse, attribuée", () => {
+  const AVEC_BOUTON = [A.a2, A.a8, A.a9, A.a10a, A.a10b];
+
+  it.each(AVEC_BOUTON)("%s : « Ouvrir la demande » mène à la demande", async (nom) => {
+    const r = await rendre(nom);
+    expect(r.html).toContain(`href="${ESPACE}#demande-${DEMANDE}"`);
+    expect(plat(r.text)).toContain("Ouvrir la demande");
+    expect(plat(r.text)).toContain("Ce lien vous est personnel : ne le transférez pas.");
+  });
+
+  it.each(AVEC_BOUTON)("%s : une charge ancienne, sans lien, se rend sans bouton", async (nom) => {
+    for (const lienEspace of [undefined, "", "http://axion-ia.com/x"]) {
+      const r = await rendre(nom, { lienEspace });
+      expect(plat(r.text)).not.toContain("Ouvrir la demande");
+      expect(r.html).not.toContain("jeton-secret");
+    }
+  });
+});
+
 describe("champs facultatifs absents : omis proprement (A1)", () => {
   const sans = async (extra: Record<string, unknown>) => plat((await rendre(A.a1, extra)).text);
 
@@ -294,36 +318,59 @@ describe("champs facultatifs absents : omis proprement (A1)", () => {
   });
 });
 
-describe("« Il vous reste environ N h » (A1) : seulement sous 3 h", () => {
+describe("A1 : le temps restant n'est jamais compté (D10)", () => {
   beforeEach(() => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date("2026-12-17T10:00:00.000Z"));
   });
   afterEach(() => vi.useRealTimers());
 
-  const avec = async (limiteAt: string | undefined) =>
-    plat((await rendre(A.a1, { limiteAt })).text);
+  it("à moins de 3 h de la limite : l'heure limite seule, sans « il vous reste »", async () => {
+    const t = plat((await rendre(A.a1, { limiteAt: "2026-12-17T12:10:00.000Z" })).text);
+    expect(t).toContain("d'ici jeudi 17 décembre, 18 h.");
+    expect(t).not.toMatch(/il vous reste/i);
+  });
+});
 
-  it("2 h 10 avant : « environ 2 h »", async () => {
-    expect(await avec("2026-12-17T12:10:00.000Z")).toContain(
-      "d'ici jeudi 17 décembre, 18 h. Il vous reste environ 2 h.",
+describe("« Bonjour Prénom, » et lien personnel chez l'apporteur (D31)", () => {
+  it.each(APPORTEUR)("%s : salutation seule sur sa ligne, une seule", async (nom) => {
+    const lignes = (await rendre(nom, { prenom: "Sacha" })).text.split("\n").map((l) => l.trim());
+    expect(lignes.filter((l) => l.startsWith("Bonjour"))).toEqual(["Bonjour Sacha,"]);
+  });
+
+  it.each(APPORTEUR)("%s : une ancienne charge, sans prénom, reste lisible", async (nom) => {
+    expect((await rendre(nom)).text).toContain("Bonjour,");
+  });
+
+  it("sous le bouton à lien personnel : ne pas le transférer", async () => {
+    expect(plat((await rendre(A.a1)).text)).toContain(
+      "Ce lien vous est personnel : ne le transférez pas.",
     );
   });
 
-  it("20 minutes : jamais « 0 h », au moins « 1 h »", async () => {
-    expect(await avec("2026-12-17T10:20:00.000Z")).toContain("Il vous reste environ 1 h.");
+  it("le client garde sa signature d'équipe, sans mention d'apporteur", async () => {
+    const t = plat((await rendre(A.c2)).text);
+    expect(t).toContain("L'équipe Axion-IA.com");
+    expect(t).not.toContain("Williams Jullin");
   });
+});
 
-  it("3 h pile, 5 h, passée, absente ou illisible : aucune mention", async () => {
-    for (const l of [
-      "2026-12-17T13:00:00.000Z",
-      "2026-12-17T15:00:00.000Z",
-      "2026-12-17T09:00:00.000Z",
-      undefined,
-      "pas une date",
-    ]) {
-      expect(await avec(l), String(l)).not.toContain("Il vous reste");
-    }
+describe("demande sans nom d'entreprise (D30)", () => {
+  const sans = { entreprise: "Une entreprise" };
+
+  it.each([A.a2, A.a3, A.a5, A.a6, A.a7, A.a8, A.a9])(
+    "%s : jamais « Une entreprise » au milieu d'une phrase",
+    async (nom) => {
+      const r = await rendre(nom, sans);
+      const tout = plat(`${r.subject} ${r.text}`);
+      expect(tout).not.toContain("Une entreprise");
+      expect(tout).toMatch(/[Cc]ette entreprise/);
+    },
+  );
+
+  it("« Coordonnées de cette entreprise », « L'offre pour cette entreprise »", async () => {
+    expect((await rendre(A.a3, sans)).subject).toBe("Coordonnées de cette entreprise");
+    expect((await rendre(A.a2, sans)).subject).toMatch(/^L'offre pour cette entreprise se termine/);
   });
 });
 

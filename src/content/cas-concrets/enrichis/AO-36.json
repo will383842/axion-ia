@@ -1,0 +1,111 @@
+{
+  "id": "AO-36",
+  "requete_principale": "fiche d'arrivée d'un salarié",
+  "titre_question": "Comment remplir la fiche d'arrivée d'un salarié avec l'IA ?",
+  "meta_description": "Remplir la fiche d'arrivée d'un salarié avec l'IA : une seule saisie, des documents préremplis et la liste à préparer. Exemple fictif et limites.",
+  "reponse_directe": "L'IA peut reprendre la fiche d'arrivée d'un salarié pour remplir les champs de vos documents et dresser la liste du matériel et des accès. Axion-IA.com met en place cette fiche avec les TPE et les PME ; vous choisissez chaque modèle et relisez.",
+  "definition": "La fiche d'arrivée d'un salarié rassemble, en une seule saisie, son nom, son poste, sa date d'arrivée et tout ce qu'il faut préparer pour son premier jour.",
+  "intertitres": {
+    "gain": "Tout saisir en une seule fois",
+    "demonstration": "Une fiche, deux documents, trois points ouverts",
+    "situation": "Le nom recopié de fichier en fichier",
+    "moyen": "De la saisie aux documents remplis",
+    "conditions": "Les cas où la fiche ne suffit pas",
+    "validation": "Votre relecture avant le premier jour",
+    "questions": "Vos questions sur la saisie unique"
+  },
+  "forme": "document",
+  "role_ia": "L'IA reporte les informations de la fiche dans les champs de vos documents, dresse la liste à préparer et signale les champs vides.",
+  "demonstration": {
+    "entree": [
+      "Fiche saisie une fois : Lina Morel, serveuse, arrivée le 5 octobre 2026.",
+      "Tenue : taille M. Matériel : un carnet de commandes et un badge.",
+      "Accès à ouvrir : logiciel de caisse. Adresse e-mail professionnelle : non renseignée.",
+      "Modèles fournis et choisis par vous : fiche d'accueil, bon de tenue."
+    ],
+    "traitement": [
+      "Chaque champ reprend la fiche, sans rien inventer.",
+      "Une information absente reste marquée « à compléter »."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : préparation de l'arrivée d'une serveuse",
+      "colonnes": ["Élément", "Contenu repris", "État"],
+      "lignes": [
+        ["Fiche d'accueil", "Lina Morel, serveuse, 5 octobre", "Prête à relire"],
+        ["Bon de tenue", "Taille M", "Prêt à relire"],
+        ["Matériel", "Carnet de commandes, badge", "À préparer"],
+        ["Accès", "Logiciel de caisse", "À ouvrir"],
+        ["Adresse e-mail", "Non renseignée", "À compléter"]
+      ]
+    },
+    "lecture": "Deux documents attendent votre relecture, le matériel reste à préparer et l'accès à ouvrir. L'adresse e-mail manque : le tableau l'indique clairement au lieu de la deviner."
+  },
+  "prerequis": [
+    "Vos modèles de documents rassemblés dans un même dossier.",
+    "Une personne désignée pour saisir la fiche à chaque arrivée.",
+    "La liste du matériel et des accès prévus par poste."
+  ],
+  "limites": [
+    "Une faute de frappe dans la fiche se retrouve dans tous les documents remplis à partir d'elle.",
+    "Un modèle ancien resté dans le dossier peut être choisi par mégarde : faites le tri avant de commencer.",
+    "La fiche prépare la liste, mais elle ne commande pas la tenue et ne remet pas le badge."
+  ],
+  "questions_longues": [
+    {
+      "question": "Que se passe-t-il quand une information manque dans la fiche ?",
+      "reponse": "Une information qui manque dans la fiche reste signalée « à compléter » dans le document concerné. Rien n'est deviné à partir d'une arrivée précédente. Vous complétez la fiche, puis les documents sont préparés à nouveau, avec la même valeur partout où cette information sert."
+    },
+    {
+      "question": "La fiche unique peut-elle servir à plusieurs métiers ?",
+      "reponse": "La fiche unique peut servir à plusieurs métiers, avec une liste de préparation propre à chaque poste. Un serveur reçoit une tenue et un accès à la caisse, un magasinier des chaussures et un accès au stock. Vous ajustez ces listes quand un poste évolue."
+    },
+    {
+      "question": "Faut-il changer de logiciel pour remplir vos documents ?",
+      "reponse": "Changer de logiciel n'est pas forcément nécessaire : vos documents peuvent souvent rester dans le format que vous utilisez déjà. Des champs sont repérés dans chaque modèle pour recevoir les informations de la fiche. La faisabilité se vérifie au départ, document par document, sur vos propres fichiers."
+    },
+    {
+      "question": "Comment éviter de reprendre le dernier dossier par habitude ?",
+      "reponse": "Reprendre le dernier dossier devient inutile quand chaque arrivée part d'un modèle vierge et d'une fiche neuve. Le nom, le poste ou la date d'une autre personne ne traînent pas dans le fichier. Rangez les anciens dossiers à part, pour que personne ne les utilise comme point de départ."
+    },
+    {
+      "question": "Qui peut suivre ce qui reste à préparer avant l'arrivée ?",
+      "reponse": "Le reste à préparer se suit sur la liste tirée de la fiche, où vous pouvez ajouter un responsable en face de chaque ligne. La personne qui prépare la tenue coche la sienne, celle qui ouvre l'accès fait de même. Un coup d'œil avant le premier jour montre ce qui attend encore."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois lignes de la préparation fictive d'une arrivée ; l'adresse e-mail à compléter est en couleur.",
+    "legende": "Données fictives : une information reste à compléter.",
+    "lignes": [
+      ["Matériel", "À préparer"],
+      ["Accès", "À ouvrir"],
+      ["E-mail", "À compléter"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "L'arrivée d'un nouveau salarié préparée depuis une seule fiche",
+    "resume_court": "Une seule saisie remplit les champs de vos documents et liste la tenue, le matériel et les accès à préparer.",
+    "ce_que_ca_change": "Vous saisissez une seule fois le nom, le poste et la date d'arrivée. Les documents que vous avez choisis reprennent ces informations, et la liste du premier jour reste sous vos yeux.",
+    "ligne_des_comptes": "Charges de personnel",
+    "situation_depart": "À chaque arrivée, le gérant rouvre un ancien dossier et remplace le nom, le poste et la date, fichier après fichier. La veille, il s'aperçoit que la tenue n'est pas commandée et que l'accès à la caisse n'est pas ouvert.",
+    "moyen": "Une fiche saisie une fois alimente les champs des documents que vous fournissez. Elle dresse aussi la liste du premier jour : tenue, matériel, accès. Vous choisissez le modèle utilisé, puis vous relisez chaque document avant de vous en servir.",
+    "etapes": [
+      "Vous rassemblez vos modèles et vos listes",
+      "La fiche est reliée aux documents avec vous",
+      "Vous saisissez la fiche à chaque arrivée",
+      "Vous relisez et préparez le premier jour"
+    ],
+    "validation_humaine": "Vous choisissez le modèle et relisez chaque document avant de l'utiliser.",
+    "formation_associee": "Votre équipe apprend à préparer une arrivée depuis une seule fiche."
+  },
+  "a_verifier_droit": null
+}

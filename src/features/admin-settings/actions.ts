@@ -19,7 +19,17 @@ import { estCleProtegee } from "@/server/qualiopi/formateurs-independants/interr
 
 // Les clés `formateurs.*` sont des interrupteurs à préalables (lot S0-ter) :
 // les écrire en JSON brut contournerait préalables, habilitation et journal.
-const REFUS_CLE_FORMATEURS = "Ce réglage se change dans Formateurs freelance › Interrupteurs";
+// Les clés `cas_concrets.*` (ouvertures de vagues) ne se modifient ni ne se suppriment à la main.
+const refusCleProtegee = (key: string): string =>
+  key.toLowerCase().startsWith("cas_concrets.")
+    ? "Ce réglage est protégé : il se change sur la page Cas concrets de la console"
+    : "Ce réglage se change dans Formateurs freelance › Interrupteurs";
+
+// Les clés `backlinks.*` sont une copie reçue d'un outil local par une route interne : ni
+// listées, ni lisibles, ni modifiables, ni supprimables dans Paramètres.
+const estCleBacklinks = (key: string): boolean => key.toLowerCase().startsWith("backlinks.");
+const REFUS_BACKLINKS =
+  "Ce réglage est alimenté par la console backlinks : il ne se change pas ici";
 
 async function requireAdminWrite() {
   const session = await auth();
@@ -40,13 +50,15 @@ async function requireAdminRead() {
 
 export async function listSettingsAction() {
   await requireAdminRead();
-  return prisma.setting.findMany({
+  const reglages = await prisma.setting.findMany({
     orderBy: { key: "asc" },
   });
+  return reglages.filter((r) => !estCleBacklinks(r.key));
 }
 
 export async function getSettingAction(key: string) {
   await requireAdminRead();
+  if (estCleBacklinks(key)) return null;
   return prisma.setting.findUnique({ where: { key } });
 }
 
@@ -83,8 +95,11 @@ export async function upsertSettingAction(
   if (!parsed.success) {
     return { ok: false, error: parsed.error.issues[0]?.message ?? "Champs invalides." };
   }
+  if (estCleBacklinks(parsed.data.key)) {
+    return { ok: false, error: REFUS_BACKLINKS };
+  }
   if (estCleProtegee(parsed.data.key)) {
-    return { ok: false, error: REFUS_CLE_FORMATEURS };
+    return { ok: false, error: refusCleProtegee(parsed.data.key) };
   }
 
   let value: unknown;
@@ -151,8 +166,11 @@ export async function deleteSettingAction(
   if (typeof key !== "string" || key.length < 2) {
     return { ok: false, error: "Clé invalide." };
   }
+  if (estCleBacklinks(key)) {
+    return { ok: false, error: REFUS_BACKLINKS };
+  }
   if (estCleProtegee(key)) {
-    return { ok: false, error: REFUS_CLE_FORMATEURS };
+    return { ok: false, error: refusCleProtegee(key) };
   }
   await prisma.$transaction([
     prisma.setting.delete({ where: { key } }),

@@ -1,0 +1,109 @@
+{
+  "id": "AA-37",
+  "requete_principale": "calendrier d'échéances de l'entreprise",
+  "titre_question": "L'IA peut-elle tenir le calendrier d'échéances de l'entreprise ?",
+  "meta_description": "Tenir un calendrier d'échéances de l'entreprise avec l'IA : responsable, remplaçant et état visibles. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut tenir un calendrier d'échéances de l'entreprise à partir des dates que vous saisissez et préparer les rappels de chacun. Axion-IA.com met en place ce calendrier avec les TPE et les PME ; chaque responsable confirme ce qui est fait.",
+  "definition": "Un calendrier d'échéances de l'entreprise réunit les démarches datées à suivre, avec pour chacune la date saisie, la personne responsable, son remplaçant et l'état.",
+  "intertitres": {
+    "gain": "Les dates sorties d'une seule tête",
+    "demonstration": "Quatre démarches, chacune avec un nom",
+    "situation": "Quand la seule personne informée s'absente",
+    "moyen": "Des dates saisies aux rappels préparés",
+    "conditions": "Les dates que personne n'a saisies",
+    "validation": "Qui marque une démarche comme faite ?",
+    "questions": "Vos questions sur le calendrier partagé"
+  },
+  "forme": "organisation",
+  "role_ia": "L'IA reprend les dates saisies, prépare le rappel du responsable, bascule vers le remplaçant en cas d'absence et liste les retards.",
+  "demonstration": {
+    "entree": [
+      "Au 2 juin. Extincteurs : 10 juin, Léa, remplaçant Marc.",
+      "Attestation à renvoyer : 5 juin, Léa, remplaçant Marc.",
+      "Contrat d'entretien : 28 mai, Marc, remplaçante Léa. Bilan interne : 20 juin, Sami, remplaçant Marc. Léa absente."
+    ],
+    "traitement": [
+      "Rappel 10 jours avant la date.",
+      "Responsable absent : le remplaçant reçoit le rappel."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : échéances de l'équipe au 2 juin",
+      "colonnes": ["Démarche", "Date", "Responsable", "Remplaçant", "État"],
+      "lignes": [
+        ["Contrat d'entretien", "28 mai", "Marc", "Léa", "En retard"],
+        ["Attestation", "5 juin", "Léa", "Marc", "Rappel prêt"],
+        ["Extincteurs", "10 juin", "Léa", "Marc", "Rappel prêt"],
+        ["Bilan interne", "20 juin", "Sami", "Marc", "Pas encore"]
+      ]
+    },
+    "lecture": "Léa étant absente, Marc reçoit ses deux rappels. Le contrat daté du 28 mai ressort en retard. Le bilan interne attend encore : il reste 18 jours."
+  },
+  "prerequis": [
+    "La liste de vos échéances avec les dates que vous fournissez.",
+    "Un responsable et un remplaçant pour chaque démarche.",
+    "Un canal de rappel que l'équipe consulte chaque jour."
+  ],
+  "limites": [
+    "L'outil rappelle les dates saisies et n'en fixe aucune : une date oubliée reste invisible.",
+    "Une démarche faite mais non cochée continue d'apparaître en retard et trouble la lecture.",
+    "Un calendrier ne fait pas la démarche : il prépare le rappel et montre l'état."
+  ],
+  "questions_longues": [
+    {
+      "question": "D'où viennent les dates du calendrier ?",
+      "reponse": "Les dates du calendrier viennent de vous : contrats, courriers reçus, carnet du bureau ou liste donnée par votre expert-comptable. L'outil les reprend telles quelles et n'en ajoute aucune. Relisez la liste quand votre activité change, et à la fréquence que vous choisissez."
+    },
+    {
+      "question": "Que se passe-t-il si la personne responsable est absente ?",
+      "reponse": "Quand la personne responsable est absente, le remplaçant désigné reçoit le rappel. Il faut que les absences soient notées dans l'agenda ou signalées. Sans remplaçant prévu, la ligne reste au nom d'origine et le dirigeant la voit dans les retards."
+    },
+    {
+      "question": "Peut-on suivre les visites d'entretien du matériel ?",
+      "reponse": "Oui, les visites d'entretien du matériel peuvent figurer dans le calendrier, comme toute démarche que vous datez. Indiquez la date, la personne qui prend rendez-vous et le remplaçant. Vous pouvez joindre le dernier compte rendu à la ligne pour le retrouver."
+    },
+    {
+      "question": "Combien de temps avant la date faut-il prévenir ?",
+      "reponse": "Le délai de rappel se choisit pour chaque type de démarche, selon le temps nécessaire pour la préparer. L'exemple retient dix jours. Une démarche qui demande un rendez-vous extérieur mérite souvent un rappel plus précoce, à régler avec la personne concernée."
+    },
+    {
+      "question": "Les sommes à payer apparaissent-elles aussi ?",
+      "reponse": "Les sommes à payer peuvent apparaître sur la ligne de la démarche quand vous les saisissez. Elles servent alors de repère pour préparer la trésorerie, sans calcul de la part de l'outil. Un montant estimé reste à confirmer avant tout règlement."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois des quatre échéances fictives ; celle du 28 mai, en retard, est mise en couleur.",
+    "legende": "Données fictives : une démarche en retard ressort.",
+    "lignes": [
+      ["28 mai", "En retard"],
+      ["5 juin", "Rappel prêt"],
+      ["20 juin", "Pas encore"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Vos échéances réunies, avec un nom en face de chacune",
+    "resume_court": "Les dates que vous saisissez sont réunies, avec responsable, remplaçant, rappel et état de chaque démarche.",
+    "ce_que_ca_change": "Chacun voit ce qui le concerne et ce qui reste à faire. Une absence ne laisse plus la liste dans la tête d'une seule personne.",
+    "ligne_des_comptes": "Charges externes",
+    "situation_depart": "La gérante avait tout en tête : le contrôle de l'extincteur, l'attestation à renvoyer, le contrat d'entretien à revoir. Après deux semaines d'absence, elle retrouve une pile de courriers et personne ne sait dire ce qui a bien été traité depuis.",
+    "moyen": "Vos dates sont saisies à un seul endroit, avec deux noms par démarche. L'outil prépare les rappels avant chaque date et montre les retards. Il n'invente aucune date et ne fait aucune des démarches à la place de votre équipe.",
+    "etapes": [
+      "Vous listez vos dates",
+      "Le calendrier est réglé avec vous",
+      "Chaque responsable confirme sa démarche",
+      "Le dirigeant regarde les retards"
+    ],
+    "validation_humaine": "Chaque responsable marque sa démarche comme faite ; le dirigeant voit les retards et décide qui reprend une ligne.",
+    "formation_associee": "Votre équipe apprend à saisir une date et à tenir l'état à jour."
+  },
+  "a_verifier_droit": null
+}

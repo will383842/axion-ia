@@ -1,0 +1,109 @@
+{
+  "id": "OR-16",
+  "requete_principale": "annuaire des compétences bénévoles",
+  "titre_question": "Comment créer un annuaire des compétences bénévoles avec l'IA ?",
+  "meta_description": "Créer un annuaire des compétences bénévoles avec l'IA : fiches remplies par chacun, recherche simple, réponse libre. Exemple sur données fictives.",
+  "reponse_directe": "L'IA peut tenir un annuaire des compétences bénévoles : chacun remplit sa fiche, et une recherche par besoin affiche des noms sans note ni classement. Axion-IA.com met en place cet annuaire ; chaque bénévole reste libre d'accepter ou de refuser la demande reçue.",
+  "definition": "Un annuaire des compétences bénévoles est une liste, remplie par les personnes elles-mêmes, de ce qu'elles savent faire et proposent de partager avec l'association.",
+  "intertitres": {
+    "gain": "Penser aux personnes déjà là",
+    "demonstration": "Un besoin d'affiche, trois noms affichés",
+    "situation": "Un talent caché dans une fiche",
+    "moyen": "De la fiche à la demande",
+    "conditions": "Ce que la recherche ne trouve pas",
+    "validation": "Qui répond à la demande ?",
+    "questions": "Vos questions sur les fiches de l'équipe"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA rapproche les mots du besoin et les fiches remplies, puis affiche les noms concernés sans les noter.",
+  "demonstration": {
+    "entree": [
+      "Mardi 3 novembre. Besoin saisi : une affiche pour la fête du quartier.",
+      "Fiches : Ana, affiche et mise en page ; Bilal, photo et affiche.",
+      "Chloé, jardinage ; David, aide informatique simple et mise en page d'affiche."
+    ],
+    "traitement": [
+      "La recherche suit les mots des fiches.",
+      "Les noms sortent par ordre alphabétique, sans note.",
+      "Chaque personne contactée accepte ou refuse."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : recherche pour une affiche, 3 novembre",
+      "colonnes": ["Bénévole", "Compétence notée", "Demande"],
+      "lignes": [
+        ["Ana", "Affiche, mise en page", "Pas encore faite"],
+        ["Bilal", "Photo, affiche", "Pas encore faite"],
+        ["David", "Aide informatique, mise en page d'affiche", "Pas encore faite"]
+      ]
+    },
+    "lecture": "Chloé n'apparaît pas, car sa fiche parle de jardinage. Le responsable contacte les personnes qu'il choisit, et chacune accepte ou refuse librement la demande qu'elle reçoit."
+  },
+  "prerequis": [
+    "Une fiche courte que chacun remplit avec ses mots.",
+    "Une personne qui saisit les besoins de l'association.",
+    "Un moment pour présenter l'annuaire à l'équipe."
+  ],
+  "limites": [
+    "Une compétence que personne n'a écrite sur sa fiche reste introuvable par la recherche.",
+    "La recherche ne dit rien de la disponibilité : la personne peut très bien refuser cette fois.",
+    "Des fiches jamais relues finissent par proposer des savoir-faire que la personne ne souhaite plus partager."
+  ],
+  "questions_longues": [
+    {
+      "question": "Qui remplit et modifie la fiche d'un bénévole ?",
+      "reponse": "Chaque bénévole remplit sa propre fiche, puis la modifie ou la retire quand il le souhaite. Il écrit seulement ce qu'il a envie de partager. Proposez des exemples simples, comme la photo ou le jardinage, pour aider les personnes qui ne savent pas quoi noter."
+    },
+    {
+      "question": "La recherche désigne-t-elle le meilleur bénévole ?",
+      "reponse": "La recherche ne désigne pas de meilleur bénévole : elle affiche les noms dont la fiche correspond au besoin, sans note ni classement. L'ordre est alphabétique. Le responsable choisit à qui parler, selon ce qu'il sait du moment et des envies de chacun."
+    },
+    {
+      "question": "Comment demander un coup de main sans mettre la pression ?",
+      "reponse": "Pour demander un coup de main sans pression, décrivez la tâche, la date visée et le temps qu'elle prendra selon vous. Précisez que dire non est tout à fait possible. La personne répond quand elle le peut, et la demande passe ensuite à quelqu'un d'autre si besoin."
+    },
+    {
+      "question": "Quels besoins de l'association chercher dans l'annuaire ?",
+      "reponse": "L'annuaire sert aux petits besoins du quotidien : une affiche, des photos d'une fête, un massif à entretenir, une aide pour régler une imprimante. Commencez par ceux qui reviennent souvent. Vous verrez vite quelles rubriques ajouter aux fiches pour que la recherche réponde."
+    },
+    {
+      "question": "Que faire si aucun nom ne sort de la recherche ?",
+      "reponse": "Une recherche sans résultat indique que personne n'a noté cette compétence, pas que personne ne l'a. Essayez d'autres mots, puis posez la question à l'équipe. La personne qui répond peut alors compléter sa fiche, si elle le veut, pour la prochaine fois."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Recherche fictive pour une affiche ; la ligne des trois noms trouvés est mise en couleur.",
+    "legende": "Données fictives : trois noms, et chacun reste libre de répondre.",
+    "lignes": [
+      ["Besoin", "Affiche"],
+      ["Noms trouvés", "3"],
+      ["Réponse", "Libre"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les savoir-faire de vos bénévoles retrouvés quand un besoin arrive",
+    "resume_court": "Chaque bénévole décrit ce qu'il aime faire, et une recherche simple affiche des noms quand l'association a un besoin.",
+    "ce_que_ca_change": "L'association pense d'abord aux personnes qui ont proposé ce savoir-faire, et les bénévoles peuvent contribuer selon leurs envies.",
+    "ligne_des_comptes": "Charges externes",
+    "situation_depart": "Parmi les bénévoles, une personne aime la photo, une autre sait mettre en page une affiche. L'association ne le sait pas : l'information dort dans les fiches d'inscription. Quand un besoin arrive, on le laisse attendre.",
+    "moyen": "Chaque bénévole remplit une fiche courte avec ses mots. Quand un besoin est saisi, les fiches correspondantes sont retrouvées et les noms affichés par ordre alphabétique, sans évaluation. La demande se fait ensuite directement.",
+    "etapes": [
+      "Chaque bénévole remplit sa fiche courte",
+      "La recherche est réglée avec votre équipe",
+      "Le responsable saisit le besoin du moment",
+      "La personne contactée accepte ou refuse"
+    ],
+    "validation_humaine": "Chaque bénévole gère sa fiche, et accepte ou refuse chaque demande.",
+    "formation_associee": "Votre équipe apprend à décrire un besoin et à tenir sa fiche."
+  },
+  "a_verifier_droit": null
+}

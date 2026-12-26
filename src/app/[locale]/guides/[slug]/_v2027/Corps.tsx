@@ -2,7 +2,7 @@ import Link from "next/link";
 import { champsImageJsonLd } from "@/lib/images/image-json-ld";
 import { sansDocumentsInternes } from "@/server/content-gen/shared/sans-documents-internes";
 import { franciserAlts } from "@/server/content-gen/blog/transformations";
-import { Visuel, dateCourte, dateLongue } from "@/app/[locale]/actualites/_v2027/commun";
+import { Visuel, dateCourte, dateLongue, typoFr } from "@/app/[locale]/actualites/_v2027/commun";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { Faq } from "@/components/pages-2027/socle/Faq";
 import { FilAriane } from "@/components/pages-2027/socle/FilAriane";
@@ -42,7 +42,7 @@ import type { GuideArticleView } from "@/server/content-gen/guides/loader";
 
 /** Rédaction assistée par une IA : mention gardée sur chaque guide (registre : transparence). */
 const MENTION_GUIDE_2027 =
-  "Guide rédigé avec l’aide d’une IA générative, puis relu avant publication.";
+  "Guide rédigé avec l’aide d’une IA générative, puis contrôlé avant publication.";
 
 const SUITE_GUIDE = [
   { nom: "La cartographie de l’entreprise", href: "/fr/cartographie" },
@@ -141,8 +141,11 @@ export async function CorpsGuide2027({ guide, slug }: { guide: GuideArticleView;
   const coupe = guide.title.indexOf(" : ");
   const titre =
     coupe > 0
-      ? { avant: guide.title.slice(0, coupe + 3), accent: guide.title.slice(coupe + 3) }
-      : guide.title;
+      ? {
+          avant: `${typoFr(guide.title.slice(0, coupe))}\u00a0: `,
+          accent: typoFr(guide.title.slice(coupe + 3)),
+        }
+      : typoFr(guide.title);
 
   return (
     <CadrePage2027 cle="guide">
@@ -411,10 +414,10 @@ export async function CorpsGuide2027({ guide, slug }: { guide: GuideArticleView;
                       <div className="ac-txt">
                         <h3 className="ac-t">
                           <Link href={href} prefetch={false}>
-                            {r.title}
+                            {typoFr(r.title)}
                           </Link>
                         </h3>
-                        {r.excerpt ? <p className="ac-chapo">{r.excerpt}</p> : null}
+                        {r.excerpt ? <p className="ac-chapo">{typoFr(r.excerpt)}</p> : null}
                         {r.publishedAt ? (
                           <p className="ac-src">
                             {/^\d{4}-\d{2}-\d{2}/.test(r.publishedAt)
@@ -432,12 +435,12 @@ export async function CorpsGuide2027({ guide, slug }: { guide: GuideArticleView;
           <p className="ac-plus">
             {adjacentes.prev ? (
               <Link className="ac-lien" href={adjacentes.prev.href} prefetch={false}>
-                ‹ {adjacentes.prev.title}
+                ‹ {typoFr(adjacentes.prev.title)}
               </Link>
             ) : null}
             {adjacentes.next ? (
               <Link className="ac-lien" href={adjacentes.next.href} prefetch={false}>
-                {adjacentes.next.title} ›
+                {typoFr(adjacentes.next.title)} ›
               </Link>
             ) : null}
             <Link className="ac-lien" href="/fr/guides" prefetch={false}>

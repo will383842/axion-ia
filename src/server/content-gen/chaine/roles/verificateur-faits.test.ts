@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { CompteurCout, type AppelModele, type SourceLue } from "./commun";
 import type { FaitSource } from "./collecteur-faits";
-import { verifierFaits, type EntreeVerification } from "./verificateur-faits";
+import { CONSIGNE_CONVICTION, IDENTITE_ENTREPRISE } from "../../brand/guide-conviction";
+import { defautsSchemaJson } from "./schema-json";
+import { SYSTEM_VERIFICATEUR, verifierFaits, type EntreeVerification } from "./verificateur-faits";
 
 const faits: FaitSource[] = [
   {
@@ -324,5 +326,323 @@ describe("verifierFaits : urlsAutorisees (C34)", () => {
     };
     await verifierFaits(entree(), appel, new CompteurCout());
     expect(requete.urlsAutorisees).toEqual(faits.map((f) => f.url));
+  });
+});
+
+describe("même règle stricte que le collecteur pour un nombre écrit autrement (relecture 10)", () => {
+  const url = faits[0]!.url;
+  const verifier = async (
+    phrase: string,
+    extrait: string,
+    affirmation = phrase,
+    page = extrait,
+  ) => {
+    const r = await verifierFaits(
+      entree({ bodyHtml: `<h2>Quel délai ?</h2><p>${phrase}</p>` }),
+      appelant(
+        [ligne({ affirmation, extrait, sourceUrl: url })],
+        [{ url, titre: "Insee", texte: page }],
+      ),
+      new CompteurCout(),
+    );
+    return r.verdict;
+  };
+
+  it.each([
+    ["Le délai de paiement est de 60 jours.", "Le délai de paiement est fixé à soixante jours."],
+    [
+      "Le taux du service est de 12 % des ventes.",
+      "Le taux du service est de 12 pour cent des ventes.",
+    ],
+    ["Il faut au moins 60 jours pour cela.", "Il faut au moins 60 jours pour cela."],
+  ])("admis : %s", async (phrase, extrait) => {
+    expect(await verifier(phrase, extrait)).toBe("verifie");
+  });
+
+  it.each([
+    ["La marge progresse de 12 % en août.", "La marge recule de 12 pour cent en août."],
+    [
+      "Le délai de paiement est de 60 jours.",
+      "Le délai de paiement est de soixante jours au plus.",
+    ],
+    ["Il faut plus de 60 jours pour cela.", "Il faut moins de soixante jours pour cela."],
+    ["Le coût atteint 1 200 € par mois.", "Le coût atteint 1 200 euros par an."],
+    ["Le délai de paiement est de 60 jours.", "Le délai de paiement est de soixante mois."],
+    ["En 2019, le délai est de 60 jours.", "Le délai de paiement est de soixante jours."],
+    ["La durée du contrat est de 3 ans.", "La durée du contrat est de un à trois ans."],
+    [
+      "Le délai de traitement est de 2 mois.",
+      "Le délai de traitement est d'un à deux mois en pratique.",
+    ],
+    ["La formation dure 2 ans.", "La formation dure un ou deux ans selon le diplôme visé."],
+    ["La durée du contrat est de 6 mois.", "La durée du contrat est de six mois à un an."],
+    [
+      "Le projet coûte 2 millions d'euros.",
+      "Le projet coûte d'un à deux millions d'euros au total.",
+    ],
+    ["La durée de l'accord est de 2 ans.", "La durée de l'accord est de deux ans et six mois."],
+    ["Le préavis est de 2 mois.", "Le préavis est de deux mois et quinze jours ici."],
+    ["Le module dure 3 heures.", "Le module dure trois heures trente en salle de cours."],
+    ["Le délai du service est de 30 jours.", "Le délai du service est ramené à trente jours."],
+    ["Le coût moyen est de 1 200 €.", "Le coût médian est de 1 200 euros."],
+  ])("retiré : %s", async (phrase, extrait) => {
+    expect(await verifier(phrase, extrait)).toBe("a_corriger");
+  });
+
+  it("extrait coupé : la page relue dit le contraire", async () => {
+    const extrait = "Le délai de paiement est de soixante jours.";
+    const page = "Il est faux que le délai de paiement est de soixante jours.";
+    expect(await verifier("Le délai de paiement est de 60 jours.", extrait, undefined, page)).toBe(
+      "a_corriger",
+    );
+  });
+});
+
+describe("C44 : lien non testable ou mort", () => {
+  const SITE = "https://www.economie.gouv.fr/facturation-electronique";
+  const fait = { ...faits[0]!, url: SITE, editeur: "Ministère" };
+  const verifier = (o: {
+    statut?: number;
+    urlFinale?: string;
+    url?: string;
+    dossier?: FaitSource[];
+    lues?: SourceLue[];
+    accepter?: boolean;
+    panne?: boolean;
+  }) => {
+    const url = o.url ?? SITE;
+    return verifierFaits(
+      entree({
+        bodyHtml: `<h2>Combien ?</h2><p>Une page <a href="${url}">à lire</a> existe.</p>`,
+        faits: o.dossier ?? [fait],
+        testerLien: async () => {
+          if (o.panne) throw new Error("ENOTFOUND");
+          return { statut: o.statut ?? 403, urlFinale: o.urlFinale ?? url };
+        },
+        accepterLiensNonTestables: o.accepter ?? true,
+      }),
+      appelant([], o.lues ?? []),
+      new CompteurCout(),
+    );
+  };
+
+  it.each([401, 403, 429, 500, 503])(
+    "%i, même domaine, adresse au dossier avec extrait : accepté avec un avertissement",
+    async (statut) => {
+      const r = await verifier({ statut });
+      expect(r).toMatchObject({ verdict: "verifie", corrections: [], liensMorts: [] });
+      expect(r.verdict !== "illisible" && r.avertissements).toEqual([
+        {
+          section: 0,
+          probleme: "lien_non_testable",
+          attendu: expect.stringContaining(SITE),
+          verification: { url: SITE, statut, motif: "lien_non_testable" },
+        },
+      ]);
+    },
+  );
+
+  it("403 hors dossier mais page lue avec texte pendant ce passage : accepté", async () => {
+    const lues = [{ url: SITE, titre: "Page", texte: "Le texte de la page." }];
+    expect(await verifier({ dossier: faits, lues })).toMatchObject({ verdict: "verifie" });
+  });
+
+  it("le libellé dit QUAND la page a été lue : collecte ou vérification", async () => {
+    const lues = [{ url: SITE, titre: "Page", texte: "Le texte de la page." }];
+    const collecte = await verifier({});
+    const verif = await verifier({ dossier: faits, lues });
+    const attendu = (r: typeof collecte) =>
+      r.verdict === "illisible" ? "" : r.avertissements![0]!.attendu;
+    expect(attendu(collecte)).toContain("page lue pendant la collecte");
+    expect(attendu(verif)).toContain("page lue pendant la vérification");
+  });
+
+  it.each<[string, Parameters<typeof verifier>[0], string, number | null]>([
+    ["403 hors dossier", { dossier: faits }, "non_testable_hors_dossier", 403],
+    [
+      "403, extrait vide au dossier",
+      { dossier: [{ ...fait, extrait: " " }] },
+      "non_testable_hors_dossier",
+      403,
+    ],
+    [
+      "403, page trouvée mais sans texte",
+      { dossier: faits, lues: [{ url: SITE, titre: "Page", texte: "" }] },
+      "non_testable_hors_dossier",
+      403,
+    ],
+    ["403, adresse voisine au dossier", { url: `${SITE}/autre` }, "non_testable_hors_dossier", 403],
+    ["404 dans le dossier", { statut: 404 }, "statut_http", 404],
+    ["410 dans le dossier", { statut: 410 }, "statut_http", 410],
+    ["400 dans le dossier", { statut: 400 }, "statut_http", 400],
+    [
+      "403 après redirection vers un autre domaine",
+      { urlFinale: "https://autre-site.com/x" },
+      "redirection_autre_domaine",
+      403,
+    ],
+    ["erreur DNS", { panne: true }, "aucune_reponse", null],
+    [
+      "hôte non public au dossier",
+      { url: "http://127.0.0.1/x", dossier: [{ ...fait, url: "http://127.0.0.1/x" }] },
+      "hote_non_public",
+      null,
+    ],
+    ["option absente (voie dépôt)", { accepter: false }, "statut_http", 403],
+  ])("%s : lien mort", async (_n, o, motif, statut) => {
+    const r = await verifier(o);
+    expect(r).toMatchObject({
+      verdict: "a_corriger",
+      codeRefus: "lien_mort",
+      corrections: [{ section: 0, verification: { url: o.url ?? SITE, motif, statut } }],
+    });
+    expect(r.verdict !== "illisible" && r.avertissements).toBeUndefined();
+  });
+
+  it("chaque affirmation refusée porte sa cible exacte et son motif", async () => {
+    const r = await verifierFaits(entree(), appelant([]), new CompteurCout());
+    expect(r.verdict !== "illisible" && r.corrections[0]!.verification).toEqual({
+      affirmation: PHRASE,
+      motif: "non_examinee",
+    });
+  });
+});
+
+describe("C44 : consigne et schéma du vérificateur", () => {
+  const requeteDe = async () => {
+    let requete: { system?: string; user?: string; schemaJson?: unknown } = {};
+    const appel: AppelModele = async (req) => {
+      requete = req;
+      return { texte: JSON.stringify({ affirmations: [ligne()] }), coutUsd: 0.3, sources };
+    };
+    await verifierFaits(entree(), appel, new CompteurCout());
+    return requete;
+  };
+
+  it("exige la copie exacte, sans commentaire, et l'examen de la FAQ", () => {
+    expect(SYSTEM_VERIFICATEUR).toContain("copie EXACTE d'une phrase de l'article");
+    expect(SYSTEM_VERIFICATEUR).toContain("jamais de commentaire entre parenthèses");
+    expect(SYSTEM_VERIFICATEUR).toContain("chaque phrase vérifiable de la FAQ");
+    expect(SYSTEM_VERIFICATEUR).toContain('"remarque":');
+  });
+
+  it("remarque est facultative, dans un schéma strict valide", async () => {
+    const { schemaJson } = await requeteDe();
+    expect(defautsSchemaJson(schemaJson)).toEqual([]);
+    const item = (
+      schemaJson as {
+        properties: {
+          affirmations: {
+            items: {
+              properties: Record<string, unknown>;
+              required: string[];
+              additionalProperties: boolean;
+            };
+          };
+        };
+      }
+    ).properties.affirmations.items;
+    expect(item.properties.remarque).toBeDefined();
+    expect(item.required).not.toContain("remarque");
+    expect(item.additionalProperties).toBe(false);
+  });
+
+  it("remarque est acceptée et n'est recopiée nulle part", async () => {
+    const r = await verifierFaits(
+      entree(),
+      appelant([ligne({ verdict: "a_nuancer", remarque: "REMARQUE-PRIVEE" })]),
+      new CompteurCout(),
+    );
+    expect(r.verdict).toBe("a_corriger");
+    expect(JSON.stringify(r)).not.toContain("REMARQUE-PRIVEE");
+  });
+
+  it("donne l'identité de l'éditeur en donnée, et laisse le reste à vérifier", async () => {
+    const { system, user } = await requeteDe();
+    expect(user).toContain("identite-maison");
+    expect(user).toContain(IDENTITE_ENTREPRISE);
+    expect(CONSIGNE_CONVICTION).toContain(IDENTITE_ENTREPRISE);
+    expect(system).toContain("ne la relève pas");
+    expect(system).toContain("superlatif");
+  });
+});
+
+describe("C44 : règlement au sens de paiement", () => {
+  const verifier = async (phrase: string) => {
+    const r = await verifierFaits(
+      entree({ bodyHtml: `<h2>Suivi.</h2><p>${phrase}</p>` }),
+      appelant([]),
+      new CompteurCout(),
+    );
+    if (r.verdict === "illisible") throw new Error();
+    return r.tableau.map((l) => l.affirmation);
+  };
+
+  it.each([
+    "Fixez vos conditions de règlement par écrit.",
+    "Le délai de règlement figure sur le devis.",
+    "Précisez les modes de règlement et la date de règlement.",
+    "Choisissez un moyen de règlement et une échéance de règlement.",
+    "Proposez des facilités de règlement.",
+    "Suivez le règlement des factures chaque semaine.",
+    "Le règlement de la facture tarde.",
+    "Anticipez le règlement du fournisseur.",
+    "Préférez le règlement comptant ou le règlement par virement.",
+    "Les règlements par virement sont plus simples à suivre.",
+  ])("n'est pas un texte de loi : %s", async (p) => {
+    expect(await verifier(p)).toEqual([]);
+  });
+
+  it.each([
+    "Le règlement européen impose ce suivi.",
+    "Le règlement (UE) impose ce suivi.",
+    "Le règlement intérieur fixe les horaires.",
+    "Le règlement général encadre les données.",
+    "Ce règlement s'applique à tous.",
+    "Le délai de règlement intérieur est affiché.",
+    "La loi encadre le délai de règlement.",
+    "Le délai de règlement est de 45 jours.",
+  ])("reste vérifiable : %s", async (p) => {
+    expect(await verifier(p)).toEqual([p]);
+  });
+});
+
+describe("C44 : fragment d'une ligne d'hypothèses", () => {
+  const FRAGMENT = "(11 × 100 + 80) / 12 ≈ 98,3.";
+  const LIGNE = `Calcul sur l'année : A paie 100 sur 11 mois et 80 sur 1 mois, soit ${FRAGMENT}`;
+  const corps = (apres = "") =>
+    `<h2>Combien de PME ?</h2><p>${PHRASE} Le reste attend.</p><p>Hypothèses de calcul :</p><ul><li>${LIGNE}</li></ul>${apres}`;
+  const fragment = ligne({
+    affirmation: FRAGMENT,
+    verdict: "a_retirer",
+    sourceUrl: null,
+    extrait: null,
+  });
+  const retenu = async (o: Partial<EntreeVerification>, affirmation = fragment) => {
+    const r = await verifierFaits(entree(o), appelant([ligne(), affirmation]), new CompteurCout());
+    if (r.verdict === "illisible") throw new Error();
+    return r.tableau.some(
+      (l) => l.affirmation === affirmation.affirmation && l.verdict !== "confirme",
+    );
+  };
+
+  it("est écarté comme hypothèse", async () => {
+    expect(await retenu({ bodyHtml: corps() })).toBe(false);
+  });
+
+  it.each([
+    ["dans le corps", { bodyHtml: corps(`<p>Retenez : ${FRAGMENT}</p>`) }],
+    ["dans la réponse directe", { bodyHtml: corps(), directAnswer: `Le résultat : ${FRAGMENT}` }],
+    [
+      "dans la FAQ",
+      { bodyHtml: corps(), faq: [{ question: "Quel résultat ?", answer: `Soit ${FRAGMENT}` }] },
+    ],
+  ])("n'est pas exempté s'il figure aussi %s", async (_n, o) => {
+    expect(await retenu(o)).toBe(true);
+  });
+
+  it("n'est pas exempté sous la longueur minimale ni à mots coupés", async () => {
+    for (const a of ["80) / 12", "1 × 100 + 80) / 12 ≈ 98,3."])
+      expect(await retenu({ bodyHtml: corps() }, { ...fragment, affirmation: a })).toBe(true);
   });
 });

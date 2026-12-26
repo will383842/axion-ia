@@ -492,6 +492,23 @@ describe("écran : drapeaux du worker lus par instantané (B2) et plafond de la 
     const pub = e.plafondEffectif.limites.find((l) => l.nom.startsWith("Publication par jour"));
     expect(pub?.valeur).toBe(10);
   });
+  it("budget par jour : 8 $ par contenu si la vérification finale est allumée sur le worker, sinon 3 $", async () => {
+    const places = async (valeur: string) => {
+      base({
+        plan_2027_reglages: { allume: true, parJour: null, journal: [] },
+        chaine_editoriale: { actif: true, sujetsParJour: 5 },
+        generator_daily_budget_usd: 30,
+        plan_2027_drapeaux_worker: instantane(1000, {
+          ...ALLUME,
+          CONTENU_PLAFOND_VERIFICATION_V1: valeur,
+        }),
+      });
+      const e = await lireEcranPlan2027({}, MAINTENANT);
+      return e.plafondEffectif.limites.find((l) => l.nom === "Budget par jour")?.valeur;
+    };
+    expect(await places("true")).toBe(3);
+    expect(await places("false")).toBe(9);
+  });
   it("publication auto éteinte : l'écran la dit éteinte", async () => {
     base({
       plan_2027_drapeaux_worker: instantane(1000, {

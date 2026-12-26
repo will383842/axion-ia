@@ -5,11 +5,13 @@
  *  2. juste avant la rédaction payante (`content-gen-worker`) ;
  *  3. juste avant la publication d'un nouvel article (`content-publish-worker`) : là, en mode
  *     `horsBlog: "signaler"`, seuls les articles publiés et les jobs en file annulent ; un voisin
- *     FAQ, glossaire ou guide est seulement signalé (`chercherVoisinHorsBlog`), l'article déjà
- *     écrit et payé n'est pas perdu.
+ *     FAQ, glossaire, guide ou page de cas concrets est seulement signalé
+ *     (`chercherVoisinHorsBlog`), l'article déjà écrit et payé n'est pas perdu.
  * Aucune migration. Un doublon est ÉCARTÉ (job `cancelled`, motif `plan365_doublon_*`, jamais
  * repris) et ne bloque jamais le sujet suivant. Échec OUVERT sur panne de lecture : une base
  * illisible ne doit pas arrêter la production (le job est alors contrôlé à l'étape suivante).
+ * Exception : le rejeu avant publication sans relecture demande `surPanne: "lever"`, pour ne pas
+ * confondre « aucun doublon » et « contrôle non fait ».
  */
 
 import { prisma } from "@/lib/prisma";
@@ -23,6 +25,7 @@ import {
   type ContenuExistant,
   type DoublonDetecte,
 } from "../quality/garde-doublon-sujet";
+import { pagesCasConcrets } from "../quality/pages-cas-concrets";
 
 /** Statuts d'un job dont le contenu n'est pas (encore) publié : « en file ». */
 export const STATUTS_EN_FILE = [
@@ -64,11 +67,18 @@ export async function lireContenusEnFile(args: {
   });
 }
 
-export async function lireArticlesPublies(): Promise<
-  ReadonlyArray<{ titre: string; slug: string }>
-> {
+export async function lireArticlesPublies(
+  args: {
+    /** L'article que l'on rafraîchit : jamais comparé à lui-même. */
+    readonly exclureArticleId?: string;
+  } = {},
+): Promise<ReadonlyArray<{ titre: string; slug: string }>> {
   const lignes = await prisma.articleTranslation.findMany({
-    where: { locale: "fr", article: { status: "published" } },
+    where: {
+      locale: "fr",
+      article: { status: "published" },
+      ...(args.exclureArticleId ? { articleId: { not: args.exclureArticleId } } : {}),
+    },
     select: { title: true, slug: true },
   });
   return lignes.map((l) => ({ titre: l.title, slug: l.slug }));
@@ -76,8 +86,8 @@ export async function lireArticlesPublies(): Promise<
 
 /**
  * Pages publiées qui ne sont pas des articles du blog : questions de la FAQ publiée (base),
- * termes du glossaire et titres des guides (dans le code, donc sans lecture). Une lecture de la
- * FAQ qui échoue LÈVE : l'appelant décide. Échec FERMÉ au tick et au dépôt (le contrôle
+ * termes du glossaire, titres des guides et pages de cas concrets (dans le code, sans lecture).
+ * Une lecture de la FAQ qui échoue LÈVE : l'appelant décide. Échec FERMÉ au tick et au dépôt (le contrôle
  * ne se dit jamais complet sans la FAQ) ; ouvert seulement dans `chercherDoublonSujet`.
  * Glossaire : la page a pour H1 « <terme> · définition » ; la question « Qu'est-ce que <terme> ? »
  * n'est qu'une carte de réponse, pas un titre : on compare au terme, plus strict.
@@ -98,6 +108,7 @@ export async function lireAutresPages(): Promise<ReadonlyArray<AutrePagePubliee>
     })),
     ...TERMES_GLOSSAIRE.map((t) => ({ titre: t.term, slug: "", genre: "glossaire" as const })),
     ...titresDesGuides().map((titre) => ({ titre, slug: "", genre: "guide" as const })),
+    ...pagesCasConcrets(),
   ];
 }
 
@@ -112,7 +123,7 @@ export function titresDesGuides(): ReadonlyArray<string> {
 
 /**
  * Premier doublon d'un titre contre tous les contenus publiés et en file, ou `null`.
- * `null` aussi quand la lecture échoue (échec ouvert, voir l'en-tête).
+ * `null` aussi quand la lecture échoue (échec ouvert, voir l'en-tête), sauf `surPanne: "lever"`.
  */
 export async function chercherDoublonSujet(args: {
   readonly titre: string;
@@ -125,15 +136,20 @@ export async function chercherDoublonSujet(args: {
    * lisent à part, par `chercherVoisinHorsBlog`.
    */
   readonly horsBlog?: "refuser" | "signaler";
+  /** `"lever"` : toute lecture en panne (FAQ comprise) remonte à l'appelant. Défaut : échec ouvert. */
+  readonly surPanne?: "lever";
+  /** Article rafraîchi par ce job : retiré des articles publiés comparés. */
+  readonly exclureArticleId?: string;
 }): Promise<DoublonDetecte | null> {
   try {
     const [publies, enFile, autres] = await Promise.all([
-      lireArticlesPublies(),
+      lireArticlesPublies(args.exclureArticleId ? { exclureArticleId: args.exclureArticleId } : {}),
       lireContenusEnFile({ exclureJobId: args.jobId, creesAvant: args.jobCreeLe }),
       // FAQ illisible : on garde le contrôle des articles et de la file (échec ouvert, journalisé).
       args.horsBlog === "signaler"
         ? Promise.resolve([] as ReadonlyArray<AutrePagePubliee>)
         : lireAutresPages().catch((e: unknown) => {
+            if (args.surPanne === "lever") throw e;
             console.warn(
               JSON.stringify({
                 event: "plan365.doublon_autres_pages_illisibles",
@@ -152,7 +168,8 @@ export async function chercherDoublonSujet(args: {
       { titre: args.titre, ...(args.motCle ? { motCle: args.motCle } : {}) },
       corpus,
     );
-  } catch {
+  } catch (e) {
+    if (args.surPanne === "lever") throw e;
     return null;
   }
 }

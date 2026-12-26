@@ -142,6 +142,8 @@ import { peutConsulter } from "@/server/auth/habilitations";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import { prefixeAdminAttendu, segmentConsole } from "@/lib/prefixe-admin";
 import { metadataConsole } from "@/lib/titre-console";
+// H7 L2 : la console charge la feuille complète, en plus de `public.css` du layout `[locale]`.
+import "@/app/globals.css";
 import "@/app/admin.css";
 import "@/app/print.css";
 
@@ -506,7 +508,7 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
       notificationItems.push({
         id: "failed_jobs",
         title: `${failedJobsCount} job${failedJobsCount > 1 ? "s" : ""} en échec`,
-        href: `${adminBase}/content-gen/jobs`,
+        href: `${adminBase}/content-gen/jobs?echecs=recents`,
         severity: "destructive",
         createdAt: new Date().toISOString(),
       });

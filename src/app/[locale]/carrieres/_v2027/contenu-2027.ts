@@ -14,18 +14,23 @@ export const FIL = [
   { nom: "Carrières", href: CHEMIN },
 ];
 
+/** Même description que la balise de la page (`page.tsx`). */
+export const DESCRIPTION_JSONLD =
+  "Axion-IA.com, entreprise française de l’IA, recrute. Voyez les postes ouverts et postulez sur le site, ou envoyez une candidature spontanée.";
+
 export const SURTITRE = "Offres d’emploi";
 /** Même H1 que l'ancienne page, mot d'accent déplacé sur le verbe. */
 export const H1 = {
   debut: "Emploi ",
-  /** Bloc insécable : pas de coupure au trait d'union de « start-up » sur un écran étroit. */
-  insecable: "start-up IA\u00a0:",
+  /** Bloc insécable : « IA : » ne se coupe jamais en fin de ligne. */
+  insecable: "IA\u00a0:",
   accent: "rejoignez",
   marque: "Axion-IA.com",
 };
 export const HERO = {
-  court: "Tous métiers, partout en France et en télétravail.",
-  long: "Start-up française de l’IA à taille humaine. Nous recrutons dans de nombreux métiers, partout en France et en télétravail.",
+  /** « En bref » : la même phrase au téléphone et à l'ordinateur, citable (`data-en-bref`). */
+  enBref:
+    "Axion-IA.com, entreprise française de l’IA, recrute dans de nombreux métiers, partout en France et en télétravail. Vous postulez en ligne en quelques minutes.",
   principal: "Voir les offres",
   secondaire: "Candidature spontanée",
   badge: "Votre poste",
@@ -75,7 +80,7 @@ export const FAQ_TITRE: TexteAccent = { accent: "Questions", apres: " fréquente
 export const FAQ = [
   {
     q: "Faut-il un CV pour postuler ?",
-    r: "Non, le CV est optionnel. Vous répondez à quelques questions et pouvez joindre un CV si vous en avez un — l'essentiel pour nous, c'est votre motivation et ce que vous savez faire. Exception : pour les missions d'intervenant (formateur), un CV de moins de 24 mois fait partie des pièces vérifiées avant toute mission.",
+    r: "Non, le CV est optionnel. Vous répondez à quelques questions et pouvez joindre un CV si vous en avez un : l'essentiel pour nous, c'est votre motivation et ce que vous savez faire. Exception : pour les missions d'intervenant (formateur), un CV de moins de 24 mois fait partie des pièces vérifiées avant toute mission.",
   },
   {
     q: "Comment se passe le recrutement ?",
@@ -91,7 +96,7 @@ export const FAQ = [
   },
   {
     q: "Puis-je envoyer une candidature spontanée ?",
-    r: "Oui : si aucune offre ne correspond, utilisez la page « Candidature spontanée » en précisant le poste qui vous intéresse. Votre dossier est suivi comme une candidature à une offre — CV, entretien, réponse.",
+    r: "Oui : si aucune offre ne correspond, utilisez la page « Candidature spontanée » en précisant le poste qui vous intéresse. Votre dossier est suivi comme une candidature à une offre : CV, entretien, réponse.",
   },
 ] as const;
 

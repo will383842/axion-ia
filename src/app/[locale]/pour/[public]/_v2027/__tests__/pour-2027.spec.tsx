@@ -3,6 +3,7 @@
  * dans leurs bornes, FAQPage = texte visible, prix et règle lus des sources, liens sur disque, texte propre à chaque
  * page (aucune page pauvre, aucun doublon), interrupteurs éteints, aucun JavaScript client.
  */
+import { CLIENT_SECTOR_SLUGS } from "@/content/sectors";
 import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -200,8 +201,17 @@ describe("pages Pour v2027", () => {
       expect(html, p.slug).toContain('href="/fr/secteurs"');
     }
     const admin = pages.find((x) => x.p.slug === "administrations")!.html;
-    expect(admin).toContain('href="/fr/secteurs/collectivites-public"');
-    expect(pages.find((x) => x.p.slug === "tpe")!.html).toContain('href="/fr/audit/tpe-1-jour"');
+    // Le lien « Collectivités locales » vise une fiche qui existe : son identifiant est celui de la liste des
+    // secteurs (`collectivites_public`), pas une variante à tiret, qui rendait une 404 (audit GEO du 22/12/2026).
+    expect(admin).toContain('href="/fr/secteurs/collectivites_public"');
+    expect(admin).not.toContain("collectivites-public");
+    for (const { p, html } of pages) {
+      for (const m of html.matchAll(/href="\/fr\/secteurs\/([^"#?]+)"/g))
+        expect(CLIENT_SECTOR_SLUGS, `${p.slug} → /fr/secteurs/${m[1]}`).toContain(m[1]);
+    }
+    expect(pages.find((x) => x.p.slug === "tpe")!.html).not.toContain(
+      'href="/fr/audit/tpe-1-jour"',
+    );
   });
 
   it("accessibilité : images décoratives vides, illustration décrite, aucun JavaScript client", () => {

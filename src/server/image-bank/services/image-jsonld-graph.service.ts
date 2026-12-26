@@ -15,12 +15,15 @@
  * @see axionia/_AUDIT/PROMPT-IMAGE-BANK-AUDIT-AUTOPILOT-2026.md §2.6 + §6
  */
 
+import { sansDateDeCreation } from "@/lib/identite-sans-date-creation";
 import type { ImageAsset, ImageAssetTranslation } from "../../../../prisma/generated/client";
 import { buildImageObjectJsonLd, proprietesLicence, type SourceLicence } from "./image-seo.service";
 import { versionedImageUrl } from "../utils/paths";
-import { cleanImageTitle } from "../utils/title";
+import { titreAffiche } from "../utils/titre-affiche";
+import { FOUNDER_PERSON_ID } from "@/lib/brand";
 import { buildSpeakableSpecification } from "@/lib/seo/speakable-universal";
 import { BRAND } from "@/lib/brand";
+import { isEnLocaleDisabled } from "@/lib/i18n/en-to-fr-redirect";
 import { BRAND_LOGO, ORGANIZATION_SAME_AS } from "@/lib/seo";
 import { DESCRIPTION_ENTITE_EN, DESCRIPTION_ENTITE_FR } from "@/content/journee-ia-commun";
 
@@ -42,6 +45,11 @@ export type ImageDetailGraphArgs = {
   locale: "fr" | "en";
   cdnUrl: string;
   pageUrl: string;
+  /**
+   * Adresse canonique si elle diffère de `pageUrl` (image jumelle) : portée par les `url`. Les `@id`
+   * restent ceux de CETTE page : un même `@id` ne doit pas porter deux noms ni deux fichiers.
+   */
+  canonicalUrl?: string;
   breadcrumb: { name: string; url: string }[];
   // Wikidata Q-id (optionnel, cf. inputs-will-required B7)
   wikidataQid?: string;
@@ -49,6 +57,10 @@ export type ImageDetailGraphArgs = {
 
 export type HubImage = Pick<ImageAsset, "id" | "slug" | "filePath" | "width" | "height"> &
   Partial<Omit<SourceLicence, "id">> & {
+    /** Titre affiché de l'image (`name`) ; absent = `name` omis, jamais écrit vide. */
+    title?: string | null;
+    /** Vignette (`thumbnailUrl`) ; absente pour les anciennes images : alors omise. */
+    thumbnailPath?: string | null;
     fileHash?: string | null;
     updatedAt?: Date | null;
   };
@@ -95,7 +107,7 @@ function buildOrganization(args: { wikidataQid?: string; inLanguage: string }): 
     sameAs,
     // Aligné sur le nœud `#organization` du layout (`seo.ts`) : même `@id`, donc
     // mêmes faits (audit SEO 2026-11-11). Avant : 2024 ici, 2026 là-bas.
-    foundingDate: "2026",
+    ...(sansDateDeCreation() ? {} : { foundingDate: "2026" }),
     contactPoint: {
       "@type": "ContactPoint",
       contactType: "customer service",
@@ -128,7 +140,9 @@ function buildWebSite(args: { inLanguage: string }): SchemaOrgNode {
     name: SITE_NAME,
     url: SITE_URL,
     publisher: { "@id": ORG_ID },
-    inLanguage: ["fr-FR", "en-US"],
+    // Seules les langues réellement servies : tant que l'anglais est coupé (301 → FR),
+    // `en-US` ne figure pas (même interrupteur que les hreflang).
+    inLanguage: isEnLocaleDisabled() ? ["fr-FR"] : ["fr-FR", "en-US"],
     potentialAction: {
       "@type": "SearchAction",
       target: {
@@ -142,6 +156,7 @@ function buildWebSite(args: { inLanguage: string }): SchemaOrgNode {
 
 function buildWebPage(args: {
   pageUrl: string;
+  canonicalUrl: string;
   pageName: string;
   pageDescription: string;
   inLanguage: string;
@@ -153,7 +168,7 @@ function buildWebPage(args: {
   return {
     "@type": "WebPage",
     "@id": `${args.pageUrl}#webpage`,
-    url: args.pageUrl,
+    url: args.canonicalUrl,
     name: args.pageName,
     description: args.pageDescription,
     isPartOf: { "@id": WEBSITE_ID },
@@ -165,10 +180,11 @@ function buildWebPage(args: {
     // (`/#organization`) → consolide le graphe et la confiance (qui publie ?).
     author: { "@id": ORG_ID },
     publisher: { "@id": ORG_ID },
-    // Speakable au niveau WebPage (cible privilégiée de Google pour la voix /
-    // AEO) — selectors alignés sur le DOM réel de la page détail.
+    // Speakable au niveau WebPage (`speakable` n'existe pas sur ImageObject) :
+    // chaque sélecteur vise un élément réellement rendu par la fiche 2027
+    // (`h1`, `[data-en-bref]` = « En bref », `figcaption`). Un test le vérifie.
     speakable: buildSpeakableSpecification({
-      selectors: ["h1", "figcaption", ".image-description", ".image-about"],
+      selectors: ["h1", "[data-en-bref]", "figcaption"],
     }),
     ...(args.datePublished ? { datePublished: args.datePublished.toISOString() } : {}),
     ...(args.dateModified ? { dateModified: args.dateModified.toISOString() } : {}),
@@ -232,12 +248,14 @@ export function buildImageDetailGraph(args: ImageDetailGraphArgs): {
 } {
   const inLanguage = args.locale === "fr" ? "fr-FR" : "en-US";
 
+  const canonicalUrl = args.canonicalUrl ?? args.pageUrl;
   const imageObject = buildImageObjectJsonLd({
     image: args.image,
     translation: args.translation,
     locale: args.locale,
     cdnUrl: args.cdnUrl,
     pageUrl: args.pageUrl,
+    ...(args.canonicalUrl ? { canonicalUrl: args.canonicalUrl } : {}),
   });
 
   // Un @id = un seul sens : le nœud Organization du graphe porte le nom ;
@@ -256,7 +274,11 @@ export function buildImageDetailGraph(args: ImageDetailGraphArgs): {
     buildWebSite({ inLanguage }),
     buildWebPage({
       pageUrl: args.pageUrl,
-      pageName: cleanImageTitle(args.translation.metaTitle ?? args.translation.title ?? ""),
+      canonicalUrl,
+      pageName: titreAffiche(
+        args.translation.metaTitle ?? args.translation.title ?? "",
+        args.image,
+      ),
       pageDescription: args.translation.metaDescription ?? args.translation.caption ?? "",
       inLanguage,
       imageId: `${args.pageUrl}#image`,
@@ -286,6 +308,35 @@ export function buildImageDetailGraph(args: ImageDetailGraphArgs): {
   };
 }
 
+/** Créateur d'une image de la liste : identique à celui de sa fiche (Person du fondateur ou référence à l'Organization). */
+function createurDeListe(img: HubImage): unknown {
+  const { creator } = proprietesLicence({
+    image: {
+      id: img.id,
+      copyrightHolder: img.copyrightHolder ?? null,
+      licenseType: img.licenseType ?? null,
+      licenseUrl: img.licenseUrl ?? null,
+      publishedAt: img.publishedAt ?? null,
+      updatedAt: img.updatedAt ?? null,
+      createdAt: img.createdAt ?? img.publishedAt ?? img.updatedAt ?? new Date(0),
+      slug: img.slug,
+      slugCanonique: img.slugCanonique ?? null,
+      module: img.module ?? null,
+    },
+    locale: "fr",
+    pageUrl: "",
+    organizationId: ORG_ID,
+  }) as { creator: Record<string, unknown> };
+  return creator["@id"] === FOUNDER_PERSON_ID ? creator : { "@id": ORG_ID };
+}
+
+/** Adresse réelle de la page de service de chaque module (`src/i18n/routing.ts`). */
+const PAGE_SERVICE: Record<"audits" | "implementations" | "interventions", string> = {
+  audits: "audit",
+  implementations: "implementation",
+  interventions: "interventions",
+};
+
 /**
  * Page hub `/[locale]/galerie/{module}/` — @graph CollectionPage + ItemList.
  */
@@ -313,10 +364,14 @@ export function buildGalleryHubGraph(args: GalleryHubGraphArgs): {
           "@type": "ImageObject",
           "@id": id,
           url,
+          ...(img.title?.trim() ? { name: titreAffiche(img.title, img) } : {}),
           // P0 2026-06-14 — l'ancien `/image-bank/{id}/image-md.webp` renvoyait 404.
           // G0 2026-11-29 — `filePath` est la SEULE source de vérité du fichier servi
           // (même URL que le détail et le sitemap). D3 — `?v=<empreinte>` comme eux.
           contentUrl: versionedImageUrl(SITE_URL, img.filePath, img),
+          ...(img.thumbnailPath
+            ? { thumbnailUrl: versionedImageUrl(SITE_URL, img.thumbnailPath, img) }
+            : {}),
           width: img.width,
           height: img.height,
           // Crédit et licence à chaque usage de l'image, calculés par la MÊME
@@ -338,9 +393,9 @@ export function buildGalleryHubGraph(args: GalleryHubGraphArgs): {
             pageUrl: url,
             organizationId: ORG_ID,
           }),
-          // Un @id = un seul sens : le nœud Organization du graphe porte le nom ;
-          // le créateur n'en est ici que la référence, comme sur la fiche.
-          creator: { "@id": ORG_ID },
+          // Même créateur que la fiche (même @id). Organization : simple référence au nœud du
+          // graphe ; photo du fondateur : la Person, telle que la fiche la décrit.
+          creator: createurDeListe(img),
         },
       };
     });
@@ -366,8 +421,8 @@ export function buildGalleryHubGraph(args: GalleryHubGraphArgs): {
   const pageDescription =
     args.pageDescription ??
     (args.locale === "fr"
-      ? `Banque d'images ${moduleLabel} d'Axion-IA.com — ${args.totalImages} images sous licence CC BY 4.0.`
-      : `${moduleLabel} image bank by Axion-IA.com — ${args.totalImages} CC BY 4.0 licensed images.`);
+      ? `Banque d'images ${moduleLabel} d'Axion-IA.com — ${args.totalImages} images, sous licence CC BY 4.0 hors logos, images réservées et images faites par IA.`
+      : `${moduleLabel} image bank by Axion-IA.com — ${args.totalImages} images, CC BY 4.0 except logos, reserved-rights and AI-made images.`);
 
   const sections = args.sections ?? [{ name: pageName, url: args.pageUrl, images: args.images }];
   const listes = sections.map((section, i) => {
@@ -404,7 +459,7 @@ export function buildGalleryHubGraph(args: GalleryHubGraphArgs): {
         about: args.hubModule
           ? {
               "@type": "Service",
-              "@id": `${SITE_URL}/${args.locale}/${args.hubModule}#service`,
+              "@id": `${SITE_URL}/${args.locale}/${PAGE_SERVICE[args.hubModule]}#service`,
               name: moduleLabel,
               provider: { "@id": ORG_ID },
             }

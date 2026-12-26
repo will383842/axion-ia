@@ -93,16 +93,17 @@ describe("offre.ts — les faits de la source", () => {
 });
 
 describe("offre.ts — les premiers consommateurs rendent EXACTEMENT le même texte", () => {
-  it("promesse du Diagnostic IA (réservation)", () => {
+  it("promesse du premier échange (réservation, sans durée)", () => {
     expect(TYPES_RESERVABLES.diagnostic.promesse).toBe(
-      "Diagnostic IA, 45 minutes, gratuit, en visio ou par téléphone, sans engagement",
+      "Gratuit, en visio ou par téléphone, sans engagement",
     );
   });
 
   it("règles fixes du chatbot", () => {
     expect(REGLES_FIXES).toContain(
-      "L'orientation par défaut est le Diagnostic IA de 45 minutes, sans engagement (un seul rendez-vous gratuit) ; cette durée est un fait que vous pouvez citer.",
+      "L'orientation par défaut est un échange, en visio ou par téléphone, gratuit, sans engagement ; ne donnez aucune durée.",
     );
+    expect(REGLES_FIXES).not.toMatch(/Diagnostic IA|45 minutes/);
   });
 });
 

@@ -1,0 +1,112 @@
+{
+  "id": "AO-13",
+  "requete_principale": "rentabilité des appels d'offres",
+  "titre_question": "Comment suivre la rentabilité des appels d'offres avec l'IA ?",
+  "meta_description": "Suivre la rentabilité des appels d'offres avec l'IA : temps passé, résultat et marge de chaque réponse. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut aider à suivre la rentabilité des appels d'offres en réunissant, réponse par réponse, les heures passées, le résultat et la marge connue. Axion-IA.com met en place ce tableau avec les TPE et les PME ; la direction le lit et choisit les priorités.",
+  "definition": "La rentabilité des appels d'offres rapproche ce que coûtent les réponses, surtout en heures de préparation, de ce que rapportent les marchés obtenus.",
+  "intertitres": {
+    "gain": "Voir où part l'effort de réponse",
+    "demonstration": "Quatre réponses, dont une encore en attente",
+    "situation": "Des impressions à la place des chiffres",
+    "moyen": "Une ligne par réponse, complétée au fil",
+    "conditions": "Les chiffres qui trompent",
+    "validation": "Qui arbitre les prochaines réponses ?",
+    "questions": "Vos questions sur le bilan des réponses"
+  },
+  "forme": "chiffres",
+  "role_ia": "L'IA rassemble les heures notées et les résultats, calcule le coût du temps de chaque réponse et signale les informations manquantes.",
+  "demonstration": {
+    "entree": [
+      "Coût retenu pour une heure de préparation : 45 € (fictif).",
+      "Mairie, acheteur public : 30 h, marché obtenu, marge suivie 6 000 € HT.",
+      "Collège, acheteur public : 24 h, marché perdu.",
+      "Promoteur, acheteur privé : 12 h, marché obtenu, marge suivie 3 600 € HT.",
+      "Syndic, acheteur privé : 8 h, réponse attendue."
+    ],
+    "traitement": [
+      "Coût du temps = heures notées × 45 €.",
+      "La marge n'est inscrite que pour un marché obtenu et suivi."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : bilan de quatre réponses à des marchés",
+      "colonnes": ["Réponse", "Heures", "Coût du temps", "Résultat", "Marge HT"],
+      "lignes": [
+        ["Mairie (public)", "30 h", "1 350 €", "Obtenu", "6 000 €"],
+        ["Collège (public)", "24 h", "1 080 €", "Perdu", "Aucune"],
+        ["Promoteur (privé)", "12 h", "540 €", "Obtenu", "3 600 €"],
+        ["Syndic (privé)", "8 h", "360 €", "En attente", "Pas encore connue"]
+      ]
+    },
+    "lecture": "Les quatre réponses ont demandé 74 heures, soit 3 330 € de travail, face à 9 600 € HT de marge suivie. Le public prend 54 heures pour un marché obtenu sur deux."
+  },
+  "prerequis": [
+    "Une estimation des heures notée pour chaque réponse remise.",
+    "Un coût horaire interne choisi par la direction.",
+    "Une marge lisible sur les chantiers ou prestations obtenus."
+  ],
+  "limites": [
+    "Quelques réponses ne suffisent pas pour conclure qu'un type de marché ne vaut jamais la peine.",
+    "Des heures notées de mémoire, plusieurs semaines après, faussent le coût et donc la comparaison.",
+    "La marge inscrite reste provisoire tant que le chantier ou la prestation n'est pas terminé."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment estimer les heures d'une réponse sans chronomètre ?",
+      "reponse": "Les heures d'une réponse peuvent être estimées en fin de préparation, par chaque personne qui y a travaillé. Une valeur arrondie suffit : lecture du dossier, visite, chiffrage et rédaction. L'important est de la noter pendant que le souvenir est frais, avec la même règle pour tous les marchés."
+    },
+    {
+      "question": "Que faire des réponses dont le résultat reste inconnu ?",
+      "reponse": "Une réponse sans résultat connu reste affichée en attente, avec ses heures déjà comptées. Elle n'est classée ni parmi les marchés obtenus ni parmi les perdus. Ajoutez une date à laquelle reprendre contact ou vérifier l'issue, pour que la ligne ne reste pas ouverte par habitude."
+    },
+    {
+      "question": "Peut-on comparer acheteurs publics et acheteurs privés ?",
+      "reponse": "Oui, les acheteurs publics et privés peuvent être comparés dès que chaque ligne porte son type. Le tableau montre alors les heures passées et les marchés obtenus pour chacun. Regardez aussi la taille des marchés, car une petite consultation et un gros chantier ne demandent pas le même travail."
+    },
+    {
+      "question": "Faut-il reprendre les réponses des années passées ?",
+      "reponse": "Non, les réponses passées aux marchés ne sont pas indispensables pour commencer le suivi. Vous pouvez suivre les nouvelles consultations, puis reprendre quelques anciennes si leurs heures sont connues. Des temps reconstitués au hasard brouilleraient la lecture : mieux vaut un historique court et fiable qu'un long tableau rempli de suppositions."
+    },
+    {
+      "question": "Le tableau dit-il à quels marchés répondre ?",
+      "reponse": "Non, le tableau ne dit pas à quels marchés répondre. Il montre ce que des réponses comparables ont demandé et ce qu'elles ont donné. La direction ajoute ce qu'il ne voit pas : la charge de l'équipe, l'intérêt d'un nouveau client et la concurrence attendue."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Bilan fictif de quatre réponses à des marchés ; la ligne perdue du collège est mise en couleur.",
+    "legende": "Données fictives : une réponse perdue reste visible dans le bilan.",
+    "lignes": [
+      ["Mairie", "Obtenu"],
+      ["Collège", "Perdu"],
+      ["Promoteur", "Obtenu"],
+      ["Syndic", "En attente"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Le coût et l'issue de chaque réponse à un marché",
+    "resume_court": "Temps passé, résultat et marge connue de chaque réponse sont réunis dans un seul tableau, lu chaque mois par la direction.",
+    "ligne_des_comptes": "Chiffre d'affaires et charges de personnel",
+    "ce_que_ca_change": "Vous voyez combien d'heures demande chaque type de marché et ce qu'il donne. La discussion sur les prochaines réponses part de lignes notées, plutôt que des souvenirs de chacun.",
+    "situation_depart": "Votre bureau répond à des consultations toute l'année. Une personne pense que les écoles rapportent, une autre que les mairies prennent trop de soirées. Personne n'a noté les heures passées, et le dernier échec est déjà oublié.",
+    "moyen": "Une ligne est ouverte pour chaque consultation, avec son type d'acheteur. L'équipe y note ses heures, puis l'issue quand elle arrive. La marge des marchés obtenus vient de votre suivi de chantier ou de votre comptabilité, quand elle y figure.",
+    "etapes": [
+      "Vous choisissez les informations suivies",
+      "Le tableau est préparé avec vous",
+      "L'équipe note heures et issue",
+      "La direction lit le bilan chaque mois"
+    ],
+    "validation_humaine": "La direction relit le tableau chaque mois et choisit les marchés à viser.",
+    "formation_associee": "Votre équipe apprend à noter ses heures et à lire les résultats par type de marché."
+  },
+  "a_verifier_droit": null
+}

@@ -12,6 +12,7 @@ vi.mock("@/lib/prisma", () => ({ prisma: { imageAsset: { findMany } } }));
 
 import { IMAGES_MASQUEES, imageEstMasquee } from "@/content/galerie/images-masquees";
 import { RENOMMAGES_SLUG } from "@/lib/galerie/redirections-g9-3";
+import { SANS_IMAGES_MASQUEES } from "@/lib/galerie/sans-masquees";
 import { isGalleryPageIndexable } from "@/server/image-bank/indexabilite";
 
 const LONG = "x".repeat(100);
@@ -22,6 +23,7 @@ const MOTIFS = [
   "image-coupee",
   "fausse-equipe",
   "hors-charte",
+  "chiffres-sans-source",
 ];
 
 describe("liste des images masquées", () => {
@@ -86,18 +88,67 @@ describe("fiche galerie de Grenoble", () => {
   });
 });
 
-describe("images chiffrées (décision du propriétaire)", () => {
-  it("aucune entrée ne porte le motif retiré chiffres-sans-source", () => {
-    for (const i of IMAGES_MASQUEES) expect(i.motif as string).not.toBe("chiffres-sans-source");
+// Décision du propriétaire du 23/12/2026 : un pourcentage sans source cache la fiche.
+const POURCENTAGES_SANS_SOURCE = [
+  "axion-ia-automatisation-ia-avant-apres-tableau-bord-45-pourcent-photo-carre",
+  "axion-ia-automatisation-ia-performance-86-pourcent-gain-temps-couts-carre",
+  "axion-ia-cas-concret-leads-reponse-4-minutes-conversion-carre",
+  "axion-ia-cas-concret-emails-inbox-zero-tri-automatique-priorites-ia-carre",
+  "axion-ia-cas-concret-emails-80-pourcent-traites-auto-carre",
+  "axion-ia-cas-concret-facturation-automatique-zero-saisie-manuelle-carre",
+  "axion-ia-cas-concret-impayes-relance-clients-automatique-argent-recupere-carre",
+  "axion-ia-cas-concret-appel-offres-2h-au-lieu-2-semaines-carre",
+  "axion-ia-cas-concret-pipeline-commercial-leads-qualifies-crm-ia-carre",
+  "axion-ia-cas-concret-80-pourcent-flux-sans-intervention-carre",
+  "axion-ia-cas-concret-support-client-reponses-automatiques-ia-carre",
+  "axion-ia-crm-boutique-12-clients-absents-34-pourcent-retour-relance-carre",
+  "axion-ia-dirigeant-1to1-ouvrir-ralentit-entreprise-12h-semaine-photo-banniere",
+  "axion-ia-equipe-experts-ia-accompagnement-360-transformation-digitale-carre",
+  "axion-ia-formation-equipe-ia-40-pourcent-productivite-100-mesure-carre",
+  "axion-ia-gain-productivite-45-pourcent-bureau-implementation-ia-banniere",
+  "axion-ia-graphique-performance-ia-kpi-20-60-pourcent-dataviz",
+  "axion-ia-onboarding-rh-j-5-j90-90-pourcent-automatise-collaborateur-banniere",
+  "axion-ia-paris-consultante-tour-eiffel-performance-28-pourcent-banniere",
+  "axion-ia-paris-ia-reussite-entreprise-sacre-coeur-banniere",
+  "axion-ia-personnalisation-temps-reel-2847-visiteurs-experience-unique-ia-banniere",
+  "axion-ia-photo-celebration-formation-ia-reussie-equipe-satisfaite",
+  "axion-ia-photo-formateur-ia-presentation-tableau-equipe-entreprise",
+  "axion-ia-proposition-globe-4-services-formations-audit-implementations-carre",
+  // visible depuis que le fichier montre le visuel entier (#4555)
+  "axion-ia-recrutement-ia-8-semaines-a-3-semaines-80-pourcent-automatise-banniere",
+];
+const VEILLE_MARCHES = "axion-ia-veille-marches-publics-47000-sources-opportunites-ia-banniere";
+const CACHEES_LE_23_12 = [...POURCENTAGES_SANS_SOURCE, VEILLE_MARCHES];
+
+describe("pourcentages sans source (décision du 23/12/2026)", () => {
+  it("les 25 slugs (21 fiches et 4 anciens noms) sont cachés avec ce motif, et eux seuls", () => {
+    expect(new Set(POURCENTAGES_SANS_SOURCE).size).toBe(25);
+    const avecMotif = IMAGES_MASQUEES.filter((i) => i.motif === "chiffres-sans-source");
+    expect(avecMotif.map((i) => i.slug).sort()).toEqual([...POURCENTAGES_SANS_SOURCE].sort());
   });
-  it("une image qui n'a que des chiffres reste indexable", () => {
-    for (const s of [
-      "axion-ia-automatisation-ia-performance-86-pourcent-gain-temps-couts-carre",
-      "axion-ia-cas-concret-emails-80-pourcent-traites-auto-carre",
-      "axion-ia-cas-concret-appel-offres-2h-au-lieu-2-semaines-carre",
-    ])
-      expect(imageEstMasquee(s), s).toBe(false);
+
+  it("la veille des marchés publics est cachée (acheteurs réels cités)", () => {
+    expect(IMAGES_MASQUEES.find((i) => i.slug === VEILLE_MARCHES)?.motif).toBe("fausse-equipe");
   });
+
+  it("aucune de ces fiches n'est indexable", () => {
+    for (const slug of CACHEES_LE_23_12)
+      expect(isGalleryPageIndexable("fr", { slug, description: LONG }, HORS_VILLE), slug).toBe(
+        false,
+      );
+  });
+
+  it("le hub (et llms.txt) les écarte par le filtre des images masquées", () => {
+    const filtre = JSON.stringify(SANS_IMAGES_MASQUEES);
+    for (const slug of CACHEES_LE_23_12) expect(filtre, slug).toContain(`"${slug}"`);
+  });
+
+  it("« 100 % de vos clients relancés » reste affichée", () => {
+    expect(
+      imageEstMasquee("axion-ia-relance-clients-zero-manuel-100-pourcent-automatique-carre"),
+    ).toBe(false);
+  });
+
   it("chiffres + logos de tiers : reste masquée (marque-tiers)", () => {
     for (const s of [
       "axion-ia-cas-concret-contenu-1-idee-5-posts-carre",
@@ -148,6 +199,14 @@ describe("images-fr.xml", () => {
     ],
   });
 
+  it("n'annonce aucune des fiches cachées le 23/12", async () => {
+    findMany.mockResolvedValue([...CACHEES_LE_23_12.map(ligne), ligne("image-saine")]);
+    const { GET } = await import("@/app/sitemaps/images-fr.xml/route");
+    const xml = await (await GET()).text();
+    for (const slug of CACHEES_LE_23_12) expect(xml, slug).not.toContain(`/galerie/${slug}`);
+    expect(xml).toContain("/galerie/image-saine");
+  });
+
   it("n'annonce pas une image masquée, annonce les autres", async () => {
     findMany.mockResolvedValue([ligne(IMAGES_MASQUEES[0]!.slug), ligne("image-saine")]);
     const { GET } = await import("@/app/sitemaps/images-fr.xml/route");
@@ -157,7 +216,7 @@ describe("images-fr.xml", () => {
   });
 });
 
-describe("G9-11 : 26 images ajoutées encore masquées (BILAN-235, §4.1)", () => {
+describe("G9-11 : images ajoutées encore masquées (BILAN-235, §4.1)", () => {
   const AJOUTEES = [
     "axion-ia-audit-ia-votre-avance-concurrents-benchmark-carre",
     "axion-ia-cas-concret-classement-automatique-documents-carre",
@@ -167,23 +226,7 @@ describe("G9-11 : 26 images ajoutées encore masquées (BILAN-235, §4.1)", () =
     "axion-ia-formation-ia-benefices-premier-jour-formateur-photo-carre",
     "axion-ia-graphique-adoption-ia-72-pourcent-2024-mckinsey-dataviz",
     "axion-ia-graphique-ia-imperatif-performance-fosse-concurrentiel-dataviz",
-    "axion-ia-hero-ville-lille-consultant-ia-formation-pme",
-    "axion-ia-hero-ville-lyon-consultant-ia-formation-pme",
-    "axion-ia-hero-ville-marseille-consultant-ia-formation-pme",
-    "axion-ia-hero-ville-montpellier-consultant-ia-formation-pme",
-    "axion-ia-hero-ville-nantes-consultant-ia-formation-pme",
-    "axion-ia-hero-ville-nice-consultant-ia-formation-pme",
-    "axion-ia-hero-ville-paris-consultant-ia-formation-pme",
-    "axion-ia-hero-ville-reims-consultant-ia-formation-pme",
-    "axion-ia-hero-ville-rennes-consultant-ia-formation-pme",
-    "axion-ia-hero-ville-romans-sur-isere-consultant-ia-pme",
-    "axion-ia-hero-ville-saint-etienne-consultant-ia-formation-pme",
-    "axion-ia-hero-ville-saint-marcellin-consultant-ia-pme",
-    "axion-ia-hero-ville-strasbourg-consultant-ia-formation-pme",
-    "axion-ia-hero-ville-toulon-consultant-ia-formation-pme",
-    "axion-ia-hero-ville-villeurbanne-consultant-ia-formation-pme",
     "axion-ia-marches-publics-score-opportunites-dossier-prepare-ia-banniere",
-    "axion-ia-methode-intervention-sur-mesure-objectifs-mesurables-banniere",
     "axion-ia-photo-atelier-ia-groupe-collaborateurs-ordinateurs-ecrans",
   ];
   const EXCLUES = [
@@ -197,9 +240,18 @@ describe("G9-11 : 26 images ajoutées encore masquées (BILAN-235, §4.1)", () =
     "axion-ia-5-heures-saisie-supprimees-gain-temps-entreprise-ia-banniere",
   ];
 
-  it("26 slugs distincts, tous masqués, aucun motif hors liste", () => {
-    expect(new Set(AJOUTEES).size).toBe(26);
+  it("10 slugs distincts, tous masqués, aucun motif hors liste", () => {
+    expect(new Set(AJOUTEES).size).toBe(10);
     for (const s of AJOUTEES) expect(imageEstMasquee(s), s).toBe(true);
+  });
+
+  it("les deux bannières au visuel redevenu entier sont visibles", () => {
+    for (const s of [
+      "axion-ia-catalogue-services-ia-b2b-consulting-formation-france-banniere",
+      "axion-ia-methode-intervention-sur-mesure-objectifs-mesurables-banniere",
+    ]) {
+      expect(imageEstMasquee(s), s).toBe(false);
+    }
   });
 
   it("les cas douteux, modérés et « chiffres seuls » ne sont pas masqués", () => {
@@ -231,7 +283,7 @@ describe("lot 1b : images hors charte", () => {
   });
 });
 
-describe("remise en ligne du 22/12/2026 : 23 images (décision du propriétaire)", () => {
+describe("remise en ligne du 22/12/2026 : 20 des 23 images (3 recachées le 23/12)", () => {
   const REMISES = [
     "axion-ia-gestion-stocks-boucherie-zero-rupture-zero-surstock-ia-carre",
     "axion-ia-cas-concret-traitement-reclamations-clients-ia-rapid-resolution-carre",
@@ -246,13 +298,10 @@ describe("remise en ligne du 22/12/2026 : 23 images (décision du propriétaire)
     "axion-ia-dispatch-interventions-carte-technicien-bon-endroit-ia-banniere",
     "axion-ia-generation-contenu-6-formats-4-minutes-brief-ia-infographie",
     "axion-ia-gestion-factures-comptabilite-capture-extraction-validation-ia-banniere",
-    "axion-ia-personnalisation-temps-reel-2847-visiteurs-experience-unique-ia-banniere",
     "axion-ia-pipeline-lead-ia-zero-intervention-humaine-7-etapes-banniere",
-    "axion-ia-recrutement-ia-8-semaines-a-3-semaines-80-pourcent-automatise-banniere",
     "axion-ia-tableau-bord-boucherie-zero-invendu-zero-rupture-zero-calcul-carre",
     "axion-ia-tampon-validation-encre-terracotta-automatisation-documents-banniere",
     "axion-ia-veille-concurrentielle-847-sources-12-signaux-ia-banniere",
-    "axion-ia-veille-marches-publics-47000-sources-opportunites-ia-banniere",
     "axion-ia-reduction-dechets-viande-300-a-47-euros-reassort-ia-carre",
     "axion-ia-relance-clients-nuit-virement-3200-euros-ia-carre",
     "axion-ia-reporting-executif-ca-1248000-euros-marge-leads-ia-banniere",
@@ -266,8 +315,8 @@ describe("remise en ligne du 22/12/2026 : 23 images (décision du propriétaire)
     .slice(1)
     .map((l) => l.split(",")[0]!);
 
-  it("23 slugs distincts, aucun masqué, tous indexables", () => {
-    expect(new Set(REMISES).size).toBe(23);
+  it("20 slugs distincts, aucun masqué, tous indexables", () => {
+    expect(new Set(REMISES).size).toBe(20);
     for (const slug of REMISES) {
       expect(imageEstMasquee(slug), slug).toBe(false);
       expect(isGalleryPageIndexable("fr", { slug, description: LONG }, HORS_VILLE), slug).toBe(
@@ -287,5 +336,43 @@ describe("remise en ligne du 22/12/2026 : 23 images (décision du propriétaire)
 
   it("les lignes sorties de l'inventaire hors charte ne sont plus masquées", () => {
     for (const slug of CSV_REMISES) expect(imageEstMasquee(slug), slug).toBe(false);
+  });
+});
+
+describe("18 villes remises en ligne : leur nouveau visuel ne porte plus « 100 % gagnant »", () => {
+  const VILLES = [
+    "bordeaux",
+    "cannes",
+    "le-havre",
+    "lille",
+    "lyon",
+    "marseille",
+    "montpellier",
+    "nantes",
+    "nice",
+    "paris",
+    "reims",
+    "rennes",
+    "romans-sur-isere",
+    "saint-etienne",
+    "saint-marcellin",
+    "strasbourg",
+    "toulon",
+    "villeurbanne",
+  ].map((v) =>
+    ["romans-sur-isere", "saint-marcellin"].includes(v)
+      ? `axion-ia-hero-ville-${v}-consultant-ia-pme`
+      : `axion-ia-hero-ville-${v}-consultant-ia-formation-pme`,
+  );
+
+  it("18 slugs du dépôt, aucun masqué, tous indexables", () => {
+    expect(new Set(VILLES).size).toBe(18);
+    for (const slug of VILLES) {
+      expect(existsSync(path.join("public/images", `${slug}.webp`)), slug).toBe(true);
+      expect(imageEstMasquee(slug), slug).toBe(false);
+      expect(isGalleryPageIndexable("fr", { slug, description: LONG }, HORS_VILLE), slug).toBe(
+        true,
+      );
+    }
   });
 });

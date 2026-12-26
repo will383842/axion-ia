@@ -1,0 +1,108 @@
+{
+  "id": "NV-07",
+  "requete_principale": "facturer le temps de lancement",
+  "titre_question": "Comment facturer le temps de lancement avec l'IA ?",
+  "meta_description": "Comment facturer le temps de lancement avec l'IA : temps dictés, reste par client et forfait à décider. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut aider à facturer le temps de lancement : elle réunit les temps dictés à l'atelier et montre ce qui reste par client. Axion-IA.com met en place ce suivi avec les TPE et les PME ; vous décidez du forfait, du minimum et de leur annonce.",
+  "definition": "Le temps de lancement regroupe les heures passées avant la série : mettre le gabarit au point, régler les machines, réaliser le prototype et répondre au client.",
+  "intertitres": {
+    "gain": "Voir ce que coûte une petite commande",
+    "demonstration": "Trois commandes comparées, lancement compris",
+    "situation": "Le devis à la pièce oublie des heures",
+    "moyen": "Du temps dicté au devis suivant",
+    "conditions": "Quand le calcul reste trop fragile",
+    "validation": "Qui fixe le forfait et le minimum ?",
+    "questions": "Vos questions sur les petites séries"
+  },
+  "forme": "chiffres",
+  "role_ia": "L'IA transcrit les temps dictés, les rattache à chaque commande, calcule ce qui reste par client et signale les saisies à compléter.",
+  "demonstration": {
+    "entree": [
+      "Coût retenu pour une heure d'atelier : 30 €.",
+      "Atelier Lune : 30 pièces à 18 € HT, matière 180 € HT, fabrication 6 h, lancement 7 h.",
+      "Marque Brume : 40 pièces à 20 € HT, matière 280 € HT, fabrication 9 h, lancement 5 h.",
+      "Maison Cèdre : 300 pièces à 14 € HT, matière 1 500 € HT, fabrication 60 h, lancement 6 h."
+    ],
+    "traitement": [
+      "Reste = ventes HT − matière HT − (heures de fabrication et de lancement × 30 €).",
+      "Un reste négatif est mis en évidence."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : ce qui reste sur trois commandes",
+      "colonnes": ["Client", "Ventes HT", "Matière HT", "Heures", "Reste"],
+      "lignes": [
+        ["Atelier Lune", "540 €", "180 €", "13 h", "−30 €"],
+        ["Marque Brume", "800 €", "280 €", "14 h", "100 €"],
+        ["Maison Cèdre", "4 200 €", "1 500 €", "66 h", "720 €"]
+      ]
+    },
+    "lecture": "Sans le lancement, la commande d'Atelier Lune semblait laisser 180 € ; avec lui, il manque 30 €. Vous pouvez étudier un forfait de lancement ou un minimum de commande."
+  },
+  "prerequis": [
+    "Un moyen simple de dicter les temps à chaque étape.",
+    "Les ventes et la matière retrouvables pour chaque commande.",
+    "Un coût horaire d'atelier que vous acceptez comme base."
+  ],
+  "limites": [
+    "Si l'atelier oublie de dicter un réglage, la commande paraît plus rentable qu'elle ne l'est réellement.",
+    "Le reste calculé ne couvre ni le loyer ni les autres frais généraux de votre entreprise.",
+    "Une seule commande ne suffit pas à juger un client qui prévoit de recommander le même modèle."
+  ],
+  "questions_longues": [
+    {
+      "question": "Que faut-il dicter à l'atelier, et à quel moment ?",
+      "reponse": "L'atelier dicte le numéro de commande, l'étape et le temps passé, dès que l'étape se termine. Quelques mots suffisent : gabarit, réglage, prototype ou échanges avec la marque. Commencez par les nouvelles commandes, puis vérifiez avec l'équipe que les mêmes noms d'étapes sont employés par tout le monde."
+    },
+    {
+      "question": "Comment calculer un forfait de lancement ?",
+      "reponse": "Un forfait de lancement peut partir des heures de mise au point relevées sur des commandes comparables, au coût horaire que vous retenez. Vous choisissez ensuite le montant hors taxes à proposer. Distinguez un modèle nouveau d'une commande répétée, car le gabarit et les réglages sont parfois déjà prêts."
+    },
+    {
+      "question": "Les petites marques vont-elles refuser le forfait ?",
+      "reponse": "Certaines petites marques peuvent refuser le forfait de lancement, d'autres accepteront une règle expliquée clairement. Regardez d'abord les commandes dont le reste est faible ou négatif. Vous pouvez essayer la règle sur les nouveaux devis, proposer un minimum de commande, ou garder une exception pour un client que vous souhaitez développer."
+    },
+    {
+      "question": "L'IA peut-elle modifier seule les prix des devis ?",
+      "reponse": "L'IA ne modifie pas seule les prix dans ce fonctionnement : elle présente le temps relevé et ce qui reste par client. Vous fixez vous-même les règles : minimum, forfait ou prix selon la quantité. La trame de devis les reprend ensuite, et chaque offre reste à relire avant envoi."
+    },
+    {
+      "question": "Le calcul du temps de lancement convient-il à un traiteur ?",
+      "reponse": "Le calcul du temps de lancement peut convenir à un traiteur ou une imprimerie quand chaque commande demande une préparation avant la production. Remplacez le gabarit ou le prototype par vos propres étapes, comme un essai de recette ou un réglage de presse. La formule reste lisible : ventes, matière et heures réellement relevées."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Comparaison fictive de trois commandes ; le reste négatif d'Atelier Lune est mis en couleur.",
+    "legende": "Données fictives : une petite commande passe sous zéro.",
+    "lignes": [
+      ["Lune", "−30 €"],
+      ["Brume", "100 €"],
+      ["Cèdre", "720 €"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Voyez ce que coûte le lancement de chaque petite série",
+    "resume_court": "Le temps de lancement est relevé commande par commande, et vous décidez comment le faire entrer dans vos devis.",
+    "ce_que_ca_change": "Vous voyez quelles petites commandes couvrent leur matière et leurs heures, et lesquelles demandent une autre règle de prix avant le prochain devis. Vous gardez la main sur chaque prix.",
+    "situation_depart": "Une jeune marque commande trente sacs. Il faut ajuster le gabarit, régler la machine, coudre un prototype, répondre à vingt messages. Le devis affiche seulement un prix à la pièce, sans ces heures. La dirigeante voit seulement les ventes.",
+    "moyen": "Les temps dictés à l'atelier sont rattachés aux commandes, puis rapprochés des ventes et de la matière. Un tableau par client montre ce qui reste et les informations manquantes. Vous en tirez vos règles de devis. Le calcul reste lisible.",
+    "etapes": [
+      "Vous choisissez les commandes à suivre",
+      "L'atelier dicte chaque temps de lancement",
+      "Vous lisez le reste par client",
+      "Vous fixez et annoncez les règles"
+    ],
+    "validation_humaine": "Vous décidez quels clients sont concernés par les nouvelles règles et comment les annoncer.",
+    "formation_associee": "Votre équipe apprend à dicter les temps de chaque commande."
+  },
+  "a_verifier_droit": null
+}

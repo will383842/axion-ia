@@ -1,0 +1,112 @@
+{
+  "id": "PI-31",
+  "requete_principale": "heures passées par projet",
+  "titre_question": "Comment comparer les heures passées par projet avec l'IA ?",
+  "meta_description": "Comparer les heures passées par projet aux heures vendues avec l'IA, pour préparer les prochains prix. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut réunir les heures passées par projet, saisies et relues par chaque collaborateur, et les comparer aux heures vendues. Axion-IA.com met en place cette saisie avec les agences et cabinets ; la direction s'en sert pour préparer ses prochains prix.",
+  "definition": "Les heures passées par projet sont le temps que l'équipe a noté sur une mission, comparé aux heures prévues dans l'offre vendue au client.",
+  "intertitres": {
+    "gain": "Chiffrer la prochaine offre sur du vécu",
+    "demonstration": "Quatre projets, deux au-delà du prévu",
+    "situation": "Un forfait vendu à l'estime",
+    "moyen": "De la saisie à l'écart",
+    "conditions": "Ce qui rend l'écart trompeur",
+    "validation": "Qui saisit, relit et utilise ?",
+    "questions": "Vos questions sur le temps des projets"
+  },
+  "forme": "chiffres",
+  "role_ia": "L'IA regroupe les saisies par projet, calcule l'écart avec les heures vendues et signale les semaines non renseignées.",
+  "demonstration": {
+    "entree": [
+      "Saisies relues, projets terminés au 8 mars 2027.",
+      "Site vitrine : 40 h vendues, 52 h passées.",
+      "Catalogue : 30 h vendues, 27 h passées.",
+      "Campagne : 60 h vendues, 60 h passées.",
+      "Audit client : 20 h vendues, 29 h passées."
+    ],
+    "traitement": [
+      "Écart = heures passées − heures vendues.",
+      "Écart positif : « Au-delà du prévu » ; sinon « Dans le prévu »."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : heures vendues et passées sur quatre projets",
+      "colonnes": ["Projet", "Vendues", "Passées", "Écart", "État"],
+      "lignes": [
+        ["Site vitrine", "40 h", "52 h", "+12 h", "Au-delà du prévu"],
+        ["Catalogue", "30 h", "27 h", "−3 h", "Dans le prévu"],
+        ["Campagne", "60 h", "60 h", "0 h", "Dans le prévu"],
+        ["Audit", "20 h", "29 h", "+9 h", "Au-delà du prévu"]
+      ]
+    },
+    "lecture": "Le site vitrine et l'audit dépassent leur vente de 12 et 9 heures. Avant une offre semblable, regardez quelles étapes avaient été sous-estimées et ajustez le prix ou le périmètre."
+  },
+  "prerequis": [
+    "Un nombre d'heures vendues inscrit pour chaque projet.",
+    "Une liste courte de projets proposée à la saisie.",
+    "Des collaborateurs qui saisissent et relisent leurs propres heures."
+  ],
+  "limites": [
+    "Des heures saisies de mémoire en fin de mois donnent des écarts peu fiables.",
+    "Une demande ajoutée par le client explique un écart sans erreur de chiffrage initial.",
+    "Quatre projets ne suffisent pas à tirer une règle générale sur vos prix."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment les collaborateurs saisissent-ils leurs heures ?",
+      "reponse": "Chaque collaborateur saisit et relit ses propres heures, sur une liste courte de projets, sans relevé automatique de son activité. Une saisie en fin de journée ou de semaine convient. L'IA peut préparer les lignes à remplir, mais elle n'invente aucune durée à sa place."
+    },
+    {
+      "question": "À quoi servent les totaux par projet ?",
+      "reponse": "Les totaux par projet servent à préparer les prochains prix et à discuter du périmètre des offres. La direction regarde quelles étapes prennent plus de temps que prévu. Ces chiffres ne servent jamais à comparer des personnes : le tableau n'en nomme aucune."
+    },
+    {
+      "question": "Que faire quand un projet dépasse les heures vendues ?",
+      "reponse": "Un projet qui dépasse les heures vendues mérite qu'on cherche l'étape concernée et la raison. Une demande ajoutée, un périmètre flou ou une estimation trop courte mènent à des réponses différentes. Notez la raison avec le projet, pour la relire au moment de la prochaine offre."
+    },
+    {
+      "question": "Faut-il noter aussi le temps interne ?",
+      "reponse": "Le temps interne se note à part, avec des catégories simples comme réunion d'équipe ou prospection. Il ne se rattache à aucune vente et ne se mélange pas aux projets. Gardez peu de catégories, pour que la saisie reste rapide et que les totaux se lisent."
+    },
+    {
+      "question": "Comment traiter une semaine non renseignée ?",
+      "reponse": "Une semaine non renseignée est signalée sur le projet, pour que son total ne soit pas lu comme complet. Un rappel commun peut être envoyé à l'équipe, et chacun complète ses propres lignes. Tant que la saisie manque, évitez de tirer une conclusion sur l'écart."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Comparaison fictive d'heures vendues et passées sur quatre projets ; le site vitrine est mis en couleur.",
+    "legende": "Données fictives : deux projets vont au-delà des heures vendues.",
+    "lignes": [
+      ["Site vitrine", "+12 h"],
+      ["Catalogue", "−3 h"],
+      ["Campagne", "0 h"],
+      ["Audit", "+9 h"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Le temps de chaque projet comparé aux heures vendues",
+    "resume_court": "Chaque collaborateur saisit et relit ses heures ; chaque projet montre l'écart avec les heures vendues, pour préparer les prochains prix.",
+    "ce_que_ca_change": "Vous voyez quels types de projets demandent plus de temps que prévu dans l'offre. Vos prochains prix s'appuient sur des heures notées plutôt que sur une impression.",
+    "ligne_des_comptes": "Chiffre d'affaires et marge",
+    "situation_depart": "Une agence vend un site vitrine au forfait. Les heures sont notées de mémoire, quand elles le sont. Au moment de chiffrer un site semblable, personne ne sait combien le premier avait demandé.",
+    "moyen": "Les saisies relues sont regroupées par projet. Elles sont rapprochées des heures prévues à la vente, et les écarts s'affichent sans nom de personne.",
+    "etapes": [
+      "La direction liste projets et heures vendues",
+      "La saisie et les totaux sont réglés ensemble",
+      "Chaque collaborateur saisit et relit ses heures",
+      "La direction prépare ses prochains prix"
+    ],
+    "validation_humaine": "Chaque collaborateur relit ses heures ; la direction décide de ses prochains prix.",
+    "formation_associee": "Votre équipe apprend à noter son temps et lire un écart."
+  },
+  "a_verifier_droit": null
+}

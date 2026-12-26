@@ -1,0 +1,113 @@
+{
+  "id": "CV-01",
+  "requete_principale": "répondre aux visiteurs du soir",
+  "titre_question": "Comment répondre aux visiteurs du soir avec l'IA ?",
+  "meta_description": "Répondre aux visiteurs du soir avec l'IA : zone, tarifs validés et demandes transmises à l'équipe. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut répondre aux visiteurs du soir sur votre site, à partir des informations que vous avez validées, et noter leurs coordonnées. Axion-IA.com met en place cet assistant avec les TPE et les PME ; toute demande non prévue attend votre équipe.",
+  "definition": "Répondre aux visiteurs du soir consiste à donner, quand l'entreprise est fermée, une information fiable aux personnes qui consultent son site et à recueillir leur demande.",
+  "intertitres": {
+    "gain": "Le matin, des demandes déjà décrites",
+    "demonstration": "Trois questions posées à 21 h 30",
+    "situation": "Une question sans personne pour répondre",
+    "moyen": "De vos informations à la réponse",
+    "conditions": "Quand l'assistant ne suffit pas",
+    "validation": "Qui reprend les demandes le matin ?",
+    "questions": "Vos questions sur l'assistant du site"
+  },
+  "forme": "echange",
+  "role_ia": "L'IA répond seule aux questions prévues, envoie ces réponses au visiteur, recueille ses coordonnées et transmet le reste à l'équipe.",
+  "demonstration": {
+    "entree": [
+      "Mardi 6 octobre, 21 h 30, site d'un chauffagiste fictif.",
+      "Zone validée : Belcourt et ses environs.",
+      "Tarif validé : entretien de chaudière, 120 € TTC.",
+      "Aucun créneau de passage n'est validé.",
+      "La visiteuse laisse son nom, Mme Perrin, et son numéro."
+    ],
+    "traitement": [
+      "Information validée : réponse envoyée aussitôt.",
+      "Information absente : demande transmise à l'équipe."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : trois questions reçues un soir sur le site",
+      "colonnes": ["Question", "Réponse au visiteur", "Suite"],
+      "lignes": [
+        ["Venez-vous à Belcourt ?", "Oui, Belcourt est dans la zone", "Répondu"],
+        ["Prix d'un entretien ?", "120 € TTC pour la chaudière", "Répondu"],
+        [
+          "Pouvez-vous passer demain à 8 h ?",
+          "L'équipe vous confirmera le créneau",
+          "Transmis à l'équipe"
+        ]
+      ]
+    },
+    "lecture": "Deux réponses partent le soir même. Pour le passage, l'assistant ne promet aucune heure : le matin, l'équipe trouve le nom, le numéro et la demande de Mme Perrin."
+  },
+  "prerequis": [
+    "Vos zones, services, horaires et tarifs écrits et à jour.",
+    "La liste des sujets réservés à une personne de l'équipe.",
+    "Une personne désignée pour lire les demandes chaque matin."
+  ],
+  "limites": [
+    "Un tarif changé mais non corrigé dans les informations sera répété tel quel à tous les visiteurs.",
+    "Une panne urgente ne doit pas attendre le matin : indiquez clairement sur le site qui appeler.",
+    "Si personne ne reprend les demandes reçues, le visiteur reste sans suite malgré une première réponse."
+  ],
+  "questions_longues": [
+    {
+      "question": "Que répond l'assistant à une question imprévue ?",
+      "reponse": "À une question imprévue, l'assistant répond qu'une personne de l'équipe reviendra vers le visiteur. Il demande un nom et un moyen de contact, puis transmet la question telle qu'elle a été posée. Vous pouvez ensuite ajouter la réponse aux informations validées, si elle revient souvent."
+    },
+    {
+      "question": "Le visiteur sait-il qu'il parle à un assistant ?",
+      "reponse": "Le visiteur est prévenu dès le premier message qu'il parle à un assistant, et non à un membre de l'équipe. Gardez cette phrase visible et simple. Proposez aussi un autre moyen de contact, pour la personne qui préfère laisser un message ou appeler aux heures d'ouverture."
+    },
+    {
+      "question": "Comment décider quels tarifs l'assistant peut annoncer ?",
+      "reponse": "Les tarifs que l'assistant peut annoncer sont ceux que vous diriez au téléphone sans voir le chantier, par exemple un entretien courant. Tout ce qui demande une visite ou un devis reste à l'équipe. Retirez un tarif dès qu'il n'est plus valable."
+    },
+    {
+      "question": "Peut-on relire les conversations de la veille ?",
+      "reponse": "Les conversations de la veille peuvent être relues quand l'outil retenu les conserve, ce qui se choisit au départ. Lisez-en quelques-unes chaque semaine pour repérer une réponse confuse. Notez les questions restées sans réponse, puis complétez les informations validées avec l'équipe."
+    },
+    {
+      "question": "Que faut-il préparer avant d'installer l'assistant ?",
+      "reponse": "Avant d'installer l'assistant, rassemblez les questions qu'on vous pose le plus et vos réponses actuelles : zones, services, horaires, tarifs communicables. Notez aussi les sujets à ne jamais traiter seul. Ces deux listes servent de base, puis l'équipe teste avec de vraies formulations."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois questions fictives du soir ; le passage demandé à 8 h, transmis à l'équipe, est mis en couleur.",
+    "legende": "Données fictives : une demande attend l'équipe le matin.",
+    "lignes": [
+      ["Belcourt", "Répondu"],
+      ["Entretien", "120 € TTC"],
+      ["Passage 8 h", "Transmis"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Un assistant sur votre site répond le soir avec vos informations",
+    "resume_court": "Un assistant répond aux questions courantes avec vos informations validées et transmet à l'équipe les demandes qui demandent une personne.",
+    "ce_que_ca_change": "Le visiteur peut obtenir une première réponse le soir, et l'équipe reprend le matin une demande déjà décrite, avec ses coordonnées.",
+    "situation_depart": "Il est 21 h 30. Une personne consulte votre site pour savoir si vous venez dans sa commune et à quel tarif. L'atelier est fermé, le téléphone sonne dans le vide et la question reste en suspens jusqu'au lendemain midi.",
+    "moyen": "Vous écrivez les informations que l'assistant a le droit de donner. Il les utilise pour répondre sur votre site, sous son nom d'assistant. Ce qui sort de ce cadre est transmis à l'équipe avec la question posée.",
+    "etapes": [
+      "Vous listez questions fréquentes et sujets réservés",
+      "L'assistant est installé sur votre site",
+      "Votre équipe teste et corrige les réponses",
+      "Chaque matin, l'équipe reprend les demandes"
+    ],
+    "validation_humaine": "Vous validez les informations diffusées ; tout prix ou délai non prévu est traité par une personne.",
+    "formation_associee": "Votre équipe apprend à corriger les informations et à reprendre les demandes."
+  },
+  "a_verifier_droit": null
+}

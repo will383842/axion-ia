@@ -1,0 +1,108 @@
+{
+  "id": "CV-20",
+  "requete_principale": "compte rendu de visite dicté",
+  "titre_question": "Comment classer un compte rendu de visite dicté avec l'IA ?",
+  "meta_description": "Classer un compte rendu de visite dicté avec l'IA : texte mis au propre, rangé en fiche client et actions créées. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA permet qu'un compte rendu de visite dicté soit mis au propre, rangé dans la fiche client et accompagné des actions à mener. Axion-IA.com met en place ce circuit avec les TPE et les PME ; le commercial relit le texte puis le corrige.",
+  "definition": "Dicter un compte rendu de visite consiste à raconter à voix haute, juste après un rendez-vous, ce qui a été dit, décidé et promis, pour en garder une trace.",
+  "intertitres": {
+    "gain": "Garder la visite avant qu'elle s'efface",
+    "demonstration": "D'un message vocal à trois actions",
+    "situation": "À 19 h, plus envie d'écrire",
+    "moyen": "Ce que devient la dictée",
+    "conditions": "Ce que la dictée peut déformer",
+    "validation": "Qui relit le compte rendu ?",
+    "questions": "Vos questions sur la dictée après rendez-vous"
+  },
+  "forme": "document",
+  "role_ia": "L'IA transcrit le message vocal, le met au propre, le range dans la fiche du client et crée les actions annoncées avec leurs dates.",
+  "demonstration": {
+    "entree": [
+      "Mardi 20 octobre 2026, message dicté à l'arrêt après la visite.",
+      "« Vu madame Perrin, des Ateliers Perrin. Elle veut un devis pour douze postes. »",
+      "« Je l'envoie vendredi 23. La rappeler le 30. »",
+      "« Son comptable veut une fiche technique pour le 27. »"
+    ],
+    "traitement": [
+      "Chaque engagement daté devient une action.",
+      "Un nom ou une date incertains sont marqués à vérifier."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : actions tirées de la visite chez Perrin",
+      "colonnes": ["Action", "Échéance", "État"],
+      "lignes": [
+        ["Envoyer le devis, douze postes", "23 octobre", "À faire"],
+        ["Envoyer la fiche technique", "27 octobre", "À faire"],
+        ["Rappeler madame Perrin", "30 octobre", "À faire"]
+      ]
+    },
+    "lecture": "Le compte rendu est rangé dans la fiche Ateliers Perrin, avec trois actions datées. Le commercial peut corriger le nombre de postes avant de préparer le devis."
+  },
+  "prerequis": [
+    "Un fichier ou un logiciel clients où ranger chaque compte rendu.",
+    "Un téléphone qui enregistre un message vocal audible et clair.",
+    "Quelques repères communs : client, besoin, promesse et date."
+  ],
+  "limites": [
+    "Un nom propre ou un chiffre mal entendu peut être écrit de travers dans la fiche.",
+    "Une dictée faite dans le bruit, en courant, donne un texte difficile à exploiter.",
+    "Ce qui n'est pas dit dans le message ne sera pas retrouvé dans le compte rendu."
+  ],
+  "questions_longues": [
+    {
+      "question": "Faut-il dicter d'une manière précise après la visite ?",
+      "reponse": "Il n'est pas nécessaire de dicter d'une manière précise : parlez avec vos mots, en nommant le client dès la première phrase. Citez ensuite le besoin, ce que vous avez promis et pour quand. Ces quelques repères, appris au départ, évitent de devoir compléter le texte plus tard."
+    },
+    {
+      "question": "La dictée peut-elle déformer un nom ou un montant ?",
+      "reponse": "Oui, la dictée peut déformer un nom propre, un montant ou une référence d'article, surtout quand le son est mauvais. Relisez ces éléments avant de les réutiliser dans un devis ou un message au client. Une valeur douteuse est signalée à vérifier plutôt que devinée."
+    },
+    {
+      "question": "Peut-on dicter en conduisant entre deux rendez-vous ?",
+      "reponse": "Dicter en conduisant détourne l'attention : arrêtez-vous avant d'enregistrer, ou attendez d'être garé. Le compte rendu supporte quelques minutes d'attente. Le moment commode est sur le parking, juste après la visite, quand les détails sont encore frais et que rien ne presse au volant."
+    },
+    {
+      "question": "Que se passe-t-il si le client n'existe pas encore ?",
+      "reponse": "Un client absent de votre fichier est signalé comme nouveau, et sa fiche reste à confirmer avant d'être créée. Cela évite d'ouvrir deux fiches pour une entreprise nommée de deux façons. Vérifiez l'orthographe, ajoutez le contact rencontré, puis rattachez le compte rendu et les actions."
+    },
+    {
+      "question": "Que deviennent les actions créées après la dictée ?",
+      "reponse": "Les actions créées après la dictée rejoignent une liste de suivi, chacune avec son client et sa date. Le commercial les relit, corrige une échéance si besoin et coche ce qui est fait. Le responsable voit celles qui approchent ou qui sont dépassées, et peut demander où en est le devis."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois actions fictives après une visite ; le devis de douze postes en couleur.",
+    "legende": "Données fictives : trois actions datées sortent d'un message dicté.",
+    "lignes": [
+      ["Devis, 12 postes", "23 octobre"],
+      ["Fiche technique", "27 octobre"],
+      ["Rappel Perrin", "30 octobre"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "La visite dictée à l'arrêt, mise au propre et rangée dans la fiche client",
+    "resume_court": "Le commercial dicte après sa visite : le texte est mis au propre, rangé dans la fiche client et les actions à mener sont créées.",
+    "ce_que_ca_change": "Le suivi du client peut s'écrire sans séance de saisie le soir, et les promesses faites pendant la visite deviennent des actions datées.",
+    "situation_depart": "Après une longue visite chez un client, le commercial a tout en tête, mais à 19 h n'a plus envie d'écrire. Le lendemain, la date promise pour le devis est floue, la demande de fiche technique du comptable disparue.",
+    "moyen": "Le commercial envoie un message vocal depuis son téléphone, à l'arrêt. La parole est transcrite puis réorganisée en compte rendu court, rattaché à la bonne fiche. Les engagements datés sont transformés en actions à suivre.",
+    "etapes": [
+      "Vous fixez les repères à dicter",
+      "La dictée est reliée à vos fiches clients",
+      "Le commercial dicte après sa visite",
+      "Le responsable suit les actions à mener"
+    ],
+    "validation_humaine": "Le commercial relit le compte rendu et corrige les noms, chiffres et dates.",
+    "formation_associee": "Votre équipe apprend à dicter un compte rendu clair et complet."
+  },
+  "a_verifier_droit": null
+}

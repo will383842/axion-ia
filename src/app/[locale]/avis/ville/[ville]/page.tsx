@@ -34,13 +34,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!hasLocale(routing.locales, locale)) return {};
   const name = prettify(ville);
   if (await pageNouvelle("avis-facette", locale)) {
-    const { metaFacette2027 } = await import("../../_v2027/meta-2027");
+    const { metaFacette2027, titreAvecMarque } = await import("../../_v2027/meta-2027");
+    const { etatFacette } = await import("../../_v2027/facette-ouverte");
+    const etat = await etatFacette({ citySlug: ville });
+    const nomVille = etat.ville ?? name;
     return avecApercu(
       "avis-facette",
       await metaFacette2027({
         path: `/avis/ville/${ville}`,
-        title: `Avis clients Axion-IA.com à ${name}`,
-        description: `Retours d'expérience de clients Axion-IA.com à ${name} : audit, formation, mise en place et accompagnement IA.`,
+        title: titreAvecMarque(`Avis clients à ${nomVille}`),
+        description: `Retours d'expérience de clients Axion-IA.com à ${nomVille} : audit, formation, mise en place et accompagnement IA.`,
+        ouverte: etat.ouverte,
       }),
     );
   }
@@ -76,10 +80,10 @@ export default async function AvisVilleFacetPage({ params }: Props) {
     const { CorpsFacette2027 } = await import("../../_v2027/CorpsFacette");
     return (
       <CorpsFacette2027
+        genre="ville"
         etiquette="Avis par ville"
         titre={{ avant: "Avis clients à ", accent: name }}
-        intro={`Les retours d'expérience de clients d'Axion-IA.com à ${name} et ses environs.`}
-        introTel={`Ville : ${name}.`}
+        intro={`Les retours d'expérience de clients d'Axion-IA.com à ${name}.`}
         nom={name}
         chemin={`/avis/ville/${ville}`}
         avis={reviews.items}
@@ -102,7 +106,7 @@ export default async function AvisVilleFacetPage({ params }: Props) {
         eyebrow="Avis par ville"
         title="Avis clients à"
         titleEm={name}
-        description={`Les retours d'expérience de clients d'Axion-IA.com à ${name} et ses environs.`}
+        description={`Les retours d'expérience de clients d'Axion-IA.com à ${name}.`}
         answerQuestion={`Axion-IA.com a-t-il de bons avis à ${name} ?`}
         answerText={
           agg

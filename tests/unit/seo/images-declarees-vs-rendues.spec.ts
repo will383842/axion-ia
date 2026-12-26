@@ -22,7 +22,7 @@ import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { PAGE_IMAGES_MANIFEST } from "@/lib/seo/page-images";
+import { getPageImages, PAGE_IMAGES_MANIFEST } from "@/lib/seo/page-images";
 
 function source(relatif: string): string {
   return readFileSync(path.join(process.cwd(), relatif), "utf8");
@@ -32,15 +32,9 @@ function sansCommentaires(src: string): string {
   return src.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/[^\n]*/g, "");
 }
 
-function imagesDe(chemin: string) {
-  const page = PAGE_IMAGES_MANIFEST.find((p) => p.path === chemin);
-  expect(page, `page ${chemin} absente du manifeste`).toBeDefined();
-  return page!.images;
-}
-
 describe("manifeste — on ne déclare que ce que la page rend (GEO-056)", () => {
   it("garde anti-test-vide : le manifeste est peuplé", () => {
-    expect(PAGE_IMAGES_MANIFEST.length).toBeGreaterThan(20);
+    expect(PAGE_IMAGES_MANIFEST.flatMap((p) => p.images).length).toBeGreaterThan(20);
   });
 
   // Les slots retirés sont ceux dont la mesure en production a montré qu'ils
@@ -69,7 +63,7 @@ describe("manifeste — on ne déclare que ce que la page rend (GEO-056)", () =>
 
   for (const [chemin, sources] of RETIREES) {
     it(`${chemin} ne déclare plus d'image absente du DOM`, () => {
-      const declarees = new Set(imagesDe(chemin).map((i) => i.src));
+      const declarees = new Set(getPageImages(chemin).map((i) => i.src));
       for (const src of sources) {
         expect(
           declarees.has(src),
@@ -81,44 +75,20 @@ describe("manifeste — on ne déclare que ce que la page rend (GEO-056)", () =>
     });
   }
 
-  it("🔴 une image servant de BRANCHE DE REPLI n'est pas une déclaration morte", () => {
-    // Piège rencontré en posant ce lot : `home-hero-equipe.avif` n'apparaît
-    // dans aucun `<img>` de la page en production, et j'allais donc la retirer
-    // comme les autres. Or `entreprise/page.tsx:549` s'en sert comme repli du
-    // héro (`) : heroImage ? (`) : la retirer aurait privé ce repli d'image le
-    // jour où la branche principale tombe.
-    //
-    // Le critère n'est donc PAS « rendue à l'instant t » mais « la page a-t-elle
-    // un consommateur pour ce slot ». Cette assertion fige la leçon.
-    const form = imagesDe("/formations/entreprise");
-    const hero = form.find((i) => i.slot === "hero");
-    expect(
-      hero?.src,
-      "le slot `hero` a disparu du manifeste alors que la page le consomme en " +
-        'repli : `images.find((i) => i.slot === "hero")` rendrait `undefined`.',
-    ).toBe("/illustrations/home-hero-equipe.avif");
-
-    const page = readFileSync(
-      path.join(process.cwd(), "src/app/[locale]/formations/entreprise/page.tsx"),
-      "utf8",
-    );
-    expect(
-      page.includes('i.slot === "hero"'),
-      "la page ne consomme plus le slot `hero` : la déclaration devient morte " +
-        "et doit alors être retirée du manifeste.",
-    ).toBe(true);
+  it("`home-hero-equipe` (ancien slogan écrit dans l'image) n'est annoncée nulle part", () => {
+    // IMAGES-126 : aucune page servie ne l'affiche. L'accueil rend la version 2027 et
+    // `/formations/entreprise` est redirigée vers `/formations` (next.config.ts).
+    const pages = PAGE_IMAGES_MANIFEST.filter((p) =>
+      p.images.some((i) => i.src.includes("home-hero-equipe")),
+    ).map((p) => p.path);
+    expect(pages).toEqual([]);
   });
 
   it("les images réellement rendues sont conservées", () => {
     // Contre-poids du test précédent : une purge trop large se verrait ici.
-    const roi = new Set(imagesDe("/roi").map((i) => i.src));
-    expect(roi.has("/illustrations/roi/hero.avif")).toBe(true);
-    expect(roi.has("/illustrations/roi/banner.avif")).toBe(true);
-
-    const form = new Set(imagesDe("/formations/entreprise").map((i) => i.src));
-    expect(
-      form.has("/illustrations/formations/comment-reserver-formation-ia-entreprise-axion-ia.avif"),
-    ).toBe(true);
+    expect(getPageImages("/secteurs")).toHaveLength(10);
+    expect(getPageImages("/guide-ia")).toHaveLength(5);
+    expect(getPageImages("/presse")).toHaveLength(4);
   });
 });
 

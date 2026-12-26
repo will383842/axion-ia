@@ -40,6 +40,7 @@ import { MAX_TOKENS_EXPANSION_CLAUDE, maxTokensChemin } from "../providers/blog-
 import { retrieve as kbRetrieve } from "../kb-client";
 import { sanitizeContentGenHtml } from "../shared/html-sanitizer";
 import { parseLlmJson } from "../shared/parse-llm-json";
+import { guidesH1V1Allume, traiterH1DuModele } from "../shared/guides-h1-v1";
 import { generateAvecRelance } from "../shared/relance-sortie";
 import { escapeLlmInput } from "../shared/prompt-input-escape";
 import { getBrandVoiceForContentType } from "../brand/brand-voice";
@@ -48,10 +49,19 @@ import { avecConsigneConviction, guideConvictionActif } from "../brand/guide-con
 import { consigneAngle } from "../brand/positionnement";
 import { avecConsigneContenuUtile, consigneContenuUtile } from "../brand/consigne-contenu-utile";
 import { blocFichesGuide, blocGlossaireGuide } from "./branchement-guide";
-import { REGLE_CHIFFRES_SOURCES, sectionChiffresVerifies } from "../kb/chiffres-verifies";
+import {
+  REGLE_CHIFFRES_SOURCES,
+  REGLE_DELAIS_GEO,
+  REGLE_FAQ_GEO,
+  REGLE_PARAGRAPHES_GEO,
+  FAQ_MIN,
+  FAQ_MAX,
+  sectionChiffresVerifies,
+} from "../kb/chiffres-verifies";
 import { pickInternalExpert, buildExpertQuote } from "../brand/expert-bank";
+import { CONSIGNE_AVIS, CONSIGNE_FAQ_VALIDE, CONSIGNE_POINT_CLE } from "../brand/consigne-briques";
 import { computeReadabilityFr, readabilityFitScore } from "../quality/readability";
-import { controlerLisibiliteV2 } from "../quality/lisibilite-v2";
+import { controlerLisibiliteV2, controlerParagraphesCourts } from "../quality/lisibilite-v2";
 import { appendSourcesSection, articlePageSeoDefaults } from "../quality/article-quality";
 import { analyserArticleCas, TYPE_CAS } from "../quality/controle-cas";
 import { computeSeoScore, buildAuxBodyText } from "../quality/seo-score";
@@ -298,7 +308,11 @@ ${config.userPromptFocusSection}
 - ${REGLE_CHIFFRES_SOURCES}
 - À la première occurrence d'un terme technique, encadre-le avec <dfn> ou <span class="glossary-term" title="définition courte">terme</span>.
 - Quand c'est pertinent (1 à 2 max), utilise un encadré : <aside class="callout callout-warning"><p class="callout-label">Attention</p><p>…</p></aside>. Variantes de classe : callout-info, callout-note, callout-warning, callout-danger.
-- FAQ : 6-8 paires Q/R substantielles (réponses ≥ 2 lignes)
+- Intertitres : chaque <h2> est une question complète telle qu'un dirigeant la tape, terminée par ? (au moins 60 % des <h2> ; sections fixes permises : « Questions fréquentes », « Ce que ça change… »)
+- Paragraphes : ${REGLE_PARAGRAPHES_GEO}
+- Plan : la réponse d'abord, puis critères, étapes, erreurs, coûts et délais sourcés ; UNE seule section « comment Axion-IA.com s'y prend » à la fin
+- ${REGLE_DELAIS_GEO}
+- ${REGLE_FAQ_GEO}
 - ≥ 4 liens externes <a> vers sources d'autorité (INSEE, DARES, BPI, EU AI Act…)
 - ≥ 3 liens internes vers /audit, /formations, /implementation, /un-a-un
 - Le primary keyword DOIT apparaître textuellement dans le <h1> ET début du metaTitle.
@@ -316,17 +330,15 @@ ${externalLinksCtx.markdownSection}${feedbackSection}
 href : ${config.recommendedCtaHref}
 label : ${config.recommendedCtaLabel}
 
-## Avis d'expert
-"expertTake" = une prise de position de ${expert.name} (${expert.title}) : perspective d'expert concise et utile sur le sujet, sans chiffre inventé.
-
 ## Champs synthèse (AEO)
 - "directAnswer": OBLIGATOIRE — réponse directe et autonome de 40 à 60 mots à la question / au sujet principal ("${safeKeyword}"), en phrases complètes, citable telle quelle par une IA. Jamais vide, jamais sous 40 mots.
-- "keyTakeaway": 1 à 2 phrases = LE point clé à retenir (synthèse autonome, citable telle quelle par une IA).
-- "expertTake": 1 à 2 phrases = prise de position d'expert (perspective/insight concret), SANS statistique inventée, signée par l'expert nommé ci-dessus.
+- ${CONSIGNE_POINT_CLE}
+- ${CONSIGNE_AVIS}
+- ${CONSIGNE_FAQ_VALIDE}
 
 ${consigneAngle(input.jobId)}${blocsGuideUtilisateur}
 ${sectionChiffresVerifies()}${blocContenuUtile}## Output attendu (JSON strict, sans balise markdown)
-{ title, metaTitle, metaDescription, slug, directAnswer, bodyHtml, faq:[{q,a}×6-8], tags:[string×4-8], keyTakeaway, expertTake }`;
+{ title, metaTitle, metaDescription, slug, directAnswer, bodyHtml, faq:[{q,a}×5 à 8], tags:[string×4-8], keyTakeaway, expertTake }`;
 
     lastPromptHash = hashPrompt(systemPromptWithBrandVoice + userPrompt);
 
@@ -408,7 +420,10 @@ ${sectionChiffresVerifies()}${blocContenuUtile}## Output attendu (JSON strict, s
       ...decrireDefautsTitres(parsed, { motCle: input.primaryKeyword }),
     ];
 
-    parsed.bodyHtml = sanitizeContentGenHtml(parsed.bodyHtml);
+    const brut = parsed.bodyHtml;
+    parsed.bodyHtml = sanitizeContentGenHtml(
+      guidesH1V1Allume() ? traiterH1DuModele(brut, [parsed.title]) : brut,
+    );
     // Round 4 — section Sources d'autorité déterministe (citations garanties).
     parsed.bodyHtml = appendSourcesSection(parsed.bodyHtml, externalLinksCtx.links);
     const bodyText = parsed.bodyHtml
@@ -486,11 +501,14 @@ ${sectionChiffresVerifies()}${blocContenuUtile}## Output attendu (JSON strict, s
     for (const p of controlerLisibiliteV2(parsed.bodyHtml, process.env, config.contentTypeSlug)) {
       issues.push(p.message);
     }
+    // Paragraphes courts (GEO-B) : signal au-delà de 90 mots, sans dépendre de l'interrupteur.
+    for (const p of controlerParagraphesCourts(parsed.bodyHtml)) issues.push(p.message);
     if (!doctrine.passed)
       issues.push(
         `violations doctrine : ${doctrine.blockingViolations.map((v) => v.pattern).join(", ")}`,
       );
-    if (parsed.faq.length < 6) issues.push(`FAQ ${parsed.faq.length} < 6 — ajouter questions`);
+    if (parsed.faq.length < FAQ_MIN || parsed.faq.length > FAQ_MAX)
+      issues.push(`FAQ ${parsed.faq.length} hors de ${FAQ_MIN} à ${FAQ_MAX} questions`);
     if (citationCount < 4)
       issues.push(`citations externes ${citationCount} < 4 — ajouter sources d'autorité`);
     if (internalLinkCount < 3)

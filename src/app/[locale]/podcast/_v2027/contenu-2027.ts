@@ -84,6 +84,7 @@ export const FAQ: ReadonlyArray<{ q: string; r: string }> = [
 ];
 export const LIENS_FAQ = [
   { href: "/fr/contact", nom: "Poser une question à l’équipe" },
+  { href: "/fr/a-propos", nom: "Qui est Axion-IA.com" },
   { href: "/fr/politique-confidentialite", nom: "Politique de confidentialité" },
 ] as const;
 

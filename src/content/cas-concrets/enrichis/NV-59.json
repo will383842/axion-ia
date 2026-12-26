@@ -1,0 +1,111 @@
+{
+  "id": "NV-59",
+  "requete_principale": "renouveler les partenaires d'un club",
+  "titre_question": "Comment renouveler les partenaires d'un club avec l'IA ?",
+  "meta_description": "Renouveler les partenaires d'un club avec l'IA : échéances, contreparties et propositions à relire. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut aider à renouveler les partenaires d'un club : elle suit chaque échéance et prépare les propositions et les messages d'après match. Axion-IA.com met en place ce suivi avec les clubs, les TPE et les PME ; un responsable relit avant tout envoi.",
+  "definition": "Renouveler les partenaires d'un club consiste à proposer à chaque entreprise qui le soutient de continuer, avant la fin de son engagement, en rappelant ce qu'elle a reçu.",
+  "intertitres": {
+    "gain": "Demander avant que l'engagement s'arrête",
+    "demonstration": "Quatre soutiens du club, deux propositions à relire",
+    "situation": "Des réponses parties avec un bénévole",
+    "moyen": "De la fiche partenaire au message préparé",
+    "conditions": "Ce que la fiche ne remplace pas",
+    "validation": "Qui garde le lien avec le partenaire ?",
+    "questions": "Vos questions sur les partenaires du club"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA rassemble les fiches, repère les échéances proches, prépare propositions et messages d'après match, puis les envoie après votre relecture.",
+  "demonstration": {
+    "entree": [
+      "Au 1er mars 2027. Match du 27 février : 180 spectateurs, panneau Roy photographié.",
+      "Garage Martin : panneau, fin le 30 avril, règlement reçu.",
+      "Agence Lenoir : logo sur maillot, fin le 15 avril, règlement reçu.",
+      "Boulangerie Dupré : invitations, fin le 31 août, règlement promis.",
+      "Opticien Roy : panneau, fin le 30 juin, règlement reçu."
+    ],
+    "traitement": [
+      "Proposition préparée dès deux mois avant la fin.",
+      "Règlement promis : à suivre ; panneau photographié : message."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : suivi de quatre partenaires au 1er mars",
+      "colonnes": ["Partenaire", "Contrepartie", "Fin", "Règlement", "À faire"],
+      "lignes": [
+        ["Garage Martin", "Panneau", "30 avril", "Reçu", "Proposition à relire"],
+        ["Agence Lenoir", "Maillot", "15 avril", "Reçu", "Proposition à relire"],
+        ["Boulangerie Dupré", "Invitations", "31 août", "Promis", "Règlement à suivre"],
+        ["Opticien Roy", "Panneau", "30 juin", "Reçu", "Message photo à relire"]
+      ]
+    },
+    "lecture": "Deux propositions sont à relire : l'agence d'abord (15 avril), puis le garage. La boulangerie garde un règlement à suivre. L'opticien peut recevoir la photo de son panneau et l'affluence du match."
+  },
+  "prerequis": [
+    "Une liste des partenaires avec la fin de chaque engagement.",
+    "Les contreparties promises, écrites fiche par fiche.",
+    "Un bénévole qui photographie les panneaux les jours de match."
+  ],
+  "limites": [
+    "Une promesse faite au bord du terrain et jamais notée reste absente de la fiche partenaire.",
+    "Une proposition préparée à temps ne dit pas si le commerçant a encore les moyens de soutenir le club.",
+    "Sans photo ajoutée après le match, le message au partenaire ne peut pas montrer son panneau."
+  ],
+  "questions_longues": [
+    {
+      "question": "Que devient le suivi quand le bénévole référent s'arrête ?",
+      "reponse": "Le suivi des partenaires reste au club, dans des fiches que la personne suivante peut reprendre. Elle y lit les contreparties promises, la fin de chaque engagement et l'état du règlement. Prévoyez un échange entre les deux bénévoles, car certaines habitudes du partenaire ne sont écrites nulle part."
+    },
+    {
+      "question": "Les messages après match risquent-ils de lasser les partenaires ?",
+      "reponse": "Les messages après match peuvent lasser un partenaire qui les reçoit trop souvent ou sans rien de nouveau. Demandez à chacun ce qu'il souhaite recevoir et à quel rythme. La fiche note ce choix, et le responsable peut retirer un envoi avant qu'il parte."
+    },
+    {
+      "question": "Que met-on dans une proposition de renouvellement ?",
+      "reponse": "Une proposition de renouvellement rappelle ce que le partenaire a reçu pendant la saison, puis ce que le club propose pour la suivante. L'IA rassemble ces éléments depuis la fiche. Ajoutez un mot personnel et vérifiez les contreparties : un maillot déjà attribué ne peut pas être promis deux fois."
+    },
+    {
+      "question": "Comment suivre un règlement promis mais pas encore reçu ?",
+      "reponse": "Un règlement promis reste marqué à suivre tant que le trésorier ne l'a pas noté reçu. La fiche évite de confondre un accord donné au téléphone avec une somme arrivée sur le compte. Comparez la fiche avec le relevé bancaire, puis choisissez qui rappelle le partenaire."
+    },
+    {
+      "question": "Faut-il saisir les anciens partenaires qui ont arrêté ?",
+      "reponse": "Les anciens partenaires peuvent être saisis quand le club souhaite les recontacter un jour. Notez la dernière saison soutenue, la personne à joindre et la raison de l'arrêt si vous la connaissez. Commencez toutefois par les engagements en cours, qui demandent une action plus proche."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois partenaires fictifs sur quatre : la proposition pour l'Agence Lenoir est mise en couleur.",
+    "legende": "Données fictives : l'engagement de l'Agence Lenoir se termine en premier.",
+    "lignes": [
+      ["Garage", "À relire"],
+      ["Lenoir", "À relire"],
+      ["Dupré", "À suivre"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Chaque partenaire du club suivi jusqu'au renouvellement",
+    "resume_court": "Fiches, contreparties et échéances sont réunies, et une proposition est préparée deux mois avant la fin de chaque engagement.",
+    "ce_que_ca_change": "Les échéances apparaissent avant la fin de saison. Le bénévole sait à qui écrire, ce qui a été promis et quel règlement reste à suivre, même s'il reprend le dossier en cours d'année.",
+    "ligne_des_comptes": "Produits de partenariat",
+    "situation_depart": "Le bénévole chargé des partenaires prend du recul. Le club ne sait plus si la boulangerie a réglé, ni ce qu'il a promis au garage. La saison s'achève et personne n'ose les appeler sans ces réponses.",
+    "moyen": "Chaque partenaire a une fiche avec sa contrepartie, sa date de fin et son règlement. À l'approche de l'échéance, une proposition est préparée ; après un match, un message peut reprendre la photo du panneau.",
+    "etapes": [
+      "Vos bénévoles réunissent les engagements en cours",
+      "Les fiches et les rappels sont réglés ensemble",
+      "Une photo est ajoutée après le match",
+      "Vous relisez, puis les messages partent"
+    ],
+    "validation_humaine": "Le responsable des partenaires ajuste chaque proposition, choisit ce qui part et garde le contact direct avec les commerçants.",
+    "formation_associee": "Vos bénévoles apprennent à tenir une fiche partenaire après chaque match."
+  },
+  "a_verifier_droit": null
+}

@@ -1,0 +1,110 @@
+{
+  "id": "SA-13",
+  "requete_principale": "comparer laboratoire et grossiste",
+  "titre_question": "Pharmacie : comment comparer laboratoire et grossiste avec l'IA ?",
+  "meta_description": "Comment comparer laboratoire et grossiste avec l'IA : prix par boîte, port et semaines de stock. Exemple d'officine sur données fictives et limites.",
+  "reponse_directe": "L'IA peut comparer laboratoire et grossiste pour votre pharmacie en rapprochant prix, frais de port, quantités demandées, délais de livraison et ventes réelles. Axion-IA.com met en place ce comparatif avec les TPE et les PME ; le titulaire choisit le fournisseur et valide la commande.",
+  "definition": "Comparer laboratoire et grossiste consiste, pour une pharmacie, à mettre leurs offres sur la même base : coût réel par boîte, quantité imposée, délai de livraison et durée du stock.",
+  "intertitres": {
+    "gain": "Juger la remise avec le stock",
+    "demonstration": "Trois offres, de 8 à 38 semaines",
+    "situation": "Dix minutes pour dire oui",
+    "moyen": "Des offres reçues au tableau",
+    "conditions": "Quand la comparaison induit en erreur",
+    "validation": "Qui passe la commande ?",
+    "questions": "Vos questions sur les offres fournisseurs"
+  },
+  "forme": "chiffres",
+  "role_ia": "L'IA relève les conditions de chaque offre, calcule le coût par boîte et les semaines de stock, puis propose une quantité.",
+  "demonstration": {
+    "entree": [
+      "Pastilles : 8 boîtes en rayon, 4 vendues par semaine.",
+      "Laboratoire, gros lot : 144 boîtes à 3,00 € HT, sans frais de port, 8 jours.",
+      "Laboratoire, petit lot : 48 boîtes à 3,20 € HT, port 12 € HT, 8 jours.",
+      "Grossiste : 24 boîtes à 3,40 € HT, port compris, le jour même."
+    ],
+    "traitement": [
+      "Coût par boîte = (boîtes × prix + port) ÷ boîtes.",
+      "Semaines = (rayon + boîtes) ÷ ventes par semaine.",
+      "Proposition : la moins chère sous 12 semaines de stock."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : trois offres pour une même boîte de pastilles",
+      "colonnes": ["Offre", "Boîtes", "Total HT", "Par boîte HT", "Semaines"],
+      "lignes": [
+        ["Labo, gros lot", "144", "432,00 €", "3,00 €", "38"],
+        ["Labo, petit lot", "48", "165,60 €", "3,45 €", "14"],
+        ["Grossiste", "24", "81,60 €", "3,40 €", "8"]
+      ]
+    },
+    "lecture": "Le gros lot coûte le moins par boîte, mais occupe 38 semaines. Sous votre limite de 12 semaines, le tableau propose le grossiste, à 81,60 € HT au total."
+  },
+  "prerequis": [
+    "Les offres reçues, même en photo ou en PDF.",
+    "Les ventes par produit sorties du logiciel de l'officine.",
+    "Une durée de stock maximale choisie par le titulaire."
+  ],
+  "limites": [
+    "Des ventes saisonnières faussent le nombre de semaines si la moyenne vient d'une période trop calme.",
+    "Les dates de péremption et la place en réserve doivent être vérifiées avant de retenir un gros lot.",
+    "Une remise accordée en fin d'année, sous condition de volume, n'apparaît que si vous la saisissez."
+  ],
+  "questions_longues": [
+    {
+      "question": "La plus grosse remise est-elle toujours la meilleure offre ?",
+      "reponse": "Non, la plus grosse remise n'est pas toujours la meilleure offre, car elle peut imposer des mois de stock. Regardez ensemble le coût par boîte, la somme à sortir et le nombre de semaines. La péremption et la place disponible peuvent aussi faire pencher la décision."
+    },
+    {
+      "question": "Les offres en photo ou en PDF sont-elles lisibles ?",
+      "reponse": "Les offres en photo ou en PDF peuvent être lues, puis relevées dans le tableau. Une mention en petits caractères, comme un minimum de commande, peut échapper à la lecture. Gardez le document d'origine à côté de chaque ligne et contrôlez les conditions avant de commander."
+    },
+    {
+      "question": "Le tableau passe-t-il la commande tout seul ?",
+      "reponse": "Non, le tableau ne passe aucune commande tout seul : il propose un fournisseur et une quantité. Le titulaire peut suivre la proposition, la modifier ou l'écarter, puis commande par son moyen habituel. Une rupture annoncée ou une campagne prévue peut justifier un autre choix."
+    },
+    {
+      "question": "Faut-il saisir toutes les références de l'officine ?",
+      "reponse": "Non, vous pouvez saisir d'abord les produits achetés en quantité ou proposés avec des conditions spéciales. Ce sont ceux où le choix du fournisseur se discute le plus. Élargissez ensuite selon l'usage, une gamme après l'autre, en vérifiant que les codes produits se correspondent bien."
+    },
+    {
+      "question": "Comment tenir compte du délai de livraison ?",
+      "reponse": "Le délai de livraison se compare au nombre de boîtes restant en rayon et à vos ventes. Dans l'exemple fictif, huit boîtes couvrent deux semaines, soit plus que les huit jours du laboratoire. Avec un rayon presque vide, le grossiste livrant le jour même peut s'imposer."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois offres fictives en semaines de stock ; le gros lot du laboratoire, 38 semaines, est mis en couleur.",
+    "legende": "Données fictives : le lot le moins cher par boîte couvre 38 semaines.",
+    "lignes": [
+      ["Labo, gros lot", "38 semaines"],
+      ["Labo, petit lot", "14 semaines"],
+      ["Grossiste", "8 semaines"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les offres du laboratoire et du grossiste comparées avant commande",
+    "resume_court": "Prix, port, quantités et délais sont mis côte à côte avec vos ventes avant que vous choisissiez.",
+    "ce_que_ca_change": "Vous voyez ensemble le coût par boîte et la durée du stock. La décision se prend sur ces deux repères, et non sur la seule remise.",
+    "ligne_des_comptes": "Achats",
+    "situation_depart": "Mercredi midi, un laboratoire propose une forte remise pour une grosse quantité. Le grossiste habituel offre moins, mais livre le jour même. Vous avez dix minutes, et la moitié du carton risque de rester en réserve pendant des mois.",
+    "moyen": "Les conditions de chaque offre sont relevées dans un même tableau : prix, minimum, port et délai. Elles sont rapprochées des ventes de l'officine et du stock présent. Le coût par boîte et les semaines de stock en découlent.",
+    "etapes": [
+      "Vous transmettez les offres et vos habitudes d'achat",
+      "Le tableau est relié à vos ventes avec vous",
+      "L'équipe dépose les nouvelles conditions reçues",
+      "Le titulaire choisit le fournisseur et valide la commande"
+    ],
+    "validation_humaine": "Le titulaire choisit les fournisseurs et valide la commande finale.",
+    "formation_associee": "Votre équipe apprend à comparer deux offres sur leur coût réel."
+  },
+  "a_verifier_droit": null
+}

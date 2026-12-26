@@ -193,6 +193,12 @@ const CODES_ATTENDUS: string[] = [
   // Celui-ci compte des échecs CONSÉCUTIFS : indépendant du volume.
   "emails_echecs_consecutifs",
   "emails_bloques_en_file",
+  // W1-S2 : veille des réponses écrites à la main et configuration Redis (même sonde).
+  "reponses_envoi_bloque",
+  "reponses_envoi_interrompu",
+  "redis_config_risque",
+  // Lot 6 : veille des e-mails écrits à la main (même sonde).
+  "emails_manuels_interrompus",
   // Ajoutés le 2026-08-31 : la sonde levait CINQ codes, ce catalogue en
   // connaissait deux. Les trois autres arrivaient en console sans niveau ni
   // guichet. La liste ci-dessus reste tenue à la main — c'est sa faiblesse ;
@@ -205,6 +211,8 @@ const CODES_ATTENDUS: string[] = [
   // « approuvés » sans être partis.
   "emails_approuves_abandonnes",
   "emails_envoi_incertain",
+  // W1-S6 : envois abandonnés à la durée maximale.
+  "emails_abandonnes_issue_inconnue",
   // Cycle de vie du formateur sur une session (2026-09-03).
   "formateur_mission_refusee",
   "formateur_mission_sans_reponse",
@@ -279,6 +287,7 @@ const CODES_ATTENDUS: string[] = [
   "apporteur_changement_iban_oppose",
   "email_envois_retardes_limite",
   "positionnement_hors_delai",
+  "devis_relance_retenue_lien",
   "email_retenu_rebond_dur",
   "email_retenu_desabonne",
   "email_retenu_oppose",
@@ -447,6 +456,7 @@ describe("ALERTE_CATALOGUE", () => {
   it.each([
     "email_corbeille_indisponible",
     "positionnement_hors_delai",
+    "devis_relance_retenue_lien",
     "email_retenu_rebond_dur",
     "email_retenu_desabonne",
     "email_retenu_oppose",

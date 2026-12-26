@@ -102,9 +102,11 @@ describe("sections propres — spécialiste IA", () => {
       ]),
     );
     expect(r.boutons.map((b) => b.texte)).toEqual(
-      expect.arrayContaining(["Demander une formation", "Réserver un Diagnostic IA"]),
+      expect.arrayContaining(["Demander une formation", "Réserver un premier échange gratuit"]),
     );
-    expect(r.boutons.find((b) => b.texte === "Réserver un Diagnostic IA")?.href).toBe("/appel");
+    expect(r.boutons.find((b) => b.texte === "Réserver un premier échange gratuit")?.href).toBe(
+      "/appel",
+    );
     verifierPlan(r.container);
   });
   it("sans données : pas de section « métiers et secteurs »", () => {

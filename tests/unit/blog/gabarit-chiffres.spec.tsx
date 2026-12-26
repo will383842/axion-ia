@@ -267,7 +267,7 @@ describe("GabaritChiffres", () => {
     vi.doUnmock("@/server/content-gen/blog/charger-releve");
   });
 
-  it("CtaMilieu : bouton principal Journée IA (terracotta), lien Diagnostic IA", () => {
+  it("CtaMilieu : bouton principal Journée IA (terracotta), lien premier échange gratuit", () => {
     const h = rendre(props());
     const milieu = h.slice(h.indexOf('class="cta-milieu"'));
     expect(milieu).toMatch(/class="btn btn--terracotta"[^>]*data-cta="journee"/);

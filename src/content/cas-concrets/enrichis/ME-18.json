@@ -1,0 +1,109 @@
+{
+  "id": "ME-18",
+  "requete_principale": "échéances des dossiers d'avocat",
+  "titre_question": "Comment suivre les échéances des dossiers d'avocat avec l'IA ?",
+  "meta_description": "Rappeler les échéances des dossiers d'avocat avec l'IA : responsable, suppléant et semaines chargées. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut aider à rappeler les échéances des dossiers d'avocat à l'avocat responsable et à son suppléant désigné. Axion-IA.com met en place ce suivi avec les petits cabinets ; vous calculez et saisissez chaque date, puis décidez qui reprend un dossier.",
+  "definition": "Les échéances des dossiers d'avocat sont les dates à tenir pour chaque affaire, comme une audience ou une remise de pièces, avec la personne chargée de chacune.",
+  "intertitres": {
+    "gain": "Préparer le relais avant une absence",
+    "demonstration": "Quatre échéances, trois la même semaine",
+    "situation": "Quand une seule personne connaît la date",
+    "moyen": "Du calendrier commun aux deux rappels",
+    "conditions": "Les angles morts du tableau",
+    "validation": "Ce que vous décidez au cabinet",
+    "questions": "Vos questions sur le relais entre avocats"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA rassemble les dates que vous avez saisies, envoie les rappels aux deux avocats et signale les semaines chargées et les absences.",
+  "demonstration": {
+    "entree": [
+      "8 mars. Dates saisies par les avocats.",
+      "Me Roux, suppléant Me Diaz : Alba, conclusions le 16 mars ; Brun, audience le 18.",
+      "Me Diaz, suppléant Me Roux : Corti, pièces le 17 mars ; Duval, audience le 6 avril.",
+      "Me Roux est en congé du 15 au 19 mars."
+    ],
+    "traitement": [
+      "Rappel aux deux avocats dix jours avant, au choix du cabinet.",
+      "Responsable absent : son suppléant prend le relais."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : échéances de quatre dossiers au 8 mars",
+      "colonnes": ["Dossier", "Échéance", "Date", "Rappel", "À suivre par"],
+      "lignes": [
+        ["Alba", "Conclusions", "16 mars", "Envoyé", "Me Diaz, en relais"],
+        ["Corti", "Pièces", "17 mars", "Envoyé", "Me Diaz"],
+        ["Brun", "Audience", "18 mars", "Envoyé", "Me Diaz, en relais"],
+        ["Duval", "Audience", "6 avril", "À venir", "Me Diaz"]
+      ]
+    },
+    "lecture": "Du 16 au 18 mars, Me Diaz suit trois dossiers, dont deux en relais. Une semaine avant le congé, le travail peut encore être réparti."
+  },
+  "prerequis": [
+    "Des dates calculées par un avocat et saisies au même endroit.",
+    "Un responsable et un suppléant désignés pour chaque dossier.",
+    "Les congés et absences notés dans un agenda accessible."
+  ],
+  "limites": [
+    "Une date saisie avec une faute sera rappelée avec la même faute, sans alerte particulière.",
+    "Un rappel envoyé ne prouve pas qu'il a été lu : convenez d'une réponse attendue du destinataire."
+  ],
+  "questions_longues": [
+    {
+      "question": "Que reçoit le suppléant quand le responsable part en congé ?",
+      "reponse": "Le suppléant reçoit le même rappel que le responsable, avec le dossier, l'échéance et la date. Quand l'absence est notée dans l'agenda, la ligne indique aussi qu'il prend le relais. La note de passation reste à rédiger par l'avocat qui part, avant son départ."
+    },
+    {
+      "question": "Comment repérer une semaine trop chargée au cabinet ?",
+      "reponse": "Une semaine chargée se repère en comptant les échéances par semaine et par avocat, relais compris. Le tableau les réunit et met en évidence celles qui dépassent le seuil que vous fixez. Il ne mesure pas la difficulté d'un dossier : vous seul savez ce qu'il demande."
+    },
+    {
+      "question": "Que faire si personne ne confirme avoir lu le rappel ?",
+      "reponse": "Un rappel sans réponse peut être renvoyé, puis signalé à une troisième personne que vous désignez. Choisissez ce circuit au départ, avec le moment de chaque relance. L'absence de réponse reste visible dans le tableau, pour que la question soit posée de vive voix."
+    },
+    {
+      "question": "Les dates de l'ancien agenda sont-elles reprises ?",
+      "reponse": "Les dates d'un ancien agenda peuvent être reprises si vous pouvez l'exporter ou le recopier. Chaque ligne reprise est à relire avec le dossier, car un agenda contient souvent des rendez-vous annulés. Commencez par les dossiers en cours, puis complétez au fil des semaines."
+    },
+    {
+      "question": "Faut-il le même suppléant pour tous les dossiers ?",
+      "reponse": "Un suppléant unique n'est pas nécessaire : vous pouvez en désigner un par dossier, selon qui connaît l'affaire et le client. Le tableau montre alors la charge de relais de chacun. Si la même personne reçoit presque tout, vous le voyez et pouvez répartir autrement."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois lignes du tableau fictif ; Alba, relayé à Me Diaz, est mis en couleur.",
+    "legende": "Données fictives : deux dossiers à reprendre ressortent avant le congé.",
+    "lignes": [
+      ["Alba", "Relais Diaz"],
+      ["Brun", "Relais Diaz"],
+      ["Duval", "À venir"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les échéances des dossiers rappelées à deux avocats",
+    "resume_court": "Chaque date saisie par le cabinet est rappelée à l'avocat responsable et à son suppléant.",
+    "ce_que_ca_change": "Le suppléant connaît la date avant de devoir reprendre le dossier. Les semaines où plusieurs échéances se suivent apparaissent à l'avance, et vous pouvez répartir la préparation entre les avocats présents.",
+    "ligne_des_comptes": "Charges de personnel",
+    "situation_depart": "Une avocate du cabinet part en congé la semaine du 15 mars. Ses audiences sont dans son agenda, les remises de pièces au crayon sur les chemises cartonnées. Son collègue découvre la première date en ouvrant un dossier, la veille.",
+    "moyen": "Vous saisissez chaque date dans un calendrier commun, avec le responsable et le suppléant. Les rappels partent vers les deux à l'approche de la date. Un tableau réunit les échéances à venir, les absences connues et les relais à prévoir.",
+    "etapes": [
+      "Vous calculez et saisissez les dates",
+      "Axion-IA.com règle les rappels aux deux avocats",
+      "Vous désignez un suppléant par dossier",
+      "Les avocats consultent ensemble les semaines à venir"
+    ],
+    "validation_humaine": "Vous calculez chaque date et décidez qui reprend le dossier ; l'outil rappelle et ne choisit rien.",
+    "formation_associee": "Votre équipe apprend à noter une absence et un relais."
+  },
+  "a_verifier_droit": null
+}

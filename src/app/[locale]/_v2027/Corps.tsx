@@ -18,7 +18,7 @@ import { lireEquipeAccueil } from "@/lib/equipe/carte-source";
 import { lireMiniFichesCarte } from "@/lib/equipe/mini-fiche-carte";
 import { CHEMIN_APPEL, classeEvenementAppel } from "@/lib/appel/evenement-appel";
 import { DerniersArticlesBlog } from "@/components/home/DerniersArticlesBlog";
-import { BLOG_ACCUEIL, FAQ, resoudre } from "./contenu-2027";
+import { ACCROCHE_H1, BLOG_ACCUEIL, FAQ, resoudre } from "./contenu-2027";
 import { jsonLdAccueil2027 } from "./jsonld-2027";
 import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
 import { SpriteAccueil } from "./visuels/Sprite";
@@ -56,8 +56,13 @@ const GAINS_HERO: ReadonlyArray<{ titre: string; texte: string; baisse?: boolean
 ];
 
 /**
- * Les six prestations de la grille bento (mêmes liens et mêmes noms que l'ItemList). `cle` = fichier de l'image.
- * Chaque carte se lit seule : son gain, son lien. `devis` = la ligne de prix d'une offre chiffrée sur devis.
+ * Les cinq offres de la grille bento, dans l'ordre décidé par le dirigeant : La Journée IA, Audit IA approfondi,
+ * Formations IA, Automatisations, Mise en place de l'IA. Le coaching et les sites web ne sont jamais présentés comme
+ * une offre (leurs pages restent en ligne). `cle` = classe de la carte et, par défaut, fichier de l'image
+ * (`carte-<cle>.svg`) ; `image` = nom du fichier quand il diffère de la clé (la mise en place : `carte-mise-en-place-ia.svg`).
+ * Chaque carte a son propre visuel, dessiné pour elle : la chaîne qui trie seule le courrier et les factures pour les
+ * automatisations ; l'IA branchée sur la messagerie, l'agenda, le tableur et les dossiers, avec l'équipe au bureau,
+ * pour la mise en place. Chaque carte se lit seule : son gain, son lien. `devis` = la ligne de prix d'une offre chiffrée sur devis.
  * L'audit IA approfondi est une offre à part : ni montant, ni durée, ni délai ; la Journée IA n'est pas cet audit.
  */
 const CARTES_OFFRE: ReadonlyArray<{
@@ -66,6 +71,7 @@ const CARTES_OFFRE: ReadonlyArray<{
   titre: string;
   texte: string;
   devis?: string;
+  image?: string;
 }> = [
   {
     cle: "journee-ia",
@@ -87,22 +93,17 @@ const CARTES_OFFRE: ReadonlyArray<{
     texte: "Plus d’activité avec la même équipe, formée à bien utiliser l’IA.",
   },
   {
+    cle: "automatisations",
+    href: "/fr/implementation/par-fonction",
+    titre: "Automatisations",
+    texte: "Vos tâches répétitives faites par l’IA, fonction par fonction.",
+  },
+  {
     cle: "mise-en-place",
     href: "/fr/implementation",
     titre: "Mise en place de l’IA",
-    texte: "Vos tâches répétitives automatisées, l’IA branchée sur vos outils.",
-  },
-  {
-    cle: "coaching-ia",
-    href: "/fr/un-a-un",
-    titre: "Coaching IA",
-    texte: "Un expert, en tête-à-tête, sur vos vraies tâches.",
-  },
-  {
-    cle: "sites-web-ia",
-    href: "/fr/sites-web-augmentes",
-    titre: "Sites web IA",
-    texte: "Votre site répond à vos clients, même le soir.",
+    texte: "L’IA branchée sur vos outils, vos équipes accompagnées.",
+    image: "mise-en-place-ia",
   },
 ];
 
@@ -113,25 +114,43 @@ export async function CorpsAccueil2027() {
   // Image du héros (LCP) : annoncée dans <head>, la bonne seulement selon la largeur (comme la maquette).
   preload(HERO_TELEPHONE, { as: "image", fetchPriority: "high", media: "(max-width:767px)" });
   preload(HERO_ORDINATEUR, { as: "image", fetchPriority: "high", media: "(min-width:768px)" });
-  // Équipe publiée, même lecture que l'ancienne page (base absente ou stub : liste vide).
+  // Équipe publiée, même lecture que l'ancienne page. Base absente ou aucune fiche : liste vide.
   const fiches = await lireEquipeAccueil();
   const miniFiches = await lireMiniFichesCarte();
-  // Une seule carte : `CarteFranceUnique`. Aucune fiche publiée (base absente ou vide) : pas de carte.
+  // Une carte s'affiche TOUJOURS : la carte de référence (`CarteFranceUnique`), avec les personnes publiées, ou,
+  // sans fiche, avec les villes et régions où Axion-IA.com intervient. Jamais un bloc vide.
   const carte =
     fiches.length > 0 ? (
-      <CarteFranceUnique usage="collaborateurs" fiches={fiches} miniFiches={miniFiches} />
-    ) : null;
+      <CarteFranceUnique
+        usage="collaborateurs"
+        fiches={fiches}
+        miniFiches={miniFiches}
+        sansListes
+        hrefListe="/fr/equipe"
+      />
+    ) : (
+      <CarteFranceUnique usage="reference" sansListes />
+    );
   return (
     <CadrePage2027 cle="accueil">
       <FeuillePage2027 cle="accueil" />
       <SpriteAccueil />
-      {/* 1. Premier écran : le gain en gros, la maison en coupe, un bouton. L'étiquette de prix chevauche le visuel. */}
+      {/* 1. Premier écran : le public en surtitre, le gain en gros, l'entreprise en coupe, un bouton. L'étiquette « offre phare » chevauche le visuel. */}
       <section className="hx" aria-labelledby="hero-heading">
         <div className="in hx-g">
           <div className="hx-tx">
-            <p className="chip">
-              Entreprises&nbsp;<i>·</i> associations&nbsp;<i>·</i> collectivités&nbsp;<i>·</i>{" "}
-              administrations
+            {/* Surtitre du héros (Williams, 22/12) : le public, mot pour mot. Deux groupes insécables, un par ligne
+                (jamais un mot seul) ; le point qui les joint reste dans le texte, hors écran. */}
+            <p className="hx-sur">
+              <span className="hx-sur-t">
+                <span className="hx-sur-l">
+                  Entreprises <i>·</i> associations
+                </span>{" "}
+                <i className="hx-sur-j">·</i>{" "}
+                <span className="hx-sur-l">
+                  collectivités <i>·</i> administrations
+                </span>
+              </span>
             </p>
             <h1 className="h1 hx-h1" id="hero-heading">
               <span className="hx-gain">
@@ -156,7 +175,7 @@ export async function CorpsAccueil2027() {
                 </span>{" "}
                 <span className="gp">moins de charges.</span>
               </span>{" "}
-              <span className="hx-moyen">Mettez l’IA au travail chez vous.</span>
+              <span className="hx-moyen">{ACCROCHE_H1}</span>
             </h1>
             <div className="hx-act">
               <Link
@@ -188,9 +207,8 @@ export async function CorpsAccueil2027() {
               />
             </picture>
             <Link className="hx-prix" href="/fr/journee-ia" prefetch={false}>
-              <span className="hx-prix-s">Pour commencer</span>
+              <span className="hx-prix-s">Notre offre phare</span>
               <b>La Journée IA</b>
-              <span className="hx-prix-n">{PRIX}</span>
               <svg aria-hidden="true" focusable="false">
                 <use href="#i-arrow" />
               </svg>
@@ -214,24 +232,27 @@ export async function CorpsAccueil2027() {
           ))}
         </ul>
       </section>
-      {/* 2. Les six prestations en grille bento : la Journée IA en grande tuile, les autres de tailles inégales. */}
+      {/* 2. Les cinq offres en grille bento : la Journée IA en grande tuile, les autres de tailles inégales. */}
       <section className="band faisons" id="offre" aria-labelledby="t-offre">
         <div className="in">
           <h2 className="h2 petit" id="t-offre">
             Ce que nous faisons <em className="acc">pour vous</em>
           </h2>
-          <p className="f-seul">Chaque offre se prend seule, ou avec les autres.</p>
-          <ul className="bento" role="list" aria-label="Nos 6 prestations">
+          <p className="f-seul">
+            Chaque offre se prend seule, ou avec les autres. Vous pouvez aussi commencer directement
+            par un audit, une formation ou une automatisation.
+          </p>
+          <ul className="bento" role="list" aria-label="Nos 5 offres">
             {CARTES_OFFRE.map((c, k) => (
               <li
                 key={c.href}
                 className={k === 0 ? "pc ved" : `pc pc-${c.cle}`}
                 style={{ "--k": k } as CSSProperties}
               >
-                {k === 0 ? <span className="pc-tag">Pour commencer</span> : null}
+                {k === 0 ? <span className="pc-tag">Notre offre phare</span> : null}
                 <img
                   className="pc-img"
-                  src={`/refonte/pages/accueil/visuels/dir-a/carte-${c.cle}.svg`}
+                  src={`/refonte/pages/accueil/visuels/dir-a/carte-${c.image ?? c.cle}.svg`}
                   alt=""
                   width="480"
                   height="320"
@@ -245,7 +266,6 @@ export async function CorpsAccueil2027() {
                     </Link>
                   </h3>
                   <p>{c.texte}</p>
-                  {k === 0 ? <p className="pc-prix">{PRIX}</p> : null}
                   {c.devis ? <p className="pc-devis">{c.devis}</p> : null}
                   <span className="pc-va" aria-hidden="true">
                     <svg aria-hidden="true" focusable="false">
@@ -633,11 +653,10 @@ export async function CorpsAccueil2027() {
                 <span className="etq">Avec nous</span>
                 <p>sur devis, vous choisissez la suite</p>
                 <ul className="prest pastilles">
-                  <li>Mise en place de l’IA</li>
+                  <li>Audit IA approfondi</li>
                   <li>Formations IA</li>
-                  <li>Coaching IA</li>
-                  <li>Sites web IA</li>
-                  <li>Audit IA</li>
+                  <li>Automatisations</li>
+                  <li>Mise en place de l’IA</li>
                 </ul>
                 <a className="lien-fl" href="#offre">
                   Voir tout ce que nous faisons{" "}
@@ -1684,7 +1703,7 @@ export async function CorpsAccueil2027() {
           </div>
           <div className="pied-eq">
             <p className="leg-a">
-              L’IA prépare, vous validez. Rien ne part sans votre accord.{" "}
+              Vous validez ce que l’IA prépare. Rien ne part sans votre accord.{" "}
               <Link className="lien-fl clair" href="/fr/implementation" prefetch={false}>
                 Mise en place de l’IA, sur devis
               </Link>
@@ -1725,12 +1744,12 @@ export async function CorpsAccueil2027() {
         </div>
       </section>
       <section className="band sable" id="france" aria-labelledby="t-france">
-        <div className={carte ? "in fr-grid" : "in fr-grid sans-carte"}>
-          {carte ? <div className="carte-w">{carte}</div> : null}
+        <div className="in fr-grid">
+          <h2 className="h2 fr-titre" id="t-france">
+            Chez vous, partout en <em className="acc">France</em>
+          </h2>
+          <div className="carte-w">{carte}</div>
           <div className="fr-tx">
-            <h2 className="h2" id="t-france">
-              Chez vous, partout en <em className="acc">France</em>
-            </h2>
             <details className="regs-d">
               <summary>Les régions</summary>
               <ul className="regs" aria-label="Régions">
@@ -1843,9 +1862,10 @@ export async function CorpsAccueil2027() {
             </h2>
             <p className="bref reponse" data-en-bref>
               <b>En bref.</b> Axion-IA.com met l’IA au travail dans les entreprises, associations,
-              collectivités et administrations, partout en France. Formations, coaching, mise en
-              place de l’IA, sites web IA et audit{"\u202f"}; la Journée IA est le point de départ
-              {"\u202f"}: {PRIX}, dans vos locaux.
+              collectivités et administrations, partout en France. Audit IA approfondi, formations,
+              automatisations et mise en place de l’IA{"\u202f"}; la Journée IA est notre offre
+              phare{"\u202f"}: {PRIX}, dans vos locaux. Le premier pas{"\u202f"}: un échange
+              gratuit.
             </p>
           </div>
           <div className="b12-l">

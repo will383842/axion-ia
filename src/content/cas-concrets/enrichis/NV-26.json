@@ -1,0 +1,110 @@
+{
+  "id": "NV-26",
+  "requete_principale": "retours après la pose",
+  "titre_question": "Comment limiter les retours après la pose avec l'IA ?",
+  "meta_description": "Limiter les retours après la pose avec l'IA : cotes à revoir avant commande, liste de chargement la veille. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut aider à limiter les retours après la pose : elle signale les cotes incohérentes et prépare la liste de chargement. Axion-IA.com met en place ces contrôles avec les TPE et les PME ; le métreur valide chaque relevé avant toute commande.",
+  "definition": "Les retours après la pose sont les visites supplémentaires qu'une équipe doit faire chez un client pour terminer un chantier : cote fausse, pièce oubliée ou élément manquant.",
+  "intertitres": {
+    "gain": "Voir le manque avant de partir",
+    "demonstration": "Deux chantiers contrôlés avant le départ",
+    "situation": "La pièce restée au dépôt",
+    "moyen": "Du métré au camion",
+    "conditions": "Ce que le contrôle laisse passer",
+    "validation": "Qui valide les cotes ?",
+    "questions": "Vos questions sur métré et chargement"
+  },
+  "forme": "organisation",
+  "role_ia": "L'IA compare les cotes relevées, signale les incohérences, tire la liste de chargement du bon de commande et la transmet à l'équipe.",
+  "demonstration": {
+    "entree": [
+      "Le 10 mars 2027 ; pose chez Mme Roche le 11 mars.",
+      "Commande Roche : 3 fenêtres, 1 porte, 4 habillages, 1 seuil.",
+      "Au dépôt : 3 fenêtres, 1 porte, 3 habillages, aucun seuil.",
+      "Métré Blanc, séjour : 1 200 mm en haut, 1 120 mm en bas."
+    ],
+    "traitement": [
+      "Comparer quantités commandées et pointées.",
+      "Un écart de largeur est à confirmer."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : contrôles du 10 mars avant pose et commande",
+      "colonnes": ["Chantier", "Élément", "Constat", "État"],
+      "lignes": [
+        ["Roche, 11 mars", "Fenêtres et porte", "4 sur 4 au dépôt", "Prêt"],
+        ["Roche, 11 mars", "Habillages", "3 sur 4 au dépôt", "À vérifier"],
+        ["Roche, 11 mars", "Seuil", "0 sur 1 au dépôt", "Manquant"],
+        ["Blanc", "Largeur du séjour", "1 200 mm en haut, 1 120 mm en bas", "En attente"]
+      ]
+    },
+    "lecture": "Le seuil et un habillage sont à retrouver avant de partir chez Mme Roche. La commande Blanc reste en attente : le métreur reprend la largeur ou confirme l'écart."
+  },
+  "prerequis": [
+    "Des bons de commande saisis, avec les quantités par élément.",
+    "Un téléphone pour photographier chaque ouverture pendant le métré.",
+    "Une personne au dépôt qui pointe les pièces la veille."
+  ],
+  "limites": [
+    "Une cote fausse mais cohérente avec les autres passe le contrôle sans être signalée.",
+    "Une pièce pointée au dépôt puis laissée à terre manquera quand même sur le chantier.",
+    "La liste reprend le bon de commande : un élément jamais commandé n'y figure pas."
+  ],
+  "questions_longues": [
+    {
+      "question": "L'IA mesure-t-elle les ouvertures à la place du métreur ?",
+      "reponse": "Non, l'IA ne mesure pas les ouvertures : le métreur prend les cotes sur place et les saisit dans une trame avec photos. L'IA compare ensuite les valeurs entre elles et signale celles qui étonnent. La décision de reprendre une mesure reste la sienne."
+    },
+    {
+      "question": "Quelles photos prendre pendant le métré d'une fenêtre ?",
+      "reponse": "Les photos d'un métré montrent l'ouverture entière, de face, puis les points qui compliquent la pose : appui, coffre de volet, plinthes, arrivée électrique. Choisissez la liste avec vos poseurs, car ils savent ce qui leur a manqué. La trame réclame chaque vue avant de clore le relevé."
+    },
+    {
+      "question": "Que faire quand une pièce manque la veille de la pose ?",
+      "reponse": "Une pièce manquante la veille de la pose se cherche d'abord au dépôt et dans les véhicules, puis auprès du fournisseur. Si elle ne peut pas arriver à temps, prévenez le client et décidez : poser une partie ou déplacer la visite. La ligne reste marquée « Manquant » tant qu'elle n'est pas pointée."
+    },
+    {
+      "question": "Comment noter la cause d'un retour sans alourdir la journée ?",
+      "reponse": "La cause d'un retour peut être notée en quelques mots dictés depuis le téléphone : cote, oubli à la commande, pièce restée au dépôt ou défaut reçu. Un relevé mensuel les classe. Le responsable de pose choisit alors un point à corriger, avec l'équipe concernée."
+    },
+    {
+      "question": "Le contrôle avant la pose convient-il aussi à un cuisiniste ?",
+      "reponse": "Oui, le contrôle du métré et du chargement avant la pose convient à un cuisiniste, à condition d'adapter la trame aux pièces du métier : murs, arrivées d'eau, prises, façades et poignées. Les contrôles de cotes changent également. Commencez par les oublis que vos équipes citent le plus, puis complétez la liste chantier après chantier."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois lignes du tableau fictif : habillages, seuil et cote Blanc ; le seuil manquant est mis en couleur.",
+    "legende": "Données fictives : le seuil manque la veille de la pose.",
+    "lignes": [
+      ["Habillages", "3 sur 4"],
+      ["Seuil", "Manquant"],
+      ["Cote Blanc", "En attente"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Contrôler le métré et le chargement avant d'aller poser",
+    "resume_court": "Le métré se fait avec photos, les cotes incohérentes sont signalées avant commande et la liste de chargement est préparée la veille.",
+    "ce_que_ca_change": "Un seuil oublié ou une cote douteuse peut se voir avant le départ, quand il reste possible de corriger sans déplacer une équipe pour rien.",
+    "situation_depart": "Une équipe arrive chez une cliente avec trois fenêtres à poser. L'habillage de la cuisine n'a pas été commandé, le seuil est resté sur une étagère du dépôt. Il faudra revenir une demi-journée à deux, seconde visite non facturable.",
+    "moyen": "Le métreur remplit une trame guidée avec des photos obligatoires. Les cotes qui se contredisent sont signalées avant la commande. La veille, le bon de commande devient une liste que le dépôt pointe.",
+    "etapes": [
+      "Vous choisissez les points à contrôler",
+      "La trame et la liste sont installées avec vous",
+      "Le métreur valide chaque relevé et ses photos",
+      "Le dépôt pointe les pièces la veille",
+      "L'équipe note la cause de chaque retour"
+    ],
+    "validation_humaine": "Le métreur valide chaque relevé ; le responsable de pose décide des corrections d'organisation.",
+    "formation_associee": "Votre équipe apprend à prendre un métré complet avec photos."
+  },
+  "a_verifier_droit": null
+}

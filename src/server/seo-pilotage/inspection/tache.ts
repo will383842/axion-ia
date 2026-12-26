@@ -2,17 +2,19 @@
  * Tâche `inspection` du robot « pilotage SEO » (P5) : branche la rotation sur Prisma, Redis et
  * l'API d'inspection d'URL de Google. Chargé À LA DEMANDE par le worker (après l'interrupteur).
  */
-import { gscInspecterUrlDetaille } from "@/server/content-gen/seo/gsc-client";
+import { gscInspecterUrlDetaille } from "../adaptateur/axion-server-content-gen-seo-gsc-client";
 
-import { sendTelegram } from "@/lib/telegram";
+import { sendTelegram } from "../adaptateur/axion-lib-telegram";
 
-import { CLE_ENRICHIS, resumerEnrichis } from "./enrichis";
+import { CLE_ENRICHIS, detaillerEnrichis, resumerEnrichis } from "./enrichis";
+import { depArchiveEnrichis, type PrismaEnrichis } from "./enrichis-archive";
 import {
   accesLignes,
   chargerCandidats,
   resumerResultatsEnrichis,
   type RedisPassages,
 } from "./donnees";
+import { inspectionFamillesActive } from "./echantillon-familles";
 import { inspectionHorsListeActive } from "./hors-liste";
 import { cheminsEnAttenteReexploration } from "./reexploration";
 import { magasinQuotaRedis } from "./quota";
@@ -39,6 +41,11 @@ export async function inspecterAvecEtat(url: string): Promise<ResultatInspection
   return {
     etat: "ok",
     enrichis: resumerEnrichis(r.resultat?.richResultsResult),
+    // Google omet `richResultsResult` quand la page n'a AUCUN résultat enrichi : l'absence, dans une
+    // réponse réussie, est « aucun » (ligne `_aucun`) et non « inconnu ».
+    detailEnrichis: detaillerEnrichis(
+      (r.resultat?.richResultsResult ?? {}) as Parameters<typeof detaillerEnrichis>[0],
+    ),
     resultat: {
       verdict: s?.verdict?.slice(0, 40) ?? null,
       couverture: s?.coverageState?.slice(0, 200) ?? null,
@@ -60,13 +67,18 @@ export async function tacheInspection(deps: {
   readonly prisma: Prisma;
   readonly redis: RedisComplet;
   readonly maintenant?: () => Date;
+  /** Vrai dès que le worker s'arrête (mise en ligne). */
+  readonly arretDemande?: (() => boolean) | undefined;
 }): Promise<BilanRotation> {
   const maintenant = deps.maintenant ?? (() => new Date());
   return executerRotation({
     magasinQuota: magasinQuotaRedis(deps.redis),
     maintenant,
+    arretDemande: deps.arretDemande,
     // K4 : hors liste allumée ⇒ la rotation ne dispose plus que de 1 000 par jour (400 cédées).
     horsListeActif: inspectionHorsListeActive(),
+    // P-dc-7 : échantillon par famille allumé ⇒ la rotation cède 50 de plus.
+    famillesActif: inspectionFamillesActive(),
     attendre: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
     chargerCandidats: async () => {
       const candidats = await chargerCandidats(deps.prisma, deps.redis, maintenant());
@@ -90,6 +102,7 @@ export async function tacheInspection(deps: {
     noterEnrichis: async (chemin, r) => {
       await deps.redis.hset(CLE_ENRICHIS, chemin, JSON.stringify(r));
     },
+    ...depArchiveEnrichis(deps.prisma as PrismaEnrichis, maintenant),
     ...(alerteCanoniqueActive(process.env)
       ? {
           alerterCanonique: async (a) => {

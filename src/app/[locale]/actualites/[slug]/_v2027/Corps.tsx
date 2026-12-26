@@ -13,7 +13,7 @@ import { Titre } from "@/components/pages-2027/socle/Titre";
 import { UnsplashCredit } from "@/components/media/UnsplashCredit";
 import { estUrlPhotoUnsplash, photoAffichable } from "@/lib/images/photo-unsplash";
 import { prisma } from "@/lib/prisma";
-import { ensureArticleMetaDescription, SITE_URL } from "@/lib/seo";
+import { buildWebPageJsonLd, ensureArticleMetaDescription, SITE_URL } from "@/lib/seo";
 import { buildNewsArticleJsonLd } from "@/lib/seo-content-gen-factories";
 import {
   altIllustrationParCategorie,
@@ -40,7 +40,14 @@ import { paliersIndexable } from "@/lib/seo/markdown-alternate";
 import { faqPageUnique } from "@/components/content-gen/faq-page-unique";
 import { itemsPourJsonLd } from "@/components/content-gen/ArticleFaq";
 import { aDesSourcesAffichables, sourceAffichable } from "@/components/content-gen/ArticleSources";
-import { AppelFinal2027, Feuille2027, Visuel, dateCourte, dateLongue } from "../../_v2027/commun";
+import {
+  AppelFinal2027,
+  Feuille2027,
+  Visuel,
+  dateCourte,
+  dateLongue,
+  typoFr,
+} from "../../_v2027/commun";
 import { MENTION_IA_2027 } from "../../_v2027/contenu-2027";
 
 /** La brève chargée par `page.tsx` (traduction française + article, auteur et rubrique). */
@@ -188,6 +195,18 @@ export async function CorpsActualite2027({ t, slug }: { t: TraductionActualite; 
     ...(citations.length > 0 ? { citations } : {}),
   });
 
+  // La page elle-même (l'article la cite par `mainEntityOfPage`) : date, passages à lire, article porté.
+  const pageJsonLd = buildWebPageJsonLd({
+    locale: "fr",
+    path: `/actualites/${slug}`,
+    id: `${SITE_URL}/fr/actualites/${slug}`,
+    name: t.title,
+    description: description(t),
+    dateModified: (t.updatedAt ?? article.publishedAt ?? article.createdAt).toISOString(),
+    mainEntity: { "@id": `${SITE_URL}/fr/actualites/${slug}#article` },
+    speakable: { selectors: ["#hero-heading", "[data-en-bref]"] },
+  });
+
   const [liees, adjacentes] = await Promise.all([
     findRelatedArticles({ currentSlug: slug, currentTitle: t.title, locale: "fr", limit: 3 }),
     loadAdjacentArticlesByType(slug, "fr", "news"),
@@ -213,8 +232,11 @@ export async function CorpsActualite2027({ t, slug }: { t: TraductionActualite; 
   const coupe = titreEntier.indexOf(" : ");
   const titre =
     coupe > 0
-      ? { avant: `${titreEntier.slice(0, coupe + 3)}`, accent: titreEntier.slice(coupe + 3) }
-      : titreEntier;
+      ? {
+          avant: `${typoFr(titreEntier.slice(0, coupe))}\u00a0: `,
+          accent: typoFr(titreEntier.slice(coupe + 3)),
+        }
+      : typoFr(titreEntier);
   const toc = sommaire?.toc ?? [];
 
   return (
@@ -230,6 +252,7 @@ export async function CorpsActualite2027({ t, slug }: { t: TraductionActualite; 
       ) : null}
       <JsonLd
         graphe={[
+          pageJsonLd,
           newsJsonLd,
           faqCorps,
           liees.length > 0
@@ -442,10 +465,10 @@ export async function CorpsActualite2027({ t, slug }: { t: TraductionActualite; 
                       <div className="ac-txt">
                         <h3 className="ac-t">
                           <Link href={href} prefetch={false}>
-                            {r.title}
+                            {typoFr(r.title)}
                           </Link>
                         </h3>
-                        {r.excerpt ? <p className="ac-chapo">{r.excerpt}</p> : null}
+                        {r.excerpt ? <p className="ac-chapo">{typoFr(r.excerpt)}</p> : null}
                         {r.publishedAt ? (
                           <p className="ac-src">
                             {/^\d{4}-\d{2}-\d{2}/.test(r.publishedAt)
@@ -463,12 +486,12 @@ export async function CorpsActualite2027({ t, slug }: { t: TraductionActualite; 
           <p className="ac-plus">
             {adjacentes.prev ? (
               <Link className="ac-lien" href={adjacentes.prev.href} prefetch={false}>
-                ‹ {adjacentes.prev.title}
+                ‹ {typoFr(adjacentes.prev.title)}
               </Link>
             ) : null}
             {adjacentes.next ? (
               <Link className="ac-lien" href={adjacentes.next.href} prefetch={false}>
-                {adjacentes.next.title} ›
+                {typoFr(adjacentes.next.title)} ›
               </Link>
             ) : null}
             <Link className="ac-lien" href="/fr/actualites" prefetch={false}>
@@ -479,7 +502,7 @@ export async function CorpsActualite2027({ t, slug }: { t: TraductionActualite; 
       ) : null}
 
       <AppelFinal2027
-        titre={{ avant: "Un sujet à regarder ", accent: "chez vous", apres: " ?" }}
+        titre={{ avant: "Un sujet à regarder ", accent: "chez vous", apres: "\u00a0?" }}
         depuis="actualite"
       />
     </CadrePage2027>

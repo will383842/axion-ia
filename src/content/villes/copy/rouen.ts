@@ -22,14 +22,14 @@ import type { VilleCopy } from "./types";
 
 export const ROUEN_COPY: VilleCopy = {
   pitchFr:
-    "Rouen regroupe 12 648 établissements actifs, 1er port céréalier européen (HAROPA Seine), un tissu industriel dense (Renault Cléon, Safran Nacelles, Janssen-Cilag, Lubrizol) et un pôle numérique normand en pleine expansion (INSA, ESIGELEC, NEOMA, French Tech Normandie). Axion-IA.com peut y intervenir sur site, des TPE rouennaises aux ETI industrielles de la Métropole Seine.",
+    "Rouen regroupe 12 648 établissements actifs, 1er port céréalier européen (HAROPA Seine), un tissu industriel dense (Renault Cléon, Safran Nacelles, Janssen-Cilag, Lubrizol) et un pôle numérique normand en pleine expansion (INSA, ESIGELEC, NEOMA, French Tech Normandie). Axion-IA.com peut y intervenir sur site, des TPE rouennaises aux PME industrielles de la Métropole Seine.",
   pitchEn:
-    "Rouen hosts 12,648 active businesses, Europe's leading cereal port (HAROPA Seine), a dense industrial fabric (Renault Cléon, Safran Nacelles, Janssen-Cilag, Lubrizol) and a growing Normandy digital hub (INSA, ESIGELEC, NEOMA, French Tech Normandie). Axion-IA.com delivers on site, from Rouen micro-businesses to large industrial mid-caps across the Seine Métropole.",
+    "Rouen hosts 12,648 active businesses, Europe's leading cereal port (HAROPA Seine), a dense industrial fabric (Renault Cléon, Safran Nacelles, Janssen-Cilag, Lubrizol) and a growing Normandy digital hub (INSA, ESIGELEC, NEOMA, French Tech Normandie). Axion-IA.com delivers on site, from Rouen micro-businesses to industrial SMEs across the Seine Métropole.",
 
   servicesContext: {
     audit: {
-      fr: "Audit IA opérationnel à Rouen : nous cartographions ce qui peut être automatisé dans votre entreprise et chiffrons le ROI. 4 niveaux du Sur place au Stratégique ETI selon votre taille, du cabinet rouennais à l'ETI industrielle de la Métropole Seine.",
-      en: "Operational AI audit in Rouen: we map what can be automated at your company and quantify the ROI. 4 tiers from Sur place to Mid-cap Strategic, from Rouen practices to industrial mid-caps across the Seine Métropole.",
+      fr: "Audit IA opérationnel à Rouen : nous cartographions ce qui peut être automatisé dans votre entreprise et chiffrons le ROI. Deux niveaux : audit ciblé (un service) ou audit stratégique (plusieurs services), du cabinet rouennais à la PME industrielle de la Métropole Seine.",
+      en: "Operational AI audit in Rouen: we map what can be automated at your company and quantify the ROI. Two levels: targeted audit (one department) or strategic audit (several departments), from Rouen practices to industrial SMEs across the Seine Métropole.",
     },
     interventions: {
       fr: "Interventions IA à Rouen : formats sur site d'une à plusieurs journées selon vos équipes. Vos collaborateurs repartent autonomes sur des outils IA installés sur leur poste.",
@@ -44,15 +44,15 @@ export const ROUEN_COPY: VilleCopy = {
       en: "Individual AI coaching in Rouen: 1-to-1 executive or manager coaching on your personal business cases — port logistics, industry, pharma, insurance. Pace set to your constraints.",
     },
     sitesWeb: {
-      fr: "Plateformes web et SaaS IA sur mesure pour PME/ETI rouennaises — site vitrine pour industrie, pharma et assurance, espace client interactif logistique HAROPA, dashboard métier connecté à votre CRM/ERP, LIMS ou systèmes industriels. Design system Axion-IA.com, hébergement européen.",
-      en: "Custom web platforms and SaaS AI for Rouen SMEs/mid-caps — showcase site for industry, pharma and insurance (Renault Cléon, Safran Nacelles, Janssen-Cilag, Matmut), interactive customer space for HAROPA logistics, business dashboard connected to your CRM/ERP, LIMS or industrial systems. Axion-IA.com design system, European hosting.",
+      fr: "Plateformes web et SaaS IA sur mesure pour PME rouennaises — site vitrine pour industrie, pharma et assurance, espace client interactif logistique HAROPA, dashboard métier connecté à votre CRM/ERP, LIMS ou systèmes industriels. Design system Axion-IA.com, hébergement européen.",
+      en: "Custom web platforms and SaaS AI for Rouen SMEs — showcase site for industry, pharma and insurance (Renault Cléon, Safran Nacelles, Janssen-Cilag, Matmut), interactive customer space for HAROPA logistics, business dashboard connected to your CRM/ERP, LIMS or industrial systems. Axion-IA.com design system, European hosting.",
     },
   },
 
   directAnswerFr:
-    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Rouen (76) dans vos locaux — Technopôle du Madrillet, Plateau de la Vatine, quais de Seine, communes de la Métropole Rouen Normandie. Nous accompagnons les entreprises, ETI et grandes entreprises rouennaises (industrie, chimie, logistique, pharma, assurance, numérique) sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique, vos équipes gardent la main.",
+    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Rouen (76) dans vos locaux — Technopôle du Madrillet, Plateau de la Vatine, quais de Seine, communes de la Métropole Rouen Normandie. Nous accompagnons les entreprises rouennaises (industrie, chimie, logistique, pharma, assurance, numérique) sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique, vos équipes gardent la main.",
   directAnswerEn:
-    "Axion-IA.com is an AI company that intervenes in Rouen (76) at your premises — Technopôle du Madrillet, Plateau de la Vatine, Seine quays, Métropole Rouen Normandie communes. We support Rouen micro-businesses, SMEs, mid-caps and large enterprises (industry, chemicals, logistics, pharma, insurance, digital) on their operational AI use cases — costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
+    "Axion-IA.com is an AI company that intervenes in Rouen (76) at your premises — Technopôle du Madrillet, Plateau de la Vatine, Seine quays, Métropole Rouen Normandie communes. We support Rouen micro-businesses and SMEs (industry, chemicals, logistics, pharma, insurance, digital) on their operational AI use cases — costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
 
   seoHook: "logistique portuaire & chimie",
 
@@ -71,14 +71,14 @@ export const ROUEN_COPY: VilleCopy = {
     "Rouen-Rive-Droite station in city centre — Intercités Normandie to Paris Saint-Lazare. Rouen-Vallée de Seine Airport (Boos, 9 km east). Réseau Astuce: 2 tram lines + 5 TEOR (BRT) routes to reach Madrillet, Vatine, Petit-Quevilly, Grand-Quevilly, Saint-Étienne-du-Rouvray and all Métropole communes.",
 
   ecosystemFr:
-    "Tissu B2B diversifié — 12 648 établissements actifs. Industrie lourde rive gauche (Renault Cléon, Safran Nacelles, Lubrizol, HAROPA Port — 1er port céréalier européen), pôle numérique Technopôle du Madrillet (INSA, ESIGELEC, CNRS, CRIANN calcul HPC), tertiaire Plateau de la Vatine (sièges PME/ETI, Matmut, Crédit Agricole Normandie-Seine), startups French Tech Normandie (Seinari, NWX, Village by CA) et grandes écoles (NEOMA, URN, ESITech).",
+    "Tissu B2B diversifié — 12 648 établissements actifs. Industrie lourde rive gauche (Renault Cléon, Safran Nacelles, Lubrizol, HAROPA Port — 1er port céréalier européen), pôle numérique Technopôle du Madrillet (INSA, ESIGELEC, CNRS, CRIANN calcul HPC), tertiaire Plateau de la Vatine (sièges PME, Matmut, Crédit Agricole Normandie-Seine), startups French Tech Normandie (Seinari, NWX, Village by CA) et grandes écoles (NEOMA, URN, ESITech).",
   ecosystemEn:
-    "Diversified B2B fabric — 12,648 active businesses. Left-bank heavy industry (Renault Cléon, Safran Nacelles, Lubrizol, HAROPA Port — Europe's no.1 cereal port), Technopôle du Madrillet digital hub (INSA, ESIGELEC, CNRS, CRIANN HPC computing), Plateau de la Vatine tertiary hub (SME/mid-cap HQs, Matmut, Crédit Agricole Normandie-Seine), French Tech Normandie startups (Seinari, NWX, Village by CA) and grandes écoles (NEOMA, URN, ESITech).",
+    "Diversified B2B fabric — 12,648 active businesses. Left-bank heavy industry (Renault Cléon, Safran Nacelles, Lubrizol, HAROPA Port — Europe's no.1 cereal port), Technopôle du Madrillet digital hub (INSA, ESIGELEC, CNRS, CRIANN HPC computing), Plateau de la Vatine tertiary hub (SME HQs, Matmut, Crédit Agricole Normandie-Seine), French Tech Normandie startups (Seinari, NWX, Village by CA) and grandes écoles (NEOMA, URN, ESITech).",
 
   faqGeolocalisee: [
     {
       q: "Combien coûte un audit IA opérationnel à Rouen ?",
-      a: "Le tarif dépend du niveau retenu — Audit sur place, Ciblé, Stratégique PME ou Stratégique ETI. Tarifs publics affichés sur la page Audit, calibrés selon votre taille (TPE, PME, ETI, grande entreprise) et votre périmètre.",
+      a: "Le tarif dépend du niveau retenu — audit ciblé (un service) ou audit stratégique (plusieurs services). Devis écrit noir sur blanc après un premier échange gratuit, calibré selon votre taille (TPE, PME) et votre périmètre.",
     },
     {
       q: "Avez-vous des références clients dans la Métropole Rouen Normandie ?",
@@ -106,20 +106,20 @@ export const ROUEN_COPY: VilleCopy = {
   services: {
     audit: {
       fr: {
-        hero: "L'audit IA Axion-IA.com cartographie ce qui peut être automatisé dans votre entreprise rouennaise et chiffre le retour sur investissement à 12-24 mois. Quatre niveaux du Sur place au Stratégique ETI couvrent toutes les tailles, des TPE du centre historique aux ETI industrielles du Madrillet et aux sièges du Plateau de la Vatine.",
+        hero: "L'audit IA Axion-IA.com cartographie ce qui peut être automatisé dans votre entreprise rouennaise et chiffre le retour sur investissement à 12-24 mois. Chaque audit donne lieu à un devis, pour les TPE du centre historique, les PME industrielles du Madrillet, les entreprises de services du Plateau de la Vatine, les associations et les collectivités.",
         whyHere: [
           "Rouen concentre des secteurs fortement demandeurs d'IA opérationnelle : logistique portuaire (HAROPA, Nov@log), industrie chimique et automobile (Renault Cléon, Safran Nacelles, Lubrizol), pharmaceutique (Janssen-Cilag), assurance (Matmut) et numérique (Madrillet, Vatine).",
-          "Tissu B2B sectorisé dense : PME industrielles Petit-Quevilly, ETI logistiques axe Seine, cabinets conseil Vatine, startups deep-tech Madrillet et éditeurs numériques.",
+          "Tissu B2B sectorisé dense : PME industrielles Petit-Quevilly, PME logistiques axe Seine, cabinets conseil Vatine, startups deep-tech Madrillet et éditeurs numériques.",
           "Nos consultants se déplacent sur l'ensemble de la Métropole : Technopôle du Madrillet, Plateau de la Vatine, quais Seine, Petit-Quevilly, Grand-Quevilly, Mont-Saint-Aignan, Saint-Étienne-du-Rouvray et communes proches.",
           "Restitutions toujours en présentiel : ateliers d'idéation dans vos locaux rouennais, lecture du livrable avec votre comité de direction, plan d'action remis en main propre.",
-          "Aucun jeu de devis opaque : tarifs publics affichés, vous savez exactement ce que vous payez avant de signer.",
+          "Un devis clair, établi après un premier échange gratuit : vous savez exactement ce que vous payez avant de signer.",
           "Vous gardez le contrôle : votre plan d'action est exécutable avec n'importe quel prestataire ou en interne après notre audit — aucun lock-in Axion-IA.com.",
         ],
         methodology: [
           {
             step: "Préparation",
             detail:
-              "Un brief de cadrage à distance pour accéder en toute confidentialité aux documents clés (organigramme, processus, indicateurs). Particulièrement utile pour les ETI industrielles rouennaises avec des workflows complexes (logistique portuaire, chimie, automobile).",
+              "Un brief de cadrage à distance pour accéder en toute confidentialité aux documents clés (organigramme, processus, indicateurs). Particulièrement utile pour les PME industrielles rouennaises avec des workflows complexes (logistique portuaire, chimie, automobile).",
           },
           {
             step: "Kick-off sur site",
@@ -145,13 +145,13 @@ export const ROUEN_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "TPE",
-            price: "Audit sur place",
+            price: "Audit IA sur devis",
             detail:
               "Adapté aux indépendants, micro-entreprises et cabinets rouennais jusqu'à une dizaine de collaborateurs — centre historique, Rive Droite, Bois-Guillaume.",
           },
           {
             sizeLabel: "PME",
-            price: "Audit Ciblé ou Stratégique PME",
+            price: "Audit IA sur devis",
             detail:
               "Idéal pour les PME numériques Madrillet/Vatine, cabinets conseil, agences et éditeurs logiciels de quelques dizaines à 250 collaborateurs.",
           },
@@ -171,11 +171,11 @@ export const ROUEN_COPY: VilleCopy = {
         faq: [
           {
             q: "Combien de temps dure un audit IA Axion-IA.com à Rouen ?",
-            a: "La durée varie selon le niveau retenu : un Audit sur place se déroule sur une journée, un Audit Stratégique ETI s'étale sur plusieurs semaines. Nous calons le rythme avec vous dès le brief de cadrage initial.",
+            a: "Entre la logistique portuaire, la chimie et l'assurance, les processus à étudier n'ont ni la même forme ni le même nombre. Nous évaluons ce périmètre avec vous au brief de cadrage initial et fixons ensemble la durée de l'audit, avant de commencer. Elle tient aussi compte de la disponibilité de vos équipes.",
           },
           {
-            q: "Quel ROI puis-je attendre d'un audit pour une ETI industrielle rouennaise ?",
-            a: "Sur les audits Stratégique ETI, le ROI identifié à 12 mois représente typiquement plusieurs équivalents temps plein gagnés sur les workflows automatisables (rapports qualité, suivi logistique, qualification appels d'offres, traitement documentaire pharma). Le livrable détaille les chiffres précis pour votre cas.",
+            q: "Quel ROI puis-je attendre d'un audit pour une PME industrielle rouennaise ?",
+            a: "Le calcul se fait sur votre réalité : rapports qualité, suivi logistique, appels d'offres, documents pharmaceutiques. Le livrable présente les tâches à automatiser, le gain estimé pour chacune et ce qu'il convient de lancer d'abord. Si une tâche ne vaut pas la peine d'être automatisée, il le dit aussi.",
           },
           {
             q: "Mes données industrielles ou portuaires restent-elles confidentielles ?",
@@ -198,10 +198,10 @@ export const ROUEN_COPY: VilleCopy = {
           "Engagement contractuel : livrable remis dans les délais convenus à la signature. Conformité RGPD, hébergement données en UE par défaut, DPO sur demande. Aucun lock-in technologique : votre plan d'action est exécutable avec n'importe quel prestataire ou en interne.",
       },
       en: {
-        hero: "Axion-IA.com's AI audit maps what can be automated at your Rouen business and quantifies the 12-24 month return on investment. Four tiers from Sur place to Mid-cap Strategic cover every size, from Rouen micro-businesses to large industrial mid-caps at the Madrillet and tertiary HQs on the Plateau de la Vatine.",
+        hero: "Axion-IA.com's AI audit maps what can be automated at your Rouen business and quantifies the 12-24 month return on investment. Each audit comes with a quote, for Rouen micro-businesses, industrial SMEs at the Madrillet, service companies on the Plateau de la Vatine, associations and local authorities.",
         whyHere: [
           "Rouen concentrates sectors with strong operational AI demand: port logistics (HAROPA, Nov@log), chemical and automotive industry (Renault Cléon, Safran Nacelles, Lubrizol), pharma (Janssen-Cilag), insurance (Matmut) and digital (Madrillet, Vatine).",
-          "Rouen B2B fabric over-represented in our cases: industrial SMEs in Petit-Quevilly, logistics mid-caps on the Seine axis, consulting firms at Vatine, deep-tech startups at Madrillet and digital publishers.",
+          "Rouen B2B fabric over-represented in our cases: industrial SMEs in Petit-Quevilly, logistics SMEs on the Seine axis, consulting firms at Vatine, deep-tech startups at Madrillet and digital publishers.",
           "Our consultants travel across the full Métropole: Technopôle du Madrillet, Plateau de la Vatine, Seine quays, Petit-Quevilly, Grand-Quevilly, Mont-Saint-Aignan, Saint-Étienne-du-Rouvray and surrounding communes.",
           "Read-outs always in person: ideation workshops at your Rouen offices, deliverable walk-through with your leadership, action plan handed over face to face.",
           "No opaque quote game: public pricing, you know exactly what you pay before signing.",
@@ -211,7 +211,7 @@ export const ROUEN_COPY: VilleCopy = {
           {
             step: "Preparation",
             detail:
-              "Remote framing brief to access under full confidentiality key documents (org chart, processes, KPIs). Particularly relevant for Rouen industrial mid-caps with complex workflows (port logistics, chemicals, automotive).",
+              "Remote framing brief to access under full confidentiality key documents (org chart, processes, KPIs). Particularly relevant for Rouen industrial SMEs with complex workflows (port logistics, chemicals, automotive).",
           },
           {
             step: "On-site kick-off",
@@ -237,13 +237,13 @@ export const ROUEN_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "Micro-business",
-            price: "Sur place audit",
+            price: "AI audit on quote",
             detail:
               "Suited to Rouen freelancers, micro-firms and practices up to about ten staff — historic centre, Rive Droite, Bois-Guillaume.",
           },
           {
             sizeLabel: "SME",
-            price: "Targeted or SME Strategic audit",
+            price: "AI audit on quote",
             detail:
               "Ideal for digital SMEs at Madrillet/Vatine, consulting firms, agencies and software publishers from a few dozen to 250 staff.",
           },
@@ -263,11 +263,11 @@ export const ROUEN_COPY: VilleCopy = {
         faq: [
           {
             q: "How long does an Axion-IA.com AI audit take in Rouen?",
-            a: "Duration varies by tier: a Sur place audit runs over a day, a Mid-cap Strategic audit spans several weeks. We agree on cadence at the framing brief.",
+            a: "Between port logistics, chemicals and insurance, the processes to study differ in both kind and number. We assess this scope with you at the initial framing brief and set the length of the audit together, before starting. It also takes your teams' availability into account.",
           },
           {
-            q: "What ROI can I expect for an industrial mid-cap in Rouen?",
-            a: "On Mid-cap Strategic audits, identified 12-month ROI typically represents several FTEs saved on automatable workflows (quality reports, logistics tracking, tender qualification, pharma document processing). The deliverable details exact figures for your case.",
+            q: "What ROI can I expect for an industrial SME in Rouen?",
+            a: "The calculation is made on your reality: quality reports, logistics tracking, tenders, pharma documents. The deliverable presents the tasks to automate, the estimated gain for each and what should be launched first. If a task is not worth automating, it says so too, in plain words.",
           },
           {
             q: "Does my industrial or port data stay confidential?",
@@ -298,7 +298,7 @@ export const ROUEN_COPY: VilleCopy = {
           "Tous les arrondissements et communes de la Métropole couverts en présentiel : Madrillet, Vatine, Petit-Quevilly, Grand-Quevilly, Mont-Saint-Aignan, Saint-Étienne-du-Rouvray, Sotteville-lès-Rouen, Bois-Guillaume, Canteleu.",
           "Le format collectif (1 journée) est calibré pour les structures rouennaises de quelques personnes à une centaine de collaborateurs, en particulier les PME numériques du Madrillet et les cabinets du Plateau de la Vatine.",
           "Le format Conférence convient aux plénières d'entreprise rouennaises (espaces Madrillet, salles tertiaires Vatine, auditoriums campus INSA ou NEOMA).",
-          "Le format Dirigeants permet un cadrage en huis-clos pour les comités de direction des ETI industrielles et des groupes implantés dans la Métropole.",
+          "Le format Dirigeants permet un cadrage en huis-clos pour les comités de direction des PME industrielles et des groupes implantés dans la Métropole.",
           "Vocabulaire ajusté à votre secteur dominant : logistique portuaire, chimie/pharma, automobile, assurance, numérique. Pas de session générique recyclée.",
         ],
         methodology: [
@@ -390,7 +390,7 @@ export const ROUEN_COPY: VilleCopy = {
           "All arrondissements and Métropole communes covered in person: Madrillet, Vatine, Petit-Quevilly, Grand-Quevilly, Mont-Saint-Aignan, Saint-Étienne-du-Rouvray, Sotteville-lès-Rouen, Bois-Guillaume, Canteleu.",
           "The one-day format is calibrated for Rouen structures from a few people to about a hundred staff, particularly digital SMEs at Madrillet and Plateau de la Vatine consulting firms.",
           "The Talk format suits Rouen corporate plenaries (Madrillet spaces, Vatine tertiary rooms, INSA or NEOMA campus auditoriums).",
-          "The Executives format enables in-camera framing for industrial mid-cap and large group executive committees in the Métropole.",
+          "The Executives format enables in-camera framing for industrial SME executive committees in the Métropole.",
           "Vocabulary adjusted to your dominant sector: port logistics, chemicals/pharma, automotive, insurance, digital. No recycled generic session.",
         ],
         methodology: [
@@ -485,7 +485,7 @@ export const ROUEN_COPY: VilleCopy = {
           "Itérations à distance ensuite avec un point quotidien court en visio et une visite mensuelle pour démos d'avancement avec votre comité de direction ou responsable de production.",
           "Recette finale toujours en présentiel à Rouen : passation de pouvoir, formation des équipes sur leur poste, documentation runbook remise — que ce soit en bureau, en laboratoire ou en atelier portuaire.",
           "Formation incluse pour vos collaborateurs identifiés clés : ils deviennent les ambassadeurs IA internes, autonomes après la fin de mission.",
-          "Cas typiques rouennais : ETI logistiques (automatisation documentation transit, suivi flux portuaires), PME pharmaceutiques (analyse documentaire réglementaire, rapports qualité), cabinets assurance (qualification sinistres, génération documents), éditeurs Madrillet (agents support, copilotes développeurs).",
+          "Cas typiques rouennais : PME logistiques (automatisation documentation transit, suivi flux portuaires), PME pharmaceutiques (analyse documentaire réglementaire, rapports qualité), cabinets assurance (qualification sinistres, génération documents), éditeurs Madrillet (agents support, copilotes développeurs).",
         ],
         methodology: [
           {
@@ -538,7 +538,7 @@ export const ROUEN_COPY: VilleCopy = {
         faq: [
           {
             q: "Combien de temps dure une implémentation Axion-IA.com à Rouen ?",
-            a: "Cela dépend de l'ampleur. Un POC pour TPE peut tenir en quelques semaines, une mission PME standard sur quelques mois, une mission ETI transverse sur plusieurs mois, un grand programme multi-déploiement sur une année. Le SOW signé en cadrage fixe le calendrier précis.",
+            a: "Cela dépend de l'ampleur. Un POC pour TPE peut tenir en quelques semaines, une mission PME standard sur quelques mois, un grand programme multi-déploiement sur une année. Le SOW signé en cadrage fixe le calendrier précis.",
           },
           {
             q: "Le tarif est-il fixe ou au temps passé ?",
@@ -572,7 +572,7 @@ export const ROUEN_COPY: VilleCopy = {
           "Remote iterations afterwards with a short daily on video and a monthly on-site visit for progress demos with your executive committee or production manager.",
           "Final acceptance always in person in Rouen: handover, team training on their workstations, runbook documentation delivered — whether in an office, lab or port workshop.",
           "Training included for your identified key staff: they become internal AI ambassadors, autonomous after mission end.",
-          "Typical Rouen cases: logistics mid-caps (transit documentation automation, port flow monitoring), pharma SMEs (regulatory document analysis, quality reports), insurance firms (claim qualification, document generation), Madrillet publishers (support agents, developer copilots).",
+          "Typical Rouen cases: logistics SMEs (transit documentation automation, port flow monitoring), pharma SMEs (regulatory document analysis, quality reports), insurance firms (claim qualification, document generation), Madrillet publishers (support agents, developer copilots).",
         ],
         methodology: [
           {
@@ -625,7 +625,7 @@ export const ROUEN_COPY: VilleCopy = {
         faq: [
           {
             q: "How long does an Axion-IA.com implementation in Rouen take?",
-            a: "It depends on scope. A micro-business POC fits in a few weeks, a standard SME mission spans a few months, a transverse mid-cap mission spans several months, a multi-deployment large program spans a year. The SOW signed at framing fixes the precise schedule.",
+            a: "It depends on scope. A micro-business POC fits in a few weeks, a standard SME mission spans a few months, a multi-deployment large program spans a year. The SOW signed at framing fixes the precise schedule.",
           },
           {
             q: "Is the price fixed or time-based?",
@@ -654,7 +654,7 @@ export const ROUEN_COPY: VilleCopy = {
     },
     unAUn: {
       fr: {
-        hero: "L'accompagnement individuel Axion-IA.com à Rouen est un coaching 1-to-1 sur vos cas métier personnels — dirigeant ETI logistique, cadre pharmaceutique, responsable assurance ou manager numérique. Format flexible, rythme calé sur vos contraintes rouennaises, démos sur vos propres données.",
+        hero: "L'accompagnement individuel Axion-IA.com à Rouen est un coaching 1-to-1 sur vos cas métier personnels — dirigeant PME logistique, cadre pharmaceutique, responsable assurance ou manager numérique. Format flexible, rythme calé sur vos contraintes rouennaises, démos sur vos propres données.",
         whyHere: [
           "Rouen concentre des profils de cadres et dirigeants dans des secteurs à forte spécificité : logistique portuaire (HAROPA, axe Seine), industrie (Renault, Safran), pharmaceutique (Janssen-Cilag), assurance (Matmut) — nos coachings s'ancrent dans ces réalités métier.",
           "Format 1-to-1 : vous progressez à votre rythme, sans vous adapter à un groupe. Les sessions s'organisent selon vos disponibilités, en présentiel à Rouen ou à distance.",
@@ -746,7 +746,7 @@ export const ROUEN_COPY: VilleCopy = {
           "Confidentialité garantie par Confidentialité stricte dès la première session. Aucun engagement de durée : vous choisissez le nombre de sessions selon votre rythme et vos besoins. Coaching ancré dans votre secteur rouennais — logistique, pharma, assurance, numérique, industrie — aucune session générique.",
       },
       en: {
-        hero: "Axion-IA.com's individual AI coaching in Rouen is a 1-to-1 engagement on your personal business cases — logistics mid-cap executive, pharma manager, insurance director or digital manager. Flexible format, pace set to your Rouen constraints, demos on your own data.",
+        hero: "Axion-IA.com's individual AI coaching in Rouen is a 1-to-1 engagement on your personal business cases — logistics SME executive, pharma manager, insurance director or digital manager. Flexible format, pace set to your Rouen constraints, demos on your own data.",
         whyHere: [
           "Rouen concentrates senior profiles in highly specific sectors: port logistics (HAROPA, Seine axis), industry (Renault, Safran), pharma (Janssen-Cilag), insurance (Matmut) — our coaching is grounded in these business realities.",
           "1-to-1 format: you progress at your own pace, without adapting to a group. Sessions are scheduled to your availability, in person in Rouen or remotely.",

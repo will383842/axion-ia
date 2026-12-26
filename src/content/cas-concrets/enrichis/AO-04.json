@@ -1,0 +1,111 @@
+{
+  "id": "AO-04",
+  "requete_principale": "suivre la validité des attestations",
+  "titre_question": "Comment suivre la validité des attestations avec l'IA ?",
+  "meta_description": "Suivre la validité des attestations avec l'IA : dates relevées, rappels et pièces manquantes avant une candidature. Exemple sur données fictives.",
+  "reponse_directe": "L'IA peut aider à suivre la validité des attestations : elle relève les dates sur les pièces déposées, envoie un rappel et signale les documents manquants. Axion-IA.com met en place cet espace avec les TPE et les PME ; une personne responsable confirme chaque pièce.",
+  "definition": "Suivre la validité des attestations consiste à noter jusqu'à quand chaque pièce administrative reste utilisable, puis à préparer sa nouvelle version avant de déposer une candidature.",
+  "intertitres": {
+    "gain": "Ouvrir le dossier avant la dernière minute",
+    "demonstration": "Quatre pièces vérifiées avant une réponse",
+    "situation": "La chasse aux papiers à chaque annonce",
+    "moyen": "Du dépôt au rappel",
+    "conditions": "Quand la date relevée ne suffit pas",
+    "validation": "Qui confirme la pièce déposée ?",
+    "questions": "Vos questions sur les pièces administratives"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA lit les dates des pièces déposées, propose leur état, signale les absences et envoie un rappel à la personne responsable avant l'échéance.",
+  "demonstration": {
+    "entree": [
+      "Lundi 15 mars 2027 ; réponse à remettre le 26 mars.",
+      "Attestation fiscale : validité indiquée jusqu'au 31 mars.",
+      "Attestation d'assurance : nouvelle version déposée, valable jusqu'au 31 décembre, non confirmée.",
+      "Extrait d'immatriculation : aucun fichier dans l'espace.",
+      "Relevé d'identité bancaire : confirmé, sans date de fin."
+    ],
+    "traitement": [
+      "Rappeler toute pièce finissant dans les 30 jours.",
+      "Laisser toute nouvelle version en attente de confirmation."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : état des pièces au 15 mars 2027",
+      "colonnes": ["Pièce", "Fin indiquée", "État"],
+      "lignes": [
+        ["Attestation fiscale", "31 mars", "À renouveler"],
+        ["Assurance", "31 décembre", "À confirmer"],
+        ["Immatriculation", "Inconnue", "Manquante"],
+        ["Identité bancaire", "Sans date", "Prête"]
+      ]
+    },
+    "lecture": "Onze jours restent avant la réponse. Un rappel part pour l'attestation fiscale, qui finit dans seize jours. La personne responsable recherche l'extrait manquant et vérifie la nouvelle assurance."
+  },
+  "prerequis": [
+    "Les pièces existantes réunies, même sous forme de scans lisibles.",
+    "Une personne responsable du dépôt et de la confirmation.",
+    "Vos règles de rappel pour les pièces sans date de fin."
+  ],
+  "limites": [
+    "Une date mal scannée peut être lue de travers et doit être comparée au document original.",
+    "Une pièce en cours de validité peut ne pas correspondre à la demande précise de l'annonce.",
+    "Le rappel ne demande pas la nouvelle pièce à votre place auprès de celui qui la délivre."
+  ],
+  "questions_longues": [
+    {
+      "question": "Que fait l'IA quand une pièce n'a pas de date ?",
+      "reponse": "L'IA signale qu'aucune date de fin n'a été trouvée sur la pièce, sans en inventer une. La personne responsable décide s'il faut la marquer sans échéance ou fixer un moment de revue selon vos règles internes. Elle vérifie aussi ce que l'annonce en cours demande précisément."
+    },
+    {
+      "question": "Combien de temps à l'avance placer les rappels ?",
+      "reponse": "Les rappels se placent selon le temps nécessaire pour obtenir la nouvelle pièce et la relire. Un délai de 30 jours est un exemple, pas une règle. Vous pouvez choisir un délai différent par document, puis le rallonger pour ceux que vous avez du mal à obtenir ou pendant les congés."
+    },
+    {
+      "question": "Les nouvelles attestations arrivent-elles automatiquement dans l'espace ?",
+      "reponse": "Les nouvelles attestations n'arrivent pas automatiquement dans l'espace des pièces administratives. Une personne habilitée les demande ou les télécharge, puis les dépose. La date est proposée après lecture, et la personne responsable confirme la version. L'ancienne reste distinguée pour éviter de la joindre par erreur à une candidature."
+    },
+    {
+      "question": "Comment préparer le dossier d'une candidature ?",
+      "reponse": "Le dossier d'une candidature se prépare en comparant la liste des pièces demandées avec celles de l'espace. Vous sélectionnez les versions confirmées et recherchez les absentes. Relisez l'annonce, car un acheteur peut demander un document particulier. Le contenu final reste à vérifier avant tout dépôt."
+    },
+    {
+      "question": "Qui peut consulter les documents rangés ?",
+      "reponse": "Les documents rangés sont consultés par les personnes que vous autorisez, avec des accès adaptés à leur rôle. Séparez les pièces sensibles des documents courants et revoyez les droits quand l'équipe change. Prévoyez aussi une personne de remplacement pour préparer un dossier pendant une absence."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Quatre pièces administratives fictives ; l'extrait d'immatriculation manquant est mis en couleur.",
+    "legende": "Données fictives : une pièce manque avant la réponse.",
+    "lignes": [
+      ["Fiscale", "À renouveler"],
+      ["Assurance", "À confirmer"],
+      ["Immatriculation", "Manquante"],
+      ["Bancaire", "Prête"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Vos pièces administratives réunies avec leurs dates de validité",
+    "resume_court": "Chaque pièce est rangée au même endroit, avec sa date relevée et un rappel avant échéance.",
+    "ce_que_ca_change": "Quand une annonce tombe, vous voyez quelles pièces sont prêtes, lesquelles sont à renouveler et celles qui manquent, avant de rédiger le reste de la réponse. Vous savez aussi qui doit agir.",
+    "situation_depart": "Une annonce intéressante arrive tard. Il faut retrouver l'extrait d'immatriculation, vérifier l'assurance et ouvrir trois dossiers. L'attestation fiscale enregistrée est peut-être périmée, et la dernière version se cache dans un ancien message. La réponse elle-même n'a pas encore commencé.",
+    "moyen": "Les documents sont déposés dans un espace unique. Leur type et leur date sont proposés après lecture, puis confirmés par la personne responsable. Rappels et absences apparaissent dans la liste utilisée pour chaque candidature. Rien n'est déposé à votre place.",
+    "etapes": [
+      "L'équipe rassemble les pièces existantes",
+      "L'espace et les rappels sont réglés",
+      "Vous confirmez chaque nouvelle pièce",
+      "L'équipe prépare la candidature"
+    ],
+    "validation_humaine": "La personne responsable dépose les nouvelles pièces et confirme leur validité.",
+    "formation_associee": "Votre équipe apprend à ranger et tenir à jour ses pièces."
+  },
+  "a_verifier_droit": null
+}

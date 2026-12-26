@@ -2,8 +2,8 @@
  * [E1b] Sous-page de contact d'un collaborateur : `/fr/equipe/<slug>/contact`.
  *
  * `noindex`, hors plan du site, lue à chaque visite (`force-dynamic`) : l'interrupteur
- * `equipe.contact_page` y prend effet sous 30 s. Éteint, ou fiche non servie : 307 vers Axion-IA.com (jamais de 404 ;
- * seule une locale ≠ fr répond 404, jamais vue d'un client).
+ * `equipe.contact_page` y prend effet sous 30 s. Éteint, ou fiche qui n'est plus servie : 307 vers Axion-IA.com.
+ * Même règle que la fiche : une adresse jamais en ligne répond 404 (une locale ≠ fr aussi).
  * Le formulaire est celui du site ; l'action liée au slug décide seule du rattachement.
  */
 import type { Metadata } from "next";
@@ -16,7 +16,7 @@ import {
   ficheApporteurSollicitable,
   ficheEnPause,
 } from "@/lib/equipe/repli-fiche";
-import { Container } from "@/components/layout/Container";
+import { CadreLiens2027 } from "@/components/equipe/CadreLiens2027";
 import { AvatarInitiales } from "@/components/equipe/AvatarInitiales";
 import { paletteCarte } from "@/components/equipe/libelle-role";
 import type { FichePublique } from "@/lib/equipe";
@@ -71,16 +71,18 @@ async function promesseDe(slug: string): Promise<boolean> {
 type Lecture = { servir: Contexte } | { vers: string };
 
 /**
- * La fiche publiée d'un collaborateur du réseau, ou la destination du renvoi (307, jamais de 404 en `fr`).
- * `null` : locale invalide seulement (jamais vue d'un client).
+ * La fiche publiée d'un collaborateur du réseau, ou la destination du renvoi (307) si l'adresse a été en ligne.
+ * `null` : adresse jamais en ligne, ou locale invalide (404).
  */
 async function lireContexte(locale: string, slug: string): Promise<Lecture | null> {
   if (!hasLocale(routing.locales, locale) || locale !== "fr") return null;
   const interrupteur = await interrupteurEquipeActif("equipe.contact_page");
-  const resolu = await resoudreFicheEquipe(slug).catch(() => null);
-  if (resolu?.type === "deplace") return { vers: `/fr/equipe/${resolu.slug}/contact` };
+  // Base en panne : renvoi, jamais 404 (une panne ne dit pas qu'une adresse n'a jamais existé).
+  const resolu = await resoudreFicheEquipe(slug).catch(() => ({ type: "retire" }) as const);
+  if (!resolu) return null;
+  if (resolu.type === "deplace") return { vers: `/fr/equipe/${resolu.slug}/contact` };
   // Page provisoire : même formulaire, sans portrait ni fiche complète (avatar à initiales, prénom, département).
-  if (resolu?.type === "provisoire") {
+  if (resolu.type === "provisoire") {
     if (!interrupteur) return { vers: cibleContactActif(slug) };
     const f = fichePublique({
       slug,
@@ -107,7 +109,7 @@ async function lireContexte(locale: string, slug: string): Promise<Lecture | nul
       },
     };
   }
-  if (!resolu || resolu.type !== "membre") return { vers: CIBLE_REPLI };
+  if (resolu.type !== "membre") return { vers: CIBLE_REPLI };
   if (resolu.membre.category !== "apporteur") return { vers: CIBLE_REPLI };
   if (!(await ficheApporteurSollicitable(await apporteurDeLaFiche(slug)))) {
     return { vers: CIBLE_REPLI };
@@ -205,13 +207,13 @@ function PortraitRappel({ fiche }: { fiche: FichePublique }) {
 export default async function SousPageContactCollaborateur({ params }: Props) {
   const { locale, slug } = await params;
   const lecture = await lireContexte(locale, slug);
-  if (!lecture) notFound(); // locale ≠ fr seulement
+  if (!lecture) notFound(); // adresse jamais en ligne, ou locale ≠ fr
   if (!("servir" in lecture)) redirect(lecture.vers);
   const c = lecture.servir;
   setRequestLocale(locale as Locale);
 
   return (
-    <>
+    <CadreLiens2027 page="equipe-contact">
       <JsonLd
         data={{
           "@context": "https://schema.org",
@@ -220,7 +222,7 @@ export default async function SousPageContactCollaborateur({ params }: Props) {
           url: `${SITE_URL}/fr/equipe/${slug}/contact`,
         }}
       />
-      <Container className="border-border border-b py-3">
+      <div className="eql-fil">
         <Breadcrumbs
           emitJsonLd={false}
           items={[
@@ -229,23 +231,18 @@ export default async function SousPageContactCollaborateur({ params }: Props) {
             { href: `/equipe/${slug}/contact`, label: `Écrire à ${c.prenom}` },
           ]}
         />
-      </Container>
-      <Container className="max-w-2xl py-10 sm:py-14">
-        <h1
-          className={`text-fg text-3xl leading-tight font-medium tracking-tight [overflow-wrap:anywhere] sm:text-4xl ${c.provisoire ? "mb-8" : ""}`}
-          style={{ fontFamily: "var(--font-serif)" }}
-        >
-          Écrire à {c.prenom}
-        </h1>
+      </div>
+      <div className="eql">
+        <h1>Écrire à {c.prenom}</h1>
         {c.provisoire ? null : (
-          <p className="text-fg-soft mt-3 mb-8 text-base leading-relaxed">
+          <p className="eql-intro">
             {sousTitreEcrireA(c.prenom, c.accord, c.promesse, c.provisoire)}
           </p>
         )}
         <ol
           aria-label="Mise en relation"
           data-palette={paletteCarte(c.fiche)}
-          className="bg-sand mb-6 grid grid-cols-[1fr_auto_1fr_auto_1fr] items-center gap-2 rounded-3xl p-4 text-center text-sm leading-snug font-medium data-[palette=collaborateur]:bg-[var(--color-pep-mandarine-soft)] data-[palette=collaboratrice]:bg-[var(--color-pep-framboise-soft)]"
+          className="eql-schema bg-sand data-[palette=collaborateur]:bg-[var(--color-pep-mandarine-soft)] data-[palette=collaboratrice]:bg-[var(--color-pep-framboise-soft)]"
         >
           <li className="min-w-0">Vous</li>
           <li aria-hidden="true">→</li>
@@ -257,48 +254,39 @@ export default async function SousPageContactCollaborateur({ params }: Props) {
             </span>
             <span>{c.prenom}</span>
             {c.fiche.ville ? (
-              <span className="text-fg-muted text-xs font-normal">{c.fiche.ville}</span>
+              <span className="text-fg-muted text-sm font-normal">{c.fiche.ville}</span>
             ) : null}
           </li>
         </ol>
-        <p className="mb-8 text-sm">
-          <Link
-            href={`/equipe/${slug}` as never}
-            className="text-terracotta-deep inline-flex min-h-11 items-center underline underline-offset-2"
-          >
+        <p>
+          <Link href={`/equipe/${slug}` as never} className="eql-retour">
             Revenir à la page de {c.prenom}
           </Link>
         </p>
         {c.provisoire ? (
           // Page provisoire : le sous-titre est posé juste au-dessus des champs, en taille normale (texte validé le 16/12/2026).
-          <p className="text-fg mb-4 text-base leading-relaxed">
-            {sousTitreEcrireA(c.prenom, c.accord, c.promesse, c.provisoire)}
-          </p>
+          <p>{sousTitreEcrireA(c.prenom, c.accord, c.promesse, c.provisoire)}</p>
         ) : null}
-        <FormulaireEcrireA
-          action={submitContactEquipeAction.bind(null, slug)}
-          prenom={c.prenom}
-          accord={c.accord}
-          promesse={c.promesse}
-          depuisAppel={depuisDeLaFiche(slug, true)}
-          provisoire={c.provisoire}
-        />
-        <section aria-labelledby="ensuite" className="bg-sand mt-10 rounded-3xl p-5">
-          <h2
-            id="ensuite"
-            className="text-fg text-xl font-medium"
-            style={{ fontFamily: "var(--font-serif)" }}
-          >
-            Ce qui se passe ensuite
-          </h2>
-          <ol className="text-fg-soft mt-3 list-decimal space-y-2 pl-5 text-sm leading-relaxed">
+        <div className="eql-ecrire">
+          <FormulaireEcrireA
+            action={submitContactEquipeAction.bind(null, slug)}
+            prenom={c.prenom}
+            accord={c.accord}
+            promesse={c.promesse}
+            depuisAppel={depuisDeLaFiche(slug, true)}
+            provisoire={c.provisoire}
+          />
+        </div>
+        <section aria-labelledby="ensuite" className="eql-suite eql-carte">
+          <h2 id="ensuite">Ce qui se passe ensuite</h2>
+          <ol className="text-fg-soft eql-frise">
             {etapesApres(c.prenom, c.accord, c.promesse, c.provisoire).map((e) => (
               <li key={e}>{e}</li>
             ))}
           </ol>
         </section>
-        <p className="text-fg-muted mt-10 text-center text-xs">{LIGNE_STATUT}</p>
-      </Container>
-    </>
+        <p className="eql-statut">{LIGNE_STATUT}</p>
+      </div>
+    </CadreLiens2027>
   );
 }

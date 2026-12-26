@@ -323,8 +323,7 @@ export function FormationDetailPage({
       description: f.accrocheFr,
       courseMode: [...getFormationCourseModes(f)],
       duration: formationDureeIso(f.duree),
-      audienceType:
-        "Équipes, dirigeants et collaborateurs opérationnels (TPE, PME, ETI, grandes entreprises)",
+      audienceType: "Équipes, dirigeants et collaborateurs opérationnels (TPE, PME)",
       about: "IA opérationnelle (ChatGPT, Claude, Gemini, assistants IA, agents, automatisations)",
       ...(typeof entryPrice === "number" ? { priceEurHt: entryPrice } : {}),
     }),

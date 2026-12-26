@@ -3,11 +3,44 @@
 import { AdminBadge, AdminEmptyState, AdminTable } from "@/components/admin/ui";
 import type { AdminTableColumn } from "@/components/admin/ui";
 import { annulerEnMesureSeo } from "@/server/actions/content-gen/pilotage-decider";
+import { LIBELLES_CAUSE } from "@/server/seo-pilotage/diagnostic/recettes";
 import type { EnMesureEcran } from "@/server/seo-pilotage/ecran/decisions";
 import { ConfirmerAction } from "./ConfirmerAction";
 import { jourFr, libelleChamp } from "./Propositions";
 
+/** Libellés des codes connus ; un code nouveau s'affiche tel quel. */
+const LIBELLES: Readonly<Record<string, string>> = {
+  // Causes du registre des recettes.
+  ...LIBELLES_CAUSE,
+  titre_meta: "Réécriture du titre ou de la description",
+  retirer_du_plan: "Retrait du plan du site",
+  amelioration: "Amélioration",
+  neutre: "Sans effet",
+  degradation_unique: "Baisse à confirmer",
+  degradation_confirmee: "Dégradation confirmée",
+  non_concluant: "Non concluant",
+  non_reexploree: "Pas revue par Google",
+  efficace: "Efficace",
+  sans_effet: "Sans effet",
+  nuisible: "Nuisible",
+  indetermine: "Indéterminé",
+  perturbe: "Perturbé par un événement extérieur",
+  inconnu: "Inconnu",
+};
+const libelleCode = (c: string | null): string => (c ? (LIBELLES[c] ?? c) : "Inconnu");
+
+function Page({ l }: { readonly l: EnMesureEcran }) {
+  if (l.titre === null) return <>{l.page}</>;
+  return (
+    <>
+      <span className="block font-semibold">{l.titre}</span>
+      <span className="block break-all">{l.page}</span>
+    </>
+  );
+}
+
 function Annuler({ l }: { readonly l: EnMesureEcran }) {
+  if (!l.annulable) return <span>—</span>;
   return (
     <ConfirmerAction
       libelle="Annuler"
@@ -37,7 +70,7 @@ export function EnMesure({ lignes }: { readonly lignes: EnMesureEcran[] | null }
     );
   }
   const colonnes: AdminTableColumn<EnMesureEcran>[] = [
-    { key: "page", header: "Page", cell: (l) => l.page },
+    { key: "page", header: "Page", cell: (l) => <Page l={l} /> },
     { key: "champ", header: "Champ", cell: (l) => libelleChamp(l.champ) },
     { key: "date", header: "Publiée le", cell: (l) => jourFr(l.appliqueeLe) },
     { key: "ech", header: "Fin de la mesure", cell: (l) => jourFr(l.echeance) },
@@ -51,6 +84,8 @@ export function EnMesure({ lignes }: { readonly lignes: EnMesureEcran[] | null }
           <AdminBadge tone="info">En mesure</AdminBadge>
         ),
     },
+    { key: "recette", header: "Recette", cell: (l) => libelleCode(l.recette) },
+    { key: "verdict", header: "Verdict", cell: (l) => libelleCode(l.verdict) },
     {
       key: "actions",
       header: "Décision",
@@ -73,12 +108,17 @@ export function EnMesure({ lignes }: { readonly lignes: EnMesureEcran[] | null }
       <ul className="space-y-3 md:hidden" aria-label="Modifications publiées et en cours de mesure">
         {lignes.map((l) => (
           <li key={l.id} className="space-y-1 rounded border p-3 text-sm">
-            <p className="font-semibold break-words">{l.page}</p>
+            <div className={l.titre === null ? "font-semibold break-words" : "break-words"}>
+              <Page l={l} />
+            </div>
             <p>{libelleChamp(l.champ)}</p>
             <p>
               Publiée le {jourFr(l.appliqueeLe)} · fin de la mesure le {jourFr(l.echeance)}
             </p>
             <p>{l.etat === "mesuree" ? "Mesurée" : "En mesure"}</p>
+            <p>
+              Recette : {libelleCode(l.recette)} · verdict : {libelleCode(l.verdict)}
+            </p>
             <Annuler l={l} />
           </li>
         ))}

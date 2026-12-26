@@ -61,6 +61,14 @@ describe("sitemap presse", () => {
     expect(urls.some((u) => u.endsWith("/presse/pdf-corps-vide"))).toBe(true);
   });
 
+  it("lastmod : date et heure réelles de publication, jamais tronquées au jour", async () => {
+    pressFindMany.mockResolvedValue([
+      { ...row("avec-heure", mots(60)), publishedAt: new Date("2026-10-01T14:35:20Z") },
+    ]);
+    const [entree] = await sitemap({ id: Promise.resolve("presse") });
+    expect(entree?.lastModified).toBe("2026-10-01T14:35:20.000Z");
+  });
+
   it("la requête sélectionne pdfStoragePath et le corps", async () => {
     pressFindMany.mockResolvedValue([]);
     await sitemap({ id: Promise.resolve("presse") });

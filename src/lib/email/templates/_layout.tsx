@@ -89,6 +89,7 @@ import { AGGREGATE_MIN_COUNT } from "@/lib/reviews/config";
 // sans adresse ni SIREN, en silence). Voir l'en-tête de `legal-footer.ts`.
 import { EMAIL_LEGAL, EMAIL_SIGNATURE } from "../legal-footer";
 import { COORDONNEES_PUBLIQUES } from "@/lib/identite-legale-ssot";
+import { SLOGAN_AXION_COURT, SLOGAN_AXION_COURT_EN } from "@/lib/marque/slogan";
 
 /**
  * Stats avis injectées par `renderEmailTemplate` juste avant le rendu (valeurs
@@ -707,6 +708,11 @@ export interface EmailLayoutProps {
    */
   preview: string;
   title: string;
+  /**
+   * Salutation ET première phrase, sur la même ligne (« Bonjour Camille, merci… »), posées
+   * après le titre et AVANT le corps. Jamais une salutation seule. Absente : rien n'est rendu.
+   */
+  ouverture?: ReactNode;
   children: ReactNode;
   cta?: { label: string; href: string };
   /**
@@ -727,6 +733,12 @@ export interface EmailLayoutProps {
    * dans ce cas rare, le destinataire dispose du contact du pied de page.
    */
   ctaSecret?: boolean;
+  /**
+   * Pied famille A NEUTRE : l'envoi ne suit aucune action du destinataire (accès ouvert par
+   * l'organisme). Le pied ne dit alors ni « suite à une action sur votre compte » ni « vous
+   * n'êtes pas à l'origine de cette demande ? ».
+   */
+  piedNeutre?: boolean;
   /** Surtitre (terracotta) au-dessus du titre. */
   eyebrow?: string;
   /** Bandeau confiance (Qualiopi + avis). Ignoré hors familles B et D. */
@@ -791,6 +803,11 @@ export interface EmailLayoutProps {
   habillageApporteur?: boolean;
   unsubscribeHref?: string;
   /**
+   * Alerte INTERNE (destinataire : l'équipe) : ni ligne « répondez à cet e-mail », ni lien
+   * d'opposition ou de désabonnement. Le châssis 2027 le tient par la famille « alertes ».
+   */
+  interne?: boolean;
+  /**
    * Libellé du lien `unsubscribeHref` quand il ne s'agit pas d'un désabonnement de liste
    * (2026-10-26 : « Ne plus recevoir de rappel » des relances du questionnaire avant audit).
    */
@@ -813,7 +830,7 @@ const TXT = {
      * à un dirigeant de PME, une liste de services suggère
      * qu'on prend ce qui passe. La ligne dit désormais CE QU'EST la structure.
      */
-    tagline: "Le partenaire IA de bout en bout des PME",
+    tagline: SLOGAN_AXION_COURT,
     reviewsWord: "avis clients",
     ctaFallback: "Le bouton ne fonctionne pas ? Copiez cette adresse :",
     soupape:
@@ -860,9 +877,11 @@ const TXT = {
     /** Pied de page réduit famille A — §6.3. Remplace tout le reste. */
     autoNotice: "Cet e-mail vous a été envoyé automatiquement suite à une action sur votre compte.",
     autoNoticeAsk: "Vous n'êtes pas à l'origine de cette demande ? Écrivez-nous :",
+    autoNoticeNeutre: "Cet e-mail vous a été envoyé automatiquement.",
+    autoNoticeAskNeutre: "Une question ? Écrivez-nous :",
   },
   en: {
-    tagline: "The end-to-end AI partner for SMEs",
+    tagline: SLOGAN_AXION_COURT_EN,
     reviewsWord: "client reviews",
     ctaFallback: "Button not working? Copy this address:",
     soupape: "A question? Just reply to this email — it reaches us directly, and a human reads it.",
@@ -893,6 +912,8 @@ const TXT = {
     opposition: "Stop receiving commercial messages from Axion-IA.com",
     autoNotice: "This email was sent automatically following an action on your account.",
     autoNoticeAsk: "Didn't request this? Write to us:",
+    autoNoticeNeutre: "This email was sent automatically.",
+    autoNoticeAskNeutre: "Any question? Write to us:",
   },
 } as const;
 
@@ -905,9 +926,11 @@ function EmailLayoutActuel({
   famille,
   preview,
   title,
+  ouverture,
   children,
   cta,
   ctaSecret,
+  piedNeutre,
   eyebrow,
   trust,
   snowball,
@@ -917,6 +940,7 @@ function EmailLayoutActuel({
   habillageApporteur: habillageForce,
   unsubscribeHref,
   unsubscribeLabel,
+  interne,
   ctaNote,
   apresCta,
   locale,
@@ -927,6 +951,8 @@ function EmailLayoutActuel({
   const lienEspace = donneesRendu?.lienEspace ?? null;
   const espaceApporteur = donneesRendu?.espaceApporteur === true;
   const regime = REGIME_FAMILLE[famille];
+  // Le pied porte un lien de sortie : jamais en famille A ni sur une alerte interne.
+  const lienAutorise = famille !== "A" && interne !== true;
   assertPreEnTeteDistinct(preview, title, famille);
 
   const rs = CURRENT_REVIEW_STATS;
@@ -1017,6 +1043,11 @@ function EmailLayoutActuel({
             <Heading style={headingStyle} className="ax-heading ax-title" data-bloc="titre">
               {title}
             </Heading>
+            {ouverture ? (
+              <Text style={paragraphStyle} data-bloc="ouverture">
+                {ouverture}
+              </Text>
+            ) : null}
             {/* Marqueurs de mesure (lot S1) : vides et sautés du rendu texte. Les gardes
                 de `__tests__/` lisent la tranche du corps entre ces deux repères. */}
             <span data-bloc="debut-corps" data-skip-in-text="true" />
@@ -1131,7 +1162,7 @@ function EmailLayoutActuel({
               lien et zéro distraction, parce qu'on apprend aux gens à s'en
               méfier autrement (formation anti-hameçonnage).
             */}
-            {regime.soupapeReponse && (
+            {regime.soupapeReponse && interne !== true && (
               <Text style={soupapeStyle} className="ax-muted" data-bloc="soupape">
                 {t.soupape}
               </Text>
@@ -1234,9 +1265,9 @@ function EmailLayoutActuel({
               <br />
               {famille === "A" ? (
                 <>
-                  {t.autoNotice}
+                  {piedNeutre === true ? t.autoNoticeNeutre : t.autoNotice}
                   <br />
-                  {t.autoNoticeAsk}{" "}
+                  {piedNeutre === true ? t.autoNoticeAskNeutre : t.autoNoticeAsk}{" "}
                   <Link
                     href={`mailto:${CONTACT_EMAIL}`}
                     style={{ color: C.orangeDeep, fontWeight: 600 }}
@@ -1260,11 +1291,14 @@ function EmailLayoutActuel({
                   jeton est fourni — et LISIBLE, pas caché : un désabonnement
                   facile vaut infiniment mieux qu'une plainte, qui elle abîme le
                   domaine pour tout le monde (§6.2). */}
-              {famille !== "A" && unsubscribeHref && (
+              {lienAutorise && unsubscribeHref && (
                 <>
                   <br />
                   <Link
                     href={unsubscribeHref}
+                    // Lien d'arrêt à libellé propre (adresse quelconque) : le worker ne le
+                    // reconnaît qu'à cette marque. Absente ailleurs : HTML inchangé.
+                    {...(unsubscribeLabel !== undefined ? { "data-desabonnement": "oui" } : {})}
                     style={{ color: C.muted, textDecoration: "underline" }}
                   >
                     {unsubscribeLabel ?? t.unsubscribe}
@@ -1276,7 +1310,7 @@ function EmailLayoutActuel({
                   destinataire est connu du rendu, pas du gabarit. Portée écrite
                   dans le libellé : les sollicitations COMMERCIALES. Un stagiaire
                   qui clique garde sa convocation, un client garde sa facture. */}
-              {famille !== "A" && !unsubscribeHref && oppositionHref && (
+              {lienAutorise && !unsubscribeHref && oppositionHref && (
                 <>
                   <br />
                   <Link

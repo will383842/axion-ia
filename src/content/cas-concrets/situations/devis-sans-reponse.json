@@ -1,0 +1,178 @@
+{
+  "slug": "devis-sans-reponse",
+  "requete_principale": "devis sans réponse",
+  "titre_question": "Devis sans réponse : que faire ?",
+  "meta_description": "Devis sans réponse : listez vos offres ouvertes, rappelez d'abord les plus urgentes, demandez la raison des refus et notez la prochaine date.",
+  "reponse_directe": "Face à un devis sans réponse, commencez par lister vos offres encore ouvertes, avec leur montant et leur date de fin, puis rappelez d'abord les plus urgentes. Axion-IA.com aide les TPE et les PME à organiser ces relances avec l'IA ; vous décidez de chaque envoi.",
+  "definition": "Un devis sans réponse est une offre de prix envoyée à un client qui ne l'a encore ni acceptée ni refusée, et dont vous attendez un retour.",
+  "intro": "Vous avez visité, écouté, chiffré, puis envoyé votre offre. Depuis, rien. Vous hésitez à rappeler par peur de déranger, et les jours passent jusqu'à ce que le sujet sorte de votre tête.\n\nLe silence ne veut pas toujours dire non. Le client compare peut-être, attend l'avis d'un proche ou d'un associé, ou n'a jamais vu votre message. La première étape est de savoir quelles offres restent ouvertes et qui doit les reprendre.",
+  "signaux": [
+    "Vous ne savez pas dire combien de vos offres attendent encore un retour.",
+    "Vous relancez un client seulement quand vous y repensez, souvent le soir.",
+    "Vous découvrez qu'une offre est périmée au moment où le client la rappelle.",
+    "Vous apprenez par hasard qu'un prospect a choisi une autre entreprise.",
+    "Vous baissez vos prix sans savoir pourquoi vos dernières offres n'ont pas abouti."
+  ],
+  "parties": [
+    {
+      "intertitre": "Retrouver toutes les offres encore ouvertes",
+      "texte": "Ouvrez votre outil de devis, votre messagerie et vos dossiers. Notez chaque offre sans retour, avec le client, le montant, la date d'envoi et la date de fin.\n\nAjoutez une colonne pour la prochaine action et une pour la personne qui s'en charge. Une offre sans nom en face reste souvent oubliée.\n\nFaites ce tri une fois en entier. Sortez les offres acceptées, refusées ou abandonnées, pour ne garder que celles qui méritent encore une action.",
+      "cas": [
+        {
+          "id": "CV-23",
+          "slug": "voyez-vos-signatures-du-mois-a-venir",
+          "phrase": "Vous recevez chaque lundi la liste des signatures attendues dans le mois et des affaires restées sans action depuis le délai choisi."
+        }
+      ]
+    },
+    {
+      "intertitre": "Vérifier que le client a bien reçu votre offre",
+      "texte": "Avant de conclure à un désintérêt, assurez-vous que le message est arrivé. Un appel court suffit : demandez simplement si le document a été reçu et lu.\n\nSi plusieurs clients répondent qu'ils n'ont rien vu, le problème vient peut-être de votre messagerie et non de votre offre.\n\nProfitez de l'appel pour vérifier l'adresse utilisée et le nom de la personne qui décide. Une offre envoyée au mauvais contact peut rester sans suite.",
+      "cas": [
+        {
+          "id": "IS-16",
+          "slug": "devis-qui-finissaient-dans-les-indesirables",
+          "phrase": "Vous faites régler et tester votre messagerie, puis vous êtes invité à appeler le client dont le devis reste sans lecture ni réponse."
+        }
+      ]
+    },
+    {
+      "intertitre": "Relancer dans un ordre choisi",
+      "texte": "Rappelez en premier les offres qui arrivent à leur date de fin, puis les plus gros montants. Préparez une phrase simple : où en êtes-vous, qu'est-ce qui vous manque pour décider ?\n\nAprès chaque échange, notez la réponse et la prochaine date. Un refus clair vaut mieux qu'une attente sans fin : vous pouvez classer l'offre.\n\nGardez un ton simple et cordial. Le but est d'aider le client à répondre, même pour vous dire qu'il renonce ou qu'il reporte son projet.",
+      "cas": [
+        {
+          "id": "CV-13",
+          "slug": "relancez-vos-plus-gros-devis-en-premier",
+          "phrase": "Vous trouvez chaque matin les offres en attente classées par montant, avec un message adapté que vous validez ou modifiez avant l'envoi."
+        },
+        {
+          "id": "CV-12",
+          "slug": "signez-vos-devis-avant-leur-expiration",
+          "phrase": "Vous voyez quelles offres ont été consultées ou signées, le client étant informé de ce suivi, et vous êtes prévenu quelques jours avant leur expiration."
+        }
+      ]
+    },
+    {
+      "intertitre": "Préparer la prochaine rencontre",
+      "texte": "Quand le client accepte de reparler, n'arrivez pas les mains vides. Relisez votre offre, ses questions et l'historique de vos échanges.\n\nSi son besoin a changé, proposez une nouvelle version plutôt que de défendre l'ancienne. Notez ses mots exacts : ils vous serviront à expliquer votre prix.",
+      "cas": [
+        {
+          "id": "CV-19",
+          "slug": "preparez-chaque-rendez-vous-la-veille",
+          "phrase": "Vous recevez la veille une page qui réunit l'historique du client, les devis en cours, les factures et les points sensibles à traiter."
+        },
+        {
+          "id": "CV-15",
+          "slug": "proposition-commerciale-envoyee-a-chaud",
+          "phrase": "Vos notes de rendez-vous deviennent une proposition qui reprend les besoins exprimés par le client, et vous fixez le prix avant de l'envoyer."
+        }
+      ]
+    },
+    {
+      "intertitre": "Comprendre pourquoi les clients disent non",
+      "texte": "Après un refus, posez une seule question, sans discuter la décision : qu'est-ce qui a fait pencher votre choix ? Notez la réponse avec le montant et le type de travail.\n\nAu bout de quelques mois, relisez l'ensemble. Cherchez ce qui revient, avant de toucher à vos prix.\n\nSéparez ce que le client a dit de ce que vous supposez. Une case « raison inconnue » est plus utile qu'une explication inventée.",
+      "cas": [
+        {
+          "id": "CV-14",
+          "slug": "comprenez-pourquoi-vos-devis-sont-refuses",
+          "phrase": "Vous rassemblez les raisons des refus dans une synthèse trimestrielle, pour corriger un délai, une présentation ou une option en connaissance de cause."
+        }
+      ]
+    }
+  ],
+  "exemple": {
+    "intertitre": "Décider qui rappeler en premier",
+    "entree": "Une menuiserie fictive a cinq offres sans retour. Elle les classe par date de fin, la plus proche en premier, quel que soit le montant.",
+    "tableau": {
+      "titre": "Exemple fictif : cinq offres ouvertes classées par ordre de rappel",
+      "colonnes": ["Ordre de rappel", "Offre", "Montant", "Jours avant expiration"],
+      "lignes": [
+        ["1", "Devis D", "1 000 €", "3"],
+        ["2", "Devis C", "6 000 €", "5"],
+        ["3", "Devis E", "4 000 €", "8"],
+        ["4", "Devis A", "2 000 €", "25"],
+        ["5", "Devis B", "9 000 €", "40"]
+      ]
+    },
+    "lecture": "Les trois offres proches de leur fin totalisent 11 000 € sur les 22 000 € en attente. Le devis D est le plus petit, mais il expire dans trois jours : appelez ce client en premier. Le devis B, le plus gros, peut attendre son tour."
+  },
+  "premier_pas": "Lundi, reprenez vos devis des trois derniers mois. Sur une feuille, inscrivez ceux qui n'ont reçu ni accord ni refus. Ajoutez le montant et la date de fin de chacun.\n\nEntourez les trois plus urgents et appelez ces clients avant midi. Posez une question ouverte, puis écoutez. Notez à côté de chaque nom la réponse et la prochaine date.\n\nLe lundi suivant, reprenez la même feuille. Barrez les offres closes, ajoutez les nouvelles et fixez les appels de la semaine.",
+  "limites": [
+    "L'IA ne sait pas ce que pense un client qui se tait : seul un échange avec lui permet de le comprendre.",
+    "L'IA ne décide ni de baisser un prix, ni d'abandonner une affaire : ces choix restent les vôtres.",
+    "L'IA classe ce qui est enregistré : une offre absente de vos outils ou un statut ancien faussent la liste.",
+    "Pour toute question de droit sur une offre, adressez-vous à votre avocat ou à votre expert-comptable."
+  ],
+  "chiffres_publics": [],
+  "questions": [
+    {
+      "question": "Quand relancer un devis envoyé ?",
+      "reponse": "Fixez la date de relance d'un devis au moment de l'envoi, idéalement avec le client. Demandez-lui quand il pense décider et notez cette date. S'il ne donne aucune indication, choisissez un délai court, adapté à votre métier, et vérifiez d'abord que le message est bien arrivé."
+    },
+    {
+      "question": "Que dire au téléphone sans donner l'impression d'insister ?",
+      "reponse": "Au téléphone, parlez du projet du client plutôt que de votre devis. Demandez s'il a pu lire l'offre, si un point reste flou et ce qui lui manque pour décider. Proposez ensuite une date pour reprendre contact. Si la réponse est négative, remerciez et demandez la raison simplement."
+    },
+    {
+      "question": "Combien de fois relancer un devis avant de le classer ?",
+      "reponse": "Relancez un devis dans une limite fixée d'avance, par exemple deux ou trois contacts espacés, puis un dernier message qui annonce le classement de l'offre. Laissez la porte ouverte pour plus tard. Adaptez cette règle à la taille de l'affaire et à votre relation avec le client."
+    },
+    {
+      "question": "Que peut faire l'IA pour suivre mes devis envoyés ?",
+      "reponse": "L'IA peut lister les devis sans retour, signaler ceux qui expirent bientôt et préparer un message pour chacun. Vous le modifiez ou vous l'envoyez tel quel. Pour les rappels simples, vous validez la liste des envois en une fois. Pour un client sensible ou un gros montant, préférez un appel de votre part."
+    },
+    {
+      "question": "Faut-il baisser son prix quand le client ne répond pas ?",
+      "reponse": "Attendez de connaître la raison du silence avant de toucher à votre prix. Le client attend peut-être une date de début, une précision ou l'avis d'un associé. Une remise proposée trop tôt réduit votre marge sans lever le blocage. Posez d'abord la question, puis décidez."
+    },
+    {
+      "question": "Comment suivre ses devis sans nouveau logiciel ?",
+      "reponse": "Un tableur partagé suffit pour commencer à suivre ses devis, si quelqu'un le tient à jour. Prévoyez une ligne par offre, avec le montant, la date d'envoi, la date de fin, la prochaine action et son responsable. Relisez-le chaque semaine à heure fixe. Changez d'outil seulement si cette méthode ne suffit plus."
+    }
+  ],
+  "image": {
+    "alt": "Tableau fictif de trois offres ouvertes avec les jours restants ; le devis D, trois jours, vient en premier.",
+    "legende": "Exemple type : rappeler d'abord les offres dont la fin approche.",
+    "lignes": [
+      ["Devis D", "3 jours"],
+      ["Devis C", "5 jours"],
+      ["Devis E", "8 jours"]
+    ],
+    "decisive": 0
+  },
+  "mention": "Exemples types, non tirés de clients réels.",
+  "cas_lies": [
+    {
+      "code": "CV-13",
+      "slug": "relancez-vos-plus-gros-devis-en-premier"
+    },
+    {
+      "code": "CV-12",
+      "slug": "signez-vos-devis-avant-leur-expiration"
+    },
+    {
+      "code": "CV-14",
+      "slug": "comprenez-pourquoi-vos-devis-sont-refuses"
+    },
+    {
+      "code": "CV-19",
+      "slug": "preparez-chaque-rendez-vous-la-veille"
+    },
+    {
+      "code": "CV-23",
+      "slug": "voyez-vos-signatures-du-mois-a-venir"
+    },
+    {
+      "code": "IS-16",
+      "slug": "devis-qui-finissaient-dans-les-indesirables"
+    },
+    {
+      "code": "CV-15",
+      "slug": "proposition-commerciale-envoyee-a-chaud"
+    },
+    {
+      "code": "NV-62",
+      "slug": "signez-plus-de-voyages-devis-rapides-complets"
+    }
+  ]
+}

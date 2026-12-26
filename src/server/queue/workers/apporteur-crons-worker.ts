@@ -520,6 +520,31 @@ async function passerReprise(job: Job<ApporteurCronJobData>): Promise<void> {
       erreurNeutre(err, "demandes-appel-rattrapage"),
     );
   }
+  // Rappel avant la fin de l'offre (A2) : éteint avec `equipe.e_mails_demande_appel`. Jamais bloquant.
+  try {
+    const { passerRappelsOffreAppel } = await import("@/server/equipe/demandes/rappel-offre-appel");
+    const r = await passerRappelsOffreAppel(new Date());
+    if (r.mis > 0) console.warn(`[demandes-appel] rappels de fin d'offre : ${r.mis} mis en file`);
+    for (const echec of r.echecs.slice(0, 3)) {
+      captureWorkerError("apporteur-crons", APPORTEUR_CRONS_QUEUE_NAME, job, echec);
+    }
+  } catch (err) {
+    console.error("[demandes-appel] rappels de fin d'offre non passés :", nomErreurNeutre(err));
+  }
+  // Décisions d'examen « maintenu » dont l'e-mail n'est pas parti (A10b) : même interrupteur, essais bornés, aucun doublon.
+  try {
+    const { rejouerDecisionsMaintenues } =
+      await import("@/server/equipe/demandes/decision-maintenue");
+    const r = await rejouerDecisionsMaintenues(new Date());
+    if (r.rejouees > 0) {
+      console.warn(`[demandes-appel] décisions d'examen : ${r.rejouees} remise(s) en file`);
+    }
+    for (const echec of r.echecs) {
+      captureWorkerError("apporteur-crons", APPORTEUR_CRONS_QUEUE_NAME, job, echec);
+    }
+  } catch (err) {
+    console.error("[demandes-appel] décisions d'examen non rejouées :", nomErreurNeutre(err));
+  }
   // Courriers d'examen d'appel clos « non retenu » jamais partis : rejoués (une clé d'envoi par ligne, aucun doublon).
   try {
     const { rejouerCourriersExamen } =

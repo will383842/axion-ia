@@ -64,6 +64,7 @@ import {
 } from "./blog-from-rss-porte";
 import { escapeLlmInput } from "../shared/prompt-input-escape";
 import { logStep } from "../shared/generation-log";
+import { CONSIGNE_DONNEES, encadrerDonnees } from "../textes-lus/encadrement";
 import { consigneDePasse, regleTitreActuel } from "./consigne-passe";
 import type { Generator, GeneratorBaseInput, GeneratorOutput } from "./types";
 import { getBrandVoiceForContentType } from "../brand/brand-voice";
@@ -73,6 +74,7 @@ import { consigneAngle } from "../brand/positionnement";
 import { consigneJourneeIA } from "../knowledge/journee-ia-fiche";
 import { REGLE_CHIFFRES_SOURCES, sectionChiffresVerifies } from "../kb/chiffres-verifies";
 import { pickInternalExpert, buildExpertQuote } from "../brand/expert-bank";
+import { CONSIGNE_AVIS, CONSIGNE_FAQ_VALIDE, CONSIGNE_POINT_CLE } from "../brand/consigne-briques";
 import { getGlossaryContext } from "../brand/glossary-context";
 import {
   blocContenuUtileGuide,
@@ -179,8 +181,9 @@ ${REGLE_TITRES_PROMPT}
 - "metaDescription": "OBLIGATOIREMENT 140 à 160 caractères (compte les espaces), phrase complète avec bénéfice clair + keyword naturel. NE JAMAIS sous 140 caractères : développe jusqu'à la fourchette. NE PAS dépasser 160."
 - "directAnswer": "OBLIGATOIREMENT 40 à 60 mots (ni moins, ni plus), réponse directe autonome citable seule par une IA. NE JAMAIS sous 40 mots."
 - INTERDIT (marketing-hype, doctrine §21 — chaque mot fait baisser la note qualité ; « garanti » et « sans risque » promettant un résultat bloquent la publication) : « unique », « meilleur », « la meilleure », « leader », « n°1 », « révolutionnaire », « exceptionnel », « incroyable », « incontournable », « garanti », « sans risque », « instantané ». Reste factuel et sobre.
-- "keyTakeaway": 1 à 2 phrases = LE point clé à retenir (synthèse autonome, citable telle quelle par une IA).
-- "expertTake": 1 à 2 phrases = prise de position d'expert (perspective/insight concret), SANS statistique inventée, signée par l'expert nommé dans le prompt utilisateur.
+- ${CONSIGNE_POINT_CLE}
+- ${CONSIGNE_AVIS}
+- ${CONSIGNE_FAQ_VALIDE}
 - Output JSON strict : { title, metaTitle, metaDescription, slug, directAnswer, bodyHtml, faq:[{q,a}], tags, keyTakeaway, expertTake }
 
 ${getBrandVoiceForContentType("blog_from_rss")}`;
@@ -196,6 +199,17 @@ export function composerSystemPromptBlogFromRss(
 }
 
 const SYSTEM_PROMPT = composerSystemPromptBlogFromRss();
+
+/** Le lien du flux est un texte libre : seul un lien http(s) lisible entre dans le prompt. */
+function lienHttp(lien: string | undefined): string | null {
+  if (!lien) return null;
+  try {
+    const url = new URL(lien);
+    return url.protocol === "http:" || url.protocol === "https:" ? url.href : null;
+  } catch {
+    return null;
+  }
+}
 
 export const blogFromRssGenerator: Generator = {
   contentType: "blog_from_rss",
@@ -246,6 +260,7 @@ export const blogFromRssGenerator: Generator = {
     // Bloc actualité source RSS : le nom de la source, sa date et son lien sont fournis pour être
     // NOMMÉS et LIÉS dans le texte (GEO-C). Nommer n'est pas copier : le garde-fou Jaccard reste.
     const datePublicationFr = formaterDateFr(input.rssItemPublishedAt);
+    const lienSource = lienHttp(input.rssItemLink);
     const rssSection =
       input.rssSourceName || input.rssItemSummary
         ? [
@@ -254,11 +269,11 @@ export const blogFromRssGenerator: Generator = {
               ? `Source (à nommer une fois) : ${escapeLlmInput(input.rssSourceName, { maxLen: 80 })}`
               : "",
             datePublicationFr ? `Date de publication de la source : ${datePublicationFr}` : "",
-            input.rssItemLink
-              ? `URL de la page d'origine (à lier avec <a href>) : ${escapeLlmInput(input.rssItemLink, { maxLen: 200 })}`
+            lienSource
+              ? `URL de la page d'origine (à lier avec <a href>) :\n${encadrerDonnees("lien RSS", lienSource)}`
               : "",
             input.rssItemSummary
-              ? `\nContenu source brut (à reformuler TOTALEMENT, jamais recopier une phrase ; sert aussi à caler la longueur) :\n${escapeLlmInput(input.rssItemSummary, { maxLen: 3000 })}`
+              ? `\nContenu source brut (à reformuler TOTALEMENT, jamais recopier une phrase ; sert aussi à caler la longueur) :\n${encadrerDonnees("actualité RSS", escapeLlmInput(input.rssItemSummary, { maxLen: 3000 }))}`
               : "",
           ]
             .filter(Boolean)
@@ -303,7 +318,11 @@ export const blogFromRssGenerator: Generator = {
       const consignePorte = porteQualiteActive()
         ? `\n${CONSIGNE_APPORTS_ACTUALITE}\nLe corps commence par un paragraphe <p> de 25 à 50 mots qui répond directement au titre (jamais une accroche de 2 ou 3 mots). Aucun Markdown (\`**\`, \`#\`) : uniquement du HTML.`
         : "";
-      const userPrompt = `Génère un article d'actualité Axion-IA sur le sujet : "${safeTopic}".
+      // Un titre venu du flux est une donnée lue à l'extérieur : encadré comme le contenu.
+      const sujetPrompt = input.rssItemTitle
+        ? `donné par le titre de la source :\n${encadrerDonnees("titre RSS", safeTopic)}`
+        : `: "${safeTopic}".`;
+      const userPrompt = `Génère un article d'actualité Axion-IA sur le sujet ${sujetPrompt}
 Intent : ${safeIntent}.
 Audience cible : ${safeAudienceSize}.
 ${rssSection ? `\n${rssSection}\n` : ""}
@@ -316,15 +335,16 @@ L'introduction reste centrée sur l'information elle-même.
 ${consigneJourneeIA(topic, input.primaryKeyword, ...(input.secondaryKeywords ?? []), input.rssItemTitle, input.rssItemSummary)}
 ${sectionChiffresVerifies()}${blocNeutraliteActualite()}${blocFichesGuide(input)}${blocContenuUtileGuide("questions")}${consignePorte}
 ## Avis d'expert
-"expertTake" = une prise de position de ${expert.name} (${expert.title}) : perspective d'expert concise et utile sur le sujet, sans chiffre inventé.
+${CONSIGNE_AVIS}
 ## Output attendu (JSON)
 { title, metaTitle, metaDescription, slug, directAnswer, bodyHtml, faq:[{q,a}×5], tags, keyTakeaway, expertTake }`;
 
-      const effectiveSystem = applySystemPromptOverride(
+      const systemeSansDonnees = applySystemPromptOverride(
         SYSTEM_PROMPT,
         input.templateOverride,
         "blog_from_rss",
       );
+      const effectiveSystem = `${systemeSansDonnees}\n\n${CONSIGNE_DONNEES}`;
       lastPromptHash = hashPrompt(
         effectiveSystem + getIntentPromptAddendum(input.targetSearchIntent) + userPrompt,
       );

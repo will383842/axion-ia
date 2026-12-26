@@ -61,18 +61,50 @@ async function attendreReponse(
   );
 }
 
+/**
+ * Environnement du second serveur : écrans neufs allumés, redirections éteintes (le proxy et « Valider »
+ * liraient l'adresse publique figée au build, donc le site réel) et aucun `fetch` hors de la machine.
+ */
+export function envServeurAllume(
+  base: NodeJS.ProcessEnv,
+  port: number = PORT_ALLUME,
+): NodeJS.ProcessEnv {
+  const garde = join(process.cwd(), "tests", "e2e", "fixtures", "hors-ligne.cjs");
+  return {
+    ...base,
+    CONTENT_PILOTAGE_SEO: "true",
+    SEO_ECRAN_IMAGES_ENABLED: "true",
+    SEO_EXPLOREES_ENABLED: "true",
+    SEO_REDIRECTIONS_ENABLED: "false",
+    NODE_OPTIONS: `${base["NODE_OPTIONS"] ?? ""} --require "${garde}"`.trim(),
+    PORT: String(port),
+  };
+}
+
 /** Rend le serveur « allumé » à utiliser, ou `null` s'il n'y en a aucun de disponible. */
-export async function demarrerServeurAllume(prefixeAdmin: string): Promise<ServeurAllume | null> {
+export async function demarrerServeurAllume(
+  prefixeAdmin: string,
+  // Un port par fichier de spec : deux fichiers peuvent tourner en même temps sur la même machine.
+  port: number = PORT_ALLUME,
+): Promise<ServeurAllume | null> {
   if (PRINCIPAL_ALLUME) return { arreter: async () => undefined };
   if (!buildDisponible()) return null;
+  return lancerServeur(prefixeAdmin, port, envServeurAllume(process.env, port));
+}
 
+/** Démarre un `next start` sur `port` avec cet environnement, et attend qu'il réponde. */
+export async function lancerServeur(
+  prefixeAdmin: string,
+  port: number,
+  env: NodeJS.ProcessEnv,
+): Promise<ServeurAllume> {
   const suivant = join(process.cwd(), "node_modules", "next", "dist", "bin", "next");
-  const processus = spawn(process.execPath, [suivant, "start", "-p", String(PORT_ALLUME)], {
-    env: { ...process.env, CONTENT_PILOTAGE_SEO: "true", PORT: String(PORT_ALLUME) },
+  const processus = spawn(process.execPath, [suivant, "start", "-p", String(port)], {
+    env,
     stdio: "ignore",
   });
   try {
-    await attendreReponse(`${URL_ALLUME}/fr/${prefixeAdmin}/login`, processus, 150_000);
+    await attendreReponse(`http://localhost:${port}/fr/${prefixeAdmin}/login`, processus, 150_000);
   } catch (e) {
     processus.kill("SIGKILL");
     throw e;

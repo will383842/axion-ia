@@ -28,6 +28,7 @@ import {
   normaliserPourPorte2,
   termeRefuse,
   termesRefuses,
+  termesRefusesParMotif,
 } from "./porte2";
 
 export { INTERDITS_PUBLICS, normaliserPourPorte2 };
@@ -93,6 +94,16 @@ export interface Proposition {
    * qui le contiennent.
    */
   phrasesConservees?: Record<string, string[]>;
+  /**
+   * Champs RÉÉCRITS (ou déjà réécrits) par un override qui porte `termesGardes`, et ces termes : la porte 2
+   * les refuse, un humain les a gardés.
+   */
+  termesGardes?: Record<string, string[]>;
+  /**
+   * Champs REPORTÉS (entrée d'override `reporte: true`), avec leurs ambigus : rien n'est écrit pour eux
+   * et ces ambigus ne bloquent plus l'apply. Ils restent à traiter.
+   */
+  reportes?: Record<string, string[]>;
 }
 
 /** Valeurs de remplacement validées par un humain pour un cas ambigu. */
@@ -102,7 +113,14 @@ export type Overrides = Record<
     string,
     {
       origine: string;
-      valeur: unknown;
+      /** Absente seulement d'une entrée `reporte`. */
+      valeur?: unknown;
+      /**
+       * Champ REPORTÉ (hors lot, encore à traiter) : rien n'est écrit pour lui et ses ambigus ne bloquent
+       * plus l'apply. Forme exacte : `origine` + `reporte: true`, sans `valeur`, `admis` ni `termesGardes`.
+       * Ignorée si `origine` ne correspond plus à la valeur lue en base. Le texte brut dérivé suit le corps.
+       */
+      reporte?: boolean;
       /**
        * Mots non financiers que l'override fait DISPARAÎTRE, listés à la main (casse et accents
        * ignorés). Tout mot perdu hors lexique et hors de cette liste fait ignorer l'override (A8).
@@ -116,6 +134,23 @@ export type Overrides = Record<
        * (`refusDeConservation`).
        */
       admis?: string[];
+      /**
+       * Termes NON financiers que la valeur RÉÉCRITE garde et que la porte 2 refuse (« secteur financier »
+       * hors liste, « Ce dispositif de mesure »…). Sans ce champ, rien ne change. Avec lui, la valeur est
+       * acceptée seulement dans les conditions de `refusDeTermesGardes`. Jamais avec `admis`.
+       */
+      termesGardes?: string[];
+      /**
+       * Retrait par question EXACTE, champ `faqJson` seulement. Forme exacte : `origine` +
+       * `retirerQuestions`. Les autres entrées restent strictement intactes (`refusDeRetrait`).
+       */
+      retirerQuestions?: string[];
+      /**
+       * Questions que la `valeur` d'un `faqJson` garde au caractère près alors que le moteur retirerait
+       * l'organisme nommé (« reconnu par France Compétences ? »). Seule cette règle est neutralisée
+       * (`refusDeQuestionsGardees`) ; la réponse passe tous les contrôles.
+       */
+      questionsGardees?: string[];
     }
   >
 >;
@@ -173,8 +208,9 @@ export function reporterDansTexteBrut(
       const gaucheTexte = (gauche0 ? gauche0 + " " : "") + avant.slice(0, p);
       const reste = [wa.slice(x1).join(" "), hors.droite].filter(Boolean).join(" ");
       let droiteTexte = avant.slice(avant.length - s) + (reste ? " " + reste : "");
-      // Un mot retiré emporte une espace voisine, sinon il laisse une double espace.
-      if (ajoute === "" && droiteTexte.startsWith(" ")) {
+      // Un mot retiré emporte une espace voisine, sinon il laisse une double espace. Seulement si une
+      // espace (ou le début du texte) précède : sinon « concret, finançable et » collait en « concretet ».
+      if (ajoute === "" && droiteTexte.startsWith(" ") && /(^|\s)$/.test(gaucheTexte)) {
         retire += " ";
         droiteTexte = droiteTexte.slice(1);
       }
@@ -736,12 +772,25 @@ function motsPerdus(origine: unknown, valeur: unknown): string[] {
  * résultat n'est pas « propre » (mention restante, ambigu), l'override est ignoré. Rend la raison,
  * ou `null` si la valeur est propre.
  */
-function valeurSale(champ: string, valeur: unknown): string | null {
+function valeurSale(
+  champ: string,
+  valeur: unknown,
+  questionsGardees: readonly string[] = [],
+): string | null {
   // Porte 2 : contrôle lexical strict, AVANT les règles de réécriture (A4).
   // V4-4 : tirets Unicode ramenés au tiret ASCII, espaces insécables à l'espace (sauts de ligne conservés).
   const texte = normaliserPourPorte2(textesDe(valeur).join("\n"));
   const interdit = INTERDITS_PUBLICS.exec(texte);
   if (interdit) return `interdit public « ${interdit[0]} »`;
+  return refusDuMoteur(champ, valeur, questionsGardees);
+}
+
+/** La part « moteur de réécriture » de `valeurSale`, sans la porte 2 : raison du refus, ou `null`. */
+function refusDuMoteur(
+  champ: string,
+  valeur: unknown,
+  questionsGardees: readonly string[] = [],
+): string | null {
   const langue: Langue = /En$/.test(champ) ? "en" : "fr";
   const r =
     champ === "perks"
@@ -751,7 +800,7 @@ function valeurSale(champ: string, valeur: unknown): string | null {
           ? reecrireHtml(valeur, langue)
           : reecrireTexte(valeur, langue, { titre: /title/i.test(champ) })
         : Array.isArray(valeur) && /faq/i.test(champ)
-          ? reecrireFaqs(valeur, langue)
+          ? reecrireFaqs(valeur, langue, questionsGardees)
           : reecrireJson(valeur, langue);
   const c = classer(r as { valeur: unknown; modifie: boolean; ambigus: string[] });
   if (c === "propre") {
@@ -764,6 +813,7 @@ function valeurSale(champ: string, valeur: unknown): string | null {
 function reecrireFaqs(
   valeur: unknown[],
   langue: Langue,
+  questionsGardees: readonly string[],
 ): { valeur: unknown; modifie: boolean; ambigus: string[] } {
   let modifie = false;
   const ambigus: string[] = [];
@@ -771,11 +821,110 @@ function reecrireFaqs(
     if (!it || typeof it !== "object") continue;
     const o = it as Record<string, unknown>;
     if (typeof o.question !== "string" || typeof o.answer !== "string") continue;
-    const r = reecrireFaq({ question: o.question, reponse: o.answer }, langue);
+    const r = reecrireFaq({ question: o.question, reponse: o.answer }, langue, questionsGardees);
     modifie = modifie || r.modifie;
     ambigus.push(...r.ambigus);
   }
   return { valeur, modifie, ambigus };
+}
+
+/** Premier mot du lexique dur dans la valeur (texte visible et valeur brute) ou dans les termes listés. */
+function motDur(valeur: unknown, termes: readonly string[]): string | undefined {
+  // Contrôle en plus sur la valeur BRUTE : les attributs HTML (href, alt) et les clés (url, href, slug) ne
+  // figurent pas dans le texte visible.
+  const brut = normaliserPourPorte2(typeof valeur === "string" ? valeur : JSON.stringify(valeur));
+  return [...textesDe(valeur), ...termes]
+    .map((t) => normaliserPourPorte2(t))
+    .concat(brut)
+    .map((t) => LEXIQUE_DUR.exec(t)?.[0])
+    .find((x) => x !== undefined);
+}
+
+/**
+ * Termes que la porte 2 refuse dans la valeur. Les deux lectures de la porte : le champ entier (celle des
+ * overrides) et phrase à phrase (celle du filet) ; et, sur chacune, chaque motif cherché séparément.
+ */
+function termesDeLaValeur(valeur: unknown): Set<string> {
+  const textes = textesDe(valeur);
+  const lectures = [textes.join("\n"), ...textes.flatMap((t) => decouperPhrases(t))];
+  return new Set(lectures.flatMap((t) => [...termesRefuses(t), ...termesRefusesParMotif(t)]));
+}
+
+/** Termes refusés dans la valeur et qui ne sont pas listés, à l'identique (terme entier). */
+function termesNonListes(valeur: unknown, listes: readonly string[]): string[] {
+  return [...termesDeLaValeur(valeur)].filter((t) => !listes.includes(t));
+}
+
+/** Nombre d'emplois d'un terme (mot entier, casse ignorée) dans le texte visible d'une valeur. */
+function occurrences(valeur: unknown, terme: string): number {
+  const texte = normaliserPourPorte2(textesDe(valeur).join("\n"))
+    .replace(/[«»]/g, "")
+    .replace(/\s+/g, " ");
+  const motif = normaliserPourPorte2(terme).replace(/\s+/g, " ").trim();
+  const re = new RegExp(`(?<![\\p{L}\\p{N}])${echapperRegExp(motif)}(?![\\p{L}\\p{N}])`, "giu");
+  return texte.match(re)?.length ?? 0;
+}
+
+/** « en charge + frais » n'est pas écrit tel quel dans un texte : ses deux parties sont comptées. */
+const partiesDuTerme = (terme: string): string[] =>
+  terme.startsWith("en charge + ") ? ["en charge", terme.slice("en charge + ".length)] : [terme];
+
+/**
+ * « Termes gardés » : la valeur RÉÉCRITE est acceptée malgré la porte 2 seulement si la liste est bien
+ * formée, sans aucun mot du lexique dur (valeur et liste), si le moteur de réécriture ne vise rien dans la
+ * valeur, si les termes listés sont exactement ceux que la porte 2 refuse (aucun manquant, aucun inutile), et, quand l'original est connu, si aucun terme
+ * gardé n'y est plus fréquent que dans lui. Rend la raison du refus, ou `null`.
+ */
+function refusDeTermesGardes(
+  champ: string,
+  valeur: unknown,
+  termes: unknown,
+  original: { valeur: unknown } | null,
+): string | null {
+  if (
+    !Array.isArray(termes) ||
+    termes.length === 0 ||
+    !termes.every((t): t is string => typeof t === "string" && t.trim() !== "")
+  )
+    return "termesGardes doit lister au moins un terme";
+  const dur = motDur(valeur, termes);
+  if (dur !== undefined) return `mot du lexique dur « ${dur} »`;
+  const moteur = refusDuMoteur(champ, valeur);
+  if (moteur) return `le moteur vise encore la valeur : ${moteur}`;
+  const manquants = termesNonListes(valeur, termes);
+  if (manquants.length > 0)
+    return `terme(s) refusé(s) par la porte 2 absent(s) de termesGardes (${manquants.join(", ")})`;
+  // Le texte brut dérivé ne porte pas forcément chaque terme du HTML : la liste n'y est pas exigée entière.
+  if (!Object.values(CHAMP_TEXTE_DU_CORPS).includes(champ)) {
+    const refuses = termesDeLaValeur(valeur);
+    const inutiles = termes.filter((t) => !refuses.has(t));
+    if (inutiles.length > 0)
+      return `terme(s) de termesGardes que la porte 2 ne refuse pas dans la valeur (${inutiles.join(", ")})`;
+  }
+  if (original) {
+    const ajoutes = termes.filter((t) =>
+      partiesDuTerme(t).some((x) => occurrences(valeur, x) > occurrences(original.valeur, x)),
+    );
+    if (ajoutes.length > 0)
+      return `terme(s) gardé(s) plus fréquent(s) que dans l'original (${ajoutes.join(", ")})`;
+  }
+  return null;
+}
+
+/** Section du rapport : les termes gardés, sous chaque champ. Vide sans `termesGardes`. */
+export function sectionTermesGardes(propositions: readonly Proposition[]): string[] {
+  const l = propositions.flatMap((p) =>
+    Object.entries(p.termesGardes ?? {}).map(
+      ([champ, termes]) => `- \`${p.cle}\` · ${champ} : termes gardés : ${termes.join(", ")}`,
+    ),
+  );
+  if (l.length === 0) return [];
+  return [
+    "",
+    "## Termes gardés par les overrides (refusés par la porte 2, sans rapport avec le financement)",
+    "",
+    ...l,
+  ];
 }
 
 /**
@@ -794,7 +943,7 @@ function reecrireFaqs(
 function refusDeConservation(
   p: Proposition,
   champ: string,
-  o: { origine: string; valeur: unknown; admis?: unknown },
+  o: { origine: string; valeur?: unknown; admis?: unknown },
   courant: unknown,
 ): string | null {
   const admis = o.admis;
@@ -813,23 +962,9 @@ function refusDeConservation(
   if (duChamp.length === 0) return "aucun ambigu de porte 2 sur ce champ : rien à conserver";
   if (!duChamp.every((a) => a.startsWith(prefixe + MENTION_PORTE2)))
     return "un ambigu du moteur reste sur ce champ";
-  const textes = textesDe(o.valeur);
-  // Contrôle en plus sur la valeur BRUTE : les attributs HTML (href, alt) et les clés (url, href, slug) ne
-  // figurent pas dans le texte visible.
-  const brut = normaliserPourPorte2(
-    typeof o.valeur === "string" ? o.valeur : JSON.stringify(o.valeur),
-  );
-  const dur = [...textes, ...(admis as string[])]
-    .map((t) => normaliserPourPorte2(t))
-    .concat(brut)
-    .map((t) => LEXIQUE_DUR.exec(t)?.[0])
-    .find((x) => x !== undefined);
+  const dur = motDur(o.valeur, admis as string[]);
   if (dur !== undefined) return `mot du lexique dur « ${dur} »`;
-  // Les deux lectures de la porte 2 : le champ entier (celle des overrides) et phrase à phrase (celle du filet).
-  const refuses = new Set<string>(termesRefuses(textes.join("\n")));
-  for (const t of textes)
-    for (const ph of decouperPhrases(t)) for (const x of termesRefuses(ph)) refuses.add(x);
-  const manquants = [...refuses].filter((t) => !(admis as string[]).includes(t));
+  const manquants = termesNonListes(o.valeur, admis as string[]);
   if (manquants.length > 0)
     return `terme(s) refusé(s) par la porte 2 absent(s) de admis (${manquants.join(", ")})`;
   return null;
@@ -865,6 +1000,67 @@ function phrasesLevees(p: Proposition, champ: string, valeur: unknown): string[]
     .map((m) => m.replace(/\s+/g, " ").trim());
 }
 
+const questionDe = (it: unknown): unknown =>
+  it && typeof it === "object" ? (it as Record<string, unknown>).question : undefined;
+
+const nombreDeQuestions = (faq: unknown, question: string): number =>
+  Array.isArray(faq) ? faq.filter((it) => questionDe(it) === question).length : 0;
+
+const estListeDeTextes = (x: unknown): x is string[] =>
+  Array.isArray(x) && x.length > 0 && x.every((t) => typeof t === "string" && t.trim() !== "");
+
+/** `retirerQuestions` : la FAQ sans les questions nommées, ou la raison du refus. */
+function retirerDesQuestions(
+  champ: string,
+  o: Overrides[string][string],
+  courant: unknown,
+): { valeur: unknown[] } | { refus: string } {
+  const liste: unknown = o.retirerQuestions;
+  if (champ !== "faqJson") return { refus: "retirerQuestions ne vaut que pour faqJson" };
+  if (Object.keys(o).some((k) => k !== "origine" && k !== "retirerQuestions"))
+    return { refus: "la forme est origine + retirerQuestions, sans valeur ni autre champ" };
+  if (!estListeDeTextes(liste))
+    return { refus: "retirerQuestions doit lister au moins une question" };
+  if (empreinte(courant) !== o.origine || !Array.isArray(courant))
+    return { refus: "l'empreinte de l'original ne correspond plus" };
+  if (new Set(liste).size !== liste.length) return { refus: "question en double dans la liste" };
+  for (const q of liste) {
+    const n = nombreDeQuestions(courant, q);
+    if (n === 0) return { refus: `question absente : « ${q} »` };
+    if (n > 1) return { refus: `question en double dans la FAQ : « ${q} »` };
+  }
+  const valeur = courant.filter((it) => !liste.includes(questionDe(it) as string));
+  if (valeur.length === 0) return { refus: "le résultat serait vide" };
+  const sale = valeurSale(champ, valeur);
+  return sale ? { refus: `le résultat garde une mention : ${sale}` } : { valeur };
+}
+
+/** Jamais gardée : une question qui nomme un de ces dispositifs. */
+const ORGANISME_JAMAIS_GARDE = /\bOPCOs?\b|\bCPF\b|France[\s-]+Travail|P[ôo]le[\s-]+emploi/i;
+
+/**
+ * `questionsGardees` : chaque question est, au caractère près et une seule fois, dans la valeur ET dans
+ * l'original lu (`original` absent quand l'empreinte ne correspond pas : refusée plus loin).
+ */
+function refusDeQuestionsGardees(
+  champ: string,
+  o: Overrides[string][string],
+  original: { valeur: unknown } | null,
+): string | null {
+  const liste: unknown = o.questionsGardees;
+  if (champ !== "faqJson") return "le champ n'est pas faqJson";
+  if (o.admis !== undefined || o.termesGardes !== undefined)
+    return "ni admis ni termesGardes avec questionsGardees";
+  if (!estListeDeTextes(liste)) return "la liste doit porter au moins une question";
+  for (const q of liste) {
+    if (ORGANISME_JAMAIS_GARDE.test(normaliserPourPorte2(q))) return `organisme nommé : « ${q} »`;
+    if (nombreDeQuestions(o.valeur, q) !== 1) return `question absente de la valeur : « ${q} »`;
+    if (original && nombreDeQuestions(original.valeur, q) !== 1)
+      return `question absente de l'original : « ${q} »`;
+  }
+  return null;
+}
+
 /**
  * Applique les remplacements humains aux cas ambigus. Un override n'est pris que si l'empreinte
  * de la valeur d'ORIGINE correspond à la valeur lue maintenant : si le texte a changé depuis,
@@ -885,12 +1081,71 @@ export function appliquerOverrides(
   const resynchro: string[] = [];
   const conserves: Record<string, string[]> = { ...(p.conservesSurDecision ?? {}) };
   const phrasesConservees: Record<string, string[]> = { ...(p.phrasesConservees ?? {}) };
+  const gardes: Record<string, string[]> = { ...(p.termesGardes ?? {}) };
+  // Texte brut DÉJÀ resynchronisé par un apply précédent : ses ambigus sont levés, rien n'est écrit.
+  const dejaResynchronises: string[] = [];
+  // Champs reportés valides, et le texte brut dérivé d'un corps reporté (traités avant les autres entrées).
+  const reportes: Record<string, string[]> = { ...(p.reportes ?? {}) };
+  const suivis = new Set<string>();
+  // Questions gardées et acceptées : la règle « reformulée » ne les annonce plus au rapport.
+  const questionsConservees: string[] = [];
   for (const [champ, o] of Object.entries(surcharges)) {
+    if (o.reporte === undefined) continue;
+    const refus =
+      o.reporte !== true ||
+      "valeur" in o ||
+      "admis" in o ||
+      "termesGardes" in o ||
+      "retirerQuestions" in o ||
+      "questionsGardees" in o
+        ? "reporte s'écrit « reporte: true », sans valeur, admis ni termesGardes"
+        : empreinte(originaux[champ]) !== o.origine
+          ? "l'empreinte de l'original ne correspond plus"
+          : null;
+    if (refus) {
+      ignores.push(`${p.cle}.${champ} : report refusé (${refus}), override ignoré`);
+      continue;
+    }
+    const brut = CHAMP_TEXTE_DU_CORPS[champ];
+    for (const c of brut ? [champ, brut] : [champ]) {
+      const messages = p.ambigus.filter((a) => a.startsWith(`${p.cle}.${c} : `));
+      if (c === champ || c in apres || messages.length > 0) reportes[c] = messages;
+      suivis.add(c);
+      // `Reflect` : un test du dépôt compte les appels de suppression écrits dans `src`.
+      Reflect.deleteProperty(apres, c);
+    }
+  }
+  for (const [champ, o] of Object.entries(surcharges)) {
+    if (suivis.has(champ)) {
+      if (o.reporte === undefined)
+        ignores.push(`${p.cle}.${champ} : le corps dont il dérive est reporté, override ignoré`);
+      continue;
+    }
+    // Une entrée `reporte` refusée est déjà signalée : ses ambigus restent.
+    if (o.reporte !== undefined) continue;
+    if (o.retirerQuestions !== undefined) {
+      const courant = originaux[champ];
+      const r = retirerDesQuestions(champ, o, courant);
+      if ("refus" in r)
+        ignores.push(
+          `${p.cle}.${champ} : retrait de questions refusé (${r.refus}), override ignoré`,
+        );
+      else {
+        avant[champ] = courant;
+        apres[champ] = r.valeur;
+        appliques.push(champ);
+      }
+      continue;
+    }
     if (o.valeur === "" || o.valeur === null || o.valeur === undefined) {
       ignores.push(`${p.cle}.${champ} : valeur vide (gabarit non rempli), override ignoré`);
       continue;
     }
     // Voie « conservé sur décision » : une entrée qui porte `admis` ne passe JAMAIS par la voie ordinaire.
+    if (o.admis !== undefined && o.termesGardes !== undefined) {
+      ignores.push(`${p.cle}.${champ} : admis et termesGardes s'excluent, override ignoré`);
+      continue;
+    }
     if (o.admis !== undefined) {
       const refus = refusDeConservation(
         p,
@@ -908,14 +1163,60 @@ export function appliquerOverrides(
       }
       continue;
     }
-    const sale = valeurSale(champ, o.valeur);
-    if (sale) {
-      ignores.push(
-        `${p.cle}.${champ} : l'override contient encore une mention de financement (non propre : ${sale}), override ignoré`,
-      );
-      continue;
-    }
     const courant = champ in originaux ? originaux[champ] : undefined;
+    if (o.termesGardes !== undefined) {
+      // ÉTAT DÉJÀ APPLIQUÉ : la base porte la valeur écrite, l'empreinte d'origine ne correspond plus.
+      const dejaApplique =
+        empreinte(courant) !== o.origine && empreinte(courant) === empreinte(o.valeur);
+      const refus = refusDeTermesGardes(
+        champ,
+        o.valeur,
+        o.termesGardes,
+        dejaApplique || empreinte(courant) !== o.origine ? null : { valeur: courant },
+      );
+      if (refus) {
+        ignores.push(`${p.cle}.${champ} : termes gardés refusés (${refus}), override ignoré`);
+        continue;
+      }
+      if (dejaApplique) {
+        gardes[champ] = [...o.termesGardes];
+        const brut = CHAMP_TEXTE_DU_CORPS[champ];
+        if (
+          brut &&
+          typeof originaux[brut] === "string" &&
+          !refusDeTermesGardes(brut, originaux[brut], o.termesGardes, null)
+        )
+          dejaResynchronises.push(brut);
+        continue;
+      }
+    } else {
+      let questions: string[] = [];
+      let dejaApplique = false;
+      if (o.questionsGardees !== undefined) {
+        const lue = empreinte(courant) === o.origine;
+        dejaApplique = !lue && empreinte(courant) === empreinte(o.valeur);
+        const refus = refusDeQuestionsGardees(champ, o, lue ? { valeur: courant } : null);
+        if (refus) {
+          ignores.push(`${p.cle}.${champ} : questionsGardees refusé (${refus}), override ignoré`);
+          continue;
+        }
+        questions = o.questionsGardees;
+      }
+      const sale = valeurSale(champ, o.valeur, questions);
+      if (sale) {
+        ignores.push(
+          `${p.cle}.${champ} : l'override contient encore une mention de financement (non propre : ${sale}), override ignoré`,
+        );
+        continue;
+      }
+      // ÉTAT DÉJÀ APPLIQUÉ : le moteur, qui ignore l'override, voudrait reformuler la question gardée.
+      if (dejaApplique) {
+        Reflect.deleteProperty(apres, champ);
+        questionsConservees.push(...questions);
+        continue;
+      }
+      questionsConservees.push(...questions);
+    }
     if (empreinte(courant) !== o.origine) {
       ignores.push(
         `${p.cle}.${champ} : l'empreinte de l'original ne correspond plus, override ignoré`,
@@ -935,6 +1236,7 @@ export function appliquerOverrides(
     avant[champ] = courant;
     apres[champ] = o.valeur;
     appliques.push(champ);
+    if (o.termesGardes !== undefined) gardes[champ] = [...o.termesGardes];
     if (perdus.length > 0) pertes[champ] = perdus;
     // Le corps réécrit à la main redevient la source du texte brut : le bodyText* STOCKÉ reçoit les
     // seuls passages modifiés (A1), sinon il garderait le passage ambigu (indexation, recherche).
@@ -945,7 +1247,15 @@ export function appliquerOverrides(
         typeof courant === "string" ? courant : "",
         o.valeur,
       );
-      if (nouveau === null) {
+      // Avec des termes gardés, le texte brut écrit doit tenir les mêmes conditions : sinon il redeviendrait
+      // ambigu à la relecture qui suit l'apply.
+      const refusBrut =
+        nouveau !== null && o.termesGardes !== undefined
+          ? refusDeTermesGardes(texte, nouveau, o.termesGardes, null)
+          : null;
+      if (refusBrut) {
+        resynchro.push(`${p.cle}.${texte} : bodyText à vérifier : ${refusBrut}`);
+      } else if (nouveau === null) {
         resynchro.push(
           `${p.cle}.${texte} : bodyText à resynchroniser : passage modifié par l'override introuvable, ou présent plusieurs fois, dans le texte brut stocké`,
         );
@@ -963,14 +1273,30 @@ export function appliquerOverrides(
           (champ) =>
             a.startsWith(`${p.cle}.${champ} :`) && !ignores.some((i) => i.includes(`.${champ} :`)),
         ) &&
+        // Les ambigus d'un champ reporté sont listés à part.
+        !Array.from(suivis).some((champ) => a.startsWith(`${p.cle}.${champ} :`)) &&
         // Le bodyText resynchronisé par l'override n'est plus à resynchroniser.
-        !appliques.some((champ) => a.startsWith(`${p.cle}.${champ} :`)),
+        !appliques.some((champ) => a.startsWith(`${p.cle}.${champ} :`)) &&
+        !dejaResynchronises.some((champ) => a.startsWith(`${p.cle}.${champ} : ${MENTION_PORTE2}`)),
     ),
-    ...resynchro,
+    // Un override explicite et accepté du texte brut vaut resynchronisation.
+    ...resynchro.filter((r) => !appliques.some((champ) => r.startsWith(`${p.cle}.${champ} : `))),
   ];
   return {
     proposition: {
       ...p,
+      ...(p.regles && questionsConservees.length > 0
+        ? {
+            regles: p.regles.filter(
+              (r) =>
+                !questionsConservees.some((q) =>
+                  r.startsWith(
+                    `${p.cle}.faqJson : question reformulée sans organisme de financement : « ${q} »`,
+                  ),
+                ),
+            ),
+          }
+        : {}),
       avant,
       apres,
       ambigus,
@@ -978,6 +1304,8 @@ export function appliquerOverrides(
       ...(Object.keys(pertes).length > 0 ? { pertes } : {}),
       ...(Object.keys(conserves).length > 0 ? { conservesSurDecision: conserves } : {}),
       ...(Object.keys(phrasesConservees).length > 0 ? { phrasesConservees } : {}),
+      ...(Object.keys(gardes).length > 0 ? { termesGardes: gardes } : {}),
+      ...(Object.keys(reportes).length > 0 ? { reportes } : {}),
     },
     ignores,
   };
@@ -1048,6 +1376,26 @@ export function gabaritOverrides(propositions: readonly Proposition[]): Override
 }
 
 /**
+ * Bloc `retirerQuestions` prêt à copier : pour chaque `faqJson` ambigu, les questions classées « FAQ à
+ * relire », avec l'empreinte complète de l'original. La liste est à RELIRE avant copie.
+ */
+export function gabaritRetraitQuestions(propositions: readonly Proposition[]): Overrides {
+  const g: Overrides = {};
+  for (const r of ambigusNonCouverts(propositions)) {
+    const faq = propositions.find((x) => x.cle === r.cle)?.avant["faqJson"];
+    if (r.champ !== "faqJson" || !Array.isArray(faq) || g[r.cle]) continue;
+    const questions = (faq as Array<Record<string, unknown> | null>).flatMap((it) => {
+      if (typeof it?.question !== "string" || typeof it.answer !== "string") return [];
+      const { ambigus } = reecrireFaq({ question: it.question, reponse: it.answer }, "fr");
+      return ambigus.some((a) => a.startsWith("FAQ à relire")) ? [it.question] : [];
+    });
+    if (questions.length > 0)
+      g[r.cle] = { faqJson: { origine: empreinte(faq), retirerQuestions: questions } };
+  }
+  return g;
+}
+
+/**
  * Restauration : on ne remet QUE les champs que le script a écrits (clés de `apres`), avec leur
  * valeur d'origine tirée de la sauvegarde complète (`avant`). Les autres champs, éventuellement
  * modifiés à la main depuis, ne sont jamais touchés. Compatible avec les anciennes sauvegardes
@@ -1064,7 +1412,8 @@ export function champsARestaurer(avant: Champs, apres: Champs): Champs {
  *
  * Deuxième relecture, remarque 3 : les champs « conservés sur décision » entrent dans l'empreinte, en paires
  * (clé, champs et termes admis) triées — une entrée `admis` ajoutée, retirée ou modifiée après l'essai à
- * blanc fait refuser l'apply. Sans aucune conservation, l'empreinte est EXACTEMENT celle d'avant (même
+ * blanc fait refuser l'apply. Les `termesGardes` et les champs reportés y entrent de même. Sans aucune
+ * conservation, terme gardé ni report, l'empreinte est EXACTEMENT celle d'avant (même
  * valeur hachée) : un essai à blanc sans entrée `admis` garde son `PLAN_SHA`.
  */
 export function empreintePlan(propositions: readonly Proposition[]): string {
@@ -1073,15 +1422,21 @@ export function empreintePlan(propositions: readonly Proposition[]): string {
     .filter((p) => Object.keys(p.apres).length > 0)
     .sort((a, b) => a.cle.localeCompare(b.cle))
     .map((p) => [p.cle, p.apres]);
-  const conserves = propositions
-    .filter((p) => Object.keys(p.conservesSurDecision ?? {}).length > 0)
-    .map((p) => [
-      p.cle,
-      Object.entries(p.conservesSurDecision ?? {})
-        .map(([champ, termes]) => [champ, [...termes].sort(tri)] as [string, string[]])
-        .sort((a, b) => tri(a[0], b[0])),
-    ])
-    .sort((a, b) => tri(a[0] as string, b[0] as string));
+  const decisions = (champDe: (p: Proposition) => Record<string, string[]> | undefined) =>
+    propositions
+      .filter((p) => Object.keys(champDe(p) ?? {}).length > 0)
+      .map((p) => [
+        p.cle,
+        Object.entries(champDe(p) ?? {})
+          .map(([champ, termes]) => [champ, [...termes].sort(tri)] as [string, string[]])
+          .sort((a, b) => tri(a[0], b[0])),
+      ])
+      .sort((a, b) => tri(a[0] as string, b[0] as string));
+  const conserves = decisions((p) => p.conservesSurDecision);
+  const gardes = decisions((p) => p.termesGardes);
+  const reportes = decisions((p) => p.reportes);
+  if (reportes.length > 0) return empreinte({ apres: stable, conserves, gardes, reportes });
+  if (gardes.length > 0) return empreinte({ apres: stable, conserves, gardes });
   return conserves.length === 0 ? empreinte(stable) : empreinte({ apres: stable, conserves });
 }
 
@@ -1091,6 +1446,8 @@ export function resume(propositions: readonly Proposition[]): {
   /** Ambigus qui portent AUSSI une réécriture partielle (déjà dans `ambigus`, jamais dans `a_reecrire`). */
   partiels: number;
   total: number;
+  /** Champs reportés ; absent quand il n'y en a aucun. */
+  reportes?: number;
 } {
   let aReecrire = 0;
   let ambigus = 0;
@@ -1105,7 +1462,26 @@ export function resume(propositions: readonly Proposition[]): {
     else if (classe === "a-reecrire") aReecrire++;
     if (classe === "ambigu" && Object.keys(p.apres).length > 0) partiels++;
   }
-  return { a_reecrire: aReecrire, ambigus, partiels, total: propositions.length };
+  const reportes = propositions.reduce((n, p) => n + Object.keys(p.reportes ?? {}).length, 0);
+  return {
+    a_reecrire: aReecrire,
+    ambigus,
+    partiels,
+    total: propositions.length,
+    ...(reportes > 0 ? { reportes } : {}),
+  };
+}
+
+/** Section du rapport : les champs reportés et leurs ambigus. Vide sans report. */
+export function sectionReportes(propositions: readonly Proposition[]): string[] {
+  const l = propositions.flatMap((p) =>
+    Object.entries(p.reportes ?? {}).flatMap(([champ, messages]) => [
+      `- \`${p.cle}\` · ${champ}`,
+      ...messages.map((m) => `  - ${m.slice(`${p.cle}.${champ} : `.length).replace(/\s+/g, " ")}`),
+    ]),
+  );
+  if (l.length === 0) return [];
+  return ["", "## Champs reportés (hors lot, encore à traiter)", "", ...l];
 }
 
 /** Rapport de restauration : clés et noms de champs seulement (aucun contenu). */

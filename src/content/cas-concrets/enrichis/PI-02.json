@@ -1,0 +1,110 @@
+{
+  "id": "PI-02",
+  "requete_principale": "fusionner des fichiers clients",
+  "titre_question": "Comment fusionner des fichiers clients avec l'IA ?",
+  "meta_description": "Comment fusionner des fichiers clients avec l'IA : écarts de prix et d'adresse à confirmer. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut aider à fusionner des fichiers clients en repérant les fiches répétées et les valeurs qui se contredisent. Axion-IA.com met en place cette remise au propre avec les TPE et les PME ; chaque responsable confirme sa version avant l'abandon des anciens fichiers.",
+  "definition": "Fusionner des fichiers clients consiste à réunir plusieurs tableaux en une seule version, en regroupant les fiches répétées et en tranchant les informations qui se contredisent.",
+  "intertitres": {
+    "gain": "Ouvrir le bon fichier sans hésiter",
+    "demonstration": "Un client, trois fichiers, trois points à confirmer",
+    "situation": "Quand trois versions se contredisent",
+    "moyen": "De l'inventaire à la version unique",
+    "conditions": "Ce que le nettoyage ne devine pas",
+    "validation": "Qui confirme la bonne valeur ?",
+    "questions": "Vos questions sur la fusion"
+  },
+  "forme": "controle",
+  "role_ia": "L'IA compare les fichiers, rapproche les fiches qui semblent désigner le même client, liste les écarts et signale ce qu'elle ne comprend pas.",
+  "demonstration": {
+    "entree": [
+      "Trois fichiers : v3_final, v3_final_OK et nouveau.",
+      "Client Arno, contact Léa Arno dans les trois fichiers.",
+      "Adresse : 3 rue des Lilas dans les deux premiers, 12 avenue du Port dans nouveau.",
+      "Pose : 45 € HT dans v3_final, 48 € HT dans les deux autres. Case orange dans v3_final_OK."
+    ],
+    "traitement": [
+      "Valeurs identiques : concordant.",
+      "Valeurs différentes ou signe inconnu : à confirmer, sans choisir."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : comparaison de la fiche Arno",
+      "colonnes": ["Information", "v3_final", "v3_final_OK", "nouveau", "État"],
+      "lignes": [
+        ["Contact", "Léa Arno", "Léa Arno", "Léa Arno", "Concordant"],
+        ["Adresse", "3 rue des Lilas", "3 rue des Lilas", "12 avenue du Port", "À confirmer"],
+        ["Prix de pose HT", "45 €", "48 €", "48 €", "À confirmer"],
+        ["Case orange", "Non", "Oui", "Non", "À confirmer"]
+      ]
+    },
+    "lecture": "Trois points attendent une réponse. Deux valeurs identiques ne prouvent pas qu'elles sont justes : le responsable vérifie l'adresse, le prix et le sens de la couleur."
+  },
+  "prerequis": [
+    "Tous les tableaux en circulation, y compris les copies personnelles.",
+    "Un responsable désigné pour chaque type d'information à confirmer.",
+    "Une date à partir de laquelle chacun saisit au même endroit."
+  ],
+  "limites": [
+    "Deux clients portant le même nom peuvent être rapprochés à tort et doivent être relus.",
+    "Le fichier le plus récent n'est pas forcément juste : sa date ne prouve rien sur son contenu.",
+    "Sans règle de saisie tenue par l'équipe, les copies et les fiches répétées reviennent après la fusion."
+  ],
+  "questions_longues": [
+    {
+      "question": "Perdrons-nous des informations pendant le nettoyage ?",
+      "reponse": "Le nettoyage ne prévoit pas de détruire les anciens fichiers : ils sont archivés et ne sont plus modifiés. Vous pouvez y revenir pour retrouver une valeur écartée. Faites tout de même une copie de départ avant la fusion, et vérifiez qu'elle s'ouvre correctement."
+    },
+    {
+      "question": "Que deviennent les cellules colorées sans explication ?",
+      "reponse": "Les cellules colorées sans explication sont signalées, puis montrées à l'équipe. Quelqu'un se souvient parfois du code : client à relancer, tarif spécial, adresse provisoire. Si personne ne sait, gardez la mention dans une colonne à part plutôt que de lui inventer un sens."
+    },
+    {
+      "question": "Comment reconnaître deux fiches du même client ?",
+      "reponse": "Deux fiches du même client se reconnaissent en croisant plusieurs indices : nom, adresse électronique, téléphone, ville. Une orthographe différente ne suffit pas à les séparer, un nom identique ne suffit pas à les réunir. Les rapprochements douteux sont listés pour que vous décidiez."
+    },
+    {
+      "question": "Faut-il un nouveau logiciel pour fusionner des fichiers clients ?",
+      "reponse": "Un nouveau logiciel n'est pas forcément nécessaire pour fusionner des fichiers clients : un classeur bien organisé peut suffire quand peu de personnes le modifient. Regardez qui saisit, qui consulte et ce que chacun doit voir. Si ces besoins dépassent le tableur, le choix d'un outil se discute ensuite, sur la base du fichier nettoyé."
+    },
+    {
+      "question": "Comment éviter que les copies réapparaissent ensuite ?",
+      "reponse": "Les copies réapparaissent moins quand chacun sait où saisir et trouve vite ce qu'il cherche. Désignez une personne qui tient le fichier commun, retirez les droits d'écriture sur les anciens et contrôlez de temps en temps les fiches répétées. La règle reste à faire vivre."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois lignes du tableau fictif d'une fiche client ; le prix de pose est en couleur.",
+    "legende": "Données fictives : deux prix différents attendent une réponse.",
+    "lignes": [
+      ["Contact", "Concordant"],
+      ["Adresse", "À confirmer"],
+      ["Prix de pose", "45 ou 48 € HT"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Vos anciens tableaux clients réunis dans une version unique",
+    "resume_court": "Les fiches répétées et les écarts sont repérés, confirmés par les responsables, puis réunis dans une version commune.",
+    "ce_que_ca_change": "L'équipe sait quel fichier ouvrir pour un prix ou une adresse, et les points douteux sont posés à la bonne personne.",
+    "ligne_des_comptes": "Charges de personnel, chiffre d'affaires",
+    "situation_depart": "Dans le dossier partagé, il y a « clients_v3_final », « clients_v3_final_OK » et « clients_nouveau ». Avant un devis, une personne hésite entre deux prix, et personne dans l'équipe ne sait plus ce que signifient les cases orange.",
+    "moyen": "Tous les fichiers clients en circulation sont d'abord recensés, puis comparés. Les répétitions et les contradictions sont listées, chaque responsable confirme les valeurs, et la version unique devient le seul endroit de saisie. Les anciens fichiers sont alors archivés.",
+    "etapes": [
+      "Vous rassemblez les fichiers en circulation",
+      "Les répétitions et les écarts sont repérés",
+      "Chaque responsable confirme sa version",
+      "L'équipe apprend où saisir désormais"
+    ],
+    "validation_humaine": "Chaque responsable confirme que sa version nettoyée est juste avant l'abandon de l'ancienne.",
+    "formation_associee": "Votre équipe apprend à utiliser la version unique et à la tenir."
+  },
+  "a_verifier_droit": null
+}

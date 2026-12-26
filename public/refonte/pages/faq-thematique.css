@@ -1,0 +1,324 @@
+/*
+ * FAQ par sujet (v2027), passe qualité du 22/12/2026 : `/fr/faq/par-thematique` et `/fr/faq/par-thematique/<sujet>`.
+ * Feuille PROPRE à ces deux pages : elle s'ajoute à faq.css sans la modifier. Préfixe `fh-`. Jetons seulement.
+ * Idées visuelles : le classeur à onglets (liste des sujets) ; la pile des questions sous son compteur (un sujet).
+ */
+.p27 .fh-hero {
+  position: relative;
+  overflow: clip;
+  padding-block: var(--s-2) var(--s-6);
+  background:
+    radial-gradient(circle at 90% 6%, color-mix(in srgb, var(--color-pep-peche) 70%, transparent), transparent 50%),
+    var(--color-bg);
+  color: var(--color-fg);
+}
+.p27 .fh-hero--sujets {
+  background:
+    radial-gradient(circle at 12% 100%, color-mix(in srgb, var(--color-pep-safran) 26%, transparent), transparent 46%),
+    radial-gradient(circle at 92% 0%, color-mix(in srgb, var(--color-pep-peche) 70%, transparent), transparent 48%),
+    var(--color-bg);
+}
+.p27 .fh-g {
+  display: grid;
+  gap: var(--s-3);
+  align-items: center;
+}
+.p27 .fh-t,
+.p27 .fh-v {
+  min-width: 0;
+}
+.p27 .fh-hero .p27-fil {
+  display: none;
+}
+.p27 .fh-retour {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  min-width: 44px;
+  font: 700 1rem/1 var(--font-sans);
+  color: var(--color-fg);
+  text-decoration: none;
+}
+.p27 .fh-hero .p27-h--1 {
+  margin: 4px 0 0;
+  max-width: 17ch;
+  font-size: clamp(2.125rem, 1rem + 4.2vw, 4.5rem);
+  line-height: 1.03;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+.p27 .fh-hero--sujets .p27-h--1 {
+  margin-top: var(--s-2);
+}
+.p27 .fh-nb {
+  white-space: nowrap;
+}
+.p27 .fh-appui {
+  margin: 14px 0 0;
+  font: 500 1.125rem/1.4 var(--font-sans);
+  color: var(--color-fg-soft);
+}
+.p27 .fh-appui b {
+  font-weight: 800;
+  color: var(--color-terracotta);
+}
+.p27 .fh-act {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 24px;
+  margin-top: 18px;
+}
+.p27 .fh-act .p27-btn {
+  width: 100%;
+}
+.p27 .fh-act .p27-btn::after {
+  rotate: 90deg;
+}
+
+/* Un sujet : la pile des questions posées */
+.p27 .fh-pile {
+  position: relative;
+  display: grid;
+  gap: 10px;
+  padding: 26px 0 4px;
+}
+.p27 .fh-pile p {
+  margin: 0;
+  padding: 14px 18px;
+  border: 2px solid var(--color-ink);
+  border-radius: 18px;
+  background: var(--color-paper);
+  box-shadow: 4px 4px 0 var(--color-ink);
+  font: 700 1rem/1.3 var(--font-sans);
+  color: var(--color-fg);
+}
+.p27 .fh-pile p:nth-of-type(1) {
+  margin-right: 74px;
+  transform: rotate(-1.2deg);
+}
+.p27 .fh-pile p:nth-of-type(2) {
+  margin-left: 18px;
+  transform: rotate(0.9deg);
+  background: var(--color-pep-creme-abricot);
+}
+.p27 .fh-pile p:nth-of-type(3) {
+  margin-right: 28px;
+  transform: rotate(-0.6deg);
+}
+.p27 .fh-rond {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  right: 0;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  width: 92px;
+  height: 92px;
+  border: 2px solid var(--color-ink);
+  border-radius: 50%;
+  background: var(--fq-fond);
+  color: var(--fq-texte);
+  transform: rotate(6deg);
+}
+.p27 .fh-rond svg {
+  display: none;
+}
+.p27 .fh-rond b {
+  font: 800 2rem/1 var(--font-sans);
+  letter-spacing: -0.04em;
+}
+.p27 .fh-rond span {
+  font: 700 0.875rem/1.1 var(--font-sans);
+}
+
+/* La liste des sujets : le classeur à onglets */
+.p27 .fh-classeur {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 8px;
+  margin: 0;
+  padding: 6px 0 0;
+  list-style: none;
+}
+.p27 .fh-classeur li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 8px 0 14px;
+  border: 2px solid var(--color-ink);
+  border-radius: 16px 16px 16px 4px;
+  background: var(--fq-fond);
+  color: var(--fq-texte);
+  font: 800 1rem/1.1 var(--font-sans);
+  box-shadow: 3px 3px 0 var(--color-ink);
+}
+.p27 .fh-classeur li:nth-child(odd) {
+  transform: rotate(-1.6deg);
+}
+.p27 .fh-classeur li:nth-child(even) {
+  transform: rotate(1.3deg);
+}
+.p27 .fh-classeur li:nth-child(3n) {
+  transform: rotate(-0.4deg) translateY(3px);
+}
+.p27 .fh-classeur svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+.p27 .fh-classeur b {
+  display: grid;
+  place-items: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 6px;
+  border-radius: var(--radius-pill);
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font: 800 0.875rem/1 var(--font-sans);
+}
+
+/* Bande « En bref », sous le premier écran */
+.p27 .fh-bande {
+  padding-block: var(--s-3);
+  background: var(--color-bg);
+  border-top: 2px dotted var(--color-sand-deep);
+}
+.p27 .fh-bande-in {
+  display: grid;
+  gap: var(--s-2);
+}
+.p27 .fh-bref {
+  padding: 16px 20px;
+  border-left: 6px solid var(--color-terracotta);
+  border-radius: 4px 18px 18px 4px;
+  background: var(--color-paper);
+}
+.p27 .fh-bref b {
+  display: block;
+  margin-bottom: 6px;
+  font: 800 1rem/1 var(--font-sans);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-terracotta);
+}
+.p27 .fh-bref .fq-bref {
+  margin: 0;
+  max-width: none;
+  font: 500 1rem/1.5 var(--font-sans);
+  color: var(--color-fg);
+}
+.p27 .fh-bas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 24px;
+}
+.p27 .fh-bas .fq-maj {
+  margin: 0;
+  font-size: 1rem;
+  color: var(--color-fg-muted);
+}
+.p27 .fh-bas .fq-lien {
+  min-height: 44px;
+}
+
+@media (min-width: 600px) {
+  .p27 .fh-act .p27-btn {
+    width: auto;
+  }
+}
+@media (min-width: 900px) {
+  .p27 .fh-hero {
+    padding-block: var(--s-3) var(--s-8);
+  }
+  .p27 .fh-hero .p27-fil {
+    display: block;
+    margin-bottom: var(--s-2);
+  }
+  .p27 .fh-retour {
+    display: none;
+  }
+  .p27 .fh-g {
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+    gap: clamp(32px, 5vw, 88px);
+  }
+  .p27 .fh-appui {
+    margin-top: 22px;
+    font-size: 1.3125rem;
+  }
+  .p27 .fh-act {
+    margin-top: 28px;
+  }
+  .p27 .fh-pile {
+    gap: 16px;
+    padding: 56px 0 8px;
+  }
+  .p27 .fh-pile p {
+    padding: 22px 26px;
+    border-radius: 24px;
+    box-shadow: 7px 7px 0 var(--color-ink);
+    font-size: 1.25rem;
+  }
+  .p27 .fh-pile p:nth-of-type(1) {
+    margin-right: 96px;
+    transform: rotate(-2deg);
+  }
+  .p27 .fh-pile p:nth-of-type(2) {
+    margin-left: 44px;
+    transform: rotate(1.4deg);
+  }
+  .p27 .fh-pile p:nth-of-type(3) {
+    margin-right: 48px;
+    transform: rotate(-1deg);
+  }
+  .p27 .fh-rond {
+    top: -8px;
+    right: -6px;
+    width: 148px;
+    height: 148px;
+  }
+  .p27 .fh-rond svg {
+    display: block;
+    width: 26px;
+    height: 26px;
+  }
+  .p27 .fh-rond b {
+    font-size: 3.25rem;
+  }
+  .p27 .fh-rond span {
+    font-size: 0.9375rem;
+  }
+  .p27 .fh-classeur {
+    gap: 18px 14px;
+    padding: 12px 0;
+  }
+  .p27 .fh-classeur li {
+    min-height: 72px;
+    gap: 14px;
+    padding: 0 14px 0 24px;
+    border-radius: 24px 24px 24px 6px;
+    font-size: 1.3125rem;
+    box-shadow: 6px 6px 0 var(--color-ink);
+  }
+  .p27 .fh-classeur svg {
+    width: 24px;
+    height: 24px;
+  }
+  .p27 .fh-classeur b {
+    min-width: 40px;
+    height: 40px;
+    font-size: 1.0625rem;
+  }
+  .p27 .fh-bande-in {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: center;
+    gap: var(--s-6);
+  }
+  .p27 .fh-bas {
+    justify-content: flex-end;
+  }
+}

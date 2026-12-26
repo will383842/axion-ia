@@ -92,7 +92,6 @@ const RULES = {
       where: {
         href_matches: [
           "/{LOCALE}",
-          "/{LOCALE}/interventions",
           "/{LOCALE}/interventions/*",
           "/{LOCALE}/audit",
           "/{LOCALE}/audit/*",
@@ -116,7 +115,6 @@ const RULES = {
       where: {
         href_matches: [
           "/{LOCALE}",
-          "/{LOCALE}/interventions",
           "/{LOCALE}/interventions/*",
           "/{LOCALE}/audit",
           "/{LOCALE}/audit/*",

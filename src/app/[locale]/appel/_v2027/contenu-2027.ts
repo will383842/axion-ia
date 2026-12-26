@@ -107,17 +107,50 @@ export const PIED_TICKET = "Un échange gratuit et sans engagement";
 export const SIGNATURE_EQUIPE = "Un membre de l’équipe Axion-IA.com vous répond.";
 export const SIGNATURE_EQUIPE_APPUI = "Vous parlez de votre projet, nous vous écoutons.";
 
-export const TITRE_META = "Réserver un appel";
+/** Title servi : « Appel gratuit : par où commencer avec l’IA · Axion-IA.com » (57 caractères). Le H1 reste « Réserver un appel ». */
+/** Nom de la page dans le fil d'Ariane : celui du H1, pas celui du title. */
+export const NOM_FIL = "Réserver un appel";
+export const TITRE_META = "Appel gratuit : par où commencer avec l’IA";
 export const DESCRIPTION_META =
   "Réserver un appel avec Axion-IA.com : un échange gratuit et sans engagement, en visio ou par téléphone. Choisissez un créneau, c’est réservé.";
 export const EN_BREF =
-  "Un échange, en visio ou par téléphone, gratuit et sans engagement, pour voir où votre entreprise peut gagner du temps et de la marge.";
+  "Un échange, en visio ou par téléphone, gratuit et sans engagement, pour voir où votre entreprise peut gagner du temps et de la marge. Vous choisissez votre créneau en ligne.";
 
 export const INDISPONIBLE = {
   titre: "Les créneaux ne s’affichent pas pour le moment.",
   texte: "Une question ? Nous écrire : nous vous répondons par e-mail.",
   lien: "Nous écrire",
   href: "/fr/contact",
+} as const;
+
+/**
+ * Rendez-vous PRIVÉS (lien direct) : seuls les mots communs à tous sont ici. Titre, promesse et étapes propres à chacun
+ * viennent de `types-reservables.ts` ; la durée, de Calendly.
+ */
+export const PRIVE = {
+  surtitre: "Votre rendez-vous",
+  lieux: {
+    visio: { texte: "En visio", picto: "i-visio" },
+    telephone: { texte: "Par téléphone", picto: "i-tel" },
+    sur_place: { texte: "Sur place", picto: "i-bat" },
+  },
+  etapeEmail: {
+    titre: "Vous recevez un e-mail",
+    court: "Un e-mail",
+    picto: "il-mail",
+  },
+  etapeEchange: { titre: "Vous échangez avec l’équipe", court: "Votre échange" },
+  etapeRencontre: { titre: "Vous rencontrez l’équipe", court: "Votre rencontre" },
+  confirmation: "Confirmation immédiate",
+  equipe: "Vous posez vos questions, nous vous écoutons.",
+  question: "Une question avant de réserver ?",
+  /** Écran 2 : les champs que seul le formulaire des rendez-vous privés porte. */
+  telephoneAide: "Pour vous joindre en cas d’imprévu.",
+  choisir: "Choisissez",
+  invites: "Inviter des collègues à ce rendez-vous",
+  accord:
+    "J’accepte qu’Axion-IA.com enregistre ces informations pour organiser ce rendez-vous et me recontacter à ce sujet.",
+  secours: { question: "Un problème avec ce formulaire ?", lien: "Réserver sur Calendly" },
 } as const;
 
 export const FAQ = [

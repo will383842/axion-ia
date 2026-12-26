@@ -35,6 +35,7 @@ import { delaiRenvoiAtteint } from "./libelles-renvoi";
 import { appliquerTransition, marquerPretASigner, type ResultatPretASigner } from "./transitions";
 import { refusSiDossierOuvert } from "@/features/admin-rendezvous/dossier-ouvert";
 import { estApporteur } from "@/lib/commercial-application/est-apporteur";
+import { marquerReponseEnvoyeeALaMain } from "@/server/email/marquer-reponse-envoyee";
 import { enregistrerOppositionPourAdresse } from "@/server/email/opposition";
 import { garderSuppressionCandidat } from "./garde-suppression-candidat";
 import { masquerSecretsEmail } from "@/lib/email/masquer-secrets";
@@ -813,11 +814,22 @@ export async function retryFailedReplyAction(
   // Prise atomique : un seul appel passe de `failed` à `pending`. Un second clic
   // simultané (ou un nouvel essai automatique déjà en cours) trouve 0 ligne.
   const prise = await prisma.submissionReply.updateMany({
-    where: { id: reply.id, deliveryStatus: "failed" },
+    // `retryCount` lu : une ligne rejouée et de nouveau échouée depuis la lecture (peut-être en
+    // issue inconnue, sans vérification) n'est pas reprise sur la foi de l'ancien état.
+    // Motif lu : une issue inconnue peut aussi s'écrire sans toucher au compteur.
+    where: {
+      id: reply.id,
+      deliveryStatus: "failed",
+      retryCount: reply.retryCount,
+      errorMsg: reply.errorMsg,
+    },
     data: {
       deliveryStatus: "pending",
       retryCount: { increment: 1 },
-      failedAt: null,
+      // Heure de la DERNIÈRE tentative, jamais null : la veille et « Marquer comme envoyée » la
+      // reprennent ; à null, elles retombaient sur la date du premier envoi. Les lecteurs
+      // conditionnent sur le statut : une ligne `pending` ou `sent` n'est pas un échec.
+      failedAt: new Date(),
       errorMsg: null,
     },
   });
@@ -1091,4 +1103,45 @@ export async function getReplyDeliveryStatusAction(replyId: string): Promise<{
     errorMsg: reply.errorMsg,
     retryCount: reply.retryCount,
   };
+}
+
+// ============================================================
+// marquerReponseEnvoyeeAction
+// ============================================================
+
+/**
+ * Le fondateur a retrouvé l'e-mail dans ZeptoMail : on clôt une réponse « issue inconnue »
+ * en `sent`, sans rien renvoyer. Même rôle que « Réessayer », qui peut déjà envoyer.
+ */
+export async function marquerReponseEnvoyeeAction(
+  replyId: string,
+): Promise<{ ok: boolean; error?: string }> {
+  let session: { userId: string };
+  try {
+    session = await requireAdminWriteSession();
+  } catch {
+    return { ok: false, error: "unauthorized" };
+  }
+  const parsed = z.string().min(1).max(64).safeParse(replyId);
+  if (!parsed.success) return { ok: false, error: "invalid_id" };
+
+  let r: Awaited<ReturnType<typeof marquerReponseEnvoyeeALaMain>>;
+  try {
+    r = await marquerReponseEnvoyeeALaMain({
+      gabarit: "submission-reply",
+      replyId: parsed.data,
+      adminUserId: session.userId,
+    });
+  } catch (e) {
+    Sentry.captureException(e);
+    return { ok: false, error: "echec" };
+  }
+  if (!r.ok) return r;
+
+  const ligne = await prisma.submissionReply.findUnique({
+    where: { id: parsed.data },
+    select: { submissionId: true },
+  });
+  if (ligne) revalidatePath(adminPath("fr", `contacts/messages/${ligne.submissionId}`));
+  return { ok: true };
 }

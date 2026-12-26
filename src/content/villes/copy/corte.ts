@@ -53,7 +53,7 @@ export const CORTE_COPY: VilleCopy = {
     },
     {
       q: "Accompagnez-vous les structures liées à l'Université de Corse ?",
-      a: "Oui, nous accompagnons les structures en lien avec l'Université de Corse Pasquale Paoli : start-ups spin-off, labos, associations étudiantes et prestataires locaux. Diagnostic IA adapté à l'écosystème recherche et formation.",
+      a: "Oui, nous accompagnons les structures en lien avec l'Université de Corse Pasquale Paoli : start-ups spin-off, labos, associations étudiantes et prestataires locaux. Audit IA adapté à l'écosystème recherche et formation.",
     },
     {
       q: "Quel est le tarif d'un audit IA à Corte  ?",

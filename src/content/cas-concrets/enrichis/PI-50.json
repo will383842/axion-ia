@@ -1,0 +1,107 @@
+{
+  "id": "PI-50",
+  "requete_principale": "consommations demandées par un client",
+  "titre_question": "L'IA peut-elle réunir les consommations demandées par un client ?",
+  "meta_description": "Réunir les consommations demandées par un client avec l'IA : kWh, litres et kilos relevés mois par mois. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA aide à réunir les consommations demandées par un client en relevant sur vos factures les kWh, les litres et les kilos, mois par mois. Axion-IA.com met en place ce relevé avec les TPE et les PME ; vous relisez avant de répondre.",
+  "definition": "Les consommations demandées par un client sont les quantités d'électricité, de carburant et de déchets qu'il vous demande d'indiquer, avec les factures d'où elles viennent.",
+  "intertitres": {
+    "gain": "Une réponse appuyée sur vos factures",
+    "demonstration": "Trois mois relevés, une facture à retrouver",
+    "situation": "Le questionnaire et les quatre dossiers",
+    "moyen": "Des factures au tableau mensuel",
+    "conditions": "Ce que les factures ne disent pas",
+    "validation": "La relecture avant l'envoi au client",
+    "questions": "Vos questions sur le relevé de consommations"
+  },
+  "forme": "document",
+  "role_ia": "L'IA lit les factures déposées, relève les quantités et leur mois, les range par poste et signale chaque valeur manquante.",
+  "demonstration": {
+    "entree": [
+      "Factures d'électricité : janvier 4 200 kWh, février 3 900 kWh, mars 4 050 kWh.",
+      "Relevés de la carte carburant : janvier 610 litres de gazole, février 580, mars 640.",
+      "Bordereaux de déchets : janvier 320 kg, février 290 kg, mars introuvable."
+    ],
+    "traitement": [
+      "Chaque quantité est reportée dans le mois indiqué sur sa pièce.",
+      "Une pièce manquante laisse la case à compléter, sans estimation."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : consommations relevées sur trois mois de factures",
+      "colonnes": ["Mois", "Électricité", "Gazole", "Déchets", "État"],
+      "lignes": [
+        ["Janvier", "4 200 kWh", "610 litres", "320 kg", "Relevé"],
+        ["Février", "3 900 kWh", "580 litres", "290 kg", "Relevé"],
+        ["Mars", "4 050 kWh", "640 litres", "À retrouver", "À compléter"]
+      ]
+    },
+    "lecture": "Janvier et février sont relevés sur les trois postes. En mars, le bordereau de déchets manque : vous le demandez au prestataire avant de répondre, plutôt que d'inscrire une quantité supposée."
+  },
+  "prerequis": [
+    "Les factures d'électricité des mois demandés, en fichier ou photo.",
+    "Les relevés de carburant avec les litres, pas seulement les montants.",
+    "Les bordereaux d'enlèvement qui indiquent le poids des déchets."
+  ],
+  "limites": [
+    "Une facture établie sur une estimation donne une quantité estimée, qu'il faut signaler comme telle au client.",
+    "Un bordereau sans poids ne permet pas de remplir la case des déchets avec une quantité lue."
+  ],
+  "questions_longues": [
+    {
+      "question": "Que faire quand une facture manque pour un mois ?",
+      "reponse": "Une facture manquante se réclame au fournisseur ou au prestataire, et la case reste à compléter en attendant. Si la réponse au client presse, indiquez clairement le mois absent et la date à laquelle vous pensez compléter. N'inscrivez pas une moyenne à la place."
+    },
+    {
+      "question": "Peut-on relever des factures qui couvrent deux mois ?",
+      "reponse": "Oui, une facture qui couvre deux mois peut être relevée, mais sa quantité ne se découpe pas toute seule. Gardez la période entière dans une ligne à part, ou décidez d'une règle de partage et notez-la à côté du tableau envoyé au client."
+    },
+    {
+      "question": "Le tableau reprend-il le questionnaire de chaque client ?",
+      "reponse": "Le tableau peut être présenté dans l'ordre des rubriques du questionnaire de chaque client, à partir des mêmes relevés. Les cases sans pièce restent à compléter. Vous comparez les unités demandées avec celles des factures avant de recopier, surtout pour le carburant et les déchets."
+    },
+    {
+      "question": "Comment joindre la source de chaque chiffre ?",
+      "reponse": "La source de chaque chiffre se joint en associant à la case le nom de la facture ou du relevé lu. Vous préparez ainsi un dossier avec le tableau et les pièces utiles. Avant l'envoi, ouvrez quelques pièces et comparez les quantités une à une."
+    },
+    {
+      "question": "Le suivi se poursuit-il après la réponse au client ?",
+      "reponse": "Oui, le suivi peut continuer après la réponse, en déposant chaque nouvelle facture au même endroit. Le tableau s'allonge d'un mois et les cases manquantes restent visibles. Vous pouvez alors regarder quel poste varie et aller vérifier sur place ce qui l'explique."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Déchets relevés sur trois mois, exemple fictif ; ceux de mars, à retrouver, sont en couleur.",
+    "legende": "Données fictives : une quantité manque avant de répondre.",
+    "lignes": [
+      ["Janvier", "320 kg"],
+      ["Février", "290 kg"],
+      ["Mars", "À retrouver"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Vos consommations réunies pour répondre à un client",
+    "resume_court": "Électricité, carburant et déchets sont relevés sur vos factures, mois par mois, avant votre réponse au client.",
+    "ce_que_ca_change": "Votre réponse au client s'appuie sur des quantités lues dans vos pièces. Les mois incomplets se voient avant l'envoi, et vous savez à qui réclamer le document.",
+    "ligne_des_comptes": "Charges externes",
+    "situation_depart": "Votre plus gros client envoie un questionnaire : électricité, carburant, déchets, réponse sous quinze jours. Les factures sont dispersées dans quatre dossiers et la carte carburant n'a jamais été regardée. Vous ne savez pas par où commencer.",
+    "moyen": "Les factures et relevés sont déposés au même endroit. Les quantités sont lues, rangées par poste et par mois, puis placées dans un tableau qui indique pour chaque chiffre la pièce d'origine.",
+    "etapes": [
+      "Vous rassemblez factures et relevés",
+      "Le relevé est réglé avec vous",
+      "Vous relisez et joignez les sources",
+      "Vous envoyez la réponse au client"
+    ],
+    "validation_humaine": "Le dirigeant relit les chiffres, joint leur source puis envoie lui-même la réponse.",
+    "formation_associee": "Votre équipe apprend à lire les consommations et à retrouver chaque pièce."
+  },
+  "a_verifier_droit": null
+}

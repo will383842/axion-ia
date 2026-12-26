@@ -74,6 +74,23 @@ describe("outbox CRM : lignes `sent` à 30 jours, jamais les autres", () => {
     expect(n).toBe(2);
     expect(restants(outboxCrm)).toEqual(["failed-1an", "gave-up-1an", "pending-1an", "sent-29j"]);
   });
+
+  it("les lignes d'historique d'attribution restent ; une autre ligne du même âge part", async () => {
+    const vieille = { status: "sent", sentAt: jours(90), createdAt: jours(90) };
+    outboxCrm = table([
+      { id: "historique", eventType: "reseau_attribution_historique", ...vieille },
+      {
+        id: "historique-sans-date",
+        eventType: "reseau_attribution_historique",
+        ...vieille,
+        sentAt: null,
+      },
+      { id: "autre", eventType: "site_form_submitted", ...vieille },
+    ]);
+    brancher();
+    expect(await purgerOutboxCrm(MAINTENANT, 30)).toBe(1);
+    expect(restants(outboxCrm)).toEqual(["historique", "historique-sans-date"]);
+  });
 });
 
 describe("durées", () => {

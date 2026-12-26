@@ -1,5 +1,5 @@
 /**
- * Pages « carrières et candidatures » v2027 : interrupteur fermé (clés absentes de `pages.ts`), feuilles sans couleur en
+ * Pages « carrières et candidatures » v2027 : interrupteur ouvert (clés à « nouvelle » dans `pages.ts`, allumage lot 4), feuilles sans couleur en
  * dur, aucun JavaScript client nouveau, valeurs interdites, un seul H1, formulaires reçus tels quels, widget aux mêmes
  * adresses que l'ancien.
  */
@@ -105,13 +105,13 @@ const offre = (surcharge: Partial<JobOffer>): JobOffer =>
   }) as unknown as JobOffer;
 
 describe("carrières et candidatures v2027", () => {
-  it("les neuf clés proposées sont absentes de pages.ts : le public garde l'ancienne version", () => {
+  it("les neuf clés sont dans pages.ts, à « nouvelle » (allumage lot 4), chacune avec sa feuille", () => {
     const proposees = Object.entries(cles)
       .filter(([nom]) => nom.startsWith("CLE_"))
       .map(([, v]) => v as string);
     expect(proposees).toHaveLength(9);
     for (const c of proposees) {
-      expect(Object.keys(REFONTE.pages), c).not.toContain(c);
+      expect((REFONTE.pages as Readonly<Record<string, string>>)[c], c).toBe("nouvelle");
       expect(existsSync(join(RACINE, `public/refonte/pages/${c}.css`)), c).toBe(true);
     }
   });
@@ -154,7 +154,7 @@ describe("carrières et candidatures v2027", () => {
     expect(contenu.FAQ).toHaveLength(5);
     expect(
       `${contenu.H1.debut}${contenu.H1.insecable} ${contenu.H1.accent} ${contenu.H1.marque}`,
-    ).toBe("Emploi start-up IA\u00a0: rejoignez Axion-IA.com");
+    ).toBe("Emploi IA\u00a0: rejoignez Axion-IA.com");
   });
 
   it("marqueComplete écrit « Axion-IA.com » sans toucher une adresse ni une balise", () => {
@@ -258,13 +258,18 @@ describe("carrières et candidatures v2027", () => {
     expect(html).toContain('href="https://axion-ia.com/fr/carrieres/formateur-ia"');
     expect(html).not.toContain("/fr/carrieres/dev");
     expect(html).toContain('data-theme="dark"');
+    expect(html.match(/<h1[ >]/g)).toHaveLength(1);
+    expect(html).toContain('<h1 class="sr-only">Offres d’emploi Axion-IA.com</h1>');
     const liens = html.match(/<a [^>]+>/g) ?? [];
     expect(liens.length).toBeGreaterThan(2);
     for (const a of liens) {
       expect(a).toContain('target="_blank"');
       expect(a).toContain('rel="noopener"');
     }
-    expect(html).not.toContain("<img");
+    // Aucune photo : la seule image du widget est le logo officiel de la charte.
+    const images = html.match(/<img [^>]+>/g) ?? [];
+    expect(images).toHaveLength(1);
+    expect(images[0]).toContain('src="/images/axion-ia-logo-vectoriel-couleur.svg"');
     sansInterdit(html);
   });
 

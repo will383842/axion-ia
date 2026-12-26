@@ -1,0 +1,190 @@
+{
+  "slug": "perte-d-un-gros-client",
+  "requete_principale": "dépendance à un seul client",
+  "titre_question": "Dépendance à un seul client : que faire ?",
+  "meta_description": "Dépendance à un seul client : mesurez ce que chacun pèse, voyez ce qui reste s'il part, puis relancez vos devis et préparez de nouveaux contacts.",
+  "reponse_directe": "Face à la dépendance à un seul client, ou après sa perte, commencez par calculer ce qui reste chaque mois sans lui, puis relancez les affaires déjà ouvertes. Axion-IA.com aide les TPE et les PME à organiser ce travail avec l'IA.",
+  "definition": "La dépendance à un seul client est la situation d'une entreprise qui ne pourrait plus couvrir ses dépenses habituelles si ce client arrêtait de commander.",
+  "intro": "Un gros client est confortable. Les commandes reviennent, l'équipe connaît ses habitudes et la prospection attend des jours plus calmes. Puis un appel, un message ou un simple silence annonce que la suite ne viendra pas.\n\nLes salaires, le loyer et les achats restent à payer. Avant de baisser vos prix dans l'urgence, regardez trois choses : ce qui manque chaque mois, combien de temps vous pouvez tenir et qui peut commander bientôt.\n\nSi ce client est encore là, le même travail se fait à froid. Vous avez alors plus de choix, plus de temps pour prospecter et une meilleure position pour discuter.",
+  "signaux": [
+    "Vous pensez à un seul nom quand on vous demande d'où vient votre chiffre d'affaires.",
+    "Vous acceptez ses délais et ses remises sans oser discuter.",
+    "Vous n'avez pas appelé de nouveau prospect depuis plusieurs mois, faute de place dans le planning.",
+    "Vous apprenez ses projets par hasard, souvent après que les décisions sont prises.",
+    "Vous ne savez pas quelle marge ce client vous laisse réellement, une fois les achats et les heures comptés."
+  ],
+  "parties": [
+    {
+      "intertitre": "Mesurer le poids de chaque client",
+      "texte": "Reprenez vos factures des douze derniers mois et additionnez-les par client. Ajoutez, quand vous le pouvez, les achats et les heures liés à chacun. Le plus gros en ventes n'est pas toujours celui qui fait vivre l'entreprise.\n\nFixez ensuite le niveau à partir duquel un client vous inquiète. Ce seuil dépend de votre métier et de vos charges. Vous seul le choisissez.",
+      "cas": [
+        {
+          "id": "PI-37",
+          "slug": "meilleurs-clients-et-produits-en-une-page",
+          "phrase": "Vous lisez sur une page le classement de vos clients et produits par ventes et marge, avec leur évolution et vos concentrations de risque."
+        },
+        {
+          "id": "MV-17",
+          "slug": "gros-client-perdu-remplace-moins-de-dependance",
+          "phrase": "Vous voyez les dépendances se former et, après une perte, obtenez l'historique de la relation, les causes possibles et une liste de prospects à contacter d'abord."
+        }
+      ]
+    },
+    {
+      "intertitre": "Chiffrer le trou avant de trancher",
+      "texte": "Une commande qui s'arrête ne vide pas le compte le même jour. Les factures déjà émises rentrent encore, puis le manque apparaît. Placez semaine par semaine ce qui doit entrer et sortir.\n\nTestez ensuite vos réponses possibles : réduire un achat, repousser une embauche, revoir un prix. Comparez-les avant d'en appliquer une. Parlez des décisions lourdes avec votre expert-comptable.",
+      "cas": [
+        {
+          "id": "AA-31",
+          "slug": "tresorerie-vue-plusieurs-semaines-a-l-avance",
+          "phrase": "Vous suivez chaque lundi les semaines à venir, avec encaissements, paiements, salaires et impôts, et repérez quand le manque de commandes atteindra le compte."
+        },
+        {
+          "id": "PI-38",
+          "slug": "simulations-avant-une-grande-decision",
+          "phrase": "Vous changez une hypothèse de prix, de volume ou d'embauche et comparez les effets sur la marge, la trésorerie et le résultat avant de choisir."
+        }
+      ]
+    },
+    {
+      "intertitre": "Rouvrir les affaires déjà en cours",
+      "texte": "La commande la plus proche se trouve souvent dans vos dossiers. Sortez les devis sans réponse et les contacts rencontrés lors d'un salon ou d'une visite, jamais rappelés.\n\nÉcrivez à chacun un message qui parle de son besoin, pas de votre difficulté. Proposez une date d'appel. Notez la réponse, même négative, pour ne pas relancer à l'aveugle.",
+      "cas": [
+        {
+          "id": "CV-13",
+          "slug": "relancez-vos-plus-gros-devis-en-premier",
+          "phrase": "Vous trouvez chaque matin vos devis sans réponse classés par montant, avec pour chacun un message de relance à valider ou à corriger."
+        },
+        {
+          "id": "CV-48",
+          "slug": "transformez-les-contacts-d-evenements-en-ventes",
+          "phrase": "Vos cartes de visite et listes de salon sont saisies, et chaque contact reçoit après votre accord une suite adaptée à ce qu'il cherchait."
+        }
+      ]
+    },
+    {
+      "intertitre": "Garder près de vous les clients qui restent",
+      "texte": "Après une perte, les autres clients comptent davantage. Vérifiez depuis quand vous ne leur avez pas parlé, sans motif de facture ni de réclamation.\n\nAppelez d'abord ceux qui achètent régulièrement sans rien demander. Posez des questions sur leur année à venir. Vous pouvez découvrir un besoin qu'ils confient aujourd'hui à quelqu'un d'autre.",
+      "cas": [
+        {
+          "id": "CV-36",
+          "slug": "ne-perdez-plus-vos-meilleurs-clients",
+          "phrase": "Vous êtes prévenu quand un client important reste sans nouvelles au-delà du délai choisi, avec un sujet utile à aborder lors de l'appel."
+        }
+      ]
+    }
+  ],
+  "exemple": {
+    "intertitre": "Voir quel départ ferait passer le mois dans le rouge",
+    "entree": "Un atelier fictif de sous-traitance a cinq clients et 20 000 € de charges fixes par mois, salaires compris. La marge désigne ici les ventes moins les achats propres à chaque client. Ensemble, ils laissent 30 000 € de marge mensuelle.",
+    "tableau": {
+      "titre": "Exemple fictif : ce qui reste chaque mois sans chaque client",
+      "colonnes": [
+        "Client perdu",
+        "Ventes par mois",
+        "Marge par mois",
+        "Reste après charges fixes"
+      ],
+      "lignes": [
+        ["Client A", "40 000 €", "14 000 €", "−4 000 €"],
+        ["Client B", "15 000 €", "5 000 €", "5 000 €"],
+        ["Client C", "10 000 €", "4 000 €", "6 000 €"],
+        ["Client D", "12 000 €", "4 000 €", "6 000 €"],
+        ["Client E", "8 000 €", "3 000 €", "7 000 €"]
+      ]
+    },
+    "lecture": "Avec les cinq clients, il reste 10 000 € après les charges fixes. Sans le client A, il manque 4 000 € chaque mois. Il faudrait retrouver 4 000 € de marge par mois ou alléger d'autant les charges : mieux vaut prospecter avant."
+  },
+  "premier_pas": "Lundi, prenez vos factures des douze derniers mois. Écrivez le total de chaque client, du plus gros au plus petit. Entourez celui dont le départ vous empêcherait de payer les charges du mois.\n\nDans la marge de la feuille, notez dix noms à recontacter : anciens clients, devis sans réponse, personnes rencontrées. Appelez les trois premiers dans la journée.\n\nSi le client est déjà parti et que le compte ne suit plus, contactez sans attendre votre expert-comptable et votre banque.",
+  "limites": [
+    "L'IA ne remplace pas la commande perdue : de nouveaux clients demandent des appels, des visites et parfois des mois.",
+    "L'IA ne sait pas pourquoi un client part ; seule une conversation avec lui peut confirmer une hypothèse.",
+    "L'IA ne tranche ni les prix, ni l'organisation de l'équipe, ni les suites à donner : la direction décide et une personne valide chaque envoi.",
+    "Pour toute question liée à un contrat ou à l'emploi de vos salariés, voyez votre avocat ou votre expert-comptable."
+  ],
+  "chiffres_publics": [],
+  "questions": [
+    {
+      "question": "Que faire la première semaine après la perte d'un gros client ?",
+      "reponse": "La première semaine après la perte d'un gros client sert à mesurer le manque et à protéger la trésorerie. Listez les factures encore attendues, les dépenses à venir et les commandes engagées. Prévenez votre expert-comptable. Parlez à l'équipe avec des faits, puis bloquez chaque jour un moment pour appeler d'anciens clients et des devis restés sans réponse."
+    },
+    {
+      "question": "Comment savoir si un client pèse trop lourd ?",
+      "reponse": "Un client pèse trop lourd quand son départ vous empêcherait de payer vos dépenses habituelles. Retirez sa marge de la marge totale du mois, puis comparez avec vos charges fixes. Si le résultat devient négatif, préparez dès maintenant d'autres débouchés, même lorsque la relation avec ce client reste excellente."
+    },
+    {
+      "question": "Faut-il accepter des affaires moins chères après un gros départ ?",
+      "reponse": "Accepter des affaires moins chères peut remplir le planning sans couvrir vos charges. Avant d'en accepter une, calculez la marge qu'elle laisse après les achats et les heures. Une remise limitée dans le temps se discute. Un nouveau prix durable est plus difficile à remonter ensuite."
+    },
+    {
+      "question": "Comment prospecter quand toute l'activité venait du même client ?",
+      "reponse": "Pour prospecter, partez de ce que votre ancien client principal vous a permis de savoir faire. Décrivez ces travaux avec des mots simples, puis cherchez qui a le même besoin : voisins de filière, anciens contacts, devis oubliés. Fixez un nombre d'appels par semaine que vous pourrez tenir, et notez chaque réponse."
+    },
+    {
+      "question": "Faut-il dire à ses autres clients qu'on a perdu un gros compte ?",
+      "reponse": "Vous pouvez relancer un client sans évoquer la perte d'un gros compte. Parlez d'abord de son besoin et de ce que vous pouvez livrer prochainement. Si la nouvelle circule et qu'on vous interroge, répondez sobrement, avec les faits, sans critiquer le client parti."
+    },
+    {
+      "question": "Comment éviter de retomber dans la même situation ?",
+      "reponse": "Pour ne plus dépendre d'un seul client, le meilleur moyen est de regarder chaque mois le poids de vos principaux clients. Gardez un temps de prospection même quand l'atelier est plein. Quand un compte grossit, prévoyez à l'avance ce que vous feriez sans lui : charges à réduire, métiers à viser, personnes à rappeler."
+    }
+  ],
+  "image": {
+    "alt": "Tableau fictif de ce qui reste sans chaque client ; sans le client A, le mois devient négatif.",
+    "legende": "Exemple type : un seul départ fait passer le mois dans le rouge.",
+    "lignes": [
+      ["Client A", "−4 000 €"],
+      ["Client B", "5 000 €"],
+      ["Client C", "6 000 €"],
+      ["Client E", "7 000 €"]
+    ],
+    "decisive": 0
+  },
+  "mention": "Exemples types, non tirés de clients réels.",
+  "cas_lies": [
+    {
+      "code": "MV-17",
+      "slug": "gros-client-perdu-remplace-moins-de-dependance"
+    },
+    {
+      "code": "AA-31",
+      "slug": "tresorerie-vue-plusieurs-semaines-a-l-avance"
+    },
+    {
+      "code": "PI-37",
+      "slug": "meilleurs-clients-et-produits-en-une-page"
+    },
+    {
+      "code": "CV-36",
+      "slug": "ne-perdez-plus-vos-meilleurs-clients"
+    },
+    {
+      "code": "CV-13",
+      "slug": "relancez-vos-plus-gros-devis-en-premier"
+    },
+    {
+      "code": "CV-48",
+      "slug": "transformez-les-contacts-d-evenements-en-ventes"
+    },
+    {
+      "code": "PI-38",
+      "slug": "simulations-avant-une-grande-decision"
+    },
+    {
+      "code": "NV-23",
+      "slug": "trouvez-propres-clients-dependez-moins-deux-agences"
+    },
+    {
+      "code": "NV-20",
+      "slug": "voyez-creux-venir-relancez-avant-que-atelier"
+    },
+    {
+      "code": "CV-32",
+      "slug": "ramenez-les-clients-qui-se-sont-eloignes"
+    },
+    {
+      "code": "CV-18",
+      "slug": "prospection-ciblee-toute-l-annee"
+    }
+  ]
+}

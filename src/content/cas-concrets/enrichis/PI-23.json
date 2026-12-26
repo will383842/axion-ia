@@ -1,0 +1,111 @@
+{
+  "id": "PI-23",
+  "requete_principale": "liste des articles sans vente",
+  "titre_question": "Comment dresser la liste des articles sans vente avec l'IA ?",
+  "meta_description": "Dresser la liste des articles sans vente avec l'IA : quantité, valeur d'achat, dernière vente et piste d'action. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut dresser la liste des articles sans vente depuis la durée que vous fixez, avec leur quantité, leur valeur d'achat et une piste. Axion-IA.com met en place cette liste avec les TPE et les PME ; vous décidez quoi brader, retourner ou garder.",
+  "definition": "La liste des articles sans vente recense les références qu'aucun client n'a achetées pendant une durée choisie, avec leur quantité, leur valeur d'achat et la date de leur dernière vente.",
+  "intertitres": {
+    "gain": "Chaque article immobile, avec sa valeur",
+    "demonstration": "Quatre articles, quatre pistes différentes",
+    "situation": "Des cartons que personne ne compte",
+    "moyen": "De la caisse à la liste valorisée",
+    "conditions": "Quand la liste induit en erreur",
+    "validation": "Qui choisit de brader ou garder ?",
+    "questions": "Vos questions sur la liste des articles"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA croise les ventes et le stock, repère les articles sans vente, calcule leur valeur d'achat et propose une piste.",
+  "demonstration": {
+    "entree": [
+      "Nous sommes le 30 juin ; un article dort après 12 mois sans vente.",
+      "Dernières ventes l'an passé. Peinture : 40 pots à 12 €, mars ; robinets : 9 à 45 €, avril.",
+      "Guirlandes : 70 à 6 €, janvier ; joints anciens : 20 à 15 €, mai, à garder.",
+      "Le fournisseur reprend les robinets."
+    ],
+    "traitement": [
+      "Valeur = quantité × prix d'achat.",
+      "Reprise possible : retour ; marqué : garder.",
+      "Sinon : lot à partir de 50 pièces, promotion en dessous."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : articles sans vente au 30 juin",
+      "colonnes": ["Article", "Quantité", "Valeur d'achat", "Dernière vente", "Piste"],
+      "lignes": [
+        ["Peinture", "40 pots", "480 €", "mars, an passé", "Promotion"],
+        ["Guirlandes", "70", "420 €", "janvier, an passé", "Lot"],
+        ["Robinets", "9", "405 €", "avril, an passé", "Retour"],
+        ["Joints anciens", "20", "300 €", "mai, an passé", "Garder"]
+      ]
+    },
+    "lecture": "Ces quatre articles retiennent 1 605 € d'achats. Les joints, 300 €, sont gardés par choix : la décision du dirigeant porte donc sur les 1 305 € des trois autres articles."
+  },
+  "prerequis": [
+    "Un état du stock avec les quantités réellement présentes.",
+    "L'historique des ventes par article sur au moins un an.",
+    "Le prix d'achat de chaque référence, même approximatif au départ."
+  ],
+  "limites": [
+    "Un stock informatique faux liste des articles disparus et oublie des cartons bien présents.",
+    "Un article saisonnier peut sembler endormi alors qu'il se vend seulement quelques mois par an.",
+    "La valeur d'achat ne dit pas ce que l'article rapportera une fois bradé ou retourné."
+  ],
+  "questions_longues": [
+    {
+      "question": "Quelles colonnes mettre dans une liste d'articles sans vente ?",
+      "reponse": "Une liste d'articles sans vente tient en cinq colonnes : l'article, la quantité, la valeur d'achat, la date de dernière vente et la piste proposée. Ajoutez l'emplacement si votre réserve est grande. Une colonne pour votre décision, avec sa date, évite de rouvrir la même question au passage suivant."
+    },
+    {
+      "question": "Dans quel ordre lire la liste des articles sans vente ?",
+      "reponse": "La liste des articles sans vente se lit de la plus forte valeur d'achat à la plus faible. Regardez ensuite les articles que le fournisseur peut reprendre, car cette possibilité dépend souvent d'une date. Les petites valeurs peuvent être regroupées et traitées en une seule décision, en fin de lecture."
+    },
+    {
+      "question": "Un article saisonnier doit-il figurer dans la liste ?",
+      "reponse": "Un article saisonnier peut figurer dans la liste, mais avec une mention qui rappelle ses mois de vente. Comparez-le à la même saison de l'an passé, et non aux dernières semaines. L'IA peut appliquer cette règle si vous lui indiquez les familles concernées et leurs mois habituels."
+    },
+    {
+      "question": "Qui doit consulter la liste avant de commander ?",
+      "reponse": "La personne qui commande consulte la liste des articles sans vente avant chaque réassort. Un article de cette liste ne se recommande pas sans raison écrite. Vous pouvez aussi baisser son seuil d'alerte dans votre outil, pour qu'il ne soit plus proposé automatiquement."
+    },
+    {
+      "question": "Peut-on suivre les articles qui ralentissent avant qu'ils dorment ?",
+      "reponse": "Oui, vous pouvez suivre les articles qui ralentissent avec un second repère, plus court, par exemple la moitié de votre durée habituelle. Ils sont signalés à part, pendant qu'une mise en avant reste simple à organiser. Surveillez surtout ceux que vous avez achetés en grande quantité."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre officiel retenu : les montants nationaux d'invendus trouvés (ADEME, données 2019 ; economie.gouv.fr) mesurent un marché, pas l'argent retenu dans le stock d'une entreprise (recherches du 22/12/2026 : « invendus non alimentaires valeur chiffre officiel » et « stocks commerce de détail trésorerie immobilisée Insee Banque de France »).",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Liste fictive de quatre articles sans vente ; la peinture immobilise 480 € à l'achat.",
+    "legende": "Données fictives : l'argent retenu par chaque article.",
+    "lignes": [
+      ["Peinture", "480 €"],
+      ["Guirlandes", "420 €"],
+      ["Robinets", "405 €"],
+      ["Joints", "300 €"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Voyez l'argent retenu par les articles qui ne bougent plus",
+    "resume_court": "Les articles qui ne se vendent plus sont listés avec leur valeur d'achat et des pistes pour les faire partir.",
+    "situation_depart": "Dans l'arrière-boutique, des cartons attendent depuis des années. Personne ne sait ce qu'ils valent ni combien d'argent y est immobilisé, et l'on continue pourtant à racheter les mêmes références.",
+    "ce_que_ca_change": "Vous voyez combien d'argent reste bloqué et dans quels articles. Vous pouvez chercher à en récupérer une partie et éviter des rachats inutiles.",
+    "moyen": "Les ventes et le stock sont rapprochés pour dresser la liste des articles immobiles, avec leur valeur d'achat et une piste : promotion, retour au fournisseur, lot ou conservation.",
+    "etapes": [
+      "Vous fixez à partir de quand un article dort",
+      "La liste valorisée est préparée avec vos données",
+      "Vous choisissez brader, retourner ou garder",
+      "La personne qui achète ajuste les commandes"
+    ],
+    "validation_humaine": "La direction choisit quoi brader, retourner ou garder.",
+    "formation_associee": "Votre équipe apprend à choisir entre promotion, retour et lot."
+  },
+  "a_verifier_droit": null
+}

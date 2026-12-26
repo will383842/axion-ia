@@ -23,6 +23,12 @@ export interface RepereCarte {
   couleur?: string;
   /** Taille en unités du tracé (défaut 44, soit ~25 px à 560 px de large). */
   taille?: number;
+  /** Nom court affiché près du repère quand on zoome (par paliers, sans chevauchement). */
+  nom?: string;
+  /** Importance du nom : le plus fort garde sa place quand deux noms se recouvrent. */
+  poids?: number;
+  /** Le nom se voit dès la vue d'ensemble (le siège). */
+  nomToujours?: boolean;
 }
 
 /** Le point « vous êtes ici » (épingle) et son étiquette facultative. */
@@ -55,8 +61,8 @@ export interface EncartOutreMer {
   present?: boolean;
   /** Points des personnes de ce territoire (rendus sous la silhouette, avec leur petite fiche). */
   points?: ReactNode;
-  /** Position horizontale du territoire dans sa rangée (pour cent), à 3 puis à 5 colonnes : cadre la petite fiche. */
-  centres?: { c3: number; c5: number };
+  /** Position horizontale du territoire dans sa rangée (pour cent), à 2, 3 ou 5 colonnes : cadre la petite fiche. */
+  centres?: { c2: number; c3: number; c5: number };
 }
 
 export interface ItemListeCarte {
@@ -85,7 +91,13 @@ export interface PropsCarteGenerique {
   compteurs?: ReadonlyArray<CompteurCarte>;
   outreMer?: ReadonlyArray<EncartOutreMer>;
   listes?: ReadonlyArray<ListeCarte>;
-  /** Largeur du dessin : petite 22 rem, moyenne 35 rem, grande 40 rem (défaut). */
+  /**
+   * La page porte déjà l'équivalent texte de la carte : ni listes, ni pied de panneau, ni liste cachée des repères.
+   */
+  sansListes?: boolean | undefined;
+  /** Page qui porte les listes par ville quand la carte n'en rend pas : cible des liens « voir la liste ». */
+  pageListes?: string | undefined;
+  /** Conservé pour compatibilité : le format est celui du panneau de référence, il suit la largeur disponible. */
   taille?: "petite" | "moyenne" | "grande";
   /** `panneau` (défaut) : le composant porte son fond sombre ; `transparent` : posé sur une section déjà sombre. */
   fond?: "panneau" | "transparent";
@@ -95,7 +107,7 @@ export interface PropsCarteGenerique {
   couche?: ReactNode;
   /** Feuille à rendre avec la carte (dédoublonnée par `href` quand deux cartes sont sur la page). */
   feuille?: { href: string; css: string };
-  /** Points zoomables (position du tracé + lieu) : active le zoom et le regroupement, chargés à la demande. */
+  /** Personnes à regrouper quand on zoome (position réelle + lieu). Le zoom est actif sur toute carte non décorative. */
   zoom?: ReadonlyArray<PointZoom>;
   /** Contenu libre dans la colonne de droite (un lien, par exemple). */
   enPlus?: ReactNode;

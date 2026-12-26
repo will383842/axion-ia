@@ -1,0 +1,108 @@
+{
+  "id": "NV-29",
+  "requete_principale": "proposer des travaux d'hivernage",
+  "titre_question": "Comment proposer des travaux d'hivernage de bateaux avec l'IA ?",
+  "meta_description": "Proposer des travaux d'hivernage avec l'IA : constats dictés, photos, prix de l'atelier et planning. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut aider un chantier naval à proposer des travaux d'hivernage chiffrés, à partir des constats de sortie d'eau. Axion-IA.com met en place ce suivi avec les TPE et les PME ; vous relisez chaque proposition avant envoi et placez les travaux acceptés au planning.",
+  "definition": "Proposer des travaux d'hivernage consiste à envoyer à chaque propriétaire, après la sortie de son bateau, les interventions conseillées pour l'hiver, avec des photos et un prix.",
+  "intertitres": {
+    "gain": "Donner du travail aux mois calmes",
+    "demonstration": "Trois bateaux, deux accords placés",
+    "situation": "Tout le monde veut son bateau au printemps",
+    "moyen": "Du quai au planning de l'atelier",
+    "conditions": "Défaut caché, client silencieux : les limites",
+    "validation": "Ce que vous relisez avant envoi",
+    "questions": "Vos questions sur les propositions d'hiver"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA transforme les constats dictés et les photos en proposition chiffrée selon vos tarifs, puis suit les réponses et la charge par mois.",
+  "demonstration": {
+    "entree": [
+      "2 décembre 2026. Sorties d'eau d'octobre, propositions envoyées en novembre après relecture.",
+      "Mouette : anode usée (90 € HT), hélice encrassée (60 € HT) ; accord pour janvier.",
+      "Goéland : peinture de coque abîmée (420 € HT) ; accord pour février.",
+      "Sterne : bâche déchirée (260 € HT) ; pas de réponse."
+    ],
+    "traitement": [
+      "Total de la proposition = somme des prix de l'atelier.",
+      "Seuls les travaux acceptés sont placés au planning."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : propositions d'hiver de trois bateaux au 2 décembre",
+      "colonnes": ["Bateau", "Travaux", "Total HT", "Réponse", "Planning"],
+      "lignes": [
+        ["Mouette", "Anode et hélice", "150 €", "Acceptée", "Janvier"],
+        ["Goéland", "Peinture de coque", "420 €", "Acceptée", "Février"],
+        ["Sterne", "Reprise de bâche", "260 €", "Sans réponse", "Non placé"]
+      ]
+    },
+    "lecture": "Deux propositions acceptées, soit 570 € HT, sont placées en janvier et février. Le propriétaire de la Sterne reste à relancer avant de réserver du temps d'atelier."
+  },
+  "prerequis": [
+    "Vos tarifs et durées de travaux courants, à jour et écrits.",
+    "Un téléphone pour dicter le constat et photographier chaque bateau.",
+    "Un planning d'atelier partagé, avec les mois déjà occupés."
+  ],
+  "limites": [
+    "Une photo prise à la sortie d'eau ne révèle pas un défaut caché dans le moteur.",
+    "Un propriétaire peut refuser ou ne pas répondre : ne réservez pas de temps sans accord."
+  ],
+  "questions_longues": [
+    {
+      "question": "Que doit dicter le mécanicien à la sortie d'eau ?",
+      "reponse": "Le mécanicien dicte le nom du bateau, la partie observée, ce qu'il voit et ce qu'il conseille de faire. Trois photos accompagnent la dictée : une vue d'ensemble et deux détails. Il signale aussi ses doutes, qui figurent comme points à examiner, sans prix."
+    },
+    {
+      "question": "Comment chiffrer un travail absent de vos tarifs ?",
+      "reponse": "Un travail absent de vos tarifs n'est pas chiffré automatiquement : la ligne porte la mention « prix à établir ». Le chef d'atelier l'estime ou demande un examen plus poussé avant l'envoi. Ce prix peut ensuite enrichir votre liste pour les bateaux suivants."
+    },
+    {
+      "question": "Quand relancer un propriétaire resté silencieux ?",
+      "reponse": "Un propriétaire resté silencieux peut être relancé après le délai que vous choisissez, avec la photo du défaut et une date limite pour réserver un créneau. Un appel convient mieux à un client fidèle. La ligne reste hors planning tant qu'il n'a pas répondu."
+    },
+    {
+      "question": "Comment voir si janvier est déjà trop plein ?",
+      "reponse": "La charge de janvier se voit en additionnant les heures prévues de chaque travail accepté, comparées aux heures disponibles de l'équipe. Ces durées viennent de votre atelier. Le tableau signale le mois qui déborde, et vous proposez au propriétaire une autre période."
+    },
+    {
+      "question": "Le constat dicté peut-il servir à d'autres métiers saisonniers ?",
+      "reponse": "La méthode du constat dicté, suivi d'une proposition, peut servir à un garage de camping-cars ou à un atelier de matériel agricole, avec leurs propres tarifs et saisons. Les rubriques du constat changent selon le matériel. On les règle ensemble à partir de quelques fiches réelles de votre atelier."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois bateaux fictifs et leur mois au planning ; la Sterne, non placée, est en couleur.",
+    "legende": "Données fictives : une proposition sans réponse reste hors du planning.",
+    "lignes": [
+      ["Mouette", "Janvier"],
+      ["Goéland", "Février"],
+      ["Sterne", "Non placé"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Des travaux d'hiver proposés après chaque sortie d'eau",
+    "resume_court": "Les constats faits à la sortie d'eau deviennent des propositions illustrées, puis des travaux placés au planning d'hiver.",
+    "ce_que_ca_change": "Chaque propriétaire reçoit une proposition tant que l'observation est récente. Les travaux acceptés donnent à l'atelier une charge visible de décembre à février, au lieu de tout découvrir au printemps.",
+    "ligne_des_comptes": "Chiffre d'affaires",
+    "situation_depart": "En avril, tous les propriétaires veulent leur bateau la même semaine. En janvier, l'équipe range le hangar. Pourtant, à la sortie d'eau d'octobre, le mécanicien avait vu une anode usée sur un voilier, sans jamais le signaler par écrit.",
+    "moyen": "Le mécanicien dicte ses constats et prend des photos. Une proposition illustrée est préparée avec vos tarifs, puis relue. Les réponses sont notées dans un tableau, et seuls les travaux acceptés rejoignent le planning de l'atelier, mois par mois.",
+    "etapes": [
+      "Le mécanicien dicte et photographie au quai",
+      "Axion-IA.com règle la proposition avec vous",
+      "Vous relisez avant chaque envoi",
+      "Les travaux acceptés rejoignent le planning"
+    ],
+    "validation_humaine": "Vous relisez chaque proposition avant l'envoi ; le propriétaire choisit.",
+    "formation_associee": "Votre équipe apprend à dicter un constat avec photos."
+  },
+  "a_verifier_droit": null
+}

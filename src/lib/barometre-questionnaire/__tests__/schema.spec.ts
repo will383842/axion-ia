@@ -150,6 +150,7 @@ describe("schéma du questionnaire", () => {
     });
     it("version du consentement, empreinte et jeton", () => {
       expect(ok(avec(UTILISATEUR, { consentVersion: "autre" }))).toBe(false);
+      expect(ok(avec(UTILISATEUR, { consentVersion: "barometre-q-v2" }))).toBe(false);
       expect(ok(avec(UTILISATEUR, { codeRetraitHash: "ABC" }))).toBe(false);
       expect(ok(avec(UTILISATEUR, { codeRetraitHash: "A".repeat(64) }))).toBe(false);
       expect(ok(avec(UTILISATEUR, { turnstileToken: "" }))).toBe(false);

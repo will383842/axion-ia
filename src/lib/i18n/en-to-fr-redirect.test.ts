@@ -20,8 +20,8 @@ describe("mapEnToFr", () => {
     it("/en/audit/strategic-pme → /fr/audit/strategique-pme", () => {
       expect(mapEnToFr("/en/audit/strategic-pme")).toBe("/fr/audit/strategique-pme");
     });
-    it("/en/audit/strategic-eti → /fr/audit/strategique-eti", () => {
-      expect(mapEnToFr("/en/audit/strategic-eti")).toBe("/fr/audit/strategique-eti");
+    it("/en/audit/strategic-eti (niveau retiré) → /fr/audit", () => {
+      expect(mapEnToFr("/en/audit/strategic-eti")).toBe("/fr/audit");
     });
     it("/en/audit/targeted → /fr/audit/cible", () => {
       expect(mapEnToFr("/en/audit/targeted")).toBe("/fr/audit/cible");

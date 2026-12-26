@@ -10,6 +10,7 @@ import {
   AdminBreadcrumbs,
 } from "@/components/admin/ui";
 import { AdminImageThumb } from "@/components/admin/image-bank/AdminImageThumb";
+import { libelleNote } from "@/components/admin/image-bank/note-image";
 import { ImageReviewActions } from "@/components/admin/image-bank/ImageReviewActions";
 import { libelleModule, libelleTypeSource, libelleLicence } from "@/server/image-bank/taxonomy";
 
@@ -76,15 +77,16 @@ export function ImageDetailV2({ base, image, titleDisplay }: Props): React.React
 
       <AdminPageHeader
         title={titleDisplay}
-        description={`${libelleModule(image.module)} / ${image.subModule ?? "—"} · score ${image.seoScore ?? 0}/100`}
+        description={`${libelleModule(image.module)} / ${image.subModule ?? "—"} · ${libelleNote(image.seoScore, (n) => `score ${n}/100`)}`}
       />
 
       <section className="grid grid-cols-1 gap-[var(--space-admin-6)] lg:grid-cols-2">
         <AdminCard>
           <AdminImageThumb
             src={image.thumbSrc}
-            lqip={image.lqipDataUri}
             alt={titleDisplay}
+            width={image.width}
+            height={image.height}
             large
             priority
           />

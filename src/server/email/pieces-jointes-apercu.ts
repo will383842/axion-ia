@@ -16,6 +16,7 @@ import { createCipheriv, createDecipheriv, createHash, randomBytes } from "node:
 import type { PieceJointeApercu } from "@/lib/email/apercu-lecteur";
 import { fabriqueLienSigne } from "@/lib/security/lien-signe";
 import { resoudrePiecesJointes } from "@/server/email/pieces-jointes";
+import { peutOuvrirPieceJointe } from "@/server/qualiopi/documents/acces-piece";
 import type { EmailJobData } from "@/server/queue/types";
 
 export type PiecesAJoindre = NonNullable<EmailJobData["attachments"]>;
@@ -117,6 +118,9 @@ const MOTIFS = {
   "trop lourde": "ne sera pas jointe : fichier trop lourd",
 } as const;
 
+/** `ecartee` : pièce facultative que l'envoi ne joindra pas (le texte ne doit pas la promettre). */
+export type PieceApercue = PieceJointeApercu & { ecartee?: boolean };
+
 /**
  * Ce que l'envoi joindra, pour l'aperçu. Appelle `resoudrePiecesJointes` (la fonction du worker) :
  * une pièce exigée introuvable, ou un stockage non configuré, fait lever le worker (l'envoi
@@ -125,7 +129,8 @@ const MOTIFS = {
 export async function piecesJointesPourApercu(
   attachments: EmailJobData["attachments"],
   prefixeAdmin: string,
-): Promise<PieceJointeApercu[]> {
+  role: string | null | undefined,
+): Promise<PieceApercue[]> {
   if (!attachments || attachments.length === 0) return [];
   let r;
   try {
@@ -139,17 +144,22 @@ export async function piecesJointesPourApercu(
   // Seules des pièces FACULTATIVES sont écartées ; chacune garde sa place d'origine.
   const ecartees = [...r.omises];
   const jointes = [...r.pieces];
-  const liste: PieceJointeApercu[] = [];
+  const liste: PieceApercue[] = [];
   for (const a of attachments) {
     const i = a.facultative === true ? ecartees.findIndex((o) => o.filename === a.filename) : -1;
     if (i >= 0) {
       const [omise] = ecartees.splice(i, 1);
-      liste.push({ nom: a.filename, remarque: omise ? MOTIFS[omise.motif] : "ne sera pas jointe" });
+      liste.push({
+        nom: a.filename,
+        ecartee: true,
+        remarque: omise ? MOTIFS[omise.motif] : "ne sera pas jointe",
+      });
       continue;
     }
     const piece = jointes.shift();
     if (!piece) continue;
-    const ref = referencePieceJointe(a);
+    // Pas de lien pour un rôle qui ne peut pas ouvrir la pièce : nom et poids restent.
+    const ref = peutOuvrirPieceJointe(role, a) ? referencePieceJointe(a) : null;
     liste.push({
       nom: piece.filename,
       taille: Buffer.byteLength(piece.content),

@@ -5,7 +5,9 @@
  */
 import Link from "next/link";
 
+import { BoutonAppel } from "@/components/pages-2027/socle/BoutonAppel";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
+import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
 import { FilAriane } from "@/components/pages-2027/socle/FilAriane";
 import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
 import { Section } from "@/components/pages-2027/socle/Section";
@@ -22,7 +24,7 @@ import {
   themeParSlug,
   type QuestionFaq2027,
 } from "./donnees-2027";
-import { ICONE_THEME, Medaillon, Pic } from "./icones";
+import { ICONE_THEME, Pic } from "./icones";
 import { descriptionFiche } from "./meta-2027";
 import { jsonLdFiche } from "./jsonld-2027";
 
@@ -41,13 +43,16 @@ export function CorpsFiche2027({ id }: { id: string }) {
   const precedente =
     dansTheme.length > 1 ? dansTheme[(rang - 1 + dansTheme.length) % dansTheme.length] : undefined;
   const teinte = TEINTE_THEME[q.cat] ?? "sable";
+  // Hors de l'attribut `className` : le tri des classes de Prettier y retire l'espace de « " ff-seul" » (22/12/2026).
+  const classeColonnes = suite.length > 0 && q.points.length > 0 ? "fq-2c" : "fq-2c ff-seul";
 
   return (
     <CadrePage2027 cle="faq-fiche">
       <Feuille />
+      <FeuillePage2027 cle="faq-fiche" />
       <JsonLd graphe={jsonLdFiche(q, descriptionFiche(q))} />
 
-      <section className="fq-hero fq-hero--fiche" aria-labelledby="hero-heading">
+      <section className="fq-hero fq-hero--fiche ff-hero" aria-labelledby="hero-heading">
         <div className="p27-in">
           <FilAriane
             items={[
@@ -57,8 +62,8 @@ export function CorpsFiche2027({ id }: { id: string }) {
               { nom: q.q, href: `/faq/${q.id}` },
             ]}
           />
-          <div className="fq-hero-in fq-hero-in--deco">
-            <div className="fq-hero-t">
+          <div className="ff-g">
+            <div className="ff-t">
               <p>
                 <Link
                   className={`fq-cap fq-t-${teinte}`}
@@ -70,35 +75,58 @@ export function CorpsFiche2027({ id }: { id: string }) {
                 </Link>
               </p>
               <Titre niveau={1} texte={q.q} id="hero-heading" />
+            </div>
+            {/* La réponse courte est le visuel du premier écran : une bulle, signée, citable (norme N10). */}
+            <div className="ff-v">
+              <div className="ff-bulle">
+                <span className="ff-qui">
+                  <Pic nom="check" />
+                  Réponse d’Axion-IA.com
+                </span>
+                <p className="fq-lead" data-en-bref data-faq-q>
+                  <span data-faq-a>{court}</span>
+                </p>
+              </div>
+            </div>
+            <div className="ff-act">
+              <BoutonAppel depuis={`faq-${q.cat}-fiche-heros`} />
+              {suite.length > 0 || q.points.length > 0 ? (
+                <a className="ff-suite" href="#reponse">
+                  {suite.length > 0 ? "La suite de la réponse" : "Ce qu’il faut retenir"}{" "}
+                  <span aria-hidden="true">↓</span>
+                </a>
+              ) : null}
+            </div>
+            <div className="ff-date">
               <DateMaj iso={DATE_MAJ_ISO} lisible={DATE_MAJ_LISIBLE} />
             </div>
-            <Medaillon nom={ICONE_THEME[q.cat] ?? "help"} />
           </div>
         </div>
       </section>
 
       <Section id="reponse" etiquette="titre-reponse">
-        <div className="fq-2c">
-          <div>
-            <Titre niveau={2} texte={{ avant: "La ", accent: "réponse" }} id="titre-reponse" />
-            <p className="fq-lead" data-en-bref data-faq-q>
-              <span data-faq-a>{court}</span>
-            </p>
-            {suite.length > 0 ? (
-              <details className="fq-repli fq-more">
-                <summary aria-label="La suite de la réponse" />
-                <div className="fq-corps">
-                  {suite.map((p) => (
-                    <p key={p}>{p}</p>
-                  ))}
-                </div>
-              </details>
-            ) : null}
-            <MentionIA repliable />
-          </div>
+        <div className={classeColonnes}>
+          {suite.length > 0 ? (
+            <div>
+              <Titre
+                niveau={2}
+                texte={{ avant: "La réponse ", accent: "en détail" }}
+                id="titre-reponse"
+              />
+              <div className="fq-corps ff-corps">
+                {suite.map((p) => (
+                  <p key={p}>{p}</p>
+                ))}
+              </div>
+              <MentionIA repliable />
+            </div>
+          ) : null}
           {q.points.length > 0 ? (
-            <aside className="fq-kp" aria-labelledby="titre-points">
-              <h2 id="titre-points">À retenir</h2>
+            <aside
+              className="fq-kp"
+              aria-labelledby={suite.length > 0 ? "titre-points" : "titre-reponse"}
+            >
+              <h2 id={suite.length > 0 ? "titre-points" : "titre-reponse"}>À retenir</h2>
               <ul className="fq-mcar" tabIndex={0} aria-label="À retenir">
                 {q.points.map((p) => (
                   <li key={p}>
@@ -110,6 +138,15 @@ export function CorpsFiche2027({ id }: { id: string }) {
               <PointsDefilement n={q.points.length} />
             </aside>
           ) : null}
+          {/* Ni suite ni points : la section garde un titre, visé par son `aria-labelledby`. */}
+          {suite.length === 0 && q.points.length === 0 ? (
+            <Titre
+              niveau={2}
+              texte={{ avant: "À propos de cette ", accent: "réponse" }}
+              id="titre-reponse"
+            />
+          ) : null}
+          {suite.length === 0 ? <MentionIA repliable /> : null}
         </div>
       </Section>
 

@@ -31,6 +31,7 @@ import {
   type ApercuReconstitue,
 } from "@/features/admin-emails/reconstitution-invitation";
 import { adressesEnRebondDur } from "@/server/email/rebond-dur";
+import { refusCorpsEmail } from "@/server/email/droit-corps-email";
 import { VueDetailEmail } from "../_components/VueDetailEmail";
 
 // Jamais pré-rendue : au build la base est un stub (`stub.invalid`), et le
@@ -67,11 +68,15 @@ export default async function EmailEnvoyeDetailPage({
   const email = await chargerDetailEmail(id);
   if (!email) notFound();
 
+  // Même règle que l'aperçu avant envoi : la ligne reste lisible, pas forcément le corps.
+  const refusCorps = refusCorpsEmail(email.template, {}, acces.role);
+
   let raison: RaisonSansCopie | null = null;
   let apercu: ApercuReconstitue | null = null;
   if (email.copie === null) {
     raison = raisonSansCopie(email, await datePremiereCopie());
-    if (estReconstituable(email)) apercu = await reconstituerInvitation(email);
+    if (refusCorps === null && estReconstituable(email))
+      apercu = await reconstituerInvitation(email);
   }
 
   return (
@@ -81,6 +86,7 @@ export default async function EmailEnvoyeDetailPage({
         vue={vue}
         raison={raison}
         apercu={apercu}
+        refusCorps={refusCorps}
         base={base}
         adminPrefix={adminPrefix}
         peutLeverBlocage={peutLeverBlocage}

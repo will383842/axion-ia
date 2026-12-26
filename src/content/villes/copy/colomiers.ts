@@ -9,9 +9,9 @@ export const COLOMIERS_COPY: VilleCopy = {
   pitchEn:
     "Colomiers (31), deuxième ville de la banlieue ouest de Toulouse en Haute-Garonne, est un haut lieu de la sous-traitance aéronautique, en bordure immédiate des sites Airbus. Son tissu mêle PME aéro, services techniques, TPE artisanales du BTP, commerces et professions libérales. Axion-IA.com accompagne en priorité les TPE puis les PME columérines.",
   directAnswerFr:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Colomiers (31) auprès des TPE en priorité, puis des PME : sous-traitance aéronautique fournissant Airbus, bureaux d'études et services techniques, artisans du BTP, commerces et professions libérales de l'ouest toulousain. Nous diagnostiquons les tâches automatisables, déployons des solutions concrètes sur site et transférons les compétences, avec un ROI mesurable et un respect strict du RGPD. Les ETI restent un cas marginal de notre activité.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Colomiers (31) auprès des TPE en priorité, puis des PME : sous-traitance aéronautique fournissant Airbus, bureaux d'études et services techniques, artisans du BTP, commerces et professions libérales de l'ouest toulousain. Nous diagnostiquons les tâches automatisables, déployons des solutions concrètes sur site et transférons les compétences, avec un ROI mesurable et un respect strict du RGPD.",
   directAnswerEn:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Colomiers (31) auprès des TPE en priorité, puis des PME : sous-traitance aéronautique fournissant Airbus, bureaux d'études et services techniques, artisans du BTP, commerces et professions libérales de l'ouest toulousain. Nous diagnostiquons les tâches automatisables, déployons des solutions concrètes sur site et transférons les compétences, avec un ROI mesurable et un respect strict du RGPD. Les ETI restent un cas marginal de notre activité.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Colomiers (31) auprès des TPE en priorité, puis des PME : sous-traitance aéronautique fournissant Airbus, bureaux d'études et services techniques, artisans du BTP, commerces et professions libérales de l'ouest toulousain. Nous diagnostiquons les tâches automatisables, déployons des solutions concrètes sur site et transférons les compétences, avec un ROI mesurable et un respect strict du RGPD.",
   seoHook: "sous-traitance aéro & airbus",
   ecosystemFr:
     "Colomiers est l'une des principales communes de l'ouest toulousain, en bordure des sites Airbus de Blagnac et Saint-Martin-du-Touch. Son tissu est dominé par la sous-traitance aéronautique : usinage, mécanique de précision, bureaux d'études, services techniques et informatique embarquée. S'y ajoutent des TPE artisanales du bâtiment, des commerces de proximité et de nombreuses professions libérales.",
@@ -69,7 +69,7 @@ export const COLOMIERS_COPY: VilleCopy = {
           {
             step: "Conception UX/UI + architecture",
             detail:
-              "Maquettes mobiles-first et architecture de la plateforme : portail fournisseurs Airbus, configurateur de nacelles/cabine, catalogue technique ou e-commerce multi-CMS. On valide ergonomie et accessibilité sur vos vrais cas columérins, pas sur des gabarits.",
+              "Maquettes mobiles-first et architecture de la plateforme : portail fournisseurs Airbus, configurateur de nacelles/cabine, catalogue technique ou e-commerce multi-CMS. On valide ergonomie et accessibilité sur vos propres cas columérins, pas sur des gabarits.",
           },
           {
             step: "Développement IA-native",

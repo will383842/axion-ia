@@ -47,8 +47,9 @@ vi.mock("@/lib/pii-crypto", () => ({
   decryptPii: (v: string | null) => {
     if (v === "corrompu") throw new Error("[pii-crypto] tag length mismatch");
     if (v === "sans-cle") return "[encrypted — key missing]";
-    return v ? v.replace(/^chiffre:/, "") : v;
+    return v ? v.replace(/^(chiffre:|enc:v1:)/, "") : v;
   },
+  PII_DECRYPT_PLACEHOLDER: "[encrypted — key missing]",
 }));
 vi.mock("@/lib/security/email-hash", () => ({
   hashEmailForLookup: (e: string) => (e ? `h:${e}` : null),
@@ -164,6 +165,37 @@ describe("adresse enregistrée", () => {
       message: MESSAGE_RETROUVER,
     });
     expect(h.envoyer).not.toHaveBeenCalled();
+  });
+});
+
+describe("prénom de la fiche : jamais chiffré dans l'e-mail", () => {
+  const fiche = (prenom: string | null) => ({
+    id: ID,
+    prenom,
+    statut: "signe",
+    versionLien: 1,
+    email: "chiffre:c@exemple.fr",
+  });
+
+  it("le prénom chiffré part déchiffré", async () => {
+    h.fiche.mockResolvedValue(fiche("enc:v1:Claire"));
+    await demande({ email: "claire@exemple.fr" });
+    expect(h.envoyer.mock.calls[0]![0].payload.prenom).toBe("Claire");
+  });
+
+  it.each([
+    ["decryptPii lève", "corrompu"],
+    ["clé absente (placeholder)", "sans-cle"],
+    ["rien", null],
+    ["chiffré resté chiffré", "enc:v1:enc:v1:x"],
+  ])("prénom illisible — %s : l'e-mail part, prénom vide, même réponse", async (_cas, prenom) => {
+    h.fiche.mockResolvedValue(fiche(prenom));
+    expect(await demande({ email: "claire@exemple.fr" })).toEqual({
+      envoye: true,
+      message: MESSAGE_RETROUVER,
+    });
+    expect(h.envoyer).toHaveBeenCalledTimes(1);
+    expect(h.envoyer.mock.calls[0]![0].payload.prenom).toBe("");
   });
 });
 

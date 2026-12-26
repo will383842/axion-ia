@@ -1,0 +1,110 @@
+{
+  "id": "CV-02",
+  "requete_principale": "centraliser les messages clients",
+  "titre_question": "Comment centraliser les messages clients avec l'IA ?",
+  "meta_description": "Comment centraliser les messages clients avec l'IA : site, e-mail et messageries sur un écran, classés et suivis. Exemple fictif et limites.",
+  "reponse_directe": "L'IA peut aider à centraliser les messages clients, les classer, les confier à la bonne personne et signaler ceux sans réponse. Axion-IA.com met en place cet écran avec les TPE et les PME ; un accusé de réception part seul, vous validez les réponses.",
+  "definition": "Centraliser les messages clients, c'est réunir sur un même écran les demandes venues du site, de l'e-mail et des messageries, pour savoir qui répond à chacune.",
+  "intertitres": {
+    "gain": "Un seul écran à ouvrir le lundi",
+    "demonstration": "Trois messages, un devis encore sans réponse",
+    "situation": "La demande de vendredi soir",
+    "moyen": "Du canal d'origine à la personne",
+    "conditions": "Les messages qui passent à côté",
+    "validation": "Qui répond sur le fond ?",
+    "questions": "Vos questions sur la boîte commune"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA classe chaque message reçu, le confie selon vos règles, envoie l'accusé de réception et signale les demandes restées sans réponse.",
+  "demonstration": {
+    "entree": [
+      "Lundi 14 septembre, 10 h. Règle : signaler les messages reçus avant ce lundi et restés sans réponse.",
+      "Vendredi 11 septembre, message privé : M. Roux demande un devis. Devis : Karim.",
+      "Samedi 12 septembre, e-mail : Mme Petit signale un colis abîmé. Réclamations : Julie, qui a répondu lundi à 9 h.",
+      "Lundi 14 septembre, 9 h 40, formulaire : M. Blanc a une question sur une facture. Factures : Sofia."
+    ],
+    "traitement": [
+      "Classer par type de demande.",
+      "Confier selon la personne désignée.",
+      "Accuser réception à chaque client."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : messages suivis le 14 septembre à 10 h",
+      "colonnes": ["Client", "Canal", "Type", "Confié à", "État"],
+      "lignes": [
+        ["M. Roux", "Message privé", "Devis", "Karim", "Signalé"],
+        ["Mme Petit", "E-mail", "Réclamation", "Julie", "Répondu"],
+        ["M. Blanc", "Formulaire", "Facture", "Sofia", "À traiter"]
+      ]
+    },
+    "lecture": "La demande de devis de M. Roux, arrivée vendredi, est signalée au responsable. Celle de M. Blanc vient d'arriver : Sofia la voit dans sa liste, sans alerte."
+  },
+  "prerequis": [
+    "La liste des canaux que vos clients utilisent vraiment.",
+    "Des comptes professionnels dont la liaison peut être vérifiée.",
+    "Une personne désignée pour chaque type de demande.",
+    "Un délai de réponse choisi par vous avant le démarrage."
+  ],
+  "limites": [
+    "Un appel reçu sur un portable et jamais noté n'apparaît pas sur l'écran commun.",
+    "Un message ironique ou très court peut être mal classé et confié à la mauvaise personne.",
+    "Certaines messageries ne se relient pas : il faut alors continuer à les consulter à part."
+  ],
+  "questions_longues": [
+    {
+      "question": "Quelles messageries peuvent rejoindre l'écran commun ?",
+      "reponse": "Les messageries qui rejoignent l'écran commun sont celles qui autorisent une liaison, ce qui se vérifie compte par compte au départ. Le formulaire du site et l'e-mail sont examinés de la même façon. Vous recevez la liste des exceptions avant de décider de la suite."
+    },
+    {
+      "question": "Que contient l'accusé de réception envoyé au client ?",
+      "reponse": "L'accusé de réception dit au client que son message est bien arrivé, avec un texte que vous avez approuvé à l'avance. Il n'annonce ni prix, ni solution, ni date que personne n'a confirmée. La réponse sur le fond vient ensuite, après validation."
+    },
+    {
+      "question": "Que faire d'un message que l'IA classe mal ?",
+      "reponse": "Un message mal classé se reclasse à la main, puis se confie à la bonne personne en quelques clics. Repérez les erreurs qui reviennent, comme une réclamation prise pour une question, et précisez vos règles. Relisez de temps en temps la pile des messages jugés sans importance."
+    },
+    {
+      "question": "Comment éviter que deux personnes répondent au même client ?",
+      "reponse": "Deux réponses au même client s'évitent en affichant un responsable unique sur chaque message. La personne désignée répond ou passe la main de façon visible. Demandez aussi à l'équipe de ne plus répondre depuis son téléphone sans le noter sur l'écran."
+    },
+    {
+      "question": "Qui est prévenu quand une demande reste sans réponse ?",
+      "reponse": "La personne que vous désignez comme responsable est prévenue quand une demande dépasse le délai choisi. Vous réglez ce délai selon votre activité et vos horaires d'ouverture. Prévoyez un remplaçant pour les absences, sinon l'alerte arrive chez quelqu'un qui n'est pas là."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Suivi fictif de trois messages clients ; la ligne signalée de M. Roux est mise en couleur.",
+    "legende": "Données fictives : un devis demandé vendredi attend encore.",
+    "lignes": [
+      ["M. Roux", "Signalé"],
+      ["Mme Petit", "Répondu"],
+      ["M. Blanc", "À traiter"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les messages de vos clients réunis et confiés à quelqu'un",
+    "resume_court": "Site, e-mail et messageries reliées arrivent sur un écran, où chaque demande est classée et confiée à une personne.",
+    "ce_que_ca_change": "Une demande arrivée en messagerie privée se voit à côté des autres. Chacun sait ce qu'il doit traiter, et le responsable suit les retards.",
+    "situation_depart": "Lundi matin, la gérante ouvre sa boîte e-mail, puis les réseaux, puis son téléphone. Une demande de devis envoyée vendredi soir attendait dans les messages privés. Le dimanche, le client avait déjà choisi une autre entreprise.",
+    "moyen": "Le formulaire du site, l'e-mail et les messageries reliées alimentent une file unique. Chaque message reçoit un type et un responsable, selon vos règles. Passé votre délai sans réponse, il remonte au responsable.",
+    "etapes": [
+      "Vous listez les canaux et les rôles",
+      "Axion-IA.com vérifie les liaisons et réunit les messages",
+      "L'équipe répond depuis cet écran",
+      "Le responsable suit les attentes"
+    ],
+    "validation_humaine": "La personne en charge valide toute réponse de fond avant son envoi.",
+    "formation_associee": "Votre équipe apprend à traiter les demandes depuis un seul écran."
+  },
+  "a_verifier_droit": null
+}

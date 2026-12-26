@@ -60,6 +60,16 @@ describe("UnifiedContactForm — props [E1b]", () => {
     expect(screen.getByLabelText(/Société/)).toBeTruthy();
   });
 
+  it("case de consentement : contour des champs du socle, brique une fois cochée, focus visible", () => {
+    render(<UnifiedContactForm />);
+    const classes = document.getElementById("unified-consent")!.className.split(" ");
+    expect(classes).toContain("before:border-border-field");
+    expect(classes).not.toContain("before:border-border");
+    expect(classes).toContain("data-[state=checked]:before:border-terracotta");
+    expect(classes.join(" ")).not.toMatch(/data-\[state=checked\]:before:(?:bg|border)-primary/);
+    expect(classes).toContain("focus-visible:ring-2");
+  });
+
   it("avec champsEquipe : les deux champs existent", () => {
     render(<UnifiedContactForm champsEquipe={{ prenom: "Marie" }} />);
     const siret = screen.getByLabelText("SIRET de votre entreprise (facultatif)");
@@ -120,7 +130,7 @@ describe("UnifiedContactForm — props [E1b]", () => {
     await waitFor(() => expect(screen.getByText("Message bien reçu.")).toBeTruthy());
     expect(screen.getByText(phrase)).toBeTruthy();
     expect(screen.getByText("Une simple question ? Nous vous répondons par e-mail.")).toBeTruthy();
-    const bouton = screen.getByText("Réserver un appel (45 min, gratuit)");
+    const bouton = screen.getByText("Réserver un appel (gratuit)");
     expect(bouton.getAttribute("href")).toBe("/appel");
     expect(bouton.getAttribute("class")).toContain(
       "plausible-event-name=Appel+clic plausible-event-depuis=equipe-marie-lyon-email",

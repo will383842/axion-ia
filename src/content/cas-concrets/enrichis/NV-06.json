@@ -1,0 +1,110 @@
+{
+  "id": "NV-06",
+  "requete_principale": "précommandes de saison",
+  "titre_question": "Comment préparer ses précommandes de saison avec l'IA ?",
+  "meta_description": "Préparer ses précommandes de saison avec l'IA : ventes par taille, stock restant et trésorerie au paiement. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut préparer vos précommandes de saison à partir des ventes passées par taille, du stock restant et de la trésorerie prévue au paiement. Axion-IA.com met en place cette méthode avec les TPE et les PME du commerce ; le gérant ajuste et signe chaque commande.",
+  "definition": "Les précommandes de saison sont les quantités qu'un commerce réserve auprès d'une marque avant la saison, puis paie à des dates convenues avec elle.",
+  "intertitres": {
+    "gain": "Arriver au salon avec des chiffres",
+    "demonstration": "Quatre tailles de vélos, trois à commander",
+    "situation": "Commander de mémoire, garder des invendus",
+    "moyen": "Des ventes en caisse aux quantités",
+    "conditions": "Quand le passé ne suffit pas",
+    "validation": "Qui signe la précommande ?",
+    "questions": "Vos questions avant le salon"
+  },
+  "forme": "chiffres",
+  "role_ia": "L'IA regroupe les ventes par taille, retranche le stock restant, chiffre la commande et la compare à la trésorerie prévue.",
+  "demonstration": {
+    "entree": [
+      "Ventes des trois dernières saisons : S 4, 5, 6 ; M 12, 11, 13.",
+      "Suite des ventes : L 9, 10, 8 ; XL 2, 1, 3.",
+      "En réserve : S 1, M 2, L 3, XL 5.",
+      "Prix d'achat : 600 € par vélo ; trésorerie prévue au paiement : 10 000 €."
+    ],
+    "traitement": [
+      "À commander = moyenne des trois saisons − réserve, jamais sous zéro.",
+      "Montant = quantité totale × prix d'achat."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : précommande de vélos d'une marque par taille",
+      "colonnes": ["Taille", "Trois saisons", "Moyenne", "En réserve", "À commander"],
+      "lignes": [
+        ["S", "4, 5, 6", "5", "1", "4"],
+        ["M", "12, 11, 13", "12", "2", "10"],
+        ["L", "9, 10, 8", "9", "3", "6"],
+        ["XL", "2, 1, 3", "2", "5", "0"]
+      ]
+    },
+    "lecture": "Les 20 vélos proposés coûtent 12 000 €, soit 2 000 € de plus que la trésorerie prévue : il faut réduire ou étaler. Aucun vélo XL n'est à commander : la réserve en contient déjà cinq."
+  },
+  "prerequis": [
+    "Les ventes des saisons passées enregistrées par référence et taille.",
+    "Un état récent de la réserve, compté ou vérifié.",
+    "Les prix d'achat et les dates de paiement prévues."
+  ],
+  "limites": [
+    "Des références mal saisies en caisse mélangent les tailles et faussent les quantités proposées.",
+    "Une météo inhabituelle ou une mode nouvelle ne se lisent pas dans les ventes passées.",
+    "Une taille épuisée trop tôt l'an dernier paraît moins demandée qu'elle ne l'était réellement."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment prévoir une nouvelle gamme sans historique de ventes ?",
+      "reponse": "Sans historique de ventes pour une nouvelle gamme, partez d'un modèle proche, des demandes de vos clients et d'une première commande prudente, avec un réassort si la marque le permet. L'IA signale la nouveauté et laisse la quantité vide, pour que vous la fixiez. Notez votre choix pour le comparer aux ventes ensuite."
+    },
+    {
+      "question": "Faut-il suivre la proposition à la lettre ?",
+      "reponse": "Non, la proposition de précommande est un point de départ que vous corrigez. Vous connaissez les demandes de vos clients, les travaux prévus dans votre rue ou le changement d'un modèle. Gardez la trace de vos écarts, puis regardez en fin de saison lesquels étaient justes."
+    },
+    {
+      "question": "Que faire si la commande dépasse la trésorerie prévue ?",
+      "reponse": "Si la précommande dépasse la trésorerie prévue, réduisez d'abord les quantités les moins sûres, ou demandez à la marque d'étaler les livraisons et les paiements. Comparez la remise proposée avec le risque de garder des vélos. Si l'écart reste important, parlez-en à votre expert-comptable avant de signer."
+    },
+    {
+      "question": "L'IA peut-elle lire les tarifs envoyés par les marques ?",
+      "reponse": "Oui, l'IA peut reprendre un tarif reçu en tableur ou en document, puis le rapprocher de vos références. Des codes différents d'une saison à l'autre posent souvent problème. Les correspondances douteuses sont listées pour que vous les confirmiez une par une."
+    },
+    {
+      "question": "Quand préparer la proposition avant un salon ?",
+      "reponse": "Préparez la proposition de précommande quelques semaines avant le salon, pour avoir le temps de corriger les références et de compter la réserve. Une dernière mise à jour avec les ventes récentes suffit ensuite. Vous arrivez sur le stand avec vos quantités et votre montant maximum."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre officiel trouvé sur les précommandes de saison (recherches du 22/12/2026 : « précommandes saisonnières invendus commerçants indépendants Insee DGE » et « stocks commerce de détail Banque de France Insee » ; conjoncture des ventes seulement, hors sujet).",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Précommande fictive par taille de vélo ; aucun XL n'est à commander.",
+    "legende": "Données fictives : la réserve de XL suffit déjà.",
+    "lignes": [
+      ["Commander S", "4"],
+      ["Commander M", "10"],
+      ["Commander L", "6"],
+      ["Commander XL", "0"]
+    ],
+    "decisive": 3
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Préparez vos précommandes à partir de vos ventes par taille",
+    "resume_court": "Vos précommandes partent des ventes par taille et du stock, puis sont comparées à la trésorerie prévue au paiement.",
+    "situation_depart": "Chez un marchand de vélos de cinq personnes, le stock grossit alors que les ventes stagnent. La réserve garde des tailles qui ne partent pas, et les précommandes se décident de mémoire sur un salon.",
+    "ce_que_ca_change": "Vous commandez en regardant ce qui s'est vendu et ce qui reste. Vous voyez aussi, avant de signer, si le montant engagé tient dans la trésorerie prévue.",
+    "moyen": "Les ventes de trois saisons sont reprises de la caisse par référence, taille et mois, puis mises en face de la réserve. Une proposition par marque donne les quantités et le montant total.",
+    "etapes": [
+      "Vous donnez accès à la caisse et à la réserve",
+      "Trois saisons sont comparées avec vous",
+      "La proposition par marque est préparée avant le salon",
+      "Vous l'ajustez et vous la signez"
+    ],
+    "validation_humaine": "Vous ajustez et signez chaque précommande.",
+    "formation_associee": "Votre équipe apprend à lire les ventes par taille."
+  },
+  "a_verifier_droit": null
+}

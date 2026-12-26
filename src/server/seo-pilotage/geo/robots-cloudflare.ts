@@ -21,12 +21,14 @@ import {
   type RefusRobot,
   type RobotJour,
 } from "./robots-ia";
+import { agreger404, type Robot404 } from "./robots-404";
 
 export const URL_GRAPHQL_CLOUDFLARE = "https://api.cloudflare.com/client/v4/graphql";
 export const JOURS_RELUS = 3;
-export const RETENTION_JOURS = 400;
 /** Instantané (sans migration) des refus 403/429 par robot de recherche, lu par les alertes. */
 export const CLE_REFUS_ROBOTS_IA = "robots_ia_refus";
+/** Instantané (sans migration) des 404 par robot et par forme d'adresse, lu par l'onglet Exploration. */
+export const CLE_404_ROBOTS_IA = "robots_ia_404";
 const DELAI_MS = 20_000;
 const LIMITE_LIGNES = 10_000;
 
@@ -44,6 +46,11 @@ export type CollecteRobots =
         readonly jour: string;
         readonly robots: readonly RefusRobot[];
       } | null;
+      /** 404 des jours lus en entier ; `jours` vide : rien à dire, le relevé précédent est gardé. */
+      readonly introuvables: {
+        readonly jours: readonly string[];
+        readonly robots: readonly Robot404[];
+      };
     }
   | { readonly statut: "indisponible"; readonly raison: string };
 
@@ -78,6 +85,8 @@ type LectureJour =
       readonly ok: true;
       readonly lignes: readonly RobotJour[];
       readonly refus: readonly RefusRobot[];
+      /** Lignes 404 du jour, encore brutes : elles ne sortent pas de `collecterRobotsCloudflare`. */
+      readonly brutes404: readonly LigneRobotBrute[];
       readonly incomplet: boolean;
     }
   | { readonly ok: false; readonly raison: string };
@@ -128,6 +137,7 @@ async function lireJour(
     incomplet: groupes.length >= LIMITE_LIGNES,
     lignes: agregerRobots(brutes).filter((l) => l.date === jour),
     refus: agregerRefusRecherche(brutes.filter((l) => l.date === jour)),
+    brutes404: brutes.filter((l) => l.date === jour && l.statut === 404),
   };
 }
 
@@ -151,6 +161,7 @@ export async function collecterRobotsCloudflare(deps: DepsCollecte = {}): Promis
   const fenetre = fenetreJours((deps.maintenant ?? (() => new Date()))());
   const jours: string[] = [];
   const lignes: RobotJour[] = [];
+  const brutes404: LigneRobotBrute[] = [];
   let incomplets = 0;
   let refusRecherche: { jour: string; robots: readonly RefusRobot[] } | null = null;
   try {
@@ -165,11 +176,17 @@ export async function collecterRobotsCloudflare(deps: DepsCollecte = {}): Promis
       if (r.lignes.length === 0) continue;
       jours.push(jour);
       lignes.push(...r.lignes);
+      brutes404.push(...r.brutes404);
     }
   } catch {
     return { statut: "indisponible", raison: "Cloudflare ne répond pas pour le moment." };
   }
-  return { statut: "ok", jours, lignes, incomplets, refusRecherche };
+  // Sans le préfixe de la console, `gabaritDe` ne peut pas le masquer : on ne garde alors aucune forme.
+  const console_ = env["ADMIN_URL_PREFIX"]?.replace(/^\/+|\/+$/g, "") ?? "";
+  const introuvables = console_
+    ? { jours, robots: agreger404(brutes404, console_) }
+    : { jours: [], robots: [] };
+  return { statut: "ok", jours, lignes, incomplets, refusRecherche, introuvables };
 }
 
 /** Remplace chaque jour de la fenêtre par ses lignes, en UNE transaction (rejouable). */
@@ -241,10 +258,25 @@ export async function tacheRobotsIa(
       update: { value: json },
     });
   }
-  const maintenant = (deps.maintenant ?? (() => new Date()))();
-  const limite = new Date(
-    Date.parse(`${enJour(maintenant)}T00:00:00Z`) - RETENTION_JOURS * 86_400_000,
-  );
-  await deps.prisma.robotIaJour.deleteMany({ where: { date: { lt: limite } } });
+  if (c.introuvables.jours.length > 0 && deps.prisma.contentGenConfig) {
+    const json = JSON.parse(
+      JSON.stringify({
+        ...c.introuvables,
+        joursIncomplets: c.incomplets,
+        mesureLe: (deps.maintenant ?? (() => new Date()))(),
+      }),
+    ) as object;
+    await deps.prisma.contentGenConfig.upsert({
+      where: { key: CLE_404_ROBOTS_IA },
+      create: {
+        key: CLE_404_ROBOTS_IA,
+        value: json,
+        description: "404 par robot d'IA et par forme d'adresse, derniers jours finis",
+      },
+      update: { value: json },
+    });
+  }
+  // Aucune suppression ici (P-mesure-7) : le détail ancien ne part qu'après son cumul mensuel
+  // vérifié, par `series/conservation.ts`, sous son propre interrupteur.
   return { tache: "robots-ia", issue: "fait", lignes: c.lignes.length, incomplets: c.incomplets };
 }

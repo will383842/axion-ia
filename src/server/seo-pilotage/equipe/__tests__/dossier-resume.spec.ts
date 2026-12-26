@@ -29,6 +29,8 @@ function dossierLeGrosPossible(): Dossier {
     inspections: Array.from({ length: 60 }, (_, i) => ({ verdict: `v${i}`, pages: i })),
     opportunites: gros(500),
     modifications: [],
+    recettes: [],
+    correcteur: { pr: [], ecartes: [] },
     sitemaps: "indisponible",
     ameliorations: {
       pagesAvecResultat: 900,

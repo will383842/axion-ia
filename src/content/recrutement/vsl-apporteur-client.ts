@@ -30,7 +30,7 @@ export const VSL_FORMULAIRE = {
     email: "E-mail",
     emailAide: "Pour vous envoyer la confirmation.",
     bouton: "Continuer",
-    // Texte versionné, porté par la capture (v5) : `VSL_CONSENT_TEXTE`.
+    // Texte versionné, porté par la capture (v6) : `VSL_CONSENT_TEXTE`.
     consent: VSL_CONSENT_TEXTE,
     legal: "Vos données sont utilisées pour traiter votre demande.",
     legalLien: "Politique de confidentialité",
@@ -43,7 +43,7 @@ export const VSL_FORMULAIRE = {
       "Pour vous joindre au sujet de votre rendez-vous. Nous ne l'affichons jamais publiquement.",
     question: "Combien de dirigeants connaissez-vous à peu près ?",
     bouton: "Envoyer et choisir mon créneau",
-    micro: "Un échange de 15 minutes. Aucun engagement.",
+    micro: "Un court échange. Aucun engagement.",
     retour: "Modifier mes réponses précédentes",
   },
   annonceEtape: (n: number) => `Étape ${n} sur 2`,

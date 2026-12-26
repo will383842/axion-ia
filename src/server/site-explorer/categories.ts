@@ -109,6 +109,7 @@ export const SECTION_TO_CATEGORY: Record<string, RouteCategory> = {
   accessibilite: "legal",
   "mes-donnees": "legal",
   desabonnement: "legal",
+  robot: "legal",
   confirmation: "legal",
 };
 

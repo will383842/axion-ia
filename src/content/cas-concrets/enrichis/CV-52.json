@@ -1,0 +1,111 @@
+{
+  "id": "CV-52",
+  "requete_principale": "tournée de visites du commercial",
+  "titre_question": "Comment organiser la tournée de visites du commercial avec l'IA ?",
+  "meta_description": "Préparer la tournée de visites du commercial avec l'IA : rendez-vous fixes, clients à revoir et fiches. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut préparer la tournée de visites du commercial la veille : rendez-vous fixes, clients à revoir, ordre proposé et une fiche pour chacun. Axion-IA.com met en place cette préparation avec les TPE et les PME ; le commercial ajuste la tournée avant de partir.",
+  "definition": "La tournée de visites du commercial est la suite des clients à voir dans la journée, rangée par heure, autour des rendez-vous déjà fixés et des secteurs traversés.",
+  "intertitres": {
+    "gain": "Passer voir aussi les clients oubliés",
+    "demonstration": "Une journée, deux rendez-vous fixes",
+    "situation": "Un client important oublié en chemin",
+    "moyen": "De l'agenda à l'ordre des visites",
+    "conditions": "Ce qui dérange une tournée proposée",
+    "validation": "Qui change l'ordre avant le départ ?",
+    "questions": "Vos questions sur la tournée préparée"
+  },
+  "forme": "organisation",
+  "role_ia": "L'IA lit l'agenda et le fichier clients, propose un ordre de visites, repère les clients à revoir et prépare les fiches.",
+  "demonstration": {
+    "entree": [
+      "Le 9 septembre, préparation des visites du 10 septembre.",
+      "Rendez-vous fixes : Garage Lenoir à 9 h 30, Coopérative Vallon à 14 h.",
+      "Menuiserie Arbel, située entre ces deux adresses : dernière visite le 2 juin.",
+      "Scierie Pontet, voisine de Vallon : devis à relancer. Créneaux libres : 11 h et 15 h 30."
+    ],
+    "traitement": [
+      "Les rendez-vous à heure fixe sont placés d'abord.",
+      "Créneaux libres : relances et clients non vus depuis trois mois (délai réglable), selon leur secteur."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : tournée proposée pour le 10 septembre",
+      "colonnes": ["Heure", "Client", "Motif", "État"],
+      "lignes": [
+        ["9 h 30", "Garage Lenoir", "Rendez-vous", "Fixé"],
+        ["11 h", "Menuiserie Arbel", "Pas vue depuis le 2 juin", "Proposé"],
+        ["14 h", "Coopérative Vallon", "Rendez-vous", "Fixé"],
+        ["15 h 30", "Scierie Pontet", "Relance de devis", "Proposé"]
+      ]
+    },
+    "lecture": "Deux visites complètent les rendez-vous fixes. La fiche d'Arbel rappelle la visite du 2 juin, celle de Pontet le devis à relancer. Le commercial garde ou retire ces visites."
+  },
+  "prerequis": [
+    "Un fichier clients avec adresses et dates des dernières visites.",
+    "Un agenda où les rendez-vous à heure fixe sont inscrits.",
+    "Des priorités dites clairement : secteurs, clients suivis, devis ouverts.",
+    "Une note saisie après chaque visite, même très courte."
+  ],
+  "limites": [
+    "Une visite faite mais jamais notée fait revenir le client dans la liste des clients à revoir.",
+    "L'ordre proposé ne connaît pas un bouchon, un portail fermé ou un client parti plus tôt.",
+    "Une adresse mal saisie peut placer une visite dans le mauvais secteur et fausser l'ordre."
+  ],
+  "questions_longues": [
+    {
+      "question": "Le commercial garde-t-il le choix de ses visites ?",
+      "reponse": "Oui, le commercial garde le choix de ses visites : la tournée reste une proposition. Il retire un client, en ajoute un autre ou change l'ordre avant le départ. Sa connaissance du terrain compte, et ses corrections peuvent guider les propositions des semaines suivantes."
+    },
+    {
+      "question": "Comment placer les rendez-vous à heure fixe dans la tournée ?",
+      "reponse": "Les rendez-vous à heure fixe sont placés en premier dans la tournée, à l'heure inscrite dans l'agenda. Les autres visites sont proposées dans les créneaux restants, selon le secteur. Vérifiez la marge entre deux adresses : un trajet plus long que prévu peut bousculer la suite."
+    },
+    {
+      "question": "Que contient la fiche préparée pour chaque client ?",
+      "reponse": "La fiche préparée pour chaque client tient sur une page : contact, dernière visite, devis ouverts, commandes récentes et points à aborder, selon ce que vos outils contiennent. Une information absente est signalée comme manquante. Relisez la fiche avant d'entrer, surtout les montants."
+    },
+    {
+      "question": "Faut-il suivre les véhicules en continu pour préparer les tournées ?",
+      "reponse": "Non, il n'est pas utile de suivre les véhicules en continu pour préparer la tournée. L'agenda, les adresses des clients et les notes de visite suffisent à proposer un ordre. Le commercial indique simplement son point de départ, comme le dépôt ou son domicile."
+    },
+    {
+      "question": "Que faire d'une visite annulée le matin même ?",
+      "reponse": "Une visite annulée le matin même laisse un créneau libre que le commercial peut remplir avec un autre client du secteur. La liste des clients à revoir lui sert de réserve. Il note l'annulation, pour que ce client revienne dans une prochaine tournée."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois des quatre visites fictives : Lenoir et Vallon sont fixés, Arbel est proposé et mis en couleur.",
+    "legende": "Données fictives : un client non vu depuis juin est proposé.",
+    "lignes": [
+      ["Lenoir", "Fixé"],
+      ["Arbel", "Proposé"],
+      ["Vallon", "Fixé"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "La tournée de la journée proposée la veille, avec les fiches clients",
+    "resume_court": "La veille, une tournée est proposée avec les rendez-vous fixés, les clients à revoir et une fiche d'une page pour chacun.",
+    "ce_que_ca_change": "Le commercial part avec un ordre de visites à ajuster et des fiches prêtes. Les clients pas vus depuis longtemps reviennent sous ses yeux.",
+    "ligne_des_comptes": "Chiffre d'affaires",
+    "situation_depart": "Le commercial sillonne sa zone avec trois rendez-vous pris au fil des demandes. Il perd du temps sur la route et passe devant un client important, pas vu depuis des mois, sans s'arrêter, faute d'y avoir pensé avant de partir.",
+    "moyen": "La veille, les rendez-vous de l'agenda sont placés d'abord. Les clients à revoir et les devis à relancer complètent les créneaux libres, selon le secteur. Une fiche d'une page accompagne chaque visite, et l'ordre reste modifiable.",
+    "etapes": [
+      "Vous indiquez les secteurs, les priorités et les contraintes",
+      "L'agenda et le fichier clients sont reliés avec vous",
+      "Le commercial ajuste la tournée proposée",
+      "Il note ensuite chaque visite"
+    ],
+    "validation_humaine": "Le commercial modifie la tournée proposée avant de partir.",
+    "formation_associee": "Votre équipe apprend à ajuster la tournée proposée avant le départ."
+  },
+  "a_verifier_droit": null
+}

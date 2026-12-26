@@ -1,0 +1,112 @@
+{
+  "id": "MC-27",
+  "requete_principale": "affecter les courses de taxi",
+  "titre_question": "Comment affecter les courses de taxi avec l'IA ?",
+  "meta_description": "Comment affecter les courses de taxi avec l'IA : véhicules libres, rappel de la veille et cas à trancher. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut affecter les courses de taxi en rapprochant chaque réservation des véhicules libres, puis en rappelant la course au chauffeur la veille. Axion-IA.com met en place cet outil avec les TPE et les PME ; votre responsable tranche les cas particuliers.",
+  "definition": "Affecter les courses de taxi consiste à confier chaque réservation à un chauffeur et à un véhicule libres à l'heure demandée, en tenant compte des courses déjà prises.",
+  "intertitres": {
+    "gain": "Un standard qui respire entre les appels",
+    "demonstration": "Quatre réservations du mardi, une sans véhicule",
+    "situation": "Le cahier des courses et les rappels",
+    "moyen": "De la réservation au rappel de veille",
+    "conditions": "Là où la régulation coince",
+    "validation": "Qui reprend la main sur une course ?",
+    "questions": "Vos questions sur la répartition des courses"
+  },
+  "forme": "organisation",
+  "role_ia": "L'IA affecte un véhicule libre à chaque course, envoie le rappel de la veille au chauffeur et signale les courses sans solution.",
+  "demonstration": {
+    "entree": [
+      "Lundi 8 mars 2027, courses du mardi 9 mars.",
+      "Demandes : gare 7 h 00, hôtel 7 h 15, clinique 7 h 30, aéroport 8 h 15.",
+      "Durées avec retour : gare 45 min, hôtel 45 min, clinique 60 min, aéroport 75 min.",
+      "Prise de service : Karim 6 h 30, Lucie 7 h 00, Marc 9 h 00."
+    ],
+    "traitement": [
+      "Chaque chauffeur garde son véhicule ; la course va au premier disponible à l'heure demandée.",
+      "Sans chauffeur libre, la course reste à trancher."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : affectation de quatre courses de taxi le mardi",
+      "colonnes": ["Course", "Départ", "Chauffeur", "État"],
+      "lignes": [
+        ["Gare", "7 h 00", "Karim", "Affectée"],
+        ["Hôtel", "7 h 15", "Lucie", "Affectée"],
+        ["Clinique", "7 h 30", "Aucun", "À trancher"],
+        ["Aéroport", "8 h 15", "Karim", "Affectée"]
+      ]
+    },
+    "lecture": "Les rappels des trois courses affectées partent ce lundi. La clinique reste à trancher : Lucie peut la prendre à 8 h 00 si le client accepte. Le responsable décide."
+  },
+  "prerequis": [
+    "Les demandes de course notées au même endroit, téléphone compris.",
+    "Des chauffeurs équipés d'un téléphone, qui signalent leur disponibilité.",
+    "Des règles d'affectation écrites par le responsable de la flotte.",
+    "Des durées habituelles pour vos trajets les plus fréquents."
+  ],
+  "limites": [
+    "Une circulation bloquée ou un client absent peut bouleverser les affectations prévues pour la matinée.",
+    "Si un chauffeur oublie de signaler son indisponibilité, l'outil peut lui confier une course.",
+    "Les durées de trajet restent des estimations, à corriger quand elles se révèlent trop courtes."
+  ],
+  "questions_longues": [
+    {
+      "question": "Un client peut-il encore réserver par téléphone ?",
+      "reponse": "Oui, un client peut toujours réserver une course par téléphone auprès de votre standard. La personne qui décroche saisit la demande, avec l'heure et l'adresse. La course suit alors le même circuit qu'une réservation en ligne ou par message, et apparaît dans la même liste que les autres."
+    },
+    {
+      "question": "Comment les chauffeurs reçoivent-ils leurs courses ?",
+      "reponse": "Les chauffeurs reçoivent leurs courses sur leur téléphone, avec l'heure, l'adresse de départ et la destination. Ils confirment d'une touche, quand le véhicule est à l'arrêt. Si une course reste sans confirmation, le responsable le voit dans la liste et appelle le chauffeur concerné."
+    },
+    {
+      "question": "Que se passe-t-il quand une course prend du retard ?",
+      "reponse": "Un retard signalé par le chauffeur fait ressortir ses courses suivantes, pour que le responsable agisse. Il peut confier la suivante à un autre véhicule libre ou prévenir le client. L'outil propose une solution ; il ne connaît ni la route fermée ni le client en retard."
+    },
+    {
+      "question": "Peut-on réserver certains clients à un chauffeur précis ?",
+      "reponse": "Oui, une préférence de chauffeur peut faire partie des règles d'affectation de vos courses. Vous l'indiquez sur la fiche du client habituel. Si ce chauffeur est déjà pris ou absent, la course est signalée au responsable, qui choisit un remplaçant et prévient le client."
+    },
+    {
+      "question": "Que faire quand aucun véhicule n'est libre ?",
+      "reponse": "Une course sans véhicule libre reste affichée à trancher, au lieu d'être confiée au hasard. Le responsable peut proposer un autre horaire au client, déplacer une course moins contrainte ou refuser la demande. Regardez aussi les créneaux où cela revient, pour ajuster vos prises de service."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Affectation fictive de quatre courses ; celle de la clinique, à trancher, est mise en couleur.",
+    "legende": "Données fictives : une course attend la décision du responsable.",
+    "lignes": [
+      ["Gare", "Karim"],
+      ["Hôtel", "Lucie"],
+      ["Clinique", "À trancher"],
+      ["Aéroport", "Karim"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Vos courses réservées réparties entre les véhicules libres",
+    "resume_court": "Réservations en ligne, par message ou au téléphone réunies, véhicules libres affectés, rappel envoyé la veille et cas particuliers signalés.",
+    "ce_que_ca_change": "Vos courses réservées à l'avance tiennent dans une seule liste. Le standard appelle moins les chauffeurs pour savoir qui est libre, et les cas sans solution ressortent la veille.",
+    "ligne_des_comptes": "Chiffre d'affaires par véhicule",
+    "situation_depart": "Dans votre petite flotte, le standard enchaîne les appels, note les courses sur un cahier et joint chaque chauffeur pour savoir qui roule. Quand un client déplace son départ pour la gare, la ligne raturée du cahier échappe à quelqu'un.",
+    "moyen": "Les demandes arrivent en ligne, par message ou par le standard. L'outil les compare aux disponibilités, affecte un véhicule, prévient le client et suit la course jusqu'à la facture. La veille, le chauffeur reçoit un rappel.",
+    "etapes": [
+      "Le responsable fixe les règles d'affectation",
+      "La réservation et le suivi sont mis en place",
+      "Les chauffeurs signalent leur disponibilité chaque jour",
+      "Le responsable reprend les cas particuliers"
+    ],
+    "validation_humaine": "Le responsable tranche les cas particuliers et peut modifier toute affectation.",
+    "formation_associee": "Votre équipe apprend à affecter une course et à gérer l'imprévu."
+  },
+  "a_verifier_droit": null
+}

@@ -104,7 +104,13 @@ export const schemaCas = z
   })
   .strict();
 
-export type CasConcret = z.infer<typeof schemaCas>;
+export type CasConcret = z.infer<typeof schemaCas> & {
+  /**
+   * Secteurs d'origine, posés par `avecTextesReecrits` quand `secteurs` est réécrit. Les facettes (filtres, cas
+   * proches) se calculent sur eux ; `secteurs` ne sert alors qu'à l'affichage. Le schéma refuse ce champ au catalogue.
+   */
+  secteurs_catalogue?: string[] | undefined;
+};
 
 export const schemaRedirection = z
   .object({
@@ -172,14 +178,17 @@ const TEXTES_REECRITS = {
   etapes: z.array(texte).min(1),
   validation_humaine: texte,
   formation_associee: texte,
+  ligne_des_comptes: texte,
+  secteurs: z.array(texte).min(1),
+  tache: texte,
 };
 
 export const schemaEnrichi = z
   .object({
     id: z.string().regex(MOTIF_ID),
     requete_principale: texte,
-    /** Le H1 et le titre d'onglet : la question tapée, 60 caractères au plus (jamais coupée). */
-    titre_question: texte.max(60),
+    /** Le H1 et le titre d'onglet : une vraie question, 65 caractères au plus (jamais coupée). */
+    titre_question: texte.max(65),
     meta_description: texte,
     reponse_directe: texte,
     /** Une phrase autonome, affichée juste sous la réponse directe. */

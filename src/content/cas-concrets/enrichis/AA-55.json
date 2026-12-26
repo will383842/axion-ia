@@ -1,0 +1,108 @@
+{
+  "id": "AA-55",
+  "requete_principale": "écart de caisse du magasin",
+  "titre_question": "Comment calculer l'écart de caisse du magasin avec l'IA ?",
+  "meta_description": "Repérer un écart de caisse du magasin avec l'IA : ventes, sorties et remises en banque du jour. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut calculer chaque jour l'écart de caisse du magasin à partir des ventes en espèces, des sorties notées et des remises en banque. Axion-IA.com met en place ce calcul avec les TPE et les PME ; vous cherchez ensuite l'explication.",
+  "definition": "Un écart de caisse du magasin est la différence, sur une journée, entre les espèces qui devraient rester après les sorties et celles remises à la banque.",
+  "intertitres": {
+    "gain": "Des totaux du jour comparés le lendemain",
+    "demonstration": "Trois journées, une différence de quarante euros",
+    "situation": "Une différence du mois impossible à expliquer",
+    "moyen": "Des ventes à la remise en banque",
+    "conditions": "Les totaux ne disent pas tout",
+    "validation": "Que faire après une différence signalée ?",
+    "questions": "Vos questions sur les totaux du jour"
+  },
+  "forme": "chiffres",
+  "role_ia": "L'IA rassemble les totaux du jour, calcule la différence entre espèces attendues et remise en banque, puis signale les journées à expliquer.",
+  "demonstration": {
+    "entree": [
+      "Totaux TTC du magasin, espèces seules, fond de caisse inchangé. 9 juin : ventes 640 €, sorties notées 20 €, banque 620 €.",
+      "10 juin : ventes 580 €, sorties notées 0 €, banque 540 €. 11 juin : ventes 710 €, sorties notées 50 €, banque 660 €.",
+      "Ticket retrouvé le 11 : fournitures payées 40 € le 10, non notées."
+    ],
+    "traitement": [
+      "Écart = ventes − sorties notées − remise en banque.",
+      "Toute journée dont l'écart n'est pas nul est signalée."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : totaux en espèces du magasin sur trois jours",
+      "colonnes": ["Jour", "Ventes", "Sorties notées", "Banque", "Écart"],
+      "lignes": [
+        ["9 juin", "640 €", "20 €", "620 €", "0 €"],
+        ["10 juin", "580 €", "0 €", "540 €", "40 €"],
+        ["11 juin", "710 €", "50 €", "660 €", "0 €"]
+      ]
+    },
+    "lecture": "Le 10 juin laisse 40 € sans trace. Le ticket de fournitures du même montant l'explique : la sortie n'avait pas été notée, et vous pouvez l'ajouter."
+  },
+  "prerequis": [
+    "Le total des ventes en espèces fourni chaque jour par la caisse.",
+    "Une note de chaque sortie d'espèces, avec son justificatif.",
+    "Le montant remis à la banque, saisi le jour même."
+  ],
+  "limites": [
+    "Une sortie jamais notée et sans ticket laisse une différence que le calcul ne peut expliquer.",
+    "Deux erreurs de sens contraire le même jour peuvent s'annuler et donner un résultat nul.",
+    "Le calcul porte sur les totaux du magasin entier, sans détail plus fin."
+  ],
+  "questions_longues": [
+    {
+      "question": "Que faire quand la différence du jour reste inexpliquée ?",
+      "reponse": "Quand la différence de caisse reste inexpliquée, notez-la telle quelle avec la date. Vérifiez la saisie de la remise, puis les tickets et les reçus de la journée. Ne forcez aucune explication : une différence isolée peut venir d'une simple erreur de rendu de monnaie."
+    },
+    {
+      "question": "Les paiements par carte entrent-ils dans le calcul de l'écart de caisse ?",
+      "reponse": "Les paiements par carte n'entrent pas dans le calcul de l'écart de caisse, qui porte sur les espèces. Ils peuvent faire l'objet d'une seconde comparaison avec les versements de la banque. Les dates diffèrent souvent, ce qui demande de rapprocher plusieurs jours à la fois."
+    },
+    {
+      "question": "L'IA modifie-t-elle la caisse du magasin ?",
+      "reponse": "Non, la caisse n'est pas modifiée : l'IA lit les totaux et les compare aux sorties et aux remises saisies. Les ventes enregistrées restent telles quelles. Si une saisie de sortie est fausse, vous la corrigez dans votre tableau, et le calcul se refait."
+    },
+    {
+      "question": "Comment noter les petites sorties d'espèces ?",
+      "reponse": "Notez chaque petite sortie d'espèces au moment où elle a lieu, avec le montant, le motif et le reçu. Un carnet près de la caisse ou une photo envoyée suffit souvent. Choisissez le moyen que l'équipe utilisera sans effort en plein service."
+    },
+    {
+      "question": "À quel moment regarder les totaux du jour ?",
+      "reponse": "Regardez les totaux du jour le lendemain matin, quand la remise est saisie et que les souvenirs restent frais. Retrouver un reçu d'hier est bien plus simple que de reconstituer un mois entier. La personne qui suit les totaux peut les lire avant l'ouverture."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois jours fictifs en espèces ; le 10 juin et ses 40 € sont mis en couleur.",
+    "legende": "Données fictives : une sortie non notée explique la différence.",
+    "lignes": [
+      ["9 juin", "0 €"],
+      ["10 juin", "40 €"],
+      ["11 juin", "0 €"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les écarts d'espèces du magasin vus dès le lendemain",
+    "resume_court": "Totaux du jour comparés : ventes en espèces, sorties notées et remise en banque, avec la différence affichée.",
+    "ce_que_ca_change": "Vous regardez une différence pendant que la journée reste en mémoire, quand un reçu ou une saisie peut encore être retrouvé.",
+    "ligne_des_comptes": "Chiffre d'affaires",
+    "situation_depart": "Chaque soir, vous comptez les espèces, vous payez parfois un petit achat en liquide, puis vous portez le reste à la banque. À la fin du mois, une différence apparaît et personne ne sait dire de quel jour elle vient.",
+    "moyen": "Le total des espèces vendues est lu dans la caisse. Les sorties notées et la remise en banque sont saisies le jour même. La différence est calculée pour tout le magasin, et chaque journée qui ne tombe pas juste ressort.",
+    "etapes": [
+      "Vous fixez la routine du soir",
+      "Le calcul est réglé avec vous",
+      "L'équipe saisit sorties et remise",
+      "Vous cherchez l'explication le lendemain"
+    ],
+    "validation_humaine": "Vous cherchez d'abord une saisie oubliée ou un reçu égaré, puis vous notez l'explication trouvée.",
+    "formation_associee": "Votre équipe apprend à compter, noter une sortie et expliquer une différence."
+  },
+  "a_verifier_droit": null
+}

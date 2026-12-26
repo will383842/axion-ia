@@ -9,9 +9,9 @@ export const MONS_EN_BAR_UL_COPY: VilleCopy = {
   pitchEn:
     "Mons-en-Barœul, dans le Nord, est une commune de la métropole européenne de Lille qui a réussi sa reconversion d'ancienne cité ouvrière en pôle tertiaire et résidentiel dynamique, aux portes immédiates de Lille. Son tissu mêle services aux entreprises, commerces, artisanat et professions libérales, dans l'orbite de l'un des plus grands bassins économiques du nord de l'Europe. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE puis les PME locales pour automatiser leurs processus avec un ROI mesurable.",
   directAnswerFr:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mons-en-Barœul (59, Nord). Nous accompagnons en priorité les TPE puis les PME de cette commune de la métropole lilloise : services aux entreprises, professions libérales, commerces, artisanat et ESN. Audit des processus, automatisation des devis et relances, agents conversationnels, formation des équipes sur site. Les ETI restent un public marginal pour nous. Tarifs publics, ROI documenté.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mons-en-Barœul (59, Nord). Nous accompagnons en priorité les TPE puis les PME de cette commune de la métropole lilloise : services aux entreprises, professions libérales, commerces, artisanat et ESN. Audit des processus, automatisation des devis et relances, agents conversationnels, formation des équipes sur site. Tarifs publics, ROI documenté.",
   directAnswerEn:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mons-en-Barœul (59, Nord). Nous accompagnons en priorité les TPE puis les PME de cette commune de la métropole lilloise : services aux entreprises, professions libérales, commerces, artisanat et ESN. Audit des processus, automatisation des devis et relances, agents conversationnels, formation des équipes sur site. Les ETI restent un public marginal pour nous. Tarifs publics, ROI documenté.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mons-en-Barœul (59, Nord). Nous accompagnons en priorité les TPE puis les PME de cette commune de la métropole lilloise : services aux entreprises, professions libérales, commerces, artisanat et ESN. Audit des processus, automatisation des devis et relances, agents conversationnels, formation des équipes sur site. Tarifs publics, ROI documenté.",
   seoHook: "tertiaire & services métropole Lille",
   ecosystemFr:
     "Mons-en-Barœul a transformé son ancien passé industriel et ses grands ensembles en un pôle tertiaire et résidentiel intégré à la métropole européenne de Lille, l'un des plus vastes bassins économiques du nord de l'Europe. La proximité immédiate de Lille, de son écosystème numérique EuraTechnologies et de ses sièges sociaux irrigue un tissu local de services aux entreprises, professions libérales, commerces et artisans. Ces TPE et PME, riches en tâches administratives répétitives, sont idéales pour l'automatisation IA.",
@@ -238,7 +238,7 @@ export const MONS_EN_BAR_UL_COPY: VilleCopy = {
     },
     {
       q: "Travaillez-vous avec les TPE et PME locales en priorité ?",
-      a: "Oui. Les TPE puis les PME sont notre public prioritaire à Mons-en-Barœul. Nous adaptons les formats aux petites structures de services et commerces. Les ETI restent un public marginal de notre activité.",
+      a: "Oui. Les TPE puis les PME sont notre public prioritaire à Mons-en-Barœul. Nous adaptons les formats aux petites structures de services et commerces.",
     },
     {
       q: "Quels services pour les commerces et artisans de Mons-en-Barœul ?",

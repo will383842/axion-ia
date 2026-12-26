@@ -26,7 +26,7 @@ import type { FamilleEmail2027 } from "./interrupteur";
 export const PREFIXE_FORMATEUR = "formateur-";
 
 export const FAMILLE_PAR_NOM: Readonly<Record<string, FamilleEmail2027>> = {
-  // transactionnel : 18 noms
+  // transactionnel : 19 noms
   "audit-confirmed": "transactionnel",
   "implementation-confirmed": "transactionnel",
   "contact-confirmed": "transactionnel",
@@ -39,13 +39,14 @@ export const FAMILLE_PAR_NOM: Readonly<Record<string, FamilleEmail2027>> = {
   "reclamation-reponse": "transactionnel",
   "quote-request-received": "transactionnel",
   "submission-reply": "transactionnel",
+  "email-manuel": "transactionnel",
   "ressources-magic-link": "transactionnel",
   "garde-client-temoin": "transactionnel",
   "garde-client-message": "transactionnel",
   "entreprise-demande-page-relance": "transactionnel",
   "avis-refuse": "transactionnel",
   "avis-publie": "transactionnel",
-  // rendez-vous : 13 noms
+  // rendez-vous : 15 noms
   "rappel-confirme": "rendez-vous",
   "appel-confirme": "rendez-vous",
   "appel-rappel-j1": "rendez-vous",
@@ -55,9 +56,12 @@ export const FAMILLE_PAR_NOM: Readonly<Record<string, FamilleEmail2027>> = {
   "rdv-salon-rappel-j1": "rendez-vous",
   "rencontre-invitation": "rendez-vous",
   "visio-email-suivi": "rendez-vous",
+  // Adressé aux clients, au sujet de leurs visioconférences.
+  "preavis-sous-traitants": "rendez-vous",
   "questionnaire-avant-audit": "rendez-vous",
   "questionnaire-relance-equipe": "rendez-vous",
-  // formation : 17 noms
+  "questionnaire-cadrage-recu": "rendez-vous",
+  // formation : 19 noms
   "qualiopi-convocation": "formation",
   "qualiopi-rappel-j7": "formation",
   "qualiopi-rappel-j1": "formation",
@@ -73,6 +77,8 @@ export const FAMILLE_PAR_NOM: Readonly<Record<string, FamilleEmail2027>> = {
   "qualiopi-emargement-lien": "formation",
   "qualiopi-presence-confirmation": "formation",
   "qualiopi-presence-entreprise": "formation",
+  "session-changement-stagiaire": "formation",
+  "session-changement-entreprise": "formation",
   "documents-nouvelle-version": "formation",
   "recueil-besoin": "formation",
   // facturation : 11 noms
@@ -173,7 +179,6 @@ export const FAMILLE_PAR_NOM: Readonly<Record<string, FamilleEmail2027>> = {
   "formateur-contresignature": "equipe",
   "formateur-contrat-travail": "equipe",
   "vivier-information": "equipe",
-  "preavis-sous-traitants": "equipe",
   // alertes : 7 noms
   "qualiopi-alerte-interne": "alertes",
   "candidature-commercial-recap": "alertes",

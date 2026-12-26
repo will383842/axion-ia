@@ -127,7 +127,7 @@ export default async function PilotageRecrutementPage({ params }: PageProps) {
   return (
     <AdminPageShell width="wide">
       <AdminPageHeader
-        title="Suivi des candidatures emploi"
+        title="Suivi des candidatures"
         description={`${bilan.total} candidature${bilan.total > 1 ? "s" : ""} au total · ${sommeil.dossiers.length} dossier${sommeil.dossiers.length > 1 ? "s" : ""} à rattraper`}
       />
 

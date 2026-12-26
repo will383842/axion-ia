@@ -1,0 +1,109 @@
+{
+  "id": "OR-06",
+  "requete_principale": "dépouiller une consultation d'adhérents",
+  "titre_question": "Comment dépouiller une consultation d'adhérents avec l'IA ?",
+  "meta_description": "Dépouiller une consultation d'adhérents avec l'IA : réponses réunies, commentaires classés par thèmes. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut aider à dépouiller une consultation d'adhérents en réunissant les réponses et en classant les commentaires par thèmes. Axion-IA.com met en place ce travail avec les petites fédérations et associations ; votre chargé d'études vérifie la synthèse, la direction décide de sa publication.",
+  "definition": "Dépouiller une consultation d'adhérents consiste à réunir leurs réponses, à compter les choix et à regrouper les commentaires libres pour faire ressortir les avis et les désaccords.",
+  "intertitres": {
+    "gain": "Présenter l'avis pendant qu'il compte encore",
+    "demonstration": "Vingt-quatre réponses fictives, trois thèmes",
+    "situation": "La synthèse arrivait après la décision",
+    "moyen": "Du questionnaire aux grands thèmes",
+    "conditions": "Ce que le comptage ne dit pas",
+    "validation": "Qui décide de publier ?",
+    "questions": "Vos questions sur la consultation"
+  },
+  "forme": "document",
+  "role_ia": "L'IA envoie le questionnaire validé, réunit les réponses, propose un thème par commentaire et prépare un projet de synthèse.",
+  "demonstration": {
+    "entree": [
+      "Fédération fictive : 38 membres consultés sur les livraisons en centre-ville, 24 réponses.",
+      "15 en ligne, 6 par e-mail, 3 courriers saisis.",
+      "Horaires gênants : 16 oui, 8 non.",
+      "21 commentaires libres et 3 réponses sans commentaire."
+    ],
+    "traitement": [
+      "Chaque réponse est comptée une fois.",
+      "Chaque commentaire reçoit un thème principal."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : thèmes des commentaires sur les livraisons",
+      "colonnes": ["Thème proposé", "Réponses", "Extrait fictif", "État"],
+      "lignes": [
+        ["Stationnement", "9", "« Aucune place pour décharger »", "À relire"],
+        ["Horaire du matin", "8", "« La fin arrive trop tôt »", "À relire"],
+        ["Détours", "4", "« Je contourne tout le centre »", "À relire"],
+        ["Sans commentaire", "3", "Aucun", "Compté"]
+      ]
+    },
+    "lecture": "Le stationnement revient dans neuf réponses. Seize membres sur vingt-quatre jugent les horaires gênants ; quatorze membres consultés n'ont pas répondu, et la synthèse doit le dire."
+  },
+  "prerequis": [
+    "Une liste des membres à consulter, avec une adresse à jour.",
+    "Des questions rédigées et validées avant tout envoi aux membres.",
+    "Un chargé d'études disponible pour relire avant la date utile."
+  ],
+  "limites": [
+    "Les membres qui ne répondent pas peuvent penser autrement : la synthèse ne parle pas pour eux.",
+    "Un commentaire ironique ou qui mêle plusieurs sujets peut être rangé dans le mauvais thème.",
+    "Une question orientée ou ambiguë produit des réponses fragiles que le résumé ne corrige pas."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment vérifier que les commentaires ne sont pas déformés ?",
+      "reponse": "Les commentaires se vérifient en ouvrant chaque thème et en relisant les réponses d'origine qui le composent. Le chargé d'études déplace celles qui sont mal rangées et reformule un titre trop fort. Les avis minoritaires ou contraires doivent rester visibles dans le projet de synthèse."
+    },
+    {
+      "question": "Que faire des réponses reçues par courrier ou par téléphone ?",
+      "reponse": "Les réponses par courrier sont numérisées ou saisies, et les réponses par téléphone sont notées par la personne qui appelle. Elles rejoignent les autres avec leur origine. Relisez les saisies, surtout l'écriture manuscrite, et évitez de compter deux fois un membre qui a répondu par deux voies."
+    },
+    {
+      "question": "Les réponses des membres peuvent-elles rester anonymes ?",
+      "reponse": "Les réponses peuvent être recueillies sans nom si vous le décidez avant l'envoi et si l'outil retenu le permet. Annoncez ce choix aux membres. Un détail dans un commentaire peut encore désigner son auteur : relisez les extraits avant toute diffusion et demandez conseil en cas de doute."
+    },
+    {
+      "question": "Comment relancer les membres qui n'ont pas répondu ?",
+      "reponse": "Les membres sans réponse peuvent recevoir un rappel préparé à partir de la liste d'envoi, si le questionnaire permet de les identifier. Vous validez le texte et la date avant son départ. Gardez un rappel court, avec la date limite de réponse et le sujet débattu."
+    },
+    {
+      "question": "Le résumé peut-il être publié tel quel ?",
+      "reponse": "Le résumé de la consultation proposé par l'IA n'est pas publié tel quel. Le chargé d'études le compare aux réponses, précise combien de membres ont répondu et retire les formules trop générales. La direction décide ensuite de ce qui est diffusé, à qui, et sous quelle forme."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois lignes du tableau fictif de consultation ; le thème du stationnement est mis en couleur.",
+    "legende": "Données fictives : un sujet ressort des commentaires.",
+    "lignes": [
+      ["Stationnement", "9 réponses"],
+      ["Matin", "8 réponses"],
+      ["Détours", "4 réponses"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "L'avis de vos adhérents réuni et résumé par thèmes",
+    "resume_court": "Les réponses au questionnaire sont réunies, les commentaires classés par thèmes et un projet de synthèse préparé pour relecture.",
+    "ce_que_ca_change": "Vous disposez d'un projet de synthèse à relire pendant que la position se discute, et les membres consultés peuvent voir ce que leurs réponses ont apporté à la position de la fédération.",
+    "situation_depart": "Pour préparer une position, la fédération demande l'avis de ses membres. Les réponses arrivent par courrier, e-mail et téléphone, une salariée les recopie une à une. La synthèse paraît souvent après la décision, quand la position ne peut plus changer.",
+    "moyen": "Le questionnaire part aux membres choisis. Les réponses sont réunies au même endroit, les choix comptés et les commentaires libres regroupés, chacun restant consultable dans son texte d'origine. Un projet de synthèse est ensuite préparé.",
+    "etapes": [
+      "Vous rédigez les questions avec la direction",
+      "Nous réglons l'envoi et le regroupement",
+      "Le chargé d'études relit la synthèse",
+      "La direction décide de la publication"
+    ],
+    "validation_humaine": "Le chargé d'études vérifie les thèmes ; la direction décide de publier.",
+    "formation_associee": "Votre équipe apprend à résumer des réponses sans les déformer."
+  },
+  "a_verifier_droit": null
+}

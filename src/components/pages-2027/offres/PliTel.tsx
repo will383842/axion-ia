@@ -17,7 +17,7 @@ export function PliTel({
 }) {
   return (
     <details className="tel-pli">
-      <summary>{libelle}</summary>
+      <summary className="min-h-11 content-center">{libelle}</summary>
       {children}
     </details>
   );

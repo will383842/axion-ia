@@ -12,7 +12,14 @@ import type { FichePublique, FormePoint } from "@/lib/equipe";
 import { couleurRoleOuvert } from "@/lib/equipe/role-ouvert";
 import { SIEGE, libelleSiege, positionSiege } from "@/lib/equipe/siege";
 import { MENTION_NOUVEL_ARRIVANT } from "@/lib/equipe/nouvel-arrivant";
-import { RAYON_COURONNE, type Amas, type DonneesCarte } from "../carte-donnees";
+import {
+  RAYON_MARQUE_PX,
+  RAYON_PLUS_PX,
+  RAYON_SIEGE_PX,
+  decalagesCouronne,
+  diametreCouronne,
+} from "@/components/carte-france/zoom-logique";
+import { type Amas, type DonneesCarte } from "../carte-donnees";
 import { libelleRoleAccorde } from "../libelle-role";
 import { Marque, ROLE_DE, Visage, type RoleCle } from "./roles";
 
@@ -115,6 +122,7 @@ export function PointSiege({
       className={`pt siege ${py > 55 ? "up" : "dn"} ${px > 45 ? "g" : "d"}`}
       data-role="all"
       data-siege=""
+      {...(miniFiches ? { "data-fiche": "" } : {})}
       data-x={pos.x}
       data-y={pos.y}
       style={{
@@ -231,7 +239,19 @@ export function Point({
   dansEncart,
   coteEncart = "d",
   idCarte,
+  horsCouronne = false,
+  ecart,
+  recul = 0,
 }: {
+  /** Décalage vers l'est (pixels à l'écran) d'une personne située à la ville du siège : cf. `reculDuSiege`. */
+  recul?: number;
+  /** Place dans la couronne de sa ville : décalage en pixels à l'écran (constant, quel que soit le zoom). */
+  ecart?: { x: number; y: number } | undefined;
+  /**
+   * Personne d'un groupe trop grand pour une couronne (le serveur montre « +N ») : son point est rendu mais
+   * invisible à la vue d'ensemble ; le zoom de la carte de référence le fait apparaître à sa vraie place.
+   */
+  horsCouronne?: boolean;
   coteEncart?: "g" | "d";
   f: FichePublique;
   amas: Amas;
@@ -264,6 +284,8 @@ export function Point({
       className={classe}
       data-role={f.roleOuvert ? "ouvert" : role}
       data-point={f.slug}
+      {...(miniFiches ? { "data-fiche": "" } : {})}
+      {...(horsCouronne ? { "data-hors-couronne": "" } : {})}
       style={
         dansEncart
           ? undefined
@@ -272,6 +294,10 @@ export function Point({
               top: pct(y, HAUTEUR_CARTE),
               ["--i" as string]: rang,
               ["--px" as string]: px.toFixed(2),
+              ...(ecart && (ecart.x || ecart.y)
+                ? { ["--ex" as string]: `${ecart.x}px`, ["--ey" as string]: `${ecart.y}px` }
+                : {}),
+              ...styleRecul(recul),
             }
       }
     >
@@ -299,7 +325,7 @@ export function Point({
           </label>
         </>
       ) : null}
-      {multi || dansEncart ? null : (
+      {dansEncart ? null : (
         <span className={`vl ${etiquette}`.trim()} aria-hidden="true">
           {lieu}
         </span>
@@ -310,6 +336,19 @@ export function Point({
     </div>
   );
 }
+
+/** Distance (unités du tracé) sous laquelle un groupe est « à la ville du siège ». */
+const MEME_VILLE = 12;
+
+/**
+ * Le siège n'est jamais recouvert : un groupe posé sur lui est décalé vers l'est, de `rayon` + la demi-cible du
+ * siège. Valable sans JavaScript ; l'îlot de zoom affine ensuite pour toutes les tailles d'écran (`ecarter`).
+ */
+export function reculDuSiege(centre: { x: number; y: number }, rayon: number): number {
+  const s = positionSiege();
+  return s && Math.hypot(s.x - centre.x, s.y - centre.y) < MEME_VILLE ? rayon + RAYON_SIEGE_PX : 0;
+}
+const styleRecul = (recul: number) => (recul ? { ["--dx" as string]: `${recul}px` } : {});
 
 /**
  * Les points de la métropole (couronnes de groupes, points isolés, « +N » au-delà de la couronne) et le siège.
@@ -323,6 +362,7 @@ export function PointsMetropole({
   rangDe,
   siege,
   fichesSiege,
+  pageListes = "",
 }: {
   donnees: DonneesCarte;
   idCarte: string;
@@ -333,14 +373,17 @@ export function PointsMetropole({
   siege: boolean;
   /** Fiches parmi lesquelles trouver celle du responsable du siège (photo, accord). */
   fichesSiege: ReadonlyArray<FichePublique>;
+  /** Page qui porte la liste par ville ; absente : la page courante (ancre locale). */
+  pageListes?: string | undefined;
 }) {
   const metropole = d.amas.filter((a) => a.outreMer === null);
   const dejaPersonne = d.amas.some((a) =>
     a.personnes.some((p) => p.slug === SIEGE.responsable.slug),
   );
+  const avecSiege = siege && !dejaPersonne;
   return (
     <>
-      {siege && !dejaPersonne ? (
+      {avecSiege ? (
         <PointSiege
           href={hrefFiche(SIEGE.responsable.slug)}
           idCarte={idCarte}
@@ -353,65 +396,117 @@ export function PointsMetropole({
         const cx = pct(a.centre.x, LARGEUR_CARTE);
         const cy = pct(a.centre.y, HAUTEUR_CARTE);
         if (a.decalages === null) {
-          // Au-delà de la couronne : un seul point « +N » vers la liste.
+          // Au-delà de la couronne : un seul point « +N » vers la liste. Les points des personnes sont rendus
+          // aussi, invisibles à la vue d'ensemble : le zoom les fait apparaître, chacun à sa place.
+          const recul = avecSiege ? reculDuSiege(a.centre, RAYON_PLUS_PX) : 0;
           return (
-            <div key={a.ancre} className="pt g" data-role="all" style={{ left: cx, top: cy }}>
-              <a
-                className="dot souris"
-                href={`#${a.ancre}`}
-                aria-label={`${a.personnes.length} collaborateurs à ${a.libelle} : voir la liste`}
+            <span
+              key={a.ancre}
+              style={{ display: "contents" }}
+              data-amas=""
+              data-x={a.centre.x}
+              data-y={a.centre.y}
+              data-rayon={RAYON_PLUS_PX}
+            >
+              <span
+                className="lyl"
+                aria-hidden="true"
+                style={{
+                  left: cx,
+                  top: cy,
+                  ["--dc" as string]: `${RAYON_PLUS_PX}px`,
+                  ...styleRecul(recul),
+                }}
               >
-                <span className="plus" aria-hidden="true">{`+${a.personnes.length}`}</span>
-              </a>
-            </div>
+                <span className="vl">{a.libelle}</span>
+              </span>
+              <div
+                className="pt g"
+                data-role="all"
+                style={{ left: cx, top: cy, ...styleRecul(recul) }}
+              >
+                <a
+                  className="dot souris"
+                  href={`${pageListes}#${a.ancre}`}
+                  aria-label={`${a.personnes.length} collaborateurs à ${a.libelle} : voir la liste`}
+                >
+                  <span className="plus" aria-hidden="true">{`+${a.personnes.length}`}</span>
+                </a>
+              </div>
+              {a.personnes.map((f) => (
+                <Point
+                  key={f.slug}
+                  f={f}
+                  amas={a}
+                  x={a.centre.x}
+                  y={a.centre.y}
+                  rang={rangDe.get(f.slug) ?? 0}
+                  multi
+                  href={hrefFiche}
+                  miniFiches={miniFiches}
+                  dansEncart={false}
+                  idCarte={idCarte}
+                  horsCouronne
+                />
+              ))}
+            </span>
           );
         }
+        // Couronne d'un groupe : cercle de rayon CONSTANT à l'écran (pixels), le même à la vue d'ensemble et en
+        // zoom ; deux voisines gardent chacune une cible utile de plus de 24 px.
+        const ecarts = multi ? decalagesCouronne(a.personnes.length) : [];
+        const diametre = diametreCouronne(a.personnes.length);
+        const rayon = multi ? diametre / 2 : RAYON_MARQUE_PX;
+        const recul = avecSiege ? reculDuSiege(a.centre, rayon) : 0;
         return (
-          <span key={a.ancre} style={{ display: "contents" }}>
+          <span
+            key={a.ancre}
+            style={{ display: "contents" }}
+            data-amas=""
+            data-x={a.centre.x}
+            data-y={a.centre.y}
+            data-rayon={rayon}
+          >
             {multi ? (
               <>
                 <span
                   className="couronne"
                   aria-hidden="true"
-                  style={{
-                    left: cx,
-                    top: cy,
-                    width: pct(2 * (RAYON_COURONNE + 18), LARGEUR_CARTE),
-                  }}
+                  style={{ left: cx, top: cy, width: diametre, ...styleRecul(recul) }}
                 >
                   <b>{a.personnes.length}</b>
                 </span>
-                <span className="lyl" aria-hidden="true" style={{ left: cx, top: cy }}>
+                <span
+                  className="lyl"
+                  aria-hidden="true"
+                  style={{
+                    left: cx,
+                    top: cy,
+                    ["--dc" as string]: `${rayon}px`,
+                    ...styleRecul(recul),
+                  }}
+                >
                   <span className="vl">{a.libelle}</span>
                 </span>
-                <a
-                  className="bulle2"
-                  href={`#${a.ancre}`}
-                  aria-label={`${a.libelle}, ${a.personnes.length} collaborateurs : voir la liste de ${a.libelle}`}
-                  style={{ left: cx, top: cy }}
-                >
-                  {a.personnes.length}
-                </a>
               </>
             ) : null}
-            {a.personnes.map((f, i) => {
-              const dec = a.decalages?.[i] ?? { x: 0, y: 0 };
-              return (
-                <Point
-                  key={f.slug}
-                  f={f}
-                  amas={a}
-                  x={a.centre.x + dec.x}
-                  y={a.centre.y + dec.y}
-                  rang={rangDe.get(f.slug) ?? 0}
-                  multi={multi}
-                  href={hrefFiche}
-                  miniFiches={miniFiches}
-                  dansEncart={false}
-                  idCarte={idCarte}
-                />
-              );
-            })}
+            {a.personnes.map((f, i) => (
+              <Point
+                key={f.slug}
+                f={f}
+                amas={a}
+                x={a.centre.x}
+                y={a.centre.y}
+                rang={rangDe.get(f.slug) ?? 0}
+                multi={multi}
+                href={hrefFiche}
+                miniFiches={miniFiches}
+                dansEncart={false}
+                idCarte={idCarte}
+                ecart={ecarts[i]}
+                recul={recul}
+              />
+            ))}
           </span>
         );
       })}

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const MERVILLE_31_COPY: VilleCopy = {
   pitchFr:
-    "Merville (31, Haute-Garonne), commune périurbaine du nord-ouest de Toulouse entre Grenade et Aussonne, combine plaine céréalière et proximité immédiate du pôle aéronautique de Blagnac. Son tissu mêle TPE artisans, exploitations agricoles céréalières, PME de services et sous-traitants aéro, commerces de bourg et professions libérales. Axion-IA.com accompagne en priorité ces TPE puis les PME, les ETI restant marginales.",
+    "Merville (31, Haute-Garonne), commune périurbaine du nord-ouest de Toulouse entre Grenade et Aussonne, combine plaine céréalière et proximité immédiate du pôle aéronautique de Blagnac. Son tissu mêle TPE artisans, exploitations agricoles céréalières, PME de services et sous-traitants aéro, commerces de bourg et professions libérales. Axion-IA.com accompagne en priorité ces TPE puis les PME.",
   pitchEn:
-    "Merville (31, Haute-Garonne), commune périurbaine du nord-ouest de Toulouse entre Grenade et Aussonne, combine plaine céréalière et proximité immédiate du pôle aéronautique de Blagnac. Son tissu mêle TPE artisans, exploitations agricoles céréalières, PME de services et sous-traitants aéro, commerces de bourg et professions libérales. Axion-IA.com accompagne en priorité ces TPE puis les PME, les ETI restant marginales.",
+    "Merville (31, Haute-Garonne), commune périurbaine du nord-ouest de Toulouse entre Grenade et Aussonne, combine plaine céréalière et proximité immédiate du pôle aéronautique de Blagnac. Son tissu mêle TPE artisans, exploitations agricoles céréalières, PME de services et sous-traitants aéro, commerces de bourg et professions libérales. Axion-IA.com accompagne en priorité ces TPE puis les PME.",
   directAnswerFr:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Merville (31) et dans le nord-ouest de la Haute-Garonne. Nous accompagnons en priorité les TPE artisans et exploitants céréaliers, puis les PME de services et sous-traitants aéronautiques du bassin de Blagnac, et plus marginalement les ETI. Nous définissons un cas d'usage IA concret — planning, traçabilité, devis, relation client — avant tout déploiement. Axion IA intervient partout en France, dans vos locaux.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Merville (31) et dans le nord-ouest de la Haute-Garonne. Nous accompagnons en priorité les TPE artisans et exploitants céréaliers, puis les PME de services et sous-traitants aéronautiques du bassin de Blagnac. Nous définissons un cas d'usage IA concret — planning, traçabilité, devis, relation client — avant tout déploiement. Axion IA intervient partout en France, dans vos locaux.",
   directAnswerEn:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Merville (31) et dans le nord-ouest de la Haute-Garonne. Nous accompagnons en priorité les TPE artisans et exploitants céréaliers, puis les PME de services et sous-traitants aéronautiques du bassin de Blagnac, et plus marginalement les ETI. Nous définissons un cas d'usage IA concret — planning, traçabilité, devis, relation client — avant tout déploiement. Axion IA intervient partout en France, dans vos locaux.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Merville (31) et dans le nord-ouest de la Haute-Garonne. Nous accompagnons en priorité les TPE artisans et exploitants céréaliers, puis les PME de services et sous-traitants aéronautiques du bassin de Blagnac. Nous définissons un cas d'usage IA concret — planning, traçabilité, devis, relation client — avant tout déploiement. Axion IA intervient partout en France, dans vos locaux.",
   seoHook: "céréales & sous-traitance aéro",
   ecosystemFr:
     "Merville est une commune périurbaine du nord-ouest de Toulouse, dans la plaine de la Save entre Grenade et Aussonne, à proximité immédiate de l'aéroport et du pôle aéronautique de Blagnac. Économie mixte : exploitations céréalières, TPE artisans et BTP, PME de services et sous-traitants aéro, commerces de bourg, professions libérales et santé.",
@@ -57,7 +57,7 @@ export const MERVILLE_31_COPY: VilleCopy = {
     },
     {
       q: "Quels secteurs accompagnez-vous en priorité à Merville ?",
-      a: "Nous accompagnons d'abord les TPE artisans et exploitants céréaliers, puis les PME de services et sous-traitants aéronautiques du bassin de Blagnac. Commerces et professions libérales sont aussi couverts ; les ETI restent marginales ici.",
+      a: "Nous accompagnons d'abord les TPE artisans et exploitants céréaliers, puis les PME de services et sous-traitants aéronautiques du bassin de Blagnac. Commerces et professions libérales sont aussi couverts.",
     },
     {
       q: "L'IA peut-elle aider un exploitant agricole à Merville ?",

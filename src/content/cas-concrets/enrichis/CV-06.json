@@ -1,0 +1,108 @@
+{
+  "id": "CV-06",
+  "requete_principale": "répondre aux clients étrangers",
+  "titre_question": "Comment répondre aux clients étrangers avec l'IA ?",
+  "meta_description": "Répondre aux clients étrangers avec l'IA : message lu en français, réponse préparée dans leur langue. Exemple sur données fictives, limites comprises.",
+  "reponse_directe": "L'IA peut vous aider à répondre aux clients étrangers : leur message s'affiche en français et une réponse est préparée dans leur langue. Axion-IA.com met en place cet outil avec les TPE et les PME ; vous relisez et validez avant l'envoi.",
+  "definition": "Répondre aux clients étrangers consiste à comprendre leur message, puis à leur donner dans leur langue des informations exactes sur les disponibilités, les prix et les conditions.",
+  "intertitres": {
+    "gain": "Ne plus laisser dormir un message étranger",
+    "demonstration": "Une demande fictive, trois réponses préparées",
+    "situation": "Le samedi soir sans réponse",
+    "moyen": "Du message reçu à la réponse validée",
+    "conditions": "Quand la traduction ne suffit pas",
+    "validation": "Qui relit avant le départ ?",
+    "questions": "Vos questions sur les réponses traduites"
+  },
+  "forme": "echange",
+  "role_ia": "L'IA traduit le message en français, rédige la réponse dans la langue du client et l'envoie après votre validation.",
+  "demonstration": {
+    "entree": [
+      "E-mail en anglais : chambre pour deux libre du 6 au 12 juillet ? Prix ? Petit-déjeuner ? Arrivée vers 22 h ?",
+      "Planning : chambre pour deux libre ces six nuits.",
+      "Tarifs : 95 € TTC la nuit ; petit-déjeuner 12 € TTC par personne et par jour."
+    ],
+    "traitement": [
+      "Chaque question reçoit sa réponse, tirée de vos informations.",
+      "Information absente : ligne à compléter."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : réponse préparée pour un couple en juillet",
+      "colonnes": ["Question", "Réponse, en français", "État"],
+      "lignes": [
+        ["Chambre libre ?", "Oui, du 6 au 12 juillet", "À relire"],
+        ["Prix du séjour ?", "570 € TTC les six nuits", "À relire"],
+        ["Petit-déjeuner ?", "En plus : 12 € TTC par personne et par jour", "À relire"],
+        ["Arrivée à 22 h ?", "Horaire à confirmer", "À compléter"]
+      ]
+    },
+    "lecture": "Trois réponses sont à relire et l'arrivée tardive reste à compléter. Vous ajoutez votre réponse sur l'horaire, vérifiez les prix, puis validez l'envoi en anglais."
+  },
+  "prerequis": [
+    "Des tarifs et des conditions de vente écrits et à jour.",
+    "Des disponibilités consultables, ou saisies par vous avant la réponse.",
+    "Une personne désignée pour relire, y compris le week-end."
+  ],
+  "limites": [
+    "Sans personne pour valider le samedi soir, la réponse attend aussi longtemps qu'auparavant.",
+    "Une tournure familière, un nom propre ou une faute du client peuvent fausser la traduction.",
+    "Un tarif ou un planning périmé donne une réponse fausse, même si le texte est bien traduit."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment valider une réponse dans une langue inconnue ?",
+      "reponse": "Une réponse dans une langue que vous ne lisez pas se valide à partir de sa version française, affichée à côté. Contrôlez les dates, les prix et les conditions. Pour un engagement sensible ou une réclamation, faites relire le texte par une personne qui connaît la langue."
+    },
+    {
+      "question": "L'IA peut-elle reprendre mes tarifs sans que je les vérifie ?",
+      "reponse": "L'IA reprend les tarifs que vous lui fournissez, mais leur vérification reste nécessaire avant chaque envoi. Une saison, une offre ou un supplément peuvent manquer dans la liste. Comparez le montant proposé à votre grille en vigueur, puis corrigez la source pour les demandes suivantes."
+    },
+    {
+      "question": "Que se passe-t-il quand le client écrit dans une autre langue ?",
+      "reponse": "Un message dans une autre langue est traité de la même façon si l'outil retenu la prend en charge, ce qui se vérifie au départ avec vos clientèles habituelles. En cas de doute sur la langue ou le sens, la réponse attend et une personne l'examine."
+    },
+    {
+      "question": "Les messages reçus par téléphone sont-ils traités ?",
+      "reponse": "Les appels téléphoniques ne sont pas traités : la mise en place porte sur les messages écrits reçus par e-mail ou par votre site. Après un appel, vous pouvez noter la demande et préparer un message écrit de confirmation, que vous relisez avant de l'envoyer."
+    },
+    {
+      "question": "Faut-il préparer des réponses types à l'avance ?",
+      "reponse": "Des réponses types ne sont pas indispensables pour commencer, mais elles aident pour les questions fréquentes : parking, animaux, horaires d'arrivée. Écrivez-les en français avec vos conditions exactes. Elles servent de base, puis chaque réponse reste adaptée à la demande et relue."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Réponse fictive à un client étranger : dates, prix, puis l'arrivée de 22 h mise en couleur.",
+    "legende": "Données fictives : l'horaire d'arrivée reste à compléter.",
+    "lignes": [
+      ["Dates", "À relire"],
+      ["Prix", "570 € TTC"],
+      ["Arrivée 22 h", "À compléter"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les messages des clients étrangers lus en français",
+    "resume_court": "Le message du client s'affiche en français et une réponse dans sa langue est prête à relire et à valider.",
+    "ce_que_ca_change": "Vous comprenez la demande dès que vous l'ouvrez et vous relisez une réponse déjà rédigée, au lieu de la laisser de côté faute d'oser écrire au client dans une autre langue.",
+    "situation_depart": "Samedi soir, un couple de Néerlandais demande par e-mail, en anglais, si la chambre est libre pour six nuits en juillet. Personne à la réception n'ose répondre. Le message attend lundi. Le couple a réservé entre-temps dans le village voisin.",
+    "moyen": "Le message reçu par e-mail ou par le site s'affiche en français à côté de l'original. La réponse reprend vos tarifs et conditions, avec sa version française à côté, pour que vous puissiez la relire avant tout départ.",
+    "etapes": [
+      "Vous fournissez tarifs, conditions et disponibilités",
+      "Nous relions la messagerie et le site",
+      "Vous relisez la version française",
+      "Vous validez, puis la réponse part"
+    ],
+    "validation_humaine": "Vous relisez chaque réponse, complétez ce qui manque et validez l'envoi.",
+    "formation_associee": "Votre équipe apprend à relire une réponse traduite avant envoi."
+  },
+  "a_verifier_droit": null
+}

@@ -9,6 +9,7 @@ import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 
+import { MENTION_LOGO_DROITS_RESERVES } from "@/content/galerie/classement";
 import { REFONTE } from "@/lib/refonte/pages";
 import { sansCommentaires, trouverInterdits } from "./outils/garde-valeurs";
 import { lienResolu } from "./outils/liens";
@@ -100,12 +101,12 @@ describe("garde des valeurs interdites et liens", () => {
 describe("rendu serveur : hub", () => {
   it("hub nu : un h1, En bref, FAQ visible = FAQPage, licence, offres, un seul appel", async () => {
     const { CorpsGalerie2027 } = await import(`@/app/[locale]/galerie/_v2027/Corps`);
-    const { BREF_GALERIE_2027, FAQ_GALERIE_2027 } = await import(
+    const { BREF_GALERIE_2027, FAQ_GALERIE_2027, H1_GALERIE_2027 } = await import(
       `@/app/[locale]/galerie/_v2027/contenu-2027`
     );
     const html = renderToStaticMarkup(
       <CorpsGalerie2027
-        h1={{ avant: "Banque d’images sur l’IA : ", accent: "libres de droits" }}
+        h1={H1_GALERIE_2027}
         bref={BREF_GALERIE_2027}
         nbImages={3}
         fil={[
@@ -130,9 +131,10 @@ describe("rendu serveur : hub", () => {
         maj={new Date("2026-12-10T09:00:00Z")}
       />,
     );
-    expect(h1(html)).toEqual(["Banque d’images sur l’IA : libres de droits"]);
+    expect(h1(html)).toEqual(["Banque d’images sur l’IA, CC BY 4.0 sauf images réservées"]);
     expect(html).toContain('data-refonte="2027"');
     expect(html).toContain("galerie-guides-stack.css");
+    expect(html).toContain("galerie-repli.css");
     expect(html).toContain("data-en-bref");
     expect((html.match(/"@type":"BreadcrumbList"/g) ?? []).length).toBe(1);
     expect((html.match(/"@type":"FAQPage"/g) ?? []).length).toBe(1);
@@ -174,6 +176,31 @@ describe("rendu serveur : hub", () => {
     expect(html).not.toContain('"@type":"FAQPage"');
     expect(html).toContain('aria-current="page"');
   });
+  it("rubrique des logos : jamais « CC BY », ni pastille, ni gestes de la licence libre", async () => {
+    const { CorpsGalerie2027 } = await import(`@/app/[locale]/galerie/_v2027/Corps`);
+    const html = renderToStaticMarkup(
+      <CorpsGalerie2027
+        h1="Le logo Axion-IA.com, prêt à télécharger"
+        bref="Des logos."
+        nbImages={1}
+        mention={MENTION_LOGO_DROITS_RESERVES}
+        fil={[
+          { nom: "Accueil", href: "/" },
+          { nom: "Banque d’images", href: "/galerie" },
+          { nom: "Logo", href: "/galerie?module=logo" },
+        ]}
+        rubriques={[{ nom: "Logo", href: "/fr/galerie?module=logo", courant: true }]}
+        images={[IMAGE(1, "logo")]}
+        faq={null}
+        offres={[]}
+        graphe={GRAPHE}
+      />,
+    );
+    expect(html).toContain(MENTION_LOGO_DROITS_RESERVES);
+    expect(html).toContain("Tous droits réservés · presse et citation");
+    expect(html).not.toMatch(/CC[ -]BY|libres? de droits|creativecommons/i);
+    expect(html).not.toContain("Licence : ce que vous");
+  });
 });
 
 describe("rendu serveur : fiche", () => {
@@ -191,7 +218,6 @@ describe("rendu serveur : fiche", () => {
         src="https://axion-ia.com/images/atelier.webp?v=h1"
         srcSet="/a.webp 640w"
         sizes="100vw"
-        avifPath={null}
         largeur={1200}
         hauteur={675}
         logo={false}
@@ -250,13 +276,12 @@ describe("rendu serveur : fiche", () => {
         src="/l.webp"
         srcSet={undefined}
         sizes={undefined}
-        avifPath={null}
         largeur={100}
         hauteur={100}
         logo
         reservee={false}
-        credit="Logo Axion IA : tous droits réservés."
-        attribution="Logo Axion IA : tous droits réservés."
+        credit="Logo Axion-IA.com : tous droits réservés, usage de presse et de citation autorisé."
+        attribution="Logo Axion-IA.com : tous droits réservés, usage de presse et de citation autorisé."
         licence="Tous droits réservés"
         telechargerJpeg="/j"
         telechargerWebp="/w"
@@ -288,20 +313,39 @@ describe("textes existants repris par la version 2027", () => {
   });
 });
 
-describe("feuille de la famille", () => {
-  const css = lire("public/refonte/pages/galerie-guides-stack.css").replace(
-    /\/\*[\s\S]*?\*\//g,
-    "",
-  );
-  it("aucun hex ni rgba, toutes les règles sous .p27", () => {
-    expect(css).not.toMatch(/#[0-9a-fA-F]{3,8}\b|rgba?\(/);
-    const hors = [...css.matchAll(/([^{}@]+)\{/g)]
-      .map((m) => (m[1] ?? "").trim())
-      .filter((s) => s && !/^(?:from|to|\d+%|media\b.*)$/.test(s))
-      .map((s) => s.replace(/\([^)]*\)/g, "()"))
-      .flatMap((s) => s.split(","))
-      .map((s) => s.trim())
-      .filter((s) => s && !s.startsWith(".p27"));
-    expect(hors).toEqual([]);
-  });
-});
+describe.each(["galerie-guides-stack", "galerie-repli", "galerie-fiche", "galerie-fiche-vue"])(
+  "feuille %s",
+  (feuille) => {
+    const css = lire(`public/refonte/pages/${feuille}.css`).replace(/\/\*[\s\S]*?\*\//g, "");
+    it("aucun hex ni rgba, toutes les règles sous .p27", () => {
+      expect(css).not.toMatch(/#[0-9a-fA-F]{3,8}\b|rgba?\(/);
+      // Seule exception : figer la page pendant que la vue agrandie, qui n'existe que sur ces pages, est ouverte.
+      const sansVueOuverte = css.replace(
+        /(?:^|\s)(?::root|body):has\(\.gf-vue:popover-open\)/g,
+        " .p27",
+      );
+      // Autre exception : réserver la place du bandeau cookies au défilement, sur les seules fiches d'image.
+      const sansBandeau = sansVueOuverte.replace(
+        /:root:has\(\.gf-page\):has\(\[data-cookies-2027\]:not\(\[hidden\]\)\)/g,
+        ".p27",
+      );
+      const sansPerso = sansBandeau.replace(
+        /:root:has\(\.gf-page\):has\(#cookie-consent-perso\)/g,
+        ".p27",
+      );
+      // Police de repli : son nom n'appartient qu'à ces pages, elle ne change donc rien ailleurs.
+      const sansRepli = sansPerso.replace(
+        /@font-face \{\s*font-family: "(?:Manrope Fiche Repli|Manrope Repli Galerie|Fraunces Repli Galerie)";[^}]*\}/g,
+        "",
+      );
+      const hors = [...sansRepli.matchAll(/([^{}@]+)\{/g)]
+        .map((m) => (m[1] ?? "").trim())
+        .filter((s) => s && !/^(?:from|to|\d+%|(?:media|supports|container fiche)\b.*)$/.test(s))
+        .map((s) => s.replace(/\([^)]*\)/g, "()"))
+        .flatMap((s) => s.split(","))
+        .map((s) => s.trim())
+        .filter((s) => s && !s.startsWith(".p27"));
+      expect(hors).toEqual([]);
+    });
+  },
+);

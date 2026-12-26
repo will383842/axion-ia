@@ -248,7 +248,7 @@ export const REZE_COPY: VilleCopy = {
     },
     {
       q: "Travaillez-vous avec les TPE de Rezé ou uniquement les PME ?",
-      a: "Axion-IA.com cible prioritairement les TPE (1-9 salariés), puis les PME (10-249 salariés) de Rezé et Nantes Métropole. Les ETI restent l'exception. Notre forfait {{price:intervention-4h|flat}} est calibré pour artisans, commerçants et petites structures de services.",
+      a: "Axion-IA.com cible prioritairement les TPE (1-9 salariés), puis les PME (10-249 salariés) de Rezé et Nantes Métropole. Notre forfait {{price:intervention-4h|flat}} est calibré pour artisans, commerçants et petites structures de services.",
     },
   ],
 };

@@ -56,7 +56,9 @@ export async function lancerRecueilAction(
         data: {
           message: r.envoye
             ? "Questionnaire envoyé à l'entreprise."
-            : "Questionnaire créé, mais l'e-mail n'est pas parti : il sera renvoyé au prochain passage.",
+            : r.essaiBloque
+              ? "Session d'essai : l'adresse n'est pas dans la liste des adresses d'essai, l'e-mail ne partira pas."
+              : "Questionnaire créé, mais l'e-mail n'est pas parti : il sera renvoyé au prochain passage.",
         },
       };
   }

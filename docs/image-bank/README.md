@@ -28,6 +28,29 @@ audits, implementations).
 
 **2 sub-sitemaps** Image Sitemap 1.1 : `/sitemaps/images-{fr,en}.xml`.
 
+## Texte gravé dans les images (« Ce que dit l'image »)
+
+`src/content/galerie/textes-des-images.json` : une entrée par slug public, lue à l'œil sur
+l'image, une ligne par bloc de sens. Affichée par la page `/galerie/[slug]`
+(`src/server/image-bank/texte-image.ts`), avant le champ `embeddedText` de la base ; rien n'est écrit
+en base. Ajouter une image à texte = ajouter une entrée (slugs triés).
+
+- Mot pour mot, mais le texte sert à lire : fautes gravées corrigées, nombres au format français,
+  « Axion-IA.com » entier, capitales de mise en page en casse de phrase.
+- Phrase coupée au bord ou en partie illisible : omise en entier, jamais de « … » de trou.
+- Ni marque de tiers présentée comme cliente ou partenaire, ni ancien slogan, ni graduations d'axes.
+- `langue: "en"` si tout le texte est en anglais.
+- `promesse: true` si le visuel annonce un résultat, un chiffre, un prix ou un délai (données d'écran
+  de démonstration comprises) : ni bloc, ni propriété `text` dans les données structurées.
+- Jamais de ligne avec « ETI », « garanti », « offert », « zéro risque », « 100 % gain », « diagnostic
+  complet », « certifié », « Qualiopi », « 4 pays » ou « international » : la ligne est omise.
+- Le texte de la base (`embeddedText`), non relu, est écarté dès qu'il porte un nombre (hors année)
+  ou un mot de promesse.
+- Si la description dit déjà tout, la page n'affiche pas le bloc.
+- Pas d'entrée pour une image sans texte ou qui ne porte que le nom de la marque.
+
+`docs/image-bank/transcriptions.json` reste la source du script d'écriture en base.
+
 ## Quick start
 
 ```bash
@@ -116,6 +139,25 @@ public /galerie/[slug]/telecharger
 - `pnpm verify:all` (inclut image-bank:isolation-check)
 - `pnpm lhci` (lighthouserc.json + URLs `/galerie` ajoutées Sprint 6)
 - `pnpm bundle:check` (size-limit galerie ≤ 75 KB gz/route)
+
+## Contrôle en ligne et indexation
+
+```bash
+# Lecture seule : l'accueil de la galerie, ses vues, chaque fiche et son image.
+node scripts/image-bank/controle-en-ligne.mjs
+# Chaque adresse de tous les plans du site (plus long).
+node scripts/image-bank/controle-en-ligne.mjs --portee=tout
+# IndexNow des pages d'image : essai à blanc, affiche la liste et n'envoie rien.
+SKIP_ENV_VALIDATION=true pnpm exec tsx scripts/image-bank/indexnow-images.ts
+```
+
+- Le contrôle rend 0 (tout passe), 1 (au moins un défaut) ou 2 (le script a échoué). Il vérifie
+  statut, h1, canonique, noindex, données structurées, fichier de l'image et accès des robots d'IA.
+- « À VÉRIFIER » : un robot d'IA est refusé alors que `robots.txt` l'autorise. Le script ne fait
+  que porter son nom ; le pare-feu peut refuser cette copie et laisser passer le vrai robot.
+- L'envoi IndexNow est éteint. Il demande à la fois `--envoyer`, `INDEXNOW_IMAGES_ENABLED=true`,
+  `INDEXNOW_KEY` et le fichier d'état du cron (`INDEXNOW_ETAT_FICHIER`). Aucun workflow ne le lance :
+  le cron quotidien signale déjà les pages d'image modifiées.
 
 ## Env vars
 

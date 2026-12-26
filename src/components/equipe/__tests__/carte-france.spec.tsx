@@ -201,11 +201,11 @@ describe("CarteFrance (rendu HTML)", () => {
     expect(c.querySelectorAll("svg a")).toHaveLength(1);
   });
   it("encart d'outre-mer seulement s'il y a une personne", () => {
-    expect(rendu().querySelector("svg rect")).toBeNull();
+    expect(rendu().querySelector("svg rect:not([data-trame])")).toBeNull();
     const c = render(
       <CarteFrance fiches={[fiche({ slug: "r", ville: "Saint-Denis", departement: "974" })]} />,
     ).container;
-    expect(c.querySelector("svg rect")).not.toBeNull();
+    expect(c.querySelector("svg rect:not([data-trame])")).not.toBeNull();
     expect(c.querySelector("div#equipe-region-la-reunion")).not.toBeNull();
   });
   it("aucun point : rien n'est rendu", () => {

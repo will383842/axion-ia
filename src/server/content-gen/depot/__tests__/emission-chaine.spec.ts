@@ -74,8 +74,9 @@ beforeEach(() => {
   m.prisma.$transaction.mockImplementation(async (arg: unknown) =>
     typeof arg === "function"
       ? (arg as (tx: unknown) => Promise<unknown>)({
-          contentGenJob: { create: m.txCreateJob },
-          reviewQueue: { create: m.txCreateReview },
+          $queryRaw: vi.fn(async () => []),
+          contentGenJob: { ...m.prisma.contentGenJob, create: m.txCreateJob },
+          reviewQueue: { ...m.prisma.reviewQueue, create: m.txCreateReview },
         })
       : arg,
   );

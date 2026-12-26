@@ -42,11 +42,13 @@ import { formulesActives } from "@/server/qualiopi/devis/interrupteur-formules";
 import {
   emailDevisEnAttente,
   GABARIT_DEVIS_ENVOI,
+  GABARIT_RELANCE_DEVIS_CLIENT,
 } from "@/server/qualiopi/devis/email-devis-en-attente";
 import {
   SELECT_SIGNATURES_PIECE,
   signatureClientDuDevis,
 } from "@/server/qualiopi/devis/signature-client-du-devis";
+import { peutOuvrirPiecePdf } from "@/server/qualiopi/documents/acces-piece";
 import { preparerEnvoiFactureEmail } from "@/server/qualiopi/financements/facture-envoi-email";
 
 const eur = (cents: number): string =>
@@ -55,6 +57,8 @@ const dateFr = (d: Date): string => d.toLocaleDateString("fr-FR");
 
 const MSG_RENVOI_DEJA_GARE =
   "Un e-mail de ce devis attend dans « E-mails à valider » ou est en cours d'envoi. S'il est encore à valider, approuvez-le ou refusez-le ; s'il est en cours d'envoi, patientez quelques minutes puis rechargez la page ; si rien ne change au bout d'une heure, voyez la page « E-mails envoyés » de la console. Rien n'a été renvoyé.";
+const MSG_RENVOI_RELANCE_EN_ATTENTE =
+  "Une relance de ce devis attend dans « E-mails à valider » ou est en cours d'envoi. Si elle est encore à valider, approuvez-la ou refusez-la ; si elle est en cours d'envoi, patientez quelques minutes puis rechargez la page ; si rien ne change au bout d'une heure, voyez la page « E-mails envoyés » de la console. Rien n'a été renvoyé.";
 const MSG_RENVOI_MAIN_PROPRE =
   "Ce devis a été remis en main propre : aucun e-mail n'est parti et aucun lien de signature n'existe. Pour l'envoyer par e-mail, créez une nouvelle version avec « Corriger et renvoyer ».";
 const MSG_ENVOI_EN_COURS = "Un envoi de ce devis est déjà en cours, réessayez dans un instant.";
@@ -241,7 +245,15 @@ export async function envoyerDevisEmailAction(
 
       // 🔴 B2, PR 4 — un e-mail de ce devis attend déjà (« à valider », ou « approuvé » depuis peu) :
       // pas de second renvoi. Même règle que l'envoi et la remise en main propre (module partagé).
-      if (await emailDevisEnAttente(tx, devis.id)) return { error: MSG_RENVOI_DEJA_GARE };
+      let gabaritEnAttente: string | undefined;
+      if (await emailDevisEnAttente(tx, devis.id, { surLigne: (g) => (gabaritEnAttente = g) })) {
+        return {
+          error:
+            gabaritEnAttente === GABARIT_RELANCE_DEVIS_CLIENT
+              ? MSG_RENVOI_RELANCE_EN_ATTENTE
+              : MSG_RENVOI_DEJA_GARE,
+        };
+      }
 
       const pieceId = devis.documentGenereId;
       const renvoiAvecLien = pieceId !== null && devis.statut === "envoye";
@@ -430,10 +442,32 @@ export async function envoyerFactureEmailAction(
   const input = parsed.data;
 
   // 🔑 Le corps vit dans un service PUR, partagé avec la préparation automatique
-  // de l'e-mail au lendemain de la session (cron du worker, hors Next). Le
-  // bouton n'exige PAS la validation : les règles d'automatisation par client
-  // restent souveraines ici. Cf. l'en-tête de `facture-envoi-email.ts`.
-  const resultat = await preparerEnvoiFactureEmail(input);
+  // de l'e-mail au lendemain de la session (cron du worker, hors Next). Cf.
+  // l'en-tête de `facture-envoi-email.ts`.
+  //
+  // Sans le droit d'ouvrir le PDF, l'envoi attend toujours la relecture dans
+  // « E-mails à valider ». Avec ce droit, le bouton n'exige PAS la validation :
+  // les règles d'automatisation par client restent souveraines.
+  //
+  // Une autre adresse que celle de la fiche fait sortir le PDF : il faut pouvoir l'ouvrir.
+  if (input.to !== undefined && !peutOuvrirPiecePdf(session.role)) {
+    const fiche = await prisma.factureFormation.findUnique({
+      where: { id: input.factureId },
+      select: { client: { select: { contactEmail: true } } },
+    });
+    const norme = (a: string): string => a.trim().toLowerCase();
+    const contact = fiche?.client?.contactEmail;
+    if (!contact || norme(contact) !== norme(input.to)) {
+      return {
+        error:
+          "Envoyer une facture à une autre adresse que celle du contact du client est réservé à la direction (administrateurs).",
+      };
+    }
+  }
+
+  const resultat = peutOuvrirPiecePdf(session.role)
+    ? await preparerEnvoiFactureEmail(input)
+    : await preparerEnvoiFactureEmail(input, { exigerValidation: true });
   if ("error" in resultat) return resultat;
   const { enqueued, garePourValidation, to, numero, estAvoir, pdfHash } = resultat.data;
 

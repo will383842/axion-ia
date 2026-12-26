@@ -13,6 +13,10 @@ import type { PageRefonte } from "@/lib/refonte/pages";
 
 export type Courant = "documents" | "ressources" | null;
 
+const FEUILLE_CHASSIS = "espaces-connectes";
+/** Scènes d'illustration : écrite en dernier. */
+const FEUILLE_USAGE = "pages-usage";
+
 function initiales(texte: string): string {
   const base = texte.split("@")[0] ?? texte;
   const mots = base.split(/[\s._-]+/).filter(Boolean);
@@ -53,15 +57,16 @@ export function Chassis({
   children: ReactNode;
 }) {
   const avecNav = courant !== null;
+  // Chaque feuille une seule fois (elle n'est plus dédoublonnée par React, cf. feuille-en-ligne.tsx) : la feuille du
+  // châssis d'abord, puis les feuilles en plus dans l'ordre donné, puis celle des scènes, sans répétition.
+  const feuilles = [...new Set([FEUILLE_CHASSIS, ...feuillesEnPlus, FEUILLE_USAGE])];
   return (
     <CadrePage2027 cle={cle}>
-      <FeuillePage2027 cle="espaces-connectes" />
-      {feuillesEnPlus.map((f) => (
+      {feuilles.map((f) => (
         <FeuillePage2027 key={f} cle={f} />
       ))}
-      <FeuillePage2027 cle="pages-usage" />
       <div className="esp">
-        <div className={`sh ${avecNav ? "sh-res" : "sh-jeton"}${large ? "large" : ""}`}>
+        <div className={`sh ${avecNav ? "sh-res" : "sh-jeton"} ${large ? "large" : ""}`}>
           <header className="hd">
             <div className="hd-in">
               {/* eslint-disable-next-line @next/next/no-img-element -- logo vectoriel de la marque, comme le pied v2027 */}

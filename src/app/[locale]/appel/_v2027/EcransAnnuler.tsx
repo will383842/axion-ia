@@ -56,7 +56,6 @@ export function EcranAnnulerConfirmer({
   jeton,
   locale,
   lienDeplacer,
-  hrefReprise,
 }: {
   debut: Date | null;
   format: Format;
@@ -66,9 +65,8 @@ export function EcranAnnulerConfirmer({
   echec: string;
   jeton: string;
   locale: string;
-  /** Lien de report propre à un rendez-vous à lien privé ; sinon `hrefReprise`. */
-  lienDeplacer: string | null;
-  hrefReprise: Href;
+  /** Lien signé de report de CE rendez-vous : jamais la réservation ordinaire, qui créerait un doublon. */
+  lienDeplacer: string;
 }) {
   return (
     <CadreJeton
@@ -107,14 +105,7 @@ export function EcranAnnulerConfirmer({
           Oui, annuler ce rendez-vous
         </button>
         <p className="jt-autre">
-          Vous préférez le déplacer&nbsp;?{" "}
-          {lienDeplacer ? (
-            <a href={lienDeplacer}>Choisir un autre créneau</a>
-          ) : (
-            <Link href={hrefReprise} prefetch={false}>
-              Choisir un autre créneau
-            </Link>
-          )}
+          Vous préférez le déplacer&nbsp;? <a href={lienDeplacer}>Choisir un autre créneau</a>
         </p>
       </form>
     </CadreJeton>

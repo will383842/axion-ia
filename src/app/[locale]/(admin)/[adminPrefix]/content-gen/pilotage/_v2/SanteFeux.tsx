@@ -11,12 +11,16 @@ import type { VueInventaire } from "@/server/seo-pilotage/lecture-unique/inventa
 import type { OpportunitePageValeur } from "@/server/seo-pilotage/lecture-unique/opportunites-valeur";
 import type { JournalEquipe } from "@/server/seo-pilotage/lecture-unique/depenses";
 import {
+  construireFeuAccessibilite,
   construireFeuxSante,
   texteAFaireEquipe,
 } from "@/server/seo-pilotage/lecture-unique/feux-sante";
+import type { PsiBureau } from "@/server/seo-pilotage/lecture-unique/sondes";
+import { PageSpeedBureau } from "./ReleveSondes";
+import type { LigneControle } from "@/server/seo-pilotage/ci-releve/lecture";
 
 const LIEN =
-  "inline-block min-h-[44px] py-2 font-semibold underline text-[color:var(--color-admin-accent)]";
+  "inline-block min-h-[44px] py-2 font-semibold underline text-[color:var(--color-admin-accent-strong)]";
 
 /** « 7 déc. à 06 h 12 », heure de Paris. */
 export function dateParis(iso: string): string {
@@ -47,6 +51,8 @@ export function SanteFeux({
   opportunites,
   inventaire,
   depensesEquipe,
+  controlesCi,
+  psiBureau,
 }: {
   readonly vue: VueAujourdhui;
   readonly base: string;
@@ -58,9 +64,17 @@ export function SanteFeux({
   readonly inventaire?: VueInventaire | null | undefined;
   /** Dépenses de l'équipe (argent) : `null` = illisible, absent = non chargé ou rôle sans accès. */
   readonly depensesEquipe?: JournalEquipe | null | undefined;
+  /** R12 : contrôles de la CI (feu « Accessibilité ») ; `null` = illisible, absent = non chargé (feu absent). */
+  readonly controlesCi?: ReadonlyArray<LigneControle> | null | undefined;
+  /** ALL-PSI : relevé PageSpeed bureau ; `null` = pas encore mesuré, absent = non chargé. */
+  readonly psiBureau?: PsiBureau | null | undefined;
 }) {
   const aFaire = construireAFaireMaintenant(vue, undefined, opportunites);
-  const feux = construireFeuxSante(vue, maintenant, inventaire, depensesEquipe);
+  const feuAccessibilite = construireFeuAccessibilite(controlesCi, maintenant);
+  const feux = [
+    ...construireFeuxSante(vue, maintenant, inventaire, depensesEquipe),
+    ...(feuAccessibilite ? [feuAccessibilite] : []),
+  ];
   const aFaireEquipe = texteAFaireEquipe(depensesEquipe ?? null);
   const href = (onglet: string): string => `${base}?onglet=${onglet}`;
   return (
@@ -140,13 +154,15 @@ export function SanteFeux({
                 <h3 className="text-base font-semibold">{f.titre}</h3>
                 <p className="text-sm">{f.constat}</p>
                 <p className="admin-meta-block">
-                  {f.derniereReussite !== null
-                    ? `Dernière réussite : ${dateParis(f.derniereReussite)}`
-                    : f.etat === "ok"
-                      ? "Relevé du mois en cours lu."
-                      : "Pas encore de relevé réussi"}
+                  {f.pied !== undefined
+                    ? f.pied
+                    : f.derniereReussite !== null
+                      ? `Dernière réussite : ${dateParis(f.derniereReussite)}`
+                      : f.etat === "ok"
+                        ? "Relevé du mois en cours lu."
+                        : "Pas encore de relevé réussi"}
                 </p>
-                <Link href={href(f.onglet)} className={LIEN}>
+                <Link href={`${href(f.onglet)}#${f.ancre}`} className={LIEN}>
                   Voir le détail
                 </Link>
               </div>
@@ -154,6 +170,7 @@ export function SanteFeux({
           ))}
         </div>
       </section>
+      {psiBureau !== undefined ? <PageSpeedBureau releve={psiBureau} /> : null}
     </div>
   );
 }

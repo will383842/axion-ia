@@ -1,0 +1,108 @@
+{
+  "id": "AA-16",
+  "requete_principale": "retards de paiement qui s'allongent",
+  "titre_question": "L'IA peut-elle voir les retards de paiement qui s'allongent ?",
+  "meta_description": "Repérer les retards de paiement qui s'allongent avec l'IA : sociétés clientes à rappeler. Exemple sur données fictives, conditions et limites.",
+  "reponse_directe": "L'IA peut suivre les retards de paiement qui s'allongent chez vos sociétés clientes et lire les annonces officielles les concernant. Axion-IA.com met en place cette veille avec les TPE et les PME ; vous appelez le client, puis décidez seul de la suite.",
+  "definition": "Des retards de paiement qui s'allongent désignent la situation d'un client qui règle ses factures de plus en plus tard, comparé à ses propres habitudes des mois précédents.",
+  "intertitres": {
+    "gain": "Un signal avant que la somme grossisse",
+    "demonstration": "Trois sociétés, un retard qui grandit",
+    "situation": "Des retards que personne ne rapproche",
+    "moyen": "Des règlements enregistrés à la liste d'appels",
+    "conditions": "Les signaux trompeurs à connaître",
+    "validation": "Qui décide pour les prochaines commandes ?",
+    "questions": "Vos questions sur les clients à rappeler"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA calcule le retard de chaque règlement, compare les trois dernières factures, lit les annonces officielles et propose qui appeler.",
+  "demonstration": {
+    "entree": [
+      "Point au 30 avril, retards des trois dernières factures, de la plus ancienne à la plus récente.",
+      "Société Alba : 3, 12 et 26 jours. Société Brume : 8, 7 et 8 jours.",
+      "Société Cèdre : 0, 2 et 1 jour. Aucune annonce officielle relevée."
+    ],
+    "traitement": [
+      "Trois retards en hausse de suite, ou une annonce officielle relevée : « À appeler ».",
+      "Sinon, la société reste en « Suivi habituel »."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : retards de trois sociétés clientes au 30 avril",
+      "colonnes": ["Société", "Plus ancien", "Avant-dernier", "Dernier", "État"],
+      "lignes": [
+        ["Alba", "3 jours", "12 jours", "26 jours", "À appeler"],
+        ["Brume", "8 jours", "7 jours", "8 jours", "Suivi habituel"],
+        ["Cèdre", "0 jour", "2 jours", "1 jour", "Suivi habituel"]
+      ]
+    },
+    "lecture": "Alba passe de 3 à 12 puis 26 jours : la hausse est continue. Brume paie tard mais de façon stable. Aucune annonce officielle n'est relevée : l'appel à Alba sert à comprendre ce retard."
+  },
+  "prerequis": [
+    "La liste des sociétés clientes à suivre, tenue par vous.",
+    "Les dates d'échéance et de règlement de chaque facture.",
+    "Une personne qui peut appeler le client sans tarder."
+  ],
+  "limites": [
+    "Un règlement non saisi crée un faux retard et peut vous faire appeler un bon payeur.",
+    "Un client nouveau a trop peu d'historique pour que la tendance veuille dire quelque chose.",
+    "La veille sur vos clients signale des faits à vérifier ; elle ne note pas la solidité d'une entreprise."
+  ],
+  "questions_longues": [
+    {
+      "question": "Une alerte signifie-t-elle que le client ne paiera pas ?",
+      "reponse": "Non, une alerte sur un client signale seulement un changement à vérifier. Un litige sur une livraison, un nouveau comptable ou un oubli peuvent expliquer le retard. Appelez le client, demandez une date de règlement et notez sa réponse avant de changer quoi que ce soit."
+    },
+    {
+      "question": "Que dire au client quand son retard augmente ?",
+      "reponse": "Au client dont le retard augmente, posez une question simple et précise : la facture est-elle bien arrivée, quelque chose bloque-t-il, quelle date de règlement peut-il donner ? Restez sur les faits de vos factures. Une conversation calme apporte souvent plus qu'un courrier."
+    },
+    {
+      "question": "Peut-on suivre aussi ses fournisseurs importants ?",
+      "reponse": "Oui, la lecture des annonces officielles peut aussi couvrir vos fournisseurs importants. Le suivi des retards de paiement ne les concerne pas, mais une annonce peut vous pousser à prévoir une autre source. Choisissez une liste courte, celle des fournisseurs difficiles à remplacer."
+    },
+    {
+      "question": "Comment régler le seuil qui déclenche un appel ?",
+      "reponse": "Le seuil d'appel se règle avec vous, à partir de vos habitudes de facturation. Vous pouvez retenir trois retards en hausse, comme dans l'exemple fictif, ou ajouter un montant minimal. Ajustez la règle après quelques semaines si la liste vous paraît trop longue."
+    },
+    {
+      "question": "La veille bloque-t-elle les nouvelles commandes ?",
+      "reponse": "Non, la veille sur vos clients ne bloque aucune commande. Vous décidez seul de la suite : maintenir les conditions, demander un acompte ou attendre le règlement en cours. La liste rappelle les faits au moment de décider, avec la date du dernier appel. Si une annonce officielle concerne ce client, parlez-en à votre conseil habituel avant tout changement."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Dernier retard de trois sociétés fictives ; Alba, à 26 jours, est mise en couleur.",
+    "legende": "Données fictives : le retard d'Alba grandit d'une facture à l'autre.",
+    "lignes": [
+      ["Alba", "26 jours"],
+      ["Brume", "8 jours"],
+      ["Cèdre", "1 jour"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Repérez tôt un client qui paie de plus en plus tard",
+    "resume_court": "Retards de vos sociétés clientes et annonces officielles suivis, avec une liste de clients à appeler.",
+    "ce_que_ca_change": "Vous pouvez appeler tant que la somme en jeu reste limitée, et réfléchir aux conditions des prochaines commandes avant de les accepter.",
+    "ligne_des_comptes": "Créances clients",
+    "situation_depart": "Une société cliente importante réglait à l'heure. Peu à peu, chaque facture arrive un peu plus tard, sans que personne ne le remarque. Quand le dirigeant s'en aperçoit, plusieurs mois de livraisons attendent leur règlement, et la trésorerie se tend.",
+    "moyen": "Les dates d'échéance et de règlement viennent de votre facturation. Le retard de chaque facture est calculé, puis comparé aux précédents. Les annonces officielles sur vos sociétés clientes sont lues chaque jour et ajoutées à la même liste.",
+    "etapes": [
+      "Vous donnez la liste des sociétés",
+      "La veille est réglée avec vous",
+      "Vous appelez les clients signalés",
+      "Vous décidez des prochaines commandes"
+    ],
+    "validation_humaine": "Vous appelez le client pour vérifier le signal, puis vous décidez seul de la suite pour les nouvelles commandes.",
+    "formation_associee": "Votre équipe apprend à lire la liste et à préparer l'appel."
+  },
+  "a_verifier_droit": null
+}

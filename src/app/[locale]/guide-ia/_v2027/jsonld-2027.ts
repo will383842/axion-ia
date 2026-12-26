@@ -90,5 +90,11 @@ export function jsonLdGuideIa2027() {
     dateModified: DATE_MAJ_ISO,
   });
 
-  return [webPage, guide, faq, buildPageImageGraphJsonLd({ locale: "fr", path: CHEMIN })] as const;
+  return [
+    webPage,
+    guide,
+    faq,
+    // Les nœuds de l'image, à plat : un `@graph` dans un `@graph` n'est pas lu.
+    ...(buildPageImageGraphJsonLd({ locale: "fr", path: CHEMIN })?.["@graph"] ?? []),
+  ] as const;
 }

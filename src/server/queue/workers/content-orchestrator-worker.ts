@@ -55,6 +55,9 @@ import {
 } from "@/server/content-gen/lib/vivier-epuise";
 import { debutJourParis, msDepuisDebutJourParis } from "@/server/content-gen/plan-365/jour";
 import { tickPlan365 } from "@/server/content-gen/plan-365/plan-365";
+import { alerterSujetsEnErreur } from "@/server/content-gen/plan-365/erreur-sujet";
+import { redis } from "@/lib/redis";
+import { jourParis } from "@/server/content-gen/plan-365/jour";
 import { creerPortsPlan365 } from "@/server/content-gen/plan-365/plan-365-io";
 import { PLAN_COMPLET } from "@/server/content-gen/plan-365/plan-complet";
 import { CONTENT_GEN_JOB_OPTIONS } from "@/server/content-gen/queue/job-options";
@@ -378,7 +381,8 @@ async function createJobForSlot(opts: {
         inputPayload: {
           campaignName: campaign.name,
           slotIndex,
-          // Plafond de coût par contenu : garantit « au plus N × 3 $ » pour la campagne.
+          // Plafond de coût par contenu : « au plus N × 3 $ » pour la campagne (N ×
+          // `coutMaxParContenuUsd` si `CONTENU_PLAFOND_VERIFICATION_V1` est allumé).
           plafondJobUsd: RESERVATION_PAR_CONTENU_USD,
           // Pas de primaryKeyword forcé : le content-gen-worker sélectionne dans
           // le pool riche via selectKeyword (rotation atomique, filtré vertical).
@@ -990,6 +994,11 @@ async function processJob(_job: Job<{ readonly trigger: string }>): Promise<void
       placePlan365,
     );
     globalRoom = Math.max(0, globalRoom - r.placesConsommees);
+    await alerterSujetsEnErreur(r.sujetsEnErreur, jourParis(new Date()), {
+      poserMarqueur: async (cle, ttlSec) =>
+        (await redis.set(cle, "1", "EX", ttlSec, "NX")) === "OK",
+      capturer: (e) => captureWorkerError("orchestrator", `${QUEUE_NAME}:plan365`, _job, e),
+    });
     if (r.issue !== "eteint") {
       // Nombres, codes et identifiants seulement. L'issue est aussi mémorisée par `tickPlan365`
       // (clé `plan365_derniere_issue`), lue par l'écran.

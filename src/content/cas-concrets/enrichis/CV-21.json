@@ -1,0 +1,112 @@
+{
+  "id": "CV-21",
+  "requete_principale": "fiche client pendant l'appel",
+  "titre_question": "Comment afficher la fiche client pendant l'appel avec l'IA ?",
+  "meta_description": "Afficher la fiche client pendant l'appel avec l'IA : devis, promesses, livraison et réclamation sur une page. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut préparer une fiche client pendant l'appel : en tapant le nom, vous voyez devis, commandes, remises promises et réclamations. Axion-IA.com met en place cette fiche avec les TPE et les PME ; votre équipe vérifie les rattachements incertains et vous réglez les accès.",
+  "definition": "Une fiche client pendant l'appel est la page que la personne qui décroche consulte pour voir les devis, commandes, promesses et réclamations liés à son interlocuteur.",
+  "intertitres": {
+    "gain": "Répondre sans faire répéter le client",
+    "demonstration": "Un appel, cinq éléments à l'écran",
+    "situation": "La remise connue d'un seul collègue",
+    "moyen": "Des e-mails à une seule page",
+    "conditions": "Les informations qui échappent",
+    "validation": "Qui voit les informations sensibles ?",
+    "questions": "Vos questions sur la fiche client"
+  },
+  "forme": "document",
+  "role_ia": "L'IA rattache les devis, notes, commandes et e-mails au bon client, compose la fiche et met de côté les rapprochements douteux.",
+  "demonstration": {
+    "entree": [
+      "9 mars : Mme Perrin appelle au sujet de sa cuisine.",
+      "Devis du 2 février : 4 200 € HT, commandé le 15 février.",
+      "Note de Hugo, 10 février : remise de 200 € HT promise.",
+      "Livraison prévue le 18 mars ; réclamation du 3 mars, ouverte : poignées oubliées à la commande.",
+      "E-mail signé « Perrin », adresse inconnue, demandant une facture."
+    ],
+    "traitement": [
+      "Chaque élément garde sa date et sa source.",
+      "Un rattachement incertain est marqué « à vérifier »."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : fiche de Mme Perrin consultée le 9 mars",
+      "colonnes": ["Rubrique", "Contenu", "État"],
+      "lignes": [
+        ["Devis", "4 200 € HT, 2 février", "Commandé"],
+        ["Remise", "200 € HT, note de Hugo", "Promise"],
+        ["Livraison", "18 mars", "Prévue"],
+        ["Réclamation", "Poignées oubliées, 3 mars", "Ouverte"],
+        ["E-mail", "Adresse inconnue", "À vérifier"]
+      ]
+    },
+    "lecture": "La personne qui décroche peut annoncer la livraison prévue, confirmer la remise notée et parler des poignées. L'e-mail venu d'une adresse inconnue reste à vérifier avant tout rattachement."
+  },
+  "prerequis": [
+    "Des devis et des factures enregistrés sous un nom de client reconnaissable.",
+    "Un accès aux outils et messageries à relier, vérifié au départ.",
+    "Une règle simple pour noter chaque promesse faite au client."
+  ],
+  "limites": [
+    "Une promesse faite de vive voix et jamais notée n'apparaît sur aucune fiche client.",
+    "Deux clients au même nom peuvent être confondus : vérifiez la ville ou l'adresse avant de répondre.",
+    "La fiche montre ce qui est enregistré ; une saisie tardive donne une image dépassée du dossier."
+  ],
+  "questions_longues": [
+    {
+      "question": "Que voit la personne qui décroche le téléphone ?",
+      "reponse": "La personne qui décroche voit les éléments autorisés pour son rôle : devis, commandes, factures, réclamations et échanges récents, chacun avec sa date. Elle répond à partir de ce qui est enregistré. Si une information manque, elle le dit et propose de rappeler après vérification."
+    },
+    {
+      "question": "Faut-il ressaisir les anciens dossiers des clients ?",
+      "reponse": "La ressaisie complète des anciens dossiers n'est pas le point de départ. On reprend d'abord ce qui existe déjà dans vos outils et vos fichiers. Les rattachements douteux sont vérifiés par votre équipe, et les dossiers anciens sans usage peuvent attendre."
+    },
+    {
+      "question": "Comment noter une promesse faite au téléphone ?",
+      "reponse": "Une promesse faite au téléphone se note en quelques mots sur la fiche, avec la date et le nom de la personne qui l'a donnée. Prenez l'habitude de le faire avant de raccrocher. Le collègue qui répond ensuite la retrouve sans avoir à vous chercher."
+    },
+    {
+      "question": "Tout le monde doit-il voir les remises accordées ?",
+      "reponse": "Non, les remises et autres informations sensibles peuvent être réservées à certaines personnes. Vous décidez des accès selon les rôles. Pensez à la personne qui décroche : elle doit au moins savoir qu'une promesse existe et vers qui diriger le client."
+    },
+    {
+      "question": "En quoi la fiche diffère-t-elle d'un carnet d'adresses ?",
+      "reponse": "Une fiche client montre où en est le dossier, alors qu'un carnet d'adresses donne surtout des coordonnées. Vous y lisez le devis, la commande, la livraison prévue et la réclamation ouverte. Chaque ligne renvoie à sa source, que vous pouvez ouvrir en cas de doute."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Quatre des cinq éléments d'une fiche client fictive ; la remise promise est en couleur.",
+    "legende": "Données fictives : la promesse d'un collègue reste visible.",
+    "lignes": [
+      ["Devis", "Commandé"],
+      ["Remise", "Promise"],
+      ["Livraison", "18 mars"],
+      ["Réclamation", "Ouverte"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Devis, promesses et réclamations d'un client réunis sur une page",
+    "resume_court": "La personne qui décroche tape le nom et voit les devis, commandes, factures et réclamations enregistrés pour ce client.",
+    "ce_que_ca_change": "Un collègue peut répondre en l'absence du commercial, à partir des promesses notées. Le client n'a pas à raconter de nouveau son dossier.",
+    "situation_depart": "« Bonjour, c'est au sujet de ma commande. » La personne qui décroche ne connaît pas le client. Le devis dort dans un e-mail, le commercial, absent jusqu'à lundi, connaît seul la remise promise. « Je vous rappelle. » Le client raccroche sans réponse.",
+    "moyen": "Les coordonnées, devis, commandes, factures et réclamations sont rattachés au nom du client. Les nouveaux e-mails et rendez-vous les rejoignent. La personne qui décroche tape ce nom et lit l'état du dossier. Un rattachement douteux reste signalé jusqu'à vérification.",
+    "etapes": [
+      "Vous indiquez où sont les informations",
+      "La fiche par client est construite",
+      "L'équipe vérifie les rattachements incertains",
+      "Chacun consulte et complète la fiche"
+    ],
+    "validation_humaine": "Vous réglez l'accès aux informations sensibles et l'équipe tranche les rattachements incertains.",
+    "formation_associee": "Votre équipe apprend à consulter et compléter la fiche unique."
+  },
+  "a_verifier_droit": null
+}

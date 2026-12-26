@@ -31,6 +31,27 @@ export interface PreuveSignatureExport {
   readonly declarations: readonly string[];
 }
 
+export interface FicheCrmProExport {
+  /**
+   * « recue » : le CRM a la fiche (accusé de réception, ou envoi ignoré parce qu'il l'a déjà ; `recueLe`
+   * reste alors nul sans accusé). « envoi_tente » : aucune réponse favorable, il a pu recevoir quand même.
+   */
+  readonly etat: "recue" | "envoi_tente";
+  readonly recueLe: Date | null;
+  readonly dernierEnvoiLe: Date | null;
+  /** Les informations transmises (les six clés de `crm-sync/instantane-apporteur.ts`). */
+  readonly donnees: readonly string[];
+}
+
+const DONNEES_TRANSMISES_AU_CRM: readonly string[] = [
+  "référence",
+  "type (particulier ou société)",
+  "statut du contrat (actif ou terminé)",
+  "date de signature du contrat",
+  "date de fin du contrat",
+  "date d'émission de l'envoi",
+];
+
 export interface ExportReseauApporteur {
   readonly apporteur: null | {
     readonly prenom: string;
@@ -52,6 +73,8 @@ export interface ExportReseauApporteur {
     readonly rappelAvantFinOffre: boolean;
     readonly signeLe: Date | null;
     readonly contresigneLe: Date | null;
+    /** Sa fiche dans le CRM ; absent tant qu'aucun envoi n'a été tenté. */
+    readonly ficheCrmPro?: FicheCrmProExport;
     readonly pieces: ReadonlyArray<{
       readonly type: string;
       readonly statut: string;
@@ -82,6 +105,8 @@ export interface ExportReseauApporteur {
       readonly nbJournees: number;
       readonly creeLe: Date;
     }>;
+    /** Son opposition à l'animation du réseau, reçue du CRM. Gardée comme preuve à l'effacement. */
+    readonly oppositionReseau?: { readonly opposeeLe: Date; readonly source: string } | null;
     /** Annonces de challenge qui le concernent (une ligne = il a été traité pour ce challenge : issue et date). */
     readonly annoncesChallenge?: ReadonlyArray<{
       readonly issue: string;
@@ -190,7 +215,37 @@ export interface ExportReseauApporteur {
     readonly presenteeLe: Date;
     /** Date du contact déclarée par l'apporteur (formulaire de déclaration). */
     readonly contactLe: Date | null;
+    /** Démenti CONFIRMÉ de cette présentation : qui le dit, noté le, confirmé le. */
+    readonly dementi?: {
+      readonly par: string;
+      readonly noteLe: Date;
+      readonly confirmeLe: Date | null;
+    };
   }>;
+}
+
+/**
+ * La ligne de suivi est écrite AVANT l'appel au CRM : sa seule présence vaut envoi tenté. L'interrupteur
+ * d'envoi n'est pas regardé : éteint après usage, le CRM garde la fiche.
+ */
+async function ficheCrmProDe(apporteurId: string): Promise<FicheCrmProExport | null> {
+  const ligne = await Promise.resolve(
+    prisma.crmReseauSynchro.findUnique({
+      where: { apporteurId },
+      select: { acquitteLe: true, emisLe: true, dernierEssaiLe: true, dernierCode: true },
+    }),
+  ).catch((e: unknown) => {
+    if (estTableAbsente(e)) return null; // table pas encore migrée (fenêtre app/worker)
+    throw e;
+  });
+  if (!ligne) return null;
+  return {
+    // « 200_ignore » : le CRM a répondu qu'il gardait sa fiche, sans appliquer cet envoi.
+    etat: ligne.acquitteLe || ligne.dernierCode === "200_ignore" ? "recue" : "envoi_tente",
+    recueLe: ligne.acquitteLe,
+    dernierEnvoiLe: ligne.dernierEssaiLe ?? ligne.emisLe,
+    donnees: DONNEES_TRANSMISES_AU_CRM,
+  };
 }
 
 /** La preuve de signature, SANS le texte du contrat ni les valeurs d'identité qu'il contient. */
@@ -283,6 +338,26 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
       });
   } catch (err) {
     if (!estTableAbsente(err)) throw err;
+  }
+  // Démentis : lus pour la seule personne présentée, jamais pour l'apporteur (savoir qui l'a démenti est la donnée
+  // d'un tiers). Confirmés seulement : une saisie dont le démenti a été refusé n'en est pas un, et le statut
+  // `dementie` ne suffit pas (un manquement le pose aussi). Table ou colonne pas encore migrée : aucun champ.
+  const dementis = new Map<string, ExportReseauApporteur["presenteePar"][number]["dementi"]>();
+  if (presentee.length > 0) {
+    try {
+      const lignes = await prisma.crmReseauDementi.findMany({
+        where: { presentationId: { in: presentee.map((p) => p.id) }, confirmeLe: { not: null } },
+        select: { presentationId: true, dementiPar: true, saisiLe: true, confirmeLe: true },
+      });
+      for (const l of lignes)
+        dementis.set(l.presentationId, {
+          par: l.dementiPar,
+          noteLe: l.saisiLe,
+          confirmeLe: l.confirmeLe,
+        });
+    } catch (err) {
+      if (!estTableOuColonneAbsente(err)) throw err;
+    }
   }
   const pieces = a
     ? await prisma.pieceApporteur.findMany({
@@ -502,6 +577,19 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
         throw e;
       })
     : [];
+  // Opposition « réseau » (art. 15). Table pas encore migrée (fenêtre app/worker) : `null`.
+  const opposition = a
+    ? await Promise.resolve(
+        prisma.apporteurReseauOpposition.findUnique({
+          where: { apporteurId: a.id },
+          select: { opposeeLe: true, source: true },
+        }),
+      ).catch((e: unknown) => {
+        if (estTableAbsente(e)) return null;
+        throw e;
+      })
+    : null;
+  const ficheCrmPro = a ? await ficheCrmProDe(a.id) : null;
   return {
     pageBrouillon: brouillon
       ? {
@@ -535,6 +623,9 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
             declareeLe: x.creeAt,
             annuleeLe: x.annuleeAt,
           })),
+          oppositionReseau: opposition
+            ? { opposeeLe: opposition.opposeeLe, source: opposition.source }
+            : null,
           annoncesChallenge: annonces.map((x) => ({ issue: x.issue, creeLe: x.creeAt })),
           primesChallenge: primes.map((p) => ({
             statut: p.statut,
@@ -577,6 +668,7 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
           rappelAvantFinOffre: await rappelGardeActif(a.id),
           signeLe: a.signeParApporteurAt,
           contresigneLe: a.signeParSocieteAt,
+          ...(ficheCrmPro ? { ficheCrmPro } : {}),
           pieces: pieces.map((p) => ({ type: p.type, statut: p.statut, deposeeLe: p.deposeeAt })),
           messagesRecus: messages.map((m) => ({
             recuLe: m.receivedAt,
@@ -629,6 +721,7 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
         }
       : null,
     presenteePar: presentee.map((p) => ({
+      ...(dementis.has(p.id) ? { dementi: dementis.get(p.id)! } : {}),
       entreprise: p.denomination,
       nom: decryptPii(p.personneNom) ?? "",
       prenom: coordonnees.get(p.id)?.prenom ?? null,

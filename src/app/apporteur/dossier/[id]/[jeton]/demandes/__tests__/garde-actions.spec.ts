@@ -8,6 +8,12 @@ const h = vi.hoisted(() => ({
   lien: true,
   emprunt: null as string | null,
   redir: vi.fn((_u: string) => undefined),
+  emailsAppel: false,
+  demandeAppel: false,
+}));
+vi.mock("../garde-lecture", () => ({
+  rappelAppelAllume: async () => h.emailsAppel,
+  existeDemandeAppel: async () => h.demandeAppel,
 }));
 vi.mock("next/navigation", () => ({ redirect: h.redir }));
 vi.mock("@/features/apporteurs-reseau/emprunt/garde-acte", () => ({
@@ -53,6 +59,8 @@ beforeEach(() => {
   h.propre = true;
   h.lien = true;
   h.emprunt = null;
+  h.emailsAppel = false;
+  h.demandeAppel = false;
   h.redir.mockClear();
   h.clic.mockReset();
   h.clic.mockResolvedValue({ ok: true, deja: false });
@@ -133,6 +141,31 @@ describe("formulaireRappelGarde", () => {
     expect(h.rappel).not.toHaveBeenCalled();
   });
   it("lien faux : rien n'est écrit", async () => {
+    h.lien = false;
+    await formulaireRappelGarde(fd({ rappel: "1" }));
+    expect(h.rappel).not.toHaveBeenCalled();
+  });
+
+  it("offre d'appel : e-mails de suivi allumés et demande d'appel → le choix est écrit, même sans l'offre de priorité", async () => {
+    h.allume = false;
+    h.emailsAppel = true;
+    h.demandeAppel = true;
+    await formulaireRappelGarde(fd({ rappel: "1" }));
+    expect(h.rappel).toHaveBeenCalledWith("app1", true);
+  });
+  it("offre d'appel : sans demande d'appel, ou e-mails de suivi éteints → rien n'est écrit", async () => {
+    h.allume = false;
+    h.emailsAppel = true;
+    await formulaireRappelGarde(fd({ rappel: "1" }));
+    h.emailsAppel = false;
+    h.demandeAppel = true;
+    await formulaireRappelGarde(fd({ rappel: "1" }));
+    expect(h.rappel).not.toHaveBeenCalled();
+  });
+  it("offre d'appel : lien faux → rien n'est écrit", async () => {
+    h.allume = false;
+    h.emailsAppel = true;
+    h.demandeAppel = true;
     h.lien = false;
     await formulaireRappelGarde(fd({ rappel: "1" }));
     expect(h.rappel).not.toHaveBeenCalled();

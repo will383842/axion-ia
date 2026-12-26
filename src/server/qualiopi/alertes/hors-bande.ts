@@ -57,8 +57,15 @@ export const CODES_HORS_BANDE: readonly string[] = [
   "emails_sante_non_mesurable",
   "emails_approuves_abandonnes",
   "emails_envoi_incertain",
+  "emails_abandonnes_issue_inconnue",
   "emails_rebonds",
   "emails_rebonds_non_detectes",
+  // W1-S2 : veille des réponses écrites à la main et configuration Redis (même sonde).
+  "reponses_envoi_bloque",
+  "reponses_envoi_interrompu",
+  "redis_config_risque",
+  // Lot 6 : veille des e-mails écrits à la main (même sonde).
+  "emails_manuels_interrompus",
 ] as const;
 
 /** Vrai si ce code ne doit pas emprunter la chaîne d'e-mails pour se signaler. */

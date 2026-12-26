@@ -209,7 +209,7 @@ describe("GabaritGuidePilier : structure", () => {
     expect(html.match(/<aside class="cta-milieu"/g)).toHaveLength(2);
     expect(html).toContain("depuis=guide-pilier-milieu");
     const milieux = [...html.matchAll(/<aside class="cta-milieu".*?<\/aside>/g)].map((m) => m[0]);
-    expect(milieux[0]).toContain("Diagnostic IA, 45 min");
+    expect(milieux[0]).toContain("Un premier échange gratuit");
     expect(milieux[0]).toContain('href="/guide-ia"');
     expect(milieux[0]).toContain("40 pages");
     expect(milieux[1]).toContain("Découvrir la Journée IA");

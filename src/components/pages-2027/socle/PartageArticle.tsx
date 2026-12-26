@@ -10,6 +10,9 @@ interface PartageArticleProps {
   readonly auteurLinkedin: string;
 }
 
+/** Largeur tactile : 44 px au moins (la hauteur de 44 px vient de `.p27-partage a`, socle). */
+const CIBLE = "min-w-11 justify-center";
+
 export function PartageArticle({ url, titre, auteurNom, auteurLinkedin }: PartageArticleProps) {
   const u = url.trim();
   const t = titre.trim();
@@ -23,6 +26,7 @@ export function PartageArticle({ url, titre, auteurNom, auteurLinkedin }: Partag
       <ul>
         <li>
           <a
+            className={CIBLE}
             href={`https://twitter.com/intent/tweet?url=${eu}&text=${et}`}
             target="_blank"
             rel={rel}
@@ -33,6 +37,7 @@ export function PartageArticle({ url, titre, auteurNom, auteurLinkedin }: Partag
         </li>
         <li>
           <a
+            className={CIBLE}
             href={`https://www.linkedin.com/sharing/share-offsite/?url=${eu}`}
             target="_blank"
             rel={rel}
@@ -42,13 +47,18 @@ export function PartageArticle({ url, titre, auteurNom, auteurLinkedin }: Partag
           </a>
         </li>
         <li>
-          <a href={`mailto:?subject=${et}&body=${et}%0A${eu}`} aria-label="Partager par e-mail">
+          <a
+            className={CIBLE}
+            href={`mailto:?subject=${et}&body=${et}%0A${eu}`}
+            aria-label="Partager par e-mail"
+          >
             E-mail
           </a>
         </li>
         {auteurLinkedin ? (
           <li>
             <a
+              className={CIBLE}
               href={auteurLinkedin}
               target="_blank"
               rel="noopener noreferrer me"

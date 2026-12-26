@@ -64,6 +64,7 @@ import {
   Wrench,
   WandSparkles,
   Rocket,
+  Link2,
 } from "lucide-react";
 import { navIcon } from "@/lib/admin-nav-icons";
 import type { AdminNavItem, AdminNavGroup } from "@/lib/admin-nav";
@@ -79,7 +80,11 @@ import {
 } from "@/lib/admin-nav";
 import { cn } from "@/lib/utils";
 import { agregerBadges, type BadgeTone as BadgeToneRollup } from "./badge-rollup";
-import { badgeApporteurs, type ApporteursNavCountsProp } from "./badges-apporteurs";
+import {
+  badgeApporteurs,
+  libelleElementsATraiter,
+  type ApporteursNavCountsProp,
+} from "./badges-apporteurs";
 import { badgeCollaborateurs, type CollaborateursCountsProp } from "./badges-collaborateurs";
 import { badgeDemandes, type DemandesCountsProp } from "./badges-demandes";
 import { badgeAvis, type AvisNavCountsProp } from "./badges-avis";
@@ -873,7 +878,7 @@ export function AdminSidebarNav({
         >
           <Link
             href={accountHref ?? "#"}
-            aria-label="Tableau de bord Axion-IA"
+            aria-label="Tableau de bord Axion-IA.com"
             className={cn(
               "flex items-center gap-[var(--space-admin-4)] rounded-[var(--radius-admin-md)]",
               "transition-opacity hover:opacity-90",
@@ -897,7 +902,7 @@ export function AdminSidebarNav({
                     de l'autre console — alignement demandé par Will le
                     2026-08-26. Elle pesait 16 px ici. */}
                 <span className="text-[length:var(--text-admin-md)] font-bold tracking-tight text-[color:var(--color-admin-rail-fg)]">
-                  Axion-IA
+                  Axion-IA.com
                 </span>
                 <span className="mt-[3px] text-[length:var(--text-admin-xs)] font-medium tracking-wide text-[color:var(--color-admin-rail-fg-muted)] uppercase">
                   Console admin
@@ -1094,6 +1099,28 @@ export function AdminSidebarNav({
             {!collapsed && <span className="flex-1 text-sm font-medium">Commandes</span>}
           </Link>
 
+          {/* Backlinks (2026-12-25) : sorti du groupe « Visibilité » pour rester à vue. */}
+          <Link
+            href={`${accountHref ?? ""}${ADMIN_LIENS_EPINGLES.backlinks}`}
+            title="Ouvrir les backlinks"
+            aria-label={collapsed ? "Backlinks" : undefined}
+            {...(activeHref === `${accountHref ?? ""}${ADMIN_LIENS_EPINGLES.backlinks}`
+              ? { "aria-current": "page" as const }
+              : {})}
+            className={cn(
+              "mb-[var(--space-admin-3)] flex items-center gap-[var(--space-admin-4)]",
+              "rounded-[var(--radius-admin-md)] px-[var(--space-admin-3)] py-[var(--space-admin-3)]",
+              "text-[color:var(--color-admin-rail-text)] ring-1 ring-[color:var(--color-admin-rail-border)]",
+              "transition-opacity hover:opacity-80",
+              activeHref === `${accountHref ?? ""}${ADMIN_LIENS_EPINGLES.backlinks}` &&
+                "bg-[color:var(--color-admin-rail-active-bg)]",
+              collapsed && "justify-center",
+            )}
+          >
+            <Link2 className="h-[18px] w-[18px] shrink-0 opacity-80" aria-hidden />
+            {!collapsed && <span className="flex-1 text-sm font-medium">Backlinks</span>}
+          </Link>
+
           {/* Rendez-vous — épinglé le 2026-09-27, en TÊTE depuis le 2026-09-28.
               L'Agenda dit « où suis-je libre ? » ; cet écran dit « qui
               j'appelle, et comment je le rejoins ? » : une carte par appel à
@@ -1280,7 +1307,7 @@ export function AdminSidebarNav({
                                 ? "var(--color-admin-rail-badge-danger)"
                                 : "var(--color-admin-rail-badge-warn)",
                           }}
-                          aria-label={`${closedBadge.count} éléments à traiter dans cet onglet`}
+                          aria-label={`${libelleElementsATraiter(closedBadge.count)} dans cet onglet`}
                         >
                           {closedBadge.count > 99 ? "99+" : closedBadge.count}
                         </span>
@@ -1359,7 +1386,7 @@ export function AdminSidebarNav({
                                             ? "var(--color-admin-rail-badge-danger)"
                                             : "var(--color-admin-rail-badge-warn)",
                                       }}
-                                      aria-label={`${b.count} éléments à traiter dans cette section`}
+                                      aria-label={`${libelleElementsATraiter(b.count)} dans cette section`}
                                     >
                                       {b.count > 99 ? "99+" : b.count}
                                     </span>

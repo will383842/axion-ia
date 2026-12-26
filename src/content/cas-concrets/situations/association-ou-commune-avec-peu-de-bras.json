@@ -1,0 +1,199 @@
+{
+  "slug": "association-ou-commune-avec-peu-de-bras",
+  "requete_principale": "manque de bénévoles",
+  "titre_question": "Manque de bénévoles : que faire ?",
+  "meta_description": "Manque de bénévoles : listez les tâches à tenir, placez les personnes selon leurs disponibilités, gardez le lien et allégez la préparation des réunions.",
+  "reponse_directe": "En cas de manque de bénévoles, commencez par lister les postes à tenir et les personnes disponibles, puis repérez les trous avant de recruter. Axion-IA.com aide les petites structures à organiser ce travail avec l'IA, et vos responsables gardent chaque décision.",
+  "definition": "Le manque de bénévoles est une situation où les personnes disponibles ne suffisent pas, au bon moment et au bon endroit, pour mener les activités prévues.",
+  "intro": "La fête approche, la collecte aussi, et les mêmes personnes disent encore oui. À la mairie, deux agents et quelques élus absorbent les demandes, les réunions et les imprévus.\n\nRecruter aide, mais ne règle pas tout. Une partie de la charge vient des appels en série, des informations dispersées et des dossiers montés la veille.\n\nCommencez par regarder qui fait quoi. Vous verrez quelles tâches demandent une personne et lesquelles peuvent être préparées autrement.\n\nIl ne s'agit pas de demander davantage aux mêmes. Il s'agit de rendre le travail visible, partageable et plus simple à reprendre par une autre personne.",
+  "signaux": [
+    "Vous appelez toujours les trois mêmes personnes quand un poste reste vide.",
+    "Vous refaites le planning à la main après chaque désistement.",
+    "Vous remarquez tard qu'un bénévole régulier ne vient plus.",
+    "Vous préparez le bureau ou le conseil le soir, avec des documents éparpillés.",
+    "Le même problème, signalé par des habitants, vous arrive plusieurs fois par des chemins différents."
+  ],
+  "parties": [
+    {
+      "intertitre": "Placer chacun selon ses disponibilités",
+      "texte": "Partez des postes, pas des noms. Écrivez pour chaque créneau le nombre de personnes utiles et ce qu'elles doivent savoir faire.\n\nDemandez ensuite les disponibilités à l'avance. Prévoyez une liste de remplaçants volontaires, pour ne pas solliciter toujours les mêmes en dernière minute.\n\nAffichez les postes encore libres à tous. Une personne hésitante s'engage plus volontiers sur une tâche claire, avec une heure de début et une heure de fin.",
+      "cas": [
+        {
+          "id": "OR-15",
+          "slug": "planning-des-benevoles-sans-casse-tete",
+          "phrase": "Vous recevez des propositions d'affectation selon les disponibilités, des rappels avant chaque mission et un remplaçant suggéré en cas de désistement."
+        }
+      ]
+    },
+    {
+      "intertitre": "Garder le lien avec les personnes formées",
+      "texte": "Un bénévole s'éloigne souvent sans bruit. Fixez avec l'équipe le moment à partir duquel une absence mérite un appel.\n\nPrenez des nouvelles sans reproche. Demandez ce qui convient encore : un autre horaire, une tâche plus courte ou une pause. Respectez un refus.\n\nPrévoyez aussi l'accueil des nouveaux : une personne référente, une première mission simple et un court échange après celle-ci.",
+      "cas": [
+        {
+          "id": "OR-17",
+          "slug": "benevoles-gardes-attention-reguliere",
+          "phrase": "Avec l'accord des bénévoles, vous voyez qui n'est pas venu depuis un moment et recevez un message à réécrire ou un appel à passer."
+        }
+      ]
+    },
+    {
+      "intertitre": "Alléger la préparation du bureau ou du conseil",
+      "texte": "Une réunion mal préparée reporte les décisions et mobilise encore les mêmes personnes. Désignez un seul endroit pour déposer les chiffres et les comptes rendus.\n\nÉcrivez pour chaque point ce qui doit être décidé. Envoyez le tout assez tôt pour que chacun puisse lire.\n\nAprès la réunion, notez chaque décision, la personne chargée de la suite et la date prévue. La préparation suivante partira de cette liste.",
+      "cas": [
+        {
+          "id": "OC-20",
+          "slug": "dossier-du-conseil-pret-la-veille",
+          "phrase": "Vous trouvez la veille les chiffres, les points ouverts et les projets de décision dans un dossier que le trésorier ou la direction relit."
+        }
+      ]
+    },
+    {
+      "intertitre": "Regrouper les demandes des habitants",
+      "texte": "Dans une petite commune, un même problème arrive par téléphone, par message et par un élu. Tenez une liste unique, avec le lieu, la date et la suite donnée.\n\nAvant une sortie, rapprochez les demandes voisines. Les urgences de sécurité passent devant et restent jugées par le responsable.\n\nIndiquez à l'habitant que sa demande est notée, puis ce qui a été fait ou pourquoi l'intervention attend. Les élus suivent la même liste et n'ont plus à relancer les services.",
+      "cas": [
+        {
+          "id": "OR-27",
+          "slug": "signalements-regroupes-ordres-de-travail-prepares",
+          "phrase": "Les signalements identiques sont rapprochés, une priorité est proposée et un ordre de travail préparé, pour organiser une tournée plutôt que plusieurs déplacements."
+        }
+      ]
+    },
+    {
+      "intertitre": "Noter les interventions là où elles ont lieu",
+      "texte": "Une fiche remplie sur place puis ressaisie au bureau oblige l'agent à reprendre son travail. Cette partie concerne les structures qui exploitent un réseau, comme l'eau.\n\nChoisissez quelques informations utiles : le lieu, la nature du problème, une photo et la suite à prévoir.\n\nTestez la saisie sur un secteur avec un agent. Vérifiez qu'elle reste utilisable avec des gants, par mauvais temps et là où le réseau passe mal.",
+      "cas": [
+        {
+          "id": "SP-63",
+          "slug": "interventions-sur-reseau-d-eau-suivies",
+          "phrase": "Si votre commune exploite son réseau d'eau, vos agents notent fuites et relevés au téléphone, et les lieux où les incidents reviennent ressortent."
+        }
+      ]
+    }
+  ],
+  "exemple": {
+    "intertitre": "Déplacer avant de recruter",
+    "entree": "Une association fictive prépare une collecte le samedi matin. Elle compare, poste par poste, les personnes nécessaires et les personnes inscrites.",
+    "tableau": {
+      "titre": "Exemple fictif : les inscrits d'une collecte comparés aux besoins",
+      "colonnes": ["Poste", "Personnes nécessaires", "Inscrits", "Écart"],
+      "lignes": [
+        ["Accueil", "3", "3", "Complet"],
+        ["Tri", "6", "4", "Manque 2"],
+        ["Transport", "2", "1", "Manque 1"],
+        ["Buvette", "2", "4", "2 en trop"]
+      ]
+    },
+    "lecture": "Il faut 13 personnes et 12 sont inscrites. Trois places manquent au tri et au transport, mais la buvette compte deux personnes en trop. Si elles acceptent de changer de poste, il reste une seule personne à trouver."
+  },
+  "premier_pas": "Lundi, prenez votre prochain événement ou votre prochaine semaine. Écrivez les postes à tenir, puis en face les noms des personnes qui ont confirmé.\n\nEntourez les postes vides et ceux qui reposent sur une seule personne. Demandez à deux personnes si elles acceptent d'apprendre l'un d'eux.\n\nRayez enfin une tâche devenue inutile, après accord du bureau ou du maire.\n\nGardez cette feuille après l'événement. Notez ce qui a manqué et qui a proposé de revenir : vous partirez de là pour préparer le suivant.",
+  "limites": [
+    "L'IA ne crée pas de bénévoles : si les forces manquent vraiment, il faut réduire ou reporter des activités.",
+    "L'IA ne décide pas qui peut tenir une mission auprès d'un public fragile : un responsable valide.",
+    "L'IA ne remplace ni la visite, ni l'appel, ni le merci qui donnent envie de revenir.",
+    "Pour les statuts de votre association comme pour les règles de votre commune, interrogez un avocat."
+  ],
+  "chiffres_publics": [],
+  "questions": [
+    {
+      "question": "Comment trouver de nouveaux bénévoles ?",
+      "reponse": "Pour trouver de nouveaux bénévoles, proposez une mission précise, courte et datée, plutôt qu'un engagement général. Demandez à vos bénévoles actuels d'inviter une personne de leur entourage. Présentez la tâche, l'horaire et le nom de la personne qui accueillera. Après la première venue, demandez ce qui a plu et ce qui a gêné."
+    },
+    {
+      "question": "Que faire après un désistement la veille ?",
+      "reponse": "Après le désistement d'un bénévole, regardez d'abord quel poste devient vide et s'il est indispensable. Appelez ensuite les remplaçants qui ont accepté d'être sollicités, ou déplacez une personne d'un poste mieux pourvu avec son accord. Si personne ne peut venir, réduisez l'activité et prévenez l'équipe avant son arrivée."
+    },
+    {
+      "question": "Faut-il une application pour le planning ?",
+      "reponse": "Une application n'est pas nécessaire pour tenir un planning de bénévoles. Un tableau partagé ou une feuille suffit au départ, si une seule personne le tient à jour. Envisagez un outil quand les changements deviennent nombreux. Notez par téléphone les disponibilités de ceux qui ne veulent rien installer."
+    },
+    {
+      "question": "Comment éviter d'épuiser les plus fidèles ?",
+      "reponse": "Protégez les bénévoles les plus fidèles en répartissant les tâches par écrit et en prévoyant un second pour chaque poste sensible. Demandez à chacun ce qu'il veut faire et à quel rythme. Acceptez qu'une personne dise non. Si tout repose encore sur elle, revoyez le programme avec le bureau."
+    },
+    {
+      "question": "Que peut préparer l'IA dans une petite mairie ?",
+      "reponse": "L'IA peut rassembler les demandes des habitants, rapprocher celles qui se ressemblent, préparer des ordres de travail et monter le dossier d'une réunion. Les agents et les élus relisent, corrigent et décident. Commencez par une seule tâche répétée, puis jugez le résultat avant d'aller plus loin."
+    },
+    {
+      "question": "Comment pourvoir un poste dont personne ne veut ?",
+      "reponse": "Un poste délaissé trouve plus facilement quelqu'un quand il est court, bien expliqué et tenu à deux. Demandez d'abord ce qui rebute : l'horaire, l'effort ou le manque de consignes. Corrigez ce point, puis faites tourner la tâche entre volontaires. Si personne n'en veut, voyez avec le bureau si elle reste utile."
+    }
+  ],
+  "image": {
+    "alt": "Tableau fictif de trois postes d'une collecte ; tri et transport manquent de monde, la buvette a deux personnes en trop.",
+    "legende": "Exemple type : déplacer deux inscrits, puis chercher la seule personne manquante.",
+    "lignes": [
+      ["Tri", "Manque 2"],
+      ["Transport", "Manque 1"],
+      ["Buvette", "2 en trop"]
+    ],
+    "decisive": 2
+  },
+  "mention": "Exemples types, non tirés de clients réels.",
+  "cas_lies": [
+    {
+      "code": "OR-15",
+      "slug": "planning-des-benevoles-sans-casse-tete"
+    },
+    {
+      "code": "OR-17",
+      "slug": "benevoles-gardes-attention-reguliere"
+    },
+    {
+      "code": "OR-27",
+      "slug": "signalements-regroupes-ordres-de-travail-prepares"
+    },
+    {
+      "code": "OC-20",
+      "slug": "dossier-du-conseil-pret-la-veille"
+    },
+    {
+      "code": "SP-63",
+      "slug": "interventions-sur-reseau-d-eau-suivies"
+    },
+    {
+      "code": "OR-16",
+      "slug": "depenses-evitees-talents-des-benevoles"
+    },
+    {
+      "code": "OR-07",
+      "slug": "assemblee-conseil-decisions-suivies"
+    },
+    {
+      "code": "OR-19",
+      "slug": "mandats-renouveles-a-temps-sans-blocage"
+    },
+    {
+      "code": "MV-25",
+      "slug": "passation-de-president-financeurs-et-adherents-gardes"
+    },
+    {
+      "code": "ME-43",
+      "slug": "assemblee-convoquee-et-compte-rendu-pret"
+    },
+    {
+      "code": "AA-56",
+      "slug": "assemblee-annuelle-prete-a-la-bonne-date"
+    },
+    {
+      "code": "OR-22",
+      "slug": "conseil-municipal-petite-commune-prepare"
+    },
+    {
+      "code": "OR-23",
+      "slug": "actes-communaux-solides-transmis-et-archives"
+    },
+    {
+      "code": "OR-24",
+      "slug": "subventions-aux-associations-budget-tenu"
+    },
+    {
+      "code": "OR-28",
+      "slug": "marches-remis-en-concurrence-a-temps"
+    },
+    {
+      "code": "ME-31",
+      "slug": "demandes-des-habitants-suivies-jusqu-au-bout"
+    }
+  ]
+}

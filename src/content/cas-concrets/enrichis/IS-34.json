@@ -1,0 +1,110 @@
+{
+  "id": "IS-34",
+  "requete_principale": "page mensuelle de l'informaticien",
+  "titre_question": "Comment préparer la page mensuelle de l'informaticien avec l'IA ?",
+  "meta_description": "Préparer la page mensuelle de l'informaticien avec l'IA : copies, mises à jour, accès et échéances en mots clairs. Exemple sur données fictives.",
+  "reponse_directe": "L'IA peut préparer une page mensuelle de l'informaticien en mots clairs : copies, mises à jour, accès et échéances, avec la décision attendue. Axion-IA.com met en place cette page avec les TPE et les PME ; vous la lisez, décidez et déléguez.",
+  "definition": "La page mensuelle de l'informaticien est un résumé court qui montre l'état des copies, des mises à jour, des accès et des échéances, avec les décisions attendues.",
+  "intertitres": {
+    "gain": "Poser des questions précises au prestataire",
+    "demonstration": "Quatre points à lire au 1er mars",
+    "situation": "Une facture réglée sans en connaître le contenu",
+    "moyen": "Des rapports techniques aux mots courants",
+    "conditions": "Ce que la page ne prouve pas",
+    "validation": "Qui tranche les points du mois ?",
+    "questions": "Vos questions sur la maintenance payée"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA lit les rapports et les notes du prestataire, les traduit en mots courants et propose la décision attendue pour chaque point.",
+  "demonstration": {
+    "entree": [
+      "Au 1er mars 2027 : copies réussies 27 jours sur 28 en février.",
+      "Deux postes sans mise à jour depuis le 12 février.",
+      "Un compte de messagerie sans code de vérification à la connexion.",
+      "Licence du logiciel de devis : échéance le 31 mars."
+    ],
+    "traitement": [
+      "Chaque point reçoit une décision à prendre.",
+      "Tout manque est signalé, comme toute échéance à 60 jours ou moins. Un poste est « En retard » après 14 jours sans mise à jour."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : page informatique d'une entreprise au 1er mars",
+      "colonnes": ["Point", "Constat", "Décision attendue", "État"],
+      "lignes": [
+        ["Copies", "27 sur 28", "Demander la cause", "À vérifier"],
+        ["Postes", "2 en retard", "Fixer une date", "En retard"],
+        ["Messagerie", "1 compte sans code", "Activer le code", "À renforcer"],
+        ["Licence", "Échéance 31 mars", "Renouveler ou non", "À décider"]
+      ]
+    },
+    "lecture": "Une copie manque en février ; deux postes et un compte restent à traiter. Demandez au prestataire une cause et des dates, puis tranchez la licence."
+  },
+  "prerequis": [
+    "Le contrat de maintenance, avec la liste des services prévus.",
+    "Des rapports ou des notes que le prestataire accepte de transmettre.",
+    "Une liste des postes, des comptes et des licences utilisés."
+  ],
+  "limites": [
+    "Une copie annoncée réussie peut rester illisible : demandez au prestataire de restaurer un fichier pour vérifier.",
+    "La page mensuelle de l'informaticien reprend ce qui lui est transmis et ne voit pas un appareil jamais déclaré.",
+    "La page mensuelle aide à poser des questions, mais elle ne remplace pas un diagnostic fait par un spécialiste."
+  ],
+  "questions_longues": [
+    {
+      "question": "Mon informaticien risque-t-il de mal prendre sa page mensuelle ?",
+      "reponse": "Un informaticien peut bien accueillir sa page mensuelle si elle montre aussi le travail accompli, et pas seulement les manques. Présentez-la comme une base commune pour vous parler. Demandez-lui quels rapports il peut transmettre sans effort, puis ajustez ensemble les rubriques après les premiers mois."
+    },
+    {
+      "question": "Peut-on lire la page mensuelle sans connaître l'informatique ?",
+      "reponse": "Oui, la page mensuelle de l'informaticien est écrite pour être lue sans connaître l'informatique : un point par ligne, des mots courants et une décision attendue. Quand un terme reste obscur, notez la question et posez-la au prestataire. La réponse peut ensuite être ajoutée à la page du mois suivant."
+    },
+    {
+      "question": "Que faire si une information manque pour le mois ?",
+      "reponse": "Une information absente doit apparaître comme non transmise, et non comme un point en ordre. Vous la demandez alors au prestataire. Si elle manque plusieurs mois de suite, relisez avec lui ce que prévoit le contrat et ce qu'il est en mesure de vous communiquer."
+    },
+    {
+      "question": "La page mensuelle aide-t-elle à changer de prestataire ?",
+      "reponse": "La page mensuelle de l'informaticien peut aider à changer de prestataire, car elle garde une vue des postes, des comptes, des licences et des points ouverts. Elle ne suffit pas seule : réclamez aussi les accès, les mots de passe d'administration et la description des copies, et faites-vous aider au besoin par un autre spécialiste."
+    },
+    {
+      "question": "Quels points ajouter à une page déjà en place ?",
+      "reponse": "Les points à ajouter à la page mensuelle de l'informaticien sont ceux qui mènent à une décision : matériel vieillissant, demandes restées sans réponse, départ d'un utilisateur dont l'accès reste ouvert. Retirez ce que vous lisez sans jamais agir. Une page courte est plus souvent lue jusqu'au bout qu'un rapport technique complet."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois lignes de la page fictive : copies, postes en retard mis en couleur, et licence.",
+    "legende": "Données fictives : un retard de mise à jour ressort.",
+    "lignes": [
+      ["Copies", "27 sur 28"],
+      ["Postes", "2 en retard"],
+      ["Licence", "Échéance 31 mars"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Une page par mois sur ce que fait votre informaticien",
+    "resume_court": "Copies, mises à jour, accès et échéances tiennent sur une page en mots clairs, avec la décision attendue de vous.",
+    "ce_que_ca_change": "Vous pouvez poser des questions précises sur la prestation payée, et préparer à temps les remplacements et les échéances.",
+    "ligne_des_comptes": "Contrat de maintenance, en charges externes",
+    "situation_depart": "Le dirigeant d'une entreprise de peinture règle chaque mois une facture de maintenance. Que comprend-elle ? Les copies sont-elles faites ? Il n'ose plus poser la question, et tout ce qui concerne l'installation tient dans la tête d'une seule personne.",
+    "moyen": "Les rapports de sauvegarde, les notes du prestataire et la liste des échéances sont réunis chaque mois. Les termes techniques sont traduits, les manques signalés, et chaque ligne indique la décision à prendre.",
+    "etapes": [
+      "Vous réunissez le contrat et les contacts",
+      "Le contenu de la page est réglé avec vous",
+      "Le prestataire complète ce qui manque aux rapports",
+      "Vous lisez, décidez et confiez chaque action"
+    ],
+    "validation_humaine": "Le dirigeant lit la page, questionne le prestataire, décide des suites et confie chaque action.",
+    "formation_associee": "Le dirigeant apprend à lire la page du mois et à décider."
+  },
+  "a_verifier_droit": null
+}

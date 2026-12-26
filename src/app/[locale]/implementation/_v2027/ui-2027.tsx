@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { classeEvenementAppel, repereAppel } from "@/lib/appel/evenement-appel";
 import type { ReactNode } from "react";
 import { buildFaqJsonLd } from "@/lib/seo";
 import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
@@ -98,8 +99,8 @@ export function BoutonAppelMp({
   return (
     <>
       <Link
-        className={clair ? "btn-p clair" : "btn-p"}
-        href={`/fr${RDV.href}?depuis=${encodeURIComponent(depuis)}`}
+        className={`${clair ? "btn-p clair" : "btn-p"} ${classeEvenementAppel(repereAppel(depuis))}`.trim()}
+        href={`/fr${RDV.href}`}
         prefetch={false}
       >
         {RDV.fr}
@@ -179,8 +180,8 @@ export function AppelFinal({
 export function Maj() {
   return (
     <p className="mp-maj">
-      {MENTION_REDACTION} Mis à jour le <time dateTime={DATE_MAJ_ISO}>{DATE_MAJ_LISIBLE}</time>
-      {" · "}
+      {MENTION_REDACTION} Mis à jour le <time dateTime={DATE_MAJ_ISO}>{DATE_MAJ_LISIBLE}</time>{" "}
+      <span aria-hidden="true">·</span>{" "}
       <Link href="/fr/equipe/williams" prefetch={false}>
         Qui est derrière
       </Link>
@@ -218,10 +219,13 @@ export function FaqMp({
   id,
   questions,
   lienDevis = false,
+  enPlus = [],
 }: {
   id: string;
   questions: ReadonlyArray<QuestionFaq>;
   lienDevis?: boolean;
+  /** Questions affichées plus bas par `FaqRetrouvee` : ajoutées au MÊME FAQPage, jamais affichées ici. */
+  enPlus?: ReadonlyArray<QuestionFaq>;
 }) {
   const VISIBLES = 1;
   const dernier = questions.length - 1;
@@ -257,7 +261,11 @@ export function FaqMp({
         ) : null}
       </div>
       <JsonLd
-        graphe={[buildFaqJsonLd({ items: questions.map((x) => ({ question: x.q, answer: x.r })) })]}
+        graphe={[
+          buildFaqJsonLd({
+            items: [...questions, ...enPlus].map((x) => ({ question: x.q, answer: x.r })),
+          }),
+        ]}
       />
     </>
   );

@@ -7,6 +7,7 @@
  */
 import type { CSSProperties } from "react";
 import Link from "next/link";
+import { classeEvenementAppel } from "@/lib/appel/evenement-appel";
 
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
@@ -17,6 +18,7 @@ import {
   MICRO_APPEL,
   MentionProduction,
   PRIX_HT,
+  PRIX_HT_AFFICHE,
   REGLE_COURTE,
 } from "../../_v2027/commun";
 import { SpriteVeille } from "./sprite";
@@ -69,8 +71,8 @@ export function CorpsVeilleAppelsOffres2027() {
             </div>
             <div className="cu-act">
               <Link
-                className="cu-btn"
-                href="/fr/appel?depuis=cas-veille-appels-offres"
+                className={`cu-btn ${classeEvenementAppel("cas-veille-appels-offres")}`}
+                href="/fr/appel"
                 prefetch={false}
               >
                 {"Réserver un appel "}
@@ -91,7 +93,7 @@ export function CorpsVeilleAppelsOffres2027() {
               />
               <source type="image/svg+xml" srcSet="/refonte/pages/cas-usage/hero-veille-1200.svg" />
               <img
-                src="/refonte/pages/cas-usage/veille-appels-d-offres-1200x630.jpg"
+                src="/images/cas/veille-appels-d-offres-1200x630.jpg"
                 width="1200"
                 height="630"
                 alt={
@@ -245,7 +247,7 @@ export function CorpsVeilleAppelsOffres2027() {
           <div className="cu-prixc">
             <p className="cu-prixc__l">Journée IA</p>
             <p className="cu-prixc__p">
-              <strong>{PRIX_HT}</strong>
+              <strong>{PRIX_HT_AFFICHE}</strong>
             </p>
             <p className="cu-prixc__r">
               <svg aria-hidden="true" focusable="false">
@@ -332,7 +334,7 @@ export function CorpsVeilleAppelsOffres2027() {
               <h3 className="cu-h3">{"Combien coûtent la Journée IA et la veille\u00a0?"}</h3>
               <p className="cu-txt">
                 {"La Journée IA coûte "}
-                {PRIX_HT}
+                {PRIX_HT_AFFICHE}
                 {
                   "\u00a0: audit le matin, formation l’après-midi. Sa règle de remboursement et sa condition figurent dans "
                 }
@@ -432,7 +434,13 @@ export function CorpsVeilleAppelsOffres2027() {
               </p>
             </details>
             <details className="cu-q" name="faq">
-              <summary>{"Quelles données dois-je partager\u00a0?"}</summary>
+              <summary>
+                <span>
+                  {"Quelles données "}
+                  <span className="cu-ins">dois-je</span>
+                  {" partager\u00a0?"}
+                </span>
+              </summary>
               <p className="cu-q__r">
                 {
                   "Les avis publics et votre fiche d’activité suffisent en principe\u00a0: vous n’avez pas à nous confier de données personnelles. La fiche d’activité décrit votre métier, vos zones et vos mots-clés, pas des personnes ni des chiffres internes. Si vous souhaitez ajouter vos références, nous en parlons ensemble avant\u00a0: elles ne sont jamais nécessaires."
@@ -460,8 +468,8 @@ export function CorpsVeilleAppelsOffres2027() {
             {"\u00a0?"}
           </p>
           <Link
-            className="cu-btn cu-btn--clair"
-            href="/fr/appel?depuis=cas-veille-appels-offres"
+            className={`cu-btn cu-btn--clair ${classeEvenementAppel("cas-veille-appels-offres")}`}
+            href="/fr/appel"
             prefetch={false}
           >
             {"Réserver un appel "}

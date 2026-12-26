@@ -535,6 +535,26 @@ describe("genererPortailAccesAction", () => {
   // Et la fiche session affichait « Accès actif — expire le … » : vrai en base,
   // faux pour la personne, qui n'avait jamais rien reçu.
 
+  it.each([
+    [undefined, 90],
+    [7, 7],
+  ])("l'e-mail annonce la durée de l'accès créé (%s → %i jours)", async (saisie, jours) => {
+    (prisma.trainee.findUnique as ReturnType<typeof vi.fn>).mockResolvedValue({
+      email: "stagiaire@exemple.test",
+      prenom: "Camille",
+      nom: "Essai",
+    });
+
+    await genererPortailAccesAction({
+      traineeId: "11111111-1111-4111-8111-111111111111",
+      ...(saisie === undefined ? {} : { joursValidite: saisie }),
+    });
+
+    expect(mockCreerAcces).toHaveBeenCalledWith("11111111-1111-4111-8111-111111111111", jours);
+    const charge = (enqueueEmail as ReturnType<typeof vi.fn>).mock.calls[0]?.[3];
+    expect(charge).toMatchObject({ joursValidite: jours });
+  });
+
   it("🔴 envoie le lien au stagiaire — c'est tout le défaut", async () => {
     (prisma.trainee.findUnique as ReturnType<typeof vi.fn>).mockResolvedValue({
       email: "simone@example.invalid",

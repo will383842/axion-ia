@@ -9,9 +9,15 @@ vi.mock("@/server/actions/content-gen/pilotage", () => ({
   chargerDecisionsSeo: async () => null,
   chargerMajArticlesAValider: async () => null,
   chargerIndexationSeo: async () => null,
+  chargerAmeliorationsSeo: async () => ({ etat: "eteint" }),
   chargerSitemapsSeo: async () => null,
   chargerAujourdhui: async () => null,
+  chargerPagesTemoins: async () => null,
+  chargerOpportunitesValeur: async () => null,
+  chargerObjectifs: async () => null,
+  chargerIaBing: async () => null,
   chargerProspectsObjectifs: async () => null,
+  chargerClarity: async () => undefined,
 }));
 
 vi.mock("@/server/actions/content-gen/prospects", () => ({
@@ -22,10 +28,21 @@ vi.mock("@/server/actions/content-gen/pilotage-corrections-indexation", () => ({
   validerCorrectionIndexation: vi.fn(),
   ecarterCorrectionIndexation: vi.fn(),
 }));
+vi.mock("@/server/actions/content-gen/pilotage-explorees", () => ({
+  arreterEssaiExplorees: vi.fn(),
+  demarrerEssaiExplorees: vi.fn(),
+  ecarterExploree: vi.fn(),
+  fusionnerExploree: vi.fn(),
+  marquerExploreeEnrichie: vi.fn(),
+  reecrireExploree: vi.fn(),
+}));
 vi.mock("@/server/actions/content-gen/pilotage-decider", () => ({
   validerPropositionSeo: async () => {},
   refuserPropositionSeo: async () => {},
   annulerEnMesureSeo: async () => {},
+}));
+vi.mock("@/server/actions/content-gen/pilotage-concurrents", () => ({
+  enregistrerConcurrentsSeo: async () => {},
 }));
 vi.mock("@/server/actions/content-gen/pilotage-ia-generative", () => ({
   deposerIaGenerative: async () => {},
@@ -44,6 +61,18 @@ vi.mock("@/server/actions/content-gen/marquer-alerte-seo", () => ({
 }));
 vi.mock("@/server/actions/content-gen/indexnow-ping", () => ({
   pingIndexNowAction: async () => ({ ok: true, status: 200, message: "", urlsPinged: 0 }),
+}));
+const chargerInterrupteurs = vi.fn();
+vi.mock("@/server/seo-pilotage/interrupteurs/releve", () => ({
+  chargerInterrupteurs: () => chargerInterrupteurs(),
+}));
+const chargerEnvoisBing = vi.fn();
+vi.mock("@/server/seo-pilotage/lecture-unique/envois-bing", () => ({
+  chargerEnvoisBing: () => chargerEnvoisBing(),
+}));
+const compterActualitesAnciennes = vi.fn();
+vi.mock("@/server/seo-pilotage/lecture-unique/actualites-anciennes", () => ({
+  compterActualitesAnciennes: () => compterActualitesAnciennes(),
 }));
 vi.mock("@/env", () => ({ env: {} }));
 vi.mock("../_v2/ImportGsc", () => ({ ImportGsc: () => <p>import-gsc</p> }));
@@ -106,6 +135,35 @@ describe("page Visibilité : accès", () => {
     await PilotageSeoPage({ ...props, searchParams: Promise.resolve({ onglet: "prospects" }) });
     expect(chargerProspects).not.toHaveBeenCalled();
   });
+
+  it.each([
+    ["super_admin", 1],
+    ["admin", 1],
+    ["editor", 0],
+  ] as const)("Santé, rôle %s : relevé des interrupteurs lu %i fois", async (role, fois) => {
+    chargerInterrupteurs.mockReset();
+    gardePage.mockResolvedValue({ autorise: true, role, peutEcrire: true });
+    chargerPilotageSeo.mockResolvedValue({ etat: "actif", source: {} });
+    await PilotageSeoPage({ ...props, searchParams: Promise.resolve({ onglet: "sante" }) });
+    expect(chargerInterrupteurs).toHaveBeenCalledTimes(fois);
+  });
+
+  it.each([
+    ["super_admin", 1],
+    ["admin", 1],
+    ["editor", 0],
+  ] as const)(
+    "IA et Bing, rôle %s : envois par expéditeur et actualités anciennes lus %i fois",
+    async (role, fois) => {
+      chargerEnvoisBing.mockReset();
+      compterActualitesAnciennes.mockReset();
+      gardePage.mockResolvedValue({ autorise: true, role, peutEcrire: true });
+      chargerPilotageSeo.mockResolvedValue({ etat: "actif", source: {} });
+      await PilotageSeoPage({ ...props, searchParams: Promise.resolve({ onglet: "ia-bing" }) });
+      expect(chargerEnvoisBing).toHaveBeenCalledTimes(fois);
+      expect(compterActualitesAnciennes).toHaveBeenCalledTimes(fois);
+    },
+  );
 
   it("les autres onglets ne lisent pas les prospects", async () => {
     gardePage.mockResolvedValue({ autorise: true, role: "admin", peutEcrire: true });

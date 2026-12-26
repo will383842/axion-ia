@@ -4,11 +4,11 @@
  *
  * Défaut constaté : « DUPONT Anne » corrigé en « Anne Dupont », adresse non
  * touchée. `ClientEditForm` n'envoie que les champs modifiés, donc pas
- * d'adresse : `parAdresse` est nul, `memeNom` gardait l'ordre des mots, et une
+ * d'adresse : `parAdresse` est nul, la comparaison gardait l'ordre des mots, et une
  * NOUVELLE personne était créée, sans téléphone (la copie de la fiche, écrite
  * depuis elle, était vidée).
  *
- * Mutation qui fait rougir : retirer le tri des mots dans `memeNom`, ou ignorer
+ * Mutation qui fait rougir : retirer le tri des mots dans `autreNom`, ou ignorer
  * `nomCorrige`. Angle mort : l'appelant qui oublie `nomCorrige` (couvert côté
  * action par `clients.spec.ts`).
  */
@@ -119,7 +119,7 @@ describe("corriger le nom du contact ne crée pas de personne", () => {
     invariant(db, fiche.id);
   });
 
-  it("T2 · avec le drapeau, « Anne Dupont » et « DUPONT Anne » sont la même personne ; sans, l'ancien comportement", async () => {
+  it("T2 · avec le drapeau, « Anne Dupont » et « DUPONT Anne » sont la même personne ; sans le drapeau aussi", async () => {
     // Avec le drapeau et une adresse nouvelle : mêmes mots, la personne actuelle convient.
     {
       const { fiche, db } = depart();
@@ -134,7 +134,7 @@ describe("corriger le nom du contact ne crée pas de personne", () => {
       expect(db.etat.contacts[0]?.telephone).toBe("01 02 03 04 05");
       invariant(db, fiche.id);
     }
-    // Sans le drapeau : l'ordre des mots compte, c'est une autre personne.
+    // Sans le drapeau : même règle, l'ordre des mots ne compte pas.
     {
       const { fiche, db } = depart();
       const r = await definir(db, {
@@ -142,8 +142,9 @@ describe("corriger le nom du contact ne crée pas de personne", () => {
         nom: "Anne Dupont",
         email: "anne.dupont@fictive.example",
       });
-      expect(r.cree).toBe(true);
-      expect(db.etat.contacts).toHaveLength(2);
+      expect(r.cree).toBe(false);
+      expect(db.etat.contacts).toHaveLength(1);
+      invariant(db, fiche.id);
     }
   });
 

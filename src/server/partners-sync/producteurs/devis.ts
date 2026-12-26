@@ -12,8 +12,8 @@
  * de l'état qui n'appellerait pas cette fonction.
  *
  * ── La charge est CALCULÉE ICI ────────────────────────────────────────────────────────────────
- * `payloadDevisSigne` résout, par ligne, le palier de commission depuis la grille du dépôt
- * (`commission.ts` IMPORTE `COMMERCIAL_COMMISSIONS`) : Partners reçoit le verdict, jamais la
+ * `payloadDevisSigne` résout, par ligne, la commission avec le moteur du réseau d'apporteurs
+ * (`commission.ts` l'IMPORTE, sans seconde formule) : Partners reçoit le verdict, jamais la
  * grille. Un palier introuvable part NUL, avec son motif (`a_qualifier`), jamais deviné.
  *
  * ── La vérification de sortie, et pourquoi elle est ici plutôt qu'au contrat ────────────────
@@ -109,6 +109,7 @@ const SELECTION_DEVIS = {
   acceptedAt: true,
   createdAt: true,
   updatedAt: true,
+  journeeIa: true,
   lignes: true,
 } as const;
 
@@ -132,6 +133,7 @@ const SELECTION_CLIENT = {
  * Rend l'`event_id`, ou `null` si le canal est fermé, ou si le devis relu dans `tx` n'est pas
  * `accepte` — un écrivain gardé (`updateMany` sous condition) qui aurait perdu la course : c'est
  * alors l'écrivain gagnant qui émet, et la clé du fait rend l'événement unique de toute façon.
+ * `null` aussi pour un total négatif, que le contrat v3 ne sait pas porter.
  * Lève sur une charge illisible ou hors centimes : la transaction de l'écrivain est annulée
  * avec elle (outbox.ts : un événement perdu est une commission jamais calculée).
  */
@@ -151,6 +153,12 @@ export async function emettreDevisSigne(
     );
   }
   if (devis.statut !== "accepte") return null;
+  if (devis.montantTotalHtCents < 0) {
+    // Le contrat v3 n'a pas de forme pour un total négatif, et aucune commission n'en naît. Lever
+    // annulerait la signature du client : l'événement ne part pas, et cela se voit au journal.
+    console.warn(`[partners-sync] devis.signe non émis : total négatif (devis ${devisId}).`);
+    return null;
+  }
 
   const client: ClientPourEvenement | null = await tx.client.findUnique({
     where: { id: devis.clientId },

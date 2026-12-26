@@ -1,0 +1,112 @@
+{
+  "id": "CV-13",
+  "requete_principale": "quels devis relancer en premier",
+  "titre_question": "Quels devis relancer en premier avec l'IA ?",
+  "meta_description": "Savoir quels devis relancer en premier avec l'IA : une liste classée par montant et des messages à valider. Exemple sur données fictives et limites.",
+  "reponse_directe": "Pour savoir quels devis relancer en premier, l'IA classe par montant ceux qui attendent une réponse et prépare un message pour chacun. Axion-IA.com met en place cette liste du matin avec les TPE et les PME ; vous validez chaque relance avant envoi.",
+  "definition": "Relancer un devis consiste à reprendre contact avec un client qui l'a reçu sans répondre, pour lever une question, connaître sa décision ou convenir d'une date.",
+  "intertitres": {
+    "gain": "Les gros montants passent devant",
+    "demonstration": "Quatre devis en attente, trois relances prêtes",
+    "situation": "Quand les devis dorment dans les dossiers",
+    "moyen": "Comment la liste du matin se construit",
+    "conditions": "Avant de vous fier au classement",
+    "validation": "Qui décide de l'envoi ?",
+    "questions": "Vos questions sur l'ordre des relances"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA repère les devis sans retour après le délai choisi, les classe par montant et rédige un message à valider.",
+  "demonstration": {
+    "entree": [
+      "Aujourd'hui : mardi 15 avril.",
+      "Petit : 2 300 € HT, peinture, envoyé le 3 mars.",
+      "Bernard : 14 200 € HT, salle de réunion, envoyé le 10 mars.",
+      "Simon : 7 600 € HT, envoyé le 10 avril.",
+      "Moreau : 9 800 € HT, cloisons, envoyé le 18 mars."
+    ],
+    "traitement": [
+      "Relance prévue après dix jours sans réponse.",
+      "Les devis à relancer sont classés du plus gros au plus petit.",
+      "Aucun message ne part sans validation."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : liste du matin des devis en attente",
+      "colonnes": ["Client", "Montant HT", "Envoyé le", "État", "Objet repris"],
+      "lignes": [
+        ["Bernard", "14 200 €", "10 mars", "À valider", "Salle de réunion"],
+        ["Moreau", "9 800 €", "18 mars", "À valider", "Cloisons"],
+        ["Petit", "2 300 €", "3 mars", "À valider", "Peinture"],
+        ["Simon", "7 600 €", "10 avril", "Trop récent", "—"]
+      ]
+    },
+    "lecture": "Bernard ouvre la liste, avec ce message : « Où en est votre projet de salle de réunion ? » Simon attend : son devis n'a que cinq jours. Total à relancer : 26 300 € HT."
+  },
+  "prerequis": [
+    "Des devis avec montant, date d'envoi et statut lisibles.",
+    "Un délai de relance choisi avec vous avant de commencer.",
+    "Les réponses des clients notées dès qu'elles arrivent.",
+    "Une personne disponible le matin pour valider les messages."
+  ],
+  "limites": [
+    "Un devis accepté au téléphone mais resté « en attente » peut être relancé à tort.",
+    "Le montant ne dit pas tout : une petite affaire peut ouvrir une relation importante.",
+    "Des devis anciens jamais clos encombrent la liste et masquent les affaires encore possibles."
+  ],
+  "questions_longues": [
+    {
+      "question": "Le classement par montant suffit-il pour choisir qui relancer ?",
+      "reponse": "Le classement par montant donne un ordre de départ, pas une décision. Vous pouvez remonter un devis dont le client attend une date de travaux, ou un nouveau contact prometteur. La liste montre aussi la date d'envoi, pour repérer les affaires qui commencent à s'éloigner."
+    },
+    {
+      "question": "Une relance de devis risque-t-elle d'agacer le client ?",
+      "reponse": "Oui, une relance de devis peut agacer, surtout si elle est répétée ou insistante, et chaque client réagit à sa façon. C'est pourquoi vous lisez le message avant l'envoi. Vous pouvez l'adoucir, l'écarter ou préférer un appel pour les clients que vous connaissez bien."
+    },
+    {
+      "question": "Que faire des devis très anciens restés dans la liste ?",
+      "reponse": "Les devis très anciens peuvent être sortis de la liste après un contrôle rapide. Parcourez-les au démarrage : clos, perdu ou encore possible. Pour ceux qui restent possibles, vérifiez que les prix tiennent toujours avant de relancer, puis proposez au besoin une nouvelle version au client."
+    },
+    {
+      "question": "Faut-il un logiciel particulier pour le classement des devis ?",
+      "reponse": "Le classement des devis ne demande pas de logiciel particulier au départ. Il faut pouvoir tirer de votre outil le montant, la date d'envoi et le statut de chaque devis, même sous forme d'export. Ce point est vérifié avec vous avant de construire la liste du matin."
+    },
+    {
+      "question": "Où noter la réponse du client après une relance ?",
+      "reponse": "La réponse du client se note sur la ligne du devis, dès la fin de l'appel ou à la lecture du message. Indiquez la suite convenue : accepté, refusé, à rappeler à telle date. Le devis sort alors de la liste ou y revient au bon moment."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune donnée vérifiée ne porte sur l'ordre de relance des devis.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Liste fictive de quatre devis classés ; Bernard en tête, en couleur, Simon encore trop récent.",
+    "legende": "Données fictives : le plus gros devis passe en premier.",
+    "lignes": [
+      ["Bernard", "14 200 €"],
+      ["Moreau", "9 800 €"],
+      ["Petit", "2 300 €"],
+      ["Simon", "Trop récent"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Vos devis en attente, rangés du plus gros au plus petit",
+    "resume_court": "Chaque matin, les devis restés sans retour sont classés par montant, avec un message à valider pour chacun.",
+    "ce_que_ca_change": "Vous ne choisissez plus au hasard qui rappeler. Les affaires qui pèsent le plus sont sous vos yeux, avec un message déjà rédigé que vous pouvez corriger.",
+    "situation_depart": "Trente devis dorment dans les dossiers depuis un mois. Personne n'ose relancer, ou on le fait quand on y pense. Deux d'entre eux pesaient lourd, et vous les découvrez un vendredi soir, en cherchant un autre document dans le classeur.",
+    "moyen": "La liste part de votre outil de devis : montant, date d'envoi, statut. Un devis y entre quand le délai que vous avez fixé est passé sans réponse. Le message reprend l'objet du devis et le nom du client.",
+    "etapes": [
+      "Vous fixez le délai avant relance",
+      "Vos devis sont reliés à la liste",
+      "L'équipe valide, corrige ou écarte chaque message",
+      "Elle note la réponse reçue"
+    ],
+    "validation_humaine": "Chaque relance attend votre validation : vous la modifiez, l'envoyez ou l'écartez.",
+    "formation_associee": "Votre équipe apprend à choisir, ajuster et envoyer les relances du matin."
+  }
+}

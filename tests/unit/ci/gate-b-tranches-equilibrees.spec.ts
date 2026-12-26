@@ -13,7 +13,21 @@
  * nombre de tests : refonte/[a-g] 193 tests ≈ 947 s, le reste 128 tests ≈ 628 s ; les autres groupes
  * sont remis à l'échelle sur la durée nette de leur tranche.
  *
- * Sources des durées (net = durée du job − ~150 s de mise en place, soit services, checkout,
+ * RECALAGE (2026-12-22, cinq tranches) sur les runs 51157527351, 51166087822 et 51174393470. Net = durée de
+ * l'étape « Playwright suite » (« Running N tests » → fin), moyenne des trois : T1 957 s, T2 1058 s, T3 895 s,
+ * T4 886 s, T5 884 s. À l'intérieur d'une tranche : points horodatés du reporter (80 tests par ligne) pour la
+ * refonte (~5 s par test) et public-routes ; ailleurs, anciennes proportions remises à l'échelle du total mesuré.
+ * refonte/glossaire (20 tests, ~99 s) passe de la tranche 2 à la tranche 4,
+ * refonte/guide-ia (8 tests, ~40 s) à la tranche 5.
+ *
+ * RECALAGE (2026-12-23) sur les runs 51414463851, 51412786328, 51412135236 et 51410996781 : étape
+ * « Playwright suite » (« Running N tests » → « N passed »), moyenne : T1 622 s, T2 295 s, T3 645 s,
+ * T4 414 s, T5 865 s. La T5 était tenue par trois parcours qui se suivent sous le même verrou Redis ;
+ * 27 et 31 passent en T2, `17-console-` en T4, `visite-ui` (un seul long test, joué en dernier) en T5.
+ * Les charges des groupes DÉPLACÉS sont ESTIMÉES (le détail par fichier n'est pas dans les journaux),
+ * à confirmer au premier run.
+ *
+ * Sources PLUS ANCIENNES des durées (net = durée du job − ~150 s de mise en place, soit services, checkout,
  * install, Playwright, build restauré) :
  *  - durée des anciens jobs « Gate B · tranche N (6 en tout) » : `gh run view` / API jobs, runs de
  *    PR 50064058270, 50063164039, 50063143744, 50061111157, 50059821092, 50055713732, 50049085003
@@ -39,59 +53,56 @@ const RACINE = "/home/runner/work/axion-ia/axion-ia/tests/e2e/";
  * garde vérifie le filtre et la charge estimée du groupe, pas chaque spec. Durées ESTIMÉES.
  */
 const GROUPES: { nom: string; fichier: string; secondes: number }[] = [
-  { nom: "le reste (a11y-admin, gabarits, i18n…)", fichier: "a11y-admin.spec.ts", secondes: 195 },
+  { nom: "le reste (a11y-admin, gabarits, i18n…)", fichier: "a11y-admin.spec.ts", secondes: 230 },
   {
-    // ESTIMÉ (2026-12-22) : ancien groupe de 389 s moins les fiches (5 × ~42 s mesurées sur un worker,
-    // ramenées à 4 workers).
-    nom: "apporteurs-ui/17- sauf 17-console-fiches",
-    fichier: "apporteurs-ui/17-console-toutes-les-pages.spec.ts",
-    secondes: 336,
-  },
-  {
-    nom: "apporteurs-ui/17-console-fiches",
-    fichier: "apporteurs-ui/17-console-fiches.spec.ts",
-    secondes: 53,
-  },
-  {
-    nom: "apporteurs-ui/12-, 15-, 16-, 18-",
+    nom: "apporteurs-ui/12-, 15-, 16-, 17- hors console, 18-",
     fichier: "apporteurs-ui/15-console-commissions.spec.ts",
-    secondes: 318,
+    secondes: 300,
   },
-  { nom: "refonte/[a-g] (193 tests)", fichier: "refonte/audit.spec.ts", secondes: 947 },
-  { nom: "refonte/ hors [a-g] (128 tests)", fichier: "refonte/presse.spec.ts", secondes: 628 },
+  {
+    nom: "apporteurs-ui/17-console-*",
+    fichier: "apporteurs-ui/17-console-toutes-les-pages.spec.ts",
+    secondes: 95,
+  },
+  {
+    nom: "refonte/[a-g] hors glossaire et guide-ia",
+    fichier: "refonte/audit.spec.ts",
+    secondes: 295,
+  },
+  { nom: "refonte/guide-ia", fichier: "refonte/guide-ia.spec.ts", secondes: 20 },
+  { nom: "refonte/glossaire", fichier: "refonte/glossaire-ressources.spec.ts", secondes: 40 },
+  { nom: "refonte/ hors [a-g]", fichier: "refonte/presse.spec.ts", secondes: 230 },
   {
     nom: "flows/, equipe-*, qualiopi/ sauf public-routes",
     fichier: "flows/admin-auth.spec.ts",
-    secondes: 259,
+    secondes: 240,
   },
-  { nom: "qualiopi/public-routes", fichier: "qualiopi/public-routes.spec.ts", secondes: 245 },
+  { nom: "qualiopi/public-routes", fichier: "qualiopi/public-routes.spec.ts", secondes: 145 },
   {
-    // ESTIMÉ (2026-12-20) : ancien groupe de 326 s coupé au prorata des fichiers (17 contre 20).
-    nom: "apporteurs-ui/ sauf 12/15/16/17/18 et 20 à 39",
+    nom: "apporteurs-ui/ 00 à 14 (hors 12) et 19",
     fichier: "apporteurs-ui/03-rdv-validation.spec.ts",
-    secondes: 150,
+    secondes: 120,
   },
   {
-    // ESTIMÉ (2026-12-20) : tranche 5, créée parce que la tranche 3 durait 25-30 min contre 14-19.
-    // 2026-12-22 : 176 s moins la moitié « gestes » du parcours 29 (9,3 min sur un worker, ramenées à 4 workers).
-    nom: "apporteurs-ui/20- à 39- sauf 29-parcours-appel-gestes (tranche 5)",
+    nom: "apporteurs-ui/27- et 31- (même verrou)",
     fichier: "apporteurs-ui/27-demandes-depuis-page.spec.ts",
-    secondes: 106,
+    secondes: 135,
   },
   {
-    nom: "apporteurs-ui/29-parcours-appel-gestes",
-    fichier: "apporteurs-ui/29-parcours-appel-gestes.spec.ts",
-    secondes: 70,
+    nom: "apporteurs-ui/20- à 39- sauf 27 et 31",
+    fichier: "apporteurs-ui/29-parcours-appel-offre.spec.ts",
+    secondes: 480,
   },
+  { nom: "score-ia-pme, smoke, sprint-a, visibilite", fichier: "smoke.spec.ts", secondes: 120 },
   {
-    nom: "score-ia-pme, smoke, sprint-a, visibilite, visite-ui",
-    fichier: "smoke.spec.ts",
-    secondes: 247,
+    nom: "visite-ui (en parallèle des parcours sous verrou)",
+    fichier: "visite-ui-console-apporteurs.spec.ts",
+    secondes: 30,
   },
 ];
 
 /** Étapes réservées à une tranche (`matrix.tranche == N`) : parcours 19, second serveur (~2 à 4 min). */
-const ETAPES_PROPRES: Record<number, number> = { 2: 40 }; // parcours 19 + garde JSON-LD (O3) : reste mesuré du run 50247810055 (1731 − 120 − 1575)
+const ETAPES_PROPRES: Record<number, number> = { 2: 46 }; // parcours 19 (39 s) + garde JSON-LD (7 s), mesurés au run 51157527351
 
 const tranchesDe = (fichier: string) =>
   MATRICE.complet
@@ -109,20 +120,16 @@ function charges() {
   return c;
 }
 
-describe("Gate B : les quatre tranches ont une charge estimée proche", () => {
+describe("Gate B : les cinq tranches ont une charge estimée proche", () => {
   it("chaque groupe mesuré tombe dans UNE tranche", () => {
     for (const g of GROUPES) expect(tranchesDe(g.fichier), g.nom).toHaveLength(1);
   });
 
-  it("la tranche la plus chargée ne dépasse pas la plus légère de plus de 55 %", () => {
+  it("la tranche la plus chargée ne dépasse pas la plus légère de plus de 25 %", () => {
     const valeurs = [...charges().values()];
     expect(valeurs).toHaveLength(MATRICE.complet.length);
-    // Tranche 5 : coupée dans la tranche 3 (durées estimées, pas encore mesurées) ; elle est
-    // comptée dans le maximum mais ne fixe pas le minimum tant qu'un run réel ne l'a pas relevée.
-    // Tolérance 30 % -> 55 % (2026-12-20) : la coupe 3/5 repose sur des durées estimées ; à resserrer
-    // dès qu'un run réel à cinq tranches donne les durées nettes.
-    const sans5 = [...charges()].filter(([n]) => n !== 5).map(([, v]) => v);
-    expect(Math.max(...valeurs) / Math.min(...sans5)).toBeLessThanOrEqual(1.55);
+    // Tolérance 55 % -> 25 % (2026-12-22) : les cinq tranches sont mesurées, la 5 compte comme les autres.
+    expect(Math.max(...valeurs) / Math.min(...valeurs)).toBeLessThanOrEqual(1.25);
   });
 
   it("aucune tranche n'estime plus de 80 % du plafond de l'étape Playwright lu dans ci.yml", () => {

@@ -1,0 +1,108 @@
+{
+  "id": "ME-28",
+  "requete_principale": "préparer l'attestation annuelle",
+  "titre_question": "Comment préparer l'attestation annuelle des clients avec l'IA ?",
+  "meta_description": "Préparer l'attestation annuelle avec l'IA : factures et paiements rapprochés, brouillon contrôlé puis envoyé. Exemple fictif et limites.",
+  "reponse_directe": "L'IA peut préparer l'attestation annuelle de chaque client en rapprochant ses factures et ses paiements, puis en remplissant votre modèle. Axion-IA.com met en place cette préparation avec les TPE et les PME ; vous contrôlez chaque brouillon avant qu'il ne soit envoyé.",
+  "definition": "Préparer l'attestation annuelle consiste à réunir, pour un client, les paiements enregistrés pendant l'année et à les reporter sur le document que votre entreprise lui remet.",
+  "intertitres": {
+    "gain": "Aborder janvier avec des brouillons prêts",
+    "demonstration": "Trois clients, un paiement à retrouver",
+    "situation": "Des demandes par téléphone en janvier",
+    "moyen": "Des paiements au brouillon",
+    "conditions": "Une année bien enregistrée",
+    "validation": "Qui autorise le départ des documents ?",
+    "questions": "Vos questions sur les brouillons annuels"
+  },
+  "forme": "chiffres",
+  "role_ia": "L'IA rapproche les factures et les paiements de l'année, signale les écarts et remplit un brouillon par client à contrôler.",
+  "demonstration": {
+    "entree": [
+      "Année 2026, montants toutes taxes comprises (TTC).",
+      "Factures : client A 1 200 €, client B 960 €, client C 540 €.",
+      "Paiements enregistrés : client A 1 200 €, client B 880 €, client C 540 €."
+    ],
+    "traitement": [
+      "Écart = total facturé − total payé enregistré.",
+      "Un écart différent de zéro suspend le brouillon pour vérification."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : rapprochement de trois clients sur 2026",
+      "colonnes": ["Client", "Facturé TTC", "Payé TTC", "Écart TTC", "État"],
+      "lignes": [
+        ["Client A", "1 200 €", "1 200 €", "0 €", "À contrôler"],
+        ["Client B", "960 €", "880 €", "80 €", "Paiement à vérifier"],
+        ["Client C", "540 €", "540 €", "0 €", "À contrôler"]
+      ]
+    },
+    "lecture": "Les brouillons des clients A et C sont à contrôler avant envoi. Celui du client B attend : il manque 80 € TTC, à retrouver dans les encaissements."
+  },
+  "prerequis": [
+    "Des factures et des paiements saisis pour l'année entière.",
+    "Un modèle fourni et confirmé par votre expert-comptable.",
+    "Une responsable disponible pour contrôler les brouillons avant envoi."
+  ],
+  "limites": [
+    "Un paiement enregistré sur le mauvais client fausse deux brouillons, parfois sans créer d'écart visible.",
+    "Le brouillon reprend les montants saisis : il ne sait pas qu'un chèque attend encore dans un tiroir.",
+    "La préparation reporte des paiements : une question personnelle du client demande toujours une réponse de votre équipe."
+  ],
+  "questions_longues": [
+    {
+      "question": "Que faire d'un paiement mal enregistré ou manquant ?",
+      "reponse": "Un paiement mal enregistré ou manquant se recherche d'abord sur le relevé bancaire et dans les chèques reçus. Corrigez l'écriture dans votre outil habituel, puis relancez la préparation du brouillon. S'il reste introuvable, contactez le client avec le détail des factures, avant tout envoi."
+    },
+    {
+      "question": "Qui choisit le modèle de l'attestation annuelle ?",
+      "reponse": "Le modèle de l'attestation annuelle est fourni et confirmé par l'expert-comptable de votre entreprise. La préparation y reporte les montants sans modifier le texte. Demandez-lui de le relire avant chaque campagne, et remplacez l'ancien fichier par la version reçue pour éviter un mélange."
+    },
+    {
+      "question": "Comment servir un client qui n'a pas d'adresse électronique ?",
+      "reponse": "Le client sans adresse électronique reçoit son attestation annuelle sur papier. La préparation le place dans une liste à part, avec le brouillon à imprimer après contrôle. Votre équipe choisit la remise en main propre ou le courrier, puis coche la ligne une fois le document parti."
+    },
+    {
+      "question": "Les envois peuvent-ils partir tous à la même date ?",
+      "reponse": "Oui, les envois d'attestations annuelles peuvent partir tous à la même date, choisie par vous. Seuls les documents contrôlés sont inclus, avec un message court d'explication. Ceux qui attendent une vérification restent en attente et partent plus tard, une fois l'écart éclairci et le brouillon relu."
+    },
+    {
+      "question": "Faut-il attendre janvier pour contrôler les paiements ?",
+      "reponse": "Non, vous pouvez contrôler les paiements au fil de l'année, par exemple chaque trimestre. Les écarts se règlent alors tant que chacun se souvient de la prestation. En janvier, il reste surtout les derniers règlements à saisir et les brouillons à relire avant leur départ."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Écarts fictifs de trois clients ; les 80 € à retrouver chez le client B sont en couleur.",
+    "legende": "Données fictives : un brouillon attend une vérification.",
+    "lignes": [
+      ["Client A", "Écart 0 €"],
+      ["Client B", "Écart 80 €"],
+      ["Client C", "Écart 0 €"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "L'attestation de fin d'année préparée pour chaque client",
+    "resume_court": "Factures et paiements de l'année sont rapprochés, un brouillon est préparé par client, puis contrôlé avant l'envoi.",
+    "ce_que_ca_change": "Votre secrétariat part de brouillons déjà remplis et d'une liste d'écarts, au lieu d'additionner les paiements client par client en janvier.",
+    "ligne_des_comptes": "Charges de personnel",
+    "situation_depart": "En janvier, les clients appellent pour demander leur attestation. Le secrétariat ouvre chaque compte, additionne les paiements, vérifie, imprime et envoie, tout en répondant au téléphone.",
+    "moyen": "Les factures et les paiements de l'année sont rapprochés client par client. Un brouillon est rempli selon le modèle fourni, puis envoyé à la date prévue après votre contrôle.",
+    "etapes": [
+      "La responsable vérifie les paiements de l'année",
+      "Le rapprochement et le modèle sont réglés avec vous",
+      "La responsable contrôle les brouillons et les écarts",
+      "Les documents contrôlés partent à la date choisie"
+    ],
+    "validation_humaine": "La responsable administrative contrôle les montants et les cas particuliers, puis autorise l'envoi.",
+    "formation_associee": "Votre équipe apprend à préparer et vérifier les attestations de fin d'année."
+  },
+  "a_verifier_droit": null
+}

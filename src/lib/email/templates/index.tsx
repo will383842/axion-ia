@@ -55,6 +55,7 @@ import {
 } from "./cancellation-confirmed-by-user";
 import { SubmissionReplyEmail, submissionReplySubject } from "./submission-reply";
 import { CandidatureReponseEmail, candidatureReponseSubject } from "./candidature-reponse";
+import { EmailManuelEmail, emailManuelSubject } from "./email-manuel";
 import {
   CandidatureEntretienRappelEmail,
   candidatureEntretienRappelSubject,
@@ -401,6 +402,15 @@ import {
   questionnaireReponsesRecuesSubject,
 } from "./questionnaire-reponses-recues";
 import {
+  QuestionnaireCadrageRecuEmail,
+  questionnaireCadrageRecuSubject,
+} from "./questionnaire-cadrage-recu";
+import {
+  SessionChangementEntrepriseEmail,
+  SessionChangementStagiaireEmail,
+  sessionChangementSubject,
+} from "./session-changement";
+import {
   QuestionnaireAvantAuditEmail,
   questionnaireAvantAuditSubject,
 } from "./questionnaire-avant-audit";
@@ -572,6 +582,11 @@ const TEMPLATES: TemplateMap = {
   "candidature-reponse": {
     subject: candidatureReponseSubject,
     component: CandidatureReponseEmail,
+  },
+  // Message écrit à la main depuis la console (gabarit prêt, aucun émetteur).
+  "email-manuel": {
+    subject: emailManuelSubject,
+    component: EmailManuelEmail,
   },
   "candidature-entretien-rappel": {
     subject: candidatureEntretienRappelSubject,
@@ -933,7 +948,7 @@ const TEMPLATES: TemplateMap = {
     subject: clientGardeMessageSubject,
     component: ClientGardeMessageEmail,
   },
-  // Règle « appel réel » (lot S3) : DORMANTS, livrés au worker avant leurs émetteurs ; aucun gabaritRepli.
+  // Règle « appel réel » (lot S3) : émis par `equipe/demandes/emetteurs-appel.ts` ; aucun gabaritRepli.
   "demande-appel-offre": {
     subject: demandeAppelOffreSubject,
     component: DemandeAppelOffreEmail,
@@ -1157,6 +1172,20 @@ const TEMPLATES: TemplateMap = {
   "questionnaire-reponses-recues": {
     subject: questionnaireReponsesRecuesSubject,
     component: QuestionnaireReponsesRecuesEmail,
+  },
+  // L5c, temps 1 — connu du worker, émis par personne pour l'instant.
+  "questionnaire-cadrage-recu": {
+    subject: questionnaireCadrageRecuSubject,
+    component: QuestionnaireCadrageRecuEmail,
+  },
+  // L5d, temps 1 — connus du worker, émis par personne pour l'instant.
+  "session-changement-stagiaire": {
+    subject: sessionChangementSubject,
+    component: SessionChangementStagiaireEmail,
+  },
+  "session-changement-entreprise": {
+    subject: sessionChangementSubject,
+    component: SessionChangementEntrepriseEmail,
   },
   // Questionnaire de pré-audit (2026-10-24) — envoyé UNIQUEMENT par clic de Will, avec aperçu.
   "questionnaire-avant-audit": {

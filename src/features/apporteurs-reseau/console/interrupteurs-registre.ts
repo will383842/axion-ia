@@ -17,15 +17,10 @@ import {
   type CleReglageEquipe,
 } from "@/server/equipe/interrupteurs";
 
-/** Ce que l'interrupteur touche, quand c'est sensible. */
-export type NatureRisque = "argent" | "envois";
+import { MESSAGE_RISQUE, type NatureRisque } from "./interrupteurs-bascule";
 
-export const MESSAGE_RISQUE: Readonly<Record<NatureRisque, string>> = {
-  argent:
-    "Attention : cet interrupteur touche à l'argent des apporteurs (commissions, primes, paiements ou droits liés).",
-  envois:
-    "Attention : cet interrupteur peut faire partir des e-mails ou des messages vers des apporteurs ou leurs clients.",
-};
+export { MESSAGE_RISQUE, type NatureRisque };
+export type { EtatBasculeInterrupteur } from "./interrupteurs-bascule";
 
 /** Interrupteurs `equipe.*` sensibles. Une clé absente de cette table n'a pas d'avertissement. */
 export const RISQUES_EQUIPE: Readonly<Partial<Record<CleEquipe, NatureRisque>>> = {
@@ -40,6 +35,8 @@ export const RISQUES_EQUIPE: Readonly<Partial<Record<CleEquipe, NatureRisque>>> 
   [CLES_EQUIPE.relancesEntreprise]: "envois",
   [CLES_EQUIPE.gardeDemandes]: "envois",
   [CLES_EQUIPE.fenetreRappel]: "envois",
+  [CLES_EQUIPE.emailsDemandeAppel]: "envois",
+  [CLES_EQUIPE.emailReponseClient]: "envois",
 };
 
 /** Thèmes de l'écran : l'ordre du tableau est l'ordre d'affichage. */
@@ -97,6 +94,8 @@ export const THEME_EQUIPE: Readonly<Record<CleEquipe, ThemeEquipe>> = {
   [C.accesDemandesContact]: "demandes",
   [C.fenetreRappel]: "demandes",
   [C.consoleAppels]: "demandes",
+  [C.emailsDemandeAppel]: "demandes",
+  [C.emailReponseClient]: "demandes",
   [C.fenetreDeclarationPage]: "demandes",
   [C.invitationAuto]: "envois",
   [C.rappels]: "envois",
@@ -271,6 +270,3 @@ export const VARIABLES_APPORTEUR: readonly VariableApporteur[] = [
     effet: "Les retours des apporteurs sont recueillis et affichés dans la console.",
   },
 ];
-
-export type EtatBasculeInterrupteur =
-  { ok: true; message: string; actif: boolean } | { ok: false; error: string };

@@ -158,17 +158,15 @@ export function clampTauxLigneCreation(taux: number, tauxStandard: number): numb
 /**
  * Le régime à employer, lu depuis une valeur de configuration.
  *
- * 🔑 LA QUATRIÈME PORTE, et c'est un test existant qui l'a trouvée. Le verrou
- * posé sur les trois portes d'USAGE corrigeait les montants et la mention, mais
- * pas ce que la facture ENREGISTRE : `facturation-service` persistait le régime
- * brut de la config. Une facture serait née avec `regimeTva: "exoneration_261"`
- * ET 20 % de TVA — un enregistrement qui se contredit lui-même, exactement ce
- * qu'on refuse pour la mention imprimée.
+ * 🔑 C'est LE verrou du régime, au point de création (ADR 0050 §3) : une exonération ou une
+ * franchise saisie en configuration devient `assujetti` (`regimeTvaApplique`), une valeur absente
+ * ou inconnue donne le régime par défaut. Montants, mention imprimée et régime ENREGISTRÉ sur la
+ * pièce partent ainsi de la même valeur et ne peuvent pas se contredire.
  *
- * ⚠️ Les deux verrous sont COMPLÉMENTAIRES, aucun ne remplace l'autre :
- *  - celui-ci protège ce qui est LU et ENREGISTRÉ, aux sites qui l'emploient ;
- *  - celui des trois portes protège les chemins qui ne passeraient pas par ici,
- *    y compris ceux écrits demain par quelqu'un qui n'aura pas lu l'ADR 0050.
+ * ⚠️ Aucun autre verrou ne rattrape un oubli : `tauxTvaLigne`, `computeTotauxFacture` et
+ * `mentionTva` reproduisent le régime reçu, parce qu'ils servent aussi à re-rendre une pièce déjà
+ * émise. Tout site qui lit `regime_tva` pour créer une pièce ou afficher la mention passe donc
+ * par ici ; le taux de ligne a son propre verrou, `normaliserLignesPourActivite`.
  */
 export function regimeTvaDepuisConfig(valeur: unknown): RegimeTva {
   return isRegimeTva(valeur) ? regimeTvaApplique(valeur) : REGIME_TVA_DEFAUT;
@@ -196,6 +194,23 @@ export interface TotauxFacture {
 }
 
 /**
+ * Arrondit au centime en traitant les négatifs comme les positifs : `Math.round` monte les
+ * demi-centimes vers +∞, et l'avoir d'une facture juste différait alors d'un centime. Jamais -0.
+ */
+export function arrondirCents(n: number): number {
+  const absolu = Math.round(Math.abs(n));
+  return n < 0 && absolu !== 0 ? -absolu : absolu;
+}
+
+/**
+ * HT d'une ligne de facture ou d'avoir, en centimes. Seul calcul à employer pour le total comme
+ * pour l'affichage : un avoir est alors l'opposé exact de sa facture.
+ */
+export function htLigneCents(ligne: { quantite: number; prixUnitaireHtCents: number }): number {
+  return arrondirCents(ligne.quantite * ligne.prixUnitaireHtCents);
+}
+
+/**
  * Calcule les totaux d'une facture : total HT, ventilation de la TVA par taux
  * (base + montant), total TVA et total TTC. La TVA est calculée par GROUPE de
  * taux (somme des bases puis application du taux) — méthode standard.
@@ -209,7 +224,7 @@ export function computeTotauxFacture(
   let totalHtCents = 0;
 
   for (const ligne of lignes) {
-    const htLigne = Math.round(ligne.quantite * ligne.prixUnitaireHtCents);
+    const htLigne = htLigneCents(ligne);
     totalHtCents += htLigne;
     const taux = tauxTvaLigne(regime, ligne, tauxStandard);
     baseParTaux.set(taux, (baseParTaux.get(taux) ?? 0) + htLigne);
@@ -220,7 +235,7 @@ export function computeTotauxFacture(
     .map(([tauxPercent, baseHtCents]) => ({
       tauxPercent,
       baseHtCents,
-      montantTvaCents: Math.round((baseHtCents * tauxPercent) / 100),
+      montantTvaCents: arrondirCents((baseHtCents * tauxPercent) / 100),
     }));
 
   const totalTvaCents = ventilation.reduce((sum, v) => sum + v.montantTvaCents, 0);

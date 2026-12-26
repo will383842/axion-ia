@@ -17,7 +17,21 @@
  * Re-fetch automatique si expiré.
  *
  * Doc : <https://developers.google.com/webmaster-tools/v1/searchanalytics/query>
+ *
+ * P-gsc-10 : `SEO_GOOGLE_COMPTE_SERVICE_ENABLED="true"` remplace ce jeton personnel par un compte de
+ * service en lecture seule (`src/server/google-compte-service`), sans aucun retour au jeton personnel.
  */
+
+import {
+  compteServiceActif,
+  CompteServiceError,
+  compteServiceUtilisable,
+  jetonCompteService,
+  signalerEcritureRefusee,
+  suivreRefusGoogle,
+} from "@/server/google-compte-service";
+import { appelsGscReportes, noterAppelGsc } from "./gsc-quota";
+import { resoudreSiteUrl } from "@/server/seo-pilotage/adaptateur/propriete";
 
 interface CachedAccessToken {
   readonly token: string;
@@ -40,11 +54,33 @@ class GscOauthError extends Error {
 }
 
 /**
+ * Délai maximal d'une inspection, jeton COMPRIS. Sans lui, un Google muet bloque la file du pilotage et
+ * empêche l'arrêt propre du worker, qui dispose de 30 s. Deux délais séparés s'additionnaient (40 s).
+ */
+const DELAI_APPEL_GOOGLE_MS = 20_000;
+
+/** Rend `p`, ou lève à l'échéance. `p` continue seul : un jeton lent sert encore à l'appel suivant. */
+async function avantEcheance<T>(p: Promise<T>, echeance: AbortSignal): Promise<T> {
+  let couper = (): void => undefined;
+  const coupure = new Promise<never>((_ok, refuser) => {
+    couper = () => refuser(new Error("délai dépassé"));
+  });
+  if (echeance.aborted) couper();
+  else echeance.addEventListener("abort", couper, { once: true });
+  try {
+    return await Promise.race([p, coupure]);
+  } finally {
+    echeance.removeEventListener("abort", couper);
+  }
+}
+
+/**
  * Refresh access_token via OAuth refresh_token flow.
  * Cache 55 min (sous 1h Google TTL) pour mutualiser entre les ~500 articles
  * d'un même run du worker keyword-sync.
  */
 async function getAccessToken(fetchImpl: typeof fetch = fetch): Promise<string> {
+  if (compteServiceActif()) return jetonCompteService("lecture", { fetchImpl });
   if (cachedToken && cachedToken.expiresAt > Date.now() + 60_000) {
     return cachedToken.token;
   }
@@ -70,6 +106,7 @@ async function getAccessToken(fetchImpl: typeof fetch = fetch): Promise<string> 
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body: body.toString(),
+    signal: AbortSignal.timeout(DELAI_APPEL_GOOGLE_MS),
   });
 
   if (!res.ok) {
@@ -89,6 +126,21 @@ async function getAccessToken(fetchImpl: typeof fetch = fetch): Promise<string> 
   const ttlMs = (data.expires_in ?? 3600) * 1000 - 5 * 60_000;
   cachedToken = { token: data.access_token, expiresAt: Date.now() + ttlMs };
   return data.access_token;
+}
+
+/** Les identifiants du mode choisi sont là. Compte de service allumé mais clé invalide : alerte, et faux. */
+function authentificationPrete(): boolean {
+  if (compteServiceActif()) return compteServiceUtilisable();
+  return Boolean(
+    process.env["GSC_OAUTH_CLIENT_ID"] &&
+    process.env["GSC_OAUTH_CLIENT_SECRET"] &&
+    process.env["GSC_OAUTH_REFRESH_TOKEN"],
+  );
+}
+
+/** Corps d'erreur pour le journal : jamais recopié avec le compte de service (il peut citer le compte). */
+async function corpsPourJournal(res: Response): Promise<string> {
+  return compteServiceActif() ? "" : res.text().catch(() => "");
 }
 
 /**
@@ -115,6 +167,7 @@ export async function gscTopKeywordsForUrl(
   targetUrl: string,
   daysWindow = 28,
   topN = 10,
+  propriete?: string,
 ): Promise<ReadonlyArray<{
   keyword: string;
   position: number;
@@ -122,17 +175,11 @@ export async function gscTopKeywordsForUrl(
   impressions: number;
   clicks: number;
 }> | null> {
-  const propertyUrl = process.env["GSC_PROPERTY_URL"];
+  const propertyUrl = resoudreSiteUrl(propriete);
   if (!propertyUrl) return null;
 
   // Test des autres credentials avant l'appel coûteux.
-  if (
-    !process.env["GSC_OAUTH_CLIENT_ID"] ||
-    !process.env["GSC_OAUTH_CLIENT_SECRET"] ||
-    !process.env["GSC_OAUTH_REFRESH_TOKEN"]
-  ) {
-    return null;
-  }
+  if (!authentificationPrete()) return null;
 
   let accessToken: string;
   try {
@@ -176,7 +223,8 @@ export async function gscTopKeywordsForUrl(
   });
 
   if (!res.ok) {
-    const text = await res.text().catch(() => "");
+    await suivreRefusGoogle(res, "lecture", accessToken);
+    const text = await corpsPourJournal(res);
     console.error(
       `[gsc-client] query failed for ${targetUrl}: ${res.status} ${text.slice(0, 150)}`,
     );
@@ -211,21 +259,16 @@ export async function gscTopKeywordsForUrl(
 export async function gscPageMetricsForUrl(
   targetUrl: string,
   daysWindow = 28,
+  propriete?: string,
 ): Promise<{
   ctr: number; // 0-1
   impressions: number;
   clicks: number;
   position: number; // 1.0 = #1 SERP
 } | null> {
-  const propertyUrl = process.env["GSC_PROPERTY_URL"];
+  const propertyUrl = resoudreSiteUrl(propriete);
   if (!propertyUrl) return null;
-  if (
-    !process.env["GSC_OAUTH_CLIENT_ID"] ||
-    !process.env["GSC_OAUTH_CLIENT_SECRET"] ||
-    !process.env["GSC_OAUTH_REFRESH_TOKEN"]
-  ) {
-    return null;
-  }
+  if (!authentificationPrete()) return null;
 
   let accessToken: string;
   try {
@@ -263,7 +306,8 @@ export async function gscPageMetricsForUrl(
   });
 
   if (!res.ok) {
-    const text = await res.text().catch(() => "");
+    await suivreRefusGoogle(res, "lecture", accessToken);
+    const text = await corpsPourJournal(res);
     console.error(
       `[gsc-client] page metrics failed for ${targetUrl}: ${res.status} ${text.slice(0, 150)}`,
     );
@@ -344,16 +388,11 @@ export interface GscUrlInspectionResult {
 export async function gscInspectUrl(
   inspectedUrl: string,
   languageCode = "fr-FR",
+  propriete?: string,
 ): Promise<GscUrlInspectionResult | null> {
-  const propertyUrl = process.env["GSC_PROPERTY_URL"];
+  const propertyUrl = resoudreSiteUrl(propriete);
   if (!propertyUrl) return null;
-  if (
-    !process.env["GSC_OAUTH_CLIENT_ID"] ||
-    !process.env["GSC_OAUTH_CLIENT_SECRET"] ||
-    !process.env["GSC_OAUTH_REFRESH_TOKEN"]
-  ) {
-    return null;
-  }
+  if (!authentificationPrete()) return null;
 
   let accessToken: string;
   try {
@@ -377,7 +416,8 @@ export async function gscInspectUrl(
   });
 
   if (!res.ok) {
-    const text = await res.text().catch(() => "");
+    await suivreRefusGoogle(res, "lecture", accessToken);
+    const text = await corpsPourJournal(res);
     console.error(
       `[gsc-client] urlInspect failed for ${inspectedUrl}: ${res.status} ${text.slice(0, 200)}`,
     );
@@ -394,16 +434,23 @@ export async function gscInspectUrl(
 //
 // Champs de `searchanalytics.query` utilisés (doc Google, v3 webmasters) :
 //   requête : startDate, endDate (YYYY-MM-DD, heure du Pacifique), dimensions[]
-//   (date|page|query|country|device|searchAppearance), type (web), dataState
-//   (final|all), aggregationType (auto|byPage|byProperty),
+//   (date|hour|page|query|country|device|searchAppearance), type (web), dataState
+//   (final|all|hourly_all), aggregationType (auto|byPage|byProperty),
 //   rowLimit (1..25000), startRow (≥ 0), dimensionFilterGroups.
 //   réponse : rows[{keys, clicks, impressions, ctr, position}],
-//   responseAggregationType, metadata.first_incomplete_date.
+//   responseAggregationType, metadata.first_incomplete_date, metadata.first_incomplete_hour.
 // Aucun identifiant ni corps de réponse n'est jamais recopié dans un message.
 // ════════════════════════════════════════════════════════════════════════════
 
 export type GscDimension =
-  "date" | "page" | "query" | "country" | "device" | "searchAppearance" | "brandedClassification";
+  | "date"
+  | "hour"
+  | "page"
+  | "query"
+  | "country"
+  | "device"
+  | "searchAppearance"
+  | "brandedClassification";
 /** Classement officiel marque / hors marque (dimension et filtre `brandedClassification`, opérateur `equals` seul). */
 export type GscClassificationMarque = "BRANDED" | "NON_BRANDED";
 /** Types de recherche de l'API Search Analytics (lot 24). `web` reste le défaut partout. */
@@ -414,14 +461,21 @@ export const TYPES_RECHERCHE = [
   "discover",
   "googleNews",
   "webMultimodal",
+  "news",
 ] as const;
 export type GscTypeRecherche = (typeof TYPES_RECHERCHE)[number];
-export type GscDataState = "final" | "all";
+/** `hourly_all` : données partielles, ventilées par heure (avec la dimension `hour`). */
+export type GscDataState = "final" | "all" | "hourly_all";
 export type GscAggregationType = "auto" | "byPage" | "byProperty";
 
 export type GscEtat = "ok" | "identifiants_absents" | "refus" | "quota" | "erreur";
 
+/** Périmètre : `GENERATIVE_AI` = fonctions d'IA générative seulement ; `OVERALL` (défaut) les contient. */
+export type GscScope = "OVERALL" | "GENERATIVE_AI";
+
 export interface GscSearchAnalyticsParams {
+  /** Absent : requête inchangée (tout, IA comprise). */
+  readonly scope?: GscScope;
   readonly startDate: string;
   readonly endDate: string;
   readonly dimensions: ReadonlyArray<GscDimension>;
@@ -452,6 +506,8 @@ export interface GscLotDeps {
   /** Nombre maximal de pages lues (défaut 40, soit 1 M de lignes). */
   readonly pagesMax?: number;
   readonly maintenant?: () => Date;
+  /** P-gsc-12 : autre propriété (défaut : `GSC_PROPERTY_URL`). */
+  readonly propriete?: string;
 }
 
 export interface GscLotResultat {
@@ -460,6 +516,10 @@ export interface GscLotResultat {
   /** true seulement si la dernière page lue était incomplète (fin naturelle des données). */
   readonly complet: boolean;
   readonly premierJourIncomplet?: string;
+  /** `hourly_all` groupé par `hour` seulement : première heure encore partielle. */
+  readonly premiereHeureIncomplete?: string;
+  /** Code HTTP d'une réponse d'erreur, rendu seulement quand `scope` est demandé. */
+  readonly statut?: number;
   /** Message sûr : jamais d'identifiant, jamais de corps de réponse. */
   readonly message?: string;
 }
@@ -478,13 +538,8 @@ const ATTENTE_RETRY_AFTER_MAX_MS = 60_000;
 const attendreParDefaut = (ms: number): Promise<void> =>
   new Promise((resolve) => setTimeout(resolve, ms));
 
-function identifiantsPresents(): boolean {
-  return Boolean(
-    process.env["GSC_PROPERTY_URL"] &&
-    process.env["GSC_OAUTH_CLIENT_ID"] &&
-    process.env["GSC_OAUTH_CLIENT_SECRET"] &&
-    process.env["GSC_OAUTH_REFRESH_TOKEN"],
-  );
+function identifiantsPresents(propriete?: string): boolean {
+  return Boolean(resoudreSiteUrl(propriete) && authentificationPrete());
 }
 
 function entierOuDefaut(v: number | undefined, defaut: number, min: number, max: number): number {
@@ -570,15 +625,24 @@ export async function gscSearchAnalytics(
     return resultatVide("erreur", "Valeur brandedClassification inconnue.");
   }
 
-  if (!identifiantsPresents()) {
-    return resultatVide("identifiants_absents", "Identifiants Search Console absents.");
+  if (!identifiantsPresents(deps.propriete)) {
+    return resultatVide(
+      "identifiants_absents",
+      compteServiceActif()
+        ? "Compte de service Google allumé, mais clé (GSC_SA_JSON) ou propriété absente ou invalide."
+        : "Identifiants Search Console absents.",
+    );
   }
-  const propertyUrl = process.env["GSC_PROPERTY_URL"] as string;
+  const propertyUrl = resoudreSiteUrl(deps.propriete) as string;
 
   let accessToken: string;
   try {
     accessToken = await getAccessToken(fetchImpl);
   } catch (err) {
+    if (err instanceof CompteServiceError) {
+      const refus = err.statut === 400 || err.statut === 401 || err.statut === 403;
+      return resultatVide(refus ? "refus" : "erreur", err.message);
+    }
     const status = err instanceof GscOauthError ? err.status : null;
     if (status === 400 || status === 401 || status === 403) {
       return resultatVide("refus", "Jeton OAuth refusé par Google.");
@@ -589,6 +653,7 @@ export async function gscSearchAnalytics(
   const url = `${WEBMASTERS_API}/sites/${encodeURIComponent(propertyUrl)}/searchAnalytics/query`;
   const rows: GscSearchRow[] = [];
   let premierJourIncomplet: string | undefined;
+  let premiereHeureIncomplete: string | undefined;
 
   const echec = (etat: GscEtat, message: string): GscLotResultat => ({
     etat,
@@ -609,6 +674,7 @@ export async function gscSearchAnalytics(
     };
     if (params.aggregationType) corps["aggregationType"] = params.aggregationType;
     if (params.dataState) corps["dataState"] = params.dataState;
+    if (params.scope) corps["scope"] = params.scope;
     const filtres: Array<{ dimension: string; operator: "equals"; expression: string }> = [];
     if (params.pageEquals !== undefined) {
       filtres.push({ dimension: "page", operator: "equals", expression: params.pageEquals });
@@ -635,6 +701,9 @@ export async function gscSearchAnalytics(
     let essai = 0;
     let res: Response;
     for (;;) {
+      if (appelsGscReportes()) {
+        return echec("quota", "Reporté : 3 refus 429 de Search Console en 10 minutes.");
+      }
       try {
         res = await fetchImpl(url, {
           method: "POST",
@@ -644,6 +713,7 @@ export async function gscSearchAnalytics(
       } catch {
         return echec("erreur", "Appel Search Console impossible (réseau).");
       }
+      noterAppelGsc(res.status);
       if (res.status !== 429) break;
       await res.body?.cancel().catch(() => undefined);
       if (essai >= essaisMax) return echec("quota", "Search Console limite le débit (429).");
@@ -653,6 +723,7 @@ export async function gscSearchAnalytics(
     }
 
     if (!res.ok) {
+      await suivreRefusGoogle(res, "lecture", accessToken);
       if (res.status === 403) {
         const raisons = await raisonsErreurGoogle(res);
         if (raisons.some((r) => RAISONS_QUOTA.has(r))) {
@@ -664,12 +735,13 @@ export async function gscSearchAnalytics(
         cachedToken = null; // jeton révoqué : ne pas le garder 55 min
         return echec("refus", "Accès Search Console refusé (401).");
       }
-      return echec("erreur", `Search Console a répondu ${res.status}.`);
+      const r = echec("erreur", `Search Console a répondu ${res.status}.`);
+      return params.scope ? { ...r, statut: res.status } : r;
     }
 
     let data: {
       rows?: unknown;
-      metadata?: { first_incomplete_date?: string };
+      metadata?: { first_incomplete_date?: string; first_incomplete_hour?: string };
     } | null;
     try {
       data = (await res.json()) as typeof data;
@@ -685,6 +757,9 @@ export async function gscSearchAnalytics(
     if (typeof data.metadata?.first_incomplete_date === "string") {
       premierJourIncomplet = data.metadata.first_incomplete_date;
     }
+    if (typeof data.metadata?.first_incomplete_hour === "string") {
+      premiereHeureIncomplete = data.metadata.first_incomplete_hour;
+    }
     const lot = (data.rows ?? []) as GscSearchRow[];
     rows.push(...lot);
     if (lot.length < taillePage) {
@@ -693,6 +768,7 @@ export async function gscSearchAnalytics(
         rows,
         complet: true,
         ...(premierJourIncomplet ? { premierJourIncomplet } : {}),
+        ...(premiereHeureIncomplete ? { premiereHeureIncomplete } : {}),
       };
     }
     startRow += lot.length;
@@ -807,13 +883,15 @@ export interface GscInspectionDetail {
 
 export async function gscInspecterUrlDetaille(
   url: string,
-  deps: Pick<GscLotDeps, "fetchImpl"> = {},
+  deps: Pick<GscLotDeps, "fetchImpl" | "propriete"> = {},
 ): Promise<GscInspectionDetail> {
-  if (!identifiantsPresents()) return { etat: "identifiants_absents" };
+  if (!identifiantsPresents(deps.propriete)) return { etat: "identifiants_absents" };
   const fetchImpl = deps.fetchImpl ?? fetch;
+  // Une seule échéance pour le jeton, l'appel et la lecture de la réponse.
+  const echeance = AbortSignal.timeout(DELAI_APPEL_GOOGLE_MS);
   let accessToken: string;
   try {
-    accessToken = await getAccessToken(fetchImpl);
+    accessToken = await avantEcheance(getAccessToken(fetchImpl), echeance);
   } catch {
     return { etat: "erreur" };
   }
@@ -824,15 +902,17 @@ export async function gscInspecterUrlDetaille(
       headers: { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json" },
       body: JSON.stringify({
         inspectionUrl: url,
-        siteUrl: process.env["GSC_PROPERTY_URL"],
+        siteUrl: resoudreSiteUrl(deps.propriete),
         languageCode: "fr-FR",
       }),
+      signal: echeance,
     });
   } catch {
     return { etat: "erreur" };
   }
   if (res.status === 429) return { etat: "quota" };
   if (!res.ok) {
+    await suivreRefusGoogle(res, "lecture", accessToken);
     if (res.status === 403) {
       const raisons = await raisonsErreurGoogle(res);
       if (raisons.some((r) => RAISONS_QUOTA.has(r))) return { etat: "quota" };
@@ -861,9 +941,13 @@ export type GscSoumissionSitemapEtat =
 
 export async function gscSoumettreSitemap(
   urlSitemap: string,
-  deps: Pick<GscLotDeps, "fetchImpl"> = {},
+  deps: Pick<GscLotDeps, "fetchImpl" | "propriete"> = {},
 ): Promise<{ etat: GscSoumissionSitemapEtat }> {
-  if (!identifiantsPresents()) return { etat: "identifiants_absents" };
+  if (!identifiantsPresents(deps.propriete)) return { etat: "identifiants_absents" };
+  if (compteServiceActif()) {
+    signalerEcritureRefusee();
+    return { etat: "portee_insuffisante" };
+  }
   const fetchImpl = deps.fetchImpl ?? fetch;
   let accessToken: string;
   try {
@@ -871,7 +955,7 @@ export async function gscSoumettreSitemap(
   } catch {
     return { etat: "erreur" };
   }
-  const site = process.env["GSC_PROPERTY_URL"] as string;
+  const site = resoudreSiteUrl(deps.propriete) as string;
   let res: Response;
   try {
     res = await fetchImpl(
@@ -946,9 +1030,9 @@ function normaliserSitemap(brut: unknown): GscSitemap | null {
 
 async function lireSitemapsApi(
   feedpath: string | null,
-  deps: Pick<GscLotDeps, "fetchImpl">,
+  deps: Pick<GscLotDeps, "fetchImpl" | "propriete">,
 ): Promise<{ etat: GscSitemapsEtat; brut?: unknown }> {
-  if (!identifiantsPresents()) return { etat: "identifiants_absents" };
+  if (!identifiantsPresents(deps.propriete)) return { etat: "identifiants_absents" };
   const fetchImpl = deps.fetchImpl ?? fetch;
   let accessToken: string;
   try {
@@ -956,7 +1040,7 @@ async function lireSitemapsApi(
   } catch {
     return { etat: "erreur" };
   }
-  const site = process.env["GSC_PROPERTY_URL"] as string;
+  const site = resoudreSiteUrl(deps.propriete) as string;
   const base = `${WEBMASTERS_API}/sites/${encodeURIComponent(site)}/sitemaps`;
   let res: Response;
   try {
@@ -968,6 +1052,7 @@ async function lireSitemapsApi(
   }
   if (res.status === 429) return { etat: "quota" };
   if (!res.ok) {
+    await suivreRefusGoogle(res, "lecture", accessToken);
     if (res.status === 403) {
       const raisons = await raisonsErreurGoogle(res);
       if (raisons.some((r) => RAISONS_QUOTA.has(r))) return { etat: "quota" };
@@ -982,7 +1067,7 @@ async function lireSitemapsApi(
 }
 
 export async function gscListerSitemaps(
-  deps: Pick<GscLotDeps, "fetchImpl"> = {},
+  deps: Pick<GscLotDeps, "fetchImpl" | "propriete"> = {},
 ): Promise<{ etat: GscSitemapsEtat; sitemaps?: GscSitemap[] }> {
   const r = await lireSitemapsApi(null, deps);
   if (r.etat !== "ok") return { etat: r.etat };
@@ -995,7 +1080,7 @@ export async function gscListerSitemaps(
 
 export async function gscLireSitemap(
   chemin: string,
-  deps: Pick<GscLotDeps, "fetchImpl"> = {},
+  deps: Pick<GscLotDeps, "fetchImpl" | "propriete"> = {},
 ): Promise<{ etat: GscSitemapsEtat; sitemap?: GscSitemap }> {
   const r = await lireSitemapsApi(chemin, deps);
   if (r.etat !== "ok") return { etat: r.etat };
@@ -1033,7 +1118,10 @@ export async function gscListerProprietes(
     return { etat: "erreur" };
   }
   if (res.status === 429) return { etat: "quota" };
-  if (!res.ok) return { etat: "erreur" };
+  if (!res.ok) {
+    await suivreRefusGoogle(res, "lecture", accessToken);
+    return { etat: "erreur" };
+  }
   let brut: { siteEntry?: unknown } | null;
   try {
     brut = (await res.json()) as typeof brut;

@@ -14,6 +14,10 @@
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+// Seule la clé du marqueur est lue ; le vrai module charge la session et la base.
+vi.mock("@/server/qualiopi/documents/signature/lien-a-l-envoi", () => ({
+  CLE_MARQUEUR: "lienSignatureALEnvoi",
+}));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     trainingSession: { findUnique: vi.fn() },
@@ -378,5 +382,46 @@ describe("exemplaire signé", () => {
     ]);
     const m = await chargerDossierSession("s1", { role: "admin" });
     expect(m!.elements.some((e) => e.cle === "piece-signee:ps")).toBe(false);
+  });
+});
+
+describe("corps réservés : la même règle que « E-mails envoyés »", () => {
+  const exemplaire = () =>
+    p["emailLog"]!["findMany"]!.mockResolvedValue([
+      {
+        id: "m9",
+        template: "piece-exemplaire-signe",
+        recipient: "signataire@example.test",
+        status: "sent",
+        bounceType: null,
+        entityType: "DocumentGenere",
+        entityId: "p2",
+        sentAt: new Date("2026-06-03T08:00:00Z"),
+        createdAt: new Date("2026-06-03T08:00:00Z"),
+        contenu: { subject: "Exemplaire", html: "<p>c</p>", text: "corps", attachmentNames: [] },
+      },
+    ]);
+  const ligne = (m: Awaited<ReturnType<typeof chargerDossierSession>>) =>
+    m!.elements.find((e) => e.cle === "email:m9")!;
+
+  it.each(["editor", "secretaire", "responsable_qualite", "reader", null])(
+    "rôle %s : corps retiré, avec la phrase",
+    async (role) => {
+      exemplaire();
+      const e = ligne(await chargerDossierSession("s1", { role }));
+      expect(e.copie).toBeNull();
+      expect(e.etiquettes.join(" ")).toContain("réservé à la direction");
+    },
+  );
+
+  it.each(["admin", "super_admin"])("rôle %s : corps lisible", async (role) => {
+    exemplaire();
+    expect(ligne(await chargerDossierSession("s1", { role })).copie?.texte).toBe("corps");
+  });
+
+  it("le ZIP garde les copies entières", async () => {
+    exemplaire();
+    const m = await chargerDossierSession("s1", { role: null }, { copiesEntieres: true });
+    expect(ligne(m).copie?.texte).toBe("corps");
   });
 });

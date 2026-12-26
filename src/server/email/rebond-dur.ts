@@ -10,6 +10,7 @@
  * On consigne donc une ligne de journal dédiée, sans migration : même table, même lecture.
  */
 import { prisma } from "@/lib/prisma";
+import { hashEmailForLookup } from "@/lib/security/email-hash";
 import {
   BOUNCE_TYPE_LEVE,
   estAdresseDuDomaineDEnvoi,
@@ -47,10 +48,15 @@ export async function consignerRebondDur(input: {
   readonly destinataire: string;
   readonly motif: string | null;
   readonly survenuLe: Date;
+  /**
+   * L'adresse est DÉJÀ bloquée par ailleurs (e-mail écrit à la main) : la ligne est posée quel que
+   * soit le motif, pour que le blocage se voie et se lève depuis « E-mails envoyés ».
+   */
+  readonly dejaBloquee?: boolean;
 }): Promise<boolean> {
   // Jamais pour le domaine d'envoi (alerte seule), ni sans motif « adresse ou domaine inexistant ».
   if (estAdresseDuDomaineDEnvoi(input.destinataire)) return false;
-  if (!motifDitAdresseInexistante(input.motif)) return false;
+  if (input.dejaBloquee !== true && !motifDitAdresseInexistante(input.motif)) return false;
   const deja = await prisma.emailLog.findFirst({
     where: { recipient: input.destinataire, status: "bounced", bounceType: "hard" },
     select: { id: true },
@@ -88,9 +94,30 @@ export async function adressesEnRebondDur(
       select: { recipient: true },
       distinct: ["recipient"],
     });
-    return new Set(lignes.map((l) => l.recipient.toLowerCase()));
+    const enErreur = new Set(lignes.map((l) => l.recipient.toLowerCase()));
+    for (const a of await adressesEnRebondManuel(liste2)) enErreur.add(a);
+    return enErreur;
   } catch {
     return new Set();
+  }
+}
+
+/** Parmi ces adresses, celles dont un e-mail écrit à la main a rebondi (dur). Repli : aucune. */
+async function adressesEnRebondManuel(adresses: ReadonlyArray<string>): Promise<string[]> {
+  try {
+    const parEmpreinte = new Map(adresses.map((a) => [hashEmailForLookup(a) ?? "", a]));
+    const lignes = await prisma.emailManuel.findMany({
+      where: {
+        destinataireHash: { in: [...parEmpreinte.keys()] },
+        statut: "rebondi",
+        rebondType: "hard",
+      },
+      select: { destinataireHash: true },
+      distinct: ["destinataireHash"],
+    });
+    return lignes.flatMap((l) => parEmpreinte.get(l.destinataireHash) ?? []);
+  } catch {
+    return [];
   }
 }
 
@@ -111,5 +138,15 @@ export async function leverBlocageAdresse(input: {
     where: { recipient: adresse, status: "bounced", bounceType: "hard" },
     data: { bounceType: BOUNCE_TYPE_LEVE, error: `Blocage levé par ${input.parUserId} le ${le}` },
   });
-  return r.count;
+  // Même levée sur les e-mails écrits à la main (`lireRebondDur` les lit aussi) : la ligne reste
+  // `rebondi`, son type ne bloque plus.
+  const empreinte = hashEmailForLookup(adresse);
+  const manuels =
+    empreinte === null
+      ? { count: 0 }
+      : await prisma.emailManuel.updateMany({
+          where: { destinataireHash: empreinte, statut: "rebondi", rebondType: "hard" },
+          data: { rebondType: "soft", motif: `Blocage levé par ${input.parUserId} le ${le}` },
+        });
+  return r.count + manuels.count;
 }

@@ -11,7 +11,7 @@
 //   - DÉCOUVERTE et AVANCÉ ne partagent JAMAIS une urlCible (anti-cannibalisation).
 //   - urlCible = routes audit RÉELLES uniquement (anti-soft-404) :
 //     /fr/audit, /fr/audit/tpe-1-jour, /fr/audit/cible, /fr/audit/strategique-pme,
-//     /fr/audit/strategique-eti, /fr/audit/demande.
+//     /fr/audit/demande (/fr/audit/strategique-eti retirée le 22/12 : ses mots-clés visent /fr/audit).
 //   - AUCUN claim de financement (Qualiopi/OPCO/CPF/aide/subvention) — Axion-IA
 //     n'en a aucun (sinon publicité trompeuse) ; filtré aussi par isClean().
 
@@ -120,7 +120,7 @@ export const KW_AUDIT_MATURITE: KeywordSeed[] = [
     maturite_cible: "avance",
     niveau: 2,
     priorite: 1,
-    urlCible: "/fr/audit/strategique-eti",
+    urlCible: "/fr/audit",
     canonicalParent: PILIER,
     note: "AVANCÉ — POC déjà démarré, enjeu de mise à l'échelle.",
   },
@@ -154,7 +154,7 @@ export const KW_AUDIT_MATURITE: KeywordSeed[] = [
     maturite_cible: "avance",
     niveau: 2,
     priorite: 2,
-    urlCible: "/fr/audit/strategique-eti",
+    urlCible: "/fr/audit",
     canonicalParent: PILIER,
   },
   {
@@ -165,7 +165,7 @@ export const KW_AUDIT_MATURITE: KeywordSeed[] = [
     maturite_cible: "avance",
     niveau: 2,
     priorite: 1,
-    urlCible: "/fr/audit/strategique-eti",
+    urlCible: "/fr/audit",
     canonicalParent: PILIER,
   },
   {
@@ -176,7 +176,7 @@ export const KW_AUDIT_MATURITE: KeywordSeed[] = [
     maturite_cible: "avance",
     niveau: 3,
     priorite: 2,
-    urlCible: "/fr/audit/strategique-eti",
+    urlCible: "/fr/audit",
     canonicalParent: PILIER,
   },
   {
@@ -198,7 +198,7 @@ export const KW_AUDIT_MATURITE: KeywordSeed[] = [
     maturite_cible: "avance",
     niveau: 3,
     priorite: 2,
-    urlCible: "/fr/audit/strategique-eti",
+    urlCible: "/fr/audit",
     canonicalParent: PILIER,
   },
 

@@ -7,7 +7,9 @@
  */
 import { htmlVersBlocs, blocsTexteJson, blocsDeSection } from "./regles";
 import type { Proposition } from "./plan";
-import { ambigusNonCouverts, gabaritOverrides, resume } from "./plan";
+import { ambigusNonCouverts, gabaritOverrides, gabaritRetraitQuestions, resume } from "./plan";
+import { estChampEtiquette } from "./etiquettes";
+import { estChampCitation } from "./citations";
 
 export const CONTEXTE_CARACTERES = 150;
 const RETIRE_MAX = 800;
@@ -307,6 +309,16 @@ function sectionAmbigus(propositions: readonly Proposition[]): string[] {
       JSON.stringify(gabaritOverrides(propositions), null, 2),
       "```",
     );
+    const retraits = gabaritRetraitQuestions(propositions);
+    if (Object.keys(retraits).length > 0)
+      l.push(
+        "",
+        "Autre forme pour une FAQ d'article : retirer les seules questions nommées, sans recopier le `faqJson`. Relire la liste avant de copier :",
+        "",
+        "```json",
+        JSON.stringify(retraits, null, 2),
+        "```",
+      );
   }
   return l;
 }
@@ -326,12 +338,15 @@ export function construireRapport(
   ];
   const r = resume(propositions);
   l.push(
-    `Contenus concernés : ${r.total} · à réécrire : ${r.a_reecrire}${r.partiels > 0 ? ` + ${r.partiels} partiels` : ""} · ambigus : ${r.ambigus}`,
+    `Contenus concernés : ${r.total} · à réécrire : ${r.a_reecrire}${r.partiels > 0 ? ` + ${r.partiels} partiels` : ""} · ambigus : ${r.ambigus}${r.reportes ? ` · reportés : ${r.reportes}` : ""}`,
     "",
   );
   l.push("## Modifications (passage retiré, contexte, remplacement)");
   for (const x of propositions)
-    for (const c of Object.keys(x.apres))
+    // Les liens détachés (étiquettes, citations) ont leur section (ajoutée par le script).
+    for (const c of Object.keys(x.apres).filter(
+      (k) => !estChampEtiquette(k) && !estChampCitation(k),
+    ))
       l.push(...lignesModification(x.cle, c, x.avant[c], x.apres[c]));
   l.push("", "## Règles ciblées appliquées (fragments, décomptes, cellules, questions)");
   for (const x of propositions) for (const g of x.regles ?? []) l.push(`- \`${x.cle}\` · ${g}`);

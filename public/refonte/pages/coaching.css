@@ -593,15 +593,11 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+/* La carte de référence prend toute la largeur, sous le texte : même format qu'à l'accueil. */
+.p27 .cch-par,
 .p27 .cch-carte {
-  width: min(100%, 640px);
-  justify-self: center;
-}
-@media (min-width: 900px) {
-  .p27 .cch-par {
-    grid-template-columns: 0.8fr 1.2fr;
-    gap: var(--s-6);
-  }
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
 }
 
 /* 8. Questions fréquentes */
@@ -1254,26 +1250,23 @@
   border-color: var(--color-terracotta-deep);
   background: var(--color-terracotta-soft);
 }
-/* Sans carte à afficher : le titre à gauche, les régions à droite, plus de demi-page vide. */
+/* Au-dessus de la carte : le titre à gauche, les régions à droite. */
 @media (min-width: 900px) {
-  .p27 .cch-par:not(:has(.cch-carte)) {
-    grid-template-columns: 1fr;
-  }
-  .p27 .cch-par:not(:has(.cch-carte)) .cch-par-t {
+  .p27 .cch-par-t {
     display: grid;
     grid-template-columns: 0.8fr 1.2fr;
     column-gap: var(--s-6);
     align-items: start;
   }
-  .p27 .cch-par:not(:has(.cch-carte)) .cch-par-t > * {
+  .p27 .cch-par-t > * {
     grid-column: 1;
   }
-  .p27 .cch-par:not(:has(.cch-carte)) .cch-par-t > nav {
+  .p27 .cch-par-t > nav {
     grid-column: 2;
     grid-row: 1 / span 3;
     align-self: center;
   }
-  .p27 .cch-par:not(:has(.cch-carte)) .cch-regions {
+  .p27 .cch-par-t .cch-regions {
     margin-top: 0;
   }
 }

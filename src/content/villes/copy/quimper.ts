@@ -242,7 +242,7 @@ export const QUIMPER_COPY: VilleCopy = {
     },
     {
       q: "Quels secteurs économiques quimpérois ciblez-vous en priorité ?",
-      a: "Nous accompagnons en priorité les TPE et PME de l'agroalimentaire et de la transformation halieutique, du tourisme et de l'hébergement, du commerce de détail, de l'artisanat d'art (faïence), de la santé libérale et des services aux entreprises. Les ETI sont accompagnées de façon plus marginale.",
+      a: "Nous accompagnons en priorité les TPE et PME de l'agroalimentaire et de la transformation halieutique, du tourisme et de l'hébergement, du commerce de détail, de l'artisanat d'art (faïence), de la santé libérale et des services aux entreprises.",
     },
     {
       q: "Intervenez-vous aussi dans les communes de Quimper Bretagne Occidentale ?",

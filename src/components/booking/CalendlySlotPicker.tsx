@@ -63,6 +63,12 @@ interface CalendlySlotPickerProps {
   readonly isFr: boolean;
   readonly height: number;
   /**
+   * Sous 768 px, la boîte prend la hauteur de son contenu au lieu de défiler à
+   * l'intérieur (les horaires étaient presque cachés). `height` reste celle de
+   * l'ordinateur. Absent : hauteur fixe partout, comme avant (`/appel`, PIÈGE 2).
+   */
+  readonly hauteurLibreMobile?: boolean;
+  /**
    * Le clic mene-t-il a NOTRE formulaire, ou a la page Calendly ?
    *
    * 🔑 Passe en propriete plutot que lu ici : la decision appartient a la page,
@@ -265,6 +271,7 @@ export function CalendlySlotPicker({
   days,
   isFr,
   height,
+  hauteurLibreMobile = false,
   dureeMinutes,
   reservationDirecte = false,
   locale = "fr",
@@ -274,7 +281,11 @@ export function CalendlySlotPicker({
 }: CalendlySlotPickerProps) {
   const fmt = formatters(isFr);
   // Même boîte que le repli — voir PIÈGE 2.
-  const box: React.CSSProperties = { minWidth: "320px", height: `${height}px` };
+  const box = (
+    hauteurLibreMobile
+      ? { minWidth: "320px", "--axion-cal-h": `${height}px` }
+      : { minWidth: "320px", height: `${height}px` }
+  ) as React.CSSProperties;
 
   const byKey = new Map(days.map((d) => [d.dateKey, d]));
   const months = buildMonths(days.map((d) => d.dateKey));
@@ -289,7 +300,9 @@ export function CalendlySlotPicker({
   return (
     <div
       data-axion-cal=""
-      className="border-border bg-paper mx-auto flex w-full max-w-4xl flex-col overflow-hidden rounded-2xl border shadow-lg"
+      className={`border-border bg-paper mx-auto flex w-full max-w-4xl flex-col overflow-hidden rounded-2xl border shadow-lg ${
+        hauteurLibreMobile ? "md:h-[var(--axion-cal-h)]" : ""
+      }`}
       style={box}
     >
       {/* Contenu entièrement dérivé des clés de date (`AAAA-MM-JJ`, validées par
@@ -333,7 +346,11 @@ export function CalendlySlotPicker({
             le calendrier visible pendant qu'on parcourt les horaires. */}
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto md:grid md:grid-cols-[minmax(0,17rem)_minmax(0,1fr)] md:overflow-hidden">
         {/* ── Le calendrier ──────────────────────────────────────────── */}
-        <div className="border-border shrink-0 px-4 py-4 md:min-h-0 md:overflow-y-auto md:border-r">
+        {/* Au téléphone : jours de 44 px. Sept cases font 308 px ; la boîte en fait 320 au
+            moins, d'où la marge de 4 px sur les très petits écrans. La marge de 16 px revient à 386 px :
+            308 (cases) + 32 (marge) + 2 (bordures) + 44 (page et cadre autour). À partir de `md`, la colonne (17rem) est
+            trop étroite pour des cases de 44 px : elles gardent leur taille d'avant. */}
+        <div className="border-border shrink-0 px-1 py-4 min-[386px]:px-4 md:min-h-0 md:overflow-y-auto md:border-r">
           {months.map((month) => (
             <div key={`${month.y}-${month.m}`} className="mb-5 last:mb-0">
               <p className="text-fg mb-3 text-center text-lg font-semibold first-letter:uppercase">
@@ -356,7 +373,7 @@ export function CalendlySlotPicker({
                     return (
                       <div
                         key={cell.key}
-                        className="text-fg-muted flex h-10 items-center justify-center text-sm"
+                        className="text-fg-muted flex h-11 items-center justify-center text-sm md:h-10"
                       >
                         {cell.d}
                       </div>
@@ -379,7 +396,7 @@ export function CalendlySlotPicker({
                             ? `${libelle} — ${day.slots.length} créneaux disponibles`
                             : `${libelle} — ${day.slots.length} slots available`
                         }
-                        className="bg-terracotta/10 text-terracotta hover:bg-terracotta hover:text-mocha-fg focus-visible:ring-terracotta flex h-10 w-10 items-center justify-center rounded-full text-sm font-semibold transition focus-visible:ring-2 focus-visible:outline-none"
+                        className="bg-terracotta/10 text-terracotta hover:bg-terracotta hover:text-mocha-fg focus-visible:ring-terracotta flex h-11 w-11 items-center justify-center rounded-full text-sm font-semibold transition focus-visible:ring-2 focus-visible:outline-none md:h-10 md:w-10"
                       >
                         {cell.d}
                       </a>
@@ -397,7 +414,11 @@ export function CalendlySlotPicker({
             {days.map((day) => (
               // `scroll-mt` : sans lui, l'ancre colle l'intitulé au bord haut de
               // la zone défilante et le rend illisible.
-              <li key={day.dateKey} id={`j-${day.dateKey}`} className="scroll-mt-3">
+              <li
+                key={day.dateKey}
+                id={`j-${day.dateKey}`}
+                className={hauteurLibreMobile ? "scroll-mt-24 md:scroll-mt-3" : "scroll-mt-3"}
+              >
                 <p className="text-fg mb-3 text-base font-semibold first-letter:uppercase">
                   {fmt.dayLong.format(utcOf(day.dateKey))}
                 </p>

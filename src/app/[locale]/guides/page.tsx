@@ -77,8 +77,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
             : "Operational AI guides · Axion-IA.com pillars",
         description:
           locale === "fr"
-            ? "Guides piliers Axion-IA.com : étapes claires, exemples concrets, repères ROI pour cadrer vos chantiers IA en TPE, PME et ETI."
-            : "Axion-IA.com pillar guides: clear steps, concrete examples, ROI benchmarks to scope your AI initiatives for SMBs and mid-market.",
+            ? "Guides piliers Axion-IA.com : étapes claires, exemples concrets, repères ROI pour cadrer vos chantiers IA : TPE, PME, associations, collectivités."
+            : "Axion-IA.com pillar guides: clear steps, concrete examples, ROI benchmarks to scope your AI initiatives for small businesses and SMEs.",
       });
   return indexable ? meta : { ...meta, robots: ROBOTS_HUB_GUIDES_VIDE };
 }

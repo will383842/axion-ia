@@ -8,6 +8,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const h = vi.hoisted(() => ({
   cartes: true,
   nouvelle: false,
+  refusLibre: false,
   mission: {
     id: "m1",
     statut: "en_attente",
@@ -32,7 +33,7 @@ vi.mock("@/server/qualiopi/trainers/mission-formateur", () => ({
   lireMissionParJeton: async () => h.mission,
   LIBELLE_STATUT_MISSION: {},
   MOTIF_REFUS_MIN: 10,
-  refusLibrePour: async () => false,
+  refusLibrePour: async () => h.refusLibre,
 }));
 vi.mock("@/lib/refonte/choix", () => ({ pageNouvelle: async () => h.nouvelle }));
 vi.mock("@/server/qualiopi/formateurs-independants/interrupteur-allume", () => ({
@@ -89,6 +90,58 @@ describe("page de proposition (F23)", () => {
     expect(html).toContain("Réponse avant");
     expect(html).toContain("libre d&#x27;accepter ou de refuser");
     expect(html).toContain("Proposition de");
+  });
+  it("clé allumée : les dates écrites suivent l'heure de Paris, comme le feuillet", async () => {
+    h.nouvelle = true;
+    h.cartes = false; // sans proposition chiffrée, le billet écrit « Du … au … »
+    const avant = h.mission.session.dateDebut;
+    // 0 h 30 à Paris le 10 novembre : encore le 9 en UTC.
+    h.mission.session.dateDebut = new Date("2026-11-09T23:30:00Z");
+    try {
+      const html = await rendu();
+      expect(html).toContain("mardi 10 novembre 2026");
+      expect(html).not.toContain("lundi 9 novembre 2026");
+    } finally {
+      h.mission.session.dateDebut = avant;
+    }
+  });
+  it("clé allumée : le billet dit les journées, le tableau ne répète ni la formation ni le lieu", async () => {
+    h.nouvelle = true;
+    const html = await rendu();
+    expect(html.match(/IA en entreprise/g)).toHaveLength(1);
+    expect(html.match(/>Lyon</g)).toHaveLength(1);
+    expect(html.match(/mardi 10 novembre · journée/g)).toHaveLength(1);
+    // 10 h UTC le 1er novembre : 11 h à Paris, au format français.
+    expect(html).toContain("à 11\u00a0h\u00a000");
+  });
+  it.each([true, false])(
+    "délai dépassé (clé %s) : ni liberté d'accepter, ni « a été libérée… peut-être pas »",
+    async (nouvelle) => {
+      h.nouvelle = nouvelle;
+      h.mission.delaiDepasse = true;
+      try {
+        const html = await rendu();
+        expect(html).toContain("Le délai de réponse est dépassé.");
+        expect(html).toContain("La session peut être confiée à quelqu&#x27;un d&#x27;autre.");
+        expect(html).not.toContain("libre d&#x27;accepter");
+        expect(html).not.toContain("peut-être pas encore");
+      } finally {
+        h.mission.delaiDepasse = false;
+      }
+    },
+  );
+  it("clé allumée : refus libre enregistré, aucun paragraphe vide", async () => {
+    h.nouvelle = true;
+    h.refusLibre = true;
+    h.mission.statut = "refusee";
+    try {
+      const html = await rendu();
+      expect(html).toContain("Réponse enregistrée");
+      expect(html).not.toContain("<p></p>");
+    } finally {
+      h.refusLibre = false;
+      h.mission.statut = "en_attente";
+    }
   });
   it("montre honoraires, échéance et liberté de refuser", async () => {
     const html = await rendu();

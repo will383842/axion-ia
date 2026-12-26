@@ -1,0 +1,113 @@
+{
+  "id": "NV-52",
+  "requete_principale": "appels après une tempête",
+  "titre_question": "Comment trier les appels après une tempête avec l'IA ?",
+  "meta_description": "Trier les appels après une tempête avec l'IA : photos, urgence, secteur et devis préparés le soir. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut aider un couvreur à trier les appels après une tempête, selon les critères d'urgence qu'il fixe et le secteur. Axion-IA.com met en place ce tri avec les TPE et les PME ; le couvreur ordonne les tournées et relit chaque devis de réparation.",
+  "definition": "Trier les appels après une tempête consiste à classer les demandes de dépannage selon l'urgence décrite et le secteur, pour organiser les passages de l'équipe.",
+  "intertitres": {
+    "gain": "Les toits qui fuient en tête",
+    "demonstration": "Cinq appels rangés par urgence",
+    "situation": "Des clients rappelés dans le désordre",
+    "moyen": "Du message au devis du soir",
+    "conditions": "Une photo ne montre pas tout",
+    "validation": "Le couvreur ordonne les tournées",
+    "questions": "Vos questions sur le tri des dépannages"
+  },
+  "forme": "organisation",
+  "role_ia": "L'IA envoie le message de collecte, range les réponses selon vos critères et prépare les devis à partir des constats dictés.",
+  "demonstration": {
+    "entree": [
+      "Jeudi 11 mars 2027, lendemain d'un coup de vent.",
+      "Martin, Nord : eau dans une chambre. Petit, Sud : tuiles envolées.",
+      "Durand, Nord : simple contrôle. Leroy, Sud : eau au grenier.",
+      "Roux, Est : gouttière fendue, pas d'eau à l'intérieur."
+    ],
+    "traitement": [
+      "Eau à l'intérieur : urgence 1, passage en premier ; dégât visible : urgence 2, visite.",
+      "Simple contrôle : urgence 3, à rappeler ; le secteur aide à composer les tournées."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : appels classés le 11 mars 2027",
+      "colonnes": ["Client", "Secteur", "Urgence", "Étape"],
+      "lignes": [
+        ["Martin", "Nord", "1", "Passage en premier"],
+        ["Leroy", "Sud", "1", "Passage en premier"],
+        ["Petit", "Sud", "2", "Visite à placer"],
+        ["Roux", "Est", "2", "Visite à placer"],
+        ["Durand", "Nord", "3", "À rappeler"]
+      ]
+    },
+    "lecture": "Deux foyers avec de l'eau passent en tête, l'un au Nord, l'autre au Sud. Le couvreur choisit l'ordre des tournées, place les deux visites et rappelle Durand."
+  },
+  "prerequis": [
+    "Des critères d'urgence écrits par vous avant la prochaine tempête.",
+    "Un numéro d'où envoyer le message de collecte aux appelants.",
+    "Des secteurs définis selon les trajets habituels de vos équipes."
+  ],
+  "limites": [
+    "Une photo ne suffit jamais à décider de monter sur un toit.",
+    "Un appelant qui minimise sa fuite peut être mal classé : rappelez en cas de doute.",
+    "Le tri range les demandes, mais ne crée pas d'équipe disponible en plus."
+  ],
+  "questions_longues": [
+    {
+      "question": "Que faire si un client ne sait pas envoyer de photo ?",
+      "reponse": "Les clients qui n'envoient pas de photo décrivent la situation au téléphone, et la personne qui répond saisit les points utiles. La demande entre dans le même tri, avec la mention « sans photo ». Vous rappelez la personne si sa description reste trop vague pour classer la demande."
+    },
+    {
+      "question": "Que devient un appel classé peu urgent ?",
+      "reponse": "Un appel classé peu urgent reste dans la liste avec son secteur et sa date, et un message indique que la demande est bien reçue. Vous pouvez le remonter à tout moment si la situation change, par exemple quand le client signale une infiltration."
+    },
+    {
+      "question": "Qui fixe les critères d'urgence ?",
+      "reponse": "Les critères d'urgence sont fixés par le couvreur, à partir de son expérience : eau dans le logement, dégât visible, simple contrôle. Un élément qui menace de tomber peut aussi passer en premier. L'IA applique cette grille aux réponses reçues. Vous la modifiez après une tempête si un cas a été mal placé."
+    },
+    {
+      "question": "Le devis est-il envoyé automatiquement après le passage ?",
+      "reponse": "Le devis de réparation n'est pas envoyé automatiquement : le compagnon dicte son constat, un brouillon est préparé, puis le couvreur le relit et le corrige. Les quantités, les prix et les travaux proposés restent les siens. Il l'envoie quand le document lui convient."
+    },
+    {
+      "question": "Peut-on regrouper les passages par quartier ?",
+      "reponse": "Les passages peuvent être regroupés par secteur, à partir de l'adresse donnée par chaque appelant. La liste montre les demandes voisines, ce qui aide à composer une tournée de bâchage. Le couvreur garde la décision de l'ordre, selon l'urgence, les équipes et la météo."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Quatre lignes du tableau fictif des appels ; Martin, urgence 1, est en couleur.",
+    "legende": "Données fictives : l'eau dans la maison passe en tête.",
+    "lignes": [
+      ["Martin", "Urgence 1"],
+      ["Leroy", "Urgence 1"],
+      ["Petit", "Urgence 2"],
+      ["Durand", "Urgence 3"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Après la tempête, voyez d'abord les toits qui fuient",
+    "resume_court": "Les appels sont rangés par urgence et secteur, et les constats dictés deviennent des brouillons de devis.",
+    "ce_que_ca_change": "Les demandes urgentes apparaissent en tête de liste et les constats dictés servent à préparer les brouillons de devis le soir.",
+    "ligne_des_comptes": "Chiffre d'affaires",
+    "situation_depart": "Vous employez six compagnons. Après une nuit de tempête, les appels s'enchaînent : tuiles envolées, fuite au-dessus d'une chambre, simple contrôle. Vous rappelez dans le désordre, et des fuites attendent. Un mois plus tard, des devis promis ne sont pas partis.",
+    "moyen": "Chaque appelant reçoit un message demandant photo, adresse et présence d'eau. Les réponses sont classées selon vos critères, puis les constats dictés alimentent les brouillons de devis. Le couvreur les relit et les corrige.",
+    "etapes": [
+      "Vous écrivez vos critères d'urgence",
+      "Le message de collecte est réglé avec vous",
+      "Vous ordonnez les tournées de bâchage",
+      "Vos compagnons dictent, puis vous relisez les devis"
+    ],
+    "validation_humaine": "Le couvreur fixe l'ordre des tournées et relit chaque devis de réparation.",
+    "formation_associee": "Votre équipe apprend à dicter un constat de toiture avec photos.",
+    "secteurs": ["couvreur", "charpentier"]
+  },
+  "a_verifier_droit": null
+}

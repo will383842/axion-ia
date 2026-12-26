@@ -38,6 +38,8 @@ import {
   TEXTES_FORMATEUR,
   type GabaritFormateurIndependant,
 } from "@/lib/email/templates/formateur-independant-textes";
+import { gabaritEnSommeil } from "@/server/qualiopi/financements/sommeil";
+import { NOMS_GABARITS_DORMANTS } from "@/lib/email/gabarits-dormants";
 
 export type CategorieEmail =
   "rendez-vous" | "formation" | "commerce" | "recrutement" | "rgpd" | "divers";
@@ -208,7 +210,8 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
   },
   "contact-confirmed": {
     categorie: "rendez-vous",
-    quand: "Formulaire /contact envoyé, demande générale",
+    quand:
+      "Formulaire /contact envoyé, toute demande sauf audit, mise en place et devis (Journée IA, formation, presse, candidature…), et toute demande adressée à un membre de l'équipe",
     destinataire: "le demandeur",
     source: "features/unified-contact/traiter.ts",
   },
@@ -237,6 +240,18 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
     quand: "La veille de la session — porte le lien de connexion en entier",
     destinataire: "le stagiaire",
     source: "server/qualiopi/notifications/notifications-service.ts",
+  },
+  "session-changement-stagiaire": {
+    categorie: "formation",
+    quand: "Session annulée, reportée ou modifiée : information du stagiaire, sur clic",
+    destinataire: "le stagiaire",
+    source: "server/actions/qualiopi/session-prevenir-inscrits.ts",
+  },
+  "session-changement-entreprise": {
+    categorie: "formation",
+    quand: "Session annulée, reportée ou modifiée : information de l'entreprise, sur clic",
+    destinataire: "l'entreprise",
+    source: "server/actions/qualiopi/session-prevenir-inscrits.ts",
   },
   "formateur-mission-proposee": {
     categorie: "formation",
@@ -769,9 +784,9 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
   "demande-appel-rappel-offre": {
     categorie: "recrutement",
     quand:
-      "Rappel avant la fin de l'offre (A2) — règle « appel réel », aucun émetteur : rien ne part",
+      "Rappel avant la fin de l'offre, si le collaborateur l'a demandé (A2) — émis seulement si l'interrupteur « E-mails de suivi des demandes d'appel » est allumé : éteint, rien ne part",
     destinataire: "le collaborateur concerné",
-    source: null,
+    source: "server/equipe/demandes/emetteurs-appel.ts",
   },
   "demande-appel-coordonnees": {
     categorie: "recrutement",
@@ -818,16 +833,16 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
   "demande-appel-question-declaration": {
     categorie: "recrutement",
     quand:
-      "Une question de l'équipe sur une déclaration d'appel (A10a) — règle « appel réel », aucun émetteur : rien ne part",
+      "Une question de l'équipe sur une déclaration d'appel (A10a), posée depuis la fiche de la demande — émis seulement si l'interrupteur « E-mails de suivi des demandes d'appel » est allumé : éteint, rien ne part",
     destinataire: "le collaborateur concerné",
-    source: null,
+    source: "server/equipe/demandes/emetteurs-appel.ts",
   },
   "demande-appel-decision-declaration": {
     categorie: "recrutement",
     quand:
-      "La décision de l'équipe sur une déclaration d'appel (A10b) — règle « appel réel », aucun émetteur : rien ne part",
+      "La décision de l'équipe sur une déclaration d'appel (A10b) — émis seulement si l'interrupteur « E-mails de suivi des demandes d'appel » est allumé : éteint, rien ne part",
     destinataire: "le collaborateur concerné",
-    source: null,
+    source: "server/equipe/demandes/emetteurs-appel.ts",
   },
   "demande-appel-client-essai": {
     categorie: "recrutement",
@@ -1180,6 +1195,14 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
     source: "app/questionnaire/[id]/[jeton]/actions.ts",
   },
 
+  "questionnaire-cadrage-recu": {
+    categorie: "rendez-vous",
+    quand:
+      "Un client envoie ses réponses au questionnaire de cadrage en ligne — accusé au seul contact désigné du questionnaire, une fois, sans aucune réponse recopiée",
+    destinataire: "le contact désigné du questionnaire",
+    source: "app/questionnaire/[id]/[jeton]/actions.ts",
+  },
+
   // ── RGPD ──────────────────────────────────────────────────────────────────
   "preavis-sous-traitants": {
     categorie: "rgpd",
@@ -1234,6 +1257,13 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
     quand: "Réponse écrite À LA MAIN depuis la console à un candidat — aucun LLM",
     destinataire: "le candidat",
     source: "features/admin-job-applications/reply-actions.ts",
+  },
+  "email-manuel": {
+    categorie: "divers",
+    quand:
+      "Message écrit à la main depuis la console, après validation de l'aperçu (éteint), aucun LLM",
+    destinataire: "la personne choisie dans la console",
+    source: "server/email-manuel/envoyer.ts",
   },
   "candidature-entretien-rappel": {
     categorie: "divers",
@@ -1333,7 +1363,35 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
   },
 };
 
-/** Les gabarits que rien n'envoie. Dérivé, jamais recopié. */
-export const DORMANTS: ReadonlyArray<EmailJobName> = (
+/** Tous les gabarits déclarés, triés. La seule source des décomptes de la console. */
+export const NOMS_GABARITS: readonly EmailJobName[] = (
   Object.keys(CATALOGUE) as EmailJobName[]
-).filter((n) => CATALOGUE[n].source === null);
+).sort();
+
+export type EtatGabarit = "actif" | "en-sommeil" | "en-attente-de-validation";
+
+/**
+ * E-mails écrits à la main : rien ne part tant que `EMAIL_MANUEL_ACTIF` est éteint. Le gabarit a
+ * bien un appelant ; seul l'affichage le dit en sommeil (le worker ne lit pas cet état).
+ */
+export function gabaritEteintParInterrupteur(nom: string): boolean {
+  return nom === "email-manuel" && process.env["EMAIL_MANUEL_ACTIF"] !== "true";
+}
+
+/**
+ * Ce gabarit part-il ? `texteValide` vaut `null` quand le gabarit n'a pas de texte à valider.
+ * « En sommeil » l'emporte : un gabarit que rien n'émet ne part pas, validé ou non.
+ */
+export function etatGabarit(nom: EmailJobName, texteValide: boolean | null): EtatGabarit {
+  const dormant =
+    CATALOGUE[nom].source === null ||
+    NOMS_GABARITS_DORMANTS.includes(nom) ||
+    gabaritEteintParInterrupteur(nom);
+  if (dormant || gabaritEnSommeil(nom)) return "en-sommeil";
+  return texteValide === false ? "en-attente-de-validation" : "actif";
+}
+
+/** Les gabarits que rien n'envoie. Dérivé, jamais recopié. */
+export const DORMANTS: ReadonlyArray<EmailJobName> = NOMS_GABARITS.filter(
+  (n) => etatGabarit(n, null) === "en-sommeil",
+);

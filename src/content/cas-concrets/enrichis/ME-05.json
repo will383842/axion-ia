@@ -1,0 +1,110 @@
+{
+  "id": "ME-05",
+  "requete_principale": "faire signer un bon d'intervention",
+  "titre_question": "Comment faire signer un bon d'intervention avec l'IA ?",
+  "meta_description": "Faire signer un bon d'intervention avec l'IA : pièces et heures notées chez le client, brouillon de facture au bureau. Exemple fictif et limites.",
+  "reponse_directe": "Pour faire signer un bon d'intervention sur place, l'IA met au propre les pièces et les heures saisies, puis prépare un brouillon de facture au bureau. Axion-IA.com met en place ce bon avec les artisans et les PME ; vous relisez chaque facture avant envoi.",
+  "definition": "Faire signer un bon d'intervention, c'est présenter au client, avant de partir, la liste des travaux, des pièces et des heures, puis recueillir sa signature sur l'écran.",
+  "intertitres": {
+    "gain": "La facture part avec les pièces posées",
+    "demonstration": "Un chauffe-eau posé, quatre lignes à facturer",
+    "situation": "Le papier froissé rendu en fin de semaine",
+    "moyen": "De la signature au brouillon de facture",
+    "conditions": "Quand le bon ne suffit pas",
+    "validation": "Qui relit la facture préparée ?",
+    "questions": "Vos questions sur le bon signé"
+  },
+  "forme": "document",
+  "role_ia": "L'IA range les pièces et les heures saisies, transmet le bon signé au bureau et prépare le brouillon de facture à relire.",
+  "demonstration": {
+    "entree": [
+      "Saisi chez la cliente : « chauffe-eau remplacé, groupe de sécurité neuf, quatre raccords, trois heures ».",
+      "Signature recueillie à l'écran avant le départ.",
+      "Tarifs hors taxes : chauffe-eau 420 €, groupe 35 €, raccord 6 €.",
+      "Main-d'œuvre : 50 € hors taxes l'heure."
+    ],
+    "traitement": [
+      "Une ligne par pièce ou temps passé : quantité × tarif.",
+      "Sans signature, le bon est signalé au bureau."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : brouillon de facture tiré d'un bon signé",
+      "colonnes": ["Ligne", "Quantité", "Prix HT", "Total HT"],
+      "lignes": [
+        ["Chauffe-eau", "1", "420 €", "420 €"],
+        ["Groupe de sécurité", "1", "35 €", "35 €"],
+        ["Raccords", "4", "6 €", "24 €"],
+        ["Main-d'œuvre", "3 h", "50 €", "150 €"]
+      ]
+    },
+    "lecture": "Le brouillon totalise 629 € hors taxes, raccords compris. Le bureau le compare au bon signé, puis vous ou la secrétaire relisez la facture avant qu'elle parte chez la cliente."
+  },
+  "prerequis": [
+    "Une liste des pièces courantes avec leurs tarifs à jour.",
+    "Un téléphone chargé pour chaque personne qui part en intervention.",
+    "Une personne au bureau qui relit les brouillons de facture."
+  ],
+  "limites": [
+    "Une pièce posée mais jamais saisie manque sur le bon signé, puis sur la facture préparée.",
+    "Un client pressé peut signer sans relire : prenez le temps de parcourir le bon avec lui.",
+    "Des tarifs périmés dans la liste donnent un brouillon faux, même avec une saisie complète."
+  ],
+  "questions_longues": [
+    {
+      "question": "Que faire si le client conteste une ligne du bon ?",
+      "reponse": "Une ligne contestée se règle de préférence avec le client avant qu'il signe, pendant que vous êtes encore sur place. Montrez la pièce posée, corrigez la quantité si elle est fausse, puis relisez la liste ensemble. Si le désaccord reste, notez sa remarque sur le bon et prévenez le bureau avant la facture."
+    },
+    {
+      "question": "Que faire si le client est absent à la fin ?",
+      "reponse": "Un client absent ne signe pas, et le bon part au bureau avec la mention non signé. Joignez des photos de ce qui a été posé et une courte note. Vous pouvez ensuite lui envoyer le bon pour qu'il le confirme avant la facture."
+    },
+    {
+      "question": "Comment éviter d'oublier une pièce avant de faire signer ?",
+      "reponse": "Une pièce s'oublie moins quand elle est notée au moment où elle est posée, et non à la fin. Prévoyez une courte liste de pièces courantes à cocher, plus une ligne libre. Avant de tendre l'écran au client, comparez le bon aux emballages vides restés sur place."
+    },
+    {
+      "question": "Comment envoyer au client une copie du bon signé ?",
+      "reponse": "Une copie du bon signé peut partir par courriel à l'adresse que le client vous donne sur place. Relisez cette adresse avec lui avant l'envoi. S'il n'utilise pas de courriel, le bureau peut imprimer le bon et le lui adresser. Chacun garde ainsi la même liste de pièces et d'heures."
+    },
+    {
+      "question": "Qu'apporte l'IA à un bon d'intervention sur papier ?",
+      "reponse": "L'IA lit la saisie, même écrite en quelques mots, et la range en lignes avec les tarifs connus. Le bureau n'a plus à déchiffrer une feuille avant de préparer la facture. La signature, elle, reste un simple geste du client sur l'écran."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre public vérifié ne porte sur les pièces oubliées entre le chantier et la facture.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Brouillon fictif de facture en quatre lignes ; les raccords, 24 €, sont en couleur.",
+    "legende": "Données fictives : les petites pièces figurent aussi.",
+    "lignes": [
+      ["Chauffe-eau", "420 € HT"],
+      ["Groupe", "35 € HT"],
+      ["Raccords", "24 € HT"],
+      ["Main-d'œuvre", "150 € HT"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "a_verifier_droit": null,
+  "textes_reecrits": {
+    "titre": "Le bon signé chez le client prépare la facture au bureau",
+    "resume_court": "Pièces et heures sont notées et signées sur place, puis arrivent au bureau prêtes à facturer.",
+    "ce_que_ca_change": "Les pièces et les heures notées sur place arrivent au bureau le jour même. La facture peut partir plus tôt, avec moins de fournitures oubliées, et l'argent peut rentrer plus vite.",
+    "situation_depart": "Le plombier termine chez le client, note heures et pièces sur un papier froissé, puis le dépose au bureau en fin de semaine. Il faut déchiffrer la feuille. La facture part parfois quinze jours après, avec des fournitures oubliées.",
+    "moyen": "Avant de partir, l'artisan saisit pièces et temps passé sur son téléphone, puis le client signe à l'écran. Le bon arrive au bureau, où un brouillon de facture est préparé avec vos tarifs habituels, prêt à être comparé au bon.",
+    "etapes": [
+      "Vous fixez les pièces et tarifs courants",
+      "Le bon sur téléphone est mis en place",
+      "L'artisan remplit et fait signer",
+      "Le bureau relit la facture"
+    ],
+    "validation_humaine": "La secrétaire ou le dirigeant relit la facture avant son envoi au client.",
+    "formation_associee": "La formation apprend à faire signer un bon puis facturer aussitôt."
+  }
+}

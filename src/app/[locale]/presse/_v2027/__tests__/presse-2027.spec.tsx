@@ -16,23 +16,27 @@ import {
 import { FOUNDER } from "@/lib/brand";
 import { JOURNEE_IA_TIER, formatTierPrice } from "@/content/pricing";
 
+const m = vi.hoisted(() => ({ vide: false }));
 vi.mock("@/server/press/queries", () => ({
   getPressGalleryImages: async () => [],
   getPublishedPressMedia: async () => [],
-  getPublishedPressReleases: async () => [
-    {
-      slug: "lancement-plateforme-axion-ia-2026",
-      publishedAt: "2026-05-07",
-      tag: "launch",
-      title: "Axion-IA.com lance sa plateforme axion-ia.com",
-      dek: "La start-up française ouvre axion-ia.com.",
-      pdfUrl: null,
-      region: null,
-      departement: null,
-      sector: null,
-      audience: "GENERAL",
-    },
-  ],
+  getPublishedPressReleases: async () =>
+    m.vide
+      ? []
+      : [
+          {
+            slug: "lancement-plateforme-axion-ia-2026",
+            publishedAt: "2026-05-07",
+            tag: "launch",
+            title: "Axion-IA.com lance sa plateforme axion-ia.com",
+            dek: "L’entreprise française ouvre axion-ia.com.",
+            pdfUrl: null,
+            region: null,
+            departement: null,
+            sector: null,
+            audience: "GENERAL",
+          },
+        ],
 }));
 vi.mock("next-intl/server", () => ({
   getTranslations: async () => (cle: string) =>
@@ -148,7 +152,7 @@ describe("salle de presse : maquette (19/12)", () => {
     );
     expect(t).toContain("Le communiqué de lancement");
     expect(t).toContain("Voir le kit média");
-    expect(t).toMatch(/Une question \? Nous écrire \./);
+    expect(t).toMatch(/Une question\s\? Nous écrire \./);
     expect(t).toContain("Williams Jullin répond lui-même aux journalistes.");
     expect(t).toContain("Écrire au porte-parole");
     expect(html).not.toContain('id="pitch"');
@@ -237,7 +241,8 @@ describe("salle de presse : rendu", () => {
     for (const q of contenu.FAQ) {
       const r = q.r.map((m) => (typeof m === "string" ? m : m.texte)).join("");
       expect(mots(r), q.q).toBeGreaterThanOrEqual(35);
-      expect(mots(r), q.q).toBeLessThanOrEqual(65);
+      // 66 : phrase imposée sur les images faites par IA (24/12), ajoutée à la réponse sur les visuels.
+      expect(mots(r), q.q).toBeLessThanOrEqual(q.q.includes("reprendre vos visuels") ? 66 : 65);
     }
   });
 
@@ -395,5 +400,78 @@ describe("allumage : tout ce que montrait l'ancienne salle est dans la nouvelle"
     expect(t).not.toMatch(/sous \d+\s?(h|heures?|jours?)|24\s?h|48\s?h|72\s?h|délai de réponse/i);
     expect(t).not.toMatch(/Axion-IA(?!\.com)/);
     expect(h).toContain("application/ld+json");
+  });
+});
+
+describe("finitions vues à l'écran (23/12)", () => {
+  const FEUILLES = resolve(DOSSIER, "../../../../../public/refonte");
+  const feuille = (f: string) => readFileSync(resolve(FEUILLES, f), "utf8");
+
+  it("une seule flèche par bouton : le socle la pose en CSS, aucun `p27-btn` n'en ajoute une", async () => {
+    // Le socle dessine la flèche après chaque bouton plein, sauf `btn-p`.
+    expect(feuille("socle-2027.css")).toMatch(/\.p27-btn:not\(\.btn-p\)::after\s*\{\s*content: ""/);
+    for (const html of [await salle(), await kit()]) {
+      const boutons = [
+        ...html.matchAll(/<(a|button)\b[^>]*class="p27-btn"[^>]*>([\s\S]*?)<\/\1>/g),
+      ];
+      expect(boutons.length).toBeGreaterThan(5);
+      for (const [, , dedans] of boutons) expect(dedans).not.toMatch(/<svg|→/);
+    }
+  });
+
+  it("le prix s'écrit « 1 490 € HT » avec une espace fine insécable, dans l'introduction et la carte", async () => {
+    const html = await salle();
+    const prix = formatTierPrice(JOURNEE_IA_TIER, "fr");
+    expect(prix).toMatch(/^\d\u202f\d{3} € HT$/);
+    expect(html).toMatch(new RegExp(`id="press-pitch"[^>]*>[^<]*Prix\\s: ${prix}`));
+    expect(html).toContain(`<b>${prix}</b>`);
+    expect(html).not.toMatch(/\b\d{4} € HT/);
+  });
+
+  it("tuiles du premier écran : étiquette et titre séparés, empilés, titre sur deux lignes au plus", async () => {
+    const html = await salle();
+    for (const p of [contenu.PREUVES.communique, contenu.PREUVES.parutions])
+      expect(html).toContain(`<span class="pv-k">${p.cle}</span> <b>${p.valeur}</b>`);
+    const css = feuille("pages/presse.css");
+    // Doit peser autant que `.pr-preuves .pv { display: block }`, sinon les deux textes se recollent.
+    expect(css).toMatch(
+      /\.p27 \.pr-preuves \.pv-com, \.p27 \.pr-preuves \.pv-parus \{ display: flex; flex-direction: column;/,
+    );
+    expect(css).toMatch(/\.pv-parus b \{[^}]*-webkit-line-clamp: 2/);
+  });
+
+  it("banque d'images : la mention de licence n'est jamais sous 12 px", async () => {
+    const { PressImageCarousel } = await import("@/components/sections/PressImageCarousel");
+    const image = {
+      id: "i1",
+      filePath: "/images/x.webp",
+      lqipDataUri: null,
+      translations: [{ slug: "x", alt: "x", title: "x" }],
+    };
+    const html = renderToStaticMarkup(<PressImageCarousel images={[image] as never} locale="fr" />);
+    expect(html).toMatch(/class="[^"]*\btext-(?:xs|sm|base)\b[^"]*">CC BY 4\.0/);
+    expect(html).not.toMatch(/text-\[(?:\d|1[01])px\]/);
+  });
+});
+
+describe("salle de presse sans communiqué publié", () => {
+  it("ni tuile « Lancement », ni titre « de lancement », ni filtres ; la phrase d'attente reste", async () => {
+    m.vide = true;
+    const vide = await salle();
+    m.vide = false;
+    expect(vide).not.toContain('class="pv pv-com"');
+    expect(texteDe(vide)).not.toContain("Le communiqué de lancement");
+    expect(vide).not.toContain('class="pr-filtres"');
+    expect(vide).toContain(contenu.COMMUNIQUES_VIDE);
+    // Témoin : avec un communiqué, les trois sont là.
+    const plein = await salle();
+    expect(plein).toContain('class="pv pv-com"');
+    expect(plein).toContain('class="pr-filtres"');
+  });
+
+  it("photos de la galerie : titre du socle 2027", async () => {
+    for (const html of [await salle(), await kit()]) {
+      expect(html).toMatch(/<h2 id="fiches-photos-williams" class="p27-h p27-h--2"/);
+    }
   });
 });

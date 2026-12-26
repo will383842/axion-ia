@@ -1,0 +1,111 @@
+{
+  "id": "NV-20",
+  "requete_principale": "carnet de commandes en semaines",
+  "titre_question": "Comment convertir un carnet de commandes en semaines avec l'IA ?",
+  "meta_description": "Lire un carnet de commandes en semaines d'atelier avec l'IA : seuil d'alerte et clients professionnels à relancer. Exemple fictif et limites.",
+  "reponse_directe": "L'IA peut traduire votre carnet de commandes en semaines de travail d'atelier et préparer les relances quand il passe sous votre seuil. Axion-IA.com met en place ce suivi avec les TPE et les PME ; vous choisissez les clients professionnels et relisez les messages.",
+  "definition": "Lire un carnet de commandes en semaines consiste à comparer le temps d'atelier des commandes signées avec ce que l'équipe peut produire, pour voir venir le creux.",
+  "intertitres": {
+    "gain": "Voir le creux avant l'arrêt des machines",
+    "demonstration": "Dix jours signés, sous le seuil",
+    "situation": "Un lundi d'octobre chez un enseigniste",
+    "moyen": "De la commande signée aux trois listes",
+    "conditions": "Quand le nombre de semaines trompe",
+    "validation": "Qui reçoit un message, et qui non ?",
+    "questions": "Vos questions sur le carnet en semaines"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA additionne les temps estimés, les convertit en semaines, compare avec le seuil, classe trois listes et prépare un message par client.",
+  "demonstration": {
+    "entree": [
+      "Lundi 5 octobre 2026. L'atelier compte 5 jours par semaine.",
+      "Commandes signées : 3 jours, 4 jours, 3 jours. Seuil : 4 semaines.",
+      "Devis en attente : Boulangerie Rivet 5 000 € HT, Cave Marchand 3 400 € HT.",
+      "Enseigne d'Optique Vidal posée en 2016.",
+      "Imprimerie Sol, cliente régulière, sans commande depuis septembre 2025."
+    ],
+    "traitement": [
+      "Semaines = jours signés ÷ 5.",
+      "Sous le seuil : trois listes, devis classés par montant, poses d'avant 2020, clients sans commande depuis un an."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : charge signée et relances au 5 octobre",
+      "colonnes": ["Rubrique", "Contenu", "État"],
+      "lignes": [
+        ["Carnet signé", "10 jours, soit 2 semaines", "Sous le seuil"],
+        ["Devis en attente", "Rivet puis Marchand", "Messages à relire"],
+        ["Pose à revoir", "Optique Vidal, 2016", "Message à relire"],
+        ["Client silencieux", "Imprimerie Sol", "Message à relire"]
+      ]
+    },
+    "lecture": "Il reste 2 semaines signées pour un seuil de 4. Les deux devis en attente totalisent 8 400 € HT : vous choisissez qui appeler avant d'écrire aux autres."
+  },
+  "prerequis": [
+    "Un temps d'atelier estimé pour chaque commande signée.",
+    "Des devis retrouvables avec leur date, leur montant et leur client.",
+    "La liste des clients professionnels à ne plus solliciter."
+  ],
+  "limites": [
+    "Une estimation de temps trop optimiste fait croire à un carnet plus rempli qu'il ne l'est.",
+    "Une commande en attente d'un accord ou d'une pièce occupe le carnet sans donner de travail."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment estimer le temps quand chaque enseigne est différente ?",
+      "reponse": "Le temps d'une enseigne sur mesure s'estime à partir de ce que votre atelier prévoit pour la découpe, l'assemblage et la pose. Une fourchette prudente suffit pour commencer. Comparez ensuite avec les chantiers terminés et corrigez les familles de travaux que vous sous-estimez souvent."
+    },
+    {
+      "question": "Relancer un devis du printemps a-t-il encore du sens ?",
+      "reponse": "Relancer un devis du printemps a du sens quand le projet a seulement été repoussé. Le message rappelle l'objet du devis et demande où en est la décision. Vérifiez vos prix avant d'écrire, et écartez les projets abandonnés ou les entreprises qui ne souhaitent plus être contactées."
+    },
+    {
+      "question": "Qui figure dans les listes de relance de l'atelier ?",
+      "reponse": "Les listes de relance de l'atelier ne contiennent que des clients professionnels : devis en attente, installations anciennes à entretenir et clients réguliers devenus silencieux. Vous choisissez qui contacter, relisez chaque message et retirez les entreprises qui ne souhaitent plus recevoir de sollicitations."
+    },
+    {
+      "question": "Que faire si les trois listes ne suffisent pas ?",
+      "reponse": "Si les trois listes ne suffisent pas à combler le creux, plusieurs choix vous restent. Vous pouvez chercher d'autres commandes, revoir le calendrier des travaux et des achats, ou parler à votre banque. Le suivi montre la semaine où la charge baisse."
+    },
+    {
+      "question": "Le carnet doit-il être mis à jour à la main ?",
+      "reponse": "Le carnet est mis à jour à chaque commande signée, soit à partir de votre logiciel de devis s'il le permet, soit par une saisie courte. Retirez aussi les travaux terminés ou annulés, sans quoi le nombre de semaines affiché reste trop flatteur."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois lignes du suivi fictif ; le carnet signé, limité à deux semaines, est mis en couleur.",
+    "legende": "Données fictives : un carnet sous le seuil déclenche les relances.",
+    "lignes": [
+      ["Carnet", "2 semaines"],
+      ["Devis", "À relire"],
+      ["Pose", "À relire"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Le carnet traduit en semaines d'atelier pour relancer à temps",
+    "resume_court": "Le carnet signé devient un nombre de semaines ; sous le seuil, des clients professionnels sont proposés à la relance.",
+    "ce_que_ca_change": "Une baisse de charge peut se voir avant que l'atelier manque de travail. Vous décidez des relances avec une liste sous les yeux.",
+    "ligne_des_comptes": "Chiffre d'affaires",
+    "situation_depart": "Un lundi d'octobre, un fabricant d'enseignes de vingt-cinq personnes découvre qu'il reste dix jours de travail. Des devis du printemps dorment dans les tiroirs.",
+    "moyen": "Chaque commande signée reçoit un temps d'atelier. Sous votre seuil, trois listes de clients professionnels sortent : devis en attente, installations anciennes et clients réguliers silencieux, avec un message préparé.",
+    "etapes": [
+      "Vous fixez le seuil d'alerte",
+      "Le carnet est traduit en semaines",
+      "Trois listes de clients professionnels sont préparées",
+      "Vous choisissez, relisez et envoyez"
+    ],
+    "validation_humaine": "Vous choisissez qui contacter, relisez chaque message et écartez les entreprises qui ne souhaitent plus être contactées.",
+    "formation_associee": "Votre équipe apprend à lire son carnet en semaines de travail.",
+    "secteurs": ["fabricant d'enseignes", "imprimerie", "atelier de mécanique", "agence"]
+  },
+  "a_verifier_droit": null
+}

@@ -19,6 +19,7 @@
  * change rien. Des adresses du site seulement, aucun chiffre de trafic.
  */
 import type { PrismaClient } from "../../../../prisma/generated/client";
+import { codeDepartementNormal } from "../adaptateur/axion-lib-equipe-departements-limitrophes";
 import { normaliserAdresse } from "./adresse";
 
 export const CLE_REGISTRE_DISPARUES = "seo_registre_urls_disparues";
@@ -35,7 +36,8 @@ export interface EntreeDisparue {
   readonly cause?: CauseSortie;
 }
 
-export type CauseSortie = "retrait_base" | "interrupteur" | "noindex" | "inconnue";
+export type CauseSortie =
+  "retrait_base" | "interrupteur" | "noindex" | "departement_sans_contenu" | "inconnue";
 
 export interface DernierPassage {
   readonly jour: string;
@@ -126,7 +128,17 @@ async function causes(
   prisma: PrismaRegistre,
   sorties: ReadonlyArray<{ adresse: string; famille: string; siteRouteId: string | null }>,
   env: Readonly<Record<string, string | undefined>>,
+  departementsSansContenu?: () => Promise<ReadonlySet<string>>,
 ): Promise<Map<string, CauseSortie>> {
+  // Lu seulement si une page de département est sortie.
+  const codeDe = (adresse: string): string | null =>
+    codeDepartementNormal(
+      /\/fr\/implantations\/[^/]+\/departement\/([^/?#]+)$/.exec(adresse)?.[1] ?? null,
+    );
+  const sansContenu =
+    departementsSansContenu && sorties.some((s) => codeDe(s.adresse) !== null)
+      ? await departementsSansContenu()
+      : null;
   const out = new Map<string, CauseSortie>();
   const ids = [...new Set(sorties.map((s) => s.siteRouteId).filter((i): i is string => !!i))];
   const routes = new Map<
@@ -147,6 +159,7 @@ async function causes(
     let cause: CauseSortie = "inconnue";
     if (r && (r.removedAt !== null || r.status !== "live")) cause = "retrait_base";
     else if (s.famille === "en" && env["EN_LOCALE_ENABLED"] !== "true") cause = "interrupteur";
+    else if (sansContenu?.has(codeDe(s.adresse) ?? "")) cause = "departement_sans_contenu";
     else if (r && r.isIndexable === false) cause = "noindex";
     out.set(s.adresse, cause);
   }
@@ -161,6 +174,8 @@ export async function majRegistreDisparues(
     /** Le plan a été lu en entier (index + tous les sous-plans). Par défaut : oui si lisible. */
     readonly planComplet?: boolean;
     readonly env?: Readonly<Record<string, string | undefined>>;
+    /** L10 : départements sans contenu, pour reconnaître une sortie voulue. Absent : aucune n'est excusée. */
+    readonly departementsSansContenu?: () => Promise<ReadonlySet<string>>;
   },
 ): Promise<IssueRegistre> {
   const jour = iso(entree.jour);
@@ -204,6 +219,9 @@ export async function majRegistreDisparues(
       dernierJour: jour,
       enAttente: null,
       dernierPassage: { jour, issue: "fait" },
+      ...(registre.dernierJour === jour && registre.ignoreesDuJour
+        ? { ignoreesDuJour: registre.ignoreesDuJour }
+        : {}),
       disparues: registre.disparues,
     });
     return {
@@ -251,7 +269,12 @@ export async function majRegistreDisparues(
     sorties.push(v);
     taille += 1;
   }
-  const cause = await causes(prisma, sorties, entree.env ?? process.env);
+  const cause = await causes(
+    prisma,
+    sorties,
+    entree.env ?? process.env,
+    entree.departementsSansContenu,
+  );
   for (const v of sorties) {
     disparues[v.adresse] = {
       le: jour,
@@ -261,13 +284,20 @@ export async function majRegistreDisparues(
     nouvelles += 1;
   }
 
+  // Second passage du même jour : les sorties ignorées au premier ne sont plus relues (vues avant le relevé),
+  // le compte du jour est donc gardé. Le maximum, pour ne jamais compter deux fois la même.
+  const ignoreesDuJour = Math.max(
+    ignorees,
+    registre.dernierJour === jour ? (registre.ignoreesDuJour ?? 0) : 0,
+  );
+
   await ecrire({
     version: 1,
     dernierTotal: auPlan.size,
     dernierJour: jour,
     enAttente: null,
     dernierPassage: { jour, issue: "fait" },
-    ...(ignorees > 0 ? { ignoreesDuJour: ignorees } : {}),
+    ...(ignoreesDuJour > 0 ? { ignoreesDuJour } : {}),
     disparues,
   });
   return {

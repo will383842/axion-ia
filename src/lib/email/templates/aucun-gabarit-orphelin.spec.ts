@@ -37,7 +37,8 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 
 import { EMAIL_TEMPLATE_NAMES } from "./index";
-import { DORMANTS } from "@/server/email/apercu/catalogue";
+import { DORMANTS, gabaritEteintParInterrupteur } from "@/server/email/apercu/catalogue";
+import { gabaritEnSommeil } from "@/server/qualiopi/financements/sommeil";
 import { NOMS_APPEL_TOUS } from "./demande-appel-noms";
 
 const RACINE_SRC = join(process.cwd(), "src");
@@ -163,6 +164,8 @@ describe("registre des gabarits — les dormants sont vraiment dormants", () => 
       // Console des apporteurs (CON-2b, #3095) : LIT `email_logs` pour afficher la dernière invitation
       // envoyée ; le nom est un filtre de lecture, pas un envoi.
       "src/features/apporteurs-reseau/page-equipe-console.ts": ["apporteur-page-invitation"],
+      // Droit de lecture du corps d'un e-mail : NOMME le gabarit pour le classer, sans l'envoyer.
+      "src/server/email/droit-corps-email.ts": ["apporteur-invitation-relance"],
       "src/server/email/verdict-envoi.ts": [
         "apporteur-invitation-relance",
         "apporteur-page-invitation",
@@ -177,7 +180,11 @@ describe("registre des gabarits — les dormants sont vraiment dormants", () => 
       );
     const fichiers = fichiersDeProduction();
     const sources = fichiers.map((f) => ({ f, texte: readFileSync(f, "utf8") }));
-    const reveilles = DORMANTS.filter((nom) =>
+    // Coupés par l'interrupteur de financement : cités et dormants à la fois, par construction.
+    // Idem pour l'interrupteur des e-mails écrits à la main.
+    const reveilles = DORMANTS.filter(
+      (nom) => !gabaritEnSommeil(nom) && !gabaritEteintParInterrupteur(nom),
+    ).filter((nom) =>
       sources.some(({ f, texte }) => !exempte(f, nom) && texte.includes(`"${nom}"`)),
     );
     expect(

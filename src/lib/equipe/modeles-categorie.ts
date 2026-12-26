@@ -75,7 +75,7 @@ export interface ModeleCategorie {
 const PRESENCE_DIRECTION: PresenceModele = {
   question: "{prenom} et l'équipe d'Axion-IA.com interviennent-ils près de chez moi ?",
   reponse:
-    "Oui. L'équipe d'Axion-IA.com, dont {prenom} fait partie, intervient sur place partout en France, outre-mer compris, et à distance. Le lieu de votre entreprise ne change rien à la méthode : un premier échange permet de choisir ensemble ce qui se fait chez vous et ce qui se fait par visioconférence.",
+    "Oui. L'équipe d'Axion-IA.com, dont {prenom} fait partie, intervient sur place partout en France, et à distance. Le lieu de votre entreprise ne change rien à la méthode : un premier échange permet de choisir ensemble ce qui se fait chez vous et ce qui se fait par visioconférence.",
 };
 
 const VIDE: ModeleCategorie = {
@@ -134,7 +134,7 @@ export const MODELES: Readonly<Record<Categorie, ModeleCategorie>> = {
         cle: "premier-pas",
         titre: "Votre entreprise n'a encore aucun usage de l'IA",
         cout: "L'hésitation retarde le démarrage, faute de savoir par où commencer.",
-        action: "Réserver un Diagnostic IA avant de décider d'une formation.",
+        action: "Réserver un premier échange gratuit avant de décider d'une formation.",
         gain: "Un point de départ clair et un choix en connaissance de cause.",
         icone: "projet",
       },
@@ -142,12 +142,12 @@ export const MODELES: Readonly<Record<Categorie, ModeleCategorie>> = {
     presence: {
       question: "{prenom} et l'équipe d'Axion-IA.com interviennent-ils près de chez moi ?",
       reponse:
-        "Oui, dans toute la France, outre-mer compris. Les formations et accompagnements se tiennent dans vos locaux, ou à distance lorsque le sujet s'y prête. Le lieu, le format et les dates se décident ensemble lors d'un premier échange avec l'équipe d'Axion-IA.com, quelle que soit la région de votre entreprise.",
+        "Oui, dans toute la France. Les formations et accompagnements se tiennent dans vos locaux, ou à distance lorsque le sujet s'y prête. Le lieu, le format et les dates se décident ensemble lors d'un premier échange avec l'équipe d'Axion-IA.com, quelle que soit la région de votre entreprise.",
     },
     chiffresAutorises: ["langues", "annee-arrivee", "publications"],
     actions: [
       { libelle: "Demander une formation", href: "/contact", variante: "primaire" },
-      { libelle: "Réserver un Diagnostic IA", href: "/appel", variante: "secondaire" },
+      { libelle: "Réserver un premier échange gratuit", href: "/appel", variante: "secondaire" },
     ],
     faq: [
       {
@@ -166,7 +166,7 @@ export const MODELES: Readonly<Record<Categorie, ModeleCategorie>> = {
         id: "diagnostic",
         question: "Par où commencer si mon entreprise n'a encore aucun usage de l'IA ?",
         answer:
-          "Par un Diagnostic IA : un échange pour repérer où l'IA peut aider concrètement votre entreprise, avant de décider d'une formation ou d'un projet.",
+          "Par un premier échange gratuit, pour repérer où l'IA peut aider concrètement votre entreprise, avant de décider d'une formation ou d'un projet.",
       },
     ],
   },
@@ -236,7 +236,7 @@ export const MODELES: Readonly<Record<Categorie, ModeleCategorie>> = {
     presence: {
       question: "{prenom} et l'équipe d'Axion-IA.com interviennent-ils près de chez moi ?",
       reponse:
-        "Oui. Les projets se conduisent à distance, avec des points réguliers par visioconférence, et sur place partout en France, outre-mer compris, lorsque la situation l'exige : installation, formation des utilisateurs, atelier avec les équipes. Un premier échange avec Axion-IA.com permet de choisir ce qui convient à votre entreprise.",
+        "Oui. Les projets se conduisent à distance, avec des points réguliers par visioconférence, et sur place partout en France, lorsque la situation l'exige : installation, formation des utilisateurs, atelier avec les équipes. Un premier échange avec Axion-IA.com permet de choisir ce qui convient à votre entreprise.",
     },
     chiffresAutorises: ["langues", "annee-arrivee", "publications"],
     actions: [{ libelle: "Parler d'un projet", href: "/contact", variante: "primaire" }],
@@ -309,7 +309,7 @@ export const MODELES: Readonly<Record<Categorie, ModeleCategorie>> = {
         cle: "dirigeant-curieux",
         titre: "Vous dirigez une entreprise et l'IA vous intrigue",
         cout: "Le sujet reste en attente, faute de temps pour s'y pencher.",
-        action: "Échanger avec Axion-IA.com lors d'un Diagnostic IA.",
+        action: "Échanger avec Axion-IA.com lors d'un premier échange gratuit.",
         gain: "Une vision concrète de ce que l'IA peut faire dans votre entreprise.",
         icone: "temps",
       },
@@ -317,8 +317,7 @@ export const MODELES: Readonly<Record<Categorie, ModeleCategorie>> = {
         cle: "message-recu",
         titre: "Vous avez reçu un message de {prenom}",
         cout: "Un doute sur la personne qui écrit et sur ce qui vous est proposé.",
-        action:
-          "Écrire directement à Axion-IA.com pour poser la question, avec un interlocuteur unique.",
+        action: "Écrire directement à Axion-IA.com pour poser la question.",
         gain: "Une réponse claire de l'équipe, et la liberté de décider.",
         icone: "lien",
       },
@@ -334,7 +333,7 @@ export const MODELES: Readonly<Record<Categorie, ModeleCategorie>> = {
     presence: {
       question: "{prenom} et l'équipe d'Axion-IA.com interviennent-ils près de chez moi ?",
       reponse:
-        "Axion-IA.com intervient sur place partout en France, outre-mer compris, et à distance. {prenom} vous fait connaître Axion-IA.com, dont l'équipe réalise elle-même les interventions : il suffit d'indiquer votre région lors du premier échange pour convenir du lieu et du format qui conviennent à votre entreprise.",
+        "Axion-IA.com intervient sur place partout en France, et à distance. {prenom} vous fait connaître Axion-IA.com, dont l'équipe réalise elle-même les interventions : il suffit d'indiquer votre région lors du premier échange pour convenir du lieu et du format qui conviennent à votre entreprise.",
     },
     pourQui: {
       question: "Quelles entreprises peuvent être présentées à Axion-IA.com par {prenom} ?",
@@ -369,7 +368,7 @@ export const MODELES: Readonly<Record<Categorie, ModeleCategorie>> = {
         id: "direct",
         question: "Axion-IA.com reçoit-il aussi mon message ?",
         answer:
-          "Écrivez depuis cette page : votre message arrive aussi chez Axion-IA.com, qui vous répond avec un interlocuteur unique.",
+          "Écrivez depuis cette page : votre message arrive aussi chez Axion-IA.com, qui vous répond.",
       },
       {
         id: "doute",
@@ -411,14 +410,14 @@ export const MODELES: Readonly<Record<Categorie, ModeleCategorie>> = {
         titre: "Votre projet demande une expertise complémentaire",
         cout: "Un seul profil ne suffit pas pour tout le besoin, et la mission traîne.",
         action: "Décrire la mission : Axion-IA.com mobilise le bon partenaire.",
-        gain: "Une expertise adaptée, sans multiplier vos interlocuteurs.",
+        gain: "Une expertise adaptée, coordonnée par l'équipe Axion-IA.com.",
         icone: "equipe",
       },
       {
         cle: "interlocuteur-unique",
-        titre: "Vous voulez un seul interlocuteur du début à la fin",
+        titre: "Vous voulez une équipe qui suit tout le dossier",
         cout: "Coordonner plusieurs intervenants vous prend du temps.",
-        action: "Passer par Axion-IA.com, qui coordonne et reste votre contact.",
+        action: "Passer par Axion-IA.com, dont l'équipe coordonne et suit le dossier.",
         gain: "Une mission suivie de bout en bout, sans relais à gérer.",
         icone: "lien",
       },
@@ -434,7 +433,7 @@ export const MODELES: Readonly<Record<Categorie, ModeleCategorie>> = {
     presence: {
       question: "{prenom} et l'équipe d'Axion-IA.com interviennent-ils près de chez moi ?",
       reponse:
-        "Les missions se coordonnent depuis Axion-IA.com, qui intervient partout en France, outre-mer compris, sur place et à distance. Selon la mission, {prenom} participe en visioconférence ou sur place. Le premier échange permet de préciser la région de votre entreprise et de choisir le format qui convient.",
+        "Les missions se coordonnent depuis Axion-IA.com, qui intervient partout en France, sur place et à distance. Selon la mission, {prenom} participe en visioconférence ou sur place. Le premier échange permet de préciser la région de votre entreprise et de choisir le format qui convient.",
     },
     chiffresAutorises: ["langues"],
     actions: [{ libelle: "Contact", href: "/contact", variante: "primaire" }],
@@ -478,7 +477,7 @@ export const MODELE_NEUTRE: ModeleCategorie = {
   presence: {
     question: "{prenom} et l'équipe d'Axion-IA.com interviennent-ils près de chez moi ?",
     reponse:
-      "Les missions se coordonnent depuis Axion-IA.com, qui intervient partout en France, outre-mer compris, sur place et à distance. Le premier échange permet de choisir le format qui convient.",
+      "Les missions se coordonnent depuis Axion-IA.com, qui intervient partout en France, sur place et à distance. Le premier échange permet de choisir le format qui convient.",
   },
   chiffresAutorises: ["langues"],
   actions: [{ libelle: "Contact", href: "/contact", variante: "primaire" }],

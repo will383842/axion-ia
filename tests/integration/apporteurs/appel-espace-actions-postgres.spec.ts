@@ -1,7 +1,8 @@
 /**
  * GESTES D'APPEL PAR LES ACTIONS SERVEUR de l'espace (`appel-actions.ts`) contre un VRAI Postgres.
  * Le moteur n'est pas simulé : prise, essai, 2e essai, contact, trop tard, demande d'un autre apporteur, emprunt,
- * double envoi, demande d'un autre régime. Seuls l'adresse IP, le débit et la redirection sont remplacés.
+ * double envoi, demande d'un autre régime. Seuls l'adresse IP, le débit, la redirection et les deux sorties (file
+ * d'e-mails, alerte Telegram) sont remplacés : aucun Redis, aucun envoi. La file accepte tout et enregistre ses appels.
  *
  *     DATABASE_URL=postgresql://…/axion_e2e_test pnpm exec vitest run --config vitest.integration.config.ts tests/integration/apporteurs/appel-espace-actions-postgres.spec.ts
  *
@@ -25,6 +26,25 @@ vi.mock("@/lib/rate-limit", () => ({ checkRateLimit: async () => ({ allowed: tru
 const emprunt = vi.hoisted(() => ({ actif: false }));
 vi.mock("@/features/apporteurs-reseau/emprunt/garde-acte", () => ({
   refusActeEnEmprunt: async () => (emprunt.actif ? "emprunt" : null),
+}));
+/** Gabarits mis en file, avec leur `jobId` (sans la file, chaque e-mail serait tracé « non parti »). */
+const mises = vi.hoisted(() => [] as Array<{ template: string; jobId: string | undefined }>);
+vi.mock("@/server/queue/queues", () => ({
+  emailsQueue: null,
+  enqueueEmail: async (
+    template: string,
+    _to: string,
+    _locale: string,
+    _payload: Record<string, unknown>,
+    options?: { jobId?: string },
+  ) => {
+    mises.push({ template, jobId: options?.jobId });
+    return { enqueued: true };
+  },
+}));
+vi.mock("@/features/apporteurs-reseau/alerte-telegram", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/features/apporteurs-reseau/alerte-telegram")>()),
+  alerterUrgent: async () => "envoye",
 }));
 
 const url = process.env["DATABASE_URL"];
@@ -218,6 +238,7 @@ describe.skipIf(!jetable)("actions d'appel de l'espace sur Postgres réel", () =
     vi.useFakeTimers({ toFake: ["Date"] });
     heure(T0);
     emprunt.actif = false;
+    mises.length = 0;
   });
   afterEach(() => vi.useRealTimers());
   afterAll(async () => {
@@ -252,6 +273,10 @@ describe.skipIf(!jetable)("actions d'appel de l'espace sur Postgres réel", () =
     expect((await ligne(d)).appelPrisAt?.getTime()).toBe(T0.getTime());
     // la trace d'équipe est écrite (une seule : le second clic n'en ajoute pas)
     expect(await traces(d)).toEqual(["demande.appel_prise"]);
+    // et l'e-mail des coordonnées est mis en file une seule fois
+    expect(mises).toEqual([
+      { template: "demande-appel-coordonnees", jobId: `demande-appel-coordonnees-${d}` },
+    ]);
   });
 
   it("parcours : prise, essai, 2e essai (après l'heure limite), contact", async () => {
@@ -291,6 +316,12 @@ describe.skipIf(!jetable)("actions d'appel de l'espace sur Postgres réel", () =
       "demande.appel_essai",
       "demande.appel_essai",
       "demande.appel_prise",
+    ]);
+    expect(mises.map((m) => m.jobId)).toEqual([
+      `demande-appel-coordonnees-${d}`,
+      `demande-appel-rappeler-${d}-1`,
+      `demande-appel-rappeler-${d}-2`,
+      `demande-appel-reservee-${d}`,
     ]);
   });
 
@@ -453,7 +484,7 @@ describe.skipIf(!jetable)("actions d'appel de l'espace sur Postgres réel", () =
     expect(l.find((y) => y.id === e)?.appel?.etat).toBe("offre");
   });
 
-  it("coordonnées : visibles après la prise, restent visibles après un contact noté (même heure limite passée), masquées après une reprise ou une heure passée sans contact", async () => {
+  it("coordonnées : visibles après la prise, restent visibles après un contact noté (même heure limite passée), masquées après une heure passée sans contact ; après une reprise, seul le nom de l'entreprise reste", async () => {
     const p = await semerApporteur();
     const sub = await semerSoumission();
     const d = await semerDemande(p, { submissionId: sub.id, avecCoordonnees: true });
@@ -463,12 +494,26 @@ describe.skipIf(!jetable)("actions d'appel de l'espace sur Postgres réel", () =
         etat: l.appel?.etat,
         carte: l.appel?.coordonnees?.entreprise ?? null,
         plat: l.entreprise,
+        personne: [l.contactNom, l.telephone, l.email, l.message],
       };
     };
+    const RIEN = [null, null, null, null];
     await cliquer(A.prendreAppel, form(p, d));
-    expect(await vue(T0)).toEqual({ etat: "pris", carte: sub.entreprise, plat: sub.entreprise });
+    const pris = await vue(T0);
+    expect(pris).toMatchObject({ etat: "pris", carte: sub.entreprise, plat: sub.entreprise });
+    // les quatre champs de la personne sont bien là : leur absence plus bas prouve donc un masque
+    expect(pris.personne).toEqual([
+      "Alice Fictive",
+      "+33612345678",
+      expect.stringContaining("@exemple.invalid"),
+      "Bonjour, un essai.",
+    ]);
     // heure limite passée sans contact : masqué (carte ET champs à plat)
-    expect(await vue(new Date("2026-12-21T12:30:00Z"))).toMatchObject({ carte: null, plat: null });
+    expect(await vue(new Date("2026-12-21T12:30:00Z"))).toMatchObject({
+      carte: null,
+      plat: null,
+      personne: RIEN,
+    });
     // contact noté avant l'heure : visibles, y compris après l'heure limite
     heure(new Date("2026-12-21T11:00:00Z"));
     expect(await cliquer(A.noterContactAppel, contactForm(p, d))).toBe(
@@ -479,14 +524,20 @@ describe.skipIf(!jetable)("actions d'appel de l'espace sur Postgres réel", () =
         etat: "contact",
         carte: sub.entreprise,
         plat: sub.entreprise,
+        personne: pris.personne,
       });
     }
-    // reprise par l'équipe : masqué
+    // reprise par l'équipe : la carte et toute coordonnée de la personne sont masquées, seul le nom de l'entreprise reste
+    // (décision écrite dans `lecture.ts`)
     await prisma.teamMemberDemande.update({
       where: { id: d },
       data: { repriseAt: new Date("2026-12-21T12:40:00Z") },
     });
-    expect(await vue(new Date("2026-12-21T12:45:00Z"))).toMatchObject({ carte: null, plat: null });
+    expect(await vue(new Date("2026-12-21T12:45:00Z"))).toMatchObject({
+      carte: null,
+      plat: sub.entreprise,
+      personne: RIEN,
+    });
   });
 
   it("« demander le message » : refus « indisponible », rien d'écrit (le bouton n'est pas proposé)", async () => {

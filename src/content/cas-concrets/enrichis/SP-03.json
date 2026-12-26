@@ -1,0 +1,111 @@
+{
+  "id": "SP-03",
+  "requete_principale": "écart d'heures au devis",
+  "titre_question": "Comment repérer un écart d'heures au devis avec l'IA ?",
+  "meta_description": "Repérer un écart d'heures au devis avec l'IA : pointages comparés lot par lot et à l'avancement. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut signaler un écart d'heures au devis sur chaque chantier en comparant, lot par lot, les pointages et l'avancement des travaux. Axion-IA.com met en place ce suivi avec les TPE et les PME ; le conducteur de travaux explique, vous décidez.",
+  "definition": "Un écart d'heures au devis est la différence entre le temps prévu au devis et le temps pointé, rapportée à ce qui est réellement fait sur place.",
+  "intertitres": {
+    "gain": "Réagir tant que le chantier est ouvert",
+    "demonstration": "Quatre lots, trois écarts à expliquer",
+    "situation": "L'écart découvert trop tard",
+    "moyen": "Du pointage à la comparaison",
+    "conditions": "Quand les chiffres trompent",
+    "validation": "Qui explique et qui décide ?",
+    "questions": "Vos questions sur les heures pointées"
+  },
+  "forme": "chiffres",
+  "role_ia": "L'IA rattache les heures pointées à chaque lot, les compare au devis et à l'avancement, puis signale les écarts à expliquer.",
+  "demonstration": {
+    "entree": [
+      "Chantier de rénovation fictif, relevé du 12 mai.",
+      "Devis : démolition 24 h, cloisons 60 h, électricité 40 h, peinture 50 h.",
+      "Pointé : démolition 31 h, cloisons 45 h, électricité 44 h, peinture 0 h.",
+      "Avancement : démolition et électricité terminées, cloisons à moitié, peinture non commencée."
+    ],
+    "traitement": [
+      "Lot terminé : écart = heures pointées − heures au devis.",
+      "Lot en cours : écart = heures pointées − heures au devis × avancement."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : heures d'un chantier de rénovation au 12 mai",
+      "colonnes": ["Lot", "Devis", "Pointé", "Avancement", "Écart"],
+      "lignes": [
+        ["Démolition", "24 h", "31 h", "Terminé", "+7 h"],
+        ["Cloisons", "60 h", "45 h", "À moitié", "+15 h"],
+        ["Électricité", "40 h", "44 h", "Terminé", "+4 h"],
+        ["Peinture", "50 h", "0 h", "Non commencé", "0 h"]
+      ]
+    },
+    "lecture": "Les cloisons alertent avant d'avoir atteint leur total : 45 h pour la moitié du travail, contre 30 h attendues. Le conducteur de travaux explique la cause, puis vous décidez."
+  },
+  "prerequis": [
+    "Un devis découpé en lots ou grands postes avec leurs heures.",
+    "Des heures saisies chaque jour, rattachées au bon chantier.",
+    "Un avancement de chaque lot noté par le conducteur de travaux."
+  ],
+  "limites": [
+    "Un avancement estimé trop large masque un dépassement jusqu'à la fin du lot concerné.",
+    "Des heures pointées sur le mauvais lot créent un écart à un endroit et en cachent un autre.",
+    "Le suivi porte sur le temps passé ; les matériaux et la sous-traitance restent à suivre ailleurs."
+  ],
+  "questions_longues": [
+    {
+      "question": "Que faire si le devis n'est pas découpé en lots ?",
+      "reponse": "Un devis sans découpage peut être suivi avec quelques grands postes, comme préparation, pose et finitions. Répartissez les heures prévues entre eux avec la personne qui a chiffré, avant le démarrage. Vos prochains devis pourront être détaillés davantage, là où l'écart vous intéresse."
+    },
+    {
+      "question": "Comment obtenir des pointages fiables de la part des ouvriers ?",
+      "reponse": "Des pointages fiables demandent une saisie courte : le chantier, le lot et la durée, sur le téléphone. Le chef d'équipe peut saisir pour tous en fin de journée. Vérifiez chaque semaine les journées vides et les heures placées sur un lot terminé."
+    },
+    {
+      "question": "Comment noter l'avancement d'un lot encore en cours ?",
+      "reponse": "L'avancement d'un lot en cours se note avec des repères simples : non commencé, un quart, à moitié, trois quarts, terminé. Le conducteur de travaux le relève sur place, chaque semaine le même jour. Comptez ce qui est posé, et non ce qui est livré ou seulement préparé."
+    },
+    {
+      "question": "Que change un travail ajouté en cours de chantier ?",
+      "reponse": "Un travail ajouté en cours de chantier gonfle les heures pointées sans figurer au devis de départ. Créez pour lui un lot séparé, avec ses heures chiffrées quand elles le sont. L'écart des autres lots reste lisible, et vous savez quoi discuter avec votre client."
+    },
+    {
+      "question": "L'écart d'heures sert-il au prochain devis ?",
+      "reponse": "L'écart d'heures observé sur des chantiers terminés peut éclairer votre prochain chiffrage. Comparez des travaux proches et notez la cause de chaque différence. Un seul chantier compliqué ne suffit pas à changer vos temps de référence : c'est vous qui décidez de les revoir."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois des quatre lots d'un chantier fictif ; l'écart des cloisons est mis en couleur.",
+    "legende": "Données fictives : les cloisons dérapent à mi-parcours.",
+    "lignes": [
+      ["Démolition", "+7 h"],
+      ["Cloisons", "+15 h"],
+      ["Électricité", "+4 h"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les heures de chaque chantier comparées au devis",
+    "resume_court": "Les heures pointées sont comparées au devis lot par lot, et les écarts à expliquer apparaissent pendant que le chantier est ouvert.",
+    "ce_que_ca_change": "Vous voyez quel lot consomme plus de temps que prévu pendant qu'il reste encore du travail à organiser sur place. L'explication recueillie auprès du conducteur de travaux nourrit aussi vos prochains chiffrages.",
+    "situation_depart": "Votre chantier est terminé, mais personne ne sait s'il a rapporté. Les heures dorment dans les feuilles de la semaine, le chiffrage dans un autre dossier. Les cloisons ont peut-être débordé, et vous ne l'apprendrez qu'en fin d'année.",
+    "moyen": "Les heures prévues sont reprises de votre devis, lot par lot. Sur le chantier, les durées sont saisies au téléphone. Le conducteur de travaux note l'avancement. Le tableau rapproche ces trois informations et fait ressortir les écarts à expliquer.",
+    "etapes": [
+      "Vous choisissez les lots à suivre et montrez la saisie aux équipes",
+      "Le pointage sur téléphone et la comparaison sont réglés avec vous",
+      "Les ouvriers ou les chefs d'équipe saisissent les heures chaque jour",
+      "Le conducteur de travaux note l'avancement des lots et explique les écarts",
+      "Vous décidez des mesures pour la suite du chantier et pour vos prochains devis"
+    ],
+    "validation_humaine": "Le conducteur de travaux explique les écarts et vous décidez des mesures.",
+    "formation_associee": "Votre équipe apprend à saisir ses heures et à lire les écarts.",
+    "ligne_des_comptes": "Charges de personnel, marge par chantier"
+  },
+  "a_verifier_droit": null
+}

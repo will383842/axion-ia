@@ -67,13 +67,13 @@ export const FAQ_STACK_2027 = [
 
 /** Textes d'origine de l'ancienne page, repris tels quels sous la partie visuelle (aucun chiffre ni prix nouveau). */
 export const DOCTRINE_STACK_2027 =
-  "Le marché ne demande plus « quel outil choisir » — il existe 200 sites qui répondent à ça. Il demande comment les faire travailler ensemble. Cette page est notre réponse, en 11 outils et 5 fonctions.";
+  "Le marché ne demande plus « quel outil choisir » : il existe 200 sites qui répondent à ça. Il demande comment les faire travailler ensemble. Cette page est notre réponse, en 11 outils et 5 fonctions.";
 
 export const PILIERS_STACK_2027 = [
   {
     titre: "On choisit pour vous",
     texte:
-      "Pas une liste neutre des « 50 meilleures IA ». Onze outils qu'on connaît à fond et qu'on déploie nous-mêmes — vous gagnez les heures qu'on a passées à les comparer.",
+      "Pas une liste neutre des « 50 meilleures IA ». Onze outils qu'on connaît à fond et qu'on déploie nous-mêmes : vous gagnez les heures qu'on a passées à les comparer.",
   },
   {
     titre: "On vous dit aussi quand l'éviter",

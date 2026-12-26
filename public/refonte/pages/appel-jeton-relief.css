@@ -1,0 +1,71 @@
+/*
+ * Écrans à jeton du rendez-vous v2027 (/fr/appel/annuler, /fr/appel/reporter) : relief ajouté par-dessus
+ * `appel-jeton.css` (chargée avant). Idée visuelle : la page du calendrier qu'on tient en main, posée de travers,
+ * et, pour un déplacement, le nouveau créneau glissé par-dessus l'ancien. Présentation seulement : aucun texte,
+ * aucun bouton, aucune action ne change. Aucun hex, aucun rgba : jetons de la charte.
+ */
+.p27 .jt {
+  overflow: clip;
+  background:
+    radial-gradient(
+      circle at 86% 0%,
+      color-mix(in srgb, var(--color-pep-peche) 70%, transparent),
+      transparent 46%
+    ),
+    var(--color-bg);
+}
+.p27 .jt-pic {
+  position: relative;
+  transform: rotate(-7deg);
+  box-shadow: 0 16px 28px -18px color-mix(in srgb, var(--color-mocha) 70%, transparent);
+}
+.p27 .jt-pic::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: -14px;
+  right: -22px;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--color-pep-safran);
+}
+.p27 .jt-top {
+  isolation: isolate;
+}
+.p27 .jt-top .p27-h {
+  font-size: clamp(2rem, 1.2rem + 3.4vw, 3.5rem);
+}
+.p27 .jt-recap {
+  position: relative;
+  transform: rotate(-1.3deg);
+  box-shadow: 0 22px 36px -26px color-mix(in srgb, var(--color-mocha) 70%, transparent);
+}
+.p27 .jt-recap .jt-jour .n {
+  font-size: clamp(2.5rem, 2rem + 2vw, 3.5rem);
+  line-height: 1;
+}
+/* Déplacement : le nouveau créneau recouvre le bord de l'ancien, penché dans l'autre sens. */
+.p27 .jt-recap + .jt-recap--nouveau {
+  z-index: 1;
+  margin-top: -0.4rem;
+  margin-left: 6%;
+  transform: rotate(1.1deg);
+}
+@media (min-width: 900px) {
+  .p27 .jt-w:not(.jt-w--large) {
+    max-width: 640px;
+  }
+  .p27 .jt-pic {
+    width: 88px;
+    height: 88px;
+    border-radius: 28px;
+  }
+  .p27 .jt-pic svg {
+    width: 46px;
+    height: 46px;
+  }
+  .p27 .jt-recap + .jt-recap--nouveau {
+    margin-left: 10%;
+  }
+}

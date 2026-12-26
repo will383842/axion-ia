@@ -13,6 +13,10 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import JSZip from "jszip";
 
+// Seule la clé du marqueur est lue ; le vrai module charge la session et la base.
+vi.mock("@/server/qualiopi/documents/signature/lien-a-l-envoi", () => ({
+  CLE_MARQUEUR: "lienSignatureALEnvoi",
+}));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     trainingSession: { findUnique: vi.fn() },

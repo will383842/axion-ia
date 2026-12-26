@@ -1,0 +1,128 @@
+{
+  "id": "JC-21",
+  "requete_principale": "procès-verbal d'assemblée manquant",
+  "titre_question": "L'IA peut-elle repérer un procès-verbal d'assemblée manquant ?",
+  "meta_description": "Repérer un procès-verbal d'assemblée manquant avec l'IA : documents classés, à signer ou introuvables, société par société. Exemple fictif.",
+  "reponse_directe": "L'IA peut vous aider à repérer un procès-verbal d'assemblée manquant ou non signé, puis à préparer des brouillons de documents à partir des informations connues. Axion-IA.com met en place ce suivi avec les TPE et les PME ; votre conseil relit chaque document avant signature.",
+  "definition": "Un procès-verbal d'assemblée manquant est le compte rendu écrit d'une réunion d'associés ou de membres que vous ne retrouvez pas dans les dossiers de la structure.",
+  "intertitres": {
+    "gain": "Voir le document manquant avant la banque",
+    "demonstration": "Deux sociétés, trois documents à traiter",
+    "situation": "Quand la banque demande les procès-verbaux",
+    "moyen": "D'un dossier épars à une liste tenue",
+    "conditions": "Ce que ce suivi ne tranche pas",
+    "validation": "Qui relit et qui signe ?",
+    "questions": "Vos questions sur les procès-verbaux"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA inventorie les documents fournis, signale ceux qui manquent ou restent à signer, et prépare des brouillons à relire.",
+  "demonstration": {
+    "entree": [
+      "Aujourd'hui : 5 septembre.",
+      "SCI des Tilleuls : procès-verbal 2023 signé, 2024 introuvable, 2025 non signé.",
+      "Atelier Roux : assemblée fixée au 30 septembre, convocation à préparer.",
+      "Juriste : relit les documents. Signataires : désignés avec elle. Dirigeant : recherche les originaux."
+    ],
+    "traitement": [
+      "Document signé et présent : classé.",
+      "Document absent ou non signé : à traiter, avec un responsable.",
+      "Réunion prévue : brouillon préparé pour relecture."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : documents d'assemblée de deux sociétés au 5 septembre",
+      "colonnes": ["Société", "Document", "État", "Suite", "Qui"],
+      "lignes": [
+        ["SCI des Tilleuls", "Procès-verbal 2023", "Classé", "Aucune", "Sans objet"],
+        [
+          "SCI des Tilleuls",
+          "Procès-verbal 2024",
+          "Introuvable",
+          "Chercher l'original",
+          "Dirigeant"
+        ],
+        [
+          "SCI des Tilleuls",
+          "Procès-verbal 2025",
+          "Non signé",
+          "Avis de la juriste",
+          "Juriste, signataires"
+        ],
+        [
+          "Atelier Roux",
+          "Convocation pour le 30 septembre",
+          "Brouillon prêt",
+          "Relire le brouillon",
+          "Juriste"
+        ]
+      ]
+    },
+    "lecture": "Deux procès-verbaux posent problème à la SCI des Tilleuls, et la convocation d'Atelier Roux reste à relire. Vous le voyez avant qu'une banque ne réclame le dossier."
+  },
+  "prerequis": [
+    "Les statuts et les documents d'assemblée déjà en votre possession.",
+    "La liste de vos sociétés, avec associés et dirigeants à jour.",
+    "Les dates de réunion fixées avec votre conseil habituel.",
+    "Une personne chargée de relire chaque document préparé."
+  ],
+  "limites": [
+    "Un original rangé hors des dossiers fournis apparaît comme introuvable tant que personne ne l'ajoute.",
+    "Le suivi ne dit pas ce que vos statuts ou la loi demandent : voyez cela avec votre conseil.",
+    "Un brouillon prérempli avec une ancienne liste d'associés reprend des informations fausses jusqu'à correction."
+  ],
+  "questions_longues": [
+    {
+      "question": "Que faire quand un procès-verbal reste introuvable ?",
+      "reponse": "Un procès-verbal introuvable se cherche d'abord auprès de votre conseil, de votre expert-comptable et dans les anciens courriels. S'il reste absent, la liste le garde comme point ouvert. Demandez à votre conseil la marche à suivre avant de rédiger quoi que ce soit pour le remplacer."
+    },
+    {
+      "question": "Un document préparé par l'IA peut-il être signé tel quel ?",
+      "reponse": "Non, un document préparé par l'IA reste un brouillon tant qu'une juriste ou votre conseil ne l'a pas relu. Vérifiez les noms, les dates, les montants et les décisions inscrites. Les signataires prévus reçoivent ensuite la version relue, qui rejoint le dossier de la société."
+    },
+    {
+      "question": "Comment suivre plusieurs sociétés sans les confondre ?",
+      "reponse": "Ouvrez un dossier distinct pour chaque société, avec ses associés, ses dates et ses documents. La liste d'ensemble affiche le nom de la structure sur chaque ligne. Relisez ce nom dans les brouillons, surtout quand les mêmes personnes sont associées dans plusieurs sociétés."
+    },
+    {
+      "question": "Une association peut-elle suivre ses comptes rendus avec l'IA ?",
+      "reponse": "Oui, une association peut suivre ses réunions, ses comptes rendus et leurs signataires avec l'IA. Les intitulés et les rôles sont adaptés à son fonctionnement. Demandez à votre conseil quels documents conserver et qui doit les relire, puis inscrivez ces choix dans le calendrier."
+    },
+    {
+      "question": "Qui met à jour le dossier après la réunion ?",
+      "reponse": "Désignez une personne qui ajoute le document signé au dossier dans les jours suivant la réunion. La ligne passe alors à classé, avec la date d'ajout. Sans ce geste, le suivi affiche toujours un document à traiter, même si l'original existe."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre officiel trouvé sur les procès-verbaux d'assemblée manquants (recherche du 22/12/2026 : « procès-verbaux d'assemblée non établis part des PME chiffre officiel greffe ministère » ; Infogreffe et justice.fr ne donnent que des règles).",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Suivi fictif de trois procès-verbaux ; celui de 2024, mis en couleur, est introuvable.",
+    "legende": "Données fictives : le procès-verbal 2024 manque.",
+    "lignes": [
+      ["PV 2023", "classé"],
+      ["PV 2024", "introuvable"],
+      ["PV 2025", "non signé"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les documents d'assemblée de chaque société sont suivis",
+    "resume_court": "Pour chaque société, les procès-verbaux présents, à signer ou introuvables sont visibles sur une liste tenue.",
+    "ce_que_ca_change": "Vous pouvez voir ce qui manque avant un prêt, une cession ou l'arrivée d'un associé. La remise en ordre commence plus tôt, avec une liste claire à montrer au conseil.",
+    "situation_depart": "La banque accepte votre prêt et demande les trois derniers procès-verbaux d'assemblée. Il en manque un, un autre n'est pas signé. Le déblocage des fonds attend, vous fouillez les classeurs et les courriels, et la remise en ordre vous coûte.",
+    "moyen": "Chaque société a son dossier avec ses dates et ses documents. Les brouillons de convocations, de procès-verbaux et de décisions reprennent les informations déjà connues. Ce qui manque ou reste à signer est signalé sur la liste.",
+    "etapes": [
+      "Vous réunissez les statuts et les derniers documents",
+      "Le dossier et le calendrier sont réglés avec vous",
+      "La juriste ou le conseil relit les brouillons",
+      "Les signataires prévus signent la version relue"
+    ],
+    "validation_humaine": "La juriste relit chaque document ; vous décidez avec votre conseil, puis les signataires prévus signent.",
+    "formation_associee": "Votre équipe apprend à tenir le calendrier et les registres."
+  }
+}

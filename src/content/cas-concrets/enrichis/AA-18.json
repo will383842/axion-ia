@@ -1,0 +1,108 @@
+{
+  "id": "AA-18",
+  "requete_principale": "remises pour paiement rapide",
+  "titre_question": "Comment repérer les remises pour paiement rapide avec l'IA ?",
+  "meta_description": "Garder les remises pour paiement rapide avec l'IA : factures lues à l'arrivée, dates repérées et écarts signalés. Exemple fictif, limites comprises.",
+  "reponse_directe": "L'IA peut repérer les remises pour paiement rapide en lisant chaque facture fournisseur dès son arrivée et en la comparant à la commande. Axion-IA.com met en place cette lecture avec les TPE et les PME ; une personne désignée valide avant paiement.",
+  "definition": "Les remises pour paiement rapide sont des réductions qu'un fournisseur accorde quand sa facture est réglée avant une date qu'il indique, souvent bien avant l'échéance normale.",
+  "intertitres": {
+    "gain": "Voir la remise avant qu'elle expire",
+    "demonstration": "Trois factures, dont un écart à vérifier",
+    "situation": "La facture restée dans une poche",
+    "moyen": "De l'arrivée à la validation",
+    "conditions": "Ce qui fait manquer une remise",
+    "validation": "Qui valide avant le paiement ?",
+    "questions": "Vos questions sur les remises fournisseurs"
+  },
+  "forme": "document",
+  "role_ia": "L'IA lit la facture, relève montant, remise et date limite, la compare à la commande et la présente prête à être validée.",
+  "demonstration": {
+    "entree": [
+      "Lundi 5 octobre 2026. Brun Bois : 2 400 € HT, remise de 48 € HT jusqu'au 9 octobre ; commande 2 400 € HT.",
+      "Électro Sud : 1 500 € HT, remise de 30 € HT jusqu'au 7 octobre ; commande 1 400 € HT.",
+      "Quincaillerie Marc : 860 € HT, échéance le 30 octobre, sans remise ; commande 860 € HT."
+    ],
+    "traitement": [
+      "Facture différente de la commande : écart à vérifier.",
+      "Les dates de remise les plus proches passent en tête."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : trois factures fournisseurs au 5 octobre 2026",
+      "colonnes": ["Fournisseur", "Montant HT", "Remise HT", "Date limite", "État"],
+      "lignes": [
+        ["Électro Sud", "1 500 €", "30 €", "7 octobre", "Écart de 100 € HT à vérifier"],
+        ["Brun Bois", "2 400 €", "48 €", "9 octobre", "À valider"],
+        ["Quincaillerie Marc", "860 €", "Aucune", "30 octobre", "À valider"]
+      ]
+    },
+    "lecture": "Électro Sud passe en tête : sa remise expire dans deux jours et 100 € HT restent à expliquer. Vérifiez la livraison avec le chef d'équipe avant de valider."
+  },
+  "prerequis": [
+    "Des factures envoyées ou photographiées dès leur réception.",
+    "Les commandes notées avec leur fournisseur et leur montant.",
+    "Une personne désignée pour valider, et un suppléant."
+  ],
+  "limites": [
+    "Une facture remise plusieurs jours après sa réception peut arriver quand la remise a expiré.",
+    "Une remise annoncée par téléphone ou dans un contrat à part peut ne pas être repérée.",
+    "La lecture prépare le paiement, mais ne vérifie pas seule que la marchandise est bien livrée."
+  ],
+  "questions_longues": [
+    {
+      "question": "Que faire d'une facture photographiée de travers ou floue ?",
+      "reponse": "Une facture floue ou coupée est mise de côté plutôt que lue au hasard. La personne qui l'a envoyée reprend la photo, à plat et en entier. Les montants et la date de remise proposés restent à comparer avec le document avant toute validation."
+    },
+    {
+      "question": "Comment traiter un écart entre facture et commande ?",
+      "reponse": "Un écart entre facture et commande se vérifie auprès de la personne qui a passé ou reçu la commande. Il peut venir d'un supplément convenu, d'une quantité différente ou d'une erreur. Prévenez vite le fournisseur quand une date de remise approche, et notez sa réponse."
+    },
+    {
+      "question": "Faut-il toujours payer tôt pour obtenir la remise ?",
+      "reponse": "Non, payer tôt n'est pas toujours le bon choix, même avec une remise. Regardez d'abord votre trésorerie des semaines à venir et les autres règlements prévus. La liste vous montre le montant de la réduction et sa date ; la décision de payer reste la vôtre."
+    },
+    {
+      "question": "Que se passe-t-il quand le valideur est absent ?",
+      "reponse": "Quand le valideur est absent, un suppléant désigné à l'avance reçoit les factures en attente, selon vos règles internes. Sans suppléant, la liste montre les dates qui approchent mais personne ne peut agir. Fixez aussi les montants que chaque personne peut valider."
+    },
+    {
+      "question": "La facture doit-elle être ressaisie dans la comptabilité ?",
+      "reponse": "La facture n'a pas à être ressaisie quand vos outils permettent de transmettre les informations lues. La liaison se vérifie outil par outil au départ. À défaut, un fichier d'export peut servir. Dans les deux cas, contrôlez les montants avant qu'ils entrent dans vos comptes."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois factures fictives ; l'écart de 100 euros chez Électro Sud est en couleur, deux dates visibles.",
+    "legende": "Données fictives : un écart à régler avant la date de remise.",
+    "lignes": [
+      ["Électro Sud", "Écart 100 € HT"],
+      ["Brun Bois", "9 octobre"],
+      ["Quincaillerie", "30 octobre"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Vos factures fournisseurs lues à l'arrivée, remises et dates en vue",
+    "resume_court": "Chaque facture fournisseur est lue à son arrivée, comparée à la commande et présentée à valider, avec la date de remise.",
+    "ce_que_ca_change": "Les factures dont la remise expire bientôt passent en tête, et vos achats du mois sont visibles au fil des arrivées. Les informations lues peuvent ensuite servir à plusieurs suivis.",
+    "situation_depart": "La remise pour paiement rapide expirait mardi, mais la facture était dans la poche du chef d'équipe. L'entreprise paie sans réduction, puis la secrétaire recopie les montants dans le suivi des achats et la comptabilité, à la main.",
+    "moyen": "Chaque facture reçue par e-mail ou en photo est lue : fournisseur, montant, échéance, remise. Elle est rattachée à la commande et au poste de dépense, puis placée dans la liste à valider.",
+    "etapes": [
+      "Vous fixez qui valide et jusqu'où",
+      "La lecture des factures est réglée avec vous",
+      "L'équipe envoie chaque facture dès réception",
+      "Vous contrôlez montants et écarts",
+      "La personne désignée valide avant paiement"
+    ],
+    "validation_humaine": "Une personne désignée valide chaque facture avant paiement, selon le circuit que vous fixez par montant et service.",
+    "formation_associee": "Votre équipe apprend à contrôler les montants lus avant de valider."
+  },
+  "a_verifier_droit": null
+}

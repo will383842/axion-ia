@@ -945,13 +945,53 @@
   margin: 0;
   padding-left: 1.25rem;
 }
+/* Courbe : carte, graduations en HTML à gauche, tracé étiré (traits à épaisseur fixe), dates dessous */
+.p27 .cx-graphe {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.75rem;
+  margin-top: var(--s-3);
+  padding: var(--s-3) var(--s-3) var(--s-2) var(--s-2);
+  border: 1px solid var(--color-sand-deep);
+  border-radius: 28px;
+  background: var(--color-paper);
+  box-shadow: var(--shadow-subtle);
+  color: var(--color-fg-soft);
+  font-size: var(--fs-small);
+  font-weight: 700;
+  line-height: 1.2;
+}
+.p27 .cx-graphe-y {
+  position: relative;
+  width: 3rem;
+}
+.p27 .cx-graphe-y span {
+  position: absolute;
+  right: 0;
+  white-space: nowrap;
+  transform: translateY(-50%);
+}
 .p27 .cx-courbe {
   display: block;
   width: 100%;
-  height: auto;
-  border: 1px solid var(--color-sand-deep);
-  border-radius: var(--radius-card);
-  background: var(--color-paper);
+  height: clamp(200px, 32vw, 380px);
+  overflow: visible;
+}
+.p27 .cx-axe {
+  position: relative;
+  grid-column: 2;
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s-1);
+}
+.p27 .cx-axe-m {
+  position: absolute;
+  transform: translateX(-50%);
+}
+@media (max-width: 599px) {
+  .p27 .cx-axe-m {
+    display: none;
+  }
 }
 .p27 .cx-legende {
   display: flex;
@@ -979,6 +1019,9 @@
   padding: 0.5rem 0.75rem;
   border-bottom: 1px solid var(--color-sand-deep);
   text-align: left;
+}
+.p27 .cx-tab-simple tbody th {
+  white-space: nowrap;
 }
 .p27 .cx-method li {
   display: flex;
@@ -1283,28 +1326,7 @@
   line-height: 1.2;
 }
 .p27 .cx-carte {
-  display: block;
-  width: 100%;
-  max-width: 260px;
-  height: auto;
-  margin-inline: auto;
-  aspect-ratio: 1000 / 1215;
-}
-.p27 .cx-courbe {
-  min-height: 140px;
-  margin-top: var(--s-3);
-  border-radius: 28px;
-  box-shadow: var(--shadow-subtle);
-}
-.p27 .cx-axe {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--s-1);
-  margin: var(--s-2) 6.25% 0;
-  color: var(--color-fg-soft);
-  font-size: var(--fs-small);
-  font-weight: 700;
-  line-height: 1.2;
+  min-width: 0;
 }
 .p27 .cx-seg .cx-st {
   font-size: var(--fs-small);
@@ -1421,4 +1443,34 @@
 }
 .p27 #sources .p27-acc {
   color: var(--color-pep-safran);
+}
+
+/* Observatoire, résultats par segment : taille et secteur côte à côte, région sur toute la largeur (carte à gauche, barres sur deux colonnes) */
+.p27 .cx-seg h3 {
+  text-wrap: balance;
+}
+@media (min-width: 768px) {
+  .p27 .cx-segs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .p27 .cx-seg--region {
+    display: grid;
+    grid-template-columns: minmax(0, 240px) minmax(0, 1fr);
+    grid-column: 1 / -1;
+    gap: var(--s-2) var(--s-6);
+    align-items: start;
+  }
+  .p27 .cx-seg--region > h3,
+  .p27 .cx-seg--region > .cx-n {
+    grid-column: 1 / -1;
+  }
+  .p27 .cx-seg--region .cx-carte {
+    grid-row: span 2;
+  }
+}
+@media (min-width: 1024px) {
+  .p27 .cx-seg--region .cx-barres {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--s-4);
+  }
 }

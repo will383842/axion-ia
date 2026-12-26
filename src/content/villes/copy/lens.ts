@@ -16,7 +16,7 @@ export const LENS_COPY: VilleCopy = {
     "À Lens (62300, Pas-de-Calais, Hauts-de-France), Axion-IA.com accompagne les TPE et PME du bassin minier reconverti : commerces de centre-ville, artisans BTP, PME logistiques, professionnels de santé, restaurateurs et industries agroalimentaires. Nous déployons des automatisations sur mesure (code custom Node/Python/Postgres, pas de no-code) pour libérer du temps sur les tâches administratives répétitives. Tarifs publics : Audit sur place dès {{price:audit-flash|flat}}, intervention sur site dès {{price:intervention-4h|flat}}, implémentation dès {{price:intervention-dirigeants|flat}}. Nous nous déplaçons chez vous, partout en France.",
   seoHook: "TPE/PME bassin minier Lens-Liévin",
   ecosystemFr:
-    "Lens forme avec Liévin, Avion, Sallaumines, Loos-en-Gohelle, Loison-sous-Lens, Éleu-dit-Leauwette et Vendin-le-Vieil le cœur de la Communauté d'agglomération Lens-Liévin. L'écosystème économique, longtemps dominé par l'extraction houillère, s'est reconverti vers la santé, le tertiaire, la logistique, la métallurgie et l'agroalimentaire. L'ouverture du musée Louvre-Lens en décembre 2012 a accéléré la dynamique touristique et culturelle locale. Le tissu local est dominé par les TPE et PME, avec quelques ETI industrielles.",
+    "Lens forme avec Liévin, Avion, Sallaumines, Loos-en-Gohelle, Loison-sous-Lens, Éleu-dit-Leauwette et Vendin-le-Vieil le cœur de la Communauté d'agglomération Lens-Liévin. L'écosystème économique, longtemps dominé par l'extraction houillère, s'est reconverti vers la santé, le tertiaire, la logistique, la métallurgie et l'agroalimentaire. L'ouverture du musée Louvre-Lens en décembre 2012 a accéléré la dynamique touristique et culturelle locale. Le tissu local est dominé par les TPE et PME.",
   ecosystemEn:
     "Lens forme avec Liévin, Avion, Sallaumines, Loos-en-Gohelle, Loison-sous-Lens, Éleu-dit-Leauwette et Vendin-le-Vieil le cœur de la Communauté d'agglomération Lens-Liévin. L'écosystème économique, longtemps dominé par l'extraction houillère, s'est reconverti vers la santé, le tertiaire, la logistique, la métallurgie et l'agroalimentaire. L'ouverture du musée Louvre-Lens en décembre 2012 a accéléré la dynamique touristique et culturelle locale. Le tissu local est dominé par les TPE et PME, avec quelques ETI industrielles.",
   distancesFr:
@@ -131,7 +131,7 @@ export const LENS_COPY: VilleCopy = {
           },
           {
             q: "Faut-il un gros budget pour une boutique en ligne d'un commerce du centre de Lens ?",
-            a: "Non. Pour un commerçant, un artisan BTP ou un restaurateur lensois, nous démarrons par une vitrine ou une boutique e-commerce mobile-first, avec prise de rendez-vous et premières automatisations IA. La plateforme évolue ensuite par paliers, sans abonnement caché et sans verrou éditeur.",
+            a: "Non. Pour un commerçant, un artisan BTP ou un restaurateur lensois, nous démarrons par une vitrine ou une boutique e-commerce mobile-first, avec prise de rendez-vous et premières automatisations IA. La plateforme évolue ensuite par paliers, sans frais cachés et sans verrou éditeur.",
           },
         ],
         guarantees:
@@ -217,7 +217,7 @@ export const LENS_COPY: VilleCopy = {
           },
           {
             q: "Do you need a big budget for an online store for a Lens city-centre shop?",
-            a: "No. For a Lens retailer, BTP craftsperson or restaurateur, we start with a mobile-first showcase or e-commerce store, with appointment booking and first AI automations. The platform then evolves in stages, with no hidden subscription and no vendor lock-in.",
+            a: "No. For a Lens retailer, BTP craftsperson or restaurateur, we start with a mobile-first showcase or e-commerce store, with appointment booking and first AI automations. The platform then evolves in stages, with no hidden fees and no vendor lock-in.",
           },
         ],
         guarantees:
@@ -229,7 +229,7 @@ export const LENS_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Quels sont les tarifs Axion-IA.com pour une intervention à Lens ?",
-      a: "Audit sur place dès {{price:audit-flash|flat}} (4 heures sur site), intervention dès {{price:intervention-4h|flat}}, implémentation IA dès {{price:impl-poc|entry}}. Tarifs publics consultables sur axion-ia.com/tarifs, sans coût d'abonnement caché.",
+      a: "Audit sur place dès {{price:audit-flash|flat}} (4 heures sur site), intervention dès {{price:intervention-4h|flat}}, implémentation IA dès {{price:impl-poc|entry}}. Tarifs publics consultables sur axion-ia.com/tarifs, sans coût de frais cachés.",
     },
     {
       q: "Quels délais pour une intervention à Lens ?",
@@ -245,7 +245,7 @@ export const LENS_COPY: VilleCopy = {
     },
     {
       q: "Quels secteurs d'activité accompagnez-vous à Lens ?",
-      a: "TPE et PME du bassin minier reconverti : commerces de détail, artisans BTP, logistique, santé, restauration, industries agroalimentaires et métallurgiques. Les ETI restent minoritaires dans notre clientèle, axée TPE et PME.",
+      a: "TPE et PME du bassin minier reconverti : commerces de détail, artisans BTP, logistique, santé, restauration, industries agroalimentaires et métallurgiques.",
     },
     {
       q: "Intervenez-vous à Lens ?",

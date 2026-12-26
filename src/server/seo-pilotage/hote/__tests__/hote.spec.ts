@@ -55,6 +55,7 @@ describe("dns / connexion / redirections / propriété", () => {
     expect(await verifierRedirections("axion-ia.com", bon)).toEqual({
       httpVersHttps: { etat: "ok" },
       wwwVersApex: { etat: "ok" },
+      httpWwwVersApex: { etat: "ok" },
     });
     const chaine = async () => ({ statut: 302, location: "https://www.axion-ia.com/fr" });
     expect((await verifierRedirections("axion-ia.com", chaine)).httpVersHttps).toEqual({
@@ -125,6 +126,7 @@ describe("tache hote", () => {
       dns: { a: async () => ["1.1.1.1"], aaaa: async () => [] },
       connexion: { tls: async () => 10, head: async () => ({ statut: 200, ms: 5 }) },
       redirection: async () => ({ statut: 301, location: "https://axion-ia.com/fr" }),
+      domaine: { ns: async () => [], caa: async () => [], emetteur: async () => null },
     });
     expect(r).toEqual({ issue: "fait", etat: "ecart" });
     const arg = upsert.mock.calls[0]![0] as {
@@ -134,6 +136,29 @@ describe("tache hote", () => {
     expect(arg.where.key).toBe("seo:hote");
     expect(arg.update.value.robots).toMatchObject({ etat: "ecart", robotsBloques: ["GPTBot"] });
   });
+  it.each([undefined, "true"])(
+    "R17 : HOTE_ENABLED seul ne lit aucun sous-domaine (interrupteur propre : %s)",
+    async (v) => {
+      const urls: string[] = [];
+      await tacheHote({
+        prisma: {
+          contentGenConfig: { findUnique: async () => null, upsert: vi.fn(async () => ({})) },
+        } as never,
+        env: { HOTE_ENABLED: "true", ...(v ? { HOTE_SOUS_DOMAINES_ENABLED: v } : {}) },
+        fetchImpl: (async (u: string | URL | Request) => {
+          urls.push(String(u));
+          return new Response("[]", { status: 200 });
+        }) as unknown as typeof fetch,
+        attendu: async () => ATTENDU,
+        dns: { a: async () => ["1.1.1.1"], aaaa: async () => [] },
+        connexion: { tls: async () => 10, head: async () => ({ statut: 200, ms: 5 }) },
+        redirection: async () => ({ statut: 301, location: "https://axion-ia.com/fr" }),
+        domaine: { ns: async () => [], caa: async () => [], emetteur: async () => null },
+        sousDomaines: { resoudre: async () => [] },
+      });
+      expect(urls.some((u) => u.startsWith("https://crt.sh"))).toBe(v === "true");
+    },
+  );
   it("etatGlobal : un écart l'emporte sur indisponible", () => {
     const ok = { etat: "ok" } as const;
     expect(

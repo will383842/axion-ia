@@ -3,7 +3,8 @@
  *
  * Les 5 cas de `case-studies.ts` sont inventés et présentés comme « réellement
  * livrés ». Tant que `CAS_CONCRETS_AFFICHES` est `false` :
- *  - les pages sont redirigées en 301 vers /fr/methodologie (flux RSS compris) ;
+ *  - leurs pages sont redirigées en 301 vers /fr/methodologie (flux RSS compris) ; depuis la refonte 2027 (clé
+ *    « cas-concrets » allumée), `/fr/cas-concrets` est le NOUVEAU hub, seules les anciennes adresses redirigent ;
  *  - plus aucun lien (en-tête, pied, menu Ressources) ;
  *  - ni sitemap `cas-concrets` ni ligne dans `llms.txt` / `llms-full.txt`.
  * Le contenu n'est pas effacé.
@@ -13,6 +14,11 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { CAS_CONCRETS_AFFICHES } from "@/content/preuves-sociales";
 import { CASE_STUDIES } from "@/content/case-studies";
+import { tousLesCas } from "@/lib/cas-concrets/chargeur";
+import {
+  SLUGS_ANCIENS_CAS,
+  redirectionsAnciensCasConcrets,
+} from "@/lib/redirections/anciens-cas-concrets";
 
 const RACINE = path.resolve(__dirname, "../../..");
 const lire = (p: string) => readFileSync(path.join(RACINE, p), "utf8");
@@ -75,7 +81,7 @@ describe("cas concrets éteints", () => {
     }
   });
 
-  it("les URLs indexées redirigent en 301 vers /fr/methodologie (pas de 404 sec)", async () => {
+  it("les anciennes adresses redirigent en 301 vers /fr/methodologie, le nouveau hub reste joignable", async () => {
     const config = (await import("../../../next.config")).default as {
       redirects?: () => Promise<
         { source: string; destination: string; statusCode?: number; permanent?: boolean }[]
@@ -83,8 +89,9 @@ describe("cas concrets éteints", () => {
     };
     const regles = (await config.redirects?.()) ?? [];
     for (const source of [
-      "/fr/cas-concrets",
-      "/fr/cas-concrets/:path+",
+      ...CASE_STUDIES.map((c) => `/fr/cas-concrets/${c.slug}`),
+      "/fr/cas-concrets/secteur/:path*",
+      "/fr/cas-concrets/feed.xml",
       "/en/case-studies/:path*",
     ]) {
       const r = regles.find((x) => x.source === source);
@@ -92,6 +99,29 @@ describe("cas concrets éteints", () => {
       expect(r?.destination).toBe("/fr/methodologie");
       expect(r?.statusCode).toBe(301);
     }
+    // Clé « cas-concrets » allumée (refonte 2027) : ces deux règles masqueraient le hub et les nouveaux cas.
+    const sources = regles.map((r) => r.source);
+    expect(sources).not.toContain("/fr/cas-concrets");
+    expect(sources).not.toContain("/fr/cas-concrets/:path+");
+  });
+
+  it("clé de la refonte éteinte : tout /fr/cas-concrets repart vers /fr/methodologie", () => {
+    const regles = redirectionsAnciensCasConcrets(false);
+    expect(regles.map((r) => r.source)).toEqual([
+      "/fr/cas-concrets",
+      "/fr/cas-concrets/:path+",
+      "/en/case-studies/:path*",
+    ]);
+    for (const r of regles) {
+      expect(r.destination).toBe("/fr/methodologie");
+      expect(r.statusCode).toBe(301);
+    }
+  });
+
+  it("aucun nouveau cas du catalogue ne porte l'adresse d'un ancien cas", () => {
+    const nouveaux = new Set(tousLesCas().map((c) => c.slug));
+    expect([...SLUGS_ANCIENS_CAS].sort()).toEqual(CASE_STUDIES.map((c) => c.slug).sort());
+    for (const s of SLUGS_ANCIENS_CAS) expect(nouveaux.has(s), s).toBe(false);
   });
 
   it("la bascule EN → FR ne mène plus vers /fr/cas-concrets (chaîne finissant en 404)", async () => {

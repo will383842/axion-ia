@@ -30,6 +30,7 @@ export interface FacturePourPieces {
   numeroDossierOpco: string | null;
   montantTtcCents: number | null;
   montantHtCents: number;
+  montantTvaCents: number;
   paidAt: Date | null;
   clientId: string | null;
   /** Document PDF de la facture, `null` tant qu'il n'est pas généré. */
@@ -45,6 +46,9 @@ export interface FacturePourPieces {
   client: {
     raisonSociale: string | null;
     contactNom: string | null;
+    contactCivilite: string | null;
+    contactPrenom: string | null;
+    contactNomFamille: string | null;
     contactEmail: string | null;
   } | null;
   /** Nom lisible de l'OPCO du client, par la règle unique. */
@@ -75,6 +79,7 @@ export async function chargerPiecesFacturation(
       numeroDossierOpco: true,
       montantTtcCents: true,
       montantHtCents: true,
+      montantTvaCents: true,
       paidAt: true,
       clientId: true,
       documentId: true,
@@ -84,6 +89,9 @@ export async function chargerPiecesFacturation(
         select: {
           raisonSociale: true,
           contactNom: true,
+          contactCivilite: true,
+          contactPrenom: true,
+          contactNomFamille: true,
           contactEmail: true,
           opco: true,
           opcoIdentifie: true,
@@ -149,6 +157,7 @@ export async function chargerPiecesFacturation(
     numeroDossierOpco: f.numeroDossierOpco,
     montantTtcCents: f.montantTtcCents,
     montantHtCents: f.montantHtCents,
+    montantTvaCents: f.montantTvaCents,
     paidAt: f.paidAt,
     clientId: f.clientId,
     document,
@@ -158,6 +167,9 @@ export async function chargerPiecesFacturation(
       ? {
           raisonSociale: f.client.raisonSociale,
           contactNom: f.client.contactNom,
+          contactCivilite: f.client.contactCivilite,
+          contactPrenom: f.client.contactPrenom,
+          contactNomFamille: f.client.contactNomFamille,
           contactEmail: f.client.contactEmail,
         }
       : null,

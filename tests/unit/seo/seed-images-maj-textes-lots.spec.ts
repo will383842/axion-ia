@@ -62,6 +62,11 @@ const seed = createRequire(import.meta.url)(join(process.cwd(), "scripts", "seed
 type Entree = { slug: string; module: string; fiche: Record<string, any> };
 const MUET = { log: () => undefined, error: () => undefined };
 const LOTS = seed.lireFichesDesLots();
+const N = LOTS.length;
+/** Lot facultatif : ses fiches arrivent avec la PR #4506. */
+const LOT_CAS_LOGOS = existsSync(
+  join(process.cwd(), "docs/image-bank/banque-cas-logos-2026-12/fiches.json"),
+);
 const DOSSIER = mkdtempSync(join(tmpdir(), "maj-textes-"));
 let compteur = 0;
 /** Un fichier de sauvegarde neuf par appel (jamais /tmp/sauvegarde-… du vrai chemin). */
@@ -253,8 +258,8 @@ describe("portée « maj-textes-lots »", () => {
     expect(seed.lireABlanc({}, [])).toBe(false);
   });
 
-  it("ne vise que les 68 fiches des 4 lots (pas Williams)", () => {
-    expect(LOTS).toHaveLength(68);
+  it("ne vise que les fiches des lots (pas Williams) : 68, plus 8 si le lot #4506 est là", () => {
+    expect(LOTS).toHaveLength(68 + (LOT_CAS_LOGOS ? 8 : 0));
     const williams = JSON.parse(
       readFileSync(join(process.cwd(), "docs/image-bank/williams/fiches.json"), "utf8"),
     ) as Array<{ slug: string }>;
@@ -266,9 +271,9 @@ describe("portée « maj-textes-lots »", () => {
     const db = fausseBase();
     const bilan = await maj(db);
     expect(bilan).toMatchObject({
-      total: 68,
-      aModifier: 68,
-      modifiees: 68,
+      total: N,
+      aModifier: N,
+      modifiees: N,
       restantes: 0,
       erreurs: 0,
     });
@@ -309,14 +314,14 @@ describe("portée « maj-textes-lots »", () => {
     const avant = db.ecritures.length;
     const bilan = await maj(db);
     expect(db.ecritures.length).toBe(avant);
-    expect(bilan).toMatchObject({ aModifier: 0, modifiees: 0, inchangees: 68, erreurs: 0 });
+    expect(bilan).toMatchObject({ aModifier: 0, modifiees: 0, inchangees: N, erreurs: 0 });
   });
 
   it("à blanc : compte les fiches à modifier mais n'écrit rien", async () => {
     const db = fausseBase();
     const bilan = await maj(db, LOTS, { aBlanc: true });
     expect(db.ecritures).toEqual([]);
-    expect(bilan).toMatchObject({ aModifier: 68, modifiees: 0 });
+    expect(bilan).toMatchObject({ aModifier: N, modifiees: 0 });
   });
 
   it("ne réécrit qu'une fiche changée, et que ses champs changés (ordre des clés de la FAQ ignoré)", async () => {
@@ -344,7 +349,7 @@ describe("portée « maj-textes-lots »", () => {
     const bilan = await maj(db);
     expect(db.creations).toEqual([]);
     expect(bilan.absentes).toBe(2);
-    expect(bilan.modifiees).toBe(66);
+    expect(bilan.modifiees).toBe(N - 2);
   });
 
   it("seed(…, « maj-textes-lots ») n'utilise ni upsert ni création, et ne lit pas les anciennes images", async () => {
@@ -383,7 +388,7 @@ async function refuse(fiches: Entree[], options: Record<string, unknown> = {}) {
 const avecFiche0 = (fiche: Record<string, any>) => [clone(LOTS[0]!, fiche), ...LOTS.slice(1)];
 
 describe("maj-textes-lots : tout valider avant la première écriture", () => {
-  it("les 68 fiches du dépôt n'ont aucun défaut", () => {
+  it("les fiches du dépôt n'ont aucun défaut", () => {
     expect(seed.defautsDesLots(LOTS, [{ nom: "lot", fiches: LOTS }])).toEqual([]);
   });
 
@@ -447,9 +452,9 @@ describe("maj-textes-lots : tout valider avant la première écriture", () => {
     await refuse(avecFiche0({ faq: "texte" }));
   });
 
-  it("un seul défaut parmi 68 fiches refuse les 67 autres", async () => {
+  it("un seul défaut refuse toutes les autres fiches", async () => {
     const db = fausseBase();
-    const fiches = [...LOTS.slice(0, 67), clone(LOTS[67]!, { alt: "" })];
+    const fiches = [...LOTS.slice(0, N - 1), clone(LOTS[N - 1]!, { alt: "" })];
     await expect(maj(db, fiches)).rejects.toThrow(REFUS);
     expect(db.ecritures).toEqual([]);
   });
@@ -478,7 +483,7 @@ describe("maj-textes-lots : les fiches cachées ne sont pas touchées", () => {
     const slug = LOTS[3]!.slug;
     const db = fausseBase({ cachees: { [slug]: cas } });
     const bilan = await maj(db);
-    expect(bilan).toMatchObject({ total: 68, cachees: 1, aModifier: 67, modifiees: 67 });
+    expect(bilan).toMatchObject({ total: N, cachees: 1, aModifier: N - 1, modifiees: N - 1 });
     expect(db.ecritures.filter((w: any) => String(w.id).includes(slug))).toEqual([]);
     expect(db.traductions.get(`img-${slug}`).title).toBe("ancien title");
   });
@@ -487,7 +492,7 @@ describe("maj-textes-lots : les fiches cachées ne sont pas touchées", () => {
     const slug = LOTS[5]!.slug;
     const db = fausseBase();
     const bilan = await maj(db, LOTS, { masquees: new Set([slug]) });
-    expect(bilan).toMatchObject({ cachees: 1, modifiees: 67 });
+    expect(bilan).toMatchObject({ cachees: 1, modifiees: N - 1 });
     expect(db.ecritures.filter((w: any) => String(w.id).includes(slug))).toEqual([]);
   });
 
@@ -527,7 +532,7 @@ describe("maj-textes-lots : essai à blanc, sauvegarde, transaction", () => {
     };
     await maj(db, LOTS, { sauvegarde });
     expect(vuAvantEcriture).not.toBe("absent");
-    expect(vuAvantEcriture.fiches).toHaveLength(68);
+    expect(vuAvantEcriture.fiches).toHaveLength(N);
     const f = vuAvantEcriture.fiches[0];
     expect(f.slug).toBe(LOTS[0]!.slug);
     expect(f.avant.traduction.title).toBe("ancien title");
@@ -540,7 +545,7 @@ describe("maj-textes-lots : essai à blanc, sauvegarde, transaction", () => {
     const sauvegarde = sauvegardeNeuve();
     await maj(db, LOTS, { sauvegarde, sauvegardeSeule: true });
     expect(db.ecritures).toEqual([]);
-    expect(JSON.parse(readFileSync(sauvegarde, "utf8")).fiches).toHaveLength(68);
+    expect(JSON.parse(readFileSync(sauvegarde, "utf8")).fiches).toHaveLength(N);
   });
 
   it("sauvegarde impossible à écrire : aucune écriture en base", async () => {
@@ -602,7 +607,7 @@ describe("maj-textes-lots : un texte retouché à la main n'est jamais écrasé"
       sauvegarde,
       journal: { log: (m: string) => lignes.push(m), error: () => undefined },
     });
-    expect(bilan).toMatchObject({ retouchees: 1, aModifier: 67, modifiees: 67, erreurs: 0 });
+    expect(bilan).toMatchObject({ retouchees: 1, aModifier: N - 1, modifiees: N - 1, erreurs: 0 });
     expect(db.traductions.get(`img-${slug}`)).toMatchObject({
       title: "Titre corrigé à la main",
       alt: "ancien alt",
@@ -615,14 +620,17 @@ describe("maj-textes-lots : un texte retouché à la main n'est jamais écrasé"
   it("retouche des mots-clés de l'image : fiche sautée aussi", async () => {
     const db = fausseBase();
     db.images.get(slug).keywordsSecondary = ["mot-clé choisi à la main"];
-    expect(await maj(db)).toMatchObject({ retouchees: 1, modifiees: 67 });
+    expect(await maj(db)).toMatchObject({ retouchees: 1, modifiees: N - 1 });
     expect(db.traductions.get(`img-${slug}`).title).toBe("ancien title");
   });
 
   it("à blanc : la retouche est comptée à part, pas dans « à modifier »", async () => {
     const db = fausseBase();
     db.traductions.get(`img-${slug}`).faq = [{ question: "À moi ?", reponse: "Oui." }];
-    expect(await maj(db, LOTS, { aBlanc: true })).toMatchObject({ retouchees: 1, aModifier: 67 });
+    expect(await maj(db, LOTS, { aBlanc: true })).toMatchObject({
+      retouchees: 1,
+      aModifier: N - 1,
+    });
   });
 
   it.each([
@@ -679,6 +687,35 @@ describe("maj-textes-lots : un texte retouché à la main n'est jamais écrasé"
     );
   });
 
+  it("une FAQ vidée à la main n'est jamais réécrite, avec la vraie liste des anciens textes", async () => {
+    const anciens = JSON.parse(
+      readFileSync(join(process.cwd(), "docs/image-bank/anciens-textes.json"), "utf8"),
+    );
+    for (const vide of [null, []]) {
+      const db = fausseBase();
+      for (const e of LOTS) {
+        const { keywordsPrimary, keywordsSecondary, ...textes } = structuredClone(e.fiche);
+        Object.assign(db.images.get(e.slug), { keywordsPrimary, keywordsSecondary });
+        Object.assign(db.traductions.get(`img-${e.slug}`), textes, { faq: vide });
+      }
+      expect(await maj(db, LOTS, { anciens })).toMatchObject({ retouchees: N, modifiees: 0 });
+      expect(db.ecritures).toEqual([]);
+    }
+  });
+
+  it("aucune empreinte de valeur vide dans anciens-textes.json", () => {
+    const anciens = JSON.parse(
+      readFileSync(join(process.cwd(), "docs/image-bank/anciens-textes.json"), "utf8"),
+    ) as Record<string, Record<string, string[]>>;
+    const vides = [null, [], ""].map((v) => seed.empreinteTexte(v));
+    const fautes = Object.entries(anciens).flatMap(([slug, champs]) =>
+      Object.entries(champs)
+        .filter(([, es]) => es.some((e) => vides.includes(e)))
+        .map(([c]) => `${slug} · ${c}`),
+    );
+    expect(fautes).toEqual([]);
+  });
+
   it("le workflow copie anciens-textes.json à côté du script", () => {
     const y = readFileSync(join(process.cwd(), ".github/workflows/image-bank-seed.yml"), "utf8");
     expect(y).toContain("docker cp /tmp/anciens-textes.json '$CONTAINER':/tmp/anciens-textes.json");
@@ -703,10 +740,10 @@ describe("maj-textes-lots : retour arrière (--retablir)", () => {
   it("remet textes et dates d'avant ; un 2e passage n'écrit rien", async () => {
     const { db, avant, sauvegarde } = await apresPassage();
     expect(etat(db)).not.toEqual(avant);
-    expect(await retablir(db, sauvegarde)).toMatchObject({ total: 68, retablies: 68, erreurs: 0 });
+    expect(await retablir(db, sauvegarde)).toMatchObject({ total: N, retablies: N, erreurs: 0 });
     expect(etat(db)).toEqual(avant);
     const n = db.ecritures.length;
-    expect(await retablir(db, sauvegarde)).toMatchObject({ retablies: 0, dejaRetablies: 68 });
+    expect(await retablir(db, sauvegarde)).toMatchObject({ retablies: 0, dejaRetablies: N });
     expect(db.ecritures).toHaveLength(n);
   });
 
@@ -714,7 +751,7 @@ describe("maj-textes-lots : retour arrière (--retablir)", () => {
     const { db, sauvegarde } = await apresPassage();
     const avant = etat(db);
     expect(await retablir(db, sauvegarde, { aBlanc: true })).toMatchObject({
-      aRetablir: 68,
+      aRetablir: N,
       retablies: 0,
     });
     expect(etat(db)).toEqual(avant);
@@ -724,7 +761,7 @@ describe("maj-textes-lots : retour arrière (--retablir)", () => {
     const { db, sauvegarde } = await apresPassage();
     db.traductions.get(`img-${a}`).alt = "retouché après le passage";
     const fiche = structuredClone(db.traductions.get(`img-${a}`));
-    expect(await retablir(db, sauvegarde)).toMatchObject({ retouchees: 1, retablies: 67 });
+    expect(await retablir(db, sauvegarde)).toMatchObject({ retouchees: 1, retablies: N - 1 });
     expect(db.traductions.get(`img-${a}`)).toEqual(fiche);
     expect(db.traductions.get(`img-${b}`).alt).toBe("ancien alt");
   });
@@ -752,7 +789,7 @@ describe("maj-textes-lots : retour arrière (--retablir)", () => {
     await maj(db, LOTS, { sauvegarde: artefact, sauvegardeSeule: true });
     await maj(db);
     const date = db.images.get(a).updatedAt;
-    expect(await retablir(db, artefact)).toMatchObject({ retablies: 68 });
+    expect(await retablir(db, artefact)).toMatchObject({ retablies: N });
     expect(db.traductions.get(`img-${a}`).title).toBe("ancien title");
     expect(db.images.get(a).updatedAt).toEqual(date);
   });
@@ -855,6 +892,26 @@ describe("maj-textes-lots : sortie du script", () => {
     const db = fausseBase();
     expect(await sortie(db, { SEED_FICHES_FILE: casse })).toContain(1);
     expect(db.ecritures).toEqual([]);
+  });
+
+  it("fiche retouchée à la main : sortie 0, à l'aller comme au retour arrière", async () => {
+    const db = fausseBase();
+    const sauvegarde = sauvegardeNeuve();
+    db.traductions.get(`img-${LOTS[0]!.slug}`).faq = null;
+    expect(await sortie(db, { SEED_SAUVEGARDE: sauvegarde })).toEqual([]);
+    db.traductions.get(`img-${LOTS[1]!.slug}`).alt = "retouché après le passage";
+    const exit = vi.mocked(process.exit);
+    await seed.seed(db, "maj-textes-lots", { retablir: sauvegarde });
+    expect(exit).not.toHaveBeenCalled();
+    expect(db.traductions.get(`img-${LOTS[2]!.slug}`).alt).toBe("ancien alt");
+  });
+
+  it("retour arrière sans aucune fiche en base : sortie 1", async () => {
+    const sauvegarde = sauvegardeNeuve();
+    await sortie(fausseBase(), { SEED_SAUVEGARDE: sauvegarde });
+    const vide = fausseBase({ sansImage: LOTS.map((e) => e.slug) });
+    await seed.seed(vide, "maj-textes-lots", { retablir: sauvegarde });
+    expect(vi.mocked(process.exit)).toHaveBeenCalledWith(1);
   });
 
   it("n'affiche plus « 133 images » pour cette portée", async () => {

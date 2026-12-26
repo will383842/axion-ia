@@ -14,7 +14,7 @@ import { BoutonCopier } from "./ma-page/BoutonCopier";
 
 function Message({ titre, texte, objet }: { titre: string; texte: string; objet?: string }) {
   return (
-    <li className="border-border rounded-2xl border p-4">
+    <li className="border-border min-w-0 rounded-2xl border p-4 [overflow-wrap:anywhere]">
       <h4 className="text-[20px] font-bold">{titre}</h4>
       {objet ? (
         <>
@@ -40,9 +40,9 @@ export function BlocLienReservation({ uid = "", ...props }: DonneesMessages & { 
         Donnez-lui envie de réserver une visio
       </h3>
       <p className="mt-2 text-[18px] leading-relaxed">
-        Voici le lien personnel de cette déclaration. Il mène au Diagnostic IA d&apos;Axion-IA.com
-        et rattache le rendez-vous à votre déclaration. Choisissez le message qui vous convient,
-        copiez-le et envoyez-le vous-même.
+        Voici le lien personnel de cette déclaration. Il mène au premier échange gratuit
+        d&apos;Axion-IA.com et rattache le rendez-vous à votre déclaration. Choisissez le message
+        qui vous convient, copiez-le et envoyez-le vous-même.
       </p>
       <p className="mt-2 text-[18px] font-bold break-all">{props.lien}</p>
       <ul className="mt-4 grid gap-4">

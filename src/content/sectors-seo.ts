@@ -33,7 +33,7 @@ export const SECTEURS_SEO: Readonly<Record<string, SecteurSeo>> = {
   restauration_hotellerie: {
     titreMeta: "IA pour hôtels, restaurants : plannings, avis · Axion-IA.com",
     descriptionMeta:
-      "Les plannings du dimanche soir et les avis Google en attente prennent du temps. L’IA prépare, vous validez d’un clic. Pour hôtels et restaurants.",
+      "Les plannings du dimanche soir et les avis Google en attente prennent du temps. Vous validez d’un clic ce que l’IA prépare. Pour hôtels et restaurants.",
     h1: "L’IA pour les hôtels et restaurants : plannings et avis sans le dimanche soir",
     reponseDirecte:
       "Dans un restaurant ou un hôtel, le planning de la semaine et les réponses aux avis en ligne se préparent souvent le soir, à la fin du service. L’IA aide à préparer le planning et rédige une réponse à chaque avis ; vous relisez et validez d’un clic. Vous gardez la main sur ce qui part.",

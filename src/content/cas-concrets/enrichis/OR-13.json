@@ -1,0 +1,108 @@
+{
+  "id": "OR-13",
+  "requete_principale": "réutiliser ses dossiers de subvention",
+  "titre_question": "Comment réutiliser ses dossiers de subvention avec l'IA ?",
+  "meta_description": "Réutiliser ses dossiers de subvention avec l'IA : textes, budgets et références retrouvés, premier projet préparé. Exemple fictif et limites.",
+  "reponse_directe": "L'IA peut aider à réutiliser ses dossiers de subvention : elle repère des appels à projets et prépare un premier dossier avec vos textes. Axion-IA.com met en place cet appui avec les associations ; vous choisissez les appels, puis votre équipe complète et relit.",
+  "definition": "Réutiliser ses dossiers de subvention consiste à reprendre les textes, budgets et références déjà écrits, puis à les vérifier et les adapter à un nouvel appel à projets.",
+  "intertitres": {
+    "gain": "Ne plus repartir d'une page blanche",
+    "demonstration": "Un appel retenu, quatre parties à traiter",
+    "situation": "Deux dossiers, une seule personne",
+    "moyen": "De la bibliothèque au premier dossier",
+    "conditions": "Quand la reprise dessert le dossier",
+    "validation": "Qui choisit et qui relit ?",
+    "questions": "Vos questions sur les appels à projets"
+  },
+  "forme": "document",
+  "role_ia": "L'IA repère les appels proches de vos priorités, retrouve les textes déjà écrits, prépare un premier dossier et liste ce qui manque.",
+  "demonstration": {
+    "entree": [
+      "Appel fictif « Quartiers solidaires », repéré le 1er octobre ; réponse attendue le 30 octobre 2026.",
+      "Bibliothèque : présentation de janvier, budget 2025, références d'ateliers ; rien sur les indicateurs demandés.",
+      "Priorité fixée par la direction : ateliers pour les familles."
+    ],
+    "traitement": [
+      "Chaque passage repris garde la mention de son dossier d'origine.",
+      "Texte ancien : à relire ou actualiser ; partie absente : à écrire."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : premier dossier pour l'appel Quartiers solidaires",
+      "colonnes": ["Partie", "Origine", "État"],
+      "lignes": [
+        ["Présentation", "Texte de janvier", "À relire"],
+        ["Références", "Ateliers passés", "À relire"],
+        ["Budget", "Budget 2025", "À actualiser"],
+        ["Indicateurs", "Aucun texte", "À écrire"]
+      ]
+    },
+    "lecture": "Deux parties sont à relire, le budget est à actualiser et les indicateurs restent à écrire. Il reste 29 jours entre le repérage et la date de réponse."
+  },
+  "prerequis": [
+    "Des dossiers passés rassemblés, même dans des formats différents.",
+    "Des priorités de l'association écrites et validées par la direction.",
+    "Une personne désignée pour relire et compléter chaque dossier."
+  ],
+  "limites": [
+    "Un texte repris sans relecture peut citer un ancien public ou un chiffre dépassé.",
+    "Le repérage des appels peut en manquer certains : gardez vos propres sources de veille.",
+    "Un dossier bien rempli ne dit rien de la décision du financeur sur votre projet."
+  ],
+  "questions_longues": [
+    {
+      "question": "Nos dossiers de subvention vont-ils tous se ressembler ?",
+      "reponse": "Vos dossiers de subvention ne se ressemblent pas forcément, à condition d'adapter chaque partie au nouvel appel. La bibliothèque fournit une base : présentation, références, budget. Le fond du projet, ses publics et ses effets attendus restent à écrire par l'équipe, avec les mots de l'appel."
+    },
+    {
+      "question": "Comment sont choisis les appels à projets à suivre ?",
+      "reponse": "Les appels à projets sont repérés selon les priorités écrites de l'association : publics, territoire, thèmes. La direction choisit ensuite ceux à suivre. Lisez toujours le texte complet de l'appel avant de vous engager, car un résumé peut laisser de côté une condition ou une pièce demandée."
+    },
+    {
+      "question": "Que faut-il mettre dans la bibliothèque de textes ?",
+      "reponse": "La bibliothèque de textes rassemble la présentation de l'association, les références, les budgets passés et les bilans d'actions. Datez chaque élément et indiquez qui l'a relu. Écartez les versions périmées, sinon elles risquent d'être reprises. Ajoutez les textes au fil des dossiers terminés."
+    },
+    {
+      "question": "Le suivi empêche-t-il de manquer une date limite ?",
+      "reponse": "Le suivi n'empêche pas à lui seul de manquer une date limite : il affiche chaque appel retenu avec sa date et des rappels. Encore faut-il que quelqu'un les lise et agisse. Fixez une date interne plus tôt que la date officielle, pour absorber les imprévus."
+    },
+    {
+      "question": "L'IA peut-elle déposer le dossier de subvention à notre place ?",
+      "reponse": "Non, l'IA ne dépose pas le dossier de subvention à la place de l'association : elle prépare un premier texte que l'équipe complète et relit. Le dépôt se fait ensuite par la personne prévue selon vos règles internes, sur le portail ou par le moyen indiqué dans l'appel."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Premier dossier fictif, trois parties du tableau ; le budget à actualiser en couleur.",
+    "legende": "Données fictives : ce qu'il reste à faire sur le premier dossier.",
+    "lignes": [
+      ["Présentation", "À relire"],
+      ["Budget", "À actualiser"],
+      ["Indicateurs", "À écrire"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Préparer un dossier de subvention à partir de ce qui est déjà écrit",
+    "resume_court": "Textes, budgets et références sont réunis, les appels repérés, et un premier dossier préparé pour chaque appel retenu.",
+    "ce_que_ca_change": "Votre équipe part d'un premier dossier au lieu d'une page blanche, voit les parties manquantes et garde son énergie pour le fond du projet.",
+    "situation_depart": "La directrice d'une association répond seule à plusieurs appels à projets par an. Chaque dossier demande de refaire présentation, références et budget. Le mois dernier, une date limite est passée pendant qu'elle terminait dans l'urgence un autre dossier.",
+    "moyen": "Vos anciens dossiers sont découpés en textes réutilisables et datés. Les appels proches de vos priorités sont signalés. Pour chaque appel retenu, un premier dossier rassemble les passages utiles et indique ceux à actualiser ou à écrire.",
+    "etapes": [
+      "Vous fixez les priorités de l'association",
+      "La bibliothèque et le repérage sont réglés ensemble",
+      "Le responsable complète et relit le dossier",
+      "Votre équipe suit les dates et les pièces manquantes"
+    ],
+    "validation_humaine": "La direction choisit les appels à suivre, et le responsable du projet relit chaque dossier.",
+    "formation_associee": "Votre équipe apprend à répondre à un appel à projets avec méthode."
+  },
+  "a_verifier_droit": null
+}

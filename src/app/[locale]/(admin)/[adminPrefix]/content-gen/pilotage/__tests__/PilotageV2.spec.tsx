@@ -8,10 +8,21 @@ vi.mock("@/server/actions/content-gen/pilotage-corrections-indexation", () => ({
 vi.mock("@/server/actions/content-gen/marquer-alerte-seo", () => ({
   marquerAlerteSeoAction: async () => ({ ok: true, fausses: 0 }),
 }));
+vi.mock("@/server/actions/content-gen/pilotage-explorees", () => ({
+  arreterEssaiExplorees: vi.fn(),
+  demarrerEssaiExplorees: vi.fn(),
+  ecarterExploree: vi.fn(),
+  fusionnerExploree: vi.fn(),
+  marquerExploreeEnrichie: vi.fn(),
+  reecrireExploree: vi.fn(),
+}));
 vi.mock("@/server/actions/content-gen/pilotage-decider", () => ({
   validerPropositionSeo: async () => {},
   refuserPropositionSeo: async () => {},
   annulerEnMesureSeo: async () => {},
+}));
+vi.mock("@/server/actions/content-gen/pilotage-concurrents", () => ({
+  enregistrerConcurrentsSeo: async () => {},
 }));
 vi.mock("@/server/actions/content-gen/pilotage-ia-generative", () => ({
   deposerIaGenerative: async () => {},
@@ -35,6 +46,7 @@ vi.mock("../_v2/MoteursIa", () => ({ MoteursIa: () => <p>note-de-citabilite</p> 
 vi.mock("../_v2/VisitesIA", () => ({ VisitesIA: () => <p>visites-ia</p> }));
 
 import type { ModeleActif } from "@/server/seo-pilotage/ecran/modele";
+import type { VueRobots404 } from "@/server/seo-pilotage/lecture-unique/robots-404";
 import { PilotageV2 } from "../_v2/PilotageV2";
 
 const base: ModeleActif = {
@@ -109,6 +121,39 @@ const rendre = (modele: Parameters<typeof PilotageV2>[0]["modele"], onglet?: str
   renderToStaticMarkup(<PilotageV2 modele={modele} adminPrefix="admin" onglet={onglet} />);
 
 describe("PilotageV2", () => {
+  it("liste coupée : l'écran dit combien de lignes ne sont pas montrées, sinon rien", () => {
+    const coupe = rendre(
+      { ...base, opportunitesTotal: { pistes: 743, signalements: 1 } },
+      "equipe",
+    );
+    expect(coupe).toContain("Lignes montrées : 1 sur 743");
+    expect(coupe.match(/Lignes montrées/g)).toHaveLength(1);
+    expect(rendre(base, "equipe")).not.toContain("Lignes montrées");
+  });
+
+  it("404 par robot : dans la section où mène la carte « Exploration » de la Santé ; rien sans accès", () => {
+    const exploration = (robots404: VueRobots404 | undefined) =>
+      renderToStaticMarkup(
+        <PilotageV2 modele={base} adminPrefix="admin" onglet="exploration" robots404={robots404} />,
+      );
+    const vue: VueRobots404 = {
+      mesureLe: "2026-12-25T06:37:00.000Z",
+      perime: false,
+      jours: ["2026-12-24"],
+      joursIncomplets: 0,
+      robots: [{ robot: "GPTBot", total: 5, gabarits: [{ gabarit: "/fr/blog/*", nombre: 5 }] }],
+    };
+    const section = exploration(vue).split(' id="expl-releves"')[1] ?? "";
+    expect(section.split("Contrôles automatiques et accessibilité")[0]).toContain("GPTBot");
+    expect(exploration(undefined)).not.toContain("expl-robots-404");
+  });
+
+  it("plus rien d'ouvert : ne prétend pas que le calcul n'a rien trouvé", () => {
+    const html = rendre({ ...base, opportunites: [] }, "equipe");
+    expect(html).toContain("Aucune piste ouverte au dernier calcul");
+    expect(html).not.toContain("rien enregistré");
+  });
+
   it("pilotage éteint : les blocs Google disent « Suivi éteint », sans chiffres", () => {
     const google = rendre({ etat: "eteint" }, "google");
     expect(google).toContain("Suivi éteint");
@@ -172,6 +217,24 @@ describe("PilotageV2", () => {
       expect(h).toContain("indisponible");
       expect(h).not.toMatch(/>0</);
     }
+  });
+
+  it("liste des pages : vraie note « citable par une IA », « pas encore mesurée » si elle manque", () => {
+    const html = (notesIa: Parameters<typeof PilotageV2>[0]["notesIa"]) =>
+      renderToStaticMarkup(
+        <PilotageV2 modele={base} adminPrefix="admin" onglet="google" notesIa={notesIa} />,
+      );
+    const avec = html({ calculeLe: "2026-12-21", notes: new Map([["/fr/blog/x", 65]]) });
+    expect(avec).toContain("65 sur 100");
+    expect(avec).toContain("calcul du 21/12/2026");
+    expect(avec).not.toContain("pas encore mesurée");
+    // Note réelle de 0 : affichée, jamais prise pour une absence.
+    expect(html({ calculeLe: null, notes: new Map([["/fr/blog/x", 0]]) })).toContain("0 sur 100");
+    // Cette page n'a pas de note, ou aucun calcul n'a eu lieu.
+    expect(html({ calculeLe: "2026-12-21", notes: new Map() })).toContain("pas encore mesurée");
+    expect(html(null)).toContain("pas encore mesurée");
+    // Panne de lecture : dite, pas confondue avec « pas encore mesurée ».
+    expect(html("illisible")).not.toContain("pas encore mesurée");
   });
 
   it("requêtes : intention en français et cannibalisation signalée", () => {
@@ -316,5 +379,117 @@ describe("PilotageV2 : écran « Visibilité » à 7 onglets", () => {
       const texte = rendre(base, cle).replace(/<[^>]*>/g, " ");
       expect(texte, cle).not.toMatch(/\b(GSC|GEO|HCU|Analytics)\b/);
     }
+  });
+});
+
+describe("P-mesure-2 : résultats enrichis", () => {
+  const avec = (apparences: Parameters<typeof PilotageV2>[0]["apparences"]) =>
+    renderToStaticMarkup(
+      <PilotageV2 modele={base} adminPrefix="admin" onglet="google" apparences={apparences} />,
+    );
+  it("section absente sans l'interrupteur", () => {
+    expect(avec(undefined)).not.toContain("sec-enrichis");
+  });
+  it("jours provisoires tracés à part, seulement s'il y en a", () => {
+    const jour = (j: string, provisoire: boolean) => ({
+      jour: j,
+      type: "FAQ",
+      clics: 1,
+      impressions: provisoire ? 3 : 40,
+      provisoire,
+    });
+    const vue = (jours: ReturnType<typeof jour>[]) => ({
+      dernierJour: "2026-11-24",
+      types: [
+        { type: "FAQ", clics28: 2, impressions28: 80, moyenne3: 40, reference28: null, jours },
+      ],
+    });
+    const definitifs = [jour("2026-11-23", false), jour("2026-11-24", false)];
+    expect(avec(vue(definitifs))).not.toContain("Provisoire");
+    const html = avec(vue([...definitifs, jour("2026-11-25", true)]));
+    expect(html).toContain("Provisoire");
+    // La variation lue à voix haute ne descend pas jusqu'au point provisoire.
+    expect(html).toContain("Affichages : dernière valeur 40, stable");
+  });
+});
+
+describe("RELECTURE-407 (3) : « Valider » suit le mode du pilotage", () => {
+  const decisions = {
+    propositions: [
+      {
+        id: "p1",
+        page: "/fr/blog/x",
+        champ: "metaTitle",
+        ancien: "Ancien",
+        propose: "Proposé",
+        raison: "Peu de clics",
+        proposeeLe: "2026-12-01",
+      },
+    ],
+    enMesure: [],
+  };
+  const equipe = (mode: "observation" | "proposition") =>
+    renderToStaticMarkup(
+      <PilotageV2
+        modele={{ ...base, mode }}
+        adminPrefix="admin"
+        onglet="equipe"
+        decisions={decisions as never}
+      />,
+    );
+  it("observation : bouton inactif", () => {
+    expect(equipe("observation")).toMatch(/<button[^>]*disabled=""[^>]*>Valider<\/button>/);
+  });
+  it("proposition : la confirmation de publication est proposée", () => {
+    expect(equipe("proposition")).toContain("Oui, publier sur le site");
+  });
+});
+
+describe("P-mesure-3 : résultats enrichis lus à l'inspection", () => {
+  const avec = (enrichisInspection: Parameters<typeof PilotageV2>[0]["enrichisInspection"]) =>
+    renderToStaticMarkup(
+      <PilotageV2
+        modele={base}
+        adminPrefix="admin"
+        onglet="google"
+        enrichisInspection={enrichisInspection}
+      />,
+    );
+  it("section absente sans interrupteur ; affichée sans l'archive des apparences", () => {
+    expect(avec(undefined)).not.toContain("sec-enrichis");
+    const html = avec({
+      jours: [
+        {
+          jour: "2026-12-02",
+          chemins: 7,
+          types: { FAQ: { pages: 3, elements: 5, valides: 4, erreurs: 1, avertissements: 0 } },
+        },
+      ],
+    });
+    expect(html).toContain("sec-enrichis");
+    expect(html).toContain("FAQ");
+    expect(html).toContain("7 pages");
+    expect(html).toContain("02/12/2026");
+  });
+  it("illisible : « Indisponible », pas un zéro ; série vide : état vide", () => {
+    expect(avec(null)).toContain("Indisponible");
+    expect(avec({ jours: [] })).toContain("Pas encore de relevé");
+  });
+  it("un type tombé à 0 reste affiché à 0, en tête", () => {
+    const t = (pages: number) => ({
+      pages,
+      elements: pages,
+      valides: pages,
+      erreurs: 0,
+      avertissements: 0,
+    });
+    const html = avec({
+      jours: [
+        { jour: "2026-12-01", chemins: 7, types: { FAQ: t(2), Offres: t(5) } },
+        { jour: "2026-12-02", chemins: 7, types: { FAQ: t(2) } },
+      ],
+    });
+    expect(html).toContain("Offres : éléments valides");
+    expect(html.indexOf("Offres")).toBeLessThan(html.indexOf("FAQ"));
   });
 });

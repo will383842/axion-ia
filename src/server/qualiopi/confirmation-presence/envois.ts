@@ -7,6 +7,9 @@
  *                et reste sans réponse ;
  *  - information de l'entreprise : à J-1 entre 12 h et 19 h, SEULE et automatique (décision de
  *                Will, 19/10), si le stagiaire n'a pas confirmé — jamais de motif.
+ *                Lot L5f : UN e-mail par entreprise et par session pour les stagiaires dus au
+ *                même passage ; un retardataire donne un second e-mail, rien n'attend. En
+ *                inter-entreprises, un stagiaire sans employeur n'est rattaché à personne.
  * Le calendrier (`etapesDues`) est pur ; ce fichier lit les faits, envoie, puis trace.
  *
  * Interrupteur `qualiopi.presence.actif` : lu UNE fois par passage ; éteint = aucune requête
@@ -15,7 +18,11 @@
  * Anti-doublon : on envoie D'ABORD, puis on écrit la trace — la trace (`RelanceJournal`) EST la
  * garde. Un envoi non parti (`enqueued:false` : essai bloqué, garé en validation, file absente)
  * n'écrit rien et se retente au passage suivant. Le `jobId` stable
- * `presence-<étape>-<inscription>` double la garde côté file.
+ * `presence-<étape>-<inscription>` double la garde côté file. Pour l'entreprise,
+ * `presence-entreprise-<session>-<client>-<empreinte des inscriptions>` ne la double QU'À GROUPE
+ * IDENTIQUE : si les traces manquent et qu'un stagiaire entre ou sort du groupe, un second e-mail
+ * part. D'où la transaction des traces rejouée ; restent le worker arrêté entre l'envoi et la
+ * trace, et une base coupée plus longtemps.
  *
  * ⚠️ Atteint par le WORKER : aucun import Next ni Server Action, et `enqueueEmail` (qui tire
  * `queues.ts`) est importé à la demande.
@@ -24,10 +31,17 @@
  * l'entreprise peuvent partir au même passage : la règle est écrite ainsi, et assumée.
  */
 
+import { createHash, randomUUID } from "node:crypto";
+import {
+  identiteContact,
+  SELECT_CONTACT_CLIENT,
+  type ContactSalue,
+} from "@/server/qualiopi/notifications/identite-contact";
 import { prisma } from "@/lib/prisma";
 import { parisDateISO } from "@/server/qualiopi/presence/time";
 import { inscriptionsActives } from "@/server/qualiopi/inscriptions/inscriptions-actives";
 import { estActifPour } from "@/server/qualiopi/socle/interrupteurs";
+import { estInscriptionReelle } from "@/server/qualiopi/essai/perimetre";
 import { lireInterrupteurPresence } from "./activation";
 import {
   etapesDues,
@@ -67,7 +81,7 @@ const BILAN_VIDE: BilanPresence = {
   echecs: [],
 };
 
-const SELECT_CLIENT = { raisonSociale: true, contactNom: true, contactEmail: true } as const;
+const SELECT_CLIENT = { ...SELECT_CONTACT_CLIENT, id: true } as const;
 
 /** Un jour de plus ou de moins sur un jour civil `YYYY-MM-DD`, rendu à minuit UTC. */
 function jourDecale(iso: string, jours: number): Date {
@@ -82,7 +96,8 @@ function reponseDepuisObjet(objet: string): ReponsePresence | null {
 
 type EnqueueEmail = (typeof import("@/server/queue/queues"))["enqueueEmail"];
 
-interface Client {
+interface Client extends ContactSalue {
+  readonly id: string;
   readonly raisonSociale: string;
   readonly contactNom: string | null;
   readonly contactEmail: string | null;
@@ -97,59 +112,122 @@ interface Contexte {
     readonly dateDebut: Date;
     readonly jours: ReadonlyArray<{ date: Date; heureDebut: string; heureFin: string }>;
   };
-  readonly inscription: { readonly id: string; readonly trainee: { readonly email: string } };
-  readonly payeur: Client | null;
+  readonly inscription: {
+    readonly id: string;
+    readonly trainee: { readonly email: string; readonly prenom: string };
+  };
   readonly stagiaire: string;
   readonly dateDebutFormation: string;
 }
 
-/** Envoie, PUIS trace. Vrai si l'e-mail est parti (et tracé). */
-async function envoyerEtape(etape: EtapePresence, c: Contexte): Promise<boolean> {
-  const { session: s, inscription: e, payeur } = c;
-  const options = { jobId: `presence-${etape}-${e.id}`, entityType: "Enrollment", entityId: e.id };
+type EtapeStagiaire = Exclude<EtapePresence, "information_entreprise">;
 
-  if (etape === "information_entreprise") {
-    if (payeur === null || payeur.contactEmail === null) return false;
-    const envoi = await c.enqueueEmail(
-      "qualiopi-presence-entreprise",
-      payeur.contactEmail,
-      "fr",
-      {
-        contactNom: payeur.contactNom ?? "",
-        raisonSociale: payeur.raisonSociale,
-        stagiairePrenomNom: c.stagiaire,
-        titreFormation: s.titreSession,
-        dateDebutFormation: c.dateDebutFormation,
-      },
-      options,
+/** Les stagiaires d'une entreprise à signaler au même passage. */
+interface GroupeEntreprise {
+  readonly payeur: Client;
+  /** Inscriptions d'essai dans une session réelle : à part, pour que la liste blanche agisse. */
+  readonly essai: boolean;
+  readonly inscriptions: Array<{ id: string; stagiaire: string }>;
+}
+
+/** Traces d'un e-mail déjà parti : essais au total, et pause entre deux. */
+const ESSAIS_TRACES = 2;
+const PAUSE_TRACES_MS = 500;
+
+/** « A », « A et B », « A, B et C ». */
+function enumerer(noms: readonly string[]): string {
+  if (noms.length < 2) return noms.join("");
+  return `${noms.slice(0, -1).join(", ")} et ${noms.at(-1)}`;
+}
+
+/** UN e-mail à l'entreprise, PUIS une trace par inscription. Vrai s'il est parti. */
+async function informerEntreprise(
+  groupe: GroupeEntreprise,
+  c: Pick<Contexte, "enqueueEmail" | "session" | "dateDebutFormation">,
+): Promise<boolean> {
+  const { session: s } = c;
+  const { payeur, inscriptions } = groupe;
+  if (payeur.contactEmail === null) return false;
+  const ids = inscriptions.map((i) => i.id).sort();
+  const noms = inscriptions.map((i) => i.stagiaire).sort((a, b) => a.localeCompare(b, "fr"));
+  const empreinte = createHash("sha256").update(ids.join(",")).digest("hex").slice(0, 12);
+  const envoi = await c.enqueueEmail(
+    "qualiopi-presence-entreprise",
+    payeur.contactEmail,
+    "fr",
+    {
+      contactNom: payeur.contactNom ?? "",
+      ...identiteContact(payeur),
+      raisonSociale: payeur.raisonSociale,
+      stagiairePrenomNom: enumerer(noms),
+      stagiaires: noms,
+      titreFormation: s.titreSession,
+      dateDebutFormation: c.dateDebutFormation,
+    },
+    {
+      jobId: `presence-entreprise-${s.id}-${payeur.id}-${empreinte}`,
+      // Le drapeau d'essai se lit sur l'entité : une inscription d'essai garde la sienne.
+      ...(groupe.essai
+        ? { entityType: "Enrollment", entityId: ids[0] as string }
+        : { entityType: "TrainingSession", entityId: s.id }),
+    },
+  );
+  if (!envoi.enqueued) return false;
+  // L'e-mail est parti : la transaction, atomique, se rejoue avant de laisser remonter l'erreur.
+  // Les créations sont refaites à chaque essai, avec les MÊMES identifiants : si une validation
+  // a réussi sans que la réponse arrive, le rejeu heurte la clé (P2002) au lieu de doubler.
+  const traces = ids.map((enrollmentId) => ({
+    enrollmentId,
+    remiseId: randomUUID(),
+    relanceId: randomUUID(),
+  }));
+  const tracer = () =>
+    prisma.$transaction(
+      traces.flatMap(({ enrollmentId, remiseId, relanceId }) => [
+        prisma.remiseRetour.create({
+          data: {
+            id: remiseId,
+            sessionId: s.id,
+            enrollmentId,
+            nature: "remise",
+            destinataire: "entreprise",
+            canal: "email",
+            objet: OBJET_PRESENCE_INFO_ENTREPRISE,
+            libelle: "Information de l'entreprise : présence non confirmée à ce jour.",
+          },
+        }),
+        prisma.relanceJournal.create({
+          data: {
+            id: relanceId,
+            sessionId: s.id,
+            enrollmentId,
+            objet: OBJET_PRESENCE_INFO_ENTREPRISE,
+            destinataire: "entreprise",
+            canal: "email",
+            rang: RANG_INFO_ENTREPRISE,
+            automatique: true,
+          },
+        }),
+      ]),
     );
-    if (!envoi.enqueued) return false;
-    await prisma.$transaction([
-      prisma.remiseRetour.create({
-        data: {
-          sessionId: s.id,
-          enrollmentId: e.id,
-          nature: "remise",
-          destinataire: "entreprise",
-          canal: "email",
-          objet: OBJET_PRESENCE_INFO_ENTREPRISE,
-          libelle: "Information de l'entreprise : présence non confirmée à ce jour.",
-        },
-      }),
-      prisma.relanceJournal.create({
-        data: {
-          sessionId: s.id,
-          enrollmentId: e.id,
-          objet: OBJET_PRESENCE_INFO_ENTREPRISE,
-          destinataire: "entreprise",
-          canal: "email",
-          rang: RANG_INFO_ENTREPRISE,
-          automatique: true,
-        },
-      }),
-    ]);
-    return true;
+  for (let essai = 1; ; essai++) {
+    try {
+      await tracer();
+      break;
+    } catch (err) {
+      // Déjà écrites par un essai précédent : c'est un succès.
+      if ((err as { code?: unknown } | null)?.code === "P2002") break;
+      if (essai >= ESSAIS_TRACES) throw err;
+      await new Promise((resolve) => setTimeout(resolve, PAUSE_TRACES_MS));
+    }
   }
+  return true;
+}
+
+/** Envoie, PUIS trace. Vrai si l'e-mail est parti (et tracé). */
+async function envoyerEtape(etape: EtapeStagiaire, c: Contexte): Promise<boolean> {
+  const { session: s, inscription: e } = c;
+  const options = { jobId: `presence-${etape}-${e.id}`, entityType: "Enrollment", entityId: e.id };
 
   const relance = etape === "relance";
   const jeton = await emettreJetonPresence(e.id, debutPremiereDemiJournee(s));
@@ -159,6 +237,7 @@ async function envoyerEtape(etape: EtapePresence, c: Contexte): Promise<boolean>
     "fr",
     {
       stagiairePrenomNom: c.stagiaire,
+      prenom: e.trainee.prenom,
       titreFormation: s.titreSession,
       dateDebutFormation: c.dateDebutFormation,
       lienPresence: `${c.base}/fr/portail/presence/${jeton}`,
@@ -226,12 +305,14 @@ export async function envoyerConfirmationsPresence(maintenant: Date): Promise<Bi
       titreSession: true,
       dateDebut: true,
       estTestInterne: true,
+      interEntreprises: true,
       jours: { select: { date: true, heureDebut: true, heureFin: true } },
       client: { select: SELECT_CLIENT },
       enrollments: {
         where: { ...inscriptionsActives(), trainee: { deletedAt: null } },
         select: {
           id: true,
+          estTestInterne: true,
           trainee: { select: { email: true, prenom: true, nom: true } },
           client: { select: SELECT_CLIENT },
           relancesJournal: {
@@ -258,13 +339,15 @@ export async function envoyerConfirmationsPresence(maintenant: Date): Promise<Bi
     if (!estActifPour(etat, s)) continue;
     const jour = jourJ(s);
     let servie = false;
+    const aInformer = new Map<string, GroupeEntreprise>();
+    const dateDebutFormation = libelleJour(jour);
 
     for (const e of s.enrollments) {
       const journal = e.relancesJournal;
       const trace = (objet: string, rang: number) =>
         journal.find((j) => j.objet === objet && j.rang === rang)?.creeLe ?? null;
       const derniere = e.remisesRetours.at(-1);
-      const payeur = e.client ?? s.client;
+      const payeur = e.client ?? (s.interEntreprises ? null : s.client);
       const faits: FaitsPresence = {
         demandeLe: trace(OBJET_PRESENCE_DEMANDE, RANG_DEMANDE),
         relanceLe: trace(OBJET_PRESENCE_DEMANDE, RANG_RELANCE),
@@ -282,24 +365,50 @@ export async function envoyerConfirmationsPresence(maintenant: Date): Promise<Bi
         base,
         session: s,
         inscription: e,
-        payeur: payeur ?? null,
         stagiaire: `${e.trainee.prenom} ${e.trainee.nom}`.trim(),
-        dateDebutFormation: libelleJour(jour),
+        dateDebutFormation,
       };
 
       for (const etape of dues) {
+        if (etape === "information_entreprise") {
+          // Mise de côté : un seul e-mail par entreprise, après les demandes et relances.
+          if (payeur === null) continue;
+          const essai = !s.estTestInterne && !estInscriptionReelle({ ...e, session: s });
+          const cle = `${payeur.id}:${essai}`;
+          const groupe = aInformer.get(cle) ?? { payeur, essai, inscriptions: [] };
+          groupe.inscriptions.push({ id: e.id, stagiaire: contexte.stagiaire });
+          aInformer.set(cle, groupe);
+          continue;
+        }
         try {
           const envoye = await envoyerEtape(etape, contexte);
           if (!envoye) continue;
           servie = true;
           if (etape === "demande") bilan.demandes++;
-          else if (etape === "relance") bilan.relances++;
-          else bilan.informations++;
+          else bilan.relances++;
         } catch (err) {
           echecs.push(
             `${s.numero} — ${etape} — ${err instanceof Error ? err.message : String(err)}`,
           );
         }
+      }
+    }
+
+    for (const groupe of aInformer.values()) {
+      try {
+        // `enqueueEmail` est chargé : un groupe n'existe qu'après une étape due.
+        const envoye = await informerEntreprise(groupe, {
+          enqueueEmail: enqueueEmail as EnqueueEmail,
+          session: s,
+          dateDebutFormation,
+        });
+        if (!envoye) continue;
+        servie = true;
+        bilan.informations++;
+      } catch (err) {
+        echecs.push(
+          `${s.numero} — information_entreprise — ${err instanceof Error ? err.message : String(err)}`,
+        );
       }
     }
     if (servie) bilan.sessions++;

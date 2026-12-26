@@ -1,0 +1,110 @@
+{
+  "id": "SP-24",
+  "requete_principale": "réclamation pour colis abîmé",
+  "titre_question": "Comment faire une réclamation pour colis abîmé avec l'IA ?",
+  "meta_description": "Préparer une réclamation pour colis abîmé ou perdu avec l'IA : preuves réunies et dossier par transporteur. Exemple fictif, conditions et limites.",
+  "reponse_directe": "L'IA peut préparer une réclamation pour colis abîmé ou perdu, en réunissant les preuves disponibles et en signalant les pièces manquantes. Axion-IA.com met en place ce suivi avec les TPE et les PME ; votre logistique relit chaque dossier avant envoi.",
+  "definition": "Une réclamation pour colis abîmé est un dossier adressé au transporteur, avec les preuves de l'envoi et du dommage, pour demander une indemnisation.",
+  "intertitres": {
+    "gain": "Ne plus laisser les litiges de côté",
+    "demonstration": "Trois colis, deux dossiers à relire",
+    "situation": "Le remboursement fait, le transporteur oublié",
+    "moyen": "Du colis signalé au dossier prêt",
+    "conditions": "Une preuve absente arrête le dossier",
+    "validation": "Qui envoie au transporteur ?",
+    "questions": "Vos questions sur les litiges de livraison"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA repère les colis signalés, rassemble les pièces trouvées et rédige la demande, sans l'envoyer au transporteur.",
+  "demonstration": {
+    "entree": [
+      "Lundi 8 mars 2027, colis signalés au service client.",
+      "1041, transporteur A : cassé, photo et preuve d'envoi trouvées, marchandise 38 € HT.",
+      "1052, transporteur B : non reçu, preuve d'envoi trouvée, marchandise 54 € HT.",
+      "1060, transporteur A : cassé, preuve d'envoi trouvée, aucune photo, marchandise 26 € HT."
+    ],
+    "traitement": [
+      "Pour un colis cassé, réunir la preuve d'envoi et la photo.",
+      "Pour un colis non reçu, réunir la preuve d'envoi. Si une pièce manque, le dossier est « À compléter » ; sinon, il est « À relire »."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : dossiers de trois colis signalés le 8 mars",
+      "colonnes": ["Colis", "Anomalie", "Manque", "Valeur HT", "État"],
+      "lignes": [
+        ["1041, transporteur A", "Cassé", "Rien", "38 €", "À relire"],
+        ["1052, transporteur B", "Non reçu", "Rien", "54 €", "À relire"],
+        ["1060, transporteur A", "Cassé", "Photo", "26 €", "À compléter"]
+      ]
+    },
+    "lecture": "Demande au transporteur A : « Le colis 1041 est arrivé cassé. Vous trouverez ci-joint la photo et la preuve d'envoi ; la marchandise vaut 38 € HT. » La logistique la relit avant envoi."
+  },
+  "prerequis": [
+    "Les numéros de suivi reliés à chaque commande expédiée.",
+    "Le formulaire et la liste des pièces de chaque transporteur.",
+    "Un moyen simple pour le client d'envoyer ses photos.",
+    "Une personne de la logistique chargée de relire et d'envoyer les demandes."
+  ],
+  "limites": [
+    "Le transporteur peut refuser la demande : un dossier bien préparé ne décide pas de sa réponse.",
+    "Une photo prise après que l'emballage a été jeté montre le dommage, mais pas l'état du colis.",
+    "Un transporteur sans accès relié impose de déposer chaque dossier à la main sur son site."
+  ],
+  "questions_longues": [
+    {
+      "question": "Le transporteur indemnise-t-il toujours un colis cassé ?",
+      "reponse": "Non, une demande pour un colis cassé peut être refusée, et une photo absente ou illisible complique son examen. Le dossier préparé rend la demande plus lisible, sans décider de son issue. Notez chaque réponse sur la ligne du colis, pour repérer les motifs de refus fréquents. Regardez aussi le délai de réclamation dans ses conditions."
+    },
+    {
+      "question": "Quelles preuves demander au client dès son appel ?",
+      "reponse": "Dès l'appel, demandez au client des photos de l'article, de l'emballage extérieur, du calage et de l'étiquette. Ajoutez une courte description du dommage avec ses mots. Un message type préparé à l'avance évite d'oublier une vue et de le relancer quand le carton a disparu."
+    },
+    {
+      "question": "Que faire d'un colis annoncé livré mais jamais reçu ?",
+      "reponse": "Un colis annoncé livré mais non reçu mérite d'abord une vérification de l'adresse et des informations de suivi. Demandez au client s'il a regardé chez un voisin ou à l'accueil. La réclamation est ensuite préparée avec ces réponses et la preuve de livraison que fournit le transporteur."
+    },
+    {
+      "question": "Comment savoir quels dossiers traiter en premier ?",
+      "reponse": "Les dossiers à traiter en premier se repèrent à la valeur de la marchandise et aux pièces déjà réunies. La liste peut placer en tête les dossiers prêts les plus élevés, puis ceux qu'une seule pièce bloque. Vous gardez la main sur cet ordre et pouvez le changer."
+    },
+    {
+      "question": "Faut-il saisir à nouveau les données de la commande ?",
+      "reponse": "Les données de la commande n'ont pas à être saisies à nouveau quand votre boutique et le suivi sont reliés. La référence, l'adresse et le contenu alimentent alors le dossier. Il reste à relire ces champs, car une commande modifiée après l'expédition peut induire en erreur."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Les trois colis fictifs du tableau ; le colis 1060, à compléter, est mis en couleur.",
+    "legende": "Données fictives : un dossier attend encore sa photo.",
+    "lignes": [
+      ["Colis 1041", "À relire"],
+      ["Colis 1052", "À relire"],
+      ["Colis 1060", "À compléter"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les colis perdus ou abîmés suivis jusqu'à la demande au transporteur",
+    "resume_court": "Les colis signalés sont listés, les preuves rassemblées et la demande préparée pour chaque transporteur.",
+    "ce_que_ca_change": "Vous voyez quels litiges ont un dossier prêt, lesquels attendent une pièce et lesquels attendent une réponse. Les demandes restant à préparer sont visibles au même endroit.",
+    "ligne_des_comptes": "Charges externes",
+    "situation_depart": "Un colis n'arrive jamais, un autre arrive cassé. Le service client rembourse ou renvoie l'article chaque fois. Pour le transporteur, il faudrait retrouver les preuves et les photos, puis remplir un formulaire : le dossier reste souvent dans la boîte mail.",
+    "moyen": "Les colis signalés sont rapprochés de leur commande et de leur suivi. Les preuves disponibles sont réunies, les manques listés, puis une demande est préparée pour chaque transporteur. Les réponses reçues sont notées sur la même liste.",
+    "etapes": [
+      "La logistique rassemble les formulaires des transporteurs",
+      "Le repérage et les dossiers sont mis en place",
+      "Le service client joint les photos reçues",
+      "La logistique relit, envoie et suit"
+    ],
+    "validation_humaine": "La logistique relit chaque dossier et décide de l'envoi au transporteur.",
+    "formation_associee": "Votre équipe apprend à monter un dossier de litige avec ses preuves."
+  },
+  "a_verifier_droit": null
+}

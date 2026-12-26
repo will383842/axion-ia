@@ -29,13 +29,17 @@ export const revalidate = 3600;
 // modification substantielle. Label affiché localisé ; `lastUpdatedIso`
 // alimente <time dateTime>.
 //
+// 2026-12-25 : les images faites avec une intelligence artificielle n'annoncent aucune licence.
+//
+// 2026-12-23 : logo et marque (usage de presse et de citation), crédit « Axion-IA.com » des images.
+//
 // 2026-12-03 : ajout de la section « Licence des images » (ancre `licence-des-images`, cible
 // du JSON-LD des infographies).
 //
 // 2026-07-30 : révision du paragraphe « médiation de la consommation ». La
 // valeur précédente était calquée sur la déclaration d'accessibilité ; les
 // deux pages évoluent séparément, elles ne sont plus liées.
-const LAST_UPDATED_ISO = "2026-12-03";
+const LAST_UPDATED_ISO = "2026-12-25";
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
@@ -97,7 +101,7 @@ export default async function MentionsLegales({ params }: Props) {
         {...(copy.titleEm !== undefined ? { titleEm: copy.titleEm } : {})}
         intro={copy.intro}
         sections={sections}
-        lastUpdated={isFr ? "3 décembre 2026" : "December 3, 2026"}
+        lastUpdated={isFr ? "25 décembre 2026" : "December 25, 2026"}
         lastUpdatedIso={LAST_UPDATED_ISO}
         relatedLinks={[
           {
@@ -130,7 +134,7 @@ export default async function MentionsLegales({ params }: Props) {
         {...(copy.titleEm !== undefined ? { titleEm: copy.titleEm } : {})}
         intro={copy.intro}
         sections={sections}
-        lastUpdated={isFr ? "3 décembre 2026" : "December 3, 2026"}
+        lastUpdated={isFr ? "25 décembre 2026" : "December 25, 2026"}
         lastUpdatedIso={LAST_UPDATED_ISO}
         relatedLinks={[
           {

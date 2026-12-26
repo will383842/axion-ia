@@ -19,6 +19,7 @@
  * Rate-limit 10/min (alignée OpenAI tier 5).
  */
 
+import { attendreExtraits } from "@/server/content-gen/links/extraits-sources";
 import { entreesGuideConviction } from "@/server/content-gen/contenus-recents-secteur";
 import { verifierConditionsAvantPorte } from "@/server/content-gen/plan-365/publication-auto";
 import { estJobEssaiClaude } from "@/server/content-gen/essai-claude";
@@ -94,6 +95,7 @@ import {
 import { checkDoctrine } from "@/server/content-gen/quality/doctrine-check";
 import {
   fautesDures,
+  fautesAnciensSlogans,
   fautesFormulesRefusees,
   surfaceDepuisSortie,
 } from "@/server/content-gen/quality/doctrine-surface";
@@ -103,6 +105,7 @@ import {
   separerBarrieres,
   observerTutoiement,
 } from "@/server/content-gen/quality/barrieres-publication";
+import { barriereActualitePartPropre } from "@/server/content-gen/quality/actualite-part-propre";
 import {
   barriereImageHero,
   controlerImageHero,
@@ -129,9 +132,25 @@ import {
   factCheckClaudeActif,
   MARQUEUR_FACT_CHECK_CLAUDE,
 } from "@/server/content-gen/fact-check/fact-check-claude";
+import { barrieresAPersister } from "@/server/content-gen/approbation-forcee";
+import {
+  CLE_VERIFICATION_PAYEE,
+  lireMemoireVerification,
+  sansMemoireVerification,
+  type MemoireVerification,
+} from "@/server/content-gen/fact-check/memoire-verification-finale";
+import { plafondVerificationActif } from "@/server/content-gen/providers/blog-claude-plafonds";
 import { equipeEditorialeActive } from "@/server/content-gen/fact-check/equipe-editoriale-drapeau";
 import { CLE_AFFIRMATIONS_VERIFIEES } from "@/server/content-gen/fact-check/couverture-faits";
-import { coutCumuleJobUsd } from "@/server/content-gen/providers/blog-claude-ledger";
+import {
+  coutCumuleJobUsd,
+  coutHorsVerificationWebJobUsd,
+} from "@/server/content-gen/providers/blog-claude-ledger";
+import {
+  cumulRedaction,
+  reporterNote,
+  verificationWebActive,
+} from "@/server/content-gen/fact-check/verification-web-elargie";
 import {
   BudgetJobEpuiseError,
   CLE_CONTEXTE_GENERATION,
@@ -161,10 +180,16 @@ import {
   plafondJourUsdEffectif,
 } from "@/server/content-gen/queue/plafond-jour";
 import {
+  depsParDefaut as depsAlerteParDefaut,
   leverBlocageJour,
   signalerBlocageJour,
   signalerSeuilJour,
 } from "@/server/content-gen/alertes-budget";
+import {
+  doitReporterSansGuide,
+  texteAlerteGuideAbsent,
+} from "@/server/content-gen/brand/alerte-guide-absent";
+import { jourParis } from "@/server/content-gen/plan-365/jour";
 import { reserverPlafondJour } from "@/server/content-gen/queue/reports-et-reservation";
 import { portReservationJourReel } from "@/server/content-gen/queue/reservation-jour-io";
 import { sweepNeedsReviewSansFiche } from "@/server/content-gen/recovery/backlog-recovery";
@@ -224,6 +249,12 @@ import {
   reponseDirecteTropLongue,
 } from "@/server/content-gen/porte-qualite/preparer-sortie";
 import { reparerFormeSansRisque } from "@/server/content-gen/quality/reparer-forme";
+import {
+  completerBriques,
+  completionBriquesAllumee,
+} from "@/server/content-gen/quality/completer-briques";
+import { ALL_EXTERNAL_LINKS } from "@/data/external-links/master";
+import { maxTokensChemin } from "@/server/content-gen/providers/blog-claude-budgets";
 import { getCatalogue } from "@/server/content-gen/links/internal-link-catalog";
 // Fix 2026-08-15 (audit e2e, C2) — politique de retries partagée pour les files
 // créées à la volée (sans elle : attempts=1, un throw kill-switch tuait le job).
@@ -237,6 +268,7 @@ import {
   alertBatchFail,
   alertKbNotReady,
   alertNewReview,
+  alertActualiteRecopiee,
 } from "@/server/content-gen/shared/content-gen-alerts";
 import { captureWorkerError } from "@/server/queue/lib/sentry-worker";
 import type { ContentType, SearchIntent } from "../../../../prisma/generated/client";
@@ -657,6 +689,25 @@ export async function inscrireCoutJobAnnule(
     .catch(() => undefined);
 }
 
+/**
+ * AUD-L9b — au plus une alerte par jour : même marqueur Redis que les alertes de budget (clé
+ * distincte), libéré si l'envoi rate. Ne lève jamais : la décision de report ne change pas.
+ */
+async function alerterGuideAbsent(): Promise<void> {
+  try {
+    const deps = depsAlerteParDefaut();
+    const cle = `alerte-guide-absent:${jourParis(deps.maintenant())}`;
+    if (!(await deps.poserMarqueur(cle, 2 * 86_400))) return;
+    const parti = await deps.envoyer(texteAlerteGuideAbsent()).catch(() => false);
+    if (!parti) await deps.libererMarqueur(cle);
+  } catch (err) {
+    console.warn(
+      "[content-gen-worker] alerte « guide absent » non envoyée:",
+      err instanceof Error ? err.message : err,
+    );
+  }
+}
+
 async function processJobInterne(
   job: Job<ContentGenJobPayload>,
   token?: string,
@@ -812,6 +863,25 @@ async function processJobInterne(
         ? "regeneration"
         : undefined,
     ) !== null;
+  // AUD-L9b — interrupteur `CONTENU_ARRET_SANS_GUIDE_V1` (éteint par défaut) : sans le guide de
+  // conviction, même report que le plafond du jour, avant toute réservation et tout appel payant.
+  if (!brouillonDejaPaye && doitReporterSansGuide()) {
+    console.log(JSON.stringify({ event: "content_gen.report_guide_absent", contentGenJobId }));
+    await alerterGuideAbsent();
+    await logStep(contentGenJobId, "validation", "Guide de conviction absent : job reporté", {
+      issue: "guide_absent",
+    });
+    // Lève quand il reporte ; s'il revient, le job est arrêté : son coût déjà payé est inscrit.
+    await reporterBorne(job, {
+      contentGenJobId,
+      contentType,
+      campaignId: dbJob.campaignId,
+      motif: "guide_absent",
+      jeton: dbJob.startedAt,
+    });
+    await inscrireCoutJobAnnule(contentGenJobId, dbJob.startedAt);
+    return;
+  }
   const portReservation = portReservationJourReel();
   let reservationJourPosee = false;
   if (!brouillonDejaPaye) {
@@ -862,6 +932,11 @@ async function processJobInterne(
   let sortieEcrite: GeneratorOutput | undefined;
   let contexteBrouillon: ContexteGeneration | undefined;
   let photoBrouillon: PhotoEntete | null = null;
+  // Vérification finale déjà payée (`CONTENU_PLAFOND_VERIFICATION_V1` seulement), rangée dans chaque
+  // brouillon : une relance du job ne la repaie pas. Éteint : toujours `null`, brouillons inchangés.
+  let verificationPayee: MemoireVerification | null = null;
+  const clesVerificationPayee = (): Record<string, unknown> =>
+    verificationPayee ? { [CLE_VERIFICATION_PAYEE]: verificationPayee } : {};
   let relacherVerrouMotCle: (() => Promise<void>) | undefined;
   // Mot-clé verrouillé avant que `relacherVerrouMotCle` soit assigné : le catch doit pouvoir le rendre.
   let motCleVerrouille: string | undefined;
@@ -892,6 +967,8 @@ async function processJobInterne(
   try {
     // 3. Status → running + dedup pre-IA
     const debut = new Date();
+    // AUD-L5b-4 — ce qu'il reste du délai maximal du job (compté depuis sa prise).
+    const tempsRestantMs = (): number => delaiJobMs() - (Date.now() - debut.getTime());
     await ecrireSiProprietaire(contentGenJobId, jeton, { status: "running", startedAt: debut });
     jeton = debut;
     if (porteur) porteur.jeton = debut;
@@ -1034,6 +1111,11 @@ async function processJobInterne(
       reprendreBrouillon(prevOutput, improvementFeedback) !== null
         ? contexteDuBrouillon(prevOutput)
         : null;
+    if (contexteRepris !== null && plafondVerificationActif()) {
+      verificationPayee = lireMemoireVerification(prevOutput);
+    }
+    // Le brouillon rangé avec une vérification payée EST le texte vérifié, retouches faites.
+    const repriseDejaVerifiee = verificationPayee !== null;
     // F129 — Réécriture (« Demander des modifications », boucle qualité) : le texte est neuf mais le
     // SUJET reste celui de l'article. `reprendreBrouillon` rend null ici, donc sans ceci un job de
     // campagne (sans `primaryKeyword`) tirerait un nouveau mot-clé. On reprend le mot-clé du job,
@@ -1393,6 +1475,18 @@ async function processJobInterne(
     const constituerPhaseA = async (): Promise<{ coutUsd: number; detail?: string }> => {
       // Hors du try : l'annulation ne doit pas être convertie en « dossier indisponible ».
       await leverSiAnnule(contentGenJobId, jeton);
+      // Relance : le dossier qui a servi à la vérification payée est repris. Un dossier neuf serait
+      // payé une seconde fois et changerait l'empreinte, donc ferait aussi repayer la vérification.
+      if (verificationPayee?.dossier) {
+        dossierPreuves = verificationPayee.dossier;
+        await logStep(
+          contentGenJobId,
+          "validation",
+          "Dossier de preuves déjà payé : repris avec la vérification finale enregistrée",
+          { recherches: dossierPreuves.recherches, cout_usd_deja_depense: dossierPreuves.coutUsd },
+        );
+        return { coutUsd: 0, detail: "dossier déjà payé, repris" };
+      }
       try {
         dossierPreuves = await constituerDossierPreuves({
           jobId: contentGenJobId,
@@ -1477,9 +1571,19 @@ async function processJobInterne(
         ).catch(() => undefined);
       }
     }
+    // AUD-L5b-6 — la vérification web n'entre pas dans le plafond interne de l'équipe. Les articles
+    // de campagne gardent en plus `inputPayload.plafondJobUsd` (3 $), qui porte sur toutes les
+    // lignes du job, vérification comprise : un appel Claude suivant peut alors être refusé et
+    // l'article retenu pour relecture humaine. Éteinte : le cumul total, comme avant.
+    // Fonctions différées : éteint, le lecteur « hors vérification » n'est jamais touché.
+    const cumulEquipe = cumulRedaction(
+      contentType,
+      (jobId: string) => coutCumuleJobUsd(jobId),
+      (jobId: string) => coutHorsVerificationWebJobUsd(jobId),
+    );
     const suiviEquipe =
       equipeOrchestree && !carteEchec
-        ? new SuiviEquipe(() => coutCumuleJobUsd(contentGenJobId))
+        ? new SuiviEquipe(() => cumulEquipe(contentGenJobId))
         : undefined;
     // Plafond de 3,00 $ vérifié avant CHAQUE appel du routeur de ce job (générateur, réparation de
     // la réponse directe…). Retirée en sortie du traitement (finally plus bas).
@@ -1533,15 +1637,23 @@ async function processJobInterne(
           ...(angleRepli ? { angle: angleRepli } : {}),
         },
       }) as never;
+    // Arrêt DÉFINITIF (job terminé) : la vérification payée n'a plus de relance à servir. Une erreur
+    // relancée par la file, elle, la garde (`journaliserPuisRelancer`).
+    const sortieArretFinal = (journal: JournalEquipe) =>
+      sansMemoireVerification(sortieArret(journal)) as never;
     // Reprise arrêtée avant ou pendant la réécriture : ce qui a été dépensé compte pour le plafond
     // mensuel de la boucle qualité (comme à la fin normale de l'exécution).
     const compterDepenseReprise = async (): Promise<void> => {
       if (!reprise || !suiviEquipe || depenseRepriseComptee) return;
       depenseRepriseComptee = true;
-      await addQualityLoopSpend(
-        await suiviEquipe.depenseExecutionUsd(debutRegistreEquipe),
-        contentGenJobId,
-      );
+      let depenseUsd = await suiviEquipe.depenseExecutionUsd(debutRegistreEquipe);
+      // AUD-L5b-6 — le cumul de l'équipe exclut la vérification web : le registre total la garde,
+      // comme à la fin normale.
+      if (verificationWebActive(contentType) && debutRegistreReprise !== undefined) {
+        const total = await coutCumuleJobUsd(contentGenJobId).catch(() => undefined);
+        if (total !== undefined) depenseUsd = Math.max(depenseUsd, total - debutRegistreReprise);
+      }
+      await addQualityLoopSpend(depenseUsd, contentGenJobId);
     };
     compterDepenseRepriseAnnulation = compterDepenseReprise;
     // Erreur avant la fin d'une étape de l'équipe : le journal est écrit AVANT l'échec du job
@@ -1562,7 +1674,7 @@ async function processJobInterne(
     if (suiviEquipe) {
       const titreBrief = title || resolvedKeyword || contentType;
       const briefRepli = equipePrecedente?.brief;
-      if (reprise) debutRegistreEquipe = await coutCumuleJobUsd(contentGenJobId).catch(() => 0);
+      if (reprise) debutRegistreEquipe = await cumulEquipe(contentGenJobId).catch(() => 0);
       const avant = await avantEcriture(suiviEquipe, {
         // Reprise de la boucle qualité : même article, déjà arbitré (pas de second brief payé).
         brief: async () =>
@@ -1622,7 +1734,7 @@ async function processJobInterne(
               : "cancelled",
           errorMessage: `Équipe éditoriale (${avant.issue}) : ${avant.raison}`.slice(0, 1000),
           completedAt: new Date(),
-          outputJsonRaw: sortieArret(journal),
+          outputJsonRaw: sortieArretFinal(journal),
         });
         await compterDepenseReprise();
         if (reprise && (avant.issue === "relecture_humaine" || avant.issue === "plafond")) {
@@ -1644,6 +1756,18 @@ async function processJobInterne(
         : { decision: "feu_vert", raison: "gardien passé" };
     } else if (!parChaine && equipeEditorialeActive() && factCheckClaudeActif(contentType)) {
       await constituerPhaseA();
+    }
+
+    // AUD-L5 — le cache des extraits de sources est chargé avant la première étape qui choisit des
+    // liens externes (générateur, puis plancher d'intention), qui le lisent sans attendre. Réglage
+    // éteint : aucune lecture.
+    try {
+      await attendreExtraits();
+    } catch (err) {
+      console.warn(
+        "[gen] extraits de sources indisponibles, le job continue :",
+        err instanceof Error ? err.message : String(err),
+      );
     }
 
     const startedAt = Date.now();
@@ -1846,7 +1970,7 @@ async function processJobInterne(
           status: reprise ? "needs_review" : "cancelled",
           errorMessage: `Équipe éditoriale (plafond) : ${premiere.arret}`.slice(0, 1000),
           completedAt: new Date(),
-          outputJsonRaw: sortieArret(journal),
+          outputJsonRaw: sortieArretFinal(journal),
         });
         await inscrireCoutJobAnnule(contentGenJobId, jeton);
         await compterDepenseReprise();
@@ -1885,7 +2009,9 @@ async function processJobInterne(
         try {
           await verifierBudgetJob(
             contentGenJobId,
-            coutCumuleJobUsd,
+            // AUD-L5b-4 — vérification web active : ses réservations ne mangent pas le budget de
+            // rédaction. Éteinte : le cumul d'avant.
+            verificationWebActive(contentType) ? coutHorsVerificationWebJobUsd : coutCumuleJobUsd,
             plafondJobUsd(process.env, plancherUsd),
           );
         } catch (err) {
@@ -1950,8 +2076,95 @@ async function processJobInterne(
           ...(templateOverride ? { templateId: templateOverride.templateId } : {}),
         },
         jeton,
+        clesVerificationPayee(),
       );
     }
+
+    // AUD-L5b-6 — réécriture : la note déjà payée suit le nouveau texte, sans nouvel appel.
+    if (improvementFeedback !== undefined && !parChaine && verificationWebActive(contentType)) {
+      output = reporterNote(prevOutput as Partial<GeneratorOutput> | null, output);
+      sortieEcrite = output;
+    }
+
+    // AUD-L5b-4 — vérification web élargie (ÉTEINTE par défaut), toujours APRÈS la sauvegarde du
+    // brouillon payé ; elle note, elle ne retient rien. Un brouillon déjà noté n'est pas repayé.
+    const contexteSauvegarde = contexteBrouillon;
+    // Vérification finale : le lot payé est rangé aussitôt avec le texte vérifié. Ni la chaîne (sa
+    // relance ne vérifie pas de nouveau) ni une réécriture (texte neuf à chaque relance).
+    const memoireVerification = (texteVerifie: GeneratorOutput) =>
+      plafondVerificationActif() && !parChaine && improvementFeedback === undefined
+        ? {
+            memoire: {
+              lire: () => verificationPayee,
+              enregistrer: async (m: MemoireVerification) => {
+                verificationPayee = m;
+                sortieEcrite = texteVerifie;
+                await sauvegarderBrouillon(
+                  prisma,
+                  contentGenJobId,
+                  texteVerifie,
+                  contexteSauvegarde,
+                  jeton,
+                  { ...clesPhotoDuBrouillon(photoBrouillon), ...clesVerificationPayee() },
+                );
+              },
+            },
+          }
+        : {};
+    const verifierWeb = async (): Promise<void> => {
+      if (
+        !verificationWebActive(contentType) ||
+        parChaine ||
+        output.verificationWeb !== undefined ||
+        output.verificationWebAbandonnee !== undefined
+      ) {
+        return;
+      }
+      await leverSiAnnule(contentGenJobId, jeton);
+      try {
+        const { verifierSortie } =
+          await import("@/server/content-gen/fact-check/verification-web-elargie");
+        output = await verifierSortie(
+          output,
+          { jobId: contentGenJobId, contentType },
+          {
+            tempsRestantMs,
+            estAnnule: async () => (await etatExecution(contentGenJobId, jeton)) !== "a_nous",
+            // AUD-L5b-6 — hors réécriture, un paiement perdu reste compté dans le coût du contenu.
+            compterDejaPaye: improvementFeedback === undefined,
+            // AUD-L5b-6 — relance : si le registre refuse, l'ancienne note est gardée.
+            ancienne: prevOutput as Partial<GeneratorOutput> | null,
+          },
+        );
+        sortieEcrite = output;
+        // Note et coût (déjà ajouté au total) gardés avec le brouillon : une reprise ne repaie pas.
+        if (improvementFeedback === undefined) {
+          await sauvegarderBrouillon(
+            prisma,
+            contentGenJobId,
+            output,
+            contexteSauvegarde,
+            jeton,
+            clesVerificationPayee(),
+          );
+        }
+      } catch (err) {
+        const raison = err instanceof Error ? err.message : String(err);
+        console.warn(
+          JSON.stringify({ event: "verification_web.abandon", jobId: contentGenJobId, raison }),
+        );
+        await logStep(
+          contentGenJobId,
+          "validation",
+          `Vérification web élargie non faite, article gardé : ${raison}`,
+          {},
+        );
+      }
+    };
+    // Briques complétées plus bas (`retoucherSortie`) : on vérifie APRÈS, sur le texte complet. Sinon
+    // la FAQ, l'avis ou la réponse directe ajoutés échapperaient à une note dite « complète ».
+    const verifierApresBriques = completionBriquesAllumee();
+    if (!verifierApresBriques) await verifierWeb();
 
     // B.5 — Validation keyword dans le titre (warning si absent, pas de blocage).
     if (resolvedKeyword && output.title) {
@@ -2214,9 +2427,49 @@ async function processJobInterne(
           );
         }
       }
+      // PQ-BRIQUES : point clé, avis, FAQ, réponse directe et sources exigés par la porte de complétude
+      // sont complétés ici ; ce qui manque encore est journalisé, l'article n'est jamais abandonné.
+      // Appels payants : éteint tant que CONTENU_COMPLETER_BRIQUES_V1 ne vaut pas « true ».
+      if (completionBriquesAllumee()) {
+        await leverSiAnnule(contentGenJobId, jeton);
+        const briques = await completerBriques({
+          contentType,
+          sortie: output,
+          catalogue: ALL_EXTERNAL_LINKS,
+          doctrineOk: async (texte) => (await checkDoctrine(texte)).passed,
+          generer: async (req) => {
+            const r = await routerGenerate({
+              jobId: contentGenJobId,
+              contentType,
+              role: "text",
+              blogClaudeRole: "court",
+              responseFormatJson: true,
+              systemPrompt: req.systemPrompt,
+              userPrompt: req.userPrompt,
+              maxTokens: maxTokensChemin(contentType, 1_800, 6_000),
+              temperature: 0.4,
+            });
+            return { output: r.output, costUsd: r.costUsd };
+          },
+        });
+        output = briques.sortie;
+        if (briques.completees.length > 0 || briques.manquantes.length > 0) {
+          await logStep(
+            contentGenJobId,
+            "validation",
+            `Briques complétées : ${briques.completees.join(", ") || "aucune"}${briques.manquantes.length > 0 ? ` ; encore manquantes : ${briques.manquantes.join(" ; ")}` : ""}`,
+            {
+              briques_completees: briques.completees,
+              briques_manquantes: briques.manquantes,
+              cost_usd: briques.coutUsd,
+            },
+          );
+        }
+      }
       return output;
     };
-    output = await retoucherSortie(output);
+    if (!repriseDejaVerifiee) output = await retoucherSortie(output);
+    if (verifierApresBriques) await verifierWeb();
 
     // PR 12 — suite de l'équipe éditoriale : vérificateur (phase B) → mailleur → éditeur SEO →
     // conformité (sur le texte final) → rédacteur en chef (publier / renvoyer / abandonner).
@@ -2262,7 +2515,7 @@ async function processJobInterne(
               ),
             },
             undefined,
-            dossierPreuves ? { dossier: dossierPreuves } : {},
+            { ...(dossierPreuves ? { dossier: dossierPreuves } : {}), ...memoireVerification(o) },
           );
           sourcesFactCheck = d.sources;
           coutFactCheckUsd += d.coutUsd;
@@ -2343,7 +2596,10 @@ async function processJobInterne(
           await leverSiAnnule(contentGenJobId, jeton);
           const nouveau = await retoucherSortie(await genererArticle(consigneRenvoi(renvois)));
           return {
-            output: nouveau,
+            // AUD-L5b-6 — la note déjà payée suit le texte régénéré, sans nouvel appel.
+            output: verificationWebActive(contentType)
+              ? reporterNote(o, nouveau, { sansVerdict: true })
+              : nouveau,
             decision: "réécrit",
             coutUsd: nouveau.totalCostUsd,
             detail: renvois.map((r) => `${r.role}:${r.criteres.join("+")}`).join(" ; "),
@@ -2520,6 +2776,8 @@ async function processJobInterne(
       }),
       // Formules refusées dans un titre, le metaTitle, la méta ou un intertitre : relecture.
       ...fautesFormulesRefusees(output),
+      // Anciens slogans : seulement pour un contenu NEUF, jamais pour la régénération d'un article existant.
+      ...fautesAnciensSlogans(output, { nouveauContenu: !idArticleARefaire }),
     ];
     const doctrineHardFail = doctrineHardFaults.length > 0;
     await logStep(
@@ -2563,6 +2821,19 @@ async function processJobInterne(
       ...porteBarriere,
     });
     barrieresRelecture.push(...barrieresEquipe);
+
+    // G2-4 — actualité trop proche de sa source (`ACTUALITES_PART_PROPRE_ENABLED`, ÉTEINT par
+    // défaut) : relecture et alerte, jamais de publication automatique.
+    const barriereCopie = barriereActualitePartPropre({
+      contentType,
+      bodyHtml: output.bodyHtml,
+      source: rssItemSummary,
+      env: process.env,
+    });
+    if (barriereCopie) {
+      barrieresRelecture.push(barriereCopie);
+      void alertActualiteRecopiee(contentGenJobId, barriereCopie.libelle).catch(() => undefined);
+    }
 
     // Lot 6 (16/12/2026) — contrôle RÉEL de la hero et de l'og:image : existence, type, dimensions,
     // poids. Une anomalie envoie en relecture avec le motif (libellé + détail de la barrière, donc
@@ -2703,7 +2974,7 @@ async function processJobInterne(
           ].join(". "),
         },
         undefined,
-        dossierPreuves ? { dossier: dossierPreuves } : {},
+        { ...(dossierPreuves ? { dossier: dossierPreuves } : {}), ...memoireVerification(output) },
       );
       sourcesFactCheck = decisionFc.sources;
       coutFactCheckUsd = decisionFc.coutUsd;
@@ -3029,14 +3300,7 @@ async function processJobInterne(
         ? { [CLE_AFFIRMATIONS_VERIFIEES]: affirmationsCouvertesFc }
         : {}),
       // Lot L2 — barrières de relecture franchies (traçabilité console).
-      ...(barrieresFail
-        ? {
-            barrieresRelecture: barrieresRelecture.map((b) => ({
-              code: b.code,
-              libelle: b.libelle,
-            })),
-          }
-        : {}),
+      ...(barrieresFail ? { barrieresRelecture: barrieresAPersister(barrieresRelecture) } : {}),
       // P0 2026-06-13 — Traçabilité des fautes dures (SIREN/prix non-SSOT) ayant
       // retenu l'article pour correction humaine.
       doctrineHardFaults: doctrineHardFaults.map((v) => ({
@@ -3175,9 +3439,25 @@ async function processJobInterne(
     leverSiDelaiDepasse(contentGenJobId);
     await leverSiAnnule(contentGenJobId, jeton);
     const depenseDeclareeUsd = output.totalCostUsd + coutFactCheckUsd + coutFideliteLlmUsd;
+    // AUD-L5b-6 — équipe et vérification web : son cumul exclut la vérification, le coût final du
+    // job la garde (registre total).
+    const debutTotalUsd = reprise ? debutRegistreReprise : 0;
+    const totalJobUsd =
+      suiviEquipe &&
+      journalEquipe &&
+      verificationWebActive(contentType) &&
+      debutTotalUsd !== undefined
+        ? await coutCumuleJobUsd(contentGenJobId).catch(() => undefined)
+        : undefined;
     const depenseExecutionUsd =
       suiviEquipe && journalEquipe
-        ? Math.max(depenseDeclareeUsd, await suiviEquipe.depenseExecutionUsd(debutRegistreEquipe))
+        ? Math.max(
+            depenseDeclareeUsd,
+            await suiviEquipe.depenseExecutionUsd(debutRegistreEquipe),
+            totalJobUsd === undefined || debutTotalUsd === undefined
+              ? 0
+              : totalJobUsd - debutTotalUsd,
+          )
         : depenseDeclareeUsd;
     // Cause de la retenue à la génération (barrière « porte-qualite »), ou effacement d'une cause
     // `porte_…` périmée (régénération conforme après « Demander des modifications »).
@@ -3429,7 +3709,7 @@ async function processJobInterne(
           sortieEcrite,
           contexteBrouillon ?? {},
           jeton,
-          clesPhotoDuBrouillon(photoBrouillon),
+          { ...clesPhotoDuBrouillon(photoBrouillon), ...clesVerificationPayee() },
         );
       }
       await logStep(contentGenJobId, "validation", `${err.message} — report, brouillon conservé`, {

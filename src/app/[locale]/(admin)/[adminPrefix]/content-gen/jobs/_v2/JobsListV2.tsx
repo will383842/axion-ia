@@ -31,6 +31,7 @@ import {
 // coup d'œil ce que la reprise relancera seule et ce qui demande une intervention.
 import { classifyFailure } from "@/server/content-gen/recovery/failure-classifier";
 import { lireFiltresJobs } from "@/server/content-gen/shared/lire-filtres-jobs";
+import { FENETRE_ECHECS_RECENTS_JOURS } from "@/server/content-gen/shared/fenetre-echecs-recents";
 import { formatDateFr } from "@/lib/format-date-fr";
 import { listTemplates } from "@/server/actions/content-gen/templates";
 import { libelleInstructionIA } from "@/components/admin/content-gen/template-labels";
@@ -49,6 +50,7 @@ import type {
   ContentType,
 } from "../../../../../../../../prisma/generated/client";
 import { ConfirmSubmitButton } from "@/components/admin/ui/ConfirmSubmitButton";
+import { montantUsd } from "@/lib/montant-usd";
 
 const STATUSES: ReadonlyArray<ContentGenJobStatus> = [
   "queued",
@@ -119,6 +121,7 @@ export async function JobsListV2({
     "search",
     "dateDebut",
     "dateFin",
+    "echecs",
   ]) {
     const v = sp[cle];
     if (typeof v === "string" && v !== "") filtresSansPage.set(cle, v);
@@ -194,7 +197,7 @@ export async function JobsListV2({
     {
       key: "cost",
       header: "Coût",
-      cell: (r) => (r.costUsd ? `$${Number(r.costUsd).toFixed(4)}` : "—"),
+      cell: (r) => (r.costUsd ? montantUsd(Number(r.costUsd), 4) : "—"),
     },
     {
       key: "duration",
@@ -291,6 +294,15 @@ export async function JobsListV2({
           </div>
         }
       />
+
+      {filtres.echecsRecents ? (
+        <p className="admin-meta mb-[var(--space-admin-3)]">
+          Vue : échecs et quarantaines des {FENETRE_ECHECS_RECENTS_JOURS} derniers jours.{" "}
+          <Link href={base} className="admin-link">
+            Voir toutes les générations
+          </Link>
+        </p>
+      ) : null}
 
       <AdminCard className="mb-[var(--space-admin-5)]">
         <form className="admin-filters">
@@ -467,6 +479,7 @@ export async function JobsListV2({
             search: sp["search"],
             dateDebut: sp["dateDebut"],
             dateFin: sp["dateFin"],
+            echecs: sp["echecs"],
           }}
         />
       </AdminCard>

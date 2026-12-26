@@ -48,7 +48,7 @@ export type BlocFiche =
       sous: string;
       titre: string;
       accent: string;
-      /** Fin du titre après le mot d'accent (S02 : « Le Diagnostic IA gratuit »). */
+      /** Fin du titre après le mot d'accent (S02 : « Le premier échange gratuit »). */
       fin?: string;
       texte: string;
     };
@@ -93,7 +93,7 @@ export interface FicheTextes {
   cartes: CarteFiche[];
   avant: BlocFiche[];
   apres: BlocFiche[];
-  /** L'appel à l'action commun (Diagnostic IA gratuit de 45 minutes) : absent des documents `apporteur`. */
+  /** L'appel à l'action commun (premier échange gratuit) : absent des documents `apporteur`. */
   appel?: Extract<BlocFiche, { type: "mise-en-avant" }>;
   /** Phrase des conditions, en 8 pt sur fond clair (ex. la déduction de la Journée IA). */
   bonus?: string;

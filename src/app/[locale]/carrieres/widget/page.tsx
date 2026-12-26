@@ -14,7 +14,7 @@ import { setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
 import { SITE_URL } from "@/lib/seo";
-import { listPublishedJobOffers } from "@/lib/careers/job-offers";
+import { isOfferOpen, listPublishedJobOffers } from "@/lib/careers/job-offers";
 import { resolveWidgetCity } from "@/lib/careers/city-widget";
 import {
   OffersWidget,
@@ -32,6 +32,8 @@ const CLE_WIDGET = "carrieres-widget" as PageRefonte;
 export const revalidate = 3600;
 
 export const metadata: Metadata = {
+  // Titre ABSOLU : le gabarit racine ajouterait « · Axion-IA.com » une seconde fois.
+  title: { absolute: "Offres d'emploi · Axion-IA.com" },
   robots: { index: false, follow: false },
 };
 
@@ -59,7 +61,8 @@ export default async function WidgetEmbedPage({ params, searchParams }: WidgetPa
   const count = clampOffersCount(sp.count);
   const city = resolveWidgetCity(sp.city);
 
-  const offers = await listPublishedJobOffers();
+  // Une offre pourvue ou expirée ne se propose pas (et ne compte pas) chez un tiers.
+  const offers = (await listPublishedJobOffers()).filter((o) => isOfferOpen(o));
 
   // Refonte 2027 : nouvelle présentation du widget derrière la clé « carrieres-widget ». Mêmes paramètres, mêmes
   // offres, mêmes liens absolus ; la route reste `noindex, nofollow` et encadrable (CSP inchangée).
@@ -79,7 +82,13 @@ export default async function WidgetEmbedPage({ params, searchParams }: WidgetPa
   }
 
   return (
-    <div className="axion-offers-embed-shell p-2 sm:p-3">
+    <div className="axion-offers-embed-shell relative p-2 sm:p-3">
+      {/* H1 lu par les lecteurs d'écran, sans place prise dans le cadre du site hôte. */}
+      <h1 className="sr-only">
+        {locale === "fr"
+          ? `Offres d’emploi Axion-IA.com${city ? ` à ${city}` : ""}`
+          : `Axion-IA.com job openings${city ? ` in ${city}` : ""}`}
+      </h1>
       <OffersWidget
         locale={locale}
         offers={offers}

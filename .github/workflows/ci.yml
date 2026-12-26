@@ -135,9 +135,9 @@ env:
 # 🔵 2026-11-27 (CI rapide, PR 1) — le `coupe-circuit` annule le run quand Gate A
 # rougit sur une PR prête. Verrouillé par `coupe-circuit-ne-rend-jamais-vert.spec.ts`.
 #
-# 🟢 2026-12-20 (CI-LOT1) — SEULE la couverture (4 morceaux, ~48 min-machine)
+# 🟢 2026-12-20 (CI-LOT1) — SEULE la couverture (5 morceaux, ~48 min-machine)
 # attend Gate A : `needs: [portee, gate-a]` et `gate-a.result == 'success'` sur une PR.
-# Une PR dont Gate A est rouge n'allume plus les quatre morceaux pour rien ; le verdict
+# Une PR dont Gate A est rouge n'allume plus les cinq morceaux pour rien ; le verdict
 # « Gate A · couverture » (`!cancelled()`) rend alors ROUGE, comme avant.
 # ─────────────────────────────────────────────────────────────────────────────
 
@@ -820,16 +820,16 @@ jobs:
   # Chaque job refait l'installation et `prisma generate` : un job GitHub part
   # d'une machine vierge, rien n'est hérité de Gate A.
   #
-  # 2026-10-10 — LA SUITE EST DÉCOUPÉE EN MORCEAUX PARALLÈLES (3 à l'origine, 4 depuis le 13/12 ;
+  # 2026-10-10 — LA SUITE EST DÉCOUPÉE EN MORCEAUX PARALLÈLES (3 à l'origine, 4 le 13/12, 5 depuis le 22/12 ;
   # 2026-12-18 : répartis par DURÉE, liste de fichiers dans scripts/ci/couverture-morceaux.jsonc). Le job unique
   # prenait 22 à 38 min et était le chemin critique de chaque PR (la suite
   # instrumentée sur un seul runner, `maxForks: 3`). Désormais :
-  #   1. `gate-a-couverture-morceau` (matrice 1/4 à 4/4) lance CHACUN sa liste
+  #   1. `gate-a-couverture-morceau` (matrice 1/5 à 5/5) lance CHACUN sa liste
   #      de FICHIERS de test (équilibrée par durée, plus de `--shard`, qui
   #      découpait dans l'ordre : 919/828/783/1056 s), avec couverture, et téléverse son rapport `blob` (résultats
   #      des tests + carte de couverture brute) ;
   #   2. `gate-a-couverture` (« Gate A · couverture », le contexte EXIGÉ par la
-  #      protection de `main`, nom inchangé) fusionne les quatre blobs
+  #      protection de `main`, nom inchangé) fusionne les cinq blobs
   #      (`vitest run --merge-reports --coverage`) : il rejoue le verdict des
   #      tests ET applique les seuils de vitest.config.ts à la couverture
   #      FUSIONNÉE de toute la suite.
@@ -853,15 +853,15 @@ jobs:
   # (≥ v4.4), et le mot « vitest » dans un chemin ferait compter la ligne comme
   # un lancement de la suite par tests/unit/ci/la-suite-vitest-tourne-une-fois.
   #
-  # ⚠️ Les quatre morceaux s'affichent comme quatre contrôles DE PLUS sur chaque
+  # ⚠️ Les cinq morceaux s'affichent comme cinq contrôles DE PLUS sur chaque
   # PR (verts quand tout va bien). Le seul contexte exigé reste « Gate A ·
-  # couverture », qui ne peut être vert que si les quatre morceaux le sont.
+  # couverture », qui ne peut être vert que si les cinq morceaux le sont.
   gate-a-couverture-morceau:
-    name: Gate A · couverture (morceau ${{ matrix.shard }}/4)
+    name: Gate A · couverture (morceau ${{ matrix.shard }}/5)
     # 2026-12-20 (CI-LOT1) : seule la couverture attend Gate A (voir « POURQUOI LA COUVERTURE ATTEND A »).
     needs: [portee, gate-a]
     runs-on: ubuntu-latest
-    # Un quart de la suite : durée à reconstater après le premier run. 30 min laissent une marge
+    # Un cinquième de la suite : durée à reconstater après le premier run. 30 min laissent une marge
     # réelle (le job unique était plafonné à 40 pour la suite entière).
     # 2026-12-17 (CI-LOT C1, 6) : 30 -> 25 essayé, REMIS à 30 (25 était trop juste face aux 20 min).
     timeout-minutes: 30
@@ -883,7 +883,7 @@ jobs:
       # tests rouges en une seule passe (même doctrine que B/C/D sans `needs`).
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        shard: [1, 2, 3, 4, 5]
     steps:
       - uses: actions/checkout@v6
       - uses: pnpm/action-setup@v5
@@ -929,11 +929,12 @@ jobs:
       # 2026-12-18 — équilibrage par DURÉE : la liste des fichiers du morceau vient de
       # scripts/ci/couverture-morceaux.jsonc (via couverture-morceaux.mjs), plus de `--shard`.
       # Un fichier de test absent du JSON est attribué automatiquement ; liste vide = échec franc.
+      # 2026-12-23 — la liste est lue dans un fichier par vitest.config.ts, plus sur la ligne de commande.
       - name: Vitest (with coverage) — morceau
         run: |
-          mapfile -t FICHIERS < <(node scripts/ci/couverture-morceaux.mjs ${{ matrix.shard }})
-          test "${#FICHIERS[@]}" -gt 0
-          pnpm exec vitest run --coverage "${FICHIERS[@]}" --reporter=default --reporter=blob --outputFile.blob=rapports-blob/blob-${{ matrix.shard }}-4.json --coverage.thresholds.statements=0 --coverage.thresholds.branches=0 --coverage.thresholds.functions=0 --coverage.thresholds.lines=0 --coverage.reporter=text-summary
+          node scripts/ci/couverture-morceaux.mjs ${{ matrix.shard }} > "$RUNNER_TEMP/morceau.lst"
+          test -s "$RUNNER_TEMP/morceau.lst"
+          LISTE_FICHIERS_DE_TEST="$RUNNER_TEMP/morceau.lst" pnpm exec vitest run --coverage --reporter=default --reporter=blob --outputFile.blob=rapports-blob/blob-${{ matrix.shard }}-5.json --coverage.thresholds.statements=0 --coverage.thresholds.branches=0 --coverage.thresholds.functions=0 --coverage.thresholds.lines=0 --coverage.reporter=text-summary
       # Téléversé même si un test a échoué : le blob porte l'échec, et le job
       # de fusion l'affiche avec le reste de la suite.
       - name: Upload blob report
@@ -947,7 +948,7 @@ jobs:
 
   # ═══════════════════════════════════════════════════════════════════
   # CONTRÔLE ALLÉGÉ (2026-12-17) : PR « pages seulement » (`portee.pages_seulement == 'true'`).
-  # Remplace les quatre morceaux de couverture : lance les tests unitaires LIÉS aux fichiers
+  # Remplace les cinq morceaux de couverture : lance les tests unitaires LIÉS aux fichiers
   # touchés (imports) + tests/unit/ci + tests qui lisent des fichiers ; si le script répond
   # « tout », la suite entière tourne, sans couverture. Le verdict « Gate A · couverture »
   # exige son succès en mode pages.
@@ -1017,7 +1018,7 @@ jobs:
           if [ "${decision}" = "ciblés" ] && [ "$(jq '.liste | length' ombre/liste.json)" -gt 0 ]; then
             jq -r '.liste[]' ombre/liste.json > /tmp/liste-tests.txt
             echo "Tests ciblés : $(wc -l < /tmp/liste-tests.txt) fichiers"
-            xargs -a /tmp/liste-tests.txt pnpm exec vitest run --reporter=default
+            LISTE_FICHIERS_DE_TEST=/tmp/liste-tests.txt pnpm exec vitest run --reporter=default
           else
             echo "Décision « ${decision} » : suite entière, sans couverture."
             pnpm exec vitest run --reporter=default
@@ -1033,6 +1034,10 @@ jobs:
     # Le verdict ne porte PAS la condition « brouillon » des morceaux (relecture Opus) :
     # `skipped` compterait comme réussi. En brouillon, « Refus en brouillon » le rend rouge.
     if: ${{ !cancelled() && github.event_name != 'push' }}
+    permissions:
+      contents: read
+      pull-requests: read # GARDE-ARGENT : fichiers et commentaires de la PR
+      issues: read
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -1045,7 +1050,7 @@ jobs:
       - name: Documents de suivi seulement — couverture non requise
         if: needs.portee.outputs.lourd == 'false'
         run: 'echo "Portée = documents de suivi seulement (job portee), couverture non requise."'
-      # CONTRÔLE ALLÉGÉ (2026-12-17) : PR « pages seulement » -> les quatre morceaux n'ont pas
+      # CONTRÔLE ALLÉGÉ (2026-12-17) : PR « pages seulement » -> les cinq morceaux n'ont pas
       # tourné ; le verdict exige le succès de `tests-cibles` (jamais `skipped`, jamais vert par défaut).
       # `pages_seulement` vide ou 'false' = chemin complet ci-dessous.
       - name: Pages seulement — tests ciblés réussis
@@ -1058,7 +1063,7 @@ jobs:
             exit 1
           fi
           echo "Pages seulement : tests ciblés verts, couverture globale non requise."
-      - name: Les quatre morceaux ont réussi
+      - name: Les cinq morceaux ont réussi
         if: needs.portee.outputs.lourd != 'false' && needs.portee.outputs.pages_seulement != 'true'
         env:
           RESULTAT: ${{ needs.gate-a-couverture-morceau.result }}
@@ -1069,6 +1074,18 @@ jobs:
           fi
       - if: needs.portee.outputs.lourd != 'false' && needs.portee.outputs.pages_seulement != 'true'
         uses: actions/checkout@v6
+      # GARDE-ARGENT, ÉTEINTE par défaut (vars.GARDE_ARGENT = « true ») : une PR qui touche la dépense des agents
+      # attend un verdict de relecture posé sur son commit de tête. Ici, dans un contexte DÉJÀ exigé : une étape
+      # rouge retient la fusion automatique sans toucher à la protection de `main`. Relancer les jobs en échec
+      # après le verdict suffit (le script relit la PR à chaque passage).
+      - name: GARDE-ARGENT (verdict de relecture exigé)
+        if: vars.GARDE_ARGENT == 'true' && github.event_name == 'pull_request' && needs.portee.outputs.lourd != 'false' && needs.portee.outputs.pages_seulement != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: bash scripts/ci/garde-argent.sh
       - if: needs.portee.outputs.lourd != 'false' && needs.portee.outputs.pages_seulement != 'true'
         uses: pnpm/action-setup@v5
         with:
@@ -1107,19 +1124,19 @@ jobs:
           pattern: rapport-blob-${{ github.run_id }}-*
           path: rapports-blob/
           merge-multiple: true
-      - name: Exactement quatre rapports, un par morceau
+      - name: Exactement cinq rapports, un par morceau
         if: needs.portee.outputs.lourd != 'false' && needs.portee.outputs.pages_seulement != 'true'
         run: |
           ls -la rapports-blob/
-          for s in 1 2 3 4; do
-            if [ ! -s "rapports-blob/blob-${s}-4.json" ]; then
-              echo "::error::Rapport du morceau ${s}/4 absent ou vide."
+          for s in 1 2 3 4 5; do
+            if [ ! -s "rapports-blob/blob-${s}-5.json" ]; then
+              echo "::error::Rapport du morceau ${s}/5 absent ou vide."
               exit 1
             fi
           done
           n=$(find rapports-blob -type f | wc -l)
-          if [ "${n}" -ne 4 ]; then
-            echo "::error::${n} fichiers dans rapports-blob (attendu : 4)."
+          if [ "${n}" -ne 5 ]; then
+            echo "::error::${n} fichiers dans rapports-blob (attendu : 5)."
             exit 1
           fi
       # Rejoue le verdict des tests (un test rouge dans un blob ⇒ code 1) et
@@ -1152,10 +1169,10 @@ jobs:
   # Chaque tranche refait EXACTEMENT le même job qu'avant (mêmes services,
   # même build, même semis, mêmes gardes, même `bundle:check`) et ne joue
   # que sa part des tests (découpage par chemin, voir la matrice). Aucun test n'est retiré : les
-  # quatre tranches forment une partition de la même sélection
+  # cinq tranches forment une partition de la même sélection
   # (`--project=chromium --grep-invert "@baseline|@formateurs"`).
   #
-  # 🔴 POURQUOI QUATRE TRANCHES SANS RISQUE — mesuré sur le run 41994729311 (+ sa relance).
+  # 🔴 POURQUOI PLUS DE TROIS TRANCHES SANS RISQUE (écrit à quatre ; cinq depuis le 22/12) — mesuré sur le run 41994729311 (+ sa relance).
   # `--shard` découpe dans l'ORDRE des fichiers. En 3, la tranche 3 recevait
   # les 131 audits `qualiopi/public-routes` SANS les specs `flows/` qui, dans
   # la suite entière, visitent `/fr/formations` avant eux. Sur un serveur
@@ -1168,7 +1185,7 @@ jobs:
   #
   # 🔑 Le contexte EXIGÉ par la protection de `main` reste « Gate B · per-PR » :
   # c'est le job `gate-b-verdict` ci-dessous, qui ne peut être vert que si les
-  # QUATRE tranches le sont (même patron que « Gate A · couverture »).
+  # CINQ tranches le sont (même patron que « Gate A · couverture »).
   # ═══════════════════════════════════════════════════════════════════
   # ═══════════════════════════════════════════════════════════════════
   # 2026-12-22 — ÉCRITURE DU CACHE DES NAVIGATEURS PLAYWRIGHT.
@@ -1647,30 +1664,32 @@ jobs:
     # 2026-12-17 (CI-LOT C1, 6) : 90 -> 35 (CI complète ≈ 22 min mesurée le 2026-12-13). Le plafond de
     # 90 min et la somme des plafonds d'étapes (30 + 15 min jadis) ne valent plus : l'étape Playwright
     # est ramenée à 22 min et le parcours 19 à 8 min, soit < 35 min avec le build et l'installation.
-    # Lot C3 : l'étape Playwright monte à 28 min (quatre tranches) ; le plafond du job suit : 45 min.
+    # Lot C3 : l'étape Playwright monte à 28 min (à l'époque quatre tranches, cinq aujourd'hui) ; le plafond du job suit : 45 min.
     timeout-minutes: 45
     strategy:
       # Une tranche rouge n'annule pas les autres : une PR cassée rend TOUS ses
       # tests E2E rouges en une seule passe (même doctrine que Gate A).
       fail-fast: false
       matrix:
-        # 2026-12-17 (lot C3) — QUATRE tranches (trois à l'origine), découpées par CHEMIN seulement. Chaque tranche paie ~150 s
+        # 2026-12-17 (lot C3) — CINQ tranches aujourd'hui (trois à l'origine), découpées par CHEMIN seulement. Chaque tranche paie ~150 s
         # de mise en place (services, checkout, install, Playwright, build restauré) : six tranches = 900 s
         # de machine, dont la moitié sans test. Durées des ANCIENS jobs à six tranches relevées (`gh run view`, jobs « Gate B · tranche N »,
         # 7 runs de PR du 2026-12-17, dont 50064058270, 50063164039, 50063143744) : tranche la plus lourde
         # (le reste, 455 tests en 21,6 min) 1337-1580 s, les autres 338-673 s. Chronologie des points du
         # reporter (journal de 50064058270) pour couper le reste. Les durées des NOUVELLES tranches sont
         # ESTIMÉES (somme de durées relevées sur l'ancien découpage), à confirmer au premier run non brouillon.
-        # Charges nettes estimées (s) :
-        #   1 : le reste (a11y-admin, gabarits, i18n…) ~255 + apporteurs-ui/17- ~509 + 12-/15-/16-/18- ~415
-        #   2 : refonte/ ~770 + parcours 19 (second serveur, ~180)
-        #   3 : flows/, equipe-*, qualiopi/ (~285 + 270), apporteurs-ui/ sauf 12/15/16/17/18 (~359),
-        #       score-ia-pme*, smoke, sprint-a-*, visibilite*, visite-ui (~272)
+        # 2026-12-23 — rééquilibrage (détail et runs : `gate-b-tranches-equilibrees.spec.ts`) :
+        #   1 : le reste (a11y-admin, gabarits, i18n…) et apporteurs-ui/12, 15, 16, 17 (hors console), 18
+        #   2 : refonte/[a-g], apporteurs-ui/27 et 31, puis parcours 19 (second serveur)
+        #   3 : flows/, equipe-*, qualiopi/, apporteurs-ui/00 à 14 et 19, score-ia-pme*, smoke, sprint-a-*,
+        #       visibilite*
+        #   4 : reste de refonte/, qualiopi/public-routes, apporteurs-ui/17-console-*
+        #   5 : apporteurs-ui/20 à 39 (hors 27 et 31), refonte/guide-ia, visite-ui
         # La tranche 1 est le RESTE : un spec neuf y tombe sans rien modifier.
         # Gardes : `tests/unit/ci/chaque-spec-e2e-dans-une-tranche.spec.ts` (partition) et
         # `tests/unit/ci/gate-b-tranches-equilibrees.spec.ts` (charges). Ajouter ou retirer une
-        # tranche, c'est aussi la liste attendue par « Gate B · per-PR » et le `/4` du nom du job.
-        # 2026-12-17 — la liste vient de `scripts/ci/gate-b-matrice.json` (clé `complet` : les quatre tranches
+        # tranche, c'est aussi la liste attendue par « Gate B · per-PR » et le `/5` du nom du job.
+        # 2026-12-17 — la liste vient de `scripts/ci/gate-b-matrice.json` (clé `complet` : les cinq tranches
         # ci-dessus ; clé `pages` : tranches 2, 7 et 8, PR « pages seulement » seulement), lue et publiée par le
         # job `portee`. Sortie vide ou illisible = `fromJSON` échoue = Gate B rouge, jamais plus légère.
         include: ${{ fromJSON(needs.portee.outputs.matrice) }}
@@ -2274,7 +2293,7 @@ jobs:
         # sont PARTIELS. Un `continue-on-error` transforme un dépassement de délai
         # en « success », et un relevé fait sur une suite tronquée ressemble
         # exactement à un relevé complet.
-        # 2026-12-17 (CI-LOT C1) : 30 -> 22. Lot C3 (relecture) : 22 -> 28. Quatre tranches portent
+        # 2026-12-17 (CI-LOT C1) : 30 -> 22. Lot C3 (relecture) : 22 -> 28. À quatre tranches (cinq depuis le 22/12), elles portaient
         # chacune ~950-1190 s nets ESTIMÉS (la plus chargée ~1190 s, soit ~1 440 s de plafond à 25 % de
         # marge au moins) : 28 min = 1 680 s. La garde `gate-b-tranches-equilibrees.spec.ts` lit ce plafond.
         timeout-minutes: 28
@@ -2284,6 +2303,11 @@ jobs:
       # éteint) sur le serveur ci-dessus. On ne peut donc pas allumer l'interrupteur pour toute la suite :
       # un SECOND serveur (port 3001, même build, même base) porte APPORTEUR_SUPPORTS_FICHES_ENABLED, et
       # `E2E_SUPPORTS_FICHES=1` ne se pose que pour ce spec, qui sinon se saute (serveur sans l'interrupteur).
+      # 2026-12-23 — même serveur pour deux parcours qui se sautaient partout : le 24 (« Ma page web » au menu)
+      # et le 29 (avenant n° 2, `APPORTEURS_CONTRAT_2_11` : posé nulle part ailleurs ; la notice « trois ans »
+      # qu'exige `contrat2_11Actif` est dans le code). AUCUN SAUT ADMIS ici : le rapport JSON est relu et un
+      # seul essai sauté rougit l'étape. L'acceptation du 29 écrit un PDF dans le stockage R2 : un FAUX R2
+      # local (`faux-services.mjs`, déjà au dépôt) répond sur 127.0.0.1:443, nom renvoyé par /etc/hosts.
       - name: Parcours 19 — espace apporteur, interrupteur des supports allumé (second serveur)
         # Une seule tranche (la 2, aussi jouée en mode « pages seulement » ; ce n'est PAS la plus légère) : joué dans toutes, il coûtait un second serveur
         # et ~2 à 4 min de plus au chemin critique (analyse goulots du 11/12/2026).
@@ -2302,17 +2326,56 @@ jobs:
           APPORTEUR_KIT_RESEAUX_ENABLED: "true"
           E2E_SUPPORTS_FICHES: "1"
           E2E_KIT_RESEAUX: "1"
+          APPORTEURS_CONTRAT_2_11: "true"
+          # Faux R2 (valeurs fictives, aucun service réel).
+          R2_ACCOUNT_ID: "localtest-axion"
+          R2_BUCKET_NAME: "axion-test"
+          R2_ACCESS_KEY_ID: "fictif"
+          R2_SECRET_ACCESS_KEY: "fictif"
+          # Parcours 29 : la console propose l'avenant (connexion admin semée, comme la suite ci-dessus).
+          ADMIN_SEED_EMAIL: "admin@axion-ia.com"
+          ADMIN_SEED_PASSWORD: "AdminAxion2026!"
           E2E_BASE_URL: "http://localhost:3001"
           # Rapport JSON à part : sinon il écraserait `rapports-e2e/resultats.json` de la suite.
           PLAYWRIGHT_JSON_OUTPUT_FILE: "rapports-e2e/parcours-19.json"
         run: |
           set -e
+          # Tiré au hasard à chaque passage, masqué, jamais dans le dépôt.
+          REVALIDATE_SECRET="$(openssl rand -hex 32)"
+          echo "::add-mask::${REVALIDATE_SECRET}"
+          export REVALIDATE_SECRET
+          faux="$RUNNER_TEMP/faux-r2"
+          hote="axion-test.localtest-axion.r2.cloudflarestorage.com"
+          mkdir -p "$faux"
+          openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj "/CN=faux-r2" \
+            -addext "subjectAltName=DNS:${hote}" -keyout "$faux/cle.pem" -out "$faux/cert.pem" 2>/dev/null
+          echo "127.0.0.1 ${hote}" | sudo tee -a /etc/hosts > /dev/null
+          sudo "$(command -v node)" tests/e2e/apporteur-parcours-complet/outillage/faux-services.mjs "$faux" \
+            > "$faux/journal.log" 2>&1 &
+          for i in $(seq 1 30); do
+            curl -fs --noproxy '*' --cacert "$faux/cert.pem" -o /dev/null "https://${hote}/__journal" && break
+            sleep 1
+          done
+          curl -fsS --noproxy '*' --cacert "$faux/cert.pem" -o /dev/null "https://${hote}/__journal"
+          export NODE_EXTRA_CA_CERTS="$faux/cert.pem"
           PORT=3001 pnpm start > "$RUNNER_TEMP/serveur-parcours-19.log" 2>&1 &
           for i in $(seq 1 90); do
             curl -fs -o /dev/null http://localhost:3001/fr && break
             sleep 2
           done
-          pnpm test:e2e --project=chromium tests/e2e/apporteurs-ui/19-espace-menu-5-entrees-supports.spec.ts tests/e2e/apporteurs-ui/20-kit-reseaux.spec.ts
+          pnpm test:e2e --project=chromium tests/e2e/apporteurs-ui/19-espace-menu-5-entrees-supports.spec.ts tests/e2e/apporteurs-ui/20-kit-reseaux.spec.ts tests/e2e/apporteurs-ui/24-ma-page-web-menu.spec.ts tests/e2e/apporteurs-ui/29-avenant-2-contrat-2-11.spec.ts
+          if ! jq -e '.stats.skipped == 0 and .stats.unexpected == 0 and .stats.expected > 0' "$PLAYWRIGHT_JSON_OUTPUT_FILE" > /dev/null; then
+            jq '.stats' "$PLAYWRIGHT_JSON_OUTPUT_FILE" || true
+            echo "::error::Essai sauté, en échec ou aucun joué au second serveur : un interrupteur ou un prérequis manque."
+            exit 1
+          fi
+          # Chaque fichier demandé a joué : un parcours renommé ne disparaît pas en silence.
+          for fichier in 19-espace-menu-5-entrees-supports 20-kit-reseaux 24-ma-page-web-menu 29-avenant-2-contrat-2-11; do
+            if ! jq -e --arg f "apporteurs-ui/${fichier}.spec.ts" '[.. | objects | select(.file? == $f) | .tests[]? | select(.status == "expected" or .status == "flaky")] | length > 0' "$PLAYWRIGHT_JSON_OUTPUT_FILE" > /dev/null; then
+              echo "::error::Aucun essai joué pour ${fichier} au second serveur."
+              exit 1
+            fi
+          done
         # 2026-12-17 (CI-LOT C1) : 15 -> 8.
         timeout-minutes: 8
 
@@ -3008,6 +3071,14 @@ jobs:
       - name: Équipe SEO — réservation de dépense (Postgres réel)
         run: pnpm test:integration tests/integration/seo-equipe-depenses
 
+      # Compteur de la galerie : il faut un vrai Postgres (`uuid = text` est refusé puis avalé
+      # en silence, un faux client ne le voit pas). Sans la variable, le test est ignoré :
+      # l'étape serait verte sans rien vérifier.
+      - name: Galerie — compteur de téléchargements (Postgres réel)
+        env:
+          COMPTEUR_TEST_DATABASE_URL: ${{ env.DATABASE_URL }}
+        run: pnpm test:integration tests/integration/image-bank
+
       # Vidéos du site (W1, ADR 0070) — la migration additive `site_videos_reception`
       # jouée sur le vrai Postgres : unicité du slug, du studio_video_id et du nonce.
       # Transaction ANNULÉE : rien ne reste.
@@ -3021,7 +3092,21 @@ jobs:
           # Miroir de secours si l'archive Ubuntu est injoignable (panne du 2026-11-11).
           if ! command -v ffmpeg > /dev/null 2>&1; then
             bash scripts/ci/apt-resistant.sh
-            sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg
+            # Délai court et trois essais : le 2026-12-23, apt s'est figé 13 min sur un miroir
+            # pourtant joignable, et le job entier a été coupé (deux PR bloquées).
+            for essai in 1 2 3; do
+              if sudo timeout -k 10 60 apt-get update -qq &&
+                sudo timeout -k 10 120 apt-get install -y -qq --no-install-recommends -o DPkg::Lock::Timeout=30 ffmpeg; then
+                break
+              fi
+              echo "::warning::Installation de ffmpeg figée ou en échec (essai ${essai} sur 3)."
+              sudo timeout -k 10 30 dpkg --configure -a || true
+              # Un miroir « joignable » peut se figer : on en change avant l'essai suivant.
+              if [ "${essai}" -lt 3 ]; then
+                FORCER_MIROIR_DE_SECOURS=1 timeout -k 10 60 bash scripts/ci/apt-resistant.sh || true
+              fi
+            done
+            command -v ffmpeg > /dev/null 2>&1 || { echo "::error::ffmpeg non installé après 3 essais."; exit 1; }
           fi
           pnpm test:integration tests/integration/videos/bout-en-bout
 

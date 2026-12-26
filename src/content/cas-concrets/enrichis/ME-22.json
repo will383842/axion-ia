@@ -1,0 +1,110 @@
+{
+  "id": "ME-22",
+  "requete_principale": "dossier de formation à financer",
+  "titre_question": "Comment faire un dossier de formation à financer avec l'IA ?",
+  "meta_description": "Préparer un dossier de formation à financer avec l'IA : informations reportées dans vos modèles et manques listés. Exemple fictif et limites.",
+  "reponse_directe": "L'IA peut préparer un dossier de formation à financer en reportant vos fiches dans vos modèles et en listant ce qui manque. Axion-IA.com met en place cette préparation avec les TPE et les PME ; votre responsable relit chaque document avant l'envoi.",
+  "definition": "Un dossier de formation à financer rassemble les documents qu'un organisme de formation envoie pour demander la prise en charge d'une inscription par un financeur.",
+  "intertitres": {
+    "gain": "Deux fiches saisies, plusieurs documents remplis",
+    "demonstration": "Trois inscrits, quatre documents préparés",
+    "situation": "Les mêmes informations recopiées partout",
+    "moyen": "Des deux fiches à la relecture",
+    "conditions": "Ce que les fiches ne corrigent pas",
+    "validation": "Qui vérifie chaque document du dossier ?",
+    "questions": "Vos questions sur ces dossiers"
+  },
+  "forme": "document",
+  "role_ia": "L'IA reporte les informations des fiches dans vos modèles, repère les cases restées vides et liste les éléments à obtenir.",
+  "demonstration": {
+    "entree": [
+      "Fiche entreprise : Atelier Bois Clair, 3 inscrits. Fiche formation : Tableur, 16 et 17 novembre.",
+      "Prix : 600 € HT par inscrit, soit 1 800 € HT au total.",
+      "Liste du financeur fournie par l'organisme : convention, programme, devis, formulaire de demande.",
+      "Les fiches ne contiennent ni adresse, ni objectifs, ni numéro client chez le financeur."
+    ],
+    "traitement": [
+      "Chaque information des fiches est reportée dans les modèles de l'organisme.",
+      "Une case sans information est ajoutée à la liste des manques."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : dossier préparé pour trois inscrits",
+      "colonnes": ["Document", "Reporté", "Il manque"],
+      "lignes": [
+        ["Convention", "Entreprise, dates", "Adresse"],
+        ["Programme", "Intitulé, dates", "Objectifs"],
+        ["Devis", "3 inscrits, 1 800 € HT", "Rien"],
+        ["Formulaire", "Entreprise, inscrits", "Numéro client"]
+      ]
+    },
+    "lecture": "Le devis est rempli, mais trois documents attendent encore une information. Le responsable demande l'adresse et le numéro client à l'entreprise, puis complète les objectifs du programme."
+  },
+  "prerequis": [
+    "Vos modèles de documents, à jour, sous forme modifiable.",
+    "La liste des pièces de chaque financeur, fournie par vous.",
+    "Une fiche par formation et une fiche par entreprise cliente."
+  ],
+  "limites": [
+    "Une liste de pièces ancienne conduit à préparer un dossier incomplet sans que l'outil le remarque.",
+    "Une erreur dans une fiche se recopie dans chaque document, d'où l'importance de la relecture.",
+    "La préparation ne juge pas le fond : des objectifs de formation mal rédigés restent mal rédigés."
+  ],
+  "questions_longues": [
+    {
+      "question": "L'IA connaît-elle les pièces demandées par chaque financeur ?",
+      "reponse": "Non, l'IA ne connaît pas d'elle-même les pièces demandées par chaque financeur. Votre organisme fournit ses modèles et sa liste pour chacun. La préparation suit cette liste, rien d'autre. Une personne désignée dans votre équipe tient cette liste et la relit avant de lancer un nouveau dossier."
+    },
+    {
+      "question": "Que faire quand l'entreprise cliente tarde à répondre ?",
+      "reponse": "Quand l'entreprise cliente tarde à répondre, la liste des manques sert de support à une relance précise. Vous demandez l'adresse ou le numéro attendu, au lieu d'un dossier entier. Le message peut être préparé, puis envoyé par votre responsable. Le dossier reste marqué incomplet jusqu'à la réception."
+    },
+    {
+      "question": "Peut-on préparer des dossiers pour plusieurs entreprises à la fois ?",
+      "reponse": "Oui, vous pouvez préparer des dossiers pour plusieurs entreprises à partir de la même fiche de formation. Chaque dossier reprend les informations propres à son entreprise. Relisez-les un par un, car un nom ou des dates mélangés entre deux clients se voient souvent trop tard."
+    },
+    {
+      "question": "Les documents préparés peuvent-ils partir sans relecture ?",
+      "reponse": "Non, les documents préparés ne partent pas sans relecture. Le responsable administratif ouvre chacun, compare les montants et les dates avec les fiches, puis complète les cases vides. L'envoi ou le dépôt vient ensuite, par le moyen que votre organisme utilise d'habitude."
+    },
+    {
+      "question": "Faut-il refaire vos modèles de documents pour commencer ?",
+      "reponse": "Non, vous pouvez commencer avec vos modèles actuels s'ils sont modifiables. Les zones à remplir doivent seulement être repérables, comme le nom de l'entreprise ou les dates. Un essai sur un dossier déjà traité permet de comparer le résultat avec ce que vous aviez envoyé."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois des quatre documents fictifs et ce qui leur manque ; la convention, sans adresse, est en couleur.",
+    "legende": "Données fictives : la convention attend encore l'adresse.",
+    "lignes": [
+      ["Convention", "Sans adresse"],
+      ["Programme", "Sans objectifs"],
+      ["Devis", "Rempli"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les documents de financement préparés depuis vos fiches",
+    "resume_court": "Vos modèles sont remplis depuis les fiches de la formation et de l'entreprise, avec la liste des informations qui manquent encore.",
+    "ce_que_ca_change": "Votre responsable relit des documents déjà remplis et sait quoi réclamer à l'entreprise, au lieu de recopier les mêmes informations d'un fichier à l'autre.",
+    "ligne_des_comptes": "Chiffre d'affaires",
+    "situation_depart": "Une entreprise veut inscrire trois salariés. Vous remplissez la convention, le programme, le devis et la demande au financeur, en recopiant le même nom et les mêmes dates d'un fichier à l'autre.",
+    "moyen": "La fiche de la formation et celle de l'entreprise sont saisies une fois. Leurs informations sont reportées dans vos modèles, selon la liste de pièces que vous fournissez pour chaque financeur.",
+    "etapes": [
+      "Vous fournissez vos modèles et vos listes",
+      "Le report depuis les fiches est réglé avec vous",
+      "L'entreprise cliente complète les informations manquantes",
+      "Le responsable relit chaque document avant l'envoi"
+    ],
+    "validation_humaine": "Le responsable administratif relit chaque document avant l'envoi.",
+    "formation_associee": "Votre équipe apprend à monter un dossier à partir de fiches claires."
+  },
+  "a_verifier_droit": null
+}

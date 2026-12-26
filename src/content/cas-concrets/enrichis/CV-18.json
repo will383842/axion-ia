@@ -1,0 +1,109 @@
+{
+  "id": "CV-18",
+  "requete_principale": "liste d'entreprises à prospecter",
+  "titre_question": "Comment trouver une liste d'entreprises à prospecter avec l'IA ?",
+  "meta_description": "Dresser une liste d'entreprises à prospecter avec l'IA : activité, raison du choix, source et message à relire. Exemple fictif et limites.",
+  "reponse_directe": "L'IA peut vous aider à dresser une liste d'entreprises à prospecter, avec activité, raison du choix, source et message à relire. Axion-IA.com met en place cette préparation avec les TPE et les PME ; vous retenez la liste et envoyez chaque message.",
+  "definition": "Une liste d'entreprises à prospecter réunit des sociétés choisies pour une raison précise, avec leur activité, leur adresse générale de contact et l'origine de l'information.",
+  "intertitres": {
+    "gain": "Chercher des clients avant le creux",
+    "demonstration": "Trois entreprises, trois messages distincts",
+    "situation": "Le vieux fichier ressorti en février",
+    "moyen": "Du client idéal au brouillon",
+    "conditions": "Quand la liste vise à côté",
+    "validation": "Vous gardez la main sur l'envoi",
+    "questions": "Vos questions sur le ciblage d'entreprises"
+  },
+  "forme": "document",
+  "role_ia": "L'IA cherche les entreprises correspondant à vos critères, note l'activité, la raison et la source, puis rédige un brouillon pour chacune.",
+  "demonstration": {
+    "entree": [
+      "Votre offre : livraison de fournitures aux entreprises à moins de 30 km. Liste des refus : aucune des trois.",
+      "Annuaire professionnel : Atelier Brume, menuiserie, à 12 km, second atelier ouvert, adresse générale.",
+      "Salon local : Hôtel des Saules, hôtel, à 20 km, nouveau bâtiment annoncé, adresse générale.",
+      "Site de l'entreprise : Cabinet Orme, architecture, à 8 km, recrute à l'accueil, adresse générale."
+    ],
+    "traitement": [
+      "Une raison du choix est écrite pour chaque entreprise.",
+      "Aucune entreprise présente sur la liste des refus n'est retenue."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : trois entreprises à contacter",
+      "colonnes": ["Entreprise", "Activité", "Raison du choix", "Source", "Message"],
+      "lignes": [
+        ["Atelier Brume", "Menuiserie", "Second atelier", "Annuaire", "À relire"],
+        ["Hôtel des Saules", "Hôtel", "Nouveau bâtiment", "Salon local", "À relire"],
+        ["Cabinet Orme", "Architecture", "Recrute à l'accueil", "Son site", "À relire"]
+      ]
+    },
+    "lecture": "Trois brouillons attendent votre relecture. Celui du Cabinet Orme part de son recrutement pour proposer d'équiper le nouveau poste d'accueil. Vérifiez qu'aucune entreprise n'est déjà cliente."
+  },
+  "prerequis": [
+    "Une description écrite de vos meilleurs clients professionnels actuels.",
+    "La zone et les activités que vous souhaitez vraiment servir.",
+    "La liste de vos clients actuels et des refus reçus."
+  ],
+  "limites": [
+    "Une information publique ancienne peut décrire une activité que l'entreprise a abandonnée depuis.",
+    "Des critères trop larges donnent une longue liste et des messages qui se ressemblent tous.",
+    "La préparation des messages ne remplace ni le suivi des réponses ni l'échange avec la personne."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment décrire les entreprises que vous cherchez ?",
+      "reponse": "Les entreprises recherchées se décrivent à partir de vos bons clients : activité, taille approximative, distance et situation qui déclenche un achat. Ajoutez celles que vous ne voulez pas. Une description courte et précise aide à écarter les profils qui ressemblent à votre cible sans avoir son besoin."
+    },
+    {
+      "question": "Que contient un premier message préparé pour une entreprise ?",
+      "reponse": "Un premier message préparé contient une raison précise d'écrire, ce que vous proposez et une question simple. Par choix, il dit aussi où l'adresse a été trouvée et comment demander à ne plus être contacté. Vous le relisez et le corrigez avec vos mots avant l'envoi."
+    },
+    {
+      "question": "Que faire quand une entreprise répond qu'elle refuse ?",
+      "reponse": "Une entreprise qui refuse est notée sur votre liste des refus, avec la date de sa réponse. C'est le choix retenu ici : elle est écartée des listes suivantes. Remerciez-la en une ligne si vous le souhaitez, puis passez à la suivante sans relancer."
+    },
+    {
+      "question": "Pourquoi écrire la raison du choix sur chaque ligne ?",
+      "reponse": "La raison du choix, écrite sur chaque ligne, vous permet de juger la liste en quelques secondes. Une entreprise sans raison claire mérite d'être retirée. Elle donne aussi la première phrase du message, qui parle alors de la situation du destinataire plutôt que de votre catalogue."
+    },
+    {
+      "question": "Combien d'entreprises préparer à la fois ?",
+      "reponse": "Le nombre d'entreprises à préparer dépend du temps dont vous disposez pour relire, envoyer et répondre. Commencez par une petite série que vous pouvez suivre jusqu'au bout. Les réponses reçues montrent quels critères garder ou changer avant de préparer la série suivante."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois entreprises fictives et la raison de leur choix ; le recrutement du Cabinet Orme est en couleur.",
+    "legende": "Données fictives : chaque entreprise a sa raison d'être contactée.",
+    "lignes": [
+      ["Brume", "Second atelier"],
+      ["Saules", "Nouveau bâtiment"],
+      ["Orme", "Recrutement"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Une liste d'entreprises ciblées et un message à relire pour chacune",
+    "resume_court": "Des entreprises choisies pour une raison précise, leur source notée et un brouillon de message que vous relisez.",
+    "ce_que_ca_change": "Vous pouvez chercher de nouveaux clients par petites séries tout au long de l'année, avec pour chaque entreprise une raison claire de lui écrire et un message que vous avez relu avant son départ.",
+    "ligne_des_comptes": "Chiffre d'affaires",
+    "situation_depart": "En février, le carnet de commandes se vide. Vous rouvrez un vieux fichier : des entreprises ont fermé, d'autres ont changé d'activité, et le même message part à toutes. Les quelques réponses reçues restent ensuite sans aucun suivi de votre part.",
+    "moyen": "Vous décrivez votre client idéal. Des entreprises correspondantes sont recherchées, et leur activité, la raison du choix et la source sont notées. Un brouillon est préparé pour l'adresse générale de chacune, puis vous relisez, retenez et envoyez.",
+    "etapes": [
+      "Vous décrivez les entreprises que vous cherchez",
+      "La recherche est réglée avec vous",
+      "Vous retenez la liste et relisez les messages",
+      "Vous envoyez, puis notez chaque réponse"
+    ],
+    "validation_humaine": "Une personne relit et retient la liste, puis envoie chaque message.",
+    "formation_associee": "Votre équipe apprend à cibler une entreprise et à retoucher un message."
+  },
+  "a_verifier_droit": null
+}

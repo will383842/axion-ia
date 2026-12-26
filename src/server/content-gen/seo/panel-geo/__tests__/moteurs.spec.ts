@@ -44,7 +44,8 @@ describe("adaptateur OpenAI (Responses + recherche web)", () => {
     expect(r.nbRecherches).toBe(1);
     expect(r.coutUsd).toBeGreaterThan(0);
     expect(r.coutUsd).toBeLessThanOrEqual(m.coutMaxUsd());
-    expect(JSON.stringify(r)).not.toContain("TEXTE A NE JAMAIS");
+    // G8 : le moteur rend le texte (en mémoire) ; c'est la TÂCHE qui décide de le garder (liste validée).
+    expect(r.texte).toBe("TEXTE A NE JAMAIS STOCKER");
     const [url, init] = f.mock.calls[0] as unknown as [string, RequestInit];
     expect(url).toBe("https://api.openai.com/v1/responses");
     expect((init.headers as Record<string, string>)["authorization"]).toBe("Bearer sk-secret");
@@ -76,6 +77,7 @@ describe("adaptateur Perplexity (Sonar)", () => {
     expect(r.urls).toEqual(["https://example.fr/a", "https://axion-ia.com/x"]);
     expect(r.nbRecherches).toBe(1);
     expect(r.coutUsd).toBeLessThanOrEqual(m.coutMaxUsd());
+    expect(r.texte).toBe("TEXTE A NE JAMAIS STOCKER");
     const [url, init] = f.mock.calls[0] as unknown as [string, RequestInit];
     expect(url).toBe("https://api.perplexity.ai/chat/completions");
     expect((init.headers as Record<string, string>)["authorization"]).toBe("Bearer pplx-secret");
@@ -108,6 +110,7 @@ describe("adaptateur Gemini (ancrage Recherche Google)", () => {
     );
     const m = moteurGemini("g-secret", f as never);
     const r = await m.interroger(Q);
+    expect(r.texte).toBe("TEXTE A NE JAMAIS STOCKER");
     expect(r.urls).toEqual(["https://example.fr/a", "https://axion-ia.com/"]);
     expect(r.nbRecherches).toBe(1);
     expect(r.coutUsd).toBeLessThanOrEqual(m.coutMaxUsd());
@@ -163,6 +166,13 @@ describe("clé absente = moteur indisponible", () => {
 describe("intervalle de Wilson", () => {
   it("échantillon nul : « indisponible », jamais 0", () => {
     expect(tauxCitation(0, 0)).toBe("indisponible");
+  });
+  it("à 95 % comme l'écran l'annonce : valeurs de référence", () => {
+    const t = tauxCitation(3, 10);
+    if (t === "indisponible") throw new Error("attendu un taux");
+    expect(t.bas).toBeCloseTo(0.1078, 4);
+    expect(t.haut).toBeCloseTo(0.6032, 4);
+    expect(tauxCitation(0, 90)).toMatchObject({ bas: 0, haut: expect.closeTo(0.0409, 4) });
   });
   it("taux, bornes cohérentes et n affiché", () => {
     const t = tauxCitation(3, 10);

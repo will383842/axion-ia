@@ -108,7 +108,7 @@ export async function POST(
       plafond: ENVOIS_MAX_PAR_QUESTIONNAIRE,
       message:
         "Ce questionnaire a atteint le nombre maximal de réponses. Gardez cette page ouverte, " +
-        "téléchargez le PDF de vos réponses et transmettez-le à votre interlocuteur Axion IA.",
+        "téléchargez le PDF de vos réponses et transmettez-le à l'équipe Axion-IA.com.",
     });
   }
   // Renvoi identique d'une réponse déjà reçue : succès pour la page (409 « déjà reçu »).

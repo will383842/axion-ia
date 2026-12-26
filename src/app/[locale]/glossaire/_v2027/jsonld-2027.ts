@@ -5,7 +5,7 @@ import { ALL_GLOSSARY_TERMS_EXTENDED, GLOSSARY_UPDATED_ISO } from "@/content/glo
 import { NB_TERMES } from "./contenu-2027";
 
 export const TITRE_HUB_2027 = `Glossaire de l’IA en entreprise : ${NB_TERMES} termes · Axion-IA.com`;
-export const DESCRIPTION_HUB_2027 = `Un mot d’IA vous échappe ? Sa définition simple, un exemple en entreprise et ses limites. ${NB_TERMES} termes, de l’agent IA à l’AI Act, expliqués sans jargon.`;
+export const DESCRIPTION_HUB_2027 = `Un mot d’IA vous échappe ? Sa définition simple, un exemple en entreprise et ses limites. ${NB_TERMES} termes expliqués sans jargon, par famille.`;
 
 /** CollectionPage + DefinedTermSet (les 105 DefinedTerm, mêmes `@id` que l'ancienne page). */
 export function jsonLdHub2027() {
@@ -17,6 +17,7 @@ export function jsonLdHub2027() {
       name: "Glossaire de l’IA en entreprise",
       description: DESCRIPTION_HUB_2027,
       dateModified: GLOSSARY_UPDATED_ISO,
+      speakable: { selectors: ["#hero-heading", "[data-en-bref]"] },
     }),
     {
       "@context": "https://schema.org",

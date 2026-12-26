@@ -1,0 +1,112 @@
+{
+  "id": "IS-11",
+  "requete_principale": "licences de personnes parties",
+  "titre_question": "Comment repérer les licences de personnes parties avec l'IA ?",
+  "meta_description": "Repérer les licences de personnes parties avec l'IA : contrats rapprochés des utilisateurs et des prélèvements. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut vous aider à repérer les licences de personnes parties en rapprochant chaque contrat de son utilisateur et de son prélèvement. Axion-IA.com met en place cette revue avec les TPE et les PME ; le dirigeant décide de garder, remplacer ou résilier.",
+  "definition": "Les licences de personnes parties sont des accès logiciels ou des lignes encore attribués à quelqu'un qui a quitté l'entreprise, et parfois encore prélevés chaque mois.",
+  "intertitres": {
+    "gain": "Choisir ce que vous continuez de payer",
+    "demonstration": "Cinq lignes face à l'équipe actuelle",
+    "situation": "Neuf accès pour six personnes",
+    "moyen": "Du prélèvement à la personne",
+    "conditions": "Quand la liste se trompe",
+    "validation": "Qui décide de résilier ?",
+    "questions": "Vos questions sur les licences à revoir"
+  },
+  "forme": "controle",
+  "role_ia": "L'IA rapproche les factures de vos contrats de la liste des personnes et signale les accès sans utilisateur ou de même usage.",
+  "demonstration": {
+    "entree": [
+      "Équipe actuelle : Alice, Bruno, Chloé. David est parti.",
+      "Logiciel de dessin : trois licences à 30 € HT par mois, attribuées à Alice, Bruno et David.",
+      "Ligne mobile de David : 20 € HT par mois.",
+      "Visio A à 15 € HT, visio B à 12 € HT, par mois, pour toute l'équipe."
+    ],
+    "traitement": [
+      "Utilisateur absent de l'équipe : « sans utilisateur ».",
+      "Deux outils pour le même usage : « à comparer » ; autres lignes : « utilisateur présent »."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : revue des contrats mensuels d'une petite agence",
+      "colonnes": ["Contrat", "Prix mensuel HT", "Attribué à", "Signal"],
+      "lignes": [
+        ["Dessin, deux licences", "60 € HT", "Alice, Bruno", "Utilisateur présent"],
+        ["Dessin, une licence", "30 € HT", "David", "Sans utilisateur"],
+        ["Ligne mobile", "20 € HT", "David", "Sans utilisateur"],
+        ["Visio A", "15 € HT", "Équipe", "À comparer"],
+        ["Visio B", "12 € HT", "Équipe", "À comparer"]
+      ]
+    },
+    "lecture": "La licence et la ligne de David représentent 50 € HT par mois sans utilisateur dans l'équipe. Vérifiez leur usage et les conditions avant de décider."
+  },
+  "prerequis": [
+    "Les factures de vos contrats et les prélèvements bancaires des derniers mois.",
+    "La liste à jour des personnes présentes dans l'entreprise.",
+    "Un accès aux comptes administrateurs des logiciels, quand ils existent."
+  ],
+  "limites": [
+    "Un compte partagé par plusieurs personnes ne dit pas qui s'en sert réellement chaque semaine.",
+    "Une ligne au nom d'une personne partie peut servir à une alarme ou à un standard.",
+    "Un contrat payé avec une carte personnelle reste absent de la revue s'il n'est pas déclaré."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment savoir si un logiciel sert encore à quelqu'un ?",
+      "reponse": "L'usage d'un logiciel se vérifie avec ses dates de dernière connexion, quand l'outil les affiche. Sinon, demandez aux personnes susceptibles de l'utiliser et notez leur réponse. Un accès rarement ouvert peut rester utile, par exemple pour une tâche annuelle : ne concluez pas trop vite."
+    },
+    {
+      "question": "Que faire avant de supprimer le compte d'une personne partie ?",
+      "reponse": "Avant de supprimer un compte, changez son mot de passe, puis listez ce qui en dépend encore : fichiers partagés, réglages automatiques, adresse connue d'un fournisseur. Désignez qui reprend chaque élément. Pour la messagerie et les documents personnels, voyez d'abord avec votre conseil habituel."
+    },
+    {
+      "question": "Que faire d'un contrat avec une durée d'engagement ?",
+      "reponse": "Un contrat engagé sur une durée est noté avec sa date de reconduction et un rappel placé avant celle-ci. Relisez ses conditions pour connaître la marche à suivre. La liste signale la date trouvée sur vos documents, sans interpréter les clauses."
+    },
+    {
+      "question": "Deux outils semblables sont-ils forcément un gaspillage ?",
+      "reponse": "Non, deux outils semblables peuvent répondre à des besoins différents, comme un logiciel imposé par un client. La liste les place côte à côte avec leur prix et leurs utilisateurs. Vous demandez à l'équipe ce que chacun apporte, puis vous gardez l'un, l'autre ou les deux."
+    },
+    {
+      "question": "Comment éviter que de nouveaux accès inutiles s'ajoutent ?",
+      "reponse": "Une courte fiche de demande avant tout nouvel achat limite les accès oubliés. Elle indique l'outil, son prix, la personne qui s'en servira et la date de reconduction. Au départ d'un salarié, reprenez ces fiches pour voir quels accès sont à réattribuer ou fermer."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois lignes d'une revue fictive de contrats ; la licence de David, parti, est en couleur.",
+    "legende": "Données fictives : deux accès n'ont plus d'utilisateur.",
+    "lignes": [
+      ["Dessin David", "30 € HT"],
+      ["Mobile David", "20 € HT"],
+      ["Visio A", "15 € HT"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "ligne_des_comptes": "Contrats et locations de logiciels et de lignes",
+    "tache": "Rapprocher chaque contrat, licence et ligne de la personne qui s'en sert.",
+    "titre": "Les contrats rapprochés des personnes qui s'en servent",
+    "resume_court": "Chaque contrat, licence et ligne est rapproché de son utilisateur et du prélèvement, puis vous choisissez quoi garder.",
+    "ce_que_ca_change": "Vous voyez quels accès n'ont plus d'utilisateur connu et quels outils se ressemblent. Chaque décision part d'une ligne avec son prix.",
+    "situation_depart": "En relisant ses dépenses de logiciels et de téléphonie avec son comptable, la gérante d'une agence compte neuf licences d'un logiciel pour six salariés. Une ligne de téléphone sonne dans un tiroir ; personne ne sait qui l'a commandée.",
+    "moyen": "Les prélèvements et les factures sont réunis, puis chaque ligne reçoit le nom de son utilisateur. Les accès sans nom actuel et les outils de même usage sont signalés, avec la date de reconduction quand elle est connue.",
+    "etapes": [
+      "La comptabilité rassemble factures et prélèvements",
+      "Les contrats sont rapprochés des personnes",
+      "Le dirigeant choisit ce qu'il garde",
+      "Chaque nouvel achat passe par une fiche"
+    ],
+    "validation_humaine": "Le dirigeant décide de résilier, remplacer ou garder chaque contrat de la liste.",
+    "formation_associee": "Votre équipe apprend à lire ses contrats ligne par ligne."
+  },
+  "a_verifier_droit": null
+}

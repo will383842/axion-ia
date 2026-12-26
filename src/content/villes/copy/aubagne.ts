@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const AUBAGNE_COPY: VilleCopy = {
   pitchFr:
-    "Aubagne (13), patrie de Marcel Pagnol et capitale du santon d'argile, prolonge sa tradition céramique et tuilière par un tissu dense de TPE et PME : artisanat d'art, agroalimentaire, commerce de proximité et logistique de l'est marseillais. La ville accueille aussi le commandement de la Légion étrangère. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité ces TPE puis les PME, plus rarement les ETI, pour intégrer une IA concrète et rentable sans jargon ni dépendance technique.",
+    "Aubagne (13), patrie de Marcel Pagnol et capitale du santon d'argile, prolonge sa tradition céramique et tuilière par un tissu dense de TPE et PME : artisanat d'art, agroalimentaire, commerce de proximité et logistique de l'est marseillais. La ville accueille aussi le commandement de la Légion étrangère. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité ces TPE puis les PME, pour intégrer une IA concrète et rentable sans jargon ni dépendance technique.",
   pitchEn:
-    "Aubagne (13), patrie de Marcel Pagnol et capitale du santon d'argile, prolonge sa tradition céramique et tuilière par un tissu dense de TPE et PME : artisanat d'art, agroalimentaire, commerce de proximité et logistique de l'est marseillais. La ville accueille aussi le commandement de la Légion étrangère. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité ces TPE puis les PME, plus rarement les ETI, pour intégrer une IA concrète et rentable sans jargon ni dépendance technique.",
+    "Aubagne (13), patrie de Marcel Pagnol et capitale du santon d'argile, prolonge sa tradition céramique et tuilière par un tissu dense de TPE et PME : artisanat d'art, agroalimentaire, commerce de proximité et logistique de l'est marseillais. La ville accueille aussi le commandement de la Légion étrangère. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité ces TPE puis les PME, pour intégrer une IA concrète et rentable sans jargon ni dépendance technique.",
   directAnswerFr:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Aubagne (13) auprès des TPE et PME : santonniers et céramistes, agroalimentaire, commerces de proximité, artisans BTP et logistique de l'est marseillais. Nous diagnostiquons les tâches automatisables, déployons des outils IA fiables et formons vos équipes, sans dépendance technique. Les ETI sont accompagnées en complément.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Aubagne (13) auprès des TPE et PME : santonniers et céramistes, agroalimentaire, commerces de proximité, artisans BTP et logistique de l'est marseillais. Nous diagnostiquons les tâches automatisables, déployons des outils IA fiables et formons vos équipes, sans dépendance technique.",
   directAnswerEn:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Aubagne (13) auprès des TPE et PME : santonniers et céramistes, agroalimentaire, commerces de proximité, artisans BTP et logistique de l'est marseillais. Nous diagnostiquons les tâches automatisables, déployons des outils IA fiables et formons vos équipes, sans dépendance technique. Les ETI sont accompagnées en complément.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Aubagne (13) auprès des TPE et PME : santonniers et céramistes, agroalimentaire, commerces de proximité, artisans BTP et logistique de l'est marseillais. Nous diagnostiquons les tâches automatisables, déployons des outils IA fiables et formons vos équipes, sans dépendance technique.",
   seoHook: "santons, céramique & agroalimentaire",
   ecosystemFr:
     "Aubagne, dans la vallée de l'Huveaune entre Marseille et la Sainte-Baume, conjugue artisanat d'art (santons, céramique, tuilerie historique), agroalimentaire, commerce de détail et activités logistiques de l'est marseillais. Les zones d'activité Napollon et des Paluds concentrent des TPE et PME industrielles et de services. La présence du commandement de la Légion étrangère et un tourisme culturel autour de Marcel Pagnol nourrissent un écosystème local diversifié, propice à une IA appliquée aux métiers réels.",
@@ -246,7 +246,7 @@ export const AUBAGNE_COPY: VilleCopy = {
     },
     {
       q: "Faut-il être une grande entreprise pour travailler avec Axion-IA.com ?",
-      a: "Non. Nous priorisons les TPE puis les PME d'Aubagne ; les ETI sont accompagnées en complément. Chaque mission est calibrée selon votre taille, votre budget et vos cas d'usage réels.",
+      a: "Non. Nous priorisons les TPE puis les PME d'Aubagne. Chaque mission est calibrée selon votre taille, votre budget et vos cas d'usage réels.",
     },
     {
       q: "Comment se déroule une mission à Aubagne ?",

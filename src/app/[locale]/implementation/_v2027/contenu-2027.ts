@@ -19,7 +19,7 @@ export const CHEMIN_FONCTION = "/implementation/par-fonction";
 /* ───────────────────────────── Hub ───────────────────────────── */
 
 export const HUB = {
-  title: "Mise en place de l’IA dans votre entreprise · Axion-IA.com",
+  title: "Automatisation et mise en place de l’IA · Axion-IA.com",
   description:
     "Mise en place de l’IA dans votre entreprise : service client, ventes, administratif, RH. L’IA est reliée à vos outils, vous validez. Sur devis écrit.",
   nomFil: "Mise en place de l’IA",
@@ -28,7 +28,7 @@ export const HUB = {
     accent: "plus",
     apres: ".",
   },
-  appui: "Reliée à vos outils.",
+  appui: "Vos tâches automatisées, l’IA reliée à vos outils.",
   enBref:
     "La mise en place de l’IA par Axion-IA.com relie l’IA à vos outils : service client, ventes, administratif, RH. Pour les entreprises, associations et collectivités, partout en France, sur devis écrit.",
   chemin: [
@@ -443,7 +443,8 @@ export const FONCTIONS: ReadonlyArray<FonctionV2027> = [
     teinte: "t3",
     icone: "t-megaphone",
     title: "Automatiser votre marketing avec l’IA · Axion-IA.com",
-    benefice: "Publications, newsletter, visuels : l’IA prépare, vous relisez avant l’envoi.",
+    benefice:
+      "Publications, newsletter, articles, visuels : l’IA prépare votre marketing, vous relisez avant l’envoi.",
     h1: { avant: "Marketing et IA : la même équipe publie ", accent: "plus souvent", apres: "." },
     appui: "Des publications prêtes à relire.",
     enBref:
@@ -557,7 +558,7 @@ export const FONCTIONS: ReadonlyArray<FonctionV2027> = [
       {
         titre: "Lecture des factures fournisseurs",
         texte: "L’IA lit chaque facture et saisit les données dans votre outil. Vous validez.",
-        public: "Toutes tailles",
+        public: "TPE, PME",
         icone: "t-bill",
       },
       {
@@ -581,7 +582,7 @@ export const FONCTIONS: ReadonlyArray<FonctionV2027> = [
       {
         titre: "Rapprochement bancaire",
         texte: "L’IA propose les rapprochements ; vous traitez seulement les cas douteux.",
-        public: "Comptabilité, toutes tailles",
+        public: "Comptabilité des TPE et des PME",
         icone: "t-chart",
       },
       {
@@ -634,7 +635,7 @@ export const FONCTIONS: ReadonlyArray<FonctionV2027> = [
     carte: "Recruter, accueillir, former",
     teinte: "t2",
     icone: "t-people",
-    title: "Automatiser les RH avec l’IA · Axion-IA.com",
+    title: "Automatiser vos tâches RH avec l’IA · Axion-IA.com",
     benefice:
       "Candidatures classées, réponses préparées, arrivées organisées : l’IA allège vos ressources humaines.",
     h1: { avant: "RH et IA : la même équipe accueille ", accent: "mieux", apres: "." },
@@ -680,7 +681,7 @@ export const FONCTIONS: ReadonlyArray<FonctionV2027> = [
         titre: "Accueil d’un nouveau salarié",
         texte:
           "Une série de messages et de rappels accompagne chaque arrivée, les premiers jours puis les premières semaines.",
-        public: "Toutes tailles",
+        public: "TPE, PME",
         icone: "t-flag",
       },
       {
@@ -752,7 +753,7 @@ export const FONCTIONS: ReadonlyArray<FonctionV2027> = [
         titre: "Tableau de bord à jour",
         texte:
           "Chaque matin, vos chiffres clés et vos alertes sont réunis au même endroit, tirés de vos outils.",
-        public: "Toutes tailles",
+        public: "TPE, PME",
         icone: "t-chart",
       },
       {
@@ -765,7 +766,7 @@ export const FONCTIONS: ReadonlyArray<FonctionV2027> = [
         titre: "Clients à risque",
         texte:
           "Vous êtes alerté quand un client montre des signes de départ, pour le rappeler à temps.",
-        public: "Abonnements, services récurrents",
+        public: "Services récurrents",
         icone: "t-bell",
       },
       {
@@ -954,7 +955,7 @@ export const FONCTIONS: ReadonlyArray<FonctionV2027> = [
         titre: "Assistant interne",
         texte:
           "RH, informatique, paie, procédures : vos équipes obtiennent une réponse tirée de vos documents.",
-        public: "Toutes tailles",
+        public: "TPE, PME",
         icone: "t-chat",
       },
       {
@@ -974,7 +975,7 @@ export const FONCTIONS: ReadonlyArray<FonctionV2027> = [
       {
         titre: "Recherche dans vos documents",
         texte: "Vos équipes retrouvent vite l’information cherchée dans Drive ou SharePoint.",
-        public: "Toutes tailles",
+        public: "TPE, PME",
         icone: "t-search",
       },
       {
@@ -1035,6 +1036,12 @@ export function descriptionFonction(f: FonctionV2027): string {
 
 /** Fin de la 4e réponse de chaque fonction (maquette) : renvoie vers la demande de devis. */
 export const PHRASE_AUTRE_TACHE = "Autre tâche ? Décrivez-la dans une demande de devis.";
+/** Offres liées, au pied des fiches « fonction » et « brique » (audit GEO et SEO du 25/12/2026). */
+export const LIENS_OFFRES = [
+  { href: "/fr/journee-ia", libelle: "La Journée IA" },
+  { href: "/fr/audit", libelle: "Audit IA" },
+  { href: "/fr/formations", libelle: "Formations IA" },
+] as const;
 export const LIEN_DEVIS = { libelle: "demande de devis", href: "/fr/demande-devis" } as const;
 
 /** Questions d'une fonction : la dernière se termine par la phrase « Autre tâche ? » (une seule fois). */

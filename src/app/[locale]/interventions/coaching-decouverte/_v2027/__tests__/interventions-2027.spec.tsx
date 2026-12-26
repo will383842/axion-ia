@@ -12,7 +12,10 @@ import {
   sansCommentaires,
   trouverInterdits,
 } from "../../../../../../../tests/unit/refonte/outils/garde-valeurs";
-import { lienResolu } from "../../../../../../../tests/unit/refonte/outils/liens";
+import {
+  lienResolu,
+  sourcesDeRedirection,
+} from "../../../../../../../tests/unit/refonte/outils/liens";
 import { CorpsDirigeants2027 } from "../../../dirigeants/_v2027/Corps";
 import { CONFIG_DIRIGEANTS } from "../../../dirigeants/_v2027/contenu-2027";
 import { CorpsVision2027 } from "../../../dirigeant-vision-strategique/_v2027/Corps";
@@ -45,9 +48,9 @@ const COACHINGS = [
 ];
 const TOUTES = COACHINGS.map((c) => ({ nom: c.config.slug, html: c.html }));
 
-describe("interrupteur : tout reste éteint, page.tsx importe _v2027 à la demande", () => {
-  it("clé « interventions » à « ancienne », « interventions-demande » à « nouvelle » (allumée, lot 2)", () => {
-    expect(REFONTE.pages.interventions).toBe("ancienne");
+describe("interrupteur : pages allumées, page.tsx importe _v2027 à la demande", () => {
+  it("clés « interventions » (lot 6) et « interventions-demande » (lot 2) à « nouvelle »", () => {
+    expect(REFONTE.pages.interventions).toBe("nouvelle");
     expect(REFONTE.pages["interventions-demande"]).toBe("nouvelle");
   });
   it.each([
@@ -100,12 +103,43 @@ describe.each(TOUTES)("page $nom", ({ html }) => {
   });
 });
 
+describe("retouches d'écran du lot 6", () => {
+  it.each(COACHINGS)(
+    "$config.slug : « Une personne, ou toute l'équipe ? » sans point médian en fin de ligne",
+    ({ html }) => {
+      const bloc = html.match(/<section[^>]*id="comparer"[\s\S]*?<\/section>/)?.[0] ?? "";
+      expect(bloc).toContain('href="/fr/journee-ia"');
+      expect(bloc).toContain('href="/fr/formations"');
+      // Le lien occupe sa propre ligne : un « · » juste avant lui resterait seul en fin de ligne.
+      expect(bloc).not.toMatch(/·\s*(?:<|$)/);
+    },
+  );
+
+  it("pastille des dirigeants : au moins 12 px avant le bord de l'écran au téléphone", () => {
+    const css = readFileSync(
+      resolve(RACINE, "public/refonte/pages/interventions-dirigeants.css"),
+      "utf8",
+    );
+    const socle = readFileSync(resolve(RACINE, "public/refonte/socle-2027.css"), "utf8");
+    // Première règle = téléphone ; la règle de l'ordinateur vient après, dans la media query.
+    const regle = css.match(/\.p27 \.di-pastille \{([^}]*)\}/)?.[1] ?? "";
+    const px = (nom: string) =>
+      Number(regle.match(new RegExp(`(?:^|\\s)${nom}:\\s*(-?\\d+)px`))?.[1]);
+    const angle = (Number(regle.match(/rotate\((\d+)deg\)/)?.[1]) * Math.PI) / 180;
+    const gouttiere = Number(socle.match(/--gutter:\s*(\d+)px/)?.[1]);
+    const debord = (px("width") * (Math.cos(angle) + Math.sin(angle) - 1)) / 2;
+    expect(gouttiere + px("right") - debord).toBeGreaterThanOrEqual(12);
+  });
+});
+
 describe("pages de coaching", () => {
   it.each(COACHINGS)("$config.slug : WebPage sans Service (V2-08), boutons", ({ config, html }) => {
     expect(html).not.toContain('"@type":"Service"');
     expect(html).toContain('"@type":"WebPage"');
     expect(html).toContain(config.appui);
-    expect(html).toContain('href="/fr/appel?depuis=' + config.depuis + '"');
+    expect(html).toContain('href="/fr/appel"');
+    expect(html).not.toMatch(/\/appel\?depuis=/);
+    expect(html).toContain("plausible-event-depuis=" + config.depuis + '"');
     expect(html).toContain(`href="/fr/interventions/demande?objet=${config.objet}"`);
     expect(html).toContain("Demander cette journée");
     expect(html).toContain("/refonte/pages/");
@@ -135,10 +169,11 @@ describe("pages de coaching", () => {
     expect(titreDe(d).length).toBeLessThanOrEqual(60);
   });
 
-  it("la redirection des trois doublons est PROPOSÉE, jamais activée dans next.config.ts", () => {
-    const cfg = readFileSync(resolve(RACINE, "next.config.ts"), "utf8");
+  it("la redirection des trois doublons est PROPOSÉE, jamais activée dans les redirections", () => {
+    const sources = sourcesDeRedirection();
     for (const d of ["individuel", "dirigeants", "dirigeant-vision-strategique"]) {
-      expect(cfg).not.toMatch(new RegExp(`source:\\s*["'\`](?:/fr)?/interventions/${d}["'\`]`));
+      const motif = new RegExp(`^(?:/fr|/:locale(?:\\(fr\\|en\\))?)?/interventions/${d}$`);
+      expect(sources.filter((s) => motif.test(s))).toEqual([]);
     }
     const doc = readFileSync(resolve(RACINE, "docs/refonte/PROPOSITION-REDIRECTION.md"), "utf8");
     expect(doc).toContain("/fr/un-a-un");

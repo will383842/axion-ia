@@ -194,7 +194,7 @@ export const MODELES_REPONSE_FORMATEUR: readonly ModeleReponseFormateur[] = [
       "",
       "Nous ne donnons pas suite pour le moment : nos besoins actuels ne correspondent pas à votre profil.",
       "",
-      "Si vous préférez que nous effacions vos données, répondez simplement à ce message : Williams Jullin, responsable d'Axion-IA, traite votre demande. Nous rendons alors votre fiche anonyme et ne gardons que ce que la loi nous impose de conserver.",
+      "Si vous préférez que nous effacions vos données, répondez simplement à ce message : Williams Jullin, responsable d'Axion-IA.com, traite votre demande. Nous rendons alors votre fiche anonyme et ne gardons que ce que la loi nous impose de conserver.",
     ].join("\n"),
   },
   {

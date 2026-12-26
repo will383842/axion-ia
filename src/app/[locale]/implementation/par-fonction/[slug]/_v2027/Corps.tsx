@@ -18,6 +18,7 @@ import {
   FONCTIONS,
   HUB,
   LIEN_DEVIS,
+  LIENS_OFFRES,
   PHRASE_AUTRE_TACHE,
   faqFonction,
   fonctionParSlug,
@@ -118,7 +119,7 @@ export function CorpsFonctionImp2027({ slug }: { slug: string }) {
                 id="t-inst"
                 texte={{ avant: "Ce que l’IA ", accent: "prépare", apres: ` ${f.contexte}` }}
               />
-              <p className="imp-lead">L’IA prépare, vous validez.</p>
+              <p className="imp-lead">Vous validez ce que l’IA prépare.</p>
               <p className="fn-coches">
                 {f.coches.map((c) => (
                   <i key={c}>{c}</i>
@@ -197,7 +198,7 @@ export function CorpsFonctionImp2027({ slug }: { slug: string }) {
           }))}
           tous={{ href: `/fr${CHEMIN_FONCTION}`, nom: "Toutes les fonctions" }}
         />
-        <FinImp titre={f.fin} depuis={`mise-en-place-${f.slug}-fin`} />
+        <FinImp titre={f.fin} depuis={`mise-en-place-${f.slug}-fin`} liens={LIENS_OFFRES} />
       </div>
     </CadrePage2027>
   );

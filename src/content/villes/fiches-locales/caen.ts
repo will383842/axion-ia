@@ -168,7 +168,7 @@ export const FICHE_CAEN: FicheLocale = {
     },
     {
       q: "La journée a-t-elle lieu à Colombelles ou à Mouen ?",
-      a: "Oui : Caen la Mer compte 48 communes, d’Authie à Thaon, et nous les couvrons toutes. Nous ne possédons aucune adresse normande : l’équipe vient dans vos murs. Un échange gratuit de 45 minutes fixe le lieu et la date, avant toute décision de réserver.",
+      a: "Oui : Caen la Mer compte 48 communes, d’Authie à Thaon, et nous les couvrons toutes. Nous ne possédons aucune adresse normande : l’équipe vient dans vos murs. Un échange gratuit fixe le lieu et la date, avant toute décision de réserver.",
     },
     {
       q: "Que faut-il savoir des repères publics caennais ?",

@@ -6,12 +6,16 @@
  * Sème ses propres lignes (SIREN fictifs, préfixe de motif `test-appel-reception`) et les supprime. Sans `DATABASE_URL`
  * d'une base jetable, il se SAUTE. Aucun e-mail, aucune file : `poserGarde`, `regimeDemande` et le garde de
  * `creerPresentation` seulement.
+ *
+ * L'horloge (`Date` seule) est arrêtée à l'heure de réception : `poserGarde` calcule l'heure limite depuis la réception
+ * mais juge une offre « ouverte » à l'heure courante. En production les deux coïncident ; avec une réception datée en dur
+ * et l'horloge réelle, toute offre posée ici serait déjà échue et ne retiendrait plus personne.
  */
 // @vitest-environment node
 
 import { randomUUID } from "node:crypto";
 
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 const url = process.env["DATABASE_URL"];
 const jetable = (() => {
@@ -55,6 +59,8 @@ describe.skipIf(!jetable)("réception appel_v4 sur Postgres réel", () => {
   // Un SIREN fictif NEUF par test (jamais partagé : une ligne semée par un test ne peut pas gêner le suivant).
   const tousSirens: string[] = [];
   let compteurSiren = 0;
+  // Lue AVANT d'arrêter l'horloge : deux passages du fichier ne tirent pas les mêmes numéros.
+  const graineSiren = String(Date.now() % 10000).padStart(4, "0");
   const luhn = (v: string) => {
     let somme = 0;
     for (let i = 0; i < v.length; i++) {
@@ -73,9 +79,7 @@ describe.skipIf(!jetable)("réception appel_v4 sur Postgres réel", () => {
     throw new Error("clé introuvable");
   };
   const frais = () => {
-    const n = avecCle(
-      `8${String(Date.now() % 10000).padStart(4, "0")}${String(++compteurSiren).padStart(3, "0")}`,
-    );
+    const n = avecCle(`8${graineSiren}${String(++compteurSiren).padStart(3, "0")}`);
     tousSirens.push(n);
     return n;
   };
@@ -199,6 +203,8 @@ describe.skipIf(!jetable)("réception appel_v4 sur Postgres réel", () => {
   });
 
   beforeEach(async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(RECUE);
     [S1, S2, S3, S4, S5, S6, S7, S8] = [
       frais(),
       frais(),
@@ -212,6 +218,7 @@ describe.skipIf(!jetable)("réception appel_v4 sur Postgres réel", () => {
     await interrupteur(true);
     alerteRegistre.mockClear();
   });
+  afterEach(() => vi.useRealTimers());
 
   afterAll(async () => {
     if (!prisma) return;

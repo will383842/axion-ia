@@ -11,7 +11,7 @@ import type { PrismaClient } from "../../../../prisma/generated/client";
 
 const LOT_MAX = 20_000;
 
-type BaseNoms = Pick<
+export type BaseNoms = Pick<
   PrismaClient,
   "trainer" | "jobApplication" | "client" | "trainee" | "clientContact" | "adminUser"
 >;

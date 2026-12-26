@@ -1,0 +1,108 @@
+{
+  "id": "SP-33",
+  "requete_principale": "coût d'une ligne de transport",
+  "titre_question": "Comment chiffrer le coût d'une ligne de transport avec l'IA ?",
+  "meta_description": "Chiffrer le coût d'une ligne de transport avec l'IA : kilomètres, attente et retour à vide face au prix envisagé. Exemple fictif et limites.",
+  "reponse_directe": "L'IA peut aider à chiffrer le coût d'une ligne de transport à partir des kilomètres, du temps de conduite, de l'attente et du retour à vide. Axion-IA.com met en place ce calcul avec les TPE et les PME ; vous choisissez le prix proposé.",
+  "definition": "Le coût d'une ligne de transport réunit les dépenses liées à un trajet régulier, notamment les kilomètres parcourus, le temps passé, l'attente et le retour à vide.",
+  "intertitres": {
+    "gain": "Voir le retour à vide dans le prix",
+    "demonstration": "Trois trajets face au prix envisagé",
+    "situation": "Le tarif recopié de l'an dernier",
+    "moyen": "Des relevés au calcul par trajet",
+    "conditions": "Les dépenses que le calcul oublie",
+    "validation": "Qui fixe le prix proposé ?",
+    "questions": "Vos questions sur le prix des trajets"
+  },
+  "forme": "chiffres",
+  "role_ia": "L'IA rassemble les kilomètres et les heures de chaque trajet, applique vos coûts et signale les prix envisagés sous le coût.",
+  "demonstration": {
+    "entree": [
+      "Coûts retenus : 0,90 € HT par kilomètre, 30 € HT par heure de conducteur. Le retour à vide représente la moitié des kilomètres de chaque trajet.",
+      "Trajet A : 400 km, 6 h de conduite, 1 h d'attente, prix envisagé 620 € HT.",
+      "Trajet B : 300 km, 4 h de conduite, 3 h d'attente, prix envisagé 450 € HT.",
+      "Trajet C : 500 km, 7 h de conduite, 1 h d'attente, prix envisagé 760 € HT."
+    ],
+    "traitement": [
+      "Coût = kilomètres × 0,90 € + heures de conduite et d'attente × 30 €.",
+      "Écart = prix envisagé − coût."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : coût et prix envisagé de trois trajets réguliers",
+      "colonnes": ["Trajet", "Coût HT", "Prix envisagé HT", "Écart HT", "État"],
+      "lignes": [
+        ["A", "570 €", "620 €", "50 €", "Au-dessus du coût"],
+        ["B", "480 €", "450 €", "−30 €", "Sous le coût"],
+        ["C", "690 €", "760 €", "70 €", "Au-dessus du coût"]
+      ]
+    },
+    "lecture": "Le trajet B passe sous son coût : ses trois heures d'attente pèsent 90 € HT. Vous pouvez revoir le prix ou discuter l'attente avec le client avant de répondre."
+  },
+  "prerequis": [
+    "Un coût par kilomètre établi avec vos propres dépenses.",
+    "Un coût horaire du conducteur convenu avec votre comptable.",
+    "Des relevés récents de trajets et d'attente par client."
+  ],
+  "limites": [
+    "Péages, frais de structure ou entretien absents des coûts saisis donnent un résultat trop favorable.",
+    "Une attente estimée au hasard fausse le calcul autant qu'un ancien prix du carburant."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment estimer l'attente chez un nouveau client ?",
+      "reponse": "L'attente au déchargement chez un nouveau client s'estime avec une hypothèse prudente, clairement marquée comme telle dans le calcul. Appuyez-vous sur un site comparable ou sur ce que le client annonce. Après les premiers passages, remplacez l'estimation par vos relevés et regardez si le prix tient encore."
+    },
+    {
+      "question": "Faut-il abandonner une ligne sous son coût ?",
+      "reponse": "Une ligne de transport sous son coût ne s'abandonne pas forcément, mais elle mérite une décision. Elle peut remplir un retour ou accompagner un contrat plus large, ce que le calcul isolé ne montre pas. Comparez alors le prix, les trajets liés et les autres demandes possibles."
+    },
+    {
+      "question": "Comment tenir compte d'une hausse du carburant ?",
+      "reponse": "Une hausse du carburant se répercute en mettant à jour le coût par kilomètre, à la fréquence que vous choisissez. Les lignes concernées sont alors recalculées. Celles qui passent sous leur coût ressortent, et vous décidez lesquelles discuter avec le client."
+    },
+    {
+      "question": "Un retour chargé change-t-il le calcul ?",
+      "reponse": "Un retour chargé change le calcul, car ses recettes et ses dépenses s'ajoutent à celles de l'aller. Saisissez les deux sens ensemble, avec les kilomètres de liaison entre les deux chargements. Si le retour n'est pas régulier d'une fois sur l'autre, gardez aussi la version à vide."
+    },
+    {
+      "question": "Peut-on reprendre les trajets depuis le logiciel d'exploitation ?",
+      "reponse": "Les trajets du logiciel d'exploitation peuvent être repris quand il permet un export ou une connexion, ce qui se vérifie au départ. Les kilomètres prévus sont souvent disponibles ; l'attente réelle l'est moins. Prévoyez que le conducteur ou l'exploitant la note après chaque passage."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Écarts fictifs entre prix et coût de trois trajets ; le trajet B, négatif, est mis en couleur.",
+    "legende": "Données fictives : le trajet B passe sous son coût.",
+    "lignes": [
+      ["Trajet A", "50 € HT"],
+      ["Trajet B", "−30 € HT"],
+      ["Trajet C", "70 € HT"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Le prix d'un transport préparé à partir de son coût réel",
+    "resume_court": "Kilomètres, attente, retour à vide et carburant sont réunis pour montrer l'écart avec le prix envisagé avant de le proposer.",
+    "ce_que_ca_change": "Vous voyez quels trajets passent sous leur coût avant de répondre. La discussion avec le client porte sur un point précis, comme l'attente ou le retour.",
+    "ligne_des_comptes": "Chiffre d'affaires et marge",
+    "situation_depart": "Un client demande un prix pour une navette hebdomadaire. Le commercial reprend un tarif de l'an dernier, sans vérifier si le camion revient à vide, combien de temps il attend au déchargement ni à quel prix il fait le plein.",
+    "moyen": "Vos coûts par kilomètre et par heure sont appliqués à chaque trajet, retour et attente compris. Le résultat est placé face au prix envisagé, et les trajets sous leur coût sont signalés avant votre réponse.",
+    "etapes": [
+      "Vous donnez vos coûts par kilomètre et par heure",
+      "Le calcul par trajet est réglé ensemble",
+      "Le commercial saisit le trajet et l'attente",
+      "Vous fixez le prix ou décidez de renégocier"
+    ],
+    "validation_humaine": "Vous choisissez chaque prix proposé et les lignes à renégocier avec le client.",
+    "formation_associee": "La formation apprend à chiffrer un prix d'après son coût réel."
+  },
+  "a_verifier_droit": null
+}

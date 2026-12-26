@@ -890,7 +890,7 @@ export function buildDemoData(): DemoData {
       dateVeille: new Date("2026-02-14T00:00:00.000Z"),
       impact:
         "Opportunité de renforcer notre catalogue sur les usages RH et marketing IA. " +
-        "Cibler les ETI pour des formations sur-mesure multi-sites.",
+        "Cibler les PME pour des formations sur-mesure multi-sites.",
       actionDecidee:
         "[DEMO] Création d'une offre spécialisée « IA & RH » et « IA & Marketing » planifiée " +
         "pour Q3 2026. Portée au catalogue officiel après validation Formation Engine.",

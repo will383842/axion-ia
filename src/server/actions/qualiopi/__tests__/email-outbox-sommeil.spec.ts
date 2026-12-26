@@ -13,6 +13,10 @@ vi.mock("@sentry/nextjs", () => ({ captureException: vi.fn() }));
 vi.mock("@/server/qualiopi/documents/signature/lien-precedent", () => ({
   ligneDuLien: vi.fn().mockResolvedValue(null),
 }));
+// B3-S1 : la garde d'accès aux échanges lit la session (rôle habilité ici).
+vi.mock("@/auth", () => ({
+  auth: async () => ({ user: { id: "u-1", role: "super_admin" } }),
+}));
 vi.mock("@/server/actions/qualiopi/_guards", () => ({
   requireAdminWrite: async () => ({ userId: "u-1", role: "super_admin" }),
   logQualiopiActivity: (...a: unknown[]) => h.log(...a),
@@ -94,8 +98,10 @@ describe("approuverEmailAction — e-mail en sommeil", () => {
       expect.objectContaining({ where: expect.objectContaining({ statut: "a_valider" }) }),
     );
     expect(h.enqueue).toHaveBeenCalledTimes(1);
-    expect(h.enqueue.mock.calls[0]?.[3] ?? h.enqueue.mock.calls[0]).toBeDefined();
-    expect(JSON.stringify(h.enqueue.mock.calls[0])).toContain('"bypassValidation":true');
+    // 5ᵉ argument (après gabarit, adresse, langue, charge) : les options d'envoi, avec le contournement de la validation.
+    expect(h.enqueue.mock.calls[0]?.[4]).toEqual(
+      expect.objectContaining({ bypassValidation: true }),
+    );
   });
 
   it("autre gabarit, drapeau éteint : chemin inchangé", async () => {

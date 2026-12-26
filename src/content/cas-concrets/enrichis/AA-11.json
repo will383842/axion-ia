@@ -1,7 +1,7 @@
 {
   "id": "AA-11",
   "requete_principale": "prestations jamais facturées",
-  "titre_question": "Retrouver les prestations jamais facturées avec l'IA ?",
+  "titre_question": "L'IA peut-elle retrouver les prestations jamais facturées ?",
   "meta_description": "Retrouvez vos prestations jamais facturées avec l'IA : travaux et heures notés, comparés aux factures chaque semaine. Exemple sur données fictives.",
   "reponse_directe": "L'IA peut repérer des prestations jamais facturées en comparant, chaque semaine, les travaux, livraisons et heures notés avec les factures émises. Axion-IA.com met en place ce rapprochement avec les TPE et les PME ; votre responsable de facturation décide, ligne par ligne.",
   "definition": "Une prestation jamais facturée est un travail, une livraison ou des heures réellement fournis à un client, qui ne figurent sur aucune facture de l'entreprise.",
@@ -21,7 +21,7 @@
       "Semaine du 3 au 7 juin, noté : Morel, 3 h ; Petit, 2 h et une pompe.",
       "Noté aussi : Roux, 4 h ; Blanc, 1 h.",
       "Factures émises : Morel, 3 h ; Petit, 2 h ; Roux, 2 h ; Blanc, aucune.",
-      "Tarifs : 55 € l'heure ; pompe, 180 €."
+      "Tarifs hors taxes : 55 € l'heure ; pompe, 180 €."
     ],
     "traitement": [
       "Comparer, client par client, ce qui est noté et ce qui est facturé.",
@@ -37,7 +37,7 @@
         ["Blanc", "1 h", "Rien", "1 h", "55 €"]
       ]
     },
-    "lecture": "Les trois écarts de la semaine représentent 345 € à examiner. Certains gestes peuvent être offerts par choix : vous décidez pour chaque ligne, avant toute facture envoyée au client."
+    "lecture": "Les trois écarts de la semaine représentent 345 € à examiner. Certains gestes peuvent être accordés sans frais par choix : vous décidez pour chaque ligne, avant toute facture envoyée au client."
   },
   "prerequis": [
     "Les heures, travaux et livraisons notés quelque part, même simplement.",
@@ -47,29 +47,29 @@
   ],
   "limites": [
     "Un travail que personne n'a noté reste invisible : le rapprochement ne le retrouvera pas.",
-    "Un forfait qui couvre des heures supplémentaires peut apparaître comme un écart alors qu'il est normal.",
+    "Un forfait qui couvre déjà quelques heures en plus peut apparaître comme un écart alors qu'il est normal.",
     "Une facture prévue en fin de mois sera listée trop tôt si cette habitude n'est pas signalée."
   ],
   "questions_longues": [
     {
       "question": "Faut-il facturer tout ce qui apparaît dans la liste ?",
-      "reponse": "Non, la liste signale des écarts, elle ne décide rien. Vous gardez les gestes offerts par choix, les travaux couverts par un forfait et les reprises à votre charge. Notez le motif à côté de la ligne, pour que la question ne revienne pas la semaine suivante."
+      "reponse": "Non, la liste des prestations non facturées signale des écarts, elle ne décide rien. Vous gardez les gestes accordés sans frais par choix, les travaux couverts par un forfait et les reprises à votre charge. Notez le motif à côté de la ligne, pour que la question ne revienne pas la semaine suivante."
     },
     {
       "question": "Que faire si les heures ne sont pas saisies ?",
-      "reponse": "Commencez par la saisie, car le rapprochement ne porte que sur ce qui est noté. Choisissez un geste court pour le terrain : un message, un bon ou une ligne dans un tableau. Une fois cette habitude prise, la comparaison avec les factures devient possible."
+      "reponse": "Commencez par la saisie des heures, car le rapprochement ne porte que sur ce qui est noté. Choisissez un geste court pour le terrain : un message, un bon ou une ligne dans un tableau. Une fois cette habitude prise, la comparaison avec les factures devient possible."
     },
     {
       "question": "Mes salariés vont-ils se sentir surveillés ?",
-      "reponse": "Cela dépend beaucoup de la façon dont vous présentez la démarche. L'objet est le circuit entre le terrain et le bureau, pas le travail de chacun. Expliquez ce qui est comparé, qui lit la liste et à quoi elle sert, avant le premier rapprochement."
+      "reponse": "Vos salariés peuvent se sentir surveillés si la comparaison entre travail noté et factures ne leur est pas expliquée. L'objet est le circuit entre le terrain et le bureau, pas le travail de chacun. Dites ce qui est comparé, qui lit la liste et à quoi elle sert, avant le premier rapprochement."
     },
     {
       "question": "Peut-on comparer des bons d'intervention sur papier ?",
-      "reponse": "Oui, des bons papier peuvent servir s'ils sont lisibles et photographiés ou scannés. L'écriture difficile ou les abréviations d'équipe demandent une relecture. Faites un essai sur quelques bons réels avant de décider, et gardez l'original pour trancher en cas de doute."
+      "reponse": "Oui, des bons papier peuvent servir à la comparaison avec les factures s'ils sont lisibles et photographiés ou scannés. L'écriture difficile ou les abréviations d'équipe demandent une relecture. Faites un essai sur quelques bons réels avant de décider, et gardez l'original pour trancher en cas de doute."
     },
     {
       "question": "Que faire d'un oubli découvert plusieurs semaines après ?",
-      "reponse": "Vérifiez d'abord avec la personne qui a fait le travail et relisez ce qui avait été convenu. Décidez ensuite de facturer ou non. Si vous facturez, prévenez le client avec le détail et la date du travail, pour que la ligne soit comprise."
+      "reponse": "Pour une prestation oubliée à la facturation, vérifiez d'abord avec la personne qui a fait le travail et relisez ce qui avait été convenu. Décidez ensuite de facturer ou non. Si vous facturez, prévenez le client avec le détail et la date du travail, pour que la ligne soit comprise."
     }
   ],
   "chiffre_public": null,
@@ -79,7 +79,7 @@
     "article": null
   },
   "image": {
-    "alt": "Écarts fictifs de quatre clients entre travail noté et factures ; la pompe oubliée est soulignée.",
+    "alt": "Écarts fictifs de quatre clients entre travail noté et factures ; la ligne Petit, 180 €, est en couleur.",
     "legende": "Données fictives : des écarts à examiner un par un.",
     "lignes": [
       ["Morel", "0 €"],

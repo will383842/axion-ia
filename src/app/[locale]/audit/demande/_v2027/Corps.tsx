@@ -5,6 +5,7 @@
  * feuille de la MAQUETTE, feuille partagée `public/refonte/pages/audit.css`, sous `.p27`.
  */
 import Link from "next/link";
+import { classeEvenementAppel } from "@/lib/appel/evenement-appel";
 import type { ReactNode } from "react";
 
 import { UnifiedContactForm } from "@/components/forms/UnifiedContactForm";
@@ -15,15 +16,17 @@ import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
 import { CHEMIN_DEMANDE, CLE_DEMANDE, DEMANDE, FIL_HUB } from "../../_v2027/contenu-2027";
 import { EnBref, FaqMq, Fil, Maj, Nuit } from "../../_v2027/pieces";
 import { jsonLdAuditDemande2027 } from "./jsonld-2027";
+import { SixQuestions } from "./visuel";
 
 export function CorpsAuditDemande2027(): ReactNode {
   const fil = [...FIL_HUB, { nom: "Demande", href: CHEMIN_DEMANDE }];
   return (
     <CadrePage2027 cle={CLE_DEMANDE}>
       <FeuillePage2027 cle="audit" />
+      <FeuillePage2027 cle="audit-demande" />
       <section className="fm-fiche au-dem" aria-labelledby="hero-heading">
         <div className="in">
-          <div>
+          <div className="ad-t">
             <Fil items={fil} />
             <h1 className="h1" id="hero-heading">
               {"Votre audit IA\u202f:"}{" "}
@@ -41,6 +44,7 @@ export function CorpsAuditDemande2027(): ReactNode {
                 </svg>
               </span>
             </h1>
+            <SixQuestions />
             <p className="appui">Six questions, et un spécialiste vous répond.</p>
             <EnBref titre="En bref" texte={DEMANDE.enBref} />
           </div>
@@ -71,8 +75,8 @@ export function CorpsAuditDemande2027(): ReactNode {
             <span className="k">Au téléphone ou en visio</span>
             <h3 className="t">
               <Link
-                href="/fr/appel?depuis=audit-demande-alternative"
-                className="cov"
+                href="/fr/appel"
+                className={`cov ${classeEvenementAppel("audit-demande-alternative")}`}
                 prefetch={false}
               >
                 Réserver un appel

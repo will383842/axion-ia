@@ -23,6 +23,7 @@
  * dit que ce n'est PAS un constat d'absence. Stub-safe.
  */
 
+import { refusCorpsEmail } from "@/server/email/droit-corps-email";
 import { prisma } from "@/lib/prisma";
 import { documentPdfKey } from "@/lib/r2-storage";
 import { idsLiesALaSession } from "@/features/admin-emails/query";
@@ -86,6 +87,8 @@ const DESTINATAIRES: ReadonlySet<string> = new Set([
 export async function chargerDossierSession(
   sessionId: string,
   lecteur: LecteurDossier,
+  // Le ZIP, réservé aux administrateurs, garde les copies entières ; les écrans, non.
+  options: { readonly copiesEntieres?: boolean } = {},
 ): Promise<ModeleDossierSession | null> {
   if (process.env["DATABASE_URL"]?.includes("stub.invalid")) return null;
 
@@ -325,6 +328,11 @@ export async function chargerDossierSession(
       libelleEmailParId.set(e.id, `${e.template} du ${dateHeureParis(e.sentAt ?? e.createdAt)}`);
       const efface = e.recipient.startsWith("erased:");
       const etiquettes: string[] = [];
+      // Même règle que « E-mails envoyés » : un corps réservé ne sort pas par la fiche session.
+      const refusCorps = options.copiesEntieres
+        ? null
+        : refusCorpsEmail(e.template, {}, lecteur.role);
+      if (refusCorps !== null) etiquettes.push(refusCorps);
       if (efface) etiquettes.push("Adresse masquée (effacement RGPD) — copie conservée 5 ans");
       if (e.contenu === null) etiquettes.push("Copie du contenu non conservée");
       elements.push({
@@ -351,7 +359,7 @@ export async function chargerDossierSession(
         essai: essaiInscription(inscription?.id),
         horsVoyants: false,
         copie:
-          e.contenu === null
+          e.contenu === null || refusCorps !== null
             ? null
             : { sujet: e.contenu.subject, html: e.contenu.html, texte: e.contenu.text },
       });

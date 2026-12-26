@@ -31,13 +31,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, code } = await params;
   if (!hasLocale(routing.locales, locale) || !isDeptCode(code)) return {};
   if (await pageNouvelle("avis-facette", locale)) {
-    const { metaFacette2027 } = await import("../../_v2027/meta-2027");
+    const { metaFacette2027, titreAvecMarque } = await import("../../_v2027/meta-2027");
+    const { etatFacette } = await import("../../_v2027/facette-ouverte");
+    const etat = await etatFacette({ departmentCode: code });
     return avecApercu(
       "avis-facette",
       await metaFacette2027({
         path: `/avis/departement/${code}`,
-        title: `Avis clients Axion-IA.com — département ${code}`,
+        title: titreAvecMarque(`Avis clients, département ${code}`),
         description: `Retours d'expérience de clients Axion-IA.com dans le département ${code}.`,
+        ouverte: etat.ouverte,
       }),
     );
   }
@@ -74,10 +77,11 @@ export default async function AvisDepartementFacetPage({ params }: Props) {
     const { CorpsFacette2027 } = await import("../../_v2027/CorpsFacette");
     return (
       <CorpsFacette2027
+        genre="departement"
+        repere={code}
         etiquette="Avis par département"
-        titre={{ avant: "Avis clients — ", accent: label }}
+        titre={{ avant: "Avis clients du ", accent: label.toLowerCase() }}
         intro={`Les retours d'expérience de clients d'Axion-IA.com dans le ${label.toLowerCase()}.`}
-        introTel={`${label}.`}
         nom={label}
         chemin={`/avis/departement/${code}`}
         avis={reviews.items}

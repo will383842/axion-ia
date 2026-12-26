@@ -1,0 +1,110 @@
+{
+  "id": "NV-11",
+  "requete_principale": "postes d'atelier à trois mois",
+  "titre_question": "Comment prévoir les postes d'atelier à trois mois avec l'IA ?",
+  "meta_description": "Planifier les postes d'atelier à trois mois avec l'IA : charge, personnes formées et postes fragiles. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut aider à planifier les postes d'atelier à trois mois, en croisant commandes, personnes formées et indisponibilités prévues. Axion-IA.com met en place ce planning avec les TPE et les PME ; votre responsable de production arbitre et prépare la polyvalence.",
+  "definition": "Planifier les postes d'atelier à trois mois consiste à comparer la charge à venir avec les personnes formées disponibles, semaine par semaine, pour chaque machine.",
+  "intertitres": {
+    "gain": "Commander le renfort avant le vendredi",
+    "demonstration": "Quatre postes, deux semaines à surveiller",
+    "situation": "L'agence appelée en dernière minute",
+    "moyen": "Des agendas au tableau par poste",
+    "conditions": "Les imprévus restent des imprévus",
+    "validation": "Qui arbitre quand un poste manque ?",
+    "questions": "Vos questions sur le planning des machines"
+  },
+  "forme": "organisation",
+  "role_ia": "L'IA croise commandes, formations aux postes et périodes d'indisponibilité, compte les personnes disponibles par poste et signale les manques.",
+  "demonstration": {
+    "entree": [
+      "Nous sommes le 1er mars 2027 ; horizon : trois mois.",
+      "Personnes nécessaires : presse 1, découpe 2, soudure 1, emballage 2.",
+      "Formées : presse 1, découpe 3, soudure 2, emballage 4.",
+      "Indisponibilités prévues : presse, 1 personne en semaine 15 ; découpe, 2 en semaine 19."
+    ],
+    "traitement": [
+      "Disponibles = personnes formées − indisponibilités de la semaine.",
+      "Un poste à titulaire unique est toujours signalé."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : postes fragiles sur les trois prochains mois",
+      "colonnes": ["Poste", "Formées", "Semaine", "Disponibles / besoin", "État"],
+      "lignes": [
+        ["Presse", "1", "15", "0 / 1", "Manque"],
+        ["Découpe", "3", "19", "1 / 2", "Manque"],
+        ["Soudure", "2", "Toutes", "2 / 1", "Couvert"],
+        ["Emballage", "4", "Toutes", "4 / 2", "Couvert"]
+      ]
+    },
+    "lecture": "La presse, à titulaire unique, reste sans personne en semaine 15 et il manque une personne à la découpe en semaine 19. Le responsable peut former ou commander un renfort à temps."
+  },
+  "prerequis": [
+    "Le carnet de commandes prévu sur les trois prochains mois.",
+    "La liste des postes et des personnes formées à chacun.",
+    "Les périodes d'indisponibilité connues, sans aucun motif indiqué."
+  ],
+  "limites": [
+    "Une commande urgente arrivée hors prévision peut rendre le planning insuffisant du jour au lendemain.",
+    "Une personne formée à deux postes est comptée deux fois si personne ne choisit où elle travaille.",
+    "Un imprévu de dernière minute reste à gérer à la main par l'atelier."
+  ],
+  "questions_longues": [
+    {
+      "question": "Le motif d'une indisponibilité apparaît-il dans le planning ?",
+      "reponse": "Non, le planning note seulement la période d'indisponibilité prévue, sans aucun motif. C'est tout ce qu'il faut pour compter les personnes disponibles sur un poste. Le reste ne concerne pas la charge de l'atelier et n'a pas sa place dans ce tableau."
+    },
+    {
+      "question": "Comment repérer un poste qui dépend d'une personne ?",
+      "reponse": "Un poste qui dépend d'une seule personne apparaît avec le chiffre un dans la colonne des personnes formées. Il est signalé même sur les semaines calmes. Vous pouvez alors prévoir une formation interne en période creuse, avant que la charge ne monte."
+    },
+    {
+      "question": "Comment préparer la polyvalence avec l'équipe ?",
+      "reponse": "Le responsable de production prépare la polyvalence avec l'équipe : quels postes renforcer, à quel moment et avec quel appui. Le tableau apporte les semaines fragiles comme point de départ. La discussion porte sur l'organisation de l'atelier, sans note ni classement des personnes."
+    },
+    {
+      "question": "Faut-il supprimer tout recours à l'intérim ?",
+      "reponse": "Non, l'intérim reste utile pour certains pics ou imprévus. Le planning sert à l'anticiper : préciser le poste, la semaine et le savoir-faire recherché avant d'appeler l'agence. Le responsable choisit entre renfort interne, décalage d'une commande et demande à une agence extérieure."
+    },
+    {
+      "question": "À quel rythme actualiser le planning ?",
+      "reponse": "Actualisez le planning chaque semaine, avec les nouvelles commandes et les périodes connues depuis le dernier point. Un horizon glissant de trois mois se relit en peu de lignes. Retirez les hypothèses dépassées, et signalez clairement les commandes encore incertaines."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois postes fictifs ; la presse sans personne disponible en semaine 15 est mise en couleur.",
+    "legende": "Données fictives : personne n'est disponible pour la presse en semaine 15.",
+    "lignes": [
+      ["Presse", "Manque"],
+      ["Découpe", "Manque"],
+      ["Soudure", "Couvert"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les postes d'atelier vus trois mois à l'avance",
+    "resume_court": "Commandes, personnes formées et périodes d'indisponibilité sont croisées pour montrer les postes qui manquent.",
+    "ce_que_ca_change": "Le responsable repère les semaines fragiles assez tôt pour former, décaler une commande ou demander un renfort précis.",
+    "ligne_des_comptes": "Personnel extérieur",
+    "situation_depart": "Le vendredi après-midi, un atelier de plasturgie découvre que le seul régleur de la presse ne sera pas là lundi. L'agence d'intérim est appelée en urgence, et la personne envoyée doit apprendre la machine sur place.",
+    "moyen": "Les commandes prévues, les personnes formées à chaque poste et les périodes d'indisponibilité sont réunies. Le tableau compte, semaine par semaine, qui reste disponible et signale les postes à titulaire unique.",
+    "etapes": [
+      "Vous réunissez commandes et indisponibilités prévues",
+      "Le tableau par poste est réglé avec vous",
+      "L'équipe tient à jour les postes connus",
+      "Votre responsable arbitre et prépare la polyvalence"
+    ],
+    "validation_humaine": "Votre responsable de production arbitre les plannings et prépare la polyvalence avec l'équipe.",
+    "formation_associee": "Votre équipe apprend à tenir à jour les postes connus et à lire le planning."
+  },
+  "a_verifier_droit": null
+}

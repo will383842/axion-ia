@@ -35,7 +35,12 @@ const AUTORISES = new Set([
 
 function git(args: string[]): string[] {
   try {
-    const sortie = execFileSync("git", args, { cwd: RACINE, encoding: "utf8" });
+    const sortie = execFileSync("git", args, {
+      cwd: RACINE,
+      encoding: "utf8",
+      // La liste des fichiers du dépôt dépasse 1 Mo, la limite par défaut (ENOBUFS).
+      maxBuffer: 64 * 1024 * 1024,
+    });
     return sortie
       .split("\n")
       .map((l) => l.trim())

@@ -30,8 +30,17 @@ import { ensureAsciiSlug } from "../utils/slug";
 import { visuelsSansPrix } from "@/lib/galerie/retirer-prix-affiches";
 import { SANS_IMAGES_RETIREES } from "@/lib/galerie/images-retirees";
 import { SANS_IMAGES_MASQUEES, SLUGS_IMAGES_MASQUEES } from "@/lib/galerie/sans-masquees";
+import { idsFichesNoindex } from "@/server/image-bank/fiches-noindex";
+import { isGalleryPageIndexable } from "@/server/image-bank/indexabilite";
 import { groupeDeProximite } from "@/content/galerie/classement";
-import { LICENCE_TOUS_DROITS_RESERVES } from "../droits-reserves";
+import { sansJumelles } from "@/content/galerie/images-jumelles";
+import {
+  estSansLicenceAnnoncee,
+  estSousDroitsReserves,
+  genrePhotoFondateur,
+  licenceAffichee,
+} from "../droits-reserves";
+import { lirePrincipaleJumelle } from "../principale-jumelle";
 
 export interface CreateImageInput {
   /**
@@ -111,14 +120,19 @@ export class ImageBankService {
     image: CreateImageInput,
     initialTranslation: Omit<CreateTranslationInput, "imageId">,
   ): Promise<ImageAsset & { translations: ImageAssetTranslation[] }> {
+    // Un logo n'entre jamais en CC BY, quel que soit le choix fait à l'import.
+    const affichee = licenceAffichee(image);
+    // Image faite par IA : la colonne garde sa valeur, aucune adresse de licence n'est écrite.
+    const sansLicence = estSansLicenceAnnoncee({ licenseType: affichee });
+    const licenseType = (sansLicence ? image.licenseType : affichee) ?? DEFAULT_LICENSE_TYPE;
     const result = await prisma.$transaction(async (tx) => {
       const created = await tx.imageAsset.create({
         data: {
           ...image,
-          licenseType: image.licenseType ?? DEFAULT_LICENSE_TYPE,
+          licenseType,
           // Image sous « tous droits réservés » : aucune URL de licence (jamais celle de CC BY).
           licenseUrl:
-            image.licenseType === LICENCE_TOUS_DROITS_RESERVES
+            sansLicence || estSousDroitsReserves({ licenseType })
               ? null
               : (image.licenseUrl ?? DEFAULT_LICENSE_URL),
           copyrightHolder: image.copyrightHolder ?? DEFAULT_COPYRIGHT_HOLDER,
@@ -198,6 +212,10 @@ export class ImageBankService {
     revalidateTag(CACHE_TAGS.galleryByLang(lang), "default");
     revalidateTag(CACHE_TAGS.sitemap, "default");
 
+    // Image jumelle dont la principale est en ligne : sa canonique est une autre page, rien à
+    // annoncer ni à contrôler. Sans principale en ligne, elle est annoncée comme une autre.
+    if (lang === "fr" && (await lirePrincipaleJumelle(tr.slug))) return tr;
+
     // IndexNow — ping Bing/Yandex immédiatement après publication.
     // Fail silencieux : IndexNow down ne doit jamais bloquer une publication.
     const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://axion-ia.com";
@@ -209,7 +227,15 @@ export class ImageBankService {
         { url: imageUrl, type: "image_banque", origine: "image-bank-publish" },
       ]);
     }
-    if (contentIndexNowQueue) {
+    // Image cachée ou page non indexable (`isGalleryPageIndexable`) : rien aux moteurs.
+    // Lecture en échec : on n'envoie pas non plus, et la publication reste faite.
+    const image = await prisma.imageAsset
+      .findUnique({
+        where: { id: imageId },
+        select: { module: true, targetCity: true, geoPlacename: true },
+      })
+      .catch(() => null);
+    if (contentIndexNowQueue && image && isGalleryPageIndexable(lang, tr, image)) {
       await contentIndexNowQueue
         .add(`indexnow-image-${tr.slug}`, { urls: [imageUrl], origin: "image-bank-publish" })
         .catch((err) => console.warn("[image-bank.publish] IndexNow enqueue failed:", err));
@@ -270,7 +296,10 @@ export class ImageBankService {
    * même thème de la galerie (`groupeDeProximite`), (2) mots-clés communs, (3) même rubrique
    * (`module`). Égalité départagée par le slug : même liste à chaque lecture, quel que soit
    * l'ordre renvoyé par la base. Exclut l'image courante, les images retirées ET les images
-   * cachées (`images-masquees.ts`) : une image `noindex` n'est jamais liée depuis une autre.
+   * cachées (`images-masquees.ts`) et toute page que `isGalleryPageIndexable` refuse (ville non indexée,
+   * texte trop court) : une image `noindex` n'est jamais liée depuis une autre.
+   * Page du fondateur : seulement des images du même genre (`genrePhotoFondateur`), jamais une bannière commerciale.
+   * Une seule image par groupe de jumelles (`images-jumelles.ts`), aucune jumelle de l'image courante.
    */
   async findRelatedImages(opts: {
     imageId: string;
@@ -313,10 +342,15 @@ export class ImageBankService {
       );
     };
     const groupe = groupeDeProximite(slug);
+    const genre = genrePhotoFondateur(slug);
     const mots = motsDe(opts.keywordsPrimary, opts.keywordsSecondary);
 
     const classes = pool
       .filter((c) => !SLUGS_IMAGES_MASQUEES.includes(c.translations[0]?.slug ?? ""))
+      // Même règle que la page elle-même. « fr » : hors français, toute page est `noindex` ; on juge
+      // ici le texte et la ville, pas la langue.
+      .filter((c) => isGalleryPageIndexable("fr", c.translations[0] ?? {}, c))
+      .filter((c) => !genre || genrePhotoFondateur(c.translations[0]?.slug ?? c.slug) === genre)
       .map((c) => {
         const slugC = c.translations[0]?.slug ?? c.slug;
         const communs = [...motsDe(c.keywordsPrimary, c.keywordsSecondary)].filter((m) =>
@@ -338,7 +372,11 @@ export class ImageBankService {
           (x.slugC < y.slugC ? -1 : x.slugC > y.slugC ? 1 : 0),
       );
 
-    return visuelsSansPrix(classes.slice(0, limit).map((e) => e.c));
+    return visuelsSansPrix(
+      sansJumelles(classes, (e) => e.slugC, slug)
+        .slice(0, limit)
+        .map((e) => e.c),
+    );
   }
 
   async listGallery(opts: {
@@ -357,7 +395,7 @@ export class ImageBankService {
       deletedAt: null,
       publishedAt: { not: null },
       translations: { some: { languageCode: lang, isPublished: true } },
-      AND: [SANS_IMAGES_RETIREES],
+      AND: [SANS_IMAGES_RETIREES, { id: { notIn: await idsFichesNoindex(lang) } }],
       ...(categorySlug && {
         category: {
           translations: { some: { languageCode: lang, slug: categorySlug } },

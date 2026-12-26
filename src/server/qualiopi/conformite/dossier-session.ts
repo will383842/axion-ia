@@ -993,7 +993,7 @@ export async function genererDossierSessionZip(
   let dossierComplet = false;
   if (dossierActif) {
     try {
-      const modele = await chargerDossierSession(sessionId, lecteur);
+      const modele = await chargerDossierSession(sessionId, lecteur, { copiesEntieres: true });
       if (modele !== null) {
         const ecrit = await ecrireDossierComplet(zip, modele, (cle) =>
           r2Ok ? getObjectBufferR2(cle) : Promise.resolve(null),

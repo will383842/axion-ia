@@ -1,0 +1,111 @@
+{
+  "id": "JC-33",
+  "requete_principale": "rédiger un diagnostic de coûts",
+  "titre_question": "Comment rédiger un diagnostic de coûts avec l'IA ?",
+  "meta_description": "Rédiger un diagnostic de coûts avec l'IA : une trame vide, des constats reliés aux chiffres et aux réponses du client. Exemple fictif et limites.",
+  "reponse_directe": "L'IA peut aider un cabinet de conseil à rédiger un diagnostic de coûts, en reliant chaque constat qu'elle propose à un chiffre ou à une réponse du client. Axion-IA.com met en place cette trame de rapport ; le consultant corrige, tranche et recommande.",
+  "definition": "Rédiger un diagnostic de coûts, c'est décrire où l'argent d'une entreprise est dépensé, avec des constats appuyés sur ses chiffres et ses réponses, puis recommander.",
+  "intertitres": {
+    "gain": "Relire un projet déjà structuré",
+    "demonstration": "Quatre constats, un sans appui",
+    "situation": "L'ancien rapport recopié puis retouché",
+    "moyen": "De la trame vide au projet",
+    "conditions": "Ce que la rédaction ne voit pas",
+    "validation": "Qui tranche les recommandations ?",
+    "questions": "Vos questions sur le diagnostic"
+  },
+  "forme": "document",
+  "role_ia": "L'IA remplit la trame vide avec les éléments de la mission, rédige des constats reliés à leur source et signale les phrases sans appui.",
+  "demonstration": {
+    "entree": [
+      "Énergie : 36 000 € HT en 2024, 42 000 € HT en 2025.",
+      "Transport 2025 : 60 000 € HT pour 1 200 livraisons.",
+      "Questionnaire, réponse 4 : trois fournisseurs d'emballages.",
+      "Phrase d'un brouillon : commandes trop tardives, sans source."
+    ],
+    "traitement": [
+      "Chaque constat cite le chiffre ou la réponse utilisés.",
+      "Sans source, la phrase est marquée sans appui."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : quatre constats proposés pour une entreprise",
+      "colonnes": ["Constat proposé", "Fondé sur", "État"],
+      "lignes": [
+        ["Énergie : 6 000 € HT de plus", "Comptes 2024 et 2025", "À relire"],
+        ["Transport : 50 € HT par livraison", "Total et nombre 2025", "À relire"],
+        ["Emballages achetés chez trois fournisseurs", "Réponse 4", "À relire"],
+        ["Commandes trop tardives", "Aucune source", "Sans appui"]
+      ]
+    },
+    "lecture": "Trois constats renvoient à un chiffre ou à une réponse et restent à relire. Le quatrième ne repose sur rien : le consultant le supprime ou va vérifier."
+  },
+  "prerequis": [
+    "Une trame de rapport vidée de tout nom et chiffre.",
+    "Les chiffres du client dans des fichiers lisibles et datés.",
+    "Un questionnaire et des notes d'entretien rangés par mission."
+  ],
+  "limites": [
+    "Un constat relié à un chiffre faux reste faux, même s'il paraît bien documenté.",
+    "La rédaction par l'IA ne devine ni le contexte de l'entreprise ni ce qui s'est dit hors des notes.",
+    "Deux années comparables sont nécessaires avant de parler d'une hausse ou d'une baisse."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment préparer une trame vide à partir d'un rapport ?",
+      "reponse": "Une trame vide se prépare en copiant la structure d'un rapport, puis en effaçant noms, chiffres, dates, graphiques et constats. Gardez les titres et les questions à traiter. Relisez aussi les en-têtes, les légendes et les propriétés du fichier, où un ancien nom reste souvent sans qu'on le voie."
+    },
+    {
+      "question": "Comment vérifier un constat proposé ?",
+      "reponse": "Un constat proposé se vérifie en ouvrant le chiffre ou la réponse qu'il cite, puis en refaisant le calcul. Contrôlez l'année, l'unité et le périmètre comparé. Une phrase peut citer une bonne source et en tirer une conclusion trop large : reformulez-la pour qu'elle dise seulement ce que la source montre."
+    },
+    {
+      "question": "L'IA rédige-t-elle aussi les recommandations ?",
+      "reponse": "L'IA peut proposer des pistes, mais les recommandations restent celles du consultant. Une hausse d'énergie peut venir du prix, du volume ou d'un nouvel équipement : les trois appellent des conseils différents. Allez chercher la cause auprès du client avant d'écrire ce qu'il devrait changer dans son organisation."
+    },
+    {
+      "question": "Que faire quand les chiffres du client sont incomplets ?",
+      "reponse": "Des chiffres incomplets se signalent dans le rapport, avec la période ou le poste manquant. Demandez la pièce au client avant de conclure. Si elle n'existe pas, limitez le constat à ce qui est connu, sans estimer à sa place. La trame laisse la rubrique visible, marquée à compléter."
+    },
+    {
+      "question": "Les rapports du cabinet vont-ils tous se ressembler ?",
+      "reponse": "Les rapports de diagnostic du cabinet partagent la même structure, ce qui facilite la relecture, mais leurs constats dépendent des chiffres et des réponses de chaque mission. Réécrivez les passages trop généraux et retirez les rubriques sans objet. Ce qui distingue votre travail reste l'analyse des causes et le choix des priorités."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois lignes d'un diagnostic fictif ; le constat sans source est en couleur.",
+    "legende": "Données fictives : un constat sans source est à vérifier ou à retirer.",
+    "lignes": [
+      ["Énergie", "À relire"],
+      ["Transport", "À relire"],
+      ["Commandes", "Sans appui"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Des diagnostics rédigés à partir d'une trame vide",
+    "resume_court": "La trame reçoit les chiffres et réponses de la mission, chaque constat cite sa source et le consultant tranche.",
+    "ligne_des_comptes": "Chiffre d'affaires et charges de personnel",
+    "ce_que_ca_change": "Le consultant relit un projet déjà structuré au lieu de recopier un ancien rapport. Les phrases sans source se repèrent et se retirent.",
+    "situation_depart": "Un cabinet termine un diagnostic de coûts. Le consultant reprend un ancien rapport, change les noms et refait les graphiques. Un constat d'une autre mission reste dans une page et n'est découvert qu'à la relecture, la veille de l'envoi.",
+    "moyen": "Une trame est préparée sans nom ni chiffre. Pour chaque mission, on y dépose comptes, questionnaire et notes. L'IA rédige des constats qui renvoient à leur source, et signale clairement ceux qui ne s'appuient sur rien.",
+    "etapes": [
+      "Le cabinet prépare une trame vide",
+      "La rédaction avec sources est réglée",
+      "Le consultant dépose les éléments de mission",
+      "Il corrige puis rédige ses recommandations"
+    ],
+    "validation_humaine": "Le consultant corrige les constats, tranche et rédige ses recommandations.",
+    "formation_associee": "Les consultants apprennent à vérifier un constat contre sa source.",
+    "secteurs": ["conseil en gestion", "formation"]
+  },
+  "a_verifier_droit": null
+}

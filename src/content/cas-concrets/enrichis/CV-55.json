@@ -1,0 +1,109 @@
+{
+  "id": "CV-55",
+  "requete_principale": "horaires en ligne du magasin",
+  "titre_question": "Comment corriger les horaires en ligne du magasin avec l'IA ?",
+  "meta_description": "Corriger les horaires en ligne du magasin avec l'IA : comparer cartes et annuaires, repérer les écarts. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut comparer les horaires en ligne du magasin avec vos informations exactes, puis préparer les corrections des cartes et annuaires. Axion-IA.com met en place ce suivi avec les TPE et les PME ; aucun changement n'est publié sans votre accord.",
+  "definition": "Les horaires en ligne du magasin sont les jours et heures d'ouverture que les cartes, les annuaires et votre site montrent aux clients avant leur visite.",
+  "intertitres": {
+    "gain": "Montrer la bonne heure avant la visite",
+    "demonstration": "Quatre fiches comparées à votre référence",
+    "situation": "La porte close malgré l'annonce",
+    "moyen": "D'une seule saisie à plusieurs fiches",
+    "conditions": "Les fiches qui échappent à la comparaison",
+    "validation": "Qui autorise la publication ?",
+    "questions": "Vos questions sur les fiches en ligne"
+  },
+  "forme": "controle",
+  "role_ia": "L'IA compare chaque fiche à votre version de référence, signale les écarts, prépare les corrections et les publie après votre accord quand l'accès le permet.",
+  "demonstration": {
+    "entree": [
+      "Référence confirmée : fermeture à 19 h, téléphone 01 99 00 12 34.",
+      "Carte en ligne : fermeture à 18 h 30.",
+      "Annuaire A : téléphone 01 99 00 98 76.",
+      "Annuaire B : fermeture à 19 h. Site du magasin : fermeture à 19 h."
+    ],
+    "traitement": [
+      "Chaque information affichée est comparée à la référence.",
+      "Toute différence devient une ligne à corriger."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : quatre fiches d'un magasin comparées à la référence",
+      "colonnes": ["Fiche", "Affiché", "Référence", "État"],
+      "lignes": [
+        ["Carte en ligne", "18 h 30", "19 h", "À corriger"],
+        ["Annuaire A", "01 99 00 98 76", "01 99 00 12 34", "À corriger"],
+        ["Annuaire B", "19 h", "19 h", "Conforme"],
+        ["Site du magasin", "19 h", "19 h", "Conforme"]
+      ]
+    },
+    "lecture": "Deux fiches sur quatre diffèrent de la référence : la carte annonce une fermeture trop tôt et l'annuaire A donne un autre numéro. Les corrections attendent votre accord."
+  },
+  "prerequis": [
+    "Une liste exacte des horaires, jours fermés et coordonnées.",
+    "Les accès aux fiches déjà ouvertes au nom de votre établissement.",
+    "Une personne désignée pour signaler chaque changement d'horaires."
+  ],
+  "limites": [
+    "Certains annuaires n'acceptent aucune mise à jour directe : il faut alors passer par leur formulaire.",
+    "Si la référence est fausse, la comparaison propage l'erreur au lieu de la repérer."
+  ],
+  "questions_longues": [
+    {
+      "question": "Que faire si un annuaire refuse la correction automatique ?",
+      "reponse": "Un annuaire sans accès direct se corrige à la main, à partir du texte préparé. La liste de ces annuaires est dressée au départ. La ligne reste marquée à corriger tant que la fiche n'affiche pas la bonne information, ce qui peut demander plusieurs jours."
+    },
+    {
+      "question": "Comment annoncer une fermeture exceptionnelle pour inventaire ?",
+      "reponse": "Une fermeture exceptionnelle s'annonce en indiquant la date, les heures concernées et le message à afficher. L'IA prépare la version destinée à chaque fiche. Vous relisez avant publication, puis le retour aux horaires habituels est préparé en même temps, pour que la fiche n'indique plus « fermé » ensuite."
+    },
+    {
+      "question": "Une fiche en ligne modifiée par un inconnu est-elle repérée ?",
+      "reponse": "Oui, une modification faite par un tiers apparaît comme un écart lors du contrôle suivant, si la fiche peut être lue. Entre deux passages, elle reste visible. Vous choisissez la fréquence du contrôle selon le rythme de vos changements d'horaires."
+    },
+    {
+      "question": "Faut-il aussi vérifier les photos et les services affichés ?",
+      "reponse": "Oui, les photos et les services méritent d'être vérifiés, car un client peut se déplacer pour une prestation que vous ne proposez plus. Les services écrits se comparent facilement à votre liste. Une photo ancienne, en revanche, demande votre œil : l'IA ne sait pas qu'elle date."
+    },
+    {
+      "question": "Comment faire pour un commerce à plusieurs adresses ?",
+      "reponse": "Un commerce à plusieurs adresses tient une référence séparée pour chaque point de vente. Les horaires communs peuvent être saisis ensemble, puis ajustés là où ils diffèrent. Chaque écart indique l'adresse concernée, pour éviter de corriger la fiche d'une boutique avec les horaires d'une autre."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois lignes du tableau fictif : carte, annuaire A et site, l'écart de la carte en couleur.",
+    "legende": "Données fictives : la carte en ligne annonce une autre heure de fermeture.",
+    "lignes": [
+      ["Carte", "18 h 30"],
+      ["Annuaire A", "Autre numéro"],
+      ["Site", "Conforme"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les informations du magasin comparées sur les cartes et les annuaires",
+    "resume_court": "Vos horaires, votre adresse et vos services sont tenus à un seul endroit, puis comparés aux fiches en ligne ; les écarts sont signalés.",
+    "ce_que_ca_change": "Vos clients peuvent consulter des informations relues par vous. L'équipe saisit un changement à un seul endroit et voit quelles fiches restent à corriger.",
+    "ligne_des_comptes": "Chiffre d'affaires",
+    "situation_depart": "Un client trouve la porte close : la carte en ligne montrait encore les horaires de l'été dernier. Il achète ailleurs et laisse un avis agacé. Sur un annuaire, le numéro est faux depuis deux ans, sans que personne l'ait remarqué.",
+    "moyen": "Vos horaires, adresse, téléphone et services sont tenus dans une référence unique. Les cartes et les principaux annuaires y sont comparés à intervalle choisi. Chaque écart arrive avec la correction proposée, que vous relisez avant son report sur la fiche.",
+    "etapes": [
+      "Vous confirmez les informations exactes",
+      "Les fiches à suivre sont listées avec vous",
+      "L'équipe saisit les changements au même endroit",
+      "Les écarts sont relus, puis corrigés"
+    ],
+    "validation_humaine": "Vous relisez les changements d'horaires et les messages de fermeture avant leur publication.",
+    "formation_associee": "Votre équipe apprend à annoncer un changement d'horaires sur chaque fiche."
+  },
+  "a_verifier_droit": null
+}

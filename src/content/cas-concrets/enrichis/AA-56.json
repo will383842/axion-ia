@@ -1,0 +1,110 @@
+{
+  "id": "AA-56",
+  "requete_principale": "préparer l'assemblée d'une association",
+  "titre_question": "Comment préparer l'assemblée d'une association avec l'IA ?",
+  "meta_description": "Comment préparer l'assemblée d'une association avec l'IA : salle, documents, réponses et compte rendu. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut vous aider à préparer l'assemblée d'une association en suivant la salle, les documents, les relectures à faire et les réponses de présence reçues. Axion-IA.com met en place ce suivi avec les TPE et les associations ; vous relisez et décidez.",
+  "definition": "Préparer l'assemblée d'une association consiste à organiser la réunion des adhérents : réserver une salle, réunir les documents, suivre les réponses de présence et rédiger le compte rendu.",
+  "intertitres": {
+    "gain": "La réunion annuelle avec un nom par tâche",
+    "demonstration": "Quatre tâches avant la réunion du 24",
+    "situation": "Tout repose sur le trésorier",
+    "moyen": "De la liste au compte rendu",
+    "conditions": "Ce que le suivi ne remplace pas",
+    "validation": "Qui relit le compte rendu préparé ?",
+    "questions": "Vos questions sur l'organisation de la réunion"
+  },
+  "forme": "organisation",
+  "role_ia": "L'IA tient la liste des tâches aux dates fournies, compte les réponses reçues et met en forme le compte rendu à partir des notes.",
+  "demonstration": {
+    "entree": [
+      "Au 5 mars. Réunion fixée par vous au 24 mars.",
+      "Salle : Nora, 8 mars, réservée. Comptes à réunir : Paul, 10 mars, en cours.",
+      "Relecture du rapport : Inès, 15 mars, à commencer. Réponses de présence : Nora, 20 mars, 46 présents annoncés."
+    ],
+    "traitement": [
+      "Chaque tâche garde la date que vous avez donnée.",
+      "L'état vient de la dernière saisie ; une tâche à commencer déclenche un rappel."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : préparation de la réunion du 24 mars",
+      "colonnes": ["Tâche", "Responsable", "Date", "État"],
+      "lignes": [
+        ["Salle", "Nora", "8 mars", "Réservée"],
+        ["Comptes à réunir", "Paul", "10 mars", "En cours"],
+        ["Relecture du rapport", "Inès", "15 mars", "À commencer"],
+        ["Réponses de présence", "Nora", "20 mars", "46 présents"]
+      ]
+    },
+    "lecture": "La salle est réservée et les comptes avancent. La relecture n'a pas commencé : un rappel est préparé pour Inès. Les 46 présences annoncées aident à prévoir les chaises."
+  },
+  "prerequis": [
+    "Les dates que vous avez fixées pour la réunion et ses étapes.",
+    "Un nom en face de chaque tâche à préparer.",
+    "Des notes prises pendant la réunion pour le compte rendu."
+  ],
+  "limites": [
+    "Une réponse reçue par téléphone et jamais saisie manque dans le total des présences.",
+    "Le suivi montre les tâches saisies : une démarche oubliée au départ reste invisible.",
+    "Le compte rendu préparé dépend des notes prises et doit être relu avant diffusion."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment compter les réponses de présence des adhérents ?",
+      "reponse": "Pour compter les réponses de présence, proposez un seul moyen de répondre : un formulaire court ou une adresse dédiée. Les réponses reçues autrement sont saisies à la main le jour même. Le total affiché sert à prévoir la salle et le matériel."
+    },
+    {
+      "question": "Qui prépare les documents à réunir ?",
+      "reponse": "Chaque document à réunir a un responsable que vous désignez, avec la date que vous fixez. Le trésorier peut garder les comptes et confier le reste à d'autres bénévoles. La liste montre ce qui manque sans qu'il faille appeler chacun."
+    },
+    {
+      "question": "L'IA rédige-t-elle le compte rendu toute seule ?",
+      "reponse": "L'IA met en forme un projet de compte rendu à partir de vos notes. Elle peut mal comprendre une phrase ou oublier une nuance. Relisez les noms, les chiffres et les décisions avant de le diffuser, avec une personne présente à la réunion."
+    },
+    {
+      "question": "Peut-on reprendre la liste l'année suivante ?",
+      "reponse": "Oui, la liste des tâches de l'assemblée de cette année peut servir de point de départ l'année suivante. Vous changez les dates et les noms, puis vous retirez ce qui n'a plus lieu d'être. Notez après la réunion ce qui a manqué, pour l'ajouter aux tâches."
+    },
+    {
+      "question": "Faut-il que tous les bénévoles utilisent l'outil de suivi de l'assemblée ?",
+      "reponse": "Il n'est pas nécessaire que tous les bénévoles utilisent l'outil de suivi de l'assemblée. Une seule personne peut saisir les avancées à partir des messages reçus. Les autres reçoivent un rappel simple pour leur tâche, dans le moyen de communication que votre bureau utilise déjà."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois des quatre tâches fictives ; la relecture, à commencer, est mise en couleur.",
+    "legende": "Données fictives : la relecture du rapport reste à commencer.",
+    "lignes": [
+      ["Salle", "Réservée"],
+      ["Comptes", "En cours"],
+      ["Relecture", "À commencer"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Une assemblée d'association préparée avec un nom par tâche",
+    "resume_court": "Salle, documents, relectures, réponses de présence et compte rendu suivis dans une liste partagée par votre bureau.",
+    "ce_que_ca_change": "Chacun sait ce qu'il prépare et pour quand. Le trésorier ne porte plus seul la liste dans sa tête, et les retards se voient avant la réunion.",
+    "ligne_des_comptes": "Charges externes",
+    "situation_depart": "Le trésorier de l'association doit réunir les comptes, trouver une salle et savoir combien d'adhérents viendront. Il relance les bénévoles un par un, le soir, et découvre très tard que personne n'a encore relu le rapport qu'il faut bientôt présenter.",
+    "moyen": "Vous saisissez les tâches, les noms et vos dates dans une liste. Les rappels sont préparés, les réponses de présence comptées, puis les notes prises en réunion sont mises en forme. Chaque membre du bureau voit ainsi l'avancement de chacun.",
+    "etapes": [
+      "Vous fixez dates et responsables",
+      "Le suivi est réglé avec vous",
+      "Chacun signale son avancement",
+      "Vous relisez le compte rendu"
+    ],
+    "validation_humaine": "Vous relisez le compte rendu préparé avant de le diffuser, et votre bureau décide de ce qui reste à faire.",
+    "formation_associee": "Votre équipe apprend à saisir une tâche et à tenir la liste à jour.",
+    "secteurs": ["associations"]
+  },
+  "a_verifier_droit": null
+}

@@ -42,6 +42,8 @@ import { formatNotification } from "./format";
 import { formatNotificationClient, type EvenementClient } from "./format-clients";
 import { formatNotificationDetail, type EvenementDetail } from "./format-detail";
 import { decouperPourTelegram, sendTelegramRaw } from "./channels/telegram";
+import { signalerTexteChiffre } from "@/lib/signaler-texte-chiffre";
+import { masquerTexteChiffre } from "@/lib/texte-chiffre";
 import { sendSentryBreadcrumb } from "./channels/sentry";
 import { sendEmailNotification } from "./channels/email";
 import { doublerAlerteClient } from "./doublon-client";
@@ -86,6 +88,14 @@ async function envoyerEnDetail(
   // renverrait le 1er morceau en double.
   // `suivi` est partagé avec l'appelant : si une exception survient APRÈS un
   // morceau parti, l'appelant sait quand même qu'un message est arrivé.
+  // Garde sur le texte des envois : AVANT la découpe, qui pourrait couper une valeur en deux.
+  // Un seul signalement ; `sendTelegramRaw` ne trouve ensuite plus rien.
+  const recus = `${texteDetail}\n${texteAllege}`;
+  texteDetail = masquerTexteChiffre(texteDetail);
+  texteAllege = masquerTexteChiffre(texteAllege);
+  if (`${texteDetail}\n${texteAllege}` !== recus) {
+    await signalerTexteChiffre({ canal: "telegram", champs: ["text"] });
+  }
   if (salon) {
     let toutEstParti = true;
     for (const morceau of decouperPourTelegram(texteDetail)) {
@@ -283,6 +293,8 @@ export async function notify(input: NotifyInput): Promise<NotifyResult> {
   if (!input.force && routing.rateLimitPerHour && routing.rateLimitPerHour > 0) {
     const allowed = await checkCategoryRateLimit(input.category, routing.rateLimitPerHour);
     if (!allowed) {
+      // Rien n'est parti : la clé posée plus haut avalerait le rejeu pendant tout son TTL.
+      if (input.dedupKey) await libererDedup(input.category, input.dedupKey);
       return { ok: true, rateLimited: true, channels: {} };
     }
   }

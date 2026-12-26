@@ -16,10 +16,14 @@
  *     point clé, avis d'expert, FAQ) : RETENU,
  *     car le texte n'est pas modifiable sans changer la forme de la sortie. Une réduction de plus
  *     de 20 % du texte par les suppressions retient aussi l'article (trop de contenu inventé).
+ *  5. (AUD-L3) Autorité invoquée sans source (« selon une étude… », loi, organisme), même sans
+ *     chiffre : RETENU avec la phrase citée. Rien n'est supprimé.
  */
 
 import { detectHallucinations } from "@/data/external-links/helpers";
+import { couverteParLesSources, motifsAutorite } from "../fact-check/autorites-sans-source";
 import {
+  extraireAffirmationsAutorite,
   extractClaims as extraireToutesAffirmations,
   retirerSectionSourcesPlateforme,
 } from "../fact-check/claims-extractor";
@@ -33,7 +37,8 @@ export type CodeFaitsAvantPublication =
   | "lien-hors-catalogue"
   | "reprise-source-rss"
   | "chiffre-sans-source-irreparable"
-  | "trop-de-phrases-retirees";
+  | "trop-de-phrases-retirees"
+  | "autorite-sans-source";
 
 export interface EntreeFaitsAvantPublication {
   readonly contentType: string;
@@ -46,6 +51,8 @@ export type DecisionFaitsAvantPublication =
       readonly action: "publier";
       readonly bodyHtml: string;
       readonly phrasesRetirees: ReadonlyArray<string>;
+      /** Signaux non bloquants (ex. chiffre sourcé sans année). Absent quand il n'y en a pas. */
+      readonly signaux?: ReadonlyArray<string>;
     }
   | {
       readonly action: "retenir";
@@ -101,7 +108,7 @@ const BALISES_VIDES = new Set(["br", "img", "wbr", "hr", "input", "source"]);
 const BLOC_IMBRIQUE = /<(?:p|li|ul|ol|table|div|blockquote|section|h[1-6])\b/i;
 
 /** Vrai si chaque balise ouverte dans le fragment y est refermée (et inversement). */
-function baliseEquilibree(fragment: string): boolean {
+export function baliseEquilibree(fragment: string): boolean {
   const pile: string[] = [];
   for (const m of fragment.matchAll(/<(\/?)([a-zA-Z][a-zA-Z0-9]*)\b[^>]*?(\/?)>/g)) {
     const nom = (m[2] ?? "").toLowerCase();
@@ -185,6 +192,83 @@ export function partSourceReprise(article: string, source: string): number {
   let communs = 0;
   for (const x of s) if (a.has(x)) communs++;
   return communs / s.size;
+}
+
+const ANNEE_DANS_PHRASE = /\b(?:19|20)\d{2}\b/;
+
+/**
+ * Signal (jamais un refus) : phrases qui portent un chiffre ET un lien du catalogue mais aucune
+ * année. Règle : chiffre = valeur + année + source nommée + lien, dans la même phrase.
+ */
+export function chiffresSourcesSansAnnee(bodyHtml: string): string[] {
+  const signaux: string[] = [];
+  for (const m of bodyHtml.matchAll(/<(p|li)(?:\s[^>]*)?>([\s\S]*?)<\/\1>/g)) {
+    const contenu = m[2] ?? "";
+    if (!aUnLienCatalogue(contenu)) continue;
+    for (const phrase of phrasesAvecHtml(contenu)) {
+      const nu = texteNu(phrase);
+      if (aUneAffirmationChiffree(nu) && !ANNEE_DANS_PHRASE.test(nu))
+        signaux.push(nu.slice(0, 280));
+    }
+  }
+  return signaux;
+}
+
+/** URL qui valent sources de l'article : liens du corps et sources gardées avec la sortie. */
+function urlsSources(
+  bodyHtml: string,
+  output: Readonly<Record<string, unknown>>,
+): ReadonlyArray<string> {
+  const urls = [...bodyHtml.matchAll(/<a[^>]+href="(https?:\/\/[^"]+)"/g)].map((m) => m[1] ?? "");
+  for (const cle of ["sourcesFactCheck", "dossierPreuves"]) {
+    const liste = output[cle];
+    if (!Array.isArray(liste)) continue;
+    for (const x of liste as unknown[]) {
+      const url = typeof x === "object" && x !== null ? (x as { url?: unknown }).url : undefined;
+      if (typeof url === "string") urls.push(url);
+    }
+  }
+  return urls;
+}
+
+/**
+ * Phrases qui invoquent une autorité sans source rattachée. Couvertes : un paragraphe qui porte un
+ * lien du catalogue, ou une référence nommée dont le domaine figure dans les sources de l'article.
+ * Les intertitres n'affirment rien. Un champ hors du corps est aussi couvert quand un paragraphe
+ * sourcé du corps porte le même texte ou organisme, ou la même expression d'autorité.
+ */
+function autoritesSansSource(
+  bodyHtml: string,
+  champs: ReadonlyArray<string>,
+  urls: ReadonlyArray<string>,
+): string[] {
+  // Une fin de bloc (intertitre, cellule…) termine la phrase : sinon elle se colle à la suivante.
+  const blocs = retirerSectionSourcesPlateforme(bodyHtml)
+    .replace(/<h([1-6])\b[^>]*>[\s\S]*?<\/h\1>/gi, " ")
+    .replace(/<(p|li)(\s[^>]*)?>([\s\S]*?)<\/\1>/g, (bloc, _b, _a, contenu: string) =>
+      aUnLienCatalogue(contenu) ? " " : bloc,
+    )
+    .split(/<\/(?:p|li|td|th|blockquote|div|figcaption)>|<br\s*\/?>/i)
+    .map(texteNu);
+  const sources = texteSource(bodyHtml);
+  const nonCouvertes = (t: string): string[] =>
+    extraireAffirmationsAutorite(t)
+      .map((c) => c.sentence)
+      .filter((p) => !sources.includes(p) && !couverteParLesSources(motifsAutorite(p), urls));
+  // Autorité non nommée par le motif (« selon McKinsey », « des études ») : l'expression elle-même
+  // doit figurer dans le corps sourcé, sinon une autre étude sourcée couvrirait une étude inventée.
+  const sourcesMinuscules = sources.toLowerCase();
+  const dansLeCorpsSource = (p: string): boolean =>
+    motifsAutorite(p).every((m) =>
+      m.famille === "generique"
+        ? sourcesMinuscules.includes((m.re.exec(p)?.[0] ?? p).toLowerCase())
+        : m.re.test(sources),
+    );
+  const phrases = [
+    ...blocs.flatMap(nonCouvertes),
+    ...champs.flatMap((c) => nonCouvertes(c).filter((p) => !dansLeCorpsSource(p))),
+  ];
+  return [...new Set(phrases)];
 }
 
 export function controlerFaitsAvantPublication(
@@ -275,5 +359,31 @@ export function controlerFaitsAvantPublication(
     };
   }
 
-  return { action: "publier", bodyHtml, phrasesRetirees: retirees };
+  // 5. Autorité invoquée sans source, avec ou sans chiffre : relecture humaine.
+  const titres = [entree.output["title"], entree.output["metaTitle"]]
+    .filter((v): v is string => typeof v === "string")
+    .map(texteNu);
+  const autorites = autoritesSansSource(
+    bodyHtml,
+    champs.filter((c) => !titres.includes(c)),
+    urlsSources(bodyHtml, entree.output),
+  );
+  if (autorites.length > 0) {
+    return {
+      action: "retenir",
+      code: "autorite-sans-source",
+      motif: `${autorites.length} affirmation(s) d'autorité sans source : « ${(autorites[0] ?? "").slice(0, 280)} »`,
+      detail: { phrases: autorites.slice(0, 10).map((p) => p.slice(0, 280)) },
+    };
+  }
+
+  const sansAnnee = chiffresSourcesSansAnnee(bodyHtml);
+  return {
+    action: "publier",
+    bodyHtml,
+    phrasesRetirees: retirees,
+    ...(sansAnnee.length > 0
+      ? { signaux: sansAnnee.map((p) => `chiffre sourcé sans année : ${p}`) }
+      : {}),
+  };
 }

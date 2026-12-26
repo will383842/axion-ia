@@ -10,7 +10,11 @@
  */
 
 import type { ActiviteFacturation } from "../../../../prisma/generated/client";
-import { clampTauxLigneCreation, computeTotauxFacture } from "@/server/qualiopi/legal/tva";
+import {
+  clampTauxLigneCreation,
+  computeTotauxFacture,
+  htLigneCents,
+} from "@/server/qualiopi/legal/tva";
 import { activitesDansPerimetreQualiopi } from "@/server/qualiopi/perimetre";
 import type { RegimeTva } from "@/server/qualiopi/legal/tva";
 import type { LigneFacture } from "@/server/qualiopi/documents/templates/facture";
@@ -151,6 +155,26 @@ export function calculerStatutEncaissement(
   return "partiellement_payee";
 }
 
+/**
+ * Date à laquelle une facture a été SOLDÉE : paiements triés par date, première date où le
+ * cumul atteint le dû. `null` si les paiements DATÉS n'y suffisent pas. L'ordre de saisie ne
+ * compte pas ; un paiement sans date ne peut rien dater.
+ */
+export function dateDeSolde(
+  paiements: ReadonlyArray<{ paidAt: Date | null; amountCents: number }>,
+  duCents: number,
+): Date | null {
+  const dates = paiements
+    .filter((p): p is { paidAt: Date; amountCents: number } => p.paidAt !== null)
+    .sort((a, b) => a.paidAt.getTime() - b.paidAt.getTime());
+  let cumul = 0;
+  for (const p of dates) {
+    cumul += p.amountCents;
+    if (cumul >= duCents) return p.paidAt;
+  }
+  return null;
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 // Facturation d'un devis : acompte / solde / totalité (planificateur PUR)
 // ─────────────────────────────────────────────────────────────────────────────
@@ -194,10 +218,7 @@ export function planifierFacturationDevis(input: {
    */
   montantAcompteHtCents?: number;
 }): PlanFacturationDevis {
-  const totalDevisHtCents = input.lignesDevis.reduce(
-    (acc, l) => acc + Math.round(l.quantite * l.prixUnitaireHtCents),
-    0,
-  );
+  const totalDevisHtCents = input.lignesDevis.reduce((acc, l) => acc + htLigneCents(l), 0);
   if (totalDevisHtCents <= 0) {
     return { ok: false, erreur: "Devis sans montant facturable." };
   }
@@ -287,5 +308,38 @@ export function htPourTtcAvoir(
   return {
     ok: false,
     message: `Montant TTC impossible au taux de ${tauxLigneEffectifPercent} % : saisir ${euros(ttcCents - 1)} € ou ${euros(ttcCents + 1)} €.`,
+  };
+}
+
+/** Taux essayés après le taux standard pour retrouver celui d'une facture sans lignes. */
+const TAUX_TVA_CONNUS = [20, 10, 5.5, 2.1] as const;
+
+/**
+ * Taux de TVA d'une facture SANS lignes (reprise d'historique : seuls HT et TVA sont connus).
+ * Premier taux (le standard d'abord) dont la TVA arrondie est à 1 centime au plus de la TVA
+ * facturée. TVA à zéro : 0 hors régime `assujetti`, refus sinon (TVA non renseignée).
+ */
+export function tauxDeFactureSansLignes(
+  montantHtCents: number,
+  montantTvaCents: number,
+  regime: RegimeTva,
+  tauxStandard: number,
+): { ok: true; tauxPercent: number } | { ok: false; message: string } {
+  if (montantTvaCents === 0) {
+    if (regime !== "assujetti") return { ok: true, tauxPercent: 0 };
+    return {
+      ok: false,
+      message:
+        "Avoir impossible : la TVA n'est pas renseignée sur la facture d'origine (reprise d'historique).",
+    };
+  }
+  const tauxPercent = [tauxStandard, ...TAUX_TVA_CONNUS].find(
+    (t) => Math.abs(Math.round((montantHtCents * t) / 100) - montantTvaCents) <= 1,
+  );
+  if (tauxPercent !== undefined) return { ok: true, tauxPercent };
+  return {
+    ok: false,
+    message:
+      "Avoir impossible : taux de TVA non déterminable à partir de la facture d'origine (sans lignes).",
   };
 }

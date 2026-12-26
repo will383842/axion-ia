@@ -1,3 +1,4 @@
+import { PII_DECRYPT_PLACEHOLDER } from "@/lib/pii-crypto";
 import { describe, it, expect } from "vitest";
 import {
   PERSONNE_NON_NOMMEE,
@@ -75,5 +76,29 @@ describe("lienConsole", () => {
   it("pointe sous /fr/<préfixe admin>/", () => {
     expect(lienConsole("contacts/messages/abc")).toMatch(/\/fr\/[^/]+\/contacts\/messages\/abc$/);
     expect(lienConsole("/newsletter")).toMatch(/\/fr\/[^/]+\/newsletter$/);
+  });
+});
+
+describe("texte illisible : la garde lit l'entrée avant le reformatage", () => {
+  const coupe = PII_DECRYPT_PLACEHOLDER.slice(0, 16);
+  const chiffre = `enc:v1:${"ab".repeat(12)}:${"cd".repeat(8)}:${"ef".repeat(16)}`;
+
+  it.each([PII_DECRYPT_PLACEHOLDER, coupe, chiffre, chiffre.slice(0, 20)])(
+    "rend la personne non nommée pour « %s »",
+    (illisible) => {
+      expect(prenomEtInitiale(illisible, "Dupont")).toBe(PERSONNE_NON_NOMMEE);
+      expect(prenomEtInitiale("Marie", illisible)).toBe(PERSONNE_NON_NOMMEE);
+      expect(prenomEtInitialeDepuisNomComplet(illisible)).toBe(PERSONNE_NON_NOMMEE);
+      expect(prenomEtInitialeDepuisNomComplet(`Marie ${illisible}`)).toBe(PERSONNE_NON_NOMMEE);
+    },
+  );
+
+  it("témoins : noms ordinaires, composés, entrée vide", () => {
+    expect(prenomEtInitiale("Marie", "Dupont")).toBe("Marie D.");
+    expect(prenomEtInitiale("Jean-Pierre", "Martin-Durand")).toBe("Jean-Pierre M.");
+    expect(prenomEtInitialeDepuisNomComplet("Jean de la Fontaine")).toBe("Jean F.");
+    expect(prenomEtInitiale("Enc", "Key Missing")).toBe("Enc K.");
+    expect(prenomEtInitiale("", "")).toBe(PERSONNE_NON_NOMMEE);
+    expect(prenomEtInitialeDepuisNomComplet("")).toBe(PERSONNE_NON_NOMMEE);
   });
 });

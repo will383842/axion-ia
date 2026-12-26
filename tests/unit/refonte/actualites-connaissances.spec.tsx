@@ -1,6 +1,6 @@
 /**
  * Famille « Actualités et connaissances » (v2027) : liste des actualités, brève, liste des connaissances, fiche.
- * - interrupteur : les trois clés valent « ancienne » ; chaque page porte `pageNouvelle("<clé>"` et n'importe `_v2027` qu'à la demande ;
+ * - interrupteur : `actualites` allumée (lot 6), `actualite` et `connaissances` éteintes ; chaque page porte `pageNouvelle("<clé>"` et n'importe `_v2027` qu'à la demande ;
  * - garde des valeurs interdites sur les sources de la famille ; liens sortants = pages sur disque ;
  * - rendu serveur : un seul h1, JSON-LD, FAQ visible = FAQPage, chaîne de pagination, aucun lien perdu ;
  * - feuille de la famille : sans hex, sous `.p27`, ≤ 8 Ko gzip.
@@ -55,6 +55,9 @@ vi.mock("@/lib/prisma", () => ({
     },
   },
 }));
+vi.mock("@/i18n/navigation", () => ({
+  getPathname: ({ href, locale }: { href: string; locale: string }) => `/${locale}${href}`,
+}));
 vi.mock("@/server/content-gen/links/related-articles", () => ({
   findRelatedArticles: async () => [
     {
@@ -108,6 +111,7 @@ const SOURCES_FAMILLE = [
   `${A}/connaissances/_v2027/CorpsListe.tsx`,
   `${A}/connaissances/_v2027/contenu-2027.ts`,
   `${A}/connaissances/_v2027/meta-2027.ts`,
+  `${A}/connaissances/_v2027/visuel.tsx`,
   `${A}/connaissances/[slug]/_v2027/CorpsFiche.tsx`,
 ];
 
@@ -125,9 +129,9 @@ const h1 = (html: string) =>
   );
 
 describe("interrupteur", () => {
-  it("les trois clés de la famille valent « ancienne » sur main", () => {
+  it("les trois clés de la famille sont allumées (« actualite » et « connaissances » au lot 8)", () => {
     for (const cle of CLES) {
-      expect((REFONTE.pages as Record<string, string>)[cle], cle).toBe("ancienne");
+      expect((REFONTE.pages as Record<string, string>)[cle], cle).toBe("nouvelle");
     }
   });
   it("chaque page porte pageNouvelle(<clé>) et n'importe _v2027 qu'à la demande", () => {
@@ -203,6 +207,14 @@ describe("rendu serveur : liste des actualités", () => {
     expect(html).toContain("data-en-bref");
     expect(html).not.toMatch(/\b4 h\b|1 jour|1 mois/);
   });
+  it("un seul « Accueil » visible (fil d'Ariane, sans lien de retour en double), un seul BreadcrumbList", async () => {
+    const { CorpsActualites2027 } = await import(`@/app/[locale]/actualites/_v2027/Corps`);
+    const html = renderToStaticMarkup(await CorpsActualites2027());
+    const visible = html.replace(/<(script|style)\b[\s\S]*?<\/\1>/g, " ").replace(/<[^>]+>/g, " ");
+    expect(visible.match(/Accueil/g)).toHaveLength(1);
+    expect(html).not.toContain('class="ac-retour"');
+    expect(html.match(/"@type":"BreadcrumbList"/g)).toHaveLength(1);
+  });
   it("métadonnées : title et description de la fiche SEO, flux RSS annoncé", async () => {
     const { metaActualites2027 } = await import(`@/app/[locale]/actualites/_v2027/meta-2027`);
     const m = await metaActualites2027();
@@ -258,7 +270,9 @@ describe("rendu serveur : brève", () => {
     expect(html).toContain("Dans cette brève");
     expect(html).toContain("À tester sur une seule boîte d’abord.");
     expect(html).toContain("Insee Première");
-    expect(html).toContain("Brève rédigée avec l’aide d’une IA générative");
+    expect(html).toContain(
+      "Brève rédigée avec l’aide d’une IA générative, puis contrôlée avant publication.",
+    );
     expect(html).toContain('href="/fr/actualites/autre-breve"');
     expect(html).toContain('href="/fr/actualites/precedente"');
     expect(html).not.toContain("/fr/fr/");
@@ -292,8 +306,13 @@ describe("rendu serveur : connaissances", () => {
     expect(html).toContain('rel="next" href="/fr/connaissances/page/2"');
     expect(html).not.toContain('rel="prev"');
     expect(html).toContain("18 %");
-    expect(html).toContain('class="ac-tuile ac-tuile--sombre"');
-    expect(html).toContain('class="ac-tuile ac-tuile--brique"');
+    // Mise en avant : une grande tuile et les suivantes, chiffres en grand.
+    expect(html.match(/class="kv-tuile [^"]*kv-tuile--une"/g)).toHaveLength(1);
+    expect(html).toContain('<p class="kv-nb">18 %</p>');
+    // Chaque fiche est liée une seule fois (mise en avant OU groupe de famille).
+    for (const f of items) {
+      expect(html.match(new RegExp(`href="/fr/connaissances/${f.slug}"`, "g"))).toHaveLength(1);
+    }
     expect((html.match(/"@type":"Question"/g) ?? []).length).toBe(4);
     expect(html).toContain('"position":1,');
     // Héros de la maquette : champ de recherche, chiffre Insee, « Mis à jour le », bouton « Voir toutes les fiches ».
@@ -302,6 +321,21 @@ describe("rendu serveur : connaissances", () => {
     expect(html).toContain("Insee, 2025");
     expect(html).toContain("Mis à jour le");
     expect(html).toContain("Voir toutes les fiches");
+  });
+  it("page 1 : un seul « Accueil » visible ; page 2 : lien de retour vers la liste", async () => {
+    const { CorpsConnaissances2027 } = await import(
+      `@/app/[locale]/connaissances/_v2027/CorpsListe`
+    );
+    const rendre = (page: number) =>
+      renderToStaticMarkup(
+        <CorpsConnaissances2027 page={page} totalPages={3} parPage={48} items={items} />,
+      );
+    const visible = rendre(1)
+      .replace(/<(script|style)\b[\s\S]*?<\/\1>/g, " ")
+      .replace(/<[^>]+>/g, " ");
+    expect(visible.match(/Accueil/g)).toHaveLength(1);
+    expect(rendre(1)).not.toContain('class="ac-retour"');
+    expect(rendre(2)).toContain('class="ac-retour" href="/fr/connaissances"');
   });
   it("page 3 : précédent, pas de suivant, pas de FAQ, positions à partir de 97", async () => {
     const { CorpsConnaissances2027 } = await import(
@@ -343,11 +377,91 @@ describe("rendu serveur : connaissances", () => {
     expect(html).toContain('class="ac-corps ac-corps--lat"');
     expect(html).not.toContain('"@type":"FAQPage"');
     expect(html).toContain('href="/fr/connaissances/fiche-a"');
-    expect(html).toContain("Fiche rédigée avec l’aide d’une IA générative");
-    // Maquette : ni « À lire aussi » ni second appel commercial « Aller plus loin ».
-    expect(html).not.toContain("À lire aussi");
+    expect(html).toContain(
+      "Fiche rédigée avec l’aide d’une IA générative, puis contrôlée avant publication.",
+    );
+    // « À lire aussi » rétabli (articles connexes, lien avec préfixe de langue) ; pas de second appel commercial
+    // « Aller plus loin » : la prestation rattachée est une carte de la colonne (aucune ici : fiche sans service).
+    expect(texte(html).replace(/\s+/g, " ")).toContain("À lire aussi");
+    expect(html).toContain('href="/fr/actualites/autre-breve"');
     expect(html).not.toContain("Aller plus loin");
+    expect(html).not.toContain("Prestation liée");
     expect(html).toContain('rel="alternate" type="text/markdown"');
+  });
+});
+
+describe("connaissances : titre coupé en base, grand chiffre, étiquettes", () => {
+  const COUPE =
+    "L'AI Act européen (Règlement UE 2024/1689) est entré en vigueur le 1er août 2024, avec une application par étapes : prat…";
+  const ENTIER =
+    "L'AI Act européen (Règlement UE 2024/1689) est entré en vigueur le 1er août 2024…";
+  const fiche = {
+    slug: "kb-fact-ai-act-001-fr",
+    title: COUPE,
+    excerpt: "Le matin, un échange ; l'après-midi, pendant 4 heure",
+    type: "industry_use_case",
+    publishedAt: new Date("2026-11-18T09:00:00Z"),
+    readingTime: 2,
+  };
+  const jsonLd = (html: string) =>
+    [...html.matchAll(/<script[^>]*ld\+json[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1]).join("");
+
+  it("fiche : H1, fil d'Ariane et JSON-LD sans mot coupé, sans la grande taille", async () => {
+    const { CorpsConnaissance2027 } = await import(
+      `@/app/[locale]/connaissances/[slug]/_v2027/CorpsFiche`
+    );
+    const entry = {
+      ...fiche,
+      body: "<p>Texte.</p>",
+      updatedAt: new Date("2026-12-16T09:00:00Z"),
+      wordCount: 120,
+      metaTitle: null,
+      metaDescription: null,
+    };
+    const html = renderToStaticMarkup(await CorpsConnaissance2027({ entry: entry as never }));
+    expect(h1(html)).toEqual([ENTIER]);
+    expect(html.match(/<h1[^>]*>/)?.[0]).not.toContain("p27-h--large");
+    expect(texte(html)).not.toContain("prat…");
+    expect(html).toMatch(/<li aria-current="page">L[^<]*août 2024…<\/li>/);
+    // JSON-LD : le titre affiché (BreadcrumbList et Article), plus jamais le titre coupé au milieu d'un mot.
+    expect(jsonLd(html)).not.toContain("prat…");
+    expect(jsonLd(html).split(ENTIER).length - 1).toBeGreaterThanOrEqual(2);
+    expect(html).toMatch(/<p class="kv-pastille kv-t--reglement">[\s\S]{0,600}?Règlement<\/p>/);
+    // Pas de chiffre lisible seul : pas de grand chiffre, le pictogramme de la famille à la place.
+    expect(html).not.toContain('class="kv-id-nb');
+    expect(html).toContain('class="kv-id-v kv-id-v--picto"');
+  });
+  it("liste : carte sans « 4 heure », titre sans mot coupé, étiquette juste ; ItemList au titre affichable", async () => {
+    const { CorpsConnaissances2027 } = await import(
+      `@/app/[locale]/connaissances/_v2027/CorpsListe`
+    );
+    const html = renderToStaticMarkup(
+      <CorpsConnaissances2027 page={1} totalPages={1} parPage={48} items={[fiche]} />,
+    );
+    expect(html).not.toMatch(/class="kv-nb">4/);
+    expect(texte(html)).not.toContain("4 heure");
+    expect(texte(html)).toContain(ENTIER);
+    expect(texte(html)).not.toContain("prat…");
+    expect(html).toContain('<span class="kv-fam">Règlement</span>');
+    expect(jsonLd(html)).not.toContain("prat…");
+    expect(jsonLd(html)).toContain(ENTIER);
+  });
+  it("étiquettes : par type, par famille pour les fiches importées, « Repère » sinon", async () => {
+    const { libelleType2027 } = await import(`@/app/[locale]/connaissances/_v2027/contenu-2027`);
+    const cas: ReadonlyArray<[string, string, string]> = [
+      ["industry_use_case", "kb-fact-ai-act-001-fr", "Règlement"],
+      ["industry_use_case", "kb-fact-roi-ia-001-fr", "Fiche chiffre"],
+      ["industry_use_case", "kb-fact-ville-006-fr", "Territoire"],
+      ["industry_use_case", "kb-fact-audit-002-fr", "Audit IA"],
+      ["industry_use_case", "kb-fact-web-001-fr", "Site web"],
+      ["industry_use_case", "kb-fact-inconnue-001-fr", "Repère"],
+      ["industry_use_case", "un-devis-plus-rapide", "Exemple concret"],
+      ["comparison", "a-ou-b", "Comparatif"],
+      ["glossary_term", "rag", "Définition"],
+      ["implementation_playbook", "x", "Méthode"],
+      ["type_inconnu", "x", "Repère"],
+    ];
+    for (const [type, slug, attendu] of cas) expect(libelleType2027(type, slug)).toBe(attendu);
   });
 });
 
@@ -372,6 +486,24 @@ describe("feuille de la famille", () => {
   it("aucune taille de police en px sous 16", () => {
     for (const m of css.matchAll(/font-size:\s*(\d+(?:\.\d+)?)px/g)) {
       expect(Number(m[1])).toBeGreaterThanOrEqual(16);
+    }
+  });
+});
+
+describe("actualité retirée", () => {
+  it("habillage 2027 : un seul h1 (le titre), feuille de la 404, retour aux actualités, aucun mot interdit", async () => {
+    const { ActualiteRetiree2027 } =
+      await import("@/app/[locale]/actualites/[slug]/_v2027/Retiree");
+    for (const raison of ["archived", "rolled_back"] as const) {
+      const html = renderToStaticMarkup(
+        <ActualiteRetiree2027 titre="Une brève retirée" raison={raison} locale="fr" />,
+      );
+      expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
+      expect(html).toContain("Une brève retirée</h1>");
+      expect(html).toContain("/refonte/pages/erreur.css");
+      expect(html).toContain('href="/fr/actualites"');
+      expect(html).toContain('href="/fr/contact"');
+      expect(trouverInterdits(html.replace(/<[^>]+>/g, " "))).toEqual([]);
     }
   });
 });

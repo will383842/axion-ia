@@ -1,0 +1,109 @@
+{
+  "id": "CV-35",
+  "requete_principale": "préparer un renouvellement de contrat",
+  "titre_question": "Comment préparer un renouvellement de contrat avec l'IA ?",
+  "meta_description": "Préparer un renouvellement de contrat avec l'IA : échéances suivies, date de contact et proposition à relire. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut vous aider à préparer un renouvellement de contrat : elle suit chaque échéance, rappelle la date de contact et rédige une proposition. Axion-IA.com met en place ce suivi avec les TPE et les PME ; vous fixez les conditions et envoyez la proposition.",
+  "definition": "Préparer un renouvellement de contrat consiste à repérer son échéance, faire le point avec le client, puis rédiger une nouvelle proposition avant que la période en cours se termine.",
+  "intertitres": {
+    "gain": "Parler au client avant la dernière semaine",
+    "demonstration": "Quatre contrats examinés début janvier",
+    "situation": "Une échéance découverte la veille",
+    "moyen": "De la date notée à la proposition",
+    "conditions": "Les contrats qui échappent au suivi",
+    "validation": "Qui choisit les nouvelles conditions ?",
+    "questions": "Vos questions sur les contrats à reconduire"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA classe les contrats par date de contact, signale les dates incertaines et rédige un brouillon de proposition que vous relisez.",
+  "demonstration": {
+    "entree": [
+      "Lundi 4 janvier 2027. Échéances : Lemaire 15 février, Brun 25 février, Ferrand 31 mars.",
+      "Contrat Olive : deux dates différentes dans vos fichiers.",
+      "Prix actuels HT : Lemaire 2 400 €, Brun 1 800 €, Ferrand 3 600 €, Olive 960 €."
+    ],
+    "traitement": [
+      "Date de contact = échéance moins six semaines, délai choisi par vous.",
+      "Date de contact atteinte : proposition rédigée, à relire.",
+      "Date incertaine : aucun calcul, vérification demandée."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : quatre renouvellements suivis au 4 janvier 2027",
+      "colonnes": ["Client", "Échéance", "Contacter le", "Prix actuel HT", "État"],
+      "lignes": [
+        ["Lemaire", "15 février", "4 janvier", "2 400 €", "Proposition à relire"],
+        ["Brun", "25 février", "14 janvier", "1 800 €", "Contact à venir"],
+        ["Ferrand", "31 mars", "17 février", "3 600 €", "Contact à venir"],
+        ["Olive", "Incertaine", "Non calculée", "960 €", "Date à vérifier"]
+      ]
+    },
+    "lecture": "Brouillon pour Lemaire : « Votre contrat se termine le 15 février. Nous vous proposons de le renouveler, au prix actuel de 2 400 € HT. » Vous choisissez le prix. Pour Olive, vérifiez le contrat signé."
+  },
+  "prerequis": [
+    "La liste de vos contrats en cours et leurs échéances.",
+    "Les contrats signés, retrouvables quand une date paraît douteuse.",
+    "Une personne désignée pour relire chaque proposition préparée."
+  ],
+  "limites": [
+    "Un avenant rangé à part et jamais signalé peut laisser une ancienne échéance dans le suivi.",
+    "Un brouillon de proposition ne dit pas si le client est satisfait : un appel reste utile."
+  ],
+  "questions_longues": [
+    {
+      "question": "Que faire quand les dates de contrat sont éparpillées ?",
+      "reponse": "Des dates de contrat éparpillées se réunissent d'abord dans une seule liste, avec le nom du client et le document d'origine. Commencez par les contrats qui pèsent le plus dans vos ventes. Quand deux fichiers se contredisent, la ligne reste à vérifier sur le contrat signé avant tout calcul."
+    },
+    {
+      "question": "Comment choisir le moment de recontacter le client ?",
+      "reponse": "Le moment de recontacter un client dépend du temps qu'il vous faut pour faire le point, chiffrer et échanger. Un contrat simple demande peu d'avance, un marché avec plusieurs interlocuteurs en demande davantage. Vous choisissez ce délai par type de contrat, puis vous l'ajustez à l'usage. Vérifiez d'abord le préavis écrit dans votre contrat."
+    },
+    {
+      "question": "Peut-on proposer un nouveau prix au renouvellement ?",
+      "reponse": "Un nouveau prix peut figurer dans la proposition de renouvellement, et c'est vous qui le choisissez. Le brouillon reprend le prix actuel comme point de départ, sans l'augmenter de lui-même. Regardez vos coûts et le temps réellement passé, puis expliquez le changement au client avant de lui envoyer la proposition."
+    },
+    {
+      "question": "Que contient le brouillon de proposition de renouvellement ?",
+      "reponse": "Le brouillon de proposition reprend la prestation actuelle, sa période, son prix hors taxes et un message d'accompagnement. Les demandes notées pendant l'année peuvent y être ajoutées comme options. Vous retirez ce qui ne convient pas et complétez ce que seul votre échange avec le client vous a appris."
+    },
+    {
+      "question": "Comment suivre un client resté silencieux après la proposition ?",
+      "reponse": "Un client qui ne répond pas reste visible dans le suivi, avec la date de votre dernier envoi. Fixez un rappel quelques jours plus tard et préférez alors un appel à un second courriel. La ligne n'est close que lorsque vous notez sa réponse, favorable ou non."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois des quatre contrats fictifs et leur situation ; la proposition Lemaire à relire est mise en couleur.",
+    "legende": "Données fictives : un client est à contacter aujourd'hui.",
+    "lignes": [
+      ["Lemaire", "À relire"],
+      ["Brun", "14 janvier"],
+      ["Olive", "À vérifier"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Vos renouvellements de contrats préparés avant l'échéance",
+    "resume_court": "Chaque échéance est suivie, la date de contact rappelée et une proposition préparée, que vous relisez avant de l'envoyer.",
+    "ce_que_ca_change": "Vous abordez chaque renouvellement avec du temps devant vous : la date est visible, un brouillon existe et vous pouvez parler au client avant de rédiger les nouvelles conditions.",
+    "ligne_des_comptes": "Chiffre d'affaires",
+    "situation_depart": "Un client vous appelle : son contrat d'entretien se termine vendredi et il a reçu une autre offre. La date figurait dans un dossier partagé, mais personne ne l'avait relue. Vous chiffrez dans l'urgence, sans avoir fait le point avec lui.",
+    "moyen": "Les échéances de vos contrats sont réunies dans une seule liste. Pour chacune, une date de contact est calculée avec le délai que vous choisissez. Quand elle arrive, un brouillon de proposition vous attend, avec la prestation actuelle.",
+    "etapes": [
+      "Vous listez les contrats et leurs dates",
+      "Le délai de contact est réglé avec vous",
+      "La personne en charge relit le brouillon",
+      "Vous fixez les conditions et envoyez la proposition"
+    ],
+    "validation_humaine": "Vous fixez les conditions, corrigez la proposition et l'envoyez vous-même.",
+    "formation_associee": "Votre équipe apprend à préparer un renouvellement et à revoir ses conditions."
+  },
+  "a_verifier_droit": null
+}

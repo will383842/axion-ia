@@ -65,6 +65,7 @@ vi.mock("../journal", () => ({
 vi.mock("@/server/queue/queues", () => ({ enqueueEmail: (...a: unknown[]) => enqueue(...a) }));
 
 import { ecrireEtEnfilerReponse } from "../envoyer-reponse";
+import { MOTIF_ISSUE_INCONNUE } from "@/lib/email/reponse-manuelle-etat";
 
 const candidature = {
   id: "11111111-1111-1111-1111-111111111111",
@@ -175,11 +176,121 @@ describe("ecrireEtEnfilerReponse — garde contre le doublon", () => {
     expect(r.ecrit).toBe(true);
   });
 
-  it("sans l'option (envoi groupé, réponse automatique), ni verrou ni recherche", async () => {
+  it("sans l'option (réponse automatique), ni verrou ni recherche", async () => {
     await ecrireEtEnfilerReponse(candidature, acteur, contenu);
     expect(ordre).not.toContain("verrou");
     expect(ordre).not.toContain("recherche");
     expect(ordre).toContain("ecriture");
+  });
+});
+
+describe("garde contre le doublon — profondeur de lecture et options de l'envoi groupé", () => {
+  const HEURE = 3600_000;
+  const groupe = {
+    garderContreDoublon: true,
+    fenetreEnvoyeMs: 24 * HEURE,
+    retenirIssueInconnue: true,
+  };
+  type Cond = {
+    deliveryStatus: string;
+    repliedAt?: { gte: Date };
+    sentAt?: { gte: Date };
+    errorMsg?: { startsWith: string };
+  };
+  type Ligne = {
+    id: string;
+    deliveryStatus: string;
+    repliedAt: Date;
+    sentAt?: Date;
+    errorMsg?: string;
+  };
+  /** Table en mémoire : filtre, tri du plus récent au plus ancien et coupe `take` appliqués. */
+  function brancherTable(lignes: Ligne[], identique: string): void {
+    replyFindMany.mockImplementation(async (arg: { where: { OR: Cond[] }; take: number }) =>
+      lignes
+        .filter((l) =>
+          arg.where.OR.some(
+            (c) =>
+              c.deliveryStatus === l.deliveryStatus &&
+              (!c.repliedAt || l.repliedAt >= c.repliedAt.gte) &&
+              (!c.sentAt || (l.sentAt !== undefined && l.sentAt >= c.sentAt.gte)) &&
+              (!c.errorMsg || (l.errorMsg ?? "").startsWith(c.errorMsg.startsWith)),
+          ),
+        )
+        .sort((a, b) => b.repliedAt.getTime() - a.repliedAt.getTime())
+        .slice(0, arg.take),
+    );
+    eventFindFirst.mockImplementation(async (arg: { where: { replyId: { in: string[] } } }) =>
+      arg.where.replyId.in.includes(identique) ? { replyId: identique } : null,
+    );
+  }
+
+  it("six réponses au même objet, l'identique étant la plus ancienne : retenue", async () => {
+    const lignes = Array.from({ length: 6 }, (_, i) => ({
+      id: `r${i}`,
+      deliveryStatus: "sent",
+      repliedAt: new Date(Date.now() - (i + 1) * HEURE),
+    }));
+    brancherTable(lignes, "r5");
+    const r = await ecrireEtEnfilerReponse(candidature, acteur, contenu, groupe);
+    expect(r).toEqual({ ecrit: false, error: "doublon", replyId: "r5" });
+  });
+
+  it("sans l'option (envoi unitaire), une « issue inconnue » identique n'est pas retenue", async () => {
+    brancherTable(
+      [
+        {
+          id: "inconnue",
+          deliveryStatus: "failed",
+          errorMsg: MOTIF_ISSUE_INCONNUE,
+          repliedAt: new Date(Date.now() - HEURE),
+        },
+      ],
+      "inconnue",
+    );
+    const r = await ecrireEtEnfilerReponse(candidature, acteur, contenu, {
+      garderContreDoublon: true,
+    });
+    expect(r).toMatchObject({ ecrit: true });
+  });
+
+  /** Écrite il y a 25 h, en échec, puis partie il y a 10 min par « Réessayer ». */
+  const rejouee = (statut: string, partieIlYa: number): Ligne[] => [
+    {
+      id: "rejouee",
+      deliveryStatus: statut,
+      repliedAt: new Date(Date.now() - 25 * HEURE),
+      sentAt: new Date(Date.now() - partieIlYa),
+    },
+  ];
+
+  it("🔴 envoi groupé : partie il y a moins de 24 h, même écrite avant : retenue", async () => {
+    brancherTable(rejouee("sent", 10 * 60_000), "rejouee");
+    const r = await ecrireEtEnfilerReponse(candidature, acteur, contenu, {
+      ...groupe,
+      retenirDepartRecent: true,
+    });
+    expect(r).toEqual({ ecrit: false, error: "doublon", replyId: "rejouee" });
+  });
+
+  it.each([
+    ["partie il y a 25 h", "sent", 25 * HEURE],
+    ["rebondie après son départ", "bounced", 10 * 60_000],
+  ])("envoi groupé : %s : un nouveau message part", async (_n, statut, partieIlYa) => {
+    brancherTable(rejouee(statut as string, partieIlYa as number), "rejouee");
+    const r = await ecrireEtEnfilerReponse(candidature, acteur, contenu, {
+      ...groupe,
+      retenirDepartRecent: true,
+    });
+    expect(r).toMatchObject({ ecrit: true });
+  });
+
+  it("envoi unitaire : le départ récent d'une réponse ancienne ne retient rien", async () => {
+    brancherTable(rejouee("sent", 10_000), "rejouee");
+    const r = await ecrireEtEnfilerReponse(candidature, acteur, contenu, {
+      garderContreDoublon: true,
+    });
+    expect(r).toMatchObject({ ecrit: true });
   });
 });
 

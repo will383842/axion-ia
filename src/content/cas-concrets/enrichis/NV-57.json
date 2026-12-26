@@ -1,0 +1,111 @@
+{
+  "id": "NV-57",
+  "requete_principale": "prix au cours de l'or",
+  "titre_question": "Comment revoir ses prix au cours de l'or avec l'IA ?",
+  "meta_description": "Revoir ses prix au cours de l'or avec l'IA : coût de remplacement recalculé et pièces à revoir en liste. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut aider un bijoutier à revoir ses prix au cours de l'or, en recalculant le coût de remplacement de chaque pièce chaque mois. Axion-IA.com met en place ce calcul avec les TPE et les PME ; le bijoutier fixe chaque prix et prépare ses étiquettes.",
+  "definition": "Revoir ses prix au cours de l'or consiste à comparer le prix affiché de chaque bijou à ce que coûterait aujourd'hui son remplacement.",
+  "intertitres": {
+    "gain": "Savoir quelles pièces regarder d'abord",
+    "demonstration": "Trois bijoux face au cours du jour",
+    "situation": "Une bague affichée il y a deux ans",
+    "moyen": "Du stock à la liste mensuelle",
+    "conditions": "Ce que le métal ne dit pas",
+    "validation": "Chaque prix reste votre choix",
+    "questions": "Vos questions sur les prix en vitrine"
+  },
+  "forme": "chiffres",
+  "role_ia": "L'IA calcule le coût de remplacement de chaque pièce avec son poids et le cours saisi, puis liste les prix à revoir.",
+  "demonstration": {
+    "entree": [
+      "Cours fictif de l'or fin : 100 € le gramme.",
+      "Bague : 4 g d'or fin, façon 150 €, prix affiché 480 €.",
+      "Chaîne : 8 g d'or fin, façon 100 €, prix affiché 1 200 €.",
+      "Jonc : 10 g d'or fin, façon 200 €, prix affiché 1 100 €.",
+      "Tous les montants sont hors taxes, y compris les prix affichés, ramenés hors taxes."
+    ],
+    "traitement": [
+      "Coût de remplacement = poids d'or fin × cours + façon.",
+      "Prix affiché inférieur au coût : pièce à revoir."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : coût de remplacement de trois bijoux",
+      "colonnes": ["Pièce", "Coût de remplacement", "Prix affiché", "Écart", "État"],
+      "lignes": [
+        ["Bague", "550 €", "480 €", "−70 €", "À revoir"],
+        ["Jonc", "1 200 €", "1 100 €", "−100 €", "À revoir"],
+        ["Chaîne", "900 €", "1 200 €", "+300 €", "Couvert"]
+      ]
+    },
+    "lecture": "La bague et le jonc coûteraient plus cher à remplacer que leur prix affiché. La chaîne reste couverte. Vous choisissez les nouveaux prix, en tenant compte de votre marge."
+  },
+  "prerequis": [
+    "Le stock décrit pièce par pièce : poids, titre et façon.",
+    "Une source publique de cours que vous choisissez et vérifiez.",
+    "Un moment chaque mois pour relire la liste des prix."
+  ],
+  "limites": [
+    "Une pièce signée ou ancienne vaut souvent plus que son métal : fixez son prix vous-même.",
+    "Un poids mal noté à l'inventaire fausse le coût de remplacement calculé.",
+    "Les pierres ne suivent pas le cours de l'or et demandent une estimation séparée."
+  ],
+  "questions_longues": [
+    {
+      "question": "Faut-il changer les prix à chaque variation du cours ?",
+      "reponse": "Les prix n'ont pas à changer à chaque variation du cours de l'or : la liste est revue une fois par mois, au rythme que vous choisissez. Elle montre les pièces dont le prix affiché passe sous le coût de remplacement. Vous décidez lesquelles modifier et lesquelles laisser."
+    },
+    {
+      "question": "Comment fixer le prix d'une pièce signée ou ancienne ?",
+      "reponse": "Une pièce signée ou ancienne ne se résume pas à son poids d'or, et le calcul seul ne suffit pas. Vous fixez son prix selon la marque, l'état, l'époque et la demande. Le coût du métal reste un repère, utile seulement pour ne pas descendre trop bas."
+    },
+    {
+      "question": "L'inventaire détaillé est-il long à faire ?",
+      "reponse": "L'inventaire détaillé peut se faire vitrine par vitrine, en commençant par les pièces les plus chères. Vous notez le poids, le titre du métal, la façon, les pierres et le prix affiché. Le poids et le titre donnent le poids d'or fin. Des photos d'étiquettes ou un ancien fichier servent de point de départ à vérifier."
+    },
+    {
+      "question": "Le cours est-il recherché automatiquement ?",
+      "reponse": "Le cours de l'or peut être repris d'une source publique que vous avez choisie, ou saisi à la main le jour du calcul. La liste affiche la valeur utilisée et sa date, pour que vous puissiez la vérifier. Un cours erroné fausse toutes les pièces à la fois."
+    },
+    {
+      "question": "La marge habituelle entre-t-elle dans la liste ?",
+      "reponse": "La marge habituelle peut être indiquée à côté du coût de remplacement, comme un repère de calcul. Elle ne fixe pas le prix à votre place. Vous gardez la main selon le modèle, l'ancienneté en vitrine et la clientèle, puis vous préparez vous-même vos étiquettes."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois bijoux fictifs ; le jonc, sous son coût de remplacement, est mis en couleur.",
+    "legende": "Données fictives : remplacer le jonc coûterait plus que son prix affiché.",
+    "lignes": [
+      ["Bague", "−70 €"],
+      ["Jonc", "−100 €"],
+      ["Chaîne", "+300 €"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Revoyez vos prix de vitrine au cours de l'or",
+    "resume_court": "Chaque mois, le coût de remplacement des pièces est recalculé et les prix à revoir sortent en liste.",
+    "ce_que_ca_change": "Les pièces dont le prix ne couvre plus le remplacement sortent en tête, et vous savez lesquelles revoir en premier.",
+    "ligne_des_comptes": "Marge brute",
+    "situation_depart": "Vous tenez la boutique avec deux vendeuses. En vitrine, une bague porte un prix fixé il y a deux ans. L'or a monté depuis, et revoir cinq cents pièces à la main prend des soirées. Ce travail est toujours repoussé.",
+    "moyen": "Le stock est décrit pièce par pièce. Chaque mois, le coût de remplacement est recalculé au cours choisi, puis les pièces sous ce coût sont listées en premier. Vous choisissez ensuite chaque prix.",
+    "etapes": [
+      "Vous inventoriez les pièces, vitrine par vitrine",
+      "Le calcul de chaque mois est réglé avec vous",
+      "La liste des prix à revoir sort",
+      "Vous fixez les prix et préparez vos étiquettes"
+    ],
+    "validation_humaine": "Le bijoutier fixe chaque prix et prépare lui-même ses étiquettes.",
+    "formation_associee": "Votre équipe apprend à relire chaque mois la liste des prix à revoir.",
+    "secteurs": ["bijoutier", "horloger", "numismate", "antiquaire"]
+  },
+  "a_verifier_droit": null
+}

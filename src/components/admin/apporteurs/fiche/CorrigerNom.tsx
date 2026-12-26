@@ -7,6 +7,7 @@
 import { useState, useTransition } from "react";
 
 import { corrigerNomAction } from "@/features/apporteurs-reseau/actions-identite";
+import { appelSur } from "@/features/apporteurs-reseau/appel-sur";
 
 export function CorrigerNom({
   apporteurId,
@@ -33,11 +34,13 @@ export function CorrigerNom({
           const fd = new FormData(ev.currentTarget);
           demarrer(async () => {
             setRetour(
-              await corrigerNomAction({
-                apporteurId,
-                prenom: String(fd.get("prenom") ?? ""),
-                nom: String(fd.get("nom") ?? ""),
-              }),
+              await appelSur(() =>
+                corrigerNomAction({
+                  apporteurId,
+                  prenom: String(fd.get("prenom") ?? ""),
+                  nom: String(fd.get("nom") ?? ""),
+                }),
+              ),
             );
           });
         }}

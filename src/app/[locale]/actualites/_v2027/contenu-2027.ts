@@ -5,7 +5,7 @@
 export const TITRE_ACTUALITES_2027 = "Actualités IA pour dirigeants : l’essentiel · Axion-IA.com";
 
 export const DESCRIPTION_ACTUALITES_2027 =
-  "Les nouveautés de l’IA qui comptent pour un dirigeant, expliquées sans jargon. Chaque brève cite sa source. Pas d’effet de mode.";
+  "Les nouveautés de l’IA qui comptent pour un dirigeant, expliquées sans jargon. Chaque brève cite sa source et porte sa date. Pas d’effet de mode.";
 
 export const BREF_ACTUALITES_2027 =
   "Axion-IA.com sélectionne les nouveautés de l’IA qui comptent pour un dirigeant d’entreprise, d’association ou de collectivité, et les explique sans jargon. Chaque brève cite sa source d’origine, sa date de publication et sa date de mise à jour.";
@@ -45,4 +45,4 @@ export const FAQ_ACTUALITES_2027 = [
 
 /** Rédaction assistée par une IA : mention gardée sur chaque brève (registre : transparence). */
 export const MENTION_IA_2027 =
-  "Brève rédigée avec l’aide d’une IA générative, puis relue avant publication.";
+  "Brève rédigée avec l’aide d’une IA générative, puis contrôlée avant publication.";

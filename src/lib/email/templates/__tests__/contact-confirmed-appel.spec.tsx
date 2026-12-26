@@ -38,37 +38,37 @@ const CAS: Record<string, Record<string, unknown>> = {
   },
 };
 
-/** [objet, html, texte] relevés sur `origin/main`, avant le champ `appel`. */
+/** [objet, html, texte] relevés sur `origin/main`, avant le champ `appel` ; « equipe-fr » recalé (fiche 14 : bouton sans durée ; slogan du 22/12/2026 dans l'en-tête). « simple-fr », « simple-en », « equipe-en » et « garde-en » recalés par la fiche L1 (accusés par type). */
 const AVANT: Record<string, readonly [string, string, string]> = {
   "simple-fr": [
-    "a3c02864d3687f0c32a1656f6b0e96f67588485369f23f44ab1125e96ba400c3",
-    "2d6428c1d51acb51c926efb8f8c66a2294dcbbb4269cb8229c10f500234cf5b3",
-    "a472df380ecca62e403821f4c71dcc19d4f92b865fbee1a101ddf42e3452963b",
+    "645354686566da8a9df2e84351aee30e54d24f8ce888e809b2a2892296a3e2fa",
+    "e96a9ad5e9cea540336dc36d28e6844f9d85489e6e0f1a11c3bc7f65025b7202",
+    "0a3b29fb161fe888cab3d8774753d799a42f0eaf03f6127f6fe7426dd0f4c650",
   ],
   "simple-en": [
-    "6750e23c415548c8ec4198a86058ea8e6caf07665ffc31d2bd2e32f2dc2052ca",
-    "79b6f821bea0bda4da67513296517c4b2b6cf0a675695f0d6185d52a3869bfe7",
-    "3826c4891fefefa2df8a4c10e364d72d371d3ea19e8f984a603e23ad5a49ea74",
+    "c6d80a15c0af9e2a37df8a66ce0be5df0da8f21e42dfd51c8b016ae774adcd76",
+    "a610b89ced71a2b213eda2fe47b072916accabddc45ca076cfba97f2c9aae159",
+    "09ec7ddf6df70675d969c93ac35f693fdcdaf34a7f55ae1c8d2d40974fa619aa",
   ],
   "equipe-fr": [
     "98c7fb9474f1142cc755a6d8d99d6c00ae984ff2dc2519e7d971c09340b7d32c",
-    "72ef8ac86fd2caf7a593b1639f7aa08afc3f7624ee8a4daa748593946e62b5d3",
-    "8ebdf79f379e992a0f22e9b5806735fd2d41457f5fd2524a5ad417d43c8f092c",
+    "d0842aea206acd5dba7c3d20b3f5f09d8b3588f049487db0c6cebe02c3828f1a",
+    "cc28818f551f106611d21a4c5733bf2c2ca79d36761d7a6c9bc12575b15a6e10",
   ],
   "equipe-en": [
-    "6750e23c415548c8ec4198a86058ea8e6caf07665ffc31d2bd2e32f2dc2052ca",
-    "61e15ce148a2fc4a96feba8b8113363994a0b4e33c676fe4c4add94001e25e52",
-    "4f36ac3a681e5a92059d3e67bfd061c70a32d4308e16807ddf74d42a6cddef39",
+    "c6d80a15c0af9e2a37df8a66ce0be5df0da8f21e42dfd51c8b016ae774adcd76",
+    "e9c1ee5790b6223a20a7f80f25184a631450c166198e8e362635d5f12a68830c",
+    "cea270e5f0912518f6a7076da89bb8a42a82849ef95089fa9e5a02633b709b8c",
   ],
   "garde-fr": [
     "286694f9ed8dbb819e49008f2f37910ffb5399c1e69432997a6c275859895b32",
-    "cdc98d7a801dc91763f2ff37648d89092f537feca525923b23eecc4d69702295",
-    "fd6a47c56f3556d73ca6dad5b0b304bc40ef9d8a746bbbbeb6367b5a08f61127",
+    "fd90fa422858544fcad68ff65ebe7040359e7b30f9db33cda1701ee58a126d9f",
+    "6a5a15a72d4e1f476841b024ef8bb4bbfc9d58283ac4f5c0bcc628183262b18c",
   ],
   "garde-en": [
-    "6750e23c415548c8ec4198a86058ea8e6caf07665ffc31d2bd2e32f2dc2052ca",
-    "61e15ce148a2fc4a96feba8b8113363994a0b4e33c676fe4c4add94001e25e52",
-    "4f36ac3a681e5a92059d3e67bfd061c70a32d4308e16807ddf74d42a6cddef39",
+    "c6d80a15c0af9e2a37df8a66ce0be5df0da8f21e42dfd51c8b016ae774adcd76",
+    "e9c1ee5790b6223a20a7f80f25184a631450c166198e8e362635d5f12a68830c",
+    "cea270e5f0912518f6a7076da89bb8a42a82849ef95089fa9e5a02633b709b8c",
   ],
 };
 

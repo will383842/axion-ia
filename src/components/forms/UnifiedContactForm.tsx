@@ -14,7 +14,7 @@
 //
 // CE QUI CHANGE
 // -------------
-//   1. Sélecteur d'objet COMPACT : pastilles à emoji, les six intentions
+//   1. Sélecteur d'objet COMPACT : pastilles de texte, les six intentions
 //      commerciales visibles, les sept autres repliées derrière « Autre sujet ».
 //      Le bloc passe d'environ 480 px de haut à environ 190 px.
 //   2. `<input type="radio">` NATIFS, visuellement masqués, au lieu de
@@ -84,6 +84,9 @@ import { cn } from "@/lib/utils";
 
 // ---- Labels i18n ----------------------------------------------------------
 
+/** Effectifs proposés dans le formulaire : TPE, PME, puis un seul choix au-delà (la valeur « grande_entreprise » reste acceptée par le schéma, sans être proposée). */
+const EFFECTIFS_PROPOSES = COMPANY_SIZES.filter((s) => s !== "grande_entreprise");
+
 const LABELS = {
   fr: {
     formAriaLabel: "Formulaire de contact Axion-IA.com",
@@ -91,7 +94,7 @@ const LABELS = {
     typeMore: "Autre sujet",
     nouveau: "Nouveau",
     typeMoreClose: "Masquer les autres sujets",
-    typePrompt: "Un seul choix suffit — il oriente votre message vers la bonne personne.",
+    typePrompt: "Un seul choix suffit : il oriente votre message vers la bonne personne.",
     // Libellés COURTS : ce sont des pastilles, pas des cartes. Le libellé long
     // reste dans `unifiedTypeLabel` (schema) pour les e-mails et la console.
     typeOptions: {
@@ -121,7 +124,7 @@ const LABELS = {
     emailPlaceholder: "vous@entreprise.com",
     telephone: "Téléphone",
     // Exemples fictifs (plage ARCEP 06 39 98 xx xx) — jamais un numéro attribuable.
-    telephoneHint: "06 39 98 12 34, ou avec l'indicatif du pays — ex. +212…",
+    telephoneHint: "06 39 98 12 34, ou avec l'indicatif du pays (ex. +212…)",
     telephonePlaceholder: "+33 6 39 98 12 34",
     ville: "Ville",
     villePlaceholder: "Paris",
@@ -136,9 +139,9 @@ const LABELS = {
     companyNamePlaceholder: "Nom de votre entreprise",
     companySize: "Effectif",
     companySizeOptions: {
-      tpe: "TPE — 1 à 19",
-      pme: "PME — 20 à 250",
-      eti: "250 à 5 000 personnes",
+      tpe: "TPE : 1 à 19",
+      pme: "PME : 20 à 250",
+      eti: "Plus de 250 personnes",
       grande_entreprise: "Plus de 5 000 personnes",
     },
     companySector: "Secteur d'activité",
@@ -174,17 +177,17 @@ const LABELS = {
       "Un consultant senior Axion-IA.com vous recontacte personnellement. Votre projet a notre entière attention.",
     failure: "Une erreur est survenue. Réessayez ou écrivez à contact@axion-ia.com.",
     captchaBlocked:
-      "Le contrôle anti-spam (Cloudflare) est bloqué par votre navigateur ou une extension. Autorisez « challenges.cloudflare.com » (ou désactivez votre bloqueur pour ce site), puis réessayez — ou écrivez-nous directement à contact@axion-ia.com.",
+      "Le contrôle anti-spam (Cloudflare) est bloqué par votre navigateur ou une extension. Autorisez « challenges.cloudflare.com » (ou désactivez votre bloqueur pour ce site), puis réessayez, ou écrivez-nous directement à contact@axion-ia.com.",
     pageOutdated:
       "Cette page a expiré suite à une mise à jour du site. Rechargez la page (Ctrl+R / ⌘+R) puis renvoyez votre demande.",
     typeRequired: "Choisissez un objet pour continuer.",
     submitAgain: "Faire une autre demande",
     referenceLabel: "Référence",
     trustPills: [
-      "✉️ Réponse personnelle",
-      "🧑 Lu par un consultant senior",
-      "🔒 RGPD · données en UE",
-      "🙂 Sans engagement",
+      "Réponse personnelle",
+      "Lu par un consultant senior",
+      "RGPD · données en UE",
+      "Sans engagement",
     ],
   },
   en: {
@@ -193,7 +196,7 @@ const LABELS = {
     typeMore: "Another topic",
     nouveau: "New",
     typeMoreClose: "Hide other topics",
-    typePrompt: "One choice is enough — it routes your message to the right person.",
+    typePrompt: "One choice is enough: it routes your message to the right person.",
     typeOptions: {
       journee_ia: "AI Day",
       audit: "AI audit",
@@ -220,7 +223,7 @@ const LABELS = {
     email: "Work email",
     emailPlaceholder: "you@company.com",
     telephone: "Phone",
-    telephoneHint: "With country code — e.g. +33 6 39 98 12 34",
+    telephoneHint: "With country code (e.g. +33 6 39 98 12 34)",
     telephonePlaceholder: "+33 6 39 98 12 34",
     ville: "City",
     villePlaceholder: "Paris",
@@ -235,10 +238,10 @@ const LABELS = {
     companyNamePlaceholder: "Company name",
     companySize: "Headcount",
     companySizeOptions: {
-      tpe: "Small — 1 to 19",
-      pme: "SME — 20 to 250",
-      eti: "Mid-cap — 250 to 5,000",
-      grande_entreprise: "Enterprise — 5,000+",
+      tpe: "Small: 1 to 19",
+      pme: "SME: 20 to 250",
+      eti: "More than 250",
+      grande_entreprise: "Enterprise: 5,000+",
     },
     companySector: "Sector",
     companySectorPlaceholder: "Industry, retail, healthcare…",
@@ -273,47 +276,23 @@ const LABELS = {
       "A senior Axion-IA.com consultant will get back to you personally. Your project has our full attention.",
     failure: "An error occurred. Try again or email contact@axion-ia.com.",
     captchaBlocked:
-      "The anti-spam check (Cloudflare) is blocked by your browser or an extension. Allow « challenges.cloudflare.com » (or disable your blocker for this site) and try again — or email us directly at contact@axion-ia.com.",
+      "The anti-spam check (Cloudflare) is blocked by your browser or an extension. Allow « challenges.cloudflare.com » (or disable your blocker for this site) and try again, or email us directly at contact@axion-ia.com.",
     pageOutdated:
       "This page expired after a site update. Reload the page (Ctrl+R / ⌘+R) and resend your request.",
     typeRequired: "Pick a topic to continue.",
     submitAgain: "Send another request",
     referenceLabel: "Reference",
     trustPills: [
-      "✉️ Personal reply",
-      "🧑 Read by a senior consultant",
-      "🔒 GDPR · data in the EU",
-      "🙂 No commitment",
+      "Personal reply",
+      "Read by a senior consultant",
+      "GDPR · data in the EU",
+      "No commitment",
     ],
   },
 } as const;
 
-// ---- Emoji + accent par intention -----------------------------------------
+// ---- Accent par intention -------------------------------------------------
 //
-// Le pictogramme est un EMOJI et non une icône `lucide-react` : décision de
-// Will du 2026-08-25, qui lève la doctrine « jamais d'emoji décoratif ». Un
-// emoji est reconnu plus vite qu'un glyphe monochrome sur une pastille de
-// 32 px, et il donne à la page le ton que Will demande.
-//
-// Chaque emoji est enveloppé d'un `aria-hidden` : le libellé textuel porte
-// seul l'information, donc rien ne dépend de la police emoji du poste ni de la
-// couleur (WCAG 1.4.1).
-const TYPE_EMOJI: Record<UnifiedContactType, string> = {
-  journee_ia: "🗓️",
-  audit: "🔍",
-  implementation: "⚙️",
-  formation: "🎓",
-  un_a_un: "🧭",
-  devis: "📄",
-  partenariat: "🤝",
-  presse: "📰",
-  recrutement: "💼",
-  speaker: "🎤",
-  investisseur: "📈",
-  support_client: "🛟",
-  autre: "💬",
-};
-
 // Groupe 1 = les accents de la palette services (le visiteur retrouve le
 // bleu de l'Audit et le sage de l'Implémentation vus dans le menu).
 // Groupe 2 = terracotta unique, à dessein : la polychromie reste réservée aux
@@ -801,7 +780,7 @@ function UnifiedContactFormBody({
               size="lg"
               className={`${classeEvenementAppel(champsEquipe.depuisAppel ?? "equipe-page-email")} mt-4`}
             >
-              Réserver un appel (45 min, gratuit)
+              Réserver un appel (gratuit)
             </Cta>
           </>
         ) : null}
@@ -881,9 +860,6 @@ function UnifiedContactFormBody({
             PILL_CHECKED[accent],
           )}
         >
-          <span aria-hidden="true" className={compact ? "text-[13px]" : "text-[15px]"}>
-            {TYPE_EMOJI[opt]}
-          </span>
           {t.typeOptions[opt]}
           {opt === "journee_ia" ? (
             // Badge statique, dans le flux de la pastille : il ne change jamais
@@ -1149,7 +1125,9 @@ function UnifiedContactFormBody({
             </p>
           )}
         </div>
-        <div className="grid gap-1.5">
+        {/* `content-start` : sans lui, la cellule s'étire à la hauteur de sa voisine (aide sous le
+            téléphone) et le champ « Ville » descend d'environ 20 px. */}
+        <div className="grid content-start gap-1.5">
           <Label htmlFor="unified-ville">
             {t.ville}
             <Req />
@@ -1320,7 +1298,7 @@ function UnifiedContactFormBody({
           onClick={() => setAdvancedOpen((v) => !v)}
           aria-expanded={advancedOpen}
           aria-controls="unified-advanced"
-          className="group text-fg-soft hover:text-terracotta-deep focus-visible:ring-terracotta inline-flex items-center gap-2 rounded text-[13.5px] font-semibold focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
+          className="group text-fg-soft hover:text-terracotta-deep focus-visible:ring-terracotta -my-2 inline-flex min-h-11 items-center gap-2 rounded text-[13.5px] font-semibold focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
         >
           <ChevronDown
             aria-hidden="true"
@@ -1344,7 +1322,7 @@ function UnifiedContactFormBody({
                 className="border-border-strong bg-paper text-fg focus-visible:border-terracotta focus-visible:ring-terracotta/20 h-12 rounded-lg border px-3 text-base transition focus-visible:ring-4 focus-visible:outline-none"
               >
                 <option value="">{t.selectNone}</option>
-                {COMPANY_SIZES.map((s) => (
+                {EFFECTIFS_PROPOSES.map((s) => (
                   <option key={s} value={s}>
                     {t.companySizeOptions[s]}
                   </option>
@@ -1393,6 +1371,8 @@ function UnifiedContactFormBody({
       <div className="border-border bg-bg flex items-start gap-3 rounded-2xl border p-4">
         <Checkbox
           id="unified-consent"
+          // Contour des champs du socle (3:1 au moins sur l'ivoire) ; cochée : brique, jamais le bleu.
+          className="before:border-border-field data-[state=checked]:before:border-terracotta data-[state=checked]:before:bg-terracotta before:border-2"
           aria-required="true"
           checked={!!consent}
           onCheckedChange={(c) =>

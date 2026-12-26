@@ -1,0 +1,108 @@
+{
+  "id": "OC-10",
+  "requete_principale": "retrouver une procédure interne",
+  "titre_question": "Comment retrouver une procédure interne avec l'IA ?",
+  "meta_description": "Retrouver une procédure interne avec l'IA : question en mots courants, réponse avec sa source et doutes signalés. Exemple sur données fictives.",
+  "reponse_directe": "L'IA peut aider à retrouver une procédure interne : un collaborateur pose sa question en mots courants et reçoit une réponse tirée de vos documents, avec la source. Axion-IA.com met en place cette recherche avec les TPE et les PME ; un responsable désigne les références.",
+  "definition": "Une procédure interne est la marche à suivre que votre entreprise a fixée pour une tâche, comme traiter un retour, ouvrir le local ou préparer une commande.",
+  "intertitres": {
+    "gain": "La réponse sans déranger une collègue",
+    "demonstration": "Trois questions posées aux documents",
+    "situation": "Le classeur, le fichier et la mémoire",
+    "moyen": "De la question au passage d'origine",
+    "conditions": "Quand la recherche reste sans réponse",
+    "validation": "Qui désigne les documents de référence ?",
+    "questions": "Vos questions sur la recherche interne"
+  },
+  "forme": "echange",
+  "role_ia": "L'IA cherche dans les documents autorisés, rédige une réponse courte avec sa source et signale les contradictions ou l'absence de consigne écrite.",
+  "demonstration": {
+    "entree": [
+      "Fiche « Retours », validée : contrôler l'article, noter le motif, prévenir Nadia.",
+      "Ancienne note d'accueil : rembourser tout de suite.",
+      "Notice « Caisse », validée : compter le fond avant l'ouverture.",
+      "Questions : retour produit, ouverture de caisse, prêt de la camionnette."
+    ],
+    "traitement": [
+      "Faire passer les documents validés avant les anciennes notes.",
+      "Sans passage trouvé, ne pas proposer de consigne."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : réponses à trois questions de l'équipe",
+      "colonnes": ["Question", "Réponse préparée", "Source"],
+      "lignes": [
+        ["Retour produit", "Contrôler, noter le motif, prévenir Nadia", "Fiche « Retours »"],
+        ["Ouverture de caisse", "Compter le fond avant d'ouvrir", "Notice « Caisse »"],
+        ["Prêt de la camionnette", "Aucune consigne trouvée", "Aucune"]
+      ]
+    },
+    "lecture": "La fiche validée l'emporte sur l'ancienne note, dont la contradiction est signalée au responsable. Pour la camionnette, le collaborateur demande à une personne, puis la règle peut être écrite."
+  },
+  "prerequis": [
+    "Des procédures lisibles, même anciennes, réunies dans un espace.",
+    "Un responsable pour désigner les documents qui font foi.",
+    "Des droits d'accès définis pour chaque équipe ou personne."
+  ],
+  "limites": [
+    "Un document périmé mais encore désigné comme référence produira une réponse fausse avec sa source.",
+    "Les habitudes jamais écrites restent introuvables, même si toute l'équipe les connaît.",
+    "Un schéma, une photo ou une note manuscrite peut être mal lu et demander une vérification."
+  ],
+  "questions_longues": [
+    {
+      "question": "Que se passe-t-il si deux documents se contredisent ?",
+      "reponse": "Deux documents contradictoires sont signalés, et le document désigné comme référence passe devant. Le responsable ouvre les deux passages, choisit la consigne à conserver et retire ou marque l'ancienne version. Tant que la question n'est pas tranchée, le collaborateur demande confirmation avant d'agir."
+    },
+    {
+      "question": "Comment vérifier que la réponse est la bonne ?",
+      "reponse": "La réponse se vérifie en ouvrant la source indiquée et en lisant le passage complet. Contrôlez le titre, la date et la situation visée, car une consigne pour le magasin peut ne pas convenir à l'atelier. Pour une action sensible, faites confirmer par la personne responsable."
+    },
+    {
+      "question": "Tout le monde peut-il consulter tous les documents ?",
+      "reponse": "Chaque personne consulte uniquement les documents ouverts à son rôle, et la recherche respecte ces accès. Les dossiers du personnel et les informations réservées restent à part. Testez plusieurs profils avant l'ouverture à l'équipe, puis retirez les accès quand une personne change de poste ou part."
+    },
+    {
+      "question": "Que faire quand la procédure n'est écrite nulle part ?",
+      "reponse": "Quand la procédure n'est écrite nulle part, la recherche le dit et ne propose pas de consigne. Le collaborateur s'adresse au responsable. La question est conservée dans une liste, pour rédiger une courte fiche, la faire valider et la rendre disponible à la prochaine demande."
+    },
+    {
+      "question": "Faut-il réécrire tous les documents avant de commencer ?",
+      "reponse": "Vous pouvez commencer sans réécrire tous les documents, à partir des procédures les plus demandées. Écartez les versions manifestement anciennes et désignez les références. Les questions réelles de l'équipe montrent ensuite quelles fiches compléter, ce qui évite de reprendre des dossiers que personne n'ouvre."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois questions fictives de l'équipe ; la camionnette, sans consigne trouvée, est mise en couleur.",
+    "legende": "Données fictives : une règle reste à écrire.",
+    "lignes": [
+      ["Retour", "Fiche trouvée"],
+      ["Caisse", "Notice trouvée"],
+      ["Camionnette", "Aucune consigne"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les consignes de l'entreprise retrouvées avec leur source",
+    "resume_court": "Chacun pose sa question en mots courants et reçoit la réponse tirée de vos documents, avec sa source.",
+    "ce_que_ca_change": "Les nouveaux peuvent chercher eux-mêmes une consigne et vérifier sa source. Les anciens gardent leur attention pour les cas qui demandent vraiment leur expérience. La consigne écrite reste dans l'entreprise.",
+    "situation_depart": "Une nouvelle recrue demande comment traiter un retour produit. La réponse est dans un classeur, dans un vieux fichier, ou dans la mémoire d'une collègue en congé. La personne présente s'interrompt pour chercher. Les anciens répètent les mêmes explications.",
+    "moyen": "Vos procédures, notices et anciens dossiers sont réunis, avec accès et références. La question posée déclenche une recherche, puis une courte réponse renvoie au passage d'origine. Les manques et contradictions sont signalés. La source reste ouvrable en entier.",
+    "etapes": [
+      "L'équipe rassemble ses documents",
+      "La recherche est réglée avec sources",
+      "Un responsable désigne les références",
+      "L'équipe pose ses questions"
+    ],
+    "validation_humaine": "Un responsable valide les documents qui font foi ; chaque réponse indique sa source.",
+    "formation_associee": "Votre équipe apprend à interroger les documents et vérifier la source."
+  },
+  "a_verifier_droit": null
+}

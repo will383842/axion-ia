@@ -1,0 +1,241 @@
+{
+  "slug": "travail-fait-mais-pas-facture",
+  "requete_principale": "travail non facturé",
+  "titre_question": "Travail non facturé : que faire ?",
+  "meta_description": "Travail non facturé : retrouvez heures, pièces et demandes en plus, décidez quoi facturer, puis notez chaque ajout le jour même.",
+  "reponse_directe": "Pour retrouver un travail non facturé, commencez par comparer vos factures avec les traces de la semaine passée : messages, photos, agenda et bons. Décidez ensuite ligne par ligne quoi facturer. Axion-IA.com aide les TPE et les PME à organiser ce contrôle avec l'IA.",
+  "definition": "Un travail non facturé est une prestation, des heures ou des fournitures réellement apportées à un client, qui n'apparaissent sur aucune de vos factures.",
+  "intro": "Une retouche demandée au passage, une pièce posée en plus, une heure d'attente : chacune paraît petite. Au bureau, personne n'en entend parler, et la facture reprend seulement le devis.\n\nLe travail a pourtant coûté du temps et des achats. Pour le retrouver, il faut relier ce qui s'est passé sur place à ce qui est parti au client, puis choisir ce que vous demandez.",
+  "signaux": [
+    "Vous apprenez après coup qu'un salarié a ajouté une tâche à la demande du client.",
+    "Vos fournitures partent plus vite que ce que montrent vos factures.",
+    "Vous reconstituez vos heures de mémoire à la fin du mois.",
+    "Vous offrez un supplément parce que vous n'avez pas annoncé son prix à temps.",
+    "Des bons de travail restent dans les véhicules ou sur un coin de bureau."
+  ],
+  "parties": [
+    {
+      "intertitre": "Fouiller la semaine écoulée",
+      "texte": "Commencez par ce qui existe déjà : agenda, messages, photos, bons signés et achats de fournitures. Chaque trace qui ne correspond à aucune ligne de facture mérite une question.\n\nNe facturez rien à l'aveugle. Un geste gratuit volontaire n'est pas un oubli, à condition de l'avoir choisi.",
+      "cas": [
+        {
+          "id": "AA-11",
+          "slug": "retrouvez-les-travaux-jamais-factures",
+          "phrase": "Vous recevez chaque semaine la liste des travaux, livraisons et heures notés qui manquent sur les factures, avec le client concerné."
+        }
+      ]
+    },
+    {
+      "intertitre": "Noter les ajouts sur place",
+      "texte": "Le bon moment pour écrire est celui où le travail se fait. Demandez à l'équipe de noter l'ajout, la pièce et le temps avant de quitter le client, avec une photo si elle est utile.\n\nLa personne au bureau reçoit alors l'information sans attendre la fin de semaine.",
+      "cas": [
+        {
+          "id": "PI-42",
+          "slug": "informations-du-terrain-remontees-le-jour-meme",
+          "phrase": "Votre équipe saisit sur téléphone les travaux ajoutés avec photos, et la facture peut partir vite, avec la signature du client."
+        },
+        {
+          "id": "ME-05",
+          "slug": "bon-d-intervention-signe-sur-place",
+          "phrase": "Vos pièces et vos heures sont notées et signées chez le client, puis arrivent au bureau prêtes pour préparer la facture."
+        },
+        {
+          "id": "SP-36",
+          "slug": "prestations-annexes-enfin-facturees",
+          "phrase": "En transport ou en entrepôt, les attentes, le stockage et les manutentions sont relevés sur place, puis préparés en lignes de facture selon le contrat de chaque client."
+        }
+      ]
+    },
+    {
+      "intertitre": "Annoncer le supplément avant de le faire",
+      "texte": "Un supplément annoncé à la fin se discute mal. Dès que la demande sort de ce qui était prévu, écrivez ce qui change, le prix et l'effet sur la date.\n\nAttendez l'accord du client. Si le désaccord porte sur vos engagements, demandez conseil à votre avocat.",
+      "cas": [
+        {
+          "id": "SP-49",
+          "slug": "demandes-hors-contrat-reperees-et-facturees",
+          "phrase": "Chaque demande est comparée au contrat ; si elle le dépasse, le chef de projet est averti et une proposition chiffrée en temps est préparée."
+        },
+        {
+          "id": "NV-35",
+          "slug": "retrouvez-resultat-facturant-tout-ce-qui-est",
+          "phrase": "Chaque demande en plus sur vos chantiers devient un avenant envoyé après votre validation, et la matière est commandée d'après le devis."
+        },
+        {
+          "id": "NV-43",
+          "slug": "faites-payer-travail-reel-annoncant-supplement-avant",
+          "phrase": "Pour un service sur rendez-vous, le client reçoit d'avance le prix et la durée, supplément compris, et le bon créneau est réservé."
+        }
+      ]
+    },
+    {
+      "intertitre": "Compter le temps passé par dossier",
+      "texte": "Quand vous vendez des heures ou des étapes, la mémoire de fin de mois ne suffit pas. Notez le temps au fil de la journée, avec le nom du dossier.\n\nComparez ensuite au prix convenu. Vous voyez ce qui reste à facturer et les missions qui débordent.",
+      "cas": [
+        {
+          "id": "ME-19",
+          "slug": "temps-passe-facture-dossier-par-dossier",
+          "phrase": "Vous dictez le temps au fil de l'eau, et obtenez pour chaque client un état avec les honoraires convenus, à relire avant facturation."
+        },
+        {
+          "id": "MC-19",
+          "slug": "honoraires-suivis-phase-par-phase",
+          "phrase": "Vos heures sont comparées au budget de chaque phase, une alerte signale les dérives et la facture se prépare dès qu'une phase finit."
+        }
+      ]
+    },
+    {
+      "intertitre": "Constater l'état du matériel au retour",
+      "texte": "Si vous louez ou prêtez du matériel, un manque ou un dégât oublié devient un travail et un coût que vous portez seul. Listez l'état au départ, puis au retour, devant le client.\n\nGardez des photos des deux moments. Vous décidez ensuite ce que vous demandez.",
+      "cas": [
+        {
+          "id": "PI-52",
+          "slug": "materiel-loue-controle-du-depart-au-retour",
+          "phrase": "Chaque article loué est noté à la sortie et contrôlé au retour, et les manques ou dégâts peuvent rejoindre la facture de location."
+        },
+        {
+          "id": "MC-25",
+          "slug": "etat-materiel-photos-depart-retour",
+          "phrase": "Vous disposez de photos datées et de la signature du client au départ et au retour pour justifier une remise en état."
+        }
+      ]
+    }
+  ],
+  "exemple": {
+    "intertitre": "Trier les traces avant de facturer",
+    "entree": "Atelier Ocre, peintre fictif à 60 € l'heure, relit sa semaine : un joint à 40 €, posé en une heure et demandé par message ; quatre sacs d'enduit à 30 €, bon signé ; une couche au portail, 300 € ; un réglage promis gratuit, 80 €.",
+    "tableau": {
+      "titre": "Exemple fictif : quatre traces de travail absentes des factures d'une semaine",
+      "colonnes": ["Trace retrouvée", "Ce qui a été fait", "Montant", "Décision"],
+      "lignes": [
+        ["Message", "Joint posé et 1 h", "100 €", "À facturer"],
+        ["Bon de livraison", "4 sacs d'enduit", "120 €", "À facturer"],
+        ["Photo", "Couche ajoutée au portail", "300 €", "Accord à retrouver"],
+        ["Agenda", "Réglage promis gratuit", "80 €", "Gratuit par choix"]
+      ]
+    },
+    "lecture": "Les quatre traces valent 600 €. Seuls 220 € sont prêts à facturer. Les 300 € du portail attendent une confirmation du client, et les 80 € restent un geste choisi."
+  },
+  "premier_pas": "Lundi, prenez l'agenda et les messages de la semaine passée. Listez chaque intervention, puis posez la facture ou le devis à côté.\n\nEntourez tout ce qui n'y figure pas. Demandez à la personne présente ce qui s'est passé. Choisissez ensuite : facturer, confirmer avec le client ou offrir. Gardez cette liste : elle montre quels oublis reviennent et à quel endroit ils naissent.",
+  "limites": [
+    "L'IA ne peut pas retrouver un travail que personne n'a noté, photographié ni mentionné.",
+    "L'IA ne sait pas seule ce que vous aviez promis d'offrir ni ce que le client a accepté de vive voix.",
+    "Une personne décide de chaque ligne et relit la facture ; en cas de désaccord, votre avocat ou votre expert-comptable vous conseille."
+  ],
+  "chiffres_publics": [],
+  "questions": [
+    {
+      "question": "Comment montrer qu'un supplément a bien été demandé ?",
+      "reponse": "Rassemblez ce qui montre que le client a demandé le supplément : son message, le bon qu'il a signé ou la note prise le jour même. Une photo datée montre seulement le travail fait. Si rien n'existe, appelez-le et confirmez avec lui avant de facturer. Pour les prochaines fois, demandez un accord écrit, même très court."
+    },
+    {
+      "question": "Comment annoncer à un client un oubli de facturation ?",
+      "reponse": "Pour un oubli de facturation, appelez le client ou écrivez-lui simplement, en rappelant sa demande, la date et ce qui a été fait. Joignez la photo ou le bon signé. Présentez la somme sans reproche et laissez-lui poser ses questions. Un message clair avant la facture limite le risque qu'il la découvre et la mette de côté."
+    },
+    {
+      "question": "Comment faire noter les suppléments par mon équipe ?",
+      "reponse": "Pour faire noter les suppléments, demandez à chacun trois informations seulement : le client, ce qui a été ajouté, le temps ou la pièce. La saisie doit se faire sur place, sur un support que tout le monde a sous la main. Montrez ensuite à l'équipe les lignes retrouvées, pour qu'elle voie à quoi sert l'effort."
+    },
+    {
+      "question": "Faut-il facturer tous les petits gestes ?",
+      "reponse": "Vous pouvez offrir un petit geste, mais il vaut mieux le décider que l'oublier. Notez-le comme gratuit, avec sa valeur, et signalez-le au client si cela vous paraît utile. Vous saurez ainsi ce que vous donnez, à qui, et pourrez fixer une règle claire pour toute l'équipe."
+    },
+    {
+      "question": "L'IA peut-elle créer la facture toute seule ?",
+      "reponse": "L'IA peut préparer les lignes à partir de ce qui a été noté, mais une personne doit les valider avant l'envoi. Elle signale un écart sans savoir toujours s'il s'agit d'un oubli, d'un geste gratuit ou d'un travail compris dans le prix. Le responsable de la facturation tranche."
+    },
+    {
+      "question": "À quel rythme comparer le travail fait et les factures ?",
+      "reponse": "Comparez le travail fait et les factures une fois par semaine, à jour fixe. Les souvenirs sont encore frais, les personnes concernées peuvent répondre et le client reconnaît la demande. Si vos interventions sont nombreuses, un court contrôle en fin de journée évite que les questions s'accumulent."
+    }
+  ],
+  "image": {
+    "alt": "Tableau fictif de quatre traces de travail hors facture ; le portail attend une confirmation du client.",
+    "legende": "Exemple type : trier avant de facturer.",
+    "lignes": [
+      ["Joint et 1 h", "100 €"],
+      ["4 sacs d'enduit", "120 €"],
+      ["Portail", "300 €"],
+      ["Réglage gratuit", "80 €"]
+    ],
+    "decisive": 2
+  },
+  "mention": "Exemples types, non tirés de clients réels.",
+  "cas_lies": [
+    {
+      "code": "AA-11",
+      "slug": "retrouvez-les-travaux-jamais-factures"
+    },
+    {
+      "code": "PI-42",
+      "slug": "informations-du-terrain-remontees-le-jour-meme"
+    },
+    {
+      "code": "SP-36",
+      "slug": "prestations-annexes-enfin-facturees"
+    },
+    {
+      "code": "SP-49",
+      "slug": "demandes-hors-contrat-reperees-et-facturees"
+    },
+    {
+      "code": "NV-35",
+      "slug": "retrouvez-resultat-facturant-tout-ce-qui-est"
+    },
+    {
+      "code": "ME-19",
+      "slug": "temps-passe-facture-dossier-par-dossier"
+    },
+    {
+      "code": "MC-19",
+      "slug": "honoraires-suivis-phase-par-phase"
+    },
+    {
+      "code": "PI-52",
+      "slug": "materiel-loue-controle-du-depart-au-retour"
+    },
+    {
+      "code": "MC-25",
+      "slug": "etat-materiel-photos-depart-retour"
+    },
+    {
+      "code": "NV-43",
+      "slug": "faites-payer-travail-reel-annoncant-supplement-avant"
+    },
+    {
+      "code": "ME-05",
+      "slug": "bon-d-intervention-signe-sur-place"
+    },
+    {
+      "code": "NV-19",
+      "slug": "facturez-plus-heures-meme-equipe-allegez-charges"
+    },
+    {
+      "code": "NV-49",
+      "slug": "refacturez-chaque-achat-client-cessez-avancer"
+    },
+    {
+      "code": "NV-60",
+      "slug": "facturez-tout-ce-qui-est-fait-pour"
+    },
+    {
+      "code": "NV-54",
+      "slug": "facturez-le-linge-manquant-celui-qui-perd"
+    },
+    {
+      "code": "NV-47",
+      "slug": "facturez-images-encore-utilisees-apres-fin-droits"
+    },
+    {
+      "code": "NV-42",
+      "slug": "touchez-toutes-vos-commissions-verifiant-chaque-releve"
+    },
+    {
+      "code": "MC-35",
+      "slug": "comptes-rendus-veterinaires-dictes-actes-factures"
+    },
+    {
+      "code": "SP-48",
+      "slug": "heures-vendues-non-realisees-retrouvees"
+    }
+  ]
+}

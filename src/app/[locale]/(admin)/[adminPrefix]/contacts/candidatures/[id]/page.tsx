@@ -31,6 +31,7 @@ import {
 } from "./FicheVisuelle";
 import { getApplicationDetailAction } from "@/features/admin-job-applications/actions";
 import { getJobOfferDetailAction } from "@/features/admin-job-offers/actions";
+import { LienFichePersonne } from "../../_composants/LienFichePersonne";
 import { ApplicationStatusForm } from "./ApplicationStatusForm";
 import { FriseCandidature } from "./FriseCandidature";
 import { ComposerReponse } from "./ComposerReponse";
@@ -255,9 +256,12 @@ export default async function ApplicationDetailPage({ params }: PageProps) {
         title={`${a.civility ? `${a.civility} ` : ""}${a.firstName} ${a.lastName}`}
         description={`Candidature · ${a.offerTitleSnap} · ${formatDateFrShort(a.submittedAt)}`}
         actions={
-          <Link href={`/fr/${adminPrefix}/contacts/candidatures`} className="admin-button-ghost">
-            ← Liste
-          </Link>
+          <div className="flex flex-wrap items-center gap-[var(--space-admin-3)]">
+            <LienFichePersonne adminPrefix={adminPrefix} email={a.email} />
+            <Link href={`/fr/${adminPrefix}/contacts/candidatures`} className="admin-button-ghost">
+              ← Liste
+            </Link>
+          </div>
         }
       />
 

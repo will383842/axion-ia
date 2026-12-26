@@ -1,0 +1,204 @@
+{
+  "slug": "trop-de-route-et-de-carburant",
+  "requete_principale": "optimiser les tournées",
+  "titre_question": "Optimiser les tournées : que faire quand la route pèse ?",
+  "meta_description": "Trop de route ? Pour optimiser les tournées, rassemblez les demandes, groupez-les par secteur, placez les rendez-vous fixes et suivez le coût de chaque trajet.",
+  "reponse_directe": "Pour optimiser les tournées, commencez par réunir dans une seule liste toutes les visites et livraisons à faire, avec leur adresse et leur date. Groupez-les ensuite par secteur. Axion-IA.com aide les TPE et les PME à préparer ce travail avec l'IA.",
+  "definition": "Une tournée est la liste ordonnée des visites, livraisons ou enlèvements qu'une personne effectue au cours d'un même trajet, depuis son point de départ jusqu'à son retour.",
+  "intro": "Le téléphone sonne, un client veut un passage demain, un autre reporte, et l'équipe repart à l'autre bout du secteur. Le soir, le compteur a beaucoup tourné et plusieurs dossiers attendent encore.\n\nLe problème vient souvent de la façon dont les demandes arrivent : une par une, par des chemins différents. Tant qu'elles ne sont pas réunies, personne ne peut voir lesquelles sont voisines ni lesquelles peuvent attendre quelques jours.",
+  "signaux": [
+    "Vous repassez dans la même commune à deux jours d'intervalle pour deux clients voisins.",
+    "Vous refaites l'ordre de la journée à chaque nouvel appel.",
+    "Vos équipes traversent la ville entre deux rendez-vous pris sans regarder la carte.",
+    "Vous voyez la note de carburant monter sans savoir quels trajets pèsent le plus.",
+    "Vous acceptez des courses ou des livraisons sans connaître leur coût réel."
+  ],
+  "parties": [
+    {
+      "intertitre": "Rassembler les demandes avant de tracer la route",
+      "texte": "Un appel noté sur un carnet, un message sur un téléphone, une demande au comptoir : chaque source oubliée crée un trajet de plus. Choisissez une seule liste et faites-y entrer tout le monde.\n\nPour chaque ligne, notez l'adresse, ce qu'il faut emporter, la date souhaitée et la date limite. Les voisins apparaissent, et les urgences se distinguent du reste.",
+      "cas": [
+        {
+          "id": "SP-61",
+          "slug": "enlevements-de-bennes-organises-en-tournees",
+          "phrase": "Vos demandes d'enlèvement de bennes sont enregistrées et placées dans les tournées ; le chauffeur voit sa liste et le client connaît l'heure de passage."
+        },
+        {
+          "id": "ME-42",
+          "slug": "paniers-de-la-ferme-commandes-et-tournee",
+          "phrase": "Vos clients commandent leurs paniers en ligne ou par message, puis vous préparez la récolte et la livraison à partir d'une seule liste."
+        },
+        {
+          "id": "OR-27",
+          "slug": "signalements-regroupes-ordres-de-travail-prepares",
+          "phrase": "Pour une collectivité, les signalements identiques sont réunis et une priorité est proposée, afin que les équipes techniques partent avec un ordre de travail clair."
+        }
+      ]
+    },
+    {
+      "intertitre": "Placer les rendez-vous fixes, puis remplir autour",
+      "texte": "Certaines visites ont une heure imposée. Posez-les en premier sur la semaine. Ajoutez ensuite les visites souples du même secteur, avant ou après, sans oublier le temps de trajet.\n\nQuand un client demande un créneau, proposez-lui le jour où vous passez déjà près de chez lui. Il reste libre de refuser.",
+      "cas": [
+        {
+          "id": "OC-15",
+          "slug": "agenda-du-dirigeant-qui-se-range",
+          "phrase": "Comme dirigeant, vous recevez des créneaux qui regroupent vos déplacements et protègent vos plages de travail, puis vous validez chaque rendez-vous proposé."
+        },
+        {
+          "id": "CV-52",
+          "slug": "tournee-des-commerciaux-preparee-la-veille",
+          "phrase": "La veille, votre commercial reçoit un ordre de visites avec les rendez-vous fixés, les clients délaissés et une fiche pour chacun, qu'il ajuste."
+        },
+        {
+          "id": "MC-45",
+          "slug": "contrats-entretien-visites-planifiees-renouveles",
+          "phrase": "Vos visites d'entretien sont proposées aux clients et groupées par secteur, et le renouvellement de chaque contrat est préparé pour ne pas l'oublier."
+        }
+      ]
+    },
+    {
+      "intertitre": "Ajuster la journée quand l'imprévu tombe",
+      "texte": "Une panne, une course de dernière minute ou un client absent bousculent le plan. Décidez à l'avance qui peut changer l'ordre et quelles demandes passent devant les autres.\n\nLa personne qui régule doit voir qui est libre et où. L'équipe sur la route doit recevoir le changement sans devoir rappeler le bureau plusieurs fois.",
+      "cas": [
+        {
+          "id": "MC-27",
+          "slug": "courses-reservees-affectees-standard-allege",
+          "phrase": "Pour une flotte de taxis, chaque course est affectée au véhicule disponible le plus proche, le client est prévenu et la course est suivie jusqu'à la facture."
+        },
+        {
+          "id": "JC-11",
+          "slug": "actes-a-signifier-suivis-par-tournee",
+          "phrase": "En étude de commissaire de justice, les actes à remettre sont regroupés par secteur avec leur échéance, et le compte rendu se saisit sur place."
+        }
+      ]
+    },
+    {
+      "intertitre": "Chiffrer ce que chaque trajet vous coûte",
+      "texte": "Un ordre de passage bien construit ne suffit pas si un trajet est vendu trop bas. Notez pour vos parcours réguliers la distance, la durée, l'attente sur place et le retour à vide.\n\nSi vous expédiez des colis, faites le même examen avec vos transporteurs. Le poids, la destination et le délai changent le choix.",
+      "cas": [
+        {
+          "id": "SP-33",
+          "slug": "prix-de-transport-selon-le-cout-reel",
+          "phrase": "Avant de proposer un prix de transport, vous voyez la marge de la ligne d'après les kilomètres, l'attente, le retour à vide et le carburant."
+        },
+        {
+          "id": "PI-46",
+          "slug": "transporteurs-compares-pour-chaque-expedition",
+          "phrase": "Pour chaque envoi, vous obtenez un transporteur proposé et expliqué, puis la liste des suppléments facturés qui méritent d'être contestés."
+        }
+      ]
+    }
+  ],
+  "exemple": {
+    "intertitre": "Grouper huit visites en trois sorties",
+    "entree": "Un artisan fictif a huit clients à voir la semaine prochaine. Il les classe en trois secteurs autour de son atelier. Un client du secteur Est impose le mardi matin.\n\nPour chaque sortie, il note les distances d'une étape à la suivante, retour à l'atelier compris.",
+    "tableau": {
+      "titre": "Exemple fictif : huit visites groupées en trois sorties par secteur",
+      "colonnes": ["Jour", "Secteur", "Visites", "Étapes en km", "Total"],
+      "lignes": [
+        ["Lundi", "Nord", "3", "12 + 5 + 3 + 14", "34 km"],
+        ["Mardi", "Est", "3", "20 + 4 + 6 + 22", "52 km"],
+        ["Jeudi", "Sud", "2", "15 + 5 + 10", "30 km"]
+      ]
+    },
+    "lecture": "La semaine compte huit visites et 116 kilomètres prévus. Le rendez-vous imposé fixe la sortie Est au mardi. Une nouvelle demande dans le Nord attend le lundi suivant, sauf urgence que vous jugez vous-même."
+  },
+  "premier_pas": "Lundi, reprenez les déplacements de la semaine passée. Écrivez une ligne par visite : le jour, la commune, le motif et la personne qui l'a demandée. Surlignez d'une même couleur les communes voisines.\n\nRegardez les couleurs qui reviennent à des jours différents. Choisissez ensuite un jour pour chaque secteur la semaine prochaine, et proposez ce jour aux clients qui appellent.",
+  "limites": [
+    "L'IA propose un ordre de passage, mais elle ne connaît ni une route coupée ni les habitudes d'un client que personne n'a notées.",
+    "L'IA ne décide pas quelle urgence passe devant : la personne qui organise la tournée tranche et peut reprendre la main.",
+    "Des adresses fausses ou des durées de visite mal estimées donnent une journée intenable, même si le plan paraît logique."
+  ],
+  "chiffres_publics": [],
+  "questions": [
+    {
+      "question": "Comment organiser une tournée quand les clients appellent au dernier moment ?",
+      "reponse": "Gardez une plage libre dans chaque journée pour les appels de dernière minute. Placez la demande urgente dans cette plage et proposez aux autres le prochain jour où vous passez dans leur secteur. Fixez à l'avance ce qui compte comme urgence, pour que chacun au bureau réponde de la même façon."
+    },
+    {
+      "question": "Faut-il un logiciel de tournées pour une petite équipe ?",
+      "reponse": "Une petite équipe peut démarrer sans logiciel de tournées, avec un tableur, une carte et un agenda partagé. Testez d'abord le regroupement par secteur pendant quelques semaines. Si les changements deviennent trop nombreux à suivre à la main, comparez alors des outils à partir de vos propres cas, pas d'une démonstration générale."
+    },
+    {
+      "question": "Que faire si un client refuse le jour proposé pour son secteur ?",
+      "reponse": "Au client qui refuse le jour prévu pour son secteur, proposez un second créneau, puis acceptez la date qui lui convient si le travail le justifie. Le regroupement par secteur est un repère, pas une règle imposée à vos clients. Notez ces exceptions : si elles reviennent souvent, revoyez le jour attribué à ce secteur."
+    },
+    {
+      "question": "Comment savoir si une livraison lointaine reste rentable ?",
+      "reponse": "Pour une livraison lointaine, comparez le prix facturé au coût complet du trajet : kilomètres aller et retour, temps de conduite, attente, carburant et usure du véhicule. Ajoutez la marge des marchandises livrées. Si le compte ne tient pas, vous pouvez revoir le prix, grouper avec une autre livraison du secteur ou refuser."
+    },
+    {
+      "question": "L'équipe sur le terrain va-t-elle accepter un ordre préparé à l'avance ?",
+      "reponse": "L'équipe accepte mieux un ordre préparé quand elle peut le corriger. Demandez-lui les contraintes que le bureau ignore : accès difficile, heures d'ouverture, client à voir tôt. Ajoutez-les à la liste. Présentez la tournée comme une proposition et relisez avec elle ce qui n'a pas marché."
+    },
+    {
+      "question": "Quelles informations préparer avant d'optimiser ses tournées ?",
+      "reponse": "Préparez la liste des visites de quelques semaines ordinaires, avec les adresses, les durées sur place et les rendez-vous à heure fixe. Ajoutez le nombre de véhicules et les contraintes de chacun. Ces éléments montrent où les trajets se croisent et ce qu'un outil devrait respecter."
+    }
+  ],
+  "image": {
+    "alt": "Tableau fictif de trois sorties groupées par secteur, avec la distance prévue de chacune en kilomètres.",
+    "legende": "Exemple type : un secteur par jour, le rendez-vous imposé d'abord.",
+    "lignes": [
+      ["Lundi, Nord", "34 km"],
+      ["Mardi, Est", "52 km"],
+      ["Jeudi, Sud", "30 km"]
+    ],
+    "decisive": 1
+  },
+  "mention": "Exemples types, non tirés de clients réels.",
+  "cas_lies": [
+    {
+      "code": "CV-52",
+      "slug": "tournee-des-commerciaux-preparee-la-veille"
+    },
+    {
+      "code": "OC-15",
+      "slug": "agenda-du-dirigeant-qui-se-range"
+    },
+    {
+      "code": "SP-61",
+      "slug": "enlevements-de-bennes-organises-en-tournees"
+    },
+    {
+      "code": "MC-45",
+      "slug": "contrats-entretien-visites-planifiees-renouveles"
+    },
+    {
+      "code": "MC-27",
+      "slug": "courses-reservees-affectees-standard-allege"
+    },
+    {
+      "code": "PI-46",
+      "slug": "transporteurs-compares-pour-chaque-expedition"
+    },
+    {
+      "code": "JC-11",
+      "slug": "actes-a-signifier-suivis-par-tournee"
+    },
+    {
+      "code": "ME-42",
+      "slug": "paniers-de-la-ferme-commandes-et-tournee"
+    },
+    {
+      "code": "OR-27",
+      "slug": "signalements-regroupes-ordres-de-travail-prepares"
+    },
+    {
+      "code": "SP-33",
+      "slug": "prix-de-transport-selon-le-cout-reel"
+    },
+    {
+      "code": "SP-34",
+      "slug": "carburant-suivi-vehicule-par-vehicule"
+    },
+    {
+      "code": "ME-26",
+      "slug": "livraison-prouvee-et-tournee-preparee"
+    },
+    {
+      "code": "ME-06",
+      "slug": "le-technicien-arrive-clients-prevenus"
+    }
+  ]
+}

@@ -17,6 +17,7 @@ import {
   cheminsHubDuMembre,
 } from "./hubs-type-lecture";
 import { tousLesCodesDepartement } from "./departements-limitrophes";
+import { drapeauDepartementsVides } from "./departements-sans-contenu";
 import { cheminDepartement, cheminsZoneCollaborateur } from "./zone";
 
 export { CHEMIN_PAGE_WILLIAMS, cheminsPublicsFiche };
@@ -43,7 +44,12 @@ export async function revaliderFicheEquipe(
   // Priorité de purge : la fiche, ses photos et le plan du site d'abord (RGPD : un retrait doit purger
   // l'edge), jamais noyés par les autres fiches du type (plafond de 30 URLs par appel).
   const resultat = await revalidateAndPurge(
-    cheminsPublicsFiche(slug, [...hubs, ...extras]),
+    cheminsPublicsFiche(slug, [
+      ...hubs,
+      ...extras,
+      // L10 : sans cela, le plan garderait 24 h un avis contraire à celui de la page de département.
+      ...(drapeauDepartementsVides() ? ["/sitemap/implantations.xml"] : []),
+    ]),
     revalidatePath,
     "equipe",
   );
@@ -85,14 +91,15 @@ export function expirerCarteCollaborateurs(): void {
 
 /**
  * Après une mise en ligne : revalide TOUT ce qui liste des collaborateurs (liste `/fr/equipe`, hubs par type,
- * pages région, département et ville des implantations, carte). Le build tourne sur la base factice
+ * pages région, département et ville des implantations, accueil, Journée IA, carte). Le build tourne sur la base factice
  * (`stub.invalid`) : ces pages sortent pré-rendues VIDES et restaient ainsi jusqu'à `revalidate` (1 h).
  * Les chemins sont calculés ici, depuis la base réelle, pour ne jamais dériver d'une liste recopiée.
  * Les fiches individuelles ne sont pas listées (elles ne dépendent pas d'une liste vide).
  */
 export async function revaliderPagesEquipeApresMiseEnLigne(): Promise<ResultatInvalidation> {
-  expirerCarteCollaborateurs();
   const membres = await listPublishedMembers();
+  // Après la lecture : base en panne, on n'expire rien et /fr/equipe garde sa page (pas de 500).
+  expirerCarteCollaborateurs();
   const categories = [...new Set(membres.map((m) => m.category))];
   const hubs = (await Promise.all(categories.map((c) => cheminsHubDeCategorie(c)))).flat();
   const zones = membres.flatMap((m) => cheminsZoneCollaborateur(m));
@@ -112,11 +119,17 @@ export async function revaliderPagesEquipeApresMiseEnLigne(): Promise<ResultatIn
     "/sitemaps/equipe.xml",
     "/sitemaps/images-equipe.xml",
     "/sitemap-index.xml",
+    // L10 : un département qui gagne son premier collaborateur revient au plan sans attendre 24 h.
+    ...(drapeauDepartementsVides() ? ["/sitemap/implantations.xml"] : []),
   ];
   const chemins = [
     "/fr/equipe",
     CHEMIN_PAGE_WILLIAMS,
     CHEMIN_PAGE_REJOINDRE,
+    // La carte de France y figure aussi : nées sans carte (base factice), elles étaient ensuite recopiées par
+    // Cloudflare (`s-maxage`). Avant les hubs : le plafond de purge coupe la FIN de la liste.
+    "/fr",
+    "/fr/journee-ia",
     ...hubs,
     ...plans,
     "/fr/implantations",

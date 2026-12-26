@@ -40,10 +40,13 @@ import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { CollaborateursProches } from "@/components/equipe/CollaborateursProches";
 import { Link } from "@/i18n/navigation";
 import { getBlogArticlesByVille } from "@/server/content-gen/blog/get-articles-by-ville";
-import { hasVilleHeroImage } from "@/content/villes/hero-images-map";
+import { hasVilleHeroImage, VERSION_PHOTOS_VILLES } from "@/content/villes/hero-images-map";
 import { fmtPopulation } from "@/lib/intl";
 
 import { getRegion } from "@/content/regions";
+import { sourcePopulationVille, sourceSecteurs } from "@/content/sources-locales";
+import { SignaturePageLocale } from "@/components/local/SignaturePageLocale";
+import { SourceChiffre } from "@/components/local/SourceChiffre";
 import { type Ville, isVilleIndexable } from "@/content/villes";
 import { villesPrerenduesAuBuild } from "@/content/villes/prerendu";
 import { resolveVilleWithCopy } from "@/content/villes/resolve-with-copy";
@@ -205,7 +208,8 @@ export default async function VillePage({ params }: Props) {
   const titre = titreVille(ville);
   const description = descriptionVille(ville);
   const secteurs = secteursDeLaVille(ville);
-  const enBref = enBrefVille(ville, region, secteurs);
+  const secteurSource = sourceSecteurs(ville);
+  const enBref = enBrefVille(ville, region, secteurs, secteurSource !== null);
   // Fiche locale sourcée (lot 1 : dix villes) : chaque bloc n'apparaît que si la fiche existe.
   const fiche = ficheLocale(ville.slug);
   const faq = [...faqVille(ville), ...(fiche ? fiche.faqLocale : [])];
@@ -234,7 +238,7 @@ export default async function VillePage({ params }: Props) {
     description,
     ville,
     region,
-    wikidataUrl: wikidataVilleUrl(ville.nameFr),
+    wikidataUrl: wikidataVilleUrl(ville.slug),
     filAriane: [
       { name: "Accueil", href: "/" },
       { name: "Implantations", href: "/implantations" },
@@ -298,16 +302,18 @@ export default async function VillePage({ params }: Props) {
                   {libelleDepartement(ville)} · {region.nameFr}
                 </span>
               </div>
+              <SourceChiffre source={sourcePopulationVille(ville.inseeCode)} />
               <div className="mt-8 flex flex-wrap items-center gap-3">
                 <Cta
                   href={lienRendezVous(depuisVille(ville.slug, "haut")) as never}
-                  variant="primary"
+                  variant="terracotta"
+                  className="focus-visible:ring-terracotta"
                   size="lg"
                   shape="pill"
                   track="ville_cta_diagnostic"
                   data-source-ville={ville.slug}
                 >
-                  Réserver le Diagnostic IA
+                  Réserver un premier échange gratuit
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Cta>
                 <Cta
@@ -326,7 +332,7 @@ export default async function VillePage({ params }: Props) {
               <div className="hidden lg:block">
                 <Illustration
                   slot="VILLE-01-hero"
-                  src={`/villes-hero/${ville.slug}.avif`}
+                  src={`/villes-hero/${ville.slug}.avif?v=${VERSION_PHOTOS_VILLES}`}
                   aspectRatio="1:1"
                   filenameTarget={`public/villes-hero/${ville.slug}.avif`}
                   alt={`Vue de ${ville.nameFr}`}
@@ -363,6 +369,7 @@ export default async function VillePage({ params }: Props) {
                 <p key={p.slice(0, 32)}>{p}</p>
               ))}
             </div>
+            {secteurSource ? <SourceChiffre source={secteurSource} /> : null}
             <p className="mt-6 text-base">
               <Link
                 href={CHEMIN_JOURNEE_IA}
@@ -410,12 +417,7 @@ export default async function VillePage({ params }: Props) {
               className="bg-paper border-border shadow-subtle flex h-full flex-col rounded-2xl border p-6"
             >
               <span className="text-terracotta text-sm font-bold tabular-nums">{`0${i + 1}`}</span>
-              <h3
-                className="text-fg mt-2 text-xl leading-tight font-semibold"
-                style={{ fontFamily: "var(--font-serif)" }}
-              >
-                {etape.titre}
-              </h3>
+              <h3 className="text-fg mt-2 text-xl leading-tight font-semibold">{etape.titre}</h3>
               <p className="text-fg-soft mt-3 text-[15px] leading-relaxed">{etape.texte}</p>
             </li>
           ))}
@@ -497,13 +499,12 @@ export default async function VillePage({ params }: Props) {
             <h2
               id="ville-cta-final"
               className="text-paper text-[clamp(1.75rem,3.5vw,2.75rem)] leading-tight font-semibold tracking-tight"
-              style={{ fontFamily: "var(--font-serif)" }}
             >
-              {`Votre Journée IA ${aVille(ville.nameFr)} commence par 45 minutes gratuites`}
+              {`Votre Journée IA ${aVille(ville.nameFr)} commence par un premier échange gratuit`}
             </h2>
             <p className="text-paper/85 text-base leading-relaxed sm:text-lg">
-              Diagnostic IA de 45 minutes, gratuit et facultatif, en visio ou par téléphone : une
-              première tâche chiffrée, et la date de votre journée fixée ensemble.
+              Premier échange gratuit et facultatif, en visio ou par téléphone : une première tâche
+              chiffrée, et la date de votre journée fixée ensemble.
             </p>
             <Link
               href={lienRendezVous(depuisVille(ville.slug, "bas")) as never}
@@ -511,7 +512,7 @@ export default async function VillePage({ params }: Props) {
               data-source-ville={ville.slug}
               className="bg-paper text-terracotta cta-lift focus-visible:ring-paper inline-flex h-14 items-center justify-center gap-2 rounded-full px-7 text-base font-semibold focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
             >
-              Réserver le Diagnostic IA
+              Réserver un premier échange gratuit
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
@@ -519,6 +520,8 @@ export default async function VillePage({ params }: Props) {
       </section>
 
       <BlocAvis portee={porteeVille(ville.slug, ville.departement)} />
+
+      <SignaturePageLocale />
     </>
   );
 }
@@ -546,13 +549,14 @@ function VilleStub({ ville, region, breadcrumbItems }: VilleStubProps) {
       <div className="flex flex-wrap items-center gap-3">
         <Cta
           href={lienRendezVous(depuisVille(ville.slug, "haut")) as never}
-          variant="primary"
+          variant="terracotta"
+          className="focus-visible:ring-terracotta"
           size="lg"
           shape="pill"
           track="ville_stub_diagnostic"
           data-source-ville={ville.slug}
         >
-          Réserver le Diagnostic IA
+          Réserver un premier échange gratuit
           <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </Cta>
         <Cta

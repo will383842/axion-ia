@@ -4,6 +4,7 @@
 import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 
+import { appelSurErreur } from "@/features/apporteurs-reseau/appel-sur";
 import { NOTE_PREUVE_MIN as NOTE_REFUS_MIN } from "@/lib/equipe/console/schemas";
 import { AdminButton } from "@/components/admin/ui/AdminButton";
 import { AdminBadge } from "@/components/admin/ui/AdminBadge";
@@ -23,11 +24,15 @@ import {
   type LieuTrouve,
 } from "@/server/actions/equipe/collaborateurs";
 import { deposerPhotoAction, retirerPhotoAction } from "@/server/actions/equipe/photo";
+import { annoncerMiseEnLigne, phraseDesConseils, phrasesDuBilan } from "./bilan-mise-en-ligne";
 import {
   enregistrerEnBrouillon,
   refuserFiche,
   validerEtPublier,
 } from "@/server/actions/equipe/a-valider";
+
+const REFUS_SANS_MOTIF =
+  "La demande n'a pas pu être enregistrée. Rechargez la page, puis réessayez.";
 
 export interface FicheInitiale {
   /** [DUP-1b] Plus forte ressemblance relevée (0 à 1) : au-dessus du seuil, la fiche est signalée à la relecture. */
@@ -64,6 +69,9 @@ export interface FicheInitiale {
   categoryAnswers: unknown;
   /** Posé à l'envoi (lieu ambigu) ; la console ne le recalcule pas. */
   departementAPreciser?: boolean;
+  /** Fiche d'apporteur : la photo actuelle est validée, ou une autre a été demandée. */
+  photoValidee?: boolean;
+  photoARefaire?: boolean;
 }
 
 const liste = (s: string): string[] =>
@@ -118,6 +126,10 @@ let refusEnAttente: { id: string; message: string } | null = null;
 function garderRefus(id: string | undefined, message: string): void {
   if (id) refusEnAttente = { id, message };
 }
+/** Nouvelle action : un refus resté sans remontage (rien d'écrit) ne doit pas ressortir après elle. */
+function oublierRefus(): void {
+  refusEnAttente = null;
+}
 function reprendreRefus(id: string | undefined): string | null {
   const r = refusEnAttente;
   if (!id || r === null || r.id !== id) return null;
@@ -149,6 +161,7 @@ export function CollaborateurForm({
   const [erreur, setErreur] = useState<string | null>(() => reprendreRefus(initial.id));
   const [champs, setChamps] = useState<Record<string, string>>({});
   const [info, setInfo] = useState<string | null>(null);
+  const [conseils, setConseils] = useState<string | null>(null);
   const [avertissement, setAvertissement] = useState<string | null>(null);
   const [avertissementPhoto, setAvertissementPhoto] = useState<string | null>(null);
   /** Statut du lien de retrait à la dernière publication (renvoi proposé en validation). */
@@ -204,18 +217,21 @@ export function CollaborateurForm({
     message: string,
   ) =>
     demarrer(async () => {
+      oublierRefus();
       setErreur(null);
       setInfo(null);
+      setConseils(null);
       setAvertissement(null);
       setAvertissementPhoto(null);
       setChamps({});
-      const r = await travail();
+      const r = await appelSurErreur(travail);
       if (!r.ok) {
-        setErreur(r.erreur ?? "Échec.");
+        setErreur(r.erreur ?? REFUS_SANS_MOTIF);
         setChamps(r.champs ?? {});
         // Une décision peut avoir enregistré les modifications avant de refuser : version à jour.
-        if (modeValidation) {
-          garderRefus(f.id, r.erreur ?? "Échec.");
+        // Coupure : pas de rechargement, il pourrait faire perdre la saisie.
+        if (modeValidation && !("coupure" in r)) {
+          garderRefus(f.id, r.erreur ?? REFUS_SANS_MOTIF);
           router.refresh();
         }
         return;
@@ -226,14 +242,18 @@ export function CollaborateurForm({
 
   const enregistrer = () =>
     demarrer(async () => {
+      oublierRefus();
       setErreur(null);
       setInfo(null);
+      setConseils(null);
       setAvertissement(null);
       setAvertissementPhoto(null);
       setChamps({});
-      const r = f.id
-        ? await modifierCollaborateur(f.id, payload(), f.version)
-        : await creerCollaborateur(payload());
+      const r = await appelSurErreur<
+        Awaited<ReturnType<typeof modifierCollaborateur | typeof creerCollaborateur>>
+      >(() =>
+        f.id ? modifierCollaborateur(f.id, payload(), f.version) : creerCollaborateur(payload()),
+      );
       if (!r.ok) {
         setErreur(r.erreur);
         setChamps(r.champs ?? {});
@@ -251,17 +271,21 @@ export function CollaborateurForm({
     demarrer(async () => {
       setErreur(null);
       setInfo(null);
+      setConseils(null);
       setAvertissement(null);
       setAvertissementPhoto(null);
       setStatutLien(null);
       setChamps({});
-      const r = await publierCollaborateur(f.id);
+      const r = await appelSurErreur(() =>
+        publierCollaborateur(f.id, undefined, undefined, f.version),
+      );
       if (!r.ok) {
         setErreur(r.erreur);
         setChamps(r.champs ?? {});
         return;
       }
-      setInfo("Fiche publiée.");
+      setInfo(phrasesDuBilan(r));
+      setConseils(phraseDesConseils(r));
       // Statut mis à jour localement : le bouton « Renvoyer le lien » apparaît sans rechargement.
       setF((p) => ({ ...p, status: "publie" }));
       if (r.lienRetrait !== "ok") {
@@ -273,21 +297,32 @@ export function CollaborateurForm({
 
   const valider = () =>
     demarrer(async () => {
+      oublierRefus();
       setErreur(null);
       setInfo(null);
+      setConseils(null);
       setAvertissement(null);
       setAvertissementPhoto(null);
       setStatutLien(null);
       setChamps({});
-      const r = await validerEtPublier(f.id, payload(), f.version);
+      const r = await appelSurErreur(() => validerEtPublier(f.id, payload(), f.version));
       if (!r.ok) {
-        setErreur(r.erreur ?? "Échec.");
+        setErreur(r.erreur ?? REFUS_SANS_MOTIF);
         setChamps(r.champs ?? {});
-        garderRefus(f.id, r.erreur ?? "Échec.");
+        // Coupure : pas de rechargement, il pourrait faire perdre la saisie.
+        if ("coupure" in r) return;
+        garderRefus(f.id, r.erreur ?? REFUS_SANS_MOTIF);
         router.refresh();
         return;
       }
-      setInfo("Page en ligne. Cache vidé, plan du site et liste à jour.");
+      setInfo(phrasesDuBilan(r));
+      setConseils(phraseDesConseils(r));
+      annoncerMiseEnLigne({
+        prenom: f.firstName,
+        bilan: phrasesDuBilan(r),
+        conseils: phraseDesConseils(r),
+        avertissement: r.lienRetrait !== "ok" ? messageLienRetrait(r.lienRetrait) : null,
+      });
       // Statut mis à jour localement : le bouton « Renvoyer le lien » apparaît sans rechargement.
       setF((p) => ({ ...p, status: "publie" }));
       if (r.lienRetrait !== "ok") {
@@ -301,10 +336,11 @@ export function CollaborateurForm({
     demarrer(async () => {
       setErreur(null);
       setInfo(null);
+      setConseils(null);
       setAvertissement(null);
       setAvertissementPhoto(null);
       setChamps({});
-      const r = await renvoyerLienRetraitCollaborateur(f.id);
+      const r = await appelSurErreur(() => renvoyerLienRetraitCollaborateur(f.id));
       if (!r.ok) {
         // Le bouton « Renvoyer le lien » reste affiché pour une nouvelle tentative.
         setErreur(r.erreur);
@@ -319,18 +355,21 @@ export function CollaborateurForm({
   const chercher = (q: string) => {
     setRecherche(q);
     if (q.trim().length < 2) return setLieux([]);
-    void rechercherLieux(q).then((r) => setLieux(r.ok ? r.lieux : []));
+    void appelSurErreur(() => rechercherLieux(q)).then((r) => setLieux(r.ok ? r.lieux : []));
   };
 
   const proposer = () =>
     demarrer(async () => {
-      const r = await proposerSlugCollaborateur({
-        firstName: f.firstName,
-        category: f.category,
-        citySlug: f.citySlug,
-        departmentCode: f.departmentCode,
-        ...(f.id ? { excluId: f.id } : {}),
-      });
+      setErreur(null);
+      const r = await appelSurErreur(() =>
+        proposerSlugCollaborateur({
+          firstName: f.firstName,
+          category: f.category,
+          citySlug: f.citySlug,
+          departmentCode: f.departmentCode,
+          ...(f.id ? { excluId: f.id } : {}),
+        }),
+      );
       if (r.ok) maj("slug", r.slug);
       else setErreur(r.erreur);
     });
@@ -378,6 +417,7 @@ export function CollaborateurForm({
           </p>
         ) : null}
         {info ? <p role="status">{info}</p> : null}
+        {conseils ? <p>{conseils}</p> : null}
         {avertissement ? (
           <p role="alert" className="text-[color:var(--color-admin-destructive)]">
             {avertissement}
@@ -694,6 +734,19 @@ export function CollaborateurForm({
             </AdminButton>
           ) : null}
         </div>
+        {f.id && !f.consentPublication && f.status !== "publie" ? (
+          <p>
+            {modeValidation ? "« Valider et mettre en ligne »" : "« Mettre en ligne »"} reste grisé
+            tant que l&apos;accord de publication n&apos;est pas enregistré.
+          </p>
+        ) : null}
+        {modeValidation && ficheDApporteur && aPhoto && !f.photoValidee ? (
+          <p>
+            {f.photoARefaire
+              ? "Vous avez demandé une autre photo : attendez la nouvelle, ou validez celle-ci avec le bouton photo."
+              : "Valider et mettre en ligne valide aussi cette photo."}
+          </p>
+        ) : null}
         {modeValidation && f.id ? (
           <section aria-label="Refus" className="border-terracotta space-y-2 rounded border p-4">
             <h2 className="text-lg font-semibold">Refuser cette fiche</h2>
@@ -802,12 +855,11 @@ export function CollaborateurForm({
                   demarrer(async () => {
                     setErreur(null);
                     setInfo(null);
+                    setConseils(null);
                     setAvertissement(null);
                     setAvertissementPhoto(null);
-                    const r = await effacerCollaborateurDefinitivement(
-                      f.id,
-                      confirmationEffacement,
-                      demandeLe,
+                    const r = await appelSurErreur(() =>
+                      effacerCollaborateurDefinitivement(f.id, confirmationEffacement, demandeLe),
                     );
                     if (!r.ok) {
                       setErreur(r.erreur);
@@ -829,12 +881,6 @@ export function CollaborateurForm({
               </AdminButton>
             </div>
           </section>
-        ) : null}
-        {f.id && !f.consentPublication && f.status !== "publie" ? (
-          <p>
-            « Mettre en ligne » reste grisé tant que l&apos;accord de publication n&apos;est pas
-            enregistré.
-          </p>
         ) : null}
         {f.id ? (
           <p>

@@ -1,0 +1,112 @@
+{
+  "id": "CV-07",
+  "requete_principale": "devis à partir d'un mail",
+  "titre_question": "Comment préparer un devis à partir d'un mail avec l'IA ?",
+  "meta_description": "Préparer un devis à partir d'un mail avec l'IA : la demande est lue et chiffrée à vos tarifs, puis relue. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut préparer un devis à partir d'un mail : elle lit la demande, reprend vos tarifs et signale ce qui reste à préciser. Axion-IA.com met en place cette préparation avec les TPE et les PME ; vous relisez, ajustez et envoyez vous-même.",
+  "definition": "Préparer un devis à partir d'un mail consiste à transformer la demande écrite d'un client en lignes chiffrées, avec vos prestations, vos quantités, vos prix et les points à éclaircir.",
+  "intertitres": {
+    "gain": "Relire un devis plutôt que le rédiger",
+    "demonstration": "Un mail de cliente, quatre lignes de devis",
+    "situation": "Quand la demande attend votre soirée",
+    "moyen": "Du message reçu au devis à relire",
+    "conditions": "Ce qu'il faut avoir sous la main",
+    "validation": "Qui envoie le devis ?",
+    "questions": "Vos questions sur le devis par mail"
+  },
+  "forme": "document",
+  "role_ia": "L'IA lit le mail, rapproche chaque besoin de vos tarifs et d'un ancien devis, puis marque les points à préciser.",
+  "demonstration": {
+    "entree": [
+      "Mail de Mme Roux : « Repeindre le salon : 45 m² de murs, deux portes. »",
+      "Puis : « Pouvez-vous reboucher la fissure de l'entrée ? »",
+      "Tarifs : murs 28 € le m², porte 90 € l'unité, protection 120 € le forfait.",
+      "Ancien devis de salon : protection du sol au forfait. Prix HT."
+    ],
+    "traitement": [
+      "Chaque besoin écrit devient une ligne : quantité × tarif.",
+      "La protection vient de l'ancien devis.",
+      "Sans tarif connu, la ligne reste « prix à confirmer »."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : devis de peinture préparé depuis un mail",
+      "colonnes": ["Ligne", "Quantité", "Prix HT", "Total HT", "Origine"],
+      "lignes": [
+        ["Peinture des murs du salon", "45 m²", "28 €", "1 260 €", "Mail et tarifs"],
+        ["Peinture des portes", "2", "90 €", "180 €", "Mail et tarifs"],
+        ["Protection du sol", "1 forfait", "120 €", "120 €", "Ancien devis"],
+        ["Fissure de l'entrée", "1", "prix à confirmer", "prix à confirmer", "À voir"]
+      ]
+    },
+    "lecture": "Les trois lignes chiffrées totalisent 1 560 € hors taxes. La fissure attend votre prix : une photo ou une visite vous dira quoi proposer à Mme Roux."
+  },
+  "prerequis": [
+    "Une liste de tarifs à jour pour vos prestations courantes.",
+    "Quelques anciens devis qui montrent votre présentation habituelle.",
+    "Une boîte mail où les demandes de devis sont repérables.",
+    "Une personne qui relit chaque devis avant l'envoi."
+  ],
+  "limites": [
+    "Un mail de deux lignes ne dit ni les surfaces ni l'état du support : il faudra rappeler.",
+    "Avec une grille de prix ancienne, le devis préparé reprend des montants que vous n'appliquez plus.",
+    "Des travaux très particuliers, jamais chiffrés chez vous, restent à étudier entièrement à la main."
+  ],
+  "questions_longues": [
+    {
+      "question": "Que faire si le mail du client est trop vague ?",
+      "reponse": "Un mail trop vague donne un devis incomplet, avec les lignes à préciser bien marquées. Vous pouvez faire préparer une courte réponse qui demande les surfaces, des photos et la date souhaitée. Relisez-la avant envoi, puis complétez le devis quand le client a répondu."
+    },
+    {
+      "question": "Les photos jointes à la demande sont-elles utilisées ?",
+      "reponse": "Les photos jointes aident à comprendre l'existant, mais elles ne donnent pas une mesure fiable. Le devis préparé reprend les quantités écrites par le client. Vérifiez-les sur place ou demandez une cote précise avant d'envoyer, surtout quand le prix dépend d'une surface."
+    },
+    {
+      "question": "Un devis préparé peut-il oublier une demande du mail ?",
+      "reponse": "Oui, un devis préparé peut oublier une demande, surtout quand elle se glisse dans une phrase sans rapport. Comparez le mail et les lignes avant l'envoi : chaque besoin doit avoir sa ligne. Gardez le message d'origine ouvert à côté du devis pendant la relecture."
+    },
+    {
+      "question": "Comment traiter une demande reçue pour une prestation jamais chiffrée ?",
+      "reponse": "Une prestation jamais chiffrée reste sur une ligne marquée à confirmer, sans montant inventé. Vous étudiez le besoin, vous fixez le prix, puis vous l'ajoutez à votre liste de tarifs si elle risque de revenir. La demande suivante du même type sera alors mieux préparée."
+    },
+    {
+      "question": "Où arrive le devis préparé, dans votre logiciel ou à part ?",
+      "reponse": "Le devis préparé arrive dans votre logiciel si celui-ci accepte l'import, sinon dans un tableau à recopier. On regarde d'abord ce que votre outil permet, avant de parler d'en changer. Ce point se vérifie au démarrage, avec un essai sur une demande déjà reçue."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre public vérifié n'explique le temps passé entre une demande par mail et le devis.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Quatre lignes d'un devis fictif de peinture ; la fissure porte la mention prix à confirmer.",
+    "legende": "Données fictives : la fissure attend votre prix.",
+    "lignes": [
+      ["Murs", "1 260 €"],
+      ["Portes", "180 €"],
+      ["Protection", "120 €"],
+      ["Fissure", "prix à confirmer"]
+    ],
+    "decisive": 3
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "La demande reçue par mail devient un devis à relire",
+    "resume_court": "Le mail du client est lu, rapproché de vos tarifs, puis transformé en devis que vous relisez.",
+    "ce_que_ca_change": "Vous partez d'un devis déjà rempli au lieu d'une page blanche : votre temps va aux quantités, aux prix et aux points douteux. La réponse peut partir pendant que le client attend encore.",
+    "situation_depart": "Une demande arrive par mail à 10 h, entre deux chantiers. Le soir, vous cherchez un ancien devis proche, vous recopiez, vous corrigez les quantités. Le message est parfois déjà descendu sous trente autres, et la réponse attend trois jours.",
+    "moyen": "Le message est découpé en besoins distincts. Chacun est cherché dans votre liste de prix et vos anciens devis, puis placé dans votre présentation habituelle. Ce qui ne correspond à rien apparaît à part.",
+    "etapes": [
+      "Vous confiez à Axion-IA.com vos tarifs et devis passés",
+      "La préparation est réglée dans votre présentation",
+      "Vous relisez et complétez les points marqués",
+      "Vous envoyez quand le devis vous convient"
+    ],
+    "validation_humaine": "Vous relisez, ajustez et envoyez ; rien ne part sans votre accord.",
+    "formation_associee": "Votre équipe apprend à contrôler les quantités, les prix et les oublis."
+  },
+  "a_verifier_droit": null
+}

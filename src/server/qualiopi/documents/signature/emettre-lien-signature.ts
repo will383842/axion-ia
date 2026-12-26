@@ -43,6 +43,7 @@ import type { PartieSignataire } from "./document-signature-hash";
 import { circuitPour } from "./parties-requises";
 import { emailDevisEnAttente } from "@/server/qualiopi/devis/email-devis-en-attente";
 import { prendreVerrouEnvoiDevis } from "@/server/qualiopi/devis/marquer-devis-envoye";
+import { MOTIF_LIEN_NON_PARTI, MOTIF_RELANCE_NON_PARTIE } from "./lien-precedent";
 import { creerTokenDocument, TokenDocumentError } from "./token-document";
 
 export type ResultatEmission<T> = { data: T } | { error: string };
@@ -62,7 +63,7 @@ export const schemaEmissionLien = z.object({
 });
 
 export const MSG_RELANCE_DEVIS_EMAIL_EN_ATTENTE =
-  "Un e-mail de ce devis attend dans « E-mails à valider » ou est en cours d'envoi. S'il est encore à valider, approuvez-le ou refusez-le ; s'il est en cours d'envoi, patientez quelques minutes puis rechargez la page ; si rien ne change au bout d'une heure, voyez la page « E-mails envoyés » de la console. Rien n'a été émis ni envoyé ; le lien déjà reçu par le client reste valable.";
+  "Un e-mail de ce devis (l'envoi du devis ou une relance) attend dans « E-mails à valider » ou est en cours d'envoi. S'il est encore à valider, approuvez-le ou refusez-le ; s'il est en cours d'envoi, patientez quelques minutes puis rechargez la page ; si rien ne change au bout d'une heure, voyez la page « E-mails envoyés » de la console. Rien n'a été émis ni envoyé.";
 export const MSG_RELANCE_DEVIS_ENVOI_EN_COURS =
   "Un envoi de ce devis est déjà en cours : réessayez dans un instant. Rien n'a été émis ni envoyé.";
 export const MSG_RELANCE_DEVIS_SANS_DEVIS =
@@ -569,8 +570,17 @@ export async function emettreLienSignatureSystem(
   ) {
     return { error: "Cette partie a déjà signé cette pièce." };
   }
+  // Un lien retiré parce que son e-mail n'est pas parti ne compte pas : le précédent, rendu,
+  // reste renouvelable. `revokedMotif: null` est dit à part : en SQL, `NOT IN` le perdrait.
   const dernier = await prisma.documentSignatureToken.findFirst({
-    where: { documentGenereId, partie },
+    where: {
+      documentGenereId,
+      partie,
+      OR: [
+        { revokedMotif: null },
+        { revokedMotif: { notIn: [MOTIF_RELANCE_NON_PARTIE, MOTIF_LIEN_NON_PARTI] } },
+      ],
+    },
     orderBy: { createdAt: "desc" },
     select: { revokedAt: true, revokedById: true },
   });

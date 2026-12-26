@@ -406,7 +406,7 @@ export async function facturerApporteur(
   // Vigilance REVÉRIFIÉE à l'émission : une attestation périmée depuis que les commissions sont
   // devenues dues ne doit pas laisser partir une facture au-delà du seuil (art. 5.4 et 6.2).
   const [cumul, valides] = await Promise.all([
-    cumulVigilanceCents(apporteurId),
+    cumulVigilanceCents(apporteurId, undefined, maintenant),
     piecesVigilanceValides(apporteurId, maintenant),
   ]);
   if (etatVigilance({ cumulCents: cumul, nouvelleCents: 0, piecesValides: valides }).attendre) {
@@ -574,8 +574,8 @@ export async function facturerApporteur(
           releveMois: moisParis(maintenant),
           autofactureNumero: numero,
           autofactureEmiseAt: maintenant,
+          // La DATE d'attente est gardée : le relevé d'un mois clos doit encore la montrer.
           autofactureAttenteMotif: null,
-          autofactureAttenteDepuis: null,
         };
         // Ligne par ligne, au MONTANT lu : une réduction, une suspension ou une annulation faite
         // pendant la facturation fait échouer l'écriture (réessai), jamais une autofacture à

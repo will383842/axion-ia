@@ -14,6 +14,17 @@ export function dateLisible(iso: string): string {
   });
 }
 
+/**
+ * Espaces insécables à l'affichage d'un titre saisi à la main : jamais de « ? », « : » ou « » » seul en début de ligne.
+ * Affichage seulement : le JSON-LD et le fil d'Ariane gardent le texte d'origine.
+ */
+export function typo(s: string): string {
+  return s
+    .replace(/ ([?!;])/g, "\u202f$1")
+    .replace(/ ([:»])/g, "\u00a0$1")
+    .replace(/« /g, "«\u00a0");
+}
+
 /** `m:ss` ou `h:mm:ss` pour un moment clé. */
 export function horodatage(s: number): string {
   const h = Math.floor(s / 3600);

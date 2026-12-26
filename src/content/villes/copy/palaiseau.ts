@@ -248,7 +248,7 @@ export const PALAISEAU_COPY: VilleCopy = {
     },
     {
       q: "Quels secteurs locaux accompagnez-vous à Palaiseau ?",
-      a: "Nous accompagnons en priorité les TPE et PME de la recherche-développement, des sciences appliquées, de la programmation informatique, de l'ingénierie et des sièges sociaux — secteurs très présents sur le cluster Paris-Saclay. Les ETI sont aussi bienvenues.",
+      a: "Nous accompagnons en priorité les TPE et PME de la recherche-développement, des sciences appliquées, de la programmation informatique, de l'ingénierie et des sièges sociaux — secteurs très présents sur le cluster Paris-Saclay.",
     },
   ],
 };

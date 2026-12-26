@@ -1,0 +1,109 @@
+{
+  "id": "MC-02",
+  "requete_principale": "annoncer un véhicule prêt",
+  "titre_question": "Comment annoncer un véhicule prêt au garage avec l'IA ?",
+  "meta_description": "Garage : annoncer un véhicule prêt avec l'IA dès la clôture de l'ordre, avec montant et horaire repris. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut aider un garage à annoncer un véhicule prêt en préparant un message dès la clôture de l'ordre de réparation, avec l'horaire et le montant. Axion-IA.com met en place cet envoi avec vous ; votre atelier choisit le texte du message.",
+  "definition": "Annoncer un véhicule prêt, c'est informer le client que la réparation est terminée, avec le montant à régler et l'horaire jusqu'auquel il peut venir.",
+  "intertitres": {
+    "gain": "Le client sait quand passer",
+    "demonstration": "Trois ordres, deux messages partis",
+    "situation": "La voiture attend, le client aussi",
+    "moyen": "De l'ordre clôturé au message",
+    "conditions": "Quand le message se trompe",
+    "validation": "L'atelier garde la main sur le texte",
+    "questions": "Vos questions sur l'annonce du véhicule"
+  },
+  "forme": "echange",
+  "role_ia": "L'IA reprend dans l'ordre clôturé le véhicule, le montant et l'horaire, puis compose le message selon le texte choisi par l'atelier.",
+  "demonstration": {
+    "entree": [
+      "Mardi 15 septembre : ordre 118, Clio, clos à 11 h 40, 240 € TTC.",
+      "Ordre 119, Berlingo, clos à 14 h 10, 96 € TTC.",
+      "Ordre 120, Yaris : encore ouvert, 180 € TTC prévus.",
+      "Horaire repris sur les ordres : retrait jusqu'à 18 h."
+    ],
+    "traitement": [
+      "Seul un ordre clôturé déclenche un message.",
+      "Montant et horaire sont repris de l'ordre, sans ressaisie."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : messages du garage pour trois ordres de réparation",
+      "colonnes": ["Ordre", "Véhicule", "Montant TTC", "Retrait", "Message"],
+      "lignes": [
+        ["118", "Clio", "240 €", "Jusqu'à 18 h", "Envoyé"],
+        ["119", "Berlingo", "96 €", "Jusqu'à 18 h", "Envoyé"],
+        ["120", "Yaris", "180 € prévus", "Pas encore", "Pas envoyé"]
+      ]
+    },
+    "lecture": "Le client de la Clio lit : « Votre Clio est prête. Le montant est de 240 € TTC et vous pouvez la retirer jusqu'à 18 h. » La Yaris attend la clôture de son ordre."
+  },
+  "prerequis": [
+    "Des ordres de réparation tenus dans un outil qui les clôture.",
+    "Un numéro de téléphone à jour sur chaque fiche client.",
+    "Un montant et un horaire de retrait renseignés avant la clôture."
+  ],
+  "limites": [
+    "Un ordre clôturé trop tôt annonce un véhicule prêt alors que l'essai reste à faire.",
+    "Un montant modifié après la clôture n'est pas corrigé dans le message déjà parti.",
+    "Un numéro faux ou un téléphone éteint laisse le client sans nouvelle : gardez l'appel possible."
+  ],
+  "questions_longues": [
+    {
+      "question": "Que faire si le montant envoyé est faux ?",
+      "reponse": "Un montant faux dans un message parti se corrige par un appel ou un second message, envoyé par une personne de l'atelier. Corrigez aussi l'ordre de réparation, pour que la facture reprenne la bonne somme. Prenez l'habitude de relire le total au moment de clore, surtout après une pièce ajoutée."
+    },
+    {
+      "question": "Comment joindre un client qui préfère un appel ?",
+      "reponse": "Un client qui préfère un appel est rappelé par une personne de l'atelier, qui note ce souhait sur sa fiche. Le message n'est alors pas la seule voie. À l'accueil, demandez simplement comment il souhaite être prévenu au moment où il dépose sa voiture."
+    },
+    {
+      "question": "Comment éviter un message parti trop tôt ?",
+      "reponse": "Un message parti trop tôt s'évite en clôturant l'ordre seulement quand le véhicule peut réellement sortir. Convenez dans l'équipe du geste qui précède la clôture : essai terminé, clés rangées, pièces saisies. Si une réparation reprend après l'envoi, appelez le client sans attendre son passage."
+    },
+    {
+      "question": "Que peut contenir le message du garage ?",
+      "reponse": "Le message du garage contient ce que l'atelier choisit : le véhicule, le montant, l'horaire de retrait et un numéro à appeler. Restez court pour qu'il se lise d'un coup d'œil. Évitez le détail des réparations, qui s'explique mieux au comptoir avec la facture sous les yeux."
+    },
+    {
+      "question": "L'IA écrit-elle librement à vos clients ?",
+      "reponse": "L'IA n'écrit pas librement : elle remplit le texte choisi par l'atelier avec les informations de l'ordre. Une information manquante bloque la préparation au lieu d'être devinée. Faites un essai sur votre propre numéro pour lire le message tel que le client le recevra."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois ordres fictifs d'un garage ; la Yaris, sans message envoyé, est mise en couleur.",
+    "legende": "Données fictives : un ordre encore ouvert n'envoie rien.",
+    "lignes": [
+      ["Clio", "Envoyé"],
+      ["Berlingo", "Envoyé"],
+      ["Yaris", "Pas envoyé"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Vos clients prévenus dès la clôture de l'ordre",
+    "resume_court": "Un message « votre véhicule est prêt » part à la clôture de l'ordre, avec le montant et l'horaire de retrait.",
+    "ligne_des_comptes": "Chiffre d'affaires de l'atelier",
+    "ce_que_ca_change": "Le client apprend que sa voiture est prête sans avoir à appeler. L'accueil voit aussi quels ordres n'ont pas encore déclenché de message.",
+    "situation_depart": "Une voiture est prête depuis le matin, mais personne à l'atelier n'a eu le temps de prévenir. Le client passe l'après-midi à se demander s'il peut venir la chercher, puis il finit par appeler le garage en fin de journée.",
+    "moyen": "Quand un mécanicien clôt l'ordre, le véhicule, le montant et l'horaire sont repris dans le texte choisi. Le message part aussitôt au client. Celui qui le souhaite est ensuite rappelé par une personne de l'atelier.",
+    "etapes": [
+      "L'atelier choisit le texte à envoyer",
+      "L'envoi est relié aux ordres clôturés",
+      "L'équipe clôt chaque ordre de réparation terminé",
+      "Une personne rappelle le client qui le souhaite"
+    ],
+    "validation_humaine": "L'atelier choisit le texte du message ; une personne rappelle le client qui le souhaite.",
+    "formation_associee": "L'équipe apprend à clore un ordre au bon moment et à relire le montant."
+  },
+  "a_verifier_droit": null
+}

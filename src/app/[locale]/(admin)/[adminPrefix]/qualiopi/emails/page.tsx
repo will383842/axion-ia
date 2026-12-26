@@ -25,8 +25,10 @@ import { AdminEmptyState } from "@/components/admin/ui/AdminEmptyState";
 import { AdminBloc } from "@/components/admin/ui/AdminBloc";
 import { AdminBlocRepliable } from "@/components/admin/ui/AdminBlocRepliable";
 import { EmailOutboxItem } from "@/components/admin/qualiopi/EmailOutboxItem";
+import { EmailsIssueInconnue } from "@/components/admin/qualiopi/EmailsIssueInconnue";
 import { EmailAutomationSettings } from "@/components/admin/qualiopi/EmailAutomationSettings";
 import {
+  apercuEmailEnAttenteAction,
   approuverEmailAction,
   refuserEmailAction,
   definirReglageEmailAction,
@@ -62,7 +64,9 @@ import {
 const TEMPLATES_REGLABLES: readonly string[] = [
   ...EMAILS_A_VALIDER_PAR_DEFAUT,
   ...EMAILS_AUTOMATIQUES_PAR_DEFAUT,
-];
+  // L'e-mail écrit à la main part toujours à la validation de son aperçu : aucune règle ne le
+  // gare, l'offrir au réglage serait mentir.
+].filter((t) => t !== "email-manuel");
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -281,6 +285,8 @@ export default async function EmailsAValiderPage({
         </div>
       )}
 
+      <EmailsIssueInconnue adminPrefix={adminPrefix} />
+
       <AdminBloc teinte="ambre" niveau={2} titre={`À relire (${enAttente.length})`}>
         {enAttente.length === 0 ? (
           <AdminEmptyState
@@ -329,6 +335,7 @@ export default async function EmailsAValiderPage({
                   }
                   approuverAction={approuverEmailAction}
                   refuserAction={refuserEmailAction}
+                  apercuAction={apercuEmailEnAttenteAction}
                 />
               );
             })}

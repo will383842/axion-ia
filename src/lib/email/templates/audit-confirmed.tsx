@@ -12,35 +12,31 @@ interface Payload {
   civilite?: string;
   prenom?: string;
   nomFamille?: string;
-  auditType?: string;
-  size?: string;
-  industry?: string;
-  submissionId: string;
 }
 
 const COPY = {
   fr: {
-    title: "Demande d'audit reçue",
-    preview: "Nous revenons vers vous avec un calendrier de mission.",
-    body: (a: string | undefined, s: string | undefined, i: string | undefined) =>
-      `Nous avons bien reçu votre demande d'audit${a ? ` (${a})` : ""}${s ? ` pour entreprise ${s}` : ""}${i ? ` — secteur ${i}` : ""}. Notre équipe revient vers vous avec un calendrier de mission.`,
-    next: "L'audit dure 5 à 10 jours selon le périmètre. Vous recevrez un rapport actionnable avec quick-wins chiffrés et un plan d'action 90 jours.",
+    objet: "Votre demande d'audit IA est bien reçue",
+    preview: "Un premier échange pour cadrer l'audit : activité, outils, priorités.",
+    surtitre: "Demande d'audit IA",
+    recu: "nous avons bien reçu votre demande d'audit IA.",
+    suite:
+      "Nous allons vous contacter pour un premier échange : votre activité, vos outils et ce qui vous prend du temps. C'est à partir de cet échange que nous vous proposons le périmètre de l'audit et un devis.",
     cta: "Méthodologie d'audit",
-    refRow: (id: string) => `Référence : ${id}`,
   },
   en: {
-    title: "Audit request received",
-    preview: "We will get back to you with a mission calendar.",
-    body: (a: string | undefined, s: string | undefined, i: string | undefined) =>
-      `We received your audit request${a ? ` (${a})` : ""}${s ? ` for ${s} company` : ""}${i ? ` — ${i} sector` : ""}. Our team gets back to you with a mission calendar.`,
-    next: "The audit takes 5 to 10 days depending on scope. You'll receive an actionable report with quantified quick-wins and a 90-day action plan.",
+    objet: "Your AI audit request has been received",
+    preview: "A first conversation to scope the audit: business, tools, priorities.",
+    surtitre: "AI audit request",
+    recu: "we have received your AI audit request.",
+    suite:
+      "We will contact you for a first conversation: your business, your tools and what takes up your time. From that conversation we propose the scope of the audit and a quote.",
     cta: "Audit methodology",
-    refRow: (id: string) => `Reference: ${id}`,
   },
 } as const;
 
 export const auditConfirmedSubject = (locale: Locale, _p: Record<string, unknown>): string =>
-  locale === "fr" ? "Demande d'audit reçue" : "Audit request received";
+  COPY[locale].objet;
 
 export function AuditConfirmedEmail({
   locale,
@@ -57,20 +53,14 @@ export function AuditConfirmedEmail({
       famille="B"
       signature
       preview={t.preview}
-      title={t.title}
+      title={t.objet}
+      eyebrow={t.surtitre}
+      ouverture={`${salutation(p, locale)} ${t.recu}`}
       cta={{ label: t.cta, href: `${baseUrl}/${locale}/methodologie` }}
       locale={locale}
     >
-      <Text style={emailStyles.paragraphStyle}>{t.body(p.auditType, p.size, p.industry)}</Text>
-      <Text style={emailStyles.paragraphStyle}>
-        {salutation(p, locale)}
-        <br />
-        {t.next}
-      </Text>
+      <Text style={emailStyles.paragraphStyle}>{t.suite}</Text>
       <PiecesJointesRecues locale={locale} payload={payload} />
-      <Text style={{ ...emailStyles.paragraphStyle, color: emailStyles.COLORS.textMuted }}>
-        {t.refRow(p.submissionId)}
-      </Text>
     </EmailLayout>
   );
 }

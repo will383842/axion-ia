@@ -99,6 +99,7 @@ import {
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import { SessionsLieesSection } from "@/components/admin/qualiopi/SessionsLiees";
 import { listerSessionsLiees } from "@/server/qualiopi/sessions/sessions-liees";
+import { SectionEmailsManuels } from "@/components/admin/email-manuel/SectionEmailsManuels";
 import { gardePage } from "@/server/auth/garde-page";
 import { peutEngager } from "@/server/auth/habilitations";
 import { envoiAllume } from "@/server/qualiopi/formateurs-independants/interrupteurs-envoi";
@@ -1085,6 +1086,8 @@ export default async function FicheFormateurPage({ params, searchParams }: PageP
           formations.some((f) => f.id === id),
         )}
       />
+
+      {await SectionEmailsManuels({ role, entiteType: "Trainer", entiteId: trainer.id })}
 
       {/*
         Lot L16a — droit à l'effacement d'un formateur indépendant : super-admin

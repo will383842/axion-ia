@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const BEYNOST_COPY: VilleCopy = {
   pitchFr:
-    "Beynost (01), commune de la Côtière de l'Ain aux portes nord-est de Lyon, concentre zones logistiques, PMI de la Plaine de l'Ain, artisans BTP, commerces et professions libérales. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE et PME beynostaines, les ETI en complément.",
+    "Beynost (01), commune de la Côtière de l'Ain aux portes nord-est de Lyon, concentre zones logistiques, PMI de la Plaine de l'Ain, artisans BTP, commerces et professions libérales. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE et PME beynostaines.",
   pitchEn:
-    "Beynost (01), commune de la Côtière de l'Ain aux portes nord-est de Lyon, concentre zones logistiques, PMI de la Plaine de l'Ain, artisans BTP, commerces et professions libérales. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE et PME beynostaines, les ETI en complément.",
+    "Beynost (01), commune de la Côtière de l'Ain aux portes nord-est de Lyon, concentre zones logistiques, PMI de la Plaine de l'Ain, artisans BTP, commerces et professions libérales. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE et PME beynostaines.",
   directAnswerFr:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient sur site à Beynost et sur toute la Côtière de l'Ain. Nous accompagnons en priorité les TPE et PME locales — plateformes logistiques, PMI de la Plaine de l'Ain, artisans du BTP, commerces de proximité et professions libérales — puis les ETI en complément. Audit, intervention sur site, implémentation et coaching un-à-un, à tarifs publics.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient sur site à Beynost et sur toute la Côtière de l'Ain. Nous accompagnons en priorité les TPE et PME locales — plateformes logistiques, PMI de la Plaine de l'Ain, artisans du BTP, commerces de proximité et professions libérales. Audit, intervention sur site, implémentation et coaching un-à-un, à tarifs publics.",
   directAnswerEn:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient sur site à Beynost et sur toute la Côtière de l'Ain. Nous accompagnons en priorité les TPE et PME locales — plateformes logistiques, PMI de la Plaine de l'Ain, artisans du BTP, commerces de proximité et professions libérales — puis les ETI en complément. Audit, intervention sur site, implémentation et coaching un-à-un, à tarifs publics.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient sur site à Beynost et sur toute la Côtière de l'Ain. Nous accompagnons en priorité les TPE et PME locales — plateformes logistiques, PMI de la Plaine de l'Ain, artisans du BTP, commerces de proximité et professions libérales. Audit, intervention sur site, implémentation et coaching un-à-un, à tarifs publics.",
   seoHook: "logistique, PMI & artisanat",
   ecosystemFr:
     "Beynost s'inscrit dans la dynamique logistique et industrielle de la Côtière et de la Plaine de l'Ain, dopée par la proximité de Lyon. Le tissu est fait de TPE et PME : entrepôts, PMI, artisans du BTP, commerces et professions libérales.",
@@ -53,7 +53,7 @@ export const BEYNOST_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA.com intervient-il à Beynost et sur la Côtière de l'Ain ?",
-      a: "Oui, Axion-IA.com se déplace sur site à Beynost, Miribel, Montluel, Meximieux et toute la Côtière. Nous intervenons partout en France, dans vos locaux. Priorité aux TPE et PME, ETI en complément.",
+      a: "Oui, Axion-IA.com se déplace sur site à Beynost, Miribel, Montluel, Meximieux et toute la Côtière. Nous intervenons partout en France, dans vos locaux. Priorité aux TPE et PME.",
     },
     {
       q: "Travaillez-vous avec les plateformes logistiques de la Côtière ?",

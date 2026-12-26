@@ -157,7 +157,7 @@ export function CorpsTransparence2027() {
       </Section>
 
       {/* 6. Dernier écran */}
-      <Section fond="mocha" id="contact-final" etiquette="t-final">
+      <Section fond="mocha" id="contact-final" etiquette="t-final" appelFinal>
         <Titre niveau={2} id="t-final" large texte={FIN.titre} />
         <p className="mt-sous">{FIN.appui}</p>
         <div className="mt-actions">

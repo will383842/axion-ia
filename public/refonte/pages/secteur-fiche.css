@@ -1,0 +1,360 @@
+/*
+ * Fiche secteur (v2027), passe qualité du 22/12/2026. Feuille PROPRE à la fiche : elle s'ajoute à secteurs.css sans
+ * la modifier. Préfixe `sf-`. Aucun hex, aucun rgba : jetons de globals.css. Texte ≥ 1rem.
+ * Idée visuelle : le tableau de bord du métier (écran de bureau dessiné, tâches réelles de la fiche).
+ */
+.p27 .sc-pg .sf-hero {
+  position: relative;
+  overflow: clip;
+  padding-block: var(--s-2) var(--s-6);
+  background:
+    radial-gradient(circle at 92% 0%, color-mix(in srgb, var(--color-terracotta) 38%, transparent), transparent 46%),
+    var(--color-mocha);
+  color: var(--color-mocha-fg);
+}
+.p27 .sc-pg .sf-g {
+  display: grid;
+  gap: var(--s-3);
+  align-items: center;
+}
+.p27 .sc-pg .sf-t,
+.p27 .sc-pg .sf-tb {
+  min-width: 0;
+}
+.p27 .sc-pg .sf-hero .sc-fil {
+  display: none;
+  margin-bottom: var(--s-2);
+}
+.p27 .sc-pg .sf-hero .sc-fil a,
+.p27 .sc-pg .sf-hero .lien-fl {
+  color: inherit;
+}
+.p27 .sc-pg .sf-retour {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  min-height: 44px;
+  min-width: 44px;
+  font: 700 1rem/1 var(--font-sans);
+  color: inherit;
+  text-decoration: none;
+}
+.p27 .sc-pg .sf-hero .sc-pastille {
+  margin-bottom: var(--s-2);
+}
+.p27 .sc-pg .sf-hero h1.sc-h1 {
+  max-width: 19ch;
+  margin: 0;
+  font-size: clamp(2.125rem, 1.25rem + 3vw, 3.75rem);
+  line-height: 1.04;
+  overflow-wrap: normal;
+}
+.p27 .sc-pg .sf-hero h1.sc-h1 .acc {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-style: italic;
+  letter-spacing: -0.01em;
+  color: var(--color-terracotta-on-mocha);
+}
+.p27 .sc-pg .sf-nb {
+  white-space: nowrap;
+}
+.p27 .sc-pg .sf-appui {
+  margin: 14px 0 0;
+  font: 600 1.0625rem/1.4 var(--font-sans);
+  color: var(--color-mocha-fg);
+}
+.p27 .sc-pg .sf-hero .sc-act {
+  margin-top: 18px;
+}
+.p27 .sc-pg .sf-hero .sc-micro {
+  color: var(--color-mocha-fg-muted);
+}
+/* Téléphone : le bouton, puis tout de suite le visuel (la ligne de réassurance et le lien d'appoint reviennent dès 600 px). */
+@media (max-width: 599px) {
+  .p27 .sc-pg .sf-hero .sc-micro,
+  .p27 .sc-pg .sf-hero .sc-act .lien-fl {
+    display: none;
+  }
+}
+
+/* Le tableau de bord : écran, barre, lignes, pied, socle, cachet */
+.p27 .sc-pg .sf-tb {
+  position: relative;
+  padding: 16px 10px 0 0;
+}
+.p27 .sc-pg .sf-ecran {
+  overflow: hidden;
+  border: 3px solid var(--color-ink);
+  border-radius: 18px;
+  background: var(--color-paper);
+  color: var(--color-fg);
+  box-shadow: 6px 6px 0 var(--color-terracotta);
+}
+.p27 .sc-pg .sf-barre {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 14px;
+  background: var(--color-ink);
+  color: var(--color-mocha-fg);
+  font: 800 1rem/1 var(--font-sans);
+}
+.p27 .sc-pg .sf-barre i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--color-pep-safran);
+}
+.p27 .sc-pg .sf-barre i:nth-child(2) {
+  background: var(--color-terracotta-on-mocha);
+}
+.p27 .sc-pg .sf-barre i:nth-child(3) {
+  background: var(--color-mocha-fg-muted);
+}
+.p27 .sc-pg .sf-barre span {
+  min-width: 0;
+  margin-left: 8px;
+  padding-right: 52px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.p27 .sc-pg .sf-lignes {
+  display: grid;
+  margin: 0;
+  padding: 4px 12px;
+  list-style: none;
+}
+.p27 .sc-pg .sf-lignes li {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 2px dotted var(--color-sand-deep);
+}
+.p27 .sc-pg .sf-lignes li:nth-child(4) {
+  display: none;
+}
+.p27 .sc-pg .sf-ic {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: var(--color-terracotta-soft);
+  color: var(--color-terracotta-deep);
+}
+.p27 .sc-pg .sf-ic svg {
+  width: 18px;
+  height: 18px;
+}
+.p27 .sc-pg .sf-lignes b {
+  font: 800 1rem/1.2 var(--font-sans);
+}
+.p27 .sc-pg .sf-lignes em {
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--color-pep-vert-soft);
+  color: var(--color-pep-vert);
+  font: 800 1rem/1 var(--font-sans);
+  font-style: normal;
+}
+.p27 .sc-pg .sf-pied {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  padding: 10px 14px 12px;
+  background: var(--color-sand);
+  font: 700 1rem/1.2 var(--font-sans);
+  color: var(--color-fg-soft);
+}
+.p27 .sc-pg .sf-graph {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  height: 28px;
+}
+.p27 .sc-pg .sf-graph i {
+  width: 8px;
+  border-radius: 3px 3px 0 0;
+  background: var(--color-terracotta);
+}
+.p27 .sc-pg .sf-graph i:nth-child(1) {
+  height: 36%;
+}
+.p27 .sc-pg .sf-graph i:nth-child(2) {
+  height: 52%;
+}
+.p27 .sc-pg .sf-graph i:nth-child(3) {
+  height: 46%;
+  background: var(--color-pep-safran);
+}
+.p27 .sc-pg .sf-graph i:nth-child(4) {
+  height: 74%;
+}
+.p27 .sc-pg .sf-graph i:nth-child(5) {
+  height: 100%;
+}
+.p27 .sc-pg .sf-socle {
+  display: none;
+}
+.p27 .sc-pg .sf-cachet {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border: 3px solid var(--color-ink);
+  border-radius: 50%;
+  background: var(--color-pep-safran);
+  color: var(--color-ink);
+  transform: rotate(8deg);
+}
+.p27 .sc-pg .sf-cachet svg {
+  width: 26px;
+  height: 26px;
+}
+
+/* « En bref », sous le premier écran */
+.p27 .sc-pg .sf-bande {
+  padding-block: var(--s-3) 0;
+  background: var(--color-bg);
+}
+.p27 .sc-pg .sf-bande b {
+  display: block;
+  margin-bottom: 6px;
+  font: 800 1rem/1 var(--font-sans);
+  color: var(--color-terracotta);
+}
+.p27 .sc-pg .sf-bande p {
+  margin: 0;
+  max-width: 86ch;
+  padding: 14px 20px;
+  border-left: 6px solid var(--color-terracotta);
+  border-radius: 4px 18px 18px 4px;
+  background: var(--color-paper);
+  font: 500 1.0625rem/1.5 var(--font-sans);
+}
+
+/* Autres secteurs : pastille au pictogramme du métier (plus de vignette photo) */
+.p27 .sc-pg .sf-vig {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--color-terracotta-soft);
+  color: var(--color-terracotta-deep);
+}
+.p27 .sc-pg .sf-vig svg {
+  width: 22px;
+  height: 22px;
+}
+
+@media (min-width: 900px) {
+  .p27 .sc-pg .sf-hero {
+    padding-block: var(--s-3) var(--s-8);
+  }
+  .p27 .sc-pg .sf-hero .sc-fil {
+    display: flex;
+  }
+  .p27 .sc-pg .sf-retour {
+    display: none;
+  }
+  .p27 .sc-pg .sf-g {
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+    gap: clamp(32px, 5vw, 88px);
+  }
+  .p27 .sc-pg .sf-appui {
+    margin-top: 22px;
+    font-size: 1.3125rem;
+  }
+  .p27 .sc-pg .sf-hero .sc-act {
+    margin-top: 28px;
+  }
+  .p27 .sc-pg .sf-tb {
+    padding: 30px 22px 0 0;
+  }
+  .p27 .sc-pg .sf-ecran {
+    border-radius: 26px;
+    box-shadow: 12px 12px 0 var(--color-terracotta);
+    transform: rotate(1.6deg);
+  }
+  .p27 .sc-pg .sf-barre {
+    padding: 14px 20px;
+    font-size: 1.125rem;
+  }
+  .p27 .sc-pg .sf-barre span {
+    padding-right: 96px;
+  }
+  .p27 .sc-pg .sf-barre i {
+    width: 12px;
+    height: 12px;
+  }
+  .p27 .sc-pg .sf-lignes {
+    padding: 8px 20px;
+  }
+  .p27 .sc-pg .sf-lignes li {
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+    gap: 16px;
+    padding: 14px 0;
+  }
+  .p27 .sc-pg .sf-lignes li:nth-child(4) {
+    display: grid;
+    border-bottom: 0;
+  }
+  .p27 .sc-pg .sf-ic {
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+  }
+  .p27 .sc-pg .sf-ic svg {
+    width: 24px;
+    height: 24px;
+  }
+  .p27 .sc-pg .sf-lignes b {
+    font-size: 1.25rem;
+  }
+  .p27 .sc-pg .sf-pied {
+    padding: 14px 20px 16px;
+  }
+  .p27 .sc-pg .sf-graph {
+    height: 40px;
+    gap: 6px;
+  }
+  .p27 .sc-pg .sf-graph i {
+    width: 12px;
+  }
+  .p27 .sc-pg .sf-socle {
+    display: block;
+    width: 34%;
+    height: 16px;
+    margin: 14px auto 0;
+    border-radius: 0 0 14px 14px;
+    background: var(--color-ink);
+    transform: rotate(1.6deg);
+  }
+  .p27 .sc-pg .sf-cachet {
+    top: 4px;
+    right: 0;
+    width: 96px;
+    height: 96px;
+  }
+  .p27 .sc-pg .sf-cachet svg {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+/* Titre de la FAQ : plus de mot coupé au milieu (« comptabilit / é ») dans la colonne étroite. */
+.p27[data-page="secteur"] .sc-pg #faq h2 {
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: none;
+  font-size: clamp(1.6rem, 1rem + 1.9vw, 2.5rem);
+}

@@ -51,8 +51,28 @@
   cursor: pointer;
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
   min-height: 44px;
   font-weight: 600;
+  list-style: none;
+}
+.p27 .p27-mail-villes summary::-webkit-details-marker {
+  display: none;
+}
+/* Le volet est replié : un chevron dit qu'il s'ouvre, et se retourne une fois ouvert. */
+.p27 .p27-mail-villes summary::after {
+  content: "";
+  flex: none;
+  width: 0.6rem;
+  height: 0.6rem;
+  margin-right: 0.25rem;
+  border-right: 2px solid var(--color-terracotta-deep);
+  border-bottom: 2px solid var(--color-terracotta-deep);
+  transform: translateY(-25%) rotate(45deg);
+}
+.p27 .p27-mail-villes[open] summary::after {
+  transform: translateY(25%) rotate(-135deg);
 }
 .p27 .p27-mail-villes ul {
   padding: var(--s-1) 0 var(--s-2);
@@ -61,7 +81,9 @@
   font-size: 1rem;
 }
 
-.p27 .p27-mail-actions {
+/* « ul » dans le sélecteur : sans lui, la règle « .p27 .p27-mail ul » (liste en ligne) l'emportait
+   et les cartes prenaient la largeur de leur texte, inégales sur mobile. */
+.p27 .p27-mail ul.p27-mail-actions {
   display: grid;
   gap: var(--s-2);
   margin: var(--s-3) 0 0;
@@ -70,7 +92,7 @@
   grid-template-columns: 1fr;
 }
 @media (min-width: 700px) {
-  .p27 .p27-mail-actions {
+  .p27 .p27-mail ul.p27-mail-actions {
     grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
   }
 }
@@ -88,5 +110,5 @@
   font-weight: 700;
 }
 .p27 .p27-mail-actions .p27-btn {
-  min-height: 44px;
+  min-height: var(--btn-min-h);
 }

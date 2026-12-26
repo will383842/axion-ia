@@ -16,12 +16,16 @@
  * Rien n'écrit sur le site ici : une proposition est une ligne `proposee` du journal P13.
  */
 import type { PrismaClient } from "../../../../prisma/generated/client";
-import { detecterInterdits } from "@/lib/contenu/interdits-publication";
-import { BlogClaudeRefusError } from "../../content-gen/providers/blog-claude-ledger";
-import { interrupteurBlogClaude } from "../../content-gen/providers/blog-claude";
-import { creerJobPorteur, type JobPorteur } from "../../content-gen/providers/job-porteur";
+import { detecterInterdits } from "../adaptateur/axion-lib-contenu-interdits-publication";
+import { BlogClaudeRefusError } from "../adaptateur/axion-server-content-gen-providers-blog-claude-ledger";
+import { interrupteurBlogClaude } from "../adaptateur/axion-server-content-gen-providers-blog-claude";
+import {
+  creerJobPorteur,
+  type JobPorteur,
+} from "../adaptateur/axion-server-content-gen-providers-job-porteur";
 import { normaliserChemin } from "../donnees";
 import { CLE_CONFIG_PILOTAGE, modeDepuisValeur, pilotageSeoActif } from "../interrupteur";
+import { lireDisjoncteur } from "../equipe/disjoncteur";
 import { tacheAutoBornee } from "./auto-borne-tache";
 import type { BilanAutoBorne } from "./auto-borne";
 import {
@@ -30,6 +34,7 @@ import {
   type DependancesProposer,
   type OpportuniteEntree,
 } from "./proposer";
+import { exigerColonnesRegistre } from "./registre";
 import { creerProduireTexte, PLAFOND_PASSE_PROPOSITIONS_USD } from "./proposer-reel";
 
 /** Candidats par passage : borne le coût d'une passe (un texte refusé est repayé au passage suivant). */
@@ -39,7 +44,12 @@ const CHAMP_PROPOSE = "metaDescription";
 
 type BasePropositions = Pick<
   PrismaClient,
-  "contentGenConfig" | "seoOpportunite" | "articleTranslation" | "seoModification" | "$transaction"
+  | "contentGenConfig"
+  | "seoOpportunite"
+  | "articleTranslation"
+  | "seoModification"
+  | "$transaction"
+  | "$queryRaw"
 >;
 
 export interface DepsTachePropositions {
@@ -50,6 +60,8 @@ export interface DepsTachePropositions {
   readonly blogClaudeActif?: () => boolean;
   readonly fabriquerProduireTexte?: (porteur: JobPorteur) => DependancesProposer["produireTexte"];
   readonly conforme?: (texte: string) => Promise<boolean>;
+  /** Disjoncteur de l'équipe (P-autonomie-10). */
+  readonly disjoncte?: () => Promise<boolean>;
   readonly traiterAuto?: (d: { maintenant: Date }) => Promise<BilanAutoBorne>;
 }
 
@@ -129,6 +141,12 @@ export async function tachePropositions(d: DepsTachePropositions): Promise<Issue
     ?.value;
   const mode = modeDepuisValeur(config);
   if (mode === "observation") return { issue: "saute", motif: "mode_observation" };
+  // P-autonomie-10 : équipe arrêtée ⇒ comme en `observation` (aucun appel payant, aucune écriture).
+  const disjoncte =
+    d.disjoncte ?? (async () => (await lireDisjoncteur({ prisma, maintenant })).declenche);
+  if (await disjoncte()) return { issue: "saute", motif: "disjoncteur" };
+
+  await exigerColonnesRegistre(prisma);
 
   // Modes `proposition` et `auto_borne` : on propose (metaDescription seulement en `auto_borne`).
   const issue = await proposer(d, config, maintenant);

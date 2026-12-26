@@ -1,0 +1,194 @@
+/*
+ * Fiche d'une question de la FAQ (v2027), passe qualité du 22/12/2026. Feuille PROPRE à la fiche : elle s'ajoute à
+ * faq.css sans la modifier. Préfixe `ff-`. Aucun hex, aucun rgba : jetons de globals.css.
+ * Idée visuelle : l'échange. La question est le titre ; la réponse courte arrive en bulle, dès le premier écran.
+ */
+.p27 .ff-hero {
+  position: relative;
+  overflow: clip;
+  padding-block: var(--s-2) var(--s-6);
+}
+.p27 .ff-g {
+  display: grid;
+  gap: 22px;
+  align-items: start;
+}
+.p27 .ff-t,
+.p27 .ff-v,
+.p27 .ff-act {
+  min-width: 0;
+}
+.p27 .ff-hero .p27-h--1 {
+  margin: 10px 0 0;
+  max-width: 18ch;
+  font-size: clamp(2.125rem, 1.25rem + 3vw, 3.75rem);
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+.p27 .ff-v {
+  position: relative;
+  padding-top: 18px;
+}
+.p27 .ff-bulle {
+  position: relative;
+  padding: 30px 20px 20px;
+  border-radius: 6px 26px 26px 26px;
+  background: var(--color-paper);
+  color: var(--color-fg);
+  box-shadow: 6px 6px 0 var(--color-terracotta);
+}
+.p27 .ff-bulle::before {
+  content: "";
+  position: absolute;
+  left: 22px;
+  top: -15px;
+  width: 26px;
+  height: 16px;
+  background: var(--color-paper);
+  clip-path: polygon(0 100%, 30% 0, 100% 100%);
+}
+.p27 .ff-qui {
+  position: absolute;
+  top: -16px;
+  right: 18px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  padding: 0 14px;
+  border-radius: var(--radius-pill);
+  background: var(--color-pep-safran);
+  color: var(--color-ink);
+  font: 800 1rem/1 var(--font-sans);
+  transform: rotate(2deg);
+}
+.p27 .ff-qui svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.p27 .ff-bulle .fq-lead {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  font: 600 1.0625rem/1.5 var(--font-sans);
+}
+.p27 .ff-bulle .fq-lead::before {
+  content: none;
+}
+.p27 .ff-date .fq-maj {
+  margin: 0;
+  font-size: 1rem;
+}
+.p27 .ff-corps {
+  margin-top: var(--s-2);
+}
+.p27 .ff-act {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 24px;
+}
+.p27 .ff-act .p27-btn {
+  width: 100%;
+}
+.p27 .ff-suite {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font: 700 1rem/1.2 var(--font-sans);
+  color: var(--color-mocha-fg);
+  text-decoration: underline;
+  text-decoration-color: var(--color-terracotta-on-mocha);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+.p27 .ff-suite:hover {
+  color: var(--color-pep-jaune-clair);
+}
+/* Sous le héros : la suite de la réponse à gauche, « À retenir » à droite ; seule, la liste prend la largeur. */
+.p27 .fq-2c.ff-seul {
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 900px) {
+  .p27 .fq-2c.ff-seul .fq-kp ul {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 40px;
+  }
+}
+
+@media (min-width: 600px) {
+  .p27 .ff-act .p27-btn {
+    width: auto;
+  }
+}
+@media (min-width: 900px) {
+  .p27 .ff-hero {
+    padding-block: var(--s-3) var(--s-8);
+  }
+  .p27 .ff-g {
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+    grid-template-areas: "t v" "a v" ". d";
+    column-gap: clamp(40px, 6vw, 96px);
+    row-gap: 28px;
+    margin-top: var(--s-3);
+  }
+  .p27 .ff-t {
+    grid-area: t;
+  }
+  .p27 .ff-act {
+    grid-area: a;
+    align-self: start;
+  }
+  .p27 .ff-v {
+    grid-area: v;
+    align-self: center;
+    padding-top: 24px;
+  }
+  .p27 .ff-bulle {
+    padding: 44px 36px 34px;
+    border-radius: 34px 34px 34px 34px;
+    box-shadow: 10px 10px 0 var(--color-terracotta);
+    transform: rotate(1.2deg);
+  }
+  .p27 .ff-bulle::before {
+    left: -22px;
+    top: 58px;
+    width: 24px;
+    height: 30px;
+    clip-path: polygon(100% 0, 100% 100%, 0 35%);
+  }
+  .p27 .ff-qui {
+    top: -20px;
+    right: auto;
+    left: 34px;
+    min-height: 40px;
+    padding: 0 18px;
+    transform: rotate(-2deg);
+  }
+  .p27 .ff-bulle .fq-lead {
+    font-size: clamp(1.125rem, 0.9rem + 0.55vw, 1.375rem);
+  }
+  .p27 .ff-date {
+    grid-area: d;
+    text-align: right;
+  }
+}
+/* Ordinateur : étapes, nuances et chiffres occupent toute la largeur (plus de demi-page vide à deux étapes). */
+@media (min-width: 900px) {
+  .p27[data-page="faq-fiche"] .fq-chem,
+  .p27[data-page="faq-fiche"] .fq-nu,
+  .p27[data-page="faq-fiche"] #chiffres .fq-fait {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+  }
+  .p27[data-page="faq-fiche"] #chiffres .fq-fait dd {
+    font-size: clamp(3rem, 2rem + 3.4vw, 5.5rem);
+    line-height: 1;
+  }
+}

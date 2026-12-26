@@ -5,6 +5,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 
 import { AdminButton } from "@/components/admin/ui/AdminButton";
+import { appelSurErreur } from "@/features/apporteurs-reseau/appel-sur";
 import { photoARefaire, validerPhoto } from "@/server/actions/equipe/photo-apporteur";
 
 export interface MotifPhoto {
@@ -32,7 +33,7 @@ export function PhotoApporteurDecision({
 
   const valider = () =>
     demarrer(async () => {
-      const r = await validerPhoto(id);
+      const r = await appelSurErreur(() => validerPhoto(id));
       setMessage(
         r.ok ? { ton: "ok", texte: "Photo validée." } : { ton: "erreur", texte: r.erreur },
       );
@@ -48,7 +49,7 @@ export function PhotoApporteurDecision({
       return;
     }
     demarrer(async () => {
-      const r = await photoARefaire(id, motif);
+      const r = await appelSurErreur(() => photoARefaire(id, motif));
       setMessage(
         r.ok
           ? {

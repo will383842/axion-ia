@@ -3,7 +3,7 @@
  * BreadcrumbList. Le FAQPage vient du composant `Faq`. Par rapport à l'ancienne page : plus de prix à zéro ni de public
  * daté dans le Service (le texte visible ne les dit plus) ; aucun HowTo.
  */
-import { BRAND } from "@/lib/brand";
+import { NOM_ENTITE_JSONLD } from "@/lib/brand";
 import { imageObjectCarte } from "@/lib/images/cartes";
 import { buildBreadcrumbNode } from "@/lib/seo/breadcrumb-node";
 import { SITE_URL } from "@/lib/site-url";
@@ -13,7 +13,11 @@ import { CHEMIN, DATE_MAJ_ISO, DESCRIPTION_META, HERO, SURTITRE, TITRE_META } fr
 
 export function jsonLdTour2027(): ReadonlyArray<Record<string, unknown>> {
   const url = `${SITE_URL}${CHEMIN}`;
-  const organisation = { "@id": `${SITE_URL}/#organization`, name: BRAND.name, url: SITE_URL };
+  const organisation = {
+    "@id": `${SITE_URL}/#organization`,
+    name: NOM_ENTITE_JSONLD,
+    url: SITE_URL,
+  };
   return [
     {
       "@type": "WebPage",

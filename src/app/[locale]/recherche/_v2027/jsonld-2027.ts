@@ -12,5 +12,6 @@ export function jsonLdRecherche2027() {
     path: CHEMIN,
     name: TITRE_META,
     description: DESCRIPTION_META,
+    speakable: { selectors: ["#hero-heading"] },
   });
 }

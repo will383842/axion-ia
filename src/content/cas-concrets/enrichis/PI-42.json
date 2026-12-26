@@ -1,0 +1,110 @@
+{
+  "id": "PI-42",
+  "requete_principale": "travaux ajoutés sur place",
+  "titre_question": "Comment noter les travaux ajoutés sur place avec l'IA ?",
+  "meta_description": "Noter les travaux ajoutés sur place avec l'IA : heures, pièces et photos envoyées au bureau, puis contrôlées. Exemple sur données fictives.",
+  "reponse_directe": "L'IA peut transformer les travaux ajoutés sur place en lignes à facturer, heures et pièces comprises, à partir d'une saisie au téléphone. Axion-IA.com met en place ce formulaire avec les TPE et les PME ; votre responsable de terrain contrôle avant facturation.",
+  "definition": "Les travaux ajoutés sur place sont les heures, les pièces ou les tâches demandées par le client pendant l'intervention, en plus de ce qui était prévu au départ.",
+  "intertitres": {
+    "gain": "Des ajouts transmis avec leurs photos",
+    "demonstration": "Une saisie sur place, quatre lignes préparées",
+    "situation": "Le bon resté dans la portière",
+    "moyen": "De la fiche au tableau de suivi",
+    "conditions": "Ce que le formulaire ne voit pas",
+    "validation": "Qui contrôle avant la facture ?",
+    "questions": "Vos questions sur les travaux ajoutés"
+  },
+  "forme": "document",
+  "role_ia": "L'IA transforme la note saisie sur place en lignes claires, reprend les tarifs connus et signale ce qui manque.",
+  "demonstration": {
+    "entree": [
+      "Prévu : un déplacement et une heure de dépannage.",
+      "Saisi sur place : « mitigeur remplacé, deux heures ajoutées à la demande du client ».",
+      "Cases cochées : ajout accepté ; deux photos et signature jointes.",
+      "Tarifs hors taxes : déplacement 40 €, heure 55 €, mitigeur 120 €."
+    ],
+    "traitement": [
+      "Séparer le travail prévu des ajouts faits sur le terrain.",
+      "Reprendre les tarifs connus, sans en inventer."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : lignes préparées depuis un bon de dépannage",
+      "colonnes": ["Ligne", "Quantité", "Prix HT", "Total HT", "Origine"],
+      "lignes": [
+        ["Déplacement", "1", "40 €", "40 €", "Prévu"],
+        ["Dépannage", "1 h", "55 €", "55 €", "Prévu"],
+        ["Heures ajoutées", "2 h", "55 €", "110 €", "Ajout sur place"],
+        ["Mitigeur", "1", "120 €", "120 €", "Ajout sur place"]
+      ]
+    },
+    "lecture": "Le total atteint 325 € hors taxes, dont 230 € ajoutés sur place. Le responsable de terrain contrôle les deux ajouts, les photos et la signature avant que la facture soit établie."
+  },
+  "prerequis": [
+    "Un téléphone par personne qui intervient chez les clients.",
+    "Une liste courte des travaux et des pièces les plus fréquents.",
+    "Des tarifs à jour, rangés au même endroit pour toute l'équipe.",
+    "Un responsable de terrain qui contrôle les ajouts avant la facture."
+  ],
+  "limites": [
+    "Un travail ajouté que personne ne saisit reste invisible, même avec un formulaire très simple à remplir.",
+    "Une photo floue ou prise trop près ne montre pas toujours ce qui a été posé chez le client.",
+    "Un formulaire trop long sera rempli le soir de mémoire, ou pas du tout : gardez peu de cases."
+  ],
+  "questions_longues": [
+    {
+      "question": "Peut-on noter un travail ajouté sans réseau ?",
+      "reponse": "Un travail ajouté peut être noté sans réseau si l'outil choisi garde la saisie dans le téléphone et l'envoie plus tard. Ce point se teste avant de choisir, dans une cave ou une zone mal couverte. Prévoyez aussi un signe visible indiquant que l'envoi a bien eu lieu."
+    },
+    {
+      "question": "Comment faire confirmer un ajout par le client ?",
+      "reponse": "Faites confirmer l'ajout avant de commencer le travail, en montrant au client ce qui sera compté en plus. Une case cochée, un nom et une signature à l'écran gardent une trace de l'échange. Choisissez la méthode qui reste rapide et naturelle pour vos équipes."
+    },
+    {
+      "question": "Quelles photos prendre d'un travail ajouté chez le client ?",
+      "reponse": "Un travail ajouté se photographie avant et après, avec la pièce entière dans le cadre. Cadrez sur l'ouvrage, jamais sur les occupants ni leurs documents. Vérifiez les premières fiches ensemble, puis rappelez la consigne quand un visage ou un papier apparaît sur une photo."
+    },
+    {
+      "question": "Que faire quand un travail ajouté n'a pas de tarif ?",
+      "reponse": "Un travail ajouté sans tarif connu laisse la ligne sans montant, avec une mention visible pour la personne du bureau. Rien n'est calculé au hasard. La personne du bureau fixe le prix, l'ajoute à la liste si la pièce revient souvent, puis contrôle le total avant d'établir la facture du client."
+    },
+    {
+      "question": "Faut-il changer mon logiciel de facturation ?",
+      "reponse": "Le logiciel de facturation peut souvent rester le même, car les réponses du formulaire vont d'abord dans vos tableaux de suivi. Avant de commencer, on vérifie comment les lignes peuvent passer dans votre outil. Si la liaison n'est pas possible, la recopie reste une solution à discuter."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre public vérifié ne porte sur les travaux ajoutés que la facture ne reprend pas.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Quatre lignes fictives d'un bon de dépannage ; les heures ajoutées, 110 €, sont en couleur.",
+    "legende": "Données fictives : les heures ajoutées à contrôler avant la facture.",
+    "lignes": [
+      ["Déplacement", "40 €"],
+      ["Dépannage", "55 €"],
+      ["Heures ajoutées", "110 €"],
+      ["Mitigeur", "120 €"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les travaux ajoutés sur place remontent au bureau pour être facturés",
+    "resume_court": "Votre équipe note sur son téléphone les travaux, les pièces et les photos, pour que le bureau prépare la facture.",
+    "ce_que_ca_change": "Les ajouts faits chez le client arrivent au bureau avec les photos et la signature. La facture peut partir plus tôt, et vous avez des éléments précis à montrer si le client pose une question.",
+    "situation_depart": "Le technicien a ajouté deux heures et une pièce à la demande du client. Il l'a écrit au dos du bon, resté dans la portière de la camionnette. Un mois plus tard, la facture part sans ces ajouts.",
+    "moyen": "Sur son téléphone, la personne coche quelques cases, dicte ou tape ce qui a été fait et joint des photos. Les réponses arrivent directement dans vos tableaux de suivi, prêtes à être contrôlées.",
+    "etapes": [
+      "Vous choisissez les informations vraiment utiles",
+      "Axion-IA.com met en place le formulaire",
+      "L'équipe de terrain saisit avant de repartir",
+      "Le responsable contrôle les ajouts, puis la facture est établie"
+    ],
+    "validation_humaine": "Le responsable de terrain contrôle les ajouts, les photos et les tarifs avant la facture.",
+    "formation_associee": "Votre équipe apprend à remplir la fiche de terrain au téléphone."
+  }
+}

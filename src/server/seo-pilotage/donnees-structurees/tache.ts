@@ -5,7 +5,7 @@
  * Débit borné : une requête à la fois, pause entre deux, délai de 10 s.
  */
 import type { PrismaClient } from "../../../../prisma/generated/client";
-import { SITE_URL } from "@/lib/seo";
+import { SITE_URL } from "../adaptateur/axion-lib-seo";
 import { TEMOINS, absencesDe, type Temoin } from "./temoins";
 import { validerHtml, type Constat, type Verdict } from "./valider-html";
 
@@ -157,6 +157,7 @@ export async function tacheJsonldValidateur(deps: DepsJsonLd): Promise<IssueJson
         ...(t.attendus ? { attendus: t.attendus } : {}),
         ...(t.forum ? { forum: true } : {}),
         absencesVoulues: absencesDe(t.gabarit),
+        ...(deps.maintenant ? { maintenant: deps.maintenant() } : {}),
       });
       lignes.push({
         gabarit: t.gabarit,

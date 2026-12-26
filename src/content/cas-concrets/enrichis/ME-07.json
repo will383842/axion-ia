@@ -1,0 +1,117 @@
+{
+  "id": "ME-07",
+  "requete_principale": "dicter un devis sur place",
+  "titre_question": "Peut-on dicter un devis sur place avec l'IA ?",
+  "meta_description": "Dicter un devis sur place avec l'IA : vos phrases deviennent des lignes chiffrées à vos tarifs, à relire. Exemple sur données fictives.",
+  "reponse_directe": "Oui, vous pouvez dicter un devis sur place : l'IA en fait un brouillon ligne par ligne, avec vos tarifs, et signale les prix manquants. Axion-IA.com met en place cette méthode avec les artisans et les petites entreprises ; vous relisez tout avant l'envoi.",
+  "definition": "Dicter un devis sur place consiste à décrire à voix haute, pendant la visite chez le client, les travaux et les quantités qui serviront à préparer ce devis.",
+  "intertitres": {
+    "gain": "Un brouillon prêt à relire après la visite",
+    "demonstration": "Trois phrases dictées, quatre lignes de devis",
+    "situation": "Quand le devis attend le dimanche soir",
+    "moyen": "De la dictée aux lignes chiffrées",
+    "conditions": "Ce qu'il faut avant de dicter",
+    "validation": "Qui fixe le prix final ?",
+    "questions": "Vos questions sur le devis dicté"
+  },
+  "forme": "document",
+  "role_ia": "L'IA transforme les phrases dictées en lignes de devis, reprend les tarifs enregistrés et signale le prix qui manque.",
+  "demonstration": {
+    "entree": [
+      "« Versant arrière : remplacer quarante mètres carrés de tuiles. »",
+      "« Changer aussi douze mètres de gouttière en zinc. »",
+      "« Prévoir l'échafaudage, et reprendre la souche de cheminée. »",
+      "Tarifs enregistrés : tuiles 95 € le m², gouttière 68 € le mètre, échafaudage 650 € le forfait.",
+      "Prix HT ; dépose et évacuation comprises (tuiles, gouttière)."
+    ],
+    "traitement": [
+      "Une ligne par ouvrage : quantité × tarif.",
+      "Aucun prix n'est inventé.",
+      "Sans tarif, la ligne reste « prix à confirmer »."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : devis de toiture préparé à partir d'une dictée",
+      "colonnes": ["Ligne", "Quantité", "Prix HT", "Total HT"],
+      "lignes": [
+        [
+          "Versant arrière : remplacement des tuiles, dépose et évacuation comprises",
+          "40 m²",
+          "95 €",
+          "3 800 €"
+        ],
+        ["Gouttière en zinc, dépose et évacuation comprises", "12 m", "68 €", "816 €"],
+        ["Échafaudage", "1 forfait", "650 €", "650 €"],
+        ["Reprise de la souche de cheminée", "1", "prix à confirmer", "prix à confirmer"]
+      ]
+    },
+    "lecture": "Les trois premières lignes totalisent 5 266 € hors taxes. La souche de cheminée reste à confirmer : vous l'examinez et fixez son prix avant d'envoyer le devis."
+  },
+  "prerequis": [
+    "Une liste de tarifs à jour, même dans un simple tableur.",
+    "Un ou deux anciens devis qui servent de modèle.",
+    "Un téléphone pour dicter pendant ou juste après la visite."
+  ],
+  "limites": [
+    "Avec des tarifs anciens, le brouillon reprend des prix dépassés ; avec des tarifs incomplets, plusieurs lignes restent à chiffrer.",
+    "Le vent, un outil bruyant ou un mot de métier mal compris peuvent fausser une quantité dictée.",
+    "Un chantier qui demande des mesures précises ou une étude technique ne se chiffre pas à la seule dictée."
+  ],
+  "questions_longues": [
+    {
+      "question": "Un prix peut-il être faux dans le devis dicté ?",
+      "reponse": "Oui, un prix peut être faux si le tarif enregistré est ancien ou si la dictée a été mal comprise. Relisez chaque quantité et chaque prix avant l'envoi. Les lignes sans tarif connu restent marquées, pour que vous les complétiez vous-même au lieu de recevoir un montant inventé."
+    },
+    {
+      "question": "Que faire si les travaux demandent réflexion avant de chiffrer ?",
+      "reponse": "Gardez le devis en brouillon le temps d'étudier le point délicat, avec la ligne marquée à confirmer. Vos constats restent notés tels que vous les avez dictés pendant la visite. Vous pouvez aussi prévenir le client de la date à laquelle vous pensez lui envoyer le document complet."
+    },
+    {
+      "question": "Que se passe-t-il si j'oublie un ouvrage en dictant ?",
+      "reponse": "L'IA ne devine pas ce qui n'est pas dit : l'ouvrage oublié manque dans le brouillon. La relecture sur place ou sur photos reste nécessaire pour le repérer. Vous pouvez alors dicter une phrase de plus ou ajouter la ligne vous-même, puis vérifier le total."
+    },
+    {
+      "question": "Faut-il dicter dans un ordre précis pendant la visite ?",
+      "reponse": "Non, vous pouvez dicter au fil de la visite, mais chaque phrase gagne à nommer l'ouvrage, la zone et la quantité. Par exemple : versant arrière, douze mètres de gouttière en zinc. Une correction se dicte aussi, en disant clairement quelle ligne elle remplace."
+    },
+    {
+      "question": "Peut-on dicter un devis sans réseau sur le chantier ?",
+      "reponse": "Oui, si l'outil retenu enregistre la voix sans réseau et la traite plus tard. Ce point se vérifie avant de choisir, avec un essai dans vos zones habituelles. À défaut, un simple enregistrement sur le téléphone, envoyé au retour, conserve vos constats."
+    }
+  ],
+  "chiffre_public": null,
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Devis fictif de quatre lignes de toiture ; la cheminée porte la mention prix à confirmer.",
+    "legende": "Données fictives : une ligne attend votre prix.",
+    "lignes": [
+      ["Tuiles", "3 800 €"],
+      ["Gouttière", "816 €"],
+      ["Échafaudage", "650 €"],
+      ["Cheminée", "prix à confirmer"]
+    ],
+    "decisive": 3
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "ce_que_ca_change": "Vous relisez un brouillon au lieu de tout rédiger le dimanche soir. Préparé tant que la visite est fraîche, le devis peut partir plus tôt.",
+    "situation_depart": "Vous visitez un toit le matin, promettez un devis pour la fin de semaine, puis le rédigez le dimanche soir. Entre-temps, vos souvenirs sont moins précis et le client a pu demander un autre avis.",
+    "moyen": "Pendant la visite, vous dictez ce que vous constatez et ce que vous proposez. Un brouillon de devis, avec vos tarifs habituels, est préparé à partir de cette dictée.",
+    "etapes": [
+      "Vous transmettez vos tarifs et vos modèles de devis",
+      "La dictée et le modèle de devis sont réglés avec vous",
+      "Vous dictez vos constats pendant la visite",
+      "Vous relisez les prix, puis vous envoyez"
+    ],
+    "validation_humaine": "Vous fixez le prix final : chaque quantité et chaque prix passent par votre relecture.",
+    "titre": "Vos constats de visite deviennent un brouillon de devis à vos tarifs",
+    "resume_court": "Vos constats dictés pendant la visite deviennent un brouillon de devis avec vos tarifs.",
+    "formation_associee": "La formation vous apprend à dicter un devis clair."
+  },
+  "a_verifier_droit": null,
+  "motif": "Aucun chiffre retenu : ceux qui ont été trouvés ne portent pas sur la préparation des devis."
+}

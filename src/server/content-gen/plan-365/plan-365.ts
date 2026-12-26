@@ -35,6 +35,8 @@ import {
   type ReglagesPlan2027,
 } from "./reglages-console";
 import { debutJourParis, jourParis, msDepuisDebutJourParis } from "./jour";
+import { placesOuvertes } from "./etalement";
+import { ErreurSujetIsole } from "./erreur-sujet";
 import { appliquerJoursDeplaces } from "./jours-deplaces";
 import type { SujetPlan365 } from "./types";
 
@@ -230,7 +232,7 @@ export function tacheDuSujet(s: SujetPlan365): string | null {
   return null;
 }
 
-/** Page publiée qui n'est pas un article du blog : FAQ, terme du glossaire, guide. */
+/** Page du site qui n'est pas un article du blog : FAQ, terme du glossaire, guide, cas concret. */
 export interface AutrePagePubliee {
   readonly titre: string;
   /**
@@ -241,7 +243,7 @@ export interface AutrePagePubliee {
   readonly slug: string;
   /** Slug réel de la page, pour le détail seulement ; jamais lu par la détection. */
   readonly slugReel?: string;
-  readonly genre: "faq" | "glossaire" | "guide";
+  readonly genre: "faq" | "glossaire" | "guide" | "cas_concret";
 }
 
 export function preControleSujet(
@@ -456,7 +458,9 @@ export type IssueTickPlan365 =
   | "reportes_prioritaires"
   /** Le tick a levé une exception (relancée) : l'issue est mémorisée pour l'écran. */
   | "erreur"
-  | "tous_ecartes";
+  | "tous_ecartes"
+  /** Étalement allumé : les places déjà ouvertes à cette heure sont prises, la suivante ouvre plus tard. */
+  | "etalement";
 
 export interface IssueTickDetaillee {
   readonly issue: IssueTickPlan365;
@@ -464,6 +468,8 @@ export interface IssueTickDetaillee {
   readonly id?: string;
   /** Précision lisible (jamais de texte de contenu) : raison du budget, cadence bornée… */
   readonly detail?: string;
+  /** Identifiants des sujets en erreur passés pendant ce tick : visibles, et alertés par le worker. */
+  readonly sujetsEnErreur?: ReadonlyArray<string>;
 }
 
 /**
@@ -656,9 +662,18 @@ async function tickInterne(
       };
     }
   }
-  if ((await ports.compterPlanCreesDepuis(debutJourParis(maintenant))) >= parJour) {
+  const creesAujourdhui = await ports.compterPlanCreesDepuis(debutJourParis(maintenant));
+  if (creesAujourdhui >= parJour) {
     return { issue: "deja_fait_aujourdhui", placesConsommees: 0 };
   }
+  // C20 : étalement facultatif (éteint par défaut : `ouvertes` vaut alors `parJour`).
+  const ouvertes = placesOuvertes(ports.env, parJour, msDepuisDebutJourParis(maintenant));
+  const attendre: IssueTickDetaillee = {
+    issue: "etalement",
+    placesConsommees: 0,
+    detail: `${ouvertes} place(s) ouverte(s) à cette heure sur ${parJour} : la suivante ouvre plus tard`,
+  };
+  if (creesAujourdhui >= ouvertes) return attendre;
   const [jobs, enfiles, remis, volumes] = await Promise.all([
     ports.jobsPlanTermines(),
     ports.identifiantsDejaEnfiles(),
@@ -729,37 +744,81 @@ async function tickInterne(
   const autresPages = ports.autresPages ? await ports.autresPages() : [];
 
   const jour = jourParis(maintenant);
-  if (!(await ports.prendreVerrouJour(jour, parJour))) {
-    return { issue: "verrou_perdu", placesConsommees: 0 };
+  // Le compteur du verrou voit AUSSI les reprises : l'étalement les espace comme les sujets neufs.
+  if (!(await ports.prendreVerrouJour(jour, ouvertes))) {
+    return ouvertes < parJour ? attendre : { issue: "verrou_perdu", placesConsommees: 0 };
   }
 
   // À partir d'ici une place du jour est prise : elle est RENDUE si ni reprise ni enfilement
   // n'aboutit (sinon le sujet perdrait sa place sans job créé).
   let aboutit = false;
+  // C20 : un sujet ou un job qui échoue SEUL est journalisé et on passe au suivant (sinon, premier de
+  // la liste à chaque tick, il bloquerait tout le plan). Si rien d'autre n'aboutit, l'erreur remonte.
+  const erreurs: unknown[] = [];
+  const enErreur: string[] = [];
+  const noterErreur = (id: string, e: unknown): void => {
+    erreurs.push(e);
+    enErreur.push(id);
+    ports.journal("plan365_sujet_en_erreur", {
+      id,
+      erreur: (e instanceof Error ? e.message : String(e)).slice(0, 200),
+    });
+  };
+  /** L'issue porte les sujets en erreur : sinon ils ne laisseraient qu'une ligne de journal. */
+  const avecErreurs = (r: IssueTickDetaillee): IssueTickDetaillee =>
+    enErreur.length === 0
+      ? r
+      : { ...r, detail: `sujet(s) en erreur : ${enErreur.join(", ")}`, sujetsEnErreur: enErreur };
   try {
     for (const j of aReprendre.slice(0, ESSAIS_PAR_TICK_MAX)) {
-      if (await ports.reprendreJob(j)) {
+      let repris = false;
+      try {
+        repris = await ports.reprendreJob(j);
+      } catch (e) {
+        // Même règle qu'à l'enfilage : une ligne déjà remise `queued` ou une file en panne arrête le tick.
+        if (!(e instanceof ErreurSujetIsole)) throw e;
+        noterErreur(j.idSujet, e);
+        continue;
+      }
+      if (repris) {
         aboutit = true;
         ports.journal("plan365_repris", { id: j.idSujet, job: j.id, essais: j.retryCount + 1 });
-        return { issue: "repris", placesConsommees: 1, id: j.idSujet };
+        return avecErreurs({ issue: "repris", placesConsommees: 1, id: j.idSujet });
       }
     }
     for (const s of dus.slice(0, ESSAIS_PAR_TICK_MAX)) {
-      const refus = preControleSujet(s, publies, {
-        financementPublicAutorise: false,
-        enFile,
-        autresPages,
-      });
-      if (refus) {
-        await ports.ecarter(s, refus);
-        ports.journal("plan365_ecarte", { id: s.id, code: refus.code, detail: refus.detail });
+      let r: "enfile" | "deja_present";
+      try {
+        const refus = preControleSujet(s, publies, {
+          financementPublicAutorise: false,
+          enFile,
+          autresPages,
+        });
+        if (refus) {
+          await ports.ecarter(s, refus);
+          ports.journal("plan365_ecarte", { id: s.id, code: refus.code, detail: refus.detail });
+          continue;
+        }
+      } catch (e) {
+        noterErreur(s.id, e);
         continue;
       }
-      const r = await ports.enfiler(s);
-      if (r === "deja_present") return { issue: "rien_a_faire", placesConsommees: 0 };
+      try {
+        r = await ports.enfiler(s);
+      } catch (e) {
+        // Seul un échec AVANT toute écriture passe au suivant. Une panne de la file, elle, laisse déjà
+        // une ligne en base : continuer en créerait d'autres pour rien.
+        if (!(e instanceof ErreurSujetIsole)) throw e;
+        noterErreur(s.id, e);
+        continue;
+      }
+      if (r === "deja_present") {
+        return avecErreurs({ issue: "rien_a_faire", placesConsommees: 0 });
+      }
       aboutit = true;
-      return { issue: "enfile", placesConsommees: 1, id: s.id };
+      return avecErreurs({ issue: "enfile", placesConsommees: 1, id: s.id });
     }
+    if (erreurs.length > 0) throw erreurs[0];
     return { issue: "tous_ecartes", placesConsommees: 0 };
   } finally {
     if (!aboutit) {

@@ -6,26 +6,31 @@
 import Link from "next/link";
 
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
-import { FilAriane } from "@/components/pages-2027/socle/FilAriane";
 import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
 import { Section } from "@/components/pages-2027/socle/Section";
 import { Titre } from "@/components/pages-2027/socle/Titre";
 
+import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
+
 import { BarreAppel } from "./BarreAppel";
+import { BandeBref, HerosSujet, TitreSujet } from "./HerosThematique";
 import { AppelFinal, Feuille, Fleche, LienFleche, adresse } from "./commun";
 import { DATE_MAJ_ISO, DATE_MAJ_LISIBLE, TEINTE_THEME } from "./contenu-2027";
 import { THEMES, questionsDuTheme, resumeReponse, themeParSlug } from "./donnees-2027";
 import { ICONE_THEME, Pic } from "./icones";
 import { jsonLdThematique } from "./jsonld-2027";
 
-/** Page d'offre liée à chaque thème (lien « Voir … » du héros, maquette 24-faq). */
+/**
+ * Page liée à chaque thème (lien du héros, maquette 24-faq). Les sites web et l'accompagnement un à un ne sont pas des
+ * offres à part (décision du 23/12/2026) : leur page reste liée, avec un libellé neutre.
+ */
 const OFFRE_THEME: Record<string, { href: string; nom: string }> = {
   interventions: { href: "/formations", nom: "Voir les Formations IA" },
   implementation: { href: "/implementation", nom: "Voir la Mise en place de l’IA" },
   audit: { href: "/audit", nom: "Voir l’Audit IA" },
   pricing: { href: "/tarifs", nom: "Voir les tarifs" },
-  "sites-web": { href: "/sites-web-augmentes", nom: "Voir les Sites web IA" },
-  "un-a-un": { href: "/un-a-un", nom: "Voir le Coaching IA" },
+  "sites-web": { href: "/sites-web-augmentes", nom: "En savoir plus sur les sites web avec IA" },
+  "un-a-un": { href: "/un-a-un", nom: "En savoir plus sur l’accompagnement un à un" },
   general: { href: "/journee-ia", nom: "Voir la Journée IA" },
   process: { href: "/journee-ia", nom: "Voir la Journée IA" },
 };
@@ -41,50 +46,63 @@ export function CorpsThematique2027({ slug }: { slug: string }) {
   return (
     <CadrePage2027 cle="faq-thematique">
       <Feuille />
+      <FeuillePage2027 cle="faq-thematique" />
       <JsonLd graphe={jsonLdThematique(slug)} />
 
-      <section className="fq-hero fq-hero--brique fq-hero--them" aria-labelledby="hero-heading">
-        <div className="p27-in">
-          <FilAriane
-            items={[
-              { nom: "Accueil", href: "/" },
-              { nom: "FAQ", href: "/faq" },
-              { nom: theme.label, href: `/faq/par-thematique/${slug}` },
-            ]}
-          />
-          <div className="fq-hero-in fq-hero-in--deco">
-            <div className="fq-hero-t">
-              <Titre niveau={1} texte={theme.h1} id="hero-heading" />
-              <div className="fq-carte-bref">
-                <b>En bref</b>
-                <p className="fq-bref" data-en-bref>
-                  {theme.bref}
-                </p>
-              </div>
-              <div className="fq-actions-h">
-                <Link className="fq-voir-btn" href={adresse("/faq")} prefetch={false}>
-                  Toutes les questions
-                  <Fleche />
-                </Link>
-                {offre ? <LienFleche href={offre.href}>{offre.nom}</LienFleche> : null}
-              </div>
-              <p className="fq-maj">
-                Mis à jour le <time dateTime={DATE_MAJ_ISO}>{DATE_MAJ_LISIBLE}</time>
-              </p>
+      <HerosSujet
+        variante="sujet"
+        fil={[
+          { nom: "Accueil", href: "/" },
+          { nom: "FAQ", href: "/faq" },
+          { nom: theme.label, href: `/faq/par-thematique/${slug}` },
+        ]}
+        haut={
+          <Link className="fh-retour" href={adresse("/faq")} prefetch={false}>
+            ‹ FAQ
+          </Link>
+        }
+        titre={<TitreSujet texte={theme.h1} />}
+        appui={
+          <>
+            <b>{questions.length}</b> réponses courtes, une par une.
+          </>
+        }
+        actions={
+          <>
+            <a className="p27-btn" href="#questions">
+              Lire les réponses
+            </a>
+            {offre ? <LienFleche href={offre.href}>{offre.nom}</LienFleche> : null}
+          </>
+        }
+        visuel={
+          <div className="fh-pile">
+            <div className={`fh-rond fq-t-${TEINTE_THEME[slug] ?? "sable"}`}>
+              <Pic nom={icone} />
+              <b>{questions.length}</b>
+              <span>questions</span>
             </div>
-            <div className="fq-pile" aria-hidden="true">
-              <div className="fq-pile-v">
-                <Pic nom={icone} />
-                <b>{questions.length}</b>
-                <span>questions</span>
-              </div>
-              {questions.slice(0, 3).map((q) => (
-                <p key={q.id}>{q.q}</p>
-              ))}
-            </div>
+            {questions.slice(0, 3).map((q) => (
+              <p key={q.id}>{q.q}</p>
+            ))}
           </div>
-        </div>
-      </section>
+        }
+      />
+      <BandeBref
+        bas={
+          <>
+            <Link className="fq-lien" href={adresse("/faq")} prefetch={false}>
+              Toutes les questions
+              <Fleche />
+            </Link>
+            <p className="fq-maj">
+              Mis à jour le <time dateTime={DATE_MAJ_ISO}>{DATE_MAJ_LISIBLE}</time>
+            </p>
+          </>
+        }
+      >
+        {theme.bref}
+      </BandeBref>
 
       <Section fond="sable" id="questions" etiquette="titre-questions">
         <Titre

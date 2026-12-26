@@ -220,7 +220,11 @@ describe("D4 : renvoyer le contrat signé", () => {
     h.appFindUnique.mockResolvedValue({ contratSigneCle: cle });
     await renvoyerContratSigne(ID);
     expect(h.envoyer.mock.calls[0]![0].attachments).toEqual([
-      { filename: "Contrat-apporteur-Axion-IA.pdf", r2Key: cle, contentType: "application/pdf" },
+      {
+        filename: "Contrat-apporteur-Axion-IA.com.pdf",
+        r2Key: cle,
+        contentType: "application/pdf",
+      },
     ]);
   });
 

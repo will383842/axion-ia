@@ -233,7 +233,7 @@ describe("avenant n° 2 : refus, double clic, interrupteur", () => {
       cases: [],
       ipHash: null,
       userAgent: null,
-      empreinteLue: "",
+      empreinteLue: TEXTE_AVENANT_2_11_SHA256,
       maintenant: MAINTENANT,
     });
     expect(r).toEqual({ ok: true, statut: "decline" });
@@ -345,7 +345,7 @@ const refuserSansCase = () =>
     cases: [],
     ipHash: null,
     userAgent: null,
-    empreinteLue: "",
+    empreinteLue: TEXTE_AVENANT_2_11_SHA256,
     maintenant: MAINTENANT,
   });
 

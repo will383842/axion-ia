@@ -31,12 +31,14 @@
 }
 .p27 .fm-grille {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 22px;
   margin-top: 22px;
 }
 /* Le billet */
 .p27 .fm-billet {
   display: grid;
+  min-width: 0;
   border-radius: 28px;
   background: var(--color-paper);
   box-shadow:
@@ -46,8 +48,9 @@
 .p27 .fm-talon {
   position: relative;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 14px;
+  gap: 6px 14px;
   padding: 16px 20px 20px;
   border-radius: 28px 28px 0 0;
   background: var(--color-mocha);
@@ -62,7 +65,7 @@
   bottom: -6px;
   height: 12px;
   background: radial-gradient(circle at 50% 50%, var(--color-paper) 0 5px, transparent 6px) 0 0 / 20px 12px
-    repeat-x;
+    round no-repeat;
 }
 .p27 .fm .fm-feuillet {
   rotate: -4deg;
@@ -114,6 +117,15 @@
   font: 800 1.3125rem / 1.2 var(--font-sans);
   letter-spacing: -0.02em;
 }
+/* Proposition chiffrée : intitulés en minuscules (charte § 7), entiers dans leur colonne à 390 px. */
+.p27 .fm .fm-chiffree dt {
+  font-size: 1rem;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.p27 .fm .fm-form > form {
+  margin-top: 0;
+}
 /* La réponse */
 .p27 .fm-reponse {
   display: grid;
@@ -128,7 +140,7 @@
   border-radius: var(--radius-card);
   background: var(--color-sand);
 }
-.p27 .fm-liberte {
+.p27 .fm .fm-liberte {
   margin-top: 12px;
   font-weight: 700;
 }
@@ -184,10 +196,17 @@
     width: 12px;
     height: auto;
     background-size: 12px 20px;
-    background-repeat: repeat-y;
+    background-repeat: no-repeat round;
   }
   .p27 .fm .fm-feuillet {
+    align-self: center;
     width: 116px;
+  }
+  .p27 .fm .fm-feuillet .fv-feuillet-a {
+    font-size: 0.875rem;
+  }
+  .p27 .fm .fm-feuillet .fv-feuillet-m {
+    font-size: 1rem;
   }
   .p27 .fm .fm-feuillet .fv-feuillet-j {
     font-size: 3.5rem;

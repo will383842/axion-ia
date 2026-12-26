@@ -501,6 +501,8 @@ export const GRILLE_DE_LA_VERSION: Readonly<Record<string, GrilleCommission>> = 
   "2.10": "v3",
   // 2.11 = texte 2.9 avec la validation par la réservation ; annexe 1 identique mot pour mot (verrouillé par test).
   "2.11": "v3",
+  // 2.12 = texte 2.11 à un paragraphe près (« Garantie »), annexe 1 et article 4.5 identiques.
+  "2.12": "v3",
 });
 
 /** Message d'escalade : jamais un 0 € silencieux quand la version signée est inconnue. */
@@ -948,7 +950,8 @@ export function htLignesRecurrentesCents(lignes: unknown): number {
     // Quantité 0 ou négative (option non retenue) : la ligne ne pèse rien ; illisible : 1.
     const q = typeof o.quantite === "number" ? Math.max(0, o.quantite) : 1;
     const pu = typeof o.prixUnitaireHtCents === "number" ? o.prixUnitaireHtCents : 0;
-    total += Math.abs(Math.round(q * pu));
+    // Valeur absolue AVANT l'arrondi : la ligne d'un avoir pèse comme celle de sa facture.
+    total += Math.round(Math.abs(q * pu));
   }
   return Math.max(0, total);
 }

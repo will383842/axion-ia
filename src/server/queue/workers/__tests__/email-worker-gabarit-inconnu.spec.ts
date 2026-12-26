@@ -1,7 +1,7 @@
 // Lot S3 — gabarit d'e-mail inconnu du worker (application mise en ligne avant lui, D8b).
-// Reporté (jusqu'à 9 fois), puis repli `gabaritRepli` s'il est connu, sinon échec franc.
+// Reporté (jusqu'à 9 fois), puis repli `gabaritRepli` s'il est connu et permis, sinon échec franc.
 
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 
 const d = vi.hoisted(() => ({
   ctor: vi.fn(),
@@ -59,7 +59,7 @@ vi.mock("@/server/email/email-log", () => ({
 }));
 
 import { DelayedError, UnrecoverableError } from "bullmq";
-import { startEmailWorker } from "../email-worker";
+import { GABARITS_INTERDITS_EN_REPLI, startEmailWorker } from "../email-worker";
 
 type Processeur = (job: Record<string, unknown>, token?: string) => Promise<void>;
 
@@ -211,4 +211,77 @@ describe("lot S3 — gabarit inconnu", () => {
     expect(d.render.mock.calls[0]?.[0]).toBe("contact-confirmed");
     expect(d.sendEmail).toHaveBeenCalledTimes(1);
   });
+});
+
+/**
+ * Les replis posés par l'application (`grep -rn gabaritRepli src`). Tout nouveau repli s'ajoute ici :
+ * aucun ne doit être refusé par le worker.
+ */
+const REPLIS_POSES_PAR_L_APPLICATION = [
+  "apporteur-dossier-a-completer",
+  "apporteur-lien-espace",
+  "apporteur-page-precisions",
+  "equipe-page-en-ligne",
+];
+
+describe("S3-S1 — replis interdits", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  function jobAuRepli(repli: string) {
+    d.connus.add(repli);
+    return job({
+      to: "a@b.fr",
+      locale: "fr",
+      payload: { gabaritRepli: repli, replyId: "rep-1" },
+      template: "accuse-nouveau",
+      reportsGabaritInconnu: 9,
+    });
+  }
+
+  async function attendreRefus(repli: string) {
+    await expect(processeur()(jobAuRepli(repli), "t")).rejects.toBeInstanceOf(UnrecoverableError);
+    expect(d.render).not.toHaveBeenCalled();
+    expect(d.sendEmail).not.toHaveBeenCalled();
+    expect(d.cloturer).toHaveBeenCalledTimes(1);
+    expect(d.cloturer).toHaveBeenCalledWith(
+      expect.objectContaining({
+        template: "accuse-nouveau",
+        status: "failed",
+        error:
+          "gabarit inconnu de ce worker : « accuse-nouveau » (gabarit de repli absent ou refusé)",
+      }),
+    );
+  }
+
+  it("🔴 T1 — repli `submission-reply` : refusé, rien n'est rendu ni envoyé", async () => {
+    await attendreRefus("submission-reply");
+  });
+
+  it("🔴 T2 — repli `candidature-reponse` : refusé", async () => {
+    await attendreRefus("candidature-reponse");
+  });
+
+  it("🔴 T2b — repli `email-manuel` : refusé", async () => {
+    await attendreRefus("email-manuel");
+  });
+
+  it.each(["opco-suivi-entreprise", "facture-pieces-remboursement-opco"])(
+    "🔴 T3 — repli en sommeil (%s), drapeau éteint : refusé",
+    async (repli) => {
+      vi.stubEnv("QUALIOPI_CERTIFICATION_OBTENUE", "false");
+      await attendreRefus(repli);
+    },
+  );
+
+  it.each(["contact-confirmed", ...REPLIS_POSES_PAR_L_APPLICATION])(
+    "T4 (témoin) — repli légitime %s : rendu et envoyé",
+    async (repli) => {
+      expect(GABARITS_INTERDITS_EN_REPLI).not.toContain(repli);
+      await processeur()(jobAuRepli(repli), "t");
+      expect(d.render.mock.calls[0]?.[0]).toBe(repli);
+      expect(d.sendEmail).toHaveBeenCalledTimes(1);
+    },
+  );
 });

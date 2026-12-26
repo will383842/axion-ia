@@ -22,8 +22,8 @@
  * 🔴 RÈGLES DE LANGUE
  *  - Axion-IA.com est une équipe : « nous », « l'équipe d'Axion-IA.com ». Williams en
  *    est le dirigeant, jamais un indépendant.
- *  - « start-up » est le mot principal pour Axion-IA.com (`NATURE_AXION_IA`),
- *    « entreprise » en alternance ; jamais « agence ».
+ *  - « entreprise française » pour Axion-IA.com (`NATURE_AXION_IA`), décision de
+ *    Williams du 24/12/2026 ; jamais « start-up » ni « agence ».
  *  - « aide à », jamais « garantit ». La seule garantie citée est celle de la
  *    Journée IA, injectée depuis `journee-ia-commun.ts`, jamais retapée.
  *  - Aucun prix, aucun gain chiffré promis, aucune ville, aucun mot de succès.
@@ -53,7 +53,7 @@ import { CIBLE_PUBLIQUE, CONDITION_GARANTIE, GARANTIE_PHRASE } from "@/content/j
 export const WILLIAMS_REVISION_DATE = "2026-11-28T00:00:00.000Z";
 
 /** Mot principal pour désigner Axion-IA.com (une seule source pour les trois endroits clés). */
-export const NATURE_AXION_IA = "start-up";
+export const NATURE_AXION_IA = "entreprise";
 
 /** Fonction affichée sous le H1 et dans la figcaption : exactement `Person.jobTitle` (JSON-LD). */
 export const WILLIAMS_FONCTION = FOUNDER.jobTitleFr;
@@ -68,26 +68,26 @@ export const WILLIAMS_SOUS_TITRE = `${WILLIAMS_FONCTION} · ${WILLIAMS_TAGLINE}`
 export const WILLIAMS_TITRE_SEO = `${FOUNDER.fullName}, fondateur et CEO d’Axion-IA.com`;
 
 /** Meta description. */
-export const WILLIAMS_META_DESCRIPTION = `${FOUNDER.fullName} est le fondateur et CEO d’Axion-IA.com, ${NATURE_AXION_IA} française. Axion-IA.com aide les PME à passer à l’IA avec un vrai plan, partout en France.`;
+export const WILLIAMS_META_DESCRIPTION = `${FOUNDER.fullName} est le fondateur et CEO d’Axion-IA.com, ${NATURE_AXION_IA} française. Axion-IA.com aide les PME à passer à l’IA avec un plan, partout en France.`;
 
 /**
  * Réponse de tête (AEO). Phrase auto-portante : nom + fonction + entité +
  * périmètre, puis la porte d'entrée. Aucune référence à « cette page » : une
  * citation extraite du contexte doit rester vraie.
  */
-export const WILLIAMS_LEAD = `${FOUNDER.fullName} dirige Axion-IA.com, la ${NATURE_AXION_IA} française qui aide les dirigeants de TPE et de PME à gagner du temps et en rentabilité grâce à l’IA, avec l’équipe qu’ils ont déjà. Les collaborateurs chiffrent d’abord ce que chaque tâche coûte, puis installent tout, de A à Z, partout en France.`;
+export const WILLIAMS_LEAD = `${FOUNDER.fullName} dirige Axion-IA.com, l’${NATURE_AXION_IA} française qui aide les dirigeants de TPE et de PME à gagner du temps et en rentabilité grâce à l’IA, avec l’équipe qu’ils ont déjà. Les collaborateurs chiffrent d’abord ce que chaque tâche coûte, puis installent tout, de A à Z, partout en France.`;
 
 /**
  * Description de l'entité Person (JSON-LD) : même sens que la réponse de tête, mais à la 3e
  * personne et sans « nous », pour rester vraie hors contexte.
  */
-export const WILLIAMS_DESCRIPTION_PERSON = `${FOUNDER.fullName} dirige Axion-IA.com, la ${NATURE_AXION_IA} française qui aide les dirigeants de TPE et de PME à gagner du temps et en rentabilité grâce à l’IA, avec l’équipe qu’ils ont déjà. Les collaborateurs d’Axion-IA.com chiffrent d’abord ce que chaque tâche coûte, puis installent tout, de A à Z, partout en France.`;
+export const WILLIAMS_DESCRIPTION_PERSON = `${FOUNDER.fullName} dirige Axion-IA.com, l’${NATURE_AXION_IA} française qui aide les dirigeants de TPE et de PME à gagner du temps et en rentabilité grâce à l’IA, avec l’équipe qu’ils ont déjà. Les collaborateurs d’Axion-IA.com chiffrent d’abord ce que chaque tâche coûte, puis installent tout, de A à Z, partout en France.`;
 
 /**
  * Doctrine en une phrase — reprise en `abstract` du `ProfilePage`.
  */
 export const WILLIAMS_DOCTRINE =
-  "Nous chiffrons ce que chaque tâche coûte, nous essayons à petite échelle sur de vrais dossiers, puis le dirigeant tranche : ce qui rapporte est installé de A à Z, le reste est abandonné.";
+  "Nous repérons avec le dirigeant les tâches où l'IA est utile, nous mettons l'IA en place sur les outils de l'entreprise, puis nous formons les équipes pour que l'usage dure.";
 
 /**
  * Fiche d'identité — rendue en `<dl>` et reprise en `Person` JSON-LD.
@@ -119,7 +119,7 @@ export const WILLIAMS_IDENTITE: ReadonlyArray<{
   },
   { terme: "Zone", valeur: "Partout en France", icone: "zone" },
   { terme: "Expérience", valeur: "Plus de trente ans de direction", icone: "experience" },
-  { terme: "Méthode", valeur: "Chiffrer, Essayer, Trancher", icone: "methode" },
+  { terme: "Méthode", valeur: "Repérer, Mettre en place, Faire durer", icone: "methode" },
   { terme: "Données", valeur: "Hébergées dans l'Union européenne", icone: "donnees" },
   {
     terme: "Premier contact",
@@ -131,14 +131,14 @@ export const WILLIAMS_IDENTITE: ReadonlyArray<{
 /** Pastilles du héros (faits, sans promesse, sans répéter les chiffres clés). */
 export const WILLIAMS_PASTILLES: ReadonlyArray<string> = [
   "TPE et PME, tous secteurs",
-  "Chiffrer, Essayer, Trancher",
+  "Repérer, Mettre en place, Faire durer",
   "Données hébergées dans l'UE",
 ];
 
 /** Pastilles détaillées du héros : même contenu, avec une clé d'icône. */
 export const WILLIAMS_PASTILLES_DETAILLEES: ReadonlyArray<{ libelle: string; icone?: CleIcone }> = [
   { libelle: "TPE et PME, tous secteurs", icone: "entreprise" },
-  { libelle: "Chiffrer, Essayer, Trancher", icone: "methode" },
+  { libelle: "Repérer, Mettre en place, Faire durer", icone: "methode" },
   { libelle: "Données hébergées dans l'UE", icone: "donnees" },
 ];
 
@@ -346,25 +346,25 @@ export const WILLIAMS_SERVICES = {
 
 /** La méthode, en trois temps. */
 export const WILLIAMS_METHODE = {
-  titre: "La méthode : Chiffrer, Essayer, Trancher",
+  titre: "La méthode : Repérer, Mettre en place, Faire durer",
   etapes: [
     {
       numero: "1",
-      titre: "Chiffrer",
-      texte: "Ce que chaque tâche vous coûte, et ce que l'IA peut vous rendre.",
-      obtenu: "Vos gains possibles, en euros",
+      titre: "Repérer",
+      texte: "Avec vous, les tâches où l'IA est utile, et ce que chacune vous coûte.",
+      obtenu: "Les tâches à confier à l'IA, avec leur coût",
     },
     {
       numero: "2",
-      titre: "Essayer",
-      texte: "Un test sur vos vrais dossiers, avec vos équipes, à petite échelle.",
-      obtenu: "La preuve sur votre terrain",
+      titre: "Mettre en place",
+      texte: "L'IA mise en place sur les outils déjà utilisés par votre entreprise.",
+      obtenu: "Une installation de A à Z",
     },
     {
       numero: "3",
-      titre: "Trancher",
-      texte: "Vous gardez ce qui rapporte, vous arrêtez le reste.",
-      obtenu: "Une installation de A à Z",
+      titre: "Faire durer",
+      texte: "Vos équipes sont formées, pour que l'usage dure.",
+      obtenu: "Des équipes formées",
     },
   ],
 } as const;
@@ -419,7 +419,7 @@ export const WILLIAMS_ENTETES = {
   "en-bref": {
     surTitre: "En bref",
     question: `Qui est ${FOUNDER.fullName}, en bref ?`,
-    reponse: `${FOUNDER.fullName} est le fondateur et dirigeant d'Axion-IA.com, une ${NATURE_AXION_IA} française spécialisée dans l'IA pour les TPE et les PME. Dirigeant d'entreprises depuis plus de trente ans et consacré à l'IA, il pilote une équipe qui chiffre, teste puis installe l'IA dans les outils existants, partout en France.`,
+    reponse: `${FOUNDER.fullName} est le fondateur et dirigeant d'Axion-IA.com, une ${NATURE_AXION_IA} française spécialisée dans l'IA pour les TPE et les PME. Dirigeant d'entreprises depuis plus de trente ans et consacré à l'IA, il pilote une équipe qui repère les tâches utiles, met l'IA en place dans les outils existants puis forme les équipes, partout en France.`,
   },
   "pour-qui": {
     surTitre: "Pour qui",
@@ -442,7 +442,7 @@ export const WILLIAMS_ENTETES = {
     surTitre: "Méthode",
     question: "Quelle méthode suit Axion-IA.com pour installer l'IA ?",
     reponse:
-      "Axion-IA.com suit une méthode en trois temps : Chiffrer, Essayer, Trancher. L'équipe mesure d'abord ce que chaque tâche coûte en heures et en euros, teste l'IA à petite échelle sur de vrais dossiers, puis le dirigeant décide : ce qui rapporte est installé de A à Z, le reste est abandonné.",
+      "Axion-IA.com suit une méthode en trois temps : Repérer, Mettre en place, Faire durer. L'équipe repère avec le dirigeant les tâches où l'IA est utile et ce que chacune coûte aujourd'hui, met l'IA en place sur les outils de l'entreprise, puis forme les équipes pour que l'usage dure.",
   },
   "journee-ia": {
     surTitre: "Journée IA",
@@ -459,7 +459,7 @@ export const WILLIAMS_ENTETES = {
   parcours: {
     surTitre: "Parcours",
     question: `Quel est le parcours de ${FOUNDER.fullName} ?`,
-    reponse: `${FOUNDER.fullName} dirige des entreprises depuis plus de trente ans, en France et à l'international, à la tête de plusieurs entités et de grandes équipes. Il se consacre entièrement à l'intelligence artificielle appliquée à l'entreprise. Il a fondé Axion-IA.com pour offrir aux TPE et PME une équipe qui chiffre, teste et installe l'IA.`,
+    reponse: `${FOUNDER.fullName} dirige des entreprises depuis plus de trente ans, en France et à l'international, à la tête de plusieurs entités et de grandes équipes. Il se consacre entièrement à l'intelligence artificielle appliquée à l'entreprise. Il a fondé Axion-IA.com pour offrir aux TPE et PME une équipe qui repère les tâches utiles, met l'IA en place puis forme les équipes.`,
   },
   constats: {
     surTitre: "Sur le terrain",
@@ -526,7 +526,7 @@ export const WILLIAMS_VOUS_ETES: {
       titre: "PME, de 10 à 249 salariés",
       cout: "Plusieurs services, plusieurs outils, et des comptes rendus ou des relances qui dépendent de chacun.",
       action:
-        "Nous chiffrons service par service où part le temps, nous testons à petite échelle, puis nous installons ce qui rapporte.",
+        "Nous repérons service par service les tâches utiles et leur coût, puis nous mettons l'IA en place et formons vos équipes.",
       gain: "Vous décidez avec des chiffres sous les yeux, et vos services travaillent de la même façon.",
       icone: "Building2",
     },
@@ -632,7 +632,7 @@ export function buildWilliamsFaq({
     {
       id: "qui-est-williams-jullin",
       question: `Qui est ${FOUNDER.fullName} ?`,
-      answer: `${FOUNDER.fullName} dirige des entreprises depuis plus de trente ans. Il s'est tourné vers l'IA et a fondé Axion-IA.com, une ${NATURE_AXION_IA} française, pour la mettre au service des TPE et des PME. Sa façon de travailler : partir du métier du dirigeant, mesurer avant d'agir, tester sur de vrais dossiers, puis laisser le dirigeant trancher.`,
+      answer: `${FOUNDER.fullName} dirige des entreprises depuis plus de trente ans. Il s'est tourné vers l'IA et a fondé Axion-IA.com, une ${NATURE_AXION_IA} française, pour la mettre au service des TPE et des PME. Sa façon de travailler : partir du métier du dirigeant, repérer les tâches utiles et leur coût, mettre l'IA en place, puis former les équipes.`,
     },
     {
       id: "qui-a-fonde-axion-ia",
@@ -667,7 +667,7 @@ export function buildWilliamsFaq({
       id: "premiers-effets",
       question: "Combien de temps faut-il pour voir les premiers effets de l'IA dans une PME ?",
       answer:
-        "Les premiers effets se voient dès la Journée IA : l'après-midi, chaque participant produit un résultat utilisable sur ses propres dossiers. Les gains plus larges dépendent des tâches retenues ; ils sont chiffrés avant tout achat, puis vérifiés à petite échelle avant d'être étendus.",
+        "Les premiers effets se voient dès la Journée IA : l'après-midi, chaque participant produit un résultat utilisable sur ses propres dossiers. Les gains plus larges dépendent des tâches retenues ; ils sont chiffrés avant tout achat, puis l'IA est mise en place et vos équipes sont formées.",
     },
     {
       id: "toute-la-france",

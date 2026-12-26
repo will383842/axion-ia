@@ -1,4 +1,4 @@
-// Angers (49007) — data économique enrichie sourcée V3 multi-taille.
+// Angers (49007) — data économique enrichie sourcée V3.
 //
 // Sprint City Quality V3 2026-05-18, ville n°18.
 // Contrat zéro invention : chaque champ a un `source` vérifiable.
@@ -304,7 +304,7 @@ export const ANGERS_ECONOMIC_DATA: VilleEconomicData = {
     },
   ],
 
-  // ─── Couche 3 — Multi-taille TPE/PME/ETI/GE ─────────────────────────
+  // ─── Couche 3 — Tissu économique local ──────────────────────────────
 
   // Annuaire EPV : entreprises labellisées dans Maine-et-Loire (ex Bohin,
   // Cointreau Distillerie). Sans extraction CSV vérifiée par entreprise,

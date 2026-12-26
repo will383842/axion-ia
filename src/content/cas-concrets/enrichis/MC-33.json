@@ -1,0 +1,109 @@
+{
+  "id": "MC-33",
+  "requete_principale": "leçon de conduite annulée",
+  "titre_question": "Comment replacer une leçon de conduite annulée avec l'IA ?",
+  "meta_description": "Replacer une leçon de conduite annulée avec l'IA : proposition aux élèves disponibles, premier accord retenu. Exemple d'auto-école fictive et limites.",
+  "reponse_directe": "L'IA peut proposer une leçon de conduite annulée aux élèves disponibles qui souhaitent avancer, puis l'attribuer au premier qui accepte. Axion-IA.com met en place un planning en ligne avec les TPE et les PME ; vous fixez les règles d'envoi et tranchez les cas particuliers.",
+  "definition": "Une leçon de conduite annulée est un créneau réservé qu'un élève libère, laissant le véhicule et le moniteur disponibles tant qu'aucun autre élève ne le reprend.",
+  "intertitres": {
+    "gain": "Proposer le créneau sans appeler tout le monde",
+    "demonstration": "Une heure libérée, deux élèves contactés",
+    "situation": "La veille au soir, au téléphone",
+    "moyen": "Du désistement au nouvel élève",
+    "conditions": "Quand la place reste vide",
+    "validation": "Qui fixe les règles d'annulation ?",
+    "questions": "Vos questions sur le planning de conduite"
+  },
+  "forme": "organisation",
+  "role_ia": "L'IA repère le créneau libéré, envoie la proposition aux élèves concernés, lit les réponses, inscrit le premier accord et prévient les autres.",
+  "demonstration": {
+    "entree": [
+      "14 avril, 18 h : Léa annule la leçon du 15 avril à 10 h avec Marc.",
+      "Hugo et Nina veulent avancer et sont libres le matin.",
+      "Tom veut avancer, mais seulement après 17 h.",
+      "Hugo accepte à 18 h 20 ; Nina répond oui à 18 h 40."
+    ],
+    "traitement": [
+      "Envoi aux seuls élèves volontaires et disponibles sur ce créneau.",
+      "Le premier accord reçu prend la place ; les autres élèves contactés sont prévenus."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : la leçon du 15 avril à 10 h",
+      "colonnes": ["Élève", "Proposition", "Réponse", "État"],
+      "lignes": [
+        ["Hugo", "Envoyée", "Oui, à 18 h 20", "Inscrit"],
+        ["Nina", "Envoyée", "Oui, à 18 h 40", "Prévenue : créneau pris"],
+        ["Tom", "Non envoyée", "Aucune", "Non contacté"]
+      ]
+    },
+    "lecture": "Hugo reprend l'heure de Léa avec Marc. Nina est informée que la place est prise, et Tom n'est pas sollicité pour un horaire qui ne lui convient pas."
+  },
+  "prerequis": [
+    "Un planning des moniteurs et des véhicules tenu à jour.",
+    "La liste des élèves qui souhaitent avancer, avec leurs disponibilités.",
+    "Des règles d'annulation écrites et connues des élèves."
+  ],
+  "limites": [
+    "Une annulation tardive peut rester sans preneur si aucun élève n'est libre à cette heure.",
+    "Une disponibilité ancienne fait partir des propositions inutiles et laisse de côté des élèves intéressés.",
+    "Un désistement annoncé oralement au moniteur ne déclenche rien tant qu'il n'est pas saisi."
+  ],
+  "questions_longues": [
+    {
+      "question": "Un élève peut-il réserver n'importe quelle heure ?",
+      "reponse": "Un élève réserve seulement les heures que le moniteur a ouvertes. Vous pouvez aussi limiter le nombre de leçons prises à l'avance ou réserver certains créneaux aux élèves proches de l'examen. Ces choix sont réglés au départ et se modifient quand votre organisation change."
+    },
+    {
+      "question": "Quels élèves reçoivent la proposition d'une heure libérée ?",
+      "reponse": "La proposition d'une heure libérée part aux élèves qui ont dit vouloir avancer et qui sont disponibles à ce moment. Vous pouvez ajouter un critère, comme le moniteur habituel ou le type de véhicule. Les autres élèves ne sont pas sollicités pour ce créneau."
+    },
+    {
+      "question": "Le moniteur peut-il bloquer un moment personnel ?",
+      "reponse": "Le moniteur peut bloquer un moment personnel dans son planning. Ce créneau n'est alors ni réservable ni proposé aux élèves. Convenez entre vous de la façon de l'annoncer, pour qu'une heure déjà réservée ne soit pas fermée au dernier moment sans solution."
+    },
+    {
+      "question": "Que se passe-t-il si deux élèves acceptent ?",
+      "reponse": "Quand deux élèves acceptent la même heure, le premier accord enregistré est retenu dans le planning et le second reçoit un message indiquant que la place est prise. Cette règle est annoncée dans la proposition. Vous gardez la possibilité de traiter à part une situation particulière."
+    },
+    {
+      "question": "Comment inscrire une annulation reçue par téléphone ?",
+      "reponse": "Une annulation reçue par téléphone est saisie dans le planning par vous ou par le moniteur. La saisie libère le créneau et déclenche les propositions selon vos règles. Tant qu'elle n'est pas faite, le planning affiche encore la leçon et aucun élève n'est contacté."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois élèves fictifs et leur état ; Hugo, inscrit sur le créneau libéré, est mis en couleur.",
+    "legende": "Données fictives : le premier accord reprend l'heure libérée.",
+    "lignes": [
+      ["Hugo", "Inscrit"],
+      ["Nina", "Créneau pris"],
+      ["Tom", "Non contacté"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Une heure de conduite libérée proposée aux élèves disponibles",
+    "resume_court": "Les élèves réservent en ligne ; une heure libérée est proposée à ceux qui souhaitent avancer, et le premier accord la reprend.",
+    "ce_que_ca_change": "Le créneau libéré est proposé sans que vous appeliez les élèves un par un, et la voiture peut retrouver un élève avant l'heure prévue.",
+    "ligne_des_comptes": "Chiffre d'affaires",
+    "situation_depart": "Un élève annule la veille à 18 heures. La voiture et le moniteur risquent de rester immobiles le lendemain à 10 heures. Vous cherchez à la main quelqu'un qui voudrait avancer sa leçon, entre deux appels, sans toujours y parvenir.",
+    "moyen": "Les moniteurs ouvrent leurs disponibilités dans un planning en ligne. Quand une leçon est annulée, les élèves concernés reçoivent une proposition. Le premier accord remplit le créneau et les autres sont prévenus.",
+    "etapes": [
+      "Vous fixez les règles d'annulation et d'envoi",
+      "Les moniteurs ouvrent leurs disponibilités dans le planning",
+      "Les élèves disent quand ils peuvent avancer",
+      "Vous traitez les cas qui sortent des règles"
+    ],
+    "validation_humaine": "Vous fixez les règles et tranchez les cas particuliers ; le moniteur gère son planning.",
+    "formation_associee": "Votre équipe apprend à ouvrir un planning et à replacer une leçon."
+  },
+  "a_verifier_droit": null
+}

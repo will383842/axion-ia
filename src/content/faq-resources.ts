@@ -72,7 +72,7 @@ export const FAQ_CATEGORY_RESOURCES: Record<string, ReadonlyArray<FaqResourceLin
   implementation: [
     {
       href: "/implementation",
-      labelFr: "Implémentation IA",
+      labelFr: "Mise en place",
       labelEn: "AI implementation",
       descFr: "Automatisations, IA sur mesure et intégrations.",
       descEn: "Automation, custom AI and integrations.",

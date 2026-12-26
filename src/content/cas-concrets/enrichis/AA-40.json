@@ -1,0 +1,110 @@
+{
+  "id": "AA-40",
+  "requete_principale": "primes avant la paie",
+  "titre_question": "Comment réunir heures et primes avant la paie avec l'IA ?",
+  "meta_description": "Réunir heures et primes avant la paie avec l'IA : éléments rassemblés, incohérences signalées, validation humaine. Exemple sur données fictives.",
+  "reponse_directe": "L'IA peut réunir heures et primes avant la paie, avec absences et frais, puis signaler ce qui ne concorde pas. Axion-IA.com met en place cette préparation avec les TPE et les PME ; vous envoyez les questions et validez le récapitulatif avant calcul.",
+  "definition": "Les éléments variables de paie sont les informations qui changent d'un mois à l'autre, comme les heures de nuit, les primes, les absences et les frais à rembourser.",
+  "intertitres": {
+    "gain": "Poser les questions avant la clôture",
+    "demonstration": "Quatre éléments, deux à éclaircir",
+    "situation": "Le 25, on envoie à peu près",
+    "moyen": "Du cahier au récapitulatif contrôlé",
+    "conditions": "Quand le tableau ne suffit pas",
+    "validation": "Qui valide avant le calcul ?",
+    "questions": "Vos questions sur les éléments variables de paie"
+  },
+  "forme": "controle",
+  "role_ia": "L'IA rapproche les sources, signale les différences et les oublis, et prépare les questions que le responsable de paie envoie.",
+  "demonstration": {
+    "entree": [
+      "22 mars, clôture le 25. Heures de nuit de Nadia : cahier 14 h, planning 12 h.",
+      "Message du chef d'équipe : prime de 80 € pour Hugo, absente du tableau.",
+      "Léa : 2 jours d'absence au tableau, justificatif de 2 jours reçu.",
+      "Marc : 46 € de frais saisis, ticket de 46 € joint."
+    ],
+    "traitement": [
+      "Chaque élément est comparé à sa pièce ou à sa seconde source.",
+      "Une différence ou un oubli devient une question nominative."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : éléments de paie de mars avant la clôture",
+      "colonnes": ["Salarié", "Élément", "Première source", "Seconde source", "État"],
+      "lignes": [
+        ["Nadia", "Heures de nuit", "Cahier : 14 h", "Planning : 12 h", "À expliquer"],
+        ["Hugo", "Prime", "Message : 80 €", "Tableau : rien", "À confirmer"],
+        ["Léa", "Absence", "Tableau : 2 j", "Justificatif : 2 j", "Concorde"],
+        ["Marc", "Frais", "Saisie : 46 €", "Ticket : 46 €", "Concorde"]
+      ]
+    },
+    "lecture": "Deux éléments concordent, deux attendent une réponse. Le chef d'équipe précise les heures de Nadia et la prime de Hugo avant le 25, puis vous validez le récapitulatif."
+  },
+  "prerequis": [
+    "Une liste des éléments attendus chaque mois, par salarié.",
+    "Des heures et des absences notées au fil du mois.",
+    "Un accès limité aux personnes chargées de préparer la paie."
+  ],
+  "limites": [
+    "Une prime promise à l'oral et jamais notée reste invisible, puisque aucune trace ne permet de la repérer.",
+    "Deux sources identiques mais fausses passent sans alerte : un contrôle humain reste utile sur les montants inhabituels.",
+    "La préparation ne calcule pas les bulletins et ne remplace pas le cabinet ni son avis."
+  ],
+  "questions_longues": [
+    {
+      "question": "L'IA calcule-t-elle les bulletins de paie ?",
+      "reponse": "Non, l'IA ne calcule pas les bulletins : votre cabinet ou votre logiciel de paie garde ce travail. Elle prépare en amont les éléments du mois, les rapproche de leurs pièces et signale les différences. Le calcul part ensuite d'un récapitulatif que vous avez relu et validé."
+    },
+    {
+      "question": "Comment traiter une prime promise à l'oral ?",
+      "reponse": "Une prime promise à l'oral doit être notée par la personne qui l'a annoncée, avec le montant et le bénéficiaire. Elle apparaît alors dans le tableau, à confirmer. Sans trace écrite, personne ne peut la repérer : convenez avec les chefs d'équipe d'une saisie simple."
+    },
+    {
+      "question": "Qui peut voir les informations sur les salariés ?",
+      "reponse": "Seules les personnes que vous désignez peuvent voir les informations sur les salariés. Le chef d'équipe répond à la question qui le concerne, sans accéder au tableau complet. Limitez les données à ce qui sert à préparer la paie et revoyez ces accès quand les rôles changent."
+    },
+    {
+      "question": "Quand faut-il commencer à réunir les éléments ?",
+      "reponse": "Commencez à réunir les éléments de paie quelques jours avant la date d'envoi au cabinet, pour laisser le temps de répondre. Une saisie au fil du mois réduit encore la recherche de dernière minute. La date de départ dépend surtout du nombre de personnes à interroger."
+    },
+    {
+      "question": "Que faire si une question reste sans réponse à la clôture ?",
+      "reponse": "Une question restée sans réponse à la clôture de la paie doit rester visible, avec le nom de la personne attendue. Ne la remplacez pas par une estimation silencieuse. Relancez cette personne, puis demandez au cabinet comment traiter l'élément s'il manque encore. Notez la réponse reçue."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune donnée officielle vérifiée ne porte sur les erreurs de préparation des éléments de paie.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Tableau fictif d'éléments de paie ; les heures de nuit de Nadia, discordantes, sont en couleur.",
+    "legende": "Données fictives : deux éléments attendent une réponse.",
+    "lignes": [
+      ["Nadia", "14 h / 12 h"],
+      ["Hugo", "80 € à confirmer"],
+      ["Léa", "Concorde"],
+      ["Marc", "Concorde"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les éléments du mois réunis et vérifiés avant le calcul de la paie",
+    "resume_court": "Absences, heures, primes et frais sont rassemblés avant la clôture, et chaque différence devient une question à la bonne personne.",
+    "ce_que_ca_change": "Les différences se voient avant le calcul, quand on peut encore interroger la bonne personne. Le cabinet reçoit des éléments relus.",
+    "situation_depart": "Le 25, le cabinet attend les éléments. Les heures de nuit sont dans un cahier, une prime a été promise dans un couloir. On envoie à peu près, puis il faut corriger des bulletins le mois suivant et s'en expliquer.",
+    "moyen": "Quelques jours avant la clôture, les heures, absences, primes et frais sont réunis dans un seul tableau. Chaque élément est rapproché de sa pièce. Les différences sont présentées avec le nom de la personne qui peut répondre.",
+    "etapes": [
+      "Vous listez les éléments attendus chaque mois",
+      "La collecte et les contrôles sont réglés ensemble",
+      "Les chefs d'équipe répondent aux questions",
+      "Vous validez le récapitulatif avant calcul"
+    ],
+    "validation_humaine": "Vous ou votre responsable de paie validez le récapitulatif avant son envoi pour calcul.",
+    "formation_associee": "Votre équipe apprend à contrôler heures et primes avant la paie."
+  },
+  "a_verifier_droit": null
+}

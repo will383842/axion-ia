@@ -35,7 +35,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description:
       locale === "fr"
         ? "Demandez un audit IA personnalisé : 6 questions sur votre entreprise. Un collaborateur d’Axion-IA.com vous répond avec un devis. Sans relance ni engagement."
-        : "Form to request an Axion-IA.com AI audit — level (Flash / Targeted / Strategic SMB / mid-cap), size, sector, location, scope. Personalised quote from 24-48 business hours depending on scope.",
+        : "Form to request an Axion-IA.com AI audit — level (Targeted / Strategic), size, sector, location, scope. Personalised quote in 24-48 business hours, by scope.",
     alternates: { fr: "/audit/demande", en: "/audit/request" },
   });
 }
@@ -69,7 +69,9 @@ export default async function AuditRequest({ params }: Props) {
     },
     {
       icon: Building2,
-      label: isFr ? "PME → grands groupes" : "SME → large groups",
+      label: isFr
+        ? "TPE, PME, associations, collectivités"
+        : "Small businesses, non-profits, local authorities",
     },
     {
       icon: Clock,

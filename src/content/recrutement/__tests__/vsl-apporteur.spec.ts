@@ -7,7 +7,11 @@
  * que le source passerait à côté d'un mot arrivé par une valeur calculée.
  */
 import { describe, expect, it } from "vitest";
+import * as enBref from "../en-bref-apporteurs";
+import * as tunnelFacebook from "../tunnel-facebook";
 import * as contenu from "../vsl-apporteur";
+import * as contenuClient from "../vsl-apporteur-client";
+import * as contenuMerci from "../vsl-apporteur-merci";
 import { AFFICHER_BLOC_COMMISSION, commissionVsl, faqVsl } from "../vsl-apporteur";
 import { VSL_CONSENT_TEXTE } from "@/lib/commercial-application/vsl-apporteur";
 import { COMMISSION_FORMATION_PAR_JOURNEE_EUR } from "@/content/pricing";
@@ -33,7 +37,7 @@ const TOUT_LE_TEXTE = [
   contenu.VSL_FORMULAIRE.annonceEtape(1),
 ]
   .join("\n")
-  .replace(VSL_CONSENT_TEXTE, ""); // texte versionné (v5) : sa propre garde
+  .replace(VSL_CONSENT_TEXTE, ""); // texte versionné (v6) : sa propre garde
 
 describe("le texte de la page VSL apporteurs", () => {
   it("témoin : on lit bien un texte conséquent", () => {
@@ -57,9 +61,14 @@ describe("le texte de la page VSL apporteurs", () => {
     expect(TOUT_LE_TEXTE).not.toMatch(motif);
   });
 
-  it("le texte de la case de consentement (v5) ne dit ni « candidature » ni « inscription »", () => {
+  it("le texte de la case de consentement (v6) ne dit ni « candidature » ni « inscription »", () => {
     expect(VSL_CONSENT_TEXTE).not.toMatch(/candidat|inscri/i);
     expect(VSL_CONSENT_TEXTE).toContain("si je ne termine pas ma demande");
+  });
+
+  it("le texte de la case nomme « Axion-IA.com » en entier, jamais « Axion-IA » seul", () => {
+    expect(VSL_CONSENT_TEXTE).toContain("Axion-IA.com");
+    expect(VSL_CONSENT_TEXTE).not.toMatch(/Axion-IA(?!\.com)/i);
   });
 
   it("l'ancre technique `#candidater` est gardée : aucun lien déjà publié ne casse", () => {
@@ -67,7 +76,7 @@ describe("le texte de la page VSL apporteurs", () => {
   });
 
   it("aucun numéro de téléphone", () => {
-    // Suites de chiffres groupés (06 12 34 56 78, +33…, 04.76…) — « 15 minutes » ne compte pas.
+    // Suites de chiffres groupés (06 12 34 56 78, +33…, 04.76…).
     expect(TOUT_LE_TEXTE).not.toMatch(/(?:\+33|0)\s?[1-9](?:[\s.-]?\d{2}){4}/);
     expect(TOUT_LE_TEXTE).not.toMatch(/\d{2}[\s.]\d{2}[\s.]\d{2}[\s.]\d{2}/);
   });
@@ -144,5 +153,55 @@ describe("le bloc « Votre commission »", () => {
     const t = chaines(c).join(" ");
     expect(t).not.toMatch(/revenu|complémentaire|sans effort|garanti|\d\s?jours?\s?=|cumul/i);
     expect(t).not.toMatch(/(?<![\p{L}'])(?:tu|toi|ton|ta|tes|te|t')(?![\p{L}])/iu);
+  });
+});
+
+/**
+ * Règle du dirigeant : on n'écrit JAMAIS la durée d'un échange dans un texte public.
+ * Restent permises les durées d'un FORMULAIRE ou d'un film, listées une à une ci-dessous.
+ */
+describe("aucune durée d'échange dans les textes apporteurs", () => {
+  const DUREES_PERMISES = [
+    /dossier de 3 minutes/gi,
+    /Trois minutes, sans CV/g,
+    /Devenir apporteur en 2 minutes/g, // le formulaire VSL
+    /2 minutes · sans engagement/g, // le formulaire VSL, sous le bouton
+    /^1 min 20$/gm, // la durée du film
+  ];
+  const DUREE =
+    /(?:\d+|\b(?:deux|trois|cinq|dix|quinze|vingt|trente|quarante|quarante-cinq|(?:quin|ving|tren)taine de))[\s\u00a0\u202f-]*(?:min\b|minutes?\b|mn\b)|quart d['’]heure|demi-heure/i;
+  const sansPermises = (t: string) => DUREES_PERMISES.reduce((acc, m) => acc.replace(m, ""), t);
+
+  const FICHIERS: readonly (readonly [string, string[]])[] = [
+    ["en-bref-apporteurs", chaines(Object.values(enBref))],
+    ["tunnel-facebook", chaines(Object.values(tunnelFacebook))],
+    ["vsl-apporteur-client", chaines(Object.values(contenuClient))],
+    ["vsl-apporteur-merci", chaines(Object.values(contenuMerci))],
+    [
+      "vsl-apporteur",
+      [
+        ...chaines(Object.values(contenu)),
+        ...chaines(faqVsl("MONTANT")),
+        ...chaines(commissionVsl("MONTANT")),
+      ],
+    ],
+  ];
+
+  it.each(FICHIERS)("%s", (_nom, textes) => {
+    expect(textes.length).toBeGreaterThan(0);
+    expect(textes.filter((t) => DUREE.test(sansPermises(t)))).toEqual([]);
+  });
+
+  it("témoin : la garde voit une durée d'échange et laisse passer celle du dossier", () => {
+    for (const t of [
+      "Un échange de 15 minutes.",
+      "un créneau de 45 min",
+      "un échange de 3 minutes",
+      "Un quart d'heure suffit.",
+      "un dossier de 3 minutes, puis un échange de 15 minutes",
+    ]) {
+      expect(sansPermises(t)).toMatch(DUREE);
+    }
+    expect(sansPermises("Un dossier de 3 minutes, sans CV.")).not.toMatch(DUREE);
   });
 });

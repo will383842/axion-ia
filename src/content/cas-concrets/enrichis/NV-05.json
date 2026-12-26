@@ -1,0 +1,108 @@
+{
+  "id": "NV-05",
+  "requete_principale": "facture bloquée chez le client",
+  "titre_question": "Comment éviter une facture bloquée chez le client avec l'IA ?",
+  "meta_description": "Éviter une facture bloquée chez le client avec l'IA : chaque pièce exigée est vérifiée avant l'envoi. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA aide à éviter une facture bloquée chez le client en vérifiant, avant l'envoi, les pièces que ce client exige. Axion-IA.com met en place ce contrôle avec les TPE et les PME ; votre comptable valide chaque envoi et chaque message au client.",
+  "definition": "Une facture bloquée chez le client est une facture reçue mais mise en attente de paiement, parce qu'une référence, une pièce ou le bon mode de dépôt manque.",
+  "intertitres": {
+    "gain": "Des factures complètes avant de partir",
+    "demonstration": "Trois factures contrôlées, une seule prête",
+    "situation": "Chaque grand client a ses exigences",
+    "moyen": "De la fiche client à l'envoi",
+    "conditions": "Quand le contrôle ne suffit pas",
+    "validation": "Qui valide l'envoi ?",
+    "questions": "Vos questions sur les factures bloquées"
+  },
+  "forme": "controle",
+  "role_ia": "L'IA compare chaque facture à la fiche du client, signale la pièce manquante, envoie la demande au technicien et classe les blocages.",
+  "demonstration": {
+    "entree": [
+      "Fiche Usine Nord : numéro de commande, bon signé, dépôt sur portail.",
+      "Fiche Atelier Sud : numéro de commande, envoi par courriel.",
+      "Facture 81, Usine Nord, 4 200 € HT : commande notée, bon non signé.",
+      "Facture 82, Atelier Sud, 1 750 € HT : commande notée, courriel connu.",
+      "Facture 83, Atelier Sud, 980 € HT : numéro de commande absent."
+    ],
+    "traitement": [
+      "Chaque facture est comparée à la fiche de son client.",
+      "Pièce manquante : l'envoi attend, le technicien est sollicité ou un message client est préparé."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : contrôle de trois factures avant leur envoi",
+      "colonnes": ["Facture", "Montant HT", "Exigé", "Manque", "Suite"],
+      "lignes": [
+        ["81", "4 200 €", "Commande, bon signé, portail", "Bon signé", "Demande au technicien"],
+        ["82", "1 750 €", "Commande, courriel", "Rien", "Envoi à valider"],
+        ["83", "980 €", "Commande, courriel", "Numéro de commande", "Message au client à valider"]
+      ]
+    },
+    "lecture": "Une seule facture est prête, pour 1 750 € HT. Les deux autres, soit 5 180 € HT, attendent une signature ou un numéro de commande, à obtenir avant l'envoi."
+  },
+  "prerequis": [
+    "La liste des exigences connues de chaque grand client.",
+    "Des bons d'intervention que les techniciens transmettent sans attendre.",
+    "Des factures préparées dans un outil ou un fichier partagé."
+  ],
+  "limites": [
+    "Une exigence que personne n'a notée dans la fiche du client passe au travers du contrôle.",
+    "Un désaccord sur le travail ou sur le prix ne se règle pas en ajoutant une pièce."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment connaître les exigences d'un client qui ne les écrit pas ?",
+      "reponse": "Les exigences d'un client qui ne les écrit pas se retrouvent dans vos factures déjà bloquées et dans les échanges avec sa comptabilité. Notez chaque motif reçu dans sa fiche. Un appel à la personne qui paie permet ensuite de confirmer la liste et l'adresse d'envoi."
+    },
+    {
+      "question": "Le contrôle avant envoi retarde-t-il la facturation ?",
+      "reponse": "Le contrôle avant envoi ne retient que les factures auxquelles il manque une pièce ; les autres sont proposées à la comptable. La demande au technicien part dès que le manque est repéré, quand l'intervention est encore fraîche. Suivez chaque semaine les pièces toujours attendues."
+    },
+    {
+      "question": "Que faire si le client bloque une facture pourtant complète ?",
+      "reponse": "Une facture complète mais bloquée demande un contact direct avec le service qui paie, pour connaître le motif exact. Notez ce motif dans la fiche du client, afin de le contrôler la fois suivante. Si le blocage dure, le dirigeant intervient auprès de son interlocuteur habituel."
+    },
+    {
+      "question": "Comment récupérer une signature oubliée sur un bon d'intervention ?",
+      "reponse": "Une signature oubliée se récupère par le technicien, qui présente de nouveau le bon au responsable du site chez le client. Plus la demande tarde, plus la signature est difficile à obtenir. Faites donc préparer la facture peu après l'intervention, pour repérer le manque tôt."
+    },
+    {
+      "question": "À quoi sert de classer les blocages par motif ?",
+      "reponse": "Classer les blocages par motif montre quelle pièce manque le plus souvent et chez quels clients. Vous pouvez alors corriger la cause : ajouter une case sur le bon, demander le numéro de commande dès le devis, ou mettre à jour l'adresse de dépôt dans la fiche."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Recherche du 22/12/2026 (rapport 2025 de l'Observatoire des délais de paiement, Chorus Pro) : les factures incomplètes sont citées comme cause d'allongement, sans chiffre ; aucun chiffre officiel trouvé.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Contrôle fictif de trois factures ; la 81, sans bon signé, est mise en couleur.",
+    "legende": "Données fictives : la facture 81 attend son bon signé.",
+    "lignes": [
+      ["Facture 81", "Bon signé absent"],
+      ["Facture 82", "Complète"],
+      ["Facture 83", "N° absent"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Chaque facture est contrôlée selon les exigences du client avant l'envoi",
+    "resume_court": "Chaque facture est comparée aux exigences du client avant l'envoi et les blocages sont classés par motif.",
+    "ce_que_ca_change": "Les factures partent avec les pièces attendues. Les motifs de blocage peuvent diminuer, et les sommes dues par vos clients peuvent rentrer plus près de l'échéance.",
+    "situation_depart": "Dans une entreprise de maintenance, la comptable relance un client et apprend que la facture est bloquée. Il manque le numéro de commande ou le bon signé, ou l'adresse était mauvaise. Ces exigences ne sont écrites nulle part.",
+    "moyen": "Pour chaque client, une fiche note le numéro de commande, le bon signé et l'adresse de dépôt attendus. La facture est comparée à cette fiche avant son départ.",
+    "etapes": [
+      "La comptable réunit les exigences de chaque grand client",
+      "Les fiches et le contrôle sont réglés avec vous",
+      "Le technicien fournit la pièce demandée",
+      "La comptable valide l'envoi et lit les blocages"
+    ],
+    "validation_humaine": "La comptable valide chaque envoi et chaque message au client ; le dirigeant intervient quand un blocage dure.",
+    "formation_associee": "La formation apprend à votre équipe à réunir les pièces avant de facturer."
+  },
+  "a_verifier_droit": null
+}

@@ -1,0 +1,112 @@
+{
+  "id": "NV-31",
+  "requete_principale": "saisie des commandes d'un grossiste",
+  "titre_question": "L'IA peut-elle alléger la saisie des commandes d'un grossiste ?",
+  "meta_description": "Alléger la saisie des commandes d'un grossiste avec l'IA : courriels, photos et vocaux préparés à relire. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut alléger la saisie des commandes d'un grossiste : elle lit courriels, photos et messages vocaux, puis prépare chaque commande dans le logiciel. Axion-IA.com met cela en place avec les PME ; une assistante confirme avant tout départ du bon vers l'entrepôt.",
+  "definition": "La saisie des commandes d'un grossiste consiste à reporter dans le logiciel de gestion les articles et quantités demandés par chaque client, avec les bonnes références.",
+  "intertitres": {
+    "gain": "Des assistantes disponibles pour les clients",
+    "demonstration": "Une commande arrivée en trois morceaux",
+    "situation": "Trois canaux et des feuilles recopiées",
+    "moyen": "Du message client au bon de préparation",
+    "conditions": "Bon froissé, vocal bruyant, référence remplacée",
+    "validation": "Qui confirme une ligne douteuse ?",
+    "questions": "Vos questions sur la prise de commandes"
+  },
+  "forme": "document",
+  "role_ia": "L'IA lit le message reçu, retrouve les références d'après les achats habituels, prépare la commande et signale les lignes douteuses.",
+  "demonstration": {
+    "entree": [
+      "Lundi 15 mars 2027, courriel d'un restaurant : « 6 cartons de serviettes blanches, 4 cartons de gobelets 25 cl ».",
+      "Vocal du même client : « les barquettes comme d'habitude ».",
+      "Ses trois dernières commandes : 3 cartons de barquettes 750 ml à chaque fois.",
+      "Photo jointe : sacs kraft, quantité illisible."
+    ],
+    "traitement": [
+      "Une quantité écrite clairement est reprise.",
+      "Une quantité déduite ou illisible est à confirmer."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : commande préparée pour un restaurant, avant confirmation",
+      "colonnes": ["Article", "Quantité", "Source", "État"],
+      "lignes": [
+        ["Serviettes blanches", "6 cartons", "Courriel", "Prête"],
+        ["Gobelets 25 cl", "4 cartons", "Courriel", "Prête"],
+        ["Barquettes 750 ml", "3 cartons", "Vocal et habitudes", "À confirmer"],
+        ["Sacs kraft", "Illisible", "Photo", "À confirmer"]
+      ]
+    },
+    "lecture": "Deux lignes sont prêtes, deux sont à confirmer. L'assistante interroge le client sur les barquettes et les sacs, puis le bon de préparation part à l'entrepôt."
+  },
+  "prerequis": [
+    "Un catalogue d'articles à jour, avec des références sans ambiguïté.",
+    "L'historique des achats de chaque client dans votre logiciel.",
+    "Des exemples réels de commandes reçues par chaque canal.",
+    "Un logiciel de gestion capable de recevoir des commandes préparées."
+  ],
+  "limites": [
+    "Un bon froissé ou un vocal couvert par le bruit peut donner une ligne fausse ou incomplète.",
+    "Un client qui change ses habitudes peut recevoir une proposition dépassée, à corriger avant confirmation.",
+    "Une référence récemment remplacée dans le catalogue reste mal reconnue tant que la fiche n'est pas corrigée."
+  ],
+  "questions_longues": [
+    {
+      "question": "Une photo de bon manuscrit est-elle correctement lue ?",
+      "reponse": "Une photo de bon manuscrit n'est pas toujours lue correctement, surtout avec une écriture serrée ou un pli. Les lignes douteuses sont signalées à côté de l'image d'origine. L'assistante compare les deux et rappelle le client quand le doute persiste, avant de confirmer la commande."
+    },
+    {
+      "question": "Mon logiciel de gestion acceptera-t-il les commandes préparées par l'IA ?",
+      "reponse": "Votre logiciel de gestion acceptera les commandes préparées seulement s'il permet un import ou une connexion. Cette possibilité se vérifie avant de commencer, avec un essai sur quelques exemples. Les limites vous sont dites à ce moment-là, pour décider si le projet vaut la peine."
+    },
+    {
+      "question": "Que se passe-t-il quand un client dit « comme d'habitude » ?",
+      "reponse": "Une demande « comme d'habitude » est complétée à partir des achats précédents du client, puis marquée à confirmer. L'assistante voit la quantité proposée et les dernières commandes. Elle pose la question au client avant de valider la ligne, car ses besoins ont pu changer."
+    },
+    {
+      "question": "Les préparateurs doivent-ils encore recopier les quantités ?",
+      "reponse": "Non, les préparateurs n'ont plus à recopier les quantités quand le bon de préparation vient directement de la commande confirmée. Ils le reçoivent imprimé ou sur écran, selon votre organisation. S'ils constatent une rupture, ils la signalent au bureau, qui prévient le client."
+    },
+    {
+      "question": "Peut-on traiter avec l'IA une commande passée par téléphone ?",
+      "reponse": "Une commande passée par téléphone peut se traiter avec l'IA si l'assistante la dicte ou la note juste après l'appel. L'IA prépare alors les lignes et les références. L'assistante relit pendant que la conversation est fraîche, et rappelle le client en cas de doute sur un article."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Commande fictive de quatre lignes ; celle des sacs, à la quantité illisible, est mise en couleur.",
+    "legende": "Données fictives : deux lignes attendent la réponse du client.",
+    "lignes": [
+      ["Serviettes", "Prête"],
+      ["Gobelets", "Prête"],
+      ["Barquettes", "À confirmer"],
+      ["Sacs", "Quantité illisible"]
+    ],
+    "decisive": 3
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Vos commandes reçues préparées dans le logiciel, à relire",
+    "resume_court": "Chaque message d'un client devient une commande préparée à relire, et le bon de préparation reprend les lignes confirmées.",
+    "ce_que_ca_change": "Vos assistantes relisent au lieu de retaper, et les préparateurs reçoivent les lignes confirmées. Le bureau garde de l'attention pour répondre aux clients et proposer des produits.",
+    "ligne_des_comptes": "Charges de personnel et transport sur ventes",
+    "situation_depart": "Chez un grossiste en fournitures pour restaurants, les commandes arrivent par courriel, photo ou message vocal. Trois assistantes les retapent, puis les préparateurs recopient les quantités. Après une faute de frappe, le camion doit parfois repartir livrer un carton oublié.",
+    "moyen": "Chaque message est lu, puis transformé en projet de commande dans votre logiciel. Les références sont rapprochées des achats habituels du client. Après confirmation par l'assistante, le bon de préparation est édité sans nouvelle saisie.",
+    "etapes": [
+      "La responsable rassemble des exemples de commandes",
+      "La lecture et le logiciel sont reliés",
+      "Les assistantes relisent et confirment chaque commande",
+      "Le bon part à l'entrepôt"
+    ],
+    "validation_humaine": "L'assistante confirme chaque commande, après avoir levé les doutes avec le client.",
+    "formation_associee": "Votre équipe apprend à relire une commande préparée et à traiter un doute."
+  },
+  "a_verifier_droit": null
+}

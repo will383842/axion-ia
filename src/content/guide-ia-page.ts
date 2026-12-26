@@ -285,7 +285,7 @@ const FR: TextesPageGuide = {
     promesse:
       "Ce qu'un dirigeant doit savoir avant de déployer l'IA : usages, coûts réels, données, AI Act, retour sur investissement.",
     envoi: "Envoyé par e-mail dans les minutes qui suivent, gratuitement.",
-    reperes: ["13 outils à recopier", "Sources publiques citées", "PME, ETI, grands groupes"],
+    reperes: ["13 outils à recopier", "Sources publiques citées", "TPE, PME, associations"],
     altCouverture:
       "Couverture noire du « Guide IA entreprise », édition 2026, avec une sphère orange au centre",
   },
@@ -360,27 +360,27 @@ const FR: TextesPageGuide = {
     surtitre: "Pour qui",
     titre: "Pour qui, et en combien de temps",
     intro:
-      "Pour les dirigeants et les responsables (opérations, finance, RH, systèmes d'information, commercial) de PME, d'ETI et de grands groupes. Trois parcours de lecture :",
+      "Pour les dirigeants et les responsables (opérations, finance, RH, systèmes d'information, commercial) de TPE, de PME, d'associations et de collectivités. Trois parcours de lecture :",
     lundi: "Une seule chose à faire lundi matin",
     cartes: [
       {
         taille: "PME",
-        effectif: "10 à 249 salariés",
+        effectif: "Une ou deux équipes",
         duree: "L'essentiel en 45 minutes",
         lundi:
           "Chronométrez trois tâches répétitives d'une même équipe, testez-les en une heure, puis lancez un pilote de 90 jours sur la meilleure.",
       },
       {
-        taille: "ETI",
-        effectif: "250 à 4 999 salariés",
+        taille: "PME structurée",
+        effectif: "Plusieurs services",
         duree: "Structurer en 1 h 30",
         lundi:
           "Faites l'inventaire de l'IA de l'ombre (les usages non déclarés), direction par direction, puis chiffrez deux cas d'usage.",
       },
       {
-        taille: "Grand groupe",
-        effectif: "5 000 salariés et plus",
-        duree: "Structurer à l'échelle en 2 h",
+        taille: "Association, collectivité",
+        effectif: "salariés, agents ou bénévoles",
+        duree: "Structurer en 2 h",
         lundi:
           "Triez vos pilotes : indicateur, valeur de départ, date de décision, coût complet. Arrêtez ceux qui n'ont ni indicateur ni date de décision.",
       },
@@ -487,7 +487,7 @@ const FR: TextesPageGuide = {
     appel: {
       titre: "Parler de votre projet",
       texte:
-        "Un Diagnostic IA de 45 minutes, en visio, gratuit et sans engagement, sur votre situation, vos priorités ou vos pilotes en cours.",
+        "Un premier échange gratuit et sans engagement, en visio, sur votre situation, vos priorités ou vos pilotes en cours.",
       cta: "Demander un appel",
     },
   },
@@ -508,9 +508,13 @@ const EN: TextesPageGuide = {
     promesse:
       "What an executive must know before deploying AI: uses, real costs, data, the AI Act, return on investment.",
     envoi: "Sent to you by email within minutes, free.",
-    reperes: ["13 ready-to-use tools", "Public sources cited", "SMEs, mid-caps, large groups"],
+    reperes: [
+      "13 ready-to-use tools",
+      "Public sources cited",
+      "Small businesses, SMEs, associations",
+    ],
     altCouverture:
-      "Cover of Axion-IA.com's Enterprise AI guide, September 2026 edition, for SMEs, mid-caps and large groups (in French).",
+      "Cover of Axion-IA.com's Enterprise AI guide, September 2026 edition, for small businesses and SMEs (in French).",
   },
   ensuite: {
     titre: "What happens next",
@@ -583,27 +587,27 @@ const EN: TextesPageGuide = {
     surtitre: "Who it is for",
     titre: "Who it is for, and how long it takes",
     intro:
-      "For executives and managers (operations, finance, HR, IT, sales) of SMEs, mid-caps and large groups. Three reading paths:",
+      "For executives and managers (operations, finance, HR, IT, sales) of small businesses, SMEs, associations and local authorities. Three reading paths:",
     lundi: "One thing to do on Monday morning",
     cartes: [
       {
         taille: "SME",
-        effectif: "10 to 249 employees",
+        effectif: "One or two teams",
         duree: "The essentials in 45 minutes",
         lundi:
           "Time three repetitive tasks of one team, test them in one hour, then run a 90-day pilot on the best one.",
       },
       {
-        taille: "Mid-cap",
-        effectif: "250 to 4,999 employees",
+        taille: "Structured SME",
+        effectif: "Several departments",
         duree: "Structure in 1 h 30",
         lundi:
           "Inventory shadow AI (undeclared uses), department by department, then cost two use cases.",
       },
       {
-        taille: "Large group",
-        effectif: "5,000 employees and more",
-        duree: "Structure at scale in 2 h",
+        taille: "Association, local authority",
+        effectif: "employees, civil servants or volunteers",
+        duree: "Structure in 2 h",
         lundi:
           "Sort your pilots: indicator, baseline, decision date, full cost. Stop those with neither indicator nor decision date.",
       },
@@ -699,7 +703,7 @@ const EN: TextesPageGuide = {
     appel: {
       titre: "Talk about your project",
       texte:
-        "A 45-minute diagnosis, by video call, free and without commitment, on your situation, your priorities or your current pilots.",
+        "A first exchange, by video call, free and without commitment, on your situation, your priorities or your current pilots.",
       cta: "Request a call",
     },
   },

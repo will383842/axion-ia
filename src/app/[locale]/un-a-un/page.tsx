@@ -265,13 +265,13 @@ export default async function UnAUnHubPage({ params }: Props) {
       {
         name: isFr ? "On prépare votre journée" : "We prepare your day",
         text: isFr
-          ? "Étude de votre poste, vos outils et vos tâches récurrentes. La journée est calibrée pour vous — dirigeant ou collaborateur — sur vos vrais cas."
+          ? "Étude de votre poste, vos outils et vos tâches récurrentes. La journée est calibrée pour vous — dirigeant ou collaborateur — sur vos propres cas."
           : "Study of your role, tools and recurring tasks. The day is calibrated for you — executive or team member — on your real cases.",
       },
       {
         name: isFr ? "Journée en tête-à-tête" : "One-on-one day",
         text: isFr
-          ? "Un échange gratuit et sans engagement, puis votre coach passe la journée avec vous : journée stratégique pour un dirigeant (panorama IA de votre secteur, leviers hiérarchisés), journée de pratique sur vos vrais dossiers pour un collaborateur."
+          ? "Un échange gratuit et sans engagement, puis votre coach passe la journée avec vous : journée stratégique pour un dirigeant (panorama IA de votre secteur, leviers hiérarchisés), journée de pratique sur vos propres dossiers pour un collaborateur."
           : "A free, no-commitment conversation, then your coach spends the day with you: a strategy day for an executive (AI landscape of your sector, prioritised levers), a hands-on day on your real files for a team member.",
       },
       {
@@ -811,7 +811,7 @@ export default async function UnAUnHubPage({ params }: Props) {
               </p>
               <p className="text-fg-soft mt-5 text-lg leading-relaxed">
                 {isFr
-                  ? "Une journée entière consacrée à votre situation. Côté dirigeant : on prend de la hauteur — panorama IA de votre secteur préparé en amont, 5 à 10 leviers hiérarchisés, scénarios à 3 ans. Côté collaborateur : on pratique sur vos vrais dossiers, et vous repartez avec 3 à 5 méthodes maîtrisées, utilisables dès le lendemain. Puis votre livrable personnalisé (délai précisé au devis) : note de cadrage stratégique, ou cahier de prompts et plan d'action. Un seul cap : du temps gagné et des décisions plus claires."
+                  ? "Une journée entière consacrée à votre situation. Côté dirigeant : on prend de la hauteur — panorama IA de votre secteur préparé en amont, 5 à 10 leviers hiérarchisés, scénarios à 3 ans. Côté collaborateur : on pratique sur vos propres dossiers, et vous repartez avec 3 à 5 méthodes maîtrisées, utilisables dès le lendemain. Puis votre livrable personnalisé (délai précisé au devis) : note de cadrage stratégique, ou cahier de prompts et plan d'action. Un seul cap : du temps gagné et des décisions plus claires."
                   : "A full day dedicated to your situation. Executive side: we take the high view — an AI landscape of your sector prepared in advance, 5 to 10 prioritised levers, 3-year scenarios. Team-member side: hands-on practice on your real files, and you leave with 3 to 5 mastered methods, usable the next day. Then your personalised deliverable (timing set in the quote): strategic framing note, or prompt playbook and action plan. One single goal: time saved and clearer decisions."}
               </p>
             </div>
@@ -824,7 +824,7 @@ export default async function UnAUnHubPage({ params }: Props) {
                     alt={
                       isFr
                         ? "Williams Jullin, fondateur d'Axion-IA.com, assis sur un muret de pierre en chemise vert sauge, devant un bâtiment en pierres"
-                        : "Williams, Axion-IA.com founder and AI coach — portrait in front of olive tree, Mediterranean atmosphere. Coaches executives and key team members one-on-one, anywhere in France."
+                        : "Williams Jullin, founder of Axion-IA.com, sitting on a stone wall in a sage green shirt, in front of a stone building"
                     }
                     width={800}
                     height={1000}
@@ -958,7 +958,7 @@ export default async function UnAUnHubPage({ params }: Props) {
                 id: "step-3-tete-a-tete",
                 title: isFr ? "Journée en tête-à-tête" : "One-on-one day",
                 description: isFr
-                  ? "Votre coach passe la journée avec vous : stratégie et leviers hiérarchisés pour un dirigeant, pratique sur vos vrais dossiers pour un collaborateur."
+                  ? "Votre coach passe la journée avec vous : stratégie et leviers hiérarchisés pour un dirigeant, pratique sur vos propres dossiers pour un collaborateur."
                   : "Your coach spends the day with you: strategy and prioritised levers for an executive, hands-on practice on your real files for a team member.",
               },
               {
@@ -1012,7 +1012,7 @@ export default async function UnAUnHubPage({ params }: Props) {
                       id: "benefice-jour",
                       question: "Qu'est-ce que je repars avec à la fin de la journée ?",
                       answer:
-                        "Côté collaborateur : 3 à 5 méthodes pratiquées sur vos vrais dossiers pendant la journée, utilisables dès le lendemain. Côté dirigeant : une vision claire — le panorama IA de votre secteur et 5 à 10 leviers hiérarchisés. Puis votre livrable personnalisé (délai précisé au devis) : note de cadrage stratégique, ou cahier de prompts et plan d'action.",
+                        "Côté collaborateur : 3 à 5 méthodes pratiquées sur vos propres dossiers pendant la journée, utilisables dès le lendemain. Côté dirigeant : une vision claire — le panorama IA de votre secteur et 5 à 10 leviers hiérarchisés. Puis votre livrable personnalisé (délai précisé au devis) : note de cadrage stratégique, ou cahier de prompts et plan d'action.",
                     },
                     {
                       id: "rapport",
@@ -1030,7 +1030,7 @@ export default async function UnAUnHubPage({ params }: Props) {
                       id: "outils",
                       question: "Quels outils IA utilisez-vous en coaching ?",
                       answer:
-                        "Les trois assistants les plus utilisés en entreprise — ChatGPT, Claude et Gemini — appliqués à votre poste, et la création de vos propres assistants IA. Le coaching étant individuel, on travaille sur vos vrais dossiers et vos vrais outils, dans le respect strict de la confidentialité (rien n'est conservé).",
+                        "Les trois assistants les plus utilisés en entreprise — ChatGPT, Claude et Gemini — appliqués à votre poste, et la création de vos propres assistants IA. Le coaching étant individuel, on travaille sur vos propres dossiers et vos propres outils, dans le respect strict de la confidentialité (rien n'est conservé).",
                     },
                     {
                       id: "couverture",

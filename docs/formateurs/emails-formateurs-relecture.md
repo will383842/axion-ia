@@ -313,7 +313,7 @@ Comment lire chaque fiche :
   >
   > Nous relisons maintenant votre dossier, en le rapprochant du registre public des entreprises.
   >
-  > Vous recevrez ensuite par e-mail votre contrat contresigné et l'accès à votre espace.
+  > Si tout est en ordre, vous recevrez ensuite par e-mail votre contrat contresigné et l'accès à votre espace.
 
 - **Bouton** : aucun
 
@@ -694,7 +694,7 @@ Comment lire chaque fiche :
   >
   > Votre lettre de mission pour [intitulé] est prête.
   >
-  > Elle couvre [N] journée(s) et [M] demi-journée(s), du [date de début] au [date de fin], à [lieu].
+  > Elle couvre [journées], [période], à [lieu].
   >
   > Elle rappelle votre contrat de sous-traitance, vos honoraires ([total] € HT) et le forfait de déplacement [le cas échéant].
   >
@@ -1385,14 +1385,17 @@ Le texte ci-dessus est celui de la variante « avec remplaçant » (le formateur
 
   > Bonjour Prénom,
   >
-  > Notre collaboration prend fin à compter du [date], [motif : à votre demande / à notre demande, avec un préavis de [30/60/90] jours / entreprise ou numéro de déclaration devenus caducs / manquement grave].
+  > **Avec préavis** : Notre collaboration prend fin à compter du [date], [motif : à votre demande / à notre demande, avec un préavis de 30, 60 ou 90 jours].
   >
   > Les missions déjà acceptées sont menées à terme et payées selon votre contrat.
+  >
+  > Vos relevés et vos factures vous parviendront par e-mail. Vous pouvez retrouver votre espace avec votre adresse habituelle pour les consulter.
+  >
+  > **Sans préavis** : Notre collaboration prend fin à compter du [date], [motif : entreprise ou numéro de déclaration devenus caducs / manquement grave].
+  >
   > Les journées déjà réalisées vous sont payées selon votre contrat ; les missions qui n'ont pas commencé sont retirées.
   >
-  > Vos relevés et vos factures vous parviendront par e-mail.
-  >
-  > Pour les consulter, vous pouvez aussi retrouver votre espace avec votre adresse habituelle.
+  > Vos relevés et vos factures vous parviendront par e-mail. Vous pouvez retrouver votre espace avec votre adresse habituelle pour les consulter.
 
 - **Bouton** : aucun
 
@@ -1436,7 +1439,7 @@ Le texte ci-dessus est celui de la variante « avec remplaçant » (le formateur
 
 - **Bouton** : aucun
 
-## F61 — Adresse e-mail modifiée
+## F62 — Adresse e-mail modifiée
 
 - **Gabarit** : `formateur-email-modifie`
 - **Envoyé quand** : l'équipe change, depuis la console, l'adresse e-mail d'un formateur indépendant. Part à l'**ancienne** adresse seulement, et ne contient jamais la nouvelle (lot C4).

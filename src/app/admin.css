@@ -2772,6 +2772,13 @@ a.admin-card-inline {
   border: 1px dashed var(--color-admin-border-strong);
   border-radius: var(--radius-admin-lg);
   background-color: var(--color-admin-surface-sunken);
+  /* « Aperçu indisponible », centré. */
+  display: grid;
+  place-items: center;
+  padding: 8px;
+  text-align: center;
+  font-size: 14px;
+  color: var(--color-admin-fg-muted);
 }
 .admin-image-placeholder-large {
   aspect-ratio: 3 / 2;
@@ -2780,27 +2787,34 @@ a.admin-card-inline {
 /* Vraie miniature (image-bank) — remplace le carré gris quand thumbnailPath/
    filePath est disponible (correctif P0 audit UX 2026-08 : aucune vignette
    nulle part dans la console). Mêmes dimensions que .admin-image-placeholder
-   (aspect-ratio réservé → 0 CLS) ; le LQIP (si présent) sert de fond flou
-   pendant le chargement lazy de l'image réelle. */
+   (aspect-ratio réservé → 0 CLS), sur fond neutre. */
 .admin-image-thumb {
   position: relative;
   width: 100%;
   aspect-ratio: 4 / 3;
   overflow: hidden;
+  container-type: size;
   border-radius: var(--radius-admin-lg);
   background-color: var(--color-admin-surface-sunken);
-  background-size: cover;
-  background-position: center;
 }
 .admin-image-thumb-large {
   aspect-ratio: 3 / 2;
 }
+/* Image entière, jamais rognée : logos carrés et bannières larges se lisent en entier. La boîte prend
+   la forme de l'image (`--ratio-image`, posé par le composant) : le damier, de teinte moyenne pour que
+   le blanc comme le foncé s'y voient, ne paraît que derrière ses parties transparentes. */
 .admin-image-thumb img {
   position: absolute;
   inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+  margin: auto;
+  width: min(100cqw, 100cqh * (var(--ratio-image, 4 / 3)));
+  height: min(100cqh, 100cqw / (var(--ratio-image, 4 / 3)));
+  object-fit: contain;
+  background: repeating-conic-gradient(
+      var(--color-admin-border-strong) 0% 25%,
+      var(--color-admin-fg-disabled) 0% 50%
+    )
+    0 0 / 16px 16px;
 }
 
 /* Aperçu d'un brouillon de connaissance (connaissances/[id]/apercu). */

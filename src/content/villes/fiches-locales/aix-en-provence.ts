@@ -212,7 +212,7 @@ export const FICHE_AIX_EN_PROVENCE: FicheLocale = {
     },
     {
       q: "Intervenez-vous à Venelles, Éguilles ou Rognes ?",
-      a: "Oui. Toutes les 92 communes métropolitaines sont couvertes, de Cadolive à Venelles, en passant par Jouques, Miramas ou Saint-Savournin. Aucun local régional ne nous appartient : l’équipe arrive chez vous avec son matériel. Le lieu exact et la date sont arrêtés pendant le premier entretien gratuit de 45 minutes, sans réservation préalable de votre part.",
+      a: "Oui. Toutes les 92 communes métropolitaines sont couvertes, de Cadolive à Venelles, en passant par Jouques, Miramas ou Saint-Savournin. Aucun local régional ne nous appartient : l’équipe arrive chez vous avec son matériel. Le lieu exact et la date sont arrêtés pendant le premier entretien gratuit, sans réservation préalable de votre part.",
     },
     {
       q: "Que savoir des écoles et universités citées pour Aix-en-Provence ?",

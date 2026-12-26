@@ -49,6 +49,7 @@ export function QuestionnaireReponsesRecuesEmail({
   return (
     <EmailLayout
       famille="C"
+      interne
       preview={`Questionnaire en ligne envoyé par ${client}${projet ? ` pour « ${projet} »` : ""} : à lire dans la console.`}
       title="Réponses au questionnaire reçues"
       /* L'URL mène à la console : on ne l'imprime pas en clair (préfixe secret). */
