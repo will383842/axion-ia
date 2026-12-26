@@ -1,5 +1,9 @@
 name: Careers · Seed 10 offres Grenoble
 
+# 🔴 NE PAS LANCER sans avoir lu `careers-gen/README.md` : `dry_run` vaut « false » par défaut, et
+# `scripts/seed-careers-grenoble.ts` réécrit les 10 offres depuis le dépôt (titres, corps, lieu,
+# `updatedAt`) alors que la base fait foi.
+
 # Seed manuel des 10 offres tech/IA du siège de Grenoble en base PROD.
 # Modèle : les workflows de seed prod existants (SSH Hetzner + docker exec worker).
 #

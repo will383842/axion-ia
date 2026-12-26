@@ -1,0 +1,281 @@
+name: Offres d'emploi · retrait d'un ancien slogan (10 annonces)
+
+# Script : `scripts/carrieres/retrait-ancien-slogan-offres.ts`. Règles : `src/server/careers/retrait-ancien-slogan/`.
+#
+# 🔴 DÉCLENCHEMENT MANUEL SEULEMENT (workflow_dispatch). Rien ne tourne seul.
+#
+# Un mode à la fois : copie (sauvegarde R2 dans un Postgres jetable, la production n'est pas touchée),
+# puis dry-run (production, lecture, affiche PLAN_SHA), puis apply avec ce PLAN_SHA. restore : même
+# PLAN_SHA, c'est la clé du retour arrière.
+#
+# L'artefact est public : textes publiés, slugs, états et empreintes seulement.
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "copie (essai sur une copie) | dry-run (prod, lecture) | apply (prod, écrit) | restore (prod)"
+        required: true
+        default: "copie"
+        type: choice
+        options: ["copie", "dry-run", "apply", "restore"]
+      plan_sha:
+        description: "apply et restore : PLAN_SHA lu dans le dry-run (64 caractères)"
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  # AUCUN accès à la production, et HORS du groupe de mise en ligne.
+  copie:
+    name: Essai sur une copie (R2 → Postgres éphémère)
+    if: ${{ inputs.mode == 'copie' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    services:
+      postgres:
+        image: mirror.gcr.io/pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: axionia_copie
+          POSTGRES_PASSWORD: copie
+          POSTGRES_DB: axionia_copie
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      DATABASE_URL: postgresql://axionia_copie:copie@localhost:5432/axionia_copie
+      SKIP_ENV_VALIDATION: "true"
+    steps:
+      - uses: actions/checkout@v6
+      - uses: pnpm/action-setup@v5
+        with:
+          version: 10.33.4
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm prisma:generate
+      - name: Install aws-cli
+        run: aws --version 2>/dev/null || (sudo apt-get update && sudo apt-get install -y awscli)
+      - name: Restaurer la dernière sauvegarde dans la copie
+        env:
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_BUCKET_NAME: ${{ secrets.R2_BUCKET_NAME }}
+          BACKUP_ENCRYPTION_PASSPHRASE: ${{ secrets.BACKUP_ENCRYPTION_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          chmod +x scripts/restore-postgres-test-r2.sh scripts/backup-lib.sh
+          DATABASE_URL_TEST="$DATABASE_URL" bash scripts/restore-postgres-test-r2.sh
+      - name: Vérifier que la base visée est la copie locale
+        run: |
+          set -euo pipefail
+          case "$DATABASE_URL" in
+            postgresql://axionia_copie:copie@localhost:5432/axionia_copie) echo "✓ copie locale" ;;
+            *) echo "::error::DATABASE_URL ne vise pas la copie locale."; exit 1 ;;
+          esac
+      - name: 1/5 dry-run sur la copie (10 à écrire)
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          pnpm tsx scripts/carrieres/retrait-ancien-slogan-offres.ts --dry-run --rapport=out/1-dry-run.md | tee out/1.log
+          grep -q "a-ecrire=10 deja-fait=0 refus=0" out/1.log || { echo "::error::Les 10 offres ne sont pas à écrire."; exit 1; }
+          echo "PLAN_SHA=$(grep -o 'PLAN_SHA=[0-9a-f]*' out/1.log | cut -d= -f2)" >> "$GITHUB_ENV"
+      - name: 2/5 apply sur la copie
+        run: |
+          set -euo pipefail
+          pnpm tsx scripts/carrieres/retrait-ancien-slogan-offres.ts --apply --plan-sha="$PLAN_SHA" --rapport=out/2-apply.md
+      - name: 3/5 dry-run (10 déjà faits)
+        run: |
+          set -euo pipefail
+          pnpm tsx scripts/carrieres/retrait-ancien-slogan-offres.ts --dry-run --rapport=out/3-apres-apply.md | tee out/3.log
+          grep -q "a-ecrire=0 deja-fait=10 refus=0" out/3.log || { echo "::error::Les 10 offres ne sont pas déjà faites."; exit 1; }
+      - name: 4/5 restore sur la copie
+        run: |
+          set -euo pipefail
+          pnpm tsx scripts/carrieres/retrait-ancien-slogan-offres.ts --restore --plan-sha="$PLAN_SHA" --rapport=out/4-restore.md
+      - name: 5/5 dry-run avec le même PLAN_SHA qu'au départ
+        run: |
+          set -euo pipefail
+          pnpm tsx scripts/carrieres/retrait-ancien-slogan-offres.ts --dry-run --rapport=out/5-apres-restore.md | tee out/5.log
+          grep -q "a-ecrire=10 deja-fait=0 refus=0" out/5.log || { echo "::error::Le retour arrière n'a pas rendu les 10 offres."; exit 1; }
+          grep -q "PLAN_SHA=$PLAN_SHA" out/5.log || { echo "::error::Après restore, le plan diffère du départ."; exit 1; }
+      - name: "Essai d'écart : une offre modifiée d'un caractère, apply ne doit rien écrire"
+        run: |
+          set -euo pipefail
+          node -e "const{PrismaClient}=require('./prisma/generated/client');const p=new PrismaClient();
+          p.jobOffer.findUnique({where:{slug:'prompt-engineer'}}).then(o=>p.jobOffer.update({where:{id:o.id},data:{bodyFr:o.bodyFr+' '}})).then(()=>p.\$disconnect())"
+          if pnpm tsx scripts/carrieres/retrait-ancien-slogan-offres.ts --apply --plan-sha="$PLAN_SHA" --rapport=out/6-ecart.md; then
+            echo "::error::apply a réussi malgré l'écart."; exit 1
+          fi
+          pnpm tsx scripts/carrieres/retrait-ancien-slogan-offres.ts --dry-run --rapport=out/7-apres-ecart.md | tee out/7.log
+          grep -q "a-ecrire=10 deja-fait=0 refus=0" out/7.log || { echo "::error::Une offre a été écrite malgré l'écart."; exit 1; }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: retrait-slogan-offres-copie
+          path: out/*.md
+          retention-days: 14
+
+  # Via le conteneur WORKER. Jamais pendant une mise en ligne : même groupe que deploy-coolify.yml.
+  prod:
+    name: Production (${{ inputs.mode }})
+    if: ${{ inputs.mode != 'copie' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: deploy-coolify
+      cancel-in-progress: false
+      queue: max
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Valider les entrées
+        env:
+          MODE: ${{ inputs.mode }}
+          PLAN_SHA: ${{ inputs.plan_sha }}
+        run: |
+          set -euo pipefail
+          MOTIF_SHA='^[0-9a-f]{64}$'
+          if { [ "$MODE" = "apply" ] || [ "$MODE" = "restore" ]; } && [[ ! "$PLAN_SHA" =~ $MOTIF_SHA ]]; then
+            echo "::error::$MODE exige plan_sha (64 caractères hexadécimaux), lu dans la sortie du dry-run."
+            exit 1
+          fi
+
+      - name: Setup SSH
+        env:
+          HETZNER_SSH_KEY: ${{ secrets.HETZNER_SSH_KEY }}
+        run: |
+          if [ -z "${HETZNER_SSH_KEY:-}" ]; then
+            echo "::error::Secret HETZNER_SSH_KEY manquant."
+            exit 1
+          fi
+          mkdir -p ~/.ssh
+          echo "$HETZNER_SSH_KEY" > ~/.ssh/id_rsa
+          chmod 600 ~/.ssh/id_rsa
+          ssh-keyscan -H -T 8 178.105.55.15 >> ~/.ssh/known_hosts 2>/dev/null || true
+          ssh -o BatchMode=yes -o ConnectTimeout=10 root@178.105.55.15 'echo SSH_OK'
+
+      - name: Find axion-ia WORKER container
+        id: worker
+        env:
+          COOLIFY_WORKER_APP_UUID: ${{ secrets.COOLIFY_WORKER_APP_UUID }}
+        run: |
+          set -euo pipefail
+          if [ -z "${COOLIFY_WORKER_APP_UUID:-}" ]; then
+            echo "::error::Secret COOLIFY_WORKER_APP_UUID manquant — le script exige le conteneur worker (src/ + tsx)."
+            exit 1
+          fi
+          ROWS=$(ssh -o BatchMode=yes root@178.105.55.15 'docker ps --format "{{.Names}}|{{.Status}}"' 2>&1)
+          NAME=$(echo "$ROWS" | awk -F'|' -v uuid="$COOLIFY_WORKER_APP_UUID" '$1 ~ "^"uuid {print $1; exit}')
+          if [ -z "$NAME" ]; then
+            echo "::error::Conteneur worker introuvable."
+            exit 1
+          fi
+          echo "✓ Worker container: $NAME"
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+
+      # apply : une sauvegarde Postgres RÉUSSIE de moins de 24 h doit exister (BackupRun).
+      - name: Vérifier une sauvegarde de moins de 24 h
+        if: ${{ inputs.mode == 'apply' }}
+        env:
+          WORKER: ${{ steps.worker.outputs.name }}
+        run: |
+          set -euo pipefail
+          ssh -o BatchMode=yes root@178.105.55.15 \
+            "docker exec '$WORKER' node -e \
+            \"const{PrismaClient}=require('/app/prisma/generated/client');const p=new PrismaClient();
+            p.backupRun.findFirst({where:{component:'postgres',status:'success',startedAt:{gte:new Date(Date.now()-24*3600*1000)}},orderBy:{startedAt:'desc'},select:{startedAt:true}})
+            .then(r=>{if(!r){console.log('AUCUNE sauvegarde postgres réussie < 24 h');process.exit(2)}console.log('Dernière sauvegarde :',r.startedAt.toISOString());process.exit(0)})
+            .catch(e=>{console.log('lecture impossible:',e.message.slice(0,120));process.exit(3)})\""
+
+      - name: Copier script et règles dans le conteneur
+        env:
+          WORKER: ${{ steps.worker.outputs.name }}
+        run: |
+          set -euo pipefail
+          D=/tmp/retrait-slogan-offres
+          ssh -o BatchMode=yes root@178.105.55.15 "rm -rf $D && mkdir -p $D"
+          scp -o BatchMode=yes scripts/carrieres/retrait-ancien-slogan-offres.ts src/server/careers/retrait-ancien-slogan/plan.ts src/server/careers/retrait-ancien-slogan/ecriture.ts root@178.105.55.15:$D/
+          ssh -o BatchMode=yes root@178.105.55.15 "
+            set -e
+            docker exec -u 0 '$WORKER' mkdir -p /app/scripts/carrieres /app/src/server/careers/retrait-ancien-slogan
+            docker cp $D/retrait-ancien-slogan-offres.ts '$WORKER':/app/scripts/carrieres/retrait-ancien-slogan-offres.ts
+            docker cp $D/plan.ts '$WORKER':/app/src/server/careers/retrait-ancien-slogan/plan.ts
+            docker cp $D/ecriture.ts '$WORKER':/app/src/server/careers/retrait-ancien-slogan/ecriture.ts
+            rm -rf $D
+          "
+
+      - name: Exécuter (${{ inputs.mode }})
+        env:
+          WORKER: ${{ steps.worker.outputs.name }}
+          MODE: ${{ inputs.mode }}
+          PLAN_SHA: ${{ inputs.plan_sha }}
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          FLAGS="--$MODE --rapport=/tmp/rapport-slogan.md"
+          if [ "$MODE" != "dry-run" ]; then FLAGS="$FLAGS --plan-sha=$PLAN_SHA"; fi
+          ssh -o BatchMode=yes root@178.105.55.15 "docker exec '$WORKER' rm -f /tmp/rapport-slogan.md"
+          code=0
+          ssh -o BatchMode=yes root@178.105.55.15 \
+            "docker exec '$WORKER' sh -ec 'cd /app && node_modules/.bin/tsx scripts/carrieres/retrait-ancien-slogan-offres.ts $FLAGS'" 2>&1 | tee out/run.log || code=$?
+          ssh -o BatchMode=yes root@178.105.55.15 "docker cp '$WORKER':/tmp/rapport-slogan.md -" 2>/dev/null | tar -xO > out/rapport.md || true
+          grep -o 'PLAN_SHA=[0-9a-f]*' out/run.log >> "$GITHUB_STEP_SUMMARY" || true
+          exit "$code"
+
+      - name: Dry-run de contrôle après apply ou restore
+        if: ${{ (inputs.mode == 'apply' || inputs.mode == 'restore') && !cancelled() }}
+        env:
+          WORKER: ${{ steps.worker.outputs.name }}
+          MODE: ${{ inputs.mode }}
+        timeout-minutes: 3
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          ssh -o BatchMode=yes root@178.105.55.15 \
+            "docker exec '$WORKER' sh -ec 'cd /app && node_modules/.bin/tsx scripts/carrieres/retrait-ancien-slogan-offres.ts --dry-run'" 2>&1 | tee out/controle.log
+          ATTENDU="a-ecrire=0 deja-fait=10 refus=0"
+          if [ "$MODE" = "restore" ]; then ATTENDU="a-ecrire=10 deja-fait=0 refus=0"; fi
+          grep -q "$ATTENDU" out/controle.log || { echo "::error::Contrôle : attendu $ATTENDU."; exit 1; }
+
+      - name: Purger le cache des 10 pages
+        if: ${{ (inputs.mode == 'apply' || inputs.mode == 'restore') && !cancelled() }}
+        env:
+          REVALIDATE_SECRET: ${{ secrets.REVALIDATE_SECRET }}
+        run: |
+          set -u
+          if [ -z "${REVALIDATE_SECRET:-}" ]; then echo "::warning::REVALIDATE_SECRET absent : pages rafraîchies à l'expiration du cache (1 h)."; exit 0; fi
+          PATHS=$(printf '/fr/carrieres/%s\n' \
+            architecte-cloud-ia \
+            consultant-data-strategie \
+            consultant-ia-generative \
+            data-engineer \
+            data-scientist \
+            ingenieur-machine-learning \
+            ingenieur-mlops \
+            ingenieur-rag-llm \
+            product-manager-ia \
+            prompt-engineer | jq -Rn '[inputs]')
+          code=$(curl -sS -o /dev/null -w '%{http_code}' -m 60 -X POST "https://axion-ia.com/api/internal/revalidate" \
+            -H "Content-Type: application/json" -H "X-Revalidate-Secret: ${REVALIDATE_SECRET}" \
+            --data "{\"paths\":${PATHS}}" || echo 000)
+          echo "Purge → HTTP $code"
+          [ "$code" = "200" ] || echo "::warning::Purge en échec (HTTP $code). Ce qui est écrit reste écrit ; cache rafraîchi sous 1 h."
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: retrait-slogan-offres-${{ inputs.mode }}
+          path: out/rapport.md
+          retention-days: 14

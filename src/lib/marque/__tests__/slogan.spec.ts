@@ -79,6 +79,9 @@ const OCCURRENCES_GARDEES: Readonly<Record<string, number>> = {
   // ── Générateurs de contenu : les consignes données au modèle ne portent plus d'ancien slogan. ──
   // Requête de recherche dans la base de connaissances (`kbRetrieve`), jamais un texte publié.
   "src/server/content-gen/generators/ville-hub-copy.ts": 1,
+  // ── Outil de retrait : le texte à retirer des offres d'emploi (liste figée de 10 phrases « avant » et la
+  //    constante cherchée), jamais publié par ce fichier. ──
+  "src/server/careers/retrait-ancien-slogan/plan.ts": 11,
 };
 
 const EXTENSIONS = /\.(?:ts|tsx|js|jsx|mjs|cjs|json|css|md|mdx|html|txt)$/;

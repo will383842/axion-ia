@@ -1578,3 +1578,79 @@ describe("22. relecture de F8 : une personne effacée reste refusée", () => {
     });
   });
 });
+
+describe("23. protections du départ et de la lecture", () => {
+  it("premier message en rebond, seconde adresse, puis nom changé après la mise en file : retenu", async () => {
+    const a = adresse();
+    const b = await creer(a);
+    await apercu(b);
+    await partie(b.id, { rebondiLe: new Date() });
+    const autre = adresse();
+    const seconde = await db.clientContactAdresse.create({
+      data: {
+        contactId: b.ligne.contactId!,
+        email: autre,
+        emailHash: hash(autre),
+        nature: "pro",
+      },
+    });
+    const o = await ouvrirBrouillon({
+      acteur,
+      entiteType: "Client",
+      entiteId: b.clientId,
+      cleIdempotence: randomUUID(),
+    });
+    if (!o.ok) throw new Error(o.message);
+    const g = await apercu({ id: o.brouillon.id, adresseId: seconde.id });
+    expect(g.html).toContain("Pourquoi vous recevez ce message");
+    expect(
+      await envoyerEmailManuel({ acteur, emailManuelId: o.brouillon.id, empreinte: g.empreinte }),
+    ).toMatchObject({ ok: true });
+    await db.clientContact.update({
+      where: { id: b.ligne.contactId! },
+      data: { nom: "Dominique Autre" },
+    });
+
+    const job = h.jobs.get(`email-manuel-${o.brouillon.id}-1`)!.data as {
+      payload: Record<string, unknown>;
+    };
+    const ad = adaptateurEmailManuel(job.payload);
+    const l = (await ad.lire(o.brouillon.id))!;
+    expect(await ad.avantEnvoi(l, autre)).toEqual({ arret: true });
+    expect(await db.emailManuel.findUniqueOrThrow({ where: { id: o.brouillon.id } })).toMatchObject(
+      {
+        statut: "retenu",
+        motif: "retenu au départ : information sur l'origine de l'adresse due",
+      },
+    );
+  });
+
+  it("ligne de stagiaire à l'adresse illisible : on ne conclut pas, la lecture lève", async () => {
+    const a = adresse();
+    const x = await db.trainee.create({ data: { prenom: "Camille", nom: "Fictive", email: a } });
+    autres.trainee.push(x.id);
+    const o = await ouvrirBrouillon({
+      acteur,
+      entiteType: "Trainee",
+      entiteId: x.id,
+      cleIdempotence: randomUUID(),
+    });
+    if (!o.ok) throw new Error(o.message);
+    const empreinte = hash(a);
+    const cle = process.env["PII_ENCRYPTION_KEY"]!;
+    delete process.env["PII_ENCRYPTION_KEY"];
+    try {
+      await expect(
+        informationDue({
+          empreinte,
+          empreintesDeLaPersonne: [empreinte],
+          contactId: null,
+          clientId: null,
+          origineInformation: null,
+        }),
+      ).rejects.toThrow("adresse illisible");
+    } finally {
+      process.env["PII_ENCRYPTION_KEY"] = cle;
+    }
+  });
+});

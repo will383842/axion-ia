@@ -5,6 +5,7 @@
  * `FAQPage` des seules questions « pour démarrer », dont la réponse est à l'écran ; les questions de l'index n'ont
  * pas de réponse visible ici et n'y entrent pas (règle de Williams, 16/12).
  */
+import type { ImageDePartage } from "@/lib/seo/image-de-partage";
 import Link from "next/link";
 import { Fragment } from "react";
 
@@ -98,13 +99,13 @@ const TUILE_LARGE = new Set(["general", "audit", "sites-web", "un-a-un"]);
  */
 const LIBELLE_COURT: Record<string, string> = { "sites-web": "Sites web IA" };
 
-export function CorpsHub2027() {
+export function CorpsHub2027({ image }: { image?: ImageDePartage | null } = {}) {
   const depart = questionsVisiblesHub();
 
   return (
     <CadrePage2027 cle="faq">
       <Feuille />
-      <JsonLd graphe={jsonLdHub()} />
+      <JsonLd graphe={jsonLdHub(image)} />
 
       <section className="fq-hero fq-hero--brique" aria-labelledby="hero-heading">
         <div className="p27-in">
