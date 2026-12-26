@@ -37,9 +37,13 @@ export function lignesDesNiveaux(
 ): string[] {
   return niveaux.map(
     (n) =>
-      `à partir de ${n.seuil} ${n.seuil === 1 ? LIBELLE_PRODUIT[produit] : LIBELLE_PRODUIT_PLURIEL[produit]} : ${montantEnLettres(n.montantHtCents)} HT en tout`,
+      // Espaces insécables : le montant ne se coupe pas d'avec « € HT » sur un petit écran.
+      `à partir de ${n.seuil} ${n.seuil === 1 ? LIBELLE_PRODUIT[produit] : LIBELLE_PRODUIT_PLURIEL[produit]}\u00a0: ${montantEnLettres(n.montantHtCents).replace(/ /g, "\u00a0")}\u00a0HT en tout`,
   );
 }
+
+/** Le « ; » entre deux niveaux ne commence jamais une ligne. */
+export const SEPARATEUR_NIVEAUX = "\u00a0; ";
 
 export function phrasesDeLEncart(
   c: Parameters<typeof phrasesDOrigine>[0] & {
@@ -62,7 +66,7 @@ export function phrasesDeLEncart(
   const fin = `Elle est versée si toutes les conditions du règlement sont remplies. Lisez-le : lui seul fait foi.${nonCumul}`;
   if (c.niveaux && c.niveaux.length > 1) {
     return {
-      principale: `Une prime à ${nombreEnLettres(c.niveaux.length)} niveaux est proposée pour les ${LIBELLE_PRODUIT_PLURIEL[c.produit]} facturées ${periode} et payées en entier${paiement}, à des entreprises qui vous sont attribuées selon votre contrat : ${lignesDesNiveaux(c.produit, c.niveaux).join(" ; ")}. Les niveaux ne s'additionnent pas. ${fin}`,
+      principale: `Une prime à ${nombreEnLettres(c.niveaux.length)} niveaux est proposée pour les ${LIBELLE_PRODUIT_PLURIEL[c.produit]} facturées ${periode} et payées en entier${paiement}, à des entreprises qui vous sont attribuées selon votre contrat : ${lignesDesNiveaux(c.produit, c.niveaux).join(SEPARATEUR_NIVEAUX)}. Les niveaux ne s'additionnent pas. ${fin}`,
       rassurance: phrasesDOrigine(c).rassurance,
     };
   }

@@ -24,10 +24,9 @@ import {
 import { phrasesDeLEncart, reglementDitNonCumul } from "./challenge-encart";
 import { formulesInterdites } from "./challenge-textes-interdits";
 import { dejaEnvoye } from "./commissions";
-import { lirePaliers } from "./challenge-paliers";
+import { lireNiveauxMontres } from "./challenge-niveaux";
 import { envoyer } from "./envois";
 import { challengesAnnonceActifs } from "./interrupteur-challenges-annonce";
-import { challengesPaliersActifs } from "./interrupteur-challenges-paliers";
 import { urlDossier } from "./jeton";
 import { idsRetires } from "./retrait";
 
@@ -60,6 +59,7 @@ export interface ChallengeAAnnoncer {
   reglement?: string;
   annonceDecideeAt: Date | null;
   version?: number | null;
+  niveau?: string | null;
 }
 
 interface Destinataire {
@@ -69,12 +69,14 @@ interface Destinataire {
   versionLien: number;
 }
 
-async function regleDe(c: ChallengeAAnnoncer): Promise<{ principale: string; rassurance: string }> {
-  const niveaux = challengesPaliersActifs()
-    ? (await lirePaliers([{ id: c.id, version: c.version ?? null }])).get(c.id)
-    : null;
+/** `null` : niveaux illisibles ou règle propre à chacun, l'annonce est retenue. */
+async function regleDe(
+  c: ChallengeAAnnoncer,
+): Promise<{ principale: string; rassurance: string } | null> {
+  const niveaux = await lireNiveauxMontres(c);
+  if (niveaux === "a_taire") return null;
   return phrasesDeLEncart({
-    ...(niveaux && niveaux.length > 1 ? { niveaux } : {}),
+    ...(niveaux ? { niveaux } : {}),
     produit: c.produit as ProduitChallenge,
     seuil: c.seuil,
     primeHtCents: c.primeHtCents,
@@ -300,6 +302,19 @@ export async function etapeAnnonceChallenge(maintenant: Date): Promise<void> {
       continue;
     }
     const regle = await regleDe(c);
+    if (!regle) {
+      await alerteInterne({
+        jobId: `challenge-annonce-niveaux-${c.id}-${aujourdhui}`,
+        code: "challenge_annonce_niveaux",
+        titre: "Annonce d'un challenge retenue : niveaux",
+        message:
+          "Les niveaux de ce challenge sont absents ou incohérents, ou sa période est propre à chacun. Aucun e-mail n'est parti pour ce challenge.",
+        cibleType: "ChallengeApporteur",
+        cibleId: c.id,
+        maintenant,
+      });
+      continue;
+    }
     if (
       [c.titre, regle.principale, regle.rassurance].some((t) => formulesInterdites(t).length > 0)
     ) {

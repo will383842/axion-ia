@@ -21,7 +21,7 @@ import {
   type Affiche,
   type CarteAffiche,
 } from "./challenge-affiche-cartes";
-import { lignesDesNiveaux } from "./challenge-encart";
+import { lignesDesNiveaux, SEPARATEUR_NIVEAUX } from "./challenge-encart";
 import {
   LIBELLE_PRODUIT,
   LIBELLE_PRODUIT_PLURIEL,
@@ -198,7 +198,10 @@ export function modeleAffiche(regle: RegleAffiche): ModeleAffiche {
   const produit = c.seuil === 1 ? LIBELLE_PRODUIT[c.produit] : LIBELLE_PRODUIT_PLURIEL[c.produit];
   const dernier = virement
     ? texteVirement(c, virement.params)
-    : { quand: "Après l'autofacture", texte: "La prime est versée par virement." };
+    : {
+        quand: niveaux ? "Après la facture" : "Après l'autofacture",
+        texte: "La prime est versée par virement.",
+      };
   return {
     entete: { surtitre: "Apporteurs d'affaires", maison: MARQUE },
     hero: {
@@ -209,14 +212,16 @@ export function modeleAffiche(regle: RegleAffiche): ModeleAffiche {
         avant: niveaux ? "en tout, pour au moins" : "pour au moins",
         pastille: `${c.seuil} ${produit}`,
         apres: `${c.seuil === 1 ? "facturée" : "facturées"} ${quandFacturees(c.debutLe, c.finLe)} à des entreprises qui vous sont attribuées.${
-          niveaux ? ` Les niveaux : ${lignesDesNiveaux(c.produit, niveaux).join(" ; ")}.` : ""
+          niveaux
+            ? ` Les niveaux : ${lignesDesNiveaux(c.produit, niveaux).join(SEPARATEUR_NIVEAUX)}.`
+            : ""
         }`,
       },
     },
     seuil: {
       nombre: c.seuil,
       dessiner: c.seuil >= 1 && c.seuil <= SEUIL_DESSINABLE_MAX,
-      note: `Les ${LIBELLE_PRODUIT_PLURIEL[c.produit]} facturées à vos entreprises. C'est la date de la facture qui compte.`,
+      note: `${niveaux ? `La prime commence à ${niveaux[0]!.seuil} ${niveaux[0]!.seuil === 1 ? LIBELLE_PRODUIT[c.produit] : LIBELLE_PRODUIT_PLURIEL[c.produit]}. ` : ""}Les ${LIBELLE_PRODUIT_PLURIEL[c.produit]} facturées à vos entreprises. C'est la date de la facture qui compte.`,
     },
     etapes: [
       {
@@ -231,7 +236,14 @@ export function modeleAffiche(regle: RegleAffiche): ModeleAffiche {
           : "Puis",
         texte: PHRASES_TOUJOURS_VRAIES["payees-en-entier"],
       },
-      { numero: 3, quand: "Ensuite", texte: PHRASES_TOUJOURS_VRAIES.verification },
+      {
+        numero: 3,
+        quand: "Ensuite",
+        // Sans l'avenant, c'est l'apporteur qui envoie sa facture : le règlement le dit.
+        texte: niveaux
+          ? "Axion-IA.com vérifie. La facture est faite comme le dit le règlement."
+          : PHRASES_TOUJOURS_VRAIES.verification,
+      },
       { numero: 4, ...dernier },
     ],
     cartes,

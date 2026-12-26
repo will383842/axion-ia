@@ -18,6 +18,7 @@ export function vueDeChallenge(c: ChallengeConsole): VueEncartChallenge {
     nonCumulAuReglement: reglementDitNonCumul(c.reglement),
     affiche: c.affiche ?? null,
     ...(c.niveaux ? { niveaux: c.niveaux } : {}),
+    ...(c.aTaire ? { aTaire: true } : {}),
     ...(challengesPaliersActifs() && lireConditionDePrix(c.reglement).etat !== "aucune"
       ? { prixMinimum: true }
       : {}),

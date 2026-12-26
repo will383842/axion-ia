@@ -13,9 +13,9 @@ import { verifierAjoutCartes } from "./challenge-affiche-ajout";
 import { afficheDepuisBase, validerAffiche, type Affiche } from "./challenge-affiche-cartes";
 import { reglementDitNonCumul } from "./challenge-encart";
 import { MESSAGES_ERREUR, type CodeErreur } from "./challenge-messages";
-import { lirePaliers } from "./challenge-paliers";
-import { prixMinimumJourneeCents } from "./challenge-reglages-defaut";
+import { colonnesNiveaux, lireNiveauxMontres, type NiveauMontre } from "./challenge-niveaux";
 import { lirePaliers, niveauDe } from "./challenge-paliers";
+import { prixMinimumJourneeCents } from "./challenge-reglages-defaut";
 import { challengesEspaceActifs } from "./interrupteur-challenges-espace";
 import { challengesPaliersActifs } from "./interrupteur-challenges-paliers";
 
@@ -65,15 +65,12 @@ export interface VueEncartChallenge {
   // Les trois champs suivants n'existent que réglage des niveaux allumé, et seulement s'il y a lieu.
   /** Au moins deux niveaux, du plus bas au plus haut ; chaque montant est un total. */
   niveaux?: readonly NiveauMontre[];
+  /** Aperçu de la console seulement : les apporteurs ne voient pas ce challenge. */
+  aTaire?: true;
   /** Le règlement pose un prix minimum par Journée. */
   prixMinimum?: boolean;
   /** Les autres challenges en cours en même temps que celui-ci. */
   autres?: readonly VueEncartChallenge[];
-}
-
-export interface NiveauMontre {
-  seuil: number;
-  montantHtCents: number;
 }
 
 /** Ce que la page du règlement reçoit : le texte publié. */
@@ -105,19 +102,8 @@ const selectEncart = () => ({
   reglement: true,
   debutLe: true,
   finLe: true,
-  ...(challengesPaliersActifs() ? { version: true } : {}),
+  ...colonnesNiveaux(),
 });
-
-/** Les niveaux à montrer : réglage allumé et au moins deux niveaux lisibles, sinon rien. */
-async function niveauxDe(c: {
-  id: string;
-  version?: number | null;
-}): Promise<readonly NiveauMontre[] | undefined> {
-  if (!challengesPaliersActifs()) return undefined;
-  const paliers = (await lirePaliers([{ id: c.id, version: c.version ?? null }])).get(c.id);
-  if (!paliers || paliers.length < 2) return undefined;
-  return paliers.map((p) => ({ seuil: p.seuil, montantHtCents: p.montantHtCents }));
-}
 
 type LigneEncart = {
   id: string;
@@ -131,10 +117,13 @@ type LigneEncart = {
   debutLe: Date;
   finLe: Date;
   version?: number | null;
+  niveau?: string | null;
 };
 
-async function versEncart(c: LigneEncart): Promise<VueEncartChallenge> {
-  const niveaux = await niveauxDe(c);
+/** `null` : rien n'est montré (niveaux illisibles ou règle propre à chacun) ; le règlement reste lisible. */
+async function versEncart(c: LigneEncart): Promise<VueEncartChallenge | null> {
+  const niveaux = await lireNiveauxMontres(c);
+  if (niveaux === "a_taire") return null;
   return {
     id: c.id,
     titre: c.titre,
@@ -176,7 +165,8 @@ export async function lireEncartChallenge(aujourdhui: string): Promise<VueEncart
     orderBy: [{ debutLe: "desc" }, { finLe: "asc" }, { id: "asc" }],
     select: selectEncart(),
   });
-  const [premier, ...autres] = await Promise.all(lignes.map(versEncart));
+  const vues = await Promise.all(lignes.map(versEncart));
+  const [premier, ...autres] = vues.filter((v) => v !== null);
   if (!premier) return null;
   return autres.length ? { ...premier, autres } : premier;
 }
@@ -332,7 +322,7 @@ export async function lireAfficheChallenge(
       reglement: true,
       debutLe: true,
       finLe: true,
-      ...(challengesPaliersActifs() ? { version: true } : {}),
+      ...colonnesNiveaux(),
       statut: true,
       publieAt: true,
       archiveAt: true,
@@ -391,6 +381,8 @@ export interface ChallengeConsole extends SaisieChallenge {
   version: string;
   /** Niveaux enregistrés, réglage allumé ; absent = un seul seuil. */
   niveaux?: readonly NiveauMontre[];
+  /** Niveaux illisibles ou règle propre à chacun : les apporteurs ne voient pas ce challenge. */
+  aTaire?: true;
   /** Jour de Paris de l'archivage ; null si non archivé. */
   archiveLe?: string | null;
   /** Décision d'annonce par e-mail : vide = jamais d'annonce (voir `etat-annonce-console.ts`). */
@@ -458,8 +450,11 @@ export async function listerChallenges(): Promise<ChallengeConsole[]> {
 export async function lireChallenge(id: string): Promise<ChallengeConsole | null> {
   const c = await prisma.challengeApporteur.findUnique({ where: { id } });
   if (!c) return null;
-  const niveaux = await niveauxDe(c as { id: string; version?: number | null });
-  return { ...versConsole(c), ...(niveaux ? { niveaux } : {}) };
+  const niveaux = await lireNiveauxMontres(c);
+  return {
+    ...versConsole(c),
+    ...(niveaux === "a_taire" ? { aTaire: true } : niveaux ? { niveaux } : {}),
+  };
 }
 
 const donnees = (s: SaisieChallenge) => ({

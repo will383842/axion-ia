@@ -6,6 +6,14 @@ import type { VueEncartChallenge } from "@/features/apporteurs-reseau/challenge-
  * Sert à l'écran de publication : l'administrateur relit ce que verront les apporteurs.
  */
 export function EncartApercu({ vue }: { vue: VueEncartChallenge }) {
+  if (vue.aTaire)
+    return (
+      <p role="alert" className="admin-alert admin-alert-error">
+        Les apporteurs ne voient pas ce challenge dans leur espace : ses niveaux sont absents ou
+        incohérents, ou sa période est propre à chacun. L&apos;affiche ci-dessus n&apos;est pas
+        valable.
+      </p>
+    );
   const p = phrasesDeLEncart(vue);
   return (
     <div role="group" className="rounded-lg border p-4" aria-label="Aperçu de l'encart de l'espace">

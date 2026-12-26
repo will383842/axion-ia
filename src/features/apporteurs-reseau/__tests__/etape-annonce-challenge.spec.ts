@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 type Ligne = Record<string, unknown>;
 const h = vi.hoisted(() => ({
   challenges: [] as Ligne[],
+  paliers: [] as Ligne[],
   apporteurs: [] as Ligne[],
   registre: [] as Ligne[],
   lignes: [] as Ligne[],
@@ -49,6 +50,10 @@ vi.mock("@/lib/prisma", () => ({
       },
     },
     apporteurControleRegistre: { findMany: async () => h.registre },
+    challengePalier: {
+      findMany: async () => h.paliers,
+      count: async () => h.paliers.length,
+    },
     challengeAnnonce: {
       findMany: async (a: { where: { challengeId: string } }) =>
         h.lignes.filter((l) => l["challengeId"] === a.where.challengeId),
@@ -136,6 +141,39 @@ beforeEach(() => {
 });
 afterEach(() => {
   delete process.env.APPORTEUR_CHALLENGES_ANNONCE_ENABLED;
+});
+
+describe("niveaux dans l'e-mail (réglage allumé)", () => {
+  const palier = (rang: number, seuilJournees: number, montantHtCents: number) => ({
+    challengeId: C,
+    versionReglement: 1,
+    rang,
+    seuilJournees,
+    montantHtCents,
+  });
+  beforeEach(() => {
+    vi.stubEnv("APPORTEUR_CHALLENGES_PALIERS_ENABLED", "true");
+    challenge({ version: 1, niveau: "mensuel", seuil: 3, primeHtCents: 11_100 });
+    h.apporteurs.push(apporteur(1));
+  });
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    h.paliers = [];
+  });
+  it("tous les niveaux sont dits, « en tout »", async () => {
+    h.paliers = [palier(1, 3, 11_100), palier(2, 7, 44_400)];
+    await etapeAnnonceChallenge(JOUR_J);
+    expect(h.envois).toHaveLength(1);
+    const charge = JSON.stringify(h.envois[0]).replace(/\u00a0/g, " ");
+    expect(charge).toContain("111 € HT en tout");
+    expect(charge).toContain("444 € HT en tout");
+  });
+  it("niveaux illisibles : aucun e-mail, une alerte", async () => {
+    h.paliers = [palier(1, 3, 11_100), palier(3, 7, 44_400)];
+    await etapeAnnonceChallenge(JOUR_J);
+    expect(h.envois).toEqual([]);
+    expect(h.alertes.map((a) => a["code"])).toEqual(["challenge_annonce_niveaux"]);
+  });
 });
 
 describe("clause de non-cumul dans l'e-mail", () => {

@@ -3,10 +3,19 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 type Ligne = Record<string, unknown> & { statut: string; debutLe: Date; finLe: Date };
-const base = vi.hoisted(() => ({ lignes: [] as unknown[], panne: false, appels: 0 }));
+const base = vi.hoisted(() => ({
+  lignes: [] as unknown[],
+  paliers: [] as unknown[],
+  panne: false,
+  appels: 0,
+}));
 
 vi.mock("@/lib/prisma", () => ({
   prisma: {
+    challengePalier: {
+      findMany: async () => base.paliers,
+      count: async () => base.paliers.length,
+    },
     challengeApporteur: {
       findMany: async (a: {
         where: { statut: string; debutLe: { lte: Date }; finLe: { gte: Date } };
@@ -51,6 +60,37 @@ beforeEach(() => {
   base.appels = 0;
 });
 afterEach(() => vi.unstubAllEnvs());
+
+describe("plusieurs niveaux (réglage allumé)", () => {
+  const palier = (rang: number, seuilJournees: number, montantHtCents: number) => ({
+    challengeId: "c1",
+    versionReglement: 1,
+    rang,
+    seuilJournees,
+    montantHtCents,
+  });
+  const mars = () => [ligne("Mars", "2027-03-01", "2027-03-31", { id: "c1", version: 1 })];
+  const lire = () => lireChallengesPublics(new Date("2027-03-10T12:00:00Z"));
+  beforeEach(() => {
+    vi.stubEnv("APPORTEUR_CHALLENGES_PALIERS_ENABLED", "true");
+    base.lignes = mars();
+    base.paliers = [palier(1, 3, 12_300), palier(2, 8, 45_600)];
+  });
+  it("tous rendus, avec la condition « total »", async () => {
+    const [c] = await lire();
+    expect(c!.paliers).toEqual([
+      { seuil: 3, montantHtCents: 12_300 },
+      { seuil: 8, montantHtCents: 45_600 },
+    ]);
+    expect(c!.conditions.join(" ")).toContain("Chaque montant est un total");
+  });
+  it("illisibles : challenge non rendu ; réglage éteint : un seul palier", async () => {
+    base.paliers = [palier(1, 3, 12_300), palier(3, 8, 45_600)];
+    expect(await lire()).toEqual([]);
+    vi.stubEnv("APPORTEUR_CHALLENGES_PALIERS_ENABLED", "");
+    expect((await lire())[0]!.paliers).toEqual([{ seuil: 3, montantHtCents: 12_300 }]);
+  });
+});
 
 describe("lireChallengesPublics", () => {
   it("rend la règle publiée en un palier, avec ses conditions", async () => {
