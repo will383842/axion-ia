@@ -166,6 +166,13 @@ describe("allumage : espace V10, pilotes, console V10, changement d'adresse", ()
   const valider = (cle: string, valeur: string, cible: string) =>
     jouer(script(poser, "Valider la valeur"), { valeur }, { CLE: cle, CIBLE: cible });
 
+  it("publication programmée : sur le site ET le worker, jamais d'un seul côté", () => {
+    const cle = "APPORTEUR_CHALLENGES_PUBLICATION_PROGRAMMEE_ENABLED";
+    for (const cible of ["site", "worker"]) expect(valider(cle, "true", cible).code).toBe(1);
+    expect(valider(cle, "true", "les-deux").code).toBe(0);
+    expect(valider(cle, "oui", "les-deux").code).toBe(1);
+  });
+
   it.each([
     "APPORTEUR_ESPACE_V10_ENABLED",
     "APPORTEUR_CONSOLE_V10_ENABLED",

@@ -17,10 +17,13 @@ import { publierChallenge } from "./challenge-donnees";
 import { rafraichirPagePubliqueChallenges } from "./challenge-public-rafraichir";
 import { afficheDepuisBase } from "./challenge-affiche-cartes";
 import { MESSAGES_ERREUR } from "./challenge-messages";
+import { niveauDe, NIVEAUX_PUBLIABLES } from "./challenge-paliers";
+import { prixMinimumJourneeCents } from "./challenge-reglages-defaut";
 import {
   empreinteChallenge,
   jourParisDe,
   jourValide,
+  lireConditionDePrix,
   type CritereChallenge,
   type ProduitChallenge,
 } from "./challenge-regles";
@@ -154,6 +157,11 @@ export async function programmerPublication(
   const c = await prisma.challengeApporteur.findUnique({ where: { id: d.id } });
   if (!c || c.statut !== "brouillon") return non(MESSAGES_ERREUR.pas_publiable);
   if (c.majAt.toISOString() !== d.version) return non(MESSAGES_ERREUR.modifie);
+  // Ce que la publication refusera le jour dit se dit MAINTENANT : un accord ne se demande pas pour rien.
+  if (!NIVEAUX_PUBLIABLES.has(niveauDe(c))) return non(MESSAGES_ERREUR.niveau_pas_pret);
+  const prix = lireConditionDePrix(c.reglement);
+  if (prix.etat === "minimum" && prixMinimumJourneeCents() !== prix.cents)
+    return non(MESSAGES_ERREUR.prix_minimum_non_regle);
   if (c.paiementJusquAu === null) return non(MESSAGES_ERREUR.sans_date_limite);
   if (d.jour > enJour(c.finLe)) return non(MESSAGES_ERREUR.termine);
   if (d.jour > enJour(c.debutLe) && !d.confirmeDejaCommence)
@@ -313,11 +321,11 @@ async function publierAvecReprise(
   }
 }
 
-/** Déjà publié (autre passage, ou console) : dire « rien n'est publié » serait faux. */
-async function dejaPublie(id: string): Promise<boolean> {
+/** Déjà publié, ou programmation annulée au même instant : il n'y a rien à signaler. */
+async function plusRienADire(id: string): Promise<boolean> {
   try {
     const c = await prisma.challengeApporteur.findUnique({ where: { id } });
-    return c?.statut === "publie";
+    return c?.statut === "publie" || c?.publicationProgrammeeLe === null;
   } catch {
     return false;
   }
@@ -369,7 +377,7 @@ export async function etapePublicationProgrammee(maintenant: Date): Promise<numb
         annoncer: false,
       });
       if (!r.ok) {
-        if (await dejaPublie(c.id)) continue;
+        if (await plusRienADire(c.id)) continue;
         await alerter(c.id, jour, r.message, maintenant);
         continue;
       }
@@ -385,7 +393,7 @@ export async function etapePublicationProgrammee(maintenant: Date): Promise<numb
       });
     } catch (err) {
       console.error("[challenge] publication programmée en échec :", nomErreurNeutre(err));
-      if (await dejaPublie(c.id)) continue;
+      if (await plusRienADire(c.id)) continue;
       await alerter(c.id, jour, "La publication a échoué.", maintenant);
     }
   }

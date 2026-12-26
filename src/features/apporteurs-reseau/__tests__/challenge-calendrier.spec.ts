@@ -216,6 +216,18 @@ describe("import (R03)", () => {
       (f) => (f.reglement = f.reglement.replace("prix net facturé", "tarif")),
     ],
     ["le prix absent de la fiche", (f) => delete f.champs_import["prixNetMinimumCents"]],
+    [
+      "un paiement avant le dernier jour",
+      (f) => {
+        f.champs_import["paiementJusquAu"] = "2027-03-20";
+        f.reglement = reglementDe("2027-03-01", "2027-03-31", "2027-03-20");
+      },
+    ],
+    [
+      "un second prix, que le calcul ne lit pas",
+      (f) => (f.reglement += "\nLa remise ne va pas au-dessous de 12 €."),
+    ],
+    ["une présentation, pas encore comptée", (f) => (f.champs_import["niveau"] = "cooptation")],
     ["une autre attente", (f) => (f.champs_import["carenceJours"] = 10)],
     ["aucune attente", (f) => delete f.champs_import["carenceJours"]],
     [
@@ -258,7 +270,8 @@ describe("import (R03)", () => {
         paiementJusquAu: "2028-06-13",
       },
     );
-    f.reglement +=
+    f.reglement =
+      reglementDe("2027-03-01", "2028-04-29", "2028-06-13") +
       "\nPendant vos 90 premiers jours. Contrat signé par les deux parties au plus tard le 31 décembre 2027. Départ, ou du 1er mars 2027 si votre contrat est plus ancien.";
     expect(etats(await simulerImportCalendrier(fichier(f)))).toEqual({ D: "a_creer" });
     f.champs_import["dureeIndividuelleJours"] = 120;
@@ -306,7 +319,9 @@ describe("import (R03)", () => {
     const f = MARS();
     f.reglement += "prix net ".repeat(100_000);
     const g = fiche("B", "2027-04-01", "2027-04-30");
-    g.reglement += "prix net ".repeat(1_900);
+    // Sous la longueur permise : c'est la LECTURE du prix qui doit rester rapide, pas le refus de longueur.
+    g.reglement += "prix net ".repeat(Math.floor((19_900 - g.reglement.length) / 9));
+    expect(g.reglement.length).toBeGreaterThan(19_000);
     const debut = performance.now();
     await simulerImportCalendrier(fichier(f, g));
     expect(performance.now() - debut).toBeLessThan(1_000);
@@ -396,6 +411,7 @@ describe("publication programmée (R06)", () => {
   const allumer = () => {
     vi.stubEnv("APPORTEUR_CHALLENGES_PUBLICATION_PROGRAMMEE_ENABLED", "true");
     vi.stubEnv("APPORTEUR_CHALLENGES_PALIERS_ENABLED", "true");
+    vi.stubEnv("APPORTEUR_CHALLENGES_PRIX_MINIMUM_CENTS", String(PRIX));
   };
   const brouillon = async () => {
     await importerCalendrier(fichier(MARS()), "admin");
@@ -464,7 +480,10 @@ describe("publication programmée (R06)", () => {
       carenceJours: 0,
       dureeIndividuelleJours: 10,
       departAuPlusTotLe: new Date("2027-03-20"),
+      entrantsDepuis: new Date("2027-03-02"),
       entrantsJusquAu: new Date("2027-03-02"),
+      fenetreMois: 6,
+      typeLigne: "presentes",
       plafondBeneficiaires: 1,
       produitsEligibles: ["autre"],
     }).map(
@@ -477,6 +496,10 @@ describe("publication programmée (R06)", () => {
     [
       "la récompense d'un niveau",
       () => Object.assign(etat.base.tables.paliers[1]!, { typeRecompense: "voyage" }),
+    ],
+    [
+      "le nom d'une récompense",
+      () => Object.assign(etat.base.tables.paliers[1]!, { libelleRecompense: "autre" }),
     ],
   ])("si %s change après l'accord, rien n'est publié", async (_nom, casser) => {
     allumer();
@@ -572,6 +595,52 @@ describe("publication programmée (R06)", () => {
     });
     expect(await etapePublicationProgrammee(LE_JOUR)).toBe(0);
     expect(alerte).not.toHaveBeenCalled();
+  });
+
+  it("publié par un autre passage, puis panne : pas d'alerte non plus", async () => {
+    allumer();
+    const c = await brouillon();
+    await programmerPublication(await demande(c));
+    publier.mockImplementation(async () => {
+      Object.assign(c, { statut: "publie" });
+      throw new Error("panne");
+    });
+    expect(await etapePublicationProgrammee(LE_JOUR)).toBe(0);
+    expect(alerte).not.toHaveBeenCalled();
+  });
+
+  it("annulé au même instant : rien n'est publié, aucune alerte", async () => {
+    allumer();
+    const c = await brouillon();
+    await programmerPublication(await demande(c));
+    publier.mockImplementation(async () => {
+      Object.assign(c, { publicationProgrammeeLe: null });
+      return { ok: false, code: "modifie", message: "Non." };
+    });
+    expect(await etapePublicationProgrammee(LE_JOUR)).toBe(0);
+    expect(alerte).not.toHaveBeenCalled();
+  });
+
+  it.each(["annuel", "demarrage", "cooptation"])(
+    "🔴 %s : ne se programme pas, la publication le refuserait",
+    async (niveau) => {
+      allumer();
+      const c = await brouillon();
+      Object.assign(c, { niveau });
+      const r = await programmerPublication(await demande(c));
+      expect(r).toMatchObject({
+        ok: false,
+        message: expect.stringContaining("ne peut pas encore"),
+      });
+      expect(c["publicationProgrammeeLe"]).toBeNull();
+    },
+  );
+
+  it("prix minimum absent du serveur : ne se programme pas", async () => {
+    allumer();
+    const c = await brouillon();
+    vi.stubEnv("APPORTEUR_CHALLENGES_PRIX_MINIMUM_CENTS", "");
+    expect((await programmerPublication(await demande(c))).ok).toBe(false);
   });
 
   it("le passage quotidien la lance, avant l'annonce", () => {

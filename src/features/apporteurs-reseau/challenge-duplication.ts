@@ -66,7 +66,7 @@ function titreDecale(titre: string, avant: string, apres: string): string {
     .slice(0, 120);
 }
 
-/** Tous les challenges, brouillons mis à l'écart compris, avec leurs niveaux en cours. */
+/** Tous les challenges, sauf les brouillons mis à l'écart, avec leurs niveaux en cours. */
 async function lireSources() {
   const challenges = await prisma.challengeApporteur.findMany({
     orderBy: [{ debutLe: "asc" }, { creeAt: "asc" }],
