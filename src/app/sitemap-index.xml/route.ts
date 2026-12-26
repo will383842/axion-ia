@@ -430,7 +430,7 @@ export async function GET(req?: Request): Promise<Response> {
     }
   }
 
-  // Fiches de l'équipe indexables (même filtre que le plan des pages) ; lecture tolérante aux stubs et aux pannes.
+  // Fiches de l'équipe indexables (même filtre que `equipe.xml`) ; lecture tolérante aux stubs et aux pannes.
   let fichesEquipe: Array<{ updatedAt: Date; avecPhoto: boolean }> = [];
   try {
     fichesEquipe = membresIndexablesEquipe(await listPublishedMembers()).map((m) => ({

@@ -1,5 +1,5 @@
-// Plan du site des fiches de l'équipe : une adresse par fiche publiée et indexable (même filtre que le
-// plan des pages et celui des images : `membresIndexablesEquipe`), avec le vrai `lastmod` (dernière
+// Plan du site des fiches de l'équipe : une adresse par fiche publiée et indexable (seul plan qui les
+// liste ; même filtre que celui des images : `membresIndexablesEquipe`), avec le vrai `lastmod` (dernière
 // modification de la fiche). Williams (statique) y figure toujours, même sans base, avec la date de révision de ses textes ; une fiche sans date réelle n'a pas de `lastmod`.
 // `force-dynamic` : la base est lue à chaque appel, jamais figée sur le build stub.
 
