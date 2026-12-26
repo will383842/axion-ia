@@ -356,6 +356,7 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
   const apporteursV10 = entrees && {
     ...entrees,
     rubriqueOuverte: peutOuvrirRubriqueApporteurs(roleSession),
+    trameOuverte: peutVoirLesAppels(roleSession),
   };
   const nav: NavItem[] = buildNav(
     adminPrefix,
@@ -440,7 +441,10 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
       compterQualiopiNav().catch(() => COMPTEURS_VIDES),
       getStaleJobPostingsCount().catch(() => 0),
       peutVoirLesAppels(roleSession) ? getRendezVousAFaireCount().catch(() => 0) : 0,
-      compterApporteursNav().catch(() => APPORTEURS_NAV_VIDES),
+      // Lot 6-D : rien n'est lu ni envoyé pour un rôle à qui la rubrique est fermée.
+      apporteursV10?.rubriqueOuverte === false
+        ? APPORTEURS_NAV_VIDES
+        : compterApporteursNav().catch(() => APPORTEURS_NAV_VIDES),
       formateursFreelance
         ? compterFormateursNav({
             dossiers: dossiersEtContrats,
@@ -463,9 +467,7 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
     qualiopiCounts = qualiopiNavCounts;
     staleJobOffersCount = staleJobsCount;
     rendezVousAFaireCount = rdvAFaireCount;
-    // Lot 6-D : aucun nombre de la rubrique n'est envoyé à un rôle qui ne l'ouvre pas.
-    apporteursCounts =
-      apporteursV10?.rubriqueOuverte === false ? APPORTEURS_NAV_VIDES : apporteursNavCounts;
+    apporteursCounts = apporteursNavCounts;
     formateursCounts = formateursNavCounts;
     avisCounts = avisNavCounts;
     collaborateursAValider = collaborateursNavAValider;

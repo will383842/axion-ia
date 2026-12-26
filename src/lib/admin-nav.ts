@@ -561,6 +561,8 @@ export interface EntreesApporteursNav {
    * garde alors que « Pilotage » et « Challenges et primes », sous leurs interrupteurs. Absent = tout.
    */
   readonly rubriqueOuverte?: boolean;
+  /** `false` : la trame d'échange est introuvable pour ce rôle, sa ligne sort de ⌘K. Absent = montrée. */
+  readonly trameOuverte?: boolean;
 }
 
 /**
@@ -624,6 +626,7 @@ function apporteursEnSeptEntrees(
   // Ce qui sort du rail : rattaché à l'entrée qui le contient (Relevés → Argent, le reste → Candidats).
   const rattaches = socle
     .filter((i) => i.group === "apporteurs" && !dansLeRail.has(i.href) && i.href !== H.challenges)
+    .filter((i) => o.trameOuverte !== false || i.href !== `${base}/imprimes/trame-apporteur`)
     .map((i) => ({ ...i, parent: i.href === H.releves ? H.argent : H.candidats }));
   return [...sans.slice(0, premier), ...nouveau, ...rattaches, ...sans.slice(premier)];
 }

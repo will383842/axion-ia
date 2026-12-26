@@ -58,7 +58,7 @@ import { FinancierSection } from "./pilotage/FinancierSection";
 import { PipelineSection } from "./pilotage/PipelineSection";
 import { libelleRole } from "./pilotage/format";
 import { ADMIN_ENTREE_GENERATEUR } from "@/lib/admin-nav";
-import { peutEcrire } from "@/server/auth/habilitations";
+import { peutEcrire, peutOuvrirRubriqueApporteurs } from "@/server/auth/habilitations";
 
 /**
  * Forme donnée à chaque famille d'action du journal.
@@ -236,7 +236,14 @@ export function DashboardV2({
       {/* 2 bis — Apporteurs en attente. Une TUILE, pas une alerte : au 19/09,
           15 personnes attendaient, la plus ancienne depuis 26 jours. Un seuil
           horaire aurait sonné en permanence dès le premier jour. */}
-      <ApporteursEnAttenteSection adminPrefix={adminPrefix} apporteurs={dashboard.apporteurs} />
+      <ApporteursEnAttenteSection
+        adminPrefix={adminPrefix}
+        apporteurs={
+          peutOuvrirRubriqueApporteurs(role)
+            ? dashboard.apporteurs
+            : { ...dashboard.apporteurs, dossiersAVerifier: 0 }
+        }
+      />
 
       {/* 2 ter — Lettre et guide (lot L3). Une tuile, pas une alerte. */}
       <GuideLettreSection adminPrefix={adminPrefix} tuile={guideLettre} />
