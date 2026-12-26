@@ -149,6 +149,9 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   // E-mail écrit à la main (lot 4) : une fiche d'essai n'écrit qu'aux adresses d'essai. La liste
   // blanche est une règle UNIQUE du domaine : la recopier la ferait diverger.
   "src/server/email-manuel/eligibilite.ts",
+  // Écrire à une nouvelle adresse (F8) : la fiche prospect passe par la porte unique de création
+  // d'un client (anti-doublon, verrou) ; la recopier la ferait diverger.
+  "src/server/email-manuel/adresse-libre.ts",
   // Le worker de ces e-mails relit la même liste d’essai juste avant de donner l’e-mail au fournisseur.
   "src/server/queue/workers/email-manuel-worker.ts",
   // « La session a changé » (L5d) : les tests du gabarit et de sa relecture au départ lisent le
