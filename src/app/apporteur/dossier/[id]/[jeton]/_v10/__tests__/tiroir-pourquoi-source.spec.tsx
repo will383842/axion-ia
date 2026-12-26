@@ -152,7 +152,13 @@ describe("la ligne au-dessus du tiroir", () => {
         c={c}
         entreprise={
           entreprise
-            ? { denomination: "ATELIER FICTIF", presenteeLe: new Date("2026-10-01T08:00:00Z") }
+            ? {
+                denomination: "ATELIER FICTIF",
+                presenteeLe: new Date("2026-10-01T08:00:00Z"),
+                etat: "a_l_etude" as const,
+                jusquAu: null,
+                valideeLe: null,
+              }
             : null
         }
         contexte={{ mode: "apporteur", id: ID, jeton: "j", base: "/b" }}

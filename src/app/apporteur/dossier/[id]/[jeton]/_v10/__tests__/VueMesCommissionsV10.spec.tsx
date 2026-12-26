@@ -272,6 +272,59 @@ describe("états", () => {
   });
 });
 
+describe("états rangés au bon endroit (lot 3-C)", () => {
+  const { etat, mot } = { etat: "annulee", mot: "Annulée" };
+  const base = JEU_MIXTE.entreprises[0]!;
+  const avec = (...etats: readonly string[]): EspaceCommissionsVue => ({
+    ...VIDE,
+    entreprises: etats.map((e, i) => ({
+      ...base,
+      cle: `e${i}`,
+      denomination: `ENTREPRISE ${i}`,
+      commissions: [{ ...base.commissions[0]!, cle: "c0", etat: e as never, montantCents: null }],
+    })),
+  });
+  const bloc = (h: string, id: string) =>
+    new RegExp(`<section[^>]*aria-labelledby="${id}"[\\s\\S]*?</section>`).exec(h)?.[0] ?? "";
+
+  it(`aucune ligne « ${mot} », retenue ou sans commission sous « À venir »`, () => {
+    const h = v10(avec(etat, "retenue", "sans_commission"));
+    expect(bloc(h, "a-venir")).toBe("");
+    const t = texte(bloc(h, "sans-versement"));
+    for (const m of ["Sans versement", "Annulée", "Retenue", "Sans commission"])
+      expect(t).toContain(m);
+    expect(t).not.toContain("En cours");
+  });
+
+  it("suspendue : aucune contestation n'est affirmée, pastille exacte", () => {
+    const t = texte(bloc(v10(avec("suspendue")), "a-venir"));
+    expect(t).toContain("Suspendue");
+    expect(t).toContain("Cette commission est suspendue : rien n'est versé pour le moment.");
+    expect(t).not.toMatch(/conteste/i);
+  });
+
+  it("chaque entreprise dit son état et sa date, avec ou sans commission", () => {
+    const vue = avec("due");
+    vue.entreprises[0] = {
+      ...vue.entreprises[0]!,
+      etat: "reservee",
+      jusquAu: new Date("2027-01-15T09:00:00Z"),
+      valideeLe: null,
+    };
+    vue.entreprises.push({ ...vue.entreprises[0]!, cle: "e9", commissions: [] });
+    const t = texte(v10(vue));
+    expect(t.match(/Réservée jusqu'au 15 janvier 2027/g)).toHaveLength(2);
+    expect(t).not.toMatch(/il vous reste|il reste/i);
+  });
+
+  it("clés de liste uniques d'une entreprise à l'autre", () => {
+    const erreurs = vi.spyOn(console, "error").mockImplementation(() => {});
+    v10(avec("due", "due"));
+    expect(erreurs.mock.calls.filter((a) => String(a[0]).includes("same key"))).toEqual([]);
+    erreurs.mockRestore();
+  });
+});
+
 describe("mise en page : cartes sur téléphone, grille au-dessus de 768 px", () => {
   it("les lignes sont des cartes (rounded-2xl) qui passent en colonnes à md", () => {
     const h = v10(JEU_MIXTE);

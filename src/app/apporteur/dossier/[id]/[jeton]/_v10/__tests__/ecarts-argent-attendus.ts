@@ -28,39 +28,13 @@ const e = (
 ): EcartAttendu => ({ cas, ecran, critere, ref, lot, depuis: "2026-12-26", quoi });
 
 export const ECARTS_ARGENT_ATTENDUS: readonly EcartAttendu[] = [
-  e("annulee", "nouveau", "rien-sous-a-venir", "A-03", "3-C", "Annulée rangée sous « À venir »."),
-  e("retenue", "nouveau", "rien-sous-a-venir", "A-03", "3-C", "Retenue rangée sous « À venir »."),
-  e(
-    "sans_commission",
-    "nouveau",
-    "rien-sous-a-venir",
-    "A-03",
-    "3-C",
-    "Sans commission rangée sous « À venir ».",
-  ),
-  e(
-    "litige",
-    "nouveau",
-    "aucun-delai-promis",
-    "A-04",
-    "3-D",
-    "« Pourquoi ce montant ? » annonce un délai sur une ligne contestée.",
-  ),
   e(
     "examen",
     "nouveau",
     "aucun-delai-promis",
     "A-04",
     "3-D",
-    "« Pourquoi ce montant ? » annonce une échéance sur une ligne en examen.",
-  ),
-  e(
-    "prime",
-    "nouveau",
-    "prime-dite-prime",
-    "A-05",
-    "3-D",
-    "Une prime est expliquée comme un parrainage prévu au contrat.",
+    "La phrase de vérification de la ligne en examen annonce « au plus tard le … ».",
   ),
   e(
     "prime_challenges_eteints",
@@ -88,30 +62,12 @@ export const ECARTS_ARGENT_ATTENDUS: readonly EcartAttendu[] = [
   ),
   e(
     "reprise_apres_versement",
-    "ancien",
-    "verse",
-    "A-10",
-    "3-F1",
-    "« Versé » ne déduit pas la reprise.",
-  ),
-  e(
-    "reprise_apres_versement",
-    "nouveau",
-    "verse",
-    "A-10",
-    "3-F1",
-    "« Versé » ne déduit pas la reprise.",
-  ),
-  e(
-    "reprise_apres_versement",
     "console",
     "verse",
     "A-10",
     "6-G",
     "« Versé (HT) » de la fiche ne déduit pas la reprise.",
   ),
-  e("avoir_verse", "ancien", "verse", "A-10", "3-F1", "« Versé » ne déduit pas la reprise."),
-  e("avoir_verse", "nouveau", "verse", "A-10", "3-F1", "« Versé » ne déduit pas la reprise."),
   e(
     "avoir_verse",
     "console",
