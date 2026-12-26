@@ -30,12 +30,15 @@ const FONDEMENTS: Record<keyof typeof PHRASES_TOUJOURS_VRAIES, () => void> = {
         x.endsWith(".ts"),
     );
     expect(modules.length).toBeGreaterThan(0);
-    // Seule exception : le passage quotidien lance l'annonce (une information, jamais une exigence).
-    // Ces trois lignes exactes sont retirées ; toute autre mention des challenges rougit encore.
+    // Exceptions : le passage quotidien lance l'annonce (une information, jamais une exigence) et la
+    // publication programmée (lot 5-D3 : un geste de l'équipe, rien d'un apporteur). Ces lignes exactes sont retirées ; toute autre mention des challenges rougit encore.
     const annonce = new Set([
       'import { etapeAnnonceChallenge } from "./etape-annonce-challenge";',
       '| "annonce-challenge"',
       '["annonce-challenge", () => etapeAnnonceChallenge(maintenant)],',
+      'import { etapePublicationProgrammee } from "./challenge-publication-programmee";',
+      // Rafraîchissement des pages publiques : aucune donnée d'apporteur, aucune exigence.
+      'import { rafraichirAuChangementDeJour } from "./challenge-public-rafraichir";',
     ]);
     for (const f of modules) {
       const code = lire(f)

@@ -348,6 +348,35 @@ describe("neutralisation (geste manuel du fondateur)", () => {
     expect(JSON.stringify(l).toLowerCase()).not.toContain("alice.fictive%40");
   });
 
+  it("l'origine de l'adresse (texte libre) est vidée, stagiaire et autre adresse compris ; ligne gardée", async () => {
+    const origineAdresse = "transmise par Alice Fictive";
+    const simple = email({ origineAdresse, premierContact: true });
+    const stagiaire = email({ origineAdresse, entiteType: "Trainee", entiteId: "s2" });
+    const tiers = email({
+      origineAdresse,
+      contactId: CONTACT_ALICE,
+      destinataireHash: h("assistante@exemple-fictif.fr"),
+    });
+    courriels.bruno["origineAdresse"] = "la carte de Bruno";
+    base.tables["emailManuel"]?.push(simple, stagiaire, tiers);
+    const avant = lignes().length;
+    await neutraliserEmailsManuelsPour(ALICE, { aussiRattachesAutreAdresse: true });
+    expect(lignes()).toHaveLength(avant);
+    for (const l of [simple, stagiaire, tiers]) {
+      expect(parObjetOuId(l["id"])["origineAdresse"]).toBeNull();
+    }
+    expect(parObjetOuId(simple["id"])["premierContact"]).toBe(true);
+    expect(parObjetOuId(courriels.bruno["id"])["origineAdresse"]).toBe("la carte de Bruno");
+  });
+
+  it("une ligne neutralisée avant cette règle est reprise une fois, puis plus jamais", async () => {
+    await neutraliserEmailsManuelsPour(ALICE);
+    parObjetOuId(courriels.alice1["id"])["origineAdresse"] = "transmise par Alice Fictive";
+    expect((await neutraliserEmailsManuelsPour(ALICE)).emailsNeutralises).toBe(1);
+    expect(parObjetOuId(courriels.alice1["id"])["origineAdresse"]).toBeNull();
+    expect((await neutraliserEmailsManuelsPour(ALICE)).emailsNeutralises).toBe(0);
+  });
+
   it("une autre personne n'est pas touchée (lignes et pièces)", async () => {
     const brunoAvant = structuredClone(parObjetOuId(courriels.bruno["id"]));
     const alice3Avant = structuredClone(parObjetOuId(courriels.alice3["id"]));

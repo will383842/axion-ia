@@ -20,6 +20,19 @@ const NOM_ANNONCE = '"apporteur-challenge-annonce"';
 const IMPORT_ETAPE = /^.*from "\.\/etape-annonce-challenge";?\s*$/gm;
 const ENTREE_ETAPE = /^.*\["annonce-challenge",.*$/gm;
 const NOM_ETAPE_DU_TYPE = /^\s*\| "annonce-challenge"\s*$/gm;
+/** Lot 5-D3 : la publication programmée, geste de l'équipe (rien d'un apporteur). */
+const IMPORT_PUBLICATION =
+  /^import \{ etapePublicationProgrammee \} from "\.\/challenge-publication-programmee";$/m;
+/** Lot 5-D3 : le CALENDRIER (la règle publiée, aucune donnée d'apporteur) s'exporte ; `rang` = niveau. */
+const PERMIS_CALENDRIER: Record<string, RegExp> = {
+  "challenge-import.ts": /"rang"|p\["rang"\]|\brang: i \+ 1\b/g,
+  "challenge-publication-programmee.ts": /\brang: (?:true|"asc")|\bp\.rang\b/g,
+  "challenge-duplication.ts": /\bexporterCalendrier\b|\brang: "asc"|\brang: i \+ 1\b/g,
+};
+// Page publique : le passage horaire rafraîchit les pages au changement de jour. Ces deux lignes
+// exactes ne lisent aucune donnée d'apporteur ; toute autre mention rougit encore.
+const RAFRAICHIR =
+  /^(import \{ rafraichirAuChangementDeJour \} from "\.\/challenge-public-rafraichir";| {2}await rafraichirAuChangementDeJour\(maintenant\);)$/gm;
 
 /** Tous les fichiers de `src/` (hors tests) qui contiennent `NOM_ANNONCE`. */
 function fichiersQuiNommentLAnnonce(dossier = SRC): string[] {
@@ -56,8 +69,10 @@ describe("challenges : invitation libre", () => {
         .split(NOM_ANNONCE)
         .join("")
         .replace(IMPORT_ETAPE, "")
+        .replace(IMPORT_PUBLICATION, "")
         .replace(ENTREE_ETAPE, "")
-        .replace(NOM_ETAPE_DU_TYPE, "");
+        .replace(NOM_ETAPE_DU_TYPE, "")
+        .replace(RAFRAICHIR, "");
       expect(lu, f).not.toMatch(/challenge/i);
     }
   });
@@ -77,6 +92,8 @@ describe("challenges : invitation libre", () => {
       "src/server/email/verdict-envoi.ts",
       // Droit de lecture du corps des e-mails : classe le gabarit, ne l'envoie pas.
       "src/server/email/droit-corps-email.ts",
+      // L6a : liste des gabarits réglables. L’annonce y figure parmi les EXCLUS ; ce fichier n’envoie rien.
+      "src/server/email/templates-reglables.ts",
       "src/features/apporteurs-reseau/envois.ts",
       "src/features/apporteurs-reseau/libelle-gabarit.ts",
       // L'unique émetteur, posé par la fiche A3 (pas encore présent : le gabarit est INERTE).
@@ -109,7 +126,8 @@ describe("challenges : invitation libre", () => {
         .replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, "")
         // Seule exception : la colonne `rang` numérote les NIVEAUX d'un challenge (1, 2, 3), jamais
         // une place d'apporteur. Cette ligne d'écriture exacte, et rien d'autre.
-        .replace(/^\s*rang: i \+ 1,$/m, "");
+        .replace(/^\s*rang: i \+ 1,$/m, "")
+        .replace(PERMIS_CALENDRIER[f] ?? /(?!)/g, "");
       // Le filtre de formules NOMME les classements qu'il interdit : seul « classement » y est permis.
       // `challenge-paliers.ts` lit la colonne `rang` : la marche d'UN challenge, jamais le rang d'une personne.
       const motif = f.endsWith("challenge-textes-interdits.ts")
