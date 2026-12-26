@@ -25,6 +25,17 @@ vi.mock("@/server/auth/garde-page", () => ({
   gardePage: async () => ({ autorise: true, role: h.role }),
 }));
 vi.mock("@/lib/prisma", () => ({ prisma: {} }));
+// Réglage serveur lu par la page : illisible sous jsdom, donc fourni ÉTEINT ; le reste d'`env` est le vrai.
+vi.mock("@/env", async (importOriginal) => {
+  const vrai = await importOriginal<typeof import("@/env")>();
+  return {
+    ...vrai,
+    env: new Proxy(vrai.env, {
+      get: (cible, cle) =>
+        cle === "EMAIL_MANUEL_ACTIF" ? undefined : (Reflect.get(cible, cle) as unknown),
+    }),
+  };
+});
 // Le mock RESPECTE ses arguments : la recherche `q` filtre vraiment, et l'archivage sépare vraiment.
 vi.mock("@/server/qualiopi/crm/clients", () => ({
   listClients: async (opts?: { recherche?: string }) => {
