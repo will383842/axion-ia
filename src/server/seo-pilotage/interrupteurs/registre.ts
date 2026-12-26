@@ -274,7 +274,7 @@ export const INTERRUPTEURS_SEO: ReadonlyArray<InterrupteurSeo> = [
   {
     nom: "KB_FACT_REDIRECTIONS_ESSAI",
     cible: "site",
-    libelle: "Essai de redirection de fiches retirées",
+    libelle: "Essai de redirection de deux fiches retirées",
   },
   {
     nom: "KB_FACT_FUSION_THEMES",

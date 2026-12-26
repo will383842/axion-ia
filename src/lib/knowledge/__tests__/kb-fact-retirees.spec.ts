@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
 
-import { ALL_KB_FACTS } from "../../../../prisma/seeds/content-gen/seed-kb-facts";
+import { KB_AUDITS } from "@/server/content-gen/kb/audits";
 import { KB_UN_A_UN } from "@/server/content-gen/kb/un-a-un";
 import {
   REDIRECTIONS_KB_FACT_ESSAI,
@@ -47,15 +47,12 @@ describe("cibleKbFactRetiree", () => {
     expect(cibleKbFactRetiree("constructor", ALLUME)).toBeNull();
   });
 
-  it("projection Gartner retirée → la fiche publique qui dit la même chose", () => {
-    expect(cibleKbFactRetiree("kb-fact-impl-013-fr", ALLUME)).toBe("kb-fact-roi-ia-003-fr");
-  });
-
   it("sources retirées, cibles conservées, thème témoin intact", () => {
-    const presentes = new Set(ALL_KB_FACTS.map((f) => `kb-fact-${f.id}-fr`));
+    const audits = new Set(KB_AUDITS.map((f) => `kb-fact-${f.id}-fr`));
     for (const [source, cible] of Object.entries(REDIRECTIONS_KB_FACT_ESSAI)) {
-      expect(presentes.has(source), source).toBe(false);
-      expect(presentes.has(cible), cible).toBe(true);
+      expect(source).toMatch(/^kb-fact-audit-/);
+      expect(audits.has(source)).toBe(false);
+      expect(audits.has(cible)).toBe(true);
     }
     // Témoin (un-à-un) : aucune entrée, ses fiches retirées restent en 404.
     expect(KB_UN_A_UN.length).toBeGreaterThan(0);

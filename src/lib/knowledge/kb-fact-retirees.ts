@@ -2,7 +2,8 @@
  * P-technique-4 — fiches `kb-fact` retirées : liens internes restants et redirections d'essai.
  *
  * Module pur (aucune base). Une fiche retirée reste en 404, sauf équivalent RÉEL (même
- * sujet, même intention). Le thème témoin `ua` (un-à-un) n'a volontairement aucune entrée : on compare les deux avant d'étendre.
+ * sujet, même intention) sur le thème d'essai `audit`. Le thème témoin `ua` (un-à-un) n'a
+ * volontairement aucune entrée : on compare les deux avant d'étendre.
  *
  * ÉTEINT par défaut : `KB_FACT_REDIRECTIONS_ESSAI=true` pour activer.
  */
@@ -13,8 +14,6 @@ export const REDIRECTIONS_KB_FACT_ESSAI: Readonly<Record<string, string>> = {
   "kb-fact-audit-022-fr": "kb-fact-audit-004-fr",
   // Audit de gouvernance des données : cartographie des jeux de données.
   "kb-fact-audit-015-fr": "kb-fact-audit-011-fr",
-  // Projection Gartner : 80 % des entreprises et IA générative à l'horizon 2026.
-  "kb-fact-impl-013-fr": "kb-fact-roi-ia-003-fr",
 };
 
 /** Cible de l'essai pour un slug retiré, ou `null` (drapeau éteint ou pas d'équivalent). */
