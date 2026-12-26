@@ -100,8 +100,8 @@ export function VueActiviteV10({
       serie: vue.mois.map((m) => m.declarees),
     },
     {
-      cle: "rendez-vous",
-      icone: "horloge",
+      cle: "validees",
+      icone: "cadenas",
       valeur: nombre(e.validees),
       libelle: T.rendezVous,
       definition: T.definitions.rendezVous,
@@ -231,7 +231,7 @@ export function VueActiviteV10({
       ) : (
         <>
           <ul
-            className="mt-6 grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 lg:grid-cols-4"
+            className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4"
             aria-label={T.chiffresCles}
           >
             {chiffres.map((c) => (

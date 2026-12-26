@@ -16,6 +16,12 @@ vi.mock("../../actions-deconnexion", () => ({
 
 import { INTERDITS_V10_TEXTES } from "./interdits";
 import { ID, JETON, vueActivite, vueAvant, vueVide } from "./jeux-activite";
+import {
+  assemblerStats,
+  type CommissionStat,
+  type PresentationStat,
+} from "@/features/apporteurs-reseau/stats-espace";
+
 import { VueStats } from "../../_vues/VueStats";
 import type { ContexteEspace } from "../../_vues/contexte";
 import { VueActiviteV10 } from "../VueActiviteV10";
@@ -85,7 +91,7 @@ describe("mêmes totaux que l'ancienne page", () => {
     const e = vue.entonnoir;
     for (const [libelle, valeur] of [
       ["Entreprises déclarées", e.declarees],
-      ["Rendez-vous tenus", e.validees],
+      ["Entreprises validées", e.validees],
       ["Entreprises ayant acheté", e.reglees],
     ] as const) {
       expect(nouveau, libelle).toMatch(new RegExp(`${valeur} ${libelle}`));
@@ -107,6 +113,80 @@ describe("chaque chiffre a sa définition", () => {
   );
   it("« Ventes » seul n'est plus un libellé", () => {
     expect(texte(rendre())).not.toMatch(/\bVentes\b/);
+  });
+});
+
+describe("les définitions disent ce que le calcul compte", () => {
+  const JOUR = new Date("2026-11-20T10:00:00Z");
+  const ligne = (o: Partial<CommissionStat>): CommissionStat => ({
+    presentationId: "e1",
+    presentationApporteurId: ID,
+    parrainage: false,
+    activite: "audit",
+    palier: null,
+    montantCents: 30_000,
+    statut: "versee",
+    verseeAt: JOUR,
+    releveMois: "2026-11",
+    ...o,
+  });
+  const pres = (id: string): PresentationStat => ({
+    id,
+    recueAt: new Date("2026-10-05T10:00:00Z"),
+    statut: "confirmee",
+    confirmeeAt: new Date("2026-10-10T10:00:00Z"),
+  });
+  // Trois entreprises validées, deux achats réglés, une seule commission versée : aucun chiffre égal.
+  const vue = assemblerStats(
+    ID,
+    new Date("2026-12-10T10:00:00Z"),
+    6,
+    [pres("e1"), pres("e2"), pres("e3"), { ...pres("e4"), statut: "reservee", confirmeeAt: null }],
+    [],
+    [
+      ligne({}),
+      ligne({ presentationId: "e2", statut: "due", verseeAt: null, releveMois: null }),
+      ligne({ presentationId: null, activite: "prime_challenge", montantCents: 15_000 }),
+      ligne({
+        presentationId: "f",
+        presentationApporteurId: "autre",
+        parrainage: true,
+        montantCents: 3_000,
+      }),
+      ligne({ activite: "reprise", statut: "reprise", montantCents: -12_000 }),
+    ],
+    false,
+  );
+  const html = renderToStaticMarkup(
+    <VueActiviteV10
+      dossier={DOSSIER}
+      contexte={APPORTEUR}
+      vue={vue}
+      vueAvant={null}
+      periode="6"
+      avant={false}
+      arriveeLe={null}
+    />,
+  );
+  const t = texte(html);
+
+  it("déclarées 4, validées 3, ayant acheté 2, versé 360 € HT (300 + 150 + 30 - 120)", () => {
+    expect(t).toContain("4 Entreprises déclarées");
+    expect(t).toContain("3 Entreprises validées");
+    expect(t).toContain("2 Entreprises ayant acheté");
+    expect(t).toContain("360 € HT Commissions versées");
+  });
+  it("le chemin dit les mêmes chiffres, avec les mêmes mots", () => {
+    expect(t).toMatch(/4 Déclarées 3 Validées 2 Ayant acheté 1 Versées/);
+    expect(t).not.toMatch(/Rendez-vous tenus|Réglées/);
+  });
+  it("le montant est dit hors taxes, primes comprises, déductions faites", () => {
+    expect(TEXTES_ACTIVITE.definitions.commissions).toMatch(
+      /primes.*hors taxes.*déductions faites/,
+    );
+  });
+  it("les cartes sont sur une colonne au téléphone", () => {
+    expect(html).toMatch(/grid-cols-1 [^"]*sm:grid-cols-2 xl:grid-cols-4/);
   });
 });
 
