@@ -31,7 +31,10 @@ describe("migration challenges_paliers_origine_reglages : additive", () => {
   it("les deux fichiers existent, horodatage après les migrations des challenges", () => {
     expect(existsSync(join(RACINE, NOM, "migration.sql"))).toBe(true);
     expect(existsSync(join(RACINE, NOM, "rollback.sql"))).toBe(true);
-    const avant = readdirSync(RACINE).filter((d) => /challenges/.test(d) && d !== NOM);
+    const avant = readdirSync(RACINE).filter(
+      // M-CH2 vient après, par construction.
+      (d) => /challenges/.test(d) && d !== NOM && !d.endsWith("_acceptations_presentation_lots"),
+    );
     for (const d of avant) expect(d < NOM).toBe(true);
   });
 
@@ -69,6 +72,18 @@ describe("migration challenges_paliers_origine_reglages : additive", () => {
     for (const c of colonnes) expect(sql).toContain(`RENAME COLUMN "${c}" TO`);
   });
 
+  it("les gardes de la base : par niveau, et l'ancienne règle remise au retour arrière", () => {
+    const fonction = (sql: string) =>
+      sql.split('FUNCTION "challenges_primes_une_par_periode"()')[1]?.split("$$ LANGUAGE")[0] ?? "";
+    const pose = fonction(lire("migration.sql"));
+    const niveau =
+      /^\s*AND COALESCE\(ce\."niveau", 'mensuel'\) = COALESCE\(autre\."niveau", 'mensuel'\)\n/m;
+    expect(pose).toMatch(niveau);
+    expect(fonction(lire("rollback.sql"))).toBe(pose.replace(niveau, ""));
+    expect(lire("migration.sql")).toMatch(/BEFORE UPDATE OR DELETE ON "challenges_historique"/);
+    expect(lire("migration.sql")).toMatch(/BEFORE DELETE ON "challenges_primes_versements"/);
+  });
+
   it("chaque colonne M-CH1 du schéma est dans la migration", () => {
     const schema = readFileSync(join(process.cwd(), "prisma", "schema.prisma"), "utf8");
     const bloc = (m: string) => schema.split(`model ${m} {`)[1]!.split("\n}")[0]!;
@@ -78,7 +93,7 @@ describe("migration challenges_paliers_origine_reglages : additive", () => {
       );
     const sql = lire("migration.sql");
     for (const m of ["ChallengeApporteur", "ChallengePrime"])
-      for (const c of noms(bloc(m).split("// M-CH1")[1]!))
+      for (const c of noms(bloc(m).split("// M-CH1")[1]!.split("// M-CH2")[0]!))
         expect(sql, c).toContain(`ADD COLUMN "${c}"`);
     for (const m of [
       "ChallengePalier",
@@ -89,7 +104,8 @@ describe("migration challenges_paliers_origine_reglages : additive", () => {
     ]) {
       const table = bloc(m).match(/@@map\("(\w+)"\)/)![1]!;
       const corps = sql.split(`CREATE TABLE "${table}" (`)[1]!.split("\n);")[0]!;
-      for (const c of noms(bloc(m))) expect(corps, `${table}.${c}`).toContain(`"${c}" `);
+      for (const c of noms(bloc(m).split("// M-CH2")[0]!))
+        expect(corps, `${table}.${c}`).toContain(`"${c}" `);
     }
   });
 });
