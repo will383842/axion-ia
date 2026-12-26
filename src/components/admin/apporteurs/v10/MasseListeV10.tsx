@@ -36,12 +36,14 @@ export function BarreMasseV10({
   adminPrefix,
   onglet,
   requete,
+  page,
 }: {
   geste: GesteMasse;
   action: (fd: FormData) => Promise<void>;
   adminPrefix: string;
   onglet: string;
   requete: string;
+  page: number;
 }): React.ReactElement {
   const classer = geste === "classer";
   return (
@@ -54,6 +56,7 @@ export function BarreMasseV10({
       <input type="hidden" name="adminPrefix" value={adminPrefix} />
       <input type="hidden" name="onglet" value={onglet} />
       <input type="hidden" name="requete" value={requete} />
+      <input type="hidden" name="page" value={page} />
       <p className="text-[color:var(--color-admin-fg-muted)]">
         {classer
           ? "Pour les dossiers cochés, jamais signés : ils sortent des listes et leur lien cesse de fonctionner. Rien n'est effacé, aucun e-mail ne part."

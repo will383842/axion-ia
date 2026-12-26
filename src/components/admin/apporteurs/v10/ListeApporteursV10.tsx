@@ -392,6 +392,7 @@ export function ListeApporteursV10(p: ListeApporteursV10Props): React.ReactEleme
             adminPrefix={p.adminPrefix}
             onglet={onglet.cle}
             requete={new URLSearchParams(parametresDe(criteres)).toString()}
+            page={p.page}
           />
         ) : null}
         <AdminPagination

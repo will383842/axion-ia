@@ -158,4 +158,9 @@ describe("actions groupées", () => {
     expect(await jouer({}, [id(1)])).toBeNull();
     expect(h.classer).not.toHaveBeenCalled();
   });
+
+  it("le retour garde la recherche et la page", async () => {
+    const r = await jouer({ requete: "q=Fictif&tri=nom", page: "2" }, [id(1)]);
+    expect([r!.get("q"), r!.get("page"), r!.get("tri")]).toEqual(["Fictif", "2", "nom"]);
+  });
 });
