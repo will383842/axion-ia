@@ -12,6 +12,7 @@ import { FilAriane } from "@/components/pages-2027/socle/FilAriane";
 import { Section, type FondSection } from "@/components/pages-2027/socle/Section";
 import type { TexteAccent } from "@/components/pages-2027/socle/texte";
 import { Titre } from "@/components/pages-2027/socle/Titre";
+import { articleLie } from "@/lib/cas-concrets/articles-lies";
 import { cheminSituation } from "@/lib/cas-concrets/situations-seo";
 import { altScene, sceneDuDecor, type Scene } from "@/lib/cas-concrets/decors";
 import { AUTEUR_CAS, cheminImageExemple } from "@/lib/cas-concrets/enrichi";
@@ -771,6 +772,7 @@ export function BlocProches({
   const gain = FACETTES_GAIN.find((g) => g.cle === cas.gain_principal);
   const cartes = proches.flatMap((c) => (c ? [c] : []));
   const scenes = scenesDifferentes(cartes);
+  const article = articleLie(enrichi?.liens.article);
   return (
     <Section fond={fond ?? "ivoire"} id="cas-proches" etiquette="cc-t-proches">
       <TitreBande libelle={Boolean(enrichi)} id="cc-t-proches" texte={SECTIONS.proches} large />
@@ -819,6 +821,14 @@ export function BlocProches({
           </Link>
         </li>
       </ul>
+      {article ? (
+        <p className="cc-texte" data-article-lie>
+          {`${LIBELLES.aLireAussi}\u00a0: `}
+          <Link className="cc-lien" href={article.href} prefetch={false}>
+            {article.titre}
+          </Link>
+        </p>
+      ) : null}
     </Section>
   );
 }

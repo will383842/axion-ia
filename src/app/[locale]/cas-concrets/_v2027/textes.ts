@@ -39,6 +39,7 @@ export const LIBELLES = {
   enBref: "En bref",
   extrait: "Vos comptes",
   avant: "Aujourd'hui",
+  aLireAussi: "À lire aussi",
   /* Pages à contenu enrichi (spécification GEO) : libellés courts, comptés dans les mots communs. */
   fictif: "Données fictives",
   demoEntree: "Au départ",
