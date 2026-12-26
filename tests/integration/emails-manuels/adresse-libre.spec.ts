@@ -159,6 +159,8 @@ const lignes = (a: string) => db.emailManuel.findMany({ where: { destinataireHas
 async function creer(a: string, extra: Partial<EntreeAdresseLibre> = {}) {
   const r = await ecrireAAdresseLibre(entree(a, extra));
   if (!r.ok || r.statut !== "cree") throw new Error(JSON.stringify(r));
+  // Mémorisée ici : sans adresse (retrait, effacement), le ménage ne la retrouverait plus.
+  autres.clients.push(r.clientId);
   const l = (await lignes(a))[0]!;
   const contact = await db.clientContact.findFirstOrThrow({
     where: { clientId: r.clientId },
@@ -200,7 +202,14 @@ afterAll(async () => {
     where: { adresses: { some: { emailHash: { in: empreintes } } } },
     select: { clientId: true },
   });
-  const clientId = { in: [...nees.map((c) => c.clientId), ...autres.clients] };
+  // Une fiche dont l'adresse a été retirée ou effacée ne se retrouve que par son nom d'essai.
+  const parNom = await db.client.findMany({
+    where: { raisonSociale: { startsWith: "Entreprise F8 " } },
+    select: { id: true },
+  });
+  const clientId = {
+    in: [...nees.map((c) => c.clientId), ...parNom.map((c) => c.id), ...autres.clients],
+  };
   const messages = { OR: [{ clientId }, { destinataireHash: { in: empreintes } }] };
   // Journal des fusions en ajout seul (déclencheur) : levé pour les seules lignes créées ici.
   const fusions = (
@@ -649,6 +658,7 @@ async function neeSansBrouillon(a: string) {
   expect(h.panne).toBeNull();
   expect(r.ok).toBe(false);
   const [f] = await fiches(a);
+  autres.clients.push(f!.id);
   const contact = await db.clientContact.findFirstOrThrow({
     where: { clientId: f!.id },
     include: { adresses: true },
