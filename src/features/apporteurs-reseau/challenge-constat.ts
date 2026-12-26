@@ -41,6 +41,7 @@ import { memeSiren } from "@/server/equipe/demandes/recoupement-apporteur";
 import { compteDansLaCommande, netDeLaCommande, PREFIXE_PALIER_COMPLEMENT } from "./commandes";
 import { idsDossiersEssai } from "./dossiers-essai-lecture";
 import { horsGesteCommercial } from "./geste-commercial";
+import { sansVentesAxion } from "./origine-vente";
 import { ACTIVITE_PRIME_CHALLENGE } from "./prime-challenge";
 import { lirePaiementsIntegrauxParFacture } from "./paiement-integral";
 import { PREFIXE_PALIER_REPRISE } from "./resiliation";
@@ -180,7 +181,7 @@ export function netDesJournees(lignes: unknown, netCents: number): number | null
 }
 
 /** Lit les Journées IA des commissions (hors parrainage, hors annulée / reprise / retenue). */
-async function lireJournees(avecAutoAchat: boolean): Promise<{
+export async function lireJournees(avecAutoAchat: boolean): Promise<{
   lues: JourneeLue[];
   nonReconnues: JourneeNonReconnue[];
 }> {
@@ -516,7 +517,9 @@ export async function recompterPrime(
     throw err;
   }
   const excluAutoAchat = reglementExclutLAutoAchat(challenge.reglement);
-  const { lues } = await lireJournees(excluAutoAchat);
+  const toutes = (await lireJournees(excluAutoAchat)).lues;
+  // Origine des ventes (allumée avec les paliers) : une Journée trouvée par Axion ne compte pas.
+  const lues = challengesPaliersActifs() ? await sansVentesAxion(toutes) : toutes;
   const periode: Periode = {
     debutLe: jour(challenge.debutLe),
     finLe: finEffectiveDe(challenge),
@@ -617,6 +620,7 @@ export async function constaterChallengesAvecEtat(
       ({ lues, nonReconnues } = await lireJournees(
         aConstater.some((c) => reglementExclutLAutoAchat(c.reglement)),
       ));
+      if (paliersActifs) lues = await sansVentesAxion(lues);
     } catch (err) {
       if (tableAbsente(err)) return { creees, interrompu };
       interrompu = "source";

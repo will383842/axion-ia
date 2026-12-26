@@ -23,6 +23,7 @@
  * Tous les appels génèrent un ActivityLog `gdpr.erase.<table>` (forensique).
  */
 
+import { viderOriginesVentes } from "@/features/apporteurs-reseau/origine-vente-rgpd";
 import {
   MERCI_STATUT_ECARTE,
   MERCI_STATUTS_ECARTES_LUS,
@@ -2921,12 +2922,12 @@ export const EXCEPTIONS_EFFACEMENT_DOSSIER: ReadonlyArray<{
   {
     modele: "VenteOrigine",
     motif:
-      "table sans écrivain : origine d'une vente, rattachée à une facture et conservée avec elle (art. L.123-22 du code de commerce).",
+      "origine d'une vente, rattachée à une facture et conservée avec elle (art. L.123-22 du code de commerce) ; à l'effacement de l'apporteur, la preuve et le motif (texte libre) sont vidés.",
   },
   {
     modele: "ChallengeHistorique",
     motif:
-      "table sans écrivain : journal des écritures sur une prime ou une vente, preuve d'une pièce d'argent (art. L.123-22 du code de commerce).",
+      "journal en ajout seul (identifiants, champs changés, motif pris dans une liste fermée : aucun nom ni texte libre), preuve d'une pièce d'argent (art. L.123-22 du code de commerce).",
   },
 ];
 
@@ -3852,6 +3853,8 @@ export async function eraseReseauApporteurForEmail(
     // Table pas encore migrée (fenêtre app/worker) : rien à mettre à l'écart.
     if ((err as { code?: unknown } | null)?.code !== "P2021") throw err;
   }
+  // Origine de ses ventes (lot 5-C1) : la ligne reste avec la facture ; preuve et motif sont vidés.
+  await viderOriginesVentes(a.id);
   // Opposition « réseau » (`apporteur_reseau_opposition`) : GARDÉE, dossier conservé ou non. Motif : c'est la
   // preuve que la personne a refusé l'animation du réseau, et la ligne ne porte ni nom ni adresse (identifiant,
   // date, source). La supprimer rouvrirait des envois qu'elle a refusés. Aucune écriture ici.

@@ -90,6 +90,7 @@ vi.mock("@/lib/prisma", () => ({
       findMany: (...a: unknown[]) => h.pieceFindMany(...a),
     },
     commissionApporteur: { findMany: (...a: unknown[]) => h.commissionFindMany(...a) },
+    venteOrigine: { findMany: async () => [] },
   },
 }));
 vi.mock("@/lib/security/email-hash", () => ({ hashEmailForLookup: () => "empreinte" }));
