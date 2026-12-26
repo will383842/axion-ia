@@ -175,6 +175,11 @@ export function creerPrisma(e: Etat) {
         Object.assign(p, a.data);
         return p;
       },
+      updateMany: async (a: { where: Record<string, unknown>; data: Record<string, unknown> }) => {
+        const l = filtre(e.primes, a.where);
+        for (const r of l) Object.assign(r, a.data);
+        return { count: l.length };
+      },
     },
   };
 }
