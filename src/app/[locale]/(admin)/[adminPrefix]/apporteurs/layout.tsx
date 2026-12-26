@@ -24,7 +24,11 @@ import { sectionsConsoleV10 } from "@/components/admin/apporteurs/v10/sections";
 import { consoleV10Active } from "@/features/apporteurs-reseau/design-v10/interrupteur-console-v10";
 import { challengesConsoleActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-console";
 import { peutVoirLesAppels } from "@/features/admin-calendly/acces";
-import { peutEngager, peutVoirEspaceApporteur } from "@/server/auth/habilitations";
+import {
+  peutEngager,
+  peutOuvrirRubriqueApporteurs,
+  peutVoirEspaceApporteur,
+} from "@/server/auth/habilitations";
 
 /** Titre d'onglet des pages qui n'en posent pas un plus précis (fiche, challenges). */
 export const metadata: Metadata = { title: "Apporteurs d'affaires | Axion-IA.com Admin" };
@@ -61,7 +65,7 @@ export default async function ApporteursLayout({
                     },
                   ]
                 : []),
-              ...(peutVoirLesAppels(role)
+              ...(peutVoirLesAppels(role) && peutOuvrirRubriqueApporteurs(role)
                 ? [{ cle: "interdits", libelle: "Interdits", chemin: "/apporteurs/interdits" }]
                 : []),
             ],

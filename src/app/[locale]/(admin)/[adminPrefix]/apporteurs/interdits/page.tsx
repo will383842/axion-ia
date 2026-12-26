@@ -52,7 +52,7 @@ export default async function InterditsApporteursPage({
     <AdminPageShell width="wide">
       <AdminPageHeader
         title="Interdits"
-        description="Les personnes écartées, et les cas où une entreprise ne peut pas être déclarée."
+        description="Les personnes écartées, et les cas où une entreprise n'est pas disponible."
       />
       <AdminFilterTabs
         current={onglet}
@@ -61,11 +61,13 @@ export default async function InterditsApporteursPage({
           { value: "entreprises", label: "Entreprises", href: `${base}?onglet=entreprises` },
         ]}
       />
-      {onglet === "entreprises" ? (
-        <Entreprises />
-      ) : (
-        <Personnes base={base} vue={sp.vue === "levees" ? "levees" : "actives"} />
-      )}
+      <div className="mt-[var(--space-admin-4)]">
+        {onglet === "entreprises" ? (
+          <Entreprises />
+        ) : (
+          <Personnes base={base} vue={sp.vue === "levees" ? "levees" : "actives"} />
+        )}
+      </div>
     </AdminPageShell>
   );
 }
@@ -74,13 +76,20 @@ function Entreprises(): React.ReactElement {
   return (
     <AdminCard as="section">
       <h2 className="admin-h2">Aucune liste d&apos;entreprises n&apos;est tenue ici</h2>
-      <p>Une déclaration est déjà refusée sans liste à remplir, notamment quand :</p>
+      <p>Une déclaration est refusée tout de suite, notamment quand :</p>
       <ul className="list-disc pl-5">
-        <li>un autre apporteur suit déjà l&apos;entreprise ;</li>
-        <li>Axion-IA.com la suit déjà ;</li>
-        <li>une réservation vient de se terminer (30 jours de repos) ;</li>
-        <li>l&apos;entreprise est celle de l&apos;apporteur.</li>
+        <li>l&apos;entreprise est celle de l&apos;apporteur ;</li>
+        <li>l&apos;apporteur l&apos;a déjà déclarée et sa réservation court encore.</li>
       </ul>
+      <p>
+        Une déclaration est enregistrée, mais l&apos;entreprise n&apos;est pas disponible, quand :
+      </p>
+      <ul className="list-disc pl-5">
+        <li>un autre apporteur la suit déjà ;</li>
+        <li>Axion-IA.com la suit déjà ;</li>
+        <li>la réservation d&apos;un autre apporteur vient de se terminer (30 jours de repos).</li>
+      </ul>
+      <p>L&apos;apporteur n&apos;apprend jamais qui suit l&apos;entreprise.</p>
     </AdminCard>
   );
 }
@@ -107,22 +116,32 @@ async function Personnes({
         Une adresse de cette liste ne peut plus réserver d&apos;appel et ne reçoit plus
         l&apos;e-mail d&apos;après échange avec le lien de candidature.
       </p>
-      <AdminFilterTabs
-        current={vue}
-        options={[
-          { value: "actives", label: "Actives", href: base, count: liste.actives },
-          { value: "levees", label: "Levées", href: `${base}?vue=levees`, count: liste.levees },
-        ]}
-      />
-      {liste.lignes.length === 0 ? (
-        <AdminEmptyState
-          title={vue === "actives" ? "Aucune adresse interdite" : "Aucune interdiction levée"}
-          description="Rien à afficher pour le moment."
+      <div className="mt-[var(--space-admin-4)]">
+        <AdminFilterTabs
+          current={vue}
+          options={[
+            { value: "actives", label: "Actives", href: base, count: liste.actives },
+            { value: "levees", label: "Levées", href: `${base}?vue=levees`, count: liste.levees },
+          ]}
         />
-      ) : (
-        <TableauInterdictions lignes={liste.lignes} peutEcrire={peutEcrire} vue={vue} />
-      )}
-      {peutEcrire ? <FormulaireInterdireAdresse /> : null}
+      </div>
+      <div className="mt-[var(--space-admin-4)]">
+        {liste.lignes.length === 0 ? (
+          <AdminEmptyState
+            title={vue === "actives" ? "Aucune adresse interdite" : "Aucune interdiction levée"}
+            description="Rien à afficher pour le moment."
+          />
+        ) : (
+          <div className="relative overflow-hidden">
+            <TableauInterdictions lignes={liste.lignes} peutEcrire={peutEcrire} vue={vue} />
+          </div>
+        )}
+      </div>
+      {peutEcrire ? (
+        <div className="mt-[var(--space-admin-4)]">
+          <FormulaireInterdireAdresse />
+        </div>
+      ) : null}
     </>
   );
 }

@@ -33,12 +33,15 @@ describe("layout apporteurs : les deux écrans de la console V10", () => {
     expect(html).toContain(INTERDITS);
   });
 
-  it("secrétaire : aucun des deux", async () => {
-    h.role = "secretaire";
-    const html = await rendre();
-    expect(html).not.toContain(CHEZ);
-    expect(html).not.toContain(INTERDITS);
-  });
+  it.each(["editor", "reader", "secretaire", "responsable_qualite"])(
+    "%s : aucun des deux",
+    async (role) => {
+      h.role = role;
+      const html = await rendre();
+      expect(html).not.toContain(CHEZ);
+      expect(html).not.toContain(INTERDITS);
+    },
+  );
 
   it("interrupteur éteint : aucun des deux, même pour un administrateur", async () => {
     vi.stubEnv("APPORTEUR_CONSOLE_V10_ENABLED", "false");

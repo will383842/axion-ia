@@ -6,6 +6,7 @@
 // Table absente (migration pas jouée, P2021) : la colonne concernée reste vide et on le dit.
 
 import { idsRetires } from "@/features/apporteurs-reseau/retrait";
+import { decryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
 
 export const TAILLE_PAGE = 50;
@@ -127,8 +128,8 @@ export async function lireChezLesApporteurs(page: number): Promise<LectureChezLe
     const brute = photoDe.get(a.id);
     return {
       id: a.id,
-      prenom: a.prenom,
-      nom: a.nom,
+      prenom: decryptPii(a.prenom) ?? "",
+      nom: decryptPii(a.nom) ?? "",
       premierQrLe: codeDe.get(a.id)?.creeLe ?? null,
       qrDesactiveLe: codeDe.get(a.id)?.desactiveLe ?? null,
       photo:

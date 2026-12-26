@@ -29,8 +29,8 @@ const date = (d: Date | null): string =>
 /** Prénom + initiale du nom ; nom complet seulement avec `voitPii`. */
 function nomAffiche(prenom: string, nom: string, voitPii: boolean): string {
   const n = nom.trim();
-  if (voitPii) return `${prenom} ${n}`.trim();
-  return `${prenom} ${n ? `${Array.from(n)[0]?.toUpperCase() ?? ""}.` : ""}`.trim();
+  const initiale = n ? `${Array.from(n)[0]?.toUpperCase() ?? ""}.` : "";
+  return `${prenom} ${voitPii ? n : initiale}`.trim() || "Nom illisible";
 }
 
 interface PageProps {
@@ -88,7 +88,12 @@ export default async function ChezLesApporteursPage({
                 Certaines informations ne sont pas encore disponibles (colonnes marquées « — »).
               </p>
             ) : null}
-            <div className="overflow-x-auto">
+            <div
+              className="relative mt-[var(--space-admin-4)] overflow-x-auto"
+              tabIndex={0}
+              role="region"
+              aria-label="Apporteurs signés"
+            >
               <table className="admin-table">
                 <caption className="sr-only">Apporteurs signés, lecture seule</caption>
                 <thead>
@@ -126,7 +131,10 @@ export default async function ChezLesApporteursPage({
                 </tbody>
               </table>
             </div>
-            <nav aria-label="Pagination" className="flex gap-[var(--space-admin-3)]">
+            <nav
+              aria-label="Pagination"
+              className="mt-[var(--space-admin-4)] flex gap-[var(--space-admin-3)]"
+            >
               {lecture.page > 1 ? (
                 <Link href={`${base}?page=${lecture.page - 1}`} className="underline">
                   Page précédente

@@ -18,6 +18,9 @@ vi.mock("next/navigation", () => ({
   },
   redirect: vi.fn(),
 }));
+vi.mock("@/lib/pii-crypto", () => ({
+  decryptPii: (v: string | null) => v?.replace(/^chiffre:/, "") || null,
+}));
 vi.mock("@/features/apporteurs-reseau/retrait", () => ({ idsRetires: async () => h.retires }));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
@@ -47,8 +50,8 @@ describe("page Chez les apporteurs", () => {
     h.retires = new Set();
     for (const f of [h.apporteurs, h.codes, h.membres, h.visites]) f.mockReset();
     h.apporteurs.mockResolvedValue([
-      { id: "a1", prenom: "Alix", nom: "Inventé" },
-      { id: "a2", prenom: "Bruno", nom: "Fictif" },
+      { id: "a1", prenom: "chiffre:Alix", nom: "chiffre:Inventé" },
+      { id: "a2", prenom: "chiffre:Bruno", nom: "chiffre:Fictif" },
     ]);
     h.codes.mockResolvedValue([]);
     h.membres.mockResolvedValue([{ apporteurReseauId: "a2", photoEtat: "validee" }]);
@@ -80,6 +83,25 @@ describe("page Chez les apporteurs", () => {
     expect(lignes[0]).not.toContain("a2");
     expect(lignes[1]).toContain("Bruno Fictif");
     expect(lignes[1]).toContain("Photo validée");
+  });
+
+  it("les noms chiffrés en base sont lisibles à l'écran", async () => {
+    const html = await rendre();
+    expect(html).toContain("Alix Inventé");
+    expect(html).not.toContain("chiffre:");
+  });
+
+  it("nom impossible à lire : la ligne et son lien restent nommés", async () => {
+    h.apporteurs.mockResolvedValue([{ id: "a1", prenom: "chiffre:", nom: "chiffre:" }]);
+    const html = await rendre();
+    expect(html).toContain("Nom illisible");
+    expect(html).toMatch(/de (<!-- -->)?Nom illisible/);
+  });
+
+  it("le tableau défile dans sa zone, au doigt comme au clavier", async () => {
+    expect(await rendre()).toContain(
+      '<div class="relative mt-[var(--space-admin-4)] overflow-x-auto" tabindex="0" role="region" aria-label="Apporteurs signés">',
+    );
   });
 
   it("les fiches retirées du réseau sont écartées de la lecture", async () => {

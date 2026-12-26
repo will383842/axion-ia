@@ -85,6 +85,12 @@ describe("page Interdits", () => {
     expect(html).toContain("Interdire une adresse");
   });
 
+  it("le tableau ne fait pas glisser la page, et les blocs sont espacés", async () => {
+    const html = await rendre();
+    expect(html).toContain('<div class="relative overflow-hidden">');
+    expect(html).toContain("mt-[var(--space-admin-4)]");
+  });
+
   it("liste vide : on le dit", async () => {
     h.lister.mockResolvedValue({ ok: true, lignes: [], actives: 0, levees: 0 });
     expect(await rendre()).toContain("Aucune adresse interdite");
@@ -100,6 +106,18 @@ describe("page Interdits", () => {
   it("onglet Entreprises : les règles, sans lecture de personnes", async () => {
     const html = await rendre({ onglet: "entreprises" });
     expect(html).toContain("Aucune liste d&#x27;entreprises");
+    expect(html).toContain("Les personnes écartées, et les cas où une entreprise");
+    expect(html).toContain("n&#x27;est pas disponible.");
+    expect(html).not.toContain("déjà refusée sans liste");
+    const [refusees, enregistrees] = [...html.matchAll(/<ul[^>]*>(.*?)<\/ul>/g)].map((m) => m[1]);
+    expect(html).toContain("Une déclaration est refusée tout de suite, notamment quand :");
+    expect(refusees).toContain("est celle de l&#x27;apporteur");
+    expect(refusees).toContain("sa réservation court encore");
+    expect(html).toContain("l&#x27;entreprise n&#x27;est pas disponible, quand :");
+    expect(enregistrees).toContain("un autre apporteur la suit déjà");
+    expect(enregistrees).toContain("Axion-IA.com la suit déjà");
+    expect(enregistrees).toContain("30 jours de repos");
+    expect(html).toContain("n&#x27;apprend jamais qui suit");
     expect(h.lister).not.toHaveBeenCalled();
   });
 });
