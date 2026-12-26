@@ -108,5 +108,6 @@ describe("aucun bleu dans les formulaires (charte § 5)", () => {
     expect(formulaire).toContain('  audit: "terracotta",');
     expect(formulaire).not.toContain("peer-checked:border-primary");
     expect(lire("src/components/forms/commercial-application/ui.tsx")).not.toContain("26,77,217");
+    expect(lire("src/components/forms/commercial-application/ui.tsx")).not.toContain("bg-primary");
   });
 });

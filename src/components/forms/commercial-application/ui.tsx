@@ -192,7 +192,7 @@ export function PrimaryButton({
   return (
     <button
       className={cn(
-        "bg-primary text-primary-fg hover:bg-primary-hover shadow-cta-terracotta inline-flex min-h-[56px] w-full items-center justify-center gap-2 rounded-full px-6 py-3.5 text-base font-semibold transition-colors active:scale-[0.99] disabled:opacity-60 motion-reduce:active:scale-100",
+        "bg-terracotta text-mocha-fg hover:bg-terracotta-deep shadow-cta-terracotta inline-flex min-h-[56px] w-full items-center justify-center gap-2 rounded-full px-6 py-3.5 text-base font-semibold transition-colors active:scale-[0.99] disabled:opacity-60 motion-reduce:active:scale-100",
         "focus-visible:ring-terracotta focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none",
         className,
       )}
