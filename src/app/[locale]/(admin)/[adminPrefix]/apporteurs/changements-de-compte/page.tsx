@@ -1,6 +1,7 @@
 // Lot 6 : les demandes de changement de compte bancaire des apporteurs (liste).
 // Lecture : tous les rôles admin. Décision : super_admin seul (page de détail). Aucun IBAN entier.
 
+import type { Metadata } from "next";
 import Link from "next/link";
 
 import {
@@ -19,6 +20,8 @@ import {
 import { gardePage } from "@/server/auth/garde-page";
 import { ComptesBancairesV10 } from "@/components/admin/apporteurs/v10/argent/ComptesBancairesV10";
 import { consoleV10Active } from "@/features/apporteurs-reseau/design-v10/interrupteur-console-v10";
+
+export const metadata: Metadata = { title: "Changements de compte bancaire | Axion-IA.com Admin" };
 
 export const dynamic = "force-dynamic";
 

@@ -1,4 +1,5 @@
 // Réglages de la console apporteurs : LECTURE SEULE (IMP-21). Aucune action, aucun bouton qui écrit.
+import type { Metadata } from "next";
 import Link from "next/link";
 
 import { AdminBadge, AdminCard, AdminPageHeader, AdminPageShell } from "@/components/admin/ui";
@@ -6,6 +7,8 @@ import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import { lireReglages } from "@/features/apporteurs-reseau/console/reglages-lecture";
 import { dateFr } from "@/features/apporteurs-reseau/autofacture-donnees";
 import { gardePage } from "@/server/auth/garde-page";
+
+export const metadata: Metadata = { title: "Réglages des apporteurs | Axion-IA.com Admin" };
 
 export const dynamic = "force-dynamic";
 

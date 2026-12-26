@@ -1,6 +1,7 @@
 // Lot 9 : ouvrir une demande de changement de compte AU NOM d'un apporteur retiré ou résilié avec de
 // l'argent dû. Une personne saisit l'IBAN ; il n'est jamais rendu. Mêmes barrières que la demande de l'espace.
 
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
 import Link from "next/link";
@@ -9,6 +10,8 @@ import { AdminButton, AdminCard, AdminPageHeader, AdminPageShell } from "@/compo
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import { ouvrirDemandeConsoleAction } from "@/features/apporteurs-reseau/actions-changement-iban";
 import { gardePage } from "@/server/auth/garde-page";
+
+export const metadata: Metadata = { title: "Demande de changement de compte | Axion-IA.com Admin" };
 
 export const dynamic = "force-dynamic";
 

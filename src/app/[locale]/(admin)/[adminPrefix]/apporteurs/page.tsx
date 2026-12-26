@@ -1,6 +1,7 @@
 // Réseau d'apporteurs (démarrage manuel, 2026-10-05) — la liste des apporteurs :
 // à vérifier, dossiers en cours, signés. Chaque ligne ouvre la fiche.
 
+import type { Metadata } from "next";
 import Link from "next/link";
 
 import {
@@ -40,6 +41,8 @@ import {
 import { gardePage } from "@/server/auth/garde-page";
 import { ListeApporteursV10 } from "@/components/admin/apporteurs/v10/ListeApporteursV10";
 import { consoleV10Active } from "@/features/apporteurs-reseau/design-v10/interrupteur-console-v10";
+
+export const metadata: Metadata = { title: "Apporteurs | Axion-IA.com Admin" };
 
 export const dynamic = "force-dynamic";
 

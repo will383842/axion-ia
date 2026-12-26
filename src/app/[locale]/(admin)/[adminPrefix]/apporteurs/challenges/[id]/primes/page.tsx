@@ -2,6 +2,7 @@
 // Liste triée par NOM d'apporteur, jamais par nombre de journées. Aucun rang, aucune médaille,
 // aucun « top » : chaque apporteur au seuil gagne la même prime.
 
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -24,6 +25,8 @@ import { gardeLectureEchanges } from "@/features/dossier-client/acces";
 import { decryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
 import { peutEngager } from "@/server/auth/habilitations";
+
+export const metadata: Metadata = { title: "Primes du challenge | Axion-IA.com Admin" };
 
 export const dynamic = "force-dynamic";
 
