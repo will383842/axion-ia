@@ -14,6 +14,7 @@
  *   obtenir un succès, sinon il retentera indéfiniment ce qui est déjà fait.
  * - 401 : signature absente, hors fenêtre, ou invalide.
  * - 422 : corps qui ne respecte pas le contrat.
+ * - 429 : débit au-delà du plafond (`Retry-After`).
  * - 500 : secret serveur absent (défaut de configuration, pas d'appelant).
  * - 503 : portée `reseau` seulement, drapeau fermé ou table absente (le CRM réessaie).
  *
@@ -26,6 +27,8 @@
 
 import { NextResponse } from "next/server";
 
+import { ipDepuisEntetes } from "@/lib/client-ip";
+import { checkRateLimit } from "@/lib/rate-limit";
 // Import DIRECT du sous-module, et non du baril `@/server/crm-sync` : le baril
 // tire `enqueue.ts`, donc les files BullMQ, dans le bundle d'une route dont
 // c'est exactement le contraire du rôle. L'anti-boucle est d'abord une question
@@ -47,6 +50,18 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function POST(req: Request): Promise<NextResponse> {
+  // Plafond large par origine : les rafales du CRM passent. Compteur en panne : on laisse passer.
+  const debit = await checkRateLimit(`webhook:crm:${ipDepuisEntetes(req.headers)}`, {
+    limit: 1200,
+    windowSec: 60,
+  });
+  if (!debit.allowed) {
+    return NextResponse.json(
+      { error: "rate_limited" },
+      { status: 429, headers: { "Retry-After": "60" } },
+    );
+  }
+
   // Le corps est lu en TEXTE, une seule fois : c'est cette chaîne exacte qui
   // est signée. Re-sérialiser l'objet parsé changerait l'ordre des clés et
   // invaliderait toute signature légitime.

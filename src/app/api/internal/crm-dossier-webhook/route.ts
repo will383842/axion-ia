@@ -8,7 +8,8 @@
  * Contrat et règles : `@/server/crm-sync/retour-dossier`.
  *
  * Réponses : 200 `{ ok, outcome }` (appliqué, inchangé ou ignoré — un rejeu
- * est un succès) · 401 signature · 422 contrat · 503 drapeau fermé (le CRM
+ * est un succès) · 401 signature ·
+ * 429 débit · 422 contrat · 503 drapeau fermé (le CRM
  * réessaie sans consommer d'essai) · 500 secret absent ou panne.
  *
  * 🔴 ANTI-BOUCLE : aucune fonction `sync*ToCrm` n'est appelée ici.
@@ -16,6 +17,8 @@
 
 import { NextResponse } from "next/server";
 
+import { ipDepuisEntetes } from "@/lib/client-ip";
+import { checkRateLimit } from "@/lib/rate-limit";
 import { isCrmInboundDossierEnabled } from "@/server/crm-sync/config";
 import { verifyInboundRequest } from "@/server/crm-sync/inbound";
 import { appliquerRetourDossier, parseRetourDossier } from "@/server/crm-sync/retour-dossier";
@@ -24,6 +27,18 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function POST(req: Request): Promise<NextResponse> {
+  // Plafond large par origine : les rafales du CRM passent. Compteur en panne : on laisse passer.
+  const debit = await checkRateLimit(`webhook:crm-dossier:${ipDepuisEntetes(req.headers)}`, {
+    limit: 1200,
+    windowSec: 60,
+  });
+  if (!debit.allowed) {
+    return NextResponse.json(
+      { error: "rate_limited" },
+      { status: 429, headers: { "Retry-After": "60" } },
+    );
+  }
+
   const rawBody = await req.text();
 
   const failure = verifyInboundRequest({
