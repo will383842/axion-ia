@@ -17,6 +17,7 @@ import {
   estCleReglage,
   lireReglagesChallenges,
   MOTIF_MAX,
+  REGLAGES_LUS,
   texteReglage,
   validerValeurReglage,
   type OrigineReglage,
@@ -151,6 +152,11 @@ export default async function ReglagesChallengesPage({ params, searchParams }: P
               {ORIGINES[r.origine] ? ` (${ORIGINES[r.origine]})` : ""}
             </p>
             <p className="text-[length:var(--text-admin-sm)]">{d.aide}</p>
+            {REGLAGES_LUS.includes(cle) ? null : (
+              <p className="text-[length:var(--text-admin-sm)] font-semibold">
+                Enregistré, mais pas encore utilisé par l&apos;outil.
+              </p>
+            )}
             {r.modifieLe ? (
               <p className="text-[length:var(--text-admin-sm)] break-words">
                 Modifié le {r.modifieLe.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })} :{" "}
