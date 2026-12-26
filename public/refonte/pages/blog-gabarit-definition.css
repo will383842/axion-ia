@@ -33,7 +33,7 @@
   grid-template-columns: minmax(0, 1fr);
 }
 .bl-prose .g-conf li {
-  background: var(--color-surface, #fff);
+  background: var(--color-paper);
   border: 1px solid var(--color-sand-deep, #e6dfd0);
   border-radius: 20px;
   padding: 16px 18px;

@@ -35,7 +35,7 @@
 .p27 .cu-in{width:var(--cu-cont);margin-inline:auto;position:relative}
 .p27 .cu-nw{white-space:nowrap}
 .p27 .cu-h1{font:800 clamp(2rem,1.1rem + 4.2vw,3.75rem)/1.04 var(--cu-sans);letter-spacing:-.04em;text-wrap:balance;overflow-wrap:break-word}
-.p27 .cu-h2{font:800 clamp(1.85rem,1rem + 4vw,4.5rem)/1.04 var(--cu-sans);letter-spacing:-.035em;text-wrap:balance;max-width:22ch;overflow-wrap:break-word}
+.p27 .cu-h2{font:800 var(--fs-h2)/1.04 var(--cu-sans);letter-spacing:-.035em;text-wrap:balance;max-width:22ch;overflow-wrap:break-word}
 .p27 .cu-h3{font:700 clamp(1.125rem,1rem + .4vw,1.3125rem)/1.25 var(--cu-sans);letter-spacing:-.015em}
 .p27 .cu-acc{font-family:var(--cu-serif);font-style:italic;font-weight:400;letter-spacing:-.01em;color:var(--cu-brique)}
 .p27 .cu-mocha .cu-acc,.p27 .cu-brique-sec .cu-acc{color:var(--cu-jaune)}

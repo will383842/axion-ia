@@ -119,7 +119,7 @@ export function ReportEmailForm({ report, locale, className }: ReportEmailFormPr
         </p>
         <p className="mt-2 text-[14.5px] leading-relaxed text-[var(--sim-fg-soft)]">
           Votre rapport arrive dans quelques instants à l&apos;adresse indiquée. S&apos;il tarde,
-          regardez dans les indésirables — et gardez le lien de cette page, il reste valable.
+          regardez dans les indésirables, et gardez le lien de cette page, il reste valable.
         </p>
 
         {/* Deuxième temps : le téléphone. Il n'apparaît QU'ICI, une fois le
@@ -143,7 +143,7 @@ export function ReportEmailForm({ report, locale, className }: ReportEmailFormPr
         Recevez ce rapport par e-mail
       </p>
       <p className="mt-2 text-[14px] leading-relaxed text-[var(--sim-fg-soft)]">
-        Vos chiffres, votre plan d&apos;action et le lien permanent vers cette page — pour le relire
+        Vos chiffres, votre plan d&apos;action et le lien permanent vers cette page, pour le relire
         au calme ou le transmettre à votre équipe.
       </p>
 

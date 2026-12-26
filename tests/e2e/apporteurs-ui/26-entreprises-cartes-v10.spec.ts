@@ -51,6 +51,13 @@ for (const largeur of [390, 1280] as const) {
       await capturerEcran(page, "entreprises", "feuille-ouverte");
     });
 
+    test(`26.${largeur}.c « #declarer » montre le formulaire sans clic`, async ({ page }) => {
+      await refuserCookies(page);
+      await page.goto(adresse("/entreprises#declarer"), { waitUntil: "domcontentloaded" });
+      await expect(page.getByLabel(/Numéro SIRET/)).toBeVisible();
+      await capturerEcran(page, "entreprises", "ancre-declarer");
+    });
+
     test(`26.${largeur}.b cartes groupées par état, aucune cause d'indisponibilité`, async ({
       page,
     }) => {
