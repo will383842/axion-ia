@@ -572,11 +572,15 @@ export function prixCiteSansEtreLu(reglement: string, primesHtCents: readonly nu
   const connus = new Set([...primesHtCents, ...(c.etat === "minimum" ? [c.cents] : [])]);
   if ([...t.matchAll(new RegExp(MONTANT, "g"))].some((m) => !connus.has(enCents(m[1]!, m[2]))))
     return true;
-  return (
-    c.etat === "aucune" &&
-    /(prix|tarif|remise)[^.]{0,80}(au moins|au plus|minimum|minimal|plancher|inférieur|supérieur|dessous|moins de|plus de)/.test(
-      t,
-    )
+  // Le calcul est en HT : un montant TTC serait lu de travers.
+  if (new RegExp(`${MONTANT} ?ttc`).test(t)) return true;
+  // La phrase du prix minimum est lue ; toute AUTRE condition de prix ne l'est pas.
+  const phraseLue = new RegExp(
+    String.raw`[^.]*prix net[^.€]{0,120}?(?:au moins|au minimum|supérieur ou égal à) ${MONTANT}`,
+    "g",
+  );
+  return /(prix|tarif|remise)[^.]{0,80}(au moins|au plus|minimum|minimal|plancher|inférieur|supérieur|dessous|moins de|plus de)/.test(
+    t.replace(phraseLue, ""),
   );
 }
 
