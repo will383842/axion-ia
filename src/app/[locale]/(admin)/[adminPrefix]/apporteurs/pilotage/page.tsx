@@ -83,13 +83,22 @@ export default async function PilotageApporteursPage({ params, searchParams }: P
       <form method="get" className="flex flex-wrap items-end gap-[var(--space-admin-3)]">
         <label className="flex flex-col gap-1">
           Période
-          <select name="periode" defaultValue={periode.type} className={champ}>
+          <select
+            name="periode"
+            defaultValue={periode.type === "libre" ? "mois" : periode.type}
+            className={champ}
+          >
             <option value="semaine">Semaine en cours</option>
             <option value="mois">Mois en cours</option>
             <option value="annee">Année en cours</option>
-            <option value="libre">Dates au choix</option>
           </select>
         </label>
+        <button type="submit" className={`${champ} font-semibold`}>
+          Afficher
+        </button>
+      </form>
+      <form method="get" className="flex flex-wrap items-end gap-[var(--space-admin-3)]">
+        <input type="hidden" name="periode" value="libre" />
         <label className="flex flex-col gap-1">
           Du
           <input type="date" name="du" defaultValue={periode.du} className={champ} />
@@ -99,7 +108,7 @@ export default async function PilotageApporteursPage({ params, searchParams }: P
           <input type="date" name="au" defaultValue={periode.au} className={champ} />
         </label>
         <button type="submit" className={`${champ} font-semibold`}>
-          Afficher
+          Afficher ces dates
         </button>
       </form>
       {periode.refusee ? (

@@ -40,7 +40,11 @@ async function lireDossiers() {
     },
   });
   const essais = await idsDossiersEssai(tous.map((d) => d.id));
-  return { dossiers: tous.filter((d) => !essais.has(d.id)), essais };
+  return {
+    dossiers: tous.filter((d) => !essais.has(d.id)),
+    essais,
+    dossiersEssai: tous.filter((d) => essais.has(d.id)),
+  };
 }
 
 type Dossiers = Awaited<ReturnType<typeof lireDossiers>>;
@@ -49,7 +53,7 @@ async function lireRecrutement(d: Dossiers, periode: Periode): Promise<Recruteme
   const candidature = {
     details: { path: ["subType"], equals: CANDIDATURE_COMMERCIALE_SUBTYPE },
   };
-  const [fiches, visios] = await Promise.all([
+  const [fichesLues, visiosLues] = await Promise.all([
     prisma.submission.findMany({
       where: { deletedAt: null, AND: [candidature] },
       select: { id: true, contactEmailHash: true, submittedAt: true, details: true },
@@ -59,9 +63,22 @@ async function lireRecrutement(d: Dossiers, periode: Periode): Promise<Recruteme
         startTime: { gte: periode.debut, lt: periode.fin },
         linkedSubmission: { is: { deletedAt: null, ...candidature } },
       },
-      select: { startTime: true, status: true, suivi: { select: { issue: true } } },
+      select: {
+        linkedSubmissionId: true,
+        startTime: true,
+        status: true,
+        suivi: { select: { issue: true } },
+      },
     }),
   ]);
+  // Les fiches d'un dossier d'essai (même personne, ou candidature d'origine) sortent avec leurs visios et envois.
+  const empreintesEssai = new Set(d.dossiersEssai.map((a) => a.emailHash));
+  const candidaturesEssai = new Set(d.dossiersEssai.map((a) => a.submissionId));
+  const fiches = fichesLues.filter(
+    (f) => !candidaturesEssai.has(f.id) && !empreintesEssai.has(f.contactEmailHash ?? ""),
+  );
+  const gardees = new Set(fiches.map((f) => f.id));
+  const visios = visiosLues.filter((v) => gardees.has(v.linkedSubmissionId ?? ""));
   const personnes = new Map<
     string,
     { submissionIds: string[]; apporteurId?: string; emailHash?: string }

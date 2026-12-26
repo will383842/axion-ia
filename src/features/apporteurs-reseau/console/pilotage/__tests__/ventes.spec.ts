@@ -68,6 +68,15 @@ describe("ventes d'un apporteur", () => {
     expect(v.map((x) => x.htCents).sort()).toEqual([300, 700]);
   });
 
+  it("une seule commission sur le solde : l'acompte du même devis compte aussi", async () => {
+    h.lignes = [ligne("solde")];
+    h.factures = [
+      facture("acompte", 300, { devisId: "d" }),
+      facture("solde", 700, { devisId: "d" }),
+    ];
+    expect((await lireVentes()).map((x) => x.htCents).sort()).toEqual([300, 700]);
+  });
+
   it("facture non payée, prime, identifiant sans facture : aucune vente", async () => {
     h.lignes = [ligne("f1"), ligne("f2", "prime_challenge"), ligne("sans-facture")];
     h.factures = [facture("f1", 500, { statut: "emise", paidAt: null }), facture("f2", 500)];

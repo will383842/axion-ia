@@ -25,7 +25,7 @@ describe("sections de la barre (liste fermée, § 1.2 de la maquette)", () => {
   it("Apporteurs", () => {
     const s = toutes().find((x) => x.cle === "apporteurs")!;
     expect(libelles(s.pages)).toEqual([
-      "Actifs",
+      "Sous contrat",
       "À vérifier",
       "Dossier en cours",
       "Retirés",
@@ -183,5 +183,18 @@ describe("aucun JavaScript client dans v10/", () => {
     for (const f of readdirSync(dir).filter((n) => /\.tsx?$/.test(n))) {
       expect(readFileSync(path.join(dir, f), "utf8"), f).not.toMatch(/["']use client["']/);
     }
+  });
+});
+
+describe("Pilotage", () => {
+  it("allumé : sa propre section, jamais celle d'« Apporteurs »", () => {
+    const s = sectionsConsoleV10({
+      challengesActifs: true,
+      pilotageActif: true,
+      annee: 2026,
+      peutFacturer: false,
+    });
+    expect(resoudre(s, "/apporteurs/pilotage").section.libelle).toBe("Pilotage");
+    expect(resoudre(s, "/apporteurs").section.cle).toBe("apporteurs");
   });
 });
