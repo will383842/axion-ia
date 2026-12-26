@@ -99,3 +99,12 @@ describe("liste V10 : actions groupées", () => {
     expect(html).toMatch(/Nom fictif 1<\/a> : contrat signé/);
   });
 });
+
+describe("liste V10 : lien d'export", () => {
+  it("présent pour un administrateur avec les critères de la liste, absent sinon", () => {
+    expect(rendre("actifs")).toContain('href="/fr/admin/apporteurs/export?onglet=actifs"');
+    expect(rendre("actifs", false)).not.toContain("/export");
+    // Session expirée : sans `download`, la page de connexion s'ouvre au lieu d'être enregistrée.
+    expect(rendre("actifs")).not.toMatch(/<a [^>]*\bdownload\b/);
+  });
+});
