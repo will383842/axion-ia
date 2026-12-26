@@ -140,7 +140,7 @@ function libelleRegleEspace(
 ): string {
   switch (c.regleAppliquee) {
     case "forfait_palier":
-      return `Forfait prévu pour : ${produit}`;
+      return `Forfait prévu pour : ${produit}, ajusté si le prix facturé est inférieur au prix prévu (art. 4.1 bis)`;
     case "prorata_remise":
       return "Forfait ajusté au prix facturé après remise (art. 4.1 bis)";
     case "plafond_base":
@@ -151,6 +151,7 @@ function libelleRegleEspace(
       // Vrai pour une journée pleine, remisée ou multiple, sans lire le prix du client.
       return "Forfait par Journée IA, ajusté si le prix facturé est inférieur au prix prévu (art. 4.1 bis)";
     case "forfait_sessions":
+      return "Forfait multiplié par le nombre de sessions, ajusté si le prix facturé est inférieur au prix prévu (art. 4.1 bis)";
     case "taux_ht":
     case "parrainage_10":
       return libelleRegle(c, taux, produit);

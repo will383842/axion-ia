@@ -271,6 +271,21 @@ describe("pourquoiMontantEspace : les mots de l'apporteur", () => {
     }
   });
 
+  it("forfait de palier ou par sessions, plein ou réduit : une phrase vraie", () => {
+    for (const [regleAppliquee, montantCents] of [
+      ["forfait_palier", 30_000],
+      ["forfait_palier", 50_000],
+      ["forfait_sessions", 50_000],
+      ["forfait_sessions", 100_000],
+    ] as const) {
+      const r = pourquoiMontantEspace(
+        avec({ activite: "formation", regleAppliquee, montantCents }),
+      )!;
+      expect(r.regle).toContain("ajusté si le prix facturé est inférieur");
+      expect(r.montantCents).toBe(montantCents);
+    }
+  });
+
   it("base plafonnée et tarif antérieur : sans mots techniques", () => {
     expect(pourquoiMontantEspace(avec({ regleAppliquee: "plafond_base" }))!.regle).toBe(
       "30 % du prix HT, hors abonnements et maintenance",
