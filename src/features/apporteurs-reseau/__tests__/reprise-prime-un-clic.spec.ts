@@ -181,7 +181,11 @@ vi.mock("@/lib/prisma", () => {
   return { prisma };
 });
 
-import { confirmerReprisePrime, garderPrime } from "../actions-primes-console";
+import {
+  confirmerReprisePrime,
+  reprendrePrimePourFraude,
+  garderPrime,
+} from "../actions-primes-console";
 
 beforeEach(() => {
   remettreAZero();
@@ -214,11 +218,11 @@ describe("confirmer la reprise d'une prime", () => {
     expect(h.prime["statut"]).toBe("reprise");
   });
 
-  it("3. commission virée : enregistrerReprise du montant entier, daté du passage à reprendre", async () => {
+  it("3. commission virée, fraude : enregistrerReprise du montant entier, daté du passage à reprendre", async () => {
     h.commission["statut"] = "versee";
     h.commission["autofactureNumero"] = "AF-1";
     h.commission["verseeAt"] = new Date("2027-01-01T00:00:00Z");
-    const r = await confirmerReprisePrime(PRIME, "client remboursé");
+    const r = await reprendrePrimePourFraude(PRIME, "client remboursé");
     expect(r.ok).toBe(true);
     const e = appel("enregistrerReprise")[0]!.args[0] as {
       commissionId: string;
@@ -228,7 +232,7 @@ describe("confirmer la reprise d'une prime", () => {
     expect(e.commissionId).toBe(COM);
     expect(e.demandeeCents).toBe(200_000);
     expect(e.annulationLe.toISOString()).toBe("2027-01-02T07:00:00.000Z");
-    expect(appel("prevenirAjustement")).toHaveLength(1);
+    expect(appel("prevenirAjustement")).toHaveLength(0);
     expect(h.prime["statut"]).toBe("reprise");
   });
 
@@ -238,7 +242,7 @@ describe("confirmer la reprise d'une prime", () => {
       ok: false,
       message: "Plus de vingt-quatre mois depuis l'annulation : reprise impossible (art. 4.5).",
     };
-    const r = await confirmerReprisePrime(PRIME, "client remboursé");
+    const r = await reprendrePrimePourFraude(PRIME, "client remboursé");
     expect(r).toMatchObject({
       ok: false,
       message: "Plus de vingt-quatre mois depuis l'annulation : reprise impossible (art. 4.5).",
@@ -432,6 +436,7 @@ describe("échec partiel : l'argent a bougé, la prime est restée « à reprend
     const { prevenirAjustement } = await import("../avoir-client");
     vi.mocked(prevenirAjustement).mockRejectedValueOnce(new Error("relais en panne"));
     h.commission["statut"] = "versee";
+    h.repriseLiee = { id: "rep-1" };
     const r = await confirmerReprisePrime(PRIME, "client remboursé");
     expect(r.ok).toBe(true);
     expect(h.prime["statut"]).toBe("reprise");
@@ -451,6 +456,39 @@ describe("échec partiel : l'argent a bougé, la prime est restée « à reprend
     h.commission["autofactureNumero"] = "AF-1";
     const r = await confirmerReprisePrime(PRIME, "client remboursé");
     expect(r.ok).toBe(true);
+    expect(h.prime["statut"]).toBe("reprise");
+  });
+});
+
+describe("prime versée acquise (CH-23)", () => {
+  it("confirmer la reprise d'une prime virée est refusé, aucun mouvement d'argent", async () => {
+    h.commission["statut"] = "versee";
+    expect(await confirmerReprisePrime(PRIME, "remboursement")).toMatchObject({
+      ok: false,
+      code: "prime_acquise",
+    });
+    expect(h.prime["statut"]).toBe("a_reprendre");
+  });
+  it("la fraude ne vise qu'une prime virée", async () => {
+    expect(await reprendrePrimePourFraude(PRIME, "faux documents")).toMatchObject({
+      ok: false,
+      code: "pas_versee",
+    });
+  });
+  it("la fraude exige un motif et le super administrateur", async () => {
+    h.commission["statut"] = "versee";
+    expect(await reprendrePrimePourFraude(PRIME, " ")).toMatchObject({ code: "motif" });
+    h.role = "admin";
+    expect(await reprendrePrimePourFraude(PRIME, "faux documents")).toMatchObject({
+      code: "role",
+    });
+    expect(h.prime["statut"]).toBe("a_reprendre");
+  });
+  it("fraude : l'argent est repris, l'e-mail qui parle d'un avoir du client ne part pas", async () => {
+    h.commission["statut"] = "versee";
+    expect(await reprendrePrimePourFraude(PRIME, "faux documents")).toEqual({ ok: true });
+    expect(appel("enregistrerReprise")).toHaveLength(1);
+    expect(appel("prevenirAjustement")).toHaveLength(0);
     expect(h.prime["statut"]).toBe("reprise");
   });
 });
