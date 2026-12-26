@@ -485,6 +485,13 @@ export const DELAI_RATTRAPAGE_JOURS = 60;
 
 /** Début du `litigeMotif` posé par le constat sur la commission d'une prime à reprendre. */
 export const PREFIXE_MOTIF_PRIME_A_REPRENDRE = "[prime à reprendre]";
+/** Gel d'une commission déjà sur autofacture dont le niveau a baissé : une personne décide. */
+export const PREFIXE_MOTIF_NIVEAU_A_VERIFIER = "[niveau à vérifier]";
+/** Les suspensions posées par le recompte, jamais par la contestation d'un client. */
+export const PREFIXES_GEL_RECOMPTE = [
+  PREFIXE_MOTIF_PRIME_A_REPRENDRE,
+  PREFIXE_MOTIF_NIVEAU_A_VERIFIER,
+] as const;
 /** Portée par le `motif` d'une prime refusée qu'une personne a rétablie : la garder dans tout nouveau motif. */
 export const MARQUE_PRIME_RETABLIE = "(rétablie)";
 export const estPrimeRetablie = (motif: string | null | undefined): boolean =>

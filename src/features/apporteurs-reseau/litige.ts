@@ -11,7 +11,10 @@
 // colonnes est vérifiée, et sans elles le filtre ne s'applique pas (aucune commission ne peut
 // alors être suspendue). Aucun `server-only`.
 
-import { PREFIXE_MOTIF_PRIME_A_REPRENDRE } from "./challenge-regles";
+import {
+  PREFIXE_MOTIF_NIVEAU_A_VERIFIER,
+  PREFIXE_MOTIF_PRIME_A_REPRENDRE,
+} from "./challenge-regles";
 import { estPrimeChallenge } from "./prime-challenge";
 import { signalerErreurReseau } from "./signaler";
 import { prisma } from "@/lib/prisma";
@@ -181,6 +184,14 @@ export async function leverSuspension(
       ok: false,
       message:
         "Cette commission attend la décision sur la reprise de la prime : décidez sur la page des primes du challenge.",
+    };
+  // Levée à la main, la ligne repartirait avec l'ancien montant : seul « Ramener au niveau atteint » (ou
+  // le recompte) la sort.
+  if ((avant.litigeMotif ?? "").startsWith(PREFIXE_MOTIF_NIVEAU_A_VERIFIER))
+    return {
+      ok: false,
+      message:
+        "Le niveau atteint a baissé après l'autofacture : cette commission doit être ramenée au niveau atteint depuis la prime du challenge.",
     };
   const depuis = new Date(avant.litigeDepuis.getTime());
   const motif = avant.litigeMotif;
