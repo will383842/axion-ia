@@ -38,6 +38,14 @@ export const PREUVE_ABSENCE_VERROU_MS = 23 * 3600_000;
 export const MOTIF_MANUEL_JAMAIS_PARTI =
   "Envoi non abouti : plus aucune tâche ne s'en occupe et rien n'est parti. Vous pouvez réessayer.";
 
+/** E-mail écrit à la main jamais commencé, resté en file au-delà de ce délai (worker). */
+export const MOTIF_MANUEL_TROP_ANCIEN =
+  PREFIXE_ISSUE_INCONNUE +
+  "Resté trop longtemps en attente : vérifiez dans ZeptoMail, puis réécrivez l'e-mail s'il n'y figure pas.";
+
+/** Fin de la mention datée posée sur une alerte refermée parce que sa ligne avait changé. */
+export const MENTION_ALERTE_ECARTEE = " : la ligne avait changé.";
+
 /** Clé du verrou d'envoi d'une réponse. */
 export const cleVerrouEnvoiReponse = (g: GabaritEnvoiUnique, id: string): string =>
   `verrou:envoi-reponse:${g}:${id}`;

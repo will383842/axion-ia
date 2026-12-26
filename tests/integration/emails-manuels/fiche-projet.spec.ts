@@ -381,11 +381,49 @@ describe("« Défaire » une fusion", () => {
     return { absorbee, restee, defaire, ecrire };
   }
 
-  it("refuse si un e-mail d'une prestation rendue vise une personne de la fiche restée", async () => {
+  it("détache de la prestation un brouillon jamais mis en file vers une personne restée", async () => {
     const x = await fusion();
     const id = await x.ecrire(x.restee.adresseId);
+    await x.defaire();
+    expect(await ligne(id)).toMatchObject({
+      clientId: x.restee.clientId,
+      contactId: x.restee.contactId,
+      projetId: null,
+      statut: "brouillon",
+    });
+  });
+
+  it.each([
+    ["en file", { statut: "en_file", tentatives: 1 }],
+    ["parti", { statut: "envoye", tentatives: 1, envoyeLe: new Date() }],
+    ["en échec", { statut: "echec", tentatives: 1 }],
+    ["retenu", { statut: "retenu", tentatives: 1 }],
+    ["retenu sans aucune mise en file", { statut: "retenu", tentatives: 0 }],
+    ["brouillon déjà mis en file une fois", { statut: "brouillon", tentatives: 1 }],
+  ])(
+    "refuse si un e-mail %s d'une prestation rendue vise une personne restée",
+    async (_n, etat) => {
+      const x = await fusion();
+      const id = await x.ecrire(x.restee.adresseId);
+      await db.emailManuel.update({
+        where: { id },
+        data: { ...etat, corpsHtml: "<p>x</p>", corpsTexte: "x" },
+      });
+      const avant = await ligne(id);
+      await expect(x.defaire()).rejects.toThrow(/un e-mail d'une prestation à rendre/);
+      expect(await ligne(id)).toEqual(avant);
+    },
+  );
+
+  it("un refus annule aussi le détachement d'un brouillon voisin", async () => {
+    const x = await fusion();
+    const brouillon = await x.ecrire(x.restee.adresseId);
+    const autre = await x.ecrire(x.restee.adresseId);
+    expect(autre).not.toBe(brouillon);
+    await enEchec(autre);
+    const avant = await ligne(brouillon);
     await expect(x.defaire()).rejects.toThrow(/un e-mail d'une prestation à rendre/);
-    expect((await ligne(id)).clientId).toBe(x.restee.clientId);
+    expect(await ligne(brouillon)).toEqual(avant);
   });
 
   it("accepte si l'e-mail vise une personne venue de la fiche absorbée : il la suit", async () => {

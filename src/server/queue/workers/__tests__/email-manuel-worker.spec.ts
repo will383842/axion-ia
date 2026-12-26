@@ -160,7 +160,11 @@ vi.mock("@/server/email/email-log", () => ({
 }));
 
 import { hashEmailForLookup } from "@/lib/security/email-hash";
-import { MOTIF_ECHEC_SANS_ENVOI, PREFIXE_ISSUE_INCONNUE } from "@/lib/email/reponse-manuelle-etat";
+import {
+  MOTIF_ECHEC_SANS_ENVOI,
+  MOTIF_MANUEL_TROP_ANCIEN,
+  PREFIXE_ISSUE_INCONNUE,
+} from "@/lib/email/reponse-manuelle-etat";
 import { verdictAvantEnvoi } from "@/server/email/verdict-envoi";
 import { startEmailWorker } from "../email-worker";
 
@@ -786,10 +790,11 @@ describe("mise en file trop ancienne (règle des 23 h)", () => {
     expect(ligne()["motif"]).not.toContain("rien n'est parti");
   };
 
-  it("au-delà de 23 h : rien ne part, issue inconnue", async () => {
+  it("au-delà de 23 h : rien ne part, issue inconnue, motif propre", async () => {
     enFileDepuis(23 * HEURE);
     await processeur()(job());
     issueInconnue();
+    expect(ligne()["motif"]).toBe(MOTIF_MANUEL_TROP_ANCIEN);
   });
   it("juste sous 23 h : l'e-mail part", async () => {
     enFileDepuis(23 * HEURE - 60_000);
