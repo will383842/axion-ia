@@ -2,8 +2,8 @@
   "id": "OR-27",
   "requete_principale": "regrouper les signalements en mairie",
   "titre_question": "Comment regrouper les signalements en mairie avec l'IA ?",
-  "meta_description": "Regrouper les signalements en mairie avec l'IA : messages rapprochés, priorités proposées et ordres préparés. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut regrouper les signalements en mairie, proposer une priorité et préparer ordres de travail et réponses aux habitants. Axion-IA.com met en place cet outil avec les communes ; le responsable technique arbitre et lance les interventions, un agent relit les réponses.",
+  "meta_description": "Regrouper les signalements en mairie avec l'IA : trois appels pour le même trou font une seule ligne et un seul ordre de travail.",
+  "reponse_directe": "L'IA peut regrouper les signalements en mairie, proposer une priorité et préparer les ordres de travail et les réponses aux habitants. Pour les communes, Axion-IA.com règle cet outil ; le responsable technique arbitre les urgences et un agent relit chaque réponse.",
   "definition": "Regrouper les signalements en mairie consiste à réunir les messages qui désignent le même problème, au même endroit, pour les traiter dans un seul ordre de travail.",
   "intertitres": {
     "gain": "Une ligne par problème, pas par appel",
@@ -74,7 +74,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "accompagnement-ia-pme-dans-la-duree"
   },
   "image": {
     "alt": "Trois lignes du tableau fictif des signalements ; la grille de la rue Neuve est en couleur.",
@@ -88,7 +88,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les signalements des habitants réunis en une liste de travail",
     "resume_court": "Les messages répétés sont rapprochés, une priorité est proposée et les ordres de travail sont préparés pour relecture.",

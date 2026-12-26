@@ -1,9 +1,9 @@
 {
   "id": "PI-50",
-  "requete_principale": "consommations demandées par un client",
-  "titre_question": "L'IA peut-elle réunir les consommations demandées par un client ?",
-  "meta_description": "Réunir les consommations demandées par un client avec l'IA : kWh, litres et kilos relevés mois par mois. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA aide à réunir les consommations demandées par un client en relevant sur vos factures les kWh, les litres et les kilos, mois par mois. Axion-IA.com met en place ce relevé avec les TPE et les PME ; vous relisez avant de répondre.",
+  "requete_principale": "vos consommations",
+  "titre_question": "L'IA peut-elle relever vos consommations pour un client ?",
+  "meta_description": "Vos consommations demandées par un client, réunies avec l'IA : kWh, litres et kilos relevés sur vos factures, mois manquants signalés sans estimation.",
+  "reponse_directe": "Oui, l'IA peut relever vos consommations demandées par un client, à partir des factures, en kWh, en litres et en kilos, mois par mois. Axion-IA.com organise ce relevé avec les TPE et les PME, qui relisent le tableau avant de répondre au questionnaire.",
   "definition": "Les consommations demandées par un client sont les quantités d'électricité, de carburant et de déchets qu'il vous demande d'indiquer, avec les factures d'où elles viennent.",
   "intertitres": {
     "gain": "Une réponse appuyée sur vos factures",
@@ -72,7 +72,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "former-equipes-ia-ou-faire-automatiser"
   },
   "image": {
     "alt": "Déchets relevés sur trois mois, exemple fictif ; ceux de mars, à retrouver, sont en couleur.",
@@ -86,7 +86,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Vos consommations réunies pour répondre à un client",
     "resume_court": "Électricité, carburant et déchets sont relevés sur vos factures, mois par mois, avant votre réponse au client.",

@@ -1,9 +1,9 @@
 {
   "id": "AA-16",
-  "requete_principale": "retards de paiement qui s'allongent",
-  "titre_question": "L'IA peut-elle voir les retards de paiement qui s'allongent ?",
-  "meta_description": "Repérer les retards de paiement qui s'allongent avec l'IA : sociétés clientes à rappeler. Exemple sur données fictives, conditions et limites.",
-  "reponse_directe": "L'IA peut suivre les retards de paiement qui s'allongent chez vos sociétés clientes et lire les annonces officielles les concernant. Axion-IA.com met en place cette veille avec les TPE et les PME ; vous appelez le client, puis décidez seul de la suite.",
+  "requete_principale": "retards de paiement",
+  "titre_question": "L'IA peut-elle repérer les retards de paiement ?",
+  "meta_description": "Repérer les retards de paiement qui s'allongent avec l'IA : sociétés à rappeler. Exemple fictif : un client passe de 3 à 26 jours de retard.",
+  "reponse_directe": "Oui, l'IA peut repérer les retards de paiement qui s'allongent chez vos sociétés clientes et lire les annonces officielles qui les concernent. L'appel au client et la suite restent votre décision, sur la veille qu'Axion-IA.com règle pour les TPE et les PME.",
   "definition": "Des retards de paiement qui s'allongent désignent la situation d'un client qui règle ses factures de plus en plus tard, comparé à ses propres habitudes des mois précédents.",
   "intertitres": {
     "gain": "Un signal avant que la somme grossisse",
@@ -69,11 +69,20 @@
       "reponse": "Non, la veille sur vos clients ne bloque aucune commande. Vous décidez seul de la suite : maintenir les conditions, demander un acompte ou attendre le règlement en cours. La liste rappelle les faits au moment de décider, avec la date du dernier appel. Si une annonce officielle concerne ce client, parlez-en à votre conseil habituel avant tout changement."
     }
   ],
-  "chiffre_public": null,
-  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "chiffre_public": {
+    "phrase": "Selon l'Observatoire des délais de paiement, le retard moyen de paiement entre entreprises atteignait 13,4 jours en France à fin 2025.",
+    "valeur": "13,4 jours",
+    "periode": "2025",
+    "source": "Observatoire des délais de paiement",
+    "titre": "Rapport annuel de l'Observatoire des délais de paiement 2025",
+    "url": "https://www.banque-france.fr/system/files/2026-09/Rapport%20de%20l%27Observatoire%20des%20d%C3%A9lais%20de%20paiement%202025.pdf",
+    "publie_le": "2026-09",
+    "consulte_le": "2026-12-26",
+    "extrait": "le retard moyen atteint 13,4 jours en France à fin 2025, légèrement sous son niveau de décembre 2024 (13,6 jours)."
+  },
   "liens": {
     "situation": null,
-    "article": null
+    "article": "accompagnement-ia-pme-dans-la-duree"
   },
   "image": {
     "alt": "Dernier retard de trois sociétés fictives ; Alba, à 26 jours, est mise en couleur.",
@@ -87,7 +96,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Repérez tôt un client qui paie de plus en plus tard",
     "resume_court": "Retards de vos sociétés clientes et annonces officielles suivis, avec une liste de clients à appeler.",

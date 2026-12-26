@@ -1,9 +1,9 @@
 {
   "id": "SP-51",
   "requete_principale": "rapport client d'agence",
-  "titre_question": "Comment préparer le rapport client d'agence avec l'IA ?",
-  "meta_description": "Préparer le rapport client d'agence avec l'IA : chiffres réunis, écarts calculés, source manquante signalée et commentaire à compléter. Exemple fictif.",
-  "reponse_directe": "L'IA peut préparer le rapport client d'agence en réunissant les chiffres de vos outils et en proposant un commentaire. Axion-IA.com met en place cette préparation avec les TPE et les PME ; le chef de projet relit, ajoute sa lecture et envoie lui-même.",
+  "titre_question": "L'IA peut-elle préparer le rapport client d'agence ?",
+  "meta_description": "Préparer le rapport client d'agence avec l'IA : chiffres réunis, écarts calculés, source manquante signalée et commentaire à compléter avant l'envoi.",
+  "reponse_directe": "L'IA peut préparer le rapport client d'agence en réunissant les chiffres de vos outils et en proposant un commentaire à compléter. Avant l'envoi, le chef de projet ajoute sa lecture ; la trame vient d'Axion-IA.com, qui accompagne agences en TPE ou PME.",
   "definition": "Un rapport client d'agence est le compte rendu périodique qui présente les chiffres des actions menées, explique leurs évolutions et propose la suite au client.",
   "intertitres": {
     "gain": "Consacrer son temps à l'analyse, pas aux captures",
@@ -75,7 +75,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "entreprises-accompagnement-ia-tpe-pme-gestion"
   },
   "image": {
     "alt": "Quatre indicateurs fictifs comparés d'août à septembre ; la baisse des demandes est mise en couleur.",
@@ -90,7 +90,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les chiffres du mois réunis et commentés pour chaque client",
     "resume_court": "Les chiffres de chaque client sont rassemblés, les écarts calculés et un commentaire préparé, que le chef de projet complète.",

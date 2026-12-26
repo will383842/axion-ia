@@ -2,8 +2,8 @@
   "id": "NV-54",
   "requete_principale": "compter le linge par client",
   "titre_question": "Comment compter le linge par client avec l'IA ?",
-  "meta_description": "Compter le linge par client avec l'IA : quantités livrées et reprises, écart suivi chaque mois. Exemple sur données fictives, conditions et limites.",
-  "reponse_directe": "L'IA peut aider une blanchisserie à compter le linge par client, à partir des quantités livrées et reprises notées par les chauffeurs. Axion-IA.com met en place ce suivi avec les TPE et les PME ; le dirigeant décide seul de la suite, client par client.",
+  "meta_description": "Compter le linge par client avec l'IA : pièces livrées et reprises à chaque passage, écart signalé au-delà du seuil que vous choisissez.",
+  "reponse_directe": "L'IA peut aider une blanchisserie à compter le linge par client, à partir des quantités livrées et reprises notées par les chauffeurs. Une blanchisserie, TPE ou PME, démarre avec Axion-IA.com sur une tournée ; le dirigeant décide ensuite, client par client.",
   "definition": "Compter le linge par client consiste à noter, à chaque passage, les pièces livrées et reprises chez lui, pour suivre l'écart entre les deux.",
   "intertitres": {
     "gain": "Voir chez quels clients l'écart se creuse",
@@ -74,7 +74,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "risques-automatiser-ia-petite-entreprise"
   },
   "image": {
     "alt": "Écarts fictifs de serviettes pour trois clients ; l'Hôtel Aubin, à 48, est mis en couleur.",
@@ -88,7 +88,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Suivez le linge livré et repris chez chaque client",
     "resume_court": "Les passages des chauffeurs alimentent un compte de linge par client et un relevé mensuel.",

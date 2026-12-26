@@ -1,9 +1,9 @@
 {
   "slug": "chantiers-qui-depassent-le-budget",
   "requete_principale": "dépassement de budget de chantier",
-  "titre_question": "Dépassement de budget de chantier : que faire ?",
+  "titre_question": "Comment repérer un dépassement de budget de chantier ?",
   "meta_description": "Dépassement de budget de chantier : comparez chaque semaine le dépensé et le reste à faire, repérez le poste qui glisse et agissez avant la fin.",
-  "reponse_directe": "Un dépassement de budget de chantier se voit en additionnant chaque semaine le dépensé et le reste à dépenser, puis en comparant au budget. Commencez par un chantier encore ouvert. Axion-IA.com aide les TPE et les PME à organiser ce suivi avec l'IA.",
+  "reponse_directe": "Un dépassement de budget de chantier se voit en additionnant chaque semaine le dépensé et le reste à dépenser, puis en comparant au budget. Commencez par un chantier encore ouvert. Axion-IA.com aide les TPE et les PME à tenir ce point chaque semaine avec l'IA.",
   "definition": "Un dépassement de budget de chantier est la part du coût réel des travaux qui va au-delà de ce que l'entreprise avait prévu en établissant son devis.",
   "intro": "Le devis paraissait juste. Puis une livraison a glissé, une équipe est revenue reprendre un détail, le client a demandé un ajout au passage. Chaque incident semblait petit, et personne ne les a additionnés.\n\nSouvent, l'écart apparaît quand les factures sont toutes arrivées, donc trop tard. L'enjeu est de le voir pendant les travaux, quand vous pouvez encore réorganiser une équipe, corriger un achat ou parler au client.",
   "signaux": [
@@ -31,7 +31,7 @@
       ]
     },
     {
-      "intertitre": "Comparer chaque semaine le dépensé au prévu",
+      "intertitre": "Comment comparer chaque semaine le dépensé au prévu ?",
       "texte": "Le montant déjà dépensé ne suffit pas. Demandez aussi au responsable ce qu'il reste à faire, en heures et en achats. La somme des deux donne le coût attendu à la fin.\n\nComparez ce total au budget, poste par poste. Quand un poste glisse, cherchez la cause la même semaine : métré trop court, prix d'achat différent, travail ajouté ou équipe mal préparée.",
       "cas": [
         {
@@ -141,8 +141,8 @@
   "chiffres_publics": [],
   "questions": [
     {
-      "question": "Comment savoir qu'un chantier dérape avant la fin ?",
-      "reponse": "Un chantier qui dérape se voit quand le dépensé, ajouté au reste à faire, dépasse le budget prévu. Faites ce calcul chaque semaine avec la personne sur place. Regarder seulement les factures reçues rassure à tort, car des achats et des heures ne sont pas encore enregistrés."
+      "question": "Pourquoi les factures reçues ne suffisent-elles pas à suivre un chantier ?",
+      "reponse": "Les factures reçues rassurent à tort, car des achats et des heures ne sont pas encore enregistrés. Un chantier qui dérape se voit quand le dépensé, ajouté au reste à faire, dépasse le budget prévu. Faites ce calcul chaque semaine avec la personne sur place."
     },
     {
       "question": "Que faire quand le dépassement est déjà là ?",
@@ -166,7 +166,7 @@
     }
   ],
   "image": {
-    "alt": "Tableau fictif des écarts de trois postes d'un chantier ; le total dépasse le budget prévu de 1 800 €.",
+    "alt": "Extrait d'un tableau fictif : les écarts de trois postes d'un chantier ; le total dépasse le budget prévu de 1 800 €.",
     "legende": "Exemple type : voir l'écart à la fin du chantier dès le milieu des travaux.",
     "lignes": [
       ["Main-d'œuvre", "+1 500 €"],

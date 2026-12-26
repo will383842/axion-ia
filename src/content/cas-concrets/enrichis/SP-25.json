@@ -1,9 +1,9 @@
 {
   "id": "SP-25",
-  "requete_principale": "marge par plat entre restaurants",
-  "titre_question": "Comment comparer la marge par plat entre restaurants avec l'IA ?",
-  "meta_description": "Comparer la marge par plat entre restaurants avec l'IA : grammages et prix d'achat côte à côte. Exemple sur données fictives, conditions et limites.",
-  "reponse_directe": "L'IA peut comparer la marge par plat entre restaurants à partir des recettes, des prix de carte et des factures d'achat de chaque adresse. Axion-IA.com met en place cette comparaison avec les TPE et les PME ; vous décidez ensuite quoi revoir avec vos chefs.",
+  "requete_principale": "marge par plat",
+  "titre_question": "L'IA peut-elle comparer la marge par plat des restaurants ?",
+  "meta_description": "Comparer la marge par plat entre restaurants avec l'IA : grammages et prix d'achat côte à côte, pour un même burger servi à trois adresses fictives.",
+  "reponse_directe": "Oui, l'IA peut comparer la marge par plat entre restaurants et montrer si l'écart vient du prix d'achat ou du grammage, d'après recettes, cartes et factures. Vous décidez avec vos chefs quoi revoir ; Axion-IA.com monte la comparaison pour les groupes en TPE ou PME.",
   "definition": "La marge par plat entre restaurants désigne, pour une même assiette, le prix de vente hors taxes moins le coût des ingrédients, calculé de la même façon dans chaque établissement.",
   "intertitres": {
     "gain": "Savoir d'où vient l'écart",
@@ -74,7 +74,7 @@
   ],
   "liens": {
     "situation": null,
-    "article": null
+    "article": "risques-automatiser-ia-petite-entreprise"
   },
   "image": {
     "alt": "Marge fictive du même burger dans trois restaurants ; le Port, à 9,38 € HT, ressort en couleur.",
@@ -88,7 +88,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Le même plat comparé entre vos trois adresses",
     "resume_court": "Recettes, grammages et achats de vos restaurants sont comparés plat par plat, pour voir d'où viennent les écarts de marge.",

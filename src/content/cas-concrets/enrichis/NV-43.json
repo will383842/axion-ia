@@ -1,9 +1,9 @@
 {
   "id": "NV-43",
   "requete_principale": "annoncer un supplément au client",
-  "titre_question": "Comment annoncer un supplément au client avec l'IA ?",
-  "meta_description": "Annoncer un supplément au client avec l'IA : photo à la réservation, prix et durée proposés avant la venue. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut vous aider à annoncer un supplément au client avant sa venue, avec le prix et la durée tirés de votre grille. Axion-IA.com met en place ce circuit avec les TPE et les PME ; chaque prix avec supplément attend votre confirmation avant envoi.",
+  "titre_question": "Annoncer un supplément au client : que peut faire l'IA ?",
+  "meta_description": "Annoncer un supplément au client avec l'IA : photo à la réservation, prix et durée calculés sur votre grille, confirmation avant la venue.",
+  "reponse_directe": "Pour annoncer un supplément au client dès la réservation, l'IA peut préparer le prix et la durée à partir de votre grille. Dans une TPE ou une PME de services, Axion-IA.com monte la réservation avec photo ; vous confirmez chaque supplément avant envoi.",
   "definition": "Annoncer un supplément au client consiste à lui dire, avant de commencer, ce qui sera compté en plus du tarif habituel, pour quel travail et pour quelle durée.",
   "intertitres": {
     "gain": "Un prix dit avant, pas à la caisse",
@@ -75,7 +75,7 @@
   "motif": "Aucun chiffre public vérifié ne porte sur les suppléments annoncés après le travail.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "questions-prestataire-ia-avant-de-signer"
   },
   "image": {
     "alt": "Trois prix fictifs de toilettage ; celui de Nouba, avec démêlage, est en couleur.",
@@ -89,7 +89,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "a_verifier_droit": null,
   "textes_reecrits": {
     "titre": "Le supplément est annoncé avant la venue, avec la bonne durée",

@@ -1,9 +1,9 @@
 {
   "id": "CV-06",
   "requete_principale": "répondre aux clients étrangers",
-  "titre_question": "Comment répondre aux clients étrangers avec l'IA ?",
-  "meta_description": "Répondre aux clients étrangers avec l'IA : message lu en français, réponse préparée dans leur langue. Exemple sur données fictives, limites comprises.",
-  "reponse_directe": "L'IA peut vous aider à répondre aux clients étrangers : leur message s'affiche en français et une réponse est préparée dans leur langue. Axion-IA.com met en place cet outil avec les TPE et les PME ; vous relisez et validez avant l'envoi.",
+  "titre_question": "Peut-on répondre aux clients étrangers avec l'IA ?",
+  "meta_description": "Répondre aux clients étrangers avec l'IA : message lu en français, prix et dates tirés de vos tarifs, réponse validée avant l'envoi.",
+  "reponse_directe": "On peut répondre aux clients étrangers avec l'IA : leur message s'affiche en français et la réponse est préparée dans leur propre langue. Axion-IA.com branche la traduction sur les tarifs et disponibilités des TPE et PME, qui relisent avant chaque envoi.",
   "definition": "Répondre aux clients étrangers consiste à comprendre leur message, puis à leur donner dans leur langue des informations exactes sur les disponibilités, les prix et les conditions.",
   "intertitres": {
     "gain": "Ne plus laisser dormir un message étranger",
@@ -74,7 +74,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "questions-prestataire-ia-avant-de-signer"
   },
   "image": {
     "alt": "Réponse fictive à un client étranger : dates, prix, puis l'arrivée de 22 h mise en couleur.",
@@ -88,7 +88,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les messages des clients étrangers lus en français",
     "resume_court": "Le message du client s'affiche en français et une réponse dans sa langue est prête à relire et à valider.",

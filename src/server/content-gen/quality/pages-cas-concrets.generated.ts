@@ -8,7 +8,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Gagnez les visiteurs du soir avec un assistant sur votre site",
       "Un assistant sur votre site répond le soir avec vos informations",
-      "Comment répondre aux visiteurs du soir avec l'IA ?",
+      "L'IA peut-elle répondre aux visiteurs du soir ?",
     ],
   },
   {
@@ -16,7 +16,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Gardez les ventes qui dorment dans vos messageries",
       "Les messages de vos clients réunis et confiés à quelqu'un",
-      "Comment centraliser les messages clients avec l'IA ?",
+      "Peut-on centraliser les messages clients avec l'IA ?",
     ],
   },
   {
@@ -36,7 +36,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Vendez aux clients étrangers en répondant dans leur langue",
       "Les messages des clients étrangers lus en français",
-      "Comment répondre aux clients étrangers avec l'IA ?",
+      "Peut-on répondre aux clients étrangers avec l'IA ?",
     ],
   },
   {
@@ -52,7 +52,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Protégez vos marges avec des devis fidèles à vos tarifs",
       "Le devis comparé à vos tarifs avant son envoi",
-      "Comment contrôler les prix d'un devis avec l'IA ?",
+      "L'IA peut-elle contrôler les prix d'un devis ?",
     ],
   },
   {
@@ -68,7 +68,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Chiffrez plus de demandes à partir d'un plan coté",
       "Les quantités de votre plan coté, prêtes à être contrôlées",
-      "Comment chiffrer un devis sur plan avec l'IA ?",
+      "L'IA peut-elle chiffrer un devis sur plan ?",
     ],
   },
   {
@@ -76,7 +76,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Encaissez l'acompte avant d'avancer l'argent des achats",
       "Demandez l'acompte avant d'engager les achats de la commande",
-      "Comment préparer la facture d'acompte à la signature avec l'IA ?",
+      "L'IA peut-elle préparer la facture d'acompte ?",
     ],
   },
   {
@@ -84,7 +84,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Signez avant l'expiration : chaque devis suivi et relancé à temps",
       "Suivez chaque devis envoyé jusqu'à sa date limite",
-      "Comment suivre un devis avant expiration avec l'IA ?",
+      "Peut-on suivre un devis avant expiration avec l'IA ?",
     ],
   },
   {
@@ -92,7 +92,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Réveillez vos devis sans réponse, les plus gros d'abord",
       "Vos devis en attente, rangés du plus gros au plus petit",
-      "Quels devis relancer en premier avec l'IA ?",
+      "L'IA peut-elle dire quels devis relancer en premier ?",
     ],
   },
   {
@@ -100,7 +100,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Signez davantage sans baisser vos prix à l'aveugle",
       "Comprenez ce qui fait refuser vos devis avant de corriger",
-      "Comment connaître les raisons des devis refusés avec l'IA ?",
+      "Pourquoi chercher les raisons des devis refusés avec l'IA ?",
     ],
   },
   {
@@ -108,7 +108,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Défendez mieux votre prix avec une proposition envoyée à chaud",
       "Vos notes de rendez-vous deviennent une proposition à relire",
-      "Comment rédiger une proposition commerciale avec l'IA ?",
+      "L'IA peut-elle rédiger une proposition commerciale ?",
     ],
   },
   {
@@ -124,7 +124,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Gagnez des rendez-vous en répondant au prospect à chaud",
       "Une réponse au prospect avec vos créneaux à réserver",
-      "Comment proposer un rendez-vous après un formulaire avec l'IA ?",
+      "Peut-on fixer un rendez-vous après un formulaire avec l'IA ?",
     ],
   },
   {
@@ -132,7 +132,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Prospectez toute l'année avec une liste ciblée et des messages relus",
       "Une liste d'entreprises ciblées et un message à relire pour chacune",
-      "Comment trouver une liste d'entreprises à prospecter avec l'IA ?",
+      "L'IA peut-elle faire une liste d'entreprises à prospecter ?",
     ],
   },
   {
@@ -140,7 +140,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Concluez davantage en arrivant au rendez-vous déjà informé",
       "Arrivez au rendez-vous avec le dossier du client en une page",
-      "Comment préparer la fiche client avant un rendez-vous avec l'IA ?",
+      "Peut-on préparer une fiche client avec l'IA ?",
     ],
   },
   {
@@ -148,7 +148,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Ne perdez plus d'affaires : le rendez-vous dicté se classe seul",
       "La visite dictée à l'arrêt, mise au propre et rangée dans la fiche client",
-      "Comment classer un compte rendu de visite dicté avec l'IA ?",
+      "Peut-on dicter un compte rendu de visite avec l'IA ?",
     ],
   },
   {
@@ -156,7 +156,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Tenez vos promesses : tout sur un client en une page",
       "Devis, promesses et réclamations d'un client réunis sur une page",
-      "Comment afficher la fiche client pendant l'appel avec l'IA ?",
+      "Peut-on afficher la fiche client pendant l'appel avec l'IA ?",
     ],
   },
   {
@@ -180,7 +180,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Facturez plus tôt avec un nouveau client accueilli dès la signature",
       "Un nouveau client accueilli dès son accord, et ses pièces suivies",
-      "Comment réunir les pièces d'un nouveau client avec l'IA ?",
+      "Peut-on réunir les pièces d'un nouveau client avec l'IA ?",
     ],
   },
   {
@@ -188,7 +188,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Remplissez votre agenda même quand vous êtes fermé",
       "Vos clientes réservent leur coupe quand le salon est fermé",
-      "Comment faire réserver une coupe en ligne avec l'IA ?",
+      "L'IA peut-elle faire réserver une coupe en ligne ?",
     ],
   },
   {
@@ -204,7 +204,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Récupérez vos créneaux annulés grâce à la liste d'attente",
       "Une place libérée proposée aux personnes en attente",
-      "Comment proposer un créneau annulé avec l'IA ?",
+      "L'IA peut-elle gérer une liste d'attente de rendez-vous ?",
     ],
   },
   {
@@ -212,7 +212,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Remplissez mieux votre salle avec des réservations sans téléphone",
       "Les demandes de table inscrites au planning du restaurant",
-      "L'IA peut-elle gérer les réservations par message au restaurant ?",
+      "Comment gérer les réservations par message avec l'IA ?",
     ],
   },
   {
@@ -228,7 +228,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Montrez votre vrai travail en demandant un avis à chaque client",
       "La même demande d'avis envoyée à chacun de vos clients",
-      "Comment demander un avis après chaque prestation avec l'IA ?",
+      "Peut-on demander un avis après chaque prestation avec l'IA ?",
     ],
   },
   {
@@ -256,7 +256,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Gagnez de la marge en proposant le bon complément",
       "Au comptoir, les compléments utiles affichés au vendeur",
-      "Comment proposer un complément au comptoir avec l'IA ?",
+      "Quel complément au comptoir l'IA peut-elle suggérer ?",
     ],
   },
   {
@@ -264,7 +264,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Reconduisez vos contrats avant que la concurrence ne passe",
       "Vos renouvellements de contrats préparés avant l'échéance",
-      "Comment préparer un renouvellement de contrat avec l'IA ?",
+      "L'IA peut-elle préparer un renouvellement de contrat ?",
     ],
   },
   {
@@ -272,7 +272,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Protégez vos meilleurs clients en ne les laissant jamais sans nouvelles",
       "Vos clients les plus importants suivis avec une date de contact",
-      "Comment suivre ses meilleurs clients avec l'IA ?",
+      "Pourquoi suivre ses meilleurs clients avec l'IA ?",
     ],
   },
   {
@@ -280,7 +280,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Vendez davantage à ceux qui vous connaissent avec une lettre régulière",
       "Une lettre régulière préparée pour vos clients professionnels",
-      "Comment écrire une lettre aux clients professionnels avec l'IA ?",
+      "Comment écrire aux clients professionnels avec l'IA ?",
     ],
   },
   {
@@ -288,7 +288,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Gardez vos clients avec un dossier complet dès le premier message",
       "Le dossier de panne ouvert dès le premier message du client",
-      "Comment ouvrir un dossier de dépannage en atelier avec l'IA ?",
+      "Comment ouvrir un dossier de dépannage avec l'IA ?",
     ],
   },
   {
@@ -296,7 +296,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Protégez votre marge en clôturant chaque réclamation à temps",
       "Chaque réclamation suivie avec son responsable jusqu'à la clôture",
-      "Comment suivre et clôturer une réclamation avec l'IA ?",
+      "L'IA peut-elle suivre et clôturer une réclamation ?",
     ],
   },
   {
@@ -304,7 +304,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Absorbez plus de commandes en informant le client sans appel",
       "Le client prévenu par message à chaque étape de sa commande",
-      "Comment envoyer le suivi de commande par message avec l'IA ?",
+      "Peut-on envoyer le suivi de commande par message avec l'IA ?",
     ],
   },
   {
@@ -312,7 +312,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Payez moins de réparations en corrigeant la cause la plus chère",
       "Les réclamations regroupées par cause et chiffrées",
-      "Comment chiffrer le coût des réclamations avec l'IA ?",
+      "Pourquoi chiffrer le coût des réclamations avec l'IA ?",
     ],
   },
   {
@@ -320,7 +320,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Transformez les questions des réseaux sociaux en ventes",
       "Les questions de prix sous vos photos, repérées et préparées",
-      "Comment répondre aux demandes de prix en commentaire avec l'IA ?",
+      "L'IA peut-elle traiter les demandes de prix en commentaire ?",
     ],
   },
   {
@@ -328,7 +328,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Mettez votre budget publicité là où il rapporte des clients",
       "Voir ce que chaque source de clients vous coûte",
-      "Comment calculer le coût d'un client par publicité avec l'IA ?",
+      "Comment calculer le coût d'un client avec l'IA ?",
     ],
   },
   {
@@ -348,7 +348,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Recevez des demandes plus précises avec un simulateur de prix",
       "Vos visiteurs obtiennent une fourchette et précisent leur demande",
-      "Comment proposer une estimation de prix en ligne avec l'IA ?",
+      "Faut-il proposer une estimation de prix en ligne avec l'IA ?",
     ],
   },
   {
@@ -356,7 +356,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Vendez plus aux heures de pointe avec le retrait réservé",
       "Le retrait à heure choisie aux heures de pointe",
-      "Comment gérer les commandes à emporter en boulangerie avec l'IA ?",
+      "Comment gérer les commandes à emporter avec l'IA ?",
     ],
   },
   {
@@ -364,7 +364,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Vendez mieux avec moins de route grâce à la tournée préparée",
       "La tournée de la journée proposée la veille, avec les fiches clients",
-      "Comment organiser la tournée de visites du commercial avec l'IA ?",
+      "Tournée de visites du commercial : que peut faire l'IA ?",
     ],
   },
   {
@@ -372,7 +372,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Embauchez seulement quand l'activité le demande vraiment",
       "Voir les heures où l'accueil déborde avant de changer les présences",
-      "Comment suivre les appels manqués heure par heure avec l'IA ?",
+      "Peut-on analyser ses appels manqués avec l'IA ?",
     ],
   },
   {
@@ -380,7 +380,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Évitez les ventes manquées avec une fiche en ligne toujours juste",
       "Les informations du magasin comparées sur les cartes et les annuaires",
-      "Comment corriger les horaires en ligne du magasin avec l'IA ?",
+      "Horaires en ligne du magasin : que peut corriger l'IA ?",
     ],
   },
   {
@@ -400,7 +400,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Protégez vos marges en dictant chaque dépense sur le moment",
       "Chaque dépense dictée est classée avec son ticket",
-      "Comment dicter une dépense avec l'IA ?",
+      "Peut-on dicter une dépense à son téléphone avec l'IA ?",
     ],
   },
   {
@@ -408,7 +408,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Décidez à temps en interrogeant vos chiffres à la voix",
       "Vos questions sur les chiffres, posées à la voix ou à l'écrit",
-      "Comment interroger sa comptabilité à la voix avec l'IA ?",
+      "Peut-on interroger sa comptabilité à la voix avec l'IA ?",
     ],
   },
   {
@@ -416,7 +416,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Payez moins de remise en ordre avec des pièces rangées seules",
       "Vos factures et justificatifs nommés et classés à leur arrivée",
-      "Comment ranger les pièces comptables avec l'IA ?",
+      "L'IA peut-elle ranger les pièces comptables ?",
     ],
   },
   {
@@ -440,7 +440,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Corrigez dès le mois suivant en connaissant votre résultat tôt",
       "Le résultat du mois estimé sans attendre le bilan",
-      "Comment estimer le résultat du mois avec l'IA ?",
+      "Peut-on estimer le résultat du mois avec l'IA ?",
     ],
   },
   {
@@ -448,7 +448,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Payez moins de reprises avec un dossier de bilan déjà prêt",
       "Un dossier de bilan qui se remplit mois après mois",
-      "Comment préparer les pièces du bilan chaque mois avec l'IA ?",
+      "L'IA peut-elle préparer les pièces du bilan ?",
     ],
   },
   {
@@ -456,7 +456,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Encaissez plus tôt en facturant dès la fin du travail",
       "La facture est préparée dès que le travail est terminé",
-      "Comment facturer un travail terminé avec l'IA ?",
+      "Facturer un travail terminé : que peut faire l'IA ?",
     ],
   },
   {
@@ -464,7 +464,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Sécurisez vos revenus réguliers avec des factures émises à date",
       "Vos factures récurrentes préparées à la date prévue au contrat",
-      "Comment facturer les contrats récurrents avec l'IA ?",
+      "L'IA peut-elle facturer les contrats récurrents ?",
     ],
   },
   {
@@ -472,7 +472,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Retrouvez le chiffre d'affaires déjà gagné mais jamais facturé",
       "Repérez chaque semaine le travail fait mais pas encore facturé",
-      "L'IA peut-elle retrouver les prestations jamais facturées ?",
+      "L'IA peut-elle retrouver des prestations jamais facturées ?",
     ],
   },
   {
@@ -480,7 +480,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Passez à la facture électronique sans bloquer vos encaissements",
       "Des fiches clients remises au propre avant la facture électronique",
-      "Fiche client facture électronique : que peut faire l'IA ?",
+      "Que vérifie l'IA avant la facture électronique ?",
     ],
   },
   {
@@ -488,7 +488,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Faites-vous payer plus vite avec un lien sur chaque facture",
       "Une facture que le client peut régler d'un clic, avec des rappels suivis",
-      "Lien de paiement sur facture : que peut faire l'IA ?",
+      "Peut-on suivre un lien de paiement avec l'IA ?",
     ],
   },
   {
@@ -504,7 +504,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Gardez votre argent à vue avec les créances à jour",
       "Ce que chaque client doit, sous les yeux au moment de la commande",
-      "Comment voir l'encours client avant commande avec l'IA ?",
+      "Peut-on voir l'encours client avant commande avec l'IA ?",
     ],
   },
   {
@@ -512,7 +512,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Limitez les gros impayés en repérant tôt un client fragile",
       "Repérez tôt un client qui paie de plus en plus tard",
-      "L'IA peut-elle voir les retards de paiement qui s'allongent ?",
+      "L'IA peut-elle repérer les retards de paiement ?",
     ],
   },
   {
@@ -536,7 +536,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Gardez votre trésorerie jusqu'à la bonne date de paiement",
       "Vos paiements fournisseurs réunis en un lot à contrôler",
-      "Comment payer ses fournisseurs à échéance avec l'IA ?",
+      "Peut-on payer ses fournisseurs à échéance avec l'IA ?",
     ],
   },
   {
@@ -552,7 +552,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Protégez vos marges en payant seulement ce que vous recevez",
       "Les factures fournisseurs comparées à ce que vous avez reçu",
-      "Comment comparer facture et bon de réception avec l'IA ?",
+      "L'IA peut-elle comparer facture et bon de réception ?",
     ],
   },
   {
@@ -560,7 +560,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Réduisez vos charges en repérant hausses et abonnements oubliés",
       "Vos hausses et services en ligne à revoir, réunis chaque mois",
-      "Comment voir les hausses sur factures récurrentes avec l'IA ?",
+      "L'IA peut-elle repérer des factures récurrentes en hausse ?",
     ],
   },
   {
@@ -568,7 +568,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Récupérez les avoirs et remises que vos fournisseurs vous doivent",
       "Les avoirs et remises promis par vos fournisseurs restent suivis",
-      "Comment suivre un avoir fournisseur non reçu avec l'IA ?",
+      "Peut-on réclamer un avoir fournisseur non reçu avec l'IA ?",
     ],
   },
   {
@@ -576,7 +576,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Allégez vos charges en renégociant avant la reconduction des contrats",
       "Voir venir les dates de préavis avant la reconduction",
-      "Comment suivre les dates de préavis des contrats avec l'IA ?",
+      "L'IA peut-elle suivre les dates de préavis des contrats ?",
     ],
   },
   {
@@ -584,7 +584,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Gardez chaque justificatif de frais en le photographiant tout de suite",
       "Chaque ticket photographié devient une ligne de note de frais",
-      "Comment saisir un justificatif de frais en photo avec l'IA ?",
+      "Peut-on saisir un justificatif de frais en photo avec l'IA ?",
     ],
   },
   {
@@ -592,7 +592,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Déduisez vos dépenses en récupérant chaque justificatif à temps",
       "Chaque dépense sans pièce réclamée à la bonne personne",
-      "Comment réclamer les justificatifs manquants avec l'IA ?",
+      "L'IA peut-elle réclamer les justificatifs manquants ?",
     ],
   },
   {
@@ -615,7 +615,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Gardez chaque vente en voyant ce que coûte chaque encaissement",
       "Vos ventes en boutique et en ligne rapprochées de la banque",
-      "Comment expliquer un écart entre caisse et banque avec l'IA ?",
+      "L'IA peut-elle expliquer un écart entre caisse et banque ?",
     ],
   },
   {
@@ -623,7 +623,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Défendez votre demande de prêt avec des chiffres bien préparés",
       "Les chiffres de votre demande de prêt réunis et expliqués",
-      "Comment réunir les chiffres d'une demande de prêt avec l'IA ?",
+      "Peut-on chiffrer une demande de prêt avec l'IA ?",
     ],
   },
   {
@@ -631,7 +631,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Préparez votre déclaration de TVA sans l'urgence de la veille",
       "Les pièces absentes du dossier comptable repérées plus tôt",
-      "L'IA peut-elle repérer les écritures du mois à compléter ?",
+      "Comment repérer les écritures à compléter avec l'IA ?",
     ],
   },
   {
@@ -639,7 +639,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Limitez les oublis avec toutes vos échéances sur un calendrier",
       "Vos échéances réunies, avec un nom en face de chacune",
-      "L'IA peut-elle tenir le calendrier d'échéances de l'entreprise ?",
+      "Comment tenir un calendrier d'échéances avec l'IA ?",
     ],
   },
   {
@@ -647,7 +647,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Repérez à temps les aides qui pourraient financer vos projets",
       "Des pistes d'aides à vérifier pour votre projet",
-      "Comment chercher des pistes d'aides pour un projet avec l'IA ?",
+      "L'IA peut-elle chercher des pistes d'aides pour un projet ?",
     ],
   },
   {
@@ -655,7 +655,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Limitez les arrêts de chantier en suivant la validité des attestations",
       "Les attestations qui prennent fin pendant vos chantiers",
-      "Attestation de sous-traitant qui expire : que peut faire l'IA ?",
+      "Peut-on suivre l'attestation d'un sous-traitant avec l'IA ?",
     ],
   },
   {
@@ -663,7 +663,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Payez les heures justes avec une paie contrôlée avant calcul",
       "Les éléments du mois réunis et vérifiés avant le calcul de la paie",
-      "Comment réunir heures et primes avant la paie avec l'IA ?",
+      "L'IA peut-elle réunir heures et primes avant la paie ?",
     ],
   },
   {
@@ -675,7 +675,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Évitez les erreurs de commande sans les recopier à la main",
       "Vos commandes reçues préparées dans le logiciel, écarts surlignés",
-      "Comment saisir les bons de commande avec l'IA ?",
+      "Peut-on saisir les bons de commande avec l'IA ?",
     ],
   },
   {
@@ -683,7 +683,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Tenez votre budget en voyant chaque achat avant sa commande",
       "Vos demandes d'achat orientées vers la bonne personne avant la dépense",
-      "Comment traiter une demande d'achat avant commande avec l'IA ?",
+      "Peut-on faire valider une demande d'achat avec l'IA ?",
     ],
   },
   {
@@ -715,7 +715,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Mieux vous faire indemniser avec un sinistre déclaré à temps",
       "Votre déclaration de sinistre préparée et le dossier suivi",
-      "Comment suivre un dossier de sinistre avec l'IA ?",
+      "Peut-on suivre un dossier de sinistre avec l'IA ?",
     ],
   },
   {
@@ -723,7 +723,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Arrêtez de payer l'énergie et les lignes qui ne servent plus",
       "Les factures d'énergie et de téléphone comparées, site par site",
-      "Comment voir les lignes téléphoniques inutilisées avec l'IA ?",
+      "L'IA peut-elle repérer une ligne téléphonique inutilisée ?",
     ],
   },
   {
@@ -731,7 +731,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Pilotez votre marge avec trois scénarios mis à jour",
       "Trois scénarios de budget et le réel du mois en regard",
-      "Comment construire un budget en trois scénarios avec l'IA ?",
+      "Pourquoi construire un budget en trois scénarios avec l'IA ?",
     ],
   },
   {
@@ -739,7 +739,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Sachez quelle société rapporte avec des comptes réunis et rapprochés",
       "Les chiffres de vos sociétés réunis et leurs échanges rapprochés",
-      "Comment réunir les comptes de plusieurs sociétés avec l'IA ?",
+      "L'IA peut-elle réunir les comptes de plusieurs sociétés ?",
     ],
   },
   {
@@ -747,7 +747,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Protégez votre marge en voyant les écarts de caisse dès le lendemain",
       "Les écarts d'espèces du magasin vus dès le lendemain",
-      "Comment calculer l'écart de caisse du magasin avec l'IA ?",
+      "Peut-on calculer l'écart de caisse du magasin avec l'IA ?",
     ],
   },
   {
@@ -763,7 +763,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Évitez les erreurs de prix avec un seul fichier juste",
       "Vos anciens tableaux clients réunis dans une version unique",
-      "Comment fusionner des fichiers clients avec l'IA ?",
+      "Peut-on fusionner des fichiers clients avec l'IA ?",
     ],
   },
   {
@@ -771,7 +771,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Réduisez les avoirs en saisissant chaque commande une seule fois",
       "Une commande notée une fois, reprise dans vos outils",
-      "L'IA peut-elle reprendre une commande saisie une seule fois ?",
+      "Peut-on saisir une commande une seule fois avec l'IA ?",
     ],
   },
   {
@@ -779,7 +779,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Gardez vos clients quand un salarié part avec ses notes",
       "Les dossiers clients transmis avant un départ",
-      "Comment préparer la passation des dossiers clients avec l'IA ?",
+      "L'IA peut-elle aider à la passation des dossiers clients ?",
     ],
   },
   {
@@ -795,7 +795,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Décidez plus vite en réunion avec cinq chiffres partagés",
       "Une page de cinq chiffres partagés avant votre réunion",
-      "Comment préparer cinq chiffres avant la réunion avec l'IA ?",
+      "L'IA peut-elle préparer cinq chiffres avant la réunion ?",
     ],
   },
   {
@@ -803,7 +803,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Rattrapez le mois avec les ventes de la veille chaque matin",
       "Les ventes de la veille et le total du mois chaque matin",
-      "Comment recevoir les ventes de la veille avec l'IA ?",
+      "L'IA peut-elle m'envoyer les ventes de la veille ?",
     ],
   },
   {
@@ -827,7 +827,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Rassurez banque et associés avec un rapport mensuel prêt à relire",
       "Le rapport du mois préparé pour la banque et les associés",
-      "Comment préparer un rapport mensuel pour la banque avec l'IA ?",
+      "L'IA peut-elle rédiger un rapport mensuel pour la banque ?",
     ],
   },
   {
@@ -835,7 +835,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Commandez mieux en comparant vos saisons sur les mêmes bases",
       "Comparez vos saisons avec les mêmes définitions",
-      "Comment comparer deux saisons de ventes avec l'IA ?",
+      "Peut-on comparer deux saisons de ventes avec l'IA ?",
     ],
   },
   {
@@ -843,7 +843,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Rattrapez vos ventes en cours d'année avec des objectifs visibles",
       "L'objectif de l'année, suivi de la visite à la signature",
-      "Comment voir un retard sur l'objectif de devis avec l'IA ?",
+      "L'IA peut-elle signaler un retard sur l'objectif de devis ?",
     ],
   },
   {
@@ -859,7 +859,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Évitez les ventes perdues avec une alerte avant la rupture",
       "Une alerte d'achat avant que l'article phare manque",
-      "Comment calculer un seuil d'alerte de stock avec l'IA ?",
+      "Quel seuil d'alerte de stock l'IA peut-elle proposer ?",
     ],
   },
   {
@@ -867,7 +867,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Libérez votre argent immobilisé dans les articles qui dorment",
       "Voyez l'argent retenu par les articles qui ne bougent plus",
-      "Comment dresser la liste des articles sans vente avec l'IA ?",
+      "L'IA peut-elle dresser la liste des articles sans vente ?",
     ],
   },
   {
@@ -883,7 +883,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Achetez au meilleur prix avec vos tarifs fournisseurs comparés",
       "Vos tarifs fournisseurs ramenés à la même mesure",
-      "L'IA peut-elle comparer les tarifs fournisseurs à unité égale ?",
+      "Comment comparer des tarifs fournisseurs avec l'IA ?",
     ],
   },
   {
@@ -891,7 +891,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Évitez les équipes à l'attente en voyant les retards de livraison",
       "Vos dates de livraison redemandées avant le jour prévu",
-      "L'IA peut-elle obtenir la confirmation de livraison fournisseur ?",
+      "Comment suivre la confirmation de livraison avec l'IA ?",
     ],
   },
   {
@@ -899,7 +899,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Jetez moins en suivant les dates et les lots dès l'arrivée",
       "Les lots rangés par date saisie, pour moins jeter",
-      "Traiteur : comment ranger les lots par date avec l'IA ?",
+      "Peut-on suivre les lots d'un traiteur avec l'IA ?",
     ],
   },
   {
@@ -907,7 +907,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Réduisez l'intérim en urgence avec un planning qui propose",
       "Les personnes disponibles listées pour chaque créneau vide",
-      "Comment trouver un remplaçant pour un créneau vide avec l'IA ?",
+      "Remplaçant pour un créneau vide : que peut faire l'IA ?",
     ],
   },
   {
@@ -915,7 +915,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Facturez plus de journées avec un planning de chantiers juste",
       "Équipes, chantiers et matériel sur un même planning",
-      "L'IA peut-elle repérer les conflits d'un planning de chantiers ?",
+      "Comment repérer les conflits d'un planning avec l'IA ?",
     ],
   },
   {
@@ -923,7 +923,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Livrez à l'heure en suivant chaque ordre dans l'atelier",
       "Chaque ordre de fabrication visible étape par étape",
-      "Comment suivre les ordres de fabrication en atelier avec l'IA ?",
+      "L'IA peut-elle suivre les ordres de fabrication en atelier ?",
     ],
   },
   {
@@ -931,7 +931,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Fixez le juste prix en connaissant le temps de chaque projet",
       "Le temps de chaque projet comparé aux heures vendues",
-      "Comment comparer les heures passées par projet avec l'IA ?",
+      "Peut-on comparer les heures passées par projet avec l'IA ?",
     ],
   },
   {
@@ -939,7 +939,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Promettez des dates tenues en sachant qui pourra le faire",
       "Une date annoncée au client après examen de la charge",
-      "Comment annoncer une date de livraison tenable avec l'IA ?",
+      "Peut-on annoncer une date de livraison tenable avec l'IA ?",
     ],
   },
   {
@@ -947,7 +947,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Sachez où est votre matériel et quand l'entretenir",
       "Sachez qui a pris le matériel et quel entretien approche",
-      "Comment suivre l'emprunt du matériel de chantier avec l'IA ?",
+      "L'IA peut-elle suivre l'emprunt du matériel de chantier ?",
     ],
   },
   {
@@ -955,7 +955,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Évitez les arrêts de production avec un entretien prévu à temps",
       "Un entretien prévu pour chaque machine de l'atelier",
-      "Comment prévoir l'entretien des machines d'atelier avec l'IA ?",
+      "Entretien des machines d'atelier : que peut prévoir l'IA ?",
     ],
   },
   {
@@ -963,7 +963,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Agissez tôt avec une alerte dès qu'un chiffre déraille",
       "Soyez prévenu dès qu'un chiffre sort de sa fourchette",
-      "L'IA peut-elle donner l'alerte quand un chiffre dérape ?",
+      "L'IA peut-elle alerter quand un chiffre dérape ?",
     ],
   },
   {
@@ -971,7 +971,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Concentrez vos efforts sur les clients qui rapportent vraiment",
       "Voyez quels clients et produits laissent vraiment de la marge",
-      "Comment classer ses clients par marge avec l'IA ?",
+      "Peut-on classer ses clients par marge avec l'IA ?",
     ],
   },
   {
@@ -987,7 +987,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Facturez tous les travaux ajoutés depuis le terrain le jour même",
       "Les travaux ajoutés sur place remontent au bureau pour être facturés",
-      "Comment noter les travaux ajoutés sur place avec l'IA ?",
+      "Peut-on noter les travaux ajoutés sur place avec l'IA ?",
     ],
   },
   {
@@ -995,7 +995,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Sachez quelle boutique gagne vraiment avant d'en ouvrir une autre",
       "Deux boutiques comparées adresse par adresse, chaque mois",
-      "Comment comparer la rentabilité de deux boutiques avec l'IA ?",
+      "L'IA peut-elle comparer la rentabilité de deux boutiques ?",
     ],
   },
   {
@@ -1003,7 +1003,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Servez mieux avec la journée prête avant d'arriver",
       "Votre journée de magasin réunie sur une page avant l'ouverture",
-      "Comment préparer le point du matin en magasin avec l'IA ?",
+      "Point du matin en magasin : comment le préparer avec l'IA ?",
     ],
   },
   {
@@ -1011,7 +1011,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Réduisez les retards et factures fausses en notant vos fournisseurs",
       "Vos fournisseurs jugés sur des faits datés",
-      "Comment noter ses fournisseurs sur des faits avec l'IA ?",
+      "Peut-on noter ses fournisseurs sur des faits avec l'IA ?",
     ],
   },
   {
@@ -1035,7 +1035,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Payez la casse une fois en suivant chaque incident",
       "La casse et les pannes notées, avec les causes qui reviennent",
-      "Comment noter la casse et les pannes d'atelier avec l'IA ?",
+      "Pourquoi noter la casse et les pannes avec l'IA ?",
     ],
   },
   {
@@ -1043,7 +1043,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Protégez la marge du chantier en listant les risques avant",
       "Les points qui peuvent coûter cher, listés avant le chantier",
-      "Comment lister les risques d'un chantier avec l'IA ?",
+      "Peut-on lister les risques d'un chantier avec l'IA ?",
     ],
   },
   {
@@ -1051,7 +1051,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Répondez aux clients qui demandent vos chiffres carbone",
       "Vos consommations réunies pour répondre à un client",
-      "L'IA peut-elle réunir les consommations demandées par un client ?",
+      "L'IA peut-elle relever vos consommations pour un client ?",
     ],
   },
   {
@@ -1059,7 +1059,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Facturez chaque perte en suivant le matériel loué au retour",
       "Le matériel loué est compté au retour, les manques sont facturés",
-      "Comment facturer le matériel manquant au retour avec l'IA ?",
+      "Comment repérer le matériel manquant au retour avec l'IA ?",
     ],
   },
   {
@@ -1067,7 +1067,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Chaque matin, les appels d'offres qui vous concernent, et eux seuls",
       "Chaque matin, les annonces de marchés qui répondent à vos critères",
-      "L'IA peut-elle faire la veille quotidienne des appels d'offres ?",
+      "Peut-on faire une veille des appels d'offres avec l'IA ?",
     ],
   },
   {
@@ -1075,7 +1075,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Une fiche de lecture claire pour chaque annonce, sans tout lire",
       "Une fiche de lecture courte pour chaque annonce retenue",
-      "Comment résumer un cahier des charges avec l'IA ?",
+      "Peut-on résumer un cahier des charges avec l'IA ?",
     ],
   },
   {
@@ -1083,7 +1083,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Répondre ou non : une page pour décider avant d'écrire",
       "Une page pour choisir avant de rédiger la réponse",
-      "Comment décider de répondre ou non au marché avec l'IA ?",
+      "Comment décider de répondre à un appel d'offres avec l'IA ?",
     ],
   },
   {
@@ -1091,7 +1091,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Le coffre des pièces administratives toujours à jour",
       "Vos pièces administratives réunies avec leurs dates de validité",
-      "Comment suivre la validité des attestations avec l'IA ?",
+      "L'IA peut-elle suivre la validité des attestations ?",
     ],
   },
   {
@@ -1099,7 +1099,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Le dossier de candidature pré-rempli",
       "Le formulaire de candidature pré-rempli depuis votre fiche d'entreprise",
-      "L'IA peut-elle remplir un formulaire de candidature aux marchés ?",
+      "Peut-on pré-remplir une candidature aux marchés avec l'IA ?",
     ],
   },
   {
@@ -1107,7 +1107,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Le mémoire technique : une première version prête, vous l'améliorez",
       "Le mémoire technique : un brouillon organisé que vous retravaillez",
-      "L'IA peut-elle écrire la première version du mémoire technique ?",
+      "Peut-on rédiger un mémoire technique avec l'IA ?",
     ],
   },
   {
@@ -1123,7 +1123,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Le calendrier de réponse à rebours, avec rappels jusqu'au dépôt",
       "Vos tâches de réponse placées à rebours de la date de dépôt",
-      "Comment bâtir un rétroplanning d'appel d'offres avec l'IA ?",
+      "Peut-on bâtir un rétroplanning d'appel d'offres avec l'IA ?",
     ],
   },
   {
@@ -1139,7 +1139,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Les questionnaires des grands comptes remplis une fois, réutilisés partout",
       "Des réponses relues qui servent d'un questionnaire client à l'autre",
-      "Comment remplir un questionnaire fournisseur avec l'IA ?",
+      "L'IA peut-elle remplir un questionnaire fournisseur ?",
     ],
   },
   {
@@ -1155,7 +1155,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Savoir pourquoi on perd : les résultats publiés des marchés",
       "Comparer les résultats des marchés perdus à vos propres offres",
-      "Comment lire les résultats publiés des marchés perdus avec l'IA ?",
+      "Peut-on analyser ses marchés perdus avec l'IA ?",
     ],
   },
   {
@@ -1163,7 +1163,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Chaque réponse à un marché suivie, du temps à la marge",
       "Le coût et l'issue de chaque réponse à un marché",
-      "Comment suivre la rentabilité des appels d'offres avec l'IA ?",
+      "Rentabilité des appels d'offres : que peut mesurer l'IA ?",
     ],
   },
   {
@@ -1171,7 +1171,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Le marché gagné qui démarre bien : passation de l'offre au chantier",
       "Les promesses de l'offre transmises à l'équipe qui démarre",
-      "Comment faire le dossier de lancement d'un marché avec l'IA ?",
+      "Peut-on préparer le lancement d'un marché gagné avec l'IA ?",
     ],
   },
   {
@@ -1179,7 +1179,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Le suivi des marchés en cours : échéances, pénalités, reconductions",
       "Vos marchés en cours suivis, date par date",
-      "Comment suivre les échéances des marchés en cours avec l'IA ?",
+      "L'IA peut-elle suivre les échéances des marchés ?",
     ],
   },
   {
@@ -1187,7 +1187,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Les contrats clients préparés depuis une seule fiche",
       "Vos contrats clients remplis depuis une fiche unique",
-      "Comment faire un contrat client depuis une fiche avec l'IA ?",
+      "Peut-on préparer un contrat client avec l'IA ?",
     ],
   },
   {
@@ -1195,7 +1195,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Le papier demandé à midi, prêt à signer dans l'après-midi",
       "L'avenant demandé se prépare depuis la fiche, puis vous le relisez",
-      "Comment préparer un avenant de chantier avec l'IA ?",
+      "L'IA peut-elle préparer un avenant de chantier ?",
     ],
   },
   {
@@ -1203,7 +1203,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Le registre des données personnelles tenu à jour",
       "La liste interne de vos informations, prête pour un client",
-      "L'IA peut-elle tenir la liste des informations de l'entreprise ?",
+      "Comment lister les informations de l'entreprise avec l'IA ?",
     ],
   },
   {
@@ -1215,7 +1215,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Qui a accès à mes données ? La réponse au client, prête",
       "Vos prestataires informatiques réunis dans une seule liste",
-      "Comment faire la liste des prestataires informatiques avec l'IA ?",
+      "Comment lister ses prestataires informatiques avec l'IA ?",
     ],
   },
   {
@@ -1235,7 +1235,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Votre équipe formée à l'IA, avec la preuve pour vos clients",
       "Les logiciels et assistants de votre équipe, avec ses formations, sur une page",
-      "Comment tenir l'inventaire des outils de l'équipe avec l'IA ?",
+      "Inventaire des outils de l'équipe : que peut faire l'IA ?",
     ],
   },
   {
@@ -1243,7 +1243,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Une annonce d'emploi écrite une fois, publiée et retirée partout",
       "Une annonce d'emploi rédigée une fois, puis suivie sur chaque site",
-      "Comment publier puis retirer une annonce d'emploi avec l'IA ?",
+      "Comment retirer une annonce d'emploi partout avec l'IA ?",
     ],
   },
   {
@@ -1254,7 +1254,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     slug: "candidats-informes-a-chaque-etape",
     titres: [
       "Chaque candidat reçoit un accusé de réception et des nouvelles",
-      "Comment envoyer un accusé de réception aux candidats avec l'IA ?",
+      "L'IA peut-elle faire un accusé de réception au candidat ?",
     ],
   },
   {
@@ -1262,7 +1262,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Le bon candidat reçu avant qu'un autre ne l'embauche",
       "Vos entretiens d'embauche calés à partir de vos créneaux libres",
-      "Comment fixer un entretien d'embauche avec l'IA ?",
+      "L'IA peut-elle fixer un entretien d'embauche ?",
     ],
   },
   {
@@ -1278,7 +1278,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Le dossier du nouveau salarié réuni sans courir après",
       "Les pièces d'arrivée réunies dans un seul dossier, manques visibles",
-      "Comment réunir les pièces du nouveau salarié avec l'IA ?",
+      "L'IA peut-elle pointer les pièces du nouveau salarié ?",
     ],
   },
   {
@@ -1286,7 +1286,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Le contrat de travail préparé depuis une fiche unique",
       "L'arrivée d'un nouveau salarié préparée depuis une seule fiche",
-      "Comment remplir la fiche d'arrivée d'un salarié avec l'IA ?",
+      "Que peut préparer l'IA à l'arrivée d'un salarié ?",
     ],
   },
   {
@@ -1294,7 +1294,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Le parcours d'accueil d'un nouveau, du premier jour à trois mois",
       "Le parcours d'arrivée d'une nouvelle recrue, jusqu'à six mois",
-      "Comment préparer l'accueil d'un nouveau salarié avec l'IA ?",
+      "Peut-on préparer l'accueil d'un nouveau salarié avec l'IA ?",
     ],
   },
   {
@@ -1302,7 +1302,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Un livret d'accueil qui répond aux questions de tout nouveau",
       "Un livret d'accueil qui répond aux questions du nouveau salarié",
-      "Comment préparer un livret d'accueil salarié avec l'IA ?",
+      "L'IA peut-elle répondre aux questions des salariés ?",
     ],
   },
   {
@@ -1326,7 +1326,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Demandes de formation et financements possibles suivis au même endroit",
       "Les demandes de formation et leurs dates suivies au même endroit",
-      "Comment suivre les demandes de formation avec l'IA ?",
+      "Peut-on suivre les demandes de formation avec l'IA ?",
     ],
   },
   {
@@ -1334,7 +1334,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Les compétences de chacun repérées, les écarts visibles",
       "Les compétences de chacun et leurs dates réunies en une vue",
-      "Comment suivre les habilitations de l'équipe avec l'IA ?",
+      "L'IA peut-elle suivre les habilitations de l'équipe ?",
     ],
   },
   {
@@ -1342,7 +1342,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Les entretiens annuels préparés et les promesses suivies",
       "Chaque engagement d'entretien relu avant le suivant",
-      "L'IA peut-elle suivre les promesses faites en entretien annuel ?",
+      "Peut-on suivre les promesses d'entretien annuel avec l'IA ?",
     ],
   },
   {
@@ -1350,7 +1350,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Le départ d'un salarié suivi étape par étape",
       "Le départ d'un salarié suivi point par point",
-      "Comment suivre la liste de départ d'un salarié avec l'IA ?",
+      "Peut-on préparer le départ d'un salarié avec l'IA ?",
     ],
   },
   {
@@ -1378,7 +1378,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Le contrôle final avant dépôt : signatures, pièces et preuve",
       "Les pièces de votre offre comparées à la liste demandée",
-      "Comment vérifier les pièces d'une offre avant dépôt avec l'IA ?",
+      "L'IA peut-elle vérifier les pièces d'une offre avant dépôt ?",
     ],
   },
   {
@@ -1386,7 +1386,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Après l'attribution, gardez chaque délai et chaque pièce sous les yeux",
       "Les pièces demandées par l'acheteur suivies dès que votre offre est retenue",
-      "Comment réunir les pièces d'un marché gagné avec l'IA ?",
+      "Pièces d'un marché gagné : comment les réunir avec l'IA ?",
     ],
   },
   {
@@ -1410,7 +1410,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Le formulaire en panne repéré avant de perdre des demandes",
       "Le formulaire de votre site essayé régulièrement, avec une alerte en cas de panne",
-      "Comment repérer un formulaire de contact en panne avec l'IA ?",
+      "L'IA peut-elle repérer un formulaire de contact en panne ?",
     ],
   },
   {
@@ -1426,7 +1426,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Tri de la boîte e-mail du dirigeant",
       "Les messages du dirigeant rangés par urgence, avec le motif",
-      "Comment trier ses mails par urgence avec l'IA ?",
+      "Peut-on trier ses mails par urgence avec l'IA ?",
     ],
   },
   {
@@ -1442,7 +1442,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "La boîte partagée où l'on voit venir les messages restés sans réponse",
       "Chaque message de l'adresse commune a une personne désignée",
-      "Comment répartir les e-mails de contact avec l'IA ?",
+      "Peut-on répartir les e-mails de contact avec l'IA ?",
     ],
   },
   {
@@ -1450,7 +1450,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Le résumé des longs échanges, pour répondre juste",
       "Les longs échanges résumés avant de répondre au client",
-      "Comment résumer un fil de messages avec l'IA ?",
+      "L'IA peut-elle résumer un fil de messages ?",
     ],
   },
   {
@@ -1458,7 +1458,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Compte rendu de réunion, décisions transformées en tâches et relances",
       "Vos notes de réunion changées en tâches datées, relues puis envoyées",
-      "Comment noter les tâches après une réunion d'équipe avec l'IA ?",
+      "L'IA peut-elle noter les tâches après une réunion d'équipe ?",
     ],
   },
   {
@@ -1474,7 +1474,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Les procédures écrites à partir de ce que l'on fait vraiment",
       "Le savoir-faire dicté par l'expert devient une procédure pas à pas",
-      "Comment rédiger une procédure d'atelier dictée avec l'IA ?",
+      "Peut-on dicter une procédure d'atelier avec l'IA ?",
     ],
   },
   {
@@ -1482,7 +1482,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "L'ancien tarif qui traîne ne part plus chez le client",
       "Les documents à l'ancien tarif signalés avant le prochain devis",
-      "Comment éviter un ancien tarif dans un devis avec l'IA ?",
+      "Peut-on éviter un ancien tarif dans un devis avec l'IA ?",
     ],
   },
   {
@@ -1498,7 +1498,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Le bras droit du dirigeant, le point du matin",
       "Les urgences, les retards et les chiffres réunis chaque matin",
-      "Comment préparer le point du matin du dirigeant avec l'IA ?",
+      "L'IA peut-elle préparer le point du matin du dirigeant ?",
     ],
   },
   {
@@ -1514,7 +1514,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Le bras droit qui rappelle ce qui a été promis",
       "Vos propres promesses relevées, confirmées par vous puis rappelées",
-      "Comment suivre les promesses du dirigeant aux clients avec l'IA ?",
+      "Comment suivre ses promesses aux clients avec l'IA ?",
     ],
   },
   {
@@ -1522,7 +1522,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Le conseil ou la réunion d'associés prêt la veille",
       "Le dossier de la réunion d'associés préparé la veille",
-      "Comment préparer le dossier de réunion d'associés avec l'IA ?",
+      "Dossier de réunion d'associés : que peut préparer l'IA ?",
     ],
   },
   {
@@ -1530,7 +1530,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Le concurrent qui s'installe, vu avant vos clients",
       "Les nouveautés autour de vous réunies chaque semaine",
-      "Comment repérer un nouveau concurrent avec l'IA ?",
+      "L'IA peut-elle repérer un nouveau concurrent ?",
     ],
   },
   {
@@ -1538,7 +1538,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Quoi publier ce mois-ci pour vendre ce que vous proposez",
       "Quoi publier ce mois-ci pour vos prochaines semaines libres",
-      "Comment planifier ses publications saisonnières avec l'IA ?",
+      "Pourquoi planifier ses publications saisonnières avec l'IA ?",
     ],
   },
   {
@@ -1546,7 +1546,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "La question de vos clients devient une page qui les attire",
       "Vos réponses au téléphone deviennent des pages sur votre site",
-      "L'IA peut-elle transformer les questions clients en pages web ?",
+      "L'IA peut-elle mettre les questions clients en pages web ?",
     ],
   },
   {
@@ -1554,7 +1554,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Les fiches produit ou service rédigées en série",
       "Les textes de votre catalogue réécrits à votre ton",
-      "L'IA peut-elle réécrire les descriptions copiées du fournisseur ?",
+      "Peut-on réécrire les descriptions du fournisseur avec l'IA ?",
     ],
   },
   {
@@ -1570,7 +1570,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Les images et visuels de l'entreprise à la demande",
       "Vos affiches et publications préparées à partir de modèles à vos couleurs",
-      "Comment changer le prix d'une affiche avec l'IA ?",
+      "Peut-on changer le prix d'une affiche avec l'IA ?",
     ],
   },
   {
@@ -1578,7 +1578,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Un chantier filmé au téléphone, une vidéo qui montre votre savoir-faire",
       "Quelques plans au téléphone deviennent une courte vidéo sous-titrée",
-      "Comment monter la vidéo sous-titrée d'un chantier avec l'IA ?",
+      "L'IA peut-elle monter la vidéo sous-titrée d'un chantier ?",
     ],
   },
   {
@@ -1594,7 +1594,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Les documents et contenus du site traduits pour la clientèle étrangère",
       "Vos brochures traduites avec les mots de votre métier",
-      "Comment traduire ses brochures commerciales avec l'IA ?",
+      "Peut-on traduire ses brochures commerciales avec l'IA ?",
     ],
   },
   {
@@ -1602,7 +1602,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Les comptes rendus et rapports rédigés à partir de notes en vrac",
       "Des notes dictées au rapport d'intervention à relire",
-      "Comment rédiger un rapport d'intervention avec l'IA ?",
+      "Peut-on rédiger un rapport d'intervention avec l'IA ?",
     ],
   },
   {
@@ -1618,7 +1618,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Les suivis qui se remplissent en dictant, mains occupées",
       "La réception se dicte sur place et se relit avant d'être rangée",
-      "Comment dicter une réception de marchandise avec l'IA ?",
+      "Peut-on dicter une réception de marchandise avec l'IA ?",
     ],
   },
   {
@@ -1626,7 +1626,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Le lundi matin, l'équipe travaille au lieu de se réunir",
       "Chacun reçoit le lundi sa liste de la semaine",
-      "Comment envoyer la liste de tâches du lundi avec l'IA ?",
+      "L'IA peut-elle envoyer la liste de tâches du lundi ?",
     ],
   },
   {
@@ -1650,7 +1650,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "La fin des fichiers en plusieurs versions",
       "Une seule version de référence pour chaque document",
-      "Comment envoyer la bonne version d'un devis avec l'IA ?",
+      "Comment retrouver la bonne version d'un devis avec l'IA ?",
     ],
   },
   {
@@ -1658,7 +1658,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "« À qui je demande ? » : la réponse tout de suite",
       "« À qui je demande ? » : une seule adresse pour toute l'équipe",
-      "Comment suivre une demande de matériel en interne avec l'IA ?",
+      "Comment gérer les demandes de matériel avec l'IA ?",
     ],
   },
   {
@@ -1666,7 +1666,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Les documents qualité avec leurs versions et leurs revues",
       "Vos consignes qualité suivies avec version, responsable et revue",
-      "Comment suivre les versions des documents qualité avec l'IA ?",
+      "L'IA peut-elle suivre les versions des documents qualité ?",
     ],
   },
   {
@@ -1674,7 +1674,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Les pages du site qui reculent dans les recherches en ligne",
       "Les pages importantes suivies chaque semaine",
-      "Comment repérer une page qui recule sur Google avec l'IA ?",
+      "L'IA peut-elle repérer une page qui recule sur Google ?",
     ],
   },
   {
@@ -1682,7 +1682,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "La surveillance quotidienne des campagnes publicitaires",
       "Vos campagnes publicitaires regardées chaque jour",
-      "Comment surveiller ses dépenses publicitaires avec l'IA ?",
+      "Peut-on surveiller ses dépenses publicitaires avec l'IA ?",
     ],
   },
   {
@@ -1690,7 +1690,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Quelle publicité vous amène des clients, laquelle coûte pour rien",
       "Une page hebdomadaire sur les clients venus de vos publicités",
-      "Comment voir les publicités qui amènent des clients avec l'IA ?",
+      "L'IA peut-elle dire quelles publicités amènent des clients ?",
     ],
   },
   {
@@ -1698,7 +1698,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Les supports de formation interne tirés des procédures",
       "Des fiches et des questions tirées de vos procédures internes",
-      "Comment créer des fiches de formation au poste avec l'IA ?",
+      "Peut-on créer des fiches de formation au poste avec l'IA ?",
     ],
   },
   {
@@ -1714,7 +1714,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Les factures d'avancement et d'acompte qui suivent le chantier",
       "La facture d'avancement préparée à partir de la saisie du chantier",
-      "L'IA peut-elle préparer une facture d'avancement de chantier ?",
+      "L'IA peut-elle faire une facture d'avancement de chantier ?",
     ],
   },
   {
@@ -1722,14 +1722,14 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Le compte rendu de chantier à partir des photos et notes dictées",
       "Vos photos et notes dictées réunies en compte rendu",
-      "Comment obtenir un compte rendu de chantier dicté avec l'IA ?",
+      "Peut-on dicter un compte rendu de chantier avec l'IA ?",
     ],
   },
   {
     slug: "reserves-de-chantier-suivies-jusqu-levee",
     titres: [
       "Les réserves de fin de chantier suivies jusqu'à la levée",
-      "Comment suivre les réserves de chantier avec l'IA ?",
+      "Peut-on suivre les réserves de chantier avec l'IA ?",
     ],
   },
   {
@@ -1737,7 +1737,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Aucun sous-traitant ne démarre sans son dossier de pièces complet",
       "Les pièces de vos sous-traitants et leurs dates suivies",
-      "Comment suivre les pièces des sous-traitants avec l'IA ?",
+      "Peut-on suivre les pièces des sous-traitants avec l'IA ?",
     ],
   },
   {
@@ -1797,7 +1797,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "La commande, la facture, le stock et la comptabilité sans ressaisie",
       "De la commande en ligne à la facture et au stock",
-      "Comment traiter une commande en ligne sans ressaisie avec l'IA ?",
+      "Peut-on éviter la ressaisie des ventes en ligne avec l'IA ?",
     ],
   },
   {
@@ -1825,7 +1825,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Les pièces des clients collectées et relancées sans y passer ses journées",
       "Les pièces de chaque client demandées et suivies dossier par dossier",
-      "Comment relancer les pièces manquantes des clients avec l'IA ?",
+      "L'IA peut-elle réclamer les pièces manquantes aux clients ?",
     ],
   },
   {
@@ -1833,7 +1833,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Les délais de procédure et les audiences suivis sans angoisse",
       "Les échéances des dossiers rappelées à deux avocats",
-      "Comment suivre les échéances des dossiers d'avocat avec l'IA ?",
+      "L'IA peut-elle suivre les échéances des dossiers d'avocat ?",
     ],
   },
   {
@@ -1853,7 +1853,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Présences, évaluations et preuves rangées au fil de l'eau pour l'audit qualité",
       "Les documents de chaque session rangés au fil de l'eau",
-      "L'IA peut-elle classer les documents d'une session de formation ?",
+      "L'IA peut-elle classer les documents d'une session ?",
     ],
   },
   {
@@ -1861,7 +1861,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Les conventions et les dossiers de financement",
       "Les documents de financement préparés depuis vos fiches",
-      "Comment faire un dossier de formation à financer avec l'IA ?",
+      "Peut-on faire un dossier de formation à financer avec l'IA ?",
     ],
   },
   {
@@ -1877,7 +1877,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Les ruptures, les dates de péremption et le réassort proposé",
       "Ruptures, dates proches et réassort proposé au même endroit",
-      "Comment voir les produits proches de la péremption avec l'IA ?",
+      "L'IA peut-elle repérer les produits bientôt périmés ?",
     ],
   },
   {
@@ -1885,7 +1885,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Les tarifs ajustés selon les dates et le remplissage, sous validation humaine",
       "Des tarifs proposés selon les dates et le remplissage",
-      "Comment ajuster les tarifs des chambres par date avec l'IA ?",
+      "Peut-on ajuster les tarifs des chambres par date avec l'IA ?",
     ],
   },
   {
@@ -1893,7 +1893,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "La livraison prouvée sur le téléphone, la tournée préparée la veille",
       "La tournée préparée la veille et chaque bon rangé avec sa photo",
-      "Comment ranger la photo de chaque livraison avec l'IA ?",
+      "Peut-on classer la photo de chaque livraison avec l'IA ?",
     ],
   },
   {
@@ -1905,7 +1905,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "L'attestation fiscale annuelle envoyée à chaque client",
       "L'attestation de fin d'année préparée pour chaque client",
-      "Comment préparer l'attestation annuelle des clients avec l'IA ?",
+      "Peut-on préparer l'attestation annuelle avec l'IA ?",
     ],
   },
   {
@@ -1929,7 +1929,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Les demandes des habitants triées et suivies, les réponses préparées",
       "Des demandes d'habitants attribuées et suivies, des réponses préparées",
-      "Comment trier les demandes de voirie en mairie avec l'IA ?",
+      "L'IA peut-elle trier les demandes de voirie en mairie ?",
     ],
   },
   {
@@ -1957,7 +1957,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "La traçabilité d'un lot, de la matière au client",
       "Des lots de matière reliés aux livraisons",
-      "Comment relier un lot aux livraisons clients avec l'IA ?",
+      "L'IA peut-elle relier un lot aux livraisons clients ?",
     ],
   },
   {
@@ -1973,7 +1973,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Les commandes aux fournisseurs de la restauration préparées d'après les réservations",
       "Des commandes de cuisine préparées d'après les couverts attendus",
-      "Comment commander selon les réservations en cuisine avec l'IA ?",
+      "Combien commander selon les réservations avec l'IA ?",
     ],
   },
   {
@@ -1981,7 +1981,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "L'arrivée du client préparée avant qu'il ne pousse la porte",
       "L'heure et les demandes connues avant l'arrivée",
-      "Comment préparer l'arrivée d'un client à l'hôtel avec l'IA ?",
+      "Peut-on préparer l'arrivée d'un client à l'hôtel avec l'IA ?",
     ],
   },
   {
@@ -1997,7 +1997,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Paniers de la ferme : commandes et tournées sans oublis",
       "Les commandes de paniers réunies avant la tournée",
-      "Comment préparer sa tournée de paniers avec l'IA ?",
+      "Peut-on préparer une tournée de paniers avec l'IA ?",
     ],
   },
   {
@@ -2005,7 +2005,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "L'assemblée convoquée à temps, le compte rendu prêt à relire",
       "Invitations suivies et compte rendu préparé",
-      "Comment rédiger le compte rendu d'assemblée de club avec l'IA ?",
+      "Peut-on rédiger un compte rendu d'assemblée avec l'IA ?",
     ],
   },
   {
@@ -2021,7 +2021,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Les arrêts de machine expliqués et les entretiens anticipés",
       "Les arrêts de machine notés et les entretiens rappelés",
-      "Comment repérer les pannes répétées en atelier avec l'IA ?",
+      "Peut-on repérer les pannes répétées en atelier avec l'IA ?",
     ],
   },
   {
@@ -2029,7 +2029,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "L'avancement hebdomadaire envoyé au client",
       "Le point de la semaine prêt à relire",
-      "Comment préparer le point d'avancement client avec l'IA ?",
+      "L'IA peut-elle préparer un point d'avancement client ?",
     ],
   },
   {
@@ -2053,7 +2053,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Vos abonnements encaissés plus régulièrement, de la souscription à la résiliation",
       "Prélèvements refusés et départs suivis dans une même liste",
-      "Comment suivre un prélèvement client refusé avec l'IA ?",
+      "Prélèvement client refusé : que peut faire l'IA ?",
     ],
   },
   {
@@ -2061,7 +2061,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Vos clients retrouvent leurs factures seuls, et règlent sans attendre",
       "Chaque client retrouve seul ses devis, factures et commandes",
-      "Portail client pour factures : que peut faire l'IA ?",
+      "L'IA peut-elle tenir un portail client pour factures ?",
     ],
   },
   {
@@ -2069,7 +2069,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Les accusés de commande des fournisseurs lus, les écarts repérés",
       "Chaque accusé de commande comparé à votre commande",
-      "Comment vérifier un accusé de commande avec l'IA ?",
+      "Pourquoi vérifier un accusé de commande avec l'IA ?",
     ],
   },
   {
@@ -2077,7 +2077,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Les véhicules de société : carburant, sinistres, contraventions et désignation du conducteur",
       "Le coût des véhicules de société suivi véhicule par véhicule",
-      "Comment calculer le coût des véhicules de société avec l'IA ?",
+      "L'IA peut-elle calculer le coût des véhicules de société ?",
     ],
   },
   {
@@ -2093,7 +2093,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Vendre à l'étranger avec moins de colis bloqués en douane",
       "Des colis pour l'étranger dont les pièces manquantes sont signalées avant le départ",
-      "Comment préparer un colis pour l'étranger avec l'IA ?",
+      "L'IA peut-elle préparer un colis pour l'étranger ?",
     ],
   },
   {
@@ -2101,7 +2101,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Des équipes en règle le jour où vous avez besoin d'elles",
       "Les dates de formations et de matériel rappelées à l'avance",
-      "Dates de formations et matériel : que peut faire l'IA ?",
+      "Peut-on suivre les contrôles du matériel avec l'IA ?",
     ],
   },
   {
@@ -2109,7 +2109,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Heures supplémentaires et repos vus avant la fin de semaine",
       "Le budget d'heures de chaque équipe suivi avant la fin de semaine",
-      "Comment suivre le budget d'heures par équipe avec l'IA ?",
+      "Pourquoi suivre le budget d'heures par équipe avec l'IA ?",
     ],
   },
   {
@@ -2117,7 +2117,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Les intérimaires : commandes aux agences, relevés d'heures et contrôle des factures",
       "La facture de l'agence d'intérim comparée aux heures validées",
-      "Comment contrôler une facture d'intérim avec l'IA ?",
+      "Peut-on contrôler une facture d'intérim avec l'IA ?",
     ],
   },
   {
@@ -2149,7 +2149,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Continuer à livrer et facturer le jour où tout s'arrête",
       "Une page pour continuer à travailler quand tout s'arrête",
-      "Comment rédiger une fiche de panne informatique avec l'IA ?",
+      "Fiche de panne informatique : comment la faire avec l'IA ?",
     ],
   },
   {
@@ -2157,7 +2157,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Qui peut voir vos salaires, vos marges et vos fichiers clients ?",
       "Qui peut ouvrir vos salaires, vos marges et vos fichiers clients ?",
-      "Comment vérifier qui ouvre les dossiers partagés avec l'IA ?",
+      "Comment vérifier les accès aux dossiers partagés avec l'IA ?",
     ],
   },
   {
@@ -2165,7 +2165,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Messagerie à double tour : vos clients paient sur le bon compte",
       "La messagerie protégée par une seconde étape à la connexion",
-      "Seconde vérification de la messagerie : que peut faire l'IA ?",
+      "Comment activer la validation en deux étapes avec l'IA ?",
     ],
   },
   {
@@ -2189,7 +2189,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Départ d'un salarié : accès fermés, abonnements arrêtés, clients transmis",
       "Au départ d'un salarié, les accès, les licences et les clients suivis",
-      "Comment fermer les accès d'un salarié avec l'IA ?",
+      "Peut-on fermer les accès d'un salarié avec l'IA ?",
     ],
   },
   {
@@ -2197,7 +2197,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Les abonnements payés pour des personnes parties, retrouvés ligne par ligne",
       "Les contrats rapprochés des personnes qui s'en servent",
-      "Comment repérer les licences de personnes parties avec l'IA ?",
+      "L'IA peut-elle repérer les licences de personnes parties ?",
     ],
   },
   {
@@ -2205,7 +2205,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Un site ouvert aux jours où il vend, contrats comparés à temps",
       "Les échéances du site et de ses contrats dans un seul calendrier",
-      "Comment suivre les échéances du nom de domaine avec l'IA ?",
+      "L'IA peut-elle suivre les échéances du nom de domaine ?",
     ],
   },
   {
@@ -2213,7 +2213,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Un téléphone volé, et l'activité continue",
       "Un téléphone de chantier disparaît, le planning reste disponible",
-      "Téléphone de chantier volé : que peut faire l'IA ?",
+      "Téléphone de chantier volé : que faire avec l'IA ?",
     ],
   },
   {
@@ -2221,7 +2221,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Le site surveillé, le formulaire de contact essayé chaque jour",
       "Votre site essayé chaque jour, formulaire de contact compris",
-      "Comment tester le formulaire de contact chaque jour avec l'IA ?",
+      "Peut-on tester le formulaire de contact avec l'IA ?",
     ],
   },
   {
@@ -2229,7 +2229,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Les devis qui finissaient dans les indésirables",
       "Vos devis sans nouvelles sont signalés pour que vous appeliez",
-      "Comment éviter les devis dans les indésirables avec l'IA ?",
+      "Peut-on éviter les devis dans les indésirables avec l'IA ?",
     ],
   },
   {
@@ -2237,7 +2237,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Protéger la trésorerie en reconnaissant les faux e-mails à temps",
       "Entraîner l'équipe à reconnaître les messages qui réclament un paiement",
-      "Comment repérer un faux e-mail de virement avec l'IA ?",
+      "L'IA peut-elle aider à repérer un faux e-mail de virement ?",
     ],
   },
   {
@@ -2245,7 +2245,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Un seul signalement protège toute l'équipe d'un message dangereux",
       "Un bouton pour signaler un message douteux à l'équipe",
-      "Comment signaler un mail suspect avec l'IA ?",
+      "Que fait l'IA quand on signale un mail suspect ?",
     ],
   },
   {
@@ -2253,7 +2253,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Utiliser l'IA sans livrer les dossiers de vos clients",
       "Utiliser l'IA en exposant moins vos clients",
-      "Comment masquer une demande de devis avant de l'envoyer à l'IA ?",
+      "Faut-il masquer une demande de devis envoyée à l'IA ?",
     ],
   },
   {
@@ -2273,7 +2273,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Le Wi-Fi des clients séparé de la caisse",
       "Le Wi-Fi des clients placé à part de la caisse",
-      "Comment isoler la caisse du Wi-Fi d'un café avec l'IA ?",
+      "L'IA peut-elle isoler la caisse du Wi-Fi d'un café ?",
     ],
   },
   {
@@ -2281,7 +2281,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Le devis signé chez le client, et non trois jours après",
       "Le devis se prépare et se relit pendant la visite",
-      "Comment faire un devis chez le client avec l'IA ?",
+      "Peut-on faire un devis chez le client avec l'IA ?",
     ],
   },
   {
@@ -2289,7 +2289,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Vos preuves de sécurité prêtes avant que le client signe",
       "Vos preuves de sécurité prêtes pour le service achats",
-      "Comment remplir un questionnaire de sécurité client avec l'IA ?",
+      "L'IA peut-elle remplir un questionnaire de sécurité client ?",
     ],
   },
   {
@@ -2297,7 +2297,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Savoir chaque mois ce que vous payez à votre informaticien",
       "Une page par mois sur ce que fait votre informaticien",
-      "Comment préparer la page mensuelle de l'informaticien avec l'IA ?",
+      "Peut-on résumer le rapport de l'informaticien avec l'IA ?",
     ],
   },
   {
@@ -2305,7 +2305,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Moins d'agios : la trésorerie de vos deux sociétés d'un regard",
       "La trésorerie de vos deux sociétés visible sur une seule page",
-      "Comment voir la trésorerie de deux sociétés avec l'IA ?",
+      "Peut-on voir la trésorerie de deux sociétés avec l'IA ?",
     ],
   },
   {
@@ -2329,7 +2329,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Retrouver de la marge en comparant vos deux magasins",
       "Vos deux boulangeries comparées avec la même méthode",
-      "Comment comparer deux boulangeries avec l'IA ?",
+      "Pourquoi comparer deux boulangeries avec l'IA ?",
     ],
   },
   {
@@ -2341,7 +2341,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Plus de contrat de trois ans signé sans le droit de signer",
       "Un accord demandé avant les achats lourds ou de longue durée",
-      "Comment demander un accord avant un achat avec l'IA ?",
+      "L'IA peut-elle demander l'accord avant un achat ?",
     ],
   },
   {
@@ -2349,7 +2349,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Vos deux sociétés paient le même carton à deux prix différents",
       "Les achats de deux sociétés rapprochés produit par produit",
-      "Comment comparer les prix d'achat entre deux sociétés avec l'IA ?",
+      "Peut-on comparer des prix d'achat entre sociétés avec l'IA ?",
     ],
   },
   {
@@ -2357,7 +2357,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Un intérimaire appelé ici, une équipe en sous-activité à vingt minutes",
       "Un renfort volontaire cherché dans votre autre atelier avant l'intérim",
-      "Comment trouver un renfort volontaire entre ateliers avec l'IA ?",
+      "Renfort volontaire entre ateliers : que peut faire l'IA ?",
     ],
   },
   {
@@ -2373,7 +2373,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Décider une embauche en sachant ce que les seuils changent",
       "Vos chantiers refusés paient-ils un poste de plus ?",
-      "Comment chiffrer un poste de paysagiste avec l'IA ?",
+      "Chiffrer un poste de paysagiste : comment s'aider de l'IA ?",
     ],
   },
   {
@@ -2381,7 +2381,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Des cotisations qui ne se perdent plus, avec un fichier d'adhérents juste",
       "Un seul fichier d'adhérents, avec les écarts à vérifier",
-      "Comment réunir les listes d'adhérents avec l'IA ?",
+      "Peut-on réunir les listes d'adhérents avec l'IA ?",
     ],
   },
   {
@@ -2389,7 +2389,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Des cotisations qui rentrent plus tôt, relancées avec le bon ton",
       "Des appels de cotisation suivis et des relances au bon ton",
-      "Comment relancer les cotisations impayées avec l'IA ?",
+      "Que peut faire l'IA pour relancer les cotisations impayées ?",
     ],
   },
   {
@@ -2397,7 +2397,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Des adhérents mieux servis, qui ont une raison de rester",
       "Des questions d'adhérents classées et des réponses à relire",
-      "Comment préparer les réponses aux adhérents avec l'IA ?",
+      "L'IA peut-elle préparer les réponses aux adhérents ?",
     ],
   },
   {
@@ -2421,7 +2421,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "L'assemblée et le conseil d'administration, de la convocation aux décisions suivies",
       "Les pièces de la réunion réunies et les décisions suivies",
-      "Comment réunir le dossier d'assemblée d'association avec l'IA ?",
+      "L'IA peut-elle réunir un dossier d'assemblée d'association ?",
     ],
   },
   {
@@ -2433,7 +2433,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Moins d'heures à recopier, des subventions défendues avec des chiffres vérifiés",
       "Les rapports des sections réunis dans un tableau d'ensemble",
-      "Comment consolider les rapports des sections avec l'IA ?",
+      "L'IA peut-elle consolider les rapports des sections ?",
     ],
   },
   {
@@ -2441,7 +2441,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Arriver devant l'élu avec des faits, et le prouver à vos adhérents",
       "Un dossier d'entrevue avec des faits et leurs sources",
-      "Comment préparer un rendez-vous chez un élu avec l'IA ?",
+      "Rendez-vous chez un élu : comment le préparer avec l'IA ?",
     ],
   },
   {
@@ -2449,7 +2449,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Des formations pour vos membres qui rapportent, et se remplissent mieux",
       "Le résultat de chaque formation proposée à vos adhérents",
-      "Comment faire le bilan d'une formation avec l'IA ?",
+      "Peut-on faire le bilan d'une formation avec l'IA ?",
     ],
   },
   {
@@ -2465,7 +2465,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Déposer plus de dossiers de subvention, sans repartir de zéro",
       "Préparer un dossier de subvention à partir de ce qui est déjà écrit",
-      "Comment réutiliser ses dossiers de subvention avec l'IA ?",
+      "Peut-on réutiliser ses dossiers de subvention avec l'IA ?",
     ],
   },
   {
@@ -2473,7 +2473,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Des bilans rendus à l'heure, pour garder vos financeurs",
       "Un bilan de projet préparé dans la trame de chaque financeur",
-      "Comment préparer le bilan pour chaque financeur avec l'IA ?",
+      "Peut-on préparer le bilan pour chaque financeur avec l'IA ?",
     ],
   },
   {
@@ -2489,7 +2489,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Des dépenses évitées grâce aux talents déjà présents chez vos bénévoles",
       "Les savoir-faire de vos bénévoles retrouvés quand un besoin arrive",
-      "Comment créer un annuaire des compétences bénévoles avec l'IA ?",
+      "L'IA peut-elle créer un annuaire des compétences bénévoles ?",
     ],
   },
   {
@@ -2505,7 +2505,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Ni compte bloqué ni frais : vos mandats renouvelés à temps",
       "Les dates de fin de mandat réunies avec une alerte",
-      "Comment tenir un registre des dates de mandats avec l'IA ?",
+      "Pourquoi tenir un registre des dates de mandats avec l'IA ?",
     ],
   },
   {
@@ -2517,7 +2517,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Défendre vos subventions avec des preuves, et arrêter l'inutile",
       "Des totaux notés au fil de l'année pour écrire le bilan",
-      "L'IA peut-elle écrire le rapport d'activité d'un jardin partagé ?",
+      "Rapport d'un jardin partagé : comment le faire avec l'IA ?",
     ],
   },
   {
@@ -2533,7 +2533,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Moins d'actes fragiles, moins de frais pour la commune",
       "Vos actes communaux classés, retrouvés et leurs étapes visibles",
-      "Comment retrouver un acte communal en mairie avec l'IA ?",
+      "Que peut faire l'IA pour retrouver un acte communal ?",
     ],
   },
   {
@@ -2541,7 +2541,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Un budget de subventions tenu, avec des dossiers complets et comparables",
       "Les dossiers de subvention pointés, avec les pièces à réclamer",
-      "Comment réclamer les pièces de subvention avec l'IA ?",
+      "Peut-on réclamer les pièces de subvention avec l'IA ?",
     ],
   },
   {
@@ -2561,7 +2561,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Payer le juste prix en remettant vos contrats en concurrence à temps",
       "Les dates de fin de vos contrats réunies, avec des alertes",
-      "Comment suivre les échéances des contrats communaux avec l'IA ?",
+      "L'IA peut-elle suivre les échéances des contrats communaux ?",
     ],
   },
   {
@@ -2569,7 +2569,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Le coopérateur qui livre moins, appelé avant qu'il ne parte",
       "Les volumes livrés comparés, pour savoir qui appeler",
-      "L'IA peut-elle voir une baisse de livraisons en coopérative ?",
+      "L'IA peut-elle repérer une baisse d'apports en coopérative ?",
     ],
   },
   {
@@ -2577,7 +2577,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Des ristournes justes, expliquées, et moins contestées",
       "Un relevé individuel qui montre d'où vient chaque montant",
-      "Comment préparer un relevé de ristourne avec l'IA ?",
+      "Relevé de ristourne : comment le préparer avec l'IA ?",
     ],
   },
   {
@@ -2585,7 +2585,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "La promotion démarre lundi, et tous les magasins sont prêts",
       "Une consigne courte au réseau, et les réponses réunies",
-      "L'IA peut-elle obtenir la confirmation de consigne en magasin ?",
+      "L'IA peut-elle suivre les consignes envoyées aux magasins ?",
     ],
   },
   {
@@ -2593,7 +2593,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Corriger les écarts avant qu'ils fassent fuir les clients du réseau",
       "Des visites de magasin notées et des écarts discutés",
-      "Comment remplir une grille de visite de magasin avec l'IA ?",
+      "Grille de visite de magasin : comment la remplir avec l'IA ?",
     ],
   },
   {
@@ -2609,7 +2609,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Voir où part la marge de chaque magasin, et agir",
       "La marge de chaque magasin comparée entre magasins semblables",
-      "Comment comparer les marges des magasins avec l'IA ?",
+      "Peut-on comparer les marges des magasins avec l'IA ?",
     ],
   },
   {
@@ -2633,7 +2633,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Plus de véhicules sortis de l'atelier, avec les pièces bien suivies",
       "Vos véhicules et vos pièces suivis sur un même tableau",
-      "Comment suivre les pièces en retard au garage avec l'IA ?",
+      "L'IA peut-elle signaler les pièces en retard au garage ?",
     ],
   },
   {
@@ -2641,7 +2641,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Des clients qui reviennent à l'atelier, prévenus et rappelés à temps",
       "Vos clients prévenus dès la clôture de l'ordre",
-      "Comment annoncer un véhicule prêt au garage avec l'IA ?",
+      "L'IA peut-elle annoncer un véhicule prêt au client ?",
     ],
   },
   {
@@ -2649,7 +2649,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Moins de pièces achetées en double entre deux ateliers",
       "Deux ateliers, un seul stock à consulter avant d'acheter",
-      "Comment voir les pièces en stock entre garages avec l'IA ?",
+      "Peut-on suivre les pièces en stock entre garages avec l'IA ?",
     ],
   },
   {
@@ -2657,7 +2657,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Moins de créneaux vides, avec des rappels et une liste d'attente",
       "Rappeler les rendez-vous et proposer les places libérées",
-      "Comment remplir les créneaux annulés en institut avec l'IA ?",
+      "Peut-on remplir les créneaux annulés en institut avec l'IA ?",
     ],
   },
   {
@@ -2669,7 +2669,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Moins d'argent immobilisé en flacons, moins de ventes manquées",
       "La commande de produits préparée à partir des ventes",
-      "Comment préparer la commande de produits de revente avec l'IA ?",
+      "L'IA peut-elle préparer la commande de produits de revente ?",
     ],
   },
   {
@@ -2681,7 +2681,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Vos sites servis même quand un agent manque à l'aube",
       "Chercher un remplaçant quand un agent manque à l'aube",
-      "L'IA peut-elle aider à remplacer un agent de propreté absent ?",
+      "Remplacer un agent de propreté : comment l'IA aide-t-elle ?",
     ],
   },
   {
@@ -2701,7 +2701,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Des commissions gardées, chaque échéance suivie dans vos agences",
       "Les échéances de vos agences sur une seule liste",
-      "L'IA peut-elle suivre les échéances entre agences de courtage ?",
+      "Peut-on suivre les échéances entre agences avec l'IA ?",
     ],
   },
   {
@@ -2709,7 +2709,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Des cotisations encaissées tôt et des cours mieux remplis",
       "Inscriptions, cotisations et places libres suivies au même endroit",
-      "Comment proposer les places libres aux cours avec l'IA ?",
+      "L'IA peut-elle proposer les places libres aux cours ?",
     ],
   },
   {
@@ -2725,7 +2725,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Des acomptes et soldes encaissés à temps, même après annulation",
       "Acomptes et soldes de vos événements suivis",
-      "Comment suivre acomptes et soldes d'événements avec l'IA ?",
+      "Acomptes et soldes d'événements : que peut faire l'IA ?",
     ],
   },
   {
@@ -2733,7 +2733,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Moins de reprises sur chantier, avec le bon plan pour chacun",
       "La dernière version de chaque plan suivie jusqu'à sa réception",
-      "Comment diffuser la dernière version des plans avec l'IA ?",
+      "Comment suivre la dernière version des plans avec l'IA ?",
     ],
   },
   {
@@ -2741,7 +2741,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Des honoraires facturés à la date prévue, permis bien suivis",
       "Vos permis suivis pièce par pièce, demandes de l'administration comprises",
-      "Comment suivre les pièces demandées pour un permis avec l'IA ?",
+      "Comment suivre un permis de construire avec l'IA ?",
     ],
   },
   {
@@ -2757,7 +2757,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Des familles mieux accompagnées, qui recommandent votre agence",
       "Un dossier par famille, des souhaits jusqu'aux démarches",
-      "Comment suivre les démarches d'obsèques avec l'IA ?",
+      "L'IA peut-elle aider à suivre les démarches d'obsèques ?",
     ],
   },
   {
@@ -2769,7 +2769,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Des plannings conformes, moins de sanctions et de postes vides",
       "Le planning des agents rapproché des cartes et des qualifications",
-      "L'IA peut-elle suivre les cartes professionnelles au planning ?",
+      "Peut-on suivre les cartes professionnelles avec l'IA ?",
     ],
   },
   {
@@ -2781,7 +2781,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Un parc mieux loué, sans promesses impossibles au comptoir",
       "Le matériel libre, réservé ou en retard au comptoir",
-      "Comment suivre la disponibilité du matériel loué avec l'IA ?",
+      "Peut-on voir la disponibilité du matériel loué avec l'IA ?",
     ],
   },
   {
@@ -2789,7 +2789,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Les dégâts facturés à bon droit, avec photos au départ et retour",
       "Photos au départ et au retour pour repérer les différences",
-      "Comment comparer l'état du matériel au retour avec l'IA ?",
+      "L'IA peut-elle comparer l'état du matériel au retour ?",
     ],
   },
   {
@@ -2797,7 +2797,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Des dégâts remboursés et des cautions rendues à temps",
       "Chaque caution suivie du départ à la restitution",
-      "Comment suivre les cautions du matériel loué avec l'IA ?",
+      "Comment suivre les cautions de location avec l'IA ?",
     ],
   },
   {
@@ -2805,7 +2805,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Plus de courses avec les mêmes véhicules, standard moins saturé",
       "Vos courses réservées réparties entre les véhicules libres",
-      "Comment affecter les courses de taxi avec l'IA ?",
+      "Peut-on affecter les courses de taxi avec l'IA ?",
     ],
   },
   {
@@ -2827,7 +2827,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Plus d'élèves avec les mêmes voitures et la même équipe",
       "Le forfait et les pièces de chaque élève sur une fiche",
-      "Comment suivre les heures de conduite en auto-école avec l'IA ?",
+      "Heures de conduite en auto-école : que peut suivre l'IA ?",
     ],
   },
   {
@@ -2835,7 +2835,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Des voitures moins immobiles quand un élève annule",
       "Une heure de conduite libérée proposée aux élèves disponibles",
-      "Comment replacer une leçon de conduite annulée avec l'IA ?",
+      "Peut-on reproposer une leçon de conduite annulée avec l'IA ?",
     ],
   },
   {
@@ -2847,7 +2847,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Tous les actes notés et facturés, des devis mieux compris",
       "Des actes notés, rapprochés du devis et de la facture",
-      "Vétérinaire : comment repérer un acte non facturé avec l'IA ?",
+      "L'IA peut-elle repérer un acte non facturé au cabinet ?",
     ],
   },
   {
@@ -2855,7 +2855,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Des commandes de fêtes sans oubli et moins d'invendus",
       "Vos commandes de fêtes réunies pour le comptoir et le laboratoire",
-      "Comment gérer les précommandes de bûches de Noël avec l'IA ?",
+      "Peut-on gérer les précommandes de bûches de Noël avec l'IA ?",
     ],
   },
   {
@@ -2871,7 +2871,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Des réceptions mieux maîtrisées, du devis à la livraison",
       "Les achats d'un buffet calculés d'après les invités",
-      "Comment calculer les achats d'un buffet traiteur avec l'IA ?",
+      "Comment calculer les achats d'un buffet avec l'IA ?",
     ],
   },
   {
@@ -2879,7 +2879,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Plus de commandes les jours de fête, moins de livraisons refaites",
       "Vos commandes de fête réunies pour l'atelier et le livreur",
-      "Comment préparer la tournée du fleuriste avec l'IA ?",
+      "Que peut préparer l'IA pour la tournée du fleuriste ?",
     ],
   },
   {
@@ -2891,7 +2891,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Une marge protégée sur chaque devis d'impression",
       "Chaque devis d'impression chiffré avec les mêmes règles",
-      "Comment chiffrer un devis d'impression avec l'IA ?",
+      "L'IA peut-elle aider à chiffrer un devis d'impression ?",
     ],
   },
   {
@@ -2915,7 +2915,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "L'argent des chantiers finis encaissé plus vite",
       "Les pièces de chaque chantier suivies jusqu'au dossier complet",
-      "Comment suivre les pièces d'un chantier solaire avec l'IA ?",
+      "Pourquoi suivre les pièces d'un chantier solaire avec l'IA ?",
     ],
   },
   {
@@ -2923,7 +2923,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Des contrats d'entretien reconduits et des tournées plus courtes",
       "Des visites d'entretien groupées et des renouvellements préparés",
-      "L'IA peut-elle organiser la tournée d'entretien de chaudières ?",
+      "Peut-on planifier l'entretien des chaudières avec l'IA ?",
     ],
   },
   {
@@ -2947,7 +2947,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Des premiers mois sans pénalité pour une date oubliée",
       "Les premières démarches rangées et rappelées",
-      "L'IA peut-elle ranger les démarches après création d'entreprise ?",
+      "L'IA peut-elle gérer les démarches d'une jeune entreprise ?",
     ],
   },
   {
@@ -2959,7 +2959,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Ouvrir votre deuxième adresse à la date prévue, budget suivi",
       "Ouvrir votre deuxième adresse avec un budget suivi",
-      "Comment ouvrir une deuxième adresse avec l'IA ?",
+      "L'IA peut-elle aider à ouvrir une deuxième adresse ?",
     ],
   },
   {
@@ -2967,7 +2967,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Déménager sans perdre de ventes ni de règlements",
       "Annoncer un déménagement aux bons correspondants, aux bonnes dates",
-      "Comment annoncer un changement de locaux avec l'IA ?",
+      "Annoncer un changement de locaux : comment s'aider de l'IA ?",
     ],
   },
   {
@@ -2975,7 +2975,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Négocier vos loyers au bon moment, avant les échéances",
       "Les dates de vos baux de boutiques réunies et rappelées",
-      "Comment suivre les dates des baux de boutiques avec l'IA ?",
+      "L'IA peut-elle relever les dates des baux de boutiques ?",
     ],
   },
   {
@@ -2983,7 +2983,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Garder les clients d'une entreprise rachetée et les facturer juste",
       "Les fichiers clients de deux entreprises rapprochés après un rachat",
-      "Comment réunir deux fichiers clients après un rachat avec l'IA ?",
+      "L'IA peut-elle réunir les fichiers clients après un rachat ?",
     ],
   },
   {
@@ -2991,7 +2991,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Présenter à la banque un dossier de prêt complet du premier coup",
       "Préparer le dossier de prêt de votre future machine",
-      "Comment monter un dossier de prêt pour une machine avec l'IA ?",
+      "L'IA peut-elle monter un dossier de prêt pour une machine ?",
     ],
   },
   {
@@ -3007,7 +3007,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Convaincre des investisseurs avec des chiffres identiques partout",
       "Un dossier de levée de fonds dont les chiffres concordent",
-      "L'IA peut-elle donner des chiffres identiques aux investisseurs ?",
+      "Que vérifie l'IA dans les chiffres pour les investisseurs ?",
     ],
   },
   {
@@ -3015,7 +3015,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Des associés informés, prêts à vous soutenir le moment venu",
       "Des associés informés avec une page tirée de vos chiffres",
-      "Comment préparer le point régulier aux associés avec l'IA ?",
+      "L'IA peut-elle préparer le point régulier aux associés ?",
     ],
   },
   {
@@ -3023,7 +3023,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Traverser un contrôle fiscal sans réponse en retard ni pièce perdue",
       "Les pièces d'un contrôle fiscal classées et les envois notés",
-      "Comment classer les pièces demandées par le fisc avec l'IA ?",
+      "Peut-on classer les pièces demandées par le fisc avec l'IA ?",
     ],
   },
   {
@@ -3035,7 +3035,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Chantier inspecté : des formations et vérifications faites à temps",
       "Les preuves de formation et de matériel prêtes avant le chantier",
-      "L'IA peut-elle suivre les formations et contrôles de chantier ?",
+      "Peut-on suivre les formations de sécurité avec l'IA ?",
     ],
   },
   {
@@ -3043,7 +3043,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Reprendre vite après un sinistre et garder vos clients",
       "Les clients à prévenir et les commandes à déplacer après un sinistre",
-      "Comment prévenir ses clients après un sinistre avec l'IA ?",
+      "Clients après un sinistre : comment les prévenir avec l'IA ?",
     ],
   },
   {
@@ -3051,7 +3051,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Remplacer un gros client perdu et dépendre moins d'un seul",
       "Remplacer un gros client perdu et surveiller votre dépendance",
-      "Comment remplacer un gros client perdu avec l'IA ?",
+      "L'IA peut-elle aider à remplacer un gros client perdu ?",
     ],
   },
   {
@@ -3059,7 +3059,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Continuer à livrer et payer quand le dirigeant est absent",
       "L'équipe retrouve l'essentiel quand vous êtes absent",
-      "Comment préparer un dossier d'absence du dirigeant avec l'IA ?",
+      "Dossier d'absence du dirigeant : que peut réunir l'IA ?",
     ],
   },
   {
@@ -3067,7 +3067,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Voir venir le creux de trésorerie assez tôt pour agir",
       "La date du creux de trésorerie estimée dans le bâtiment",
-      "L'IA peut-elle prévoir un creux de trésorerie dans le bâtiment ?",
+      "Peut-on prévoir un creux de trésorerie avec l'IA ?",
     ],
   },
   {
@@ -3075,7 +3075,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Mieux défendre votre prix de vente avec un dossier cohérent",
       "Un dossier cohérent pour présenter votre entreprise à vendre",
-      "Comment préparer le dossier pour un repreneur avec l'IA ?",
+      "Peut-on préparer un dossier pour un repreneur avec l'IA ?",
     ],
   },
   {
@@ -3091,7 +3091,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Vendre sans clause découverte tard qui fait baisser le prix",
       "L'inventaire de vos contrats prêt avant la cession",
-      "Comment faire l'inventaire des contrats avant cession avec l'IA ?",
+      "Inventaire des contrats avant cession : que fait l'IA ?",
     ],
   },
   {
@@ -3111,7 +3111,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Changer de président sans perdre financeurs ni adhérents",
       "Les dossiers de l'association transmis au nouveau président",
-      "L'IA peut-elle préparer la passation de président d'association ?",
+      "Peut-on préparer une passation de présidence avec l'IA ?",
     ],
   },
   {
@@ -3119,7 +3119,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Des clients qui rachètent grâce à un dépannage bien suivi",
       "Chaque réparation suivie sur une fiche jusqu'au retour",
-      "L'IA peut-elle suivre les demandes de réparation d'équipements ?",
+      "Demandes de réparation d'équipements : que peut faire l'IA ?",
     ],
   },
   {
@@ -3127,7 +3127,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Vendre davantage avec des agents informés et payés à temps",
       "Affaires et commissions suivies partenaire par partenaire",
-      "L'IA peut-elle calculer les commissions des agents commerciaux ?",
+      "L'IA peut-elle calculer les commissions des agents ?",
     ],
   },
   {
@@ -3135,7 +3135,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Sortir d'un salon avec des devis, pas seulement des cartes",
       "Un salon préparé avec des contacts, des créneaux et une équipe",
-      "Comment prendre des rendez-vous avant un salon avec l'IA ?",
+      "Peut-on prendre des rendez-vous avant un salon avec l'IA ?",
     ],
   },
   {
@@ -3151,7 +3151,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Gagner des clients que vos documents et votre accueil excluaient",
       "Un devis lisible, un accès décrit et un contact écrit",
-      "Comment rendre un devis de cabinet lisible avec l'IA ?",
+      "L'IA peut-elle rendre un cabinet plus accessible ?",
     ],
   },
   {
@@ -3167,7 +3167,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Les rendez-vous non honorés réduits et leurs créneaux repris",
       "Les créneaux annulés reproposés aux patients qui attendent",
-      "Comment reproposer un créneau annulé au cabinet avec l'IA ?",
+      "Comment reproposer un créneau annulé avec l'IA ?",
     ],
   },
   {
@@ -3191,7 +3191,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Les consommables, les dates limites et la traçabilité de la stérilisation",
       "Les consommables, les dates limites et le registre de stérilisation suivis",
-      "L'IA peut-elle suivre la péremption des consommables dentaires ?",
+      "Peut-on suivre la péremption des consommables avec l'IA ?",
     ],
   },
   {
@@ -3211,7 +3211,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Praticien seul : agenda, règlement et rappels tenus sans secrétariat",
       "Praticien seul : agenda, règlements et rappels sans secrétariat",
-      "Comment tenir un cabinet sans secrétariat avec l'IA ?",
+      "Peut-on tenir un cabinet sans secrétariat avec l'IA ?",
     ],
   },
   {
@@ -3227,7 +3227,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Les commandes aux grossistes et aux laboratoires comparées avant de commander",
       "Les offres du laboratoire et du grossiste comparées avant commande",
-      "Pharmacie : comment comparer laboratoire et grossiste avec l'IA ?",
+      "Comment comparer laboratoire et grossiste avec l'IA ?",
     ],
   },
   {
@@ -3243,7 +3243,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Les réactifs, les contrôles et les preuves du laboratoire suivis sans cahier",
       "Les réactifs et les maintenances du laboratoire suivis sans cahier",
-      "L'IA peut-elle suivre les réactifs d'un laboratoire industriel ?",
+      "L'IA peut-elle suivre les réactifs d'un laboratoire ?",
     ],
   },
   {
@@ -3251,7 +3251,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Le planning des appareils et des manipulateurs d'un centre d'imagerie",
       "Appareils et manipulateurs réunis sur un même planning d'imagerie",
-      "L'IA peut-elle aider au planning des manipulateurs en imagerie ?",
+      "Planning des manipulateurs en imagerie : que fait l'IA ?",
     ],
   },
   {
@@ -3263,7 +3263,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Les plannings des équipes soignantes et les remplacements",
       "Trouver d'abord dans l'équipe qui peut prendre le poste",
-      "L'IA peut-elle aider à remplacer une aide-soignante absente ?",
+      "Comment remplacer une aide-soignante absente avec l'IA ?",
     ],
   },
   {
@@ -3271,7 +3271,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "L'organisation des vacations et des consultations des médecins salariés",
       "Les places libres des médecins proposées aux patients en attente",
-      "L'IA peut-elle repérer les créneaux vides des médecins salariés ?",
+      "Peut-on remplir les créneaux vides des médecins avec l'IA ?",
     ],
   },
   {
@@ -3287,7 +3287,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Le matériel chez le patient suivi de la livraison à la reprise",
       "Chaque appareil prêté suivi de la livraison au retour",
-      "Comment suivre le matériel prêté chez les patients avec l'IA ?",
+      "Matériel prêté chez les patients : que peut suivre l'IA ?",
     ],
   },
   {
@@ -3307,7 +3307,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Les contrôles et la traçabilité du matériel vendu ou loué, à jour",
       "Chaque appareil suivi avec son lot, son lieu et ses dates",
-      "Comment retrouver les clients d'un lot avec l'IA ?",
+      "L'IA peut-elle retrouver les clients d'un lot signalé ?",
     ],
   },
   {
@@ -3335,7 +3335,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Les échéances et délais de procédure suivis sans rien laisser passer",
       "Les échéances de procédure du cabinet réunies et rappelées",
-      "Comment suivre les délais de procédure avec l'IA ?",
+      "L'IA peut-elle suivre les délais de procédure ?",
     ],
   },
   {
@@ -3363,7 +3363,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Les formalités après signature suivies jusqu'à leur aboutissement",
       "Les rejets de formalités repris même en cas d'absence",
-      "Comment suivre les rejets de formalités avec l'IA ?",
+      "L'IA peut-elle suivre les rejets de formalités ?",
     ],
   },
   {
@@ -3387,7 +3387,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Les créances déclarées triées et classées pour les vérifier plus vite",
       "Les créances déclarées classées et rapprochées de la comptabilité",
-      "Comment classer les créances déclarées avec l'IA ?",
+      "Peut-on classer les créances déclarées avec l'IA ?",
     ],
   },
   {
@@ -3395,7 +3395,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Une procédure sur une page, le compte rendu prêt pour le juge",
       "Une page par procédure et un compte rendu préparé avant l'audience",
-      "L'IA peut-elle préparer le compte rendu de procédure collective ?",
+      "Compte rendu de procédure collective : que peut faire l'IA ?",
     ],
   },
   {
@@ -3411,14 +3411,14 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Les questions de contrat des équipes traitées sans repayer la réponse",
       "Les réponses de contrat déjà validées à portée de vos équipes",
-      "Comment retrouver les réponses de contrat validées avec l'IA ?",
+      "L'IA peut-elle retrouver les réponses de contrat validées ?",
     ],
   },
   {
     slug: "litiges-en-cours-sur-un-seul-tableau",
     titres: [
       "Les contentieux en cours suivis dans un seul tableau de bord",
-      "Comment tenir un tableau des litiges en cours avec l'IA ?",
+      "Peut-on tenir un tableau des litiges en cours avec l'IA ?",
     ],
   },
   {
@@ -3426,7 +3426,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "La veille réglementaire utile à votre métier, triée et expliquée",
       "Une page de veille sur les textes qui touchent votre métier",
-      "Comment préparer une note de veille réglementaire avec l'IA ?",
+      "L'IA peut-elle préparer une note de veille réglementaire ?",
     ],
   },
   {
@@ -3434,7 +3434,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Les formalités de société et la vie des assemblées préparées et suivies",
       "Les documents d'assemblée de chaque société sont suivis",
-      "L'IA peut-elle repérer un procès-verbal d'assemblée manquant ?",
+      "L'IA peut-elle vérifier les procès-verbaux d'assemblée ?",
     ],
   },
   {
@@ -3442,7 +3442,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Des contrats types à clauses validées, utilisables par vos commerciaux",
       "Des contrats préparés par vos commerciaux à partir de clauses approuvées",
-      "Comment préparer un contrat à clauses validées avec l'IA ?",
+      "Peut-on préparer un contrat à clauses validées avec l'IA ?",
     ],
   },
   {
@@ -3458,7 +3458,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "La campagne des bilans et des liasses pilotée dossier par dossier",
       "La campagne des bilans suivie dossier par dossier au cabinet",
-      "Comment suivre les bilans du cabinet comptable avec l'IA ?",
+      "Comment suivre les bilans du cabinet avec l'IA ?",
     ],
   },
   {
@@ -3466,7 +3466,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Les questions courantes des clients traitées avant qu'elles n'encombrent le cabinet",
       "Le suivi du dossier visible par le client, le conseil transmis",
-      "Comment montrer l'avancement du dossier comptable avec l'IA ?",
+      "L'IA peut-elle montrer l'avancement du dossier comptable ?",
     ],
   },
   {
@@ -3482,7 +3482,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Vos honoraires revus chaque année à partir du travail réel",
       "Vos honoraires comparés chaque année au travail réellement fourni",
-      "Comment revoir les honoraires d'un dossier comptable avec l'IA ?",
+      "Peut-on revoir les honoraires comptables avec l'IA ?",
     ],
   },
   {
@@ -3498,7 +3498,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Les échéances de marques, brevets et dessins suivies pour tous les clients",
       "Les dates de marques, brevets et dessins réunies dans une seule liste",
-      "Comment suivre les échéances de marques et brevets avec l'IA ?",
+      "L'IA peut-elle suivre les échéances de marques et brevets ?",
     ],
   },
   {
@@ -3510,7 +3510,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Des rapports de mission bâtis à partir de vos propres modèles",
       "Des diagnostics rédigés à partir d'une trame vide",
-      "Comment rédiger un diagnostic de coûts avec l'IA ?",
+      "Peut-on rédiger un diagnostic de coûts avec l'IA ?",
     ],
   },
   {
@@ -3542,7 +3542,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Les achats de matériaux regroupés et comparés entre tous les chantiers",
       "Les achats de matériaux de tous les chantiers comparés et regroupés",
-      "Comment grouper les achats de matériaux avec l'IA ?",
+      "Peut-on grouper les achats de matériaux avec l'IA ?",
     ],
   },
   {
@@ -3557,7 +3557,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     slug: "service-apres-reception-des-chantiers-suivi",
     titres: [
       "Le service après chantier suivi demande par demande",
-      "Comment gérer les demandes de reprise après chantier avec l'IA ?",
+      "Demandes de reprise après chantier : que peut faire l'IA ?",
     ],
   },
   {
@@ -3572,7 +3572,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     slug: "deux-ateliers-compares-avec-la-meme-mesure",
     titres: [
       "Deux ateliers, une seule façon de compter ce qui coûte",
-      "Comment comparer deux ateliers chaque semaine avec l'IA ?",
+      "L'IA peut-elle comparer deux ateliers chaque semaine ?",
     ],
   },
   {
@@ -3580,14 +3580,14 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Chaque réclamation suivie jusqu'à l'action qui évite le défaut",
       "Chaque réclamation suivie de la plainte à l'action sur le défaut",
-      "Comment suivre les réclamations qualité avec l'IA ?",
+      "Pourquoi suivre les réclamations qualité avec l'IA ?",
     ],
   },
   {
     slug: "matieres-commandees-selon-le-carnet-de-commandes",
     titres: [
       "Les matières à commander lancées d'après le carnet de commandes",
-      "Comment prévoir les matières à commander avec l'IA ?",
+      "L'IA peut-elle prévoir les matières à commander ?",
     ],
   },
   {
@@ -3595,7 +3595,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Les exigences des grands distributeurs et les audits clients prêts à montrer",
       "Les preuves demandées par vos clients distributeurs, réunies au fil des jours",
-      "Comment réunir les preuves pour un audit distributeur avec l'IA ?",
+      "Comment préparer un audit distributeur avec l'IA ?",
     ],
   },
   {
@@ -3603,7 +3603,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Le rappel d'un produit organisé sans panique",
       "Un lot d'ingrédient suivi jusqu'aux clients livrés",
-      "Comment savoir où est parti un lot d'ingrédient avec l'IA ?",
+      "Peut-on retrouver la trace d'un lot d'ingrédient avec l'IA ?",
     ],
   },
   {
@@ -3611,7 +3611,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Le coût des recettes suivi quand le prix des matières change",
       "Le coût de vos recettes recalculé quand un prix d'achat change",
-      "Comment recalculer le coût matière d'une recette avec l'IA ?",
+      "L'IA peut-elle recalculer le coût matière d'une recette ?",
     ],
   },
   {
@@ -3619,7 +3619,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Les pertes de fabrication mesurées ligne par ligne",
       "Les pertes de fabrication suivies ligne par ligne",
-      "Comment suivre les pertes par ligne en atelier avec l'IA ?",
+      "Peut-on suivre les pertes par ligne en atelier avec l'IA ?",
     ],
   },
   {
@@ -3635,7 +3635,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Les acquéreurs suivis de la réservation à la remise des clés",
       "Chaque dossier d'acquéreur suivi jusqu'aux clés",
-      "Comment suivre les acquéreurs d'un programme neuf avec l'IA ?",
+      "L'IA peut-elle suivre les acquéreurs d'un programme neuf ?",
     ],
   },
   {
@@ -3647,7 +3647,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Révisions de loyer et charges préparées pour tout le parc",
       "Révisions de loyer et charges préparées pour tous vos baux",
-      "Comment calculer les révisions de loyer d'un parc avec l'IA ?",
+      "L'IA peut-elle calculer les révisions de loyer d'un parc ?",
     ],
   },
   {
@@ -3663,7 +3663,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Les prix en rayon, en caisse et sur le site toujours identiques",
       "Les changements de prix suivis en rayon, en caisse et sur le site",
-      "Comment reporter un changement de prix avec l'IA ?",
+      "Peut-on répercuter un changement de prix avec l'IA ?",
     ],
   },
   {
@@ -3671,7 +3671,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Le planning des vendeurs construit d'après l'affluence réelle des magasins",
       "Le planning des vendeurs préparé d'après l'affluence du magasin",
-      "Comment caler le planning d'un magasin avec l'IA ?",
+      "Peut-on préparer le planning d'un magasin avec l'IA ?",
     ],
   },
   {
@@ -3679,7 +3679,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Les pertes inexpliquées de marchandise repérées avant qu'elles ne s'installent",
       "Les écarts de stock de chaque rayon suivi, semaine après semaine",
-      "Comment suivre l'écart de stock par rayon avec l'IA ?",
+      "Pourquoi suivre l'écart de stock par rayon avec l'IA ?",
     ],
   },
   {
@@ -3687,7 +3687,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Les fiches de milliers de produits rédigées et tenues à jour",
       "Les fiches de votre catalogue préparées à partir des fichiers fournisseurs",
-      "Comment rédiger les fiches produits d'une boutique avec l'IA ?",
+      "L'IA peut-elle rédiger les fiches produits d'une boutique ?",
     ],
   },
   {
@@ -3695,7 +3695,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Les avis des acheteurs lus pour améliorer les produits et les fiches",
       "Les avis de votre boutique lus pour améliorer les fiches",
-      "Comment corriger ses fiches produit d'après les avis avec l'IA ?",
+      "Avis clients et fiches produit : que peut faire l'IA ?",
     ],
   },
   {
@@ -3703,7 +3703,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Les prix des concurrents et les marges suivis pour fixer les siens",
       "La marge réelle de chaque article suivie pour fixer vos prix",
-      "L'IA peut-elle calculer la marge réelle d'un article en ligne ?",
+      "Comment calculer la marge d'une vente en ligne avec l'IA ?",
     ],
   },
   {
@@ -3719,7 +3719,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Le même plat, trois adresses, trois marges : l'écart enfin visible",
       "Le même plat comparé entre vos trois adresses",
-      "Comment comparer la marge par plat entre restaurants avec l'IA ?",
+      "L'IA peut-elle comparer la marge par plat des restaurants ?",
     ],
   },
   {
@@ -3727,7 +3727,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Les banquets, mariages et repas d'entreprise suivis de la demande à l'encaissement",
       "Les repas d'entreprise suivis de la demande à la fiche cuisine",
-      "Comment gérer les demandes de repas d'entreprise avec l'IA ?",
+      "L'IA peut-elle suivre les demandes de repas d'entreprise ?",
     ],
   },
   {
@@ -3735,7 +3735,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Les plannings de salle et de cuisine suivant les réservations",
       "Un nombre de personnes proposé pour chaque service, d'après les réservations",
-      "Comment prévoir l'effectif de chaque service avec l'IA ?",
+      "L'IA peut-elle prévoir l'effectif de chaque service ?",
     ],
   },
   {
@@ -3743,7 +3743,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Les ventes à emporter et en livraison des plateformes rapprochées des encaissements",
       "Vos ventes en livraison et à emporter comparées aux sommes reçues",
-      "Comment vérifier les versements de livraison de repas avec l'IA ?",
+      "Peut-on vérifier les versements de livraison avec l'IA ?",
     ],
   },
   {
@@ -3759,14 +3759,14 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Les demandes de séminaires et de groupes traitées avec une proposition complète",
       "Chambres, salle et repas réunis dans une offre à valider",
-      "Comment faire une proposition de séminaire à l'hôtel avec l'IA ?",
+      "Peut-on faire une proposition de séminaire avec l'IA ?",
     ],
   },
   {
     slug: "menage-des-chambres-selon-departs-et-arrivees",
     titres: [
       "Le ménage des chambres ordonné selon départs et arrivées",
-      "Comment revoir l'ordre des chambres à préparer avec l'IA ?",
+      "Peut-on revoir l'ordre des chambres à préparer avec l'IA ?",
     ],
   },
   {
@@ -3774,7 +3774,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Les dossiers de voyage suivis de la demande au retour",
       "Chaque dossier de voyage suivi jusqu'au départ",
-      "Comment confirmer les transferts en agence de voyages avec l'IA ?",
+      "Que fait l'IA pour confirmer les transferts en agence ?",
     ],
   },
   {
@@ -3782,7 +3782,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Le prix d'un transport calculé sur son coût réel",
       "Le prix d'un transport préparé à partir de son coût réel",
-      "Comment chiffrer le coût d'une ligne de transport avec l'IA ?",
+      "L'IA peut-elle chiffrer le coût d'une ligne de transport ?",
     ],
   },
   {
@@ -3790,7 +3790,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "La consommation de carburant de chaque véhicule suivie et expliquée",
       "La consommation de carburant de chaque véhicule suivie chaque mois",
-      "L'IA peut-elle suivre la consommation de carburant par véhicule ?",
+      "Peut-on suivre la consommation de carburant avec l'IA ?",
     ],
   },
   {
@@ -3806,7 +3806,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Les prestations annexes (attente, stockage, manutention) facturées au lieu d'être offertes",
       "Attentes, stockage et manutentions relevés puis proposés à la facture",
-      "Comment facturer l'attente au déchargement avec l'IA ?",
+      "Peut-on facturer l'attente au déchargement avec l'IA ?",
     ],
   },
   {
@@ -3814,7 +3814,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Les ventes aux cavistes, restaurateurs et professionnels suivies et relancées",
       "Vos cavistes et restaurateurs suivis selon leur rythme de commande",
-      "Comment relancer les cavistes avec l'IA ?",
+      "Peut-on savoir quand relancer les cavistes avec l'IA ?",
     ],
   },
   {
@@ -3830,7 +3830,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Le coût de production de chaque parcelle ou de chaque atelier connu",
       "Ce que coûte et rapporte chaque parcelle ou atelier",
-      "Comment calculer le coût de production par parcelle avec l'IA ?",
+      "Peut-on calculer le coût par parcelle avec l'IA ?",
     ],
   },
   {
@@ -3838,7 +3838,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Les saisonniers de la récolte recrutés, planifiés et déclarés sans courir",
       "Les anciens saisonniers recontactés pour préparer le planning de récolte",
-      "Comment rappeler ses anciens saisonniers avec l'IA ?",
+      "Peut-on rappeler ses anciens saisonniers avec l'IA ?",
     ],
   },
   {
@@ -3866,7 +3866,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Les supports de cours mis à jour d'après les retours des stagiaires",
       "Les remarques de fin de stage classées module par module",
-      "Comment trier les retours des stagiaires par module avec l'IA ?",
+      "L'IA peut-elle trier les retours des stagiaires par module ?",
     ],
   },
   {
@@ -3874,7 +3874,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Le recrutement et l'accueil des intervenants dans un métier en tension",
       "Le recrutement et l'accueil des intervenants mieux organisés",
-      "Comment organiser l'accueil des nouveaux intervenants avec l'IA ?",
+      "Accueil des nouveaux intervenants : que peut faire l'IA ?",
     ],
   },
   {
@@ -3882,7 +3882,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Les absences remplacées dans la journée sans réveiller toute l'équipe",
       "Les absences au ménage à domicile reprises par une personne disponible",
-      "L'IA peut-elle aider à remplacer une absence au ménage ?",
+      "Comment remplacer une absence au ménage avec l'IA ?",
     ],
   },
   {
@@ -3894,7 +3894,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Les heures vendues mais jamais réalisées retrouvées, agence par agence",
       "Les heures de ménage prévues mais non faites, suivies agence par agence",
-      "Comment suivre les heures de ménage non réalisées avec l'IA ?",
+      "L'IA peut-elle suivre les heures de ménage non réalisées ?",
     ],
   },
   {
@@ -3902,7 +3902,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Les demandes hors périmètre repérées et facturées au lieu d'être offertes",
       "Chaque demande en plus est comparée à votre contrat",
-      "Comment facturer les demandes hors contrat avec l'IA ?",
+      "Comment repérer les demandes hors contrat avec l'IA ?",
     ],
   },
   {
@@ -3918,7 +3918,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Les rapports clients préparés à partir des vrais chiffres",
       "Les chiffres du mois réunis et commentés pour chaque client",
-      "Comment préparer le rapport client d'agence avec l'IA ?",
+      "L'IA peut-elle préparer le rapport client d'agence ?",
     ],
   },
   {
@@ -3934,7 +3934,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Les demandes d'assistance classées et les anomalies remontées à l'équipe de développement",
       "Les demandes d'assistance regroupées avant de chercher la panne",
-      "Comment regrouper les signalements d'une panne avec l'IA ?",
+      "Peut-on regrouper les signalements d'une panne avec l'IA ?",
     ],
   },
   {
@@ -3942,7 +3942,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Les renouvellements d'abonnements et de contrats anticipés client par client",
       "Chaque échéance de contrat préparée client par client",
-      "Comment gérer le renouvellement de contrat logiciel avec l'IA ?",
+      "L'IA peut-elle gérer un renouvellement de contrat logiciel ?",
     ],
   },
   {
@@ -3954,7 +3954,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "La documentation produit et les notes de version tenues à jour",
       "Notes de version et pages d'aide préparées pour relecture",
-      "Comment écrire les notes de version d'un logiciel avec l'IA ?",
+      "L'IA peut-elle écrire les notes de version d'un logiciel ?",
     ],
   },
   {
@@ -3970,7 +3970,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Les demandes d'enlèvement de bennes et de déchets organisées en tournées",
       "Les demandes de bennes rangées dans les tournées à relire",
-      "L'IA peut-elle organiser les tournées d'enlèvement de bennes ?",
+      "L'IA peut-elle organiser l'enlèvement des bennes ?",
     ],
   },
   {
@@ -3978,7 +3978,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Bordereaux et registres de déchets remplis au fil de l'eau",
       "Les enlèvements de déchets rapprochés de la pesée et de la facture",
-      "Comment rapprocher pesée et facture de déchets avec l'IA ?",
+      "Peut-on rapprocher pesée et facture de déchets avec l'IA ?",
     ],
   },
   {
@@ -3986,7 +3986,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Interventions sur le réseau d'eau et relevés suivis sans papier",
       "Les interventions sur le réseau d'eau réunies par lieu",
-      "L'IA peut-elle repérer les fuites répétées du réseau d'eau ?",
+      "L’IA peut-elle repérer les fuites répétées du réseau d’eau ?",
     ],
   },
   {
@@ -3994,7 +3994,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Les dossiers d'aides et de raccordement préparés pour chaque client",
       "Les dossiers de raccordement et d'aide préparés depuis la fiche chantier",
-      "Comment préparer un dossier de raccordement solaire avec l'IA ?",
+      "L'IA peut-elle préparer un dossier de raccordement solaire ?",
     ],
   },
   {
@@ -4010,7 +4010,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Les droits d'auteur calculés titre par titre, avec le détail du calcul",
       "Des relevés de droits préparés titre par titre, calcul visible",
-      "Comment préparer les relevés de droits avec l'IA ?",
+      "Peut-on préparer les relevés de droits avec l'IA ?",
     ],
   },
   {
@@ -4018,7 +4018,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Les ventes d'espaces publicitaires suivies jusqu'à la facture",
       "Chaque achat d'espace suivi jusqu'à sa facture",
-      "Comment suivre les ordres d'insertion publicitaire avec l'IA ?",
+      "Ordres d'insertion publicitaire : que peut suivre l'IA ?",
     ],
   },
   {
@@ -4026,7 +4026,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "La programmation d'une salle suivie de la billetterie à l'accueil",
       "Contrat, technique, billets et communication sur une même fiche",
-      "Comment tenir une fiche de suivi par spectacle avec l'IA ?",
+      "Peut-on tenir une fiche de suivi par spectacle avec l'IA ?",
     ],
   },
   {
@@ -4034,7 +4034,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Encaissez les remises de fin d'année que vos fournisseurs vous doivent",
       "Les remises de fin d'année de vos accords fournisseurs suivies",
-      "Comment réclamer les remises fournisseurs avec l'IA ?",
+      "Peut-on réclamer les remises fournisseurs avec l'IA ?",
     ],
   },
   {
@@ -4050,7 +4050,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Arrêtez de payer la location de matériel qui ne sert plus",
       "Suivre le matériel loué et demander sa reprise",
-      "Comment demander la reprise du matériel loué avec l'IA ?",
+      "Reprise du matériel loué : comment la suivre avec l'IA ?",
     ],
   },
   {
@@ -4058,7 +4058,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Réduisez les heures supplémentaires nées de la désorganisation",
       "La cause de chaque retard de chantier notée et classée",
-      "Comment classer les causes de retard des chantiers avec l'IA ?",
+      "L'IA peut-elle classer les causes de retard des chantiers ?",
     ],
   },
   {
@@ -4066,7 +4066,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Faites accepter vos factures du premier coup et encaissez à l'échéance",
       "Chaque facture est contrôlée selon les exigences du client avant l'envoi",
-      "Comment éviter une facture bloquée chez le client avec l'IA ?",
+      "L'IA peut-elle éviter une facture bloquée chez le client ?",
     ],
   },
   {
@@ -4082,7 +4082,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Gagnez sur vos petites séries en facturant le temps de lancement",
       "Voyez ce que coûte le lancement de chaque petite série",
-      "Comment facturer le temps de lancement avec l'IA ?",
+      "Peut-on facturer le temps de lancement avec l'IA ?",
     ],
   },
   {
@@ -4090,7 +4090,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Développez l'activité qui rapporte grâce à un résultat par métier",
       "Ce que laisse chaque métier, trimestre après trimestre",
-      "Comment faire un compte de résultat par activité avec l'IA ?",
+      "L'IA peut-elle préparer un compte de résultat par activité ?",
     ],
   },
   {
@@ -4098,7 +4098,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Faites suivre vos prix en appliquant les clauses de vos contrats",
       "Le nouveau prix de chaque contrat calculé et la lettre préparée",
-      "Comment calculer la révision de prix d'un contrat avec l'IA ?",
+      "Peut-on calculer une révision de prix avec l'IA ?",
     ],
   },
   {
@@ -4114,7 +4114,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Réduisez l'intérim d'urgence en voyant les besoins à trois mois",
       "Les postes d'atelier vus trois mois à l'avance",
-      "Comment prévoir les postes d'atelier à trois mois avec l'IA ?",
+      "L'IA peut-elle prévoir les postes d'atelier à trois mois ?",
     ],
   },
   {
@@ -4126,7 +4126,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Faites financer vos chantiers par un échéancier dans chaque devis",
       "Trois versements par devis et une alerte avant de commander",
-      "Comment suivre les paiements d'un devis de cuisine avec l'IA ?",
+      "L'IA peut-elle suivre les paiements d'un devis de cuisine ?",
     ],
   },
   {
@@ -4134,7 +4134,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Raccourcissez les retards de votre premier client, faits à l'appui",
       "Le retard de votre premier client suivi facture par facture",
-      "Comment envoyer un rappel avant l'échéance avec l'IA ?",
+      "L'IA peut-elle préparer un rappel avant l'échéance ?",
     ],
   },
   {
@@ -4142,7 +4142,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Remplissez l'hiver avec des contrats mensualisés et des travaux vendus",
       "Des contrats d'entretien au mois et des travaux d'hiver proposés",
-      "Comment mensualiser les contrats d'un paysagiste avec l'IA ?",
+      "Peut-on mensualiser les contrats d'un paysagiste avec l'IA ?",
     ],
   },
   {
@@ -4166,7 +4166,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Facturez plus d'heures avec la même équipe et allégez vos charges",
       "Les demandes en plus visibles affaire par affaire",
-      "Comment facturer les demandes en plus avec l'IA ?",
+      "Peut-on facturer les demandes en plus avec l'IA ?",
     ],
   },
   {
@@ -4174,7 +4174,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Voyez le creux venir et relancez avant que l'atelier s'arrête",
       "Le carnet traduit en semaines d'atelier pour relancer à temps",
-      "Comment convertir un carnet de commandes en semaines avec l'IA ?",
+      "Comment lire son carnet de commandes en semaines avec l'IA ?",
     ],
   },
   {
@@ -4190,7 +4190,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Sachez chaque semaine à partir de quelles ventes vous gagnez",
       "Voyez chaque semaine où en sont vos ventes face au montant à atteindre",
-      "Comment fixer les ventes à atteindre chaque mois avec l'IA ?",
+      "L'IA peut-elle calculer les ventes à atteindre chaque mois ?",
     ],
   },
   {
@@ -4198,7 +4198,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Trouvez vos propres clients et dépendez moins de deux agences",
       "Votre spécialité de traduction présentée directement aux entreprises",
-      "Comment trouver des clients directs en traduction avec l'IA ?",
+      "Clients directs en traduction : que peut faire l'IA ?",
     ],
   },
   {
@@ -4206,7 +4206,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Déposez vos factures publiques bonnes du premier coup",
       "Vos factures aux acheteurs publics comparées à leur fiche avant dépôt",
-      "Comment contrôler une facture pour une mairie avec l'IA ?",
+      "Peut-on contrôler une facture pour une mairie avec l'IA ?",
     ],
   },
   {
@@ -4214,7 +4214,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Récupérez vos retenues de garantie à leur date de libération",
       "Les sommes retenues suivies chantier par chantier",
-      "Comment suivre les sommes retenues sur chantier avec l'IA ?",
+      "Peut-on suivre les sommes retenues sur chantier avec l'IA ?",
     ],
   },
   {
@@ -4222,7 +4222,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Prenez plus de chantiers en finissant la pose en une fois",
       "Contrôler le métré et le chargement avant d'aller poser",
-      "Comment limiter les retours après la pose avec l'IA ?",
+      "L'IA peut-elle limiter les retours après la pose ?",
     ],
   },
   {
@@ -4230,7 +4230,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Absorbez plus d'activité au bureau sans embaucher dans l'urgence",
       "Devis, situations et attestations préparés depuis le chantier",
-      "Comment préparer devis et avancement de chantier avec l'IA ?",
+      "Peut-on dicter un métré pour faire un devis avec l'IA ?",
     ],
   },
   {
@@ -4242,7 +4242,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Vendez à l'automne les travaux d'hiver et occupez votre équipe",
       "Des travaux d'hiver proposés après chaque sortie d'eau",
-      "Comment proposer des travaux d'hivernage de bateaux avec l'IA ?",
+      "L'IA peut-elle proposer des travaux d'hivernage de bateaux ?",
     ],
   },
   {
@@ -4254,7 +4254,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Saisissez chaque commande une seule fois et servez mieux vos clients",
       "Vos commandes reçues préparées dans le logiciel, à relire",
-      "L'IA peut-elle alléger la saisie des commandes d'un grossiste ?",
+      "Saisie des commandes d'un grossiste : que peut faire l'IA ?",
     ],
   },
   {
@@ -4266,7 +4266,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Vendez plus de pièces en répondant sur photo et numéro de série",
       "Numéro de série et photo mènent à la référence à confirmer",
-      "Comment trouver une référence de pièce sur photo avec l'IA ?",
+      "L'IA peut-elle trouver une référence de pièce sur photo ?",
     ],
   },
   {
@@ -4282,7 +4282,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Retrouvez votre résultat en facturant tout ce qui est posé",
       "Suivez chaque chantier du devis à la facture",
-      "Comment suivre la marge par chantier avec l'IA ?",
+      "Peut-on suivre la marge par chantier avec l'IA ?",
     ],
   },
   {
@@ -4294,7 +4294,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Remontez votre marge avec une grille de remises tenue au comptoir",
       "Une grille de remises tenue au comptoir",
-      "Comment tenir une grille de remises en négoce avec l'IA ?",
+      "Peut-on tenir une grille de remises en négoce avec l'IA ?",
     ],
   },
   {
@@ -4302,7 +4302,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Ouvrez votre second site sans doubler l'équipe du bureau",
       "Des dossiers de stagiaires suivis jusqu'à la facture",
-      "Comment préparer les dossiers d'une école de langues avec l'IA ?",
+      "L'IA peut-elle gérer les dossiers d'une école de langues ?",
     ],
   },
   {
@@ -4310,7 +4310,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Voyez la formation changer le travail et vos comptes",
       "Une formation faite sur le travail de chaque service",
-      "Comment apprendre l'IA par une formation sur les tâches réelles ?",
+      "Comment former ses équipes à l'IA sur des tâches réelles ?",
     ],
   },
   {
@@ -4318,7 +4318,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Diversifiez vos ressources en connaissant le coût de chaque action",
       "Le coût et les ressources de chaque action mis côte à côte",
-      "Comment calculer le coût de chaque action associative avec l'IA ?",
+      "Peut-on calculer le coût de chaque action avec l'IA ?",
     ],
   },
   {
@@ -4334,7 +4334,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Touchez toutes vos commissions en vérifiant chaque relevé",
       "Vos relevés de commissions comparés à vos bons de commande",
-      "Comment vérifier un relevé de commissions avec l'IA ?",
+      "Peut-on vérifier un relevé de commissions avec l'IA ?",
     ],
   },
   {
@@ -4342,7 +4342,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Faites payer le travail réel en annonçant le supplément avant",
       "Le supplément est annoncé avant la venue, avec la bonne durée",
-      "Comment annoncer un supplément au client avec l'IA ?",
+      "Annoncer un supplément au client : que peut faire l'IA ?",
     ],
   },
   {
@@ -4362,7 +4362,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Préparez la bonne quantité et vendez plus avec moins de pertes",
       "Vos quantités du lendemain proposées selon l'emplacement et le temps",
-      "Comment prévoir les quantités au camion-restaurant avec l'IA ?",
+      "Quantités au camion-restaurant : comment prévoir avec l'IA ?",
     ],
   },
   {
@@ -4390,7 +4390,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Préservez votre marge presse avec retours à temps et avoirs contrôlés",
       "Suivez vos retours de presse et comparez les avoirs reçus",
-      "Comment suivre les invendus de presse avec l'IA ?",
+      "Peut-on suivre les invendus de presse avec l'IA ?",
     ],
   },
   {
@@ -4398,7 +4398,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Vendez chaque bête en entier avant l'abattage",
       "Voyez avant la vente quels colis restent disponibles",
-      "Comment prendre des commandes de colis de viande avec l'IA ?",
+      "L'IA peut-elle prendre des commandes de colis de viande ?",
     ],
   },
   {
@@ -4414,7 +4414,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Achetez vos coupes au bon prix en sachant ce qu'elles rendent",
       "Chaque coupe de bois suivie de l'achat à la planche vendue",
-      "Comment calculer la rentabilité d'une coupe de bois avec l'IA ?",
+      "L'IA peut-elle suivre la rentabilité d'une coupe de bois ?",
     ],
   },
   {
@@ -4434,7 +4434,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Allégez vos factures en retournant les livres à temps",
       "Les retours de livres suivis titre par titre",
-      "Comment retourner les invendus en librairie avec l'IA ?",
+      "Peut-on gérer les invendus en librairie avec l'IA ?",
     ],
   },
   {
@@ -4442,7 +4442,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Protégez votre marge avec des étiquettes au cours de l'or",
       "Revoyez vos prix de vitrine au cours de l'or",
-      "Comment revoir ses prix au cours de l'or avec l'IA ?",
+      "Peut-on ajuster ses prix au cours de l'or avec l'IA ?",
     ],
   },
   {
@@ -4458,7 +4458,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Renouvelez vos partenaires à temps, quel que soit le bénévole",
       "Chaque partenaire du club suivi jusqu'au renouvellement",
-      "Comment renouveler les partenaires d'un club avec l'IA ?",
+      "Comment renouveler les partenariats d'un club avec l'IA ?",
     ],
   },
   {
@@ -4466,7 +4466,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Facturez tout ce qui est fait pour chaque logement géré",
       "Vos ménages planifiés et vos frais rattachés à chaque logement",
-      "Comment planifier les ménages de location saisonnière avec l'IA ?",
+      "L'IA peut-elle gérer les ménages de location saisonnière ?",
     ],
   },
   {
@@ -4486,7 +4486,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Baissez le coût de la tonne en suivant chaque engin",
       "Voyez ce que coûte chaque engin de votre carrière",
-      "Comment suivre le coût de chaque engin avec l'IA ?",
+      "Pourquoi suivre le coût de chaque engin avec l'IA ?",
     ],
   },
   {
@@ -4502,7 +4502,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Faites renouveler les adhésions en montrant ce qu'elles ont apporté",
       "Montrez à chaque adhérent les services qu'il a utilisés",
-      "Comment préparer le relevé annuel d'un adhérent avec l'IA ?",
+      "Peut-on préparer le relevé annuel d'un adhérent avec l'IA ?",
     ],
   },
   {
@@ -4510,7 +4510,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Faites rentrer des cotisations calculées sur la même règle",
       "Des cotisations calculées avec la même règle pour tous",
-      "Comment calculer la cotisation de chaque fédération avec l'IA ?",
+      "L'IA peut-elle calculer la cotisation de chaque fédération ?",
     ],
   },
   {
@@ -4518,7 +4518,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Gagnez des rénovations complètes avec une offre commune rapide",
       "Un dossier de rénovation commun, avec chaque devis distinct",
-      "Comment monter un dossier commun entre artisans avec l'IA ?",
+      "L'IA peut-elle monter un dossier commun entre artisans ?",
     ],
   },
   {
@@ -4526,7 +4526,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Montrez à chaque commerçant ce que l'union lui rapporte",
       "Faites le bilan des animations avec les boutiques participantes",
-      "Comment faire le bilan d'une animation commerciale avec l'IA ?",
+      "L'IA peut-elle faire le bilan d'une animation commerciale ?",
     ],
   },
   {

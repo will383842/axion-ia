@@ -1,14 +1,14 @@
 {
   "id": "NV-66",
   "requete_principale": "relevé annuel d'un adhérent",
-  "titre_question": "Comment préparer le relevé annuel d'un adhérent avec l'IA ?",
-  "meta_description": "Préparer le relevé annuel d'un adhérent avec l'IA : formations, réunions et documents réunis. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut aider un club d'entreprises à préparer le relevé annuel d'un adhérent, avec ses formations, réunions et documents téléchargés. Axion-IA.com met en place ce relevé avec vous et votre équipe ; une personne valide chaque relevé et choisit ensuite qui appeler.",
+  "titre_question": "Peut-on préparer le relevé annuel d'un adhérent avec l'IA ?",
+  "meta_description": "Préparer le relevé annuel d'un adhérent avec l'IA : services utilisés réunis, et adhérents sans activité proposés pour un appel.",
+  "reponse_directe": "Oui, un club d'entreprises peut préparer le relevé annuel d'un adhérent avec l'IA avant le renouvellement : formations, réunions et documents. Axion-IA.com compose le relevé annuel avec les clubs, leurs TPE et PME adhérentes, puis une personne du club valide chaque relevé.",
   "definition": "Le relevé annuel d'un adhérent est la liste des services qu'il a utilisés pendant l'année, comme les formations suivies, les réunions et les documents téléchargés.",
   "intertitres": {
     "gain": "Montrer ce que l'adhérent a reçu",
     "demonstration": "Trois adhérents, trois années différentes",
-    "situation": "« Je ne vois pas ce que cela m'apporte »",
+    "situation": "« Je ne vois pas ce que j'y gagne »",
     "moyen": "Des inscriptions au relevé personnel",
     "conditions": "Un relevé ne dit pas tout",
     "validation": "Une personne choisit qui appeler",
@@ -74,7 +74,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "agence-ia-consultant-ou-cabinet-pme"
   },
   "image": {
     "alt": "Trois adhérents fictifs ; Garage Roux, à appeler, est mis en couleur.",
@@ -88,7 +88,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Montrez à chaque adhérent les services qu'il a utilisés",
     "resume_court": "Formations, réunions et documents téléchargés sont réunis dans un relevé personnel relu avant envoi.",

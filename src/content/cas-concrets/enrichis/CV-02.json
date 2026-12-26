@@ -1,9 +1,9 @@
 {
   "id": "CV-02",
   "requete_principale": "centraliser les messages clients",
-  "titre_question": "Comment centraliser les messages clients avec l'IA ?",
-  "meta_description": "Comment centraliser les messages clients avec l'IA : site, e-mail et messageries sur un écran, classés et suivis. Exemple fictif et limites.",
-  "reponse_directe": "L'IA peut aider à centraliser les messages clients, les classer, les confier à la bonne personne et signaler ceux sans réponse. Axion-IA.com met en place cet écran avec les TPE et les PME ; un accusé de réception part seul, vous validez les réponses.",
+  "titre_question": "Peut-on centraliser les messages clients avec l'IA ?",
+  "meta_description": "Centraliser les messages clients avec l'IA sur un seul écran : chaque demande a son canal, sa personne responsable et son état.",
+  "reponse_directe": "On peut centraliser les messages clients avec l'IA sur un écran unique, qui réunit le site, l'e-mail et les messageries que l'on peut relier. Dans les TPE et les PME, Axion-IA.com vérifie chaque canal, et l'équipe valide toute réponse de fond.",
   "definition": "Centraliser les messages clients, c'est réunir sur un même écran les demandes venues du site, de l'e-mail et des messageries, pour savoir qui répond à chacune.",
   "intertitres": {
     "gain": "Un seul écran à ouvrir le lundi",
@@ -76,7 +76,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "agence-ia-consultant-ou-cabinet-pme"
   },
   "image": {
     "alt": "Suivi fictif de trois messages clients ; la ligne signalée de M. Roux est mise en couleur.",
@@ -90,7 +90,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les messages de vos clients réunis et confiés à quelqu'un",
     "resume_court": "Site, e-mail et messageries reliées arrivent sur un écran, où chaque demande est classée et confiée à une personne.",

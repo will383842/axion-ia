@@ -1,9 +1,9 @@
 {
   "id": "SP-23",
-  "requete_principale": "marge réelle d'un article",
-  "titre_question": "L'IA peut-elle calculer la marge réelle d'un article en ligne ?",
-  "meta_description": "Calculer la marge réelle d'un article en ligne avec l'IA : prix de vente, achat, port et commission réunis. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA aide à calculer la marge réelle d'un article en retirant du prix de vente l'achat, le port et la commission, puis signale ce qu'il faut regarder. Axion-IA.com met en place ce calcul avec les TPE et les PME ; vous fixez chaque prix.",
+  "requete_principale": "marge d'une vente en ligne",
+  "titre_question": "Comment calculer la marge d'une vente en ligne avec l'IA ?",
+  "meta_description": "Calculer la marge d'une vente en ligne avec l'IA : prix de vente, achat, port et commission réunis. La gourde fictive ne laisse qu'un euro.",
+  "reponse_directe": "La marge d'une vente en ligne est le prix encaissé moins l'achat, le port et la commission, et l'IA fait ce calcul. Vous fixez chaque prix, à partir d'un tableau qu'Axion-IA.com remplit avec les montants des TPE et PME vendant en ligne.",
   "definition": "La marge réelle d'un article est ce qui reste du prix de vente hors taxes après l'achat, le port et la commission de la vente.",
   "intertitres": {
     "gain": "Voir ce que laisse chaque vente",
@@ -73,7 +73,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "entreprises-accompagnement-ia-tpe-pme-gestion"
   },
   "image": {
     "alt": "Reste fictif sur trois articles ; la gourde, à un euro hors taxes, est mise en couleur.",
@@ -87,7 +87,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "La marge réelle de chaque article suivie pour fixer vos prix",
     "resume_court": "Achat, port et commission sont retirés du prix de vente, et les articles à la marge trop faible ressortent.",

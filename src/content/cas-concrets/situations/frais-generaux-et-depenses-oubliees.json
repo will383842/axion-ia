@@ -1,11 +1,11 @@
 {
   "slug": "frais-generaux-et-depenses-oubliees",
   "requete_principale": "réduire les frais généraux",
-  "titre_question": "Réduire les frais généraux : que faire ?",
+  "titre_question": "Comment réduire les frais généraux ?",
   "meta_description": "Réduire les frais généraux : listez les dépenses qui reviennent, coupez ce qui ne sert plus et revoyez chaque contrat avant sa reconduction.",
-  "reponse_directe": "Pour réduire les frais généraux, listez d'abord chaque dépense qui revient, avec son montant, la personne qui s'en sert et sa prochaine date de reconduction. Axion-IA.com aide les TPE et les PME à tenir cette liste avec l'IA ; le dirigeant décide quoi garder.",
+  "reponse_directe": "Pour réduire les frais généraux, listez d'abord chaque dépense qui revient, avec son montant, la personne qui s'en sert et sa prochaine date de reconduction. Vous décidez ensuite, ligne par ligne, ce que vous gardez, renégociez ou arrêtez.",
   "definition": "Les frais généraux sont les dépenses qui font fonctionner l'entreprise sans entrer directement dans ce qu'elle vend, comme le loyer, le téléphone ou les logiciels.",
-  "intro": "Aucune de ces dépenses ne paraît grave. Un logiciel pris à l'essai, une ligne gardée par prudence, un contrat reconduit parce que personne n'a regardé la date. Puis le total monte et vous ne savez plus d'où vient la hausse.\n\nChercher une grosse dépense à supprimer donne rarement la réponse. Regardez ligne par ligne ce qui revient, qui l'utilise et jusqu'à quand vous êtes engagé. Ce travail de lecture et de rapprochement est celui que l'IA peut préparer.",
+  "intro": "Aucune de ces dépenses ne paraît grave. Un logiciel pris à l'essai, une ligne gardée par prudence, un contrat reconduit parce que personne n'a regardé la date. Puis le total monte et vous ne savez plus d'où vient la hausse.\n\nChercher une grosse dépense à supprimer donne rarement la réponse. Regardez ligne par ligne ce qui revient, qui l'utilise et jusqu'à quand vous êtes engagé. Ce travail de lecture et de rapprochement est celui que l'IA peut préparer.\n\nAxion-IA.com accompagne les TPE et les PME qui veulent tenir cette liste avec l'IA, le dirigeant gardant chaque décision.",
   "signaux": [
     "Vous découvrez un prélèvement sans savoir à quoi il correspond.",
     "Vous payez des outils que plus personne n'ouvre dans l'équipe.",
@@ -16,7 +16,7 @@
   "parties": [
     {
       "intertitre": "Ranger chaque dépense sur la bonne ligne",
-      "texte": "Des charges mal classées cachent la hausse des dépenses. Si la même dépense change de ligne d'un mois à l'autre, aucune comparaison n'est fiable.\n\nFixez avec votre comptable quelques lignes claires. Puis faites valider les cas nouveaux. Vous lisez ensuite des totaux que vous pouvez comparer d'une année sur l'autre.",
+      "texte": "Des charges mal classées cachent la hausse des dépenses. Si la même dépense change de ligne d'un mois à l'autre, aucune comparaison n'est fiable.\n\nFixez avec votre expert-comptable quelques lignes claires. Puis faites valider les cas nouveaux. Vous lisez ensuite des totaux que vous pouvez comparer d'une année sur l'autre.",
       "cas": [
         {
           "id": "AA-04",
@@ -48,21 +48,11 @@
           "id": "IS-34",
           "slug": "une-page-par-mois-informatique",
           "phrase": "Vous lisez chaque mois une page claire sur ce que fait votre informaticien, ce qui reste en retard et ce que vous devez décider."
-        },
-        {
-          "id": "NV-03",
-          "slug": "arretez-payer-location-materiel-qui-ne-sert",
-          "phrase": "Vous savez quel matériel loué est encore dehors, sur quel chantier, et la demande de reprise est prête dès la fin du besoin."
-        },
-        {
-          "id": "CV-22",
-          "slug": "fichier-clients-propre-avant-chaque-envoi",
-          "phrase": "Avant chaque envoi aux clients, vous validez les fiches à fusionner pour limiter les courriers payés qui n'arrivent pas."
         }
       ]
     },
     {
-      "intertitre": "Prendre les contrats avant qu'ils repartent",
+      "intertitre": "Quels contrats revoir avant qu'ils repartent ?",
       "texte": "Un contrat se discute plus facilement tant que vous pouvez encore partir. Rassemblez assurances, locations, maintenance, téléphonie et logiciels au même endroit.\n\nNotez pour chacun la date de fin, le préavis écrit dans le contrat et le montant. En cas de doute sur une clause, demandez l'avis de votre avocat.",
       "cas": [
         {
@@ -129,7 +119,7 @@
   "limites": [
     "L'IA repère des écarts, mais elle ne sait pas toujours pourquoi une dépense existe : une ligne peu utilisée peut rester nécessaire.",
     "L'IA ne résilie rien et ne négocie pas à votre place : une personne valide chaque arrêt avant qu'il parte.",
-    "L'IA ne remplace ni votre comptable pour le classement des dépenses, ni votre avocat pour la lecture d'un contrat.",
+    "L'IA ne remplace ni votre expert-comptable pour le classement des dépenses, ni votre avocat pour la lecture d'un contrat.",
     "L'IA ne voit que les documents fournis : un paiement fait avec une carte personnelle ou une facture égarée lui échappe."
   ],
   "chiffres_publics": [],
@@ -152,7 +142,7 @@
     },
     {
       "question": "À quelle fréquence revoir les frais généraux ?",
-      "reponse": "Une courte revue des frais généraux chaque mois suffit pour suivre les hausses et les nouvelles lignes. Gardez une revue plus complète une fois par an, contrat par contrat, avec votre comptable. Entre les deux, les alertes de reconduction vous ramènent aux contrats au moment où une décision reste possible."
+      "reponse": "Une courte revue des frais généraux chaque mois suffit pour suivre les hausses et les nouvelles lignes. Gardez une revue plus complète une fois par an, contrat par contrat, avec votre expert-comptable. Entre les deux, les alertes de reconduction vous ramènent aux contrats au moment où une décision reste possible."
     },
     {
       "question": "Comment réduire une dépense sans braquer l'équipe ?",

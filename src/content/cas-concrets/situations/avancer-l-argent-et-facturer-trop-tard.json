@@ -1,9 +1,9 @@
 {
   "slug": "avancer-l-argent-et-facturer-trop-tard",
   "requete_principale": "avancer l'argent pour ses clients",
-  "titre_question": "Avancer l'argent pour ses clients : que faire ?",
+  "titre_question": "Comment éviter d'avancer l'argent pour ses clients ?",
   "meta_description": "Avancer l'argent pour ses clients : demandez l'acompte avant d'acheter, facturez les longues missions par étapes et envoyez la facture finale dès la fin.",
-  "reponse_directe": "Pour moins avancer l'argent pour ses clients, un dirigeant peut agir à trois moments : l'acompte avant les achats, les factures d'étape pendant le travail, la facture finale dès la fin. Axion-IA.com aide les TPE et les PME à organiser ce suivi avec l'IA.",
+  "reponse_directe": "Pour éviter d'avancer l'argent pour ses clients, un dirigeant peut agir à trois moments : l'acompte avant les achats, les factures d'étape pendant le travail, la facture finale dès la fin. Axion-IA.com aide les TPE et les PME à organiser ce suivi avec l'IA.",
   "definition": "Avancer l'argent pour ses clients, c'est payer les fournitures, les salaires ou les sous-traitants d'un travail avant d'avoir reçu le règlement de la personne qui l'a commandé.",
   "intro": "L'équipe a terminé, les fournitures sont payées, les salaires aussi. Pourtant, rien n'est arrivé sur le compte. Vous avez avancé l'argent, et vous attendez.\n\nL'avance se creuse à trois moments. Au départ, quand aucun acompte n'est demandé. En cours de route, quand rien n'est facturé avant la fin. Après la fin, quand la facture ou le règlement tarde.\n\nOn ne les traite pas de la même façon. Commencez par savoir, ligne par ligne, à quel moment vous en êtes.",
   "signaux": [
@@ -15,7 +15,7 @@
   ],
   "parties": [
     {
-      "intertitre": "Demander l'argent avant de l'avancer",
+      "intertitre": "Quand demander un acompte à un client ?",
       "texte": "Regardez vos prochaines commandes. Pour chacune, notez ce que vous paierez avant le premier règlement du client : fournitures, sous-traitants, heures de l'équipe.\n\nSi votre devis prévoit un acompte, demandez-le au moment convenu ; sinon, posez la question pour les prochains, avec votre expert-comptable. Pour un contrat signé chez un particulier, vérifiez d'abord avec votre avocat quand vous pouvez l'encaisser.",
       "cas": [
         {
@@ -135,7 +135,7 @@
     },
     "lecture": "La métallerie avance 7 800 € au total, dont 3 200 € pour l'escalier. Chaque moment appelle une action : l'acompte au départ, la facture d'étape en cours de route, la facture ou la relance après la fin."
   },
-  "premier_pas": "Lundi, ouvrez votre agenda et vos messages des dernières semaines. Écrivez chaque travail en cours ou terminé sur une ligne : client, sommes déjà payées, acompte reçu, montant prévu au devis.\n\nAjoutez une colonne : facture envoyée ou non. Préparez d'abord les factures manquantes, en commençant par les plus gros montants.\n\nPour les factures déjà parties, notez l'échéance. Appelez les clients dont la date est passée.\n\nEnfin, choisissez la personne qui signalera désormais la fin de chaque travail, et le jour où vous relirez cette liste.",
+  "premier_pas": "Avant votre prochaine commande, ouvrez votre agenda et vos messages des dernières semaines. Écrivez chaque travail en cours ou terminé sur une ligne : client, sommes déjà payées, acompte reçu, montant prévu au devis.\n\nAjoutez une colonne : facture envoyée ou non. Préparez d'abord les factures manquantes, en commençant par les plus gros montants.\n\nPour les factures déjà parties, notez l'échéance. Appelez les clients dont la date est passée.\n\nEnfin, choisissez la personne qui signalera désormais la fin de chaque travail, et le jour où vous relirez cette liste.",
   "limites": [
     "L'IA ne fait pas payer un client : elle prépare la facture ou le message, et le règlement dépend toujours de lui.",
     "L'IA ne devine pas un travail terminé que personne ne signale, ni un supplément jamais noté.",
@@ -149,8 +149,8 @@
       "reponse": "Facturez d'abord les travaux terminés, puis relancez les factures échues, car un client ne règle pas une facture qu'il n'a pas reçue. Commencez par le plus gros montant de chaque liste. Si une facture échue pèse sur vos prochaines dépenses, appelez ce client le jour même, sauf si un désaccord est en cours."
     },
     {
-      "question": "Comment éviter d'avancer les achats d'un gros chantier ?",
-      "reponse": "Avancer moins d'argent sur les achats se prépare dès le devis, avec un acompte et des étapes de facturation convenus avec le client. Demandez l'acompte avant de commander les fournitures. Si votre devis ne prévoit rien, parlez-en à votre expert-comptable avant de proposer de nouvelles conditions à vos prochains clients."
+      "question": "Comment limiter l'argent avancé pour les achats d'un gros chantier ?",
+      "reponse": "Limiter cette avance se prépare dès le devis, avec un acompte et des étapes de facturation convenus avec le client. Demandez l'acompte avant de commander les fournitures. Si votre devis ne prévoit rien, parlez-en à votre expert-comptable avant de proposer de nouvelles conditions à vos prochains clients."
     },
     {
       "question": "Quand découper une longue mission en plusieurs factures ?",

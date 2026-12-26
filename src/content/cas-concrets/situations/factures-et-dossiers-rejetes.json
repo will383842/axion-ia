@@ -16,7 +16,7 @@
   ],
   "parties": [
     {
-      "intertitre": "Noter ce que chaque client exige avant de payer",
+      "intertitre": "Qu'exige chaque client avant de payer ?",
       "texte": "Reprenez les derniers envois refusés et classez-les par motif : numéro de commande absent, bon non signé, mauvaise adresse, mauvais portail. Écrivez ensuite, pour chaque client important, ce qu'il demande pour traiter une facture.\n\nCette fiche se consulte avant chaque envoi. La personne qui facture y voit ce qu'il faut joindre, et à qui le demander.\n\nMettez-la à jour dès qu'un nouveau motif apparaît. Pour les mentions à porter sur vos factures, adressez-vous à votre expert-comptable.",
       "cas": [
         {
@@ -87,7 +87,7 @@
     },
     "lecture": "Sur 8 000 € bloqués, 3 500 € peuvent repartir avec ce que l'entreprise a déjà : envoyez d'abord F1, F3 et F5. Il manque un élément pour F2 et F4, soit 4 500 € : cherchez ensuite celui de F4, la plus élevée."
   },
-  "premier_pas": "Lundi, rassemblez les factures et les dossiers revenus ces derniers mois. Pour chacun, écrivez sur une ligne le client, le montant, le motif et ce qu'il reste à fournir. Appelez lorsque le motif n'est pas clair.\n\nRenvoyez d'abord ce qui est complet. Cherchez ensuite les pièces manquantes, en commençant par le montant le plus élevé. Puis créez la fiche du client qui revient le plus souvent dans votre liste.\n\nAvant le prochain envoi à ce client, relisez la fiche et vérifiez chaque pièce. Désignez la personne qui le fera quand vous serez absent.",
+  "premier_pas": "Avant votre prochain envoi, rassemblez les factures et les dossiers revenus ces derniers mois. Pour chacun, écrivez sur une ligne le client, le montant, le motif et ce qu'il reste à fournir. Appelez lorsque le motif n'est pas clair.\n\nRenvoyez d'abord ce qui est complet. Cherchez ensuite les pièces manquantes, en commençant par le montant le plus élevé. Puis créez la fiche du client qui revient le plus souvent dans votre liste.\n\nAvant le prochain envoi à ce client, relisez la fiche et vérifiez chaque pièce. Désignez la personne qui le fera quand vous serez absent.",
   "limites": [
     "L'IA ne fait pas accepter un envoi à la place du client ou de l'organisme : ils restent seuls à traiter votre demande.",
     "L'IA ne dit pas si un refus est fondé : en cas de désaccord, consultez votre expert-comptable ou votre avocat.",
@@ -122,7 +122,7 @@
     }
   ],
   "image": {
-    "alt": "Tableau fictif de quatre des cinq factures refusées ; F4, la plus élevée à compléter, vient en tête.",
+    "alt": "Extrait d'un tableau fictif : quatre des cinq factures refusées ; F4, la plus élevée à compléter, vient en tête.",
     "legende": "Exemple type : parmi les factures à compléter, commencer par la plus grosse.",
     "lignes": [
       ["F4 : à compléter", "3 000 €"],

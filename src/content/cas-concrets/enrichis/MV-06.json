@@ -1,9 +1,9 @@
 {
   "id": "MV-06",
   "requete_principale": "annoncer un changement de locaux",
-  "titre_question": "Comment annoncer un changement de locaux avec l'IA ?",
-  "meta_description": "Annoncer un changement de locaux avec l'IA : correspondants listés, messages datés, envois validés par vous. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut aider à annoncer un changement de locaux : liste des correspondants, messages d'adresse datés et suivi des tâches pratiques. Axion-IA.com met en place ce suivi avec les TPE et les PME ; vous relisez la liste et validez les messages avant leur envoi.",
+  "titre_question": "Annoncer un changement de locaux : comment s'aider de l'IA ?",
+  "meta_description": "Annoncer un changement de locaux avec l'IA : ligne à transférer dès le 2 mars, clients avertis le 9, banque et assureur le 16.",
+  "reponse_directe": "Pour annoncer un changement de locaux avant le déménagement, l'IA prépare un message pour chaque correspondant, avec sa propre date d'envoi. Le dirigeant d'une TPE ou d'une PME valide tout envoi, préparé à partir de la liste montée avec Axion-IA.com.",
   "definition": "Annoncer un changement de locaux consiste à communiquer la nouvelle adresse et sa date d'effet aux clients, partenaires et organismes qui écrivent ou se rendent chez vous.",
   "intertitres": {
     "gain": "Prévenir chacun à la bonne date",
@@ -75,7 +75,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "agence-ia-consultant-ou-cabinet-pme"
   },
   "image": {
     "alt": "Trois lignes du suivi fictif ; la ligne téléphonique, à demander, est mise en couleur.",
@@ -89,7 +89,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Annoncer un déménagement aux bons correspondants, aux bonnes dates",
     "resume_court": "Chaque correspondant est listé avec sa date d'annonce ; vous validez les messages avant qu'ils partent.",

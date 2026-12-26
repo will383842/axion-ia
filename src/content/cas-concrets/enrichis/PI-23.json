@@ -1,9 +1,9 @@
 {
   "id": "PI-23",
   "requete_principale": "liste des articles sans vente",
-  "titre_question": "Comment dresser la liste des articles sans vente avec l'IA ?",
-  "meta_description": "Dresser la liste des articles sans vente avec l'IA : quantité, valeur d'achat, dernière vente et piste d'action. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut dresser la liste des articles sans vente depuis la durée que vous fixez, avec leur quantité, leur valeur d'achat et une piste. Axion-IA.com met en place cette liste avec les TPE et les PME ; vous décidez quoi brader, retourner ou garder.",
+  "titre_question": "L'IA peut-elle dresser la liste des articles sans vente ?",
+  "meta_description": "Dresser la liste des articles sans vente avec l'IA : quantité, valeur d'achat, dernière vente et piste proposée, de la promotion au retour fournisseur.",
+  "reponse_directe": "L'IA peut dresser la liste des articles sans vente depuis la durée que vous fixez, avec leur quantité, leur valeur d'achat et une piste. Pour les commerces en TPE ou PME, Axion-IA.com prépare cette liste, et vous choisissez de brader, retourner ou garder.",
   "definition": "La liste des articles sans vente recense les références qu'aucun client n'a achetées pendant une durée choisie, avec leur quantité, leur valeur d'achat et la date de leur dernière vente.",
   "intertitres": {
     "gain": "Chaque article immobile, avec sa valeur",
@@ -76,7 +76,7 @@
   "motif": "Aucun chiffre officiel retenu : les montants nationaux d'invendus trouvés (ADEME, données 2019 ; economie.gouv.fr) mesurent un marché, pas l'argent retenu dans le stock d'une entreprise (recherches du 22/12/2026 : « invendus non alimentaires valeur chiffre officiel » et « stocks commerce de détail trésorerie immobilisée Insee Banque de France »).",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "accompagnement-ia-pme-dans-la-duree"
   },
   "image": {
     "alt": "Liste fictive de quatre articles sans vente ; la peinture immobilise 480 € à l'achat.",
@@ -91,7 +91,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Voyez l'argent retenu par les articles qui ne bougent plus",
     "resume_court": "Les articles qui ne se vendent plus sont listés avec leur valeur d'achat et des pistes pour les faire partir.",

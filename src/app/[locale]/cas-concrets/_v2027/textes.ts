@@ -49,6 +49,7 @@ export const LIBELLES = {
   limites: "Quand cela ne marche pas",
   source: "Source :",
   publieLe: "publié le",
+  publieEn: "publié en",
   consulteLe: "consulté le",
 } as const;
 
@@ -188,7 +189,10 @@ export const FAQ_HUB: ReadonlyArray<QuestionFaq> = [
   },
 ];
 
-/** Date lisible en français (« 22 décembre 2026 ») à partir de AAAA-MM-JJ. */
+/**
+ * Date lisible en français (« 22 décembre 2026 ») à partir de AAAA-MM-JJ. Une date sans jour ou sans mois reste
+ * incomplète (« septembre 2026 », « 2026 ») : on n'invente pas ce que la source ne dit pas.
+ */
 export function dateLisible(iso: string): string {
   const mois = [
     "janvier",
@@ -205,6 +209,8 @@ export function dateLisible(iso: string): string {
     "décembre",
   ];
   const [a, m, j] = iso.split("-").map(Number);
+  if (m === undefined) return String(a);
+  if (j === undefined) return `${mois[m - 1]} ${a}`;
   const jour = j === 1 ? "1er" : String(j);
   return `${jour} ${mois[(m ?? 1) - 1]} ${a}`;
 }

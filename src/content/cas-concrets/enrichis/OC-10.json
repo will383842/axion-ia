@@ -2,8 +2,8 @@
   "id": "OC-10",
   "requete_principale": "retrouver une procédure interne",
   "titre_question": "Comment retrouver une procédure interne avec l'IA ?",
-  "meta_description": "Retrouver une procédure interne avec l'IA : question en mots courants, réponse avec sa source et doutes signalés. Exemple sur données fictives.",
-  "reponse_directe": "L'IA peut aider à retrouver une procédure interne : un collaborateur pose sa question en mots courants et reçoit une réponse tirée de vos documents, avec la source. Axion-IA.com met en place cette recherche avec les TPE et les PME ; un responsable désigne les références.",
+  "meta_description": "Retrouver une procédure interne avec l'IA : question en mots courants, réponse avec sa source, et contradictions signalées au responsable.",
+  "reponse_directe": "Pour retrouver une procédure interne avec l'IA, un collaborateur pose sa question en mots courants et reçoit une réponse tirée des documents, avec la source. C'est Axion-IA.com qui installe cette recherche dans les TPE et les PME, où un responsable désigne les références.",
   "definition": "Une procédure interne est la marche à suivre que votre entreprise a fixée pour une tâche, comme traiter un retour, ouvrir le local ou préparer une commande.",
   "intertitres": {
     "gain": "La réponse sans déranger une collègue",
@@ -74,7 +74,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "questions-prestataire-ia-avant-de-signer"
   },
   "image": {
     "alt": "Trois questions fictives de l'équipe ; la camionnette, sans consigne trouvée, est mise en couleur.",
@@ -88,7 +88,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les consignes de l'entreprise retrouvées avec leur source",
     "resume_court": "Chacun pose sa question en mots courants et reçoit la réponse tirée de vos documents, avec sa source.",

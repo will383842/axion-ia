@@ -1,9 +1,9 @@
 {
   "id": "AO-04",
   "requete_principale": "suivre la validité des attestations",
-  "titre_question": "Comment suivre la validité des attestations avec l'IA ?",
-  "meta_description": "Suivre la validité des attestations avec l'IA : dates relevées, rappels et pièces manquantes avant une candidature. Exemple sur données fictives.",
-  "reponse_directe": "L'IA peut aider à suivre la validité des attestations : elle relève les dates sur les pièces déposées, envoie un rappel et signale les documents manquants. Axion-IA.com met en place cet espace avec les TPE et les PME ; une personne responsable confirme chaque pièce.",
+  "titre_question": "L'IA peut-elle suivre la validité des attestations ?",
+  "meta_description": "Suivre la validité des attestations avec l'IA : dates relevées, rappels avant échéance et pièces manquantes repérées avant de candidater à un marché.",
+  "reponse_directe": "Oui, l'IA peut suivre la validité des attestations : elle relève les dates sur les pièces déposées et signale les documents manquants à une personne désignée. L'espace et ses rappels sont mis en place par Axion-IA.com pour les TPE et les PME.",
   "definition": "Suivre la validité des attestations consiste à noter jusqu'à quand chaque pièce administrative reste utilisable, puis à préparer sa nouvelle version avant de déposer une candidature.",
   "intertitres": {
     "gain": "Ouvrir le dossier avant la dernière minute",
@@ -76,7 +76,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "accompagnement-ia-pme-dans-la-duree"
   },
   "image": {
     "alt": "Quatre pièces administratives fictives ; l'extrait d'immatriculation manquant est mis en couleur.",
@@ -91,7 +91,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Vos pièces administratives réunies avec leurs dates de validité",
     "resume_court": "Chaque pièce est rangée au même endroit, avec sa date relevée et un rappel avant échéance.",

@@ -307,8 +307,8 @@ function Chiffre({ chiffre }: { chiffre: ChiffrePublic }) {
         <a href={chiffre.url} rel="noopener noreferrer" target="_blank">
           {chiffre.source}
         </a>
-        , {LIBELLES.publieLe} {dateLisible(chiffre.publie_le)} ({LIBELLES.consulteLe}{" "}
-        {dateLisible(chiffre.consulte_le)}).
+        , {chiffre.publie_le.length === 10 ? LIBELLES.publieLe : LIBELLES.publieEn}{" "}
+        {dateLisible(chiffre.publie_le)} ({LIBELLES.consulteLe} {dateLisible(chiffre.consulte_le)}).
       </figcaption>
     </figure>
   );

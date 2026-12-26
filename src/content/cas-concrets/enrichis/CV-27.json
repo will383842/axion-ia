@@ -1,9 +1,9 @@
 {
   "id": "CV-27",
-  "requete_principale": "proposer un créneau annulé",
-  "titre_question": "Comment proposer un créneau annulé avec l'IA ?",
-  "meta_description": "Proposer un créneau annulé à la liste d'attente avec l'IA : tri des demandes, messages et première réponse. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut proposer un créneau annulé aux personnes en attente : elle retient les demandes compatibles, leur envoie un message et réserve pour la première réponse positive. Axion-IA.com met en place ce relais avec les TPE et les PME ; vous fixez les règles.",
+  "requete_principale": "liste d'attente de rendez-vous",
+  "titre_question": "L'IA peut-elle gérer une liste d'attente de rendez-vous ?",
+  "meta_description": "Gérer une liste d'attente de rendez-vous avec l'IA : créneau annulé proposé, demandes trop longues écartées, puis première réponse servie.",
+  "reponse_directe": "Oui, l'IA peut gérer une liste d'attente de rendez-vous : elle prévient les personnes dont la demande convient et réserve à la première réponse positive. L'ordre de la liste reste fixé par les TPE et les PME qui organisent ce relais avec Axion-IA.com.",
   "definition": "Proposer un créneau annulé consiste à offrir l'heure redevenue libre aux personnes qui attendaient un rendez-vous plus tôt, selon l'ordre et les conditions que vous fixez.",
   "intertitres": {
     "gain": "Proposer vite l'heure redevenue libre",
@@ -81,7 +81,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "questions-prestataire-ia-avant-de-signer"
   },
   "image": {
     "alt": "Quatre demandes fictives pour un créneau libéré ; la réservation de Léa est mise en couleur.",
@@ -96,7 +96,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Une place libérée proposée aux personnes en attente",
     "resume_court": "Après une annulation, les demandes compatibles reçoivent la proposition et la première réponse positive réserve l'heure.",

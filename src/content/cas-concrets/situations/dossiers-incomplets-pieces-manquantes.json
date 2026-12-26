@@ -36,7 +36,7 @@
       ]
     },
     {
-      "intertitre": "Réclamer la bonne pièce à la bonne personne",
+      "intertitre": "À qui réclamer la pièce manquante ?",
       "texte": "Un message vague reste souvent sans suite. Nommez le document, sa période et la façon de l'envoyer.\n\nFixez ensuite le rythme des rappels et arrêtez-les dès que la pièce arrive. Les situations délicates restent suivies par quelqu'un de votre équipe, par téléphone si cela convient mieux.\n\nDonnez aussi un moyen de répondre quand la pièce n'existe plus. La personne le signale, et vous cherchez une autre solution au lieu de répéter la même demande.",
       "cas": [
         {
@@ -99,7 +99,7 @@
     },
     "lecture": "Sur 18 pièces attendues, 12 sont reçues et lisibles : il en manque 6. Le chantier A peut démarrer. Le chantier B n'attend qu'une mesure, à demander en premier. Trois messages précis suffisent, un par client concerné."
   },
-  "premier_pas": "Lundi, choisissez les cinq dossiers bloqués les plus anciens. Sur une feuille, écrivez pour chacun les pièces attendues, puis cochez celles que vous avez ouvertes et pu lire.\n\nPour chaque case vide, notez qui doit fournir la pièce. Appelez ou écrivez avec la liste exacte, puis inscrivez la date de votre demande.\n\nRepérez enfin le document qui manque le plus souvent : ajoutez-le à votre première demande.",
+  "premier_pas": "Cette semaine, choisissez les cinq dossiers bloqués les plus anciens. Sur une feuille, écrivez pour chacun les pièces attendues, puis cochez celles que vous avez ouvertes et pu lire.\n\nPour chaque case vide, notez qui doit fournir la pièce. Appelez ou écrivez avec la liste exacte, puis inscrivez la date de votre demande.\n\nRepérez enfin le document qui manque le plus souvent : ajoutez-le à votre première demande.",
   "limites": [
     "L'IA peut lire un document de travers : une photo floue ou une écriture à la main demandent un contrôle humain complet.",
     "L'IA ne décide pas qu'un document est valable ni qu'un dossier peut avancer : la personne responsable tranche.",
@@ -118,7 +118,7 @@
     },
     {
       "question": "Faut-il un espace de dépôt en ligne ?",
-      "reponse": "Un espace de dépôt aide surtout quand les dossiers sont nombreux et les pièces arrivent par plusieurs chemins. Pour quelques dossiers, un répertoire partagé et une liste peuvent suffire. Gardez toujours une solution pour les personnes peu à l'aise, et vérifiez qui peut voir chaque document avant de l'ouvrir."
+      "reponse": "Un espace de dépôt aide surtout quand les dossiers sont nombreux et les pièces arrivent par plusieurs chemins. Pour quelques dossiers, un répertoire partagé et une liste peuvent suffire. Gardez toujours une solution pour les personnes peu à l'aise, et vérifiez qui peut voir chaque document avant d'ouvrir cet accès."
     },
     {
       "question": "Que peut faire l'IA sur un dossier incomplet ?",

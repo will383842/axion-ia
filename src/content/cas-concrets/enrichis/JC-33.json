@@ -1,9 +1,9 @@
 {
   "id": "JC-33",
   "requete_principale": "rédiger un diagnostic de coûts",
-  "titre_question": "Comment rédiger un diagnostic de coûts avec l'IA ?",
-  "meta_description": "Rédiger un diagnostic de coûts avec l'IA : une trame vide, des constats reliés aux chiffres et aux réponses du client. Exemple fictif et limites.",
-  "reponse_directe": "L'IA peut aider un cabinet de conseil à rédiger un diagnostic de coûts, en reliant chaque constat qu'elle propose à un chiffre ou à une réponse du client. Axion-IA.com met en place cette trame de rapport ; le consultant corrige, tranche et recommande.",
+  "titre_question": "Peut-on rédiger un diagnostic de coûts avec l'IA ?",
+  "meta_description": "Rédiger un diagnostic de coûts avec l'IA : trame vide, constats reliés aux chiffres et aux réponses. Exemple : quatre constats, dont un sans appui.",
+  "reponse_directe": "Un cabinet de conseil peut rédiger un diagnostic de coûts avec une IA qui relie chaque constat proposé à un chiffre ou à une réponse. Le consultant corrige, tranche et recommande ; Axion-IA.com met en place avec le cabinet la trame vide du rapport.",
   "definition": "Rédiger un diagnostic de coûts, c'est décrire où l'argent d'une entreprise est dépensé, avec des constats appuyés sur ses chiffres et ses réponses, puis recommander.",
   "intertitres": {
     "gain": "Relire un projet déjà structuré",
@@ -75,7 +75,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "former-equipes-ia-ou-faire-automatiser"
   },
   "image": {
     "alt": "Trois lignes d'un diagnostic fictif ; le constat sans source est en couleur.",
@@ -89,7 +89,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Des diagnostics rédigés à partir d'une trame vide",
     "resume_court": "La trame reçoit les chiffres et réponses de la mission, chaque constat cite sa source et le consultant tranche.",

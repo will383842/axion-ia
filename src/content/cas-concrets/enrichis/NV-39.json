@@ -1,9 +1,9 @@
 {
   "id": "NV-39",
-  "requete_principale": "formation sur les tâches réelles",
-  "titre_question": "Comment apprendre l'IA par une formation sur les tâches réelles ?",
-  "meta_description": "Organiser une formation sur les tâches réelles avec l'IA : devis, comptes rendus, fournisseurs, adoption suivie par service. Exemple fictif.",
-  "reponse_directe": "L'IA peut s'apprendre dans une formation sur les tâches réelles de chaque service : devis, comptes rendus ou réponses aux fournisseurs. Axion-IA.com la met en place avec les TPE et les PME ; la direction fixe ses règles de confidentialité avant de commencer.",
+  "requete_principale": "former ses équipes à l'IA",
+  "titre_question": "Comment former ses équipes à l'IA sur des tâches réelles ?",
+  "meta_description": "Former ses équipes à l'IA sur leurs tâches réelles : chaque service s'exerce sur ses devis et comptes rendus, l'usage est suivi par tâche.",
+  "reponse_directe": "Pour former ses équipes à l'IA, mieux vaut partir des tâches réelles de chaque service : devis, comptes rendus ou réponses aux fournisseurs. Axion-IA.com anime des séances sur dossiers dans les TPE et les PME, une fois les règles de confidentialité fixées par la direction.",
   "definition": "Une formation sur les tâches réelles fait travailler chaque participant sur ses propres travaux du jour, pour qu'il reparte avec une méthode applicable dès son retour au poste.",
   "intertitres": {
     "gain": "Passer de la conférence au travail quotidien",
@@ -69,11 +69,20 @@
       "reponse": "Le référent de service est le premier appui de ses collègues pendant trois mois. Il rassemble les difficultés, partage les consignes qui fonctionnent et signale les tâches à revoir. Il fait le point avec la direction à dates fixes. Réservez-lui un créneau chaque semaine, sinon ce rôle disparaît sous l'urgence."
     }
   ],
-  "chiffre_public": null,
-  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "chiffre_public": {
+    "phrase": "Selon le baromètre France Num 2026, seules 21 TPE et PME sur 100 ont suivi une formation numérique en 2025.",
+    "valeur": "21 %",
+    "periode": "2025",
+    "source": "Direction générale des Entreprises (France Num)",
+    "titre": "Baromètre France Num 2026 - Rapport final",
+    "url": "https://www.francenum.gouv.fr/files/2026-09/Barom%C3%A8tre%20France%20Num%202026%20-%20Rapport%20final.pdf",
+    "publie_le": "2026-10-02",
+    "consulte_le": "2026-12-26",
+    "extrait": "21 % des entreprises ont suivi une formation numérique en 2025. (+1 point)."
+  },
   "liens": {
     "situation": null,
-    "article": null
+    "article": "agence-ia-consultant-ou-cabinet-pme"
   },
   "image": {
     "alt": "Adoption fictive de trois tâches par service ; les comptes rendus à revoir sont mis en couleur.",
@@ -87,7 +96,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Une formation faite sur le travail de chaque service",
     "resume_court": "Chaque service refait trois tâches courantes sur ses propres dossiers, et l'adoption est suivie par tâche.",

@@ -1,9 +1,9 @@
 {
   "id": "JC-21",
-  "requete_principale": "procès-verbal d'assemblée manquant",
-  "titre_question": "L'IA peut-elle repérer un procès-verbal d'assemblée manquant ?",
-  "meta_description": "Repérer un procès-verbal d'assemblée manquant avec l'IA : documents classés, à signer ou introuvables, société par société. Exemple fictif.",
-  "reponse_directe": "L'IA peut vous aider à repérer un procès-verbal d'assemblée manquant ou non signé, puis à préparer des brouillons de documents à partir des informations connues. Axion-IA.com met en place ce suivi avec les TPE et les PME ; votre conseil relit chaque document avant signature.",
+  "requete_principale": "procès-verbaux d'assemblée",
+  "titre_question": "L'IA peut-elle vérifier les procès-verbaux d'assemblée ?",
+  "meta_description": "Vérifier les procès-verbaux d'assemblée avec l'IA : documents classés, à signer ou introuvables. Exemple : deux sociétés, trois points à traiter.",
+  "reponse_directe": "Oui, l'IA peut vérifier les procès-verbaux d'assemblée fournis et dresser la liste de ceux qui manquent ou qui restent à signer. Axion-IA.com installe ce suivi avec les TPE et les PME, et votre conseil relit chaque brouillon avant toute signature.",
   "definition": "Un procès-verbal d'assemblée manquant est le compte rendu écrit d'une réunion d'associés ou de membres que vous ne retrouvez pas dans les dossiers de la structure.",
   "intertitres": {
     "gain": "Voir le document manquant avant la banque",
@@ -80,7 +80,7 @@
     },
     {
       "question": "Comment suivre plusieurs sociétés sans les confondre ?",
-      "reponse": "Ouvrez un dossier distinct pour chaque société, avec ses associés, ses dates et ses documents. La liste d'ensemble affiche le nom de la structure sur chaque ligne. Relisez ce nom dans les brouillons, surtout quand les mêmes personnes sont associées dans plusieurs sociétés."
+      "reponse": "Pour suivre plusieurs sociétés sans les confondre, ouvrez un dossier distinct pour chacune, avec ses associés, ses dates et ses documents. La liste d'ensemble affiche le nom de la structure sur chaque ligne. Relisez ce nom dans les brouillons, surtout quand les mêmes personnes sont associées dans plusieurs sociétés."
     },
     {
       "question": "Une association peut-elle suivre ses comptes rendus avec l'IA ?",
@@ -88,14 +88,14 @@
     },
     {
       "question": "Qui met à jour le dossier après la réunion ?",
-      "reponse": "Désignez une personne qui ajoute le document signé au dossier dans les jours suivant la réunion. La ligne passe alors à classé, avec la date d'ajout. Sans ce geste, le suivi affiche toujours un document à traiter, même si l'original existe."
+      "reponse": "Après la réunion, le dossier est mis à jour par une personne désignée, qui ajoute le document signé dans les jours suivants. La ligne passe alors à classé, avec la date d'ajout. Sans ce geste, le suivi affiche toujours un document à traiter, même si l'original existe."
     }
   ],
   "chiffre_public": null,
   "motif": "Aucun chiffre officiel trouvé sur les procès-verbaux d'assemblée manquants (recherche du 22/12/2026 : « procès-verbaux d'assemblée non établis part des PME chiffre officiel greffe ministère » ; Infogreffe et justice.fr ne donnent que des règles).",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "accompagnement-ia-pme-dans-la-duree"
   },
   "image": {
     "alt": "Suivi fictif de trois procès-verbaux ; celui de 2024, mis en couleur, est introuvable.",
@@ -109,7 +109,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les documents d'assemblée de chaque société sont suivis",
     "resume_court": "Pour chaque société, les procès-verbaux présents, à signer ou introuvables sont visibles sur une liste tenue.",

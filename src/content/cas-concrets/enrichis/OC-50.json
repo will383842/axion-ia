@@ -1,9 +1,9 @@
 {
   "id": "OC-50",
   "requete_principale": "surveiller ses dépenses publicitaires",
-  "titre_question": "Comment surveiller ses dépenses publicitaires avec l'IA ?",
-  "meta_description": "Surveiller ses dépenses publicitaires avec l'IA : chaque jour, le prévu, le dépensé et les annonces à revoir. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut aider un dirigeant à surveiller ses dépenses publicitaires chaque jour, avec une alerte quand une annonce s'écarte du prévu. Axion-IA.com met en place ce suivi avec les TPE et les PME ; aucune campagne n'est modifiée sans votre accord.",
+  "titre_question": "Peut-on surveiller ses dépenses publicitaires avec l'IA ?",
+  "meta_description": "Surveiller ses dépenses publicitaires avec l'IA : le prévu, le dépensé et les demandes de chaque annonce, relevés chaque matin.",
+  "reponse_directe": "Un dirigeant peut surveiller ses dépenses publicitaires chaque jour avec l'IA, qui l'alerte quand une annonce s'écarte du prévu. Les TPE et les PME fixent leurs écarts tolérés avec Axion-IA.com, et aucune campagne ne change sans l'accord de la personne responsable.",
   "definition": "Surveiller ses dépenses publicitaires, c'est comparer régulièrement ce que chaque annonce consomme avec le budget prévu et les demandes qu'elle apporte, pour réagir à temps.",
   "intertitres": {
     "gain": "Réagir en cours de mois, pas après",
@@ -77,7 +77,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "risques-automatiser-ia-petite-entreprise"
   },
   "image": {
     "alt": "Trois annonces fictives sur quatre ; Promotion, à vérifier, est mise en couleur.",
@@ -91,7 +91,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Vos campagnes publicitaires regardées chaque jour",
     "resume_court": "Chaque jour, les campagnes sont examinées et une alerte signale toute dépense qui s'écarte du prévu.",

@@ -1,11 +1,11 @@
 {
   "slug": "ouvrir-et-piloter-plusieurs-adresses",
   "requete_principale": "piloter plusieurs établissements",
-  "titre_question": "Piloter plusieurs établissements : que faire ?",
+  "titre_question": "Comment piloter plusieurs établissements ?",
   "meta_description": "Piloter plusieurs établissements : comptez chaque adresse de la même façon, repérez les écarts chaque mois et gardez la main sur vos prix et achats.",
-  "reponse_directe": "Pour piloter plusieurs établissements, commencez par compter ventes, achats et salaires de la même façon dans chaque adresse, puis comparez ces chiffres chaque mois. Axion-IA.com aide les TPE et les PME à organiser ce suivi avec l'IA ; le dirigeant décide des corrections.",
+  "reponse_directe": "Pour piloter plusieurs établissements, commencez par compter ventes, achats et salaires de la même façon dans chaque adresse. Comparez ensuite ces chiffres chaque mois, cherchez la cause du plus gros écart et décidez d'une correction avec le responsable du site.",
   "definition": "Piloter plusieurs établissements, c'est suivre chaque adresse avec les mêmes chiffres et les mêmes règles, pour comparer leurs résultats puis décider quoi corriger.",
-  "intro": "La première adresse tournait sous vos yeux. Avec la deuxième, vous n'êtes plus partout. Les habitudes divergent, les chiffres arrivent tard, et vous découvrez les écarts quand ils ont déjà coûté.\n\nOuvrir et piloter demandent deux choses simples : un plan clair avant l'ouverture, puis une mesure commune après. Sans elle, chaque responsable raconte une histoire différente et vous arbitrez à l'intuition.",
+  "intro": "La première adresse tournait sous vos yeux. Avec la deuxième, vous n'êtes plus partout. Les habitudes divergent, les chiffres arrivent tard, et vous découvrez les écarts quand ils ont déjà coûté.\n\nOuvrir puis piloter une adresse demande deux choses simples : un plan clair avant l'ouverture, puis une mesure commune après. Sans elle, chaque responsable raconte une histoire différente et vous arbitrez à l'intuition.\n\nCe suivi commun, préparé avec l'IA, est l'un des chantiers qu'Axion-IA.com mène avec les TPE et les PME.",
   "signaux": [
     "Vous apprenez qu'une adresse perd de l'argent seulement quand le comptable présente les comptes.",
     "Vous entendez deux explications opposées sur le même écart, sans pouvoir les vérifier.",
@@ -26,7 +26,7 @@
       ]
     },
     {
-      "intertitre": "Compter chaque adresse de la même façon",
+      "intertitre": "Comment compter chaque adresse de la même façon ?",
       "texte": "Deux chiffres calculés différemment ne se comparent pas. Fixez avec votre comptable une liste courte : ventes, achats, salaires, loyer et pertes. Décidez comment partager les frais communs.\n\nÉcrivez la règle sur une page. Tant qu'elle n'est pas claire, discuter des écarts ne sert à rien.",
       "cas": [
         {

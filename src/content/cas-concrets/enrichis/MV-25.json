@@ -1,9 +1,9 @@
 {
   "id": "MV-25",
-  "requete_principale": "passation de président d'association",
-  "titre_question": "L'IA peut-elle préparer la passation de président d'association ?",
-  "meta_description": "Préparer la passation de président d'association avec l'IA : contacts, dossiers en cours, dates et responsables. Exemple sur données fictives.",
-  "reponse_directe": "L'IA peut préparer la passation de président d'association en réunissant contacts, dossiers en cours, dates et personnes responsables. Axion-IA.com met en place ce dossier avec les associations, sportives ou culturelles par exemple ; le bureau de l'association effectue les démarches officielles.",
+  "requete_principale": "passation de présidence",
+  "titre_question": "Peut-on préparer une passation de présidence avec l'IA ?",
+  "meta_description": "La passation de présidence d'association avec l'IA : gymnase, maillots et subvention attribués, tournoi d'hiver sans responsable.",
+  "reponse_directe": "Oui, pour une passation de présidence d'association, l'IA peut faire une liste unique des contacts, des dossiers en cours, des dates et des personnes responsables. Clubs sportifs et associations culturelles montent cette liste avec Axion-IA.com ; le bureau mène lui-même les démarches officielles.",
   "definition": "La passation de président d'association est le transfert organisé des contacts, des dossiers en cours et des dates à tenir entre la personne sortante et la suivante.",
   "intertitres": {
     "gain": "Arriver avec la liste des dossiers",
@@ -72,11 +72,20 @@
       "reponse": "Quand l'ancien président n'est plus disponible, l'équipe reconstitue le dossier à partir des courriels, des comptes rendus et des agendas accessibles au bureau. Les points douteux restent marqués « À confirmer ». Les partenaires principaux peuvent être appelés pour faire le point directement."
     }
   ],
-  "chiffre_public": null,
-  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "chiffre_public": {
+    "phrase": "Selon le Haut Conseil à la vie associative (2026), près d'un président d'association sur trois avait plus de dix ans d'ancienneté (données 2021).",
+    "valeur": "31, 8 %",
+    "periode": "2021",
+    "source": "Haut Conseil à la vie associative",
+    "titre": "La gouvernance des associations (rapport du Haut Conseil à la vie associative)",
+    "url": "https://associations.gouv.fr/sites/default/files/2026-02/HCVA%20-%20Rapport%20gouvernance%2020260210_0.pdf",
+    "publie_le": "2026-02",
+    "consulte_le": "2026-12-26",
+    "extrait": "Les présidents d’associations sont souvent anciens dans leurs fonctions dans la mesure ou 31, 8 % ont plus de dix ans d’ancienneté et 17 % plus de quinze ans."
+  },
   "liens": {
     "situation": null,
-    "article": null
+    "article": "recruter-ou-se-faire-accompagner-ia-pme"
   },
   "image": {
     "alt": "Trois lignes fictives de passation ; le tournoi d'hiver, sans responsable, est mis en couleur.",
@@ -90,7 +99,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les dossiers de l'association transmis au nouveau président",
     "resume_court": "Contacts, dossiers en cours, dates et responsables sont réunis dans une liste que la nouvelle présidence reprend.",

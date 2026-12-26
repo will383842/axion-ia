@@ -1,10 +1,10 @@
 {
   "id": "AA-15",
   "requete_principale": "encours client avant commande",
-  "titre_question": "Comment voir l'encours client avant commande avec l'IA ?",
-  "meta_description": "Voir l'encours client avant commande avec l'IA : montant dû, retards et promesses réunis sur une page. Exemple sur données fictives et limites.",
-  "reponse_directe": "Pour vérifier l'encours client avant commande, l'IA peut additionner les factures non réglées, signaler les retards et afficher les paiements promis. Axion-IA.com met en place ce contrôle avec les PME ; l'équipe note les promesses et le dirigeant décide d'accepter ou non la commande.",
-  "definition": "L'encours client est le total des factures qu'un client ne vous a pas encore réglées à une date donnée, qu'elles soient déjà en retard ou pas encore échues.",
+  "titre_question": "Peut-on voir l'encours client avant commande avec l'IA ?",
+  "meta_description": "Voir l'encours client avant commande avec l'IA : montant dû, retards et promesses sur une page. Exemple fictif : deux clients sur trois en retard.",
+  "reponse_directe": "Oui, vous pouvez voir l'encours client avant commande : l'IA additionne les factures non réglées, signale les retards et affiche les paiements promis. Dans une PME équipée avec Axion-IA.com, le dirigeant accepte ou non la commande, à partir des promesses notées.",
+  "definition": "L'encours client avant commande est le total des factures qu'un client ne vous a pas encore réglées quand il commande de nouveau, échues ou non.",
   "intertitres": {
     "gain": "Savoir avant de dire oui",
     "demonstration": "Trois clients commandent, deux sont signalés",
@@ -77,7 +77,7 @@
   "motif": "Aucun chiffre public vérifié ne porte sur la consultation de l'encours avant une commande.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "accompagnement-ia-pme-dans-la-duree"
   },
   "image": {
     "alt": "Encours fictif de trois clients ; la ligne Bati Ouest, 2 000 € dus, est mise en couleur.",
@@ -91,7 +91,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Ce que chaque client doit, sous les yeux au moment de la commande",
     "resume_court": "À chaque nouvelle commande, l'équipe voit ce que le client doit déjà, ses retards et ses promesses de paiement.",
