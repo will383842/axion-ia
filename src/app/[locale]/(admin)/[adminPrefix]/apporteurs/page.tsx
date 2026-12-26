@@ -28,7 +28,10 @@ import {
   listerApporteurs,
   rechercherApporteurs,
 } from "@/features/apporteurs-reseau/requetes-console";
-import { peutOuvrirDossierApporteur } from "@/server/auth/habilitations";
+import { peutAgirSurLesApporteurs, peutOuvrirDossierApporteur } from "@/server/auth/habilitations";
+import { ListeContratsSansPreuve } from "@/components/admin/apporteurs/v10/ListeContratsSansPreuve";
+import { FILE_CONTRATS_SANS_PREUVE } from "@/server/admin/apporteurs-contrats-sans-preuve";
+import { lireLignesSansPreuve } from "./_listes/contrats-sans-preuve";
 import { lireAvenantsDesApporteurs } from "@/features/apporteurs-reseau/avenant/console";
 import { lirePagesEquipeDesApporteurs } from "@/features/apporteurs-reseau/page-equipe-console";
 import { envoyerInvitationsSelectionFormAction } from "@/server/actions/equipe/page-equipe-invitation-groupee";
@@ -101,6 +104,9 @@ export default async function ApporteursPage({ params, searchParams }: PageProps
   if (!acces.autorise) return <AccesRefuse motif={acces.motif} retourHref={`/fr/${adminPrefix}`} />;
   const sp = await searchParams;
   const base = `/fr/${adminPrefix}/apporteurs`;
+  // Filtre de la file « À traiter » : administrateurs seulement (sinon le paramètre est ignoré).
+  if (sp.file === FILE_CONTRATS_SANS_PREUVE && peutAgirSurLesApporteurs(acces.role))
+    return <ListeContratsSansPreuve base={base} lignes={await lireLignesSansPreuve()} />;
   const { parStatut, commissionsDuesCents, retires } = await compterApporteurs();
   const compteStatuts = (statuts: readonly string[]) =>
     statuts.reduce((s, st) => s + (parStatut[st as keyof typeof parStatut] ?? 0), 0);

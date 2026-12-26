@@ -123,6 +123,8 @@ const ficheDe = (id: string) => ({
   numeroTva: "FR00123456782",
   signeParApporteurAt: new Date("2026-06-01T08:00:00Z"),
   signeParSocieteAt: new Date("2026-06-01T09:00:00Z"),
+  signatureApporteur: { version: "2.6" },
+  contratSigneCle: "contrat-signe.pdf",
   versionLien: 1,
   ...etat.apporteurs[id],
 });

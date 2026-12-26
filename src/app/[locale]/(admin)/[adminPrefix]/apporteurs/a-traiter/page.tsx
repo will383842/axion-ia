@@ -14,6 +14,7 @@ import { ListeATraiter } from "@/components/admin/apporteurs/v10/ListeATraiter";
 import { consoleV10Active } from "@/features/apporteurs-reseau/design-v10/interrupteur-console-v10";
 import { cleDeFile, compteursATraiter } from "@/server/admin/apporteurs-compteurs-a-traiter";
 import { gardePage } from "@/server/auth/garde-page";
+import { peutAgirSurLesApporteurs } from "@/server/auth/habilitations";
 
 import { lireComplementATraiter } from "@/server/admin/apporteurs-complement-a-traiter";
 
@@ -37,7 +38,9 @@ export default async function ATraiterPage({ params, searchParams }: PageProps) 
   const base = `/fr/${adminPrefix}`;
   const [compteurs, complement] = await Promise.all([
     compteursATraiter(),
-    lireComplementATraiter(base),
+    lireComplementATraiter(base, new Date(), {
+      contrats: peutAgirSurLesApporteurs(acces.role),
+    }),
   ]);
   return (
     <div className="flex flex-col gap-[var(--space-admin-5)]">

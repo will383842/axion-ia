@@ -477,6 +477,14 @@ describe("validerParRendezVous", () => {
     expect((await validerParRendezVous(saisie("p1"), MAINTENANT)).ok).toBe(false);
   });
 
+  it("version du contrat non enregistrée : refus, et la phrase le dit", async () => {
+    entreprise("p1", A1, { apporteur: { statut: "signe", signatureApporteur: {} } });
+    const r = await validerParRendezVous(saisie("p1"), MAINTENANT);
+    expect(r.ok).toBe(false);
+    expect(JSON.stringify(r)).toContain("n'est pas enregistrée");
+    expect(JSON.stringify(r)).not.toContain("antérieur");
+  });
+
   it("signataire 2.6 + avenant enregistré + ligne « rendez_vous » : validé", async () => {
     entreprise("p1", A1, {
       apporteur: { statut: "signe", signatureApporteur: { version: "2.6" } },

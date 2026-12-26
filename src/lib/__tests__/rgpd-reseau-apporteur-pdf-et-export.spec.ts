@@ -257,6 +257,29 @@ describe("effacement : les PDF signés quittent R2 si le dossier n'est pas conse
     expect(h.appUpdate.mock.calls[0]![0].data).not.toHaveProperty("contratCle");
   });
 
+  it.each([
+    [
+      "vrai dossier contresigné dont le PDF manque : conservé, signalé",
+      null,
+      "conserve_obligation_legale",
+      1,
+    ],
+    ["dossier d'essai dans le même état : effacé", "ESSAI recette 10/12/2026", "efface", 0],
+  ])("%s", async (_n, noteInterne, attendu, signalements) => {
+    h.appFindUnique.mockResolvedValue({
+      id: ID,
+      signeParSocieteAt: new Date(),
+      contratCle: null,
+      contratSigneCle: null,
+      noteInterne,
+      _count: { commissions: 0 },
+    });
+    const r = await eraseReseauApporteurForEmail("claire@exemple.fr");
+    expect(r.apporteur).toBe(attendu);
+    expect(h.captureException).toHaveBeenCalledTimes(signalements);
+    expect(JSON.stringify(h.captureException.mock.calls)).not.toContain("claire");
+  });
+
   it("dossier avec commissions : conservé, PDF gardés", async () => {
     h.appFindUnique.mockResolvedValue({
       id: ID,

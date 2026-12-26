@@ -41,6 +41,8 @@ export const APPORTEURS_NAV_VIDES: ApporteursNavCounts = {
 
 export async function compterApporteursNav(
   maintenant: Date = new Date(),
+  /** Mêmes droits que l'écran « À traiter » : la pastille compte les lignes que le rôle voit. */
+  options: { contrats?: boolean } = {},
 ): Promise<ApporteursNavCounts> {
   if (process.env["DATABASE_URL"]?.includes("stub.invalid")) return APPORTEURS_NAV_VIDES;
   // Les pièces d'un apporteur RETIRÉ du réseau ne comptent pas dans la pastille (relecture de
@@ -68,7 +70,7 @@ export async function compterApporteursNav(
   if (!consoleV10Active()) return { presentations, propositions, pieces, virements };
   const [aAppeler, aTraiter] = await Promise.all([
     candidatsAAppeler(retires, maintenant).catch(() => 0),
-    Promise.all([compteursATraiter(maintenant), lireComplementATraiter("", maintenant)])
+    Promise.all([compteursATraiter(maintenant), lireComplementATraiter("", maintenant, options)])
       .then(([compteurs, { ajouts }]) => totalDeLEcran(compteurs, ajouts))
       .catch(() => 0),
   ]);

@@ -36,6 +36,7 @@ import type {
 } from "../../prisma/generated/client";
 import { Prisma as PrismaRuntime } from "../../prisma/generated/client";
 import { capturerException } from "@/lib/observability/sentry-capture";
+import { estDossierEssaiPoseParLEquipe } from "@/features/apporteurs-reseau/dossier-essai";
 import {
   envoisDuDirigeant,
   questionnairesDuDirigeant,
@@ -3780,6 +3781,7 @@ export async function eraseReseauApporteurForEmail(
       signeParSocieteAt: true,
       contratCle: true,
       contratSigneCle: true,
+      noteInterne: true,
       _count: { select: { commissions: true } },
     },
   });
@@ -3878,8 +3880,20 @@ export async function eraseReseauApporteurForEmail(
   // Contresigné = date ET PDF signé référencé (posés ensemble, à la fin de la contresignature) :
   // une contresignature interrompue ne fait jamais conserver un dossier. Un contrat résilié
   // après contresignature reste conservé (obligation légale), d'où le PDF et non le statut.
+  // Contresigné SANS PDF référencé (hors dossier d'essai) : la date n'est posée qu'avec le contrat,
+  // le dossier est donc gardé et signalé, plutôt que d'effacer la dernière trace d'un vrai contrat.
+  const sansPdf =
+    a.signeParSocieteAt !== null &&
+    a.contratSigneCle === null &&
+    !estDossierEssaiPoseParLEquipe({ noteInterne: a.noteInterne ?? null });
+  if (sansPdf)
+    capturerException(new Error("effacement : contrat contresigné sans PDF, dossier gardé"), {
+      tags: { action: "rgpd-erase", step: "contrat-sans-pdf" },
+    });
   const conserver =
-    (a.signeParSocieteAt !== null && a.contratSigneCle !== null) || a._count.commissions > 0;
+    (a.signeParSocieteAt !== null && a.contratSigneCle !== null) ||
+    sansPdf ||
+    a._count.commissions > 0;
   // Changements d'adresse e-mail (plan 2026-12-12) : « on ne purge pas les personnes ». Les adresses (ancienne et
   // nouvelle, chiffrées et masquées) sont vidées, la ligne est GARDÉE comme preuve de sécurité (ni suppression ni
   // retrait de la ligne), que le dossier soit conservé ou non. Table pas encore migrée (fenêtre app/worker) : rien.

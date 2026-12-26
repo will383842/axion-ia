@@ -138,7 +138,7 @@ import {
   type ApporteursNavCounts,
 } from "@/server/admin/apporteurs-nav-counts";
 
-import { peutConsulter } from "@/server/auth/habilitations";
+import { peutAgirSurLesApporteurs, peutConsulter } from "@/server/auth/habilitations";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import { prefixeAdminAttendu, segmentConsole } from "@/lib/prefixe-admin";
 import { metadataConsole } from "@/lib/titre-console";
@@ -432,7 +432,9 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
       compterQualiopiNav().catch(() => COMPTEURS_VIDES),
       getStaleJobPostingsCount().catch(() => 0),
       peutVoirLesAppels(roleSession) ? getRendezVousAFaireCount().catch(() => 0) : 0,
-      compterApporteursNav().catch(() => APPORTEURS_NAV_VIDES),
+      compterApporteursNav(new Date(), {
+        contrats: peutAgirSurLesApporteurs(roleSession),
+      }).catch(() => APPORTEURS_NAV_VIDES),
       formateursFreelance
         ? compterFormateursNav({
             dossiers: dossiersEtContrats,

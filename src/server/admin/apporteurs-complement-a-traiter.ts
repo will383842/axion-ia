@@ -13,6 +13,10 @@ import { validationParRendezVousActive } from "@/features/apporteurs-reseau/inte
 import { idsRetires } from "@/features/apporteurs-reseau/retrait";
 import { prisma } from "@/lib/prisma";
 import {
+  FILE_CONTRATS_SANS_PREUVE,
+  idsContratsSansPreuve,
+} from "@/server/admin/apporteurs-contrats-sans-preuve";
+import {
   WHERE_COMMISSIONS_A_QUALIFIER,
   WHERE_COMMISSIONS_A_VERSER,
   totalATraiter,
@@ -74,6 +78,8 @@ async function commissionLaPlusAncienne(
 export async function lireComplementATraiter(
   base: string,
   maintenant: Date = new Date(),
+  /** `contrats` : réservé aux administrateurs (ligne « Contrats sans preuve enregistrée »). */
+  options: { contrats?: boolean } = {},
 ): Promise<{ ajouts: AjoutATraiter[]; ages: Partial<Record<CleFileATraiter, Date | null>> }> {
   const ou = async (lecture: () => Promise<Mesure>): Promise<Mesure | null> =>
     lecture().catch(() => null);
@@ -231,6 +237,21 @@ export async function lireComplementATraiter(
       7,
     ),
   ];
+  if (options.contrats) {
+    ajouts.push(
+      ligne(
+        FILE_CONTRATS_SANS_PREUVE,
+        "Dossiers",
+        "Contrats sans preuve enregistrée",
+        "Contrats signés ou terminés dont la preuve manque dans le dossier.",
+        `/apporteurs?file=${FILE_CONTRATS_SANS_PREUVE}`,
+        await ou(async () => ({
+          nombre: (await idsContratsSansPreuve()).length,
+          plusAncien: null,
+        })),
+      ),
+    );
+  }
   if (propositions !== undefined) {
     ajouts.push(
       ligne(
