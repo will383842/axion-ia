@@ -253,6 +253,8 @@ export function creerPrisma(e: Etat) {
     challengePrime: {
       findUnique: async (a: { where: { id: string } }) => un(e.primes, a.where.id),
       findMany: async (a: { where?: Record<string, unknown> }) => filtre(e.primes, a.where),
+      findFirst: async (a: { where: Record<string, unknown> }) =>
+        filtre(e.primes, a.where)[0] ?? null,
       create: async (a: { data: Record<string, unknown> }) => {
         if (e.refuserCreation)
           throw Object.assign(new Error("une seule prime par période"), { code: e.codeRefus });
