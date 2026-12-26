@@ -3,7 +3,13 @@
 // lecture : les chiffres arrivent déjà lus par `lireStatsEspace`, la même fonction que l'espace.
 // Mode console : aucun jeton, les liens de navigation restent sous la route console.
 
-import type { PeriodeMois, StatsEspaceVue } from "@/features/apporteurs-reseau/stats-espace";
+import {
+  detailReprises,
+  montantSigne,
+  type MoisStats,
+  type PeriodeMois,
+  type StatsEspaceVue,
+} from "@/features/apporteurs-reseau/stats-espace";
 
 import { EspaceCadre } from "../EspaceCadre";
 import { lienOnglet, type ContexteEspace } from "./contexte";
@@ -19,8 +25,9 @@ const euros = (cents: number) =>
     maximumFractionDigits: 2,
   })} €`;
 
-/** Jamais « 0 € » : un montant nul se dit avec un tiret. */
-const montant = (cents: number) => (cents > 0 ? euros(cents) : "—");
+/** Sans mouvement : un tiret, jamais « 0 € ». Sinon le net, « moins … » s'il est négatif. */
+const montant = (cents: number, reprisesCents = 0) =>
+  cents === 0 && !reprisesCents ? "—" : montantSigne(cents, euros);
 
 const PERIODES = [
   { mois: "3", libelle: "3 mois" },
@@ -50,11 +57,22 @@ function SelecteurPeriode({ ctx, periode }: { ctx: ContexteEspace; periode: numb
   );
 }
 
-function Vignette({ libelle, valeur, fond }: { libelle: string; valeur: string; fond: string }) {
+function Vignette({
+  libelle,
+  valeur,
+  detail,
+  fond,
+}: {
+  libelle: string;
+  valeur: string;
+  detail?: string;
+  fond: string;
+}) {
   return (
     <div className={`rounded-2xl p-4 ${fond}`}>
       <p className="text-[14px] font-semibold">{libelle}</p>
       <p className="mt-1 text-[22px] font-bold">{valeur}</p>
+      {detail ? <p className="mt-1 text-[14px]">{detail}</p> : null}
     </div>
   );
 }
@@ -66,15 +84,17 @@ function Graphique({
 }: {
   id: string;
   titre: string;
-  mois: ReadonlyArray<{ cle: string; libelle: string; verseCents: number; declarees: number }>;
+  mois: ReadonlyArray<MoisStats>;
 }) {
   const versements = id === "verse";
   const max = versements
-    ? Math.max(0, ...mois.map((m) => m.verseCents))
+    ? Math.max(0, ...mois.map((m) => Math.abs(m.verseCents)))
     : Math.max(0, ...mois.map((m) => m.declarees));
   const valeur = (m: (typeof mois)[number]) => (versements ? m.verseCents : m.declarees);
   const texte = (m: (typeof mois)[number]) =>
-    versements ? montant(m.verseCents) : `${m.declarees} déclarée${m.declarees > 1 ? "s" : ""}`;
+    versements
+      ? montant(m.verseCents, m.reprisesCents)
+      : `${m.declarees} déclarée${m.declarees > 1 ? "s" : ""}`;
   const couleur = versements ? "bg-terracotta" : "bg-sage";
 
   return (
@@ -85,7 +105,7 @@ function Graphique({
       <ol className="grid h-48 auto-cols-fr grid-flow-col items-end gap-2">
         {mois.map((m) => {
           const n = valeur(m);
-          const hauteur = max ? Math.round((n / max) * 100) : 0;
+          const hauteur = max ? Math.round((Math.abs(n) / max) * 100) : 0;
           return (
             <li
               key={m.cle}
@@ -96,7 +116,7 @@ function Graphique({
                 <div className="bg-border h-1 w-full rounded-t-lg" aria-hidden="true" />
               ) : (
                 <div
-                  className={`w-full rounded-t-lg ${couleur}`}
+                  className={`w-full rounded-t-lg ${n < 0 ? "border-terracotta-deep border-2 border-dashed" : couleur}`}
                   style={{ height: `${hauteur}%` }}
                   aria-hidden="true"
                 />
@@ -107,6 +127,16 @@ function Graphique({
           );
         })}
       </ol>
+      {/* Mois négatif : écrit sous les barres, sur toute la largeur (illisible dans une colonne). */}
+      {versements && mois.some((m) => m.verseCents < 0) ? (
+        <ul className="mt-2 text-[14px] font-semibold" aria-hidden="true">
+          {mois
+            .filter((m) => m.verseCents < 0)
+            .map((m) => (
+              <li key={m.cle}>{`${m.libelle} : ${texte(m)}`}</li>
+            ))}
+        </ul>
+      ) : null}
       <table className="sr-only">
         <caption>{titre}</caption>
         <thead>
@@ -182,7 +212,16 @@ export function VueStats({
           >
             <Vignette
               libelle="Versé sur la période"
-              valeur={montant(vue.verseCentsPeriode)}
+              valeur={montant(vue.verseCentsPeriode, vue.reprisesCentsPeriode)}
+              {...(vue.reprisesCentsPeriode > 0
+                ? {
+                    detail: detailReprises(
+                      vue.verseBrutCentsPeriode,
+                      vue.reprisesCentsPeriode,
+                      euros,
+                    ),
+                  }
+                : {})}
               fond="bg-mocha text-mocha-fg"
             />
             <Vignette
@@ -233,7 +272,9 @@ export function VueStats({
           {vue.parType.length > 0 ? (
             <section className="mt-6" aria-labelledby="par-type">
               <h2 id="par-type" className="font-serif text-[22px] font-medium">
-                Répartition par type
+                {vue.reprisesCentsPeriode > 0
+                  ? "Répartition par type, avant déductions"
+                  : "Répartition par type"}
               </h2>
               <ul className="mt-3 grid gap-3">
                 {vue.parType.map((t) => (

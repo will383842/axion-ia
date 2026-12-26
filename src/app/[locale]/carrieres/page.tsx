@@ -60,9 +60,11 @@ export async function generateMetadata({
   const base = await buildProductMetadata({
     locale: locale as Locale,
     path: "/carrieres",
-    title: isFr ? "Emploi IA : nos offres ouvertes · Axion-IA.com" : "Careers · join Axion-IA.com",
+    title: isFr
+      ? "Emploi IA à Grenoble et en France · Axion-IA.com"
+      : "Careers · join Axion-IA.com",
     description: isFr
-      ? "Axion-IA.com, entreprise française de l’IA, recrute. Voyez les postes ouverts et postulez sur le site, ou envoyez une candidature spontanée."
+      ? "Axion-IA.com recrute : communication, juridique, technique, commerce. Postes à Grenoble et partout en France. Candidature en ligne en quelques minutes."
       : "Join Axion-IA.com, the operational AI firm. Browse our open positions and apply in minutes — on-site, hybrid or remote across France.",
   });
   // FR-only : EN désactivé → noindex explicite (ceinture + bretelles avec le 301).

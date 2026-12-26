@@ -82,6 +82,14 @@ const NOINDEX = [
 const MOTS_INTERDITS =
   /Diagnostic IA|garanti|\boffert|Qualiopi|certifié|Axion-IA(?!\.com)|Grenoble|\bETI\b|grands? groupes?|interlocuteur unique|temps perdu|\bpatrons?\b|\p{Extended_Pictographic}/iu;
 
+/** Balises de /carrieres : le siège est nommé, toujours avec « France ». Textes exacts, cette page seule. */
+const sansSiegeCarrieres = (chemin: string, texte: string) =>
+  chemin === "/carrieres"
+    ? texte
+        .replace("Emploi IA à Grenoble et en France", "")
+        .replace("Postes à Grenoble et partout en France", "")
+    : texte;
+
 const mesures: Mesure[] = [];
 beforeAll(async () => {
   for (const p of PAGES) mesures.push(await mesurer(p));
@@ -137,7 +145,12 @@ describe("pages carrières, usages et utilitaires", () => {
 
   it("aucun mot interdit dans les titres, les descriptions et les « En bref »", () => {
     expect(
-      ecarts((m) => `${m.titre} ${m.description} ${m.bref.join(" ")}`.match(MOTS_INTERDITS)?.[0]),
+      ecarts(
+        (m) =>
+          sansSiegeCarrieres(m.chemin, `${m.titre} ${m.description} ${m.bref.join(" ")}`).match(
+            MOTS_INTERDITS,
+          )?.[0],
+      ),
     ).toEqual([]);
     // Le prix de la Journée IA reste dans la réponse visible (lu de `pricing.ts`), jamais dans une balise.
     expect(ecarts((m) => `${m.titre} ${m.description}`.match(/\d\s?€/)?.[0])).toEqual([]);
