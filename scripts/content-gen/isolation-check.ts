@@ -814,6 +814,7 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   "src/server/equipe/photo-auto/__tests__/circuit-changer.spec.ts",
   "src/server/equipe/photo-auto/__tests__/circuit-refus.spec.ts",
   "src/server/equipe/photo-auto/__tests__/circuit-retrait-console.spec.ts",
+  "src/server/equipe/photo-auto/__tests__/circuit-retrait-personne.spec.ts",
   "src/server/equipe/photo-auto/__tests__/circuit-revenir.spec.ts",
   "src/server/equipe/photo-auto/__tests__/circuit-vision-indisponible.spec.ts",
   "src/server/equipe/photo-auto/__tests__/limite-jour.spec.ts",

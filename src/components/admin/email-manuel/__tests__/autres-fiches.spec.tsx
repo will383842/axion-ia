@@ -31,6 +31,8 @@ vi.mock("@/server/email-manuel/destinataires", () => ({
   elargirAuxContacts: b.contacts,
 }));
 vi.mock("@/lib/pii-crypto", () => ({ decryptPii: (v: string) => v }));
+// Effacement constaté sur d'autres e-mails : lu sur un vrai Postgres (tests d'intégration).
+vi.mock("@/server/email-manuel/information", () => ({ effacementConstate: async () => false }));
 vi.mock("@/features/email-manuel/actions", () => ({ rejouerAction: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
 
