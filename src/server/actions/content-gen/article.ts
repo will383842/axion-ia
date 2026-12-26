@@ -805,6 +805,8 @@ export async function unarchiveArticle(articleId: string): Promise<ResultatActio
       if (article.isNews) revalidatePath(`/fr/actualites/${t.slug}`);
       revalidatePath("/sitemap.xml");
       revalidatePath("/sitemap-news.xml");
+      // Comme à l'archivage : sans purge, le CDN garde la page « Ressource retirée ».
+      await purgerArticleRetire({ slug: t.slug, isNews: article.isNews }, "article-unarchive");
     }
     revalidatePath(`${adminBase()}/publications`);
     await logActivity({

@@ -1,5 +1,5 @@
 /**
- * `GET /api/interne/articles/retires` — adresses des articles retirés, lues par le proxy pour
+ * `GET /api/interne/articles/retires` — adresses des articles de blog retirés, lues par le proxy pour
  * répondre 410.
  *
  * PUBLIQUE en lecture : une adresse retirée était publique. Cache court (1 min) pour qu'un article
@@ -17,7 +17,7 @@ export async function GET(): Promise<Response> {
     status: 200,
     headers: {
       "content-type": "text/plain; charset=utf-8",
-      "cache-control": "public, s-maxage=60, max-age=60",
+      "cache-control": "public, max-age=0, s-maxage=60",
       "x-robots-tag": "noindex, nofollow",
     },
   });

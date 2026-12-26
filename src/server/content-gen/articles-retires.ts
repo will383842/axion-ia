@@ -1,31 +1,53 @@
 /**
- * Adresses des articles et actualités RETIRÉS (statut `archived`, déjà publiés), lues par le proxy
- * pour répondre 410. Une ligne par adresse : `blog/<slug>` ou `actualites/<slug>`.
+ * Adresses des articles de BLOG RETIRÉS (statut `archived`, déjà publiés), lues par le proxy pour
+ * répondre 410. Une ligne par adresse : `blog/<slug>`.
  *
- * Mêmes exclusions que les pages : un slug qui a une redirection vers un article publié la garde ;
- * sous `/blog`, un article fichier du même slug reste servi. Un brouillon n'est jamais listé.
+ * Jamais listés : un brouillon, une actualité (archivées automatiquement après un délai), un guide,
+ * un slug qui a un article fichier du même nom, ou une adresse redirigée (renommage dans
+ * `ArticleSlugHistory`, redirection active dans `seoRedirection`, dont la fusion d'articles).
  */
 import { getAllBlogSlugs } from "@/content/transversal";
 import { prisma } from "@/lib/prisma";
+import {
+  isRoutableArticleSlug,
+  resolveArticleRoute,
+} from "@/server/content-gen/blog/resolve-article-route";
+
+export const MAX_ARTICLES_RETIRES = 2_000;
 
 export async function adressesArticlesRetires(): Promise<string[]> {
   const retires = await prisma.articleTranslation.findMany({
-    where: { locale: "fr", article: { status: "archived", publishedAt: { not: null } } },
-    select: { slug: true },
+    where: {
+      locale: "fr",
+      article: { status: "archived", publishedAt: { not: null }, isNews: false },
+    },
+    select: { slug: true, article: { select: { templateVariant: true } } },
+    orderBy: { article: { updatedAt: "desc" } },
   });
   if (retires.length === 0) return [];
-  const rediriges = await prisma.articleSlugHistory.findMany({
-    where: {
-      oldLocale: "fr",
-      article: { status: "published", translations: { some: { locale: "fr" } } },
-    },
-    select: { oldSlug: true },
-  });
-  const avecRedirection = new Set(rediriges.map((r) => r.oldSlug));
-  const fichiers = new Set(getAllBlogSlugs());
+  const [renommes, redirigees] = await Promise.all([
+    prisma.articleSlugHistory.findMany({
+      where: {
+        oldLocale: "fr",
+        article: { status: "published", translations: { some: { locale: "fr" } } },
+      },
+      select: { oldSlug: true },
+    }),
+    prisma.seoRedirection.findMany({ where: { etat: "active" }, select: { source: true } }),
+  ]);
+  const exclus = new Set([
+    ...getAllBlogSlugs().map((s) => `/fr/blog/${s}`),
+    ...renommes.map((r) => `/fr/blog/${r.oldSlug}`),
+    ...redirigees.map((r) => r.source),
+  ]);
   return retires
-    .filter(({ slug }) => !avecRedirection.has(slug))
-    .flatMap(({ slug }) =>
-      fichiers.has(slug) ? [`actualites/${slug}`] : [`blog/${slug}`, `actualites/${slug}`],
-    );
+    .filter(
+      ({ slug, article }) =>
+        isRoutableArticleSlug(slug) &&
+        !/\s/.test(slug) &&
+        resolveArticleRoute({ ...article, isNews: false, slug }) === "blog" &&
+        !exclus.has(`/fr/blog/${slug}`),
+    )
+    .slice(0, MAX_ARTICLES_RETIRES)
+    .map(({ slug }) => `blog/${slug}`);
 }

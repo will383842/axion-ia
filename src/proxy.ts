@@ -607,8 +607,8 @@ const authPipeline = auth(async (req) => {
 
   // 3. Securite headers (CSP per-path + COEP toujours + X-* OWASP).
   if (response) poserEnTetesDeSecurite(req as unknown as NextRequest, response, nonce);
-  // 4. Article ou actualité RETIRÉ : la page « Ressource retirée » est servie en 410. Après les
-  //    redirections (elles gardent la priorité) et après next-intl (mêmes en-têtes, même page).
+  // 4. Article de blog RETIRÉ : petite page autonome en 410, jamais mise en cache. Placé après les
+  //    redirections, qui gardent la priorité. N'attend aucune lecture.
   return response && marquerArticleRetire(req.nextUrl.pathname, req.method, response);
 });
 

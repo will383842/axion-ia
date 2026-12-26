@@ -1,7 +1,6 @@
 /**
  * Actualité retirée, v2027 : l'habillage de la page 404 (`erreur.css`), sans les tuiles. Le « noindex »
- * vient des métadonnées de la page ; le code 410 d'un contenu archivé est posé par le proxy
- * (voir `lib/content/articles-retires-edge.ts`). SERVEUR seulement.
+ * vient des métadonnées de la page ; elle répond 200 par choix (voir `server/content-gen/tombstone.ts`). SERVEUR seulement.
  */
 import Link from "next/link";
 
