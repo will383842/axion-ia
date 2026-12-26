@@ -71,7 +71,17 @@ interface Destinataire {
 
 async function regleDe(c: ChallengeAAnnoncer): Promise<{ principale: string; rassurance: string }> {
   const niveaux = challengesPaliersActifs()
-    ? (await lirePaliers([{ id: c.id, version: c.version ?? null }])).get(c.id)
+    ? (
+        await lirePaliers([
+          {
+            id: c.id,
+            version: c.version ?? null,
+            niveau: null,
+            seuil: c.seuil,
+            primeHtCents: c.primeHtCents,
+          },
+        ])
+      ).get(c.id)
     : null;
   return phrasesDeLEncart({
     ...(niveaux && niveaux.length > 1 ? { niveaux } : {}),
