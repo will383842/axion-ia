@@ -567,6 +567,19 @@ function estArticleChaine(sortie: unknown): boolean {
 }
 
 /**
+ * Écriture immédiate de l'article de la chaîne (statuts « en cours » et jeton seulement). Faux si
+ * rien n'a été écrit : l'écriture finale, ou `garderArticleChaine`, s'en charge.
+ */
+function ecrireArticleChaine(
+  jobId: string,
+  sortie: GeneratorOutput,
+  jeton: Date | null,
+  contexte: ContexteGeneration,
+): Promise<boolean> {
+  return sauvegarderBrouillon(prisma, jobId, sortie, contexte, jeton);
+}
+
+/**
  * Une étape a échoué APRÈS que la chaîne a rendu un article : jamais de `failed` sans texte. Le job
  * passe `needs_review`, avec sa fiche `pending` (une seule : `jobId` unique) et le motif. Écriture
  * conditionnelle : un job annulé, relancé (`startedAt` remis à `null`) ou publié n'est pas touché.
@@ -2031,10 +2044,9 @@ async function processJobInterne(
       output = r.sortie;
       // Écrit AVANT toute étape suivante (délai compris) : la sortie complète est en base.
       articleChaine = r.sortie;
-      await ecrireSiProprietaire(contentGenJobId, jeton, {
-        outputJsonRaw: brouillonDepuisSortie(r.sortie, { targetSearchIntent }) as never,
+      texteChaineEcrit = await ecrireArticleChaine(contentGenJobId, r.sortie, jeton, {
+        targetSearchIntent,
       });
-      texteChaineEcrit = true;
     } else if (suiviEquipe && reprendreBrouillon(prevOutput, improvementFeedback) !== null) {
       // R5 — le brouillon payé est repris : la première écriture de l'équipe (plan, rédaction) n'est
       // pas refaite, une erreur base ou plagiat survenue après elle ne la fait plus repayer.
