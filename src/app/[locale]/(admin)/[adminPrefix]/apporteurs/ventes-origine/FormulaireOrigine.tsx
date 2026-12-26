@@ -1,0 +1,161 @@
+"use client";
+// use-client: formulaires avec état (refus affiché, bilan) et rafraîchissement après action.
+
+import { useRouter } from "next/navigation";
+import { useState, useTransition } from "react";
+
+import {
+  corrigerOrigineVenteAction,
+  poserOrigineVenteAction,
+  reprendreOriginesAction,
+} from "@/features/apporteurs-reseau/actions-origine-console";
+
+import { libelleOrigine } from "./libelles";
+
+const ECHEC = "Opération impossible. Réessayez.";
+const PAS_DE_NOM = "N'écrivez aucun nom.";
+const VALEURS = ["trouvee_par_apporteur", "trouvee_par_axion"] as const;
+
+type Retour = { ok: boolean; texte: string } | null;
+
+function Message({ retour }: { retour: Retour }) {
+  if (!retour) return null;
+  return (
+    <p
+      role={retour.ok ? "status" : "alert"}
+      className={`admin-alert ${retour.ok ? "admin-alert-success" : "admin-alert-error"}`}
+    >
+      {retour.texte}
+    </p>
+  );
+}
+
+export function FormulaireOrigine({
+  factureId,
+  posee,
+  actuelle,
+  journee,
+}: {
+  factureId: string;
+  posee: boolean;
+  /** Valeur à ne pas reproposer (la même partout sur la commande), sinon `null`. */
+  actuelle: string | null;
+  journee: boolean;
+}) {
+  const router = useRouter();
+  const [enCours, lancer] = useTransition();
+  const [retour, setRetour] = useState<Retour>(null);
+  const choix = VALEURS.filter((v) => v !== actuelle);
+  const [origine, setOrigine] = useState("");
+  const [preuve, setPreuve] = useState("");
+  const [motif, setMotif] = useState("");
+  const preuveRequise = !journee && origine === "trouvee_par_apporteur";
+
+  function envoyer(e: React.FormEvent) {
+    e.preventDefault();
+    lancer(async () => {
+      try {
+        const base = { factureId, origine, ...(preuve.trim() ? { preuve } : {}) };
+        const r = posee
+          ? await corrigerOrigineVenteAction({ ...base, motif })
+          : await poserOrigineVenteAction(base);
+        if (!r.ok) return setRetour({ ok: false, texte: r.message });
+        setRetour({ ok: true, texte: "Origine enregistrée." });
+        setOrigine("");
+        setPreuve("");
+        setMotif("");
+        router.refresh();
+      } catch {
+        setRetour({ ok: false, texte: ECHEC });
+      }
+    });
+  }
+
+  const etiquette = "flex min-w-0 flex-col gap-1 text-[length:var(--text-admin-sm)]";
+  return (
+    <form onSubmit={envoyer} className="flex flex-col gap-[var(--space-admin-3)]">
+      <div className="grid grid-cols-1 gap-[var(--space-admin-3)] lg:grid-cols-3">
+        <label className={etiquette}>
+          Origine
+          <select
+            className="admin-input"
+            required
+            value={origine}
+            onChange={(e) => setOrigine(e.target.value)}
+          >
+            <option value="">Choisir</option>
+            {choix.map((v) => (
+              <option key={v} value={v}>
+                {libelleOrigine(v)}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className={etiquette}>
+          {preuveRequise ? "Preuve (obligatoire)" : "Preuve (facultative)"}. {PAS_DE_NOM}
+          <input
+            type="text"
+            className="admin-input"
+            required={preuveRequise}
+            minLength={3}
+            maxLength={500}
+            value={preuve}
+            onChange={(e) => setPreuve(e.target.value)}
+          />
+        </label>
+        {posee ? (
+          <label className={etiquette}>
+            Motif de la correction. {PAS_DE_NOM}
+            <input
+              type="text"
+              className="admin-input"
+              required
+              minLength={3}
+              maxLength={300}
+              value={motif}
+              onChange={(e) => setMotif(e.target.value)}
+            />
+          </label>
+        ) : null}
+      </div>
+      <div>
+        <button type="submit" className="admin-button" disabled={enCours}>
+          {posee ? "Corriger" : "Enregistrer l'origine"}
+        </button>
+      </div>
+      <Message retour={retour} />
+    </form>
+  );
+}
+
+export function BoutonReprise() {
+  const router = useRouter();
+  const [enCours, lancer] = useTransition();
+  const [retour, setRetour] = useState<Retour>(null);
+
+  function reprendre() {
+    lancer(async () => {
+      try {
+        const r = await reprendreOriginesAction();
+        if (!r.ok) return setRetour({ ok: false, texte: r.message });
+        const b = r.bilan;
+        setRetour({
+          ok: true,
+          texte: `Reprise faite. Origines posées : ${b.posees}. Déjà posées : ${b.dejaPosees}. Factures à vérifier : ${b.aVerifier.length}.`,
+        });
+        router.refresh();
+      } catch {
+        setRetour({ ok: false, texte: ECHEC });
+      }
+    });
+  }
+
+  return (
+    <div className="flex flex-col items-start gap-[var(--space-admin-3)]">
+      <button type="button" className="admin-button" disabled={enCours} onClick={reprendre}>
+        Reprendre les ventes existantes
+      </button>
+      <Message retour={retour} />
+    </div>
+  );
+}
