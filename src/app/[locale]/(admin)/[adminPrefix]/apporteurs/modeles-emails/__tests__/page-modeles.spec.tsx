@@ -12,7 +12,7 @@ vi.mock("@/components/admin/apporteurs/modeles/ModelesEmails", () => ({
 }));
 vi.mock("@/features/apporteurs-reseau/modeles-emails", () => ({
   GABARITS_MODELES: ["apporteur-kbis-a-deposer"],
-  lireModele: async () => null,
+  lireModeleEnregistre: async () => null,
   objetParDefaut: async () => "Objet",
 }));
 vi.mock("@/lib/email/templates/apporteur-demarrage", () => ({

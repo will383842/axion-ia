@@ -98,7 +98,7 @@ export default async function MonEspaceAccueilPage({ params }: PageProps) {
             <M.AFaire2027
               prenom={espace.trainee.prenom}
               locale={locale}
-              prochaine={prochaine}
+              prochaine={M.formationAMontrer(espace.formations)}
               actions={aFaire.map((q) => ({
                 id: q.id,
                 titre: TITRES_QUESTIONNAIRE[q.type] ?? "Questionnaire",

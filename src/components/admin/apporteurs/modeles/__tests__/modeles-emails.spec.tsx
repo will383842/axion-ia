@@ -28,6 +28,7 @@ beforeEach(() => {
   h.apercu.mockResolvedValue({
     ok: true,
     sujet: "Un Kbis et on repart",
+    empreinte: "vue",
     apercu: { html: "<p>ok</p>", texte: "ok", objet: "Un Kbis et on repart" },
   });
 });
@@ -40,12 +41,14 @@ describe("Modèles d'e-mails (console)", () => {
     expect(objet.value).toBe("Un Kbis et on repart");
     await u.clear(objet);
     await u.type(objet, "Coucou, un Kbis ?");
+    await u.click(screen.getByRole("button", { name: "Voir l'aperçu" }));
     await u.click(screen.getByRole("button", { name: "Enregistrer" }));
     await waitFor(() =>
       expect(h.enregistrer).toHaveBeenCalledWith({
         gabarit: "apporteur-kbis-a-deposer",
         objet: "Coucou, un Kbis ?",
         texte: "Merci !\n\n{lien}",
+        empreinte: "vue",
       }),
     );
     expect(await screen.findByText("Modèle enregistré.")).toBeTruthy();
@@ -70,6 +73,7 @@ describe("Modèles d'e-mails (console)", () => {
     h.enregistrer.mockResolvedValue({ ok: false, message: "Variable inconnue : {prénom}." });
     const u = userEvent.setup();
     render(<ModelesEmails modeles={[M]} />);
+    await u.click(screen.getByRole("button", { name: "Voir l'aperçu" }));
     await u.click(screen.getByRole("button", { name: "Enregistrer" }));
     expect((await screen.findByRole("alert")).textContent).toContain("{prénom}");
   });
@@ -78,5 +82,33 @@ describe("Modèles d'e-mails (console)", () => {
     const noms = screen.getAllByRole("button").map((b) => b.textContent);
     expect(noms).toEqual(["Enregistrer", "Voir l'aperçu", "Revenir au modèle d'origine"]);
     expect(screen.getByText("Modèle modifié")).toBeTruthy();
+  });
+  it("version à relire : alerte, texte d'origine lisible, signalements", () => {
+    render(
+      <ModelesEmails
+        modeles={[
+          {
+            ...M,
+            objet: "Autre",
+            texte: "Autre texte",
+            aRelire: true,
+            signalements: ["Signalement d'essai."],
+          },
+        ]}
+      />,
+    );
+    expect(screen.getByRole("alert").textContent).toContain("À relire");
+    expect(screen.getByRole("alert").textContent).toContain(M.objetDefaut);
+    expect(screen.getByText("Signalement d'essai.")).toBeTruthy();
+  });
+  it("« Enregistrer » est bloqué sans aperçu, et de nouveau après une retouche", async () => {
+    const u = userEvent.setup();
+    render(<ModelesEmails modeles={[M]} />);
+    const bouton = screen.getByRole("button", { name: "Enregistrer" }) as HTMLButtonElement;
+    expect(bouton.disabled).toBe(true);
+    await u.click(screen.getByRole("button", { name: "Voir l'aperçu" }));
+    await waitFor(() => expect(bouton.disabled).toBe(false));
+    await u.type(screen.getByLabelText("Objet"), "!");
+    expect(bouton.disabled).toBe(true);
   });
 });

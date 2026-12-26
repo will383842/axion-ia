@@ -605,6 +605,10 @@
 .p27 .p27-sec--mocha :focus-visible {
   outline-color: var(--color-mocha-fg);
 }
+/* Fil d'Ariane : « Livres » fait 43 px de large, sous la cible tactile de 44 px. */
+.p27 .lvf-hero .p27-fil a {
+  min-width: 44px;
+}
 @media (max-width: 599px) {
   .p27 .lvf-fin .p27-btn {
     width: 100%;

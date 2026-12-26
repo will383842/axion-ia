@@ -15,6 +15,7 @@ import { peutEngager } from "@/server/auth/habilitations";
 
 import { apercuMasque } from "./apercu-masque";
 import {
+  empreinteApercu,
   enregistrerModele,
   objetDuModele,
   reinitialiserModele,
@@ -25,7 +26,8 @@ import { erreurNeutre } from "./nom-erreur-neutre";
 
 export type RetourModele = { ok: true; message: string } | { ok: false; message: string };
 export type RetourApercuModele =
-  { ok: true; sujet: string; apercu: ApercuLecteur } | { ok: false; message: string };
+  | { ok: true; sujet: string; apercu: ApercuLecteur; empreinte: string }
+  | { ok: false; message: string };
 
 async function adminOuRefus(): Promise<{ id: string } | { refus: string }> {
   const session = await auth();
@@ -61,7 +63,12 @@ export async function apercuModeleAction(input: {
       },
       "camille@exemple.invalid",
     );
-    return { ok: true, sujet: rendu.sujet, apercu: rendu.apercu };
+    return {
+      ok: true,
+      sujet: rendu.sujet,
+      apercu: rendu.apercu,
+      empreinte: empreinteApercu(input.gabarit, v.modele),
+    };
   } catch (err) {
     Sentry.captureException(erreurNeutre(err, "apporteurs"), {
       tags: { action: "modeles-emails", step: "apercu" },
@@ -74,9 +81,16 @@ export async function enregistrerModeleAction(input: {
   gabarit: string;
   objet: string;
   texte: string;
+  /** Empreinte rendue par l'aperçu : sans elle, ou après une retouche, l'enregistrement est refusé. */
+  empreinte?: string;
 }): Promise<RetourModele> {
   const qui = await adminOuRefus();
   if ("refus" in qui) return { ok: false, message: qui.refus };
+  const v = validerModele(input.gabarit, input);
+  if (!v.ok || !v.modele) return { ok: false, message: v.ok ? "Modèle invalide." : v.message };
+  if (input.empreinte !== empreinteApercu(input.gabarit, v.modele)) {
+    return { ok: false, message: "Ouvrez l'aperçu de ce texte avant de l'enregistrer." };
+  }
   try {
     const r = await enregistrerModele(input.gabarit, input, qui.id);
     if (!r.ok) return r;
