@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 
 export const metadata: Metadata = {
   robots: { index: false, follow: false },
@@ -10,8 +11,15 @@ import { Eyebrow } from "@/components/typography/Eyebrow";
 
 // Dev-only design reference page — Editorial Premium Light v3.1.
 // Source de vérité : Design.md + ADR 0002 (pivot v3) + ADR 0004 (typography v3.1).
-// Reach it at /fr/design or /en/design (noindex via robots.txt).
+// Reach it at /fr/design in development only.
+
+// Page de travail : 404 en production, visible seulement hors production.
+// `force-dynamic` : sans lui, un `notFound()` figé au build peut être servi en 200 (cf. `[...catchall]`).
+export const dynamic = "force-dynamic";
+
 export default function DesignPage() {
+  if (process.env.NODE_ENV === "production") notFound();
+
   return (
     <>
       <Section
