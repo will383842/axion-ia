@@ -137,6 +137,22 @@ describe("publication", () => {
     expect(await publier()).toEqual({ ok: true });
     vi.unstubAllEnvs();
   });
+  it.each([
+    ["La prime est versée 30 jours après la remise de son rapport.", "rapport_non_lu"],
+    ["Une Journée commandée par vous-même ne compte pas.", "auto_achat_non_lu"],
+  ])("une clause que le contrôle ne sait pas lire : refus, rien n'est écrit", async (t, code) => {
+    h.ligne = { ...brouillon(), reglement: t };
+    expect(await publier()).toMatchObject({ ok: false, code });
+    expect(h.updateMany).not.toHaveBeenCalled();
+  });
+  it("les deux clauses écrites comme attendu : publié", async () => {
+    h.ligne = {
+      ...brouillon(),
+      reglement:
+        "Une Journée commandée par vous ou par votre propre entreprise ne compte pas. La vérification attend 30 jours après la remise du rapport.",
+    };
+    expect(await publier()).toEqual({ ok: true });
+  });
   it("un brouillon sans date limite s'enregistre toujours", async () => {
     const r = await modifierBrouillon(ID, { paiementJusquAu: null } as never);
     expect(r).toEqual({ ok: true });
