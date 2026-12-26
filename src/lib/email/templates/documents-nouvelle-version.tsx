@@ -7,6 +7,7 @@
 import { Text, Button, Link, Section } from "@react-email/components";
 import { EmailLayout, emailStyles } from "./_layout";
 import { objetCompose } from "../objet-email";
+import { LigneTexteSeul } from "../texte-seul";
 import type { Locale } from "../../../../prisma/generated/client";
 
 interface Payload {
@@ -30,9 +31,9 @@ export const documentsNouvelleVersionSubject = (
   const p = payload as unknown as Payload;
   const doc = p.slotTitre ?? "Document";
   if (locale === "fr") {
-    return objetCompose("Mise à jour —", `${doc} (${p.interventionLabel ?? ""})`);
+    return objetCompose("Mise à jour :", `${doc} (${p.interventionLabel ?? ""})`);
   }
-  return objetCompose("Updated —", `${doc} (${p.interventionLabel ?? ""})`);
+  return objetCompose("Updated:", `${doc} (${p.interventionLabel ?? ""})`);
 };
 
 // Lot 4 (2026-09-02) : le secondaire écrasait la couleur de fond mais
@@ -62,7 +63,7 @@ export function DocumentsNouvelleVersionEmail({
   return (
     <EmailLayout
       famille="C"
-      preview={`Version ${p.version} — ${p.changeNote ?? "liens de téléchargement valables 14 jours"}`}
+      preview={`Version ${p.version} : ${p.changeNote ?? "liens de téléchargement valables 14 jours"}`}
       title="Un document a été mis à jour"
       locale={locale}
     >
@@ -85,6 +86,7 @@ export function DocumentsNouvelleVersionEmail({
                 {sourceLabel}
               </Button>
             ) : null}
+            {p.sourceUrl && p.pdfUrl ? <LigneTexteSeul /> : null}
             {p.pdfUrl ? (
               <Button
                 href={p.pdfUrl}
@@ -102,7 +104,7 @@ export function DocumentsNouvelleVersionEmail({
               color: emailStyles.COLORS.textMuted,
             }}
           >
-            Liens valables 14 jours. Document interne — merci de ne pas le transférer hors de
+            Liens valables 14 jours. Document interne : merci de ne pas le transférer hors de
             l&apos;équipe.
           </Text>
         </>

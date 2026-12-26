@@ -85,8 +85,8 @@ describe("mise en demeure sans date d'échéance", () => {
 
 describe("objet de la mise en demeure — accord", () => {
   it.each([
-    [false, `MISE EN DEMEURE — facture ${N} impayée`],
-    [true, `MISE EN DEMEURE — solde de la facture ${N} impayé`],
+    [false, `MISE EN DEMEURE : facture ${N} impayée`],
+    [true, `MISE EN DEMEURE : solde de la facture ${N} impayé`],
   ])("solde partiel %s", (soldePartiel, attendu) => {
     const charge = { ...CHARGE, ton: "mise_en_demeure", soldePartiel };
     expect(qualiopiRelanceImpayeeSubject("fr", charge)).toBe(attendu);

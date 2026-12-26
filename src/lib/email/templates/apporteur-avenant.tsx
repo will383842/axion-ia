@@ -21,6 +21,7 @@
 // `origine: "console"` (le texte du repli ne dit alors rien de faux : « Voici le lien de votre
 // espace d'apporteur Axion-IA »). Un worker antérieur à ce lot reporte le job, puis rend ce repli.
 
+import { Fragment, type ReactNode } from "react";
 import { Text } from "@react-email/components";
 
 import { SITE_URL } from "@/lib/site-url";
@@ -203,6 +204,37 @@ export const ApporteurAvenantProposeEmail = (props: Props) => (
 );
 export const ApporteurAvenantRelanceEmail = (props: Props) => <Proposition {...props} relance />;
 
+/**
+ * Paragraphe de la copie de l'avenant : le texte signé est rendu tel quel (preuve). Une empreinte de
+ * 64 caractères n'a pas de point de coupure : sans ces règles, la page débordait à 375 et à 600 px.
+ */
+const PARAGRAPHE_COPIE = {
+  ...emailStyles.paragraphStyle,
+  whiteSpace: "pre-line",
+  overflowWrap: "anywhere",
+  wordBreak: "break-word",
+} as const;
+
+/**
+ * Outlook pour Windows ignore `overflow-wrap` : `<wbr />` tous les 16 caractères dans l'empreinte, à
+ * l'affichage seulement. Aucun caractère n'est ajouté : ni le texte de l'avenant ni la version texte
+ * brut ne changent.
+ */
+function avecPointsDeCoupure(paragraphe: string): ReactNode {
+  const morceaux = paragraphe.split(/(\b[0-9a-f]{64}\b)/i);
+  if (morceaux.length === 1) return paragraphe;
+  return morceaux.map((m, i) =>
+    i % 2 === 0
+      ? m
+      : (m.match(/.{16}/g) ?? [m]).map((bloc, j) => (
+          <Fragment key={`${i}-${j}`}>
+            {j > 0 ? <wbr /> : null}
+            {bloc}
+          </Fragment>
+        )),
+  );
+}
+
 export function ApporteurAvenantAppelEnregistreEmail({ locale, payload }: Props) {
   const p = payload as Partial<Payload>;
   const prenom = texte(p.prenom);
@@ -224,8 +256,8 @@ export function ApporteurAvenantAppelEnregistreEmail({ locale, payload }: Props)
       <Text style={emailStyles.paragraphStyle}>{c.effet}</Text>
       <Text style={emailStyles.paragraphStyle}>{c.copie}</Text>
       {paragraphes.map((x, i) => (
-        <Text key={i} style={{ ...emailStyles.paragraphStyle, whiteSpace: "pre-line" }}>
-          {x}
+        <Text key={i} style={PARAGRAPHE_COPIE}>
+          {avecPointsDeCoupure(x)}
         </Text>
       ))}
     </EmailLayout>

@@ -9,7 +9,7 @@
 //      `tests/e2e/qualiopi/formateurs/releve-salarie-au-centime.spec.ts` ;
 //   4. offre monteur « poste pourvu » : exclue de la réponse automatique, comme
 //      l'offre formateur freelance ; une offre témoin y entre ;
-//   5. convention client : l'objet « Convention à signer — … » ;
+//   5. convention client : l'objet « Convention à signer : … » ;
 //   6. autofacture apporteur : données et numéro FIGÉS (valeurs de `main` au
 //      2026-10-14). Un écart ici doit être DÉCIDÉ et dit dans la PR qui le fait.
 //
@@ -141,8 +141,8 @@ test.describe("@formateurs E30 — non-régression", () => {
 
   test("5. convention client : « Convention à signer » inchangé", () => {
     expect(o.convention).toEqual({
-      fr: "Convention à signer — IA pour l'immobilier",
-      en: "Agreement to sign — AI for real estate",
+      fr: "Convention à signer : IA pour l'immobilier",
+      en: "Agreement to sign: AI for real estate",
     });
   });
 

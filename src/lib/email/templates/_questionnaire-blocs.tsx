@@ -13,6 +13,7 @@ import { EN_BREF_JOURNEE_IA_PARAGRAPHES } from "@/content/journee-ia-commun";
 import { JOURNEE_IA_TIER, formatAmount } from "@/content/pricing";
 
 import { emailStyles } from "./_layout";
+import { LigneTexteSeul, TexteSeul } from "../texte-seul";
 import { formaterTaille, type BlocCorps } from "../questionnaire-avant-audit-texte";
 
 const { COLORS } = emailStyles;
@@ -50,7 +51,10 @@ function ListeCochee({ items }: { items: readonly string[] }) {
       <tbody>
         {items.map((it, i) => (
           <tr key={i}>
-            <td style={{ ...coche, padding: "3px 0" }}>{"\u2713"}</td>
+            <td style={{ ...coche, padding: "3px 0" }}>
+              {"\u2713"}
+              <TexteSeul> </TexteSeul>
+            </td>
             <td
               style={{
                 padding: "3px 0",
@@ -62,6 +66,7 @@ function ListeCochee({ items }: { items: readonly string[] }) {
               }}
             >
               {it}
+              <LigneTexteSeul />
             </td>
           </tr>
         ))}

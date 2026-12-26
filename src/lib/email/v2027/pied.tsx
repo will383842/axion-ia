@@ -104,7 +104,7 @@ export function Pied({
                   </Link>
                 </>
               )}
-              <br />© {annee} Axion-IA.com — {t.rights}
+              <br />© {annee} Axion-IA.com. {t.rights}
               {espaceApporteur ? (
                 <>
                   <br />

@@ -86,7 +86,7 @@ const COPY = {
       deroule:
         "Nous faisons connaissance, nous vous expliquons simplement comment ça marche, et vous posez toutes vos questions. Aucun engagement : vous décidez après.",
       puces: [
-        "L'invitation d'agenda vous parvient séparément, par Calendly. C'est le même rendez-vous — vous n'avez rien à confirmer.",
+        "L'invitation d'agenda vous parvient séparément, par Calendly. C'est le même rendez-vous : vous n'avez rien à confirmer.",
         "Nous vous écrivons la veille, puis une dernière fois une heure avant.",
         "Si ce n'est pas déjà fait, complétez votre candidature avant l'échange ; rien d'autre à préparer.",
       ],
@@ -118,7 +118,7 @@ const COPY = {
       deroule:
         "We get to know each other, explain simply how it works, and you ask anything you like. No commitment: you decide afterwards.",
       puces: [
-        "Your calendar invitation arrives separately, from Calendly. Same meeting — nothing for you to confirm.",
+        "Your calendar invitation arrives separately, from Calendly. Same meeting: nothing for you to confirm.",
         "We write to you the day before, then once more an hour ahead.",
         "If you have not already, complete your application before the call; nothing else to prepare.",
       ],

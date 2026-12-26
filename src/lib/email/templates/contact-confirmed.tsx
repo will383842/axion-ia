@@ -162,7 +162,7 @@ const COPY = {
     // Pré-en-tête (§3.5) : il PROLONGE l'objet au lieu de le répéter. L'objet dit
     // que le message est arrivé ; celui-ci rappelle que la référence de la demande
     // est dans le message. Aucun délai de réponse n'est promis (décision du 11/11/2026).
-    preview: "Message bien reçu — la référence de votre demande est dans le message.",
+    preview: "Message bien reçu : la référence de votre demande est dans le message.",
     cta: "Réserver un appel",
     // Lot L3b : un accusé automatique tombe parfois dans les indésirables.
     indesirables: "Si vous ne voyez pas notre réponse, vérifiez vos indésirables.",
@@ -174,7 +174,7 @@ const COPY = {
   },
   en: {
     title: "Message received",
-    preview: "Message received — your request reference is in the message.",
+    preview: "Message received: your request reference is in the message.",
     cta: "Book a call",
     indesirables: "If you do not see our reply, please check your spam folder.",
     pasVous:

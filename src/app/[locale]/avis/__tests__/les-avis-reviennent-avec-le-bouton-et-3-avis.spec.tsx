@@ -317,6 +317,6 @@ describe("pied des e-mails (getPublishedReviewStats)", () => {
   it("5 avis publiés → la ligne d'avis apparaît, sur les seuls avis publiés", async () => {
     poser(publies(5));
     const html = await rendre();
-    expect(html).toContain("★★★★★  5,0/5 — 5 avis clients");
+    expect(html).toContain("★★★★★  5,0/5 (5 avis clients)");
   });
 });

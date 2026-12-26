@@ -20,7 +20,7 @@ interface Payload {
 const COPY = {
   fr: {
     title: "Paiement reçu",
-    preview: (a: string) => `${a} encaissés. Ce message vaut reçu — à conserver.`,
+    preview: (a: string) => `${a} encaissés. Ce message vaut reçu : à conserver.`,
     body: (n: string, a: string, d: string) =>
       `Nous avons bien reçu votre paiement de ${a} pour la facture ${n} le ${d}. Merci.`,
     nextDeposit:
@@ -32,7 +32,7 @@ const COPY = {
   },
   en: {
     title: "Payment received",
-    preview: (a: string) => `${a} received. This message is your receipt — keep it.`,
+    preview: (a: string) => `${a} received. This message is your receipt: keep it.`,
     body: (n: string, a: string, d: string) =>
       `We received your payment of ${a} for invoice ${n} on ${d}. Thank you.`,
     nextDeposit:
@@ -46,7 +46,7 @@ const COPY = {
 
 export const paymentReceiptSubject = (locale: Locale, p: Record<string, unknown>): string => {
   const n = (p as unknown as Payload).invoiceNumber;
-  return locale === "fr" ? `Paiement reçu — ${n}` : `Payment received — ${n}`;
+  return locale === "fr" ? `Paiement reçu : ${n}` : `Payment received: ${n}`;
 };
 
 export function PaymentReceiptEmail({

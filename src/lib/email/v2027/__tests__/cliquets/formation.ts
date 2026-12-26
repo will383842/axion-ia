@@ -9,8 +9,7 @@ import type { CliquetFamille } from "./index";
 export const CLIQUET_FORMATION: CliquetFamille = {
   dettes: {
     poids: [],
-    // deux liens collés dans le corps du gabarit : le texte brut les soude
-    texteBrutInfidele: ["documents-nouvelle-version"],
+    texteBrutInfidele: [],
     texteBrutCommenceParLeLogo: [],
     // image du corps du gabarit en plus du logo
     images: ["documents-nouvelle-version"],

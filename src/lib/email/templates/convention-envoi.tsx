@@ -86,9 +86,9 @@ export const conventionEnvoiSubject = (
     // consommait 35 des 45 caractères et ne laissait que « IA… » de
     // l'intitulé — objet dans la borne, et incapable de distinguer deux
     // formations. Le mot « formation » est de toute façon dans l'intitulé.
-    return objetCompose("Convention à signer —", titre);
+    return objetCompose("Convention à signer :", titre);
   }
-  return objetCompose("Agreement to sign —", titre);
+  return objetCompose("Agreement to sign:", titre);
 };
 
 export function ConventionEnvoiEmail({

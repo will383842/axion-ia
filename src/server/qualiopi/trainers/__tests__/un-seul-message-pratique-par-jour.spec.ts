@@ -100,7 +100,7 @@ describe("🔴 le rappel dit le délai RÉEL, il ne dit plus « demain » en dur
     expect(RAPPEL).not.toContain("C'est demain");
     expect(RAPPEL).not.toContain("À demain");
     expect(RAPPEL).not.toContain("démarre demain");
-    expect(RAPPEL).not.toContain("Tomorrow —");
+    expect(RAPPEL).not.toMatch(/Tomorrow ?[:—]/);
   });
 
   it("l'objet et le titre sortent du MÊME appel de délai", () => {

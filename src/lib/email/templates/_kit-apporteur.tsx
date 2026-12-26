@@ -34,16 +34,16 @@ const COPY = {
   fr: {
     intro: "Pour découvrir le réseau et ce que vous pourrez recommander :",
     document: "Le document de présentation",
-    documentDetail: " — statut, commissions, fonctionnement (13 pages)",
+    documentDetail: " : statut, commissions, fonctionnement (13 pages)",
     catalogue: "Nos formations et prestations",
-    catalogueDetail: " — formations, audit IA, implémentation",
+    catalogueDetail: " : formations, audit IA, implémentation",
   },
   en: {
     intro: "To discover the network and what you will be able to recommend:",
     document: "The presentation document",
-    documentDetail: " — status, commissions, how it works (13 pages, in French)",
+    documentDetail: ": status, commissions, how it works (13 pages, in French)",
     catalogue: "Our training and services",
-    catalogueDetail: " — training, AI audit, implementation",
+    catalogueDetail: ": training, AI audit, implementation",
   },
 } as const;
 
