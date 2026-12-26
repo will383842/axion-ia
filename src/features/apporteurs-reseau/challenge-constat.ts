@@ -35,13 +35,19 @@ import {
 import { PrixMinimumNonRegle, prixMinimumJourneeCents } from "./challenge-reglages-defaut";
 import { sousVerrouPrime } from "./challenge-verrou";
 import { challengesPaliersActifs } from "./interrupteur-challenges-paliers";
-import { lirePaliers, palierDu, rattraperPaliers, type Palier } from "./challenge-paliers";
+import {
+  lirePaliers,
+  palierAtteint,
+  palierDu,
+  rattraperPaliers,
+  type Palier,
+} from "./challenge-paliers";
 import { memeSiren } from "@/server/equipe/demandes/recoupement-apporteur";
 
 import { compteDansLaCommande, netDeLaCommande, PREFIXE_PALIER_COMPLEMENT } from "./commandes";
 import { idsDossiersEssai } from "./dossiers-essai-lecture";
 import { horsGesteCommercial } from "./geste-commercial";
-import { ACTIVITE_PRIME_CHALLENGE } from "./prime-challenge";
+import { ACTIVITE_PRIME_CHALLENGE, dejaEngageCents } from "./prime-challenge";
 import { lirePaiementsIntegrauxParFacture } from "./paiement-integral";
 import { PREFIXE_PALIER_REPRISE } from "./resiliation";
 import { analyserLignesJourneeIa, estLigneJourneeIa } from "./regles";
@@ -485,6 +491,73 @@ async function passerAReprendre(id: string, maintenant: Date): Promise<{ gelee: 
   return { gelee: fait.gelee };
 }
 
+/** Motif d'un complément remplacé ou retiré par le constat : lui seul peut être rouvert. */
+const MOTIF_COMPLEMENT_RETIRE = MOTIF_REFUS_RECOMPTE;
+
+/**
+ * Le complément à valider d'une prime VALIDÉE quand un palier plus haut est atteint : un seul à la
+ * fois, égal au total du palier moins le déjà engagé. Sous le verrou de la prime. Rien n'est versé
+ * ici. Rend le versement nouvellement à valider, sinon `null`.
+ */
+async function ajusterComplement(
+  primeId: string,
+  du: Palier | null,
+  maintenant: Date,
+): Promise<string | null> {
+  return sousVerrouPrime(primeId, async (tx) => {
+    const prime = await tx.challengePrime.findUnique({ where: { id: primeId } });
+    if (!prime || prime.statut !== "validee" || !prime.commissionId) return null;
+    const commission = await tx.commissionApporteur.findUnique({
+      where: { id: prime.commissionId },
+    });
+    if (!commission || ["annulee", "retenue", "reprise"].includes(commission.statut)) return null;
+    const reste = du ? du.montantHtCents - (await dejaEngageCents(tx, prime)) : 0;
+    const marche = du && reste > 0 ? du.marche : null;
+    // Tout autre complément en attente est retiré : deux à la fois paieraient deux fois.
+    await tx.challengePrimeVersement.updateMany({
+      where: {
+        primeId,
+        statut: "a_valider",
+        ...(marche === null ? {} : { palierRang: { not: marche } }),
+      },
+      data: { statut: "refusee", motif: MOTIF_COMPLEMENT_RETIRE, decideeAt: maintenant },
+    });
+    if (marche === null) return null;
+    const existant = (
+      await tx.challengePrimeVersement.findMany({ where: { primeId, palierRang: marche } })
+    )[0];
+    if (!existant) {
+      const cree = await tx.challengePrimeVersement.create({
+        data: { primeId, palierRang: marche, montantHtCents: reste, statut: "a_valider" },
+      });
+      return cree.id;
+    }
+    if (existant.statut === "a_valider") {
+      await tx.challengePrimeVersement.updateMany({
+        where: { id: existant.id, statut: "a_valider" },
+        data: { montantHtCents: reste },
+      });
+      return null;
+    }
+    // Refus posé par le constat seul (aucune personne) : rouvert.
+    const rouvert = await tx.challengePrimeVersement.updateMany({
+      where: {
+        id: existant.id,
+        statut: "refusee",
+        motif: MOTIF_COMPLEMENT_RETIRE,
+        decideePar: null,
+      },
+      data: {
+        statut: "a_valider",
+        motif: null,
+        decideeAt: null,
+        montantHtCents: reste,
+      },
+    });
+    return rouvert.count === 1 ? existant.id : null;
+  });
+}
+
 /** Le recompte d'un apporteur, lu au moment du clic de validation (lot J). */
 export interface RecomptePrime {
   nbJournees: number;
@@ -844,7 +917,27 @@ export async function constaterChallengesAvecEtat(
         if (auDessus) {
           // Une prime validée et due ne garde pas un gel automatique (compte remonté pendant un
           // passage en retard) : lui seul est levé.
-          if (p.statut === "validee") await leverGelPrime(p, maintenant);
+          if (p.statut === "validee") {
+            await leverGelPrime(p, maintenant);
+            if (paliers && !illisible && c.paiementJusquAu) {
+              const versement = await ajusterComplement(
+                p.id,
+                palierAtteint(paliers, r!.nbJournees),
+                maintenant,
+              );
+              if (versement)
+                await alerteInterne({
+                  jobId: `challenge-complement-${versement}-${maintenant.getTime()}`,
+                  code: "challenge_complement_a_valider",
+                  titre: "Prime de challenge : un complément à valider",
+                  message:
+                    "Un niveau plus haut est atteint après la validation : un complément (la différence, pas une somme) attend votre validation.",
+                  cibleType: "challenge_prime",
+                  cibleId: p.id,
+                  maintenant,
+                });
+            }
+          }
           continue;
         }
         // Le dirigeant a gardé cette prime : le constat ne la repasse plus à reprendre.

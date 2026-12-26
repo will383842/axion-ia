@@ -2916,7 +2916,7 @@ export const EXCEPTIONS_EFFACEMENT_DOSSIER: ReadonlyArray<{
     // M-CH1 (2026-12-26) : table créée par migration seule ; le traitement réel vient avec son écrivain.
     modele: "ChallengePrimeVersement",
     motif:
-      "table sans écrivain : versement d'une prime de challenge, pièce d'argent à conserver (art. L.123-22 du code de commerce).",
+      "versement d'une prime de challenge : pièce d'argent à conserver (art. L.123-22 du code de commerce) ; la ligne ne porte ni nom ni coordonnée.",
   },
   {
     modele: "VenteOrigine",
@@ -3851,6 +3851,25 @@ export async function eraseReseauApporteurForEmail(
   } catch (err) {
     // Table pas encore migrée (fenêtre app/worker) : rien à mettre à l'écart.
     if ((err as { code?: unknown } | null)?.code !== "P2021") throw err;
+  }
+  // Compléments encore à valider : mis à l'écart de même (versés ou engagés : pièces d'argent, gardés).
+  try {
+    const primes = await prisma.challengePrime.findMany({
+      where: { apporteurId: a.id },
+      select: { id: true },
+    });
+    if (primes.length > 0)
+      await prisma.challengePrimeVersement.updateMany({
+        where: {
+          primeId: { in: primes.map((p) => p.id) },
+          statut: "a_valider",
+          commissionId: null,
+        },
+        data: { statut: "refusee", motif: "effacement RGPD", decideeAt: new Date() },
+      });
+  } catch (err) {
+    const code = (err as { code?: unknown } | null)?.code;
+    if (code !== "P2021" && code !== "P2022") throw err;
   }
   // Opposition « réseau » (`apporteur_reseau_opposition`) : GARDÉE, dossier conservé ou non. Motif : c'est la
   // preuve que la personne a refusé l'animation du réseau, et la ligne ne porte ni nom ni adresse (identifiant,

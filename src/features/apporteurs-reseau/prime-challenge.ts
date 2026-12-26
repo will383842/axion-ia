@@ -8,6 +8,8 @@
  * une facture, un avoir, une présentation ou une part de parrainage doit donc l'ignorer.
  */
 
+import type { Prisma } from "../../../prisma/generated/client";
+
 import { prisma } from "@/lib/prisma";
 
 export const ACTIVITE_PRIME_CHALLENGE = "prime_challenge";
@@ -60,4 +62,27 @@ export async function titresDesPrimes(
     select: { id: true, titre: true },
   });
   return new Map(lus.map((c) => [c.id, c.titre]));
+}
+
+/** Versements qui engagent de l'argent (un versement refusé ou repris ne compte plus). */
+export const STATUTS_VERSEMENT_ENGAGE = ["validee", "a_reprendre"] as const;
+
+/**
+ * Ce qui est déjà engagé sur une prime, en centimes HT : sa commission, plus les compléments. On
+ * verse toujours la différence avec le total du palier, jamais la somme des paliers.
+ */
+export async function dejaEngageCents(
+  db: Pick<Prisma.TransactionClient, "commissionApporteur" | "challengePrimeVersement">,
+  prime: { id: string; commissionId: string | null },
+): Promise<number> {
+  const commission = prime.commissionId
+    ? await db.commissionApporteur.findUnique({ where: { id: prime.commissionId } })
+    : null;
+  const complements = await db.challengePrimeVersement.findMany({
+    where: { primeId: prime.id, statut: { in: [...STATUTS_VERSEMENT_ENGAGE] } },
+    select: { montantHtCents: true, commissionId: true },
+  });
+  return complements
+    .filter((v) => v.commissionId !== prime.commissionId)
+    .reduce((n, v) => n + v.montantHtCents, commission?.montantCents ?? 0);
 }
