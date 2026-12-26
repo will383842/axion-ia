@@ -140,6 +140,13 @@ export interface ExportReseauApporteur {
         readonly le: Date;
       }>;
     }>;
+    /** Versements de ses primes à plusieurs niveaux (niveau, montant HT, statut, date). */
+    readonly versementsChallenge?: ReadonlyArray<{
+      readonly palierRang: number;
+      readonly montantHtCents: number;
+      readonly statut: string;
+      readonly creeLe: Date;
+    }>;
     /** Son opposition à l'animation du réseau, reçue du CRM. Gardée comme preuve à l'effacement. */
     readonly oppositionReseau?: { readonly opposeeLe: Date; readonly source: string } | null;
     /** Annonces de challenge qui le concernent (une ligne = il a été traité pour ce challenge : issue et date). */
@@ -384,6 +391,25 @@ const SELECTION_FICHE = {
 
 const MASQUE_CLIENT = "[masqué]";
 const MASQUE_PERSONNE_JOINTE = "[masquée]";
+
+/** Les versements de ses primes (niveaux). Table pas encore migrée : liste vide. */
+async function lireVersementsDeChallenge(apporteurId: string) {
+  try {
+    const primes = await prisma.challengePrime.findMany({
+      where: { apporteurId },
+      select: { id: true },
+    });
+    if (primes.length === 0) return [];
+    return await prisma.challengePrimeVersement.findMany({
+      where: { primeId: { in: primes.map((p) => p.id) } },
+      orderBy: { creeAt: "asc" },
+      select: { palierRang: true, montantHtCents: true, statut: true, creeAt: true },
+    });
+  } catch (e) {
+    if (estTableOuColonneAbsente(e)) return [];
+    throw e;
+  }
+}
 
 /**
  * Ses primes de challenge. Table pas encore migrée (fenêtre app/worker) : liste vide ; colonnes des
@@ -675,6 +701,7 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
   // Primes de challenge (lot I, #2464) : table pas encore migrée (fenêtre app/worker) : liste vide.
   const primes = a ? await lirePrimesDeChallenge(a.id) : [];
   const originesVentes = a ? await lireOriginesVentes(a.id) : [];
+  const versements = a ? await lireVersementsDeChallenge(a.id) : [];
   // Pages des collaborateurs (M1a) : tables pas encore migrées (fenêtre app/worker) : `null`.
   const brouillon = a
     ? await Promise.resolve(
@@ -852,6 +879,16 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
               }
             : null,
           ...(originesVentes.length > 0 ? { originesVentes } : {}),
+          ...(versements.length
+            ? {
+                versementsChallenge: versements.map((v) => ({
+                  palierRang: v.palierRang,
+                  montantHtCents: v.montantHtCents,
+                  statut: v.statut,
+                  creeLe: v.creeAt,
+                })),
+              }
+            : {}),
           annoncesChallenge: annonces.map((x) => ({ issue: x.issue, creeLe: x.creeAt })),
           primesChallenge: primes.map((p) => ({
             statut: p.statut,

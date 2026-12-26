@@ -9,6 +9,8 @@ export interface Etat {
   paliers?: Array<Record<string, unknown>>;
   origines?: Array<Record<string, unknown>>;
   historique?: Array<Record<string, unknown>>;
+  versements?: Array<Record<string, unknown>>;
+  garanties?: Array<Record<string, unknown>>;
   clients?: Array<Record<string, unknown>>;
   alertes: string[];
   traces?: Array<Record<string, unknown>>;
@@ -122,7 +124,7 @@ const ok = (v: unknown, c: unknown): boolean => {
     const o = c as { in?: unknown[]; notIn?: unknown[]; not?: unknown };
     if (o.in) return o.in.includes(v);
     if (o.notIn) return !o.notIn.includes(v);
-    if ("not" in o) return v !== o.not;
+    if ("not" in o) return (v ?? null) !== o.not;
   }
   return (v ?? null) === (c ?? null);
 };
@@ -133,6 +135,18 @@ export function creerPrisma(e: Etat) {
   const un = (rows: Array<Record<string, unknown>>, id: unknown) => {
     const r = rows.find((x) => x["id"] === id);
     return r ? { ...r } : null;
+  };
+  // Le garde-fou de la base : les versements VALIDÉS ne dépassent jamais le montant de la prime. En
+  // attente, un versement n'engage rien.
+  const totalPermis = (v: Record<string, unknown>) => {
+    if (v["statut"] !== "validee") return;
+    const plafond = e.primes.find((p) => p["id"] === v["primeId"])?.["montantHtCents"];
+    const autres = (e.versements ?? [])
+      .filter((x) => x["primeId"] === v["primeId"] && x["id"] !== v["id"])
+      .filter((x) => ["validee", "a_reprendre"].includes(x["statut"] as string))
+      .reduce((n, x) => n + (x["montantHtCents"] as number), 0);
+    if (typeof plafond !== "number" || autres + (v["montantHtCents"] as number) > plafond)
+      throw new Error("le total versé dépasse le montant de la prime");
   };
   // Le verrou consultatif : les transactions passent l'une derrière l'autre.
   let file: Promise<unknown> = Promise.resolve();
@@ -147,6 +161,8 @@ export function creerPrisma(e: Etat) {
       findMany: async (a: { where?: Record<string, unknown> }) => filtre(e.clients ?? [], a.where),
     },
     apporteurReseau: {
+      findUnique: async (a: { where: { id: string } }) =>
+        e.apporteurs?.find((d) => d["id"] === a.where.id) ?? null,
       findMany: async (a: { where: { id: { in: string[] } } }) =>
         a.where.id.in.map(
           (id) =>
@@ -166,6 +182,23 @@ export function creerPrisma(e: Etat) {
     commissionApporteur: {
       findUnique: async (a: { where: { id: string } }) => un(e.commissions, a.where.id),
       findMany: async (a: { where?: Record<string, unknown> }) => filtre(e.commissions, a.where),
+      findFirst: async (a: { where: Record<string, unknown> }) =>
+        filtre(e.commissions, a.where)[0] ?? null,
+      create: async (a: { data: Record<string, unknown> }) => {
+        // Unicité réelle : (factureId, apporteurId, parrainage).
+        if (
+          e.commissions.some(
+            (c) =>
+              c["factureId"] === a.data["factureId"] &&
+              c["apporteurId"] === a.data["apporteurId"] &&
+              !!c["parrainage"] === !!a.data["parrainage"],
+          )
+        )
+          throw Object.assign(new Error("unique"), { code: "P2002" });
+        const l = { id: `com${e.commissions.length + 1}`, litigeDepuis: null, ...a.data };
+        e.commissions.push(l);
+        return { id: l.id };
+      },
       updateMany: async (a: { where: Record<string, unknown>; data: Record<string, unknown> }) => {
         const l = filtre(e.commissions, a.where);
         for (const r of l) Object.assign(r, a.data);
@@ -185,14 +218,18 @@ export function creerPrisma(e: Etat) {
       }) => {
         const { OR, ...reste } = a.where;
         if (!OR) return filtre(e.factures, reste as Record<string, unknown>);
-        return e.factures.filter((f) =>
-          OR.some((c) => Object.entries(c).some(([k, v]) => v.in.includes(f[k] as string))),
+        return filtre(e.factures, reste as Record<string, unknown>).filter((f) =>
+          OR.some((c) => Object.entries(c).every(([k, v]) => ok(f[k], v))),
         );
       },
     },
     devis: {
       findUnique: async (a: { where: { id: string } }) => un(e.devis, a.where.id),
       findMany: async (a: { where?: Record<string, unknown> }) => filtre(e.devis, a.where),
+    },
+    garantieJourneeIa: {
+      findMany: async (a: { where?: Record<string, unknown> }) =>
+        filtre(e.garanties ?? [], a.where),
     },
     challengeHistorique: {
       findMany: async (a: { where?: Record<string, unknown> }) =>
@@ -243,6 +280,37 @@ export function creerPrisma(e: Etat) {
           count += 1;
         }
         return { count };
+      },
+    },
+    challengePrimeVersement: {
+      findMany: async (a: { where?: Record<string, unknown> }) =>
+        filtre(e.versements ?? [], a.where).map((r) => ({ ...r })),
+      create: async (a: { data: Record<string, unknown> }) => {
+        const l = (e.versements ??= []);
+        if (
+          l.some(
+            (v) => v["primeId"] === a.data["primeId"] && v["palierRang"] === a.data["palierRang"],
+          )
+        )
+          throw Object.assign(new Error("unique"), { code: "P2002" });
+        const v = {
+          id: `v${l.length + 1}`,
+          commissionId: null,
+          decideePar: null,
+          motif: null,
+          ...a.data,
+        };
+        totalPermis(v);
+        l.push(v);
+        return { ...v };
+      },
+      updateMany: async (a: { where: Record<string, unknown>; data: Record<string, unknown> }) => {
+        const l = filtre(e.versements ?? [], a.where);
+        for (const r of l) {
+          totalPermis({ ...r, ...a.data });
+          Object.assign(r, a.data);
+        }
+        return { count: l.length };
       },
     },
     challengePrime: {
