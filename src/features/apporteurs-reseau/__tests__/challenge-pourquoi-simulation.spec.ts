@@ -466,6 +466,10 @@ describe("ventes écartées : ce qu'on montre et ce qu'on tait", () => {
       ok: false,
       code: "presentation",
     });
+    expect(await simulerChallenge(idChallenge(), APRES)).toEqual({
+      ok: false,
+      code: "presentation",
+    });
   });
 });
 
