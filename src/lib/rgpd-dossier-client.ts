@@ -322,6 +322,11 @@ export const EXCLUSIONS_EXPORT_DOSSIER: ReadonlyArray<{
     motif:
       "décision à la main sur une Journée d'un challenge : table créée avant sa mise en service, rien n'y est écrit.",
   },
+  {
+    modele: "PresentationComplement",
+    motif:
+      "complément proposé sur une entreprise : table créée avant sa mise en service, rien n'y est écrit.",
+  },
 ];
 
 /**
@@ -347,6 +352,8 @@ const MODELES_CHALLENGES_HORS_NOTICE: ReadonlyArray<string> = [
   "PresentationContact",
   "ChallengeRemiseLot",
   "ChallengeDecisionJournee",
+  // « Compléter » : à retirer avec son export (lot 10-C2).
+  "PresentationComplement",
 ];
 
 /** Le texte de la notice, pour `notice.excludedTables` de l'export. */

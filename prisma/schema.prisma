@@ -22031,3 +22031,35 @@ model CrmReseauDementi {
 
   @@map("crm_reseau_dementi")
 }
+
+/// « Compléter » une entreprise : un champ proposé par un apporteur sur sa présentation, à valider en console
+/// avant tout envoi au CRM Pro. Aucune personne : liste fermée de types (CHECK). `valeur` chiffrée (`encryptPii`),
+/// NULL = effacée. Sans clé étrangère (fenêtre app/worker). Aucun code ne la lit ni ne l'écrit pour l'instant.
+/// En SQL brut (migration) : les CHECK et l'index unique partiel `(presentation_id, type) WHERE statut = 'propose'`.
+/// rgpd: dossier-client
+model PresentationComplement {
+  id             String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  presentationId String    @map("presentation_id") @db.Uuid
+  apporteurId    String    @map("apporteur_id") @db.Uuid
+  /// telephone | adresse | code_postal | ville | page_linkedin
+  type           String    @db.VarChar(20)
+  valeur         String?   @db.Text
+  /// propose | valide | refuse (texte, pas d'énumération : fenêtre app/worker).
+  statut         String    @default("propose") @db.VarChar(12)
+  proposeLe      DateTime  @default(now()) @map("propose_le") @db.Timestamptz(3)
+  decideLe       DateTime? @map("decide_le") @db.Timestamptz(3)
+  decideParId    String?   @map("decide_par_id") @db.Text
+  emisLe         DateTime? @map("emis_le") @db.Timestamptz(3)
+  acquitteLe     DateTime? @map("acquitte_le") @db.Timestamptz(3)
+  refuseLe       DateTime? @map("refuse_le") @db.Timestamptz(3)
+  dernierEssaiLe DateTime? @map("dernier_essai_le") @db.Timestamptz(3)
+  resultat       String?   @db.VarChar(64)
+  dernierCode    String?   @map("dernier_code") @db.VarChar(32)
+  essais         Int       @default(0)
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@index([presentationId])
+  @@index([statut, proposeLe])
+  @@map("presentation_complements")
+}
