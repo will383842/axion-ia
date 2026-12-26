@@ -24,6 +24,7 @@ import {
 import { maPageV2Active } from "@/features/apporteurs-reseau/interrupteur-ma-page-v2";
 import {
   pageProvisoireEnLigne,
+  slugPageProvisoireEnLigne,
   surLeSiteProposable,
 } from "@/features/apporteurs-reseau/page-provisoire-espace";
 import { signalerErreurReseau } from "@/features/apporteurs-reseau/signaler";
@@ -160,6 +161,7 @@ export async function VueAccueilV10({
     annonceChallenge,
     surLeSite,
     provisoireEnLigne,
+    slugProvisoire,
   ] = await Promise.all([
     vigilanceDemandeeA(dossier.id),
     lireResiliationEnCours(dossier.id),
@@ -188,6 +190,8 @@ export async function VueAccueilV10({
     // « Votre page sur le site » et « Retirer ma page » : seulement pour la personne elle-même.
     enConsole ? Promise.resolve(false) : surLeSiteProposable(dossier.id),
     enConsole ? Promise.resolve(false) : pageProvisoireEnLigne(dossier.id),
+    // « Votre page est en ligne » : seulement si l'adresse répond vraiment au public.
+    enConsole ? Promise.resolve(null) : slugPageProvisoireEnLigne(dossier.id),
   ]);
 
   // « À faire maintenant » : MÊMES lignes, même ordre et même lecture que l'ancien accueil ; trois au plus.
@@ -344,7 +348,7 @@ export async function VueAccueilV10({
           <EtatPageWeb
             etat={page.etat}
             href={lienDocument(contexte, "/ma-page")}
-            provisoireEnLigne={provisoireEnLigne}
+            provisoireEnLigne={slugProvisoire !== null}
           />
         ) : null}
         {provisoireEnLigne && !enConsole ? <RetirerMaPage base={base} /> : null}

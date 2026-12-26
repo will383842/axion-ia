@@ -16,6 +16,7 @@ const h = vi.hoisted(() => ({
   annonce: null as Record<string, unknown> | null,
   surLeSite: false,
   provisoire: false,
+  adresseMuette: false,
   etatPage: null as string | null,
   eligible: true,
   pageIllisible: false,
@@ -56,6 +57,9 @@ vi.mock("@/features/apporteurs-reseau/page-equipe-lecture", () => ({
 vi.mock("@/features/apporteurs-reseau/page-provisoire-espace", () => ({
   surLeSiteProposable: vi.fn(async (id: string) => h.surLeSite && id === h.dossier["id"]),
   pageProvisoireEnLigne: vi.fn(async (id: string) => h.provisoire && id === h.dossier["id"]),
+  slugPageProvisoireEnLigne: vi.fn(async (id: string) =>
+    h.provisoire && !h.adresseMuette && id === h.dossier["id"] ? "camille" : null,
+  ),
 }));
 vi.mock("@/features/apporteurs-reseau/interrupteur-ma-page-v2", () => ({
   maPageV2Active: vi.fn(async () => false),
@@ -254,6 +258,7 @@ beforeEach(() => {
   h.annonce = null;
   h.surLeSite = false;
   h.provisoire = false;
+  h.adresseMuette = false;
   h.etatPage = null;
   h.eligible = true;
   h.pageIllisible = false;
@@ -811,6 +816,15 @@ describe("Accueil V10 : page web, retrait, annonces et états exacts (lot 2-C)",
     expect(t).toContain("Une première page à votre prénom est en ligne.");
     expect(t).toContain(suite);
     expect(t).not.toMatch(/attend une photo|pas encore prête|avant de la publier/);
+  });
+
+  it("adresse muette : retrait proposé, jamais « est en ligne »", async () => {
+    h.provisoire = true;
+    h.adresseMuette = true;
+    h.etatPage = "aucune";
+    const html = principal(await rendre());
+    expect(texte(html)).not.toContain("Une première page à votre prénom est en ligne.");
+    expect(html).toContain(`href="${BASE}/ma-page/retirer"`);
   });
 
   // V-38 : le lien que portent les e-mails de déclaration (`urlDossier`) arrive sur le nouvel accueil.

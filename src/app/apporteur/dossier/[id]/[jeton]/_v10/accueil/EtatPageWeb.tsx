@@ -59,7 +59,11 @@ export function EtatPageWeb({
             })}
           </ol>
         )}
-        <p className={`${courante === null ? "" : "mt-4"}text-[18px] leading-relaxed`}>
+        <p
+          className={
+            courante === null ? "text-[18px] leading-relaxed" : "mt-4 text-[18px] leading-relaxed"
+          }
+        >
           {phraseDePage(etat, provisoireEnLigne)}
         </p>
         {texteLien === null ? null : (

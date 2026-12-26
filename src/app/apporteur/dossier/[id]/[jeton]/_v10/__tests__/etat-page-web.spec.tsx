@@ -49,6 +49,12 @@ describe("état de ma page web : rendu", () => {
     expect(h).toContain('data-etat-page-web="a_valider"');
   });
 
+  it("la phrase sous les étapes garde sa marge et sa taille", () => {
+    expect(rendre("en_relecture", "/x/ma-page")).toContain(
+      'class="mt-4 text-[18px] leading-relaxed"',
+    );
+  });
+
   it("en relecture : un lien « Voir ma demande » vers « Ma page web »", () => {
     const h = rendre("en_relecture", "/x/ma-page");
     expect(h).toContain('href="/x/ma-page"');
