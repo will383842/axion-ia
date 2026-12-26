@@ -83,8 +83,8 @@ cette chaîne, la portée `maj-textes-lots` de `image-bank-seed.yml` lit aussi
 `private/image-bank/anciennes-fiches.json` (images cachées exclues), que l'image Docker embarque :
 **mettre en ligne avant de lancer**, sinon le passage est refusé.
 
-Les 14 fiches du fondateur y sont aussi. Leurs textes viennent de `williams/fiches.json` (7 scènes) et
-de `williams/portraits.json` (7 portraits). Les textes en base des portraits n'ont jamais été dans le
+Les 13 fiches du fondateur y sont aussi. Leurs textes viennent de `williams/fiches.json` (7 scènes) et
+de `williams/portraits.json` (6 portraits). Les textes en base des portraits n'ont jamais été dans le
 dépôt : la portée les saute et les liste « retouchés à la main ».
 
 Après tout changement de texte :

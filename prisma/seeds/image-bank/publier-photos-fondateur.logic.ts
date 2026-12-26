@@ -20,7 +20,7 @@ function dossierDuModule(): string {
 const ICI = dossierDuModule();
 export const CHEMIN_MANIFESTE = join(ICI, "manifeste-photos-fondateur.json");
 
-export const NUMEROS_ATTENDUS = [4, 8, 10, 11, 12, 13, 14] as const;
+export const NUMEROS_ATTENDUS = [8, 10, 11, 12, 13, 14] as const;
 export const LICENCE_ATTENDUE = "all-rights-reserved";
 export const ALT_MIN = 30;
 export const ALT_MAX = 125;
