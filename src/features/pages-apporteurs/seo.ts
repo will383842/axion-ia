@@ -2,6 +2,7 @@
 import type { Metadata } from "next";
 
 import { buildProductMetadata } from "@/lib/seo";
+import { buildBreadcrumbNode } from "@/lib/seo/breadcrumb-node";
 import { SITE_URL } from "@/lib/site-url";
 
 import { cheminPage } from "./liens";
@@ -48,13 +49,9 @@ export function donneesStructurees(
   const noeuds: Array<Record<string, unknown>> = [
     {
       "@context": "https://schema.org",
-      "@type": "BreadcrumbList",
-      itemListElement: filAriane(page).map((n, i) => ({
-        "@type": "ListItem",
-        position: i + 1,
-        name: n.nom,
-        item: `${SITE_URL}${n.href}`,
-      })),
+      ...buildBreadcrumbNode(
+        filAriane(page).map((n) => ({ name: n.nom, url: `${SITE_URL}${n.href}` })),
+      ),
     },
     {
       "@context": "https://schema.org",
