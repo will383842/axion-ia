@@ -87,7 +87,9 @@ const MESSAGES_ERREUR: Readonly<Record<string, string>> = {
   rapport_non_date:
     "La remise du rapport d'une Journée comptée n'est pas datée : à vérifier avant de valider.",
   attente_rapport:
-    "Trop tôt : la prime se valide 30 jours après la remise du rapport de chaque Journée comptée.",
+    "Trop tôt : la prime attend le nombre de jours écrit au règlement, après la remise du rapport de chaque Journée comptée.",
+  demande_en_cours:
+    "Un client a demandé un remboursement et attend la réponse : la prime attend aussi.",
   lien_client:
     "Une entreprise cliente partage une adresse ou un domaine d'e-mail avec l'apporteur : à vérifier avant de valider.",
   technique: "Validation impossible. Réessayez.",

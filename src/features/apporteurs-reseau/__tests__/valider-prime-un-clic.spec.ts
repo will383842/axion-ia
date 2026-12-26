@@ -236,6 +236,20 @@ describe("validerPrime : un clic, une commission", () => {
     );
   });
 
+  it("le contrôle avant validation reçoit le règlement, l'apporteur et le jour", async () => {
+    const { controlerComptage } = await import("../challenge-controle-comptage");
+    vi.mocked(controlerComptage).mockClear();
+    await validerPrime(PRIME);
+    expect(controlerComptage).toHaveBeenCalledWith(
+      expect.objectContaining({
+        reglement: REGLEMENT_ESSAI,
+        apporteurId: APP,
+        preuves: h.recompte.preuves,
+        aujourdhui: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
+      }),
+    );
+  });
+
   it("prix minimum non réglé : refus `prix_minimum`, rien n'est écrit", async () => {
     const { recompterPrime } = await import("../challenge-constat");
     const { PrixMinimumNonRegle } = await import("../challenge-reglages-defaut");
