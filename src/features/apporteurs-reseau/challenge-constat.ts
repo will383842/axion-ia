@@ -27,10 +27,13 @@ import {
   lendemainDe,
   lireConditionDePrix,
   MOTIF_REFUS_RECOMPTE,
+  produitsQuiComptent,
+  type ProduitQuiCompte,
   PREFIXE_MOTIF_PRIME_A_REPRENDRE,
   estPrimeRetablie,
   PREFIXE_MOTIF_REPRISE_ABANDONNEE,
   reglementExclutLAutoAchat,
+  reglementExclutVentesAxion,
   seuilAtteint,
 } from "./challenge-regles";
 import { PrixMinimumNonRegle, prixMinimumJourneeCents } from "./challenge-reglages-defaut";
@@ -50,6 +53,7 @@ import { memeSiren } from "@/server/equipe/demandes/recoupement-apporteur";
 import { compteDansLaCommande, netDeLaCommande, PREFIXE_PALIER_COMPLEMENT } from "./commandes";
 import { idsDossiersEssai } from "./dossiers-essai-lecture";
 import { horsGesteCommercial } from "./geste-commercial";
+import { marquerVentesAxion } from "./origine-vente";
 import {
   ACTIVITE_PRIME_CHALLENGE,
   commissionsDeLaPrime,
@@ -64,7 +68,7 @@ import {
 } from "./prime-challenge";
 import { lirePaiementsIntegrauxParFacture } from "./paiement-integral";
 import { PREFIXE_PALIER_REPRISE } from "./resiliation";
-import { analyserLignesJourneeIa, estLigneJourneeIa } from "./regles";
+import { analyserLignesJourneeIa, estLigneJourneeIa, PALIER_CONFERENCE } from "./regles";
 import { tableAbsente } from "./reservation-presentation";
 import { signalerErreurReseau } from "./signaler";
 
@@ -79,6 +83,8 @@ export interface PreuveJournee {
   journeesDevis?: number;
   /** La facture qui porte la commission (la dernière d'une commande en plusieurs factures). Absente des anciennes preuves. */
   factureCleId?: string;
+  /** Présent seulement pour une formation (lot 5-C2) : une commande = une unité. Absent : Journées IA. */
+  produit?: ProduitQuiCompte;
 }
 
 /** Une Journée IA facturée qui ne compte pas (case non cochée, ou facture sans devis). */
@@ -94,6 +100,8 @@ export interface JourneeLue extends PreuveJournee {
   netHtCents: number;
   /** La commande est au nom de l'entreprise de l'apporteur (même SIREN). */
   autoAchat?: boolean;
+  /** La vente porte l'origine « trouvée par Axion ». */
+  origineAxion?: boolean;
   /** Part des Journées dans le net ; `null` : un prix de ligne manque. */
   netJourneesCents?: number | null;
   /** La même part avant tout avoir. */
@@ -109,6 +117,10 @@ interface Periode {
   prixMinimumCents?: number | null;
   /** Vrai si le règlement écarte les Journées commandées par l'apporteur lui-même. */
   excluAutoAchat?: boolean;
+  /** Vrai si le règlement écarte les Journées trouvées par Axion. */
+  excluVentesAxion?: boolean;
+  /** Produits qui comptent (lot 5-C2) ; absent : les Journées IA seules. */
+  produits?: readonly ProduitQuiCompte[];
 }
 
 /** Pur : par apporteur, les Journées qui comptent, et le jour où le seuil est atteint. */
@@ -119,6 +131,8 @@ export function compterParApporteur(
   const minimum = c.prixMinimumCents ?? null;
   const retenues = lues
     .filter((l) => !(c.excluAutoAchat && l.autoAchat))
+    .filter((l) => (c.produits ?? ["journee-ia"]).includes(l.produit ?? "journee-ia"))
+    .filter((l) => !(c.excluVentesAxion && l.origineAxion))
     // Sans condition de prix : les Journées au prorata. Avec : toutes celles du devis, ou aucune.
     .map((l) =>
       minimum === null
@@ -154,6 +168,7 @@ export function compterParApporteur(
       payeeIntegralementLe: l.payeeIntegralementLe,
       ...(l.journeesDevis !== undefined ? { journeesDevis: l.journeesDevis } : {}),
       ...(l.factureCleId !== undefined ? { factureCleId: l.factureCleId } : {}),
+      ...(l.produit !== undefined ? { produit: l.produit } : {}),
     });
     out.set(l.apporteurId, cur);
   }
@@ -201,8 +216,51 @@ export function netDesJournees(lignes: unknown, netCents: number): number | null
   return total > 0 ? Math.floor((netCents * journees) / total) : null;
 }
 
-/** Lit les Journées IA des commissions (hors parrainage, hors annulée / reprise / retenue). */
-async function lireJournees(avecAutoAchat: boolean): Promise<{
+/**
+ * Les devis qui sont des formations : case « Journée IA » non cochée, aucune ligne de Journée (une
+ * Journée mal cochée n'est pas une formation), et une commission d'activité « formation ».
+ */
+function devisDeFormation(
+  commissions: ReadonlyArray<{ factureId: string; activite: string; palier: string | null }>,
+  devisDeLaFacture: ReadonlyMap<string, string | null>,
+  nonCochees: ReadonlyMap<string, unknown>,
+): Set<string> {
+  const out = new Set<string>();
+  for (const c of commissions) {
+    if (c.activite !== "formation" || c.palier === PALIER_CONFERENCE) continue;
+    const d = devisDeLaFacture.get(c.factureId);
+    if (d && nonCochees.has(d) && analyserLignesJourneeIa(nonCochees.get(d)).journees < 1)
+      out.add(d);
+  }
+  return out;
+}
+
+/**
+ * Une formation n'a pas de règle par défaut (« sans règle = Axion ») : elle ne compte qu'avec une
+ * origine « trouvée par l'apporteur » ÉCRITE. Les Journées passent sans changement.
+ */
+async function sansFormationsNonConfirmees(lues: JourneeLue[]): Promise<JourneeLue[]> {
+  const cle = (l: JourneeLue) => l.factureCleId ?? l.factureId;
+  const ids = lues.filter((l) => l.produit === "formation").map(cle);
+  if (ids.length === 0) return lues;
+  const lignes = await prisma.venteOrigine.findMany({
+    where: { factureId: { in: ids }, origine: "trouvee_par_apporteur" },
+    select: { factureId: true },
+  });
+  const confirmees = new Set(lignes.map((l) => l.factureId));
+  return lues.filter(
+    (l) => l.produit !== "formation" || (!l.origineAxion && confirmees.has(cle(l))),
+  );
+}
+
+/**
+ * Lit les Journées IA des commissions (hors parrainage, hors annulée / reprise / retenue), et les
+ * formations seulement sur demande (lot 5-C2).
+ */
+export async function lireJournees(
+  avecAutoAchat: boolean,
+  avecFormations = false,
+): Promise<{
   lues: JourneeLue[];
   nonReconnues: JourneeNonReconnue[];
 }> {
@@ -212,7 +270,13 @@ async function lireJournees(avecAutoAchat: boolean): Promise<{
       activite: { not: ACTIVITE_PRIME_CHALLENGE },
       statut: { notIn: ["annulee", "reprise", "retenue"] },
     },
-    select: { apporteurId: true, factureId: true, palier: true, factureHtCents: true },
+    select: {
+      apporteurId: true,
+      factureId: true,
+      palier: true,
+      factureHtCents: true,
+      activite: true,
+    },
   });
   // Les compléments et les reprises n'ont aucune facture derrière (leur `factureId` est un identifiant
   // aléatoire) : ils ne portent aucune Journée et ne doivent pas faire échouer la lecture des paiements.
@@ -238,10 +302,13 @@ async function lireJournees(avecAutoAchat: boolean): Promise<{
         });
   const lignesDuDevis = new Map(devis.filter((d) => d.journeeIa).map((d) => [d.id, d.lignes]));
   const lignesNonCochees = new Map(devis.filter((d) => !d.journeeIa).map((d) => [d.id, d.lignes]));
+  const formations = avecFormations
+    ? devisDeFormation(reelles, new Map(cle.map((f) => [f.id, f.devisId])), lignesNonCochees)
+    : new Set<string>();
   if (lignesDuDevis.size === 0 && lignesNonCochees.size === 0 && cle.every((f) => f.devisId))
     return { lues: [], nonReconnues: [] };
   const membres = await prisma.factureFormation.findMany({
-    where: { OR: [{ devisId: { in: [...lignesDuDevis.keys()] } }] },
+    where: { OR: [{ devisId: { in: [...lignesDuDevis.keys(), ...formations] } }] },
     select: {
       id: true,
       devisId: true,
@@ -309,7 +376,9 @@ async function lireJournees(avecAutoAchat: boolean): Promise<{
         });
       }
     }
-    if (!devisId || !lignesDuDevis.has(devisId)) continue;
+    if (!devisId) continue;
+    const formation = formations.has(devisId) && c.activite === "formation";
+    if (!formation && !lignesDuDevis.has(devisId)) continue;
     const dedoublon = `${c.apporteurId}:${devisId}`;
     if (vues.has(dedoublon)) continue;
     vues.add(dedoublon);
@@ -330,7 +399,9 @@ async function lireJournees(avecAutoAchat: boolean): Promise<{
       comptees.map((m) => ({ ...m, emiseAt: m.emiseAt, devisId })) as never,
       [...duDevis, ...avoirsLus] as never,
     );
-    const journeesDevis = analyserLignesJourneeIa(lignesDuDevis.get(devisId)).journees;
+    const journeesDevis = formation
+      ? 1
+      : analyserLignesJourneeIa(lignesDuDevis.get(devisId)).journees;
     if (journeesDevis < 1) continue;
     // Une commande à 0 au prorata reste lue : la condition de prix peut la compter.
     const journees = journeesAuProrata(journeesDevis, netCents, brutCents);
@@ -350,8 +421,11 @@ async function lireJournees(avecAutoAchat: boolean): Promise<{
       factureCleId: c.factureId,
       payeeIntegralementLe: paye ? jourParisDe(paye) : null,
       netHtCents: netCents,
-      netJourneesCents: netDesJournees(lignesDuDevis.get(devisId), netCents),
-      brutJourneesCents: netDesJournees(lignesDuDevis.get(devisId), brutCents),
+      netJourneesCents: formation ? netCents : netDesJournees(lignesDuDevis.get(devisId), netCents),
+      brutJourneesCents: formation
+        ? brutCents
+        : netDesJournees(lignesDuDevis.get(devisId), brutCents),
+      ...(formation ? { produit: "formation" as const } : {}),
     });
   }
   if (avecAutoAchat) {
@@ -738,6 +812,9 @@ export async function recompterPrime(
     reglement: string;
     statut?: string;
     archiveAt?: Date | null;
+    /** Lot 5-C2 : sans ces deux champs, le recompte ne compte que les Journées IA. */
+    produit?: string;
+    produitsEligibles?: unknown;
   },
   apporteurId: string,
   /** Prime rétablie par une personne : l'avoir d'une commande mixte est porté sur l'autre prestation. */
@@ -750,7 +827,19 @@ export async function recompterPrime(
     throw err;
   }
   const excluAutoAchat = reglementExclutLAutoAchat(challenge.reglement);
-  const { lues } = await lireJournees(excluAutoAchat);
+  const paliersActifs = challengesPaliersActifs();
+  const produits = paliersActifs
+    ? produitsQuiComptent({
+        produit: challenge.produit ?? "journee-ia",
+        produitsEligibles: challenge.produitsEligibles,
+      })
+    : (["journee-ia"] as const);
+  if (!produits) throw new Error("liste des produits du challenge illisible");
+  const toutes = (await lireJournees(excluAutoAchat, produits.includes("formation"))).lues;
+  // Origine des ventes (allumée avec les paliers), si le règlement du challenge la demande.
+  const lues = paliersActifs
+    ? await sansFormationsNonConfirmees(await marquerVentesAxion(toutes))
+    : toutes;
   const periode: Periode = {
     debutLe: jour(challenge.debutLe),
     finLe: finEffectiveDe(challenge),
@@ -758,6 +847,8 @@ export async function recompterPrime(
     seuil: challenge.seuil,
     prixMinimumCents,
     excluAutoAchat,
+    excluVentesAxion: reglementExclutVentesAxion(challenge.reglement),
+    produits,
   };
   return (
     compterParApporteur(retablie ? lues.map(avoirSurAutrePrestation) : lues, periode).get(
@@ -805,6 +896,18 @@ export async function constaterChallenges(
   return (await constaterChallengesAvecEtat(maintenant, options)).creees;
 }
 
+/** Réglage des paliers éteint : les Journées IA seules, la liste du challenge n'est pas lue. */
+function produitsDuConstat(
+  c: { produit?: string; produitsEligibles?: unknown },
+  paliersActifs: boolean,
+): readonly ProduitQuiCompte[] | null {
+  if (!paliersActifs) return ["journee-ia"];
+  return produitsQuiComptent({
+    produit: c.produit ?? "journee-ia",
+    produitsEligibles: c.produitsEligibles,
+  });
+}
+
 /**
  * Même constat que `constaterChallenges`, mais dit si le passage a été interrompu (source manquante
  * ou erreur) : la console ne doit pas annoncer un succès quand rien n'a été constaté.
@@ -835,7 +938,14 @@ export async function constaterChallengesAvecEtat(
         niveau: true,
         // Colonnes des paliers lues SEULEMENT quand ils sont allumés : éteint, rien ne change.
         ...(paliersActifs
-          ? { version: true, reglementSha256: true, primeHtCents: true, prixNetMinimumCents: true }
+          ? {
+              version: true,
+              reglementSha256: true,
+              primeHtCents: true,
+              prixNetMinimumCents: true,
+              produit: true,
+              produitsEligibles: true,
+            }
           : {}),
       },
     });
@@ -885,7 +995,9 @@ export async function constaterChallengesAvecEtat(
     try {
       ({ lues, nonReconnues } = await lireJournees(
         aConstater.some((c) => reglementExclutLAutoAchat(c.reglement)),
+        paliersActifs && aConstater.some((c) => produitsDuConstat(c, true)?.includes("formation")),
       ));
+      if (paliersActifs) lues = await sansFormationsNonConfirmees(await marquerVentesAxion(lues));
     } catch (err) {
       if (tableAbsente(err)) return { creees, interrompu };
       interrompu = "source";
@@ -909,6 +1021,23 @@ export async function constaterChallengesAvecEtat(
       return { creees, interrompu };
     }
     for (const c of aConstater) {
+      const produits = produitsDuConstat(c, paliersActifs);
+      if (!produits) {
+        // Ni création ni recompte : sans la liste, on ne sait pas ce qui compte.
+        interrompu = "technique";
+        await alerteInterne({
+          jobId: `challenge-produits-illisibles-${c.id}-${aujourdhui}`,
+          code: "challenge_produits_illisibles",
+          titre: "Challenge : liste des produits illisible",
+          message:
+            "La liste des produits qui comptent pour ce challenge ne se lit pas : aucune prime n'est créée ni recalculée. À corriger sur le challenge.",
+          cibleType: "challenge",
+          cibleId: c.id,
+          niveau: "critique",
+          maintenant,
+        });
+        continue;
+      }
       const paliers = paliersActifs ? (paliersDe.get(c.id) ?? null) : null;
       const sansPaliers = paliersActifs && paliers === null;
       if (sansPaliers) {
@@ -960,6 +1089,8 @@ export async function constaterChallengesAvecEtat(
         seuil,
         prixMinimumCents,
         excluAutoAchat: reglementExclutLAutoAchat(c.reglement),
+        excluVentesAxion: reglementExclutVentesAxion(c.reglement),
+        produits,
       };
       if (aujourdhui === lendemainDe(dernierJourDeCreation(periodeDe(c))) && c.paiementJusquAu) {
         await alerteInterne({
@@ -983,6 +1114,7 @@ export async function constaterChallengesAvecEtat(
       if (typeof condition === "number") {
         for (const l of lues) {
           if (periode.excluAutoAchat && l.autoAchat) continue;
+          if (periode.excluVentesAxion && l.origineAxion) continue;
           if (!journeeCompte({ ...l, ...periode }) || !avoirMixteADouter(l, condition)) continue;
           await alerteInterne({
             jobId: `challenge-avoir-commande-mixte-${c.id}-${l.factureId}`,
