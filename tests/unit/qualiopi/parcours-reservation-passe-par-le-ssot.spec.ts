@@ -156,7 +156,8 @@ describe("🛑 la console lit ses droits dans le SSOT", () => {
     ).toBeGreaterThan(8);
 
     const malGardees = creation
-      .filter((c) => !readFileSync(c, "utf8").includes('gardePage("ecriture"'))
+      // `apporteurs_ecriture` est le même niveau, restreint à la rubrique Apporteurs.
+      .filter((c) => !/gardePage\("(apporteurs_)?ecriture"/.test(readFileSync(c, "utf8")))
       .map(relatif);
     expect(
       malGardees,

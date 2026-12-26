@@ -417,7 +417,7 @@ export function phrasesDeLEncart(c: {
     ? `, paiement reçu au plus tard le ${jourEnLettres(c.paiementJusquAu, true)}`
     : "";
   return {
-    principale: `Une prime de ${montantEnLettres(c.primeHtCents)} HT est versée à tout apporteur pour qui ${produit}${paiement}, à des entreprises qui lui sont attribuées selon son contrat. Cette prime ne se cumule pas avec une autre prime de challenge sur la même période.`,
+    principale: `Une prime de ${montantEnLettres(c.primeHtCents)} HT est versée à tout apporteur pour qui ${produit}${paiement}, à des entreprises qui lui sont attribuées selon son contrat.`,
     rassurance:
       "Rien n'est attendu de vous : ne pas l'obtenir ne change rien à votre contrat ni à vos commissions.",
   };
