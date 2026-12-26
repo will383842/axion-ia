@@ -40,6 +40,8 @@ export interface Resolution {
 
 export function sectionsConsoleV10(o: {
   challengesActifs: boolean;
+  /** `APPORTEUR_PILOTAGE_CONSOLE_ENABLED` : sans lui, la page est introuvable. */
+  pilotageActif?: boolean;
   annee: number;
   /** Droit « facturer » : sans lui, ni le DAS2 ni les photos ne sont proposés (pages refusées). */
   peutFacturer: boolean;
@@ -87,7 +89,7 @@ export function sectionsConsoleV10(o: {
       cle: "apporteurs",
       libelle: "Apporteurs",
       pages: [
-        { cle: "actifs", libelle: "Actifs", chemin: "/apporteurs", requete: "onglet=actifs" },
+        { cle: "actifs", libelle: "Sous contrat", chemin: "/apporteurs", requete: "onglet=actifs" },
         {
           cle: "a_verifier",
           libelle: "À vérifier",
@@ -143,6 +145,14 @@ export function sectionsConsoleV10(o: {
       autres: [],
     },
   ];
+  if (o.pilotageActif) {
+    sections.unshift({
+      cle: "pilotage",
+      libelle: "Pilotage",
+      pages: [{ cle: "pilotage", libelle: "Pilotage", chemin: "/apporteurs/pilotage" }],
+      autres: [],
+    });
+  }
   if (o.challengesActifs) {
     sections.push({
       cle: "challenges",

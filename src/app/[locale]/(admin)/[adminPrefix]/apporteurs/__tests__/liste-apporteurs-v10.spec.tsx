@@ -124,7 +124,7 @@ describe("liste des apporteurs : interrupteur ALLUMÉ", () => {
   it("tuiles « À traiter » : mêmes comptes et mêmes liens que les cartes d'avant", async () => {
     const html = await rendre();
     for (const [lib, n, href] of [
-      ["Actifs", "3", "/fr/admin/apporteurs?onglet=actifs"],
+      ["Sous contrat", "3", "/fr/admin/apporteurs?onglet=actifs"],
       ["À vérifier", "2", "/fr/admin/apporteurs?onglet=a_verifier"],
       ["Dossier en cours", "3", "/fr/admin/apporteurs?onglet=en_cours"],
       ["Commissions à verser", "123,45", "/fr/admin/apporteurs/commissions"],
@@ -147,7 +147,7 @@ describe("liste des apporteurs : interrupteur ALLUMÉ", () => {
 
   it("dit la différence entre « Actifs » et les apporteurs actifs du Pilotage", async () => {
     expect(await rendre()).toContain(
-      "Actifs : dossier signé (à ne pas confondre avec les apporteurs actifs sur la période, au Pilotage)",
+      "Sous contrat : dossier signé. Un apporteur « actif » a au moins 1 € de vente (voir Pilotage).",
     );
   });
 
