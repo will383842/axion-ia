@@ -3,13 +3,13 @@
 Mode d'emploi : allumer le nouvel espace, l'éteindre, vérifier. Puis le suivi des erreurs et le
 seuil qui fait éteindre.
 
-⛔ **Aucun allumage sans un « oui » écrit de Will, pour ce geste-là.** Un oui pour le dossier
-d'essai ne vaut ni pour des pilotes, ni pour tous. Les gestes sont faits par la Tour (la session
-qui tient les mises en ligne). Éteindre ne demande aucun accord.
+⛔ **Aucun allumage sans l'accord écrit de la direction, pour ce geste-là.** Un accord pour le
+dossier d'essai ne vaut ni pour des pilotes, ni pour tous. Les gestes sont faits par la personne
+chargée des mises en ligne. Éteindre ne demande aucun accord.
 
 ⚠️ Aucun identifiant de dossier dans ce dépôt (public), ni dans une PR ou un commentaire. La liste
-des pilotes : dépôt privé, `cahier-apporteurs-v10/PILOTES.md` (y noter aussi le oui de Will et la
-durée mesurée du retour arrière : le fichier a les colonnes).
+des pilotes est tenue dans le dossier interne (y noter aussi l'accord de la direction et la durée
+mesurée du retour arrière).
 
 ## En bref
 
@@ -53,10 +53,9 @@ gh run watch <numéro>   # le numéro est dans la colonne ID de la liste
 
 ## Avant d'allumer (même pour le seul dossier d'essai)
 
-- [ ] Les conditions d'allumage (dépôt privé,
-      `cahier-apporteurs-v10/audit-reprise-2026-12-26/PLAN-UNIQUE-REPRISE.md`, § C.1) sont
-      entièrement cochées, recette et relectures comprises.
-- [ ] Le oui écrit de Will pour ce geste est noté au journal privé.
+- [ ] Les conditions d'allumage (dossier interne) sont entièrement cochées, recette et relectures
+      comprises.
+- [ ] L'accord écrit de la direction pour ce geste est noté dans le dossier interne.
 - [ ] Le relevé quotidien des erreurs est prêt (plus bas).
 - [ ] Aucune migration et aucune autre mise en ligne ce jour-là.
 - [ ] `equipe.fenetre_rappel` (console, Apporteurs, « Interrupteurs du réseau ») reste allumé.
@@ -71,7 +70,7 @@ gh run list --workflow=deploy-coolify.yml --limit 3 --json status \
 
 **Le dossier d'essai** : un dossier de l'équipe, jamais celui d'un vrai apporteur, **contrat signé** et non restreint, dont la note interne commence par `ESSAI recette ` (avec l'espace). S'il n'existe pas, le faire créer par la session technique **avant** de demander le oui. Il en faut un second, hors de la liste, pour comparer.
 
-1. Demander à Will. Essai : « Peut-on allumer le nouvel espace pour un seul dossier d'essai de
+1. Demander l'accord. Essai : « Peut-on allumer le nouvel espace pour un seul dossier d'essai de
    l'équipe, pendant deux jours ? » Volontaires : « Qui sont les 1 à 3 apporteurs volontaires, les
    avez-vous prévenus, et peut-on allumer pour eux ? »
 2. Prendre l'identifiant du dossier : console, Apporteurs, ouvrir la fiche ; c'est la suite de
@@ -95,7 +94,7 @@ en le chronométrant. Les volontaires : sept jours, un avis chacun, retour arri�
 ## Allumer pour tous
 
 Seulement après les volontaires, un matin de semaine, sans autre mise en ligne, les PDF remis
-relus. Demander à Will : « Peut-on allumer le nouvel espace pour tous, tel matin ? »
+relus. Demander l'accord : « Peut-on allumer le nouvel espace pour tous, tel matin ? »
 
 ```bash
 gh workflow run coolify-drapeau.yml --ref main \
@@ -164,13 +163,13 @@ règlements acceptés. Le worker des e-mails, lui, ne revient jamais en arrière
 
 Geste à part, à une autre date qu'un allumage de l'espace, et sans migration ce jour-là. Avant :
 
-- les conditions de la console sont entièrement cochées (même fichier du dépôt privé, § C.5),
+- les conditions de la console sont entièrement cochées (dossier interne),
   dont « rien de perdu », les listes et exports, et les mêmes chiffres que l'espace ;
 - les comptes administrateurs se protègent par la double authentification (console, écran
   `2fa/setup`) ;
 - la recette de la console est faite, sans défaut ouvert ;
 - les droits des rôles limités sont vérifiés (écrans, menus, exports) ;
-- le oui écrit de Will.
+- l'accord écrit de la direction.
 
 ```bash
 gh workflow run coolify-drapeau.yml --ref main \
@@ -199,8 +198,8 @@ Les erreurs survenues **dans le navigateur** ne portent pas ces étiquettes : le
 
 ### Relevé quotidien
 
-Tenu par la Tour chaque jour pendant 7-C, 8-A et les sept jours après 9-A, et noté au journal
-privé. Dans Sentry, sur la production :
+Tenu chaque jour pendant 7-C, 8-A et les sept jours après 9-A, et noté dans le dossier interne.
+Dans Sentry, sur la production :
 
 1. Erreurs qui ont l'étiquette (`has:ecran`), groupées par `ecran`, sur les dernières 24 h.
 2. Le même comptage sur les mêmes 24 h de la semaine d'avant.
