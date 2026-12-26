@@ -21,7 +21,7 @@ import {
   jourParisDe,
   type ProduitChallenge,
 } from "./challenge-regles";
-import { phrasesDeLEncart } from "./challenge-encart";
+import { phrasesDeLEncart, reglementDitNonCumul } from "./challenge-encart";
 import { formulesInterdites } from "./challenge-textes-interdits";
 import { dejaEnvoye } from "./commissions";
 import { envoyer } from "./envois";
@@ -54,6 +54,8 @@ export interface ChallengeAAnnoncer {
   produit: string;
   seuil: number;
   primeHtCents: number;
+  /** Absent : la clause de non-cumul n'est pas dite. */
+  reglement?: string;
   annonceDecideeAt: Date | null;
 }
 
@@ -72,6 +74,7 @@ function regleDe(c: ChallengeAAnnoncer): { principale: string; rassurance: strin
     debutLe: jourDe(c.debutLe),
     finLe: jourDe(c.finLe),
     paiementJusquAu: c.paiementJusquAu ? jourDe(c.paiementJusquAu) : null,
+    nonCumulAuReglement: reglementDitNonCumul(c.reglement),
   });
 }
 

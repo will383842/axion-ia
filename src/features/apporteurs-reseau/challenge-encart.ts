@@ -16,7 +16,22 @@ import {
   phrasesDeLEncart as phrasesDOrigine,
 } from "./challenge-regles";
 
-export function phrasesDeLEncart(c: Parameters<typeof phrasesDOrigine>[0]): {
+const CLAUSE_NON_CUMUL =
+  "Cette prime ne se cumule pas avec une autre prime de challenge sur la même période.";
+
+const aPlat = (t: string) => t.replace(/’/g, "'").replace(/\s+/g, " ").toLowerCase();
+
+/**
+ * Le règlement DU challenge porte-t-il cette clause, mot pour mot ? Sinon (autre formulation
+ * comprise), l'encart ne la dit jamais : il n'ajoute rien au règlement publié.
+ */
+export function reglementDitNonCumul(reglement: string | undefined): boolean {
+  return aPlat(reglement ?? "").includes(aPlat(CLAUSE_NON_CUMUL));
+}
+
+export function phrasesDeLEncart(
+  c: Parameters<typeof phrasesDOrigine>[0] & { nonCumulAuReglement?: boolean },
+): {
   principale: string;
   rassurance: string;
 } {
@@ -29,7 +44,7 @@ export function phrasesDeLEncart(c: Parameters<typeof phrasesDOrigine>[0]): {
     ? `, paiement reçu au plus tard le ${jourEnLettres(c.paiementJusquAu, true)}`
     : "";
   return {
-    principale: `Une prime de ${montantEnLettres(c.primeHtCents)} HT est proposée pour ${produit}${paiement}, à des entreprises qui vous sont attribuées selon votre contrat. Elle est versée si toutes les conditions du règlement sont remplies. Lisez-le : lui seul fait foi. Cette prime ne se cumule pas avec une autre prime de challenge sur la même période.`,
+    principale: `Une prime de ${montantEnLettres(c.primeHtCents)} HT est proposée pour ${produit}${paiement}, à des entreprises qui vous sont attribuées selon votre contrat. Elle est versée si toutes les conditions du règlement sont remplies. Lisez-le : lui seul fait foi.${c.nonCumulAuReglement ? ` ${CLAUSE_NON_CUMUL}` : ""}`,
     rassurance: phrasesDOrigine(c).rassurance,
   };
 }

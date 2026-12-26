@@ -27,7 +27,7 @@ describe("phrase de l'encart", () => {
     const p = phrasesDeLEncart(VUE);
     const t = `${p.principale} ${p.rassurance}`;
     expect(t).toContain(
-      "Une prime de 123 € HT est proposée pour au moins trois Journées IA facturées entre le 1er et le 30 avril 2027 et payées en entier, à des entreprises qui vous sont attribuées selon votre contrat. Elle est versée si toutes les conditions du règlement sont remplies. Lisez-le : lui seul fait foi. Cette prime ne se cumule pas avec une autre prime de challenge sur la même période.",
+      "Une prime de 123 € HT est proposée pour au moins trois Journées IA facturées entre le 1er et le 30 avril 2027 et payées en entier, à des entreprises qui vous sont attribuées selon votre contrat. Elle est versée si toutes les conditions du règlement sont remplies. Lisez-le : lui seul fait foi.",
     );
     expect(t).toContain("si toutes les conditions du règlement sont remplies");
     expect(t).not.toMatch(/est versée à tout apporteur|vendre|vendu|!/);
