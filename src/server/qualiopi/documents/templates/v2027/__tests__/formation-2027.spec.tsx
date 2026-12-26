@@ -468,6 +468,20 @@ describe("P6a : pièce composée charte-documents-formation", () => {
 });
 
 describe("P6a : sources v2027", () => {
+  const PIECES_P6A = new Set([
+    "convocation.tsx",
+    "programme-formation.tsx",
+    "livret-accueil.tsx",
+    "reglement-interieur.tsx",
+    "emargement.tsx",
+    "organisation-action.tsx",
+    "fiche-adaptation.tsx",
+    "autorisation-captation.tsx",
+    "charte-documents-formation.tsx",
+    "support-pdf.tsx",
+    "cadre-v2.tsx",
+    "blocs-formation.tsx",
+  ]);
   const dossier = path.resolve(__dirname, "..");
   const fichiers = fs
     .readdirSync(dossier)
@@ -501,7 +515,9 @@ describe("P6a : sources v2027", () => {
       );
       expect(code, `${f} : charte v1`).not.toMatch(/charte\/v1|CHARTE_(COULEURS|TYPO|RAYONS)/);
       expect(code, `${f} : hexadécimal`).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
-      expect(code, `${f} : montant`).not.toMatch(/€/);
+      // Le contrôle « montant » ne vise que les pièces de P6a : les lots suivants (conventions, devis,
+      // factures…) portent des mentions légales chiffrées (ex. indemnité de recouvrement de 40 €).
+      if (PIECES_P6A.has(f)) expect(code, `${f} : montant`).not.toMatch(/€/);
     }
   });
 
