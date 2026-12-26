@@ -468,8 +468,10 @@ export async function proposerPourRendezVous(e: {
     if (page.length < TAILLE_PAGE) break;
   }
   await examinerPage(await idsSansLigne(rdv.prisAt), rdv, aEcrire);
-  await signalerArriveeTardive(rdv);
-  if (aEcrire.length === 0) return 0;
+  if (aEcrire.length === 0) {
+    await signalerArriveeTardive(rdv);
+    return 0;
+  }
 
   try {
     // Lot 5b : seules les propositions CRÉÉES ICI sont candidates à la validation automatique (un rejeu
@@ -497,6 +499,8 @@ export async function proposerPourRendezVous(e: {
       data: aEcrire.map(({ recueAt: _recueAt, autoValidable: _auto, ...d }) => d),
       skipDuplicates: true,
     });
+    // APRÈS l'écriture : une confirmation passée pendant l'examen est vue ici, ou par le passage qui relit.
+    await signalerArriveeTardive(rdv);
     const aValider = auto.filter((a) => !dejaLa.has(a.presentationId));
     if (aValider.length > 0) await validerAutomatiquement(aValider, rdv);
     return r.count;

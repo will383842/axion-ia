@@ -850,6 +850,21 @@ async function rendezVousADecider(id: string, maintenant: Date): Promise<boolean
   return true;
 }
 
+/** Relu APRÈS la confirmation par le silence : un rendez-vous proposé au même instant ne se perd pas sans alerte. */
+async function signalerRendezVousAuMemeInstant(id: string, maintenant: Date): Promise<void> {
+  if (!(await lireRendezVousADecider([id])).has(id)) return;
+  await alerteInterne({
+    jobId: `apporteur-rdv-tardif-${id}-silence`,
+    code: "apporteur_rdv_tardif",
+    titre: "Rendez-vous réservé avant la confirmation, reçu au même instant",
+    message:
+      "Un rendez-vous réservé pendant l'attente est arrivé au moment où l'entreprise était confirmée. La protection doit durer six mois à compter de cette réservation : la date affichée est trop courte. Signalez-le à l'équipe technique pour la faire corriger.",
+    cibleType: "PresentationEntreprise",
+    cibleId: id,
+    maintenant,
+  });
+}
+
 async function etapeConfirmationTacite(maintenant: Date, bilan: BilanPassageReseau): Promise<void> {
   const seuil = ajouterJours(maintenant, -CONFIRMATION_TACITE_JOURS);
   const seuilDeclaration = ajouterJours(
@@ -895,6 +910,7 @@ async function etapeConfirmationTacite(maintenant: Date, bilan: BilanPassageRese
       },
     });
     bilan.confirmeesTacites += r.count;
+    if (r.count === 1) await signalerRendezVousAuMemeInstant(p.id, maintenant);
     if (r.count === 1) await annoncerAttribution(p.id, "confirmee");
   }
 
@@ -927,6 +943,7 @@ async function etapeConfirmationTacite(maintenant: Date, bilan: BilanPassageRese
       },
     });
     bilan.confirmeesTacites += r.count;
+    if (r.count === 1) await signalerRendezVousAuMemeInstant(p.id, maintenant);
     if (r.count === 1) await annoncerAttribution(p.id, "confirmee");
   }
 }

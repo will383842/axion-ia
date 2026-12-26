@@ -614,6 +614,11 @@ function SectionRendezVous({
               Saisir un rendez-vous à la main (téléphone, sur place, ou annulé par Axion-IA.com)
             </summary>
             <div className="pt-[var(--space-admin-3)]">
+              <p className="mb-[var(--space-admin-3)] text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-muted)]">
+                L&apos;entreprise n&apos;est pas dans la liste parce qu&apos;elle est déjà confirmée
+                ? Créez la rencontre sur la fiche du client : l&apos;équipe est alertée si la date
+                de fin est à corriger.
+              </p>
               <SaisirRendezVous
                 aujourdhuiLocal={aujourdhuiLocal}
                 entreprises={reservations.map((e) => ({

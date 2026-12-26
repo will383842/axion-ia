@@ -92,7 +92,7 @@ export function termeSansLigne(e: {
 }
 
 /** Date à laquelle le silence confirme une présentation sans ligne (art. 3.2 des contrats d'avant la 2.8). */
-function dateDuSilence(p: { contactEnvoyeAt: Date | null; recueAt: Date }): Date {
+export function dateDuSilence(p: { contactEnvoyeAt: Date | null; recueAt: Date }): Date {
   return p.contactEnvoyeAt
     ? dateConfirmationTaciteAvecContact(p.contactEnvoyeAt, p.recueAt)
     : dateConfirmationTaciteSansContact(p.recueAt);

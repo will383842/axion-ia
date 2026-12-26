@@ -349,4 +349,146 @@ describe.skipIf(!jetable)("réservation d'une entreprise sans ligne, sur Postgre
     });
     expect(await lireDossier(b.presentation)).toMatchObject({ statut: "reservee" });
   });
+
+  it.each([true, false])(
+    "le contrat finit pendant l'attente (rendez-vous à trancher : %s) : le droit du silence reste, coupé à la fin",
+    async (aTrancher) => {
+      const { executerResiliation } = await import("@/features/apporteurs-reseau/resiliation");
+      const a = await dossier(aTrancher ? "601000132" : "601000140", true, { grandPublic: true });
+      if (aTrancher) await proposer({ calendlyEventId: a.evenement });
+      await passer(dans(10));
+      const { apporteurId, recueAt } = await prisma.presentationEntreprise.findUniqueOrThrow({
+        where: { id: a.presentation },
+      });
+      const fin = dans(12);
+      await prisma.apporteurResiliation.create({
+        data: {
+          apporteurId,
+          initiative: "apporteur",
+          fondement: "11.1",
+          notifieeLe: dans(-18),
+          effetLe: fin,
+          parId: ACTEUR,
+        },
+      });
+      expect(await executerResiliation(apporteurId, fin, fin)).toMatchObject({ ok: true });
+      expect(
+        await prisma.presentationEntreprise.findUniqueOrThrow({
+          where: { id: a.presentation },
+          select: { statut: true, confirmeeAt: true, protegeeJusquAt: true },
+        }),
+      ).toEqual({
+        statut: "terminee",
+        confirmeeAt: regles.ajouterJours(recueAt, 31), // contactée le lendemain, puis trente jours
+        protegeeJusquAt: fin,
+      });
+      await prisma.apporteurResiliation.deleteMany({ where: { apporteurId } });
+    },
+  );
+
+  const tardifs = (presentationId: string) =>
+    alertes.filter((x) => x.code === "apporteur_rdv_tardif" && x.cibleId === presentationId);
+
+  /** Glisse `avant` devant une écriture Prisma, puis remet la méthode d'origine (`mockRestore` casserait le délégué). */
+  async function pendantQue<D extends object, K extends keyof D>(
+    delegue: D,
+    methode: K,
+    avant: (args: { where?: { id?: unknown } }) => Promise<void>,
+    jouer: () => Promise<void>,
+  ) {
+    const cible = delegue as Record<K, (args: never) => Promise<unknown>>;
+    const original = cible[methode];
+    cible[methode] = async (args: never) => {
+      await avant(args);
+      return original.call(delegue, args);
+    };
+    try {
+      await jouer();
+    } finally {
+      cible[methode] = original;
+    }
+  }
+
+  it("rendez-vous écrit juste avant la confirmation par le silence : le passage relit et alerte", async () => {
+    const a = await dossier("601000157", true, { grandPublic: true });
+    let glisse = 0;
+    // L'arrivée tombe après la lecture « à trancher » du passage et avant son écriture.
+    await pendantQue(
+      prisma.presentationEntreprise,
+      "updateMany",
+      async (args) => {
+        if (args.where?.id !== a.presentation) return;
+        glisse += await proposer({ calendlyEventId: a.evenement });
+      },
+      async () => void (await passer(dans(10))),
+    );
+    expect(glisse).toBe(1);
+    expect(await lireDossier(a.presentation)).toMatchObject({
+      statut: "confirmee",
+      confirmationTacite: true,
+    });
+    expect(tardifs(a.presentation)).toHaveLength(1);
+  });
+
+  it("confirmation par le silence pendant l'examen d'un rendez-vous : signalée après l'écriture", async () => {
+    const a = await dossier("601000165", true, { grandPublic: true });
+    let passe = false;
+    // Le passage tombe après l'examen du rendez-vous et avant l'écriture de la proposition.
+    await pendantQue(
+      prisma.propositionRendezVousPresentation,
+      "createMany",
+      async () => {
+        if (passe) return;
+        passe = true;
+        await passer(dans(10));
+      },
+      async () => expect(await proposer({ calendlyEventId: a.evenement })).toBe(1),
+    );
+    expect(await lireDossier(a.presentation)).toMatchObject({
+      statut: "confirmee",
+      confirmationTacite: true,
+    });
+    expect(tardifs(a.presentation)).toHaveLength(1);
+  });
+
+  it("sans avenant, la fin du contrat termine l'entreprise en attente sans date de confirmation", async () => {
+    const { executerResiliation } = await import("@/features/apporteurs-reseau/resiliation");
+    const a = await dossier("601000173", false, { grandPublic: true });
+    const ligne = () =>
+      prisma.presentationEntreprise.findUniqueOrThrow({
+        where: { id: a.presentation },
+        select: {
+          apporteurId: true,
+          statut: true,
+          confirmeeAt: true,
+          confirmationTacite: true,
+          protegeeJusquAt: true,
+        },
+      });
+    const avant = await ligne();
+    // Une proposition en base ne change rien sans avenant.
+    await prisma.propositionRendezVousPresentation.create({
+      data: {
+        presentationId: a.presentation,
+        rendezVousCle: `essai-${a.presentation}`,
+        motif: "meme_siren",
+        prisAt: PRISE,
+        rendezVousAt: dans(20),
+      },
+    });
+    const fin = dans(12);
+    await prisma.apporteurResiliation.create({
+      data: {
+        apporteurId: avant.apporteurId,
+        initiative: "apporteur",
+        fondement: "11.1",
+        notifieeLe: dans(-18),
+        effetLe: fin,
+        parId: ACTEUR,
+      },
+    });
+    expect(await executerResiliation(avant.apporteurId, fin, fin)).toMatchObject({ ok: true });
+    expect(await ligne()).toEqual({ ...avant, statut: "terminee" });
+    await prisma.apporteurResiliation.deleteMany({ where: { apporteurId: avant.apporteurId } });
+  });
 });

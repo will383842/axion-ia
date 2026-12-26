@@ -38,7 +38,7 @@ import { jourParis } from "./autofacture-donnees";
 import { lireAvenantEnregistre } from "./avenant/depot";
 import { dejaEnvoye } from "./commissions";
 import { envoyer } from "./envois";
-import { ajouterMois, euros, versionContratSignee } from "./regles";
+import { ajouterMois, euros, finDeProtection, versionContratSignee } from "./regles";
 import { avenantEnVigueur, VERSION_REGLE_RESERVATION, versionAuMoins } from "./regle-attribution";
 import { retirerPageEquipeDeLApporteur } from "./page-equipe-retrait";
 import { revaliderCheminsDepuisLeWorker } from "@/lib/equipe/revalider-distant";
@@ -368,6 +368,39 @@ export async function lireResiliationEnCours(apporteurId: string): Promise<{
   }
 }
 
+/**
+ * Entreprises que le silence aurait déjà confirmées, retenues par un rendez-vous encore à trancher : à la fin du
+ * contrat, plus rien ne pourra les valider. Elles gardent ce que le silence leur donnait, coupé à la date d'effet :
+ * une commande signée avant la fin reste couverte.
+ */
+async function lireAttenteAlaFin(apporteurId: string, effetLe: Date) {
+  const { dateDuSilence, lireRendezVousADecider } = await import("./validation-rendez-vous");
+  const { idsPriseDeContactRebondie } = await import("./rebonds");
+  const sortie = new Map<
+    string,
+    { confirmeeAt: Date; confirmationTacite: true; protegeeJusquAt: Date }
+  >();
+  const lignes = await prisma.presentationEntreprise.findMany({
+    where: { apporteurId, statut: "reservee" },
+    select: { id: true, recueAt: true, contactEnvoyeAt: true },
+  });
+  const ids = lignes.map((p) => p.id);
+  const aDecider = await lireRendezVousADecider(ids);
+  if (aDecider.size === 0) return sortie;
+  const rebonds = await idsPriseDeContactRebondie(ids);
+  for (const p of lignes) {
+    const silence = dateDuSilence(p);
+    if (!aDecider.has(p.id) || rebonds.has(p.id) || silence.getTime() > effetLe.getTime()) continue;
+    const fin = finDeProtection(p.recueAt);
+    sortie.set(p.id, {
+      confirmeeAt: silence,
+      confirmationTacite: true,
+      protegeeJusquAt: fin.getTime() > effetLe.getTime() ? effetLe : fin,
+    });
+  }
+  return sortie;
+}
+
 /** Écriture conditionnelle : deux passages ne résilient pas deux fois. */
 export async function executerResiliation(
   apporteurId: string,
@@ -413,6 +446,7 @@ export async function executerResiliation(
       })
     ).map((p) => p.id),
   );
+  const attente = await lireAttenteAlaFin(apporteurId, effetLe);
   const termine = await prisma.$transaction(
     async (tx) => {
       const r = await tx.apporteurReseau.updateMany({
@@ -449,7 +483,7 @@ export async function executerResiliation(
         }
         await tx.presentationEntreprise.update({
           where: { id: p.id },
-          data: { statut: "terminee", protegeeJusquAt: p.protegeeJusquAt },
+          data: { statut: "terminee", protegeeJusquAt: p.protegeeJusquAt, ...attente.get(p.id) },
         });
       }
       await tx.apporteurResiliation.updateMany({
