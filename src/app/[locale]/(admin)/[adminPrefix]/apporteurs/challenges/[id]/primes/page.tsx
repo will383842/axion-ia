@@ -14,6 +14,7 @@ import {
   garderPrimeAction,
   refuserPrimeAction,
   relancerConstatAction,
+  reprendrePrimePourFraudeAction,
   validerPrimeAction,
 } from "@/features/apporteurs-reseau/actions-primes-console";
 import { lireChallenge } from "@/features/apporteurs-reseau/challenge-donnees";
@@ -53,6 +54,7 @@ const MESSAGES_RETOUR: Readonly<Record<string, string>> = {
   reprise: "Reprise confirmée : la commission de la prime est reprise, l'apporteur est prévenu.",
   gardee: "Prime gardée : la commission reprend son cours.",
   constat: "Constat relancé.",
+  fraude: "Prime reprise pour fraude : elle sera déduite, l'apporteur est prévenu.",
 };
 
 const CONTRAT_SANS_PRIMES =
@@ -79,9 +81,22 @@ const MESSAGES_ERREUR: Readonly<Record<string, string>> = {
   constat_source:
     "Le constat n'a pas pu être relancé : une source de données est indisponible. Aucune prime n'a été modifiée. Réessayez plus tard.",
   constat_technique: "Le constat n'a pas pu être relancé. Réessayez plus tard.",
+  prix_minimum:
+    "Le prix minimum demandé par le règlement n'est pas réglé sur le serveur, ou diffère du montant écrit. Rien n'a été modifié.",
   motif: "Indiquez un motif de 3 à 300 caractères.",
   compte_remonte: "Le compte a remonté : la prime est de nouveau due.",
   reprise_impossible: "La reprise n'a pas pu être enregistrée.",
+  rapport_non_date:
+    "La remise du rapport d'une Journée comptée n'est pas datée : à vérifier avant de valider.",
+  attente_rapport:
+    "Trop tôt : la prime se valide 30 jours après la remise du rapport de chaque Journée comptée.",
+  lien_client:
+    "Une entreprise cliente partage une adresse ou un domaine d'e-mail avec l'apporteur : à vérifier avant de valider.",
+  origine_non_controlee:
+    "Cochez la case : l'origine de chaque Journée doit être contrôlée à la main avant de valider.",
+  prime_acquise:
+    "Le virement de cette prime est fait : elle est acquise. Seule une fraude la fait reprendre.",
+  pas_versee: "La reprise pour fraude ne concerne qu'une prime dont le virement est fait.",
   technique: "Validation impossible. Réessayez.",
 };
 
@@ -96,6 +111,8 @@ interface LignePrime {
   statut: string;
   /** La version en vigueur ne prévoit pas les primes : la validation serait refusée. */
   contratSansPrimes: boolean;
+  /** Le virement est fait : la prime est acquise (fraude exceptée). */
+  versee: boolean;
 }
 
 const colonnes: ReadonlyArray<AdminTableColumn<LignePrime>> = [
@@ -112,6 +129,34 @@ const colonnes: ReadonlyArray<AdminTableColumn<LignePrime>> = [
     ),
   },
 ];
+
+function FormulaireFraude({ id, challengeId }: { id: string; challengeId: string }) {
+  return (
+    <form
+      action={reprendrePrimePourFraudeAction}
+      className="flex flex-wrap items-center justify-end gap-[var(--space-admin-2)]"
+    >
+      <input type="hidden" name="id" value={id} />
+      <input type="hidden" name="challengeId" value={challengeId} />
+      <label className="sr-only" htmlFor={`fraude-${id}`}>
+        Motif de la fraude
+      </label>
+      <input
+        id={`fraude-${id}`}
+        type="text"
+        name="motif"
+        required
+        minLength={3}
+        maxLength={300}
+        placeholder="Motif de la fraude"
+        className="admin-input"
+      />
+      <button type="submit" className="admin-button-danger">
+        Reprendre pour fraude
+      </button>
+    </form>
+  );
+}
 
 interface PageProps {
   params: Promise<{ adminPrefix: string; id: string }>;
@@ -145,6 +190,17 @@ export default async function PrimesChallengePage({ params, searchParams }: Page
   );
   // `null` : avenants illisibles, la validation est bloquée pour toutes les lignes.
   const couverts = await apporteursCouvertsParLesPrimes(apporteurs, new Date());
+  const commissionIds = primes.map((p) => p.commissionId).filter((c): c is string => !!c);
+  const versees = new Set(
+    commissionIds.length === 0
+      ? []
+      : (
+          await prisma.commissionApporteur.findMany({
+            where: { id: { in: commissionIds }, statut: "versee" },
+            select: { id: true },
+          })
+        ).map((c) => c.id),
+  );
   const lignes: LignePrime[] = primes
     .map((p) => ({
       id: p.id,
@@ -153,6 +209,7 @@ export default async function PrimesChallengePage({ params, searchParams }: Page
       atteintLe: dateFr(p.atteintLe.toISOString().slice(0, 10)),
       statut: p.statut,
       contratSansPrimes: !couverts?.has(p.apporteurId),
+      versee: !!p.commissionId && versees.has(p.commissionId),
     }))
     .sort((a, b) => a.nom.localeCompare(b.nom, "fr") || a.id.localeCompare(b.id));
 
@@ -212,6 +269,10 @@ export default async function PrimesChallengePage({ params, searchParams }: Page
                       <form action={validerPrimeAction}>
                         <input type="hidden" name="id" value={l.id} />
                         <input type="hidden" name="challengeId" value={id} />
+                        <label className="mr-[var(--space-admin-2)] inline-flex items-center gap-[var(--space-admin-2)] text-[length:var(--text-admin-sm)]">
+                          <input type="checkbox" name="origine" required />
+                          Origine de chaque Journée contrôlée à la main
+                        </label>
                         <button
                           type="submit"
                           className="admin-button"
@@ -285,6 +346,8 @@ export default async function PrimesChallengePage({ params, searchParams }: Page
                         </form>
                       ))}
                     </div>
+                  ) : l.statut === "validee" && l.versee ? (
+                    <FormulaireFraude id={l.id} challengeId={id} />
                   ) : null,
               }
             : {})}
