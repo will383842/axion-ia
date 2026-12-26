@@ -184,6 +184,14 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   // données fictives, jamais émis). Elle rend les gabarits du domaine pour les montrer à Williams ; même
   // rôle que l'aperçu admin des devis. N'importe que ce module. Nommée seule.
   "src/app/api/admin/refonte-pdf/[piece]/route.ts",
+  // Refonte 2027, lot P6c (17/12/2026) : les CGV et les guides du réseau en charte v2 se posent sur le cadre de
+  // page du domaine (`charte/v2`, l'identité d'organisme en type) : une seule charte, jamais recopiée.
+  // Fichiers neufs, jamais émis tant que l'interrupteur `cgv-guides` reste « ancienne ». Nommés un par un
+  // (deux pièces et leurs deux tests) ; l'entrée disparaît si la bascule (PB) les range dans le domaine.
+  "src/server/cgv-pdf-v2027.tsx",
+  "src/server/__tests__/cgv-pdf-v2027.spec.tsx",
+  "src/server/guides-reseau/guide-pdf-v2027.tsx",
+  "src/server/guides-reseau/__tests__/guide-pdf-v2027.spec.tsx",
   // Campagne de tests par l'interface des apporteurs (27/11/2026) — l'outillage du bac à sable LOCAL pose
   // une identité d'organisme FICTIVE (SIRET, adresse du siège) par `setQualiopiConfig`, seule voie qui
   // chiffre le SIRET comme la production ; sans elle l'émission d'un avoir est refusée par la conformité.
