@@ -7,13 +7,25 @@ const h = vi.hoisted(() => ({
   e: null as unknown as Etat,
   delai: null as unknown,
   lectures: 0,
+  select: {} as Record<string, boolean>,
 }));
 vi.mock("@/lib/prisma", async () => {
   const f = await import("./challenge-constat-faux");
   h.e = f.neuf();
   const base = f.creerPrisma(h.e) as unknown as Record<string, unknown>;
+  type Lu = Promise<Record<string, unknown> | null>;
+  const challenges = base["challengeApporteur"] as { findUnique: (a: unknown) => Lu };
   const prisma = {
     ...base,
+    // Comme la vraie base : une colonne absente du `select` n'est pas rendue.
+    challengeApporteur: {
+      ...challenges,
+      findUnique: async (a: { select: Record<string, boolean> }) => {
+        h.select = a.select;
+        const c = await challenges.findUnique(a);
+        return c && Object.fromEntries(Object.entries(c).filter(([k]) => a.select[k]));
+      },
+    },
     challengeReglage: {
       findUnique: async () => (h.delai === null ? null : { valeur: h.delai }),
     },
@@ -40,6 +52,7 @@ import {
   verseeAuPlusTard,
 } from "../challenge-avancement";
 import { constaterChallenges } from "../challenge-constat";
+import { reglementExclutToutDecompte } from "../challenge-regles";
 
 const ATTENTE = "La prime attend 30 jours après la remise du rapport de chaque Journée.";
 const PALIERS = [
@@ -364,4 +377,122 @@ describe("absent", () => {
     const r = await avancementChallenge(A1, CH, new Date("2027-02-21T12:00:00Z"));
     expect(r).toEqual({ etat: "indisponible" });
   });
+});
+
+describe("rien n'est promis que la validation refuserait", () => {
+  const vente = () => h.e.commissions.find((c) => c["activite"] !== "prime_challenge")!;
+  const fiche = () => h.e.apporteurs!.find((a) => a["id"] === A1)!;
+  /** La prime validée à la marche 1, avec sa commission. */
+  const validee = (o: Record<string, unknown> = {}) => {
+    Object.assign(h.e.primes[0]!, {
+      statut: "validee",
+      palierRang: 1,
+      montantHtCents: 10_000,
+      commissionId: "com-prime",
+    });
+    h.e.commissions.push({
+      id: "com-prime",
+      apporteurId: A1,
+      activite: "prime_challenge",
+      montantCents: 10_000,
+      statut: "due",
+      ...o,
+    });
+  };
+
+  it("vente contestée : la marche reste en cours, sans date", async () => {
+    journees(A1, 2);
+    await constater("2027-02-21");
+    vente()["litigeDepuis"] = new Date("2027-02-20T10:00:00Z");
+    expect((await ligne()).marches[0]).toMatchObject({ etat: "en_cours", verseeAuPlusTard: null });
+  });
+
+  it.each([{ litigeDepuis: new Date("2027-02-22T10:00:00Z") }, { statut: "en_attente_vigilance" }])(
+    "prime validée puis retenue (%o) : aucune date",
+    async (o) => {
+      journees(A1, 2);
+      await constater("2027-02-21");
+      validee(o);
+      expect((await ligne()).marches[0]).toMatchObject({
+        etat: "atteinte",
+        verseeAuPlusTard: null,
+      });
+    },
+  );
+
+  it("prime validée et due : la date est promise", async () => {
+    journees(A1, 2);
+    await constater("2027-02-21");
+    validee();
+    expect((await ligne()).marches[0]!.verseeAuPlusTard).toBe("2027-04-26");
+  });
+
+  it("commission de la prime annulée : non retenue, jamais « validée, 0 € »", async () => {
+    journees(A1, 2);
+    await constater("2027-02-21");
+    validee({ statut: "annulee" });
+    const l = await ligne();
+    expect([l.prime?.etat, l.totalEnregistreHtCents]).toEqual(["non_retenue", null]);
+  });
+
+  it("contrat fini avant la marche du haut : le montant annoncé est celui qui sera payé", async () => {
+    journees(A1, 2);
+    const id = journees(A1, 4);
+    h.e.factures.find((f) => f["id"] === id)!["emiseAt"] = new Date("2027-01-25T10:00:00Z");
+    fiche()["resilieAt"] = new Date("2027-01-20T10:00:00Z");
+    await constater("2027-02-21");
+    expect(h.e.primes[0]!["montantHtCents"]).toBe(30_000);
+    const l = await ligne();
+    expect([l.releve.nombre, l.totalEnregistreHtCents]).toEqual([6, 10_000]);
+    expect(l.marches.map((m) => m.etat)).toEqual(["en_cours", "neutre", "neutre"]);
+  });
+
+  it("contrat signé après la facture : en vérification, aucun montant enregistré", async () => {
+    journees(A1, 2);
+    fiche()["signeParSocieteAt"] = new Date("2027-01-20T10:00:00Z");
+    await constater("2027-02-21");
+    const l = await ligne();
+    expect([l.prime?.etat, l.totalEnregistreHtCents]).toEqual(["en_verification", null]);
+    expect(l.marches.every((m) => m.etat === "neutre")).toBe(true);
+  });
+
+  it("prime à reprendre : seul ce qui est déjà viré reste dit", async () => {
+    journees(A1, 2);
+    await constater("2027-02-21");
+    validee();
+    h.e.primes[0]!["statut"] = "a_reprendre";
+    const l = await ligne();
+    expect([l.prime?.etat, l.totalEnregistreHtCents]).toEqual(["en_verification", null]);
+    expect(l.marches[0]!.etat).toBe("neutre");
+  });
+
+  it("période ouverte : une prime déjà en base n'allume aucune marche (R69)", async () => {
+    journees(A1, 2);
+    h.e.paiements.forEach((_, k) => h.e.paiements.set(k, new Date("2027-01-20T10:00:00Z")));
+    await constater("2027-02-21");
+    expect(h.e.primes).toHaveLength(1);
+    expect((await ligne(A1, "2027-01-25")).marches[0]!.etat).toBe("neutre");
+  });
+
+  it("challenge archivé : le relevé s'arrête au jour de l'archivage, comme le constat", async () => {
+    h.e.challenges = [janvier({ statut: "archive", archiveAt: new Date("2027-01-10T10:00:00Z") })];
+    journees(A1, 2);
+    expect((await ligne()).releve.nombre).toBe(0);
+  });
+
+  it("le prix minimum copié sur le challenge est lu (la règle du constat en dépend)", async () => {
+    await ligne();
+    expect(h.select).toHaveProperty("prixNetMinimumCents", true);
+  });
+
+  it("challenge illisible en base : indisponible, jamais une erreur de page", async () => {
+    h.e.challenges = null as never;
+    const r = await avancementChallenge(A1, CH, new Date("2027-02-21T12:00:00Z"));
+    expect(r).toEqual({ etat: "indisponible" });
+  });
+});
+
+it("aucun décompte : une seule définition, accents décomposés et espaces insécables compris", () => {
+  expect(reglementExclutToutDecompte("Aucun\u00a0de\u0301compte de votre activité.")).toBe(true);
+  expect(reglementExclutToutDecompte("Un décompte vous est remis.")).toBe(false);
 });
