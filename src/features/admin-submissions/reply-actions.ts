@@ -32,6 +32,7 @@ import { estIssueInconnue } from "@/lib/email/reponse-manuelle-etat";
 import { jetonOpposition } from "@/server/email/opposition-jeton";
 import { refusPreVol } from "./pre-vol-reponse";
 import { delaiRenvoiAtteint } from "./libelles-renvoi";
+import { peutClasserMessage } from "./roles-gestes";
 import { appliquerTransition, marquerPretASigner, type ResultatPretASigner } from "./transitions";
 import { refusSiDossierOuvert } from "@/features/admin-rendezvous/dossier-ouvert";
 import { estApporteur } from "@/lib/commercial-application/est-apporteur";
@@ -47,7 +48,7 @@ async function requireAdminWriteSession() {
   const session = await auth();
   if (!session?.user?.id) throw new Error("unauthorized");
   const role = (session.user as { role?: string }).role;
-  if (role !== "super_admin" && role !== "admin" && role !== "editor") {
+  if (!peutClasserMessage(role)) {
     throw new Error("forbidden");
   }
   const name = (session.user as { name?: string }).name ?? session.user.id;
