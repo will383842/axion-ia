@@ -31,7 +31,10 @@ describe("migration challenges_paliers_origine_reglages : additive", () => {
   it("les deux fichiers existent, horodatage après les migrations des challenges", () => {
     expect(existsSync(join(RACINE, NOM, "migration.sql"))).toBe(true);
     expect(existsSync(join(RACINE, NOM, "rollback.sql"))).toBe(true);
-    const avant = readdirSync(RACINE).filter((d) => /challenges/.test(d) && d !== NOM);
+    const avant = readdirSync(RACINE).filter(
+      // M-CH2 vient après, par construction.
+      (d) => /challenges/.test(d) && d !== NOM && !d.endsWith("_acceptations_presentation_lots"),
+    );
     for (const d of avant) expect(d < NOM).toBe(true);
   });
 
@@ -78,7 +81,7 @@ describe("migration challenges_paliers_origine_reglages : additive", () => {
       );
     const sql = lire("migration.sql");
     for (const m of ["ChallengeApporteur", "ChallengePrime"])
-      for (const c of noms(bloc(m).split("// M-CH1")[1]!))
+      for (const c of noms(bloc(m).split("// M-CH1")[1]!.split("// M-CH2")[0]!))
         expect(sql, c).toContain(`ADD COLUMN "${c}"`);
     for (const m of [
       "ChallengePalier",

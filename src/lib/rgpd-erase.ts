@@ -2928,6 +2928,27 @@ export const EXCEPTIONS_EFFACEMENT_DOSSIER: ReadonlyArray<{
     motif:
       "table sans écrivain : journal des écritures sur une prime ou une vente, preuve d'une pièce d'argent (art. L.123-22 du code de commerce).",
   },
+  // M-CH2 (2026-12-26) : quatre tables créées par migration seule ; le traitement réel vient avec leur écrivain.
+  {
+    modele: "ChallengeAcceptation",
+    motif:
+      "table sans écrivain : acceptation d'un règlement, preuve à garder avec la prime (art. L.123-22 du code de commerce) ; l'empreinte d'adresse IP sera vidée par le lot qui l'écrit.",
+  },
+  {
+    modele: "PresentationContact",
+    motif:
+      "table sans écrivain : lien « présenté par » entre deux personnes ; le lot qui l'écrit coupera le lien à l'effacement de l'une d'elles.",
+  },
+  {
+    modele: "ChallengeRemiseLot",
+    motif:
+      "table sans écrivain : lot remis à la place d'une prime, pièce comptable à conserver (art. L.123-22 du code de commerce) ; l'adresse de livraison sera vidée par le lot qui l'écrit.",
+  },
+  {
+    modele: "ChallengeDecisionJournee",
+    motif:
+      "table sans écrivain : décision motivée sur le calcul d'une prime, conservée avec elle (art. L.123-22 du code de commerce).",
+  },
 ];
 
 // ═════════════════════════════════════════════════════════════════════════════
