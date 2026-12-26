@@ -27,12 +27,15 @@ type EtatCommission = Parameters<typeof texteEtatAncien>[0];
  */
 export function texteEtat(etat: EtatCommission, d: DonneesEtat): string | null {
   switch (etat) {
+    // La suspension peut être automatique : aucune contestation du client n'est affirmée.
+    case "suspendue":
+      return "Cette commission est suspendue : rien n'est versé pour le moment.";
     case "en_attente_fiche_solde_negatif":
       return "Une Journée ne compte plus : son montant reste à déduire avant le prochain versement.";
     case "reprise_a_deduire":
       return `Journée qui ne compte plus : ${d.montant ?? "—"} hors taxes, à déduire de vos prochaines commissions.`;
     case "reprise_deduite":
-      return `Journée qui ne compte plus : ${d.montant ?? "—"} hors taxes, déduit${d.avoir ? ` · avoir n° ${d.avoir}` : ""}`;
+      return `Journée qui ne compte plus : ${d.montant ?? "—"} hors taxes, ${d.verseeLe ? "déduit" : "déduit de votre prochain versement"}${d.avoir ? ` · avoir n° ${d.avoir}` : ""}`;
     default:
       return texteEtatAncien(etat, d);
   }
@@ -65,6 +68,7 @@ export const TEXTES_COMMISSIONS_V10 = {
   hors: "hors taxes",
   avenirTitre: "À venir",
   verseTitre: "Versé",
+  sansVersementTitre: "Sans versement",
   sansCommissionTitre: "Entreprises sans commission pour l'instant",
   pourquoi: "Pourquoi ce montant ?",
   pastille: {
@@ -74,6 +78,11 @@ export const TEXTES_COMMISSIONS_V10 = {
     primeDue: "Prime due",
     autre: "En cours",
     deduite: "Déjà déduite",
+    aDeduire: "À déduire",
+    suspendue: "Suspendue",
+    annulee: "Annulée",
+    retenue: "Retenue",
+    sansCommission: "Sans commission",
   },
   tiroir: {
     prestation: "Prestation",
