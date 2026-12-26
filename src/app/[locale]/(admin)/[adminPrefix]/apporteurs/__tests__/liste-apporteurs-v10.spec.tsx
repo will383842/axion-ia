@@ -57,6 +57,7 @@ vi.mock("@/features/apporteurs-reseau/requetes-console", () => ({
 }));
 
 vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => undefined }) }));
+vi.mock("../_listes/actions-masse", () => ({ executerActionGroupee: async () => undefined }));
 vi.mock("../_listes/actions", () => ({
   enregistrerVueListe: async () => undefined,
   retirerVueListe: async () => undefined,

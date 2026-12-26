@@ -34,6 +34,8 @@ import {
   type CleTriListe,
   type CriteresListe,
 } from "./criteres-liste";
+import { STATUTS_GROUPABLES, gesteDeLOnglet, lireRefus } from "./masse-liste";
+import { BarreMasseV10, RefusMasseV10 } from "./MasseListeV10";
 import { OutilsListeV10, type VuesListe } from "./OutilsListeV10";
 import { TuilesATraiter } from "./TuilesATraiter";
 
@@ -96,10 +98,13 @@ export interface ListeApporteursV10Props {
   preavis?: Record<string, string>;
   groupe: boolean;
   identiteSeulement: boolean;
+  /** Actions groupées : fournies aux seuls administrateurs. */
+  masse?: ((fd: FormData) => Promise<void>) | undefined;
   retour: {
     retrait?: string | undefined;
     groupe?: string | undefined;
     message?: string | undefined;
+    refus?: string | undefined;
   };
 }
 
@@ -142,6 +147,9 @@ export function ListeApporteursV10(p: ListeApporteursV10Props): React.ReactEleme
   const actifs = onglet.cle === "actifs";
   const aVerifier = compte(["a_verifier"]);
   const lien = (cle: string) => adresseListe(base, cle, criteres);
+  const geste = p.masse ? gesteDeLOnglet(onglet.cle) : null;
+  const cochable = (statut: string) => geste !== null && STATUTS_GROUPABLES.includes(statut);
+  const avecCases = p.groupe || lignes.some((a) => cochable(a.statut));
   return (
     <AdminPageShell width="wide">
       <div className="flex flex-col gap-[var(--space-admin-5)]">
@@ -167,6 +175,7 @@ export function ListeApporteursV10(p: ListeApporteursV10Props): React.ReactEleme
             {p.retour.message.slice(0, 600)}
           </p>
         ) : null}
+        <RefusMasseV10 base={base} refus={lireRefus(p.retour.refus)} lignes={lignes} />
         <section aria-label="À traiter" className="flex flex-col gap-[var(--space-admin-3)]">
           <TuilesATraiter
             tuiles={[
@@ -249,9 +258,11 @@ export function ListeApporteursV10(p: ListeApporteursV10Props): React.ReactEleme
             <table className="w-full text-left text-[length:var(--text-admin-md)] max-md:block">
               <thead className="bg-[color:var(--color-admin-surface-sunken)] max-md:hidden">
                 <tr>
-                  {p.groupe ? (
+                  {avecCases ? (
                     <th className={ENTETE}>
-                      <span className="sr-only">Sélection pour l&apos;invitation</span>
+                      <span className="sr-only">
+                        {p.groupe ? "Sélection pour l'invitation" : "Sélection"}
+                      </span>
                     </th>
                   ) : null}
                   <Entete {...tete} tri="nom" />
@@ -283,6 +294,19 @@ export function ListeApporteursV10(p: ListeApporteursV10Props): React.ReactEleme
                           className="size-5"
                         />
                       </td>
+                    ) : cochable(a.statut) ? (
+                      <td className="p-[var(--space-admin-3)]">
+                        <input
+                          type="checkbox"
+                          name="ids"
+                          value={a.id}
+                          form="actions-masse"
+                          aria-label={`Sélectionner ${a.nom}`}
+                          className="size-5"
+                        />
+                      </td>
+                    ) : avecCases ? (
+                      <td className="max-md:hidden" />
                     ) : null}
                     <td className="p-[var(--space-admin-3)]">
                       <Link
@@ -358,6 +382,15 @@ export function ListeApporteursV10(p: ListeApporteursV10Props): React.ReactEleme
             </table>
           </div>
         )}
+        {p.masse && geste && lignes.some((a) => cochable(a.statut)) ? (
+          <BarreMasseV10
+            geste={geste}
+            action={p.masse}
+            adminPrefix={p.adminPrefix}
+            onglet={onglet.cle}
+            requete={new URLSearchParams(parametresDe(criteres)).toString()}
+          />
+        ) : null}
         <AdminPagination
           page={p.page}
           totalPages={p.pages}
