@@ -30,7 +30,7 @@ import {
 import { adresseResultat } from "./resultat";
 
 /** Au-delà, ce n'est plus une photo de profil (le navigateur la réduit avant l'envoi). */
-const OCTETS_MAX = 12 * 1024 * 1024;
+const OCTETS_MAX = 8 * 1024 * 1024;
 
 type Acces = { dossier: DossierPhoto; base: string; jeton: string };
 
