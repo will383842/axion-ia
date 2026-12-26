@@ -22,7 +22,7 @@ export const contenusPresents = (): Entree[] =>
 
 export const OPTIONS: Options = {
   racine: RACINE,
-  casPublie: (x) => casPublieParSlug(x) !== null || estPublie(x),
+  casPublie: (x) => casPublieParSlug(x)?.id ?? (estPublie(x) ? x : null),
 };
 
 /** Une copie neuve de la page témoin, au format brut. */

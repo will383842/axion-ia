@@ -11,6 +11,7 @@ import type { Contexte } from "../blocs/Bloc";
 import type { Cible } from "../blocs/Liens";
 import { chiffresPages, type ChiffresPages } from "../chiffres";
 import { developper } from "../jetons";
+import { NOM_GABARIT } from "../registre";
 import { donneesStructurees } from "../seo";
 import type { EntreeRegistre, Famille, PageApporteur } from "../types";
 
@@ -20,17 +21,6 @@ export interface ProprietesGabarit {
   ctx: Contexte;
   entree: EntreeRegistre;
 }
-
-export const NOM_GABARIT: Readonly<Record<Famille, string>> = {
-  argent: "Argent",
-  guide: "Guide",
-  question: "Question",
-  comparatif: "Comparatif",
-  sommaire: "Sommaire",
-  profil: "Profil",
-  metier: "Metier",
-  situation: "Situation",
-};
 
 /** Feuilles des lots 0b : chargées seulement pour leurs familles. */
 const FEUILLE_DE_FAMILLE: Readonly<Partial<Record<Famille, string>>> = {

@@ -32,7 +32,8 @@ async function resoudre(locale: string, slug: string) {
   const { lireApercu } = await import("@/lib/refonte/apercu");
   if (!(await lireApercu())) return null;
   const page = await publication.lireContenu(slug);
-  return page ? { entree, page, apercu: true } : null;
+  if (!page || !(await publication.gabaritExiste(entree.famille))) return null;
+  return { entree, page, apercu: true };
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

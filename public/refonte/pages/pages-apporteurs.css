@@ -4,8 +4,8 @@
  * aucun autre `font-size` dans les feuilles de ces pages (test bloquant).
  */
 .p27 .aa {
-  --aa-t-h1: clamp(2.25rem, 0.9rem + 3.8vw, 4.5rem);
-  --aa-t-h2: clamp(1.85rem, 1rem + 2.5vw, 3.5rem);
+  --aa-t-h1: clamp(2.25rem, 1.87rem + 1.91vw, 3.5rem);
+  --aa-t-h2: clamp(1.75rem, 1.44rem + 1.53vw, 2.75rem);
   --aa-t-h3: clamp(1.25rem, 1rem + 1vw, 1.75rem);
   --aa-t-chapo: clamp(1.2rem, 1rem + 0.6vw, 1.5rem);
   --aa-t-corps: clamp(1rem, 0.94rem + 0.25vw, 1.1875rem);
@@ -223,6 +223,10 @@
 .p27 .aa .aa-sec--mocha {
   background: var(--color-mocha);
   color: var(--color-mocha-fg);
+}
+/* Focus clavier lisible sur fond sombre */
+.p27 .aa .aa-sec--mocha :focus-visible {
+  outline-color: var(--color-terracotta-on-mocha);
 }
 .p27 .aa .aa-sec--mocha .aa-carte {
   background: var(--color-mocha-soft);

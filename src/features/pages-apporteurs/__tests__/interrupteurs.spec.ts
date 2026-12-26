@@ -8,9 +8,18 @@ import {
   PAGES_OUVERTES,
 } from "../interrupteurs";
 import { developper } from "../jetons";
-import { pageOuverteParSlug, pagesOuvertes, type EtatPublication } from "../publication";
-import { REGISTRE } from "../registre";
+import {
+  blocagesOuverture,
+  lireContenu,
+  pageOuverteParSlug,
+  pagesOuvertes,
+  type EtatPublication,
+} from "../publication";
+import { REGISTRE, entreeParSlug } from "../registre";
 import { TEMOIN, temoin } from "./essais";
+
+const datee = () => ({ ...temoin(), publieLe: "2026-12-26" });
+const GUIDE = "comment-fonctionne-l-apport-d-affaires";
 
 const tout: EtatPublication = {
   allumees: true,
@@ -27,6 +36,7 @@ const tout: EtatPublication = {
   ouvertes: [TEMOIN],
   montants: true,
   droitVerifie: [],
+  lire: async (slug) => (slug === TEMOIN ? datee() : lireContenu(slug)),
 };
 
 describe("tout est éteint", () => {
@@ -52,6 +62,27 @@ describe("ouverture à trois niveaux", () => {
 
   it("montants éteints : les pages 1 et 61 sont fermées, sans erreur", async () => {
     expect(await pagesOuvertes({ ...tout, montants: false })).toEqual([]);
+  });
+
+  it("sans publieLe : ouverture refusée", async () => {
+    await expect(pagesOuvertes({ ...tout, lire: async () => temoin() })).rejects.toThrow(
+      /publieLe/,
+    );
+  });
+
+  it("gabarit pas encore écrit : page absente, sans erreur", async () => {
+    const etat = { ...tout, ouvertes: [GUIDE], lire: async () => datee() };
+    expect(await pagesOuvertes(etat)).toEqual([]);
+    expect(await pageOuverteParSlug(GUIDE, etat)).toBeNull();
+  });
+
+  it("cas concrets : un identifiant et son slug ne comptent qu'une fois", () => {
+    const entree = entreeParSlug("recommander-la-journee-ia-industriel")!;
+    const casPublie = (x: string) => x.replace("slug-", "id-");
+    const compter = (casLies: string[]) =>
+      blocagesOuverture({ ...datee(), casLies }, entree, { droitVerifie: [], casPublie }).join();
+    expect(compter(["id-a", "slug-a", "id-b"])).toMatch(/moins de 3 cas/);
+    expect(compter(["id-a", "slug-b", "id-c"])).not.toMatch(/moins de 3 cas/);
   });
 
   it.each([

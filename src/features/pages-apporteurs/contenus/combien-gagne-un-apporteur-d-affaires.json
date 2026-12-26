@@ -4,9 +4,8 @@
   "description": "La commission d'un apporteur d'affaires chez Axion-IA.com : le calcul, le moment où elle est due, et ce qui l'annule ou la réduit.",
   "h1": "Combien gagne un apporteur d'affaires chez Axion-IA.com ?",
   "h1Accent": "gagne",
-  "reponse": "{{formule}} Elle est due quand le client a tout payé.",
+  "reponse": "{{formule}} La commission est due quand le client a tout payé.",
   "fil": "La commission de l'apporteur",
-  "publieLe": "2026-12-26",
   "misAJour": "2026-12-26",
   "illustration": {
     "nom": "recu",

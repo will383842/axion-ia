@@ -47,8 +47,10 @@ const entrees = readdirSync(dossier)
   }));
 const rapports = controler(entrees, {
   racine: RACINE,
-  casPublie: (x) => casPublieParSlug(x) !== null || estPublie(x),
+  casPublie: (x) => casPublieParSlug(x)?.id ?? (estPublie(x) ? x : null),
 });
 console.log(tableau(rapports));
+for (const r of rapports)
+  for (const a of r.avertissements) console.log(`AVERTISSEMENT ${r.slug} : ${a}`);
 for (const r of rapports) for (const e of r.erreurs) console.log(`ERREUR ${r.slug} : ${e}`);
 process.exit(rapports.some((r) => r.erreurs.length > 0) ? 1 : 0);

@@ -11,15 +11,15 @@ export const AUTEUR = { nom: "Williams Jullin", chemin: "/fr/equipe/williams" } 
 
 export interface Niveau {
   nom: string;
-  href?: string;
+  href: string;
 }
 
-/** Le fil d'Ariane, le même à l'écran et dans les données. Seul le dernier niveau peut être sans adresse. */
+/** Le fil d'Ariane, le même à l'écran et dans les données. Le dernier niveau est la page elle-même. */
 export function filAriane(page: PageApporteur): Niveau[] {
   return [
     { nom: "Accueil", href: "/fr" },
     { nom: "Devenir apporteur d'affaires", href: "/fr/devenir-commercial-ia" },
-    { nom: page.fil },
+    { nom: page.fil, href: cheminPage(page.slug) },
   ];
 }
 
@@ -53,7 +53,7 @@ export function donneesStructurees(
         "@type": "ListItem",
         position: i + 1,
         name: n.nom,
-        ...(n.href ? { item: `${SITE_URL}${n.href}` } : {}),
+        item: `${SITE_URL}${n.href}`,
       })),
     },
     {
@@ -64,8 +64,8 @@ export function donneesStructurees(
       name: page.titre,
       description: page.description,
       inLanguage: "fr-FR",
-      datePublished: page.publieLe,
-      dateModified: page.misAJour,
+      // Aucune date sans vraie date de publication (F.12).
+      ...(page.publieLe ? { datePublished: page.publieLe, dateModified: page.misAJour } : {}),
       author: { "@type": "Person", name: AUTEUR.nom, url: `${SITE_URL}${AUTEUR.chemin}` },
       publisher: {
         "@type": "Organization",

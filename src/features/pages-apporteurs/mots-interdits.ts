@@ -22,7 +22,14 @@ const SUPPLEMENT: ReadonlyArray<{ nom: string; motif: RegExp }> = [
     nom: "argent facile",
     motif: /argent facile|travail à domicile|gagner de l['’]argent avec l['’]IA/i,
   },
-  { nom: "verser", motif: /(?<!\p{L})vers(er|é|ée|és|ées|ement|ements|ons|ez)(?!\p{L})/iu },
+  {
+    // « vers », « versant », « verso », « version » et « inverse » restent permis.
+    nom: "verser",
+    motif:
+      /(?<!\p{L})vers(e|es|er|é|ée|és|ées|ement|ements|ent|ons|ez|era|eras|erai|erons|erez|eront|erait|eraient)(?!\p{L})/iu,
+  },
+  { nom: "émoji", motif: /\p{Extended_Pictographic}/u },
+  { nom: "TPE", motif: /(?<!\p{L})TPE(?!\p{L})/iu },
   { nom: "parrainage", motif: /parrain/i },
   { nom: "montant de prime", motif: /(prime|challenge)s?[^.?]{0,60}?(\{\{|\d[\d\s]*€|€)/i },
   { nom: "classement", motif: /classement/i },
@@ -45,8 +52,6 @@ const SUPPLEMENT: ReadonlyArray<{ nom: string; motif: RegExp }> = [
   { nom: "prénom", motif: new RegExp(`(?<!\\p{L}|-)(${PRENOMS})(?!\\p{L}|-)`, "u") },
 ];
 
-const AUTRES_PUBLICS = /association|collectivit/i;
-
 /**
  * Noms des tournures interdites d'un texte (un paragraphe à la fois, jetons compris ou remplacés).
  * `entree` donne le contexte : « agent commercial » n'est permis que sur la page n° 13.
@@ -59,9 +64,6 @@ export function tournuresInterditesApporteurs(texte: string, entree?: EntreeRegi
   const noms = new Set<string>();
   for (const { nom, motif } of [...TOURNURES_INTERDITES, ...SUPPLEMENT]) {
     if (motif.test(t)) noms.add(nom);
-  }
-  if (/\bTPE (ou|et) (des |les )?PME\b/i.test(t) && !AUTRES_PUBLICS.test(t)) {
-    noms.add("TPE ou PME seuls");
   }
   if (entree?.numero !== "13" && /agents? commercia/i.test(t)) noms.add("agent commercial");
   return [...noms];

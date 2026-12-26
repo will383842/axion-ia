@@ -54,6 +54,18 @@ export const REGISTRE: ReadonlyArray<EntreeRegistre> = LIGNES.map(
   }),
 );
 
+/** Fichier du gabarit de chaque famille (`gabarits/<nom>.tsx`). Les lots 0b ajoutent les leurs. */
+export const NOM_GABARIT: Readonly<Record<Famille, string>> = {
+  argent: "Argent",
+  guide: "Guide",
+  question: "Question",
+  comparatif: "Comparatif",
+  sommaire: "Sommaire",
+  profil: "Profil",
+  metier: "Metier",
+  situation: "Situation",
+};
+
 /** Pages qui n'ont plus d'objet sans montant affiché (plan 13, A.4). */
 export const NUMEROS_QUI_EXIGENT_LES_MONTANTS: ReadonlySet<string> = new Set(["1", "61"]);
 

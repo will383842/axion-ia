@@ -22,8 +22,8 @@ import { developper } from "./jetons";
 import { DROIT_VERIFIE, type RelectureDroit } from "./interrupteurs";
 import { LIENS_SITE, estOfficiel } from "./liens";
 import { ETIQUETTE_SITUATION, tournuresInterditesApporteurs } from "./mots-interdits";
-import { blocagesOuverture } from "./publication";
-import { entreeParSlug } from "./registre";
+import { blocagesOuverture, type CasPublie } from "./publication";
+import { NOM_GABARIT, entreeParSlug } from "./registre";
 import { communes, mots, phrases, ressemblance, suites, textePropre } from "./ressemblance";
 import { textesCommuns, textesPropres, zones } from "./textes";
 import {
@@ -75,7 +75,7 @@ export interface Entree {
 
 export interface Options {
   racine: string;
-  casPublie: (identifiant: string) => boolean;
+  casPublie: CasPublie;
   droitVerifie?: ReadonlyArray<RelectureDroit>;
   chiffres?: ChiffresPages;
 }
@@ -85,6 +85,8 @@ export interface Rapport {
   numero: string;
   famille: Famille | "?";
   erreurs: string[];
+  /** Signalés, sans rougir. */
+  avertissements: string[];
   blocages: string[];
   mots: number;
   propre: number;
@@ -130,8 +132,17 @@ function brutes(v: unknown, sortie: string[] = []): string[] {
   return sortie;
 }
 
-const MONTANT_TAPE = /\d[\d\s\u00a0\u202f.,]*(€|%|euros?\b|EUR\b)/i;
-const POURCENT = /(\d+(?:[.,]\d+)?)[\s\u00a0\u202f]*%/g;
+const MONTANT_TAPE = /\d[\d\s\u00a0\u202f.,]*(€|%|euros?\b|EUR\b)|pour[\s-]*cents?(?!\p{L})/iu;
+const NOMBRE_EN_LETTRES =
+  "(?:une?|deux|trois|quatre|cinq|six|sept|huit|neuf|dix|onze|douze|treize|quatorze|quinze|seize|vingts?|trente|quarante|cinquante|soixante|cents?|mille|millions?)";
+/** « cinq cents euros », « mille quatre cent quatre-vingt-dix euros ». */
+const MONTANT_EN_LETTRES = new RegExp(
+  `(?<!\\p{L})${NOMBRE_EN_LETTRES}(?:[\\s-]+(?:et[\\s-]+)?${NOMBRE_EN_LETTRES})*[\\s-]+(?:d(?:e\\s+|['’]))?euros?(?!\\p{L})`,
+  "iu",
+);
+const POURCENT = /(\d+(?:[.,]\d+)?)\s*(?:%|pour[\s-]*cents?(?!\p{L}))/giu;
+const MONTANT_AFFICHE = /€|%|pour[\s-]*cents?(?!\p{L})/iu;
+const porteLesMentions = (t: string) => /à titre indicatif/i.test(t) && /selon le contrat/i.test(t);
 const AFFIRMATION = /vous devez|il est obligatoire|la loi (impose|oblige|exige)/i;
 
 function verifierSource(s: Source, racine: string): string | null {
@@ -153,10 +164,13 @@ function controlerSeule(
   o: Options,
   c: ChiffresPages,
   questionsEnLigne: ReadonlySet<string>,
+  avertissements: string[],
 ): string[] {
   const e: string[] = [];
   for (const t of brutes(brut)) {
-    if (MONTANT_TAPE.test(t)) e.push(`montant ou pourcentage tapé en dur : « ${t} »`);
+    if (MONTANT_TAPE.test(t) || MONTANT_EN_LETTRES.test(t)) {
+      e.push(`montant ou pourcentage tapé en dur : « ${t} »`);
+    }
   }
 
   // Longueurs et formes
@@ -168,7 +182,7 @@ function controlerSeule(
   }
   const deux = page.reponse.split(/(?<=[.?])\s+(?=\p{Lu})/u).filter(Boolean);
   if (deux.length !== 2) e.push(`réponse : ${deux.length} phrase(s) au lieu de deux`);
-  if (page.misAJour < page.publieLe) e.push("misAJour antérieur à publieLe");
+  if (page.publieLe && page.misAJour < page.publieLe) e.push("misAJour antérieur à publieLe");
 
   const titres: Array<[string, string | undefined]> = [
     ...page.sections.map((s): [string, string | undefined] => [s.intertitre, s.accent]),
@@ -206,12 +220,15 @@ function controlerSeule(
     }
   }
   for (const zone of z) {
-    const tout = zone.textes.join(" ").toLowerCase();
-    if (
-      /€|%/.test(tout) &&
-      !(tout.includes("à titre indicatif") && tout.includes("selon le contrat"))
-    ) {
+    const tout = zone.textes.join(" ");
+    if (MONTANT_AFFICHE.test(tout) && !porteLesMentions(tout)) {
       e.push(`montant sans « à titre indicatif » et « selon le contrat » : zone « ${zone.nom} »`);
+    }
+  }
+  // Le titre, la description et le fil sont lus seuls (résultats de recherche) : mentions complètes ou aucun montant.
+  for (const champ of ["titre", "description", "fil"] as const) {
+    if (MONTANT_AFFICHE.test(page[champ]) && !porteLesMentions(page[champ])) {
+      e.push(`montant sans « à titre indicatif » et « selon le contrat » : ${champ}`);
     }
   }
 
@@ -304,6 +321,9 @@ function controlerSeule(
   }
 
   // Tailles des exemples (F.10 et F.11)
+  if (page.illustration.taille === "petite") {
+    e.push("l'illustration principale montre une petite structure");
+  }
   if (entree.famille !== "sommaire") {
     const ex = page.sections.flatMap((s) => (s.bloc.type === "exemples" ? s.bloc.exemples : []));
     const petites = ex.filter((x) => x.taille === "petite").length;
@@ -311,7 +331,8 @@ function controlerSeule(
     else {
       if (new Set(ex.map((x) => x.taille)).size < 2) e.push("tous les exemples ont la même taille");
       if (!ex.some((x) => x.taille === "pme")) e.push("aucun exemple de PME");
-      if (petites * 4 > ex.length) e.push("plus d'un exemple sur quatre est de taille « petite »");
+      if (petites > 1) e.push("plus d'un exemple de taille « petite »");
+      if (petites === 0) avertissements.push("aucun exemple de petite structure");
       if (ex[0]!.taille === "petite" || ex[0]!.artisan)
         e.push("le premier exemple est une petite structure");
       if (ex.filter((x) => x.artisan).length > 1)
@@ -334,6 +355,7 @@ export function controler(entrees: ReadonlyArray<Entree>, o: Options): Rapport[]
       numero: "?",
       famille: "?",
       erreurs: [],
+      avertissements: [],
       blocages: [],
       mots: 0,
       propre: 0,
@@ -358,7 +380,9 @@ export function controler(entrees: ReadonlyArray<Entree>, o: Options): Rapport[]
     let page: PageApporteur;
     try {
       page = developper(lu.data, c);
-      r.erreurs.push(...controlerSeule(page, entree, brut, o, c, questionsEnLigne));
+      r.erreurs.push(
+        ...controlerSeule(page, entree, brut, o, c, questionsEnLigne, r.avertissements),
+      );
     } catch (err) {
       r.erreurs.push((err as Error).message);
       continue;
@@ -369,6 +393,8 @@ export function controler(entrees: ReadonlyArray<Entree>, o: Options): Rapport[]
         casPublie: o.casPublie,
       }),
     );
+    const gabarit = `src/features/pages-apporteurs/gabarits/${NOM_GABARIT[entree.famille]}.tsx`;
+    if (!existsSync(resolve(o.racine, gabarit))) r.blocages.push("gabarit pas encore écrit");
     valides.push({ r, page, famille: entree.famille });
   }
 

@@ -43,7 +43,7 @@ const FAUTES: ReadonlyArray<[string, (p: PageApporteur) => void, RegExp]> = [
   ],
   [
     "autre pourcentage",
-    (p) => texte(p, "Soit 30\u00a0pour cent, ou 30%, à titre indicatif, selon le contrat."),
+    (p) => texte(p, "Soit 30\u00a0pour cent, à titre indicatif, selon le contrat."),
     /autre que le taux/,
   ],
   [
@@ -103,10 +103,34 @@ const FAUTES: ReadonlyArray<[string, (p: PageApporteur) => void, RegExp]> = [
   ],
   ["une seule taille", (p) => exemples(p).forEach((x) => (x.taille = "pme")), /même taille/],
   [
-    "trop de petites structures",
+    "deux petites structures",
     (p) => (exemples(p)[1]!.taille = "petite"),
-    /un exemple sur quatre/,
+    /plus d'un exemple de taille « petite »/,
   ],
+  [
+    "illustration petite",
+    (p) => (p.illustration.taille = "petite"),
+    /illustration principale montre une petite structure/,
+  ],
+  ...(
+    [
+      ["15 pour cent", "Soit 15 pour cent"],
+      ["quinze pour cent", "Soit quinze pour cent"],
+      ["cinq cents euros", "Soit cinq cents euros"],
+      ["en toutes lettres long", "Soit mille quatre cent quatre-vingt-dix euros"],
+    ] as const
+  ).map(([nom, t]): [string, (p: PageApporteur) => void, RegExp] => [
+    `montant écrit à la main : ${nom}`,
+    (p) => texte(p, `${t}, à titre indicatif, selon le contrat.`),
+    /tapé en dur/,
+  ]),
+  ...(["titre", "description", "fil"] as const).map(
+    (champ): [string, (p: PageApporteur) => void, RegExp] => [
+      `montant dans ${champ} sans les mentions`,
+      (p) => (p[champ] = "La commission d'un apporteur : {{commission}} HT"),
+      new RegExp(`selon le contrat » : ${champ}`),
+    ],
+  ),
   ["petite structure en premier", (p) => exemples(p).reverse(), /premier exemple/],
   [
     "deux artisans",
@@ -121,8 +145,19 @@ const FAUTES: ReadonlyArray<[string, (p: PageApporteur) => void, RegExp]> = [
   ["accent du grand titre", (p) => (p.h1Accent = "zzz"), /h1Accent absent/],
   ["questions sans intertitre", (p) => delete p.questionsIntertitre, /questions sans intertitre/],
   ["question sans source", (p) => delete p.questions[0]!.sources, /question sans source/],
-  ["mise à jour avant publication", (p) => (p.misAJour = "2026-01-01"), /antérieur/],
-  ["date absente", (p) => delete (p as Partial<PageApporteur>).publieLe, /schéma : publieLe/],
+  [
+    "mise à jour avant publication",
+    (p) => {
+      p.publieLe = "2026-06-01";
+      p.misAJour = "2026-01-01";
+    },
+    /antérieur/,
+  ],
+  [
+    "mise à jour absente",
+    (p) => delete (p as Partial<PageApporteur>).misAJour,
+    /schéma : misAJour/,
+  ],
   ["section en double", (p) => (p.sections[1]!.id = p.sections[0]!.id), /section en double/],
   [
     "carte vers une page inconnue",
@@ -190,7 +225,15 @@ describe("chaque règle rougit sur un contenu fautif", () => {
     ["vidéo", "Voyez la vidéo."],
     ["Axion-IA seul", "Chez Axion-IA aujourd'hui."],
     ["agent commercial", "Vous êtes agent commercial."],
-    ["TPE ou PME seuls", "Pour les TPE ou PME."],
+    ["TPE", "Pour les TPE ou PME."],
+    ["TPE", "Pour les TPE/PME."],
+    ["TPE", "Pour les TPE et PME, associations comprises."],
+    ["TPE", "Pour une TPE."],
+    ["émoji", "La commission \u{1F4B0}"],
+    ["verser", "Axion-IA.com verse la commission."],
+    ["verser", "La société versera la commission."],
+    ["verser", "Les clients versent un acompte."],
+    ["verser", "Nous versons la commission."],
     ["mise en relation", "Une mise en relation."],
     ["je travaille avec Axion-IA.com", "Je travaille avec Axion-IA.com."],
     ["texte de maquette", "Emplacement à remplir."],
@@ -199,6 +242,61 @@ describe("chaque règle rougit sur un contenu fautif", () => {
     ["prénom", "Sophie présente un dirigeant."],
   ])("tournure « %s »", (nom, phrase) => {
     expect(rapport((p) => texte(p, phrase)).erreurs.join("\n")).toContain(`« ${nom} »`);
+  });
+
+  it("« vers », « versant », « verso », « version » et « inverse » restent permis", () => {
+    const r = rapport((p) =>
+      texte(p, "Allez vers le versant, au verso, dans la version inverse du contrat."),
+    );
+    expect(r.erreurs.join("\n")).not.toContain("« verser »");
+  });
+
+  it("montant au titre avec les deux mentions : pas d'erreur de mention", () => {
+    const r = rapport((p) => (p.fil = "{{taux}} à titre indicatif, selon le contrat"));
+    expect(r.erreurs.join("\n")).not.toMatch(/selon le contrat » : fil/);
+  });
+
+  describe("tailles des exemples (F.11)", () => {
+    const garder = (p: PageApporteur, tailles: ReadonlyArray<"petite" | "pme">) => {
+      const b = section(p, "structures").bloc;
+      if (b.type !== "exemples") throw new Error("bloc exemples attendu");
+      b.exemples = tailles.map((taille, i) => ({
+        titre: `Exemple ${i}`,
+        texte: "Plusieurs équipes.",
+        taille,
+      }));
+    };
+    const fautes = (tailles: ReadonlyArray<"petite" | "pme">) =>
+      rapport((p) => garder(p, tailles)).erreurs.filter((e) => /petite/.test(e));
+
+    it("1 sur 3 accepté", () => {
+      expect(fautes(["pme", "petite", "pme"])).toEqual([]);
+    });
+    it("2 sur 8 refusé", () => {
+      expect(fautes(["pme", "petite", "pme", "pme", "petite", "pme", "pme", "pme"])).toEqual([
+        "plus d'un exemple de taille « petite »",
+      ]);
+    });
+    it("petite en premier refusé", () => {
+      expect(fautes(["petite", "pme", "pme"])).toEqual([
+        "le premier exemple est une petite structure",
+      ]);
+    });
+    it("aucune petite : avertissement, pas d'erreur", () => {
+      const r = rapport((p) => garder(p, ["pme", "pme"]));
+      expect(r.avertissements).toContain("aucun exemple de petite structure");
+      expect(r.erreurs.join("\n")).not.toMatch(/petite structure/);
+    });
+  });
+
+  it("page sans publieLe : écrite, mais l'ouverture est bloquée ; datée, elle ne l'est pas", () => {
+    expect(rapport(() => undefined).blocages.join()).toMatch(/publieLe/);
+    expect(rapport((p) => (p.publieLe = "2026-12-26")).blocages).toEqual([]);
+  });
+
+  it("gabarit pas encore écrit : ouverture bloquée", () => {
+    const r = rapport(() => undefined, "comment-fonctionne-l-apport-d-affaires");
+    expect(r.blocages.join()).toMatch(/gabarit pas encore écrit/);
   });
 
   it("page [D] : droit, mention et adresse officielle exigés ; ouverture bloquée sans relecture", () => {

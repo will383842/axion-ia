@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { entreesPlan, lignesLlms } from "../plan-et-llms";
 import { etatReel } from "../publication";
-import { TEMOIN } from "./essais";
+import { TEMOIN, temoin } from "./essais";
 
 const ouvert = () => ({
   ...etatReel(),
@@ -10,6 +10,7 @@ const ouvert = () => ({
   familles: { ...etatReel().familles, argent: true },
   ouvertes: [TEMOIN],
   montants: true,
+  lire: async () => ({ ...temoin(), publieLe: "2026-12-26" }),
 });
 
 describe("plan du site et llms.txt", () => {

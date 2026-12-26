@@ -1,19 +1,13 @@
 // @vitest-environment node
 /**
- * Plan 13, F.1 et F.2 : une seule échelle de caractères, et aucun débordement.
- * La première partie lit les feuilles (toujours jouée). La seconde MESURE chaque élément dans Chromium à 320, 380,
- * 768, 1366 et 2560 px : elle ne se joue que si un navigateur est installé (sinon signalée « sautée »).
- * `AA_CAPTURES=<dossier>` garde une capture par largeur.
+ * Plan 13, F.1 et F.12 : une seule échelle de caractères et ses bornes. Les débordements (F.2) sont MESURÉS dans un
+ * navigateur par `tests/e2e/refonte/apporteurs-guides.spec.ts`.
  */
-import { existsSync, mkdirSync, readFileSync, readdirSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
-import { createElement } from "react";
-import { chromium, type Browser } from "playwright";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 
-import { PageApporteurs } from "../gabarits/Page";
-import { entreeParSlug } from "../registre";
-import { RACINE, TEMOIN, temoin } from "./essais";
+import { RACINE } from "./essais";
 
 const FEUILLES = join(RACINE, "public/refonte/pages");
 const feuilles = readdirSync(FEUILLES).filter((f) => /^pages-apporteurs.*\.css$/.test(f));
@@ -55,99 +49,60 @@ describe("feuilles des pages apporteurs", () => {
     for (const v of ["h1", "h2", "h3", "chapo", "corps"]) expect(min(v)).toBeGreaterThanOrEqual(16);
     for (const v of ["petit", "etiquette"]) expect(min(v)).toBeGreaterThanOrEqual(14);
   });
+
+  it("focus clavier visible sur fond sombre", () => {
+    expect(lire("pages-apporteurs.css")).toMatch(
+      /\.p27 \.aa \.aa-sec--mocha :focus-visible\s*\{\s*outline-color: var\(--color-terracotta-on-mocha\);/,
+    );
+    expect(readFileSync(join(RACINE, "src/app/globals.css"), "utf8")).toContain(
+      "--color-terracotta-on-mocha:",
+    );
+  });
 });
 
-/** Le navigateur de Playwright, ou celui préinstallé des sessions cloud. */
-const executable = (() => {
-  for (const chemin of [() => chromium.executablePath(), () => "/opt/pw-browsers/chromium"]) {
-    try {
-      const c = chemin();
-      if (existsSync(c)) return c;
-    } catch {
-      /* navigateur absent */
-    }
-  }
-  return null;
-})();
-
-/** La page témoin seule, avec les jetons de couleur de `globals.css` et le socle (ni tête ni pied du site). */
-async function document(): Promise<string> {
-  const { renderToStaticMarkup } = await import("react-dom/server");
-  const element = await PageApporteurs({ page: temoin(), entree: entreeParSlug(TEMOIN)! });
-  const corps = renderToStaticMarkup(createElement("main", null, element));
-  const globales = readFileSync(join(RACINE, "src/app/globals.css"), "utf8");
-  const jetons = [...globales.matchAll(/^\s*(--(?:color|duration)-[\w-]+):\s*([^;]+);/gm)]
-    .map((m) => `${m[1]}:${m[2]};`)
-    .join("");
-  return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>:root{${jetons}--font-sans:system-ui,sans-serif;--font-serif:Georgia,serif}*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}svg{display:block}body{font-family:var(--font-sans)}</style></head><body>${corps}</body></html>`;
+/** Valeur en pixels d'une variable `clamp(Xrem, Yrem + Zvw, Wrem)` à une largeur donnée. */
+function pixels(css: string, variable: string, largeur: number): number {
+  const m = css.match(
+    new RegExp(
+      `--aa-t-${variable}:\\s*clamp\\(([\\d.]+)rem,\\s*([\\d.]+)rem \\+ ([\\d.]+)vw,\\s*([\\d.]+)rem\\)`,
+    ),
+  );
+  if (!m) throw new Error(`variable --aa-t-${variable} illisible`);
+  const [min, base, vw, max] = m.slice(1).map(Number) as [number, number, number, number];
+  return Math.min(max * 16, Math.max(min * 16, base * 16 + (vw * largeur) / 100));
 }
 
-/** Exécutée DANS la page : ce qui sort de la fenêtre, de son cadre, ou touche le bord. */
-function mesurer(): string[] {
-  const d = window.document;
-  const sorties: string[] = [];
-  const nom = (e: Element) => `${e.tagName.toLowerCase()}.${e.getAttribute("class") ?? ""}`;
-  for (const e of d.querySelectorAll(".aa *")) {
-    if (e.closest("svg") && e.tagName !== "svg") continue;
-    const r = e.getBoundingClientRect();
-    if (r.width === 0 && r.height === 0) continue;
-    if (r.left < -0.5 || r.right > d.documentElement.clientWidth + 0.5) {
-      sorties.push(`${nom(e)} sort de la fenêtre`);
-    }
-    const h = e as HTMLElement;
-    if (h.clientWidth > 0 && h.scrollWidth > h.clientWidth + 1) {
-      sorties.push(`${nom(e)} déborde de son cadre`);
-    }
+/** Fautes aux bornes de F.12. `chiffre` : la variable des grands chiffres. */
+function fautesDEchelle(css: string, chiffre: string): string[] {
+  const f: string[] = [];
+  for (const l of [320, 1366, 2560]) {
+    const [h1, h2] = [pixels(css, "h1", l), pixels(css, "h2", l)];
+    if (h1 > 56.05) f.push(`H1 à ${l} : ${h1}`);
+    if (pixels(css, chiffre, l) > 56.05) f.push(`grand chiffre à ${l}`);
+    if (h2 >= h1) f.push(`H2 >= H1 à ${l}`);
   }
-  // Décors : bornés dans leur cadre, avec 8 px de marge au moins.
-  for (const e of d.querySelectorAll(".aa-rond, .aa-piece, .aa-recu")) {
-    const r = e.getBoundingClientRect();
-    const c = e.parentElement!.getBoundingClientRect();
-    if (Math.min(r.left - c.left, r.top - c.top, c.right - r.right, c.bottom - r.bottom) < 7.5) {
-      sorties.push(`${nom(e)} à moins de 8 px du bord de son cadre`);
-    }
-  }
-  return sorties;
+  const h2 = pixels(css, "h2", 1366);
+  if (h2 < 40 || h2 > 44) f.push(`H2 à 1366 : ${h2}`);
+  if (Math.abs(pixels(css, "h2", 320) - 28) > 0.5) f.push("H2 à 320");
+  if (Math.abs(pixels(css, "h1", 320) - 36) > 0.5) f.push("H1 à 320");
+  return f;
 }
 
-describe.skipIf(!executable)("débordements mesurés dans Chromium", () => {
-  let chrome: Browser;
-  let html: string;
-  beforeAll(async () => {
-    chrome = await chromium.launch({ executablePath: executable! });
-    html = await document();
-  }, 60_000);
-  afterAll(async () => {
-    await chrome?.close();
+describe("tailles des titres (F.12)", () => {
+  const css = lire("pages-apporteurs.css");
+  const chiffre = css.match(/\.aa-recu-n\s*\{[^}]*font-size:\s*var\(--aa-t-([a-z0-9]+)\)/)![1]!;
+
+  it("H1, H2 et grands chiffres dans les bornes", () => {
+    expect(fautesDEchelle(css, chiffre)).toEqual([]);
   });
 
-  it("la mesure rougit sur un élément qui sort et sur un décor collé au bord", async () => {
-    const page = await chrome.newPage({ viewport: { width: 320, height: 768 } });
-    await page.setContent(
-      `<div class="aa"><p style="width:900px">trop large</p><div style="width:200px"><span class="aa-piece" style="display:block;width:20px;height:20px"></span></div></div>`,
-    );
-    const fautes = (await page.evaluate(mesurer)).join("\n");
-    await page.close();
-    expect(fautes).toMatch(/sort de la fenêtre/);
-    expect(fautes).toMatch(/à moins de 8 px/);
-  });
-
-  it.each([320, 380, 768, 1366, 2560])("à %d px : rien ne sort", async (largeur) => {
-    const page = await chrome.newPage({ viewport: { width: largeur, height: 768 } });
-    await page.setContent(html, { waitUntil: "load" });
-    const fautes = await page.evaluate(mesurer);
-    const dossier = process.env["AA_CAPTURES"];
-    if (dossier) {
-      mkdirSync(dossier, { recursive: true });
-      await page.screenshot({ path: join(dossier, `page-${largeur}.png`), fullPage: true });
-      await page.screenshot({ path: join(dossier, `haut-${largeur}.png`) });
-    }
-    if (largeur === 1366) {
-      // Bouton visible sans défiler à 1366 × 768, en laissant 100 px à la tête du site.
-      const bouton = await page.locator(".aa-hero .aa-btn").boundingBox();
-      expect(bouton!.y + bouton!.height).toBeLessThanOrEqual(668);
-    }
-    await page.close();
-    expect([...new Set(fautes)]).toEqual([]);
+  it("la règle rougit sur l'ancienne échelle", () => {
+    const ancienne = css
+      .replace(/(--aa-t-h1:)[^;]+/, "$1 clamp(2.25rem, 0.9rem + 3.8vw, 4.5rem)")
+      .replace(/(--aa-t-h2:)[^;]+/, "$1 clamp(1.85rem, 1rem + 2.5vw, 3.5rem)");
+    const fautes = fautesDEchelle(ancienne, chiffre).join("\n");
+    expect(fautes).toMatch(/H1 à 1366/);
+    expect(fautes).toMatch(/H2 à 1366/);
+    expect(fautes).toMatch(/grand chiffre/);
   });
 });

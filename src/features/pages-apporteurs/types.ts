@@ -140,9 +140,17 @@ export const pageSchema = z
     chapo: texte.optional(),
     /** Libellé court de la page dans le fil d'Ariane (dernier niveau) et les liens. */
     fil: texte,
-    publieLe: dateIso,
+    /** Absent tant que la page n'a pas de vraie date : elle ne peut alors pas s'ouvrir. */
+    publieLe: dateIso.optional(),
     misAJour: dateIso,
-    illustration: z.object({ nom: texte, mots: z.array(texte).optional() }).strict(),
+    illustration: z
+      .object({
+        nom: texte,
+        mots: z.array(texte).optional(),
+        /** Taille de l'entreprise dessinée : jamais « petite » (F.11). */
+        taille: z.enum(TAILLES).optional(),
+      })
+      .strict(),
     sections: z.array(sectionSchema).min(2),
     questionsIntertitre: texte.optional(),
     questions: z.array(z.object({ question: texte, reponse: texte, sources }).strict()).default([]),
