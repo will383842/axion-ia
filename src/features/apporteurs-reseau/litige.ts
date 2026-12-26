@@ -12,6 +12,9 @@
 // alors être suspendue). Aucun `server-only`.
 
 import { PREFIXE_MOTIF_PRIME_A_REPRENDRE } from "./challenge-regles";
+import { PREFIXE_PALIER_COMPLEMENT } from "./commandes";
+import { suspenduePourRejet } from "./encaissement-rejete";
+import { paiementIntegralLe } from "./paiement-integral";
 import { estPrimeChallenge } from "./prime-challenge";
 import { signalerErreurReseau } from "./signaler";
 import { prisma } from "@/lib/prisma";
@@ -156,6 +159,16 @@ export async function suspendreCommission(
   return { ok: true };
 }
 
+/** Un complément porte un identifiant au hasard : sa facture est celle de sa ligne d'origine. */
+async function factureDerriere(l: { factureId: string; palier: string | null }): Promise<string> {
+  if (!(l.palier ?? "").startsWith(PREFIXE_PALIER_COMPLEMENT)) return l.factureId;
+  const origine = await prisma.commissionApporteur.findUnique({
+    where: { id: l.palier!.slice(PREFIXE_PALIER_COMPLEMENT.length) },
+    select: { factureId: true },
+  });
+  return origine?.factureId ?? l.factureId;
+}
+
 export async function leverSuspension(
   id: string,
   acteurId: string | null = null,
@@ -168,6 +181,7 @@ export async function leverSuspension(
     select: {
       litigeDepuis: true,
       litigeMotif: true,
+      palier: true,
       factureId: true,
       parrainage: true,
       apporteurId: true,
@@ -181,6 +195,27 @@ export async function leverSuspension(
       ok: false,
       message:
         "Cette commission attend la décision sur la reprise de la prime : décidez sur la page des primes du challenge.",
+    };
+  // Encaissement rejeté : sans nouveau paiement, l'autofacture partirait sur une vente impayée.
+  if (
+    suspenduePourRejet(avant) &&
+    !estPrimeChallenge(avant) &&
+    (await paiementIntegralLe([await factureDerriere(avant)])) === null
+  )
+    return {
+      ok: false,
+      message:
+        "Le client n'a pas encore repayé : enregistrez d'abord le nouvel encaissement, puis levez la suspension.",
+    };
+  // Prime suspendue par un rejet, puis passée « à reprendre » par le constat : la décision d'abord.
+  if (
+    suspenduePourRejet(avant) &&
+    estPrimeChallenge(avant) &&
+    (await prisma.challengePrime.count({ where: { commissionId: id, statut: "a_reprendre" } })) > 0
+  )
+    return {
+      ok: false,
+      message: "Cette prime est à reprendre : décidez d'abord sur la page des primes du challenge.",
     };
   const depuis = new Date(avant.litigeDepuis.getTime());
   const motif = avant.litigeMotif;

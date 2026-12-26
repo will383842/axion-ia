@@ -33,7 +33,13 @@ export function BlocEncaissementRejete({
         <p>Aucun encaissement sur une commande à commission.</p>
       ) : (
         <form action={action} className="flex flex-col gap-[var(--space-admin-2)]">
-          <select name="paymentId" required defaultValue="" className="admin-input">
+          <select
+            name="paymentId"
+            required
+            defaultValue=""
+            className="admin-input"
+            aria-label="Encaissement rejeté par la banque"
+          >
             <option value="" disabled>
               Choisir l&apos;encaissement…
             </option>

@@ -37,6 +37,7 @@ import {
 } from "@/features/apporteurs-reseau/commissions";
 import {
   encaissementRejeteActif,
+  PREFIXE_MOTIF_ENCAISSEMENT_REJETE,
   lireEncaissementsRejetables,
   lireVirementsAFaire,
   PREFIXE_MOTIF_SOLDE_NEGATIF,
@@ -482,7 +483,13 @@ export default async function CommissionsApporteursPage({ params, searchParams }
                       </p>
                     ) : null}
                   </div>
-                  {peutPayer && !gel ? (
+                  {v.facturesNonCouvertes ? (
+                    <p role="alert" className="font-semibold">
+                      Ne pas virer : encaissement non enregistré (n°{" "}
+                      {v.facturesNonCouvertes.join(", ")}).
+                    </p>
+                  ) : null}
+                  {peutPayer && !gel && !v.facturesNonCouvertes ? (
                     <div className="flex flex-col gap-[var(--space-admin-2)]">
                       <form action={ouvrirRibAVirerAction}>
                         <input type="hidden" name="apporteurId" value={v.apporteurId} />
@@ -668,7 +675,10 @@ export default async function CommissionsApporteursPage({ params, searchParams }
                       className="text-[length:var(--text-admin-sm)]"
                       style={{ color: "var(--color-admin-warning)" }}
                     >
-                      Suspendue depuis le {dateFr(c.litigeDepuis)} : contestation écrite du client
+                      Suspendue depuis le {dateFr(c.litigeDepuis)} :{" "}
+                      {c.litigeMotif?.startsWith(PREFIXE_MOTIF_ENCAISSEMENT_REJETE)
+                        ? "paiement du client rejeté"
+                        : "contestation écrite du client"}
                       {c.litigeMotif ? ` (${c.litigeMotif})` : ""}. Ni facturée ni versée.
                     </p>
                   ) : null}

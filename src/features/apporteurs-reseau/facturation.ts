@@ -40,6 +40,7 @@ import { destinataireAlertesInternes } from "@/lib/destinataires-internes";
 import { decryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
 import { enqueueEmail } from "@/server/queue/queues";
+import { dateDeSolde } from "@/server/qualiopi/financements/facture-libre-pur";
 import { ttcCents } from "@/server/qualiopi/financements/facture-vivante";
 
 import {
@@ -67,7 +68,9 @@ import {
   libelleMois,
   objectifVirement,
 } from "./autofacture-donnees";
+import { alerteInterne } from "./alerte-interne";
 import { lireEntrepriseParSiren, type ResultatRegistre } from "./annuaire";
+import { justificatifsImmatriculationConformes } from "./controle-registre";
 import { envoyerConfirmationVirement, jobIdVirementFait, type ResultatEnvoi } from "./envois";
 import { envoyerEmailArgent, signalerSiNonParti } from "./envoi-argent";
 import { etatVigilance, euros } from "./regles";
@@ -80,8 +83,10 @@ import {
   MESSAGE_VERSEMENT_EN_ATTENTE,
   verrouillerDemandes,
 } from "./examen-commission";
+import { PREFIXE_PALIER_COMPLEMENT } from "./commandes";
+import { PREFIXE_MOTIF_ENCAISSEMENT_REJETE } from "./encaissement-rejete";
 import { paiementIntegralLe } from "./paiement-integral";
-import { facturesClientDesLignes } from "./prime-challenge";
+import { ACTIVITE_PRIME_CHALLENGE, facturesClientDesLignes } from "./prime-challenge";
 import {
   figerPiece,
   dateEmissionDeLaPiece,
@@ -1044,13 +1049,14 @@ export async function facturerCommissionsDues(
 
 // ── Entreprise fermée entre l'autofacture et le virement (3-G2) ──────────
 
-export function jobIdAlerteEntrepriseFermee(apporteurId: string, numero: string): string {
-  return `apporteur-entreprise-fermee-${apporteurId}-${numero}`;
+export function jobIdAlerteEntrepriseFermee(apporteurId: string, siren: string): string {
+  return `apporteur-entreprise-fermee-${apporteurId}-${siren}`;
 }
 
 /**
  * Relit au registre l'entreprise des apporteurs dont une autofacture attend son virement. Fermée ou
- * introuvable : UNE alerte interne (clé = apporteur + plus ancienne autofacture en attente). Rien
+ * introuvable : UNE alerte interne (clé = apporteur + SIREN ; « introuvable » est tu quand le
+ * justificatif d'immatriculation a été validé sur pièce). Rien
  * n'est écrit sur les commissions : le virement n'est pas bloqué. Registre muet : on redemandera.
  * Rend le nombre d'alertes émises.
  */
@@ -1058,7 +1064,13 @@ export async function signalerEntreprisesFermeesAvantVirement(
   maintenant: Date = new Date(),
 ): Promise<number> {
   const lignes = await prisma.commissionApporteur.findMany({
-    where: { statut: "due", autofactureNumero: { not: null }, montantCents: { not: null } },
+    where: {
+      statut: "due",
+      autofactureNumero: { not: null },
+      montantCents: { not: null },
+      // Une ligne suspendue n'attend pas son virement.
+      ...(await horsLitige()),
+    },
     select: {
       apporteurId: true,
       autofactureNumero: true,
@@ -1074,33 +1086,29 @@ export async function signalerEntreprisesFermeesAvantVirement(
       const siren = l.apporteur.siren;
       const numero = l.autofactureNumero!;
       if (!siren) continue;
-      const jobId = jobIdAlerteEntrepriseFermee(apporteurId, numero);
+      const jobId = jobIdAlerteEntrepriseFermee(apporteurId, siren);
       if (await dejaEnvoye(jobId)) continue;
       const r = await etatAuRegistre(siren, maintenant);
       if (!r.ok && r.raison === "indisponible") continue;
       if (r.ok && r.entreprise.active) continue;
+      if (!r.ok && (await justificatifsImmatriculationConformes([apporteurId])).has(apporteurId))
+        continue;
       const constat = r.ok ? "indiquée fermée" : "introuvable";
       const nom =
         [decryptPii(l.apporteur.prenom), decryptPii(l.apporteur.nom)].filter(Boolean).join(" ") ||
         "un apporteur";
-      await enqueueEmail(
-        "qualiopi-alerte-interne",
-        destinataireAlertesInternes(),
-        "fr",
-        {
-          niveau: "important",
-          code: "apporteur_entreprise_fermee_avant_virement",
-          titre: `Entreprise ${constat} avant virement : ${nom}`,
-          message: `L'entreprise de ${nom} est ${constat} au registre public alors que l'autofacture ${numero} attend son virement. Rien n'est bloqué : demandez un justificatif avant de virer.`,
-          cibleType: "ApporteurReseau",
-          cibleId: apporteurId,
-          createdAt: maintenant.toLocaleDateString("fr-FR"),
-          rubrique: "apporteurs",
-          chemin: `apporteurs/${apporteurId}`,
-        },
-        { jobId, entityType: "ApporteurReseau", entityId: apporteurId },
-      );
-      alertes += 1;
+      const ficheConsole = `apporteurs/${apporteurId}`;
+      const partie = await alerteInterne({
+        jobId,
+        code: "apporteur_entreprise_fermee_avant_virement",
+        titre: `Entreprise ${constat} avant virement : ${nom}`,
+        message: `L'entreprise de ${nom} est ${constat} au registre public alors que l'autofacture ${numero} attend son virement. Rien n'est bloqué : demandez un justificatif avant de virer.`,
+        cibleType: "ApporteurReseau",
+        cibleId: apporteurId,
+        chemin: ficheConsole,
+        maintenant,
+      });
+      if (partie) alertes += 1;
     } catch (err) {
       signalerErreurReseau("entreprise fermée avant virement : alerte", err);
     }
@@ -1118,7 +1126,7 @@ export function encaissementRejeteActif(): boolean {
   return process.env.APPORTEUR_ENCAISSEMENT_REJETE_ENABLED === "true";
 }
 
-export const PREFIXE_MOTIF_ENCAISSEMENT_REJETE = "[encaissement rejeté]";
+export { PREFIXE_MOTIF_ENCAISSEMENT_REJETE };
 export const MOTIF_REJET_MIN = 10;
 
 /** Lignes qui ne sont ni versées ni reprises : celles qu'un rejet suspend. */
@@ -1157,6 +1165,8 @@ async function etatEncaissement(
       montantHtCents: true,
       montantTtcCents: true,
       montantTvaCents: true,
+      paidAt: true,
+      devisId: true,
     },
   });
   if (!facture) return null;
@@ -1167,18 +1177,21 @@ async function etatEncaissement(
     }),
     db.payment.findMany({
       where: { factureFormationId: factureId },
-      select: { amountCents: true, status: true },
+      select: { amountCents: true, status: true, paidAt: true },
     }),
   ]);
-  const encaisseCents = paiements
-    .filter((p) => p.status === "succeeded")
-    .reduce((s, p) => s + p.amountCents, 0);
+  const reussis = paiements.filter((p) => p.status === "succeeded");
+  const encaisseCents = reussis.reduce((s, p) => s + p.amountCents, 0);
   const duNetCents = avoirs.reduce((s, a) => s + ttcCents(a), ttcCents(facture));
   const htNetCents = avoirs.reduce((s, a) => s + a.montantHtCents, facture.montantHtCents);
   return {
     numero: facture.numero,
     statut: facture.statut,
     encaisseCents,
+    devisId: facture.devisId,
+    paidAt: facture.paidAt,
+    /** Jour où les encaissements QUI RESTENT ont soldé la facture. */
+    soldeLe: dateDeSolde(reussis, duNetCents),
     // Tout annulé par avoir : plus rien à encaisser.
     couverte: htNetCents <= 0 || encaisseCents >= duNetCents,
     avecRejet: paiements.some((p) => p.status === "failed"),
@@ -1193,12 +1206,41 @@ async function etatEncaissement(
 async function facturesNonEncaissees(factureIds: readonly string[]): Promise<string[]> {
   const membres = await facturesDeLaMemeCommande(prisma, factureIds);
   const numeros: string[] = [];
+  // Par commande : ce qui est vraiment encaissé. Tout annulé par avoir sans un euro reçu = rien à verser.
+  const parCommande = new Map<string, { encaisseCents: number; numeros: string[] }>();
   for (const m of membres) {
     const e = await etatEncaissement(prisma, m.id);
-    if (!e || e.couverte || e.statut === "brouillon" || e.statut === "annulee") continue;
-    if (e.statut === "payee" || e.avecRejet) numeros.push(e.numero);
+    if (!e || e.statut === "brouillon" || e.statut === "annulee") continue;
+    const cle = e.devisId ?? m.id;
+    const cur = parCommande.get(cle) ?? { encaisseCents: 0, numeros: [] };
+    cur.encaisseCents += e.encaisseCents;
+    cur.numeros.push(e.numero);
+    parCommande.set(cle, cur);
+    if (!e.couverte && (e.statut === "payee" || e.avecRejet)) numeros.push(e.numero);
   }
+  for (const c of parCommande.values()) if (c.encaisseCents <= 0) numeros.push(...c.numeros);
   return [...new Set(numeros)].sort();
+}
+
+/**
+ * Les factures client derrière des lignes à verser. Un COMPLÉMENT porte un identifiant au hasard :
+ * sa vraie facture est celle de sa ligne d'origine.
+ */
+async function facturesDerriere(
+  lignes: ReadonlyArray<{ activite: string; factureId: string; palier: string | null }>,
+): Promise<string[]> {
+  const origines = lignes.flatMap((l) =>
+    (l.palier ?? "").startsWith(PREFIXE_PALIER_COMPLEMENT)
+      ? [l.palier!.slice(PREFIXE_PALIER_COMPLEMENT.length)]
+      : [],
+  );
+  const lues = origines.length
+    ? await prisma.commissionApporteur.findMany({
+        where: { id: { in: origines } },
+        select: { activite: true, factureId: true },
+      })
+    : [];
+  return facturesClientDesLignes([...lignes, ...lues]);
 }
 
 export interface EncaissementRejetable {
@@ -1304,11 +1346,43 @@ export async function rejeterEncaissement(e: {
               });
         factureRouverte = u.count === 1;
       }
+      // Encore couverte, mais soldée plus TARD que ne le disait l'encaissement rejeté : la date suit
+      // (elle fixe le délai du virement et le compte des challenges). Jamais avancée.
+      if (etat.couverte && etat.soldeLe && etat.paidAt && etat.soldeLe > etat.paidAt)
+        await tx.factureFormation.update({
+          where: { id: factureId },
+          data: { paidAt: etat.soldeLe },
+        });
       let suspendues = 0;
       if (!etat.couverte) {
+        // Avec la commande : ses compléments, et les primes de challenge qui comptent ces factures.
+        const lignes = await tx.commissionApporteur.findMany({
+          where: commande,
+          select: { id: true, apporteurId: true },
+        });
+        const ids = new Set(membres.map((m) => m.id));
+        const primes = await tx.challengePrime.findMany({
+          where: {
+            apporteurId: { in: [...new Set(lignes.map((l) => l.apporteurId))] },
+            commissionId: { not: null },
+          },
+          select: { commissionId: true, preuves: true },
+        });
+        const primesTouchees = primes.flatMap((p) =>
+          Array.isArray(p.preuves) &&
+          (p.preuves as Array<{ factureId?: string; factureCleId?: string } | null>).some(
+            (x) => ids.has(x?.factureId ?? "") || ids.has(x?.factureCleId ?? ""),
+          )
+            ? [p.commissionId!]
+            : [],
+        );
         const u = await tx.commissionApporteur.updateMany({
           where: {
-            ...commande,
+            OR: [
+              commande,
+              { palier: { in: lignes.map((l) => `${PREFIXE_PALIER_COMPLEMENT}${l.id}`) } },
+              { id: { in: primesTouchees }, activite: ACTIVITE_PRIME_CHALLENGE },
+            ],
             litigeDepuis: null,
             statut: { in: [...SUSPENDABLES_APRES_REJET] },
           },
@@ -1340,8 +1414,9 @@ export async function rejeterEncaissement(e: {
           ? `Encaissement annulé. La facture ${etat.numero} reste couverte par les autres encaissements : aucune commission n'est suspendue.`
           : `Encaissement annulé, facture ${etat.numero} rouverte, ${suspendues} commission(s) suspendue(s).` +
             (versees > 0
-              ? ` ${versees} commission(s) déjà versée(s) : la reprise est à enregistrer à la main.`
-              : ""),
+              ? ` ${versees} commission(s) déjà versée(s) : ne reprenez rien tant que le client peut repayer. S'il ne paie pas, faites l'avoir de la facture : la reprise suivra d'elle-même.`
+              : "") +
+            " Après le nouveau paiement, levez la suspension à la main.",
       };
     },
     { timeout: 15_000 },
@@ -1514,23 +1589,38 @@ export async function marquerVerse(
             },
           })
         : 0;
+    // Suspendue par un rejet de paiement : ce n'est pas une contestation du client.
+    const rejetees =
+      suspendues > 0
+        ? await prisma.commissionApporteur.count({
+            where: {
+              apporteurId,
+              statut: "due",
+              autofactureNumero: numero ? numero : { not: null },
+              litigeDepuis: { not: null },
+              litigeMotif: { startsWith: PREFIXE_MOTIF_ENCAISSEMENT_REJETE },
+            },
+          })
+        : 0;
     return {
       ok: false,
       message:
-        suspendues > 0
-          ? "Commission suspendue (contestation écrite du client, art. 4.2 bis) : levez d'abord la suspension avant de confirmer ce virement."
-          : enAttente > 0
-            ? MESSAGE_VERSEMENT_EN_ATTENTE
-            : "Aucun virement à confirmer.",
+        rejetees > 0
+          ? "Commission suspendue (paiement du client rejeté) : enregistrez le nouvel encaissement, puis levez la suspension."
+          : suspendues > 0
+            ? "Commission suspendue (contestation écrite du client, art. 4.2 bis) : levez d'abord la suspension avant de confirmer ce virement."
+            : enAttente > 0
+              ? MESSAGE_VERSEMENT_EN_ATTENTE
+              : "Aucun virement à confirmer.",
     };
   }
   // 3-G3 : le statut « payée » n'est plus cru seul (interrupteur éteint : comme avant).
   if (encaissementRejeteActif()) {
     const facturesDesDues = await prisma.commissionApporteur.findMany({
       where: { id: { in: dues.map((c) => c.id) } },
-      select: { activite: true, factureId: true },
+      select: { activite: true, factureId: true, palier: true },
     });
-    const manquantes = await facturesNonEncaissees(facturesClientDesLignes(facturesDesDues));
+    const manquantes = await facturesNonEncaissees(await facturesDerriere(facturesDesDues));
     if (manquantes.length > 0) {
       return {
         ok: false,
@@ -1770,6 +1860,11 @@ export interface VirementAFaire {
   paiementIntegralAt: Date | null;
   /** SIREN de la fiche (IMP-22) ; null = aucun virement possible. */
   siren: string | null;
+  /**
+   * 3-G3, réglage allumé : factures client dont les encaissements ne couvrent pas la pièce. Posé
+   * seulement s'il y en a : NE PAS VIRER (`marquerVerse` refuserait après coup).
+   */
+  facturesNonCouvertes?: string[];
 }
 
 /**
@@ -1827,6 +1922,7 @@ export async function lireVirementsAFaire(): Promise<VirementAFaire[]> {
       apporteurId: true,
       factureId: true,
       activite: true,
+      palier: true,
       autofactureNumero: true,
       avoirNumero: true,
       montantCents: true,
@@ -1913,6 +2009,13 @@ export async function lireVirementsAFaire(): Promise<VirementAFaire[]> {
     // Rien à virer tant que la suspension dure (partiel refusé), ou total nul : pas affiché.
     if (!p.partielPossible || p.totalCents <= 0) m.delete(numero);
     else m.get(numero)!.totalCents = p.totalCents;
+    // 3-G3 : même contrôle que `marquerVerse`, sur les mêmes lignes (les dues seules).
+    if (v && m.has(numero) && encaissementRejeteActif()) {
+      const manquantes = await facturesNonEncaissees(
+        await facturesDerriere(ls.filter((l) => l.statut === "due")),
+      );
+      if (manquantes.length > 0) v.facturesNonCouvertes = manquantes;
+    }
   }
   // Les plus anciennes d'abord : ce sont les premières à virer.
   return [...m.values()].sort((a, b) => a.emissionAt.getTime() - b.emissionAt.getTime());
