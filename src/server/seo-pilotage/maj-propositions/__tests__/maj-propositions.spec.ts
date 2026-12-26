@@ -97,6 +97,7 @@ describe("stockage Redis des propositions (sans migration)", () => {
 
 describe("lecture des opportunités de contenu", () => {
   const ligne = (detecteur: string, cible: string, gain: number, action = "mise_a_jour") => ({
+    semaine: new Date("2026-12-07"),
     detecteur,
     cible,
     details: { action, gainClics: gain, confiance: 0.8, motif: "m" },
@@ -142,6 +143,7 @@ describe("tâche propositions-maj", () => {
     seoOpportunite: {
       findMany: vi.fn(async () => [
         {
+          semaine: new Date("2026-12-07"),
           detecteur: "e",
           cible: "/fr/blog/a",
           details: { action: "mise_a_jour", gainClics: 9, confiance: 1, motif: "m" },
