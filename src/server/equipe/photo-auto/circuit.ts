@@ -467,7 +467,8 @@ export async function retirerPhotoParLaPersonne(e: {
       for (const autre of autres) {
         await tx.teamMemberPhoto.update({
           where: { id: autre.id },
-          data: { etat: "precedente", remplaceeAt: maintenant },
+          // Juste avant la photo retirée : « revenir à la précédente » propose bien cette dernière.
+          data: { etat: "precedente", remplaceeAt: new Date(maintenant.getTime() - 1) },
         });
       }
       // Registre de preuve : l'accord photo retiré s'y inscrit, comme pour les autres retraits par la personne.

@@ -136,6 +136,10 @@ describe("la photo retirée est celle qui est SERVIE", () => {
     const parJeton = (j: string) => m.faux.etat.photos.find((p) => p["jeton"] === j);
     expect(parJeton(servie)).toMatchObject({ etat: "retiree", retraitOrigine: "personne" });
     expect(parJeton(ancienne)).toMatchObject({ etat: "precedente" });
+    // « Revenir à la précédente » doit proposer la photo retirée à l'instant, pas la plus ancienne.
+    expect((parJeton(servie)!["retireeAt"] as Date).getTime()).toBeGreaterThan(
+      (parJeton(ancienne)!["remplaceeAt"] as Date).getTime(),
+    );
     expect(fichiersPublicsPresents(d.pub, ancienne)).toHaveLength(0);
     expect(existsSync(join(d.pub, ".ecartees", ancienne))).toBe(true);
     expect(m.purge.mock.calls.at(-1)![0]).toContain(`/api/equipe/photo/${servie}/256`);

@@ -45,7 +45,10 @@ vi.mock("@/features/apporteurs-reseau/interrupteur-contrat-2-11", () => ({
 vi.mock("@/features/apporteurs-reseau/interrupteur-carte-visite", () => ({
   carteVisiteActive: () => false,
 }));
-vi.mock("@/features/apporteurs-reseau/documents-prives", () => ({ lireLivret: async () => null }));
+vi.mock("@/features/apporteurs-reseau/documents-prives", async (orig) => ({
+  ...(await orig<typeof import("@/features/apporteurs-reseau/documents-prives")>()),
+  lireLivret: async () => null,
+}));
 vi.mock("@/lib/r2-storage", () => ({ getSignedUrlR2: vi.fn(), isR2Configured: () => false }));
 vi.mock("@/lib/redis", () => ({
   redis: new Proxy(
@@ -63,6 +66,7 @@ vi.mock("@/lib/prisma", () => ({
   prisma: { teamMember: { findUnique: m.fiche }, teamMemberPhoto: { findFirst: m.photo } },
 }));
 
+import MesDocumentsPage from "../../documents/page";
 import { BoutonRetirerPhoto } from "../BoutonRetirerPhoto";
 import { retirerPhotoCommuneAction } from "../retirer-photo-action";
 import { VueDocuments } from "../../_vues/VueDocuments";
@@ -182,6 +186,25 @@ describe("BoutonRetirerPhoto", () => {
     });
     expect(el).toBeNull();
     expect(m.fiche).not.toHaveBeenCalled();
+  });
+});
+
+describe("la page « Mes documents »", () => {
+  it("transmet « ?photo=echec » de l'adresse à la vue", async () => {
+    m.fiche.mockResolvedValue({
+      id: "m1",
+      status: "publie",
+      photoEffaceeAt: null,
+      erasureRequestedAt: null,
+      photoUrl256: "/api/equipe/photo/abc/256",
+    });
+    const html = renderToStaticMarkup(
+      await MesDocumentsPage({
+        params: Promise.resolve({ id: ID_A, jeton: "jeton-a" }),
+        searchParams: Promise.resolve({ photo: "echec" }),
+      }),
+    );
+    expect(html).toContain("Votre photo n&#x27;a pas pu être retirée.");
   });
 });
 
