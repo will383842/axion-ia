@@ -89,12 +89,14 @@ export function AxeMois({ mois, xs }: { mois: readonly PointMois[]; xs: readonly
       style={{ top: `${((CADRE_BASE.bas + 4) / H) * 100}%` }}
     >
       {mois.map((m, i) => {
+        // Sous son point ou sa barre ; collé au bord seulement quand le point y est déjà.
+        const part = xs[i]! / L;
         const place =
-          i === 0
+          part < 0.06
             ? { left: 0 }
-            : i === n - 1
+            : part > 0.94
               ? { right: 0 }
-              : { left: `${(xs[i]! / L) * 100}%`, transform: "translateX(-50%)" };
+              : { left: `${part * 100}%`, transform: "translateX(-50%)" };
         return (
           <span key={m.cle} className="absolute whitespace-nowrap" style={place}>
             <span className="sm:hidden">{m.lettre}</span>

@@ -77,13 +77,17 @@ export function VueMesCommissionsV10({
     if (xs.length <= LIGNES_MONTREES) return cartes(xs);
     const quand = (l: Ligne) =>
       (l.c.verseeLe ?? l.c.factureLe ?? l.entreprise?.presenteeLe)?.getTime() ?? 0;
-    const recentes = new Set([...xs].sort((a, b) => quand(b) - quand(a)).slice(0, LIGNES_MONTREES));
+    // Jamais repliées : une facture bientôt versée et un montant à déduire, même anciens.
+    const aVoir = (l: Ligne) => l.c.etat === "facturee" || l.c.etat === "reprise_a_deduire";
+    const tri = [...xs].sort((a, b) => Number(aVoir(b)) - Number(aVoir(a)) || quand(b) - quand(a));
+    const recentes = new Set(tri.filter((l, i) => i < LIGNES_MONTREES || aVoir(l)));
+    if (recentes.size === xs.length) return cartes(xs);
     return (
       <>
         {cartes(xs.filter((l) => recentes.has(l)))}
         <details className="mt-3">
           <summary className="focus-visible:outline-terracotta text-terracotta-deep flex min-h-[48px] cursor-pointer items-center text-[18px] font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid">
-            {titre} ({xs.length - LIGNES_MONTREES})
+            {titre} ({xs.length - recentes.size})
           </summary>
           {cartes(xs.filter((l) => !recentes.has(l)))}
         </details>
