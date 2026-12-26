@@ -43,8 +43,27 @@ const h = vi.hoisted(() => {
   return { store, journal, panne, origine, lire, transaction };
 });
 
+// Les écritures HORS transaction existent aussi : sans elles, un code qui n'en ouvre pas échouerait
+// pour une mauvaise raison et le test « journal en échec » ne prouverait rien.
 vi.mock("@/lib/prisma", () => ({
-  prisma: { setting: { findUnique: h.lire }, $transaction: h.transaction },
+  prisma: {
+    setting: {
+      findUnique: h.lire,
+      upsert: async ({ where, create }: { where: { key: string }; create: { value: unknown } }) => {
+        h.store.set(where.key, create.value);
+      },
+      deleteMany: async ({ where }: { where: { key: string } }) => {
+        h.store.delete(where.key);
+      },
+    },
+    activityLog: {
+      create: async (a: unknown) => {
+        if (h.panne.journal) throw new Error("journal indisponible");
+        h.journal.push(a);
+      },
+    },
+    $transaction: h.transaction,
+  },
 }));
 vi.mock("@/auth", () => ({ auth: async () => ({ user: { id: "u1", role: "admin" } }) }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));

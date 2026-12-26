@@ -28,8 +28,18 @@ const h = vi.hoisted(() => {
   return { etat, findUnique, transaction, origine: { corps: "" } };
 });
 
+// L'écriture HORS transaction existe aussi : sans elle, un code qui n'en ouvre pas lèverait pour une
+// mauvaise raison et les tests de refus ne prouveraient rien.
 vi.mock("@/lib/prisma", () => ({
-  prisma: { setting: { findUnique: h.findUnique }, $transaction: h.transaction },
+  prisma: {
+    setting: {
+      findUnique: h.findUnique,
+      upsert: async ({ update }: { update: { value: unknown } }) => {
+        h.etat.ligne = update.value;
+      },
+    },
+    $transaction: h.transaction,
+  },
 }));
 vi.mock("@/features/dossier-client/acces", () => ({ AccesRefuse: class extends Error {} }));
 vi.mock("@/lib/email/questionnaire-avant-audit-texte", async (orig) => {
