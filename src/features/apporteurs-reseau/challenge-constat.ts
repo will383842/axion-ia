@@ -446,15 +446,14 @@ async function leverGelCommission(
  * de la prime : une décision arrivée entre-temps (reprise, garde) n'est pas écrasée.
  */
 async function remettreValidee(id: string, maintenant: Date): Promise<void> {
-  const prime = await sousVerrouPrime(id, async (tx) => {
+  await sousVerrouPrime(id, async (tx) => {
     const relue = await tx.challengePrime.findUnique({ where: { id } });
-    return relue && relue.statut === "a_reprendre" ? relue : null;
-  });
-  if (!prime) return;
-  await leverGelPrime(prime, maintenant);
-  await prisma.challengePrime.updateMany({
-    where: { id, statut: "a_reprendre" },
-    data: { statut: "validee" },
+    if (!relue || relue.statut !== "a_reprendre") return;
+    await leverGelPrime(relue, maintenant);
+    await tx.challengePrime.updateMany({
+      where: { id, statut: "a_reprendre" },
+      data: { statut: "validee" },
+    });
   });
 }
 
@@ -483,6 +482,13 @@ async function passerAReprendre(id: string, maintenant: Date): Promise<{ gelee: 
         data: { litigeDepuis: maintenant, litigeMotif: motif },
       });
       posee = u.count === 1;
+      // Le virement a pu être confirmé depuis la lecture : la prime est alors acquise.
+      if (!posee) {
+        const apres = await tx.commissionApporteur.findUnique({
+          where: { id: relue.commissionId },
+        });
+        if (apres?.statut === "versee") return null;
+      }
     }
     const autres = (await commissionsDeLaPrime(tx, relue)).filter((c) => c !== relue.commissionId);
     if (autres.length > 0)
@@ -1037,6 +1043,12 @@ export async function constaterChallengesAvecEtat(
         } catch (err) {
           // P2002 : une prime existe déjà sur cette période (deux constats en même temps) — rien à signaler.
           if ((err as { code?: string } | null)?.code === "P2002") continue;
+          // Même cas, vu par le déclencheur de la base avant l'unicité : la prime est là, posée par l'autre passage.
+          if (
+            !prime &&
+            (await prisma.challengePrime.findFirst({ where: { challengeId: c.id, apporteurId } }))
+          )
+            continue;
           // Tout autre refus : le constat est interrompu (la console ne doit pas annoncer un succès),
           // mais la boucle continue pour les autres apporteurs.
           interrompu = "technique";
@@ -1084,7 +1096,7 @@ export async function constaterChallengesAvecEtat(
           // Une prime validée et due ne garde pas un gel automatique (compte remonté pendant un
           // passage en retard) : lui seul est levé.
           if (p.statut === "validee") {
-            await leverGelPrime(p, maintenant);
+            if (!illisible) await leverGelPrime(p, maintenant);
             if (paliers)
               await ajusterALaBaisse(p.id, palierAtteint(paliers, r!.nbJournees), maintenant);
             if (paliers && !illisible && c.paiementJusquAu) {

@@ -135,7 +135,7 @@ export async function genererQuestionnairesSessionAction(input: {
 /**
  * Enregistre les réponses d'un questionnaire (identifié par token).
  * Invalide le cache indicateurs de l'année de la session concernée.
- * Retourne { error: "Questionnaire introuvable" } si le token n'existe pas.
+ * Retourne { error } si le questionnaire n'existe pas ou a déjà reçu une réponse.
  */
 export async function saisirReponsesQuestionnaireAction(input: {
   questionnaireId: string;
@@ -157,6 +157,7 @@ export async function saisirReponsesQuestionnaireAction(input: {
   if (verrou.sessionId !== null) {
     const lu = await chargerEtatVerrou(verrou.sessionId);
     if (verrouDossierActif() && lu !== null && lu.etat.etat === "a_recueillir") {
+      // À TRANCHER (Will)
       return {
         error:
           "Session réalisée : les réponses aux questionnaires ne se saisissent plus à la place du stagiaire. " +
@@ -179,7 +180,7 @@ export async function saisirReponsesQuestionnaireAction(input: {
   }
 
   if (result === null) {
-    return { error: "Questionnaire introuvable" };
+    return { error: "Questionnaire introuvable ou déjà soumis" };
   }
 
   // Invalide le cache indicateurs de l'année de la session

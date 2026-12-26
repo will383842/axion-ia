@@ -12,6 +12,7 @@ import * as Sentry from "@sentry/nextjs";
 
 import { auth } from "@/auth";
 import { adminPath } from "@/lib/admin-path";
+import { prisma } from "@/lib/prisma";
 import { peutEngager } from "@/server/auth/habilitations";
 
 import { annulerCommission, reduireCommission } from "./ajustement";
@@ -20,6 +21,7 @@ import { classerActiviteCommission, qualifierCommission } from "./commissions";
 import { marquerVerse } from "./facturation";
 import { parseMontantCents } from "./montant-vire";
 import { signalerPayeDepuisConsole } from "./paiement-telegram/console";
+import { estPrimeChallenge } from "./prime-challenge";
 import { ouvrirRibAVirer } from "./rib-a-virer";
 import { leverSuspension, suspendreCommission } from "./litige";
 import { annulerRealisation, marquerPrestationRealisee } from "./realisation";
@@ -239,6 +241,25 @@ export async function enregistrerRepriseAction(fd: FormData): Promise<void> {
     versFiche(apporteurId, "erreur", "Indiquez la date de l'annulation (remboursement ou avoir).");
   const annulationLe = new Date(`${jour}T12:00:00.000Z`);
   let r: Awaited<ReturnType<typeof enregistrerReprise>>;
+  let prime = false;
+  try {
+    const visee = await prisma.commissionApporteur.findUnique({
+      where: { id: commissionId },
+      select: { activite: true },
+    });
+    prime = !!visee && estPrimeChallenge(visee);
+  } catch (err) {
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+      tags: { action: "apporteurs-reprise" },
+    });
+    return versFiche(apporteurId, "erreur", "Enregistrement impossible. Réessayez.");
+  }
+  if (prime)
+    versFiche(
+      apporteurId,
+      "erreur",
+      "Une prime versée est acquise. En cas de fraude, passez par la page des primes du challenge.",
+    );
   try {
     r = await enregistrerReprise({
       commissionId,

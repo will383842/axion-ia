@@ -598,7 +598,24 @@ const aPlat = (t: string | undefined): string =>
 
 /** Le règlement DU challenge fait-il attendre le rapport ? Sinon, rien ne s'ajoute à sa règle. */
 export function reglementAttendLeRapport(reglement: string | undefined): boolean {
-  return /\d+ jours après la remise du (dernier )?rapport/.test(aPlat(reglement));
+  return attenteApresRapport(reglement) !== null;
+}
+
+/** Jours d'attente écrits au règlement (« attend 30 jours après la remise du rapport »), sinon `null`. Un délai de VERSEMENT n'est pas une attente. */
+export function attenteApresRapport(reglement: string | undefined): number | null {
+  const m = /\battend(?:re|ons)? (\d{1,3}) jours après la remise du (?:dernier )?rapport/.exec(
+    aPlat(reglement),
+  );
+  return m ? Number(m[1]) : null;
+}
+
+/** À la PUBLICATION seulement : le règlement parle-t-il du rapport ou d'un auto-achat que le contrôle ne sait pas lire ? */
+export function clauseNonLue(reglement: string): "rapport" | "auto_achat" | null {
+  const t = aPlat(reglement);
+  if (/(?<!par )rapport/.test(t) && attenteApresRapport(reglement) === null) return "rapport";
+  const parleDAutoAchat =
+    /propre (entreprise|société|compte)|auto-achat|vous commandez|(command|achet|pass)ées? (par|pour) (vous|votre)/;
+  return parleDAutoAchat.test(t) && !reglementExclutLAutoAchat(reglement) ? "auto_achat" : null;
 }
 
 /** Le règlement DU challenge écarte-t-il une Journée commandée par l'apporteur lui-même ? */
@@ -606,12 +623,9 @@ export function reglementExclutLAutoAchat(reglement: string | undefined): boolea
   return /commandée par vous ou (par )?votre (propre )?entreprise/.test(aPlat(reglement));
 }
 
-/** Jours d'attente après la remise du rapport (le jour de la remise ne compte pas). */
-export const JOURS_APRES_RAPPORT = 30;
-
 /** Jour à partir duquel une Journée permet de valider : le plus tardif du paiement et du rapport + 30 jours. */
-export function validableAPartirDe(payeeLe: string, rapportRemisLe: string): string {
-  const apresRapport = plusJours(rapportRemisLe, JOURS_APRES_RAPPORT);
+export function validableAPartirDe(payeeLe: string, rapportRemisLe: string, jours: number): string {
+  const apresRapport = plusJours(rapportRemisLe, jours);
   return apresRapport > payeeLe ? apresRapport : payeeLe;
 }
 

@@ -233,7 +233,7 @@ describe("confirmer la reprise d'une prime", () => {
     expect(e.commissionId).toBe(COM);
     expect(e.demandeeCents).toBe(200_000);
     expect(e.annulationLe.toISOString()).toBe("2027-01-02T07:00:00.000Z");
-    expect(appel("prevenirAjustement")).toHaveLength(1);
+    expect(appel("prevenirAjustement")).toHaveLength(0);
     expect(h.prime["statut"]).toBe("reprise");
   });
 
@@ -437,7 +437,8 @@ describe("échec partiel : l'argent a bougé, la prime est restée « à reprend
     const { prevenirAjustement } = await import("../avoir-client");
     vi.mocked(prevenirAjustement).mockRejectedValueOnce(new Error("relais en panne"));
     h.commission["statut"] = "versee";
-    const r = await reprendrePrimePourFraude(PRIME, "client remboursé");
+    h.repriseLiee = { id: "rep-1" };
+    const r = await confirmerReprisePrime(PRIME, "client remboursé");
     expect(r.ok).toBe(true);
     expect(h.prime["statut"]).toBe("reprise");
   });
@@ -483,5 +484,12 @@ describe("prime versée acquise (CH-23)", () => {
       code: "role",
     });
     expect(h.prime["statut"]).toBe("a_reprendre");
+  });
+  it("fraude : l'argent est repris, l'e-mail qui parle d'un avoir du client ne part pas", async () => {
+    h.commission["statut"] = "versee";
+    expect(await reprendrePrimePourFraude(PRIME, "faux documents")).toEqual({ ok: true });
+    expect(appel("enregistrerReprise")).toHaveLength(1);
+    expect(appel("prevenirAjustement")).toHaveLength(0);
+    expect(h.prime["statut"]).toBe("reprise");
   });
 });

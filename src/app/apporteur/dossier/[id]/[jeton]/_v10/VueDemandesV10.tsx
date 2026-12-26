@@ -106,7 +106,7 @@ function CarteDemande({
     return (
       <li id={`demande-${d.id}`}>
         <Carte>
-          <h2 className="text-fg text-[22px] leading-tight font-extrabold">{nom}</h2>
+          <h2 className="text-fg text-[22px] leading-tight font-extrabold break-words">{nom}</h2>
           <p className="text-fg-soft mt-1 text-[18px]">
             {[d.ville, d.message].filter(Boolean).join(" · ")}
           </p>
@@ -139,7 +139,9 @@ function CarteDemande({
   return (
     <li id={`demande-${d.id}`}>
       <Carte>
-        <h2 className="text-fg text-[22px] leading-tight font-extrabold">{entreprise}</h2>
+        <h2 className="text-fg text-[22px] leading-tight font-extrabold break-words">
+          {entreprise}
+        </h2>
         <p className="text-fg-soft mt-1 text-[18px]">
           {D.recue(jourLong(d.creeAt), hhmm(d.creeAt))}
         </p>
@@ -169,7 +171,7 @@ function CarteDemande({
             </p>
           ) : null}
           {d.email ? (
-            <p>
+            <p className="break-words">
               {D.email}
               {d.email}
             </p>
@@ -215,8 +217,8 @@ function ListeAFaire({ demandes, maintenant }: { demandes: DemandeEspace[]; main
                 href={`#demande-${d.id}`}
                 className="bg-sand text-fg flex min-h-[48px] items-center justify-between gap-3 rounded-xl px-4 text-[18px] font-bold"
               >
-                <span>{d.entreprise ?? D.entrepriseSansNom}</span>
-                <span className="text-terracotta-deep whitespace-nowrap">{quand}</span>
+                <span className="min-w-0 break-words">{d.entreprise ?? D.entrepriseSansNom}</span>
+                <span className="text-terracotta-deep text-right">{quand}</span>
               </a>
             </li>
           );
