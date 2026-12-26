@@ -186,6 +186,8 @@ export interface ContenuARelire {
   readonly coutUsd: number;
   /** Appel Journée IA : relecture humaine obligatoire (règle existante). */
   readonly relectureObligatoire: boolean;
+  /** C44 : posé quand la relecture ne tient QU'À un avis « à nuancer » (sinon : la note de fond). */
+  readonly motifRelecture?: "avis_a_nuancer";
   /**
    * Voie dépôt sans réécriture : corrections demandées par les rôles ou la porte, NON appliquées,
    * à lire dans la console. Absent (ou vide) sur la voie API.
@@ -287,6 +289,8 @@ export interface PortsChaine {
     reecritures: number,
     /** C44 : avis « à nuancer » de ce texte, relus à la reprise (absent : aucun). */
     avis?: ReadonlyArray<CorrectionARelire>,
+    /** C44 : un autre motif que l'avis impose déjà la relecture de ce texte. */
+    autreMotif?: true,
   ) => Promise<void>;
   readonly memoriserVerdict?: (contenuId: string, sortie: SortiePorte) => Promise<void>;
   /** Article (et verdict) déjà écrits pour le brief et les faits relus, sinon `null`. */
@@ -310,6 +314,8 @@ export interface RepriseApresEcriture {
   readonly reecritures: number;
   readonly verdict?: SortiePorte;
   readonly avis?: ReadonlyArray<CorrectionARelire>;
+  /** C44 : la relecture était déjà imposée par un autre motif que l'avis (défaut de fond…). */
+  readonly autreMotif?: true;
 }
 
 export type IssueContenu =
@@ -863,6 +869,7 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
       // La vérification n'est pas rejouée : les avis mémorisés avec l'article reviennent.
       avertissements.push(...(reprise.avis ?? []));
       nuancesDe.set(article, [...(reprise.avis ?? [])]);
+      if (reprise.autreMotif) fondNonCorrige = true;
       auPorte = true;
       etat = "redige";
       await journal("redige", "article relu (reprise)");
@@ -1444,10 +1451,13 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
       // R4 — point de reprise : l'article édité est payé, il survit à un report ou une panne.
       if (ports.memoriserArticle !== undefined) {
         const avis = avertissements.filter(estAvisANuancer);
+        const autreMotif = fondNonCorrige || phrasesRetirees || formeAuPlafond;
         await ecrire(() =>
-          avis.length > 0
-            ? ports.memoriserArticle!(besoin.contenuId, article, reecritures, avis)
-            : ports.memoriserArticle!(besoin.contenuId, article, reecritures),
+          autreMotif
+            ? ports.memoriserArticle!(besoin.contenuId, article, reecritures, avis, true)
+            : avis.length > 0
+              ? ports.memoriserArticle!(besoin.contenuId, article, reecritures, avis)
+              : ports.memoriserArticle!(besoin.contenuId, article, reecritures),
         );
       }
 
@@ -1592,6 +1602,14 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
         if (!noteValide(sortie.note)) {
           return { issue: "en_attente", raison: "Note invalide", coutUsd: total() };
         }
+        const autreMotif =
+          brief.relectureHumaineObligatoire ||
+          fondNonCorrige ||
+          phrasesRetirees ||
+          formeAuPlafond ||
+          (!formeSeule && !publicationAutorisee(appelPorte));
+        // C44 : un avis « à nuancer » n'arrête rien mais impose qu'une personne relise.
+        const avisANuancer = avertissements.some(estAvisANuancer);
         const contenu: ContenuARelire = {
           contenuId: besoin.contenuId,
           titre: structure.h1,
@@ -1604,14 +1622,8 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
           reecrituresFaites: reecritures + reecrituresForme,
           coutUsd: total(),
           // C44 : les avertissements de forme ne forcent plus la relecture humaine.
-          relectureObligatoire:
-            brief.relectureHumaineObligatoire ||
-            fondNonCorrige ||
-            phrasesRetirees ||
-            formeAuPlafond ||
-            // C44 : un avis « à nuancer » n'arrête rien mais impose qu'une personne relise.
-            avertissements.some(estAvisANuancer) ||
-            (!formeSeule && !publicationAutorisee(appelPorte)),
+          relectureObligatoire: autreMotif || avisANuancer,
+          ...(avisANuancer && !autreMotif ? { motifRelecture: "avis_a_nuancer" as const } : {}),
           ...(avertissements.length > 0 ? { correctionsARelire: [...avertissements] } : {}),
         };
         await ecrire(() => ports.deposerEnRelecture(contenu));

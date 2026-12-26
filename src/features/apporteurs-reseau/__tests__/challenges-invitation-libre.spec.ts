@@ -82,6 +82,8 @@ describe("challenges : invitation libre", () => {
       "src/server/email/verdict-envoi.ts",
       // Droit de lecture du corps des e-mails : classe le gabarit, ne l'envoie pas.
       "src/server/email/droit-corps-email.ts",
+      // L6a : liste des gabarits réglables. L’annonce y figure parmi les EXCLUS ; ce fichier n’envoie rien.
+      "src/server/email/templates-reglables.ts",
       "src/features/apporteurs-reseau/envois.ts",
       "src/features/apporteurs-reseau/libelle-gabarit.ts",
       // L'unique émetteur, posé par la fiche A3 (pas encore présent : le gabarit est INERTE).
