@@ -577,7 +577,7 @@ describe("5 et 6. deux clics, et le refus de la porte", () => {
 });
 
 describe("8. effacement", () => {
-  it("vide l'origine et garde la ligne ; plus rien à cette personne, une autre de la fiche reste joignable", async () => {
+  it("vide l'origine et garde la ligne ; plus rien à cette personne, une autre de la fiche passe par la saisie", async () => {
     const a = adresse();
     const b = await creer(a, { precision: "transmise par Camille Fictive" });
     expect(b.ligne.origineAdresse).toContain("Camille Fictive");
@@ -594,21 +594,16 @@ describe("8. effacement", () => {
         entiteId: b.clientId,
         cleIdempotence: randomUUID(),
       });
-    // Jamais informée, et l'origine n'est plus connue.
-    expect(await ouvrir()).toMatchObject({ ok: false, message: BLOCAGES.origineInconnue });
+    // Jamais informée, et l'origine a été effacée.
+    expect(await ouvrir()).toMatchObject({ ok: false, message: BLOCAGES.personneEffacee });
 
-    const autre = adresse();
-    await db.clientContact.create({
-      data: {
-        clientId: b.clientId,
-        nom: "Autre Personne",
-        origine: "saisie",
-        adresses: { create: { email: autre, emailHash: hash(autre), nature: "pro" } },
-      },
+    const autre = await ajouterContact(b.clientId);
+    expect(await ouvrirSur("ClientContact", autre.id)).toMatchObject({
+      ok: false,
+      message: BLOCAGES.origineInconnue,
     });
-    const o = await ouvrir();
-    if (!o.ok) throw new Error(o.message);
-    expect((await lignes(autre)).map((l) => l.id)).toEqual([o.brouillon.id]);
+    await reprendre(autre, b.clientId);
+    expect(await lignes(autre.a)).toHaveLength(1);
   });
 });
 
@@ -656,6 +651,20 @@ async function neeSansBrouillon(a: string) {
     include: { adresses: true },
   });
   return { clientId: f!.id, contactId: contact.id, adresseId: contact.adresses[0]!.id };
+}
+
+const TIERS_NOM = "Dominique Tierce";
+const TIERS = `transmise par ${TIERS_NOM}`;
+
+/** La saisie reprend la fiche pour CE contact, avec sa propre origine ; puis l'aperçu. */
+async function reprendre(c: { a: string; adresseId: string }, clientId: string) {
+  expect(
+    await ecrireAAdresseLibre(
+      entree(c.a, { provenance: "rencontre", precision: "donnée au salon" }),
+    ),
+  ).toEqual({ ok: true, statut: "cree", clientId });
+  const l = (await lignes(c.a)).find((x) => x.origineAdresse !== null)!;
+  return { id: l.id, ...(await apercu({ id: l.id, adresseId: c.adresseId })) };
 }
 
 const due = (a: string, contactId: string | null, clientId: string) =>
@@ -712,10 +721,14 @@ describe("10. la trace est celle de la personne, pas de la fiche", () => {
     expect(await due(a, null, f.clientId)).toEqual({ due: true, origine: null });
   });
 
-  it("un contact ajouté ensuite à la main reste joignable", async () => {
+  it("un contact ajouté ensuite à la main : refus, puis reprise par la saisie", async () => {
     const f = await neeSansBrouillon(adresse());
     const b = await ajouterContact(f.clientId);
-    expect((await ouvrirSur("ClientContact", b.id)).ok).toBe(true);
+    expect(await ouvrirSur("ClientContact", b.id)).toMatchObject({
+      ok: false,
+      message: BLOCAGES.origineInconnue,
+    });
+    expect((await reprendre(b, f.clientId)).html).toContain(BLOC);
   });
 
   it("b. la reprise vise le contact de l'adresse saisie, pas le premier de la fiche", async () => {
@@ -894,35 +907,34 @@ async function fusion(absorbeId: string, contactIds: string[]) {
 }
 
 describe("13. rebond, puis nom ET adresse corrigés", () => {
-  it("le nouveau contact reçoit le bloc : aperçu, envoi et worker", async () => {
+  it("le nouveau contact : refus, puis reprise avec le bloc à l'aperçu, l'envoi et au worker", async () => {
     const a = adresse();
     const b = await creer(a);
     await apercu(b);
     await partie(b.id, { rebondiLe: new Date() });
     const n = await corrigerNomEtAdresse(b.clientId);
     expect(n.id).not.toBe(b.ligne.contactId);
-    expect(await due(n.a, n.id, b.clientId)).toEqual({
-      due: true,
-      origine: b.ligne.origineAdresse,
+    expect(await due(n.a, n.id, b.clientId)).toEqual({ due: true, origine: null });
+    expect(await ouvrirSur("ClientContact", n.id)).toMatchObject({
+      ok: false,
+      message: BLOCAGES.origineInconnue,
     });
-    const o = await ouvrirSur("ClientContact", n.id);
-    if (!o.ok) throw new Error(o.message);
-    const g = await apercu({ id: o.brouillon.id, adresseId: n.adresseId });
+    const g = await reprendre(n, b.clientId);
     expect(g.html).toContain(BLOC);
     expect(
-      await envoyerEmailManuel({ acteur, emailManuelId: o.brouillon.id, empreinte: g.empreinte }),
+      await envoyerEmailManuel({ acteur, emailManuelId: g.id, empreinte: g.empreinte }),
     ).toMatchObject({ ok: true });
-    const job = h.jobs.get(`email-manuel-${o.brouillon.id}-1`)!.data as {
+    const job = h.jobs.get(`email-manuel-${g.id}-1`)!.data as {
       payload: Record<string, unknown>;
     };
     const ad = adaptateurEmailManuel(job.payload);
-    const l = (await ad.lire(o.brouillon.id))!;
+    const l = (await ad.lire(g.id))!;
     expect(await ad.avantEnvoi(l, n.a)).toMatchObject({ arret: false });
     expect(await ad.avantEnvoi({ ...l, corpsHtml: "<p>sans bloc</p>" }, n.a)).toEqual({
       arret: true,
     });
     // Une fois le bloc reçu sans rebond, il n'est pas répété à cette personne.
-    await partie(o.brouillon.id);
+    await partie(g.id);
     expect(await due(n.a, n.id, b.clientId)).toEqual({ due: false });
   });
 
@@ -1025,7 +1037,7 @@ describe("15. effacée avant d'être informée : pas recréée", () => {
     const avant = await db.client.count();
     expect(await ecrireAAdresseLibre(entree(a))).toEqual({
       ok: false,
-      message: BLOCAGES.origineInconnue,
+      message: BLOCAGES.personneEffacee,
     });
     expect(await db.client.count()).toBe(avant);
   });
@@ -1089,9 +1101,27 @@ describe("17. personne d'origine retirée de la fiche", () => {
     });
   });
 
-  it("avec une origine sur la fiche : le bloc est répété", async () => {
+  it("le contact restant est informé : la personne retirée puis rajoutée reste refusée", async () => {
     const a = adresse();
-    const b = await creer(a);
+    const b = await creer(a, { precision: TIERS });
+    const autre = await ajouterContact(b.clientId);
+    await partie((await reprendre(autre, b.clientId)).id);
+    await db.emailManuel.update({
+      where: { id: b.id },
+      data: { contactId: null, destinataireHash: hash(adresse()) },
+    });
+    await retirer(b.ligne.contactId!, b.clientId);
+    const c = await rajouter(b.clientId, a);
+    expect(await due(a, c.id, b.clientId)).toEqual({ due: true, origine: null });
+    expect(await ouvrirSur("ClientContact", c.id)).toMatchObject({
+      ok: false,
+      message: BLOCAGES.origineInconnue,
+    });
+  });
+
+  it("avec l'origine d'une autre sur la fiche : refus, puis reprise sans le nom du tiers", async () => {
+    const a = adresse();
+    const b = await creer(a, { precision: TIERS });
     await db.emailManuel.update({
       where: { id: b.id },
       data: { contactId: null, destinataireHash: hash(adresse()) },
@@ -1099,6 +1129,86 @@ describe("17. personne d'origine retirée de la fiche", () => {
     await ajouterContact(b.clientId);
     await retirer(b.ligne.contactId!, b.clientId);
     const c = await rajouter(b.clientId, a);
-    expect(await due(a, c.id, b.clientId)).toEqual({ due: true, origine: b.ligne.origineAdresse });
+    expect(await due(a, c.id, b.clientId)).toEqual({ due: true, origine: null });
+    const refus = await ouvrirSur("ClientContact", c.id);
+    expect(refus).toMatchObject({ ok: false, message: BLOCAGES.origineInconnue });
+    expect(JSON.stringify(refus)).not.toContain(TIERS_NOM);
+    const [adresseDeC] = await db.clientContactAdresse.findMany({ where: { contactId: c.id } });
+    const g = await reprendre({ a, adresseId: adresseDeC!.id }, b.clientId);
+    expect(g.html).toContain("donnée au salon");
+    expect(JSON.stringify([g, await lignes(a)])).not.toContain(TIERS_NOM);
+  });
+});
+
+describe("18. jamais l'origine d'une personne à une autre", () => {
+  it("fiche sans origine, nom et adresse corrigés : refus", async () => {
+    const f = await neeSansBrouillon(adresse());
+    const n = await corrigerNomEtAdresse(f.clientId);
+    expect(n.id).not.toBe(f.contactId);
+    expect(await ouvrirSur("ClientContact", n.id)).toMatchObject({
+      ok: false,
+      message: BLOCAGES.origineInconnue,
+    });
+    expect(await lignes(n.a)).toEqual([]);
+  });
+
+  it("contact B après A non informée : refus, et le tiers de A n'apparaît nulle part", async () => {
+    const a = adresse();
+    const f = await creer(a, { precision: TIERS });
+    const b = await ajouterContact(f.clientId);
+    const refus = await ouvrirSur("ClientContact", b.id);
+    expect(refus).toMatchObject({ ok: false, message: BLOCAGES.origineInconnue });
+    expect(JSON.stringify(refus)).not.toContain(TIERS_NOM);
+    expect(await lignes(b.a)).toEqual([]);
+
+    const g = await reprendre(b, f.clientId);
+    expect(g.html).toContain(BLOC);
+    expect(g.html).toContain("donnée au salon");
+    expect(JSON.stringify([g, await lignes(b.a)])).not.toContain(TIERS_NOM);
+    // La personne d'origine reçoit toujours son propre bloc.
+    expect((await apercu(f)).html).toContain(TIERS_NOM);
+  });
+
+  it("contact « mention » déjà informé sans rebond : pas de second bloc", async () => {
+    const f = await neeSansBrouillon(adresse());
+    const m = await ajouterContact(f.clientId, { origine: "mention" });
+    const premier = await ouvrirSur("ClientContact", m.id);
+    if (!premier.ok) throw new Error(premier.message);
+    const b = { id: premier.brouillon.id, adresseId: m.adresseId };
+    expect((await apercu(b)).html).toContain(BLOC);
+    await partie(b.id);
+    const suivant = await ouvrirSur("ClientContact", m.id);
+    if (!suivant.ok) throw new Error(suivant.message);
+    const g = await apercu({ id: suivant.brouillon.id, adresseId: m.adresseId });
+    expect(g.html).not.toContain(BLOC);
+  });
+
+  it("personne effacée : sa phrase, sans renvoi vers la saisie ni donnée effacée", async () => {
+    const a = adresse();
+    const b = await creer(a, { precision: TIERS });
+    await neutraliserEmailsManuelsPour(a);
+    const refus = await ecrireAAdresseLibre(entree(a));
+    expect(refus).toEqual({ ok: false, message: BLOCAGES.personneEffacee });
+    expect(await ouvrirSur("ClientContact", b.ligne.contactId!)).toMatchObject({
+      ok: false,
+      message: BLOCAGES.personneEffacee,
+    });
+    expect(BLOCAGES.personneEffacee).not.toContain("nouvelle adresse");
+    expect(BLOCAGES.personneEffacee).not.toContain(TIERS_NOM);
+  });
+
+  it("adresse vue sur un rendez-vous, ajoutée aux contacts : la saisie reprend", async () => {
+    const f = await neeSansBrouillon(adresse());
+    const c = await ajouterContact(f.clientId);
+    const rdv = await db.calendlyEvent.create({
+      data: {
+        eventTypeName: "Échange fictif",
+        eventTypeSlug: "echange-fictif",
+        rawPayload: {},
+        inviteeEmail: c.a,
+      },
+    });
+    autres.rdv.push(rdv.id);
+    expect((await reprendre(c, f.clientId)).html).toContain(BLOC);
   });
 });

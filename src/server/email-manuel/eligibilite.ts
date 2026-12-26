@@ -30,7 +30,9 @@ export const BLOCAGES = {
   information:
     "Cette personne doit d'abord être informée de l'origine de ses coordonnées, et le message ne le fait pas. Refaites l'aperçu.",
   origineInconnue:
-    "L'origine de cette adresse n'a pas été enregistrée : reprenez « Écrire à une nouvelle adresse ».",
+    "L'origine de cette adresse n'a pas été enregistrée : reprenez « Écrire à une nouvelle adresse » (si elle n'est pas dans les contacts de la fiche client, ajoutez-la d'abord).",
+  personneEffacee:
+    "Les informations sur cette personne ont été effacées : on ne peut plus lui écrire.",
   verification: "Impossible de vérifier que l'on peut écrire à cette personne : rien n'est envoyé.",
 } as const;
 
@@ -113,7 +115,9 @@ async function blocage(e: EntreeEligibilite): Promise<string | null> {
   // En dernier : une opposition ou un effacement l'emportent.
   const information = await informationDue({ ...e.choix, clientId: e.clientId });
   if (information.due) {
-    if (information.origine === null) return BLOCAGES.origineInconnue;
+    if (information.origine === null) {
+      return information.effacee ? BLOCAGES.personneEffacee : BLOCAGES.origineInconnue;
+    }
     if (e.rendu !== AVANT_APERCU && !blocInformationPresent(e.rendu)) return BLOCAGES.information;
   }
   return null;

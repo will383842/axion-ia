@@ -198,10 +198,12 @@ async function chercher(adresse: string, empreinte: string): Promise<Connue> {
 
 /**
  * Une fiche née ici dont le premier brouillon n'a jamais été écrit : on le reprend, seulement pour
- * le contact qui porte l'adresse saisie et qui n'a aucune origine enregistrée.
+ * le contact qui porte l'adresse saisie et qui n'a aucune origine enregistrée. La même adresse vue
+ * sur un rendez-vous, une demande ou une candidature n'empêche pas la reprise.
  */
 async function ficheRestee(connue: Connue, empreinte: string): Promise<string | null> {
-  if (connue.clients.length !== 1 || connue.propositions.length !== 1) return null;
+  const autresFiches = connue.propositions.filter((p) => !p.chemin.startsWith("contacts/"));
+  if (connue.clients.length !== 1 || autresFiches.length !== 1) return null;
   const clientId = connue.clients[0]!;
   const contacts = await prisma.clientContact.findMany({
     where: { clientId, adresses: { some: { emailHash: empreinte } } },
