@@ -303,6 +303,19 @@ export interface Correction {
   readonly section: number | "directAnswer" | "faq" | "global";
   readonly probleme: string;
   readonly attendu: string;
+  /** C44 : ce que le vérificateur de faits vise exactement (jamais relu dans le texte libre). */
+  readonly verification?: CibleVerification;
+}
+
+/** Cible structurée d'une correction du vérificateur : une affirmation OU un lien. */
+export interface CibleVerification {
+  readonly motif: string;
+  /** Affirmation telle que citée (copie de la phrase, ou d'une partie). */
+  readonly affirmation?: string;
+  /** Adresse du lien mort (ou non testable, pour un avertissement). */
+  readonly url?: string;
+  /** Statut HTTP obtenu ; `null` = aucune réponse. */
+  readonly statut?: number | null;
 }
 
 /**

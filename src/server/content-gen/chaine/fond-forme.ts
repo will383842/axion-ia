@@ -41,6 +41,8 @@
  * conseil_faire_seul     : FOND  (d) promesse fausse (« faites-le vous-même »), contraire à la doctrine
  * part-recopiee          : FOND  (d) actualité qui recopie sa source
  * ancien-slogan          : FOND  (b) ancien slogan de marque retiré, repris dans un contenu neuf
+ * html_coupe             : FOND  (a) section coupée net : son contenu a disparu, ou balise restée ouverte
+ * lien_non_testable      : FORME site vivant qui refuse les robots, page lue à la collecte : à ouvrir à la main
  * phrase_retiree         : FORME avis de la réparation mécanique, à lire par la personne qui relit
  * Le reste des codes (refus C4, barrières, SEO, titres) : voir CODES_FOND et CODES_FORME ci-dessous.
  *
@@ -78,6 +80,7 @@ export const CODES_FOND: ReadonlySet<string> = new Set([
   // Codes de problème des rôles
   "texte_cache",
   "html_interdit",
+  "html_coupe",
   "relu_sans_relecture",
   "etiquette_diagnostic",
   "chiffre_hors_dossier",
@@ -140,6 +143,8 @@ export const CODES_FORME: ReadonlySet<string> = new Set([
   "cta_multiple",
   // Avis laissé par la réparation mécanique (`reparation-fond.ts`) : le défaut n'est plus dans le texte.
   "phrase_retiree",
+  // Avis du vérificateur : lien d'une source du dossier qui refuse les robots.
+  "lien_non_testable",
   "longueur_hors_fourchette",
   "h2",
   "h2_trop_peu",

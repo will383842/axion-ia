@@ -32,6 +32,7 @@ import { avecConsignes } from "./consignes-editoriales";
 import { nombresDe } from "./nombres";
 import { normaliserTitre } from "./structure-hn";
 import { hrefInterdit, hrefsDe } from "./commun";
+import { normaliserGuillemetsAttributs as guillemets } from "./html-coupe";
 import { mesurerEquilibre } from "./equilibre-sections";
 import {
   analyserArticle,
@@ -168,9 +169,9 @@ export async function editerForme(
 
   const h1 = /<h1[\s>]/i.test(lu.valeur.bodyHtml);
   const propose: ArticleRedige = {
-    directAnswer: lu.valeur.directAnswer.trim(),
-    bodyHtml: lu.valeur.bodyHtml.replace(/<h1[^>]*>([\s\S]*?)<\/h1>/gi, "<p>$1</p>"),
-    faq: lu.valeur.faq ?? article.faq,
+    directAnswer: guillemets(lu.valeur.directAnswer.trim()),
+    bodyHtml: guillemets(lu.valeur.bodyHtml.replace(/<h1[^>]*>([\s\S]*?)<\/h1>/gi, "<p>$1</p>")),
+    faq: lu.valeur.faq?.map((f) => ({ ...f, answer: guillemets(f.answer) })) ?? article.faq,
     h1DansSortieBrute: article.h1DansSortieBrute || h1,
   };
 

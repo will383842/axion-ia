@@ -724,3 +724,43 @@ describe("abandon : cause réelle, trace et texte conservé", () => {
     expect(t).not.toMatch(/ABCDEFGH|abcdefghij123|motdepasse|valeurvaleur/);
   });
 });
+
+describe("trace du vérificateur et de la FAQ", () => {
+  it("phrase visée (200 caractères au plus), motif, url morte et statut, FAQ vide et sa cause", async () => {
+    const lancer = creerLanceurAvecDependances({
+      creerAppel: () => (async () => ({ texte: "", coutUsd: 0 })) as never,
+      portsLecture: {} as never,
+      lancerContenu: async (_b, ports) => {
+        const base = { contenuId: "c", coutUsd: 0, parRole: {} };
+        await ports.journaliser({
+          ...base,
+          etat: "redige",
+          detail: "FAQ vide : 2 question(s) prévue(s) au brief, 0 rendue(s) par le rédacteur",
+        });
+        await ports.journaliser({
+          ...base,
+          etat: "verifie",
+          detail: "vérificateur : 3 défaut(s)",
+          defauts: [
+            { section: 3, motif: "non_examinee", phrase: "x".repeat(250) },
+            { section: 2, motif: "statut_http", url: "https://exemple.fr/page", statut: 404 },
+            { section: "faq", motif: "aucune_reponse", url: "https://exemple.fr/b", statut: null },
+          ],
+        });
+        return issueAbandon("plafond_atteint", "Plafond de réécritures atteint") as never;
+      },
+    });
+    const b = await executerEssai({ mode: "vrai", ids: catalogue.slice(0, 1), lancer });
+    for (const sortie of [afficherBilan(b), resumeMarkdown(b, "2026-12-26")]) {
+      expect(sortie).toContain(
+        `vérificateur, section 3 · motif : non_examinee · phrase : « ${"x".repeat(200)} »`,
+      );
+      expect(sortie).not.toContain("x".repeat(201));
+      expect(sortie).toContain(
+        "section 2 · motif : statut_http · url : https://exemple.fr/page · statut : 404",
+      );
+      expect(sortie).toContain("url : https://exemple.fr/b · statut : aucune réponse");
+      expect(sortie).toContain("FAQ vide : 2 question(s) prévue(s) au brief");
+    }
+  });
+});
