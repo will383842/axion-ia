@@ -1,0 +1,296 @@
+{
+  "slug": "club-d-affaires-apporteur-d-affaires",
+  "misAJour": "2026-12-27",
+  "titre": "Club d'affaires : proposer La Journée IA à votre réseau ?",
+  "description": "Membre d'un club ou d'un réseau d'entrepreneurs : comment recommander La Journée IA sans gêner vos relations ni les règles du groupe.",
+  "h1": "Club d'affaires : proposer La Journée IA à votre réseau ?",
+  "h1Accent": "réseau",
+  "reponse": "Oui, un membre de club peut recommander La Journée IA à un dirigeant qu'il a réellement rencontré. Lisez d'abord le règlement de votre groupe, car certains encadrent les affaires entre membres.",
+  "chapo": "Vous recommandez déjà des entreprises à table : voici ce que change un contrat écrit.",
+  "fil": "Membre d'un club d'affaires",
+  "illustration": {
+    "nom": "carnet",
+    "mots": ["Petit-déjeuner du réseau", "Visite d'atelier", "Carte échangée"],
+    "taille": "pme"
+  },
+  "sections": [
+    {
+      "id": "habitude",
+      "intertitre": "Qu'avez-vous déjà que d'autres n'ont pas ?",
+      "accent": "déjà",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "coches",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "a effectivement rencontré ou joint un"
+          }
+        ],
+        "points": [
+          "Des dirigeants qui vous ont vu plusieurs fois et savent ce que vous faites.",
+          "L'habitude de dire « allez voir cette personne » sans forcer la main.",
+          "Des nouvelles fraîches : recrutement difficile, carnet de commandes plein, bureaux débordés."
+        ]
+      }
+    },
+    {
+      "id": "parcours",
+      "intertitre": "Comment passer d'une conversation à une déclaration ?",
+      "accent": "déclaration",
+      "fond": "peche",
+      "bloc": {
+        "type": "frise",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "La réservation naît de la **déclaration** de l'entreprise"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "la **date du contact**"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "la première déclaration ou prise en charge prime"
+          }
+        ],
+        "etapes": [
+          {
+            "titre": "Demander son accord",
+            "texte": "Vous dites au dirigeant que vous aimeriez transmettre ses coordonnées, et pourquoi."
+          },
+          {
+            "titre": "Noter la rencontre",
+            "texte": "La fiche attend le nom, la fonction, un courriel, un téléphone et la date de votre échange."
+          },
+          {
+            "titre": "Déclarer sans tarder",
+            "texte": "Si un autre membre du club déclare la même société, la première fiche enregistrée l'emporte."
+          },
+          {
+            "titre": "Attendre la suite",
+            "texte": "Le rendez-vous et le devis se passent entre l'entreprise et Axion-IA.com."
+          }
+        ]
+      }
+    },
+    {
+      "id": "offre",
+      "intertitre": "Quelle offre citez-vous autour de la table ?",
+      "accent": "citez",
+      "fond": "sable",
+      "bloc": {
+        "type": "offre",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.3"
+          }
+        ],
+        "paragraphes": [
+          "Une phrase suffit : une journée sur place pour auditer puis former une équipe à l'IA.",
+          "Si un membre veut connaître le tarif ou le déroulé, donnez-lui la page de l'offre au lieu de répondre à sa place."
+        ]
+      }
+    },
+    {
+      "id": "regles",
+      "intertitre": "Qu'est-ce qui peut coincer dans votre réseau ?",
+      "accent": "coincer",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "les envois de messages en masse"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Aucune exclusivité n'est consentie"
+          }
+        ],
+        "paragraphes": [
+          "Certains clubs réservent une activité à un seul membre par métier. Demandez au bureau avant d'annoncer quoi que ce soit.",
+          "Pas d'envoi groupé à l'annuaire du club : le contrat interdit les messages en masse non sollicités.",
+          "Dites clairement que vous êtes indépendant et que vous touchez une commission. Un réseau pardonne mal une surprise."
+        ]
+      }
+    },
+    {
+      "id": "membres",
+      "intertitre": "Quels voisins de table sont concernés ?",
+      "accent": "concernés",
+      "fond": "peche",
+      "bloc": {
+        "type": "exemples",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.3"
+          }
+        ],
+        "exemples": [
+          {
+            "titre": "La dirigeante d'une menuiserie industrielle",
+            "texte": "Son bureau d'études, son atelier et ses poseurs s'échangent des plans et des bons toute la semaine.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Le gérant d'une société de nettoyage",
+            "texte": "Des plannings, des devis et des contrôles de chantier pour des dizaines d'agents.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Le président d'un groupement d'employeurs",
+            "texte": "Une association qui gère des contrats et des mises à disposition.",
+            "taille": "association-collectivite"
+          },
+          {
+            "titre": "Un photographe du club",
+            "texte": "Seul, il passe ses soirées sur ses devis et ses relances.",
+            "taille": "petite"
+          }
+        ]
+      }
+    },
+    {
+      "id": "commission",
+      "intertitre": "Et la commission, combien et quand ?",
+      "accent": "quand",
+      "fond": "mocha",
+      "bloc": {
+        "type": "formule",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.2"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Forfait de 500 € HT par Journée IA"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**15 % du montant hors taxes facturé** : (a) des frais de mise en service"
+          }
+        ],
+        "forme": "longue"
+      }
+    },
+    {
+      "id": "plus",
+      "intertitre": "Que gardez-vous de votre liberté ?",
+      "accent": "liberté",
+      "fond": "sable",
+      "bloc": {
+        "type": "avantages",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "B.2"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          }
+        ],
+        "intro": "Un membre de club a déjà ses engagements : ceux-ci n'en ajoutent pas."
+      }
+    }
+  ],
+  "questionsIntertitre": "Quelles questions se posent entre membres ?",
+  "questions": [
+    {
+      "question": "Un autre membre a-t-il pu déclarer la même société avant moi ?",
+      "reponse": "C'est possible. Vous apprenez alors qu'elle n'est pas disponible, sans savoir qui la détient.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "la Société ne révèle jamais qui occupe une entreprise donnée"
+        }
+      ]
+    },
+    {
+      "question": "Faut-il obtenir un rendez-vous pour que la déclaration compte ?",
+      "reponse": "Vous n'avez rien à organiser. Une réservation sans rendez-vous ni commande s'arrête simplement à son terme, sans reproche.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**Cette fin n'est jamais un manquement et n'emporte aucune autre conséquence**"
+        }
+      ]
+    },
+    {
+      "question": "Puis-je utiliser le logo pour présenter l'offre au club ?",
+      "reponse": "Une licence gratuite le permet, dans les formes de la charte de marque qui vous est remise.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.8"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "un droit d'usage personnel, non exclusif, gratuit et révocable"
+        }
+      ]
+    }
+  ],
+  "liens": [
+    {
+      "type": "page",
+      "slug": "situation-type-club"
+    },
+    {
+      "type": "page",
+      "slug": "qui-peut-devenir-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "combien-gagne-un-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "la-journee-ia-ce-que-vous-recommandez"
+    },
+    {
+      "type": "site",
+      "href": "/fr/journee-ia",
+      "libelle": "La page de La Journée IA"
+    }
+  ],
+  "appel": {
+    "intertitre": "Un nom vous vient déjà en tête ?",
+    "accent": "nom",
+    "texte": "Réservez un rendez-vous et posez vos questions avant d'en parler à votre club."
+  },
+  "avantages": ["liberte", "arret-libre", "entreprise-reservee"]
+}
