@@ -540,6 +540,35 @@ async function executePublishPipeline(
   // MIN-1 : « Axion-IA » seul devient « Axion-IA.com » (nouvelles générations ; jamais bloquant).
   normaliserNomMarqueDansSortie(output);
 
+  // C44 : `chaine.relectureObligatoire` sans approbation d'une PERSONNE (`reviewedBy`) = aucune voie
+  // ne publie. Garde placée avant tout réglage (politique « sans relecture », blog, plan 365, note).
+  const chaineExigeRelecture =
+    (output as { chaine?: { relectureObligatoire?: unknown } }).chaine?.relectureObligatoire ===
+    true;
+  if (!existingArticle && !review.reviewedBy && chaineExigeRelecture) {
+    const motif =
+      "[relecture obligatoire] article marqué « à relire » à la rédaction : une personne doit l'approuver avant toute publication";
+    await logStepError(cgJob.id, "validation", `Publication refusée : ${motif}`, {
+      relecture_obligatoire_chaine: true,
+    });
+    if (
+      !(await retenirJobSiInchange(cgJob, reviewQueueId, {
+        status: "needs_review",
+        errorMessage: "relecture_humaine_obligatoire",
+      }))
+    )
+      return;
+    await prisma.reviewQueue.update({
+      where: { id: reviewQueueId },
+      data: {
+        status: "pending",
+        reviewNotes: [review.reviewNotes?.slice(0, 500), motif].filter(Boolean).join("\n"),
+      },
+    });
+    rafraichirPastillesConsole();
+    return;
+  }
+
   // Audit 24/10/2026 (lot L2) — la doctrine de surface est REJOUÉE ici, sur le
   // JSON persisté, pour TOUS les chemins (juge, relecture humaine, actualités) :
   // titre, méta, slug, réponse directe, FAQ, point clé, avis d'expert, tags,
@@ -672,15 +701,10 @@ async function executePublishPipeline(
   // Deux conditions de plus : (1) la PREUVE DES FAITS complète (fact-check actif, marqueur, couverture),
   // la même que pour le plan 365 : sans elle l'article part en relecture humaine ; (2) un contenu du
   // plan 365 ne passe JAMAIS par ici : l'arrêt du plan (variable ET console) le coupe toujours.
-  // Correction finale : un défaut de FOND non corrigé (plafond de coût atteint) pose
-  // `chaine.relectureObligatoire` (lot 1) ; lu de façon tolérante, il envoie l'article en relecture humaine.
-  const chaineExigeRelecture =
-    (output as { chaine?: { relectureObligatoire?: unknown } } | null | undefined)?.chaine
-      ?.relectureObligatoire === true;
+  // La marque `chaine.relectureObligatoire` est déjà traitée plus haut (retour en relecture).
   const blogAuto =
     !existingArticle &&
     !review.reviewedBy &&
-    !chaineExigeRelecture &&
     !relectureExigeeParOrigine(cgJob.inputPayload) &&
     verifierPreuveDesFaits({ contentType: cgJob.contentType, output, env: process.env }).autorise &&
     blogSansRelectureHumaine(
@@ -693,7 +717,6 @@ async function executePublishPipeline(
   const autoPlan365 =
     !existingArticle &&
     !review.reviewedBy &&
-    !chaineExigeRelecture &&
     verifierPlanAllume(planAllume).autorise &&
     verifierConditionsAvantPorte({
       inputPayload: cgJob.inputPayload,

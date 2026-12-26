@@ -755,6 +755,7 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   "src/features/console-contenus/relire/__tests__/relire.spec.tsx",
   "src/features/console-contenus/relire/actions.ts",
   "src/features/console-contenus/relire/donnees.ts",
+  "src/features/console-contenus/relire/points-en-doute.ts",
   // Rendu public des articles, guides, fiches et flux : lit le contenu publié et ses fonctions de rendu (assainisseur, filtre des documents internes, JSON-LD).
   "src/app/[locale]/centre-aide/_v2027/CorpsAide.tsx",
   "src/app/[locale]/connaissances/[slug]/_v2027/CorpsFiche.tsx",

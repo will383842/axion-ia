@@ -14,6 +14,8 @@ const configLue = vi.fn();
 const plafondJour = vi.fn();
 const publiesJour = vi.fn();
 
+import { avecCorps } from "./corps-neutre";
+
 vi.mock("@/auth", () => ({ auth: () => authMock() }));
 vi.mock("@/lib/rate-limit", () => ({
   checkRateLimit: vi.fn(async () => ({ allowed: true, count: 1, remaining: 59, resetAt: 0 })),
@@ -40,7 +42,7 @@ vi.mock("@/lib/prisma", () => {
     prisma: {
       factCheckClaim: { findMany: async () => [] },
       reviewQueue: {
-        findUnique: (a: unknown) => reviewFindUnique(a),
+        findUnique: async (a: unknown) => avecCorps(await reviewFindUnique(a)),
         updateMany: (a: unknown) => reviewUpdateMany(a),
       },
       contentGenJob: {

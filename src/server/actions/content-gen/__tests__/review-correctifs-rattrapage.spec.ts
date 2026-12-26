@@ -10,6 +10,8 @@ const queueAdd = vi.fn();
 const sentry = vi.fn();
 const activityLog = vi.fn();
 
+import { avecCorps, avecCorpsListe } from "./corps-neutre";
+
 vi.mock("@/auth", () => ({ auth: () => authMock() }));
 vi.mock("@sentry/nextjs", () => ({ captureException: (...a: unknown[]) => sentry(...a) }));
 vi.mock("@/lib/rate-limit", () => ({
@@ -20,8 +22,8 @@ vi.mock("@/lib/prisma", () => {
     factCheckClaim: { findMany: async () => [] },
     reviewQueue: {
       updateMany: (a: unknown) => reviewUpdateMany(a),
-      findUnique: (a: unknown) => reviewFindUnique(a),
-      findMany: (a: unknown) => reviewFindMany(a),
+      findUnique: async (a: unknown) => avecCorps(await reviewFindUnique(a)),
+      findMany: async (a: unknown) => avecCorpsListe(await reviewFindMany(a)),
     },
     contentGenJob: {
       update: (a: unknown) => jobUpdate(a),

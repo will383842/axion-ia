@@ -987,21 +987,27 @@ export async function sweepStrandedQualityJobs(
   return { requeued, skipped, closed: 0 };
 }
 
-/** Sortie relisible : un titre et un corps, hors état de chaîne. */
+/** Sortie relisible : un titre et un corps non vides (`{ chaine }` seul ne l'est pas). */
 export function estUnArticle(sortie: unknown): boolean {
-  if (!sortie || typeof sortie !== "object" || "chaine" in sortie) return false;
+  if (!sortie || typeof sortie !== "object") return false;
   const s = sortie as { title?: unknown; bodyHtml?: unknown };
-  return typeof s.title === "string" && typeof s.bodyHtml === "string" && s.bodyHtml !== "";
+  return (
+    typeof s.title === "string" &&
+    s.title.trim() !== "" &&
+    typeof s.bodyHtml === "string" &&
+    s.bodyHtml.trim() !== ""
+  );
 }
 
 /**
- * Balayage « `needs_review` ou `approved` sans fiche de relecture » (audit complétude, constat 7).
+ * Balayage « article sans fiche de relecture » (audit complétude, constat 7).
  *
  * Un job peut passer en `needs_review` (ou `approved`, auto-publication) puis perdre son worker
  * (mise en ligne, coupure de base) avant la création de la `ReviewQueue` : la console lit la file
- * de relecture, l'article payé n'y apparaît jamais et rien ne le retrouve. On crée la fiche
- * manquante : `pending` pour `needs_review`, `approved` pour `approved` (le rattrapage des fiches
- * approuvées la publie). L'unicité sur `jobId` rend l'opération idempotente (`skipDuplicates`).
+ * de relecture, l'article payé n'y apparaît jamais. Un article rendu par la chaîne peut aussi finir
+ * `failed` (tâche calée, clôture d'un job figé). On crée la fiche manquante, TOUJOURS `pending` :
+ * le balayage n'approuve et ne publie jamais ; le job repasse `needs_review`. L'unicité sur `jobId`
+ * rend l'opération idempotente (`skipDuplicates`), même si deux passages se croisent.
  * Seul un VRAI article (titre et corps) reçoit une fiche : la chaîne met ses jobs
  * `en_attente` / `a_trancher` en `needs_review` sans fiche, exprès.
  * Fenêtre : jobs de plus de `delaiMinutes` (laisse finir un worker vivant) et de moins de 30 jours.
@@ -1011,7 +1017,10 @@ export async function sweepNeedsReviewSansFiche(delaiMinutes = 15, max = 50): Pr
   const depuis = new Date(Date.now() - 30 * 24 * 60 * MS_PER_MINUTE);
   const candidats = await prisma.contentGenJob.findMany({
     where: {
-      status: { in: ["needs_review", "approved"] },
+      OR: [
+        { status: { in: ["needs_review", "approved"] } },
+        { status: "failed", outputJsonRaw: { path: ["chaine", "issue"], equals: "a_relire" } },
+      ],
       reviewQueue: { is: null },
       updatedAt: { lt: avant, gte: depuis },
     },
@@ -1029,20 +1038,24 @@ export async function sweepNeedsReviewSansFiche(delaiMinutes = 15, max = 50): Pr
     .filter((job) => estUnArticle(job.outputJsonRaw) && !estJobEssaiClaude(job))
     .slice(0, max);
   if (orphelins.length === 0) return 0;
-  const maintenant = new Date();
   const r = await prisma.reviewQueue.createMany({
-    data: orphelins.map((j) =>
-      j.status === "approved"
-        ? {
-            jobId: j.id,
-            status: "approved" as const,
-            reviewedAt: maintenant,
-            reviewNotes: "[balayage] fiche recréée pour un job approuvé sans fiche",
-          }
-        : { jobId: j.id, status: "pending" as const },
-    ),
+    data: orphelins.map((j) => ({
+      jobId: j.id,
+      status: "pending" as const,
+      ...(j.status === "needs_review"
+        ? {}
+        : { reviewNotes: "[balayage] fiche recréée : à relire avant toute publication" }),
+    })),
     skipDuplicates: true,
   });
+  for (const j of orphelins) {
+    if (j.status === "needs_review") continue;
+    // Gardé sur le statut lu : un job annulé ou relancé entre-temps n'est pas touché.
+    await prisma.contentGenJob.updateMany({
+      where: { id: j.id, status: j.status },
+      data: { status: "needs_review" },
+    });
+  }
   if (r.count > 0) {
     console.warn(`[backlog-recovery] ${r.count} fiche(s) de relecture manquante(s) recréée(s)`);
   }

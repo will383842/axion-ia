@@ -161,6 +161,7 @@ import {
   coutAEnregistrerPourEchec,
   reprendreBrouillon,
   sauvegarderBrouillon,
+  brouillonDepuisSortie,
   type ContexteGeneration,
   verifierBudgetJob,
 } from "@/server/content-gen/queue/reprise-et-budget";
@@ -558,6 +559,86 @@ const STATUTS_JOB_EN_COURS = [
   "quality_improving",
 ] as const;
 
+/** Sortie d'un article rendu « à relire » par la chaîne (objet `chaine` et corps non vide). */
+function estArticleChaine(sortie: unknown): boolean {
+  if (!sortie || typeof sortie !== "object") return false;
+  const s = sortie as { chaine?: { issue?: unknown }; bodyHtml?: unknown };
+  return s.chaine?.issue === "a_relire" && typeof s.bodyHtml === "string" && s.bodyHtml !== "";
+}
+
+/**
+ * Une étape a échoué APRÈS que la chaîne a rendu un article : jamais de `failed` sans texte. Le job
+ * passe `needs_review`, avec sa fiche `pending` (une seule : `jobId` unique) et le motif. Écriture
+ * conditionnelle : un job annulé, relancé (`startedAt` remis à `null`) ou publié n'est pas touché.
+ * `texte` : sortie à écrire quand l'écriture immédiate n'a pas pu avoir lieu.
+ */
+async function garderArticleChaine(
+  jobId: string,
+  jeton: Date | null,
+  motif: string,
+  texte?: Record<string, unknown>,
+  coutUsd?: number,
+): Promise<void> {
+  const message = `chaine_aval_echec: ${motif}`.slice(0, 1000);
+  const { count } = await prisma.contentGenJob.updateMany({
+    where: {
+      id: jobId,
+      startedAt: jeton,
+      status: { notIn: ["cancelled", "published", "publishing"] },
+    },
+    data: {
+      status: "needs_review",
+      errorMessage: message,
+      completedAt: new Date(),
+      ...(coutUsd !== undefined ? { costUsd: coutUsd } : {}),
+      ...(texte ? { outputJsonRaw: texte as never } : {}),
+    },
+  });
+  if (count === 0) return;
+  const note = `Article gardé : une étape après la rédaction a échoué (${motif})`.slice(0, 1000);
+  await creerFicheRelecture(prisma, jobId, { status: "pending", reviewNotes: note }, (m, e) =>
+    logStepError(jobId, "error", m, { error_name: e instanceof Error ? e.name : "Unknown" }),
+  );
+  // Une fiche déjà là repart « à relire » : en correction, ou approuvée sans personne.
+  await prisma.reviewQueue
+    .updateMany({
+      where: {
+        jobId,
+        OR: [
+          { status: "needs_edits" },
+          { status: { in: ["approved", "promoted_t1"] }, reviewedBy: null },
+        ],
+      },
+      data: { status: "pending", reviewedBy: null, reviewedAt: null, reviewNotes: note },
+    })
+    .catch(() => undefined);
+  await logStepError(jobId, "error", message, { issue: "chaine_aval_echec" }).catch(
+    () => undefined,
+  );
+}
+
+/** Après un `failed` écrit hors du traitement (délai, tâche calée) : l'article de la chaîne est gardé. */
+async function garderArticleChaineEnBase(
+  jobId: string,
+  jeton: Date | null | undefined,
+  motif: string,
+): Promise<void> {
+  try {
+    const l = await prisma.contentGenJob.findUnique({
+      where: { id: jobId },
+      select: { outputJsonRaw: true, startedAt: true },
+    });
+    if (l && estArticleChaine(l.outputJsonRaw)) {
+      await garderArticleChaine(jobId, jeton === undefined ? l.startedAt : jeton, motif);
+    }
+  } catch (e) {
+    console.warn(
+      `[content-gen-worker] article de chaîne non remis en relecture job=${jobId}:`,
+      e instanceof Error ? e.message : e,
+    );
+  }
+}
+
 /** Message de BullMQ quand un job est abandonné après avoir calé (processus mort) plus que permis. */
 const MOTIF_BULLMQ_STALLED = "stalled more than allowable limit";
 
@@ -600,6 +681,7 @@ export async function enregistrerEchecStalled(
     // Un texte à corriger ne reste pas bloqué en `needs_edits` derrière un job `failed`.
     await rendreFicheSansEchec(contentGenJobId);
     await logStepError(contentGenJobId, "error", motif, { error_name: "JobStalledError" });
+    await garderArticleChaineEnBase(contentGenJobId, undefined, motif);
     return true;
   } catch (e) {
     console.warn(
@@ -650,6 +732,7 @@ async function processJob(job: Job<ContentGenJobPayload>, token?: string): Promi
       if (count === 0) return;
       await rendreFicheSansEchec(contentGenJobId);
       await logStepError(contentGenJobId, "error", message, { error_name: "DelaiJobDepasseError" });
+      await garderArticleChaineEnBase(contentGenJobId, porteur.jeton, message);
     },
   );
 }
@@ -930,6 +1013,9 @@ async function processJobInterne(
   let cleanupPlafondJob: (() => void) | undefined;
   // R3 — ce que le catch doit pouvoir sauver quand un plafond Claude tombe en cours d'article.
   let sortieEcrite: GeneratorOutput | undefined;
+  // Article rendu « à relire » par la chaîne : à partir de là, il n'est plus jamais perdu.
+  let articleChaine: GeneratorOutput | undefined;
+  let texteChaineEcrit = false;
   let contexteBrouillon: ContexteGeneration | undefined;
   let photoBrouillon: PhotoEntete | null = null;
   // Vérification finale déjà payée (`CONTENU_PLAFOND_VERIFICATION_V1` seulement), rangée dans chaque
@@ -1943,6 +2029,12 @@ async function processJobInterne(
         return;
       }
       output = r.sortie;
+      // Écrit AVANT toute étape suivante (délai compris) : la sortie complète est en base.
+      articleChaine = r.sortie;
+      await ecrireSiProprietaire(contentGenJobId, jeton, {
+        outputJsonRaw: brouillonDepuisSortie(r.sortie, { targetSearchIntent }) as never,
+      });
+      texteChaineEcrit = true;
     } else if (suiviEquipe && reprendreBrouillon(prevOutput, improvementFeedback) !== null) {
       // R5 — le brouillon payé est repris : la première écriture de l'équipe (plan, rédaction) n'est
       // pas refaite, une erreur base ou plagiat survenue après elle ne la fait plus repayer.
@@ -3329,6 +3421,7 @@ async function processJobInterne(
     // réécrirait et écraserait l'objet `chaine`. Il part en relecture humaine.
     const eligibleQualityLoop =
       !parChaine &&
+      !estArticleChaine(output) &&
       qualityLoopEnabled &&
       !blockingFail &&
       score > 0 &&
@@ -3424,6 +3517,13 @@ async function processJobInterne(
     // Annulé par un humain puis relancé sans fiche : la marque est lue en BASE (jamais dans
     // `job.data`, que la relance ne porte pas toujours) et impose la relecture humaine.
     if (relectureHumaineExigee(dbJob.inputPayload)) nextStatus = "needs_review";
+    // Article marqué « à relire » par la chaîne : aucune note ni aucun interrupteur ne l'approuve.
+    if (
+      (output as { chaine?: { relectureObligatoire?: unknown } }).chaine?.relectureObligatoire ===
+      true
+    ) {
+      nextStatus = "needs_review";
+    }
     // Article test du plan 2027 (C24) : brouillon, jamais approuvé ni publié par un score ou un
     // interrupteur, même par la chaîne. Lu en BASE comme la marque ci-dessus.
     if (estEssaiPlan2027(dbJob.inputPayload) || estEssaiPlan2027(inputPayload)) {
@@ -3664,11 +3764,23 @@ async function processJobInterne(
   } catch (err) {
     // Report voulu (chaîne) : le job est déjà `queued`, rien n'a échoué.
     if (err instanceof Error && err.name === "DelayedError") throw err;
+    const texteAGarder = (): Record<string, unknown> | undefined =>
+      articleChaine && !texteChaineEcrit
+        ? (brouillonDepuisSortie(articleChaine, contexteBrouillon ?? {}) as Record<string, unknown>)
+        : undefined;
     // Délai dépassé : l'enveloppe a déjà écrit `failed` et le journal. Ne rien réécrire : une
     // relance réutilise le même job et ne doit pas être écrasée par ce travail abandonné.
     if (messageDelaiDepasse(contentGenJobId)) {
       // La dépense de cette exécution compte quand même (le drapeau interne évite tout double compte).
       await compterDepenseArret().catch(() => undefined);
+      if (articleChaine) {
+        await garderArticleChaine(
+          contentGenJobId,
+          jeton,
+          err instanceof Error ? err.message : String(err),
+          texteAGarder(),
+        ).catch(() => undefined);
+      }
       throw err;
     }
     // Annulation ou relance pendant l'exécution : cette exécution s'arrête, quelle que soit l'erreur
@@ -3693,6 +3805,22 @@ async function processJobInterne(
     // Un `JobAnnuleError` sans annulation constatée (lecture en panne) : l'écriture conditionnelle
     // a refusé, donc le job n'est plus le nôtre — on sort sans alerte.
     if (err instanceof JobAnnuleError) return;
+    // Un article de la chaîne existe : quelle que soit l'erreur, il part en relecture avec son
+    // texte. Si même cette écriture échoue, l'erreur repart : la file rejoue, et la chaîne répond
+    // « déjà traité » sans rien repayer.
+    if (articleChaine) {
+      const motif = err instanceof Error ? err.message : String(err);
+      const cout = await coutAEnregistrerPourEchec(contentGenJobId, coutCumuleJobUsd).catch(
+        () => undefined,
+      );
+      try {
+        await garderArticleChaine(contentGenJobId, jeton, motif, texteAGarder(), cout);
+      } catch {
+        throw err;
+      }
+      await compterDepenseArret().catch(() => undefined);
+      return;
+    }
     // R3 — plafond Claude du jour ou du mois atteint : JAMAIS un échec définitif. Le brouillon déjà
     // payé est sauvé, le job repasse `queued` et est reporté (borné, étalé, avec alerte) : ni l'argent
     // dépensé n'est perdu, ni l'article ne reste en `needs_review` ou `failed` pour toujours.

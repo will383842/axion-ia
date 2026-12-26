@@ -27,6 +27,8 @@ const queueAddMock = vi.fn();
 // TypeScript refuse l'expansion (TS2556).
 const queueGetJobMock = vi.fn(async (..._args: unknown[]) => null);
 
+import { avecCorps, avecCorpsListe } from "./corps-neutre";
+
 vi.mock("@/auth", () => ({ auth: () => authMock() }));
 
 vi.mock("@/lib/prisma", () => ({
@@ -34,8 +36,8 @@ vi.mock("@/lib/prisma", () => ({
     factCheckClaim: { findMany: async () => [] },
     reviewQueue: {
       updateMany: (args: unknown) => reviewUpdateManyMock(args),
-      findUnique: (args: unknown) => reviewFindUniqueMock(args),
-      findMany: (args: unknown) => reviewFindManyMock(args),
+      findUnique: async (args: unknown) => avecCorps(await reviewFindUniqueMock(args)),
+      findMany: async (args: unknown) => avecCorpsListe(await reviewFindManyMock(args)),
       count: (args: unknown) => reviewCountMock(args),
       update: (args: unknown) => reviewUpdateMock(args),
     },
@@ -135,7 +137,7 @@ beforeEach(() => {
       return (ops as (tx: unknown) => Promise<unknown>)({
         reviewQueue: {
           updateMany: (args: unknown) => reviewUpdateManyMock(args),
-          findMany: (args: unknown) => reviewFindManyMock(args),
+          findMany: async (args: unknown) => avecCorpsListe(await reviewFindManyMock(args)),
         },
         contentGenJob: {
           update: (args: unknown) => jobUpdateMock(args),

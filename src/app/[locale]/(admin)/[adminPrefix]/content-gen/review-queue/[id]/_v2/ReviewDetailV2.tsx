@@ -29,6 +29,8 @@ import { empreinteSortie } from "@/server/content-gen/porte-qualite/empreinte";
 import { lireIndexVersion, lireVersions } from "@/server/content-gen/correction/versions";
 import { analyserReserves } from "@/server/content-gen/fact-check/derogation-reserves";
 import { readContentGenConfigDirect } from "@/server/content-gen/config-store";
+import { PointsEnDoute } from "@/features/console-contenus/relire/PointsEnDoute";
+import { pointsEnDoute } from "@/features/console-contenus/relire/points-en-doute";
 import { seuilMinDepuisReglage } from "@/server/content-gen/quality/reglages-boucle-defauts";
 import { FormulaireAvecRefus } from "@/components/admin/content-gen/FormulaireAvecRefus";
 import { BoutonRepasserPorte } from "@/components/admin/content-gen/BoutonRepasserPorte";
@@ -224,6 +226,9 @@ export async function ReviewDetailV2({ review }: Props): Promise<React.ReactElem
     extrait: texteBrutCourt(v.sortie.bodyHtml),
   }));
   const nonTraites = pointsNonTraites(review.job.outputJsonRaw);
+  const enDoute = estEnAttente
+    ? pointsEnDoute(review.job.contentType, review.job.outputJsonRaw)
+    : [];
   const sortieSansVersions: Record<string, unknown> =
     typeof review.job.outputJsonRaw === "object" &&
     review.job.outputJsonRaw !== null &&
@@ -278,6 +283,12 @@ export async function ReviewDetailV2({ review }: Props): Promise<React.ReactElem
           </p>
         )}
       </AdminCard>
+
+      {enDoute.length > 0 ? (
+        <AdminCard className="mb-[var(--space-admin-5)]">
+          <PointsEnDoute points={enDoute} />
+        </AdminCard>
+      ) : null}
 
       {nonTraites.length > 0 ? (
         <AdminCard className="mb-[var(--space-admin-5)]">
