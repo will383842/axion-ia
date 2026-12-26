@@ -2,7 +2,7 @@
 // Crée ex nihilo (le JobPosting de /devenir-commercial-ia, mono-lieu et à distance, est
 // construit à part dans `job-posting-apporteur.ts` — non réutilisable ici).
 // Gère : remote→TELECOMMUTE vs Place ; baseSalary ;
-// validThrough déterministe ; garde-fou published & !filled.
+// validThrough saisie, sinon glissante ; garde-fou published & !filled.
 import { BRAND_LOGO, ORGANIZATION_SAME_AS, SITE_URL } from "@/lib/seo";
 import { buildOrganizationSameAs } from "@/lib/seo/wikidata-sameas";
 import { sanitizeContentGenHtml } from "@/server/content-gen/shared/html-sanitizer";
@@ -56,6 +56,17 @@ function applicantLocationRequirements(
   return nodes.length === 1 ? nodes[0]! : nodes;
 }
 
+/** Offre ouverte en continu (aucune date de fin saisie) : durée annoncée à Google. */
+export const DUREE_ANNONCE_CONTINUE_JOURS = 60;
+
+/** Jour de génération + la durée, à minuit UTC : stable d'un rendu à l'autre dans la journée. */
+function finDAnnonceContinue(genereeLe: Date): Date {
+  const fin = new Date(genereeLe);
+  fin.setUTCHours(0, 0, 0, 0);
+  fin.setUTCDate(fin.getUTCDate() + DUREE_ANNONCE_CONTINUE_JOURS);
+  return fin;
+}
+
 /**
  * Construit le JobPosting d'une offre. Renvoie `null` si l'offre ne doit PAS
  * exposer de JobPosting (non publiée ou pourvue) — évite les offres fantômes
@@ -78,10 +89,10 @@ export function buildJobPostingJsonLd(
   // qu'on a voulu cacher/clôturer).
   if (offer.status !== "published" || offer.filledAt) return null;
   if (offer.indexationTier !== "tier_1_indexable") return null;
-  // Pas de date de fin automatique (décision Will 2026-07-03) : une offre reste
-  // active et indexée tant qu'elle n'est PAS retirée manuellement (archive /
-  // pourvue). On n'émet `validThrough` QUE si l'admin l'a explicitement renseignée
-  // (sinon l'offre est permanente). Une `validThrough` passée (choix admin) la clôt.
+  // Une offre reste publiée tant qu'elle n'est PAS retirée (archive / pourvue).
+  // Une date de fin saisie en console prime, et la clôt une fois passée. Sans
+  // date saisie, l'offre est ouverte en continu : Google reçoit une date glissante,
+  // comptée depuis la génération de la page (ISR).
   const explicitValidThrough = offer.validThrough;
   if (explicitValidThrough && explicitValidThrough.getTime() < Date.now()) return null;
 
@@ -89,7 +100,7 @@ export function buildJobPostingJsonLd(
   const title = isFr ? offer.titleFr : offer.titleEn;
   // Description sanitizée (whitelist) — le composant JsonLd n'échappe pas </script>.
   const description = sanitizeContentGenHtml(isFr ? offer.bodyFr : offer.bodyEn);
-  const posted = offer.publishedAt ?? offer.datePosted;
+  const validThrough = explicitValidThrough ?? finDAnnonceContinue(new Date());
 
   const jsonLd: Record<string, unknown> = {
     "@context": "https://schema.org",
@@ -101,9 +112,9 @@ export function buildJobPostingJsonLd(
       name: "Axion-IA.com",
       value: offer.slug,
     },
-    datePosted: posted.toISOString(),
-    // validThrough émis uniquement si explicitement fixé par l'admin (cf. supra).
-    ...(explicitValidThrough ? { validThrough: explicitValidThrough.toISOString() } : {}),
+    // Dernière modification réelle de l'offre en base, jamais la date du jour.
+    datePosted: offer.updatedAt.toISOString(),
+    validThrough: validThrough.toISOString(),
     // Tableau si un second type est déclaré (« CDI ou freelance ») — schema.org
     // l'accepte nativement et Google matche alors les DEUX filtres de contrat.
     employmentType: offer.secondaryEmploymentType
