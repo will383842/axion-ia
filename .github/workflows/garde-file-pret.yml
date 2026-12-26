@@ -42,11 +42,15 @@ name: Garde de file (PR prête)
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened, ready_for_review]
+    # `closed` ne sert qu'à la reprise (place libérée), jamais au garde.
+    types: [opened, synchronize, reopened, ready_for_review, closed]
   workflow_run:
     # Le + est un caractère de motif : il doit être échappé, sinon la reprise ne se déclenche jamais.
     workflows: ['CI · Gates A \+ B']
     types: [completed]
+  schedule:
+    # Filet : une reprise manquée est rattrapée au passage suivant.
+    - cron: "*/30 * * * *"
 
 permissions:
   contents: read
@@ -55,13 +59,13 @@ permissions:
   actions: write
 
 concurrency:
-  group: garde-file-${{ github.event_name == 'pull_request' && github.event.pull_request.number || 'reprise' }}
+  group: garde-file-${{ github.event_name == 'pull_request' && github.event.action != 'closed' && github.event.pull_request.number || 'reprise' }}
   cancel-in-progress: false
 
 jobs:
   garde:
     # Brouillons : rien à faire. Forks : pas de jeton en écriture, on n'essaie pas.
-    if: github.event_name == 'pull_request' && github.event.pull_request.draft == false && github.event.pull_request.head.repo.full_name == github.repository
+    if: github.event_name == 'pull_request' && github.event.action != 'closed' && github.event.pull_request.draft == false && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -148,7 +152,7 @@ jobs:
           exit 0
 
   reprise:
-    if: github.event_name == 'workflow_run'
+    if: github.event_name == 'workflow_run' || github.event_name == 'schedule' || (github.event.action == 'closed' && github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
