@@ -56,9 +56,9 @@ describe("migration factures reçues : additive", () => {
       );
   });
 
-  it("le retour arrière refuse dès qu'une facture existe, avant de retirer quoi que ce soit", () => {
-    const retour = plat(lire("rollback.sql"));
-    expect(retour.indexOf("retour arrière refusé")).toBeGreaterThan(-1);
-    expect(retour.indexOf("retour arrière refusé")).toBeLessThan(retour.indexOf("DROP TABLE"));
+  it("le retour arrière verrouille, refuse dès qu'une facture existe, puis retire, en une transaction", () => {
+    expect(plat(lire("rollback.sql")).trim()).toMatch(
+      /^BEGIN; LOCK TABLE "apporteur_factures_recues" IN ACCESS EXCLUSIVE MODE; DO \$\$ BEGIN IF EXISTS \(SELECT 1 FROM "apporteur_factures_recues"\) THEN RAISE EXCEPTION '[^']+'; END IF; END \$\$; DROP TABLE "apporteur_factures_recues"; DROP FUNCTION "apporteur_factures_recues_garde"\(\); COMMIT;$/,
+    );
   });
 });

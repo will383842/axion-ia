@@ -20106,6 +20106,9 @@ model ApporteurFactureRecue {
   saisieAt           DateTime           @default(now()) @map("saisie_at") @db.Timestamptz(3)
   decideePar         String?            @map("decidee_par") @db.VarChar(64)
   decideeAt          DateTime?          @map("decidee_at") @db.Timestamptz(3)
+  /// Retrait d'une facture acceptée : la décision d'origine reste écrite au-dessus.
+  retireePar         String?            @map("retiree_par") @db.VarChar(64)
+  retireeAt          DateTime?          @map("retiree_at") @db.Timestamptz(3)
   majAt              DateTime           @default(now()) @updatedAt @map("maj_at") @db.Timestamptz(3)
 
   @@index([statut], map: "apporteur_factures_recues_statut_idx")
