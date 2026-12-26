@@ -11,6 +11,7 @@ import {
 } from "@/features/apporteurs-reseau/declaration-entreprise";
 import type { DossierVue } from "@/features/apporteurs-reseau/donnees";
 import { lireCommissionsDesPresentations } from "@/features/apporteurs-reseau/prestation-presentation";
+import { verifierActif } from "@/features/apporteurs-reseau/interrupteur-verifier";
 import { reservationSuffitActive } from "@/features/apporteurs-reseau/interrupteur-reservation-suffit";
 import { RESERVATION_PROVISOIRE_JOURS } from "@/features/apporteurs-reseau/regle-attribution";
 import { PROTECTION_MOIS } from "@/features/apporteurs-reseau/regles";
@@ -26,6 +27,7 @@ import { BandeResume, filtreDepuis, grouperDeclarations } from "./entreprises/Ba
 import { FeuilleDeclaration } from "./entreprises/FeuilleDeclaration";
 import { ListeGroupee } from "./entreprises/ListeGroupee";
 import { OngletsEntreprises } from "./entreprises/OngletsEntreprises";
+import { VerifierEntreprise } from "./entreprises/VerifierEntreprise";
 import { TEXTES_ENTREPRISES as T } from "./textes-v10/entreprises";
 
 export async function VueEntreprisesV10({
@@ -34,6 +36,7 @@ export async function VueEntreprisesV10({
   declaration,
   etat,
   liensReservation,
+  verification,
 }: {
   dossier: DossierVue;
   contexte: ContexteEspace;
@@ -45,6 +48,8 @@ export async function VueEntreprisesV10({
   liensReservation?: (
     declarations: readonly DeclarationVue[],
   ) => Promise<ReadonlyMap<string, string>>;
+  /** `?verification=` brut : la réponse de « Vérifier une entreprise » (bloc montré interrupteur allumé). */
+  verification?: string | undefined;
 }): Promise<React.JSX.Element> {
   const declarations = await lireDeclarationsDe(dossier.id);
   // Une demande d'appel déjà reçue, l'offre de priorité allumée ou une offre déjà posée ouvre l'onglet, même
@@ -112,6 +117,10 @@ export async function VueEntreprisesV10({
             ) : null}
           </>
         )}
+
+        {contexte.mode === "apporteur" && verifierActif() ? (
+          <VerifierEntreprise id={dossier.id} jeton={contexte.jeton} resultat={verification} />
+        ) : null}
 
         <FeuilleDeclaration
           contexte={contexte}
