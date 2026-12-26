@@ -1101,4 +1101,43 @@ test.describe("Visibilité, les gestes @visibilite", () => {
     await expect(regions).toContainText("Île-de-France");
     await expect(regions).not.toContainText("ile-de-france");
   });
+
+  // ── Contrôle Google en cours (558) ───────────────────────────────────────────────────────────
+
+  test("contrôle Google en cours : « En cours depuis », pas l'échec de la veille ; puis l'échec se redit", async () => {
+    const { redis } = banc;
+    const cle = (id: string) => `bull:seo-pilotage:${id}`;
+    const debut = Date.now() - 20 * 60_000;
+    const hier = Date.now() - 86_400_000;
+    const travail = { name: "inspection", data: "{}", opts: "{}", timestamp: String(hier) };
+    await redis.hset(cle("e2e-hier"), {
+      ...travail,
+      finishedOn: String(hier),
+      failedReason: "job started more than allowable limit",
+    });
+    await redis.zadd(cle("failed"), hier, "e2e-hier");
+    await redis.hset(cle("e2e-jour"), { ...travail, processedOn: String(debut) });
+    await redis.lpush(cle("active"), "e2e-jour");
+    await redis.hset("seo:passage:inspection", { debut, job: "e2e-jour", pages: 448 });
+
+    const taches = () => principal(page).locator("section[aria-labelledby='auj-taches'] li");
+    const ligne = () => taches().filter({ hasText: "448 pages" });
+    await ouvrir(page, "sante");
+    await expect(ligne()).toHaveCount(1);
+    await expect(ligne()).toContainText("En cours depuis");
+    await expect(ligne()).toContainText("avait échoué");
+    await expect(ligne()).not.toContainText("En échec");
+
+    await redis.lrem(cle("active"), 0, "e2e-jour");
+    await ouvrir(page, "sante");
+    await expect(ligne()).toHaveCount(0);
+    await expect(taches().filter({ hasText: "coupée plusieurs fois avant la fin" })).toHaveCount(1);
+    await redis.del(
+      cle("e2e-hier"),
+      cle("e2e-jour"),
+      cle("failed"),
+      cle("active"),
+      "seo:passage:inspection",
+    );
+  });
 });
