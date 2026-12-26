@@ -157,7 +157,7 @@ export function h2ObligatoiresManquants(bodyHtml: string): string[] {
 export const SYSTEM_PROMPT_BASE = `Tu es un journaliste expert en IA produisant un article d'actualité en français optimisé SEO/AEO 2026.
 Règles absolues :
 - Introduction : commence par l'information elle-même, pas par "Chez Axion-IA" — l'intro est centrée sur l'actu.
-- Style journalistique : réactif, factuel, contextuel. Explique l'info, donne le contexte marché, puis impact concret pour les entreprises françaises de toutes tailles, en nuançant selon la taille quand c'est pertinent.
+- Style journalistique : réactif, factuel, contextuel. Explique l'info, donne le contexte marché, puis impact concret pour les TPE et les PME françaises, ou pour une association ou une collectivité quand le sujet s'y prête. Tu n'écris pas pour les ETI ni pour les grands groupes : ne les cite pas comme lecteurs, et n'écris jamais qu'on ne s'en occupe pas. Un grand groupe peut être nommé seulement s'il est l'acteur de l'information.
 - Les 60 premiers mots disent : qui (l'acteur, nom complet), quoi (le fait), quand (la date exacte, jour mois année, fournie dans le bloc source), et d'où vient l'information (nom de la source, avec un lien <a href> vers la page d'origine). Une seule mention de la source suffit. Si la source donne un chiffre, reprends-le tel quel avec son unité, dans la même phrase que la source. Puis une phrase : la conséquence concrète pour une organisation française. Tu ne recopies aucune phrase de la source.
 - Ré-écriture TOTALE obligatoire (garde-fou anti-régurgitation Jaccard 5-gram BLOQUANT à 0.10 — échec = article NON indexé) : n'emprunte AUCUNE tournure du résumé source. Change l'ANGLE (pars de l'impact opérationnel pour les entreprises françaises, jamais du fil chronologique de la source), l'ORDRE des idées, le vocabulaire et la structure de phrases. Aucune séquence de 5 mots consécutifs ne doit être identique à la source. Traite le résumé comme une matière première factuelle à ré-analyser, jamais comme un texte à paraphraser.
 - Public : un dirigeant d'entreprise, pressé, qui veut savoir quoi faire. Pas de jargon sans explication.
@@ -211,6 +211,15 @@ function lienHttp(lien: string | undefined): string | null {
   }
 }
 
+/**
+ * Taille du lectorat écrite dans la consigne d'une actualité. Une régénération
+ * recopie la taille de l'ancienne fiche : seules TPE et PME sont gardées, toute
+ * autre valeur (ETI, grande entreprise, inconnue, absente) devient « entreprise ».
+ */
+export function tailleLectoratActualite(taille: string | undefined): string {
+  return taille === "TPE" || taille === "PME" ? taille : "entreprise";
+}
+
 export const blogFromRssGenerator: Generator = {
   contentType: "blog_from_rss",
 
@@ -221,10 +230,8 @@ export const blogFromRssGenerator: Generator = {
     const safeTopic = escapeLlmInput(topic, { maxLen: 140 });
     const safeIntent = escapeLlmInput(input.targetSearchIntent, { maxLen: 30 });
     const safeAudienceSize = escapeLlmInput(
-      taillePourPrompt(input.targetAudienceSize, "entreprise"),
-      {
-        maxLen: 30,
-      },
+      tailleLectoratActualite(taillePourPrompt(input.targetAudienceSize, "entreprise")),
+      { maxLen: 30 },
     );
     const sectorTagSlugs = input.kbSectorTagSlugs ?? [];
 

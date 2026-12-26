@@ -221,19 +221,19 @@ describe("L4c — lieu inconnu : plus de « Voir convocation »", () => {
 });
 
 describe("L4c — rappel avant la formation : objet sans « J-7 »", () => {
-  it("avec date : « Rappel : formation le <date> — <titre> », ≤ 45 caractères", async () => {
+  it("avec date : « Rappel : formation le <date>, <titre> », ≤ 45 caractères", async () => {
     const r = await renderEmailTemplate("qualiopi-rappel-j7", "fr", { ...BASE_STAGIAIRE });
     expect(r.subject).toContain("Rappel : formation le 01/09/2026");
     expect(r.subject.length).toBeLessThanOrEqual(45);
     expect(r.subject).not.toContain("J-7");
   });
 
-  it("sans date : « Rappel avant votre formation — », sans « J-7 »", async () => {
+  it("sans date : « Rappel avant votre formation : », sans « J-7 »", async () => {
     const r = await renderEmailTemplate("qualiopi-rappel-j7", "fr", {
       ...BASE_STAGIAIRE,
       dateDebut: undefined,
     });
-    expect(r.subject).toContain("Rappel avant votre formation —");
+    expect(r.subject).toContain("Rappel avant votre formation :");
     expect(r.subject).not.toContain("J-7");
   });
 });

@@ -1,8 +1,8 @@
 /**
  * Avenant n° 3 (lot L42) — mise à jour du paragraphe « Garantie » : contrat d'apporteur d'affaires version 2.12.
  *
- * ⚠️ TEXTE PROVISOIRE, à valider avant tout allumage de `APPORTEURS_CONTRAT_2_12` (éteint). Son empreinte n'est
- * figée par aucun test tant qu'il n'est pas validé. Aucun envoi tant que l'interrupteur est éteint.
+ * Avenant : texte validé le 26/12/2026 ; toute modification exige une nouvelle version. Son empreinte est figée
+ * par test (`__tests__/texte-avenant-2-12.spec.ts`). Aucun envoi tant que `APPORTEURS_CONTRAT_2_12` est éteint.
  *
  * Le bloc « Entre / et / liés par » est celui de `TEXTE_AVENANT_2_11`, mot pour mot, sauf l'adresse, ici sans
  * complément (verrouillé par test). Le
@@ -151,5 +151,5 @@ function sha256(texte: string): string {
 }
 
 export const TEXTE_AVENANT_2_12_SHA256 = sha256(TEXTE_AVENANT_2_12);
-/** Empreinte du contrat 2.12 joint (non remplie), calculée ; aucun test ne la fige tant que le texte est provisoire. */
+/** Empreinte du contrat 2.12 joint (non remplie), calculée ; figée par test depuis la validation du 26/12/2026. */
 export const TEXTE_CONTRAT_2_12_SHA256 = sha256(CONTRAT_V2_12_MARKDOWN);

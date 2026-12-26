@@ -31,7 +31,7 @@ const rangDe = (v: unknown): number => (typeof v === "number" && v > 0 ? Math.fl
 export const recueilBesoinSubject = (_locale: Locale, payload: Record<string, unknown>): string => {
   const titre = texte(payload["titreFormation"]) || "votre projet de formation";
   return rangDe(payload["rang"]) > 0
-    ? objetCompose("Rappel — quelques questions sur", titre)
+    ? objetCompose("Rappel : quelques questions sur", titre)
     : objetCompose("Quelques questions pour préparer", titre);
 };
 

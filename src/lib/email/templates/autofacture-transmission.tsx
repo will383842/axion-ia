@@ -69,8 +69,8 @@ const COPY = {
       "Vous restez le fournisseur de cette prestation et, le cas échéant, seul redevable de la TVA mentionnée. Vous pouvez révoquer ce mandat à tout moment par écrit : vous établirez alors vous-même vos factures.",
     preview: (contestation: string) =>
       contestation
-        ? `PDF joint — vous pouvez contester son contenu jusqu'au ${contestation}.`
-        : "PDF joint — facture établie en votre nom sous mandat.",
+        ? `PDF joint : vous pouvez contester son contenu jusqu'au ${contestation}.`
+        : "PDF joint : facture établie en votre nom sous mandat.",
     close: "Bien cordialement,\nL'équipe Axion-IA.com",
   },
   en: {
@@ -87,8 +87,8 @@ const COPY = {
       "You remain the supplier of this service and, where applicable, solely liable for the VAT shown. You may revoke this mandate at any time in writing: you would then issue your own invoices.",
     preview: (contestation: string) =>
       contestation
-        ? `PDF attached — you may dispute its content until ${contestation}.`
-        : "PDF attached — invoice issued in your name under mandate.",
+        ? `PDF attached: you may dispute its content until ${contestation}.`
+        : "PDF attached: invoice issued in your name under mandate.",
     close: "Best regards,\nThe Axion-IA.com team",
   },
 } as const;

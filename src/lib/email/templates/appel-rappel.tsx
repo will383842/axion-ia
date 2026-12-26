@@ -220,7 +220,7 @@ const VARIANTES_FR: Readonly<Record<TypeAvecVariante, VarianteType>> = {
     titreJ1: "Votre échange a lieu demain",
     titreH1: "Votre échange a lieu dans une heure",
     deroule: () =>
-      "Merci d'avoir réservé votre premier échange gratuit. Vos réponses nous aident à préparer l'échange ; vous repartez avec une idée claire de ce que l'IA peut vous apporter — même si la réponse est « pas tout de suite ».",
+      "Merci d'avoir réservé votre premier échange gratuit. Vos réponses nous aident à préparer l'échange ; vous repartez avec une idée claire de ce que l'IA peut vous apporter, même si la réponse est « pas tout de suite ».",
     attendu: () => "Rien à préparer. Vos réponses nous aident à préparer l'échange.",
     puceRienAPreparer: () =>
       "Rien d'autre à préparer : nous partons de vos réponses au questionnaire.",
@@ -239,7 +239,7 @@ const VARIANTES_FR: Readonly<Record<TypeAvecVariante, VarianteType>> = {
     titreJ1: "Votre échange projet a lieu demain",
     titreH1: "Votre échange projet a lieu dans une heure",
     deroule: (b) =>
-      `${b ? `Nous partons de votre projet et du service qui vous intéresse : ${b}.` : "Nous partons de votre projet."} Vous repartez avec un avis clair sur la suite — même si la réponse est « ce n'est pas pour vous ».`,
+      `${b ? `Nous partons de votre projet et du service qui vous intéresse : ${b}.` : "Nous partons de votre projet."} Vous repartez avec un avis clair sur la suite, même si la réponse est « ce n'est pas pour vous ».`,
     attendu: (b) =>
       b
         ? `Rien à préparer. Nous partons de votre projet et du service choisi : ${b}.`
@@ -376,8 +376,8 @@ const RIEN_A_PREPARER = {
   en: "Nothing to prepare on your side.",
 } as const;
 const DEROULE = {
-  fr: "On vous écoute, on répond à vos questions, et vous repartez avec un avis clair — même si la réponse est « ce n'est pas pour vous ».",
-  en: "We listen, we answer your questions, and you leave with a clear view — even if the answer is “this isn't for you”.",
+  fr: "On vous écoute, on répond à vos questions, et vous repartez avec un avis clair, même si la réponse est « ce n'est pas pour vous ».",
+  en: "We listen, we answer your questions, and you leave with a clear view, even if the answer is “this isn't for you”.",
 } as const;
 // 🔴 Calendly envoie TOUJOURS son invitation d'agenda : sur la formule gratuite,
 // ce message n'est pas désactivable (vérifié par Will le 2026-08-28, panneau
@@ -469,7 +469,7 @@ export const COMMUN = {
     // ── Ce qui se passe maintenant (confirmation seule) ────────────────────
     maintenantTitre: "Ce qui se passe maintenant",
     maintenantPuces: [
-      `${INVITATION_AGENDA.fr} C'est le même rendez-vous — vous n'avez rien à confirmer.`,
+      `${INVITATION_AGENDA.fr} C'est le même rendez-vous : vous n'avez rien à confirmer.`,
       "Nous vous écrivons la veille, puis une dernière fois une heure avant.",
       `${RIEN_A_PREPARER.fr} On part de votre situation, pas d'un questionnaire.`,
     ],
@@ -499,7 +499,7 @@ export const COMMUN = {
     recapSurPlace: "In person",
     maintenantTitre: "What happens next",
     maintenantPuces: [
-      `${INVITATION_AGENDA.en} Same meeting — nothing for you to confirm.`,
+      `${INVITATION_AGENDA.en} Same meeting: nothing for you to confirm.`,
       "We write to you the day before, then once more an hour ahead.",
       `${RIEN_A_PREPARER.en} We start from your situation, not from a questionnaire.`,
     ],

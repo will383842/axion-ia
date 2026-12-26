@@ -62,7 +62,7 @@ const COPY = {
   en: {
     title: "Your estimated gains",
     preview: (h: string, fte: string) =>
-      `${h} hours a year — the equivalent of ${fte} full-time roles.`,
+      `${h} hours a year, the equivalent of ${fte} full-time roles.`,
     lead: (sector: string, headcount: number, salut: string) =>
       `Here is the estimate for your company (${sector}, ${headcount} people). ${salut} the detail is just below.`,
     heroLabel: "Annual value of the time you can recover",

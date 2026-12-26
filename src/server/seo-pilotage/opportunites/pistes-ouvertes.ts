@@ -3,10 +3,11 @@
  *
  * - Dernier calcul SEULEMENT : un même passage écrit tous les détecteurs et n'efface rien. Une piste
  *   d'une semaine passée est donc soit reprise (elle compterait deux fois), soit réglée.
+ *   Les tâches qui PROPOSENT à partir des pistes suivent la même règle (`semaineDuDernierCalcul`).
  * - Pistes et signalements (« À décider par une personne », priorité 0) sont rendus à part : une même
  *   limite pour les deux cachait les signalements dès qu'il y avait assez de pistes.
  */
-import type { SeoOpportunite } from "../../../../prisma/generated/client";
+import type { PrismaClient, SeoOpportunite } from "../../../../prisma/generated/client";
 import {
   comparerPistes,
   DETECTEURS_JAMAIS_AFFICHEE,
@@ -29,6 +30,21 @@ export interface PistesOuvertes {
 }
 
 /**
+ * Semaine du dernier calcul, `null` s'il n'y en a aucun. Tous états confondus : une semaine
+ * entièrement traitée ne fait pas revenir la précédente.
+ */
+export async function semaineDuDernierCalcul(
+  prisma: Pick<PrismaClient, "seoOpportunite">,
+): Promise<Date | null> {
+  const [derniere] = await prisma.seoOpportunite.findMany({
+    where: { detecteur: { not: DETECTEUR_CORRECTIONS } },
+    orderBy: { semaine: "desc" },
+    take: 1,
+  });
+  return derniere?.semaine ?? null;
+}
+
+/**
  * `limite` borne chaque lecture en base ; les « jamais affichées » s'y ajoutent toutes (filtrées après
  * lecture). Les deux listes sont triées, l'appelant coupe à sa mesure.
  */
@@ -36,14 +52,8 @@ export async function lirePistesOuvertes(
   prisma: LecteurJamaisAffichees,
   limite: number,
 ): Promise<PistesOuvertes> {
-  // Tous états confondus : une semaine entièrement traitée ne fait pas revenir la précédente.
-  const [derniere] = await prisma.seoOpportunite.findMany({
-    where: { detecteur: { not: DETECTEUR_CORRECTIONS } },
-    orderBy: { semaine: "desc" },
-    take: 1,
-  });
-  if (!derniere) return { pistes: [], signalements: [], total: { pistes: 0, signalements: 0 } };
-  const { semaine } = derniere;
+  const semaine = await semaineDuDernierCalcul(prisma);
+  if (!semaine) return { pistes: [], signalements: [], total: { pistes: 0, signalements: 0 } };
   const ou = { etat: "ouverte", semaine };
   const ouPistes = {
     ...ou,

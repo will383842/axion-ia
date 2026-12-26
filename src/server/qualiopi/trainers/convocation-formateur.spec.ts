@@ -83,7 +83,7 @@ describe("délai réel avant le démarrage", () => {
 
   it("l'objet et le titre DISENT le délai qu'on a mesuré", () => {
     expect(libelleDelaiConvocation(7, "fr")).toEqual({
-      prefixeObjet: "Dans 7 jours —",
+      prefixeObjet: "Dans 7 jours :",
       titre: "Votre session démarre dans une semaine",
       // `quand` (2026-09-04) : le même délai, mais utilisable DANS une phrase
       // (« démarre {quand}, le 15/09 »). Ajouté pour que le rappel J-1 cesse

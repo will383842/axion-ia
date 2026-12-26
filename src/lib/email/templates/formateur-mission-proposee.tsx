@@ -62,10 +62,10 @@ export const formateurMissionProposeeSubject = (
   if (p.variante === "honoraires" && locale === "fr") {
     return objetCompose(texteF23(p).objet, p.titreFormation ?? "Formation");
   }
-  const prefixe = p.relance === true ? "Relance mission —" : "Mission proposée —";
+  const prefixe = p.relance === true ? "Relance mission :" : "Mission proposée :";
   if (locale === "fr") return objetCompose(prefixe, p.titreFormation ?? "Formation");
   return objetCompose(
-    p.relance === true ? "Reminder —" : "Assignment offer —",
+    p.relance === true ? "Reminder:" : "Assignment offer:",
     p.titreFormation ?? "Training",
   );
 };
@@ -86,7 +86,7 @@ export function FormateurMissionProposeeEmail({
       preview={
         relance
           ? "Sans réponse de votre part, nous devrons confier la session à quelqu'un d'autre."
-          : "Un clic pour accepter — ou refuser en indiquant le motif. Merci de répondre vite."
+          : "Un clic pour accepter, ou refuser en indiquant le motif. Merci de répondre vite."
       }
       title={relance ? "Votre réponse est attendue" : "Une mission vous est proposée"}
       cta={{ label: "Répondre à la proposition", href: p.lienReponse }}
@@ -119,7 +119,7 @@ export function FormateurMissionProposeeEmail({
       <Text style={emailStyles.paragraphStyle}>
         <strong>Merci de répondre {p.delaiReponse ?? "au plus vite"}</strong> : acceptez, ou refusez
         en indiquant le motif. Un refus libère la session pour qu&apos;un autre formateur puisse la
-        prendre — plus il arrive tôt, mieux c&apos;est.
+        prendre : plus il arrive tôt, mieux c&apos;est.
       </Text>
       {/*
         🔴 Le paragraphe disait « il cesse de fonctionner … au démarrage de la
@@ -130,7 +130,7 @@ export function FormateurMissionProposeeEmail({
       */}
       <Text style={{ ...emailStyles.paragraphStyle, color: emailStyles.COLORS.textMuted }}>
         Ce lien est personnel et ne vaut que pour cette proposition. Sans réponse d&apos;ici au{" "}
-        {p.dateLimiteReponse}, nous confierons la session à quelqu&apos;un d&apos;autre — le lien
+        {p.dateLimiteReponse}, nous confierons la session à quelqu&apos;un d&apos;autre : le lien
         vous permettra encore de nous écrire, mais plus d&apos;accepter. Référence :{" "}
         {p.numeroSession}.
       </Text>

@@ -87,7 +87,7 @@ export const qualiopiAlerteInterneSubject = (
   // ne distingue plus « une facture impayée » de « dix factures impayées », et
   // c'est exactement l'information qui décide si on ouvre maintenant ou ce soir.
   const compte = n > 1 ? ` (${n})` : "";
-  const pour = p.guichet != null && p.guichet !== "" ? ` — ${p.guichet}` : "";
+  const pour = p.guichet != null && p.guichet !== "" ? `, ${p.guichet}` : "";
   // 🔴 87 caractères mesurés avec un titre d'alerte réel (« Facture
   // arrivée à échéance sans règlement »). L'objet est borné comme les autres :
   // interne ne veut pas dire illisible, et c'est la boîte de réception de Will
@@ -97,7 +97,7 @@ export const qualiopiAlerteInterneSubject = (
     p.rubrique === "apporteurs" || /apporteur/i.test(`${p.code} ${p.guichet ?? ""}`)
       ? "apporteur"
       : "formation";
-  return objetCompose(`${prefix} Alerte ${nature}${compte} —`, `${p.titre ?? p.code}${pour}`);
+  return objetCompose(`${prefix} Alerte ${nature}${compte} :`, `${p.titre ?? p.code}${pour}`);
 };
 
 export function QualiopiAlerteInterneEmail({
@@ -120,7 +120,7 @@ export function QualiopiAlerteInterneEmail({
   const alertesHref = `${baseUrl}/fr/${prefixeAdmin}/${cheminAppo ?? "qualiopi/alertes"}`;
   const occurrences = occurrencesDe(p);
   const titre = p.titre ?? p.code;
-  const entete = occurrences.length > 1 ? `${titre} — ${occurrences.length} cas` : titre;
+  const entete = occurrences.length > 1 ? `${titre} (${occurrences.length} cas)` : titre;
 
   return (
     <EmailLayout
@@ -137,7 +137,7 @@ export function QualiopiAlerteInterneEmail({
           .filter(Boolean)
           .join(" · ") + "."
       }
-      title={`Alerte ${niveauLabel} — ${entete}`}
+      title={`Alerte ${niveauLabel} : ${entete}`}
       cta={{
         label: cheminAppo !== null ? "Ouvrir les apporteurs" : "Voir les alertes",
         href: alertesHref,
@@ -174,11 +174,11 @@ export function QualiopiAlerteInterneEmail({
             vide effacerait la seule indication qu'ils avaient.
           */}
           {o.cibleLibelle != null && o.cibleLibelle !== ""
-            ? ` — ${o.cibleLibelle}`
+            ? ` (${o.cibleLibelle})`
             : o.cibleType != null && o.cibleId != null
-              ? ` — ${o.cibleType} / ${o.cibleId}`
+              ? ` (${o.cibleType} / ${o.cibleId})`
               : ""}
-          {o.createdAt != null ? ` — depuis le ${o.createdAt}` : ""}
+          {o.createdAt != null ? `, depuis le ${o.createdAt}` : ""}
         </Text>
       ))}
     </EmailLayout>

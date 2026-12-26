@@ -28,11 +28,11 @@ const ligne = (v: ReturnType<typeof vue>) => {
 };
 
 describe("passage interrompu par l'arrêt du worker", () => {
-  it("dit « interrompu, N pages contrôlées », et le feu Santé n'est pas vert", () => {
+  it("dit « incomplet : interrompu après N pages », et le feu Santé n'est pas vert", () => {
     const v = vue([passage("06:19", { interrompuApres: 111 })]);
     expect(ligne(v)).toMatchObject({
       etat: "interrompu",
-      phrase: "Passage du 25/12 interrompu, 111 pages contrôlées.",
+      phrase: "Passage du 25/12 incomplet : interrompu après 111 pages contrôlées.",
     });
     const feu = construireFeuxSante(v, MAINTENANT).find((f) => f.constat.includes("interrompu"));
     expect(feu?.etat).toBe("attention");

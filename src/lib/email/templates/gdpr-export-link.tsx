@@ -11,7 +11,7 @@ interface Payload {
 
 const COPY = {
   fr: {
-    title: "Export de vos données — lien d'accès",
+    title: "Export de vos données : lien d'accès",
     // Le pré-en-tête porte la durée de validité : c'est ce qui décide d'ouvrir
     // maintenant. Fonction plutôt que chaîne, pour reprendre le vrai délai.
     preview: (h: number) => `Lien personnel et unique, valable ${h} heures. Format JSON.`,
@@ -23,7 +23,7 @@ const COPY = {
     cta: "Télécharger mon export",
   },
   en: {
-    title: "Your data export — access link",
+    title: "Your data export: access link",
     preview: (h: number) => `Personal, single-use link, valid for ${h} hours. JSON format.`,
     intro: "Hello,",
     body: (h: number) =>

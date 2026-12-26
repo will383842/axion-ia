@@ -9,8 +9,8 @@
 // joignable par la sidebar, ⌘K, les favoris et un lien externe.
 
 import { redirect } from "next/navigation";
-import { auth } from "@/auth";
 import { SubmissionsV2 } from "../../submissions/_v2/SubmissionsV2";
+import { gardePage } from "@/server/auth/garde-page";
 
 export const dynamic = "force-dynamic";
 
@@ -37,9 +37,13 @@ interface PageProps {
 
 export default async function ContactsMessagesPage({ params, searchParams }: PageProps) {
   const { adminPrefix } = await params;
+  // Même garde que les pages sœurs : sans session, elle redirige vers la connexion.
+  // Rôle non reconnu : rien n'est lu ni rendu ici, le refus est déjà affiché par le
+  // layout admin (pas de `<AccesRefuse>` : il alourdirait le bundle, cf. `contacts/page.tsx`).
+  const acces = await gardePage("consultation", `/fr/${adminPrefix}/login`);
+  if (!acces.autorise) return null;
+
   const sp = await searchParams;
-  const session = await auth();
-  if (!session?.user) redirect(`/fr/${adminPrefix}/login`);
 
   const cible = sp.cat ? CAT_REDIRECTS[sp.cat] : undefined;
   if (cible) redirect(`/fr/${adminPrefix}/${cible}`);

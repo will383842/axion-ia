@@ -22,6 +22,9 @@ import { modeDepuisValeur, pilotageSeoActif } from "../interrupteur";
 
 export const PLAFOND_PROPOSITIONS_OUVERTES = 10;
 export const JOURS_EXPIRATION = 14;
+/** Pause avant de reproposer le même champ de la même page (tâches automatiques, jamais une personne). */
+export const JOURS_PAUSE_REFUS = 90;
+export const JOURS_PAUSE_EXPIRATION = 28;
 
 /** Liste blanche des champs écrits après validation (méta des articles, colonnes bornées). */
 export const CHAMPS_PROPOSABLES = ["metaTitle", "metaDescription"] as const;
@@ -93,6 +96,41 @@ export async function annuleeRecemment(
     select: { id: true },
   });
   return l !== null && l !== undefined;
+}
+
+/**
+ * Articles dont `champ` a été refusé, ou dont la proposition a expiré, depuis trop peu de temps.
+ * À lire AVANT de choisir les candidats : sinon ils prendraient les places du passage chaque semaine.
+ * - Refus : depuis `annuleeLe` (date du refus) ; les refus d'avant cette règle n'en ont pas, on compte
+ *   alors depuis la proposition (14 jours plus tôt au plus).
+ * - Expiration : depuis l'échéance (création + 14 jours). Une proposition échue encore « proposee »
+ *   compte aussi : le passage en cours va la faire expirer juste après.
+ */
+export async function articlesEnPause(
+  prisma: { seoModification: { findMany(a: unknown): Promise<unknown[]> } },
+  articleIds: ReadonlyArray<string>,
+  champ: string,
+  maintenant: Date,
+): Promise<Set<string>> {
+  if (articleIds.length === 0) return new Set();
+  const ilYA = (jours: number): Date => new Date(maintenant.getTime() - jours * MS_JOUR);
+  const depuisRefus = { gt: ilYA(JOURS_PAUSE_REFUS) };
+  const depuisCreation = { gt: ilYA(JOURS_EXPIRATION + JOURS_PAUSE_EXPIRATION) };
+  const lignes = (await prisma.seoModification.findMany({
+    where: {
+      cibleType: TYPE_CIBLE_ARTICLE,
+      cibleId: { in: [...articleIds] },
+      champ,
+      OR: [
+        { etat: "refusee", annuleeLe: depuisRefus },
+        { etat: "refusee", proposeeLe: depuisRefus },
+        { etat: "expiree", proposeeLe: depuisCreation },
+        { etat: "proposee", proposeeLe: { ...depuisCreation, lte: ilYA(JOURS_EXPIRATION) } },
+      ],
+    },
+    select: { cibleId: true },
+  })) as { cibleId: string }[];
+  return new Set(lignes.map((l) => l.cibleId));
 }
 
 export interface OpportuniteEntree {

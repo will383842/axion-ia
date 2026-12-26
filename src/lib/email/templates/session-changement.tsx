@@ -47,9 +47,9 @@ interface Payload {
 const CHANGEMENTS: readonly string[] = ["dates", "lieu", "formateur"];
 
 const OBJETS: Readonly<Record<CasChangementSession, string>> = {
-  annulation: "Formation annulée —",
-  report: "Formation reportée —",
-  modification: "Formation modifiée —",
+  annulation: "Formation annulée :",
+  report: "Formation reportée :",
+  modification: "Formation modifiée :",
 };
 
 const TITRES: Readonly<Record<CasChangementSession, string>> = {

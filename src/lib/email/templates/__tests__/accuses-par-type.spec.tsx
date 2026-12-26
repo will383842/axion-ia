@@ -341,7 +341,7 @@ describe("5. `equipe`, `garde` et `appel` : rendu identique à avant", () => {
         ],
         "objet": "Axion-IA.com a bien reçu votre message",
         "ouverture": [],
-        "preEnTete": "Message bien reçu — la référence de votre demande est dans le message.",
+        "preEnTete": "Message bien reçu : la référence de votre demande est dans le message.",
       }
     `);
   });
@@ -359,7 +359,7 @@ describe("5. `equipe`, `garde` et `appel` : rendu identique à avant", () => {
         ],
         "objet": "Votre demande est bien arrivée",
         "ouverture": [],
-        "preEnTete": "Message bien reçu — la référence de votre demande est dans le message.",
+        "preEnTete": "Message bien reçu : la référence de votre demande est dans le message.",
       }
     `);
   });
@@ -377,7 +377,7 @@ describe("5. `equipe`, `garde` et `appel` : rendu identique à avant", () => {
         ],
         "objet": "Votre demande est bien arrivée",
         "ouverture": [],
-        "preEnTete": "Message bien reçu — la référence de votre demande est dans le message.",
+        "preEnTete": "Message bien reçu : la référence de votre demande est dans le message.",
       }
     `);
   });

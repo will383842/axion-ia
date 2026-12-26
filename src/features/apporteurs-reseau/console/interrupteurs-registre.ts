@@ -119,9 +119,6 @@ export const NON_BRANCHES: ReadonlySet<CleEquipe> = new Set<CleEquipe>([
   C.suiviDemandePage,
   C.accordV3,
   C.affectationAutoPage,
-  // Socle seul (lot 1) : les lecteurs arrivent avec les lots suivants ; retirer chaque clé au branchement.
-  C.fichesDepartement,
-  C.fichesDepartementAffichage,
 ]);
 
 /** Mention affichée sur l'écran « Interrupteurs » pour une clé ou une variable que rien ne lit (audit du 21/12/2026). */
@@ -135,6 +132,8 @@ export const VARIABLES_NON_BRANCHEES: ReadonlySet<string> = new Set([
   "APPORTEUR_ESPACE_DEMARRAGE_ENABLED",
   "APPORTEUR_PILOTAGE_CONSOLE_ENABLED",
   "APPORTEUR_RETOURS_ENABLED",
+  // Purge automatique neutralisée dans le code : quelle que soit la valeur, rien n'est effacé.
+  "APPORTEURS_PURGE_RGPD",
 ]);
 
 /** Sous-réglages (hors liste fermée), lus seulement : le parent doit être allumé pour qu'ils comptent. */
@@ -168,9 +167,24 @@ export interface VariableApporteur {
   libelle: string;
   effet: string;
   risque?: NatureRisque;
+  /** Le ou les conteneurs dont le code lit la variable ; renseigné quand l'écran doit le dire. */
+  conteneur?: Conteneur;
 }
 
-/** Variables `APPORTEUR_*` « ENABLED » : vraies seulement si la valeur est exactement « true ». Lecture seule. */
+/** L'écran ne lit que le conteneur du site : le worker est un autre conteneur, avec ses propres variables. */
+export type Conteneur = "site" | "worker" | "site-et-worker";
+
+export const LIBELLE_CONTENEUR: Readonly<Record<Conteneur, string>> = {
+  site: "Lue par le site.",
+  worker:
+    "Lue par le worker seulement : l'état affiché est celui du site, pas forcément celui du worker.",
+  "site-et-worker":
+    "Lue par le site et par le worker : l'état affiché est celui du site seulement.",
+};
+
+/**
+ * Variables `APPORTEUR_*` et `APPORTEURS_*` : vraies seulement si la valeur est exactement « true ». Lecture seule.
+ */
 export const VARIABLES_APPORTEUR: readonly VariableApporteur[] = [
   {
     nom: "APPORTEUR_ESPACE_V10_ENABLED",
@@ -179,8 +193,9 @@ export const VARIABLES_APPORTEUR: readonly VariableApporteur[] = [
   },
   {
     nom: "APPORTEUR_CONSOLE_V10_ENABLED",
-    libelle: "Nouvelle console apporteurs (V10)",
-    effet: "La console affiche la nouvelle barre de section et le nouveau fil d'Ariane.",
+    libelle: "Nouvelle console apporteurs (V10) : menu, fiche, listes, argent et « À traiter »",
+    effet:
+      "La console passe au nouveau design : menu latéral, barre de section et fil d'Ariane, fiche d'un apporteur, listes (apporteurs, entreprises), argent (commissions, relevés, changements de compte) et écran « À traiter » (introuvable tant que c'est éteint).",
   },
   {
     nom: "APPORTEUR_ESPACE_DEMARRAGE_ENABLED",
@@ -268,5 +283,83 @@ export const VARIABLES_APPORTEUR: readonly VariableApporteur[] = [
     nom: "APPORTEUR_RETOURS_ENABLED",
     libelle: "Retours des apporteurs",
     effet: "Les retours des apporteurs sont recueillis et affichés dans la console.",
+  },
+  {
+    nom: "APPORTEURS_CONTRAT_2_11",
+    libelle: "Contrat version 2.11",
+    effet:
+      "Qui n'a jamais signé reçoit le contrat 2.11 à signer ; l'avenant n° 2 peut être proposé et accepté. Ne s'allume que si la notice publique des personnes présentées annonce trois ans.",
+    risque: "argent",
+    conteneur: "site-et-worker",
+  },
+  {
+    nom: "APPORTEURS_CONTRAT_2_12",
+    libelle: "Contrat version 2.12",
+    effet:
+      "Seulement si le contrat 2.11 est allumé aussi : qui n'a jamais signé reçoit le contrat 2.12 (paragraphe « Garantie ») et l'avenant n° 3 peut être proposé, accepté et enregistré.",
+    risque: "argent",
+    conteneur: "site",
+  },
+  {
+    nom: "APPORTEURS_VALIDATION_RDV",
+    libelle: "Validation par rendez-vous",
+    effet:
+      "Pour les contrats 2.8 et suivants : une déclaration est validée par un rendez-vous (rapproché tout seul ou validé à la console), plus par le silence de l'entreprise.",
+    risque: "argent",
+    conteneur: "site-et-worker",
+  },
+  {
+    nom: "APPORTEURS_RESERVATION_SUFFIT",
+    libelle: "La réservation d'un rendez-vous suffit",
+    effet:
+      "Pour un contrat 2.11 et suivants : réserver un rendez-vous suffit à valider la déclaration, sans attendre qu'il ait lieu. Ne compte que si la validation par rendez-vous est allumée.",
+    risque: "argent",
+    conteneur: "site-et-worker",
+  },
+  {
+    nom: "APPORTEURS_LIEN_RESERVATION_ENABLED",
+    libelle: "Lien de réservation d'une déclaration",
+    effet:
+      "Chaque nouvelle déclaration reçoit un lien de réservation personnel, montré dans l'espace ; un rendez-vous pris par ce lien est rattaché à la déclaration.",
+    conteneur: "site-et-worker",
+  },
+  {
+    nom: "APPORTEURS_CONTACT_AUTO",
+    libelle: "E-mail automatique à l'entreprise déclarée",
+    effet:
+      "Deux heures après une déclaration, l'e-mail « m'a parlé de vous » part tout seul à l'entreprise si les contrôles passent (10 par jour et par apporteur) ; une entreprise indisponible ou déjà cliente est écartée sans clic.",
+    risque: "envois",
+    conteneur: "site-et-worker",
+  },
+  {
+    nom: "APPORTEURS_DECLARATION_EMAILS_ENABLED",
+    libelle: "E-mails de réservation à l'apporteur",
+    effet:
+      "Trois e-mails à l'apporteur : accusé de déclaration avec la date de fin, point 10 jours avant la fin sans rendez-vous, fin de la réservation.",
+    risque: "envois",
+    conteneur: "site-et-worker",
+  },
+  {
+    nom: "APPORTEURS_EMAIL_REFUS",
+    libelle: "E-mail « entreprise non retenue »",
+    effet:
+      "Quand la console note que l'entreprise dit ne pas connaître l'apporteur, un e-mail l'annonce à l'apporteur (un seul par présentation).",
+    risque: "envois",
+    conteneur: "site",
+  },
+  {
+    nom: "APPORTEURS_KBIS_AUTO",
+    libelle: "Demande de Kbis automatique",
+    effet:
+      "Chaque heure, pour un dossier dont le registre public ne répond pas, une demande de Kbis part à l'apporteur, puis une relance sept jours après.",
+    risque: "envois",
+    conteneur: "worker",
+  },
+  {
+    nom: "APPORTEURS_PURGE_RGPD",
+    libelle: "Purge automatique des données",
+    effet:
+      "Rien : la purge automatique est neutralisée dans le code, aucune valeur n'efface quoi que ce soit.",
+    conteneur: "worker",
   },
 ];
