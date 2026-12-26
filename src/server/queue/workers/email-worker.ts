@@ -1111,6 +1111,8 @@ interface AdaptateurReponse<L extends LigneReponse> {
   noterIssueInconnue?(id: string): Promise<void>;
   /** Facultatif : états, hors `pending`/`failed`, où le marqueur « parti » est quand même lu. */
   marqueurAussiSur?: readonly string[];
+  /** Facultatif : vrai si la mise en file est trop ancienne pour prouver quoi que ce soit. */
+  horsDelai?(ligne: L): boolean;
 }
 
 const attendre = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
@@ -1465,6 +1467,20 @@ async function envoyerReponseUnSeulEnvoi<L extends LigneReponse>(
     if (!ligne) throw new Error(`[email-worker] réponse ${replyId} introuvable (${a.gabarit})`);
     if (await dejaParti(a, ligne, replyId, ctx)) return;
 
+    // E-mail manuel resté trop longtemps en file : avant tout contrôle, car chacun d'eux écrit
+    // « rien n'est parti ».
+    if (a.horsDelai?.(ligne)) {
+      await a.noterIssueInconnue?.(ligne.id);
+      jobsIssueInconnue.add(ctx.job as object);
+      captureWorkerError(
+        "email",
+        "emails",
+        ctx.job as Job,
+        new Error(`envoi trop ancien, issue inconnue (${a.gabarit}, réponse ${replyId})`),
+      );
+      return;
+    }
+
     const replyTo = process.env.ADMIN_REPLY_FROM ?? "contact@axion-ia.com";
     // `toEmail` est chiffré au repos (enc:v1) : déchiffré au seul moment de l'envoi.
     const to = decryptPii(ligne.toEmail);
@@ -1716,7 +1732,8 @@ async function cloreEchecFinal(job: {
   await ar.ecrireSiEncorePendingSansIssueInconnue(ligne.id, {
     deliveryStatus: "failed",
     failedAt: new Date(),
-    errorMsg: MOTIF_ECHEC_SANS_ENVOI,
+    // Trop ancien : verrou et marqueur ont pu expirer, « rien n'est parti » ne se prouve plus.
+    errorMsg: ar.horsDelai?.(ligne) ? MOTIF_ISSUE_INCONNUE : MOTIF_ECHEC_SANS_ENVOI,
   });
 }
 

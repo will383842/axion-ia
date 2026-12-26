@@ -26,7 +26,11 @@ import {
   estFormatSortant,
   prefixesStockageEmail,
 } from "@/lib/email-manuel/pieces-jointes";
-import { MOTIF_ISSUE_INCONNUE, PREFIXE_ISSUE_INCONNUE } from "@/lib/email/reponse-manuelle-etat";
+import {
+  MOTIF_ISSUE_INCONNUE,
+  PREFIXE_ISSUE_INCONNUE,
+  PREUVE_ABSENCE_VERROU_MS,
+} from "@/lib/email/reponse-manuelle-etat";
 import { prisma } from "@/lib/prisma";
 import { hashEmailForLookup, normalizeEmail } from "@/lib/security/email-hash";
 import {
@@ -72,6 +76,8 @@ const SELECTION = {
   tentatives: true,
   envoyeLe: true,
   idRelais: true,
+  misEnFileLe: true,
+  modifieLe: true,
 } as const;
 
 async function lireLigne(id: string) {
@@ -209,6 +215,16 @@ export function adaptateurEmailManuel(payload: Record<string, unknown>) {
         where: { id, envoyeLe: null, statut: "retenu" },
         data: { motif: MOTIF_ISSUE_INCONNUE, modifieLe: maintenant },
       });
+    },
+
+    /**
+     * Mise en file si ancienne que l'absence de verrou et de marqueur ne prouve plus rien (ils ont
+     * pu expirer) : rien ne part, et la ligne est close en « issue inconnue », jamais « rien n'est
+     * parti ». Même délai que la veille.
+     */
+    horsDelai(ligne: LigneEmailManuel): boolean {
+      const depuis = ligne.misEnFileLe ?? ligne.modifieLe;
+      return Date.now() - depuis.getTime() >= PREUVE_ABSENCE_VERROU_MS;
     },
 
     /** Dernière relecture, juste avant l'envoi : la ligne est-elle toujours à ce job ? */
