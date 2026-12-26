@@ -10,7 +10,13 @@ import {
   sourceOpportunitesActive,
 } from "../adaptateur/axion-server-content-gen-quality-source-opportunites";
 import { lireOpportunitesContenu } from "./lecture";
-import { enregistrer, lireDeLaSemaine, semainesRecentes, type RedisMaj } from "./stockage";
+import {
+  articlesEnPauseMaj,
+  enregistrer,
+  lireDeLaSemaine,
+  semainesRecentes,
+  type RedisMaj,
+} from "./stockage";
 
 export interface DepsTacheProposerMaj {
   readonly prisma: Pick<PrismaClient, "seoOpportunite" | "geoPanelReponse">;
@@ -32,7 +38,11 @@ export async function tacheProposerMaj(
   const r = await proposerOpportunites({
     env,
     semaine,
-    lireOpportunites: () => lireOpportunitesContenu(d.prisma, maintenant),
+    lireOpportunites: async () => {
+      const enPause = await articlesEnPauseMaj(d.redis, maintenant);
+      const lues = await lireOpportunitesContenu(d.prisma, maintenant);
+      return lues.filter((o) => !enPause.has(o.slug));
+    },
     propositionsDeLaSemaine: (s) => lireDeLaSemaine(d.redis, s),
     enregistrerProposition: (p) => enregistrer(d.redis, p),
   });
