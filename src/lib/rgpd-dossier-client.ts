@@ -323,6 +323,26 @@ export const EXCLUSIONS_EXPORT_DOSSIER: ReadonlyArray<{
     motif:
       "décision à la main sur une Journée d'un challenge : table créée avant sa mise en service, rien n'y est écrit.",
   },
+  {
+    modele: "ChallengeAcceptation",
+    motif:
+      "acceptation du règlement d'un challenge : table créée avant sa mise en service, rien n'y est écrit.",
+  },
+  {
+    modele: "PresentationContact",
+    motif:
+      "lien « présenté par » entre deux personnes : table créée avant sa mise en service, rien n'y est écrit.",
+  },
+  {
+    modele: "ChallengeRemiseLot",
+    motif:
+      "lot remis à la place d'une prime : table créée avant sa mise en service, rien n'y est écrit.",
+  },
+  {
+    modele: "ChallengeDecisionJournee",
+    motif:
+      "décision à la main sur une Journée d'un challenge : table créée avant sa mise en service, rien n'y est écrit.",
+  },
 ];
 
 /**
