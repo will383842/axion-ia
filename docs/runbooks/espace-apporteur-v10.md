@@ -8,7 +8,8 @@ d'essai ne vaut ni pour des pilotes, ni pour tous. Les gestes sont faits par la 
 qui tient les mises en ligne). Éteindre ne demande aucun accord.
 
 ⚠️ Aucun identifiant de dossier dans ce dépôt (public), ni dans une PR ou un commentaire. La liste
-des pilotes est tenue dans le dépôt privé du chantier.
+des pilotes : dépôt privé, `cahier-apporteurs-v10/PILOTES.md` (y noter aussi le oui de Will et la
+durée mesurée du retour arrière : le fichier a les colonnes).
 
 ## En bref
 
@@ -43,10 +44,18 @@ gh workflow run coolify-lire-drapeaux.yml --ref main
 gh run list --workflow=coolify-lire-drapeaux.yml --limit 1   # puis : gh run view <numéro> --log
 ```
 
+Attendre la fin d'une action « poser » :
+
+```bash
+gh run list --workflow=coolify-drapeau.yml --limit 1   # vérifier que l'heure du lancement est bien la vôtre (il met quelques secondes à apparaître)
+gh run watch <numéro>   # le numéro est dans la colonne ID de la liste
+```
+
 ## Avant d'allumer (même pour le seul dossier d'essai)
 
-- [ ] La liste à cocher du plan du chantier (dépôt privé, partie « Conditions d'allumage ») est
-      entièrement cochée, recette et relectures comprises.
+- [ ] Les conditions d'allumage (dépôt privé,
+      `cahier-apporteurs-v10/audit-reprise-2026-12-26/PLAN-UNIQUE-REPRISE.md`, § C.1) sont
+      entièrement cochées, recette et relectures comprises.
 - [ ] Le oui écrit de Will pour ce geste est noté au journal privé.
 - [ ] Le relevé quotidien des erreurs est prêt (plus bas).
 - [ ] Aucune migration et aucune autre mise en ligne ce jour-là.
@@ -59,6 +68,8 @@ gh run list --workflow=deploy-coolify.yml --limit 3 --json status \
 ```
 
 ## Allumer pour un dossier d'essai ou des pilotes
+
+**Le dossier d'essai** : un dossier de l'équipe, jamais celui d'un vrai apporteur, **contrat signé** et non restreint, dont la note interne commence par `ESSAI recette ` (avec l'espace). S'il n'existe pas, le faire créer par la session technique **avant** de demander le oui. Il en faut un second, hors de la liste, pour comparer.
 
 1. Demander à Will. Essai : « Peut-on allumer le nouvel espace pour un seul dossier d'essai de
    l'équipe, pendant deux jours ? » Volontaires : « Qui sont les 1 à 3 apporteurs volontaires, les
@@ -114,7 +125,12 @@ gh workflow run coolify-drapeau.yml --ref main \
   -f cle=APPORTEUR_ESPACE_V10_ENABLED -f cible=site -f valeur=false
 ```
 
-Attendre la fin de cette action avant de lancer la suivante (la liste vide, commande ci-dessus).
+Attendre la fin de cette action avant de lancer la suivante (la liste vide, commande ci-dessus) :
+
+```bash
+gh run list --workflow=coolify-drapeau.yml --limit 1   # vérifier que l'heure du lancement est bien la vôtre (il met quelques secondes à apparaître)
+gh run watch <numéro>   # le numéro est dans la colonne ID de la liste
+```
 
 Si l'outil refuse la valeur vide, ou si GitHub est indisponible : dans Coolify, application du
 **site**, variables d'environnement, vider `APPORTEUR_ESPACE_V10_PILOTES` (ou mettre
@@ -136,15 +152,20 @@ règlements acceptés. Le worker des e-mails, lui, ne revient jamais en arrière
 3. L'action « lire » montre sur le **site** la valeur attendue : `true`, `false` ou `absent`, et le
    nombre de pilotes (« 0 pilote(s) » ou `absent` = personne). Elle lit le réglage posé, pas ce que
    le serveur sert : le point 4 reste obligatoire.
-4. Avec le lien personnel d'un dossier d'essai de l'équipe : ouvrir l'accueil, les commissions, les
-   documents et la photo. Allumé pour ce dossier : nouveau dessin. Éteint : ancien dessin. Un
-   dossier d'essai hors liste garde l'ancien dessin tant que « pour tous » est éteint.
+4. Depuis la console, fiche du dossier d'essai, « Voir son espace » puis « Ouvrir son espace »
+   (administrateurs) : ouvrir l'accueil, les commissions et « Mes documents » (dans le nouvel
+   espace : « Mon compte »). La photo : nouvelle page allumé ; éteint, elle
+   se trouve dans « Mes documents » et l'adresse de la nouvelle page (elle finit par `/photo`) répond « introuvable », c'est
+   normal. Allumé pour ce dossier : nouveau dessin. Éteint : ancien dessin. Un dossier d'essai hors
+   liste garde l'ancien dessin tant que « pour tous » est éteint.
 5. Aucun document, montant ou avenant introuvable, aucune erreur nouvelle (relevé ci-dessous).
 
 ## La console du nouvel espace
 
 Geste à part, à une autre date qu'un allumage de l'espace, et sans migration ce jour-là. Avant :
 
+- les conditions de la console sont entièrement cochées (même fichier du dépôt privé, § C.5),
+  dont « rien de perdu », les listes et exports, et les mêmes chiffres que l'espace ;
 - **Will active lui-même la double authentification des administrateurs** (console, écran
   `2fa/setup`) ;
 - la recette de la console est faite, sans défaut ouvert ;
