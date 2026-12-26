@@ -104,7 +104,7 @@
 .esp .aide{color:var(--fg-soft);font-size:.9375rem;margin:-2px 0 8px}
 .esp input[type=text], .esp input[type=email], .esp input[type=search], .esp textarea{width:100%;min-height:52px;border:2px solid var(--color-chart-6);border-radius:var(--r-s);background:var(--color-paper);color:var(--fg);font:500 1rem var(--sans);padding:12px 14px}
 .esp textarea{min-height:112px;resize:vertical}
-.esp input::placeholder, .esp textarea::placeholder{color:var(--color-gray-600)}
+.esp input::placeholder, .esp textarea::placeholder{color:var(--color-fg-muted)}
 .esp .msg{display:flex;gap:10px;align-items:flex-start;margin-top:14px;padding:12px 14px;border-radius:var(--r-s);font-weight:700;font-size:.9375rem}
 .esp .msg .i{margin-top:2px}
 .esp .msg.err{background:var(--err-soft);color:var(--err)}
