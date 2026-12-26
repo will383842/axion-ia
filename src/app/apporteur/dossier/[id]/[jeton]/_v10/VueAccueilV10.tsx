@@ -56,6 +56,8 @@ import { PourMesClientsCarte, type EntreeClients } from "./accueil/PourMesClient
 import { Raccourcis, type Raccourci } from "./accueil/Raccourcis";
 import { HerosAccueil } from "./accueil/HerosAccueil";
 import { Carte } from "./blocs/Carte";
+import { lireVosChallenges } from "./challenge/lecture";
+import { VosChallenges } from "./challenge/VosChallenges";
 import { EnTeteSection } from "./blocs/EnTeteSection";
 import { TEXTES_ACCUEIL_V10 as T } from "./textes-v10/accueil";
 
@@ -136,6 +138,7 @@ export async function VueAccueilV10({
     prochainRdv,
     pourDemarrer,
     encartChallenge,
+    vosChallenges,
   ] = await Promise.all([
     vigilanceDemandeeA(dossier.id),
     lireResiliationEnCours(dossier.id),
@@ -154,6 +157,8 @@ export async function VueAccueilV10({
     // « Prime du mois » : la règle publiée, lue seulement si `APPORTEUR_CHALLENGES_ESPACE_ENABLED` est « true »
     // (éteint : `null`, rien n'est lu). Aucune donnée d'apporteur.
     lireEncartPourEspace(),
+    // « Vos challenges » (5-E5, 5-E6) : `null` sans rien lire tant que les paliers sont éteints.
+    lireVosChallenges(dossier.id, maintenant),
   ]);
 
   // « À faire maintenant » : MÊMES lignes, même ordre et même lecture que l'ancien accueil ; trois au plus.
@@ -340,7 +345,11 @@ export async function VueAccueilV10({
         ) : null}
         {premierJour ? null : <PourMesClientsCarte entrees={entreesClients} />}
         {premierJour ? null : <Raccourcis raccourcis={raccourcis} />}
-        {premierJour ? null : <PrimeDuMois vue={encartChallenge} contexte={contexte} />}
+        {premierJour ? null : vosChallenges ? (
+          <VosChallenges challenges={vosChallenges} contexte={contexte} />
+        ) : (
+          <PrimeDuMois vue={encartChallenge} contexte={contexte} />
+        )}
         <Nouveautes items={[]} />
 
         <section className="mt-8">
