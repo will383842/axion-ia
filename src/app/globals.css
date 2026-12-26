@@ -1519,3 +1519,34 @@
     Palatino, "URW Palladio L", P052, serif;
   font-family: var(--font-sans);
 }
+
+/* Bandeau des cookies (`CookieConsent`, fixé en bas de l'écran) : tant qu'il est affiché, la page lui réserve sa
+   hauteur. Sans cette place, il couvrait le bouton final des pages sans pied de page (portail), même défilées au bout.
+   Valeurs = bandeau le plus haut mesuré avec Inter, Liberation Sans et DejaVu Sans : 153 px sous 640 px de large,
+   198 px au-delà (texte à côté des boutons, donc colonne étroite). `[hidden]` : posé par le script en ligne quand un
+   choix existe. Console exclue : elle masque le bandeau par `display: none`, donc il reste dans la page.
+   `html` vise l'attribut et non `#id` : la réserve propre à la galerie (galerie-fiche.css) garde la priorité. */
+@media screen {
+  body:has(#cookie-consent-banner:not([hidden])):not(
+      :has(.admin-layout, .admin-layout-v2, .cc-app)
+    ) {
+    padding-bottom: 10rem;
+  }
+  html:has([id="cookie-consent-banner"]:not([hidden])):not(
+      :has(.admin-layout, .admin-layout-v2, .cc-app)
+    ) {
+    scroll-padding-bottom: 10rem;
+  }
+}
+@media screen and (min-width: 640px) {
+  body:has(#cookie-consent-banner:not([hidden])):not(
+      :has(.admin-layout, .admin-layout-v2, .cc-app)
+    ) {
+    padding-bottom: 13rem;
+  }
+  html:has([id="cookie-consent-banner"]:not([hidden])):not(
+      :has(.admin-layout, .admin-layout-v2, .cc-app)
+    ) {
+    scroll-padding-bottom: 13rem;
+  }
+}

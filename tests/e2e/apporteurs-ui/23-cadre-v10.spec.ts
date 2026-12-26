@@ -2,7 +2,7 @@
 // pour l'apporteur semé : APPORTEUR_ESPACE_V10_ENABLED=true et E2E_ESPACE_V10=1 ; sinon la spec se saute.
 // (Pas de mode pilote par id : l'id de l'apporteur est créé dans beforeAll.) Bac à sable seulement,
 // données fictives. À 320, 360, 390, 412, 768, 1280 et 1440 px : aucun débordement horizontal, cibles ≥ 48 px,
-// barre du bas à 14 px, rien de masqué sous la barre. Captures 390 et 1280 de l'Accueil, de Mes commissions
+// barre du bas à 18 px, rien de masqué sous la barre. Captures 390 et 1280 de l'Accueil, de Mes commissions
 // (sous-onglets) et du dialogue « Se déconnecter ? ».
 import { expect, test, type Page } from "@playwright/test";
 import { sauterSansBacASable } from "./outillage/bac-a-sable";
@@ -67,18 +67,29 @@ for (const largeur of [320, 360, 390, 412, 768, 1280, 1440] as const) {
         const tailles = await barre
           .locator("a span:last-child")
           .evaluateAll((els) => els.map((e) => parseFloat(getComputedStyle(e).fontSize)));
-        for (const t of tailles) expect(t).toBe(14);
+        for (const t of tailles) expect(t).toBe(18);
+        // Les cases visibles de la barre, bouton « Plus » compris (ses liens sont mesurés plus bas, menu ouvert).
         const cibles = await barre
-          .locator("a")
+          .locator("a:visible, button:visible")
           .evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height));
+        expect(cibles.length).toBeGreaterThanOrEqual(4);
         for (const h of cibles) expect(h).toBeGreaterThanOrEqual(47.5);
         // Aucun texte masqué sous la barre : le dernier élément du contenu finit au-dessus d'elle.
         await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
         const bas = await page
-          .locator("main footer")
+          .locator("main > :last-child")
           .evaluate((e) => e.getBoundingClientRect().bottom);
         const haut = await barre.evaluate((e) => e.getBoundingClientRect().top);
         expect(bas).toBeLessThanOrEqual(haut + 1);
+        await barre.getByRole("button", { name: "Plus" }).click();
+        const menu = page.getByRole("dialog", { name: "Plus" });
+        await expect(menu).toBeVisible();
+        const dansPlus = await menu
+          .locator("a:visible")
+          .evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height));
+        expect(dansPlus.length).toBeGreaterThan(0);
+        for (const h of dansPlus) expect(h).toBeGreaterThanOrEqual(47.5);
+        await sansDebordement(page);
       }
     });
 
@@ -93,9 +104,11 @@ for (const largeur of [320, 360, 390, 412, 768, 1280, 1440] as const) {
 }
 
 test("23.c « Se déconnecter ? » demande confirmation, puis coupe le lien", async ({ page }) => {
+  // Son propre apporteur : la déconnexion coupe le lien, les autres essais gardent le leur.
+  const seul = apporteurMonde("cadre-v10-deconnexion");
   await refuserCookies(page);
   await page.setViewportSize({ width: 1280, height: 800 });
-  await page.goto(adresse(), { waitUntil: "domcontentloaded" });
+  await page.goto(seul.lien, { waitUntil: "domcontentloaded" });
   await expect(page.locator("main h1")).toBeVisible({ timeout: 120_000 });
   await capturerEcran(page, "cadre", "accueil");
   await page.locator("aside summary", { hasText: "Se déconnecter" }).click();
@@ -104,4 +117,9 @@ test("23.c « Se déconnecter ? » demande confirmation, puis coupe le lien", as
   await capturerEcran(page, "cadre", "deconnexion");
   await page.getByRole("button", { name: "Me déconnecter" }).first().click();
   await expect(page).toHaveURL(/\/apporteur\/dossier\/retrouver\?deconnecte=1/);
+  // L'ancien lien rouvert ne rend plus l'espace.
+  await page.goto(seul.lien, { waitUntil: "domcontentloaded" });
+  await expect(page.locator("main h1, h1").first()).toBeVisible({ timeout: 120_000 });
+  await expect(page.locator("aside summary", { hasText: "Se déconnecter" })).toHaveCount(0);
+  await expect(page.locator("aside nav")).toHaveCount(0);
 });

@@ -16,9 +16,16 @@ test.skip(
 );
 
 let ap: ApporteurMonde;
+let releve: { numero: string };
 test.beforeAll(() => {
   monde("purger-challenges", { prefixe: PREFIXE_E2E });
-  ap = apporteurMonde("cadre-v10");
+  ap = apporteurMonde("factures-v10");
+  // Un relevé remis, PDF déposé dans le faux R2 : la page a une pièce à télécharger.
+  releve = monde<{ numero: string }>("releve", {
+    apporteurId: ap.id,
+    periode: "2026-10",
+    envoye: true,
+  });
 });
 const adresse = (suite = "") => `${ap.lien.replace(/\/$/, "")}${suite}`;
 const debord = (page: import("@playwright/test").Page) =>
@@ -35,15 +42,12 @@ for (const largeur of [390, 1280] as const) {
       await page.goto(adresse("/factures"), { waitUntil: "domcontentloaded" });
       await expect(page.locator("main h1")).toHaveText("Factures et relevés", { timeout: 120_000 });
       expect(await debord(page)).toBeLessThanOrEqual(0);
-      const liens = page.locator('main a[href*="/factures/"], main a[href*="/releves/"]');
-      if ((await liens.count()) > 0) {
-        const reponse = await page.request.get((await liens.first().getAttribute("href"))!);
-        expect(reponse.status()).toBe(200);
-        await capturerEcran(page, "factures", "rempli");
-      } else {
-        await expect(page.getByText("Aucune pièce pour l'instant")).toBeVisible();
-        await capturerEcran(page, "factures", "vide");
-      }
+      const lien = page.locator(`main a[href$="/releves/${releve.numero}"]`);
+      await expect(lien).toBeVisible();
+      const reponse = await page.request.get((await lien.getAttribute("href"))!);
+      expect(reponse.status()).toBe(200);
+      expect(reponse.headers()["content-type"]).toContain("application/pdf");
+      await capturerEcran(page, "factures", "rempli");
     });
 
     test(`26.${largeur}.b la grille : onglet actif, fiche à télécharger`, async ({ page }) => {

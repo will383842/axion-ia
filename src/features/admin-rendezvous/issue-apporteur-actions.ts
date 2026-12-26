@@ -10,8 +10,7 @@
 // champ `confirmer=oui`, que seul le bouton « Envoyer » de l'aperçu pose. Le
 // serveur le revérifie : un formulaire qui l'oublie n'envoie rien.
 //
-// Garde : celle de l'écriture des appels (`peutVoirLesAppels` — super_admin,
-// admin, editor : les mêmes rôles que les gestes de la fiche candidat).
+// Garde : administrateurs seulement (`peutAgirSurLesApporteurs`).
 
 "use server";
 
@@ -26,8 +25,7 @@ import { decryptPii } from "@/lib/pii-crypto";
 import { adminPath } from "@/lib/admin-path";
 import type { ApercuLecteur } from "@/lib/email/apercu-lecteur";
 import { apercuMasque } from "@/features/apporteurs-reseau/apercu-masque";
-import { peutVoirLesAppels } from "@/features/admin-calendly/acces";
-import { peutEngager } from "@/server/auth/habilitations";
+import { peutAgirSurLesApporteurs, peutEngager } from "@/server/auth/habilitations";
 import { appliquerTransition } from "@/features/admin-submissions/transitions";
 import { estRendezVousApporteur } from "@/server/calendly/appel-apporteur";
 import { annulerRelancesLeadApporteur } from "@/features/commercial-application/relances-lead-apporteur";
@@ -82,7 +80,7 @@ async function sessionEcriture(): Promise<
   const session = await auth();
   if (!session?.user?.id) return "Session expirée : reconnectez-vous.";
   const role = (session.user as { role?: string }).role;
-  if (!peutVoirLesAppels(role))
+  if (!peutAgirSurLesApporteurs(role))
     return "Votre rôle ne permet pas d'enregistrer l'issue d'un échange.";
   return { id: session.user.id, email: session.user.email ?? null, role };
 }
