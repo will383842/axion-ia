@@ -38,6 +38,7 @@ import {
 import { LONGUEUR_MIN_AFFIRMATION, correspond } from "./correspondance-phrases";
 import { schemaJsonDe } from "./schema-json";
 import { marquerBlocsHypotheses, nombresDe } from "./nombres";
+import { CODE_A_NUANCER, nuanceToleree } from "./nuance-sans-risque";
 import { nombresSansEquivalent } from "./nombres-equivalents";
 import { decouperSections } from "./redacteur";
 import { normaliserTitre } from "./structure-hn";
@@ -104,7 +105,10 @@ export type ResultatVerification =
       readonly tableau: ReadonlyArray<LigneVerification>;
       readonly corrections: ReadonlyArray<Correction>;
       readonly liensMorts: ReadonlyArray<string>;
-      /** C44 : liens non testables acceptés, à ouvrir par la personne qui relit (forme, jamais bloquant). */
+      /**
+       * C44 : liens non testables acceptés (à ouvrir par la personne qui relit) et phrases anodines
+       * « à nuancer » (`nuance-sans-risque.ts`). Forme, jamais bloquant.
+       */
       readonly avertissements?: ReadonlyArray<Correction>;
       readonly codeRefus: CodeRefusVerif | null;
     }
@@ -233,17 +237,29 @@ function lirePhrases(e: EntreeVerification): {
 const phrasesVerifiables = (e: EntreeVerification): Phrase[] => lirePhrases(e).verifiables;
 
 /**
- * Identité maison : liste FERMÉE de phrases entières, limitée aux faits d'`IDENTITE_ENTREPRISE`
- * (nom, entreprise française, ses équipes, fondateur). Tout ajout (chiffre, date, ville, client,
- * certification, autre nom…) fait sortir de la liste : la ligne reste.
+ * Identité et faits maison : liste FERMÉE de phrases entières. Tout ajout (chiffre, date, autre
+ * ville, client, résultat, certification, autre nom…) fait sortir de la liste : la ligne reste.
+ * `faits-maison-filtre.test.ts` échoue si une constante citée change.
  */
 const MAISON = "Axion-IA(?:\\.com)?";
 const FRANCAISE = "entreprise française(?: avec ses équipes)?";
 const FONDEE = "fondée par Williams Jullin";
+const LOCAUX = "les locaux de l['’]entreprise";
 const PHRASES_IDENTITE: ReadonlyArray<RegExp> = [
   `${MAISON}(?:,| est)(?: une)? ${FRANCAISE}(?:,(?: et)? ${FONDEE})?`,
   `${MAISON}(?: a été| est)? ${FONDEE}`,
   `Williams Jullin a fondé ${MAISON}`,
+  // Siège : `IDENTITE_LEGALE.ville` (lib/identite-legale-ssot.ts).
+  `${MAISON} a son siège à Grenoble`,
+  `Le siège d['’]${MAISON} est à Grenoble`,
+  // Zone : `ZONE_LANGUES_JOURNEE_IA` et `DESCRIPTION_ENTITE_FR` (content/journee-ia-commun.ts).
+  `${MAISON} intervient partout en France(?:, en français ou en anglais)?`,
+  // Lieu : `OFFRE_JOURNEE_IA.deroule.lieu` (content/offre.ts).
+  `${MAISON} intervient dans (?:${LOCAUX}|vos locaux)(?:, partout en France)?`,
+  `${MAISON} intervient partout en France, dans ${LOCAUX}`,
+  // Mise en place et formation : `DESCRIPTION_ENTITE_FR`, `DESCRIPTION_SERVICE_JOURNEE_IA`.
+  `${MAISON} met en place des solutions sur mesure`,
+  `${MAISON} forme (?:les|vos) équipes(?: sur leurs propres tâches)?`,
 ].map((p) => new RegExp(`^${p} ?\\.?$`, "u"));
 
 const uneLigne = (t: string) => t.replace(/\s+/g, " ").trim();
@@ -345,6 +361,8 @@ export async function verifierFaits(
       !reste.some((t) => contient(t, a))
     );
   };
+  /** Lignes « à nuancer » sur une phrase sans risque : avertissement seulement. */
+  const tolerees = new Set<LigneVerification>();
   const tableau: LigneVerification[] = lu.valeur.affirmations
     .filter((a) => !estHypothese(a.affirmation))
     .map((a) => {
@@ -373,13 +391,20 @@ export async function verifierFaits(
           }
         }
       }
-      return {
+      const ligne: LigneVerification = {
         affirmation: a.affirmation,
         section: a.section,
         verdict,
         sourceUrl: a.sourceUrl ?? null,
         motif,
       };
+      if (
+        verdict === "a_nuancer" &&
+        motif === "jugement_modele" &&
+        nuanceToleree(e, a.affirmation, a.remarque)
+      )
+        tolerees.add(ligne);
+      return ligne;
     })
     .filter((l) => !(l.motif === "jugement_modele" && neDitQueLIdentite(e, l.affirmation)));
 
@@ -417,17 +442,16 @@ export async function verifierFaits(
     }
   }
 
-  const corrections: Correction[] = tableau
-    .filter((l) => l.verdict !== "confirme")
-    .map((l) => ({
-      section: l.section,
-      probleme: `${l.verdict === "a_nuancer" ? "affirmation à nuancer" : "affirmation non confirmée"} : « ${l.affirmation} »`,
-      attendu:
-        l.verdict === "a_nuancer"
-          ? "Nuancer selon la source"
-          : "Retirer l'affirmation, ou la réécrire avec une source du dossier",
-      verification: { affirmation: l.affirmation, motif: l.motif ?? "jugement_modele" },
-    }));
+  const bloquantes = tableau.filter((l) => l.verdict !== "confirme" && !tolerees.has(l));
+  const corrections: Correction[] = bloquantes.map((l) => ({
+    section: l.section,
+    probleme: `${l.verdict === "a_nuancer" ? "affirmation à nuancer" : "affirmation non confirmée"} : « ${l.affirmation} »`,
+    attendu:
+      l.verdict === "a_nuancer"
+        ? "Nuancer selon la source"
+        : "Retirer l'affirmation, ou la réécrire avec une source du dossier",
+    verification: { affirmation: l.affirmation, motif: l.motif ?? "jugement_modele" },
+  }));
 
   // Liens sortants.
   const liensMorts: string[] = [];
@@ -481,12 +505,19 @@ export async function verifierFaits(
       verification: { url, ...mort.get(url)! },
     });
   }
-  const avertissements: Correction[] = [...nonTestables].map(([url, statut]) => ({
+  const nuances: Correction[] = [...tolerees].map((l) => ({
+    section: l.section,
+    probleme: `${CODE_A_NUANCER} : affirmation à nuancer « ${l.affirmation} »`,
+    attendu: `Non bloquant, à nuancer à la relecture : « ${l.affirmation} »`,
+    verification: { affirmation: l.affirmation, motif: CODE_A_NUANCER },
+  }));
+  const liens: Correction[] = [...nonTestables].map(([url, statut]) => ({
     section: sectionDuLien(url),
     probleme: "lien_non_testable",
     attendu: `Le site refuse les robots (HTTP ${statut}) ; page lue pendant la ${lueAlaCollecte(url) ? "collecte" : "vérification"}. À ouvrir à la main : ${url}`,
     verification: { url, statut, motif: "lien_non_testable" },
   }));
+  const avertissements = [...liens, ...nuances];
 
   const chiffreRetire = tableau.some(
     (l) =>
@@ -497,7 +528,7 @@ export async function verifierFaits(
   const codeRefus: CodeRefusVerif | null =
     corrections.length === 0
       ? null
-      : tableau.some((l) => l.verdict !== "confirme")
+      : bloquantes.length > 0
         ? chiffreRetire
           ? "chiffre_retire"
           : "fait_non_source"

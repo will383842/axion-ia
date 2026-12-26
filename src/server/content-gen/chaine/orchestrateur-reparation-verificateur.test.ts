@@ -474,7 +474,7 @@ describe("chaîne complète", () => {
     expect(texte()).toContain(`phrase retirée (verificateur, jugement_modele) : « ${FAUX_2}`);
     expect(texte()).toContain("FAQ vide : 2 question(s) prévue(s) au brief, 0 rendue(s)");
     expect(journal.flatMap((j) => j.defauts ?? [])).toEqual([
-      { section: 0, motif: "jugement_modele", phrase: FAUX_2 },
+      { section: 0, motif: "jugement_modele", phrase: FAUX_2, verdict: "a_retirer" },
     ]);
   });
 

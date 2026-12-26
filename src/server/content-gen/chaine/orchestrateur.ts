@@ -81,6 +81,8 @@ import {
 } from "./reparation-fond";
 import { ChaineEteinteError, exigerChaineAllumee, roleAllume } from "./roles/interrupteur";
 import { verifierFaits, type ResultatLien } from "./roles/verificateur-faits";
+import { CODE_A_NUANCER } from "./roles/nuance-sans-risque";
+import { normaliserTitre } from "./roles/structure-hn";
 
 const COUT_MAX_PORTE_DEFAUT_USD = 0.5;
 
@@ -140,6 +142,8 @@ export interface EvenementJournal {
 export interface DefautVerificateur {
   readonly section: Correction["section"];
   readonly motif: string;
+  /** Verdict du vérificateur sur la phrase ; absent pour un lien. */
+  readonly verdict?: "a_retirer" | "a_nuancer";
   /** Phrase visée, 200 caractères au plus ; absente pour un lien. */
   readonly phrase?: string;
   readonly url?: string;
@@ -155,7 +159,14 @@ const defautsVerificateur = (corrections: ReadonlyArray<Correction>): DefautVeri
       {
         section: c.section,
         motif: v.motif,
-        ...(v.affirmation !== undefined ? { phrase: v.affirmation.slice(0, 200) } : {}),
+        ...(v.affirmation !== undefined
+          ? {
+              phrase: v.affirmation.slice(0, 200),
+              verdict: c.probleme.startsWith("affirmation à nuancer")
+                ? ("a_nuancer" as const)
+                : ("a_retirer" as const),
+            }
+          : {}),
         ...(v.url !== undefined ? { url: v.url, statut: v.statut ?? null } : {}),
       },
     ];
@@ -391,6 +402,8 @@ function critereEtPreuve(defauts: ReadonlyArray<Correction>): { critere: string;
   };
 }
 
+const estAvisANuancer = (c: Correction): boolean => c.probleme.startsWith(`${CODE_A_NUANCER} :`);
+
 /** Panne d'un port d'écriture (journal, refus, file) : remonte, ne devient jamais un abandon. */
 export class PanneEcriture extends Error {
   constructor(readonly origine: unknown) {
@@ -486,7 +499,7 @@ export function metaDescriptionDepuis(directAnswer: string): string {
 }
 
 /** Corps transmis à la porte : réponse directe, corps, FAQ. */
-function corpsPourPorte(a: ArticleRedige): string {
+export function corpsPourPorte(a: ArticleRedige): string {
   const faq = a.faq.map((f) => `<h3>${f.question}</h3><p>${f.answer}</p>`).join("");
   return `<p>${a.directAnswer}</p>${a.bodyHtml}${faq ? `<h2>Questions fréquentes</h2>${faq}` : ""}`;
 }
@@ -567,6 +580,15 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
   let sautCritique = false;
   /** Défauts non graves non appliqués (lot porte) : joints à l'article déposé en relecture. */
   const avertissements: CorrectionARelire[] = [];
+  /** C44 : avis « à nuancer » par jet vérifié (repris si un jet antérieur est gardé). */
+  const nuancesDe = new WeakMap<ArticleRedige, CorrectionARelire[]>();
+  const retirerNuances = (perime: (phrase: string) => boolean) => {
+    for (let i = avertissements.length - 1; i >= 0; i--) {
+      const a = avertissements[i]!;
+      if (estAvisANuancer(a) && perime(a.verification?.affirmation ?? ""))
+        avertissements.splice(i, 1);
+    }
+  };
   const retirerAvisDeLiens = (perime: (url: string) => boolean) => {
     for (let i = avertissements.length - 1; i >= 0; i--) {
       const a = avertissements[i]!;
@@ -1031,6 +1053,8 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
           if (gardee.article !== article) {
             article = gardee.article;
             articleCourant = article;
+            retirerNuances(() => true);
+            avertissements.push(...(nuancesDe.get(article) ?? []));
           }
           const defauts: ReadonlyArray<Correction> = gardee.defauts;
           for (const c of defauts) {
@@ -1118,6 +1142,8 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
             }
             const texte = JSON.stringify(article);
             retirerAvisDeLiens((url) => !texte.includes(url));
+            const lu = normaliserTitre(corpsPourPorte(article).replace(/<[^>]*>/g, " "));
+            retirerNuances((phrase) => !lu.includes(normaliserTitre(phrase)));
             aCorriger = [];
             sautVerification = true;
             continue;
@@ -1312,10 +1338,12 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
             throw new Abandon("autre", verif.raison, "verificateur", false, verif.diagnostic);
           // Avis recalculés à chaque passage : un lien parti n'est plus signalé.
           retirerAvisDeLiens(() => true);
+          retirerNuances(() => true);
           for (const c of verif.avertissements ?? []) {
             avertissements.push({ ...c, demandeePar: "verificateur" });
             await journal("verifie", `avertissement : ${c.attendu}`);
           }
+          nuancesDe.set(article, avertissements.filter(estAvisANuancer));
           const defauts = defautsVerificateur(verif.corrections);
           if (defauts.length > 0) {
             await journal("verifie", `vérificateur : ${defauts.length} défaut(s)`, defauts);
@@ -1878,6 +1906,8 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
   let demandeur: LigneRefusChaine["role"] = "redacteur";
   let etat: EtatContenu = "besoin";
   const signalees: CorrectionARelire[] = [];
+  /** Avis « à nuancer » de la dernière vérification (recalculés à chaque passage). */
+  let nuancesSignalees: CorrectionARelire[] = [];
   /** Corrections SEO du dernier passage seulement (recalculées à chaque passage). */
   let seoSignalees: CorrectionARelire[] = [];
   let seoJournalises = new Set<string>();
@@ -2187,6 +2217,11 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
         );
         if (verif.verdict === "illisible")
           throw new Abandon("autre", verif.raison, "verificateur", false, verif.diagnostic);
+        nuancesSignalees = (verif.avertissements ?? []).map((c) => ({
+          ...c,
+          demandeePar: "verificateur" as const,
+        }));
+        for (const c of nuancesSignalees) await journal("verifie", `avertissement : ${c.attendu}`);
         if (verif.verdict === "a_corriger") {
           if (verif.corrections.length === 0) {
             if (codeRefusEstFond(verif.codeRefus)) {
@@ -2345,10 +2380,11 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
           coutUsd: total(),
           // Un article déposé est relu par un humain, quoi que dise la porte.
           relectureObligatoire: true,
-          ...(signalees.length + seoSignalees.length > 0
+          ...(signalees.length + nuancesSignalees.length + seoSignalees.length > 0
             ? {
                 correctionsARelire: [
                   ...signalees,
+                  ...nuancesSignalees,
                   ...seoSignalees.filter(
                     (c) =>
                       !signalees.some((s) => s.section === c.section && s.probleme === c.probleme),
