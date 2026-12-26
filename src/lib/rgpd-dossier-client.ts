@@ -291,7 +291,7 @@ export const EXCLUSIONS_EXPORT_DOSSIER: ReadonlyArray<{
   {
     modele: "ChallengePrimeVersement",
     motif:
-      "versements d'une prime de challenge : table créée avant sa mise en service, rien n'y est écrit.",
+      "versements d'une prime de challenge : pas dans la partie « dossier client » ; rendus avec votre dossier d'apporteur, dans la partie « reseauApporteurs » (`versementsChallenge`).",
   },
   {
     modele: "VenteOrigine",
@@ -301,6 +301,26 @@ export const EXCLUSIONS_EXPORT_DOSSIER: ReadonlyArray<{
     modele: "ChallengeHistorique",
     motif:
       "journal des écritures des challenges (réglages de la console) : identifiants d'administrateur et valeurs de réglage, aucune donnée d'apporteur.",
+  },
+  {
+    modele: "ChallengeAcceptation",
+    motif:
+      "acceptation du règlement d'un challenge : table créée avant sa mise en service, rien n'y est écrit.",
+  },
+  {
+    modele: "PresentationContact",
+    motif:
+      "lien « présenté par » entre deux personnes : table créée avant sa mise en service, rien n'y est écrit.",
+  },
+  {
+    modele: "ChallengeRemiseLot",
+    motif:
+      "lot remis à la place d'une prime : table créée avant sa mise en service, rien n'y est écrit.",
+  },
+  {
+    modele: "ChallengeDecisionJournee",
+    motif:
+      "décision à la main sur une Journée d'un challenge : table créée avant sa mise en service, rien n'y est écrit.",
   },
 ];
 
@@ -317,11 +337,15 @@ export const MODELES_IBAN_HORS_NOTICE_JUSQU_AU_LOT_8: ReadonlyArray<string> = [
   "ApporteurVirementCompte",
 ];
 
-/** M-CH1 : tables pas encore en service, hors notice. Les retirer d'ici avec leur export (versements : lot 5-B3 ou 5-B2 ; origine des ventes : lot 5-C1 ; le journal n'a aucune donnée d'apporteur). */
+/** M-CH1 : tables pas encore en service, hors notice. Les retirer d'ici avec leur export (origine des ventes et historique : lot 5-C1). */
 const MODELES_CHALLENGES_HORS_NOTICE: ReadonlyArray<string> = [
-  "ChallengePrimeVersement",
   "VenteOrigine",
   "ChallengeHistorique",
+  // M-CH2 : à retirer avec leur export (lots 5-E1, 5-F1, 5-G1, 5-D12).
+  "ChallengeAcceptation",
+  "PresentationContact",
+  "ChallengeRemiseLot",
+  "ChallengeDecisionJournee",
 ];
 
 /** Le texte de la notice, pour `notice.excludedTables` de l'export. */

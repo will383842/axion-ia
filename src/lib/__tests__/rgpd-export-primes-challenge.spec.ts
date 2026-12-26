@@ -2,7 +2,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
-const m = vi.hoisted(() => ({ primes: vi.fn() }));
+const m = vi.hoisted(() => ({
+  primes: vi.fn(),
+  versements: [] as Array<Record<string, unknown>>,
+}));
 
 vi.mock("@/lib/prisma", () => ({
   prisma: {
@@ -36,6 +39,7 @@ vi.mock("@/lib/prisma", () => ({
     teamPageBrouillon: { findUnique: async () => null },
     teamPageRefus: { findUnique: async () => null },
     challengePrime: { findMany: (...a: unknown[]) => m.primes(...a) },
+    challengePrimeVersement: { findMany: async () => m.versements },
     apporteurReseauOpposition: { findUnique: async () => null },
     challengeAnnonce: { findMany: async () => [] },
     apporteurConnexion: { findMany: async () => [] },
@@ -85,6 +89,18 @@ describe("export : primes de challenge", () => {
         versionReglement: 1,
       },
     ]);
+  });
+
+  it("ses versements : niveau, montant, statut et date ; absents quand il n'y en a aucun", async () => {
+    m.primes.mockResolvedValue([ancienne]);
+    const lire = async () =>
+      (await exporterReseauApporteurPour("a@exemple.fr")).apporteur!.versementsChallenge;
+    expect(await lire()).toBeUndefined();
+    m.versements = [{ palierRang: 2, montantHtCents: 22_200, statut: "validee", creeAt: le }];
+    expect(await lire()).toEqual([
+      { palierRang: 2, montantHtCents: 22_200, statut: "validee", creeLe: le },
+    ]);
+    m.versements = [];
   });
 
   it("colonnes des paliers absentes de la base (P2022) : les primes sortent sans elles", async () => {

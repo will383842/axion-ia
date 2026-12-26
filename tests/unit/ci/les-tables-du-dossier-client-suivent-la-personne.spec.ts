@@ -197,10 +197,13 @@ describe("les tables du dossier client suivent la personne", () => {
     // Lot 8 de l'appel réel (2026-12-19) : le journal des déclarations d'appel a son export et sa neutralisation
     // réels (voir le test dédié plus bas) ; son exception « sans écrivain » est retirée.
     // M-CH1 (2026-12-26) : trois tables créées par migration seule ; les lots qui les remplissent les retirent d'ici
-    // (versements : lot 5-B3 ou 5-B2 ; origine des ventes : lot 5-C1 ; le journal est écrit depuis le lot 5-B5).
+    // (versements : retirés au lot 5-B3 ; origine des ventes et historique : lot 5-C1).
     const TABLES_SANS_ECRIVAIN: readonly TableSansEcrivain[] = [
-      { modele: "ChallengePrimeVersement", table: "challenges_primes_versements" },
       { modele: "VenteOrigine", table: "ventes_origine" },
+      // M-CH2 (2026-12-26) : idem ; lots 5-F1, 5-G1 et 5-D12 (acceptations : écrites depuis le lot 5-E1).
+      { modele: "PresentationContact", table: "presentations_contact" },
+      { modele: "ChallengeRemiseLot", table: "challenges_remises_lots" },
+      { modele: "ChallengeDecisionJournee", table: "challenges_decisions_journees" },
     ];
     expect(sansEcrivain.map((m) => m[1]).sort()).toEqual(
       TABLES_SANS_ECRIVAIN.map((t) => t.modele).sort(),

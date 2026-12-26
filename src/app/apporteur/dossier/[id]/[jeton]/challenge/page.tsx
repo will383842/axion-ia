@@ -11,6 +11,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
+import { reglementsAAccepter } from "@/features/apporteurs-reseau/acceptation-reglement";
 import { lireDossierOuAccueil } from "@/app/apporteur/dossier/[id]/[jeton]/lire-dossier-ou-accueil";
 import { challengesEspaceActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-espace";
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
@@ -55,6 +56,8 @@ export default async function ChallengePage({
 
   const base = `/apporteur/dossier/${dossier.id}/${jeton}`;
   const affiche = await lireAffichePourEspace();
+  // Éteint ou rien à accepter : liste vide, la page est inchangée. Une panne ne la casse jamais.
+  const aAccepter = await reglementsAAccepter(dossier.id).catch(() => []);
 
   return (
     <EspaceCadre
@@ -65,6 +68,23 @@ export default async function ChallengePage({
       prenom={dossier.prenom}
       titre={TITRE}
     >
+      {aAccepter.length > 0 ? (
+        <section className="border-border bg-paper mt-5 rounded-2xl border p-5 text-[17px] leading-relaxed">
+          <h2 className="font-serif text-[22px] font-medium">Règlement à accepter</h2>
+          <p className="text-fg-soft mt-2">
+            La participation reste libre. L&apos;accord est demandé avant tout versement.
+          </p>
+          {aAccepter.map((c) => (
+            <a
+              key={c.id}
+              href={`${base}/challenge/reglement/${c.id}`}
+              className="text-terracotta-deep mt-2 flex min-h-[48px] items-center font-bold underline underline-offset-4"
+            >
+              {c.titre} →
+            </a>
+          ))}
+        </section>
+      ) : null}
       <VueChallenge ctx={{ mode: "apporteur", id: dossier.id, jeton, base }} affiche={affiche} />
     </EspaceCadre>
   );
