@@ -3,11 +3,17 @@
 // présent dans l'espace actuel et absent du nouvel espace (même page) doit figurer dans
 // `exceptions-parite.ts`. Un manque nouveau rougit ; un manque disparu dont la ligne reste rougit aussi.
 // Les montants sont comparés ailleurs (lot 0-F).
+// La comparaison est faite CORPS à CORPS et CADRE à CADRE : un lien retiré d'un écran rougit même si le
+// menu le porte encore. Limite : pour le candidat et le suspendu, l'accueil est le même composant des
+// deux côtés (`page.tsx` n'aiguille vers le nouvel espace qu'un dossier signé et non restreint).
 //
 // Si une PR de l'espace ACTUEL fait rougir ce test : ajouter une ligne datée à `exceptions-parite.ts`
 // et une ligne à la liste « à reporter », sans toucher `_v10`.
 import { renderToReadableStream } from "react-dom/server";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+
+import { ACCUEIL } from "../../_vues/textes-accueil";
+import type { AccueilAppel } from "../../demandes/lecture-accueil-appel";
 
 import {
   CLES_DOSSIERS,
@@ -82,20 +88,31 @@ vi.mock("@/features/apporteurs-reseau/releve-mensuel/espace", async (original) =
 }));
 vi.mock("@/features/apporteurs-reseau/stats-espace-lecture", () => ({
   lireStatsEspace: vi.fn(async () => h.s.stats),
-  lireProchainRendezVous: vi.fn(async () => null),
+  lireProchainRendezVous: vi.fn(
+    async () =>
+      null satisfies Awaited<
+        ReturnType<
+          typeof import("@/features/apporteurs-reseau/stats-espace-lecture").lireProchainRendezVous
+        >
+      >,
+  ),
 }));
 vi.mock("@/features/apporteurs-reseau/resiliation", async (original) => ({
   ...(await original<typeof import("@/features/apporteurs-reseau/resiliation")>()),
-  lireResiliationEnCours: vi.fn(async () =>
-    h.s.resiliation
-      ? {
-          ...h.s.resiliation,
-          notifieeLe: "1 décembre 2026",
-          effetLe: "1 février 2027",
-          preavis: true,
-          emailNotifEnvoye: true,
-        }
-      : null,
+  lireResiliationEnCours: vi.fn(
+    async () =>
+      (h.s.resiliation
+        ? {
+            ...h.s.resiliation,
+            notifieeLe: "1 décembre 2026",
+            effetLe: "1 février 2027",
+            preavis: true,
+            emailNotifEnvoye: true,
+            emailNotifEnAttente: false,
+          }
+        : null) satisfies Awaited<
+        ReturnType<typeof import("@/features/apporteurs-reseau/resiliation").lireResiliationEnCours>
+      >,
   ),
 }));
 vi.mock("@/features/apporteurs-reseau/page-equipe-lecture", async (original) => ({
@@ -141,18 +158,32 @@ vi.mock("../../demandes/lecture", async (original) => ({
   ...(await original<typeof import("../../demandes/lecture")>()),
   fenetreRappelAllumee: vi.fn(async () => h.s.fenetreRappel),
   lireDemandesPourEspace: vi.fn(async () => h.s.demandes),
-  lireAccueilDemandes: vi.fn(async () => ({
-    lien: h.s.fenetreRappel && h.s.demandes.length > 0,
-    fenetreOuverte: h.s.fenetreRappel && h.s.demandes.length > 0,
-    offresEnCours: 0,
-    offreLimite: null,
-  })),
+  // Même règle que la vraie lecture : le lien suit l'interrupteur, l'encart une fenêtre encore ouverte.
+  lireAccueilDemandes: vi.fn(
+    async () =>
+      ({
+        lien: h.s.fenetreRappel,
+        fenetreOuverte:
+          h.s.fenetreRappel &&
+          h.s.demandes.some(
+            (d) =>
+              !d.ligne.repriseAt &&
+              !!d.ligne.fenetreRappelFinAt &&
+              d.ligne.fenetreRappelFinAt > new Date(),
+          ),
+        offresEnCours: 0,
+        offreLimite: null,
+      }) satisfies Awaited<ReturnType<typeof import("../../demandes/lecture").lireAccueilDemandes>>,
+  ),
 }));
 vi.mock("../../demandes/lecture-accueil-appel", async (original) => ({
   ...(await original<typeof import("../../demandes/lecture-accueil-appel")>()),
   lireAccueilAppel: vi.fn(async () => {
     const appel = h.s.demandes.some((d) => d.appel);
-    return { attend: appel, rubrique: appel };
+    return {
+      attendUnGeste: appel,
+      rubrique: appel || (h.s.fenetreRappel && h.s.demandes.length > 0),
+    } satisfies AccueilAppel;
   }),
 }));
 vi.mock("../../demandes/garde-lecture", async (original) => ({
@@ -162,7 +193,14 @@ vi.mock("../../demandes/garde-lecture", async (original) => ({
 }));
 vi.mock("../../avenant-appel/EncartAvenantAppel", async (original) => ({
   ...(await original<typeof import("../../avenant-appel/EncartAvenantAppel")>()),
-  lireEtatEncartAvenantAppel: vi.fn(async () => (h.s.demandes.length > 0 ? "attend" : null)),
+  lireEtatEncartAvenantAppel: vi.fn(
+    async () =>
+      (h.s.demandes.some((d) => d.appel) ? "attend" : null) satisfies Awaited<
+        ReturnType<
+          typeof import("../../avenant-appel/EncartAvenantAppel").lireEtatEncartAvenantAppel
+        >
+      >,
+  ),
 }));
 
 vi.mock("@/features/apporteurs-reseau/page-provisoire-espace", async (original) => ({
@@ -218,7 +256,7 @@ const INFORMATIONS: Record<string, RegExp> = {
   "état « réservée »": /[Rr]éservée/,
   "état « à l'étude »": /[àÀ] l.étude/,
   "état « expirée »": /[Ee]xpirée|a expiré/,
-  "état « non disponible »": /(pas|non) disponible/,
+  "état « non disponible »": /(pas|non) disponible/i,
   "état « versée »": /[Vv]ersée/,
   "texte du contrat 2.11 (validation à la réservation)":
     /rendez-vous avec Axion-IA\.com est réservé pendant/,
@@ -227,6 +265,15 @@ const INFORMATIONS: Record<string, RegExp> = {
   "message de l'équipe au candidat": /Il manque une pièce lisible/,
   "motif de refus d'une pièce (illisible)": /illisible|pas lisible/i,
   "préavis : dernier jour du contrat": /28 février 2027|28\/02\/2027/,
+  "à faire : demande d'appel": new RegExp(ACCUEIL.demandeAppel),
+  "à faire : avenant": new RegExp(ACCUEIL.avenant),
+  "à faire : attestations": new RegExp(ACCUEIL.pieces),
+  "à faire : compte bancaire": new RegExp(ACCUEIL.compteBancaire),
+  "à faire : rappel": new RegExp(ACCUEIL.rappel),
+  "à faire : préavis": /Votre contrat prend fin le/,
+  "demande à rappeler (nom)": /Papeterie Illusoire/,
+  "demande à rappeler : téléphone": /01 99 00 00 03/,
+  "case « rappel avant la fin d'une offre »": /Recevoir un rappel une heure avant la fin/,
   "demande : entreprise": /Cabinet Irréel/,
   "demande : contact": /Paul Inventé/,
   "demande : téléphone": /01 99 00 00 02/,
@@ -236,7 +283,8 @@ const INFORMATIONS: Record<string, RegExp> = {
   "numéro de facture": /AXI-APP-2026-0001/,
   "numéro d'avoir": /AXI-APP-2026-0003/,
   "avenant (mention)": /[Aa]venant/,
-  "page sur le site (mention)": /page (sur le site|web)|sur le site/i,
+  // Pas « page web » : le menu affiche toujours « Ma page web », l'information ne manquerait jamais.
+  "page sur le site (mention)": /sur le site/i,
   "compte bancaire (mention)": /compte bancaire|IBAN/,
   "adresse e-mail de la personne": /camille@exemple\.test/,
 };
@@ -334,26 +382,32 @@ async function mesurer() {
   const noter = (cle: string, d: CleDossier) =>
     manques.set(cle, (manques.get(cle) ?? new Set<CleDossier>()).add(d));
   const comptes = { pages: 0, elements: 0 };
+  /** Informations réellement rendues par l'espace actuel. */
+  const vues = new Set<string>();
   for (const d of CLES_DOSSIERS) {
     for (const page of Object.keys(PAGES) as Page[]) {
       const ancien = await rendre(page, d, false);
       const neuf = await rendre(page, d, true);
-      if (!ancien) continue;
+      if (!ancien) {
+        if (neuf) noter(`${page} | page | ouverte en trop`, d);
+        continue;
+      }
+      for (const e of [...ancien.page, ...ancien.cadre])
+        if (e.startsWith("information | ")) vues.add(e.slice("information | ".length));
       comptes.pages += 1;
       if (!neuf) {
         noter(`${page} | page | introuvable`, d);
         continue;
       }
-      // Par ÉCRAN : ce qui a passé du corps au cadre (ou l'inverse) reste offert au même endroit.
-      const offert = new Set([...neuf.page, ...neuf.cadre]);
+      // Corps à corps, cadre à cadre : le menu ne doit pas masquer un retrait dans le corps.
       for (const zone of ["page", "cadre"] as const) {
         comptes.elements += ancien[zone].size;
         for (const e of ancien[zone])
-          if (!offert.has(e)) noter(`${zone === "cadre" ? "cadre" : page} | ${e}`, d);
+          if (!neuf[zone].has(e)) noter(`${zone === "cadre" ? "cadre" : page} | ${e}`, d);
       }
     }
   }
-  return { manques, comptes };
+  return { manques, comptes, vues };
 }
 
 const trier = (m: Iterable<[string, Iterable<string>]>) =>
@@ -393,16 +447,26 @@ describe("parité de l'espace actuel et du nouvel espace (liens, boutons, inform
     expect(mesure.comptes.elements).toBeGreaterThanOrEqual(300);
   });
 
+  it("chaque information cherchée est vue au moins une fois dans l'espace actuel", () => {
+    expect(Object.keys(INFORMATIONS).filter((nom) => !mesure.vues.has(nom))).toEqual([]);
+  });
+
   it("les manques du nouvel espace sont exactement la liste d'exceptions", () => {
-    const attendus = trier(EXCEPTIONS_PARITE.map((e) => [e.manque, e.dossiers]));
+    // Un même manque peut relever de deux lignes selon le dossier : les dossiers sont réunis.
+    const parManque = new Map<string, string[]>();
+    for (const e of EXCEPTIONS_PARITE)
+      parManque.set(e.manque, [...(parManque.get(e.manque) ?? []), ...e.dossiers]);
+    const attendus = trier(parManque);
     expect(trier(mesure.manques)).toEqual(attendus);
   });
 
-  it("chaque exception porte une date et une ligne du plan, sans doublon", () => {
+  it("chaque exception porte une date et une ligne du plan (« FORME » : avec sa note), sans doublon", () => {
     for (const e of EXCEPTIONS_PARITE) {
       expect(e.depuis, e.manque).toMatch(/^\d{4}-\d{2}-\d{2}$/);
       expect(e.ligne, e.manque).toMatch(/^(V-\d{2}|A-\d{2}|FORME)$/);
+      if (e.ligne === "FORME") expect(e.note?.trim(), e.manque).toBeTruthy();
     }
-    expect(new Set(EXCEPTIONS_PARITE.map((e) => e.manque)).size).toBe(EXCEPTIONS_PARITE.length);
+    const couples = EXCEPTIONS_PARITE.flatMap((e) => e.dossiers.map((d) => `${e.manque} [${d}]`));
+    expect(new Set(couples).size).toBe(couples.length);
   });
 });

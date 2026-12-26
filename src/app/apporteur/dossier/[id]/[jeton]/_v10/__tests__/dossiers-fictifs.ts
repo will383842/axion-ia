@@ -1,6 +1,7 @@
 // JEU FICTIF commun aux tests du nouvel espace apporteur (lot 0-E, réemployable par les étapes 5 et 7).
 // Cinq situations : candidat, signé, suspendu (retiré du réseau, argent en jeu : mode restreint), résilié,
-// sans SIREN. Aucune donnée réelle : noms inventés, adresses en `.test`, numéros réservés à la fiction,
+// sans SIREN ; plus une variante « signé en préavis » (les listes « À faire maintenant » sont coupées à trois
+// lignes : le préavis n'est visible que sans avenant ni attestation en attente). Aucune donnée réelle : noms inventés, adresses en `.test`, numéros réservés à la fiction,
 // montants inventés. Données seules, aucun mock ici.
 
 import type { DeclarationVue } from "@/features/apporteurs-reseau/declaration-entreprise";
@@ -16,7 +17,14 @@ export const MAINTENANT = new Date("2026-12-26T09:00:00Z");
 
 export const JETON_FICTIF = "jeton-fictif";
 
-export const CLES_DOSSIERS = ["candidat", "signe", "suspendu", "resilie", "sansSiren"] as const;
+export const CLES_DOSSIERS = [
+  "candidat",
+  "signe",
+  "suspendu",
+  "resilie",
+  "sansSiren",
+  "preavis",
+] as const;
 export type CleDossier = (typeof CLES_DOSSIERS)[number];
 
 export interface AvenantFictif {
@@ -259,6 +267,26 @@ const demandeReprise: DemandeEspace = {
   },
 };
 
+/** Une demande ordinaire dont la fenêtre de rappel est encore ouverte (boutons, heure limite, téléphone). */
+const demandeEnFenetre: DemandeEspace = {
+  ...demandeReprise,
+  id: "33333333-3333-4333-8333-333333333333",
+  creeAt: jour("2026-12-26"),
+  entreprise: "Papeterie Illusoire",
+  contactNom: "Lou Factice",
+  telephone: "01 99 00 00 03",
+  email: "lou@illusoire.test",
+  message: "Merci de me rappeler ce matin.",
+  ligne: demandeAppel.ligne,
+};
+
+/** La même demande d'appel, une fois PRISE : la carte montre les coordonnées (masquées tant qu'offerte). */
+const demandeAppelPrise: DemandeEspace = {
+  ...demandeAppel,
+  id: "44444444-4444-4444-8444-444444444444",
+  appel: { ...demandeAppel.appel!, etat: "pris" },
+};
+
 const piece = (
   type: "identite" | "rib" | "vigilance" | "immatriculation" | "rc_pro",
   statut: "deposee" | "conforme" | "a_retransmettre",
@@ -295,15 +323,14 @@ export const SITUATIONS: Record<CleDossier, SituationFictive> = {
       regleAttribution: "rendez_vous",
       contratDepuis2_8: true,
       contratSigne2_11: true,
-      ibanSaisi: false,
-      ibanMasque: null,
       pieces: [piece("vigilance", "a_retransmettre", "illisible"), piece("rc_pro", "conforme")],
     },
     declarations: DECLARATIONS,
     commissions: COMMISSIONS,
-    demandes: [demandeAppel, demandeReprise],
+    demandes: [demandeAppel, demandeAppelPrise, demandeReprise],
     releves: [
-      { numero: "REL-2026-11-0001", periode: "2026-11", rang: 1, envoyeAt: jour("2026-12-02") },
+      { numero: "REL-2026-11-0001", periode: "2026-11", rang: 0, envoyeAt: jour("2026-12-02") },
+      { numero: "REL-2026-11-0001-R1", periode: "2026-11", rang: 1, envoyeAt: jour("2026-12-09") },
     ],
     stats: {
       periode: 12,
@@ -363,7 +390,7 @@ export const SITUATIONS: Record<CleDossier, SituationFictive> = {
     ],
     fenetreRappel: false,
     vigilance: true,
-    resiliation: { dernierJourLe: "28 février 2027", dernierJourCourt: "28/02/2027" },
+    resiliation: null,
     page: "en_ligne",
     pageSurLeSite: true,
     surLeSiteProposable: false,
@@ -392,7 +419,7 @@ export const SITUATIONS: Record<CleDossier, SituationFictive> = {
     declarations: DECLARATIONS,
     commissions: COMMISSIONS,
     releves: [
-      { numero: "REL-2026-11-0001", periode: "2026-11", rang: 1, envoyeAt: jour("2026-12-02") },
+      { numero: "REL-2026-11-0001", periode: "2026-11", rang: 0, envoyeAt: jour("2026-12-02") },
     ],
     vigilance: true,
   },
@@ -410,7 +437,22 @@ export const SITUATIONS: Record<CleDossier, SituationFictive> = {
       regleAttribution: null,
     },
     fenetreRappel: true,
+    demandes: [demandeEnFenetre],
     page: "aucune",
     surLeSiteProposable: true,
+  },
+  preavis: {
+    ...RIEN,
+    dossier: {
+      ...DOSSIER_DE_BASE,
+      id: "00000000-0000-4000-8000-000000000006",
+      statut: "signe",
+      regleAttribution: "rendez_vous",
+      ibanSaisi: false,
+      ibanMasque: null,
+    },
+    declarations: DECLARATIONS,
+    commissions: COMMISSIONS,
+    resiliation: { dernierJourLe: "28 février 2027", dernierJourCourt: "28/02/2027" },
   },
 };
