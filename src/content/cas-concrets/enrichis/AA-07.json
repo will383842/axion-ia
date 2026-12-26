@@ -1,9 +1,9 @@
 {
   "id": "AA-07",
   "requete_principale": "estimer le résultat du mois",
-  "titre_question": "Comment estimer le résultat du mois avec l'IA ?",
-  "meta_description": "Estimer le résultat du mois avec l'IA : pièces manquantes réclamées, montants estimés signalés. Exemple sur données fictives, conditions et limites.",
-  "reponse_directe": "L'IA peut vous aider à estimer le résultat du mois en réunissant les ventes, les achats et les montants encore attendus. Axion-IA.com met en place ce suivi avec les TPE et les PME ; les demandes partent à date fixe, vous vérifiez les estimations.",
+  "titre_question": "Peut-on estimer le résultat du mois avec l'IA ?",
+  "meta_description": "Estimer le résultat du mois avec l'IA : pièces réclamées, montants estimés signalés. Exemple fictif : mars vend plus et finit à −500 €.",
+  "reponse_directe": "Oui, vous pouvez estimer le résultat du mois avant le bilan : l'IA réunit les ventes, les achats et les montants encore attendus. Axion-IA.com fixe avec les TPE et les PME la date des demandes, et les estimations sont relues par vous.",
   "definition": "Estimer le résultat du mois consiste à retrancher des ventes les dépenses de la même période, en comptant aussi les factures d'achat attendues et pas encore reçues.",
   "intertitres": {
     "gain": "Savoir tôt ce qu'a donné le mois",
@@ -77,7 +77,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "entreprises-accompagnement-ia-tpe-pme-gestion"
   },
   "image": {
     "alt": "Résultat fictif de mars en trois lignes du tableau ; le résultat négatif est mis en couleur.",
@@ -91,7 +91,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Le résultat du mois estimé sans attendre le bilan",
     "resume_court": "Les pièces manquantes sont réclamées à date fixe et une page montre le résultat provisoire du mois, estimations signalées.",

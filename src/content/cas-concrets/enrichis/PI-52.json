@@ -1,9 +1,9 @@
 {
   "id": "PI-52",
   "requete_principale": "matériel manquant au retour",
-  "titre_question": "Comment facturer le matériel manquant au retour avec l'IA ?",
-  "meta_description": "Facturer le matériel manquant au retour avec l'IA : quantités sorties et rendues comparées, facture à valider. Exemple sur données fictives.",
-  "reponse_directe": "L'IA aide à repérer le matériel manquant au retour en comparant les quantités sorties et rendues, puis prépare la facture. Axion-IA.com met en place ce suivi avec les loueurs de matériel, TPE et PME ; le responsable valide les frais avant envoi.",
+  "titre_question": "Comment repérer le matériel manquant au retour avec l'IA ?",
+  "meta_description": "Repérer le matériel manquant au retour avec l'IA : quantités sorties et rendues comparées, casse notée et facture préparée, à valider avant envoi.",
+  "reponse_directe": "L'IA aide à repérer le matériel manquant au retour en comparant les quantités sorties et rendues, puis prépare la facture correspondante. Les loueurs en TPE ou PME installent ce suivi avec Axion-IA.com, et leur responsable valide les frais avant envoi.",
   "definition": "Le matériel manquant au retour désigne les articles notés à la sortie d'une location qui ne sont pas rendus lorsque le client rapporte le reste.",
   "intertitres": {
     "gain": "Compter avant de clore la location",
@@ -74,7 +74,7 @@
   "motif": "Recherche du 22/12/2026 (INSEE, DGCCRF, ministère de l'Intérieur) : aucun chiffre officiel trouvé sur le matériel non rendu en location.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "accompagnement-ia-pme-dans-la-duree"
   },
   "image": {
     "alt": "Retour fictif de trois articles ; les colliers, 34 rendus sur 40, sont mis en couleur.",
@@ -88,7 +88,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Le matériel loué est compté au retour, les manques sont facturés",
     "resume_court": "Chaque sortie est notée, chaque retour compté, et les manques sont proposés à la facture après accord du responsable.",

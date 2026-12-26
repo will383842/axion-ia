@@ -2,8 +2,8 @@
   "id": "ME-48",
   "requete_principale": "retours sur une maquette",
   "titre_question": "Comment trier les retours sur une maquette avec l'IA ?",
-  "meta_description": "Trier les retours sur une maquette avec l'IA : une liste par sujet, les demandes contraires visibles. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut rassembler les retours sur une maquette en une liste classée par sujet, où les demandes contraires ressortent. Axion-IA.com met en place cette liste avec les TPE et les PME ; le client confirme les points retenus et le chef de projet arbitre les désaccords.",
+  "meta_description": "Trier les retours sur une maquette avec l'IA : logo à agrandir ou réduire, trois autres demandes à confirmer avant retouche.",
+  "reponse_directe": "Pour trier les retours sur une maquette, l'IA les rassemble en une liste classée par sujet, où les demandes contraires ressortent clairement. Le client confirme, le chef de projet arbitre : Axion-IA.com installe cette liste partagée dans les TPE et PME.",
   "definition": "Les retours sur une maquette sont les remarques et demandes de changement qu'un client transmet après avoir vu une première version, avant les retouches.",
   "intertitres": {
     "gain": "Une seule base avant de retoucher",
@@ -73,7 +73,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "former-equipes-ia-ou-faire-automatiser"
   },
   "image": {
     "alt": "Trois lignes du tableau fictif : logo à trancher en couleur, bouton et photo à confirmer.",
@@ -87,7 +87,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les retours sur une maquette, rassemblés en une seule liste",
     "resume_court": "Toutes les remarques sont réunies par sujet, les demandes contraires ressortent et le client confirme les points à retenir.",

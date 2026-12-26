@@ -2,8 +2,8 @@
   "id": "OR-15",
   "requete_principale": "remplacer un bénévole désisté",
   "titre_question": "L'IA peut-elle aider à remplacer un bénévole désisté ?",
-  "meta_description": "Remplacer un bénévole désisté avec l'IA : disponibilités, postes déjà pris et message préparé. Exemple d'association sur données fictives et limites.",
-  "reponse_directe": "L'IA peut vous aider à remplacer un bénévole désisté en repérant qui est libre au même horaire et en préparant le message. Axion-IA.com met en place ce planning avec les associations de petite ou moyenne taille ; le responsable choisit, envoie et confirme.",
+  "meta_description": "Remplacer un bénévole désisté avec l'IA : disponibilités croisées avec les postes déjà pris, et un message prêt à envoyer.",
+  "reponse_directe": "L'IA peut aider à remplacer un bénévole désisté en repérant qui est libre au même horaire et en préparant le message à envoyer. Les associations petites ou moyennes construisent ce planning avec Axion-IA.com, et leur responsable choisit, envoie puis confirme.",
   "definition": "Remplacer un bénévole désisté consiste à trouver, pour le même poste et le même créneau, une personne libre, prête à venir et capable de tenir la mission.",
   "intertitres": {
     "gain": "Chercher parmi les bonnes personnes",
@@ -75,7 +75,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "recruter-ou-se-faire-accompagner-ia-pme"
   },
   "image": {
     "alt": "Quatre bénévoles fictifs face à un désistement au tri ; Léa est mise en couleur.",
@@ -90,7 +90,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Le planning des bénévoles et les désistements de dernière minute",
     "resume_court": "Au moindre désistement, les bénévoles libres au même horaire ressortent avec un message prêt à relire.",

@@ -1,9 +1,9 @@
 {
   "id": "MC-32",
   "requete_principale": "heures de conduite en auto-école",
-  "titre_question": "Comment suivre les heures de conduite en auto-école avec l'IA ?",
-  "meta_description": "Suivre les heures de conduite en auto-école avec l'IA : forfait, leçons restantes, pièces et rappels. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut aider à suivre les heures de conduite en auto-école : elle calcule le reste de chaque forfait et prépare les rappels utiles. Axion-IA.com met en place ce suivi avec les TPE et les PME ; la gérante relit les rappels avant envoi.",
+  "titre_question": "Heures de conduite en auto-école : que peut suivre l'IA ?",
+  "meta_description": "Les heures de conduite en auto-école suivies avec l'IA : forfait, leçons restantes, pièces et rappels. Exemple : trois élèves, trois situations.",
+  "reponse_directe": "Pour les heures de conduite en auto-école, l'IA peut suivre ce qui reste de chaque forfait d'après les leçons notées et préparer les rappels. La gérante relit les rappels avant envoi ; Axion-IA.com met en place le suivi avec les auto-écoles, TPE comme PME.",
   "definition": "Suivre les heures de conduite en auto-école consiste à tenir, pour chaque élève, les leçons achetées, celles déjà prises et le reste à réserver.",
   "intertitres": {
     "gain": "Savoir où en est chaque élève",
@@ -74,7 +74,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "accompagnement-ia-pme-dans-la-duree"
   },
   "image": {
     "alt": "Heures restantes fictives de trois élèves ; la ligne de Marc, à zéro, est mise en couleur.",
@@ -88,7 +88,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Le forfait et les pièces de chaque élève sur une fiche",
     "resume_court": "Chaque élève a sa fiche : forfait, leçons prises, pièces attendues et solde, avec des rappels préparés.",

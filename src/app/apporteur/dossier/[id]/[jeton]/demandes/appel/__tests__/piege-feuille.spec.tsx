@@ -43,6 +43,11 @@ function monte() {
               Choisissez une réponse.
             </p>
           </fieldset>
+          <fieldset>
+            <input type="radio" name="quand" value="maintenant" defaultChecked id="q1" />
+            <input type="radio" name="quand" value="autre" id="q2" />
+            <input type="datetime-local" name="quandAt" id="d1" />
+          </fieldset>
           <button type="submit" id="envoi">
             Enregistrer
           </button>
@@ -126,5 +131,14 @@ describe("PiegeFeuille", () => {
     const rdv = container.querySelector<HTMLInputElement>("#r1")!;
     fireEvent.click(rdv);
     expect(motif.required).toBe(false);
+  });
+  it("une date saisie coche « À un autre moment » ; une date vidée ne coche rien", () => {
+    const { container } = monte();
+    const q = (s: string) => container.querySelector<HTMLInputElement>(s)!;
+    fireEvent.change(q("#d1"), { target: { value: "2026-01-05T10:00" } });
+    expect(q("#q2").checked).toBe(true);
+    fireEvent.click(q("#q1"));
+    fireEvent.change(q("#d1"), { target: { value: "" } });
+    expect(q("#q1").checked).toBe(true);
   });
 });

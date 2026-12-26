@@ -1,9 +1,9 @@
 {
   "id": "OC-45",
   "requete_principale": "bonne version d'un devis",
-  "titre_question": "Comment envoyer la bonne version d'un devis avec l'IA ?",
-  "meta_description": "Retrouver la bonne version d'un devis avec l'IA : fichiers réunis, dates et totaux comparés, référence à confirmer. Exemple fictif et limites.",
-  "reponse_directe": "L'IA peut vous aider à retrouver la bonne version d'un devis en comparant les fichiers, leurs dates et leurs montants, puis en proposant une référence. Axion-IA.com met en place ce rangement avec les TPE et les PME ; vous confirmez avant envoi.",
+  "titre_question": "Comment retrouver la bonne version d'un devis avec l'IA ?",
+  "meta_description": "Retrouver la bonne version d'un devis avec l'IA : trois fichiers, trois totaux, et une référence proposée d'après la dernière note.",
+  "reponse_directe": "Pour retrouver la bonne version d'un devis, l'IA compare les fichiers, leurs dates et leurs montants, puis propose une référence à confirmer. Vous validez ce choix avant l'envoi au client, avec l'espace commun qu'Axion-IA.com organise pour les TPE et les PME.",
   "definition": "La bonne version d'un devis est le fichier retenu comme référence, avec les derniers prix et les dernières modifications convenus, celui que l'on envoie au client.",
   "intertitres": {
     "gain": "Envoyer le prix réellement retenu",
@@ -74,7 +74,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "former-equipes-ia-ou-faire-automatiser"
   },
   "image": {
     "alt": "Trois versions fictives d'un devis avec leur total HT ; celle du 9 mars est mise en couleur.",
@@ -88,7 +88,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Une seule version de référence pour chaque document",
     "resume_court": "Vos documents de travail sont réunis au même endroit, leurs versions sont comparées et la référence est identifiée avant l'envoi au client.",

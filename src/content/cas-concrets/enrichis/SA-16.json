@@ -1,9 +1,9 @@
 {
   "id": "SA-16",
   "requete_principale": "réactifs d'un laboratoire",
-  "titre_question": "L'IA peut-elle suivre les réactifs d'un laboratoire industriel ?",
-  "meta_description": "Suivre les réactifs d'un laboratoire avec l'IA : ouvertures, dates limites et maintenances, en contrôle industriel. Exemple sur données fictives.",
-  "reponse_directe": "L'IA aide à suivre les réactifs d'un laboratoire de contrôle industriel : chaque lot, sa date d'ouverture, sa date limite saisie et les prochaines maintenances. Axion-IA.com met en place ce suivi avec les TPE et les PME ; un responsable du laboratoire valide les enregistrements.",
+  "titre_question": "L'IA peut-elle suivre les réactifs d'un laboratoire ?",
+  "meta_description": "Les réactifs d'un laboratoire suivis avec l'IA en contrôle industriel : ouvertures, dates limites, maintenances. Exemple : trois lots et une balance.",
+  "reponse_directe": "L'IA peut suivre les réactifs d'un laboratoire de contrôle industriel, avec l'ouverture de chaque lot, sa date limite et les prochaines maintenances. Un responsable du laboratoire valide les enregistrements, dans un suivi qu'Axion-IA.com met en place avec les TPE et PME.",
   "definition": "Suivre les réactifs d'un laboratoire consiste à noter chaque lot, son ouverture et sa date limite, pour savoir lequel utiliser en premier et quand passer commande.",
   "intertitres": {
     "gain": "Voir les dates avant le carton périmé",
@@ -76,7 +76,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "accompagnement-ia-pme-dans-la-duree"
   },
   "image": {
     "alt": "Trois des quatre éléments du suivi fictif ; le lot A12, à traiter, est en couleur.",
@@ -90,7 +90,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les réactifs et les maintenances du laboratoire suivis sans cahier",
     "resume_court": "Lots, ouvertures, dates limites et maintenances sont notés par scan et réunis dans une liste du matin.",

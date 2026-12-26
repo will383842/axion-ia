@@ -1,9 +1,9 @@
 {
   "id": "MC-16",
   "requete_principale": "acomptes et soldes d'événements",
-  "titre_question": "Comment suivre acomptes et soldes d'événements avec l'IA ?",
-  "meta_description": "Suivre acomptes et soldes d'événements avec l'IA : échéancier par événement, sommes reçues et relances à valider. Exemple sur données fictives, limites.",
-  "reponse_directe": "L'IA peut suivre les acomptes et soldes d'événements en tenant un échéancier par événement et en proposant les demandes et relances à leur date. Axion-IA.com met en place ce suivi avec les TPE et les PME ; vous validez chaque message avant envoi.",
+  "titre_question": "Acomptes et soldes d'événements : que peut faire l'IA ?",
+  "meta_description": "Réclamer acomptes et soldes d'événements avec l'IA : échéancier, sommes reçues, relances à valider. Exemple : un solde, un retard et une attente.",
+  "reponse_directe": "Pour les acomptes et soldes d'événements, l'IA peut tenir un échéancier et préparer chaque message de réclamation à la date prévue au contrat. Rien ne part sans validation, et Axion-IA.com règle l'échéancier avec les TPE et les PME de l'événementiel.",
   "definition": "Le suivi des acomptes et soldes d'événements consiste à noter, pour chaque événement, les sommes attendues, leur date prévue et les règlements déjà reçus.",
   "intertitres": {
     "gain": "Réclamer chaque somme à la bonne date",
@@ -71,11 +71,20 @@
       "reponse": "Un paiement que le client annonce pour plus tard se note sur la ligne de l'événement, avec la date indiquée. Vous pouvez alors reporter la relance à cette date. Le jour venu, vérifiez vos comptes : sans règlement, un nouveau message est préparé et attend votre accord."
     }
   ],
-  "chiffre_public": null,
-  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "chiffre_public": {
+    "phrase": "Selon l'Observatoire des délais de paiement, le retard de paiement moyen en France atteignait 13,4 jours à fin 2025.",
+    "valeur": "13,4 jours",
+    "periode": "2025",
+    "source": "Banque de France (Observatoire des délais de paiement)",
+    "titre": "Rapport de l'Observatoire des délais de paiement 2025",
+    "url": "https://www.banque-france.fr/system/files/2026-09/Rapport%20de%20l%27Observatoire%20des%20d%C3%A9lais%20de%20paiement%202025.pdf",
+    "publie_le": "2026",
+    "consulte_le": "2026-12-26",
+    "extrait": "le retard moyen atteint 13,4 jours en France à fin 2025"
+  },
   "liens": {
     "situation": null,
-    "article": null
+    "article": "entreprises-accompagnement-ia-tpe-pme-gestion"
   },
   "image": {
     "alt": "Trois sommes fictives à demander sur des événements ; le solde de Lambert est mis en couleur.",
@@ -89,7 +98,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Acomptes et soldes de vos événements suivis",
     "resume_court": "Chaque événement a son échéancier, ses sommes reçues et un message proposé à chaque date.",

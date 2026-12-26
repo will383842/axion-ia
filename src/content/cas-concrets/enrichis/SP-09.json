@@ -1,9 +1,9 @@
 {
   "id": "SP-09",
-  "requete_principale": "preuves pour un audit distributeur",
-  "titre_question": "Comment réunir les preuves pour un audit distributeur avec l'IA ?",
-  "meta_description": "Réunir les preuves pour un audit distributeur avec l'IA : relevés, analyses et attestations classés par client. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut réunir les preuves pour un audit distributeur en classant relevés, analyses et attestations par client et en signalant les pièces absentes ou à renouveler. Axion-IA.com met en place ce suivi avec les TPE et les PME ; la responsable qualité contrôle le dossier.",
+  "requete_principale": "audit distributeur",
+  "titre_question": "Comment préparer un audit distributeur avec l'IA ?",
+  "meta_description": "Réunir les preuves pour un audit distributeur avec l'IA : relevés, analyses et attestations classés par client, avant la visite de l'enseigne.",
+  "reponse_directe": "Pour préparer un audit distributeur, l'IA réunit comme preuves relevés, analyses et attestations, classés par client, et signale les pièces absentes ou à renouveler. La responsable qualité contrôle le dossier qu'Axion-IA.com aide les TPE et les PME de l'agroalimentaire à organiser.",
   "definition": "Les preuves pour un audit distributeur sont les relevés, analyses, attestations et plans qu'un fabricant présente à un client de la grande distribution pour montrer comment il travaille.",
   "intertitres": {
     "gain": "Voir la pièce absente avant la visite",
@@ -53,7 +53,7 @@
   "questions_longues": [
     {
       "question": "Chaque distributeur a sa liste : faut-il classer deux fois ?",
-      "reponse": "Non, une même preuve peut être rattachée à plusieurs listes de clients sans être déposée de nouveau. Vous ne traitez à part que les demandes propres à une enseigne. Relisez ces correspondances au début, car deux documents aux noms proches ne répondent pas toujours à la même demande."
+      "reponse": "Non, chaque distributeur a sa liste, mais une même preuve se rattache à plusieurs d'entre elles sans être déposée de nouveau. Vous ne traitez à part que les demandes propres à une enseigne. Relisez ces correspondances au début, car deux documents aux noms proches ne répondent pas toujours à la même demande."
     },
     {
       "question": "Les relevés sur papier peuvent-ils entrer dans le dossier ?",
@@ -65,18 +65,18 @@
     },
     {
       "question": "Que faire quand une attestation arrive au bout de sa validité ?",
-      "reponse": "Demandez la nouvelle attestation au fournisseur dès que le dossier la signale comme pièce à renouveler. La date lue par l'IA est à vérifier sur le document lui-même. Une fois le nouveau fichier déposé, il remplace l'ancien dans la liste, et vous pouvez garder la version précédente."
+      "reponse": "Quand une attestation arrive au bout de sa validité, demandez la nouvelle au fournisseur dès que le dossier la signale. La date lue par l'IA est à vérifier sur le document lui-même. Une fois le nouveau fichier déposé, il remplace l'ancien dans la liste, et vous pouvez garder la version précédente."
     },
     {
       "question": "Faut-il reprendre toutes les anciennes archives avant de commencer ?",
-      "reponse": "Non, vous pouvez commencer avec les preuves demandées pour le prochain audit, puis élargir. Partez de la liste d'un seul client, déposez les pièces récentes et voyez ce qui manque. Les archives plus anciennes se reprennent ensuite, selon ce que vos clients demandent réellement à consulter."
+      "reponse": "Non, les anciennes archives d'audit n'ont pas à être toutes reprises avant de commencer. Partez de la liste d'un seul client, déposez les pièces récentes et voyez ce qui manque. Les archives plus anciennes se reprennent ensuite, selon ce que vos clients demandent réellement à consulter."
     }
   ],
   "chiffre_public": null,
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "agence-ia-consultant-ou-cabinet-pme"
   },
   "image": {
     "alt": "Quatre preuves fictives avec leur état ; l'attestation à renouveler est mise en couleur.",
@@ -91,7 +91,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les preuves demandées par vos clients distributeurs, réunies au fil des jours",
     "resume_court": "Relevés, analyses et attestations sont classés par client, avec les pièces absentes et les dates à renouveler en évidence.",

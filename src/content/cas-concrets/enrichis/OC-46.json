@@ -1,9 +1,9 @@
 {
   "id": "OC-46",
-  "requete_principale": "demande de matériel en interne",
-  "titre_question": "Comment suivre une demande de matériel en interne avec l'IA ?",
-  "meta_description": "Suivre une demande de matériel en interne avec l'IA : une seule adresse, un responsable, des relances. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut orienter chaque demande de matériel en interne vers son responsable et relancer en cas de silence. Axion-IA.com met en place cette adresse unique avec les PME ; chaque responsable accepte, refuse ou transmet, et les achats attendent son accord.",
+  "requete_principale": "demandes de matériel",
+  "titre_question": "Comment gérer les demandes de matériel avec l'IA ?",
+  "meta_description": "Gérer les demandes de matériel avec l'IA : une seule adresse, un responsable par type de demande, et une relance après un jour.",
+  "reponse_directe": "Pour gérer les demandes de matériel, l'IA adresse chacune d'elles à un responsable désigné et le relance en cas de silence. Une PME peut ouvrir cette adresse de dépôt unique avec Axion-IA.com, et chaque achat attend toujours l'accord de ce responsable.",
   "definition": "Une demande de matériel en interne est le message par lequel un salarié signale qu'il lui faut un outil, une réparation, un prêt ou un achat.",
   "intertitres": {
     "gain": "Savoir qui s'en occupe",
@@ -78,7 +78,7 @@
   "motif": "Recherche du 22/12/2026 (DARES, INSEE, Anact) : aucun chiffre officiel trouvé sur le suivi des demandes internes de matériel.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "accompagnement-ia-pme-dans-la-duree"
   },
   "image": {
     "alt": "Trois des quatre lignes d'un suivi fictif ; le badge, avec une relance envoyée, est mis en couleur.",
@@ -92,7 +92,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "« À qui je demande ? » : une seule adresse pour toute l'équipe",
     "resume_court": "Chaque demande interne arrive au bon responsable et reste suivie jusqu'à sa réponse.",

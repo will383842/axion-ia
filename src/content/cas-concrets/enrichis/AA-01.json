@@ -1,9 +1,9 @@
 {
   "id": "AA-01",
   "requete_principale": "dicter une dépense",
-  "titre_question": "Comment dicter une dépense avec l'IA ?",
-  "meta_description": "Dicter une dépense avec l'IA : montant, poste, affaire et photo du ticket réunis dès l'achat. Exemple sur données fictives, conditions et limites.",
-  "reponse_directe": "L'IA peut vous aider à dicter une dépense dès l'achat, puis à la classer par poste et par affaire avec la photo du ticket. Axion-IA.com met en place cette saisie avec les TPE et les PME ; vous corrigez le récapitulatif avant tout envoi.",
+  "titre_question": "Peut-on dicter une dépense à son téléphone avec l'IA ?",
+  "meta_description": "Dicter une dépense avec l'IA : montant, poste et affaire notés dès l'achat. Exemple fictif : quatre achats dictés, un ticket de déjeuner manquant.",
+  "reponse_directe": "Oui, vous pouvez dicter une dépense dès l'achat : l'IA la classe par poste et par affaire, avec la photo du ticket. Dans les TPE et les PME, Axion-IA.com règle la saisie vocale des achats, et le récapitulatif reste corrigé par vous avant tout envoi.",
   "definition": "Dicter une dépense consiste à dire à son téléphone, juste après l'achat, ce qui a été payé, combien et pour quelle affaire, afin de garder une trace exploitable.",
   "intertitres": {
     "gain": "La dépense notée avant d'être oubliée",
@@ -77,7 +77,7 @@
   "motif": "Aucun chiffre officiel trouvé sur la saisie ou la perte des justificatifs de dépense (recherches du 22/12/2026 : « notes de frais justificatifs perdus statistique officielle » et « temps tâches administratives dirigeants TPE DGE Bpifrance » ; résultats d'éditeurs et d'enquêtes privées, écartés).",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "former-equipes-ia-ou-faire-automatiser"
   },
   "image": {
     "alt": "Quatre dépenses fictives dictées ; le déjeuner, dont le ticket manque, est mis en couleur.",
@@ -92,7 +92,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Chaque dépense dictée est classée avec son ticket",
     "resume_court": "Vous dictez l'achat sur le moment ; il est classé, rattaché à l'affaire et relié à la photo du ticket.",

@@ -2,8 +2,8 @@
   "id": "NV-34",
   "requete_principale": "devis d'ébéniste",
   "titre_question": "Comment compter les heures d'un devis d'ébéniste avec l'IA ?",
-  "meta_description": "Compter les heures d'un devis d'ébéniste avec l'IA : visites, dessin, fabrication, finition et pose. Exemple sur données fictives, avec ses limites.",
-  "reponse_directe": "L'IA peut aider à préparer un devis d'ébéniste qui compte les visites, le dessin, la fabrication, la finition et la pose. Axion-IA.com met en place cette trame avec les artisans qui travaillent seuls ; vous dictez vos heures, fixez votre prix et envoyez.",
+  "meta_description": "Compter les heures d'un devis d'ébéniste avec l'IA : visites et dessin inclus, heures dictées à l'établi et comparées au devis fait de tête.",
+  "reponse_directe": "L'IA peut aider à compter les heures d'un devis d'ébéniste : visites, dessin, fabrication, finition et pose comprises. Un artisan qui travaille seul construit sa propre trame avec Axion-IA.com, dicte toutes ses heures à l'établi, puis fixe lui-même son prix final.",
   "definition": "Un devis d'ébéniste est la proposition chiffrée d'un meuble ou d'un agencement, qui réunit les matières et toutes les heures de travail, de la première visite à la pose.",
   "intertitres": {
     "gain": "Voir le travail que le prix oublie",
@@ -75,7 +75,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "entreprises-accompagnement-ia-tpe-pme-gestion"
   },
   "image": {
     "alt": "Trois lignes du tableau fictif d'un devis ; les heures de dessin oubliées sont en couleur.",
@@ -89,7 +89,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Un devis d'atelier qui compte chaque étape du travail",
     "resume_court": "Vos heures dictées sont rangées par poste, puis reprises dans une trame de devis que vous ajustez.",

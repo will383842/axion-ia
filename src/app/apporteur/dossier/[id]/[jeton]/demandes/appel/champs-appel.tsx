@@ -112,7 +112,7 @@ export function Quand() {
       <div className="group grid gap-1">
         <Choix type="radio" nom="quand" valeur="maintenant" libelle={C.instant} coche />
         <Choix type="radio" nom="quand" valeur="autre" libelle={C.autreMoment} />
-        <label className="text-fg-soft hidden min-h-[48px] gap-1 text-[18px] group-has-[input[value=autre]:checked]:grid">
+        <label className="text-fg-soft hidden min-h-[48px] gap-1 text-[18px] not-supports-[selector(:has(a))]:grid group-has-[input[value=autre]:checked]:grid">
           {C.dateHeure}
           <input type="datetime-local" name="quandAt" className={CHAMP} />
         </label>

@@ -2,8 +2,8 @@
   "id": "OR-35",
   "requete_principale": "tarif négocié non appliqué",
   "titre_question": "Comment repérer un tarif négocié non appliqué avec l'IA ?",
-  "meta_description": "Voir un tarif négocié non appliqué avec l'IA : factures des adhérents comparées à l'accord du groupement. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut repérer un tarif négocié non appliqué en comparant les factures des adhérents aux conditions du groupement, et signaler les achats hors accord. Axion-IA.com met en place ce suivi avec les TPE et les PME ; la direction des achats décide des suites.",
+  "meta_description": "Un tarif négocié non appliqué repéré avec l'IA : prix convenu, prix payé et écart en euros, chaque ligne de facture à l'appui.",
+  "reponse_directe": "Pour repérer un tarif négocié non appliqué, l'équipe achats utilise l'IA, qui compare les factures des adhérents aux conditions du groupement. Des groupements de TPE et de PME installent ce contrôle avec Axion-IA.com ; la direction des achats décide des suites.",
   "definition": "Un tarif négocié non appliqué se constate quand un fournisseur facture à un adhérent un prix différent de celui convenu avec son groupement pour le même article.",
   "intertitres": {
     "gain": "Voir l'écart facture par facture",
@@ -75,7 +75,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "risques-automatiser-ia-petite-entreprise"
   },
   "image": {
     "alt": "Trois achats fictifs d'un groupement ; l'écart de l'adhérent Bosco est mis en couleur.",
@@ -89,7 +89,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les factures des adhérents comparées aux conditions du groupement",
     "resume_court": "Les factures transmises sont comparées aux conditions négociées, et les écarts comme les achats hors accord sont signalés à l'équipe achats.",

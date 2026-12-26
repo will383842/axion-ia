@@ -1,10 +1,10 @@
 {
   "id": "CV-13",
   "requete_principale": "quels devis relancer en premier",
-  "titre_question": "Quels devis relancer en premier avec l'IA ?",
-  "meta_description": "Savoir quels devis relancer en premier avec l'IA : une liste classée par montant et des messages à valider. Exemple sur données fictives et limites.",
-  "reponse_directe": "Pour savoir quels devis relancer en premier, l'IA classe par montant ceux qui attendent une réponse et prépare un message pour chacun. Axion-IA.com met en place cette liste du matin avec les TPE et les PME ; vous validez chaque relance avant envoi.",
-  "definition": "Relancer un devis consiste à reprendre contact avec un client qui l'a reçu sans répondre, pour lever une question, connaître sa décision ou convenir d'une date.",
+  "titre_question": "L'IA peut-elle dire quels devis relancer en premier ?",
+  "meta_description": "Savoir quels devis relancer en premier avec l'IA : les attentes classées par montant, les envois récents laissés de côté.",
+  "reponse_directe": "Oui, l'IA peut dire quels devis relancer en premier : elle classe par montant ceux qui attendent une réponse et prépare un message pour chacun. La liste du matin, réglée par Axion-IA.com pour les TPE et les PME, laisse chaque envoi à votre accord.",
+  "definition": "Savoir quels devis relancer en premier, c'est ordonner les propositions restées sans réponse, puis reprendre contact avec chaque client pour connaître sa décision.",
   "intertitres": {
     "gain": "Les gros montants passent devant",
     "demonstration": "Quatre devis en attente, trois relances prêtes",
@@ -66,8 +66,8 @@
       "reponse": "Les devis très anciens peuvent être sortis de la liste après un contrôle rapide. Parcourez-les au démarrage : clos, perdu ou encore possible. Pour ceux qui restent possibles, vérifiez que les prix tiennent toujours avant de relancer, puis proposez au besoin une nouvelle version au client."
     },
     {
-      "question": "Faut-il un logiciel particulier pour le classement des devis ?",
-      "reponse": "Le classement des devis ne demande pas de logiciel particulier au départ. Il faut pouvoir tirer de votre outil le montant, la date d'envoi et le statut de chaque devis, même sous forme d'export. Ce point est vérifié avec vous avant de construire la liste du matin."
+      "question": "Quelles données de devis faut-il pour le classement ?",
+      "reponse": "Le classement des devis demande des données simples, sans logiciel particulier au départ. Il faut pouvoir tirer de votre outil le montant, la date d'envoi et le statut de chaque devis, même sous forme d'export. Ce point est vérifié avec vous avant de construire la liste du matin."
     },
     {
       "question": "Où noter la réponse du client après une relance ?",
@@ -78,7 +78,7 @@
   "motif": "Aucun chiffre retenu : aucune donnée vérifiée ne porte sur l'ordre de relance des devis.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "agence-ia-consultant-ou-cabinet-pme"
   },
   "image": {
     "alt": "Liste fictive de quatre devis classés ; Bernard en tête, en couleur, Simon encore trop récent.",
@@ -93,7 +93,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Vos devis en attente, rangés du plus gros au plus petit",
     "resume_court": "Chaque matin, les devis restés sans retour sont classés par montant, avec un message à valider pour chacun.",

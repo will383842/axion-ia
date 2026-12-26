@@ -2,8 +2,8 @@
   "id": "CV-31",
   "requete_principale": "avis sur un restaurant",
   "titre_question": "Comment répondre à un avis sur un restaurant avec l'IA ?",
-  "meta_description": "Répondre à un avis sur un restaurant avec l'IA : réponse préparée, corrigée par vous, publiée avec votre accord. Exemple fictif et limites.",
-  "reponse_directe": "L'IA peut préparer une réponse à un avis sur un restaurant ou un commerce, sans reprendre aucun détail personnel, pour que vous la corrigiez. Axion-IA.com met en place cette préparation avec les TPE et les PME ; rien n'est publié sans vous.",
+  "meta_description": "Répondre à un avis sur un restaurant avec l'IA : détails personnels écartés, panne du four ajoutée, publication après accord.",
+  "reponse_directe": "Pour répondre à un avis sur un restaurant ou un commerce, l'IA prépare un brouillon que le responsable corrige puis publie lui-même. Pour les TPE et les PME, Axion-IA.com règle le ton de la maison et laisse la publication sous contrôle.",
   "definition": "Répondre à un avis sur un restaurant consiste à écrire, sous le commentaire public d'un client, quelques lignes calmes que les futurs clients liront eux aussi.",
   "intertitres": {
     "gain": "Ne plus répondre sur le coup",
@@ -81,7 +81,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "questions-prestataire-ia-avant-de-signer"
   },
   "image": {
     "alt": "Trois étapes fictives d'une réponse à un avis ; la version corrigée, en attente, est en couleur.",
@@ -95,7 +95,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Des réponses calmes aux avis, préparées pour que vous les corrigiez",
     "resume_court": "Chaque nouvel avis est signalé et une réponse à votre ton est préparée, publiée seulement avec votre accord.",

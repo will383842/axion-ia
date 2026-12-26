@@ -1,9 +1,9 @@
 {
   "id": "NV-19",
   "requete_principale": "facturer les demandes en plus",
-  "titre_question": "Comment facturer les demandes en plus avec l'IA ?",
-  "meta_description": "Facturer les demandes en plus avec l'IA en bureau d'études : temps par affaire, prévu, en plus et non facturé. Exemple fictif et limites.",
-  "reponse_directe": "L'IA peut aider un bureau d'études à repérer et facturer les demandes en plus, en classant le temps dicté par affaire. Axion-IA.com met en place ce relevé avec les TPE et les PME ; le chef de projet décide de chaque avenant.",
+  "titre_question": "Peut-on facturer les demandes en plus avec l'IA ?",
+  "meta_description": "Facturer les demandes en plus avec l'IA en bureau d'études : temps dicté par affaire, hors contrat repéré et brouillon d'avenant.",
+  "reponse_directe": "Oui, un bureau d'études peut facturer les demandes en plus avec l'IA, qui classe le temps dicté par affaire et prépare un brouillon d'avenant. Axion-IA.com déploie le relevé des temps dans les TPE et les PME, où le chef de projet tranche.",
   "definition": "Facturer les demandes en plus consiste à noter le travail demandé au-delà de ce qui était prévu sur une affaire, puis à le proposer au client par un avenant.",
   "intertitres": {
     "gain": "Voir ce qui n'est pas facturé au client",
@@ -74,7 +74,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "agence-ia-consultant-ou-cabinet-pme"
   },
   "image": {
     "alt": "Relevé fictif du temps demandé en plus sur trois affaires ; Atelier Morel est mis en couleur.",
@@ -88,7 +88,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les demandes en plus visibles affaire par affaire",
     "resume_court": "Un relevé dicté par affaire distingue le travail prévu, demandé en plus et non facturé, puis prépare les avenants.",

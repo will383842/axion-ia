@@ -1,9 +1,9 @@
 {
   "id": "MV-03",
-  "requete_principale": "ranger les démarches après création",
-  "titre_question": "L'IA peut-elle ranger les démarches après création d'entreprise ?",
-  "meta_description": "Ranger les démarches après création d'entreprise avec l'IA : liste de votre expert-comptable, rappels et preuves classées. Exemple fictif.",
-  "reponse_directe": "L'IA peut vous aider à ranger les démarches après création d'entreprise, à les rappeler et à classer chaque preuve de dépôt. Axion-IA.com met en place ce calendrier avec les TPE et les PME ; votre expert-comptable fournit la liste et les dates.",
+  "requete_principale": "démarches d'une jeune entreprise",
+  "titre_question": "L'IA peut-elle gérer les démarches d'une jeune entreprise ?",
+  "meta_description": "Gérer les démarches d'une jeune entreprise avec l'IA : assurance classée, déclaration rappelée sept jours avant, cotisation prévue.",
+  "reponse_directe": "L'IA peut vous aider à gérer les démarches d'une jeune entreprise, à les rappeler à temps et à bien classer chaque preuve de dépôt reçue. Le calendrier est mis en place avec Axion-IA.com, sur la liste que fournit votre expert-comptable.",
   "definition": "Ranger les démarches après création consiste à réunir, dans un calendrier, chaque tâche administrative transmise par le conseil, sa date, sa pièce et sa preuve de dépôt.",
   "intertitres": {
     "gain": "Savoir ce qui arrive bientôt",
@@ -73,7 +73,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "agence-ia-consultant-ou-cabinet-pme"
   },
   "image": {
     "alt": "Trois démarches fictives ; le rappel envoyé pour la déclaration A est mis en couleur.",
@@ -87,7 +87,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les premières démarches rangées et rappelées",
     "resume_court": "La liste transmise par votre expert-comptable est rangée dans un calendrier, avec rappels et preuves de dépôt.",

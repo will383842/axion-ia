@@ -2,8 +2,8 @@
   "id": "AA-06",
   "requete_principale": "répartir une charge annuelle",
   "titre_question": "Comment répartir une charge annuelle avec l'IA ?",
-  "meta_description": "Répartir une charge annuelle avec l'IA : des écritures préparées chaque mois, les écarts signalés, un lot à valider. Exemple sur données fictives.",
-  "reponse_directe": "L'IA peut préparer les écritures mensuelles pour répartir une charge annuelle, aux montants fixés par votre comptable, et signaler les écarts. Axion-IA.com met en place cette préparation avec les TPE et les PME ; le responsable valide le lot avant tout enregistrement.",
+  "meta_description": "Répartir une charge annuelle avec l'IA : écritures préparées chaque mois, lot à valider. Exemple fictif : avril lu à 5 900 € au lieu de 2 600 €.",
+  "reponse_directe": "Pour répartir une charge annuelle, l'IA peut préparer les écritures mensuelles aux montants fixés par votre comptable et signaler les écarts. Aucune écriture n'est enregistrée sans l'accord du responsable, dans la méthode qu'Axion-IA.com construit avec les TPE et les PME.",
   "definition": "Répartir une charge annuelle consiste à en inscrire une part dans chaque mois concerné, au lieu de faire peser toute la dépense sur le mois de la facture.",
   "intertitres": {
     "gain": "Un résultat mensuel qui se compare",
@@ -74,7 +74,7 @@
   "motif": "Recherche du 22/12/2026 (Banque de France, INSEE, DGE, Bpifrance Le Lab) : aucun chiffre officiel trouvé sur la répartition mensuelle des charges annuelles.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "entreprises-accompagnement-ia-tpe-pme-gestion"
   },
   "image": {
     "alt": "Résultat fictif de mars réparti et d'avril avec ou sans répartition ; avril réparti est mis en couleur.",
@@ -88,7 +88,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Des charges annuelles réparties pour lire votre résultat mois par mois",
     "resume_court": "Les charges qui reviennent sont préparées à la bonne date, réparties sur l'année et soumises à votre accord.",

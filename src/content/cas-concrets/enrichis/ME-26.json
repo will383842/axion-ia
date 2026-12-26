@@ -1,9 +1,9 @@
 {
   "id": "ME-26",
   "requete_principale": "photo de chaque livraison",
-  "titre_question": "Comment ranger la photo de chaque livraison avec l'IA ?",
-  "meta_description": "Ranger la photo de chaque livraison avec l'IA : tournée préparée la veille et bons de livraison rangés. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut vous aider à préparer la tournée la veille, puis à ranger la photo de chaque livraison avec son bon. Axion-IA.com met en place cet outil avec les TPE et les PME ; la responsable d'exploitation valide chaque tournée avant le départ.",
+  "titre_question": "Peut-on classer la photo de chaque livraison avec l'IA ?",
+  "meta_description": "Ranger la photo de chaque livraison avec l'IA : trois clients servis, un carton abîmé chez le garage, réserve jointe au bon.",
+  "reponse_directe": "Oui, l'IA peut classer la photo de chaque livraison avec son bon et l'heure de remise, et aider à préparer dès la veille la tournée du jour. Aux TPE et PME de transport, Axion-IA.com fournit la méthode ; votre exploitation valide la tournée.",
   "definition": "La photo de chaque livraison est l'image de la marchandise prise au déchargement, rangée avec le bon, l'heure de remise et les réserves éventuelles.",
   "intertitres": {
     "gain": "Retrouver un bon sans fouiller le camion",
@@ -74,7 +74,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "accompagnement-ia-pme-dans-la-duree"
   },
   "image": {
     "alt": "Trois livraisons fictives ; la réserve de Mistral pour un carton abîmé est mise en couleur.",
@@ -88,7 +88,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "La tournée préparée la veille et chaque bon rangé avec sa photo",
     "resume_court": "La tournée est préparée la veille, et chaque bon de livraison est rangé avec sa photo pour être retrouvé.",

@@ -1,9 +1,9 @@
 {
   "id": "OC-12",
   "requete_principale": "ancien tarif dans un devis",
-  "titre_question": "Comment éviter un ancien tarif dans un devis avec l'IA ?",
-  "meta_description": "Éviter un ancien tarif dans un devis avec l'IA : documents au mauvais prix repérés, corrections proposées, votre accord. Exemple fictif et limites.",
-  "reponse_directe": "L'IA aide à éviter un ancien tarif dans un devis en repérant, dès qu'un prix change, les documents qui portent encore l'ancien. Axion-IA.com met en place ce repérage avec les TPE et les PME ; le responsable valide chaque correction proposée.",
+  "titre_question": "Peut-on éviter un ancien tarif dans un devis avec l'IA ?",
+  "meta_description": "Éviter un ancien tarif dans un devis avec l'IA : modèles et fiches au mauvais prix signalés, devis déjà partis laissés intacts.",
+  "reponse_directe": "On peut éviter un ancien tarif dans un devis avec l'IA, qui repère, dès qu'un prix change, les documents portant encore l'ancien. Chaque correction proposée attend l'accord d'un responsable, dans le repérage qu'Axion-IA.com met en place avec les TPE et les PME.",
   "definition": "Un ancien tarif dans un devis est un prix qui n'est plus en vigueur, repris d'une fiche, d'un modèle ou d'un fichier que personne n'a corrigé.",
   "intertitres": {
     "gain": "Corriger avant le prochain devis",
@@ -76,7 +76,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "risques-automatiser-ia-petite-entreprise"
   },
   "image": {
     "alt": "Trois lignes du tableau fictif : modèle et fiche à valider, catalogue à jour ; le modèle en couleur.",
@@ -90,7 +90,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les documents à l'ancien tarif signalés avant le prochain devis",
     "resume_court": "Quand un tarif ou une règle change, les documents réunis qui portent l'ancienne version sont signalés, et les corrections attendent votre accord.",

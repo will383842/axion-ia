@@ -1,9 +1,9 @@
 {
   "id": "MV-28",
   "requete_principale": "rendez-vous avant un salon",
-  "titre_question": "Comment prendre des rendez-vous avant un salon avec l'IA ?",
-  "meta_description": "Prendre des rendez-vous avant un salon avec l'IA : contacts à inviter, créneaux, équipe et produits à montrer. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut vous aider à préparer des rendez-vous avant un salon en proposant à vos contacts un créneau, un interlocuteur et une invitation à relire. Axion-IA.com met en place ce plan avec les TPE et les PME ; votre équipe relit et envoie chaque message.",
+  "titre_question": "Peut-on prendre des rendez-vous avant un salon avec l'IA ?",
+  "meta_description": "Prendre des rendez-vous avant un salon avec l'IA : trois contacts, trois créneaux en avril, les réponses encore à obtenir.",
+  "reponse_directe": "Oui, l'IA aide à prendre des rendez-vous avant un salon, dès six semaines avant l'ouverture, avec un créneau, un interlocuteur et une invitation à relire. Les exposants en TPE ou PME conçoivent le plan avec Axion-IA.com, puis envoient eux-mêmes chaque message.",
   "definition": "Prendre des rendez-vous avant un salon consiste à convenir d'une heure précise sur le stand avec des clients et des prospects choisis, et à prévoir qui les accueille.",
   "intertitres": {
     "gain": "Un stand où chacun sait qui accueillir",
@@ -76,7 +76,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "recruter-ou-se-faire-accompagner-ia-pme"
   },
   "image": {
     "alt": "Agenda fictif de trois rendez-vous proposés avant un salon ; la ligne du contact Brun est mise en couleur.",
@@ -90,7 +90,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Un salon préparé avec des contacts, des créneaux et une équipe",
     "resume_court": "Objectifs, invitations, planning du stand et arguments sont préparés avant le salon, puis le bilan compare le prévu au réalisé.",

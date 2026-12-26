@@ -2,8 +2,8 @@
   "id": "OC-18",
   "requete_principale": "qui me doit de l'argent",
   "titre_question": "L'IA peut-elle dire qui me doit de l'argent ?",
-  "meta_description": "Savoir qui me doit de l'argent avec l'IA : posez la question, lisez les montants, leur source et leur date. Exemple sur données fictives et limites.",
-  "reponse_directe": "À la question « qui me doit de l'argent », l'IA peut répondre avec les montants, leur source et leur date, à partir de vos factures et règlements saisis. Axion-IA.com relie ventes, clients et fournisseurs avec les TPE et les PME ; le dirigeant vérifie.",
+  "meta_description": "Savoir qui me doit de l'argent avec l'IA : posez la question, puis lisez le reste dû, les retards et la facture d'origine de chaque somme.",
+  "reponse_directe": "Oui : à la question « qui me doit de l'argent », l'IA peut dire les montants, leur source et leur date, à partir de vos factures et règlements saisis. Ventes, clients et fournisseurs d'une TPE ou d'une PME sont reliés par Axion-IA.com, et le dirigeant vérifie.",
   "definition": "Savoir qui vous doit de l'argent, c'est connaître à une date donnée les factures non réglées, le reste dû par chaque client et les échéances déjà passées.",
   "intertitres": {
     "gain": "Une réponse chiffrée avant de décider",
@@ -85,7 +85,7 @@
   },
   "liens": {
     "situation": null,
-    "article": null
+    "article": "entreprises-accompagnement-ia-tpe-pme-gestion"
   },
   "image": {
     "alt": "Trois sommes fictives encore dues ; le plus gros retard, celui du Garage Nord, est souligné.",
@@ -99,7 +99,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "« Qui me doit de l'argent ? » : une réponse chiffrée et sourcée",
     "resume_court": "Posez une question en mots courants et recevez la réponse avec les chiffres, leur origine et leur date.",

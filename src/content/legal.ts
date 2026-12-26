@@ -235,8 +235,6 @@ export const LEGAL_PAGES: ReadonlyArray<LegalContent> = [
             "1.1 Les présentes conditions sont proposées par AXION IA, société par actions simplifiée immatriculée au registre du commerce et des sociétés de Grenoble sous le numéro 108 018 631, dont le siège est situé " +
             IDENTITE_LEGALE.rue +
             ", " +
-            IDENTITE_LEGALE.complement +
-            ", " +
             IDENTITE_LEGALE.codePostal +
             " " +
             IDENTITE_LEGALE.ville +

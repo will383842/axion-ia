@@ -20,6 +20,7 @@ import type { ReleveDeLEspace } from "@/features/apporteurs-reseau/releve-mensue
 import type { ContexteEspace } from "../../_vues/contexte";
 import { VueFactures } from "../../_vues/VueFactures";
 import { VueFacturesV10 } from "../VueFacturesV10";
+import type { MontantsPieces } from "@/features/apporteurs-reseau/design-v10/montants-pieces";
 import { ID, JETON, JEUX, JEU_MIXTE, VIDE } from "./commissions-jeux";
 
 const BASE = `/apporteur/dossier/${ID}/${JETON}`;
@@ -37,7 +38,11 @@ const RELEVES: ReleveDeLEspace[] = [
 
 const v10 = (
   vue: EspaceCommissionsVue,
-  o: { contexte?: ContexteEspace; releves?: readonly ReleveDeLEspace[] } = {},
+  o: {
+    contexte?: ContexteEspace;
+    releves?: readonly ReleveDeLEspace[];
+    montants?: MontantsPieces;
+  } = {},
 ) =>
   renderToStaticMarkup(
     <VueFacturesV10
@@ -45,6 +50,7 @@ const v10 = (
       contexte={o.contexte ?? APPORTEUR}
       vue={vue}
       releves={o.releves ?? []}
+      montants={o.montants ?? new Map()}
     />,
   );
 const ancienne = (vue: EspaceCommissionsVue, releves: readonly ReleveDeLEspace[] = []) =>
@@ -107,12 +113,34 @@ describe("une carte par pièce", () => {
     expect(t).toContain("Mes factures");
   });
 
-  it("le montant vient de la vue (virement à venir), jamais calculé", () => {
-    const vue = JEUX["D-APP-08"];
-    const ht = vue.virements[0]?.montants?.htCents;
-    expect(ht).toBeDefined();
-    const t = texte(v10(vue));
-    expect(t).toContain(`${(ht! / 100).toLocaleString("fr-FR", { minimumFractionDigits: 2 })} €`);
+  it("facture avec avoir : montant, avoir à part, net — sans lire la vue", () => {
+    const montants: MontantsPieces = new Map([
+      [
+        "AXI-APP-2026-0040",
+        { genre: "facture", htCents: 50_000, avoirsHtCents: 20_000, netHtCents: 30_000 },
+      ],
+    ]);
+    const t = texte(v10(JEUX["D-APP-08"], { montants })).replace(/\s/g, " ");
+    expect(t).toContain("500,00 € hors taxes");
+    expect(t).toContain("Avoirs déduits : 200,00 € hors taxes");
+    expect(t).toContain("Net après avoirs : 300,00 € hors taxes");
+  });
+
+  it("sans avoir : un seul montant, aucun « net »", () => {
+    const montants: MontantsPieces = new Map([
+      [
+        "AXI-APP-2026-0040",
+        { genre: "facture", htCents: 50_000, avoirsHtCents: 0, netHtCents: 50_000 },
+      ],
+    ]);
+    const t = texte(v10(JEUX["D-APP-08"], { montants })).replace(/\s/g, " ");
+    expect(t).toContain("500,00 € hors taxes");
+    expect(t).not.toMatch(/Avoirs déduits|Net après avoirs/);
+  });
+
+  it("totaux figés inconnus : aucun montant, même avec un virement à venir dans la vue", () => {
+    expect(JEUX["D-APP-08"].virements).toHaveLength(1);
+    expect(texte(v10(JEUX["D-APP-08"]))).not.toMatch(/€/);
   });
 
   it("pas de montant lisible : aucun « 0,00 € » par défaut", () => {

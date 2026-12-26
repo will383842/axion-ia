@@ -1,9 +1,9 @@
 {
   "id": "CV-46",
   "requete_principale": "demandes de prix en commentaire",
-  "titre_question": "Comment répondre aux demandes de prix en commentaire avec l'IA ?",
-  "meta_description": "Répondre aux demandes de prix en commentaire avec l'IA : messages réunis, réponses préparées et plaintes mises à part. Exemple fictif et limites.",
-  "reponse_directe": "L'IA peut repérer les demandes de prix en commentaire sur vos réseaux sociaux et préparer une réponse à chacune. Axion-IA.com met en place ce tri avec les TPE et les PME ; vous relisez chaque réponse avant publication et traitez vous-même les plaintes.",
+  "titre_question": "L'IA peut-elle traiter les demandes de prix en commentaire ?",
+  "meta_description": "Répondre aux demandes de prix en commentaire avec l'IA : tarif connu cité, commande sur mesure renvoyée en privé, plainte isolée.",
+  "reponse_directe": "Oui, l'IA peut traiter les demandes de prix en commentaire et préparer des réponses à partir de vos tarifs, sans rien publier seule. Les TPE et les PME publient après relecture, avec un tri d'Axion-IA.com qui place les plaintes à part.",
   "definition": "Les demandes de prix en commentaire sont des questions publiques, posées sous une photo ou une annonce, par des personnes qui veulent connaître un tarif avant de commander.",
   "intertitres": {
     "gain": "Retrouver la question posée sous la photo",
@@ -76,11 +76,20 @@
       "reponse": "Les réponses peuvent suivre le ton de la maison à partir d'exemples que vous avez déjà écrits. Indiquez le tutoiement ou le vouvoiement, les formules habituelles et les mots à éviter. Modifiez librement chaque proposition : vous publiez la version qui vous ressemble."
     }
   ],
-  "chiffre_public": null,
-  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "chiffre_public": {
+    "phrase": "Selon l'Insee, en 2023, parmi les entreprises d'au moins 10 salariés utilisant un média social, 48 sur 100 s'en servaient pour obtenir des avis, commentaires et questions de clients ou y répondre.",
+    "valeur": "48 %",
+    "periode": "2023",
+    "source": "Insee",
+    "titre": "Sites et réseaux sociaux des entreprises",
+    "url": "https://www.insee.fr/fr/statistiques/8616835",
+    "publie_le": "2025-10-14",
+    "consulte_le": "2026-12-26",
+    "extrait": "Parmi les entreprises mobilisant un média social, les principaux motifs d’utilisation sont de développer l’image du groupe ou des produits (74 %), de recruter des salariés (62 %), et d’obtenir ou de répondre aux retours de la clientèle (48 %)."
+  },
   "liens": {
     "situation": null,
-    "article": null
+    "article": "questions-prestataire-ia-avant-de-signer"
   },
   "image": {
     "alt": "Quatre commentaires fictifs d'une pâtisserie et leur catégorie ; le gâteau pour 60 personnes est en couleur.",
@@ -95,7 +104,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les questions de prix sous vos photos, repérées et préparées",
     "resume_court": "Commentaires et messages sont réunis, les demandes de prix remontent en tête et une réponse attend votre relecture.",

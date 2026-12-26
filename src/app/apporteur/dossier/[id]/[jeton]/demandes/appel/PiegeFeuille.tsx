@@ -48,7 +48,11 @@ export function PiegeFeuille() {
       q.setAttribute("aria-describedby", m.id);
     };
     // Une réponse : les messages de la question partent ; « Rien pour l'instant » rend le motif obligatoire.
+    // Une date saisie vaut « À un autre moment » : sans cela, « À l'instant », coché d'avance, l'emporte.
     const change = (e: Event) => {
+      const c = e.target as HTMLInputElement;
+      if (c.name === "quandAt" && c.value)
+        p.querySelector<HTMLInputElement>("input[name=quand][value=autre]")!.checked = true;
       const q = (e.target as HTMLElement).closest<HTMLElement>("[data-champ]");
       if (q) {
         document.getElementById(q.dataset["champ"]!)!.hidden = true;

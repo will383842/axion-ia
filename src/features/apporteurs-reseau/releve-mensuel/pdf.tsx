@@ -104,6 +104,17 @@ const LIBELLE_INDICATIF: Record<string, string> = {
   litige: "en litige",
 };
 
+/** Mêmes mots que « Mes commissions » (`texteEtat("suspendue_recompte")`), tenus par un test. */
+const PHRASE_RECOMPTE = "Suspendue : nous vérifions le nombre de Journées IA comptées.";
+
+function texteIndicatif(r: ContenuReleveV1["report"]["indicatif"]["lignes"][number]): string {
+  const qui = `${r.entreprise ?? "Entreprise présentée"}${r.prestation ? `, ${r.prestation}` : ""}`;
+  const montant = r.montantHtCents !== null ? `, ${eur(r.montantHtCents)} HT` : "";
+  return r.statut === "suspendue_recompte"
+    ? `${qui}${montant}. ${PHRASE_RECOMPTE}`
+    : `${qui} : ${LIBELLE_INDICATIF[r.statut] ?? r.statut}${montant}`;
+}
+
 // ── Composants ───────────────────────────────────────────────────────────────────────────────
 
 function Rangee({ libelle, valeur, fort }: { libelle: string; valeur: string; fort?: boolean }) {
@@ -299,11 +310,7 @@ export function ReleveMensuelPdf({
                 </Text>
                 {c.report.indicatif.lignes.map((r, i) => (
                   <View key={`i${i}`} style={styles.ligne} wrap={false}>
-                    <Text>
-                      {txt(
-                        `${r.entreprise ?? "Entreprise présentée"}${r.prestation ? `, ${r.prestation}` : ""} : ${LIBELLE_INDICATIF[r.statut] ?? r.statut}${r.montantHtCents !== null ? `, ${eur(r.montantHtCents)} HT` : ""}`,
-                      )}
-                    </Text>
+                    <Text>{txt(texteIndicatif(r))}</Text>
                   </View>
                 ))}
               </View>

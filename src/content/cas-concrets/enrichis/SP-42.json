@@ -2,8 +2,8 @@
   "id": "SP-42",
   "requete_principale": "trouver un formateur disponible",
   "titre_question": "Comment trouver un formateur disponible avec l'IA ?",
-  "meta_description": "Comment trouver un formateur disponible et proche avec l'IA : compétences, dates et frais de route réunis. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut vous aider à trouver un formateur disponible pour une session, en croisant compétences, dates, distance et tarifs convenus. Axion-IA.com met en place cette recherche avec les TPE et les PME ; le responsable pédagogique choisit la personne et confirme les conditions.",
+  "meta_description": "Trouver un formateur disponible et proche avec l'IA : compétences, dates et frais de route réunis, pour remplacer un désistement à Tours.",
+  "reponse_directe": "L'IA peut aider à trouver un formateur disponible pour une session, en croisant compétences, dates, distance et tarifs convenus. Le responsable pédagogique confirme son choix, après une recherche qu'Axion-IA.com paramètre pour les organismes de formation en TPE ou en PME.",
   "definition": "Trouver un formateur disponible consiste à repérer, pour une session donnée, les personnes qui ont la compétence demandée, sont libres ce jour-là et peuvent s'y rendre.",
   "intertitres": {
     "gain": "Comparer les profils avant d'appeler",
@@ -66,7 +66,7 @@
     },
     {
       "question": "Faut-il saisir toutes les compétences avant de commencer ?",
-      "reponse": "Non, vous pouvez commencer avec les formations que vous donnez le plus souvent et les formateurs qui les animent. Chaque nouvelle demande complète ensuite les fiches. Utilisez les mêmes mots d'une fiche à l'autre, sinon une personne compétente en tableur peut rester invisible sous un autre intitulé."
+      "reponse": "Non, il n'est pas nécessaire de saisir toutes les compétences des formateurs avant de commencer. Partez des formations que vous donnez le plus souvent et des personnes qui les animent. Chaque nouvelle demande complète ensuite les fiches. Utilisez les mêmes mots d'une fiche à l'autre, sinon une compétence reste invisible."
     },
     {
       "question": "Comment suivre les frais de route après la session ?",
@@ -77,7 +77,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "recruter-ou-se-faire-accompagner-ia-pme"
   },
   "image": {
     "alt": "Quatre profils fictifs pour le 15 mars ; Marc, proposé en premier, est mis en couleur.",
@@ -92,7 +92,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les formateurs adaptés et disponibles proposés pour chaque session",
     "resume_court": "Pour une nouvelle session, les profils compétents et libres sont listés avec leurs frais de route, et vous choisissez.",

@@ -1,9 +1,9 @@
 {
   "id": "MC-01",
   "requete_principale": "pièces en retard au garage",
-  "titre_question": "Comment suivre les pièces en retard au garage avec l'IA ?",
-  "meta_description": "Suivre les pièces en retard au garage avec l'IA : véhicules, commandes et réceptions sur un tableau. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut signaler les pièces en retard au garage, véhicule par véhicule, et préparer les commandes à partir des ordres de réparation. Axion-IA.com met en place un tableau des pièces avec les TPE et les PME ; le chef d'atelier valide chaque commande.",
+  "titre_question": "L'IA peut-elle signaler les pièces en retard au garage ?",
+  "meta_description": "Les pièces en retard au garage signalées par l'IA : véhicules, commandes et réceptions sur un tableau. Exemple : quatre véhicules, une pièce attendue.",
+  "reponse_directe": "Oui, l'IA peut signaler les pièces en retard au garage dès que la date prévue est passée sans réception notée, véhicule par véhicule. Le chef d'atelier valide chaque commande, à partir du tableau des pièces qu'Axion-IA.com met en place avec les TPE et les PME.",
   "definition": "Les pièces en retard au garage sont des pièces commandées pour un véhicule, attendues à une date prévue et toujours non reçues quand l'atelier en a besoin.",
   "intertitres": {
     "gain": "Savoir quel véhicule attend quoi",
@@ -76,7 +76,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "accompagnement-ia-pme-dans-la-duree"
   },
   "image": {
     "alt": "Suivi fictif de quatre véhicules à l'atelier ; les plaquettes de la Clio, en retard, sont mises en couleur.",
@@ -91,7 +91,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Vos véhicules et vos pièces suivis sur un même tableau",
     "resume_court": "Chaque pièce commandée, reçue ou en retard se voit sur un tableau, véhicule par véhicule, avec les commandes préparées à valider.",

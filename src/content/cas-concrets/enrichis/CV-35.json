@@ -1,9 +1,9 @@
 {
   "id": "CV-35",
   "requete_principale": "préparer un renouvellement de contrat",
-  "titre_question": "Comment préparer un renouvellement de contrat avec l'IA ?",
-  "meta_description": "Préparer un renouvellement de contrat avec l'IA : échéances suivies, date de contact et proposition à relire. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut vous aider à préparer un renouvellement de contrat : elle suit chaque échéance, rappelle la date de contact et rédige une proposition. Axion-IA.com met en place ce suivi avec les TPE et les PME ; vous fixez les conditions et envoyez la proposition.",
+  "titre_question": "L'IA peut-elle préparer un renouvellement de contrat ?",
+  "meta_description": "Préparer un renouvellement de contrat avec l'IA : date de contact calculée, échéance douteuse à vérifier et brouillon à relire.",
+  "reponse_directe": "L'IA peut aider à préparer un renouvellement de contrat : elle suit chaque échéance, rappelle la date de contact et rédige un brouillon de proposition. Les conditions restent fixées par les TPE et les PME, dont Axion-IA.com organise le suivi des dates.",
   "definition": "Préparer un renouvellement de contrat consiste à repérer son échéance, faire le point avec le client, puis rédiger une nouvelle proposition avant que la période en cours se termine.",
   "intertitres": {
     "gain": "Parler au client avant la dernière semaine",
@@ -74,7 +74,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "agence-ia-consultant-ou-cabinet-pme"
   },
   "image": {
     "alt": "Trois des quatre contrats fictifs et leur situation ; la proposition Lemaire à relire est mise en couleur.",
@@ -88,7 +88,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Vos renouvellements de contrats préparés avant l'échéance",
     "resume_court": "Chaque échéance est suivie, la date de contact rappelée et une proposition préparée, que vous relisez avant de l'envoyer.",

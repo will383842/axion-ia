@@ -7,6 +7,8 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
+import { SORTIS_DE_V10 } from "../../../../../../../../tests/helpers/sortis-de-v10";
+
 const RACINE = join(__dirname, "..");
 
 function sources(dossier: string): string[] {
@@ -17,7 +19,8 @@ function sources(dossier: string): string[] {
   });
 }
 
-const FICHIERS = sources(RACINE);
+// Fichiers sortis de `_v10` : toujours soumis à la même règle.
+const FICHIERS = [...sources(RACINE), ...SORTIS_DE_V10.map((f) => join(process.cwd(), f))];
 
 describe("espace apporteur v10 : corps 18 px minimum (sources)", () => {
   it("lit bien des fichiers", () => {

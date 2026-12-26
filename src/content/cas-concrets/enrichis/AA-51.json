@@ -1,9 +1,9 @@
 {
   "id": "AA-51",
   "requete_principale": "suivre un dossier de sinistre",
-  "titre_question": "Comment suivre un dossier de sinistre avec l'IA ?",
-  "meta_description": "Suivre un dossier de sinistre avec l'IA : pièces à réunir, déclaration préparée et relances à faire. Exemple sur données fictives, conditions et limites.",
-  "reponse_directe": "L'IA peut vous aider à suivre un dossier de sinistre : liste des pièces, projet de déclaration, relances préparées et réponses attendues. Axion-IA.com met en place ce suivi avec les TPE et les PME ; vous relisez, envoyez et jugez la proposition d'indemnisation.",
+  "titre_question": "Peut-on suivre un dossier de sinistre avec l'IA ?",
+  "meta_description": "Suivre un dossier de sinistre avec l'IA : pièces à réunir et relances préparées. Exemple fictif : un dégât des eaux, deux actions encore ouvertes.",
+  "reponse_directe": "Oui, l'IA aide à suivre un dossier de sinistre : liste des pièces, projet de déclaration, relances préparées et réponses attendues. Avec l'outil de suivi d'Axion-IA.com, les TPE et les PME relisent, envoient et jugent ensuite elles-mêmes la proposition d'indemnisation reçue.",
   "definition": "Suivre un dossier de sinistre consiste à garder au même endroit la déclaration, les pièces réunies, les échanges avec l'assureur et la prochaine action, jusqu'à la réponse finale.",
   "intertitres": {
     "gain": "Savoir où en est le dossier",
@@ -75,7 +75,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "accompagnement-ia-pme-dans-la-duree"
   },
   "image": {
     "alt": "Quatre des cinq lignes d'un dossier fictif ; le devis à relancer est mis en couleur.",
@@ -90,7 +90,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Votre déclaration de sinistre préparée et le dossier suivi",
     "resume_court": "Les pièces sont listées, la déclaration préparée et chaque réponse attendue reste visible avec la prochaine action à mener.",

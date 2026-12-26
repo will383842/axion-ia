@@ -1,9 +1,9 @@
 {
   "id": "OR-30",
   "requete_principale": "relevé de ristourne",
-  "titre_question": "Comment préparer un relevé de ristourne avec l'IA ?",
-  "meta_description": "Préparer un relevé de ristourne avec l'IA : règle fournie par la coopérative, opérations détaillées et montant à contrôler. Exemple fictif.",
-  "reponse_directe": "L'IA peut préparer un relevé de ristourne par associé, avec les opérations qui expliquent le montant, selon la règle fournie par la coopérative. Axion-IA.com met en place ce relevé avec les petites structures ; le comptable contrôle chaque montant avant tout envoi.",
+  "titre_question": "Relevé de ristourne : comment le préparer avec l'IA ?",
+  "meta_description": "Préparer un relevé de ristourne avec l'IA : livraisons listées, règle appliquée en clair et lignes douteuses mises à vérifier.",
+  "reponse_directe": "Pour préparer un relevé de ristourne, l'IA réunit, pour chaque associé, les opérations qui expliquent le montant selon la règle de la coopérative. Les coopératives et leurs comptables mettent ce relevé au point avec Axion-IA.com et contrôlent chaque somme avant envoi.",
   "definition": "Un relevé de ristourne est une page remise à un associé qui montre les opérations retenues, la règle appliquée et le montant qui en résulte pour lui.",
   "intertitres": {
     "gain": "Un montant qui s'explique ligne par ligne",
@@ -75,7 +75,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "entreprises-accompagnement-ia-tpe-pme-gestion"
   },
   "image": {
     "alt": "Relevés fictifs de ristourne pour trois associés ; la ligne de l'associé C est mise en couleur.",
@@ -89,7 +89,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Un relevé individuel qui montre d'où vient chaque montant",
     "resume_court": "Chaque associé a un relevé avec ses opérations, la règle fournie par la coopérative et le montant, contrôlé par le comptable avant envoi.",

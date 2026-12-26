@@ -1,9 +1,9 @@
 {
   "id": "AA-54",
   "requete_principale": "comptes de plusieurs sociétés",
-  "titre_question": "Comment réunir les comptes de plusieurs sociétés avec l'IA ?",
-  "meta_description": "Réunir les comptes de plusieurs sociétés avec l'IA : avances, loyers et prestations entre elles mis face à face. Exemple sur données fictives.",
-  "reponse_directe": "L'IA peut aider à réunir les comptes de plusieurs sociétés et à mettre face à face leurs avances, loyers et prestations, pour faire ressortir les écarts. Axion-IA.com met en place ce rapprochement avec les TPE et les PME ; vous relisez les résultats avec votre comptable.",
+  "titre_question": "L'IA peut-elle réunir les comptes de plusieurs sociétés ?",
+  "meta_description": "Réunir les comptes de plusieurs sociétés avec l'IA : échanges mis face à face. Exemple fictif : une avance qui diffère de 3 000 € entre deux livres.",
+  "reponse_directe": "L'IA peut réunir les comptes de plusieurs sociétés et mettre face à face leurs avances, loyers et prestations, pour faire ressortir les écarts. Les rapprochements entre sociétés sont relus avec votre comptable, à partir du rapprochement qu'Axion-IA.com conçoit pour les TPE et PME.",
   "definition": "Réunir les comptes de plusieurs sociétés consiste à présenter leurs chiffres de la même façon et à comparer ce que chacune a enregistré de ses échanges avec les autres.",
   "intertitres": {
     "gain": "Savoir ce qu'une société doit à l'autre",
@@ -77,7 +77,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "risques-automatiser-ia-petite-entreprise"
   },
   "image": {
     "alt": "Comparaison fictive entre sociétés : écart d'avance mis en couleur, loyers concordants et prestation absente.",
@@ -91,7 +91,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les chiffres de vos sociétés réunis et leurs échanges rapprochés",
     "resume_court": "Les chiffres de vos sociétés sont présentés de la même façon, et leurs avances, loyers et prestations sont rapprochés.",

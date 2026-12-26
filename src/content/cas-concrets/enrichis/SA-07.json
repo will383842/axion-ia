@@ -1,9 +1,9 @@
 {
   "id": "SA-07",
-  "requete_principale": "péremption des consommables dentaires",
-  "titre_question": "L'IA peut-elle suivre la péremption des consommables dentaires ?",
-  "meta_description": "Suivre la péremption des consommables dentaires avec l'IA : stocks, dates limites et registre de stérilisation. Exemple fictif et limites.",
-  "reponse_directe": "L'IA peut suivre la péremption des consommables dentaires, les stocks bas et les cycles de stérilisation incomplets. Axion-IA.com met en place ce suivi avec les cabinets et centres dentaires ; l'assistante corrige puis valide chaque commande proposée avant de l'envoyer au fournisseur.",
+  "requete_principale": "péremption des consommables",
+  "titre_question": "Peut-on suivre la péremption des consommables avec l'IA ?",
+  "meta_description": "La péremption des consommables dentaires suivie avec l'IA : dates limites, stocks et stérilisation. Exemple : quatre alertes à traiter le 10 mai.",
+  "reponse_directe": "Oui, on peut suivre la péremption des consommables dentaires avec l'IA, qui compare les dates limites, les stocks et les repères fixés par le cabinet. Axion-IA.com met en place ce registre avec les cabinets et centres dentaires ; l'assistante valide chaque commande proposée avant envoi.",
   "definition": "La péremption des consommables dentaires désigne le dépassement de la date limite d'un produit du cabinet, comme un composite ou un implant, qui est alors mis de côté.",
   "intertitres": {
     "gain": "Voir la date avant le fond du tiroir",
@@ -77,7 +77,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "accompagnement-ia-pme-dans-la-duree"
   },
   "image": {
     "alt": "Trois lignes du suivi fictif du cabinet ; le composite A2, à 21 jours de sa date, est mis en couleur.",
@@ -91,7 +91,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les consommables, les dates limites et le registre de stérilisation suivis",
     "resume_court": "Stocks bas, dates limites proches et cycles incomplets apparaissent sur une même liste, avec une commande à valider.",

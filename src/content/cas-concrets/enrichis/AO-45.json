@@ -1,9 +1,9 @@
 {
   "id": "AO-45",
-  "requete_principale": "promesses faites en entretien annuel",
-  "titre_question": "L'IA peut-elle suivre les promesses faites en entretien annuel ?",
-  "meta_description": "Suivre les promesses faites en entretien annuel avec l'IA : engagements, échéances et points ouverts. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA aide à suivre les promesses faites en entretien annuel et à préparer la trame suivante avec les points encore ouverts. Axion-IA.com met en place ce suivi avec les TPE et les PME ; le manager choisit la date d'entretien et ajuste la trame.",
+  "requete_principale": "entretien annuel",
+  "titre_question": "Peut-on suivre les promesses d'entretien annuel avec l'IA ?",
+  "meta_description": "Les promesses faites en entretien annuel relues par l'IA avant le suivant : formation sans suite et point mensuel interrompu dans la trame.",
+  "reponse_directe": "Oui, l'IA peut faire une liste suivie des promesses faites en entretien annuel : elle relit le compte rendu et rappelle les points encore ouverts. Les managers des TPE et des PME apprennent avec Axion-IA.com à noter des engagements datés et vérifiables.",
   "definition": "Les promesses faites en entretien annuel sont les actions que l'entreprise, le manager ou le salarié annoncent, avec une échéance pour vérifier que chacune a été faite.",
   "intertitres": {
     "gain": "Arriver à l'entretien avec une réponse",
@@ -75,7 +75,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "accompagnement-ia-pme-dans-la-duree"
   },
   "image": {
     "alt": "Trois lignes du tableau fictif des engagements ; la formation sans suite notée est mise en couleur.",
@@ -89,7 +89,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Chaque engagement d'entretien relu avant le suivant",
     "resume_court": "Les engagements de l'entreprise, du manager et du salarié sont relus avant l'entretien, avec leur échéance et leur dernier état noté.",

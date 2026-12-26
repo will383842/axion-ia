@@ -1,9 +1,9 @@
 {
   "id": "OR-34",
   "requete_principale": "comparer les marges des magasins",
-  "titre_question": "Comment comparer les marges des magasins avec l'IA ?",
-  "meta_description": "Comparer les marges des magasins d'un réseau avec l'IA : ventes, achats et pertes côte à côte. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut vous aider à comparer les marges des magasins proches par leur taille et leur zone, en montrant les écarts d'achats et de pertes. Axion-IA.com met en place cette comparaison avec les TPE et les PME ; la direction interprète les écarts.",
+  "titre_question": "Peut-on comparer les marges des magasins avec l'IA ?",
+  "meta_description": "Comparer les marges des magasins avec l'IA : à ventes égales, voir si l'écart vient des achats ou des pertes, poste par poste.",
+  "reponse_directe": "L'IA aide à comparer les marges des magasins proches par leur taille et leur zone, en montrant les écarts d'achats et de pertes. Dans les réseaux de TPE et de PME, Axion-IA.com prépare cette comparaison et la direction interprète les écarts.",
   "definition": "Comparer les marges des magasins consiste à rapprocher, sur une même période et avec les mêmes règles, ce que chaque point de vente garde après ses achats et ses pertes.",
   "intertitres": {
     "gain": "Savoir quel poste regarder en premier",
@@ -75,7 +75,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "risques-automatiser-ia-petite-entreprise"
   },
   "image": {
     "alt": "Trois lignes du tableau fictif, écarts d'achats, de pertes et de marge ; la marge est mise en couleur.",
@@ -89,7 +89,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "La marge de chaque magasin comparée entre magasins semblables",
     "resume_court": "Les ventes, achats et pertes de magasins semblables sont mis côte à côte pour voir quel poste examiner.",

@@ -17,6 +17,7 @@ vi.mock("../../actions-deconnexion", () => ({
 import { VueMesCommissionsV10 } from "../VueMesCommissionsV10";
 import { TEXTES_ANCIENS } from "../textes-v10/commissions";
 import { ID, JETON, JEUX, JEU_MIXTE } from "./commissions-jeux";
+import { SORTIS_DE_V10 } from "../../../../../../../../tests/helpers/sortis-de-v10";
 
 const INTERDIT = /\breprises?\b|\breprendre\b|prorata/i;
 const PHRASE_FONDATEUR =
@@ -75,7 +76,9 @@ describe("V10 : les sources des textes", () => {
       return statSync(p).isDirectory() ? fichiers(p) : /\.tsx?$/.test(f) ? [p] : [];
     });
   it("aucun fichier de `_v10` n'écrit « reprise » ou « prorata » entre guillemets ou en texte", () => {
-    for (const f of fichiers(RACINE)) {
+    // Fichiers sortis de `_v10` : toujours soumis à la même règle.
+    const sortis = SORTIS_DE_V10.map((f) => join(process.cwd(), f));
+    for (const f of [...fichiers(RACINE), ...sortis]) {
       const sansCommentaires = readFileSync(f, "utf8")
         .replace(/\/\*[\s\S]*?\*\//g, "")
         .replace(/^\s*\/\/.*$/gm, "");

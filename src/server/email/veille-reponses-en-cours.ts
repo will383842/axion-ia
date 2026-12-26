@@ -30,7 +30,10 @@ import {
   cleVerrouEnvoiReponse,
   LOT_PAR_PASSAGE,
   MOTIF_ISSUE_INCONNUE,
+  MOTIF_MANUEL_JAMAIS_PARTI,
+  PREUVE_ABSENCE_VERROU_MS,
   PREFIXE_ISSUE_INCONNUE,
+  MENTION_ALERTE_ECARTEE,
   TTL_MARQUEUR_ENVOYE_SEC,
   type GabaritReponse,
 } from "@/lib/email/reponse-manuelle-etat";
@@ -415,14 +418,7 @@ async function traiter(
 /** Âge de mise en file à partir duquel un e-mail manuel encore `en_file` est anormal. */
 export const SEUIL_MANUEL_EN_FILE_MIN = 30;
 
-/**
- * Le verrou (24 h) est toujours posé APRÈS la mise en file : sous 23 h (une heure de marge), son
- * absence prouve que rien n'est parti. Au-delà, elle ne prouve plus rien.
- */
-export const PREUVE_ABSENCE_VERROU_MS = 23 * 3600_000;
-
-export const MOTIF_MANUEL_JAMAIS_PARTI =
-  "Envoi non abouti : plus aucune tâche ne s'en occupe et rien n'est parti. Vous pouvez réessayer.";
+export { MOTIF_MANUEL_JAMAIS_PARTI, PREUVE_ABSENCE_VERROU_MS };
 
 /**
  * Même forme que `idJobEmailManuel` (`server/email-manuel/envoyer.ts`), recopiée pour ne pas tirer
@@ -461,6 +457,8 @@ export interface VeilleManuels {
   tracesSansCloture: EmailManuelSignale[];
   /** File ou Redis illisible : aucune écriture n'a été faite. */
   mesureImpossible: boolean;
+  /** `echec` en issue inconnue écrits ailleurs (worker) et restés sans alerte : tracés ici. */
+  signalees: EmailManuelSignale[];
 }
 
 export interface OptionsVeilleManuels {
@@ -493,13 +491,20 @@ type ConstatManuel =
   | { l: LigneManuelle; suite: EmailManuelSignale["issue"] };
 
 /** `null` : une tâche s'en occupe encore. Lève si la file ou Redis ne répond pas. */
-async function constater(l: LigneManuelle, maintenant: Date): Promise<ConstatManuel | null> {
+async function constater(
+  l: LigneManuelle,
+  maintenant: Date,
+  debutPassage: number,
+): Promise<ConstatManuel | null> {
   if (!emailsQueue) throw new Error("file absente");
   const tache = await avecDelai(emailsQueue.getJob(idTacheEmailManuel(l.id, l.tentatives)));
   const etat = tache ? await avecDelai(tache.getState()) : null;
   if (etat !== null && ETATS_VIVANTS.has(etat)) return null;
   // Verrou AVANT marqueur : le worker pose le marqueur puis libère le verrou, jamais l'inverse.
   const verrou = await avecDelai(redis.get(cleVerrouEnvoiReponse("email-manuel", l.id)));
+  // L'heure de CETTE lecture, pas celle du début du passage : sur un passage long, un verrou
+  // expiré entre-temps passerait pour « jamais posé ».
+  const heureVerrou = maintenant.getTime() + (Date.now() - debutPassage);
   const cle = cleMarqueurEnvoiReponse("email-manuel", l.id);
   const marqueur = await avecDelai(redis.get(cle));
   if (marqueur) {
@@ -512,7 +517,7 @@ async function constater(l: LigneManuelle, maintenant: Date): Promise<ConstatMan
     return { l, suite: "envoye", messageId: marqueur, envoyeLe };
   }
   if (l.envoyeLe) return { l, suite: "envoye", messageId: null, envoyeLe: l.envoyeLe };
-  const age = maintenant.getTime() - (l.misEnFileLe ?? l.modifieLe).getTime();
+  const age = heureVerrou - (l.misEnFileLe ?? l.modifieLe).getTime();
   const rienParti = verrou === null && etat !== "unknown" && age < PREUVE_ABSENCE_VERROU_MS;
   return { l, suite: rienParti ? "rejouable" : "issue_inconnue" };
 }
@@ -542,15 +547,102 @@ async function ecrireManuel(
   }
 }
 
+/** Un `echec` plus ancien n'est plus relu pour son alerte. */
+const FENETRE_ECHECS_A_SIGNALER_MS = 7 * 24 * 3600_000;
+
+/**
+ * Le worker clôt aussi en « issue inconnue » (règle des 23 h, verrou orphelin) sans lever
+ * d'alerte. Lecture de la base seule : aucun envoi, aucune écriture sur la ligne. Une alerte « à
+ * vérifier » déjà écrite pour ce numéro de mise en file, même fermée à la main, suffit ; une
+ * alerte écartée parce que la ligne avait changé ne compte pas.
+ */
+async function signalerIssuesInconnues(
+  maintenant: Date,
+  tracer: NonNullable<OptionsVeilleManuels["tracer"]>,
+  dejaCloses: readonly EmailManuelSignale[],
+): Promise<EmailManuelSignale[]> {
+  try {
+    const lignes = await prisma.emailManuel.findMany({
+      where: {
+        statut: "echec",
+        motif: { startsWith: PREFIXE_ISSUE_INCONNUE },
+        echecLe: { gte: new Date(maintenant.getTime() - FENETRE_ECHECS_A_SIGNALER_MS) },
+      },
+      select: {
+        id: true,
+        entiteType: true,
+        entiteId: true,
+        tentatives: true,
+        misEnFileLe: true,
+        modifieLe: true,
+      },
+      orderBy: { echecLe: "desc" },
+      take: BORNE_LECTURE,
+    });
+    const closes = new Set(dejaCloses.map((r) => r.emailManuelId));
+    const candidats = lignes
+      .filter((l) => !closes.has(l.id))
+      .map((l) => ({ l, cible: normaliserCibleId(`${l.id}:${l.tentatives}`) }));
+    if (candidats.length === 0) return [];
+    const alertes = await prisma.alerteSysteme.findMany({
+      where: {
+        code: "emails_manuels_interrompus",
+        cibleId: { in: candidats.map((c) => c.cible) },
+      },
+      select: { cibleId: true, message: true, metadata: true },
+    });
+    const couvertes = new Set(
+      alertes
+        .filter(
+          (a) =>
+            (a.metadata as { issue?: unknown } | null)?.issue === "issue_inconnue" &&
+            !a.message.endsWith(MENTION_ALERTE_ECARTEE),
+        )
+        .map((a) => a.cibleId),
+    );
+    const aSignaler = candidats
+      .filter((c) => !couvertes.has(c.cible))
+      .slice(0, LOT_PAR_PASSAGE)
+      .map(({ l }) => ({
+        emailManuelId: l.id,
+        n: l.tentatives,
+        entiteType: l.entiteType,
+        entiteId: l.entiteId,
+        misEnFileLe: l.misEnFileLe ?? l.modifieLe,
+        issue: "issue_inconnue" as const,
+      }));
+    return aSignaler.length > 0 ? await tracer(aSignaler) : [];
+  } catch (e) {
+    console.error(
+      "[veille-emails-manuels] issues inconnues illisibles :",
+      e instanceof Error ? e.name : "inconnue",
+    );
+    return [];
+  }
+}
+
 export async function veillerEmailsManuels(
   maintenant: Date,
   options: OptionsVeilleManuels = {},
 ): Promise<VeilleManuels> {
+  const resultat = await veillerLignesEnFile(maintenant, options);
+  if (options.tracer) {
+    resultat.signalees = await signalerIssuesInconnues(maintenant, options.tracer, resultat.closes);
+  }
+  return resultat;
+}
+
+async function veillerLignesEnFile(
+  maintenant: Date,
+  options: OptionsVeilleManuels,
+): Promise<VeilleManuels> {
+  const debutPassage = Date.now();
   const resultat: VeilleManuels = {
     closes: [],
     reparees: 0,
     tracesSansCloture: [],
     mesureImpossible: false,
+    signalees: [],
   };
   const lignes = await lireManuelsEnFile(
     new Date(maintenant.getTime() - SEUIL_MANUEL_EN_FILE_MIN * 60_000),
@@ -560,7 +652,7 @@ export async function veillerEmailsManuels(
   const constats: ConstatManuel[] = [];
   try {
     for (const l of lignes) {
-      const c = await constater(l, maintenant);
+      const c = await constater(l, maintenant, debutPassage);
       if (c) constats.push(c);
       if (constats.length >= LOT_PAR_PASSAGE) break;
     }

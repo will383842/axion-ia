@@ -1,9 +1,9 @@
 {
   "id": "TR-01",
   "requete_principale": "prélèvement client refusé",
-  "titre_question": "Comment suivre un prélèvement client refusé avec l'IA ?",
-  "meta_description": "Suivre un prélèvement client refusé avec l'IA : message poli, demandes de départ et motifs notés. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut repérer chaque prélèvement client refusé, préparer un message poli et signaler les prélèvements lancés après une demande de départ. Axion-IA.com met en place ce suivi avec les TPE et les PME ; seuls les messages déjà validés partent sans nouvel accord.",
+  "titre_question": "Prélèvement client refusé : que peut faire l'IA ?",
+  "meta_description": "Suivre un prélèvement client refusé avec l'IA : carte expirée relancée, compte fermé à valider, débit après départ traité en premier.",
+  "reponse_directe": "Après un prélèvement client refusé, l'IA peut relancer avec un message déjà validé, et une personne traite les départs et les cas délicats. Axion-IA.com fixe ces règles avec les TPE et les PME, à commencer par les salles à adhérents.",
   "definition": "Un prélèvement client refusé est un paiement récurrent que la banque n'a pas pu encaisser, par exemple à cause d'une carte expirée ou d'un compte changé.",
   "intertitres": {
     "gain": "Des refus traités, des départs compris",
@@ -58,8 +58,8 @@
       "reponse": "Une relance automatique a plus de chances d'être bien reçue si elle reste courte, polie et propose une solution simple, comme mettre à jour sa carte. Vous choisissez le ton et validez les textes avant tout envoi. Vous pouvez aussi en exclure certains adhérents, anciens ou mécontents, et les appeler vous-même."
     },
     {
-      "question": "Faut-il changer de logiciel de gestion ?",
-      "reponse": "Non, un changement de logiciel de gestion n'est pas la première étape. On regarde d'abord ce que votre outil actuel et votre banque permettent déjà : liste des refus, motifs, envoi de messages, suspension d'un prélèvement. Un autre outil n'est proposé que si un de ces points bloque."
+      "question": "Les refus de prélèvement imposent-ils un nouveau logiciel de gestion ?",
+      "reponse": "Non, suivre les prélèvements refusés ne commence pas par un changement de logiciel de gestion. On regarde d'abord ce que votre outil actuel et votre banque permettent déjà : liste des refus, motifs, envoi de messages, suspension d'un prélèvement. Un autre outil n'est proposé que si un de ces points bloque."
     },
     {
       "question": "Comment répondre à un adhérent qui annonce son départ ?",
@@ -78,7 +78,7 @@
   "motif": "Aucun chiffre public vérifié ne porte sur les prélèvements clients refusés.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "accompagnement-ia-pme-dans-la-duree"
   },
   "image": {
     "alt": "Quatre adhérents fictifs au 6 octobre ; Inès, prélevée après sa demande de départ, est en couleur.",
@@ -93,7 +93,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "ligne_des_comptes": "Chiffre d'affaires des contrats récurrents, créances impayées",
     "tache": "Suivre les contrats, les prélèvements refusés et les résiliations.",

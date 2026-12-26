@@ -1,9 +1,9 @@
 {
   "id": "MV-30",
-  "requete_principale": "devis de cabinet lisible",
-  "titre_question": "Comment rendre un devis de cabinet lisible avec l'IA ?",
-  "meta_description": "Rendre un devis de cabinet lisible avec l'IA : texte structuré, accès décrit et contact écrit. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut aider à rendre un devis de cabinet lisible, à décrire l'accès aux locaux et à proposer un contact écrit. Axion-IA.com met en place ces modèles avec les TPE et les PME ; vous choisissez les adaptations et organisez les essais.",
+  "requete_principale": "cabinet plus accessible",
+  "titre_question": "L'IA peut-elle rendre un cabinet plus accessible ?",
+  "meta_description": "Rendre un cabinet plus accessible avec l'IA : un devis en image passé en texte, une marche et une rampe enfin décrites aux clients.",
+  "reponse_directe": "L'IA peut aider à rendre un cabinet plus accessible : devis lisible en texte, accès aux locaux décrit et contact écrit proposé aux clients. Cabinets en TPE ou PME choisissent les adaptations proposées par Axion-IA.com, puis les font essayer par des volontaires.",
   "definition": "Un devis de cabinet lisible est un document en texte réel, avec des titres clairs et des lignes ordonnées, qu'un outil de lecture d'écran peut parcourir.",
   "intertitres": {
     "gain": "Être compris dès le premier envoi",
@@ -74,7 +74,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "former-equipes-ia-ou-faire-automatiser"
   },
   "image": {
     "alt": "Trois adaptations fictives pour un cabinet ; le devis passé en texte est mis en couleur.",
@@ -88,7 +88,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Un devis lisible, un accès décrit et un contact écrit",
     "resume_court": "Les documents types passent en texte structuré, l'entrée est décrite et un moyen de contact écrit s'ajoute au téléphone.",

@@ -1,9 +1,9 @@
 {
   "id": "SP-34",
-  "requete_principale": "consommation de carburant par véhicule",
-  "titre_question": "L'IA peut-elle suivre la consommation de carburant par véhicule ?",
-  "meta_description": "Suivre la consommation de carburant par véhicule avec l'IA : litres, kilomètres et écart avec ses mois précédents. Exemple sur données fictives.",
-  "reponse_directe": "L'IA aide à suivre la consommation de carburant par véhicule en rapprochant les litres et les kilomètres, puis en comparant chaque mois aux précédents. Axion-IA.com met en place ce suivi avec les TPE et les PME ; l'atelier vérifie le véhicule.",
+  "requete_principale": "consommation de carburant",
+  "titre_question": "Peut-on suivre la consommation de carburant avec l'IA ?",
+  "meta_description": "Suivre la consommation de carburant par véhicule avec l'IA : litres, kilomètres et écart avec les mois précédents, illustrés par un camion qui dérive.",
+  "reponse_directe": "Oui, l'IA suit la consommation de carburant par véhicule à partir des litres et des kilomètres, et signale celui qui s'écarte de ses mois précédents. L'atelier vérifie alors le véhicule, et Axion-IA.com alimente ce tableau pour les flottes des TPE et des PME.",
   "definition": "La consommation de carburant par véhicule est la quantité de litres utilisée pour cent kilomètres, calculée à partir des pleins et du compteur de chaque véhicule.",
   "intertitres": {
     "gain": "Repérer l'écart avant le bilan annuel",
@@ -72,7 +72,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "entreprises-accompagnement-ia-tpe-pme-gestion"
   },
   "image": {
     "alt": "Consommation fictive de trois véhicules ; le camion B, à vérifier, est mis en couleur.",
@@ -86,7 +86,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "La consommation de carburant de chaque véhicule suivie chaque mois",
     "resume_court": "Litres et kilomètres de chaque véhicule sont rapprochés et comparés à ses mois précédents.",

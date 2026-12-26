@@ -1,9 +1,9 @@
 {
   "id": "SP-64",
   "requete_principale": "dossier de raccordement",
-  "titre_question": "Comment préparer un dossier de raccordement solaire avec l'IA ?",
-  "meta_description": "Préparer un dossier de raccordement avec l'IA pour un chantier solaire : pièces reçues, pièces à réclamer. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut préparer un dossier de raccordement ou d'aide financière à partir de la fiche du chantier, et lister les pièces à demander au client. Axion-IA.com met en place ce suivi avec les TPE et les PME ; vous relisez dossiers et messages avant envoi.",
+  "titre_question": "L'IA peut-elle préparer un dossier de raccordement solaire ?",
+  "meta_description": "Préparer un dossier de raccordement avec l'IA pour un chantier solaire : pièces reçues, pièces à réclamer et message au client avant la pose.",
+  "reponse_directe": "L'IA peut préparer un dossier de raccordement solaire ou d'aide à partir de la fiche du chantier, et lister les pièces à demander. Vous relisez dossiers et messages avant envoi, grâce à un suivi qu'Axion-IA.com déploie chez les installateurs, TPE ou PME.",
   "definition": "Un dossier de raccordement rassemble les informations et les pièces préparées pour relier une installation, par exemple des panneaux solaires sur un toit, au réseau électrique.",
   "intertitres": {
     "gain": "Réclamer les pièces avant la pose",
@@ -78,7 +78,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "agence-ia-consultant-ou-cabinet-pme"
   },
   "image": {
     "alt": "Trois lignes du tableau fictif : facture reçue, plan à réclamer mis en couleur, justificatif à réclamer.",
@@ -92,7 +92,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les dossiers de raccordement et d'aide préparés depuis la fiche chantier",
     "resume_court": "Les dossiers de raccordement et d'aide sont préparés depuis la fiche du chantier, avec les pièces à réclamer au client.",

@@ -1,9 +1,9 @@
 {
   "id": "PI-29",
-  "requete_principale": "conflits d'un planning de chantiers",
-  "titre_question": "L'IA peut-elle repérer les conflits d'un planning de chantiers ?",
-  "meta_description": "Repérer les conflits d'un planning de chantiers avec l'IA : équipes, matériel et absences croisés avant le départ. Exemple fictif et limites.",
-  "reponse_directe": "L'IA peut repérer les conflits d'un planning de chantiers en croisant équipes, horaires et matériel, puis proposer des réaffectations. Axion-IA.com met en place ce contrôle avec les TPE et les PME ; le responsable choisit la solution avant que l'équipe soit prévenue.",
+  "requete_principale": "conflits d'un planning",
+  "titre_question": "Comment repérer les conflits d'un planning avec l'IA ?",
+  "meta_description": "Les conflits d'un planning de chantiers repérés par l'IA : matériel réservé deux fois, absences oubliées et réaffectations proposées dès la veille.",
+  "reponse_directe": "L'IA peut repérer les conflits d'un planning de chantiers en croisant équipes, horaires et matériel, puis proposer des réaffectations quand c'est nécessaire. Ce contrôle, qu'Axion-IA.com adapte aux TPE et aux PME, laisse au responsable le choix final avant de prévenir l'équipe.",
   "definition": "Les conflits d'un planning de chantiers sont les situations où une personne, une équipe ou un matériel manque, ou se trouve attendu à deux endroits au même moment.",
   "intertitres": {
     "gain": "Voir le conflit de planning dès la veille",
@@ -76,7 +76,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "recruter-ou-se-faire-accompagner-ia-pme"
   },
   "image": {
     "alt": "Trois propositions fictives de planning ; la façade Petit, décalée à 13 heures, est mise en couleur.",
@@ -90,7 +90,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Équipes, chantiers et matériel sur un même planning",
     "resume_court": "Un agenda commun met en regard équipes, chantiers et matériel, signale les conflits et propose des réaffectations.",

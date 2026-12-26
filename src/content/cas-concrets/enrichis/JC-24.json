@@ -1,9 +1,9 @@
 {
   "id": "JC-24",
   "requete_principale": "suivre les bilans du cabinet",
-  "titre_question": "Comment suivre les bilans du cabinet comptable avec l'IA ?",
-  "meta_description": "Suivre les bilans du cabinet avec l'IA : étape, responsable et blocage de chaque dossier sur un tableau. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut vous aider à suivre les bilans du cabinet en réunissant, dossier par dossier, l'étape, le responsable et le blocage. Axion-IA.com met en place un tableau de suivi avec les cabinets comptables ; vous répartissez le travail et décidez des relances aux clients.",
+  "titre_question": "Comment suivre les bilans du cabinet avec l'IA ?",
+  "meta_description": "Suivre les bilans du cabinet avec l'IA : étape, responsable et blocage sur un tableau. Exemple : quatre dossiers, dont un relevé attendu depuis 11 jours.",
+  "reponse_directe": "Pour suivre les bilans du cabinet, l'IA réunit, dossier par dossier, l'étape atteinte, le responsable désigné et ce qui bloque le travail. Aux cabinets comptables, Axion-IA.com propose un tableau de suivi ; l'expert-comptable répartit ensuite le travail et décide des relances.",
   "definition": "Suivre les bilans du cabinet consiste à savoir, pour chaque dossier de la campagne, à quelle étape il se trouve, qui s'en occupe et ce qui le retient.",
   "intertitres": {
     "gain": "Voir les blocages pendant qu'on peut agir",
@@ -75,7 +75,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "accompagnement-ia-pme-dans-la-duree"
   },
   "image": {
     "alt": "Quatre dossiers fictifs de bilan avec leur situation ; le dossier Aubert est mis en couleur.",
@@ -90,7 +90,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "La campagne des bilans suivie dossier par dossier au cabinet",
     "resume_court": "Chaque dossier de la campagne montre son étape, son responsable et ce qui le retient, pour répartir le travail.",

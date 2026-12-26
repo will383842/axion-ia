@@ -1,9 +1,9 @@
 {
   "id": "NV-15",
   "requete_principale": "mensualiser les contrats d'un paysagiste",
-  "titre_question": "Comment mensualiser les contrats d'un paysagiste avec l'IA ?",
-  "meta_description": "Mensualiser les contrats d'un paysagiste avec l'IA : montant annuel réparti sur douze mois et travaux d'hiver à proposer. Exemple fictif.",
-  "reponse_directe": "L'IA peut aider à mensualiser les contrats d'un paysagiste avec ses entreprises clientes et à préparer à l'avance des propositions de travaux d'hiver. Axion-IA.com met en place ce travail avec les TPE et les PME ; vous choisissez les contrats et validez chaque proposition.",
+  "titre_question": "Peut-on mensualiser les contrats d'un paysagiste avec l'IA ?",
+  "meta_description": "Mensualiser les contrats d'un paysagiste avec l'IA : montant annuel réparti sur douze mois et travaux d'hiver repérés par vos équipes.",
+  "reponse_directe": "Oui, l'IA aide à mensualiser les contrats d'un paysagiste avec ses entreprises clientes et à préparer à l'avance des propositions de travaux d'hiver. Paysagistes en TPE ou PME choisissent avec Axion-IA.com les contrats qui s'y prêtent, puis valident chaque proposition.",
   "definition": "Mensualiser les contrats d'un paysagiste consiste à répartir le montant annuel de l'entretien d'espaces verts en douze factures mensuelles égales, au lieu de facturer chaque passage.",
   "intertitres": {
     "gain": "Des rentrées aussi quand les tondeuses sont rangées",
@@ -74,7 +74,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "entreprises-accompagnement-ia-tpe-pme-gestion"
   },
   "image": {
     "alt": "Tableau fictif de trois mensualités hors taxes ; la plus élevée, celle de l'Hôtel des Pins, est en couleur.",
@@ -88,7 +88,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Des contrats d'entretien au mois et des travaux d'hiver proposés",
     "resume_court": "Les contrats d'entreprises sont répartis sur douze mois et les notes de saison servent à proposer des travaux d'hiver.",

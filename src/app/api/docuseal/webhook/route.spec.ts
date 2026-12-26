@@ -21,6 +21,8 @@ const h = vi.hoisted(() => ({
   },
 }));
 
+// Le débit a ses propres tests : ici, le compteur laisse passer.
+vi.mock("@/lib/rate-limit", () => ({ checkRateLimit: async () => ({ allowed: true }) }));
 vi.mock("@/lib/prisma", () => ({ prisma: h.p }));
 vi.mock("@/lib/telegram", () => ({ sendTelegram: h.telegram }));
 vi.mock("@/lib/docuseal", () => ({

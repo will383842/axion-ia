@@ -1,9 +1,9 @@
 {
   "id": "CV-38",
-  "requete_principale": "dossier de dépannage en atelier",
-  "titre_question": "Comment ouvrir un dossier de dépannage en atelier avec l'IA ?",
-  "meta_description": "Ouvrir un dossier de dépannage en atelier avec l'IA : historique joint, numéro de série et photo demandés. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut ouvrir un dossier de dépannage en atelier dès le premier message, y joindre l'historique et demander au client les éléments manquants. Axion-IA.com met en place cette ouverture avec les TPE et les PME ; le responsable décide de la prise en charge.",
+  "requete_principale": "dossier de dépannage",
+  "titre_question": "Comment ouvrir un dossier de dépannage avec l'IA ?",
+  "meta_description": "Ouvrir un dossier de dépannage en atelier avec l'IA : machine identifiée, entretien passé retrouvé, numéro de série et photo demandés.",
+  "reponse_directe": "Pour ouvrir un dossier de dépannage dès le premier message, l'IA identifie la machine, y joint l'historique et demande au client les éléments manquants. Les ateliers des TPE et PME fixent leur liste avec Axion-IA.com et décident de chaque prise en charge.",
   "definition": "Un dossier de dépannage en atelier réunit, pour un appareil en panne, la demande du client, l'identification de la machine, son historique et les éléments encore attendus.",
   "intertitres": {
     "gain": "Commencer le dépannage avec les bonnes informations",
@@ -63,8 +63,8 @@
       "reponse": "L'IA retrouve l'historique en rapprochant le nom, l'adresse ou le numéro du client avec votre fichier. Quand deux fiches se ressemblent, elle les propose au lieu de choisir seule. Vous indiquez la bonne, puis les réparations précédentes apparaissent dans le dossier ouvert."
     },
     {
-      "question": "Que faire si le client ne répond pas à la demande ?",
-      "reponse": "Un client qui ne répond pas reste visible dans la liste des dossiers incomplets, avec les éléments attendus. Vous choisissez alors de le rappeler, d'envoyer un nouveau message ou de recevoir la machine sans ces éléments. Le technicien sait ainsi ce qu'il devra relever à l'arrivée de l'appareil."
+      "question": "Que faire sans réponse du client sur sa panne ?",
+      "reponse": "Un client qui ne répond pas à la demande sur sa panne reste visible dans la liste des dossiers incomplets, avec les éléments attendus. Vous choisissez alors de le rappeler, d'envoyer un nouveau message ou de recevoir la machine sans ces éléments. Le technicien sait ainsi ce qu'il devra relever à l'arrivée de l'appareil."
     },
     {
       "question": "Et pour une demande arrivée par téléphone ?",
@@ -75,7 +75,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "questions-prestataire-ia-avant-de-signer"
   },
   "image": {
     "alt": "Trois lignes du dossier fictif ; le numéro de série, demandé au client, est mis en couleur.",
@@ -89,7 +89,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Le dossier de panne ouvert dès le premier message du client",
     "resume_court": "Dès la demande, un dossier s'ouvre, l'historique est joint et les éléments absents sont demandés au client.",

@@ -41,6 +41,7 @@ import {
   questionnairesDuDirigeant,
 } from "@/features/questionnaire-preaudit/portee-rgpd";
 import { prisma } from "@/lib/prisma";
+import { masquerAdresseDansJetonOp1 } from "@/server/email/opposition-jeton";
 import { neutraliserChangementsEmail } from "@/features/apporteurs-reseau/changement-email-effacement";
 import { neutraliserRappelGarde } from "@/server/equipe/demandes/rappel-garde";
 import { chargeClientAvant, emettreFaitClient } from "@/server/partners-sync/producteurs/client";
@@ -396,16 +397,18 @@ function echapperRegex(s: string): string {
  * PUR — masque une adresse dans un texte (objet, HTML ou version texte d'une
  * copie), sans la casse (l'adresse est en `citext`), sous ses trois écritures
  * courantes : telle quelle, encodée dans un lien (`mailto:a%40b`), et avec
- * l'arobase en entité HTML (`&#64;`).
+ * l'arobase en entité HTML (`&#64;`). S'y ajoute l'adresse en base64url dans un ancien lien
+ * d'opposition `op1.<adresse>.<signature>`, et là seulement.
  */
 export function masquerAdresseDansTexte(texte: string, adresse: string): string {
   const a = adresse.trim();
   if (a === "") return texte;
   const formes = [...new Set([a, encodeURIComponent(a), a.replace("@", "&#64;")])];
-  return formes.reduce(
+  const sansEcritures = formes.reduce(
     (t, forme) => t.replace(new RegExp(echapperRegex(forme), "gi"), ADRESSE_MASQUEE),
     texte,
   );
+  return masquerAdresseDansJetonOp1(sansEcritures, a, ADRESSE_MASQUEE);
 }
 
 /**
@@ -1579,6 +1582,8 @@ interface LigneEmailManuelANeutraliser {
   readonly referencesEntete: string | null;
   readonly idRelais: string | null;
   readonly corpsHtml: string | null;
+  /** Texte libre : il peut nommer la personne. */
+  readonly origineAdresse: string | null;
 }
 
 const SELECTION_EMAIL_MANUEL = {
@@ -1595,6 +1600,7 @@ const SELECTION_EMAIL_MANUEL = {
   inReplyTo: true,
   referencesEntete: true,
   idRelais: true,
+  origineAdresse: true,
 } as const;
 
 /** Adresse en clair d'une ligne (null si illisible : la ligne n'est alors pas touchée). */
@@ -1620,6 +1626,8 @@ function emailManuelDejaNeutralise(
   l: LigneEmailManuelANeutraliser,
   mode: "destinataire" | "contenu",
 ): boolean {
+  // Ligne neutralisée avant que l'origine ne soit vidée aussi : à reprendre.
+  if ((l.origineAdresse ?? null) !== null) return false;
   if (mode === "contenu") return contenuDejaVide(l);
   const adresseEffacee = adresseDeLaLigne(l)?.startsWith("erased:") === true;
   // Mode « destinataire » : un contenu déjà vidé (par le mode « contenu », pour une autre personne)
@@ -1635,6 +1643,7 @@ function emailManuelDejaNeutralise(
  *     contenu est vidé (stagiaire : seulement masqué, règle formation) ;
  *   · `contenu` : lignes rattachées à la fiche mais envoyées à une autre adresse ; l'adresse et le nom
  *     du destinataire (un tiers) sont GARDÉS, seul le contenu est vidé.
+ * L'origine de l'adresse (texte libre) est vidée dans tous les cas ; `premier_contact` est gardé.
  * Un e-mail `en_file` ou `echec` passe `retenu` (il ne doit plus partir) ; un brouillon reste brouillon
  * (le CHECK `rendu_si_parti` interdit `retenu` sans rendu). Les lignes déjà neutralisées sont sautées.
  * `adressesDe` rend les adresses à masquer ; `null` = illisible, la ligne n'est pas touchée.
@@ -1657,6 +1666,7 @@ async function neutraliserLignesEmailsManuels(
       inReplyTo: brute.inReplyTo ?? null,
       referencesEntete: brute.referencesEntete ?? null,
       idRelais: brute.idRelais ?? null,
+      origineAdresse: brute.origineAdresse ?? null,
     };
     if (emailManuelDejaNeutralise(l, mode)) continue;
     const stagiaire = mode === "destinataire" && l.entiteType === "Trainee";
@@ -1679,6 +1689,7 @@ async function neutraliserLignesEmailsManuels(
         ? {
             ...destinataire,
             ...statut,
+            origineAdresse: null,
             objet: masquer(l.objet).slice(0, 500),
             corpsSource: masquer(l.corpsSource),
             corpsHtml: l.corpsHtml === null ? null : masquer(l.corpsHtml),
@@ -1696,6 +1707,7 @@ async function neutraliserLignesEmailsManuels(
         : {
             ...destinataire,
             ...statut,
+            origineAdresse: null,
             ...(mode === "destinataire" ? { destinataireNom: null } : {}),
             objet: OBJET_EMAIL_MANUEL_EFFACE,
             corpsSource: "",
@@ -2911,6 +2923,22 @@ export const EXCEPTIONS_EFFACEMENT_DOSSIER: ReadonlyArray<{
     modele: "CrmReseauDementi",
     motif:
       "démenti d'une présentation, conservé à l'effacement : la ligne ne contient aucune coordonnée, seulement la référence de la présentation, dont l'effacement remplace le nom et l'e-mail par un marqueur et vide les autres coordonnées.",
+  },
+  {
+    // M-CH1 (2026-12-26) : table créée par migration seule ; le traitement réel vient avec son écrivain.
+    modele: "ChallengePrimeVersement",
+    motif:
+      "table sans écrivain : versement d'une prime de challenge, pièce d'argent à conserver (art. L.123-22 du code de commerce).",
+  },
+  {
+    modele: "VenteOrigine",
+    motif:
+      "table sans écrivain : origine d'une vente, rattachée à une facture et conservée avec elle (art. L.123-22 du code de commerce).",
+  },
+  {
+    modele: "ChallengeHistorique",
+    motif:
+      "table sans écrivain : journal des écritures sur une prime ou une vente, preuve d'une pièce d'argent (art. L.123-22 du code de commerce).",
   },
 ];
 

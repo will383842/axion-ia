@@ -1,9 +1,9 @@
 {
   "id": "AO-59",
   "requete_principale": "formulaire de contact en panne",
-  "titre_question": "Comment repérer un formulaire de contact en panne avec l'IA ?",
-  "meta_description": "Repérer un formulaire de contact en panne avec l'IA : envoi d'essai, réception vérifiée, alerte et correction. Exemple fictif et limites.",
-  "reponse_directe": "L'IA peut aider à repérer un formulaire de contact en panne : elle envoie un essai, vérifie sa réception et alerte si rien n'arrive. Axion-IA.com met en place ces essais avec les TPE et les PME ; une personne corrige le site.",
+  "titre_question": "L'IA peut-elle repérer un formulaire de contact en panne ?",
+  "meta_description": "Un formulaire de contact en panne repéré avec l'IA : l'essai est accepté mais n'arrive jamais, et l'ancienne adresse du magasin ressort aussi.",
+  "reponse_directe": "L'IA peut aider à repérer un formulaire de contact en panne en envoyant un essai, puis en vérifiant qu'il arrive bien. Les TPE et les PME reçoivent une alerte réglée avec Axion-IA.com, puis une personne corrige elle-même la panne sur le site.",
   "definition": "Un formulaire de contact en panne est un formulaire qui s'affiche sur le site, parfois avec un message de remerciement, mais dont les demandes n'arrivent plus.",
   "intertitres": {
     "gain": "Apprendre la panne avant le client",
@@ -76,7 +76,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "risques-automatiser-ia-petite-entreprise"
   },
   "image": {
     "alt": "Trois des cinq vérifications fictives du site ; le formulaire en alerte est en couleur.",
@@ -90,7 +90,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Le formulaire de votre site essayé régulièrement, avec une alerte en cas de panne",
     "resume_court": "Un envoi d'essai est fait, son arrivée vérifiée, et la personne du site est prévenue en cas d'écart.",

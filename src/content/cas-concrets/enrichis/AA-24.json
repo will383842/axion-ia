@@ -1,9 +1,9 @@
 {
   "id": "AA-24",
   "requete_principale": "avoir fournisseur non reçu",
-  "titre_question": "Comment suivre un avoir fournisseur non reçu avec l'IA ?",
-  "meta_description": "Avoir fournisseur non reçu : suivre avec l'IA les avoirs et remises promis, avec dates, montants et rappels. Exemple sur données fictives et limites.",
-  "reponse_directe": "Pour un avoir fournisseur non reçu, l'IA peut tenir la liste des sommes promises, avec montants, dates et rappels, et préparer chaque réclamation. Axion-IA.com met en place ce suivi avec les TPE et les PME ; un responsable valide chaque envoi.",
+  "titre_question": "Peut-on réclamer un avoir fournisseur non reçu avec l'IA ?",
+  "meta_description": "Avoir fournisseur non reçu : suivre avec l'IA les sommes promises, dates et rappels. Exemple fictif : 1 055 € suivis, dont un avoir oublié.",
+  "reponse_directe": "Oui, pour réclamer un avoir fournisseur non reçu, l'IA fait la liste des sommes promises, avec dates et rappels, puis prépare chaque message. Aucune réclamation d'avoir ne part sans l'accord d'un responsable, dans le suivi qu'Axion-IA.com installe auprès des TPE et des PME.",
   "definition": "Un avoir fournisseur non reçu est une somme que le fournisseur a promis de déduire, par exemple après un retour, sans vous en envoyer le document.",
   "intertitres": {
     "gain": "Garder la trace de chaque promesse",
@@ -77,7 +77,7 @@
   "motif": "Aucun chiffre public vérifié ne porte sur les avoirs et remises non récupérés.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "accompagnement-ia-pme-dans-la-duree"
   },
   "image": {
     "alt": "Liste fictive de quatre sommes promises par des fournisseurs ; la remise de 540 € est mise en évidence.",
@@ -92,7 +92,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les avoirs et remises promis par vos fournisseurs restent suivis",
     "resume_court": "Avoirs et remises promis sont listés avec leur date et leur montant, et un rappel vous invite à réclamer.",

@@ -2,8 +2,8 @@
   "id": "MV-01",
   "requete_principale": "calculer son prix de journée",
   "titre_question": "Comment calculer son prix de journée avec l'IA ?",
-  "meta_description": "Comment calculer son prix de journée avec l'IA : charges, revenu visé et jours vendus, hors taxes. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut aider un indépendant à calculer son prix de journée, à partir de ses charges, du revenu visé et des jours réellement facturés. Axion-IA.com met en place ce calcul avec les personnes qui créent leur entreprise ; vous fixez le tarif.",
+  "meta_description": "Calculer son prix de journée avec l'IA. Exemple : à 150 jours facturés, une électricienne doit viser 400 € HT par jour et non 280 € HT.",
+  "reponse_directe": "L'IA peut aider un indépendant à calculer son prix de journée à partir de ses charges, du revenu visé et des jours réellement facturés. Au moment de créer son entreprise, on prépare le calcul avec Axion-IA.com et on fixe soi-même le tarif.",
   "definition": "Calculer son prix de journée consiste à diviser ce que l'activité doit couvrir sur une année, charges et revenu compris, par le nombre de jours réellement facturés.",
   "intertitres": {
     "gain": "Un tarif tiré de vos propres chiffres",
@@ -74,7 +74,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "entreprises-accompagnement-ia-tpe-pme-gestion"
   },
   "image": {
     "alt": "Trois rythmes de vente fictifs ; la journée à 400 € HT pour 150 jours est mise en couleur.",
@@ -88,7 +88,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Un prix de journée calculé à partir de vos propres chiffres",
     "resume_court": "Vos charges, votre revenu visé et vos jours facturés donnent un prix de journée à comparer avec celui que vous comptiez demander.",

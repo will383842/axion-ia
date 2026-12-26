@@ -1,9 +1,9 @@
 {
   "id": "OC-36",
   "requete_principale": "traduire ses brochures commerciales",
-  "titre_question": "Comment traduire ses brochures commerciales avec l'IA ?",
-  "meta_description": "Traduire ses brochures commerciales avec l'IA : vocabulaire du métier, termes à confirmer et relecture. Exemple sur données fictives et limites.",
-  "reponse_directe": "Pour traduire ses brochures commerciales, une entreprise peut demander à l'IA un premier texte qui suit son lexique et signale les termes absents. Axion-IA.com met en place ce lexique avec les TPE et les PME ; vous faites relire, puis décidez de la diffusion.",
+  "titre_question": "Peut-on traduire ses brochures commerciales avec l'IA ?",
+  "meta_description": "Traduire ses brochures commerciales avec l'IA : le lexique maison appliqué, les termes incertains marqués et une relecture humaine.",
+  "reponse_directe": "Une entreprise peut traduire ses brochures commerciales avec l'IA, qui propose un premier texte fidèle à son lexique et signale les termes qui manquent. Axion-IA.com bâtit ce lexique avec les TPE et les PME, qui font relire le texte avant toute diffusion.",
   "definition": "Traduire ses brochures commerciales, c'est rendre ses présentations de produits lisibles dans la langue du client, avec les mots du métier et le ton de l'entreprise.",
   "intertitres": {
     "gain": "Présenter vos produits dans leur langue",
@@ -100,10 +100,10 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "former-equipes-ia-ou-faire-automatiser"
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "a_verifier_droit": null
 }

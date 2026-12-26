@@ -1,9 +1,9 @@
 {
   "id": "PI-31",
   "requete_principale": "heures passées par projet",
-  "titre_question": "Comment comparer les heures passées par projet avec l'IA ?",
-  "meta_description": "Comparer les heures passées par projet aux heures vendues avec l'IA, pour préparer les prochains prix. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut réunir les heures passées par projet, saisies et relues par chaque collaborateur, et les comparer aux heures vendues. Axion-IA.com met en place cette saisie avec les agences et cabinets ; la direction s'en sert pour préparer ses prochains prix.",
+  "titre_question": "Peut-on comparer les heures passées par projet avec l'IA ?",
+  "meta_description": "Comparer les heures passées par projet aux heures vendues avec l'IA, pour repérer les forfaits sous-estimés et préparer les prochaines offres.",
+  "reponse_directe": "L'IA peut aider à comparer les heures passées par projet, saisies et relues par chaque collaborateur, avec les heures vendues au client. Les agences et cabinets en TPE ou PME préparent cette saisie avec Axion-IA.com pour fixer leurs prochains prix.",
   "definition": "Les heures passées par projet sont le temps que l'équipe a noté sur une mission, comparé aux heures prévues dans l'offre vendue au client.",
   "intertitres": {
     "gain": "Chiffrer la prochaine offre sur du vécu",
@@ -76,7 +76,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "entreprises-accompagnement-ia-tpe-pme-gestion"
   },
   "image": {
     "alt": "Comparaison fictive d'heures vendues et passées sur quatre projets ; le site vitrine est mis en couleur.",
@@ -91,7 +91,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Le temps de chaque projet comparé aux heures vendues",
     "resume_court": "Chaque collaborateur saisit et relit ses heures ; chaque projet montre l'écart avec les heures vendues, pour préparer les prochains prix.",

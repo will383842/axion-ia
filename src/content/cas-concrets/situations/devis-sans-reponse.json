@@ -3,9 +3,9 @@
   "requete_principale": "devis sans réponse",
   "titre_question": "Devis sans réponse : que faire ?",
   "meta_description": "Devis sans réponse : listez vos offres ouvertes, rappelez d'abord les plus urgentes, demandez la raison des refus et notez la prochaine date.",
-  "reponse_directe": "Face à un devis sans réponse, commencez par lister vos offres encore ouvertes, avec leur montant et leur date de fin, puis rappelez d'abord les plus urgentes. Axion-IA.com aide les TPE et les PME à organiser ces relances avec l'IA ; vous décidez de chaque envoi.",
+  "reponse_directe": "Face à un devis sans réponse, commencez par lister vos offres encore ouvertes, avec leur montant et leur date de fin, puis rappelez d'abord les plus urgentes. Prévoyez pour chacune une prochaine action et la personne qui la reprend.",
   "definition": "Un devis sans réponse est une offre de prix envoyée à un client qui ne l'a encore ni acceptée ni refusée, et dont vous attendez un retour.",
-  "intro": "Vous avez visité, écouté, chiffré, puis envoyé votre offre. Depuis, rien. Vous hésitez à rappeler par peur de déranger, et les jours passent jusqu'à ce que le sujet sorte de votre tête.\n\nLe silence ne veut pas toujours dire non. Le client compare peut-être, attend l'avis d'un proche ou d'un associé, ou n'a jamais vu votre message. La première étape est de savoir quelles offres restent ouvertes et qui doit les reprendre.",
+  "intro": "Vous avez visité, écouté, chiffré, puis envoyé votre offre. Depuis, rien. Vous hésitez à rappeler par peur de déranger, et les jours passent jusqu'à ce que le sujet sorte de votre tête.\n\nLe silence ne veut pas toujours dire non. Le client compare peut-être, attend l'avis d'un proche ou d'un associé, ou n'a jamais vu votre message. La première étape est de savoir quelles offres restent ouvertes et qui doit les reprendre.\n\nL'équipe d'Axion-IA.com montre aux TPE et aux PME comment organiser leurs relances avec l'IA ; chaque envoi reste votre décision.",
   "signaux": [
     "Vous ne savez pas dire combien de vos offres attendent encore un retour.",
     "Vous relancez un client seulement quand vous y repensez, souvent le soir.",
@@ -37,7 +37,7 @@
       ]
     },
     {
-      "intertitre": "Relancer dans un ordre choisi",
+      "intertitre": "Dans quel ordre relancer vos devis ?",
       "texte": "Rappelez en premier les offres qui arrivent à leur date de fin, puis les plus gros montants. Préparez une phrase simple : où en êtes-vous, qu'est-ce qui vous manque pour décider ?\n\nAprès chaque échange, notez la réponse et la prochaine date. Un refus clair vaut mieux qu'une attente sans fin : vous pouvez classer l'offre.\n\nGardez un ton simple et cordial. Le but est d'aider le client à répondre, même pour vous dire qu'il renonce ou qu'il reporte son projet.",
       "cas": [
         {
@@ -131,7 +131,7 @@
     }
   ],
   "image": {
-    "alt": "Tableau fictif de trois offres ouvertes avec les jours restants ; le devis D, trois jours, vient en premier.",
+    "alt": "Extrait d'un tableau fictif : trois offres ouvertes avec les jours restants ; le devis D, trois jours, vient en premier.",
     "legende": "Exemple type : rappeler d'abord les offres dont la fin approche.",
     "lignes": [
       ["Devis D", "3 jours"],

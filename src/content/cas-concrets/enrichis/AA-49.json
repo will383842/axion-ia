@@ -2,8 +2,8 @@
   "id": "AA-49",
   "requete_principale": "livraison abîmée",
   "titre_question": "Comment réclamer après une livraison abîmée avec l'IA ?",
-  "meta_description": "Réclamer pour une livraison abîmée avec l'IA : commande, bon de livraison et photos réunis dans un courrier. Exemple fictif et limites.",
-  "reponse_directe": "L'IA peut vous aider à réclamer pour une livraison abîmée en réunissant commande, bon de livraison et photos dans un courrier chiffré. Axion-IA.com met en place ce dossier avec les TPE et les PME ; vous relisez, ajustez la demande et l'envoyez vous-même.",
+  "meta_description": "Réclamer pour une livraison abîmée avec l'IA : pièces et photos dans un courrier. Exemple fictif : un avoir de 135 € HT pour trois chaises fendues.",
+  "reponse_directe": "Après une livraison abîmée, vous pouvez réclamer un avoir ou un remplacement, avec un courrier chiffré où l'IA réunit commande, bon de livraison et photos. Ajuster la demande et l'envoyer reste votre geste, sur le dossier qu'Axion-IA.com structure pour TPE et PME.",
   "definition": "Réclamer pour une livraison abîmée, c'est signaler au fournisseur les articles endommagés, preuves à l'appui, et lui demander un avoir, un remplacement ou une autre solution.",
   "intertitres": {
     "gain": "Écrire au fournisseur avec les preuves",
@@ -75,7 +75,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "former-equipes-ia-ou-faire-automatiser"
   },
   "image": {
     "alt": "Trois lignes du tableau fictif : livraison, chaises fendues et demande de 135 € HT, mise en couleur.",
@@ -89,7 +89,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Un courrier de réclamation préparé avec ses pièces",
     "resume_court": "Commande, bon de livraison, photos et échanges sont réunis en un courrier chiffré que vous relisez avant de l'envoyer.",

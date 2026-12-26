@@ -1,9 +1,9 @@
 {
   "id": "SP-20",
   "requete_principale": "écart de stock par rayon",
-  "titre_question": "Comment suivre l'écart de stock par rayon avec l'IA ?",
-  "meta_description": "Suivre l'écart de stock par rayon avec l'IA : entrées, ventes, retours et casses rapprochés chaque semaine. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut suivre l'écart de stock par rayon en rapprochant chaque semaine les entrées, les ventes, les retours, les casses et vos comptages. Axion-IA.com met en place ce rapprochement avec les TPE et les PME ; le directeur du magasin enquête et décide.",
+  "titre_question": "Pourquoi suivre l'écart de stock par rayon avec l'IA ?",
+  "meta_description": "Suivre l'écart de stock par rayon avec l'IA : entrées, ventes, retours et casses rapprochés chaque semaine, jusqu'aux six pots manquants en peinture.",
+  "reponse_directe": "Suivre l'écart de stock par rayon avec l'IA aide à chercher un manque dès la semaine où il apparaît, sans attendre l'inventaire annuel. Entrées, ventes, casses et comptages sont rapprochés par un outil qu'Axion-IA.com adapte aux commerces, TPE comme PME.",
   "definition": "Un écart de stock par rayon est la différence entre les quantités que le magasin devrait avoir, d'après ses mouvements enregistrés, et celles réellement comptées.",
   "intertitres": {
     "gain": "Chercher la cause pendant la même semaine",
@@ -71,11 +71,20 @@
       "reponse": "Oui, les écarts peuvent être suivis à partir d'exports de la caisse, si elle permet de sortir les ventes par article. Les réceptions et les casses peuvent venir d'un fichier simple. Si les ventes ne sont connues que par rayon entier, le rapprochement reste trop grossier pour localiser un manque."
     }
   ],
-  "chiffre_public": null,
-  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "chiffre_public": {
+    "phrase": "Selon le Baromètre France Num 2026, seules 22 TPE et PME sur 100 ont une solution d'achat, d'approvisionnement ou de gestion des stocks.",
+    "valeur": "22%",
+    "periode": "2026",
+    "source": "France Num (DGE)",
+    "titre": "Baromètre France Num — Résultats de l'enquête 2026",
+    "url": "https://www.francenum.gouv.fr/files/2026-09/Barom%C3%A8tre%20France%20Num%202026%20-%20Rapport%20final.pdf",
+    "publie_le": "2026-10-02",
+    "consulte_le": "2026-12-26",
+    "extrait": "Solution d'achat, d'approvisionnement et/ou de gestion des stocks 16% 18% 28% 33% 41% 42% 22%"
+  },
   "liens": {
     "situation": null,
-    "article": null
+    "article": "entreprises-accompagnement-ia-tpe-pme-gestion"
   },
   "image": {
     "alt": "Écarts fictifs de trois produits en magasin ; les pots de peinture sont mis en couleur.",
@@ -89,7 +98,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les écarts de stock de chaque rayon suivi, semaine après semaine",
     "resume_court": "Chaque semaine, les mouvements de stock sont rapprochés des comptages, et les produits dont l'écart atteint votre repère sont signalés avec les opérations proches.",

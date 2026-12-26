@@ -1,9 +1,9 @@
 {
   "id": "ME-45",
   "requete_principale": "pannes répétées en atelier",
-  "titre_question": "Comment repérer les pannes répétées en atelier avec l'IA ?",
-  "meta_description": "Repérer les pannes répétées en atelier avec l'IA : arrêts notés en quelques mots, entretiens rappelés. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut aider à repérer les pannes répétées en atelier en regroupant les arrêts notés par machine et en rappelant les entretiens prévus. Axion-IA.com met en place ce suivi avec les TPE et les PME ; le responsable de maintenance fixe les priorités.",
+  "titre_question": "Peut-on repérer les pannes répétées en atelier avec l'IA ?",
+  "meta_description": "Repérer les pannes répétées en atelier avec l'IA : trois bourrages sur la même presse, un entretien en retard de six jours.",
+  "reponse_directe": "L'IA peut aider à repérer les pannes répétées en atelier en regroupant les arrêts notés par machine et en rappelant les entretiens prévus. Le responsable de maintenance d'une TPE ou PME fixe les priorités, avec la saisie réglée par Axion-IA.com.",
   "definition": "Les pannes répétées en atelier sont des arrêts de même nature qui reviennent sur une même machine, et qu'un suivi daté permet de rapprocher.",
   "intertitres": {
     "gain": "Voir ce qui revient sur la même machine",
@@ -75,7 +75,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "accompagnement-ia-pme-dans-la-duree"
   },
   "image": {
     "alt": "Trois lignes du suivi fictif : trois bourrages, mis en couleur, entretien de presse en retard, entretien de scie à venir.",
@@ -89,7 +89,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les arrêts de machine notés et les entretiens rappelés",
     "resume_court": "Les arrêts sont notés en quelques mots, les entretiens rappelés et les pannes qui reviennent mises en évidence.",

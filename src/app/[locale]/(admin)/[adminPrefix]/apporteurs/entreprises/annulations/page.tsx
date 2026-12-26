@@ -25,7 +25,7 @@ interface PageProps {
 
 export default async function AnnulationsRendezVousPage({ params }: PageProps) {
   const { adminPrefix } = await params;
-  const acces = await gardePage("consultation", `/fr/${adminPrefix}/login`);
+  const acces = await gardePage("apporteurs_consultation", `/fr/${adminPrefix}/login`);
   if (!acces.autorise) return <AccesRefuse motif={acces.motif} retourHref={`/fr/${adminPrefix}`} />;
   const administrateur = acces.role === "super_admin" || acces.role === "admin";
   const { aQualifier, enAttenteDeReport } = await lireAnnulationsConsole(new Date());

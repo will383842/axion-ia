@@ -1,9 +1,9 @@
 {
   "id": "MV-08",
-  "requete_principale": "réunir deux fichiers clients",
-  "titre_question": "Comment réunir deux fichiers clients après un rachat avec l'IA ?",
-  "meta_description": "Réunir deux fichiers clients avec l'IA après un rachat : fiches en deux exemplaires, tarifs comparés. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut aider à réunir deux fichiers clients après un rachat : elle repère les clients présents deux fois, compare les tarifs et liste les contrats. Axion-IA.com met en place ce rapprochement avec les PME ; vos équipes vérifient les fiches et la direction décide.",
+  "requete_principale": "fichiers clients après un rachat",
+  "titre_question": "L'IA peut-elle réunir les fichiers clients après un rachat ?",
+  "meta_description": "Réunir les fichiers clients après un rachat avec l'IA. Exemple : un même garage facturé 62 € et 55 € l'heure, deux sociétés Faure laissées séparées.",
+  "reponse_directe": "Oui, l'IA peut aider à réunir les fichiers clients après un rachat : elle repère clients en commun et écarts de tarif, et la direction décide. Les équipes des deux PME vérifient chaque fiche, dans le rapprochement qu'Axion-IA.com conduit avec elles.",
   "definition": "Réunir deux fichiers clients, c'est rassembler les fiches de deux entreprises en une seule base, en repérant les clients présents des deux côtés et les informations qui se contredisent.",
   "intertitres": {
     "gain": "Savoir qui facturer, et à quel prix",
@@ -74,7 +74,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "risques-automatiser-ia-petite-entreprise"
   },
   "image": {
     "alt": "Trois clients fictifs comparés ; l'écart de tarif chez Lemoine est mis en couleur.",
@@ -88,7 +88,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les fichiers clients de deux entreprises rapprochés après un rachat",
     "resume_court": "Fiches, tarifs et contrats des deux entreprises sont comparés, et les cas douteux sont soumis à vos équipes.",

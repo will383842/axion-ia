@@ -1,9 +1,9 @@
 {
   "id": "AA-36",
-  "requete_principale": "écritures du mois à compléter",
-  "titre_question": "L'IA peut-elle repérer les écritures du mois à compléter ?",
-  "meta_description": "Repérer les écritures du mois à compléter avec l'IA : champs vides et dates hors période listés. Exemple sur données fictives et ses limites.",
-  "reponse_directe": "L'IA peut repérer les écritures du mois à compléter : une pièce absente, un libellé vide ou une date hors période. Axion-IA.com met en place ce repérage avec les TPE et les PME ; vous réunissez les pièces, et votre comptable corrige.",
+  "requete_principale": "écritures à compléter",
+  "titre_question": "Comment repérer les écritures à compléter avec l'IA ?",
+  "meta_description": "Écritures à compléter en fin de mois : l'IA liste pièces absentes, libellés vides et dates hors période. Exemple fictif : trois lignes sur quatre à revoir.",
+  "reponse_directe": "Pour repérer les écritures à compléter chaque mois, l'IA relève les pièces absentes, les libellés vides et les dates hors période. Vous réunissez les pièces et votre comptable corrige : Axion-IA.com organise un tel partage des tâches pour les TPE et les PME.",
   "definition": "Les écritures du mois à compléter sont les lignes auxquelles il manque une pièce ou une information, et qu'il faut reprendre avant de transmettre le dossier.",
   "intertitres": {
     "gain": "Le dossier complété avant de le transmettre",
@@ -74,7 +74,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "risques-automatiser-ia-petite-entreprise"
   },
   "image": {
     "alt": "Trois des quatre écritures fictives ; la pièce absente de la deuxième est mise en couleur.",
@@ -88,7 +88,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les pièces absentes du dossier comptable repérées plus tôt",
     "resume_court": "Pièces absentes, libellés vides et dates hors période réunis dans une liste à reprendre avec votre comptable.",

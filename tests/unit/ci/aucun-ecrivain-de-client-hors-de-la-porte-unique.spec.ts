@@ -40,6 +40,8 @@ const DOSSIERS = ["src", "scripts", "prisma"] as const;
 /** Exceptions nominatives : données de démonstration et de test, jamais le produit. */
 const EXCEPTIONS: Readonly<Record<string, string>> = {
   "prisma/seeds/qualiopi/demo.ts": "jeu de démonstration local (upsert idempotent)",
+  "prisma/seeds/challenges-bac-a-sable.ts":
+    "bac à sable des challenges : fiches fictives, refusé hors base d'essai",
   "prisma/seeds/scenarios-console/index.ts": "scénarios de recette de la console",
   "prisma/seeds/volumetrie/fixture-volumetrique.ts": "fixture de volumétrie, jamais en production",
   "scripts/partners/fixtures.ts": "fixtures générées pour le contrat Axion Partners",

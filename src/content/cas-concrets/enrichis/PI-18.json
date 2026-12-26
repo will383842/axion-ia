@@ -1,9 +1,9 @@
 {
   "id": "PI-18",
   "requete_principale": "comparer deux saisons de ventes",
-  "titre_question": "Comment comparer deux saisons de ventes avec l'IA ?",
-  "meta_description": "Comment comparer deux saisons de ventes avec l'IA : mêmes définitions, retours et jours d'ouverture. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut aider à comparer deux saisons de ventes en remettant les anciens fichiers au format actuel et en signalant les écarts de définition. Axion-IA.com met en place cette reprise avec les TPE et les PME ; la direction valide chaque définition.",
+  "titre_question": "Peut-on comparer deux saisons de ventes avec l'IA ?",
+  "meta_description": "Comparer deux saisons de ventes avec l'IA demande les mêmes définitions : retours déduits, jours d'ouverture comptés et colonnes anciennes rapprochées.",
+  "reponse_directe": "L'IA peut aider à comparer deux saisons de ventes en remettant les anciens fichiers au format actuel et en signalant les écarts de définition. Les TPE et les PME préparent cette reprise avec Axion-IA.com, et leur direction valide chaque définition retenue.",
   "definition": "Comparer deux saisons de ventes consiste à mettre face à face deux périodes équivalentes, avec des indicateurs définis de la même façon et les différences de conditions signalées.",
   "intertitres": {
     "gain": "Juger une saison sur la même règle",
@@ -72,11 +72,20 @@
       "reponse": "La comparaison de deux saisons de ventes donne une base pour la prochaine commande, mais elle ne suffit pas seule. Ajoutez le stock restant, les nouveautés, les délais de vos fournisseurs et ce que vous observez en boutique. La quantité finale reste votre choix, surtout pour les articles sans historique."
     }
   ],
-  "chiffre_public": null,
-  "motif": "Aucun chiffre public retenu : un chiffre du secteur n'expliquerait pas les écarts entre deux fichiers d'une entreprise.",
+  "chiffre_public": {
+    "phrase": "Selon le Baromètre France Num 2026, 53 TPE et PME sur 100 exploitent leurs données clients et ventes pour piloter leur activité.",
+    "valeur": "53%",
+    "periode": "2026",
+    "source": "France Num (DGE)",
+    "titre": "Baromètre France Num — Résultats de l'enquête 2026",
+    "url": "https://www.francenum.gouv.fr/files/2026-09/Barom%C3%A8tre%20France%20Num%202026%20-%20Rapport%20final.pdf",
+    "publie_le": "2026-10-02",
+    "consulte_le": "2026-12-26",
+    "extrait": "Les données issues de la comptabilité/finances (65%, +1 point) et celles provenant des clients/ventes (53%, stable) figurent parmi les données plus exploitées pour le pilotage stratégique et opérationnel de l'entreprise."
+  },
   "liens": {
     "situation": null,
-    "article": null
+    "article": "entreprises-accompagnement-ia-tpe-pme-gestion"
   },
   "image": {
     "alt": "Ventes fictives par jour : 2025 à 1 600 €, puis 2026, en couleur, à 1 900 €.",
@@ -89,7 +98,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Comparez vos saisons avec les mêmes définitions",
     "resume_court": "Les chiffres passés sont repris et définis comme ceux d'aujourd'hui pour comparer mois et saisons.",

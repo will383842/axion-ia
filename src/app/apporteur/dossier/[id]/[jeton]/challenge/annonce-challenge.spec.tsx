@@ -25,7 +25,7 @@ vi.mock("@/features/apporteurs-reseau/challenge-donnees", () => ({
 }));
 
 import { lireAnnonceChallenge } from "@/features/apporteurs-reseau/challenge-donnees";
-import { phrasesDeLEncart } from "@/features/apporteurs-reseau/challenge-regles";
+import { phrasesDeLEncart } from "@/features/apporteurs-reseau/challenge-encart";
 
 import { AnnonceChallenge, lireAnnoncePourEspace } from "./EncartChallenge";
 

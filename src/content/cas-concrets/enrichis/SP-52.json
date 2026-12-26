@@ -2,8 +2,8 @@
   "id": "SP-52",
   "requete_principale": "suivre les versions d'un visuel",
   "titre_question": "Comment suivre les versions d'un visuel avec l'IA ?",
-  "meta_description": "Suivre les versions d'un visuel avec l'IA : envois, remarques et accord du client sur chaque contenu. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA aide à suivre les versions d'un visuel en reliant chaque fichier aux remarques reçues et à la réponse du client. Axion-IA.com met en place ce suivi avec les agences, TPE et PME ; le chef de projet décide des envois et de la production.",
+  "meta_description": "Suivre les versions d'un visuel avec l'IA : envois, remarques et accord du client sur chaque contenu, pour savoir quel fichier part chez l'imprimeur.",
+  "reponse_directe": "L'IA aide à suivre les versions d'un visuel en reliant chaque fichier aux remarques reçues et à la réponse du client. Dans les agences en TPE ou PME équipées par Axion-IA.com, le chef de projet décide des envois et du lancement en production.",
   "definition": "Suivre les versions d'un visuel consiste à numéroter chaque état du fichier et à noter, pour chacun, l'envoi au client, ses remarques et sa réponse.",
   "intertitres": {
     "gain": "Produire le bon fichier, pas l'avant-dernier",
@@ -77,7 +77,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "agence-ia-consultant-ou-cabinet-pme"
   },
   "image": {
     "alt": "Trois contenus fictifs sur quatre ; l'affiche, à produire, est mise en couleur.",
@@ -91,7 +91,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Chaque version d'un contenu suivie jusqu'à la réponse du client",
     "resume_court": "Chaque version est numérotée avec ses remarques et la réponse du client, pour voir laquelle envoyer en production.",

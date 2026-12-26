@@ -1,9 +1,9 @@
 {
   "id": "OR-24",
   "requete_principale": "réclamer les pièces de subvention",
-  "titre_question": "Comment réclamer les pièces de subvention avec l'IA ?",
-  "meta_description": "Réclamer les pièces de subvention avec l'IA : liste fixée par la mairie, pièces reçues et relances préparées. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut vous aider à réclamer les pièces de subvention manquantes, à partir de la liste fixée par la mairie, et à préparer chaque relance. Axion-IA.com met en place ce pointage ; les agents envoient les messages et analysent les dossiers, les élus décident.",
+  "titre_question": "Peut-on réclamer les pièces de subvention avec l'IA ?",
+  "meta_description": "Réclamer les pièces de subvention avec l'IA : documents reçus pointés par association et relances avant la fin du dépôt.",
+  "reponse_directe": "L'IA aide à réclamer les pièces de subvention manquantes d'après la liste fixée par la mairie, en pointant chaque dossier et en préparant les relances. Les communes règlent ce pointage avec Axion-IA.com ; les agents envoient les messages et les élus décident.",
   "definition": "Réclamer les pièces de subvention, c'est comparer chaque dossier à la liste demandée par la mairie, puis demander précisément à l'association les documents qui manquent.",
   "intertitres": {
     "gain": "Savoir quel document réclamer, et à qui",
@@ -76,7 +76,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "accompagnement-ia-pme-dans-la-duree"
   },
   "image": {
     "alt": "Pointage fictif des pièces de quatre associations ; la ligne de la chorale est mise en couleur.",
@@ -91,7 +91,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les dossiers de subvention pointés, avec les pièces à réclamer",
     "resume_court": "Chaque dossier d'association est comparé à la liste de la mairie : les documents reçus sont pointés et les relances préparées.",

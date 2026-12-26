@@ -3,9 +3,9 @@
   "requete_principale": "exigences d'un gros client",
   "titre_question": "Exigences d'un gros client : que faire ?",
   "meta_description": "Exigences d'un gros client : listez chaque demande, réunissez vos preuves à jour, préparez l'audit et dites clairement ce qui reste à mettre en place.",
-  "reponse_directe": "Face aux exigences d'un gros client, commencez par lister chaque demande, puis notez si la réponse est prête, à revoir ou à écrire. Axion-IA.com aide les TPE et les PME à ranger réponses et preuves avec l'IA ; vous validez tout ce qui part.",
+  "reponse_directe": "Face aux exigences d'un gros client, commencez par lister chaque demande, puis notez si la réponse est prête, à revoir ou à écrire. Retrouvez ensuite les réponses déjà rédigées et les preuves disponibles, puis repérez franchement ce qui manque.",
   "definition": "Une exigence client est une preuve, une réponse ou une règle qu'un acheteur demande à son fournisseur pour commencer ou continuer à travailler avec lui.",
-  "intro": "Un message arrive avec un fichier joint : des dizaines de questions sur la qualité, la sécurité et l'environnement, des attestations à fournir, parfois une visite annoncée. Vous voulez ce contrat, et votre équipe a déjà ses journées pleines.\n\nUne partie des réponses existe sans doute chez vous : dans un ancien questionnaire, un classeur ou la tête d'un collègue. Le premier travail consiste à les retrouver, puis à repérer franchement ce qui manque.",
+  "intro": "Un message arrive avec un fichier joint : des dizaines de questions sur la qualité, la sécurité et l'environnement, des attestations à fournir, parfois une visite annoncée. Vous voulez ce contrat, et votre équipe a déjà ses journées pleines.\n\nUne partie des réponses existe sans doute chez vous : dans un ancien questionnaire, un classeur ou la tête d'un collègue. Le premier travail consiste à les retrouver, puis à repérer franchement ce qui manque.\n\nAxion-IA.com accompagne les TPE et les PME qui veulent ranger réponses et preuves avec l'IA, et rien ne part sans votre validation.",
   "signaux": [
     "Vous recopiez d'anciennes réponses sans savoir si elles sont encore vraies.",
     "Vous cherchez une attestation la veille de l'envoi et trouvez une version périmée.",
@@ -15,13 +15,18 @@
   ],
   "parties": [
     {
-      "intertitre": "Répondre sans repartir d'une page blanche",
+      "intertitre": "Comment répondre sans repartir d'une page blanche ?",
       "texte": "Lisez le questionnaire en entier avant d'écrire. Séparez les questions déjà traitées ailleurs de celles qui sont nouvelles. Pour chacune, désignez la personne qui sait et peut confirmer.\n\nUne réponse ancienne doit être relue avant de repartir. Ne déclarez que ce qui est réellement en place. Quand une règle manque, dites-le, avec ce que vous comptez faire.\n\nConservez ensuite la version envoyée, avec sa date et le nom du client. Au questionnaire suivant, vous saurez ce qui a déjà été déclaré et ce qui a changé depuis.",
       "cas": [
         {
           "id": "AO-10",
           "slug": "questionnaires-clients-remplis-une-fois",
           "phrase": "Vous pré-remplissez chaque nouveau questionnaire avec des réponses que vous avez validées, et les questions jamais vues ressortent à part pour être traitées."
+        },
+        {
+          "id": "IS-33",
+          "slug": "preuves-de-securite-avant-de-signer",
+          "phrase": "Vous relisez des projets de réponses au questionnaire de sécurité d'un client, appuyés sur vos preuves datées, avec les manques signalés."
         }
       ]
     },
@@ -38,6 +43,11 @@
           "id": "AO-04",
           "slug": "pieces-administratives-toujours-a-jour",
           "phrase": "Vous rangez vos pièces administratives au même endroit, avec leur date de validité et un rappel avant chaque échéance à préparer."
+        },
+        {
+          "id": "PI-50",
+          "slug": "donnees-carbone-pretes-pour-vos-clients",
+          "phrase": "Quand un client demande vos consommations, vous relisez un relevé mensuel tiré des factures avant de répondre à son questionnaire."
         }
       ]
     },
@@ -65,6 +75,16 @@
           "id": "AO-28",
           "slug": "equipe-formee-ia-preuve-client",
           "phrase": "Vous présentez au client une page claire sur les outils utilisés, les règles à suivre et les personnes formées dans votre équipe."
+        },
+        {
+          "id": "AO-22",
+          "slug": "registre-donnees-personnelles-a-jour",
+          "phrase": "Quand un client demande ce que vous gardez comme informations, vous partez d'un tableau interne tenu à jour et relisez la réponse préparée."
+        },
+        {
+          "id": "IS-20",
+          "slug": "utiliser-ia-sans-livrer-dossiers-clients",
+          "phrase": "Le nom, l'adresse et le compte bancaire de votre client sont masqués dans la demande de devis, que vous relisez avant de la confier à l'IA."
         }
       ]
     },
@@ -95,7 +115,7 @@
     },
     "lecture": "L'entreprise sait où porter son effort : 30 réponses à vérifier et 25 à écrire. Les 65 réponses prêtes restent à relire avant l'envoi. L'environnement, avec 12 réponses à écrire, est à ouvrir en premier."
   },
-  "premier_pas": "Lundi, prenez le dernier questionnaire ou cahier des charges reçu. Recopiez chaque demande sur une ligne. Ajoutez trois colonnes : où se trouve la preuve, qui la connaît et jusqu'à quelle date elle vaut.\n\nEntourez les lignes sans preuve. Appelez ensuite votre contact chez le client pour confirmer la date attendue et les points qu'il regarde en priorité. Notez sa réponse.\n\nAvant la fin de la semaine, confiez chaque ligne entourée à une personne, avec une date. Prévenez le client des points qui ne seront pas prêts, plutôt que de les découvrir avec lui.",
+  "premier_pas": "Avant la prochaine demande d'un acheteur, prenez le dernier questionnaire ou cahier des charges reçu. Recopiez chaque demande sur une ligne. Ajoutez trois colonnes : où se trouve la preuve, qui la connaît et jusqu'à quelle date elle vaut.\n\nEntourez les lignes sans preuve. Appelez ensuite votre contact chez le client pour confirmer la date attendue et les points qu'il regarde en priorité. Notez sa réponse.\n\nAvant la fin de la semaine, confiez chaque ligne entourée à une personne, avec une date. Prévenez le client des points qui ne seront pas prêts, plutôt que de les découvrir avec lui.",
   "limites": [
     "L'IA ne crée pas une preuve qui n'existe pas : une règle jamais appliquée reste à mettre en place avant de la déclarer.",
     "L'IA ne décide pas si vous devez accepter une demande du client ; ce choix vous revient, avec votre avocat pour les engagements écrits.",

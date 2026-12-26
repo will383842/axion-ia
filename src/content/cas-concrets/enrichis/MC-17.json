@@ -1,9 +1,9 @@
 {
   "id": "MC-17",
   "requete_principale": "dernière version des plans",
-  "titre_question": "Comment diffuser la dernière version des plans avec l'IA ?",
-  "meta_description": "Diffuser la dernière version des plans avec l'IA : classement, réceptions suivies et relances préparées. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut aider à diffuser la dernière version des plans en classant chaque dépôt, en listant les réceptions confirmées et en préparant les messages manquants. Axion-IA.com met en place ce suivi avec les agences et bureaux d'études ; l'architecte valide chaque envoi.",
+  "titre_question": "Comment suivre la dernière version des plans avec l'IA ?",
+  "meta_description": "La dernière version des plans suivie avec l'IA : classement, réceptions et relances. Exemple : trois entreprises du chantier, deux réceptions ouvertes.",
+  "reponse_directe": "L'IA montre qui a confirmé la dernière version des plans, classe chaque nouveau dépôt et prépare les messages destinés aux entreprises restées sans réponse. L'architecte valide chaque envoi, dans un suivi qu'Axion-IA.com met en place avec les agences et bureaux d'études.",
   "definition": "La dernière version des plans est le document le plus récent retenu par l'agence, qui remplace les précédents et sert de référence aux entreprises du chantier.",
   "intertitres": {
     "gain": "Voir qui travaille sur l'ancien plan",
@@ -74,7 +74,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "accompagnement-ia-pme-dans-la-duree"
   },
   "image": {
     "alt": "Suivi fictif de réception d'un plan par trois entreprises ; Teil, à envoyer, est mise en couleur.",
@@ -88,7 +88,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "La dernière version de chaque plan suivie jusqu'à sa réception",
     "resume_court": "Les versions sont classées par projet, les réceptions confirmées sont listées et les envois manquants sont préparés.",

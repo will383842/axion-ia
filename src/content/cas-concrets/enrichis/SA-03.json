@@ -2,8 +2,8 @@
   "id": "SA-03",
   "requete_principale": "partager les salles de consultation",
   "titre_question": "Comment partager les salles de consultation avec l'IA ?",
-  "meta_description": "Partager les salles de consultation avec l'IA : demandes réunies, chevauchements signalés, salles libres visibles. Exemple fictif et limites.",
-  "reponse_directe": "L'IA peut vous aider à partager les salles de consultation en réunissant les demandes et en signalant celles qui se chevauchent. Axion-IA.com met en place ce planning avec les petites structures de santé ; le coordinateur arbitre et valide les récapitulatifs.",
+  "meta_description": "Partager les salles de consultation avec l'IA : demandes réunies et chevauchements signalés. Exemple d'un jeudi : deux soignantes pour la salle A.",
+  "reponse_directe": "Pour partager les salles de consultation, l'IA réunit les demandes de chaque professionnel, signale les horaires qui se chevauchent et montre les salles libres. Le coordinateur arbitre et valide les récapitulatifs, sur un planning qu'Axion-IA.com construit avec les petites structures de santé.",
   "definition": "Partager les salles de consultation consiste à répartir les mêmes pièces entre plusieurs professionnels, heure par heure, pour que deux patients ne soient pas attendus au même endroit.",
   "intertitres": {
     "gain": "Voir les salles libres avant jeudi",
@@ -77,7 +77,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "recruter-ou-se-faire-accompagner-ia-pme"
   },
   "image": {
     "alt": "Trois lignes du tableau : Inès et Nora en conflit, Nora en couleur, Lou à choisir.",
@@ -91,7 +91,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Le planning commun des salles et des soignants d'une maison de santé",
     "resume_court": "Un planning commun qui montre les plages libres et les demandes qui se chevauchent, à arbitrer par le coordinateur.",

@@ -1,9 +1,9 @@
 {
   "id": "SP-04",
   "requete_principale": "demandes de reprise après chantier",
-  "titre_question": "Comment gérer les demandes de reprise après chantier avec l'IA ?",
-  "meta_description": "Suivre les demandes de reprise après chantier avec l'IA : photo, artisan, date de visite et état de chaque reprise. Exemple sur données fictives.",
-  "reponse_directe": "L'IA aide à suivre les demandes de reprise après chantier en réunissant la demande du client, la photo, l'artisan intervenu, la visite et l'état. Axion-IA.com met en place ce suivi avec les TPE et les PME ; le responsable décide et valide chaque message.",
+  "titre_question": "Demandes de reprise après chantier : que peut faire l'IA ?",
+  "meta_description": "Ce que fait l'IA des demandes de reprise après chantier : photo, artisan, visite et état au même endroit. Trois retouches fictives suivies en exemple.",
+  "reponse_directe": "Pour les demandes de reprise après chantier, l'IA peut tenir une liste suivie : demande du client, photo, artisan intervenu, date de visite et état. Le responsable de chantier valide chaque message, dans l'outil qu'Axion-IA.com adapte aux TPE et aux PME du bâtiment.",
   "definition": "Les demandes de reprise après chantier sont les retouches ou réglages qu'un client signale après la remise des clés, suivis jusqu'à la visite et à la fin de la reprise.",
   "intertitres": {
     "gain": "Retrouver chaque demande sans fouiller",
@@ -58,7 +58,7 @@
       "reponse": "Le client peut recevoir un message préparé à chaque étape utile : demande notée, visite proposée, reprise faite. Le responsable relit et valide chaque message avant son départ. Il peut aussi préférer appeler, puis noter dans la liste ce qui a été convenu."
     },
     {
-      "question": "Que faire quand l'artisan ne répond pas ?",
+      "question": "Que faire quand l'artisan d'une reprise ne répond pas ?",
       "reponse": "Une demande sans réponse de l'artisan reste visible dans la liste avec sa date d'envoi. Le responsable peut le relancer, proposer un autre créneau ou confier la visite à un collègue. Le client est informé après cette décision, avec un message relu avant envoi."
     },
     {
@@ -74,7 +74,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "agence-ia-consultant-ou-cabinet-pme"
   },
   "image": {
     "alt": "Suivi fictif de trois demandes ; celle de Mme Lenoir, avec une visite prévue, est mise en couleur.",
@@ -88,7 +88,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Le service après chantier suivi demande par demande",
     "resume_court": "Chaque demande de reprise ouvre une fiche avec la photo, l'artisan intervenu, la date de visite et l'état.",

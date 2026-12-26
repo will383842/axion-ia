@@ -1,9 +1,9 @@
 {
   "id": "NV-25",
   "requete_principale": "suivre les sommes retenues",
-  "titre_question": "Comment suivre les sommes retenues sur chantier avec l'IA ?",
-  "meta_description": "Suivre les sommes retenues avec l'IA : montant, date notée au marché et réserves restantes par chantier. Exemple fictif et limites.",
-  "reponse_directe": "L'IA peut vous aider à suivre les sommes retenues sur vos chantiers : montant retenu, date notée au marché et réserves restantes. Axion-IA.com met en place ce tableau avec les TPE et les PME ; vous vérifiez les dates et signez les demandes.",
+  "titre_question": "Peut-on suivre les sommes retenues sur chantier avec l'IA ?",
+  "meta_description": "Suivre les sommes retenues avec l'IA : montant par chantier, date notée au marché, réserves ouvertes et demande préparée un mois avant.",
+  "reponse_directe": "Oui, l'IA permet de suivre les sommes retenues dans un tableau par chantier : montant retenu, date notée au marché et réserves restantes. Le tableau des retenues est monté par Axion-IA.com pour les TPE et les PME, qui vérifient les dates et signent leurs demandes.",
   "definition": "Suivre les sommes retenues consiste à noter, chantier par chantier, la somme retenue sur le prix, la date prévue au marché et les réserves encore ouvertes.",
   "intertitres": {
     "gain": "Savoir où dort chaque somme retenue",
@@ -73,7 +73,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "agence-ia-consultant-ou-cabinet-pme"
   },
   "image": {
     "alt": "Suivi fictif de trois sommes retenues ; le chantier avec une demande à préparer est mis en couleur.",
@@ -87,7 +87,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les sommes retenues suivies chantier par chantier",
     "resume_court": "Montants retenus, dates notées et réserves restantes sont réunis par chantier et les demandes sont préparées à l'avance.",

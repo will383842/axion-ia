@@ -2,9 +2,9 @@
   "id": "AA-14",
   "requete_principale": "relancer une facture échue",
   "titre_question": "Comment relancer une facture échue avec l'IA ?",
-  "meta_description": "Relancer une facture échue avec l'IA : un message courtois puis plus ferme, les litiges mis à part. Exemple sur données fictives, conditions et limites.",
-  "reponse_directe": "L'IA peut préparer et suivre chaque message pour relancer une facture échue, courtois au début, puis plus ferme, selon la relation avec votre client. Axion-IA.com met en place ce circuit avec les TPE et les PME ; messages fermes et cas sensibles attendent votre accord.",
-  "definition": "Une facture échue est une facture dont la date de règlement prévue est passée alors que le paiement correspondant n'a pas encore été reçu par l'entreprise.",
+  "meta_description": "Relancer une facture échue avec l'IA : un message courtois puis plus ferme, litiges à part. Exemple fictif : quatre clients, quatre suites.",
+  "reponse_directe": "Pour relancer une facture échue, l'IA peut préparer et suivre chaque message, courtois au début puis plus ferme, selon la relation avec le client. Axion-IA.com écrit le circuit de relance avec les TPE et les PME, où messages fermes et cas sensibles attendent un accord.",
+  "definition": "Relancer une facture échue consiste à rappeler à un client une somme dont la date de règlement prévue est passée sans que l'entreprise ait été payée.",
   "intertitres": {
     "gain": "La relance part sans que vous la repoussiez",
     "demonstration": "Quatre factures échues, quatre suites différentes",
@@ -87,7 +87,7 @@
   },
   "liens": {
     "situation": null,
-    "article": null
+    "article": "accompagnement-ia-pme-dans-la-duree"
   },
   "image": {
     "alt": "Suivi fictif de quatre factures échues ; le message ferme pour Durand attend une validation.",
@@ -102,7 +102,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Chaque facture échue a sa relance préparée, au bon ton",
     "resume_court": "Chaque facture échue déclenche un message adapté au client, courtois puis plus ferme, et les cas sensibles vous attendent.",

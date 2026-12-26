@@ -1,9 +1,9 @@
 {
   "id": "IS-34",
-  "requete_principale": "page mensuelle de l'informaticien",
-  "titre_question": "Comment préparer la page mensuelle de l'informaticien avec l'IA ?",
-  "meta_description": "Préparer la page mensuelle de l'informaticien avec l'IA : copies, mises à jour, accès et échéances en mots clairs. Exemple sur données fictives.",
-  "reponse_directe": "L'IA peut préparer une page mensuelle de l'informaticien en mots clairs : copies, mises à jour, accès et échéances, avec la décision attendue. Axion-IA.com met en place cette page avec les TPE et les PME ; vous la lisez, décidez et déléguez.",
+  "requete_principale": "rapport de l'informaticien",
+  "titre_question": "Peut-on résumer le rapport de l'informaticien avec l'IA ?",
+  "meta_description": "Le rapport de l'informaticien résumé avec l'IA en une page : copies, postes en retard, compte sans code et licence, avec la décision à prendre.",
+  "reponse_directe": "Oui, l'IA peut résumer le rapport de l'informaticien en une page mensuelle, écrite en mots clairs, avec l'aide de ses notes. Le dirigeant d'une TPE ou d'une PME la lit et décide, à partir d'un modèle réglé au départ avec Axion-IA.com.",
   "definition": "La page mensuelle de l'informaticien est un résumé court qui montre l'état des copies, des mises à jour, des accès et des échéances, avec les décisions attendues.",
   "intertitres": {
     "gain": "Poser des questions précises au prestataire",
@@ -75,7 +75,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "accompagnement-ia-pme-dans-la-duree"
   },
   "image": {
     "alt": "Trois lignes de la page fictive : copies, postes en retard mis en couleur, et licence.",
@@ -89,7 +89,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Une page par mois sur ce que fait votre informaticien",
     "resume_court": "Copies, mises à jour, accès et échéances tiennent sur une page en mots clairs, avec la décision attendue de vous.",

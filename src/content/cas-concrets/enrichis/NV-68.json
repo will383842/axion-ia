@@ -1,9 +1,9 @@
 {
   "id": "NV-68",
   "requete_principale": "dossier commun entre artisans",
-  "titre_question": "Comment monter un dossier commun entre artisans avec l'IA ?",
-  "meta_description": "Assembler un dossier commun entre artisans avec l'IA : trame partagée, devis manquants et planning. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut aider plusieurs métiers à assembler un dossier commun entre artisans, où chaque devis reste distinct et au nom de son auteur. Axion-IA.com met en place la trame et le planning ; chaque artisan fixe son prix et relit sa partie.",
+  "titre_question": "L'IA peut-elle monter un dossier commun entre artisans ?",
+  "meta_description": "Monter un dossier commun entre artisans avec l'IA : trame partagée, devis manquants repérés et planning des métiers à relire ensemble.",
+  "reponse_directe": "L'IA peut aider plusieurs métiers à monter un dossier commun entre artisans, où chaque devis reste distinct et au nom de son auteur. Axion-IA.com prépare trame et planning avec les artisans en TPE ; chacun fixe son prix et relit sa partie.",
   "definition": "Un dossier commun entre artisans rassemble, pour un même chantier de rénovation, le devis distinct de chaque métier et un planning des interventions.",
   "intertitres": {
     "gain": "Voir d'un coup les devis manquants",
@@ -76,7 +76,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "recruter-ou-se-faire-accompagner-ia-pme"
   },
   "image": {
     "alt": "Quatre métiers du tableau fictif ; le devis manquant du plombier est mis en couleur.",
@@ -91,7 +91,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Un dossier de rénovation commun, avec chaque devis distinct",
     "resume_court": "Visite partagée, trame commune, devis manquants repérés et planning des interventions à relire.",

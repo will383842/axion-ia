@@ -1,9 +1,9 @@
 {
   "id": "OC-40",
   "requete_principale": "liste de tâches du lundi",
-  "titre_question": "Comment envoyer la liste de tâches du lundi avec l'IA ?",
-  "meta_description": "Envoyer la liste de tâches du lundi avec l'IA : une liste par personne, échéances et retards visibles. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut préparer et envoyer à chacun sa liste de tâches du lundi, avec échéances, rendez-vous et retards. Axion-IA.com met en place cet envoi avec les TPE et les PME ; le responsable peut ajuster les listes avant leur départ à l'heure prévue.",
+  "titre_question": "L'IA peut-elle envoyer la liste de tâches du lundi ?",
+  "meta_description": "Envoyer la liste de tâches du lundi avec l'IA : une liste par personne, les retards en évidence et un envoi à l'heure choisie.",
+  "reponse_directe": "L'IA peut envoyer à chaque personne sa liste de tâches du lundi, avec les échéances, les rendez-vous et les retards à rattraper. Dans une TPE ou une PME équipée avec Axion-IA.com, le responsable ajuste les listes avant leur départ à l'heure prévue.",
   "definition": "Une liste de tâches du lundi est le récapitulatif remis à chaque personne pour la semaine, avec ce qu'elle doit faire, les dates à tenir et les retards.",
   "intertitres": {
     "gain": "Commencer la semaine sur ses dossiers",
@@ -76,7 +76,7 @@
   "motif": "Aucun chiffre retenu : aucune donnée officielle vérifiée ne porte sur la réunion de répartition du lundi.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "recruter-ou-se-faire-accompagner-ia-pme"
   },
   "image": {
     "alt": "Trois tâches fictives de la semaine ; le dossier Durand, en retard, est mis en couleur.",
@@ -90,7 +90,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Chacun reçoit le lundi sa liste de la semaine",
     "resume_court": "Chaque lundi, chaque personne reçoit ses tâches, ses échéances, ses rendez-vous et ses retards à rattraper.",

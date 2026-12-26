@@ -1,9 +1,9 @@
 {
   "id": "ME-13",
-  "requete_principale": "commande en ligne sans ressaisie",
-  "titre_question": "Comment traiter une commande en ligne sans ressaisie avec l'IA ?",
-  "meta_description": "Traiter une commande en ligne sans ressaisie avec l'IA : facture, stock, comptabilité et anomalies à contrôler. Exemple sur données fictives.",
-  "reponse_directe": "L'IA peut aider à traiter une commande en ligne sans ressaisie : facture créée, stock mis à jour, vente transmise à la comptabilité. Axion-IA.com met en place cette liaison avec les TPE et les PME ; vous contrôlez les anomalies et les exceptions.",
+  "requete_principale": "ressaisie des ventes en ligne",
+  "titre_question": "Peut-on éviter la ressaisie des ventes en ligne avec l'IA ?",
+  "meta_description": "Éviter la ressaisie des ventes en ligne avec l'IA : facture et stock à jour pour deux commandes, la troisième bloquée faute de bouteilles.",
+  "reponse_directe": "Oui, on peut éviter la ressaisie des ventes en ligne : l'IA crée la facture, met le stock à jour et transmet la vente conforme à la comptabilité. Axion-IA.com construit cette liaison avec les TPE et PME, qui gardent les exceptions.",
   "definition": "Traiter une commande en ligne sans ressaisie consiste à transmettre ses informations du site marchand à la facturation, au stock et à la comptabilité, sans les recopier.",
   "intertitres": {
     "gain": "La commande saisie par le client suffit",
@@ -75,7 +75,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "accompagnement-ia-pme-dans-la-duree"
   },
   "image": {
     "alt": "Trois commandes fictives : deux traitées, la commande 103 en attente, mise en couleur.",
@@ -89,7 +89,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "De la commande en ligne à la facture et au stock",
     "resume_court": "Les informations d'une commande passent à la facturation, au stock et à la comptabilité, et les anomalies sont mises de côté.",

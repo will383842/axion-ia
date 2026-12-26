@@ -1,9 +1,9 @@
 {
   "id": "AA-23",
-  "requete_principale": "hausses sur factures récurrentes",
-  "titre_question": "Comment voir les hausses sur factures récurrentes avec l'IA ?",
-  "meta_description": "Repérer les hausses sur factures récurrentes avec l'IA : montants comparés, tarifs convenus et services en ligne à vérifier. Exemple fictif et limites.",
-  "reponse_directe": "L'IA peut repérer les hausses sur factures récurrentes en comparant chaque montant au précédent et au tarif convenu, et signaler des services en ligne à vérifier. Axion-IA.com met en place cette synthèse avec les TPE et les PME ; vous décidez ligne par ligne.",
+  "requete_principale": "factures récurrentes en hausse",
+  "titre_question": "L'IA peut-elle repérer des factures récurrentes en hausse ?",
+  "meta_description": "Factures récurrentes en hausse : l'IA compare les montants et les tarifs convenus. Exemple fictif : un logiciel passé de 40 € à 58 € HT.",
+  "reponse_directe": "Oui, l'IA peut repérer des factures récurrentes en hausse en comparant chaque montant au précédent et au tarif convenu, et lister des services en ligne à vérifier. Garder, renégocier ou résilier reste votre choix, sur la synthèse qu'Axion-IA.com prépare pour les TPE et PME.",
   "definition": "Les hausses sur factures récurrentes sont les augmentations qui touchent une dépense régulière, comme un service en ligne, un contrat d'entretien ou une livraison, d'une facture à la suivante.",
   "intertitres": {
     "gain": "Décider avant que la dépense s'installe",
@@ -76,7 +76,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "risques-automatiser-ia-petite-entreprise"
   },
   "image": {
     "alt": "Quatre dépenses fictives avec leur écart ; la hausse du logiciel est mise en couleur.",
@@ -91,7 +91,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Vos hausses et services en ligne à revoir, réunis chaque mois",
     "resume_court": "Chaque mois, les montants qui montent, les écarts au tarif convenu et les accès à vérifier sont réunis dans une synthèse.",

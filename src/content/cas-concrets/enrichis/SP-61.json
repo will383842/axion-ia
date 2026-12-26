@@ -1,9 +1,9 @@
 {
   "id": "SP-61",
-  "requete_principale": "tournées d'enlèvement de bennes",
-  "titre_question": "L'IA peut-elle organiser les tournées d'enlèvement de bennes ?",
-  "meta_description": "Organiser les tournées d'enlèvement de bennes avec l'IA : demandes notées, chauffeurs et créneaux. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut préparer les tournées d'enlèvement de bennes : elle enregistre les demandes, les répartit entre chauffeurs et signale ce qui manque. Axion-IA.com met en place cette préparation avec les TPE et les PME ; vous relisez avant l'envoi aux chauffeurs et aux clients.",
+  "requete_principale": "enlèvement des bennes",
+  "titre_question": "L'IA peut-elle organiser l'enlèvement des bennes ?",
+  "meta_description": "Organiser l'enlèvement des bennes avec l'IA : demandes notées, chauffeurs et créneaux proposés la veille, date manquante signalée.",
+  "reponse_directe": "Oui, l'IA peut aider votre bureau à organiser l'enlèvement des bennes : elle enregistre les demandes, les répartit entre chauffeurs et signale les oublis. La liste relue part aux chauffeurs, via une préparation qu'Axion-IA.com met au point pour les TPE et PME.",
   "definition": "Les tournées d'enlèvement de bennes sont les trajets prévus pour reprendre, remplacer ou déposer des contenants chez des clients, avec un chauffeur et un moment de passage.",
   "intertitres": {
     "gain": "Voir la journée avant le départ",
@@ -76,7 +76,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "recruter-ou-se-faire-accompagner-ia-pme"
   },
   "image": {
     "alt": "Quatre demandes fictives de bennes ; la date à confirmer de l'atelier Noël est mise en couleur.",
@@ -91,7 +91,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les demandes de bennes rangées dans les tournées à relire",
     "resume_court": "Chaque demande est enregistrée et placée dans une tournée proposée ; les informations manquantes sont signalées avant le départ.",

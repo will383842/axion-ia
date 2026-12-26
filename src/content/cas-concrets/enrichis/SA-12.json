@@ -2,8 +2,8 @@
   "id": "SA-12",
   "requete_principale": "suivre les péremptions en pharmacie",
   "titre_question": "Comment suivre les péremptions en pharmacie avec l'IA ?",
-  "meta_description": "Suivre les péremptions en pharmacie avec l'IA : dates proches, rotations lentes et commandes à valider. Exemple sur données fictives, et ses limites.",
-  "reponse_directe": "L'IA peut aider à suivre les péremptions en pharmacie en comparant stock, ventes et dates limites, puis en signalant les lots à risque et les ruptures possibles. Axion-IA.com met en place ce suivi avec les TPE et les PME ; vous validez chaque commande.",
+  "meta_description": "Suivre les péremptions en pharmacie avec l'IA : dates proches, rotations lentes et commandes à valider. Exemple : quatre références, trois alertes.",
+  "reponse_directe": "Pour suivre les péremptions en pharmacie, l'IA compare le stock, les ventes et les dates limites, puis signale les lots qui présentent un risque. Le titulaire valide chaque commande, à partir d'alertes qu'Axion-IA.com règle avec les officines, TPE comme PME.",
   "definition": "Suivre les péremptions en pharmacie consiste à connaître la date limite de chaque lot en stock et à repérer assez tôt ceux qui risquent de ne pas être vendus avant.",
   "intertitres": {
     "gain": "Voir la date avant qu'elle passe",
@@ -76,7 +76,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "accompagnement-ia-pme-dans-la-duree"
   },
   "image": {
     "alt": "Trois lignes du tableau fictif de stock ; la crème, à date proche, est mise en couleur.",
@@ -90,7 +90,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Dates limites, produits lents et ruptures suivis en officine",
     "resume_court": "Stock, ventes et dates limites sont comparés ; les alertes sont listées et la commande proposée attend votre validation.",

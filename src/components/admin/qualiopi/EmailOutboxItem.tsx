@@ -19,7 +19,7 @@
 import { useState, useTransition } from "react";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
-import { libelleTemplateEmail } from "@/server/email/outbox-policy";
+import { libelleEmailReglable } from "@/server/email/templates-reglables";
 import { usePeutOuvrirPdf } from "@/components/admin/qualiopi/droits-pieces-emails";
 import {
   PHRASE_GESTE_PIECE_PDF,
@@ -221,7 +221,7 @@ export function EmailOutboxItem({
         </h3>
         <p className="m-0 flex flex-wrap gap-[var(--space-admin-2)]">
           <AdminBadge tone="info" plein>
-            {libelleTemplateEmail(template)}
+            {libelleEmailReglable(template)}
           </AdminBadge>
           {clientNom ? (
             <AdminBadge tone="neutral" plein>

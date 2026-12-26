@@ -1,9 +1,9 @@
 {
   "id": "MV-05",
   "requete_principale": "ouvrir une deuxième adresse",
-  "titre_question": "Comment ouvrir une deuxième adresse avec l'IA ?",
-  "meta_description": "Ouvrir une deuxième adresse avec l'IA : tâches, responsables, dates et budget sur un plan partagé. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut vous aider à ouvrir une deuxième adresse en réunissant tâches, responsables, dates et budget sur un plan partagé. Axion-IA.com met en place ce suivi avec les TPE et les PME ; vous validez le plan, le budget et la décision d'ouvrir.",
+  "titre_question": "L'IA peut-elle aider à ouvrir une deuxième adresse ?",
+  "meta_description": "Ouvrir une deuxième adresse avec l'IA. Exemple : travaux en dépassement de 3 500 € HT, boissons encore à commander avant le 25 mars.",
+  "reponse_directe": "Oui, pour ouvrir une deuxième adresse, l'IA peut réunir les tâches, les responsables, les dates et le budget dans un plan, et signaler les dépassements. Axion-IA.com aide les commerces et les PME à bâtir ce plan ; la décision d'ouvrir reste à la direction.",
   "definition": "Ouvrir une deuxième adresse consiste à lancer un nouveau lieu d'activité en menant de front les travaux, les achats, l'équipe, les fournisseurs et le budget.",
   "intertitres": {
     "gain": "Voir ce qui bloque avant la veille",
@@ -76,7 +76,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "recruter-ou-se-faire-accompagner-ia-pme"
   },
   "image": {
     "alt": "Trois lignes du plan d'ouverture fictif ; le dépassement des travaux est mis en couleur.",
@@ -90,7 +90,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Ouvrir votre deuxième adresse avec un budget suivi",
     "resume_court": "Tâches, responsables, dates, fournisseurs et dépenses de la seconde adresse sont réunis sur un seul plan, avec une liste pour la veille.",

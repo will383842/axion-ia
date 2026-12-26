@@ -1,9 +1,9 @@
 {
   "id": "MC-39",
   "requete_principale": "tournée du fleuriste",
-  "titre_question": "Comment préparer la tournée du fleuriste avec l'IA ?",
-  "meta_description": "Préparer la tournée du fleuriste avec l'IA : commandes, cartes, adresses et créneaux réunis avant la fête. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut préparer la tournée du fleuriste en réunissant appels, messages et commandes en ligne, avec la carte, l'adresse et le créneau. Axion-IA.com met en place cette préparation avec les TPE et les PME ; vous fixez les quantités et composez.",
+  "titre_question": "Que peut préparer l'IA pour la tournée du fleuriste ?",
+  "meta_description": "La tournée du fleuriste préparée avec l'IA : commandes, cartes, adresses et créneaux avant la fête. Exemple : trois bouquets, une adresse à compléter.",
+  "reponse_directe": "Pour la tournée du fleuriste, l'IA peut préparer une liste qui réunit appels, messages et commandes en ligne, avec cartes, adresses et créneaux. Les fleuristes, TPE ou PME, fixent les quantités et composent les bouquets, après une mise en place faite avec Axion-IA.com.",
   "definition": "La tournée du fleuriste est l'ordre dans lequel les bouquets commandés sont livrés, avec pour chacun l'adresse, le créneau promis et la carte à joindre.",
   "intertitres": {
     "gain": "La bonne carte avec le bon bouquet",
@@ -74,7 +74,7 @@
   ],
   "liens": {
     "situation": null,
-    "article": null
+    "article": "recruter-ou-se-faire-accompagner-ia-pme"
   },
   "image": {
     "alt": "Trois commandes fictives de la tournée ; Roux, dont l'adresse est à compléter, est mise en couleur.",
@@ -88,7 +88,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Vos commandes de fête réunies pour l'atelier et le livreur",
     "resume_court": "Carte, adresse et créneau sont saisis une seule fois ; l'atelier a sa liste et le livreur sa tournée.",

@@ -1,9 +1,9 @@
 {
   "id": "OR-13",
   "requete_principale": "réutiliser ses dossiers de subvention",
-  "titre_question": "Comment réutiliser ses dossiers de subvention avec l'IA ?",
-  "meta_description": "Réutiliser ses dossiers de subvention avec l'IA : textes, budgets et références retrouvés, premier projet préparé. Exemple fictif et limites.",
-  "reponse_directe": "L'IA peut aider à réutiliser ses dossiers de subvention : elle repère des appels à projets et prépare un premier dossier avec vos textes. Axion-IA.com met en place cet appui avec les associations ; vous choisissez les appels, puis votre équipe complète et relit.",
+  "titre_question": "Peut-on réutiliser ses dossiers de subvention avec l'IA ?",
+  "meta_description": "Réutiliser ses dossiers de subvention avec l'IA : présentation, références et budget retrouvés, avec les parties à écrire.",
+  "reponse_directe": "L'IA permet de réutiliser ses dossiers de subvention : elle repère des appels à projets et prépare un premier texte avec vos anciens écrits. Les associations montent cette bibliothèque avec Axion-IA.com, choisissent les appels, puis complètent et relisent chaque nouveau dossier.",
   "definition": "Réutiliser ses dossiers de subvention consiste à reprendre les textes, budgets et références déjà écrits, puis à les vérifier et les adapter à un nouvel appel à projets.",
   "intertitres": {
     "gain": "Ne plus repartir d'une page blanche",
@@ -74,7 +74,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "former-equipes-ia-ou-faire-automatiser"
   },
   "image": {
     "alt": "Premier dossier fictif, trois parties du tableau ; le budget à actualiser en couleur.",
@@ -88,7 +88,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Préparer un dossier de subvention à partir de ce qui est déjà écrit",
     "resume_court": "Textes, budgets et références sont réunis, les appels repérés, et un premier dossier préparé pour chaque appel retenu.",

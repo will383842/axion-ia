@@ -1,9 +1,9 @@
 {
   "id": "AA-22",
   "requete_principale": "facture et bon de réception",
-  "titre_question": "Comment comparer facture et bon de réception avec l'IA ?",
-  "meta_description": "Comparer facture et bon de réception avec l'IA, commande comprise : écarts de quantité et de prix signalés. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut comparer chaque facture et bon de réception avec la commande, puis signaler les écarts de quantité ou de prix. Axion-IA.com met en place ce contrôle avec les TPE et les PME ; l'acheteur décide, pour chaque écart, de réclamer ou d'accepter.",
+  "titre_question": "L'IA peut-elle comparer facture et bon de réception ?",
+  "meta_description": "Comparer facture et bon de réception avec l'IA : quantités et prix vérifiés face à la commande. Exemple fictif : 56 € HT d'écart à examiner.",
+  "reponse_directe": "L'IA peut comparer facture et bon de réception avec la commande, puis signaler les écarts de quantité ou de prix avant paiement. Chez les TPE et les PME clientes d'Axion-IA.com, c'est l'acheteur qui décide, écart par écart, de réclamer ou d'accepter.",
   "definition": "Comparer facture et bon de réception consiste à vérifier que les quantités facturées par un fournisseur correspondent aux quantités réellement reçues, au prix convenu à la commande.",
   "intertitres": {
     "gain": "Voir l'écart avant de régler",
@@ -44,7 +44,8 @@
   ],
   "limites": [
     "Un carton compté trop vite à la réception crée un écart qui n'existe pas réellement.",
-    "Une référence écrite différemment d'un document à l'autre peut empêcher de rapprocher deux lignes identiques."
+    "Une référence écrite différemment d'un document à l'autre peut empêcher de rapprocher deux lignes identiques.",
+    "La comparaison porte sur les quantités et les prix, sans juger la qualité de la marchandise reçue."
   ],
   "questions_longues": [
     {
@@ -72,7 +73,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "risques-automatiser-ia-petite-entreprise"
   },
   "image": {
     "alt": "Contrôle fictif d'une facture sur trois articles ; l'écart sur les gants est mis en couleur.",
@@ -86,7 +87,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les factures fournisseurs comparées à ce que vous avez reçu",
     "resume_court": "Chaque facture est comparée à la commande et à la réception, et les différences de quantité ou de prix vous sont signalées.",

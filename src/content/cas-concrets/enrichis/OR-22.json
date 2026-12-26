@@ -2,8 +2,8 @@
   "id": "OR-22",
   "requete_principale": "pièces du conseil municipal",
   "titre_question": "Comment réunir les pièces du conseil municipal avec l'IA ?",
-  "meta_description": "Réunir les pièces du conseil municipal avec l'IA : dossier de séance au même endroit et liste d'actions suivie. Exemple sur données fictives.",
-  "reponse_directe": "L'IA peut aider à réunir les pièces du conseil municipal d'une petite commune et à suivre la liste d'actions datées fournie par la secrétaire de mairie. Axion-IA.com met en place ce dossier ; la commune rédige et valide elle-même ses délibérations.",
+  "meta_description": "Réunir les pièces du conseil municipal avec l'IA : devis, plans et notes rangés par point, avec les documents encore attendus.",
+  "reponse_directe": "L'IA aide à réunir les pièces du conseil municipal d'une petite commune et à classer par date les actions fournies par la secrétaire de mairie. Les petites communes préparent ce dossier avec Axion-IA.com, puis rédigent et valident elles-mêmes leurs délibérations.",
   "definition": "Les pièces du conseil municipal sont l'ordre du jour, les annexes, devis, plans et notes qu'on rassemble avant une séance pour étudier chaque sujet inscrit.",
   "intertitres": {
     "gain": "Ouvrir un seul dossier de séance",
@@ -75,7 +75,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "recruter-ou-se-faire-accompagner-ia-pme"
   },
   "image": {
     "alt": "Quatre actions fictives autour de la séance ; la réclamation du devis en couleur.",
@@ -90,7 +90,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les pièces de séance au même endroit et les actions suivies",
     "resume_court": "La secrétaire de mairie réunit les pièces de séance dans un dossier et suit une liste d'actions qu'elle fournit elle-même.",

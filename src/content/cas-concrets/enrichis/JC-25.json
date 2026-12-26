@@ -1,9 +1,9 @@
 {
   "id": "JC-25",
   "requete_principale": "avancement du dossier comptable",
-  "titre_question": "Comment montrer l'avancement du dossier comptable avec l'IA ?",
-  "meta_description": "Montrer l'avancement du dossier comptable avec l'IA : réponses au client, documents retrouvés, conseils transmis. Exemple sur données fictives.",
-  "reponse_directe": "L'IA peut montrer à chaque client l'avancement du dossier comptable, retrouver ses documents et répondre sur le fonctionnement du cabinet, sans relecture à chaque message. Axion-IA.com installe cet espace en ligne avec les TPE et PME ; les demandes de conseil vont aux collaborateurs.",
+  "titre_question": "L'IA peut-elle montrer l'avancement du dossier comptable ?",
+  "meta_description": "Voir l'avancement du dossier comptable avec l'IA : état, documents et conseils transmis. Exemple : quatre questions, dont une pour une collaboratrice.",
+  "reponse_directe": "Oui, l'IA peut montrer à chaque client l'avancement du dossier comptable dans un espace en ligne, avec l'état saisi et ses documents. Les demandes de conseil vont aux collaborateurs : Axion-IA.com fixe cette limite avec les TPE et les PME du métier.",
   "definition": "L'avancement du dossier comptable indique au client l'étape où se trouve son travail au cabinet, les pièces reçues et celles que le cabinet attend encore.",
   "intertitres": {
     "gain": "Un client informé sans appeler",
@@ -75,7 +75,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "questions-prestataire-ia-avant-de-signer"
   },
   "image": {
     "alt": "Quatre questions fictives d'un client de cabinet ; la demande sur le véhicule, transmise, est mise en couleur.",
@@ -90,7 +90,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Le suivi du dossier visible par le client, le conseil transmis",
     "resume_court": "Le client consulte l'état de son dossier et ses documents, et ses demandes de conseil arrivent à un collaborateur.",

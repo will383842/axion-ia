@@ -2,8 +2,8 @@
   "id": "MV-29",
   "requete_principale": "noter les visiteurs du stand",
   "titre_question": "Comment noter les visiteurs du stand avec l'IA ?",
-  "meta_description": "Au salon, noter les visiteurs du stand avec l'IA : besoin, intérêt et suite à donner, puis messages à relire au retour. Exemple fictif et limites.",
-  "reponse_directe": "L'IA peut aider à noter les visiteurs du stand puis à préparer, au retour du salon, un message adapté à chaque besoin noté. Axion-IA.com met en place cette saisie avec les TPE et les PME ; le commercial relit, personnalise et envoie.",
+  "meta_description": "Au salon, noter les visiteurs du stand avec l'IA : devis demandé en tête, fiche technique, catalogue, carte sans note à compléter.",
+  "reponse_directe": "L'IA peut aider à noter les visiteurs du stand, puis à préparer au retour du salon un message adapté à chaque besoin noté. Sur le salon, votre équipe utilise la fiche courte mise au point avec Axion-IA.com pour les TPE et les PME.",
   "definition": "Noter les visiteurs du stand consiste à garder, pour chaque personne rencontrée au salon, son besoin, son niveau d'intérêt et la suite à lui donner.",
   "intertitres": {
     "gain": "Écrire tant que la conversation est fraîche",
@@ -60,7 +60,7 @@
     },
     {
       "question": "Comment personnaliser un message préparé après le salon ?",
-      "reponse": "Personnalisez le message en reprenant un détail concret de la conversation : la pièce montrée, le délai évoqué ou la question posée. L'outil rédige une base à partir de la note. Le commercial ajoute ce qu'il se rappelle, supprime les formules creuses et vérifie la pièce jointe."
+      "reponse": "Un message préparé après le salon se personnalise en reprenant un détail concret de la conversation : la pièce montrée, le délai évoqué ou la question posée. L'outil rédige une base à partir de la note. Le commercial ajoute ce qu'il se rappelle, supprime les formules creuses et vérifie la pièce jointe."
     },
     {
       "question": "Comment relier une commande au salon qui l'a amenée ?",
@@ -75,7 +75,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "agence-ia-consultant-ou-cabinet-pme"
   },
   "image": {
     "alt": "Trois lignes des quatre visiteurs fictifs ; la fiche de Petit, à compléter, est mise en couleur.",
@@ -89,7 +89,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les contacts du salon notés sur le stand",
     "resume_court": "Besoin, intérêt et suite sont saisis sur le stand ; les messages sont préparés au retour et relus avant envoi.",

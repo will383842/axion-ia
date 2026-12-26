@@ -1,9 +1,9 @@
 {
   "id": "AO-06",
-  "requete_principale": "première version du mémoire technique",
-  "titre_question": "L'IA peut-elle écrire la première version du mémoire technique ?",
-  "meta_description": "Première version du mémoire technique avec l'IA : anciens dossiers, critères de notation et passages à compléter. Exemple sur données fictives.",
-  "reponse_directe": "L'IA peut rédiger une première version du mémoire technique à partir de vos anciens dossiers, de vos références et de l'annonce. Axion-IA.com met en place cette rédaction avec les TPE et les PME ; un responsable relit, corrige et complète avant envoi.",
+  "requete_principale": "rédiger un mémoire technique",
+  "titre_question": "Peut-on rédiger un mémoire technique avec l'IA ?",
+  "meta_description": "Rédiger un mémoire technique avec l'IA : un chapitre par critère noté, et ce qui manque laissé à compléter par un responsable.",
+  "reponse_directe": "Oui, l'IA peut rédiger un mémoire technique en première version : ce brouillon part des anciens dossiers, des références et de l'annonce, avant votre relecture. Axion-IA.com accompagne les TPE et les PME dans le réglage de cette rédaction, critère par critère.",
   "definition": "La première version du mémoire technique est un brouillon qui suit les critères de l'annonce et reprend vos méthodes, avant que vous le corrigiez et le complétiez.",
   "intertitres": {
     "gain": "Partir d'un brouillon, pas d'une page blanche",
@@ -76,7 +76,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "former-equipes-ia-ou-faire-automatiser"
   },
   "image": {
     "alt": "Trois lignes du tableau fictif : méthode et équipe à relire, intervention à compléter, en couleur.",
@@ -90,7 +90,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Le mémoire technique : un brouillon organisé que vous retravaillez",
     "resume_court": "Vos anciens dossiers, vos références et l'annonce servent à préparer un brouillon du mémoire, organisé selon les critères de notation.",

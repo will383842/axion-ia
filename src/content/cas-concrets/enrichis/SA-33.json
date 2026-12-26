@@ -1,9 +1,9 @@
 {
   "id": "SA-33",
   "requete_principale": "retrouver les clients d'un lot",
-  "titre_question": "Comment retrouver les clients d'un lot avec l'IA ?",
-  "meta_description": "Retrouver les clients d'un lot de matériel médical avec l'IA : appareils, lieux et actions à décider. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut aider un loueur ou un distributeur de matériel médical à retrouver les clients d'un lot signalé, à partir d'un registre tenu par appareil. Axion-IA.com met en place ce registre avec les TPE et les PME ; vous décidez des actions.",
+  "titre_question": "L'IA peut-elle retrouver les clients d'un lot signalé ?",
+  "meta_description": "Retrouver les clients d'un lot de matériel médical avec l'IA : appareils, lieux notés et actions. Exemple : un lot signalé, quatre lits à suivre.",
+  "reponse_directe": "L'IA peut aider un loueur ou un distributeur de matériel médical à retrouver les clients d'un lot signalé, grâce à un registre par appareil. Vous décidez des appels et des retraits ; Axion-IA.com constitue le registre avec les TPE et les PME.",
   "definition": "Retrouver les clients d'un lot consiste à relier un numéro de lot signalé par un fabricant aux appareils concernés, puis au lieu où chacun se trouve.",
   "intertitres": {
     "gain": "Savoir qui appeler quand un lot est signalé",
@@ -77,7 +77,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "accompagnement-ia-pme-dans-la-duree"
   },
   "image": {
     "alt": "Quatre lits fictifs du lot L-204 ; le lit sans lieu connu est mis en couleur.",
@@ -92,7 +92,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Chaque appareil suivi avec son lot, son lieu et ses dates",
     "resume_court": "Une fiche par appareil réunit lot, lieu, interventions et dates prévues, pour chercher les clients d'un lot signalé.",

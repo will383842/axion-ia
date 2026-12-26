@@ -1,9 +1,9 @@
 {
   "id": "IS-18",
-  "requete_principale": "signaler un mail suspect",
-  "titre_question": "Comment signaler un mail suspect avec l'IA ?",
-  "meta_description": "Signaler un mail suspect avec l'IA : un bouton, un premier avis préparé, puis la décision d'une personne. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut préparer un premier avis quand un collègue utilise un bouton pour signaler un mail suspect, en listant les indices relevés. Axion-IA.com met en place ce circuit avec les TPE et les PME ; la personne désignée confirme avant tout retrait.",
+  "requete_principale": "un mail suspect",
+  "titre_question": "Que fait l'IA quand on signale un mail suspect ?",
+  "meta_description": "Signaler un mail suspect avec un bouton : l'IA propose un avis sur les indices, et la facture douteuse attend la confirmation d'une personne.",
+  "reponse_directe": "Quand un collègue appuie sur un bouton pour signaler un mail suspect, l'IA fait un premier avis en listant les indices relevés. La personne désignée tranche dans le circuit qu'Axion-IA.com met en place avec les TPE et les PME avant tout retrait.",
   "definition": "Signaler un mail suspect, c'est transmettre aussitôt un message douteux à une personne désignée, sans ouvrir ses pièces jointes ni suivre ses liens.",
   "intertitres": {
     "gain": "Une hésitation devient une alerte utile",
@@ -98,7 +98,7 @@
   },
   "liens": {
     "situation": null,
-    "article": null
+    "article": "questions-prestataire-ia-avant-de-signer"
   },
   "image": {
     "alt": "Trois messages fictifs signalés ; la facture impayée, proposée comme suspecte, est en couleur.",
@@ -112,7 +112,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Un bouton pour signaler un message douteux à l'équipe",
     "resume_court": "Le message douteux est signalé, un premier avis est préparé, puis une personne désignée décide des suites.",

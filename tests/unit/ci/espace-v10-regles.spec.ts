@@ -10,6 +10,8 @@ import { describe, expect, it } from "vitest";
 
 import { formulesInterdites } from "@/features/apporteurs-reseau/challenge-textes-interdits";
 
+import { FICHIER_DE_TEXTES_SORTI, SORTIS_DE_V10 } from "../../helpers/sortis-de-v10";
+
 const RACINE_ESPACE = "src/app/apporteur/dossier/[id]/[jeton]/_v10";
 const RACINE_CONSOLE = "src/components/admin/apporteurs/v10";
 
@@ -105,13 +107,18 @@ export function fautesTextes(sources: Source[]): string[] {
   return f;
 }
 
+const source = (c: string): Source => ({
+  chemin: relative(".", c),
+  texte: readFileSync(c, "utf8"),
+});
+
 const lire = (racine: string): Source[] =>
   lister(racine)
     .filter((c) => !estTest(c))
-    .map((c) => ({ chemin: relative(".", c), texte: readFileSync(c, "utf8") }));
+    .map(source);
 
 describe("garde V10 : sources réelles", () => {
-  const espace = lire(RACINE_ESPACE);
+  const espace = [...lire(RACINE_ESPACE), ...SORTIS_DE_V10.map(source)];
   const console_ = lire(RACINE_CONSOLE);
 
   it("le dossier de l'espace existe et la garde ne tourne pas à vide", () => {
@@ -123,7 +130,9 @@ describe("garde V10 : sources réelles", () => {
   });
 
   it("tous les textes de textes-v10/** passent les trois listes d'interdits", () => {
-    const textes = espace.filter((s) => s.chemin.includes("/textes-v10/"));
+    const textes = espace.filter(
+      (s) => s.chemin.includes("/textes-v10/") || FICHIER_DE_TEXTES_SORTI.test(s.chemin),
+    );
     expect(textes.length).toBeGreaterThan(0);
     expect(fautesTextes(textes)).toEqual([]);
   });

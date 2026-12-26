@@ -1,9 +1,9 @@
 {
   "id": "SP-07",
   "requete_principale": "suivre les réclamations qualité",
-  "titre_question": "Comment suivre les réclamations qualité avec l'IA ?",
-  "meta_description": "Suivre les réclamations qualité avec l'IA : une fiche par plainte, la cause recherchée et les défauts répétés signalés. Exemple fictif et limites.",
-  "reponse_directe": "L'IA peut vous aider à suivre les réclamations qualité : une fiche par plainte, l'étape en cours et les défauts répétés signalés. Axion-IA.com met en place ce suivi avec les TPE et les PME ; le responsable qualité retient les causes, les actions et les réponses.",
+  "titre_question": "Pourquoi suivre les réclamations qualité avec l'IA ?",
+  "meta_description": "Suivre les réclamations qualité avec l'IA : une fiche par plainte, la cause recherchée, les défauts répétés signalés. Exemple fictif de chaises fissurées.",
+  "reponse_directe": "Suivre les réclamations qualité avec l'IA permet de voir qu'un même défaut revient sur un lot, grâce à une fiche par plainte. Le responsable qualité d'une PME retient causes et actions, et Axion-IA.com adapte chaque fiche à vos propres produits.",
   "definition": "Suivre les réclamations qualité consiste à noter chaque plainte sur un produit, à en chercher la cause, à décider une action et à tenir le client informé.",
   "intertitres": {
     "gain": "Voir le défaut qui revient",
@@ -73,7 +73,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "agence-ia-consultant-ou-cabinet-pme"
   },
   "image": {
     "alt": "Suivi fictif de trois réclamations ; celle de Noyer, deuxième du lot L-214, est mise en couleur.",
@@ -87,7 +87,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Chaque réclamation suivie de la plainte à l'action sur le défaut",
     "resume_court": "Chaque réclamation a sa fiche, son étape et son action, et les défauts qui reviennent sur un même lot sont signalés.",

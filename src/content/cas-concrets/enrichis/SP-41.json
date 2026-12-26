@@ -2,8 +2,8 @@
   "id": "SP-41",
   "requete_principale": "suivre une candidature en école",
   "titre_question": "Comment suivre une candidature en école avec l'IA ?",
-  "meta_description": "Suivre une candidature en école avec l'IA : réponses, relances et pièces manquantes préparées. Exemple sur données fictives, conditions et limites.",
-  "reponse_directe": "L'IA peut vous aider à suivre une candidature en école, de la première question à l'inscription, avec réponses, relances et rappels préparés. Axion-IA.com met en place ce suivi avec les TPE et les PME ; vous relisez chaque message avant envoi et décidez des admissions.",
+  "meta_description": "Suivre une candidature en école avec l'IA : réponses, relances et pièces manquantes préparées pour quatre candidats fictifs avant une réunion.",
+  "reponse_directe": "L'IA peut aider à suivre une candidature en école, de la première question à l'inscription, avec réponses, relances et rappels préparés. Les admissions restent décidées par votre école, TPE ou PME, qui relit chaque message dans le suivi conçu avec Axion-IA.com.",
   "definition": "Suivre une candidature en école consiste à noter chaque demande d'un candidat, la formation visée, le dernier échange et la prochaine action jusqu'à l'inscription.",
   "intertitres": {
     "gain": "Voir quelle demande attend encore",
@@ -78,7 +78,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "agence-ia-consultant-ou-cabinet-pme"
   },
   "image": {
     "alt": "Trois lignes du suivi fictif : Adam, Lina et Sara ; la relance de Lina est mise en couleur.",
@@ -92,7 +92,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les demandes des candidats suivies jusqu'à l'inscription",
     "resume_court": "Chaque demande est notée avec la formation visée, et la réponse, la relance ou le rappel est préparé pour votre relecture.",

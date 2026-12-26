@@ -21,7 +21,7 @@ interface PageProps {
 
 export default async function RelevesApporteursPage({ params }: PageProps) {
   const { adminPrefix } = await params;
-  const acces = await gardePage("consultation", `/fr/${adminPrefix}/login`);
+  const acces = await gardePage("apporteurs_consultation", `/fr/${adminPrefix}/login`);
   if (!acces.autorise) return <AccesRefuse motif={acces.motif} retourHref={`/fr/${adminPrefix}`} />;
   const base = `/fr/${adminPrefix}`;
   const vue = await lireVueStatistiques();

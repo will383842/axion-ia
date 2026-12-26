@@ -1,9 +1,9 @@
 {
   "id": "CV-43",
   "requete_principale": "chiffrer le coût des réclamations",
-  "titre_question": "Comment chiffrer le coût des réclamations avec l'IA ?",
-  "meta_description": "Chiffrer le coût des réclamations avec l'IA : renvois, avoirs et gestes regroupés par cause. Exemple sur données fictives, conditions et limites.",
-  "reponse_directe": "L'IA peut vous aider à chiffrer le coût des réclamations, en les regroupant par cause avec les renvois, avoirs et gestes commerciaux notés. Axion-IA.com met en place ce regroupement avec les TPE et les PME ; la direction décide quoi corriger.",
+  "titre_question": "Pourquoi chiffrer le coût des réclamations avec l'IA ?",
+  "meta_description": "Chiffrer le coût des réclamations avec l'IA : la cause la moins fréquente peut peser le plus lourd, comme le colis abîmé de l'exemple.",
+  "reponse_directe": "Chiffrer le coût des réclamations avec l'IA permet de voir quelle cause pèse le plus en renvois, en avoirs et en gestes commerciaux notés. La direction d'une TPE ou d'une PME choisit la correction, sur les totaux qu'Axion-IA.com aide à construire.",
   "definition": "Chiffrer le coût des réclamations consiste à additionner, cause par cause, les dépenses notées pour les régler : renvois, avoirs accordés et gestes commerciaux faits aux clients.",
   "intertitres": {
     "gain": "Savoir quel défaut corriger en premier",
@@ -74,7 +74,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "entreprises-accompagnement-ia-tpe-pme-gestion"
   },
   "image": {
     "alt": "Total fictif par cause pour trois causes ; le colis abîmé, le plus coûteux, est mis en couleur.",
@@ -88,7 +88,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les réclamations regroupées par cause et chiffrées",
     "resume_court": "Chaque semaine, les réclamations sont rangées par cause avec leurs dépenses notées, pour choisir quoi corriger d'abord.",

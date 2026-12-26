@@ -1,9 +1,9 @@
 {
   "id": "ME-03",
   "requete_principale": "suivre les réserves de chantier",
-  "titre_question": "Comment suivre les réserves de chantier avec l'IA ?",
-  "meta_description": "Suivre les réserves de chantier avec l'IA : photo, responsable, date de reprise et levée confirmée. Exemple sur données fictives, conditions et limites.",
-  "reponse_directe": "L'IA peut vous aider à suivre les réserves de chantier avec photo, responsable et date de reprise pour chacune. Axion-IA.com met en place ce suivi avec les TPE et les PME ; vous confirmez chaque levée avant que le client soit informé.",
+  "titre_question": "Peut-on suivre les réserves de chantier avec l'IA ?",
+  "meta_description": "Suivre les réserves de chantier avec l'IA : porte à confirmer, joint de douche en retard, levée validée par vous avant d'avertir le client.",
+  "reponse_directe": "Oui, vous pouvez suivre les réserves de chantier avec l'IA, qui garde pour chacune une photo, un responsable et une date de reprise. Les TPE et PME qui travaillent avec Axion-IA.com confirment elles-mêmes chaque levée avant que le client soit informé.",
   "definition": "Suivre les réserves de chantier consiste à noter chaque défaut signalé à la réception, puis à vérifier qui le reprend, pour quelle date et si la reprise est confirmée.",
   "intertitres": {
     "gain": "Voir ce qui reste à reprendre",
@@ -75,7 +75,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "accompagnement-ia-pme-dans-la-duree"
   },
   "image": {
     "alt": "Suivi fictif de quatre réserves ; le joint de douche, en retard, est mis en couleur.",
@@ -90,7 +90,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les réserves de fin de chantier suivies jusqu'à la levée",
     "resume_court": "Chaque réserve a sa photo, son responsable et sa date de reprise, jusqu'à la levée confirmée au client.",

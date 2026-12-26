@@ -1,9 +1,9 @@
 {
   "id": "IS-12",
   "requete_principale": "échéances du nom de domaine",
-  "titre_question": "Comment suivre les échéances du nom de domaine avec l'IA ?",
-  "meta_description": "Suivre les échéances du nom de domaine avec l'IA : protection https, hébergement et contrats. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut suivre les échéances du nom de domaine, de la protection https et des contrats informatiques dans un calendrier, puis envoyer des rappels aux personnes choisies. Axion-IA.com met ce suivi en place avec les TPE et les PME ; vous décidez de chaque renouvellement.",
+  "titre_question": "L'IA peut-elle suivre les échéances du nom de domaine ?",
+  "meta_description": "Les échéances du nom de domaine suivies avec l'IA : protection https, hébergement et maintenance réunis, et une carte expirée signalée.",
+  "reponse_directe": "Oui, l'IA peut suivre les échéances du nom de domaine dans un calendrier, avec celles de la protection https et des contrats informatiques. Le calendrier qu'Axion-IA.com met en place alerte deux personnes choisies au sein de la TPE ou de la PME.",
   "definition": "Les échéances du nom de domaine sont les dates auxquelles l'adresse du site doit être renouvelée pour continuer à mener vers vos pages et à faire fonctionner votre messagerie.",
   "intertitres": {
     "gain": "Agir avant que le site se ferme",
@@ -75,7 +75,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "accompagnement-ia-pme-dans-la-duree"
   },
   "image": {
     "alt": "Trois lignes du tableau fictif ; la protection https, au 12 mars, est mise en couleur.",
@@ -89,7 +89,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les échéances du site et de ses contrats dans un seul calendrier",
     "resume_court": "Les dates du nom de domaine, de la protection https et des contrats sont suivies, et un rappel part vers les bonnes personnes.",

@@ -1,9 +1,9 @@
 {
   "id": "ME-42",
   "requete_principale": "tournée de paniers",
-  "titre_question": "Comment préparer sa tournée de paniers avec l'IA ?",
-  "meta_description": "Préparer sa tournée de paniers de la ferme avec l'IA : commandes réunies, quantités et arrêts à vérifier. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut préparer votre tournée de paniers en réunissant les commandes, les quantités, les règlements et les adresses à compléter. Axion-IA.com met en place cette liste avec les TPE et les PME ; vous choisissez l'offre, réglez les exceptions et vérifiez avant le départ.",
+  "titre_question": "Peut-on préparer une tournée de paniers avec l'IA ?",
+  "meta_description": "Préparer sa tournée de paniers avec l'IA : deux grands et trois petits à prévoir, une adresse à demander avant le départ.",
+  "reponse_directe": "Oui, pour une tournée de paniers, l'IA peut préparer une liste qui réunit les commandes, les quantités, les règlements et les adresses à compléter. Producteurs et maraîchers montent la saisie des commandes avec Axion-IA.com, et vérifient la liste avant de charger.",
   "definition": "Une tournée de paniers est le parcours de livraison d'un producteur : pour chaque arrêt, le client, les paniers commandés, le règlement et l'adresse où les déposer.",
   "intertitres": {
     "gain": "Charger la camionnette d'après une liste",
@@ -76,7 +76,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "recruter-ou-se-faire-accompagner-ia-pme"
   },
   "image": {
     "alt": "Trois lignes du tableau fictif de tournée : Morel, Garnier et Roux ; l'adresse de Roux, à demander, est en couleur.",
@@ -90,7 +90,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les commandes de paniers réunies avant la tournée",
     "resume_court": "Les commandes venues du téléphone, des messages, du marché ou d'internet sont réunies, avec les quantités et les arrêts à vérifier.",

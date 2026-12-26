@@ -167,8 +167,8 @@ export async function emettreLienQuestionnaire(questionnaireId: string): Promise
  * Enregistre les réponses d'un stagiaire à son questionnaire (via token).
  *
  * - Valide noteGlobale ∈ [1..5] si fournie.
- * - Pose reponduAt = now() lors de la première soumission.
- * - Retourne null si le token est inconnu.
+ * - Pose reponduAt = now() lors de la première soumission, la SEULE acceptée.
+ * - Retourne null si le token est inconnu ou si le questionnaire est déjà soumis.
  *
  * Stub-aware : lève si DATABASE_URL contient "stub.invalid".
  */
@@ -198,9 +198,7 @@ export async function soumettreReponses(
     select: {
       id: true,
       type: true,
-      // `reponduAt` AVANT écriture : c'est lui qui distingue la première
-      // soumission d'une re-soumission — le versement aux registres ne doit
-      // avoir lieu qu'une fois.
+      // Déjà rempli : une re-soumission (onglet resté ouvert) est refusée.
       reponduAt: true,
       // 🔴 La réponse EXISTANTE, pour y relire la précision de santé chiffrée
       // (`detailAdaptationChiffre`) et la reporter : l'écriture ci-dessous
@@ -223,11 +221,9 @@ export async function soumettreReponses(
     },
   });
 
-  if (questionnaire === null) {
+  if (questionnaire === null || questionnaire.reponduAt !== null) {
     return null;
   }
-
-  const premiereSoumission = questionnaire.reponduAt === null;
 
   // Un SEUL instant pour l'horodatage et pour le versement : `reponduAt` en base
   // et la date de l'évaluation transcrite doivent désigner le même moment, pas
@@ -239,24 +235,26 @@ export async function soumettreReponses(
   //      (console) pourrait sinon FORGER le marqueur, et l'écran afficherait
   //      « Précision fournie » sans qu'aucune précision n'existe.
   //   2. Puis REPORTÉE depuis la ligne existante : cette écriture remplace
-  //      tout le JSON, et aucun serveur n'empêche une re-soumission. Sans ce
-  //      report, elle effacerait sans bruit la précision chiffrée — une perte,
-  //      contraire à la rétention de 5 ans.
+  //      tout le JSON. Sans ce report, elle effacerait sans bruit une précision
+  //      chiffrée déjà rangée — une perte, contraire à la rétention de 5 ans.
   const reponsesEcrites = reporterDetailChiffre(
     questionnaire.reponses,
     retirerCleReservee(input.reponses),
   );
 
-  const updated = await prisma.questionnaire.update({
-    where: { id: questionnaire.id },
+  // 🔒 La condition `reponduAt: null` est dans l'ÉCRITURE : de deux envois
+  // simultanés qui ont tous deux lu « sans réponse », la base n'en accepte qu'un.
+  // L'autre s'arrête ici, avant tout versement aux registres.
+  const { count } = await prisma.questionnaire.updateMany({
+    where: { id: questionnaire.id, reponduAt: null },
     data: {
       reponses: reponsesEcrites as never,
       reponduAt: dateReponse,
       ...(input.noteGlobale !== undefined ? { noteGlobale: input.noteGlobale } : {}),
       ...(input.origine !== undefined ? { origineReponse: input.origine } : {}),
     },
-    select: { id: true },
   });
+  if (count === 0) return null;
 
   // ── Versement aux registres Qualiopi ────────────────────────────────────────
   //
@@ -269,7 +267,7 @@ export async function soumettreReponses(
   // motif dominant du dépôt : le code existe (`createEvaluation`,
   // `creerAppreciation`), personne ne l'appelait ici.
   //
-  // Deux versements, à la PREMIÈRE soumission seulement :
+  // Deux versements (seule la première soumission arrive jusqu'ici) :
   //
   // - positionnement → évaluation des acquis INITIALE, transcription de
   //   l'auto-évaluation `niveauParObjectif` (échelle 1..3, la même que la
@@ -285,47 +283,43 @@ export async function soumettreReponses(
   // enregistré, c'est l'essentiel. Mais l'échec est journalisé BRUYAMMENT :
   // un versement silencieusement perdu recréerait exactement le trou qu'on
   // vient de payer.
-  if (premiereSoumission) {
-    try {
-      const trainee = questionnaire.enrollment.trainee;
-      const nomComplet = `${trainee?.prenom ?? ""} ${trainee?.nom ?? ""}`.trim();
-      const sessionDuQuestionnaire = questionnaire.enrollment.session;
+  try {
+    const trainee = questionnaire.enrollment.trainee;
+    const nomComplet = `${trainee?.prenom ?? ""} ${trainee?.nom ?? ""}`.trim();
+    const sessionDuQuestionnaire = questionnaire.enrollment.session;
 
-      await verserAuxRegistres({
-        type: questionnaire.type,
-        enrollmentId: questionnaire.enrollment.id,
-        traineeId: questionnaire.enrollment.traineeId,
-        clientId: sessionDuQuestionnaire?.clientId ?? null,
-        reponses: input.reponses,
-        dateReponse,
-        dateDebutSession:
-          sessionDuQuestionnaire?.dateDebut instanceof Date
-            ? sessionDuQuestionnaire.dateDebut
-            : null,
-        stagiaire: nomComplet === "" ? "Le ou la stagiaire" : nomComplet,
-        titreSession: sessionDuQuestionnaire?.titreSession ?? "sa session",
-        ...(input.noteGlobale !== undefined ? { noteGlobale: input.noteGlobale } : {}),
-      });
-    } catch (err) {
-      console.error(
-        `[satisfaction-service] versement aux registres ÉCHOUÉ (questionnaire ${questionnaire.id}, type ${questionnaire.type}) — à transcrire manuellement :`,
-        err instanceof Error ? err.message : String(err),
-      );
-    }
-
-    // Chantier QNC, L09 — une note de 2/5 ou moins ouvre un examen au registre
-    // des incidents (interrupteur `qualiopi.reclamations.actif`). Fail-soft :
-    // ne lève jamais, la soumission est déjà enregistrée.
-    await ouvrirExamenSiNoteFaible({
-      questionnaireId: questionnaire.id,
+    await verserAuxRegistres({
       type: questionnaire.type,
       enrollmentId: questionnaire.enrollment.id,
-      noteGlobale: input.noteGlobale,
-      origine: input.origine,
+      traineeId: questionnaire.enrollment.traineeId,
+      clientId: sessionDuQuestionnaire?.clientId ?? null,
+      reponses: input.reponses,
+      dateReponse,
+      dateDebutSession:
+        sessionDuQuestionnaire?.dateDebut instanceof Date ? sessionDuQuestionnaire.dateDebut : null,
+      stagiaire: nomComplet === "" ? "Le ou la stagiaire" : nomComplet,
+      titreSession: sessionDuQuestionnaire?.titreSession ?? "sa session",
+      ...(input.noteGlobale !== undefined ? { noteGlobale: input.noteGlobale } : {}),
     });
+  } catch (err) {
+    console.error(
+      `[satisfaction-service] versement aux registres ÉCHOUÉ (questionnaire ${questionnaire.id}, type ${questionnaire.type}) — à transcrire manuellement :`,
+      err instanceof Error ? err.message : String(err),
+    );
   }
 
-  return { id: updated.id };
+  // Chantier QNC, L09 — une note de 2/5 ou moins ouvre un examen au registre
+  // des incidents (interrupteur `qualiopi.reclamations.actif`). Fail-soft :
+  // ne lève jamais, la soumission est déjà enregistrée.
+  await ouvrirExamenSiNoteFaible({
+    questionnaireId: questionnaire.id,
+    type: questionnaire.type,
+    enrollmentId: questionnaire.enrollment.id,
+    noteGlobale: input.noteGlobale,
+    origine: input.origine,
+  });
+
+  return { id: questionnaire.id };
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

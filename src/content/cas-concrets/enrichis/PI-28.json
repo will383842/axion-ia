@@ -1,9 +1,9 @@
 {
   "id": "PI-28",
   "requete_principale": "remplaçant pour un créneau vide",
-  "titre_question": "Comment trouver un remplaçant pour un créneau vide avec l'IA ?",
-  "meta_description": "Trouver un remplaçant pour un créneau vide avec l'IA : compétence voulue, personnes disponibles et choix de la responsable. Exemple fictif.",
-  "reponse_directe": "L'IA peut vous aider à trouver un remplaçant pour un créneau vide, en listant les personnes qui se sont dites disponibles et ont la compétence voulue. Axion-IA.com met en place ce planning ; la responsable choisit, puis la personne choisie accepte la demande.",
+  "titre_question": "Remplaçant pour un créneau vide : que peut faire l'IA ?",
+  "meta_description": "Trouver un remplaçant pour un créneau vide avec l'IA : disponibilités déclarées, compétence voulue, choix de la responsable puis accord de la personne.",
+  "reponse_directe": "Pour trouver un remplaçant pour un créneau vide, l'IA peut chercher parmi les personnes qui se sont dites disponibles et ont la compétence voulue. Les TPE et les PME disposent avec Axion-IA.com de ce planning, où la responsable choisit et la personne accepte.",
   "definition": "Trouver un remplaçant pour un créneau vide consiste à proposer ce créneau à une personne disponible qui sait tenir le poste, et à recueillir son accord.",
   "intertitres": {
     "gain": "Regarder l'équipe avant d'appeler ailleurs",
@@ -63,7 +63,7 @@
       "reponse": "Les disponibilités se recueillent par un message court ou un formulaire que chacun remplit à son rythme, à la date convenue. Demandez les jours et les plages proposés, sans explication. Rappelez la mise à jour régulièrement, et laissez chacun corriger sa réponse à tout moment."
     },
     {
-      "question": "Que se passe-t-il si la personne ne répond pas ?",
+      "question": "Que se passe-t-il si le remplaçant sollicité ne répond pas ?",
       "reponse": "Une demande sans réponse laisse le créneau affiché comme vide, et non comme pourvu. La responsable peut appeler la personne ou proposer le créneau à une autre de la liste. Fixez une heure de retour dans le message pour savoir quand passer à la suite."
     },
     {
@@ -71,11 +71,20 @@
       "reponse": "Quand aucun volontaire ne correspond, la liste le montre tout de suite, ce qui laisse le temps de choisir une autre solution. La responsable peut ajuster le service, demander une aide extérieure ou appeler une agence d'intérim. L'outil ne choisit aucune de ces options à sa place."
     }
   ],
-  "chiffre_public": null,
-  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "chiffre_public": {
+    "phrase": "Selon l'Insee, les salariés du privé ont été absents pour maladie 10,6 jours en moyenne en 2024.",
+    "valeur": "10,6 jours",
+    "periode": "2024",
+    "source": "Insee",
+    "titre": "Le marché du travail en 2024 : l’emploi salarié ralentit encore, le pouvoir d’achat des salaires se redresse (Insee Références, édition 2025)",
+    "url": "https://www.insee.fr/fr/statistiques/fichier/8376894/ECRT2025-VE.pdf",
+    "publie_le": "2025",
+    "consulte_le": "2026-12-26",
+    "extrait": "le repli pour les salariés du privé a été de ‑1,1 jour en cumulé sur ces deux années, pour atteindre 10,6 jours d’absence pour maladie par an en 2024."
+  },
   "liens": {
     "situation": null,
-    "article": null
+    "article": "recruter-ou-se-faire-accompagner-ia-pme"
   },
   "image": {
     "alt": "Créneau vide fictif du 13 mars, mis en couleur ; Amel et Chloé y sont toutes deux proposées.",
@@ -89,7 +98,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les personnes disponibles listées pour chaque créneau vide",
     "resume_court": "Pour un créneau vide, les personnes disponibles et compétentes sont listées sans note ; la responsable choisit et la personne accepte.",

@@ -106,6 +106,19 @@ describe("virement à venir d'une pièce sans régime enregistré", () => {
     expect(h.lectures).toEqual(["findMany"]);
   });
 
+  it("le jour d'effet exact prend déjà le NOUVEAU régime, la veille garde l'ancien", async () => {
+    h.changements = [
+      changement("2026-03-01"),
+      changement("2026-11-01", { regimeTva: "franchise_293b", regimeAvant: "assujetti" }),
+    ];
+    h.commissions = [ligne("0001", "2026-10-31T10:00:00Z"), ligne("0002", "2026-11-01T10:00:00Z")];
+    const vue = await lireEspaceCommissions({ id: MOI, regimeTva: "assujetti" }, NOW);
+    expect(vue.virements.map((v) => [v.numero, v.regime])).toEqual([
+      ["AXI-APP-2026-0001", "assujetti"],
+      ["AXI-APP-2026-0002", "franchise_293b"],
+    ]);
+  });
+
   it("la lecture groupée donne, jour par jour, le même régime que la lecture de la console", async () => {
     h.changements = [
       changement("2026-03-01"),

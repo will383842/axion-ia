@@ -2,8 +2,8 @@
   "id": "OC-02",
   "requete_principale": "relancer une livraison en retard",
   "titre_question": "Comment relancer une livraison en retard avec l'IA ?",
-  "meta_description": "Relancer une livraison en retard avec l'IA : un brouillon au fournisseur avec la commande et la date promise. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut préparer un brouillon pour relancer une livraison en retard auprès du fournisseur, avec le numéro de commande, les articles attendus et la date promise. Axion-IA.com met en place cette aide avec les TPE et les PME ; vous relisez et envoyez.",
+  "meta_description": "Relancer une livraison en retard avec l'IA : un brouillon au fournisseur avec la commande et la date promise, envoyé seulement après votre clic.",
+  "reponse_directe": "Pour relancer une livraison en retard, l'IA prépare au fournisseur un brouillon avec le numéro de commande, les articles attendus et la date promise. Dans les TPE et les PME, Axion-IA.com relie ce brouillon au suivi des commandes, et rien ne part sans un clic.",
   "definition": "Relancer une livraison en retard, c'est demander à un fournisseur une nouvelle date pour une marchandise commandée qui n'est pas arrivée au jour promis.",
   "intertitres": {
     "gain": "Une relance prête, avec les bons détails",
@@ -79,7 +79,7 @@
   "motif": "Aucun chiffre public retenu : aucune donnée vérifiée ne porte sur l'oubli de relancer une livraison.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "questions-prestataire-ia-avant-de-signer"
   },
   "image": {
     "alt": "Relance fictive : commande 214, attendue le 16 mars, ligne en couleur, et toujours non reçue.",
@@ -93,7 +93,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "La relance au fournisseur en brouillon, avec la bonne commande",
     "resume_court": "Chaque relance au fournisseur est préparée en brouillon, avec le numéro de commande et la date promise.",

@@ -1,9 +1,9 @@
 {
   "id": "OC-24",
   "requete_principale": "repérer un nouveau concurrent",
-  "titre_question": "Comment repérer un nouveau concurrent avec l'IA ?",
-  "meta_description": "Repérer un nouveau concurrent avec l'IA : ouvertures, offres et salons locaux, réunis chaque semaine avec leur source. Exemple fictif et limites.",
-  "reponse_directe": "L'IA peut vous aider à repérer un nouveau concurrent, en réunissant chaque semaine dans une note des annonces publiques sur les sujets que vous choisissez. Axion-IA.com met en place cette note avec les TPE et les PME ; vous vérifiez la source et décidez quoi faire.",
+  "titre_question": "L'IA peut-elle repérer un nouveau concurrent ?",
+  "meta_description": "Repérer un nouveau concurrent avec l'IA : ouvertures, offres et salons locaux réunis chaque semaine, chacun avec la page qui l'annonce.",
+  "reponse_directe": "L'IA aide à repérer un nouveau concurrent en réunissant chaque semaine, dans une note, des annonces publiques sur les sujets que vous choisissez. Cette veille locale, qu'Axion-IA.com règle avec des TPE et des PME, laisse chacun vérifier la source et décider.",
   "definition": "Repérer un nouveau concurrent consiste à remarquer, dans des annonces publiques, qu'une entreprise proche de la vôtre ouvre ou propose une offre comparable à vos clients.",
   "intertitres": {
     "gain": "Apprendre l'ouverture autrement que par un client",
@@ -74,7 +74,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "accompagnement-ia-pme-dans-la-duree"
   },
   "image": {
     "alt": "Trois nouveautés fictives datées d'avril ; l'annonce du nouveau magasin est mise en couleur.",
@@ -88,7 +88,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les nouveautés autour de vous réunies chaque semaine",
     "resume_court": "Chaque semaine, une note courte réunit les ouvertures, les offres et les annonces locales sur les sujets que vous avez choisis.",

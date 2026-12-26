@@ -1,9 +1,9 @@
 {
   "id": "OC-19",
-  "requete_principale": "promesses du dirigeant aux clients",
-  "titre_question": "Comment suivre les promesses du dirigeant aux clients avec l'IA ?",
-  "meta_description": "Suivre les promesses du dirigeant aux clients avec l'IA : sa boîte professionnelle, des tâches à confirmer, un rappel avant la date. Exemple fictif.",
-  "reponse_directe": "L'IA peut relever les promesses du dirigeant aux clients dans sa boîte professionnelle, à sa demande, et les proposer en tâches. Axion-IA.com met en place ce rappel ; le dirigeant confirme ou rejette chaque tâche proposée avant qu'elle soit suivie et rappelée.",
+  "requete_principale": "promesses aux clients",
+  "titre_question": "Comment suivre ses promesses aux clients avec l'IA ?",
+  "meta_description": "Suivre ses promesses aux clients avec l'IA : devis, factures et rappels promis deviennent des tâches que le dirigeant confirme.",
+  "reponse_directe": "Pour suivre ses promesses aux clients, l'IA les relève, à la demande du dirigeant, dans sa boîte professionnelle, puis les propose comme des tâches. Artisans, TPE et PME confient ce réglage à Axion-IA.com, et le dirigeant confirme ou rejette chaque tâche avant tout rappel.",
   "definition": "Les promesses du dirigeant aux clients sont les engagements qu'il prend lui-même, comme envoyer un devis ou rappeler à une date, et qu'il doit ensuite tenir.",
   "intertitres": {
     "gain": "Tenir la parole donnée un vendredi soir",
@@ -76,7 +76,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "accompagnement-ia-pme-dans-la-duree"
   },
   "image": {
     "alt": "Trois engagements fictifs sur cinq ; le plan de Noé, à confirmer, est mis en couleur.",
@@ -90,7 +90,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Vos propres promesses relevées, confirmées par vous puis rappelées",
     "resume_court": "À votre demande, les engagements écrits depuis votre boîte professionnelle ou dictés après un appel deviennent des tâches à confirmer.",

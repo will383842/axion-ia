@@ -1,9 +1,9 @@
 {
   "id": "TR-04",
   "requete_principale": "vérifier un accusé de commande",
-  "titre_question": "Comment vérifier un accusé de commande avec l'IA ?",
-  "meta_description": "Comment vérifier un accusé de commande avec l'IA : prix, quantités et dates comparés à votre commande. Exemple sur données fictives, conditions et limites.",
-  "reponse_directe": "L'IA peut vérifier un accusé de commande en le comparant ligne par ligne à votre commande, puis en signalant les écarts de prix, quantité ou date. Axion-IA.com met en place ce contrôle avec les TPE et les PME ; l'acheteur accepte ou conteste chaque écart.",
+  "titre_question": "Pourquoi vérifier un accusé de commande avec l'IA ?",
+  "meta_description": "Vérifier un accusé de commande avec l'IA : hausse de prix sur une ligne et livraison décalée d'une semaine repérées à temps.",
+  "reponse_directe": "Vérifier un accusé de commande avec l'IA permet de voir avant la livraison un prix, une quantité ou une date qui diffère de la commande. Les TPE et les PME acceptent ou contestent chaque écart relevé par le contrôle qu'Axion-IA.com installe.",
   "definition": "Vérifier un accusé de commande consiste à comparer ce que le fournisseur confirme avec votre commande : articles, quantités, prix et dates de livraison.",
   "intertitres": {
     "gain": "Contester avant la livraison",
@@ -74,7 +74,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "risques-automatiser-ia-petite-entreprise"
   },
   "image": {
     "alt": "Quatre lignes du tableau fictif des quatre articles ; le prix des équerres est mis en couleur.",
@@ -89,7 +89,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Chaque accusé de commande comparé à votre commande",
     "resume_court": "Chaque accusé de commande est comparé à votre commande, et les écarts de prix, de quantité ou de date vous sont signalés.",

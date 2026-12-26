@@ -1,9 +1,9 @@
 {
   "id": "NV-67",
   "requete_principale": "cotisation de chaque fédération",
-  "titre_question": "Comment calculer la cotisation de chaque fédération avec l'IA ?",
-  "meta_description": "Calculer la cotisation de chaque fédération avec l'IA : effectif total, même définition et règle votée. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut aider une confédération à calculer la cotisation de chaque fédération, à partir d'un effectif total défini de la même façon. Axion-IA.com met en place ce calcul avec votre équipe ; chaque fédération relit son détail et valide son chiffre avant l'appel de cotisation.",
+  "titre_question": "L'IA peut-elle calculer la cotisation de chaque fédération ?",
+  "meta_description": "Calculer la cotisation de chaque fédération avec l'IA : effectifs comptés pareil, règle votée appliquée et détail montré avant l'appel.",
+  "reponse_directe": "L'IA peut aider une confédération à calculer la cotisation de chaque fédération, à partir d'un effectif total défini de la même façon. Une confédération professionnelle arrête sa définition avec Axion-IA.com, et chaque fédération de TPE ou PME valide son chiffre.",
   "definition": "La cotisation de chaque fédération est le montant demandé à un membre de la confédération, calculé à partir de son effectif selon la règle votée.",
   "intertitres": {
     "gain": "Une même définition pour tous",
@@ -74,7 +74,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "entreprises-accompagnement-ia-tpe-pme-gestion"
   },
   "image": {
     "alt": "Cotisations fictives de trois fédérations ; le montant le plus élevé, Bois, est mis en couleur.",
@@ -88,7 +88,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Des cotisations calculées avec la même règle pour tous",
     "resume_court": "Effectifs au même format, règle votée appliquée et montant détaillé pour chaque fédération.",

@@ -1,9 +1,9 @@
 {
   "id": "NV-29",
   "requete_principale": "proposer des travaux d'hivernage",
-  "titre_question": "Comment proposer des travaux d'hivernage de bateaux avec l'IA ?",
-  "meta_description": "Proposer des travaux d'hivernage avec l'IA : constats dictés, photos, prix de l'atelier et planning. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut aider un chantier naval à proposer des travaux d'hivernage chiffrés, à partir des constats de sortie d'eau. Axion-IA.com met en place ce suivi avec les TPE et les PME ; vous relisez chaque proposition avant envoi et placez les travaux acceptés au planning.",
+  "titre_question": "L'IA peut-elle proposer des travaux d'hivernage de bateaux ?",
+  "meta_description": "Proposer des travaux d'hivernage avec l'IA : constats dictés au quai, photos, prix de l'atelier et mois réservé après accord du propriétaire.",
+  "reponse_directe": "L'IA peut aider un chantier naval à proposer des travaux d'hivernage chiffrés, à partir des constats de sortie d'eau. Le suivi des propositions prend forme avec Axion-IA.com dans les TPE et les PME du nautisme, qui relisent avant envoi et planifient les accords.",
   "definition": "Proposer des travaux d'hivernage consiste à envoyer à chaque propriétaire, après la sortie de son bateau, les interventions conseillées pour l'hiver, avec des photos et un prix.",
   "intertitres": {
     "gain": "Donner du travail aux mois calmes",
@@ -73,7 +73,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "agence-ia-consultant-ou-cabinet-pme"
   },
   "image": {
     "alt": "Trois bateaux fictifs et leur mois au planning ; la Sterne, non placée, est en couleur.",
@@ -87,7 +87,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Des travaux d'hiver proposés après chaque sortie d'eau",
     "resume_court": "Les constats faits à la sortie d'eau deviennent des propositions illustrées, puis des travaux placés au planning d'hiver.",

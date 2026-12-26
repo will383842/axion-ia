@@ -149,19 +149,34 @@ export async function enregistrerReponsePresence(
   const c = await charger(token, new Date());
   if (!c.ok) return c;
   if (c.demandeId === null) return { ok: false, raison: "aucune_demande" };
-  if (c.derniereReponse === choix) return { ok: true, enregistre: false, reponse: choix };
+  const { demandeId, enrollmentId, sessionId } = c;
 
-  await prisma.remiseRetour.create({
-    data: {
-      sessionId: c.sessionId,
-      enrollmentId: c.enrollmentId,
-      nature: "reponse",
-      remiseId: c.demandeId,
-      destinataire: "stagiaire",
-      canal: "espace",
-      objet: OBJET_DE[choix],
-      libelle: LIBELLES[choix],
-    },
+  // Deux envois simultanés (deux onglets) : la dernière réponse se lit et s'écrit sous un
+  // verrou par inscription, sinon les deux liraient « rien » et écriraient deux lignes.
+  return prisma.$transaction(async (tx) => {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`presence.reponse:${enrollmentId}`}))`;
+    const derniere = await tx.remiseRetour.findFirst({
+      where: { enrollmentId, nature: "reponse", objet: { startsWith: OBJET_PRESENCE_DEMANDE } },
+      select: { objet: true },
+      orderBy: { survenuLe: "desc" },
+    });
+    if (derniere !== null && reponseDepuisObjet(derniere.objet) === choix) {
+      return { ok: true, enregistre: false, reponse: choix };
+    }
+    await tx.remiseRetour.create({
+      data: {
+        sessionId,
+        enrollmentId,
+        nature: "reponse",
+        remiseId: demandeId,
+        destinataire: "stagiaire",
+        canal: "espace",
+        objet: OBJET_DE[choix],
+        libelle: LIBELLES[choix],
+        // Daté APRÈS le verrou : la dernière réponse écrite est aussi la plus récente.
+        survenuLe: new Date(),
+      },
+    });
+    return { ok: true, enregistre: true, reponse: choix };
   });
-  return { ok: true, enregistre: true, reponse: choix };
 }

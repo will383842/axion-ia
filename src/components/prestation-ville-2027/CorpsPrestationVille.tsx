@@ -123,7 +123,7 @@ export function CorpsPrestationVille2027({
               <p className="pv-carte-n">{f.nom}</p>
               <p className="pv-carte-s">{`${ville.nameFr} · ${region.nameFr}`}</p>
               <p className="pv-carte-r">
-                {`${fmtPopulation(ville.population, "fr")} habitants · ${libelleDepartement(ville)}`}
+                {`${fmtPopulation(ville.population, "fr")} habitants (INSEE) · ${libelleDepartement(ville)}`}
               </p>
             </div>
           </div>
@@ -166,10 +166,15 @@ export function CorpsPrestationVille2027({
             <Titre niveau={2} id="pv-local" texte={{ avant: "Ce qui compte ", accent: a }} />
             <ul className="pv-local">
               {local.raisons.map((r) => (
-                <li key={r}>{r}</li>
+                <li key={r.texte}>
+                  {r.texte}{" "}
+                  <a href={r.source} rel="noopener nofollow" target="_blank" className="pv-lien">
+                    {new URL(r.source).hostname.replace(/^www\./, "")}
+                  </a>
+                </li>
               ))}
             </ul>
-            <p className="p27-micro">Source : INSEE (population, code officiel géographique).</p>
+            <p className="p27-micro">Chaque fait renvoie à sa source publique.</p>
           </Section>
         ) : null}
 

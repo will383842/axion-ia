@@ -1,9 +1,9 @@
 {
   "id": "JC-20",
   "requete_principale": "note de veille réglementaire",
-  "titre_question": "Comment préparer une note de veille réglementaire avec l'IA ?",
-  "meta_description": "Préparer une note de veille réglementaire avec l'IA : sources triées, dates relevées, personne désignée. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut préparer une note de veille réglementaire en triant les parutions selon votre métier et en résumant les changements annoncés. Axion-IA.com met en place cette veille avec les TPE et les PME ; votre référent vérifie chaque texte avant diffusion.",
+  "titre_question": "L'IA peut-elle préparer une note de veille réglementaire ?",
+  "meta_description": "Une note de veille réglementaire préparée par l'IA : sources triées, dates relevées, personne désignée. Exemple d'un atelier : deux sujets à vérifier.",
+  "reponse_directe": "Oui, l'IA peut préparer une note de veille réglementaire en triant les parutions selon votre métier et en résumant les changements. Les TPE et les PME règlent avec Axion-IA.com les sources à suivre et le référent qui relit avant diffusion.",
   "definition": "Une note de veille réglementaire est un document court qui signale les textes parus touchant une activité, leur date annoncée, le lien source et la personne chargée du suivi.",
   "intertitres": {
     "gain": "Voir arriver le sujet plus tôt",
@@ -74,7 +74,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "accompagnement-ia-pme-dans-la-duree"
   },
   "image": {
     "alt": "Trois sujets de veille fictifs ; le stockage des solvants, à vérifier, est mis en couleur.",
@@ -88,7 +88,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Une page de veille sur les textes qui touchent votre métier",
     "resume_court": "Les parutions des sources choisies sont triées pour votre métier et résumées avec leur lien, une date et un suivi.",

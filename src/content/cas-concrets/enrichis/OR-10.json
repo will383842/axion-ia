@@ -1,9 +1,9 @@
 {
   "id": "OR-10",
   "requete_principale": "rendez-vous chez un élu",
-  "titre_question": "Comment préparer un rendez-vous chez un élu avec l'IA ?",
-  "meta_description": "Préparer un rendez-vous chez un élu avec l'IA : faits retrouvés, sources jointes et points non prouvés signalés. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut aider à préparer un rendez-vous chez un élu en retrouvant les faits utiles, leurs sources et l'historique des échanges, puis en rédigeant un brouillon de dossier. Axion-IA.com met en place cette méthode avec les petites organisations ; votre direction décide du message.",
+  "titre_question": "Rendez-vous chez un élu : comment le préparer avec l'IA ?",
+  "meta_description": "Préparer un rendez-vous chez un élu avec l'IA : chaque argument rattaché à sa source, et les points non prouvés mis à part.",
+  "reponse_directe": "Pour préparer un rendez-vous chez un élu, l'IA aide à réunir les faits utiles, leurs sources, les échanges passés et un brouillon de dossier à relire. Organisations professionnelles et associations adoptent cette méthode avec Axion-IA.com, et leur direction arrête le message.",
   "definition": "Un rendez-vous chez un élu est un temps d'échange où une organisation présente la situation de ses membres, des faits vérifiables et des demandes précises qu'elle souhaite voir étudiées.",
   "intertitres": {
     "gain": "Des faits retrouvés, des sources jointes",
@@ -73,7 +73,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "former-equipes-ia-ou-faire-automatiser"
   },
   "image": {
     "alt": "Trois lignes du tableau fictif des arguments ; la baisse, non prouvée, est mise en couleur.",
@@ -87,7 +87,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Un dossier d'entrevue avec des faits et leurs sources",
     "resume_court": "Faits, sources et historique sont réunis dans un brouillon de dossier, que la direction relit avant le rendez-vous avec l'élu.",

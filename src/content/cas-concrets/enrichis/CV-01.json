@@ -1,9 +1,9 @@
 {
   "id": "CV-01",
   "requete_principale": "répondre aux visiteurs du soir",
-  "titre_question": "Comment répondre aux visiteurs du soir avec l'IA ?",
-  "meta_description": "Répondre aux visiteurs du soir avec l'IA : zone, tarifs validés et demandes transmises à l'équipe. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut répondre aux visiteurs du soir sur votre site, à partir des informations que vous avez validées, et noter leurs coordonnées. Axion-IA.com met en place cet assistant avec les TPE et les PME ; toute demande non prévue attend votre équipe.",
+  "titre_question": "L'IA peut-elle répondre aux visiteurs du soir ?",
+  "meta_description": "Répondre aux visiteurs du soir avec l'IA : zone et tarifs validés, puis demande de passage transmise à l'équipe pour le lendemain matin.",
+  "reponse_directe": "L'IA peut répondre aux visiteurs du soir sur votre site, à partir des informations que vous avez validées, et noter leurs coordonnées. Pour les TPE et les PME, Axion-IA.com prépare l'assistant et transmet à votre équipe toute demande non prévue.",
   "definition": "Répondre aux visiteurs du soir consiste à donner, quand l'entreprise est fermée, une information fiable aux personnes qui consultent son site et à recueillir leur demande.",
   "intertitres": {
     "gain": "Le matin, des demandes déjà décrites",
@@ -79,7 +79,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "questions-prestataire-ia-avant-de-signer"
   },
   "image": {
     "alt": "Trois questions fictives du soir ; le passage demandé à 8 h, transmis à l'équipe, est mis en couleur.",
@@ -93,7 +93,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Un assistant sur votre site répond le soir avec vos informations",
     "resume_court": "Un assistant répond aux questions courantes avec vos informations validées et transmet à l'équipe les demandes qui demandent une personne.",

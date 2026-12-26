@@ -1,9 +1,9 @@
 {
   "id": "SP-02",
   "requete_principale": "grouper les achats de matériaux",
-  "titre_question": "Comment grouper les achats de matériaux avec l'IA ?",
-  "meta_description": "Comment grouper les achats de matériaux avec l'IA : commandes de chantiers réunies, prix comparés, lignes à regrouper. Exemple fictif et limites.",
-  "reponse_directe": "L'IA peut vous aider à grouper les achats de matériaux en rapprochant les commandes de vos chantiers et en comparant les prix payés. Axion-IA.com met en place ce comparatif avec les PME ; votre responsable des achats décide des regroupements et des fournisseurs.",
+  "titre_question": "Peut-on grouper les achats de matériaux avec l'IA ?",
+  "meta_description": "L'IA aide à grouper les achats de matériaux : commandes de chantiers réunies, prix au mètre carré comparés. Exemple fictif d'un carrelage payé trois prix.",
+  "reponse_directe": "Oui, l'IA aide à grouper les achats de matériaux en rapprochant les commandes de vos chantiers et en comparant les prix payés. Dans une PME, votre responsable des achats choisit ensuite les fournisseurs à partir du comparatif monté par Axion-IA.com.",
   "definition": "Grouper les achats de matériaux consiste à réunir les besoins de plusieurs chantiers pour les négocier ou les commander ensemble, au lieu de traiter chaque commande séparément.",
   "intertitres": {
     "gain": "Comparer avant la prochaine commande",
@@ -74,7 +74,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "entreprises-accompagnement-ia-tpe-pme-gestion"
   },
   "image": {
     "alt": "Tableau fictif des prix hors taxes d'un carrelage sur trois chantiers, Verdun en couleur.",
@@ -88,7 +88,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les achats de matériaux de tous les chantiers comparés et regroupés",
     "resume_court": "Les commandes des chantiers sont réunies, les prix comparés et les achats groupables signalés au responsable des achats.",

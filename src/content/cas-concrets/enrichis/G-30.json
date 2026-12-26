@@ -1,9 +1,9 @@
 {
   "id": "G-30",
   "requete_principale": "chiffrer un poste de paysagiste",
-  "titre_question": "Comment chiffrer un poste de paysagiste avec l'IA ?",
-  "meta_description": "Chiffrer un poste de paysagiste avec l'IA : coût mensuel complet face à la marge des chantiers refusés. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut vous aider à chiffrer un poste de paysagiste en plaçant son coût mensuel complet, donné par votre comptable, face à la marge des chantiers refusés. Axion-IA.com met en place ce calcul avec vous ; vous fixez les hypothèses et décidez.",
+  "titre_question": "Chiffrer un poste de paysagiste : comment s'aider de l'IA ?",
+  "meta_description": "Chiffrer un poste de paysagiste avec l'IA : coût complet face aux chantiers refusés. Exemple fictif : seule l'hypothèse haute couvre le poste.",
+  "reponse_directe": "Pour chiffrer un poste de paysagiste avant d'embaucher, l'IA compare son coût mensuel complet à la marge des chantiers que vous avez refusés. Les hypothèses et la décision vous reviennent, et Axion-IA.com règle le calcul du poste avec les TPE du paysage.",
   "definition": "Chiffrer un poste de paysagiste consiste à comparer ce qu'il coûte chaque mois, tout compris, avec la marge que les chantiers ajoutés rapporteraient à l'entreprise.",
   "intertitres": {
     "gain": "Savoir si le carnet paie le poste",
@@ -73,7 +73,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "entreprises-accompagnement-ia-tpe-pme-gestion"
   },
   "image": {
     "alt": "Trois hypothèses fictives de marge face au coût d'un poste ; la basse est mise en couleur.",
@@ -87,7 +87,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Vos chantiers refusés paient-ils un poste de plus ?",
     "resume_court": "Posez le coût complet d'un poste face à la marge des chantiers refusés, hypothèse basse comprise, avant de décider.",

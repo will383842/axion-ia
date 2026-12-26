@@ -1,9 +1,9 @@
 {
   "id": "AO-52",
   "requete_principale": "pièces d'un marché gagné",
-  "titre_question": "Comment réunir les pièces d'un marché gagné avec l'IA ?",
-  "meta_description": "Réunir les pièces d'un marché gagné avec l'IA : demandes de l'acheteur, date reçue, responsable, suppléant et état. Exemple fictif et limites.",
-  "reponse_directe": "L'IA peut vous aider à réunir les pièces d'un marché gagné en relevant la demande de l'acheteur, sa date écrite, le responsable et l'état. Axion-IA.com met en place ce suivi avec les TPE et les PME ; vous relisez et envoyez les pièces.",
+  "titre_question": "Pièces d'un marché gagné : comment les réunir avec l'IA ?",
+  "meta_description": "Les pièces d'un marché gagné réunies avec l'IA : date écrite par l'acheteur, responsable et suppléant, même quand le destinataire est en congé.",
+  "reponse_directe": "Pour réunir les pièces d'un marché gagné, l'IA relève chaque demande, la date écrite par l'acheteur et l'état, puis la personne chargée complète. En cas d'absence, le relais prévu avec Axion-IA.com prévient le suppléant de la TPE ou de la PME.",
   "definition": "Réunir les pièces d'un marché gagné consiste à rassembler les documents que l'acheteur demande à l'entreprise retenue, avant la date écrite dans son message.",
   "intertitres": {
     "gain": "Le message lu même pendant une absence",
@@ -74,7 +74,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "accompagnement-ia-pme-dans-la-duree"
   },
   "image": {
     "alt": "Trois pièces fictives d'un marché gagné ; l'attestation d'assurance, encore à demander, est en couleur.",
@@ -88,7 +88,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les pièces demandées par l'acheteur suivies dès que votre offre est retenue",
     "resume_court": "Pièces demandées, date écrite par l'acheteur, responsable et état tiennent sur une seule liste.",

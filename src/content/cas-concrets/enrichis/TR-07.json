@@ -1,9 +1,9 @@
 {
   "id": "TR-07",
   "requete_principale": "préparer un colis pour l'étranger",
-  "titre_question": "Comment préparer un colis pour l'étranger avec l'IA ?",
-  "meta_description": "Comment préparer un colis pour l'étranger avec l'IA : commande, poids, quantités et pièces manquantes avant le départ. Exemple fictif.",
-  "reponse_directe": "L'IA aide à préparer un colis pour l'étranger en reprenant la commande, l'adresse, les poids et quantités, puis en signalant les pièces manquantes. Axion-IA.com met en place cette préparation avec les TPE et les PME ; votre déclarant en douane contrôle les documents et les envoie.",
+  "titre_question": "L'IA peut-elle préparer un colis pour l'étranger ?",
+  "meta_description": "Préparer un colis pour l'étranger avec l'IA : commande prête à contrôler, fiche produit absente et adresse incomplète signalées.",
+  "reponse_directe": "L'IA aide à préparer un colis pour l'étranger en reprenant la commande, l'adresse, les poids et les quantités, puis en signalant les pièces manquantes. Dans les TPE et PME équipées avec Axion-IA.com, le déclarant en douane contrôle et envoie les documents.",
   "definition": "Préparer un colis pour l'étranger consiste à réunir, avant son départ, les informations de la commande et les pièces demandées par la personne chargée de la douane.",
   "intertitres": {
     "gain": "Voir ce qui manque avant le départ",
@@ -74,7 +74,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "former-equipes-ia-ou-faire-automatiser"
   },
   "image": {
     "alt": "Dossiers fictifs de trois commandes ; la 121, sans fiche produit, est mise en couleur.",
@@ -88,7 +88,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Des colis pour l'étranger dont les pièces manquantes sont signalées avant le départ",
     "resume_court": "La commande alimente le dossier d'envoi, et les pièces manquantes sont signalées avant le départ du colis.",

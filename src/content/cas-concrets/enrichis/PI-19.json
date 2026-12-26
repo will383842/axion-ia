@@ -1,9 +1,9 @@
 {
   "id": "PI-19",
   "requete_principale": "retard sur l'objectif de devis",
-  "titre_question": "Comment voir un retard sur l'objectif de devis avec l'IA ?",
-  "meta_description": "Voir un retard sur l'objectif de devis avec l'IA : visites, devis et signatures comparés au plan de l'année. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut vous aider à voir tôt un retard sur l'objectif de devis, en comparant chaque mois visites, devis et signatures au plan. Axion-IA.com met en place ce suivi avec les TPE et les PME ; vous fixez objectifs et alertes, puis décidez du rattrapage.",
+  "titre_question": "L'IA peut-elle signaler un retard sur l'objectif de devis ?",
+  "meta_description": "Voir un retard sur l'objectif de devis avec l'IA pendant que l'année reste ouverte : visites, devis et signatures comparés chaque mois au plan.",
+  "reponse_directe": "Oui, l'IA peut signaler, dès la fin d'un mois, un retard sur l'objectif de devis en comparant visites, devis et signatures au plan. Avec Axion-IA.com, les TPE et les PME fixent leurs objectifs et leurs alertes, puis choisissent comment rattraper.",
   "definition": "Un retard sur l'objectif de devis est l'écart entre les devis prévus à une date donnée et ceux réellement envoyés, à corriger avant la fin d'année.",
   "intertitres": {
     "gain": "Réagir tant que l'année reste ouverte",
@@ -74,7 +74,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "accompagnement-ia-pme-dans-la-duree"
   },
   "image": {
     "alt": "Trois étapes fictives, fait sur prévu ; les devis, en retard, sont mis en couleur.",
@@ -88,7 +88,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "L'objectif de l'année, suivi de la visite à la signature",
     "resume_court": "L'objectif est découpé en visites, devis et signatures par mois, et le responsable est prévenu quand une étape prend du retard.",

@@ -1,9 +1,9 @@
 {
   "id": "OC-05",
   "requete_principale": "résumer un fil de messages",
-  "titre_question": "Comment résumer un fil de messages avec l'IA ?",
-  "meta_description": "Résumer un fil de messages avec l'IA : décisions, points ouverts et actions de chacun avant de répondre. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut résumer un fil de messages en séparant les décisions, les points ouverts et les actions de chacun. Axion-IA.com met en place ce résumé avec les TPE et les PME ; vous vérifiez les points importants, puis vous répondez au client.",
+  "titre_question": "L'IA peut-elle résumer un fil de messages ?",
+  "meta_description": "Résumer un fil de messages avec l'IA : décisions, points ouverts et actions de chacun, avec un renvoi vers chaque message d'origine.",
+  "reponse_directe": "Oui, l'IA peut résumer un fil de messages en séparant les décisions, les points ouverts et les actions de chacun. Axion-IA.com installe cette aide dans la messagerie des TPE et des PME, où chacun vérifie les points importants avant de répondre au client.",
   "definition": "Résumer un fil de messages consiste à ramener un long échange à quelques lignes : ce qui est décidé, ce qui reste ouvert et ce que chacun doit faire.",
   "intertitres": {
     "gain": "Répondre sans contredire l'équipe",
@@ -75,7 +75,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "former-equipes-ia-ou-faire-automatiser"
   },
   "image": {
     "alt": "Résumé fictif d'un échange en trois lignes ; la seconde remise, encore ouverte, est mise en couleur.",
@@ -89,7 +89,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les longs échanges résumés avant de répondre au client",
     "resume_court": "Un long fil de messages devient quelques lignes avec les décisions, les points ouverts et les actions de chacun.",

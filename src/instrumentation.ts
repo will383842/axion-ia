@@ -1,6 +1,13 @@
 // Next.js 16 instrumentation hook — runs once per runtime (node + edge).
 // Sentry server/edge init lives here per @sentry/nextjs v10 conventions.
 import * as Sentry from "@sentry/nextjs";
+import type { Event } from "@sentry/nextjs";
+
+import {
+  espaceV10Actif,
+  espaceV10Pour,
+  pilotesV10,
+} from "@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10";
 
 export async function register() {
   if (process.env["NEXT_RUNTIME"] === "nodejs") {
@@ -52,6 +59,127 @@ export async function register() {
   if (process.env["NEXT_RUNTIME"] === "edge") {
     await import("./sentry.edge.config");
   }
+  // Étiquette d'écran de l'espace apporteur. Un processeur, et non `onRequestError` : les erreurs de
+  // page et de route sont déjà capturées par l'enveloppe de `withSentryConfig`, et Sentry ignore la
+  // seconde capture du même objet.
+  try {
+    Sentry.addEventProcessor(etiqueterEcran);
+  } catch (err) {
+    console.error(
+      "[suivi-erreurs] étiquette d'écran non posée (le serveur démarre quand même) :",
+      err instanceof Error ? err.message : String(err),
+    );
+  }
+}
+
+const D = "/apporteur/dossier/[id]/[jeton]";
+
+/** Liste FERMÉE des écrans : une étiquette ne prend que ces valeurs, ou « autre ». */
+export const MODELES_DECRAN: readonly string[] = [
+  ...[
+    "",
+    "/aide",
+    "/avenant",
+    "/avenant-appel",
+    "/avenant-page",
+    "/challenge",
+    "/challenge/affiche/[challengeId]",
+    "/challenge/affiche/[challengeId]/pdf",
+    "/challenge/reglement/[challengeId]",
+    "/challenge/reglements",
+    "/charte",
+    "/commissions",
+    "/contrat",
+    "/demandes",
+    "/documents",
+    "/entreprises",
+    "/factures",
+    "/factures/[numero]",
+    "/fiche-commissions",
+    "/guide",
+    "/livret",
+    "/ma-page",
+    "/ma-page/apercu",
+    "/ma-page/apercu/cadre",
+    "/ma-page/corriger",
+    "/ma-page/demandes-contact",
+    "/ma-page/demandes-contact/export",
+    "/ma-page/photo-espace",
+    "/ma-page/photo/[taille]",
+    "/ma-page/retirer",
+    "/ma-page/sur-le-site",
+    "/mes-commissions",
+    "/outils",
+    "/photo",
+    "/photo/recentes",
+    "/photo/vignette",
+    "/releves/[numero]",
+    "/stats",
+    "/supports",
+    "/supports/carte/pdf",
+    "/supports/fiche/[cle]/pdf",
+    "/supports/kit-reseaux",
+    "/supports/kit-reseaux/[reseau]/[visuel]/png",
+  ].map((ecran) => D + ecran),
+  "/apporteur/dossier/compte/[demande]/[signature]",
+  "/apporteur/dossier/demande-contrat/[fiche]/[signature]",
+  "/apporteur/dossier/email/[demande]/[signature]",
+  "/apporteur/dossier/retrouver",
+];
+
+// Le plus précis d'abord : « compte/[demande]/… » passe avant « [id]/[jeton]/… ».
+const fixes = (m: string): number => m.split("/").filter((s) => !s.startsWith("[")).length;
+const PAR_PRECISION = [...MODELES_DECRAN]
+  .sort((a, b) => fixes(b) - fixes(a))
+  .map((modele) => ({ modele, segments: modele.split("/") }));
+
+/** Chemin d'un nom de transaction (« GET /x », « Page Server Component (/x) ») ou d'une adresse. */
+function cheminDe(source: string | undefined): string {
+  if (!source) return "";
+  const brut = /\(([^()]*)\)$/.exec(source)?.[1] ?? source.slice(source.lastIndexOf(" ") + 1);
+  const sansHote = brut.replace(/^https?:\/\/[^/]*/, "");
+  const segments = (sansHote.split(/[?#]/)[0] ?? "").split("/");
+  // Barres de fin retirées sans expression régulière : `/\/+$/` est quadratique.
+  let fin = segments.length;
+  while (fin > 0 && segments[fin - 1] === "") fin -= 1;
+  return segments.slice(0, fin).join("/");
+}
+
+function modeleDe(chemin: string): string {
+  const segments = chemin.split("/");
+  const trouve = PAR_PRECISION.find(
+    (m) =>
+      m.segments.length === segments.length &&
+      m.segments.every((s, i) => s.startsWith("[") || s === segments[i]),
+  );
+  return trouve?.modele ?? "autre";
+}
+
+/** Espace servi à cet apporteur. L'identifiant sert au calcul seulement, jamais à l'étiquette. */
+function espaceServi(adresse: string): "v10" | "actuel" | "inconnu" {
+  // Seulement juste après « dossier » : ailleurs (liens signés), l'identifiant n'est pas le sien.
+  const id = /^\/apporteur\/dossier\/([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})(?:\/|$)/i.exec(
+    adresse,
+  )?.[1];
+  if (id) return espaceV10Pour(id) ? "v10" : "actuel";
+  if (espaceV10Actif()) return "v10";
+  return pilotesV10().length === 0 ? "actuel" : "inconnu";
+}
+
+/** Pose `ecran` et `espace` sur les erreurs de l'espace apporteur ; laisse les autres intactes. */
+export function etiqueterEcran<E extends Event>(event: E): E {
+  if (event.type) return event; // mesures de performance : non étiquetées
+  const adresse = cheminDe(event.request?.url);
+  const transaction = cheminDe(event.transaction);
+  // Une erreur de gabarit nomme le gabarit, pas la page : l'adresse passe alors d'abord.
+  const sources = event.transaction?.startsWith("Layout")
+    ? [adresse, transaction]
+    : [transaction, adresse];
+  const chemin = sources.find((c) => c.startsWith("/apporteur/"));
+  if (chemin) {
+    event.tags = { ...event.tags, ecran: modeleDe(chemin), espace: espaceServi(adresse) };
+  }
+  return event;
 }
 
 /**

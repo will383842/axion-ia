@@ -40,7 +40,7 @@ export default async function RegistreApporteursPage({
   searchParams?: Promise<Record<string, string | undefined>>;
 }) {
   const { adminPrefix } = await params;
-  const acces = await gardePage("consultation", `/fr/${adminPrefix}/login`);
+  const acces = await gardePage("apporteurs_consultation", `/fr/${adminPrefix}/login`);
   if (!acces.autorise) return <AccesRefuse motif={acces.motif} retourHref={`/fr/${adminPrefix}`} />;
   const sp = (await searchParams) ?? {};
   const { requete, curseurRefuse } = demanderPageConsole(sp.curseur);

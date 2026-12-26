@@ -1,9 +1,9 @@
 {
   "id": "OC-48",
   "requete_principale": "page qui recule sur Google",
-  "titre_question": "Comment repérer une page qui recule sur Google avec l'IA ?",
-  "meta_description": "Repérer une page qui recule sur Google avec l'IA : suivi hebdomadaire, alerte et pistes à vérifier. Exemple sur données fictives et ses limites.",
-  "reponse_directe": "L'IA peut vous aider à repérer une page qui recule sur Google en comparant chaque semaine les positions relevées et en proposant des pistes. Axion-IA.com met en place ce suivi avec les TPE et les PME ; la personne responsable du site décide des corrections.",
+  "titre_question": "L'IA peut-elle repérer une page qui recule sur Google ?",
+  "meta_description": "Une page qui recule sur Google se repère avec l'IA : alerte dès trois places perdues, puis liens et contenu à vérifier sur la page.",
+  "reponse_directe": "L'IA peut repérer une page qui recule sur Google en comparant chaque semaine les positions relevées et en proposant des pistes. Axion-IA.com installe ce relevé hebdomadaire pour les TPE et les PME, dont la personne chargée du site décide des corrections.",
   "definition": "Une page qui recule sur Google apparaît plus bas qu'auparavant dans les résultats d'une recherche donnée, ce qui peut la rendre moins visible pour vos clients.",
   "intertitres": {
     "gain": "Regarder avant que les demandes baissent",
@@ -72,7 +72,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "accompagnement-ia-pme-dans-la-duree"
   },
   "image": {
     "alt": "Positions fictives de trois pages sur deux relevés ; le recul du tabouret est mis en couleur.",
@@ -86,7 +86,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les pages importantes suivies chaque semaine",
     "resume_court": "Les positions de vos pages clés sont relevées chaque semaine, avec une alerte et des pistes quand l'une recule.",

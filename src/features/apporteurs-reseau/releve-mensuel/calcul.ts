@@ -585,7 +585,9 @@ function report(ctx: Contexte, preparationAt: Date) {
     if (["annulee", "versee", "reprise", "retenue"].includes(c.statut)) continue;
     const statut =
       c.litigeDepuis !== null
-        ? "litige"
+        ? c.activite === "prime_challenge" && c.geleeParRecompte
+          ? "suspendue_recompte"
+          : "litige"
         : c.statut === "a_qualifier" || c.statut === "en_attente_vigilance"
           ? c.statut
           : null;

@@ -1,9 +1,9 @@
 {
   "id": "IS-28",
   "requete_principale": "devis chez le client",
-  "titre_question": "Comment faire un devis chez le client avec l'IA ?",
-  "meta_description": "Faire un devis chez le client avec l'IA : tarifs sur place, remise soumise à accord, lien qui expire. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut préparer un devis chez le client avec les tarifs en vigueur, accessibles sur place, et signaler toute remise hors limite. Axion-IA.com met en place cet accès protégé avec les TPE et les PME ; vous relisez, et le responsable accorde la remise.",
+  "titre_question": "Peut-on faire un devis chez le client avec l'IA ?",
+  "meta_description": "Faire un devis chez le client avec l'IA : notes dictées, tarifs en vigueur et remise de 150 € HT bloquée jusqu'à l'accord du responsable.",
+  "reponse_directe": "Oui, l'IA peut aider à faire un devis chez le client avec les tarifs en vigueur et signaler une remise hors limite. L'accès protégé depuis le téléphone est préparé par Axion-IA.com pour les TPE et les PME qui se déplacent.",
   "definition": "Un devis chez le client est un devis préparé et relu pendant la visite, avec les tarifs en vigueur et le dossier consultés depuis un téléphone ou un ordinateur portable.",
   "intertitres": {
     "gain": "Répondre tant que la visite est fraîche",
@@ -77,7 +77,7 @@
   "motif": "Aucun chiffre public vérifié n'explique le délai entre une visite et l'envoi du devis.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "recruter-ou-se-faire-accompagner-ia-pme"
   },
   "image": {
     "alt": "Étapes d'un devis fictif préparé sur place ; la remise attend l'accord du responsable.",
@@ -92,7 +92,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Le devis se prépare et se relit pendant la visite",
     "resume_court": "Sur place, tarifs, modèles et dossier sont accessibles de façon protégée pour préparer le devis.",

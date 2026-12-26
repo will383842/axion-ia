@@ -1,9 +1,9 @@
 {
   "id": "SP-67",
   "requete_principale": "ordres d'insertion publicitaire",
-  "titre_question": "Comment suivre les ordres d'insertion publicitaire avec l'IA ?",
-  "meta_description": "Suivre les ordres d'insertion publicitaire avec l'IA : emplacements, conflits, justificatifs et factures à préparer. Exemple sur données fictives.",
-  "reponse_directe": "L'IA peut aider à suivre les ordres d'insertion publicitaire, du planning des emplacements jusqu'au justificatif et à la facture préparée. Axion-IA.com met en place ce suivi avec les TPE et les PME ; votre équipe tranche les conflits et relit avant envoi.",
+  "titre_question": "Ordres d'insertion publicitaire : que peut suivre l'IA ?",
+  "meta_description": "Suivre les ordres d'insertion publicitaire avec l'IA : emplacements, conflits, justificatifs et factures à préparer avant le bouclage d'un magazine.",
+  "reponse_directe": "Pour les ordres d'insertion publicitaire, l'IA peut suivre dans un même tableau le planning des emplacements, le justificatif et la facture. Votre régie tranche les conflits et relit avant envoi ; Axion-IA.com raccorde ce tableau aux outils des TPE et PME.",
   "definition": "Suivre les ordres d'insertion publicitaire consiste à relier chaque achat d'espace d'un annonceur à son emplacement, à sa date de diffusion, à son justificatif et à sa facture.",
   "intertitres": {
     "gain": "Voir les places libres avant le bouclage",
@@ -76,7 +76,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "agence-ia-consultant-ou-cabinet-pme"
   },
   "image": {
     "alt": "Suivi publicitaire fictif sur quatre lignes ; l'ordre en conflit d'Opticien Vidal est mis en couleur.",
@@ -91,7 +91,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Chaque achat d'espace suivi jusqu'à sa facture",
     "resume_court": "Ordres, emplacements, justificatifs et factures sont reliés, et les places libres sont montrées aux commerciaux.",

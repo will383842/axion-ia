@@ -1,9 +1,9 @@
 {
   "id": "MC-26",
   "requete_principale": "suivre les cautions",
-  "titre_question": "Comment suivre les cautions du matériel loué avec l'IA ?",
-  "meta_description": "Location de matériel : suivre les cautions avec l'IA, montant, emplacement, état au retour et date de restitution. Exemple fictif et limites.",
-  "reponse_directe": "L'IA peut aider un loueur de matériel à suivre les cautions : montant, mode, emplacement, état au départ et au retour, date de restitution. Axion-IA.com met en place ce suivi avec vous ; votre responsable examine ensuite seul chaque caution en attente.",
+  "titre_question": "Comment suivre les cautions de location avec l'IA ?",
+  "meta_description": "Location de matériel : suivre les cautions avec l'IA, du comptoir à la restitution. Exemple : trois dépôts, dont un retenu en attente d'examen.",
+  "reponse_directe": "Un loueur de matériel peut suivre les cautions avec une IA qui tient leur montant, leur emplacement, l'état au retour et la date de restitution. Chez les loueurs, TPE comme PME, Axion-IA.com règle la liste, et le responsable examine seul chaque caution en attente.",
   "definition": "Suivre les cautions consiste à noter pour chaque location la somme déposée, son mode, l'endroit où elle est gardée et ce qu'elle devient au retour.",
   "intertitres": {
     "gain": "Retrouver chaque dépôt au comptoir",
@@ -74,7 +74,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "accompagnement-ia-pme-dans-la-duree"
   },
   "image": {
     "alt": "Trois cautions fictives de location ; celle de Toitures Alba, en attente, est en couleur.",
@@ -88,7 +88,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Chaque caution suivie du départ à la restitution",
     "resume_court": "Montant, mode, emplacement et état au retour sont notés, et la date de restitution choisie par le loueur est rappelée.",

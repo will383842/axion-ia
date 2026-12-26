@@ -1,9 +1,9 @@
 {
   "id": "SP-21",
   "requete_principale": "fiches produits d'une boutique",
-  "titre_question": "Comment rédiger les fiches produits d'une boutique avec l'IA ?",
-  "meta_description": "Rédiger les fiches produits d'une boutique en ligne avec l'IA, à partir des fichiers et photos fournisseurs. Exemple fictif, conditions et limites.",
-  "reponse_directe": "L'IA peut rédiger les fiches produits d'une boutique en ligne à partir des fichiers et photos fournisseurs, et signaler les informations manquantes. Axion-IA.com met en place cette rédaction avec les TPE et les PME ; vous relisez les fiches avant publication.",
+  "titre_question": "L'IA peut-elle rédiger les fiches produits d'une boutique ?",
+  "meta_description": "L'IA peut rédiger les fiches produits d'une boutique en ligne depuis les fichiers et photos fournisseurs : brouillons à relire et manques signalés.",
+  "reponse_directe": "L'IA peut rédiger les fiches produits d'une boutique en ligne à partir des fichiers et photos fournisseurs, et signaler les informations manquantes. Rien n'est mis en ligne sans votre relecture, dans le circuit qu'Axion-IA.com construit avec les e-commerçants, TPE ou PME.",
   "definition": "Les fiches produits d'une boutique en ligne présentent chaque article avec son nom, ses caractéristiques, ses photos et un texte qui aide l'acheteur à choisir.",
   "intertitres": {
     "gain": "Passer des codes fournisseurs à des textes lisibles",
@@ -81,7 +81,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "former-equipes-ia-ou-faire-automatiser"
   },
   "image": {
     "alt": "Trois lignes du tableau fictif des fiches ; la lampe LP-207, hauteur absente, est en couleur.",
@@ -95,7 +95,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les fiches de votre catalogue préparées à partir des fichiers fournisseurs",
     "resume_court": "Les fichiers et photos des fournisseurs deviennent des brouillons de fiches, avec les informations manquantes signalées.",

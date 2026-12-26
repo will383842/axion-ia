@@ -2,8 +2,8 @@
   "id": "SP-38",
   "requete_principale": "apports à la coopérative",
   "titre_question": "Comment enregistrer les apports à la coopérative avec l'IA ?",
-  "meta_description": "Enregistrer les apports à la coopérative avec l'IA : pesée, qualité, adhérent et décompte préparé. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut aider à enregistrer les apports à la coopérative : elle lit le ticket de pesée, le rattache à l'adhérent et signale une mesure absente. Axion-IA.com met en place ce suivi avec les TPE et les PME ; votre responsable relit les décomptes.",
+  "meta_description": "Enregistrer les apports à la coopérative avec l'IA : pesée, qualité, adhérent et décompte préparé, avec un ticket de vendange fictif sans degré.",
+  "reponse_directe": "L'IA peut aider à enregistrer les apports à la coopérative en lisant le ticket de pesée, en le rattachant à l'adhérent et en signalant une mesure absente. Axion-IA.com adapte la saisie aux coopératives, TPE ou PME, et votre responsable relit les décomptes.",
   "definition": "Les apports à la coopérative sont les livraisons de récolte des adhérents, pesées et mesurées à leur arrivée, qui servent ensuite à établir le décompte de chacun.",
   "intertitres": {
     "gain": "Une pesée saisie, un décompte préparé",
@@ -76,7 +76,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "entreprises-accompagnement-ia-tpe-pme-gestion"
   },
   "image": {
     "alt": "Trois lignes du tableau fictif des apports ; le ticket Vidal, en attente, est en couleur.",
@@ -90,7 +90,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les apports des adhérents notés à la pesée sur une fiche",
     "resume_court": "Chaque apport est noté à la pesée avec sa qualité, rattaché à l'adhérent, puis repris dans le décompte à relire.",

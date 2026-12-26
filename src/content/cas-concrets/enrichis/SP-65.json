@@ -2,8 +2,8 @@
   "id": "SP-65",
   "requete_principale": "suivre les manuscrits reçus",
   "titre_question": "Comment suivre les manuscrits reçus avec l'IA ?",
-  "meta_description": "Suivre les manuscrits reçus avec l'IA : date d'arrivée, lecteur, état et réponse à valider sur une liste. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut vous aider à suivre les manuscrits reçus : enregistrement, accusé de réception envoyé selon votre modèle, lecteur, état et réponse préparée. Axion-IA.com met en place ce suivi avec les petites maisons d'édition ; l'éditeur décide et valide chaque réponse finale.",
+  "meta_description": "Suivre les manuscrits reçus avec l'IA : date d'arrivée, lecteur, état et réponse à valider, pour ne plus laisser un roman sans nouvelles.",
+  "reponse_directe": "L'IA peut aider à suivre les manuscrits reçus : enregistrement, accusé de réception selon votre modèle, lecteur désigné, état d'avancement et réponse préparée. L'éditeur décide de chaque réponse finale, dans une liste qu'Axion-IA.com conçoit avec les petites maisons d'édition, TPE ou PME.",
   "definition": "Suivre les manuscrits reçus, c'est savoir pour chaque texte quand il est arrivé, qui le lit, où en est l'avis et si son auteur a obtenu une réponse.",
   "intertitres": {
     "gain": "Voir quels textes attendent une réponse",
@@ -77,7 +77,7 @@
   "motif": "Aucun chiffre officiel trouvé sur le suivi ou le volume des manuscrits reçus (recherche du 22/12/2026 : « manuscrits reçus maisons d'édition étude ministère de la Culture » ; ministère de la Culture : aucun comptage relevé ; presse et blogs écartés).",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "agence-ia-consultant-ou-cabinet-pme"
   },
   "image": {
     "alt": "Trois des quatre manuscrits fictifs ; la réponse à « Nuit blanche », en couleur, attend une validation.",
@@ -91,7 +91,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Chaque manuscrit reçu a un suivi jusqu'à sa réponse",
     "resume_court": "Chaque manuscrit est enregistré, suivi dans le circuit de lecture et attend une réponse que l'éditeur valide.",

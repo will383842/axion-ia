@@ -1,10 +1,10 @@
 {
   "id": "NV-22",
   "requete_principale": "ventes à atteindre chaque mois",
-  "titre_question": "Comment fixer les ventes à atteindre chaque mois avec l'IA ?",
-  "meta_description": "Calculer les ventes à atteindre chaque mois avec l'IA : charges fixes et apport de chaque circuit de vente. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut aider à calculer les ventes à atteindre chaque mois pour couvrir vos charges, et ce que rapporte chaque circuit de vente. Axion-IA.com met en place ce suivi avec les TPE et les PME ; le dirigeant décide des prix et des clients.",
-  "definition": "Les ventes à atteindre chaque mois sont le montant à partir duquel l'entreprise couvre ses charges et ses coûts, sans perdre ni gagner d'argent.",
+  "titre_question": "L'IA peut-elle calculer les ventes à atteindre chaque mois ?",
+  "meta_description": "Calculer les ventes à atteindre chaque mois avec l'IA : seuil de rentabilité, charges fixes et apport de chaque circuit de vente.",
+  "reponse_directe": "L'IA peut aider à calculer les ventes à atteindre chaque mois pour couvrir vos charges, et ce que rapporte chaque circuit de vente. Chaque TPE ou PME sépare ses charges avec Axion-IA.com, puis le dirigeant décide des prix et des clients.",
+  "definition": "Les ventes à atteindre chaque mois, ou seuil de rentabilité (point mort), sont le montant qui couvre charges et coûts, sans perdre ni gagner d'argent.",
   "intertitres": {
     "gain": "Savoir si le mois couvre vos charges",
     "demonstration": "Quatre circuits, un montant à atteindre",
@@ -76,7 +76,7 @@
   "motif": "Aucun chiffre officiel retenu : rien ne porte sur le suivi mensuel du seuil de rentabilité (recherches du 22/12/2026 : « part des TPE déficitaires seuil de rentabilité Insee Banque de France » et « pilotage TPE tableau de bord » sur Insee, Banque de France, Bpifrance ; chiffres de contexte seulement).",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "entreprises-accompagnement-ia-tpe-pme-gestion"
   },
   "image": {
     "alt": "Tableau fictif de quatre circuits de vente ; la grande surface ne laisse que 5 000 €.",
@@ -91,7 +91,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Voyez chaque semaine où en sont vos ventes face au montant à atteindre",
     "resume_court": "Chaque semaine, vous voyez le montant de ventes à atteindre et ce que laisse chacun de vos circuits de vente.",

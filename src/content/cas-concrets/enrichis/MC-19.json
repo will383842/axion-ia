@@ -2,8 +2,8 @@
   "id": "MC-19",
   "requete_principale": "honoraires par phase",
   "titre_question": "Comment suivre ses honoraires par phase avec l'IA ?",
-  "meta_description": "Suivre ses honoraires par phase avec l'IA : heures comparées au budget, alerte et facture prête à valider. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA aide à suivre vos honoraires par phase en comparant les heures saisies au budget et en préparant la facture des phases terminées. Axion-IA.com met en place ce suivi avec les agences et bureaux d'études ; l'associé valide factures et avenants.",
+  "meta_description": "Suivre ses honoraires par phase avec l'IA : heures comparées au budget, alerte et facture à valider. Exemple : un avant-projet dépassé de 12 heures.",
+  "reponse_directe": "Pour suivre vos honoraires par phase, l'IA compare les heures saisies au budget et prépare la facture de chaque phase déclarée terminée. Les agences et bureaux d'études règlent ce suivi avec Axion-IA.com, et l'associé valide toujours les factures et les avenants.",
   "definition": "Les honoraires par phase sont la rémunération d'une mission découpée en étapes, chacune avec son montant, son temps prévu et sa facturation propre.",
   "intertitres": {
     "gain": "Voir la phase qui dérape",
@@ -73,7 +73,7 @@
   "motif": "Recherche du 22/12/2026 (baromètre 2025 des agences d'architecture, ministère de la Culture) : aucun chiffre officiel trouvé sur le suivi des honoraires ou des heures par phase.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "entreprises-accompagnement-ia-tpe-pme-gestion"
   },
   "image": {
     "alt": "Heures fictives saisies et prévues sur trois phases ; l'avant-projet, au-dessus, est mis en couleur.",
@@ -87,7 +87,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les heures suivies phase par phase, et chaque facture préparée",
     "resume_court": "Les phases qui dépassent leurs heures sont signalées et la facture de chaque phase terminée est préparée.",

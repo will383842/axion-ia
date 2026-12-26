@@ -1,9 +1,9 @@
 {
   "id": "SP-62",
   "requete_principale": "pesée et facture de déchets",
-  "titre_question": "Comment rapprocher pesée et facture de déchets avec l'IA ?",
-  "meta_description": "Rapprocher pesée et facture de déchets avec l'IA : carton ou bois, un suivi interne de chaque enlèvement. Exemple sur données fictives.",
-  "reponse_directe": "L'IA aide à rapprocher pesée et facture de déchets pour chaque enlèvement, avec le client, le poids, la destination et la pièce reçue. Axion-IA.com met en place ce suivi interne avec les TPE et les PME ; le responsable vérifie avant l'envoi au client.",
+  "titre_question": "Peut-on rapprocher pesée et facture de déchets avec l'IA ?",
+  "meta_description": "Rapprocher pesée et facture de déchets avec l'IA : carton ou bois, chaque enlèvement suivi, et quarante kilos d'écart repérés avant la facture.",
+  "reponse_directe": "Oui, l'IA aide à rapprocher pesée et facture de déchets pour chaque enlèvement, avec le client, le poids, la destination et la pièce reçue. Ce suivi interne, bâti par Axion-IA.com pour les TPE et PME, est vérifié par le responsable avant envoi.",
   "definition": "Rapprocher pesée et facture de déchets consiste à comparer, pour chaque enlèvement chez un client, le poids relevé sur le ticket avec le poids facturé.",
   "intertitres": {
     "gain": "Une ligne pour chaque passage",
@@ -74,7 +74,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "risques-automatiser-ia-petite-entreprise"
   },
   "image": {
     "alt": "Contrôle fictif de trois enlèvements ; le magasin Bruno, avec un écart, est mis en couleur.",
@@ -88,7 +88,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les enlèvements de déchets rapprochés de la pesée et de la facture",
     "resume_court": "Chaque enlèvement crée une ligne rapprochée de la pesée et de la facture, avec les pièces manquantes.",

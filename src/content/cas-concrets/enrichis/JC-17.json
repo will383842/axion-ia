@@ -2,8 +2,8 @@
   "id": "JC-17",
   "requete_principale": "registre des contrats signés",
   "titre_question": "Comment tenir un registre des contrats signés avec l'IA ?",
-  "meta_description": "Tenir un registre des contrats signés avec l'IA : dates, préavis et montants réunis, alertes avant échéance. Exemple sur données fictives.",
-  "reponse_directe": "L'IA peut tenir un registre des contrats signés : elle y note les dates, les préavis et les montants, puis prévient le responsable avant chaque échéance. Axion-IA.com l'installe dans les PME ; le dirigeant valide les informations et décide de renouveler, renégocier ou résilier.",
+  "meta_description": "Tenir un registre des contrats signés avec l'IA : dates, préavis, montants et alertes. Exemple : quatre contrats, dont un à décider avant fin septembre.",
+  "reponse_directe": "Pour tenir un registre des contrats signés, l'IA note les dates, les préavis et les montants, puis prévient le responsable avant chaque échéance. Le dirigeant d'une PME valide les informations et décide de la suite, dans un registre qu'Axion-IA.com met en place avec l'entreprise.",
   "definition": "Un registre des contrats signés est une liste unique des engagements de l'entreprise, avec pour chacun son échéance, son préavis, son montant et la personne qui le suit.",
   "intertitres": {
     "gain": "Savoir ce qui arrive à échéance",
@@ -77,7 +77,7 @@
   "motif": "Aucun chiffre public vérifié n'explique le suivi des échéances de contrats.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "accompagnement-ia-pme-dans-la-duree"
   },
   "image": {
     "alt": "Registre fictif de quatre contrats ; le copieur, à traiter avant le 30 septembre, est en couleur.",
@@ -92,7 +92,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les contrats signés réunis, avec leurs échéances et leurs préavis",
     "resume_court": "Dates, préavis et montants de vos contrats sont réunis, et le responsable est prévenu assez tôt pour agir.",

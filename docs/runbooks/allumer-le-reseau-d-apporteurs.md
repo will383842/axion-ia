@@ -48,7 +48,8 @@ L'alerte « entreprise présentée » a son propre salon : `TELEGRAM_CHAT_ID_PRE
    `APPORTEUR_CHALLENGES_ESPACE_ENABLED` est allumé : l'e-mail mène à l'onglet Challenge. Allumer sur le
    worker **et** sur le site. Éteindre l'un des deux suffit à tout arrêter : plus aucune publication ne
    décide d'une annonce, plus aucun envoi ne part. Se pose par le workflow `coolify-drapeau.yml`
-   (cible « les-deux », imposée). Pour le constat des primes, voir `APPORTEUR_CHALLENGES_PRIMES_ENABLED`
+   (cible « les-deux », imposée), avec la confirmation écrite (voir « Poser par les workflows »).
+   Pour le constat des primes, voir `APPORTEUR_CHALLENGES_PRIMES_ENABLED`
    (le règlement publié doit porter une date limite de paiement).
    **Un challenge publié avant la fonction** n'est jamais annoncé tout seul : le rôle le plus élevé
    (super administrateur) décide l'annonce par un geste explicite, bouton « Annoncer ce challenge » sur la
@@ -58,6 +59,11 @@ L'alerte « entreprise présentée » a son propre salon : `TELEGRAM_CHAT_ID_PRE
 
 ## Poser par les workflows
 
+- **Confirmation écrite** : pour allumer par `coolify-drapeau.yml` un réglage `APPORTEUR_*` ou
+  `APPORTEURS_*`, remplir le champ `confirmation_allumage` avec `ALLUMER <NOM_DU_REGLAGE>`. Sans elle,
+  l'outil refuse et n'écrit rien. Éteindre (`false`) ou retirer les pilotes (valeur vide) ne la demande pas.
+- `APPORTEUR_ESPACE_V10_PILOTES` (cible `site`) : identifiants de dossiers en minuscules, 20 au plus,
+  séparés par des virgules, sans espace. Les outils n'en affichent que le nombre.
 - `APPORTEURS_DECLARATION_EMAILS_ENABLED` et `APPORTEURS_LIEN_RESERVATION_ENABLED` (lien personnel
   `/rdv/<code>`, site et worker) : `coolify-drapeau.yml`, cible `les-deux` (imposée), `true` ou `false`.
   La pose vise les deux applications à la fois : « après le worker » veut dire que le **code** du worker

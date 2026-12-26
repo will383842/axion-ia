@@ -1,9 +1,9 @@
 {
   "slug": "clients-qui-paient-en-retard",
   "requete_principale": "retard de paiement client",
-  "titre_question": "Retard de paiement client : que faire ?",
+  "titre_question": "Retard de paiement client : comment réagir ?",
   "meta_description": "Retard de paiement client : listez les factures échues, rappelez avec le bon ton, simplifiez le règlement et évitez les blocages avant l'envoi.",
-  "reponse_directe": "Face à un retard de paiement client, commencez par lister les factures échues, avec le reste dû et la dernière promesse, puis fixez une action datée pour chaque client. Axion-IA.com aide les TPE et les PME à organiser ce suivi avec l'IA.",
+  "reponse_directe": "Face à un retard de paiement client, commencez par lister les factures échues, avec le reste dû et la dernière promesse, puis fixez une action datée pour chaque client. Axion-IA.com aide les TPE et les PME à préparer ces relances avec l'IA.",
   "definition": "Un retard de paiement client est une somme facturée à un client qui n'a pas été reçue à la date de règlement convenue avec lui.",
   "intro": "La livraison est faite, la facture est partie, et l'argent n'arrive pas. Pendant ce temps, vous avancez les fournitures et les salaires. Appeler le client vous gêne, surtout quand il commande souvent.\n\nLe premier besoin est simple : savoir qui vous doit quoi, depuis quand, et ce qui a déjà été dit. Ensuite viennent les rappels, les moyens de payer et les causes de blocage à corriger.\n\nTraiter ces points dans cet ordre évite de relancer à tort.",
   "signaux": [
@@ -32,11 +32,21 @@
           "id": "AA-30",
           "slug": "rapprochement-bancaire-presque-tout-seul",
           "phrase": "Vous repérez plus tôt les factures restées impayées, car les lignes bancaires évidentes sont associées et seules les douteuses vous sont soumises."
+        },
+        {
+          "id": "AA-16",
+          "slug": "reperez-tot-un-client-fragile",
+          "phrase": "Vous voyez quelles sociétés clientes règlent de plus en plus tard, avec les annonces officielles qui les concernent, avant de les appeler."
+        },
+        {
+          "id": "AA-50",
+          "slug": "dossier-d-impaye-pret-pour-agir",
+          "phrase": "Pour une facture restée impayée, vous relisez un dossier daté réunissant commande, livraison, rappels et échanges, avec les pièces absentes signalées."
         }
       ]
     },
     {
-      "intertitre": "Rappeler sans abîmer la relation",
+      "intertitre": "Comment rappeler un client sans abîmer la relation ?",
       "texte": "Décidez à l'avance ce que vous écrivez au premier rappel, puis au suivant. Gardez un ton courtois au début. Mettez de côté les factures contestées : un rappel automatique y ferait plus de mal que de bien.\n\nAvant une démarche plus formelle, demandez l'avis de votre expert-comptable ou de votre avocat.",
       "cas": [
         {
@@ -48,6 +58,11 @@
           "id": "OR-02",
           "slug": "cotisations-rentrees-plus-tot-relances-graduees",
           "phrase": "Pour vos cotisations d'adhérents, vous préparez les appels par catégorie et relancez par degrés, sans déranger ceux qui ont déjà réglé."
+        },
+        {
+          "id": "NV-14",
+          "slug": "raccourcissez-les-retards-premier-client-faits-appui",
+          "phrase": "Avant la date prévue sur la facture, un rappel est préparé, puis votre responsable administrative le relit et l'envoie au client."
         }
       ]
     },

@@ -1,9 +1,9 @@
 {
   "id": "TR-05",
   "requete_principale": "coût des véhicules de société",
-  "titre_question": "Comment calculer le coût des véhicules de société avec l'IA ?",
-  "meta_description": "Calculer le coût des véhicules de société avec l'IA : carburant, entretien et réparations par véhicule. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA aide à calculer le coût des véhicules de société en additionnant, véhicule par véhicule, vos dépenses de carburant, l'entretien prévu et les réparations. Axion-IA.com met en place ce suivi avec les TPE et les PME ; le responsable décide des entretiens.",
+  "titre_question": "L'IA peut-elle calculer le coût des véhicules de société ?",
+  "meta_description": "Calculer le coût des véhicules de société avec l'IA : un total par véhicule, la réparation lourde signalée et la date d'entretien.",
+  "reponse_directe": "L'IA peut calculer le coût des véhicules de société en additionnant, pour chaque véhicule, les dépenses de carburant, l'entretien prévu et les réparations. Le responsable d'une TPE ou d'une PME décide des entretiens, à partir des fiches qu'Axion-IA.com aide à monter.",
   "definition": "Le coût des véhicules de société est le total des dépenses relevées pour chaque véhicule, comme le carburant, l'entretien et les réparations, sur une période choisie.",
   "intertitres": {
     "gain": "Savoir ce que coûte chaque véhicule",
@@ -74,7 +74,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "entreprises-accompagnement-ia-tpe-pme-gestion"
   },
   "image": {
     "alt": "Coût fictif de trois véhicules ; l'utilitaire B, à 2 130 euros, est mis en couleur.",
@@ -88,7 +88,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Le coût des véhicules de société suivi véhicule par véhicule",
     "resume_court": "Carburant, entretien et réparations sont réunis par véhicule, avec les dates d'entretien saisies.",

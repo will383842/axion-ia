@@ -2,8 +2,8 @@
   "id": "JC-11",
   "requete_principale": "tournée d'actes à signifier",
   "titre_question": "Comment préparer une tournée d'actes à signifier avec l'IA ?",
-  "meta_description": "Préparer une tournée d'actes à signifier avec l'IA : actes regroupés par secteur, échéances visibles, adresses à vérifier. Exemple fictif.",
-  "reponse_directe": "L'IA peut préparer une tournée d'actes à signifier en les regroupant par secteur, d'après les échéances et les adresses saisies par l'étude. Axion-IA.com met en place ce suivi avec les petites études ; le commissaire de justice vérifie, puis arrête l'ordre.",
+  "meta_description": "Préparer une tournée d'actes à signifier avec l'IA : actes regroupés par secteur, échéances visibles. Exemple : quatre actes et une adresse à vérifier.",
+  "reponse_directe": "L'IA peut préparer une tournée d'actes à signifier en les regroupant par secteur, d'après les échéances et les adresses saisies par l'étude. Le commissaire de justice vérifie puis arrête l'ordre, à partir d'un suivi qu'Axion-IA.com installe dans les petites études.",
   "definition": "Une tournée d'actes à signifier est le parcours d'une sortie de l'étude, préparé pour remettre plusieurs actes regroupés selon leurs adresses et leurs échéances.",
   "intertitres": {
     "gain": "Partir avec une liste déjà triée",
@@ -76,7 +76,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "recruter-ou-se-faire-accompagner-ia-pme"
   },
   "image": {
     "alt": "Trois lignes du tableau : actes 101, 103 et 104, ce dernier en couleur, à vérifier.",
@@ -90,7 +90,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les actes à signifier suivis et préparés par secteur",
     "resume_court": "Échéances et adresses réunies pour préparer la tournée, avec un compte rendu saisi depuis le terrain.",

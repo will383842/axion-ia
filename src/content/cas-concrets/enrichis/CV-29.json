@@ -2,8 +2,8 @@
   "id": "CV-29",
   "requete_principale": "client après une intervention",
   "titre_question": "Comment suivre le client après une intervention avec l'IA ?",
-  "meta_description": "Suivre le client après une intervention avec l'IA : un message « Tout va bien ? » à tous et une alerte le jour même. Exemple fictif et limites.",
-  "reponse_directe": "L'IA peut suivre chaque client après une intervention en envoyant à tous un court message « Tout va bien ? » et en signalant les problèmes. Axion-IA.com met en place ce suivi avec les TPE et les PME ; une personne rappelle et décide.",
+  "meta_description": "Suivre le client après une intervention avec l'IA : un bruit de chaudière signalé le jour même, avec la date de la pose.",
+  "reponse_directe": "Pour suivre le client après une intervention, l'IA envoie à chacun un court message « Tout va bien ? » et signale sans attendre les problèmes. Chez les artisans et dans les PME, Axion-IA.com règle le délai d'envoi, et une personne de l'équipe rappelle.",
   "definition": "Suivre un client après une intervention consiste à prendre de ses nouvelles quelques jours plus tard pour savoir si le travail ou l'appareil lui donne satisfaction.",
   "intertitres": {
     "gain": "Entendre le bruit avant la colère",
@@ -60,8 +60,8 @@
       "reponse": "Le délai avant de prendre des nouvelles dépend du type d'intervention : assez tôt pour agir, assez tard pour que le client ait utilisé l'installation. Un dépannage et une pose complète peuvent avoir des délais différents. Vous les réglez au départ, puis vous les ajustez selon les retours."
     },
     {
-      "question": "Que faire quand un client ne répond pas ?",
-      "reponse": "Un client qui ne répond pas reste en attente sur la liste, sans être considéré comme satisfait. Vous pouvez choisir d'appeler après certaines interventions plus lourdes, ou de laisser la ligne ainsi. Évitez les relances répétées, qui fatiguent et n'apportent pas grand-chose."
+      "question": "Que faire quand un client ne répond pas après le chantier ?",
+      "reponse": "Un client qui ne répond pas au message après chantier reste en attente sur la liste, sans être considéré comme satisfait. Vous pouvez choisir d'appeler après certaines interventions plus lourdes, ou de laisser la ligne ainsi. Évitez les relances répétées, qui fatiguent et n'apportent pas grand-chose."
     },
     {
       "question": "Qu'a sous les yeux la personne qui rappelle ?",
@@ -76,7 +76,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "questions-prestataire-ia-avant-de-signer"
   },
   "image": {
     "alt": "Trois des cinq clients fictifs ; la ligne de M. Aubry, Karim prévenu, est en couleur.",
@@ -90,7 +90,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Prenez des nouvelles de chaque client après l'intervention",
     "resume_court": "Chaque client reçoit un message « Tout va bien ? » et une personne rappelle quand un problème est signalé.",
