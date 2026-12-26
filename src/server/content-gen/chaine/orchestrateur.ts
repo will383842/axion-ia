@@ -74,6 +74,7 @@ import {
   type ResultatStrateg,
   type StructureBrief,
 } from "./roles/strateg-brief";
+import { reparerDefautsDeFond } from "./reparation-fond";
 import { ChaineEteinteError, exigerChaineAllumee, roleAllume } from "./roles/interrupteur";
 import { verifierFaits, type ResultatLien } from "./roles/verificateur-faits";
 
@@ -534,6 +535,9 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
   const avertissements: CorrectionARelire[] = [];
   /** C44 : un défaut de FOND n'a pas pu être corrigé (plafond de coût) : relecture humaine obligatoire. */
   let fondNonCorrige = false;
+  /** C44 : réparation mécanique au plafond : une seule tentative, puis relecture humaine obligatoire. */
+  let reparationTentee = false;
+  let phrasesRetirees = false;
 
   const aller = async (e: EtatContenu, detail?: string) => {
     // Interrupteur général et interrupteur du rôle relus avant CHAQUE étape payante.
@@ -579,7 +583,16 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
   /** Exige une réécriture : applique le plafond de 2 et l'impossibilité de cibler une section. */
   const exigerReecriture = (corrections: ReadonlyArray<Correction>) => {
     if (corrections.some((c) => !peutSeReecrire(c) && estCorrectionGrave(c, demandeur))) {
-      throw new Abandon("autre", "Correction globale : non réécrivable par section", demandeur);
+      marquerFond(corrections, demandeur);
+      const { critere, preuve } = critereEtPreuve(corrections);
+      throw new Abandon(
+        "autre",
+        "Correction globale : non réécrivable par section",
+        demandeur,
+        false,
+        preuve,
+        critere,
+      );
     }
     // Un lot purement de forme n'abandonne jamais : le plafond de forme l'envoie en relecture
     // (trierCorrections). Seul un lot portant un défaut grave est borné par le plafond de fond.
@@ -989,6 +1002,41 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
           if (demandeur === "expert") sautCritique = true;
           else if (demandeur !== "redacteur") auPorte = true;
           continue;
+        }
+        // C44 : plafond atteint avec du FOND dans le texte du rédacteur : une réparation mécanique
+        // (retraits seuls, aucun appel, aucune réécriture comptée) avant l'abandon.
+        if (
+          !reparationTentee &&
+          demandeur === "redacteur" &&
+          reecritures >= MAX_REECRITURES &&
+          aCorriger.some(correctionDeFond)
+        ) {
+          reparationTentee = true;
+          const reparation = reparerDefautsDeFond(entreeRedaction, article, aCorriger);
+          if (!reparation.ok) {
+            await journal(etat, `réparation sans appel impossible : ${reparation.raison}`);
+          } else {
+            article = reparation.article;
+            articleCourant = article;
+            phrasesRetirees = true;
+            for (const r of reparation.retraits) {
+              const geste = r.nature === "phrase" ? "phrase retirée" : "lien retiré, texte gardé";
+              const detail = `${geste} (${r.motif}) : « ${r.texte.slice(0, 280)} »`;
+              await journal(
+                etat,
+                `réparation sans appel, section ${String(r.section)} : ${detail}`,
+              );
+              avertissements.push({
+                section: r.section,
+                probleme: "phrase_retiree",
+                attendu: detail,
+                demandeePar: demandeur,
+              });
+            }
+            aCorriger = reparation.problemes;
+            noterJet(article, aCorriger, "redacteur");
+            continue;
+          }
         }
         exigerReecriture(aCorriger);
         // C48 : chaque renvoi en réécriture laisse une ligne de refus (la porte a déjà écrit les siennes).
@@ -1413,6 +1461,7 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
           relectureObligatoire:
             brief.relectureHumaineObligatoire ||
             fondNonCorrige ||
+            phrasesRetirees ||
             formeAuPlafond ||
             (!formeSeule && !publicationAutorisee(appelPorte)),
           ...(avertissements.length > 0 ? { correctionsARelire: [...avertissements] } : {}),
@@ -1750,6 +1799,7 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
     code: CodeRefus,
     raison: string,
     preuve?: string,
+    critere?: string,
   ) =>
     ecrire(() =>
       ports.enregistrerRefus({
@@ -1757,6 +1807,7 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
         role,
         code,
         raison,
+        ...(critere !== undefined && critere !== "" ? { critere: critere.slice(0, 120) } : {}),
         ...(preuve !== undefined && preuve !== ""
           ? { preuve: couperTexte(preuve, PREUVE_MAX) }
           : {}),
@@ -1766,12 +1817,30 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
     );
   const exigerReecriture = (corrections: ReadonlyArray<Correction>) => {
     if (corrections.some((c) => !peutSeReecrire(c) && estCorrectionGrave(c, demandeur))) {
-      throw new Abandon("autre", "Correction globale : non réécrivable par section", demandeur);
+      marquerFond(corrections, demandeur);
+      const { critere, preuve } = critereEtPreuve(corrections);
+      throw new Abandon(
+        "autre",
+        "Correction globale : non réécrivable par section",
+        demandeur,
+        false,
+        preuve,
+        critere,
+      );
     }
     // Un lot purement de forme n'abandonne jamais : le plafond de forme l'envoie en relecture
     // (trierCorrections). Seul un lot portant un défaut grave est borné par le plafond de fond.
     if (!estLotDeForme(corrections, demandeur) && reecritures >= MAX_REECRITURES) {
-      throw new Abandon("plafond_atteint", "Plafond de réécritures atteint", demandeur);
+      marquerFond(corrections, demandeur);
+      const { critere, preuve } = critereEtPreuve(corrections);
+      throw new Abandon(
+        "plafond_atteint",
+        "Plafond de réécritures atteint",
+        demandeur,
+        false,
+        preuve,
+        critere,
+      );
     }
   };
 
@@ -2315,7 +2384,7 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
             );
     const etatAtteint = etat;
     if (!abandon.dejaEnregistre) {
-      await refuser(abandon.role, abandon.code, abandon.raison, abandon.preuve);
+      await refuser(abandon.role, abandon.code, abandon.raison, abandon.preuve, abandon.critere);
     }
     await journal("abandonne", `${abandon.code} : ${abandon.raison}`);
     return {
