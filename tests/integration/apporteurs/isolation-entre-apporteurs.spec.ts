@@ -122,6 +122,8 @@ vi.mock("@/lib/client-ip", () => ({
 vi.mock("@/lib/security/ip-hash", () => ({ hashIp: () => "hash-fixe" }));
 vi.mock("next/cache", () => ({ revalidatePath: () => undefined, revalidateTag: () => undefined }));
 vi.mock("next/navigation", () => ({
+  useRouter: () => ({ refresh: () => {} }),
+  useParams: () => ({}),
   RedirectType: { push: "push", replace: "replace" },
   // Comme Next : l'erreur porte un `digest` (les actions la relancent telle quelle).
   redirect: (url: string) => {
@@ -1163,6 +1165,8 @@ type PageDef = {
   neutre: "404" | "reserve" | "invalide";
   /** Écran V10 : interrupteur du nouveau design allumé pour ce cas seulement. */
   v10?: true;
+  /** La même page dans le nouveau design : hors du compte « un cas par page.tsx », et sa vue est rendue. */
+  nouvelEspace?: true;
 };
 
 const BASE = (a: { id: string; jeton: string }) => `/apporteur/dossier/${a.id}/${a.jeton}`;
@@ -1342,6 +1346,11 @@ const PAGES: PageDef[] = [
   },
 ];
 
+for (const nom of ["accueil", "entreprises", "demandes"]) {
+  const actuel = PAGES.find((p) => p.nom === nom)!;
+  PAGES.push({ ...actuel, v10: true, nouvelEspace: true });
+}
+
 describe("isolation A/B : pages de l'espace", () => {
   it("la liste des pages couvre chaque page.tsx de l'espace (aucune oubliée)", async () => {
     const { readdirSync } = await import("node:fs");
@@ -1353,7 +1362,11 @@ describe("isolation A/B : pages de l'espace", () => {
       .map((f) => f.replace(/\/?page\.tsx$/, ""))
       .map((f) => (f === "" ? "accueil" : f))
       .sort();
-    expect(PAGES.map((p) => p.nom).sort()).toEqual(trouvees);
+    expect(
+      PAGES.filter((p) => !p.nouvelEspace)
+        .map((p) => p.nom)
+        .sort(),
+    ).toEqual(trouvees);
   });
 
   const appeler = (def: PageDef, id: string, jeton: string) => async () => {
@@ -1365,7 +1378,7 @@ describe("isolation A/B : pages de l'espace", () => {
   };
 
   for (const def of PAGES) {
-    describe(def.nom, () => {
+    describe(def.nouvelEspace ? `${def.nom} (nouvel espace)` : def.nom, () => {
       avecV10(def.v10);
       it("témoin : la page de A, avec son propre jeton, se rend sans erreur et sans rien de B", async () => {
         const mod = await def.charger();
@@ -1392,6 +1405,16 @@ describe("isolation A/B : pages de l'espace", () => {
           const texte = JSON.stringify(sortie, (_k, v) => (typeof v === "bigint" ? String(v) : v));
           expect(texte).not.toContain(B.id);
           expect(texte).not.toContain(B.facture);
+        }
+        if (def.nouvelEspace) {
+          // La page ne rend que « <Vue …/> » : sans rendre la vue, ses lectures ne seraient pas jouées.
+          const vue = sortie as { type: (props: unknown) => Promise<unknown>; props: unknown };
+          const { renderToStaticMarkup } = await import("react-dom/server");
+          const html = renderToStaticMarkup((await vue.type(vue.props)) as never);
+          expect(html).toContain(BASE(A));
+          expect(html).not.toContain(B.id);
+          expect(html).not.toContain(B.facture);
+          expect(html).not.toContain(B.jeton);
         }
       });
 

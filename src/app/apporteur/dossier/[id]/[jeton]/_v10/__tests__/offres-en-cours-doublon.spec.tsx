@@ -130,7 +130,7 @@ describe("régime garde sans lecture de la garde : aucun bouton historique", () 
     expect(h).not.toContain('name="demandeId" value="offre-1"');
   });
 
-  it("demande reprise (régime historique) : « J'ai essayé » masqué, « J'ai parlé » reste", () => {
+  it("demande reprise (régime historique) : aucun bouton, comme l'espace actuel", () => {
     const d = demande("hist-1", null);
     const h = rendre([
       {
@@ -140,7 +140,7 @@ describe("régime garde sans lecture de la garde : aucun bouton historique", () 
         ligne: { ...d.ligne, repriseAt: new Date("2026-12-16T12:00:00Z") },
       },
     ]);
-    expect(h).toContain("J'ai parlé au client");
+    expect(h).not.toContain("J'ai parlé au client");
     expect(h).not.toContain("J'ai essayé");
   });
 });
