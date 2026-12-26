@@ -1,12 +1,17 @@
 /**
- * Jeu d'essai des challenges : rejoué deux fois contre un vrai Postgres, puis essai à blanc.
+ * Jeu d'essai des challenges contre un vrai Postgres : l'horloge d'essai et le vrai constat, date
+ * après date, puis la semence rejouée et l'essai à blanc.
  *
- *   DATABASE_URL=postgresql://…/axion_test pnpm exec vitest run --config vitest.integration.config.ts \
- *     tests/integration/apporteurs/challenges-bac-a-sable-postgres.spec.ts
+ *   DATABASE_URL=postgresql://…/axion_bac_test pnpm exec vitest run \
+ *     --config vitest.integration.config.ts tests/integration/apporteurs/challenges-bac-a-sable-postgres.spec.ts
  *
- * Sans base jetable, il est sauté. Les lignes restent : la base interdit de supprimer une prime.
+ * Il lui faut une base À LUI (« bac » dans son nom), sinon il est sauté. Les lignes restent : la base
+ * interdit de supprimer une prime. Le déroulé date par date demande une base neuve.
  */
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+
+// Aucun message ne part : les alertes du constat sont retenues ici.
+vi.mock("@/server/queue/queues", () => ({ enqueueEmail: vi.fn(async () => ({ enqueued: true })) }));
 
 const url = process.env["DATABASE_URL"];
 const jetable = (() => {
@@ -16,7 +21,7 @@ const jetable = (() => {
     const base = decodeURIComponent(u.pathname.replace(/^\//, ""));
     return (
       ["localhost", "127.0.0.1", "postgres"].includes(u.hostname) &&
-      (/test/i.test(base) || base === "axion_ia_ci") &&
+      /(^|[_-])bac([_-]|$)/i.test(base) &&
       process.env["NODE_ENV"] !== "production"
     );
   } catch {
@@ -29,12 +34,13 @@ describe.skipIf(!jetable)("jeu d'essai des challenges sur Postgres réel", () =>
   let bac: typeof import("../../../prisma/seeds/challenges-bac-a-sable");
 
   beforeAll(async () => {
+    vi.stubEnv("APPORTEUR_BAC_A_SABLE", "1");
     ({ prisma } = await import("@/lib/prisma"));
     bac = await import("../../../prisma/seeds/challenges-bac-a-sable");
-    await bac.semerBacASable(prisma);
   });
 
   afterAll(async () => {
+    vi.unstubAllEnvs();
     await prisma?.$disconnect();
   });
 
@@ -49,28 +55,84 @@ describe.skipIf(!jetable)("jeu d'essai des challenges sur Postgres réel", () =>
       orderBy: { id: "asc" },
     });
 
-  it("rejoué : aucune ligne créée, aucun doublon", async () => {
-    const avant = await commissions();
-    expect(await bac.semerBacASable(prisma)).toBe(0);
-    expect(await commissions()).toEqual(avant);
-    expect(await primes()).toHaveLength(1);
+  /** « challenge/apporteur » → statut de la prime. */
+  const statuts = async () => {
+    const cle = (table: Record<string, string>, v: string) =>
+      Object.keys(table).find((k) => table[k] === v)!;
+    return Object.fromEntries(
+      (await primes()).map((p) => [
+        `${cle(bac.CHALLENGES, p.challengeId)}/${cle(bac.APPORTEURS, p.apporteurId)}`,
+        p.statut,
+      ]),
+    );
+  };
+
+  it("date après date, le vrai constat donne les primes attendues", async (ctx) => {
+    if ((await primes()).length > 0) ctx.skip();
+    const { constaterChallengesAvecEtat } =
+      await import("@/features/apporteurs-reseau/challenge-constat");
+    const a = async (quand: Date) => {
+      await bac.semerBacASable(prisma, quand);
+      expect(await bac.semerBacASable(prisma, quand)).toBe(0);
+      expect((await constaterChallengesAvecEtat(quand)).interrompu).toBeNull();
+      return statuts();
+    };
+    const h = bac.HORLOGE_ESSAI;
+    expect(await a(h.apresDecembre)).toEqual({});
+    expect(await a(h.pendantLeMois)).toEqual({});
+
+    const mars = {
+      "mois/a": "a_valider",
+      "mois/b": "a_valider",
+      "mois/entrantDeDecembre": "a_valider",
+      "mois/presente": "a_valider",
+      "decembre/entrantDeDecembre": "a_valider",
+    };
+    expect(await a(h.lendemainDeLaFin)).toEqual(mars);
+
+    const apres = { ...mars, "mois/a": "refusee" };
+    expect(await a(h.apresLeRemboursementAvant)).toEqual(apres);
+    expect(await a(h.apresLeVirement)).toEqual({ ...apres, "tempsFort/b": "validee" });
+    expect(await a(h.apresLeRemboursementApres)).toEqual({
+      ...apres,
+      "tempsFort/b": "a_reprendre",
+    });
+  });
+
+  it("rejoué : aucune ligne créée ni modifiée", async () => {
+    const jusquAu = bac.HORLOGE_ESSAI.apresLeRemboursementApres;
+    await bac.semerBacASable(prisma, jusquAu);
+    const avant = { primes: await primes(), commissions: await commissions() };
+    expect(await bac.semerBacASable(prisma, jusquAu)).toBe(0);
+    expect({ primes: await primes(), commissions: await commissions() }).toEqual(avant);
   });
 
   it("essai à blanc : les bonnes Journées comptent, rien n'est écrit", async () => {
     const avant = { primes: await primes(), commissions: await commissions() };
     const lignes = await bac.essaiABlanc();
-    const lire = (challenge: string, apporteur: string) =>
-      lignes.find((l) => l.challenge === challenge && l.apporteur === apporteur)!;
+    const comptes = (challenge: string) =>
+      Object.fromEntries(
+        lignes.filter((l) => l.challenge === challenge).map((l) => [l.apporteur, l.journees]),
+      );
 
-    const a = lire("mois", "a");
-    expect(a.factures).toContain(bac.factureDe("a-deux"));
-    expect(a.factures).not.toContain(bac.factureDe("a-remboursee-avant"));
-    expect(lire("mois", "b").journees).toBe(1);
-    expect(lire("mois", "entrantDeDecembre").journees).toBe(2);
-    expect(lire("mois", "presente").journees).toBe(1);
-    expect(lignes.flatMap((l) => l.factures)).not.toContain(bac.factureDe("trouvee-par-axion"));
-    // Prime déjà versée, Journée remboursée ensuite : le recompte retombe à zéro.
-    expect(lire("tempsFort", "b").journees).toBe(0);
+    const vide = { a: 0, b: 0, entrantDeDecembre: 0, presente: 0, dossierEssai: 0 };
+    expect(comptes("mois")).toEqual({
+      a: 1,
+      b: 2,
+      entrantDeDecembre: 2,
+      presente: 2,
+      dossierEssai: 2,
+    });
+    expect(comptes("tempsFort")).toEqual(vide);
+    expect(comptes("decembre")).toEqual({ ...vide, b: 1, entrantDeDecembre: 2 });
+    expect(lignes.filter((l) => l.ecarte).map((l) => l.apporteur)).toEqual([
+      "dossierEssai",
+      "dossierEssai",
+      "dossierEssai",
+    ]);
+    const factures = lignes.flatMap((l) => l.factures);
+    expect(factures).not.toContain(bac.factureDe("trouvee-par-axion"));
+    expect(factures).not.toContain(bac.factureDe("dec-payee-trop-tard"));
 
     expect({ primes: await primes(), commissions: await commissions() }).toEqual(avant);
   });
