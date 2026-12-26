@@ -94,8 +94,7 @@ async function absorbees(ficheId: string, avant?: Date): Promise<string[]> {
     });
     fusions.forEach((f) => vues.add(f.absorbeId));
   }
-  vues.delete(ficheId);
-  return [...vues];
+  return [...vues].filter((id) => id !== ficheId);
 }
 
 /**
