@@ -36,11 +36,11 @@ import {
 } from "@/server/actions/qualiopi/email-outbox";
 import {
   EMAILS_A_VALIDER_PAR_DEFAUT,
-  EMAILS_AUTOMATIQUES_PAR_DEFAUT,
   gabaritLitLeMessage,
   libelleTemplateEmail,
   reglesRetenantDesEnvoisReglementaires,
 } from "@/server/email/outbox-policy";
+import { TEMPLATES_REGLABLES } from "@/server/email/templates-reglables";
 import {
   estEnvoiDevis,
   construireApercu,
@@ -54,19 +54,6 @@ import {
   ENTITE_DEVIS,
   TEMPLATE_RELANCE_DEVIS,
 } from "@/features/dossier-client/fiche/relance-devis";
-
-/**
- * Natures d'email réglables. On expose les deux listes plutôt que la seule
- * liste « à valider » : le réglage doit permettre les DEUX sens — passer une
- * relance en automatique, mais aussi soumettre une convocation à validation si
- * Will le décide un jour.
- */
-const TEMPLATES_REGLABLES: readonly string[] = [
-  ...EMAILS_A_VALIDER_PAR_DEFAUT,
-  ...EMAILS_AUTOMATIQUES_PAR_DEFAUT,
-  // L'e-mail écrit à la main part toujours à la validation de son aperçu : aucune règle ne le
-  // gare, l'offrir au réglage serait mentir.
-].filter((t) => t !== "email-manuel");
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
