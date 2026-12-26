@@ -656,7 +656,8 @@ export async function constaterChallengesAvecEtat(
           data: { statut: "a_reprendre" },
         });
         await alerteInterne({
-          jobId: `challenge-prime-a-reprendre-${p.id}`,
+          // Daté : remontée puis de nouveau sous le seuil, l'alerte repart.
+          jobId: `challenge-prime-a-reprendre-${p.id}-${maintenant.getTime()}`,
           code: "challenge_prime_a_reprendre",
           titre: "Prime de challenge à reprendre",
           message:
