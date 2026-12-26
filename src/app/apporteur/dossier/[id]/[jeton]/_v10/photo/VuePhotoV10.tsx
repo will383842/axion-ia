@@ -6,7 +6,7 @@ import { TEXTES_PHOTOS_RECENTES_V10, TEXTES_PHOTO_V10 as T } from "../textes-v10
 import { CarteEtat } from "./EtatsPhoto";
 import { FeuillePhoto } from "./FeuillePhoto";
 import { PhotoCadre } from "./PhotoCadre";
-import type { ResultatLu } from "./resultat";
+import type { ResultatLu } from "../../_communs/resultat-photo";
 import type { VuePhoto } from "./lecture";
 import { retirerPhotoAction, revenirPhotoAction } from "./actions-photo";
 

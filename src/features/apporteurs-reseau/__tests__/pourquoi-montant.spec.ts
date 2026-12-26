@@ -207,21 +207,19 @@ describe("pourquoiMontantEspace : version simple, sans champ interne", () => {
       expect(json, interdit).not.toContain(interdit);
     expect(json).not.toMatch(/[0-9a-f]{8}-[0-9a-f]{4}-/);
     expect(Object.keys(e).sort()).toEqual(
-      [
-        "montantCents",
-        "motif",
-        "paiementIntegralLe",
-        "prixHtCents",
-        "produit",
-        "regle",
-        "verseLe",
-      ].sort(),
+      ["montantCents", "motif", "paiementIntegralLe", "produit", "regle", "verseLe"].sort(),
     );
   });
 
-  it("explique en mots, le montant et le prix HT sont ceux du figé", () => {
+  // Décision du fondateur (26/12/2026) : le prix payé par le client n'est ni affiché ni envoyé.
+  it("ne porte jamais le prix du client (la console le garde)", () => {
+    expect(JSON.stringify(e)).not.toContain("200000");
+    expect(Object.keys(e).join()).not.toMatch(/prix/i);
+    expect(pourquoiMontantConsole(base)!.prixHtCents).toBe(200_000);
+  });
+
+  it("explique en mots, le montant est celui du figé", () => {
     expect(e.montantCents).toBe(60_000);
-    expect(e.prixHtCents).toBe(200_000);
     expect(e.regle).toBe("30 % du prix HT");
     expect(e.produit).toBe("Audit");
   });
@@ -241,5 +239,64 @@ describe("lecture pure : aucun recalcul", () => {
   it("n'accède ni à la base ni au réseau, n'importe ni commissions.ts ni facturation.ts", () => {
     expect(src).not.toMatch(/@\/lib\/prisma|prisma\./);
     expect(src).not.toMatch(/from "\.\/(commissions|facturation|prime-challenge)"/);
+  });
+});
+
+describe("pourquoiMontantEspace : les mots de l'apporteur", () => {
+  const complement = "Complément : le client a de nouveau payé sa commande.";
+
+  it("complément : ni le taux ni le forfait de la ligne d'origine", () => {
+    for (const p of [
+      { activite: "audit", regleAppliquee: "taux_ht" },
+      { activite: "formation", regleAppliquee: "journee_ia" },
+    ]) {
+      const r = pourquoiMontantEspace(
+        avec({ ...p, palier: "complement-de:abc", factureHtCents: 0, montantCents: 2_000 }),
+      )!;
+      expect(r.regle).toBe(complement);
+      expect(r.produit).toBe("Complément de commission");
+      expect(r.montantCents).toBe(2_000);
+    }
+  });
+
+  it("Journée IA remisée, pleine ou double : une phrase vraie dans les trois cas", () => {
+    for (const montantCents of [40_000, 50_000, 100_000]) {
+      const r = pourquoiMontantEspace(
+        avec({ activite: "formation", regleAppliquee: "journee_ia", montantCents }),
+      )!;
+      expect(r.regle).toBe(
+        "Forfait par Journée IA, ajusté si le prix facturé est inférieur au prix prévu (art. 4.1 bis)",
+      );
+      expect(r.montantCents).toBe(montantCents);
+    }
+  });
+
+  it("forfait de palier ou par sessions, plein ou réduit : une phrase vraie", () => {
+    for (const [regleAppliquee, montantCents] of [
+      ["forfait_palier", 30_000],
+      ["forfait_palier", 50_000],
+      ["forfait_sessions", 50_000],
+      ["forfait_sessions", 100_000],
+    ] as const) {
+      const r = pourquoiMontantEspace(
+        avec({ activite: "formation", regleAppliquee, montantCents }),
+      )!;
+      expect(r.regle).toContain("ajusté si le prix facturé est inférieur");
+      expect(r.montantCents).toBe(montantCents);
+    }
+  });
+
+  it("base plafonnée et tarif antérieur : sans mots techniques", () => {
+    expect(pourquoiMontantEspace(avec({ regleAppliquee: "plafond_base" }))!.regle).toBe(
+      "30 % du prix HT, hors abonnements et maintenance",
+    );
+    expect(pourquoiMontantEspace(avec({ regleAppliquee: "tarif_avant_date_effet" }))!.regle).toBe(
+      "Montant prévu par votre contrat à la date de la commande",
+    );
+  });
+
+  it("suspendue : aucune contestation n'est affirmée", () => {
+    const r = pourquoiMontantEspace(avec({ litigeDepuis: new Date("2026-12-01T00:00:00Z") }))!;
+    expect(r.motif).toBe("Cette commission est suspendue : rien n'est versé pour le moment.");
   });
 });

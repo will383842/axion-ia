@@ -19,6 +19,7 @@ import { echeanceExamen } from "@/server/equipe/demandes/echeance-examen";
 import { reservationPourAffichage } from "./regle-attribution";
 import type { VerificationVue } from "./textes-verification";
 import { libellePalierFormation } from "./regles";
+import { pourquoiMontantEspace, type PourquoiMontantEspace } from "./pourquoi-montant";
 
 export type RegimeTva = "assujetti" | "franchise_293b" | null;
 
@@ -58,6 +59,10 @@ export interface CommissionLue {
   geleeParRecompte?: boolean;
   verseeAt: Date | null;
   majAt: Date;
+  /** Figé lu pour « Pourquoi ce montant ? ». Absent (non lu) : le tiroir ne dit rien de plus. */
+  regleAppliquee?: string | null;
+  motifNul?: "animee_par_l_apporteur" | null;
+  paiementIntegralLe?: Date | null;
 }
 
 /** L'état montré à l'apporteur : celui de la ligne, plus le gel d'une prime par un recompte. */
@@ -79,6 +84,12 @@ export interface CommissionVue {
    * Jamais posé sur une part de parrainage ni sur une prime.
    */
   verification?: VerificationVue;
+  /** « Pourquoi ce montant ? » (source commune, sans prix du client) : lignes d'entreprise seulement. */
+  pourquoi?: PourquoiMontantEspace;
+  /** Vrai : aucune date de versement ne doit être promise (sans en dire la raison). Posé avec `pourquoi`. */
+  versementSansDate?: true;
+  /** Vrai : prime, qui n'est ni une commission ni prévue par le contrat. */
+  prime?: true;
 }
 
 export interface EntrepriseVue {
@@ -110,6 +121,8 @@ export interface VirementAVenirVue {
   /** `null` : régime de TVA inconnu, aucun chiffre. */
   montants: null | { htCents: number; tvaCents: number | null; ttcCents: number };
   regime: RegimeTva;
+  /** Vrai : la pièce porte une prime, dont la date ne suit aucun encaissement client. */
+  prime?: true;
 }
 
 export interface EspaceCommissionsVue {
@@ -200,6 +213,30 @@ function verificationDe(
   return {};
 }
 
+function pourquoiDe(
+  l: CommissionLue,
+  sansDate: boolean,
+): Pick<CommissionVue, "pourquoi" | "versementSansDate"> {
+  if (l.regleAppliquee === undefined) return {};
+  // Objet construit champ par champ : rien d'autre de la ligne ne peut le traverser.
+  const pourquoi = pourquoiMontantEspace({
+    activite: l.activite,
+    palier: l.palier,
+    parrainage: l.parrainage,
+    statut: l.statut,
+    montantCents: l.montantCents,
+    regleAppliquee: l.regleAppliquee,
+    motifNul: l.motifNul ?? null,
+    litigeDepuis: l.litigeDepuis,
+    paiementIntegralLe: l.paiementIntegralLe ?? null,
+    verseeLe: l.verseeAt,
+  });
+  return {
+    ...(pourquoi ? { pourquoi } : {}),
+    ...(sansDate ? { versementSansDate: true as const } : {}),
+  };
+}
+
 function vueLigne(
   l: CommissionLue,
   etat: EtatAffiche,
@@ -228,7 +265,7 @@ function vueLigne(
       etat === "facturee" && e
         ? echeancePaiement(e, l.autofactureNumero ? paiements?.get(l.autofactureNumero) : null)
         : null,
-    verseeLe: etat === "versee" ? (l.verseeAt ?? null) : null,
+    verseeLe: etat === "versee" || etat === "reprise_deduite" ? (l.verseeAt ?? null) : null,
     numeroAvoir: l.avoirNumero,
     ...verification,
   };
@@ -284,6 +321,7 @@ function virements(
       factureLe: date,
       echeanceLe: echeancePaiement(date, paiements?.get(numero)),
       regime,
+      ...(aVirer.some((l) => l.activite === "prime_challenge") ? { prime: true as const } : {}),
     };
     // Mêmes garde-fous que la console : jamais de virement affiché quand rien n'est à virer.
     const { totalCents, partielPossible } = aVirerPartielCents(
@@ -337,6 +375,8 @@ export function assemblerEspaceCommissions(e: {
    * Jamais lu pour une part de parrainage (silence : voir plus bas).
    */
   examen?: ExamenAffiche;
+  /** La lecture de l'examen a échoué : aucune date de versement n'est promise. */
+  examenIllisible?: boolean;
 }): EspaceCommissionsVue {
   const resa = new Map(e.reservations.map((r) => [r.presentationId, r]));
   const propres = new Set(e.presentations.map((p) => p.id));
@@ -374,19 +414,24 @@ export function assemblerEspaceCommissions(e: {
             e.paiementsIntegraux,
           ),
           nature: "Prime exceptionnelle",
+          prime: true,
         });
       continue;
     }
     if (c.presentationId === null || !propres.has(c.presentationId)) continue;
+    const sansDate = !!e.examenIllisible || !!e.presentationsSuspendues?.has(c.presentationId);
     parPresentation.set(c.presentationId, [
       ...(parPresentation.get(c.presentationId) ?? []),
-      vueLigne(
-        c,
-        etat,
-        `c${parPresentation.get(c.presentationId)?.length ?? 0}`,
-        e.paiementsIntegraux,
-        verificationDe(c, etat, e.examen, e.maintenant, e.paiementsIntegraux),
-      ),
+      {
+        ...vueLigne(
+          c,
+          etat,
+          `c${parPresentation.get(c.presentationId)?.length ?? 0}`,
+          e.paiementsIntegraux,
+          verificationDe(c, etat, e.examen, e.maintenant, e.paiementsIntegraux),
+        ),
+        ...pourquoiDe(c, sansDate),
+      },
     ]);
   }
 
@@ -428,6 +473,8 @@ export function assemblerEspaceCommissions(e: {
         echeanceLe: echeancePaiement(d, e.paiementsIntegraux?.get(numero)),
         verseeLe: null,
         numeroAvoir: null,
+        // Examen illisible : une de ces parts peut être en examen. Aucune raison n'est dite.
+        ...(e.examenIllisible ? { versementSansDate: true as const } : {}),
       });
   }
 

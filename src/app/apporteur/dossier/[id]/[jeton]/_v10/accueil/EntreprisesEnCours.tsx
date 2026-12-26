@@ -1,5 +1,5 @@
 // « Mes entreprises en cours » : les trois dernières déclarations (même lecture que l'ancien accueil),
-// pastille d'initiales, nom, état en mot (« Réservée jusqu'au … », jamais un décompte). Serveur.
+// pastille d'initiales, nom, état en mot (la phrase de l'accueil actuel, jours restants compris). Serveur.
 import { Carte } from "../blocs/Carte";
 import { EnTeteSection } from "../blocs/EnTeteSection";
 import { PastilleInitiales } from "../blocs/PastilleInitiales";
