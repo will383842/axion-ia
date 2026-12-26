@@ -1,7 +1,8 @@
 /**
  * C44 : une affirmation « a_nuancer » peut-elle n'être qu'un AVERTISSEMENT ? Code pur, jamais le
- * modèle. Non, sauf si la phrase entière de l'article qui la porte, retrouvée une seule fois, ne
- * contient rien de risqué. Au moindre doute : non (la ligne reste bloquante).
+ * modèle. Non, sauf si la phrase entière de l'article qui la porte, retrouvée une seule fois,
+ * correspond du début à la fin à l'une des `TOURNURES_ADMISES` (liste fermée). Les exclusions et le
+ * contexte restent une seconde protection. Au moindre doute : non (la ligne reste bloquante).
  */
 import { NOMS_D_OUTILS } from "../noms-outils";
 import { nombresDe } from "./nombres";
@@ -139,9 +140,42 @@ const REPRISE_DEDANS =
 const reprend = (t: string): boolean =>
   REPRISE_DEDANS.test(t) || (DEBUT_REPRIS.test(t) && !IL_IMPERSONNEL.test(t));
 
-/** La phrase ENTIÈRE ne contient rien de risqué. */
+const tournure = (forme: string) => new RegExp(`^${forme}\\.$`, "u");
+
+/**
+ * Seules phrases admises : conseils de méthode de rédaction, sans effet, résultat, loi, organisme,
+ * argent, proportion, santé, promesse, comparaison ni nom propre. Chaque partie variable est une
+ * petite liste de mots ; aucune partie libre. Première lettre en minuscule, apostrophe droite.
+ */
+export const TOURNURES_ADMISES: ReadonlyArray<RegExp> = [
+  tournure(
+    "il est (?:souvent |parfois )?utile de (?:relire|reformuler) (?:le|son|votre) (?:texte|message|document|brouillon) avant de (?:l'envoyer|le partager|le classer)",
+  ),
+  tournure(
+    "il est (?:souvent |parfois )?utile de (?:noter|lister) (?:les|ses|vos) (?:idées|questions) avant de (?:rédiger|commencer à écrire)",
+  ),
+  tournure(
+    "pour commencer, (?:notez|listez) (?:vos|les) (?:idées|questions) dans un (?:brouillon|carnet)",
+  ),
+  tournure(
+    "vous pouvez (?:aussi )?(?:relire|reformuler) (?:votre|le) (?:texte|message|brouillon) à voix haute",
+  ),
+  tournure("dans un (?:texte|message|document), chaque idée peut avoir son paragraphe"),
+  tournure(
+    "vous pouvez (?:aussi )?(?:commencer|terminer) par une (?:question|phrase) (?:simple|courte)",
+  ),
+];
+
+function tournureAdmise(phrase: string): boolean {
+  const t = phrase.normalize("NFC").replace(/’/g, "'");
+  const forme = t.charAt(0).toLowerCase() + t.slice(1);
+  return TOURNURES_ADMISES.some((m) => m.test(forme));
+}
+
+/** La phrase ENTIÈRE est une tournure admise et ne contient rien de risqué. */
 export function nuanceSansRisque(phrase: string): boolean {
   const t = phrase.replace(/\s+/g, " ").trim();
+  if (!tournureAdmise(t)) return false;
   const debut = /^[«"“(\s]*(\p{L}+)/u.exec(t);
   if (debut === null || !OUVREURS.has(debut[1]!.toLowerCase())) return false;
   const apresInitiale = t.slice(debut[0].length - debut[1]!.length + 1);

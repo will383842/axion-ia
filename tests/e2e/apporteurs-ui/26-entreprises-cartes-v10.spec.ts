@@ -15,10 +15,19 @@ test.skip(
   "serveur sans le V10 allumé pour l'apporteur semé",
 );
 
+const PROTEGEE = "Cliente Protégée Fictive";
+const A_SUIVRE = "Cliente À Suivre Fictive";
 let ap: ApporteurMonde;
 test.beforeAll(() => {
   monde("purger-challenges", { prefixe: PREFIXE_E2E });
-  ap = apporteurMonde("cadre-v10");
+  ap = apporteurMonde("cartes-v10");
+  // Deux états, donc deux groupes : une entreprise protégée et une déclaration encore à l'étude.
+  monde("commande", { apporteurId: ap.id, denomination: PROTEGEE });
+  monde("declaration-ancienne", {
+    apporteurId: ap.id,
+    denomination: A_SUIVRE,
+    personneNom: "Dupont Fictif",
+  });
 });
 const adresse = (suite = "") => `${ap.lien.replace(/\/$/, "")}${suite}`;
 
@@ -55,6 +64,17 @@ for (const largeur of [390, 1280] as const) {
       await refuserCookies(page);
       await page.goto(adresse("/entreprises"), { waitUntil: "domcontentloaded" });
       await expect(page.locator("main h1")).toHaveText("Mes entreprises", { timeout: 120_000 });
+      const groupe = (cle: string) => page.locator(`section[data-groupe="${cle}"]`);
+      for (const [cle, titre, dedans, dehors] of [
+        ["suivre", /À suivre/, A_SUIVRE, PROTEGEE],
+        // « Réservées » : nouveau nom du groupe dans le lot 2-A (PR #5097).
+        ["protegees", /Protégées|Réservées/, PROTEGEE, A_SUIVRE],
+      ] as const) {
+        await expect(groupe(cle).getByRole("heading", { level: 2 })).toHaveText(titre);
+        await expect(groupe(cle).locator("[data-carte]")).toHaveCount(1);
+        await expect(groupe(cle)).toContainText(dedans);
+        await expect(groupe(cle)).not.toContainText(dehors);
+      }
       await expect(page.getByText(/encore \d|jours restants/i)).toHaveCount(0);
       await capturerEcran(page, "entreprises", "groupes");
     });

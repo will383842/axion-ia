@@ -545,6 +545,7 @@ describe("ventes réseau : mêmes filtres que le constat des challenges", () => 
         finLe: new Date("2026-12-31"),
         paiementJusquAu: null,
         seuil: 1,
+        reglement: "",
       },
       A,
     );

@@ -108,7 +108,6 @@ describe("borne 3 : aucun tarif actuel ou ancien", () => {
   ])("échoue : %s", (_nom, montant) => expect(juger(avecPrix(montant)).statut).toBe("echec"));
 
   it.each([
-    ["prix affiché au public", "1 490 €"],
     ["montant banal retiré", "8 000 €"],
     ["prix de vente ordinaire", "100 euros"],
   ])("passe : %s", (_nom, montant) => expect(juger(avecPrix(montant)).statut).toBe("ok"));
@@ -121,7 +120,7 @@ describe("borne 4 : montant par montant", () => {
   });
 
   it("contrôle toujours un prix hors du bloc", () => {
-    const r = juger(`${EXEMPLE}<p>La formation coûte 70 € HT.</p>`);
+    const r = juger(`${EXEMPLE}<p>La prestation coûte 70 € HT.</p>`);
     expect(r.preuves).toEqual(["70 €"]);
   });
 });

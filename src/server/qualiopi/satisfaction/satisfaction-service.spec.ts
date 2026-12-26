@@ -15,7 +15,7 @@ vi.mock("@/lib/prisma", () => ({
     questionnaire: {
       findUnique: vi.fn(),
       create: vi.fn(),
-      update: vi.fn(),
+      updateMany: vi.fn(),
       findMany: vi.fn(),
     },
     evaluationAcquis: {
@@ -59,7 +59,7 @@ const mockPrisma = prisma as unknown as {
   questionnaire: {
     findUnique: ReturnType<typeof vi.fn>;
     create: ReturnType<typeof vi.fn>;
-    update: ReturnType<typeof vi.fn>;
+    updateMany: ReturnType<typeof vi.fn>;
     findMany: ReturnType<typeof vi.fn>;
   };
   evaluationAcquis: { count: ReturnType<typeof vi.fn> };
@@ -172,6 +172,15 @@ describe("creerQuestionnaire", () => {
 // ─────────────────────────────────────────────────────────────────────────────
 
 describe("soumettreReponses", () => {
+  /** Questionnaire pas encore répondu, tel que la base le rend. */
+  const sansReponse = (id: string) => ({
+    id,
+    type: "satisfaction_chaud",
+    reponduAt: null,
+    reponses: {},
+    enrollment: { id: "enroll-1", traineeId: "trainee-1", trainee: null, session: null },
+  });
+
   beforeEach(() => {
     vi.clearAllMocks();
   });
@@ -185,12 +194,12 @@ describe("soumettreReponses", () => {
     });
 
     expect(result).toBeNull();
-    expect(mockPrisma.questionnaire.update).not.toHaveBeenCalled();
+    expect(mockPrisma.questionnaire.updateMany).not.toHaveBeenCalled();
   });
 
   it("met à jour reponses + noteGlobale + reponduAt", async () => {
-    mockPrisma.questionnaire.findUnique.mockResolvedValue({ id: "q-uuid-1" });
-    mockPrisma.questionnaire.update.mockResolvedValue({ id: "q-uuid-1" });
+    mockPrisma.questionnaire.findUnique.mockResolvedValue(sansReponse("q-uuid-1"));
+    mockPrisma.questionnaire.updateMany.mockResolvedValue({ count: 1 });
 
     const result = await soumettreReponses({
       token: "tok-valid",
@@ -199,7 +208,7 @@ describe("soumettreReponses", () => {
     });
 
     expect(result).toEqual({ id: "q-uuid-1" });
-    const call = mockPrisma.questionnaire.update.mock.calls[0]![0] as {
+    const call = mockPrisma.questionnaire.updateMany.mock.calls[0]![0] as {
       data: Record<string, unknown>;
     };
     expect(call.data["reponses"]).toEqual({ satisfaction: "très bien" });
@@ -208,8 +217,8 @@ describe("soumettreReponses", () => {
   });
 
   it("accepte noteGlobale = 1 (borne basse)", async () => {
-    mockPrisma.questionnaire.findUnique.mockResolvedValue({ id: "q-2" });
-    mockPrisma.questionnaire.update.mockResolvedValue({ id: "q-2" });
+    mockPrisma.questionnaire.findUnique.mockResolvedValue(sansReponse("q-2"));
+    mockPrisma.questionnaire.updateMany.mockResolvedValue({ count: 1 });
 
     await expect(
       soumettreReponses({ token: "tok-2", reponses: {}, noteGlobale: 1 }),
@@ -217,8 +226,8 @@ describe("soumettreReponses", () => {
   });
 
   it("accepte noteGlobale = 5 (borne haute)", async () => {
-    mockPrisma.questionnaire.findUnique.mockResolvedValue({ id: "q-3" });
-    mockPrisma.questionnaire.update.mockResolvedValue({ id: "q-3" });
+    mockPrisma.questionnaire.findUnique.mockResolvedValue(sansReponse("q-3"));
+    mockPrisma.questionnaire.updateMany.mockResolvedValue({ count: 1 });
 
     await expect(
       soumettreReponses({ token: "tok-3", reponses: {}, noteGlobale: 5 }),
@@ -244,12 +253,12 @@ describe("soumettreReponses", () => {
   });
 
   it("n'inclut pas noteGlobale si absent (exactOptionalPropertyTypes)", async () => {
-    mockPrisma.questionnaire.findUnique.mockResolvedValue({ id: "q-7" });
-    mockPrisma.questionnaire.update.mockResolvedValue({ id: "q-7" });
+    mockPrisma.questionnaire.findUnique.mockResolvedValue(sansReponse("q-7"));
+    mockPrisma.questionnaire.updateMany.mockResolvedValue({ count: 1 });
 
     await soumettreReponses({ token: "tok-7", reponses: { q1: "non" } });
 
-    const call = mockPrisma.questionnaire.update.mock.calls[0]![0] as {
+    const call = mockPrisma.questionnaire.updateMany.mock.calls[0]![0] as {
       data: Record<string, unknown>;
     };
     expect("noteGlobale" in call.data).toBe(false);
@@ -346,7 +355,7 @@ describe("soumettreReponses — versement aux registres", () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
-    mockPrisma.questionnaire.update.mockResolvedValue({ id: "q-1" });
+    mockPrisma.questionnaire.updateMany.mockResolvedValue({ count: 1 });
     mockPrisma.evaluationAcquis.count.mockResolvedValue(0);
     mockCreateEvaluation.mockResolvedValue({ id: "eval-1" });
     mockCreerAppreciation.mockResolvedValue({ id: "appr-1" });
@@ -431,15 +440,37 @@ describe("soumettreReponses — versement aux registres", () => {
     expect(passe.commentaire).toContain("Formation de très grande valeur");
   });
 
-  it("🔴 une RE-soumission ne verse RIEN — le registre ne se remplit qu'une fois", async () => {
+  it("🔴 une RE-soumission est REFUSÉE : la première réponse n'est pas écrasée", async () => {
     mockPrisma.questionnaire.findUnique.mockResolvedValue(
       questionnaire("satisfaction_chaud", new Date("2026-08-04T08:00:00Z")),
     );
 
-    await soumettreReponses({ token: "tok-s", reponses: {}, noteGlobale: 4 });
+    await expect(
+      soumettreReponses({ token: "tok-s", reponses: {}, noteGlobale: 1 }),
+    ).resolves.toBeNull();
 
+    expect(mockPrisma.questionnaire.updateMany).not.toHaveBeenCalled();
     expect(mockCreerAppreciation).not.toHaveBeenCalled();
     expect(mockCreateEvaluation).not.toHaveBeenCalled();
+  });
+
+  it("🔴 deux envois SIMULTANÉS : un seul enregistré, un seul versement au registre", async () => {
+    // Les deux ont lu `reponduAt: null` ; la base n'accorde l'écriture qu'à une.
+    mockPrisma.questionnaire.findUnique.mockResolvedValue(questionnaire("satisfaction_entreprise"));
+    let libre = true;
+    mockPrisma.questionnaire.updateMany.mockImplementation(
+      async (a: { where: Record<string, unknown> }) => {
+        if (a.where["reponduAt"] === null && !libre) return { count: 0 };
+        libre = false;
+        return { count: 1 };
+      },
+    );
+
+    const envoi = () => soumettreReponses({ token: "tok-e", reponses: {}, noteGlobale: 4 });
+    const resultats = await Promise.all([envoi(), envoi()]);
+
+    expect(resultats.filter((r) => r === null)).toHaveLength(1);
+    expect(mockCreerAppreciation).toHaveBeenCalledOnce();
   });
 
   it("🔴 un versement en échec ne fait PAS échouer la soumission de la stagiaire", async () => {
@@ -580,7 +611,7 @@ describe("soumettreReponses — versement aux registres", () => {
     expect(datee).toBeLessThanOrEqual(apres);
 
     // …et c'est le MÊME instant que le `reponduAt` écrit en base.
-    const update = mockPrisma.questionnaire.update.mock.calls[0]![0] as {
+    const update = mockPrisma.questionnaire.updateMany.mock.calls[0]![0] as {
       data: Record<string, unknown>;
     };
     expect((update.data["reponduAt"] as Date).toISOString()).toBe(passe.dateEvaluation);
@@ -618,12 +649,12 @@ describe("soumettreReponses — versement aux registres", () => {
 describe("soumettreReponses — clé réservée `detailAdaptationChiffre`", () => {
   const CHIFFRE_EXISTANT = "enc:v1:0a0b:0c0d:0e0f";
 
-  /** Positionnement DÉJÀ répondu : aucun versement aux registres n'interfère. */
-  function positionnementRepondu(reponses: Record<string, unknown>) {
+  /** Positionnement sans réponse, dont la ligne porte déjà un JSON. */
+  function positionnementAvecReponses(reponses: Record<string, unknown>) {
     return {
       id: "q-pos-1",
       type: "positionnement",
-      reponduAt: new Date("2026-08-01T08:00:00Z"),
+      reponduAt: null,
       reponses,
       enrollment: {
         id: "enroll-1",
@@ -635,7 +666,7 @@ describe("soumettreReponses — clé réservée `detailAdaptationChiffre`", () =
   }
 
   function reponsesEcrites(): Record<string, unknown> {
-    const appel = mockPrisma.questionnaire.update.mock.calls[0]![0] as {
+    const appel = mockPrisma.questionnaire.updateMany.mock.calls[0]![0] as {
       data: { reponses: Record<string, unknown> };
     };
     return appel.data.reponses;
@@ -643,12 +674,12 @@ describe("soumettreReponses — clé réservée `detailAdaptationChiffre`", () =
 
   beforeEach(() => {
     vi.clearAllMocks();
-    mockPrisma.questionnaire.update.mockResolvedValue({ id: "q-pos-1" });
+    mockPrisma.questionnaire.updateMany.mockResolvedValue({ count: 1 });
   });
 
   it("🔴 T4 — une nouvelle soumission REPORTE le chiffré existant au lieu de l'effacer", async () => {
     mockPrisma.questionnaire.findUnique.mockResolvedValue(
-      positionnementRepondu({
+      positionnementAvecReponses({
         besoinAdaptation: true,
         [CLE_DETAIL_ADAPTATION_CHIFFRE]: CHIFFRE_EXISTANT,
       }),
@@ -673,7 +704,7 @@ describe("soumettreReponses — clé réservée `detailAdaptationChiffre`", () =
   });
 
   it("🔴 T5 — un marqueur FORGÉ par le client n'atteint jamais l'écriture", async () => {
-    mockPrisma.questionnaire.findUnique.mockResolvedValue(positionnementRepondu({}));
+    mockPrisma.questionnaire.findUnique.mockResolvedValue(positionnementAvecReponses({}));
 
     await soumettreReponses({
       questionnaireId: "q-pos-1",
@@ -684,12 +715,12 @@ describe("soumettreReponses — clé réservée `detailAdaptationChiffre`", () =
     });
 
     expect(reponsesEcrites()).toEqual({ besoinAdaptation: true });
-    expect(JSON.stringify(mockPrisma.questionnaire.update.mock.calls)).not.toContain("forge");
+    expect(JSON.stringify(mockPrisma.questionnaire.updateMany.mock.calls)).not.toContain("forge");
   });
 
   it("🔴 T5 bis — forgé ET chiffré légitime : c'est la valeur de la BASE qui est écrite", async () => {
     mockPrisma.questionnaire.findUnique.mockResolvedValue(
-      positionnementRepondu({ [CLE_DETAIL_ADAPTATION_CHIFFRE]: CHIFFRE_EXISTANT }),
+      positionnementAvecReponses({ [CLE_DETAIL_ADAPTATION_CHIFFRE]: CHIFFRE_EXISTANT }),
     );
 
     await soumettreReponses({

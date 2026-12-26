@@ -683,13 +683,12 @@
     }
   }
 }
+/* Pas de transparence ici : un bloc arrêté en cours d'entrée resterait illisible (contraste 1,96). */
 @keyframes avd-monte {
   from {
-    opacity: 0.4;
     translate: 0 24px;
   }
   to {
-    opacity: 1;
     translate: 0 0;
   }
 }
