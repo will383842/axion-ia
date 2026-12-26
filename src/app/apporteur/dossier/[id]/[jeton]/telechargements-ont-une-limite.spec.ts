@@ -1,7 +1,7 @@
 /**
  * @vitest-environment node
  */
-// Les routes de téléchargement de l'espace ont toutes une limite de fréquence (par IP hachée, panne = laisser passer).
+// Les quatre routes ci-dessous ont une limite de fréquence (par IP hachée, panne = laisser passer).
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const m = vi.hoisted(() => ({ debit: vi.fn(), lien: vi.fn() }));
