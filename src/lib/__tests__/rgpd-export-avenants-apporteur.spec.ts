@@ -114,7 +114,12 @@ describe("export art. 15 : avenants et accord de page provisoire", () => {
       communeInsee: null,
       afficherVille: false,
       retireAt: null,
-      preuve: { ...preuve, case: true, cases: undefined, empreinteTexte: "b".repeat(64) },
+      preuve: {
+        case: true,
+        ipHash: "EMPREINTE-IP",
+        navigateur: "Firefox sur Linux",
+        empreinteTexte: "b".repeat(64),
+      },
     });
   });
 
