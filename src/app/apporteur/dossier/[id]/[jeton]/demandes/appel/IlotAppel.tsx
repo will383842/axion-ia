@@ -15,12 +15,15 @@ export const duree = (min: number) =>
       ? Math.round(min / 1440) + "\u00a0jours"
       : ((min / 60) | 0) + "\u00a0h" + (min % 60 ? "\u00a0" + ("0" + (min % 60)).slice(-2) : "");
 
-/** Une feuille est-elle ouverte ? (`:popover-open` ; un navigateur qui ne le connaît pas : non.) */
+/**
+ * Une feuille est-elle ouverte ? (`:popover-open`.) Un navigateur qui ne le connaît pas affiche les feuilles dans la page :
+ * elle compte comme ouverte quand la saisie y est en cours (focus dedans).
+ */
 function feuilleOuverte(): boolean {
   try {
     return document.querySelector("[popover]:popover-open") !== null;
   } catch {
-    return false;
+    return !!document.activeElement?.closest("[popover]");
   }
 }
 

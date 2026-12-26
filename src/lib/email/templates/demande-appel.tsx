@@ -93,12 +93,13 @@ function boutonDemande(payload: Record<string, unknown>): { label: string; href:
   return href ? { label: BOUTON_DEMANDE, href } : null;
 }
 
-/** Le bouton : l'espace de l'apporteur, ancré sur la demande. Jamais un autre hôte qu'https, jamais recomposé. */
+/** Le bouton : la page « Demandes reçues » de l'espace, ancrée sur la demande. Jamais un autre hôte qu'https. */
 function lienDemande(payload: Record<string, unknown>): string {
   const base = borne(payload["lienEspace"], 600);
   if (!/^https:\/\//.test(base)) return "";
   const id = borne(payload["demandeId"], 64);
-  return UUID.test(id) ? `${base}#demande-${id}` : base;
+  const page = `${base.replace(/\/+$/, "")}/demandes`;
+  return UUID.test(id) ? `${page}#demande-${id}` : page;
 }
 
 const loc = (l: Locale) => (l === "fr" ? "fr" : "en");
@@ -107,7 +108,7 @@ type Props = { locale: Locale; payload: Record<string, unknown> };
 
 /** Le pied commun à tous les e-mails de l'apporteur. */
 export const PIED_APPORTEUR =
-  "Vous pouvez mettre les offres en pause ou régler les rappels dans votre espace.";
+  "Vous retrouvez vos demandes dans votre espace, à la page « Demandes reçues ».";
 
 export const COPY_APPEL = {
   offre: {

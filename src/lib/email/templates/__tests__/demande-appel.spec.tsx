@@ -8,7 +8,7 @@ import { estGabaritConnu, renderEmailTemplate } from "../index";
 const ESPACE = "https://axion-ia.com/apporteur/dossier/abc/jeton-secret";
 const DEMANDE = "11111111-2222-4333-8444-555555555555";
 const plat = (s: string): string => s.replace(/\s+/g, " ").replace(/\u00a0|\u202f/g, " ");
-const PIED = "Vous pouvez mettre les offres en pause ou régler les rappels dans votre espace.";
+const PIED = "Vous retrouvez vos demandes dans votre espace, à la page « Demandes reçues ».";
 
 /** Une charge qui porte, EXPRÈS, des coordonnées du client : aucun gabarit apporteur ne doit les lire. */
 const BASE = {
@@ -78,7 +78,7 @@ describe("textes exacts : l'apporteur", () => {
     );
     expect(t).toContain("Ouvrir la demande");
     expect(t).toContain(PIED);
-    expect(r.html).toContain(`${ESPACE}#demande-${DEMANDE}`);
+    expect(r.html).toContain(`${ESPACE}/demandes#demande-${DEMANDE}`);
     expect(t).not.toContain("Il vous reste");
   });
 
@@ -278,7 +278,7 @@ describe("le bouton vers l'espace : rappel, question, décision, réponse, attri
 
   it.each(AVEC_BOUTON)("%s : « Ouvrir la demande » mène à la demande", async (nom) => {
     const r = await rendre(nom);
-    expect(r.html).toContain(`href="${ESPACE}#demande-${DEMANDE}"`);
+    expect(r.html).toContain(`href="${ESPACE}/demandes#demande-${DEMANDE}"`);
     expect(plat(r.text)).toContain("Ouvrir la demande");
     expect(plat(r.text)).toContain("Ce lien vous est personnel : ne le transférez pas.");
   });
@@ -415,5 +415,12 @@ describe("charge inconnue ou ancienne : échec franc, pas de gabarit de repli", 
     );
     const bloc = registre.slice(registre.indexOf('"demande-appel-offre": {'));
     expect(bloc.slice(0, 2500)).not.toContain("gabaritRepli");
+  });
+});
+
+describe("le pied ne promet aucune fonction absente", () => {
+  it.each(APPORTEUR)("%s : ni mise en pause, ni réglage", async (nom) => {
+    const t = plat((await rendre(nom)).text);
+    expect(t).not.toMatch(/en pause|régler/);
   });
 });

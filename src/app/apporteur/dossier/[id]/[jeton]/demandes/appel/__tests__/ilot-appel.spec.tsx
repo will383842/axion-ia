@@ -129,6 +129,31 @@ describe("Echeance", () => {
     expect(screen.getByText("Je prends")).toBeTruthy();
   });
 
+  it("sans popover : le focus dans une feuille (affichée dans la page) garde la saisie à l'heure", () => {
+    const vrai = document.querySelector.bind(document);
+    const sonde = vi.spyOn(document, "querySelector").mockImplementation((sel: string) => {
+      if (sel.includes(":popover-open")) throw new SyntaxError("sélecteur inconnu");
+      return vrai(sel);
+    });
+    render(
+      <Echeance
+        finMs={Date.now() + 1000}
+        etapeMs={null}
+        maintenantServeurMs={Date.now()}
+        texteInitial="bientôt"
+      >
+        <div popover="auto">
+          <input aria-label="saisie" />
+        </div>
+      </Echeance>,
+    );
+    screen.getByLabelText("saisie").focus();
+    act(() => void vi.advanceTimersByTime(1100));
+    expect(screen.getByLabelText("saisie")).toBeTruthy();
+    expect(screen.getByRole("status").textContent).toBe(TEXTES_ILOT.heurePassee);
+    sonde.mockRestore();
+  });
+
   it("feuille ouverte à l'heure : ni retrait, ni refresh, la saisie reste, message posé", () => {
     vi.spyOn(document, "querySelector").mockImplementation((s: string) =>
       s.includes("popover-open") ? document.body : null,
