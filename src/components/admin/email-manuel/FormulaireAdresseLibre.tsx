@@ -22,8 +22,7 @@ import { natureAdresse } from "@/lib/email/nature-adresse";
 
 const ComposeurEmail = dynamic(() => import("./ComposeurEmail"), { ssr: false });
 
-const champ =
-  "admin-input w-full min-w-0 text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg)]";
+const champ = "admin-input min-w-0";
 const etiquette = "flex flex-col gap-1 text-[length:var(--text-admin-sm)]";
 
 type Resultat = Awaited<ReturnType<typeof adresseLibreAction>>;
