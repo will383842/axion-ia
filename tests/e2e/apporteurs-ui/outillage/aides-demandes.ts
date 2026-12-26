@@ -42,6 +42,11 @@ export function mondeDemandes<T>(commande: string, arg: Record<string, unknown> 
 export const creerCollab = (arg: Record<string, unknown> = {}): Collab =>
   mondeDemandes<Collab>("collab", arg);
 
+/** L'avenant de l'option d'appel, accepté et notifié avant maintenant : la réception « appel » peut jouer. */
+export const accepterAvenantAppel = (apporteurId: string): void => {
+  mondeDemandes("avenant_appel", { apporteurId });
+};
+
 export const demandesDe = (apporteurId: string): LigneDemande[] =>
   mondeDemandes<LigneDemande[]>("demandes", { apporteurId });
 
@@ -111,6 +116,30 @@ export async function prendreVerrouInterrupteurs(): Promise<() => Promise<void>>
     await redis.eval(LIBERER, 1, CLE_VERROU, jeton).catch(() => undefined);
     redis.disconnect();
   };
+}
+
+/**
+ * Pose des interrupteurs sous le verrou, et rend la fonction qui remet les valeurs d'avant puis libère.
+ * Pour un parcours qui en a besoin pendant tout le fichier (`beforeAll` / `afterAll`).
+ */
+export async function allumerInterrupteurs(
+  valeurs: Record<string, boolean>,
+): Promise<() => Promise<void>> {
+  const liberer = await prendreVerrouInterrupteurs();
+  try {
+    const avant = lireInterrupteurs(Object.keys(valeurs));
+    await poserInterrupteurs(valeurs);
+    return async () => {
+      try {
+        restaurerInterrupteurs(avant);
+      } finally {
+        await liberer();
+      }
+    };
+  } catch (e) {
+    await liberer();
+    throw e;
+  }
 }
 
 /** La carte d'une demande dans l'espace de l'apporteur : l'élément de liste qui porte le nom de l'entreprise. */

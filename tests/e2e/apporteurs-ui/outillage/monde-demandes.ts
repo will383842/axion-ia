@@ -267,7 +267,26 @@ async function commissions(): Promise<unknown> {
   };
 }
 
+/** Avenant « option d'appel » accepté et notifié (texte fictif) : ce que `avenantAppelEnVigueur` lit. */
+async function avenantAppel(): Promise<unknown> {
+  const hier = new Date(Date.now() - JOUR);
+  await prisma.teamPageAvenant.create({
+    data: {
+      apporteurId: String(a["apporteurId"]),
+      version: "option-appel-v1",
+      texte: "Avenant fictif de bac à sable.",
+      texteSha256: "0".repeat(64),
+      statut: "accepte",
+      proposeAt: new Date(Date.now() - 3 * JOUR),
+      accepteAt: hier,
+      preuve: { notifieAt: new Date(Date.now() - 2 * JOUR).toISOString() },
+    },
+  });
+  return { ok: true };
+}
+
 const table: Record<string, () => Promise<unknown> | unknown> = {
+  avenant_appel: avenantAppel,
   commissions,
   attribution_etat: attributionEtat,
   collab,

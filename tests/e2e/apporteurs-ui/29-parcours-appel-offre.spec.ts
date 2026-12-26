@@ -5,10 +5,9 @@
 // du bac à sable, puis remis comme ils étaient. La réception « appel » n'est en service que si DEUX interrupteurs sont
 // allumés ensemble (`garde_demandes` et `appel_reception`) : sans l'un des deux, la demande est reprise sans offre. Aucun e-mail réel : la file reste dans le Redis local.
 //
-// Limite connue du bac à sable : l'avenant de l'option d'appel n'est pas en vigueur dans le code actuel
-// (`src/server/equipe/demandes/garde.ts`, fonction `avenantAppelEnVigueur`), donc un envoi du formulaire ne crée
-// jamais de demande « appel_v4 » de lui-même. L'étape « promouvoir » appelle le vrai moteur de réception sur la demande née du
-// formulaire ; le premier test ci-dessous constate l'état du formulaire seul.
+// Sans avenant accepté, un envoi du formulaire ne crée pas de demande « appel_v4 » : l'étape « promouvoir » appelle alors
+// le vrai moteur de réception sur la demande née du formulaire. Les deux premiers tests constatent le formulaire seul,
+// sans puis avec l'avenant de l'option d'appel.
 //
 // Le parcours 29 est coupé en deux fichiers joués sur DEUX tranches de Gate B (`scripts/ci/gate-b-matrice.json`), pour
 // ne plus imposer ~9 min d'un seul tenant : l'autre moitié est `29-parcours-appel-gestes.spec.ts`. Chaque test crée ses
@@ -20,6 +19,7 @@ import { loginAsAdmin } from "../fixtures/admin-auth";
 import { capture, refuserCookies } from "./outillage/aides";
 import {
   DELAI_AVEC_VERROU_MS,
+  accepterAvenantAppel,
   creerCollab,
   demandeNeuve,
   envoyerEtLire,
@@ -82,7 +82,7 @@ test.describe.serial("@apporteur parcours 29 — la demande d'appel de bout en b
     }
   });
 
-  test("(0) constat : le formulaire seul ne crée pas de demande « appel » (avenant non en vigueur)", async ({
+  test("(0) sans avenant accepté, le formulaire seul ne crée pas de demande « appel »", async ({
     page,
   }) => {
     const c = creerCollab({ court: "p29-constat" });
@@ -92,13 +92,13 @@ test.describe.serial("@apporteur parcours 29 — la demande d'appel de bout en b
     expect(e.regime).toBeNull();
   });
 
-  test.fixme("(0b) le formulaire crée de lui-même une demande « appel » quand l'interrupteur est allumé", async ({
+  test("(0b) le formulaire crée de lui-même une demande « appel » quand l'interrupteur est allumé", async ({
     page,
   }) => {
-    // Attendu : interrupteur « réception sous le régime appel » allumé, apporteur actif => la demande née du formulaire
-    // porte le régime d'appel et une offre. Constaté : jamais, car `avenantAppelEnVigueur` rend toujours faux
-    // (src/server/equipe/demandes/garde.ts:141-146). À activer avec l'avenant.
+    // Interrupteurs « réception » allumés (beforeAll), apporteur actif, avenant accepté : la demande née du
+    // formulaire porte d'elle-même le régime d'appel.
     const c = creerCollab({ court: "p29-0b" });
+    accepterAvenantAppel(c.id);
     const l = await envoyerEtLire(page, c.id, c.slug, demandeNeuve({ siret: siretFictif().siret }));
     expect((await etat(l.id)).regime).toBe("appel_v4");
   });

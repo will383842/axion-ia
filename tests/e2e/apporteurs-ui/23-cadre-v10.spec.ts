@@ -2,7 +2,7 @@
 // pour l'apporteur semé : APPORTEUR_ESPACE_V10_ENABLED=true et E2E_ESPACE_V10=1 ; sinon la spec se saute.
 // (Pas de mode pilote par id : l'id de l'apporteur est créé dans beforeAll.) Bac à sable seulement,
 // données fictives. À 320, 360, 390, 412, 768, 1280 et 1440 px : aucun débordement horizontal, cibles ≥ 48 px,
-// barre du bas à 14 px, rien de masqué sous la barre. Captures 390 et 1280 de l'Accueil, de Mes commissions
+// barre du bas à 18 px, rien de masqué sous la barre. Captures 390 et 1280 de l'Accueil, de Mes commissions
 // (sous-onglets) et du dialogue « Se déconnecter ? ».
 import { expect, test, type Page } from "@playwright/test";
 import { sauterSansBacASable } from "./outillage/bac-a-sable";
@@ -67,18 +67,29 @@ for (const largeur of [320, 360, 390, 412, 768, 1280, 1440] as const) {
         const tailles = await barre
           .locator("a span:last-child")
           .evaluateAll((els) => els.map((e) => parseFloat(getComputedStyle(e).fontSize)));
-        for (const t of tailles) expect(t).toBe(14);
+        for (const t of tailles) expect(t).toBe(18);
+        // Les cases visibles de la barre, bouton « Plus » compris (ses liens sont mesurés plus bas, menu ouvert).
         const cibles = await barre
-          .locator("a")
+          .locator("a:visible, button:visible")
           .evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height));
+        expect(cibles.length).toBeGreaterThanOrEqual(4);
         for (const h of cibles) expect(h).toBeGreaterThanOrEqual(47.5);
         // Aucun texte masqué sous la barre : le dernier élément du contenu finit au-dessus d'elle.
         await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
         const bas = await page
-          .locator("main footer")
+          .locator("main > :last-child")
           .evaluate((e) => e.getBoundingClientRect().bottom);
         const haut = await barre.evaluate((e) => e.getBoundingClientRect().top);
         expect(bas).toBeLessThanOrEqual(haut + 1);
+        await barre.getByRole("button", { name: "Plus" }).click();
+        const menu = page.getByRole("dialog", { name: "Plus" });
+        await expect(menu).toBeVisible();
+        const dansPlus = await menu
+          .locator("a:visible")
+          .evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height));
+        expect(dansPlus.length).toBeGreaterThan(0);
+        for (const h of dansPlus) expect(h).toBeGreaterThanOrEqual(47.5);
+        await sansDebordement(page);
       }
     });
 

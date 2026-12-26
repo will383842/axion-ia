@@ -8,12 +8,12 @@
     {
       "tranche": 2,
       "total": 5,
-      "filtre": "tests/e2e/(refonte/(?!glossaire|guide-ia)[a-g]|apporteurs-ui/(27|31)-)"
+      "filtre": "tests/e2e/(refonte/(?!glossaire|guide-ia)[a-g]|apporteurs-ui/(27|31)-|score-ia-pme|smoke\\.spec|sprint-a-|visibilite)"
     },
     {
       "tranche": 3,
       "total": 5,
-      "filtre": "tests/e2e/(flows/|equipe-|qualiopi/(?!public-routes)|apporteurs-ui/(?!(12|15|16|17|18|2[0-9]|3[0-9])-)|score-ia-pme|smoke\\.spec|sprint-a-|visibilite)"
+      "filtre": "tests/e2e/(flows/|equipe-|qualiopi/(?!public-routes)|apporteurs-ui/(?!(12|15|16|17|18|2[0-9]|3[0-9])-))"
     },
     {
       "tranche": 4,

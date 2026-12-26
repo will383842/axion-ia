@@ -4,11 +4,13 @@
 import { expect, test } from "@playwright/test";
 import { sauterSansBacASable } from "./outillage/bac-a-sable";
 import { refuserCookies } from "./outillage/aides";
+import { allumerInterrupteurs } from "./outillage/aides-demandes";
 import { apporteurMonde, monde, type ApporteurMonde } from "./outillage/campagne";
 import { capturerEcran } from "./outillage/captures-v10";
 
 const PREFIXE_E2E = "[e2e-25-entreprises-v10]";
-test.describe.configure({ timeout: 300_000 });
+// `default` : les essais du fichier se suivent sur un seul worker, l'interrupteur posé reste donc le temps de tous.
+test.describe.configure({ mode: "default", timeout: 300_000 });
 sauterSansBacASable();
 test.skip(
   process.env["E2E_ESPACE_V10"] !== "1",
@@ -16,9 +18,18 @@ test.skip(
 );
 
 let ap: ApporteurMonde;
-test.beforeAll(() => {
+let remettre: (() => Promise<void>) | undefined;
+test.beforeAll(async () => {
+  test.setTimeout(1_740_000); // attente du verrou des interrupteurs comprise
   monde("purger-challenges", { prefixe: PREFIXE_E2E });
-  ap = apporteurMonde("cadre-v10");
+  ap = apporteurMonde("entreprises-v10");
+  // Une entreprise protégée : sans elle, la page n'affiche ni tuiles ni filtres.
+  monde("commande", { apporteurId: ap.id });
+  // « Demandes reçues » n'existe que si la fenêtre de rappel est allumée (ou s'il reste une offre).
+  remettre = await allumerInterrupteurs({ fenetre_rappel: true });
+});
+test.afterAll(async () => {
+  await remettre?.();
 });
 const adresse = (suite = "") => `${ap.lien.replace(/\/$/, "")}${suite}`;
 

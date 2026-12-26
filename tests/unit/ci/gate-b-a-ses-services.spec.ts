@@ -179,7 +179,14 @@ describe("Gate B dispose de ses services", () => {
     const sansGarde = apresSuite
       .split(/^ {6}- name: /m)
       .slice(1)
-      .filter((b) => !/if:\s*(always\(\)|\$\{\{\s*!cancelled\(\)\s*\}\})/.test(b))
+      // Les commentaires ne comptent pas : une étape passait grâce au commentaire de la suivante.
+      // `!cancelled() && …` (étape réservée à une tranche) survit aussi au rouge de la suite.
+      .filter(
+        (b) =>
+          !/^\s*if:\s*(always\(\)|\$\{\{\s*!cancelled\(\)\s*(&&[^}|]*)?\}\})/m.test(
+            b.replace(/^\s*#.*$/gm, ""),
+          ),
+      )
       .map((b) => (b.split(/\r?\n/)[0] ?? "").trim());
     expect(
       sansGarde,

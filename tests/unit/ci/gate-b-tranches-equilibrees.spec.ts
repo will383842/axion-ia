@@ -102,7 +102,9 @@ const GROUPES: { nom: string; fichier: string; secondes: number }[] = [
 ];
 
 /** Étapes réservées à une tranche (`matrix.tranche == N`) : parcours 19, second serveur (~2 à 4 min). */
-const ETAPES_PROPRES: Record<number, number> = { 2: 46 }; // parcours 19 (39 s) + garde JSON-LD (7 s), mesurés au run 51157527351
+// 2 : parcours 19 (39 s) + garde JSON-LD (7 s), mesurés au run 51157527351. 3 : parcours V10 (second serveur),
+// ESTIMÉ à 140 s d'après un passage local (2 min 05 s sur 4 cœurs, démarrage du serveur en plus).
+const ETAPES_PROPRES: Record<number, number> = { 2: 46, 3: 140 };
 
 const tranchesDe = (fichier: string) =>
   MATRICE.complet
