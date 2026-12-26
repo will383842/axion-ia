@@ -315,6 +315,46 @@ describe("résilié (coquille simple)", () => {
   });
 });
 
+describe("résilié : avoirs, relevés, retour et grille (lot 3-B)", () => {
+  const releves = [{ numero: "REL-2026-11", periode: "2026-11", rang: 0 }] as never[];
+  // La coquille simple n'a ni menu ni « #contenu » : toute la page est lue.
+  const liens = (h: string) =>
+    [...h.matchAll(/href="(\/apporteur\/dossier\/[^"]*)"/g)].map((m) => m[1]);
+  const jeux = { ...JEUX, mixte: JEU_MIXTE, vide: VIDE };
+
+  it.each(Object.entries(jeux))("%s : aucun lien de l'ancienne vue ne manque", (_n, vue) => {
+    const avant = renderToStaticMarkup(
+      <VueMesCommissions
+        dossier={DOSSIER}
+        contexte={APPORTEUR}
+        vue={vue}
+        releves={releves}
+        sousContrat={false}
+      />,
+    );
+    const apres = v10(vue, { sousContrat: false, releves });
+    const attendus = [...new Set(liens(avant))];
+    expect(attendus).toContain(`${BASE}/commissions`);
+    expect(attendus).toContain(`${BASE}/releves/REL-2026-11`);
+    for (const l of attendus) expect(apres).toContain(`href="${l}"`);
+    expect(apres).not.toContain(`href="${BASE}/factures"`);
+  });
+
+  it("l'avoir est listé et téléchargeable, la page reste en lecture seule", () => {
+    const h = v10(JEUX["D-APP-07"], { sousContrat: false, releves });
+    expect(h).toContain(`href="${BASE}/factures/AXI-AV-2026-0002"`);
+    expect(texte(h)).toContain("Retour à mon espace");
+    expect(h).not.toMatch(/<form|<button/);
+  });
+
+  it("sous contrat : rien de tout cela en plus (la page « Factures » les porte)", () => {
+    const h = v10(JEUX["D-APP-07"], { releves });
+    expect(texte(h)).not.toContain("Retour à mon espace");
+    expect(h).not.toContain(`${BASE}/releves/`);
+    expect(texte(h)).not.toContain("Mes factures et mes avoirs");
+  });
+});
+
 describe("textes", () => {
   it("aucun interdit du cahier, dans les textes comme dans aria-label et title", () => {
     const interdits = [
@@ -351,6 +391,8 @@ describe("sources", () => {
     "commissions/LigneCommission.tsx",
     "commissions/TiroirPourquoi.tsx",
     "textes-v10/commissions.ts",
+    "commissions/PiecesDuResilie.tsx",
+    "VueFacturesV10.tsx",
   ];
   const src = (f: string) => readFileSync(join(racine, f), "utf8");
 
