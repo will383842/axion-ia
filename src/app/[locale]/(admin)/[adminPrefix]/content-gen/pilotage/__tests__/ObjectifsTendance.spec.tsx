@@ -99,7 +99,7 @@ describe("ObjectifsTendance", () => {
     );
     expect(screen.getByText("Recule")).toBeDefined();
     expect(screen.getByRole("link", { name: "Voir la cause" }).getAttribute("href")).toBe(
-      "/b?onglet=google",
+      "/b?onglet=google#sec-resultats",
     );
   });
 

@@ -15,12 +15,18 @@ import {
   bancPossible,
   ID_THEME,
   ouvrirBanc,
+  PAGE_REPRISE,
   panneEcriture,
+  poserArticleVille,
   poserCorrection,
   poserExplorees,
+  poserJamaisAffichee,
+  poserPistes,
   poserProposition,
+  poserTextesPublies,
   poserTheme,
   regler,
+  SIGNALEMENT,
   THEME,
   TITRE_AVANT,
   titreEnBase,
@@ -985,5 +991,58 @@ test.describe("Visibilité, les gestes @visibilite", () => {
         "Vue",
       ].sort((a, b) => a.localeCompare(b, "fr")),
     );
+  });
+
+  // ── Pistes « Jamais affichée » ───────────────────────────────────────────────────────────────
+
+  test("une page « noindex » voulue n'est plus une piste, à l'Équipe ni à la Santé", async () => {
+    const dijon = "/fr/implantations/bourgogne-franche-comte/dijon";
+    const langueux = "/fr/implantations/bretagne/langueux";
+    await poserJamaisAffichee(banc.prisma, dijon, true);
+    await poserJamaisAffichee(banc.prisma, langueux, false);
+    await ouvrir(page, "equipe");
+    await expect(fiche(dijon)).toContainText("Jamais affichée");
+    await expect(principal(page)).not.toContainText(langueux);
+    await ouvrir(page, "sante");
+    await expect(principal(page)).toContainText(`Piste : ${dijon}`);
+    await expect(principal(page)).not.toContainText(langueux);
+    // Rien n'est supprimé : la ligne reste en base.
+    expect(await banc.prisma.seoOpportunite.count({ where: { cible: langueux } })).toBe(1);
+  });
+
+  test("plus de 100 pistes : « À décider par une personne » reste plein, sans semaine passée", async () => {
+    await poserPistes(banc.prisma);
+    await ouvrir(page, "equipe");
+    const decider = principal(page).locator("section[aria-labelledby='opp-signalements']");
+    await expect(decider).toContainText(SIGNALEMENT);
+    await expect(decider).not.toContainText("e2e-vieux-signalement");
+    const pistes = principal(page).locator("section[aria-labelledby='opp-pistes']");
+    await expect(pistes.locator("tbody tr")).toHaveCount(100);
+    await expect(pistes.locator("tbody tr").filter({ hasText: PAGE_REPRISE })).toHaveCount(1);
+    await ouvrir(page, "sante");
+    await expect(principal(page)).toContainText(`Piste : ${PAGE_REPRISE} : 1 piste d'amélioration`);
+  });
+
+  test("« Changements publiés » : titre et adresse de l'article, ou « introuvable », jamais un identifiant", async () => {
+    const t = await poserTextesPublies(banc.prisma);
+    await ouvrir(page, "equipe");
+    const publies = principal(page).locator("section[aria-labelledby='sec-publies']");
+    const ligne = publies.locator("tr:visible").filter({ hasText: t.titre });
+    await expect(ligne).toContainText(t.page);
+    await expect(ligne).toContainText("Texte de l'article");
+    await expect(
+      publies.locator("tr:visible").filter({ hasText: "Article introuvable" }),
+    ).toHaveCount(1);
+    for (const identifiant of [t.articleId, t.disparu]) {
+      await expect(publies).not.toContainText(identifiant);
+    }
+  });
+
+  test("articles de villes : la région porte son vrai nom", async () => {
+    await poserArticleVille(banc.prisma);
+    await ouvrir(page, "google", "&releve=villes");
+    const regions = principal(page).getByRole("table", { name: "Articles « ville » par région" });
+    await expect(regions).toContainText("Île-de-France");
+    await expect(regions).not.toContainText("ile-de-france");
   });
 });

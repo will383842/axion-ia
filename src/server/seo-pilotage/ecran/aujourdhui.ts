@@ -395,6 +395,8 @@ export interface EntreeAujourdhui {
     readonly titre: string;
     readonly quoi: string;
   }> | null;
+  /** Tâche → jour (`AAAA-MM-JJ`) de ses dernières données ; ne dit rien de l'issue du passage. */
+  readonly donnees?: Readonly<Record<string, string>>;
   /** P-mesure-2 : archive des apparences allumée, le relevé devient quotidien. */
   readonly apparencesQuotidiennes?: boolean;
 }
@@ -438,6 +440,8 @@ export interface LigneTache {
   readonly etat: EtatTache;
   readonly quand: string | null;
   readonly phrase: string;
+  /** Issue inconnue seulement : jour (`AAAA-MM-JJ`) des dernières données écrites par la tâche. */
+  readonly donneesLe?: string;
   /** Échec seulement : la cause, en une phrase simple. */
   readonly cause?: string;
 }
@@ -490,6 +494,7 @@ function phraseTache(
   quand: string | null,
   cause?: string,
   pagesControlees = 0,
+  donneesLe?: string,
 ): string {
   const le = quand === null ? "" : ` le ${jourFr(quand)}`;
   switch (etat) {
@@ -506,7 +511,9 @@ function phraseTache(
     case "saute":
       return `Passée${le} sans rien faire (conditions non réunies).`;
     case "inconnu":
-      return "Aucun passage retrouvé dans l'historique conservé : on ne sait pas.";
+      return donneesLe === undefined
+        ? "Aucun passage retrouvé dans l'historique conservé : on ne sait pas."
+        : `Aucun passage retrouvé dans l'historique conservé : on ne sait pas s'il a réussi (dernières données du ${jourFr(donneesLe)}).`;
   }
 }
 
@@ -612,6 +619,7 @@ export function construireAujourdhui(e: EntreeAujourdhui): VueAujourdhui {
     const lignes = catalogue.map<LigneTache>((t) => {
       const dernier = parCle.get(t.cle) ?? null;
       const etat = etatDeTache(dernier);
+      const donneesLe = etat === "inconnu" ? e.donnees?.[t.cle] : undefined;
       const cause = etat === "echec" ? phraseCause(dernier?.motif ?? null) : undefined;
       return {
         cle: t.cle,
@@ -619,7 +627,14 @@ export function construireAujourdhui(e: EntreeAujourdhui): VueAujourdhui {
         cadence: t.cadence,
         etat,
         quand: dernier?.quand ?? null,
-        phrase: phraseTache(etat, dernier?.quand ?? null, cause, dernier?.interrompuApres),
+        phrase: phraseTache(
+          etat,
+          dernier?.quand ?? null,
+          cause,
+          dernier?.interrompuApres,
+          donneesLe,
+        ),
+        ...(donneesLe ? { donneesLe } : {}),
         ...(cause ? { cause } : {}),
       };
     });

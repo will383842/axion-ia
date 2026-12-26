@@ -19,6 +19,8 @@ import type { PrismaClient } from "../../../../prisma/generated/client";
 import { filtrerInterdits } from "../donnees/interdits";
 import { PLANCHER_IMPRESSIONS_REQUETE } from "../ecran/requetes";
 import { estRequeteMarque } from "../opportunites/intention";
+import { comparerPistes } from "../opportunites/jamais-affichees";
+import { lirePistesOuvertes } from "../opportunites/pistes-ouvertes";
 
 export const POSITION_MIN = 5;
 export const POSITION_MAX = 20;
@@ -125,14 +127,16 @@ export function classerOpportunitesParValeur(
       rang(a) - rang(b) ||
       (b.prospectsEstimes ?? 0) - (a.prospectsEstimes ?? 0) ||
       b.affichagesZone - a.affichagesZone ||
-      b.priorite - a.priorite ||
-      a.chemin.localeCompare(b.chemin),
+      comparerPistes(
+        { priorite: a.priorite, cible: a.chemin },
+        { priorite: b.priorite, cible: b.chemin },
+      ),
   );
 }
 
 export type LecteurOpportunitesValeur = Pick<
   PrismaClient,
-  "seoOpportunite" | "gscPageRequeteJour" | "gscRequete"
+  "seoOpportunite" | "gscPageRequeteJour" | "gscRequete" | "seoUrlConnue" | "siteRoute"
 >;
 
 export async function lireOpportunitesParValeur(
@@ -140,13 +144,7 @@ export async function lireOpportunitesParValeur(
   maintenant: Date,
   options: { readonly valeurs?: ReadonlyMap<string, ValeurProspectPage> | null } = {},
 ): Promise<OpportunitePageValeur[]> {
-  const lignesDb = await db.seoOpportunite.findMany({
-    // K10 : `m` = corrections d'indexation « À valider », pas une page à classer par valeur.
-    where: { etat: "ouverte", detecteur: { not: "m" } },
-    orderBy: { priorite: "desc" },
-    take: LIMITE_OPPORTUNITES,
-    select: { cible: true, detecteur: true, priorite: true, details: true },
-  });
+  const { pistes: lignesDb } = await lirePistesOuvertes(db, LIMITE_OPPORTUNITES);
   // Les signalements (« fusionner, retirer une page ») sont décidés par une personne : hors liste.
   const ouvertes = lignesDb
     .filter((l) => {

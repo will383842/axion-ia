@@ -12,6 +12,7 @@ import { lireClicsGoogleParPage, lireClicsGoogleParTypePage } from "../lecture-u
 import { composerVueEnsemble, type AgregatType } from "./vue";
 import { positionMoyenne } from "../donnees/agregats";
 import { filtrerInterdits } from "../donnees/interdits";
+import { lirePistesOuvertes } from "../opportunites/pistes-ouvertes";
 
 type Lecteur = Pick<
   PrismaClient,
@@ -21,6 +22,8 @@ type Lecteur = Pick<
   | "gscRequete"
   | "seoOpportunite"
   | "contentGenConfig"
+  | "seoUrlConnue"
+  | "siteRoute"
 >;
 
 export interface OptionsLecture {
@@ -35,6 +38,7 @@ export interface OptionsLecture {
 const JOURS_FENETRE = 28;
 const LIMITE_PAGES = 100;
 const LIMITE_REQUETES = 500;
+/** Une fois pour les pistes, une fois pour « À décider par une personne ». */
 const LIMITE_OPPORTUNITES = 100;
 
 const jourIso = (d: Date): string => d.toISOString().slice(0, 10);
@@ -100,12 +104,11 @@ export async function lireModelePilotage(o: OptionsLecture): Promise<ModelePilot
   }));
 
   const opportunites = await ouNull(async () => {
-    const lignes = await prisma.seoOpportunite.findMany({
-      // K10 : les corrections d'indexation (`m`) ont leur propre bloc « À valider », pas la liste des pistes.
-      where: { etat: "ouverte", detecteur: { not: "m" } },
-      orderBy: { priorite: "desc" },
-      take: LIMITE_OPPORTUNITES,
-    });
+    const { pistes, signalements } = await lirePistesOuvertes(prisma, LIMITE_OPPORTUNITES);
+    const lignes = [
+      ...pistes.slice(0, LIMITE_OPPORTUNITES),
+      ...signalements.slice(0, LIMITE_OPPORTUNITES),
+    ];
     return lignes.map((l): OpportuniteEcran => {
       const d =
         typeof l.details === "object" && l.details !== null && !Array.isArray(l.details)

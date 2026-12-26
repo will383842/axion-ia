@@ -10,6 +10,7 @@ import type { PrismaClient } from "../../../prisma/generated/client";
 import { ajouterJours, enDate, enJour } from "./ingestion/dates";
 import { buildStub, pilotageSeoActif } from "./interrupteur";
 import { lireClicsGoogleParChemin } from "./lecture-unique/clics-google";
+import { lirePistesOuvertes } from "./opportunites/pistes-ouvertes";
 import {
   dateFr,
   FENETRE_JOURS,
@@ -21,13 +22,20 @@ import {
 
 type Deps = Pick<
   PrismaClient,
-  "gscImportRun" | "gscPageJour" | "seoOpportunite" | "gscRequete" | "gscPageRequeteJour"
+  | "gscImportRun"
+  | "gscPageJour"
+  | "seoOpportunite"
+  | "gscRequete"
+  | "gscPageRequeteJour"
+  | "seoUrlConnue"
+  | "siteRoute"
 >;
 
 const TYPE_RECHERCHE = "web";
 /** Retard au-delà duquel la collecte est déclarée en panne (Google publie avec ~2-3 jours). */
 const RETARD_MAX_JOURS = 4;
 const FENETRE_REQUETE_JOURS = 28;
+const OPPORTUNITES_MAX = 5;
 
 async function totaux(
   deps: Deps,
@@ -66,16 +74,9 @@ function requeteIdDe(details: unknown): number | null {
 }
 
 async function opportunites(deps: Deps, fin: string | null): Promise<OpportuniteRapport[]> {
-  const lignes = await deps.seoOpportunite.findMany({
-    // K10 : le détecteur `m` (corrections d'indexation « À valider ») n'est pas une piste du rapport.
-    where: { etat: "ouverte", detecteur: { not: "m" } },
-    orderBy: [{ semaine: "desc" }, { priorite: "desc" }],
-    take: 5,
-    select: { semaine: true, detecteur: true, cible: true, priorite: true, details: true },
-  });
-  if (lignes.length === 0) return [];
-  const derniere = lignes[0]!.semaine.getTime();
-  const retenues = lignes.filter((l) => l.semaine.getTime() === derniere);
+  const { pistes, signalements } = await lirePistesOuvertes(deps, OPPORTUNITES_MAX);
+  const retenues = [...pistes, ...signalements].slice(0, OPPORTUNITES_MAX);
+  if (retenues.length === 0) return [];
   const ids = [
     ...new Set(retenues.map((l) => requeteIdDe(l.details)).filter((i): i is number => i !== null)),
   ];

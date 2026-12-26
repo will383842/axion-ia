@@ -20,10 +20,14 @@ import type { PrismaClient } from "../../../../prisma/generated/client";
 
 import { normaliserChemin, positionMoyenne, typePageDepuisChemin } from "../donnees";
 import { ajouterJours, enDate, enJour } from "../ingestion/dates";
+import { estVoulueDansIndex } from "../inventaire/conformite";
+import { lireEtatsAttendus } from "../inventaire/etats-attendus";
 import { lireClicsGoogleParChemin } from "../lecture-unique/clics-google";
 import { fenetreHistorique } from "../recalcul";
 import { analyser } from "./analyser";
 import type { HistoriqueRequete, PageDeclin, PageVue } from "./detecteurs";
+import { comparerPistes } from "./jamais-affichees";
+import { estSignalement } from "./pistes-ouvertes";
 import type { LigneRequete, Proposition, Signalement, TypePage } from "./types";
 
 export type BaseOpportunites = Pick<
@@ -34,6 +38,7 @@ export type BaseOpportunites = Pick<
   | "gscRequete"
   | "siteRoute"
   | "seoOpportunite"
+  | "seoUrlConnue"
 >;
 
 export type IssueOpportunites =
@@ -285,17 +290,30 @@ async function pagesJamaisVues(
   const [vues, routes] = await Promise.all([
     lirePages(prisma, ajouterJours(fin, -(HISTORIQUE_JAMAIS_JOURS - 1)), fin),
     prisma.siteRoute.findMany({
-      where: { status: "live", removedAt: null, pathRendered: { not: null } },
-      select: { pathRendered: true, createdAt: true },
+      where: {
+        visibility: "public",
+        status: "live",
+        removedAt: null,
+        pathRendered: { not: null },
+        // `null` (jamais calculé) est gardé : l'inventaire tranche plus bas.
+        OR: [{ isIndexable: true }, { isIndexable: null }],
+      },
+      select: { pathRendered: true, createdAt: true, isIndexable: true },
       take: ROUTES_MAX,
     }),
   ]);
-  const sortie: PageVue[] = [];
-  const deja = new Set<string>();
+  const parChemin = new Map<string, (typeof routes)[number]>();
   for (const r of routes) {
-    const chemin = r.pathRendered ? normaliserChemin(r.pathRendered) : null;
-    if (chemin === null || deja.has(chemin)) continue;
-    deja.add(chemin);
+    // Une route EN est redirigée vers le FR : elle ne parle pas pour la page FR.
+    if (!r.pathRendered || /^\/en(?:\/|$)/i.test(r.pathRendered)) continue;
+    const chemin = normaliserChemin(r.pathRendered);
+    if (chemin !== null && !parChemin.has(chemin)) parChemin.set(chemin, r);
+  }
+  const etats = await lireEtatsAttendus(prisma, [...parChemin.keys()]);
+  const sortie: PageVue[] = [];
+  for (const [chemin, r] of parChemin) {
+    // Hors de Google exprès : « jamais affichée » y est l'état normal, pas une piste.
+    if (!estVoulueDansIndex(etats.get(chemin), r.isIndexable)) continue;
     sortie.push({
       url: enUrl(chemin),
       typePage: typeMoteur(chemin),
@@ -369,9 +387,12 @@ function versLignes(
       },
     });
   }
-  return [...sortie.values()]
-    .sort((a, b) => b.priorite - a.priorite || a.cible.localeCompare(b.cible))
-    .slice(0, ECRITURES_MAX);
+  // Un plafond chacun : les signalements (priorité 0) passaient après toutes les pistes.
+  const lignes = [...sortie.values()].sort(comparerPistes);
+  return [
+    ...lignes.filter((l) => !estSignalement(l.detecteur)).slice(0, ECRITURES_MAX),
+    ...lignes.filter((l) => estSignalement(l.detecteur)).slice(0, ECRITURES_MAX),
+  ];
 }
 
 export async function tacheOpportunites(deps: DepsOpportunites): Promise<IssueOpportunites> {

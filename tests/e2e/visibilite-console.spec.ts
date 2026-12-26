@@ -528,11 +528,13 @@ test.describe.serial("Visibilité — interrupteur allumé @visibilite", () => {
     // Le résumé n'annonce plus de retard ni d'absence de chiffres.
     await expect(section).not.toContainText("Aucun chiffre de Google reçu");
     await expect(section).not.toContainText("sont en retard");
-    // Chaque domaine propose son détail, et le lien mène à un onglet qui existe.
+    // Chaque domaine propose son détail, et le lien mène à une section d'un onglet qui existe.
     const liens = zone.locator("[data-domaine]").getByRole("link", { name: "Voir le détail" });
     expect(await liens.count()).toBe(10);
     const href = await liens.first().getAttribute("href");
-    expect(href).toMatch(/\?onglet=(sante|prospects|google|exploration|ia-bing|equipe|depenses)$/);
+    expect(href).toMatch(
+      /\?onglet=(sante|prospects|google|exploration|ia-bing|equipe|depenses)#[a-z-]+$/,
+    );
   });
 
   test("droits : un administrateur voit les coûts des passages de l'équipe, un éditeur non", async ({
