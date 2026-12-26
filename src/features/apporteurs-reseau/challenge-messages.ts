@@ -51,6 +51,8 @@ export const MESSAGES_ERREUR = {
     "Un challenge déjà publié, ou archivé après son début, couvre une partie de cette période : les primes de challenges ne se cumulent pas. La période entière d'un challenge arrêté reste bloquée jusqu'à sa date de fin.",
   pas_archivable: "Seul un challenge publié peut être archivé.",
   publication: "Publication impossible. Réessayez.",
+  paliers_eteint:
+    "Ce challenge a plusieurs niveaux : il ne peut pas encore être publié (programme à niveaux éteint).",
   archivage: "Archivage impossible. Réessayez.",
 } as const;
 

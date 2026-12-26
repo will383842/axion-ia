@@ -105,7 +105,11 @@ describe("challenges : invitation libre", () => {
   });
   it("aucun rang, aucun classement, aucun nombre de participants, aucun export", () => {
     for (const f of challenge) {
-      const code = lire(f).replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, "");
+      const code = lire(f)
+        .replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, "")
+        // Seule exception : la colonne `rang` numérote les NIVEAUX d'un challenge (1, 2, 3), jamais
+        // une place d'apporteur. Cette ligne d'écriture exacte, et rien d'autre.
+        .replace(/^\s*rang: i \+ 1,$/m, "");
       // Le filtre de formules NOMME les classements qu'il interdit : seul « classement » y est permis.
       // `challenge-paliers.ts` lit la colonne `rang` : la marche d'UN challenge, jamais le rang d'une personne.
       const motif = f.endsWith("challenge-textes-interdits.ts")
