@@ -57,33 +57,10 @@ export default async function EntreprisesPage({
   const dossier = await lireDossierOuAccueil(id, jeton);
   if (!dossier || dossier.restreint || etatDeLaPage(dossier.statut) !== "signe") notFound();
 
-  if (espaceV10Pour(dossier.id))
-    return await VueEntreprisesV10({
-      dossier,
-      etat: (await searchParams)?.etat,
-      contexte: {
-        mode: "apporteur",
-        id: dossier.id,
-        jeton,
-        base: `/apporteur/dossier/${dossier.id}/${jeton}`,
-      },
-      declaration: (l) => <DeclarationEntreprise id={dossier.id} jeton={jeton} lignesComment={l} />,
-    }); // V10 : interrupteur éteint = ce fichier tel quel
-
-  // Appelée comme une fonction (et non montée en JSX) : la page rend l'arbre déjà résolu.
-  return await VueEntreprises({
-    dossier,
-    declaration: (lignesComment, { replie }) => (
-      <DeclarationEntreprise
-        id={dossier.id}
-        jeton={jeton}
-        lignesComment={lignesComment}
-        replie={replie}
-      />
-    ),
-    // Lien personnel : interrupteur éteint = aucun appel, aucun code écrit. Allumé : seulement les déclarations
-    // de CET apporteur (la liste vient de `lireDeclarationsDe(dossier.id)`) encore réservées.
-    ...(lienReservationActif()
+  // Lien personnel : interrupteur éteint = aucun appel, aucun code écrit. Allumé : seulement les déclarations
+  // de CET apporteur (la liste vient de `lireDeclarationsDe(dossier.id)`) encore réservées.
+  const liens: Pick<Parameters<typeof VueEntreprises>[0], "liensReservation"> =
+    lienReservationActif()
       ? {
           liensReservation: async (declarations) => {
             const liens = new Map<string, string>();
@@ -100,7 +77,34 @@ export default async function EntreprisesPage({
             return liens;
           },
         }
-      : {}),
+      : {};
+
+  if (espaceV10Pour(dossier.id))
+    return await VueEntreprisesV10({
+      dossier,
+      etat: (await searchParams)?.etat,
+      contexte: {
+        mode: "apporteur",
+        id: dossier.id,
+        jeton,
+        base: `/apporteur/dossier/${dossier.id}/${jeton}`,
+      },
+      ...liens,
+      declaration: (l) => <DeclarationEntreprise id={dossier.id} jeton={jeton} lignesComment={l} />,
+    }); // V10 : interrupteur éteint = ce fichier tel quel
+
+  // Appelée comme une fonction (et non montée en JSX) : la page rend l'arbre déjà résolu.
+  return await VueEntreprises({
+    dossier,
+    declaration: (lignesComment, { replie }) => (
+      <DeclarationEntreprise
+        id={dossier.id}
+        jeton={jeton}
+        lignesComment={lignesComment}
+        replie={replie}
+      />
+    ),
+    ...liens,
     contexte: {
       mode: "apporteur",
       id: dossier.id,
