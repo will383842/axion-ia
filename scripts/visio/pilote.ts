@@ -96,6 +96,12 @@ async function main(): Promise<void> {
             `visée(s) par un e-mail écrit à la main`,
         );
       }
+      if (r.projetsGardes > 0) {
+        console.log(
+          `gardés, à signaler au fondateur : ${r.projetsGardes} projet(s) d'essai ` +
+            `visé(s) par un e-mail écrit à la main`,
+        );
+      }
     } else {
       console.log("(essai à blanc : --appliquer pour purger)");
     }

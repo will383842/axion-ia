@@ -19570,6 +19570,11 @@ model EmailManuel {
   entiteId            String    @map("entite_id") @db.VarChar(64)
   clientId            String?   @map("client_id") @db.Uuid
   contactId           String?   @map("contact_id") @db.Uuid
+  /// Projet du client visé, s'il y en a un. Clé composée (projet_id, client_id) → projets(id, client_id)
+  /// posée en SQL (comme `documents_projet`) : jamais le projet d'un autre client.
+  projetId            String?   @map("projet_id") @db.Uuid
+  /// D'où vient l'adresse, quand la personne ne l'a pas donnée elle-même (information art. 14).
+  origineAdresse      String?   @map("origine_adresse") @db.VarChar(200)
   /// `encryptPii(adresse)`, toujours.
   destinataireChiffre String    @map("destinataire_chiffre")
   /// SHA-256 hexadécimal en minuscules (CHECK en base).
@@ -19612,6 +19617,7 @@ model EmailManuel {
 
   @@index([entiteType, entiteId, creeLe(sort: Desc)], map: "emails_manuels_entite_idx")
   @@index([clientId, creeLe(sort: Desc)], map: "emails_manuels_client_idx")
+  @@index([projetId, creeLe(sort: Desc)], map: "emails_manuels_projet_idx")
   @@index([destinataireHash], map: "emails_manuels_destinataire_hash_idx")
   @@index([statut], map: "emails_manuels_statut_idx")
   @@map("emails_manuels")
