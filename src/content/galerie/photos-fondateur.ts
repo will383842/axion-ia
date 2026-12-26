@@ -27,8 +27,9 @@ export const SLUGS_PHOTOS_FONDATEUR: readonly string[] = [
   "williams-jullin-portrait-sur-une-terrasse",
   // Portrait officiel de l'espace presse
   "axion-ia-fondateur-williams-jullin-portrait-professionnel",
-  // Retirée du site (`images-retirees.ts`), sa ligne peut rester en base
+  // Retirées du site (`images-retirees.ts`), leur ligne peut rester en base
   "axion-ia-williams-jullin-portrait-salle-de-reunion",
+  "williams-jullin-reunion-de-travail-en-salle-de-reunion",
 ];
 
 const SLUGS: ReadonlySet<string> = new Set(SLUGS_PHOTOS_FONDATEUR);

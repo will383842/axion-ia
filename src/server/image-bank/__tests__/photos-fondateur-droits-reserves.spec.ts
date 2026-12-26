@@ -75,7 +75,7 @@ describe("liste explicite : rien ne manque", () => {
       ).photos.map((p) => ensureAsciiSlug(p.titre)),
       6,
     ],
-    ["images retirées", SLUGS_IMAGES_RETIREES.filter((s) => AU_NOM_DU_FONDATEUR.test(s)), 1],
+    ["images retirées", SLUGS_IMAGES_RETIREES.filter((s) => AU_NOM_DU_FONDATEUR.test(s)), 2],
     [
       "classement de la galerie",
       [...Object.keys(THEME_DES_IMAGES), ...Object.values(VITRINES).flat()].filter((s) =>
@@ -95,8 +95,8 @@ describe("liste explicite : rien ne manque", () => {
     expect(slugs.filter((slug) => !estPhotoDuFondateur({ slug }))).toEqual([]);
   });
 
-  it("15 photos, sans doublon, toutes à son nom", () => {
-    expect(new Set(SLUGS_PHOTOS_FONDATEUR).size).toBe(15);
+  it("16 photos, sans doublon, toutes à son nom", () => {
+    expect(new Set(SLUGS_PHOTOS_FONDATEUR).size).toBe(16);
     for (const s of SLUGS_PHOTOS_FONDATEUR) expect(s).toMatch(AU_NOM_DU_FONDATEUR);
   });
 });
