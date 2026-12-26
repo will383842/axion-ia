@@ -1,5 +1,6 @@
 // Challenges d'apporteurs — création d'un BROUILLON. Écriture : administrateurs (`facturer`).
 
+import type { Metadata } from "next";
 import Link from "next/link";
 
 import { ChallengesEteints } from "@/components/admin/apporteurs/challenges/ChallengesEteints";
@@ -9,6 +10,8 @@ import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import { challengesConsoleActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-console";
 import { peutEngager } from "@/server/auth/habilitations";
 import { gardePage } from "@/server/auth/garde-page";
+
+export const metadata: Metadata = { title: "Nouveau challenge | Axion-IA.com Admin" };
 
 export const dynamic = "force-dynamic";
 
