@@ -149,6 +149,9 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   // E-mail écrit à la main (lot 4) : une fiche d'essai n'écrit qu'aux adresses d'essai. La liste
   // blanche est une règle UNIQUE du domaine : la recopier la ferait diverger.
   "src/server/email-manuel/eligibilite.ts",
+  // « Écrire à une nouvelle adresse » (F8) : la fiche prospect naît par la porte UNIQUE de création
+  // des clients (`crm/porte-client`), jamais par une seconde porte à côté.
+  "src/server/email-manuel/adresse-libre.ts",
   // Le worker de ces e-mails relit la même liste d’essai juste avant de donner l’e-mail au fournisseur.
   "src/server/queue/workers/email-manuel-worker.ts",
   // « La session a changé » (L5d) : les tests du gabarit et de sa relecture au départ lisent le
@@ -963,6 +966,8 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   "src/features/admin-emails/__tests__/le-bandeau-distingue-le-stock-de-la-panne.spec.ts",
   "src/features/admin-emails/__tests__/renvoyer-les-echecs-en-lot.spec.ts",
   "src/features/admin-emails/__tests__/renvoyer-un-echec.spec.ts",
+  // #5139 : le test appelle les vraies actions d’approbation et de refus de la file retenue.
+  "src/server/email/__tests__/retenue-des-ajouts.spec.ts",
   // #4928 et #4930 : tests qui lisent les vraies règles du domaine.
   "src/app/questionnaire/__tests__/l-alerte-interne-part-meme-pour-un-essai.spec.ts",
   "src/lib/email/templates/__tests__/session-changement.spec.tsx",

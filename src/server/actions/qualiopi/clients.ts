@@ -26,6 +26,7 @@ import {
 import { siretField } from "@/lib/siret-schema";
 import { premierMessageZod } from "@/lib/zod-message";
 import { requireAdminWrite, logQualiopiActivity } from "@/server/actions/qualiopi/_guards";
+import { SOURCE_ADRESSE_LIBRE } from "@/server/email-manuel/information";
 import { inferOpcoDepuisTable } from "@/server/qualiopi/crm/naf-opco";
 import { OPCO_IDS, isOpcoId, type OpcoId } from "@/server/qualiopi/financements/opco-referentiel";
 import { parisDateISO } from "@/server/qualiopi/presence/time";
@@ -614,6 +615,17 @@ export async function updateClientAction(
       const r = resoudreSiren(enBase, fields.siren);
       if (!r.ok) return { error: r.message };
       sirenAEcrire = r.siren;
+    }
+  }
+
+  // La provenance « email-manuel » porte l'obligation d'informer la personne : elle ne change pas.
+  if (fields.source !== undefined && fields.source !== SOURCE_ADRESSE_LIBRE) {
+    const enBase = await prisma.client.findUnique({ where: { id }, select: { source: true } });
+    if (enBase?.source === SOURCE_ADRESSE_LIBRE) {
+      return {
+        error:
+          "La provenance « email-manuel » ne se change pas : elle rappelle que cette personne doit être informée de l'origine de son adresse.",
+      };
     }
   }
 

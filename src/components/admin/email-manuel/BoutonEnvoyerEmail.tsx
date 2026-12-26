@@ -24,9 +24,11 @@ interface Props {
   entiteId: string;
   /** Nom de la personne, pour distinguer les boutons d'une liste de contacts. */
   nom?: string;
+  /** Depuis la page d'une prestation : l'e-mail y est rattaché. */
+  projetId?: string;
 }
 
-export function BoutonEnvoyerEmail({ entiteType, entiteId, nom }: Props) {
+export function BoutonEnvoyerEmail({ entiteType, entiteId, nom, projetId }: Props) {
   const [ouvert, setOuvert] = useState(false);
   const bouton = useRef<HTMLButtonElement | null>(null);
   return (
@@ -45,6 +47,7 @@ export function BoutonEnvoyerEmail({ entiteType, entiteId, nom }: Props) {
         <ComposeurEmail
           entiteType={entiteType}
           entiteId={entiteId}
+          {...(projetId ? { projetId } : {})}
           onFermer={() => {
             setOuvert(false);
             bouton.current?.focus();

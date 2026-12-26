@@ -100,7 +100,7 @@ import { EtatDuCircuitVue } from "@/components/admin/dossier-client/EtatDuCircui
 // nommé hors du préfixe « lire… », que la garde « rôle avant lecture » compte
 // comme une lecture du dossier (`la-lecture-est-gardee-comme-l-ecriture`).
 import { lireMessageDeRetour as messageScelle } from "@/features/dossier-client/message-de-retour";
-import { peutEngager } from "@/server/auth/habilitations";
+import { peutAgirSurLesApporteurs, peutEngager } from "@/server/auth/habilitations";
 
 export const dynamic = "force-dynamic";
 
@@ -213,12 +213,15 @@ function CarteRdv({
   maintenant,
   dossier,
   peutRetenir,
+  peutAgirApporteurs,
 }: {
   r: RdvAVenir;
   maintenant: Date;
   dossier: DossierCarte | null;
   /** Administrateur : « Retenu » et l'ouverture du dossier (relecture de a1, 08/10). */
   peutRetenir: boolean;
+  /** Issue d'un échange apporteur : sans ce droit, pas de formulaire. */
+  peutAgirApporteurs: boolean;
 }) {
   const debut = r.startTime as Date;
   // Type classé (colonne, sinon nom ; double verrou apporteur), lot L3.
@@ -353,7 +356,7 @@ function CarteRdv({
           <p className="mb-[var(--space-admin-2)] font-medium">
             {r.suivi
               ? apporteur
-                ? `Issue : ${libelleIssue(r.suivi.issue, r.suivi.decision ?? null)} — modifiable ci-dessous`
+                ? `Issue : ${libelleIssue(r.suivi.issue, r.suivi.decision ?? null)}${peutAgirApporteurs ? " — modifiable ci-dessous" : ""}`
                 : `Point fait : ${LIBELLE_ISSUE[r.suivi.issue]}${r.suivi.suite ? ` · ${LIBELLE_SUITE[r.suivi.suite]}` : ""} — ${
                     // m-3 : le formulaire court ne garde qu'Absent et Reporté.
                     pointAuDossier && r.suivi.issue === "eu_lieu"
@@ -361,7 +364,9 @@ function CarteRdv({
                       : "modifiable ci-dessous"
                   }`
               : apporteur
-                ? "L'échange est terminé ? Donnez son issue :"
+                ? peutAgirApporteurs
+                  ? "L'échange est terminé ? Donnez son issue :"
+                  : "L'échange est terminé."
                 : pointAuDossier
                   ? "L'appel est terminé ? Faites le point dans « Après l'appel » :"
                   : "L'appel est terminé ? Faites le point :"}
@@ -369,20 +374,22 @@ function CarteRdv({
           {/* 2026-09-28 — un échange APPORTEUR a ses propres boutons (retenu,
               à revoir, non retenu…) et ses e-mails, avec aperçu avant envoi. */}
           {apporteur ? (
-            <IssueEchangeApporteurForm
-              peutRetenir={peutRetenir}
-              calendlyEventId={r.sourceRecordId}
-              initial={
-                r.suivi
-                  ? {
-                      issue: issueDepuisSuivi(r.suivi.issue, r.suivi.decision ?? null),
-                      noteSur20: r.suivi.noteSur20 ?? null,
-                      justification: r.suivi.note,
-                      rappelLe: r.suivi.decision === "a_revoir" ? r.suivi.suiteLe : null,
-                    }
-                  : null
-              }
-            />
+            peutAgirApporteurs ? (
+              <IssueEchangeApporteurForm
+                peutRetenir={peutRetenir}
+                calendlyEventId={r.sourceRecordId}
+                initial={
+                  r.suivi
+                    ? {
+                        issue: issueDepuisSuivi(r.suivi.issue, r.suivi.decision ?? null),
+                        noteSur20: r.suivi.noteSur20 ?? null,
+                        justification: r.suivi.note,
+                        rappelLe: r.suivi.decision === "a_revoir" ? r.suivi.suiteLe : null,
+                      }
+                    : null
+                }
+              />
+            ) : null
           ) : pointAuDossier ? (
             <>
               <LiensApresLAppel calendlyEventId={r.sourceRecordId} />
@@ -429,6 +436,7 @@ function CartePoint({
   r,
   dossierVisible,
   peutRetenir,
+  peutAgirApporteurs,
   peutDecider = false,
   suiviFormateur = false,
   propositions = [],
@@ -436,6 +444,7 @@ function CartePoint({
   r: RdvAFaireLePoint;
   dossierVisible: boolean;
   peutRetenir: boolean;
+  peutAgirApporteurs: boolean;
   /** Lot B (M17) : « Non retenu » et « Absent » d'un échange formateur. */
   peutDecider?: boolean;
   /** Interrupteur `formateurs.suivi_echange`. Coupé : comportement d'avant. */
@@ -490,7 +499,13 @@ function CartePoint({
         contactName={r.contactName}
       />
       {formulaire === "apporteur" ? (
-        <IssueEchangeApporteurForm calendlyEventId={r.id} peutRetenir={peutRetenir} />
+        peutAgirApporteurs ? (
+          <IssueEchangeApporteurForm calendlyEventId={r.id} peutRetenir={peutRetenir} />
+        ) : (
+          <p className="text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-muted)]">
+            Le point de cet échange est réservé aux administrateurs.
+          </p>
+        )
       ) : formulaire === "formateur" ? (
         <IssueEchangeFormateurForm
           calendlyEventId={r.id}
@@ -566,6 +581,7 @@ export default async function RendezVousPage({
   // 🔴 Le rôle est consulté AVANT toute lecture du dossier client (A2).
   const voitDossier = peutVoirLesEchanges(acces.role);
   const peutRetenir = peutEngager(acces.role, "contresigner");
+  const peutAgirApporteurs = peutAgirSurLesApporteurs(acces.role);
   const sp = await searchParams;
   const publicRdv = lireFiltreType(sp["type"], sp["public"]);
   const vueDemandee = sp["vue"];
@@ -707,6 +723,7 @@ export default async function RendezVousPage({
       ) : vue === "point" ? (
         <VuePoint
           peutRetenir={peutRetenir}
+          peutAgirApporteurs={peutAgirApporteurs}
           peutDecider={peutEngager(acces.role, "habiliter_formateur")}
           aFaire={aFaire}
           maintenant={maintenant}
@@ -734,6 +751,7 @@ export default async function RendezVousPage({
               {cartes.map((r) => (
                 <CarteRdv
                   peutRetenir={peutRetenir}
+                  peutAgirApporteurs={peutAgirApporteurs}
                   key={r.key}
                   r={r}
                   maintenant={maintenant}
@@ -762,12 +780,14 @@ async function VuePoint({
   dossierVisible,
   erreur,
   peutRetenir,
+  peutAgirApporteurs,
   peutDecider = false,
 }: {
   aFaire: RdvAFaireLePoint[];
   maintenant: Date;
   dossierVisible: boolean;
   peutRetenir: boolean;
+  peutAgirApporteurs: boolean;
   peutDecider?: boolean;
   /** Refus scellé d'« Après l'appel » (`actions-rencontres.ts`, N1). */
   erreur: string | null;
@@ -817,6 +837,7 @@ async function VuePoint({
               r={r}
               dossierVisible={dossierVisible}
               peutRetenir={peutRetenir}
+              peutAgirApporteurs={peutAgirApporteurs}
               peutDecider={peutDecider}
               suiviFormateur={suiviFormateur}
               propositions={propositions.get(r.id) ?? []}
