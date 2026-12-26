@@ -294,7 +294,7 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
     retrait,
     retraitErreur,
   } = await searchParams;
-  const acces = await gardePage("consultation", `/fr/${adminPrefix}/login`);
+  const acces = await gardePage("apporteurs_consultation", `/fr/${adminPrefix}/login`);
   if (!acces.autorise) return <AccesRefuse motif={acces.motif} retourHref={`/fr/${adminPrefix}`} />;
   if (!UUID.test(id)) notFound();
   const fiche = await lireFicheApporteur(id.toLowerCase());

@@ -11,7 +11,7 @@ import { lireChallenge } from "@/features/apporteurs-reseau/challenge-donnees";
 import { vueDeChallenge } from "@/features/apporteurs-reseau/challenge-vue-console";
 import { challengesConsoleActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-console";
 import { refuserSiHorsConsole } from "@/server/auth/garde-route-console";
-import { peutOuvrirRubriqueApporteurs } from "@/server/auth/habilitations";
+import { peutConsulter } from "@/server/auth/habilitations";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -38,7 +38,7 @@ export async function GET(
   const session = await auth();
   if (!session?.user?.id) return refus(401, "Session expirée : reconnectez-vous.");
   const role = (session.user as { role?: string }).role ?? "";
-  if (!peutOuvrirRubriqueApporteurs(role)) return refus(403, "Accès refusé.");
+  if (!peutConsulter(role)) return refus(403, "Accès refusé.");
   if (!challengesConsoleActifs()) return refus(404, "Affiche introuvable.");
   const { id } = await params;
   if (!UUID.test(id)) return refus(404, "Affiche introuvable.");
