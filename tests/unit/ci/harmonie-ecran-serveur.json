@@ -1,0 +1,587 @@
+{
+  "note": "Espace actuel (surface) et nouvel espace. ecranV10 vide : page ou route actuelle conservée telle quelle, ou action appelée par elle. Lot : numéro du plan du chantier.",
+  "lignes": [
+    {
+      "surface": "dossier/[id]/[jeton]/actions-compte.ts#demanderChangementCompteAction",
+      "ecranV10": [],
+      "etat": "present",
+      "lot": null
+    },
+    {
+      "surface": "dossier/[id]/[jeton]/actions-compte.ts#annulerChangementCompteAction",
+      "ecranV10": [],
+      "etat": "present",
+      "lot": null
+    },
+    {
+      "surface": "dossier/[id]/[jeton]/actions-declaration.ts#rechercherEntrepriseDeclarationAction",
+      "ecranV10": [],
+      "etat": "present",
+      "lot": null
+    },
+    {
+      "surface": "dossier/[id]/[jeton]/actions-declaration.ts#declarerEntrepriseAction",
+      "ecranV10": [],
+      "etat": "present",
+      "lot": null
+    },
+    {
+      "surface": "dossier/[id]/[jeton]/actions-deconnexion.ts#seDeconnecterAction",
+      "ecranV10": [
+        "dossier/[id]/[jeton]/_v10/CadreV10.tsx",
+        "dossier/[id]/[jeton]/_v10/compte/CartesCompte.tsx"
+      ],
+      "etat": "present",
+      "lot": null
+    },
+    {
+      "surface": "dossier/[id]/[jeton]/actions-email.ts#demanderChangementEmailAction",
+      "ecranV10": [],
+      "etat": "present",
+      "lot": null
+    },
+    {
+      "surface": "dossier/[id]/[jeton]/actions-email.ts#annulerChangementEmailAction",
+      "ecranV10": [],
+      "etat": "present",
+      "lot": null
+    },
+    {
+      "surface": "dossier/[id]/[jeton]/actions-lien-expire.ts#demanderNouveauLien",
+      "ecranV10": [],
+      "etat": "present",
+      "lot": null
+    },
+    {
+      "surface": "dossier/[id]/[jeton]/actions.ts#rechercherSirenAction",
+      "ecranV10": [],
+      "etat": "present",
+      "lot": null
+    },
+    {
+      "surface": "dossier/[id]/[jeton]/actions.ts#enregistrerCoordonneesAction",
+      "ecranV10": [],
+      "etat": "present",
+      "lot": null
+    },
+    {
+      "surface": "dossier/[id]/[jeton]/actions.ts#enregistrerActiviteAction",
+      "ecranV10": [],
+      "etat": "present",
+      "lot": null
+    },
+    {
+      "surface": "dossier/[id]/[jeton]/actions.ts#deposerPieceAction",
+      "ecranV10": [],
+      "etat": "present",
+      "lot": null
+    },
+    {
+      "surface": "dossier/[id]/[jeton]/actions.ts#signerAction",
+      "ecranV10": [],
+      "etat": "present",
+      "lot": null
+    },
+    {
+      "surface": "dossier/[id]/[jeton]/aide/page.tsx",
+      "ecranV10": ["dossier/[id]/[jeton]/_v10/VueAideV10.tsx"],
+      "etat": "faux",
+      "lot": "2-F2"
+    },
+    {
+      "surface": "dossier/[id]/[jeton]/avenant-appel/actions.ts#accepterAvenantAppelAction",
+      "ecranV10": [],
+      "etat": "absent",
+      "lot": "2-B"
+    },
+    {
+      "surface": "dossier/[id]/[jeton]/avenant-appel/actions.ts#refuserAvenantAppelAction",
+      "ecranV10": [],
+      "etat": "absent",
+      "lot": "2-B"
+    },
+    {
+      "surface": "dossier/[id]/[jeton]/avenant-appel/page.tsx",
+      "ecranV10": [],
+      "etat": "absent",
+      "lot": "2-B"
+    },
+    {
+      "surface": "dossier/[id]/[jeton]/avenant-page/actions.ts#accepterAvenantPageAction",
+      "ecranV10": [],
+      "etat": "present",
+      "lot": null
+    },
+    {
+      "surface": "dossier/[id]/[jeton]/avenant-page/actions.ts#declinerAvenantPageAction",
+      "ecranV10": [],
+      "etat": "present",
+      "lot": null
+    },
+    {
+      "surface": "dossier/[id]/[jeton]/avenant-page/page.tsx",
+      "ecranV10": [],
+      "etat": "present",
+      "lot": null
+    },
+    {
+      "surface": "dossier/[id]/[jeton]/avenant/actions.ts#accepterAvenantAction",
+      "ecranV10": [],
+      "etat": "present",
+      "lot": null
+    },
+    {
+      "surface": "dossier/[id]/[jeton]/avenant/actions.ts#declinerAvenantAction",
+      "ecranV10": [],
+      "etat": "present",
+      "lot": null
+    },
+    {
+      "surface": "dossier/[id]/[jeton]/avenant/page.tsx",
+      "ecranV10": [],
+      "etat": "present",
+      "lot": null
+    },
+    {
+      "surface": "dossier/[id]/[jeton]/challenge/affiche/[challengeId]/pdf/route.ts",
+      "ecranV10": [],
+      "etat": "present",
+      "lot": null
+    },
+    {
+      "surface": "dossier/[id]/[jeton]/challenge/affiche/[challengeId]/route.ts",
+      "ecranV10": [],
+      "etat": "present",
+      "lot": null
+    },
+    {
+      "surface": "dossier/[id]/[jeton]/challenge/page.tsx",
+      "ecranV10": [],
+      "etat": "present",
+      "lot": null
+    },
+    {
+      "surface": "dossier/[id]/[jeton]/challenge/reglement/[challengeId]/page.tsx",
+      "ecranV10": [],
+      "etat": "present",
+      "lot": null
+    },
+    {
+      "surface": "dossier/[id]/[jeton]/challenge/reglements/page.tsx",
+      "ecranV10": [],
+      "etat": "present",
+      "lot": null
+    },
+    {
+      "surface": "dossier/[id]/[jeton]/charte/route.ts",
+      "ecranV10": [],
+      "etat": "present",
+      "lot": null
+    },
+    {
+      "surface": "dossier/[id]/[jeton]/commissions/page.tsx",
+      "ecranV10": ["dossier/[id]/[jeton]/_v10/VueGrilleV10.tsx"],
+      "etat": "present",
+      "lot": null
+    },
+    {
+      "surface": "dossier/[id]/[jeton]/contrat/route.ts",
+      "ecranV10": [],
+      "etat": "present",
+      "lot": null
+    },
+    {
+      "surface": "dossier/[id]/[jeton]/demandes/actions.ts#indiquerRappelPersonneAction",
+      "ecranV10": [],
+      "etat": "present",
+      "lot": null
+    },
+    {
+      "surface": "dossier/[id]/[jeton]/demandes/actions.ts#indiquerEssaiPersonneAction",
+      "ecranV10": [],
+      "etat": "present",
+      "lot": null
+    },
+    {
+      "surface": "dossier/[id]/[jeton]/demandes/actions.ts#indiquerClicGardeAction",
+      "ecranV10": [],
+      "etat": "present",
+      "lot": null
+    },
+    {
+      "surface": "dossier/[id]/[jeton]/demandes/actions.ts#formulaireRappelPersonne",
+      "ecranV10": [],
+      "etat": "present",
+      "lot": null
+    },
+    {
+      "surface": "dossier/[id]/[jeton]/demandes/actions.ts#formulaireEssaiPersonne",
+      "ecranV10": [],
+      "etat": "present",
+      "lot": null
+    },
+    {
+      "surface": "dossier/[id]/[jeton]/demandes/actions.ts#formulaireClicGarde",
+      "ecranV10": [],
+      "etat": "present",
+      "lot": null
+    },
+    {
+      "surface": "dossier/[id]/[jeton]/demandes/appel/appel-actions.ts#prendreAppel",
+      "ecranV10": [],
+      "etat": "present",
+      "lot": null
+    },
+    {
+      "surface": "dossier/[id]/[jeton]/demandes/appel/appel-actions.ts#noterEssaiAppel",
+      "ecranV10": [],
+      "etat": "present",
+      "lot": null
+    },
+    {
+      "surface": "dossier/[id]/[jeton]/demandes/appel/appel-actions.ts#noterContactAppel",
+      "ecranV10": [],
+      "etat": "present",
+      "lot": null
+    },
+    {
+      "surface": "dossier/[id]/[jeton]/demandes/appel/appel-actions.ts#demanderMessageAppel",
+      "ecranV10": [],
+      "etat": "present",
+      "lot": null
+    },
+    {
+      "surface": "dossier/[id]/[jeton]/demandes/garde-actions.ts#formulaireGarde",
+      "ecranV10": [],
+      "etat": "present",
+      "lot": null
+    },
+    {
+      "surface": "dossier/[id]/[jeton]/demandes/garde-actions.ts#formulaireRappelGarde",
+      "ecranV10": [],
+      "etat": "present",
+      "lot": null
+    },
+    {
+      "surface": "dossier/[id]/[jeton]/demandes/page.tsx",
+      "ecranV10": ["dossier/[id]/[jeton]/_v10/VueDemandesV10.tsx"],
+      "etat": "faux",
+      "lot": "2-B"
+    },
+    {
+      "surface": "dossier/[id]/[jeton]/documents/page.tsx",
+      "ecranV10": ["dossier/[id]/[jeton]/_v10/VueMonCompteV10.tsx"],
+      "etat": "faux",
+      "lot": "2-D1"
+    },
+    {
+      "surface": "dossier/[id]/[jeton]/entreprises/page.tsx",
+      "ecranV10": ["dossier/[id]/[jeton]/_v10/VueEntreprisesV10.tsx"],
+      "etat": "faux",
+      "lot": "2-A"
+    },
+    {
+      "surface": "dossier/[id]/[jeton]/factures/[numero]/route.ts",
+      "ecranV10": [],
+      "etat": "faux",
+      "lot": "3-B"
+    },
+    {
+      "surface": "dossier/[id]/[jeton]/factures/page.tsx",
+      "ecranV10": ["dossier/[id]/[jeton]/_v10/VueFacturesV10.tsx"],
+      "etat": "faux",
+      "lot": "3-B"
+    },
+    {
+      "surface": "dossier/[id]/[jeton]/fiche-commissions/route.ts",
+      "ecranV10": [],
+      "etat": "present",
+      "lot": null
+    },
+    {
+      "surface": "dossier/[id]/[jeton]/guide/route.ts",
+      "ecranV10": [],
+      "etat": "present",
+      "lot": null
+    },
+    {
+      "surface": "dossier/[id]/[jeton]/livret/route.ts",
+      "ecranV10": [],
+      "etat": "present",
+      "lot": null
+    },
+    {
+      "surface": "dossier/[id]/[jeton]/ma-page/actions-amelioration.ts#redemanderAmeliorationAction",
+      "ecranV10": [],
+      "etat": "present",
+      "lot": null
+    },
+    {
+      "surface": "dossier/[id]/[jeton]/ma-page/actions-corriger.ts#corrigerTextesAction",
+      "ecranV10": [],
+      "etat": "present",
+      "lot": null
+    },
+    {
+      "surface": "dossier/[id]/[jeton]/ma-page/actions-v2.ts#enregistrerBrouillonAction",
+      "ecranV10": [],
+      "etat": "present",
+      "lot": null
+    },
+    {
+      "surface": "dossier/[id]/[jeton]/ma-page/actions-v2.ts#enregistrerBrouillonAutoAction",
+      "ecranV10": [],
+      "etat": "present",
+      "lot": null
+    },
+    {
+      "surface": "dossier/[id]/[jeton]/ma-page/actions-v2.ts#preparerMaPageAction",
+      "ecranV10": [],
+      "etat": "present",
+      "lot": null
+    },
+    {
+      "surface": "dossier/[id]/[jeton]/ma-page/actions-v2.ts#retirerMaPageAction",
+      "ecranV10": [],
+      "etat": "present",
+      "lot": null
+    },
+    {
+      "surface": "dossier/[id]/[jeton]/ma-page/actions-v2.ts#refuserMaPageAction",
+      "ecranV10": [],
+      "etat": "present",
+      "lot": null
+    },
+    {
+      "surface": "dossier/[id]/[jeton]/ma-page/actions-v2.ts#annulerRefusAction",
+      "ecranV10": [],
+      "etat": "present",
+      "lot": null
+    },
+    {
+      "surface": "dossier/[id]/[jeton]/ma-page/actions-v2.ts#validerApercuAction",
+      "ecranV10": [],
+      "etat": "present",
+      "lot": null
+    },
+    {
+      "surface": "dossier/[id]/[jeton]/ma-page/actions.ts#demanderMaPageAction",
+      "ecranV10": [],
+      "etat": "present",
+      "lot": null
+    },
+    {
+      "surface": "dossier/[id]/[jeton]/ma-page/apercu/cadre/page.tsx",
+      "ecranV10": [],
+      "etat": "present",
+      "lot": null
+    },
+    {
+      "surface": "dossier/[id]/[jeton]/ma-page/apercu/page.tsx",
+      "ecranV10": [],
+      "etat": "present",
+      "lot": null
+    },
+    {
+      "surface": "dossier/[id]/[jeton]/ma-page/corriger/page.tsx",
+      "ecranV10": [],
+      "etat": "present",
+      "lot": null
+    },
+    {
+      "surface": "dossier/[id]/[jeton]/ma-page/demandes-contact/actions.ts#demanderEffacementDemandesContactAction",
+      "ecranV10": [],
+      "etat": "present",
+      "lot": null
+    },
+    {
+      "surface": "dossier/[id]/[jeton]/ma-page/demandes-contact/export/route.ts",
+      "ecranV10": [],
+      "etat": "present",
+      "lot": null
+    },
+    {
+      "surface": "dossier/[id]/[jeton]/ma-page/demandes-contact/page.tsx",
+      "ecranV10": [],
+      "etat": "present",
+      "lot": null
+    },
+    {
+      "surface": "dossier/[id]/[jeton]/ma-page/page.tsx",
+      "ecranV10": [],
+      "etat": "present",
+      "lot": null
+    },
+    {
+      "surface": "dossier/[id]/[jeton]/ma-page/photo-espace/route.ts",
+      "ecranV10": [],
+      "etat": "present",
+      "lot": null
+    },
+    {
+      "surface": "dossier/[id]/[jeton]/ma-page/photo/[taille]/route.ts",
+      "ecranV10": [],
+      "etat": "present",
+      "lot": null
+    },
+    {
+      "surface": "dossier/[id]/[jeton]/ma-page/retirer/page.tsx",
+      "ecranV10": [],
+      "etat": "present",
+      "lot": null
+    },
+    {
+      "surface": "dossier/[id]/[jeton]/ma-page/sur-le-site/actions.ts#accorderSurLeSiteAction",
+      "ecranV10": [],
+      "etat": "absent",
+      "lot": "2-C"
+    },
+    {
+      "surface": "dossier/[id]/[jeton]/ma-page/sur-le-site/page.tsx",
+      "ecranV10": [],
+      "etat": "absent",
+      "lot": "2-C"
+    },
+    {
+      "surface": "dossier/[id]/[jeton]/mes-commissions/page.tsx",
+      "ecranV10": ["dossier/[id]/[jeton]/_v10/VueMesCommissionsV10.tsx"],
+      "etat": "faux",
+      "lot": "3-B, 3-C"
+    },
+    {
+      "surface": "dossier/[id]/[jeton]/outils/page.tsx",
+      "ecranV10": [],
+      "etat": "present",
+      "lot": null
+    },
+    {
+      "surface": "dossier/[id]/[jeton]/page.tsx",
+      "ecranV10": [
+        "dossier/[id]/[jeton]/_v10/VueAccueilV10.tsx",
+        "dossier/[id]/[jeton]/_v10/acces/LienNeFonctionnePlus.tsx"
+      ],
+      "etat": "faux",
+      "lot": "2-C"
+    },
+    {
+      "surface": "dossier/[id]/[jeton]/photo/page.tsx",
+      "ecranV10": ["dossier/[id]/[jeton]/_v10/photo/VuePhotoV10.tsx"],
+      "etat": "faux",
+      "lot": "2-D1"
+    },
+    {
+      "surface": "dossier/[id]/[jeton]/photo/recentes/page.tsx",
+      "ecranV10": ["dossier/[id]/[jeton]/_v10/photo/VuePhotosRecentesV10.tsx"],
+      "etat": "faux",
+      "lot": "2-D1"
+    },
+    {
+      "surface": "dossier/[id]/[jeton]/photo/vignette/route.ts",
+      "ecranV10": [],
+      "etat": "present",
+      "lot": null
+    },
+    {
+      "surface": "dossier/[id]/[jeton]/releves/[numero]/route.ts",
+      "ecranV10": [],
+      "etat": "faux",
+      "lot": "3-B"
+    },
+    {
+      "surface": "dossier/[id]/[jeton]/stats/page.tsx",
+      "ecranV10": ["dossier/[id]/[jeton]/_v10/PageActiviteV10.tsx"],
+      "etat": "present",
+      "lot": null
+    },
+    {
+      "surface": "dossier/[id]/[jeton]/supports/carte/pdf/route.ts",
+      "ecranV10": [],
+      "etat": "present",
+      "lot": null
+    },
+    {
+      "surface": "dossier/[id]/[jeton]/supports/fiche/[cle]/pdf/route.ts",
+      "ecranV10": [],
+      "etat": "faux",
+      "lot": "2-E"
+    },
+    {
+      "surface": "dossier/[id]/[jeton]/supports/kit-reseaux/[reseau]/[visuel]/png/route.ts",
+      "ecranV10": [],
+      "etat": "present",
+      "lot": null
+    },
+    {
+      "surface": "dossier/[id]/[jeton]/supports/kit-reseaux/page.tsx",
+      "ecranV10": [],
+      "etat": "present",
+      "lot": null
+    },
+    {
+      "surface": "dossier/[id]/[jeton]/supports/page.tsx",
+      "ecranV10": ["dossier/[id]/[jeton]/_v10/VuePourMesClientsV10.tsx"],
+      "etat": "faux",
+      "lot": "2-E"
+    },
+    {
+      "surface": "dossier/compte/[demande]/[signature]/actions.ts#confirmerLienAction",
+      "ecranV10": [],
+      "etat": "present",
+      "lot": null
+    },
+    {
+      "surface": "dossier/compte/[demande]/[signature]/actions.ts#bloquerLienAction",
+      "ecranV10": [],
+      "etat": "present",
+      "lot": null
+    },
+    {
+      "surface": "dossier/compte/[demande]/[signature]/page.tsx",
+      "ecranV10": [],
+      "etat": "present",
+      "lot": null
+    },
+    {
+      "surface": "dossier/demande-contrat/[fiche]/[signature]/actions.ts#demanderContratAction",
+      "ecranV10": [],
+      "etat": "present",
+      "lot": null
+    },
+    {
+      "surface": "dossier/demande-contrat/[fiche]/[signature]/page.tsx",
+      "ecranV10": [],
+      "etat": "present",
+      "lot": null
+    },
+    {
+      "surface": "dossier/email/[demande]/[signature]/actions.ts#confirmerLienEmailAction",
+      "ecranV10": [],
+      "etat": "present",
+      "lot": null
+    },
+    {
+      "surface": "dossier/email/[demande]/[signature]/actions.ts#opposerLienEmailAction",
+      "ecranV10": [],
+      "etat": "present",
+      "lot": null
+    },
+    {
+      "surface": "dossier/email/[demande]/[signature]/page.tsx",
+      "ecranV10": [],
+      "etat": "present",
+      "lot": null
+    },
+    {
+      "surface": "dossier/retrouver/actions.ts#demanderLienEspace",
+      "ecranV10": [],
+      "etat": "present",
+      "lot": null
+    },
+    {
+      "surface": "dossier/retrouver/page.tsx",
+      "ecranV10": ["dossier/[id]/[jeton]/_v10/acces/EcranAcces.tsx"],
+      "etat": "present",
+      "lot": null
+    }
+  ]
+}
