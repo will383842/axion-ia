@@ -21,6 +21,9 @@ export const blocInformationPresent = (html: string | null | undefined): boolean
 /** Fiche née d'une adresse saisie à la main (`clients.source`). */
 export const SOURCE_ADRESSE_LIBRE = "email-manuel";
 
+/** Trace du retrait d'une personne d'une fiche (`retirerPersonne`), jamais purgée. */
+const ACTION_RETRAIT_PERSONNE = "suppression-manuelle.personne";
+
 export interface PersonneAInformer {
   readonly empreinte: string;
   readonly contactId: string | null;
@@ -64,32 +67,132 @@ async function contactNeAvec(ficheId: string): Promise<string | null> {
   return null;
 }
 
+/** Les fiches qui ont absorbé celle-ci ; les fusions défaites ne comptent pas. */
+async function absorbantes(ficheId: string): Promise<string[]> {
+  const vues = new Set([ficheId]);
+  for (const id of vues) {
+    const fusions = await prisma.clientFusion.findMany({
+      where: { absorbeId: id, defaiteLe: null },
+      select: { absorbantId: true },
+    });
+    fusions.forEach((f) => vues.add(f.absorbantId));
+  }
+  return [...vues];
+}
+
+/** Les fiches absorbées par celle-ci, de proche en proche ; `avant` borne le premier rang. */
+async function absorbees(ficheId: string, avant?: Date): Promise<string[]> {
+  const vues = new Set([ficheId]);
+  for (const id of vues) {
+    const fusions = await prisma.clientFusion.findMany({
+      where: {
+        absorbantId: id,
+        defaiteLe: null,
+        ...(avant && id === ficheId ? { le: { lt: avant } } : {}),
+      },
+      select: { absorbeId: true },
+    });
+    fusions.forEach((f) => vues.add(f.absorbeId));
+  }
+  vues.delete(ficheId);
+  return [...vues];
+}
+
 /**
- * La personne (par son contact ou son adresse) est-elle le contact né avec une fiche issue d'une
- * adresse saisie à la main ? Un contact ajouté ensuite à la fiche ne l'est pas.
+ * La personne (par son contact ou son adresse) est concernée par les fiches : où son contact est né,
+ * où il est, et celles que sa fiche avait absorbées avant qu'il y naisse (il peut être la personne
+ * d'origine ressaisie). Sans contact, la fiche visée et tout ce qu'elle a absorbé.
  */
-async function neeDUneAdresseSaisie(p: PersonneAInformer): Promise<boolean> {
+async function fichesEtContacts(p: PersonneAInformer) {
   const contacts = await prisma.clientContact.findMany({
     where: {
-      origine: "saisie",
       OR: [
         { adresses: { some: { emailHash: p.empreinte } } },
         ...(p.contactId ? [{ id: p.contactId }] : []),
       ],
     },
-    select: { id: true, clientId: true },
+    select: { id: true, clientId: true, createdAt: true },
   });
+  const fiches = new Set<string>();
   for (const c of contacts) {
-    const ficheId = await ficheDeNaissance(c.id, c.clientId);
+    const naissance = await ficheDeNaissance(c.id, c.clientId);
+    fiches.add(naissance).add(c.clientId);
+    if (naissance === c.clientId) {
+      (await absorbees(c.clientId, c.createdAt)).forEach((f) => fiches.add(f));
+    }
+  }
+  if (p.clientId && contacts.length === 0) {
+    fiches.add(p.clientId);
+    (await absorbees(p.clientId)).forEach((f) => fiches.add(f));
+  }
+  return { fiches, contacts: new Set(contacts.map((c) => c.id)) };
+}
+
+/**
+ * La personne d'origine, encore sur la fiche, a une origine enregistrée mais n'a reçu aucun message
+ * sans rebond : son origine. Sinon `null`.
+ */
+async function origineJamaisInformee(contactId: string): Promise<string | null> {
+  const adresses = await prisma.clientContactAdresse.findMany({
+    where: { contactId },
+    select: { emailHash: true },
+  });
+  const siennes = { destinataireHash: { in: adresses.map((a) => a.emailHash) } };
+  const trace = await prisma.emailManuel.findFirst({
+    where: { OR: [{ contactId }, siennes], origineAdresse: { not: null } },
+    orderBy: { creeLe: "desc" },
+    select: { origineAdresse: true },
+  });
+  if (!trace) return null;
+  const donnee = await prisma.emailManuel.findFirst({
+    where: { ...siennes, premierContact: true, envoyeLe: { not: null }, rebondiLe: null },
+    select: { id: true },
+  });
+  return donnee ? null : trace.origineAdresse;
+}
+
+/**
+ * Ce que doit une fiche née d'une adresse saisie, sans ligne propre à la personne :
+ *   · au contact né avec elle (premier brouillon jamais écrit) : due, origine inconnue ;
+ *   · à tout autre, tant que la personne d'origine n'a pas été informée : son origine (un nom et une
+ *     adresse corrigés créent un nouveau contact) ;
+ *   · quand une personne a été retirée de la fiche, on ne sait plus qui a été informé : bloc répété
+ *     avec l'origine gardée sur la fiche, sinon refus.
+ */
+async function dueParLaFiche(p: PersonneAInformer): Promise<{ origine: string | null } | null> {
+  const { fiches, contacts } = await fichesEtContacts(p);
+  let due: { origine: string | null } | null = null;
+  for (const ficheId of fiches) {
     const fiche = await prisma.client.findUnique({
       where: { id: ficheId },
       select: { source: true },
     });
-    if (fiche?.source === SOURCE_ADRESSE_LIBRE && (await contactNeAvec(ficheId)) === c.id) {
-      return true;
+    if (fiche?.source !== SOURCE_ADRESSE_LIBRE) continue;
+    const chaine = await absorbantes(ficheId);
+    const retrait = await prisma.activityLog.findFirst({
+      where: {
+        action: ACTION_RETRAIT_PERSONNE,
+        OR: chaine.map((id) => ({ changes: { path: ["clientId"], equals: id } })),
+      },
+      select: { id: true },
+    });
+    if (retrait) {
+      const gardee = await prisma.emailManuel.findFirst({
+        where: { clientId: { in: chaine }, origineAdresse: { not: null } },
+        orderBy: { creeLe: "asc" },
+        select: { origineAdresse: true },
+      });
+      if (!gardee) return { origine: null };
+      due = { origine: gardee.origineAdresse };
+      continue;
     }
+    const premier = await contactNeAvec(ficheId);
+    if (premier === null) continue;
+    if (contacts.has(premier)) return { origine: null };
+    const origine = await origineJamaisInformee(premier);
+    if (origine !== null) due = { origine };
   }
-  return false;
+  return due;
 }
 
 export async function informationDue(p: PersonneAInformer): Promise<InformationDue> {
@@ -109,9 +212,9 @@ export async function informationDue(p: PersonneAInformer): Promise<InformationD
       where: { OR: laPersonne, premierContact: true, corpsSource: "" },
       select: { origineAdresse: true },
     }));
-  // Sans trace : due seulement au contact né d'une adresse saisie, dont le premier brouillon
-  // n'a pas pu être écrit.
-  if (!trace && !(await neeDUneAdresseSaisie(p))) return { due: false };
+  // Sans trace propre à la personne : la fiche née d'une adresse saisie en décide.
+  const fiche = trace ? null : await dueParLaFiche(p);
+  if (!trace && !fiche) return { due: false };
   // Donnée : partie, sans rebond, et vers CETTE adresse.
   const donnee = await prisma.emailManuel.findFirst({
     where: {
@@ -122,5 +225,6 @@ export async function informationDue(p: PersonneAInformer): Promise<InformationD
     },
     select: { id: true },
   });
-  return donnee ? { due: false } : { due: true, origine: trace?.origineAdresse ?? null };
+  const origine = trace ? trace.origineAdresse : (fiche?.origine ?? null);
+  return donnee ? { due: false } : { due: true, origine };
 }

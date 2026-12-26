@@ -1057,6 +1057,10 @@ describe("17. personne d'origine retirée de la fiche", () => {
       where: { id: contactId },
       data: { estContactFacturation: false },
     });
+    await db.client.update({
+      where: { id: clientId },
+      data: { contactEmail: null, contactNom: null },
+    });
     const p = await preparerRetraitPersonne({ ...arg, confirmation: "EFFACER" });
     if (!p.ok) throw new Error(p.motif);
     const r = await retirerPersonne({ ...arg, jeton: p.jeton, code: contactId.slice(0, 8) });

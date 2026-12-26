@@ -97,6 +97,25 @@ interface Connue {
   readonly clients: ReadonlyArray<string>;
 }
 
+/** Une fiche absorbée par une fusion est remplacée par celle qui reste. */
+async function fichesRestantes(ids: ReadonlyArray<string>): Promise<string[]> {
+  const vues = new Set<string>();
+  const restantes = new Set<string>();
+  for (let id of ids) {
+    while (!vues.has(id)) {
+      vues.add(id);
+      const f = await prisma.clientFusion.findFirst({
+        where: { absorbeId: id, defaiteLe: null },
+        orderBy: { le: "desc" },
+        select: { absorbantId: true },
+      });
+      if (f === null) restantes.add(id);
+      else id = f.absorbantId;
+    }
+  }
+  return [...restantes];
+}
+
 /** Cette adresse est-elle déjà sur une fiche ? Une lecture impossible LÈVE. */
 async function chercher(adresse: string, empreinte: string): Promise<Connue> {
   const meme = { equals: adresse };
@@ -140,12 +159,10 @@ async function chercher(adresse: string, empreinte: string): Promise<Connue> {
         take: 3,
       }),
     ]);
-  const idsClients = [
-    ...new Set([
-      ...contacts.filter((c) => c.effaceLe === null).map((c) => c.contact.clientId),
-      ...clients.map((c) => c.id),
-    ]),
-  ];
+  const idsClients = await fichesRestantes([
+    ...contacts.filter((c) => c.effaceLe === null).map((c) => c.contact.clientId),
+    ...clients.map((c) => c.id),
+  ]);
   return {
     effacee:
       contacts.some((c) => c.effaceLe !== null) ||
@@ -261,6 +278,8 @@ async function traiter(e: EntreeAdresseLibre): Promise<ResultatAdresseLibre> {
   if (restee === null && connue.propositions.length > 0) {
     return { ok: true, statut: "connue", propositions: connue.propositions };
   }
+  // « Origine inconnue » sans rien à reprendre (effacement) : on ne recrée pas la personne.
+  if (restee === null && blocage !== null) return refuser(blocage);
 
   const personnelle = natureAdresse(adresse) === "perso";
   const motif = e.motif.replace(/\s+/g, " ").trim();
