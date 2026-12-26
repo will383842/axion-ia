@@ -42,6 +42,15 @@ const AUTRE_UNIFIED_TYPES = [
   "autre",
 ] as const;
 
+/**
+ * Statuts retirés des choix, encore portés par d'anciens liens (`?status=new`). La liste reste
+ * filtrée : le menu le dit, sans les proposer, au lieu d'afficher « Tous » à tort.
+ */
+const ANCIENS_STATUTS: Readonly<Record<string, string>> = {
+  new: "Nouveau (ancien lien)",
+  in_progress: "En cours (ancien lien)",
+};
+
 interface FiltersProps {
   initial: Record<string, string | undefined>;
   /**
@@ -79,6 +88,8 @@ export function SubmissionFilters({
     // Liste apporteurs : conserve l'onglet « Étape » quand on applique un filtre.
     etape: initial.etape ?? "",
   });
+
+  const ancienStatut = ANCIENS_STATUTS[initial.status ?? ""];
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -130,10 +141,13 @@ export function SubmissionFilters({
               <option value="unanswered">À traiter</option>
               <option value="answered">Répondu</option>
               <option value="failed">Échec d&apos;envoi</option>
-              <option value="new">Nouveau</option>
-              <option value="in_progress">En cours</option>
               <option value="processed">Traité</option>
               <option value="archived">Archivé</option>
+              {ancienStatut ? (
+                <option value={initial.status} hidden>
+                  {ancienStatut}
+                </option>
+              ) : null}
             </select>
           </div>
         )}

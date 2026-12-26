@@ -12,12 +12,12 @@ type Faits = Pick<
 >;
 
 export type CodeStatutAffiche =
-  "sans-suite" | "archive" | "echec-envoi" | "a-traiter" | "repondu" | "traite" | "nouveau";
+  "sans-suite" | "archive" | "echec-envoi" | "a-traiter" | "repondu" | "traite";
 
 export interface StatutAffiche {
   readonly code: CodeStatutAffiche;
   readonly libelle: string;
-  readonly ton: "neutral" | "info" | "success" | "warning" | "destructive";
+  readonly ton: "neutral" | "success" | "warning" | "destructive";
 }
 
 /**
@@ -47,6 +47,7 @@ export function statutAffiche(s: Faits): StatutAffiche {
   if (attendUneReponse(s)) return { code: "a-traiter", libelle: "À traiter", ton: "destructive" };
   if (s.replyCount > 0)
     return { code: "repondu", libelle: `Répondu (${s.replyCount})`, ton: "success" };
-  if (s.status === "processed") return { code: "traite", libelle: "Traité", ton: "success" };
-  return { code: "nouveau", libelle: "Nouveau", ton: "info" };
+  // Ne reste que `processed` sans réponse. Pas de « Nouveau » ni de « En cours » : sans réponse, ces
+  // fiches sont déjà « À traiter » ci-dessus.
+  return { code: "traite", libelle: "Traité", ton: "success" };
 }

@@ -25,7 +25,6 @@ import { BadgeStatut } from "./BadgeStatut";
 import { GestesClassement } from "./GestesClassement";
 import { statutAffiche } from "@/features/admin-submissions/statut-affiche";
 import { lireStatutDernierEnvoi } from "@/features/admin-submissions/reads";
-import { peutEcrire } from "@/server/auth/habilitations";
 import { ReplyComposer } from "@/components/admin/contacts/ReplyComposer";
 import { ReplyHistory } from "@/components/admin/contacts/ReplyHistory";
 import { BlocAccuse } from "@/components/admin/accuse/AccuseReceptionAuto";
@@ -471,9 +470,10 @@ export async function SubmissionDetailContent({
               SUIVRE la demande : la classer, notes, personne en charge. Une fiche
               apporteur a ses propres gestes, plus haut. */}
           <h2 className="admin-h2">{estContactApporteur ? "Notes internes" : "Suivi"}</h2>
-          {!estContactApporteur && !submission.deletedAt && peutEcrire(role) ? (
+          {!estContactApporteur && !submission.deletedAt ? (
             <GestesClassement
               id={submission.id}
+              role={role}
               status={submission.status}
               archive={submission.status === "archived" || submission.archivedAt !== null}
               sansSuite={sansSuiteAt !== null}

@@ -6,7 +6,8 @@
 //
 // Dans l'adresse, le filtre écrit `?status=<valeur>`. Les anciens liens (`?status=new`,
 // `?replyStatus=failed`) se lisent toujours. Module serveur : le formulaire client n'importe rien
-// d'ici (zod partirait au navigateur) ; un test vérifie qu'il propose exactement ces valeurs.
+// d'ici (zod partirait au navigateur) ; un test vérifie qu'il propose exactement ces valeurs, moins
+// `VALEURS_ANCIENS_LIENS`.
 
 import { z } from "zod";
 
@@ -14,6 +15,8 @@ const REPONSES = ["unanswered", "answered", "failed"] as const;
 const STATUTS = ["new", "in_progress", "processed", "archived"] as const;
 
 export const VALEURS_FILTRE_STATUT = ["all", ...REPONSES, ...STATUTS] as const;
+/** Lues dans les anciens liens, plus proposées : aucun badge ne dit « Nouveau » ni « En cours ». */
+export const VALEURS_ANCIENS_LIENS: ReadonlyArray<ValeurFiltreStatut> = ["new", "in_progress"];
 export type ValeurFiltreStatut = (typeof VALEURS_FILTRE_STATUT)[number];
 
 const reponseSchema = z.enum(REPONSES);

@@ -23,6 +23,7 @@ import { decryptPii } from "@/lib/pii-crypto";
 import { csvEscape } from "@/lib/csv";
 import { creerOuDedup } from "@/server/qualiopi/alertes/alertes-service";
 import { ROI_DETAILS_KEYS as K } from "@/lib/roi/submission-details";
+import { peutConsulter } from "@/server/auth/habilitations";
 import { listSubmissions } from "./reads";
 import {
   DETAIL_AUTRE_MIN,
@@ -64,6 +65,7 @@ async function requireAdminWriteSession() {
 async function requireAdminReadSession() {
   const session = await auth();
   if (!session?.user?.id) throw new Error("unauthorized");
+  if (!peutConsulter((session.user as { role?: string }).role)) throw new Error("forbidden");
   return session.user.id;
 }
 

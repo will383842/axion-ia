@@ -44,7 +44,11 @@ import {
   gestesProposes,
 } from "@/app/[locale]/(admin)/[adminPrefix]/submissions/_v2/GestesClassement";
 import { SubmissionsV2 } from "@/app/[locale]/(admin)/[adminPrefix]/submissions/_v2/SubmissionsV2";
-import { VALEURS_FILTRE_STATUT } from "@/features/admin-submissions/filtre-statut";
+import {
+  VALEURS_ANCIENS_LIENS,
+  VALEURS_FILTRE_STATUT,
+} from "@/features/admin-submissions/filtre-statut";
+import { ROLES_ADMIN } from "@/server/auth/habilitations";
 
 const ligne = (id: string, plus: Record<string, unknown> = {}) => ({
   id,
@@ -116,10 +120,27 @@ describe("liste : un seul badge", () => {
 });
 
 describe("liste : un seul filtre « Statut »", () => {
-  it("propose exactement les valeurs que le serveur sait lire", async () => {
+  it("propose les valeurs que le serveur sait lire, sans « Nouveau » ni « En cours »", async () => {
     await afficherListe({});
-    expect([...filtre().options].map((o) => o.value)).toEqual([...VALEURS_FILTRE_STATUT]);
+    expect([...filtre().options].map((o) => o.value)).toEqual(
+      VALEURS_FILTRE_STATUT.filter((v) => !VALEURS_ANCIENS_LIENS.includes(v)),
+    );
+    expect(screen.queryByText("Nouveau")).toBeNull();
+    expect(screen.queryByText("En cours")).toBeNull();
     expect(screen.queryByLabelText("Statut réponse")).toBeNull();
+  });
+
+  it.each([
+    ["new", "Nouveau (ancien lien)"],
+    ["in_progress", "En cours (ancien lien)"],
+  ])("ancien lien `?status=%s` : toujours filtré, et le menu le dit", async (status, libelle) => {
+    await afficherListe({ status });
+    expect(lister).toHaveBeenCalledWith(
+      expect.objectContaining({ status, replyStatus: undefined }),
+    );
+    expect(filtre().value).toBe(status);
+    expect(filtre().selectedOptions[0]?.textContent).toBe(libelle);
+    expect(filtre().selectedOptions[0]?.hidden).toBe(true);
   });
 
   it("un ancien lien `?replyStatus=failed` se retrouve dans le filtre, la requête et l'export", async () => {
@@ -172,7 +193,10 @@ describe("fiche : plus de menu « Statut »", () => {
 describe("fiche : classer reste possible", () => {
   it.each([
     [{ status: "new", archive: false, sansSuite: false }, ["traite", "archiver", "sans-suite"]],
-    [{ status: "processed", archive: false, sansSuite: false }, ["archiver", "sans-suite"]],
+    [
+      { status: "processed", archive: false, sansSuite: false },
+      ["archiver", "sans-suite", "remettre"],
+    ],
     [{ status: "archived", archive: true, sansSuite: false }, ["desarchiver", "sans-suite"]],
     [{ status: "archived", archive: true, sansSuite: true }, ["desarchiver", "remettre"]],
   ])("%j : %j", (etat, attendus) => {
@@ -181,7 +205,13 @@ describe("fiche : classer reste possible", () => {
 
   /** L'action serveur posée sur le formulaire, appelée comme Next l'appelle. */
   const envoyer = (geste: string) => {
-    const el = GestesClassement({ id: "m1", status: "new", archive: false, sansSuite: false });
+    const el = GestesClassement({
+      id: "m1",
+      role: "admin",
+      status: "new",
+      archive: false,
+      sansSuite: false,
+    });
     const fd = new FormData();
     fd.set("geste", geste);
     return (el as ReactElement<{ action: (fd: FormData) => Promise<void> }>).props.action(fd);
@@ -198,6 +228,19 @@ describe("fiche : classer reste possible", () => {
     for (const [nom, fn] of Object.entries(gestes)) {
       expect(fn.mock.calls, nom).toEqual(nom === action ? [["m1"]] : []);
     }
+  });
+
+  it.each(ROLES_ADMIN)("rôle %s : des boutons seulement si le serveur les accepte", (role) => {
+    render(<GestesClassement id="m1" role={role} status="new" archive={false} sansSuite={false} />);
+    const accepte = ["super_admin", "admin", "editor"].includes(role);
+    expect(screen.queryAllByRole("button")).toHaveLength(accepte ? 3 : 0);
+    expect(screen.queryByText("Permission insuffisante.") !== null).toBe(!accepte);
+  });
+
+  it("secrétaire : le formulaire refuse aussi, même envoyé à la main", async () => {
+    session.role = "secretaire";
+    await expect(envoyer("traite")).rejects.toThrow("forbidden");
+    expect(gestes.marquerTraiteAction).not.toHaveBeenCalled();
   });
 
   it("geste inconnu, rôle de lecture ou échec : refusé, jamais muet", async () => {

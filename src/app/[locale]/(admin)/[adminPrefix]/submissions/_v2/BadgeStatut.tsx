@@ -5,7 +5,6 @@ import {
   AlertTriangle,
   Archive,
   CheckCircle2,
-  CircleDot,
   CircleSlash,
   ListChecks,
   XCircle,
@@ -21,7 +20,6 @@ const ICONES: Readonly<Record<CodeStatutAffiche, LucideIcon>> = {
   "a-traiter": XCircle,
   repondu: CheckCircle2,
   traite: ListChecks,
-  nouveau: CircleDot,
 };
 
 export function BadgeStatut({ statut }: { statut: StatutAffiche }): React.ReactElement {

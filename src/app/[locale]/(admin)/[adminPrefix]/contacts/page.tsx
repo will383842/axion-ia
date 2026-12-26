@@ -395,7 +395,7 @@ export default async function InboxPage({
       />
 
       <p className="mt-[var(--space-admin-6)] text-[length:var(--text-admin-xs)] text-[color:var(--color-admin-fg-muted)]">
-        Pour répondre ou classer, ouvrez la fiche —{" "}
+        Pour répondre ou classer, ouvrez la fiche :{" "}
         <Link href={`${base}/messages`} className="admin-link">
           Tous les messages
         </Link>

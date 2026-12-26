@@ -12,7 +12,7 @@ import {
   remettreATraiterAction,
   unarchiveSubmissionAction,
 } from "@/features/admin-submissions/reply-actions";
-import { peutEcrire } from "@/server/auth/habilitations";
+import { peutClasserMessage } from "@/features/admin-submissions/roles-gestes";
 
 const GESTES = {
   traite: { libelle: "Marquer traité", action: marquerTraiteAction },
@@ -25,26 +25,40 @@ type Geste = keyof typeof GESTES;
 
 interface Props {
   id: string;
+  /** Rôle de la session : les boutons ne sont montrés qu'aux rôles que le serveur accepte. */
+  role: string | null | undefined;
   status: string;
   /** Rangée : `archivedAt` posé, ou statut « archived » d'une ligne ancienne. */
   archive: boolean;
   sansSuite: boolean;
 }
 
-/** Les mêmes règles que le menu de la ligne : jamais un geste et son contraire à la fois. */
-export function gestesProposes({ status, archive, sansSuite }: Omit<Props, "id">): Geste[] {
+/**
+ * Jamais un geste et son contraire à la fois. « Remettre à traiter » rouvre une fiche écartée, mais
+ * aussi une fiche marquée traitée par erreur.
+ */
+export function gestesProposes({
+  status,
+  archive,
+  sansSuite,
+}: Omit<Props, "id" | "role">): Geste[] {
   return [
     ...(archive || status === "processed" ? [] : (["traite"] as const)),
     archive ? "desarchiver" : "archiver",
-    sansSuite ? "remettre" : "sans-suite",
+    ...(sansSuite ? [] : (["sans-suite"] as const)),
+    ...(sansSuite || status === "processed" ? (["remettre"] as const) : []),
   ];
 }
 
-export function GestesClassement({ id, ...etat }: Props): React.ReactElement {
+export function GestesClassement({ id, role, ...etat }: Props): React.ReactElement {
+  if (!peutClasserMessage(role)) {
+    return <p className="admin-meta-small">Permission insuffisante.</p>;
+  }
+
   async function classer(fd: FormData) {
     "use server";
     const session = await auth();
-    if (!peutEcrire((session?.user as { role?: string } | undefined)?.role)) {
+    if (!peutClasserMessage((session?.user as { role?: string } | undefined)?.role)) {
       throw new Error("forbidden");
     }
     const geste = String(fd.get("geste"));
