@@ -82,8 +82,11 @@ export default function ComposeurEmail({ entiteType, entiteId, onFermer }: Props
   /** Un aperçu ou un envoi refusé : le bouton actionné disparaît, le focus va sur le message. */
   const focusErreur = useRef(false);
   const [envoiEnCours, setEnvoiEnCours] = useState(false);
-  /** « retrouver » : l'e-mail est dans l'historique ; « autre » : ce texte-ci n'est pas parti. */
-  const [fige, setFige] = useState<"retrouver" | "autre" | null>(null);
+  /**
+   * « retrouver » : l'e-mail est dans l'historique ; « autre » : ce texte-ci n'est pas parti ;
+   * « perdu » : pas de réponse, la demande a pu ne jamais arriver.
+   */
+  const [fige, setFige] = useState<"retrouver" | "autre" | "perdu" | null>(null);
   const [cle] = useState(cleAleatoire);
   const [enCours, demarrer] = useTransition();
   const [brouillon, setBrouillon] = useState<VueBrouillon | null>(null);
@@ -277,11 +280,14 @@ export default function ComposeurEmail({ entiteType, entiteId, onFermer }: Props
         focusErreur.current = false;
         setParti(true);
       } catch {
-        // Réponse perdue : l'envoi a pu avoir lieu. Jamais de second essai depuis cette fenêtre.
+        // Réponse perdue : l'envoi a pu avoir lieu, ou non. Jamais de second essai depuis cette
+        // fenêtre, et le texte reste protégé à la fermeture.
         setApercu(null);
         setErreur(PANNE_ENVOI);
-        setFige("retrouver");
-        routeur.refresh();
+        setFige("perdu");
+        // Hors ligne, Next remplace un rafraîchissement raté par un rechargement de la page : le
+        // texte à copier serait perdu.
+        if (navigator.onLine) routeur.refresh();
       } finally {
         setEnvoiEnCours(false);
       }
@@ -586,7 +592,9 @@ export default function ComposeurEmail({ entiteType, entiteId, onFermer }: Props
                 <p>
                   {fige === "autre"
                     ? "Retrouvez le message parti dans l'onglet E-mails de la fiche."
-                    : "Retrouvez-le dans l'onglet E-mails de la fiche."}
+                    : fige === "perdu"
+                      ? "S'il n'y est pas dans quelques minutes, il n'est pas parti : copiez votre texte avant de fermer."
+                      : "Retrouvez-le dans l'onglet E-mails de la fiche."}
                 </p>
                 <button type="button" className="admin-button" onClick={demanderFermeture}>
                   Terminer

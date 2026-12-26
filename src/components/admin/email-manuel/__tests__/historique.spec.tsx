@@ -143,6 +143,58 @@ describe("historique des e-mails écrits", () => {
     toutMasque(await rendre());
   });
 
+  it("adresse A retirée de la fiche, effacement demandé sur A : l'e-mail écrit à B est masqué", async () => {
+    // A n'est plus sur la fiche, et son e-mail est au-delà de la liste affichée : seule la lecture
+    // des empreintes du contact la retrouve.
+    findMany.mockImplementation(async (q) =>
+      q.where.contactId
+        ? [
+            { contactId: "c1", destinataireHash: AUTRE_HASH },
+            { contactId: "c1", destinataireHash: HASH },
+          ]
+        : [
+            ligne({
+              objet: "Devis pour Camille",
+              destinataireHash: AUTRE_HASH,
+              destinataireChiffre: "camille.perso@exemple.example",
+            }),
+          ],
+    );
+    b.oppositions.mockImplementation(async (q) =>
+      q.where.emailHash.in.includes(HASH) ? [{ emailHash: HASH }] : [],
+    );
+    toutMasque(await rendre());
+    const lecture = findMany.mock.calls.find((c) => c[0].where.contactId)![0];
+    expect(lecture.where).toEqual({ contactId: { in: ["c1"] } });
+    expect(lecture.take).toBeUndefined();
+  });
+
+  it("lecture des autres e-mails du contact en panne : tout est masqué", async () => {
+    findMany.mockImplementation(async (q) => {
+      if (q.where.contactId) throw new Error("base coupée");
+      return [ligne({ objet: "Devis pour Camille" })];
+    });
+    toutMasque(await rendre());
+  });
+
+  it("effacement demandé par un AUTRE contact qui partage l'adresse : masqué aussi", async () => {
+    devis();
+    b.contacts.mockResolvedValue([{ adresses: [{ emailHash: HASH }, { emailHash: AUTRE_HASH }] }]);
+    b.oppositions.mockImplementation(async (q) =>
+      q.where.emailHash.in.includes(AUTRE_HASH) ? [{ emailHash: AUTRE_HASH }] : [],
+    );
+    toutMasque(await rendre());
+  });
+
+  it("élargissement incomplet (trop de contacts) : tout est masqué, sans passer par une erreur", async () => {
+    devis();
+    b.contacts.mockResolvedValue(Array.from({ length: 200 }, () => ({ adresses: [] })));
+    const erreurs = vi.spyOn(console, "error").mockImplementation(() => {});
+    toutMasque(await rendre());
+    expect(erreurs).not.toHaveBeenCalled();
+    erreurs.mockRestore();
+  });
+
   it("adresse effacée sur la fiche : masqué", async () => {
     devis();
     b.adresses.mockImplementation(async (q) => (q.where.effaceLe ? [{ emailHash: HASH }] : []));
@@ -176,7 +228,8 @@ describe("historique des e-mails écrits", () => {
     findMany.mockResolvedValue([ligne({ creeLe: new Date("2026-11-02T10:00:00Z") })]);
     const html = await rendre();
     expect(html).toContain("20/12/2026");
-    expect(findMany.mock.lastCall![0].orderBy[0]).toEqual({
+    const liste = findMany.mock.calls.filter((c) => c[0].orderBy).at(-1)![0];
+    expect(liste.orderBy[0]).toEqual({
       misEnFileLe: { sort: "desc", nulls: "last" },
     });
   });

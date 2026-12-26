@@ -344,7 +344,7 @@ describe("après un envoi qui n'est plus reprenable", () => {
     },
   );
 
-  it("réponse perdue : figé, « Terminer » sans question", async () => {
+  it("réponse perdue : figé, le texte reste, et « Terminer » pose la question", async () => {
     a.envoyer.mockRejectedValue(new Error("réseau"));
     const onFermer = await ouvrir();
     await jusquALApercu();
@@ -352,8 +352,30 @@ describe("après un envoi qui n'est plus reprenable", () => {
     await screen.findByRole("button", { name: "Terminer" });
     fige();
     expect(screen.getByRole("alert").textContent).toContain("On ne sait pas");
+    expect(
+      screen.getByText(
+        "S'il n'y est pas dans quelques minutes, il n'est pas parti : copiez votre texte avant de fermer.",
+      ),
+    ).toBeTruthy();
+    expect(screen.queryByText("Retrouvez-le dans l'onglet E-mails de la fiche.")).toBeNull();
     fireEvent.click(bouton("Terminer")!);
-    expect(onFermer).toHaveBeenCalledOnce();
+    expect(screen.getByRole("alertdialog")).toBeTruthy();
+    expect(onFermer).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    [false, 0],
+    [true, 1],
+  ])("réponse perdue, en ligne=%s : %i rafraîchissement de la page", async (enLigne, fois) => {
+    const etat = vi.spyOn(navigator, "onLine", "get").mockReturnValue(enLigne);
+    a.refresh.mockClear();
+    a.envoyer.mockRejectedValue(new Error("réseau"));
+    await ouvrir();
+    await jusquALApercu();
+    fireEvent.click(bouton("Envoyer")!);
+    await screen.findByRole("button", { name: "Terminer" });
+    expect(a.refresh).toHaveBeenCalledTimes(fois);
+    etat.mockRestore();
   });
 
   it("« autre_message » : affiché, figé, et « Terminer » prévient que ce texte sera perdu", async () => {

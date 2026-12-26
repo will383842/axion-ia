@@ -67,14 +67,26 @@ async function aMasquer(lignes: ReadonlyArray<Ligne>): Promise<ReadonlySet<strin
   if (lignes.length === 0) return toutes;
   try {
     const contactIds = [...new Set(lignes.flatMap((l) => (l.contactId ? [l.contactId] : [])))];
-    const adresses = await prisma.clientContactAdresse.findMany({
-      where: { contactId: { in: contactIds } },
-      select: { contactId: true, emailHash: true },
-    });
+    const [adresses, ecrits] = await Promise.all([
+      prisma.clientContactAdresse.findMany({
+        where: { contactId: { in: contactIds } },
+        select: { contactId: true, emailHash: true },
+      }),
+      // Une adresse retirée de la fiche perd sa ligne : son empreinte ne reste que sur les e-mails
+      // déjà écrits à ce contact, y compris au-delà des 50 affichés.
+      prisma.emailManuel.findMany({
+        where: { contactId: { in: contactIds } },
+        select: { contactId: true, destinataireHash: true },
+        distinct: ["contactId", "destinataireHash"],
+      }),
+    ]);
     const connues = lignes.map((l) => [
       ...new Set([
         l.destinataireHash,
         ...adresses.filter((a) => a.contactId === l.contactId).map((a) => a.emailHash),
+        ...ecrits
+          .filter((e) => l.contactId !== null && e.contactId === l.contactId)
+          .map((e) => e.destinataireHash),
       ]),
     ]);
     // Même portée que le composeur : les contacts qui partagent une adresse, de proche en proche.

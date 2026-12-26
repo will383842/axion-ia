@@ -166,3 +166,37 @@ describe("ouvrir : pièces d'un brouillon masqué", () => {
     expect((r as { pieces: unknown }).pieces).toEqual(attendu);
   });
 });
+
+describe("ce que les actions rendent à l'écran", () => {
+  it("ouvrir : le rendu figé, avec son lien d'opposition, ne part pas au navigateur", async () => {
+    const { ouvrirBrouillon } = await import("@/server/email-manuel/brouillon");
+    vi.mocked(ouvrirBrouillon).mockImplementationOnce(
+      async () =>
+        ({
+          ok: true,
+          brouillon: {
+            id: ID,
+            masque: false,
+            apercuHtml: '<a href="https://axion-ia.com/fr/opposition?t=secret-jeton">Non</a>',
+          },
+          destinataires: [],
+        }) as never,
+    );
+    const r = await actions.ouvrirComposeurAction({
+      entiteType: "Client",
+      entiteId: ID,
+      cleIdempotence: ID,
+    });
+    expect(r).toMatchObject({ ok: true, brouillon: { apercuHtml: null } });
+    expect(JSON.stringify(r)).not.toContain("secret-jeton");
+  });
+
+  it("finaliser : les pièces encore en attente sont rendues, pour pouvoir les retirer", async () => {
+    d.reussite = true;
+    const attente = { id: ID, nomFichier: "devis.pdf", tailleOctets: 1, prete: false };
+    d.pieces = [attente as never];
+    const r = await actions.finaliserPiecesAction({ emailManuelId: ID, jeton: "j" });
+    d.pieces = [];
+    expect(r).toMatchObject({ ok: true, joignables: [attente] });
+  });
+});
