@@ -19,6 +19,13 @@ import { eurosVersCentimes, jourValide, montantEnLettres } from "./challenge-reg
 
 export const CLES_REGLAGES = Object.keys(DEFINITIONS_REGLAGES) as CleReglage[];
 
+/** Les réglages que le code lit vraiment aujourd'hui. Ajouter une clé ICI dans le lot qui la branche. */
+export const REGLAGES_LUS: readonly CleReglage[] = [
+  "prix_net_minimum_cents",
+  "carence_jours",
+  "marches_max",
+];
+
 export function estCleReglage(cle: string): cle is CleReglage {
   return Object.hasOwn(DEFINITIONS_REGLAGES, cle);
 }

@@ -24,6 +24,7 @@ vi.mock("../signaler", () => ({ signalerErreurReseau: vi.fn() }));
 
 import { EXCEPTIONS_EFFACEMENT_DOSSIER } from "@/lib/rgpd-erase";
 import { constaterChallenges } from "../challenge-constat";
+import { empreinteChallenge } from "../challenge-regles";
 import {
   jourAtteint,
   niveauDe,
@@ -38,6 +39,18 @@ const TROIS = [
   { marche: 2, seuil: 4, montantHtCents: 33_300 },
   { marche: 3, seuil: 7, montantHtCents: 77_700 },
 ];
+/** Un challenge tel que la publication le laisse : l'empreinte porte ses trois paliers. */
+const fige = (o: Record<string, unknown> = {}) => {
+  const c = challenge({ critere: "facturees_dans_la_periode", ...o });
+  const jour = (k: string) => (c[k] as Date).toISOString().slice(0, 10);
+  const regle = {
+    ...c,
+    debutLe: jour("debutLe"),
+    finLe: jour("finLe"),
+    paiementJusquAu: jour("paiementJusquAu"),
+  };
+  return { ...c, reglementSha256: empreinteChallenge(regle as never, TROIS) };
+};
 const enBase = (version = 1) =>
   TROIS.map((p) => ({
     challengeId: CH,
@@ -71,7 +84,10 @@ describe("règles pures", () => {
       paliersLisibles([TROIS[0]!, { marche: 2, seuil: 2, montantHtCents: 22_200 }]),
     ).toBeNull();
     expect(paliersLisibles([TROIS[0]!, TROIS[0]!])).toBeNull();
-    expect(paliersLisibles([TROIS[2]!, TROIS[0]!])?.map((p) => p.marche)).toEqual([1, 3]);
+    // Une marche manque : on ne paie pas la marche d'en dessous en silence.
+    expect(paliersLisibles([TROIS[2]!, TROIS[0]!])).toBeNull();
+    expect(paliersLisibles([TROIS[1]!, TROIS[2]!])).toBeNull();
+    expect(paliersLisibles([TROIS[1]!, TROIS[0]!])?.map((p) => p.marche)).toEqual([1, 2]);
   });
   it("jour du franchissement, et niveau nul = mensuel", () => {
     const preuves = [
@@ -88,7 +104,7 @@ describe("règles pures", () => {
 describe("constat avec paliers", () => {
   it("trois paliers : la prime porte le palier atteint et son total", async () => {
     h.e.paliers = enBase();
-    h.e.challenges = [challenge({ seuil: 2, primeHtCents: 11_100, version: null })];
+    h.e.challenges = [fige({ seuil: 2, primeHtCents: 11_100, version: null })];
     commande(h.e, { apporteurId: A1, journees: 4, emiseAt: "2026-12-05T10:00:00Z" });
     commande(h.e, { apporteurId: A2, journees: 1 });
     await constaterChallenges(APRES);
@@ -102,7 +118,7 @@ describe("constat avec paliers", () => {
   });
   it("le compte monte : la prime à valider suit, sans doublon", async () => {
     h.e.paliers = enBase();
-    h.e.challenges = [challenge({ seuil: 2, primeHtCents: 11_100, version: null })];
+    h.e.challenges = [fige({ seuil: 2, primeHtCents: 11_100, version: null })];
     commande(h.e, { apporteurId: A1, journees: 2 });
     await constaterChallenges(APRES);
     commande(h.e, { apporteurId: A1, journees: 5 });
@@ -112,7 +128,7 @@ describe("constat avec paliers", () => {
   });
   it("seule la version en cours du règlement compte", async () => {
     h.e.paliers = enBase(1);
-    h.e.challenges = [challenge({ seuil: 2, primeHtCents: 11_100, version: 2 })];
+    h.e.challenges = [fige({ seuil: 2, primeHtCents: 11_100, version: 2 })];
     commande(h.e, { apporteurId: A1, journees: 7 });
     await constaterChallenges(APRES);
     expect(h.e.primes).toHaveLength(0);
@@ -138,6 +154,109 @@ describe("constat avec paliers", () => {
   });
 });
 
+describe("constat avec paliers : ce qui ne doit pas bouger", () => {
+  const trois = () => {
+    h.e.paliers = enBase();
+    h.e.challenges = [fige({ seuil: 2, primeHtCents: 11_100, version: null })];
+  };
+  it("validée pendant le constat : elle garde son palier et son montant", async () => {
+    trois();
+    commande(h.e, { apporteurId: A1, journees: 2 });
+    await constaterChallenges(APRES);
+    commande(h.e, { apporteurId: A1, journees: 5 });
+    const { prisma } = await import("@/lib/prisma");
+    const espion = vi.spyOn(prisma.challengePrime, "findMany").mockImplementationOnce((async () => {
+      const lues = h.e.primes.map((p) => ({ ...p }));
+      h.e.primes[0]!["statut"] = "validee";
+      return lues;
+    }) as never);
+    await constaterChallenges(APRES);
+    espion.mockRestore();
+    expect(h.e.primes[0]).toMatchObject({
+      statut: "validee",
+      palierRang: 1,
+      montantHtCents: 11_100,
+    });
+  });
+  it("première marche différente du seuil ou de la prime du challenge : aucune prime", async () => {
+    trois();
+    h.e.challenges = [fige({ seuil: 7, primeHtCents: 77_700, version: null })];
+    commande(h.e, { apporteurId: A1, journees: 7 });
+    await constaterChallenges(APRES);
+    expect(h.e.primes).toHaveLength(0);
+  });
+  it.each([{ niveau: "mensuel" }, { version: 1 }])(
+    "challenge d'après les paliers, sans aucun palier (%o) : rien d'inventé",
+    async (champ) => {
+      h.e.challenges = [fige({ seuil: 2, primeHtCents: 11_100, ...champ })];
+      commande(h.e, { apporteurId: A1, journees: 7 });
+      await constaterChallenges(APRES);
+      expect(h.e.paliers).toEqual([]);
+      expect(h.e.primes).toHaveLength(0);
+    },
+  );
+  it("paliers illisibles : une prime validée et remboursée est tout de même à reprendre", async () => {
+    trois();
+    commande(h.e, { apporteurId: A1, journees: 2 });
+    await constaterChallenges(APRES);
+    h.e.primes[0]!["statut"] = "validee";
+    h.e.paliers = [];
+    h.e.challenges = [fige({ seuil: 2, primeHtCents: 11_100, version: 2 })];
+    h.e.commissions = [];
+    await constaterChallenges(APRES);
+    expect(h.e.primes[0]).toMatchObject({ statut: "a_reprendre", palierRang: 1 });
+  });
+  it("le jour d'atteinte est celui du palier payé", async () => {
+    trois();
+    commande(h.e, { apporteurId: A1, journees: 2, emiseAt: "2026-12-03T10:00:00Z" });
+    commande(h.e, { apporteurId: A1, journees: 2, emiseAt: "2026-12-09T10:00:00Z" });
+    await constaterChallenges(APRES);
+    expect((h.e.primes[0]!["atteintLe"] as Date).toISOString().slice(0, 10)).toBe("2026-12-09");
+  });
+  it("fenêtre de création fermée : le palier d'une prime à valider descend avec le compte", async () => {
+    trois();
+    commande(h.e, { apporteurId: A1, journees: 2 });
+    commande(h.e, { apporteurId: A1, journees: 5 });
+    await constaterChallenges(APRES);
+    expect(h.e.primes[0]).toMatchObject({ palierRang: 3 });
+    h.e.commissions = h.e.commissions.slice(0, 1);
+    await constaterChallenges(new Date("2028-01-01T08:00:00Z"));
+    expect(h.e.primes[0]).toMatchObject({ palierRang: 1, montantHtCents: 11_100 });
+  });
+});
+
+describe("challenge de présentation", () => {
+  it.each(["true", "false"])("paliers « %s » : le constat ne touche à rien", async (reglage) => {
+    process.env.APPORTEUR_CHALLENGES_PALIERS_ENABLED = reglage;
+    h.e.challenges = [fige({ seuil: 1, niveau: "cooptation" })];
+    commande(h.e, { apporteurId: A2, journees: 3 });
+    h.e.commissions.push({
+      id: "com-prime",
+      apporteurId: A1,
+      factureId: "sans-facture",
+      parrainage: false,
+      activite: "prime_challenge",
+      statut: "due",
+      litigeDepuis: null,
+    });
+    h.e.primes = [
+      {
+        id: "p1",
+        challengeId: CH,
+        apporteurId: A1,
+        statut: "validee",
+        commissionId: "com-prime",
+        presenteId: "x1",
+      },
+      { id: "p2", challengeId: CH, apporteurId: A1, statut: "a_valider", presenteId: "x2" },
+    ];
+    const avant = structuredClone([h.e.primes, h.e.commissions]);
+    await constaterChallenges(APRES);
+    expect([h.e.primes, h.e.commissions]).toEqual(avant);
+    expect(h.e.alertes).toEqual([]);
+  });
+});
+
 describe("effacement et export des tables M-CH1", () => {
   const schema = readFileSync("prisma/schema.prisma", "utf8");
   const bloc = (m: string) => schema.slice(0, schema.indexOf(`model ${m} {`));
@@ -150,5 +269,27 @@ describe("effacement et export des tables M-CH1", () => {
   );
   it.each(["ChallengePalier", "ChallengeReglage"])("%s ne porte aucune personne", (modele) => {
     expect(bloc(modele).trimEnd().split("\n").at(-1)).toContain("rgpd: technique");
+  });
+});
+
+describe("brouillon mis à l'écart", () => {
+  it("archivé sans avoir jamais été publié : aucune prime", async () => {
+    h.e.paliers = [];
+    h.e.challenges = [
+      fige({ statut: "archive", publieAt: null, archiveAt: new Date("2026-12-20T10:00:00Z") }),
+    ];
+    commande(h.e, { apporteurId: A1, journees: 12, emiseAt: "2026-12-03T10:00:00Z" });
+    await constaterChallenges(APRES);
+    expect(h.e.primes).toHaveLength(0);
+  });
+});
+
+describe("empreinte des paliers au constat", () => {
+  it("dernier palier effacé après la publication : aucune prime, jamais le palier d'en dessous", async () => {
+    h.e.paliers = enBase().slice(0, 2);
+    h.e.challenges = [fige({ seuil: 2, primeHtCents: 11_100, version: null })];
+    commande(h.e, { apporteurId: A1, journees: 7 });
+    await constaterChallenges(APRES);
+    expect(h.e.primes).toHaveLength(0);
   });
 });

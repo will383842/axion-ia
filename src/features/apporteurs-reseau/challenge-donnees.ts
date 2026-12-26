@@ -14,10 +14,13 @@ import { afficheDepuisBase, validerAffiche, type Affiche } from "./challenge-aff
 import { reglementDitNonCumul } from "./challenge-encart";
 import { MESSAGES_ERREUR, type CodeErreur } from "./challenge-messages";
 import { prixMinimumJourneeCents } from "./challenge-reglages-defaut";
+import { lirePaliers, niveauDe, type Palier } from "./challenge-paliers";
 import { challengesEspaceActifs } from "./interrupteur-challenges-espace";
+import { challengesPaliersActifs } from "./interrupteur-challenges-paliers";
 
 import {
   annonceVisible,
+  clauseNonLue,
   empreinteChallenge,
   fenetreAnnonce,
   lireConditionDePrix,
@@ -217,7 +220,7 @@ type LigneLisible = {
  * Un règlement est lisible s'il est publié, ou archivé APRÈS son début : un archivé sans date
  * d'archivage, ou arrêté avant son début, n'a jamais été en vigueur et n'est jamais lisible.
  */
-function estLisible(c: LigneLisible): boolean {
+export function estLisible(c: LigneLisible): boolean {
   if (c.publieAt === null) return false;
   if (c.statut === "publie") return true;
   if (c.statut !== "archive" || c.archiveAt === null) return false;
@@ -476,10 +479,34 @@ export interface OptionsPublication {
 }
 
 /**
+ * Les niveaux que ce challenge promet : ses paliers, sinon son seuil et sa prime uniques. Un code de refus si
+ * ses paliers ne se lisent pas, ou s'il en a plusieurs alors qu'ils sont éteints (il paierait le premier).
+ */
+async function paliersAPublier(
+  tx: Prisma.TransactionClient,
+  c: {
+    id: string;
+    version: number | null;
+    niveau: string | null;
+    seuil: number;
+    primeHtCents: number;
+  },
+): Promise<readonly Palier[] | "paliers_eteints" | "paliers_non_lus"> {
+  const nb = await tx.challengePalier.count({
+    where: { challengeId: c.id, versionReglement: c.version ?? 1 },
+  });
+  const unique = [{ marche: 1, seuil: c.seuil, montantHtCents: c.primeHtCents }];
+  if (!challengesPaliersActifs()) return nb > 1 ? "paliers_eteints" : unique;
+  // D'avant les paliers : le constat lui posera un palier égal à sa règle.
+  if (nb === 0 && c.version === null && c.niveau === null) return unique;
+  return (await lirePaliers([c], tx)).get(c.id) ?? "paliers_non_lus";
+}
+
+/**
  * Publie un brouillon : fige la règle (empreinte de la règle complète), refuse une période déjà
  * terminée, exige une confirmation si elle a déjà commencé, refuse un chevauchement avec un
- * challenge publié ou archivé (après son début), tous produits : les primes de challenges sur une
- * même période ne se cumulent pas (règle validée). Transaction sérialisable : deux publications
+ * challenge publié ou archivé (après son début), tous produits : deux primes d'un même niveau ne se
+ * cumulent pas sur une même période (paliers éteints : tous niveaux confondus, comme avant). Transaction sérialisable : deux publications
  * simultanées ne passent pas toutes les deux.
  */
 export async function publierChallenge(
@@ -502,23 +529,41 @@ export async function publierChallenge(
       if (!cartes.ok) return refus("affiche");
       if (cartes.valeur && !options.confirmeAffiche) return refus("cases");
       // Prix : un règlement publié ne se modifie plus. Ce contrôle ne porte que sur un brouillon.
-      if (prixCiteSansEtreLu(c.reglement, [c.primeHtCents])) return refus("prix_non_lu");
+      const paliers = await paliersAPublier(tx, c);
+      if (typeof paliers === "string") return refus(paliers);
+      if (
+        prixCiteSansEtreLu(
+          c.reglement,
+          paliers.map((p) => p.montantHtCents),
+        )
+      )
+        return refus("prix_non_lu");
       const prix = lireConditionDePrix(c.reglement);
       if (prix.etat === "minimum" && prixMinimumJourneeCents() !== prix.cents)
         return refus("prix_minimum_non_regle");
+      const clause = clauseNonLue(c.reglement);
+      if (clause) return refus(clause === "rapport" ? "rapport_non_lu" : "auto_achat_non_lu");
       const moi = { debutLe: enJour(c.debutLe), finLe: enJour(c.finLe) };
       if (moi.finLe < options.aujourdhui) return refus("termine");
       if (moi.debutLe < options.aujourdhui && !options.confirmeDejaCommence)
         return refus("deja_commence");
       const memes = await tx.challengeApporteur.findMany({
         where: { statut: { in: ["publie", "archive"] }, publieAt: { not: null } },
-        select: { statut: true, publieAt: true, archiveAt: true, debutLe: true, finLe: true },
+        select: {
+          statut: true,
+          publieAt: true,
+          archiveAt: true,
+          debutLe: true,
+          finLe: true,
+          niveau: true,
+        },
       });
-      // Non-cumul : toute prime de challenge en vigueur sur la période compte, quel que soit le
+      const parNiveau = challengesPaliersActifs();
+      // Non-cumul, niveau par niveau : toute prime de challenge en vigueur sur la période compte, quel que soit le
       // produit ; un archivé arrêté avant son début n'a jamais été en vigueur (ignoré).
       if (
         memes
-          .filter(estLisible)
+          .filter((m) => estLisible(m) && (!parNiveau || niveauDe(m) === niveauDe(c)))
           .some((m) =>
             periodesSeChevauchent(moi, { debutLe: enJour(m.debutLe), finLe: enJour(m.finLe) }),
           )
@@ -538,18 +583,21 @@ export async function publierChallenge(
                 annonceDecideeAt: maintenant,
               }
             : {}),
-          reglementSha256: empreinteChallenge({
-            titre: c.titre,
-            debutLe: moi.debutLe,
-            finLe: moi.finLe,
-            paiementJusquAu: c.paiementJusquAu ? enJour(c.paiementJusquAu) : null,
-            produit: c.produit as ProduitChallenge,
-            critere: c.critere as CritereChallenge,
-            seuil: c.seuil,
-            primeHtCents: c.primeHtCents,
-            reglement: c.reglement,
-            affiche: cartes.valeur,
-          }),
+          reglementSha256: empreinteChallenge(
+            {
+              titre: c.titre,
+              debutLe: moi.debutLe,
+              finLe: moi.finLe,
+              paiementJusquAu: c.paiementJusquAu ? enJour(c.paiementJusquAu) : null,
+              produit: c.produit as ProduitChallenge,
+              critere: c.critere as CritereChallenge,
+              seuil: c.seuil,
+              primeHtCents: c.primeHtCents,
+              reglement: c.reglement,
+              affiche: cartes.valeur,
+            },
+            paliers,
+          ),
         },
       });
       return r.count === 1 ? ({ ok: true } as const) : refus("modifie");

@@ -94,8 +94,8 @@ describe("Interrupteurs du réseau (console)", () => {
       "equipe.suivi_demande_page",
       "equipe.affectation_auto_page",
     ]) {
-      const ligne = html.split(`data-cle="${cle}"`)[1]?.split("<li")[0] ?? "";
-      expect(ligne).toContain(MENTION_NON_BRANCHE);
+      // Clés jamais lues, retirées de la liste : plus aucune ligne à l'écran.
+      expect(html).not.toContain(cle);
     }
     expect([...VARIABLES_NON_BRANCHEES].sort()).toEqual(
       [

@@ -8,11 +8,14 @@
  * rapport, commande de l'apporteur lui-même) : les reformuler change ce qui est contrôlé.
  */
 import {
+  attenteApresRapport,
   eurosVersCentimes,
   jourEnLettres,
   jourValide,
+  lireConditionDePrix,
   montantEnLettres,
   periodeEnLettres,
+  reglementExclutLAutoAchat,
 } from "./challenge-regles";
 import { formulesInterdites } from "./challenge-textes-interdits";
 
@@ -25,6 +28,8 @@ export const TYPES_RECOMPENSE = [
   "autre",
 ] as const;
 export type TypeRecompense = (typeof TYPES_RECOMPENSE)[number];
+/** Seule récompense que le calcul et le contrat savent payer aujourd'hui (les autres : lot 5-G1). */
+export const TYPES_CREABLES: readonly TypeRecompense[] = ["argent"];
 
 export const LIBELLES_RECOMPENSE: Record<TypeRecompense, string> = {
   argent: "Prime en argent",
@@ -45,85 +50,164 @@ export interface Marche {
 export interface DefinitionReglement {
   debutLe: string;
   finLe: string;
-  paiementJusquAu: string | null;
+  paiementJusquAu: string;
   marches: readonly Marche[];
   prixNetMinimumCents: number | null;
   carenceJours: number | null;
-  plafondAnnuelCents: number | null;
   /** Vrai quand le règlement doit être accepté avant le versement (lot à venir). */
   acceptationExigee?: boolean;
 }
 
-const journees = (n: number): string => (n === 1 ? "1 Journée IA" : `${n} Journées IA`);
+const journees = (n: number): string => (n === 1 ? "1 Journée" : `${n} Journées`);
+const euros = (cents: number): string => `${montantEnLettres(cents)} HT`;
 
-export function phraseDeMarche(m: Marche): string {
-  const recompense =
-    m.typeRecompense === "argent"
-      ? ""
-      : ` Elle peut prendre la forme suivante : ${m.libelleRecompense ?? LIBELLES_RECOMPENSE[m.typeRecompense]}.`;
-  return `À partir de ${journees(m.seuil)} : ${montantEnLettres(m.montantHtCents)} HT en tout.${recompense}`;
+/** Jours entre la date limite de paiement du client et le versement (contrat, article 4.8.5). */
+export const JOURS_AVANT_VERSEMENT = 35;
+/** Jours pour payer une facture reçue de l'apporteur (contrat). */
+const JOURS_POUR_PAYER = 30;
+/** Au-delà de deux mois, le contrat demande une date de versement par niveau. */
+const JOURS_PERIODE_LONGUE = 62;
+
+const NOMBRE_DE_NIVEAUX = ["", "un", "deux", "trois", "quatre", "cinq", "six"];
+
+export function phraseDeMarche(m: Pick<Marche, "seuil" | "montantHtCents">): string {
+  return `À partir de ${journees(m.seuil)} : ${euros(m.montantHtCents)} en tout.`;
 }
 
+const plusJours = (jour: string, n: number): string => {
+  const d = new Date(`${jour}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+};
+
+/**
+ * Le règlement, clause par clause sur le modèle validé des challenges 2027. Changer une phrase ici
+ * change ce qui est promis : le contrat (articles 4.8.1 à 4.8.6) et le calcul doivent suivre.
+ */
 export function genererReglement(d: DefinitionReglement): string {
-  const periode = periodeEnLettres(d.debutLe, d.finLe);
-  const paiement = d.paiementJusquAu
-    ? ` et payées en entier au plus tard le ${jourEnLettres(d.paiementJusquAu, true)}`
-    : " et payées en entier";
-  // Le cumul est dit comme dans les règlements : entre challenges, chacun à ses conditions.
-  const cumul =
-    "Cette prime s'ajoute à vos commissions et aux primes des autres challenges publiés, si vous en remplissez les conditions.";
+  const fin = jourEnLettres(d.finLe, true);
+  const [premiere, ...suite] = d.marches as [Marche, ...Marche[]];
+  const derniere = d.marches.at(-1)!;
+  const carence = d.carenceJours ?? 0;
+  const longue =
+    (Date.parse(`${d.finLe}T00:00:00Z`) - Date.parse(`${d.debutLe}T00:00:00Z`)) / 86_400_000 >=
+    JOURS_PERIODE_LONGUE;
+  const prix = d.prixNetMinimumCents;
+  // L'exemple montre un nombre de Journées entre deux niveaux quand il y en a un.
+  const [avant, apres] = d.marches.slice(-2);
+  const exemple =
+    avant && apres ? (avant.seuil + 1 < apres.seuil ? avant.seuil + 1 : avant.seuil) : null;
+  const paye = exemple === null ? null : d.marches.filter((m) => m.seuil <= exemple).at(-1)!;
+
   const blocs: string[] = [
-    d.acceptationExigee
-      ? `Participation libre et gratuite, sans objectif et sans comparaison entre apporteurs. Vous acceptez ce règlement avant le versement d'une prime. ${cumul} Ne pas l'obtenir ne change rien à votre contrat ni à vos commissions.`
-      : `Participation libre et gratuite, sans inscription, sans objectif et sans comparaison entre apporteurs. ${cumul} Ne pas l'obtenir ne change rien à votre contrat ni à vos commissions.`,
-    "Qui participe : tous les apporteurs sous contrat. Votre contrat est en cours le jour où le client signe la commande de chaque Journée comptée.",
-    `Ce qui compte : les Journées IA que vous avez apportées vous-même, facturées au client ${periode}${paiement}. La date qui compte est celle de la facture. Une Journée trouvée par Axion-IA.com ne compte pas. Une Journée commandée par vous ou par votre propre entreprise non plus. Une même Journée peut compter dans plusieurs challenges, mais une seule fois dans chacun.`,
+    suite.length
+      ? `Une prime à ${NOMBRE_DE_NIVEAUX[d.marches.length] ?? d.marches.length} niveaux, de ${euros(premiere.montantHtCents).replace(/ HT$/, "")} à ${euros(derniere.montantHtCents)} en tout, aux conditions ci-dessous.`
+      : `Une prime de ${euros(premiere.montantHtCents)} en tout, aux conditions ci-dessous.`,
+    `Participation libre et gratuite, ${d.acceptationExigee ? "" : "sans inscription, "}sans objectif et sans classement. ${d.acceptationExigee ? "Vous acceptez ce règlement dans votre espace avant le versement d’une prime. " : ""}Cette prime s’ajoute à vos commissions et aux primes des autres challenges publiés, si vous en remplissez les conditions. Ne pas l’obtenir ne change rien à votre contrat ni à vos commissions.`,
+    `Qui participe : tous les apporteurs sous contrat. Votre contrat doit être en cours le jour où le client signe la commande de chaque Journée comptée. S’il prend fin ensuite, vous gardez la prime si les autres conditions sont remplies. Si vous avez refusé, avant la publication de ce règlement, l’avenant à votre contrat qui prévoit ces primes, ce challenge s’ouvre à vous dès que vous l’acceptez, au plus tard le ${fin}. Demandez-le-nous : nous vous le proposons de nouveau. Toutes vos Journées de la période comptent alors.`,
+    `Ce qui compte : les Journées IA que vous avez apportées vous-même, facturées au client ${periodeEnLettres(d.debutLe, d.finLe)} et payées en entier au plus tard le ${jourEnLettres(d.paiementJusquAu, true)}. La date qui compte ${longue ? "pour la période " : ""}est celle de la facture ; s’il y en a plusieurs pour une même commande, celle de la première. Une Journée trouvée par Axion-IA.com ne compte pas pour la prime. Une Journée commandée par vous ou par votre propre entreprise non plus. Une même Journée peut compter dans plusieurs challenges, mais une seule fois dans chacun.`,
   ];
-  if (d.prixNetMinimumCents !== null)
+  if (prix !== null)
     blocs.push(
-      `Prix : une Journée compte seulement si son prix net facturé, remises déduites, est d'au moins ${montantEnLettres(d.prixNetMinimumCents)} HT. Pour une commande de plusieurs Journées, le prix net de la commande est divisé par le nombre de Journées.`,
+      `Prix : une Journée compte seulement si son prix net facturé, remises déduites, est d’au moins ${euros(prix)}. Pour une commande de plusieurs Journées, le prix net de la commande est divisé par le nombre de Journées. Si la commande contient aussi une autre prestation, seule la part des Journées est prise en compte.`,
     );
   blocs.push(
     [
-      "Les niveaux :",
+      "Combien : le montant dépend du nombre de Journées qui comptent.",
       ...d.marches.map((m) => `- ${phraseDeMarche(m)}`),
-      "Le montant d'un niveau est un TOTAL, pas une somme : seul le niveau le plus haut que vous atteignez est payé, une seule fois. Les montants des niveaux ne s'additionnent pas.",
+      `Chaque montant est un total. Les niveaux (les « paliers » de votre contrat) ne s’additionnent jamais : vous recevez le montant du plus haut niveau atteint, une seule fois par apporteur.${exemple !== null && paye ? ` Exemple : avec ${journees(exemple)}, vous recevez ${euros(paye.montantHtCents)} en tout.` : ""} Il n’y a pas de niveau au-dessus de ${journees(derniere.seuil)}.`,
     ].join("\n"),
-    "Remboursement avant le versement : une Journée remboursée en entier ne compte plus. Après un remboursement partiel, le prix net restant de la commande est divisé par le nombre de Journées.",
   );
-  if (d.carenceJours !== null && d.carenceJours > 0)
+  const deuxieme = suite[0];
+  if (deuxieme)
     blocs.push(
-      `Vérification : la prime n'est pas automatique. Une personne d'Axion-IA.com vérifie chaque condition et attend ${d.carenceJours} jours après la remise du rapport de chaque Journée comptée.`,
-    );
-  else
-    blocs.push(
-      "Vérification : la prime n'est pas automatique. Une personne d'Axion-IA.com vérifie chaque condition avant le versement.",
+      `Versement en plusieurs fois : si vous atteignez un niveau plus élevé après un premier versement, nous versons seulement la différence. Exemple : vous avez reçu ${euros(premiere.montantHtCents)} pour ${journees(premiere.seuil)}. ${deuxieme.seuil - premiere.seuil === 1 ? "Une autre Journée est payée à temps" : "D’autres Journées sont payées à temps"} et vous arrivez à ${deuxieme.seuil}. Nous complétons, pour arriver à ${euros(deuxieme.montantHtCents)} en tout.`,
     );
   blocs.push(
-    "Versement : rien n'est versé avant que le client ait payé. Il suit les mêmes conditions que vos commissions : entreprise active au registre public, régime de TVA déclaré, compte bancaire à votre nom et pièces prévues par votre contrat. S'il en manque une, le versement attend ; la prime n'est pas perdue.",
+    `Remboursement avant un versement : une Journée remboursée en entier ne compte plus. ${prix !== null ? `Après un remboursement partiel, le prix net restant de la commande est divisé par le nombre de Journées. S’il reste au moins ${euros(prix)} par Journée, toutes les Journées de la commande comptent ; en dessous, aucune ne compte. ` : ""}Nous recomptons alors vos Journées : la prime est celle du niveau encore atteint. ${premiere.seuil === 1 ? "Si aucune Journée ne compte, il n’y a pas de prime." : `En dessous de ${journees(premiere.seuil)}, il n’y a pas de prime.`}`,
+    `Vérification : la prime n’est pas automatique. Une personne d’Axion-IA.com vérifie chaque condition avant chaque versement${carence > 0 ? `, et attend ${carence} jours après la remise du rapport de chaque Journée nécessaire au niveau versé` : ""}. Si un client conteste par écrit une Journée ou sa facture, cette Journée attend la fin de la contestation. Le niveau que vous atteignez sans elle est versé normalement.`,
   );
-  if (d.plafondAnnuelCents !== null)
-    blocs.push(
-      `Repère annuel : au-delà de ${montantEnLettres(d.plafondAnnuelCents)} HT de primes dans l'année, une personne d'Axion-IA.com examine le dossier. Une prime gagnée n'est jamais réduite.`,
-    );
+  const siRapport = (reste: string) =>
+    carence > 0
+      ? `, ou ${carence + JOURS_AVANT_VERSEMENT} jours après la remise du dernier rapport nécessaire pour l’atteindre si cette date est plus tardive${reste}`
+      : reste;
   blocs.push(
-    "Prime versée : elle vous reste acquise, sauf fraude, erreur de calcul ou somme versée deux fois.",
-    "Évolution : une règle déjà publiée n'est jamais durcie en cours de challenge, sauf si la loi l'impose.",
+    longue
+      ? `Quand : rien n’est versé avant que le client ait payé. Chaque niveau a sa propre date : il est versé au plus tard ${JOURS_AVANT_VERSEMENT} jours après le paiement en entier de la Journée qui le fait atteindre${siRapport(". Le jour du paiement et celui de la remise ne comptent pas")}. Les Journées se comptent dans l’ordre où elles sont payées en entier. Pour un niveau atteint avant la publication de ce règlement, les ${JOURS_AVANT_VERSEMENT} jours partent du jour de la publication. Il peut être versé plus tôt. Les autres Journées ne retardent pas ce versement.`
+      : `Quand : rien n’est versé avant que le client ait payé. Chaque niveau atteint est versé au plus tard le ${jourEnLettres(plusJours(d.paiementJusquAu, JOURS_AVANT_VERSEMENT), true)}${siRapport("")}. Il peut être versé plus tôt. Les autres Journées ne retardent pas ce versement.`,
+    `Facture : si votre contrat prévoit ces primes (dès sa signature, ou par un avenant que vous avez accepté), nous établissons la facture pour vous. Sinon, si vous participez à ce challenge (voir « Qui participe »), la prime vous reste due. Nous vous envoyons alors le détail du calcul au plus tard dix jours ouvrés avant la date de versement, et vous nous envoyez votre facture. Nous la payons dans les ${JOURS_POUR_PAYER} jours qui suivent sa réception, et au plus tard à la date de versement si nous la recevons au moins cinq jours ouvrés avant. Si l’avenant prend effet après la date de versement et que vous ne nous avez pas envoyé de facture, nous versons la prime dans les cinq jours ouvrés qui suivent. Ces règles valent pour chaque versement.`,
+    `Informations pour le versement : comme pour vos commissions, il faut une entreprise active au registre public, un régime de TVA déclaré, un compte bancaire à votre nom et les autres pièces prévues par votre contrat. S’il en manque une, le versement attend ; la prime n’est pas perdue. Si votre contrat a pris fin parce que votre entreprise a fermé, la prime est versée comme le prévoit votre contrat pour les commissions, même sans entreprise active. Le versement a lieu dans les ${JOURS_POUR_PAYER} jours qui suivent la réception de ce qui manquait ou la fin d’une contestation, ou à la date de versement ci-dessus si elle est plus tardive.`,
+    "Somme versée : elle vous reste acquise, même si une Journée est remboursée ensuite, sauf fraude, erreur de calcul ou somme versée deux fois.",
+    "Évolution : une règle déjà publiée n’est jamais durcie en cours de challenge, sauf si la loi l’impose.",
   );
   return blocs.join("\n\n");
 }
 
-/** Les montants et seuils des marches qui ne se retrouvent pas dans le règlement. */
-export function marchesAbsentesDuReglement(
+const aPlat = (t: string): string => t.replace(/[\u00a0\u202f]/g, " ").replace(/\s+/g, " ");
+
+/** Les niveaux écrits dans un règlement (« À partir de N Journées : X € HT »), dans l'ordre du texte. */
+export function niveauxDuReglement(reglement: string): Pick<Marche, "seuil" | "montantHtCents">[] {
+  const re =
+    /à partir de (\d{1,3}) journées?(?: ia)? : (\d{1,3}(?: \d{3})+|\d+)(?:,(\d{1,2}))? ?€ ht/g;
+  return [...aPlat(reglement).toLowerCase().matchAll(re)].map((m) => ({
+    seuil: Number(m[1]),
+    montantHtCents:
+      Number(m[2]!.replace(/ /g, "")) * 100 + Number((m[3] ?? "").padEnd(2, "0") || 0),
+  }));
+}
+
+/** Ce que le règlement promet et ce qui est saisi doivent être la même chose, dans les deux sens. */
+export function ecartsAvecLaSaisie(
   reglement: string,
-  marches: readonly Marche[],
-): Marche[] {
-  const aPlat = (t: string): string => t.replace(/[\u00a0\u202f]/g, " ").replace(/\s+/g, " ");
+  s: {
+    marches: readonly Marche[];
+    debutLe: string;
+    finLe: string;
+    paiementJusquAu: string;
+    prixNetMinimumCents: number | null;
+    carenceJours: number | null;
+  },
+): string[] {
+  const erreurs: string[] = [];
+  const cle = (m: Pick<Marche, "seuil" | "montantHtCents">) => `${m.seuil}:${m.montantHtCents}`;
+  const ecrits = niveauxDuReglement(reglement);
+  const lus = new Set(ecrits.map(cle));
+  const saisis = new Set(s.marches.map(cle));
+  for (const m of s.marches)
+    if (!lus.has(cle(m)))
+      erreurs.push(`Le règlement ne porte pas le niveau « ${phraseDeMarche(m)} ».`);
+  for (const m of ecrits)
+    if (!saisis.has(cle(m)))
+      erreurs.push(`Le règlement promet un niveau qui n'est pas saisi : « ${phraseDeMarche(m)} ».`);
   const texte = aPlat(reglement);
-  return marches.filter(
-    (m) =>
-      !texte.includes(`${journees(m.seuil)} : ${aPlat(montantEnLettres(m.montantHtCents))} HT`),
-  );
+  const periode = periodeEnLettres(s.debutLe, s.finLe);
+  // « entre le 1er janvier et le 31 décembre 2031 » : l'année peut n'être écrite qu'une fois.
+  const courte =
+    s.debutLe.slice(0, 4) === s.finLe.slice(0, 4)
+      ? `entre le ${jourEnLettres(s.debutLe, false)} et le ${jourEnLettres(s.finLe, true)}`
+      : periode;
+  if (!texte.includes(periode) && !texte.includes(courte))
+    erreurs.push(`Le règlement ne porte pas la période saisie (« ${periode} »).`);
+  const limite = `au plus tard le ${jourEnLettres(s.paiementJusquAu, true)}`;
+  if (!texte.includes(`payées en entier ${limite}`))
+    erreurs.push(`Le règlement ne porte pas la date limite de paiement saisie (« ${limite} »).`);
+  const prix = lireConditionDePrix(reglement);
+  const lu = prix.etat === "minimum" ? prix.cents : null;
+  if (prix.etat === "douteuse" || lu !== s.prixNetMinimumCents)
+    erreurs.push(
+      s.prixNetMinimumCents === null
+        ? "Le règlement parle d'un prix minimum, mais aucun n'est réglé."
+        : `Le règlement ne porte pas le prix minimum réglé (${euros(s.prixNetMinimumCents)}).`,
+    );
+  if ((attenteApresRapport(reglement) ?? 0) !== (s.carenceJours ?? 0))
+    erreurs.push(
+      "Le règlement ne porte pas le délai réglé après la remise du rapport (« Réglages »).",
+    );
+  if (!reglementExclutLAutoAchat(reglement))
+    erreurs.push(
+      "Le règlement ne dit pas qu'une Journée commandée par l'apporteur ou par sa propre entreprise ne compte pas.",
+    );
+  return erreurs;
 }
 
 /** Niveaux que la console sait créer. Les autres mécaniques arrivent avec leurs lots. */
@@ -173,7 +257,7 @@ export interface ChallengePaliersSaisi {
   niveau: NiveauCreable;
   debutLe: string;
   finLe: string;
-  paiementJusquAu: string | null;
+  paiementJusquAu: string;
   theme: string | null;
   saison: string | null;
   couleurFamille: string | null;
@@ -201,7 +285,8 @@ export function validerDefinition(
   if (!titre) erreurs.push("Le titre est obligatoire.");
   else if (titre.length > 120) erreurs.push("Le titre fait 120 caractères au plus.");
   const niveau = t("niveau");
-  if (!Object.hasOwn(NIVEAUX_CREABLES, niveau)) erreurs.push("Choisissez un niveau de la liste.");
+  if (!Object.hasOwn(NIVEAUX_CREABLES, niveau))
+    erreurs.push("Choisissez un type de challenge de la liste.");
 
   const debutLe = t("debutLe");
   const finLe = t("finLe");
@@ -210,10 +295,15 @@ export function validerDefinition(
   if (!jourValide(finLe)) erreurs.push("Le dernier jour n'est pas une date valide.");
   if (jourValide(debutLe) && jourValide(finLe) && finLe < debutLe)
     erreurs.push("Le dernier jour ne peut pas précéder le premier.");
-  if (paiement !== "") {
-    if (!jourValide(paiement)) erreurs.push("La date limite de paiement n'est pas valide.");
-    else if (jourValide(finLe) && paiement < finLe)
-      erreurs.push("La date limite de paiement ne peut pas précéder le dernier jour.");
+  if (!jourValide(paiement)) erreurs.push("La date limite de paiement du client est obligatoire.");
+  else if (jourValide(finLe) && paiement < finLe)
+    erreurs.push("La date limite de paiement ne peut pas précéder le dernier jour.");
+  if (niveau === "mensuel" && debutLe.slice(0, 7) !== finLe.slice(0, 7))
+    erreurs.push("Un challenge mensuel commence et finit dans le même mois.");
+  for (const cle of ["theme", "saison", "accrocheEmail"] as const) {
+    const trouvees = formulesInterdites(t(cle));
+    if (trouvees.length)
+      erreurs.push(`La présentation contient une formule interdite : ${trouvees.join(", ")}.`);
   }
   for (const [cle, max] of Object.entries(LONGUEURS) as [keyof typeof LONGUEURS, number][])
     if (t(cle).length > max) erreurs.push(`Un champ dépasse ${max} caractères.`);
@@ -230,8 +320,8 @@ export function validerDefinition(
       if (seuil < 1) erreurs.push(`Niveau ${n} : le nombre de Journées va de 1 à 999.`);
       if (montant === null)
         erreurs.push(`Niveau ${n} : le montant est un nombre d'euros, au-dessus de 0.`);
-      if (!(TYPES_RECOMPENSE as readonly string[]).includes(b.type))
-        erreurs.push(`Niveau ${n} : choisissez un type de récompense.`);
+      if (!(TYPES_CREABLES as readonly string[]).includes(b.type))
+        erreurs.push(`Niveau ${n} : seule une prime en argent peut être créée pour l'instant.`);
       if (libelle.length > 200)
         erreurs.push(`Niveau ${n} : la description dépasse 200 caractères.`);
       const precedente = marches[marches.length - 1];
@@ -255,7 +345,7 @@ export function validerDefinition(
       niveau: niveau as NiveauCreable,
       debutLe,
       finLe,
-      paiementJusquAu: paiement || null,
+      paiementJusquAu: paiement,
       theme: t("theme") || null,
       saison: t("saison") || null,
       couleurFamille: t("couleurFamille") || null,
@@ -265,11 +355,11 @@ export function validerDefinition(
   };
 }
 
-/** Le titre et le règlement, comme pour un challenge à un seuil, plus les niveaux écrits dedans. */
+/** Le titre et le règlement, comme pour un challenge à un seuil, plus l'accord avec la saisie. */
 export function validerReglementPaliers(
   titre: string,
   reglement: string,
-  marches: readonly Marche[],
+  saisie: Parameters<typeof ecartsAvecLaSaisie>[1],
 ): string[] {
   const erreurs: string[] = [];
   if (!reglement) return ["Le règlement est obligatoire."];
@@ -284,9 +374,6 @@ export function validerReglementPaliers(
         `Le ${nom} contient une formule de pression ou interdite : ${trouvees.join(", ")}. Un challenge est une invitation libre.`,
       );
   }
-  for (const m of marchesAbsentesDuReglement(reglement, marches))
-    erreurs.push(
-      `Le règlement ne porte pas le niveau « ${phraseDeMarche(m)} » : générez-le à nouveau ou corrigez-le.`,
-    );
+  erreurs.push(...ecartsAvecLaSaisie(reglement, saisie));
   return erreurs;
 }
