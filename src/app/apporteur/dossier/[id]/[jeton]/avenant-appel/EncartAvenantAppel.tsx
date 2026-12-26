@@ -33,12 +33,22 @@ export async function lireEtatEncartAvenantAppel(
   }
 }
 
-export function EncartAvenantAppel({ etat, base }: { etat: EtatEncartAvenantAppel; base: string }) {
+export function EncartAvenantAppel({
+  etat,
+  base,
+  corps18 = false,
+}: {
+  etat: EtatEncartAvenantAppel;
+  base: string;
+  /** Nouvel espace : texte en 18 px au minimum. L'espace actuel ne la passe pas. */
+  corps18?: boolean;
+}) {
   if (etat === null) return null;
+  const corps = corps18 ? "text-[18px]" : "text-[16px]";
   const href = `${base}/avenant-appel`;
   if (etat === "accepte") {
     return (
-      <p className="mt-4 text-[16px]" data-encart-avenant-appel="accepte">
+      <p className={`mt-4 ${corps}`} data-encart-avenant-appel="accepte">
         <a
           href={href}
           className="text-terracotta-deep inline-flex min-h-[44px] items-center underline underline-offset-4"
@@ -57,12 +67,12 @@ export function EncartAvenantAppel({ etat, base }: { etat: EtatEncartAvenantAppe
       <h2 id="encart-avenant-appel" className="text-[19px] font-bold break-words">
         {TEXTES_ENCART_AVENANT_APPEL.titre}
       </h2>
-      <p className="text-fg-soft mt-1 text-[16px] leading-relaxed">
+      <p className={`text-fg-soft mt-1 leading-relaxed ${corps}`}>
         {TEXTES_ENCART_AVENANT_APPEL.ligne}
       </p>
       <a
         href={href}
-        className="bg-terracotta text-paper focus-visible:outline-terracotta mt-3 inline-flex min-h-[48px] items-center rounded-full px-6 text-[16px] font-bold focus-visible:outline-2 focus-visible:outline-offset-2"
+        className={`bg-terracotta text-paper focus-visible:outline-terracotta mt-3 inline-flex min-h-[48px] items-center rounded-full px-6 font-bold focus-visible:outline-2 focus-visible:outline-offset-2 ${corps}`}
       >
         {TEXTES_ENCART_AVENANT_APPEL.bouton}
       </a>

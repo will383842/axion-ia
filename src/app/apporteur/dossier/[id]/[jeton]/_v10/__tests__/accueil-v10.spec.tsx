@@ -466,7 +466,7 @@ describe("Accueil V10 : le contenu", () => {
     const html = principal(await rendre());
     expect(texte(html)).toContain("Télécharger ma carte");
     expect(html).toContain(`href="${BASE}/supports/carte/pdf?format=complet&amp;dl=1"`);
-    expect(html).toContain(`href="${BASE}/supports#imprimer"`);
+    expect(html).toContain(`href="${BASE}/supports#bien-imprimer"`);
     expect(texte(html)).toContain("Commander mes cartes et fiches");
     process.env.APPORTEUR_CARTE_VISITE_ENABLED = "false";
     expect(texte(principal(await rendre()))).not.toContain("Télécharger ma carte");
@@ -916,6 +916,38 @@ describe("Accueil V10 : demandes et informations reliées (lot 2-B)", () => {
     expect(texte(html)).toContain("Demandes reçues");
     expect(new Set(h.lecturesDe)).toEqual(new Set([ID]));
   });
+
+  it("deux demandes d'appel : le lien vise celle qui finit la première", async () => {
+    const URGENTE = "22222222-2222-4333-8444-555555555555";
+    h.appel = { attendUnGeste: true, rubrique: true };
+    // La liste arrive de la plus récente à la plus ancienne : la plus récente finit ici le plus tard.
+    h.demandesAppel = [
+      {
+        ...carteActive,
+        appel: { ...carteActive.appel, fin: new Date(Date.now() + 8 * 3_600_000) },
+      },
+      { ...carteActive, id: URGENTE },
+    ];
+    expect(lignesAFaire(await rendre())[0]).toBe(
+      `Une demande d'appel vous attend @ ${BASE}/demandes#demande-${URGENTE}`,
+    );
+  });
+
+  it.each(["attend", "accepte"] as const)(
+    "encart de l'avenant (%s) : 18 px au minimum ; l'espace actuel ne change pas",
+    async (etat) => {
+      h.avenantAppel = etat;
+      const encart = (html: string) =>
+        /<(section|p)[^>]*data-encart-avenant-appel[\s\S]*?<\/\1>/.exec(html)?.[0] ?? "";
+      const nouveau = encart(await rendre());
+      expect(nouveau).toContain("text-[18px]");
+      expect(nouveau).not.toContain("text-[16px]");
+      delete process.env.APPORTEUR_ESPACE_V10_ENABLED;
+      const ancien = encart(await rendre());
+      expect(ancien).toContain("text-[16px]");
+      expect(ancien).not.toContain("text-[18px]");
+    },
+  );
 
   it("demande introuvable à la relecture : le lien mène à la page, sans ancre", async () => {
     h.appel = { attendUnGeste: true, rubrique: true };

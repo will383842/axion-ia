@@ -304,7 +304,7 @@ export function VueDemandesV10({
     >
       <div className="mt-4 space-y-6">
         <OngletsEntreprises contexte={contexte} actif="demandes" avecDemandes />
-        <EncartAvenantAppel etat={encartAppel} base={contexte.base} />
+        <EncartAvenantAppel etat={encartAppel} base={contexte.base} corps18 />
         {demandes === null ? null : <EntetesDemandes demandes={demandes} maintenant={maintenant} />}
         {demandes?.some((d) => d.garde) ? (
           <ListeAFaire demandes={demandes} maintenant={maintenant} />

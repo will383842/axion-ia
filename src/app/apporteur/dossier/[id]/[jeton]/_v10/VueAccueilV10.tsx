@@ -99,9 +99,13 @@ async function demandesDAppel(apporteurId: string, maintenant: Date) {
   const lu = await lireAccueilAppel(apporteurId, maintenant);
   if (!lu.attendUnGeste) return { ...lu, ancre: "" };
   try {
-    const d = (await lireDemandesPourEspace(apporteurId, maintenant)).find(
-      (x) => x.appel && vueCarteAppel(x.appel, maintenant, true).actif,
-    );
+    // La plus urgente d'abord : la liste arrive de la plus récente à la plus ancienne.
+    const [d] = (await lireDemandesPourEspace(apporteurId, maintenant))
+      .filter((x) => x.appel && vueCarteAppel(x.appel, maintenant, true).actif)
+      // Sans heure limite (`null`) : en dernier.
+      .sort(
+        (a, b) => (a.appel!.fin?.getTime() ?? Infinity) - (b.appel!.fin?.getTime() ?? Infinity),
+      );
     return { ...lu, ancre: d ? `#demande-${d.id}` : "" };
   } catch {
     return { ...lu, ancre: "" };
@@ -344,7 +348,7 @@ export async function VueAccueilV10({
       titre={premierJour ? T.bienvenue(dossier.prenom) : TEXTES_ESPACE.bonjour(dossier.prenom)}
     >
       <div data-accueil-v10="">
-        <EncartAvenantAppel etat={encartAvenantAppel} base={base} />
+        <EncartAvenantAppel etat={encartAvenantAppel} base={base} corps18 />
         {vueEmail && !enConsole ? (
           <MonAdresseEmail
             id={dossier.id}
@@ -480,7 +484,7 @@ export async function VueAccueilV10({
         {premierJour ? null : <Raccourcis raccourcis={raccourcis} />}
         {aCommander ? (
           <p className="mt-3">
-            <a href={lienOnglet(contexte, "/supports#imprimer")} className={LIEN_LIGNE}>
+            <a href={lienOnglet(contexte, "/supports#bien-imprimer")} className={LIEN_LIGNE}>
               {ACCUEIL.commander} →
             </a>
           </p>
