@@ -32,7 +32,13 @@ import { lireEntrepriseParSiren, lireRegistre } from "./annuaire";
 import { jourParis } from "./autofacture-donnees";
 import { annulerCommission } from "./ajustement";
 import { prevenirAjustement, prevenirRetenue } from "./avoir-client";
-import { constaterChallengesAvecEtat, leverGelPrime, recompterPrime } from "./challenge-constat";
+import { verifierAmelioration, type DemandeAmelioration } from "./challenge-avenant";
+import {
+  constaterChallengesAvecEtat,
+  journeesTenuesAilleurs,
+  leverGelPrime,
+  recompterPrime,
+} from "./challenge-constat";
 import {
   controlerComptage,
   controlerRapports,
@@ -44,6 +50,9 @@ import {
   jourParisDe,
   estPrimeRetablie,
   fenetreDeLaPrime,
+  empreinteChallenge,
+  type CritereChallenge,
+  type ProduitChallenge,
   MARQUE_PRIME_RETABLIE,
   PREFIXE_MOTIF_NIVEAU_A_VERIFIER,
   PREFIXE_MOTIF_REPRISE_ABANDONNEE,
@@ -52,6 +61,7 @@ import {
 } from "./challenge-regles";
 import { PrixMinimumNonRegle } from "./challenge-reglages-defaut";
 import { sousVerrouPrime } from "./challenge-verrou";
+import { idsDossiersEssai } from "./dossiers-essai-lecture";
 import { retenir } from "./manquement";
 import { enregistrerReprise, PREFIXE_PALIER_REPRISE } from "./resiliation";
 import { demanderVigilance, statutApresVigilance } from "./commissions";
@@ -64,7 +74,9 @@ import {
   jourAtteint,
   journeesPretes,
   lirePaliers,
+  palierDu,
   paliersCouverts,
+  rattraperPaliers,
   type Palier,
 } from "./challenge-paliers";
 import {
@@ -118,6 +130,8 @@ export type CodeErreurPrime =
   | "prime_acquise"
   | "pas_versee"
   | "rien_a_ramener"
+  | "pieces"
+  | "amelioration"
   | "technique";
 
 export type ResultatPrime = { ok: true } | { ok: false; code: CodeErreurPrime; message: string };
@@ -165,6 +179,10 @@ const MESSAGES: Record<CodeErreurPrime, string> = {
     "Le virement de cette prime est fait : elle est acquise. Dans l'outil, seule une fraude la fait reprendre. Erreur de calcul ou double versement : à traiter avec la direction.",
   pas_versee: "La reprise pour fraude ne concerne qu'une prime dont le virement est fait.",
   rien_a_ramener: "Aucune ligne de cette prime n'attend d'être ramenée au niveau atteint.",
+  pieces:
+    "Chaque numéro de facture doit être celui d'une vente de cette personne, payée en entier, qui compte et qu'aucune autre prime du même niveau ne tient.",
+  amelioration:
+    "Seule une amélioration est permise : rien ne baisse, rien ne se retire, et une marche déjà versée ne change pas (ajoutez une marche de plus).",
   technique: "Validation impossible. Réessayez.",
 };
 
@@ -242,6 +260,30 @@ async function tracer(
       tags: { action: "apporteurs-prime-audit" },
     });
   }
+}
+
+/** Les pièces d'une prime créée à la main : les numéros de facture écrits sur elle. */
+function piecesDe(prime: { creeePar?: string | null; preuves: unknown }): readonly string[] | null {
+  if (!prime.creeePar) return null;
+  return (Array.isArray(prime.preuves) ? prime.preuves : []).map((p) =>
+    String((p as { numero?: unknown }).numero),
+  );
+}
+
+/** Ce que le recompte doit savoir de la prime : sa fenêtre enregistrée, ou ses pièces. */
+function propreALaPrime(
+  prime: Parameters<typeof fenetreDeLaPrime>[0] & Parameters<typeof piecesDe>[0],
+) {
+  const pieces = piecesDe(prime);
+  return { fenetreEnregistree: fenetreDeLaPrime(prime), ...(pieces ? { pieces } : {}) };
+}
+
+/** Empreinte des Journées tenues par les autres primes : elle doit être la même à l'écriture. */
+const enTexte = (m: ReadonlyMap<string, number>) => JSON.stringify([...m].sort());
+
+/** Verrou des ventes d'UN apporteur : deux primes différentes ne les prennent jamais ensemble. */
+async function verrouDesVentes(tx: Prisma.TransactionClient, apporteurId: string): Promise<void> {
+  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`ventes-challenge:${apporteurId}`}))`;
 }
 
 /** La facture qui porte la commission (la dernière d'une commande en plusieurs factures). */
@@ -364,9 +406,12 @@ export async function validerPrime(
     }
     const seuil = paliers ? paliers[0]!.seuil : challenge.seuil;
 
+    const tenues = paliersActifs
+      ? enTexte(await journeesTenuesAilleurs(prisma, challenge, prime.apporteurId))
+      : null;
     // Recompte par la même source que le constat : le seuil doit toujours être atteint.
     const recompte = await recompterPrime(
-      { ...challenge, seuil, fenetreEnregistree: fenetreDeLaPrime(prime) },
+      { ...challenge, seuil, ...propreALaPrime(prime) },
       prime.apporteurId,
       estPrimeRetablie(prime.motif),
     );
@@ -521,6 +566,14 @@ export async function validerPrime(
         ) {
           origineChangee = true;
           return null;
+        }
+        // Lot 5-D5 : une autre prime a pris une de ces ventes depuis le recompte → rien n'est écrit.
+        if (tenues !== null) {
+          await verrouDesVentes(tx, prime.apporteurId);
+          if (enTexte(await journeesTenuesAilleurs(tx, challenge, prime.apporteurId)) !== tenues) {
+            origineChangee = true;
+            return null;
+          }
         }
         // Relue SOUS VERROU : un second clic arrivé entre-temps ne crée rien.
         const relue = await tx.challengePrime.findUnique({ where: { id } });
@@ -706,7 +759,7 @@ export async function ramenerAuNiveau(id: string, motif: string): Promise<Result
 
     // Le compte est relu AU CLIC, par la même source que le constat : le niveau couvert par le contrat.
     const recompte = await recompterPrime(
-      { ...challenge, seuil: paliers[0]!.seuil, fenetreEnregistree: fenetreDeLaPrime(prime) },
+      { ...challenge, seuil: paliers[0]!.seuil, ...propreALaPrime(prime) },
       prime.apporteurId,
       estPrimeRetablie(prime.motif),
     );
@@ -1260,7 +1313,7 @@ export async function confirmerReprisePrime(id: string, motif: string): Promise<
 
     // Le compte est relu AU CLIC, par la même source que le constat.
     const recompte = await recompterPrime(
-      { ...challenge, fenetreEnregistree: fenetreDeLaPrime(prime) },
+      { ...challenge, ...propreALaPrime(prime) },
       prime.apporteurId,
       estPrimeRetablie(prime.motif),
     );
@@ -1491,4 +1544,214 @@ export async function garderPrimeAction(fd: FormData): Promise<void> {
   if (!r.ok) return redirect(`${primesListe(challengeId)}?erreur=${r.code}`);
   revalidatePath(primesListe(challengeId));
   redirect(`${primesListe(challengeId)}?retour=gardee`);
+}
+
+// ── Lot 5-D5 : prime créée à la main, et amélioration pour tous ───────────────────────────────
+
+/**
+ * Prime exceptionnelle créée à la main sur pièces (numéros de facture), par le super administrateur.
+ * Elle naît « à valider » : la validation reste à faire, avec tous ses contrôles. Rien n'est versé ici.
+ * Le constat ne la recalcule jamais.
+ */
+export async function creerPrimeManuelle(
+  challengeId: string,
+  apporteurId: string,
+  numeros: readonly string[],
+  motif: string,
+): Promise<ResultatPrime> {
+  const s = await sessionPrime();
+  if (!s.ok) return { ok: false, code: s.code, message: MESSAGES[s.code] };
+  if (!challengesPaliersActifs()) return refus("eteint");
+  if (!UUID.test(challengeId) || !UUID.test(apporteurId)) return refus("inconnu");
+  const m = motifValide(motif);
+  if (!m) return refus("motif");
+  const pieces = [...new Set(numeros.map((n) => n.trim()).filter(Boolean))];
+  if (pieces.length === 0) return refus("pieces");
+  try {
+    const challenge = await prisma.challengeApporteur.findUnique({ where: { id: challengeId } });
+    if (!challenge || !["publie", "archive"].includes(challenge.statut)) return refus("inconnu");
+    const apporteur = await prisma.apporteurReseau.findUnique({
+      where: { id: apporteurId },
+      select: { id: true },
+    });
+    if (!apporteur || (await idsDossiersEssai([apporteurId])).has(apporteurId))
+      return refus("inconnu");
+    const paliers = (
+      await lirePaliers([
+        {
+          id: challenge.id,
+          version: challenge.version ?? null,
+          niveau: challenge.niveau ?? null,
+          seuil: challenge.seuil,
+          primeHtCents: challenge.primeHtCents,
+        },
+      ])
+    ).get(challenge.id);
+    if (!paliers) return refus("source");
+    const tenues = enTexte(await journeesTenuesAilleurs(prisma, challenge, apporteurId));
+    const recompte = await recompterPrime(
+      { ...challenge, seuil: paliers[0]!.seuil, pieces },
+      apporteurId,
+    );
+    const comptees = new Set(recompte.preuves.map((p) => p.numero));
+    if (pieces.some((n) => !comptees.has(n))) return refus("pieces");
+    const du = palierDu(paliers, recompte);
+    if (!du) return refus("sous_seuil");
+    const id = randomUUID();
+    const ecrit = await sousVerrouPrime(id, async (tx) => {
+      await verrouDesVentes(tx, apporteurId);
+      if (await tx.challengePrime.findFirst({ where: { challengeId, apporteurId } }))
+        return "deja_decidee" as const;
+      if (enTexte(await journeesTenuesAilleurs(tx, challenge, apporteurId)) !== tenues)
+        return "technique" as const;
+      await tx.challengePrime.create({
+        data: {
+          id,
+          challengeId,
+          apporteurId,
+          statut: "a_valider",
+          creeePar: s.adminId,
+          motif: `[à la main] ${m}`.slice(0, 300),
+          nbJournees: recompte.nbJournees,
+          atteintLe: new Date(`${du.atteintLe}T00:00:00.000Z`),
+          preuves: recompte.preuves as unknown as Prisma.InputJsonValue,
+          palierRang: du.palier.marche,
+          montantHtCents: du.palier.montantHtCents,
+          versionReglement: challenge.version ?? 1,
+          empreinteReglement: challenge.reglementSha256 ?? null,
+        },
+      });
+      return null;
+    });
+    if (ecrit) return refus(ecrit);
+    await tracer("challenge_prime.creee_a_la_main", id, s.adminId, {
+      challengeId,
+      apporteurId,
+      motif: m,
+      pieces,
+      nbJournees: recompte.nbJournees,
+      palierRang: du.palier.marche,
+    });
+    return { ok: true };
+  } catch (err) {
+    if (estDejaDecidee(err)) return refus("deja_decidee");
+    if (err instanceof PrixMinimumNonRegle) return refus("prix_minimum");
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+      tags: { action: "apporteurs-prime-creer-a-la-main" },
+    });
+    return refus("technique");
+  }
+}
+
+/**
+ * « Amélioration pour tous » d'un challenge PUBLIÉ : ajouter des marches ou une fenêtre d'entrants,
+ * compléter le règlement. Jamais une baisse ni un retrait. Nouvelle version, nouvelle empreinte.
+ */
+export async function appliquerAmelioration(
+  challengeId: string,
+  demande: DemandeAmelioration,
+  motif: string,
+): Promise<ResultatPrime> {
+  const s = await sessionPrime();
+  if (!s.ok) return { ok: false, code: s.code, message: MESSAGES[s.code] };
+  if (!challengesPaliersActifs()) return refus("eteint");
+  if (!UUID.test(challengeId)) return refus("inconnu");
+  const m = motifValide(motif);
+  if (!m) return refus("motif");
+  try {
+    const c = await prisma.challengeApporteur.findUnique({ where: { id: challengeId } });
+    if (!c || c.statut !== "publie") return refus("inconnu");
+    const lu = {
+      id: c.id,
+      version: c.version ?? null,
+      niveau: c.niveau ?? null,
+      seuil: c.seuil,
+      primeHtCents: c.primeHtCents,
+    };
+    await rattraperPaliers([lu]);
+    const paliers = (await lirePaliers([lu])).get(c.id);
+    if (!paliers) return refus("source");
+    // La plus haute marche déjà engagée : elle et celles d'en dessous ne bougent plus.
+    const primes = await prisma.challengePrime.findMany({ where: { challengeId } });
+    const versements = await prisma.challengePrimeVersement.findMany({
+      where: { primeId: { in: primes.map((p) => p.id) } },
+    });
+    const engagee = Math.max(
+      0,
+      ...[...primes, ...versements]
+        .filter((l) => ["validee", "a_reprendre"].includes(l.statut))
+        .map((l) => l.palierRang ?? (paliers.length > 0 ? 1 : 0)),
+    );
+    const enJour = (d: Date | null | undefined) => (d ? d.toISOString().slice(0, 10) : null);
+    const apres = verifierAmelioration(
+      {
+        paliers,
+        reglement: c.reglement,
+        finLe: enJour(c.finLe)!,
+        entrantsDepuis: enJour(c.entrantsDepuis),
+        entrantsJusquAu: enJour(c.entrantsJusquAu),
+        dureeIndividuelleJours: c.dureeIndividuelleJours ?? null,
+      },
+      demande,
+      engagee,
+    );
+    if (!apres.ok) return { ok: false, code: "amelioration", message: apres.erreur };
+    const version = (c.version ?? 1) + 1;
+    const premier = apres.paliers[0]!;
+    const empreinte = empreinteChallenge({
+      titre: c.titre,
+      debutLe: enJour(c.debutLe)!,
+      finLe: enJour(c.finLe)!,
+      paiementJusquAu: enJour(c.paiementJusquAu),
+      produit: c.produit as ProduitChallenge,
+      critere: c.critere as CritereChallenge,
+      seuil: premier.seuil,
+      primeHtCents: premier.montantHtCents,
+      reglement: apres.reglement,
+      affiche: c.affiche as never,
+    });
+    const fait = await prisma.$transaction(async (tx) => {
+      const u = await tx.challengeApporteur.updateMany({
+        where: { id: challengeId, statut: "publie", version: c.version ?? null },
+        data: {
+          version,
+          seuil: premier.seuil,
+          primeHtCents: premier.montantHtCents,
+          reglement: apres.reglement,
+          reglementSha256: empreinte,
+          ...(apres.entrantsDepuis && apres.entrantsJusquAu
+            ? {
+                entrantsDepuis: new Date(`${apres.entrantsDepuis}T00:00:00.000Z`),
+                entrantsJusquAu: new Date(`${apres.entrantsJusquAu}T00:00:00.000Z`),
+              }
+            : {}),
+        },
+      });
+      if (u.count !== 1) return false;
+      await tx.challengePalier.createMany({
+        data: apres.paliers.map((p) => ({
+          challengeId,
+          versionReglement: version,
+          rang: p.marche,
+          seuilJournees: p.seuil,
+          montantHtCents: p.montantHtCents,
+          libelle: `Palier ${p.marche}`,
+        })),
+      });
+      return true;
+    });
+    if (!fait) return refus("deja_decidee");
+    await tracer("challenge.amelioration", challengeId, s.adminId, {
+      motif: m,
+      version,
+      avant: { paliers, version: c.version ?? 1, empreinte: c.reglementSha256 },
+      apres: { paliers: apres.paliers, empreinte },
+    });
+    return { ok: true };
+  } catch (err) {
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+      tags: { action: "apporteurs-challenge-amelioration" },
+    });
+    return refus("technique");
+  }
 }

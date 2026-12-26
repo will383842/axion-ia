@@ -811,3 +811,80 @@ export function fenetreDeLaPrime(p: {
     paiementJusquAu: p.fenetrePaiementJusquAu?.toISOString().slice(0, 10) ?? null,
   };
 }
+
+// ── Lot 5-D5 : une vente ne paie qu'UNE prime d'un même niveau (décembre OU janvier) ───────────
+
+/** Les niveaux qui se disputent les mêmes ventes : les entrants d'un mois valent un challenge mensuel. */
+export function familleDAttribution(niveau: string | null | undefined): string {
+  const n = niveau ?? "mensuel";
+  return n === "entrants_decembre" ? "mensuel" : n;
+}
+
+export interface Candidat {
+  /** Journées qu'il tient déjà (validées) : elles ne se redistribuent pas. */
+  acquis: number;
+  /** Montant dû pour `n` Journées en tout. */
+  gain: (n: number) => number;
+}
+
+export interface LotDeJournees {
+  cle: string;
+  journees: number;
+  /** Positions, dans la liste des candidats, de ceux qui peuvent compter ces Journées. */
+  pour: readonly number[];
+}
+
+/**
+ * Toutes les répartitions des Journées libres entre les challenges sont essayées ; la plus favorable à
+ * l'apporteur est retenue (somme des montants). À égalité, le premier candidat de la liste est servi.
+ * Rend, pour chaque lot, le nombre de Journées données à chaque candidat.
+ */
+export function repartirJournees(
+  candidats: readonly Candidat[],
+  lots: readonly LotDeJournees[],
+): Map<string, number[]> {
+  type Etat = { totaux: number[]; choix: Array<{ cle: string; numero: number }> };
+  let etats = new Map<string, Etat>([["", { totaux: candidats.map((c) => c.acquis), choix: [] }]]);
+  // Une Journée à la fois : des Journées d'une même commande peuvent aller à deux challenges.
+  for (const lot of lots) {
+    for (let i = 0; i < lot.journees && lot.pour.length > 0; i += 1) {
+      const suite = new Map<string, Etat>();
+      for (const e of etats.values())
+        for (const numero of [...lot.pour].sort((a, b) => a - b)) {
+          const totaux = e.totaux.map((t, j) => (j === numero ? t + 1 : t));
+          const cle = totaux.join(",");
+          if (!suite.has(cle))
+            suite.set(cle, { totaux, choix: [...e.choix, { cle: lot.cle, numero }] });
+        }
+      etats = suite;
+    }
+  }
+  const valeur = (e: Etat) => e.totaux.reduce((n, t, i) => n + candidats[i]!.gain(t), 0);
+  const devant = (a: Etat, b: Etat) => {
+    for (const [i, t] of a.totaux.entries()) if (t !== b.totaux[i]) return t > b.totaux[i]!;
+    return false;
+  };
+  let meilleur: Etat | null = null;
+  for (const e of etats.values()) {
+    const ecart = meilleur === null ? 1 : valeur(e) - valeur(meilleur);
+    if (ecart > 0 || (ecart === 0 && devant(e, meilleur!))) meilleur = e;
+  }
+  const out = new Map<string, number[]>();
+  for (const { cle, numero } of meilleur?.choix ?? []) {
+    const l = out.get(cle) ?? candidats.map(() => 0);
+    l[numero]! += 1;
+    out.set(cle, l);
+  }
+  return out;
+}
+
+/** Les Journées écrites sur une prime : facture → nombre. */
+export function journeesDesPreuves(preuves: unknown): Map<string, number> {
+  const out = new Map<string, number>();
+  for (const p of Array.isArray(preuves) ? preuves : []) {
+    const l = p as { factureId?: unknown; journees?: unknown };
+    if (typeof l.factureId === "string" && typeof l.journees === "number")
+      out.set(l.factureId, (out.get(l.factureId) ?? 0) + l.journees);
+  }
+  return out;
+}
