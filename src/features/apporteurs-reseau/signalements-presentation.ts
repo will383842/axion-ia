@@ -8,6 +8,7 @@
 
 import { prisma } from "@/lib/prisma";
 import { decryptPii } from "@/lib/pii-crypto";
+import { factureEteinteSansPaiement } from "@/server/qualiopi/financements/facture-vivante";
 
 import {
   lireEtablissements,
@@ -56,7 +57,10 @@ export function signalementDejaConnue(s: Signalement): boolean {
   }
 }
 
-/** Un devis signé est-il entièrement facturé ? (factures hors avoirs, brouillons et annulées) */
+/**
+ * Un devis signé est-il entièrement facturé ? (factures hors avoirs, brouillons et annulées ; l'appelant
+ * écarte aussi les factures non payées annulées par avoir, `factureEteinteSansPaiement`)
+ */
 export function devisSigneNonFacture(d: {
   montantTotalHtCents: number;
   facturesHtCents: readonly number[];
@@ -196,7 +200,12 @@ export async function lireSignalements(
           montantTotalHtCents: true,
           facturesFormation: {
             where: { avoirDeId: null, statut: { notIn: ["brouillon", "annulee"] } },
-            select: { montantHtCents: true },
+            select: {
+              statut: true,
+              montantHtCents: true,
+              avoirs: { select: { statut: true, montantHtCents: true, gesteCommercial: true } },
+              payments: { select: { status: true } },
+            },
           },
         },
       }),
@@ -217,7 +226,10 @@ export async function lireSignalements(
   const nonFactures = devisSignes.filter((d) =>
     devisSigneNonFacture({
       montantTotalHtCents: d.montantTotalHtCents,
-      facturesHtCents: d.facturesFormation.map((f) => f.montantHtCents),
+      // Même règle que la console des devis : un solde annulé par avoir reste à facturer.
+      facturesHtCents: d.facturesFormation
+        .filter((f) => !factureEteinteSansPaiement(f))
+        .map((f) => f.montantHtCents),
     }),
   );
   // Réception `appel_v4` : une commande signée APRÈS la réception est rendue à part. Date de signature illisible :
