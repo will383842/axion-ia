@@ -4,7 +4,12 @@
 // en regard d'autres apporteurs : la tendance est celle de la personne, en nombre.
 // Mode console : lecture seule, liens sous la base de la console, aucun appel à déclarer.
 
-import type { PeriodeActivite, StatsEspaceVue } from "@/features/apporteurs-reseau/stats-espace";
+import {
+  detailReprises,
+  montantSigne,
+  type PeriodeActivite,
+  type StatsEspaceVue,
+} from "@/features/apporteurs-reseau/stats-espace";
 
 import { estConsole, lienOnglet, type ContexteEspace } from "../_vues/contexte";
 import { CadreV10 } from "./CadreV10";
@@ -27,7 +32,7 @@ const nombre = (n: number) => n.toLocaleString("fr-FR");
 /** Un montant en euros : entier s'il est rond, sinon deux décimales. */
 const euros = (cents: number) =>
   `${(cents / 100).toLocaleString("fr-FR", { maximumFractionDigits: 2 })} €`;
-const eurosHT = (cents: number) => `${euros(cents)} HT`;
+const eurosHT = (cents: number) => montantSigne(cents, (abs) => `${euros(abs)} HT`);
 const lettre = (libelle: string) => (libelle[0] ?? "").toUpperCase();
 
 /** L'écart avec la période d'avant, en NOMBRE : « +4 », « −2 » ou une égalité en toutes lettres. */
@@ -41,6 +46,7 @@ type Chiffre = {
   icone: NomIcone;
   valeur: string;
   libelle: string;
+  detail?: string;
   note: string;
   serie?: readonly number[];
 };
@@ -116,6 +122,11 @@ export function VueActiviteV10({
       icone: "commissions",
       valeur: eurosHT(vue.verseCentsPeriode),
       libelle: T.commissions,
+      ...(vue.reprisesCentsPeriode > 0
+        ? {
+            detail: detailReprises(vue.verseBrutCentsPeriode, vue.reprisesCentsPeriode, eurosHT),
+          }
+        : {}),
       note: note(
         ecartDe((v) => v.verseCentsPeriode),
         euros,
@@ -127,24 +138,26 @@ export function VueActiviteV10({
   const moisPoints = (
     valeur: (m: StatsEspaceVue["mois"][number]) => number,
     texte: (v: number) => string,
+    mouvement: (m: StatsEspaceVue["mois"][number]) => boolean = () => false,
   ) =>
     vue.mois.map((m): PointMois => ({
       cle: m.cle,
       libelle: m.libelle,
       lettre: lettre(m.libelle),
       valeur: valeur(m),
-      texte: valeur(m) === 0 ? T.aucun : texte(valeur(m)),
+      texte: valeur(m) === 0 && !mouvement(m) ? T.aucun : texte(valeur(m)),
     }));
   const versePoints = moisPoints(
     (m) => m.verseCents / 100,
     (v) => eurosHT(Math.round(v * 100)),
+    (m) => Boolean(m.reprisesCents),
   );
   const declareesPoints = moisPoints((m) => m.declarees, T.declareesTexte);
   const precedent =
     avant && vueAvant
       ? vueAvant.mois.map((m) => ({
           valeur: m.verseCents / 100,
-          texte: m.verseCents === 0 ? T.aucun : eurosHT(m.verseCents),
+          texte: m.verseCents === 0 && !m.reprisesCents ? T.aucun : eurosHT(m.verseCents),
         }))
       : undefined;
 
@@ -224,6 +237,7 @@ export function VueActiviteV10({
                 </span>
                 <b className="text-fg mt-1 text-[28px] leading-none font-extrabold">{c.valeur}</b>
                 <span className="text-fg text-[18px] font-semibold">{c.libelle}</span>
+                {c.detail ? <span className="text-fg text-[18px]">{c.detail}</span> : null}
                 <span className="text-fg-soft text-[18px]">{c.note}</span>
                 {c.serie ? (
                   <span data-sparkline="" className="mt-1">
@@ -246,6 +260,14 @@ export function VueActiviteV10({
                 {...(precedent ? { precedent } : {})}
                 colonne={T.colonneVerse}
               />
+              {/* Un mois négatif est dessiné au ras de la courbe : il s'écrit aussi en toutes lettres. */}
+              {vue.mois
+                .filter((m) => m.verseCents < 0)
+                .map((m) => (
+                  <p key={m.cle} className="text-fg mt-2 text-[18px]">
+                    {`${m.libelle} : ${eurosHT(m.verseCents)}`}
+                  </p>
+                ))}
             </Carte>
           </section>
 
@@ -284,6 +306,9 @@ export function VueActiviteV10({
                 <h2 id="act-type" className="text-fg text-[24px] leading-tight font-extrabold">
                   {T.parType}
                 </h2>
+                {vue.reprisesCentsPeriode > 0 ? (
+                  <p className="text-fg-soft mt-2 text-[18px]">{T.parTypeAvantDeductions}</p>
+                ) : null}
                 <div className="mt-4">
                   <Anneau
                     id="act-type-g"
@@ -294,7 +319,7 @@ export function VueActiviteV10({
                       texte: eurosHT(t.cents),
                       couleur: i + 1,
                     }))}
-                    centre={euros(vue.verseCentsPeriode)}
+                    centre={euros(vue.verseBrutCentsPeriode)}
                     centreLibelle={T.parTypeCentre}
                   />
                 </div>
