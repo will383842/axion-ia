@@ -462,16 +462,16 @@ Au retour vers l'avant, rien à faire : le nouveau worker relit l'état de chaqu
 
 1. Accord **écrit** du fondateur pour l'allumage.
 2. Lots 1 à 6 en ligne, site **et** contenu du worker ; migration `20261226100000_emails_manuels_projet_origine` vérifiée en production.
-3. Ligne `emails-manuels-console` importée **dans le registre complet** (seule, elle archiverait les autres) ; décision sur `OPPOSITION_JETON_SECRET` et `OPPOSITION_JETON_V2`.
+3. Ligne `emails-manuels-console` importée **dans le registre complet** (seule, elle archiverait les autres) , après avoir complété personnes, finalité et base légale selon les fiches en ligne (#5044). **Condition** : `OPPOSITION_JETON_V2=true` et son secret `OPPOSITION_JETON_SECRET` sur le site **et** le worker, à relire dans les deux conteneurs.
 4. `EMAIL_MANUEL_NOM_EXPEDITEUR` et `EMAIL_MANUEL_SIGNATURE` posés sur le site.
 5. `EMAIL_MANUEL_ACTIF=true` sur le worker **puis** le site (site seul : tout envoi échoue).
-6. Essai depuis une fiche de test vers une adresse du fondateur.
-7. Clic sur le lien d'opposition reçu, puis nouvel envoi : il doit être refusé.
+6. Essai depuis une fiche de test vers une adresse du fondateur réservée aux essais, ajoutée à la liste blanche (sinon refus).
+7. Clic sur le lien d'opposition reçu (vraie opposition), puis nouvel envoi : il doit être refusé.
 8. Surveillance 48 h : aucun `en_file` de plus de 30 min.
 
-**Arrêt** : retirer `EMAIL_MANUEL_ACTIF` du site puis du worker, redémarrer ; les tâches en file se closent en échec, sans partir.
+**Arrêt** : retirer `EMAIL_MANUEL_ACTIF` du site puis du worker, redémarrer . Les tâches en file se closent en échec sans partir, **sauf envoi déjà commencé** (marqueur : « envoyé » ; verrou resté : « issue inconnue », report jusqu'à environ 30 min) : attendre que la file soit vide.
 
-⛔ **Jamais de retour arrière du worker** sous ce gabarit non plus. Si c'est forcé : d'abord éteindre l'interrupteur, ensuite vider les tâches `email-manuel-*`, et seulement après démarrer l'ancien worker.
+⛔ **Jamais de retour arrière du worker** sous ce gabarit non plus. Si c'est forcé : d'abord éteindre l'interrupteur, ensuite vider les tâches `email-manuel-*` (file en pause, 3 min d'attente avant de retirer une tâche `active`), laisser la veille clore les lignes restées `en_file` (un worker antérieur au lot 6 n'en a pas), et seulement après démarrer l'ancien worker.
 
 ### ⚠️ Un déploiement vert ne prouve PAS que le schéma a bougé
 
