@@ -157,6 +157,7 @@ export async function saisirReponsesQuestionnaireAction(input: {
   if (verrou.sessionId !== null) {
     const lu = await chargerEtatVerrou(verrou.sessionId);
     if (verrouDossierActif() && lu !== null && lu.etat.etat === "a_recueillir") {
+      // À TRANCHER (Will)
       return {
         error:
           "Session réalisée : les réponses aux questionnaires ne se saisissent plus à la place du stagiaire. " +
