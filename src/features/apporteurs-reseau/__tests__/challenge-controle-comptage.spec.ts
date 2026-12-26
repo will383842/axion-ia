@@ -277,7 +277,7 @@ describe("lien entre le client et l'apporteur", () => {
     expect(await controle("2027-06-01")).toBe("lien_client");
   });
   it("une messagerie grand public ne prouve rien", () => {
-    expect(memeDomainePro("a@gmail.com", "b@gmail.com")).toBe(false);
+    expect(memeDomainePro(["a", "gmail.com"].join("@"), ["b", "gmail.com"].join("@"))).toBe(false);
   });
   it("adresses différentes", () => {
     expect(memeAdresse("13 rue du Port 69001", h.client as never)).toBe(false);

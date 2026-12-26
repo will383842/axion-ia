@@ -72,6 +72,14 @@ describe("« Diagnostic IA » en lien vers l'audit, suivi de « gratuit » (cham
     ).toBe("un premier échange gratuit");
   });
 
+  it("accepte plusieurs attributs avant href, même sur deux lignes", () => {
+    expect(
+      corps(
+        'un <a class="x" target="_blank"\n  rel="noopener" href="/audit">Diagnostic IA</a> gratuit',
+      ).texte,
+    ).toBe("un premier échange gratuit");
+  });
+
   it("ne touche ni un autre lien, ni la formule sans « gratuit », ni les autres champs", () => {
     for (const t of [
       'un <a href="/appel">Diagnostic IA</a> gratuit',

@@ -9,6 +9,8 @@ export interface Etat {
   paliers?: Array<Record<string, unknown>>;
   versements?: Array<Record<string, unknown>>;
   garanties?: Array<Record<string, unknown>>;
+  origines?: Array<Record<string, unknown>>;
+  historique?: Array<Record<string, unknown>>;
   clients?: Array<Record<string, unknown>>;
   alertes: string[];
   traces?: Array<Record<string, unknown>>;
@@ -155,6 +157,9 @@ export function creerPrisma(e: Etat) {
       file = suite.catch(() => {});
       return suite;
     },
+    client: {
+      findMany: async (a: { where?: Record<string, unknown> }) => filtre(e.clients ?? [], a.where),
+    },
     apporteurReseau: {
       findUnique: async (a: { where: { id: string } }) =>
         e.apporteurs?.find((d) => d["id"] === a.where.id) ?? null,
@@ -171,8 +176,8 @@ export function creerPrisma(e: Etat) {
         ),
     },
     challengeApporteur: {
-      findMany: async (a: { where?: Record<string, unknown> }) => filtre(e.challenges, a.where),
       findUnique: async (a: { where: { id: string } }) => un(e.challenges, a.where.id),
+      findMany: async (a: { where?: Record<string, unknown> }) => filtre(e.challenges, a.where),
     },
     commissionApporteur: {
       findUnique: async (a: { where: { id: string } }) => un(e.commissions, a.where.id),
@@ -207,6 +212,7 @@ export function creerPrisma(e: Etat) {
       },
     },
     factureFormation: {
+      findUnique: async (a: { where: { id: string } }) => un(e.factures, a.where.id),
       findMany: async (a: {
         where: { OR?: Array<Record<string, { in: string[] }>> } & Record<string, unknown>;
       }) => {
@@ -217,13 +223,43 @@ export function creerPrisma(e: Etat) {
         );
       },
     },
-    devis: { findMany: async (a: { where?: Record<string, unknown> }) => filtre(e.devis, a.where) },
     garantieJourneeIa: {
       findMany: async (a: { where?: Record<string, unknown> }) =>
         filtre(e.garanties ?? [], a.where),
     },
-    client: {
-      findMany: async (a: { where?: Record<string, unknown> }) => filtre(e.clients ?? [], a.where),
+    devis: {
+      findUnique: async (a: { where: { id: string } }) => un(e.devis, a.where.id),
+      findMany: async (a: { where?: Record<string, unknown> }) => filtre(e.devis, a.where),
+    },
+    challengeHistorique: {
+      findMany: async (a: { where?: Record<string, unknown> }) =>
+        filtre(e.historique ?? [], a.where),
+      create: async (a: { data: Record<string, unknown> }) => {
+        (e.historique ??= []).push(a.data);
+        return a.data;
+      },
+    },
+    venteOrigine: {
+      updateMany: async (a: { where: Record<string, unknown>; data: Record<string, unknown> }) => {
+        const l = filtre(e.origines ?? [], a.where);
+        for (const r of l) Object.assign(r, a.data);
+        return { count: l.length };
+      },
+      create: async (a: { data: Record<string, unknown> }) => {
+        (e.origines ??= []).push({ ...a.data });
+        return a.data;
+      },
+      upsert: async (a: {
+        where: { factureId: string };
+        create: Record<string, unknown>;
+        update: Record<string, unknown>;
+      }) => {
+        const l = (e.origines ??= []).find((o) => o["factureId"] === a.where.factureId);
+        if (l) return Object.assign(l, a.update);
+        e.origines.push({ ...a.create });
+        return a.create;
+      },
+      findMany: async (a: { where?: Record<string, unknown> }) => filtre(e.origines ?? [], a.where),
     },
     challengePalier: {
       findMany: async (a: { where?: Record<string, unknown> }) => filtre(e.paliers ?? [], a.where),

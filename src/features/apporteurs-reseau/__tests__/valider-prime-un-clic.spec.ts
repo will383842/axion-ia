@@ -20,6 +20,7 @@ const h = vi.hoisted(() => ({
     preuves: Array<Record<string, unknown>>;
   },
   controle: null as string | null,
+  venteRetiree: false,
   vigilance: {} as { statut: "due" | "en_attente_vigilance"; demander: boolean },
   siret: null as string | null,
   prime: {} as Record<string, unknown>,
@@ -69,6 +70,8 @@ const remettreAZero = () => {
   h.vigilance = { statut: "due", demander: false };
   h.siret = null;
   h.controle = null;
+  h.venteRetiree = false;
+  delete process.env.APPORTEUR_CHALLENGES_PALIERS_ENABLED;
   h.prime = primeDefaut();
   h.challenge = {
     id: CH,
@@ -115,6 +118,7 @@ vi.mock("../contrat-primes", () => ({
 }));
 vi.mock("../siret-apporteur", () => ({ siretDe: vi.fn(async () => h.siret) }));
 vi.mock("../challenge-constat", () => ({ recompterPrime: vi.fn(async () => h.recompte) }));
+vi.mock("../origine-vente", () => ({ preuveEcarteeSousVerrou: async () => h.venteRetiree }));
 vi.mock("../challenge-controle-comptage", () => ({
   controlerComptage: vi.fn(async () => h.controle),
 }));
@@ -269,6 +273,15 @@ describe("validerPrime : un clic, une commission", () => {
     expect(await validerPrime(PRIME, true)).toEqual({ ok: true });
     expect(await validerPrime(PRIME, true)).toMatchObject({ ok: false, code: "deja_decidee" });
     expect(h.commissions).toHaveLength(1);
+  });
+
+  it("vente retirée entre le recompte et l'écriture : rien n'est écrit (niveaux allumés seulement)", async () => {
+    h.venteRetiree = true;
+    process.env.APPORTEUR_CHALLENGES_PALIERS_ENABLED = "true";
+    expect(await validerPrime(PRIME, true)).toMatchObject({ ok: false, code: "technique" });
+    expect(h.commissions).toHaveLength(0);
+    delete process.env.APPORTEUR_CHALLENGES_PALIERS_ENABLED;
+    expect(await validerPrime(PRIME, true)).toEqual({ ok: true });
   });
 
   it("registre muet (indisponible ou introuvable) → refus, rien n'est écrit", async () => {
