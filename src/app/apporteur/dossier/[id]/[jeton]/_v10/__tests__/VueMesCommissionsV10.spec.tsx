@@ -209,12 +209,20 @@ describe("« Pourquoi ce montant ? »", () => {
         expect(d).not.toContain(ID);
         expect(d).not.toContain(JETON);
         expect(d).not.toContain("/apporteur/dossier");
-        expect(texte(d)).not.toMatch(
+        // Choix assumé (décision 9 : le prix n'est pas montré, le taux oui, il est dans la grille).
+        expect(texte(d).replace(/\d+(,\d)? % du prix HT/g, "")).not.toMatch(
           /taux|%|palier|\bbps\b|règle|calcul|identifiant|\bid\b|cle|uuid/i,
         );
         expect(d).not.toMatch(/[0-9a-f]{8}-[0-9a-f]{4}-/);
       }
     }
+  });
+
+  it("le détail dit la règle figée, et son montant est celui de la ligne", () => {
+    expect(tiroirs(v10(JEU_MIXTE)).map(texte).join(" ")).toContain("30 % du prix HT");
+    const lignes = JEU_MIXTE.entreprises.flatMap((e) => e.commissions);
+    expect(lignes).toHaveLength(2);
+    for (const c of lignes) expect(c.pourquoi!.montantCents).toBe(c.montantCents);
   });
 
   it("reste au clavier : natif, aucun gestionnaire, aucun script", () => {
