@@ -54,7 +54,7 @@ type LigneAppelLue = {
  * Pages en pause parmi celles des demandes lues : UNE requête. Même règle que `lireInformation` : aucune ligne ou table
  * absente = active ; toute autre erreur = pause (jamais de coordonnées dans le doute).
  */
-async function lirePausesAppel(
+export async function lirePausesAppel(
   lignes: Array<{ memberId: string | null }>,
 ): Promise<Set<string> | "toutes"> {
   const ids = [...new Set(lignes.map((l) => l.memberId).filter((m): m is string => m !== null))];
@@ -224,7 +224,10 @@ async function lireJournalAppel(lignes: LigneAppelLue[]): Promise<Map<string, Jo
  * Fin de l'avenant d'appel ou du contrat, pour masquer « Je prends » (le serveur refuse de toute façon la prise, sous
  * verrou). Une lecture en échec laisse la carte comme elle est : la décision reste celle du serveur.
  */
-async function avenantAppelFiniLecture(apporteurId: string, maintenant: Date): Promise<boolean> {
+export async function avenantAppelFiniLecture(
+  apporteurId: string,
+  maintenant: Date,
+): Promise<boolean> {
   try {
     return await avenantAppelFini(apporteurId, maintenant, prisma);
   } catch {

@@ -1,9 +1,9 @@
 {
   "slug": "ne-plus-rater-une-echeance",
   "requete_principale": "ne plus rater une échéance",
-  "titre_question": "Ne plus rater une échéance : que faire ?",
+  "titre_question": "Comment ne plus rater une échéance ?",
   "meta_description": "Ne plus rater une échéance : réunissez vos dates, notez le moment d'agir avant chaque fin, confiez chacune à une personne et relisez la liste.",
-  "reponse_directe": "Pour ne plus rater une échéance, commencez par réunir toutes vos dates dans une seule liste, avec le moment où agir et une personne responsable. Axion-IA.com aide les TPE et les PME à organiser ce suivi avec l'IA ; vos équipes vérifient chaque date.",
+  "reponse_directe": "Pour ne plus rater une échéance, commencez par réunir toutes vos dates dans une seule liste, avec le moment d'agir et une personne responsable. Axion-IA.com aide les TPE et les PME à organiser ce suivi avec l'IA ; vos équipes vérifient chaque date.",
   "definition": "Une échéance est une date avant laquelle l'entreprise doit agir, payer, répondre ou décider, faute de quoi elle subit une situation qu'elle n'a pas choisie.",
   "intro": "La date était pourtant connue. Elle figurait dans un contrat rangé, un courrier lu trop vite ou l'agenda d'une personne absente. Personne n'avait la charge de la surveiller, et l'entreprise l'a découverte après coup.\n\nLe problème vient rarement d'un manque de sérieux. Les dates sont dispersées entre dossiers, boîtes de réception et mémoires. Les réunir, puis dire qui agit et quand, permet de reprendre la main.",
   "signaux": [
@@ -69,7 +69,7 @@
       ]
     },
     {
-      "intertitre": "Confier chaque date à deux personnes",
+      "intertitre": "Pourquoi confier chaque date à deux personnes ?",
       "texte": "Une date connue d'une seule personne disparaît avec son congé. Nommez un responsable et un suppléant, puis envoyez le rappel aux deux.\n\nChoisissez aussi le moment du rappel. Il doit laisser le temps de réunir les pièces, de demander un avis et de décider. Dans les cabinets qui suivent les dates de leurs clients, cette règle compte particulièrement.",
       "cas": [
         {
@@ -105,7 +105,7 @@
     },
     "lecture": "Le contrat du véhicule finit le dernier, mais il faut agir aussi tôt que pour l'entretien. Classé par date de fin, il serait tout en bas. C'est la date pour agir qui commande l'ordre. Contrôlez chaque ligne sur le contrat."
   },
-  "premier_pas": "Lundi, prenez une feuille et tracez quatre colonnes : sujet, date, date pour agir, responsable. Sortez vos cinq contrats les plus lourds et remplissez une ligne pour chacun.\n\nAjoutez les dates que vous avez en tête et que rien n'écrit. Entourez celles qui tombent dans les trois prochains mois. Inscrivez le rappel dans deux agendas.\n\nPour une date qui vous semble incertaine, demandez l'avis de votre expert-comptable ou de votre avocat.",
+  "premier_pas": "Cette semaine, prenez une feuille et tracez quatre colonnes : sujet, date, date pour agir, responsable. Sortez vos cinq contrats les plus lourds et remplissez une ligne pour chacun.\n\nAjoutez les dates que vous avez en tête et que rien n'écrit. Entourez celles qui tombent dans les trois prochains mois. Inscrivez le rappel dans deux agendas.\n\nPour une date qui vous semble incertaine, demandez l'avis de votre expert-comptable ou de votre avocat.",
   "limites": [
     "L'IA ne connaît que les documents qu'on lui donne : un contrat oublié dans un tiroir n'apparaîtra dans aucune alerte.",
     "L'IA peut mal lire une date ou une clause ; une personne la contrôle sur le document avant de la retenir.",

@@ -560,7 +560,8 @@ describe("Accueil V10 : « Prime du mois » derrière son interrupteur (IMP-11)"
     expect(html).toContain("data-prime-du-mois");
     const t = texte(html);
     expect(t).toContain("Prime du mois");
-    expect(t).toMatch(/Une prime de .* HT est versée/);
+    expect(t).toMatch(/Une prime de .* HT est proposée/);
+    expect(t).toContain("si toutes les conditions du règlement sont remplies");
     expect(t).toContain("Rien n'est attendu de vous");
     expect(html).toContain(`href="${BASE}/challenge/reglement/ch-1"`);
   });

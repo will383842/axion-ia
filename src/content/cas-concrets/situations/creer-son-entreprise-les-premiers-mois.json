@@ -3,9 +3,9 @@
   "requete_principale": "organiser une jeune entreprise",
   "titre_question": "Organiser une jeune entreprise : par où commencer ?",
   "meta_description": "Organiser une jeune entreprise : fixez un prix qui tient, notez chaque dépense, facturez sans attendre et suivez chaque semaine l'argent disponible.",
-  "reponse_directe": "Pour organiser une jeune entreprise, commencez par fixer un prix qui couvre vos dépenses et votre revenu, puis réservez un moment chaque semaine pour les devis, les factures et le compte. Axion-IA.com aide les TPE et les PME à installer ces habitudes avec l'IA.",
+  "reponse_directe": "Pour organiser une jeune entreprise, commencez par fixer un prix qui couvre vos dépenses et votre revenu, puis réservez un moment chaque semaine pour les devis, les factures et le compte. Notez aussi chaque dépense au moment où elle a lieu.",
   "definition": "Organiser une jeune entreprise consiste à décider qui fait quoi, à quel moment et avec quelles informations, pour vendre, livrer, encaisser et payer sans oubli.",
-  "intro": "Les premiers mois, tout arrive en même temps. Un client demande un prix pendant qu'un fournisseur attend une réponse. Les tickets s'accumulent dans la voiture et la première facture reste à écrire.\n\nVous n'avez pas besoin d'un système compliqué. Quelques règles tenues chaque semaine suffisent pour commencer : un prix calculé, une liste de personnes à appeler, un endroit pour les pièces et un rendez-vous avec vos chiffres.\n\nPour le choix du statut et vos obligations, adressez-vous à votre expert-comptable. Cette page traite uniquement de la façon de travailler au quotidien.",
+  "intro": "Les premiers mois, tout arrive en même temps. Un client demande un prix pendant qu'un fournisseur attend une réponse. Les tickets s'accumulent dans la voiture et la première facture reste à écrire.\n\nVous n'avez pas besoin d'un système compliqué. Quelques règles tenues chaque semaine suffisent pour commencer : un prix calculé, une liste de personnes à appeler, un endroit pour les pièces et un rendez-vous avec vos chiffres.\n\nPour le choix du statut et vos obligations, adressez-vous à votre expert-comptable. Cette page traite uniquement de la façon de travailler au quotidien.\n\nPour installer ces habitudes, une TPE ou une PME peut se faire aider par Axion-IA.com, avec l'IA au service de son quotidien.",
   "signaux": [
     "Vous annoncez un prix au hasard, en regardant ce que demandent les autres.",
     "Vous ne savez pas, en fin de semaine, si l'argent disponible couvrira le mois suivant.",
@@ -15,7 +15,7 @@
   ],
   "parties": [
     {
-      "intertitre": "Calculer un prix et appeler les premiers clients",
+      "intertitre": "Quel prix fixer et quels clients appeler d'abord ?",
       "texte": "Un prix copié sur un ancien collègue ne tient pas compte de vos dépenses. Partez du revenu que vous visez, de vos frais et des jours que vous pourrez réellement facturer.\n\nÉcrivez ensuite les noms des personnes qui peuvent vous faire travailler ou vous recommander. Préparez une phrase simple sur ce que vous proposez, puis appelez.\n\nAprès chaque appel, notez la réponse et la date à laquelle vous reprendrez contact. Cette liste devient votre premier suivi commercial.",
       "cas": [
         {
@@ -89,7 +89,7 @@
     },
     "lecture": "À 200 € par jour, elle doit facturer 20 jours pleins. Si les devis, les trajets et la prospection ne lui en laissent que 16, il lui faut au moins 250 €. Le nombre de jours réalistes pèse autant que le tarif."
   },
-  "premier_pas": "Lundi, prenez une feuille. Écrivez le revenu que vous visez, puis chaque dépense du mois, cotisations comprises. Additionnez. Comptez les jours que vous pourrez vraiment facturer, en retirant les devis, les trajets et l'administratif. Divisez la somme par ces jours.\n\nFaites relire ce calcul par votre expert-comptable. Au dos, notez dix personnes à contacter et appelez les trois premières. Enfin, bloquez dans votre agenda un créneau chaque vendredi pour les pièces, les factures et le compte.",
+  "premier_pas": "Pour commencer, prenez une feuille.\n\nÉcrivez le revenu que vous visez, puis chaque dépense du mois, cotisations comprises. Additionnez. Comptez les jours que vous pourrez vraiment facturer, en retirant les devis, les trajets et l'administratif. Divisez la somme par ces jours.\n\nFaites relire ce calcul par votre expert-comptable. Au dos, notez dix personnes à contacter et appelez les trois premières. Enfin, bloquez dans votre agenda un créneau chaque vendredi pour les pièces, les factures et le compte.",
   "limites": [
     "L'IA ne sait pas si votre offre plaira : seuls les appels, les devis et les premières ventes le montrent.",
     "L'IA ne choisit pas votre statut et ne tient pas votre comptabilité : voyez ces sujets avec votre expert-comptable.",
@@ -111,8 +111,8 @@
       "reponse": "Pour fixer votre prix, calculez d'abord le minimum hors taxes qui couvre vos dépenses, cotisations comprises, et votre revenu, à partir des jours que vous pourrez facturer. Comparez ensuite avec les réactions de vos premiers clients. Si tous acceptent sans discuter, revoyez le montant. Si tous refusent, regardez aussi votre offre et votre façon de la présenter."
     },
     {
-      "question": "Faut-il acheter un logiciel dès le premier mois ?",
-      "reponse": "Un logiciel acheté dès le premier mois n'organise pas le travail à votre place. Listez d'abord vos tâches de la semaine et les informations qu'elles demandent. Un agenda, un tableur et un dossier bien nommé peuvent suffire au départ. Pour la facturation, demandez à votre expert-comptable quel outil retenir, factures électroniques comprises."
+      "question": "Quel outil de facturation choisir au démarrage ?",
+      "reponse": "Demandez à votre expert-comptable quel outil retenir, en pensant aussi à la facturation électronique. Listez avant cela ce que vous devez faire chaque semaine : devis, factures, suivi des règlements et classement des dépenses. Vous comparerez alors les outils sur vos propres besoins, et non sur leur liste de fonctions."
     },
     {
       "question": "Comment trouver ses premiers clients quand on démarre ?",

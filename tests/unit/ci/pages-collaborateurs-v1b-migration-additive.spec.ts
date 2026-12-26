@@ -128,7 +128,11 @@ describe("migration pages_collaborateurs_v1b : additive", () => {
     expect(modele("TeamPageAvenant")).toContain(
       "/// Index unique PARTIEL hors schéma (migration.sql)",
     );
-    expect(EXCLUSIONS_EXPORT_DOSSIER.some((e) => e.modele === "TeamPageAvenant")).toBe(true);
+    // Exporté à la personne (art. 15) : jamais exclu, et réellement lu par l'export du réseau.
+    expect(EXCLUSIONS_EXPORT_DOSSIER.some((e) => e.modele === "TeamPageAvenant")).toBe(false);
+    expect(
+      readFileSync(join(process.cwd(), "src", "lib", "rgpd-reseau-apporteur.ts"), "utf8"),
+    ).toMatch(/\bteamPageAvenant\b/);
     expect(EXCEPTIONS_EFFACEMENT_DOSSIER.some((e) => e.modele === "TeamPageAvenant")).toBe(true);
   });
 

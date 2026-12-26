@@ -1,9 +1,9 @@
 {
   "id": "SP-08",
   "requete_principale": "prévoir les matières à commander",
-  "titre_question": "Comment prévoir les matières à commander avec l'IA ?",
-  "meta_description": "Prévoir les matières à commander avec l'IA : carnet de commandes, stock et délais fournisseurs croisés. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut aider à prévoir les matières à commander en croisant votre carnet de commandes, votre stock et les délais des fournisseurs. Axion-IA.com met en place ce calcul avec les TPE et les PME ; l'approvisionneur valide chaque commande avant son envoi.",
+  "titre_question": "L'IA peut-elle prévoir les matières à commander ?",
+  "meta_description": "L'IA aide à prévoir les matières à commander : carnet, stock et délais fournisseurs croisés, avec une date de lancement pour peinture, acier et visserie.",
+  "reponse_directe": "L'IA peut prévoir les matières à commander en croisant votre carnet de commandes, votre stock et les délais des fournisseurs. Dans les TPE et les PME de fabrication, Axion-IA.com règle ce calcul, et l'approvisionneur valide chaque commande avant son envoi.",
   "definition": "Prévoir les matières à commander consiste à déduire, des commandes clients à fabriquer et du stock présent, les quantités à acheter et la date limite pour les demander.",
   "intertitres": {
     "gain": "Commander à la date utile",
@@ -73,7 +73,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "entreprises-accompagnement-ia-tpe-pme-gestion"
   },
   "image": {
     "alt": "Trois propositions d'achat fictives ; la peinture, à commander aujourd'hui, est mise en couleur.",
@@ -87,7 +87,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les matières à commander lancées d'après le carnet de commandes",
     "resume_court": "Carnet de commandes, stock et délais sont croisés, et chaque achat est proposé avec sa quantité et sa date.",

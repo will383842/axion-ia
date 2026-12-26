@@ -1,9 +1,9 @@
 {
   "id": "IS-20",
   "requete_principale": "masquer une demande de devis",
-  "titre_question": "Comment masquer une demande de devis avant de l'envoyer à l'IA ?",
-  "meta_description": "Masquer une demande de devis avant de l'envoyer à l'IA : nom, adresse et compte remplacés, puis relecture. Exemple fictif et limites.",
-  "reponse_directe": "Masquer une demande de devis avant de la confier à l'IA consiste à y remplacer le nom, l'adresse et les coordonnées bancaires, puis à relire. Axion-IA.com règle ce masquage avec les TPE et les PME ; vous choisissez les outils autorisés et la liste masquée.",
+  "titre_question": "Faut-il masquer une demande de devis envoyée à l'IA ?",
+  "meta_description": "Masquer une demande de devis envoyée à l'IA : repères à la place du nom et du compte, et un lieu oublié repris à la relecture.",
+  "reponse_directe": "Oui, masquer une demande de devis envoyée à l'IA évite de transmettre à l'outil le nom, l'adresse et le compte bancaire de votre client. Menuisiers et autres TPE ou PME peuvent écrire leur règle avec Axion-IA.com, puis relire chaque texte masqué.",
   "definition": "Masquer une demande de devis, c'est remplacer les éléments qui désignent le client par des repères neutres avant de transmettre le texte à un outil d'IA.",
   "intertitres": {
     "gain": "Utiliser l'IA en montrant moins",
@@ -74,7 +74,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "former-equipes-ia-ou-faire-automatiser"
   },
   "image": {
     "alt": "Masquage fictif d'une demande de devis ; le lieu oublié dans le texte est en couleur.",
@@ -89,7 +89,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Utiliser l'IA en exposant moins vos clients",
     "resume_court": "Nom, adresse et coordonnées bancaires sont remplacés avant l'envoi à un outil choisi par vous, puis une personne relit.",

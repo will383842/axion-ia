@@ -1,9 +1,9 @@
 {
   "id": "SA-13",
   "requete_principale": "comparer laboratoire et grossiste",
-  "titre_question": "Pharmacie : comment comparer laboratoire et grossiste avec l'IA ?",
-  "meta_description": "Comment comparer laboratoire et grossiste avec l'IA : prix par boîte, port et semaines de stock. Exemple d'officine sur données fictives et limites.",
-  "reponse_directe": "L'IA peut comparer laboratoire et grossiste pour votre pharmacie en rapprochant prix, frais de port, quantités demandées, délais de livraison et ventes réelles. Axion-IA.com met en place ce comparatif avec les TPE et les PME ; le titulaire choisit le fournisseur et valide la commande.",
+  "titre_question": "Comment comparer laboratoire et grossiste avec l'IA ?",
+  "meta_description": "Comparer laboratoire et grossiste avec l'IA : coût par boîte, port et semaines de stock. Exemple d'officine : trois offres, de 8 à 38 semaines.",
+  "reponse_directe": "Pour comparer laboratoire et grossiste, une pharmacie utilise l'IA qui met côte à côte prix, port, quantités imposées, délais et ventes réelles. Le titulaire choisit le fournisseur et valide la commande ; Axion-IA.com construit le comparatif avec les TPE et PME.",
   "definition": "Comparer laboratoire et grossiste consiste, pour une pharmacie, à mettre leurs offres sur la même base : coût réel par boîte, quantité imposée, délai de livraison et durée du stock.",
   "intertitres": {
     "gain": "Juger la remise avec le stock",
@@ -64,7 +64,7 @@
     },
     {
       "question": "Faut-il saisir toutes les références de l'officine ?",
-      "reponse": "Non, vous pouvez saisir d'abord les produits achetés en quantité ou proposés avec des conditions spéciales. Ce sont ceux où le choix du fournisseur se discute le plus. Élargissez ensuite selon l'usage, une gamme après l'autre, en vérifiant que les codes produits se correspondent bien."
+      "reponse": "Non, la comparaison des offres de l'officine peut commencer par les produits achetés en quantité ou proposés avec des conditions spéciales. Ce sont ceux où le choix du fournisseur se discute le plus. Élargissez ensuite selon l'usage, une gamme après l'autre, en vérifiant que les codes produits se correspondent bien."
     },
     {
       "question": "Comment tenir compte du délai de livraison ?",
@@ -75,7 +75,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "entreprises-accompagnement-ia-tpe-pme-gestion"
   },
   "image": {
     "alt": "Trois offres fictives en semaines de stock ; le gros lot du laboratoire, 38 semaines, est mis en couleur.",
@@ -89,7 +89,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les offres du laboratoire et du grossiste comparées avant commande",
     "resume_court": "Prix, port, quantités et délais sont mis côte à côte avec vos ventes avant que vous choisissiez.",

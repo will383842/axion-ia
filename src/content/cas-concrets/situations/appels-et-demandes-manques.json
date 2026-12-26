@@ -1,11 +1,11 @@
 {
   "slug": "appels-et-demandes-manques",
   "requete_principale": "répondre vite aux demandes de devis",
-  "titre_question": "Répondre vite aux demandes de devis : que faire ?",
+  "titre_question": "Comment répondre vite aux demandes de devis ?",
   "meta_description": "Comment répondre vite aux demandes de devis : une seule liste, un premier message à chacun, des créneaux ouverts et un formulaire vérifié.",
-  "reponse_directe": "Pour répondre vite aux demandes de devis, réunissez d'abord toutes les demandes dans une seule liste, puis envoyez à chacune un premier message avec une date de suite. Axion-IA.com aide les TPE et les PME à organiser cet accueil avec l'IA ; vous gardez les prix et les décisions.",
+  "reponse_directe": "Pour répondre vite aux demandes de devis, réunissez d'abord toutes les demandes dans une seule liste, puis envoyez à chacune un premier message avec une date de suite. Notez aussi qui doit reprendre chaque demande, pour qu'aucune ne sorte de la liste par oubli.",
   "definition": "Une demande de devis est le message ou l'appel par lequel une personne décrit un besoin et attend un prix, une visite ou un rendez-vous.",
-  "intro": "Vous êtes chez un client, les mains prises, et le téléphone sonne. Le soir, vous trouvez un message vocal, deux courriels et un formulaire. Certaines demandes attendront demain. D'autres seront oubliées au fond d'une boîte.\n\nLa personne qui vous écrit ignore tout de votre journée. Un premier signe de vie, même court, lui dit que sa demande est arrivée et quand vous reviendrez vers elle. Le prix détaillé peut suivre, une fois le besoin clair.\n\nLa difficulté n'est pas seulement d'écrire vite. Il faut savoir qui attend quoi, et ne laisser personne sortir de la liste par oubli.",
+  "intro": "Vous êtes chez un client, les mains prises, et le téléphone sonne. Le soir, vous trouvez un message vocal, deux courriels et un formulaire. Certaines demandes attendront demain. D'autres seront oubliées au fond d'une boîte.\n\nLa personne qui vous écrit ignore tout de votre journée. Un premier signe de vie, même court, lui dit que sa demande est arrivée et quand vous reviendrez vers elle. Le prix détaillé peut suivre, une fois le besoin clair.\n\nLa difficulté n'est pas seulement d'écrire vite. Il faut savoir qui attend quoi, et ne laisser personne sortir de la liste par oubli.\n\nAxion-IA.com accompagne les TPE et les PME dans cet accueil des demandes, avec l'IA, et vous gardez la main sur les prix comme sur les décisions.",
   "signaux": [
     "Vous rappelez le soir des personnes qui ne décrochent plus.",
     "Vos demandes arrivent par le téléphone, le site, la messagerie et le bouche-à-oreille, sans liste commune.",
@@ -26,7 +26,7 @@
       ]
     },
     {
-      "intertitre": "Donner un premier signe en votre absence",
+      "intertitre": "Comment répondre à une demande en votre absence ?",
       "texte": "Préparez les réponses aux questions qui reviennent : secteur couvert, travaux acceptés, façon de prendre rendez-vous. Indiquez clairement ce qui demande une personne, comme un prix sur mesure ou un cas délicat.\n\nLe visiteur sait alors à quoi s'attendre, et vous retrouvez sa demande avec les détails utiles.",
       "cas": [
         {
@@ -101,7 +101,7 @@
     },
     "lecture": "Deux demandes attendent depuis cinq jours ou davantage : le tableau à remplacer et l'éclairage d'atelier passent d'abord. L'interphone, arrivé ce matin, est en panne : vous pouvez décider de le faire remonter."
   },
-  "premier_pas": "Lundi, prenez une feuille. Relevez les demandes de devis des deux dernières semaines, reçues par appel, message, courriel ou formulaire. Écrivez une ligne par demande : nom, besoin, date de réception, réponse déjà faite.\n\nEntourez les lignes sans réponse. Rappelez ou écrivez à chacune, de la plus ancienne à la plus récente. Annoncez une date de suite que vous pouvez tenir, puis inscrivez-la dans votre agenda.\n\nLe vendredi, relisez la feuille. Choisissez qui tiendra la liste la semaine suivante et à quelle heure, même si vous travaillez seul.",
+  "premier_pas": "Cette semaine, prenez une feuille. Relevez les demandes de devis des deux dernières semaines, reçues par appel, message, courriel ou formulaire. Écrivez une ligne par demande : nom, besoin, date de réception, réponse déjà faite.\n\nEntourez les lignes sans réponse. Rappelez ou écrivez à chacune, de la plus ancienne à la plus récente. Annoncez une date de suite que vous pouvez tenir, puis inscrivez-la dans votre agenda.\n\nLe vendredi, relisez la feuille. Choisissez qui tiendra la liste la semaine suivante et à quelle heure, même si vous travaillez seul.",
   "limites": [
     "L'IA ne remplace pas la visite : un prix juste demande souvent de voir le lieu, l'objet ou les contraintes.",
     "L'IA ne choisit pas vos clients : vous fixez les critères, relisez les demandes écartées et décidez de la suite.",
@@ -120,11 +120,11 @@
     },
     {
       "question": "L'IA peut-elle répondre à une demande de devis à ma place ?",
-      "reponse": "L'IA peut répondre aux questions simples d'une demande de devis, à partir de vos informations, et transmettre le besoin à une personne. Les prix sur mesure et les cas sensibles restent à vous. Écrivez cette frontière avant de démarrer, puis relisez les premiers échanges pour corriger les réponses."
+      "reponse": "L'IA peut répondre aux questions simples qui accompagnent une demande de devis, à partir de vos informations, et transmettre le besoin à une personne. Les prix sur mesure et les cas sensibles restent à vous. Écrivez cette frontière avant de démarrer, puis relisez les premiers échanges pour corriger les réponses."
     },
     {
-      "question": "Faut-il un nouveau logiciel pour suivre les demandes de devis ?",
-      "reponse": "Un tableur partagé suffit souvent pour commencer à suivre les demandes de devis. Cinq colonnes font l'affaire : nom, besoin, date reçue, prochaine action et responsable. L'essentiel est que chacun écrive au même endroit. Si la saisie devient lourde après quelques semaines, regardez alors ce que vos outils actuels savent déjà faire."
+      "question": "Qui doit reprendre une demande restée sans réponse ?",
+      "reponse": "Désignez une seule personne par demande, avec un jour de rappel écrit sur la liste. En son absence, un remplaçant connu reprend ses lignes. Le plus souvent, ce sera la personne qui a pris le premier contact. Chacun voit alors qui agit, et le client n'est pas appelé deux fois."
     },
     {
       "question": "Comment savoir si mon formulaire de site fonctionne ?",

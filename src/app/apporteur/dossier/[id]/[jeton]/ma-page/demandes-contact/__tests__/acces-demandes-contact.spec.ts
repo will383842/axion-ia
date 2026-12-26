@@ -18,6 +18,7 @@ const m = vi.hoisted(() => ({
   }),
 }));
 
+vi.mock("@/lib/rate-limit", () => ({ checkRateLimit: async () => ({ allowed: true }) }));
 vi.mock("next/navigation", () => ({ redirect: m.redirect }));
 vi.mock("@sentry/nextjs", () => ({ captureException: vi.fn() }));
 vi.mock("@/lib/client-ip", () => ({ getClientIp: async () => "1.2.3.4" }));

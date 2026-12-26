@@ -2,8 +2,8 @@
   "id": "CV-26",
   "requete_principale": "faire confirmer les rendez-vous",
   "titre_question": "Comment faire confirmer les rendez-vous avec l'IA ?",
-  "meta_description": "Faire confirmer les rendez-vous en cabinet avec l'IA : rappels, réponses réunies et créneaux libérés. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut aider à faire confirmer les rendez-vous en envoyant vos rappels et en réunissant les réponses dans une liste. Axion-IA.com met en place ces rappels avec les TPE et les PME ; vous fixez les textes et les suites à donner.",
+  "meta_description": "Faire confirmer les rendez-vous en cabinet avec l'IA : places libérées assez tôt pour servir et clients sans réponse à appeler.",
+  "reponse_directe": "Pour faire confirmer les rendez-vous, l'IA envoie vos rappels et réunit dans une liste les confirmations, les changements et les silences de vos clients. Les TPE et les PME écrivent leurs propres rappels, qu'Axion-IA.com branche sur l'agenda avant le premier envoi.",
   "definition": "Faire confirmer les rendez-vous consiste à demander à chaque client, avant la date prévue, s'il vient, s'il souhaite changer d'heure ou s'il annule.",
   "intertitres": {
     "gain": "Apprendre l'annulation avant l'heure prévue",
@@ -76,7 +76,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "agence-ia-consultant-ou-cabinet-pme"
   },
   "image": {
     "alt": "Liste fictive des réponses aux rappels de quatre clients ; l'annulation de Colin est mise en couleur.",
@@ -91,7 +91,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Vos rendez-vous rappelés et les réponses réunies au même endroit",
     "resume_court": "Un message rappelle chaque rendez-vous et permet de confirmer, déplacer ou annuler, puis les réponses sont réunies.",

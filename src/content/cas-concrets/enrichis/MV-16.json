@@ -1,9 +1,9 @@
 {
   "id": "MV-16",
   "requete_principale": "clients après un sinistre",
-  "titre_question": "Comment prévenir ses clients après un sinistre avec l'IA ?",
-  "meta_description": "Prévenir ses clients après un sinistre avec l'IA : commandes touchées, ordre des appels et messages préparés. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut vous aider à prévenir vos clients après un sinistre : elle classe les commandes en cours et prépare un message pour chaque client. Axion-IA.com met en place cette préparation avec les TPE et les PME ; vous fixez les priorités et envoyez les messages.",
+  "titre_question": "Clients après un sinistre : comment les prévenir avec l'IA ?",
+  "meta_description": "Prévenir ses clients après un sinistre avec l'IA : la livraison bloquée appelée en premier, les portes déjà prêtes confirmées.",
+  "reponse_directe": "Pour prévenir vos clients après un sinistre, l'IA classe les commandes en cours et prépare un message pour chacun d'entre eux, à relire avant envoi. Ateliers, TPE et PME bâtissent leur plan de reprise avec Axion-IA.com, avant d'en avoir besoin.",
   "definition": "Prévenir ses clients après un sinistre consiste à informer chacun de ce qui change pour sa commande, en commençant par les livraisons bloquées ou les plus proches.",
   "intertitres": {
     "gain": "Savoir qui appeler en premier",
@@ -74,7 +74,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "recruter-ou-se-faire-accompagner-ia-pme"
   },
   "image": {
     "alt": "Trois commandes fictives après un dégât des eaux ; la commande Martin, bloquée, est mise en couleur.",
@@ -88,7 +88,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les clients à prévenir et les commandes à déplacer après un sinistre",
     "resume_court": "Commandes en cours, ordre des appels et brouillons de messages sont préparés pour décider vite après un sinistre.",

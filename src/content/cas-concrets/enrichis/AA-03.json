@@ -1,9 +1,9 @@
 {
   "id": "AA-03",
   "requete_principale": "ranger les pièces comptables",
-  "titre_question": "Comment ranger les pièces comptables avec l'IA ?",
-  "meta_description": "Comment ranger les pièces comptables avec l'IA : documents reconnus, nommés, classés et doutes mis de côté. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut ranger les pièces comptables : elle reconnaît chaque document reçu, le nomme clairement, le classe au bon endroit et signale un courrier à traiter. Axion-IA.com met en place ce classement avec les TPE et les PME ; vous tranchez les documents douteux.",
+  "titre_question": "L'IA peut-elle ranger les pièces comptables ?",
+  "meta_description": "Ranger les pièces comptables avec l'IA : documents reconnus, nommés et classés, doutes mis de côté. Exemple fictif avec une facture floue à trancher.",
+  "reponse_directe": "L'IA peut ranger les pièces comptables : elle reconnaît chaque document reçu, le nomme clairement, le classe au bon endroit et signale un courrier à traiter. Les documents douteux restent à trancher par vous, dans le circuit qu'Axion-IA.com adapte aux TPE et PME.",
   "definition": "Ranger les pièces comptables consiste à nommer et classer les factures, tickets et justificatifs d'une entreprise pour retrouver chacun d'eux quand on en a besoin.",
   "intertitres": {
     "gain": "Retrouver la pièce sans fouiller",
@@ -76,7 +76,7 @@
   "motif": "Aucun chiffre retenu : aucune donnée officielle vérifiée ne porte sur le classement des pièces comptables.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "former-equipes-ia-ou-faire-automatiser"
   },
   "image": {
     "alt": "Classement fictif de quatre documents ; la pièce au montant illisible est mise en couleur.",
@@ -91,7 +91,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Vos factures et justificatifs nommés et classés à leur arrivée",
     "resume_court": "Chaque document reçu est reconnu, nommé clairement et classé, et les lectures douteuses sont mises de côté.",

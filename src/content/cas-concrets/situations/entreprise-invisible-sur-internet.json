@@ -1,9 +1,9 @@
 {
   "slug": "entreprise-invisible-sur-internet",
   "requete_principale": "entreprise invisible sur Internet",
-  "titre_question": "Entreprise invisible sur Internet : que faire ?",
+  "titre_question": "Entreprise invisible sur Internet : comment y remédier ?",
   "meta_description": "Entreprise invisible sur Internet : vérifiez ce que vos clients trouvent, corrigez vos fiches, testez votre site et écrivez des pages utiles.",
-  "reponse_directe": "Une entreprise invisible sur Internet commence par chercher son nom et son métier comme un client, puis corrige les horaires, les numéros et le formulaire qui posent problème. Axion-IA.com aide les TPE et les PME à organiser ce travail avec l'IA.",
+  "reponse_directe": "Une entreprise invisible sur Internet doit d'abord chercher son nom et son métier comme le ferait un client, puis corriger les horaires, les numéros et le formulaire qui posent problème. Axion-IA.com aide les TPE et les PME à organiser ce travail avec l'IA.",
   "definition": "Une entreprise est invisible sur Internet quand les personnes qui cherchent ses produits ou services ne la trouvent pas, ou trouvent des informations fausses sur elle.",
   "intro": "Votre travail est bon et vos clients reviennent. Pourtant, ceux qui ne vous connaissent pas appellent quelqu'un d'autre. Votre site date, vos photos restent dans un téléphone et personne ne sait ce qu'affichent les annuaires.\n\nAvant de refaire un site ou de payer de la publicité, regardez ce qu'une personne trouve réellement. Une fiche fausse ou un formulaire muet se corrige plus simplement qu'une refonte complète, et passe avant elle.",
   "signaux": [
@@ -32,7 +32,7 @@
       ]
     },
     {
-      "intertitre": "Essayer votre site comme un visiteur",
+      "intertitre": "Un visiteur arrive-t-il à vous joindre par votre site ?",
       "texte": "Ouvrez votre site sur un téléphone, avec la connexion mobile. Lisez la page d'accueil, puis envoyez-vous un message par le formulaire et vérifiez qu'il arrive dans une boîte lue.\n\nNotez aussi à quel nom le site est enregistré et qui peut le modifier. Ces informations manquent souvent le jour où tout s'arrête.",
       "cas": [
         {

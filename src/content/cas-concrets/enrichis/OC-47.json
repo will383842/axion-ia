@@ -1,9 +1,9 @@
 {
   "id": "OC-47",
   "requete_principale": "versions des documents qualité",
-  "titre_question": "Comment suivre les versions des documents qualité avec l'IA ?",
-  "meta_description": "Suivre les versions des documents qualité avec l'IA : copies anciennes et revues en retard repérées. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut aider à suivre les versions des documents qualité : elle compare les copies relevées à la référence et signale les revues en retard. Axion-IA.com met en place ce suivi avec les TPE et les PME ; votre responsable qualité choisit la suite.",
+  "titre_question": "L'IA peut-elle suivre les versions des documents qualité ?",
+  "meta_description": "Suivre les versions des documents qualité avec l'IA : copies anciennes et revues dépassées repérées avant le prochain audit.",
+  "reponse_directe": "L'IA peut suivre les versions des documents qualité : elle compare les copies relevées aux postes avec la référence et signale les revues en retard. Ateliers, TPE et PME gardent la main : Axion-IA.com règle le registre et le responsable qualité tranche.",
   "definition": "Les versions des documents qualité sont les états successifs d'une consigne ou d'une fiche ; une seule sert de référence, avec un responsable et une date de revue.",
   "intertitres": {
     "gain": "La bonne consigne au bon poste",
@@ -76,7 +76,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "accompagnement-ia-pme-dans-la-duree"
   },
   "image": {
     "alt": "Trois lignes du tableau fictif des documents ; l'affiche de nettoyage, à remplacer, est en couleur.",
@@ -90,7 +90,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Vos consignes qualité suivies avec version, responsable et revue",
     "resume_court": "Chaque document qualité a sa version de référence, son responsable et sa date de revue ; les écarts relevés sont signalés.",

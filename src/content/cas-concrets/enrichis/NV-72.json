@@ -2,8 +2,8 @@
   "id": "NV-72",
   "requete_principale": "proposer les surplus alimentaires",
   "titre_question": "Comment proposer les surplus alimentaires avec l'IA ?",
-  "meta_description": "Proposer les surplus alimentaires avec l'IA : arrivages dictés au retour, quantités en liste et message aux associations voisines. Exemple fictif.",
-  "reponse_directe": "L'IA peut aider une association à proposer les surplus alimentaires : elle liste les arrivages et prépare le message aux associations voisines. Axion-IA.com met en place ce suivi ; le responsable examine les produits, décide seul des répartitions et envoie le message.",
+  "meta_description": "Proposer les surplus alimentaires avec l'IA : arrivages dictés au retour, besoin du jour déduit et message aux associations voisines.",
+  "reponse_directe": "L'IA peut aider une association à proposer les surplus alimentaires : elle liste les arrivages et prépare le message aux associations voisines. Axion-IA.com organise la liste des surplus avec les associations de distribution ; le responsable examine les produits puis décide seul des répartitions.",
   "definition": "Proposer les surplus alimentaires consiste à signaler à des associations voisines les produits reçus en trop, avec leur quantité et la date portée sur l'emballage.",
   "intertitres": {
     "gain": "Proposer le trop-plein tant qu'il est temps",
@@ -72,11 +72,20 @@
       "reponse": "Quand deux associations demandent les mêmes yaourts, le responsable décide seul de la répartition. La liste montre la quantité disponible et ce qui a déjà été promis. Notez la part de chacune, puis prévenez-les : cela évite d'annoncer deux fois le même carton."
     }
   ],
-  "chiffre_public": null,
-  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "chiffre_public": {
+    "phrase": "Selon le SDES, la France a gaspillé 3,8 millions de tonnes de nourriture encore comestible en 2023, sur 9,7 millions de tonnes de déchets alimentaires.",
+    "valeur": "3,8 millions de tonnes",
+    "periode": "2023",
+    "source": "SDES (ministère de la Transition écologique)",
+    "titre": "Déchets alimentaires en France et dans l’Union européenne en 2023",
+    "url": "https://www.statistiques.developpement-durable.gouv.fr/dechets-alimentaires-en-france-et-dans-lunion-europeenne-en-2023",
+    "publie_le": "2025-10-30",
+    "consulte_le": "2026-12-26",
+    "extrait": "9,7 millions de tonnes de déchets alimentaires ont été produites en France en 2023, soit 142 kg par habitant. 40 % de ces déchets, soit 3,8 millions de tonnes, sont du gaspillage alimentaire."
+  },
   "liens": {
     "situation": null,
-    "article": null
+    "article": "agence-ia-consultant-ou-cabinet-pme"
   },
   "image": {
     "alt": "Trois lignes du tableau fictif des surplus ; les vingt yaourts en trop sont en couleur.",
@@ -90,7 +99,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les arrivages du matin dictés, les surplus signalés aux voisins",
     "resume_court": "Au retour de tournée, les arrivages sont dictés, les quantités mises en liste et un message préparé pour les associations voisines.",

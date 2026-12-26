@@ -65,6 +65,7 @@ export default async function CorrigerMaPage({
         accord={accordDe({ categoryAnswers: fiche.categoryAnswers } as never)}
         textes={textes}
         trop_long={corriger === "trop_long"}
+        limite={corriger === "limite"}
       />
     </main>
   );

@@ -1,9 +1,9 @@
 {
   "id": "JC-22",
   "requete_principale": "contrat à clauses validées",
-  "titre_question": "Comment préparer un contrat à clauses validées avec l'IA ?",
-  "meta_description": "Préparer un contrat à clauses validées avec l'IA : vos commerciaux assemblent, les écarts vont au juriste. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut aider vos commerciaux à préparer un contrat à clauses validées, à partir des positions fixées par votre juriste ou votre avocat. Axion-IA.com met en place cette bibliothèque avec les PME ; tout écart à ces positions attend la décision du juriste.",
+  "titre_question": "Peut-on préparer un contrat à clauses validées avec l'IA ?",
+  "meta_description": "Un contrat à clauses validées préparé avec l'IA : les commerciaux assemblent, les écarts vont au juriste. Exemple : quatre points, un à soumettre.",
+  "reponse_directe": "Vos commerciaux peuvent préparer un contrat à clauses validées avec une IA qui reprend les positions fixées par votre juriste ou votre avocat. La bibliothèque, qu'Axion-IA.com met en place avec les PME, renvoie au juriste chaque demande qui sort de ces positions.",
   "definition": "Un contrat à clauses validées est un document assemblé à partir de paragraphes déjà approuvés, avec pour chaque sujet les variantes que le commercial peut proposer.",
   "intertitres": {
     "gain": "Proposer un contrat sans repartir de zéro",
@@ -77,7 +77,7 @@
   "motif": "Aucun chiffre officiel retenu ne porte sur la préparation de contrats à partir de clauses déjà approuvées.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "former-equipes-ia-ou-faire-automatiser"
   },
   "image": {
     "alt": "Projet de contrat fictif sur quatre points ; les retouches illimitées sont envoyées au juriste.",
@@ -92,7 +92,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Des contrats préparés par vos commerciaux à partir de clauses approuvées",
     "resume_court": "Vos commerciaux assemblent des clauses approuvées, et toute demande différente revient à la personne qui décide.",

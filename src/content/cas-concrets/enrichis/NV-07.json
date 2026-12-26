@@ -1,9 +1,9 @@
 {
   "id": "NV-07",
   "requete_principale": "facturer le temps de lancement",
-  "titre_question": "Comment facturer le temps de lancement avec l'IA ?",
-  "meta_description": "Comment facturer le temps de lancement avec l'IA : temps dictés, reste par client et forfait à décider. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut aider à facturer le temps de lancement : elle réunit les temps dictés à l'atelier et montre ce qui reste par client. Axion-IA.com met en place ce suivi avec les TPE et les PME ; vous décidez du forfait, du minimum et de leur annonce.",
+  "titre_question": "Peut-on facturer le temps de lancement avec l'IA ?",
+  "meta_description": "Facturer le temps de lancement avec l'IA : gabarit et réglages dictés à l'atelier, reste calculé par client, puis forfait ou minimum à décider.",
+  "reponse_directe": "Oui, vous pouvez facturer le temps de lancement avec l'appui de l'IA, qui réunit les temps dictés à l'atelier et montre ce qui reste par client. Les TPE et les PME reçoivent d'Axion-IA.com le suivi des temps, puis fixent leur forfait ou leur minimum.",
   "definition": "Le temps de lancement regroupe les heures passées avant la série : mettre le gabarit au point, régler les machines, réaliser le prototype et répondre au client.",
   "intertitres": {
     "gain": "Voir ce que coûte une petite commande",
@@ -74,7 +74,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "entreprises-accompagnement-ia-tpe-pme-gestion"
   },
   "image": {
     "alt": "Comparaison fictive de trois commandes ; le reste négatif d'Atelier Lune est mis en couleur.",
@@ -88,7 +88,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Voyez ce que coûte le lancement de chaque petite série",
     "resume_court": "Le temps de lancement est relevé commande par commande, et vous décidez comment le faire entrer dans vos devis.",

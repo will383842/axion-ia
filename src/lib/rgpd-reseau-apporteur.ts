@@ -31,6 +31,15 @@ export interface PreuveSignatureExport {
   readonly declarations: readonly string[];
 }
 
+/** La preuve d'un choix fait depuis son espace. Jamais l'empreinte d'IP ni le texte rempli à son nom. */
+export interface PreuveChoixExport {
+  readonly cases: readonly string[];
+  readonly navigateur: string | null;
+  readonly empreinteTexte?: string;
+  readonly empreinteTexteRempli?: string;
+  readonly fin?: { readonly initiative: string; readonly demandeeLe: string };
+}
+
 export interface FicheCrmProExport {
   /**
    * « recue » : le CRM a la fiche (accusé de réception, ou envoi ignoré parce qu'il l'a déjà ; `recueLe`
@@ -182,6 +191,40 @@ export interface ExportReseauApporteur {
       readonly declareeLe: Date;
       readonly annuleeLe: Date | null;
     }>;
+    /** Ses avenants au contrat : versions, état, dates, empreintes et preuve de SON choix. Jamais le fichier. */
+    readonly avenants?: ReadonlyArray<{
+      readonly numero: number;
+      readonly versionDepart: string;
+      readonly versionCible: string;
+      readonly statut: string;
+      readonly empreinteTexte: string;
+      readonly proposeLe: Date;
+      readonly relanceLe: Date | null;
+      readonly accepteLe: Date | null;
+      readonly enregistreLe: Date | null;
+      readonly preuve: PreuveChoixExport | null;
+    }>;
+    /** Ses avenants liés aux demandes reçues par sa page (`version` = type de texte). */
+    readonly avenantsPage?: ReadonlyArray<{
+      readonly version: string;
+      readonly statut: string;
+      readonly empreinteTexte: string;
+      readonly proposeLe: Date;
+      readonly accepteLe: Date | null;
+      readonly declineLe: Date | null;
+      readonly retireLe: Date | null;
+      readonly preuve: PreuveChoixExport | null;
+    }>;
+    /** Son accord facultatif à la page provisoire : le lieu qu'il a choisi et la preuve. */
+    readonly accordPageProvisoire?: {
+      readonly accordLe: Date;
+      readonly version: string;
+      readonly departement: string;
+      readonly communeInsee: string | null;
+      readonly afficherVille: boolean;
+      readonly retireLe: Date | null;
+      readonly preuve: PreuveChoixExport | null;
+    } | null;
     /** Historique des connexions à son espace (date, événement, appareil…). Jamais l'empreinte d'IP. */
     readonly connexions?: ReadonlyArray<{
       readonly le: Date;
@@ -262,6 +305,31 @@ function preuveDeSignature(json: unknown): PreuveSignatureExport | null {
     empreinteTexte: chaine(j.texteSha256),
     acceptations: liste(j.acceptations),
     declarations: liste(j.declarations),
+  };
+}
+
+/** Ne garde de la preuve JSON que les clés utiles à la personne (liste fermée). */
+function preuveDeChoix(json: unknown): PreuveChoixExport | null {
+  if (!json || typeof json !== "object") return null;
+  const j = json as Record<string, unknown>;
+  // `cases` : liste de clés (avenants) ; `case` : clé unique, ou `true` (accord de page provisoire).
+  const unique = j.case === true ? "accord" : j.case;
+  const cases = Array.isArray(j.cases) ? j.cases : typeof unique === "string" ? [unique] : [];
+  // Fin demandée (avenant de page). Le motif, texte saisi en console, n'est pas exporté : à confirmer.
+  const f = (j.fin && typeof j.fin === "object" ? j.fin : {}) as Record<string, unknown>;
+  const fin =
+    typeof f.initiative === "string" && typeof f.demandeeAt === "string"
+      ? { initiative: f.initiative, demandeeLe: f.demandeeAt }
+      : null;
+  if (cases.length === 0 && typeof j.navigateur !== "string" && !fin) return null;
+  return {
+    cases: cases.map(String),
+    navigateur: typeof j.navigateur === "string" ? j.navigateur : null,
+    ...(typeof j.empreinteTexte === "string" ? { empreinteTexte: j.empreinteTexte } : {}),
+    ...(typeof j.texteRempliSha256 === "string"
+      ? { empreinteTexteRempli: j.texteRempliSha256 }
+      : {}),
+    ...(fin ? { fin } : {}),
   };
 }
 
@@ -577,6 +645,70 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
         throw e;
       })
     : [];
+  // Avenants et accord de page provisoire : SES lignes seulement, sans fichier ni texte. Table pas encore migrée : rien.
+  const avenants = a
+    ? await Promise.resolve(
+        prisma.apporteurAvenant.findMany({
+          where: { apporteurId: a.id },
+          orderBy: { numero: "asc" },
+          select: {
+            numero: true,
+            versionDepart: true,
+            versionCible: true,
+            statut: true,
+            texteAvenantSha256: true,
+            proposeAt: true,
+            relanceAt: true,
+            accepteAt: true,
+            enregistreAt: true,
+            preuve: true,
+          },
+        }),
+      ).catch((e: unknown) => {
+        if (estTableAbsente(e)) return [];
+        throw e;
+      })
+    : [];
+  const avenantsPage = a
+    ? await Promise.resolve(
+        prisma.teamPageAvenant.findMany({
+          where: { apporteurId: a.id },
+          orderBy: { proposeAt: "asc" },
+          select: {
+            version: true,
+            statut: true,
+            texteSha256: true,
+            proposeAt: true,
+            accepteAt: true,
+            declineAt: true,
+            retireAt: true,
+            preuve: true,
+          },
+        }),
+      ).catch((e: unknown) => {
+        if (estTableAbsente(e)) return [];
+        throw e;
+      })
+    : [];
+  const accordProvisoire = a
+    ? await Promise.resolve(
+        prisma.apporteurPageProvisoireAccord.findUnique({
+          where: { apporteurId: a.id },
+          select: {
+            accordAt: true,
+            version: true,
+            departementCode: true,
+            communeInsee: true,
+            afficherVille: true,
+            retireAt: true,
+            preuve: true,
+          },
+        }),
+      ).catch((e: unknown) => {
+        if (estTableAbsente(e)) return null;
+        throw e;
+      })
+    : null;
   // Opposition « réseau » (art. 15). Table pas encore migrée (fenêtre app/worker) : `null`.
   const opposition = a
     ? await Promise.resolve(
@@ -625,6 +757,39 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
           })),
           oppositionReseau: opposition
             ? { opposeeLe: opposition.opposeeLe, source: opposition.source }
+            : null,
+          avenants: avenants.map((v) => ({
+            numero: v.numero,
+            versionDepart: v.versionDepart,
+            versionCible: v.versionCible,
+            statut: v.statut,
+            empreinteTexte: v.texteAvenantSha256,
+            proposeLe: v.proposeAt,
+            relanceLe: v.relanceAt,
+            accepteLe: v.accepteAt,
+            enregistreLe: v.enregistreAt,
+            preuve: preuveDeChoix(v.preuve),
+          })),
+          avenantsPage: avenantsPage.map((v) => ({
+            version: v.version,
+            statut: v.statut,
+            empreinteTexte: v.texteSha256,
+            proposeLe: v.proposeAt,
+            accepteLe: v.accepteAt,
+            declineLe: v.declineAt,
+            retireLe: v.retireAt,
+            preuve: preuveDeChoix(v.preuve),
+          })),
+          accordPageProvisoire: accordProvisoire
+            ? {
+                accordLe: accordProvisoire.accordAt,
+                version: accordProvisoire.version,
+                departement: accordProvisoire.departementCode,
+                communeInsee: accordProvisoire.communeInsee,
+                afficherVille: accordProvisoire.afficherVille,
+                retireLe: accordProvisoire.retireAt,
+                preuve: preuveDeChoix(accordProvisoire.preuve),
+              }
             : null,
           annoncesChallenge: annonces.map((x) => ({ issue: x.issue, creeLe: x.creeAt })),
           primesChallenge: primes.map((p) => ({

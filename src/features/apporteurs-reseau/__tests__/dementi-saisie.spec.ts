@@ -22,7 +22,10 @@ vi.mock("@/lib/prisma", () => ({
   prisma: { crmReseauDementi: { create: h.create, updateMany: h.updateMany } },
 }));
 vi.mock("@/features/admin-calendly/acces", () => ({ peutVoirLesAppels: () => true }));
-vi.mock("@/server/auth/habilitations", () => ({ peutEngager: () => true }));
+vi.mock("@/server/auth/habilitations", () => ({
+  peutEngager: () => true,
+  peutOuvrirRubriqueApporteurs: () => true,
+}));
 vi.mock("../presentations", () => ({ REPONSES: [], dementirPresentation: h.dementir }));
 vi.mock("../contact-auto", () => ({}));
 vi.mock("../annuaire", () => ({}));

@@ -1,9 +1,9 @@
 {
   "id": "TR-09",
-  "requete_principale": "dates de formations et matériel",
-  "titre_question": "Dates de formations et matériel : que peut faire l'IA ?",
-  "meta_description": "Suivre les dates de formations et matériel avec l'IA : dates saisies par l'entreprise, rappels choisis et stages à réserver. Exemple fictif.",
-  "reponse_directe": "L'IA aide à suivre les dates de formations et matériel que vous saisissez, à envoyer les rappels choisis et à lister les stages à réserver. Axion-IA.com met en place ce suivi avec les TPE et les PME ; votre responsable décide de la suite.",
+  "requete_principale": "contrôles du matériel",
+  "titre_question": "Peut-on suivre les contrôles du matériel avec l'IA ?",
+  "meta_description": "Suivre formations et contrôles du matériel avec l'IA : stage à réserver, harnais déjà commandé et extincteur à programmer.",
+  "reponse_directe": "Oui, un responsable peut suivre les formations et les contrôles du matériel avec l'IA, qui range les échéances saisies, envoie les rappels et liste les stages à réserver. La décision reste dans la TPE ou la PME, sur une liste cadrée avec Axion-IA.com.",
   "definition": "Suivre les dates de formations et matériel consiste à noter les échéances fournies par l'entreprise, puis à être prévenu assez tôt pour réserver ou remplacer.",
   "intertitres": {
     "gain": "Être prévenu avant de chercher une place",
@@ -75,7 +75,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "accompagnement-ia-pme-dans-la-duree"
   },
   "image": {
     "alt": "Trois des quatre éléments du suivi fictif ; la formation chariot, à réserver, est en couleur.",
@@ -89,7 +89,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les dates de formations et de matériel rappelées à l'avance",
     "resume_court": "Les dates saisies pour les formations et le matériel déclenchent des rappels et une liste de stages à réserver.",

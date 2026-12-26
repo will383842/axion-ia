@@ -1,11 +1,11 @@
 {
   "slug": "trop-de-route-et-de-carburant",
   "requete_principale": "optimiser les tournées",
-  "titre_question": "Optimiser les tournées : que faire quand la route pèse ?",
-  "meta_description": "Trop de route ? Pour optimiser les tournées, rassemblez les demandes, groupez-les par secteur, placez les rendez-vous fixes et suivez le coût de chaque trajet.",
-  "reponse_directe": "Pour optimiser les tournées, commencez par réunir dans une seule liste toutes les visites et livraisons à faire, avec leur adresse et leur date. Groupez-les ensuite par secteur. Axion-IA.com aide les TPE et les PME à préparer ce travail avec l'IA.",
+  "titre_question": "Trop de route : comment optimiser les tournées ?",
+  "meta_description": "Trop de route ? Pour optimiser les tournées, rassemblez les demandes, groupez-les par secteur, placez les rendez-vous fixes et suivez le coût des trajets.",
+  "reponse_directe": "Pour optimiser les tournées, commencez par réunir dans une seule liste toutes les visites et livraisons à faire, avec leur adresse et leur date. Groupez-les ensuite par secteur et placez en premier les rendez-vous à heure fixe.",
   "definition": "Une tournée est la liste ordonnée des visites, livraisons ou enlèvements qu'une personne effectue au cours d'un même trajet, depuis son point de départ jusqu'à son retour.",
-  "intro": "Le téléphone sonne, un client veut un passage demain, un autre reporte, et l'équipe repart à l'autre bout du secteur. Le soir, le compteur a beaucoup tourné et plusieurs dossiers attendent encore.\n\nLe problème vient souvent de la façon dont les demandes arrivent : une par une, par des chemins différents. Tant qu'elles ne sont pas réunies, personne ne peut voir lesquelles sont voisines ni lesquelles peuvent attendre quelques jours.",
+  "intro": "Le téléphone sonne, un client veut un passage demain, un autre reporte, et l'équipe repart à l'autre bout du secteur. Le soir, le compteur a beaucoup tourné et plusieurs dossiers attendent encore.\n\nLe problème vient souvent de la façon dont les demandes arrivent : une par une, par des chemins différents. Tant qu'elles ne sont pas réunies, personne ne peut voir lesquelles sont voisines ni lesquelles peuvent attendre quelques jours.\n\nAxion-IA.com aide les TPE et les PME à préparer ces regroupements avec l'IA ; la personne qui organise la tournée tranche.",
   "signaux": [
     "Vous repassez dans la même commune à deux jours d'intervalle pour deux clients voisins.",
     "Vous refaites l'ordre de la journée à chaque nouvel appel.",
@@ -27,11 +27,6 @@
           "id": "ME-42",
           "slug": "paniers-de-la-ferme-commandes-et-tournee",
           "phrase": "Vos clients commandent leurs paniers en ligne ou par message, puis vous préparez la récolte et la livraison à partir d'une seule liste."
-        },
-        {
-          "id": "OR-27",
-          "slug": "signalements-regroupes-ordres-de-travail-prepares",
-          "phrase": "Pour une collectivité, les signalements identiques sont réunis et une priorité est proposée, afin que les équipes techniques partent avec un ordre de travail clair."
         }
       ]
     },
@@ -57,18 +52,13 @@
       ]
     },
     {
-      "intertitre": "Ajuster la journée quand l'imprévu tombe",
+      "intertitre": "Que faire quand l'imprévu bouscule la tournée ?",
       "texte": "Une panne, une course de dernière minute ou un client absent bousculent le plan. Décidez à l'avance qui peut changer l'ordre et quelles demandes passent devant les autres.\n\nLa personne qui régule doit voir qui est libre et où. L'équipe sur la route doit recevoir le changement sans devoir rappeler le bureau plusieurs fois.",
       "cas": [
         {
           "id": "MC-27",
           "slug": "courses-reservees-affectees-standard-allege",
           "phrase": "Pour une flotte de taxis, chaque course est affectée au véhicule disponible le plus proche, le client est prévenu et la course est suivie jusqu'à la facture."
-        },
-        {
-          "id": "JC-11",
-          "slug": "actes-a-signifier-suivis-par-tournee",
-          "phrase": "En étude de commissaire de justice, les actes à remettre sont regroupés par secteur avec leur échéance, et le compte rendu se saisit sur place."
         }
       ]
     },
@@ -112,8 +102,8 @@
   "chiffres_publics": [],
   "questions": [
     {
-      "question": "Comment organiser une tournée quand les clients appellent au dernier moment ?",
-      "reponse": "Gardez une plage libre dans chaque journée pour les appels de dernière minute. Placez la demande urgente dans cette plage et proposez aux autres le prochain jour où vous passez dans leur secteur. Fixez à l'avance ce qui compte comme urgence, pour que chacun au bureau réponde de la même façon."
+      "question": "Comment décider ce qui compte comme une urgence ?",
+      "reponse": "Écrivez à l'avance ce qui compte comme urgence, avec la personne qui organise la tournée, pour que chacun au bureau réponde de la même façon. Gardez une plage libre chaque jour pour ces cas. Les autres demandes attendent le prochain jour où vous passez dans leur secteur."
     },
     {
       "question": "Faut-il un logiciel de tournées pour une petite équipe ?",

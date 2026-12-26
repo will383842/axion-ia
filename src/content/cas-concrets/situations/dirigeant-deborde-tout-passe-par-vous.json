@@ -3,9 +3,9 @@
   "requete_principale": "dirigeant débordé",
   "titre_question": "Dirigeant débordé : que faire quand tout passe par vous ?",
   "meta_description": "Dirigeant débordé : notez ce qui remonte jusqu'à vous, triez les demandes, fixez des règles simples et confiez à l'IA la préparation, pas les décisions.",
-  "reponse_directe": "Un dirigeant débordé commence par noter pendant une semaine tout ce qui remonte jusqu'à lui, puis sépare ce qu'il doit décider de ce que d'autres peuvent traiter. Axion-IA.com aide les TPE et les PME à préparer ce tri avec l'IA ; le dirigeant garde les décisions.",
+  "reponse_directe": "Un dirigeant débordé peut commencer par noter pendant une semaine tout ce qui remonte jusqu'à lui, puis séparer ce qu'il doit décider de ce que d'autres peuvent traiter. Il lui reste à confier ce qui peut l'être à une personne précise, avec une règle écrite.",
   "definition": "Un dirigeant débordé est une personne à la tête d'une entreprise qui reçoit plus de demandes et de décisions qu'elle ne peut en traiter dans sa semaine.",
-  "intro": "Une question sur un devis, un fournisseur au téléphone, un message urgent, un planning à revoir : chaque sujet finit sur votre bureau. Vous répondez à tout, et les dossiers importants attendent la soirée ou le week-end.\n\nCe n'est pas seulement une affaire de volume. Souvent, personne d'autre ne sait où se trouve l'information, ni ce qu'il a le droit de décider. La sortie commence par rendre ces deux choses visibles.",
+  "intro": "Une question sur un devis, un fournisseur au téléphone, un message urgent, un planning à revoir : chaque sujet finit sur votre bureau. Vous répondez à tout, et les dossiers importants attendent la soirée ou le week-end.\n\nCe n'est pas seulement une affaire de volume. Souvent, personne d'autre ne sait où se trouve l'information, ni ce qu'il a le droit de décider. La sortie commence par rendre ces deux choses visibles.\n\nPour préparer ce tri, Axion-IA.com épaule les TPE et les PME avec l'IA, et les décisions restent au dirigeant.",
   "signaux": [
     "Vous êtes interrompu pour des questions que votre équipe pourrait trancher avec une consigne claire.",
     "Vous ouvrez plusieurs logiciels le matin avant de savoir par quoi commencer.",
@@ -16,7 +16,7 @@
   ],
   "parties": [
     {
-      "intertitre": "Trier ce qui arrive avant d'y répondre",
+      "intertitre": "Comment trier les demandes avant d'y répondre ?",
       "texte": "Répondre dans l'ordre d'arrivée donne la priorité au plus bruyant. Définissez avec vos mots ce qui est urgent, ce qui peut attendre et ce qui ne vous concerne pas. Désignez aussi la personne qui reçoit chaque type de demande.\n\nPour les longues conversations, demandez d'abord ce qui est décidé et ce qui reste ouvert, puis vérifiez les points sensibles dans les messages d'origine.",
       "cas": [
         {
@@ -111,7 +111,7 @@
   "chiffres_publics": [],
   "questions": [
     {
-      "question": "Par quoi commencer à déléguer quand on manque de temps pour expliquer ?",
+      "question": "Que déléguer d'abord quand on manque de temps pour expliquer ?",
       "reponse": "Commencez par déléguer la demande qui revient le plus souvent et dont une erreur reste facile à corriger. Écrivez la règle en quelques lignes, avec un exemple et la limite au-delà de laquelle on vous appelle. Confiez-la à une seule personne, puis relisez ensemble les premiers cas traités."
     },
     {
@@ -127,8 +127,8 @@
       "reponse": "Préparez votre absence en désignant une personne pour chaque type de demande, avec les limites de ce qu'elle décide. Indiquez les rares cas qui justifient de vous joindre. Demandez qu'elle note ses décisions au même endroit. À votre retour, vous lisez cette liste avant de rouvrir les messages."
     },
     {
-      "question": "Quels outils suffisent pour sortir du débordement ?",
-      "reponse": "Une feuille, votre messagerie, votre agenda et un tableur partagé suffisent pour repérer ce qui remonte et fixer les premières règles. Un nouveau logiciel n'est pas le point de départ. Vous verrez ensuite quelle tâche répétée mérite un outil, à partir de vos propres exemples."
+      "question": "Comment repérer ce qui revient sans cesse jusqu'à vous ?",
+      "reponse": "Notez chaque sollicitation pendant une semaine : qui demande, quoi et ce que vous répondez. Regroupez ensuite les sujets semblables. Une question qui revient mérite une réponse écrite ou une règle confiée à une personne. Une feuille, votre messagerie et votre agenda permettent de commencer ce relevé."
     },
     {
       "question": "Est-il prudent de laisser une IA lire mes messages ?",

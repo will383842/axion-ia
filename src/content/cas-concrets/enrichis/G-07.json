@@ -1,9 +1,9 @@
 {
   "id": "G-07",
   "requete_principale": "comparer deux boulangeries",
-  "titre_question": "Comment comparer deux boulangeries avec l'IA ?",
-  "meta_description": "Comment comparer deux boulangeries avec l'IA : ventes, matières, invendus, heures et énergie par magasin. Exemple fictif et limites.",
-  "reponse_directe": "L'IA peut aider à comparer deux boulangeries avec la même méthode, à partir de leurs totaux de ventes, matières, invendus, heures et énergie. Axion-IA.com met en place ce comparatif avec les TPE et les PME ; vous allez vérifier sur place.",
+  "titre_question": "Pourquoi comparer deux boulangeries avec l'IA ?",
+  "meta_description": "Comparer deux boulangeries avec l'IA : ventes, matières, invendus, heures. Exemple fictif : à ventes égales, un magasin jette bien davantage.",
+  "reponse_directe": "Comparer deux boulangeries avec la même méthode montre où naît l'écart : l'IA rapproche ventes, matières, invendus, heures et énergie de chaque magasin. La vérification sur place reste ensuite la vôtre, avec le comparatif qu'Axion-IA.com prépare pour les TPE et PME.",
   "definition": "Comparer deux boulangeries consiste à placer côte à côte les totaux de chaque magasin, calculés de la même façon, pour chercher d'où viennent leurs écarts.",
   "intertitres": {
     "gain": "Comprendre pourquoi un magasin rapporte moins",
@@ -75,7 +75,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "risques-automatiser-ia-petite-entreprise"
   },
   "image": {
     "alt": "Trois écarts fictifs entre deux boulangeries ; celui des matières, le plus élevé, est en couleur.",
@@ -89,7 +89,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Vos deux boulangeries comparées avec la même méthode",
     "resume_court": "Les totaux de chaque magasin sont calculés pareil, et chaque écart devient une question à vérifier sur place.",

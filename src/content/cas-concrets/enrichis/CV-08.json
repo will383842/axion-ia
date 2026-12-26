@@ -1,16 +1,16 @@
 {
   "id": "CV-08",
   "requete_principale": "contrôler les prix d'un devis",
-  "titre_question": "Comment contrôler les prix d'un devis avec l'IA ?",
-  "meta_description": "Contrôler les prix d'un devis avant envoi avec l'IA : ancien tarif, remise hors règle, poste absent. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut vous aider à contrôler les prix d'un devis en le comparant à votre grille de tarifs et à vos règles de remise. Axion-IA.com met en place ce contrôle avec les TPE et les PME ; vous tranchez les alertes, puis envoyez.",
+  "titre_question": "L'IA peut-elle contrôler les prix d'un devis ?",
+  "meta_description": "Contrôler les prix d'un devis avant envoi avec l'IA : ancien tarif, poste absent et remise hors limite repérés ligne par ligne.",
+  "reponse_directe": "Oui, l'IA peut contrôler les prix d'un devis : elle signale un ancien tarif, un poste absent ou une remise au-delà de votre limite. Pour les TPE et les PME, Axion-IA.com traduit la grille en alertes que vous tranchez avant l'envoi.",
   "definition": "Contrôler les prix d'un devis consiste à vérifier, avant de le remettre au client, que les tarifs, les remises et les postes suivent les règles de l'entreprise.",
   "intertitres": {
     "gain": "Repérer l'écart avant l'envoi du devis",
     "demonstration": "Un devis de peinture, trois alertes",
     "situation": "La remise qui change selon l'auteur",
     "moyen": "De la grille à l'alerte",
-    "conditions": "Ce que le contrôle ne voit pas",
+    "conditions": "Les erreurs de prix qui passent",
     "validation": "Qui tranche un écart à la règle ?",
     "questions": "Vos questions sur le contrôle des devis"
   },
@@ -67,15 +67,15 @@
       "reponse": "Non, le contrôle ne remplace pas la relecture du devis. Il compare des prix, des remises et des postes à vos règles. La description du travail, les quantités mesurées et les demandes du client restent à vérifier par la personne qui a fait la visite."
     },
     {
-      "question": "Faut-il changer de logiciel de devis ?",
-      "reponse": "Un changement de logiciel de devis n'est pas forcément nécessaire. Nous regardons d'abord ce que le vôtre permet d'exporter ou de vérifier déjà. Si le devis peut être lu en fichier, le contrôle peut se faire à côté, avant que vous ne l'envoyiez."
+      "question": "Le contrôle impose-t-il un nouveau logiciel de devis ?",
+      "reponse": "Le contrôle des prix n'impose pas forcément un nouveau logiciel de devis. Nous regardons d'abord ce que le vôtre permet d'exporter ou de vérifier déjà. Si le devis peut être lu en fichier, le contrôle peut se faire à côté, avant que vous ne l'envoyiez."
     }
   ],
   "chiffre_public": null,
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "risques-automatiser-ia-petite-entreprise"
   },
   "image": {
     "alt": "Trois lignes du tableau fictif : peinture, protection des sols et remise mise en couleur.",
@@ -89,7 +89,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Le devis comparé à vos tarifs avant son envoi",
     "resume_court": "Une grille de prix unique et un contrôle avant envoi signalent les remises hors règle, les postes absents et les anciens tarifs.",

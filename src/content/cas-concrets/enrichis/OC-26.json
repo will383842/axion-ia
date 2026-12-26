@@ -1,9 +1,9 @@
 {
   "id": "OC-26",
   "requete_principale": "planifier ses publications saisonnières",
-  "titre_question": "Comment planifier ses publications saisonnières avec l'IA ?",
-  "meta_description": "Planifier ses publications saisonnières avec l'IA : creux du carnet, offre à proposer et textes du mois. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut aider un artisan ou un commerçant à planifier ses publications saisonnières, en partant de ses semaines libres et de ses offres du moment. Axion-IA.com met en place ce plan avec les TPE et les PME ; vous choisissez, corrigez et publiez chaque texte.",
+  "titre_question": "Pourquoi planifier ses publications saisonnières avec l'IA ?",
+  "meta_description": "Planifier ses publications saisonnières avec l'IA : partir des semaines libres, choisir l'offre et dater les textes avant le creux.",
+  "reponse_directe": "Planifier ses publications saisonnières avec l'IA permet de préparer les textes avant les semaines creuses, en partant du carnet de commandes et des offres du moment. Un artisan ou un commerçant prépare ce calendrier avec Axion-IA.com, puis choisit, corrige et publie lui-même chaque texte.",
   "definition": "Planifier ses publications saisonnières, c'est décider à l'avance quelle offre présenter, à quels clients et quel jour, selon les semaines libres à venir et la saison.",
   "intertitres": {
     "gain": "Parler de l'offre avant le creux",
@@ -75,7 +75,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "recruter-ou-se-faire-accompagner-ia-pme"
   },
   "image": {
     "alt": "Quatre publications fictives de janvier ; celle du 26 janvier, sans photo, est mise en couleur.",
@@ -90,7 +90,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Quoi publier ce mois-ci pour vos prochaines semaines libres",
     "resume_court": "Chaque mois, un plan propose quoi présenter, à qui et quel jour, avec des textes préparés pour votre relecture.",

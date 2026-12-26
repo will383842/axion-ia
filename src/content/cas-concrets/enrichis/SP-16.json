@@ -1,9 +1,9 @@
 {
   "id": "SP-16",
   "requete_principale": "révisions de loyer d'un parc",
-  "titre_question": "Comment calculer les révisions de loyer d'un parc avec l'IA ?",
-  "meta_description": "Préparer les révisions de loyer d'un parc avec l'IA : dates, indices notés, charges et courriers à relire. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut préparer les révisions de loyer d'un parc : dates suivies, loyers proposés, décomptes de charges et projets de courriers. Axion-IA.com met en place cette préparation avec les TPE et les PME ; vous vérifiez chaque bail et envoyez les courriers.",
+  "titre_question": "L'IA peut-elle calculer les révisions de loyer d'un parc ?",
+  "meta_description": "Calculer les révisions de loyer d'un parc avec l'IA : dates, indices notés, charges et courriers à relire. Trois locaux fictifs, dont un sans indice.",
+  "reponse_directe": "L'IA peut calculer les révisions de loyer d'un parc à partir des dates, des formules et des indices notés, puis préparer les courriers. Vous vérifiez chaque bail et envoyez vous-même ; Axion-IA.com met la préparation en place pour les TPE et PME.",
   "definition": "Les révisions de loyer d'un parc sont les mises à jour de prix que prévoient les baux gérés, chacun avec sa date, sa formule et son indice.",
   "intertitres": {
     "gain": "Préparer chaque échéance avant qu'elle passe",
@@ -75,7 +75,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "entreprises-accompagnement-ia-tpe-pme-gestion"
   },
   "image": {
     "alt": "Préparation fictive de loyers pour trois locaux ; le local Cèdre, sans indice, est mis en couleur.",
@@ -89,7 +89,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Révisions de loyer et charges préparées pour tous vos baux",
     "resume_court": "Chaque bail est suivi à sa date, et les loyers proposés, décomptes et courriers sont préparés pour votre relecture.",

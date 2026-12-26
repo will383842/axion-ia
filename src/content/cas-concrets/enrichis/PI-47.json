@@ -2,8 +2,8 @@
   "id": "PI-47",
   "requete_principale": "repérer un colis bloqué",
   "titre_question": "Comment repérer un colis bloqué avec l'IA ?",
-  "meta_description": "Comment repérer un colis bloqué avec l'IA : suivi des envois, alerte à l'équipe et message client à relire. Exemple fictif et limites.",
-  "reponse_directe": "L'IA peut repérer un colis bloqué en relevant le suivi de vos envois, puis alerter votre équipe et préparer un message au client. Axion-IA.com met en place ce suivi avec les TPE et les PME ; votre service client relit et envoie.",
+  "meta_description": "Repérer un colis bloqué avec l'IA : suivi des envois relevé, retard ou immobilité signalé à l'équipe et message au client à relire avant envoi.",
+  "reponse_directe": "L'IA peut repérer un colis bloqué en relevant le suivi de vos envois, puis alerter votre équipe et préparer un message au client. Axion-IA.com branche ce suivi pour les TPE et les PME, dont le service client relit chaque message avant envoi.",
   "definition": "Repérer un colis bloqué consiste à remarquer qu'un envoi n'avance plus ou dépasse la date annoncée, afin d'agir avant que le destinataire ne réclame.",
   "intertitres": {
     "gain": "Appeler le transporteur avant la plainte",
@@ -76,7 +76,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "accompagnement-ia-pme-dans-la-duree"
   },
   "image": {
     "alt": "Trois commandes fictives sur quatre ; le colis en retard de Martin est mis en couleur.",
@@ -90,7 +90,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les colis qui n'avancent plus signalés à votre équipe",
     "resume_court": "Le suivi accessible est relevé, les envois arrêtés ou en retard sont signalés et un message client est préparé à relire.",

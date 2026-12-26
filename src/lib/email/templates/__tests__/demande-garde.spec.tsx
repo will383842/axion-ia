@@ -67,7 +67,7 @@ describe("e-mails du régime garde : textes validés", () => {
     }
     expect(t).not.toMatch(/commission|bloqu|sans clic|rappel part|Rien d'autre ne change/i);
     expect(r.html).toContain("Voir la demande");
-    expect(r.html).toContain(`href="${ESPACE}#demande-${DEMANDE}"`);
+    expect(r.html).toContain(`href="${ESPACE}/demandes#demande-${DEMANDE}"`);
   });
 
   it("n° 1 : le client n'a pas demandé à être rappelé", async () => {

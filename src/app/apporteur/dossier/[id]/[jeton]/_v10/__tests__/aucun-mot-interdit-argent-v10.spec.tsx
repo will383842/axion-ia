@@ -75,7 +75,11 @@ describe("V10 : les sources des textes", () => {
       return statSync(p).isDirectory() ? fichiers(p) : /\.tsx?$/.test(f) ? [p] : [];
     });
   it("aucun fichier de `_v10` n'écrit « reprise » ou « prorata » entre guillemets ou en texte", () => {
-    for (const f of fichiers(RACINE)) {
+    // Écrans d'accès sortis de `_v10` (lot 0-C1) : toujours soumis à la même règle.
+    const sortis = ["LienDiscret.tsx", "LienEnvoye.tsx", "PasDeMessage.tsx", "textes-acces.ts"].map(
+      (f) => join(RACINE, "..", "_communs", f),
+    );
+    for (const f of [...fichiers(RACINE), ...sortis]) {
       const sansCommentaires = readFileSync(f, "utf8")
         .replace(/\/\*[\s\S]*?\*\//g, "")
         .replace(/^\s*\/\/.*$/gm, "");

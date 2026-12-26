@@ -1,9 +1,9 @@
 {
   "id": "SA-17",
   "requete_principale": "planning des manipulateurs en imagerie",
-  "titre_question": "L'IA peut-elle aider au planning des manipulateurs en imagerie ?",
-  "meta_description": "Faire le planning des manipulateurs en imagerie avec l'IA : absences, appareils et créneaux libérés. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut aider à tenir le planning des manipulateurs en imagerie en reliant appareils, absences et créneaux libérés, puis en proposant des solutions. Axion-IA.com met en place ce planning avec les centres ; le responsable valide chaque proposition avant tout rappel.",
+  "titre_question": "Planning des manipulateurs en imagerie : que fait l'IA ?",
+  "meta_description": "Le planning des manipulateurs en imagerie avec l'IA : absences, appareils et créneaux libérés. Exemple : une annulation d'IRM et un absent au scanner.",
+  "reponse_directe": "Pour le planning des manipulateurs en imagerie, l'IA propose des remplacements et des patients en attente quand une absence ou une annulation est saisie. Le responsable valide chaque proposition avant tout rappel, sur un planning qu'Axion-IA.com met en place avec les centres d'imagerie.",
   "definition": "Le planning des manipulateurs en imagerie répartit les personnes entre les appareils, les salles et les horaires, en tenant compte des absences et des rendez-vous prévus.",
   "intertitres": {
     "gain": "Proposer une solution au créneau libéré",
@@ -73,7 +73,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "recruter-ou-se-faire-accompagner-ia-pme"
   },
   "image": {
     "alt": "Planning fictif sur trois appareils ; le remplacement au scanner est mis en couleur.",
@@ -87,7 +87,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Appareils et manipulateurs réunis sur un même planning d'imagerie",
     "resume_court": "Absences, annulations et appareils sont rapprochés, et des propositions sont préparées pour le responsable du centre.",

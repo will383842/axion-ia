@@ -22,6 +22,7 @@ export function FormulaireCorriger({
   accord,
   textes,
   trop_long = false,
+  limite = false,
 }: {
   id: string;
   jeton: string;
@@ -30,6 +31,7 @@ export function FormulaireCorriger({
   /** Textes en vigueur par identifiant de question. */
   textes: Readonly<Record<string, string>>;
   trop_long?: boolean;
+  limite?: boolean;
 }) {
   const libelle = (q: string): string =>
     [...QUESTIONS_COMMUNES_APPORTEUR_V2, ...QUESTIONS_APPORTEUR_V2].find((x) => x.id === q)
@@ -46,6 +48,11 @@ export function FormulaireCorriger({
       {trop_long ? (
         <p role="status" className="bg-sand rounded-xl p-3 font-bold">
           {T.corrigerTropLong}
+        </p>
+      ) : null}
+      {limite ? (
+        <p role="status" className="bg-sand rounded-xl p-3 font-bold">
+          {T.corrigerLimite}
         </p>
       ) : null}
       {sections.map((s) => (

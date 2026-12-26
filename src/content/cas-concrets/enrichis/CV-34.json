@@ -1,9 +1,9 @@
 {
   "id": "CV-34",
-  "requete_principale": "proposer un complément au comptoir",
-  "titre_question": "Comment proposer un complément au comptoir avec l'IA ?",
-  "meta_description": "Proposer un complément au comptoir avec l'IA, d'après vos tickets, votre marge et votre stock. Exemple sur données fictives, conditions et limites.",
-  "reponse_directe": "L'IA peut vous aider à proposer un complément au comptoir, en repérant les articles souvent achetés ensemble, disponibles en stock et classés par marge. Axion-IA.com met en place cet affichage avec les TPE et les PME ; le vendeur choisit d'en parler ou non.",
+  "requete_principale": "complément au comptoir",
+  "titre_question": "Quel complément au comptoir l'IA peut-elle suggérer ?",
+  "meta_description": "Proposer un complément au comptoir avec l'IA : enduit en tête pour sa marge, rouleau ensuite, ruban écarté faute de stock.",
+  "reponse_directe": "Pour proposer un complément au comptoir, l'IA suggère des articles souvent achetés ensemble, présents en stock et classés par marge pour le vendeur. Le vendeur d'une TPE ou d'une PME reste libre d'en parler, avec l'affichage qu'Axion-IA.com relie à la caisse.",
   "definition": "Proposer un complément au comptoir consiste à suggérer, pendant la vente, un article utile à l'achat en cours, que le client reste libre de refuser.",
   "intertitres": {
     "gain": "Penser à l'article qui manque au client",
@@ -75,7 +75,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "former-equipes-ia-ou-faire-automatiser"
   },
   "image": {
     "alt": "Les quatre articles fictifs du tableau ; l'enduit, affiché en premier, est mis en couleur.",
@@ -90,7 +90,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Au comptoir, les compléments utiles affichés au vendeur",
     "resume_court": "Au comptoir ou au devis, quelques compléments s'affichent d'après vos ventes passées, la marge et le stock.",

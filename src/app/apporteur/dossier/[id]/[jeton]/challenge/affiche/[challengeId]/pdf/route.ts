@@ -5,6 +5,9 @@
 // valide, dossier signé, hors mode restreint, lien d'exemple exclu, challenge lisible. Tout autre
 // cas : 404 neutre, sans rien dire du cas. Jamais en cache partagé, jamais indexée.
 
+import { getClientIp } from "@/lib/client-ip";
+import { checkRateLimit } from "@/lib/rate-limit";
+import { hashIp } from "@/lib/security/ip-hash";
 import { jourParis } from "@/features/apporteurs-reseau/autofacture-donnees";
 import { modeleAffiche } from "@/features/apporteurs-reseau/challenge-affiche";
 import { rendreAffichePdf, reponsePdf } from "@/features/apporteurs-reseau/challenge-affiche-pdf";
@@ -35,6 +38,24 @@ export async function GET(
   requete: Request,
   { params }: { params: Promise<{ id: string; jeton: string; challengeId: string }> },
 ): Promise<Response> {
+  let ip: string | null = null;
+  try {
+    ip = hashIp(await getClientIp());
+  } catch {
+    ip = null;
+  }
+  // Plafond large : un usage normal ne l'atteint pas. Une panne du compteur laisse passer.
+  const debit = await checkRateLimit(`apporteur-dossier:affiche-pdf:${ip ?? "sans-ip"}`, {
+    limit: 60,
+    windowSec: 900,
+    surPanne: "laisser-passer",
+  });
+  if (!debit.allowed) {
+    return new Response("Trop de demandes. Réessayez dans quelques minutes.", {
+      status: 429,
+      headers: { "Content-Type": "text/plain; charset=utf-8", ...ENTETES_PRIVES },
+    });
+  }
   const { id, jeton, challengeId } = await params;
   if (!challengesEspaceActifs()) return introuvable();
   if (id.toLowerCase() === ID_DOSSIER_EXEMPLE || !UUID.test(challengeId)) return introuvable();

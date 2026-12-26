@@ -3,9 +3,9 @@
   "requete_principale": "association qui perd des adhérents",
   "titre_question": "Association qui perd des adhérents : que faire ?",
   "meta_description": "Association qui perd des adhérents : voyez qui n'est pas revenu, comprenez pourquoi, relancez les cotisations et préparez vos dossiers pour les financeurs.",
-  "reponse_directe": "Une association qui perd des adhérents commence par comparer la liste de l'an dernier avec celle d'aujourd'hui, activité par activité, puis appelle les personnes non réinscrites pour connaître leurs raisons. Axion-IA.com aide à organiser ce suivi avec l'IA ; le bureau décide des suites.",
+  "reponse_directe": "Une association qui perd des adhérents gagne à commencer par comparer la liste de l'an dernier avec celle d'aujourd'hui, activité par activité, puis à appeler les personnes non réinscrites pour connaître leurs raisons. Le bureau décide ensuite des suites à donner.",
   "definition": "Une association perd des adhérents quand les personnes ou les structures qui ne renouvellent pas sont plus nombreuses que les nouvelles qui la rejoignent.",
-  "intro": "La salle paraît un peu moins remplie, les cotisations rentrent lentement et un financeur demande des résultats. Vous sentez la baisse, sans pouvoir dire qui est parti, ni à quel moment.\n\nAvant de lancer une campagne d'adhésion, regardez d'abord les personnes que vous aviez déjà. Leurs raisons de partir indiquent quoi changer. Les financeurs, eux, attendent des preuves claires de ce que vous faites.",
+  "intro": "La salle paraît un peu moins remplie, les cotisations rentrent lentement et un financeur demande des résultats. Vous sentez la baisse, sans pouvoir dire qui est parti, ni à quel moment.\n\nAvant de lancer une campagne d'adhésion, regardez d'abord les personnes que vous aviez déjà. Leurs raisons de partir indiquent quoi changer. Les financeurs, eux, attendent des preuves claires de ce que vous faites.\n\nAxion-IA.com peut vous aider à tenir ce suivi des adhérents avec l'IA ; le bureau reste seul à décider des suites.",
   "signaux": [
     "Vous hésitez entre plusieurs fichiers pour savoir combien d'adhérents vous comptez vraiment.",
     "Vous relancez des cotisations tard dans l'année, parfois auprès de personnes qui ont déjà payé.",
@@ -31,7 +31,7 @@
       ]
     },
     {
-      "intertitre": "Redonner une raison de renouveler",
+      "intertitre": "Comment redonner envie de renouveler son adhésion ?",
       "texte": "Un adhérent reste quand il sent l'utilité de son adhésion. Demandez-lui ce qui lui sert, ce qui lui manque et ce qui le gêne.\n\nPuis montrez-lui ce que vous faites pour lui : réponses obtenues, positions défendues, rencontres proposées. Choisissez peu d'actions et tenez-les.\n\nFaites aussi le premier geste envers les nouveaux : un accueil, une personne à appeler, une invitation précise. Un membre qui ne connaît personne s'éloigne plus facilement.",
       "cas": [
         {

@@ -17,7 +17,14 @@ function sources(dossier: string): string[] {
   });
 }
 
-const FICHIERS = sources(RACINE);
+// Écrans d'accès sortis de `_v10` (lot 0-C1) : toujours soumis à la même règle.
+const SORTIS_DE_V10 = [
+  "LienDiscret.tsx",
+  "LienEnvoye.tsx",
+  "PasDeMessage.tsx",
+  "textes-acces.ts",
+].map((f) => join(RACINE, "..", "_communs", f));
+const FICHIERS = [...sources(RACINE), ...SORTIS_DE_V10];
 
 describe("espace apporteur v10 : corps 18 px minimum (sources)", () => {
   it("lit bien des fichiers", () => {

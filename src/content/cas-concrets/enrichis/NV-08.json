@@ -1,9 +1,9 @@
 {
   "id": "NV-08",
   "requete_principale": "compte de résultat par activité",
-  "titre_question": "Comment faire un compte de résultat par activité avec l'IA ?",
-  "meta_description": "Produire un compte de résultat par activité avec l'IA : ventes, achats, heures et charges communes par métier. Exemple fictif, conditions et limites.",
-  "reponse_directe": "L'IA peut préparer un compte de résultat par activité à partir des ventes, des achats, des heures du planning et des charges communes. Axion-IA.com met en place ce calcul avec les TPE et les PME ; vous validez la répartition avec votre expert-comptable.",
+  "titre_question": "L'IA peut-elle préparer un compte de résultat par activité ?",
+  "meta_description": "Préparer un compte de résultat par activité avec l'IA : ventes, achats et heures rattachés à chaque métier, charges communes partagées.",
+  "reponse_directe": "L'IA peut préparer un compte de résultat par activité à partir des ventes, des achats, des heures du planning et des charges communes. La répartition d'une TPE ou d'une PME est d'abord réglée avec Axion-IA.com, puis validée par votre expert-comptable.",
   "definition": "Un compte de résultat par activité montre, pour chaque métier de l'entreprise, les ventes, les dépenses qui lui sont rattachées et ce qu'il reste sur la période.",
   "intertitres": {
     "gain": "Savoir quel métier fait vivre l'entreprise",
@@ -73,7 +73,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "entreprises-accompagnement-ia-tpe-pme-gestion"
   },
   "image": {
     "alt": "Résultat fictif de trois activités d'un pisciniste ; la construction, à zéro, est mise en couleur.",
@@ -87,7 +87,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Ce que laisse chaque métier, trimestre après trimestre",
     "resume_court": "Chaque trimestre, un compte de résultat par activité montre ce que chaque métier laisse, à partir des achats, des ventes et du planning.",

@@ -36,9 +36,19 @@
 import { redirect } from "next/navigation";
 
 import { auth } from "@/auth";
-import { peutConsulter, peutEcrire, type RoleAdmin } from "@/server/auth/habilitations";
+import {
+  peutConsulter,
+  peutEcrire,
+  peutOuvrirRubriqueApporteurs,
+  type RoleAdmin,
+} from "@/server/auth/habilitations";
 
-export type NiveauAcces = "consultation" | "ecriture";
+/**
+ * Les niveaux `apporteurs_*` sont ceux de la rubrique « Apporteurs d'affaires » : mêmes règles que
+ * `consultation` et `ecriture`, sans le rédacteur ni le lecteur.
+ */
+export type NiveauAcces =
+  "consultation" | "ecriture" | "apporteurs_consultation" | "apporteurs_ecriture";
 
 export interface AccesAutorise {
   autorise: true;
@@ -98,7 +108,16 @@ export async function gardePage(
     };
   }
 
-  if (niveau === "ecriture" && !peutEcrire(role)) {
+  if (niveau.startsWith("apporteurs_") && !peutOuvrirRubriqueApporteurs(role)) {
+    const libelle = role !== null ? LIBELLE_ROLE[role] : "inconnu";
+    return {
+      autorise: false,
+      role,
+      motif: `La rubrique « Apporteurs d'affaires » n'est pas ouverte à votre rôle (${libelle}).`,
+    };
+  }
+
+  if (niveau.endsWith("ecriture") && !peutEcrire(role)) {
     const libelle = role !== null ? LIBELLE_ROLE[role] : "inconnu";
     return {
       autorise: false,

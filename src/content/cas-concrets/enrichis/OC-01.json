@@ -1,9 +1,9 @@
 {
   "id": "OC-01",
   "requete_principale": "trier ses mails par urgence",
-  "titre_question": "Comment trier ses mails par urgence avec l'IA ?",
-  "meta_description": "Trier ses mails par urgence avec l'IA : réclamations, devis et factures classés avec le motif. Exemple sur données fictives, conditions et limites.",
-  "reponse_directe": "L'IA peut aider un dirigeant à trier ses mails par urgence : elle range chaque message reçu et dit pourquoi, sans rien supprimer ni répondre. Axion-IA.com met en place ce tri avec les TPE et les PME ; le dirigeant corrige les classements et agit.",
+  "titre_question": "Peut-on trier ses mails par urgence avec l'IA ?",
+  "meta_description": "Trier ses mails par urgence avec l'IA : réclamations, devis et factures classés avec le motif, sans qu'aucun message ne soit supprimé.",
+  "reponse_directe": "Un dirigeant peut trier ses mails par urgence avec l'IA, qui range chaque message reçu et dit pourquoi, sans rien supprimer ni répondre. Avec des TPE et des PME, Axion-IA.com règle ce classement sur leurs propres consignes ; le dirigeant corrige puis agit.",
   "definition": "Trier ses mails par urgence consiste à classer les messages reçus selon le délai dans lequel ils demandent une action, et non selon leur ordre d'arrivée.",
   "intertitres": {
     "gain": "L'important lu avant le bruit",
@@ -58,7 +58,7 @@
     },
     {
       "question": "Comment dire à l'IA ce qui est urgent chez vous ?",
-      "reponse": "Décrivez l'urgence avec vos situations réelles : un client sans eau chaude, un chantier arrêté, une banque qui attend une réponse. Citez aussi les personnes dont les messages passent toujours en haut. Partez de quelques anciens messages classés par vous, puis ajustez après les premiers jours."
+      "reponse": "Pour dire à l'IA ce qui est urgent, décrivez vos situations réelles : un client sans eau chaude, un chantier arrêté, une banque qui attend une réponse. Citez aussi les personnes dont les messages passent toujours en haut. Partez de quelques anciens messages classés par vous, puis ajustez après les premiers jours."
     },
     {
       "question": "Le tri répond-il aux clients à votre place ?",
@@ -77,7 +77,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "accompagnement-ia-pme-dans-la-duree"
   },
   "image": {
     "alt": "Trois lignes du tableau fictif de tri ; la réclamation de Mme Aubert, urgente, est en couleur.",
@@ -91,7 +91,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les messages du dirigeant rangés par urgence, avec le motif",
     "resume_court": "Chaque message du dirigeant est rangé par urgence, avec une ligne qui explique son classement.",

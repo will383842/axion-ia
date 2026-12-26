@@ -1,9 +1,9 @@
 {
   "id": "IS-27",
   "requete_principale": "isoler la caisse du Wi-Fi",
-  "titre_question": "Comment isoler la caisse du Wi-Fi d'un café avec l'IA ?",
-  "meta_description": "Comment isoler la caisse du Wi-Fi d'un café avec l'IA : appareils recensés, trois réseaux proposés, réglages listés. Exemple fictif et limites.",
-  "reponse_directe": "L'IA peut vous aider à isoler la caisse du Wi-Fi des clients en classant vos appareils et en préparant un plan de réseaux séparés. Axion-IA.com met en place cette séparation avec les TPE et les PME ; le responsable donne son accord avant tout réglage.",
+  "titre_question": "L'IA peut-elle isoler la caisse du Wi-Fi d'un café ?",
+  "meta_description": "Isoler la caisse du Wi-Fi d'un café avec l'IA : caisse, caméra et clients répartis sur trois réseaux, et le code d'usine à changer.",
+  "reponse_directe": "L'IA peut aider à isoler la caisse du Wi-Fi des clients en classant les appareils et en proposant des réseaux séparés. Un café ou un restaurant donne son accord avant que les réglages préparés avec Axion-IA.com soient appliqués un par un.",
   "definition": "Isoler la caisse du Wi-Fi consiste à la placer sur un réseau distinct de celui des clients, pour limiter ce que leurs appareils peuvent atteindre.",
   "intertitres": {
     "gain": "Limiter les passages vers la caisse",
@@ -75,7 +75,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "former-equipes-ia-ou-faire-automatiser"
   },
   "image": {
     "alt": "Plan fictif répartissant quatre groupes d'appareils d'un café sur trois réseaux ; la ligne des clients est en couleur.",
@@ -90,7 +90,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Le Wi-Fi des clients placé à part de la caisse",
     "resume_court": "Vos appareils sont listés, puis un plan sépare les clients, la caisse et le matériel de travail avant les réglages.",

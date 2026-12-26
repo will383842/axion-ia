@@ -69,19 +69,82 @@ function dateCivile(jour: string): Date {
   return new Date(Date.UTC(a!, m! - 1, j!, 12));
 }
 
+/** Ce que la règle du régime lit de l'historique et de la fiche. */
+export interface LectureRegime {
+  /** Dernier changement non annulé dont la date d'effet est ≤ `date`. */
+  dernierAu(date: Date): Promise<RegimeFige | null>;
+  /** Premier changement non annulé (date d'effet la plus ancienne). */
+  premier(): Promise<
+    | { regimeAvant: RegimeFige["regimeTva"]; numeroTvaAvant: string | null; effetAu: Date }
+    | undefined
+  >;
+  fiche(): Promise<RegimeFige>;
+}
+
+/** La lecture directe : une requête par question (facturation, console). */
+function lectureDirecte(apporteurId: string): LectureRegime {
+  return {
+    dernierAu: (date) =>
+      prisma.apporteurRegimeTvaChangement.findFirst({
+        where: { apporteurId, annuleAt: null, effetAu: { lte: date } },
+        orderBy: [{ effetAu: "desc" }, { saisiAt: "desc" }],
+        select: { regimeTva: true, numeroTva: true },
+      }),
+    premier: async () =>
+      (
+        await prisma.apporteurRegimeTvaChangement.findMany({
+          where: { apporteurId, annuleAt: null },
+          orderBy: [{ effetAu: "asc" }, { saisiAt: "asc" }],
+          select: { regimeAvant: true, numeroTvaAvant: true, effetAu: true },
+        })
+      )[0],
+    fiche: () => regimeDeLaFiche(apporteurId),
+  };
+}
+
+/**
+ * La lecture GROUPÉE : tout l'historique d'UN apporteur en une requête, pour répondre à plusieurs
+ * jours (espace de l'apporteur). Mêmes réponses que la lecture directe.
+ */
+export function lectureGroupeeDesRegimes(
+  apporteurId: string,
+  regimeFiche: RegimeFige["regimeTva"],
+): LectureRegime {
+  const lire = () =>
+    prisma.apporteurRegimeTvaChangement.findMany({
+      where: { apporteurId, annuleAt: null },
+      orderBy: [{ effetAu: "asc" }, { saisiAt: "asc" }],
+      select: {
+        regimeTva: true,
+        numeroTva: true,
+        regimeAvant: true,
+        numeroTvaAvant: true,
+        effetAu: true,
+      },
+    });
+  let historique: ReturnType<typeof lire> | null = null;
+  const tout = () => (historique ??= lire());
+  return {
+    dernierAu: async (date) =>
+      (await tout()).filter((c) => c.effetAu.getTime() <= date.getTime()).at(-1) ?? null,
+    premier: async () => (await tout())[0],
+    fiche: async () => ({ regimeTva: regimeFiche, numeroTva: null }),
+  };
+}
+
 /**
  * Le régime applicable à une autofacture ÉTABLIE le `jour` (jour de Paris, « AAAA-MM-JJ ») : le
  * dernier changement non annulé dont la date d'effet est ≤ ce jour (à égalité, le plus récemment
  * saisi) ; à défaut — ou si la table manque —, la fiche. Ne dépend donc pas de la bascule de la fiche :
  * un changement daté du jour s'applique même si `basculerRegimesDuJour` n'a pas encore tourné.
  */
-export async function regimeApplicableAu(apporteurId: string, jour: string): Promise<RegimeFige> {
+export async function regimeApplicableAu(
+  apporteurId: string,
+  jour: string,
+  lecture: LectureRegime = lectureDirecte(apporteurId),
+): Promise<RegimeFige> {
   try {
-    const c = await prisma.apporteurRegimeTvaChangement.findFirst({
-      where: { apporteurId, annuleAt: null, effetAu: { lte: dateCivile(jour) } },
-      orderBy: [{ effetAu: "desc" }, { saisiAt: "desc" }],
-      select: { regimeTva: true, numeroTva: true },
-    });
+    const c = await lecture.dernierAu(dateCivile(jour));
     if (c) {
       return {
         regimeTva: c.regimeTva,
@@ -90,12 +153,7 @@ export async function regimeApplicableAu(apporteurId: string, jour: string): Pro
     }
     // Jour AVANT le premier changement : le régime d'alors est celui d'AVANT ce changement, jamais
     // celui de la fiche (déjà basculée). Cas du rattrapage d'une pièce émise avant la date d'effet.
-    const suivant = await prisma.apporteurRegimeTvaChangement.findMany({
-      where: { apporteurId, annuleAt: null },
-      orderBy: [{ effetAu: "asc" }, { saisiAt: "asc" }],
-      select: { regimeAvant: true, numeroTvaAvant: true, effetAu: true },
-    });
-    const premier = suivant[0];
+    const premier = await lecture.premier();
     if (premier && premier.regimeAvant && premier.effetAu.getTime() > dateCivile(jour).getTime()) {
       return {
         regimeTva: premier.regimeAvant,
@@ -105,7 +163,19 @@ export async function regimeApplicableAu(apporteurId: string, jour: string): Pro
   } catch {
     // Table absente (migration pas encore passée) : la fiche, comme avant.
   }
-  return regimeDeLaFiche(apporteurId);
+  return lecture.fiche();
+}
+
+/**
+ * Le régime d'une pièce SANS ligne figée : celui du jour d'émission de la pièce, jamais celui de la
+ * fiche d'aujourd'hui. Règle partagée par la liste à virer de la console et l'espace de l'apporteur.
+ */
+export async function regimeAuJourDEmission(
+  apporteurId: string,
+  emiseLe: Date,
+  lecture?: LectureRegime,
+): Promise<RegimeFige["regimeTva"]> {
+  return (await regimeApplicableAu(apporteurId, jourParis(emiseLe), lecture)).regimeTva;
 }
 
 /** Les pièces figées (régime, numéro de TVA, totaux) de ces numéros ; table absente = aucune. */

@@ -1,9 +1,9 @@
 {
   "id": "SP-54",
   "requete_principale": "renouvellement de contrat logiciel",
-  "titre_question": "Comment gérer le renouvellement de contrat logiciel avec l'IA ?",
-  "meta_description": "Préparer un renouvellement de contrat logiciel avec l'IA : échéance, usage et demandes du client réunis. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut préparer chaque renouvellement de contrat logiciel en réunissant échéance, usage et demandes du client, puis en rédigeant, si besoin, un message de rendez-vous. Axion-IA.com met en place ce suivi avec les TPE et les PME ; votre commercial relit ce message et l'envoie.",
+  "titre_question": "L'IA peut-elle gérer un renouvellement de contrat logiciel ?",
+  "meta_description": "Gérer le renouvellement de contrat logiciel avec l'IA : échéance, usage et demandes du client réunis pour préparer le rendez-vous à temps.",
+  "reponse_directe": "Oui, l'IA peut aider à gérer un renouvellement de contrat logiciel : elle réunit échéance, usage et demandes du client, puis rédige un message. Votre commercial le relit avant envoi ; Axion-IA.com relie ces informations pour les éditeurs de logiciels, TPE ou PME.",
   "definition": "Un renouvellement de contrat logiciel est le moment où le client poursuit, ajuste ou arrête son accès au produit, à la date prévue avec l'éditeur.",
   "intertitres": {
     "gain": "Parler au client avant la date prévue",
@@ -75,7 +75,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "agence-ia-consultant-ou-cabinet-pme"
   },
   "image": {
     "alt": "Trois échéances fictives de clients sous contrat ; la plus proche, celle de Garage Sol, est mise en couleur.",
@@ -89,7 +89,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Chaque échéance de contrat préparée client par client",
     "resume_court": "Échéances, usage et demandes sont réunis par client, pour que votre commercial prépare son rendez-vous avant la date de renouvellement.",

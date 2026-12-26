@@ -1,7 +1,7 @@
 {
   "slug": "trop-de-stock-argent-immobilise",
   "requete_principale": "stock dormant",
-  "titre_question": "Stock dormant : que faire pour récupérer votre argent ?",
+  "titre_question": "Stock dormant : comment récupérer votre argent ?",
   "meta_description": "Stock dormant : listez ce qui ne se vend plus, chiffrez l'argent bloqué, choisissez quoi retourner ou brader et ajustez vos prochaines commandes.",
   "reponse_directe": "Face à un stock dormant, commencez par lister les articles sans vente depuis une durée que vous fixez, avec leur prix d'achat, puis suspendez leur réapprovisionnement. Axion-IA.com aide les TPE et les PME à tenir cette liste avec l'IA ; le dirigeant choisit la suite.",
   "definition": "Un stock dormant regroupe les produits, pièces ou matières achetés par l'entreprise qui n'ont connu ni vente ni utilisation pendant la durée qu'elle a choisie comme repère.",
@@ -16,7 +16,7 @@
   ],
   "parties": [
     {
-      "intertitre": "Chiffrer ce qui ne bouge plus",
+      "intertitre": "Combien d'argent dort dans votre réserve ?",
       "texte": "Une impression de réserve encombrée ne suffit pas pour décider. Fixez une durée sans vente, adaptée à votre métier, puis notez pour chaque article concerné la quantité, le prix d'achat et la date de dernière sortie.\n\nMettez à part ce que vous gardez volontairement, comme une pièce de rechange rare.",
       "cas": [
         {
@@ -136,7 +136,7 @@
     },
     "lecture": "La réserve immobile représente 2 100 € d'achats. Les lampes, 200 €, sont gardées pour la vitrine. Restent 1 900 € à traiter, en commençant par les vases, soit 900 €. Ce prix d'achat ne dit pas la somme qui reviendra."
   },
-  "premier_pas": "Lundi, choisissez une seule étagère ou une seule famille d'articles. Comptez ce qui s'y trouve et notez le prix d'achat avec vos factures. Cherchez la dernière vente dans votre caisse ou votre logiciel.\n\nMarquez ensuite chaque ligne : garder, retourner, vendre autrement. Retirez ces références de la prochaine commande tant que vous n'avez pas décidé.",
+  "premier_pas": "Avant de repasser commande, choisissez une seule étagère ou une seule famille d'articles. Comptez ce qui s'y trouve et notez le prix d'achat avec vos factures. Cherchez la dernière vente dans votre caisse ou votre logiciel.\n\nMarquez ensuite chaque ligne : garder, retourner, vendre autrement. Retirez ces références de la prochaine commande tant que vous n'avez pas décidé.",
   "limites": [
     "L'IA ne compte pas vos cartons : si le stock enregistré est faux, la liste et les propositions de commande le seront aussi.",
     "L'IA ne vend pas les invendus et ne promet aucun prix de reprise : le fournisseur et vos clients restent libres.",
@@ -157,8 +157,8 @@
       "reponse": "Quand le stock informatique est faux, commencez par un comptage limité aux articles qui coûtent le plus cher ou qui posent souvent problème. Corrigez les quantités, puis cherchez d'où vient l'écart : réception non saisie, casse oubliée, vente passée sous une autre référence. Étendez ensuite le contrôle, famille par famille, avant de vous fier aux alertes."
     },
     {
-      "question": "Mon logiciel de caisse suffit-il pour repérer un stock dormant ?",
-      "reponse": "Votre logiciel de caisse suffit peut-être déjà pour sortir la liste des articles sans vente. Vérifiez qu'il donne aussi la quantité, le prix d'achat et la date de dernière vente. S'il manque une information, un export dans un tableur permet souvent de démarrer. Changer d'outil n'est pas la première chose à faire."
+      "question": "Comment sortir la liste des articles qui ne se vendent plus ?",
+      "reponse": "Votre caisse suffit peut-être déjà pour sortir la liste des articles sans vente. Vérifiez qu'elle donne aussi la quantité, le prix d'achat et la date de dernière vente. S'il manque une information, un export dans un tableur permet souvent de démarrer le suivi."
     },
     {
       "question": "Comment commander sans retomber dans le même excès ?",

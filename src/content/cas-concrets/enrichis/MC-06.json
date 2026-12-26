@@ -1,9 +1,9 @@
 {
   "id": "MC-06",
   "requete_principale": "commande de produits de revente",
-  "titre_question": "Comment préparer la commande de produits de revente avec l'IA ?",
-  "meta_description": "Préparer la commande de produits de revente avec l'IA : stock en rayon, usage en cabine, flacons qui dorment. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut préparer la commande de produits de revente d'un salon à partir des ventes et de l'usage en cabine, et signaler les flacons qui dorment. Axion-IA.com met en place ce suivi avec les TPE et PME ; vous validez chaque commande.",
+  "titre_question": "L'IA peut-elle préparer la commande de produits de revente ?",
+  "meta_description": "La commande de produits de revente préparée par l'IA : stock, usage en cabine et niveau voulu. Exemple : dix flacons à commander, une gamme à décider.",
+  "reponse_directe": "Oui, l'IA peut préparer la commande de produits de revente d'un salon d'après les ventes, l'usage en cabine et le niveau voulu. La gérante valide chaque commande et décide du sort des flacons dormants, dans un suivi qu'Axion-IA.com installe avec les TPE.",
   "definition": "Une commande de produits de revente est la liste des articles à racheter au fournisseur pour que le salon puisse les proposer aux clientes et aux clients.",
   "intertitres": {
     "gain": "Voir la rupture avant le rayon vide",
@@ -75,7 +75,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "accompagnement-ia-pme-dans-la-duree"
   },
   "image": {
     "alt": "Trois lignes du tableau fictif de réassort ; l'huile, à décider, est mise en couleur.",
@@ -89,7 +89,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "La commande de produits préparée à partir des ventes",
     "resume_court": "Les ventes et l'usage en cabine servent à proposer la commande, et les produits sans mouvement sont signalés.",
