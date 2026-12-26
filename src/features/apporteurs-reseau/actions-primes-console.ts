@@ -82,6 +82,7 @@ export type CodeErreurPrime =
   | "commission_non_gardable"
   | "rapport_non_date"
   | "attente_rapport"
+  | "demande_en_cours"
   | "lien_client"
   | "origine_non_controlee"
   | "prime_acquise"
@@ -118,13 +119,15 @@ const MESSAGES: Record<CodeErreurPrime, string> = {
   rapport_non_date:
     "La remise du rapport d'une Journée comptée n'est pas datée : à vérifier avant de valider.",
   attente_rapport:
-    "Trop tôt : la prime se valide 30 jours après la remise du rapport de chaque Journée comptée.",
+    "Trop tôt : la prime attend le nombre de jours écrit au règlement, après la remise du rapport de chaque Journée comptée.",
+  demande_en_cours:
+    "Un client a demandé un remboursement et attend la réponse : la prime attend aussi.",
   lien_client:
-    "Une entreprise cliente partage une adresse ou un domaine d'e-mail avec l'apporteur : à vérifier avant de valider.",
+    "Une entreprise cliente partage une adresse ou un domaine d'e-mail avec l'apporteur. Vérifiez : SIREN différents, dirigeants différents, commande non passée par l'apporteur. Écrivez ce que vous avez vérifié, puis validez ; si le lien est réel, refusez la prime.",
   origine_non_controlee:
     "Cochez la case : l'origine de chaque Journée doit être contrôlée à la main avant de valider.",
   prime_acquise:
-    "Le virement de cette prime est fait : elle est acquise. Seule une fraude la fait reprendre.",
+    "Le virement de cette prime est fait : elle est acquise. Dans l'outil, seule une fraude la fait reprendre. Erreur de calcul ou double versement : à traiter avec la direction.",
   pas_versee: "La reprise pour fraude ne concerne qu'une prime dont le virement est fait.",
   technique: "Validation impossible. Réessayez.",
 };
@@ -220,7 +223,11 @@ async function tracer(
  * Valide une prime `a_valider` : recompte, registre, litige, puis écrit `validee` + la commission
  * `prime_challenge` dans une transaction sérialisable (un seul clic ne peut créer qu'une commission).
  */
-export async function validerPrime(id: string, origineControlee = false): Promise<ResultatPrime> {
+export async function validerPrime(
+  id: string,
+  origineControlee = false,
+  lienVerifie = "",
+): Promise<ResultatPrime> {
   const s = await sessionPrime();
   if (!s.ok) return { ok: false, code: s.code, message: MESSAGES[s.code] };
   if (!UUID.test(id)) return refus("inconnu");
@@ -324,10 +331,13 @@ export async function validerPrime(id: string, origineControlee = false): Promis
       preuves: recompte.preuves,
       aujourdhui: jourParisDe(new Date()),
     });
-    if (controle) {
+    // Adresse ou domaine en commun : un INDICE, jamais une preuve. Le super administrateur a vérifié et dit
+    // quoi. Aucun autre refus ne se passe outre.
+    const motifLien = controle === "lien_client" ? motifValide(lienVerifie) : null;
+    if (controle && !motifLien) {
       await prisma.challengePrime.updateMany({
         where: { id, statut: "a_valider" },
-        data: { motif: `[contrôle] ${MESSAGES[controle]}`.slice(0, 300) },
+        data: { motif: `[contrôle] ${controle} : ${MESSAGES[controle]}`.slice(0, 300) },
       });
       await tracer("challenge_prime.validation_refusee", id, s.adminId, { controle });
       return refus(controle);
@@ -493,6 +503,7 @@ export async function validerPrime(id: string, origineControlee = false): Promis
       avant,
       statutVigilance: vigilance.statut,
       origineControleeALaMain: true,
+      ...(motifLien ? { lienClientVerifie: motifLien } : {}),
     });
     // Après la transaction, comme les autres créations de commission : le franchissement du seuil
     // de vigilance déclenche la demande de pièces. Son échec ne remet pas en cause l'écriture.
@@ -551,7 +562,7 @@ export async function refuserPrime(id: string, motif: string): Promise<ResultatP
 export async function validerPrimeAction(fd: FormData): Promise<void> {
   const id = texte(fd, "id");
   const challengeId = texte(fd, "challengeId");
-  const r = await validerPrime(id, texte(fd, "origine") === "on");
+  const r = await validerPrime(id, texte(fd, "origine") === "on", texte(fd, "lien"));
   if (!r.ok) return redirect(`${primesListe(challengeId)}?erreur=${r.code}`);
   revalidatePath(primesListe(challengeId));
   redirect(`${primesListe(challengeId)}?retour=validee`);
@@ -637,6 +648,7 @@ async function reprendreVersee(
   motif: string,
   annulationLe: Date,
   maintenant: Date,
+  prevenir = true,
 ): Promise<ResultatPrime | { ok: true }> {
   const montant = commission.montantCents ?? 0;
   const deja = await repriseLiee(tx, commission);
@@ -653,6 +665,7 @@ async function reprendreVersee(
     if (!r.ok) return { ok: false, code: "reprise_impossible", message: r.message };
     repriseId = r.repriseId;
   }
+  if (!prevenir) return { ok: true };
   await sansBloquer(() =>
     prevenirAjustement({
       apporteurId: commission.apporteurId,
@@ -877,7 +890,8 @@ export async function reprendrePrimePourFraude(id: string, motif: string): Promi
       if (!commission || commission.statut !== "versee") return { fin: refus("pas_versee") };
       const maintenant = new Date();
       const annulationLe = relue.statut === "a_reprendre" ? relue.majAt : maintenant;
-      const r = await reprendreVersee(tx, commission, complet, annulationLe, maintenant);
+      // L'e-mail de reprise parle d'un avoir du client : faux pour une fraude, il ne part pas.
+      const r = await reprendreVersee(tx, commission, complet, annulationLe, maintenant, false);
       if (!r.ok) return { fin: r };
       const maj = await tx.challengePrime.updateMany({
         where: { id, statut: relue.statut },

@@ -5,7 +5,7 @@
 
 import { AdminBloc } from "@/components/admin/ui/AdminBloc";
 import { IssueInconnueBoutons } from "@/components/admin/qualiopi/IssueInconnueBoutons";
-import { libelleTemplateEmail } from "@/server/email/outbox-policy";
+import { libelleEmailReglable } from "@/server/email/templates-reglables";
 import { listerIssuesInconnues } from "@/server/email/trancher-issue-outbox";
 
 const quand = (d: Date): string =>
@@ -40,7 +40,7 @@ export async function EmailsIssueInconnue({
         {lignes.map((l) => (
           <li key={l.id} className="flex flex-col gap-[var(--space-admin-2)]">
             <p className="m-0 text-[length:var(--text-admin-sm)]">
-              <strong>{libelleTemplateEmail(l.template)}</strong> — {l.sujet}
+              <strong>{libelleEmailReglable(l.template)}</strong> — {l.sujet}
               <br />
               Pour {l.recipient}, approuvé le {quand(l.approuveAt)}
             </p>

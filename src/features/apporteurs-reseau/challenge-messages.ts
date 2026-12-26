@@ -39,6 +39,10 @@ export const MESSAGES_ERREUR = {
     "Le règlement parle d'un prix que le calcul ne sait pas lire. Écrivez : « son prix net facturé est d'au moins … € HT », ou retirez la phrase.",
   prix_minimum_non_regle:
     "Le prix minimum réglé sur le serveur n'est pas celui du règlement. Faites-le régler avant de publier.",
+  rapport_non_lu:
+    "Le règlement parle du rapport d'une façon que le contrôle ne sait pas lire. Écrivez : « attend 30 jours après la remise du rapport », ou retirez la phrase.",
+  auto_achat_non_lu:
+    "Le règlement parle d'un achat par l'apporteur d'une façon que le contrôle ne sait pas lire. Écrivez : « Une Journée commandée par vous ou par votre propre entreprise ne compte pas », ou retirez la phrase.",
   confirmer_archivage: "Confirmez d'abord l'archivage.",
   pas_brouillon: "Ce challenge n'est plus un brouillon : sa règle ne peut plus être modifiée.",
   sans_date_limite: "Indiquez la date limite de paiement du client avant de publier.",
