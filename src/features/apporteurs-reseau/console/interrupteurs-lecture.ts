@@ -11,6 +11,17 @@ import {
   type CleEquipe,
 } from "@/server/equipe/interrupteurs";
 
+import { contactAutoActif } from "../contact-auto";
+import { pilotesV10 } from "../design-v10/interrupteur-espace-v10";
+import { emailsReservationActifs } from "../emails-reservation-regles";
+import { contrat2_11Actif } from "../interrupteur-contrat-2-11";
+import { contrat2_12Actif } from "../interrupteur-contrat-2-12";
+import { kbisAutoActif } from "../interrupteur-kbis-auto";
+import { lienReservationActif } from "../interrupteur-lien-reservation";
+import { validationParRendezVousActive } from "../interrupteur-rendez-vous";
+import { reservationSuffitActive } from "../interrupteur-reservation-suffit";
+import { modePurgeRgpd } from "../purge-rgpd";
+import { emailRefusAllume } from "../refus-annonce";
 import {
   NON_BRANCHES,
   VARIABLES_NON_BRANCHEES,
@@ -19,6 +30,7 @@ import {
   THEME_EQUIPE,
   THEMES_EQUIPE,
   VARIABLES_APPORTEUR,
+  type Conteneur,
   type NatureRisque,
   type ThemeEquipe,
 } from "./interrupteurs-registre";
@@ -47,6 +59,7 @@ export interface LigneVariable {
   /** Aucun lecteur dans le code : l'allumer ne change rien. */
   nonBranche: boolean;
   risque: NatureRisque | null;
+  conteneur: Conteneur | null;
 }
 
 export interface LigneSousReglage {
@@ -70,10 +83,30 @@ export interface VueInterrupteurs {
   /** Nombre de comptes autorisés à forcer une mise en ligne (jamais leurs identifiants). */
   nbAutorisesForcage: number;
   variables: LigneVariable[];
+  /** Nombre d'apporteurs pilotes du nouvel espace (jamais leurs identifiants). */
+  nbPilotesV10: number;
 }
 
 export const CLES_EQUIPE_ECRAN: readonly CleEquipe[] = Object.values(CLES_EQUIPE);
 
+/**
+ * Variables lues par la MÊME fonction que le code métier (gardes comprises : un contrat 2.12 sans le 2.11 est éteint).
+ * Ces fonctions lisent l'environnement du processus, ici le conteneur du site.
+ */
+const LECTURES_METIER: Readonly<Record<string, () => boolean>> = {
+  APPORTEURS_CONTACT_AUTO: contactAutoActif,
+  APPORTEURS_CONTRAT_2_11: () => contrat2_11Actif(),
+  APPORTEURS_CONTRAT_2_12: () => contrat2_12Actif(),
+  APPORTEURS_DECLARATION_EMAILS_ENABLED: emailsReservationActifs,
+  APPORTEURS_EMAIL_REFUS: emailRefusAllume,
+  APPORTEURS_KBIS_AUTO: kbisAutoActif,
+  APPORTEURS_LIEN_RESERVATION_ENABLED: lienReservationActif,
+  APPORTEURS_PURGE_RGPD: () => modePurgeRgpd() !== null,
+  APPORTEURS_RESERVATION_SUFFIT: reservationSuffitActive,
+  APPORTEURS_VALIDATION_RDV: validationParRendezVousActive,
+};
+
+/** `env` ne sert qu'aux variables sans fonction métier dans `LECTURES_METIER`. */
 export function lireVariables(
   env: Readonly<Record<string, string | undefined>> = process.env,
 ): LigneVariable[] {
@@ -81,9 +114,10 @@ export function lireVariables(
     nom: v.nom,
     libelle: v.libelle,
     effet: v.effet,
-    actif: env[v.nom] === "true",
+    actif: LECTURES_METIER[v.nom]?.() ?? env[v.nom] === "true",
     nonBranche: VARIABLES_NON_BRANCHEES.has(v.nom),
     risque: v.risque ?? null,
+    conteneur: v.conteneur ?? null,
   }));
 }
 
@@ -123,5 +157,6 @@ export async function lireInterrupteursConsole(): Promise<VueInterrupteurs> {
     })),
     nbAutorisesForcage: autorises.length,
     variables: lireVariables(),
+    nbPilotesV10: pilotesV10().length,
   };
 }

@@ -1,5 +1,5 @@
 // Interrupteurs du réseau d'apporteurs (IMP-42). Tous éteints par défaut ; rien ne s'allume tout seul.
-// `equipe.*` : bascule réservée au super administrateur, tracée au journal. `APPORTEUR_*` : lecture seule (Coolify).
+// `equipe.*` : bascule réservée au super administrateur, tracée au journal. `APPORTEUR(S)_*` : lecture seule (Coolify).
 import Link from "next/link";
 
 import { BasculeInterrupteurEquipe } from "@/components/admin/apporteurs/BasculeInterrupteurEquipe";
@@ -9,6 +9,7 @@ import { dateFr } from "@/features/apporteurs-reseau/autofacture-donnees";
 import { lireInterrupteursConsole } from "@/features/apporteurs-reseau/console/interrupteurs-lecture";
 import {
   CLE_LISTE_FORCAGE,
+  LIBELLE_CONTENEUR,
   MENTION_NON_BRANCHE,
   MESSAGE_RISQUE,
 } from "@/features/apporteurs-reseau/console/interrupteurs-registre";
@@ -144,6 +145,10 @@ export default async function InterrupteursApporteursPage({
         <p className="mb-[var(--space-admin-3)]">
           Ces variables se changent dans Coolify, pas depuis cet écran. Absente = éteinte.
         </p>
+        <p role="note" className="mb-[var(--space-admin-3)]">
+          <strong>Cet écran lit seulement le conteneur du site.</strong> Le worker est un autre
+          conteneur, avec ses propres variables : leur état n&apos;est pas visible ici.
+        </p>
         <ul className="flex flex-col gap-[var(--space-admin-3)]">
           {vue.variables.map((v) => (
             <li key={v.nom} className="flex flex-col gap-1" data-nom={v.nom}>
@@ -162,9 +167,25 @@ export default async function InterrupteursApporteursPage({
                 ) : null}
               </div>
               <span>Ce que ça change : {v.effet}</span>
+              {v.conteneur ? <span>{LIBELLE_CONTENEUR[v.conteneur]}</span> : null}
               <DetailTechnique nom={v.nom} />
             </li>
           ))}
+          <li className="flex flex-col gap-1" data-nom="APPORTEUR_ESPACE_V10_PILOTES">
+            <div className="flex flex-wrap items-center gap-[var(--space-admin-3)]">
+              <strong>Apporteurs pilotes du nouvel espace (V10)</strong>
+              <AdminBadge tone={vue.nbPilotesV10 > 0 ? "warning" : "neutral"}>
+                {vue.nbPilotesV10 === 0
+                  ? "Aucun"
+                  : `${vue.nbPilotesV10} pilote${vue.nbPilotesV10 > 1 ? "s" : ""}`}
+              </AdminBadge>
+            </div>
+            <span>
+              Ce que ça change : ces apporteurs voient le nouvel espace même interrupteur éteint.
+              Les identifiants ne sont pas affichés.
+            </span>
+            <DetailTechnique nom="APPORTEUR_ESPACE_V10_PILOTES" />
+          </li>
         </ul>
       </AdminCard>
     </AdminPageShell>
