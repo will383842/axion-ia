@@ -75,7 +75,7 @@ export function EcheancesFormateur({ echeances }: EcheancesFormateurProps): Reac
                 {e.avancement !== undefined && e.avancement.total > 0 ? (
                   <span className="text-fg-muted font-normal">
                     {" "}
-                    — {e.avancement.fait}/{e.avancement.total}
+                    ({e.avancement.fait}/{e.avancement.total})
                   </span>
                 ) : null}
               </p>
@@ -110,7 +110,7 @@ export function EcheancesFormateur({ echeances }: EcheancesFormateurProps): Reac
 
       {reste > 0 && (
         <p className="text-fg-muted efb-tp text-xs">
-          {reste} autre{reste > 1 ? "s" : ""} point{reste > 1 ? "s" : ""} à traiter — voir le détail
+          {reste} autre{reste > 1 ? "s" : ""} point{reste > 1 ? "s" : ""} à traiter : voir le détail
           formation par formation.
         </p>
       )}
