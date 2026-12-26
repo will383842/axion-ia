@@ -25,12 +25,27 @@ export const MOTIFS_RETRAIT: Readonly<
   autre: "Autre motif",
 };
 
+/** Ligne notée « publiée » que la fiche ne montre plus (retirée ou remplacée par un autre chemin). */
+export const PLUS_AFFICHEE = "N'est plus affichée";
+
+export const RAISONS_REFUS: Readonly<Record<string, string>> = {
+  plusieurs_visages: "Plusieurs visages",
+  aucun_visage: "Aucun visage",
+  texte: "Texte sur l'image",
+  contenu: "Contenu refusé",
+  floue: "Photo floue",
+};
+
+export const RAISONS_NON_PUBLICATION: Readonly<Record<string, string>> = {
+  vision_eteinte: "Vérification automatique éteinte",
+  delai: "Vérification trop longue",
+  erreur: "Erreur pendant la vérification",
+  budget: "Budget de vérification atteint",
+  limite: "Limite du jour atteinte",
+  abandon: "Vérification abandonnée",
+};
+
 /** Un code inconnu s'affiche tel quel : une valeur neuve ne cache jamais une ligne. */
 export function libelle(table: Readonly<Record<string, string>>, code: string): string {
   return table[code] ?? code;
-}
-
-/** Retrait possible sur la photo en place ou une photo remplacée (même règle que le circuit). */
-export function peutEtreRetiree(etat: string): boolean {
-  return etat === "publiee" || etat === "precedente";
 }

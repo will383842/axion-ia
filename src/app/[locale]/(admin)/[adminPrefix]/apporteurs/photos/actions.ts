@@ -12,6 +12,8 @@ import { consoleV10Active } from "@/features/apporteurs-reseau/design-v10/interr
 import { requireHabilitation } from "@/server/actions/qualiopi/_guards";
 import { retirerPhotoParLaConsole } from "@/server/equipe/photo-auto/circuit";
 
+import { estRetirable } from "./lecture";
+
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const PREFIXE = /^[A-Za-z0-9_-]{1,80}$/;
 
@@ -32,6 +34,10 @@ export async function retirerPhotoConsoleAction(fd: FormData): Promise<void> {
   const liste = `/fr/${adminPrefix}/apporteurs/photos`;
   const retour = `${liste}/${apporteurId}`;
   if (champ("confirmation") !== "oui") redirect(`${retour}?retrait=confirmation`);
+  // Cacher le bouton ne suffit pas : une page ouverte avant un changement de photo garde son formulaire.
+  if (!(await estRetirable(apporteurId, photoId).catch(() => false))) {
+    redirect(`${retour}?retrait=echec`);
+  }
   const r = await retirerPhotoParLaConsole({
     apporteurId,
     photoId,

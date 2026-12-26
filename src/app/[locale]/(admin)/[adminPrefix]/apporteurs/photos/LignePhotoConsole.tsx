@@ -7,7 +7,15 @@ import { MOTIFS_RETRAIT_PHOTO_CONSOLE } from "@/features/apporteurs-reseau/page-
 
 import { retirerPhotoConsoleAction } from "./actions";
 import type { LignePhoto } from "./lecture";
-import { ETATS, MOTIFS_RETRAIT, ORIGINES, libelle, peutEtreRetiree } from "./libelles";
+import {
+  ETATS,
+  MOTIFS_RETRAIT,
+  ORIGINES,
+  PLUS_AFFICHEE,
+  RAISONS_NON_PUBLICATION,
+  RAISONS_REFUS,
+  libelle,
+} from "./libelles";
 
 const DATE = new Intl.DateTimeFormat("fr-FR", {
   dateStyle: "medium",
@@ -26,10 +34,18 @@ export function LignePhotoConsole({
   avecNom: boolean;
 }) {
   const base = `/fr/${adminPrefix}/apporteurs`;
+  const etat =
+    ligne.etat === "publiee" && !ligne.enPlace ? PLUS_AFFICHEE : libelle(ETATS, ligne.etat);
+  const raison =
+    ligne.etat === "refusee" && ligne.refusMotif
+      ? libelle(RAISONS_REFUS, ligne.refusMotif)
+      : ligne.etat === "non_publiee" && ligne.raisonNonPublication
+        ? libelle(RAISONS_NON_PUBLICATION, ligne.raisonNonPublication)
+        : null;
   return (
     <AdminCard as="article">
       <div className="flex flex-wrap items-start gap-[var(--space-admin-3)]">
-        {ligne.etat === "publiee" ? (
+        {ligne.enPlace ? (
           // eslint-disable-next-line @next/next/no-img-element -- route admin protégée, no-store : pas d'optimiseur
           <img
             src={`/api/admin/equipe/photo/${ligne.memberId}`}
@@ -45,15 +61,18 @@ export function LignePhotoConsole({
         <div className="min-w-0 flex-1 break-words">
           {avecNom ? (
             <p className="font-semibold">
-              <Link href={`${base}/${ligne.apporteurId}`} className="underline">
+              <Link
+                href={`${base}/${ligne.apporteurId}`}
+                className="inline-flex min-h-[44px] items-center underline"
+              >
                 {ligne.nom}
               </Link>
             </p>
           ) : null}
           <p>
-            <span className="font-semibold">{libelle(ETATS, ligne.etat)}</span> ·{" "}
-            {libelle(ORIGINES, ligne.origine)}
+            <span className="font-semibold">{etat}</span> · {libelle(ORIGINES, ligne.origine)}
           </p>
+          {raison ? <p className="text-[length:var(--text-admin-sm)]">Raison : {raison}</p> : null}
           <p className="text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-muted)]">
             Reçue le {DATE.format(ligne.creeAt)}
             {ligne.publieeAt ? ` · mise en place le ${DATE.format(ligne.publieeAt)}` : ""}
@@ -70,14 +89,21 @@ export function LignePhotoConsole({
           ) : null}
           {avecNom ? (
             <p>
-              <Link href={`${base}/photos/${ligne.apporteurId}`} className="underline">
-                Voir l&apos;historique
+              <Link
+                href={`${base}/photos/${ligne.apporteurId}`}
+                className="inline-flex min-h-[44px] items-center underline"
+              >
+                <span>
+                  Voir l&apos;historique<span className="sr-only"> de {ligne.nom}</span>
+                </span>
               </Link>
             </p>
           ) : null}
-          {peutEtreRetiree(ligne.etat) ? (
+          {ligne.retirable ? (
             <details className="mt-[var(--space-admin-2)]">
-              <summary className="cursor-pointer underline">Retirer cette photo</summary>
+              <summary className="min-h-[44px] cursor-pointer py-3 underline">
+                Retirer cette photo<span className="sr-only"> de {ligne.nom}</span>
+              </summary>
               <form
                 action={retirerPhotoConsoleAction}
                 className="mt-[var(--space-admin-2)] space-y-2"

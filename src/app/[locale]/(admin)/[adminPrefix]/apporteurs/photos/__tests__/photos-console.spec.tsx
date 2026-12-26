@@ -9,6 +9,8 @@ const m = vi.hoisted(() => ({
   dossiers: vi.fn(),
   journal: vi.fn(),
   retirer: vi.fn(),
+  fiches: vi.fn(),
+  une: vi.fn(),
 }));
 vi.mock("next/navigation", () => ({
   notFound: () => {
@@ -31,8 +33,8 @@ vi.mock("@/server/auth/garde-page", () => ({
 vi.mock("@/server/actions/qualiopi/_guards", async () => {
   const { peutEngager } = await import("@/server/auth/habilitations");
   return {
-    requireHabilitation: async () => {
-      if (!peutEngager(m.role, "retirer_photo_apporteur")) throw new Error("forbidden");
+    requireHabilitation: async (acte: Parameters<typeof peutEngager>[1]) => {
+      if (!peutEngager(m.role, acte)) throw new Error("forbidden");
       return { userId: "admin-essai", role: m.role };
     },
   };
@@ -41,7 +43,8 @@ vi.mock("@/server/equipe/photo-auto/circuit", () => ({ retirerPhotoParLaConsole:
 vi.mock("@/lib/pii-lisible", () => ({ lirePii: (v: string) => v }));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
-    teamMemberPhoto: { findMany: m.photos },
+    teamMemberPhoto: { findMany: m.photos, findFirst: m.une },
+    teamMember: { findMany: m.fiches },
     apporteurReseau: { findMany: m.dossiers },
     activityLog: { create: m.journal },
   },
@@ -61,8 +64,23 @@ const dossiers = [
   { id: A, prenom: "Alice", nom: "Essai" },
   { id: B, prenom: "Bruno", nom: "Témoin" },
 ];
+const JETON = "a".repeat(32);
+const AUTRE_JETON = "b".repeat(32);
+const fiche = (apporteurId: string, champs: Record<string, unknown> = {}) => ({
+  id: `membre-${apporteurId}`,
+  status: "actif",
+  photoKind: "reelle",
+  photoEtat: "validee",
+  photoUrl256: `/api/equipe/photo/${JETON}/256`,
+  photoEffaceeAt: null,
+  erasureRequestedAt: null,
+  ...champs,
+});
 const ligne = (id: string, apporteurId: string, etat: string) => ({
   id,
+  jeton: JETON as string | null,
+  refusMotif: null as string | null,
+  raisonNonPublication: null as string | null,
   memberId: `membre-${apporteurId}`,
   apporteurId,
   etat,
@@ -82,8 +100,12 @@ beforeEach(() => {
   m.dossiers.mockReset();
   m.journal.mockReset();
   m.retirer.mockReset();
+  m.fiches.mockReset();
+  m.une.mockReset();
+  m.fiches.mockResolvedValue([fiche(A), fiche(B)]);
+  m.une.mockResolvedValue(ligne(P, A, "publiee"));
   m.photos.mockImplementation(async (a: { where: { apporteurId: unknown } }) => {
-    const toutes = [ligne("l-a", A, "publiee"), ligne("l-b", B, "retiree")];
+    const toutes = [ligne("l-a", A, "publiee"), ligne("l-b", B, "publiee")];
     return typeof a.where.apporteurId === "string"
       ? toutes.filter((l) => l.apporteurId === a.where.apporteurId)
       : toutes;
@@ -161,9 +183,10 @@ describe("écrans", () => {
     const html = await liste();
     expect(html).toContain("Alice Essai");
     expect(html).toContain("Bruno Témoin");
-    expect(html.match(/<img /g)).toHaveLength(1);
+    expect(html.match(/<img /g)).toHaveLength(2);
     expect(html).toContain(`/api/admin/equipe/photo/membre-${A}`);
-    expect(html.match(/Retirer cette photo/g)).toHaveLength(1);
+    expect(html.match(/Retirer cette photo/g)).toHaveLength(2);
+    expect(html).not.toContain(JETON);
     expect(m.journal).toHaveBeenCalledTimes(1);
   });
 
@@ -172,6 +195,8 @@ describe("écrans", () => {
     expect(html).toContain("Alice Essai");
     expect(html).not.toContain("Bruno");
     expect(html).not.toContain(B);
+    expect(html.match(/<article/g)).toHaveLength(1);
+    expect(m.photos.mock.calls[0]?.[0]).toMatchObject({ where: { apporteurId: A } });
     expect(m.journal.mock.calls[0]?.[0]).toMatchObject({ data: { targetId: A } });
   });
 
@@ -214,5 +239,89 @@ describe("retrait", () => {
   it("refus du circuit : dit « échec »", async () => {
     m.retirer.mockResolvedValue({ ok: false, erreur: "x" });
     await expect(retirerPhotoConsoleAction(formulaire())).rejects.toThrow("?retrait=echec");
+  });
+});
+
+describe("photo changée par un autre chemin : l'écran dit vrai et ne retire rien à tort", () => {
+  const CAS: ReadonlyArray<[string, Record<string, unknown>]> = [
+    ["A : retirée de l'affichage depuis la fiche", { photoEtat: "a_refaire" }],
+    [
+      "B : retirée par la personne ou en fin de contrat",
+      { photoKind: "avatar", photoEtat: "aucune", photoUrl256: null },
+    ],
+    [
+      "C : nouvelle photo déposée ailleurs",
+      { photoUrl256: `/api/equipe/photo/${AUTRE_JETON}/256` },
+    ],
+  ];
+
+  it.each(CAS)("cas %s : ni « En place » ni image", async (_nom, champs) => {
+    m.fiches.mockResolvedValue([fiche(A, champs), fiche(B)]);
+    const html = await historique(A);
+    expect(html).toContain("N&#x27;est plus affichée");
+    expect(html).not.toContain("En place");
+    expect(html).not.toContain("<img ");
+  });
+
+  it.each(CAS.slice(1))("cas %s : pas de bouton, action refusée", async (_nom, champs) => {
+    m.fiches.mockResolvedValue([fiche(A, champs)]);
+    expect(await historique(A)).not.toContain("Retirer cette photo");
+    await expect(retirerPhotoConsoleAction(formulaire())).rejects.toThrow("?retrait=echec");
+    expect(m.retirer).not.toHaveBeenCalled();
+  });
+
+  it("fiche verrouillée : aucun retrait, même d'une photo remplacée", async () => {
+    m.une.mockResolvedValue(ligne(P, A, "precedente"));
+    m.fiches.mockResolvedValue([fiche(A, { status: "retire" })]);
+    await expect(retirerPhotoConsoleAction(formulaire())).rejects.toThrow("?retrait=echec");
+    expect(m.retirer).not.toHaveBeenCalled();
+  });
+
+  it("photo d'un autre apporteur : lue avec le couple, refusée", async () => {
+    m.une.mockResolvedValue(null);
+    await expect(retirerPhotoConsoleAction(formulaire())).rejects.toThrow("?retrait=echec");
+    expect(m.une.mock.calls[0]?.[0]).toMatchObject({ where: { id: P, apporteurId: A } });
+    expect(m.retirer).not.toHaveBeenCalled();
+  });
+
+  it("panne de la relecture : « échec », rien n'est retiré", async () => {
+    m.une.mockRejectedValue(new Error("base"));
+    await expect(retirerPhotoConsoleAction(formulaire())).rejects.toThrow("?retrait=echec");
+    expect(m.retirer).not.toHaveBeenCalled();
+  });
+});
+
+describe("raisons, pannes et lecteur d'écran", () => {
+  it("dit pourquoi une photo a été refusée ou non publiée", async () => {
+    m.photos.mockResolvedValue([
+      { ...ligne("l-r", A, "refusee"), refusMotif: "floue" },
+      { ...ligne("l-n", A, "non_publiee"), raisonNonPublication: "delai" },
+    ]);
+    const html = await historique(A);
+    expect(html).toContain("Photo floue");
+    expect(html).toContain("Vérification trop longue");
+  });
+
+  it("liens et boutons nomment la personne", async () => {
+    const html = await liste();
+    expect(html).toContain('<span class="sr-only"> de Alice Essai</span>');
+    expect(html).toContain('<span class="sr-only"> de Bruno Témoin</span>');
+  });
+
+  it("panne de l'historique : titre et retour gardés", async () => {
+    m.photos.mockRejectedValue(new Error("base"));
+    const html = await historique(A);
+    expect(html).toContain("<h1");
+    expect(html).toContain("/fr/gestion/apporteurs/photos");
+  });
+
+  it("retrait en échec : dit de vérifier l'état, sans conclure", async () => {
+    const html = renderToStaticMarkup(
+      await PageHistorique({
+        params: Promise.resolve({ adminPrefix: "gestion", apporteurId: A }),
+        searchParams: Promise.resolve({ retrait: "echec" }),
+      }),
+    );
+    expect(html).toContain("Vérifiez l&#x27;état de la photo");
   });
 });

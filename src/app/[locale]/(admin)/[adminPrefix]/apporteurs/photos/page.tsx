@@ -42,7 +42,7 @@ export default async function PhotosApporteursPage({ params, searchParams }: Pag
     <div className="flex flex-col gap-[var(--space-admin-5)]">
       <Link
         href={`/fr/${adminPrefix}/apporteurs`}
-        className="text-[length:var(--text-admin-sm)] underline"
+        className="inline-flex min-h-[44px] items-center self-start text-[length:var(--text-admin-sm)] underline"
       >
         ← Apporteurs
       </Link>
@@ -67,12 +67,18 @@ export default async function PhotosApporteursPage({ params, searchParams }: Pag
       {vue && (page > 1 || vue.suite) ? (
         <nav aria-label="Pages" className="flex gap-4">
           {page > 1 ? (
-            <Link href={`${liste}?page=${page - 1}`} className="underline">
+            <Link
+              href={`${liste}?page=${page - 1}`}
+              className="inline-flex min-h-[44px] items-center underline"
+            >
               Plus récentes
             </Link>
           ) : null}
           {vue.suite ? (
-            <Link href={`${liste}?page=${page + 1}`} className="underline">
+            <Link
+              href={`${liste}?page=${page + 1}`}
+              className="inline-flex min-h-[44px] items-center underline"
+            >
               Plus anciennes
             </Link>
           ) : null}
