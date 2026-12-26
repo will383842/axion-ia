@@ -8,7 +8,7 @@ import { estGabaritConnu, renderEmailTemplate } from "../index";
 const ESPACE = "https://axion-ia.com/apporteur/dossier/abc/jeton-secret";
 const DEMANDE = "11111111-2222-4333-8444-555555555555";
 const plat = (s: string): string => s.replace(/\s+/g, " ").replace(/\u00a0|\u202f/g, " ");
-const PIED = "Vous pouvez mettre les offres en pause ou régler les rappels dans votre espace.";
+const PIED = "Vous retrouvez vos demandes dans votre espace, à la page « Demandes reçues ».";
 
 /** Une charge qui porte, EXPRÈS, des coordonnées du client : aucun gabarit apporteur ne doit les lire. */
 const BASE = {
@@ -415,5 +415,12 @@ describe("charge inconnue ou ancienne : échec franc, pas de gabarit de repli", 
     );
     const bloc = registre.slice(registre.indexOf('"demande-appel-offre": {'));
     expect(bloc.slice(0, 2500)).not.toContain("gabaritRepli");
+  });
+});
+
+describe("le pied ne promet aucune fonction absente", () => {
+  it.each(APPORTEUR)("%s : ni mise en pause, ni réglage", async (nom) => {
+    const t = plat((await rendre(nom)).text);
+    expect(t).not.toMatch(/en pause|régler/);
   });
 });

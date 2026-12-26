@@ -108,7 +108,7 @@ type Props = { locale: Locale; payload: Record<string, unknown> };
 
 /** Le pied commun à tous les e-mails de l'apporteur. */
 export const PIED_APPORTEUR =
-  "Vous pouvez mettre les offres en pause ou régler les rappels dans votre espace.";
+  "Vous retrouvez vos demandes dans votre espace, à la page « Demandes reçues ».";
 
 export const COPY_APPEL = {
   offre: {
