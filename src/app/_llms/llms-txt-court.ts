@@ -48,6 +48,7 @@ import {
   hubsTypePourLlms,
   sectionCollaborateursLlms,
 } from "@/app/_llms/collaborateurs";
+import { casPourLlms, mentionCasLlms } from "@/app/_llms/cas";
 import { mentionSituationsLlms, situationsPourLlms } from "@/app/_llms/situations";
 import { videosPubliees } from "@/server/videos/lecture";
 import { sectionVideosLlms } from "@/server/videos/llms";
@@ -110,7 +111,7 @@ export async function construireLlmsTxt(): Promise<{ texte: string; blogIndispon
   // Les pages de situation y sont comptées ; leur liste est dans `/llms-full.txt` (ce fichier-ci est plafonné).
   const ligneCasConcrets =
     CAS_CONCRETS_AFFICHES || casConcretsAllumes()
-      ? `- [Cas concrets](${SITE_URL}/fr/cas-concrets): exemples types de tâches préparées par l'IA, non tirés de clients réels.${mentionSituationsLlms(await situationsPourLlms())}\n`
+      ? `- [Cas concrets](${SITE_URL}/fr/cas-concrets): exemples types de tâches préparées par l'IA, non tirés de clients réels.${mentionSituationsLlms(await situationsPourLlms())}${mentionCasLlms(await casPourLlms())}\n`
       : "";
 
   // Vidéos : la section et son plan du site n'existent que s'il y a des vidéos publiées.
