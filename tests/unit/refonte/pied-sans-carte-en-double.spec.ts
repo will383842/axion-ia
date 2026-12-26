@@ -28,12 +28,14 @@ describe("règle CSS de la carte d'appel du pied", () => {
     expect(regles[0]!.selecteur.replace(/:is\([^)]*\)/g, "")).not.toContain(",");
   });
 
-  it("les quatre marqueurs, et seulement s'ils contiennent un lien vers /appel", () => {
+  it("les six marqueurs, et seulement s'ils contiennent un lien vers /appel", () => {
     const marqueurs = /:is\(([^)]*)\) a\[href\$="\/appel"\]\)/.exec(regles[0]!.selecteur)?.[1];
     expect(marqueurs?.split(",").map((m) => m.trim())).toEqual([
       ".nuit",
       ".p27-nuit",
       ".fq-fin",
+      ".cc-appel",
+      ".cs-appel",
       "[data-appel-final]",
     ]);
   });

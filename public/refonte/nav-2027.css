@@ -1401,7 +1401,7 @@
   margin: 0 auto;
 }
 /* La page finit déjà par un encadré « Réserver un appel » : la carte du pied ne le répète pas. */
-body:has(main :is(.nuit, .p27-nuit, .fq-fin, [data-appel-final]) a[href$="/appel"]) .pd-pied .pd-appel {
+body:has(main :is(.nuit, .p27-nuit, .fq-fin, .cc-appel, .cs-appel, [data-appel-final]) a[href$="/appel"]) .pd-pied .pd-appel {
   display: none;
 }
 .pd-appel-t {
