@@ -126,6 +126,13 @@ export interface ExportReseauApporteur {
       readonly fenetreFinLe?: Date;
       readonly fenetrePaiementJusquAu?: Date;
     }>;
+    /** Règlements de challenge qu'il a acceptés (version, empreinte du texte, date, voie). */
+    readonly reglementsAcceptes?: ReadonlyArray<{
+      readonly versionReglement: number;
+      readonly empreinteSha256: string;
+      readonly accepteLe: Date;
+      readonly canal: string;
+    }>;
     /** Son opposition à l'animation du réseau, reçue du CRM. Gardée comme preuve à l'effacement. */
     readonly oppositionReseau?: { readonly opposeeLe: Date; readonly source: string } | null;
     /** Annonces de challenge qui le concernent (une ligne = il a été traité pour ce challenge : issue et date). */
@@ -660,6 +667,19 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
     : [];
   // Primes de challenge (lot I, #2464) : table pas encore migrée (fenêtre app/worker) : liste vide.
   const primes = a ? await lirePrimesDeChallenge(a.id) : [];
+  // Acceptations de règlement (lot 5-E1) : table pas encore migrée (fenêtre app/worker) : liste vide.
+  const acceptations = a
+    ? await Promise.resolve(
+        prisma.challengeAcceptation.findMany({
+          where: { apporteurId: a.id },
+          orderBy: { accepteLe: "asc" },
+          select: { versionReglement: true, empreinteSha256: true, accepteLe: true, canal: true },
+        }),
+      ).catch((e: unknown) => {
+        if (estTableAbsente(e)) return [];
+        throw e;
+      })
+    : [];
   // Pages des collaborateurs (M1a) : tables pas encore migrées (fenêtre app/worker) : `null`.
   const brouillon = a
     ? await Promise.resolve(
@@ -836,6 +856,7 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
                 preuve: preuveDeChoix(accordProvisoire.preuve),
               }
             : null,
+          reglementsAcceptes: acceptations,
           annoncesChallenge: annonces.map((x) => ({ issue: x.issue, creeLe: x.creeAt })),
           primesChallenge: primes.map((p) => ({
             statut: p.statut,

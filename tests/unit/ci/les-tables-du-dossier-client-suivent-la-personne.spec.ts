@@ -202,8 +202,7 @@ describe("les tables du dossier client suivent la personne", () => {
       { modele: "ChallengePrimeVersement", table: "challenges_primes_versements" },
       { modele: "VenteOrigine", table: "ventes_origine" },
       { modele: "ChallengeHistorique", table: "challenges_historique" },
-      // M-CH2 (2026-12-26) : idem ; lots 5-E1, 5-F1, 5-G1 et 5-D12.
-      { modele: "ChallengeAcceptation", table: "challenges_acceptations" },
+      // M-CH2 (2026-12-26) : idem ; lots 5-F1, 5-G1 et 5-D12 (acceptations : écrites depuis le lot 5-E1).
       { modele: "PresentationContact", table: "presentations_contact" },
       { modele: "ChallengeRemiseLot", table: "challenges_remises_lots" },
       { modele: "ChallengeDecisionJournee", table: "challenges_decisions_journees" },

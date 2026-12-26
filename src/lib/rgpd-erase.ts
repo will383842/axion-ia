@@ -2944,7 +2944,7 @@ export const EXCEPTIONS_EFFACEMENT_DOSSIER: ReadonlyArray<{
   {
     modele: "ChallengeAcceptation",
     motif:
-      "table sans écrivain : acceptation d'un règlement, preuve à garder avec la prime (art. L.123-22 du code de commerce) ; l'empreinte d'adresse IP sera vidée par le lot qui l'écrit.",
+      "acceptation d'un règlement : preuve gardée avec la prime (art. L.123-22 du code de commerce), sans nom ni adresse ; l'empreinte d'adresse IP est vidée et datée.",
   },
   {
     modele: "PresentationContact",
@@ -3883,6 +3883,16 @@ export async function eraseReseauApporteurForEmail(
     });
   } catch (err) {
     // Table pas encore migrée (fenêtre app/worker) : rien à mettre à l'écart.
+    if ((err as { code?: unknown } | null)?.code !== "P2021") throw err;
+  }
+  // Acceptations de règlement (lot 5-E1) : la preuve est gardée ; seule l'empreinte d'adresse IP est vidée,
+  // une fois (`ipVideeLe: null` : la date du premier effacement ne se réécrit jamais).
+  try {
+    await prisma.challengeAcceptation.updateMany({
+      where: { apporteurId: a.id, ipVideeLe: null },
+      data: { ipHash: null, ipVideeLe: new Date() },
+    });
+  } catch (err) {
     if ((err as { code?: unknown } | null)?.code !== "P2021") throw err;
   }
   // Opposition « réseau » (`apporteur_reseau_opposition`) : GARDÉE, dossier conservé ou non. Motif : c'est la
