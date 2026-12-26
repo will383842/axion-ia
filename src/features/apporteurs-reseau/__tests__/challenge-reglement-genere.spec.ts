@@ -2,14 +2,17 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  ecartsAvecLaSaisie,
   genererReglement,
-  marchesAbsentesDuReglement,
+  niveauxDuReglement,
   validerDefinition,
   validerReglementPaliers,
   type MarcheBrute,
   type TextesSaisis,
 } from "../challenge-reglement-genere";
 import {
+  clauseNonLue,
+  empreinteChallenge,
   lireConditionDePrix,
   prixCiteSansEtreLu,
   reglementAttendLeRapport,
@@ -18,7 +21,7 @@ import {
 
 const MARCHES = [
   { seuil: 3, montantHtCents: 11100, typeRecompense: "argent", libelleRecompense: null },
-  { seuil: 7, montantHtCents: 44400, typeRecompense: "coffret", libelleRecompense: "Un coffret" },
+  { seuil: 7, montantHtCents: 44400, typeRecompense: "argent", libelleRecompense: null },
   { seuil: 12, montantHtCents: 1234500, typeRecompense: "argent", libelleRecompense: null },
 ] as const;
 
@@ -29,7 +32,6 @@ const DEF = {
   marches: MARCHES,
   prixNetMinimumCents: 77700,
   carenceJours: 30,
-  plafondAnnuelCents: null,
 };
 
 const textes = (p: Partial<TextesSaisis> = {}): TextesSaisis => ({
@@ -37,7 +39,7 @@ const textes = (p: Partial<TextesSaisis> = {}): TextesSaisis => ({
   niveau: "mensuel",
   debutLe: "2031-05-01",
   finLe: "2031-05-31",
-  paiementJusquAu: "",
+  paiementJusquAu: "2031-07-15",
   theme: "",
   saison: "",
   couleurFamille: "",
@@ -56,14 +58,41 @@ describe("règlement généré", () => {
   const texte = genererReglement(DEF);
 
   it("écrit chaque niveau et dit que le montant est un total", () => {
-    expect(texte).toContain("À partir de 3 Journées IA : 111 € HT en tout.");
-    expect(texte).toContain("À partir de 12 Journées IA : 12 345 € HT en tout.");
-    expect(texte).toContain("un TOTAL, pas une somme");
-    expect(marchesAbsentesDuReglement(texte, MARCHES)).toEqual([]);
+    expect(texte).toContain("À partir de 3 Journées : 111 € HT en tout.");
+    expect(texte).toContain("À partir de 12 Journées : 12 345 € HT en tout.");
+    expect(texte).toContain("Chaque montant est un total.");
+    expect(texte).toContain("nous versons seulement la différence");
+    expect(ecartsAvecLaSaisie(texte, DEF)).toEqual([]);
+  });
+
+  it("dit la date de versement, la contestation, la facture et l'entreprise fermée", () => {
+    // 15/07 + 35 jours = 19/08 ; attente de 30 jours + 35 = 65.
+    expect(texte).toContain("au plus tard le 19 août 2031, ou 65 jours après la remise");
+    expect(texte).toContain("cette Journée attend la fin de la contestation");
+    expect(texte).toContain("dix jours ouvrés avant la date de versement");
+    expect(texte).toContain("parce que votre entreprise a fermé");
+    expect(clauseNonLue(texte)).toBeNull();
+  });
+
+  it("période longue : une date par niveau", () => {
+    const annuel = genererReglement({
+      ...DEF,
+      debutLe: "2031-01-01",
+      finLe: "2031-12-31",
+      paiementJusquAu: "2032-02-14",
+    });
+    expect(annuel).toContain("Chaque niveau a sa propre date");
+    expect(annuel).not.toContain("versé au plus tard le");
+  });
+
+  it("un seul niveau : aucun « niveau plus élevé », aucun « undefined »", () => {
+    const seul = genererReglement({ ...DEF, marches: [MARCHES[0]] });
+    expect(seul).not.toContain("Versement en plusieurs fois");
+    expect(seul).not.toMatch(/undefined|null|NaN/);
   });
 
   it("passe le filtre des formules de pression", () => {
-    expect(validerReglementPaliers("Mai 2031", texte, MARCHES)).toEqual([]);
+    expect(validerReglementPaliers("Mai 2031", texte, DEF)).toEqual([]);
   });
 
   it("porte les clauses que le calcul reconnaît, et seulement si elles sont réglées", () => {
@@ -75,9 +104,7 @@ describe("règlement généré", () => {
     expect(reglementAttendLeRapport(sans)).toBe(false);
   });
 
-  // Constat : la publication (lot 5-B2) ne connaît que le montant du premier niveau et refuse les
-  // autres montants écrits. Ce test tombera quand elle connaîtra tous les niveaux.
-  it("les montants des autres niveaux ne sont pas encore reconnus à la publication", () => {
+  it("la publication demande les montants de TOUS les niveaux", () => {
     expect(prixCiteSansEtreLu(texte, [MARCHES[0].montantHtCents])).toBe(true);
     expect(
       prixCiteSansEtreLu(
@@ -91,11 +118,49 @@ describe("règlement généré", () => {
     expect(genererReglement({ ...DEF, acceptationExigee: true })).not.toContain("sans inscription");
   });
 
-  it("un règlement retouché qui perd un niveau est refusé", () => {
-    const retouche = texte.replace("111 € HT", "99 € HT");
-    expect(validerReglementPaliers("Mai 2031", retouche, MARCHES).join(" ")).toContain(
-      "ne porte pas le niveau",
-    );
+  it.each([
+    ["un montant changé", (t: string) => t.replace("111 € HT en tout", "99 € HT en tout"), {}],
+    [
+      "12 Journées au lieu de 3",
+      (t: string) => t.replace("de 3 Journées :", "de 13 Journées :"),
+      {},
+    ],
+    ["un niveau promis, pas saisi", (t: string) => t, { marches: MARCHES.slice(0, 2) }],
+    ["une autre période", (t: string) => t, { debutLe: "2031-06-01", finLe: "2031-06-30" }],
+    ["une autre date limite", (t: string) => t, { paiementJusquAu: "2031-08-15" }],
+    ["un autre prix minimum", (t: string) => t, { prixNetMinimumCents: 70000 }],
+    ["prix réglé, absent du texte", (t: string) => t.replace("prix net facturé", "tarif"), {}],
+    ["un autre délai après le rapport", (t: string) => t, { carenceJours: 45 }],
+    ["achat pour soi-même oublié", (t: string) => t.replace("commandée par vous", "à vous"), {}],
+  ])("refuse un écart entre le texte et la saisie : %s", (_nom, retouche, saisie) => {
+    expect(ecartsAvecLaSaisie(retouche(texte), { ...DEF, ...saisie })).not.toEqual([]);
+  });
+
+  it("lit un texte collé : « Journées IA » ou « Journées », espaces insécables", () => {
+    const colle =
+      "À partir de 3 Journées IA : 111 € HT.\nÀ partir de 12 Journées : 12\u202f345\u00a0€ HT.";
+    expect(niveauxDuReglement(colle)).toEqual([
+      { seuil: 3, montantHtCents: 11100 },
+      { seuil: 12, montantHtCents: 1234500 },
+    ]);
+  });
+
+  it("empreinte : les niveaux n'y entrent que s'il y en a plus d'un", () => {
+    const regle = {
+      titre: "T",
+      debutLe: DEF.debutLe,
+      finLe: DEF.finLe,
+      paiementJusquAu: DEF.paiementJusquAu,
+      produit: "journee-ia" as const,
+      critere: "facturees_dans_la_periode" as const,
+      seuil: 3,
+      primeHtCents: 11100,
+      reglement: texte,
+    };
+    const p = MARCHES.map((m, i) => ({ marche: i + 1, ...m }));
+    expect(empreinteChallenge(regle, p.slice(0, 1))).toBe(empreinteChallenge(regle));
+    expect(empreinteChallenge(regle, p)).not.toBe(empreinteChallenge(regle));
+    expect(empreinteChallenge(regle, p)).not.toBe(empreinteChallenge(regle, p.slice(0, 2)));
   });
 });
 
@@ -119,7 +184,20 @@ describe("saisie des niveaux", () => {
 
   it("refuse un titre ou un texte de pression", () => {
     expect(
-      validerReglementPaliers("Vite", `${genererReglement(DEF)}\nDerniers jours`, MARCHES),
+      validerReglementPaliers("Vite", `${genererReglement(DEF)}\nDerniers jours`, DEF),
     ).not.toEqual([]);
+  });
+
+  it.each([
+    ["mensuel sur deux mois", { finLe: "2031-06-30" }],
+    ["sans date limite de paiement", { paiementJusquAu: "" }],
+    ["accroche de pression", { accrocheEmail: "Dernière chance" }],
+  ])("refuse : %s", (_nom, p) => {
+    expect(validerDefinition(textes(p), [marche("1", "10")], 10).ok).toBe(false);
+  });
+
+  it("refuse une récompense que rien ne sait encore verser", () => {
+    const voyage = { ...marche("1", "10"), type: "voyage" };
+    expect(validerDefinition(textes(), [voyage], 10).ok).toBe(false);
   });
 });

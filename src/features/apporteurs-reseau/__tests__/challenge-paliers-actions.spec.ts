@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const h = vi.hoisted(() => ({
   role: "admin",
   publies: [] as unknown[],
+  reglages: [] as unknown[],
   challenge: vi.fn(async () => ({ id: "00000000-0000-4000-8000-000000000001" })),
   paliers: vi.fn(),
   historique: vi.fn(),
@@ -23,7 +24,7 @@ vi.mock("next/navigation", () => ({
 vi.mock("@sentry/nextjs", () => ({ captureException: vi.fn() }));
 vi.mock("@/lib/prisma", () => {
   const tx = {
-    challengeApporteur: { create: h.challenge },
+    challengeApporteur: { create: h.challenge, updateMany: h.update },
     challengePalier: { createMany: h.paliers },
     challengeHistorique: { create: h.historique },
   };
@@ -31,7 +32,7 @@ vi.mock("@/lib/prisma", () => {
     prisma: {
       challengeApporteur: { findMany: async () => h.publies, updateMany: h.update },
       challengePalier: { count: h.compte },
-      challengeReglage: { findMany: async () => [] },
+      challengeReglage: { findMany: async () => h.reglages },
       activityLog: { create: vi.fn() },
       $transaction: (f: (t: typeof tx) => unknown) => f(tx),
     },
@@ -40,15 +41,12 @@ vi.mock("@/lib/prisma", () => {
 vi.mock("../challenge-donnees", () => ({
   archiverChallenge: vi.fn(),
   creerBrouillon: vi.fn(),
+  estLisible: (c: { statut?: string }) => c.statut !== "jamais_en_vigueur",
   modifierBrouillon: vi.fn(),
   publierChallenge: h.publier,
 }));
 
-import {
-  creerChallengePaliersAction,
-  ecarterBrouillonAction,
-  publierChallengeAction,
-} from "../actions-challenges-console";
+import { creerChallengePaliersAction, ecarterBrouillonAction } from "../actions-challenges-console";
 import { genererReglement } from "../challenge-reglement-genere";
 
 const REGLEMENT = genererReglement({
@@ -61,7 +59,6 @@ const REGLEMENT = genererReglement({
   ],
   prixNetMinimumCents: null,
   carenceJours: 30,
-  plafondAnnuelCents: null,
 });
 
 function formulaire(geste: "generer" | "enregistrer"): FormData {
@@ -93,6 +90,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   h.role = "admin";
   h.publies = [];
+  h.reglages = [];
   vi.stubEnv("APPORTEUR_CHALLENGES_CONSOLE_ENABLED", "true");
   vi.stubEnv("APPORTEUR_CHALLENGES_PALIERS_ENABLED", "true");
 });
@@ -101,7 +99,7 @@ afterEach(() => vi.unstubAllEnvs());
 describe("créer un challenge à niveaux", () => {
   it("générer écrit le règlement sans rien enregistrer", async () => {
     const r = await creerChallengePaliersAction(initial, formulaire("generer"));
-    expect(r.etat === "saisie" && r.textes.reglement).toContain("un TOTAL, pas une somme");
+    expect(r.etat === "saisie" && r.textes.reglement).toContain("Chaque montant est un total.");
     expect(h.challenge).not.toHaveBeenCalled();
   });
 
@@ -132,12 +130,30 @@ describe("créer un challenge à niveaux", () => {
     const periode = { debutLe: new Date("2031-05-10"), finLe: new Date("2031-05-12") };
     h.publies = [{ niveau: null, ...periode }];
     const r = await creerChallengePaliersAction(initial, formulaire("enregistrer"));
-    expect(r.etat === "saisie" && r.message).toContain("même niveau");
+    expect(r.etat === "saisie" && r.message).toContain("même type");
     expect(h.challenge).not.toHaveBeenCalled();
-    h.publies = [{ niveau: "temps_fort", ...periode }];
+    h.publies = [
+      { niveau: "temps_fort", ...periode },
+      { statut: "jamais_en_vigueur", ...periode },
+    ];
     await expect(creerChallengePaliersAction(initial, formulaire("enregistrer"))).rejects.toThrow(
       "?vu=",
     );
+  });
+
+  it("prix minimum de la console différent de celui du serveur : refusé avant d'écrire", async () => {
+    vi.stubEnv("APPORTEUR_CHALLENGES_PRIX_MINIMUM_CENTS", "77700");
+    h.reglages = [{ cle: "prix_net_minimum_cents", valeur: 70000 }];
+    const r = await creerChallengePaliersAction(initial, formulaire("generer"));
+    expect(r.etat === "saisie" && r.message).toContain("celui du serveur");
+  });
+
+  it("un règlement qui ne dit pas la même chose que la saisie n'est pas enregistré", async () => {
+    const fd = formulaire("enregistrer");
+    fd.set("paiementJusquAu", "2031-08-15");
+    const r = await creerChallengePaliersAction(initial, fd);
+    expect(r.etat === "saisie" && r.message).toContain("date limite de paiement");
+    expect(h.challenge).not.toHaveBeenCalled();
   });
 
   it("éteint, ou rôle sans droit : aucune écriture", async () => {
@@ -150,7 +166,7 @@ describe("créer un challenge à niveaux", () => {
   });
 });
 
-describe("mise à l'écart et publication", () => {
+describe("mise à l'écart", () => {
   const id = "00000000-0000-4000-8000-000000000001";
 
   it("écarte un brouillon par son statut, sans suppression", async () => {
@@ -159,18 +175,23 @@ describe("mise à l'écart et publication", () => {
     fd.set("confirmer", "oui");
     await expect(ecarterBrouillonAction(fd)).rejects.toThrow("ecart=oui");
     expect(h.update).toHaveBeenCalledWith({
-      where: { id, statut: "brouillon" },
+      where: { id, statut: "brouillon", publieAt: null },
       data: { statut: "archive", archiveAt: expect.any(Date) },
+    });
+    expect(h.historique).toHaveBeenCalledWith({
+      data: expect.objectContaining({ objetId: id, apres: { statut: "archive" }, auteur: "a1" }),
     });
   });
 
-  it("programme éteint : un challenge à niveaux ne se publie pas", async () => {
-    vi.stubEnv("APPORTEUR_CHALLENGES_PALIERS_ENABLED", "");
-    h.role = "super_admin";
+  it("éteint, ou rôle sans droit : rien n'est écarté", async () => {
     const fd = new FormData();
     fd.set("id", id);
-    for (const c of ["case1", "case2", "case3"]) fd.set(c, "oui");
-    await expect(publierChallengeAction(fd)).rejects.toThrow("erreur=paliers_eteint");
-    expect(h.publier).not.toHaveBeenCalled();
+    fd.set("confirmer", "oui");
+    h.role = "secretaire";
+    await expect(ecarterBrouillonAction(fd)).rejects.toThrow("erreur=role");
+    h.role = "admin";
+    vi.stubEnv("APPORTEUR_CHALLENGES_PALIERS_ENABLED", "");
+    await expect(ecarterBrouillonAction(fd)).rejects.toThrow("REDIRECT");
+    expect(h.update).not.toHaveBeenCalled();
   });
 });

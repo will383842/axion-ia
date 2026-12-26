@@ -4,7 +4,7 @@
 // Création d'un challenge à plusieurs niveaux. Le règlement est généré côté serveur puis relu et
 // corrigé ici. Rien n'est publié : « Enregistrer » crée un brouillon.
 
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 
 import { AdminFormField } from "@/components/admin/ui/AdminFormField";
 import {
@@ -22,6 +22,8 @@ interface Props {
   niveaux: { value: string; label: string }[];
   types: { value: string; label: string }[];
   marchesMax: number;
+  /** Le brouillon repris, écrit dans l'historique du nouveau. */
+  depuis?: string | undefined;
 }
 
 export function FormulaireChallengePaliers(props: Props) {
@@ -29,20 +31,28 @@ export function FormulaireChallengePaliers(props: Props) {
     creerChallengePaliersAction,
     { etat: "initial" },
   );
+  const annonce = useRef<HTMLParagraphElement>(null);
+  const tour = etat.etat === "saisie" ? etat.tour : 0;
+  // Après chaque réponse, le formulaire est redessiné : le focus va au message, qui est lu et visible.
+  useEffect(() => {
+    if (tour > 0) annonce.current?.focus();
+  }, [tour]);
   const valeurs: ValeursPaliers = etat.etat === "saisie" ? etat : props.initial;
   return (
     <form action={action} className="flex flex-col gap-[var(--space-admin-4)]">
-      {etat.etat === "saisie" && etat.message ? (
-        <p role="alert" className="text-[color:var(--color-admin-danger)]">
-          {etat.message}
+      {props.depuis ? <input type="hidden" name="depuis" value={props.depuis} /> : null}
+      {etat.etat === "saisie" ? (
+        <p
+          key={`message-${tour}`}
+          ref={annonce}
+          tabIndex={-1}
+          role={etat.message ? "alert" : "status"}
+          className={`admin-alert scroll-mt-32 ${etat.message ? "admin-alert-error" : "admin-alert-success"}`}
+        >
+          {etat.message ?? "Règlement généré, plus bas. Relisez-le avant d'enregistrer."}
         </p>
       ) : null}
-      <Champs
-        key={etat.etat === "saisie" ? etat.tour : 0}
-        {...props}
-        valeurs={valeurs}
-        enCours={enCours}
-      />
+      <Champs key={tour} {...props} valeurs={valeurs} enCours={enCours} />
     </form>
   );
 }
@@ -69,7 +79,7 @@ function Champs({
       <AdminFormField label="Titre" name="titre" type="text" required defaultValue={v("titre")} />
       <div className="grid grid-cols-1 gap-[var(--space-admin-4)] md:grid-cols-2 [&>*]:min-w-0">
         <AdminFormField
-          label="Niveau"
+          label="Type de challenge"
           name="niveau"
           type="select"
           required
@@ -162,6 +172,7 @@ function Champs({
             <button
               type="button"
               className="admin-button"
+              aria-label={`Retirer le niveau ${i + 1}`}
               disabled={marches.length === 1}
               onClick={() => setMarches((l) => l.filter((x) => x.cle !== m.cle))}
             >
@@ -215,6 +226,16 @@ function Champs({
           formNoValidate
           disabled={enCours}
           className="admin-button"
+          // La touche Entrée dans un champ passe aussi par ce bouton (le premier du formulaire).
+          onClick={(e) => {
+            const actuel = e.currentTarget.form?.elements.namedItem("reglement");
+            if (
+              actuel instanceof HTMLTextAreaElement &&
+              actuel.value.trim() !== "" &&
+              !window.confirm("Remplacer le règlement affiché ? Vos corrections seront perdues.")
+            )
+              e.preventDefault();
+          }}
         >
           Générer le règlement
         </button>
