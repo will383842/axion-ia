@@ -62,7 +62,7 @@ describe.each(ROLES_ADMIN)("liens des apporteurs, rôle %s", (role) => {
 describe("les écrans transmettent le rôle", () => {
   it("pastilles : rien n'est lu pour un rôle à qui la rubrique est fermée", () => {
     expect(lire("layout.tsx")).toMatch(
-      /rubriqueOuverte === false\s*\? APPORTEURS_NAV_VIDES\s*: compterApporteursNav\(\)/,
+      /rubriqueOuverte === false\s*\? APPORTEURS_NAV_VIDES\s*: compterApporteursNav\(/,
     );
   });
   it("les deux layouts, la liste et la fiche des challenges, le tableau de bord", () => {
