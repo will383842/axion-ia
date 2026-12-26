@@ -17,6 +17,7 @@ import { oppositionSansRetourActive } from "@/features/apporteurs-reseau/changem
 import { lireRebondDur, verdictAvantEnvoi } from "@/server/email/verdict-envoi";
 import { destinatairesAutorises, lireAdressesDEssai } from "@/server/qualiopi/essai/liste-blanche";
 
+import { chercher, surPlusieursFiches } from "./connues";
 import type { ChoixDestinataire } from "./destinataires";
 import { ficheDEssai } from "@/server/qualiopi/essai/fiche-d-essai";
 import { blocInformationPresent, informationDue } from "./information";
@@ -31,6 +32,8 @@ export const BLOCAGES = {
     "Cette personne doit d'abord être informée de l'origine de ses coordonnées, et le message ne le fait pas. Refaites l'aperçu.",
   origineInconnue:
     "L'origine de cette adresse n'a pas été enregistrée : reprenez « Écrire à une nouvelle adresse » (si elle n'est pas dans les contacts de la fiche client, ajoutez-la d'abord).",
+  plusieursFiches:
+    "Cette personne figure sur plusieurs fiches : l'envoi manuel n'est pas possible pour elle pour le moment.",
   personneEffacee:
     "Les informations sur cette personne ont été effacées : on ne peut plus lui écrire.",
   verification: "Impossible de vérifier que l'on peut écrire à cette personne : rien n'est envoyé.",
@@ -116,7 +119,10 @@ async function blocage(e: EntreeEligibilite): Promise<string | null> {
   const information = await informationDue({ ...e.choix, clientId: e.clientId });
   if (information.due) {
     if (information.origine === null) {
-      return information.effacee ? BLOCAGES.personneEffacee : BLOCAGES.origineInconnue;
+      if (information.effacee) return BLOCAGES.personneEffacee;
+      return surPlusieursFiches(await chercher(adresse, empreinte))
+        ? BLOCAGES.plusieursFiches
+        : BLOCAGES.origineInconnue;
     }
     if (e.rendu !== AVANT_APERCU && !blocInformationPresent(e.rendu)) return BLOCAGES.information;
   }

@@ -9,6 +9,10 @@
  * toute la fiche. En cas de doute, le bloc est répété ou l'envoi refusé : jamais l'origine d'une
  * personne n'est écrite à une autre. Une lecture impossible LÈVE : l'appelant refuse ou réessaie.
  *
+ * La trace se cherche d'abord par l'ADRESSE. Trouvée par le seul contact (adresse changée), elle ne
+ * vaut que si le nom du contact est renseigné et égal à celui de la ligne. Une personne effacée est
+ * refusée, informée ou non.
+ *
  * Limite connue : si le premier message est parti vers une adresse fautive SANS rebond, puis que le
  * nom et l'adresse sont corrigés, le nouveau contact ne reçoit pas le bloc. Rien ne le distingue
  * d'un contact ajouté à la main à une personne déjà informée.
@@ -186,32 +190,74 @@ async function refuseParLaFiche(p: PersonneAInformer): Promise<boolean> {
   return false;
 }
 
+/** Copie de `NOM_A_COMPLETER` (contact-facturation) : ce module n'importe pas le domaine Qualiopi. */
+const NOM_NON_RENSEIGNE = "Nom à compléter";
+
+/** Le nom du contact est renseigné ET c'est celui écrit sur la ligne. */
+export const memeNomRenseigne = (nom: string | null | undefined, surLaLigne: string | null) =>
+  !!nom?.trim() && nom !== NOM_NON_RENSEIGNE && nom.slice(0, 200) === surLaLigne;
+
+type QuiEstVise = { readonly destinataireHash: string } | { readonly contactId: string };
+
+/** La dernière ligne qui porte une origine, sinon la ligne vidée (l'origine n'est plus connue). */
+async function traceDe(qui: QuiEstVise) {
+  const select = { origineAdresse: true, destinataireNom: true } as const;
+  return (
+    (await prisma.emailManuel.findFirst({
+      where: { ...qui, origineAdresse: { not: null } },
+      orderBy: { creeLe: "desc" },
+      select,
+    })) ??
+    (await prisma.emailManuel.findFirst({
+      where: { ...qui, premierContact: true, corpsSource: "" },
+      select,
+    }))
+  );
+}
+
+/**
+ * Lignes neutralisées par un effacement (`neutraliserEmailsManuelsPour`) : nom du destinataire et
+ * texte vidés. Une ligne seulement vidée de son contenu garde le nom : ce destinataire est un tiers.
+ */
+async function effacee(p: PersonneAInformer): Promise<boolean> {
+  const ligne = await prisma.emailManuel.findFirst({
+    where: {
+      OR: [{ destinataireHash: p.empreinte }, ...(p.contactId ? [{ contactId: p.contactId }] : [])],
+      destinataireNom: null,
+      corpsSource: "",
+    },
+    select: { id: true },
+  });
+  return ligne !== null;
+}
+
 export async function informationDue(p: PersonneAInformer): Promise<InformationDue> {
+  // Avant tout : informée ou non, une personne effacée est refusée.
+  if (await effacee(p)) return { due: true, origine: null, effacee: true };
   // Contact « mention » : son origine est connue, et le bloc ne se répète pas une fois reçu.
   if (p.origineInformation !== null) {
     return (await dejaInformee([p.empreinte]))
       ? { due: false }
       : { due: true, origine: p.origineInformation };
   }
-  const laPersonne = [
-    { destinataireHash: p.empreinte },
-    ...(p.contactId ? [{ contactId: p.contactId }] : []),
-  ];
-  const trace =
-    (await prisma.emailManuel.findFirst({
-      where: { OR: laPersonne, origineAdresse: { not: null } },
-      orderBy: { creeLe: "desc" },
-      select: { origineAdresse: true },
-    })) ??
-    // Ligne vidée par un effacement : l'origine n'est plus connue, et rien ne peut partir.
-    (await prisma.emailManuel.findFirst({
-      where: { OR: laPersonne, premierContact: true, corpsSource: "" },
-      select: { origineAdresse: true },
-    }));
+  let trace = await traceDe({ destinataireHash: p.empreinte });
+  // Trouvée par le seul contact : il a pu changer de personne (nom et adresse corrigés).
+  let autrePersonne = false;
+  if (!trace && p.contactId) {
+    trace = await traceDe({ contactId: p.contactId });
+    if (trace) {
+      const contact = await prisma.clientContact.findUnique({
+        where: { id: p.contactId },
+        select: { nom: true },
+      });
+      autrePersonne = !memeNomRenseigne(contact?.nom, trace.destinataireNom);
+    }
+  }
   // Sans trace propre à la personne : la fiche née d'une adresse saisie en décide.
   if (!trace && !(await refuseParLaFiche(p))) return { due: false };
   // Donnée : partie, sans rebond, et vers CETTE adresse.
   if (await dejaInformee([p.empreinte])) return { due: false };
+  if (autrePersonne) return { due: true, origine: null };
   if (trace && trace.origineAdresse === null) return { due: true, origine: null, effacee: true };
   return { due: true, origine: trace?.origineAdresse ?? null };
 }

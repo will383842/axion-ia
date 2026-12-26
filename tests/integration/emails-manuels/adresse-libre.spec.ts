@@ -86,11 +86,14 @@ import {
 } from "../../../src/server/email-manuel/adresse-libre";
 import { modifierBrouillon, ouvrirBrouillon } from "../../../src/server/email-manuel/brouillon";
 import { BLOCAGES } from "../../../src/server/email-manuel/eligibilite";
-import { informationDue } from "../../../src/server/email-manuel/information";
+import { informationDue, memeNomRenseigne } from "../../../src/server/email-manuel/information";
 import { envoyerEmailManuel } from "../../../src/server/email-manuel/envoyer";
 import { gelerBrouillon } from "../../../src/server/email-manuel/geler";
 import { adaptateurEmailManuel } from "../../../src/server/queue/workers/email-manuel-worker";
-import { definirContactFacturation } from "../../../src/server/qualiopi/crm/contact-facturation";
+import {
+  NOM_A_COMPLETER,
+  definirContactFacturation,
+} from "../../../src/server/qualiopi/crm/contact-facturation";
 
 const hote = new URL(process.env["DATABASE_URL"] ?? "postgresql://absent/absent");
 if (!["localhost", "127.0.0.1"].includes(hote.hostname)) {
@@ -1210,5 +1213,147 @@ describe("18. jamais l'origine d'une personne à une autre", () => {
     });
     autres.rdv.push(rdv.id);
     expect((await reprendre(c, f.clientId)).html).toContain(BLOC);
+  });
+});
+
+/** « Éditer » : un seul champ à la fois, par la vraie fonction. */
+const editer = (clientId: string, champs: { nom?: string; email?: string | null }) =>
+  prisma.$transaction((tx) =>
+    definirContactFacturation(tx, { clientId, nomCorrige: champs.nom !== undefined, ...champs }),
+  );
+
+const contactLu = async (id: string) => {
+  const c = await db.clientContact.findUniqueOrThrow({
+    where: { id },
+    include: { adresses: true },
+  });
+  return { id, adresses: c.adresses };
+};
+
+/** La nouvelle personne est refusée, puis reprise par la saisie avec SA propre origine. */
+async function refusPuisReprise(clientId: string, contactId: string, a: string) {
+  expect(await due(a, contactId, clientId)).toEqual({ due: true, origine: null });
+  const c = await contactLu(contactId);
+  const adresseId = c.adresses.find((x) => x.emailHash === hash(a))!.id;
+  // L'adresse quittée reste proposée (c'est celle de la première personne) ; la nouvelle, non.
+  const o = await ouvrirSur("ClientContact", contactId);
+  if (o.ok) {
+    expect(o.destinataires.find((x) => x.adresseId === adresseId)).toMatchObject({
+      blocage: BLOCAGES.origineInconnue,
+    });
+  } else {
+    expect(o.message).toBe(BLOCAGES.origineInconnue);
+  }
+  const g = await reprendre({ a, adresseId }, clientId);
+  expect(g.html).toContain("donnée au salon");
+  expect(JSON.stringify([g, await lignes(a)])).not.toContain(TIERS_NOM);
+}
+
+describe("19. le même contact change de personne", () => {
+  it("le nom de remplacement de la fiche n'est pas un nom renseigné", () => {
+    expect(memeNomRenseigne(NOM_A_COMPLETER, NOM_A_COMPLETER)).toBe(false);
+  });
+
+  it.each([false, true])(
+    "a. saisi sans nom, nom ET adresse changés (première informée : %s)",
+    async (informee) => {
+      const b = await creer(adresse(), { prenom: "", nomFamille: "", precision: TIERS });
+      if (informee) {
+        await apercu(b);
+        await partie(b.id);
+      }
+      const n = await corrigerNomEtAdresse(b.clientId);
+      expect(n.id).toBe(b.ligne.contactId);
+      await refusPuisReprise(b.clientId, n.id, n.a);
+    },
+  );
+
+  it("b. personne nommée, renommée, puis adresse changée dans un second enregistrement", async () => {
+    const b = await creer(adresse(), { precision: TIERS });
+    const contactId = b.ligne.contactId!;
+    await editer(b.clientId, { nom: "Camile Corrigée" });
+    // Le premier brouillon, réenregistré entre les deux, garde le nom de SA personne.
+    await apercu(b);
+    const a = adresse();
+    await editer(b.clientId, { email: a });
+    await refusPuisReprise(b.clientId, contactId, a);
+  });
+
+  it("c. adresse corrigée sous le même nom : garde son bloc", async () => {
+    const b = await creer(adresse(), { precision: TIERS });
+    const a = adresse();
+    await editer(b.clientId, { email: a });
+    expect(await due(a, b.ligne.contactId, b.clientId)).toEqual({
+      due: true,
+      origine: b.ligne.origineAdresse,
+    });
+    const o = await ouvrirSur("Client", b.clientId);
+    if (!o.ok) throw new Error(o.message);
+    const c = await contactLu(b.ligne.contactId!);
+    const adresseId = c.adresses.find((x) => x.emailHash === hash(a))!.id;
+    expect((await apercu({ id: o.brouillon.id, adresseId })).html).toContain(TIERS_NOM);
+  });
+
+  it("d. l'ancien brouillon ne passe pas à la nouvelle personne, même informée", async () => {
+    const b = await creer(adresse(), { precision: TIERS });
+    await apercu(b);
+    await editer(b.clientId, { nom: "Camile Corrigée" });
+    const a = adresse();
+    await editer(b.clientId, { email: a });
+    const c = await contactLu(b.ligne.contactId!);
+    const adresseId = c.adresses.find((x) => x.emailHash === hash(a))!.id;
+    await partie((await reprendre({ a, adresseId }, b.clientId)).id);
+    const r = await modifierBrouillon({
+      acteur,
+      emailManuelId: b.id,
+      adresseId,
+      objet: "Objet",
+      corpsSource: "Bonjour,\n\nTexte.",
+    });
+    expect(r).toMatchObject({ ok: false, refus: "invalide" });
+  });
+});
+
+describe("20. effacée après avoir été informée : refusée", () => {
+  it.each([false, true])("ni envoi ni nouvelle fiche (adresse vidée : %s)", async (videe) => {
+    const a = adresse();
+    const b = await creer(a);
+    await apercu(b);
+    await partie(b.id);
+    if (videe) await editer(b.clientId, { email: null });
+    await neutraliserEmailsManuelsPour(a);
+    const avant = await db.client.count();
+    expect(await ecrireAAdresseLibre(entree(a))).toEqual({
+      ok: false,
+      message: BLOCAGES.personneEffacee,
+    });
+    expect(await db.client.count()).toBe(avant);
+    expect(await due(a, b.ligne.contactId, b.clientId)).toMatchObject({ effacee: true });
+  });
+
+  it("contact effacé dont l'adresse a changé : la saisie ne tente pas de reprise", async () => {
+    const x = adresse();
+    const b = await creer(x);
+    await neutraliserEmailsManuelsPour(x);
+    const a = adresse();
+    await db.clientContactAdresse.update({
+      where: { id: b.adresseId },
+      data: { email: a, emailHash: hash(a) },
+    });
+    expect(await ecrireAAdresseLibre(entree(a))).toMatchObject({ ok: true, statut: "connue" });
+    expect(await lignes(a)).toEqual([]);
+  });
+});
+
+describe("21. présente sur plusieurs fiches : le message le dit", () => {
+  it("contact d'une fiche née d'une adresse saisie, aussi stagiaire", async () => {
+    const a = adresse();
+    const f = await neeSansBrouillon(a);
+    const x = await db.trainee.create({ data: { prenom: "Camille", nom: "Fictive", email: a } });
+    autres.trainee.push(x.id);
+    const attendu = { ok: false, message: BLOCAGES.plusieursFiches };
+    expect(await ouvrirSur("ClientContact", f.contactId)).toMatchObject(attendu);
+    expect(await ouvrirSur("Trainee", x.id)).toMatchObject(attendu);
+    expect(await ecrireAAdresseLibre(entree(a))).toMatchObject(attendu);
   });
 });

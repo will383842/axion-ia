@@ -36,6 +36,7 @@ import {
 import { elargirAuxContacts } from "./destinataires";
 import { AVANT_APERCU, BLOCAGES, blocageEnvoi } from "./eligibilite";
 import { choixDeLaFiche, estFicheClient, type ChoixFiche } from "./fiche";
+import { memeNomRenseigne } from "./information";
 import { prestationRefusee } from "./projet";
 import { OPTIONS_TRANSACTION, brouillonNeutralise, lireEmailVerrouille } from "./verrou-email";
 
@@ -380,7 +381,11 @@ export async function modifierBrouillon(entree: EntreeModification): Promise<Res
   if (!choix) return echec("inconnu");
   if (await prestationRefusee(ligne.projetId, choix.clientId)) return echec("projet");
   // L'origine saisie (F8) reste attachée à SA personne : la ligne ne change pas de destinataire.
-  if (ligne.origineAdresse && choix.contactId !== ligne.contactId) {
+  const autrePersonne =
+    choix.contactId !== ligne.contactId ||
+    (choix.empreinte !== ligne.destinataireHash &&
+      !memeNomRenseigne(choix.nomAffiche, ligne.destinataireNom));
+  if (ligne.origineAdresse && autrePersonne) {
     return echec(
       "invalide",
       "Ce brouillon est le premier message à une personne : pour écrire à quelqu'un d'autre, partez de son contact.",
@@ -408,7 +413,8 @@ export async function modifierBrouillon(entree: EntreeModification): Promise<Res
         contactId: choix.contactId,
         destinataireChiffre: encryptPii(choix.adresse),
         destinataireHash: choix.empreinte,
-        destinataireNom: choix.nomAffiche.slice(0, 200),
+        // Figé avec l'origine : c'est lui qui dit à QUI elle appartient.
+        ...(ligne.origineAdresse ? {} : { destinataireNom: choix.nomAffiche.slice(0, 200) }),
         objet,
         corpsSource: corps,
         tutoiement: choix.tutoiement,
