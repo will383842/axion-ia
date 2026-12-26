@@ -443,16 +443,33 @@ export async function leverGelPrime(p: PrimeLue, maintenant: Date): Promise<void
  * de la prime : une décision arrivée entre-temps (reprise, garde) n'est pas écrasée.
  */
 async function remettreValidee(id: string, maintenant: Date): Promise<void> {
-  await sousVerrouPrime(id, async (tx) => {
+  const eteinte = await sousVerrouPrime(id, async (tx) => {
     const relue = await tx.challengePrime.findUnique({ where: { id } });
-    if (!relue || relue.statut !== "a_reprendre") return;
+    if (!relue || relue.statut !== "a_reprendre") return false;
     await leverGelPrime(relue, maintenant);
     await suivreEtatDesVersements(tx, relue, "a_reprendre", "validee");
     await tx.challengePrime.updateMany({
       where: { id, statut: "a_reprendre" },
       data: { statut: "validee" },
     });
+    // Reprise coupée en cours : une commission est déjà éteinte, rien ne la repaiera seul.
+    return (await commissionsDeLaPrime(tx, relue)).some((l) =>
+      STATUTS_COMMISSION_ETEINTE.includes(l.commission.statut),
+    );
   });
+  // Après la transaction, sans bloquer la remise : « confirmer » et « garder » refuseraient ensuite.
+  if (eteinte)
+    await alerteInterne({
+      jobId: `challenge-prime-remise-eteinte-${id}`,
+      code: "challenge_prime_remise_eteinte",
+      titre: "Prime de challenge : de nouveau validée, mais une somme est annulée",
+      message:
+        "La prime est redevenue validée alors qu'une de ses commissions est annulée ou reprise : elle ne sera pas repayée seule. Vérifiez ce qui reste dû et réglez-le à la main.",
+      cibleType: "challenge_prime",
+      cibleId: id,
+      niveau: "critique",
+      maintenant,
+    });
 }
 
 /**
@@ -533,13 +550,15 @@ async function passerAReprendre(
  * fois, égal au total du palier moins le déjà engagé. Sous le verrou de la prime. Rien n'est versé
  * ici, et le montant de la prime ne monte qu'à la validation. `nouveau` : le versement nouvellement à
  * valider. `efface` : un complément serait dû, mais la personne a demandé l'effacement de ses données.
+ * `regagne` : palier au-dessus de ce que la prime vaut encore, qu'aucun clic ne peut payer (sa ligne, ou la
+ * première commission, a été reprise) : une personne règle à la main.
  */
 async function ajusterComplement(
   primeId: string,
   du: Palier | null,
   ficheEffacee: boolean,
   maintenant: Date,
-): Promise<{ nouveau: string | null; efface: boolean }> {
+): Promise<{ nouveau: string | null; efface: boolean; regagne?: number }> {
   const rien = { nouveau: null, efface: false };
   return sousVerrouPrime(primeId, async (tx) => {
     const prime = await tx.challengePrime.findUnique({ where: { id: primeId } });
@@ -547,9 +566,14 @@ async function ajusterComplement(
     const commission = await tx.commissionApporteur.findUnique({
       where: { id: prime.commissionId },
     });
+    // Une commission annulée à la main laisse le montant de la prime : elle n'alerte pas pour ce niveau.
+    const bloque =
+      du && du.montantHtCents > (prime.montantHtCents ?? 0)
+        ? { ...rien, regagne: du.marche }
+        : rien;
     if (!commission || STATUTS_COMMISSION_ETEINTE.includes(commission.statut)) {
       await retirerComplements(tx, prime, maintenant);
-      return rien;
+      return bloque;
     }
     await rangerVersementsAnnules(tx, prime);
     const reste = du ? du.montantHtCents - (await dejaEngageCents(tx, prime)) : 0;
@@ -583,7 +607,7 @@ async function ajusterComplement(
       });
       return { nouveau: cree.id, efface: false };
     }
-    if (!rouvrable) return rien;
+    if (!rouvrable) return existant.statut === "reprise" ? bloque : rien;
     const rouvert = await tx.challengePrimeVersement.updateMany({
       where: {
         id: existant.id,
@@ -1031,7 +1055,7 @@ export async function constaterChallengesAvecEtat(
               await leverGelPrime(p, maintenant);
               if (paliers && c.paiementJusquAu) {
                 const fiche = fiches.get(p.apporteurId);
-                const { nouveau, efface } = await ajusterComplement(
+                const { nouveau, efface, regagne } = await ajusterComplement(
                   p.id,
                   paliersCouverts(paliers, r!.preuves, fiche).at(-1)?.palier ?? null,
                   !!fiche?.effaceLe,
@@ -1046,6 +1070,19 @@ export async function constaterChallengesAvecEtat(
                       "Un niveau plus haut est atteint après la validation : un complément (la différence, pas une somme) attend votre validation.",
                     cibleType: "challenge_prime",
                     cibleId: p.id,
+                    maintenant,
+                  });
+                if (regagne)
+                  // Sans date : une seule fois par prime et par niveau.
+                  await alerteInterne({
+                    jobId: `challenge-niveau-regagne-${p.id}-${regagne}`,
+                    code: "challenge_niveau_regagne",
+                    titre: "Prime de challenge : niveau regagné après une reprise",
+                    message:
+                      "Un niveau est atteint, mais une somme de cette prime a été annulée ou reprise : aucun complément ne peut être créé seul. Vérifiez ce qui reste dû et réglez-le à la main.",
+                    cibleType: "challenge_prime",
+                    cibleId: p.id,
+                    niveau: "critique",
                     maintenant,
                   });
                 if (efface)

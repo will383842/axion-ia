@@ -223,10 +223,13 @@ export async function rattacherDevisGarantieJourneeIaAction(formData: FormData):
   if (dossier.archiveLe) refuser(fiche(id), "Dossier archivé : le désarchiver d'abord.");
   const devis = await prisma.devis.findUnique({
     where: { id: devisId },
-    select: { clientId: true },
+    select: { clientId: true, journeeIa: true },
   });
   if (!devis || devis.clientId !== dossier.clientId)
     refuser(fiche(id), "Ce devis n'est pas celui du client de ce dossier.");
+  // Même choix que l'écran : un devis « Journée IA », ou celui déjà rattaché.
+  if (!devis.journeeIa && devisId !== dossier.devisId)
+    refuser(fiche(id), "Ce devis n'est pas un devis « Journée IA ».");
 
   const fait = await prisma.$transaction(async (tx) => {
     // Conditionnelle : un avoir émis ou un archivage arrivé entre-temps n'est pas contourné.
