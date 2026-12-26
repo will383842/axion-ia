@@ -565,7 +565,7 @@ describe("images voisines", () => {
     expect(bloc).toContain("--l:900;--h:1600");
   });
   it.each([
-    ["williams-jullin-", "axion-ia-williams-jullin-", 6],
+    ["williams-jullin-", "axion-ia-williams-jullin-", 5],
     ["axion-ia-williams-jullin-", "williams-jullin-", 6],
   ])(
     "fondateur (%s) : un nom par vignette, seulement des images du même genre",

@@ -1,5 +1,5 @@
 /**
- * Photos du fondateur à montrer sur des pages indexables stables (22/12/2026) : les 14 fiches de la
+ * Photos du fondateur à montrer sur des pages indexables stables (22/12/2026) : les 13 fiches de la
  * galerie, chacune avec sa vignette servie depuis `public/images`. Consommé par la fiche fondateur,
  * les pages presse et le plan `images-equipe.xml` (qui annonce exactement les vignettes affichées).
  */
@@ -30,7 +30,6 @@ const DIMENSIONS_PORTRAITS: Readonly<Record<string, { largeur: number; hauteur: 
   "williams-jullin-portrait-pres-d-un-muret-de-pierre": { largeur: 300, hauteur: 300 },
   "williams-jullin-portrait-au-bord-de-la-mer": { largeur: 300, hauteur: 300 },
   "williams-jullin-entretien-en-etablissement-de-sante": { largeur: 300, hauteur: 390 },
-  "williams-jullin-reunion-de-travail-en-salle-de-reunion": { largeur: 300, hauteur: 400 },
 };
 
 /** Fiches galerie des photos du fondateur dont les textes sont écrits dans le code. */

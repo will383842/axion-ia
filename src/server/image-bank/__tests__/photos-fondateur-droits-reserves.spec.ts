@@ -67,13 +67,13 @@ const fichesDuFondateur = fiches.filter((f) =>
 describe("liste explicite : rien ne manque", () => {
   it.each([
     ["fiches des lots", fichesDuFondateur.map((f) => f.slug), 7],
-    ["textes écrits dans le code", Object.keys(TEXTES_PHOTOS_FONDATEUR), 14],
+    ["textes écrits dans le code", Object.keys(TEXTES_PHOTOS_FONDATEUR), 13],
     [
       "manifeste des portraits",
       json<{ photos: Array<{ titre: string }> }>(
         "prisma/seeds/image-bank/manifeste-photos-fondateur.json",
       ).photos.map((p) => ensureAsciiSlug(p.titre)),
-      7,
+      6,
     ],
     ["images retirées", SLUGS_IMAGES_RETIREES.filter((s) => AU_NOM_DU_FONDATEUR.test(s)), 1],
     [
@@ -88,15 +88,15 @@ describe("liste explicite : rien ne manque", () => {
       readdirSync(join(RACINE, "public/images"))
         .filter((f) => AU_NOM_DU_FONDATEUR.test(f))
         .map((f) => f.replace(/(-thumb)?\.\w+$/, "")),
-      15,
+      14,
     ],
   ])("%s", (_n, slugs, minimum) => {
     expect(new Set(slugs).size).toBeGreaterThanOrEqual(minimum);
     expect(slugs.filter((slug) => !estPhotoDuFondateur({ slug }))).toEqual([]);
   });
 
-  it("16 photos, sans doublon, toutes à son nom", () => {
-    expect(new Set(SLUGS_PHOTOS_FONDATEUR).size).toBe(16);
+  it("15 photos, sans doublon, toutes à son nom", () => {
+    expect(new Set(SLUGS_PHOTOS_FONDATEUR).size).toBe(15);
     for (const s of SLUGS_PHOTOS_FONDATEUR) expect(s).toMatch(AU_NOM_DU_FONDATEUR);
   });
 });

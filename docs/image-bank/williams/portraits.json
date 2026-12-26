@@ -174,37 +174,5 @@
         }
       ]
     }
-  },
-  {
-    "slug": "williams-jullin-reunion-de-travail-en-salle-de-reunion",
-    "module": "portraits",
-    "fiche": {
-      "title": "Williams Jullin en réunion de travail autour d'une table",
-      "alt": "Williams Jullin, en pull marine, se photographie à bout de bras ; un homme à lunettes est assis derrière lui à la table",
-      "caption": "Williams Jullin, fondateur d'Axion-IA.com, avec un autre participant à la réunion.",
-      "description": "Au premier plan, Williams Jullin tient l'appareil à bout de bras. Il porte un pull marine sur une chemise claire. Derrière lui, un homme à lunettes, en chemise claire, est assis devant un ordinateur portable. Un carnet ouvert, un téléphone et un gobelet sont posés sur la table en bois. Au mur, un écran affiche un schéma bleu.",
-      "aiSummary": "Cette photo de réunion est prise à bout de bras par Williams Jullin, fondateur d'Axion-IA.com. Un autre participant est assis à la table.",
-      "metaTitle": "Williams Jullin en réunion de travail · Axion-IA.com",
-      "metaDescription": "Photo prise à bout de bras par Williams Jullin, fondateur d'Axion-IA.com, en réunion : table en bois, ordinateur portable, carnet et écran au mur.",
-      "ogTitle": "Williams Jullin, photo prise en réunion",
-      "ogDescription": "Le fondateur d'Axion-IA.com se photographie à la table, avec un autre participant.",
-      "embedTitle": "Photo à bout de bras en salle de réunion",
-      "keywordsPrimary": "Williams Jullin réunion de travail",
-      "keywordsSecondary": [
-        "fondateur d'Axion-IA.com",
-        "salle de réunion vitrée",
-        "photo à bout de bras"
-      ],
-      "faq": [
-        {
-          "question": "Qui a pris cette photo de réunion ?",
-          "reponse": "Williams Jullin lui-même, à bout de bras."
-        },
-        {
-          "question": "Que voit-on sur l'écran au mur de la salle ?",
-          "reponse": "Un schéma bleu en forme de boucle, dont le texte n'est pas lisible."
-        }
-      ]
-    }
   }
 ]
