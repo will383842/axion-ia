@@ -83,12 +83,16 @@ export function CarteEntreprise({
       <details
         className={`group border-border rounded-2xl border ${indisponible ? "bg-bg text-fg-soft" : "bg-paper text-fg"}`}
       >
-        <summary className="focus-visible:outline-terracotta flex min-h-[48px] cursor-pointer list-none items-start gap-3 rounded-2xl p-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid [&::-webkit-details-marker]:hidden">
+        <summary className="focus-visible:outline-terracotta flex min-h-[48px] cursor-pointer list-none flex-wrap items-start gap-x-3 rounded-2xl p-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid sm:flex-nowrap [&::-webkit-details-marker]:hidden">
           <PastilleInitiales nom={d.denomination} />
           <span className="min-w-0 flex-1">
             <span className="block text-[18px] font-bold break-words">{d.denomination}</span>
             <span className="text-fg-soft mt-1 flex items-start gap-2 text-[18px] font-semibold">
-              {forme ? <Icone nom={forme} taille={18} /> : null}
+              {forme ? (
+                <span className="mt-1 shrink-0">
+                  <Icone nom={forme} taille={18} />
+                </span>
+              ) : null}
               <span
                 {...(orange ? { "data-pastille": "orange" } : {})}
                 className={`min-w-0 ${orange ? "bg-terracotta-soft text-terracotta-deep rounded-xl px-3 py-1" : ""}`}
@@ -106,7 +110,7 @@ export function CarteEntreprise({
               </span>
             ))}
           </span>
-          <span className="text-terracotta-deep inline-flex min-h-[48px] shrink-0 items-center text-[18px] font-bold underline underline-offset-4">
+          <span className="text-terracotta-deep inline-flex min-h-[48px] w-full shrink-0 items-center justify-end text-[18px] font-bold underline underline-offset-4 sm:w-auto">
             {T.voirDetail}
           </span>
         </summary>

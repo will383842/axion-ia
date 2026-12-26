@@ -22,6 +22,7 @@ const OUVERTE_SUR_L_ANCRE = [
   "[&:target_[popover]]:rounded-2xl",
   "[&:target_[popover]]:shadow-none",
   "[&:target_[popover]>div:first-child]:static",
+  "[&:target_[popover]>div:first-child]:bg-transparent",
 ].join(" ");
 
 /**
