@@ -407,7 +407,7 @@ export async function executerResiliation(
       ok: false,
       donneeManquante: true,
       message:
-        "Résiliation non exécutée : impossible de savoir qui résilie, ou quelle version du contrat est en vigueur. Rien n'a été modifié ; signalez-le à l'équipe technique, la prise d'effet sera reprise au passage suivant.",
+        "Résiliation non exécutée : impossible de savoir qui résilie, ou quelle version du contrat est en vigueur. Rien n'a été modifié : le contrat reste ouvert, déclarations comprises. Signalez-le à l'équipe technique ; la prise d'effet sera reprise au passage suivant.",
     };
   const maintenues = sort === "maintenues";
   // Décision écrite du dirigeant (27/11) : à la PRISE D'EFFET, le lien de l'espace est COUPÉ,
