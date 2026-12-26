@@ -1,0 +1,69 @@
+/**
+ * « Vérifier une entreprise » (V3-03) : lien contrôlé, plafond par apporteur et par jour, puis la
+ * réponse dans l'adresse (`?verification=`). Aucun SIRET dans l'adresse ni dans les journaux, aucun
+ * historique : le seul compteur est celui du plafond (Redis, 24 h). Aucune écriture en base.
+ *
+ * ⚠️ Module `"use server"` : il n'exporte QUE des fonctions asynchrones.
+ */
+
+"use server";
+
+import * as Sentry from "@sentry/nextjs";
+import { notFound, redirect } from "next/navigation";
+
+import { espaceV10Pour } from "@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10";
+import { lireDossierParLien } from "@/features/apporteurs-reseau/donnees";
+import { refusActeEnEmprunt } from "@/features/apporteurs-reseau/emprunt/garde-acte";
+import {
+  plafondVerifications,
+  verifierActif,
+} from "@/features/apporteurs-reseau/interrupteur-verifier";
+import { etatDeLaPage } from "@/features/apporteurs-reseau/signature";
+import {
+  aDureeFixe,
+  DUREE_REPONSE_MS,
+  verifierDisponibilite,
+} from "@/features/apporteurs-reseau/verifier-disponibilite";
+import { siretValide } from "@/features/apporteurs-reseau/etablissement-presentation";
+import { checkRateLimit } from "@/lib/rate-limit";
+
+const champ = (fd: FormData, nom: string) => {
+  const v = fd.get(nom);
+  return typeof v === "string" ? v.slice(0, 100) : "";
+};
+
+export async function verifierEntrepriseAction(fd: FormData): Promise<void> {
+  if (!verifierActif()) notFound();
+  const jeton = champ(fd, "jeton");
+  const dossier = await lireDossierParLien(champ(fd, "id"), jeton);
+  if (!dossier || dossier.restreint || etatDeLaPage(dossier.statut) !== "signe") notFound();
+  if (!espaceV10Pour(dossier.id)) notFound();
+  const siret = champ(fd, "siret").replace(/\s+/g, "");
+
+  const reponse = await aDureeFixe(DUREE_REPONSE_MS, async () => {
+    try {
+      // La vérification est un acte de l'apporteur, comme la déclaration.
+      if (await refusActeEnEmprunt(dossier.id, jeton, "declaration_entreprise"))
+        return "indisponible";
+      if (!siretValide(siret)) return "siret";
+      // Compteur aveugle (Redis en panne) : on refuse, le plafond ne s'ouvre jamais.
+      const debit = await checkRateLimit(`apporteur-verifier:${dossier.id}`, {
+        limit: plafondVerifications(),
+        windowSec: 86_400,
+        surPanne: "refuser",
+      });
+      if (!debit.allowed) return debit.panne ? "indisponible" : "plafond";
+      return (await verifierDisponibilite(dossier.id, siret)) ?? "indisponible";
+    } catch (e) {
+      const nom = e instanceof Error ? e.name : "inconnue";
+      Sentry.captureException(new Error(`apporteur-verifier : échec (${nom})`), {
+        tags: { service: "apporteur-verifier" },
+      });
+      return "indisponible";
+    }
+  });
+
+  redirect(
+    `/apporteur/dossier/${dossier.id}/${jeton}/entreprises?verification=${reponse}#verifier`,
+  );
+}

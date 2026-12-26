@@ -1812,6 +1812,29 @@ const ACTIONS: Action[] = [
     attendu: (i) => expect(i).toBe('OK:{"ok":true}'),
     ecrit: true,
   },
+  // ── _v10/verifier/actions.ts (lot 10-B) ────────────────────────────────────
+  {
+    nom: "verifierEntrepriseAction",
+    v10: true,
+    famille: "signe",
+    appel: async (c) => {
+      const { verifierEntrepriseAction } = await import(`${D}/_v10/verifier/actions`);
+      process.env["APPORTEUR_VERIFIER_ENABLED"] = "true";
+      try {
+        // SIRET invalide : le lien est contrôlé AVANT, aucune vérification n'est faite.
+        return await verifierEntrepriseAction(
+          formulaire({ id: c.id, jeton: c.jeton, siret: "123" }),
+        );
+      } finally {
+        delete process.env["APPORTEUR_VERIFIER_ENABLED"];
+      }
+    },
+    attendu: (i) =>
+      expect(i).toBe(
+        "LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/entreprises?verification=siret#verifier",
+      ),
+    ecrit: false,
+  },
   // ── actions-compte.ts ──────────────────────────────────────────────────────
   {
     nom: "demanderChangementCompteAction",

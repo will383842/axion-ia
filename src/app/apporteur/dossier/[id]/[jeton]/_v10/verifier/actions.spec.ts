@@ -1,0 +1,110 @@
+/** Accès, plafond et réponse de « Vérifier une entreprise ». Données inventées. */
+// @vitest-environment node
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+const h = vi.hoisted(() => ({
+  dossier: null as unknown,
+  allowed: true,
+  panne: false,
+  calcul: vi.fn(async (..._a: unknown[]) => "disponible"),
+  debit: vi.fn(),
+  refus: null as string | null,
+}));
+vi.mock("server-only", () => ({}));
+vi.mock("@sentry/nextjs", () => ({ captureException: vi.fn() }));
+vi.mock("next/navigation", () => ({
+  notFound: () => {
+    throw new Error("404");
+  },
+  redirect: (url: string) => {
+    throw new Error(`> ${url}`);
+  },
+}));
+vi.mock("@/features/apporteurs-reseau/donnees", () => ({
+  lireDossierParLien: async () => h.dossier,
+}));
+vi.mock("@/features/apporteurs-reseau/emprunt/garde-acte", () => ({
+  refusActeEnEmprunt: async () => h.refus,
+}));
+vi.mock("@/features/apporteurs-reseau/signature", () => ({ etatDeLaPage: (s: string) => s }));
+vi.mock("@/features/apporteurs-reseau/verifier-disponibilite", () => ({
+  DUREE_REPONSE_MS: 0,
+  aDureeFixe: (_ms: number, f: () => unknown) => f(),
+  verifierDisponibilite: h.calcul,
+}));
+vi.mock("@/lib/rate-limit", () => ({
+  checkRateLimit: async (...a: unknown[]) => {
+    h.debit(...a);
+    return { allowed: h.allowed, panne: h.panne };
+  },
+}));
+
+import { verifierEntrepriseAction } from "./actions";
+
+const SIRET = "12345678200010";
+const lancer = (siret = SIRET) => {
+  const fd = new FormData();
+  fd.set("id", "d1");
+  fd.set("jeton", "jj");
+  fd.set("siret", siret);
+  return verifierEntrepriseAction(fd);
+};
+const vers = (r: string) => `> /apporteur/dossier/d1/jj/entreprises?verification=${r}#verifier`;
+
+beforeEach(() => {
+  h.dossier = { id: "d1", statut: "signe", restreint: false };
+  h.allowed = true;
+  h.panne = false;
+  h.refus = null;
+  h.calcul.mockClear();
+  h.debit.mockClear();
+  vi.stubEnv("APPORTEUR_VERIFIER_ENABLED", "true");
+  vi.stubEnv("APPORTEUR_ESPACE_V10_ENABLED", "true");
+});
+afterEach(() => vi.unstubAllEnvs());
+
+describe("verifierEntrepriseAction", () => {
+  it("interrupteur éteint, espace éteint, lien faux ou mode restreint : 404, aucun calcul", async () => {
+    vi.stubEnv("APPORTEUR_VERIFIER_ENABLED", "");
+    await expect(lancer()).rejects.toThrow("404");
+    vi.stubEnv("APPORTEUR_VERIFIER_ENABLED", "true");
+    vi.stubEnv("APPORTEUR_ESPACE_V10_ENABLED", "");
+    await expect(lancer()).rejects.toThrow("404");
+    vi.stubEnv("APPORTEUR_ESPACE_V10_ENABLED", "true");
+    for (const d of [null, { id: "d1", statut: "signe", restreint: true }]) {
+      h.dossier = d;
+      await expect(lancer()).rejects.toThrow("404");
+    }
+    expect(h.calcul).not.toHaveBeenCalled();
+  });
+
+  it("réponse dans l'adresse sans le SIRET ; plafond par apporteur, fermé sur panne", async () => {
+    await expect(lancer()).rejects.toThrow(vers("disponible"));
+    expect(h.debit).toHaveBeenCalledWith("apporteur-verifier:d1", {
+      limit: 50,
+      windowSec: 86_400,
+      surPanne: "refuser",
+    });
+  });
+
+  it("plafond atteint : message neutre, aucun calcul", async () => {
+    h.allowed = false;
+    await expect(lancer()).rejects.toThrow(vers("plafond"));
+    h.panne = true;
+    await expect(lancer()).rejects.toThrow(vers("indisponible"));
+    expect(h.calcul).not.toHaveBeenCalled();
+  });
+
+  it("SIRET invalide : rien n'est compté ; emprunt d'un apporteur réel : refusé", async () => {
+    await expect(lancer("123")).rejects.toThrow(vers("siret"));
+    h.refus = "non";
+    await expect(lancer()).rejects.toThrow(vers("indisponible"));
+    expect(h.debit).not.toHaveBeenCalled();
+    expect(h.calcul).not.toHaveBeenCalled();
+  });
+
+  it("panne du calcul : jamais « disponible »", async () => {
+    h.calcul.mockRejectedValueOnce(new Error("base"));
+    await expect(lancer()).rejects.toThrow(vers("indisponible"));
+  });
+});
