@@ -75,7 +75,7 @@ const INTERVENANT = {
 const COPY = {
   fr: {
     title: "Votre candidature est bien arrivée",
-    preview: "Une personne la lira — et vous aurez une réponse, positive ou non.",
+    preview: "Une personne la lira, et vous aurez une réponse, positive ou non.",
     // §12.2 question 2 : « La première phrase parle-t-elle de LUI plutôt que
     // de nous ? » « Nous avons bien reçu… » parlait de nous. La refonte du
     // 2026-08-31 avait corrigé l'ORDRE (l'info avant la politesse) sans
@@ -88,7 +88,7 @@ const COPY = {
       "Chaque candidature est lue par une personne, pas par un filtre automatique. Nous prenons le temps de le faire sérieusement.",
     // Aucun délai annoncé : voir l'en-tête de ce fichier.
     reponse:
-      "Nous vous répondrons, que la réponse soit positive ou non. Si vous n'avez pas de nouvelles rapidement, ce n'est pas un refus tacite — c'est que nous n'avons pas encore terminé.",
+      "Nous vous répondrons, que la réponse soit positive ou non. Si vous n'avez pas de nouvelles rapidement, ce n'est pas un refus tacite : c'est que nous n'avons pas encore terminé.",
     contact: "Un élément à ajouter à votre dossier ? Répondez simplement à ce message.",
     depot:
       "Vous pouvez dès maintenant déposer 1 à 3 de vos meilleurs montages (MP4, MOV ou WebM, 200 Mo max) et vérifier vos tarifs sur votre page personnelle. Nous les gardons avec votre candidature pour juger votre travail.",
@@ -96,7 +96,7 @@ const COPY = {
   },
   en: {
     title: "Your application has arrived",
-    preview: "A person will read it — and you will get an answer, either way.",
+    preview: "A person will read it, and you will get an answer, either way.",
     body: (offre?: string) =>
       offre
         ? `Your application for the ${offre} position has arrived. Thank you for your interest in Axion-IA.com.`
@@ -104,7 +104,7 @@ const COPY = {
     lecture:
       "Every application is read by a person, not by an automated filter. We take the time to do it properly.",
     reponse:
-      "We will reply to you, whether the answer is positive or not. If you do not hear from us quickly, it is not a silent rejection — it means we have not finished yet.",
+      "We will reply to you, whether the answer is positive or not. If you do not hear from us quickly, it is not a silent rejection: it means we have not finished yet.",
     contact: "Anything to add to your file? Simply reply to this message.",
     depot:
       "You can already upload 1 to 3 of your best edits (MP4, MOV or WebM, 200 MB max) and check your rates on your personal page. We keep them with your application to assess your work.",

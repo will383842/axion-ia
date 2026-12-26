@@ -22,8 +22,8 @@ type Payload = IdentiteSalutation;
 const COPY = {
   fr: {
     title: "Merci pour votre avis",
-    preview: "Il est relu avant publication — quelques jours. Rien à faire de votre côté.",
-    body: "Merci d'avoir pris le temps de laisser votre avis. C'est court à écrire et long à mériter — nous y attachons de l'importance.",
+    preview: "Il est relu avant publication : quelques jours. Rien à faire de votre côté.",
+    body: "Merci d'avoir pris le temps de laisser votre avis. C'est court à écrire et long à mériter : nous y attachons de l'importance.",
     moderation:
       "Votre avis est relu avant publication, pour écarter les messages qui ne viennent pas d'un vrai client. Cette vérification prend quelques jours.",
     // Aucun rappel promis : ce n'est pas une demande.
@@ -32,8 +32,8 @@ const COPY = {
   },
   en: {
     title: "Thank you for your review",
-    preview: "It is checked before publication — a few days. Nothing to do on your side.",
-    body: "Thank you for taking the time to leave a review. It is quick to write and slow to earn — we do not take it lightly.",
+    preview: "It is checked before publication: a few days. Nothing to do on your side.",
+    body: "Thank you for taking the time to leave a review. It is quick to write and slow to earn: we do not take it lightly.",
     moderation:
       "Your review is checked before publication, to filter out messages that do not come from a real customer. This takes a few days.",
     suite:

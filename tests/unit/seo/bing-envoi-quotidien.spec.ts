@@ -188,8 +188,8 @@ describe("envoi quotidien à Bing", () => {
     ["panne réseau", { statut: 0 }],
   ])("%s : rien n'est marqué, tout est redonné le lendemain", async (_nom, reponse) => {
     await amorcer();
-    dates[ville(1)] = recent();
-    dates[ville(2)] = recent();
+    // Une seule date pour les deux : deux appels à `recent()` peuvent tomber à 1 ms d'écart et inverser la file.
+    dates[ville(1)] = dates[ville(2)] = recent();
     bing = reponse;
     await quotidien();
     expect(etat().empreintesBing?.[ville(1)]).toBe(VIEUX);

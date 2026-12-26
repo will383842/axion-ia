@@ -1,9 +1,9 @@
 {
   "id": "NV-42",
   "requete_principale": "vérifier un relevé de commissions",
-  "titre_question": "Comment vérifier un relevé de commissions avec l'IA ?",
-  "meta_description": "Vérifier un relevé de commissions avec l'IA : bons de commande face au relevé, lignes à vérifier et demande de précision. Exemple fictif.",
-  "reponse_directe": "L'IA peut vous aider à vérifier un relevé de commissions en le comparant, ligne par ligne, à vos bons de commande. Axion-IA.com met en place cette comparaison avec les indépendants et les TPE ; vous relisez et envoyez chaque demande de précision.",
+  "titre_question": "Peut-on vérifier un relevé de commissions avec l'IA ?",
+  "meta_description": "Vérifier un relevé de commissions avec l'IA : chaque bon de commande cherché dans le relevé, écarts listés et demande au fabricant préparée.",
+  "reponse_directe": "Oui, l'IA peut vous aider à vérifier un relevé de commissions en le comparant, ligne par ligne, à vos bons de commande. Agents commerciaux indépendants et TPE reçoivent d'Axion-IA.com la comparaison des relevés, puis relisent et envoient leurs demandes de précision au fabricant.",
   "definition": "Vérifier un relevé de commissions consiste à retrouver, pour chaque bon de commande pris par l'agent, la ligne correspondante dans le document envoyé par le fabricant.",
   "intertitres": {
     "gain": "Lire un relevé avec ses propres bons",
@@ -72,7 +72,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "risques-automatiser-ia-petite-entreprise"
   },
   "image": {
     "alt": "Contrôle fictif de trois bons de commande face au relevé ; le bon 302 absent est mis en couleur.",
@@ -86,7 +86,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Vos relevés de commissions comparés à vos bons de commande",
     "resume_court": "Chaque relevé est rapproché de vos bons, et les lignes à vérifier sortent avec une demande de précision.",

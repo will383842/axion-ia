@@ -48,7 +48,7 @@ const COPY = {
 
 export const paymentFailedSubject = (locale: Locale, p: Record<string, unknown>): string => {
   const n = (p as unknown as Payload).invoiceNumber;
-  return locale === "fr" ? `Paiement non abouti — ${n}` : `Payment failed — ${n}`;
+  return locale === "fr" ? `Paiement non abouti : ${n}` : `Payment failed: ${n}`;
 };
 
 export function PaymentFailedEmail({

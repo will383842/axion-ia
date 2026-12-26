@@ -8,6 +8,9 @@ const CH = "5b0c7e0e-6f0e-4d57-9a64-0d9d6b1f4a10";
 const h = vi.hoisted(() => ({
   primes: [] as Array<Record<string, unknown>>,
   apporteurs: [] as Array<Record<string, unknown>>,
+  avenants: [] as Array<Record<string, unknown>>,
+  erreurAvenants: false,
+  lecturesAvenants: 0,
 }));
 
 vi.mock("server-only", () => ({}));
@@ -32,9 +35,25 @@ vi.mock("@/features/apporteurs-reseau/interrupteur-challenges-console", () => ({
 vi.mock("@/features/apporteurs-reseau/interrupteur-challenges-primes", () => ({
   challengesPrimesActifs: () => true,
 }));
+// Aucune version réelle ne prévoit encore les primes : on en simule une qui les couvre (« 2.8 »).
+vi.mock("@/features/apporteurs-reseau/contrat-primes", () => ({
+  contratCouvreLesPrimes: (v: string | null) => v === "2.8",
+}));
+vi.mock("@sentry/nextjs", () => ({ captureException: vi.fn() }));
 vi.mock("@/lib/pii-crypto", () => ({ decryptPii: (v: unknown) => v }));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
+    apporteurAvenant: {
+      findMany: async ({ where }: { where: { apporteurId: { in: string[] }; statut: string } }) => {
+        h.lecturesAvenants += 1;
+        if (h.erreurAvenants) throw new Error("base muette");
+        return h.avenants.filter(
+          (a) =>
+            where.apporteurId.in.includes(a["apporteurId"] as string) &&
+            a["statut"] === where.statut,
+        );
+      },
+    },
     challengePrime: { findMany: async () => h.primes },
     apporteurReseau: {
       findMany: async ({ where }: { where: { id: { in: string[] } } }) =>
@@ -78,11 +97,61 @@ beforeEach(() => {
       statut: "validee",
     },
   ];
+  h.avenants = [];
+  h.erreurAvenants = false;
+  h.lecturesAvenants = 0;
   h.apporteurs = [
     { id: "APP1", prenom: "Zoe", nom: "Zeta" },
     { id: "APP2", prenom: "Alice", nom: "Adam" },
     { id: "APP3", prenom: "Bob", nom: "Beta" },
   ];
+});
+
+describe("primes de la console : contrat sans les primes", () => {
+  it("le blocage est expliqué avant le clic et le bouton est désactivé", async () => {
+    const html = await rendre();
+    expect(html).toContain("ne prévoit pas encore les primes");
+    expect(html).toMatch(/<button[^>]*disabled=""[^>]*>Valider</);
+    expect(html).toContain("Refuser");
+  });
+});
+
+describe("primes de la console : version en vigueur, une seule lecture", () => {
+  const boutons = (html: string) => [...html.matchAll(/<button[^>]*>Valider</g)].map((m) => m[0]);
+  const avenant = (apporteurId: string, autres: Record<string, unknown> = {}) => ({
+    apporteurId,
+    statut: "enregistre",
+    enregistreAt: new Date("2026-01-05T09:00:00Z"),
+    versionCible: "2.8",
+    ...autres,
+  });
+  beforeEach(() => {
+    for (const a of h.apporteurs) a["signatureApporteur"] = { version: "2.6" };
+  });
+
+  it("avenant en vigueur : seul son apporteur est débloqué (lignes Bob puis Zoe)", async () => {
+    h.avenants = [avenant("APP1")];
+    const [bob, zoe] = boutons(await rendre());
+    expect(bob).toContain("disabled");
+    expect(zoe).not.toContain("disabled");
+    expect(h.lecturesAvenants).toBe(1);
+  });
+
+  it.each([
+    ["proposé", { statut: "propose", enregistreAt: null }],
+    ["à effet futur", { enregistreAt: new Date("2099-01-05T09:00:00Z") }],
+  ])("avenant %s : bouton désactivé", async (_cas, autres) => {
+    h.avenants = [avenant("APP1", autres)];
+    for (const b of boutons(await rendre())) expect(b).toContain("disabled");
+  });
+
+  it("lecture des avenants en échec : tout est bloqué, et la page le dit", async () => {
+    for (const a of h.apporteurs) a["signatureApporteur"] = { version: "2.8" };
+    h.erreurAvenants = true;
+    const html = await rendre();
+    for (const b of boutons(html)) expect(b).toContain("disabled");
+    expect(html).toContain("Les avenants n&#x27;ont pas pu être lus");
+  });
 });
 
 describe("primes de la console : tri par nom, jamais de classement", () => {

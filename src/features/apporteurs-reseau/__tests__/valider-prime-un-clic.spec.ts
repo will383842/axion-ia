@@ -26,6 +26,8 @@ const h = vi.hoisted(() => ({
   journal: [] as Array<Record<string, unknown>>,
   demandesVigilance: [] as Array<[string, string]>,
   erreurTransaction: null as { code?: string } | null,
+  avenants: [] as Array<Record<string, unknown>>,
+  erreurAvenants: false,
 }));
 
 const primeDefaut = () => ({
@@ -84,6 +86,8 @@ const remettreAZero = () => {
   h.journal = [];
   h.demandesVigilance = [];
   h.erreurTransaction = null;
+  h.avenants = [];
+  h.erreurAvenants = false;
 };
 
 vi.mock("@/auth", () => ({
@@ -93,6 +97,10 @@ vi.mock("@sentry/nextjs", () => ({ captureException: vi.fn() }));
 vi.mock("../annuaire", () => ({
   lireEntrepriseParSiren: vi.fn(async () => h.registre),
   lireRegistre: vi.fn(async () => h.registre),
+}));
+// Aucune version réelle ne prévoit encore les primes : on en simule une qui les couvre (« 2.8 »).
+vi.mock("../contrat-primes", () => ({
+  contratCouvreLesPrimes: (v: string | null) => v === "2.8",
 }));
 vi.mock("../siret-apporteur", () => ({ siretDe: vi.fn(async () => h.siret) }));
 vi.mock("../challenge-constat", () => ({ recompterPrime: vi.fn(async () => h.recompte) }));
@@ -125,6 +133,16 @@ vi.mock("@/lib/prisma", () => {
     challengeApporteur: {
       findUnique: async ({ where }: { where: { id: string } }) =>
         where.id === h.challenge["id"] ? h.challenge : null,
+    },
+    apporteurAvenant: {
+      findMany: async ({ where }: { where: { apporteurId: { in: string[] }; statut: string } }) => {
+        if (h.erreurAvenants) throw new Error("base muette");
+        return h.avenants.filter(
+          (a) =>
+            where.apporteurId.in.includes(a["apporteurId"] as string) &&
+            a["statut"] === where.statut,
+        );
+      },
     },
     apporteurReseau: {
       findUnique: async ({ where }: { where: { id: string } }) =>
@@ -436,6 +454,80 @@ describe("F8 : le contrat se vérifie au jour du recompte", () => {
         nbJournees: 10,
       },
     });
+  });
+});
+
+describe("contrat qui ne prévoit pas les primes", () => {
+  it.each([
+    ["version non couverte", { version: "2.9" }],
+    ["signature sans version", {}],
+    ["version illisible", { version: "deux" }],
+    ["aucune signature", null],
+  ])("%s → refus `contrat_primes`, rien n'est écrit", async (_cas, signature) => {
+    h.apporteur["signatureApporteur"] = signature;
+    h.vigilance = { statut: "en_attente_vigilance", demander: true };
+    const r = await validerPrime(PRIME);
+    expect(r).toEqual({
+      ok: false,
+      code: "contrat_primes",
+      message:
+        "Le contrat en vigueur de cette personne ne prévoit pas encore les primes. Faites d'abord accepter et enregistrer l'avenant qui les prévoit.",
+    });
+    expect(h.prime).toEqual(primeDefaut());
+    expect(h.commissions).toHaveLength(0);
+    expect(h.journal).toHaveLength(0);
+    expect(h.demandesVigilance).toHaveLength(0);
+  });
+});
+
+describe("avenant : c'est la version EN VIGUEUR au clic qui compte", () => {
+  const avenant = (autres: Record<string, unknown> = {}) => ({
+    apporteurId: APP,
+    statut: "enregistre",
+    enregistreAt: new Date("2026-01-05T09:00:00Z"),
+    versionCible: "2.8",
+    ...autres,
+  });
+  const signe26 = () => {
+    h.apporteur["signatureApporteur"] = { version: "2.6" };
+  };
+
+  it("signé sans les primes, avenant enregistré et en vigueur → validation possible", async () => {
+    signe26();
+    h.avenants = [avenant()];
+    expect(await validerPrime(PRIME)).toEqual({ ok: true });
+    expect(h.prime["statut"]).toBe("validee");
+    expect(h.commissions).toHaveLength(1);
+    expect(h.commissions[0]).toMatchObject({ versionContrat: "2.6" });
+  });
+
+  it.each([
+    ["proposé", { statut: "propose", enregistreAt: null }],
+    ["accepté, pas encore enregistré", { statut: "accepte", enregistreAt: null }],
+    ["décliné", { statut: "decline", enregistreAt: null }],
+    ["à effet futur", { enregistreAt: new Date("2099-01-05T09:00:00Z") }],
+    ["d'un AUTRE apporteur", { apporteurId: "a2000000-0000-4000-8000-000000000002" }],
+  ])("avenant %s → refus `contrat_primes`, rien n'est écrit", async (_cas, autres) => {
+    signe26();
+    h.avenants = [avenant(autres)];
+    expect(await validerPrime(PRIME)).toMatchObject({ ok: false, code: "contrat_primes" });
+    expect(h.prime).toEqual(primeDefaut());
+    expect(h.commissions).toHaveLength(0);
+    expect(h.journal).toHaveLength(0);
+  });
+
+  it("version signée illisible : l'avenant ne la remplace pas", async () => {
+    h.apporteur["signatureApporteur"] = { version: "deux" };
+    h.avenants = [avenant()];
+    expect(await validerPrime(PRIME)).toMatchObject({ ok: false, code: "contrat_primes" });
+    expect(h.commissions).toHaveLength(0);
+  });
+
+  it("lecture des avenants en échec → refus, même si la version signée couvre", async () => {
+    h.erreurAvenants = true;
+    expect(await validerPrime(PRIME)).toMatchObject({ ok: false, code: "technique" });
+    expect(h.prime).toEqual(primeDefaut());
+    expect(h.commissions).toHaveLength(0);
   });
 });
 

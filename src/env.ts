@@ -99,8 +99,8 @@ export const env = createEnv({
     // Le nom d'expéditeur réel se pose dans la configuration du serveur, jamais
     // dans le dépôt.
     EMAIL_MANUEL_ACTIF: z.enum(["true", "false"]).optional(),
-    EMAIL_MANUEL_NOM_EXPEDITEUR: z.string().min(1).max(100).default("Axion-IA"),
-    EMAIL_MANUEL_SIGNATURE: z.string().min(1).max(200).default("L'équipe Axion-IA"),
+    EMAIL_MANUEL_NOM_EXPEDITEUR: z.string().min(1).max(100).default("Axion-IA.com"),
+    EMAIL_MANUEL_SIGNATURE: z.string().min(1).max(200).default("L'équipe Axion-IA.com"),
     // Dégel des 4 générateurs annexes de pages ville (écosystème, secteurs, FAQ
     // étendue, cas d'usage), gelés par défaut : aucune page ne lit leurs tables.
     // Actif SEULEMENT si "true" (villes/generateurs-annexes-geles.ts).

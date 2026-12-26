@@ -4,7 +4,7 @@
 // Sûreté : clé absente, valeur mal formée, erreur de base ou build (stub.invalid) = ÉTEINT.
 // Lu par l'app ET par le worker : pas de `server-only`, pas de `next/*`.
 // Deux voies d'écriture : la commande `cli/interrupteur.ts` (pilote) et l'écran « Interrupteurs » de la console
-// (`actions/apporteurs/interrupteurs.ts`, super administrateur seul, 44 clés de la liste fermée). Les deux passent
+// (`actions/apporteurs/interrupteurs.ts`, super administrateur seul, 52 clés de la liste fermée). Les deux passent
 // par `ecrireInterrupteurEquipe`.
 
 import { prisma } from "@/lib/prisma";
@@ -69,7 +69,7 @@ export const CLES_EQUIPE = {
   pageProvisoire: "equipe.page_provisoire",
   /** Socle page provisoire : la page provisoire visible figure sur la carte et les pages de département. Éteint par défaut. */
   provisoireSurCarte: "equipe.provisoire_sur_carte",
-  /** Affectation automatique d'une entreprise venue d'une page (réservation à la date de réception). Éteint par défaut. */
+  /** Affectation automatique des demandes de page. Sans effet : aucun code ne lit cette clé. Éteint par défaut. */
   affectationAutoPage: "equipe.affectation_auto_page",
   /** Suivi des demandes de page par la personne (geste, choix, note, rappel prévu). Éteint par défaut. */
   suiviDemandePage: "equipe.suivi_demande_page",
@@ -87,6 +87,8 @@ export const CLES_EQUIPE = {
   consoleAppels: "equipe.console_appels",
   /** E-mails de suivi des demandes d'appel (rappel avant la fin de l'offre, question, décision). Éteint par défaut. */
   emailsDemandeAppel: "equipe.e_mails_demande_appel",
+  /** E-mail à l'apporteur « l'entreprise vous a répondu », à son interrupteur propre. Éteint par défaut. */
+  emailReponseClient: "equipe.e_mail_reponse_client",
   /** Fiche locale par département : la recherche (compte désigné, sous plafonds). Éteint par défaut. */
   fichesDepartement: "equipe.fiches_departement",
   /** Fiche locale par département : l'affichage sur les pages. Éteint par défaut. */
@@ -417,13 +419,13 @@ export const LIBELLES_INTERRUPTEURS: Record<
   [CLES_EQUIPE.fichesDepartement]: {
     nom: "Fiche locale par département : recherche",
     allume:
-      "à la contresignature, si le département n'a pas de fiche, une recherche sur des sources officielles en crée une (plafonds de dépense obligatoires, compte désigné seulement)",
+      "à la contresignature, puis au passage quotidien (5 départements au plus), une recherche PAYANTE sur des sources officielles crée la fiche d'un département qui n'en a pas (plafonds de dépense obligatoires : sans plafond, aucune recherche ; compte désigné seulement)",
     eteint: "aucune recherche, aucun appel payant ; les fiches existantes ne bougent pas",
   },
   [CLES_EQUIPE.fichesDepartementAffichage]: {
     nom: "Fiche locale par département : affichage",
     allume:
-      "la page du département et les pages des personnes montrent la fiche locale publiée (secteurs, métiers, villes, chiffres sourcés)",
+      "la page du département et les pages des personnes montrent la fiche locale publiée (secteurs, métiers, villes, chiffres sourcés) ; un département qui en a une compte comme ayant du contenu pour les moteurs de recherche",
     eteint: "aucune fiche affichée : pages inchangées",
   },
   [CLES_EQUIPE.pagesGeneriquesRetirees]: {
@@ -458,15 +460,14 @@ export const LIBELLES_INTERRUPTEURS: Record<
   },
   [CLES_EQUIPE.affectationAutoPage]: {
     nom: "Affectation automatique des demandes de page",
-    allume:
-      "une entreprise qui écrit depuis la page d'une personne lui est réservée à la date de réception (avenant v2 accepté, entreprise libre)",
-    eteint: "aucune affectation : comportement actuel, la demande est seulement transmise",
+    allume: "sans effet aujourd'hui : aucun code ne lit cet interrupteur",
+    eteint: "sans effet : allumé ou éteint, rien ne change",
   },
   [CLES_EQUIPE.suiviDemandePage]: {
     nom: "Suivi des demandes de page par la personne",
     allume:
-      "la personne note son geste (joint, pas joint, prévu), son choix et une note de 280 caractères",
-    eteint: "aucun suivi : rien n'est demandé à la personne",
+      "sans effet aujourd'hui : aucun code ne lit cet interrupteur (prévu, pas encore en service : suivi des demandes de page noté par la personne)",
+    eteint: "sans effet : allumé ou éteint, rien ne change",
   },
   [CLES_EQUIPE.gardeDemandes]: {
     nom: "Demandes de clients : offre de priorité",
@@ -521,13 +522,15 @@ export const LIBELLES_INTERRUPTEURS: Record<
   },
   [CLES_EQUIPE.antiDoublonActif]: {
     nom: "Anti-doublon actif",
-    allume: "une page trop ressemblante est réécrite de façon ciblée, puis bloquée si besoin",
-    eteint: "comportement actuel : mesure seulement, jamais bloquant",
+    allume:
+      "sans effet aujourd'hui : aucun code ne lit cet interrupteur (prévu, pas encore en service : réécriture ciblée puis blocage d'une page trop ressemblante)",
+    eteint: "sans effet : allumé ou éteint, rien ne change",
   },
   [CLES_EQUIPE.accordV3]: {
     nom: "Accord v3 de publication",
-    allume: "l'apporteur signe l'accord v3 : ses pages sont rédigées et publiées par les agents",
-    eteint: "l'accord v2 reste le seul demandé, avec aperçu et validation",
+    allume:
+      "sans effet aujourd'hui : aucun code ne lit cet interrupteur (prévu, pas encore en service : accord de publication v3)",
+    eteint: "sans effet : allumé ou éteint, rien ne change",
   },
   [CLES_EQUIPE.redactionChoix]: {
     nom: "Choix à cliquer pour la rédaction",
@@ -547,8 +550,9 @@ export const LIBELLES_INTERRUPTEURS: Record<
   },
   [CLES_EQUIPE.modificationPage]: {
     nom: "Demander une modification de sa page",
-    allume: "bouton « Demander une modification » sur une page en ligne",
-    eteint: "bouton absent ; « Signaler une correction » et « Retirer ma page » inchangés",
+    allume:
+      "sans effet aujourd'hui : aucun code ne lit cet interrupteur (prévu, pas encore en service : demander une modification de sa page)",
+    eteint: "sans effet : allumé ou éteint, rien ne change",
   },
   [CLES_EQUIPE.maPageV2]: {
     nom: "« Ma page » v2",
@@ -682,6 +686,13 @@ export const LIBELLES_INTERRUPTEURS: Record<
       "trois e-mails à l'apporteur : le rappel avant la fin de l'offre (s'il l'a demandé), la décision de l'équipe quand elle maintient l'appel qu'il a noté, et la question que le super administrateur lui pose sur cet appel depuis la fiche de la demande (bouton « Envoyer la question », visible si la console des appels est allumée aussi)",
     eteint:
       "aucun de ces e-mails ne part ; rien n'est mis en file ; le bouton « Envoyer la question » n'apparaît pas",
+  },
+  [CLES_EQUIPE.emailReponseClient]: {
+    nom: "E-mail « l'entreprise vous a répondu »",
+    allume:
+      "un e-mail à l'apporteur quand le client répond par écrit, pour les seules réponses enregistrées après l'allumage, sur une demande d'appel que l'apporteur a déjà prise",
+    eteint:
+      "cet e-mail ne part pas et rien n'est mis en file ; la réponse du client est enregistrée comme d'habitude",
   },
   [CLES_EQUIPE.fenetreRappel]: {
     nom: "Ancien régime : fenêtre de rappel (remplacé par l'offre de priorité)",

@@ -2,8 +2,8 @@
  * Contrat d'apporteur d'affaires, VERSION 2.12 : le texte 2.11 (`CONTRAT_V2_11_MARKDOWN`, INCHANGÉ) avec UN seul
  * paragraphe remplacé, « Garantie », qui renvoie à l'article 47.10 des conditions générales de vente.
  *
- * ⚠️ TEXTE PROVISOIRE, à valider avant tout allumage de `APPORTEURS_CONTRAT_2_12` (éteint). Son empreinte n'est
- * figée par aucun test tant qu'il n'est pas validé.
+ * Contrat : texte validé le 26/12/2026 ; toute modification exige une nouvelle version. Son empreinte est figée par
+ * test (`__tests__/contrat-2-12-texte.spec.ts`). L'interrupteur `APPORTEURS_CONTRAT_2_12` reste éteint par défaut.
  */
 import { CONTRAT_V2_11_MARKDOWN } from "./contrat-v2-11";
 

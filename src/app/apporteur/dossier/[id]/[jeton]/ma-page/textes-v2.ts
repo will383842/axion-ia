@@ -244,6 +244,8 @@ export const TEXTES_MA_PAGE_V2 = {
   corrigerAide: "Corrigez ce que vous voulez. Votre texte d'origine est gardé.",
   corrigerEnregistrer: "Enregistrer mes corrections",
   corrigerRevenir: "← Revenir à l'aperçu",
+  corrigerLimite:
+    "Trop d'enregistrements à la suite : ces corrections n'ont pas été enregistrées. Réessayez dans une heure.",
   corrigerTropLong:
     "Un texte était trop long : il n'a pas été enregistré. Raccourcissez-le, puis réessayez.",
 } as const;

@@ -7,7 +7,15 @@ const { findFirst, create, findMany } = vi.hoisted(() => ({
 }));
 const { updateMany } = vi.hoisted(() => ({ updateMany: vi.fn() }));
 vi.mock("@/lib/prisma", () => ({
-  prisma: { emailLog: { findFirst, create, findMany, updateMany } },
+  prisma: {
+    emailLog: { findFirst, create, findMany, updateMany },
+    // Aucun e-mail écrit à la main ici (`rebond-email-manuel.spec.ts` les couvre).
+    emailManuel: {
+      findFirst: async () => null,
+      findMany: async () => [],
+      updateMany: async () => ({ count: 0 }),
+    },
+  },
 }));
 
 import {

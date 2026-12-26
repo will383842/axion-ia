@@ -146,7 +146,7 @@ export function choisirHorsListe(
     const dejaBonne =
       c.inspecteLe !== null &&
       c.inspecteLe.getTime() >= depuisConforme &&
-      estConforme(c.etatAttendu, c.dernierCode);
+      estConforme(c.etatAttendu, c.dernierCode, c.famille);
     if (dejaBonne) {
       const n = conformesParFamille.get(c.famille) ?? 0;
       if (n >= plafondConforme) return;
@@ -189,6 +189,8 @@ export interface DepsHorsListe {
   readonly attendre: (ms: number) => Promise<void>;
   readonly maintenant?: () => Date;
   readonly env?: Readonly<Record<string, string | undefined>>;
+  /** Vrai dès que le worker s'arrête : lu avant chaque adresse (chaque adresse faite est déjà écrite). */
+  readonly arretDemande?: (() => boolean) | undefined;
 }
 
 export type IssueHorsListe =
@@ -254,6 +256,7 @@ export async function tacheInspectionHorsListe(deps: DepsHorsListe): Promise<Iss
     let deSuite = 0;
     let premier = true;
     for (const c of choisies) {
+      if (deps.arretDemande?.()) return fin("arret_worker");
       if (
         (await reserverInspections(deps.magasinQuota, "hors_liste", 1, maintenant(), {
           horsListeActif: true,

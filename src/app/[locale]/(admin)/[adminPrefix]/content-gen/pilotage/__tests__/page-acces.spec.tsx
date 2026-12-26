@@ -15,6 +15,7 @@ vi.mock("@/server/actions/content-gen/pilotage", () => ({
   chargerPagesTemoins: async () => null,
   chargerOpportunitesValeur: async () => null,
   chargerObjectifs: async () => null,
+  chargerIaBing: async () => null,
   chargerProspectsObjectifs: async () => null,
   chargerClarity: async () => undefined,
 }));
@@ -64,6 +65,14 @@ vi.mock("@/server/actions/content-gen/indexnow-ping", () => ({
 const chargerInterrupteurs = vi.fn();
 vi.mock("@/server/seo-pilotage/interrupteurs/releve", () => ({
   chargerInterrupteurs: () => chargerInterrupteurs(),
+}));
+const chargerEnvoisBing = vi.fn();
+vi.mock("@/server/seo-pilotage/lecture-unique/envois-bing", () => ({
+  chargerEnvoisBing: () => chargerEnvoisBing(),
+}));
+const compterActualitesAnciennes = vi.fn();
+vi.mock("@/server/seo-pilotage/lecture-unique/actualites-anciennes", () => ({
+  compterActualitesAnciennes: () => compterActualitesAnciennes(),
 }));
 vi.mock("@/env", () => ({ env: {} }));
 vi.mock("../_v2/ImportGsc", () => ({ ImportGsc: () => <p>import-gsc</p> }));
@@ -138,6 +147,23 @@ describe("page Visibilité : accès", () => {
     await PilotageSeoPage({ ...props, searchParams: Promise.resolve({ onglet: "sante" }) });
     expect(chargerInterrupteurs).toHaveBeenCalledTimes(fois);
   });
+
+  it.each([
+    ["super_admin", 1],
+    ["admin", 1],
+    ["editor", 0],
+  ] as const)(
+    "IA et Bing, rôle %s : envois par expéditeur et actualités anciennes lus %i fois",
+    async (role, fois) => {
+      chargerEnvoisBing.mockReset();
+      compterActualitesAnciennes.mockReset();
+      gardePage.mockResolvedValue({ autorise: true, role, peutEcrire: true });
+      chargerPilotageSeo.mockResolvedValue({ etat: "actif", source: {} });
+      await PilotageSeoPage({ ...props, searchParams: Promise.resolve({ onglet: "ia-bing" }) });
+      expect(chargerEnvoisBing).toHaveBeenCalledTimes(fois);
+      expect(compterActualitesAnciennes).toHaveBeenCalledTimes(fois);
+    },
+  );
 
   it("les autres onglets ne lisent pas les prospects", async () => {
     gardePage.mockResolvedValue({ autorise: true, role: "admin", peutEcrire: true });

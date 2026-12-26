@@ -1,10 +1,16 @@
 name: Liens cassés (hebdomadaire, non bloquant)
 
 # G13 (plan SEO, V3) : explore le site EN LIGNE avec lychee et dépose le rapport en artefact.
-# NON BLOQUANT par construction : `fail: false`, `continue-on-error`, aucun contexte exigé,
-# aucun `needs:` ailleurs. Aucun secret : seul le site public est lu, jeton GitHub par défaut
+# NON BLOQUANT : `fail: false`, `continue-on-error`, aucun contexte exigé, aucun `needs:` ailleurs,
+# aucun déclenchement par une PR. Aucun secret : seul le site public est lu, jeton GitHub par défaut
 # (lecture seule) pour la limite de débit.
 # Passer en bloquant se décide après lecture de quelques rapports (décision de Will).
+#
+# Deux issues à ne jamais confondre :
+#   - des liens cassés : job VERT, et leur nombre part dans UNE annotation que la console lit
+#     (`src/server/seo-pilotage/ci-releve/lecture.ts`, même forme des deux côtés, tenue par
+#     `tests/unit/ci/liens-casses-dit-vrai.spec.ts`) ;
+#   - une panne (plan illisible, lychee arrêté, rapport sans compte) : job ROUGE, aucun nombre.
 
 on:
   schedule:
@@ -24,34 +30,98 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     continue-on-error: true
+    env:
+      SITE: https://axion-ia.com
     steps:
+      # Une page par famille, prise dans le plan du site : /fr/blog/*, /fr/implantations/*/*… Une famille
+      # neuve entre toute seule, une page retirée du plan sort toute seule.
+      # Lychee s'arrête sans rapport si UNE page de départ ne répond pas 200 : elles sont donc ouvertes
+      # avant, et une page en erreur est comptée, pas transmise.
+      - name: Choisir une page par famille
+        run: |
+          set -euo pipefail
+          lire() { curl -fsSL --compressed --max-time 30 --retry 2 "$1"; }
+          adresses() { grep -oE '<loc>[^<]+' | sed 's/^<loc>//' | grep -E "^${SITE}/[A-Za-z0-9/._-]+$" || true; }
+          lire "${SITE}/sitemap-index.xml" | adresses | grep -v image > plans.txt
+          : > adresses.txt
+          while read -r plan; do lire "$plan" | adresses >> adresses.txt; done < plans.txt
+          awk -F/ -v OFS=/ '{ cle = $5 OFS NF; if (!(cle in vu)) { vu[cle] = 1; print } }' adresses.txt > familles.txt
+          : > pages.txt
+          erreurs=0
+          while read -r page; do
+            code=$(curl -sL --compressed --max-time 30 --retry 2 -o /dev/null -w '%{http_code}' "$page" || true)
+            if [ "$code" = 200 ]; then
+              echo "$page" >> pages.txt
+            else
+              erreurs=$((erreurs + 1))
+              echo "Page du plan en erreur (${code}) : ${page}"
+            fi
+          done < familles.txt
+          pages=$(wc -l < pages.txt)
+          echo "${pages} pages de départ, ${erreurs} en erreur"
+          if [ "$pages" -lt 20 ] || [ "$erreurs" -gt "$pages" ]; then
+            echo "::error::Trop peu de pages lisibles dans le plan du site : les liens n'ont pas été contrôlés."
+            exit 1
+          fi
+          echo "PAGES_EN_ERREUR=${erreurs}" >> "$GITHUB_ENV"
+
       - name: Explorer le site public
         id: lychee
         uses: lycheeverse/lychee-action@v2
         with:
-          # Page d'accueil, plan de site et pages-pivots : lychee suit les liens de ces pages.
+          # Lychee contrôle les liens de ces pages, sans suivre le site plus loin. Jamais ouverts : les
+          # créneaux de réservation (adresses sans fin) et les téléchargements (chaque visite fabrique
+          # une image et écrit en base).
           args: >-
             --no-progress
             --max-redirects 5
             --max-retries 2
             --timeout 20
             --max-concurrency 8
-            --accept 200,204,301,302,308,429
-            --exclude-path node_modules
+            --accept 200,204,301,302,308
             --exclude '^https://axion-ia\.com/(fr|en)/admin'
+            --exclude '^https://axion-ia\.com/[a-z]+/appel/(.+/)?reserver'
+            --exclude '^https://axion-ia\.com/.+/telecharger$'
             --exclude '^mailto:'
             --exclude '^tel:'
-            --format markdown
-            --output lychee-rapport.md
-            'https://axion-ia.com/fr'
-            'https://axion-ia.com/fr/connaissances'
-            'https://axion-ia.com/fr/galerie'
-            'https://axion-ia.com/fr/blog'
-            'https://axion-ia.com/fr/glossaire'
+            --files-from pages.txt
+          format: markdown
+          output: lychee-rapport.md
           fail: false
           jobSummary: true
         env:
           GITHUB_TOKEN: ${{ github.token }}
+
+      # `fail: false` rend l'étape précédente verte même si lychee a planté : le verdict se rend ici.
+      - name: Compter les liens cassés
+        env:
+          CODE_LYCHEE: ${{ steps.lychee.outputs.exit_code }}
+        run: |
+          set -euo pipefail
+          panne() { echo "::error::$1 Aucun nombre de liens cassés pour ce passage."; exit 1; }
+          rapport=lychee-rapport.md
+          # 0 : aucun lien en faute ; 2 : des liens en faute. Tout autre code : lychee s'est arrêté.
+          case "$CODE_LYCHEE" in 0 | 2) ;; *) panne "Lychee s'est arrêté (code ${CODE_LYCHEE:-absent})." ;; esac
+          [ -s "$rapport" ] || panne "Rapport de lychee vide."
+          compte() { sed -nE "s/^\|[^|]*$1 *\| *([0-9]+) *\|.*/\1/p" "$rapport" | head -1; }
+          trouvees=$(compte Unique)
+          reussies=$(compte Successful)
+          [ -n "$trouvees" ] && [ -n "$reussies" ] || panne "Rapport de lychee illisible."
+          [ "$reussies" -gt 0 ] || panne "Aucun lien n'a répondu."
+          # Une adresse en faute compte une fois, même si vingt pages la portent.
+          fautes=$(sed -nE 's/^\* \[([A-Z0-9]+)\] <([^>]+)>.*/\1 \2/p' "$rapport" | sort -u -k2,2)
+          # Trop lent, ou trop de demandes (429) : on ne sait pas. Trop nombreux, le passage ne prouve rien.
+          delais=$(grep -cE '^(TIMEOUT|429) ' <<< "$fautes" || true)
+          [ $((delais * 2)) -lt "$trouvees" ] || panne "Plus de la moitié des adresses n'ont pas pu être vérifiées."
+          # Un autre site qui refuse les robots (401, 403, 405, 999) ne dit pas que le lien est mort.
+          refus=$(grep -E '^(401|403|405|999) ' <<< "$fautes" | grep -vc " ${SITE}/" || true)
+          total=$(grep -c . <<< "$fautes" || true)
+          [ "$CODE_LYCHEE" = 0 ] || [ "$total" -gt 0 ] || panne "Lychee signale des fautes que le rapport ne montre pas."
+          casses=$((total - delais - refus))
+          pages=$(wc -l < pages.txt)
+          niveau=notice
+          if [ "$casses" -gt 0 ] || [ "$PAGES_EN_ERREUR" -gt 0 ]; then niveau=warning; fi
+          echo "::${niveau} title=Liens cassés::liens-casses=${casses} adresses=${trouvees} pages=${pages} pages-en-erreur=${PAGES_EN_ERREUR} refus=${refus} delais=${delais}"
 
       - name: Déposer le rapport
         if: ${{ !cancelled() }}

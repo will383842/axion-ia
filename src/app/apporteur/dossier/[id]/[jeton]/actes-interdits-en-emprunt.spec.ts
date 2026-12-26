@@ -51,6 +51,8 @@ const h = vi.hoisted(() => {
       envoyer: ecriture("envoyer"),
       clicGarde: ecriture("clicGarde"),
       evenement: ecriture("evenement"),
+      ecrireTexte: ecriture("ecrireTexte"),
+      demanderAmelioration: vi.fn(async (..._a: unknown[]) => ({ ok: true })),
       changerPhoto: vi.fn(async (..._a: unknown[]) => ({ etat: "mise_a_jour_partout" })),
       revenirPhoto: vi.fn(async (..._a: unknown[]) => ({ etat: "mise_a_jour_partout" })),
       retirerPhoto: vi.fn(async (..._a: unknown[]) => ({ etat: "retiree_par_moi" })),
@@ -101,6 +103,9 @@ vi.mock("@/lib/prisma", () => ({
           return a.data;
         },
       },
+      // « Corriger » et « redemander » : une fiche en aperçu, aucune demande de mise en forme passée.
+      teamMember: { findUnique: async () => ({ id: "m1", status: "en_apercu" }) },
+      teamPageAmelioration: { count: async () => 0, findFirst: async () => null },
       teamMemberDemande: {
         findFirst: async () => ({ id: DEMANDE, memberId: "m1", regime: h.regimeDemande }),
       },
@@ -214,7 +219,16 @@ vi.mock("@/server/equipe/photo-auto/circuit", () => ({
   revenirPhotoPrecedente: (...a: unknown[]) => h.ecritures.revenirPhoto(...a),
   retirerPhotoParLaPersonne: (...a: unknown[]) => h.ecritures.retirerPhoto(...a),
 }));
-vi.mock("@/server/equipe/textes/ecrire", () => ({ ecrireTexte: vi.fn() }));
+vi.mock("@/server/equipe/textes/ecrire", async (orig) => ({
+  ...(await orig<typeof import("@/server/equipe/textes/ecrire")>()),
+  ecrireTexte: (...a: unknown[]) => h.ecritures.ecrireTexte(...a),
+}));
+vi.mock("@/server/equipe/textes/lecture", () => ({
+  lireTextesEnVigueur: async () => ({ presentation: { texte: "Texte d'avant." } }),
+}));
+vi.mock("@/server/equipe/textes/demander", () => ({
+  demanderAmelioration: (...a: unknown[]) => h.ecritures.demanderAmelioration(...a),
+}));
 
 import { luhnValid } from "@/lib/siret";
 import { PREFIXE_NOTE_ESSAI, SIREN_SOCIETE } from "@/features/apporteurs-reseau/dossier-essai";
@@ -235,6 +249,8 @@ import {
   revenirPhotoAction,
 } from "./_v10/photo/actions-photo";
 import { demanderMaPageAction } from "./ma-page/actions";
+import { redemanderAmeliorationAction } from "./ma-page/actions-amelioration";
+import { corrigerTextesAction } from "./ma-page/actions-corriger";
 import {
   annulerRefusAction,
   enregistrerBrouillonAction,
@@ -394,6 +410,20 @@ const CAS: ReadonlyArray<Cas> = [
     statut: "signe",
     appeler: () => annulerRefusAction(formulaire()),
     premiereEcriture: () => h.ecritures.annulerRefus,
+  },
+  {
+    nom: "corrigerTextesAction",
+    acte: "correction_ma_page",
+    statut: "signe",
+    appeler: () => corrigerTextesAction(formulaire({ q_presentation: "Texte changé." })),
+    premiereEcriture: () => h.ecritures.ecrireTexte,
+  },
+  {
+    nom: "redemanderAmeliorationAction",
+    acte: "redemande_ma_page",
+    statut: "signe",
+    appeler: () => redemanderAmeliorationAction(formulaire()),
+    premiereEcriture: () => h.ecritures.demanderAmelioration,
   },
   {
     nom: "indiquerRappelPersonneAction",

@@ -12,9 +12,11 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
+import { redis } from "@/lib/redis";
 import { revalidateAndPurge } from "@/server/cache/revalidate-and-purge";
 import { redirectionsSeoActives } from "@/lib/seo/redirections-regles";
 import { annulerRedirection, validerRedirection } from "@/server/seo-pilotage/redirections";
+import { estSecondEnvoi, noterPremierSucces, type Geste } from "@/server/seo-pilotage/double-clic";
 import { remettreAuPlan } from "@/server/seo-pilotage/corrections-auto/tache";
 import { requireAdminWriteRateLimited } from "./_auth";
 
@@ -30,12 +32,30 @@ async function exigerDecideur(): Promise<string> {
   return session.userId;
 }
 
-async function decider(
-  formData: FormData,
-  etat: "traitee" | "ecartee",
-  resultat: string,
-): Promise<void> {
-  await exigerDecideur();
+type Decision = "traitee" | "ecartee";
+
+const gesteCorrection = (id: string, etat: Decision, personne: string): Geste => ({
+  geste: `correction-${etat}`,
+  element: id,
+  personne,
+});
+
+/**
+ * Cette personne vient-elle de prendre cette décision, et tient-elle encore ? La date de la ligne ne dit
+ * rien : le recalcul automatique la réécrit. Une redirection créée n'est jamais notée ici, « traitée » y
+ * veut dire que le site a changé : `validerRedirection` répond déjà pour elle.
+ */
+async function vientDEtreDecidee(id: string, etat: Decision, personne: string): Promise<boolean> {
+  if (!(await estSecondEnvoi(redis, gesteCorrection(id, etat, personne)))) return false;
+  const l = await prisma.seoOpportunite.findFirst({
+    where: { id, detecteur: "m", etat },
+    select: { id: true },
+  });
+  return l !== null;
+}
+
+async function decider(formData: FormData, etat: Decision, resultat: string): Promise<void> {
+  const auteur = await exigerDecideur();
   const v = formData.get("correctionId");
   const id = typeof v === "string" && v.length > 0 && v.length <= ID_MAX ? v : null;
   let sortie = "correction_introuvable";
@@ -45,7 +65,10 @@ async function decider(
         where: { id, detecteur: "m", etat: "ouverte" },
         data: { etat },
       });
-      sortie = r.count > 0 ? resultat : "correction_introuvable";
+      if (r.count > 0) {
+        await noterPremierSucces(redis, gesteCorrection(id, etat, auteur));
+        sortie = resultat;
+      } else if (await vientDEtreDecidee(id, etat, auteur)) sortie = resultat;
     } catch {
       sortie = "correction_indisponible";
     }
@@ -69,11 +92,11 @@ export async function validerCorrectionIndexation(formData: FormData): Promise<v
         const r = await validerRedirection({ prisma }, id, auteur);
         if (r.ok) await revalidateAndPurge([r.source], revalidatePath);
         // Toute autre action garde le geste habituel, ci-dessous.
-        sortie = r.ok
-          ? "redirection_creee"
-          : r.motif === "autre_action"
-            ? null
-            : `redirection_${r.motif}`;
+        if (r.ok) sortie = "redirection_creee";
+        else if (r.motif === "autre_action") sortie = null;
+        else if (r.motif === "introuvable" && (await vientDEtreDecidee(id, "traitee", auteur)))
+          sortie = "correction_validee";
+        else sortie = `redirection_${r.motif}`;
       } catch {
         sortie = "correction_indisponible";
       }
@@ -89,17 +112,20 @@ export async function ecarterCorrectionIndexation(formData: FormData): Promise<v
 
 /** K10-auto : remet au plan du site une adresse retirée, quel que soit l'état de sa proposition. */
 export async function remettreAuPlanIndexation(formData: FormData): Promise<void> {
-  await exigerDecideur();
+  const personne = await exigerDecideur();
   const v = formData.get("chemin");
   const chemin = typeof v === "string" && v.startsWith("/") && v.length <= 1000 ? v : null;
   let sortie = "correction_introuvable";
   if (chemin) {
+    const geste: Geste = { geste: "remettre-au-plan", element: chemin, personne };
     try {
       const plan = await remettreAuPlan(prisma, chemin);
       if (plan) {
+        // Avant la purge, qui peut durer : le second envoi d'un double clic est peut-être déjà là.
+        await noterPremierSucces(redis, geste);
         await revalidateAndPurge([plan], revalidatePath);
         sortie = "correction_remise";
-      }
+      } else if (await estSecondEnvoi(redis, geste)) sortie = "correction_remise";
     } catch {
       sortie = "correction_indisponible";
     }

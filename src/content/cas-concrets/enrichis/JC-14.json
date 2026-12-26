@@ -1,9 +1,9 @@
 {
   "id": "JC-14",
   "requete_principale": "classer les créances déclarées",
-  "titre_question": "Comment classer les créances déclarées avec l'IA ?",
-  "meta_description": "Classer les créances déclarées avec l'IA : lecture, rapprochement comptable et écarts à examiner. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut aider à classer les créances déclarées par créancier, à les rapprocher de la comptabilité et à montrer les écarts. Axion-IA.com met en place ce tri avec les études de mandataires judiciaires ; un collaborateur relit chaque ligne signalée sur la pièce d'origine.",
+  "titre_question": "Peut-on classer les créances déclarées avec l'IA ?",
+  "meta_description": "Classer les créances déclarées avec l'IA : lecture, rapprochement comptable et écarts à examiner. Exemple : quatre déclarations, une seule qui concorde.",
+  "reponse_directe": "Une IA aide à classer les créances déclarées par créancier, à les rapprocher de la comptabilité et à montrer les écarts à examiner. Pour les études de mandataires judiciaires, Axion-IA.com prépare ce tri, et un collaborateur relit chaque ligne signalée sur la pièce.",
   "definition": "Classer les créances déclarées consiste à ranger chaque déclaration reçue sous son créancier, puis à distinguer les montants qui concordent avec la comptabilité de ceux à examiner.",
   "intertitres": {
     "gain": "Examiner les écarts plutôt que recopier",
@@ -76,7 +76,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "risques-automatiser-ia-petite-entreprise"
   },
   "image": {
     "alt": "Quatre lignes du rapprochement fictif ; l'écart sur Transports Lumen est mis en couleur.",
@@ -91,7 +91,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les créances déclarées classées et rapprochées de la comptabilité",
     "resume_court": "Les déclarations reçues sont rangées par créancier et rapprochées de la comptabilité, avec les écarts à examiner mis en évidence.",

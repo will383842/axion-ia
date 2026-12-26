@@ -14,8 +14,10 @@ describe("compatibilité du détecteur « m »", () => {
     "src/server/seo-pilotage/rapport-donnees.ts",
     "src/server/seo-pilotage/ecran/lecture.ts",
     "src/server/seo-pilotage/lecture-unique/opportunites-valeur.ts",
-  ])("%s ignore detecteur = m", (f) => {
-    expect(lire(f)).toMatch(/detecteur:\s*\{\s*not:\s*"m"\s*\}/);
+  ])("%s ne lit les pistes que par `lirePistesOuvertes`, qui écarte « m »", (f) => {
+    // Le filtre lui-même est joué dans `opportunites/__tests__/jamais-affichees.spec.ts`.
+    expect(lire(f)).toMatch(/await lirePistesOuvertes\(/);
+    expect(lire(f)).not.toMatch(/seoOpportunite\s*\./);
   });
   it("proposer-tache ne lit que details.action === « titre_meta » ; maj-propositions filtre e/a", () => {
     expect(lire("src/server/seo-pilotage/actions/proposer-tache.ts")).toMatch(

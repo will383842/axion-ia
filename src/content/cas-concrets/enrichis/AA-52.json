@@ -1,9 +1,9 @@
 {
   "id": "AA-52",
-  "requete_principale": "lignes téléphoniques inutilisées",
-  "titre_question": "Comment voir les lignes téléphoniques inutilisées avec l'IA ?",
-  "meta_description": "Repérer des lignes téléphoniques inutilisées avec l'IA, et les hausses d'énergie : factures comparées par site. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA aide à repérer des lignes téléphoniques inutilisées et des hausses d'énergie à vérifier en comparant vos factures par mois et par site. Axion-IA.com met en place ce contrôle avec les TPE et les PME ; vous décidez de garder, renégocier ou résilier.",
+  "requete_principale": "ligne téléphonique inutilisée",
+  "titre_question": "L'IA peut-elle repérer une ligne téléphonique inutilisée ?",
+  "meta_description": "Repérer une ligne téléphonique inutilisée avec l'IA : factures comparées par site, énergie comprise. Exemple fictif : 93 € HT à vérifier en novembre.",
+  "reponse_directe": "Oui, en comparant vos factures par mois et par site, l'IA peut repérer une ligne téléphonique inutilisée à vérifier ou une hausse d'énergie. Garder, renégocier ou résilier reste le choix de chaque TPE ou PME pour qui Axion-IA.com règle le contrôle des factures.",
   "definition": "Des lignes téléphoniques inutilisées sont des lignes dont le contrat reste facturé alors que plus personne ne s'en sert, par exemple après un déménagement, un départ ou un changement d'équipement.",
   "intertitres": {
     "gain": "Voir ce que vous payez encore",
@@ -75,7 +75,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "risques-automatiser-ia-petite-entreprise"
   },
   "image": {
     "alt": "Quatre postes fictifs en novembre ; l'ancienne ligne, facturée 32 € HT, est mise en couleur.",
@@ -90,7 +90,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les factures d'énergie et de téléphone comparées, site par site",
     "resume_court": "Vos factures sont lues et comparées par mois et par site, avec les hausses et les lignes à vérifier.",

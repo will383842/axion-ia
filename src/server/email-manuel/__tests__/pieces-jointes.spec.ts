@@ -10,7 +10,7 @@
  */
 
 import { randomBytes, randomUUID } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -1333,15 +1333,22 @@ describe("garde de source : jamais de suppression", () => {
     expect(src).not.toMatch(/supprimerObjet|supprimerSansBruit/);
   });
 
+  const VERROU = "src/server/email-manuel/verrou-email.ts";
+
   it("le critère « neutralisé » est le journal d'effacement, pas l'objet", () => {
-    const src = readFileSync(path.join(racine, fichiers[0]!), "utf8");
+    const src = readFileSync(path.join(racine, VERROU), "utf8");
     expect(src).toContain("effacements_journal");
     expect(src).toContain("':contenu'");
     expect(src).not.toContain("OBJET_EMAIL_MANUEL_EFFACE");
   });
 
   it("C1. aucune instruction SQL ne mêle le verrou FOR UPDATE et le journal d'effacement", () => {
-    const src = readFileSync(path.join(racine, fichiers[0]!), "utf8");
+    // Tout le dossier : aucun module ne doit refaire la lecture en une seule instruction.
+    const dossier = path.join(racine, "src/server/email-manuel");
+    const src = readdirSync(dossier)
+      .filter((f) => f.endsWith(".ts"))
+      .map((f) => readFileSync(path.join(dossier, f), "utf8"))
+      .join("\n");
     const instructions = [...src.matchAll(/\$queryRaw[^`]*`([^`]*)`/g)].map((m) => m[1]!);
     expect(instructions.length).toBeGreaterThanOrEqual(3);
     expect(instructions.some((q) => /FOR UPDATE/.test(q))).toBe(true);
@@ -1352,7 +1359,7 @@ describe("garde de source : jamais de suppression", () => {
   });
 
   it("C1b. OPTIONS_TRANSACTION porte l'isolation ReadCommitted (photo neuve pour la seconde instruction)", () => {
-    const src = readFileSync(path.join(racine, fichiers[0]!), "utf8");
+    const src = readFileSync(path.join(racine, VERROU), "utf8");
     const bloc = /const OPTIONS_TRANSACTION = \{([^}]*)\}/.exec(src)?.[1] ?? "";
     expect(bloc).toMatch(/isolationLevel:\s*Prisma\.TransactionIsolationLevel\.ReadCommitted/);
   });

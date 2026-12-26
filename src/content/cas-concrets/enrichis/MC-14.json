@@ -1,10 +1,10 @@
 {
   "id": "MC-14",
   "requete_principale": "places libres aux cours",
-  "titre_question": "Comment proposer les places libres aux cours avec l'IA ?",
-  "meta_description": "Proposer les places libres aux cours avec l'IA : désistements, liste d'attente et paiements du club suivis. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA aide à remplir les places libres aux cours d'un club : elle suit inscriptions et paiements, puis propose chaque place à la liste d'attente. Axion-IA.com installe ce suivi dans les clubs et associations ; le responsable valide rappels de paiement, dérogations, remboursements et changements de créneaux.",
-  "definition": "Une place libre aux cours d'un club est une place prévue sur un créneau qui n'a pas d'inscrit, ou qu'un désistement rend de nouveau disponible en cours de saison.",
+  "titre_question": "L'IA peut-elle proposer les places libres aux cours ?",
+  "meta_description": "Proposer les places libres aux cours avec l'IA : désistements, liste d'attente et paiements suivis. Exemple d'un club : trois cours, deux offres.",
+  "reponse_directe": "L'IA peut proposer les places libres aux cours d'un club à la liste d'attente, après avoir mis à jour les inscriptions et les désistements. Le responsable valide dérogations et remboursements, selon les règles réglées par Axion-IA.com avec les clubs et associations.",
+  "definition": "Les places libres aux cours d'un club sont des places prévues sur un créneau sans inscrit, ou qu'un désistement rend de nouveau disponibles en cours de saison.",
   "intertitres": {
     "gain": "Des places qui ne restent pas oubliées",
     "demonstration": "Trois cours, deux offres de place envoyées",
@@ -75,7 +75,7 @@
   "motif": "Aucun chiffre public vérifié n'explique le suivi des places d'un club.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "recruter-ou-se-faire-accompagner-ia-pme"
   },
   "image": {
     "alt": "Tableau fictif de trois cours ; le judo, avec une place libérée et proposée, est en couleur.",
@@ -89,7 +89,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "ligne_des_comptes": "Cotisations et inscriptions",
     "titre": "Inscriptions, cotisations et places libres suivies au même endroit",

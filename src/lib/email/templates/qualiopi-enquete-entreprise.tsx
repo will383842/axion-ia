@@ -62,7 +62,7 @@ export function QualiopiEnqueteEntrepriseEmail({
       </Text>
       <Text style={emailStyles.paragraphStyle}>
         {salutation({ civilite: p.civilite, nomFamille: p.nomFamille, prenom: p.prenom }, "fr")}{" "}
-        au-delà du ressenti des participants — que nous recueillons par ailleurs — c&apos;est
+        au-delà du ressenti des participants (que nous recueillons par ailleurs), c&apos;est
         l&apos;avis de votre <strong>entreprise</strong> qui nous intéresse ici : la formation
         a-t-elle produit les effets attendus dans votre activité ?
       </Text>

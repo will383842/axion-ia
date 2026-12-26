@@ -1,9 +1,9 @@
 {
   "id": "IS-05",
-  "requete_principale": "seconde vérification de la messagerie",
-  "titre_question": "Seconde vérification de la messagerie : que peut faire l'IA ?",
-  "meta_description": "Mettre en place la seconde vérification de la messagerie avec l'IA : suivi par personne, guides et relances. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut vous aider à déployer la seconde vérification de la messagerie, en préparant un guide par personne, le suivi des activations et les relances. Axion-IA.com active cette étape avec les TPE et les PME ; vous choisissez les outils et envoyez les relances.",
+  "requete_principale": "validation en deux étapes",
+  "titre_question": "Comment activer la validation en deux étapes avec l'IA ?",
+  "meta_description": "La validation en deux étapes de la messagerie, suivie avec l'IA : deux comptes activés, une relance à envoyer et une clé pour qui n'a pas de mobile.",
+  "reponse_directe": "Pour activer la validation en deux étapes de la messagerie, ou seconde vérification, l'IA peut préparer les guides, suivre les activations et rédiger les relances, sans protéger à elle seule la boîte. Pour les TPE et les PME, Axion-IA.com accompagne chaque salarié devant son écran.",
   "definition": "La seconde vérification de la messagerie, ou double authentification, est une preuve demandée en plus du mot de passe à la connexion, par exemple un code affiché sur un téléphone.",
   "intertitres": {
     "gain": "Un mot de passe ne suffit plus",
@@ -72,11 +72,20 @@
       "reponse": "De nouvelles coordonnées bancaires reçues par e-mail se vérifient par un appel à un numéro que le client connaît déjà. Prévenez vos clients de ce réflexe avant tout incident. La seconde étape renforce l'accès à votre boîte ; elle n'arrête pas les messages envoyés depuis une autre adresse."
     }
   ],
-  "chiffre_public": null,
-  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "chiffre_public": {
+    "phrase": "Selon le Baromètre France Num 2026, 39 TPE-PME sur 100 ont recours à l'authentification multifacteur.",
+    "valeur": "39 %",
+    "periode": "2026",
+    "source": "France Num (DGE)",
+    "titre": "Baromètre France Num 2026 : quatre TPE-PME sur dix utilisent désormais l'intelligence artificielle",
+    "url": "https://www.entreprises.gouv.fr/espace-presse/barometre-france-num-2026-quatre-tpe-pme-sur-dix-utilisent-desormais-lintelligence",
+    "publie_le": "2026-09-28",
+    "consulte_le": "2026-12-26",
+    "extrait": "Le recours à l'authentification multi facteurs progresse fortement pour atteindre 39 % (+7 points)."
+  },
   "liens": {
     "situation": null,
-    "article": null
+    "article": "accompagnement-ia-pme-dans-la-duree"
   },
   "image": {
     "alt": "Suivi fictif : nom et état de quatre personnes ; Léa, à activer, en couleur.",
@@ -91,7 +100,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "La messagerie protégée par une seconde étape à la connexion",
     "resume_court": "Une seconde étape est activée sur la messagerie et les outils sensibles, avec un guide par personne et un suivi de qui l'a fait.",

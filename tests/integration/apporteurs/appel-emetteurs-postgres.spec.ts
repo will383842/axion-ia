@@ -81,6 +81,11 @@ describe.skipIf(!jetable)("émetteurs appel_v4 sur Postgres réel", () => {
   }
   const interrupteurGarde = (actif: boolean) => interrupteur(CLE_GARDE, actif);
   const interrupteurAppel = (actif: boolean) => interrupteur(CLE_APPEL, actif);
+  /** A8 : relu par un cache de 30 s, vidé à chaque écriture. */
+  async function interrupteurReponse(actif: boolean) {
+    await interrupteur("equipe.e_mail_reponse_client", actif);
+    (await import("@/server/equipe/interrupteurs")).viderCacheInterrupteursEquipe();
+  }
 
   async function apporteur() {
     const id = randomUUID();
@@ -157,6 +162,7 @@ describe.skipIf(!jetable)("émetteurs appel_v4 sur Postgres réel", () => {
     file.mode = "ok";
     await interrupteurGarde(true);
     await interrupteurAppel(true);
+    await interrupteurReponse(true);
   });
 
   afterAll(async () => {
@@ -165,7 +171,9 @@ describe.skipIf(!jetable)("émetteurs appel_v4 sur Postgres réel", () => {
     await prisma.teamMemberDemande.deleteMany({ where: { id: { in: ids.demandes } } });
     await prisma.submission.deleteMany({ where: { id: { in: ids.submissions } } });
     await prisma.apporteurReseau.deleteMany({ where: { id: { in: ids.apporteurs } } });
-    await prisma.siteSetting.deleteMany({ where: { key: { in: [CLE_GARDE, CLE_APPEL] } } });
+    await prisma.siteSetting.deleteMany({
+      where: { key: { in: [CLE_GARDE, CLE_APPEL, "equipe.e_mail_reponse_client"] } },
+    });
     await prisma.$disconnect();
   });
 
@@ -322,6 +330,36 @@ describe.skipIf(!jetable)("émetteurs appel_v4 sur Postgres réel", () => {
       });
       expect(await e.emettreReponseClient(perdue.submissionId, randomUUID())).toBe("ignore");
       expect(mises).toHaveLength(0);
+    });
+  });
+
+  describe("réponse du client : son interrupteur", () => {
+    it("éteint : « ignore » et rien en file ; allumé : part ; éteint au départ : retenu", async () => {
+      const a = await apporteur();
+      const d = await demande({
+        apporteurId: a,
+        appelEtat: "option",
+        appelJusquAt: DANS_2H(),
+        appelPrisAt: IL_Y_A_1H(),
+      });
+      const job = {
+        template: "demande-appel-reponse",
+        to: `${a}@apporteur.test`,
+        entityType: "ApporteurReseau",
+        entityId: a,
+        payload: { v: 1, demandeId: d.id, limiteAt: DANS_2H().toISOString() },
+      };
+      const auDepart = () => dep.RELECTURES_AU_DEPART.get("demande-appel-reponse")!(job as never);
+
+      await interrupteurReponse(false);
+      expect(await e.emettreReponseClient(d.submissionId, randomUUID())).toBe("ignore");
+      expect(mises).toHaveLength(0);
+      expect(await auDepart()).toBe("interrupteur « equipe.e_mail_reponse_client » éteint");
+
+      await interrupteurReponse(true);
+      expect(await e.emettreReponseClient(d.submissionId, randomUUID())).toBe("mis-en-file");
+      expect(mises).toHaveLength(1);
+      expect(await auDepart()).toBeNull();
     });
   });
 

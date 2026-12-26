@@ -16,7 +16,9 @@ import { CourbeHoraire } from "./CourbeHoraire";
 const ETATS: Readonly<
   Record<EtatTache, { tone: "success" | "warning" | "destructive" | "neutral"; texte: string }>
 > = {
+  en_cours: { tone: "neutral", texte: "En cours" },
   fait: { tone: "success", texte: "En marche" },
+  interrompu: { tone: "warning", texte: "Interrompue" },
   echec: { tone: "destructive", texte: "En échec" },
   eteinte: { tone: "neutral", texte: "Éteinte" },
   non_branchee: { tone: "neutral", texte: "Pas encore branchée" },
@@ -175,6 +177,7 @@ export function Aujourdhui({
               {l.map((f) => (
                 <li key={f.id}>
                   Le {jourFr(f.le)} : <strong>{f.champ}</strong> modifié sur{" "}
+                  {f.titre ? `« ${f.titre} », ` : null}
                   <span className="break-all">{f.page}</span>.{" "}
                   {f.annulation ? (
                     <Link href={href(f.annulation.onglet)} className={LIEN}>

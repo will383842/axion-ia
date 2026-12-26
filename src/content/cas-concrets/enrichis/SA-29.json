@@ -1,9 +1,9 @@
 {
   "id": "SA-29",
   "requete_principale": "matériel prêté chez les patients",
-  "titre_question": "Comment suivre le matériel prêté chez les patients avec l'IA ?",
-  "meta_description": "Suivre le matériel prêté chez les patients avec l'IA : livraisons, vérifications prévues et reprises à planifier. Exemple sur données fictives.",
-  "reponse_directe": "L'IA peut suivre le matériel prêté chez les patients : lieu de chaque appareil, date de vérification prévue et reprise à organiser. Axion-IA.com met en place ce suivi avec les TPE et les PME ; votre équipe confirme chaque besoin et fixe les reprises.",
+  "titre_question": "Matériel prêté chez les patients : que peut suivre l'IA ?",
+  "meta_description": "Le matériel prêté chez les patients suivi avec l'IA : livraisons, vérifications et reprises. Exemple : quatre appareils à domicile, un à reprendre.",
+  "reponse_directe": "Pour le matériel prêté chez les patients, l'IA peut suivre où est chaque appareil, les vérifications prévues et les reprises à organiser. Votre équipe confirme chaque fin de besoin, à partir d'un suivi qu'Axion-IA.com met en place avec les TPE et PME.",
   "definition": "Le matériel prêté chez les patients regroupe les appareils livrés à domicile, comme un lit médicalisé ou une pompe, qui doivent ensuite revenir au dépôt.",
   "intertitres": {
     "gain": "Savoir où dort chaque appareil",
@@ -76,7 +76,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "accompagnement-ia-pme-dans-la-duree"
   },
   "image": {
     "alt": "Suivi fictif de matériel à domicile : trois lignes du tableau, le lit à reprendre mis en couleur.",
@@ -90,7 +90,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Chaque appareil prêté suivi de la livraison au retour",
     "resume_court": "Livraisons, retours et vérifications prévues sont réunis dans une liste qui fait ressortir les appareils à reprendre.",

@@ -107,6 +107,23 @@ describe("pilotage SEO : écritures refusées sans droit d'écriture", () => {
     rienNEstAppele();
   });
 
+  it("réécriture payante : un éditeur est refusé avec un message, rien n'est écrit ni posé", async () => {
+    auth.mockResolvedValue({ user: { id: "u", email: "a@b.c", role: "editor" } });
+    await expect(validerMajArticle(formulaire())).rejects.toThrow("resultat=maj_interdit");
+    expect(decider).not.toHaveBeenCalled();
+    expect(ajouter).not.toHaveBeenCalled();
+    // Refuser ne coûte rien : il garde ce geste.
+    decider.mockResolvedValue("ok");
+    await expect(refuserMajArticle(formulaire())).rejects.toThrow("resultat=maj_refusee");
+  });
+
+  it.each(["admin", "super_admin"])("réécriture payante : %s peut la programmer", async (role) => {
+    auth.mockResolvedValue({ user: { id: "u", email: "a@b.c", role } });
+    decider.mockResolvedValue("ok");
+    await expect(validerMajArticle(formulaire())).rejects.toThrow("resultat=maj_validee");
+    expect(ajouter).toHaveBeenCalledOnce();
+  });
+
   it("témoin positif : un administrateur passe la garde (les refus ci-dessus ne sont pas vides)", async () => {
     auth.mockResolvedValue({ user: { id: "u", email: "a@b.c", role: "admin" } });
     decider.mockResolvedValue("ok");

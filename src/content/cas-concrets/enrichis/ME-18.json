@@ -1,9 +1,9 @@
 {
   "id": "ME-18",
   "requete_principale": "échéances des dossiers d'avocat",
-  "titre_question": "Comment suivre les échéances des dossiers d'avocat avec l'IA ?",
-  "meta_description": "Rappeler les échéances des dossiers d'avocat avec l'IA : responsable, suppléant et semaines chargées. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut aider à rappeler les échéances des dossiers d'avocat à l'avocat responsable et à son suppléant désigné. Axion-IA.com met en place ce suivi avec les petits cabinets ; vous calculez et saisissez chaque date, puis décidez qui reprend un dossier.",
+  "titre_question": "L'IA peut-elle suivre les échéances des dossiers d'avocat ?",
+  "meta_description": "Suivre les échéances des dossiers d'avocat avec l'IA : trois dates la même semaine, un congé, deux affaires à relayer au suppléant.",
+  "reponse_directe": "L'IA peut aider à suivre les échéances des dossiers d'avocat en les rappelant au responsable du dossier et à son suppléant désigné. Dans un petit cabinet, Axion-IA.com règle les rappels ; les avocats calculent les dates et décident eux-mêmes des relais.",
   "definition": "Les échéances des dossiers d'avocat sont les dates à tenir pour chaque affaire, comme une audience ou une remise de pièces, avec la personne chargée de chacune.",
   "intertitres": {
     "gain": "Préparer le relais avant une absence",
@@ -74,7 +74,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "accompagnement-ia-pme-dans-la-duree"
   },
   "image": {
     "alt": "Trois lignes du tableau fictif ; Alba, relayé à Me Diaz, est mis en couleur.",
@@ -88,7 +88,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les échéances des dossiers rappelées à deux avocats",
     "resume_court": "Chaque date saisie par le cabinet est rappelée à l'avocat responsable et à son suppléant.",

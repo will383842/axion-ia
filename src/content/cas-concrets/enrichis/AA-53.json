@@ -1,9 +1,9 @@
 {
   "id": "AA-53",
   "requete_principale": "budget en trois scénarios",
-  "titre_question": "Comment construire un budget en trois scénarios avec l'IA ?",
-  "meta_description": "Construire un budget en trois scénarios avec l'IA : prudent, attendu, favorable, puis le réel du mois. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut aider à construire un budget en trois scénarios, prudent, attendu et favorable, puis à placer le réel du mois en regard. Axion-IA.com met en place ce budget avec les TPE et les PME ; vous fixez les hypothèses et décidez des corrections.",
+  "titre_question": "Pourquoi construire un budget en trois scénarios avec l'IA ?",
+  "meta_description": "Construire un budget en trois scénarios avec l'IA, puis suivre le réel du mois. Exemple fictif : un résultat inférieur de 5 500 € à l'attendu.",
+  "reponse_directe": "Construire un budget en trois scénarios, prudent, attendu et favorable, prépare vos décisions : l'IA calcule chaque version et place le réel en regard. Les hypothèses et les corrections restent les vôtres ; Axion-IA.com bâtit la trame avec les TPE et les PME.",
   "definition": "Un budget en trois scénarios présente les mêmes recettes et dépenses selon des hypothèses prudente, attendue et favorable, pour préparer vos décisions avant que la situation change.",
   "intertitres": {
     "gain": "Tester une baisse avant qu'elle arrive",
@@ -77,7 +77,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "entreprises-accompagnement-ia-tpe-pme-gestion"
   },
   "image": {
     "alt": "Résultats fictifs des trois scénarios et du réel de septembre ; le réel est en couleur.",
@@ -92,7 +92,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Trois scénarios de budget et le réel du mois en regard",
     "resume_court": "Trois versions du budget partent de vos chiffres, et le réel se place à côté du prévu chaque mois.",

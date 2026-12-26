@@ -1,6 +1,6 @@
 // Les onze e-mails de la règle « appel réel » (lot S3, chantier e-mails). Émis par
 // `server/equipe/demandes/emetteurs-appel.ts` ; A2, A10a et A10b sont derrière `equipe.e_mails_demande_appel` (éteint par
-// défaut), et aucun écran n'appelle encore A10a.
+// défaut), A8 derrière `equipe.e_mail_reponse_client` (éteint par défaut), et aucun écran n'appelle encore A10a.
 //
 //   À l'apporteur (10) : A1 offre ouverte, A2 fin d'offre, A3 coordonnées, A5 rappeler, A6 délai fini,
 //                        A7 réservée, A8 réponse du client, A9 attribuée, A10a question, A10b décision.
@@ -84,12 +84,22 @@ function requis(gabarit: string, payload: Record<string, unknown>, cle: string, 
   return v;
 }
 
-/** Le bouton : l'espace de l'apporteur, ancré sur la demande. Jamais un autre hôte qu'https, jamais recomposé. */
+/** Libellé du bouton des e-mails qui renvoient à une demande sans avoir de libellé propre. */
+const BOUTON_DEMANDE = "Ouvrir la demande";
+
+/** Le bouton facultatif : rien sans lien (charge ancienne). */
+function boutonDemande(payload: Record<string, unknown>): { label: string; href: string } | null {
+  const href = lienDemande(payload);
+  return href ? { label: BOUTON_DEMANDE, href } : null;
+}
+
+/** Le bouton : la page « Demandes reçues » de l'espace, ancrée sur la demande. Jamais un autre hôte qu'https. */
 function lienDemande(payload: Record<string, unknown>): string {
   const base = borne(payload["lienEspace"], 600);
   if (!/^https:\/\//.test(base)) return "";
   const id = borne(payload["demandeId"], 64);
-  return UUID.test(id) ? `${base}#demande-${id}` : base;
+  const page = `${base.replace(/\/+$/, "")}/demandes`;
+  return UUID.test(id) ? `${page}#demande-${id}` : page;
 }
 
 const loc = (l: Locale) => (l === "fr" ? "fr" : "en");
@@ -98,7 +108,7 @@ type Props = { locale: Locale; payload: Record<string, unknown> };
 
 /** Le pied commun à tous les e-mails de l'apporteur. */
 export const PIED_APPORTEUR =
-  "Vous pouvez mettre les offres en pause ou régler les rappels dans votre espace.";
+  "Vous retrouvez vos demandes dans votre espace, à la page « Demandes reçues ».";
 
 export const COPY_APPEL = {
   offre: {
@@ -167,9 +177,9 @@ export const COPY_APPEL = {
   question: {
     objet: "Une question sur l'appel que vous avez noté",
     titre: "Une question sur l'appel que vous avez noté",
-    preview: "Répondez à cet e-mail ou depuis votre espace.",
+    preview: "Répondez à cet e-mail.",
     corps: (date: string, q: string) =>
-      `Nous avons une question sur l'appel que vous avez noté${date ? ` le ${date}` : ""} : ${finPhrase(q)} Répondez à cet e-mail ou dans votre espace.`,
+      `Nous avons une question sur l'appel que vous avez noté${date ? ` le ${date}` : ""} : ${finPhrase(q)} Répondez à cet e-mail.`,
   },
   decision: {
     objet: "Notre réponse sur l'appel que vous avez noté",
@@ -274,6 +284,7 @@ export function DemandeAppelRappelOffreEmail({ locale, payload }: Props) {
       payload={payload}
       preview={c.preview}
       titre={c.titre}
+      bouton={boutonDemande(payload)}
       premier={c.corps(requis(g, payload, "entreprise", 120), requis(g, payload, "limite", 60))}
     />
   );
@@ -374,7 +385,7 @@ export function DemandeAppelReserveeEmail({ locale, payload }: Props) {
   );
 }
 
-// ── A8 — le client a répondu ──────────────────────────────────────────────────────────────────────────────────
+// ── A8 — le client a répondu (`equipe.e_mail_reponse_client`) ─────────────────────────────────────────────────────────────────────────────────
 
 export const demandeAppelReponseSubject = (_l: Locale, p: Record<string, unknown>): string => {
   const g = NOMS_APPEL_APPORTEUR.reponse;
@@ -392,6 +403,7 @@ export function DemandeAppelReponseEmail({ locale, payload }: Props) {
       payload={payload}
       preview={c.preview}
       titre={c.titre}
+      bouton={boutonDemande(payload)}
       premier={c.corps(requis(g, payload, "entreprise", 120))}
     />
   );
@@ -415,6 +427,7 @@ export function DemandeAppelAttribueeEmail({ locale, payload }: Props) {
       payload={payload}
       preview={c.preview}
       titre={c.titre}
+      bouton={boutonDemande(payload)}
       premier={c.corps(requis(g, payload, "entreprise", 120))}
     />
   );
@@ -434,6 +447,7 @@ export function DemandeAppelQuestionDeclarationEmail({ locale, payload }: Props)
       payload={payload}
       preview={c.preview}
       titre={c.titre}
+      bouton={boutonDemande(payload)}
       premier={c.corps(borne(payload["dateDeclaration"], 60), requis(g, payload, "question", 500))}
     />
   );
@@ -453,6 +467,7 @@ export function DemandeAppelDecisionDeclarationEmail({ locale, payload }: Props)
       payload={payload}
       preview={c.preview}
       titre={c.titre}
+      bouton={boutonDemande(payload)}
       premier={c.corps(requis(g, payload, "decision", 300), requis(g, payload, "motif", 500))}
     />
   );

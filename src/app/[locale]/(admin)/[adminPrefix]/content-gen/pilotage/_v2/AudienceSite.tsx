@@ -14,7 +14,9 @@ export function AudienceSite({ audience }: { readonly audience: DonneesAudience 
   const { lienPartage, domaine, adresseOutil } = audience;
   return (
     <AdminCard>
-      <h2 className="text-base font-semibold">Audience du site</h2>
+      <h2 id="pro-audience" className="text-base font-semibold">
+        Audience du site
+      </h2>
       {lienPartage ? (
         <>
           <p className="admin-meta-block">

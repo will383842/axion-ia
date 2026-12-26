@@ -108,7 +108,7 @@ const BALISES_VIDES = new Set(["br", "img", "wbr", "hr", "input", "source"]);
 const BLOC_IMBRIQUE = /<(?:p|li|ul|ol|table|div|blockquote|section|h[1-6])\b/i;
 
 /** Vrai si chaque balise ouverte dans le fragment y est refermée (et inversement). */
-function baliseEquilibree(fragment: string): boolean {
+export function baliseEquilibree(fragment: string): boolean {
   const pile: string[] = [];
   for (const m of fragment.matchAll(/<(\/?)([a-zA-Z][a-zA-Z0-9]*)\b[^>]*?(\/?)>/g)) {
     const nom = (m[2] ?? "").toLowerCase();

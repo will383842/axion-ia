@@ -4,7 +4,14 @@ import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027"
 import { FilAriane } from "@/components/pages-2027/socle/FilAriane";
 import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
 import { BRIQUES, CHEMIN_FONCTION, CHEMIN_HUB, FONCTIONS, HUB } from "./contenu-2027";
-import { CHEMIN_TECHNO, FAQ_TECHNO, INDEX_FONCTIONS, INDEX_TECHNO } from "./contenu-briques-2027";
+import {
+  CHEMIN_TECHNO,
+  FAQ_FONCTION,
+  FAQ_TECHNO,
+  H2_FAQ_FONCTION,
+  INDEX_FONCTIONS,
+  INDEX_TECHNO,
+} from "./contenu-briques-2027";
 import { grapheIndex } from "./jsonld-briques-2027";
 import { Picto } from "./pictos";
 import { AppelFinal, Bande, BoutonAppelMp, FaqMp, Maj, TitreMp, VisuelHero } from "./ui-2027";
@@ -114,19 +121,19 @@ export function CorpsIndex2027({ quel }: { quel: "fonction" | "techno" }) {
         </Bande>
       )}
 
-      {fonction ? null : (
-        <Bande id="questions" etiquette="t-faq" classeIn="mp-faq-g">
-          <div className="t">
-            <TitreMp
-              niveau={2}
-              large
-              id="t-faq"
-              texte={{ avant: "Réponses ", accent: "directes", apres: "" }}
-            />
-          </div>
-          <FaqMp id="faq-par-techno" questions={FAQ_TECHNO} />
-        </Bande>
-      )}
+      <Bande id="questions" etiquette="t-faq" classeIn="mp-faq-g">
+        <div className="t">
+          <TitreMp
+            niveau={2}
+            large
+            id="t-faq"
+            texte={
+              fonction ? H2_FAQ_FONCTION : { avant: "Réponses ", accent: "directes", apres: "" }
+            }
+          />
+        </div>
+        <FaqMp id={`faq-par-${quel}`} questions={fonction ? FAQ_FONCTION : FAQ_TECHNO} />
+      </Bande>
 
       <AppelFinal
         titre={m.fin}

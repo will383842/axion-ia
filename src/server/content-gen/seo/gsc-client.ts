@@ -54,6 +54,27 @@ class GscOauthError extends Error {
 }
 
 /**
+ * Délai maximal d'une inspection, jeton COMPRIS. Sans lui, un Google muet bloque la file du pilotage et
+ * empêche l'arrêt propre du worker, qui dispose de 30 s. Deux délais séparés s'additionnaient (40 s).
+ */
+const DELAI_APPEL_GOOGLE_MS = 20_000;
+
+/** Rend `p`, ou lève à l'échéance. `p` continue seul : un jeton lent sert encore à l'appel suivant. */
+async function avantEcheance<T>(p: Promise<T>, echeance: AbortSignal): Promise<T> {
+  let couper = (): void => undefined;
+  const coupure = new Promise<never>((_ok, refuser) => {
+    couper = () => refuser(new Error("délai dépassé"));
+  });
+  if (echeance.aborted) couper();
+  else echeance.addEventListener("abort", couper, { once: true });
+  try {
+    return await Promise.race([p, coupure]);
+  } finally {
+    echeance.removeEventListener("abort", couper);
+  }
+}
+
+/**
  * Refresh access_token via OAuth refresh_token flow.
  * Cache 55 min (sous 1h Google TTL) pour mutualiser entre les ~500 articles
  * d'un même run du worker keyword-sync.
@@ -85,6 +106,7 @@ async function getAccessToken(fetchImpl: typeof fetch = fetch): Promise<string> 
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body: body.toString(),
+    signal: AbortSignal.timeout(DELAI_APPEL_GOOGLE_MS),
   });
 
   if (!res.ok) {
@@ -857,6 +879,18 @@ export type GscInspectionEtat = "ok" | "quota" | "identifiants_absents" | "erreu
 export interface GscInspectionDetail {
   readonly etat: GscInspectionEtat;
   readonly resultat?: GscUrlInspectionResult;
+  /** Erreur de Google ou du réseau (5xx, délai dépassé, jeton) : la page n'y est pour rien, à réessayer. */
+  readonly passager?: true;
+  /** Attente demandée par Google (`Retry-After`), en millisecondes. */
+  readonly attendreMs?: number;
+}
+
+/** `Retry-After` en secondes ou en date ; absent ou illisible = rien. */
+function attenteDemandee(res: Response): { attendreMs?: number } {
+  const brut = res.headers?.get("retry-after");
+  if (!brut) return {};
+  const ms = /^\d+$/.test(brut) ? Number(brut) * 1_000 : Date.parse(brut) - Date.now();
+  return Number.isFinite(ms) && ms > 0 ? { attendreMs: ms } : {};
 }
 
 export async function gscInspecterUrlDetaille(
@@ -865,11 +899,13 @@ export async function gscInspecterUrlDetaille(
 ): Promise<GscInspectionDetail> {
   if (!identifiantsPresents(deps.propriete)) return { etat: "identifiants_absents" };
   const fetchImpl = deps.fetchImpl ?? fetch;
+  // Une seule échéance pour le jeton, l'appel et la lecture de la réponse.
+  const echeance = AbortSignal.timeout(DELAI_APPEL_GOOGLE_MS);
   let accessToken: string;
   try {
-    accessToken = await getAccessToken(fetchImpl);
+    accessToken = await avantEcheance(getAccessToken(fetchImpl), echeance);
   } catch {
-    return { etat: "erreur" };
+    return { etat: "erreur", passager: true };
   }
   let res: Response;
   try {
@@ -881,17 +917,19 @@ export async function gscInspecterUrlDetaille(
         siteUrl: resoudreSiteUrl(deps.propriete),
         languageCode: "fr-FR",
       }),
+      signal: echeance,
     });
   } catch {
-    return { etat: "erreur" };
+    return { etat: "erreur", passager: true };
   }
-  if (res.status === 429) return { etat: "quota" };
+  if (res.status === 429) return { etat: "quota", ...attenteDemandee(res) };
   if (!res.ok) {
     await suivreRefusGoogle(res, "lecture", accessToken);
     if (res.status === 403) {
       const raisons = await raisonsErreurGoogle(res);
       if (raisons.some((r) => RAISONS_QUOTA.has(r))) return { etat: "quota" };
     }
+    if (res.status >= 500) return { etat: "erreur", passager: true, ...attenteDemandee(res) };
     return { etat: "erreur" };
   }
   try {
@@ -900,7 +938,8 @@ export async function gscInspecterUrlDetaille(
       ? { etat: "ok", resultat: data.inspectionResult }
       : { etat: "erreur" };
   } catch {
-    return { etat: "erreur" };
+    // Réponse coupée en route.
+    return { etat: "erreur", passager: true };
   }
 }
 

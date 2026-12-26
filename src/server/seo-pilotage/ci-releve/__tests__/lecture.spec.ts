@@ -144,8 +144,8 @@ describe("R12 : contrôle GitHub", () => {
     expect(vues.some((u) => u.includes("branch=main&status=completed"))).toBe(true);
   });
 
-  it("lychee (non bloquant) : sa réussite dit seulement qu'il a tourné", async () => {
-    const r = await releverControleGitHub(
+  const lychee = (annotations: unknown[] | null, conclusion = "success") =>
+    releverControleGitHub(
       LYCHEE,
       deps(
         faux([
@@ -153,14 +153,60 @@ describe("R12 : contrôle GitHub", () => {
             u.includes("liens-casses.yml/runs") ? { status: 200, corps: runs([7]) } : undefined,
           (u) =>
             u.includes("/runs/7/jobs")
-              ? { status: 200, corps: { jobs: [job({ name: "Liens cassés · site en ligne" })] } }
+              ? {
+                  status: 200,
+                  corps: { jobs: [job({ name: "Liens cassés · site en ligne", conclusion })] },
+                }
+              : undefined,
+          (u) =>
+            annotations !== null && u.includes("/check-runs/900/annotations")
+              ? { status: 200, corps: annotations }
               : undefined,
         ]),
       ),
     );
+  const compte = (casses: number, enErreur = 0, refus = 0, delais = 0) => ({
+    annotation_level: casses > 0 ? "warning" : "notice",
+    message: `liens-casses=${casses} adresses=812 pages=41 pages-en-erreur=${enErreur} refus=${refus} delais=${delais}`,
+  });
+
+  it("liens cassés : le nombre est écrit, et le feu n'est pas vert", async () => {
+    const r = await lychee([
+      { annotation_level: "notice", message: "Summary report available at: texte-secret" },
+      compte(12, 1, 3, 2),
+    ]);
+    expect(r.etat).toBe("echec");
+    expect(r.constat).toBe(
+      "12 liens cassés sur 812 adresses trouvées dans 41 pages ; 1 page du plan ne répond pas ; 3 liens refusés par un autre site, à ouvrir à la main ; 2 adresses non vérifiées (trop lentes).",
+    );
+    expect((await lychee([compte(0, 1)])).etat).toBe("echec");
+  });
+
+  it("aucun lien cassé : vert, avec le nombre d'adresses contrôlées", async () => {
+    const r = await lychee([compte(0)]);
     expect(r.etat).toBe("ok");
-    expect(r.constat).toMatch(/non bloquant/);
-    expect(r.constat).toMatch(/annotations non lues/);
+    expect(r.constat).toBe("Aucun lien cassé sur 812 adresses trouvées dans 41 pages.");
+  });
+
+  it.each([
+    ["annotations non lues", null],
+    ["aucune annotation de compte", [{ annotation_level: "notice", message: "Summary report" }]],
+    ["compte d'une autre forme", [{ annotation_level: "notice", message: "liens-casses=0" }]],
+    ["message absent", [{ annotation_level: "notice" }]],
+  ])("passage réussi mais %s : indisponible, jamais « aucun lien cassé »", async (_n, a) => {
+    const r = await lychee(a);
+    expect(r.etat).toBe("indisponible");
+    expect(r.constat).not.toMatch(/Aucun lien/);
+  });
+
+  it("panne de l'outil : en échec, et le dit", async () => {
+    const r = await lychee(
+      [{ annotation_level: "failure", message: "Lychee s'est arrêté" }],
+      "failure",
+    );
+    expect(r.etat).toBe("echec");
+    expect(r.constat).toContain("Les liens n'ont pas été contrôlés.");
+    expect(r.constat).not.toMatch(/Aucun lien/);
   });
 
   it.each([

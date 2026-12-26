@@ -42,6 +42,15 @@ const AUTRE_UNIFIED_TYPES = [
   "autre",
 ] as const;
 
+/**
+ * Statuts retirés des choix, encore portés par d'anciens liens (`?status=new`). La liste reste
+ * filtrée : le menu le dit, sans les proposer, au lieu d'afficher « Tous » à tort.
+ */
+const ANCIENS_STATUTS: Readonly<Record<string, string>> = {
+  new: "Nouveau (ancien lien)",
+  in_progress: "En cours (ancien lien)",
+};
+
 interface FiltersProps {
   initial: Record<string, string | undefined>;
   /**
@@ -51,9 +60,18 @@ interface FiltersProps {
    * contrôle sans effet est pire que ne pas l'afficher.
    */
   hideCategory?: boolean;
+  /** Même règle pour « Statut » : masqué sur la vue « À traiter », qui l'impose. */
+  hideStatut?: boolean;
+  /** « Plus de filtres » déplié d'office : calculé par le serveur (un filtre replié agit). */
+  plusOuvert?: boolean;
 }
 
-export function SubmissionFilters({ initial, hideCategory = false }: FiltersProps) {
+export function SubmissionFilters({
+  initial,
+  hideCategory = false,
+  hideStatut = false,
+  plusOuvert = false,
+}: FiltersProps) {
   const router = useRouter();
   const pathname = usePathname();
   const [state, setState] = useState({
@@ -63,8 +81,6 @@ export function SubmissionFilters({ initial, hideCategory = false }: FiltersProp
     search: initial.search ?? "",
     dateFrom: initial.dateFrom ?? "",
     dateTo: initial.dateTo ?? "",
-    // Sprint Notif Infra 2026-05-26 / fix P0-2 + P1-2 audit 2026-05-27.
-    replyStatus: initial.replyStatus ?? "all",
     includeArchived: initial.includeArchived ?? "false",
     // Corbeille (2026-07-10) — passthrough caché : conserve l'onglet Corbeille
     // (deleted=true) quand on applique un filtre depuis cette vue.
@@ -72,6 +88,8 @@ export function SubmissionFilters({ initial, hideCategory = false }: FiltersProp
     // Liste apporteurs : conserve l'onglet « Étape » quand on applique un filtre.
     etape: initial.etape ?? "",
   });
+
+  const ancienStatut = ANCIENS_STATUTS[initial.status ?? ""];
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -92,70 +110,6 @@ export function SubmissionFilters({ initial, hideCategory = false }: FiltersProp
   return (
     <form onSubmit={handleSubmit} className="admin-card admin-filters">
       <div className="admin-filters-grid">
-        {hideCategory ? null : (
-          <div className="admin-field">
-            <label htmlFor="unifiedType" className="admin-label">
-              Catégorie
-            </label>
-            <select
-              id="unifiedType"
-              value={state.unifiedType}
-              onChange={(e) => setState({ ...state, unifiedType: e.target.value })}
-              className="admin-input"
-            >
-              <option value="all">Toutes</option>
-              <optgroup label="Projet IA">
-                {CLIENT_UNIFIED_TYPES.map((t) => (
-                  <option key={t} value={t}>
-                    {UNIFIED_TYPE_LABELS[t]}
-                  </option>
-                ))}
-              </optgroup>
-              <optgroup label="Autres demandes">
-                {AUTRE_UNIFIED_TYPES.map((t) => (
-                  <option key={t} value={t}>
-                    {UNIFIED_TYPE_LABELS[t]}
-                  </option>
-                ))}
-              </optgroup>
-            </select>
-          </div>
-        )}
-
-        <div className="admin-field">
-          <label htmlFor="status" className="admin-label">
-            Statut
-          </label>
-          <select
-            id="status"
-            value={state.status}
-            onChange={(e) => setState({ ...state, status: e.target.value })}
-            className="admin-input"
-          >
-            <option value="all">Tous</option>
-            <option value="new">Nouveau</option>
-            <option value="in_progress">En cours</option>
-            <option value="processed">Traité</option>
-            <option value="archived">Archivé</option>
-          </select>
-        </div>
-
-        <div className="admin-field">
-          <label htmlFor="locale" className="admin-label">
-            Langue
-          </label>
-          <select
-            id="locale"
-            value={state.locale}
-            onChange={(e) => setState({ ...state, locale: e.target.value })}
-            className="admin-input"
-          >
-            <option value="all">Toutes</option>
-            <option value="fr">FR</option>
-            <option value="en">EN</option>
-          </select>
-        </div>
-
         <div className="admin-field">
           <label htmlFor="search" className="admin-label">
             Recherche (email, nom, société)
@@ -171,55 +125,114 @@ export function SubmissionFilters({ initial, hideCategory = false }: FiltersProp
           />
         </div>
 
-        <div className="admin-field">
-          <label htmlFor="dateFrom" className="admin-label">
-            Date début
-          </label>
-          <input
-            id="dateFrom"
-            type="date"
-            value={state.dateFrom}
-            onChange={(e) => setState({ ...state, dateFrom: e.target.value })}
-            className="admin-input"
-          />
-        </div>
+        {hideStatut ? null : (
+          <div className="admin-field">
+            <label htmlFor="status" className="admin-label">
+              Statut
+            </label>
+            {/* Valeurs lues par `lireFiltreStatut` (serveur), qui les traduit. */}
+            <select
+              id="status"
+              value={state.status}
+              onChange={(e) => setState({ ...state, status: e.target.value })}
+              className="admin-input"
+            >
+              <option value="all">Tous</option>
+              <option value="unanswered">À traiter</option>
+              <option value="answered">Répondu</option>
+              <option value="failed">Échec d&apos;envoi</option>
+              <option value="processed">Traité</option>
+              <option value="archived">Archivé</option>
+              {ancienStatut ? (
+                <option value={initial.status} hidden>
+                  {ancienStatut}
+                </option>
+              ) : null}
+            </select>
+          </div>
+        )}
+      </div>
+      <details open={plusOuvert}>
+        <summary className="admin-label cursor-pointer">Plus de filtres</summary>
+        <div className="admin-filters-grid">
+          {hideCategory ? null : (
+            <div className="admin-field">
+              <label htmlFor="unifiedType" className="admin-label">
+                Catégorie
+              </label>
+              <select
+                id="unifiedType"
+                value={state.unifiedType}
+                onChange={(e) => setState({ ...state, unifiedType: e.target.value })}
+                className="admin-input"
+              >
+                <option value="all">Toutes</option>
+                <optgroup label="Projet IA">
+                  {CLIENT_UNIFIED_TYPES.map((t) => (
+                    <option key={t} value={t}>
+                      {UNIFIED_TYPE_LABELS[t]}
+                    </option>
+                  ))}
+                </optgroup>
+                <optgroup label="Autres demandes">
+                  {AUTRE_UNIFIED_TYPES.map((t) => (
+                    <option key={t} value={t}>
+                      {UNIFIED_TYPE_LABELS[t]}
+                    </option>
+                  ))}
+                </optgroup>
+              </select>
+            </div>
+          )}
 
-        <div className="admin-field">
-          <label htmlFor="dateTo" className="admin-label">
-            Date fin
-          </label>
-          <input
-            id="dateTo"
-            type="date"
-            value={state.dateTo}
-            onChange={(e) => setState({ ...state, dateTo: e.target.value })}
-            className="admin-input"
-          />
-        </div>
+          <div className="admin-field">
+            <label htmlFor="locale" className="admin-label">
+              Langue
+            </label>
+            <select
+              id="locale"
+              value={state.locale}
+              onChange={(e) => setState({ ...state, locale: e.target.value })}
+              className="admin-input"
+            >
+              <option value="all">Toutes</option>
+              <option value="fr">FR</option>
+              <option value="en">EN</option>
+            </select>
+          </div>
 
-        {/* Sprint Notif Infra 2026-05-26 / fix P1-2 — filtre statut réponse */}
-        <div className="admin-field">
-          <label htmlFor="replyStatus" className="admin-label">
-            Statut réponse
-          </label>
-          <select
-            id="replyStatus"
-            value={state.replyStatus}
-            onChange={(e) => setState({ ...state, replyStatus: e.target.value })}
-            className="admin-input"
-          >
-            <option value="all">Tous</option>
-            <option value="unanswered">Sans réponse</option>
-            <option value="answered">Répondus</option>
-            <option value="failed">Échec d&apos;envoi</option>
-          </select>
-        </div>
+          <div className="admin-field">
+            <label htmlFor="dateFrom" className="admin-label">
+              Date début
+            </label>
+            <input
+              id="dateFrom"
+              type="date"
+              value={state.dateFrom}
+              onChange={(e) => setState({ ...state, dateFrom: e.target.value })}
+              className="admin-input"
+            />
+          </div>
 
-        {/* Toggle archivés retiré 2026-07-10 : remplacé par les onglets
+          <div className="admin-field">
+            <label htmlFor="dateTo" className="admin-label">
+              Date fin
+            </label>
+            <input
+              id="dateTo"
+              type="date"
+              value={state.dateTo}
+              onChange={(e) => setState({ ...state, dateTo: e.target.value })}
+              className="admin-input"
+            />
+          </div>
+
+          {/* Toggle archivés retiré 2026-07-10 : remplacé par les onglets
             Actifs / Archivés / Corbeille de SubmissionsV2. `includeArchived`
             reste en state comme passthrough caché (préserve l'onglet Archivés
             quand on applique un filtre). */}
-      </div>
+        </div>
+      </details>
       <div className="admin-filters-actions">
         <button type="submit" className="admin-button-ghost">
           Appliquer

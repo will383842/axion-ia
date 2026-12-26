@@ -40,7 +40,7 @@ interface Payload {
   lienSuppression?: string;
 }
 
-const TITRE = "Votre candidature chez Axion-IA.com — conservation dans notre vivier";
+const TITRE = "Votre candidature chez Axion-IA.com : conservation dans notre vivier";
 
 export const vivierInformationSubject = (_locale: Locale, _p: Record<string, unknown>): string =>
   TITRE;
@@ -97,7 +97,7 @@ export function VivierInformationEmail({
       </Text>
 
       <Text style={{ ...emailStyles.paragraphStyle, color: emailStyles.COLORS.textMuted }}>
-        Détails : politique de confidentialité — https://axion-ia.com/fr/politique-confidentialite
+        Détails : politique de confidentialité, https://axion-ia.com/fr/politique-confidentialite
       </Text>
 
       {/* Ajout du 2026-10-11, HORS du texte validé ci-dessus (qui reste mot

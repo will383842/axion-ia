@@ -51,12 +51,15 @@ export interface FeuSante {
   readonly pied?: string;
   /** Onglet où voir le détail. */
   readonly onglet: string;
+  /** Section de l'onglet (attribut `id`). Présente même quand le relevé manque. */
+  readonly ancre: string;
 }
 
 interface DomaineDef {
   readonly cle: CleDomaine;
   readonly titre: string;
   readonly onglet: string;
+  readonly ancre: string;
   readonly taches: ReadonlyArray<string>;
 }
 
@@ -65,20 +68,29 @@ export const DOMAINES: ReadonlyArray<DomaineDef> = [
     cle: "indexation",
     titre: "Indexation",
     onglet: "google",
+    ancre: "sec-trouvees",
     taches: ["ingestion-gsc", "inspection", "tendances-indexation"],
   },
   // K5 : relevé quotidien des raisons de non-présence dans Google ; alerte si l'une est nouvelle ou si une page est sortie.
-  { cle: "motifs", titre: "Motifs", onglet: "google", taches: ["motifs-jour"] },
+  {
+    cle: "motifs",
+    titre: "Motifs",
+    onglet: "google",
+    ancre: "idx-motifs",
+    taches: ["motifs-jour"],
+  },
   {
     cle: "exploration",
     titre: "Exploration",
     onglet: "exploration",
+    ancre: "expl-releves",
     taches: ["exploration", "exploration-dossiers", "sondes", "hote"],
   },
   {
     cle: "ia-bing",
     titre: "IA et Bing",
     onglet: "ia-bing",
+    ancre: "sec-citabilite",
     taches: ["robots-ia", "panel-geo", "bing-releve", "citabilite"],
   },
   // Ce feu ne mesure QUE l'arrivée des visites (relevé Plausible `sources-site`), pas les prospects.
@@ -86,21 +98,29 @@ export const DOMAINES: ReadonlyArray<DomaineDef> = [
     cle: "prospects",
     titre: "Visites du site",
     onglet: "prospects",
+    ancre: "pro-audience",
     taches: ["sources-site"],
   },
   {
     cle: "equipe",
     titre: "Équipe",
     onglet: "equipe",
+    ancre: "sec-pistes",
     taches: ["opportunites", "propositions", "propositions-maj", "mesure-effets"],
   },
-  { cle: "depenses", titre: "Dépenses", onglet: "depenses", taches: [] },
+  { cle: "depenses", titre: "Dépenses", onglet: "depenses", ancre: "sec-dep-journal", taches: [] },
   // K6 : l'inventaire des adresses connues de Google (tâche quotidienne : périmé au-delà de 2 jours) et
   // ses écarts (lus dans `lecture-unique/inventaire.ts`, pas dans la vue « Aujourd'hui »).
-  { cle: "inventaire", titre: "Inventaire", onglet: "exploration", taches: ["inventaire-urls"] },
-  { cle: "ecarts", titre: "Écarts", onglet: "exploration", taches: [] },
+  {
+    cle: "inventaire",
+    titre: "Inventaire",
+    onglet: "exploration",
+    ancre: "expl-inventaire",
+    taches: ["inventaire-urls"],
+  },
+  { cle: "ecarts", titre: "Écarts", onglet: "exploration", ancre: "expl-familles", taches: [] },
   // P-mesure-4 : valeurs (motifs d'exclusion, 404, gabarits). Affiché seulement quand la fonction est allumée.
-  { cle: "valeurs", titre: "Valeurs", onglet: "indexation", taches: [] },
+  { cle: "valeurs", titre: "Valeurs", onglet: "indexation", ancre: "idx-motifs", taches: [] },
 ];
 
 const GRAVITE: Readonly<Record<EtatFeu, number>> = {
@@ -139,6 +159,14 @@ function lireTache(t: LigneTache, maintenant: number): Lecture {
         etat: "alerte",
         constat: `« ${t.libelle} » a échoué${t.quand ? ` le ${jourFr(t.quand)}` : ""}${t.cause ? ` : ${t.cause}` : ""}.`,
       };
+    // Une tâche courte tourne plusieurs fois par heure : le relevé précédent, s'il est bon, vaut encore.
+    // Sinon ni vert (on ne sait pas si ce passage ira au bout), ni alerte.
+    case "en_cours":
+      return t.precedent?.etat === "fait"
+        ? lireTache({ ...t, etat: "fait", quand: t.precedent.quand }, maintenant)
+        : { etat: "attention", constat: `« ${t.libelle} » : ${t.phrase}` };
+    case "interrompu":
+      return { etat: "attention", constat: `« ${t.libelle} » : ${t.phrase}` };
     case "saute":
       return { etat: "attention", constat: `« ${t.libelle} » est passée sans rien faire.` };
     case "eteinte":
@@ -149,7 +177,13 @@ function lireTache(t: LigneTache, maintenant: number): Lecture {
         constat: `« ${t.libelle} » n'est pas encore branchée : pas de relevé.`,
       };
     case "inconnu":
-      return { etat: "indisponible", constat: `« ${t.libelle} » : pas encore de relevé.` };
+      return {
+        etat: "indisponible",
+        constat:
+          t.donneesLe === undefined
+            ? `« ${t.libelle} » : pas encore de relevé.`
+            : `« ${t.libelle} » : dernières données du ${jourFr(t.donneesLe)}, on ne sait pas si son dernier passage a réussi.`,
+      };
     case "fait": {
       const age = t.quand === null ? NaN : maintenant - Date.parse(t.quand);
       if (!Number.isFinite(age)) {
@@ -207,9 +241,11 @@ function lireEcarts(inventaire: VueInventaire | null | undefined): Lecture {
   }
   if (inventaire.ecartsIndexables > 0) {
     const n = inventaire.ecartsIndexables;
+    const a = inventaire.attenteIndexables ?? 0;
+    const attente = a > 0 ? ` En attente de Google, sans contradiction : ${a}.` : "";
     return {
       etat: "attention",
-      constat: `${n} ${pluriel(n, "adresse à indexer est contredite", "adresses à indexer sont contredites")} par Google.`,
+      constat: `${n} ${pluriel(n, "adresse à indexer est contredite", "adresses à indexer sont contredites")} par Google.${attente}`,
     };
   }
   return { etat: "ok", constat: "Aucun écart sur les adresses à indexer." };
@@ -238,6 +274,7 @@ export function construireFeuEquipe(
     cle: "depenses-equipe" as const,
     titre: "Dépenses de l'équipe",
     onglet: "depenses",
+    ancre: "sec-dep-equipe",
   };
   if (journal === null) {
     return {
@@ -350,8 +387,11 @@ function construireFeuxDomaines(
     vue.nonVerifie.includes(NON_VERIFIE_VALEURS) ||
     vue.problemes.some((p) => p.id.startsWith(PREFIXE_PROBLEME_VALEUR));
   return DOMAINES.filter((d) => d.cle !== "valeurs" || valeursPresent).map<FeuSante>((d) => {
+    // Le tableau des écarts n'est rendu qu'avec un inventaire lu ; sinon, le bloc qui dit pourquoi.
+    const ancre = d.cle === "ecarts" && !inventaire ? "expl-inventaire" : d.ancre;
     const lectures: Lecture[] = [...problemesDuDomaine(d.cle, vue)];
     let derniere: string | null = null;
+    let donneesLe: string | null = null;
 
     if (d.taches.length > 0) {
       if (vue.taches.etat === "indisponible") {
@@ -369,6 +409,9 @@ function construireFeuxDomaines(
           lectures.push(lireTache(ligne, maintenant));
           if (ligne.etat === "fait" && ligne.quand !== null) {
             if (derniere === null || ligne.quand > derniere) derniere = ligne.quand;
+          }
+          if (ligne.donneesLe !== undefined && ligne.donneesLe > (donneesLe ?? "")) {
+            donneesLe = ligne.donneesLe;
           }
         }
       }
@@ -407,6 +450,7 @@ function construireFeuxDomaines(
             : "Aucun plafond approché ce mois-ci.",
         derniereReussite: null,
         onglet: d.onglet,
+        ancre,
       };
     }
 
@@ -416,7 +460,9 @@ function construireFeuxDomaines(
       ? { pied: `Inventaire du ${jourFr(jourInventaire)}/${jourInventaire.slice(0, 4)}` }
       : d.cle === "depenses" && !vue.nonVerifie.includes(NON_VERIFIE_DEPENSES)
         ? { pied: PIED_MOIS_LU }
-        : {};
+        : derniere === null && donneesLe !== null
+          ? { pied: `Dernières données : ${jourFr(donneesLe)}/${donneesLe.slice(0, 4)}` }
+          : {};
 
     const pire = lectures.reduce((a, b) => (GRAVITE[b.etat] > GRAVITE[a.etat] ? b : a));
     if (pire.etat === "ok") {
@@ -428,6 +474,7 @@ function construireFeuxDomaines(
         derniereReussite: derniere,
         ...pied,
         onglet: d.onglet,
+        ancre,
       };
     }
     const autres = lectures.filter((l) => l !== pire && l.etat !== "ok").length;
@@ -440,6 +487,7 @@ function construireFeuxDomaines(
       derniereReussite: derniere,
       ...pied,
       onglet: d.onglet,
+      ancre,
     };
   });
 }
@@ -457,7 +505,12 @@ export function construireFeuAccessibilite(
 ): FeuSante | null {
   // Non chargé, ou drapeau éteint (aucune ligne) : pas de feu.
   if (lignes === undefined || lignes?.length === 0) return null;
-  const base = { cle: "accessibilite" as const, titre: "Accessibilité", onglet: "exploration" };
+  const base = {
+    cle: "accessibilite" as const,
+    titre: "Accessibilité",
+    onglet: "exploration",
+    ancre: "expl-controles",
+  };
   const axe = lignes?.find((l) => l.cle === "axe") ?? null;
   if (axe === null || axe.etat === "indisponible" || axe.date === null) {
     return {

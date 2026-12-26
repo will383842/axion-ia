@@ -55,12 +55,12 @@ export const opcoSuiviEntrepriseSubject = (
   const p = payload as unknown as PayloadSuiviOpco;
   const formation = texte(p.intituleFormation);
   if (p.variante === "relance_reponse") {
-    return objetCompose("Réponse de votre OPCO ? —", formation);
+    return objetCompose("Réponse de votre OPCO ?", formation);
   }
   if (p.variante === "relance_depot") {
-    return objetCompose("Demande de prise en charge déposée ? —", formation);
+    return objetCompose("Demande de prise en charge déposée ?", formation);
   }
-  return objetCompose("Dossier de prise en charge à déposer —", formation);
+  return objetCompose("Dossier de prise en charge à déposer :", formation);
 };
 
 const boutonSecondaire: React.CSSProperties = {

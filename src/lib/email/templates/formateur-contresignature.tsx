@@ -43,11 +43,11 @@ export const formateurContresignatureSubject = (
   const prefixe =
     locale === "fr"
       ? rappel
-        ? "Rappel : contresignez —"
-        : "À contresigner —"
+        ? "Rappel, contresignez :"
+        : "À contresigner :"
       : rappel
-        ? "Reminder: countersign —"
-        : "To countersign —";
+        ? "Reminder, countersign:"
+        : "To countersign:";
   return objetCompose(prefixe, p.titreFormation ?? (locale === "fr" ? "Formation" : "Training"));
 };
 
@@ -81,7 +81,7 @@ export function FormateurContresignatureEmail({
       ))}
       <Text style={{ ...emailStyles.paragraphStyle, marginTop: 12 }}>
         Elle atteste que vous avez bien animé ces demi-journées : votre contresignature est demandée
-        en plus de celle des stagiaires. Personne ne peut la signer à votre place — ouvrez la
+        en plus de celle des stagiaires. Personne ne peut la signer à votre place : ouvrez la
         formation, bloc Émargement, et contresignez chaque demi-journée.
       </Text>
       {p.dernierRappel === true ? (

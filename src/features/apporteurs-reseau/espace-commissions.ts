@@ -17,8 +17,15 @@ import { detailExamenPresentations, type EtatExamenDetail } from "./examen-commi
 import { signalerErreurReseau } from "./signaler";
 import { tableAbsente } from "./reservation-presentation";
 import { paiementIntegralLe } from "./paiement-integral";
+import { PREFIXE_MOTIF_PRIME_A_REPRENDRE } from "./challenge-regles";
 import { facturesClientDesLignes } from "./prime-challenge";
-import { regimesDesPieces } from "./tva-pieces";
+import {
+  dateEmissionDeLaPiece,
+  lectureGroupeeDesRegimes,
+  piecesFigeesDisponible,
+  regimeAuJourDEmission,
+  regimesDesPieces,
+} from "./tva-pieces";
 
 import {
   assemblerEspaceCommissions,
@@ -138,6 +145,26 @@ export async function lireEspaceCommissions(
     apporteurId,
   );
 
+  // Pièce à virer SANS ligne figée : le régime du jour d'émission, comme la console (affichage seul).
+  // Une lecture d'historique pour toutes les pièces ; sans régime lu, la fiche (repli de l'assemblage).
+  const sansRegime = new Set(
+    mesCommissions.flatMap((c) =>
+      c.statut === "due" && c.autofactureNumero && !regimes.has(c.autofactureNumero)
+        ? [c.autofactureNumero]
+        : [],
+    ),
+  );
+  if (sansRegime.size > 0 && (await piecesFigeesDisponible())) {
+    const lecture = lectureGroupeeDesRegimes(apporteurId, dossier.regimeTva);
+    for (const numero of sansRegime) {
+      const emiseLe = dateEmissionDeLaPiece(
+        mesCommissions.filter((c) => c.autofactureNumero === numero || c.avoirNumero === numero),
+      );
+      const regime = await regimeAuJourDEmission(apporteurId, emiseLe, lecture);
+      if (regime) regimes.set(numero, regime);
+    }
+  }
+
   // Appel d'origine en examen ou non retenu : le virement à venir ne compte pas ces lignes (jamais dit pourquoi).
   // Même lecture, même traitement de la panne que `examen-commission.ts` : table ou colonne absente = rien en examen,
   // toute autre panne est relancée. Aucune requête sans présentation sur les lignes lues.
@@ -161,6 +188,25 @@ export async function lireEspaceCommissions(
     ...(examen?.nonRetenues ?? []),
   ]);
 
+  // Prime suspendue : gel d'un recompte ou litige ? Seuls les identifiants sont lus, jamais le motif.
+  const primesSuspendues = mesCommissions.flatMap((c) =>
+    c.activite === "prime_challenge" && c.litigeDepuis ? [c.id] : [],
+  );
+  const geleesParRecompte = new Set(
+    primesSuspendues.length === 0
+      ? []
+      : (
+          await prisma.commissionApporteur.findMany({
+            where: {
+              apporteurId,
+              id: { in: primesSuspendues },
+              litigeMotif: { startsWith: PREFIXE_MOTIF_PRIME_A_REPRENDRE },
+            },
+            select: { id: true },
+          })
+        ).map((c) => c.id),
+  );
+
   const vue = assemblerEspaceCommissions({
     apporteurId,
     presentationsSuspendues,
@@ -183,11 +229,15 @@ export async function lireEspaceCommissions(
     reservations,
     commissions: mesCommissions.map(({ presentation, factureId: _factureId, ...c }) => ({
       ...c,
+      geleeParRecompte: geleesParRecompte.has(c.id),
       presentationApporteurId: presentation?.apporteurId ?? null,
     })),
     tronque,
   });
-  return lectureExamenEnPanne ? { ...vue, virements: [] } : vue;
+  // « Aucun virement » et « information indisponible » ne se disent pas pareil : une liste tronquée ou un examen
+  // illisible vident les virements sans que rien ne soit su.
+  if (lectureExamenEnPanne) return { ...vue, virements: [], virementsIndisponibles: true };
+  return tronque ? { ...vue, virementsIndisponibles: true } : vue;
 }
 
 /**

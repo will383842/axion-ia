@@ -1,8 +1,9 @@
 /**
- * Données locales d'une page prestation × ville : ce qui est RÉEL pour ce couple ville × famille, et rien d'autre.
- * La copie longue d'une ville (`ville.copy.services`) est écrite à la main par ville ; quand elle existe et qu'elle
- * passe le registre (aucun prix, aucun mot refusé), elle fournit les raisons locales et des questions propres.
- * Sinon : aucun texte local, la page garde ses textes de famille et reste en `noindex`.
+ * Données locales d'une page prestation × ville : ce qui est RÉEL et SOURCÉ pour cette ville, et rien d'autre.
+ * Elles viennent exclusivement de `ville.economicData` (chaque entrée porte une `source` publique vérifiable : INSEE,
+ * compétitivité.gouv.fr, sites officiels). La copie longue écrite à la main (`ville.copy.services`) n'est PLUS lue :
+ * elle cite des entreprises, des sites et des promesses sans source (« nous intervenons régulièrement… »).
+ * Sans donnée sourcée : aucun texte local, la page garde ses textes de famille et reste en `noindex`.
  */
 import type { Ville } from "@/content/villes";
 import type { VilleServiceCopyLocale } from "@/content/villes/copy/types";
@@ -10,7 +11,10 @@ import type { VilleServiceCopyLocale } from "@/content/villes/copy/types";
 import type { FamillePrestation } from "./contenu";
 import { texteSur } from "./contenu";
 
-/** Copie longue d'une ville pour une famille (clés internes : « interventions », « un-a-un »…). */
+/**
+ * Existence de la page pour ce couple (la copie longue décide quelles pages existent). Son TEXTE n'est jamais affiché :
+ * il porte des affirmations sans source.
+ */
 export function copieDeLaFamille(
   ville: Ville,
   famille: FamillePrestation,
@@ -22,24 +26,85 @@ export function copieDeLaFamille(
   return bloc?.fr;
 }
 
+export interface FaitLocal {
+  texte: string;
+  /** URL publique de la source (celle du dépôt, jamais inventée). */
+  source: string;
+}
+
 export interface LocalReel {
-  /** Raisons locales (texte propre à la ville), au plus 4, toutes conformes au registre. */
-  raisons: ReadonlyArray<string>;
-  /** Questions propres à la ville et à la famille, au plus 3, conformes au registre. */
+  /** Faits locaux sourcés, au plus 4, tous conformes au registre. */
+  raisons: ReadonlyArray<FaitLocal>;
+  /** Question propre à la ville, dont la réponse est tirée des mêmes faits sourcés. */
   faq: ReadonlyArray<{ q: string; r: string }>;
 }
 
-export function localReel(ville: Ville, famille: FamillePrestation): LocalReel {
-  const c = copieDeLaFamille(ville, famille);
-  if (!c) return { raisons: [], faq: [] };
-  return {
-    raisons: c.whyHere.filter(texteSur).slice(0, 4),
-    faq: c.faq
-      .filter((f) => texteSur(f.q) && texteSur(f.a))
-      .slice(0, 3)
-      .map((f) => ({ q: f.q, r: f.a })),
-  };
+const TYPES_ZONE: Readonly<Record<string, string>> = {
+  zac: "zone d’aménagement",
+  parc_tech: "parc technologique",
+  technopole: "technopôle",
+  district_eco: "quartier d’affaires",
+  autre: "zone d’activité",
+};
+
+const urlPublique = (s: string): boolean => /^https:\/\//.test(s);
+
+/** Ponctuation du registre : les libellés du dépôt portent des tirets longs, la page n'en affiche aucun. */
+const sansTiretLong = (s: string): string => s.replace(/\s+[—–]\s+/g, ", ").replace(/[—–]/g, "-");
+
+/** Un fait qui cite un nombre de personnes (étudiants, salariés…) n'est jamais affiché. */
+const NOMBRE_DE_PERSONNES =
+  /\d[\s\u00a0\u202f]*(?:étudiants|élèves|salariés|personnes|employés|collaborateurs|chercheurs|emplois)/i;
+
+export function localReel(ville: Ville, _famille: FamillePrestation): LocalReel {
+  const e = ville.economicData;
+  if (!e) return { raisons: [], faq: [] };
+  const faits: FaitLocal[] = [];
+  const secteurs = (e.topSectorsNaf ?? []).filter(
+    (x) => typeof x.etablissementsCount === "number" && urlPublique(x.source),
+  );
+  for (const x of secteurs.slice(0, 2)) {
+    faits.push({
+      texte: `${x.label} : ${(x.etablissementsCount as number).toLocaleString("fr-FR")} établissements (INSEE).`,
+      source: x.source,
+    });
+  }
+  for (const p of (e.polesCompetitivite ?? []).filter((x) => x.type === "siege").slice(0, 1)) {
+    if (urlPublique(p.source))
+      faits.push({
+        texte: `Pôle de compétitivité ${p.nom} (${p.secteur}), dont le siège est dans la ville.`,
+        source: p.source,
+      });
+  }
+  for (const z of (e.zonesActivitesParcs ?? []).slice(0, 1)) {
+    if (urlPublique(z.source))
+      faits.push({
+        texte: `${z.nom} : ${TYPES_ZONE[z.type] ?? TYPES_ZONE.autre}.`,
+        source: z.source,
+      });
+  }
+  for (const u of (e.grandesEcolesEtUniversites ?? []).slice(0, 1)) {
+    if (urlPublique(u.source))
+      faits.push({ texte: `Enseignement supérieur : ${u.nom}.`, source: u.source });
+  }
+  const raisons = faits
+    .map((f) => ({ ...f, texte: sansTiretLong(f.texte) }))
+    .filter((f) => texteSur(f.texte) && !NOMBRE_DE_PERSONNES.test(f.texte))
+    .slice(0, 4);
+  const sect = raisons
+    .filter((f) => f.texte.endsWith("(INSEE)."))
+    .map((f) => f.texte.split(" : ")[0]);
+  const faq =
+    sect.length > 0 && texteSur(sect.join(" "))
+      ? [
+          {
+            q: `Quels secteurs comptent le plus d’établissements à ${ville.nameFr} ?`,
+            r: `Selon l’INSEE : ${sect.join(" ; ")}. Nous adaptons les exemples à votre secteur.`,
+          },
+        ]
+      : [];
+  return { raisons, faq };
 }
 
-/** Vrai si la page porte un contenu local réel (condition nécessaire pour être indexable). */
+/** Vrai si la page porte un contenu local réel et sourcé (condition nécessaire pour être indexable). */
 export const aContenuLocal = (l: LocalReel): boolean => l.raisons.length > 0 && l.faq.length > 0;

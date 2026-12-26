@@ -366,3 +366,57 @@ describe("C27quater : troncature propre, stop_reason", () => {
     expect(appel).not.toHaveBeenCalled();
   });
 });
+
+describe("règle avocat : nom et adresse d'une source du dossier (C44)", () => {
+  const URL = "https://exemple-avocat.fr/page";
+  const LIEN = `<a href="${URL}">Cabinet Exemple Avocats</a>`;
+  const codes = (t: string, urls: ReadonlyArray<string> = [URL]) => verifierReglesMarque(t, urls);
+
+  it.each([
+    [`<p>Le délai est de 60 jours, selon ${LIEN} (2026).</p>`],
+    [`<p>Source : <a class='x' href='${URL}'><strong>Cabinet Exemple Avocats</strong></a>.</p>`],
+    [`<p>Voir ${LIEN}.</p><p>Vérifiez ensuite vos factures.</p>`],
+  ])("admet la source du dossier : %s", (t) => {
+    expect(codes(t)).not.toContain("avocat");
+  });
+
+  it("sans liste de sources : comportement inchangé", () => {
+    expect(verifierReglesMarque(`<p>Selon ${LIEN}.</p>`)).toContain("avocat");
+    expect(codes(`<p>Selon ${LIEN}.</p>`, [])).toContain("avocat");
+  });
+
+  it.each([
+    [`<p>Article relu par ${LIEN}.</p>`],
+    [`<p>Ce contenu a fait l'objet d'une relecture chez ${LIEN}.</p>`],
+    [`<p>Texte validé par ${LIEN}.</p>`],
+    [`<p>Chiffres vérifiés avec ${LIEN}.</p>`],
+    [`<p>Méthode approuvée par ${LIEN}.</p>`],
+    [`<p>Page rédigée avec ${LIEN}.</p>`],
+    [`<p>Démarche certifiée, voir ${LIEN}.</p>`],
+    [`<p>Sous le contrôle par ${LIEN}.</p>`],
+    [`<p>Contrôlé par ${LIEN}.</p>`],
+    [`<p>Re<strong>lu</strong>&nbsp;par ${LIEN}.</p>`],
+    [`<p>Relu par Me. Durand, de ${LIEN}.</p>`],
+    [`<p>Relu par :</p><ul><li>${LIEN}</li></ul>`],
+    [`<p>Relu par<br>${LIEN}</p>`],
+    [`<p>${LIEN} a relu cet article.</p>`],
+  ])("garde le refus quand la phrase parle de relecture ou de validation : %s", (t) => {
+    expect(codes(t)).toContain("avocat");
+  });
+
+  it.each([
+    [`<p>Selon <a href="https://autre-avocat.fr/page">Cabinet Exemple Avocats</a>.</p>`],
+    [`<p>Selon <a href="${URL}?x=1">Cabinet Exemple Avocats</a>.</p>`],
+    [`<p>Selon ${LIEN}, un avocat le confirme.</p>`],
+    [`<p>Consultez un avocat.</p><p>Selon ${LIEN}.</p>`],
+    [`<p>Selon <a href="${URL}" title="avocat">la source</a>.</p>`],
+    [`<p>Voir ${URL}</p>`],
+  ])("garde le refus hors du lien d'une source exacte : %s", (t) => {
+    expect(codes(t)).toContain("avocat");
+  });
+
+  it("ne neutralise que le code avocat", () => {
+    const url = "https://exemple.fr/calendly";
+    expect(codes(`<a href="${url}">x</a>`, [url])).toContain("calendly");
+  });
+});

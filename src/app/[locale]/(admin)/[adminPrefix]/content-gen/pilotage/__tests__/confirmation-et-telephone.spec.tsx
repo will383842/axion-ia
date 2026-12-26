@@ -7,7 +7,13 @@ vi.mock("@/server/actions/content-gen/pilotage-decider", () => ({
   annulerEnMesureSeo: async () => {},
 }));
 
+vi.mock("@/server/actions/content-gen/pilotage-maj-articles", () => ({
+  validerMajArticle: async () => {},
+  refuserMajArticle: async () => {},
+}));
+
 import { EnMesure } from "../_v2/EnMesure";
+import { MajArticles } from "../_v2/MajArticles";
 import { Propositions } from "../_v2/Propositions";
 
 const proposition = {
@@ -21,6 +27,7 @@ const proposition = {
 };
 const enMesure = {
   id: "m1",
+  titre: "Un exemple d'article",
   page: "/fr/blog/exemple",
   champ: "metaTitle",
   etat: "appliquee",
@@ -41,6 +48,31 @@ describe("Valider et Annuler demandent une confirmation", () => {
     expect(h).toContain("Refuser");
   });
 
+  it("Valider une mise à jour d'article (payant) : la question le dit avant le bouton", () => {
+    const l = {
+      slug: "exemple",
+      source: "declin" as const,
+      semaine: "2026-W49",
+      etat: "a_valider" as const,
+      gainClics: 3,
+      motif: "",
+    };
+    const h = renderToStaticMarkup(<MajArticles autorise donnees={{ actif: true, lignes: [l] }} />);
+    // Tableau et fiche téléphone : dans les deux, le seul bouton qui paie est derrière le résumé.
+    expect(h.match(/<summary[^>]*>Valider la mise à jour<\/summary>/g)).toHaveLength(2);
+    expect(h).not.toMatch(/<button[^>]*>Valider la mise à jour/);
+    expect(h).toContain("PAYANTE");
+    expect(h).toContain("Oui, réécriture payante");
+    // Éditeur : le geste payant n'est pas dans la page ; Refuser reste.
+    const e = renderToStaticMarkup(
+      <MajArticles autorise={false} donnees={{ actif: true, lignes: [l] }} />,
+    );
+    expect(e).not.toContain("Valider la mise à jour");
+    expect(e).not.toContain("Oui, réécriture payante");
+    expect(e.match(/>Refuser<\/button>/g)).toHaveLength(2);
+    expect(e).toContain("seul un administrateur");
+  });
+
   it("Annuler : la remise de l'ancien texte demande aussi une confirmation", () => {
     const h = renderToStaticMarkup(<EnMesure lignes={[enMesure]} />);
     expect(h).toContain("Remettre l&#x27;ancien texte sur le site maintenant ?");
@@ -59,5 +91,8 @@ describe("téléphone : les décisions ne dépendent pas du défilement latéral
     const h = renderToStaticMarkup(<EnMesure lignes={[enMesure]} />);
     expect(h).toContain("md:hidden");
     expect(h).toContain("fin de la mesure le 29/12/2026");
+    // Titre ET adresse, dans le tableau comme dans la fiche du téléphone.
+    expect(h.match(/Un exemple d&#x27;article/g)).toHaveLength(2);
+    expect(h.match(/\/fr\/blog\/exemple/g)).toHaveLength(2);
   });
 });

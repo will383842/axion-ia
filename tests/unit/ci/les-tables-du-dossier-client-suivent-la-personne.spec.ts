@@ -219,6 +219,62 @@ describe("les tables du dossier client suivent la personne", () => {
     ).toEqual([]);
   });
 
+  /** Toute formulation qui justifie une exclusion par « la table est vide ou personne ne l'écrit ». */
+  const MOTIF_TABLE_NON_ALIMENTEE =
+    /sans écrivain|aucun écrivain|créée? vide|table (?:encore )?vide|aucun (?:écran|code) ne (?:l'alimente|l'écrit|la remplit)|(?:pas|jamais) (?:encore )?(?:alimentée|écrite|remplie)|non alimentée/i;
+
+  /** Les champs de relation (des autres modèles) qui mènent à `modele` : écritures imbriquées. */
+  const relationsVers = (modele: string): string[] => [
+    ...new Set(
+      [
+        ...lire("prisma/schema.prisma").matchAll(
+          new RegExp(String.raw`^\s+(\w+)\s+${modele}(?:\[\]|\?)?(?=\s|$)`, "gm"),
+        ),
+      ].map((r) => r[1] as string),
+    ),
+  ];
+
+  const sourcesDeSrc = (): string[] =>
+    (readdirSync(path.join(RACINE, "src"), { recursive: true }) as string[])
+      .filter((f) => /\.tsx?$/.test(f) && !/\.(spec|test)\.tsx?$/.test(f) && !/__tests__/.test(f))
+      .map((f) => readFileSync(path.join(RACINE, "src", f), "utf8"));
+
+  /** Les modèles exclus « faute de données » alors que du code de `src` les écrit. */
+  function exclusionsContredites(moduleExport: string, fichiers: readonly string[]): string[] {
+    return [
+      ...moduleExport.matchAll(
+        /modele:\s*"(\w+)",\s*motif:\s*((?:"(?:[^"\\\n]|\\.)*"\s*\+?\s*)+)/g,
+      ),
+    ]
+      .filter((m) => MOTIF_TABLE_NON_ALIMENTEE.test((m[2] as string).replace(/"\s*\+\s*"/g, "")))
+      .map((m) => m[1] as string)
+      .filter((modele) => {
+        const lu = modeles.find((x) => x.nom === modele);
+        if (!lu) throw new Error(`modèle inconnu dans les exclusions : ${modele}`);
+        const re = regexEcrivain([{ modele, table: lu.table, relations: relationsVers(modele) }]);
+        return fichiers.some((f) => re.test(f));
+      });
+  }
+
+  it("aucune exclusion de l'export ne dit « vide » ou « non alimentée » d'une table écrite", () => {
+    expect(
+      exclusionsContredites(lire(MODULE_EXPORT), sourcesDeSrc()),
+      "du code écrit dans ces tables : les exporter, ou corriger le motif",
+    ).toEqual([]);
+  });
+
+  it.each([
+    "table créée vide, export plus tard",
+    "aucun écran ne l'alimente encore",
+    "table sans écrivain",
+    "aucun écrivain encore",
+  ])("contre-témoin : le motif « %s » sur une table écrite est signalé", (motif) => {
+    const faux = `{ modele: "ApporteurAvenant",\n motif:\n "avenant : " +\n "${motif}." }`;
+    const ecrit = "await prisma.apporteurAvenant.create({ data })";
+    expect(exclusionsContredites(faux, [ecrit])).toEqual(["ApporteurAvenant"]);
+    expect(exclusionsContredites(faux, ["prisma.apporteurAvenant.findMany({})"])).toEqual([]);
+  });
+
   it("le journal des déclarations d'appel est LU par l'export client et par l'export apporteur, MUTÉ par l'effacement, et n'est plus une exception", () => {
     const acces = "teamMemberDemandeAppel";
     expect(lit(lire(MODULE_EXPORT_DEMANDES), acces), "export client").toBe(true);

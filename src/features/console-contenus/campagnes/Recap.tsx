@@ -101,7 +101,9 @@ export function Recap({
         <dt>Coût estimé</dt>
         <dd>{usd(r.coutEstimeUsd)} (n × 1,5 $)</dd>
         <dt>Maximum possible</dt>
-        <dd>{usd(r.coutMaxUsd)} (n × 3 $)</dd>
+        <dd>
+          {usd(r.coutMaxUsd)} (n × {r.coutMaxParContenuUsd} $)
+        </dd>
       </dl>
       <p>Le coût d&apos;écriture est payé même si vous refusez l&apos;article ensuite.</p>
       <p>

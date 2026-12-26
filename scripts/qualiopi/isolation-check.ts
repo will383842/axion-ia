@@ -146,6 +146,11 @@ const ALLOWED_PATTERNS: ReadonlyArray<RegExp> = [
  * pour rien.
  */
 const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
+  // E-mail écrit à la main (lot 4) : une fiche d'essai n'écrit qu'aux adresses d'essai. La liste
+  // blanche est une règle UNIQUE du domaine : la recopier la ferait diverger.
+  "src/server/email-manuel/eligibilite.ts",
+  // Le worker de ces e-mails relit la même liste d’essai juste avant de donner l’e-mail au fournisseur.
+  "src/server/queue/workers/email-manuel-worker.ts",
   // « La session a changé » (L5d) : les tests du gabarit et de sa relecture au départ lisent le
   // classement et l'empreinte d'état du domaine (règles uniques). Nommés un par un.
   "src/lib/email/templates/__tests__/session-changement.spec.tsx",
@@ -167,6 +172,10 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   // Pilotage SEO (P-produit-4, 24/12/2026) : relais de l'adaptateur vers la fonction pure `parseCsvRows`,
   // déjà lue par les imports Search Console (en chemin relatif, donc non vue ici). Aucune donnée du domaine.
   "src/server/seo-pilotage/adaptateur/axion-server-qualiopi-presence-csv-utils.ts",
+  // Recensement des pages (551, 25/12/2026) : `/certification-qualiopi` et `/catalogue` répondent 404 ou
+  // redirigent selon les deux interrupteurs de `config/flag`. Le recensement lit les MÊMES fonctions que ces
+  // pages, sinon il les croit « à indexer ». Aucune donnée du domaine. N'importe que ce module. Nommé seul.
+  "src/server/site-explorer/route-enumerator.ts",
   // Ventes du réseau vers le CRM (23/12/2026) — les factures d'essai ne doivent jamais partir : le filtre
   // `FACTURE_HORS_ESSAI` est la règle unique du domaine, la recopier ici la ferait diverger.
   // N'importe que ce module (`essai/perimetre`). Nommé seul.

@@ -722,6 +722,8 @@ const ALLOWED_PATTERNS: ReadonlyArray<RegExp> = [
  * « DETTE » : la dépendance est tenue, mais elle serait à déplacer.
  */
 const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
+  // Articles rédigés à la main (JSON relus) : le script réutilise les contrôles et la mise en index du pipeline.
+  "scripts/seed-articles-manuels.ts",
   // Console contenus (`/contenus`) : seconde interface du même pipeline, elle appelle ses actions, ses lectures et ses composants.
   "src/app/[locale]/(console-contenus)/[adminPrefix]/contenus/article/[cle]/page.tsx",
   "src/app/[locale]/(console-contenus)/[adminPrefix]/contenus/campagnes/page.tsx",
@@ -733,6 +735,7 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   "src/features/console-contenus/calendrier-io.ts",
   "src/features/console-contenus/campagnes/Cartes.tsx",
   "src/features/console-contenus/campagnes/Recap.tsx",
+  "src/features/console-contenus/campagnes/__tests__/lire-nouvelle.spec.ts",
   "src/features/console-contenus/campagnes/__tests__/nouvelle-pure.spec.ts",
   "src/features/console-contenus/campagnes/actions.ts",
   "src/features/console-contenus/campagnes/lire-nouvelle.ts",
@@ -876,6 +879,8 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   // Pilotage SEO : fonctions pures de rapprochement de textes (par l'adaptateur), table de réglages des retraits, test des apparences.
   "src/server/seo-pilotage/articles-ville/releve.ts",
   "src/server/seo-pilotage/corrections-auto/tache.ts",
+  // « Changements publiés » : rubrique d'un article (pour son adresse), par l'adaptateur ; lecture seule.
+  "src/server/seo-pilotage/ecran/articles-modifies.ts",
   // O8 (articles explorés) : doublon de sujet, suites de mots et rubrique d'un article, par l'adaptateur ; lecture seule.
   "src/server/seo-pilotage/explorees/__tests__/sujet-proche.spec.ts",
   "src/server/seo-pilotage/explorees/proposer.ts",

@@ -12,6 +12,7 @@ import {
   AdminEmptyState,
   AdminStatCard,
 } from "@/components/admin/ui";
+import { estNotee } from "@/components/admin/image-bank/note-image";
 
 interface ImageRow {
   id: string;
@@ -74,7 +75,7 @@ export function QualityV2({ base, images }: Props): React.ReactElement {
                     {tr?.title ?? img.slug}
                   </Link>
                   <p className="admin-meta-small">
-                    Score {img.seoScore ?? 0}/100
+                    {estNotee(img.seoScore) ? `Score ${img.seoScore}/100` : "Pas encore notée"}
                     {img.requiresHumanReview ? " · validation humaine requise" : null}
                     {img.requiresHumanTaxonomy ? " · taxonomie à revoir" : null}
                   </p>

@@ -115,16 +115,16 @@ export const PRESS_PITCH: { fr: PressPitchLocale; en: PressPitchLocale } = {
   fr: {
     eyebrow: "Pitch presse",
     short:
-      "Axion-IA.com (AXION IA SAS) est une entreprise française qui aide les dirigeants de TPE et de PME à mettre l'intelligence artificielle en place pas à pas, avec l'équipe qu'ils ont déjà. Ses collaborateurs chiffrent ce que chaque tâche coûte, essaient à petite échelle sur les dossiers de l'entreprise, puis installent ce que le dirigeant décide de garder, partout en France.",
+      "Axion-IA.com (AXION IA SAS) est une entreprise française qui aide les dirigeants de TPE et de PME à mettre l'intelligence artificielle en place pas à pas, avec l'équipe qu'ils ont déjà. Ses collaborateurs repèrent avec le dirigeant les tâches où l'IA est utile, la mettent en place sur les outils de l'entreprise, puis forment les équipes pour que l'usage dure, partout en France.",
     boilerplate:
-      "Axion-IA.com (AXION IA SAS) est une entreprise française d'intelligence artificielle appliquée à l'entreprise. Fondée et dirigée par Williams Jullin, elle accompagne avec ses collaborateurs les dirigeants de TPE et de PME : Journée IA, mise en place, automatisation, formation et coaching. Sa méthode tient en trois temps : Chiffrer, Essayer, Trancher. Les données sont hébergées dans l'Union européenne. Contact presse : presse@axion-ia.com.",
+      "Axion-IA.com (AXION IA SAS) est une entreprise française d'intelligence artificielle appliquée à l'entreprise. Fondée et dirigée par Williams Jullin, elle accompagne avec ses collaborateurs les dirigeants de TPE et de PME : Journée IA, mise en place, automatisation, formation et coaching. Sa méthode tient en trois temps : Repérer, Mettre en place, Faire durer. Les données sont hébergées dans l'Union européenne. Contact presse : presse@axion-ia.com.",
   },
   en: {
     eyebrow: "Press pitch",
     short:
-      "Axion-IA.com (AXION IA SAS) is a French company that helps leaders of small and medium-sized businesses put artificial intelligence in place step by step, with the team they already have. Its people cost out each task, try on a small scale with real files, then install what the business leader decides to keep, anywhere in France.",
+      "Axion-IA.com (AXION IA SAS) is a French company that helps leaders of small and medium-sized businesses put artificial intelligence in place step by step, with the team they already have. Its people work with the business leader to spot the tasks where AI is useful, set it up on the company's own tools, then train the teams so that its use lasts, anywhere in France.",
     boilerplate:
-      "Axion-IA.com (AXION IA SAS) is a French company working on artificial intelligence applied to business. Founded and led by Williams Jullin, it supports leaders of small and medium-sized businesses with its people: AI Day, implementation, automation, training and coaching. Its method has three steps: cost, try, decide. Data is hosted in the European Union. Press contact: presse@axion-ia.com.",
+      "Axion-IA.com (AXION IA SAS) is a French company working on artificial intelligence applied to business. Founded and led by Williams Jullin, it supports leaders of small and medium-sized businesses with its people: AI Day, implementation, automation, training and coaching. Its method has three steps: spot, set up, make it last. Data is hosted in the European Union. Press contact: presse@axion-ia.com.",
   },
 };
 
@@ -463,7 +463,7 @@ export const PRESS_KIT_MEDIA = {
     "Williams Jullin est le fondateur et dirigeant d'Axion-IA.com, entreprise française qui aide les dirigeants de TPE et de PME à mettre l'intelligence artificielle en place dans leur entreprise.",
     "Il dirige des entreprises depuis plus de trente ans. Il a dirigé plusieurs entités et de grandes équipes, en France et à l'international. Il connaît de l'intérieur les contraintes d'un dirigeant : la rentabilité à protéger, le temps qui manque, les équipes à embarquer sans les brusquer.",
     "Il se consacre entièrement à l'intelligence artificielle appliquée à l'entreprise : assistants, agents, automatisation, intégration de l'IA dans les outils existants.",
-    "Il a fondé Axion-IA.com pour donner aux TPE et PME ce qu'il aurait voulu avoir comme dirigeant : des collaborateurs qui disent où l'IA est utile, puis s'occupent de la mettre en place. La méthode tient en trois temps : Chiffrer, Essayer, Trancher.",
+    "Il a fondé Axion-IA.com pour donner aux TPE et PME ce qu'il aurait voulu avoir comme dirigeant : des collaborateurs qui disent où l'IA est utile, puis s'occupent de la mettre en place. La méthode tient en trois temps : Repérer, Mettre en place, Faire durer.",
   ],
   citations: WILLIAMS_CITATIONS.items.filter((c) => c !== CITATION_PRINCIPALE),
   presentations: [

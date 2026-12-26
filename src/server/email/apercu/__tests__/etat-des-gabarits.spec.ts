@@ -68,3 +68,17 @@ describe("gabarits de financement tiers (sommeil selon la certification)", () =>
     expect(avec.DORMANTS).not.toContain(nom);
   });
 });
+
+describe("e-mail écrit à la main (en sommeil tant que l'interrupteur est éteint)", () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  it.each([undefined, "false"])("EMAIL_MANUEL_ACTIF=%s : en sommeil", (valeur) => {
+    vi.stubEnv("EMAIL_MANUEL_ACTIF", valeur);
+    expect(etatGabarit("email-manuel", null)).toBe("en-sommeil");
+  });
+
+  it("allumé : actif", () => {
+    vi.stubEnv("EMAIL_MANUEL_ACTIF", "true");
+    expect(etatGabarit("email-manuel", null)).toBe("actif");
+  });
+});

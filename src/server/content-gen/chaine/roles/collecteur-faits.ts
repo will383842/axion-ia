@@ -20,20 +20,31 @@ import { z } from "zod";
 import {
   CONSIGNE_DONNEES,
   appelerRole,
+  couperTexte,
   encadrerDonnees,
   diagnosticDe,
   lireJson,
   lireJsonAvecUneCorrection,
+  type LectureJson,
   PlafondAtteintError,
   listeFermee,
   type AppelModele,
   type CompteurCout,
+  type ReponseModele,
 } from "./commun";
 import { schemaJsonDe } from "./schema-json";
-import { DOMAINES_TEXTE_REFERENCE } from "./domaines-reference";
-import { normaliserUrl } from "./sortie-structuree";
+import { DOMAINES_TEXTE_REFERENCE, hoteDeSource } from "./domaines-reference";
+import { cleUrl } from "./sortie-structuree";
 import type { ChiffreVerifie } from "../../kb/chiffres-verifies";
-import { nombresDe } from "./nombres";
+import {
+  anneeDePublicationDansPage,
+  dateCompleteDansPage,
+  estDateReelle,
+  extraitDansPage,
+} from "./comparaison-souple";
+import { anneesCitees, nombresSansEquivalent, valeurDansExtrait } from "./nombres-equivalents";
+import { resumerCollecte, type EcartFait, type EtatRelance } from "./resume-collecte";
+import { consignesRelance } from "./relance-collecte";
 import { MARQUE_DESACCORD } from "../desaccord";
 
 export { DOMAINES_TEXTE_REFERENCE };
@@ -42,6 +53,8 @@ export { DOMAINES_TEXTE_REFERENCE };
 export const PLAFOND_RECHERCHES_COLLECTE = 8;
 export const MAX_LECTURES_COLLECTE = 10;
 export const SOURCES_DISTINCTES_MIN = 3;
+/** Pages d'hôtes différents que la consigne demande d'ouvrir : une de plus que le minimum exigé. */
+export const PAGES_A_OUVRIR_MIN = SOURCES_DISTINCTES_MIN + 1;
 export const AGE_MAX_SOURCE_MOIS = 36;
 export const AGE_MAX_SOURCE_SENSIBLE_MOIS = 18;
 const EXTRAIT_MIN_CARACTERES = 15;
@@ -51,6 +64,8 @@ export { MARQUE_DESACCORD };
 
 export const RAISONS_ECART_FAIT = [
   "url_non_lue",
+  "page_non_ouverte",
+  "page_sans_texte",
   "extrait_introuvable",
   "extrait_trop_court",
   "date_absente",
@@ -118,26 +133,38 @@ export interface EntreeCollecte {
 export interface ResultatCollecte {
   readonly verdict: "dossier_complet" | "dossier_insuffisant";
   readonly faits: ReadonlyArray<FaitSource>;
-  readonly ecartes: ReadonlyArray<{ readonly enonce: string; readonly raison: RaisonEcartFait }>;
+  readonly ecartes: ReadonlyArray<EcartFait<RaisonEcartFait>>;
   /** Raison en français simple quand le dossier est insuffisant. */
   readonly raison: string | null;
   /** URL déclarées contradictoires sans paire (le fait déclarant reste marqué). */
   readonly desaccordsSansPaire?: ReadonlyArray<string>;
-  /** Réponse illisible : erreur de schéma + extrait borné de la réponse brute (colonne `preuve`). */
+  /** Bilan court de la collecte (une ligne), pour le journal. */
+  readonly bilan?: string;
+  /**
+   * Dossier insuffisant : bilan, exemples de faits écartés et, si la réponse est illisible, erreur de
+   * schéma + extrait borné de la réponse brute (colonne `preuve`).
+   */
   readonly diagnostic?: string;
+  /** Panne de l'API pendant la relance : motif de l'abandon (le bilan reste celui de la 1re passe). */
+  readonly panne?: string;
 }
 
 export const SYSTEM_COLLECTEUR = [
   "Tu es le collecteur de faits d'une équipe éditoriale pour le décideur du public visé (TPE, PME, association, collectivité…, sans priorité).",
   "Tu réponds aux questions factuelles avec des sources PRIMAIRES : statistiques publiques, textes officiels, études, documentation d'éditeurs. Cherche avec web_search, lis avec web_fetch.",
+  "À information égale, préfère une source officielle à un cabinet.",
+  "UNE ADRESSE N'EST RECEVABLE QUE SI web_fetch L'A OUVERTE AVEC SUCCÈS. Un résultat de web_search (titre, résumé, citation) n'est PAS une page lue : tout fait tiré d'une page que tu n'as pas ouverte est refusé.",
+  `Avant de répondre, ouvre avec web_fetch au moins ${PAGES_A_OUVRIR_MIN} pages d'hôtes différents, avec l'adresse copiée telle quelle depuis les résultats (jamais devinée ni raccourcie). Page inaccessible ? Ouvre une page d'un autre site à la place et ne cite pas celle qui a échoué.`,
+  "Tes seuls outils sont web_search et web_fetch. Termine toujours par l'objet JSON demandé.",
   "Pour chaque fait, donne : enonce (une phrase), valeur (le chiffre tel qu'écrit, sinon null), extrait (copie EXACTE, mot pour mot, d'une phrase de la page lue), url (la page lue), editeur, datePublication (AAAA-MM-JJ, date de la source), confiance (haute, moyenne ou basse), texteReference (true seulement pour un texte de loi ou une norme de référence).",
   `RÈGLES DE RECEVABILITÉ (le code refuse tout fait qui y déroge) : au moins ${SOURCES_DISTINCTES_MIN} sources d'hôtes (noms de domaine) DIFFÉRENTS dans l'ensemble des faits ; datePublication COMPLÈTE au format AAAA-MM-JJ (jamais l'année seule) ; source de moins de ${AGE_MAX_SOURCE_MOIS} mois (18 mois sur un sujet d'IA ou de réglementation), sauf texte de loi ou norme de référence ; l'année de publication doit figurer sur la page lue.`,
+  "Le chiffre de valeur et TOUS les chiffres de l'enonce doivent figurer dans l'extrait exact ; sinon, choisis la phrase de la page qui les porte ou retire le chiffre.",
   "Deux sources officielles se contredisent-elles sur un même point ? Garde les deux faits et mets dans contreditUrl l'URL de l'autre.",
   "Aucun fait sans extrait exact. En cas de doute, n'écris pas le fait. Jamais de résultat chiffré attribué à Axion-IA.com.",
   `Valeurs admises de confiance (copie-les exactement) : ${CONFIANCES_FAIT.join(", ")}.`,
   CONSIGNE_DONNEES,
   `Longueurs : enonce 1000 caractères au plus, valeur 100, url 1000, editeur 200 ; ${MAX_FAITS} faits au plus.`,
-  'Réponds uniquement par un objet JSON : {"faits":[...]}. Exemple : {"faits":[{"enonce":"Le délai maximal de paiement est de 60 jours.","valeur":"60 jours","extrait":"Le délai convenu entre les parties ne peut dépasser soixante jours.","url":"https://exemple.gouv.fr/page","editeur":"Administration","datePublication":"2026-03-01","confiance":"haute","texteReference":false}]}.',
+  'Réponds uniquement par un objet JSON : {"faits":[...]}. Exemple : {"faits":[{"enonce":"Le délai maximal de paiement est de 60 jours.","valeur":"60 jours","extrait":"Le délai maximal de paiement est de 60 jours.","url":"https://exemple.gouv.fr/page","editeur":"Administration","datePublication":"2026-03-01","confiance":"haute","texteReference":false}]}.',
 ].join("\n");
 
 function construireUser(e: EntreeCollecte): string {
@@ -179,6 +206,9 @@ function hoteDe(url: string): string {
   }
 }
 
+/** Site qui compte comme une source distincte. */
+const sourceDe = (url: string): string => hoteDeSource(hoteDe(url));
+
 export async function collecterFaits(
   entree: EntreeCollecte,
   appelBrut: AppelModele,
@@ -200,65 +230,104 @@ export async function collecterFaits(
     schemaJson: schemaJsonDe(sortieSchema),
   });
 
-  const lu = await lireJsonAvecUneCorrection(
-    appel,
-    compteur,
-    "collecteur",
-    reponse,
-    sortieSchema,
-    MAX_TOKENS_COLLECTEUR,
-  );
-  if (!lu.ok) {
+  // Rien à corriger dans une réponse sans JSON (arrêt `tool_use`, texte vide, prose) : l'unique relance
+  // repart AVEC les outils web, au lieu d'une correction de JSON sans matière ou d'un abandon immédiat.
+  const lecture = lireJson(reponse.texte, sortieSchema);
+  const sansReponse = !lecture.ok && (reponse.arret === "tool_use" || !reponse.texte.includes("{"));
+  const lu: LectureJson<z.infer<typeof sortieSchema>> = sansReponse
+    ? avecArret(lecture, reponse)
+    : await lireJsonAvecUneCorrection(
+        appel,
+        compteur,
+        "collecteur",
+        reponse,
+        sortieSchema,
+        MAX_TOKENS_COLLECTEUR,
+      );
+  const abandonIllisible = (
+    echec: LectureJson<unknown> & { ok: false },
+    lues: ReadonlyArray<ReponseModele>,
+    relance: EtatRelance,
+  ): ResultatCollecte => {
+    const resume = resumerCollecte({ retenus: 0, ecartes: [], reponses: lues, relance });
+    const brut = diagnosticDe(echec).diagnostic;
     return {
       verdict: "dossier_insuffisant",
       faits: [],
       ecartes: [],
-      raison: `Réponse du collecteur illisible (${lu.raison})`,
-      ...diagnosticDe(lu),
+      raison: `Réponse du collecteur illisible (${echec.raison})`,
+      bilan: resume.bilan,
+      diagnostic: [resume.bilan, brut].filter(Boolean).join("\n"),
     };
+  };
+  if (!lu.ok && !sansReponse) {
+    // Un second appel a eu lieu : la correction du JSON a été payée et reste illisible.
+    return abandonIllisible(lu, [reponse], appelsFaits > 1 ? "illisible" : "sans_objet");
   }
 
-  const pagesLues = new Map<string, string>();
-  const noterPages = (r: { sources?: ReadonlyArray<{ url: string; texte?: string }> }) => {
-    for (const src of r.sources ?? [])
-      pagesLues.set(src.url, src.texte ?? pagesLues.get(src.url) ?? "");
+  // Pages renvoyées par l'outil, retrouvées par leur adresse ou par l'adresse demandée (redirection).
+  const pagesLues = new Map<string, PageLue>();
+  const noterPages = (r: ReponseModele) => {
+    for (const src of r.sources ?? []) {
+      const page: PageLue = { url: src.url, texte: src.texte };
+      for (const adresse of [src.url, ...(src.adressesDemandees ?? [])]) {
+        const cle = cleUrl(adresse);
+        // Un résultat de recherche n'efface jamais une page ouverte, ni une page vide une page lue.
+        const deja = pagesLues.get(cle);
+        if (page.texte || deja === undefined || deja.texte === undefined) pagesLues.set(cle, page);
+      }
+    }
   };
   noterPages(reponse);
+  const reponses: ReponseModele[] = [reponse];
   const faits: FaitSource[] = [];
-  const ecartes: Array<{ enonce: string; raison: RaisonEcartFait }> = [];
-  const examines = new Set<string>();
+  const ecartes: Array<EcartFait<RaisonEcartFait>> = [];
+  /** Faits déjà examinés : leur écart, ou `null` s'ils ont été retenus. */
+  const examines = new Map<string, EcartFait<RaisonEcartFait> | null>();
   const contradictions: Array<{ fait: FaitSource; url: string }> = [];
   const retenir = (brutes: ReadonlyArray<z.infer<typeof faitBrutSchema>>) => {
     for (const brut of brutes) {
-      // Un fait déjà examiné (relance qui répète la 1re passe) n'est pas compté deux fois.
+      // Un fait répété à la relance n'est pas compté deux fois. Déjà refusé, il repasse par TOUS les
+      // contrôles : sa page a pu être ouverte entre-temps, et son ancien écart est alors remplacé.
       const cle = JSON.stringify(brut);
-      if (examines.has(cle)) continue;
-      examines.add(cle);
-      const raison = motifDEcart(brut, pagesLues, entree.maintenant);
-      if (raison) {
-        ecartes.push({ enonce: brut.enonce, raison });
+      const ancien = examines.get(cle);
+      if (ancien === null) continue;
+      if (ancien !== undefined) ecartes.splice(ecartes.indexOf(ancien), 1);
+      const page = pagesLues.get(cleUrl(brut.url));
+      const raison = motifDEcart(brut, page, entree.maintenant);
+      if (raison || !page) {
+        const ecart: EcartFait<RaisonEcartFait> = {
+          enonce: brut.enonce,
+          raison: raison ?? "url_non_lue",
+          url: brut.url,
+          ...(brut.datePublication ? { date: brut.datePublication } : {}),
+        };
+        ecartes.push(ecart);
+        examines.set(cle, ecart);
         continue;
       }
       const retenu: FaitSource = {
         enonce: brut.enonce,
         valeur: brut.valeur ?? null,
         extrait: brut.extrait,
-        url: brut.url,
+        // L'adresse RÉELLEMENT lue : deux adresses redirigées vers un même hôte ne font qu'une source.
+        url: page.url,
         editeur: brut.editeur ?? null,
         datePublication: brut.datePublication as string,
         confiance: brut.confiance as "haute" | "moyenne",
-        texteReference: brut.texteReference === true,
+        texteReference: estReferenceAdmise(brut, page),
       };
       faits.push(retenu);
+      examines.set(cle, null);
       if (brut.contreditUrl) contradictions.push({ fait: retenu, url: brut.contreditUrl });
     }
   };
-  retenir(lu.valeur.faits);
+  if (lu.ok) retenir(lu.valeur.faits);
   // Faits retirés par le code d'E/S (url non renvoyée par la lecture) : écartés avec un motif, pas en silence.
-  const noterRetires = (r: { retiresUrlNonLue?: ReadonlyArray<{ enonce: string }> }) => {
+  const noterRetires = (r: ReponseModele) => {
     for (const x of r.retiresUrlNonLue ?? []) {
       if (!ecartes.some((e) => e.enonce === x.enonce)) {
-        ecartes.push({ enonce: x.enonce, raison: "url_non_lue" });
+        ecartes.push({ ...x, raison: "url_non_lue" });
       }
     }
   };
@@ -267,7 +336,15 @@ export async function collecterFaits(
   let raisonDossier = verifierDossier(faits, entree);
   // UNE relance bornée si les règles ne sont pas tenues : on rappelle ce qui manque et les faits déjà
   // retenus ; les nouveaux faits passent par exactement les mêmes contrôles du code.
+  let etatRelance: EtatRelance = raisonDossier === null ? "sans_objet" : "deja_corrigee";
+  /** Écarts que la relance a remplacés par un fait retenu : hors du bilan, toujours dans `ecartes`. */
+  const remplaces = new Set<EcartFait<RaisonEcartFait>>();
+  /** Panne de l'API pendant la relance : nommée au motif, le bilan de la 1re passe est gardé. */
+  let panne: string | null = null;
   if (raisonDossier !== null && appelsFaits < 2) {
+    const avant = appelsFaits;
+    const ecartsAvant = new Set(ecartes);
+    const retenusAvant = faits.length;
     try {
       const relance = await appelerRole(appel, compteur, "collecteur", {
         system: SYSTEM_COLLECTEUR,
@@ -278,7 +355,15 @@ export async function collecterFaits(
             faits.map((f) => `- ${f.enonce} [${f.url}, ${f.datePublication}]`).join("\n") ||
               "(aucun)",
           ),
-          `Le dossier ne tient pas les règles : ${raisonDossier} Trouve d'autres faits, d'autres hôtes, avec une date AAAA-MM-JJ complète. Ne répète pas les faits déjà retenus.`,
+          ...consignesRelance({
+            pages: [...new Set(pagesLues.values())],
+            ecartes,
+            ratees: reponse.lecturesRatees ?? [],
+            hotesRetenus: new Set(faits.map((f) => sourceDe(f.url))),
+            hotesExiges: SOURCES_DISTINCTES_MIN,
+            hoteDe: sourceDe,
+          }),
+          `${sansReponse ? "Ta première passe s'est arrêtée sans rendre l'objet JSON." : `Le dossier ne tient pas les règles : ${raisonDossier}`} Trouve d'autres faits, d'autres hôtes, avec une date AAAA-MM-JJ complète. Ne répète pas les faits déjà retenus.`,
           "Une source contredit un fait déjà retenu ? Ajoute le nouveau fait et mets dans contreditUrl l'une de ces adresses, copiée en entier.",
         ].join("\n\n"),
         maxTokens: MAX_TOKENS_COLLECTEUR,
@@ -287,25 +372,83 @@ export async function collecterFaits(
         maxLectures: MAX_LECTURES_COLLECTE,
         schemaJson: schemaJsonDe(sortieSchema),
       });
+      reponses.push(relance);
       noterPages(relance);
       noterRetires(relance);
       // C44 : la relance n'a pas de seconde correction de JSON (une relance au plus).
       const lue = lireJson(relance.texte, sortieSchema);
       if (lue.ok) retenir(lue.valeur.faits);
+      // Fait retiré en `url_non_lue` puis redonné et retenu : compté une seule fois au bilan du journal.
+      const redonnes = new Set(faits.slice(retenusAvant).map((f) => f.enonce));
+      for (const x of ecartsAvant) {
+        if (x.raison === "url_non_lue" && redonnes.has(x.enonce)) remplaces.add(x);
+      }
+      etatRelance = lue.ok ? "lue" : "illisible";
     } catch (e) {
       // Plafond de coût atteint : on garde le dossier de la 1re passe. Tout le reste remonte.
-      if (!(e instanceof PlafondAtteintError)) throw e;
+      if (e instanceof PlafondAtteintError) {
+        etatRelance = appelsFaits > avant ? "payee_puis_plafond" : "plafond_avant_appel";
+      } else {
+        const cause = causePanne(e);
+        if (cause === null) throw e;
+        panne = `Panne de l'API pendant la relance de collecte (${cause})`;
+        etatRelance = "panne";
+      }
     }
     raisonDossier = verifierDossier(faits, entree);
   }
-  const desaccords = marquerDesaccords(faits, contradictions);
+  // Aucune des passes n'a rendu de JSON : même verdict qu'avant, avec l'extrait brut de la première.
+  if (!lu.ok && etatRelance !== "lue" && panne === null) {
+    return abandonIllisible(lu, reponses, etatRelance);
+  }
+  const desaccords = marquerDesaccords(faits, contradictions, (url) =>
+    cleUrl(pagesLues.get(cleUrl(url))?.url ?? url),
+  );
+  const resume = resumerCollecte({
+    retenus: faits.length,
+    ecartes: ecartes.filter((e) => !remplaces.has(e)),
+    reponses,
+    relance: etatRelance,
+  });
+  // Coût connu de la collecte : la relance en panne n'en a rendu aucun (le registre fait foi).
+  const depense =
+    panne === null
+      ? ""
+      : ` ; coût dépensé par la collecte ${(compteur.parRole.collecteur ?? 0).toFixed(2)} $ (hors appel en panne)`;
   return {
     verdict: raisonDossier ? "dossier_insuffisant" : "dossier_complet",
     faits: desaccords.faits,
     desaccordsSansPaire: desaccords.sansPaire,
     ecartes,
     raison: raisonDossier,
+    bilan: `${resume.bilan}${depense}`,
+    ...(raisonDossier ? { diagnostic: `${resume.detail}${depense}` } : {}),
+    ...(panne !== null ? { panne } : {}),
   };
+}
+
+/**
+ * L'erreur est-elle une panne de l'API (serveur, débit, délai, réseau) ? Rend sa cause courte, sinon
+ * `null` : annulation, coupure de la chaîne, requête refusée (4xx) ou défaut du code remontent.
+ */
+function causePanne(e: unknown): string | null {
+  if (!(e instanceof Error)) return null;
+  if (e.name === "FactCheckClaudeError") {
+    const { code, status } = e as Error & { code?: unknown; status?: unknown };
+    if (code !== "appel") return null;
+    if (typeof status !== "number") return "réponse illisible ou coupure";
+    return status >= 500 || status === 408 || status === 409 || status === 429
+      ? `HTTP ${status}`
+      : null;
+  }
+  if (e.name === "TimeoutError" || e.name === "AbortError") return "délai dépassé";
+  return e instanceof TypeError && /fetch failed|terminated/i.test(e.message) ? "réseau" : null;
+}
+
+/** Lecture ratée complétée du `stop_reason`, comme le fait `lireJsonAvecUneCorrection`. */
+function avecArret<T>(lecture: LectureJson<T>, reponse: ReponseModele): LectureJson<T> {
+  if (lecture.ok || !lecture.diagnostic || reponse.arret === undefined) return lecture;
+  return { ...lecture, diagnostic: { ...lecture.diagnostic, arret: reponse.arret } };
 }
 
 /**
@@ -316,13 +459,14 @@ export async function collecterFaits(
 function marquerDesaccords(
   faits: ReadonlyArray<FaitSource>,
   contradictions: ReadonlyArray<{ fait: FaitSource; url: string }>,
+  cleDe: (url: string) => string,
 ): { faits: FaitSource[]; sansPaire: string[] } {
   const marques = new Set<FaitSource>();
   const sansPaire: string[] = [];
   for (const { fait, url } of contradictions) {
-    const cible = normaliserUrl(url);
+    const cible = cleDe(url);
     const autre = faits.find(
-      (f) => normaliserUrl(f.url) === cible && hoteDe(f.url) !== hoteDe(fait.url),
+      (f) => cleDe(f.url) === cible && sourceDe(f.url) !== sourceDe(fait.url),
     );
     marques.add(fait);
     if (autre) marques.add(autre);
@@ -330,68 +474,100 @@ function marquerDesaccords(
   }
   return {
     faits: faits.map((f) =>
-      marques.has(f) ? { ...f, enonce: `${MARQUE_DESACCORD}${f.enonce}`.slice(0, ENONCE_MAX) } : f,
+      marques.has(f)
+        ? { ...f, enonce: couperTexte(`${MARQUE_DESACCORD}${f.enonce}`, ENONCE_MAX) }
+        : f,
     ),
     sansPaire,
   };
 }
 
+interface PageLue {
+  /** Adresse rendue par l'outil (l'adresse finale après redirection). */
+  readonly url: string;
+  /** Absent : adresse trouvée par la recherche, jamais ouverte. Vide : page ouverte sans texte. */
+  readonly texte: string | undefined;
+}
+
+type FaitBrut = z.infer<typeof faitBrutSchema>;
+
+/** Texte de référence : coché par le modèle ET servi par un domaine de la liste (adresse réellement lue). */
+function estReferenceAdmise(f: FaitBrut, page: PageLue): boolean {
+  const hote = hoteDe(page.url);
+  return (
+    f.texteReference === true &&
+    DOMAINES_TEXTE_REFERENCE.some((d) => hote === d || hote.endsWith(`.${d}`))
+  );
+}
+
+/**
+ * Premier contrôle qui refuse le fait, sinon `null`. Les comparaisons tolèrent une écriture différente
+ * du MÊME contenu (adresse, mise en forme, date, nombre), jamais un contenu différent.
+ */
 function motifDEcart(
-  f: z.infer<typeof faitBrutSchema>,
-  pagesLues: ReadonlyMap<string, string>,
+  f: FaitBrut,
+  page: PageLue | undefined,
   maintenant: Date,
 ): RaisonEcartFait | null {
-  if (!pagesLues.has(f.url)) return "url_non_lue";
+  if (!page) return "url_non_lue";
   if (f.extrait.length < EXTRAIT_MIN_CARACTERES) return "extrait_trop_court";
-  const page = normaliser(pagesLues.get(f.url) ?? "");
-  const extrait = normaliser(f.extrait);
-  if (!page.includes(extrait)) return "extrait_introuvable";
+  if (page.texte === undefined) return "page_non_ouverte";
+  if (page.texte.trim() === "") return "page_sans_texte";
+  if (!extraitDansPage(f.extrait, page.texte, EXTRAIT_MIN_CARACTERES, normaliser)) {
+    return "extrait_introuvable";
+  }
   if (f.confiance === "basse") return "confiance_basse";
   if (!f.datePublication) return "date_absente";
   const date = new Date(f.datePublication);
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(f.datePublication) || Number.isNaN(date.getTime())) {
+  if (!estDateReelle(f.datePublication)) {
     return "date_invalide";
   }
   if (date.getTime() > maintenant.getTime()) return "date_future";
+  if (!estReferenceAdmise(f, page)) {
+    // Hors liste, la case « texte de référence » n'exempte de rien : la source suit la règle ordinaire.
+    const raison = motifDEcartDate(f.datePublication, f.extrait, page.texte, maintenant);
+    if (raison) return f.texteReference === true ? "reference_non_admise" : raison;
+  }
   if (
-    f.texteReference === true &&
-    !DOMAINES_TEXTE_REFERENCE.some((d) => hoteDe(f.url) === d || hoteDe(f.url).endsWith(`.${d}`))
+    f.valeur &&
+    !normaliser(f.extrait).includes(normaliser(f.valeur)) &&
+    !valeurDansExtrait(f.valeur, f.extrait, f.enonce, page.texte)
   ) {
-    return "reference_non_admise";
+    return "valeur_absente_de_l_extrait";
   }
-  if (f.texteReference !== true && ageEnMois(date, maintenant) > AGE_MAX_SOURCE_MOIS) {
-    return "source_trop_ancienne";
-  }
-  // La page lue doit porter l'année de publication annoncée (date contrôlée, pas seulement formée).
-  if (f.texteReference !== true) {
-    const an = f.datePublication.slice(0, 4);
-    const pres = new RegExp(
-      `(?:publi\\w*|mis[e]? à jour|actualis\\w*|date|le \\d{1,2}(?:er)?|janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre)[^.\\n]{0,25}${an}`,
-    );
-    if (!pres.test(page)) return "annee_absente_de_la_page";
-    // L'extrait lui-même ne doit pas porter d'année plus vieille que la limite d'âge.
-    const limite = maintenant.getUTCFullYear() - Math.floor(AGE_MAX_SOURCE_MOIS / 12);
-    if (nombresDe(f.extrait).some((n) => n.annee && n.valeur < limite))
-      return "source_trop_ancienne";
-  }
-  if (f.valeur && !extrait.includes(normaliser(f.valeur))) return "valeur_absente_de_l_extrait";
   // Un chiffre de l'énoncé doit figurer dans l'extrait exact (l'énoncé est écrit par le modèle).
-  const dansExtrait = new Set(nombresDe(f.extrait).map((n) => n.cle));
-  const anPub = Number(f.datePublication.slice(0, 4));
-  if (
-    nombresDe(f.enonce).some(
-      (n) =>
-        (n.notable && !n.annee && !dansExtrait.has(n.cle)) ||
-        (n.annee && n.valeur !== anPub && !dansExtrait.has(n.cle)),
-    )
-  ) {
+  const anneeAdmise = new Set([date.getUTCFullYear()]);
+  if (nombresSansEquivalent(f.enonce, [f.extrait], anneeAdmise, [page.texte]).length > 0) {
     return "enonce_hors_extrait";
   }
   return null;
 }
 
+/** Règle d'âge d'une source ordinaire : moins de 36 mois, date portée par la page, extrait non périmé. */
+function motifDEcartDate(
+  datePublication: string,
+  extrait: string,
+  page: string,
+  maintenant: Date,
+): RaisonEcartFait | null {
+  if (ageEnMois(new Date(datePublication), maintenant) > AGE_MAX_SOURCE_MOIS) {
+    return "source_trop_ancienne";
+  }
+  // La page lue doit porter l'année de publication annoncée (date contrôlée, pas seulement formée),
+  // ou la date complète sous une autre écriture (« 12/09/2025 », « 12 sept. 2025 »).
+  if (
+    !anneeDePublicationDansPage(datePublication.slice(0, 4), normaliser(page)) &&
+    !dateCompleteDansPage(datePublication, page)
+  ) {
+    return "annee_absente_de_la_page";
+  }
+  // L'extrait lui-même ne doit pas porter d'année plus vieille que la limite d'âge.
+  const limite = maintenant.getUTCFullYear() - Math.floor(AGE_MAX_SOURCE_MOIS / 12);
+  return anneesCitees(extrait).some((a) => a < limite) ? "source_trop_ancienne" : null;
+}
+
 function verifierDossier(faits: ReadonlyArray<FaitSource>, e: EntreeCollecte): string | null {
-  const hotes = new Set(faits.map((f) => hoteDe(f.url)));
+  const hotes = new Set(faits.map((f) => sourceDe(f.url)));
   if (hotes.size < SOURCES_DISTINCTES_MIN) {
     return `Pas assez de faits sourcés pour ce sujet : ${hotes.size} source(s) distincte(s), ${SOURCES_DISTINCTES_MIN} sources distinctes exigées.`;
   }

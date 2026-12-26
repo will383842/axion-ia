@@ -2,8 +2,8 @@
   "id": "AO-34",
   "requete_principale": "grille d'entretien d'embauche",
   "titre_question": "Comment créer une grille d'entretien d'embauche avec l'IA ?",
-  "meta_description": "Préparer une grille d'entretien d'embauche avec l'IA : questions liées au poste et compte rendu à la même trame. Exemple fictif et limites.",
-  "reponse_directe": "L'IA peut préparer une grille d'entretien d'embauche à partir du poste, puis mettre vos notes au propre dans la même trame. Axion-IA.com met en place cette méthode avec les TPE et les PME ; vous relisez les questions et tirez les conclusions.",
+  "meta_description": "Une grille d'entretien d'embauche préparée avec l'IA : mêmes points pour chacun, notes vagues à creuser et sujets non abordés visibles.",
+  "reponse_directe": "Pour créer une grille d'entretien d'embauche, l'IA propose une question par point attendu du poste, puis elle range vos notes en face. Axion-IA.com apprend aux recruteurs des TPE et des PME à relire la trame et à tirer eux-mêmes leurs conclusions.",
   "definition": "Une grille d'entretien d'embauche est la liste des points à aborder et des questions prévues pour un poste, reprise à chaque rencontre afin de comparer les réponses.",
   "intertitres": {
     "gain": "Comparer des réponses plutôt que des impressions",
@@ -83,7 +83,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "former-equipes-ia-ou-faire-automatiser"
   },
   "image": {
     "alt": "Compte rendu fictif sur trois points d'un poste de vendeur ; la caisse, à creuser, est mise en couleur.",
@@ -97,7 +97,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Une grille et un compte rendu pour chaque entretien",
     "resume_court": "Chaque personne reçue pour un poste est interrogée sur les mêmes points, et le compte rendu suit la même trame.",

@@ -1,9 +1,9 @@
 {
   "id": "SP-46",
   "requete_principale": "remplacer une absence au ménage",
-  "titre_question": "L'IA peut-elle aider à remplacer une absence au ménage ?",
-  "meta_description": "Comment remplacer une absence au ménage à domicile avec l'IA : créneau à reprendre, personnes disponibles et client prévenu. Exemple fictif.",
-  "reponse_directe": "L'IA aide à remplacer une absence au ménage à domicile en listant les personnes qui ont indiqué être disponibles sur le créneau à reprendre. Axion-IA.com met en place cette liste avec les TPE et les PME ; la coordinatrice choisit qui solliciter.",
+  "titre_question": "Comment remplacer une absence au ménage avec l'IA ?",
+  "meta_description": "Remplacer une absence au ménage à domicile avec l'IA : créneau à reprendre, personnes disponibles et client prévenu après accord. Exemple matinal fictif.",
+  "reponse_directe": "Pour remplacer une absence au ménage à domicile, l'IA liste les personnes qui peuvent reprendre le créneau d'après les disponibilités qu'elles ont indiquées. La coordinatrice choisit qui solliciter, avec une liste qu'Axion-IA.com prépare pour les services à domicile, TPE ou PME.",
   "definition": "Remplacer une absence au ménage à domicile consiste à trouver, pour un créneau prévu chez un client, une personne disponible qui accepte de le reprendre.",
   "intertitres": {
     "gain": "Voir qui peut reprendre le créneau",
@@ -73,7 +73,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "recruter-ou-se-faire-accompagner-ia-pme"
   },
   "image": {
     "alt": "Créneau fictif de 9 h à 11 h à reprendre, mis en couleur ; Inès et Sarah sont disponibles.",
@@ -87,7 +87,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les absences au ménage à domicile reprises par une personne disponible",
     "resume_court": "Quand une absence est signalée, les personnes disponibles sur le créneau sont listées pour la coordinatrice.",

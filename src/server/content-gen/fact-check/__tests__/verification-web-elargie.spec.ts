@@ -581,6 +581,55 @@ describe("paiement unique (AUD-L5b-6)", () => {
     expect(reporterNote({ verificationWeb: impossible }, neuve)).toBe(neuve);
   });
 
+  it("renvoi de l'équipe : la note sans verdict suit aussi le texte, avec sa raison", () => {
+    const neuve = sortie();
+    const impossible = {
+      statut: "impossible" as const,
+      raison: "Plafond du jour",
+      verdicts: [],
+      sources: [],
+    };
+    expect(reporterNote({ verificationWeb: impossible }, neuve, { sansVerdict: true })).toEqual({
+      ...neuve,
+      verificationWeb: { ...impossible, texteReecrit: true },
+    });
+  });
+
+  it("texte plus long, lot 0 déjà payé, lot 1 vérifié : les anciens verdicts sont gardés à part", async () => {
+    const d = deps();
+    d.reserver.mockRejectedValueOnce(dejaPayee());
+    const out = await verifierSortie(sortie(20), CTX, {
+      ...d,
+      ancienne: { verificationWeb: note },
+    });
+    expect(d.appeler).toHaveBeenCalledTimes(1);
+    expect(out.verificationWeb?.statut).toBe("partielle");
+    expect(out.verificationWeb?.verdictsAnterieurs).toEqual(note.verdicts);
+    expect(out.verificationWeb?.raison).toContain("anciens verdicts gardés");
+    expect(out.verificationWeb?.raison).not.toContain("résultat perdu");
+    // Les verdicts neufs seuls comptent dans la note.
+    expect(out.verificationWeb?.verdicts.map((v) => v.affirmation)).not.toContain("a");
+  });
+
+  it("sans ancienne note : ni verdicts antérieurs, ni promesse", async () => {
+    const d = deps();
+    d.reserver.mockRejectedValueOnce(dejaPayee());
+    const out = await verifierSortie(sortie(20), CTX, d);
+    expect(out.verificationWeb).not.toHaveProperty("verdictsAnterieurs");
+    expect(out.verificationWeb?.raison).toContain("résultat perdu");
+  });
+
+  it("lot 0 déjà payé puis panne au lot 1 : les deux raisons sont dites", async () => {
+    const d = deps();
+    d.reserver.mockRejectedValueOnce(dejaPayee());
+    d.appeler.mockRejectedValue(new Error("réseau coupé"));
+    const warn = espionnerWarn();
+    const out = await verifierSortie(sortie(20), CTX, d);
+    expect(out.verificationWeb?.raison).toContain("déjà payée");
+    expect(out.verificationWeb?.raison).toContain("réseau coupé");
+    expect(abandons(warn)).toHaveLength(1);
+  });
+
   it("cumulRedaction : éteint = cumul total", () => {
     expect(cumulRedaction("guide_pilier", "total", "hors", {})).toBe("total");
     expect(cumulRedaction("guide_pilier", "total", "hors", ALLUME)).toBe("hors");

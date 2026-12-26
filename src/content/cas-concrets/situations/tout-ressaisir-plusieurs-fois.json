@@ -1,11 +1,11 @@
 {
   "slug": "tout-ressaisir-plusieurs-fois",
   "requete_principale": "éviter la double saisie",
-  "titre_question": "Éviter la double saisie : que faire ?",
-  "meta_description": "Comment éviter la double saisie : suivez une commande de bout en bout, choisissez la bonne source puis reliez vos outils en gardant une relecture.",
-  "reponse_directe": "Pour éviter la double saisie, suivez d'abord une commande réelle jusqu'à la facture et notez chaque recopie. Choisissez ensuite l'endroit où l'information sera saisie une seule fois. Axion-IA.com aide les TPE et les PME à relier leurs outils avec l'IA, sous votre contrôle.",
+  "titre_question": "Comment éviter la double saisie entre deux logiciels ?",
+  "meta_description": "Éviter la double saisie dans deux logiciels : suivez une commande, choisissez où saisir chaque donnée, puis reliez vos outils avec une relecture.",
+  "reponse_directe": "Pour éviter la double saisie, la même donnée tapée dans deux logiciels, suivez une commande réelle jusqu'à la facture et notez chaque recopie. Choisissez ensuite le logiciel où l'information sera saisie une seule fois, puis reliez les autres avec une relecture.",
   "definition": "Une double saisie est le fait de retaper à la main une information déjà écrite ailleurs, avec le risque qu'un chiffre change en route.",
-  "intro": "Un client commande. Quelqu'un note la demande, la recopie dans un tableau, puis la retape au moment de facturer. Au passage, une quantité ou une adresse change.\n\nLe problème ne vient pas d'un manque d'attention. Il vient du chemin que suit l'information, d'un outil à l'autre.\n\nTant que ce chemin n'est pas écrit, personne ne sait où couper. La première étape consiste à le regarder en entier.",
+  "intro": "Un client commande. Quelqu'un note la demande, la recopie dans un tableau, puis la retape au moment de facturer. Au passage, une quantité ou une adresse change.\n\nLe problème ne vient pas d'un manque d'attention. Il vient du chemin que suit l'information, d'un outil à l'autre.\n\nTant que ce chemin n'est pas écrit, personne ne sait où couper. La première étape consiste à le regarder en entier.\n\nRelier ces outils avec l'IA, sous votre contrôle, est un travail qu'Axion-IA.com réalise pour les TPE et les PME.",
   "signaux": [
     "Vous retrouvez la même commande dans un carnet, un tableau et le logiciel de facturation.",
     "Vous ne savez pas quel fichier contient la bonne adresse d'un client.",
@@ -15,7 +15,7 @@
   ],
   "parties": [
     {
-      "intertitre": "Désigner une seule source pour chaque information",
+      "intertitre": "Dans quel logiciel saisir chaque donnée ?",
       "texte": "Avant de relier quoi que ce soit, décidez où vit chaque information : le client, le prix, la quantité, le document envoyé. Une seule personne en répond.\n\nArchivez les anciennes copies. Sinon, chacun continue d'ouvrir son fichier habituel, et les écarts reviennent malgré vos efforts.",
       "cas": [
         {
@@ -90,6 +90,16 @@
           "id": "SP-38",
           "slug": "apports-des-adherents-peses-et-payes",
           "phrase": "En coopérative, chaque apport saisi à la pesée alimente le décompte de l'adhérent, que le responsable contrôle ensuite."
+        },
+        {
+          "id": "ME-29",
+          "slug": "registre-des-champs-dicte-et-justificatifs-prets",
+          "phrase": "L'exploitant dicte au champ la date, la parcelle et le produit, puis relit son carnet sans avoir à le recopier le soir."
+        },
+        {
+          "id": "OC-39",
+          "slug": "suivis-remplis-en-dictant-mains-occupees",
+          "phrase": "En cuisine ou en réserve, vous dictez la réception juste après le geste, relisez les lignes proposées et seul ce texte est enregistré."
         }
       ]
     },
@@ -141,8 +151,8 @@
   "chiffres_publics": [],
   "questions": [
     {
-      "question": "Faut-il changer ses logiciels pour ne plus ressaisir ?",
-      "reponse": "Changer tous vos logiciels n'est généralement pas le point de départ pour ne plus ressaisir. Regardez d'abord si vos outils actuels savent échanger des données ou exporter un fichier. Listez ensuite ceux qui restent isolés. Vous déciderez alors, pour chacun, entre une liaison, une étape manuelle claire ou un remplacement."
+      "question": "Peut-on garder ses outils actuels et ne plus ressaisir ?",
+      "reponse": "Vos outils actuels savent peut-être déjà échanger des données ou exporter un fichier : vérifiez-le en premier. Listez ensuite ceux qui restent isolés. Vous déciderez alors, pour chacun, entre une liaison, une étape manuelle claire ou un remplacement. Rien ne presse de tout changer."
     },
     {
       "question": "Que se passe-t-il si une erreur est saisie au début ?",
@@ -153,7 +163,7 @@
       "reponse": "L'écriture à la main peut être lue en partie, avec plus d'erreurs qu'un texte tapé. Faites signaler chaque valeur douteuse et vérifiez-la sur l'original, voire auprès du client. Si un client écrit toujours à la main, proposez-lui un bon simple avec des cases."
     },
     {
-      "question": "Comment faire accepter la saisie unique à votre assistante ?",
+      "question": "Comment faire accepter la saisie unique à mon assistante ?",
       "reponse": "Pour faire accepter la saisie unique, associez votre assistante dès le départ, car elle connaît les pièges de chaque client. Demandez-lui d'apporter des commandes difficiles pour les essais. Expliquez ce qu'elle gardera : la validation, les écarts et le contact avec les clients. Dites clairement ce qui change dans ses journées."
     },
     {

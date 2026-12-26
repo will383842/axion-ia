@@ -55,6 +55,8 @@ const TOLERANCE_RELEVE_JOURS = 10;
 export interface CauseProbable {
   readonly texte: string;
   readonly onglet: string;
+  /** Section précise, quand la cause est connue ; absente : la section de l'objectif. */
+  readonly ancre?: string;
 }
 
 export interface LigneObjectif {
@@ -406,6 +408,7 @@ export function causeProbable(
       return {
         texte: `Cause probable : le motif d'exclusion « ${a.motif} » a grossi de ${jolie(a.avant)} à ${jolie(a.apres)} pages.`,
         onglet: "google",
+        ancre: "idx-motifs",
       };
     }
   }

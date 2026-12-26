@@ -28,7 +28,7 @@ const PAYLOAD = {
 describe("formateur-mission-proposee", () => {
   it("sans variante : le texte d'avant, aucun montant", async () => {
     const r = await renderEmailTemplate("formateur-mission-proposee", "fr", PAYLOAD);
-    expect(r.subject).toBe("Mission proposée — IA pour managers");
+    expect(r.subject).toBe("Mission proposée : IA pour managers");
     expect(r.text).not.toContain("Honoraires");
     expect(r.text).toContain("Répondre à la proposition");
   });

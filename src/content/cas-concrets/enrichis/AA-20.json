@@ -1,9 +1,9 @@
 {
   "id": "AA-20",
   "requete_principale": "payer ses fournisseurs à échéance",
-  "titre_question": "Comment payer ses fournisseurs à échéance avec l'IA ?",
-  "meta_description": "Payer ses fournisseurs à échéance avec l'IA : un lot des factures approuvées, à contrôler avant la banque. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut aider à payer ses fournisseurs à échéance : elle prépare un lot avec les factures approuvées, non payées et arrivées à leur date. Axion-IA.com met en place cette méthode avec les TPE et les PME ; vous contrôlez le lot et signez à la banque.",
+  "titre_question": "Peut-on payer ses fournisseurs à échéance avec l'IA ?",
+  "meta_description": "Payer ses fournisseurs à échéance avec l'IA : un lot de factures approuvées à contrôler. Exemple fictif : 1 920 € au lot, un accord manquant.",
+  "reponse_directe": "Oui, l'IA aide à payer ses fournisseurs à échéance : elle prépare un lot avec les factures approuvées, non payées et arrivées à leur date. Axion-IA.com cale le lot de paiements sur les dates des TPE et PME, qui le contrôlent et signent.",
   "definition": "Payer un fournisseur à échéance consiste à régler sa facture à la date convenue, ni en retard ni longtemps avant, après avoir vérifié qu'elle est bien due.",
   "intertitres": {
     "gain": "Un lot à relire, pas des virements isolés",
@@ -73,11 +73,20 @@
       "reponse": "Une facture en attente d'accord reste hors du lot et apparaît dans la liste à traiter, avec sa date. La personne chargée de l'accord est prévenue avant le jour du paiement. Vous choisissez alors d'approuver, de contester auprès du fournisseur ou d'attendre en le prévenant."
     }
   ],
-  "chiffre_public": null,
-  "motif": "Aucun chiffre public vérifié ne porte sur la préparation des lots de paiements.",
+  "chiffre_public": {
+    "phrase": "Selon l'Observatoire des délais de paiement, les amendes notifiées pour non-respect des délais de paiement ont atteint 59,1 millions d'euros en 2025, contre 35,8 millions en 2024.",
+    "valeur": "59,1 millions d'euros",
+    "periode": "2025",
+    "source": "Observatoire des délais de paiement",
+    "titre": "Rapport annuel de l'Observatoire des délais de paiement 2025",
+    "url": "https://www.banque-france.fr/system/files/2026-09/Rapport%20de%20l%27Observatoire%20des%20d%C3%A9lais%20de%20paiement%202025.pdf",
+    "publie_le": "2026-09",
+    "consulte_le": "2026-12-26",
+    "extrait": "En 2025, les procédures de sanction administrative ont représenté un total de 59,1 millions d'euros d'amendes notifiées aux entreprises mises en cause, contre 35,8 millions d'euros en 2024, soit une augmentation de 65 % sur un an."
+  },
   "liens": {
     "situation": null,
-    "article": null
+    "article": "former-equipes-ia-ou-faire-automatiser"
   },
   "image": {
     "alt": "Extrait fictif d'un lot de paiements ; la facture de fournitures déjà payée est mise en évidence.",
@@ -92,7 +101,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Vos paiements fournisseurs réunis en un lot à contrôler",
     "resume_court": "Aux dates prévues, un lot réunit les factures approuvées à payer, que vous contrôlez avant de l'envoyer à la banque.",

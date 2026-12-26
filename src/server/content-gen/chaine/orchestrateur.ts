@@ -42,6 +42,7 @@ import {
   PlafondAtteintError,
   peutSeReecrire,
   trierCorrections,
+  couperTexte,
   ctaSeulementDansIntroduction,
   estCorrectionGrave,
   type AppelModele,
@@ -73,8 +74,15 @@ import {
   type ResultatStrateg,
   type StructureBrief,
 } from "./roles/strateg-brief";
+import {
+  reparerDefautsDeFond,
+  reparerDefautsDuVerificateur,
+  type CumulRetraits,
+} from "./reparation-fond";
 import { ChaineEteinteError, exigerChaineAllumee, roleAllume } from "./roles/interrupteur";
 import { verifierFaits, type ResultatLien } from "./roles/verificateur-faits";
+import { CODE_A_NUANCER } from "./roles/nuance-sans-risque";
+import { normaliserTitre } from "./roles/structure-hn";
 
 const COUT_MAX_PORTE_DEFAUT_USD = 0.5;
 
@@ -123,7 +131,46 @@ export interface EvenementJournal {
   readonly coutUsd: number;
   readonly parRole: Readonly<Partial<Record<RoleChaine, number>>>;
   readonly detail?: string;
+  /**
+   * C44 : défauts du vérificateur, phrase visée comprise. Pour l'essai seulement : le journal de
+   * production (`ports-io.ts`) n'écrit que `detail`, jamais ce texte.
+   */
+  readonly defauts?: ReadonlyArray<DefautVerificateur>;
 }
+
+/** Un défaut du vérificateur, tel que montré dans le rapport de l'essai. */
+export interface DefautVerificateur {
+  readonly section: Correction["section"];
+  readonly motif: string;
+  /** Verdict du vérificateur sur la phrase ; absent pour un lien. */
+  readonly verdict?: "a_retirer" | "a_nuancer";
+  /** Phrase visée, 200 caractères au plus ; absente pour un lien. */
+  readonly phrase?: string;
+  readonly url?: string;
+  /** Statut HTTP du lien ; `null` = aucune réponse. */
+  readonly statut?: number | null;
+}
+
+const defautsVerificateur = (corrections: ReadonlyArray<Correction>): DefautVerificateur[] =>
+  corrections.flatMap((c) => {
+    const v = c.verification;
+    if (v === undefined) return [];
+    return [
+      {
+        section: c.section,
+        motif: v.motif,
+        ...(v.affirmation !== undefined
+          ? {
+              phrase: v.affirmation.slice(0, 200),
+              verdict: c.probleme.startsWith("affirmation à nuancer")
+                ? ("a_nuancer" as const)
+                : ("a_retirer" as const),
+            }
+          : {}),
+        ...(v.url !== undefined ? { url: v.url, statut: v.statut ?? null } : {}),
+      },
+    ];
+  });
 
 export interface ContenuARelire {
   readonly contenuId: string;
@@ -238,6 +285,8 @@ export interface PortsChaine {
     contenuId: string,
     article: ArticleRedige,
     reecritures: number,
+    /** C44 : avis « à nuancer » de ce texte, relus à la reprise (absent : aucun). */
+    avis?: ReadonlyArray<CorrectionARelire>,
   ) => Promise<void>;
   readonly memoriserVerdict?: (contenuId: string, sortie: SortiePorte) => Promise<void>;
   /** Article (et verdict) déjà écrits pour le brief et les faits relus, sinon `null`. */
@@ -260,6 +309,7 @@ export interface RepriseApresEcriture {
   readonly article: ArticleRedige;
   readonly reecritures: number;
   readonly verdict?: SortiePorte;
+  readonly avis?: ReadonlyArray<CorrectionARelire>;
 }
 
 export type IssueContenu =
@@ -354,6 +404,8 @@ function critereEtPreuve(defauts: ReadonlyArray<Correction>): { critere: string;
         .slice(0, 800) || "aucun détail du contrôle",
   };
 }
+
+const estAvisANuancer = (c: Correction): boolean => c.probleme.startsWith(`${CODE_A_NUANCER} :`);
 
 /** Panne d'un port d'écriture (journal, refus, file) : remonte, ne devient jamais un abandon. */
 export class PanneEcriture extends Error {
@@ -450,7 +502,7 @@ export function metaDescriptionDepuis(directAnswer: string): string {
 }
 
 /** Corps transmis à la porte : réponse directe, corps, FAQ. */
-function corpsPourPorte(a: ArticleRedige): string {
+export function corpsPourPorte(a: ArticleRedige): string {
   const faq = a.faq.map((f) => `<h3>${f.question}</h3><p>${f.answer}</p>`).join("");
   return `<p>${a.directAnswer}</p>${a.bodyHtml}${faq ? `<h2>Questions fréquentes</h2>${faq}` : ""}`;
 }
@@ -531,8 +583,34 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
   let sautCritique = false;
   /** Défauts non graves non appliqués (lot porte) : joints à l'article déposé en relecture. */
   const avertissements: CorrectionARelire[] = [];
+  /** C44 : avis « à nuancer » par jet vérifié (repris si un jet antérieur est gardé). */
+  const nuancesDe = new WeakMap<ArticleRedige, CorrectionARelire[]>();
+  const retirerNuances = (perime: (phrase: string) => boolean) => {
+    for (let i = avertissements.length - 1; i >= 0; i--) {
+      const a = avertissements[i]!;
+      if (estAvisANuancer(a) && perime(a.verification?.affirmation ?? ""))
+        avertissements.splice(i, 1);
+    }
+  };
+  const retirerAvisDeLiens = (perime: (url: string) => boolean) => {
+    for (let i = avertissements.length - 1; i >= 0; i--) {
+      const a = avertissements[i]!;
+      if (a.probleme === "lien_non_testable" && perime(a.verification?.url ?? "")) {
+        avertissements.splice(i, 1);
+      }
+    }
+  };
   /** C44 : un défaut de FOND n'a pas pu être corrigé (plafond de coût) : relecture humaine obligatoire. */
   let fondNonCorrige = false;
+  /** C44 : réparation mécanique au plafond : une seule tentative, puis relecture humaine obligatoire. */
+  let reparationTentee = false;
+  /** C44 : idem pour le vérificateur, possible même si celle du rédacteur a déjà servi. */
+  let reparationVerificateurTentee = false;
+  /** Mots retirés par les réparations : la borne de 20 % porte sur leur somme. */
+  let cumulRetraits: CumulRetraits | undefined;
+  /** Retraits seuls après la vérification : critique et vérificateur ne sont pas rappelés (une fois). */
+  let sautVerification = false;
+  let phrasesRetirees = false;
 
   const aller = async (e: EtatContenu, detail?: string) => {
     // Interrupteur général et interrupteur du rôle relus avant CHAQUE étape payante.
@@ -544,7 +622,7 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
     etat = e;
     await journal(e, detail);
   };
-  const journal = (e: EtatContenu, detail?: string) =>
+  const journal = (e: EtatContenu, detail?: string, defauts?: ReadonlyArray<DefautVerificateur>) =>
     ecrire(() =>
       ports.journaliser({
         contenuId: besoin.contenuId,
@@ -552,6 +630,7 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
         coutUsd: total(),
         parRole: { ...compteur.parRole },
         ...(detail !== undefined ? { detail } : {}),
+        ...(defauts !== undefined ? { defauts } : {}),
       }),
     );
   const refuser = (
@@ -568,7 +647,9 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
         code,
         raison,
         ...(critere !== undefined && critere !== "" ? { critere: critere.slice(0, 120) } : {}),
-        ...(preuve !== undefined && preuve !== "" ? { preuve: preuve.slice(0, PREUVE_MAX) } : {}),
+        ...(preuve !== undefined && preuve !== ""
+          ? { preuve: couperTexte(preuve, PREUVE_MAX) }
+          : {}),
         tentative: reecritures + reecrituresForme + 1,
         coutUsd: total(),
       }),
@@ -576,7 +657,16 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
   /** Exige une réécriture : applique le plafond de 2 et l'impossibilité de cibler une section. */
   const exigerReecriture = (corrections: ReadonlyArray<Correction>) => {
     if (corrections.some((c) => !peutSeReecrire(c) && estCorrectionGrave(c, demandeur))) {
-      throw new Abandon("autre", "Correction globale : non réécrivable par section", demandeur);
+      marquerFond(corrections, demandeur);
+      const { critere, preuve } = critereEtPreuve(corrections);
+      throw new Abandon(
+        "autre",
+        "Correction globale : non réécrivable par section",
+        demandeur,
+        false,
+        preuve,
+        critere,
+      );
     }
     // Un lot purement de forme n'abandonne jamais : le plafond de forme l'envoie en relecture
     // (trierCorrections). Seul un lot portant un défaut grave est borné par le plafond de fond.
@@ -713,6 +803,11 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
         ports.appel,
         compteur,
       );
+      if (collecte.panne !== undefined) {
+        // Le bilan des lectures déjà payées va au journal avant l'abandon.
+        if (collecte.bilan !== undefined) await journal("faits", collecte.bilan);
+        throw new Abandon("panne_api", collecte.panne, "collecteur", false, collecte.diagnostic);
+      }
       if (collecte.verdict !== "dossier_complet") {
         throw new Abandon(
           "dossier_insuffisant",
@@ -723,6 +818,7 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
         );
       }
       faits = collecte.faits;
+      if (collecte.bilan !== undefined) await journal("faits", collecte.bilan);
       if (ports.memoriserFaits !== undefined) {
         await ecrire(() => ports.memoriserFaits!(besoin.contenuId, collecte.faits));
       }
@@ -764,6 +860,9 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
       articleCourant = article;
       aCorriger = [];
       reecritures = reprise.reecritures;
+      // La vérification n'est pas rejouée : les avis mémorisés avec l'article reviennent.
+      avertissements.push(...(reprise.avis ?? []));
+      nuancesDe.set(article, [...(reprise.avis ?? [])]);
       auPorte = true;
       etat = "redige";
       await journal("redige", "article relu (reprise)");
@@ -795,6 +894,13 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
       articleCourant = article;
       aCorriger = premiere.problemes;
       noterJet(article, aCorriger, "redacteur");
+      if (article.faq.length === 0 && premiere.bilanFaq !== undefined) {
+        const f = premiere.bilanFaq;
+        await journal(
+          "redige",
+          `FAQ vide : ${f.prevues} question(s) prévue(s) au brief, ${f.rendues} rendue(s) par le rédacteur, ${f.reconnues} reconnue(s) (4 au moins exigées)`,
+        );
+      }
     }
     demandeur = "redacteur";
 
@@ -953,6 +1059,8 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
           if (gardee.article !== article) {
             article = gardee.article;
             articleCourant = article;
+            retirerNuances(() => true);
+            avertissements.push(...(nuancesDe.get(article) ?? []));
           }
           const defauts: ReadonlyArray<Correction> = gardee.defauts;
           for (const c of defauts) {
@@ -986,6 +1094,67 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
           else if (demandeur !== "redacteur") auPorte = true;
           continue;
         }
+        // C44 : plafond atteint avec du FOND : une réparation mécanique (retraits seuls, aucun appel,
+        // aucune réécriture comptée) avant l'abandon. Une fois pour le rédacteur, une fois pour le
+        // vérificateur ; la borne de mots retirés est commune.
+        const parVerificateur = demandeur === "verificateur";
+        if (
+          (parVerificateur
+            ? !reparationVerificateurTentee
+            : demandeur === "redacteur" && !reparationTentee) &&
+          reecritures >= MAX_REECRITURES &&
+          aCorriger.some(correctionDeFond)
+        ) {
+          if (parVerificateur) reparationVerificateurTentee = true;
+          else reparationTentee = true;
+          const reparation = (
+            parVerificateur ? reparerDefautsDuVerificateur : reparerDefautsDeFond
+          )(entreeRedaction, article, aCorriger, cumulRetraits);
+          if (!reparation.ok) {
+            await journal(etat, `réparation sans appel impossible : ${reparation.raison}`);
+          } else {
+            article = reparation.article;
+            articleCourant = article;
+            cumulRetraits = reparation.cumul;
+            phrasesRetirees = true;
+            for (const r of reparation.retraits) {
+              const geste = r.nature === "phrase" ? "phrase retirée" : "lien retiré, texte gardé";
+              const detail = `${geste} (${r.motif}) : « ${r.texte.slice(0, 280)} »`;
+              await journal(
+                etat,
+                `réparation sans appel, section ${String(r.section)} : ${detail}`,
+              );
+              avertissements.push({
+                section: r.section,
+                probleme: "phrase_retiree",
+                attendu: detail,
+                demandeePar: demandeur,
+              });
+            }
+            noterJet(article, reparation.problemes, "redacteur");
+            if (!parVerificateur) {
+              aCorriger = reparation.problemes;
+              continue;
+            }
+            // Tout ce qui reste a déjà été confirmé : on va droit à l'édition. Les défauts de forme
+            // nés des retraits sont listés pour la relecture, comme au plafond de forme.
+            noterJet(article, [], "verificateur");
+            for (const c of reparation.problemes) {
+              if (
+                !avertissements.some((a) => a.section === c.section && a.probleme === c.probleme)
+              ) {
+                avertissements.push({ ...c, demandeePar: "redacteur" });
+              }
+            }
+            const texte = JSON.stringify(article);
+            retirerAvisDeLiens((url) => !texte.includes(url));
+            const lu = normaliserTitre(corpsPourPorte(article).replace(/<[^>]*>/g, " "));
+            retirerNuances((phrase) => !lu.includes(normaliserTitre(phrase)));
+            aCorriger = [];
+            sautVerification = true;
+            continue;
+          }
+        }
         exigerReecriture(aCorriger);
         // C48 : chaque renvoi en réécriture laisse une ligne de refus (la porte a déjà écrit les siennes).
         if (demandeur !== "porte") {
@@ -1014,6 +1183,7 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
         if (estLotDeForme(aCorriger, demandeur)) reecrituresForme += 1;
         else reecritures += 1;
         await aller("redige", `réécriture ${reecritures + reecrituresForme}`);
+        sautVerification = false;
         const r = await reecrireSections(
           entreeRedaction,
           article,
@@ -1021,6 +1191,12 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
           ports.appel,
           compteur,
         );
+        if (r.verdict === "redige" && r.reecrituresRefusees !== undefined) {
+          await journal(
+            etat,
+            `réécriture coupée refusée, ancienne version gardée : ${r.reecrituresRefusees.map((x) => `section ${String(x.section)} (${x.raison})`).join(", ")}`,
+          );
+        }
         const passeSeo = seoPasseEnCours;
         seoPasseEnCours = false;
         // C37c : une réécriture déclenchée UNIQUEMENT par des défauts non graves qui échoue (illisible, ou
@@ -1076,7 +1252,9 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
 
       if (!auPorte) {
         // critique (sautée une fois quand ses corrections non graves sont déjà notées)
-        const sauterCritique = sautCritique;
+        const sauterVerification = sautVerification;
+        sautVerification = false;
+        const sauterCritique = sautCritique || sauterVerification;
         sautCritique = false;
         if (!sauterCritique) {
           await aller("critique");
@@ -1148,38 +1326,53 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
         }
 
         // vérification des faits
-        await aller("verifie");
-        const verif = await verifierFaits(
-          {
-            directAnswer: article.directAnswer,
-            bodyHtml: article.bodyHtml,
-            faq: article.faq,
-            faits,
-            testerLien: ports.testerLien,
-          },
-          ports.appel,
-          compteur,
-        );
-        if (verif.verdict === "illisible")
-          throw new Abandon("autre", verif.raison, "verificateur", false, verif.diagnostic);
-        if (verif.verdict === "a_corriger") {
-          aCorriger = verif.corrections;
-          demandeur = "verificateur";
-          noterJet(article, aCorriger, "verificateur");
-          if (aCorriger.length === 0) {
-            // C44 : seul un défaut de FOND (fait sans source…) retient l'article ; sinon avertissement.
-            if (codeRefusEstFond(verif.codeRefus)) {
-              throw new Abandon(
-                verif.codeRefus ?? "autre",
-                "Vérification en défaut sans correction localisée",
-                "verificateur",
+        if (!sauterVerification) {
+          await aller("verifie");
+          const verif = await verifierFaits(
+            {
+              directAnswer: article.directAnswer,
+              bodyHtml: article.bodyHtml,
+              faq: article.faq,
+              faits,
+              testerLien: ports.testerLien,
+              accepterLiensNonTestables: true,
+            },
+            ports.appel,
+            compteur,
+          );
+          if (verif.verdict === "illisible")
+            throw new Abandon("autre", verif.raison, "verificateur", false, verif.diagnostic);
+          // Avis recalculés à chaque passage : un lien parti n'est plus signalé.
+          retirerAvisDeLiens(() => true);
+          retirerNuances(() => true);
+          for (const c of verif.avertissements ?? []) {
+            avertissements.push({ ...c, demandeePar: "verificateur" });
+            await journal("verifie", `avertissement : ${c.attendu}`);
+          }
+          nuancesDe.set(article, avertissements.filter(estAvisANuancer));
+          const defauts = defautsVerificateur(verif.corrections);
+          if (defauts.length > 0) {
+            await journal("verifie", `vérificateur : ${defauts.length} défaut(s)`, defauts);
+          }
+          if (verif.verdict === "a_corriger") {
+            aCorriger = verif.corrections;
+            demandeur = "verificateur";
+            noterJet(article, aCorriger, "verificateur");
+            if (aCorriger.length === 0) {
+              // C44 : seul un défaut de FOND (fait sans source…) retient l'article ; sinon avertissement.
+              if (codeRefusEstFond(verif.codeRefus)) {
+                throw new Abandon(
+                  verif.codeRefus ?? "autre",
+                  "Vérification en défaut sans correction localisée",
+                  "verificateur",
+                );
+              }
+              await journal(
+                "verifie",
+                "avertissement : vérification en défaut de forme sans correction localisée",
               );
-            }
-            await journal(
-              "verifie",
-              "avertissement : vérification en défaut de forme sans correction localisée",
-            );
-          } else continue;
+            } else continue;
+          }
         }
 
         // édition de forme
@@ -1250,7 +1443,12 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
 
       // R4 — point de reprise : l'article édité est payé, il survit à un report ou une panne.
       if (ports.memoriserArticle !== undefined) {
-        await ecrire(() => ports.memoriserArticle!(besoin.contenuId, article, reecritures));
+        const avis = avertissements.filter(estAvisANuancer);
+        await ecrire(() =>
+          avis.length > 0
+            ? ports.memoriserArticle!(besoin.contenuId, article, reecritures, avis)
+            : ports.memoriserArticle!(besoin.contenuId, article, reecritures),
+        );
       }
 
       // ── porte (échec fermé) ───────────────────────────────────────────
@@ -1409,7 +1607,10 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
           relectureObligatoire:
             brief.relectureHumaineObligatoire ||
             fondNonCorrige ||
+            phrasesRetirees ||
             formeAuPlafond ||
+            // C44 : un avis « à nuancer » n'arrête rien mais impose qu'une personne relise.
+            avertissements.some(estAvisANuancer) ||
             (!formeSeule && !publicationAutorisee(appelPorte)),
           ...(avertissements.length > 0 ? { correctionsARelire: [...avertissements] } : {}),
         };
@@ -1718,6 +1919,8 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
   let demandeur: LigneRefusChaine["role"] = "redacteur";
   let etat: EtatContenu = "besoin";
   const signalees: CorrectionARelire[] = [];
+  /** Avis « à nuancer » de la dernière vérification (recalculés à chaque passage). */
+  let nuancesSignalees: CorrectionARelire[] = [];
   /** Corrections SEO du dernier passage seulement (recalculées à chaque passage). */
   let seoSignalees: CorrectionARelire[] = [];
   let seoJournalises = new Set<string>();
@@ -1746,6 +1949,7 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
     code: CodeRefus,
     raison: string,
     preuve?: string,
+    critere?: string,
   ) =>
     ecrire(() =>
       ports.enregistrerRefus({
@@ -1753,19 +1957,40 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
         role,
         code,
         raison,
-        ...(preuve !== undefined && preuve !== "" ? { preuve: preuve.slice(0, PREUVE_MAX) } : {}),
+        ...(critere !== undefined && critere !== "" ? { critere: critere.slice(0, 120) } : {}),
+        ...(preuve !== undefined && preuve !== ""
+          ? { preuve: couperTexte(preuve, PREUVE_MAX) }
+          : {}),
         tentative: reecritures + reecrituresForme + 1,
         coutUsd: total(),
       }),
     );
   const exigerReecriture = (corrections: ReadonlyArray<Correction>) => {
     if (corrections.some((c) => !peutSeReecrire(c) && estCorrectionGrave(c, demandeur))) {
-      throw new Abandon("autre", "Correction globale : non réécrivable par section", demandeur);
+      marquerFond(corrections, demandeur);
+      const { critere, preuve } = critereEtPreuve(corrections);
+      throw new Abandon(
+        "autre",
+        "Correction globale : non réécrivable par section",
+        demandeur,
+        false,
+        preuve,
+        critere,
+      );
     }
     // Un lot purement de forme n'abandonne jamais : le plafond de forme l'envoie en relecture
     // (trierCorrections). Seul un lot portant un défaut grave est borné par le plafond de fond.
     if (!estLotDeForme(corrections, demandeur) && reecritures >= MAX_REECRITURES) {
-      throw new Abandon("plafond_atteint", "Plafond de réécritures atteint", demandeur);
+      marquerFond(corrections, demandeur);
+      const { critere, preuve } = critereEtPreuve(corrections);
+      throw new Abandon(
+        "plafond_atteint",
+        "Plafond de réécritures atteint",
+        demandeur,
+        false,
+        preuve,
+        critere,
+      );
     }
   };
 
@@ -1793,6 +2018,11 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
         ports.appel,
         compteur,
       );
+      if (collecte.panne !== undefined) {
+        // Le bilan des lectures déjà payées va au journal avant l'abandon.
+        if (collecte.bilan !== undefined) await journal("faits", collecte.bilan);
+        throw new Abandon("panne_api", collecte.panne, "collecteur", false, collecte.diagnostic);
+      }
       if (collecte.verdict !== "dossier_complet") {
         throw new Abandon(
           "dossier_insuffisant",
@@ -1803,6 +2033,7 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
         );
       }
       faits = collecte.faits;
+      if (collecte.bilan !== undefined) await journal("faits", collecte.bilan);
       if (ports.memoriserFaits !== undefined) {
         await ecrire(() => ports.memoriserFaits!(d.contenuId, collecte.faits));
       }
@@ -1999,6 +2230,11 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
         );
         if (verif.verdict === "illisible")
           throw new Abandon("autre", verif.raison, "verificateur", false, verif.diagnostic);
+        nuancesSignalees = (verif.avertissements ?? []).map((c) => ({
+          ...c,
+          demandeePar: "verificateur" as const,
+        }));
+        for (const c of nuancesSignalees) await journal("verifie", `avertissement : ${c.attendu}`);
         if (verif.verdict === "a_corriger") {
           if (verif.corrections.length === 0) {
             if (codeRefusEstFond(verif.codeRefus)) {
@@ -2157,10 +2393,11 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
           coutUsd: total(),
           // Un article déposé est relu par un humain, quoi que dise la porte.
           relectureObligatoire: true,
-          ...(signalees.length + seoSignalees.length > 0
+          ...(signalees.length + nuancesSignalees.length + seoSignalees.length > 0
             ? {
                 correctionsARelire: [
                   ...signalees,
+                  ...nuancesSignalees,
                   ...seoSignalees.filter(
                     (c) =>
                       !signalees.some((s) => s.section === c.section && s.probleme === c.probleme),
@@ -2308,7 +2545,7 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
             );
     const etatAtteint = etat;
     if (!abandon.dejaEnregistre) {
-      await refuser(abandon.role, abandon.code, abandon.raison, abandon.preuve);
+      await refuser(abandon.role, abandon.code, abandon.raison, abandon.preuve, abandon.critere);
     }
     await journal("abandonne", `${abandon.code} : ${abandon.raison}`);
     return {

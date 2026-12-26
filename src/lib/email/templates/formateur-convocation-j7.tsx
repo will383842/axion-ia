@@ -55,12 +55,12 @@ export function libelleDelaiConvocation(
   if (typeof jours !== "number" || !Number.isFinite(jours)) {
     return fr
       ? {
-          prefixeObjet: "Infos pratiques —",
+          prefixeObjet: "Infos pratiques :",
           titre: "Vos informations pratiques",
           quand: "prochainement",
         }
       : {
-          prefixeObjet: "Practical details —",
+          prefixeObjet: "Practical details:",
           titre: "Your practical details",
           quand: "shortly",
         };
@@ -69,38 +69,38 @@ export function libelleDelaiConvocation(
   if (n <= 0) {
     return fr
       ? {
-          prefixeObjet: "Aujourd'hui —",
+          prefixeObjet: "Aujourd'hui :",
           titre: "Votre session démarre aujourd'hui",
           quand: "aujourd'hui",
         }
-      : { prefixeObjet: "Today —", titre: "Your session starts today", quand: "today" };
+      : { prefixeObjet: "Today:", titre: "Your session starts today", quand: "today" };
   }
   if (n === 1) {
     return fr
-      ? { prefixeObjet: "Demain —", titre: "Votre session démarre demain", quand: "demain" }
-      : { prefixeObjet: "Tomorrow —", titre: "Your session starts tomorrow", quand: "tomorrow" };
+      ? { prefixeObjet: "Demain :", titre: "Votre session démarre demain", quand: "demain" }
+      : { prefixeObjet: "Tomorrow:", titre: "Your session starts tomorrow", quand: "tomorrow" };
   }
   if (n === 7) {
     return fr
       ? {
-          prefixeObjet: "Dans 7 jours —",
+          prefixeObjet: "Dans 7 jours :",
           titre: "Votre session démarre dans une semaine",
           quand: "dans une semaine",
         }
       : {
-          prefixeObjet: "In 7 days —",
+          prefixeObjet: "In 7 days:",
           titre: "Your session starts in a week",
           quand: "in a week",
         };
   }
   return fr
     ? {
-        prefixeObjet: `Dans ${n} jours —`,
+        prefixeObjet: `Dans ${n} jours :`,
         titre: `Votre session démarre dans ${n} jours`,
         quand: `dans ${n} jours`,
       }
     : {
-        prefixeObjet: `In ${n} days —`,
+        prefixeObjet: `In ${n} days:`,
         titre: `Your session starts in ${n} days`,
         quand: `in ${n} days`,
       };
@@ -136,8 +136,8 @@ export function FormateurConvocationJ7Email({
       locale={locale}
     >
       <Text style={emailStyles.paragraphStyle}>
-        Vous animez <strong>{p.titreFormation}</strong> à partir du <strong>{p.dateDebut}</strong> —{" "}
-        {p.modalite}. Voici les informations pratiques.
+        Vous animez <strong>{p.titreFormation}</strong> à partir du <strong>{p.dateDebut}</strong>
+        {p.modalite ? `, ${p.modalite}` : ""}. Voici les informations pratiques.
       </Text>
       <Text style={emailStyles.paragraphStyle}>
         {salutation({ prenom: p.prenom }, "fr")} relisez-les maintenant, et signalez-nous sans

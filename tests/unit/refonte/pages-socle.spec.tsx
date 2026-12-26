@@ -85,6 +85,7 @@ describe("interrupteur des pages", () => {
       "desabonnement",
       "mes-donnees",
       "vivier-opposition",
+      "robot",
       "appel-annuler",
       "appel-reporter",
       "legal",

@@ -1,9 +1,9 @@
 {
   "id": "NV-31",
   "requete_principale": "saisie des commandes d'un grossiste",
-  "titre_question": "L'IA peut-elle alléger la saisie des commandes d'un grossiste ?",
-  "meta_description": "Alléger la saisie des commandes d'un grossiste avec l'IA : courriels, photos et vocaux préparés à relire. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut alléger la saisie des commandes d'un grossiste : elle lit courriels, photos et messages vocaux, puis prépare chaque commande dans le logiciel. Axion-IA.com met cela en place avec les PME ; une assistante confirme avant tout départ du bon vers l'entrepôt.",
+  "titre_question": "Saisie des commandes d'un grossiste : que peut faire l'IA ?",
+  "meta_description": "Alléger la saisie des commandes d'un grossiste avec l'IA : références rapprochées des achats habituels et lignes douteuses à confirmer.",
+  "reponse_directe": "Pour la saisie des commandes d'un grossiste, l'IA peut lire courriels, photos et messages vocaux, puis préparer chaque commande dans le logiciel. Les grossistes, TPE ou PME, relient leurs canaux de commande avec Axion-IA.com ; une assistante confirme chaque commande avant l'envoi vers l'entrepôt.",
   "definition": "La saisie des commandes d'un grossiste consiste à reporter dans le logiciel de gestion les articles et quantités demandés par chaque client, avec les bonnes références.",
   "intertitres": {
     "gain": "Des assistantes disponibles pour les clients",
@@ -76,7 +76,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "former-equipes-ia-ou-faire-automatiser"
   },
   "image": {
     "alt": "Commande fictive de quatre lignes ; celle des sacs, à la quantité illisible, est mise en couleur.",
@@ -91,7 +91,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Vos commandes reçues préparées dans le logiciel, à relire",
     "resume_court": "Chaque message d'un client devient une commande préparée à relire, et le bon de préparation reprend les lignes confirmées.",

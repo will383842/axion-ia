@@ -9,6 +9,7 @@ import {
   enregistrer,
   lireAValider,
   lireDeLaSemaine,
+  remettreAValider,
   semainesRecentes,
   type RedisMaj,
 } from "../stockage";
@@ -59,6 +60,23 @@ describe("stockage Redis des propositions (sans migration)", () => {
     expect(await decider(r, "2026-W49", "x", "validee")).toBe("deja_traitee");
   });
 
+  it("une décision prise ne se rejoue pas, même identique : l'action reconnaît le double clic", async () => {
+    const r = faussRedis();
+    await enregistrer(r, P("x"));
+    expect(await decider(r, "2026-W49", "x", "validee")).toBe("ok");
+    expect(await decider(r, "2026-W49", "x", "validee")).toBe("deja_traitee");
+  });
+
+  it("tâche non posée : la proposition validée revient à valider, une refusée non", async () => {
+    const r = faussRedis();
+    await enregistrer(r, P("x"));
+    await enregistrer(r, P("y"));
+    await decider(r, "2026-W49", "x", "validee");
+    await decider(r, "2026-W49", "y", "rejetee");
+    for (const slug of ["x", "y", "absent"]) await remettreAValider(r, "2026-W49", slug);
+    expect((await lireAValider(r, ["2026-W49"])).map((p) => p.slug)).toEqual(["x"]);
+  });
+
   it("lireAValider ne rend que les « a_valider » des semaines récentes", async () => {
     const r = faussRedis();
     await enregistrer(r, P("un"));
@@ -79,6 +97,7 @@ describe("stockage Redis des propositions (sans migration)", () => {
 
 describe("lecture des opportunités de contenu", () => {
   const ligne = (detecteur: string, cible: string, gain: number, action = "mise_a_jour") => ({
+    semaine: new Date("2026-12-07"),
     detecteur,
     cible,
     details: { action, gainClics: gain, confiance: 0.8, motif: "m" },
@@ -124,6 +143,7 @@ describe("tâche propositions-maj", () => {
     seoOpportunite: {
       findMany: vi.fn(async () => [
         {
+          semaine: new Date("2026-12-07"),
           detecteur: "e",
           cible: "/fr/blog/a",
           details: { action: "mise_a_jour", gainClics: 9, confiance: 1, motif: "m" },

@@ -2,8 +2,8 @@
   "id": "CV-23",
   "requete_principale": "signatures attendues du mois",
   "titre_question": "Peut-on voir les signatures attendues du mois avec l'IA ?",
-  "meta_description": "Voir les signatures attendues du mois avec l'IA : montants, étapes et affaires à l'arrêt, chaque lundi. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut réunir chaque lundi les signatures attendues du mois, additionner leurs montants et signaler les affaires restées sans action depuis le délai choisi. Axion-IA.com met en place ce point avec les TPE et les PME ; le dirigeant décide où agir.",
+  "meta_description": "Voir les signatures attendues du mois avec l'IA : montant total du mois et affaire restée sans action depuis des semaines.",
+  "reponse_directe": "On peut voir les signatures attendues du mois avec l'IA, qui additionne les montants chaque lundi et signale les affaires restées sans action. Le dirigeant d'une TPE ou d'une PME décide où agir, à partir du point préparé avec Axion-IA.com.",
   "definition": "Les signatures attendues du mois sont les affaires en cours dont l'équipe pense obtenir l'accord écrit du client avant la fin du mois, sans que ce soit acquis.",
   "intertitres": {
     "gain": "Repérer tôt un mois qui s'annonce court",
@@ -76,7 +76,7 @@
   "motif": "Aucun chiffre retenu : aucune donnée vérifiée ne porte sur le suivi des signatures à venir.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "agence-ia-consultant-ou-cabinet-pme"
   },
   "image": {
     "alt": "Montants fictifs de trois affaires attendues en mars ; Négoce Sol, 15 000 €, en couleur.",
@@ -90,7 +90,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Chaque lundi, voyez les signatures espérées dans le mois",
     "resume_court": "Chaque affaire porte un montant, une étape et une prochaine action, et le point du lundi montre celles qui n'avancent plus.",

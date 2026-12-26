@@ -8,7 +8,7 @@
 //      signature (bloquée au banc : pas de stockage R2) ; aucun CRM ;
 //   4. offre monteur « poste pourvu » : toujours EXCLUE de la réponse
 //      automatique (comme l'offre formateur freelance) ; une offre témoin, non ;
-//   5. convention client : l'objet « Convention à signer — … » ;
+//   5. convention client : l'objet « Convention à signer : … » ;
 //   6. autofacture apporteur : données de la pièce et numérotation, figées.
 // (Le 3 — relevé d'un salarié au centime — est le spec existant
 // `tests/e2e/qualiopi/formateurs/releve-salarie-au-centime.spec.ts`.)

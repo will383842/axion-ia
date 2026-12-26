@@ -121,7 +121,7 @@ export function ChassisV2027(
   const avgFr = rs.avg.toFixed(1).replace(".", locale === "fr" ? "," : ".");
   const pleines = Math.min(5, Math.max(0, Math.round(rs.avg)));
   const etoiles = "★".repeat(pleines) + "☆".repeat(5 - pleines);
-  const ligneAvis = `${etoiles}  ${avgFr}/5 — ${rs.count} ${t.reviewsWord}`;
+  const ligneAvis = `${etoiles}  ${avgFr}/5 (${rs.count} ${t.reviewsWord})`;
 
   const apporteur = habillageForce === true || donnees.habillageApporteur === true;
   const signatureVisible = apporteur

@@ -30,8 +30,36 @@ const origines = lire<Record<string, Champs>>(
 const dammarie = lire<Record<string, Champs>>(
   "scripts/content-gen/retrait-financement-origines/formation-ia-dammarie-les-lys.json",
 );
+const passage2 = lire<Record<string, Champs>>(
+  "scripts/content-gen/retrait-financement-origines/passage-2.json",
+);
+
+const passage3 = lire<Record<string, Champs>>(
+  "scripts/content-gen/retrait-financement-origines/passage-3-faq.json",
+);
+
+const passage4 = lire<Record<string, Champs>>(
+  "scripts/content-gen/retrait-financement-origines/passage-4-poitiers-corps.json",
+);
+
+/** L'origine du texte brut de Grenoble, surchargé après le lot, a son propre fichier. */
+for (const [cle, champs] of Object.entries(
+  lire<Record<string, Champs>>(
+    "scripts/content-gen/retrait-financement-origines/grenoble-body-text.json",
+  ),
+))
+  origines[cle] = { ...origines[cle], ...champs };
 
 const cles = Object.keys(origines);
+
+/**
+ * Retraits par question (Strasbourg, Grenoble) : empreinte relevée à l'essai à blanc, aucune origine
+ * versionnée. Liste explicite ; leur forme est figée par `retrait-par-question.spec.ts`.
+ */
+const SANS_ORIGINE_VERSIONNEE = [
+  "article:48f2db78-a202-4839-9e23-60d15b2bf4e0",
+  "article:8b68b8bb-e1e7-4d1e-8e18-26b7b3045e43",
+];
 
 /** La ligne lue par le script, réduite aux champs d'origine connus (les autres sont vides). */
 function proposer(cle: string): Proposition | null {
@@ -68,7 +96,18 @@ describe("overrides du lot de 26 articles", () => {
       Object.entries(x)
         .flatMap(([cle, v]) => Object.keys(v).map((c) => `${cle}.${c}`))
         .sort();
-    const lot = Object.fromEntries(Object.entries(overrides).filter(([cle]) => !(cle in dammarie)));
+    // Les clés du 2e passage sont couvertes par `overrides-passage-2.spec.ts`, celles du retrait par
+    // question par `retrait-par-question.spec.ts`, le corps de Poitiers par `overrides-poitiers-corps.spec.ts`.
+    const lot = Object.fromEntries(
+      Object.entries(overrides).filter(
+        ([cle]) =>
+          !(cle in dammarie) &&
+          !(cle in passage2) &&
+          !(cle in passage3) &&
+          !(cle in passage4) &&
+          !SANS_ORIGINE_VERSIONNEE.includes(cle),
+      ),
+    );
     expect(cles).toHaveLength(40);
     expect(champs(lot)).toEqual(champs(origines));
   });
@@ -158,10 +197,10 @@ describe("overrides du lot de 26 articles", () => {
       const suite = second.proposition ? [second.proposition] : [];
       expect(resume(suite)).toMatchObject({ a_reecrire: 0, ambigus: 0 });
     }
+    // Le corps de grenoble, reporté au 1er passage, est réécrit au 2e.
     const g = integrerOverrides(proposer(grenoble), grenoble, origines[grenoble]!, overrides);
-    expect(g.proposition!.reportes!["body"]!.length).toBeGreaterThan(0);
-    expect(g.proposition!.apres).not.toHaveProperty("body");
-    expect(g.proposition!.apres).not.toHaveProperty("bodyText");
+    expect(g.proposition!.reportes).toBeUndefined();
+    expect(g.proposition!.apres["body"]).toBe(overrides[grenoble]!["body"]!.valeur);
     const m = integrerOverrides(
       proposer(montmorency),
       montmorency,

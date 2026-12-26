@@ -12,6 +12,7 @@ const m = vi.hoisted(() => ({
   subs: { findMany: vi.fn() },
 }));
 
+vi.mock("@/lib/rate-limit", () => ({ checkRateLimit: async () => ({ allowed: true }) }));
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/pii-crypto", () => ({ decryptPii: (v: string | null) => v }));
 vi.mock("@/lib/prisma", () => ({

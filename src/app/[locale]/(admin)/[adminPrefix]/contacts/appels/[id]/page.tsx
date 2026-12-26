@@ -16,7 +16,9 @@ import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import { gardeLectureAppels, peutInterdireReservation } from "@/features/admin-calendly/acces";
 import { lireInterdiction } from "@/server/calendly/emails-bloques";
 import { BoutonInterdireAdresse } from "@/components/admin/contacts/BoutonInterdireAdresse";
+import { SectionEmailsManuels } from "@/components/admin/email-manuel/SectionEmailsManuels";
 import { ExternalLink } from "lucide-react";
+import { LienFichePersonne } from "../../_composants/LienFichePersonne";
 import { CalendlyEventEditor } from "@/components/admin/contacts/CalendlyEventEditor";
 import { CreerFicheEtContrat } from "@/components/admin/contacts/CreerFicheEtContrat";
 import { EnrichCalendlyEventButton } from "@/components/admin/contacts/EnrichCalendlyEventButton";
@@ -193,11 +195,12 @@ export default async function AppelDetailPage({ params }: PageProps): Promise<Re
         description={`Capturé le ${formatDateFr(event.capturedAt)} · ${LIBELLE_SOURCE[event.source] ?? event.source}`}
         breadcrumbs={
           <Link href={backHref} className="admin-link admin-back">
-            ← Appels réservés
+            ← Toutes les réservations (Calendly)
           </Link>
         }
         actions={
           <div className="flex flex-wrap items-start gap-2">
+            <LienFichePersonne adminPrefix={adminPrefix} email={event.inviteeEmail} />
             {lienVisio ? (
               <RejoindreVisioBouton
                 href={lienVisio}
@@ -600,6 +603,11 @@ export default async function AppelDetailPage({ params }: PageProps): Promise<Re
           </details>
         </div>
       </div>
+      {await SectionEmailsManuels({
+        role: (session?.user as { role?: string } | undefined)?.role,
+        entiteType: "CalendlyEvent",
+        entiteId: event.id,
+      })}
     </>
   );
 }

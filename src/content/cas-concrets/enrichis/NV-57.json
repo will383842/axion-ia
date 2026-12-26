@@ -1,9 +1,9 @@
 {
   "id": "NV-57",
   "requete_principale": "prix au cours de l'or",
-  "titre_question": "Comment revoir ses prix au cours de l'or avec l'IA ?",
-  "meta_description": "Revoir ses prix au cours de l'or avec l'IA : coût de remplacement recalculé et pièces à revoir en liste. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut aider un bijoutier à revoir ses prix au cours de l'or, en recalculant le coût de remplacement de chaque pièce chaque mois. Axion-IA.com met en place ce calcul avec les TPE et les PME ; le bijoutier fixe chaque prix et prépare ses étiquettes.",
+  "titre_question": "Peut-on ajuster ses prix au cours de l'or avec l'IA ?",
+  "meta_description": "Revoir ses prix au cours de l'or avec l'IA : poids, façon et cours choisi, puis les pièces affichées sous leur coût listées en premier.",
+  "reponse_directe": "Oui, un bijoutier peut ajuster ses prix au cours de l'or chaque mois avec l'IA, qui recalcule le coût de remplacement de chaque pièce. Axion-IA.com conçoit le calcul mensuel des prix pour les TPE et les PME ; le bijoutier fixe lui-même chaque prix affiché.",
   "definition": "Revoir ses prix au cours de l'or consiste à comparer le prix affiché de chaque bijou à ce que coûterait aujourd'hui son remplacement.",
   "intertitres": {
     "gain": "Savoir quelles pièces regarder d'abord",
@@ -75,7 +75,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "entreprises-accompagnement-ia-tpe-pme-gestion"
   },
   "image": {
     "alt": "Trois bijoux fictifs ; le jonc, sous son coût de remplacement, est mis en couleur.",
@@ -89,7 +89,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Revoyez vos prix de vitrine au cours de l'or",
     "resume_court": "Chaque mois, le coût de remplacement des pièces est recalculé et les prix à revoir sortent en liste.",

@@ -1,9 +1,9 @@
 {
   "id": "PI-17",
   "requete_principale": "rapport mensuel pour la banque",
-  "titre_question": "Comment préparer un rapport mensuel pour la banque avec l'IA ?",
-  "meta_description": "Préparer un rapport mensuel pour la banque avec l'IA : chiffres comparés et écarts expliqués à relire. Exemple sur données fictives, conditions et limites.",
-  "reponse_directe": "L'IA peut préparer un rapport mensuel pour la banque ou les associés : chiffres comparés au mois précédent, écarts marquants et phrases d'explication en langage clair. Axion-IA.com met en place cette préparation avec les TPE et les PME ; vous relisez, complétez et envoyez.",
+  "titre_question": "L'IA peut-elle rédiger un rapport mensuel pour la banque ?",
+  "meta_description": "Un rapport mensuel pour la banque rédigé avec l'IA : chiffres comparés au mois précédent, écarts expliqués par vos notes et causes à vérifier.",
+  "reponse_directe": "L'IA peut rédiger un projet de rapport mensuel pour la banque ou les associés, avec les chiffres comparés au mois précédent et les écarts expliqués. Pour une TPE ou une PME, Axion-IA.com prépare la trame ; le dirigeant relit, complète et envoie.",
   "definition": "Un rapport mensuel pour la banque est un document court qui présente les chiffres du mois, les compare au mois précédent et explique les écarts qui comptent.",
   "intertitres": {
     "gain": "Des chiffres expliqués, prêts à relire",
@@ -76,7 +76,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "entreprises-accompagnement-ia-tpe-pme-gestion"
   },
   "image": {
     "alt": "Trois lignes fictives du tableau sur les écarts d'août ; les factures en attente sont mises en couleur.",
@@ -90,7 +90,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Le rapport du mois préparé pour la banque et les associés",
     "resume_court": "Chiffres, comparaisons et projet d'explication sont préparés chaque mois ; la personne responsable relit, complète et envoie.",

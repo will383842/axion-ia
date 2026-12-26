@@ -354,6 +354,7 @@ export const ADRESSES_REFONTE: Readonly<Record<PageRefonte, AdresseRefonte>> = {
     libelle: "Opposition au vivier (page à jeton)",
     modifiable: false,
   },
+  robot: { chemin: "/fr/robot", libelle: "Robot de collecte", modifiable: false },
   "pour-tpe": { chemin: "/fr/pour/tpe", libelle: "L'IA pour les TPE", modifiable: true },
   "pour-pme": { chemin: "/fr/pour/pme", libelle: "L'IA pour les PME", modifiable: true },
   "pour-associations": {

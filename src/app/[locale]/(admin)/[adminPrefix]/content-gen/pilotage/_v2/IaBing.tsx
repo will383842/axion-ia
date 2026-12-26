@@ -15,6 +15,7 @@ import type {
   ReleveBingEcran,
   RobotsIa,
 } from "@/server/seo-pilotage/lecture-unique/ia-bing";
+import type { EnvoiBing } from "@/server/seo-pilotage/lecture-unique/envois-bing";
 import type { ResumeSuiviBing } from "@/server/seo-pilotage/bing/temoin";
 import type { SourcesEcran } from "@/server/seo-pilotage/sources-trafic/historique";
 
@@ -305,6 +306,76 @@ export function ReleveBingBlocs({ donnees }: { readonly donnees: ReleveBingEcran
         </AdminCard>
       ) : null}
     </>
+  );
+}
+
+/** Précision d'un expéditeur (`content-indexnow/cron`) : ce qui a déclenché l'envoi. */
+const EXPEDITEURS_BING: Readonly<Record<string, string>> = {
+  "content-indexnow": "Contenus (origine non précisée)",
+  "content-indexnow/content-gen": "Contenus : publication d'un article",
+  "content-indexnow/manual": "Contenus : action dans la console",
+  "content-indexnow/cron": "Contenus : tâche automatique (actualités archivées)",
+  "content-indexnow/tier-promote": "Contenus : tâche automatique (articles reclassés)",
+  "admin-blog": "Blog, depuis la console",
+  "admin-case-studies": "Cas concrets, depuis la console",
+  "admin-help": "Centre d'aide, depuis la console",
+  equipe: "Pages d'équipe",
+  faq: "FAQ, depuis la console",
+  joboffer: "Offres d'emploi, depuis la console",
+  "visibilite-ping": "Bouton de cette page",
+};
+
+/** Qui a consommé le quota Bing : un nombre par jour et par expéditeur, jamais une adresse. */
+export function EnvoisBingBloc({ donnees }: { readonly donnees: ReadonlyArray<EnvoiBing> | null }) {
+  const titre = "Envois à Bing, par expéditeur";
+  if (donnees === null) return <Indisponible titre={titre} />;
+  const colonnes: AdminTableColumn<EnvoiBing>[] = [
+    { key: "jour", header: "Jour", cell: (l) => jourCourt(l.jour) },
+    {
+      key: "qui",
+      header: "Expéditeur",
+      cell: (l) => EXPEDITEURS_BING[l.expediteur] ?? l.expediteur,
+    },
+    { key: "ok", header: "Acceptées", align: "right", cell: (l) => nombre(l.acceptees) },
+    { key: "non", header: "Refusées", align: "right", cell: (l) => nombre(l.refusees) },
+  ];
+  return (
+    <AdminCard>
+      <div className="space-y-3">
+        <h3 className="text-base font-semibold">{titre}</h3>
+        <p className="admin-meta-block">
+          Adresses envoyées à Bing par le site et ses tâches, sur 7 jours. Le jour de Bing commence
+          à minuit UTC. L&apos;envoi quotidien, lancé sur GitHub, n&apos;est pas compté ici.
+        </p>
+        {donnees.length === 0 ? (
+          <AdminFeu etat="indisponible" libelle="Aucun envoi compté" />
+        ) : (
+          <AdminTable
+            columns={colonnes}
+            rows={[...donnees]}
+            getRowId={(l) => `${l.jour}-${l.expediteur}`}
+            caption="Adresses envoyées à Bing par jour et par expéditeur"
+          />
+        )}
+      </div>
+    </AdminCard>
+  );
+}
+
+/** Actualités de plus de 90 jours encore en ligne : un nombre, aucune action. */
+export function ActualitesAnciennesBloc({ nombre: n }: { readonly nombre: number | null }) {
+  const titre = "Actualités de plus de 90 jours encore en ligne";
+  if (n === null) return <Indisponible titre={titre} />;
+  return (
+    <AdminCard>
+      <h3 className="text-base font-semibold">{titre}</h3>
+      <p className="text-2xl font-semibold">{nombre(n)}</p>
+      <p className="admin-meta-block">
+        Une tâche les retire du site chaque jour à 05:00 UTC et en examine 200 au plus.
+        Quelques-unes en attente, c&apos;est normal. Un nombre qui reste haut plusieurs jours :
+        certaines peuvent ne jamais être retirées.
+      </p>
+    </AdminCard>
   );
 }
 

@@ -23,7 +23,7 @@ describe("GEO-E · stratège", () => {
 describe("GEO-E · rédacteur", () => {
   it("demande une réponse directe dès les 1 à 2 premières phrases sous chaque H2, dans la longueur déjà contrôlée", () => {
     expect(PROMPT_REDACTEUR_SYSTEME).toMatch(
-      /Sous chaque H2[^\n]*<p data-aeo="answer">[^\n]*1 à 2 premières phrases[^\n]*40 à 60 mots/,
+      /Sous chaque H2[^\n]*<p data-aeo='answer'>[^\n]*1 à 2 premières phrases[^\n]*40 à 60 mots/,
     );
     // 40 à 60 mots en 1 à 2 phrases seulement contredirait « phrases courtes » (longue : plus de 30 mots).
     expect(PROMPT_REDACTEUR_SYSTEME).toContain(

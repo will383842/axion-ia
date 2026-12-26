@@ -43,6 +43,7 @@ export const CODES_REFUS = [
   "coupe_circuit",
   "plafond_atteint",
   "refus_humain",
+  "panne_api",
   "autre",
 ] as const;
 
@@ -82,6 +83,7 @@ export const LIBELLES_CODES: Readonly<Record<CodeRefus, string>> = {
   coupe_circuit: "Mis en attente : plafond du jour ou coupe-circuit déclenché",
   plafond_atteint: "Abandon : plafond de coût ou de tentatives atteint",
   refus_humain: "Refusé par une personne (motif saisi à part)",
+  panne_api: "Abandon : panne de l'API pendant la collecte",
   autre: "Autre raison (voir le détail)",
 };
 
@@ -164,6 +166,7 @@ export const CODES_HORS_CRITERE = [
   "plagiat",
   "plafond_atteint",
   "refus_humain",
+  "panne_api",
   "autre",
 ] as const satisfies readonly CodeRefus[];
 

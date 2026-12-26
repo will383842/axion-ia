@@ -6,7 +6,7 @@
 import type { Proposition } from "./plan";
 
 export interface Options {
-  mode: "dry-run" | "apply" | "restore";
+  mode: "dry-run" | "apply" | "restore" | "restore-dernier";
   planSha: string | null;
   only: Set<string> | null;
   rapport: string | null;
@@ -14,8 +14,9 @@ export interface Options {
   urls: string | null;
 }
 
-const MODES = ["--dry-run", "--apply", "--restore"];
+const MODES = ["--dry-run", "--apply", "--restore", "--restore-dernier"];
 const AVEC_VALEUR = ["--plan-sha=", "--only=", "--report=", "--overrides=", "--urls="];
+const SHA256 = /^[0-9a-f]{64}$/i;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function lireOnly(argv: readonly string[]): Set<string> | null {
@@ -44,11 +45,22 @@ export function lireOptions(argv: readonly string[]): Options {
     argv.find((a) => a.startsWith(`--${nom}=`))?.slice(nom.length + 3) ?? null;
   const modes = MODES.filter((m) => argv.includes(m));
   if (modes.length > 1)
-    throw new Error("Un seul mode à la fois : --dry-run | --apply | --restore.");
-  const mode = modes[0] === "--apply" ? "apply" : modes[0] === "--restore" ? "restore" : "dry-run";
+    throw new Error(
+      "Un seul mode à la fois : --dry-run | --apply | --restore | --restore-dernier.",
+    );
+  const mode = (modes[0]?.slice(2) ?? "dry-run") as Options["mode"];
+  let planSha = val("plan-sha");
+  if (mode === "restore-dernier") {
+    const unique = argv.filter((a) => a.startsWith("--plan-sha=")).length === 1;
+    if (!unique || !planSha || !SHA256.test(planSha))
+      throw new Error(
+        "--restore-dernier exige un seul --plan-sha=<PLAN_SHA complet, 64 caractères hexadécimaux> : celui du passage à défaire. Rien n'a été lu ni écrit.",
+      );
+    planSha = planSha.toLowerCase();
+  }
   return {
     mode,
-    planSha: val("plan-sha"),
+    planSha,
     only,
     rapport: val("report"),
     overrides: val("overrides"),

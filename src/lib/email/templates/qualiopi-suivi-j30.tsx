@@ -26,9 +26,9 @@ export const qualiopiSuiviJ30Subject = (
 ): string => {
   const p = payload as unknown as Payload;
   if (locale === "fr") {
-    return objetCompose("Questionnaire à froid —", p.titreFormation ?? "Formation");
+    return objetCompose("Questionnaire à froid :", p.titreFormation ?? "Formation");
   }
-  return objetCompose("Cold questionnaire —", p.titreFormation ?? "Training");
+  return objetCompose("Cold questionnaire:", p.titreFormation ?? "Training");
 };
 
 export function QualiopiSuiviJ30Email({

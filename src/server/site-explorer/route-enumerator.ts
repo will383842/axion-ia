@@ -49,14 +49,27 @@ import { AUTOMATISATION_SLUGS_FR } from "@/content/automatisations";
 import { listGlossaryTermSlugs } from "@/content/glossary-extension";
 import { getAllStackToolSlugs } from "@/content/stack-ia-details";
 import { PRESS_RELEASES } from "@/content/press";
-import { SLUGS_RETIRES } from "@/lib/presse/communiques-retires";
+import { communiqueRetire, SLUGS_RETIRES } from "@/lib/presse/communiques-retires";
+import { communiqueIndexable } from "@/server/press/indexabilite";
+import { avisPubliesStrict } from "@/server/reviews/presence";
+import {
+  isQualiopiCertificationObtenue,
+  isQualiopiPublicDisclosureEnabled,
+} from "@/server/qualiopi/config/flag";
+import { CAS_CONCRETS_AFFICHES } from "@/content/preuves-sociales";
+import { PRIX_PUBLICS_AFFICHES } from "@/content/pricing";
+import { isGalleryPageIndexable, slugCanoniqueJumelle } from "@/server/image-bank/indexabilite";
 import {
   buildKnowledgeSitemapChunk,
   countKnowledgePublicEntries,
 } from "@/server/exporters/knowledge-sitemap";
 
 import type { SiteRouteType } from "../../../prisma/generated/client";
-import type { ArticleIndexationTier } from "./indexability";
+import {
+  RAISONS_HORS_INDEX,
+  type ArticleIndexationTier,
+  type RaisonHorsIndex,
+} from "./indexability";
 import { TRADUCTION_SANS_RETIREES } from "@/lib/galerie/images-retirees";
 
 const LOCALE = "fr";
@@ -77,6 +90,8 @@ export interface EnumeratedRoute {
   cityIds?: string[];
   /** Tier d'indexation (articles DB) — propagé à `computeIndexability`. */
   articleTier?: ArticleIndexationTier | string | null;
+  /** Page hors index exprès, quand la source le sait (galerie, presse) — idem. */
+  raisonHorsIndex?: RaisonHorsIndex;
 }
 
 // ─────────────────────────── Helpers ───────────────────────────
@@ -218,19 +233,46 @@ async function enumCaseStudiesDb(): Promise<EnumeratedRoute[]> {
     );
 }
 
-async function enumGallery(): Promise<EnumeratedRoute[]> {
+export async function enumGallery(): Promise<EnumeratedRoute[]> {
   const items = await prisma.imageAssetTranslation.findMany({
     where: { languageCode: "fr", isPublished: true, AND: [TRADUCTION_SANS_RETIREES] },
-    select: { slug: true, imageId: true },
+    select: {
+      slug: true,
+      imageId: true,
+      description: true,
+      aiSummary: true,
+      image: {
+        select: {
+          module: true,
+          targetCity: true,
+          geoPlacename: true,
+          isActive: true,
+          deletedAt: true,
+          publishedAt: true,
+        },
+      },
+    },
   });
+  // Mêmes règles que la page et le plan d'images : `noindex`, ou canonique vers la fiche principale EN LIGNE.
+  const enLigne = new Map(
+    items
+      .filter((t) => t.image.isActive && !t.image.deletedAt && t.image.publishedAt)
+      .map((t) => [t.slug, t] as const),
+  );
   const out: EnumeratedRoute[] = [];
   for (const t of items) {
     if (!t.slug) continue;
+    const raison = !isGalleryPageIndexable("fr", t, t.image)
+      ? RAISONS_HORS_INDEX.ficheNoindex
+      : (await slugCanoniqueJumelle(t.slug, (s) => enLigne.get(s) ?? null))
+        ? RAISONS_HORS_INDEX.canoniqueAilleurs
+        : null;
     out.push(
       dbRoute(`/fr/galerie/[slug]`, t.slug, {
         source: "prisma:image_assets",
         sourceDbTable: "image_assets",
         sourceDbId: t.imageId,
+        ...(raison ? { raisonHorsIndex: raison } : {}),
       }),
     );
     out.push(
@@ -238,6 +280,8 @@ async function enumGallery(): Promise<EnumeratedRoute[]> {
         source: "prisma:image_assets",
         sourceDbTable: "image_assets",
         sourceDbId: t.imageId,
+        // Recensée (une mise en index malgré le blocage doit se voir), jamais « à indexer ».
+        raisonHorsIndex: RAISONS_HORS_INDEX.robots,
       }),
     );
   }
@@ -472,13 +516,49 @@ function enumFixtureContent(): EnumeratedRoute[] {
   add(`/fr/implementation/par-fonction/[slug]`, AUTOMATISATION_SLUGS_FR, "content:automatisations");
   add(`/fr/stack-ia/[slug]`, getAllStackToolSlugs(), "content:stack-ia");
 
-  // Presse
-  const pressSlugs = (PRESS_RELEASES as ReadonlyArray<{ slug: string }>)
-    .map((r) => r.slug)
-    .filter((slug) => !SLUGS_RETIRES.has(slug));
-  add(`/fr/presse/[slug]`, pressSlugs, "content:press");
-
   return out;
+}
+
+/**
+ * Communiqués du dépôt. La page ne sert que ceux PUBLIÉS depuis la console : non publié, elle répond 404 ;
+ * forme retirée, elle redirige ; trop court, elle est en `noindex`. Base illisible : l'appelant garde les
+ * adresses sans raison, une panne ne fait jamais passer une page pour fermée exprès.
+ */
+export async function enumPresse(): Promise<EnumeratedRoute[]> {
+  const routes = PRESS_RELEASES.filter((r) => !SLUGS_RETIRES.has(r.slug)).map((r) =>
+    fsListRoute(`/fr/presse/[slug]`, r.slug, "content:press"),
+  );
+  // Construction du site : la base est un leurre qui répond « vide », il ne dit rien des communiqués.
+  if (process.env["DATABASE_URL"]?.includes("stub.invalid")) return routes;
+  try {
+    const publies = await prisma.pressReleaseTranslation.findMany({
+      where: {
+        locale: LOCALE,
+        slug: { in: routes.map((r) => r.pathSlug!) },
+        release: { status: "published", deletedAt: null },
+      },
+      select: {
+        slug: true,
+        title: true,
+        dek: true,
+        body: true,
+        release: { select: { pdfStoragePath: true } },
+      },
+    });
+    const parSlug = new Map(publies.map((p) => [p.slug, p]));
+    return routes.map((r) => {
+      const p = parSlug.get(r.pathSlug!);
+      if (!p) return { ...r, raisonHorsIndex: RAISONS_HORS_INDEX.eteinte };
+      const texte = { slug: p.slug, title: p.title, dek: p.dek ?? "", body: p.body ?? "" };
+      if (communiqueRetire(texte)) return { ...r, raisonHorsIndex: RAISONS_HORS_INDEX.redirigee };
+      return communiqueIndexable({ body: p.body, pdfUrl: p.release.pdfStoragePath })
+        ? r
+        : { ...r, raisonHorsIndex: RAISONS_HORS_INDEX.fermee };
+    });
+  } catch (e) {
+    console.warn("[route-enumerator] communiqués illisibles :", (e as Error).message);
+    return routes;
+  }
 }
 
 // ─────────────────────────── Orchestration ───────────────────────────
@@ -506,6 +586,7 @@ export async function enumerateAllRoutes(): Promise<EnumeratedRoute[]> {
     ["articles", enumArticles],
     ["case-studies", enumCaseStudiesDb],
     ["gallery", enumGallery],
+    ["press", enumPresse],
     ["authors", enumAuthors], // avant team-members : la source authors gagne sur williams/manon
     ["team-members", enumTeamMembers],
     ["videos", enumVideos],
@@ -525,7 +606,28 @@ export async function enumerateAllRoutes(): Promise<EnumeratedRoute[]> {
     }
   }
 
-  return [...all, ...dedoublonnerParChemin(nouvelles)];
+  return appliquerInterrupteurs([...all, ...dedoublonnerParChemin(nouvelles)]);
+}
+
+/** Pages que le site éteint ou redirige par un interrupteur : mêmes fonctions que les pages elles-mêmes. */
+export async function appliquerInterrupteurs(
+  routes: EnumeratedRoute[],
+): Promise<EnumeratedRoute[]> {
+  const { eteinte, fermee, redirigee } = RAISONS_HORS_INDEX;
+  const raisons = new Map<string, RaisonHorsIndex>();
+  if (!CAS_CONCRETS_AFFICHES) raisons.set("/fr/cas-concrets/[slug]", eteinte);
+  if (!videosSiteActives()) raisons.set("/fr/videos", eteinte);
+  if (!isQualiopiPublicDisclosureEnabled() || !isQualiopiCertificationObtenue())
+    raisons.set("/fr/certification-qualiopi", eteinte);
+  if (!isQualiopiCertificationObtenue() || !PRIX_PUBLICS_AFFICHES)
+    raisons.set("/fr/catalogue", redirigee);
+  // Lecture stricte : une base en panne lève, elle ne fait pas croire que les avis sont masqués.
+  const avis = await avisPubliesStrict().catch(() => null);
+  if (avis === false) raisons.set("/fr/avis", fermee);
+  return routes.map((r) => {
+    const raison = raisons.get(r.pathPattern);
+    return raison && !r.raisonHorsIndex ? { ...r, raisonHorsIndex: raison } : r;
+  });
 }
 
 /**

@@ -74,4 +74,92 @@ describe("gscInspecterUrlDetaille", () => {
       (await gscInspecterUrlDetaille("https://axion-ia.com/fr", { fetchImpl: f as never })).etat,
     ).toBe("erreur");
   });
+
+  it("558 : dit ce qui se réessaie (5xx, réseau, réponse coupée), et l'attente demandée par Google", async () => {
+    const avec = (status: number, attente: string) => ({
+      ...rep(status),
+      headers: new Headers({ "retry-after": attente }),
+    });
+    expect(await appel([JETON, avec(429, "30")])).toEqual({ etat: "quota", attendreMs: 30_000 });
+    expect(await appel([JETON, avec(503, "7")])).toEqual({
+      etat: "erreur",
+      passager: true,
+      attendreMs: 7_000,
+    });
+    expect(await appel([JETON, avec(429, "bientôt")])).toEqual({ etat: "quota" });
+    expect(await appel([JETON, rep(500)])).toEqual({ etat: "erreur", passager: true });
+    // La page elle-même est refusée : rien à réessayer.
+    expect(await appel([JETON, rep(400)])).toEqual({ etat: "erreur" });
+    expect(await appel([JETON, rep(200, {})])).toEqual({ etat: "erreur" });
+  });
+
+  it("jeton très lent PUIS inspection muette : un seul délai pour les deux, pas deux", async () => {
+    const vrai = AbortSignal.timeout.bind(AbortSignal);
+    // 20 s deviennent 200 ms ; le jeton en prend 150.
+    const delai = vi.spyOn(AbortSignal, "timeout").mockImplementation((ms) => vrai(ms / 100));
+    try {
+      vi.resetModules();
+      const { gscInspecterUrlDetaille } = await import("../gsc-client");
+      const coupable = (init: RequestInit | undefined, ms?: number) =>
+        new Promise((ok, refuser) => {
+          init?.signal?.addEventListener("abort", () => refuser(new Error("coupé")));
+          if (ms !== undefined) setTimeout(() => ok(JETON), ms);
+        });
+      const f = vi
+        .fn()
+        .mockImplementationOnce((_u, init) => coupable(init, 150))
+        .mockImplementationOnce((_u, init) => coupable(init));
+      const debut = performance.now();
+      expect(
+        await gscInspecterUrlDetaille("https://axion-ia.com/fr", { fetchImpl: f as never }),
+      ).toEqual({ etat: "erreur", passager: true });
+      expect(f).toHaveBeenCalledTimes(2);
+      // Deux délais séparés donnaient 350 ms, soit 35 s en vrai. 300 ms = les 30 s du worker.
+      expect(performance.now() - debut).toBeLessThan(300);
+    } finally {
+      delai.mockRestore();
+    }
+  });
+
+  it("jeton arrivé après l'échéance : gardé pour l'appel suivant", async () => {
+    const vrai = AbortSignal.timeout.bind(AbortSignal);
+    const delai = vi.spyOn(AbortSignal, "timeout").mockImplementation((ms) => vrai(ms / 1000));
+    try {
+      vi.resetModules();
+      const { gscInspecterUrlDetaille, getGscCachedToken } = await import("../gsc-client");
+      const f = vi.fn(() => new Promise((ok) => setTimeout(() => ok(JETON), 80)));
+      const appelLent = gscInspecterUrlDetaille("https://axion-ia.com/fr", {
+        fetchImpl: f as never,
+      });
+      expect(await appelLent).toEqual({ etat: "erreur", passager: true });
+      expect(getGscCachedToken()).toBeNull();
+      await vi.waitFor(() => expect(getGscCachedToken()?.token).toBe("AT"));
+    } finally {
+      delai.mockRestore();
+    }
+  });
+
+  it.each(["le jeton", "l'inspection"])("Google muet sur %s : l'appel est coupé", async (quoi) => {
+    const minuterie = new AbortController();
+    const delai = vi.spyOn(AbortSignal, "timeout").mockReturnValue(minuterie.signal);
+    try {
+      vi.resetModules();
+      const { gscInspecterUrlDetaille } = await import("../gsc-client");
+      const muet = (_u: unknown, init?: RequestInit) =>
+        new Promise((_ok, refuser) => {
+          init?.signal?.addEventListener("abort", () => refuser(new Error("coupé")));
+          queueMicrotask(() => minuterie.abort());
+        });
+      const f = vi.fn().mockImplementation(muet);
+      if (quoi === "l'inspection") f.mockResolvedValueOnce(JETON);
+      const r = gscInspecterUrlDetaille("https://axion-ia.com/fr", { fetchImpl: f as never });
+      expect(await Promise.race([r, new Promise((ok) => setTimeout(ok, 1_000, "bloqué"))])).toEqual(
+        { etat: "erreur", passager: true },
+      );
+      // Sous les 30 s laissées au worker pour s'arrêter.
+      expect(Math.max(...delai.mock.calls.map(([ms]) => ms))).toBeLessThan(25_000);
+    } finally {
+      delai.mockRestore();
+    }
+  });
 });

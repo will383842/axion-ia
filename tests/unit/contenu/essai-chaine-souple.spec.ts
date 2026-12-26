@@ -2,7 +2,8 @@
 /**
  * C44 lot 3 : l'essai de la chaîne souple, en mode --sec (aucun appel réel, aucune base).
  */
-import { describe, expect, it, vi } from "vitest";
+import { estCritereFond } from "@/server/content-gen/chaine/contrat-porte";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   PLAFOND_ESSAI_USD,
   afficherBilan,
@@ -18,11 +19,30 @@ import {
   lireIdentifiantsCatalogue,
   lireOptions,
   resumeMarkdown,
+  detailLigne,
+  ecrireTextesConserves,
+  masquerSecrets,
+  nomTexteARelire,
+  nomTexteConserve,
+  nomTrace,
+  bilanRejeu,
+  ligneDefautVerificateur,
+  rejouerDossier,
+  pireCoutAppelUsd,
+  TARIFS_ESSAI,
   type Lanceur,
 } from "../../../scripts/contenu/essai-chaine-souple";
-import { readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { ChaineEteinteError } from "@/server/content-gen/chaine/roles/interrupteur";
-import { MODELES_ROLES } from "@/server/content-gen/chaine/roles/commun";
+import {
+  MODELES_ROLES,
+  estimerCoutMaxRole,
+  type AppelModele,
+} from "@/server/content-gen/chaine/roles/commun";
+import { creerAppelModeleChaine } from "@/server/content-gen/chaine/branchement/appel-modele-io";
+import { computeCost } from "@/server/content-gen/providers/anthropic";
 import type { Besoin, IssueContenu } from "@/server/content-gen/chaine/orchestrateur";
 import { PLAN_COMPLET } from "@/server/content-gen/plan-365/plan-complet";
 
@@ -330,7 +350,7 @@ describe("verdict aligné sur la production", () => {
     const md = resumeMarkdown(b, "2026-12-22");
     expect(md).toContain("Ce que l'essai ne reproduit pas");
     expect(md).toContain("CostLedger");
-    expect(md).toContain("dépassement borné par le contrôle avant appel");
+    expect(md).toContain("aucun appel ne part si son pire coût calculé dépasse le reste");
     expect(md.indexOf("ne reproduit pas")).toBeLessThan(md.indexOf("## Publiés"));
   });
 });
@@ -340,5 +360,632 @@ describe("options invalides", () => {
     expect(() => lireOptions(["--graine=abc"])).toThrow(/--graine doit être un entier/);
     expect(() => lireOptions(["--nombre=abc"])).toThrow(/--nombre doit être un entier/);
     expect(lireOptions(["--graine=7"]).graine).toBe(7);
+  });
+});
+
+describe("détail du coût et de la collecte", () => {
+  const mesure = {
+    requetes: 2,
+    miseEnForme: true,
+    recherches: 5,
+    lectures: 4,
+    jetonsEntree: 100,
+    jetonsCacheLus: 9000,
+    jetonsCacheEcrits: 3000,
+    jetonsSortie: 50,
+  };
+  const DIAGNOSTIC =
+    "collecte : 3 fait(s) proposé(s), 0 retenu(s)\n- date_absente : « x » [a.example/p]";
+  const lanceur = (echec = false) =>
+    creerLanceurAvecDependances({
+      creerAppel: (f) =>
+        (async () => {
+          await f.solder("e", 0.2, { input: 12100, output: 50 });
+          if (echec) throw new Error("réseau");
+          return { texte: "x", coutUsd: 0.2, mesure };
+        }) as never,
+      portsLecture: {} as never,
+      lancerContenu: async (_b, ports) => {
+        await ports.appel(requeteBidon()).catch(() => undefined);
+        await ports.appel(requeteBidon("redacteur")).catch(() => undefined);
+        await ports.enregistrerRefus({ role: "collecteur", preuve: DIAGNOSTIC } as never);
+        return issueAbandon("dossier_insuffisant", "Pas assez de faits");
+      },
+    });
+
+  it("journal et rapport : coût par rôle et par appel, recherches, lectures, diagnostic", async () => {
+    const b = await executerEssai({
+      mode: "vrai",
+      ids: catalogue.slice(0, 1),
+      lancer: lanceur(),
+    });
+    for (const sortie of [afficherBilan(b), resumeMarkdown(b, "2026-12-25")]) {
+      expect(sortie).toContain(
+        "coût par rôle : editeur 0.20 $ (1 appel(s)), redacteur 0.20 $ (1 appel(s))",
+      );
+      expect(sortie).toContain("5 recherche(s), 4 lecture(s), 2 requête(s) dont la mise en forme");
+      expect(sortie).toContain("3000 écrits en cache + 9000 relus du cache");
+      expect(sortie).toContain("collecte : 3 fait(s) proposé(s), 0 retenu(s)");
+      expect(sortie).toContain("- date_absente : « x » [a.example/p]");
+    }
+  });
+
+  it("un appel en échec mais payé reste compté", async () => {
+    const m = await lanceur(true)(besoinBidon, {} as never, 3);
+    expect(m.appels).toHaveLength(2);
+    expect(m.appels![0]).toMatchObject({ role: "editeur", coutUsd: 0.2, jetonsEntree: 12100 });
+    expect(m.appels![0]!.mesure).toBeUndefined();
+  });
+
+  it("mode sec : aucun détail inventé", async () => {
+    const b = await executerEssai({
+      mode: "sec",
+      ids: catalogue.slice(0, 1),
+      lancer: creerLanceurSec(),
+    });
+    expect(resumeMarkdown(b, "2026-12-25")).not.toContain("Détail par titre");
+  });
+});
+
+describe("les 3 $ de l'essai ne sont jamais dépassés (relecture 5)", () => {
+  const COLLECTE = {
+    role: "collecteur",
+    modele: MODELES_ROLES.collecteur,
+    system: "s".repeat(3000),
+    user: "u".repeat(1000),
+    maxTokens: 12000,
+    outils: ["web_search", "web_fetch"],
+    maxRecherches: 8,
+    maxLectures: 10,
+    schemaJson: { type: "object" },
+  } as unknown as Parameters<AppelModele>[0];
+
+  it("tarifs de l'essai, cache compris : ceux du calcul de coût réel", () => {
+    for (const [modele, t] of Object.entries(TARIFS_ESSAI)) {
+      expect(computeCost(modele, 1e6, 0, 0, 0)).toBeCloseTo(t.entree);
+      expect(computeCost(modele, 0, 1e6, 0, 0)).toBeCloseTo(t.sortie);
+      expect(computeCost(modele, 0, 0, 1e6, 0)).toBeCloseTo(t.relecture);
+      expect(computeCost(modele, 0, 0, 0, 1e6)).toBeCloseTo(t.ecriture);
+    }
+    for (const m of Object.values(MODELES_ROLES)) expect(TARIFS_ESSAI[m]).toBeDefined();
+  });
+
+  it("le pire coût couvre 8 recherches de 10 000 jetons et 10 lectures successives, cache compris", () => {
+    // Boucle du serveur rejouée tour par tour, dans plusieurs ordres.
+    const simuler = (tours: number[]) => {
+      let contexte = 1000 + 12000;
+      let [ecrits, relus] = [contexte, 0];
+      for (const r of tours) {
+        relus += contexte;
+        ecrits += r;
+        contexte += r;
+      }
+      return computeCost(COLLECTE.modele, 0, 12000, relus, ecrits) + 8 * 0.01;
+    };
+    const [r, l] = [Array<number>(8).fill(10000), Array<number>(10).fill(8000)];
+    const pire = pireCoutAppelUsd(COLLECTE.modele, COLLECTE);
+    for (const ordre of [
+      [...r, ...l],
+      [...l, ...r],
+    ])
+      expect(pire).toBeGreaterThan(simuler(ordre));
+    expect(pire).toBeGreaterThan(estimerCoutMaxRole(COLLECTE.modele, COLLECTE));
+    expect(pire).toBeLessThan(1.5);
+  });
+
+  /** Le VRAI `creerAppelModeleChaine`, avec une API simulée : réservation et solde de l'essai. */
+  const lancerCollectes = (appeler: () => Promise<unknown>, nombre: number, budget: number) =>
+    creerLanceurAvecDependances({
+      creerAppel: (f) =>
+        creerAppelModeleChaine("essai", "blog_article", {
+          env: { DATABASE_URL: "essai-sans-base" },
+          reserver: f.reserver as never,
+          solder: f.solder as never,
+          appeler: appeler as never,
+        }),
+      portsLecture: {} as never,
+      lancerContenu: async (_b, ports) => {
+        for (let i = 0; i < nombre; i++) await ports.appel(COLLECTE).catch(() => undefined);
+        return issueAbandon("dossier_insuffisant", "fin");
+      },
+    })(besoinBidon, {} as never, budget);
+  /** Une passe au pire : tout en cache, sortie pleine. */
+  const passe = (stop_reason: string) => ({
+    content: [{ type: "text", text: "notes" }],
+    stop_reason,
+    usage: {
+      input_tokens: 0,
+      output_tokens: 12000,
+      cache_creation_input_tokens: 173000,
+      cache_read_input_tokens: 1_700_000,
+      server_tool_use: { web_search_requests: 8 },
+    },
+  });
+
+  it.each(["end_turn", "pause_turn"])("appels au pire coût en série (%s)", async (arret) => {
+    for (const budget of [0.5, 0.9, 1.2, 1.9, 2.4, 3]) {
+      const appeler = vi.fn(async () => passe(arret));
+      const m = await lancerCollectes(appeler, 8, budget);
+      const paye = appeler.mock.calls.length * 0.8025;
+      expect(paye, `budget ${budget}`).toBeLessThanOrEqual(budget);
+      expect(m.depenseUsd).toBeGreaterThanOrEqual(paye - 1e-9);
+      expect(m.arretEssai).toBe(true);
+    }
+  });
+
+  it("reste inférieur au pire coût : l'appel ne part pas, alors que l'ancienne estimation l'admettait", async () => {
+    const ancienne = estimerCoutMaxRole(COLLECTE.modele, COLLECTE);
+    const appeler = vi.fn(async () => passe("end_turn"));
+    await lancerCollectes(appeler, 1, ancienne + 0.05);
+    expect(appeler).not.toHaveBeenCalled();
+  });
+
+  it("appel payé puis perdu : sa réservation est retirée du budget des titres suivants", async () => {
+    const vus: number[] = [];
+    const lancer: Lanceur = async (_b, _s, reste) => {
+      vus.push(reste);
+      return lancerCollectes(
+        async () => {
+          throw new Error("coupure réseau");
+        },
+        1,
+        reste,
+      );
+    };
+    const b = await executerEssai({ mode: "vrai", ids: catalogue.slice(0, 2), lancer });
+    const pire = pireCoutAppelUsd(COLLECTE.modele, COLLECTE);
+    expect(vus[1]).toBeCloseTo(3 - pire);
+    expect(b.totalUsd).toBeCloseTo(2 * pire);
+  });
+});
+
+describe("un titre arrêté par le budget n'est pas un titre traité", () => {
+  const lancer: Lanceur = async (besoin, sujet, reste) =>
+    sujet.id === catalogue[0]
+      ? creerLanceurSec(2.41)(besoin, sujet, reste)
+      : {
+          issue: issueAbandon("autre", "Plafond de l'essai atteint"),
+          jetonsEntree: 0,
+          jetonsSortie: 0,
+          arretEssai: true,
+          depenseUsd: 0.1,
+        };
+
+  it("il figure sous « Reste à faire », jamais sous « Publiés », et le code de sortie vaut 1", async () => {
+    const ids = catalogue.slice(0, 3);
+    const b = await executerEssai({ mode: "vrai", ids, lancer });
+    expect(b.restants.map((r) => r.id)).toEqual(ids.slice(1));
+    const md = resumeMarkdown(b, "2026-12-25");
+    const [avant, reste] = md.split("## Reste à faire");
+    const publies = avant!.split("## Publiés avec avertissements")[1]!;
+    expect(md.split("\n").slice(0, 6).join("\n")).toContain("2 titre(s) demandé(s) non traité(s)");
+    for (const id of ids.slice(1)) {
+      expect(publies).not.toContain(`| ${id} |`);
+      expect(reste).toContain(`- ${id} : `);
+    }
+    expect(reste).toContain("arrêté en cours, 0.10 $ dépensés");
+    expect(publies).toContain(`| ${ids[0]} |`);
+    expect(afficherBilan(b)).toContain("Reste à faire (2)");
+    expect(codeSortie(b)).toBe(1);
+  });
+
+  it("titres jamais lancés, faute de budget : code de sortie 1 aussi", async () => {
+    const b = await executerEssai({
+      mode: "sec",
+      ids: catalogue.slice(0, 3),
+      lancer: creerLanceurSec(1.5),
+    });
+    expect(b.restants).toHaveLength(1);
+    expect(codeSortie(b)).toBe(1);
+  });
+
+  it("le workflow garde son rapport avec un code non nul", () => {
+    const yml = readFileSync(".github/workflows/essai-chaine-souple.yml", "utf8");
+    for (const etape of ["Résumé", "Artefact du rapport"])
+      expect(yml).toMatch(new RegExp(`- name: ${etape}\\n\\s+if: always\\(\\)`));
+  });
+});
+
+describe("abandon : cause réelle, trace et texte conservé", () => {
+  const CLE = "sk-ant-api03-ABCDEFGHIJKLMNOP";
+  const texteConserve = {
+    directAnswer: "Réponse gardée.",
+    bodyHtml: "<p>Corps gardé.</p>",
+    faq: [],
+    h1DansSortieBrute: false,
+  };
+  const lanceur = (critere: string | undefined, raison = "Plafond de réécritures atteint") =>
+    creerLanceurAvecDependances({
+      creerAppel: () => (async () => ({ texte: "", coutUsd: 0 })) as never,
+      portsLecture: {} as never,
+      lancerContenu: async (_b, ports) => {
+        await ports.enregistrerRefus({
+          contenuId: "c",
+          role: "redacteur",
+          code: "autre",
+          raison: "Renvoi en réécriture (fond)",
+          critere: "chiffre_sans_source",
+          preuve: "première",
+          tentative: 1,
+          coutUsd: 0,
+        });
+        await ports.journaliser({
+          contenuId: "c",
+          etat: "redige",
+          coutUsd: 0,
+          parRole: {},
+          detail: "réparation sans appel impossible : plus de 20 % des mots à retirer",
+        });
+        await ports.enregistrerRefus({
+          contenuId: "c",
+          role: "redacteur",
+          code: "plafond_atteint",
+          raison,
+          ...(critere ? { critere, preuve: `preuve ${critere} ${CLE}` } : {}),
+          tentative: 2,
+          coutUsd: 0,
+        });
+        return { ...issueAbandon("plafond_atteint", raison), texteConserve } as never;
+      },
+    });
+  const essai = (l: Lanceur) =>
+    executerEssai({ mode: "vrai", ids: catalogue.slice(0, 1), lancer: l });
+
+  it("verdict FOND affiché avec critère et preuve, refus listés dans l'ordre, sans secret", async () => {
+    const b = await essai(lanceur("chiffre_hors_dossier"));
+    expect(b.lignes[0]!.verdict).toBe("retenu pour le FOND");
+    for (const sortie of [afficherBilan(b), resumeMarkdown(b, "2026-12-26")]) {
+      expect(sortie).toContain(
+        "critère chiffre_hors_dossier · preuve : preuve chiffre_hors_dossier",
+      );
+      expect(sortie.indexOf("refus 1 : rôle redacteur · code autre")).toBeGreaterThan(-1);
+      expect(sortie.indexOf("refus 2 : rôle redacteur · code plafond_atteint")).toBeGreaterThan(
+        sortie.indexOf("refus 1 :"),
+      );
+      expect(sortie).toContain("réparation sans appel impossible");
+      expect(sortie).not.toContain(CLE);
+    }
+  });
+
+  it("critère de forme : bloqué pour la FORME", async () => {
+    const b = await essai(lanceur("meta_longueur"));
+    expect(b.lignes[0]!.verdict).toBe("bloqué pour la FORME");
+  });
+
+  it.each([
+    [undefined, "Plafond de réécritures atteint"],
+    ["inconnu", "Plafond de réécritures atteint"],
+    ["chiffre_hors_dossier", "Plafond de coût atteint"],
+  ])("critère %s (%s) : cause non déterminée, jamais forme", async (critere, raison) => {
+    const b = await essai(lanceur(critere, raison));
+    const l = b.lignes[0]!;
+    expect(l.verdict).toBe("cause non déterminée");
+    expect(l.avertissementsForme).toEqual([]);
+    expect(l.problemesFond).toEqual([]);
+    expect(afficherBilan(b)).toContain("CAUSE NON DÉTERMINÉE");
+    expect(resumeMarkdown(b, "2026-12-26")).toContain("## Cause non déterminée");
+    expect(codeSortie(b)).toBe(1);
+  });
+
+  it("un sujet abandonné n'est jamais sous « Publiés », et son texte est écrit à côté du rapport", async () => {
+    const b = await essai(lanceur("chiffre_hors_dossier"));
+    const id = catalogue[0]!;
+    const publies = resumeMarkdown(b, "2026-12-26")
+      .split("## Publiés avec avertissements")[1]!
+      .split("\n## ")[0]!;
+    expect(publies).not.toContain(`| ${id} |`);
+    expect(resumeMarkdown(b, "2026-12-26")).toContain("## Abandonnés ou non jugés");
+    expect(detailLigne(b.lignes[0]!).join("\n")).toContain(nomTexteConserve(id));
+    const dossier = mkdtempSync(join(tmpdir(), "c44-"));
+    try {
+      // C44 : la trace JSON est écrite en plus, même à l'abandon.
+      expect(ecrireTextesConserves(b, dossier)).toEqual([nomTexteConserve(id), nomTrace(id)]);
+      expect(readFileSync(join(dossier, nomTexteConserve(id)), "utf8")).toContain("Corps gardé.");
+    } finally {
+      rmSync(dossier, { recursive: true, force: true });
+    }
+  });
+
+  it("le texte d'un article à relire est écrit à côté du rapport et cité dans le détail", async () => {
+    const ids = catalogue.slice(0, 1);
+    const b = await executerEssai({ mode: "vrai", ids, lancer: creerLanceurSec(0.1) });
+    const nom = nomTexteARelire(ids[0]!);
+    expect(nom).toBe(`C44-TEXTE-A-RELIRE-${ids[0]}.txt`);
+    expect(detailLigne(b.lignes[0]!).join("\n")).toContain(nom);
+    expect(detailLigne(b.lignes[0]!).join("\n")).not.toContain(nomTexteConserve(ids[0]!));
+    expect(codeSortie(b)).toBe(0);
+    const sec = await executerEssai({ mode: "sec", ids, lancer: creerLanceurSec(0.1) });
+    expect(detailLigne(sec.lignes[0]!).join("\n")).not.toContain(nom);
+    const dossier = mkdtempSync(join(tmpdir(), "c44-"));
+    try {
+      expect(ecrireTextesConserves(b, dossier)).toEqual([nom]);
+      expect(readFileSync(join(dossier, nom), "utf8")).toContain("<p>Simulé.</p>");
+    } finally {
+      rmSync(dossier, { recursive: true, force: true });
+    }
+  });
+
+  it("une adresse publique reste lisible ; une URL de base ou avec mot de passe est masquée", () => {
+    const env = {
+      NEXT_PUBLIC_SITE_URL: "https://axion-ia.com",
+      DATABASE_URL: "postgresql://base.interne:5432/app",
+      REDIS_URL: "redis://cache.interne:6379",
+      WEBHOOK_URL: "https://robot:motdepasse@crochet.example/x",
+    };
+    const t = masquerSecrets(
+      `<a href="https://axion-ia.com/fr/audit">audit</a> ${env.DATABASE_URL} ${env.REDIS_URL} ${env.WEBHOOK_URL}`,
+      env,
+    );
+    expect(t).toContain('href="https://axion-ia.com/fr/audit"');
+    expect(t).not.toMatch(/base\.interne|cache\.interne|motdepasse|crochet/);
+  });
+
+  it("masque les clés et les mots de passe d'URL", () => {
+    const t = masquerSecrets(
+      `x ${CLE} Bearer abcdefghij123 postgresql://u:motdepasse@h/db valeurvaleur`,
+      {
+        MA_CLE_API_KEY: "valeurvaleur",
+      },
+    );
+    expect(t).not.toMatch(/ABCDEFGH|abcdefghij123|motdepasse|valeurvaleur/);
+  });
+});
+
+describe("trace du vérificateur et de la FAQ", () => {
+  it("phrase visée (200 caractères au plus), motif, url morte et statut, FAQ vide et sa cause", async () => {
+    const lancer = creerLanceurAvecDependances({
+      creerAppel: () => (async () => ({ texte: "", coutUsd: 0 })) as never,
+      portsLecture: {} as never,
+      lancerContenu: async (_b, ports) => {
+        const base = { contenuId: "c", coutUsd: 0, parRole: {} };
+        await ports.journaliser({
+          ...base,
+          etat: "redige",
+          detail: "FAQ vide : 2 question(s) prévue(s) au brief, 0 rendue(s) par le rédacteur",
+        });
+        await ports.journaliser({
+          ...base,
+          etat: "verifie",
+          detail: "vérificateur : 3 défaut(s)",
+          defauts: [
+            { section: 3, motif: "non_examinee", phrase: "x".repeat(250) },
+            { section: 2, motif: "statut_http", url: "https://exemple.fr/page", statut: 404 },
+            { section: "faq", motif: "aucune_reponse", url: "https://exemple.fr/b", statut: null },
+          ],
+        });
+        return issueAbandon("plafond_atteint", "Plafond de réécritures atteint") as never;
+      },
+    });
+    const b = await executerEssai({ mode: "vrai", ids: catalogue.slice(0, 1), lancer });
+    for (const sortie of [afficherBilan(b), resumeMarkdown(b, "2026-12-26")]) {
+      expect(sortie).toContain(
+        `vérificateur, section 3 · motif : non_examinee · phrase : « ${"x".repeat(200)} »`,
+      );
+      expect(sortie).not.toContain("x".repeat(201));
+      expect(sortie).toContain(
+        "section 2 · motif : statut_http · url : https://exemple.fr/page · statut : 404",
+      );
+      expect(sortie).toContain("url : https://exemple.fr/b · statut : aucune réponse");
+      expect(sortie).toContain("FAQ vide : 2 question(s) prévue(s) au brief");
+    }
+  });
+});
+
+// ── C44 : trace JSON par titre et rejeu gratuit (`--rejeu=<dossier>`). Textes inventés. ──
+
+let dossier: string;
+describe("C44 : trace et rejeu", () => {
+  beforeEach(() => {
+    dossier = mkdtempSync(join(tmpdir(), "rejeu-"));
+  });
+  afterEach(() => rmSync(dossier, { recursive: true, force: true }));
+
+  const PHRASE = "Une méthode de classement claire évite souvent les oublis au bureau.";
+  const FAUX = "La loi oblige chaque bureau à classer ses dossiers papier.";
+  const URL_FAIT = "https://exemple.gouv.fr/page";
+  const article = {
+    directAnswer: "Une réponse courte et simple.",
+    bodyHtml: `<h2>Ranger ses dossiers</h2><p>${PHRASE} ${FAUX}</p>`,
+    faq: [{ question: "Comment commencer ?", answer: "Vous rangez un premier dossier." }],
+    h1DansSortieBrute: false,
+  };
+  const brief = {
+    verdict: "brief_pret" as const,
+    brief: { motCle: "classement", intention: "information", questions: [] },
+    structure: {
+      h1: "Comment ranger ses dossiers ?",
+      lecteur: { profil: "pme", metier: "services" },
+      faitsACollecter: [],
+      planHn: [{ type: "reponse", intitule: "Ranger ses dossiers" }],
+      gabaritCible: "guide",
+      liensInternes: [],
+      fourchetteMots: { min: 1, max: 3000 },
+      faqPrevue: [],
+      angleUnique: "a",
+    },
+    relectureHumaineObligatoire: false,
+  };
+  const faits = [
+    {
+      enonce: "Un fait.",
+      url: URL_FAIT,
+      editeur: "Exemple",
+      datePublication: "2026-03-01",
+      extrait: `Un extrait assez long. ${"x".repeat(9000)}`,
+      valeur: null,
+      confiance: "haute" as const,
+      texteReference: false,
+    },
+  ];
+  const reponseVerif = JSON.stringify({
+    affirmations: [
+      { affirmation: PHRASE, section: 0, verdict: "a_nuancer" },
+      { affirmation: FAUX, section: 0, verdict: "a_retirer" },
+    ],
+  });
+
+  async function essaiTrace() {
+    const id = "C496";
+    const lancer = creerLanceurAvecDependances({
+      creerAppel: (): AppelModele => async (r) => ({
+        texte:
+          r.role === "verificateur"
+            ? reponseVerif
+            : '{"corrections":[],"cle":"Bearer faux-jeton-de-test"}',
+        coutUsd: 0.01,
+        sources: [{ url: URL_FAIT, titre: "Page", texte: "Texte lu." }],
+      }),
+      portsLecture: {
+        testerLien: async (url) => ({ statut: 200, urlFinale: url }),
+        appelerPorte: async () => ({ etat: "erreur", message: "non utilisée" }),
+      },
+      lancerContenu: async (besoin, ports) => {
+        await ports.memoriserBrief?.(besoin.contenuId, brief as never);
+        await ports.memoriserFaits?.(besoin.contenuId, faits);
+        const requete = {
+          modele: "claude-sonnet-5",
+          system: "s",
+          maxTokens: 10,
+          resteRoleUsd: 1,
+        };
+        await ports.appel({ ...requete, role: "expert", user: "critique" } as never);
+        const faq = article.faq.map((f) => `${f.question} ${f.answer}`).join("\n");
+        await ports.appel({
+          ...requete,
+          role: "verificateur",
+          user: `<donnees source="article">\n${article.directAnswer}\n\n${article.bodyHtml}\n\n${faq}\n</donnees>\n\nautre`,
+        } as never);
+        await ports.journaliser({
+          contenuId: besoin.contenuId,
+          etat: "verifie",
+          coutUsd: 0,
+          parRole: {},
+          defauts: [{ section: 0, motif: "jugement_modele", phrase: FAUX, verdict: "a_retirer" }],
+        });
+        // Abandon : le fichier de trace doit être écrit quand même.
+        return {
+          issue: "abandonne",
+          code: "fait_non_source",
+          raison: "essai",
+          etatAtteint: "verifie",
+          coutUsd: 0.02,
+          texteConserve: article,
+        };
+      },
+    });
+    const bilan = await executerEssai({ mode: "vrai", ids: [id], lancer });
+    const ecrits = ecrireTextesConserves(bilan, dossier);
+    return { id, bilan, ecrits };
+  }
+
+  describe("trace JSON par titre", () => {
+    it("écrite même à l'abandon, secrets masqués, extrait borné, réponses et verdicts complets", async () => {
+      const { id, ecrits, bilan } = await essaiTrace();
+      expect(ecrits).toContain(nomTrace(id));
+      const brut = readFileSync(join(dossier, nomTrace(id)), "utf8");
+      expect(brut).not.toContain("faux-jeton-de-test");
+      const t = JSON.parse(brut);
+      expect(t.articleAvantReparation.bodyHtml).toBe(article.bodyHtml);
+      expect(t.articleAvantReparation.faq).toEqual(article.faq);
+      expect(t.articleFinal.bodyHtml).toBe(article.bodyHtml);
+      expect(t.faits[0].url).toBe(URL_FAIT);
+      expect(t.faits[0].extrait.length).toBeLessThanOrEqual(4000);
+      expect(t.faits[0].extraitTronque).toBe(true);
+      expect(t.echanges.map((e: { role: string }) => e.role)).toEqual(["expert", "verificateur"]);
+      expect(t.echanges[1].reponse).toBe(reponseVerif);
+      expect(t.verdictsVerificateur).toMatchObject([{ verdict: "a_retirer" }]);
+      expect(bilan.lignes[0]!.traces?.join("\n")).toContain("verdict : a_retirer");
+    });
+
+    it("chaque ligne du vérificateur affiche son verdict", () => {
+      expect(
+        ligneDefautVerificateur({
+          section: 1,
+          motif: "jugement_modele",
+          phrase: "Une phrase.",
+          verdict: "a_nuancer",
+        }),
+      ).toContain("verdict : a_nuancer");
+    });
+  });
+
+  describe("rejeu gratuit", { timeout: 60_000 }, () => {
+    it("option --rejeu", () => {
+      expect(lireOptions(["--rejeu=/tmp/x"]).rejeu).toBe("/tmp/x");
+      expect(() => lireOptions(["--rejeu=/tmp/x", "--vrai"])).toThrow();
+    });
+
+    it("JSON : tous les motifs, avertissements, réparation, et ce qui n'est pas rejoué", async () => {
+      await essaiTrace();
+      const r = await rejouerDossier(dossier);
+      expect(r.code).toBe(1);
+      expect(r.texte).toContain(FAUX);
+      expect(r.texte).toContain(`affirmation à nuancer « ${PHRASE} »`);
+      expect(r.texte).toContain("réparation");
+      expect(r.texte).toContain("NON REJOUÉ");
+      expect(r.texte).toContain("jugement de l'expert");
+      // Plusieurs motifs, pas seulement le premier : porte ET vérificateur. Les critères de la
+      // porte en échec ici sont de FORME : la chaîne ne les bloque pas.
+      expect(r.texte).toMatch(/AVERTISSEMENT +porte/);
+      expect(r.texte).toMatch(/BLOQUANT +vérificateur/);
+    });
+
+    it("ancien texte conservé : dossier et jugement absents, dits clairement", async () => {
+      writeFileSync(
+        join(dossier, "C44-TEXTE-CONSERVE-C496.txt"),
+        "RÉPONSE DIRECTE\nUne réponse.\n\nCORPS\n<h2>Ranger</h2><p>Réservez en ligne avec notre avocat.</p>\n\nFAQ\nQ : Comment faire ?\nR : Vous lisez https://exemple.fr/page avant.\n",
+      );
+      const r = await rejouerDossier(dossier);
+      expect(r.code).toBe(1);
+      expect(r.texte).toContain("regle_de_marque");
+      expect(r.texte).toContain("dossier de faits absent");
+      expect(r.texte).toContain("jugement du modèle absent");
+      expect(r.texte).toContain("liens non testés");
+      expect(r.texte).not.toMatch(/article (est )?(bon|publiable)\b/i);
+    });
+
+    it("porte : la forme avertit, seul le fond bloque, preuves affichées, avocat à confirmer", async () => {
+      writeFileSync(
+        join(dossier, "C44-TEXTE-CONSERVE-C496.txt"),
+        'RÉPONSE DIRECTE\nUne réponse.\n\nCORPS\n<h2>Ranger</h2><p>Notre formation coûte 123 € HT. Lisez <a href="https://exemple.fr/p">le guide des avocats</a> avant.</p>\n\nFAQ\nQ : Comment faire ?\nR : Vous rangez.\n',
+      );
+      const r = await rejouerDossier(dossier);
+      expect(r.texte).toMatch(/BLOQUANT +porte B03 : .*preuve : .*123/);
+      for (const l of r.texte.split("\n").filter((x) => /porte B\d\d/.test(x))) {
+        const id = /porte (B\d\d)/.exec(l)![1]!;
+        if (l.includes("BLOQUANT")) expect(estCritereFond(id as never)).toBe(true);
+        if (l.includes("AVERTISSEMENT")) expect(estCritereFond(id as never)).toBe(false);
+      }
+      expect(r.texte).toMatch(/AVERTISSEMENT +porte B/);
+      expect(r.texte).toMatch(/regle_de_marque \(Retirer : [^)]*avocat.*à confirmer/);
+    });
+
+    it("compte les exemples que le point final retiendrait, sans changer le code", async () => {
+      const exemple =
+        "<!--apport:A--><p>Exemple type, non tiré d'un client réel. Prix de vente 100 € HT.</p><!--/apport-->";
+      const texte = (corps: string) =>
+        `RÉPONSE DIRECTE\nUne réponse.\n\nCORPS\n<h2>Ranger</h2>${corps}\n\nFAQ\nQ : Comment faire ?\nR : Vous rangez.\n`;
+      writeFileSync(join(dossier, "C44-TEXTE-CONSERVE-C496.txt"), texte(exemple));
+      writeFileSync(join(dossier, "C44-TEXTE-CONSERVE-C497.txt"), texte("<p>Un texte.</p>"));
+      const r = await rejouerDossier(dossier);
+      expect(r.texte).toContain("Point final (B03 sans marqueurs) : retenu pour relecture.");
+      expect(r.texte).toContain("Point final (B03 sans marqueurs) : pas de retenue ajoutée.");
+      expect(r.texte).toContain(
+        "Total retenu pour relecture au point final (B03) : 1 sur 2 article(s).",
+      );
+      expect(r.texte).not.toMatch(/(BLOQUANT|AVERTISSEMENT) +porte B03/);
+    });
+
+    it("sans motif bloquant, ne conclut jamais que l'article est bon", () => {
+      expect(bilanRejeu(0)).toContain("aucune conclusion possible");
+      expect(bilanRejeu(2)).toBe("Bilan : 2 motif(s) bloquant(s).");
+    });
+
+    it("dossier absent ou vide : dit, code 2", async () => {
+      expect((await rejouerDossier(join(dossier, "nulle-part"))).code).toBe(2);
+      const vide = await rejouerDossier(dossier);
+      expect(vide.code).toBe(2);
+      expect(vide.texte).toContain("rien à rejouer");
+    });
   });
 });

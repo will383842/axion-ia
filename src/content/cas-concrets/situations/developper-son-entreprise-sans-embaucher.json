@@ -1,7 +1,7 @@
 {
   "slug": "developper-son-entreprise-sans-embaucher",
   "requete_principale": "grandir sans embaucher",
-  "titre_question": "Grandir sans embaucher : que faire ?",
+  "titre_question": "Comment grandir sans embaucher tout de suite ?",
   "meta_description": "Grandir sans embaucher tout de suite : comparez le travail promis aux heures disponibles, supprimez les ressaisies et les retours, puis décidez.",
   "reponse_directe": "Pour grandir sans embaucher tout de suite, commencez par comparer, semaine par semaine, le travail promis aux heures disponibles. Retirez ensuite les ressaisies, les retours et les attentes. Axion-IA.com aide les TPE et les PME à le faire avec l'IA ; vous décidez.",
   "definition": "Grandir sans embaucher, c'est absorber une hausse d'activité avec l'équipe en place, grâce à une meilleure répartition du travail et à moins de tâches refaites.",
@@ -15,7 +15,7 @@
   ],
   "parties": [
     {
-      "intertitre": "Mesurer ce que l'équipe peut encore prendre",
+      "intertitre": "Combien de travail votre équipe peut-elle encore prendre ?",
       "texte": "Une impression de débordement ne dit pas quand la place manque. Notez les heures réellement disponibles, congés déduits, puis le travail déjà promis. Comparez les deux avant de donner une date.\n\nRegardez aussi les moments creux. Une semaine chargée suivie d'une semaine calme se traite parfois en déplaçant du travail. Une surcharge qui dure appelle une autre réponse, peut-être un recrutement.",
       "cas": [
         {
@@ -32,6 +32,16 @@
           "id": "CV-54",
           "slug": "sachez-quand-renforcer-l-accueil",
           "phrase": "En comptant appels et messages heure par heure, vous repérez les vrais pics, ajustez les présences avec l'équipe et jugez si une embauche est utile."
+        },
+        {
+          "id": "G-30",
+          "slug": "avant-d-embaucher-ce-que-ca-change",
+          "phrase": "Avant d'embaucher un paysagiste, vous comparez le coût mensuel complet du poste à la marge des chantiers que vous avez refusés."
+        },
+        {
+          "id": "NV-11",
+          "slug": "reduisez-interim-urgence-voyant-besoins-trois-mois",
+          "phrase": "Votre responsable de production voit, semaine par semaine sur trois mois, les postes d'atelier à couvrir face aux personnes formées disponibles."
         }
       ]
     },
@@ -48,6 +58,11 @@
           "id": "CV-40",
           "slug": "tenez-le-client-informe-sans-appel",
           "phrase": "Vos clients reçoivent un message aux étapes clés que vous choisissez, et votre standard traite moins d'appels qui demandent seulement des nouvelles."
+        },
+        {
+          "id": "NV-60",
+          "slug": "facturez-tout-ce-qui-est-fait-pour",
+          "phrase": "En location saisonnière, chaque départ crée sa tâche de ménage et chaque frais rejoint le bon logement, sans nouvelle saisie."
         }
       ]
     },
@@ -69,6 +84,11 @@
           "id": "SP-01",
           "slug": "planning-des-equipes-et-materiel-entre-chantiers",
           "phrase": "Dans le bâtiment, vous placez équipes et matériel sur un planning commun et repérez les conflits entre chantiers avant le jour prévu."
+        },
+        {
+          "id": "SP-31",
+          "slug": "menage-des-chambres-selon-departs-et-arrivees",
+          "phrase": "À l'hôtel, la liste des chambres à préparer se reclasse à chaque départ ou arrivée saisie, et la gouvernante garde la main."
         }
       ]
     },

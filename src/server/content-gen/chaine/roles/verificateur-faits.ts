@@ -9,12 +9,16 @@
  *  - rétrograde tout « confirme » dont la source n'est ni au dossier ni lue par l'outil, ou dont
  *    l'extrait est introuvable dans la source ;
  *  - teste les liens sortants (réponse 200, pas de redirection vers un autre domaine) ; une erreur
- *    de test = lien mort. Les liens internes ne sont pas testés.
+ *    de test = lien mort. Les liens internes ne sont pas testés ;
+ *  - distingue le lien NON TESTABLE (site vivant qui refuse les robots : 401, 403, 429, ou 5xx, même
+ *    domaine) : accepté, avec un avertissement, seulement si l'appelant le permet ET si l'adresse exacte
+ *    a été lue (extrait au dossier, ou source lue avec texte pendant ce passage). Sinon : lien mort.
  * Toute affirmation non confirmée retourne en réécriture ciblée (corrections localisées).
  * L'appel au modèle et le test de lien sont injectés : aucune entrée-sortie ici.
  */
 
 import { z } from "zod";
+import { IDENTITE_ENTREPRISE } from "../../brand/guide-conviction";
 import { hote, hotePublic } from "../../fact-check/hote-public";
 import type { CodeRefus } from "../codes-refus";
 import type { FaitSource } from "./collecteur-faits";
@@ -31,8 +35,11 @@ import {
   type Correction,
   hrefsDe,
 } from "./commun";
+import { LONGUEUR_MIN_AFFIRMATION, correspond } from "./correspondance-phrases";
 import { schemaJsonDe } from "./schema-json";
-import { marquerBlocsHypotheses, nombresAbsentsDeLExtrait, nombresDe } from "./nombres";
+import { marquerBlocsHypotheses, nombresDe } from "./nombres";
+import { CODE_A_NUANCER, nuanceToleree } from "./nuance-sans-risque";
+import { nombresSansEquivalent } from "./nombres-equivalents";
 import { decouperSections } from "./redacteur";
 import { normaliserTitre } from "./structure-hn";
 
@@ -64,6 +71,20 @@ export interface EntreeVerification {
    * `hotePublic` faux ou une adresse résolue privée (127/8, 10/8, 172.16/12, 192.168/16, 169.254/16).
    */
   readonly testerLien: (url: string) => Promise<ResultatLien>;
+  /** C44 : absent ou faux, un lien non testable reste un lien mort (voie dépôt inchangée). */
+  readonly accepterLiensNonTestables?: boolean;
+}
+
+export type MotifLien =
+  | "statut_http"
+  | "redirection_autre_domaine"
+  | "hote_non_public"
+  | "aucune_reponse"
+  | "non_testable_hors_dossier";
+
+/** Refus d'un robot ou panne passagère : dit que le site répond, pas que la page est morte. */
+export function statutNonTestable(statut: number): boolean {
+  return statut === 401 || statut === 403 || statut === 429 || (statut >= 500 && statut <= 599);
 }
 
 export type VerdictAffirmation = "confirme" | "a_retirer" | "a_nuancer";
@@ -84,6 +105,11 @@ export type ResultatVerification =
       readonly tableau: ReadonlyArray<LigneVerification>;
       readonly corrections: ReadonlyArray<Correction>;
       readonly liensMorts: ReadonlyArray<string>;
+      /**
+       * C44 : liens non testables acceptés (à ouvrir par la personne qui relit) et phrases anodines
+       * « à nuancer » (`nuance-sans-risque.ts`). Forme, jamais bloquant.
+       */
+      readonly avertissements?: ReadonlyArray<Correction>;
       readonly codeRefus: CodeRefusVerif | null;
     }
   | { readonly verdict: "illisible"; readonly raison: string; readonly diagnostic?: string };
@@ -124,6 +150,8 @@ const sortieSchema = z
             }),
             sourceUrl: z.string().nullable().optional(),
             extrait: z.string().nullable().optional(),
+            // Commentaire du modèle : jamais recopié dans l'article ni dans les corrections.
+            remarque: z.string().nullable().optional(),
           })
           .strict(),
       )
@@ -133,10 +161,12 @@ const sortieSchema = z
 
 export const SYSTEM_VERIFICATEUR = [
   "Tu es le vérificateur de faits d'une équipe éditoriale. Tu reprends CHAQUE affirmation vérifiable de l'article (chiffre, date, nom propre, texte de loi) et tu la rapproches du dossier de preuves ; si elle n'y est pas, tu rouvres la source avec web_search et web_fetch.",
-  "Pour chaque affirmation : affirmation (copie de la phrase), section (index du H2 en partant de 0, ou directAnswer, faq, global), verdict (confirme, a_retirer, a_nuancer), sourceUrl et extrait (copie exacte d'une phrase de la source) quand tu confirmes. En cas de doute : a_retirer.",
+  "Pour chaque affirmation : affirmation (copie EXACTE d'une phrase de l'article, sans rien ajouter ni reformuler, jamais de commentaire entre parenthèses ; ton commentaire éventuel va dans remarque, un texte court), section (index du H2 en partant de 0, ou directAnswer, faq, global), verdict (confirme, a_retirer, a_nuancer), sourceUrl et extrait (copie exacte d'une phrase de la source) quand tu confirmes. En cas de doute : a_retirer.",
   `Valeurs admises (copie-les exactement) : verdict = ${VERDICTS_AFFIRMATION.join(", ")} ; section = un index de H2 (entier à partir de 0) ou ${SECTIONS_SPECIALES_VERIF.join(", ")}.`,
+  "Examine aussi chaque phrase vérifiable de la FAQ, une par une.",
+  "Le bloc identite-maison donne l'identité de l'éditeur : cette identité est connue, ne la relève pas. En revanche, tout chiffre, résultat, client, classement ou superlatif sur l'entreprise reste à vérifier.",
   CONSIGNE_DONNEES,
-  'Réponds uniquement par un objet JSON : {"affirmations":[...]} (80 affirmations au plus). Exemple : {"affirmations":[{"affirmation":"Le délai maximal est de 60 jours.","section":1,"verdict":"confirme","sourceUrl":"https://exemple.gouv.fr/page","extrait":"…phrase exacte de la source…"}]}.',
+  'Réponds uniquement par un objet JSON : {"affirmations":[...]} (80 affirmations au plus). Exemple : {"affirmations":[{"affirmation":"Le délai maximal est de 60 jours.","section":1,"verdict":"confirme","sourceUrl":"https://exemple.gouv.fr/page","extrait":"…phrase exacte de la source…","remarque":"La source précise une exception."}]}.',
 ].join("\n\n");
 
 const sansBalises = (h: string) =>
@@ -152,8 +182,14 @@ const phrases = (t: string) =>
     .filter(Boolean);
 const LOI = /\b(loi|décret|règlement|directive|ordonnance)\b|\barticle\s+[LRD]\.?\s?\d/i;
 
+/** « Règlement » au sens de paiement : ce n'est pas un texte de loi. Retiré avant `LOI`, lui seul. */
+const PAIEMENT =
+  /(?:(?<!\p{L})(?:conditions?|d[ée]lais?|modes?|moyens?|dates?|[ée]ch[ée]ances?|facilit[ée]s?)\s+de\s+r[èe]glements?|(?<!\p{L})r[èe]glements?\s+(?:(?:(?:de\s+(?:la|ses|vos|nos|leurs|chaque)|des|de|d['’]une)\s+)?factures?|(?:du\s+fournisseur|des\s+fournisseurs)|comptant|par\s+virements?))(?!\p{L})(?!\s*(?:\(\s*(?:UE|CE)|europ[ée]en|int[ée]rieur|g[ée]n[ée]ral))/giu;
+
 function estVerifiable(phrase: string): boolean {
-  return nombresDe(phrase).some((n) => n.notable || n.annee) || LOI.test(phrase);
+  return (
+    nombresDe(phrase).some((n) => n.notable || n.annee) || LOI.test(phrase.replace(PAIEMENT, " "))
+  );
 }
 
 interface Phrase {
@@ -167,12 +203,19 @@ const segmenterHtml = (html: string): string[] =>
 /**
  * Phrases vérifiables de l'article. Un exemple de calcul étiqueté « hypothèses » en est exclu
  * (ses chiffres sont posés, pas sourcés) ; `hypotheses` les rend pour écarter aussi les lignes
- * que le modèle aurait écrites sur elles. Hors de ce bloc, rien ne change.
+ * que le modèle aurait écrites sur elles. Hors de ce bloc, rien ne change. `reste` : tout le texte
+ * hors bloc, normalisé, par zone (un fragment d'hypothèse qui y figure aussi n'est pas exempté).
  */
-function lirePhrases(e: EntreeVerification): { verifiables: Phrase[]; hypotheses: string[] } {
+function lirePhrases(e: EntreeVerification): {
+  verifiables: Phrase[];
+  hypotheses: string[];
+  reste: string[];
+} {
   const sortie: Phrase[] = [];
   const hypotheses: string[] = [];
+  const reste: string[] = [];
   const ajouter = (t: string, s: Correction["section"]) => {
+    reste.push(normaliserTitre(t));
     for (const p of phrases(t)) if (estVerifiable(p)) sortie.push({ texte: p, section: s });
   };
   const ajouterHtml = (html: string, s: Correction["section"]) => {
@@ -188,19 +231,54 @@ function lirePhrases(e: EntreeVerification): { verifiables: Phrase[]; hypotheses
     ajouterHtml(e.bodyHtml.slice(d, positions[i + 1] ?? e.bodyHtml.length), i),
   );
   for (const f of e.faq) ajouter(`${f.question} ${f.answer}`, "faq");
-  return { verifiables: sortie, hypotheses };
+  return { verifiables: sortie, hypotheses, reste };
 }
 
 const phrasesVerifiables = (e: EntreeVerification): Phrase[] => lirePhrases(e).verifiables;
 
-const correspond = (phrase: string, affirmation: string) => {
-  const a = normaliserTitre(phrase);
-  const b = normaliserTitre(affirmation);
-  if (b.length < 15) return false;
-  // Pas de sur-ensemble : une affirmation géante ne « couvre » pas toutes les phrases.
-  const [court, long] = a.length <= b.length ? [a, b] : [b, a];
-  return long.includes(court) && long.length <= court.length * 1.6 + 20;
-};
+/**
+ * Identité et faits maison : liste FERMÉE de phrases entières. Tout ajout (chiffre, date, autre
+ * ville, client, résultat, certification, autre nom…) fait sortir de la liste : la ligne reste.
+ * `faits-maison-filtre.test.ts` échoue si une constante citée change.
+ */
+const MAISON = "Axion-IA(?:\\.com)?";
+const FRANCAISE = "entreprise française(?: avec ses équipes)?";
+const FONDEE = "fondée par Williams Jullin";
+const LOCAUX = "les locaux de l['’]entreprise";
+const PHRASES_IDENTITE: ReadonlyArray<RegExp> = [
+  `${MAISON}(?:,| est)(?: une)? ${FRANCAISE}(?:,(?: et)? ${FONDEE})?`,
+  `${MAISON}(?: a été| est)? ${FONDEE}`,
+  `Williams Jullin a fondé ${MAISON}`,
+  // Siège : `IDENTITE_LEGALE.ville` (lib/identite-legale-ssot.ts).
+  `${MAISON} a son siège à Grenoble`,
+  `Le siège d['’]${MAISON} est à Grenoble`,
+  // Zone : `ZONE_LANGUES_JOURNEE_IA` et `DESCRIPTION_ENTITE_FR` (content/journee-ia-commun.ts).
+  `${MAISON} intervient partout en France(?:, en français ou en anglais)?`,
+  // Lieu : `OFFRE_JOURNEE_IA.deroule.lieu` (content/offre.ts).
+  `${MAISON} intervient dans (?:${LOCAUX}|vos locaux)(?:, partout en France)?`,
+  `${MAISON} intervient partout en France, dans ${LOCAUX}`,
+  // Mise en place et formation : `DESCRIPTION_ENTITE_FR`, `DESCRIPTION_SERVICE_JOURNEE_IA`.
+  `${MAISON} met en place des solutions sur mesure`,
+  `${MAISON} forme (?:les|vos) équipes(?: sur leurs propres tâches)?`,
+].map((p) => new RegExp(`^${p} ?\\.?$`, "u"));
+
+const uneLigne = (t: string) => t.replace(/\s+/g, " ").trim();
+const estIdentite = (phrase: string) => PHRASES_IDENTITE.some((m) => m.test(uneLigne(phrase)));
+
+/** L'affirmation ET chaque phrase de l'article qui la contient ne disent que l'identité maison. */
+function neDitQueLIdentite(e: EntreeVerification, affirmation: string): boolean {
+  if (!estIdentite(affirmation)) return false;
+  const blocs = [
+    e.directAnswer,
+    ...segmenterHtml(e.bodyHtml),
+    ...e.faq.flatMap((f) => [f.question, f.answer]),
+  ];
+  const cherche = normaliserTitre(affirmation);
+  const porteuses = blocs
+    .flatMap((b) => phrases(sansBalises(b)))
+    .filter((p) => ` ${normaliserTitre(p)} `.includes(` ${cherche} `));
+  return porteuses.length > 0 && porteuses.every(estIdentite);
+}
 
 export async function verifierFaits(
   e: EntreeVerification,
@@ -214,6 +292,7 @@ export async function verifierFaits(
         "article",
         `${e.directAnswer}\n\n${e.bodyHtml}\n\n${e.faq.map((f) => `${f.question} ${f.answer}`).join("\n")}`,
       ),
+      encadrerDonnees("identite-maison", IDENTITE_ENTREPRISE),
       encadrerDonnees(
         "dossier-de-preuves",
         e.faits.map((f) => `- ${f.enonce} [${f.url}] « ${f.extrait} »`).join("\n") ||
@@ -264,8 +343,26 @@ export async function verifierFaits(
       ),
     );
 
-  const { hypotheses } = lirePhrases(e);
-  const estHypothese = (affirmation: string) => hypotheses.some((h) => correspond(h, affirmation));
+  /** Texte où une phrase citée doit figurer en entier : la page relue, à défaut les extraits du dossier. */
+  const textesDe = (url: string): string[] =>
+    pages.get(url)?.trim()
+      ? [pages.get(url)!]
+      : e.faits.filter((f) => f.url === url).map((f) => f.extrait);
+
+  const { hypotheses, reste } = lirePhrases(e);
+  const contient = (texte: string, cherche: string) => ` ${texte} `.includes(` ${cherche} `);
+  /** Phrase d'hypothèse, ou fragment (mots entiers) d'UNE d'elles absent du reste de l'article. */
+  const estHypothese = (affirmation: string) => {
+    if (hypotheses.some((h) => correspond(h, affirmation))) return true;
+    const a = normaliserTitre(affirmation);
+    return (
+      a.length >= LONGUEUR_MIN_AFFIRMATION &&
+      hypotheses.some((h) => contient(normaliserTitre(h), a)) &&
+      !reste.some((t) => contient(t, a))
+    );
+  };
+  /** Lignes « à nuancer » sur une phrase sans risque : avertissement seulement. */
+  const tolerees = new Set<LigneVerification>();
   const tableau: LigneVerification[] = lu.valeur.affirmations
     .filter((a) => !estHypothese(a.affirmation))
     .map((a) => {
@@ -286,24 +383,40 @@ export async function verifierFaits(
         } else {
           // Chaque chiffre et chaque année de l'affirmation doit figurer dans l'extrait confirmé.
           const anneePub = anneesDePublication([url]);
-          if (nombresAbsentsDeLExtrait(a.affirmation, a.extrait, anneePub).length > 0) {
+          if (
+            nombresSansEquivalent(a.affirmation, [a.extrait], anneePub, textesDe(url)).length > 0
+          ) {
             verdict = "a_retirer";
             motif = "extrait_introuvable";
           }
         }
       }
-      return {
+      const ligne: LigneVerification = {
         affirmation: a.affirmation,
         section: a.section,
         verdict,
         sourceUrl: a.sourceUrl ?? null,
         motif,
       };
-    });
+      if (
+        verdict === "a_nuancer" &&
+        motif === "jugement_modele" &&
+        nuanceToleree(e, a.affirmation, a.remarque)
+      )
+        tolerees.add(ligne);
+      return ligne;
+    })
+    .filter((l) => !(l.motif === "jugement_modele" && neDitQueLIdentite(e, l.affirmation)));
 
   // Fail-closed : toute phrase vérifiable que le modèle n'a pas examinée est à retirer.
+  // Une ligne tolérée ne couvre qu'elle-même, à l'identique : jamais un texte voisin.
   for (const p of phrasesVerifiables(e)) {
-    if (!tableau.some((l) => correspond(p.texte, l.affirmation))) {
+    const examinee = tableau.some((l) =>
+      tolerees.has(l)
+        ? normaliserTitre(l.affirmation) === normaliserTitre(p.texte)
+        : correspond(p.texte, l.affirmation),
+    );
+    if (!examinee) {
       tableau.push({
         affirmation: p.texte,
         section: p.section,
@@ -317,27 +430,16 @@ export async function verifierFaits(
   // Chaque phrase vérifiable couverte par une ligne « confirme » : TOUS ses chiffres doivent figurer
   // dans les extraits des lignes qui la couvrent (le contrôle porte sur la phrase de l'article).
   for (const p of phrasesVerifiables(e)) {
-    const couvrantes = tableau.filter((l) => correspond(p.texte, l.affirmation));
+    const couvrantes = tableau.filter(
+      (l) => !tolerees.has(l) && correspond(p.texte, l.affirmation),
+    );
     if (couvrantes.length === 0 || couvrantes.some((l) => l.verdict !== "confirme")) continue;
-    const cles = new Set(
-      couvrantes
-        .flatMap((l) =>
-          lu.valeur.affirmations.find((x) => x.affirmation === l.affirmation)?.extrait
-            ? nombresDe(
-                lu.valeur.affirmations.find((x) => x.affirmation === l.affirmation)!.extrait!,
-              )
-            : [],
-        )
-        .map((n) => n.cle),
+    const extraits = couvrantes.flatMap(
+      (l) => lu.valeur.affirmations.find((x) => x.affirmation === l.affirmation)?.extrait ?? [],
     );
-    const anneesPub = anneesDePublication(
-      couvrantes.map((l) => l.sourceUrl).filter((u): u is string => u !== null),
-    );
-    if (
-      nombresDe(p.texte).some(
-        (n) => (n.notable || n.annee) && !cles.has(n.cle) && !(n.annee && anneesPub.has(n.valeur)),
-      )
-    ) {
+    const urls = couvrantes.map((l) => l.sourceUrl).filter((u): u is string => u !== null);
+    const anneesPub = anneesDePublication(urls);
+    if (nombresSansEquivalent(p.texte, extraits, anneesPub, urls.flatMap(textesDe)).length > 0) {
       tableau.push({
         affirmation: p.texte,
         section: p.section,
@@ -348,48 +450,82 @@ export async function verifierFaits(
     }
   }
 
-  const corrections: Correction[] = tableau
-    .filter((l) => l.verdict !== "confirme")
-    .map((l) => ({
-      section: l.section,
-      probleme: `${l.verdict === "a_nuancer" ? "affirmation à nuancer" : "affirmation non confirmée"} : « ${l.affirmation} »`,
-      attendu:
-        l.verdict === "a_nuancer"
-          ? "Nuancer selon la source"
-          : "Retirer l'affirmation, ou la réécrire avec une source du dossier",
-    }));
+  const bloquantes = tableau.filter((l) => l.verdict !== "confirme" && !tolerees.has(l));
+  const corrections: Correction[] = bloquantes.map((l) => ({
+    section: l.section,
+    probleme: `${l.verdict === "a_nuancer" ? "affirmation à nuancer" : "affirmation non confirmée"} : « ${l.affirmation} »`,
+    attendu:
+      l.verdict === "a_nuancer"
+        ? "Nuancer selon la source"
+        : "Retirer l'affirmation, ou la réécrire avec une source du dossier",
+    verification: { affirmation: l.affirmation, motif: l.motif ?? "jugement_modele" },
+  }));
 
   // Liens sortants.
   const liensMorts: string[] = [];
+  const mort = new Map<string, { motif: MotifLien; statut: number | null }>();
+  const nonTestables = new Map<string, number>();
+  const signalerMort = (url: string, motif: MotifLien, statut: number | null) => {
+    liensMorts.push(url);
+    mort.set(url, { motif, statut });
+  };
+  /** Adresse EXACTE lue : au dossier avec un extrait, ou par l'outil avec du texte pendant ce passage. */
+  const lueAlaCollecte = (url: string) =>
+    e.faits.some((f) => f.url === url && f.extrait.trim() !== "");
+  const pageLue = (url: string) =>
+    lueAlaCollecte(url) ||
+    (reponse.sources ?? []).some((s) => s.url === url && (s.texte ?? "").trim() !== "");
   const tout = `${e.directAnswer}\n${e.bodyHtml}\n${e.faq.map((f) => `${f.question} ${f.answer}`).join("\n")}`;
   const hrefs = [...new Set(hrefsDe(tout).filter((h) => /^https?:\/\//i.test(h)))];
   for (const url of hrefs) {
     if (!hotePublic(url)) {
-      liensMorts.push(url);
+      signalerMort(url, "hote_non_public", null);
       continue;
     }
     try {
       const r = await e.testerLien(url);
-      if (r.statut !== 200 || hote(r.urlFinale) !== hote(url)) liensMorts.push(url);
+      if (hote(r.urlFinale) !== hote(url)) signalerMort(url, "redirection_autre_domaine", r.statut);
+      else if (r.statut === 200) continue;
+      else if (e.accepterLiensNonTestables !== true || !statutNonTestable(r.statut))
+        signalerMort(url, "statut_http", r.statut);
+      else if (pageLue(url)) nonTestables.set(url, r.statut);
+      else signalerMort(url, "non_testable_hors_dossier", r.statut);
     } catch {
-      liensMorts.push(url);
+      signalerMort(url, "aucune_reponse", null);
     }
   }
-  for (const url of liensMorts) {
+  const sectionDuLien = (url: string): Correction["section"] => {
     const { sections } = decouperSections(e.bodyHtml);
     const idx = sections.findIndex((s) => s.includes(url));
+    return e.directAnswer.includes(url)
+      ? "directAnswer"
+      : idx >= 0
+        ? idx
+        : e.faq.some((f) => f.answer.includes(url))
+          ? "faq"
+          : "global";
+  };
+  for (const url of liensMorts) {
     corrections.push({
-      section: e.directAnswer.includes(url)
-        ? "directAnswer"
-        : idx >= 0
-          ? idx
-          : e.faq.some((f) => f.answer.includes(url))
-            ? "faq"
-            : "global",
+      section: sectionDuLien(url),
       probleme: `lien mort ou détourné : ${url}`,
       attendu: "Remplacer par une source valide du dossier ou retirer le lien",
+      verification: { url, ...mort.get(url)! },
     });
   }
+  const nuances: Correction[] = [...tolerees].map((l) => ({
+    section: l.section,
+    probleme: `${CODE_A_NUANCER} : affirmation à nuancer « ${l.affirmation} »`,
+    attendu: `Non bloquant, à nuancer à la relecture : « ${l.affirmation} »`,
+    verification: { affirmation: l.affirmation, motif: CODE_A_NUANCER },
+  }));
+  const liens: Correction[] = [...nonTestables].map(([url, statut]) => ({
+    section: sectionDuLien(url),
+    probleme: "lien_non_testable",
+    attendu: `Le site refuse les robots (HTTP ${statut}) ; page lue pendant la ${lueAlaCollecte(url) ? "collecte" : "vérification"}. À ouvrir à la main : ${url}`,
+    verification: { url, statut, motif: "lien_non_testable" },
+  }));
+  const avertissements = [...liens, ...nuances];
 
   const chiffreRetire = tableau.some(
     (l) =>
@@ -400,7 +536,7 @@ export async function verifierFaits(
   const codeRefus: CodeRefusVerif | null =
     corrections.length === 0
       ? null
-      : tableau.some((l) => l.verdict !== "confirme")
+      : bloquantes.length > 0
         ? chiffreRetire
           ? "chiffre_retire"
           : "fait_non_source"
@@ -410,6 +546,7 @@ export async function verifierFaits(
     tableau,
     corrections,
     liensMorts,
+    ...(avertissements.length > 0 ? { avertissements } : {}),
     codeRefus,
   };
 }

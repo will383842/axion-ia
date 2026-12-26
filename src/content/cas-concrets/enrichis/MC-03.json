@@ -1,9 +1,9 @@
 {
   "id": "MC-03",
   "requete_principale": "pièces en stock entre garages",
-  "titre_question": "Comment voir les pièces en stock entre garages avec l'IA ?",
-  "meta_description": "Voir les pièces en stock entre garages avec l'IA, avant de commander : transfert, rayon ou achat groupé. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut montrer les pièces en stock entre garages d'une même entreprise avant chaque commande et indiquer les achats à regrouper. Axion-IA.com met en place ce stock commun ; les chefs d'atelier confirment pièce et transfert, le gérant décide des accords fournisseurs.",
+  "titre_question": "Peut-on suivre les pièces en stock entre garages avec l'IA ?",
+  "meta_description": "Voir les pièces en stock entre garages avec l'IA avant de commander : transfert, rayon ou achat groupé. Exemple : trois besoins, trois réponses.",
+  "reponse_directe": "Oui, l'IA peut suivre les pièces en stock entre garages d'une même entreprise dans une liste commune, tenue d'après les factures. Axion-IA.com met en place ce stock commun avec les TPE et les PME, et les transferts restent à confirmer.",
   "definition": "Partager les pièces en stock entre garages, c'est permettre à chaque atelier de voir, avant d'acheter, ce que les autres sites ont déjà en rayon et peuvent céder.",
   "intertitres": {
     "gain": "Regarder chez vous avant d'acheter",
@@ -71,11 +71,20 @@
       "reponse": "Non, les achats groupés restent une proposition : un atelier pressé peut commander seul. Le regroupement sert quand les délais des deux besoins sont compatibles. Le gérant décide des accords avec les fournisseurs, et chaque chef d'atelier signale les réparations qui ne peuvent pas attendre."
     }
   ],
-  "chiffre_public": null,
-  "motif": "Aucun chiffre public retenu : aucune donnée générale n'explique les achats répétés entre deux ateliers précis.",
+  "chiffre_public": {
+    "phrase": "Selon le Baromètre France Num 2026, seules 22 TPE et PME sur 100 ont une solution d'achat, d'approvisionnement ou de gestion des stocks.",
+    "valeur": "22%",
+    "periode": "2026",
+    "source": "France Num (DGE)",
+    "titre": "Baromètre France Num — Résultats de l'enquête 2026",
+    "url": "https://www.francenum.gouv.fr/files/2026-09/Barom%C3%A8tre%20France%20Num%202026%20-%20Rapport%20final.pdf",
+    "publie_le": "2026-10-02",
+    "consulte_le": "2026-12-26",
+    "extrait": "Solution d'achat, d'approvisionnement et/ou de gestion des stocks 16% 18% 28% 33% 41% 42% 22%"
+  },
   "liens": {
     "situation": null,
-    "article": null
+    "article": "risques-automatiser-ia-petite-entreprise"
   },
   "image": {
     "alt": "Trois pièces fictives : alternateur à transférer, en couleur, freins à commander, filtre en rayon.",
@@ -89,7 +98,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Deux ateliers, un seul stock à consulter avant d'acheter",
     "resume_court": "Avant chaque commande, la pièce déjà en rayon dans un des deux ateliers est signalée.",

@@ -332,6 +332,19 @@ describe("sortieDepuisContenu", () => {
     expect(r.chaine.journal.some((l) => l.startsWith("liens_interdits_retires:"))).toBe(true);
   });
 
+  it("C44 : un lien non testable accepté laisse un code au journal de la sortie", () => {
+    const avis = {
+      section: 0,
+      probleme: "lien_non_testable",
+      attendu: "À ouvrir à la main",
+      demandeePar: "verificateur",
+    } as const;
+    const avec = sortieDepuisContenu(contenu({ correctionsARelire: [avis] }), sujet());
+    expect(avec.chaine.journal).toContain("lien_non_testable:1");
+    const sans = sortieDepuisContenu(contenu(), sujet());
+    expect(sans.chaine.journal.some((l) => l.startsWith("lien_non_testable"))).toBe(false);
+  });
+
   it("pose la section Sources d'après les faits, sans doublon d'URL, titres échappés", () => {
     const r = sortieDepuisContenu(contenu(), sujet());
     expect(r.bodyHtml).toContain('id="sources-axion"');
@@ -471,6 +484,32 @@ describe("questionsConnues (GEO-D)", () => {
     expect(b.strateg.questionsConnues.map((q) => [q.origine, q.question])).toEqual([
       ["search-console", `comment utiliser ${mot} ?`],
       ["autre-source", `Quel coût pour ${mot} ?`],
+    ]);
+  });
+});
+
+describe("sortieDepuisContenu : avis « à nuancer » (C44)", () => {
+  it("écrit sur la fiche du job (chaine.corrections), et seulement ces avis", () => {
+    const r = sortieDepuisContenu(
+      contenu({
+        correctionsARelire: [
+          {
+            section: 0,
+            probleme: "affirmation_a_nuancer : affirmation à nuancer « Une phrase. »",
+            attendu: "",
+            demandeePar: "verificateur",
+          },
+          { section: "global", probleme: "meta_longueur", attendu: "", demandeePar: "editeur" },
+        ],
+      }),
+      sujet(),
+    );
+    expect((r["chaine"] as { corrections?: unknown }).corrections).toEqual([
+      {
+        section: 0,
+        probleme: "affirmation_a_nuancer : affirmation à nuancer « Une phrase. »",
+        demandeePar: "verificateur",
+      },
     ]);
   });
 });

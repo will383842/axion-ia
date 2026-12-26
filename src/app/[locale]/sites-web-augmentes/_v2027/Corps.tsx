@@ -283,7 +283,7 @@ function BandeauFin({
   liens: ReadonlyArray<{ texte: string; href: string }>;
 }) {
   return (
-    <section className="band sw-fin" aria-labelledby="t-fin">
+    <section className="band sw-fin" aria-labelledby="t-fin" data-appel-final="">
       <div className="in">
         <h2 className="h2" id="t-fin">
           <TexteAccent texte={titre} />

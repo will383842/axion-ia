@@ -19,6 +19,21 @@ import { getIndexableRegions } from "@/content/regions";
 import { isNoindexStubRoute } from "@/lib/seo-noindex-routes";
 import { isGlossaryTermIndexable, GLOSSARY_MIN_INDEX_WORDS } from "@/content/glossary-extension";
 
+/**
+ * Raisons STRUCTURÉES d'une page hors index exprès (colonne `noindexReason`). L'inventaire SEO y lit ce que
+ * la page doit répondre : changer un texte ici le change partout, il n'est recopié nulle part.
+ */
+export const RAISONS_HORS_INDEX = {
+  fermee: "Page hors index (technique / tunnel)",
+  privee: "Page privée ou à jeton : noindex, connexion ou 404",
+  redirigee: "Page redirigée exprès",
+  canoniqueAilleurs: "Adresse de référence ailleurs (canonique)",
+  ficheNoindex: "Fiche de galerie en noindex (texte court, ville non indexée ou image masquée)",
+  eteinte: "Page éteinte exprès (404)",
+  robots: "Fermée aux robots par robots.txt",
+} as const;
+export type RaisonHorsIndex = (typeof RAISONS_HORS_INDEX)[keyof typeof RAISONS_HORS_INDEX];
+
 /** Tier d'indexation d'un article (miroir de l'enum Prisma `IndexationTier`). */
 export type ArticleIndexationTier =
   "tier_1_indexable" | "tier_2_noindex_follow" | "tier_3_noindex_nofollow";
@@ -35,6 +50,8 @@ export interface IndexabilityInput {
    * prime sur toute autre heuristique (c'est la décision réelle du rendu blog).
    */
   articleTier?: ArticleIndexationTier | string | null;
+  /** Raison déjà établie par la source de la route (galerie, presse) : elle prime sur le reste. */
+  raisonHorsIndex?: RaisonHorsIndex | null;
 }
 
 export interface IndexabilityResult {
@@ -42,6 +59,37 @@ export interface IndexabilityResult {
   /** Raison courte affichée en tooltip quand noindex (vide si indexable). */
   reason: string;
 }
+
+/** Pages statiques qui redirigent sans condition. */
+const STATIQUES_REDIRIGEES: ReadonlySet<string> = new Set([
+  "/audit/tpe-1-jour",
+  "/cas-concrets/situations",
+  "/formations/entreprise",
+  "/formations/tarifs",
+  "/galerie/audits",
+  "/galerie/implementations",
+  "/galerie/interventions-formations",
+  "/interventions",
+  "/observatoire-ia/participer",
+]);
+
+/** Pages statiques dont la canonique est `/un-a-un` (`coaching-reference.ts`). */
+const STATIQUES_CANONIQUE_AILLEURS: ReadonlySet<string> = new Set([
+  "/interventions/individuel",
+  "/interventions/dirigeants",
+  "/interventions/dirigeant-vision-strategique",
+]);
+
+/** Sans connexion ou sans jeton, ces pages redirigent ou répondent 404 : les trois réponses sont voulues. */
+const PRIVEES =
+  /^\/(?:portail|espace-formateur|espace-ressources|mes-ressources|appel\/(?:annuler|confirme|reporter)|reclamations\/deposer)(?:\/|$)/;
+
+/** Pages servies SANS préfixe de langue (hors du proxy) et volontairement hors index. */
+export const PAGES_SANS_LANGUE_HORS_INDEX: ReadonlySet<string> = new Set([
+  "/maintenance",
+  "/apporteur/dossier/retrouver",
+  "/formateur/dossier/retrouver",
+]);
 
 // Pages statiques présentes physiquement mais volontairement hors index
 // (miroir de `EXCLUDED_FROM_INDEX` dans src/app/sitemap.ts, plus les pages `noindex`
@@ -51,6 +99,7 @@ export const NOINDEX_STATIC_PATHS: ReadonlySet<string> = new Set([
   "/design",
   "/components",
   "/desabonnement",
+  "/robot",
   "/mes-donnees",
   "/mes-donnees/export",
   "/confirmation",
@@ -99,20 +148,8 @@ export const NOINDEX_STATIC_PATHS: ReadonlySet<string> = new Set([
   "/design/carte",
   "/indeed",
   "/leboncoin",
-  // Redirigées.
-  "/audit/tpe-1-jour",
-  "/cas-concrets/situations",
-  "/formations/entreprise",
-  "/formations/tarifs",
-  "/galerie/audits",
-  "/galerie/implementations",
-  "/galerie/interventions-formations",
-  "/interventions",
-  "/observatoire-ia/participer",
-  // Canonique vers `/un-a-un` (`coaching-reference.ts`).
-  "/interventions/individuel",
-  "/interventions/dirigeants",
-  "/interventions/dirigeant-vision-strategique",
+  ...STATIQUES_REDIRIGEES,
+  ...STATIQUES_CANONIQUE_AILLEURS,
 ]);
 
 const REGION_INDEXABLE_SLUGS = new Set(getIndexableRegions().map((r) => r.slug));
@@ -134,6 +171,9 @@ export function computeIndexability(
   const parts = rendered.split("/").filter(Boolean); // [locale, section, ...rest]
   const rest = parts.slice(2);
   const pathNoLocale = stripLocale(input.pathPattern);
+
+  // 0) La source de la route sait déjà que la page est hors index exprès.
+  if (input.raisonHorsIndex) return { indexable: false, reason: input.raisonHorsIndex };
 
   // 1) Articles DB : la décision de rendu est portée par le tier.
   if (input.articleTier != null && input.articleTier !== "") {
@@ -219,8 +259,19 @@ export function computeIndexability(
   }
 
   // 5) Pages statiques explicitement hors index.
+  if (STATIQUES_REDIRIGEES.has(pathNoLocale)) {
+    return { indexable: false, reason: RAISONS_HORS_INDEX.redirigee };
+  }
+  if (STATIQUES_CANONIQUE_AILLEURS.has(pathNoLocale)) {
+    return { indexable: false, reason: RAISONS_HORS_INDEX.canoniqueAilleurs };
+  }
+  if (PAGES_SANS_LANGUE_HORS_INDEX.has(input.pathPattern)) {
+    const { fermee, privee } = RAISONS_HORS_INDEX;
+    return { indexable: false, reason: input.pathPattern === "/maintenance" ? fermee : privee };
+  }
   if (NOINDEX_STATIC_PATHS.has(pathNoLocale)) {
-    return { indexable: false, reason: "Page hors index (technique / tunnel)" };
+    const { fermee, privee } = RAISONS_HORS_INDEX;
+    return { indexable: false, reason: PRIVEES.test(pathNoLocale) ? privee : fermee };
   }
 
   // 6) Par défaut : indexable (page publiée avec contenu réel).

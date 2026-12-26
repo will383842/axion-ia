@@ -20,10 +20,14 @@ import type { PrismaClient } from "../../../../prisma/generated/client";
 
 import { normaliserChemin, positionMoyenne, typePageDepuisChemin } from "../donnees";
 import { ajouterJours, enDate, enJour } from "../ingestion/dates";
+import { estVoulueDansIndex } from "../inventaire/conformite";
+import { lireEtatsAttendus } from "../inventaire/etats-attendus";
 import { lireClicsGoogleParChemin } from "../lecture-unique/clics-google";
 import { fenetreHistorique } from "../recalcul";
 import { analyser } from "./analyser";
 import type { HistoriqueRequete, PageDeclin, PageVue } from "./detecteurs";
+import { comparerPistes } from "./jamais-affichees";
+import { estSignalement } from "./pistes-ouvertes";
 import type { LigneRequete, Proposition, Signalement, TypePage } from "./types";
 
 export type BaseOpportunites = Pick<
@@ -34,6 +38,8 @@ export type BaseOpportunites = Pick<
   | "gscRequete"
   | "siteRoute"
   | "seoOpportunite"
+  | "seoUrlConnue"
+  | "$transaction"
 >;
 
 export type IssueOpportunites =
@@ -62,6 +68,8 @@ const PAGES_MAX = 20_000;
 const ROUTES_MAX = 10_000;
 const TEXTES_PAR_LOT = 2_000;
 const ECRITURES_MAX = 1_000;
+/** 2 000 lignes au plus, une par une : large, le défaut de Prisma (5 s) couperait un gros passage. */
+const ECRITURE_DELAI_MS = 120_000;
 const HISTORIQUE_JAMAIS_JOURS = 90;
 /**
  * Le moteur P7 compare des URL ABSOLUES (`normaliserUrl` rend « » pour un chemin nu, et les
@@ -285,17 +293,30 @@ async function pagesJamaisVues(
   const [vues, routes] = await Promise.all([
     lirePages(prisma, ajouterJours(fin, -(HISTORIQUE_JAMAIS_JOURS - 1)), fin),
     prisma.siteRoute.findMany({
-      where: { status: "live", removedAt: null, pathRendered: { not: null } },
-      select: { pathRendered: true, createdAt: true },
+      where: {
+        visibility: "public",
+        status: "live",
+        removedAt: null,
+        pathRendered: { not: null },
+        // `null` (jamais calculé) est gardé : l'inventaire tranche plus bas.
+        OR: [{ isIndexable: true }, { isIndexable: null }],
+      },
+      select: { pathRendered: true, createdAt: true, isIndexable: true },
       take: ROUTES_MAX,
     }),
   ]);
-  const sortie: PageVue[] = [];
-  const deja = new Set<string>();
+  const parChemin = new Map<string, (typeof routes)[number]>();
   for (const r of routes) {
-    const chemin = r.pathRendered ? normaliserChemin(r.pathRendered) : null;
-    if (chemin === null || deja.has(chemin)) continue;
-    deja.add(chemin);
+    // Une route EN est redirigée vers le FR : elle ne parle pas pour la page FR.
+    if (!r.pathRendered || /^\/en(?:\/|$)/i.test(r.pathRendered)) continue;
+    const chemin = normaliserChemin(r.pathRendered);
+    if (chemin !== null && !parChemin.has(chemin)) parChemin.set(chemin, r);
+  }
+  const etats = await lireEtatsAttendus(prisma, [...parChemin.keys()]);
+  const sortie: PageVue[] = [];
+  for (const [chemin, r] of parChemin) {
+    // Hors de Google exprès : « jamais affichée » y est l'état normal, pas une piste.
+    if (!estVoulueDansIndex(etats.get(chemin), r.isIndexable)) continue;
     sortie.push({
       url: enUrl(chemin),
       typePage: typeMoteur(chemin),
@@ -369,9 +390,12 @@ function versLignes(
       },
     });
   }
-  return [...sortie.values()]
-    .sort((a, b) => b.priorite - a.priorite || a.cible.localeCompare(b.cible))
-    .slice(0, ECRITURES_MAX);
+  // Un plafond chacun : les signalements (priorité 0) passaient après toutes les pistes.
+  const lignes = [...sortie.values()].sort(comparerPistes);
+  return [
+    ...lignes.filter((l) => !estSignalement(l.detecteur)).slice(0, ECRITURES_MAX),
+    ...lignes.filter((l) => estSignalement(l.detecteur)).slice(0, ECRITURES_MAX),
+  ];
 }
 
 export async function tacheOpportunites(deps: DepsOpportunites): Promise<IssueOpportunites> {
@@ -432,27 +456,34 @@ export async function tacheOpportunites(deps: DepsOpportunites): Promise<IssueOp
 
   const semaine = lundiDe(enJour(maintenant));
   const aEcrire = versLignes(sortie.propositions, sortie.signalements, idParTexte);
-  for (const l of aEcrire) {
-    await prisma.seoOpportunite.upsert({
-      where: {
-        semaine_detecteur_cible: {
-          semaine: enDate(semaine),
-          detecteur: l.detecteur,
-          cible: l.cible,
-        },
-      },
-      // `etat` n'est volontairement PAS dans `update` : une décision humaine survit au recalcul.
-      update: { typePage: l.typePage, priorite: l.priorite, details: l.details },
-      create: {
-        semaine: enDate(semaine),
-        detecteur: l.detecteur,
-        cible: l.cible,
-        typePage: l.typePage,
-        priorite: l.priorite,
-        details: l.details,
-      },
-    });
-  }
+  // Tout ou rien : les écrans ne montrent que la dernière semaine écrite. Un passage coupé en route (un seul
+  // essai par semaine) y cacherait sinon les pistes de la semaine d'avant.
+  await prisma.$transaction(
+    async (tx) => {
+      for (const l of aEcrire) {
+        await tx.seoOpportunite.upsert({
+          where: {
+            semaine_detecteur_cible: {
+              semaine: enDate(semaine),
+              detecteur: l.detecteur,
+              cible: l.cible,
+            },
+          },
+          // `etat` n'est volontairement PAS dans `update` : une décision humaine survit au recalcul.
+          update: { typePage: l.typePage, priorite: l.priorite, details: l.details },
+          create: {
+            semaine: enDate(semaine),
+            detecteur: l.detecteur,
+            cible: l.cible,
+            typePage: l.typePage,
+            priorite: l.priorite,
+            details: l.details,
+          },
+        });
+      }
+    },
+    { maxWait: 10_000, timeout: ECRITURE_DELAI_MS },
+  );
   return {
     issue: "fait",
     semaine,

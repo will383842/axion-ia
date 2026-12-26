@@ -1,7 +1,9 @@
 import { MENTION_SANS_LICENCE_IA } from "../hub-contenu";
+import { insecables } from "@/lib/galerie/typographie";
 import Link from "next/link";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { Faq, type QuestionFaq } from "@/components/pages-2027/socle/Faq";
+import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
 import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
 import { Section } from "@/components/pages-2027/socle/Section";
 import { Titre } from "@/components/pages-2027/socle/Titre";
@@ -77,14 +79,17 @@ export function CorpsGalerie2027(p: PropsGalerie2027) {
   return (
     <CadrePage2027 cle="galerie">
       <Feuilles2027 />
+      {/* Police de repli du héros : mêmes lignes avant et après l'arrivée de Manrope (CLS). */}
+      <FeuillePage2027 cle="galerie-repli" />
       <RelanceImages />
       <JsonLd graphe={p.graphe} />
       <Heros2027
         fond="peche"
         fil={p.fil}
         retour={{ nom: "Accueil", href: "" }}
-        titre={p.h1}
-        bref={p.bref}
+        // « : » jamais en tête de ligne (règle des fiches) : sinon Manrope et son repli coupaient différemment.
+        titre={typeof p.h1 === "string" ? insecables(p.h1) : p.h1}
+        bref={insecables(p.bref)}
         bas={
           <p className="ac-pastille">
             {p.pastille ?? (p.mention ? PASTILLE_LOGOS_2027 : PASTILLE_GALERIE_2027)}

@@ -33,6 +33,12 @@ export const FAMILLES: Readonly<Record<string, string>> = {
   appel_reserver: "Réservation d'appel",
   parametre_suivi: "Adresses avec paramètre de suivi",
   markdown: "Versions texte (markdown)",
+  markdown_ferme: "Versions texte de pages non indexées (404 voulue)",
+  page_redirigee: "Pages redirigées exprès",
+  page_canonique_ailleurs: "Pages dont l'adresse de référence est une autre page",
+  page_privee: "Pages privées (connexion ou lien personnel)",
+  page_fermee: "Pages fermées à Google exprès",
+  page_eteinte: "Pages éteintes exprès (404)",
   galerie_inconnue: "Galerie : adresses inconnues",
   offre_close: "Offres closes",
   siteroute_indexable: "Pages du site à indexer",
@@ -210,6 +216,12 @@ export function Exploration({
     { key: "t", header: "Adresses", align: "right", cell: (l) => nombre(l.total) },
     { key: "v", header: "Dont voulues", align: "right", cell: (l) => nombre(voulues(l)) },
     {
+      key: "w",
+      header: "En attente de Google",
+      align: "right",
+      cell: (l) => nombre(l.attente),
+    },
+    {
       key: "e",
       header: "Écarts",
       align: "right",
@@ -232,12 +244,16 @@ export function Exploration({
       <p className="admin-meta-block">
         Mis à jour le {inventaire.majLe === null ? "date inconnue" : dateFr(inventaire.majLe)}
       </p>
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
         <AdminStatCard label="Adresses connues" value={nombre(inventaire.total)} />
         <AdminStatCard label="Suivies par le robot" value={nombre(inventaire.suivies)} />
         <AdminStatCard
           label="Hors de nos pages, déjà contrôlées"
           value={nombre(inventaire.horsListeInspectees)}
+        />
+        <AdminStatCard
+          label="Pages à indexer, en attente de Google"
+          value={nombre(inventaire.attenteIndexables)}
         />
         <AdminStatCard
           label="Écarts sur les pages à indexer"
@@ -255,8 +271,10 @@ export function Exploration({
           caption="Adresses connues de Google, par famille, avec ce qu'on en attend"
         />
         <p className="admin-meta-block">
-          Un écart : Google contredit ce qu&apos;on attend (par exemple une page à indexer que
-          Google tient pour « noindex »).
+          En attente : Google n&apos;a pas encore choisi la page (il l&apos;a explorée ou détectée
+          sans l&apos;indexer, ou ne la connaît pas). Ce n&apos;est pas une panne. Un écart : Google
+          contredit le site (par exemple une page à indexer qu&apos;il tient pour « noindex » ou
+          introuvable).
         </p>
       </section>
       {inventaire.ecartPlan ? <EcartPlanBaseBloc ecart={inventaire.ecartPlan} /> : null}

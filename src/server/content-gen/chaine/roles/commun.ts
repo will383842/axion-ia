@@ -85,6 +85,8 @@ export class PlafondAtteintError extends Error {
   constructor(
     message: string,
     readonly role: RoleChaine | null,
+    /** Coût déjà payé par l'appel interrompu au plafond (absent : rien de payé à compter). */
+    readonly coutUsd?: number,
   ) {
     super(message);
     this.name = "PlafondAtteintError";
@@ -159,6 +161,11 @@ export interface RequeteModele {
    * remettrait à `null` une source légitime.
    */
   readonly urlsAutorisees?: ReadonlyArray<string>;
+  /**
+   * Ce qu'il reste sous le plafond de coût du rôle au moment de l'appel (posé par `appelerRole`) :
+   * relu par l'appel avant chaque reprise d'un tour en pause.
+   */
+  readonly resteRoleUsd?: number;
 }
 
 export interface SourceLue {
@@ -166,6 +173,28 @@ export interface SourceLue {
   readonly titre: string;
   /** Texte de la page lue (blocs `web_fetch` de type texte), compté et cité par le code. */
   readonly texte?: string;
+  /** Adresses DEMANDÉES à la lecture quand l'outil a rendu cette page sous une autre (redirection). */
+  readonly adressesDemandees?: ReadonlyArray<string>;
+}
+
+/** Lecture `web_fetch` échouée : code de l'API et adresse demandée (absente si le bloc ne la porte pas). */
+export interface LectureRatee {
+  readonly code: string;
+  readonly url?: string;
+}
+
+/** Consommation réelle d'un appel de rôle, reprises et mise en forme comprises. */
+export interface MesureAppel {
+  /** Requêtes envoyées à l'API : 1, plus les reprises `pause_turn`, plus la mise en forme. */
+  readonly requetes: number;
+  readonly miseEnForme: boolean;
+  readonly recherches: number;
+  readonly lectures: number;
+  /** Jetons d'entrée au plein tarif, relus depuis le cache, puis écrits dans le cache. */
+  readonly jetonsEntree: number;
+  readonly jetonsCacheLus: number;
+  readonly jetonsCacheEcrits: number;
+  readonly jetonsSortie: number;
 }
 
 export interface ReponseModele {
@@ -177,10 +206,16 @@ export interface ReponseModele {
   readonly arret?: string | null;
   /** Codes d'erreur des lectures `web_fetch` échouées (jamais ignorées en silence), pour le diagnostic. */
   readonly erreursLecture?: ReadonlyArray<string>;
+  /** Les mêmes lectures échouées, avec l'adresse demandée : la relance du collecteur les écarte. */
+  readonly lecturesRatees?: ReadonlyArray<LectureRatee>;
+  /** Outils appelés par un bloc `tool_use` (outil CLIENT) : la chaîne n'en déclare aucun, l'appel reste sans suite. */
+  readonly outilsSansSuite?: ReadonlyArray<string>;
   /** Vrai quand un 2e appel (mise en forme contrainte) a eu lieu : une redemande payante n'apporterait rien. */
   readonly dejaMisEnForme?: boolean;
   /** Éléments (faits…) retirés par le code car leur `url` n'a pas été lue : le rôle les écarte avec `url_non_lue`. */
-  readonly retiresUrlNonLue?: ReadonlyArray<{ readonly enonce: string }>;
+  readonly retiresUrlNonLue?: ReadonlyArray<{ readonly enonce: string; readonly url?: string }>;
+  /** Consommation réelle (jetons, recherches, lectures), pour le diagnostic de coût. */
+  readonly mesure?: MesureAppel;
 }
 
 /** Appel injecté : l'implémentation réelle (réservation de coût, API) vient avec l'orchestration. */
@@ -264,7 +299,17 @@ export async function appelerRole(
   ) {
     throw new PlafondAtteintError("Plafond atteint ou dépassable : aucun appel", role);
   }
-  const reponse = await appel({ ...requete, role, modele });
+  const resteRoleUsd = PLAFOND_ROLE_USD[role] - (compteur.parRole[role] ?? 0);
+  let reponse: ReponseModele;
+  try {
+    reponse = await appel({ ...requete, role, modele, resteRoleUsd });
+  } catch (e) {
+    // Arrêt au plafond en cours d'appel : ce qui a été payé reste compté dans le total du contenu.
+    if (e instanceof PlafondAtteintError && e.coutUsd !== undefined) {
+      compteur.ajouterExterne(e.coutUsd);
+    }
+    throw e;
+  }
   compteur.ajouter(role, reponse.coutUsd);
   return reponse;
 }
@@ -275,6 +320,19 @@ export interface Correction {
   readonly section: number | "directAnswer" | "faq" | "global";
   readonly probleme: string;
   readonly attendu: string;
+  /** C44 : ce que le vérificateur de faits vise exactement (jamais relu dans le texte libre). */
+  readonly verification?: CibleVerification;
+}
+
+/** Cible structurée d'une correction du vérificateur : une affirmation OU un lien. */
+export interface CibleVerification {
+  readonly motif: string;
+  /** Affirmation telle que citée (copie de la phrase, ou d'une partie). */
+  readonly affirmation?: string;
+  /** Adresse du lien mort (ou non testable, pour un avertissement). */
+  readonly url?: string;
+  /** Statut HTTP obtenu ; `null` = aucune réponse. */
+  readonly statut?: number | null;
 }
 
 /**
@@ -335,11 +393,28 @@ const MOTIFS_SECRETS: ReadonlyArray<RegExp> = [
   /\bAKIA[0-9A-Z]{12,}\b/g,
 ];
 
+const SEGMENTS = new Intl.Segmenter("fr", { granularity: "grapheme" });
+
+/**
+ * Début d'un texte, `max` unités au plus, coupé entre deux caractères ENTIERS (jamais dans un emoji, même
+ * composé). Demi-caractère isolé ou caractère nul, que Postgres refuse : remplacé par « \uFFFD ».
+ */
+export function couperTexte(texte: string, max: number): string {
+  const borne = Math.max(0, max);
+  const debut =
+    texte.length <= borne
+      ? texte
+      : texte.slice(0, SEGMENTS.segment(texte).containing(borne)?.index ?? 0);
+  return debut
+    .replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g, "\uFFFD")
+    .replaceAll("\0", "\uFFFD");
+}
+
 /** Extrait borné et expurgé de la réponse brute d'un rôle (jamais plus de `EXTRAIT_BRUT_MAX`). */
 export function extraitBorne(texte: string, max: number = EXTRAIT_BRUT_MAX): string {
   let t = texte;
   for (const m of MOTIFS_SECRETS) t = t.replace(m, "[masqué]");
-  return t.slice(0, Math.max(0, max));
+  return couperTexte(t, max);
 }
 
 /** Texte enregistré dans `preuve` : erreur de schéma de la 1re lecture + extrait brut borné. */
@@ -462,7 +537,7 @@ export function lireJson<T>(
 ): LectureJson<T> {
   const brut = extraireObjet(texte);
   const diag = (erreurSchema: string): DiagnosticLecture => ({
-    erreurSchema: erreurSchema.slice(0, MAX_CARACTERES_RAISON),
+    erreurSchema: couperTexte(erreurSchema, MAX_CARACTERES_RAISON),
     extrait: extraitBorne(texte),
   });
   if (brut === null) {
@@ -492,7 +567,7 @@ export function lireJson<T>(
       .slice(0, MAX_ERREURS_SCHEMA)
       .map((i) => `${i.path.join(".") || "(racine)"} ${i.message}`)
       .join(" ; ");
-    const raison = `JSON hors schéma : ${erreurs || "?"}`.slice(0, MAX_CARACTERES_RAISON);
+    const raison = couperTexte(`JSON hors schéma : ${erreurs || "?"}`, MAX_CARACTERES_RAISON);
     return { ok: false, raison, diagnostic: diag(raison) };
   }
   return formeCorrigee.length > 0
@@ -582,6 +657,8 @@ export async function lireJsonAvecUneCorrection<T>(
   // Déjà mis en forme par un 2e appel contraint : pas de redemande payante, la réparation de forme du
   // code (lireJson) a déjà joué ; on rend l'échec tel quel (au plus 2 appels pour un rôle à outils).
   if (reponse.dejaMisEnForme === true) return premiere;
+  // Refus du modèle : une mise en forme ne sauverait rien, pas de relance payée.
+  if (reponse.arret === "refusal") return premiere;
   const tronquee = estReponseTronquee(reponse);
   if (extraireObjet(reponse.texte) === null && !tronquee) return premiere;
   let correction: ReponseModele;
@@ -782,25 +859,121 @@ const ESPACE_INSECABLE = /\u00a0|\u202f|&nbsp;/gi;
 const texteLu = (texte: string): string =>
   texte.replace(BALISE_EN_LIGNE, "").replace(ESPACE_INSECABLE, " ");
 
-const MOTIFS_MARQUE: ReadonlyArray<readonly [string, RegExp]> = [
+// « Ancien prix » : seul l'AFFICHAGE est visé (un montant dans la même phrase), pas la phrase qui
+// explique la loi. Les cellules d'une ligne et un bloc terminé par « : » restent dans la phrase.
+const ANCIEN_PRIX = /anciens?\s+prix/i;
+/** Dernier mot d'un montant écrit en lettres (« mille deux cents euros »). */
+const NOMBRE_EN_LETTRES = String.raw`(?<![\p{L}])(?:[Uu]n|[Dd]eux|[Tt]rois|[Qq]uatre|[Cc]inq|[Ss]ix|[Ss]ept|[Hh]uit|[Nn]euf|[Dd]ix|[Oo]nze|[Dd]ouze|[Tt]reize|[Qq]uatorze|[Qq]uinze|[Ss]eize|[Vv]ingts?|[Tt]rente|[Qq]uarante|[Cc]inquante|[Ss]oixante|[Cc]ents?|[Mm]ille|[Mm]illions?|[Mm]illiards?)`;
+const MONTANT = new RegExp(
+  String.raw`\d ?(?:[kKM] ?)?(?:€|(?:euros?|EUR)(?![\p{L}]))|€ ?\d|\{\{price:|\d ?(?:HT|TTC)(?![\p{L}])|` +
+    String.raw`${NOMBRE_EN_LETTRES} (?:d['’] ?)?(?:€|(?:euros?|EUR)(?![\p{L}]))`,
+  "u",
+);
+/** Bloc (cellule, titre, puce, paragraphe) réduit à l'annonce « ancien prix ». */
+const ANCIEN_PRIX_SEUL = /^\s*anciens?\s+prix\s*[:.]?\s*$/i;
+const FIN_DE_BLOC = /<\/(?:p|li|tr|td|th|h[1-6]|div|blockquote|dt|dd)>/i;
+const FIN_DE_PHRASE_PRIX = /\n|[.!?…](?= [\p{Lu}«"]| ?$)/mu;
+
+const sansBalisesPrix = (t: string): string => t.replace(/<[^<>]*>/g, " ").replace(/ {2,}/g, " ");
+
+function ancienPrixAffiche(texte: string): boolean {
+  const lu = texteLu(texte)
+    .replace(/&euro;|&#8364;|&#x20ac;/gi, "€")
+    .replace(/&#160;|&#8239;|&#xa0;/gi, " ")
+    .replace(/\s+/g, " ");
+  // Un tableau se lit entier : l'annonce et le montant sont dans des cellules différentes.
+  const tableaux = lu.match(/<table(?=[\s>])[\s\S]*?(?:<\/table>|$)/gi) ?? [];
+  const enTableau = tableaux.some((t) => {
+    const v = sansBalisesPrix(t);
+    return ANCIEN_PRIX.test(v) && MONTANT.test(v);
+  });
+  if (enTableau) return true;
+  const blocs = lu
+    .split(FIN_DE_BLOC)
+    .map(sansBalisesPrix)
+    .filter((b) => b.trim() !== "");
+  if (blocs.some((b, i) => ANCIEN_PRIX_SEUL.test(b) && MONTANT.test(blocs[i + 1] ?? ""))) {
+    return true;
+  }
+  return lu
+    .replace(/(: ?)?<\/(?:p|li|tr|h[1-6]|div|blockquote)>/gi, (_, deuxPoints) =>
+      deuxPoints ? ": " : "\n",
+    )
+    .replace(/<[^<>]*>/g, " ")
+    .replace(/ {2,}/g, " ")
+    .split(FIN_DE_PHRASE_PRIX)
+    .some((phrase) => ANCIEN_PRIX.test(phrase) && MONTANT.test(phrase));
+}
+
+const PRIX_BARRE = /<(s|del|strike)\b|prix\s+barr[ée]/i;
+
+const MOTIFS_MARQUE: ReadonlyArray<readonly [string, Pick<RegExp, "test">]> = [
   ["ville_siege", SIEGE_SEULE_ZONE],
   ["lien_appel", /(?:^|[\s"'(=]|\.[a-z]{2,})\/(?:(?:fr|en)\/)?appel(?![\p{L}-])/iu],
   ["calendly", /calendly/i],
   ["reservation_en_ligne", /r[ée]servez\s+en\s+ligne/i],
   ["avocat", /\bavocats?\b/i],
   ["frais_deplacement", /frais\s+de\s+(d[ée]placement|transport|h[ée]bergement|repas)/i],
-  ["prix_barre", /<(s|del|strike)\b|prix\s+barr[ée]|ancien\s+prix/i],
+  ["prix_barre", { test: (t: string) => PRIX_BARRE.test(t) || ancienPrixAffiche(t) }],
   // Promesse d'obtenir un marché public : verbe de réussite + objet direct (déterminant, adjectif
   // facultatifs) + marché public / appel d'offres. « Gagnez du temps sur vos appels d'offres »
   // ou une simple mention informative ne déclenchent pas.
   ["promesse_marche_public", PROMESSE_MARCHE_PUBLIC],
 ];
 
-/** Détection déterministe (code, pas modèle) : rend les codes de règles de marque violées. */
-export function verifierReglesMarque(texte: string): string[] {
+// Code « avocat » : la règle vise une prétendue relecture par un avocat, pas le NOM d'une source citée.
+const LIEN_ENTIER = /(<a(?=[\s>])[^<>]*>)((?:(?!<a[\s>])[\s\S])*?)<\/a>/gi;
+/** Lu sans accents. Dans la phrase du lien, un de ces mots maintient le refus. */
+const PHRASE_DE_RELECTURE =
+  /(?<![\p{L}])(?:relu|reli[rst]|relecture|valid|verifi|approuv|approbation|redig|redaction|certifi|controlee?s?\s+par)/iu;
+/** Fin de phrase : ponctuation puis majuscule (hors abréviation), ou fin de bloc non annoncée par « : ». */
+const FIN_DE_PHRASE =
+  /(?<!(?<![\p{L}])(?:\p{Lu}|Me|MM|Mme|Dr|Pr|St|art|cf|p)\.)(?<=[.!?…])\s+(?=[\p{Lu}«"\uE000])|(?<![:\s])\s*<\/(?:p|li|h[1-6]|td|th|tr|div|ul|ol|table|blockquote)>/u;
+const MARQUE_LIEN = "\uE000";
+
+/**
+ * Texte lu par le seul code « avocat » : l'adresse et le texte d'un lien vers une source du dossier
+ * (adresse EXACTE, comme au contrôle des liens) sont neutralisés, sauf si la phrase du lien parle de
+ * relecture ou de validation.
+ */
+function sansNomsDeSources(texte: string, adresses: ReadonlyArray<string>): string {
+  const sources = new Set(adresses.filter((u) => /^https?:\/\//i.test(u)));
+  const liens: Array<{ entier: string; neutre: string; lu: string }> = [];
+  const marque = texte.replace(LIEN_ENTIER, (entier, ouvrante: string, ancre: string) => {
+    const hrefs = hrefsDe(ouvrante);
+    if (hrefs.length !== 1 || !sources.has(hrefs[0]!)) return entier;
+    const neutre = `${ouvrante.split(hrefs[0]!).join("")}source</a>`;
+    liens.push({ entier, neutre, lu: ancre });
+    return `${MARQUE_LIEN}${liens.length - 1}${MARQUE_LIEN}`;
+  });
+  if (liens.length === 0) return texte;
+  const gardes = new Set<number>();
+  for (const phrase of marque.split(FIN_DE_PHRASE)) {
+    const dedans = [...phrase.matchAll(/\uE000(\d+)\uE000/g)].map((m) => Number(m[1]));
+    if (dedans.length === 0) continue;
+    const lisible = texteLu(phrase.replace(/\uE000(\d+)\uE000/g, (_, i) => liens[Number(i)]!.lu))
+      .replace(/<[^>]*>/g, " ")
+      .normalize("NFD")
+      .replace(/\p{M}/gu, "");
+    if (PHRASE_DE_RELECTURE.test(lisible)) for (const i of dedans) gardes.add(i);
+  }
+  return marque.replace(/\uE000(\d+)\uE000/g, (_, i) =>
+    gardes.has(Number(i)) ? liens[Number(i)]!.entier : liens[Number(i)]!.neutre,
+  );
+}
+
+/**
+ * Détection déterministe (code, pas modèle) : rend les codes de règles de marque violées.
+ * `adressesSources` : adresses du dossier de l'article ; ne change que le code « avocat ».
+ */
+export function verifierReglesMarque(
+  texte: string,
+  adressesSources?: ReadonlyArray<string>,
+): string[] {
   const lu = texteLu(texte);
+  const luAvocat = adressesSources ? sansNomsDeSources(texte, adressesSources) : texte;
   const codes = MOTIFS_MARQUE.filter(([code, motif]) =>
-    motif.test(code === "ville_siege" ? lu : texte),
+    motif.test(code === "ville_siege" ? lu : code === "avocat" ? luAvocat : texte),
   ).map(([code]) => code);
   if (compterAppelsAction(texte) > CTA_MAX) codes.push("cta_multiple");
   return codes;

@@ -1,9 +1,9 @@
 {
   "id": "CV-30",
   "requete_principale": "avis après chaque prestation",
-  "titre_question": "Comment demander un avis après chaque prestation avec l'IA ?",
-  "meta_description": "Demander un avis après chaque prestation avec l'IA : la même demande à tous les clients, sans cadeau, et les réponses suivies. Exemple fictif.",
-  "reponse_directe": "L'IA peut demander un avis après chaque prestation en envoyant à tous vos clients le même message, sans cadeau, puis en signalant les réponses. Axion-IA.com met en place cette demande avec les TPE et les PME ; vous relisez le texte et répondez.",
+  "titre_question": "Peut-on demander un avis après chaque prestation avec l'IA ?",
+  "meta_description": "Demander un avis après chaque prestation avec l'IA : même texte pour tous, envoi au lendemain des travaux, réponses signalées.",
+  "reponse_directe": "Oui, l'IA peut demander un avis après chaque prestation, une fois le travail terminé, avec le même message pour tous les clients, sans aucun cadeau. Les TPE et les PME relisent leur demande d'avis, et Axion-IA.com déclenche l'envoi à la date qu'elles choisissent.",
   "definition": "Demander un avis après chaque prestation consiste à inviter chaque client, une fois le travail terminé, à décrire publiquement son expérience avec ses propres mots.",
   "intertitres": {
     "gain": "Faire parler aussi les clients discrets",
@@ -75,7 +75,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "agence-ia-consultant-ou-cabinet-pme"
   },
   "image": {
     "alt": "Quatre demandes d'avis fictives ; la première, avec son avis reçu, est mise en couleur.",
@@ -90,7 +90,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "La même demande d'avis envoyée à chacun de vos clients",
     "resume_court": "Après chaque prestation, tous les clients reçoivent le même message, sans cadeau, et les nouveaux avis vous sont signalés.",

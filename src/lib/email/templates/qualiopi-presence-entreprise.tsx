@@ -35,7 +35,7 @@ export const qualiopiPresenceEntrepriseSubject = (
   payload: Record<string, unknown>,
 ): string => {
   const p = payload as Payload;
-  return objetCompose("Présence à confirmer —", p.titreFormation ?? "votre formation");
+  return objetCompose("Présence à confirmer :", p.titreFormation ?? "votre formation");
 };
 
 export function QualiopiPresenceEntrepriseEmail({

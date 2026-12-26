@@ -1,6 +1,7 @@
 // Refonte admin mai 2026 — PR 6 — submissions V2.
 // Sprint Notif Infra 2026-05-26 / fix P1-2 audit 2026-05-27 — colonne "Réponse"
 // avec badges Sans réponse / Répondu (N) / Échec / Archivé.
+// 2026-12-26 — un seul statut par contact (`statutAffiche`), un seul filtre (`lireFiltreStatut`).
 // 2026-12-07 — la liste « Candidats apporteurs » n'est plus ici : elle a son
 // propre écran (`contacts/commercial/_liste/`). Ce composant ne sert plus que
 // les listes de messages.
@@ -43,6 +44,9 @@ import { estApporteur } from "@/lib/commercial-application/est-apporteur";
 import { LIBELLE_ETAPE } from "@/lib/commercial-application/etape-apporteur";
 import { lireSuiviInvitationListe } from "@/features/commercial-application/invitation-apporteur";
 import { ongletsListe } from "@/features/admin-submissions/onglets-liste";
+import { lireFiltreStatut } from "@/features/admin-submissions/filtre-statut";
+import { statutAffiche } from "@/features/admin-submissions/statut-affiche";
+import { BadgeStatut } from "./BadgeStatut";
 import {
   badgeSuiviInvitation,
   estBadgeDecision,
@@ -51,7 +55,7 @@ import {
 } from "@/lib/commercial-application/relance-invitation";
 
 /**
- * Computed reply badge — derives 4 visual states from SubmissionListItem :
+ * L'état de réponse d'une ligne APPORTEUR, inchangé : les autres lignes montrent `statutAffiche`.
  *  - "unanswered"  : aucune reply envoyée + status=new/in_progress + non archivé
  *  - "answered"    : ≥1 reply envoyée (replyCount > 0)
  *  - "failed"      : dernière reply en deliveryStatus failed/bounced
@@ -166,18 +170,32 @@ interface Props {
    * liste ET à l'export — un CSV plus large que l'écran serait pire qu'aucun.
    */
   perimetre?: PerimetreSubmissions;
-  /** Titre de l'écran. « Messages » par défaut ; « Apporteurs » pour leur liste. */
+  /** Titre de l'écran : exactement le libellé de son entrée de menu (`admin-nav.ts`). */
   title?: string;
+  /**
+   * Filtres que la route impose elle-même (« À traiter » fixe `replyStatus`) : le filtre « Statut »
+   * n'y est pas proposé, il serait sans effet.
+   */
+  filtresImposes?: ReadonlyArray<string>;
 }
 
 export async function SubmissionsV2({
   adminPrefix,
-  searchParams,
+  searchParams: parametres,
   basePath = "submissions",
   forcedTypes,
   perimetre,
-  title = "Messages",
+  title = "Tous les messages",
+  filtresImposes = [],
 }: Props): Promise<React.ReactElement> {
+  // Le filtre « Statut » est traduit UNE fois, ici : la liste, l'export, les onglets et la
+  // pagination lisent ensuite les mêmes paramètres, déjà validés.
+  const filtreStatut = lireFiltreStatut(parametres);
+  const searchParams: Record<string, string | undefined> = {
+    ...parametres,
+    status: filtreStatut.status,
+    replyStatus: filtreStatut.replyStatus,
+  };
   const includeArchived = searchParams["includeArchived"] === "true";
   const deleted = searchParams["deleted"] === "true";
   const filtres = {
@@ -297,7 +315,8 @@ export async function SubmissionsV2({
   // Catégories forcées par la route : la colonne « Type » dirait la même chose partout.
   const categoriesForcees = Boolean(forcedTypes && forcedTypes.length > 0);
   const rows = result.items.map((s) => {
-    // Une vraie réponse (composeur) ou un état terminal prime ; sinon, le suivi
+    const apporteur = estApporteur({ unifiedType: s.unifiedType, subType: s.subType });
+    // Apporteur : une vraie réponse (composeur) ou un état terminal prime ; sinon, le suivi
     // de l'invitation (échange réservé, rappel, invité) remplace « Sans réponse ».
     const base = replyBadge(s);
     // 2026-09-28 — une DÉCISION (retenu, non retenu, à revoir, absent) prime sur
@@ -312,10 +331,14 @@ export async function SubmissionsV2({
       detailHref: lienDetail(s),
       cells: [
         <span key="reply" className="flex flex-col gap-[var(--space-admin-1)]">
-          <AdminBadge tone={r.tone} className="gap-1">
-            <r.Icone size={12} aria-hidden="true" className="shrink-0" />
-            {r.label}
-          </AdminBadge>
+          {apporteur ? (
+            <AdminBadge tone={r.tone} className="gap-1">
+              <r.Icone size={12} aria-hidden="true" className="shrink-0" />
+              {r.label}
+            </AdminBadge>
+          ) : (
+            <BadgeStatut statut={statutAffiche(s)} />
+          )}
           {/* INT-T22 — une pastille À CÔTÉ du badge de réponse, pas à sa place :
               « Prêt à signer » ne dit rien de la réponse ni de l'invitation, il
               dit que le candidat est parti vers l'outil du contrat. */}
@@ -358,7 +381,7 @@ export async function SubmissionsV2({
           id={s.id}
           archived={s.archivedAt !== null}
           sansSuite={s.sansSuiteAt !== null}
-          apporteur={estApporteur({ unifiedType: s.unifiedType, subType: s.subType })}
+          apporteur={apporteur}
           pretASigner={s.pretASignerLe !== null}
           transmissionOuverte={result.transmissionPartnersOuverte}
           needsAttention={s.needsAttention}
@@ -367,6 +390,19 @@ export async function SubmissionsV2({
         />,
       ],
     };
+  });
+
+  const statutImpose = filtresImposes.includes("replyStatus");
+  // Les filtres repliés sous « Plus de filtres » : ouverts d'office si l'un d'eux agit, sinon la
+  // liste serait restreinte sans que l'écran le montre.
+  const plusDeFiltresOuvert = [
+    ...(categoriesForcees ? [] : ["unifiedType"]),
+    "locale",
+    "dateFrom",
+    "dateTo",
+  ].some((cle) => {
+    const valeur = searchParams[cle];
+    return Boolean(valeur) && valeur !== "all";
   });
 
   return (
@@ -389,7 +425,15 @@ export async function SubmissionsV2({
         <AdminFilterTabs options={tabOptions} current={currentTab} label="Vue" />
       </div>
       <div className="mb-[var(--space-admin-6)]">
-        <SubmissionFilters initial={searchParams} hideCategory={categoriesForcees} />
+        <SubmissionFilters
+          initial={{
+            ...parametres,
+            status: statutImpose ? undefined : filtreStatut.valeur,
+          }}
+          hideCategory={categoriesForcees}
+          hideStatut={statutImpose}
+          plusOuvert={plusDeFiltresOuvert}
+        />
       </div>
       <AdminListScaffold
         title=""
@@ -401,7 +445,7 @@ export async function SubmissionsV2({
         page={result.page}
         totalPages={result.totalPages}
         columnHeaders={[
-          "Réponse",
+          "Statut",
           "Date",
           "Heure",
           "Message",

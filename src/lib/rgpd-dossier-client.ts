@@ -55,7 +55,7 @@ export const EXCLUSIONS_EXPORT_DOSSIER: ReadonlyArray<{
   {
     modele: "TeamMember",
     motif:
-      "fiche collaborateur publiée sur le site : table créée vide, aucun écran ne l'alimente encore ; son export (art. 15) est livré avec l'écran de la console qui la remplit.",
+      "votre fiche « Équipe » : exportée par la route `gdpr-export` (rubrique `fichesEquipe`), sans le chemin de la photo, le jeton ni les empreintes.",
   },
   {
     modele: "TeamMemberPhoto",
@@ -78,12 +78,12 @@ export const EXCLUSIONS_EXPORT_DOSSIER: ReadonlyArray<{
   {
     modele: "TeamQuestionnaireInvite",
     motif:
-      "fiche collaborateur publiée sur le site : table créée vide, aucun écran ne l'alimente encore ; son export (art. 15) est livré avec l'écran de la console qui la remplit.",
+      "vos invitations au questionnaire de page : exportées par la route `gdpr-export` (rubrique `invitationsQuestionnaire`), dates et état, sans le lien ni les empreintes.",
   },
   {
     modele: "TeamQuestionnaireSubmission",
     motif:
-      "fiche collaborateur publiée sur le site : table créée vide, aucun écran ne l'alimente encore ; son export (art. 15) est livré avec l'écran de la console qui la remplit.",
+      "vos réponses au questionnaire de page : exportées par la route `gdpr-export` avec votre fiche (rubrique `fichesEquipe`), sans le chemin de la photo, les empreintes techniques ni la note de relecture.",
   },
   {
     modele: "ApporteurChangementIban",
@@ -99,21 +99,6 @@ export const EXCLUSIONS_EXPORT_DOSSIER: ReadonlyArray<{
     modele: "ApporteurChangementEmail",
     motif:
       "vos changements d'adresse e-mail (date, origine, état, adresses masquées et appareil utilisé) : ils sont exportés avec votre dossier d'apporteur (`reseauApporteurs.apporteur.changementsEmail`), adresses masquées ; les adresses en clair ne sont pas rendues car elles peuvent être celles d'un tiers (copie sur demande écrite sous un mois, contact@axion-ia.com).",
-  },
-  {
-    modele: "ApporteurAvenant",
-    motif:
-      "avenant au contrat proposé à l'apporteur (#2512, lot S1) : table créée vide, aucun écran ne l'alimente encore ; son export (art. 15) est livré avec la page d'acceptation et le bloc « Mes documents » (lots S2 et S6).",
-  },
-  {
-    modele: "TeamPageAvenant",
-    motif:
-      "avenant « Demandes reçues par votre page » proposé à l'apporteur : table créée vide par M1b ; son export (art. 15) est livré avec la page d'acceptation (E9a).",
-  },
-  {
-    modele: "ApporteurPageProvisoireAccord",
-    motif:
-      "votre accord facultatif à la page provisoire (date, version du texte, lieu choisi, preuve) : table créée vide, aucun écran ne l'alimente encore ; son export (art. 15) est livré avec l'écran de signature (lot suivant).",
   },
   {
     modele: "TeamMemberSuivi",

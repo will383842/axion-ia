@@ -1,10 +1,10 @@
 {
   "id": "NV-11",
   "requete_principale": "postes d'atelier à trois mois",
-  "titre_question": "Comment prévoir les postes d'atelier à trois mois avec l'IA ?",
-  "meta_description": "Planifier les postes d'atelier à trois mois avec l'IA : charge, personnes formées et postes fragiles. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut aider à planifier les postes d'atelier à trois mois, en croisant commandes, personnes formées et indisponibilités prévues. Axion-IA.com met en place ce planning avec les TPE et les PME ; votre responsable de production arbitre et prépare la polyvalence.",
-  "definition": "Planifier les postes d'atelier à trois mois consiste à comparer la charge à venir avec les personnes formées disponibles, semaine par semaine, pour chaque machine.",
+  "titre_question": "L'IA peut-elle prévoir les postes d'atelier à trois mois ?",
+  "meta_description": "Prévoir les postes d'atelier à trois mois avec l'IA : charge à venir, personnes formées par machine et postes tenus par une seule personne.",
+  "reponse_directe": "L'IA peut aider à prévoir les postes d'atelier à trois mois, en croisant commandes, personnes formées et indisponibilités prévues, semaine par semaine. Votre responsable de production arbitre ; Axion-IA.com règle le tableau des postes avec les TPE et les PME qui ont un atelier.",
+  "definition": "Prévoir les postes d'atelier à trois mois consiste à comparer la charge à venir avec les personnes formées disponibles, semaine par semaine, pour chaque machine.",
   "intertitres": {
     "gain": "Commander le renfort avant le vendredi",
     "demonstration": "Quatre postes, deux semaines à surveiller",
@@ -75,7 +75,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "recruter-ou-se-faire-accompagner-ia-pme"
   },
   "image": {
     "alt": "Trois postes fictifs ; la presse sans personne disponible en semaine 15 est mise en couleur.",
@@ -89,7 +89,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les postes d'atelier vus trois mois à l'avance",
     "resume_court": "Commandes, personnes formées et périodes d'indisponibilité sont croisées pour montrer les postes qui manquent.",

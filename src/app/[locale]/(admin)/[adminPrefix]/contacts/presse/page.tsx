@@ -38,6 +38,7 @@ export default async function ContactsPressePage({ params, searchParams }: PageP
       adminPrefix={adminPrefix}
       searchParams={sp}
       basePath="contacts/presse"
+      title="Demandes presse"
       forcedTypes={PRESSE_TYPES}
     />
   );

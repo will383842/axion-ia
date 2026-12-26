@@ -1,9 +1,9 @@
 {
   "id": "PI-04",
   "requete_principale": "passation des dossiers clients",
-  "titre_question": "Comment préparer la passation des dossiers clients avec l'IA ?",
-  "meta_description": "Préparer la passation des dossiers clients avec l'IA : promesses faites, prochaines étapes et remplaçants sur une liste. Exemple fictif.",
-  "reponse_directe": "L'IA peut vous aider à préparer la passation des dossiers clients, à partir de la liste que le salarié partant rédige et relit lui-même. Axion-IA.com met en place cette liste ; vous désignez les remplaçants et décidez du retrait des accès.",
+  "titre_question": "L'IA peut-elle aider à la passation des dossiers clients ?",
+  "meta_description": "La passation des dossiers clients avec l'IA : promesses faites, prochaines étapes et remplaçants réunis sur une liste relue par la personne qui part.",
+  "reponse_directe": "L'IA peut aider à la passation des dossiers clients en mettant au net la liste que le salarié partant rédige et relit lui-même. Cette liste, Axion-IA.com la met en forme pour les TPE et les PME, où le dirigeant désigne ensuite les remplaçants.",
   "definition": "La passation des dossiers clients est la transmission, avant un départ, de ce que le remplaçant doit savoir : situation, promesse faite, prochaine étape et contact.",
   "intertitres": {
     "gain": "Les promesses faites suivent le dossier",
@@ -75,7 +75,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "accompagnement-ia-pme-dans-la-duree"
   },
   "image": {
     "alt": "Passation fictive de trois clients ; le dossier Colin, sans remplaçant, est mis en couleur.",
@@ -89,7 +89,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les dossiers clients transmis avant un départ",
     "resume_court": "La personne qui part rédige et relit la liste de ses dossiers : promesses faites, prochaines étapes et remplaçants désignés.",

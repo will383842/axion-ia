@@ -24,9 +24,9 @@ export const qualiopiSatisfactionJ1Subject = (
 ): string => {
   const p = payload as unknown as Payload;
   if (locale === "fr") {
-    return objetCompose("Votre avis compte —", p.titreFormation ?? "Formation");
+    return objetCompose("Votre avis compte :", p.titreFormation ?? "Formation");
   }
-  return objetCompose("Your feedback matters —", p.titreFormation ?? "Training");
+  return objetCompose("Your feedback matters:", p.titreFormation ?? "Training");
 };
 
 export function QualiopiSatisfactionJ1Email({

@@ -17,11 +17,31 @@ import {
 import { inspectionFamillesActive } from "./echantillon-familles";
 import { inspectionHorsListeActive } from "./hors-liste";
 import { cheminsEnAttenteReexploration } from "./reexploration";
-import { magasinQuotaRedis } from "./quota";
+import {
+  CLE_PASSAGE_INSPECTION,
+  DEPARTS_MAX_PASSAGE,
+  ouvrirPassage,
+  SEUIL_PROGRES,
+  type RedisPassage,
+} from "./passage";
+import { magasinQuotaRedis, partRotation } from "./quota";
 import { executerRotation, type BilanRotation, type ResultatInspection } from "./rotation";
 
 type Prisma = Parameters<typeof chargerCandidats>[0];
-type RedisComplet = RedisPassages & Parameters<typeof magasinQuotaRedis>[0];
+type RedisComplet = RedisPassages & RedisPassage & Parameters<typeof magasinQuotaRedis>[0];
+
+export interface BilanInspection extends BilanRotation {
+  /** Pages contrôlées par TOUT le passage, coupures comprises (`inspectees` : par ce job seulement). */
+  readonly pagesDuPassage: number;
+}
+
+const TRANCHE_MS = 1_000;
+/** Une pause longue (recul) n'empêche pas l'arrêt propre : le worker n'a que 30 s pour rendre la main. */
+async function attendreSansBloquer(ms: number, arret: (() => boolean) | undefined): Promise<void> {
+  for (let reste = ms; reste > 0 && !arret?.(); reste -= TRANCHE_MS) {
+    await new Promise((resolve) => setTimeout(resolve, Math.min(reste, TRANCHE_MS)));
+  }
+}
 
 /** Alerte Telegram « canonique divergente » : ÉTEINTE sauf `INDEXATION_CANONIQUE_ALERT_ENABLED=true`. */
 export function alerteCanoniqueActive(env: Readonly<Record<string, string | undefined>>): boolean {
@@ -36,7 +56,13 @@ function dateOuNull(v: string | undefined): Date | null {
 
 export async function inspecterAvecEtat(url: string): Promise<ResultatInspection> {
   const r = await gscInspecterUrlDetaille(url);
-  if (r.etat !== "ok") return { etat: r.etat };
+  if (r.etat !== "ok") {
+    return {
+      etat: r.etat,
+      ...(r.passager ? { passager: true } : {}),
+      ...(r.attendreMs === undefined ? {} : { attendreMs: r.attendreMs }),
+    };
+  }
   const s = r.resultat?.indexStatusResult;
   return {
     etat: "ok",
@@ -69,9 +95,31 @@ export async function tacheInspection(deps: {
   readonly maintenant?: () => Date;
   /** Vrai dès que le worker s'arrête (mise en ligne). */
   readonly arretDemande?: (() => boolean) | undefined;
-}): Promise<BilanRotation> {
+  /** Identifiant du job : dit si ce départ continue le passage ouvert. */
+  readonly jobId?: string | undefined;
+  /** Appelé une fois, quand ce départ a contrôlé assez de pages pour prouver que le passage avance. */
+  readonly surProgres?: (() => Promise<unknown>) | undefined;
+}): Promise<BilanInspection> {
   const maintenant = deps.maintenant ?? (() => new Date());
-  return executerRotation({
+  const passage = await ouvrirPassage(deps.redis, deps.jobId ?? "", maintenant());
+  if (passage.fini) {
+    // Coupé entre la fin du contrôle et l'accusé de la file : rien à refaire.
+    return {
+      inspectees: 0,
+      ecrites: 0,
+      inchangees: 0,
+      echecs: 0,
+      enrichisEchecs: 0,
+      arret: "fini",
+      pagesDuPassage: passage.pages,
+    };
+  }
+  if (passage.departs > DEPARTS_MAX_PASSAGE) {
+    // Même formule que BullMQ : l'écran en connaît la cause (`cause-echec.ts`).
+    throw new Error(`job started more than allowable limit (${DEPARTS_MAX_PASSAGE} par passage)`);
+  }
+  let pages = 0;
+  const bilan = await executerRotation({
     magasinQuota: magasinQuotaRedis(deps.redis),
     maintenant,
     arretDemande: deps.arretDemande,
@@ -79,7 +127,17 @@ export async function tacheInspection(deps: {
     horsListeActif: inspectionHorsListeActive(),
     // P-dc-7 : échantillon par famille allumé ⇒ la rotation cède 50 de plus.
     famillesActif: inspectionFamillesActive(),
-    attendre: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+    appelsRestants: Math.max(
+      0,
+      partRotation(inspectionHorsListeActive(), inspectionFamillesActive()) - passage.appels,
+    ),
+    noterAppel: () => deps.redis.hincrby(CLE_PASSAGE_INSPECTION, "appels", 1),
+    noterPage: async () => {
+      const progres = ++pages === SEUIL_PROGRES;
+      await deps.redis.hincrby(CLE_PASSAGE_INSPECTION, "pages", 1);
+      if (progres) await deps.surProgres?.();
+    },
+    attendre: (ms) => attendreSansBloquer(ms, deps.arretDemande),
     chargerCandidats: async () => {
       const candidats = await chargerCandidats(deps.prisma, deps.redis, maintenant());
       // Lot 28 : les pages modifiées en attente de réexploration passent d'abord. Lecture
@@ -117,4 +175,8 @@ export async function tacheInspection(deps: {
         }
       : {}),
   });
+  if (bilan.arret === "fini" || bilan.arret === "quota_jour") {
+    await deps.redis.hset(CLE_PASSAGE_INSPECTION, "fini", "1").catch(() => undefined);
+  }
+  return { ...bilan, pagesDuPassage: passage.pages + bilan.inspectees };
 }

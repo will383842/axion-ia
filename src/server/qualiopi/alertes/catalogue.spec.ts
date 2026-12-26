@@ -197,6 +197,8 @@ const CODES_ATTENDUS: string[] = [
   "reponses_envoi_bloque",
   "reponses_envoi_interrompu",
   "redis_config_risque",
+  // Lot 6 : veille des e-mails écrits à la main (même sonde).
+  "emails_manuels_interrompus",
   // Ajoutés le 2026-08-31 : la sonde levait CINQ codes, ce catalogue en
   // connaissait deux. Les trois autres arrivaient en console sans niveau ni
   // guichet. La liste ci-dessus reste tenue à la main — c'est sa faiblesse ;

@@ -1,9 +1,9 @@
 {
   "id": "NV-26",
   "requete_principale": "retours après la pose",
-  "titre_question": "Comment limiter les retours après la pose avec l'IA ?",
-  "meta_description": "Limiter les retours après la pose avec l'IA : cotes à revoir avant commande, liste de chargement la veille. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut aider à limiter les retours après la pose : elle signale les cotes incohérentes et prépare la liste de chargement. Axion-IA.com met en place ces contrôles avec les TPE et les PME ; le métreur valide chaque relevé avant toute commande.",
+  "titre_question": "L'IA peut-elle limiter les retours après la pose ?",
+  "meta_description": "Limiter les retours après la pose avec l'IA : cotes qui se contredisent signalées avant commande, pièces pointées au dépôt la veille.",
+  "reponse_directe": "L'IA peut aider à limiter les retours après la pose : elle signale les cotes incohérentes et prépare la liste de chargement. Pour les TPE et les PME de la pose, Axion-IA.com installe les contrôles avant pose ; le métreur valide chaque relevé avant commande.",
   "definition": "Les retours après la pose sont les visites supplémentaires qu'une équipe doit faire chez un client pour terminer un chantier : cote fausse, pièce oubliée ou élément manquant.",
   "intertitres": {
     "gain": "Voir le manque avant de partir",
@@ -75,7 +75,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "recruter-ou-se-faire-accompagner-ia-pme"
   },
   "image": {
     "alt": "Trois lignes du tableau fictif : habillages, seuil et cote Blanc ; le seuil manquant est mis en couleur.",
@@ -89,7 +89,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Contrôler le métré et le chargement avant d'aller poser",
     "resume_court": "Le métré se fait avec photos, les cotes incohérentes sont signalées avant commande et la liste de chargement est préparée la veille.",

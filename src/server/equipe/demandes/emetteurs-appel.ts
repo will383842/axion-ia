@@ -41,6 +41,8 @@ export const REGIME_APPEL = "appel_v4";
 export type ResultatEmission = "mis-en-file" | "retenu" | "ignore" | "deja" | "indisponible";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+/** `SubmissionInboundReply.id` est un `cuid`, pas un UUID. */
+const CUID = /^c[a-z0-9]{24}$/;
 
 function partiesParis(d: Date): Record<string, string> {
   const o: Record<string, string> = {};
@@ -443,11 +445,21 @@ export async function emettreDelaiFini(demandeId: string): Promise<ResultatEmiss
   return aussiResultat(r);
 }
 
-// ── A8 — le client a répondu (appelée par le relevé des réponses) ────────────────────────────────────────────────
+// ── A8 — le client a répondu (appelée par le relevé des réponses), derrière `equipe.e_mail_reponse_client` ────────
+
+/** L'interrupteur propre à A8 : éteint par défaut (clé absente, erreur de lecture ou build = éteint). */
+export async function emailReponseClientAllume(): Promise<boolean> {
+  try {
+    return await interrupteurEquipeActif(CLES_EQUIPE.emailReponseClient);
+  } catch {
+    return false;
+  }
+}
 
 /**
  * Une réponse du client = un e-mail (`jobId` par IDENTIFIANT DE RÉPONSE). L'appelant ne l'invoque jamais pour une
- * réponse automatique ni pour un message du dossier « Spam ». Rien ne part si la demande n'est pas du régime appel, si
+ * réponse automatique ni pour un message du dossier « Spam ». Interrupteur éteint : « ignore », la demande n'est pas lue.
+ * Rien ne part non plus si la demande n'est pas du régime appel, si
  * elle n'a plus d'apporteur chargé, si l'entreprise lui a été retirée (`affectation = 'perdue'`), si Axion-IA.com a repris
  * la demande (`repriseAt`) ou si l'apporteur ne l'a pas encore prise (`appelPrisAt` vide) : il n'y aurait rien à lire pour lui.
  */
@@ -455,7 +467,8 @@ export async function emettreReponseClient(
   submissionId: string,
   replyId: string,
 ): Promise<ResultatEmission> {
-  if (!UUID.test(replyId) || !UUID.test(submissionId)) return "ignore";
+  if (!(CUID.test(replyId) || UUID.test(replyId)) || !UUID.test(submissionId)) return "ignore";
+  if (!(await emailReponseClientAllume())) return "ignore";
   const l = await prisma.teamMemberDemande.findUnique({
     where: { submissionId },
     select: SELECTION,

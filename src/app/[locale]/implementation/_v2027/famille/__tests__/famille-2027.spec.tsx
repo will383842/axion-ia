@@ -16,7 +16,7 @@ import {
 } from "../../../../../../../tests/unit/refonte/outils/garde-valeurs";
 import { lienResolu } from "../../../../../../../tests/unit/refonte/outils/liens";
 import { FONCTIONS, faqFonction } from "../../contenu-2027";
-import { FAQ_TECHNO, FICHES_BRIQUES } from "../../contenu-briques-2027";
+import { FAQ_FONCTION, FAQ_TECHNO, FICHES_BRIQUES } from "../../contenu-briques-2027";
 import { CorpsBrique2027 } from "../../CorpsBrique";
 import { CorpsFonction2027 } from "../../CorpsFonction";
 import { CorpsIndex2027 } from "../../CorpsIndex";
@@ -178,10 +178,6 @@ describe("SEO et GEO : égal ou meilleur que l'ancien gabarit", () => {
       const visibles = [...p.html.matchAll(/<summary data-faq-q[^>]*>(.*?)<\/summary>/g)].map((m) =>
         decode(m[1] ?? ""),
       );
-      if (p.nom === "par-fonction") {
-        expect(faq).toHaveLength(0);
-        return;
-      }
       expect(faq).toHaveLength(1);
       const questions = (faq[0] as unknown as { mainEntity: Array<{ name: string }> }).mainEntity;
       expect(questions.map((q) => q.name)).toEqual(visibles);
@@ -227,9 +223,10 @@ describe("SEO et GEO : égal ou meilleur que l'ancien gabarit", () => {
     });
   }
 
-  it("index : 8 fonctions et 9 briques liées, FAQ de par-techno entière", () => {
+  it("index : 8 fonctions et 9 briques liées, leurs deux FAQ entières", () => {
     const fo = pages.find((p) => p.nom === "par-fonction")?.html ?? "";
     expect(new Set(fo.match(/href="\/fr\/implementation\/par-fonction\/[a-z-]+"/g)).size).toBe(8);
+    for (const q of FAQ_FONCTION) expect(aPlat(fo)).toContain(plat(q.r));
     const te = pages.find((p) => p.nom === "par-techno")?.html ?? "";
     for (const f of FICHES_BRIQUES) expect(te).toContain(`/fr/implementation/${f.slug}"`);
     for (const q of FAQ_TECHNO) expect(aPlat(te)).toContain(plat(q.r));

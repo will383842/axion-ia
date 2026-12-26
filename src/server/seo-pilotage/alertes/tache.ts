@@ -26,7 +26,7 @@ import { CLE_REGISTRE_DISPARUES, lireRegistre } from "../inventaire/registre-dis
 import { CLE_REFUS_ROBOTS_IA } from "../geo/robots-cloudflare";
 import { CLE_CONFIG_DERIVE } from "../cloudflare-derive/tache";
 import { alertesHoraire, CLE_HORAIRE, lireDocHoraire } from "../cloudflare/horaire";
-import { CLE_CONFIG_ENTITE, ecartsDepuisReleve } from "../entite/sonde";
+import { CLE_CONFIG_ENTITE, ecartsDepuisReleve, sondeEntiteActive } from "../entite/sonde";
 import { construireCourrielAlertes } from "./courriel";
 import { lireAlertesBing } from "../bing/alertes";
 import { lireAlertesClarity } from "../clarity/tache";
@@ -96,7 +96,12 @@ import {
   CLE_TITRES_DESCRIPTIONS,
   lireEtatTitres,
 } from "../adaptateur/axion-server-site-explorer-titres-descriptions";
-import { alertesChuteTypes, imagesVideosActif, lireEntreeTypes } from "../images-videos/lecture";
+import {
+  alertesChuteTypes,
+  imagesVideosActif,
+  JOURS_LUS_ALERTE,
+  lireEntreeTypes,
+} from "../images-videos/lecture";
 import { alertesApercus } from "../apercus/alertes";
 import { CLE_CONFIG_APERCUS } from "../apercus/tache";
 import { controleImagesActif } from "../images/tache";
@@ -150,12 +155,12 @@ export interface DepsAlertes {
     | "gscPageRequeteJour"
     | "gscInspection"
     | "contentGenConfig"
+    | "seoUrlConnue"
+    | "siteRoute"
     | "$queryRaw"
   > &
     /** P-mesure-4 : tables lues seulement si l'interrupteur de valeur est allumé ; absentes = lecture vide. */
-    Partial<
-      Pick<PrismaClient, "seoMotifJour" | "seoUrlConnue" | "seoDeploiement" | "siteSetting">
-    > &
+    Partial<Pick<PrismaClient, "seoMotifJour" | "seoDeploiement" | "siteSetting">> &
     /** P-mesure-2 : lue seulement si l'alerte des apparences est allumée ; absente = silence. */
     Partial<Pick<PrismaClient, "gscApparenceJour">>;
   readonly redis: RedisMinimal;
@@ -326,7 +331,6 @@ export async function collecterAlertesValeur(
         : null,
     ),
     sans<Omit<Entree404, "serie"> | null>(async () => {
-      if (!d.prisma.seoUrlConnue) return null;
       // Adresses du DERNIER export du motif 404 (import « Pages ») : seules celles-là sont classées.
       const l = await d.prisma.seoUrlConnue.findMany({
         where: { motifCsv: MOTIF_404, csvLe: { gte: enDate(enJour(jours(14))) } },
@@ -589,8 +593,9 @@ async function collecterAlertes(d: DepsAlertes, maintenant: Date): Promise<Alert
       })
     : null;
 
-  // P-ia-13 : écarts du dernier relevé de la sonde entité (vide si éteinte ou illisible).
+  // P-ia-13 : écarts du dernier relevé de la sonde entité ; éteint avec `ENTITE_SONDE_ENABLED`, illisible = silence.
   const ecartsEntite = await sans<Alerte[]>(async () => {
+    if (!sondeEntiteActive(env)) return [];
     const ligne = await d.prisma.contentGenConfig.findUnique({ where: { key: CLE_CONFIG_ENTITE } });
     return ecartsDepuisReleve(ligne?.value, maintenant);
   });
@@ -640,7 +645,10 @@ async function collecterAlertes(d: DepsAlertes, maintenant: Date): Promise<Alert
   // P-images-1 : images, vidéos, Discover, Lens. Éteint sans SEO_IMAGES_VIDEOS_ENABLED (aucune lecture).
   const types = imagesVideosActif(env)
     ? await sans(async () =>
-        alertesChuteTypes(await lireEntreeTypes(d.prisma, maintenant), maintenant),
+        alertesChuteTypes(
+          await lireEntreeTypes(d.prisma, maintenant, JOURS_LUS_ALERTE),
+          maintenant,
+        ),
       )
     : null;
   // P-mesure-2 : éteint sans GSC_APPARENCES_ALERTE_ENABLED ; table absente = `null` = silence.

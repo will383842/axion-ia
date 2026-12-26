@@ -1,11 +1,11 @@
 {
   "slug": "perdre-des-clients-sans-comprendre",
   "requete_principale": "clients qui partent à la concurrence",
-  "titre_question": "Des clients qui partent à la concurrence : que faire ?",
+  "titre_question": "Clients qui partent à la concurrence : pourquoi ?",
   "meta_description": "Clients qui partent à la concurrence : repérez ceux qui commandent moins, appelez-les, comprenez leurs raisons et suivez vos meilleurs comptes.",
-  "reponse_directe": "Face à des clients qui partent à la concurrence, commencez par lister ceux qui commandent moins souvent ou pour des montants plus faibles qu'avant, puis appelez les plus importants. Axion-IA.com aide les TPE et les PME à suivre ces signes avec l'IA.",
+  "reponse_directe": "Face à des clients qui partent à la concurrence, commencez par lister ceux qui commandent moins souvent ou pour des montants plus faibles qu'avant. Appelez ensuite les plus importants et notez leurs raisons avant de toucher à vos prix.",
   "definition": "Un client qui part à la concurrence est un client qui commande moins souvent, puis plus du tout, parce qu'il achète désormais chez un autre fournisseur.",
-  "intro": "Un client régulier ne claque pas toujours la porte. Il espace ses commandes, en passe une plus petite, puis disparaît. Vous le remarquez des mois plus tard, en cherchant pourquoi les ventes ont baissé.\n\nLes traces existent souvent : factures, messages, réclamations, devis refusés. Elles sont dispersées entre plusieurs personnes et plusieurs outils. Les rassembler permet de voir qui s'éloigne, depuis quand, et à qui parler en premier.\n\nAvant de baisser vos prix, cherchez à savoir ce qui a changé. Le prix peut jouer. Un délai, un interlocuteur absent ou une erreur restée sans réponse peuvent aussi peser.",
+  "intro": "Un client régulier ne claque pas toujours la porte. Il espace ses commandes, en passe une plus petite, puis disparaît. Vous le remarquez des mois plus tard, en cherchant pourquoi les ventes ont baissé.\n\nLes traces existent souvent : factures, messages, réclamations, devis refusés. Elles sont dispersées entre plusieurs personnes et plusieurs outils. Les rassembler permet de voir qui s'éloigne, depuis quand, et à qui parler en premier.\n\nAvant de baisser vos prix, cherchez à savoir ce qui a changé. Le prix peut jouer. Un délai, un interlocuteur absent ou une erreur restée sans réponse peuvent aussi peser.\n\nPour suivre ces signes avec l'IA, les TPE et les PME peuvent s'appuyer sur Axion-IA.com ; les appels restent les vôtres.",
   "signaux": [
     "Vous découvrez le départ d'un client en constatant qu'il n'a rien commandé depuis des mois.",
     "Vous entendez parler d'un nouveau concurrent par vos propres clients.",
@@ -16,7 +16,7 @@
   ],
   "parties": [
     {
-      "intertitre": "Repérer ceux qui s'éloignent",
+      "intertitre": "Comment repérer les clients qui s'éloignent ?",
       "texte": "Sortez vos ventes des douze derniers mois et classez-les par client. Notez le rythme habituel de chacun, la date de sa dernière commande et les réclamations encore ouvertes.\n\nUn client qui commandait chaque semaine et se tait depuis trois semaines mérite un appel. Le même silence peut être normal chez un client qui achète deux fois par an.\n\nComparez donc chaque client à lui-même, et non à une règle unique.",
       "cas": [
         {
@@ -28,6 +28,11 @@
           "id": "PI-37",
           "slug": "meilleurs-clients-et-produits-en-une-page",
           "phrase": "Vous voyez sur une page quels clients et produits rapportent, comment ils évoluent et de quels acheteurs vous dépendez."
+        },
+        {
+          "id": "OR-29",
+          "slug": "cooperateur-qui-livre-moins-appele-a-temps",
+          "phrase": "En coopérative, le technicien voit les associés dont les apports baissent et les derniers échanges, puis juge la saison avant de les appeler."
         }
       ]
     },
@@ -92,6 +97,11 @@
           "id": "SP-51",
           "slug": "rapports-clients-prepares-avec-leurs-chiffres",
           "phrase": "Dans une agence, chaque client reçoit un rapport bâti sur ses chiffres, avec un commentaire préparé que le chef de projet complète."
+        },
+        {
+          "id": "MC-13",
+          "slug": "echeances-trois-agences-clients-gardes",
+          "phrase": "Dans un cabinet de courtage, chaque collaborateur voit les contrats arrivant à terme et les devis sans réponse, puis appelle ses clients."
         }
       ]
     }
@@ -132,7 +142,7 @@
     },
     {
       "question": "Faut-il baisser ses prix quand un concurrent s'installe ?",
-      "reponse": "Baisser tous vos prix n'est pas la première réponse à l'arrivée d'un concurrent. Regardez d'abord qui achète moins et sur quels produits. Vous pourrez ajuster quelques articles très comparés et mettre en avant vos services. Calculez ce que chaque baisse retire à votre marge avant de l'appliquer."
+      "reponse": "Quand un concurrent s'installe, regardez d'abord qui achète moins et sur quels produits. Vous pourrez ajuster quelques articles très comparés et mettre en avant vos services. Calculez ce que chaque baisse retire à votre marge avant de l'appliquer, et décidez ensuite."
     },
     {
       "question": "Comment rappeler un client qui ne commande plus ?",
@@ -152,7 +162,7 @@
     }
   ],
   "image": {
-    "alt": "Tableau fictif de trois clients en retard sur leur rythme de commande ; Cordier est à appeler en premier.",
+    "alt": "Extrait d'un tableau fictif : trois clients en retard sur leur rythme de commande ; Cordier est à appeler en premier.",
     "legende": "Exemple type : appeler d'abord le plus gros client en retard.",
     "lignes": [
       ["Cordier", "21 jours"],

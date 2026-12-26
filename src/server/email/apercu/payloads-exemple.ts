@@ -68,6 +68,66 @@ export function texteAvenantExemple(): string {
   });
 }
 
+/**
+ * Ce qui remplit les [crochets] des e-mails aux formateurs indépendants (`formateur-independant-textes.ts`) :
+ * la clé est le texte EXACT du crochet. Tout est FICTIF. Un même crochet sert à plusieurs e-mails (« [date] »,
+ * « [motif] »…) : chaque valeur est choisie pour se lire dans tous ; une variante peut la remplacer.
+ * « [journées] » et « [période] » se déduisent de N, M et des deux dates, comme à l'envoi.
+ */
+const VALEURS_FORMATEUR_EXEMPLE: Readonly<Record<string, string>> = {
+  // Court exprès : l'objet de `formateur-formation-annulee` porte l'intitulé ET la date (60 caractères au plus).
+  intitulé: "IA au bureau",
+  date: "15 septembre 2026",
+  jour: "mardi 15 septembre",
+  heure: "11:00",
+  "HH:MM": "11:00",
+  "date, un mois après": "15 octobre 2026",
+  "date de début": "15 septembre 2026",
+  "date de fin": "16 septembre 2026",
+  N: "2",
+  M: "0",
+  lieu: "Lyon",
+  code: "123456",
+  durée: "15 minutes",
+  // Argent : montants et numéros d'exemple, coordonnées bancaires impossibles (que des zéros).
+  montant: "1 450,00",
+  total: "1 450,00",
+  "le cas échéant": "(compris dans les honoraires)",
+  numéro: "EX-2026-001",
+  "numéro de l'avoir": "EX-AV-2026-001",
+  "numéro de la nouvelle facture": "EX-2026-002",
+  "coordonnées bancaires d'Axion":
+    "Société Exemple · IBAN FR00 0000 0000 0000 0000 0000 000 · BIC EXEMPLEX",
+  // Motifs et précisions.
+  motif: "un justificatif d'activité en cours",
+  "motif : changement d'organisation du client / autre choix d'Axion":
+    "changement d'organisation du client",
+  "motif : illisible / périmée / ne correspond pas à votre nom / incomplète": "illisible",
+  "motif : à votre demande / à notre demande, avec un préavis de 30, 60 ou 90 jours":
+    "à votre demande, avec un préavis de 30 jours",
+  "motif : entreprise ou numéro de déclaration devenus caducs / manquement grave":
+    "votre numéro de déclaration étant devenu caduc",
+  "motif écrit par vous": "le nombre de journées facturées est celui des feuilles de présence",
+  "fait précis, écrit par Will": "deux feuilles de présence n'ont pas été signées",
+  "liste courte": "l'article sur les délais de paiement est plus détaillé",
+  "ce qui change": "la formation commence à 9 h 30 au lieu de 9 h",
+  nature: "votre adresse",
+  "nature : votre adresse / votre régime de TVA / votre compte bancaire": "votre adresse",
+  "la pièce": "votre attestation d'assurance RC pro",
+  // Messages internes.
+  "identifiant court": "demo-0000",
+  "vert / orange / rouge": "vert",
+  "type de pièce": "attestation d'assurance RC pro",
+  "lien console": "https://exemple.invalid/lien-de-demonstration",
+  "lien console « Vérifier et contresigner »": "https://exemple.invalid/lien-de-demonstration",
+};
+
+/** F30, variantes : « La raison : [motif] » demande une raison, pas une pièce manquante. */
+const VALEURS_MISSION_RETIREE = {
+  ...VALEURS_FORMATEUR_EXEMPLE,
+  motif: "changement d'organisation du client",
+};
+
 export const PAYLOAD_EXEMPLE: Readonly<Record<string, unknown>> = {
   // `apporteur-page-en-ligne` (F1a) : adresse de la page de démonstration, sur le site (le gabarit refuse un autre hôte).
   adresse: `${SITE_URL}/fr/equipe/camille-lyon`,
@@ -343,6 +403,8 @@ export const PAYLOAD_EXEMPLE: Readonly<Record<string, unknown>> = {
     "Bonjour, voici la réponse d'exemple utilisée pour l'aperçu de ce gabarit. La salle est désormais confirmée par écrit 48 h avant chaque session.",
   signataireQualite: "Responsable qualité",
   organisme: "Axion-IA SAS",
+  // E-mails aux formateurs indépendants : les [crochets] de leurs textes (et le code de `devis-code-signature`).
+  valeurs: VALEURS_FORMATEUR_EXEMPLE,
 } as const;
 
 /**
@@ -374,12 +436,12 @@ export const VARIANTES_EXEMPLE: Readonly<
   },
   // L11e — fin de mission, lettre non signée (étape 2 du payload), validée à part.
   "formateur-mission-retiree": {
-    "lettre-non-signee": { etape: 2 },
+    "lettre-non-signee": { etape: 2, valeurs: VALEURS_MISSION_RETIREE },
     // Lot C (M11) — mission acceptée sans lettre (étape 3), validée à part.
-    "sans-lettre": { etape: 3 },
+    "sans-lettre": { etape: 3, valeurs: VALEURS_MISSION_RETIREE },
     // Lot L8-5 — annulation à moins de 72 heures (étapes 4 et 5).
-    "indemnite-lettre-non-signee": { etape: 4 },
-    "indemnite-sans-lettre": { etape: 5 },
+    "indemnite-lettre-non-signee": { etape: 4, valeurs: VALEURS_MISSION_RETIREE },
+    "indemnite-sans-lettre": { etape: 5, valeurs: VALEURS_MISSION_RETIREE },
   },
   "formateur-formation-annulee": {
     "lettre-non-signee": { etape: 2 },

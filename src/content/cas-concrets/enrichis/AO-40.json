@@ -2,8 +2,8 @@
   "id": "AO-40",
   "requete_principale": "demandes de congés en boutique",
   "titre_question": "Comment gérer les demandes de congés en boutique avec l'IA ?",
-  "meta_description": "Organiser les demandes de congés en boutique avec l'IA : dates réunies, présence vérifiée et chevauchements signalés. Exemple fictif et limites.",
-  "reponse_directe": "L'IA peut réunir les demandes de congés en boutique et signaler les jours où la présence devient trop faible. Axion-IA.com met en place ce suivi avec les TPE et les PME ; vous décidez de chaque réponse avant tout envoi et toute inscription définitive au calendrier.",
+  "meta_description": "Les demandes de congés en boutique gérées avec l'IA : présence recomptée jour par jour et chevauchement signalé avant d'accorder les dates.",
+  "reponse_directe": "L'IA peut aider à gérer les demandes de congés en boutique en signalant les jours où la présence devient trop faible. Un commerçant fixe son seuil de présence, et Axion-IA.com règle le calendrier qui prépare chaque réponse à relire avant envoi.",
   "definition": "Suivre les demandes de congés en boutique consiste à noter les dates souhaitées par chacun et à vérifier qu'il reste assez de monde pour tenir le magasin.",
   "intertitres": {
     "gain": "Voir les jours à découvert avant de répondre",
@@ -74,7 +74,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "recruter-ou-se-faire-accompagner-ia-pme"
   },
   "image": {
     "alt": "Trois des quatre demandes fictives ; celle de Lucie, en chevauchement, est mise en couleur.",
@@ -88,7 +88,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les congés de l'équipe du magasin réunis et comparés",
     "resume_court": "Les demandes de dates sont réunies, la présence est recomptée jour par jour et les chevauchements sont signalés avant votre réponse.",

@@ -133,13 +133,19 @@ describe("ouverture de l'écran", () => {
     expect(res.ok).toBe(true);
     if (!res.ok) return;
     expect(res.qrSvg.startsWith("<svg")).toBe(true);
-    const { data, info } = await sharp(Buffer.from(res.qrSvg), { density: 300 })
-      .flatten({ background: "#ffffff" })
-      .ensureAlpha()
-      .raw()
-      .toBuffer({ resolveWithObject: true });
-    const lu = jsQR(new Uint8ClampedArray(data), info.width, info.height);
-    expect(lu?.data).toBe(res.otpauthUrl);
+    // Le secret est tiré au hasard : jsqr rate parfois un dessin valide à une taille donnée.
+    // On essaie plusieurs tailles, mais le texte lu doit toujours être exactement l'URI.
+    let lu: string | undefined;
+    for (const density of [300, 200, 400, 150]) {
+      const { data, info } = await sharp(Buffer.from(res.qrSvg), { density })
+        .flatten({ background: "#ffffff" })
+        .ensureAlpha()
+        .raw()
+        .toBuffer({ resolveWithObject: true });
+      lu = jsQR(new Uint8ClampedArray(data), info.width, info.height)?.data;
+      if (lu !== undefined) break;
+    }
+    expect(lu).toBe(res.otpauthUrl);
     expect(res.otpauthUrl).toContain(`secret=${res.secret}`);
   });
 });

@@ -6,6 +6,12 @@
 
 export type GabaritReponse = "submission-reply" | "candidature-reponse";
 
+/**
+ * Gabarits qui passent par le circuit « un seul envoi » : type des seules clés Redis.
+ * `GabaritReponse` reste inchangé (le marquage manuel et la veille s'en servent).
+ */
+export type GabaritEnvoiUnique = GabaritReponse | "email-manuel";
+
 export const TTL_MARQUEUR_ENVOYE_SEC = 2_592_000;
 
 export const PREFIXE_ISSUE_INCONNUE = "[issue-inconnue] ";
@@ -23,11 +29,11 @@ export const MOTIF_ECHEC_SANS_ENVOI =
   "Envoi non abouti après plusieurs essais, rien n'est parti (erreur technique avant l'envoi). Vous pouvez réessayer.";
 
 /** Clé du verrou d'envoi d'une réponse. */
-export const cleVerrouEnvoiReponse = (g: GabaritReponse, id: string): string =>
+export const cleVerrouEnvoiReponse = (g: GabaritEnvoiUnique, id: string): string =>
   `verrou:envoi-reponse:${g}:${id}`;
 
 /** Clé du marqueur « le relais a accepté » d'une réponse. */
-export const cleMarqueurEnvoiReponse = (g: GabaritReponse, id: string): string =>
+export const cleMarqueurEnvoiReponse = (g: GabaritEnvoiUnique, id: string): string =>
   `envoye:envoi-reponse:${g}:${id}`;
 
 /** Vrai si le message d'erreur de la ligne est une « issue inconnue ». */

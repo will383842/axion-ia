@@ -16,6 +16,15 @@ const CONSOLE_V10_FACULTATIFS = [
   "src/components/admin/apporteurs/v10",
 ];
 
+// Écrans d'accès sortis de `_v10` (lot 0-C1) : toujours soumis aux mêmes règles.
+const COMMUNS = "src/app/apporteur/dossier/[id]/[jeton]/_communs";
+const SORTIS_DE_V10 = [
+  "LienDiscret.tsx",
+  "LienEnvoye.tsx",
+  "PasDeMessage.tsx",
+  "textes-acces.ts",
+].map((f) => `${COMMUNS}/${f}`);
+
 type Regle = { nom: string; motif: RegExp; portee?: RegExp };
 
 const REGLES: Regle[] = [
@@ -30,7 +39,11 @@ const REGLES: Regle[] = [
   { nom: "3 fois le prix", motif: /3\s+fois\s+le\s+prix/i },
   { nom: "durée restante", motif: /il\s+reste\s+\d+\s+(jours?|heures?)/i },
   // Textes publics de la page courte : seulement les fichiers de textes.
-  { nom: "provisoire (textes publics)", motif: /provisoire/i, portee: /\/textes-v10\// },
+  {
+    nom: "provisoire (textes publics)",
+    motif: /provisoire/i,
+    portee: /\/textes-v10\/|\/textes-acces\.ts$/,
+  },
   // Marque sans « .com » ; sensible à la casse, donc les identifiants `axion-ia` sont épargnés.
   { nom: "Axion-IA sans .com", motif: /Axion-IA(?!\.com)/ },
 ];
@@ -38,7 +51,7 @@ const REGLES: Regle[] = [
 /** Correspondances déjà présentes sur main : `fichier relatif|règle`. */
 const EXCEPTIONS: { cle: string; date: string; lot: string }[] = [
   {
-    cle: `${ESPACE_V10}/textes-v10/acces.ts|signé par les deux parties`,
+    cle: `${COMMUNS}/textes-acces.ts|signé par les deux parties`,
     date: "2026-12-16",
     lot: "à corriger avec le contrat (IMP-10 à IMP-14, à confirmer)",
   },
@@ -82,13 +95,14 @@ describe("textes interdits : espace V10 et console V10", () => {
 
   it("aucun texte interdit hors exceptions nommées", () => {
     const fautes: string[] = [];
-    for (const racine of racines()) {
-      for (const f of fichiersSource(racine)) {
-        const rel = relative(RACINE, f).replaceAll("\\", "/");
-        for (const nom of trouver(readFileSync(f, "utf8"), rel)) {
-          if (!EXCEPTIONS.some((e) => e.cle === `${rel}|${nom}`))
-            fautes.push(`${rel} : « ${nom} »`);
-        }
+    const fichiers = [
+      ...racines().flatMap(fichiersSource),
+      ...SORTIS_DE_V10.map((p) => join(RACINE, p)),
+    ];
+    for (const f of fichiers) {
+      const rel = relative(RACINE, f).replaceAll("\\", "/");
+      for (const nom of trouver(readFileSync(f, "utf8"), rel)) {
+        if (!EXCEPTIONS.some((e) => e.cle === `${rel}|${nom}`)) fautes.push(`${rel} : « ${nom} »`);
       }
     }
     expect(fautes).toEqual([]);

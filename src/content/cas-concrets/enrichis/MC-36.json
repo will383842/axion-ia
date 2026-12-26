@@ -1,9 +1,9 @@
 {
   "id": "MC-36",
   "requete_principale": "précommandes de bûches de Noël",
-  "titre_question": "Comment gérer les précommandes de bûches de Noël avec l'IA ?",
-  "meta_description": "Suivre les précommandes de bûches de Noël avec l'IA : en ligne, message et comptoir réunis pour le laboratoire. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut réunir les précommandes de bûches de Noël reçues en ligne, par message et au comptoir, puis envoyer les rappels de retrait. Axion-IA.com met en place ce suivi avec les TPE et les PME ; vous acceptez ou refusez les demandes au-delà de vos limites.",
+  "titre_question": "Peut-on gérer les précommandes de bûches de Noël avec l'IA ?",
+  "meta_description": "Gérer les précommandes de bûches de Noël avec l'IA : trois entrées réunies pour le laboratoire. Exemple : un parfum au-delà de sa limite le 24.",
+  "reponse_directe": "Une pâtisserie peut gérer les précommandes de bûches de Noël avec une IA qui réunit demandes en ligne, messages et comptoir, puis rappelle les retraits. Axion-IA.com met en place le récapitulatif avec les TPE et les PME, qui répondent aux demandes hors limite.",
   "definition": "Les précommandes de bûches de Noël sont les demandes réservées à l'avance par les clients, avec un parfum, une quantité et un jour de retrait à préparer au laboratoire.",
   "intertitres": {
     "gain": "Produire d'après ce qui est demandé",
@@ -75,7 +75,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "recruter-ou-se-faire-accompagner-ia-pme"
   },
   "image": {
     "alt": "Commandes fictives de bûches : chocolat 29, praliné 14, et trois aux fruits rouges en attente, en couleur.",
@@ -89,7 +89,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Vos commandes de fêtes réunies pour le comptoir et le laboratoire",
     "resume_court": "Les précommandes sont réunies, comptées par jour de retrait et rappelées aux clients, avec les demandes hors limite à part.",

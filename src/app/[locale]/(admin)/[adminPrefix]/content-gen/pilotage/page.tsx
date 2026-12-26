@@ -55,7 +55,10 @@ import {
   CLE_CONFIG_SOUS_DOMAINES,
   lireReleveSousDomaines,
 } from "@/server/seo-pilotage/hote/sous-domaines";
+import { compterActualitesAnciennes } from "@/server/seo-pilotage/lecture-unique/actualites-anciennes";
+import { chargerEnvoisBing } from "@/server/seo-pilotage/lecture-unique/envois-bing";
 import { lireVueRobots } from "@/server/seo-pilotage/lecture-unique/exploration-robots";
+import { lireVueRobots404 } from "@/server/seo-pilotage/lecture-unique/robots-404";
 import { lireNotesParPage } from "@/server/seo-pilotage/citabilite/tache";
 import { lireSortiesPlan } from "@/server/seo-pilotage/lecture-unique/sorties-plan";
 import { lireControlesCi } from "@/server/seo-pilotage/ci-releve/lecture";
@@ -287,14 +290,19 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
           .catch(() => null)
       : undefined;
   // Passages des robots : administrateurs seulement ; `null` = pas encore de relevé.
-  const passagesRobots =
+  const [passagesRobots, robots404] =
     ouvert === "exploration" && (acces.role === "super_admin" || acces.role === "admin")
-      ? await lireVueRobots(prisma, new Date())
-      : undefined;
+      ? await Promise.all([lireVueRobots(prisma, new Date()), lireVueRobots404(prisma, new Date())])
+      : [undefined, undefined];
   // Une seule lecture pour toute la liste des pages.
   const notesIa =
     ouvert === "google" && modele.etat === "actif" ? await lireNotesParPage(prisma) : null;
   const iaBing = ouvert === "ia-bing" ? await chargerIaBing().catch(() => null) : null;
+  // Qui consomme le quota Bing, et le retard d'archivage : administrateurs seulement ; `null` = illisible.
+  const [envoisBing, actualitesAnciennes] =
+    ouvert === "ia-bing" && (acces.role === "super_admin" || acces.role === "admin")
+      ? await Promise.all([chargerEnvoisBing(), compterActualitesAnciennes(prisma)])
+      : [undefined, undefined];
   const prospectsObjectifs =
     ouvert === "prospects" ? await chargerProspectsObjectifs().catch(() => null) : undefined;
   const verifications = ouvert === "sante" ? await lireVerifications() : undefined;
@@ -353,6 +361,8 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
       prospectsAutorise={prospectsAutorise}
       indexNowConfigure={Boolean(env.INDEXNOW_KEY)}
       iaBing={iaBing}
+      envoisBing={envoisBing}
+      actualitesAnciennes={actualitesAnciennes}
       prospectsObjectifs={prospectsObjectifs}
       calendrier={calendrier}
       apparences={apparences}
@@ -373,6 +383,7 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
       imagesVideos={imagesVideos}
       sousDomaines={sousDomaines}
       passagesRobots={passagesRobots}
+      robots404={robots404}
       notesIa={notesIa}
       voitLArgent={voitLArgent}
       alertesSeo={alertesSeo}

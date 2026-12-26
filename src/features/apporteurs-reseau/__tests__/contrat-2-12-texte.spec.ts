@@ -1,9 +1,9 @@
 /**
  * Contrat 2.12 = contrat 2.11 avec UN seul paragraphe remplacé (« Garantie »).
- * L'empreinte de la 2.12 n'est PAS figée : le texte est provisoire tant qu'il n'est pas validé.
+ * Contrat : texte validé le 26/12/2026 ; toute modification exige une nouvelle version. Empreinte figée en dur.
  *
  * Mutations qui font rougir : toucher une autre ligne ; toucher l'article 4.5 ; modifier la 2.9 ou la 2.11 ;
- * remplacer sans erreur un paragraphe absent ou en double.
+ * remplacer sans erreur un paragraphe absent ou en double ; changer un seul caractère du texte 2.12.
  */
 import { createHash } from "node:crypto";
 
@@ -16,6 +16,7 @@ import {
   PARAGRAPHE_GARANTIE_2_12,
   construireContrat2_12,
 } from "../contrat-v2-12";
+import { TEXTE_CONTRAT_2_12_SHA256 } from "../avenant/texte-avenant-2-12";
 import { CONTRAT_V2_9_MARKDOWN } from "../contrat-v2-9";
 import { GRILLE_DE_LA_VERSION, grilleDeLaCommande } from "../regles";
 import { LIBELLE_ART_4_5_DEPUIS_2_11, texteAcceptation } from "../regles-dossier";
@@ -51,6 +52,13 @@ describe("le texte 2.12", () => {
     expect(() => construireContrat2_12("aucun paragraphe")).toThrow(/Garantie/);
     expect(() => construireContrat2_12(`${DEBUT} a\n${DEBUT} b`)).toThrow(/Garantie/);
     expect(construireContrat2_12(`x\n${DEBUT} a\ny`)).toBe(`x\n${PARAGRAPHE_GARANTIE_2_12}\ny`);
+  });
+
+  it("empreinte du contrat 2.12 FIGÉE en dur", () => {
+    expect(TEXTE_CONTRAT_2_12_SHA256).toBe(
+      "b6fa88f9c467a015375eaa90e7f58161651c9023ebe98486b844dbd444802c04",
+    );
+    expect(sha(CONTRAT_V2_12_MARKDOWN)).toBe(TEXTE_CONTRAT_2_12_SHA256);
   });
 
   it("empreintes 2.9 et 2.11 inchangées", () => {

@@ -1,9 +1,9 @@
 {
   "id": "ME-02",
-  "requete_principale": "compte rendu de chantier dicté",
-  "titre_question": "Comment obtenir un compte rendu de chantier dicté avec l'IA ?",
-  "meta_description": "Un compte rendu de chantier dicté avec l'IA : photos et notes classées par zone, réserves et suites. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut préparer un compte rendu de chantier dicté : elle range photos et notes par zone, puis rédige réserves, points bloquants et prochaines étapes. Axion-IA.com met en place ce document avec les TPE et les PME ; le chef de chantier corrige avant envoi.",
+  "requete_principale": "compte rendu de chantier",
+  "titre_question": "Peut-on dicter un compte rendu de chantier avec l'IA ?",
+  "meta_description": "Un compte rendu de chantier dicté avec l'IA : carreau fendu en réserve, arrivée d'eau bloquante, photo sans note signalée à préciser.",
+  "reponse_directe": "Oui, on peut dicter un compte rendu de chantier : l'IA range photos et notes par zone, puis rédige réserves, points bloquants et suites. Chez Axion-IA.com, le modèle de document est réglé avec les TPE et les PME du bâtiment avant usage.",
   "definition": "Un compte rendu de chantier dicté est un document daté, établi à partir de remarques parlées et de photos, qui réunit constats, réserves, blocages et prochaines étapes.",
   "intertitres": {
     "gain": "Garder le détail vu pendant la visite",
@@ -76,7 +76,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "former-equipes-ia-ou-faire-automatiser"
   },
   "image": {
     "alt": "Trois lignes du compte rendu fictif ; le point bloquant de la cuisine est en couleur.",
@@ -90,7 +90,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Vos photos et notes dictées réunies en compte rendu",
     "resume_court": "Photos et notes dictées deviennent un compte rendu daté, classé par zone, à relire avant diffusion.",

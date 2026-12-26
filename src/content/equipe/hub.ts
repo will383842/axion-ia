@@ -29,18 +29,17 @@ export const HUB_TRAVAIL_INTRO =
 
 export const HUB_TRAVAIL_ETAPES: ReadonlyArray<{ titre: string; texte: string }> = [
   {
-    titre: "Chiffrer",
+    titre: "Repérer",
     texte:
-      "avant tout achat, nous mesurons ce que chaque tâche vous coûte et ce que l'IA peut vous rendre.",
+      "avant tout achat, nous repérons avec vous les tâches où l'IA est utile et ce que chacune vous coûte.",
   },
   {
-    titre: "Essayer",
-    texte: "nous testons sur vos propres dossiers, avec vos équipes, à petite échelle.",
+    titre: "Mettre en place",
+    texte: "nous mettons l'IA en place sur les outils de votre entreprise, de A à Z.",
   },
   {
-    titre: "Trancher",
-    texte:
-      "vous gardez ce qui rapporte, vous arrêtez le reste ; ce qui est gardé, nous l'installons de A à Z.",
+    titre: "Faire durer",
+    texte: "nous formons vos équipes pour que l'usage de l'IA dure.",
   },
 ];
 

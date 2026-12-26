@@ -1,9 +1,9 @@
 {
   "id": "MC-41",
   "requete_principale": "chiffrer un devis d'impression",
-  "titre_question": "Comment chiffrer un devis d'impression avec l'IA ?",
-  "meta_description": "Chiffrer un devis d'impression avec l'IA : matière, impression, pose et livraison comptées selon vos règles. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut aider à chiffrer un devis d'impression en appliquant à chaque demande les mêmes coûts de matière, de machine, de pose et de livraison. Axion-IA.com met en place ce chiffrage avec les TPE et les PME ; le chiffreur vérifie et envoie le devis.",
+  "titre_question": "L'IA peut-elle aider à chiffrer un devis d'impression ?",
+  "meta_description": "Chiffrer un devis d'impression avec l'IA : matière, machine, pose et livraison selon vos règles. Exemple : deux bâches en façade à 387 € hors taxes.",
+  "reponse_directe": "L'IA peut aider à chiffrer un devis d'impression en appliquant à chaque demande les mêmes coûts de matière, de machine, de pose et de livraison. Le chiffreur vérifie puis envoie le devis, sur une grille qu'Axion-IA.com formalise avec les imprimeurs, TPE et PME.",
   "definition": "Chiffrer un devis d'impression, c'est additionner les coûts de matière, de passage en machine, de pose et de livraison d'un travail, puis fixer son prix de vente.",
   "intertitres": {
     "gain": "Le même travail, la même méthode de calcul",
@@ -73,7 +73,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "entreprises-accompagnement-ia-tpe-pme-gestion"
   },
   "image": {
     "alt": "Trois lignes du chiffrage fictif : matière, pose et prix proposé, ce dernier mis en couleur.",
@@ -87,7 +87,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Chaque devis d'impression chiffré avec les mêmes règles",
     "resume_court": "Matière, impression, pose et livraison sont comptées selon vos règles, et les cas inhabituels sont signalés au chiffreur.",

@@ -1,9 +1,9 @@
 {
   "id": "OC-28",
-  "requete_principale": "descriptions copiées du fournisseur",
-  "titre_question": "L'IA peut-elle réécrire les descriptions copiées du fournisseur ?",
-  "meta_description": "Remplacer des descriptions copiées du fournisseur avec l'IA : vos caractéristiques, vos mots, manques signalés. Exemple fictif et limites.",
-  "reponse_directe": "L'IA peut remplacer des descriptions copiées du fournisseur par des textes à votre ton, à partir de vos propres caractéristiques d'articles. Axion-IA.com met en place cette réécriture pour les TPE et les PME ; vous donnez votre accord lot par lot.",
+  "requete_principale": "descriptions du fournisseur",
+  "titre_question": "Peut-on réécrire les descriptions du fournisseur avec l'IA ?",
+  "meta_description": "Réécrire les descriptions du fournisseur avec l'IA : matière, taille et délai repris de vos données, manques listés avant tout accord.",
+  "reponse_directe": "Oui, l'IA peut réécrire à votre ton les descriptions du fournisseur, à partir de vos propres caractéristiques d'articles et de votre consigne. Les commerces, TPE et PME donnent leur accord lot par lot sur la réécriture qu'Axion-IA.com met en place.",
   "definition": "Des descriptions copiées du fournisseur sont des textes repris tels quels de son catalogue, que l'on peut retrouver à l'identique sur d'autres sites vendant le même article.",
   "intertitres": {
     "gain": "Donner à l'acheteur de quoi choisir",
@@ -52,11 +52,11 @@
   "questions_longues": [
     {
       "question": "Par quels articles commencer la réécriture ?",
-      "reponse": "Commencez par les articles les plus consultés ou les plus vendus dont le texte vient du fournisseur. Un premier lot réduit permet de régler le ton sans toucher à tout le catalogue. Gardez l'ancien texte de côté, pour pouvoir le remettre si la nouvelle version ne convient pas."
+      "reponse": "La réécriture commence par les articles les plus consultés ou les plus vendus dont le texte vient du fournisseur. Un premier lot réduit permet de régler le ton sans toucher à tout le catalogue. Gardez l'ancien texte de côté, pour pouvoir le remettre si la nouvelle version ne convient pas."
     },
     {
       "question": "Comment vérifier qu'un texte n'est plus copié ?",
-      "reponse": "Placez l'ancien texte et le nouveau côte à côte sur quelques articles. Si une phrase du fournisseur revient à l'identique, la consigne est corrigée et le lot repris. Vérifiez aussi les tailles, les matières et les délais : un texte différent peut contenir une erreur que l'original n'avait pas."
+      "reponse": "Pour vérifier qu'un texte n'est plus copié, placez l'ancien et le nouveau côte à côte sur quelques articles. Si une phrase du fournisseur revient à l'identique, la consigne est corrigée et le lot repris. Vérifiez aussi les tailles, les matières et les délais : un texte différent peut contenir une erreur que l'original n'avait pas."
     },
     {
       "question": "Que faire quand les informations sur un article manquent ?",
@@ -75,7 +75,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "former-equipes-ia-ou-faire-automatiser"
   },
   "image": {
     "alt": "Trois références fictives et leur état ; A12, à relire, est mise en couleur.",
@@ -89,7 +89,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les textes de votre catalogue réécrits à votre ton",
     "resume_court": "Chaque article complet reçoit un projet de texte tiré de vos informations, à la place de celui du fournisseur ; vous relisez avant mise en ligne.",

@@ -1,4 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
+import { RAISONS_HORS_INDEX } from "../../adaptateur/axion-server-site-explorer-indexability";
+import { REDIRECTIONS_DOUBLONS } from "../../adaptateur/axion-lib-galerie-redirections-g9-3";
+import { estEcart } from "../conformite";
 import { tacheInventaireUrls, inventaireActif } from "../tache";
 
 const BASE = "https://axion-ia.com";
@@ -20,7 +23,12 @@ type Where = Record<string, unknown>;
 
 /** Faux Prisma en mémoire : ne sait faire que les formes de requêtes de la tâche, et compte les appels. */
 function fauxPrisma(opts: {
-  routes?: Array<{ id: string; pathRendered: string; isIndexable: boolean }>;
+  routes?: Array<{
+    id: string;
+    pathRendered: string;
+    isIndexable: boolean;
+    noindexReason?: string | null;
+  }>;
   chemins?: string[];
   tableAbsente?: boolean;
 }) {
@@ -189,6 +197,90 @@ describe("tâche inventaire-urls", () => {
     expect(l("/fr/a-propos").vuPlanLe?.toISOString()).toBe("2026-12-08T00:00:00.000Z");
     expect(l("/fr/a-propos").vuGscPerfLe?.toISOString()).toBe("2026-12-08T00:00:00.000Z");
     expect(l("/en/about").vuPlanLe).toBeNull();
+  });
+
+  it("page hors index exprès : la raison écrite par la découverte donne la réponse attendue, dans les deux sens", async () => {
+    const R = RAISONS_HORS_INDEX;
+    const cas: Array<[string, string, string, string]> = [
+      // chemin, raison, code Google voulu, code Google qui reste un écart
+      ["/fr/galerie/courte", R.ficheNoindex, "noindex", "indexe"],
+      ["/fr/galerie/jumelle", R.canoniqueAilleurs, "canonique_ok", "indexe"],
+      ["/fr/galerie/audits", R.redirigee, "redirection", "introuvable_404"],
+      ["/fr/simulateur", R.fermee, "noindex", "indexe"],
+      ["/fr/presse/jamais-publie", R.eteinte, "introuvable_404", "indexe"],
+      ["/fr/galerie/x/telecharger", R.robots, "inconnue_google", "indexe_bloque_robots"],
+      ["/maintenance", R.fermee, "noindex", "indexe"],
+      ["/fr/portail/mon-espace", R.privee, "redirection", "indexe"],
+      ["/fr/design", R.fermee, "robots_txt", "introuvable_404"],
+    ];
+    const { prisma, lignes } = fauxPrisma({
+      routes: cas.map(([pathRendered, noindexReason], i) => ({
+        id: `r${i}`,
+        pathRendered,
+        isIndexable: false,
+        noindexReason,
+      })),
+    });
+    await tacheInventaireUrls({
+      prisma,
+      env: ENV,
+      base: BASE,
+      fetchImpl: fauxReseau(PLAN),
+      maintenant: () => MAINTENANT,
+    });
+    for (const [chemin, , voulu, contraire] of cas) {
+      const l = lignes.get(`${BASE}${chemin}`)!;
+      expect(estEcart(l.etatAttendu, voulu, l.famille), `${chemin} ${voulu}`).toBe(false);
+      expect(estEcart(l.etatAttendu, contraire, l.famille), `${chemin} ${contraire}`).toBe(true);
+    }
+  });
+
+  it("deux lignes pour un chemin, l'une à indexer : elle l'emporte ; raison inconnue : règles d'avant", async () => {
+    const { prisma, lignes } = fauxPrisma({
+      routes: [
+        { id: "a", pathRendered: "/fr/page", isIndexable: true },
+        {
+          id: "b",
+          pathRendered: "/fr/page",
+          isIndexable: false,
+          noindexReason: RAISONS_HORS_INDEX.fermee,
+        },
+        { id: "c", pathRendered: "/fr/autre", isIndexable: false, noindexReason: "autre raison" },
+      ],
+    });
+    await tacheInventaireUrls({
+      prisma,
+      env: ENV,
+      base: BASE,
+      fetchImpl: fauxReseau(PLAN),
+      maintenant: () => MAINTENANT,
+    });
+    expect(lignes.get(`${BASE}/fr/page`)!.etatAttendu).toBe("indexable");
+    expect(lignes.get(`${BASE}/fr/autre`)!.etatAttendu).toBe("a_classer");
+  });
+
+  it("redirection déclarée par le site : attendue, même si la découverte dit encore la page à indexer", async () => {
+    const chemins = [
+      `/fr/galerie/${Object.keys(REDIRECTIONS_DOUBLONS)[0]}`,
+      "/fr/blog/tag/ia",
+      "/fr/interventions/par-ville/lyon",
+      "/fr/formations/tarifs",
+    ];
+    const { prisma, lignes } = fauxPrisma({
+      routes: chemins.map((pathRendered, i) => ({ id: `r${i}`, pathRendered, isIndexable: true })),
+    });
+    await tacheInventaireUrls({
+      prisma,
+      env: ENV,
+      base: BASE,
+      fetchImpl: fauxReseau(PLAN),
+      maintenant: () => MAINTENANT,
+    });
+    for (const c of chemins)
+      expect(lignes.get(`${BASE}${c}`), c).toMatchObject({
+        famille: "page_redirigee",
+        etatAttendu: "redirection",
+      });
   });
 
   it("idempotent : deux passages le même jour = mêmes lignes, aucune écriture au second", async () => {

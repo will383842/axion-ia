@@ -32,6 +32,10 @@ import { formulesDuJour } from "@/server/content-gen/brand/formules-de-gain";
 export type EnvGuideConviction = Readonly<Record<string, string | undefined>>;
 
 /** Marqueur du bloc : sert à l'idempotence (jamais deux fois dans un même prompt). */
+/** Phrase d'identité maison, partagée avec le vérificateur de faits de la chaîne. */
+export const IDENTITE_ENTREPRISE =
+  "Axion-IA.com, entreprise française avec ses équipes, fondée par Williams Jullin";
+
 export const MARQUEUR_GUIDE_CONVICTION = "## CONVICTION ET CONCRET (GUIDE V1)";
 
 /** Interrupteur : la valeur doit être exactement « true ». */
@@ -56,7 +60,7 @@ Ces règles complètent les précédentes ; les interdits restent absolus. En ca
 11. DIVERSITÉ : jamais deux fois le même exemple. Prenez un usage différent d'un texte à l'autre (plannings, saisie de documents, réponses aux courriels, rendez-vous, veille, relance d'impayés).
 12. FORMULES : jamais « patron », « mesurer, tester, trancher », « rien n'engage la suite », « vrais dossiers », « interlocuteur unique », « heures perdues », « temps perdu », ni délai de rapport, ni date de création. Axion-IA.com est une entreprise avec des équipes.
 13. DES MOTS VARIÉS : ne répétez pas la même formule de gain dans un texte (au plus une fois chacune).
-FAITS À INSÉRER TELS QUELS (jamais retapés) : Axion-IA.com, entreprise française avec ses équipes, fondée par Williams Jullin. Journée IA : dans vos locaux, ${ZONE_LANGUES_JOURNEE_IA} ; audit le matin, formation l'après-midi sur leurs tâches ; prix ${JETON_PRIX_JOURNEE_IA} (TVA en sus) ; garantie : ${GARANTIE_PHRASE} ${CONDITION_GARANTIE} Pour tout autre prix : « sur devis ».
+FAITS À INSÉRER TELS QUELS (jamais retapés) : ${IDENTITE_ENTREPRISE}. Journée IA : dans vos locaux, ${ZONE_LANGUES_JOURNEE_IA} ; audit le matin, formation l'après-midi sur leurs tâches ; prix ${JETON_PRIX_JOURNEE_IA} (TVA en sus) ; garantie : ${GARANTIE_PHRASE} ${CONDITION_GARANTIE} Pour tout autre prix : « sur devis ».
 VOCABULAIRE : écrivez « ce qui se fait tout seul » plutôt qu'« automatisation » ; « l'IA branchée sur vos outils » plutôt qu'« intégration » ; « un assistant qui s'occupe d'une tâche du début à la fin » plutôt qu'« agent » ; « une tâche précise de votre entreprise » plutôt que « cas d'usage » ; « ce que ça vous rapporte, comparé à ce que ça coûte » plutôt que « ROI ». Un mot technique ne figure jamais dans un titre, un chapô ou un bouton ; dans le corps, une fois, expliqué.
 AVANT DE RENDRE : un lecteur comprend-il le changement concret en deux secondes ? Le texte resterait-il vrai pour n'importe quel autre prestataire (si oui, ajoutez un fait qui n'appartient qu'à Axion-IA.com : dans vos locaux, une seule journée, le remboursement écrit, le prix affiché) ? Chaque affirmation a-t-elle sa preuve, sans promettre de résultat ?`;
 

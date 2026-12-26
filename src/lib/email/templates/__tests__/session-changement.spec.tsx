@@ -68,21 +68,21 @@ describe("changement de session : le rendu", () => {
   it.each([
     [
       "annulation",
-      "Formation annulée — Atelier IA",
+      "Formation annulée : Atelier IA",
       "La formation est annulée",
       "Votre session n'aura pas lieu.",
       "est annulée",
     ],
     [
       "report",
-      "Formation reportée — Atelier IA",
+      "Formation reportée : Atelier IA",
       "La formation est reportée",
       "Votre session change de dates.",
       "est reportée",
     ],
     [
       "modification",
-      "Formation modifiée — Atelier IA",
+      "Formation modifiée : Atelier IA",
       "La formation a changé",
       "Des informations sur votre session ont été mises à jour.",
       "a changé",
@@ -146,7 +146,7 @@ describe("changement de session : le rendu", () => {
 
   it("annulation : les dates qui étaient prévues, et rien d'une nouvelle date", async () => {
     const r = await rendre(STAGIAIRE, { cas: "annulation" });
-    expect(r.subject).toBe("Formation annulée — Atelier IA");
+    expect(r.subject).toBe("Formation annulée : Atelier IA");
     expect(r.text).toContain("Bonjour Camille, la formation « Atelier IA » est annulée.");
     expect(r.text).toContain("Elle était prévue du 03/11/2026 au 04/11/2026.");
     expect(r.text).not.toContain("10/11/2026");
@@ -155,7 +155,7 @@ describe("changement de session : le rendu", () => {
 
   it("report : les dates d'avant et d'après", async () => {
     const r = await rendre(STAGIAIRE, { cas: "report" });
-    expect(r.subject).toBe("Formation reportée — Atelier IA");
+    expect(r.subject).toBe("Formation reportée : Atelier IA");
     expect(r.text).toContain("Elle était prévue du 03/11/2026 au 04/11/2026.");
     expect(r.text).toContain("Elle aura lieu du 10/11/2026 au 11/11/2026.");
   });

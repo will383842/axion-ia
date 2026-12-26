@@ -868,6 +868,13 @@ async function motifSuiviEteint(): Promise<string | null> {
     : "interrupteur « equipe.e_mails_demande_appel » éteint";
 }
 
+/** A8 « l'entreprise vous a répondu » : son interrupteur propre, relu au départ, SANS repli (base muette : lève). */
+async function motifReponseEteinte(): Promise<string | null> {
+  return (await interrupteurAllumeOuLeve(prisma as never, CLES_EQUIPE.emailReponseClient))
+    ? null
+    : "interrupteur « equipe.e_mail_reponse_client » éteint";
+}
+
 /**
  * Communs à A1 → A9 : réception « appel » en service (ou offre déjà posée), apporteur non opposé, apporteur actif
  * (contrat signé, ni résilié ni effacé, ni retrait). Rend le motif, ou `null`.
@@ -946,6 +953,10 @@ const reglePartagee: ReglePropre = (d, { job, limiteAt, maintenant }) =>
 /** A2 : interrupteur des e-mails de suivi, puis la règle partagée. */
 const regleRappelOffre: ReglePropre = async (d, ctx) =>
   (await motifSuiviEteint()) ?? reglePartagee(d, ctx);
+
+/** A8 : son interrupteur, puis la règle partagée. */
+const regleReponse: ReglePropre = async (d, ctx) =>
+  (await motifReponseEteinte()) ?? reglePartagee(d, ctx);
 
 const reglesDelaiFini: ReglePropre = async (d, ctx) => {
   const motif = reglePartagee(d, ctx);
@@ -1266,7 +1277,7 @@ export const RELECTURES_AU_DEPART: ReadonlyMap<string, LecteurAuDepart> = new Ma
   [NOMS_APPEL_APPORTEUR.rappeler, lecteurApporteurAppel(reglePartagee)],
   [NOMS_APPEL_APPORTEUR.delaiFini, lecteurApporteurAppel(reglesDelaiFini)],
   [NOMS_APPEL_APPORTEUR.reservee, lecteurApporteurAppel(reglePartagee)],
-  [NOMS_APPEL_APPORTEUR.reponse, lecteurApporteurAppel(reglePartagee)],
+  [NOMS_APPEL_APPORTEUR.reponse, lecteurApporteurAppel(regleReponse)],
   [
     NOMS_APPEL_APPORTEUR.attribuee,
     lecteurApporteurAppel(reglePartagee, { sansInterrupteur: true }),

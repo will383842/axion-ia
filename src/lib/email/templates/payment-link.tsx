@@ -20,7 +20,7 @@ interface Payload {
 const COPY = {
   fr: {
     title: "Lien de paiement acompte",
-    preview: (a: string) => `${a} à régler par carte — paiement sécurisé Stripe.`,
+    preview: (a: string) => `${a} à régler par carte (paiement sécurisé Stripe).`,
     body: (n: string, a: string) =>
       `Votre facture d'acompte ${n} pour ${a} est prête. Cliquez sur le bouton ci-dessous pour régler en ligne par carte bancaire (paiement sécurisé Stripe).`,
     expires: (d: string) =>
@@ -29,7 +29,7 @@ const COPY = {
   },
   en: {
     title: "Deposit payment link",
-    preview: (a: string) => `${a} to pay by card — secure Stripe payment.`,
+    preview: (a: string) => `${a} to pay by card (secure Stripe payment).`,
     body: (n: string, a: string) =>
       `Your deposit invoice ${n} for ${a} is ready. Click the button below to pay online by card (secure Stripe payment).`,
     expires: (d: string) => `Link valid until ${d}. After that, the admin will generate a new one.`,
@@ -39,7 +39,7 @@ const COPY = {
 
 export const paymentLinkSubject = (locale: Locale, p: Record<string, unknown>): string => {
   const n = (p as unknown as Payload).invoiceNumber;
-  return locale === "fr" ? `Lien de paiement acompte — ${n}` : `Deposit payment link — ${n}`;
+  return locale === "fr" ? `Lien de paiement acompte : ${n}` : `Deposit payment link: ${n}`;
 };
 
 export function PaymentLinkEmail({

@@ -44,6 +44,8 @@ export interface PropositionMaj {
   /** Semaine ISO, ex. `2026-W49`. */
   readonly semaine: string;
   readonly etat: EtatProposition;
+  /** Date ISO du refus ; absente sinon, et sur les refus d'avant la pause de 90 jours. */
+  readonly decideeLe?: string;
   readonly gainClics: number;
   readonly motif: string;
 }

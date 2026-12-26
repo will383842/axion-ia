@@ -348,13 +348,31 @@ describe("fusionnerDansEssai", () => {
 
 describe("arreterEssai", () => {
   const e = essai([article("a", { fait: "enrichi" }), article("b")]);
-  const arreter = (b: ReturnType<typeof base>, env: object = ENV) =>
-    arreterEssai({ prisma: b.prisma, env: env as never, maintenant: DEMAIN }, "u1");
+  const redis = () => {
+    const cles = new Map<string, string>();
+    return {
+      cles,
+      get: async (c: string) => cles.get(c) ?? null,
+      set: async (c: string, v: string) => void cles.set(c, v),
+    };
+  };
+  const arreter = (b: ReturnType<typeof base>, env: object = ENV, r = redis(), qui = "u1") =>
+    arreterEssai({ prisma: b.prisma, redis: r, env: env as never, maintenant: DEMAIN }, qui);
   it("ferme les gestes et garde l'historique", async () => {
     const b = avec(e);
-    expect(await arreter(b)).toBe("arrete");
+    const r = redis();
+    expect(await arreter(b, ENV, r)).toBe("arrete");
+    expect(b.essais()).toEqual([{ ...e, arreteLe: jours(1).toISOString() }]);
+    // Double clic : même résultat, rien de réécrit. Clé absente (une minute après) : plus rien à arrêter.
+    expect(await arreter(b, ENV, r)).toBe("arrete");
     expect(b.essais()).toEqual([{ ...e, arreteLe: jours(1).toISOString() }]);
     expect(await arreter(b)).toBe("aucun_essai");
+  });
+  it("l'arrêt de l'essai précédent n'est pas un premier envoi pour le suivant", async () => {
+    const r = redis();
+    expect(await arreter(avec(e), ENV, r)).toBe("arrete");
+    const suivant = { ...e, demarreLe: jours(1).toISOString(), arreteLe: jours(1).toISOString() };
+    expect(await arreter(avec(suivant), ENV, r)).toBe("aucun_essai");
   });
   it("éteint, ou aucun essai : refus", async () => {
     expect(await arreter(avec(e), {})).toBe("eteint");
