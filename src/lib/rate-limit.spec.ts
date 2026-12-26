@@ -15,7 +15,7 @@
  * n'était en mesure de savoir qu'elle s'était ouverte.
  */
 
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { readFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import path from "node:path";
@@ -421,5 +421,67 @@ describe("🔴 garde de FAMILLE — tout appel sensible déclare sa conduite", (
     expect(fichiers, "le compteur de `signInAction` n'est plus vu").toContain(
       "src/features/admin-auth/actions.ts",
     );
+  });
+});
+
+describe("stockage muet : l'attente est bornée", () => {
+  const jamais = () => new Promise<never>(() => {});
+  const pipeline = (exec: () => Promise<unknown>) => ({
+    zremrangebyscore: vi.fn(),
+    zadd: vi.fn(),
+    zcard: vi.fn(),
+    pexpire: vi.fn(),
+    exec,
+  });
+  const config = { limit: 5, windowSec: 60 };
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    mockRedis.pipeline.mockReturnValue(pipeline(jamais));
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  /** Verdict rendu au bout de 800 ms simulées, sinon « en attente ». */
+  async function apres800<T>(promesse: Promise<T>): Promise<T | "en attente"> {
+    let rendu: T | "en attente" = "en attente";
+    void promesse.then((r) => (rendu = r));
+    await vi.advanceTimersByTimeAsync(800);
+    return rendu;
+  }
+
+  it.each([checkRateLimit, consulterRateLimit])(
+    "%o : la conduite déclarée s'applique, sans minuterie laissée",
+    async (fonction) => {
+      expect(await apres800(fonction("test:muet", config))).toMatchObject({
+        allowed: true,
+        panne: true,
+      });
+      expect(
+        await apres800(fonction("test:muet", { ...config, surPanne: "refuser" })),
+      ).toMatchObject({ allowed: false, panne: true });
+      expect(vi.getTimerCount()).toBe(0);
+    },
+  );
+
+  it("enregistrerTentative rend la main et signale la panne", async () => {
+    expect(await apres800(enregistrerTentative("test:muet", config))).toBeUndefined();
+    expect(Sentry.captureException).toHaveBeenCalled();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it("le retrait après refus est borné lui aussi", async () => {
+    redisRepond(6);
+    mockRedis.zrem.mockImplementation(jamais);
+    expect(await apres800(checkRateLimit("test:muet", config))).toMatchObject({ panne: true });
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it("une réponse normale ne laisse aucune minuterie", async () => {
+    redisRepond(1);
+    await checkRateLimit("test:ok", config);
+    expect(vi.getTimerCount()).toBe(0);
   });
 });

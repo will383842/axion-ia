@@ -38,6 +38,27 @@
 import { capturerException } from "@/lib/observability/sentry-capture";
 import { redis } from "./redis";
 
+/** Attente maximale d'une reponse du stockage ; au-dela, c'est une panne. */
+const ATTENTE_MAX_MS = 800;
+
+/** Attend `operation` au plus `ATTENTE_MAX_MS`, sinon leve. La minuterie est toujours retiree. */
+async function attenteBornee<T>(operation: Promise<T>): Promise<T> {
+  let minuterie: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      operation,
+      new Promise<never>((_, rejeter) => {
+        minuterie = setTimeout(
+          () => rejeter(new Error("rate-limit: stockage sans reponse")),
+          ATTENTE_MAX_MS,
+        );
+      }),
+    ]);
+  } finally {
+    clearTimeout(minuterie);
+  }
+}
+
 /** Conduite a tenir quand Redis est indisponible. */
 export type ConduiteSurPanne = "laisser-passer" | "refuser";
 
@@ -117,7 +138,7 @@ export async function consulterRateLimit(
     const pipe = redis.pipeline();
     pipe.zremrangebyscore(key, 0, cutoff);
     pipe.zcard(key);
-    const results = await pipe.exec();
+    const results = await attenteBornee(pipe.exec());
 
     const panne = panneDuPipeline(results);
     if (!results || panne) return surPanne(panne, key, now, config, windowMs);
@@ -154,7 +175,7 @@ export async function enregistrerTentative(key: string, config: RateLimitConfig)
     pipe.zremrangebyscore(key, 0, now - windowMs);
     pipe.zadd(key, now, member);
     pipe.pexpire(key, windowMs);
-    const panne = panneDuPipeline(await pipe.exec());
+    const panne = panneDuPipeline(await attenteBornee(pipe.exec()));
     if (panne) throw panne;
   } catch (err) {
     // Meme signalement que les verdicts : un compteur aveugle doit etre datable.
@@ -181,7 +202,7 @@ export async function checkRateLimit(
     pipe.zadd(key, now, member);
     pipe.zcard(key);
     pipe.pexpire(key, windowMs);
-    const results = await pipe.exec();
+    const results = await attenteBornee(pipe.exec());
 
     const panne = panneDuPipeline(results);
     if (!results || panne) return surPanne(panne, key, now, config, windowMs);
@@ -190,7 +211,7 @@ export async function checkRateLimit(
     const allowed = count <= config.limit;
     if (!allowed) {
       // Suppression du marker du hit refuse (sinon il bloque le reset)
-      await redis.zrem(key, member);
+      await attenteBornee(redis.zrem(key, member));
     }
     return {
       allowed,
