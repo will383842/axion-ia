@@ -294,6 +294,7 @@ import { passerFacturationApporteurs, passerReseauApporteurs } from "../passage-
 import { planResiliation, executerResiliation } from "../resiliation";
 import { alerterDeclarationsSansReponse } from "../attribution-annonce";
 import { regleDe } from "../regle-attribution";
+import { finDeProtection } from "../regles";
 import { envoyer } from "../envois";
 import { ouvrirAAttribuer } from "../etablissement-presentation";
 import { envoyerFinReservation, envoyerRappelDixJours } from "../emails-reservation";
@@ -393,6 +394,43 @@ describe("confirmation par le silence : intacte pour 2.6, jamais pour une réser
     expect(db.pres[0]).toMatchObject({ statut: "confirmee", confirmationTacite: true });
     expect(db.pres[0]!.protegeeJusquAt).toBeInstanceOf(Date);
   });
+
+  // Contrat 2.6 passé en 2.13 : sans rendez-vous, l'ancienne façon de confirmer continue, date et durée comprises.
+  // Une proposition de rendez-vous encore ouverte ne l'arrête pas (aucune ligne n'est créée avant la validation).
+  it.each([false, true])(
+    "présentation 2.6 déclarée avant un avenant 2.13 : le silence confirme toujours (proposition ouverte : %s)",
+    async (avecProposition) => {
+      process.env.APPORTEURS_VALIDATION_RDV = "true";
+      const recue = j(MAINT, -61);
+      db.pres.push(
+        pres({
+          recueAt: recue,
+          apporteur: apporteur({ statut: "signe", signatureApporteur: { version: "2.6" } }),
+        }),
+      );
+      db.avenants.push({
+        apporteurId: "APP1",
+        statut: "enregistre",
+        versionCible: "2.13",
+        enregistreAt: j(MAINT, -30),
+      });
+      if (avecProposition)
+        db.props.push({
+          id: "PR",
+          presentationId: "P1",
+          prisAt: j(MAINT, -2),
+          creeAt: j(MAINT, -2),
+        });
+      const b = await passerReseauApporteurs(MAINT);
+      expect(b).toMatchObject({ confirmeesTacites: 1, basculees: 0 });
+      expect(db.res).toHaveLength(0);
+      expect(db.pres[0]).toMatchObject({
+        statut: "confirmee",
+        confirmationTacite: true,
+        protegeeJusquAt: finDeProtection(recue),
+      });
+    },
+  );
 
   it.each([undefined, "true", "false"])(
     "présentation avec ligne de réservation : jamais confirmée par silence (interrupteur %s)",

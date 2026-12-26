@@ -35,6 +35,9 @@
 // Candidates : on part des réservations OUVERTES (pas échues, pas validées, terme non dépassé à la
 // date de prise), par pages à curseur : aucune présentation n'est écartée en silence.
 //
+// S'y ajoutent les présentations SANS ligne dont le contrat en vigueur à la date de prise vaut attribution par la
+// réservation (`termeSansLigne`). Aucune ligne n'est créée ici : elle arrêterait la confirmation par le silence.
+//
 // ⚠️ L'INTERRUPTEUR EST PAR CONTENEUR : l'enrichissement tourne côté site ET côté worker/cron
 // (`refresh`, `discover`). `APPORTEURS_VALIDATION_RDV=true` doit être posée sur LES DEUX.
 //
@@ -60,10 +63,17 @@ import { estDossierEssai } from "./dossier-essai";
 import { validationParRendezVousActive } from "./interrupteur-rendez-vous";
 import { reservationSuffitActive } from "./interrupteur-reservation-suffit";
 import { lireReceptionsAppel } from "./reception-appel";
-import { modeDeValidation, rendezVousRecevable } from "./regle-attribution";
+import {
+  modeDeValidation,
+  rendezVousRecevable,
+  RESERVATION_PROVISOIRE_JOURS,
+  VERSION_REGLE_RESERVATION,
+  versionAuMoins,
+} from "./regle-attribution";
+import { ajouterJours } from "./regles";
 import { lireAvenantsEnregistres } from "./avenant/depot";
 import { decisionValidationAuto } from "./validation-auto-reservation";
-import { validerParRendezVous } from "./validation-rendez-vous";
+import { termeSansLigne, validerParRendezVous } from "./validation-rendez-vous";
 import { lireFenetresDesVisios } from "./fenetre-page";
 import {
   cleRendezVous,
@@ -328,6 +338,47 @@ async function lireRendezVous(e: {
   };
 }
 
+/**
+ * Présentations en attente SANS ligne de réservation, d'apporteurs signés avant la 2.8 dont un avenant porte la 2.11
+ * ou plus. Filtre large : `examinerPage` juge chacune à la date de prise (`termeSansLigne`). Interrupteur « la
+ * réservation suffit » éteint, ou aucun avenant de ce genre : aucune lecture de plus sur les présentations.
+ */
+async function idsSansLigne(prisAt: Date): Promise<string[]> {
+  if (!reservationSuffitActive()) return [];
+  let apporteurs: string[];
+  try {
+    const avenants = await prisma.apporteurAvenant.findMany({
+      where: { statut: "enregistre", enregistreAt: { not: null } },
+      select: { apporteurId: true, statut: true, enregistreAt: true, versionCible: true },
+    });
+    apporteurs = [
+      ...new Set(
+        avenants
+          .filter((a) => versionAuMoins(null, VERSION_REGLE_RESERVATION, a))
+          .map((a) => a.apporteurId),
+      ),
+    ];
+  } catch (err) {
+    if (tableAbsente(err)) return [];
+    throw err;
+  }
+  if (apporteurs.length === 0) return [];
+  const presentations = await prisma.presentationEntreprise.findMany({
+    where: {
+      apporteurId: { in: apporteurs },
+      statut: "reservee",
+      // Le 60e jour se compte en jours de Paris : un jour de marge, jugé exactement ensuite.
+      recueAt: { gte: ajouterJours(prisAt, -(RESERVATION_PROVISOIRE_JOURS + 1)) },
+    },
+    select: { id: true, apporteur: { select: { signatureApporteur: true } } },
+  });
+  const ids = presentations
+    .filter((p) => !versionAuMoins(p.apporteur.signatureApporteur, "2.8"))
+    .map((p) => p.id);
+  const lignes = await lireReservations(ids);
+  return ids.filter((id) => !lignes.has(id));
+}
+
 /** Les empreintes → ensembles de fiches client qui les portent (fiche personne, pas la société). */
 async function fichesDesEmpreintes(
   empreintes: readonly string[],
@@ -407,6 +458,7 @@ export async function proposerPourRendezVous(e: {
     );
     if (page.length < TAILLE_PAGE) break;
   }
+  await examinerPage(await idsSansLigne(rdv.prisAt), rdv, aEcrire);
   if (aEcrire.length === 0) return 0;
 
   try {
@@ -498,6 +550,7 @@ async function examinerPage(
     autoValidable: boolean;
   }>,
 ): Promise<void> {
+  if (ids.length === 0) return;
   // E9b : une présentation saisie APRÈS la prise du rendez-vous n'est candidate que si une fenêtre de
   // page, ouverte avant cette prise, couvre la visio rattachée à sa demande.
   const fenetres = await lireFenetresDesVisios(ids, rdv.cle);
@@ -553,15 +606,25 @@ async function examinerPage(
   const codes = rdv.codeDeclaration ? await lireCodesReservation(cids) : new Map<string, string>();
 
   for (const c of candidates) {
-    const r = reservations.get(c.id);
-    // Sans ligne de réservation ouverte (règle « rendez_vous »), la présentation est d'avant.
-    if (!r || !regleAvecRendezVous(r.regle) || r.echueAt || r.valideeAt) continue;
+    const ligne = reservations.get(c.id);
+    if (ligne && (!regleAvecRendezVous(ligne.regle) || ligne.echueAt || ligne.valideeAt)) continue;
+    // Sans ligne de réservation, la présentation est d'avant la règle, sauf exception du contrat en vigueur.
+    const terme = ligne
+      ? ligne.reserveeJusquAt
+      : termeSansLigne({
+          signature: c.apporteur?.signatureApporteur,
+          avenant: avenants.get(c.apporteurId) ?? null,
+          recueAt: c.recueAt,
+          prisAt: rdv.prisAt,
+          reservationSuffit: reservationSuffitCle,
+        });
+    if (!terme) continue;
     // Lot 5b : contrat 2.11 (`modeDeValidation` : contrat signé, avenant, date de prise) ET interrupteur
     // allumé : la réservation suffit (annulée, reportée, absente : proposée quand même), même si la ligne
     // écrite à la saisie dit « rendez_vous ». Sinon, règle actuelle : un rendez-vous caduc n'est pas proposé.
     const reservationSuffit =
       modeDeValidation({
-        regleLigne: r.regle,
+        regleLigne: ligne?.regle ?? "",
         signature: c.apporteur?.signatureApporteur,
         avenant: avenants.get(c.apporteurId) ?? null,
         prisAt: rdv.prisAt,
@@ -572,7 +635,7 @@ async function examinerPage(
     // tenu » n'est pas un refus ici (le dirigeant attendra) ; tout autre motif refuse.
     const recevable = rendezVousRecevable({
       recueAt: c.recueAt,
-      reserveeJusquAt: r.reserveeJusquAt,
+      reserveeJusquAt: terme,
       prisAt: rdv.prisAt,
       tenuAt: rdv.rendezVousAt,
       fenetrePage: fenetres.get(c.id) ?? null,
