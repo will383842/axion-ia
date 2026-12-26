@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
   return {
-    title: { absolute: "Grille de référence des commissions — Axion-IA.com" },
+    title: { absolute: "Grille de référence des commissions · Axion-IA.com" },
     description: GRILLE_RESERVEE.titre,
     robots: { index: false, follow: false },
   };
