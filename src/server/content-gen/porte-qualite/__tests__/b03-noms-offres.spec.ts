@@ -242,6 +242,15 @@ describe("le mot « offre »", () => {
     expect(statut(`<p>Voici l'offre.</p><h2>Exemple</h2>${EXEMPLE}`)).toBe("echec");
   });
 
+  it.each(["Axion-IA.com et son offre.", "Axion-IA.com revoit ses offres."])(
+    "« %s » : le nom de la maison ferme l'exception malgré « son » ou « ses »",
+    (t) => {
+      expect(statut(intro(t))).toBe("echec");
+      expect(statut(titre(t))).toBe("echec");
+      expect(statut(`<p>${t}</p><h2>Exemple</h2>${EXEMPLE}`)).toBe("echec");
+    },
+  );
+
   it("seul dans un titre : admis", () => {
     expect(statut(titre("Une offre commerciale"))).toBe("ok");
   });
