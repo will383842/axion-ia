@@ -1,0 +1,414 @@
+/**
+ * Challenges d'apporteurs — les DONNÉES des lignes d'avancement d'un apporteur (lot 5-C4).
+ *
+ * Lecture seule. Le compte vient du même recompte que le constat (`recompterPrime`), les montants de la
+ * prime et de ses commissions, les dates sont calculées : rien n'est écrit, rien n'est promis avant
+ * qu'une prime existe en base. L'interface ne calcule rien.
+ *
+ * Éteint (ou hors espace V10) : `{ etat: "eteint" }`, sans aucune lecture.
+ * Les Premiers pas et la présentation d'un contact n'ont pas encore de ligne ici : `absent`.
+ */
+import { prisma } from "@/lib/prisma";
+
+import { recompterPrime, type PreuveJournee } from "./challenge-constat";
+import { controlerRapports } from "./challenge-controle-comptage";
+import {
+  attenteApresRapport,
+  challengeConstatable,
+  jourParisDe,
+  type StatutChallenge,
+} from "./challenge-regles";
+import { espaceV10Pour } from "./design-v10/interrupteur-espace-v10";
+import {
+  journeesPretes,
+  lirePaliers,
+  niveauDe,
+  type DatesContrat,
+  type Palier,
+} from "./challenge-paliers";
+import { challengesEspaceActifs } from "./interrupteur-challenges-espace";
+import { challengesPaliersActifs } from "./interrupteur-challenges-paliers";
+import { commissionsDeLaPrime, STATUTS_COMMISSION_ETEINTE } from "./prime-challenge";
+import { signalerErreurReseau } from "./signaler";
+
+/** Jours entre la fin du contrôle (ou la date limite de paiement) et la date de versement promise. */
+export const DELAI_VERSEMENT_JOURS_DEFAUT = 35;
+/** Clé du réglage en base (`challenges_reglages`) qui remplace la valeur ci-dessus. */
+export const CLE_REGLAGE_DELAI_VERSEMENT = "delai_versement_jours";
+
+/** `neutre` : rien d'enregistré ; `en_cours` : prime enregistrée, pas validée ; `atteinte` : validée ou versée. */
+export type EtatMarche = "neutre" | "en_cours" | "atteinte";
+
+/** `non_retenue` : refusée ou reprise ; `en_verification` : le compte a baissé, décision attendue. */
+export type EtatPrime = "enregistree" | "validee" | "versee" | "non_retenue" | "en_verification";
+
+export interface MarcheAvancement {
+  /** 1 = la plus basse. */
+  marche: number;
+  seuil: number;
+  /** Montant TOTAL à ce niveau (« en tout »), jamais à additionner à un autre. */
+  montantHtCents: number;
+  etat: EtatMarche;
+  /**
+   * Jour « AAAA-MM-JJ » à partir duquel la marche peut être validée. Date interne : ne pas l'afficher
+   * à l'apporteur. Nulle si inconnue (rapport pas encore daté, réclamation en cours) ou marche neutre.
+   */
+  validableAPartirDe: string | null;
+  /** « Versée au plus tard le » ; nulle si la date ne peut pas être promise. */
+  verseeAuPlusTard: string | null;
+  /** Jour du virement qui a complété le montant de ce niveau. */
+  verseeLe: string | null;
+}
+
+export interface LigneJourneeComptee {
+  /** Nom du client ; vide s'il ne se lit pas. */
+  clientNom: string;
+  jourFacture: string;
+  journees: number;
+  payeeLe: string | null;
+}
+
+export interface LigneAvancement {
+  challengeId: string;
+  titre: string;
+  typeLigne: "marches" | "etapes_passees";
+  periode: { debutLe: string; finLe: string; libelle: string | null; close: boolean };
+  releve: { nombre: number; lignes: LigneJourneeComptee[] };
+  /** Pour `etapes_passees` : seulement les marches atteintes ou en cours. */
+  marches: MarcheAvancement[];
+  prime: { etat: EtatPrime; montantHtCents: number } | null;
+  /** « Primes en tout » ; nul tant qu'aucune prime n'est enregistrée, ou si elle n'est pas retenue. */
+  totalEnregistreHtCents: number | null;
+  cumulMention: boolean;
+}
+
+export type ResultatAvancement =
+  | { etat: "eteint" }
+  /** Challenge inconnu, pas encore commencé, ou d'un genre qui n'a pas de ligne ici. */
+  | { etat: "absent" }
+  /** Une source ne se lit pas : ne rien afficher plutôt qu'un chiffre faux. */
+  | { etat: "indisponible" }
+  | { etat: "ok"; ligne: LigneAvancement };
+
+const enJour = (d: Date): string => d.toISOString().slice(0, 10);
+
+function plusJours(jour: string, n: number): string {
+  const d = new Date(`${jour}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + n);
+  return enJour(d);
+}
+
+const ecartJours = (a: string, b: string): number =>
+  Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86_400_000);
+
+/**
+ * « Versée au plus tard le » : la plus tardive de la date limite de paiement et du jour validable, plus le
+ * délai. Le jour validable vaut déjà « rapport + attente ». Nulle sans date limite, sans jour validable,
+ * ou si le règlement n'attend aucun rapport : il porte alors sa propre phrase, on n'en promet pas une autre.
+ */
+export function verseeAuPlusTard(e: {
+  attenteAuReglement: boolean;
+  paiementJusquAu: string | null;
+  validableAPartirDe: string | null;
+  delaiJours: number;
+}): string | null {
+  const { paiementJusquAu: limite, validableAPartirDe: validable } = e;
+  if (!e.attenteAuReglement || limite === null || validable === null) return null;
+  return plusJours(limite > validable ? limite : validable, e.delaiJours);
+}
+
+/**
+ * Le jour à partir duquel chaque Journée comptée est prête, lu dans le contrôle lui-même : on lui demande
+ * « est-elle prête à telle date ? » et on cherche la première. Nul : date inconnue.
+ */
+async function joursPrets(
+  reglement: string,
+  preuves: readonly PreuveJournee[],
+  aujourdhui: string,
+): Promise<Array<string | null>> {
+  const attente = attenteApresRapport(reglement);
+  if (attente === null) return preuves.map((p) => p.payeeIntegralementLe);
+  const lus = new Map<string, Promise<Array<string | null>>>();
+  const codes = (jour: string) => {
+    let lu = lus.get(jour);
+    if (!lu) {
+      lu = controlerRapports({ reglement, preuves, aujourdhui: jour });
+      lus.set(jour, lu);
+    }
+    return lu;
+  };
+  // Aucun rapport n'est daté dans l'avenir : au-delà de ce jour, plus rien ne change.
+  const tard = plusJours(aujourdhui, attente + 1);
+  const resultats: Array<string | null> = [];
+  for (const [i, p] of preuves.entries()) {
+    const payee = p.payeeIntegralementLe;
+    if (payee === null || (await codes(tard))[i] !== null) {
+      resultats.push(null);
+      continue;
+    }
+    let bas = 0;
+    let haut = Math.max(0, ecartJours(payee, tard));
+    while (bas < haut) {
+      const milieu = Math.floor((bas + haut) / 2);
+      if ((await codes(plusJours(payee, milieu)))[i] === null) haut = milieu;
+      else bas = milieu + 1;
+    }
+    resultats.push(plusJours(payee, bas));
+  }
+  return resultats;
+}
+
+/** Le premier jour où les Journées prêtes suffisent à ce seuil (même règle que le versement). */
+function validableAuSeuil(
+  seuil: number,
+  preuves: readonly PreuveJournee[],
+  jours: ReadonlyArray<string | null>,
+  contrat: DatesContrat,
+): string | null {
+  const dates = [...new Set(jours.filter((j): j is string => j !== null))].sort();
+  return (
+    dates.find(
+      (d) =>
+        journeesPretes(preuves, contrat, (_, i) => jours[i] !== null && jours[i]! <= d) >= seuil,
+    ) ?? null
+  );
+}
+
+async function delaiVersementJours(): Promise<number> {
+  const l = await prisma.challengeReglage.findUnique({
+    where: { cle: CLE_REGLAGE_DELAI_VERSEMENT },
+    select: { valeur: true },
+  });
+  const v = l?.valeur;
+  return typeof v === "number" && Number.isInteger(v) && v >= 30 && v <= 365
+    ? v
+    : DELAI_VERSEMENT_JOURS_DEFAUT;
+}
+
+/** Les lignes du relevé, avec le nom du client. Les preuves viennent déjà du seul apporteur demandé. */
+async function lignesDuReleve(preuves: readonly PreuveJournee[]): Promise<LigneJourneeComptee[]> {
+  if (preuves.length === 0) return [];
+  const factures = await prisma.factureFormation.findMany({
+    where: { id: { in: preuves.map((p) => p.factureId) } },
+    select: { id: true, devisId: true },
+  });
+  const devis = await prisma.devis.findMany({
+    where: { id: { in: factures.map((f) => f.devisId).filter((d): d is string => !!d) } },
+    select: { id: true, clientId: true },
+  });
+  const clients = await prisma.client.findMany({
+    where: { id: { in: devis.map((d) => d.clientId).filter((c): c is string => !!c) } },
+    select: { id: true, raisonSociale: true },
+  });
+  const devisDe = new Map(factures.map((f) => [f.id, f.devisId]));
+  const clientDe = new Map(devis.map((d) => [d.id, d.clientId]));
+  const nomDe = new Map(clients.map((c) => [c.id, c.raisonSociale]));
+  return preuves.map((p) => ({
+    clientNom: nomDe.get(clientDe.get(devisDe.get(p.factureId) ?? "") ?? "") ?? "",
+    jourFacture: p.jourFacture,
+    journees: p.journees,
+    payeeLe: p.payeeIntegralementLe,
+  }));
+}
+
+interface ArgentEnregistre {
+  prime: LigneAvancement["prime"];
+  total: number | null;
+  etatDe: (p: Palier) => { etat: EtatMarche; verseeLe: string | null };
+}
+
+const NEUTRE = { etat: "neutre", verseeLe: null } as const;
+
+/** Ce que la base dit de la prime de CET apporteur : ses commissions, et un complément à valider. */
+async function argentEnregistre(
+  challengeId: string,
+  apporteurId: string,
+  primeHtCents: number,
+): Promise<ArgentEnregistre> {
+  const prime = await prisma.challengePrime.findFirst({ where: { challengeId, apporteurId } });
+  if (!prime) return { prime: null, total: null, etatDe: () => NEUTRE };
+  const montant = prime.montantHtCents ?? primeHtCents;
+  if (prime.statut === "refusee" || prime.statut === "reprise")
+    return {
+      prime: { etat: "non_retenue", montantHtCents: montant },
+      total: null,
+      etatDe: () => NEUTRE,
+    };
+  if (prime.statut === "a_valider") {
+    const marche = prime.palierRang ?? 1;
+    return {
+      prime: { etat: "enregistree", montantHtCents: montant },
+      total: montant,
+      etatDe: (p) => (p.marche <= marche ? { etat: "en_cours", verseeLe: null } : NEUTRE),
+    };
+  }
+
+  const lignes = await commissionsDeLaPrime(prisma, prime);
+  const vivantes = lignes.filter((l) => !STATUTS_COMMISSION_ETEINTE.includes(l.commission.statut));
+  const versees = lignes
+    .filter((l) => l.commission.statut === "versee")
+    .sort(
+      (a, b) => (a.commission.verseeAt?.getTime() ?? 0) - (b.commission.verseeAt?.getTime() ?? 0),
+    );
+  const somme = (l: typeof lignes) => l.reduce((n, x) => n + x.montantCents, 0);
+  const verse = somme(versees);
+  /** Le jour du virement qui a fait atteindre ce montant. */
+  const jourDuVirement = (cible: number): string | null => {
+    let n = 0;
+    for (const l of versees) {
+      n += l.montantCents;
+      if (n >= cible) return l.commission.verseeAt ? jourParisDe(l.commission.verseeAt) : null;
+    }
+    return null;
+  };
+  const marcheVersee = (p: Palier) =>
+    verse >= p.montantHtCents
+      ? { etat: "atteinte" as const, verseeLe: jourDuVirement(p.montantHtCents) }
+      : null;
+
+  if (prime.statut === "a_reprendre")
+    // Seul ce qui est déjà viré reste dit ; le reste attend la décision.
+    return {
+      prime: { etat: "en_verification", montantHtCents: montant },
+      total: verse > 0 ? verse : null,
+      etatDe: (p) => marcheVersee(p) ?? NEUTRE,
+    };
+
+  const engage = somme(vivantes);
+  const complement = (
+    await prisma.challengePrimeVersement.findMany({
+      where: { primeId: prime.id, statut: "a_valider" },
+      select: { palierRang: true, montantHtCents: true },
+    })
+  ).sort((a, b) => b.palierRang - a.palierRang)[0];
+  const total = engage + (complement?.montantHtCents ?? 0);
+  return {
+    prime: {
+      etat: engage > 0 && verse >= engage && !complement ? "versee" : "validee",
+      montantHtCents: total,
+    },
+    total: total > 0 ? total : null,
+    etatDe: (p) => {
+      const v = marcheVersee(p);
+      if (v) return v;
+      if (engage >= p.montantHtCents) return { etat: "atteinte", verseeLe: null };
+      return complement && p.marche <= complement.palierRang
+        ? { etat: "en_cours", verseeLe: null }
+        : NEUTRE;
+    },
+  };
+}
+
+/**
+ * La ligne d'avancement d'UN challenge pour UN apporteur. `apporteurId` vient du jeton vérifié par la page :
+ * jamais d'une saisie.
+ */
+export async function avancementChallenge(
+  apporteurId: string,
+  challengeId: string,
+  maintenant: Date,
+): Promise<ResultatAvancement> {
+  if (!challengesEspaceActifs() || !challengesPaliersActifs() || !espaceV10Pour(apporteurId))
+    return { etat: "eteint" };
+  const aujourdhui = jourParisDe(maintenant);
+  const c = await prisma.challengeApporteur.findUnique({
+    where: { id: challengeId },
+    select: {
+      id: true,
+      titre: true,
+      statut: true,
+      archiveAt: true,
+      debutLe: true,
+      finLe: true,
+      paiementJusquAu: true,
+      seuil: true,
+      primeHtCents: true,
+      reglement: true,
+      niveau: true,
+      version: true,
+      typeLigne: true,
+      cumulMention: true,
+      periodeLibelle: true,
+      produitsEligibles: true,
+    },
+  });
+  if (!c) return { etat: "absent" };
+  const debutLe = enJour(c.debutLe);
+  const finLe = enJour(c.finLe);
+  const niveau = niveauDe(c);
+  if (
+    niveau === "cooptation" ||
+    niveau === "demarrage" ||
+    c.typeLigne === "presentes" ||
+    aujourdhui < debutLe ||
+    !challengeConstatable({
+      debutLe,
+      finLe,
+      statut: c.statut as StatutChallenge,
+      archiveJour: c.archiveAt ? jourParisDe(c.archiveAt) : null,
+    })
+  )
+    return { etat: "absent" };
+  try {
+    const apporteur = await prisma.apporteurReseau.findUnique({
+      where: { id: apporteurId },
+      select: { signeParSocieteAt: true, resilieAt: true },
+    });
+    if (!apporteur) return { etat: "absent" };
+    const paliers =
+      (await lirePaliers([c])).get(c.id) ??
+      // Challenge d'avant les paliers, pas encore rattrapé : son seuil et sa prime publiés.
+      (c.version === null && c.niveau === null
+        ? [{ marche: 1, seuil: c.seuil, montantHtCents: c.primeHtCents }]
+        : null);
+    if (!paliers) return { etat: "indisponible" };
+    const { preuves, nbJournees } = await recompterPrime(c, apporteurId);
+    const argent = await argentEnregistre(c.id, apporteurId, c.primeHtCents);
+    // Une marche ne s'allume qu'une fois la période close (le virement déjà fait reste dit).
+    const close = aujourdhui > finLe;
+    const etats = paliers.map((p) => {
+      const e = argent.etatDe(p);
+      return { p, ...(close || e.verseeLe ? e : NEUTRE) };
+    });
+    const aDater = etats.some((e) => e.etat !== "neutre" && !e.verseeLe);
+    const jours = aDater ? await joursPrets(c.reglement, preuves, aujourdhui) : [];
+    const delaiJours = aDater ? await delaiVersementJours() : DELAI_VERSEMENT_JOURS_DEFAUT;
+    const marches = etats.map(({ p, etat, verseeLe }): MarcheAvancement => {
+      const dater = etat !== "neutre" && !verseeLe;
+      const validable = dater ? validableAuSeuil(p.seuil, preuves, jours, apporteur) : null;
+      return {
+        marche: p.marche,
+        seuil: p.seuil,
+        montantHtCents: p.montantHtCents,
+        etat,
+        validableAPartirDe: validable,
+        verseeAuPlusTard: verseeAuPlusTard({
+          attenteAuReglement: attenteApresRapport(c.reglement) !== null,
+          paiementJusquAu: c.paiementJusquAu ? enJour(c.paiementJusquAu) : null,
+          validableAPartirDe: validable,
+          delaiJours,
+        }),
+        verseeLe,
+      };
+    });
+    const typeLigne = c.typeLigne === "etapes_passees" ? "etapes_passees" : "marches";
+    return {
+      etat: "ok",
+      ligne: {
+        challengeId: c.id,
+        titre: c.titre,
+        typeLigne,
+        periode: { debutLe, finLe, libelle: c.periodeLibelle ?? null, close },
+        releve: { nombre: nbJournees, lignes: await lignesDuReleve(preuves) },
+        marches:
+          typeLigne === "etapes_passees" ? marches.filter((m) => m.etat !== "neutre") : marches,
+        prime: argent.prime,
+        totalEnregistreHtCents: argent.total,
+        cumulMention: c.cumulMention ?? false,
+      },
+    };
+  } catch (err) {
+    signalerErreurReseau("avancement challenge", err);
+    return { etat: "indisponible" };
+  }
+}
