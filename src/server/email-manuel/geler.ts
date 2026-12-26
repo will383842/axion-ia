@@ -62,7 +62,12 @@ export async function gelerBrouillon(entree: {
   if (!choix) {
     return echec("inconnu", "Cette adresse n'est plus sur la fiche : choisissez-en une autre.");
   }
-  const blocage = await blocageEnvoi({ choix, clientId: choix.clientId });
+  const blocage = await blocageEnvoi({
+    choix,
+    clientId: choix.clientId,
+    entiteType: ligne.entiteType,
+    entiteId: ligne.entiteId,
+  });
   if (blocage !== null) return echec("bloque", blocage);
 
   let rendu: RenduFige;

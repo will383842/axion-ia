@@ -33,6 +33,7 @@ import {
   resoudreDestinataires,
   type EntiteDestinataire,
 } from "@/server/email-manuel/destinataires";
+import { ficheDEssai } from "@/server/qualiopi/essai/fiche-d-essai";
 import { jetonOpposition } from "@/server/email/opposition-jeton";
 import { resoudrePiecesJointes } from "@/server/email/pieces-jointes";
 import { lireRebondDur, verdictAvantEnvoi } from "@/server/email/verdict-envoi";
@@ -359,22 +360,18 @@ export function adaptateurEmailManuel(payload: Record<string, unknown>) {
       // Fiche d'essai : seule la liste blanche reçoit. Lue ici SANS repli (`lireAdressesDEssai`
       // rend une liste vide sur une panne) : lecture impossible = le job réessaie.
       const clientId = (choix.find((c) => c.contactId === ligne.contactId) ?? choix[0])?.clientId;
-      if (clientId) {
-        const essai = await prisma.clientTestInterne.findUnique({
-          where: { clientId },
-          select: { clientId: true },
+      const essai = await ficheDEssai({
+        entiteType: ligne.entiteType,
+        entiteId: ligne.entiteId,
+        clientId,
+      });
+      if (essai) {
+        const reglage = await prisma.setting.findUnique({
+          where: { key: CLE_ADRESSES_ESSAI },
+          select: { value: true },
         });
-        if (essai !== null) {
-          const reglage = await prisma.setting.findUnique({
-            where: { key: CLE_ADRESSES_ESSAI },
-            select: { value: true },
-          });
-          if (!destinatairesAutorises([adresse], adressesDepuisValeur(reglage?.value))) {
-            return retenir(
-              ligne.id,
-              "retenu au départ : fiche d'essai, adresse hors liste d'essai",
-            );
-          }
+        if (!destinatairesAutorises([adresse], adressesDepuisValeur(reglage?.value))) {
+          return retenir(ligne.id, "retenu au départ : fiche d'essai, adresse hors liste d'essai");
         }
       }
 

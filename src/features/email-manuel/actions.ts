@@ -127,14 +127,25 @@ export async function apercuAction(entree: unknown): Promise<ApercuFige | Erreur
   return { ...g, objet: masque.subject, html: rendreLiensInertes(masque.html) };
 }
 
+/** La page de la fiche d'où l'on écrit, hors fiche client. */
+const PAGE_DE_LA_FICHE: Readonly<Record<string, string>> = {
+  CalendlyEvent: "contacts/appels",
+  ApporteurReseau: "apporteurs",
+  Trainer: "qualiopi/formateurs",
+  Trainee: "qualiopi/stagiaires",
+};
+
 async function rafraichirFiche(emailManuelId: string): Promise<void> {
   // La mise en file est faite : un rafraîchissement en échec ne doit pas afficher une erreur.
   try {
     const l = await prisma.emailManuel.findUnique({
       where: { id: emailManuelId },
-      select: { clientId: true },
+      select: { clientId: true, entiteType: true, entiteId: true },
     });
-    if (l?.clientId) revalidatePath(adminPath("fr", `qualiopi/clients/${l.clientId}`));
+    if (!l) return;
+    if (l.clientId) revalidatePath(adminPath("fr", `qualiopi/clients/${l.clientId}`));
+    const page = PAGE_DE_LA_FICHE[l.entiteType];
+    if (page) revalidatePath(adminPath("fr", `${page}/${l.entiteId}`));
   } catch (e) {
     console.error(
       "[email-manuel] rafraîchissement de la fiche impossible :",
