@@ -121,6 +121,12 @@ describe("phrase des réservations maintenues", () => {
     expect(r.t).toContain(COPY_RESILIATION_NOTIFIEE.maintenues);
   });
 
+  it("par engagement : même droit, sans citer un article absent du contrat", async () => {
+    const r = await rendu({ ...extra, reservationsMaintenues: true, maintienParEngagement: true });
+    expect(r.t).toContain(COPY_RESILIATION_NOTIFIEE.maintenuesParEngagement);
+    expect(r.t).not.toContain("12.1 bis");
+  });
+
   it("sinon : e-mail identique au caractère près", async () => {
     const sans = await rendu(extra);
     const faux = await rendu({ ...extra, reservationsMaintenues: false });

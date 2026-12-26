@@ -332,7 +332,9 @@ describe("e-mail de prise d'effet : la phrase suit le CONTRAT", () => {
   };
 
   it("2.11 : la charge le dit", async () => {
-    expect((await charge()).reservationsMaintenues).toBe(true);
+    const c = await charge();
+    expect(c.reservationsMaintenues).toBe(true);
+    expect(c).not.toHaveProperty("maintienParEngagement");
   });
 
   it("2.9 : champ absent", async () => {
@@ -340,13 +342,16 @@ describe("e-mail de prise d'effet : la phrase suit le CONTRAT", () => {
     expect(await charge()).not.toHaveProperty("reservationsMaintenues");
   });
 
-  it("2.9, avenant n° 2 refusé : maintenues, mais champ absent (pas d'article 12.1 bis à son contrat)", async () => {
+  it("2.9, avenant n° 2 refusé : maintenues, et la charge dit que c'est par engagement", async () => {
     db.apporteur.signatureApporteur = { version: "2.9" };
     db.ligne!.notifieeLe = new Date("2027-02-12T09:00:00Z");
     db.avenants = [
       { statut: "decline", versionCible: "2.11", proposeAt: new Date("2027-01-05T10:00:00Z") },
     ];
-    expect(await charge()).not.toHaveProperty("reservationsMaintenues");
+    expect(await charge()).toMatchObject({
+      reservationsMaintenues: true,
+      maintienParEngagement: true,
+    });
     expect(db.pres.map((p) => p.statut)).toEqual(["reservee", "confirmee"]);
   });
 });

@@ -231,7 +231,9 @@ describe("phrase des réservations maintenues : seulement si le contrat en vigue
 
   it("2.11 signée : la charge le dit", async () => {
     d.version = "2.11";
-    expect((await charge()).reservationsMaintenues).toBe(true);
+    const c = await charge();
+    expect(c.reservationsMaintenues).toBe(true);
+    expect(c).not.toHaveProperty("maintienParEngagement");
   });
 
   it("2.9 et avenant n° 2 enregistré avant la fin : la charge le dit", async () => {
@@ -243,8 +245,21 @@ describe("phrase des réservations maintenues : seulement si le contrat en vigue
     expect(await charge()).not.toHaveProperty("reservationsMaintenues");
   });
 
-  it("2.9, avenant n° 2 refusé : champ absent (l'article 12.1 bis n'est pas dans son contrat)", async () => {
-    d.avenants = [avenant("decline", null)];
-    expect(await charge()).not.toHaveProperty("reservationsMaintenues");
+  it.each(["propose", "accepte", "decline", "retire"])(
+    "2.9, avenant n° 2 « %s » : maintenues par engagement",
+    async (statut) => {
+      d.avenants = [avenant(statut, null)];
+      expect(await charge()).toMatchObject({
+        reservationsMaintenues: true,
+        maintienParEngagement: true,
+      });
+    },
+  );
+
+  it("2.9, avenant n° 2 proposé après la notification : champs absents", async () => {
+    d.avenants = [{ ...avenant("decline", null), proposeAt: new Date("2026-12-02T10:00:00Z") }];
+    const c = await charge();
+    expect(c).not.toHaveProperty("reservationsMaintenues");
+    expect(c).not.toHaveProperty("maintienParEngagement");
   });
 });
