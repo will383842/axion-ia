@@ -39,6 +39,14 @@ const EXCEPTIONS = new Set(
   ),
 );
 
+/**
+ * Lot 5-D11 : la console montre à l'équipe la carte « Vos challenges » ELLE-MÊME, pour un aperçu exact
+ * avant publication. Ce n'est pas l'espace actuel : aucune page servie à un apporteur n'est concernée.
+ */
+const APERCU_CONSOLE = "src/components/admin/apporteurs/challenges/EncartApercu.tsx";
+for (const cible of ["avancement", "lecture", "VosChallenges"])
+  EXCEPTIONS.add(`${APERCU_CONSOLE}|challenge/${cible}`);
+
 /** Les cibles dans `_v10` (chemin relatif à `_v10`) importées par la source d'un fichier. */
 function ciblesV10(chemin: string, source: string): string[] {
   return ts.preProcessFile(source, true, true).importedFiles.flatMap(({ fileName }) => {
