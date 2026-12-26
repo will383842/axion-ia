@@ -25,7 +25,7 @@ const LIEN =
 const enJour = (j: string) => jourEnLettres(j, true);
 
 /** Ce que dit un niveau : le plus haut porte la prime et sa date ; les autres, leur seul virement. */
-function mention(m: MarcheAvancement, plusHaut: boolean) {
+function mention(m: MarcheAvancement, plusHaut: boolean, aujourdhui: string) {
   if (m.verseeLe)
     return {
       titre: plusHaut ? T.primeEnregistree : T.niveauAtteint,
@@ -34,7 +34,10 @@ function mention(m: MarcheAvancement, plusHaut: boolean) {
   if (!plusHaut) return { titre: T.niveauAtteint, date: null };
   return {
     titre: T.primeEnregistree,
-    date: m.verseeAuPlusTard ? T.aVerser(enJour(m.verseeAuPlusTard)) : null,
+    date:
+      m.verseeAuPlusTard && m.verseeAuPlusTard >= aujourdhui
+        ? T.aVerser(enJour(m.verseeAuPlusTard))
+        : null,
   };
 }
 
@@ -52,6 +55,8 @@ export function CarteChallengeV10({ c, contexte }: { c: ChallengeVu; contexte: C
       ? (paliers?.filter((p) => atteintes.has(p.marche)) ?? null)
       : paliers;
   const phrases = phrasesDeLEncart(vue);
+  // Arrêté : seules comptent les ventes jusqu'à l'arrêt, la période écrite s'y arrête aussi.
+  const finLe = c.arreteLe ?? vue.finLe;
   const titre = `titre-challenge-${vue.id}`;
   const href = lienDocument(contexte, `/challenge/reglement/${vue.id}`);
   const moment = c.arreteLe
@@ -81,12 +86,14 @@ export function CarteChallengeV10({ c, contexte }: { c: ChallengeVu; contexte: C
         {montres ? (
           <>
             <p className="text-fg-soft mt-2 text-[18px]">
-              {T.periode(periodeEnLettres(vue.debutLe, vue.finLe))}
+              {T.periode(periodeEnLettres(vue.debutLe, finLe))}
             </p>
             <ol className="mt-3 grid gap-2">
               {montres.map((p) => {
                 const atteinte = atteintes.get(p.marche) ?? null;
-                const dit = atteinte ? mention(atteinte, p.marche === plusHaut) : null;
+                const dit = atteinte
+                  ? mention(atteinte, p.marche === plusHaut, c.aujourdhui)
+                  : null;
                 return (
                   <li
                     key={p.marche}
@@ -116,7 +123,9 @@ export function CarteChallengeV10({ c, contexte }: { c: ChallengeVu; contexte: C
             {premierDuMois(phrases.principale)}
           </p>
         )}
-        <p className="text-fg-soft mt-2 text-[18px]">{phrases.rassurance}</p>
+        <p className="text-fg-soft mt-2 text-[18px]">
+          {aAccepter ? T.rassuranceAccord : phrases.rassurance}
+        </p>
         {ligne?.cumulMention && !vue.nonCumulAuReglement ? (
           <p className="text-fg-soft mt-2 text-[18px]">{T.cumul}</p>
         ) : null}
@@ -137,7 +146,7 @@ export function CarteChallengeV10({ c, contexte }: { c: ChallengeVu; contexte: C
             lignes={ligne.releve.lignes}
             nombre={ligne.releve.nombre}
             debutLe={vue.debutLe}
-            finLe={vue.finLe}
+            finLe={finLe}
           />
         ) : null}
         {acceptation.demandee && acceptation.accepteLe ? (
