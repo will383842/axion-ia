@@ -9,7 +9,7 @@ import Link from "next/link";
 
 import type { EspaceStagiaire } from "@/server/qualiopi/portail/portail-service";
 
-import { EnTete, Etat, Ico } from "./pieces";
+import { EnTete, Etat, Ico, LienEcrire } from "./pieces";
 
 const date = (d: Date) =>
   new Intl.DateTimeFormat("fr-FR", {
@@ -29,6 +29,37 @@ const dateCourte = (d: Date) =>
 export function plage(debut: Date, fin: Date | null): string {
   if (!fin || debut.getTime() === fin.getTime()) return date(debut);
   return `Du ${date(debut)} au ${date(fin)}`;
+}
+
+/** Jour calendaire à Paris, comparable comme un texte (« 2027-03-11 »). */
+const jourParis = (d: Date) =>
+  new Intl.DateTimeFormat("en-CA", {
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    timeZone: "Europe/Paris",
+  }).format(d);
+
+/** Où en est une formation d'après ses seules dates (le dernier jour compte encore comme « en cours »). */
+function moment(f: { dateDebut: Date; dateFin: Date | null }, maintenant: Date) {
+  const jour = jourParis(maintenant);
+  if (jourParis(f.dateFin ?? f.dateDebut) < jour) return "finie" as const;
+  return jourParis(f.dateDebut) > jour ? ("a-venir" as const) : ("en-cours" as const);
+}
+
+const INTERROMPUE = ["abandon", "exclu"];
+
+/**
+ * La formation de la carte « Votre formation » : celle en cours, sinon la prochaine, sinon la dernière finie.
+ * Une formation interrompue ne sort que s'il n'y en a pas d'autre.
+ */
+export function formationAMontrer<
+  T extends { dateDebut: Date; dateFin: Date | null; statut: string },
+>(formations: ReadonlyArray<T>, maintenant: Date = new Date()): T | undefined {
+  const suivies = formations.filter((f) => !INTERROMPUE.includes(f.statut));
+  const parDebut = [...suivies].sort((a, b) => a.dateDebut.getTime() - b.dateDebut.getTime());
+  const a = (m: ReturnType<typeof moment>) => parDebut.filter((f) => moment(f, maintenant) === m);
+  return a("en-cours")[0] ?? a("a-venir")[0] ?? a("finie").at(-1) ?? formations[0];
 }
 
 /* ───────────── À faire ───────────── */
@@ -93,7 +124,23 @@ export function AFaire2027({
   );
   return (
     <>
-      <EnTete scene="afaire" titre={{ avant: "Bonjour ", accent: prenom }} phrase={phrase} />
+      <EnTete
+        scene="afaire"
+        titre={{ avant: "Bonjour ", accent: prenom }}
+        phrase={
+          actions.length === 0 ? (
+            phrase
+          ) : (
+            // Les formulaires se remplacent sur place par leur « Merci » : la feuille de style choisit la phrase juste
+            // (`:has`), sans rechargement ni JavaScript.
+            <>
+              <span className="af-avant">{phrase}</span>
+              <span className="af-suite">C’est envoyé. Vous pouvez continuer ci-dessous.</span>
+              <span className="af-fini">C’est envoyé. Vous êtes à jour.</span>
+            </>
+          )
+        }
+      />
       {actions.length === 0 ? (
         <>
           <Etat
@@ -148,8 +195,15 @@ const ETATS: Record<string, { libelle: string; ton: "att" | "neu"; icone: "clock
   abandon: { libelle: "Interrompue", ton: "neu", icone: "info" },
   exclu: { libelle: "Interrompue", ton: "neu", icone: "info" },
 };
+const TERMINEE = { libelle: "Terminée", ton: "neu", icone: "info" } as const;
 
-export function Formations2027({ espace }: { espace: EspaceStagiaire }) {
+export function Formations2027({
+  espace,
+  maintenant = new Date(),
+}: {
+  espace: EspaceStagiaire;
+  maintenant?: Date;
+}) {
   return (
     <>
       <EnTete
@@ -168,11 +222,15 @@ export function Formations2027({ espace }: { espace: EspaceStagiaire }) {
       ) : (
         <ul className="liste">
           {espace.formations.map((f, i) => {
-            const e = ETATS[f.statut] ?? {
-              libelle: f.statut,
-              ton: "neu" as const,
-              icone: "info" as const,
-            };
+            // « Présent(e) » reste le statut de l'inscription après la fin : les dates disent que c'est terminé.
+            const e =
+              f.statut === "presente" && moment(f, maintenant) === "finie"
+                ? TERMINEE
+                : (ETATS[f.statut] ?? {
+                    libelle: f.statut,
+                    ton: "neu" as const,
+                    icone: "info" as const,
+                  });
             return (
               <li className="card" key={`${f.titre}-${i}`}>
                 <div className="item">
@@ -459,6 +517,9 @@ export function Compte2027({
               </div>
             </div>
             <div className="reprise formu">{adaptation}</div>
+            <p className="micro manque manque-besoin">
+              Pour transmettre, choisissez de quoi il s’agit et décrivez ce dont vous avez besoin.
+            </p>
           </section>
         </div>
         <section className="card" aria-labelledby="c-donnees">
@@ -480,6 +541,23 @@ export function Compte2027({
 
 /* ───────────── Accès refusé ───────────── */
 
-export function AccesRefuse2027({ message }: { message: string }) {
-  return <Etat ton="att" icone="lock" titre="Accès impossible" phrase={message} />;
+export function AccesRefuse2027({
+  message,
+  nouveauLien,
+}: {
+  message: string;
+  /** Vrai quand un nouveau lien règle le problème (pas connecté, lien expiré) ; faux : seul un contact peut aider. */
+  nouveauLien: boolean;
+}) {
+  return (
+    <Etat ton="att" icone="lock" titre="Accès impossible" phrase={message}>
+      {nouveauLien ? (
+        <Link className="btn" href="/fr/portail/demander-acces" prefetch={false}>
+          <Ico n="mail" />
+          Recevoir un nouveau lien
+        </Link>
+      ) : null}
+      <LienEcrire principal={!nouveauLien} />
+    </Etat>
+  );
 }
