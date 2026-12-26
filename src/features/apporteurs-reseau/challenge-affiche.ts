@@ -21,6 +21,11 @@ import {
   type Affiche,
   type CarteAffiche,
 } from "./challenge-affiche-cartes";
+import {
+  modelePaliers,
+  type FaitsReglement,
+  type PaliersAffiche,
+} from "./challenge-affiche-paliers";
 import { lignesDesNiveaux, SEPARATEUR_NIVEAUX } from "./challenge-encart";
 import {
   LIBELLE_PRODUIT,
@@ -76,6 +81,8 @@ export interface RegleAffiche {
   niveaux?: ReadonlyArray<{ seuil: number; montantHtCents: number }>;
   /** Le règlement pose un prix minimum : « compte pour une » serait faux. */
   prixMinimum?: boolean;
+  /** Ce que le règlement dit de plus, lu pour les challenges à plusieurs niveaux seulement. */
+  faits?: FaitsReglement;
 }
 
 export interface ModeleAffiche {
@@ -94,6 +101,8 @@ export interface ModeleAffiche {
   cartes: Array<{ cle: string; titre: string; texte: string }>;
   rassurance: { titre: string; texte: string };
   pied: { titre: string; texte: string };
+  /** Présent seulement à deux niveaux ou plus : la page et le PDF prennent alors l'autre gabarit. */
+  paliers?: PaliersAffiche;
 }
 
 const MOIS_COURTS = [
@@ -220,7 +229,8 @@ export function modeleAffiche(regle: RegleAffiche): ModeleAffiche {
     },
     seuil: {
       nombre: c.seuil,
-      dessiner: c.seuil >= 1 && c.seuil <= SEUIL_DESSINABLE_MAX,
+      // À plusieurs niveaux, des cases feraient croire que la prime commence au dernier.
+      dessiner: !niveaux && c.seuil >= 1 && c.seuil <= SEUIL_DESSINABLE_MAX,
       note: `${niveaux ? `La prime commence à ${niveaux[0]!.seuil} ${niveaux[0]!.seuil === 1 ? LIBELLE_PRODUIT[c.produit] : LIBELLE_PRODUIT_PLURIEL[c.produit]}. ` : ""}Les ${LIBELLE_PRODUIT_PLURIEL[c.produit]} facturées à vos entreprises. C'est la date de la facture qui compte.`,
     },
     etapes: [
@@ -252,5 +262,6 @@ export function modeleAffiche(regle: RegleAffiche): ModeleAffiche {
       titre: PHRASES_TOUJOURS_VRAIES["fait-foi"],
       texte: "Il se lit dans votre espace, rubrique « Challenge ».",
     },
+    ...(niveaux ? { paliers: modelePaliers({ ...regle, niveaux }) } : {}),
   };
 }

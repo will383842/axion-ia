@@ -43,7 +43,7 @@ export async function GET(
   const { id } = await params;
   if (!UUID.test(id)) return refus(404, "Affiche introuvable.");
   const c = await lireChallenge(id.toLowerCase());
-  if (!c) return refus(404, "Affiche introuvable.");
+  if (!c || c.aTaire) return refus(404, "Affiche introuvable.");
   return new NextResponse(afficheHtml(modeleAffiche(vueDeChallenge(c))), {
     status: 200,
     headers: {

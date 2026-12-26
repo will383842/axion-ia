@@ -114,7 +114,7 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
 
   const vue = vueDeChallenge(c);
   // Aperçu de l'affiche : la dernière version enregistrée, liens inertes (rien vers l'espace).
-  const apercuAffiche = (
+  const apercuAffiche = vue.aTaire ? null : (
     <section aria-label="Aperçu de l'affiche">
       <AfficheChallenge
         modele={modeleAffiche(vue)}

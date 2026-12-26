@@ -12,6 +12,7 @@ import { CONSULTATION, ENREGISTREMENT, enTeteContentDisposition } from "@/lib/co
 
 import type { ModeleAffiche } from "./challenge-affiche";
 import { LIBELLES_AFFICHE as L, separerMontant } from "./challenge-affiche-libelles";
+import { PaliersPdf } from "./supports/challenge-paliers/pdf";
 
 // Polices de marque enregistrées à l'import de `registre-pdf` ; AUCUN import direct du domaine
 // Qualiopi ici (garde `qualiopi:isolation-check`).
@@ -278,7 +279,10 @@ export function AffichePdf({
 
 /** Les octets du PDF (une page A4). */
 export function rendreAffichePdf(modele: ModeleAffiche): Promise<Buffer> {
-  return enBuffer(AffichePdf({ modele }));
+  const { paliers } = modele;
+  return enBuffer(
+    paliers ? PaliersPdf({ modele: { ...modele, paliers } }) : AffichePdf({ modele }),
+  );
 }
 
 /** Réponse PDF : privée, non indexée, nom de fichier clair. `?dl=1` force l'enregistrement. */
