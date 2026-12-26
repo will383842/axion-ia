@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { CompteurCout, type AppelModele, type SourceLue } from "./commun";
 import type { FaitSource } from "./collecteur-faits";
-import { verifierFaits, type EntreeVerification } from "./verificateur-faits";
+import { CONSIGNE_CONVICTION, IDENTITE_ENTREPRISE } from "../../brand/guide-conviction";
+import { defautsSchemaJson } from "./schema-json";
+import { SYSTEM_VERIFICATEUR, verifierFaits, type EntreeVerification } from "./verificateur-faits";
 
 const faits: FaitSource[] = [
   {
@@ -503,5 +505,144 @@ describe("C44 : lien non testable ou mort", () => {
       affirmation: PHRASE,
       motif: "non_examinee",
     });
+  });
+});
+
+describe("C44 : consigne et schéma du vérificateur", () => {
+  const requeteDe = async () => {
+    let requete: { system?: string; user?: string; schemaJson?: unknown } = {};
+    const appel: AppelModele = async (req) => {
+      requete = req;
+      return { texte: JSON.stringify({ affirmations: [ligne()] }), coutUsd: 0.3, sources };
+    };
+    await verifierFaits(entree(), appel, new CompteurCout());
+    return requete;
+  };
+
+  it("exige la copie exacte, sans commentaire, et l'examen de la FAQ", () => {
+    expect(SYSTEM_VERIFICATEUR).toContain("copie EXACTE d'une phrase de l'article");
+    expect(SYSTEM_VERIFICATEUR).toContain("jamais de commentaire entre parenthèses");
+    expect(SYSTEM_VERIFICATEUR).toContain("chaque phrase vérifiable de la FAQ");
+    expect(SYSTEM_VERIFICATEUR).toContain('"remarque":');
+  });
+
+  it("remarque est facultative, dans un schéma strict valide", async () => {
+    const { schemaJson } = await requeteDe();
+    expect(defautsSchemaJson(schemaJson)).toEqual([]);
+    const item = (
+      schemaJson as {
+        properties: {
+          affirmations: {
+            items: {
+              properties: Record<string, unknown>;
+              required: string[];
+              additionalProperties: boolean;
+            };
+          };
+        };
+      }
+    ).properties.affirmations.items;
+    expect(item.properties.remarque).toBeDefined();
+    expect(item.required).not.toContain("remarque");
+    expect(item.additionalProperties).toBe(false);
+  });
+
+  it("remarque est acceptée et n'est recopiée nulle part", async () => {
+    const r = await verifierFaits(
+      entree(),
+      appelant([ligne({ verdict: "a_nuancer", remarque: "REMARQUE-PRIVEE" })]),
+      new CompteurCout(),
+    );
+    expect(r.verdict).toBe("a_corriger");
+    expect(JSON.stringify(r)).not.toContain("REMARQUE-PRIVEE");
+  });
+
+  it("donne l'identité de l'éditeur en donnée, et laisse le reste à vérifier", async () => {
+    const { system, user } = await requeteDe();
+    expect(user).toContain("identite-maison");
+    expect(user).toContain(IDENTITE_ENTREPRISE);
+    expect(CONSIGNE_CONVICTION).toContain(IDENTITE_ENTREPRISE);
+    expect(system).toContain("ne la relève pas");
+    expect(system).toContain("superlatif");
+  });
+});
+
+describe("C44 : règlement au sens de paiement", () => {
+  const verifier = async (phrase: string) => {
+    const r = await verifierFaits(
+      entree({ bodyHtml: `<h2>Suivi.</h2><p>${phrase}</p>` }),
+      appelant([]),
+      new CompteurCout(),
+    );
+    if (r.verdict === "illisible") throw new Error();
+    return r.tableau.map((l) => l.affirmation);
+  };
+
+  it.each([
+    "Fixez vos conditions de règlement par écrit.",
+    "Le délai de règlement figure sur le devis.",
+    "Précisez les modes de règlement et la date de règlement.",
+    "Choisissez un moyen de règlement et une échéance de règlement.",
+    "Proposez des facilités de règlement.",
+    "Suivez le règlement des factures chaque semaine.",
+    "Le règlement de la facture tarde.",
+    "Anticipez le règlement du fournisseur.",
+    "Préférez le règlement comptant ou le règlement par virement.",
+    "Les règlements par virement sont plus simples à suivre.",
+  ])("n'est pas un texte de loi : %s", async (p) => {
+    expect(await verifier(p)).toEqual([]);
+  });
+
+  it.each([
+    "Le règlement européen impose ce suivi.",
+    "Le règlement (UE) impose ce suivi.",
+    "Le règlement intérieur fixe les horaires.",
+    "Le règlement général encadre les données.",
+    "Ce règlement s'applique à tous.",
+    "Le délai de règlement intérieur est affiché.",
+    "La loi encadre le délai de règlement.",
+    "Le délai de règlement est de 45 jours.",
+  ])("reste vérifiable : %s", async (p) => {
+    expect(await verifier(p)).toEqual([p]);
+  });
+});
+
+describe("C44 : fragment d'une ligne d'hypothèses", () => {
+  const FRAGMENT = "(11 × 100 + 80) / 12 ≈ 98,3.";
+  const LIGNE = `Calcul sur l'année : A paie 100 sur 11 mois et 80 sur 1 mois, soit ${FRAGMENT}`;
+  const corps = (apres = "") =>
+    `<h2>Combien de PME ?</h2><p>${PHRASE} Le reste attend.</p><p>Hypothèses de calcul :</p><ul><li>${LIGNE}</li></ul>${apres}`;
+  const fragment = ligne({
+    affirmation: FRAGMENT,
+    verdict: "a_retirer",
+    sourceUrl: null,
+    extrait: null,
+  });
+  const retenu = async (o: Partial<EntreeVerification>, affirmation = fragment) => {
+    const r = await verifierFaits(entree(o), appelant([ligne(), affirmation]), new CompteurCout());
+    if (r.verdict === "illisible") throw new Error();
+    return r.tableau.some(
+      (l) => l.affirmation === affirmation.affirmation && l.verdict !== "confirme",
+    );
+  };
+
+  it("est écarté comme hypothèse", async () => {
+    expect(await retenu({ bodyHtml: corps() })).toBe(false);
+  });
+
+  it.each([
+    ["dans le corps", { bodyHtml: corps(`<p>Retenez : ${FRAGMENT}</p>`) }],
+    ["dans la réponse directe", { bodyHtml: corps(), directAnswer: `Le résultat : ${FRAGMENT}` }],
+    [
+      "dans la FAQ",
+      { bodyHtml: corps(), faq: [{ question: "Quel résultat ?", answer: `Soit ${FRAGMENT}` }] },
+    ],
+  ])("n'est pas exempté s'il figure aussi %s", async (_n, o) => {
+    expect(await retenu(o)).toBe(true);
+  });
+
+  it("n'est pas exempté sous la longueur minimale ni à mots coupés", async () => {
+    for (const a of ["80) / 12", "1 × 100 + 80) / 12 ≈ 98,3."])
+      expect(await retenu({ bodyHtml: corps() }, { ...fragment, affirmation: a })).toBe(true);
   });
 });

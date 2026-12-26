@@ -391,7 +391,10 @@ export function analyserArticle(e: EntreeRedaction, a: ArticleRedige): Correctio
         attendu: "Jamais l'étiquette « Diagnostic IA » : écrire « un échange avec une personne »",
       });
     }
-    const marque = verifierReglesMarque(html);
+    const marque = verifierReglesMarque(
+      html,
+      e.faits.map((f) => f.url),
+    );
     if (marque.length > 0) {
       pb.push({ section, probleme: "regle_de_marque", attendu: attenduDeMarque(marque) });
     }

@@ -198,12 +198,14 @@ export async function editerForme(
     return rejeter("liens_modifies");
   }
   const tout = `${propose.directAnswer}\n${propose.bodyHtml}\n${propose.faq.map((f) => `${f.question} ${f.answer}`).join("\n")}`;
+  const sources = e.faits.map((f) => f.url);
   const marqueAvant = new Set(
     verifierReglesMarque(
       `${article.directAnswer}\n${article.bodyHtml}\n${article.faq.map((f) => `${f.question} ${f.answer}`).join("\n")}`,
+      sources,
     ),
   );
-  if (verifierReglesMarque(tout).some((m) => !marqueAvant.has(m)))
+  if (verifierReglesMarque(tout, sources).some((m) => !marqueAvant.has(m)))
     return rejeter("regle_de_marque");
   const dejaLa = new Set(avant.map(cleProbleme));
   const apres = analyserArticle(e, propose);
