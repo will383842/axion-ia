@@ -33,8 +33,8 @@ export interface Palier {
 }
 
 /**
- * Les paliers rangés par rang, ou `null` s'ils ne se lisent pas : vides, marche en double, ou seuil ou
- * montant qui ne monte pas strictement avec le rang.
+ * Les paliers rangés par rang, ou `null` s'ils ne se lisent pas : vides, marche en double ou MANQUANTE
+ * (1, 2, 3… sans trou), ou seuil ou montant qui ne monte pas strictement avec le rang.
  */
 export function paliersLisibles(paliers: readonly Palier[]): readonly Palier[] | null {
   if (paliers.length === 0) return null;
@@ -42,14 +42,9 @@ export function paliersLisibles(paliers: readonly Palier[]): readonly Palier[] |
   for (const [i, p] of tries.entries()) {
     if (![p.marche, p.seuil, p.montantHtCents].every((n) => Number.isInteger(n) && n > 0))
       return null;
+    if (p.marche !== i + 1) return null;
     const avant = tries[i - 1];
-    if (
-      avant &&
-      (p.marche <= avant.marche ||
-        p.seuil <= avant.seuil ||
-        p.montantHtCents <= avant.montantHtCents)
-    )
-      return null;
+    if (avant && (p.seuil <= avant.seuil || p.montantHtCents <= avant.montantHtCents)) return null;
   }
   return tries;
 }
@@ -84,15 +79,18 @@ export function palierDu(
 
 export interface ChallengeAPaliers {
   id: string;
-  /** Version du règlement ; nul = première. */
+  /** Version du règlement ; nul = première, et challenge d'avant les paliers. */
   version: number | null;
+  /** Nul = challenge d'avant les niveaux. */
+  niveau: string | null;
   seuil: number;
   primeHtCents: number;
 }
 
 /**
  * Rattrapage : un challenge d'avant les paliers (aucune ligne de palier) reçoit UN palier, égal à son
- * seuil et à sa prime publiés. Rejouable sans doublon (l'unicité de la base fait le tri).
+ * seuil et à sa prime publiés. Rejouable sans doublon (l'unicité de la base fait le tri). Un challenge qui
+ * porte un niveau ou une version est d'APRÈS les paliers : s'il n'en a aucun, il lui en manque, on n'invente rien.
  */
 export async function rattraperPaliers(challenges: readonly ChallengeAPaliers[]): Promise<number> {
   if (challenges.length === 0) return 0;
@@ -101,7 +99,7 @@ export async function rattraperPaliers(challenges: readonly ChallengeAPaliers[])
     select: { challengeId: true },
   });
   const deja = new Set(avec.map((p) => p.challengeId));
-  const sans = challenges.filter((c) => !deja.has(c.id) && (c.version ?? 1) === 1);
+  const sans = challenges.filter((c) => !deja.has(c.id) && c.version === null && c.niveau === null);
   if (sans.length === 0) return 0;
   const r = await prisma.challengePalier.createMany({
     data: sans.map((c) => ({
@@ -117,12 +115,16 @@ export async function rattraperPaliers(challenges: readonly ChallengeAPaliers[])
   return r.count;
 }
 
-/** Les paliers de la version en cours de chaque challenge ; `null` quand ils ne se lisent pas. */
+/**
+ * Les paliers de la version en cours de chaque challenge ; `null` quand ils ne se lisent pas, ou quand la
+ * première marche n'est pas le seuil et la prime du challenge (ce que l'empreinte et la validation lisent).
+ */
 export async function lirePaliers(
-  challenges: ReadonlyArray<Pick<ChallengeAPaliers, "id" | "version">>,
+  challenges: ReadonlyArray<ChallengeAPaliers>,
+  client: Pick<typeof prisma, "challengePalier"> = prisma,
 ): Promise<Map<string, readonly Palier[] | null>> {
   if (challenges.length === 0) return new Map();
-  const lignes = await prisma.challengePalier.findMany({
+  const lignes = await client.challengePalier.findMany({
     where: { challengeId: { in: challenges.map((c) => c.id) } },
     select: {
       challengeId: true,
@@ -133,9 +135,8 @@ export async function lirePaliers(
     },
   });
   return new Map(
-    challenges.map((c) => [
-      c.id,
-      paliersLisibles(
+    challenges.map((c) => {
+      const lus = paliersLisibles(
         lignes
           .filter((l) => l.challengeId === c.id && l.versionReglement === (c.version ?? 1))
           .map((l) => ({
@@ -143,7 +144,9 @@ export async function lirePaliers(
             seuil: l.seuilJournees,
             montantHtCents: l.montantHtCents,
           })),
-      ),
-    ]),
+      );
+      const accord = lus?.[0]?.seuil === c.seuil && lus[0].montantHtCents === c.primeHtCents;
+      return [c.id, accord ? lus : null] as const;
+    }),
   );
 }

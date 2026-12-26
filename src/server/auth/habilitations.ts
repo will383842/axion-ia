@@ -542,6 +542,14 @@ export function peutOuvrirRubriqueApporteurs(role: string | null | undefined): b
 }
 
 /**
+ * Agir sur les entreprises présentées et sur l'issue d'un échange apporteur : administrateurs
+ * seulement. Refus par défaut sur un rôle inconnu ou absent.
+ */
+export function peutAgirSurLesApporteurs(role: string | null | undefined): boolean {
+  return role === "super_admin" || role === "admin";
+}
+
+/**
  * LECTURE SEULE du contrat signé et des pièces justificatives d'un apporteur (décision de
  * Williams, 04/12/2026) : administrateurs, responsable qualité et secrétariat. Aucun droit
  * d'écriture, de suppression, de contresignature ni de validation n'en découle : ceux-là restent

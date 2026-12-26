@@ -36,6 +36,8 @@ const FONDEMENTS: Record<keyof typeof PHRASES_TOUJOURS_VRAIES, () => void> = {
       'import { etapeAnnonceChallenge } from "./etape-annonce-challenge";',
       '| "annonce-challenge"',
       '["annonce-challenge", () => etapeAnnonceChallenge(maintenant)],',
+      // Rafraîchissement des pages publiques : aucune donnée d'apporteur, aucune exigence.
+      'import { rafraichirAuChangementDeJour } from "./challenge-public-rafraichir";',
     ]);
     for (const f of modules) {
       const code = lire(f)

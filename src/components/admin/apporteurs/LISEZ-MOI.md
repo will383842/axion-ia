@@ -56,5 +56,6 @@ Des libellés en toutes lettres, sans émoji dans les boutons. Le même mot pour
 
 - `tests/unit/ci/console-apporteurs-sans-bleu.spec.ts` : refuse tout bleu (règle 6) ;
 - `tests/unit/ci/console-apporteurs-liens-existent.spec.ts` : refuse un lien vers une page qui n'existe pas ;
-- `tests/e2e/apporteurs-ui/17-console-toutes-les-pages.spec.ts` : ouvre chaque page, vérifie le `h1`, la
+- `tests/e2e/apporteurs-ui/17-console-toutes-les-pages.spec.ts` (avec `17-console-pages-suite`
+  et `17-console-fiches`) : ouvre chaque page, vérifie le `h1`, la
   sous-navigation, la console du navigateur, axe-core, et prend une capture dans `captures-campagne/`.

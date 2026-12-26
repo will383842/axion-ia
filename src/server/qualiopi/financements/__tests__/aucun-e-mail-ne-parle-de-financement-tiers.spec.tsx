@@ -262,6 +262,8 @@ const CONNUS: ReadonlySet<string> = new Set([
   "src/server/email/apercu/payloads-exemple.spec.ts",
   "src/server/email/apercu/payloads-exemple.ts",
   "src/server/email/outbox-policy.ts",
+  // Liste des e-mails qu’aucun réglage ne peut retenir : le nom y figure comme EXCLU, aucun envoi ni mise en file.
+  "src/server/email/templates-reglables.ts",
   "src/server/qualiopi/dossier-session/classement.ts",
   "src/server/qualiopi/financements/suivi-entreprise/envoi.spec.ts",
   "src/server/qualiopi/financements/suivi-entreprise/envoi.ts",
