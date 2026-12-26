@@ -52,6 +52,31 @@ describe("zones tactiles de 44 px au téléphone", () => {
     expect(src).toContain('className="grid grid-cols-7 gap-y-1.5"');
   });
 
+  it("glossaire lié et pied des espaces : liens de 44 px de haut, sans bleu", () => {
+    const glossaire = lire("src/components/marketing/TermesGlossaireLies.tsx");
+    expect(glossaire.match(/<a\s/g)).toHaveLength(2);
+    expect(glossaire.match(/inline-flex min-h-11 items-center/g)).toHaveLength(2);
+    expect(glossaire).not.toContain("text-primary");
+    const chassis = lire("src/components/espace-ressources/v2027/Chassis.tsx");
+    expect(chassis.match(/className="inline-flex min-h-11 items-center md:min-h-0"/g)).toHaveLength(
+      2,
+    );
+  });
+
+  it("feuilles de page : lien du simulateur, « Un échange », fil d'Ariane du livre", () => {
+    const page = (f: string) => lire(`public/refonte/pages/${f}`);
+    expect(regle(page("journee-ia.css"), ".p27 .repli .cont p>a:only-child{")).toContain(
+      "min-height:44px",
+    );
+    // 24 px de texte au moins + 2 × 11 px.
+    expect(regle(page("formations-listes.css"), "  .p27 .fl-trio a {")).toContain(
+      "padding-block: 11px",
+    );
+    expect(regle(page("livre-fiche.css"), ".p27 .lvf-hero .p27-fil a {")).toContain(
+      "min-width: 44px",
+    );
+  });
+
   it("partage d'article : chaque lien fait au moins 44 px de large, contenu centré", () => {
     const src = lire("src/components/pages-2027/socle/PartageArticle.tsx");
     expect(src).toContain('const CIBLE = "min-w-11 justify-center";');
@@ -74,5 +99,14 @@ describe("boutons à la hauteur du socle", () => {
     expect(regle(lire(`public/refonte/pages/${feuille}`), selecteur)).toMatch(
       /min-height:\s*var\(--btn-min-h\)/,
     );
+  });
+});
+
+describe("aucun bleu dans les formulaires (charte § 5)", () => {
+  it("pastille cochée et bouton de candidature", () => {
+    const formulaire = lire("src/components/forms/UnifiedContactForm.tsx");
+    expect(formulaire).toContain('  audit: "terracotta",');
+    expect(formulaire).not.toContain("peer-checked:border-primary");
+    expect(lire("src/components/forms/commercial-application/ui.tsx")).not.toContain("26,77,217");
   });
 });
