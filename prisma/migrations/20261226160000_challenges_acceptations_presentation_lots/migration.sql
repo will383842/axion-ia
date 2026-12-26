@@ -58,6 +58,7 @@ CREATE TABLE "challenges_acceptations" (
     CONSTRAINT "challenges_acceptations_pkey" PRIMARY KEY ("id"),
     CONSTRAINT "challenges_acceptations_version_check" CHECK ("version_reglement" >= 1),
     CONSTRAINT "challenges_acceptations_canal_check" CHECK ("canal" IN ('espace_clic', 'courriel_archive')),
+    CONSTRAINT "challenges_acceptations_ip_videe_check" CHECK ("ip_videe_le" IS NULL OR "ip_hash" IS NULL),
     CONSTRAINT "challenges_acceptations_courriel_check" CHECK ("canal" <> 'courriel_archive' OR "saisie_par" IS NOT NULL)
 );
 CREATE UNIQUE INDEX "challenges_acceptations_une_par_version_key" ON "challenges_acceptations"("challenge_id", "apporteur_id", "version_reglement");
@@ -222,19 +223,20 @@ CREATE TRIGGER "challenges_decisions_journees_pas_de_delete_trg"
   FOR EACH ROW EXECUTE FUNCTION "challenges_mch2_pas_de_delete"();
 
 -- Une prime se verse palier par palier, chaque palier donnant la DIFFÉRENCE avec le précédent : la somme des
--- versements ni refusés ni repris ne dépasse jamais le montant de la prime (le montant corrigé s'il existe).
--- Le montant de la prime s'écrit donc AVANT le versement, dans la même transaction. Le verrou sur la prime met
--- en file deux écritures simultanées. Limite : baisser ensuite la prime n'est pas contrôlé (baisser d'abord le
--- versement).
+-- versements validés (ou à reprendre) ne dépasse jamais le montant de la prime (le montant corrigé s'il existe).
+-- Contrôlé quand un versement est VALIDÉ : en attente, il n'engage rien. Le montant de la prime s'écrit donc AVANT
+-- la validation du versement, dans la même transaction. L'écriture à vide sur la prime met en file deux validations
+-- simultanées et, contrairement à un simple verrou, refuse celle dont l'instantané est périmé (Serializable).
+-- Limite : baisser ensuite la prime n'est pas contrôlé (baisser d'abord le versement).
 -- `OR REPLACE` sur le déclencheur : après `rollback.sql`, il est resté en place (sans effet) sur cette table.
 CREATE OR REPLACE FUNCTION "challenges_primes_versements_total"() RETURNS trigger AS $$
 DECLARE plafond INTEGER; deja BIGINT;
 BEGIN
-  IF NEW."statut" IN ('refusee', 'reprise') THEN RETURN NEW; END IF;
-  SELECT COALESCE(p."montant_corrige_ht_cents", p."montant_ht_cents") INTO plafond
-    FROM "challenges_primes" p WHERE p."id" = NEW."prime_id" FOR UPDATE;
+  IF NEW."statut" <> 'validee' THEN RETURN NEW; END IF;
+  UPDATE "challenges_primes" p SET "maj_at" = p."maj_at" WHERE p."id" = NEW."prime_id"
+    RETURNING COALESCE(p."montant_corrige_ht_cents", p."montant_ht_cents") INTO plafond;
   SELECT COALESCE(SUM(v."montant_ht_cents"), 0) INTO deja FROM "challenges_primes_versements" v
-   WHERE v."prime_id" = NEW."prime_id" AND v."id" <> NEW."id" AND v."statut" NOT IN ('refusee', 'reprise');
+   WHERE v."prime_id" = NEW."prime_id" AND v."id" <> NEW."id" AND v."statut" IN ('validee', 'a_reprendre');
   IF plafond IS NULL OR deja + NEW."montant_ht_cents" > plafond THEN
     RAISE EXCEPTION 'challenges_primes_versements : le total versé dépasse le montant de la prime';
   END IF;

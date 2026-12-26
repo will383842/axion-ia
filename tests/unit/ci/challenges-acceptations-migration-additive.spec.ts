@@ -140,6 +140,11 @@ describe("migration M-CH2 (acceptations, présentation, lots) : additive", () =>
     );
     expect(refus).toContain(`FROM "challenges_remises_lots" WHERE "statut" <> 'refuse'`);
     expect(refus).toContain(`FROM "challenges_decisions_journees" WHERE "annulee_le" IS NULL`);
+    expect(refus).toContain(`WHERE "acceptation_requise" AND "statut" = 'publie'`);
+    expect(refus).toContain(`WHERE "payable_le" > CURRENT_DATE AND "statut" = 'a_valider'`);
+    expect(refus).toMatch(
+      /LOCK TABLE [^;]*"challenges_remises_lots", "challenges_decisions_journees"/,
+    );
   });
 
   it("le total versé ne dépasse pas la prime ; le rollback neutralise la garde sans la retirer", () => {
@@ -152,9 +157,11 @@ describe("migration M-CH2 (acceptations, présentation, lots) : additive", () =>
       ).trim();
     const pose = corps(lire("migration.sql"));
     expect(pose).toContain(
-      `SELECT COALESCE(p."montant_corrige_ht_cents", p."montant_ht_cents") INTO plafond FROM "challenges_primes" p WHERE p."id" = NEW."prime_id" FOR UPDATE;`,
+      `UPDATE "challenges_primes" p SET "maj_at" = p."maj_at" WHERE p."id" = NEW."prime_id" RETURNING COALESCE(p."montant_corrige_ht_cents", p."montant_ht_cents") INTO plafond;`,
     );
-    expect(pose).toContain(`v."id" <> NEW."id" AND v."statut" NOT IN ('refusee', 'reprise')`);
+    // Un complément EN ATTENTE n'engage rien : il se crée avant que la prime ne change de palier.
+    expect(pose).toContain(`IF NEW."statut" <> 'validee' THEN RETURN NEW; END IF;`);
+    expect(pose).toContain(`v."id" <> NEW."id" AND v."statut" IN ('validee', 'a_reprendre')`);
     expect(pose).toMatch(
       /IF plafond IS NULL OR deja \+ NEW\."montant_ht_cents" > plafond THEN RAISE EXCEPTION/,
     );
@@ -207,6 +214,7 @@ describe("migration M-CH2 : les gardes des données personnelles", () => {
       'CHECK ("presentateur_id" <> "presente_id")',
       'CHECK ("presentateur_id" IS NOT NULL OR "code_lien" IS NULL)',
       'CHECK ("adresse_videe_le" IS NULL OR "adresse_livraison" IS NULL)',
+      'CHECK ("ip_videe_le" IS NULL OR "ip_hash" IS NULL)',
       'CHECK ("coupe_le" IS NOT NULL OR ("presentateur_id" IS NOT NULL',
     ])
       expect(sql).toContain(c);
