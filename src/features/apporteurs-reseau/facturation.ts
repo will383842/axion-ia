@@ -1031,7 +1031,80 @@ export async function facturerCommissionsDues(
       signalerErreurReseau("autofacturation", err);
     }
   }
+  // 3-G2 : après la facturation, l'entreprise de l'apporteur est relue pour les virements qui
+  // attendent. Jamais bloquant, ni pour le passage ni pour le virement.
+  try {
+    await signalerEntreprisesFermeesAvantVirement(maintenant);
+  } catch (err) {
+    signalerErreurReseau("entreprise fermée avant virement : contrôle", err);
+  }
   return bilan;
+}
+
+// ── Entreprise fermée entre l'autofacture et le virement (3-G2) ──────────
+
+export function jobIdAlerteEntrepriseFermee(apporteurId: string, numero: string): string {
+  return `apporteur-entreprise-fermee-${apporteurId}-${numero}`;
+}
+
+/**
+ * Relit au registre l'entreprise des apporteurs dont une autofacture attend son virement. Fermée ou
+ * introuvable : UNE alerte interne (clé = apporteur + plus ancienne autofacture en attente). Rien
+ * n'est écrit sur les commissions : le virement n'est pas bloqué. Registre muet : on redemandera.
+ * Rend le nombre d'alertes émises.
+ */
+export async function signalerEntreprisesFermeesAvantVirement(
+  maintenant: Date = new Date(),
+): Promise<number> {
+  const lignes = await prisma.commissionApporteur.findMany({
+    where: { statut: "due", autofactureNumero: { not: null }, montantCents: { not: null } },
+    select: {
+      apporteurId: true,
+      autofactureNumero: true,
+      apporteur: { select: { siren: true, prenom: true, nom: true } },
+    },
+    orderBy: { autofactureNumero: "asc" },
+  });
+  const parApporteur = new Map<string, (typeof lignes)[number]>();
+  for (const l of lignes) if (!parApporteur.has(l.apporteurId)) parApporteur.set(l.apporteurId, l);
+  let alertes = 0;
+  for (const [apporteurId, l] of parApporteur) {
+    try {
+      const siren = l.apporteur.siren;
+      const numero = l.autofactureNumero!;
+      if (!siren) continue;
+      const jobId = jobIdAlerteEntrepriseFermee(apporteurId, numero);
+      if (await dejaEnvoye(jobId)) continue;
+      const r = await etatAuRegistre(siren, maintenant);
+      if (!r.ok && r.raison === "indisponible") continue;
+      if (r.ok && r.entreprise.active) continue;
+      const constat = r.ok ? "indiquée fermée" : "introuvable";
+      const nom =
+        [decryptPii(l.apporteur.prenom), decryptPii(l.apporteur.nom)].filter(Boolean).join(" ") ||
+        "un apporteur";
+      await enqueueEmail(
+        "qualiopi-alerte-interne",
+        destinataireAlertesInternes(),
+        "fr",
+        {
+          niveau: "important",
+          code: "apporteur_entreprise_fermee_avant_virement",
+          titre: `Entreprise ${constat} avant virement : ${nom}`,
+          message: `L'entreprise de ${nom} est ${constat} au registre public alors que l'autofacture ${numero} attend son virement. Rien n'est bloqué : demandez un justificatif avant de virer.`,
+          cibleType: "ApporteurReseau",
+          cibleId: apporteurId,
+          createdAt: maintenant.toLocaleDateString("fr-FR"),
+          rubrique: "apporteurs",
+          chemin: `apporteurs/${apporteurId}`,
+        },
+        { jobId, entityType: "ApporteurReseau", entityId: apporteurId },
+      );
+      alertes += 1;
+    } catch (err) {
+      signalerErreurReseau("entreprise fermée avant virement : alerte", err);
+    }
+  }
+  return alertes;
 }
 
 // ── « Virement fait » ────────────────────────────────────────────────────
