@@ -16,7 +16,13 @@ interface Ligne {
   position: number;
 }
 
-function faux(opts: { lignes: Ligne[]; textes: Record<number, string>; joursReussis?: number }) {
+function faux(opts: {
+  lignes: Ligne[];
+  textes: Record<number, string>;
+  joursReussis?: number;
+  /** Le worker est coupé après N écritures. */
+  coupeApres?: number;
+}) {
   const runs = Array.from({ length: opts.joursReussis ?? 120 }, (_, i) => ({
     jour: enDate(ajouterJours(FIN, -i)),
   }));
@@ -32,7 +38,35 @@ function faux(opts: { lignes: Ligne[]; textes: Record<number, string>; joursReus
     }
   >();
   let ecritures = 0;
+  const table = (ou: typeof stock) => ({
+    upsert: async (a: {
+      where: { semaine_detecteur_cible: { semaine: Date; detecteur: string; cible: string } };
+      update: { priorite: number; details: unknown };
+      create: {
+        semaine: Date;
+        detecteur: string;
+        cible: string;
+        priorite: number;
+        details: unknown;
+      };
+    }) => {
+      if (ecritures === opts.coupeApres) throw new Error("worker coupé");
+      ecritures++;
+      const w = a.where.semaine_detecteur_cible;
+      const k = `${w.semaine.toISOString()}|${w.detecteur}|${w.cible}`;
+      const cur = ou.get(k);
+      if (cur) Object.assign(cur, a.update);
+      else ou.set(k, { ...a.create, etat: "ouverte" });
+    },
+  });
   const prisma = {
+    // Comme PostgreSQL : seul ce qui passe par `tx` est annulé quand la transaction est coupée.
+    $transaction: async (f: (tx: unknown) => Promise<unknown>): Promise<unknown> => {
+      const brouillon = new Map([...stock].map(([k, v]) => [k, { ...v }]));
+      const r = await f({ ...prisma, seoOpportunite: table(brouillon) });
+      for (const [k, v] of brouillon) stock.set(k, v);
+      return r;
+    },
     gscImportRun: {
       findMany: async () => runs,
       findFirst: async () => ({ jour: runs[runs.length - 1]!.jour }),
@@ -85,26 +119,7 @@ function faux(opts: { lignes: Ligne[]; textes: Record<number, string>; joursReus
           .map((id) => ({ id, texte: opts.textes[id]! })),
     },
     siteRoute: { findMany: async () => [] },
-    seoOpportunite: {
-      upsert: async (a: {
-        where: { semaine_detecteur_cible: { semaine: Date; detecteur: string; cible: string } };
-        update: { priorite: number; details: unknown };
-        create: {
-          semaine: Date;
-          detecteur: string;
-          cible: string;
-          priorite: number;
-          details: unknown;
-        };
-      }) => {
-        ecritures++;
-        const w = a.where.semaine_detecteur_cible;
-        const k = `${w.semaine.toISOString()}|${w.detecteur}|${w.cible}`;
-        const cur = stock.get(k);
-        if (cur) Object.assign(cur, a.update);
-        else stock.set(k, { ...a.create, etat: "ouverte" });
-      },
-    },
+    seoOpportunite: table(stock),
   };
   return { prisma: prisma as unknown as BaseOpportunites, stock, ecritures: () => ecritures };
 }
@@ -160,6 +175,18 @@ describe("tâche opportunités", () => {
     await tacheOpportunites({ prisma: f.prisma, maintenant: () => MAINTENANT });
     expect(JSON.stringify([...f.stock])).toBe(avant);
     expect(f.ecritures()).toBe(2 * f.stock.size);
+  });
+
+  it("passage coupé en route : rien de la semaine n'est écrit, l'écran garde la semaine d'avant", async () => {
+    const lignes = ["/fr/blog/a", "/fr/blog/b"].flatMap((chemin, n) =>
+      quasiGagnante().map((l) => ({ ...l, chemin, requeteId: n + 1 })),
+    );
+    const f = faux({ lignes, textes: { 1: "formation ia", 2: "audit ia" }, coupeApres: 1 });
+    await expect(
+      tacheOpportunites({ prisma: f.prisma, maintenant: () => MAINTENANT }),
+    ).rejects.toThrow("worker coupé");
+    expect(f.ecritures()).toBe(1);
+    expect(f.stock.size).toBe(0);
   });
 
   it("le recalcul ne rouvre pas une décision humaine (etat conservé)", async () => {

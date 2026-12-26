@@ -24,6 +24,8 @@ export const estSignalement = (detecteur: string): boolean =>
 export interface PistesOuvertes {
   readonly pistes: SeoOpportunite[];
   readonly signalements: SeoOpportunite[];
+  /** Lignes ouvertes en tout, au-delà de `limite` comprises : une liste coupée doit pouvoir le dire. */
+  readonly total: { readonly pistes: number; readonly signalements: number };
 }
 
 /**
@@ -40,34 +42,42 @@ export async function lirePistesOuvertes(
     orderBy: { semaine: "desc" },
     take: 1,
   });
-  if (!derniere) return { pistes: [], signalements: [] };
+  if (!derniere) return { pistes: [], signalements: [], total: { pistes: 0, signalements: 0 } };
   const { semaine } = derniere;
+  const ou = { etat: "ouverte", semaine };
+  const ouPistes = {
+    ...ou,
+    detecteur: { notIn: [DETECTEUR_CORRECTIONS, ...DETECTEURS_JAMAIS_AFFICHEE] },
+    NOT: { detecteur: { contains: MARQUE_SIGNALEMENT } },
+  };
+  const ouSignalements = {
+    ...ou,
+    detecteur: { contains: MARQUE_SIGNALEMENT, notIn: DETECTEURS_JAMAIS_AFFICHEE },
+  };
+  const lire = async (where: typeof ouPistes | typeof ouSignalements) => {
+    const lignes = await prisma.seoOpportunite.findMany({
+      where,
+      orderBy: { priorite: "desc" },
+      take: limite,
+    });
+    // Compter ne sert que si la limite est atteinte.
+    const total =
+      lignes.length < limite ? lignes.length : await prisma.seoOpportunite.count({ where });
+    return { lignes, total };
+  };
   const [pistes, signalements, jamais] = await Promise.all([
-    prisma.seoOpportunite.findMany({
-      where: {
-        etat: "ouverte",
-        semaine,
-        detecteur: { notIn: [DETECTEUR_CORRECTIONS, ...DETECTEURS_JAMAIS_AFFICHEE] },
-        NOT: { detecteur: { contains: MARQUE_SIGNALEMENT } },
-      },
-      orderBy: { priorite: "desc" },
-      take: limite,
-    }),
-    prisma.seoOpportunite.findMany({
-      where: {
-        etat: "ouverte",
-        semaine,
-        detecteur: { contains: MARQUE_SIGNALEMENT, notIn: DETECTEURS_JAMAIS_AFFICHEE },
-      },
-      orderBy: { priorite: "desc" },
-      take: limite,
-    }),
+    lire(ouPistes),
+    lire(ouSignalements),
     lireJamaisAffichees(prisma, semaine),
   ]);
+  const jamaisSignalees = jamais.filter((l) => estSignalement(l.detecteur));
+  const jamaisPistes = jamais.filter((l) => !estSignalement(l.detecteur));
   return {
-    pistes: [...pistes, ...jamais.filter((l) => !estSignalement(l.detecteur))].sort(comparerPistes),
-    signalements: [...signalements, ...jamais.filter((l) => estSignalement(l.detecteur))].sort(
-      comparerPistes,
-    ),
+    pistes: [...pistes.lignes, ...jamaisPistes].sort(comparerPistes),
+    signalements: [...signalements.lignes, ...jamaisSignalees].sort(comparerPistes),
+    total: {
+      pistes: pistes.total + jamaisPistes.length,
+      signalements: signalements.total + jamaisSignalees.length,
+    },
   };
 }

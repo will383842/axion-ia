@@ -359,6 +359,8 @@ export interface TacheLue {
 }
 export interface ChangementLu {
   readonly id: string;
+  /** Titre de l'article ; `null` ou absent quand la cible n'en est pas un. */
+  readonly titre?: string | null;
   readonly page: string;
   readonly champ: string;
   readonly etat: string;
@@ -420,6 +422,7 @@ export interface Probleme {
 }
 export interface FaitAujourdhui {
   readonly id: string;
+  readonly titre?: string;
   readonly page: string;
   readonly champ: string;
   readonly le: string;
@@ -537,6 +540,7 @@ export function construireAujourdhui(e: EntreeAujourdhui): VueAujourdhui {
       .sort((a, b) => ms(b.appliqueeLe) - ms(a.appliqueeLe))
       .map<FaitAujourdhui>((c) => ({
         id: c.id,
+        ...(c.titre ? { titre: c.titre } : {}),
         page: c.page,
         champ: libelleChampModifie(c.champ),
         le: c.appliqueeLe,

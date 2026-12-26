@@ -176,6 +176,7 @@ export function Aujourdhui({
               {l.map((f) => (
                 <li key={f.id}>
                   Le {jourFr(f.le)} : <strong>{f.champ}</strong> modifié sur{" "}
+                  {f.titre ? `« ${f.titre} », ` : null}
                   <span className="break-all">{f.page}</span>.{" "}
                   {f.annulation ? (
                     <Link href={href(f.annulation.onglet)} className={LIEN}>

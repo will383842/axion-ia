@@ -69,69 +69,69 @@ function base(pages: Page[], pistes: Piste[] = []) {
     { chemin: "/fr/x", requeteId: 1, _sum: { clics: 0, impressions: 300, positionSum: 300 * 40 } },
   ];
   const suppression = vi.fn();
-  return {
-    ecrites,
-    suppression,
-    prisma: {
-      gscImportRun: {
-        findMany: async () => jours.map((jour) => ({ jour, statut: "reussi" })),
-        findFirst: async (a: { orderBy?: { jour?: string } }) => ({
-          jour: a.orderBy?.jour === "asc" ? jours.at(-1)! : jours[0]!,
-        }),
+  const b = {
+    gscImportRun: {
+      findMany: async () => jours.map((jour) => ({ jour, statut: "reussi" })),
+      findFirst: async (a: { orderBy?: { jour?: string } }) => ({
+        jour: a.orderBy?.jour === "asc" ? jours.at(-1)! : jours[0]!,
+      }),
+    },
+    $transaction: async (f: (tx: unknown) => Promise<unknown>) => f(b),
+    gscPageRequeteJour: { groupBy: async () => lignes },
+    gscPageJour: { groupBy: async () => [] },
+    gscRequete: { findMany: async () => [{ id: 1, texte: "requête" }] },
+    contentGenConfig: { findUnique: async () => null },
+    siteRoute: {
+      findMany: async (a: { where: { pathRendered?: { in?: string[] } } }) =>
+        pages
+          .filter((p) => a.where.pathRendered?.in?.includes(p.chemin) ?? true)
+          .map((p) => ({
+            pathRendered: p.chemin,
+            createdAt: new Date("2026-06-01T00:00:00Z"),
+            isIndexable: p.isIndexable,
+            gscImpressions: p.gscImpressions ?? 0,
+          })),
+    },
+    seoUrlConnue: {
+      findMany: async (a: { where: { adresse: { in: string[] } } }) =>
+        pages
+          .map((p) => ({
+            adresse: `https://axion-ia.com${p.chemin}`,
+            etatAttendu: p.etatAttendu,
+          }))
+          .filter((l) => l.etatAttendu && a.where.adresse.in.includes(l.adresse)),
+    },
+    seoOpportunite: {
+      delete: suppression,
+      deleteMany: suppression,
+      update: suppression,
+      updateMany: suppression,
+      upsert: async (a: { create: Piste }) => void ecrites.push(a.create),
+      count: async (a: { where: Record<string, unknown> }) =>
+        pistes.filter((l) => garde(l, a.where)).length,
+      findMany: async (a: {
+        where?: Record<string, unknown>;
+        orderBy?: unknown;
+        take?: number;
+      }) => {
+        const ordre = [a.orderBy ?? []].flat() as Array<Record<string, "asc" | "desc">>;
+        return [...pistes]
+          .reverse()
+          .filter((l) => garde(l, a.where))
+          .sort((x, y) => {
+            for (const o of ordre) {
+              const [k, sens] = Object.entries(o)[0]!;
+              const [u, v] = [x[k as keyof Piste], y[k as keyof Piste]] as [never, never];
+              if (u < v) return sens === "asc" ? -1 : 1;
+              if (u > v) return sens === "asc" ? 1 : -1;
+            }
+            return 0;
+          })
+          .slice(0, a.take);
       },
-      gscPageRequeteJour: { groupBy: async () => lignes },
-      gscPageJour: { groupBy: async () => [] },
-      gscRequete: { findMany: async () => [{ id: 1, texte: "requête" }] },
-      contentGenConfig: { findUnique: async () => null },
-      siteRoute: {
-        findMany: async (a: { where: { pathRendered?: { in?: string[] } } }) =>
-          pages
-            .filter((p) => a.where.pathRendered?.in?.includes(p.chemin) ?? true)
-            .map((p) => ({
-              pathRendered: p.chemin,
-              createdAt: new Date("2026-06-01T00:00:00Z"),
-              isIndexable: p.isIndexable,
-              gscImpressions: p.gscImpressions ?? 0,
-            })),
-      },
-      seoUrlConnue: {
-        findMany: async (a: { where: { adresse: { in: string[] } } }) =>
-          pages
-            .map((p) => ({
-              adresse: `https://axion-ia.com${p.chemin}`,
-              etatAttendu: p.etatAttendu,
-            }))
-            .filter((l) => l.etatAttendu && a.where.adresse.in.includes(l.adresse)),
-      },
-      seoOpportunite: {
-        delete: suppression,
-        deleteMany: suppression,
-        update: suppression,
-        updateMany: suppression,
-        upsert: async (a: { create: Piste }) => void ecrites.push(a.create),
-        findMany: async (a: {
-          where?: Record<string, unknown>;
-          orderBy?: unknown;
-          take?: number;
-        }) => {
-          const ordre = [a.orderBy ?? []].flat() as Array<Record<string, "asc" | "desc">>;
-          return [...pistes]
-            .reverse()
-            .filter((l) => garde(l, a.where))
-            .sort((x, y) => {
-              for (const o of ordre) {
-                const [k, sens] = Object.entries(o)[0]!;
-                const [u, v] = [x[k as keyof Piste], y[k as keyof Piste]] as [never, never];
-                if (u < v) return sens === "asc" ? -1 : 1;
-                if (u > v) return sens === "asc" ? 1 : -1;
-              }
-              return 0;
-            })
-            .slice(0, a.take);
-        },
-      },
-    } as never,
+    },
   };
+  return { ecrites, suppression, prisma: b as never };
 }
 
 const PAGES: Page[] = [
@@ -232,6 +232,29 @@ describe("« À décider par une personne » : une limite à part", () => {
       DIJON,
     ]);
     expect(lues.filter((o) => !o.signalement)).toHaveLength(100);
+    expect(m.etat === "actif" ? m.opportunitesTotal : null).toEqual({
+      pistes: 150,
+      signalements: 2,
+    });
+  });
+
+  it("le total compte aussi les « jamais affichées », et seulement la semaine du dernier calcul", async () => {
+    const b = base(PAGES, [
+      ...pistes,
+      piste("/fr/blog/vieux#1", { detecteur: "a", semaine: enDate("2026-12-14") }),
+      piste("/fr/blog/tranche#1", { detecteur: "a", etat: "traitee" }),
+      piste(DIJON),
+      piste(LANGUEUX),
+    ]);
+    const m = await lireModelePilotage({
+      prisma: b.prisma,
+      env: { CONTENT_PILOTAGE_SEO: "true" },
+      aujourdhui: "2026-12-25",
+    });
+    expect(m.etat === "actif" ? m.opportunitesTotal : null).toEqual({
+      pistes: 151,
+      signalements: 0,
+    });
   });
 
   it("à l'écriture non plus, les pistes ne prennent pas la place des signalements", async () => {

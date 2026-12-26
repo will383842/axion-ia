@@ -49,6 +49,16 @@ describe("Aujourdhui (rendu)", () => {
     expect(h).toContain("03/12/2026");
   });
 
+  it("article modifié : son titre et son adresse ; le reste garde sa seule adresse", () => {
+    const [c] = sain.changements!;
+    expect(rendre({ ...sain, changements: [{ ...c!, titre: "L'IA en PME" }] })).toContain(
+      "« L&#x27;IA en PME », ",
+    );
+    expect(rendre({ ...sain, changements: [{ ...c!, titre: null }] })).toContain(
+      'modifié sur <span class="break-all">/fr/blog/x</span>',
+    );
+  });
+
   it("problème : rouge accompagné d'un mot et d'une action, accessible (liste, aucun tableau)", () => {
     const h = rendre(sain);
     expect(h).toContain("Problème : ");

@@ -2,13 +2,9 @@
  * Lecture des propositions en attente et des modifications « en mesure » (lot 3, écran de décision).
  * Lecture seule. `null` = indisponible (jamais une liste vide quand la table n'a pas pu être lue).
  */
-import { MS_JOUR, TYPE_CIBLE_ARTICLE } from "../actions/journal";
+import { MS_JOUR } from "../actions/journal";
 import { estAnnulable } from "../actions/types-mesures";
-import {
-  lireArticlesModifies,
-  type ArticleModifie,
-  type LecteurArticles,
-} from "./articles-modifies";
+import { lirePagesModifiees, type LecteurArticles } from "./articles-modifies";
 
 /** Dernier relevé de la mesure d'effet (P15 : J+21 puis J+28). */
 export const JOURS_MESURE = 28;
@@ -65,24 +61,6 @@ interface LigneBrute {
 
 export interface LecteurDecisions extends LecteurArticles {
   seoModification: { findMany(a: unknown): Promise<unknown[]> };
-}
-
-/** Titre et adresse à montrer : jamais l'identifiant d'un article. */
-function pageDe(
-  m: LigneBrute,
-  articles: ReadonlyMap<string, ArticleModifie> | null,
-): { titre: string | null; page: string } {
-  if (m.cibleType !== TYPE_CIBLE_ARTICLE) {
-    const page = m.url ?? (m.cibleType === "pr" ? `PR #${m.cibleId.split(":")[0]}` : m.cibleId);
-    return { titre: null, page };
-  }
-  if (articles === null) {
-    return { titre: "Titre indisponible pour l'instant", page: m.url ?? "adresse indisponible" };
-  }
-  const a = articles.get(m.cibleId);
-  return a
-    ? { titre: a.titre, page: a.adresse }
-    : { titre: "Article introuvable", page: m.url ?? "supprimé, ou sans version française" };
 }
 
 /** Verdict écrit ; à défaut le verdict FINAL déjà rangé dans la mesure (J+28 pour un retrait du plan). */
@@ -157,10 +135,7 @@ export async function lireDecisions(prisma: LecteurDecisions): Promise<Decisions
       select: COLONNES,
     })) as LigneBrute[];
     const appliquees = await lireEnMesure(prisma);
-    const articles = await lireArticlesModifies(
-      prisma,
-      appliquees.filter((m) => m.cibleType === TYPE_CIBLE_ARTICLE).map((m) => m.cibleId),
-    );
+    const pageDe = await lirePagesModifiees(prisma, appliquees);
     return {
       propositions: proposees.map((m) => ({
         id: m.id,
@@ -175,7 +150,7 @@ export async function lireDecisions(prisma: LecteurDecisions): Promise<Decisions
         .filter((m) => m.appliqueeLe)
         .map((m) => ({
           id: m.id,
-          ...pageDe(m, articles),
+          ...pageDe(m),
           champ: m.champ,
           etat: m.etat ?? "appliquee",
           appliqueeLe: jour(m.appliqueeLe!),

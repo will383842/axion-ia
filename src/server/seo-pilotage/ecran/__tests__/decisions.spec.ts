@@ -131,11 +131,17 @@ describe("« Changements publiés » : le titre et l'adresse, jamais un identifi
     appliqueeLe: t0,
     ...extra,
   });
-  const article = (articleId: string, slug: string, title: string, isNews = false) => ({
+  const article = (
+    articleId: string,
+    slug: string,
+    title: string,
+    isNews = false,
+    status = "published",
+  ) => ({
     articleId,
     slug,
     title,
-    article: { isNews, templateVariant: null },
+    article: { isNews, templateVariant: null, status },
   });
   const lire = async (lignes: unknown[], findMany: (a: unknown) => Promise<unknown[]>) => {
     const r = await lireDecisions({
@@ -161,6 +167,17 @@ describe("« Changements publiés » : le titre et l'adresse, jamais un identifi
       ["L'IA en PME", "/fr/blog/ia-pme"],
     ]);
     expect(findMany).toHaveBeenCalledTimes(1);
+  });
+
+  it("article retiré du site : dit, son adresse ne passe pas pour une page en ligne", async () => {
+    const r = await lire([ligne("m1", A1), ligne("m2", A2)], async () => [
+      article(A1, "ia-pme", "L'IA en PME", false, "archived"),
+      article(A2, "loi-ia", "La loi IA", true),
+    ]);
+    expect(r).toEqual([
+      ["L'IA en PME (hors ligne)", "/fr/blog/ia-pme"],
+      ["La loi IA", "/fr/actualites/loi-ia"],
+    ]);
   });
 
   it("article introuvable : dit, sans identifiant ; l'adresse d'alors reste montrée si on l'a", async () => {

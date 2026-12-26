@@ -103,13 +103,13 @@ export async function lireModelePilotage(o: OptionsLecture): Promise<ModelePilot
     erreurCode: r.erreurCode,
   }));
 
-  const opportunites = await ouNull(async () => {
-    const { pistes, signalements } = await lirePistesOuvertes(prisma, LIMITE_OPPORTUNITES);
+  const luesOpportunites = await ouNull(async () => {
+    const { pistes, signalements, total } = await lirePistesOuvertes(prisma, LIMITE_OPPORTUNITES);
     const lignes = [
       ...pistes.slice(0, LIMITE_OPPORTUNITES),
       ...signalements.slice(0, LIMITE_OPPORTUNITES),
     ];
-    return lignes.map((l): OpportuniteEcran => {
+    const ecran = lignes.map((l): OpportuniteEcran => {
       const d =
         typeof l.details === "object" && l.details !== null && !Array.isArray(l.details)
           ? (l.details as Record<string, unknown>)
@@ -124,7 +124,10 @@ export async function lireModelePilotage(o: OptionsLecture): Promise<ModelePilot
         signalement: typeof d["kind"] === "string",
       };
     });
+    return { ecran, total };
   });
+  const opportunites = luesOpportunites?.ecran ?? null;
+  const opportunitesTotal = luesOpportunites?.total ?? null;
 
   const fin = source.donneesJusquAu;
   if (fin === null) {
@@ -139,6 +142,7 @@ export async function lireModelePilotage(o: OptionsLecture): Promise<ModelePilot
       pages: null,
       requetes: null,
       opportunites,
+      opportunitesTotal,
       imports,
     };
   }
@@ -236,6 +240,7 @@ export async function lireModelePilotage(o: OptionsLecture): Promise<ModelePilot
     pages,
     requetes,
     opportunites,
+    opportunitesTotal,
     imports,
   };
 }

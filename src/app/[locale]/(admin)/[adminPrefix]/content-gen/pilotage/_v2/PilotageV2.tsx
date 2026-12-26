@@ -411,13 +411,29 @@ function Requetes({
   );
 }
 
-function Opportunites({ lignes }: { readonly lignes: OpportuniteEcran[] | null }) {
+/** Liste coupée : le dire, avec le nombre total. */
+function Coupe({ montrees, total }: { readonly montrees: number; readonly total: number }) {
+  if (total <= montrees) return null;
+  return (
+    <p className="admin-meta-block">
+      Lignes montrées : {nombre(montrees)} sur {nombre(total)}, par ordre de priorité.
+    </p>
+  );
+}
+
+function Opportunites({
+  lignes,
+  total,
+}: {
+  readonly lignes: OpportuniteEcran[] | null;
+  readonly total: ModeleActif["opportunitesTotal"];
+}) {
   if (lignes === null) return <Indisponible quoi="Les opportunités" />;
   if (lignes.length === 0) {
     return (
       <AdminEmptyState
         title="Aucune opportunité pour l'instant"
-        description="Le calcul de la semaine n'a rien enregistré. En mode observation, rien n'est modifié sur le site."
+        description="Aucune piste ouverte au dernier calcul. En mode observation, rien n'est modifié sur le site."
       />
     );
   }
@@ -439,6 +455,7 @@ function Opportunites({ lignes }: { readonly lignes: OpportuniteEcran[] | null }
         <h2 id="opp-pistes" className="text-base font-semibold">
           Pistes classées par priorité
         </h2>
+        <Coupe montrees={aTraiter.length} total={total?.pistes ?? 0} />
         <AdminTable
           columns={colonnes}
           rows={aTraiter}
@@ -453,6 +470,7 @@ function Opportunites({ lignes }: { readonly lignes: OpportuniteEcran[] | null }
         <p className="admin-meta-block">
           Fusionner deux pages, retirer une page de Google : le système ne le fait jamais seul.
         </p>
+        <Coupe montrees={signalements.length} total={total?.signalements ?? 0} />
         <AdminTable
           columns={colonnes}
           rows={signalements}
@@ -1106,7 +1124,7 @@ export function PilotageV2({
       {actif === "equipe" && m ? (
         <div className="space-y-8">
           <Section id="sec-pistes" titre="Pistes d'amélioration">
-            <Opportunites lignes={m.opportunites} />
+            <Opportunites lignes={m.opportunites} total={m.opportunitesTotal} />
           </Section>
           <Section id="sec-avalider" titre="À valider">
             <Propositions

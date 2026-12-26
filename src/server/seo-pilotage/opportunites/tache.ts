@@ -39,6 +39,7 @@ export type BaseOpportunites = Pick<
   | "siteRoute"
   | "seoOpportunite"
   | "seoUrlConnue"
+  | "$transaction"
 >;
 
 export type IssueOpportunites =
@@ -67,6 +68,8 @@ const PAGES_MAX = 20_000;
 const ROUTES_MAX = 10_000;
 const TEXTES_PAR_LOT = 2_000;
 const ECRITURES_MAX = 1_000;
+/** 2 000 lignes au plus, une par une : large, le défaut de Prisma (5 s) couperait un gros passage. */
+const ECRITURE_DELAI_MS = 120_000;
 const HISTORIQUE_JAMAIS_JOURS = 90;
 /**
  * Le moteur P7 compare des URL ABSOLUES (`normaliserUrl` rend « » pour un chemin nu, et les
@@ -453,27 +456,34 @@ export async function tacheOpportunites(deps: DepsOpportunites): Promise<IssueOp
 
   const semaine = lundiDe(enJour(maintenant));
   const aEcrire = versLignes(sortie.propositions, sortie.signalements, idParTexte);
-  for (const l of aEcrire) {
-    await prisma.seoOpportunite.upsert({
-      where: {
-        semaine_detecteur_cible: {
-          semaine: enDate(semaine),
-          detecteur: l.detecteur,
-          cible: l.cible,
-        },
-      },
-      // `etat` n'est volontairement PAS dans `update` : une décision humaine survit au recalcul.
-      update: { typePage: l.typePage, priorite: l.priorite, details: l.details },
-      create: {
-        semaine: enDate(semaine),
-        detecteur: l.detecteur,
-        cible: l.cible,
-        typePage: l.typePage,
-        priorite: l.priorite,
-        details: l.details,
-      },
-    });
-  }
+  // Tout ou rien : les écrans ne montrent que la dernière semaine écrite. Un passage coupé en route (un seul
+  // essai par semaine) y cacherait sinon les pistes de la semaine d'avant.
+  await prisma.$transaction(
+    async (tx) => {
+      for (const l of aEcrire) {
+        await tx.seoOpportunite.upsert({
+          where: {
+            semaine_detecteur_cible: {
+              semaine: enDate(semaine),
+              detecteur: l.detecteur,
+              cible: l.cible,
+            },
+          },
+          // `etat` n'est volontairement PAS dans `update` : une décision humaine survit au recalcul.
+          update: { typePage: l.typePage, priorite: l.priorite, details: l.details },
+          create: {
+            semaine: enDate(semaine),
+            detecteur: l.detecteur,
+            cible: l.cible,
+            typePage: l.typePage,
+            priorite: l.priorite,
+            details: l.details,
+          },
+        });
+      }
+    },
+    { maxWait: 10_000, timeout: ECRITURE_DELAI_MS },
+  );
   return {
     issue: "fait",
     semaine,
