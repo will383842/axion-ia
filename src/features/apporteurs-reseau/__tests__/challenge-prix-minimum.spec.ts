@@ -154,3 +154,19 @@ describe("lecture du règlement", () => {
     expect(reglementPorteUnPrixMinimum(t)).toBe(false);
   });
 });
+
+describe("auto-achat, au constat", () => {
+  const CLAUSE = "Une Journée commandée par vous ou par votre propre entreprise ne compte pas.";
+  it.each([
+    ["123456789", 0],
+    ["987654321", 2],
+  ])("client de SIREN %s : %s Journées", async (siren, attendu) => {
+    h.e.challenges = [challenge({ seuil: 1, reglement: CLAUSE })];
+    commande(h.e, { apporteurId: A1, journees: 2 });
+    h.e.devis[0]!["clientId"] = "C1";
+    const { prisma } = await import("@/lib/prisma");
+    Object.assign(prisma, { client: { findMany: async () => [{ id: "C1", siren, siret: null }] } });
+    await constaterChallengesAvecEtat(APRES);
+    expect(h.e.primes[0]?.["nbJournees"] ?? 0).toBe(attendu);
+  });
+});

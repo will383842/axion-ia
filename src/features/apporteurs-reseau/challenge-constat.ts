@@ -28,10 +28,13 @@ import {
   MOTIF_REFUS_RECOMPTE,
   PREFIXE_MOTIF_PRIME_A_REPRENDRE,
   PREFIXE_MOTIF_REPRISE_ABANDONNEE,
+  reglementExclutLAutoAchat,
   reglementPorteUnPrixMinimum,
   seuilAtteint,
 } from "./challenge-regles";
 import { prixMinimumJourneeCents } from "./challenge-reglages-defaut";
+import { memeSiren } from "@/server/equipe/demandes/recoupement-apporteur";
+
 import { compteDansLaCommande, netDeLaCommande, PREFIXE_PALIER_COMPLEMENT } from "./commandes";
 import { idsDossiersEssai } from "./dossiers-essai-lecture";
 import { horsGesteCommercial } from "./geste-commercial";
@@ -66,6 +69,8 @@ export interface JourneeNonReconnue {
 export interface JourneeLue extends PreuveJournee {
   apporteurId: string;
   netHtCents: number;
+  /** La commande est au nom de l'entreprise de l'apporteur (même SIREN). */
+  autoAchat?: boolean;
 }
 
 interface Periode {
@@ -75,6 +80,8 @@ interface Periode {
   seuil: number;
   /** Prix net minimum par Journée ; `null` ou absent : le règlement n'en porte pas. */
   prixMinimumCents?: number | null;
+  /** Vrai si le règlement écarte les Journées commandées par l'apporteur lui-même. */
+  excluAutoAchat?: boolean;
 }
 
 /** Pur : par apporteur, les Journées qui comptent, et le jour où le seuil est atteint. */
@@ -84,6 +91,7 @@ export function compterParApporteur(
 ): Map<string, { nbJournees: number; atteintLe: string | null; preuves: PreuveJournee[] }> {
   const minimum = c.prixMinimumCents ?? null;
   const retenues = lues
+    .filter((l) => !(c.excluAutoAchat && l.autoAchat))
     // Sans condition de prix : les Journées au prorata. Avec : toutes celles du devis, ou aucune.
     .map((l) =>
       minimum === null
@@ -123,8 +131,33 @@ export function compterParApporteur(
 
 const STATUTS_SANS_EFFET = ["brouillon", "annulee"];
 
+/** Les commandes (devis) passées au nom de l'entreprise de l'apporteur qui les a apportées. */
+async function commandesAutoAchetees(
+  lues: ReadonlyArray<{ apporteurId: string; devisId: string; clientId: string | null }>,
+): Promise<Set<string>> {
+  const clientIds = [...new Set(lues.map((l) => l.clientId).filter((c): c is string => !!c))];
+  if (clientIds.length === 0) return new Set();
+  const clients = await prisma.client.findMany({
+    where: { id: { in: clientIds } },
+    select: { id: true, siren: true, siret: true },
+  });
+  const apporteurs = await prisma.apporteurReseau.findMany({
+    where: { id: { in: [...new Set(lues.map((l) => l.apporteurId))] } },
+    select: { id: true, siren: true },
+  });
+  const sirenClient = new Map(clients.map((c) => [c.id, c.siren || c.siret]));
+  const sirenApporteur = new Map(apporteurs.map((a) => [a.id, a.siren]));
+  return new Set(
+    lues
+      .filter((l) =>
+        memeSiren(sirenApporteur.get(l.apporteurId), sirenClient.get(l.clientId ?? "")),
+      )
+      .map((l) => `${l.apporteurId}:${l.devisId}`),
+  );
+}
+
 /** Lit les Journées IA des commissions (hors parrainage, hors annulée / reprise / retenue). */
-async function lireJournees(): Promise<{
+async function lireJournees(avecAutoAchat: boolean): Promise<{
   lues: JourneeLue[];
   nonReconnues: JourneeNonReconnue[];
 }> {
@@ -156,7 +189,7 @@ async function lireJournees(): Promise<{
       ? []
       : await prisma.devis.findMany({
           where: { id: { in: devisIds } },
-          select: { id: true, lignes: true, journeeIa: true },
+          select: { id: true, lignes: true, journeeIa: true, clientId: true },
         });
   const lignesDuDevis = new Map(devis.filter((d) => d.journeeIa).map((d) => [d.id, d.lignes]));
   const lignesNonCochees = new Map(devis.filter((d) => !d.journeeIa).map((d) => [d.id, d.lignes]));
@@ -194,6 +227,7 @@ async function lireJournees(): Promise<{
   if (paiements.size < cles.length) throw new Error("paiements incomplets");
   const devisDeLaFacture = new Map(cle.map((f) => [f.id, f.devisId]));
   const factureCle = new Map(cle.map((f) => [f.id, f]));
+  const commandes: Array<{ apporteurId: string; devisId: string; clientId: string | null }> = [];
   const lues: JourneeLue[] = [];
   const nonReconnues: JourneeNonReconnue[] = [];
   const signalees = new Set<string>();
@@ -256,6 +290,11 @@ async function lireJournees(): Promise<{
     // Une commande à 0 au prorata reste lue : la condition de prix peut la compter.
     const journees = journeesAuProrata(journeesDevis, netCents, brutCents);
     const paye = paiements.get(c.factureId) ?? null;
+    commandes.push({
+      apporteurId: c.apporteurId,
+      devisId,
+      clientId: devis.find((d) => d.id === devisId)?.clientId ?? null,
+    });
     lues.push({
       apporteurId: c.apporteurId,
       factureId: premiere.id,
@@ -266,6 +305,13 @@ async function lireJournees(): Promise<{
       factureCleId: c.factureId,
       payeeIntegralementLe: paye ? jourParisDe(paye) : null,
       netHtCents: netCents,
+    });
+  }
+  if (avecAutoAchat) {
+    const auto = await commandesAutoAchetees(commandes);
+    // `lues` et `commandes` sont remplies ensemble, au même rang.
+    lues.forEach((l, i) => {
+      if (auto.has(`${commandes[i]!.apporteurId}:${commandes[i]!.devisId}`)) l.autoAchat = true;
     });
   }
   return { lues, nonReconnues };
@@ -405,13 +451,15 @@ export async function recompterPrime(
     signalerErreurReseau("constat challenge : prix minimum non réglé", err);
     throw err;
   }
-  const { lues } = await lireJournees();
+  const excluAutoAchat = reglementExclutLAutoAchat(challenge.reglement);
+  const { lues } = await lireJournees(excluAutoAchat);
   const periode: Periode = {
     debutLe: jour(challenge.debutLe),
     finLe: finEffectiveDe(challenge),
     paiementJusquAu: challenge.paiementJusquAu ? jour(challenge.paiementJusquAu) : null,
     seuil: challenge.seuil,
     prixMinimumCents,
+    excluAutoAchat,
   };
   return (
     compterParApporteur(lues, periode).get(apporteurId) ?? {
@@ -486,7 +534,9 @@ export async function constaterChallengesAvecEtat(
     let lues: JourneeLue[];
     let nonReconnues: JourneeNonReconnue[];
     try {
-      ({ lues, nonReconnues } = await lireJournees());
+      ({ lues, nonReconnues } = await lireJournees(
+        aConstater.some((c) => reglementExclutLAutoAchat(c.reglement)),
+      ));
     } catch (err) {
       if (tableAbsente(err)) return { creees, interrompu };
       interrompu = "source";
@@ -537,6 +587,7 @@ export async function constaterChallengesAvecEtat(
         paiementJusquAu: c.paiementJusquAu ? jour(c.paiementJusquAu) : null,
         seuil: c.seuil,
         prixMinimumCents,
+        excluAutoAchat: reglementExclutLAutoAchat(c.reglement),
       };
       if (aujourdhui === lendemainDe(dernierJourDeCreation(periodeDe(c))) && c.paiementJusquAu) {
         await alerteInterne({

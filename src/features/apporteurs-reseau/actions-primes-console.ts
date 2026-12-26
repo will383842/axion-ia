@@ -31,6 +31,7 @@ import { jourParis } from "./autofacture-donnees";
 import { annulerCommission } from "./ajustement";
 import { prevenirAjustement, prevenirRetenue } from "./avoir-client";
 import { constaterChallengesAvecEtat, leverGelPrime, recompterPrime } from "./challenge-constat";
+import { controlerComptage } from "./challenge-controle-comptage";
 import {
   challengeConstatable,
   jourParisDe,
@@ -70,6 +71,9 @@ export type CodeErreurPrime =
   | "compte_remonte"
   | "reprise_impossible"
   | "commission_non_gardable"
+  | "rapport_non_date"
+  | "attente_rapport"
+  | "lien_client"
   | "technique";
 
 export type ResultatPrime = { ok: true } | { ok: false; code: CodeErreurPrime; message: string };
@@ -97,6 +101,12 @@ const MESSAGES: Record<CodeErreurPrime, string> = {
   reprise_impossible: "La reprise n'a pas pu être enregistrée.",
   commission_non_gardable:
     "La commission de cette prime n'est plus gardable (annulée, retenue ou déjà reprise) : confirmez la reprise pour terminer la prime.",
+  rapport_non_date:
+    "La remise du rapport d'une Journée comptée n'est pas datée : à vérifier avant de valider.",
+  attente_rapport:
+    "Trop tôt : la prime se valide 30 jours après la remise du rapport de chaque Journée comptée.",
+  lien_client:
+    "Une entreprise cliente partage une adresse ou un domaine d'e-mail avec l'apporteur : à vérifier avant de valider.",
   technique: "Validation impossible. Réessayez.",
 };
 
@@ -237,6 +247,22 @@ export async function validerPrime(id: string): Promise<ResultatPrime> {
     if (!contratEnCoursLe(apporteur.signeParSocieteAt, apporteur.resilieAt, atteintLeRecompte))
       return refus("contrat");
 
+    // Contrôle de comptage (CH-38) : seulement les conditions écrites au règlement.
+    const controle = await controlerComptage({
+      reglement: challenge.reglement,
+      apporteurId: prime.apporteurId,
+      preuves: recompte.preuves,
+      aujourdhui: jourParisDe(new Date()),
+    });
+    if (controle) {
+      await prisma.challengePrime.updateMany({
+        where: { id, statut: "a_valider" },
+        data: { motif: `[contrôle] ${MESSAGES[controle]}`.slice(0, 300) },
+      });
+      await tracer("challenge_prime.validation_refusee", id, s.adminId, { controle });
+      return refus(controle);
+    }
+
     // La version EN VIGUEUR au clic (avenants enregistrés compris) doit prévoir les primes ;
     // illisible = refus. La prime reste « à valider ».
     const couverts = await apporteursCouvertsParLesPrimes(
@@ -311,6 +337,7 @@ export async function validerPrime(id: string): Promise<ResultatPrime> {
             statut: "validee",
             decideePar: s.adminId,
             decideeAt: maintenant,
+            motif: null,
             commissionId: commission.id,
             // Les valeurs du recompte remplacent celles du constat (les anciennes sont dans la trace).
             atteintLe: atteintLeRecompte,

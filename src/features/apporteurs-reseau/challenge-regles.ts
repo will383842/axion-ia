@@ -560,6 +560,28 @@ export function journeesAuPrixMinimum(
   return journeesDevis;
 }
 
+const aPlat = (t: string | undefined): string =>
+  (t ?? "").replace(/’/g, "'").replace(/\s+/g, " ").toLowerCase();
+
+/** Le règlement DU challenge fait-il attendre le rapport ? Sinon, rien ne s'ajoute à sa règle. */
+export function reglementAttendLeRapport(reglement: string | undefined): boolean {
+  return /\d+ jours après la remise du (dernier )?rapport/.test(aPlat(reglement));
+}
+
+/** Le règlement DU challenge écarte-t-il une Journée commandée par l'apporteur lui-même ? */
+export function reglementExclutLAutoAchat(reglement: string | undefined): boolean {
+  return /commandée par vous ou (par )?votre (propre )?entreprise/.test(aPlat(reglement));
+}
+
+/** Jours d'attente après la remise du rapport (le jour de la remise ne compte pas). */
+export const JOURS_APRES_RAPPORT = 30;
+
+/** Jour à partir duquel une Journée permet de valider : le plus tardif du paiement et du rapport + 30 jours. */
+export function validableAPartirDe(payeeLe: string, rapportRemisLe: string): string {
+  const apresRapport = plusJours(rapportRemisLe, JOURS_APRES_RAPPORT);
+  return apresRapport > payeeLe ? apresRapport : payeeLe;
+}
+
 /** Chaque apporteur qui atteint le seuil gagne : aucun palier, aucun classement. */
 export function seuilAtteint(n: number, seuil: number): boolean {
   return n >= seuil;

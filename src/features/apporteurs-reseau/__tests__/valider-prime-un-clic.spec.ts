@@ -17,6 +17,7 @@ const h = vi.hoisted(() => ({
     atteintLe: string | null;
     preuves: Array<Record<string, unknown>>;
   },
+  controle: null as string | null,
   vigilance: {} as { statut: "due" | "en_attente_vigilance"; demander: boolean },
   siret: null as string | null,
   prime: {} as Record<string, unknown>,
@@ -65,6 +66,7 @@ const remettreAZero = () => {
   };
   h.vigilance = { statut: "due", demander: false };
   h.siret = null;
+  h.controle = null;
   h.prime = primeDefaut();
   h.challenge = {
     id: CH,
@@ -104,6 +106,9 @@ vi.mock("../contrat-primes", () => ({
 }));
 vi.mock("../siret-apporteur", () => ({ siretDe: vi.fn(async () => h.siret) }));
 vi.mock("../challenge-constat", () => ({ recompterPrime: vi.fn(async () => h.recompte) }));
+vi.mock("../challenge-controle-comptage", () => ({
+  controlerComptage: vi.fn(async () => h.controle),
+}));
 vi.mock("../commissions", () => ({
   statutApresVigilance: vi.fn(async () => h.vigilance),
   demanderVigilance: vi.fn(async (apporteurId: string, variante: string) => {
@@ -546,4 +551,18 @@ describe("refuserPrime", () => {
     expect(h.prime["motif"]).toBe("Recompte sous le seuil.");
     expect(h.journal).toHaveLength(1);
   });
+});
+
+describe("contrôle de comptage (CH-38)", () => {
+  it.each(["rapport_non_date", "attente_rapport", "lien_client"])(
+    "%s : refus, aucune commission, la prime reste à valider avec le motif",
+    async (code) => {
+      remettreAZero();
+      h.controle = code;
+      expect(await validerPrime(PRIME)).toMatchObject({ ok: false, code });
+      expect(h.commissions).toHaveLength(0);
+      expect(h.prime["statut"]).toBe("a_valider");
+      expect(h.prime["motif"]).toMatch(/^\[contrôle\]/);
+    },
+  );
 });

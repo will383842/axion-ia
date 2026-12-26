@@ -82,6 +82,12 @@ const MESSAGES_ERREUR: Readonly<Record<string, string>> = {
   motif: "Indiquez un motif de 3 à 300 caractères.",
   compte_remonte: "Le compte a remonté : la prime est de nouveau due.",
   reprise_impossible: "La reprise n'a pas pu être enregistrée.",
+  rapport_non_date:
+    "La remise du rapport d'une Journée comptée n'est pas datée : à vérifier avant de valider.",
+  attente_rapport:
+    "Trop tôt : la prime se valide 30 jours après la remise du rapport de chaque Journée comptée.",
+  lien_client:
+    "Une entreprise cliente partage une adresse ou un domaine d'e-mail avec l'apporteur : à vérifier avant de valider.",
   technique: "Validation impossible. Réessayez.",
 };
 
