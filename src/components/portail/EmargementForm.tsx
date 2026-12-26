@@ -117,7 +117,9 @@ export function EmargementForm({
   return (
     <div className="mx-auto w-full max-w-2xl px-4 py-8">
       <header className="mb-6">
-        <h1 className="text-xl font-semibold text-gray-900">Feuille d&apos;émargement</h1>
+        <h1 className="text-xl font-semibold text-gray-900">
+          Feuille d&apos;<em className="not-italic">émargement</em>
+        </h1>
         <p className="mt-1 text-sm text-gray-600">
           {stagiaireNom} · {formationIntitule}
         </p>
@@ -127,7 +129,7 @@ export function EmargementForm({
       <p className="mb-6 text-sm text-gray-700" role="status">
         {restants === 0
           ? "Aucune demi-journée à signer pour le moment."
-          : `${restants} demi-journée(s) à signer.`}
+          : `${restants} demi-journée${restants > 1 ? "s" : ""} à signer.`}
       </p>
 
       <ul className="flex flex-col gap-4">
@@ -136,7 +138,7 @@ export function EmargementForm({
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <div>
                 <p className="font-medium text-gray-900">
-                  {c.jourLisible} — {c.demiJourneeLisible}
+                  {c.jourLisible}, <span className="whitespace-nowrap">{c.demiJourneeLisible}</span>
                 </p>
                 {/*
                   « Journée » n'est pas un ornement : ces horaires sont ceux de
@@ -163,14 +165,14 @@ export function EmargementForm({
               )}
               {c.etat === "clos" && (
                 <span className="text-sm text-gray-500">
-                  Terminée — signature fermée. Prévenez votre organisme.
+                  Terminée, signature fermée. Prévenez votre organisme.
                 </span>
               )}
               {c.etat === "signable" && ouvert !== c.id && (
                 <button
                   type="button"
                   onClick={() => ouvrir(c.id)}
-                  className="rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white"
+                  className="bg-terracotta hover:bg-terracotta-deep rounded-md px-4 py-2 text-sm font-medium text-white"
                 >
                   Signer
                 </button>
@@ -246,7 +248,7 @@ export function EmargementForm({
                     type="button"
                     onClick={() => envoyer(c.id)}
                     disabled={!pretASigner || isPending}
-                    className="rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+                    className="bg-terracotta hover:bg-terracotta-deep rounded-md px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
                   >
                     {isPending ? "Enregistrement…" : "Valider ma signature"}
                   </button>

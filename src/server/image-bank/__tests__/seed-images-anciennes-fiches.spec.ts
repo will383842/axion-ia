@@ -60,7 +60,8 @@ describe("anciennes fiches : le fichier embarqué", () => {
     expect(FICHES, "lancer : node scripts/image-bank/anciennes-fiches.cjs").toEqual(construire());
     // 208 : 188 fiches visibles avant le 23/12, plus les 18 villes et les 2 bannières remises
     // en ligne ; 207 depuis que la copie de « bénéfices premier jour » est cachée elle aussi.
-    expect(FICHES).toHaveLength(207);
+    // 206 : une photo du fondateur retirée le 26/12 sur son ordre.
+    expect(FICHES).toHaveLength(206);
   });
 
   it("exclut les images cachées", () => {
@@ -69,7 +70,7 @@ describe("anciennes fiches : le fichier embarqué", () => {
     expect(fautes).toEqual([]);
   });
 
-  it("porte les 14 fiches du fondateur, les mêmes que l'affichage", () => {
+  it("porte les 13 fiches du fondateur, les mêmes que l'affichage", () => {
     expect(FONDATEUR.map((f) => f.slug).sort()).toEqual(
       Object.keys(TEXTES_PHOTOS_FONDATEUR).sort(),
     );
@@ -260,11 +261,11 @@ describe("anciennes fiches : écriture par « maj-textes-lots »", () => {
     },
   );
 
-  it("les 7 portraits du fondateur sont sautés tant que l'empreinte de leur texte manque", async () => {
+  it("les 6 portraits du fondateur sont sautés tant que l'empreinte de leur texte manque", async () => {
     // Leurs textes en base n'ont jamais été dans une fiche du dépôt : on prend ici ceux que le
     // site affiche. Enregistrer leurs empreintes sans avoir lu la base ouvrirait l'écrasement.
     const portraits = FONDATEUR.filter((f) => !f.slug.startsWith("axion-ia-"));
-    expect(portraits).toHaveLength(7);
+    expect(portraits).toHaveLength(6);
     for (const e of portraits) {
       const { title, alt, caption, description } = TEXTES_PHOTOS_FONDATEUR[e.slug]!;
       const enBase = { title, alt, caption, description };

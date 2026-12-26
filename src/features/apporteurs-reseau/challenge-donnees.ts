@@ -18,6 +18,7 @@ import { challengesEspaceActifs } from "./interrupteur-challenges-espace";
 
 import {
   annonceVisible,
+  clauseNonLue,
   empreinteChallenge,
   fenetreAnnonce,
   lireConditionDePrix,
@@ -506,6 +507,8 @@ export async function publierChallenge(
       const prix = lireConditionDePrix(c.reglement);
       if (prix.etat === "minimum" && prixMinimumJourneeCents() !== prix.cents)
         return refus("prix_minimum_non_regle");
+      const clause = clauseNonLue(c.reglement);
+      if (clause) return refus(clause === "rapport" ? "rapport_non_lu" : "auto_achat_non_lu");
       const moi = { debutLe: enJour(c.debutLe), finLe: enJour(c.finLe) };
       if (moi.finLe < options.aujourdhui) return refus("termine");
       if (moi.debutLe < options.aujourdhui && !options.confirmeDejaCommence)

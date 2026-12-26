@@ -8,7 +8,7 @@ import Link from "next/link";
 import { LIENS_FICHES_FONDATEUR, LIENS_FICHES_PRESSE } from "@/content/photos-fondateur-pages";
 
 /**
- * `tout` : les 14 fiches (fiche du fondateur). Par défaut, les pages presse : sans les quatre portraits
+ * `tout` : les 13 fiches (fiche du fondateur). Par défaut, les pages presse : sans les quatre portraits
  * qu'elles proposent déjà en téléchargement juste au-dessus.
  */
 export function LiensFichesFondateur({
