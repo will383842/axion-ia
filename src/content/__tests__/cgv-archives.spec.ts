@@ -77,6 +77,18 @@ describe("cgv-archives", () => {
     expect(sha).toBe("989cbe915e15ea6e17bf60d8b27ceefdc48ed75273736d5715fb84cccb095b76");
     expect(texteArchiveCgv("2026-12-15")?.libelle).toBe("15 décembre 2026");
   });
+  it("la version 2026-12-17 est archivée à l'identique, variantes normale et certifiée (texte avant le retrait du complément d'adresse)", () => {
+    const sha = (version: "2026-12-17" | "2026-12-17-f") =>
+      createHash("sha256").update(JSON.stringify(CGV_ARCHIVES[version].fr), "utf8").digest("hex");
+    expect(sha("2026-12-17")).toBe(
+      "78a1eed7c374624631e571f7cc8bca37e9d3fd4881d64a72fd3fee5f22f5691d",
+    );
+    expect(sha("2026-12-17-f")).toBe(
+      "00be46f0f5206adb29bf4242279bdca0e9b7cc260acbffd0457518663cf360da",
+    );
+    expect(texteArchiveCgv("2026-12-17")?.libelle).toBe("17 décembre 2026");
+    expect(texteArchiveCgv("2026-12-17-f")?.libelle).toBe("17 décembre 2026");
+  });
   it("texteArchiveCgv rend le libellé de la version 2026-11-19", () => {
     expect(texteArchiveCgv("2026-11-19")?.libelle).toBe("19 novembre 2026");
   });
