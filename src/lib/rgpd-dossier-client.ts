@@ -310,7 +310,7 @@ export const EXCLUSIONS_EXPORT_DOSSIER: ReadonlyArray<{
   {
     modele: "PresentationContact",
     motif:
-      "lien « présenté par » entre deux personnes : table créée avant sa mise en service, rien n'y est écrit.",
+      "lien « présenté par » entre deux personnes : pas dans la partie « dossier client » ; rendu à part, dans la partie « reseauApporteurs » de cet export (`contactsPresentes`, `presentateurs`).",
   },
   {
     modele: "ChallengeRemiseLot",
@@ -342,9 +342,8 @@ const MODELES_CHALLENGES_HORS_NOTICE: ReadonlyArray<string> = [
   "ChallengePrimeVersement",
   "VenteOrigine",
   "ChallengeHistorique",
-  // M-CH2 : à retirer avec leur export (lots 5-E1, 5-F1, 5-G1, 5-D12).
+  // M-CH2 : à retirer avec leur export (lots 5-E1, 5-G1, 5-D12).
   "ChallengeAcceptation",
-  "PresentationContact",
   "ChallengeRemiseLot",
   "ChallengeDecisionJournee",
 ];

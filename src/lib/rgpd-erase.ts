@@ -121,6 +121,13 @@ export async function eraseSubmissionsForEmail(email: string): Promise<EraseSubm
   if (demandes.length > 0) {
     await neutraliserAppelsDesDemandes({ id: { in: demandes } });
   }
+  // « Présenté par » : le lien est coupé AVANT l'anonymisation (même raison que le journal d'appel).
+  if (fiches.length > 0) {
+    await couperPresentations(
+      { submissionId: { in: fiches.map((f) => f.id) } },
+      { submissionId: null, presenteId: null },
+    );
+  }
   const result = await prisma.submission.updateMany({
     where: ouFiche,
     data: {
@@ -163,6 +170,25 @@ export async function eraseSubmissionsForEmail(email: string): Promise<EraseSubm
 }
 
 const CODES_MIGRATION_PAS_JOUEE = new Set(["P2021", "P2022"]);
+
+/**
+ * « Présenté par » : le lien entre deux personnes est COUPÉ quand l'une demande l'effacement. Son identifiant est
+ * vidé, la ligne reste (jamais de suppression). `coupeLe` déjà posé : la date d'origine est gardée.
+ */
+async function couperPresentations(
+  ou: Prisma.PresentationContactWhereInput,
+  vides: { presentateurId?: null; codeLien?: null; submissionId?: null; presenteId?: null },
+): Promise<void> {
+  try {
+    await prisma.presentationContact.updateMany({
+      where: { AND: [ou, { coupeLe: null }] },
+      data: { coupeLe: new Date(), coupeMotif: "effacement RGPD" },
+    });
+    await prisma.presentationContact.updateMany({ where: ou, data: vides });
+  } catch (e) {
+    if (!CODES_MIGRATION_PAS_JOUEE.has(String((e as { code?: unknown } | null)?.code))) throw e;
+  }
+}
 
 /** Identifiants des demandes d'une personne : par fiche, ou par empreinte d'affectation. Table pas migrée : aucune. */
 async function lireDemandesDesFiches(
@@ -2949,7 +2975,7 @@ export const EXCEPTIONS_EFFACEMENT_DOSSIER: ReadonlyArray<{
   {
     modele: "PresentationContact",
     motif:
-      "table sans écrivain : lien « présenté par » entre deux personnes ; le lot qui l'écrit coupera le lien à l'effacement de l'une d'elles.",
+      "lien « présenté par » : la ligne est gardée, sans coordonnée ; à l'effacement d'une des deux personnes son identifiant est vidé et le lien est coupé (couperPresentations).",
   },
   {
     modele: "ChallengeRemiseLot",
@@ -3805,6 +3831,10 @@ export async function eraseReseauApporteurForEmail(
     },
   });
   if (!a) return { apporteur: "aucun", presentationsAnonymisees: presentations.count };
+  // « Présenté par » : qu'il ait présenté ou été présenté, dossier conservé ou non, le lien est coupé. Le côté
+  // « présentateur » passe en second : il a besoin de `presentateur_id` pour retrouver ses lignes.
+  await couperPresentations({ presenteId: a.id }, { presenteId: null, submissionId: null });
+  await couperPresentations({ presentateurId: a.id }, { presentateurId: null, codeLien: null });
   // File d'attente du réseau : une déclaration effacée ne doit ni rester premier rang, ni
   // recevoir d'e-mail (l'adresse est remplacée par le marqueur, en clair), ni bloquer les tiers.
   // On l'éteint, on ne la supprime pas. Table absente (fenêtre app/worker) : rien à éteindre.
