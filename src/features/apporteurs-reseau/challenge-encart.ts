@@ -13,6 +13,7 @@ import {
   montantEnLettres,
   nombreEnLettres,
   periodeEnLettres,
+  type ProduitChallenge,
   phrasesDeLEncart as phrasesDOrigine,
 } from "./challenge-regles";
 
@@ -29,8 +30,22 @@ export function reglementDitNonCumul(reglement: string | undefined): boolean {
   return aPlat(reglement ?? "").includes(aPlat(CLAUSE_NON_CUMUL));
 }
 
+/** « à partir de 2 Journées IA : 150 € HT en tout » : un niveau par ligne, le montant est un total. */
+export function lignesDesNiveaux(
+  produit: ProduitChallenge,
+  niveaux: ReadonlyArray<{ seuil: number; montantHtCents: number }>,
+): string[] {
+  return niveaux.map(
+    (n) =>
+      `à partir de ${n.seuil} ${n.seuil === 1 ? LIBELLE_PRODUIT[produit] : LIBELLE_PRODUIT_PLURIEL[produit]} : ${montantEnLettres(n.montantHtCents)} HT en tout`,
+  );
+}
+
 export function phrasesDeLEncart(
-  c: Parameters<typeof phrasesDOrigine>[0] & { nonCumulAuReglement?: boolean },
+  c: Parameters<typeof phrasesDOrigine>[0] & {
+    nonCumulAuReglement?: boolean;
+    niveaux?: ReadonlyArray<{ seuil: number; montantHtCents: number }>;
+  },
 ): {
   principale: string;
   rassurance: string;
@@ -43,8 +58,16 @@ export function phrasesDeLEncart(
   const paiement = c.paiementJusquAu
     ? `, paiement reçu au plus tard le ${jourEnLettres(c.paiementJusquAu, true)}`
     : "";
+  const nonCumul = c.nonCumulAuReglement ? ` ${CLAUSE_NON_CUMUL}` : "";
+  const fin = `Elle est versée si toutes les conditions du règlement sont remplies. Lisez-le : lui seul fait foi.${nonCumul}`;
+  if (c.niveaux && c.niveaux.length > 1) {
+    return {
+      principale: `Une prime à ${nombreEnLettres(c.niveaux.length)} niveaux est proposée pour les ${LIBELLE_PRODUIT_PLURIEL[c.produit]} facturées ${periode} et payées en entier${paiement}, à des entreprises qui vous sont attribuées selon votre contrat : ${lignesDesNiveaux(c.produit, c.niveaux).join(" ; ")}. Les niveaux ne s'additionnent pas. ${fin}`,
+      rassurance: phrasesDOrigine(c).rassurance,
+    };
+  }
   return {
-    principale: `Une prime de ${montantEnLettres(c.primeHtCents)} HT est proposée pour ${produit}${paiement}, à des entreprises qui vous sont attribuées selon votre contrat. Elle est versée si toutes les conditions du règlement sont remplies. Lisez-le : lui seul fait foi.${c.nonCumulAuReglement ? ` ${CLAUSE_NON_CUMUL}` : ""}`,
+    principale: `Une prime de ${montantEnLettres(c.primeHtCents)} HT est proposée pour ${produit}${paiement}, à des entreprises qui vous sont attribuées selon votre contrat. ${fin}`,
     rassurance: phrasesDOrigine(c).rassurance,
   };
 }
