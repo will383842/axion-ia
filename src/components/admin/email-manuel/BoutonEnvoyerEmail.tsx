@@ -8,6 +8,8 @@
 import dynamic from "next/dynamic";
 import { useRef, useState } from "react";
 
+import type { EntiteDestinataire } from "@/server/email-manuel/destinataires";
+
 const ComposeurEmail = dynamic(() => import("./ComposeurEmail"), {
   ssr: false,
   loading: () => (
@@ -18,7 +20,7 @@ const ComposeurEmail = dynamic(() => import("./ComposeurEmail"), {
 });
 
 interface Props {
-  entiteType: "Client" | "ClientContact";
+  entiteType: EntiteDestinataire;
   entiteId: string;
   /** Nom de la personne, pour distinguer les boutons d'une liste de contacts. */
   nom?: string;

@@ -202,6 +202,9 @@ const piece = (emailManuelId: string, statut = "acceptee", antivirus: string | n
 const opposer = (adresse: string, extra: Record<string, unknown> = {}) =>
   db.emailOpposition.create({ data: { emailHash: hash(adresse), ...extra } });
 
+const mentionner = (contactId: string) =>
+  db.clientContact.update({ where: { id: contactId }, data: { origine: "mention" } });
+
 const attendre = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /**
@@ -255,8 +258,8 @@ describe("ouvrir", () => {
     expect(await db.emailManuel.count({ where: { entiteId: f.clientId } })).toBe(0);
   });
 
-  it("refuse les types de fiche que l'écran n'ouvre pas", async () => {
-    for (const entiteType of ["Trainee", "Trainer", "ApporteurReseau", "CalendlyEvent", "Autre"]) {
+  it("refuse un type de fiche inconnu", async () => {
+    for (const entiteType of ["Autre", "Submission"]) {
       const r = await ouvrirBrouillon({
         acteur: A,
         entiteType,
@@ -1212,9 +1215,6 @@ describe("texte trop long, brouillon vierge, fiches fusionnées", () => {
 });
 
 describe("contact « mention » : information due, rien ne part", () => {
-  const mentionner = (contactId: string) =>
-    db.clientContact.update({ where: { id: contactId }, data: { origine: "mention" } });
-
   it("ouverture : bloqué avec le motif ; les autres origines sont acceptées", async () => {
     const f = await fiche();
     await mentionner(f.contacts[0]!.id);
@@ -1326,5 +1326,185 @@ describe("départ : refus relus par le worker", () => {
       delegue.findUnique = origine;
     }
     expect((await ligne(p.id)).statut).toBe("en_file");
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Lot 8 — rendez-vous, apporteur, formateur, stagiaire : même circuit, mêmes refus.
+
+/** Lignes fictives créées par le lot 8, retirées à la fin (base jetable). */
+const fichesLot8: string[] = [];
+afterAll(async () => {
+  const nettoyeur = new PrismaClient();
+  const id = { in: fichesLot8 };
+  const messages = { entiteId: id };
+  await nettoyeur.emailManuelPieceJointe.deleteMany({ where: { emailManuel: messages } });
+  await nettoyeur.emailManuel.deleteMany({ where: messages });
+  await nettoyeur.calendlyEvent.deleteMany({ where: { id } });
+  const uuids = { in: fichesLot8.filter((v) => v.includes("-")) };
+  await nettoyeur.apporteurReseau.deleteMany({ where: { id: uuids } });
+  await nettoyeur.trainer.deleteMany({ where: { id: uuids } });
+  await nettoyeur.trainee.deleteMany({ where: { id: uuids } });
+  await nettoyeur.$disconnect();
+});
+const retenir = <T extends { id: string }>(ligne: T): string => {
+  fichesLot8.push(ligne.id);
+  return ligne.id;
+};
+
+const FICHES = {
+  CalendlyEvent: async (a: string) =>
+    retenir(
+      await db.calendlyEvent.create({
+        data: {
+          eventTypeName: "Échange fictif",
+          eventTypeSlug: "echange-fictif",
+          rawPayload: {},
+          inviteeEmail: a,
+          inviteeName: "Camille Fictive",
+        },
+      }),
+    ),
+  ApporteurReseau: async (a: string) =>
+    retenir(
+      await db.apporteurReseau.create({
+        data: {
+          prenom: encryptPii("Camille"),
+          nom: encryptPii("Fictive"),
+          email: encryptPii(a),
+          emailHash: hash(a),
+        },
+      }),
+    ),
+  Trainer: async (a: string) =>
+    retenir(
+      await db.trainer.create({
+        data: { prenom: "Camille", nom: "Fictive", email: a, statut: "sous_traitant" },
+      }),
+    ),
+  Trainee: async (a: string) =>
+    retenir(await db.trainee.create({ data: { prenom: "Camille", nom: "Fictive", email: a } })),
+} as const;
+
+describe.each(Object.keys(FICHES) as Array<keyof typeof FICHES>)("fiche %s", (entiteType) => {
+  async function creer() {
+    const a = adresseNeuve();
+    return { a, entiteId: await FICHES[entiteType](a) };
+  }
+  const ouvrirFiche = (entiteId: string, acteur: Acteur = A) =>
+    ouvrirBrouillon({ acteur, entiteType, entiteId, cleIdempotence: randomUUID() });
+
+  async function pretFiche() {
+    const f = await creer();
+    const r = await ouvrirFiche(f.entiteId);
+    if (!r.ok) throw new Error(r.message);
+    const b = { id: r.brouillon.id, adresseId: r.destinataires[0]!.adresseId };
+    const m = await modifier(b);
+    if (!m.ok) throw new Error(m.message);
+    const g = await geler(b.id);
+    if (!g.ok) throw new Error(g.message);
+    return { ...f, ...b, empreinte: g.empreinte };
+  }
+  async function departDe(p: { id: string; a: string }) {
+    const data = h.jobs.get(`email-manuel-${p.id}-1`)!.data as {
+      payload: Record<string, unknown>;
+    };
+    const ad = adaptateurEmailManuel(data.payload);
+    return async () => ad.avantEnvoi((await ad.lire(p.id))!, p.a);
+  }
+
+  it("écrit à l'adresse de la fiche, sans client ni contact, et part au worker", async () => {
+    const p = await pretFiche();
+    expect(await envoyer(p)).toEqual({ ok: true, dejaParti: false });
+    const l = await ligne(p.id);
+    expect(l).toMatchObject({
+      entiteType,
+      entiteId: p.entiteId,
+      clientId: null,
+      contactId: null,
+      destinataireHash: hash(p.a),
+      statut: "en_file",
+    });
+    expect(await (await departDe(p))()).toMatchObject({ arret: false });
+  });
+
+  it("sans le droit, ou interrupteur éteint : refus, rien d'écrit", async () => {
+    const f = await creer();
+    expect(await ouvrirFiche(f.entiteId, { ...A, role: "lecture" })).toMatchObject({
+      refus: "acte",
+    });
+    h.env.EMAIL_MANUEL_ACTIF = undefined;
+    expect(await ouvrirFiche(f.entiteId)).toMatchObject({ refus: "eteint" });
+    expect(await db.emailManuel.count({ where: { entiteId: f.entiteId } })).toBe(0);
+  });
+
+  it("opposition : refus à l'ouverture, et au départ si elle arrive après", async () => {
+    const f = await creer();
+    await opposer(f.a);
+    expect(await ouvrirFiche(f.entiteId)).toMatchObject({ message: BLOCAGES.oppose });
+    expect(await db.emailManuel.count({ where: { entiteId: f.entiteId } })).toBe(0);
+
+    const p = await pretFiche();
+    await envoyer(p);
+    const depart = await departDe(p);
+    await opposer(p.a);
+    expect(await depart()).toEqual({ arret: true });
+    expect((await ligne(p.id)).statut).toBe("retenu");
+  });
+
+  it("adresse d'un contact « mention » : refus à l'ouverture, à l'envoi et au départ", async () => {
+    const f = await creer();
+    const c = await fiche(f.a);
+    await mentionner(c.contacts[0]!.id);
+    expect(await ouvrirFiche(f.entiteId)).toMatchObject({ message: BLOCAGES.information });
+
+    const p = await pretFiche();
+    const d = await fiche(p.a);
+    await mentionner(d.contacts[0]!.id);
+    expect(await envoyer(p)).toMatchObject({ message: BLOCAGES.information });
+    expect(jobsDe(p.id)).toEqual([]);
+
+    const q = await pretFiche();
+    await envoyer(q);
+    const depart = await departDe(q);
+    const e = await fiche(q.a);
+    await mentionner(e.contacts[0]!.id);
+    expect(await depart()).toEqual({ arret: true });
+    expect((await ligne(q.id)).statut).toBe("retenu");
+  });
+});
+
+describe("fiche d'essai hors liste blanche (lot 8)", () => {
+  it("formateur du banc d'essai : refusé à l'ouverture et au départ", async () => {
+    const a = adresseNeuve();
+    const entiteId = await FICHES.Trainer(a);
+    const ouvrirT = () =>
+      ouvrirBrouillon({
+        acteur: A,
+        entiteType: "Trainer",
+        entiteId,
+        cleIdempotence: randomUUID(),
+      });
+    await db.setting.deleteMany({ where: { key: "qualiopi.essai.adresses_test" } });
+    await db.trainer.update({ where: { id: entiteId }, data: { estTestInterne: true } });
+    expect(await ouvrirT()).toMatchObject({ message: BLOCAGES.essai });
+    await db.setting.upsert({
+      where: { key: "qualiopi.essai.adresses_test" },
+      create: { key: "qualiopi.essai.adresses_test", value: { adresses: [a] } },
+      update: { value: { adresses: [a] } },
+    });
+    expect((await ouvrirT()).ok).toBe(true);
+  });
+
+  it("stagiaire effacé : refusé", async () => {
+    const entiteId = await FICHES.Trainee(adresseNeuve());
+    await db.trainee.update({ where: { id: entiteId }, data: { deletedAt: new Date() } });
+    const r = await ouvrirBrouillon({
+      acteur: A,
+      entiteType: "Trainee",
+      entiteId,
+      cleIdempotence: randomUUID(),
+    });
+    expect(r).toMatchObject({ ok: false, refus: "inconnu" });
   });
 });

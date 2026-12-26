@@ -18,6 +18,7 @@ import { lireRebondDur, verdictAvantEnvoi } from "@/server/email/verdict-envoi";
 import { destinatairesAutorises, lireAdressesDEssai } from "@/server/qualiopi/essai/liste-blanche";
 
 import type { ChoixDestinataire } from "./destinataires";
+import { ficheDEssai } from "@/server/qualiopi/essai/fiche-d-essai";
 
 export const BLOCAGES = {
   effacee: "Cette adresse a été effacée : on ne peut plus lui écrire.",
@@ -36,6 +37,9 @@ export interface EntreeEligibilite {
     "adresse" | "empreinte" | "empreintesDeLaPersonne" | "origineInformation"
   >;
   readonly clientId: string | null;
+  /** La fiche d'où l'on écrit : son drapeau d'essai est relu. */
+  readonly entiteType: string;
+  readonly entiteId: string;
 }
 
 async function blocage(e: EntreeEligibilite): Promise<string | null> {
@@ -93,14 +97,8 @@ async function blocage(e: EntreeEligibilite): Promise<string | null> {
   }
 
   // Fiche d'essai : seule la liste blanche reçoit.
-  if (e.clientId !== null) {
-    const essai = await prisma.clientTestInterne.findUnique({
-      where: { clientId: e.clientId },
-      select: { clientId: true },
-    });
-    if (essai !== null && !destinatairesAutorises([adresse], await lireAdressesDEssai())) {
-      return BLOCAGES.essai;
-    }
+  if ((await ficheDEssai(e)) && !destinatairesAutorises([adresse], await lireAdressesDEssai())) {
+    return BLOCAGES.essai;
   }
   // En dernier : une opposition ou un effacement l'emportent.
   if (e.choix.origineInformation !== null) return BLOCAGES.information;

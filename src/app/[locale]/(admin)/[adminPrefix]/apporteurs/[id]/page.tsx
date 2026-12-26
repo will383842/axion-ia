@@ -128,6 +128,7 @@ import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupte
 import { EnTeteFicheApporteur } from "@/components/admin/apporteurs/v10/fiche/EnTeteFicheApporteur";
 import { OngletActiviteV10 } from "@/components/admin/apporteurs/v10/fiche/OngletActiviteV10";
 import { consoleV10Active } from "@/features/apporteurs-reseau/design-v10/interrupteur-console-v10";
+import { SectionEmailsManuels } from "@/components/admin/email-manuel/SectionEmailsManuels";
 import { gardePage } from "@/server/auth/garde-page";
 import { PourquoiMontantDeLaCommission } from "@/components/admin/apporteurs/v10/fiche/PourquoiMontantDeLaCommission";
 import {
@@ -565,6 +566,12 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
           statut passe à « signe », l'onglet par défaut change et l'onglet dossier est démonté. La clé
           évite qu'un message d'une fiche reste affiché sur celle d'un autre apporteur. */}
       <BlocDecision key={d.id}>{contenu}</BlocDecision>
+
+      {await SectionEmailsManuels({
+        role: acces.role,
+        entiteType: "ApporteurReseau",
+        entiteId: d.id,
+      })}
     </div>
   );
 }

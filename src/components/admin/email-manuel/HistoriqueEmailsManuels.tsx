@@ -1,18 +1,22 @@
-// Historique des e-mails écrits à la main depuis la console, sur la fiche client. Composant serveur :
+// Historique des e-mails écrits à la main depuis la console, sur une fiche. Composant serveur :
 // aucune adresse n'est affichée ni envoyée au navigateur (nom du destinataire, objet, statut et date
 // seulement). Personne qui a demandé l'effacement, ou adresse effacée : nom, objet et motif masqués,
 // pas de « Réessayer ». Vérification impossible : tout est masqué. L'empreinte et l'adresse chiffrée
 // ne sont lues ici, côté serveur, que pour ce contrôle.
 //
-// Lecture par fiche OU par contact de la fiche : une fusion de fiches déplace les contacts, pas les
-// e-mails déjà écrits.
+// Fiche client : lecture par fiche OU par contact de la fiche (une fusion déplace les contacts, pas
+// les e-mails déjà écrits). Autres fiches : par (type, identifiant), jamais par une autre clé.
 
 import { LIBELLE_STATUT_EMAIL, type EtatBrouillon } from "@/lib/email-manuel/composeur";
 import { CONSIGNE_VERIFIER_ZEPTOMAIL, estIssueInconnue } from "@/lib/email/reponse-manuelle-etat";
 import { decryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
-import { elargirAuxContacts } from "@/server/email-manuel/destinataires";
+import {
+  elargirAuxContacts,
+  resoudreDestinataires,
+  type EntiteDestinataire,
+} from "@/server/email-manuel/destinataires";
 
 import { ReessayerEmail } from "./ReessayerEmail";
 
@@ -26,9 +30,19 @@ const dateParis = new Intl.DateTimeFormat("fr-FR", {
 const sansAdresse = (texte: string): string =>
   texte.replace(/[^\s<>()"';,]+@[^\s<>()"';,]+/g, "(adresse masquée)");
 
-async function lire(clientId: string) {
+/** La fiche client (par ses contacts aussi), ou une autre fiche (par son type et son identifiant). */
+type Fiche =
+  | { readonly clientId: string }
+  | { readonly entiteType: EntiteDestinataire; readonly entiteId: string };
+
+async function lire(fiche: Fiche) {
   return prisma.emailManuel.findMany({
-    where: { OR: [{ clientId }, { contact: { clientId } }], statut: { not: "brouillon" } },
+    where: {
+      ...("clientId" in fiche
+        ? { OR: [{ clientId: fiche.clientId }, { contact: { clientId: fiche.clientId } }] }
+        : { entiteType: fiche.entiteType, entiteId: fiche.entiteId }),
+      statut: { not: "brouillon" },
+    },
     // La date qui compte est celle de la mise en file : un vieux brouillon repris remonte.
     orderBy: [{ misEnFileLe: { sort: "desc", nulls: "last" } }, { creeLe: "desc" }],
     take: 50,
@@ -61,11 +75,24 @@ function adresseEffacee(l: Ligne): boolean {
   }
 }
 
+/**
+ * Hors fiche client : les autres adresses de la personne, lues sur sa fiche. `null` = fiche effacée
+ * ou vérification incomplète : tout masquer.
+ */
+async function empreintesDeLaFiche(fiche: Fiche): Promise<ReadonlyArray<string> | null> {
+  if ("clientId" in fiche) return [];
+  const r = await resoudreDestinataires(fiche);
+  if (r.ok) return r.choix.flatMap((c) => c.empreintesDeLaPersonne);
+  return r.motif === "aucune_adresse" ? [] : null;
+}
+
 /** Les lignes à masquer. Ne lève jamais : lecture impossible ou incomplète = toutes. */
-async function aMasquer(lignes: ReadonlyArray<Ligne>): Promise<ReadonlySet<string>> {
+async function aMasquer(fiche: Fiche, lignes: ReadonlyArray<Ligne>): Promise<ReadonlySet<string>> {
   const toutes = new Set(lignes.map((l) => l.id));
   if (lignes.length === 0) return toutes;
   try {
+    const deLaFiche = await empreintesDeLaFiche(fiche);
+    if (deLaFiche === null) return toutes;
     const contactIds = [...new Set(lignes.flatMap((l) => (l.contactId ? [l.contactId] : [])))];
     const [adresses, ecrits] = await Promise.all([
       prisma.clientContactAdresse.findMany({
@@ -83,6 +110,7 @@ async function aMasquer(lignes: ReadonlyArray<Ligne>): Promise<ReadonlySet<strin
     const connues = lignes.map((l) => [
       ...new Set([
         l.destinataireHash,
+        ...deLaFiche,
         ...adresses.filter((a) => a.contactId === l.contactId).map((a) => a.emailHash),
         ...ecrits
           .filter((e) => l.contactId !== null && e.contactId === l.contactId)
@@ -119,15 +147,14 @@ async function aMasquer(lignes: ReadonlyArray<Ligne>): Promise<ReadonlySet<strin
 }
 
 export async function HistoriqueEmailsManuels({
-  clientId,
   acteurId,
-}: {
-  clientId: string;
+  ...fiche
+}: Fiche & {
   /** Seul l'auteur peut relancer son e-mail (le serveur le vérifie aussi). */
-  acteurId: string | null;
+  readonly acteurId: string | null;
 }) {
-  const lignes = await lire(clientId);
-  const masquees = lignes.length > 0 ? await aMasquer(lignes) : new Set<string>();
+  const lignes = await lire(fiche);
+  const masquees = lignes.length > 0 ? await aMasquer(fiche, lignes) : new Set<string>();
   return (
     <section aria-labelledby="historique-emails-manuels" className="admin-carte">
       <h2 id="historique-emails-manuels" className="admin-carte-titre">

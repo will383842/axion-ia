@@ -16,7 +16,7 @@ vi.mock("@/lib/pii-crypto", () => ({
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     calendlyEvent: { findUnique: async () => d.rdv },
-    clientContact: { findMany: async () => [] },
+    clientContact: { findMany: async () => [], findFirst: async () => null },
     clientFusion: {
       findFirst: async ({ where }: { where: { absorbeId: string } }) =>
         d.fusions.find((f) => f.absorbeId === where.absorbeId && f.defaiteLe === null) ?? null,

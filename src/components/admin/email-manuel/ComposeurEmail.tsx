@@ -26,11 +26,12 @@ import type {
   PieceMontree,
   VueBrouillon,
 } from "@/features/email-manuel/types";
+import type { EntiteDestinataire } from "@/server/email-manuel/destinataires";
 import { TYPE_ENVOI_PIECE_JOINTE } from "@/lib/contact/pieces-jointes";
 import { OBJET_MAX } from "@/lib/email-manuel/composeur";
 
 interface Props {
-  entiteType: "Client" | "ClientContact";
+  entiteType: EntiteDestinataire;
   entiteId: string;
   onFermer: () => void;
 }
@@ -42,8 +43,8 @@ const etiquette =
 const rouge = "text-[color:var(--color-admin-error)]";
 
 const PANNE = "La demande n'a pas abouti. Vérifiez la connexion, puis réessayez.";
-const PANNE_ENVOI =
-  "On ne sait pas si l'envoi a été lancé : regardez l'historique (onglet E-mails) avant de recommencer.";
+const panneEnvoi = (historique: string) =>
+  `On ne sait pas si l'envoi a été lancé : regardez l'historique (${historique}) avant de recommencer.`;
 
 /**
  * Ce que l'écran exige d'un destinataire : l'identifiant de l'adresse et le blocage. Pour une
@@ -70,6 +71,9 @@ function cleAleatoire(): string {
 
 export default function ComposeurEmail({ entiteType, entiteId, onFermer }: Props) {
   const routeur = useRouter();
+  // La fiche client range l'historique dans un onglet ; les autres l'affichent sous le bouton.
+  const ficheClient = entiteType === "Client" || entiteType === "ClientContact";
+  const ou = ficheClient ? "dans l'onglet E-mails de la fiche" : "dans l'historique de la fiche";
   const dialogue = useRef<HTMLDialogElement | null>(null);
   const continuer = useRef<HTMLButtonElement | null>(null);
   const terminer = useRef<HTMLButtonElement | null>(null);
@@ -283,7 +287,7 @@ export default function ComposeurEmail({ entiteType, entiteId, onFermer }: Props
         // Réponse perdue : l'envoi a pu avoir lieu, ou non. Jamais de second essai depuis cette
         // fenêtre, et le texte reste protégé à la fermeture.
         setApercu(null);
-        setErreur(PANNE_ENVOI);
+        setErreur(panneEnvoi(ficheClient ? "onglet E-mails" : "sur cette fiche"));
         setFige("perdu");
         // Hors ligne, Next remplace un rafraîchissement raté par un rechargement de la page : le
         // texte à copier serait perdu.
@@ -424,8 +428,7 @@ export default function ComposeurEmail({ entiteType, entiteId, onFermer }: Props
         {parti ? (
           <div role="status" className="flex flex-col gap-3">
             <p>
-              C&apos;est parti : l&apos;e-mail est en cours d&apos;envoi. Vous le retrouvez dans
-              l&apos;onglet E-mails de la fiche.
+              C&apos;est parti : l&apos;e-mail est en cours d&apos;envoi. Vous le retrouvez {ou}.
             </p>
             <div>
               <button
@@ -591,10 +594,10 @@ export default function ComposeurEmail({ entiteType, entiteId, onFermer }: Props
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <p>
                   {fige === "autre"
-                    ? "Retrouvez le message parti dans l'onglet E-mails de la fiche."
+                    ? `Retrouvez le message parti ${ou}.`
                     : fige === "perdu"
                       ? "S'il n'y est pas dans quelques minutes, il n'est pas parti : copiez votre texte avant de fermer."
-                      : "Retrouvez-le dans l'onglet E-mails de la fiche."}
+                      : `Retrouvez-le ${ou}.`}
                 </p>
                 <button type="button" className="admin-button" onClick={demanderFermeture}>
                   Terminer
