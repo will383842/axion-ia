@@ -8,7 +8,7 @@
  * Contrat et règles : `@/server/crm-sync/retour-reseau`.
  *
  * Réponses : 200 `{ ok, outcome }` (applied, duplicate, ignored, no_match) · 401 signature ·
- * 429 débit · 422 contrat · 503 drapeau fermé ou table absente (le CRM réessaie) ·
+ * 429 débit · 413 corps trop lourd · 422 contrat · 503 drapeau fermé ou table absente (le CRM réessaie) ·
  * 500 secret absent ou panne.
  *
  * 🔴 ANTI-BOUCLE : aucune fonction `sync*ToCrm` n'est appelée ici.
@@ -19,6 +19,7 @@ import { NextResponse } from "next/server";
 import { ipDepuisEntetes } from "@/lib/client-ip";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { estTableAbsente } from "@/lib/commercial-application/reponse-entrante";
+import { lireCorpsCrm } from "@/server/crm-sync/corps-plafonne";
 import { isCrmInboundReseauEnabled } from "@/server/crm-sync/config";
 import { verifyInboundRequest } from "@/server/crm-sync/inbound";
 import { appliquerRetourReseau, lireChangementReseau } from "@/server/crm-sync/retour-reseau";
@@ -39,7 +40,10 @@ export async function POST(req: Request): Promise<NextResponse> {
     );
   }
 
-  const rawBody = await req.text();
+  const rawBody = await lireCorpsCrm(req);
+  if (rawBody === null) {
+    return NextResponse.json({ error: "payload_too_large" }, { status: 413 });
+  }
 
   const failure = verifyInboundRequest({
     rawBody,

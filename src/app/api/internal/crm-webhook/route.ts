@@ -15,6 +15,7 @@
  * - 401 : signature absente, hors fenêtre, ou invalide.
  * - 422 : corps qui ne respecte pas le contrat.
  * - 429 : débit au-delà du plafond (`Retry-After`).
+ * - 413 : corps au-delà du plafond de poids.
  * - 500 : secret serveur absent (défaut de configuration, pas d'appelant).
  * - 503 : portée `reseau` seulement, drapeau fermé ou table absente (le CRM réessaie).
  *
@@ -33,6 +34,7 @@ import { checkRateLimit } from "@/lib/rate-limit";
 // tire `enqueue.ts`, donc les files BullMQ, dans le bundle d'une route dont
 // c'est exactement le contraire du rôle. L'anti-boucle est d'abord une question
 // de dépendances — ce qui n'est pas importé ne peut pas être appelé par mégarde.
+import { lireCorpsCrm } from "@/server/crm-sync/corps-plafonne";
 import {
   parseInboundPayload,
   processInboundEvent,
@@ -65,7 +67,10 @@ export async function POST(req: Request): Promise<NextResponse> {
   // Le corps est lu en TEXTE, une seule fois : c'est cette chaîne exacte qui
   // est signée. Re-sérialiser l'objet parsé changerait l'ordre des clés et
   // invaliderait toute signature légitime.
-  const rawBody = await req.text();
+  const rawBody = await lireCorpsCrm(req);
+  if (rawBody === null) {
+    return NextResponse.json({ error: "payload_too_large" }, { status: 413 });
+  }
 
   const failure = verifyInboundRequest({
     rawBody,

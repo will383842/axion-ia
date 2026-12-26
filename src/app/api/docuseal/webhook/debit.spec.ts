@@ -76,6 +76,7 @@ const requete = (ip: string) =>
   }) as never;
 
 beforeEach(() => {
+  capture.mockClear();
   h.ensembles.clear();
   h.etat.panne = false;
   signature.valide = true;
@@ -96,11 +97,13 @@ describe("débit du webhook DocuSeal", () => {
     expect((await POST(requete("203.0.113.2"))).status).toBe(200);
   });
 
-  it("la fenêtre passée (61 s), l'appel est de nouveau accepté", async () => {
+  it("refusé encore à 59 s, accepté à 61 s", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     for (let i = 0; i < 600; i++) await POST(requete("203.0.113.1"));
     expect((await POST(requete("203.0.113.1"))).status).toBe(429);
-    vi.advanceTimersByTime(61_000);
+    vi.advanceTimersByTime(59_000);
+    expect((await POST(requete("203.0.113.1"))).status).toBe(429);
+    vi.advanceTimersByTime(2_000);
     expect((await POST(requete("203.0.113.1"))).status).toBe(200);
   });
 
