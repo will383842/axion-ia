@@ -51,7 +51,17 @@ export function ContratLisible({
   for (const brut of texte.split(/\n{2,}/)) {
     const b = brut.trim();
     if (!b || b === "---") continue;
-    if (b.startsWith("## ")) {
+    if (alineasSepares && b.startsWith("# ")) {
+      // Titre de l'avenant : même rendu que « ## », jamais un dièse affiché (le PDF fait de même).
+      blocs.push(
+        <h3
+          key={n++}
+          className="mt-6 mb-3 text-center font-serif text-[20px] font-medium first:mt-0"
+        >
+          {b.slice(2).trim()}
+        </h3>,
+      );
+    } else if (b.startsWith("## ")) {
       blocs.push(
         <h3
           key={n++}

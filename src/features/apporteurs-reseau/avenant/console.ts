@@ -57,6 +57,7 @@ import {
   TEXTE_CONTRAT_2_13_SHA256,
 } from "./texte-avenant-2-13";
 import { avenantPourVersion, versionEnVigueur, type AvenantAProposer } from "./cible";
+import { cleFicheDeLaPreuve } from "./fiche-acceptee";
 import type { PieceAvenant } from "./noms-pieces";
 import { cleContratDeLaLigne, clePreuveAvenant, piecesDeLAvenantEnregistre } from "./pieces";
 
@@ -389,6 +390,10 @@ export async function lirePdfAvenant(
   if (!ligne) return null;
   if (quel === "avenant") return ligne.pdfCle ? getObjectBufferR2(ligne.pdfCle) : null;
   if (quel === "contrat") return getObjectBufferR2(cleContratDeLaLigne(apporteurId, ligne));
+  if (quel === "fiche") {
+    const cle = cleFicheDeLaPreuve(ligne.preuve);
+    return cle ? getObjectBufferR2(cle) : null;
+  }
   const sha = (ligne.preuve as { texteRempliSha256?: unknown } | null)?.texteRempliSha256;
   if (typeof sha !== "string") return null;
   return getObjectBufferR2(clePreuveAvenant(apporteurId, ligne.id, sha));

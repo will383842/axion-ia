@@ -72,6 +72,7 @@ import {
   remplirTexteAvenant2_13,
 } from "./texte-avenant-2-13";
 import { numeroDeVersionCible } from "./noms-pieces";
+import { ficheEnService } from "./fiche-acceptee";
 
 export type DecisionAvenant = "accepte" | "decline";
 
@@ -454,6 +455,17 @@ export async function deciderAvenant(e: {
       return { ok: false, raison: "panne", message: LIBELLE_REFUS_AVENANT.texte_modifie };
     }
 
+    // Avenant n° 4 : la fiche jointe fait partie de ce qui est accepté (« annexes comprises »). Absente : rien.
+    const fiche =
+      avenant.versionCible === CONTRAT_VERSION_2_13 ? await ficheEnService() : undefined;
+    if (fiche === null) {
+      signalerErreurReseau(
+        "avenant : fiche des commissions absente à l'acceptation",
+        new Error("aucune version en service de la fiche des commissions"),
+      );
+      return { ok: false, raison: "panne", message: LIBELLE_REFUS_AVENANT.fiche_absente };
+    }
+
     // Le texte ACCEPTÉ est le texte rempli (date du clic comprise) : on le fige dans la
     // preuve JSON, à côté de l'empreinte du modèle déjà stockée en base.
     let rempli: { texte: string; sha256: string };
@@ -497,6 +509,7 @@ export async function deciderAvenant(e: {
       ...(contratRempli
         ? { contratRempli: contratRempli.texte, contratRempliSha256: contratRempli.sha256 }
         : {}),
+      ...(fiche ? { ficheCommissions: fiche } : {}),
       versionDepart: avenant.versionDepart,
       versionCible: avenant.versionCible,
     };

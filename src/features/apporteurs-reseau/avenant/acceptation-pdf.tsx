@@ -209,6 +209,14 @@ function Certificat({
           <Text style={[s.p, s.gras]}>{preuve.contratRempliSha256}</Text>
         </>
       ) : null}
+      {preuve.ficheCommissions ? (
+        <>
+          <Text style={s.p}>
+            Empreinte SHA-256 de la fiche des commissions jointe (annexe 1 bis) :
+          </Text>
+          <Text style={[s.p, s.gras]}>{preuve.ficheCommissions.sha256}</Text>
+        </>
+      ) : null}
       <View style={s.certif}>
         <Text style={s.gras}>Acceptation de l&apos;Apporteur</Text>
         <Text style={s.p}>

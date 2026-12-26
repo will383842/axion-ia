@@ -47,6 +47,7 @@ describe("avenant n° 4 : certificat réel", () => {
         texteRempli: TEXTE_AVENANT_2_13,
         texteRempliSha256: empreinte(TEXTE_AVENANT_2_13),
         texteContratSha256: TEXTE_CONTRAT_2_13_SHA256,
+        ficheCommissions: { cle: "k", sha256: "empreinte-fiche-essai" },
         versionDepart: "2.9",
         versionCible: "2.13",
       },
@@ -56,6 +57,7 @@ describe("avenant n° 4 : certificat réel", () => {
     if (t === null) return;
     expect(t).toContain("Cases de l'article 7 :");
     expect(t).not.toContain("Cases de l'article 5 :");
+    expect(t).toContain("fiche des commissions jointe (annexe 1 bis) : empreinte-fiche-essai");
   });
 });
 

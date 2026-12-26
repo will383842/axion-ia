@@ -116,6 +116,8 @@ export interface PreuveAvenant {
   contratRempli?: string;
   /** SHA-256 de `contratRempli`. */
   contratRempliSha256?: string;
+  /** Avenant n° 4 seulement : la fiche des commissions jointe (annexe 1 bis), figée au clic. */
+  ficheCommissions?: { cle: string; sha256: string };
   /** Version que l'apporteur quitte (celle qu'il a signée). */
   versionDepart: string;
   /** Version qu'il accepte. */
@@ -128,6 +130,7 @@ export type RefusAvenant =
   | "cases"
   | "cases_2_11"
   | "texte_modifie"
+  | "fiche_absente"
   | "statut_final"
   | "dossier_incomplet"
   | "entreprise_inactive";
@@ -139,6 +142,8 @@ export const LIBELLE_REFUS_AVENANT: Readonly<Record<RefusAvenant, string>> = {
   cases_2_11: "Cochez les trois cases obligatoires avant d'accepter.",
   texte_modifie:
     "Le texte de l'avenant ou du contrat a été mis à jour depuis l'affichage de cette page. Rechargez la page, relisez-le, puis acceptez.",
+  fiche_absente:
+    "Cette mise à jour ne peut pas être acceptée pour le moment : un document joint n'est pas disponible. Nous sommes prévenus. Réessayez plus tard.",
   statut_final: "Vous avez déjà répondu à cette mise à jour de contrat.",
   dossier_incomplet: "Votre dossier est incomplet, écrivez-nous.",
   entreprise_inactive:

@@ -194,7 +194,7 @@ describe.skipIf(!jetable)("avenant n° 4 sur Postgres réel", () => {
       "Avenant-4-contrat-apporteur-Axion-IA.pdf",
       "Contrat-apporteur-Axion-IA-version-2.13.pdf",
       "Preuve-acceptation-avenant-4-Axion-IA.pdf",
-      "Fiche-des-commissions-Axion-IA.com.pdf",
+      "Fiche-des-commissions-avenant-4-Axion-IA.com.pdf",
     ]);
     expect(envoi.attachments?.[3]?.r2Key).toBe(cle(ancienne));
   });

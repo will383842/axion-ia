@@ -11,6 +11,7 @@ const d = vi.hoisted(() => ({
   pdf: null as Buffer | null,
   horsConsole: null as unknown,
   idLue: "",
+  quelLu: "",
   version: null as string | null,
   peutEngager: vi.fn(),
 }));
@@ -36,8 +37,9 @@ vi.mock("@/server/auth/habilitations", async (importOriginal) => {
 });
 vi.mock("@/features/apporteurs-reseau/avenant/console", () => ({
   versionCibleDeLaPiece: async () => d.version,
-  lirePdfAvenant: async (id: string) => {
+  lirePdfAvenant: async (id: string, quel: string) => {
     d.idLue = id;
+    d.quelLu = quel;
     return d.pdf;
   },
 }));
@@ -116,5 +118,11 @@ describe("nom du fichier servi", () => {
     expect(await nom("contrat")).toContain("contrat-apporteur-2-13.pdf");
     d.version = "2.8";
     expect(await nom("contrat")).toContain("contrat-apporteur-2-8.pdf");
+  });
+
+  it("avenant n° 4 : la fiche jointe se demande par son nom", async () => {
+    d.version = "2.13";
+    expect(await nom("fiche")).toContain("fiche-des-commissions-avenant-4.pdf");
+    expect(d.quelLu).toBe("fiche");
   });
 });

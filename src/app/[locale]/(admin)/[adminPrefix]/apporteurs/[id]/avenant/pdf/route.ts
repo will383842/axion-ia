@@ -21,6 +21,7 @@ const NOMS_FICHIER: Record<PieceAvenant, string> = {
   avenant: "avenant-apporteur-2-8.pdf",
   contrat: "contrat-apporteur-2-8.pdf",
   preuve: "preuve-acceptation-avenant.pdf",
+  fiche: "fiche-des-commissions-jointe.pdf",
 };
 
 /** Avenant n° 4 : des noms qui disent la bonne version. Les autres avenants gardent les noms d'avant. */
@@ -28,6 +29,7 @@ const NOMS_FICHIER_2_13: Record<PieceAvenant, string> = {
   avenant: "avenant-4-apporteur-2-13.pdf",
   contrat: "contrat-apporteur-2-13.pdf",
   preuve: "preuve-acceptation-avenant-4.pdf",
+  fiche: "fiche-des-commissions-avenant-4.pdf",
 };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -52,7 +54,8 @@ export async function GET(
   const { id } = await params;
   if (!UUID.test(id)) return refus(404, "Avenant introuvable.");
   const demande = new URL(req.url).searchParams.get("quel");
-  const quel: PieceAvenant = demande === "contrat" || demande === "preuve" ? demande : "avenant";
+  const quel: PieceAvenant =
+    demande === "contrat" || demande === "preuve" || demande === "fiche" ? demande : "avenant";
   // `?ligne=<uuid>` (contrat 2.11 allumé, « Mes documents » liste chaque avenant) : une ligne précise de CET
   // apporteur ; `lirePdfAvenant` l'ignore interrupteur éteint. Toute autre valeur : ignorée.
   const ligne = new URL(req.url).searchParams.get("ligne");

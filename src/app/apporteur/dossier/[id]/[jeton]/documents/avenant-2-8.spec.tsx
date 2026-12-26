@@ -251,6 +251,16 @@ describe("la vue pure de l'avenant", () => {
     expect(t).not.toContain("Chrome sur Android");
   });
 
+  it("proposé : seul l'encart du n° 4 cesse de dire « aucune conséquence »", async () => {
+    const { avenantAffiche } = await import("@/features/apporteurs-reseau/documents-remis");
+    const encart = (versionCible: string) =>
+      avenantAffiche(vue({ statut: "propose", versionCible }), { espace: ESPACE, lienPdf: null })
+        ?.description;
+    expect(encart("2.13")).toBe(AVENANT_ATTENTE.descriptionQuatre);
+    expect(encart("2.13")).not.toContain("aucune conséquence");
+    for (const v of ["2.8", "2.11", "2.12"]) expect(encart(v)).toBe(AVENANT_ATTENTE.description);
+  });
+
   it("les statuts inactifs ne produisent rien", async () => {
     const { avenant28Affiche } = await import("@/features/apporteurs-reseau/documents-remis");
     for (const statut of ["decline", "retire", "inconnu"]) {

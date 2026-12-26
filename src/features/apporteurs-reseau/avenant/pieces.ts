@@ -31,6 +31,7 @@ import { sha256Texte } from "./console-texte";
 import {
   NOM_AVENANT_JOINT,
   NOM_CONTRAT_2_8_JOINT,
+  NOM_FICHE_4_JOINTE,
   NOM_PREUVE_JOINTE,
   cleContratAvenant,
   cleContratDeLaLigne,
@@ -38,7 +39,7 @@ import {
   nomsDesPieces,
   numeroDeVersionCible,
 } from "./noms-pieces";
-import { NOM_FICHE_JOINTE, cleFicheAcceptee } from "./fiche-acceptee";
+import { cleFicheDeLaPreuve } from "./fiche-acceptee";
 import type { PreuveAvenant } from "./acceptation-regles";
 
 const PDF = "application/pdf";
@@ -268,7 +269,7 @@ export async function piecesDeLAvenantEnregistre(
     // Avenant n° 4 : la fiche illustrée des commissions « est jointe » (4 bis.5), dans la version acceptée.
     let fiche: { cle: string; taille: number } | null = null;
     if (numeroDeVersionCible(ligne.versionCible) === 4) {
-      const cle = await cleFicheAcceptee(new Date(preuve.accepteAt));
+      const cle = cleFicheDeLaPreuve(preuve);
       const tailleFiche = cle === null ? null : await taille(cle);
       if (cle === null || tailleFiche === null) return refus("fiche des commissions introuvable");
       fiche = { cle, taille: tailleFiche };
@@ -287,7 +288,7 @@ export async function piecesDeLAvenantEnregistre(
         { filename: noms.avenant, r2Key: ligne.pdfCle, contentType: PDF },
         { filename: noms.contrat, r2Key: cleContrat, contentType: PDF },
         { filename: noms.preuve, r2Key: clePreuve, contentType: PDF },
-        ...(fiche ? [{ filename: NOM_FICHE_JOINTE, r2Key: fiche.cle, contentType: PDF }] : []),
+        ...(fiche ? [{ filename: NOM_FICHE_4_JOINTE, r2Key: fiche.cle, contentType: PDF }] : []),
       ],
     };
   } catch (err) {

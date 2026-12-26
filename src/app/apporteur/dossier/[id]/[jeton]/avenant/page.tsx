@@ -56,6 +56,7 @@ import {
 import { contrat2_11Actif } from "@/features/apporteurs-reseau/interrupteur-contrat-2-11";
 import { contrat2_12Actif } from "@/features/apporteurs-reseau/interrupteur-contrat-2-12";
 import { contrat2_13Actif } from "@/features/apporteurs-reseau/interrupteur-contrat-2-13";
+import { ficheEnService } from "@/features/apporteurs-reseau/avenant/fiche-acceptee";
 import { AcceptationAvenant } from "./AcceptationAvenant";
 
 export const dynamic = "force-dynamic";
@@ -74,6 +75,11 @@ const AVENANT = {
   titre: "Une mise à jour de votre contrat vous est proposée",
   ligne: (v: string) =>
     `Vous avez signé la version actuelle ; nous vous proposons la version ${v}. Vous pouvez l'accepter, ou garder votre version actuelle : cela n'a aucune conséquence.`,
+  /** Avenant n° 4 : refuser a UNE conséquence, celle de son article 8.3. */
+  ligneQuatre:
+    "Vous avez signé la version actuelle ; nous vous proposons la version 2.13. Vous pouvez l'accepter, ou garder votre version actuelle : ce n'est pas une faute. La seule conséquence : les challenges publiés après votre refus ne s'appliquent pas à vous (article 8.3 de l'avenant).",
+  ficheTitre: "La fiche des commissions jointe",
+  ficheLien: "Ouvrir la fiche des commissions (PDF)",
   ceQuiChange: "Ce qui change",
   resumeNote: "En cas de différence avec ce résumé, le texte complet ci-dessous s'applique.",
   versionActuelle: "Votre version actuelle",
@@ -109,7 +115,11 @@ export default async function AvenantPage({ params }: PageProps) {
         <EcranEtat
           pastilleTexte="Version conservée"
           titre="Vous gardez votre version actuelle"
-          ligne="C'est noté : votre contrat continue de s'appliquer sans changement, et cela n'a aucune conséquence pour vous. Si vous changez d'avis, répondez simplement à notre e-mail : nous vous proposerons à nouveau la mise à jour."
+          ligne={
+            avenant.versionCible === CONTRAT_VERSION_2_13
+              ? "C'est noté : votre contrat continue de s'appliquer sans changement. La seule conséquence : les challenges publiés après votre refus ne s'appliquent pas à vous. Si vous changez d'avis, répondez simplement à notre e-mail : nous vous proposerons à nouveau la mise à jour."
+              : "C'est noté : votre contrat continue de s'appliquer sans changement, et cela n'a aucune conséquence pour vous. Si vous changez d'avis, répondez simplement à notre e-mail : nous vous proposerons à nouveau la mise à jour."
+          }
         />
       </Coquille>
     );
@@ -164,7 +174,7 @@ export default async function AvenantPage({ params }: PageProps) {
         ? { actif: contrat2_13Actif, markdown: CONTRAT_V2_13_MARKDOWN }
         : null;
   const texteContrat = gabarit
-    ? gabarit.actif()
+    ? gabarit.actif() && (!quatre || (await ficheEnService()) !== null)
       ? rempliEnAttente(gabarit.markdown)
       : null
     : VERSIONS_TEXTE_COMPLET_AFFICHABLE.includes(avenant.versionCible)
@@ -217,7 +227,7 @@ export default async function AvenantPage({ params }: PageProps) {
           {AVENANT.titre}
         </h1>
         <p className="text-fg-soft mt-2 text-[16px] leading-relaxed">
-          {AVENANT.ligne(avenant.versionCible)}
+          {quatre ? AVENANT.ligneQuatre : AVENANT.ligne(avenant.versionCible)}
         </p>
 
         <dl className="bg-paper border-border mt-5 grid gap-2 rounded-2xl border p-4 text-[15px]">
@@ -284,6 +294,22 @@ export default async function AvenantPage({ params }: PageProps) {
               alineasSepares={quatre}
             />
           </div>
+        </section>
+      ) : null}
+
+      {quatre ? (
+        <section aria-labelledby="avenant-fiche" className="mt-6">
+          <h2 id="avenant-fiche" className="font-serif text-[22px] font-medium">
+            {AVENANT.ficheTitre}
+          </h2>
+          <a
+            href={`/apporteur/dossier/${id}/${jeton}/fiche-commissions`}
+            target="_blank"
+            rel="noopener"
+            className="text-terracotta-deep focus-visible:outline-terracotta mt-2 inline-flex min-h-[44px] items-center text-[18px] font-bold underline focus-visible:outline-2"
+          >
+            {AVENANT.ficheLien}
+          </a>
         </section>
       ) : null}
 

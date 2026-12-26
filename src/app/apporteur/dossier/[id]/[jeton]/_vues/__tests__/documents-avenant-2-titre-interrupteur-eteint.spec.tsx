@@ -56,11 +56,6 @@ vi.mock("@/features/apporteurs-reseau/interrupteur-challenges-espace", () => ({
   challengesEspaceActifs: () => true,
 }));
 
-vi.mock("@/features/apporteurs-reseau/avenant/fiche-acceptee", () => ({
-  NOM_FICHE_JOINTE: "Fiche.pdf",
-  cleFicheAcceptee: vi.fn(async () => "cle/fiche-acceptee.pdf"),
-}));
-
 import type { ContexteEspace } from "../contexte";
 import { VueDocuments } from "../VueDocuments";
 
@@ -115,6 +110,8 @@ describe("avenant n° 2 accepté, interrupteur éteint depuis", () => {
   });
 });
 
+const CLE_FICHE = `documents-apporteurs/fiche-commissions/${"a".repeat(64)}.pdf`;
+
 describe("avenant n° 4 accepté : ses pièces et la fiche jointe", () => {
   const rendre = async (ctx: ContexteEspace) =>
     renderToStaticMarkup(
@@ -128,13 +125,26 @@ describe("avenant n° 4 accepté : ses pièces et la fiche jointe", () => {
 
   it("apporteur : titre n° 4, contrat 2.13, et la fiche acceptée", async () => {
     delete process.env["APPORTEURS_CONTRAT_2_11"];
-    const quatre = { ...h.seconde, id: "L4", versionDepart: "2.9", versionCible: "2.13" };
+    const quatre = {
+      ...h.seconde,
+      id: "L4",
+      versionDepart: "2.9",
+      versionCible: "2.13",
+      preuve: {
+        ficheCommissions: { cle: CLE_FICHE, sha256: "a".repeat(64) },
+      } as never,
+    };
     h.lignes = [quatre];
     const page = await rendre(CTX);
     expect(page).toContain("Avenant n° 4, version 2.13");
     expect(page).toContain("Ouvrir le contrat 2.13 (PDF)");
     expect(page).toContain("Ouvrir la fiche des commissions jointe (PDF)");
-    expect(JSON.stringify(h.signer.mock.calls)).toContain("cle/fiche-acceptee.pdf");
+    expect(JSON.stringify(h.signer.mock.calls)).toContain(CLE_FICHE);
+    // Vu de la console : la même fiche, par la route de l'avenant et pour CETTE ligne.
+    const console_ = { mode: "console", id: ID, base: `/fr/gestion/apporteurs/${ID}/espace` };
+    expect(await rendre(console_ as unknown as ContexteEspace)).toContain(
+      `/fr/gestion/apporteurs/${ID}/avenant/pdf?quel=fiche&amp;ligne=L4`,
+    );
   });
 
   it("un avenant n° 2 n'a pas de fiche jointe", async () => {

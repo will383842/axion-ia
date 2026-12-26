@@ -4,6 +4,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const h = vi.hoisted(() => ({
+  fiche: null as { cle: string; sha256: string } | null,
   allume: true,
   allume12: true,
   allume13: true,
@@ -38,6 +39,9 @@ vi.mock("@/features/apporteurs-reseau/interrupteur-contrat-2-12", () => ({
 }));
 vi.mock("@/features/apporteurs-reseau/interrupteur-contrat-2-13", () => ({
   contrat2_13Actif: () => h.allume13,
+}));
+vi.mock("@/features/apporteurs-reseau/avenant/fiche-acceptee", () => ({
+  ficheEnService: async () => h.fiche,
 }));
 vi.mock("./AcceptationAvenant", () => ({
   AcceptationAvenant: ({ cases, version }: { cases?: { cle: string }[]; version: string }) => (
@@ -78,6 +82,7 @@ const proposer = (versionDepart: string) => {
 
 beforeEach(() => {
   h.allume13 = true;
+  h.fiche = { cle: "k", sha256: "s" };
   h.dossier = {
     id: ID,
     statut: "signe",
@@ -107,6 +112,23 @@ describe("page de l'avenant n° 4", () => {
     expect(html).toContain('<span aria-hidden="true">•</span>');
     // Les accents graves qui entouraient les empreintes ne s'affichent plus.
     expect(html).not.toContain("`");
+  });
+
+  it("la fiche jointe s'ouvre avant d'accepter ; absente : rien à accepter", async () => {
+    expect(await rendre()).toContain(`/apporteur/dossier/${ID}/jeton-valide/fiche-commissions`);
+    h.fiche = null;
+    expect(await rendre()).not.toContain('data-testid="acceptation"');
+  });
+
+  it("dit la conséquence d'un refus (8.3), avant et après ; aucun dièse affiché", async () => {
+    const html = await rendre();
+    expect(html).toContain("les challenges publiés après votre refus ne s&#x27;appliquent pas");
+    expect(html).not.toContain("cela n&#x27;a aucune conséquence");
+    expect(html).not.toContain("># ");
+    h.avenant!["statut"] = "decline";
+    const refuse = await rendre();
+    expect(refuse).toContain("les challenges publiés après votre refus");
+    expect(refuse).not.toContain("aucune conséquence");
   });
 
   it("2.11 : deux cases", async () => {

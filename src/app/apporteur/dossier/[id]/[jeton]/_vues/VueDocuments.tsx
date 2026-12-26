@@ -12,13 +12,11 @@ import { getSignedUrlR2, isR2Configured } from "@/lib/r2-storage";
 
 import { avenantActif, avenantsAcceptes } from "@/features/apporteurs-reseau/avenant/depot";
 import {
+  NOM_FICHE_4_JOINTE,
   cleContratDeLaLigne,
   nomsDesPieces,
 } from "@/features/apporteurs-reseau/avenant/noms-pieces";
-import {
-  NOM_FICHE_JOINTE,
-  cleFicheAcceptee,
-} from "@/features/apporteurs-reseau/avenant/fiche-acceptee";
+import { cleFicheDeLaPreuve } from "@/features/apporteurs-reseau/avenant/fiche-acceptee";
 import { contrat2_11Actif } from "@/features/apporteurs-reseau/interrupteur-contrat-2-11";
 import {
   avenantAffiche,
@@ -119,16 +117,13 @@ type ItemAvenant = {
 };
 
 /**
- * Avenant n° 4 : la fiche des commissions jointe, dans la version acceptée (jamais la version courante). Apporteur
- * seulement : la console n'a pas de route pour une ancienne version. Une panne : pas de lien, jamais d'erreur.
+ * Avenant n° 4 : la fiche des commissions jointe, celle figée dans la preuve (jamais la version courante).
  */
-async function lienFicheAcceptee(ctx: ContexteEspace, accepteAt: Date | null) {
-  if (estConsole(ctx) || !accepteAt) return null;
-  try {
-    return await lienPdfAvenant(await cleFicheAcceptee(accepteAt), NOM_FICHE_JOINTE);
-  } catch {
-    return null;
-  }
+async function lienFicheAcceptee(ctx: ContexteEspace, l: { id: string; preuve: unknown }) {
+  const cle = cleFicheDeLaPreuve(l.preuve);
+  if (!cle) return null;
+  if (estConsole(ctx)) return `${fiche(ctx)}/avenant/pdf?quel=fiche&ligne=${l.id}`;
+  return lienPdfAvenant(cle, NOM_FICHE_4_JOINTE);
 }
 
 /** Contrat 2.11 allumé : chaque avenant accepté ou enregistré, avec ses pièces (jamais une seule ligne au hasard). */
@@ -169,7 +164,7 @@ async function avenantsRemis(
       vue,
       lienContrat,
       nomContrat: `le contrat ${l.versionCible}`,
-      lienFiche: l.versionCible === "2.13" ? await lienFicheAcceptee(ctx, l.accepteAt) : null,
+      lienFiche: l.versionCible === "2.13" ? await lienFicheAcceptee(ctx, l) : null,
     });
   }
   // « Votre contrat en vigueur » : seulement sur le DERNIER avenant pris d'effet (le n° 2 remplace le n° 1).

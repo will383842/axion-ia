@@ -17,11 +17,14 @@ const h = vi.hoisted(() => ({
   findFirstAvenant: vi.fn(),
   findManyAvenant: vi.fn(),
   updateMany: vi.fn(),
+  lireR2: vi.fn(),
 }));
 
 vi.mock("../pieces", () => ({ piecesDeLAvenantEnregistre: vi.fn() }));
 vi.mock("@/lib/pii-crypto", () => ({ decryptPii: (v: string | null) => v }));
-vi.mock("@/lib/r2-storage", () => ({ getObjectBufferR2: vi.fn() }));
+vi.mock("@/lib/r2-storage", () => ({
+  getObjectBufferR2: (...a: unknown[]) => h.lireR2(...a),
+}));
 vi.mock("../../interrupteur-contrat-2-11", () => ({ contrat2_11Actif: () => h.allume }));
 vi.mock("../../interrupteur-contrat-2-13", () => ({ contrat2_13Actif: () => h.allume13 }));
 vi.mock("../depot", () => {
@@ -64,6 +67,7 @@ vi.mock("@/lib/prisma", () => ({
 import {
   apercuAvenant,
   lireEligiblesAvenant,
+  lirePdfAvenant,
   proposerAvenant,
   proposerAvenantATous,
   relancerAvenant,
@@ -204,5 +208,23 @@ describe("2.13 éteint : ni ligne, ni e-mail", () => {
     for (const r of [await relancerAvenant(ID_211), await apercuAvenant(ID_211, "relancer")])
       expect(r).toMatchObject({ ok: false, message: expect.stringContaining("n° 4") });
     expect(h.envoyer).not.toHaveBeenCalled();
+  });
+});
+
+describe("la fiche jointe à l'avenant n° 4, ouverte depuis la console", () => {
+  const CLE = `documents-apporteurs/fiche-commissions/${"a".repeat(64)}.pdf`;
+
+  it("celle de la preuve, sur une ligne de CET apporteur ; sans fiche dans la preuve : rien", async () => {
+    h.lireR2.mockImplementation(async (cle: string) => Buffer.from(cle));
+    h.findFirstAvenant.mockResolvedValue({
+      id: "L4",
+      preuve: { ficheCommissions: { cle: CLE, sha256: "a".repeat(64) } },
+    });
+    expect((await lirePdfAvenant(ID_29, "fiche", "L4"))?.toString()).toBe(CLE);
+    expect(h.findFirstAvenant.mock.calls[0]?.[0]).toMatchObject({
+      where: { id: "L4", apporteurId: ID_29 },
+    });
+    h.findFirstAvenant.mockResolvedValue({ id: "L4", preuve: { texteRempliSha256: "s" } });
+    expect(await lirePdfAvenant(ID_29, "fiche", "L4")).toBeNull();
   });
 });

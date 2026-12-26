@@ -158,9 +158,12 @@ export function AcceptationAvenant({
           Vous gardez votre version actuelle
         </h2>
         <p className="text-fg-soft mt-3 text-[18px] leading-relaxed">
-          C&apos;est noté : votre contrat continue de s&apos;appliquer sans changement, et cela
-          n&apos;a aucune conséquence pour vous. Si vous changez d&apos;avis, répondez simplement à
-          notre e-mail : nous vous proposerons à nouveau la mise à jour.
+          C&apos;est noté : votre contrat continue de s&apos;appliquer sans changement
+          {version === "2.13"
+            ? ". La seule conséquence : les challenges publiés après votre refus ne s'appliquent pas à vous."
+            : ", et cela n'a aucune conséquence pour vous."}{" "}
+          Si vous changez d&apos;avis, répondez simplement à notre e-mail : nous vous proposerons à
+          nouveau la mise à jour.
         </p>
       </section>
     );
