@@ -1,5 +1,185 @@
 # Espace apporteur, nouvel écran (V10)
 
+Mode d'emploi : allumer le nouvel espace, l'éteindre, vérifier. Puis le suivi des erreurs et le
+seuil qui fait éteindre.
+
+⛔ **Aucun allumage sans un « oui » écrit de Will, pour ce geste-là.** Un oui pour le dossier
+d'essai ne vaut ni pour des pilotes, ni pour tous. Les gestes sont faits par la Tour (la session
+qui tient les mises en ligne). Éteindre ne demande aucun accord.
+
+⚠️ Aucun identifiant de dossier dans ce dépôt (public), ni dans une PR ou un commentaire. La liste
+des pilotes : dépôt privé, `cahier-apporteurs-v10/PILOTES.md` (y noter aussi le oui de Will et la
+durée mesurée du retour arrière : le fichier a les colonnes).
+
+## En bref
+
+| Je veux                     | Réglage (site seulement)        | Valeur                           |
+| --------------------------- | ------------------------------- | -------------------------------- |
+| L'essai ou des pilotes      | `APPORTEUR_ESPACE_V10_PILOTES`  | identifiants de dossiers         |
+| Allumer pour tous           | `APPORTEUR_ESPACE_V10_ENABLED`  | `true`                           |
+| **Tout éteindre**           | `ENABLED` **et** `PILOTES`      | `false`, puis liste vide         |
+| La console du nouvel espace | `APPORTEUR_CONSOLE_V10_ENABLED` | `true` / `false` (voir plus bas) |
+
+- Seule la valeur exacte `true` allume. Absent = éteint.
+- Un pilote voit le nouvel espace **même** interrupteur éteint : mettre `ENABLED` à `false` ne
+  suffit pas tant que la liste n'est pas vide.
+- Le nouvel espace n'a ni tâche de fond ni table : rien à poser sur le worker, rien à migrer.
+- Restent dans l'ancien dessin même allumé : l'espace restreint et le contrat pas encore signé.
+
+## Les deux outils
+
+Deux actions GitHub, lancées depuis `main` (écran « Actions », ou `gh`) :
+
+- **lire** : `coolify-lire-drapeaux.yml`. Lecture seule. Affiche `true`, `false`, `absent` et, pour
+  les pilotes, leur **nombre** seulement.
+- **poser** : `coolify-drapeau.yml`. Écrit le réglage puis redéploie (`redeploy` à `true`, défaut :
+  le laisser). Allumer exige le champ `confirmation_allumage` = `ALLUMER <NOM_DU_REGLAGE>`.
+
+⚠️ Poser les réglages V10 et écrire la confirmation demandent la version des outils livrée par la
+PR « Outils : lire et allumer les réglages des apporteurs ». Avant de commencer, ouvrir l'action
+« poser » : la liste `cle` doit proposer `APPORTEUR_ESPACE_V10_PILOTES`. Sinon, ne rien allumer.
+
+```bash
+gh workflow run coolify-lire-drapeaux.yml --ref main
+gh run list --workflow=coolify-lire-drapeaux.yml --limit 1   # puis : gh run view <numéro> --log
+```
+
+Attendre la fin d'une action « poser » :
+
+```bash
+gh run list --workflow=coolify-drapeau.yml --limit 1   # vérifier que l'heure du lancement est bien la vôtre (il met quelques secondes à apparaître)
+gh run watch <numéro>   # le numéro est dans la colonne ID de la liste
+```
+
+## Avant d'allumer (même pour le seul dossier d'essai)
+
+- [ ] Les conditions d'allumage (dépôt privé,
+      `cahier-apporteurs-v10/audit-reprise-2026-12-26/PLAN-UNIQUE-REPRISE.md`, § C.1) sont
+      entièrement cochées, recette et relectures comprises.
+- [ ] Le oui écrit de Will pour ce geste est noté au journal privé.
+- [ ] Le relevé quotidien des erreurs est prêt (plus bas).
+- [ ] Aucune migration et aucune autre mise en ligne ce jour-là.
+- [ ] `equipe.fenetre_rappel` (console, Apporteurs, « Interrupteurs du réseau ») reste allumé.
+- [ ] Aucune mise en ligne en cours :
+
+```bash
+gh run list --workflow=deploy-coolify.yml --limit 3 --json status \
+  --jq '[.[]|select(.status=="in_progress" or .status=="queued")]|length'   # attendu : 0
+```
+
+## Allumer pour un dossier d'essai ou des pilotes
+
+**Le dossier d'essai** : un dossier de l'équipe, jamais celui d'un vrai apporteur, **contrat signé** et non restreint, dont la note interne commence par `ESSAI recette ` (avec l'espace). S'il n'existe pas, le faire créer par la session technique **avant** de demander le oui. Il en faut un second, hors de la liste, pour comparer.
+
+1. Demander à Will. Essai : « Peut-on allumer le nouvel espace pour un seul dossier d'essai de
+   l'équipe, pendant deux jours ? » Volontaires : « Qui sont les 1 à 3 apporteurs volontaires, les
+   avez-vous prévenus, et peut-on allumer pour eux ? »
+2. Prendre l'identifiant du dossier : console, Apporteurs, ouvrir la fiche ; c'est la suite de
+   caractères après `/apporteurs/` dans l'adresse. En minuscules, 20 au plus, séparés par des
+   virgules, sans espace.
+3. Poser la liste **complète** (elle remplace la précédente) :
+
+```bash
+gh workflow run coolify-drapeau.yml --ref main \
+  -f cle=APPORTEUR_ESPACE_V10_PILOTES -f cible=site \
+  -f valeur="<identifiant1>,<identifiant2>" \
+  -f confirmation_allumage="ALLUMER APPORTEUR_ESPACE_V10_PILOTES"
+```
+
+4. Vérifier (section « Vérifier »). Le nombre de pilotes lu doit être celui de la liste.
+
+L'essai d'équipe dure deux jours : parcourir en consultation (« Voir son espace »), puis en action
+(« Agir comme lui »), comparer les montants au centime avec la console, essayer le retour arrière
+en le chronométrant. Les volontaires : sept jours, un avis chacun, retour arrière refait une fois.
+
+## Allumer pour tous
+
+Seulement après les volontaires, un matin de semaine, sans autre mise en ligne, les PDF remis
+relus. Demander à Will : « Peut-on allumer le nouvel espace pour tous, tel matin ? »
+
+```bash
+gh workflow run coolify-drapeau.yml --ref main \
+  -f cle=APPORTEUR_ESPACE_V10_ENABLED -f cible=site -f valeur=true \
+  -f confirmation_allumage="ALLUMER APPORTEUR_ESPACE_V10_ENABLED"
+```
+
+Puis vérifier, et tenir le relevé des erreurs sept jours. L'ancien espace reste en place au moins
+30 jours ; le retirer demande un autre oui, et supprime le retour arrière.
+
+## Éteindre (retour arrière)
+
+Sans discuter dès que le seuil est atteint. Ne pas attendre : si une mise en ligne est en cours,
+lancer quand même et vérifier à la fin.
+
+**Pilote ou essai** : retirer le dossier de la liste (reposer la liste sans lui), ou la vider :
+
+```bash
+gh workflow run coolify-drapeau.yml --ref main \
+  -f cle=APPORTEUR_ESPACE_V10_PILOTES -f cible=site -f valeur=""
+```
+
+**Allumé pour tous** : éteindre l'interrupteur, puis vider la liste :
+
+```bash
+gh workflow run coolify-drapeau.yml --ref main \
+  -f cle=APPORTEUR_ESPACE_V10_ENABLED -f cible=site -f valeur=false
+```
+
+Attendre la fin de cette action avant de lancer la suivante (la liste vide, commande ci-dessus) :
+
+```bash
+gh run list --workflow=coolify-drapeau.yml --limit 1   # vérifier que l'heure du lancement est bien la vôtre (il met quelques secondes à apparaître)
+gh run watch <numéro>   # le numéro est dans la colonne ID de la liste
+```
+
+Si l'outil refuse la valeur vide, ou si GitHub est indisponible : dans Coolify, application du
+**site**, variables d'environnement, vider `APPORTEUR_ESPACE_V10_PILOTES` (ou mettre
+`APPORTEUR_ESPACE_V10_ENABLED` à `false`), puis **Redeploy**. « Restart » ne relit pas les
+variables.
+
+**Durée visée : 10 minutes** entre la décision et l'ancien espace servi. Ce chiffre est un
+objectif, pas une mesure : la mesure est faite pendant l'essai d'équipe et notée ici.
+
+**Ce qui revient** : l'espace actuel, entier. **Ce qui reste**, valable dans les deux espaces :
+avenants acceptés, appels déclarés, demandes de changement de compte ou d'e-mail, photos changées,
+règlements acceptés. Le worker des e-mails, lui, ne revient jamais en arrière.
+
+## Vérifier (après chaque allumage ou extinction)
+
+1. L'action « poser » est verte.
+2. Dans Coolify, le redéploiement du site est terminé avec succès (l'action le lance sans
+   l'attendre).
+3. L'action « lire » montre sur le **site** la valeur attendue : `true`, `false` ou `absent`, et le
+   nombre de pilotes (« 0 pilote(s) » ou `absent` = personne). Elle lit le réglage posé, pas ce que
+   le serveur sert : le point 4 reste obligatoire.
+4. Depuis la console, fiche du dossier d'essai, « Voir son espace » puis « Ouvrir son espace »
+   (administrateurs) : ouvrir l'accueil, les commissions et « Mes documents » (dans le nouvel
+   espace : « Mon compte »). La photo : nouvelle page allumé ; éteint, elle
+   se trouve dans « Mes documents » et l'adresse de la nouvelle page (elle finit par `/photo`) répond « introuvable », c'est
+   normal. Allumé pour ce dossier : nouveau dessin. Éteint : ancien dessin. Un dossier d'essai hors
+   liste garde l'ancien dessin tant que « pour tous » est éteint.
+5. Aucun document, montant ou avenant introuvable, aucune erreur nouvelle (relevé ci-dessous).
+
+## La console du nouvel espace
+
+Geste à part, à une autre date qu'un allumage de l'espace, et sans migration ce jour-là. Avant :
+
+- les conditions de la console sont entièrement cochées (même fichier du dépôt privé, § C.5),
+  dont « rien de perdu », les listes et exports, et les mêmes chiffres que l'espace ;
+- les comptes administrateurs se protègent par la double authentification (console, écran
+  `2fa/setup`) ;
+- la recette de la console est faite, sans défaut ouvert ;
+- les droits des rôles limités sont vérifiés (écrans, menus, exports) ;
+- le oui écrit de Will.
+
+```bash
+gh workflow run coolify-drapeau.yml --ref main \
+  -f cle=APPORTEUR_CONSOLE_V10_ENABLED -f cible=site -f valeur=true \
+  -f confirmation_allumage="ALLUMER APPORTEUR_CONSOLE_V10_ENABLED"
+```
+
+Éteindre : même commande avec `-f valeur=false`, sans confirmation.
+
 ## Suivi des erreurs : quand éteindre
 
 ### Ce que porte une erreur
