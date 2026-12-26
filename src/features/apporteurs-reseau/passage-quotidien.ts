@@ -64,6 +64,7 @@ import {
 import { clesQuiNeRetiennentPlus, lirePropositionsOuvertes } from "./propositions-ouvertes";
 import { horsGesteCommercial } from "./geste-commercial";
 import { etapeConstatPrimes } from "./constat-primes-etape";
+import { etapeFactureRecue } from "./etape-facture-recue";
 import { etapeAnnonceChallenge } from "./etape-annonce-challenge";
 import { rafraichirAuChangementDeJour } from "./challenge-public-rafraichir";
 import { etapePurgeRgpd } from "./purge-rgpd-etape";
@@ -472,6 +473,7 @@ type NomEtape =
   | "terme"
   | "commissions"
   | "constat-primes"
+  | "primes-sur-facture"
   | "avoirs-clients"
   | "appels-non-retenus"
   | "autofacturation"
@@ -654,6 +656,7 @@ async function passer(
     ["commissions", () => etapeCommissions(maintenant, bilan)],
     // Lot I : constat des primes, APRÈS les commissions (source unique des Journées).
     ["constat-primes", async () => void (await etapeConstatPrimes(maintenant))],
+    ["primes-sur-facture", () => etapeFactureRecue(maintenant)],
     // Les commissions devenues dues (ci-dessus) sont facturées dans la foulée, puis celles que la
     // vigilance libère (ci-dessous) le sont au passage horaire suivant.
     // Art. 4.5 (essai réel du 09/10) : une facture client annulée ou réduite par un avoir réduit,

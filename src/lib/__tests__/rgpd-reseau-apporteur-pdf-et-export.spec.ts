@@ -85,6 +85,10 @@ vi.mock("@/lib/prisma", () => ({
       findMany: (...a: unknown[]) => h.presFindMany(...a),
     },
     pieceApporteurContenu: { deleteMany: (...a: unknown[]) => h.contenuDeleteMany(...a) },
+    apporteurFactureRecue: {
+      findMany: async () => [],
+      updateMany: async () => ({ count: 0 }),
+    },
     pieceApporteur: {
       updateMany: (...a: unknown[]) => h.pieceUpdateMany(...a),
       findMany: (...a: unknown[]) => h.pieceFindMany(...a),

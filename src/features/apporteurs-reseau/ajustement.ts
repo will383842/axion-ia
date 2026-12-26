@@ -81,8 +81,10 @@ async function tracer(
   }
 }
 
-async function lire(id: string) {
-  const l = await prisma.commissionApporteur.findUnique({
+type Db = Pick<typeof prisma, "commissionApporteur">;
+
+async function lire(id: string, db: Db = prisma) {
+  const l = await db.commissionApporteur.findUnique({
     where: { id },
     select: {
       id: true,
@@ -353,15 +355,17 @@ export async function annulerCommission(
   motif: string,
   acteurId: string | null = null,
   surEcritureParrain?: SurEcritureParrain,
+  /** La transaction de l'appelant, quand il a déjà écrit sur la ligne (facture reçue retirée). */
+  db: Db = prisma,
 ): Promise<ResultatAjustement> {
   const m = motif.trim().slice(0, 300);
   if (!m) return { ok: false, message: "Indiquez le motif de l'annulation." };
-  const avant = await lire(id);
+  const avant = await lire(id, db);
   if (!avant) return { ok: false, message: "Commission introuvable." };
   if (avant.autofactureNumero) return { ok: false, message: DEJA_FACTUREE };
   if (!estModifiable(avant.statut))
     return { ok: false, message: "Seule une commission ni versée ni reprise s'annule." };
-  const r = await prisma.commissionApporteur.updateMany({
+  const r = await db.commissionApporteur.updateMany({
     where: { id, autofactureNumero: null, statut: { in: [...MODIFIABLES] } },
     data: { statut: "annulee" },
   });

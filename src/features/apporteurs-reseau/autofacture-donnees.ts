@@ -475,6 +475,8 @@ export function etatEcheances(
   emission: Date,
   maintenant: Date,
   paiementIntegral?: Date | null,
+  /** Facture reçue d'un apporteur : l'échéance fixée au contrôle remplace le calcul. */
+  echeanceFigee?: Date | null,
 ): {
   objectif: Date;
   echeance: Date;
@@ -482,7 +484,7 @@ export function etatEcheances(
   echeanceDepassee: boolean;
 } {
   const objectif = objectifVirement(emission);
-  const echeance = echeancePaiement(emission, paiementIntegral);
+  const echeance = echeanceFigee ?? echeancePaiement(emission, paiementIntegral);
   const jour = jourParis(maintenant);
   return {
     objectif,

@@ -43,6 +43,7 @@ import { enregistrerReprise, PREFIXE_PALIER_REPRISE } from "./resiliation";
 import { MESSAGE_VAUT_ECHANGE, presentationNeeDUneAcceptation } from "./offre-acceptee";
 import { signalerErreurReseau } from "./signaler";
 import { ACTION_RETENUE_APPEL_NON_RETENU } from "./trace-appel-non-retenu";
+import { estFactureRecue, MESSAGE_PRIME_PAYEE_SUR_FACTURE } from "./facture-recue-regles";
 
 export const FAITS_MIN = 10;
 export const FAITS_MAX = 1500;
@@ -118,6 +119,9 @@ export async function retenir(
   /** Vrai : la trace de libération d'une reprise ne cite aucun manquement (retenue née d'un appel non retenu). */
   traceNeutre = false,
 ): Promise<{ ok: boolean; avoir?: Piece; avertissement?: string; numero?: string }> {
+  // Facture reçue de la personne : c'est à elle d'établir l'avoir, jamais à nous.
+  if (estFactureRecue(l.autofactureNumero))
+    return { ok: false, avertissement: MESSAGE_PRIME_PAYEE_SUR_FACTURE };
   const montant = l.montantCents ?? 0;
   // L'avoir de neutralisation prend le régime de l'AUTOFACTURE qu'il rectifie (figé sur sa pièce),
   // jamais celui de la fiche : un apporteur passé en franchise depuis garde un avoir AVEC TVA.
@@ -266,6 +270,7 @@ async function libererReprisesBloquees(
 }
 
 async function reprendre(l: LigneAffaire, motif: string, maintenant: Date): Promise<boolean> {
+  if (estFactureRecue(l.autofactureNumero)) return false;
   const deja = await prisma.commissionApporteur.findMany({
     where: { apporteurId: l.apporteurId, palier: `${PREFIXE_PALIER_REPRISE}${l.id}` },
     select: { montantCents: true },

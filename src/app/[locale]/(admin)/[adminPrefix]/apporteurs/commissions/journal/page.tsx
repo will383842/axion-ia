@@ -136,7 +136,9 @@ export default async function JournalAutofacturesPage({ params, searchParams }: 
                     <td>
                       {l.genre === "avoir"
                         ? `Avoir (de ${l.factureRectifiee ?? "?"})`
-                        : "Autofacture"}
+                        : l.recue
+                          ? `Facture reçue n° ${l.recue.numero}${l.recue.retiree ? " (retirée)" : ""}`
+                          : "Autofacture"}
                     </td>
                     <td>
                       {l.denomination ?? "—"} {l.siren ?? ""}

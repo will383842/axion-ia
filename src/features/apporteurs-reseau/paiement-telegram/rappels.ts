@@ -64,7 +64,7 @@ export async function passerRappelsPaiements(now: Date = new Date()): Promise<Bi
     const virements = await lireVirementsAFaire();
     for (const v of virements) {
       try {
-        const echeance = echeancePaiement(v.emissionAt, v.paiementIntegralAt);
+        const echeance = v.echeanceFigee ?? echeancePaiement(v.emissionAt, v.paiementIntegralAt);
         const prenomInitiale = prenomEtInitialeDepuisNomComplet(v.apporteur);
         // Rien à virer (total nul ou négatif) : ni annonce, ni rappel, et une ligne déjà payée garde sa trace
         // (pas de réouverture).

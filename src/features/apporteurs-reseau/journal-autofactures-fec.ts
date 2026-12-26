@@ -23,6 +23,8 @@ export const COMPTES_FEC = {
 } as const;
 
 export const JOURNAL_FEC = { code: "APP", lib: "Autofactures apporteurs" } as const;
+/** Libellé du journal dès qu'il contient aussi des factures reçues. */
+export const JOURNAL_FEC_ACHATS_LIB = "Achats apporteurs";
 
 export const COLONNES_FEC = [
   "JournalCode",
@@ -85,6 +87,15 @@ export function construireFec(lignes: readonly LigneJournal[]): string {
   if (sansSiren.length > 0)
     throw new ErreurFec("SIREN absent : export FEC impossible pour ces pièces.", sansSiren);
 
+  // Facture retirée sans avoir enregistré : l'écriture serait fausse.
+  const retirees = lignes.filter((l) => l.recue?.retiree).map((l) => l.numero);
+  if (retirees.length > 0)
+    throw new ErreurFec(
+      "Facture reçue retirée sans avoir enregistré : export FEC impossible pour ces pièces.",
+      retirees,
+    );
+
+  const libelleJournal = lignes.some((l) => l.recue) ? JOURNAL_FEC_ACHATS_LIB : JOURNAL_FEC.lib;
   const sortie: string[] = [COLONNES_FEC.join("\t")];
   let n = 0;
   for (const l of lignes) {
@@ -93,8 +104,11 @@ export function construireFec(lignes: readonly LigneJournal[]): string {
     const avoir = l.genre === "avoir";
     const aux = `${COMPTES_FEC.prefixeAuxiliaire}${l.siren ?? ""}`;
     const libelle = propre(
-      `${avoir ? "Avoir" : "Autofacture"} ${l.numero} ${l.denomination ?? ""}`,
+      l.recue
+        ? `Facture reçue ${l.recue.numero} ${l.denomination ?? ""}`
+        : `${avoir ? "Avoir" : "Autofacture"} ${l.numero} ${l.denomination ?? ""}`,
     );
+    const datePiece = l.recue ? aaaammjj(l.recue.dateFacture) : date;
     const ecrire = (
       c: { num: string; lib: string },
       sens: "debit" | "credit",
@@ -105,7 +119,7 @@ export function construireFec(lignes: readonly LigneJournal[]): string {
       sortie.push(
         [
           JOURNAL_FEC.code,
-          JOURNAL_FEC.lib,
+          libelleJournal,
           String(n),
           date,
           c.num,
@@ -113,7 +127,7 @@ export function construireFec(lignes: readonly LigneJournal[]): string {
           auxiliaire ? aux : "",
           auxiliaire ? propre(l.denomination ?? "") : "",
           l.numero,
-          date,
+          datePiece,
           libelle,
           sens === "debit" ? v : "0,00",
           sens === "credit" ? v : "0,00",

@@ -1,0 +1,74 @@
+/**
+ * La date de versement PROMISE par le règlement d'une prime (lot 4-F1 ; 5-C4 et 5-E3 la réutilisent).
+ * Pur. Un texte non reconnu rend `null` : on lit alors le règlement, jamais une date inventée.
+ */
+import { ajouterJours } from "@/lib/jours-ouvres";
+
+const MOIS = [
+  "janvier",
+  "février",
+  "mars",
+  "avril",
+  "mai",
+  "juin",
+  "juillet",
+  "août",
+  "septembre",
+  "octobre",
+  "novembre",
+  "décembre",
+];
+
+export interface PreuvePayee {
+  journees: number;
+  jourFacture?: string;
+  payeeIntegralementLe: string | null;
+}
+
+const aPlat = (t: string): string => t.replace(/’/g, "'").replace(/\s+/g, " ").toLowerCase();
+
+/** Le jour où les Journées PAYÉES en entier atteignent le seuil, dans l'ordre des paiements. */
+export function jourSeuilPaye(preuves: readonly PreuvePayee[], seuil: number): string | null {
+  const payees = preuves
+    .filter((p): p is PreuvePayee & { payeeIntegralementLe: string } => !!p.payeeIntegralementLe)
+    .sort((a, b) => a.payeeIntegralementLe.localeCompare(b.payeeIntegralementLe));
+  let n = 0;
+  for (const p of payees) {
+    n += p.journees;
+    if (n >= seuil) return p.payeeIntegralementLe.slice(0, 10);
+  }
+  return null;
+}
+
+/**
+ * Deux rédactions reconnues :
+ *  - « N jours après le paiement intégral de la … Journée » : jour du seuil payé + N ;
+ *  - « au plus tard le J mois AAAA, ou N jours après la remise du dernier rapport … » : la plus tardive des deux.
+ *    Rapport inconnu : la date écrite seule (jamais plus tard que la promesse).
+ */
+export function datePromisePrime(e: {
+  reglement: string;
+  seuil: number;
+  preuves: readonly PreuvePayee[];
+  dernierRapportLe?: string | null;
+}): string | null {
+  const t = aPlat(e.reglement);
+  const apresPaiement =
+    /(\d{1,3}) jours après le paiement intégral de la [\p{L}\d-]+ journée/u.exec(t);
+  if (apresPaiement) {
+    const jour = jourSeuilPaye(e.preuves, e.seuil);
+    return jour ? ajouterJours(jour, Number(apresPaiement[1])) : null;
+  }
+  const fixe =
+    /au plus tard le (\d{1,2})(?:er)? (\p{L}+) (\d{4}), ou (\d{1,3}) jours après la remise du dernier rapport/u.exec(
+      t,
+    );
+  if (!fixe) return null;
+  const mois = MOIS.indexOf(fixe[2]!) + 1;
+  if (mois === 0) return null;
+  const ecrite = `${fixe[3]}-${String(mois).padStart(2, "0")}-${fixe[1]!.padStart(2, "0")}`;
+  const apresRapport = e.dernierRapportLe
+    ? ajouterJours(e.dernierRapportLe, Number(fixe[4]))
+    : null;
+  return apresRapport && apresRapport > ecrite ? apresRapport : ecrite;
+}

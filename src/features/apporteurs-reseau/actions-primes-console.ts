@@ -42,6 +42,8 @@ import {
 import { PrixMinimumNonRegle } from "./challenge-reglages-defaut";
 import { sousVerrouPrime } from "./challenge-verrou";
 import { retenir } from "./manquement";
+import { retirerFactureRecue } from "./facture-recue-lecture";
+import { estFactureRecue, MESSAGE_PRIME_PAYEE_SUR_FACTURE } from "./facture-recue-regles";
 import { enregistrerReprise, PREFIXE_PALIER_REPRISE } from "./resiliation";
 import { demanderVigilance, statutApresVigilance } from "./commissions";
 import { challengesConsoleActifs } from "./interrupteur-challenges-console";
@@ -547,6 +549,9 @@ async function reprendreVersee(
   maintenant: Date,
   prevenir = true,
 ): Promise<ResultatPrime | { ok: true }> {
+  // Payée sur la facture de la personne : un avoir d'autofacture de notre part serait faux.
+  if (estFactureRecue(commission.autofactureNumero))
+    return { ok: false, code: "reprise_impossible", message: MESSAGE_PRIME_PAYEE_SUR_FACTURE };
   const montant = commission.montantCents ?? 0;
   const deja = await repriseLiee(tx, commission);
   let repriseId: string | undefined = deja?.id;
@@ -642,6 +647,15 @@ export async function confirmerReprisePrime(id: string, motif: string): Promise<
           const r = await reprendreVersee(tx, commission, m, annulationLe, maintenant);
           if (!r.ok) return { fin: r };
           argent = "reprise";
+        } else if (estFactureRecue(commission.autofactureNumero)) {
+          // Facture reçue pas encore virée : elle est retirée, puis la commission s'annule. Aucun avoir de nous.
+          const reference = commission.autofactureNumero!;
+          if (!(await retirerFactureRecue(tx, reference, s.adminId, maintenant)))
+            return { fin: echec("La facture de la personne ne peut plus être retirée.") };
+          const r = await annulerCommission(commission.id, m, s.adminId, undefined, tx);
+          // L'erreur annule la transaction : la facture reste acceptée.
+          if (!r.ok) throw new Error(r.message);
+          argent = "annulee";
         } else if (commission.statut === "due" && commission.autofactureNumero) {
           const r = await retenir(
             {

@@ -24,6 +24,7 @@ import {
   RealiserForm,
   SuspendreForm,
 } from "@/components/admin/apporteurs/commissions/DecisionsCommission";
+import { estFactureRecue } from "@/features/apporteurs-reseau/facture-recue-regles";
 import { MOTIF_FACTURE_APPORTEUR } from "@/features/apporteurs-reseau/contrat-primes-reglement";
 import {
   etatHorsGrille,
@@ -54,6 +55,7 @@ import {
   FORFAIT_JOURNEE_FORMATION_V2_CENTS,
   libellePalierFormation,
 } from "@/features/apporteurs-reseau/regles";
+import { primesSurFactureActives } from "@/features/apporteurs-reseau/interrupteur-primes-sur-facture";
 import { CommandeAAttribuer } from "@/components/admin/apporteurs/CommandeAAttribuer";
 import { lireCommandesAAttribuer } from "@/features/apporteurs-reseau/commandes-a-attribuer";
 import { relanceAttributionDue } from "@/features/apporteurs-reseau/etablissement-presentation";
@@ -150,12 +152,14 @@ function Echeances({
   emission,
   maintenant,
   paiementIntegral,
+  echeanceFigee,
 }: {
   emission: Date;
   maintenant: Date;
   paiementIntegral?: Date | null;
+  echeanceFigee?: Date | null;
 }) {
-  const e = etatEcheances(emission, maintenant, paiementIntegral);
+  const e = etatEcheances(emission, maintenant, paiementIntegral, echeanceFigee);
   return (
     <p className="text-[length:var(--text-admin-sm)]">
       <span style={e.objectifDepasse ? { color: "var(--color-admin-warning)" } : undefined}>
@@ -179,7 +183,8 @@ function Echeances({
  * seul est montré, jamais un lien qui aboutit à un refus.
  */
 function LienPdf({ numero, base, actif }: { numero: string; base: string; actif: boolean }) {
-  if (!actif) return <span>{numero}</span>;
+  // Une facture REÇUE n'a pas de PDF de notre série : la référence seule.
+  if (!actif || estFactureRecue(numero)) return <span>{numero}</span>;
   return (
     <a
       href={`${base}/autofacture?numero=${encodeURIComponent(numero)}`}
@@ -263,6 +268,11 @@ export default async function CommissionsApporteursPage({ params, searchParams }
   const enrichis = await enrichirVirements(virements, maintenant);
   const controleFin4 = changementIbanActif();
   const annee = maintenant.getUTCFullYear();
+  // Chargé seulement interrupteur allumé : éteint, la page est celle d'avant.
+  const BlocFacturesRecues = primesSurFactureActives()
+    ? (await import("@/components/admin/apporteurs/commissions/BlocFacturesRecues"))
+        .BlocFacturesRecues
+    : null;
   // Outil d'essai : super administrateur seul ET interrupteur allumé (éteint par défaut).
   const apporteursDeTest =
     commissionTestActive() && peutEngager(acces.role, "valider_prime")
@@ -364,6 +374,8 @@ export default async function CommissionsApporteursPage({ params, searchParams }
         </AdminBloc>
       ) : null}
 
+      {BlocFacturesRecues ? <BlocFacturesRecues base={base} peutFacturer={peutPayer} /> : null}
+
       <AdminBloc
         teinte="terracotta"
         titre={`Virements à faire (${virements.length} · ${euros(virements.reduce((t, v) => t + v.totalCents, 0))})`}
@@ -409,11 +421,16 @@ export default async function CommissionsApporteursPage({ params, searchParams }
                   montant={euros(v.totalCents)}
                   attenduCents={v.totalCents}
                   echeance={dateFr(
-                    etatEcheances(v.emissionAt, maintenant, v.paiementIntegralAt).echeance,
+                    etatEcheances(v.emissionAt, maintenant, v.paiementIntegralAt, v.echeanceFigee)
+                      .echeance,
                   )}
                   echeanceDepassee={
-                    etatEcheances(v.emissionAt, maintenant, v.paiementIntegralAt).echeanceDepassee
+                    etatEcheances(v.emissionAt, maintenant, v.paiementIntegralAt, v.echeanceFigee)
+                      .echeanceDepassee
                   }
+                  {...(v.numeroPersonne
+                    ? { origineEcheance: `facture n° ${v.numeroPersonne} de la personne` }
+                    : {})}
                   siren={v.siren}
                   fin4Exigee={controleFin4 || e?.precedentFin4 != null}
                   compteFin4={e?.compteFin4 ?? null}
@@ -441,6 +458,7 @@ export default async function CommissionsApporteursPage({ params, searchParams }
                       emission={v.emissionAt}
                       maintenant={maintenant}
                       paiementIntegral={v.paiementIntegralAt}
+                      echeanceFigee={v.echeanceFigee ?? null}
                     />
                     <AttenteExamen x={enExamenParNumero.get(v.numero)} base={base} />
                     {gel ? (

@@ -402,16 +402,19 @@ export async function envoyerConfirmationVirement(e: {
   contactName: string;
   montant: string;
   numeros: readonly string[];
+  /** Ce qu'on écrit à la personne quand ce n'est pas `numeros` (facture reçue d'elle). */
+  numerosAffiches?: readonly string[];
   dateVirement: string;
   /** Lot 7 : les 4 derniers caractères du compte payé (facultatif : un ancien worker l'ignore). */
   compteFin?: string;
 }): Promise<ResultatEnvoi> {
+  const affiches = e.numerosAffiches ?? e.numeros;
   const numeros =
-    e.numeros.length === 0
+    affiches.length === 0
       ? null
-      : e.numeros.length > 1
-        ? `n° ${e.numeros.join(", n° ")}`
-        : `n° ${e.numeros[0]}`;
+      : affiches.length > 1
+        ? `n° ${affiches.join(", n° ")}`
+        : `n° ${affiches[0]}`;
   return envoyer({
     gabarit: "apporteur-virement-fait",
     destinataire: e.destinataire,

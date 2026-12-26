@@ -200,10 +200,10 @@ export async function lireVirementsSortants(
       pieceId: a.numero,
       beneficiaireId: a.apporteurId,
       beneficiaire: a.apporteur,
-      reference: a.numero,
+      reference: a.numeroPersonne ? `${a.numero} (facture n° ${a.numeroPersonne})` : a.numero,
       montantCents: a.totalCents,
       emissionAt: a.emissionAt,
-      echeance: null,
+      echeance: a.echeanceFigee ? jourParis(a.echeanceFigee) : null,
     })),
     ...releves.map((r): VirementLu => {
       const echeance = echeanceFormateur({

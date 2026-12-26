@@ -5,6 +5,7 @@
 import { prisma } from "@/lib/prisma";
 
 import { jourParis } from "./autofacture-donnees";
+import { estFactureRecue } from "./facture-recue-regles";
 import type { LigneJournal } from "./journal-autofactures-types";
 
 const NUMERO = /^AXI-APP-(\d{4})-(\d{4,})$/;
@@ -68,6 +69,26 @@ export async function lireJournal(p: {
     }),
   ]);
   const parApporteur = new Map(apporteurs.map((a) => [a.id, a]));
+  // Factures reçues : lues seulement s'il y en a dans la plage.
+  const references = numeros.filter(estFactureRecue);
+  const recues = new Map(
+    references.length === 0
+      ? []
+      : (
+          await prisma.apporteurFactureRecue.findMany({
+            where: { reference: { in: references } },
+            select: { reference: true, numeroFournisseur: true, dateFacture: true, statut: true },
+          })
+        ).map((f) => [
+          f.reference!,
+          {
+            numero: f.numeroFournisseur,
+            // Colonne date : midi UTC, le même jour à Paris.
+            dateFacture: new Date(f.dateFacture.getTime() + 12 * 3_600_000),
+            retiree: f.statut === "retiree",
+          },
+        ]),
+  );
   const lignes: LigneJournal[] = dansLaPlage.map((x) => {
     const a = parApporteur.get(x.apporteurId);
     return {
@@ -84,6 +105,7 @@ export async function lireJournal(p: {
       totalTtcCents: x.totalTtcCents,
       origine: x.origine,
       viree: virements.filter((v) => v.autofactureNumero === x.numero).map((v) => v.verseAt),
+      ...(recues.has(x.numero) ? { recue: recues.get(x.numero)! } : {}),
     };
   });
   return { lignes, trous: trousDeNumerotation(numeros) };

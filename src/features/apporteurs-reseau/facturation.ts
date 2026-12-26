@@ -81,6 +81,8 @@ import {
 } from "./examen-commission";
 import { paiementIntegralLe } from "./paiement-integral";
 import { MOTIF_FACTURE_APPORTEUR } from "./contrat-primes-reglement";
+import { lireEcheancesRecues } from "./facture-recue-lecture";
+import { PREFIXE_FACTURE_RECUE } from "./facture-recue-regles";
 import { facturesClientDesLignes } from "./prime-challenge";
 import {
   figerPiece,
@@ -1177,6 +1179,8 @@ export async function marquerVerse(
         apporteurId,
         montantCents: { not: null },
         autofactureNumero: numero ? numero : { not: null },
+        // Une facture REÇUE de la personne se vire toujours seule, par son numéro.
+        ...(numero ? {} : { NOT: { autofactureNumero: { startsWith: PREFIXE_FACTURE_RECUE } } }),
         OR: [
           { statut: "due", ...hors, ...filtreHorsExamen(exclus) },
           { statut: "reprise", verseeAt: null },
@@ -1414,6 +1418,7 @@ export async function marquerVerse(
   try {
     const destinataire = decryptPii(apporteur.email) ?? "";
     if (destinataire) {
+      const recues = await lireEcheancesRecues(numeros);
       const retour = await envoyerConfirmationVirement({
         apporteurId,
         destinataire,
@@ -1422,6 +1427,8 @@ export async function marquerVerse(
           .join(" "),
         montant: euros(total),
         numeros,
+        // Facture reçue : on cite le numéro de la PERSONNE, jamais notre référence.
+        ...(recues.size ? { numerosAffiches: numeros.map((n) => recues.get(n)?.numero ?? n) } : {}),
         dateVirement: dateFr(maintenant),
         ...(compte.compte ? { compteFin: compte.compte.fin4 } : {}),
       });
@@ -1459,6 +1466,9 @@ export interface VirementAFaire {
   paiementIntegralAt: Date | null;
   /** SIREN de la fiche (IMP-22) ; null = aucun virement possible. */
   siren: string | null;
+  /** Facture reçue de la personne : son numéro et l'échéance fixée au contrôle. */
+  numeroPersonne?: string;
+  echeanceFigee?: Date;
 }
 
 /**
@@ -1602,6 +1612,12 @@ export async function lireVirementsAFaire(): Promise<VirementAFaire[]> {
     // Rien à virer tant que la suspension dure (partiel refusé), ou total nul : pas affiché.
     if (!p.partielPossible || p.totalCents <= 0) m.delete(numero);
     else m.get(numero)!.totalCents = p.totalCents;
+  }
+  for (const [numero, r] of await lireEcheancesRecues([...m.keys()])) {
+    const v = m.get(numero);
+    if (!v) continue;
+    v.numeroPersonne = r.numero;
+    if (r.echeanceLe) v.echeanceFigee = r.echeanceLe;
   }
   // Les plus anciennes d'abord : ce sont les premières à virer.
   return [...m.values()].sort((a, b) => a.emissionAt.getTime() - b.emissionAt.getTime());

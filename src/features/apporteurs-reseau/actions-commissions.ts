@@ -87,7 +87,7 @@ export async function marquerVerseAction(
   if (texte(fd, "confirmer") !== "oui")
     return { etat: "erreur", message: "Confirme d'abord le virement." };
   const numero = texte(fd, "numero");
-  if (numero && !/^AXI-APP-\d{4}-\d{4,}$/.test(numero))
+  if (numero && !/^AXI-(APP|FRA)-\d{4}-\d{4,}$/.test(numero))
     return { etat: "erreur", message: "Numéro d'autofacture inconnu." };
   const compte = texte(fd, "compte");
   // IMP-22 : le montant viré saisi doit égaler le montant dû affiché ; le serveur recalcule ensuite

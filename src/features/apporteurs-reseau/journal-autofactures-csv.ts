@@ -42,7 +42,14 @@ function cellule(v: string): string {
 }
 
 export function construireCsvJournal(lignes: readonly LigneJournal[]): string {
-  const sortie = [ENTETE_CSV_JOURNAL.join(";")];
+  // Colonnes en plus seulement si une facture reçue figure au fichier.
+  const avecRecues = lignes.some((l) => l.recue);
+  const sortie = [
+    [
+      ...ENTETE_CSV_JOURNAL,
+      ...(avecRecues ? ["Origine", "N° de la personne", "Date de sa facture"] : []),
+    ].join(";"),
+  ];
   for (const l of lignes) {
     const absents = totauxAbsents(l);
     const montants = absents
@@ -52,7 +59,7 @@ export function construireCsvJournal(lignes: readonly LigneJournal[]): string {
       [
         jourFr(l.emiseAt),
         l.numero,
-        l.genre === "avoir" ? "Avoir" : "Autofacture",
+        l.genre === "avoir" ? "Avoir" : l.recue ? "Facture reçue" : "Autofacture",
         l.factureRectifiee ?? "",
         l.denomination ?? "",
         l.siren ?? "",
@@ -60,6 +67,13 @@ export function construireCsvJournal(lignes: readonly LigneJournal[]): string {
         l.numeroTva ?? "",
         ...montants,
         l.viree.map(jourFr).join(" / "),
+        ...(avecRecues
+          ? [
+              l.recue ? "Facture reçue" : "Autofacture",
+              l.recue?.numero ?? "",
+              l.recue ? jourFr(l.recue.dateFacture) : "",
+            ]
+          : []),
       ]
         .map(cellule)
         .join(";"),
