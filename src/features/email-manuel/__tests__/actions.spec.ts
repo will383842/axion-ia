@@ -29,6 +29,7 @@ vi.mock("@/lib/prisma", () => ({
     },
   },
 }));
+vi.mock("@/server/email-manuel/adresse-libre", () => ({ ecrireAAdresseLibre: noter }));
 vi.mock("@/server/email-manuel/brouillon", () => ({
   ouvrirBrouillon: vi.fn(noter),
   modifierBrouillon: noter,
@@ -63,6 +64,20 @@ const CAS: ReadonlyArray<readonly [keyof typeof actions, Record<string, unknown>
   ["annoncerPiecesAction", { emailManuelId: ID, pieces: [{ nom: "a.pdf", taille: 1 }] }],
   ["finaliserPiecesAction", { emailManuelId: ID, jeton: "j" }],
   ["retirerPieceAction", { emailManuelId: ID, pieceId: ID }],
+  [
+    "adresseLibreAction",
+    {
+      adresse: "a@exemple-fictif.fr",
+      raisonSociale: "Entreprise fictive",
+      prenom: "",
+      nomFamille: "",
+      provenance: "rencontre",
+      precision: "salon",
+      demandeExplicite: false,
+      motif: "",
+      cleIdempotence: ID,
+    },
+  ],
 ];
 
 const jouer = (nom: keyof typeof actions, entree: unknown) =>
@@ -96,6 +111,16 @@ describe("actions des e-mails écrits à la main", () => {
   it.each(CAS)("%s : sans session, rien n'est appelé", async (nom, entree) => {
     d.session = null;
     expect((await jouer(nom, entree)).ok).toBe(false);
+    expect(d.appels).toEqual([]);
+  });
+
+  it("ouvrir : la prestation transmise au service est celle de l'entrée, identifiant exigé", async () => {
+    const entree = { entiteType: "Client", entiteId: ID, cleIdempotence: ID };
+    await jouer("ouvrirComposeurAction", { ...entree, projetId: ID });
+    await jouer("ouvrirComposeurAction", entree);
+    expect(d.appels.map((x) => x["projetId"])).toEqual([ID, null]);
+    d.appels.length = 0;
+    expect((await jouer("ouvrirComposeurAction", { ...entree, projetId: "p1" })).ok).toBe(false);
     expect(d.appels).toEqual([]);
   });
 
