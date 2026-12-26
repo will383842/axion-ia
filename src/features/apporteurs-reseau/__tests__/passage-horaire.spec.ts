@@ -25,6 +25,8 @@ vi.mock("../etablissement-presentation", async (orig) => {
 });
 // Étape « avoirs-clients » (art. 4.5) : testée à part (avoir-client.spec.ts).
 vi.mock("../avoir-client", () => ({ reprendreApresAvoirsClients: vi.fn(async () => ({})) }));
+const rafraichir = vi.hoisted(() => vi.fn(async (_m: Date) => {}));
+vi.mock("../challenge-public-rafraichir", () => ({ rafraichirAuChangementDeJour: rafraichir }));
 vi.mock("@sentry/nextjs", () => ({ captureException: vi.fn() }));
 vi.mock("@/lib/pii-crypto", () => ({ decryptPii: (v: unknown) => v }));
 vi.mock("../jeton", () => ({ urlDossier: () => null }));
@@ -58,6 +60,16 @@ describe("passage HORAIRE : seulement « commissions » et « autofacturation »
     expect(d.apporteurs).not.toHaveBeenCalled(); // rappels du dossier
     expect(d.devis).not.toHaveBeenCalled(); // commande signée
     expect(bilan).toMatchObject({ autofacturesEmises: 2, commissionsFacturees: 3, erreurs: 0 });
+  });
+
+  it("appelle à part le rafraîchissement de la page publique, le passage quotidien non", async () => {
+    rafraichir.mockClear();
+    const instant = new Date("2026-10-06T22:10:00Z");
+    await passerFacturationApporteurs(instant);
+    expect(rafraichir).toHaveBeenCalledTimes(1);
+    expect(rafraichir).toHaveBeenCalledWith(instant);
+    await passerReseauApporteurs(instant);
+    expect(rafraichir).toHaveBeenCalledTimes(1);
   });
 
   it("le passage quotidien garde toutes les étapes, autofacturation comprise", async () => {

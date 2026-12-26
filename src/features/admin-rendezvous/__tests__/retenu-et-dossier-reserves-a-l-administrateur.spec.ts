@@ -1,6 +1,6 @@
 // « Retenu » et « Ouvrir le dossier » réservés à l'ADMINISTRATEUR (relecture de a1, 2026-10-08) :
-// ils ouvrent un dossier d'apporteur (contrat, pièces, données personnelles). Un éditeur garde
-// les autres issues ; le serveur refuse le reste, quel que soit l'écran.
+// ils ouvrent un dossier d'apporteur (contrat, pièces, données personnelles). Un éditeur
+// n'enregistre aucune issue ; le serveur refuse, quel que soit l'écran.
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -96,10 +96,10 @@ describe("rôle éditeur", () => {
     expect(upsert).not.toHaveBeenCalled();
   });
 
-  it("les autres issues restent permises (« Non retenu »)", async () => {
+  it("les autres issues sont refusées aussi (« Non retenu »)", async () => {
     const r = await enregistrerIssueApporteurAction(INITIAL, fd("non_retenu"));
-    expect(r.etat).toBe("ok");
-    expect(upsert).toHaveBeenCalledTimes(1);
+    expect(r.etat).toBe("erreur");
+    expect(upsert).not.toHaveBeenCalled();
   });
 });
 
