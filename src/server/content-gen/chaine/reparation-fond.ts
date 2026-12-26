@@ -438,13 +438,20 @@ function localiser(
     unites.filter((u) => (section === "global" || u.section === section) && contient(u.texte, a));
   let cherche = normaliserTitre(affirmation);
   if (!lisible(cherche)) throw new Renoncer("affirmation trop courte pour désigner une phrase");
-  let trouvees = trouver(cherche);
-  if (trouvees.length === 0) {
-    const reste = sansIntertitre(cherche, article, section);
-    if (reste !== cherche && lisible(reste)) {
-      cherche = reste;
-      trouvees = trouver(cherche);
+  let trouvees: Unite[] = [];
+  const essayer = (texte: string) => {
+    for (const a of [texte, sansIntertitre(texte, article, section)]) {
+      if (trouvees.length > 0 || !lisible(a)) continue;
+      trouvees = trouver(a);
+      if (trouvees.length > 0) cherche = a;
     }
+  };
+  essayer(cherche);
+  // Un seul autre essai, sans la parenthèse finale (commentaire ajouté par le vérificateur),
+  // retirée AVANT la normalisation, qui effacerait les parenthèses.
+  const sansParenthese = affirmation.replace(/\s*\([^()]*\)(?=\s*[.!?…]?\s*$)/, "");
+  if (trouvees.length === 0 && sansParenthese !== affirmation) {
+    essayer(normaliserTitre(sansParenthese));
   }
   if (trouvees.length === 0) {
     throw new Renoncer(`affirmation introuvable dans la section ${String(section)}`);

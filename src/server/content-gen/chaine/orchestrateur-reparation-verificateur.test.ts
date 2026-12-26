@@ -545,3 +545,43 @@ describe("chaîne complète", () => {
     );
   });
 });
+
+describe("C44 : affirmation commentée entre parenthèses", () => {
+  const PHRASE =
+    "Le délai convenu ne peut pas dépasser 60 jours à compter de l'émission de la facture, selon la même source Insee (2026).";
+  const COMMENTEE =
+    "Le délai convenu ne peut pas dépasser 60 jours (omet l'alternative de 45 jours fin de mois admise).";
+
+  it("retrouve la phrase sans la parenthèse finale", () => {
+    const avant = article(`${PHRASE} Le reste demeure.`);
+    const r = reparer(avant, [nonConfirmee(COMMENTEE)]);
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.article.bodyHtml).toBe(avant.bodyHtml.replace(`${PHRASE} `, ""));
+  });
+
+  it("une parenthèse vraiment dans le texte est trouvée du premier coup", () => {
+    const vraie = "Le dossier papier se range (selon son âge).";
+    const jumelle = "Le dossier papier se range vite.";
+    const r = reparer(article(`${vraie} ${jumelle}`), [nonConfirmee(vraie)]);
+    expect(r.ok && r.retraits.map((x) => x.texte)).toEqual([vraie]);
+  });
+
+  it("renonce si deux phrases sont possibles", () => {
+    renonce(
+      article(`${PHRASE} Le délai convenu ne peut pas dépasser 60 jours pour ce cas.`),
+      [nonConfirmee(COMMENTEE)],
+      "ambiguë",
+    );
+  });
+
+  it("renonce si le reste est trop court, introuvable, ou la parenthèse non finale", () => {
+    renonce(article(FAUX), [nonConfirmee("La loi (commentaire ajouté).")], "introuvable");
+    renonce(article(FAUX), [nonConfirmee(`${FAUX.slice(0, -1)} (un) (deux).`)], "introuvable");
+    renonce(
+      article(FAUX),
+      [nonConfirmee("La loi oblige (commentaire) chaque entreprise à ranger ses dossiers papier.")],
+      "introuvable",
+    );
+  });
+});

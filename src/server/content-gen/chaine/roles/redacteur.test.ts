@@ -844,3 +844,21 @@ describe("chiffres d'un exemple de calcul étiqueté « hypothèses »", () => {
     ).toContain("chiffre_hors_dossier");
   });
 });
+
+describe("C44 : source du dossier dont le nom contient « avocat »", () => {
+  const marque = async (bodyHtml: string) => {
+    const r = await redigerArticle(entree(), appelant({ bodyHtml }), new CompteurCout());
+    if (r.verdict !== "redige") throw new Error();
+    return r.problemes.filter((p) => p.probleme === "regle_de_marque");
+  };
+  const nomme = corpsValide().replace(">Insee</a>", ">Cabinet Exemple Avocats</a>");
+
+  it("est admise dans le lien du dossier", async () => {
+    expect(await marque(nomme)).toEqual([]);
+  });
+
+  it("reste refusée si la phrase parle de relecture", async () => {
+    const relu = nomme.replace("En 2025,", "Relu, en 2025,");
+    expect(await marque(relu)).toHaveLength(1);
+  });
+});

@@ -247,3 +247,17 @@ describe("editerForme (R7)", () => {
     );
   });
 });
+
+describe("C44 : l'éditeur connaît les adresses du dossier", () => {
+  it("admet le nom d'une source « avocats » porté par son lien", async () => {
+    const bodyHtml = corps().replace(">Insee</a>", ">Cabinet Exemple Avocats</a>");
+    const r = await editerForme(entree(), rend({ bodyHtml }), new CompteurCout());
+    expect(r).toMatchObject({ verdict: "edite", motifRejet: null });
+  });
+
+  it("refuse encore le mot hors du lien", async () => {
+    const bodyHtml = corps().replace("En 2025,", "Un avocat le note : en 2025,");
+    const r = await editerForme(entree(), rend({ bodyHtml }), new CompteurCout());
+    expect(r).toMatchObject({ verdict: "inchange", motifRejet: "regle_de_marque" });
+  });
+});

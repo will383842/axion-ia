@@ -873,11 +873,59 @@ const MOTIFS_MARQUE: ReadonlyArray<readonly [string, RegExp]> = [
   ["promesse_marche_public", PROMESSE_MARCHE_PUBLIC],
 ];
 
-/** Détection déterministe (code, pas modèle) : rend les codes de règles de marque violées. */
-export function verifierReglesMarque(texte: string): string[] {
+// Code « avocat » : la règle vise une prétendue relecture par un avocat, pas le NOM d'une source citée.
+const LIEN_ENTIER = /(<a(?=[\s>])[^<>]*>)((?:(?!<a[\s>])[\s\S])*?)<\/a>/gi;
+/** Lu sans accents. Dans la phrase du lien, un de ces mots maintient le refus. */
+const PHRASE_DE_RELECTURE =
+  /(?<![\p{L}])(?:relu|reli[rst]|relecture|valid|verifi|approuv|approbation|redig|redaction|certifi|controlee?s?\s+par)/iu;
+/** Fin de phrase : ponctuation puis majuscule (hors abréviation), ou fin de bloc non annoncée par « : ». */
+const FIN_DE_PHRASE =
+  /(?<!(?<![\p{L}])(?:\p{Lu}|Me|MM|Mme|Dr|Pr|St|art|cf|p)\.)(?<=[.!?…])\s+(?=[\p{Lu}«"\uE000])|(?<![:\s])\s*<\/(?:p|li|h[1-6]|td|th|tr|div|ul|ol|table|blockquote)>/u;
+const MARQUE_LIEN = "\uE000";
+
+/**
+ * Texte lu par le seul code « avocat » : l'adresse et le texte d'un lien vers une source du dossier
+ * (adresse EXACTE, comme au contrôle des liens) sont neutralisés, sauf si la phrase du lien parle de
+ * relecture ou de validation.
+ */
+function sansNomsDeSources(texte: string, adresses: ReadonlyArray<string>): string {
+  const sources = new Set(adresses.filter((u) => /^https?:\/\//i.test(u)));
+  const liens: Array<{ entier: string; neutre: string; lu: string }> = [];
+  const marque = texte.replace(LIEN_ENTIER, (entier, ouvrante: string, ancre: string) => {
+    const hrefs = hrefsDe(ouvrante);
+    if (hrefs.length !== 1 || !sources.has(hrefs[0]!)) return entier;
+    const neutre = `${ouvrante.split(hrefs[0]!).join("")}source</a>`;
+    liens.push({ entier, neutre, lu: ancre });
+    return `${MARQUE_LIEN}${liens.length - 1}${MARQUE_LIEN}`;
+  });
+  if (liens.length === 0) return texte;
+  const gardes = new Set<number>();
+  for (const phrase of marque.split(FIN_DE_PHRASE)) {
+    const dedans = [...phrase.matchAll(/\uE000(\d+)\uE000/g)].map((m) => Number(m[1]));
+    if (dedans.length === 0) continue;
+    const lisible = texteLu(phrase.replace(/\uE000(\d+)\uE000/g, (_, i) => liens[Number(i)]!.lu))
+      .replace(/<[^>]*>/g, " ")
+      .normalize("NFD")
+      .replace(/\p{M}/gu, "");
+    if (PHRASE_DE_RELECTURE.test(lisible)) for (const i of dedans) gardes.add(i);
+  }
+  return marque.replace(/\uE000(\d+)\uE000/g, (_, i) =>
+    gardes.has(Number(i)) ? liens[Number(i)]!.entier : liens[Number(i)]!.neutre,
+  );
+}
+
+/**
+ * Détection déterministe (code, pas modèle) : rend les codes de règles de marque violées.
+ * `adressesSources` : adresses du dossier de l'article ; ne change que le code « avocat ».
+ */
+export function verifierReglesMarque(
+  texte: string,
+  adressesSources?: ReadonlyArray<string>,
+): string[] {
   const lu = texteLu(texte);
+  const luAvocat = adressesSources ? sansNomsDeSources(texte, adressesSources) : texte;
   const codes = MOTIFS_MARQUE.filter(([code, motif]) =>
-    motif.test(code === "ville_siege" ? lu : texte),
+    motif.test(code === "ville_siege" ? lu : code === "avocat" ? luAvocat : texte),
   ).map(([code]) => code);
   if (compterAppelsAction(texte) > CTA_MAX) codes.push("cta_multiple");
   return codes;
