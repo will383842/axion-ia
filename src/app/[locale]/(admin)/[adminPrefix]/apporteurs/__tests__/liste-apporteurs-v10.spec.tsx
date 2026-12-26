@@ -56,6 +56,20 @@ vi.mock("@/features/apporteurs-reseau/requetes-console", () => ({
   rechercherApporteurs: async () => ({ ids: ["a1"], partielle: false }),
 }));
 
+vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => undefined }) }));
+vi.mock("../_listes/actions", () => ({
+  enregistrerVueListe: async () => undefined,
+  retirerVueListe: async () => undefined,
+}));
+// La lecture V10 a son propre test (`_listes/__tests__`) : ici, mêmes lignes, pages de 2.
+vi.mock("../_listes/lecture", () => ({
+  lireListeApporteurs: async ({ page, criteres }: { page: number; criteres: { q: string } }) => {
+    const total = criteres.q ? 1 : h.total["signe"]!;
+    const pages = Math.max(1, Math.ceil(total / 2));
+    return { lignes: h.lignes, total, pages, page: Math.min(pages, page) };
+  },
+}));
+
 import Page from "../page";
 
 const ligne = (id: string, statut: string) => ({
@@ -80,7 +94,10 @@ const rendre = async (sp: Record<string, string> = {}) =>
   );
 
 const formulaires = (html: string) =>
-  [...html.matchAll(/<form\b[^>]*>/g)].map((m) => m[0]).filter((f) => !f.includes('role="search"'));
+  [...html.matchAll(/<form\b[^>]*>/g)]
+    .map((m) => m[0])
+    // La recherche et les vues enregistrées sont propres à la V10.
+    .filter((f) => !f.includes('role="search"') && !f.includes("data-vues"));
 const liens = (html: string) => [...html.matchAll(/href="([^"]+)"/g)].map((m) => m[1]!).sort();
 
 beforeEach(() => {
