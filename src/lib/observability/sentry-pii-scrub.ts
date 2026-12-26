@@ -66,6 +66,54 @@ function nettoyerContexts(event: { contexts?: Record<string, unknown> | undefine
   if (trace?.data !== undefined) {
     trace.data = redactRecord(trace.data) ?? {};
   }
+  // `nextjs.request_path` (posé par `captureRequestError`) est aussi le chemin brut.
+  const next = event.contexts?.["nextjs"] as Record<string, unknown> | undefined;
+  if (next !== undefined && event.contexts) {
+    event.contexts["nextjs"] = redactRecord(next) ?? {};
+  }
+}
+
+/** Source citée par une pile d'appels : ce n'est jamais un lien à masquer. */
+const CLES_DE_SOURCE = new Set(["module", "context_line", "pre_context", "post_context"]);
+/** `features/booking/actions.ts` est un fichier, pas un lien `/booking/<…>`. */
+const FICHIER_SOURCE = /\.[cm]?[jt]sx?(?::\d+)*$/;
+
+/** Copie d'une valeur où chaque texte, à toute profondeur, a ses segments de lien masqués. */
+function masquerLiensEnProfondeur(valeur: unknown, cle = "", profondeur = 0): unknown {
+  if (CLES_DE_SOURCE.has(cle)) return valeur;
+  if (typeof valeur === "string") {
+    if ((cle === "filename" || cle === "abs_path") && FICHIER_SOURCE.test(valeur)) return valeur;
+    return masquerSegmentsSensibles(valeur);
+  }
+  if (profondeur > 12 || valeur === null || typeof valeur !== "object") return valeur;
+  if (Array.isArray(valeur)) {
+    return valeur.map((v) => masquerLiensEnProfondeur(v, cle, profondeur + 1));
+  }
+  const proto = Object.getPrototypeOf(valeur) as unknown;
+  if (proto !== Object.prototype && proto !== null) return valeur;
+  return Object.fromEntries(
+    Object.entries(valeur).map(([k, v]) => [k, masquerLiensEnProfondeur(v, k, profondeur + 1)]),
+  );
+}
+
+/**
+ * Dernière passe, sur l'évènement ENTIER : un lien personnel peut se trouver dans n'importe quel
+ * champ. Elle n'applique que les motifs de route, qui ne touchent ni les identifiants de trace ni
+ * les dates. `sdkProcessingMetadata` (interne au SDK, jamais envoyé) est laissé tel quel.
+ *
+ * L'état du routeur est retiré partout : il recopie, encodés, les segments et paramètres de la page.
+ */
+function nettoyerLiens(event: object): void {
+  const cible = event as Record<string, unknown>;
+  const entetes = (cible["request"] as ErrorEvent["request"])?.headers;
+  if (entetes) {
+    for (const k of Object.keys(entetes)) {
+      if (k.toLowerCase() === "next-router-state-tree") delete entetes[k];
+    }
+  }
+  for (const [k, v] of Object.entries(cible)) {
+    if (k !== "sdkProcessingMetadata") cible[k] = masquerLiensEnProfondeur(v);
+  }
 }
 
 /**
@@ -108,9 +156,18 @@ const SEGMENTS_SECRETS: ReadonlyArray<RegExp> = [
   /(\/formateur\/dossier\/[0-9a-fA-F-]{36}\/)[^/?#]+/gi,
   // Liens à jeton de l'équipe (questionnaire, retrait) : jeton base64url de 43 caractères.
   /(\/equipe\/(?:questionnaire|retrait)\/)[^/?#]+/gi,
+  // Autres liens personnels du site : enquête stagiaire, connexion et mission formateur, connexion à
+  // l'espace ressources, avis, questionnaire préalable et rappels, suivi de financement.
+  /(\/portail\/enquete\/)[^/?#\s"']+/gi,
+  /(\/espace-(?:formateur|ressources)\/(?:connexion|mission)\/)[^/?#\s"']+/gi,
+  /(\/avis\/(?:donner|collaborateur)\/[^/?#\s"']+\/)[^/?#\s"']+/gi,
+  /(\/questionnaire\/(?:preaudit|rappels)\/[^/?#\s"']+\/)[^/?#\s"']+/gi,
+  /(\/api\/questionnaire-preaudit\/[^/?#\s"']+\/)[^/?#\s"']+/gi,
+  /(\/api\/qualiopi\/suivi-opco\/)[^/?#\s"']+/gi,
   // Lien « Recevoir le guide » (`?j=<jeton signé>`) et téléchargement du guide (`?t=<jeton>`) :
   // le jeton vit dans la QUERY, sous n'importe quel chemin (y compris les 307 / redirections).
-  /((?:^|[?&])(?:j|t)=)[^&#\s]+/g,
+  // Même règle pour `?token=`, `?jeton=` et `?email=`.
+  /((?:^|[?&])(?:j|t|token|jeton|email)=)[^&#\s"']+/g,
 ];
 
 /** Remplace le segment secret de ces routes par `[TOKEN]`, en gardant la route lisible. */
@@ -155,7 +212,7 @@ function redactString(input: unknown): unknown {
  * on SUPPRIME, sans chercher à reconnaître.
  */
 const ROUTE_A_REQUETE_SECRETE =
-  /^(?:[A-Z]+\s+)?(?:https?:\/\/[^/]+)?(?:\/(?:fr|en))?\/(?:equipe\/(?:questionnaire|retrait)|questionnaire|document|apporteur\/dossier|portail\/signer|formateur\/dossier|guide-reseau|api\/guide-ia\/telecharger)(?:\/|$|\?)/i;
+  /^(?:[A-Z]+\s+)?(?:https?:\/\/[^/]+)?(?:\/(?:fr|en))?\/(?:equipe\/(?:questionnaire|retrait)|questionnaire|document|apporteur\/dossier|portail\/(?:signer|enquete|acces|emarger|presence)|formateur\/dossier|espace-formateur\/(?:connexion|mission)|espace-ressources\/connexion|avis\/(?:donner|collaborateur)|api\/questionnaire-preaudit|api\/qualiopi\/suivi-opco|guide-reseau|api\/guide-ia\/telecharger)(?:\/|$|\?)/i;
 
 /**
  * Routes de la CONSOLE dont la requête porte un IBAN en ENTRÉE (plan apporteurs-changement-iban, §2.2 point 12,
@@ -310,6 +367,13 @@ export function piiScrubBeforeSend(event: ErrorEvent, _hint?: EventHint): ErrorE
   // CHEMIN BRUT de la requête, jeton compris.
   nettoyerContexts(event);
 
+  // Nom de transaction et messages : le chemin brut de la requête y figure.
+  if (typeof event.transaction === "string") {
+    event.transaction = redactString(event.transaction) as string;
+  }
+  if (typeof event.message === "string") event.message = redactString(event.message) as string;
+  nettoyerLiens(event);
+
   // 7. server_name (peut contenir hostname interne)
   if (event.server_name) event.server_name = "[server]";
 
@@ -335,7 +399,7 @@ export function piiScrubBeforeSendTransaction(
   // Purge AVANT le masquage du nom : la détection lit la route d'origine.
   purgerRequeteSecrete(event);
   if (typeof event.transaction === "string") {
-    event.transaction = masquerSegmentsSensibles(event.transaction);
+    event.transaction = redactString(event.transaction) as string;
   }
   if (event.request) {
     viderRequeteDesDocuments(event.request); // ADR 0063
@@ -374,5 +438,6 @@ export function piiScrubBeforeSendTransaction(
     });
   }
   nettoyerContexts(event);
+  nettoyerLiens(event);
   return event;
 }
