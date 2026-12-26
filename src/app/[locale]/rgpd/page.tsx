@@ -49,11 +49,21 @@ export default async function Rgpd({ params }: Props) {
     return (
       <CorpsLegal2027
         isFr={isFr}
-        cheminFil={isFr ? p.pathFr : p.pathEn}
+        locale={loc}
+        canonicalPath={isFr ? p.pathFr : p.pathEn}
         title={copy.title}
         {...(copy.titleEm !== undefined ? { titleEm: copy.titleEm } : {})}
         intro={copy.intro}
         sections={copy.sections}
+        relatedLinks={[
+          {
+            href: "/politique-confidentialite",
+            label: isFr ? "Politique de confidentialité" : "Privacy policy",
+          },
+          { href: "/sous-processeurs", label: isFr ? "Sous-processeurs" : "Sub-processors" },
+          { href: "/mes-donnees", label: isFr ? "Exercer mes droits" : "Exercise my rights" },
+          { href: "/contact", label: isFr ? "Contact" : "Contact" },
+        ]}
       />
     );
   }
