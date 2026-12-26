@@ -2,7 +2,7 @@
  * Tombstone — page "Cette ressource a été retirée" (soft-410).
  *
  * Audit indexation 2026-05-15 P0-7. Cf. `server/content-gen/tombstone.ts` pour
- * la doctrine et la limite Next 16 (status 200 + signals noindex). Le pendant
+ * la doctrine (signaux noindex ; 410 posé par le proxy si l'article est archivé). Le pendant
  * IndexNow ping `URL_DELETED` est envoyé côté serveur action lifecycle.
  *
  * Cible : pages `/fr/blog/[slug]` + `/fr/actualites/[slug]` quand l'Article est

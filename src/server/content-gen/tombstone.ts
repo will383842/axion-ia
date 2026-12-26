@@ -11,16 +11,16 @@
  *   (a) un middleware Edge avec lookup Redis (incompatible ioredis self-hosted)
  *   (b) un Route Handler dédié (conflit conventions avec page.tsx)
  *
- * Compromis V1 : "soft-410" — page render normalement (status 200) mais avec :
+ * Contenu ARCHIVÉ : le proxy sert cette page en 410 (`lib/content/articles-retires-edge.ts`).
+ * La page elle-même (et un article repassé en brouillon) garde le "soft-410", avec :
  *   - `<meta name="robots" content="noindex, nofollow">` côté HTML
  *   - `<meta http-equiv="X-Robots-Tag" content="noindex, nofollow">` côté HTTP-equiv
  *   - Message UX explicite "Cette ressource a été retirée"
  *   - JSON-LD `discontinued` Schema.org WebPage isAccessibleForFree=false
  *
  * Google interprète cette combinaison ~équivalente à un 410 réel pour la
- * désindexation (signal "this URL is gone", confirmé par John Mueller). Le code
- * V2 ajoutera un middleware Edge + lookup Redis-edge pour vrai 410. À ce jour
- * le patch garde Bing/Yandex/Perplexity capable de désindexer via IndexNow
+ * désindexation (signal "this URL is gone", confirmé par John Mueller).
+ * Ce signal garde Bing/Yandex/Perplexity capable de désindexer via IndexNow
  * ping `URL_DELETED` envoyé en parallèle (cf. audit P0-6 + P0-8).
  */
 
