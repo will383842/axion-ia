@@ -17,6 +17,7 @@ import { detailExamenPresentations, type EtatExamenDetail } from "./examen-commi
 import { signalerErreurReseau } from "./signaler";
 import { tableAbsente } from "./reservation-presentation";
 import { paiementIntegralLe } from "./paiement-integral";
+import { PREFIXE_MOTIF_PRIME_A_REPRENDRE } from "./challenge-regles";
 import { facturesClientDesLignes } from "./prime-challenge";
 import {
   dateEmissionDeLaPiece,
@@ -187,6 +188,25 @@ export async function lireEspaceCommissions(
     ...(examen?.nonRetenues ?? []),
   ]);
 
+  // Prime suspendue : gel d'un recompte ou litige ? Seuls les identifiants sont lus, jamais le motif.
+  const primesSuspendues = mesCommissions.flatMap((c) =>
+    c.activite === "prime_challenge" && c.litigeDepuis ? [c.id] : [],
+  );
+  const geleesParRecompte = new Set(
+    primesSuspendues.length === 0
+      ? []
+      : (
+          await prisma.commissionApporteur.findMany({
+            where: {
+              apporteurId,
+              id: { in: primesSuspendues },
+              litigeMotif: { startsWith: PREFIXE_MOTIF_PRIME_A_REPRENDRE },
+            },
+            select: { id: true },
+          })
+        ).map((c) => c.id),
+  );
+
   const vue = assemblerEspaceCommissions({
     apporteurId,
     presentationsSuspendues,
@@ -209,6 +229,7 @@ export async function lireEspaceCommissions(
     reservations,
     commissions: mesCommissions.map(({ presentation, factureId: _factureId, ...c }) => ({
       ...c,
+      geleeParRecompte: geleesParRecompte.has(c.id),
       presentationApporteurId: presentation?.apporteurId ?? null,
     })),
     tronque,
