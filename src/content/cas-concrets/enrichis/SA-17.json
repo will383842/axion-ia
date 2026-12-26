@@ -1,9 +1,9 @@
 {
   "id": "SA-17",
-  "requete_principale": "planning des manipulateurs en imagerie",
-  "titre_question": "Planning des manipulateurs en imagerie : que fait l'IA ?",
-  "meta_description": "Le planning des manipulateurs en imagerie avec l'IA : absences, appareils et créneaux libérés. Exemple : une annulation d'IRM et un absent au scanner.",
-  "reponse_directe": "Pour le planning des manipulateurs en imagerie, l'IA propose des remplacements et des patients en attente quand une absence ou une annulation est saisie. Le responsable valide chaque proposition avant tout rappel, sur un planning qu'Axion-IA.com met en place avec les centres d'imagerie.",
+  "requete_principale": "planning de manipulateurs radio",
+  "titre_question": "Comment gérer un planning de manipulateurs radio avec l'IA ?",
+  "meta_description": "Le planning de manipulateurs radio avec l'IA : absences, appareils et créneaux libérés. Exemple : une annulation d'IRM et un absent au scanner.",
+  "reponse_directe": "Pour gérer un planning de manipulateurs radio, l'IA propose des remplacements et des patients en attente quand une absence ou une annulation est saisie. Le responsable valide chaque proposition avant tout rappel, sur un planning qu'Axion-IA.com met en place avec les centres d'imagerie.",
   "definition": "Le planning des manipulateurs en imagerie répartit les personnes entre les appareils, les salles et les horaires, en tenant compte des absences et des rendez-vous prévus.",
   "intertitres": {
     "gain": "Proposer une solution au créneau libéré",

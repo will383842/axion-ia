@@ -37,6 +37,11 @@
           "id": "JC-28",
           "slug": "lettres-de-mission-et-honoraires-revus",
           "phrase": "En cabinet comptable, vous comparez le temps fourni à chaque client avec les honoraires convenus, puis vous décidez quoi proposer."
+        },
+        {
+          "id": "PI-31",
+          "slug": "temps-passes-connus-projet-par-projet",
+          "phrase": "En agence ou en cabinet, vous comparez les heures passées sur chaque projet aux heures vendues, pour fixer vos prochains prix."
         }
       ]
     },
@@ -89,6 +94,21 @@
           "id": "SP-16",
           "slug": "revisions-de-loyer-et-charges-preparees",
           "phrase": "En gestion locative, vous suivez la date de révision de chaque bail et contrôlez les courriers préparés avant de les signer."
+        },
+        {
+          "id": "ME-23",
+          "slug": "marge-de-chaque-plat-recalculee",
+          "phrase": "Quand un tarif fournisseur change, le chef voit le nouveau coût de chaque plat concerné, puis décide seul des prix à la carte."
+        },
+        {
+          "id": "NV-09",
+          "slug": "faites-suivre-vos-prix-appliquant-clauses-contrats",
+          "phrase": "Pour un contrat entre professionnels, la révision de prix est calculée selon votre clause validée, et vous validez chaque lettre."
+        },
+        {
+          "id": "NV-57",
+          "slug": "protegez-votre-marge-etiquettes-au-cours-or",
+          "phrase": "Bijoutier, vous recevez chaque mois le coût de remplacement recalculé de chaque pièce et fixez vous-même le prix affiché."
         }
       ]
     },

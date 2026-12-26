@@ -69,6 +69,11 @@
           "id": "AA-52",
           "slug": "factures-d-energie-et-telephonie-controlees",
           "phrase": "Vous comparez vos factures d'énergie et de téléphone par mois et par site, et repérez la ligne ou la consommation anormale."
+        },
+        {
+          "id": "AO-24",
+          "slug": "liste-prestataires-et-acces-aux-donnees",
+          "phrase": "Depuis vos factures, vous obtenez la liste des prestataires informatiques, leurs fins de contrat et les services qui font doublon, puis vous tranchez."
         }
       ]
     },
@@ -85,6 +90,11 @@
           "id": "TR-06",
           "slug": "materiel-garanties-assurances-valeur-comptable",
           "phrase": "Vous gardez pour chaque appareil sa facture et la durée de couverture, pour vérifier avec le vendeur si une réparation est prise en charge avant de la payer."
+        },
+        {
+          "id": "G-13",
+          "slug": "qui-peut-engager-quelle-depense",
+          "phrase": "Avant tout achat important, la personne désignée reçoit une demande indiquant le coût total, la durée et la date de sortie, puis décide."
         }
       ]
     },

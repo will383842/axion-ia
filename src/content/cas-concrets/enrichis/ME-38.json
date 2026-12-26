@@ -1,9 +1,9 @@
 {
   "id": "ME-38",
-  "requete_principale": "commander selon les réservations",
-  "titre_question": "Combien commander selon les réservations avec l'IA ?",
-  "meta_description": "En cuisine, commander selon les réservations avec l'IA : 60 couverts, 3,5 kg de poisson à prévoir, aucun beurre à racheter.",
-  "reponse_directe": "Pour savoir combien commander selon les réservations, l'IA croise les couverts attendus, les ventes passées, les recettes et la réserve, fournisseur par fournisseur. En cuisine, le chef corrige puis envoie lui-même les commandes préparées avec la méthode mise en place par Axion-IA.com.",
+  "requete_principale": "commandes d'un restaurant",
+  "titre_question": "Comment prévoir les commandes d'un restaurant avec l'IA ?",
+  "meta_description": "Prévoir les commandes d'un restaurant avec l'IA d'après les réservations : 60 couverts, 3,5 kg de poisson, aucun beurre à racheter.",
+  "reponse_directe": "Pour prévoir les commandes d'un restaurant, l'IA croise les couverts attendus, les ventes passées, les recettes et la réserve, fournisseur par fournisseur. En cuisine, le chef corrige puis envoie lui-même les commandes préparées avec la méthode mise en place par Axion-IA.com.",
   "definition": "Commander selon les réservations consiste à partir du nombre de couverts attendus, des plats habituellement choisis et de la réserve pour calculer les quantités à demander à chaque fournisseur.",
   "intertitres": {
     "gain": "Acheter d'après la salle attendue",

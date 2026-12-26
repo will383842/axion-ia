@@ -487,3 +487,29 @@ describe("questionsConnues (GEO-D)", () => {
     ]);
   });
 });
+
+describe("sortieDepuisContenu : avis « à nuancer » (C44)", () => {
+  it("écrit sur la fiche du job (chaine.corrections), et seulement ces avis", () => {
+    const r = sortieDepuisContenu(
+      contenu({
+        correctionsARelire: [
+          {
+            section: 0,
+            probleme: "affirmation_a_nuancer : affirmation à nuancer « Une phrase. »",
+            attendu: "",
+            demandeePar: "verificateur",
+          },
+          { section: "global", probleme: "meta_longueur", attendu: "", demandeePar: "editeur" },
+        ],
+      }),
+      sujet(),
+    );
+    expect((r["chaine"] as { corrections?: unknown }).corrections).toEqual([
+      {
+        section: 0,
+        probleme: "affirmation_a_nuancer : affirmation à nuancer « Une phrase. »",
+        demandeePar: "verificateur",
+      },
+    ]);
+  });
+});

@@ -256,7 +256,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Gagnez de la marge en proposant le bon complément",
       "Au comptoir, les compléments utiles affichés au vendeur",
-      "Quel complément au comptoir l'IA peut-elle suggérer ?",
+      "Comment proposer un complément au comptoir avec l'IA ?",
     ],
   },
   {
@@ -480,7 +480,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Passez à la facture électronique sans bloquer vos encaissements",
       "Des fiches clients remises au propre avant la facture électronique",
-      "Que vérifie l'IA avant la facture électronique ?",
+      "Comment préparer la facture électronique avec l'IA ?",
     ],
   },
   {
@@ -1973,7 +1973,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Les commandes aux fournisseurs de la restauration préparées d'après les réservations",
       "Des commandes de cuisine préparées d'après les couverts attendus",
-      "Combien commander selon les réservations avec l'IA ?",
+      "Comment prévoir les commandes d'un restaurant avec l'IA ?",
     ],
   },
   {
@@ -2681,7 +2681,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Vos sites servis même quand un agent manque à l'aube",
       "Chercher un remplaçant quand un agent manque à l'aube",
-      "Remplacer un agent de propreté : comment l'IA aide-t-elle ?",
+      "Comment remplacer un agent de propreté absent avec l'IA ?",
     ],
   },
   {
@@ -3043,7 +3043,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Reprendre vite après un sinistre et garder vos clients",
       "Les clients à prévenir et les commandes à déplacer après un sinistre",
-      "Clients après un sinistre : comment les prévenir avec l'IA ?",
+      "Comment prévenir ses clients après un sinistre avec l'IA ?",
     ],
   },
   {
@@ -3251,7 +3251,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Le planning des appareils et des manipulateurs d'un centre d'imagerie",
       "Appareils et manipulateurs réunis sur un même planning d'imagerie",
-      "Planning des manipulateurs en imagerie : que fait l'IA ?",
+      "Comment gérer un planning de manipulateurs radio avec l'IA ?",
     ],
   },
   {
@@ -3695,7 +3695,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Les avis des acheteurs lus pour améliorer les produits et les fiches",
       "Les avis de votre boutique lus pour améliorer les fiches",
-      "Avis clients et fiches produit : que peut faire l'IA ?",
+      "Comment corriger ses fiches produit avec les avis et l'IA ?",
     ],
   },
   {
@@ -3766,7 +3766,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     slug: "menage-des-chambres-selon-departs-et-arrivees",
     titres: [
       "Le ménage des chambres ordonné selon départs et arrivées",
-      "Peut-on revoir l'ordre des chambres à préparer avec l'IA ?",
+      "Comment organiser le ménage des chambres d'hôtel avec l'IA ?",
     ],
   },
   {
@@ -4362,7 +4362,7 @@ export const INDEX_CAS_CONCRETS: ReadonlyArray<EntreeIndexCas> = [
     titres: [
       "Préparez la bonne quantité et vendez plus avec moins de pertes",
       "Vos quantités du lendemain proposées selon l'emplacement et le temps",
-      "Quantités au camion-restaurant : comment prévoir avec l'IA ?",
+      "Comment prévoir les quantités d'un food truck avec l'IA ?",
     ],
   },
   {

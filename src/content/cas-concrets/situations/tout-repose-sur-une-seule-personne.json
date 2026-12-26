@@ -32,6 +32,11 @@
           "id": "AO-38",
           "slug": "livret-accueil-qui-repond-aux-questions",
           "phrase": "Le nouveau pose ses questions courantes à un livret tenu à jour et à un assistant, sans interrompre chaque fois les mêmes collègues."
+        },
+        {
+          "id": "OC-11",
+          "slug": "procedures-ecrites-depuis-le-geste-metier",
+          "phrase": "La personne expérimentée dicte sa procédure d'atelier, vous obtenez des étapes numérotées et les points à préciser, puis le responsable valide la sécurité."
         }
       ]
     },
@@ -58,6 +63,11 @@
           "id": "JC-18",
           "slug": "questions-de-contrat-des-equipes-traitees",
           "phrase": "Vos équipes retrouvent les réponses de contrat déjà validées par votre avocat ou juriste ; toute question nouvelle leur est transmise."
+        },
+        {
+          "id": "OR-23",
+          "slug": "actes-communaux-solides-transmis-et-archives",
+          "phrase": "Le secrétariat d'une petite commune retrouve un acte par numéro, date, sujet ou lieu, et voit les étapes qui restent à cocher."
         }
       ]
     },
@@ -69,6 +79,11 @@
           "id": "OC-46",
           "slug": "une-seule-adresse-pour-les-demandes",
           "phrase": "Chaque demande interne arrive au bon responsable par une adresse unique et reste suivie jusqu'à sa solution, sans être perdue en route."
+        },
+        {
+          "id": "OC-41",
+          "slug": "passation-preparee-avant-une-absence",
+          "phrase": "Avant ses congés, la personne relit un dossier réunissant affaires ouvertes, engagements, contacts et prochaines étapes, pour que ses collègues prennent la suite."
         }
       ]
     },
@@ -85,6 +100,21 @@
           "id": "IS-08",
           "slug": "depart-salarie-acces-fermes-clients-transmis",
           "phrase": "Vous cochez chaque accès à fermer, chaque service à arrêter et chaque client à confier, puis décidez du sort des fichiers."
+        },
+        {
+          "id": "MV-23",
+          "slug": "transmission-familiale-clients-et-commandes-gardes",
+          "phrase": "En menuiserie familiale, le repreneur et le dirigeant partagent un calendrier des rendez-vous, des documents et des présentations aux clients réguliers."
+        },
+        {
+          "id": "MV-25",
+          "slug": "passation-de-president-financeurs-et-adherents-gardes",
+          "phrase": "Pour changer de présidence, le bureau de l'association dispose d'une liste unique des contacts, dossiers en cours, dates et responsables."
+        },
+        {
+          "id": "PI-04",
+          "slug": "passation-preparee-avant-chaque-depart",
+          "phrase": "Le salarié sur le départ relit la liste mise au net de ses dossiers clients, et le dirigeant désigne ensuite les remplaçants."
         }
       ]
     }

@@ -23,6 +23,16 @@
           "id": "CV-54",
           "slug": "sachez-quand-renforcer-l-accueil",
           "phrase": "Vous lisez chaque lundi les pics, les creux et les demandes restées sans réponse, puis vous décidez avec votre équipe où les présences sont utiles."
+        },
+        {
+          "id": "SP-19",
+          "slug": "planning-des-vendeurs-selon-l-affluence",
+          "phrase": "En magasin, un nombre de personnes est proposé par créneau selon l'affluence passée et les souhaits recueillis, puis le directeur affecte et valide."
+        },
+        {
+          "id": "SP-27",
+          "slug": "plannings-salle-et-cuisine-selon-les-reservations",
+          "phrase": "Le restaurateur rapproche couverts réservés et événements en ville, reçoit un effectif proposé pour chaque service et compose lui-même son équipe."
         }
       ]
     },

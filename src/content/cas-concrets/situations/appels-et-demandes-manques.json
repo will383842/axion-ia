@@ -22,6 +22,11 @@
           "id": "IS-15",
           "slug": "demandes-clients-qui-n-arrivaient-plus",
           "phrase": "Vos pages qui amènent des clients sont essayées chaque jour, formulaire compris, et vous recevez une alerte dès qu'une anomalie apparaît."
+        },
+        {
+          "id": "AO-59",
+          "slug": "formulaire-du-site-controle-regulierement",
+          "phrase": "Un essai régulier de votre formulaire de contact vous alerte quand il n'arrive plus, et une personne répare la panne sur le site."
         }
       ]
     },
@@ -70,6 +75,11 @@
           "id": "MC-43",
           "slug": "devis-chauffage-solaire-qualifies-plus-vite",
           "phrase": "En chauffage solaire, le prospect précise toit et consommation, et vous obtenez un premier devis préparé avant que le technicien ne vérifie sur place."
+        },
+        {
+          "id": "NV-52",
+          "slug": "signez-plus-chantiers-apres-tempete-urgences-servies",
+          "phrase": "Après une tempête, le couvreur voit les appels triés par urgence et secteur selon ses critères, puis relit chaque devis."
         }
       ]
     },
@@ -81,6 +91,11 @@
           "id": "SP-41",
           "slug": "candidats-suivis-jusqu-a-l-inscription",
           "phrase": "Dans un organisme de formation, chaque candidat reçoit une réponse adaptée et vous voyez quelle suite reste à donner jusqu'à l'inscription."
+        },
+        {
+          "id": "SP-26",
+          "slug": "banquets-et-groupes-suivis-jusqu-au-paiement",
+          "phrase": "Au restaurant, chaque demande de repas d'entreprise garde menu, convives, acompte et prochain rappel sur une fiche validée avant envoi."
         }
       ]
     }

@@ -1,9 +1,9 @@
 {
   "id": "SP-22",
-  "requete_principale": "fiches produit",
-  "titre_question": "Avis clients et fiches produit : que peut faire l'IA ?",
-  "meta_description": "Corriger ses fiches produit d'après les avis avec l'IA : les sujets qui reviennent, comptés et illustrés, sur vingt-quatre avis fictifs d'un sac.",
-  "reponse_directe": "À partir des avis clients, l'IA peut désigner les fiches produit à corriger : celles où les mêmes sujets reviennent, avec quelques extraits. Le responsable produit tranche, à partir d'une synthèse qu'Axion-IA.com prépare pour les boutiques en ligne en TPE ou en PME.",
+  "requete_principale": "corriger ses fiches produit",
+  "titre_question": "Comment corriger ses fiches produit avec les avis et l'IA ?",
+  "meta_description": "Comment corriger ses fiches produit d'après les avis avec l'IA : les sujets qui reviennent, comptés et illustrés, sur vingt-quatre avis fictifs d'un sac.",
+  "reponse_directe": "À partir des avis clients, l'IA aide à corriger ses fiches produit : elle désigne celles où les mêmes sujets reviennent, avec quelques extraits. Le responsable produit tranche, à partir d'une synthèse qu'Axion-IA.com prépare pour les boutiques en ligne en TPE ou en PME.",
   "definition": "Corriger les fiches produit d'après les avis consiste à repérer les remarques qui reviennent, puis à préciser la taille, la notice ou la description concernée.",
   "intertitres": {
     "gain": "Lire ce qui revient, produit par produit",

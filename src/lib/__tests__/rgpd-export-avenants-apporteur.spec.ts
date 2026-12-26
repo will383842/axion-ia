@@ -173,7 +173,7 @@ describe("export art. 15 : avenants et accord de page provisoire", () => {
     }
   });
 
-  it("fin demandée : initiative et date, jamais le motif", async () => {
+  it("fin demandée : initiative et date, jamais le texte du motif", async () => {
     m.avenantsPage.mockResolvedValue([
       {
         version: "demandes-appel-v1",
@@ -197,9 +197,18 @@ describe("export art. 15 : avenants et accord de page provisoire", () => {
     expect(r.apporteur!.avenantsPage![0]!.preuve).toEqual({
       cases: [],
       navigateur: null,
-      fin: { initiative: "apporteur", demandeeLe: le.toISOString() },
+      fin: {
+        initiative: "apporteur",
+        demandeeLe: le.toISOString(),
+        motif: "motif disponible sur demande écrite sous un mois (contact@axion-ia.com)",
+      },
     });
     expect(JSON.stringify(r)).not.toContain("MOTIF-SAISI");
+  });
+
+  it("sans fin demandée, la mention du motif ne sort pas", async () => {
+    const r = JSON.stringify(await exporterReseauApporteurPour("a@exemple.fr"));
+    expect(r).not.toContain("motif disponible sur demande");
   });
 
   it("jamais d'empreinte d'IP, de clé de fichier ni de texte rempli", async () => {

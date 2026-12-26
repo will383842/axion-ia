@@ -1,9 +1,9 @@
 {
   "id": "AA-12",
-  "requete_principale": "avant la facture électronique",
-  "titre_question": "Que vérifie l'IA avant la facture électronique ?",
-  "meta_description": "Fiches clients avant la facture électronique : l'IA repère les champs vides. Exemple fictif : deux adresses qui diffèrent d'un chiffre.",
-  "reponse_directe": "Avant la facture électronique, l'IA vérifie vos fiches clients : elle repère les champs vides et les informations différentes d'un document à l'autre. Les corrections sont choisies par vous, et Axion-IA.com aide les TPE et les PME à contrôler les premiers envois.",
+  "requete_principale": "préparer la facture électronique",
+  "titre_question": "Comment préparer la facture électronique avec l'IA ?",
+  "meta_description": "Préparer la facture électronique avec l'IA : les champs vides des fiches clients repérés. Exemple fictif : deux adresses qui diffèrent d'un chiffre.",
+  "reponse_directe": "Pour préparer la facture électronique, l'IA vérifie vos fiches clients : elle repère les champs vides et les informations différentes d'un document à l'autre. Les corrections sont choisies par vous, et Axion-IA.com aide les TPE et les PME à contrôler les premiers envois.",
   "definition": "Une fiche client pour la facture électronique rassemble les informations qui servent à adresser la facture : nom de l'entreprise, numéro, adresse et contact qui la reçoit.",
   "intertitres": {
     "gain": "Des fiches relues avant le premier envoi",

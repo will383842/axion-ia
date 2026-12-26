@@ -27,6 +27,11 @@
           "id": "ME-42",
           "slug": "paniers-de-la-ferme-commandes-et-tournee",
           "phrase": "Vos clients commandent leurs paniers en ligne ou par message, puis vous préparez la récolte et la livraison à partir d'une seule liste."
+        },
+        {
+          "id": "JC-11",
+          "slug": "actes-a-signifier-suivis-par-tournee",
+          "phrase": "Le commissaire de justice reçoit les actes à signifier regroupés par secteur selon les échéances et les adresses, puis arrête l'ordre de tournée."
         }
       ]
     },
@@ -75,6 +80,16 @@
           "id": "PI-46",
           "slug": "transporteurs-compares-pour-chaque-expedition",
           "phrase": "Pour chaque envoi, vous obtenez un transporteur proposé et expliqué, puis la liste des suppléments facturés qui méritent d'être contestés."
+        },
+        {
+          "id": "SP-34",
+          "slug": "carburant-suivi-vehicule-par-vehicule",
+          "phrase": "Vous suivez les litres et kilomètres de chaque véhicule, et l'atelier vérifie celui qui s'écarte de ses mois précédents."
+        },
+        {
+          "id": "TR-05",
+          "slug": "cout-reel-de-chaque-vehicule",
+          "phrase": "Pour chaque véhicule de société, vous additionnez carburant, entretien et réparations, puis décidez des entretiens à partir de sa fiche."
         }
       ]
     }

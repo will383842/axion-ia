@@ -27,6 +27,21 @@
           "id": "PI-37",
           "slug": "meilleurs-clients-et-produits-en-une-page",
           "phrase": "Une page classe clients, produits et zones par ventes et par marge, et montre votre dépendance à quelques acheteurs."
+        },
+        {
+          "id": "NV-37",
+          "slug": "remontez-marge-grille-remises-tenue-au-comptoir",
+          "phrase": "En négoce, vous suivez la marge par famille de produits et par client professionnel, puis fixez vous-même la grille de remises."
+        },
+        {
+          "id": "NV-53",
+          "slug": "achetez-coupes-au-bon-prix-sachant-ce",
+          "phrase": "En scierie, achat, abattage, transport et ventes portent le même numéro de coupe, pour lire ce que chaque coupe rapporte."
+        },
+        {
+          "id": "NV-54",
+          "slug": "facturez-le-linge-manquant-celui-qui-perd",
+          "phrase": "En blanchisserie, vous voyez chez quels clients l'écart entre linge livré et repris se creuse, puis décidez de la suite."
         }
       ]
     },
@@ -95,6 +110,11 @@
           "id": "NV-70",
           "slug": "encaissez-plus-tot-grace-aux-heures-reelles",
           "phrase": "Pour du matériel partagé en coopérative, les heures relevées au compteur donnent le coût réel de chaque engin et un relevé par adhérent."
+        },
+        {
+          "id": "NV-63",
+          "slug": "baissez-le-cout-tonne-suivant-chaque-engin",
+          "phrase": "En carrière, vous voyez quelle machine pèse le plus en heures, carburant, entretien et arrêts, sans nommer personne."
         }
       ]
     },
