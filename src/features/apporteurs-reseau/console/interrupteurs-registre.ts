@@ -224,6 +224,12 @@ export const VARIABLES_APPORTEUR: readonly VariableApporteur[] = [
     risque: "argent",
   },
   {
+    nom: "APPORTEUR_VERIFIER_ENABLED",
+    libelle: "Vérifier une entreprise",
+    effet:
+      "L'apporteur demande si une entreprise est disponible, depuis « Mes entreprises » du nouvel espace. Le contrat attache un effet à cette vérification, qui n'est pas encore enregistrée : ne pas allumer avant.",
+  },
+  {
     nom: "APPORTEUR_CHALLENGES_CONSOLE_ENABLED",
     libelle: "Challenges : console",
     effet: "La console propose la gestion des challenges.",

@@ -40,7 +40,7 @@ export default async function EntreprisesPage({
   searchParams,
 }: {
   params: Promise<{ id: string; jeton: string }>;
-  searchParams?: Promise<{ etat?: string }>;
+  searchParams?: Promise<{ etat?: string; verification?: string }>;
 }) {
   const { id, jeton } = await params;
   if (id.toLowerCase() === ID_DOSSIER_EXEMPLE) {
@@ -90,6 +90,7 @@ export default async function EntreprisesPage({
         base: `/apporteur/dossier/${dossier.id}/${jeton}`,
       },
       ...liens,
+      verification: (await searchParams)?.verification,
       declaration: (l) => <DeclarationEntreprise id={dossier.id} jeton={jeton} lignesComment={l} />,
     }); // V10 : interrupteur éteint = ce fichier tel quel
 
