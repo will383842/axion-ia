@@ -99,12 +99,16 @@ function jouer(
   inputs: Record<string, string>,
   variables: Record<string, string>,
   reponse: unknown = [],
+  fauxCurl?: string,
 ) {
   const dir = mkdtempSync(path.join(tmpdir(), "reglages-"));
   const evenement = path.join(dir, "event.json");
   writeFileSync(evenement, JSON.stringify({ inputs }));
   writeFileSync(path.join(dir, "reponse.json"), JSON.stringify(reponse));
-  writeFileSync(path.join(dir, "curl"), `#!/bin/bash\ncat "${dir}/reponse.json"\n`);
+  writeFileSync(
+    path.join(dir, "curl"),
+    `#!/bin/bash\n${fauxCurl ?? `cat "${dir}/reponse.json"`}\n`,
+  );
   chmodSync(path.join(dir, "curl"), 0o755);
   const r = spawnSync("bash", ["-c", code], {
     env: {
@@ -383,6 +387,86 @@ describe("lot 6-A2 : relecture après écriture", () => {
     expect(r.code).toBe(1);
     expect(r.sortie).toContain("pas de redéploiement");
     expect(r.sortie).not.toContain("432198");
+  });
+});
+
+describe("lot 6-A2 : relecture quand Coolify ne rend pas les valeurs", () => {
+  const relire = (cle: string, valeur: string, reponse: unknown) =>
+    jouer(
+      script(poser, "Relire après écriture (même valeur partout)"),
+      { valeur },
+      { CLE: cle, CIBLE: "les-deux" },
+      reponse,
+    );
+
+  it.each([
+    [PRIX, "4321987"],
+    ["APPORTEURS_CONTACT_AUTO", "true"],
+    ["APPORTEURS_CONTACT_AUTO", "false"],
+    [PRIX, ""],
+  ])("%s = « %s » : présent sans valeur, passe avec un avertissement", (cle, valeur) => {
+    for (const cachee of [{}, { value: null }, { value: "" }]) {
+      const r = relire(cle, valeur, [
+        { key: cle, is_preview: false, ...cachee },
+        { key: cle, is_preview: true, value: "autre" },
+      ]);
+      expect(r.code).toBe(0);
+      expect(r.sortie).toContain("valeur non rendue par Coolify");
+      expect(r.sortie).not.toContain("relu conforme");
+    }
+  });
+
+  it("APPORTEURS_* : une valeur différente ou une clé absente arrête", () => {
+    const cle = "APPORTEURS_CONTACT_AUTO";
+    expect(relire(cle, "true", [{ key: cle, value: "false", is_preview: false }]).code).toBe(1);
+    expect(relire(cle, "true", [{ key: cle, value: "true", is_preview: true }]).code).toBe(1);
+  });
+
+  it("réponse illisible : arrête un allumage, jamais une extinction", () => {
+    const cle = "APPORTEURS_CONTACT_AUTO";
+    expect(relire(cle, "true", { message: "x" }).code).toBe(1);
+    expect(relire(cle, "false", { message: "x" }).code).toBe(0);
+  });
+
+  it("montant sans valeur rendue : l'état ne dit jamais « retiré »", () => {
+    const r = jouer(script(poser, "Lire l'état actuel"), {}, { CLE: PRIX }, [
+      { key: PRIX, is_preview: false },
+    ]);
+    expect(r.sortie).toContain("non rendue");
+    expect(r.sortie).not.toContain("retiré");
+  });
+});
+
+describe("lot 6-A2 : écriture refusée par le worker", () => {
+  const cle = "APPORTEURS_CONTACT_AUTO";
+  const AVERTIR = "Prévenir si l'écriture est restée incomplète";
+  // Le faux serveur accepte le site (200) et refuse le worker (500), en PATCH comme en POST.
+  const curl = 'if [[ "$*" == *uuid-worker* ]]; then printf 500; else printf 200; fi';
+
+  it.each(["true", "false"])("« %s » : l'écriture échoue et nomme le worker", (valeur) => {
+    const r = jouer(
+      script(poser, "Écrire le drapeau (Production seulement)"),
+      { valeur },
+      { CLE: cle, CIBLE: "les-deux" },
+      [],
+      curl,
+    );
+    expect(r.code).toBe(1);
+    expect(r.sortie).toContain("PATCH ✅ (200)");
+    expect(r.sortie).toContain("worker : POST → 500");
+  });
+
+  it("l'alerte dit que la prochaine mise en ligne appliquera, et rien n'est redéployé", () => {
+    const debut = poser.indexOf(`- name: ${AVERTIR}\n`);
+    const fin = poser.indexOf("- name: Redéployer (POST /api/v1/deploy)");
+    expect(debut).toBeGreaterThan(-1);
+    expect(fin).toBeGreaterThan(debut);
+    expect(poser.slice(debut, fin)).toContain("steps.ecrire.outcome == 'failure'");
+    // Sans `always()` ni `failure()`, l'étape de redéploiement est sautée après un échec.
+    expect(poser.slice(fin)).not.toMatch(/if: .*(always|failure|cancelled)\(\)/);
+    const r = jouer(script(poser, AVERTIR), {}, { CLE: cle });
+    expect(r.sortie).toContain(`::error::${cle}`);
+    expect(r.sortie).toContain("PROCHAINE mise en ligne");
   });
 });
 

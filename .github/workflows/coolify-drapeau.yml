@@ -187,6 +187,7 @@ on:
           - "APPORTEUR_COMMISSION_TEST_ENABLED"
           - "APPORTEUR_PAIEMENT_TELEGRAM_ENABLED"
           - "APPORTEUR_PAIEMENT_TELEGRAM_BOUTON_ENABLED"
+          # Les trois suivants ne sont lus par aucun code aujourd'hui : les poser est sans effet (registre des interrupteurs).
           - "APPORTEUR_ESPACE_DEMARRAGE_ENABLED"
           - "APPORTEUR_PILOTAGE_CONSOLE_ENABLED"
           - "APPORTEUR_RETOURS_ENABLED"
@@ -421,7 +422,7 @@ on:
           # Surveillance des liens sortants des articles (requêtes vers des sites tiers). Cible : worker.
           - "EXTERNAL_LINKS_MONITOR_ENABLED"
       valeur:
-        description: "Valeur : true, false, essai, une date ISO (DOSSIER_FICHE_AUTO_DEPUIS ; ORIGINES_SUIVANTES_DEPUIS, CRM_RESEAU_DECLARATIONS_DEPUIS et CRM_RESEAU_HISTORIQUE_DEPUIS en UTC « Z »), un identifiant de salon, une adresse d'essai, ou 1 à 5 adresses @axion-ia.com (GUIDES_RESEAU_ESSAI_ADRESSES ; vide pour retirer)"
+        description: "Valeur : true, false, essai, une date ISO (DOSSIER_FICHE_AUTO_DEPUIS ; ORIGINES_SUIVANTES_DEPUIS, CRM_RESEAU_DECLARATIONS_DEPUIS et CRM_RESEAU_HISTORIQUE_DEPUIS en UTC « Z »), un identifiant de salon, une adresse d'essai, 1 à 5 adresses @axion-ia.com (GUIDES_RESEAU_ESSAI_ADRESSES ; vide pour retirer), ou un montant en CENTIMES (APPORTEUR_CHALLENGES_PRIX_MINIMUM_CENTS ; vide pour retirer)"
         required: false
         default: "true"
         type: string
@@ -807,7 +808,7 @@ jobs:
             echo "──── $nom ────"
             curl -fsSL -m 20 -H "Authorization: Bearer ${COOLIFY_API_TOKEN}" \
               "${COOLIFY_URL}/api/v1/applications/${uuid}/envs" \
-              | jq -r --arg k "$CLE" '.[] | select(.key == $k) | ((.value // "") | tostring) as $v | "\(.key) = \(if .key == "GUIDES_RESEAU_ESSAI_ADRESSES" then (if $v == "" then "0 adresse(s)" else "\($v | split(",") | length) adresse(s)" end) elif .key == "APPORTEUR_CHALLENGES_PRIX_MINIMUM_CENTS" then (if $v == "" then "retiré (vide)" else "montant masqué" end) elif .key == "APPORTEUR_ESPACE_V10_PILOTES" then "\([$v | split(",")[] | gsub("^\\s+|\\s+$"; "") | select(. != "")] | length) pilote(s)" elif ($v | test("^(true|false)$|^20[0-9]{2}-[0-9]{2}-[0-9]{2}T[0-9:]{8}(Z|[+-][0-9]{2}:[0-9]{2})$")) then $v else "valeur masquée (\($v | length) caractères)" end) (preview=\(.is_preview))"' 2>/dev/null \
+              | jq -r --arg k "$CLE" '.[] | select(.key == $k) | ((.value // "") | tostring) as $v | "\(.key) = \(if .key == "GUIDES_RESEAU_ESSAI_ADRESSES" then (if $v == "" then "0 adresse(s)" else "\($v | split(",") | length) adresse(s)" end) elif .key == "APPORTEUR_CHALLENGES_PRIX_MINIMUM_CENTS" then (if $v == "" then "vide, ou valeur non rendue par Coolify" else "montant masqué" end) elif .key == "APPORTEUR_ESPACE_V10_PILOTES" then "\([$v | split(",")[] | gsub("^\\s+|\\s+$"; "") | select(. != "")] | length) pilote(s)" elif ($v | test("^(true|false)$|^20[0-9]{2}-[0-9]{2}-[0-9]{2}T[0-9:]{8}(Z|[+-][0-9]{2}:[0-9]{2})$")) then $v else "valeur masquée (\($v | length) caractères)" end) (preview=\(.is_preview))"' 2>/dev/null \
               || echo "(lecture impossible)"
           done
 
@@ -848,6 +849,7 @@ jobs:
           echo "SIMULATION : la demande sur $CLE (cible $CIBLE) passe tous les contrôles. Rien n'est écrit ni redéployé."
 
       - name: Écrire le drapeau (Production seulement)
+        id: ecrire
         if: ${{ !inputs.simulation }}
         env:
           COOLIFY_API_TOKEN: ${{ secrets.COOLIFY_API_TOKEN }}
@@ -900,6 +902,7 @@ jobs:
           esac
 
       - name: Relire après écriture (même valeur partout)
+        id: relire
         if: ${{ !inputs.simulation }}
         env:
           COOLIFY_API_TOKEN: ${{ secrets.COOLIFY_API_TOKEN }}
@@ -912,23 +915,46 @@ jobs:
           set -euo pipefail
           [[ "$CLE" =~ ^APPORTEURS?_ ]] || exit 0
           VALEUR=$(jq -r '.inputs.valeur // "true"' "$GITHUB_EVENT_PATH")
+          # Éteindre ou retirer : une relecture en panne ne retient jamais le redéploiement.
+          eteindre=non
+          if [ "$VALEUR" = "false" ] || [ -z "$VALEUR" ]; then eteindre=oui; fi
           verifier() {
-            local uuid="$1" nom="$2" reponse
-            if ! reponse=$(curl -fsSL -m 20 -H "Authorization: Bearer ${COOLIFY_API_TOKEN}" \
+            local uuid="$1" nom="$2" reponse etat
+            if ! reponse=$(curl -fsSL -m 20 --retry 3 --retry-all-errors -H "Authorization: Bearer ${COOLIFY_API_TOKEN}" \
               "${COOLIFY_URL}/api/v1/applications/${uuid}/envs" 2>/dev/null); then
-              echo "::error::$nom : relecture impossible après écriture, pas de redéploiement"; return 1
+              etat=panne
+            else
+              # Copies hors preview seulement. Le jeton n'a pas toujours le droit de lire les valeurs : Coolify rend alors
+              # la clé sans valeur. Ce n'est pas un écart, et ce n'est pas une preuve : on le dit. Rien n'est affiché.
+              etat=$(printf '%s' "$reponse" | jq -rs --arg k "$CLE" --arg v "$VALEUR" '
+                if length != 1 or (.[0] | type) != "array" then "panne"
+                else [.[0][] | select(.key == $k and (.is_preview | not)) | .value | if . == null then "" else tostring end] as $l
+                | if ($l | length) == 0 then "absent"
+                  elif any($l[]; . != "" and . != $v) then "ecart"
+                  elif any($l[]; . == "") then "non_rendue"
+                  else "conforme" end end' 2>/dev/null) || etat=panne
             fi
-            # Au moins une copie hors preview, toutes égales à la valeur demandée. La valeur n'est jamais affichée.
-            if ! printf '%s' "$reponse" | jq -es --arg k "$CLE" --arg v "$VALEUR" 'length == 1 and (.[0] | type == "array") and ([.[0][] | select(.key == $k and (.is_preview | not))] | length > 0 and all(.[]; (.value // "") == $v))' >/dev/null 2>&1; then
-              echo "::error::$nom : $CLE relu différent de la valeur demandée, pas de redéploiement"; return 1
-            fi
-            echo "$nom : $CLE relu conforme"
+            case "$etat" in
+              conforme) echo "$nom : $CLE relu conforme" ;;
+              non_rendue) echo "::warning::$nom : $CLE présent, valeur non rendue par Coolify. À contrôler dans le conteneur après le redéploiement." ;;
+              panne)
+                if [ "$eteindre" = "oui" ]; then echo "::warning::$nom : relecture impossible, redéploiement lancé quand même (extinction)"; return 0; fi
+                echo "::error::$nom : relecture impossible après écriture, pas de redéploiement"; return 1 ;;
+              *) echo "::error::$nom : $CLE relu différent de la valeur demandée, pas de redéploiement"; return 1 ;;
+            esac
           }
           case "$CIBLE" in
             site) verifier "$COOLIFY_APP_UUID" site ;;
             worker) verifier "$COOLIFY_WORKER_APP_UUID" worker ;;
             *) verifier "$COOLIFY_APP_UUID" site; verifier "$COOLIFY_WORKER_APP_UUID" worker ;;
           esac
+
+      - name: Prévenir si l'écriture est restée incomplète
+        if: ${{ failure() && (steps.ecrire.outcome == 'failure' || steps.relire.outcome == 'failure') }}
+        env:
+          CLE: ${{ inputs.cle }}
+        run: |
+          echo "::error::$CLE a pu être enregistré sur une application sans l'autre. Rien n'est redéployé ici, mais la PROCHAINE mise en ligne (chaque fusion) appliquera ce qui est enregistré : relancer ce workflow tout de suite, avec la valeur voulue ou avec false (vide pour un montant)."
 
       - name: Redéployer (POST /api/v1/deploy)
         if: ${{ inputs.redeploy == 'true' && !inputs.simulation }}

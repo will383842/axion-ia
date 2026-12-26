@@ -64,8 +64,10 @@ L'alerte « entreprise présentée » a son propre salon : `TELEGRAM_CHAT_ID_PRE
   l'outil refuse et n'écrit rien. Éteindre (`false`) ou retirer les pilotes (valeur vide) ne la demande pas.
 - `APPORTEUR_CHALLENGES_PRIX_MINIMUM_CENTS` (cible `les-deux`) : un montant en centimes, entier de 1 à
   100 000 000, jamais imprimé ; valeur vide pour le retirer.
-- Cible imposée pour chaque réglage des challenges et du registre ; après l'écriture, l'outil relit et
-  n'ordonne le redéploiement que si chaque application porte la valeur demandée.
+- Cible imposée pour chaque réglage des challenges et du registre. Après l'écriture, l'outil relit : une clé
+  absente ou une valeur différente arrête tout avant le redéploiement. Si Coolify ne rend pas la valeur (jeton
+  sans ce droit), l'outil l'écrit en avertissement : contrôler alors avec `printenv <NOM>` dans le conteneur
+  du site et dans celui du worker, une fois le redéploiement fini.
 - Essai sans rien écrire : cocher `simulation`.
 - `APPORTEURS_PURGE_RGPD` ne se pose par aucun outil (décision du fondateur).
 - `APPORTEUR_ESPACE_V10_PILOTES` (cible `site`) : identifiants de dossiers en minuscules, 20 au plus,
