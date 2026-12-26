@@ -14,6 +14,7 @@ vi.mock("@/lib/refonte/choix", () => ({
   pageNouvelle: vi.fn(async () => true),
   avecApercu: (_id: string, m: unknown) => m,
 }));
+vi.mock("@/server/actions/qualiopi/portail", () => ({ demanderAccesPortailAction: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
 vi.mock("next/image", () => ({
   // eslint-disable-next-line @next/next/no-img-element
@@ -41,6 +42,7 @@ import {
   formationAMontrer,
 } from "@/app/[locale]/portail/_v2027/Espace";
 import { ChassisStagiaire } from "@/app/[locale]/portail/_v2027/pieces";
+import { DemanderAccesForm } from "@/components/portail/DemanderAccesForm";
 import { EmargementForm } from "@/components/portail/EmargementForm";
 import { PieceSignatureForm } from "@/components/portail/PieceSignatureForm";
 import { REFONTE } from "@/lib/refonte/pages";
@@ -477,6 +479,84 @@ describe("défauts de la recette", () => {
       expect(html).toContain(`class="${c}"`);
       expect(css).toContain(`.${c}`);
     }
+  });
+
+  it("D9 : après un envoi, « À faire (n) » montre ce qui reste au lieu de disparaître", () => {
+    const html = renderToStaticMarkup(
+      <ChassisStagiaire
+        actif="accueil"
+        nom="Prénom Nom"
+        sortie={null}
+        enAttente={3}
+        navigation={[
+          { cle: "accueil", href: "/a", libelle: "À faire", court: "À faire", icone: "home" },
+        ]}
+      >
+        <p>contenu</p>
+      </ChassisStagiaire>,
+    );
+    expect(texteDe(html)).toContain("À faire (3)");
+    expect(html).toMatch(/class="pastille" style="--n:3"><span class="total">/);
+
+    // Seul le total périmé est masqué tant qu'il reste un formulaire ; le compteur entier, seulement à zéro.
+    const regles = css.split("\n").filter((l) => l.includes(".ni .pastille"));
+    const masque = regles.filter((l) => l.endsWith("{display:none}"));
+    expect(masque).toHaveLength(2);
+    expect(masque[0]).toContain(".ni .pastille .total)");
+    expect(masque[1]).toContain(":not(:has(.ouvert .formu>form)) .ni .pastille,");
+
+    // Chaque carte décomptée une fois, et une seule ; au-delà, le compteur se tait.
+    const reste = regles.find((l) => l.includes("counter-reset:reste"))!;
+    expect(reste).toContain(":has(.ouvert .formu>form) .ni .pastille::after");
+    const poses = [...css.matchAll(/\.ouvert:nth-child\((\d+)\) [^{]+\{--f(\d+):1\}/g)];
+    const retires = [...reste.matchAll(/ - var\(--f(\d+),0\)/g)].map((m) => m[1]);
+    expect(poses.map((m) => m[1])).toEqual(poses.map((m) => m[2]));
+    expect(retires).toEqual(poses.map((m) => m[1]));
+    expect(masque[1]).toContain(`.ouvert:nth-child(n+${poses.length + 1})`);
+  });
+
+  it("D11 : au téléphone, les lignes du devis sont empilées et une valeur longue passe à la ligne", () => {
+    const html = renderToStaticMarkup(
+      <PieceASigner2027>
+        <PieceSignatureForm
+          token="t"
+          numero="AXI-DOC-2027-001"
+          pieceLibelle="devis"
+          dateValiditeLisible={null}
+          organismeNom="Organisme Exemple"
+          clientRaisonSociale="Entreprise Exemple"
+          signataireNom="Prénom Nom"
+          signataireQualite={null}
+          pdfUrl={null}
+          mentions={["J'accepte."]}
+          signerAction={vi.fn()}
+          lignes={[
+            {
+              designation: "Prestation",
+              quantite: 2,
+              prixUnitaireHtLisible: "PU",
+              totalHtLisible: "TOTAL",
+            },
+          ]}
+        />
+      </PieceASigner2027>,
+    );
+    expect(html).toMatch(/<table[^>]*max-sm:block/);
+    expect(html.match(/<td[^>]*data-label="(?:Qté|PU HT|Total HT)"[^>]*max-sm:flex/g)).toHaveLength(
+      3,
+    );
+    expect(css).toMatch(
+      /@media \(max-width:639px\)\{\n\.esp \.reprise td:not\(:first-child\)\{[^}]*white-space:normal;overflow-wrap:anywhere\}/,
+    );
+  });
+
+  it("D16 : « e-mail » partout sur la page de demande d'accès", () => {
+    expect(texteDe(renderToStaticMarkup(<DemanderAccesForm />))).toContain("Votre adresse e-mail");
+    for (const f of [
+      "src/components/portail/DemanderAccesForm.tsx",
+      `${P}/demander-acces/page.tsx`,
+    ])
+      expect(lire(f), f).not.toMatch(/(?:adresse|un) email/);
   });
 
   it("D14 et D15 : cibles de 44 px, cases et ronds en orange brique", () => {

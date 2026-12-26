@@ -235,7 +235,23 @@
 .esp .ni .pastille{margin-left:.35em}
 /* Après un envoi réussi, le formulaire (`form`) laisse place à un seul paragraphe de remerciement. */
 .esp :is(.af-suite,.af-fini){display:none}
-.esp .sh-stag:has(.ouvert .formu>p:only-child) :is(.af-avant,.ni .pastille){display:none}
+.esp .sh-stag:has(.ouvert .formu>p:only-child) :is(.af-avant,.ni .pastille .total){display:none}
+/* « À faire (n) » : le total du serveur (`--n`) moins un par carte envoyée. Plus rien à faire : pas de compteur.
+   Au-delà de la 12e carte, un envoi n'est plus décompté : le compteur se tait plutôt que d'être faux. */
+.esp .sh-stag:has(.ouvert:nth-child(1) .formu>p:only-child){--f1:1}
+.esp .sh-stag:has(.ouvert:nth-child(2) .formu>p:only-child){--f2:1}
+.esp .sh-stag:has(.ouvert:nth-child(3) .formu>p:only-child){--f3:1}
+.esp .sh-stag:has(.ouvert:nth-child(4) .formu>p:only-child){--f4:1}
+.esp .sh-stag:has(.ouvert:nth-child(5) .formu>p:only-child){--f5:1}
+.esp .sh-stag:has(.ouvert:nth-child(6) .formu>p:only-child){--f6:1}
+.esp .sh-stag:has(.ouvert:nth-child(7) .formu>p:only-child){--f7:1}
+.esp .sh-stag:has(.ouvert:nth-child(8) .formu>p:only-child){--f8:1}
+.esp .sh-stag:has(.ouvert:nth-child(9) .formu>p:only-child){--f9:1}
+.esp .sh-stag:has(.ouvert:nth-child(10) .formu>p:only-child){--f10:1}
+.esp .sh-stag:has(.ouvert:nth-child(11) .formu>p:only-child){--f11:1}
+.esp .sh-stag:has(.ouvert:nth-child(12) .formu>p:only-child){--f12:1}
+.esp .sh-stag:has(.ouvert .formu>p:only-child):has(.ouvert .formu>form) .ni .pastille::after{counter-reset:reste calc(var(--n) - var(--f1,0) - var(--f2,0) - var(--f3,0) - var(--f4,0) - var(--f5,0) - var(--f6,0) - var(--f7,0) - var(--f8,0) - var(--f9,0) - var(--f10,0) - var(--f11,0) - var(--f12,0));content:"(" counter(reste) ")"}
+.esp .sh-stag:has(.ouvert .formu>p:only-child):not(:has(.ouvert .formu>form)) .ni .pastille,.esp .sh-stag:has(.ouvert:nth-child(n+13) .formu>p:only-child) .ni .pastille{display:none}
 .esp .sh-stag:has(.ouvert .formu>p:only-child):has(.ouvert .formu>form) .af-suite{display:inline}
 .esp .sh-stag:has(.ouvert .formu>p:only-child):not(:has(.ouvert .formu>form)) .af-fini{display:inline}
 /* Ce qui manque quand le bouton d'envoi est grisé. */
@@ -258,6 +274,11 @@
 .esp .reprise button.bg-terracotta{min-height:52px;padding:0 24px;border-radius:var(--r);font:800 1.0625rem/1.2 var(--sans)}
 /* Tableau du devis : en-têtes et montants d'un seul tenant, seule la désignation passe à la ligne. */
 .esp .reprise :is(th,td:not(:first-child),dd){white-space:nowrap;overflow-wrap:normal}
+/* Au téléphone, chaque ligne du devis est une carte : une valeur longue passe à la ligne au lieu de sortir du cadre. */
+@media (max-width:639px){
+.esp .reprise td:not(:first-child){align-items:baseline;gap:12px;white-space:normal;overflow-wrap:anywhere}
+.esp .reprise td:not(:first-child)::before{flex:none;white-space:nowrap}
+}
 /* Émargement et signature : la carte, le titre et la vignette des autres pages du portail. */
 .esp .sh-jeton .mn:has(.feuille){max-width:800px}
 .esp .feuille{border:2px solid var(--mocha);border-radius:24px;box-shadow:8px 8px 0 var(--color-pep-peche);padding:22px 18px}
