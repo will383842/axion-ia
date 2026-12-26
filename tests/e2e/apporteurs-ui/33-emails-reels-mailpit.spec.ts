@@ -537,7 +537,7 @@ test.describe.serial("@apporteur parcours 33 C — e-mails d'appel", () => {
       .getByRole("form", { name: /rappel/i })
       .getByRole("button")
       .click();
-    await page.waitForLoadState("networkidle");
+    await page.waitForLoadState("networkidle", { timeout: 30_000 });
     await page.reload({ waitUntil: "networkidle" });
     await expect(caseRappel(page)).toBeChecked();
     await verifierEcran(page, "c4-case-cochee");
