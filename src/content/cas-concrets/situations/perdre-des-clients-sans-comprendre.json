@@ -28,6 +28,11 @@
           "id": "PI-37",
           "slug": "meilleurs-clients-et-produits-en-une-page",
           "phrase": "Vous voyez sur une page quels clients et produits rapportent, comment ils évoluent et de quels acheteurs vous dépendez."
+        },
+        {
+          "id": "OR-29",
+          "slug": "cooperateur-qui-livre-moins-appele-a-temps",
+          "phrase": "En coopérative, le technicien voit les associés dont les apports baissent et les derniers échanges, puis juge la saison avant de les appeler."
         }
       ]
     },
@@ -92,6 +97,11 @@
           "id": "SP-51",
           "slug": "rapports-clients-prepares-avec-leurs-chiffres",
           "phrase": "Dans une agence, chaque client reçoit un rapport bâti sur ses chiffres, avec un commentaire préparé que le chef de projet complète."
+        },
+        {
+          "id": "MC-13",
+          "slug": "echeances-trois-agences-clients-gardes",
+          "phrase": "Dans un cabinet de courtage, chaque collaborateur voit les contrats arrivant à terme et les devis sans réponse, puis appelle ses clients."
         }
       ]
     }

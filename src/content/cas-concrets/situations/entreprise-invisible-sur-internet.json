@@ -28,6 +28,11 @@
           "id": "OR-12",
           "slug": "annuaire-juste-clients-pour-les-membres",
           "phrase": "Si vous animez une fédération, chaque membre vérifie sa fiche et l'annuaire, alimenté par votre fichier, se met à jour sans ressaisie."
+        },
+        {
+          "id": "CV-31",
+          "slug": "repondez-aux-avis-en-ligne-avec-calme",
+          "phrase": "Dans un restaurant ou un commerce, le responsable corrige une réponse préparée dans le ton de la maison, puis la publie lui-même."
         }
       ]
     },
@@ -76,6 +81,11 @@
           "id": "SP-21",
           "slug": "fiches-de-milliers-de-produits-redigees",
           "phrase": "Pour un large catalogue en ligne, les fichiers et photos des fournisseurs deviennent des fiches, et les incomplètes sont repérées pour reprise."
+        },
+        {
+          "id": "ME-09",
+          "slug": "annonce-immobiliere-publiee-le-jour-meme",
+          "phrase": "En agence immobilière, la fiche du bien devient un extrait d'annonce adapté à chaque support, que vous relisez puis publiez vous-même."
         }
       ]
     },
@@ -97,6 +107,21 @@
           "id": "CV-46",
           "slug": "transformez-les-commentaires-en-ventes",
           "phrase": "Les commentaires et messages des réseaux reliés arrivent sur un écran, les demandes de prix en premier avec une réponse à valider."
+        },
+        {
+          "id": "CV-30",
+          "slug": "demandez-un-avis-a-tous-vos-clients",
+          "phrase": "Une fois la prestation terminée, chaque client reçoit la même demande d'avis, sans cadeau, à la date que vous avez choisie."
+        },
+        {
+          "id": "OC-29",
+          "slug": "photo-de-chantier-qui-amene-le-prochain",
+          "phrase": "Artisan, vous envoyez deux photos et dictez une phrase, puis relisez les textes préparés et vérifiez avec votre client avant de publier."
+        },
+        {
+          "id": "OC-34",
+          "slug": "video-courte-montee-depuis-le-telephone",
+          "phrase": "Vos plans d'objets, de gestes sans visage et du résultat deviennent une vidéo de chantier sous-titrée, que vous visionnez avant de la publier."
         }
       ]
     }

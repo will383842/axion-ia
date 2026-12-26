@@ -53,6 +53,11 @@
           "id": "CV-15",
           "slug": "proposition-commerciale-envoyee-a-chaud",
           "phrase": "Vos notes écrites ou dictées deviennent une proposition complète à votre présentation, avec les besoins du client, dont vous fixez le prix."
+        },
+        {
+          "id": "NV-27",
+          "slug": "absorbez-plus-activite-au-bureau-sans-embaucher",
+          "phrase": "Le métré dicté sur place donne un brouillon chiffré de devis, que votre assistante relit avant de l'envoyer."
         }
       ]
     },
@@ -74,6 +79,11 @@
           "id": "NV-33",
           "slug": "vendez-plus-pieces-repondant-sur-photo-numero",
           "phrase": "Pour vos pièces de rechange, le client envoie un numéro de série et une photo ; la référence et le prix de la pièce sont proposés, puis confirmés par un technicien."
+        },
+        {
+          "id": "NV-62",
+          "slug": "signez-plus-de-voyages-devis-rapides-complets",
+          "phrase": "Autocariste, vous obtenez un devis préparé avec kilomètres, trajet à vide, péages et stationnement, que l'exploitant vérifie."
         }
       ]
     },

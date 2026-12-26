@@ -28,6 +28,16 @@
           "id": "SP-53",
           "slug": "assistance-classee-et-anomalies-remontees",
           "phrase": "Si vous éditez un logiciel, vos demandes d'assistance sont classées et les pannes semblables regroupées, puis transmises aux développeurs avec les clients concernés."
+        },
+        {
+          "id": "MV-26",
+          "slug": "service-apres-vente-suivi-clients-qui-rachetent",
+          "phrase": "Chez un fabricant, chaque demande de réparation a sa fiche, avec la pièce commandée, la prochaine étape et un responsable qui tranche."
+        },
+        {
+          "id": "SP-04",
+          "slug": "service-apres-reception-des-chantiers-suivi",
+          "phrase": "Après un chantier, chaque demande de reprise est suivie avec photo, artisan intervenu et date de visite, et le responsable valide les messages."
         }
       ]
     },
@@ -44,6 +54,16 @@
           "id": "ME-46",
           "slug": "point-d-avancement-hebdomadaire-au-client",
           "phrase": "Vos clients suivis en projet reçoivent chaque semaine l'avancement, les prochaines étapes et les questions en attente, après relecture par le chef de projet."
+        },
+        {
+          "id": "ME-06",
+          "slug": "le-technicien-arrive-clients-prevenus",
+          "phrase": "Dès que le technicien signale son départ, le client reçoit une heure d'arrivée estimée, et le planificateur garde la main sur la tournée."
+        },
+        {
+          "id": "ME-41",
+          "slug": "client-prevenu-du-retard-de-livraison",
+          "phrase": "Quand un chauffeur signale un retard, votre client reçoit une nouvelle heure estimée, et le responsable appelle si le retard est important."
         }
       ]
     },
@@ -86,6 +106,11 @@
           "id": "SP-44",
           "slug": "supports-de-cours-ajustes-aux-retours",
           "phrase": "En formation, les remarques de vos stagiaires sont regroupées par module, avec des mises à jour proposées que le formateur accepte ou écarte."
+        },
+        {
+          "id": "NV-04",
+          "slug": "reduisez-les-heures-supplementaires-nees-de-desorganisation",
+          "phrase": "Pour vos chantiers bois, les notes des chefs d'équipe sont classées par cause de retard, afin de choisir ensemble un remède."
         }
       ]
     }

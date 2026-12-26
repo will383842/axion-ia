@@ -22,6 +22,11 @@
           "id": "AO-10",
           "slug": "questionnaires-clients-remplis-une-fois",
           "phrase": "Vous pré-remplissez chaque nouveau questionnaire avec des réponses que vous avez validées, et les questions jamais vues ressortent à part pour être traitées."
+        },
+        {
+          "id": "IS-33",
+          "slug": "preuves-de-securite-avant-de-signer",
+          "phrase": "Vous relisez des projets de réponses au questionnaire de sécurité d'un client, appuyés sur vos preuves datées, avec les manques signalés."
         }
       ]
     },
@@ -38,6 +43,11 @@
           "id": "AO-04",
           "slug": "pieces-administratives-toujours-a-jour",
           "phrase": "Vous rangez vos pièces administratives au même endroit, avec leur date de validité et un rappel avant chaque échéance à préparer."
+        },
+        {
+          "id": "PI-50",
+          "slug": "donnees-carbone-pretes-pour-vos-clients",
+          "phrase": "Quand un client demande vos consommations, vous relisez un relevé mensuel tiré des factures avant de répondre à son questionnaire."
         }
       ]
     },
@@ -65,6 +75,16 @@
           "id": "AO-28",
           "slug": "equipe-formee-ia-preuve-client",
           "phrase": "Vous présentez au client une page claire sur les outils utilisés, les règles à suivre et les personnes formées dans votre équipe."
+        },
+        {
+          "id": "AO-22",
+          "slug": "registre-donnees-personnelles-a-jour",
+          "phrase": "Quand un client demande ce que vous gardez comme informations, vous partez d'un tableau interne tenu à jour et relisez la réponse préparée."
+        },
+        {
+          "id": "IS-20",
+          "slug": "utiliser-ia-sans-livrer-dossiers-clients",
+          "phrase": "Le nom, l'adresse et le compte bancaire de votre client sont masqués dans la demande de devis, que vous relisez avant de la confier à l'IA."
         }
       ]
     },

@@ -86,6 +86,16 @@
           "id": "SA-33",
           "slug": "controles-et-tracabilite-du-materiel-suivis",
           "phrase": "Pour du matériel médical vendu ou loué, vous retrouvez vite les clients concernés par une alerte, avec le lot et les interventions."
+        },
+        {
+          "id": "ME-35",
+          "slug": "lot-retrouve-de-la-matiere-au-client",
+          "phrase": "En industrie, vous remontez d'un lot de matière jusqu'aux clients professionnels livrés, et la qualité décide des actions à mener."
+        },
+        {
+          "id": "SP-10",
+          "slug": "rappel-de-produits-lots-et-clients-retrouves",
+          "phrase": "Pour un lot d'ingrédient, la direction qualité contrôle la liste des recettes, fabrications et livraisons aux clients professionnels concernés."
         }
       ]
     }

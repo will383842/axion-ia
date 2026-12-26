@@ -53,6 +53,16 @@
           "id": "AA-27",
           "slug": "justificatifs-manquants-reclames-jusqu-a-reception",
           "phrase": "Les dépenses sans justificatif sont listées et la personne concernée est relancée tant qu'elle se souvient encore de l'achat."
+        },
+        {
+          "id": "ME-04",
+          "slug": "dossier-sous-traitant-complet-avant-demarrage",
+          "phrase": "Dans le bâtiment, vous voyez quelles pièces manquent à chaque sous-traitant et relisez les rappels préparés avant de les envoyer."
+        },
+        {
+          "id": "OR-24",
+          "slug": "subventions-aux-associations-budget-tenu",
+          "phrase": "En mairie, chaque dossier de subvention est pointé d'après votre liste, les relances sont préparées, puis les agents les envoient et les élus décident."
         }
       ]
     },
@@ -69,6 +79,21 @@
           "id": "JC-24",
           "slug": "campagne-des-bilans-pilotee-par-dossier",
           "phrase": "En saison des bilans, chaque dossier du cabinet affiche son étape, son responsable et son blocage, pour répartir le travail à temps."
+        },
+        {
+          "id": "ME-21",
+          "slug": "preuves-d-audit-formation-toujours-pretes",
+          "phrase": "Un organisme de formation voit les documents de chaque session classés avec leur date réelle, et la liste de ceux qui manquent."
+        },
+        {
+          "id": "NV-38",
+          "slug": "ouvrez-second-site-sans-doubler-equipe-bureau",
+          "phrase": "Dans une école de langues, l'équipe suit chaque dossier de stagiaire, vérifie les pièces attendues et relit la facture."
+        },
+        {
+          "id": "TR-07",
+          "slug": "vendre-etranger-moins-de-colis-bloques",
+          "phrase": "Avant un envoi à l'étranger, les commandes auxquelles manque une pièce sont signalées, puis le déclarant en douane contrôle et transmet les documents."
         }
       ]
     },

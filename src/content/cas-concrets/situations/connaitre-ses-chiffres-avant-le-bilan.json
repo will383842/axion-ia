@@ -58,6 +58,11 @@
           "id": "AA-02",
           "slug": "interrogez-vos-chiffres-en-une-question",
           "phrase": "Vous posez une question à l'écrit ou à la voix sur votre comptabilité et obtenez une réponse chiffrée, avec la source à vérifier."
+        },
+        {
+          "id": "TR-10",
+          "slug": "heures-supplementaires-repos-vus-a-temps",
+          "phrase": "Avant le week-end, vous voyez quelle équipe a planifié plus d'heures qu'il n'en reste, et vous ajustez son planning."
         }
       ]
     },
@@ -84,6 +89,11 @@
           "id": "PI-18",
           "slug": "chiffres-comparables-d-annee-en-annee",
           "phrase": "Vos anciens chiffres sont repris au format d'aujourd'hui, pour comparer un mois ou une saison sur des bases identiques."
+        },
+        {
+          "id": "SP-48",
+          "slug": "heures-vendues-non-realisees-retrouvees",
+          "phrase": "En propreté, chaque responsable d'agence compare heures prévues, faites, annulées et à reporter, puis propose les créneaux à reprendre."
         }
       ]
     },

@@ -22,6 +22,11 @@
           "id": "AA-11",
           "slug": "retrouvez-les-travaux-jamais-factures",
           "phrase": "Vous recevez chaque semaine la liste des travaux, livraisons et heures notés qui manquent sur les factures, avec le client concerné."
+        },
+        {
+          "id": "MC-35",
+          "slug": "comptes-rendus-veterinaires-dictes-actes-factures",
+          "phrase": "Au cabinet vétérinaire, la facture préparée est comparée aux notes dictées et aux actes cochés, puis le vétérinaire relit avant envoi."
         }
       ]
     },
@@ -80,6 +85,11 @@
           "id": "MC-19",
           "slug": "honoraires-suivis-phase-par-phase",
           "phrase": "Vos heures sont comparées au budget de chaque phase, une alerte signale les dérives et la facture se prépare dès qu'une phase finit."
+        },
+        {
+          "id": "NV-19",
+          "slug": "facturez-plus-heures-meme-equipe-allegez-charges",
+          "phrase": "En bureau d'études, le temps dicté est classé par affaire et un brouillon d'avenant attend la décision du chef de projet."
         }
       ]
     },

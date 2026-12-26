@@ -65,6 +65,11 @@
           "id": "PI-10",
           "slug": "reunion-du-lundi-en-cinq-chiffres",
           "phrase": "Avant la réunion, tout le monde lit les mêmes cinq chiffres et le suivi des décisions, pour débattre des actions plutôt que des totaux."
+        },
+        {
+          "id": "OC-07",
+          "slug": "compte-rendu-de-reunion-suivi-d-effet",
+          "phrase": "À partir de vos notes de réunion, chacun retrouve ses tâches, ses dates et ses rappels, après relecture de la liste par l'organisateur."
         }
       ]
     },

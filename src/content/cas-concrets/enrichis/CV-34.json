@@ -1,7 +1,7 @@
 {
   "id": "CV-34",
   "requete_principale": "complément au comptoir",
-  "titre_question": "Quel complément au comptoir l'IA peut-elle suggérer ?",
+  "titre_question": "Comment proposer un complément au comptoir avec l'IA ?",
   "meta_description": "Proposer un complément au comptoir avec l'IA : enduit en tête pour sa marge, rouleau ensuite, ruban écarté faute de stock.",
   "reponse_directe": "Pour proposer un complément au comptoir, l'IA suggère des articles souvent achetés ensemble, présents en stock et classés par marge pour le vendeur. Le vendeur d'une TPE ou d'une PME reste libre d'en parler, avec l'affichage qu'Axion-IA.com relie à la caisse.",
   "definition": "Proposer un complément au comptoir consiste à suggérer, pendant la vente, un article utile à l'achat en cours, que le client reste libre de refuser.",
