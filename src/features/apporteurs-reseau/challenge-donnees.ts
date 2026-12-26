@@ -17,6 +17,7 @@ import { prixMinimumJourneeCents } from "./challenge-reglages-defaut";
 import { challengesEspaceActifs } from "./interrupteur-challenges-espace";
 
 import {
+  annonceAVenir,
   annonceVisible,
   empreinteChallenge,
   fenetreAnnonce,
@@ -30,6 +31,7 @@ import {
   type SaisieChallenge,
   type StatutChallenge,
 } from "./challenge-regles";
+import { challengesPaliersActifs } from "./interrupteur-challenges-paliers";
 import { formulesInterdites } from "./challenge-textes-interdits";
 
 const enJour = (d: Date): string => d.toISOString().slice(0, 10);
@@ -58,6 +60,8 @@ export interface VueEncartChallenge {
   nonCumulAuReglement?: boolean;
   /** Cartes de l'affiche figées à la publication ; null si aucune. */
   affiche: Affiche | null;
+  /** Les autres challenges « À venir » (paliers allumés seulement), dans l'ordre de leur premier jour. */
+  suivants?: VueEncartChallenge[];
 }
 
 /** Ce que la page du règlement reçoit : le texte publié. */
@@ -119,8 +123,40 @@ export async function lireEncartChallenge(aujourdhui: string): Promise<VueEncart
  * L'annonce du challenge du MOIS SUIVANT, dès le 20 : le challenge publié dont le premier jour
  * tombe dans la fenêtre d'annonce, le plus proche d'abord. Hors fenêtre : `null` SANS requête (rien
  * ne s'annonce avant le 20). L'annonce s'ajoute à l'encart en cours : elle ne le remplace pas.
+ *
+ * Paliers allumés : TOUS les challenges annoncés et pas encore commencés (`annonceAVenir`, J-3 ou J-7
+ * pour les temps forts) ; les suivants sont dans `suivants`.
  */
 export async function lireAnnonceChallenge(aujourdhui: string): Promise<VueEncartChallenge | null> {
+  const select = {
+    id: true,
+    titre: true,
+    produit: true,
+    seuil: true,
+    primeHtCents: true,
+    paiementJusquAu: true,
+    affiche: true,
+    reglement: true,
+    debutLe: true,
+    finLe: true,
+  } as const;
+  if (challengesPaliersActifs()) {
+    const lus = await prisma.challengeApporteur.findMany({
+      where: { statut: "publie", debutLe: { gt: deJour(aujourdhui) } },
+      orderBy: { debutLe: "asc" },
+      select,
+    });
+    const [premier, ...autres] = lus
+      .filter((c) =>
+        annonceAVenir(
+          { statut: "publie", debutLe: enJour(c.debutLe), finLe: enJour(c.finLe) },
+          aujourdhui,
+        ),
+      )
+      .map(vueEncart);
+    if (!premier) return null;
+    return autres.length > 0 ? { ...premier, suivants: autres } : premier;
+  }
   const fenetre = fenetreAnnonce(aujourdhui);
   if (fenetre === null) return null;
   const c = await prisma.challengeApporteur.findFirst({
@@ -129,20 +165,23 @@ export async function lireAnnonceChallenge(aujourdhui: string): Promise<VueEncar
       debutLe: { gte: deJour(fenetre.debutMin), lte: deJour(fenetre.debutMax) },
     },
     orderBy: { debutLe: "asc" },
-    select: {
-      id: true,
-      titre: true,
-      produit: true,
-      seuil: true,
-      primeHtCents: true,
-      paiementJusquAu: true,
-      affiche: true,
-      reglement: true,
-      debutLe: true,
-      finLe: true,
-    },
+    select,
   });
-  if (!c) return null;
+  return c ? vueEncart(c) : null;
+}
+
+function vueEncart(c: {
+  id: string;
+  titre: string;
+  produit: string;
+  seuil: number;
+  primeHtCents: number;
+  paiementJusquAu: Date | null;
+  affiche: unknown;
+  reglement: string;
+  debutLe: Date;
+  finLe: Date;
+}): VueEncartChallenge {
   return {
     id: c.id,
     titre: c.titre,
@@ -153,7 +192,7 @@ export async function lireAnnonceChallenge(aujourdhui: string): Promise<VueEncar
     finLe: enJour(c.finLe),
     paiementJusquAu: c.paiementJusquAu ? enJour(c.paiementJusquAu) : null,
     nonCumulAuReglement: reglementDitNonCumul(c.reglement),
-    affiche: afficheDepuisBase(c.affiche),
+    affiche: afficheDepuisBase(c.affiche as Parameters<typeof afficheDepuisBase>[0]),
   };
 }
 
@@ -298,7 +337,14 @@ export async function lireAfficheChallenge(
   const debutLe = enJour(c.debutLe);
   if (
     debutLe > aujourdhui &&
-    !annonceVisible({ statut: c.statut as StatutChallenge, debutLe }, aujourdhui)
+    !annonceVisible({ statut: c.statut as StatutChallenge, debutLe }, aujourdhui) &&
+    !(
+      challengesPaliersActifs() &&
+      annonceAVenir(
+        { statut: c.statut as StatutChallenge, debutLe, finLe: enJour(c.finLe) },
+        aujourdhui,
+      )
+    )
   )
     return null;
   return {

@@ -109,24 +109,32 @@ export function AnnonceChallenge({
   jeton: string;
 }) {
   if (!vue) return null;
-  const p = phrasesDeLEncart(vue);
   return (
-    <section
-      aria-labelledby="titre-annonce-challenge"
-      className="border-border bg-paper mt-5 rounded-2xl border p-5 text-[17px] leading-relaxed"
-    >
-      <h2 id="titre-annonce-challenge" className="font-serif text-[22px] font-medium">
-        À venir : {vue.titre}
-      </h2>
-      <p className="text-fg-soft mt-2">{p.principale}</p>
-      <p className="text-fg-soft mt-2">{p.rassurance}</p>
-      <a
-        href={`/apporteur/dossier/${id}/${jeton}/challenge/reglement/${vue.id}`}
-        className="text-terracotta-deep mt-3 inline-flex min-h-[48px] items-center gap-2 font-bold underline underline-offset-4"
-      >
-        Lire le règlement →
-      </a>
-    </section>
+    <>
+      {[vue, ...(vue.suivants ?? [])].map((v, i) => {
+        const p = phrasesDeLEncart(v);
+        const idTitre = i === 0 ? "titre-annonce-challenge" : `titre-annonce-challenge-${i}`;
+        return (
+          <section
+            key={v.id}
+            aria-labelledby={idTitre}
+            className="border-border bg-paper mt-5 rounded-2xl border p-5 text-[17px] leading-relaxed"
+          >
+            <h2 id={idTitre} className="font-serif text-[22px] font-medium">
+              À venir : {v.titre}
+            </h2>
+            <p className="text-fg-soft mt-2">{p.principale}</p>
+            <p className="text-fg-soft mt-2">{p.rassurance}</p>
+            <a
+              href={`/apporteur/dossier/${id}/${jeton}/challenge/reglement/${v.id}`}
+              className="text-terracotta-deep mt-3 inline-flex min-h-[48px] items-center gap-2 font-bold underline underline-offset-4"
+            >
+              Lire le règlement →
+            </a>
+          </section>
+        );
+      })}
+    </>
   );
 }
 

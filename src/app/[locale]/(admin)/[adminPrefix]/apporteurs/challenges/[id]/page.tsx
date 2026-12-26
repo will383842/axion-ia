@@ -99,7 +99,9 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
   const nbDestinataires = voirAnnonce
     ? await compterDestinataires(aAnnoncer, maintenant).catch(() => null)
     : null;
-  const jourEnvoi = dateFr(jourAnnonce({ debutLe: c.debutLe, annonceDecideeAt: maintenant }));
+  const jourEnvoi = dateFr(
+    jourAnnonce({ debutLe: c.debutLe, finLe: c.finLe, annonceDecideeAt: maintenant }),
+  );
   const nbEnvoyes =
     c.annonceDecision === "envoyee"
       ? await prisma.challengeAnnonce
