@@ -10,14 +10,17 @@ name: Careers · Seed 10 offres Grenoble
 # Idempotent : upsert par slug → re-run safe. N'affecte QUE les 10 slugs Grenoble.
 # Pré-requis : secrets HETZNER_SSH_KEY + COOLIFY_WORKER_APP_UUID. À lancer APRÈS
 # qu'un déploiement a mis à jour la DB (le seed écrit dans la même Postgres).
+#
+# Par défaut, le lancement est un essai à blanc : rien n'est écrit en base.
+# Pour réécrire les offres à partir du dépôt, choisir exprès dry_run = false.
 
 on:
   workflow_dispatch:
     inputs:
       dry_run:
-        description: "Dry run (liste les fichiers, pas d'écriture DB)"
+        description: "Essai à blanc (true, par défaut) : rien n'est écrit en base. Choisir false pour réécrire les offres."
         required: false
-        default: "false"
+        default: "true"
         type: choice
         options: ["false", "true"]
 
