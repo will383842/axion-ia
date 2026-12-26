@@ -62,6 +62,18 @@ describe("police de repli du héros de la galerie", () => {
         expect(chasseDuRepli(espace, graisse)).toBeCloseTo(0.72, 1);
   });
 
+  it("au téléphone, le fil d'Ariane reste sur une ligne et le dernier élément finit par une ellipse", () => {
+    const css = lire("public/refonte/pages/galerie-repli.css");
+    const media = /@media \(max-width: 767px\) \{\n([\s\S]*?)\n\}/.exec(css)?.[1] ?? "";
+    const fil = '.p27[data-page="galerie"] .ac-hero .p27-fil';
+    const regle = (selecteur: string) =>
+      media.split(`${fil} ${selecteur} {`)[1]?.split("}")[0] ?? "";
+    expect(regle("ol")).toContain("flex-wrap: nowrap;");
+    expect(regle("li")).toContain("white-space: nowrap;");
+    for (const declaration of ["min-width: 0;", "overflow: hidden;", "text-overflow: ellipsis;"])
+      expect(regle("li:last-child")).toContain(declaration);
+  });
+
   it("le corps charge la feuille et garde « : » avec le mot d'avant (titre et « En bref »)", () => {
     const html = renderToStaticMarkup(
       createElement(CorpsGalerie2027, {

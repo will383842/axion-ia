@@ -21,6 +21,23 @@
 .p27[data-page="galerie"] .ac-hero .p27-fil ol {
   column-gap: 0.3rem;
 }
+/* Téléphone : le fil d'Ariane reste sur une ligne, quelle que soit la police ; le dernier élément finit par une ellipse. */
+@media (max-width: 767px) {
+  .p27[data-page="galerie"] .ac-hero .p27-fil ol {
+    flex-wrap: nowrap;
+  }
+  .p27[data-page="galerie"] .ac-hero .p27-fil li {
+    flex: none;
+    white-space: nowrap;
+  }
+  .p27[data-page="galerie"] .ac-hero .p27-fil li:last-child {
+    display: block;
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
 /* « En bref » : 61ch au lieu de 62ch, pour écarter de la limite de ligne les textes qui s'y jouaient au pixel près. */
 .p27[data-page="galerie"] .ac-hero .ac-bref {
   max-width: 61ch;
