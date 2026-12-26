@@ -155,8 +155,9 @@ export async function classerDansTransaction(
     const motifMasque = masquerCoordonnees(motif);
     if (deja) {
       // Plan 39-2 : une fiche remise puis reclassée garde sa ligne (aucune suppression).
-      await tx.apporteurReseauRetrait.update({
-        where: { apporteurId },
+      // La condition sur `remisLe` ne laisse passer qu'un seul de deux clics simultanés.
+      const { count } = await tx.apporteurReseauRetrait.updateMany({
+        where: { apporteurId, remisLe: { not: null } },
         data: {
           retireAt: new Date(),
           retirePar: adminId,
@@ -165,6 +166,7 @@ export async function classerDansTransaction(
           remisPar: null,
         },
       });
+      if (count === 0) return { ok: false, message: "Ce dossier est déjà classé." };
     } else {
       await tx.apporteurReseauRetrait.create({
         data: { apporteurId, retirePar: adminId, motif: motifMasque },

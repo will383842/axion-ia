@@ -6,13 +6,18 @@ import { eur } from "@/components/admin/apporteurs/releves/format";
 import { notesCartes } from "@/components/admin/apporteurs/releves/libelles";
 import type { CartesStatistiques } from "@/features/apporteurs-reseau/releve-mensuel/statistiques";
 
+/** Le relevé compte la somme réellement virée, avoirs imputés. */
+export const DEFINITION_VIRE = "Total des virements, TVA comprise, avoirs déduits.";
+
 function Carte({
   libelle,
   valeur,
+  definition,
   note,
 }: {
   libelle: string;
   valeur: string | number;
+  definition?: string;
   note: string;
 }): React.ReactElement {
   return (
@@ -26,6 +31,11 @@ function Carte({
       <span className="text-[length:var(--text-admin-md)] text-[color:var(--color-admin-fg-muted)]">
         {note}
       </span>
+      {definition ? (
+        <span className="text-[length:var(--text-admin-md)] text-[color:var(--color-admin-fg-soft)]">
+          {definition}
+        </span>
+      ) : null}
     </div>
   );
 }
@@ -40,7 +50,12 @@ export function CartesRelevesV10({ cartes }: { cartes: CartesStatistiques }): Re
     >
       <Carte libelle="Apporteurs signés" valeur={cartes.apporteursSignes} note={notes.signes} />
       <Carte libelle="Facturé HT" valeur={eur(cartes.facturesHtCents)} note={notes.factures} />
-      <Carte libelle="Viré TTC" valeur={ou(cartes.viresTtcCents)} note={notes.vires} />
+      <Carte
+        libelle="Viré TTC"
+        valeur={ou(cartes.viresTtcCents)}
+        definition={DEFINITION_VIRE}
+        note={notes.vires}
+      />
       <Carte libelle="En attente HT" valeur={ou(cartes.enAttenteHtCents)} note={notes.enAttente} />
       <Carte
         libelle="Cumul de l'année HT"

@@ -56,6 +56,21 @@ vi.mock("@/features/apporteurs-reseau/requetes-console", () => ({
   rechercherApporteurs: async () => ({ ids: ["a1"], partielle: false }),
 }));
 
+vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => undefined }) }));
+vi.mock("../_listes/actions-masse", () => ({ executerActionGroupee: async () => undefined }));
+vi.mock("../_listes/actions", () => ({
+  enregistrerVueListe: async () => undefined,
+  retirerVueListe: async () => undefined,
+}));
+// La lecture V10 a son propre test (`_listes/__tests__`) : ici, mêmes lignes, pages de 2.
+vi.mock("../_listes/lecture", () => ({
+  lireListeApporteurs: async ({ page, criteres }: { page: number; criteres: { q: string } }) => {
+    const total = criteres.q ? 1 : h.total["signe"]!;
+    const pages = Math.max(1, Math.ceil(total / 2));
+    return { lignes: h.lignes, total, pages, page: Math.min(pages, page) };
+  },
+}));
+
 import Page from "../page";
 
 const ligne = (id: string, statut: string) => ({
@@ -80,7 +95,10 @@ const rendre = async (sp: Record<string, string> = {}) =>
   );
 
 const formulaires = (html: string) =>
-  [...html.matchAll(/<form\b[^>]*>/g)].map((m) => m[0]).filter((f) => !f.includes('role="search"'));
+  [...html.matchAll(/<form\b[^>]*>/g)]
+    .map((m) => m[0])
+    // La recherche et les vues enregistrées sont propres à la V10.
+    .filter((f) => !f.includes('role="search"') && !f.includes("data-vues"));
 const liens = (html: string) => [...html.matchAll(/href="([^"]+)"/g)].map((m) => m[1]!).sort();
 
 beforeEach(() => {
@@ -119,6 +137,12 @@ describe("liste des apporteurs : interrupteur ALLUMÉ", () => {
     }
     expect(html).toContain("<svg");
     expect(html).not.toContain("admin-stat-card");
+  });
+
+  it("définit « Versé » sous le tableau", async () => {
+    const def = "Versé : total depuis le début, hors taxes, déductions faites.";
+    const html = await rendre();
+    expect(html.indexOf(def)).toBeGreaterThan(html.indexOf("</table>"));
   });
 
   it("dit la différence entre « Actifs » et les apporteurs actifs du Pilotage", async () => {
@@ -184,6 +208,20 @@ describe("liste des apporteurs : interrupteur ALLUMÉ", () => {
     expect(await rendre({ page: "2" })).toContain("Page 2 sur 2");
     h.lignes = [];
     expect(await rendre()).toContain("Aucun apporteur ici pour l&#x27;instant");
+  });
+
+  it("la page suivante garde le tri et les filtres", async () => {
+    const html = await rendre({ tri: "nom", ville: "Bourg" });
+    const suivant = /<a[^>]*href="([^"]*page=2[^"]*)"/.exec(html)?.[1] ?? "";
+    expect(suivant).toContain("tri=nom");
+    expect(suivant).toContain("ville=Bourg");
+  });
+
+  it("en-têtes de tri : cible de 24 px au moins ; le nom de vue prévient", async () => {
+    const html = await rendre();
+    const entete = /<th\b[^>]*><a\b[^>]*>/.exec(html)?.[0] ?? "";
+    expect(entete).toContain("min-h-[24px]");
+    expect(html).toContain("N&#x27;y mettez pas le nom d&#x27;une personne.");
   });
 
   it("aucun texte interdit, aucun bleu, aucun décompte", async () => {

@@ -81,7 +81,11 @@ export function RetraitDuReseau({
               Remettre dans le réseau
             </button>
           </div>
-          <p className={PETIT}>Un nouveau lien de dossier est créé ; il n&apos;est pas envoyé.</p>
+          <p className={PETIT}>
+            Un nouveau lien de dossier est créé. Aucun e-mail ne part maintenant. Si le premier lien
+            a été envoyé il y a moins de 14 jours, le rappel automatique habituel peut partir
+            ensuite, avec le nouveau lien.
+          </p>
         </form>
       ) : sousContrat ? (
         <p className="admin-alert" role="note">

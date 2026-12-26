@@ -12,7 +12,7 @@ import { NouvelApporteurForm } from "@/components/admin/apporteurs/fiche/BlocsFi
 import { ProposerAvenantATous } from "@/components/admin/apporteurs/fiche/ProposerAvenantATous";
 import { contrat2_11Actif } from "@/features/apporteurs-reseau/interrupteur-contrat-2-11";
 import { contrat2_12Actif } from "@/features/apporteurs-reseau/interrupteur-contrat-2-12";
-import { AdminBadge, AdminButton, AdminEmptyState, AdminPageShell } from "@/components/admin/ui";
+import { AdminBadge, AdminEmptyState, AdminPageShell } from "@/components/admin/ui";
 import { AdminFilterTabs } from "@/components/admin/ui/AdminFilterTabs";
 import { AdminPagination } from "@/components/admin/ui/AdminPagination";
 import type { lireAvenantsDesApporteurs } from "@/features/apporteurs-reseau/avenant/console";
@@ -20,12 +20,24 @@ import type { lirePagesEquipeDesApporteurs } from "@/features/apporteurs-reseau/
 import { LIBELLE_EN_PREAVIS } from "@/features/apporteurs-reseau/preavis-affichage";
 import {
   LIBELLE_STATUT_APPORTEUR,
-  LIMITE_RECHERCHE,
   type listerApporteurs,
 } from "@/features/apporteurs-reseau/requetes-console";
 import { euros } from "@/features/apporteurs-reseau/regles";
+import { DEFINITION_VERSE_CONSOLE } from "@/features/apporteurs-reseau/totaux-commissions";
 import { envoyerInvitationsSelectionFormAction } from "@/server/actions/equipe/page-equipe-invitation-groupee";
 
+import {
+  TRIS,
+  adresseListe,
+  nombreDeFiltres,
+  parametresDe,
+  type CleColonne,
+  type CleTriListe,
+  type CriteresListe,
+} from "./criteres-liste";
+import { STATUTS_GROUPABLES, gesteDeLOnglet, lireRefus } from "./masse-liste";
+import { BarreMasseV10, RefusMasseV10 } from "./MasseListeV10";
+import { OutilsListeV10, type VuesListe } from "./OutilsListeV10";
 import { TuilesATraiter } from "./TuilesATraiter";
 
 const fr = (d: Date) =>
@@ -75,7 +87,8 @@ export interface ListeApporteursV10Props {
   onglets: ReadonlyArray<{ cle: string; libelle: string; statuts: ReadonlyArray<string> }>;
   compte: (statuts: readonly string[], cle?: string) => number;
   commissionsDuesCents: number;
-  q: string;
+  criteres: CriteresListe;
+  vues: VuesListe;
   total: number;
   page: number;
   pages: number;
@@ -86,20 +99,61 @@ export interface ListeApporteursV10Props {
   preavis?: Record<string, string>;
   groupe: boolean;
   identiteSeulement: boolean;
-  /** La recherche n'a lu que les fiches les plus récentes de l'onglet. */
-  recherchePartielle: boolean;
+  /** Actions groupées : fournies aux seuls administrateurs. */
+  masse?: ((fd: FormData) => Promise<void>) | undefined;
   retour: {
     retrait?: string | undefined;
     groupe?: string | undefined;
     message?: string | undefined;
+    refus?: string | undefined;
   };
 }
 
+/** En-tête qui trie au clic ; un second clic inverse l'ordre. */
+function Entete({
+  base,
+  onglet,
+  criteres,
+  tri,
+  droite,
+}: {
+  base: string;
+  onglet: string;
+  criteres: CriteresListe;
+  tri: CleTriListe;
+  droite?: boolean;
+}) {
+  const t = TRIS.find((x) => x.cle === tri)!;
+  const actif = criteres.tri === tri;
+  const sens = actif ? (criteres.sens === "asc" ? "desc" : "asc") : t.sens;
+  return (
+    <th
+      className={`${ENTETE} ${droite ? "text-right" : ""}`}
+      aria-sort={actif ? (criteres.sens === "asc" ? "ascending" : "descending") : undefined}
+    >
+      <Link
+        href={adresseListe(base, onglet, { ...criteres, tri, sens })}
+        className="inline-flex min-h-[24px] items-center underline"
+      >
+        {tri === "nom" ? "Apporteur" : tri === "entree" ? "Entrée" : t.libelle}
+        {actif ? <span aria-hidden="true">{criteres.sens === "asc" ? " ↑" : " ↓"}</span> : null}
+      </Link>
+    </th>
+  );
+}
+
 export function ListeApporteursV10(p: ListeApporteursV10Props): React.ReactElement {
-  const { base, onglet, compte, lignes, q } = p;
+  const { base, onglet, compte, lignes, criteres } = p;
+  const q = criteres.q;
+  const filtres = nombreDeFiltres(criteres);
+  const voir = (c: CleColonne) => criteres.colonnes.includes(c);
+  const tete = { base, onglet: onglet.cle, criteres };
   const actifs = onglet.cle === "actifs";
   const aVerifier = compte(["a_verifier"]);
-  const lien = (cle: string) => `${base}?onglet=${cle}${q ? `&q=${encodeURIComponent(q)}` : ""}`;
+  const lien = (cle: string) => adresseListe(base, cle, criteres);
+  const geste = p.masse ? gesteDeLOnglet(onglet.cle) : null;
+  const cochable = (statut: string) => geste !== null && STATUTS_GROUPABLES.includes(statut);
+  const avecCases = p.groupe || lignes.some((a) => cochable(a.statut));
   return (
     <AdminPageShell width="wide">
       <div className="flex flex-col gap-[var(--space-admin-5)]">
@@ -125,6 +179,7 @@ export function ListeApporteursV10(p: ListeApporteursV10Props): React.ReactEleme
             {p.retour.message.slice(0, 600)}
           </p>
         ) : null}
+        <RefusMasseV10 base={base} refus={lireRefus(p.retour.refus)} lignes={lignes} />
         <section aria-label="À traiter" className="flex flex-col gap-[var(--space-admin-3)]">
           <TuilesATraiter
             tuiles={[
@@ -174,48 +229,42 @@ export function ListeApporteursV10(p: ListeApporteursV10Props): React.ReactEleme
             count: compte(o.statuts, o.cle),
           }))}
         />
-        <form method="get" role="search" className="flex flex-wrap gap-[var(--space-admin-2)]">
-          <input type="hidden" name="onglet" value={onglet.cle} />
-          <input
-            type="search"
-            name="q"
-            defaultValue={q}
-            placeholder={
-              p.identiteSeulement ? "Nom ou dénomination" : "Nom, e-mail, ville ou SIREN"
-            }
-            aria-label={
-              p.identiteSeulement
-                ? "Chercher un apporteur par nom ou dénomination"
-                : "Chercher un apporteur par nom, e-mail, ville ou SIREN"
-            }
-            className="admin-input min-w-[16rem] flex-1"
-          />
-          <AdminButton type="submit" variant="secondary">
-            Chercher
-          </AdminButton>
-          {q ? (
-            <Link href={`${base}?onglet=${onglet.cle}`} className="self-center underline">
-              Effacer la recherche
-            </Link>
-          ) : null}
-        </form>
-        {q ? (
+        <OutilsListeV10
+          base={base}
+          adminPrefix={p.adminPrefix}
+          onglet={onglet.cle}
+          criteres={criteres}
+          identiteSeulement={p.identiteSeulement}
+          vues={p.vues}
+        />
+        {p.masse ? (
+          // Même droit que les actions groupées : administrateurs seulement. Lien simple (fichier).
+          <p>
+            <a
+              href={`${base}/export?${new URLSearchParams({ onglet: onglet.cle, ...parametresDe(criteres) }).toString()}`}
+              className="admin-button-secondary"
+            >
+              Exporter la liste (tableur)
+            </a>
+          </p>
+        ) : null}
+        {q || filtres > 0 ? (
           <p role="status">
-            {p.total === 0
-              ? `Aucun résultat pour « ${q} » dans l'onglet « ${onglet.libelle} ».`
-              : `${p.total} résultat${p.total > 1 ? "s" : ""} pour « ${q} » dans l'onglet « ${onglet.libelle} ».`}{" "}
-            Les autres onglets ne sont pas fouillés.
-            {p.recherchePartielle
-              ? ` Seules les ${LIMITE_RECHERCHE} fiches les plus récentes de l'onglet sont lues pour le nom${p.identiteSeulement ? "" : " et l'e-mail"} ; le reste est cherché partout.`
-              : ""}
+            {p.total === 0 ? "Aucun résultat" : `${p.total} résultat${p.total > 1 ? "s" : ""}`}
+            {q ? ` pour « ${q} »` : ""} dans l’onglet « {onglet.libelle} ». Les autres onglets ne
+            sont pas fouillés.
           </p>
         ) : null}
         {lignes.length === 0 ? (
           <AdminEmptyState
-            title={q ? "Aucun apporteur ne correspond" : "Aucun apporteur ici pour l'instant"}
+            title={
+              q || filtres > 0
+                ? "Aucun apporteur ne correspond"
+                : "Aucun apporteur ici pour l'instant"
+            }
             description={
-              q
-                ? "Essayez un autre mot, ou un autre onglet."
+              q || filtres > 0
+                ? "Essayez un autre mot, d'autres filtres, ou un autre onglet."
                 : "Changez d'onglet, ou ouvrez un dossier avec « Nouvel apporteur »."
             }
           />
@@ -224,21 +273,23 @@ export function ListeApporteursV10(p: ListeApporteursV10Props): React.ReactEleme
             <table className="w-full text-left text-[length:var(--text-admin-md)] max-md:block">
               <thead className="bg-[color:var(--color-admin-surface-sunken)] max-md:hidden">
                 <tr>
-                  {p.groupe ? (
+                  {avecCases ? (
                     <th className={ENTETE}>
-                      <span className="sr-only">Sélection pour l&apos;invitation</span>
+                      <span className="sr-only">
+                        {p.groupe ? "Sélection pour l'invitation" : "Sélection"}
+                      </span>
                     </th>
                   ) : null}
-                  <th className={ENTETE}>Apporteur</th>
-                  <th className={ENTETE}>État</th>
-                  <th className={`${ENTETE} text-right`}>Pièces à juger</th>
-                  <th className={`${ENTETE} text-right`}>Entreprises</th>
-                  <th className={`${ENTETE} text-right`}>À verser</th>
-                  <th className={`${ENTETE} text-right`}>Versé</th>
-                  <th className={ENTETE}>Entrée</th>
-                  <th className={ENTETE}>Contrat depuis</th>
-                  {actifs ? <th className={ENTETE}>Page</th> : null}
-                  {actifs ? <th className={ENTETE}>Avenant</th> : null}
+                  <Entete {...tete} tri="nom" />
+                  {voir("etat") ? <Entete {...tete} tri="etat" /> : null}
+                  {voir("pieces") ? <Entete {...tete} tri="pieces" droite /> : null}
+                  {voir("entreprises") ? <Entete {...tete} tri="entreprises" droite /> : null}
+                  {voir("a_verser") ? <Entete {...tete} tri="a_verser" droite /> : null}
+                  {voir("verse") ? <Entete {...tete} tri="verse" droite /> : null}
+                  {voir("entree") ? <Entete {...tete} tri="entree" /> : null}
+                  {voir("contrat") ? <Entete {...tete} tri="contrat" /> : null}
+                  {actifs && voir("page") ? <th className={ENTETE}>Page</th> : null}
+                  {actifs && voir("avenant") ? <th className={ENTETE}>Avenant</th> : null}
                 </tr>
               </thead>
               <tbody className="max-md:block">
@@ -258,6 +309,19 @@ export function ListeApporteursV10(p: ListeApporteursV10Props): React.ReactEleme
                           className="size-5"
                         />
                       </td>
+                    ) : cochable(a.statut) ? (
+                      <td className="p-[var(--space-admin-3)]">
+                        <input
+                          type="checkbox"
+                          name="ids"
+                          value={a.id}
+                          form="actions-masse"
+                          aria-label={`Sélectionner ${a.nom}`}
+                          className="size-5"
+                        />
+                      </td>
+                    ) : avecCases ? (
+                      <td className="max-md:hidden" />
                     ) : null}
                     <td className="p-[var(--space-admin-3)]">
                       <Link
@@ -272,40 +336,52 @@ export function ListeApporteursV10(p: ListeApporteursV10Props): React.ReactEleme
                         </div>
                       ) : null}
                     </td>
-                    <Cel libelle="État">
-                      <AdminBadge
-                        plein
-                        tone={
-                          onglet.cle === "retires"
-                            ? "neutral"
-                            : p.preavis?.[a.id]
-                              ? "warning"
-                              : (TON[a.statut] ?? "neutral")
-                        }
-                      >
-                        {p.preavis?.[a.id]
-                          ? LIBELLE_EN_PREAVIS
-                          : LIBELLE_STATUT_APPORTEUR[a.statut]}
-                      </AdminBadge>
-                    </Cel>
-                    <Cel libelle="Pièces à juger" droite>
-                      {a.piecesAJuger}
-                    </Cel>
-                    <Cel libelle="Entreprises" droite>
-                      {a.entreprises}
-                    </Cel>
-                    <Cel libelle="À verser" droite>
-                      {euros(a.commissionsDuesCents)}
-                    </Cel>
-                    <Cel libelle="Versé" droite>
-                      {euros(a.commissionsVerseesCents)}
-                    </Cel>
-                    <Cel libelle="Entrée">{fr(a.creeAt)}</Cel>
-                    <Cel libelle="Contrat depuis">{fr(a.signeParSocieteAt ?? a.creeAt)}</Cel>
-                    {actifs ? (
+                    {voir("etat") ? (
+                      <Cel libelle="État">
+                        <AdminBadge
+                          plein
+                          tone={
+                            onglet.cle === "retires"
+                              ? "neutral"
+                              : p.preavis?.[a.id]
+                                ? "warning"
+                                : (TON[a.statut] ?? "neutral")
+                          }
+                        >
+                          {p.preavis?.[a.id]
+                            ? LIBELLE_EN_PREAVIS
+                            : LIBELLE_STATUT_APPORTEUR[a.statut]}
+                        </AdminBadge>
+                      </Cel>
+                    ) : null}
+                    {voir("pieces") ? (
+                      <Cel libelle="Pièces à juger" droite>
+                        {a.piecesAJuger}
+                      </Cel>
+                    ) : null}
+                    {voir("entreprises") ? (
+                      <Cel libelle="Entreprises" droite>
+                        {a.entreprises}
+                      </Cel>
+                    ) : null}
+                    {voir("a_verser") ? (
+                      <Cel libelle="À verser" droite>
+                        {euros(a.commissionsDuesCents)}
+                      </Cel>
+                    ) : null}
+                    {voir("verse") ? (
+                      <Cel libelle="Versé" droite>
+                        {euros(a.commissionsVerseesCents)}
+                      </Cel>
+                    ) : null}
+                    {voir("entree") ? <Cel libelle="Entrée">{fr(a.creeAt)}</Cel> : null}
+                    {voir("contrat") ? (
+                      <Cel libelle="Contrat depuis">{fr(a.signeParSocieteAt ?? a.creeAt)}</Cel>
+                    ) : null}
+                    {actifs && voir("page") ? (
                       <Cel libelle="Page">{p.pagesEquipe[a.id]?.libelle ?? "—"}</Cel>
                     ) : null}
-                    {actifs ? (
+                    {actifs && voir("avenant") ? (
                       <Cel libelle="Avenant">
                         {p.avenants[a.id]
                           ? p.avenants[a.id]!.relancePossible
@@ -321,11 +397,26 @@ export function ListeApporteursV10(p: ListeApporteursV10Props): React.ReactEleme
             </table>
           </div>
         )}
+        {lignes.length > 0 ? (
+          <p className="text-[length:var(--text-admin-md)] text-[color:var(--color-admin-fg-muted)]">
+            {DEFINITION_VERSE_CONSOLE}
+          </p>
+        ) : null}
+        {p.masse && geste && lignes.some((a) => cochable(a.statut)) ? (
+          <BarreMasseV10
+            geste={geste}
+            action={p.masse}
+            adminPrefix={p.adminPrefix}
+            onglet={onglet.cle}
+            requete={new URLSearchParams(parametresDe(criteres)).toString()}
+            page={p.page}
+          />
+        ) : null}
         <AdminPagination
           page={p.page}
           totalPages={p.pages}
           baseHref={base}
-          preservedParams={q ? { onglet: onglet.cle, q } : { onglet: onglet.cle }}
+          preservedParams={{ onglet: onglet.cle, ...parametresDe(criteres) }}
         />
         {actifs || (p.groupe && lignes.length > 0) ? (
           <details className="rounded-[var(--radius-admin-md)] border border-[color:var(--color-admin-border)] bg-[color:var(--color-admin-paper)]">
