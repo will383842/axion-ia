@@ -8,6 +8,12 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
 
+import {
+  DOSSIER_COMMUNS as COMMUNS,
+  FICHIER_DE_TEXTES_SORTI,
+  SORTIS_DE_V10,
+} from "../../helpers/sortis-de-v10";
+
 const RACINE = process.cwd();
 const ESPACE_V10 = "src/app/apporteur/dossier/[id]/[jeton]/_v10";
 // Chemins facultatifs de la console V10 : ignorés tant qu'ils n'existent pas.
@@ -15,15 +21,6 @@ const CONSOLE_V10_FACULTATIFS = [
   "src/app/[locale]/(admin)/[adminPrefix]/apporteurs/_v10",
   "src/components/admin/apporteurs/v10",
 ];
-
-// Écrans d'accès sortis de `_v10` (lot 0-C1) : toujours soumis aux mêmes règles.
-const COMMUNS = "src/app/apporteur/dossier/[id]/[jeton]/_communs";
-const SORTIS_DE_V10 = [
-  "LienDiscret.tsx",
-  "LienEnvoye.tsx",
-  "PasDeMessage.tsx",
-  "textes-acces.ts",
-].map((f) => `${COMMUNS}/${f}`);
 
 type Regle = { nom: string; motif: RegExp; portee?: RegExp };
 
@@ -42,7 +39,7 @@ const REGLES: Regle[] = [
   {
     nom: "provisoire (textes publics)",
     motif: /provisoire/i,
-    portee: /\/textes-v10\/|\/textes-acces\.ts$/,
+    portee: new RegExp(`/textes-v10/|${FICHIER_DE_TEXTES_SORTI.source}`),
   },
   // Marque sans « .com » ; sensible à la casse, donc les identifiants `axion-ia` sont épargnés.
   { nom: "Axion-IA sans .com", motif: /Axion-IA(?!\.com)/ },

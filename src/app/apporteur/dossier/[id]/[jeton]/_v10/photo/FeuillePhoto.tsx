@@ -1,5 +1,5 @@
 import { ChampPhoto } from "../../ma-page/ChampPhoto";
-import { Feuille } from "../blocs/Feuille";
+import { Feuille } from "../../_communs/Feuille";
 import { changerPhotoAction } from "./actions-photo";
 import { TEXTES_PHOTO_V10 as T } from "../textes-v10/photo";
 
