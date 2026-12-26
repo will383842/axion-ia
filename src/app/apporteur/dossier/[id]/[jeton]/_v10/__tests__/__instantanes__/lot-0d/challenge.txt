@@ -177,7 +177,7 @@
 <h3 id="titre-challenge-savoir" class="font-serif text-[20px] font-semibold">Bon à savoir</h3>
 <ul class="mt-3 grid gap-3 min-[900px]:grid-cols-2">
 <li class="bg-sand rounded-xl p-4 text-[16px]">
-<b class="block">Pour chacun</b>Chaque apporteur qui remplit la condition reçoit la prime.</li>
+<b class="block">Pour chacun</b>Chaque apporteur qui remplit toutes les conditions du règlement reçoit la prime.</li>
 <li class="bg-sand rounded-xl p-4 text-[16px]">
 <b class="block">En plus de vos commissions</b>La prime s&#x27;ajoute. Une seule fois par apporteur.</li>
 <li class="bg-sand rounded-xl p-4 text-[16px]">

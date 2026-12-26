@@ -2,7 +2,7 @@
 // actuel : la règle publiée seulement, ni barre, ni compte à rebours, ni classement. SERVEUR, aucune donnée
 // d'apporteur. Interrupteur des challenges éteint : rien. Vue administrateur : mêmes textes, liens inertes.
 import type { VueEncartChallenge } from "@/features/apporteurs-reseau/challenge-donnees";
-import { phrasesDeLEncart } from "@/features/apporteurs-reseau/challenge-regles";
+import { phrasesDeLEncart } from "@/features/apporteurs-reseau/challenge-encart";
 import { challengesEspaceActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-espace";
 
 import { LienInerte } from "../../_vues/LienInerte";
