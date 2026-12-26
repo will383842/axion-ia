@@ -127,6 +127,8 @@ vi.mock("../../actions-deconnexion", () => ({
 vi.mock("../../DepotPiece", () => ({ DepotPiece: () => <div id="depot-mock" /> }));
 vi.mock("../../DossierEnLigne", () => ({ DossierEnLigne: () => <div id="dossier-mock" /> }));
 vi.mock("../../ContratLisible", () => ({ ContratLisible: () => null }));
+const vos = vi.hoisted(() => ({ lire: vi.fn() }));
+vi.mock("../challenge/lecture", () => ({ lireVosChallenges: vos.lire }));
 vi.mock("../../MonCompteBancaire", () => ({ MonCompteBancaire: () => <div id="compte-mock" /> }));
 vi.mock("@/features/apporteurs-reseau/changement-iban-espace-lecture", () => ({
   lireSectionCompte: vi.fn(async () => ({
@@ -209,6 +211,7 @@ beforeEach(() => {
   h.pageEnLigne = false;
   h.rdv = true;
   h.carte = null;
+  vos.lire.mockResolvedValue(null);
   process.env.APPORTEUR_SUPPORTS_FICHES_ENABLED = "true";
   process.env.APPORTEUR_CARTE_VISITE_ENABLED = "true";
   delete process.env.APPORTEUR_CHALLENGES_ESPACE_ENABLED;
@@ -617,5 +620,37 @@ describe("Accueil V10 : « Prime du mois » derrière son interrupteur (IMP-11)"
     expect(html).not.toContain("/challenge/reglement");
     expect(html).not.toContain("jeton");
     expect(texte(html)).toContain("Lire le règlement");
+  });
+});
+
+describe("Accueil V10 : « Vos challenges » (lots 5-E5 et 5-E6)", () => {
+  beforeEach(() => {
+    process.env.APPORTEUR_ESPACE_V10_ENABLED = "true";
+    process.env.APPORTEUR_CHALLENGES_ESPACE_ENABLED = "true";
+    h.encart = {
+      id: "c-encart",
+      titre: "Challenge essai",
+      produit: "journee-ia",
+      seuil: 1,
+      primeHtCents: 11100,
+      debutLe: "2027-01-01",
+      finLe: "2027-01-31",
+      paiementJusquAu: null,
+      affiche: null,
+    };
+  });
+
+  it("niveaux allumés : la section remplace « Prime du mois », lue pour le dossier ouvert", async () => {
+    vos.lire.mockResolvedValue([]);
+    const html = principal(await rendre());
+    expect(html).toContain("data-vos-challenges");
+    expect(html).not.toContain("Challenge essai");
+    expect(vos.lire.mock.calls.map((c) => c[0])).toEqual([ID]);
+  });
+
+  it("niveaux éteints : « Prime du mois », aucune section", async () => {
+    const html = principal(await rendre());
+    expect(html).not.toContain("data-vos-challenges");
+    expect(html).toContain("Challenge essai");
   });
 });
