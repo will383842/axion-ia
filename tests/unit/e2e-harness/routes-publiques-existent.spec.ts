@@ -128,6 +128,10 @@ const HORS_AUDIT = [
   "/cas-concrets/situations",
   // Questionnaire du Baromètre 2027 : noindex, collecte temporaire.
   "/questionnaire-barometre-ia-2027",
+  // Pages de travail : 404 en production, or l'audit E2E tourne sur un build de production.
+  // `/design/carte` reste ouverte et reste dans la liste.
+  "/design",
+  "/components",
 ];
 
 /** Chemins des pages statiques rendues sous `[locale]` (segments dynamiques exclus). */
