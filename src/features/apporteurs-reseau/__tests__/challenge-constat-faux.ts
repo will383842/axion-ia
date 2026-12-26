@@ -6,6 +6,7 @@ export interface Etat {
   devis: Array<Record<string, unknown>>;
   paiements: Map<string, Date | null>;
   primes: Array<Record<string, unknown>>;
+  paliers?: Array<Record<string, unknown>>;
   alertes: string[];
   traces?: Array<Record<string, unknown>>;
   refuserCreation: boolean;
@@ -182,6 +183,27 @@ export function creerPrisma(e: Etat) {
       },
     },
     devis: { findMany: async (a: { where?: Record<string, unknown> }) => filtre(e.devis, a.where) },
+    challengePalier: {
+      findMany: async (a: { where?: Record<string, unknown> }) => filtre(e.paliers ?? [], a.where),
+      createMany: async (a: { data: Array<Record<string, unknown>> }) => {
+        let count = 0;
+        for (const d of a.data) {
+          const paliers = (e.paliers ??= []);
+          if (
+            paliers.some(
+              (p) =>
+                p["challengeId"] === d["challengeId"] &&
+                p["versionReglement"] === d["versionReglement"] &&
+                p["rang"] === d["rang"],
+            )
+          )
+            continue;
+          paliers.push({ ...d });
+          count += 1;
+        }
+        return { count };
+      },
+    },
     challengePrime: {
       findUnique: async (a: { where: { id: string } }) => un(e.primes, a.where.id),
       findMany: async (a: { where?: Record<string, unknown> }) => filtre(e.primes, a.where),

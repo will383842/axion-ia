@@ -240,6 +240,12 @@ export const VARIABLES_APPORTEUR: readonly VariableApporteur[] = [
     risque: "argent",
   },
   {
+    nom: "APPORTEUR_CHALLENGES_PALIERS_ENABLED",
+    libelle: "Challenges : plusieurs niveaux",
+    effet: "Les primes suivent le niveau le plus haut atteint, montant en tout et non additionné.",
+    risque: "argent",
+  },
+  {
     nom: "APPORTEUR_CHALLENGES_ANNONCE_ENABLED",
     libelle: "Challenges : annonce au réseau",
     effet: "L'annonce d'un challenge peut partir par e-mail à tout le réseau.",

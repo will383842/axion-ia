@@ -34,6 +34,8 @@ import {
 } from "./challenge-regles";
 import { PrixMinimumNonRegle, prixMinimumJourneeCents } from "./challenge-reglages-defaut";
 import { sousVerrouPrime } from "./challenge-verrou";
+import { challengesPaliersActifs } from "./interrupteur-challenges-paliers";
+import { lirePaliers, palierDu, rattraperPaliers, type Palier } from "./challenge-paliers";
 import { memeSiren } from "@/server/equipe/demandes/recoupement-apporteur";
 
 import { compteDansLaCommande, netDeLaCommande, PREFIXE_PALIER_COMPLEMENT } from "./commandes";
@@ -555,6 +557,7 @@ export async function constaterChallengesAvecEtat(
   try {
     const aujourdhui = jourParisDe(maintenant);
     // Publiés, et archivés APRÈS leur premier jour : archiver ne retire aucun droit déjà né.
+    const paliersActifs = challengesPaliersActifs();
     const lus = await prisma.challengeApporteur.findMany({
       where: { statut: { in: ["publie", "archive"] } },
       // Seuls les champs lus : sans `select`, Prisma demande aussi les colonnes d'annonce et d'affiche, et le
@@ -568,6 +571,8 @@ export async function constaterChallengesAvecEtat(
         paiementJusquAu: true,
         seuil: true,
         reglement: true,
+        // Colonnes des paliers lues SEULEMENT quand ils sont allumés : éteint, rien ne change.
+        ...(paliersActifs ? { version: true, reglementSha256: true, primeHtCents: true } : {}),
       },
     });
     const challenges = lus.filter(
@@ -595,6 +600,17 @@ export async function constaterChallengesAvecEtat(
     );
     const aConstater = challenges.filter((c) => aujourdhui > jour(c.finLe));
     if (aConstater.length === 0) return { creees: 0, interrompu };
+    let paliersDe = new Map<string, readonly Palier[] | null>();
+    if (paliersActifs) {
+      const aPaliers = aConstater.map((c) => ({
+        id: c.id,
+        version: c.version ?? null,
+        seuil: c.seuil,
+        primeHtCents: c.primeHtCents!,
+      }));
+      await rattraperPaliers(aPaliers);
+      paliersDe = await lirePaliers(aPaliers);
+    }
     let lues: JourneeLue[];
     let nonReconnues: JourneeNonReconnue[];
     try {
@@ -624,6 +640,25 @@ export async function constaterChallengesAvecEtat(
       return { creees, interrompu };
     }
     for (const c of aConstater) {
+      const paliers = paliersActifs ? (paliersDe.get(c.id) ?? null) : null;
+      if (paliersActifs && paliers === null) {
+        // Challenge sans palier lisible : aucune prime créée ni modifiée.
+        interrompu = "source";
+        await alerteInterne({
+          jobId: `challenge-paliers-illisibles-${c.id}-${aujourdhui}`,
+          code: "challenge_paliers_illisibles",
+          titre: "Challenge : paliers illisibles",
+          message:
+            "Les paliers de ce challenge ne se lisent pas (absents, en double ou non croissants) : aucune prime n'est créée ni modifiée.",
+          cibleType: "challenge",
+          cibleId: c.id,
+          niveau: "critique",
+          maintenant,
+        });
+        continue;
+      }
+      // Avec des paliers, le premier palier est le seuil d'entrée.
+      const seuil = paliers ? paliers[0]!.seuil : c.seuil;
       const condition = conditionDePrix(c.reglement);
       const illisible = condition === "illisible";
       if (illisible) {
@@ -651,7 +686,7 @@ export async function constaterChallengesAvecEtat(
         debutLe: jour(c.debutLe),
         finLe: finEffectiveDe(c),
         paiementJusquAu: c.paiementJusquAu ? jour(c.paiementJusquAu) : null,
-        seuil: c.seuil,
+        seuil,
         prixMinimumCents,
         excluAutoAchat: reglementExclutLAutoAchat(c.reglement),
       };
@@ -701,19 +736,29 @@ export async function constaterChallengesAvecEtat(
       // Les dossiers d'essai ne gagnent aucune prime (même filtre que l'annonce).
       const essais = enFenetre.has(c.id)
         ? await idsDossiersEssai(
-            [...comptes].filter(([, r]) => seuilAtteint(r.nbJournees, c.seuil)).map(([id]) => id),
+            [...comptes].filter(([, r]) => seuilAtteint(r.nbJournees, seuil)).map(([id]) => id),
           )
         : new Set<string>();
       for (const [apporteurId, r] of comptes) {
         if (!enFenetre.has(c.id) || illisible) break;
         if (c.paiementJusquAu === null) break; // création suspendue (alerte plus haut)
-        if (!seuilAtteint(r.nbJournees, c.seuil) || r.atteintLe === null) continue;
+        if (!seuilAtteint(r.nbJournees, seuil) || r.atteintLe === null) continue;
         if (essais.has(apporteurId)) continue;
         const prime = existantes.find((p) => p.apporteurId === apporteurId);
+        const du = paliers ? palierDu(paliers, r) : null;
         const donnees = {
           nbJournees: r.nbJournees,
-          atteintLe: new Date(`${r.atteintLe}T00:00:00.000Z`),
+          atteintLe: new Date(`${du?.atteintLe ?? r.atteintLe}T00:00:00.000Z`),
           preuves: r.preuves as unknown as Prisma.InputJsonValue,
+          // Le palier le plus haut atteint et son montant TOTAL, avec la version qui les fonde.
+          ...(du
+            ? {
+                palierRang: du.palier.marche,
+                montantHtCents: du.palier.montantHtCents,
+                versionReglement: c.version ?? 1,
+                empreinteReglement: c.reglementSha256 ?? null,
+              }
+            : {}),
         };
         try {
           if (!prime) {
@@ -789,7 +834,7 @@ export async function constaterChallengesAvecEtat(
           continue;
         if (illisible && p.statut !== "validee") continue;
         const r = comptes.get(p.apporteurId);
-        const auDessus = !!r && seuilAtteint(r.nbJournees, c.seuil);
+        const auDessus = !!r && seuilAtteint(r.nbJournees, seuil);
         if (p.statut === "a_reprendre") {
           // Le compte est remonté avant toute décision : la prime est de nouveau due, le gel automatique
           // (et lui seul) est levé.
