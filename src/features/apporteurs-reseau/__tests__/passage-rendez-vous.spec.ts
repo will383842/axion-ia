@@ -17,6 +17,7 @@ const db = vi.hoisted(() => ({
   payees: [] as unknown[],
   lignes: [] as unknown[],
   devis: [] as unknown[],
+  resiliation: null as Record<string, unknown> | null,
   apporteurs: [] as Array<Record<string, any>>, // eslint-disable-line @typescript-eslint/no-explicit-any
   avenants: [] as Array<Record<string, any>>, // eslint-disable-line @typescript-eslint/no-explicit-any
   alertes: [] as Array<{
@@ -222,6 +223,7 @@ vi.mock("@/lib/prisma", () => {
       }),
     },
     apporteurResiliation: {
+      findUnique: vi.fn(async () => db.resiliation),
       updateMany: vi.fn(async () => ({ count: 0 })),
       findMany: vi.fn(async () => []),
     },
@@ -375,6 +377,7 @@ beforeEach(() => {
   ] as const)
     db[k].length = 0;
   db.jobIds.clear();
+  db.resiliation = null;
   db.apresLecture = null;
   db.apresLectureRes = null;
   vi.mocked(envoyer).mockClear();
@@ -887,6 +890,47 @@ describe("commande signée pendant la réservation, sans rendez-vous", () => {
     expect(envoisDe("apporteur-commande-signee")).toHaveLength(0);
   });
 
+  // Contrat terminé au 20e jour, commande signée au 30e, payée ensuite : bout en bout, prise d'effet comprise.
+  it.each([
+    ["2.11, la Société avec préavis", "2.11", "societe", "11.1", true],
+    ["2.11, l'apporteur", "2.11", "apporteur", "11.1", false],
+    ["2.11, manquement", "2.11", "societe", "11.2", false],
+    ["2.8, la Société avec préavis", "2.8", "societe", "11.1", false],
+  ])(
+    "commande signée APRÈS la fin du contrat (%s)",
+    async (_n, version, initiative, fondement, du) => {
+      const signatureApporteur = { version };
+      db.apporteurs.push({ id: "APP1", statut: "signe", signatureApporteur });
+      db.resiliation = { initiative, fondement };
+      db.pres.push(pres({ apporteur: apporteur({ signatureApporteur }) }));
+      db.pres.push(
+        pres({
+          id: "P2",
+          siren: "552100554",
+          statut: "confirmee",
+          confirmeeAt: j(RECUE, 5),
+          protegeeJusquAt: j(RECUE, 185),
+          apporteur: apporteur({ signatureApporteur }),
+        }),
+      );
+      db.res.push(reservation());
+      const fin = j(RECUE, 20);
+      expect((await executerResiliation("APP1", fin, fin)).ok).toBe(true);
+      db.devis.push(unDevis({ acceptedAt: j(RECUE, 30) }));
+      await passerReseauApporteurs(j(RECUE, 31));
+      expect(db.pres[0]!.statut).toBe(du ? "confirmee" : "terminee");
+      expect(!!db.res[0]!.valideeAt).toBe(du);
+      unPaiement(j(RECUE, 30));
+      await passerReseauApporteurs(j(RECUE, 40));
+      expect(db.commissions).toHaveLength(du ? 1 : 0);
+      // L'attribution déjà définitive suit la même règle, jusqu'à SON terme et pas au-delà.
+      db.commissions.length = 0; // même facture fictive, autre entreprise
+      unPaiement(j(RECUE, 100), "552100554");
+      await passerReseauApporteurs(j(RECUE, 110));
+      expect(db.commissions.filter((c) => c.presentationId === "P2")).toHaveLength(du ? 1 : 0);
+    },
+  );
+
   it("apporteur RÉSILIÉ : une réservation échue n'est pas validée par la commande", async () => {
     db.apporteurs.push({ id: "APP1", statut: "resilie" });
     db.pres.push(pres({ statut: "terminee" }));
@@ -1243,7 +1287,7 @@ describe("résiliation", () => {
   });
 
   it("executerResiliation écrit la fin de réservation ramenée, et la présentation passe `terminee`", async () => {
-    db.apporteurs.push({ id: "APP1", statut: "signe" });
+    db.apporteurs.push({ id: "APP1", statut: "signe", signatureApporteur: { version: "2.8" } });
     db.pres.push(pres());
     db.res.push(reservation());
     const maintenant = j(RECUE, 20);
