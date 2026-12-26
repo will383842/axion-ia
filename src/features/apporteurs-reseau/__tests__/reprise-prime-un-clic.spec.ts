@@ -7,6 +7,8 @@ const CH = "5b0c7e0e-6f0e-4d57-9a64-0d9d6b1f4a10";
 const APP = "a1000000-0000-4000-8000-000000000001";
 const COM = "c0000000-0000-4000-8000-000000000001";
 
+const REGLEMENT_ESSAI = "Une Journée compte si son prix net facturé est d’au moins 700 € HT.";
+
 const h = vi.hoisted(() => ({
   role: "super_admin" as string | undefined,
   user: true,
@@ -161,6 +163,7 @@ vi.mock("@/lib/prisma", () => {
         primeHtCents: 200_000,
         statut: "publie",
         archiveAt: null,
+        reglement: REGLEMENT_ESSAI,
       }),
     },
     commissionApporteur: {
@@ -256,6 +259,25 @@ describe("confirmer la reprise d'une prime", () => {
       message: "Le compte a remonté : la prime est de nouveau due.",
     });
     expect(h.appels.filter((a) => a.fn !== "leverGelPrime")).toHaveLength(0);
+    expect(h.prime["statut"]).toBe("a_reprendre");
+  });
+
+  it("le recompte du clic reçoit le règlement du challenge", async () => {
+    const { recompterPrime } = await import("../challenge-constat");
+    vi.mocked(recompterPrime).mockClear();
+    await confirmerReprisePrime(PRIME, "remboursement");
+    expect(recompterPrime).toHaveBeenCalledWith(
+      expect.objectContaining({ reglement: REGLEMENT_ESSAI }),
+      expect.any(String),
+    );
+  });
+
+  it("prix minimum non réglé : refus `prix_minimum`, rien n'est écrit", async () => {
+    const { recompterPrime } = await import("../challenge-constat");
+    const { PrixMinimumNonRegle } = await import("../challenge-reglages-defaut");
+    vi.mocked(recompterPrime).mockRejectedValueOnce(new PrixMinimumNonRegle());
+    const r = await confirmerReprisePrime(PRIME, "remboursement");
+    expect(r).toMatchObject({ ok: false, code: "prix_minimum" });
     expect(h.prime["statut"]).toBe("a_reprendre");
   });
 

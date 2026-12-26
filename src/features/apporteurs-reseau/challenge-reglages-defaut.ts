@@ -13,3 +13,11 @@ export function prixMinimumJourneeCents(): number | null {
   const cents = Number(brut);
   return Number.isSafeInteger(cents) ? cents : null;
 }
+
+/** Le réglage manque, ou diffère du montant écrit dans le règlement : on refuse, sans rien supposer. */
+export class PrixMinimumNonRegle extends Error {
+  constructor() {
+    super("prix minimum d'une Journée non réglé ou différent du règlement");
+    this.name = "PrixMinimumNonRegle";
+  }
+}

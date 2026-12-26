@@ -25,14 +25,14 @@ import {
   journeesAuProrata,
   jourParisDe,
   lendemainDe,
+  lireConditionDePrix,
   MOTIF_REFUS_RECOMPTE,
   PREFIXE_MOTIF_PRIME_A_REPRENDRE,
   PREFIXE_MOTIF_REPRISE_ABANDONNEE,
   reglementExclutLAutoAchat,
-  reglementPorteUnPrixMinimum,
   seuilAtteint,
 } from "./challenge-regles";
-import { prixMinimumJourneeCents } from "./challenge-reglages-defaut";
+import { PrixMinimumNonRegle, prixMinimumJourneeCents } from "./challenge-reglages-defaut";
 import { sousVerrouPrime } from "./challenge-verrou";
 import { memeSiren } from "@/server/equipe/demandes/recoupement-apporteur";
 
@@ -72,6 +72,8 @@ export interface JourneeLue extends PreuveJournee {
   netHtCents: number;
   /** La commande est au nom de l'entreprise de l'apporteur (même SIREN). */
   autoAchat?: boolean;
+  /** Part des Journées dans le net ; `null` : un prix de ligne manque. */
+  netJourneesCents?: number | null;
 }
 
 interface Periode {
@@ -99,7 +101,11 @@ export function compterParApporteur(
         ? l
         : {
             ...l,
-            journees: journeesAuPrixMinimum(l.journeesDevis ?? l.journees, l.netHtCents, minimum),
+            journees: journeesAuPrixMinimum(
+              l.journeesDevis ?? l.journees,
+              l.netJourneesCents === undefined ? l.netHtCents : (l.netJourneesCents ?? 0),
+              minimum,
+            ),
           },
     )
     .filter((l) => l.journees >= 1 && journeeCompte({ ...l, ...c }))
@@ -155,6 +161,20 @@ async function commandesAutoAchetees(
       )
       .map((l) => `${l.apporteurId}:${l.devisId}`),
   );
+}
+
+/** Part des Journées IA dans le net de la commande. `null` : un prix de ligne manque, on ne suppose rien. */
+export function netDesJournees(lignes: unknown, netCents: number): number | null {
+  if (!analyserLignesJourneeIa(lignes).autresLignes) return netCents;
+  let journees = 0;
+  let total = 0;
+  for (const l of lignes as Array<Record<string, unknown>>) {
+    if (typeof l?.quantite !== "number" || typeof l.prixUnitaireHtCents !== "number") return null;
+    const ht = Math.round(l.quantite * l.prixUnitaireHtCents);
+    total += ht;
+    if (estLigneJourneeIa(l as never)) journees += ht;
+  }
+  return total > 0 ? Math.floor((netCents * journees) / total) : null;
 }
 
 /** Lit les Journées IA des commissions (hors parrainage, hors annulée / reprise / retenue). */
@@ -306,6 +326,7 @@ async function lireJournees(avecAutoAchat: boolean): Promise<{
       factureCleId: c.factureId,
       payeeIntegralementLe: paye ? jourParisDe(paye) : null,
       netHtCents: netCents,
+      netJourneesCents: netDesJournees(lignesDuDevis.get(devisId), netCents),
     });
   }
   if (avecAutoAchat) {
@@ -322,11 +343,14 @@ const jour = (d: Date): string => d.toISOString().slice(0, 10);
 
 /**
  * La condition de prix d'un challenge, lue dans SON règlement : `null` s'il n'en porte pas,
- * « illisible » s'il en porte une et que le réglage du serveur manque (on refuse, sans rien supposer).
+ * « illisible » si elle ne se lit pas, ou si le réglage du serveur manque ou diffère du montant écrit
+ * (on refuse, sans rien supposer).
  */
 function conditionDePrix(reglement: string): number | null | "illisible" {
-  if (!reglementPorteUnPrixMinimum(reglement)) return null;
-  return prixMinimumJourneeCents() ?? "illisible";
+  const lue = lireConditionDePrix(reglement);
+  if (lue.etat === "aucune") return null;
+  const regle = prixMinimumJourneeCents();
+  return lue.etat === "minimum" && regle === lue.cents ? regle : "illisible";
 }
 
 /** Dernier jour qui compte : la fin publiée, ou le jour d'archivage (Paris) s'il est plus tôt. */
@@ -485,7 +509,7 @@ export async function recompterPrime(
 ): Promise<RecomptePrime> {
   const prixMinimumCents = conditionDePrix(challenge.reglement);
   if (prixMinimumCents === "illisible") {
-    const err = new Error("recompte refusé : prix minimum d'une Journée non réglé");
+    const err = new PrixMinimumNonRegle();
     signalerErreurReseau("constat challenge : prix minimum non réglé", err);
     throw err;
   }
@@ -508,6 +532,8 @@ export async function recompterPrime(
   );
 }
 
+export type InterruptionConstat = null | "source" | "technique" | "prix_minimum";
+
 /** Le constat de tous les challenges publiés dans leur fenêtre. Ne lève pas : une table absente = rien. */
 export async function constaterChallenges(
   maintenant: Date,
@@ -523,9 +549,9 @@ export async function constaterChallenges(
 export async function constaterChallengesAvecEtat(
   maintenant: Date,
   options: { challengeId?: string } = {},
-): Promise<{ creees: number; interrompu: null | "source" | "technique" }> {
+): Promise<{ creees: number; interrompu: InterruptionConstat }> {
   let creees = 0;
-  let interrompu: null | "source" | "technique" = null;
+  let interrompu: InterruptionConstat = null;
   try {
     const aujourdhui = jourParisDe(maintenant);
     // Publiés, et archivés APRÈS leur premier jour : archiver ne retire aucun droit déjà né.
@@ -598,10 +624,12 @@ export async function constaterChallengesAvecEtat(
       return { creees, interrompu };
     }
     for (const c of aConstater) {
-      const prixMinimumCents = conditionDePrix(c.reglement);
-      if (prixMinimumCents === "illisible") {
-        // Ni création ni recompte : les primes de ce challenge restent telles quelles.
-        interrompu = "source";
+      const condition = conditionDePrix(c.reglement);
+      const illisible = condition === "illisible";
+      if (illisible) {
+        // Ni création ni recompte. Seule exception : une prime validée qui reste sous le seuil même
+        // avec un minimum d'un centime (remboursement) est à reprendre, quel que soit le vrai minimum.
+        interrompu = "prix_minimum";
         signalerErreurReseau(
           "constat challenge : prix minimum non réglé",
           new Error("prix minimum d'une Journée non réglé"),
@@ -611,14 +639,14 @@ export async function constaterChallengesAvecEtat(
           code: "challenge_prix_minimum_absent",
           titre: "Challenge : prix minimum non réglé sur le serveur",
           message:
-            "Le règlement de ce challenge demande un prix minimum par Journée, mais le réglage du serveur est absent ou illisible : aucune prime n'est créée ni modifiée. Poser le réglage sur le site et sur le worker.",
+            "Le règlement de ce challenge demande un prix minimum par Journée, mais le réglage du serveur est absent, illisible ou différent du montant écrit dans le règlement : aucune prime n'est créée ni recalculée (une prime validée dont les commandes sont remboursées est tout de même mise à reprendre). Poser le réglage sur le site et sur le worker.",
           cibleType: "challenge",
           cibleId: c.id,
           niveau: "critique",
           maintenant,
         });
-        continue;
       }
+      const prixMinimumCents = illisible ? 1 : condition;
       const periode: Periode = {
         debutLe: jour(c.debutLe),
         finLe: finEffectiveDe(c),
@@ -677,7 +705,7 @@ export async function constaterChallengesAvecEtat(
           )
         : new Set<string>();
       for (const [apporteurId, r] of comptes) {
-        if (!enFenetre.has(c.id)) break;
+        if (!enFenetre.has(c.id) || illisible) break;
         if (c.paiementJusquAu === null) break; // création suspendue (alerte plus haut)
         if (!seuilAtteint(r.nbJournees, c.seuil) || r.atteintLe === null) continue;
         if (essais.has(apporteurId)) continue;
@@ -759,6 +787,7 @@ export async function constaterChallengesAvecEtat(
       for (const p of existantes) {
         if (p.statut !== "validee" && p.statut !== "a_valider" && p.statut !== "a_reprendre")
           continue;
+        if (illisible && p.statut !== "validee") continue;
         const r = comptes.get(p.apporteurId);
         const auDessus = !!r && seuilAtteint(r.nbJournees, c.seuil);
         if (p.statut === "a_reprendre") {

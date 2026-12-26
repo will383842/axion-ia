@@ -8,6 +8,8 @@ const PRIME = "9c1d0f3a-2b4e-4c8a-8f55-3a7e6d5c4b21";
 const CH = "5b0c7e0e-6f0e-4d57-9a64-0d9d6b1f4a10";
 const APP = "a1000000-0000-4000-8000-000000000001";
 
+const REGLEMENT_ESSAI = "Une Journée compte si son prix net facturé est d’au moins 700 € HT.";
+
 const h = vi.hoisted(() => ({
   role: "super_admin" as string | undefined,
   user: true,
@@ -76,6 +78,7 @@ const remettreAZero = () => {
     seuil: 10,
     primeHtCents: 200_000,
     statut: "publie",
+    reglement: REGLEMENT_ESSAI,
   };
   h.apporteur = {
     id: APP,
@@ -221,6 +224,39 @@ describe("validerPrime : un clic, une commission", () => {
       versionContrat: "2.8",
     });
     expect(h.journal).toHaveLength(1);
+  });
+
+  it("le recompte du clic reçoit le règlement du challenge", async () => {
+    const { recompterPrime } = await import("../challenge-constat");
+    vi.mocked(recompterPrime).mockClear();
+    await validerPrime(PRIME, true);
+    expect(recompterPrime).toHaveBeenCalledWith(
+      expect.objectContaining({ reglement: REGLEMENT_ESSAI }),
+      expect.any(String),
+    );
+  });
+
+  it("le contrôle avant validation reçoit le règlement, l'apporteur et le jour", async () => {
+    const { controlerComptage } = await import("../challenge-controle-comptage");
+    vi.mocked(controlerComptage).mockClear();
+    await validerPrime(PRIME, true);
+    expect(controlerComptage).toHaveBeenCalledWith(
+      expect.objectContaining({
+        reglement: REGLEMENT_ESSAI,
+        apporteurId: APP,
+        preuves: h.recompte.preuves,
+        aujourdhui: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
+      }),
+    );
+  });
+
+  it("prix minimum non réglé : refus `prix_minimum`, rien n'est écrit", async () => {
+    const { recompterPrime } = await import("../challenge-constat");
+    const { PrixMinimumNonRegle } = await import("../challenge-reglages-defaut");
+    vi.mocked(recompterPrime).mockRejectedValueOnce(new PrixMinimumNonRegle());
+    const r = await validerPrime(PRIME, true);
+    expect(r).toMatchObject({ ok: false, code: "prix_minimum" });
+    expect(h.prime["statut"]).toBe("a_valider");
   });
 
   it("double clic : une seule commission, la seconde est refusée", async () => {
