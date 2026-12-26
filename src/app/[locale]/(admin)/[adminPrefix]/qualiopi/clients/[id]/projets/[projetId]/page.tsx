@@ -19,6 +19,7 @@ import { AdminPageHeader } from "@/components/admin/ui/AdminPageHeader";
 import { AdminBadge } from "@/components/admin/ui/AdminBadge";
 import { AdminButton } from "@/components/admin/ui/AdminButton";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
+import { SectionEmailsDuProjet } from "@/components/admin/email-manuel/SectionEmailsManuels";
 import {
   ListeSuivis,
   ListeValeurs,
@@ -178,6 +179,9 @@ export default async function ProjetPage({ params, searchParams }: PageProps) {
         nbQuestionnaires={projet.nbQuestionnaires}
         recherche={demande}
       />
+
+      {/* Interrupteur éteint ou rôle sans le droit : rien n'est rendu ni lu. */}
+      <SectionEmailsDuProjet role={acces.role} clientId={id} projetId={projet.id} />
 
       <section className={carteCls}>
         <h2 className={titreCls}>Ce que l&apos;on sait de cette prestation</h2>
