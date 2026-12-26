@@ -45,11 +45,17 @@ const moisEnClair = (m: string): string =>
     timeZone: "UTC",
   });
 
+/** « de janvier 2027 », « d'août 2026 ». */
+const duMois = (m: string): string => {
+  const clair = moisEnClair(m);
+  return /^[ao]/.test(clair) ? `d'${clair}` : `de ${clair}`;
+};
+
 const direPoint = (p: PointCohorte): string =>
   p.etat === "a-venir"
     ? "à venir"
     : p.etat === "masque"
-      ? "taux masqué (moins de 10 personnes)"
+      ? "taux masqué"
       : `${p.pourCent} % actifs (${p.actifs})`;
 
 const montant = (cents: number): string => montantSigne(cents, euros);
@@ -240,7 +246,7 @@ export default async function PilotageApporteursPage({ params, searchParams }: P
               <li key={c.mois}>
                 <AdminCard>
                   <h3 className="m-0 text-[length:var(--text-admin-sm)] font-semibold">
-                    Contrats de {moisEnClair(c.mois)} : {c.effectif}{" "}
+                    Contrats {duMois(c.mois)} : {c.effectif}{" "}
                     {c.effectif > 1 ? "personnes" : "personne"}
                   </h3>
                   <dl className="m-0">

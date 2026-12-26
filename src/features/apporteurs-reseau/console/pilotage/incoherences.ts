@@ -15,7 +15,7 @@ export const REGLES_INCOHERENCE = {
   "commission-sans-facture": "Commission dont la facture est introuvable",
   "versee-sans-autofacture": "Commission versée sans autofacture",
   "resilie-commission-ouverte":
-    "Contrat terminé, avec une commission née après la fin et pas encore versée (à vérifier : le contrat peut la justifier)",
+    "Commission pas encore versée, pour une commande signée après la fin du contrat (à vérifier)",
 } as const;
 
 export type RegleIncoherence = keyof typeof REGLES_INCOHERENCE;
@@ -37,7 +37,11 @@ export interface CommissionControle {
   statut: string;
   montantCents: number | null;
   autofactureNumero: string | null;
-  creeAt: Date;
+  parrainage: boolean;
+  /** Date de la commande (devis accepté, sinon facture émise) ; `null` si la facture est introuvable. */
+  commandeSigneeAt: Date | null;
+  /** Fin de la protection ou de la réservation de l'entreprise : elle peut dépasser la fin du contrat. */
+  couverteJusquAt: Date | null;
 }
 
 export interface Signalement {
@@ -49,7 +53,9 @@ const HORS_COMPTE: ReadonlySet<string> = new Set(["annulee", "retenue"]);
 const A_VERSER: ReadonlySet<string> = new Set(["a_qualifier", "due", "en_attente_vigilance"]);
 
 /** Seule une commission née d'une vente porte une vraie facture (ni prime, ni reprise, ni complément). */
-export const porteUneFacture = (c: CommissionControle): boolean =>
+export const porteUneFacture = (
+  c: Pick<CommissionControle, "activite" | "palier" | "statut">,
+): boolean =>
   !estPrimeChallenge(c) &&
   !["reprise", "neutralisation"].includes(c.activite) &&
   !c.palier?.startsWith(PREFIXE_PALIER_COMPLEMENT) &&
@@ -94,7 +100,17 @@ export function calculerIncoherences(e: {
     // Une part fermée à 0 € n'a pas d'autofacture.
     if (c.statut === "versee" && (c.montantCents ?? 0) !== 0 && !c.autofactureNumero)
       signaler("versee-sans-autofacture", d.id);
-    if (d.resilieAt && c.creeAt > d.resilieAt && A_VERSER.has(c.statut))
+    // Une commande signée avant la fin reste due, même payée après ; la part du parrain survit à son contrat ;
+    // une prime est jugée par le règlement de son challenge.
+    if (
+      d.resilieAt &&
+      A_VERSER.has(c.statut) &&
+      !c.parrainage &&
+      porteUneFacture(c) &&
+      c.commandeSigneeAt &&
+      c.commandeSigneeAt > d.resilieAt &&
+      !(c.couverteJusquAt && c.commandeSigneeAt <= c.couverteJusquAt)
+    )
       signaler("resilie-commission-ouverte", d.id);
   }
   return sortie;

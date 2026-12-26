@@ -15,7 +15,10 @@ import {
   lirePilotage,
   type VuePilotage,
 } from "@/features/apporteurs-reseau/console/pilotage/lecture";
-import { lirePeriodePilotage } from "@/features/apporteurs-reseau/console/pilotage/periode";
+import {
+  lirePeriodePilotage,
+  type Periode,
+} from "@/features/apporteurs-reseau/console/pilotage/periode";
 import { csvEscape } from "@/lib/csv";
 import { prisma } from "@/lib/prisma";
 import { refuserSiHorsConsole } from "@/server/auth/garde-route-console";
@@ -26,8 +29,11 @@ export const dynamic = "force-dynamic";
 const NON_MESURE = "non mesuré";
 const euros = (cents: number) => (cents / 100).toFixed(2).replace(".", ",");
 
-function lignes(vue: VuePilotage): Array<[string, string, string | number]> {
-  const sortie: Array<[string, string, string | number]> = [];
+function lignes(vue: VuePilotage, periode: Periode): Array<[string, string, string | number]> {
+  const sortie: Array<[string, string, string | number]> = [
+    ["Période", "Du", periode.du],
+    ["Période", "Au", periode.au],
+  ];
   const r = vue.recrutement;
   if (r)
     for (const [cle, valeur] of Object.entries(r))
@@ -50,7 +56,12 @@ function lignes(vue: VuePilotage): Array<[string, string, string | number]> {
     );
   else sortie.push([argent, "", NON_MESURE]);
 
+  const parMois = `${GLOSSAIRE.verseMois.mot} (euros HT)`;
+  if (vue.courbe) for (const p of vue.courbe) sortie.push([parMois, p.cle, euros(p.cents ?? 0)]);
+  else sortie.push([parMois, "", NON_MESURE]);
+
   const groupes = GLOSSAIRE.cohorte.mot;
+  if (vue.cohortes?.length === 0) sortie.push([groupes, "Aucun contrat signé", 0]);
   if (vue.cohortes)
     for (const c of vue.cohortes) {
       sortie.push([groupes, `${c.mois} : personnes`, c.effectif]);
@@ -64,6 +75,7 @@ function lignes(vue: VuePilotage): Array<[string, string, string | number]> {
   else sortie.push([groupes, "", NON_MESURE]);
 
   const ecarts = GLOSSAIRE.incoherences.mot;
+  if (vue.incoherences?.length === 0) sortie.push([ecarts, "Aucun écart", 0]);
   if (vue.incoherences)
     for (const i of vue.incoherences) sortie.push([ecarts, i.libelle, i.nombre]);
   else sortie.push([ecarts, "", NON_MESURE]);
@@ -97,7 +109,7 @@ export async function GET(
     },
   });
 
-  const csv = [["Rubrique", "Chiffre", "Valeur"], ...lignes(vue)]
+  const csv = [["Rubrique", "Chiffre", "Valeur"], ...lignes(vue, periode)]
     .map((l) => l.map(csvEscape).join(";"))
     .join("\r\n");
   return new NextResponse(`\uFEFF${csv}\r\n`, {

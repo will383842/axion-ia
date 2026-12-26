@@ -1,13 +1,19 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { NextRequest } from "next/server";
 
-const h = vi.hoisted(() => ({ role: "admin", journal: [] as unknown[], lectures: 0 }));
+const h = vi.hoisted(() => ({
+  role: "admin",
+  journal: [] as unknown[],
+  lectures: 0,
+  panne: false,
+}));
 vi.mock("@/auth", () => ({ auth: async () => ({ user: { id: "u", role: h.role } }) }));
 vi.mock("@/server/auth/garde-route-console", () => ({ refuserSiHorsConsole: async () => null }));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     activityLog: {
       create: async (a: unknown) => {
+        if (h.panne) throw new Error("journal muet");
         h.journal.push(a);
       },
     },
@@ -19,7 +25,7 @@ vi.mock("@/features/apporteurs-reseau/console/pilotage/lecture", () => ({
     return {
       recrutement: null,
       activite: null,
-      courbe: null,
+      courbe: [{ cle: "2027-03", libelle: "mars", cents: 1250 }],
       cohortes: [{ mois: "2027-01", effectif: 4, points: [{ rang: 1, etat: "masque" }] }],
       incoherences: [{ regle: "signe-sans-date", libelle: "Sans date", nombre: 1, fiches: [] }],
     };
@@ -38,6 +44,7 @@ const appeler = () => {
 afterEach(() => {
   vi.unstubAllEnvs();
   h.role = "admin";
+  h.panne = false;
   h.journal.length = 0;
   h.lectures = 0;
 });
@@ -62,6 +69,14 @@ describe("export du pilotage", () => {
     expect(texte).toContain("2027-01 : actifs au mois +1 (%);masqué");
     expect(texte).toContain("Incohérences;Sans date;1");
     expect(texte).toContain("non mesuré");
+    expect(texte).toContain("Période;Du;");
+    expect(texte).toContain('Versé par mois (euros HT);2027-03;"12,50"');
     expect(JSON.stringify(h.journal)).toContain("apporteur.pilotage_exporte");
+  });
+
+  it("journal en panne : aucun fichier ne part", async () => {
+    vi.stubEnv("APPORTEUR_PILOTAGE_CONSOLE_ENABLED", "true");
+    h.panne = true;
+    await expect(appeler()).rejects.toThrow("journal muet");
   });
 });

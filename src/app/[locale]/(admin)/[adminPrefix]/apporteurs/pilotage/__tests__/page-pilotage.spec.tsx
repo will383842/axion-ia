@@ -57,7 +57,10 @@ describe("page de pilotage", () => {
         verseMoyenCents: peu,
       },
       courbe: [{ cle: "2027-03", libelle: "mars", cents: 0 }],
-      cohortes: [{ mois: "2027-01", effectif: 4, points: [{ rang: 1, etat: "masque" }] }],
+      cohortes: [
+        { mois: "2027-01", effectif: 4, points: [{ rang: 1, etat: "masque" }] },
+        { mois: "2026-08", effectif: 1, points: [] },
+      ],
       incoherences: [],
     };
     const html = await rendre();
@@ -68,6 +71,7 @@ describe("page de pilotage", () => {
     expect(html).toContain("non mesuré");
     expect(html).not.toContain("Dates illisibles");
     expect(html).toContain("Contrats de janvier 2027");
+    expect(html).toContain("Contrats d&#x27;août 2026");
     expect(html).toContain("taux masqué");
     expect(html).toContain("Aucun écart");
     // Lecteur : les noms ne sont pas demandés, l'export ne lui est pas proposé.

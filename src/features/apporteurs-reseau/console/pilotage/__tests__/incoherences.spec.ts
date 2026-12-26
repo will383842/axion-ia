@@ -11,6 +11,7 @@ import {
 
 const le = new Date("2027-01-10T10:00:00Z");
 const apres = new Date("2027-03-10T10:00:00Z");
+const tard = new Date("2027-04-10T10:00:00Z");
 const dossier = (id: string, d: Partial<DossierControle> = {}): DossierControle => ({
   id,
   statut: "signe",
@@ -31,7 +32,9 @@ const commission = (
   statut: "versee",
   montantCents: 500,
   autofactureNumero: "A-1",
-  creeAt: le,
+  parrainage: false,
+  commandeSigneeAt: le,
+  couverteJusquAt: null,
   ...c,
 });
 const connues = new Set(["facture"]);
@@ -62,6 +65,16 @@ describe("contrôle d'incohérences", () => {
           commission("a", { palier: "complement-de:x", factureId: "sans" }),
           commission("a", { statut: "annulee", factureId: "sans" }),
           commission("fini", { statut: "due" }),
+          // Contrat fini : commande encore couverte, part de parrain, prime.
+          commission("fini", { statut: "due", commandeSigneeAt: tard, couverteJusquAt: tard }),
+          commission("fini", { statut: "due", commandeSigneeAt: tard, parrainage: true }),
+          commission("fini", {
+            statut: "due",
+            commandeSigneeAt: tard,
+            activite: ACTIVITE_PRIME_CHALLENGE,
+          }),
+          // Dossier effacé : vidé exprès.
+          commission("vide", { autofactureNumero: null }),
         ],
         facturesConnues: connues,
         ventes: [{ apporteurId: "a", payeeAt: le, htCents: 100 }],
@@ -83,7 +96,7 @@ describe("contrôle d'incohérences", () => {
         commission("fantome"),
         commission("sans-facture", { factureId: "introuvable" }),
         commission("sans-autofacture", { autofactureNumero: null }),
-        commission("resilie", { statut: "due", creeAt: apres }),
+        commission("resilie", { statut: "due", commandeSigneeAt: apres, couverteJusquAt: le }),
       ],
       facturesConnues: connues,
       ventes: [{ apporteurId: "actif", payeeAt: le, htCents: 100 }],

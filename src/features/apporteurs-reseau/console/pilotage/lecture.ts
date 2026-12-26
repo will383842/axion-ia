@@ -7,7 +7,7 @@ import { prisma } from "@/lib/prisma";
 import { etapeDeLaLigne } from "@/lib/commercial-application/etape-apporteur";
 import { CANDIDATURE_COMMERCIALE_SUBTYPE } from "@/lib/commercial-application/model";
 
-import { decryptPii } from "@/lib/pii-crypto";
+import { decryptPii, PII_DECRYPT_PLACEHOLDER } from "@/lib/pii-crypto";
 
 import { lireContratEnvoyeLe } from "../../contrat-envoye-le";
 import { douzeDerniersMois, type MoisCourbe } from "../../design-v10/douze-derniers-mois";
@@ -186,7 +186,9 @@ async function lireSignalements(d: Dossiers, lues: Promise<Vente[]>): Promise<Si
         statut: true,
         montantCents: true,
         autofactureNumero: true,
-        creeAt: true,
+        parrainage: true,
+        presentationId: true,
+        presentation: { select: { protegeeJusquAt: true } },
       },
     }),
   ]);
@@ -195,15 +197,48 @@ async function lireSignalements(d: Dossiers, lues: Promise<Vente[]>): Promise<Si
   const factures = citees.length
     ? await prisma.factureFormation.findMany({
         where: { id: { in: citees } },
-        select: { id: true },
+        select: { id: true, emiseAt: true, devis: { select: { acceptedAt: true } } },
       })
     : [];
+  const signees = new Map(factures.map((f) => [f.id, f.devis?.acceptedAt ?? f.emiseAt]));
+  const finis = new Set(d.dossiers.filter((x) => x.resilieAt).map((x) => x.id));
+  const presentations = commissions.flatMap((c) =>
+    c.presentationId && finis.has(c.apporteurId) ? [c.presentationId] : [],
+  );
+  const reservations = presentations.length
+    ? await prisma.presentationReservation.findMany({
+        where: { presentationId: { in: presentations } },
+        select: { presentationId: true, reserveeJusquAt: true },
+      })
+    : [];
+  const reservees = new Map(reservations.map((r) => [r.presentationId, r.reserveeJusquAt]));
+  const couverte = (c: (typeof commissions)[number]): Date | null => {
+    const dates = [
+      c.presentation?.protegeeJusquAt,
+      c.presentationId ? reservees.get(c.presentationId) : null,
+    ].filter((x): x is Date => x instanceof Date);
+    return dates.length ? new Date(Math.max(...dates.map((x) => x.getTime()))) : null;
+  };
   return calculerIncoherences({
     dossiers: d.dossiers,
-    commissions,
+    commissions: commissions.map((c) => ({
+      ...c,
+      commandeSigneeAt: signees.get(c.factureId) ?? null,
+      couverteJusquAt: couverte(c),
+    })),
     facturesConnues: new Set(factures.map((f) => f.id)),
     ventes,
   });
+}
+
+/** Une valeur illisible ne doit pas cacher toute la rubrique. */
+function clair(valeur: string): string {
+  try {
+    const lu = decryptPii(valeur);
+    return lu === PII_DECRYPT_PLACEHOLDER ? "(illisible)" : lu;
+  } catch {
+    return "(illisible)";
+  }
 }
 
 /** Les noms des dossiers signalés, pour les seuls rôles qui ouvrent les fiches. */
@@ -213,7 +248,7 @@ async function lireNoms(ids: readonly string[]): Promise<Map<string, string>> {
     where: { id: { in: [...ids] } },
     select: { id: true, prenom: true, nom: true },
   });
-  return new Map(dossiers.map((a) => [a.id, `${decryptPii(a.prenom)} ${decryptPii(a.nom)}`]));
+  return new Map(dossiers.map((a) => [a.id, `${clair(a.prenom)} ${clair(a.nom)}`]));
 }
 
 async function lireIncoherences(
