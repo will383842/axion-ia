@@ -7,6 +7,7 @@ const h = vi.hoisted(() => ({
   vue: null as Record<string, unknown> | null,
   actif: true,
 }));
+vi.mock("@/lib/rate-limit", () => ({ checkRateLimit: async () => ({ allowed: true }) }));
 vi.mock("server-only", () => ({}));
 vi.mock("@/features/apporteurs-reseau/donnees", () => ({
   lireDossierParLien: vi.fn(async () => h.dossier),

@@ -192,6 +192,8 @@ export type ActeInterditEnEmprunt =
   | "validation_apercu"
   | "refus_ma_page"
   | "annulation_refus_ma_page"
+  | "correction_ma_page"
+  | "redemande_ma_page"
   | "effacement_demandes_contact"
   | "acceptation_offre"
   | "geste_appel"

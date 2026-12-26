@@ -12,12 +12,14 @@ const m = vi.hoisted(() => ({
   membre: { findUnique: vi.fn() },
   vigueur: vi.fn(),
   ecrire: vi.fn(),
+  debit: vi.fn(),
   redirect: vi.fn((u: string) => {
     throw new Error(`REDIRECT:${u}`);
   }),
 }));
 
 vi.mock("server-only", () => ({}));
+vi.mock("@/lib/rate-limit", () => ({ checkRateLimit: m.debit }));
 vi.mock("next/navigation", () => ({ redirect: m.redirect }));
 vi.mock("@/features/apporteurs-reseau/donnees", () => ({ lireDossierParLien: m.dossier }));
 vi.mock("@/features/apporteurs-reseau/page-equipe-lecture", () => ({
@@ -71,6 +73,7 @@ beforeEach(() => {
     presentation: texte("Bonjour, je m'appelle Camille."),
   });
   m.ecrire.mockResolvedValue({ id: "t1" });
+  m.debit.mockResolvedValue({ allowed: true });
 });
 
 describe("corrigerTextesAction", () => {
@@ -117,6 +120,22 @@ describe("corrigerTextesAction", () => {
     m.v2.mockResolvedValue(false);
     await cible({ q_presentation: "Autre texte" });
     expect(m.ecrire).not.toHaveBeenCalled();
+  });
+
+  it("au-delà de la limite de fréquence : rien n'est écrit, message sur l'écran de correction", async () => {
+    m.debit.mockResolvedValue({ allowed: false });
+    expect(await cible({ q_presentation: "Autre texte" })).toBe(`${base}/corriger?corriger=limite`);
+    expect(m.ecrire).not.toHaveBeenCalled();
+    // Même choix que le brouillon : une panne du compteur laisse passer.
+    expect(m.debit).toHaveBeenCalledWith(`apporteur-page-corriger:id:${ID}`, {
+      limit: 30,
+      windowSec: 3600,
+      surPanne: "laisser-passer",
+    });
+    const html = renderToStaticMarkup(
+      <FormulaireCorriger id={ID} jeton="j" prenom="Camille" accord="n" textes={{}} limite />,
+    );
+    expect(html).toContain("Réessayez dans une heure");
   });
 
   it("dépasse `max` → refus, rien d'écrit", async () => {
