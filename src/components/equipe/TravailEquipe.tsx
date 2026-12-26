@@ -1,7 +1,7 @@
 import { HUB_TRAVAIL_ETAPES, HUB_TRAVAIL_INTRO, HUB_TRAVAIL_TITRE } from "@/content/equipe/hub";
 
 /**
- * Bandeau « Chiffrer, Essayer, Trancher. » de la maquette validée (08/12/2026), sur fond mocha, rendu dans la section
+ * Bandeau « Repérer, Mettre en place, Faire durer. » de la maquette validée (08/12/2026), sur fond mocha, rendu dans la section
  * « Ce que fait Axion-IA.com ». Partagé par le hub `/fr/equipe` et les hubs par type. Les trois temps viennent du
  * contenu du hub (`HUB_TRAVAIL_ETAPES`) ; l'introduction et le détail de chaque temps restent écrits dessous.
  */
