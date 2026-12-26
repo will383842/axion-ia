@@ -146,6 +146,15 @@ describe("Mon compte V10 : les cartes", () => {
     expect(t.indexOf("Mes données personnelles")).toBeLessThan(t.indexOf("Documents remis"));
   });
 
+  it("2-F1 : chaque document remis garde sa phrase descriptive", async () => {
+    const t = texte(await rendre());
+    for (const phrase of [
+      "Ce guide vous est remis avec votre contrat",
+      "Comment vos commissions sont calculées et versées, expliqué simplement.",
+    ])
+      expect(t.replace(/&#x27;/g, "'")).toContain(phrase);
+  });
+
   it("IMP-16 : en console, la rubrique RGPD est lisible mais sans lien actif", async () => {
     const html = await rendre(CTX_CONSOLE);
     expect(texte(html)).toContain("Mes données personnelles");

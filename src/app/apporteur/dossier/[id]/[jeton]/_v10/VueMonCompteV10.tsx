@@ -252,6 +252,7 @@ export async function VueMonCompteV10({
           {documents.map((d) => (
             <li key={d.cle} className="grid gap-1">
               {lien(d.href, d.titre, d.nouvelOnglet)}
+              <p className="text-fg-soft text-[18px] leading-relaxed">{d.description}</p>
               {d.telechargement && !enConsole ? (
                 <a href={d.telechargement} download className={LIEN}>
                   ↓ {d.actionTelechargement}
@@ -259,7 +260,12 @@ export async function VueMonCompteV10({
               ) : null}
             </li>
           ))}
-          {carteVisiteActive() ? <li>{lien(`${espace}/supports`, "Ma carte de visite")}</li> : null}
+          {carteVisiteActive() ? (
+            <li className="grid gap-1">
+              {lien(`${espace}/supports`, "Ma carte de visite")}
+              <p className="text-fg-soft text-[18px] leading-relaxed">{T.documents.carteVisite}</p>
+            </li>
+          ) : null}
         </ul>
       </CarteCompte>
     </div>

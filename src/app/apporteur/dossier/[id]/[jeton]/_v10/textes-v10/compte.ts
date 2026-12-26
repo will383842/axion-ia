@@ -59,6 +59,7 @@ export const TEXTES_COMPTE_V10 = {
   documents: {
     titre: "Documents remis",
     phrase: "Tout ce que nous vous avons remis.",
+    carteVisite: "Votre carte de visite Axion-IA.com, prête à imprimer.",
     avenantSigne: "Preuve d'acceptation de l'avenant",
   },
   donnees: {

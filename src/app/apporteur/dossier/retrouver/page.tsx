@@ -8,11 +8,7 @@
 import type { Metadata } from "next";
 
 import { pageNouvelle } from "@/lib/refonte/choix";
-import { espaceV10Actif } from "@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10";
 
-import { EcranAcces } from "../[id]/[jeton]/_v10/acces/EcranAcces";
-import { LienEnvoye } from "../[id]/[jeton]/_communs/LienEnvoye";
-import { TEXTES_ACCES } from "../[id]/[jeton]/_communs/textes-acces";
 import { Coquille } from "../[id]/[jeton]/Coquille";
 
 import { FormulaireRetrouver } from "./FormulaireRetrouver";
@@ -41,19 +37,6 @@ export default async function RetrouverMonEspacePage({
   if (await pageNouvelle("porte-apporteur", "fr")) {
     const { PorteApporteur2027 } = await import("./_v2027/PorteApporteur");
     return <PorteApporteur2027 deconnecte={deconnecte} />;
-  }
-  if (espaceV10Actif()) {
-    const t = TEXTES_ACCES.retrouver;
-    return (
-      <EcranAcces titre={t.titre} phrase={t.phrase}>
-        {deconnecte ? (
-          <p role="status" className="bg-sage-soft text-fg rounded-2xl p-4 text-[18px] font-bold">
-            {t.deconnecte}
-          </p>
-        ) : null}
-        <FormulaireRetrouver apresEnvoi={<LienEnvoye />} />
-      </EcranAcces>
-    );
   }
   return (
     <Coquille>
