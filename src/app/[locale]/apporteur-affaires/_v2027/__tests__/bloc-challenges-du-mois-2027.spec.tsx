@@ -73,13 +73,13 @@ describe("bloc « Challenges du mois »", () => {
 
     expect(cartes[0]!.querySelector("h3")?.textContent).toBe(MARS.titre);
     expect(mars).toContain("Du 1er mars 2027 au 31 mars 2027");
-    expect(mars).toMatch(/300 € HT\s*Seuil : 3\b/);
-    expect(mars).toMatch(/1 234,50 € HT\s*Seuil : 7\b/);
+    expect(mars).toMatch(/300 € HT\s*À partir de 3 ventes, selon les conditions ci-dessous/);
+    expect(mars).toMatch(/1 234,50 € HT\s*À partir de 7 ventes, selon les conditions ci-dessous/);
     for (const c of MARS.conditions) expect(mars).toContain(c);
     expect(mars).not.toContain(HIVER.conditions[0]);
 
     expect(hiver).toContain("Du 15 décembre 2026 au 15 mars 2027");
-    expect(hiver).toMatch(/2 000 € HT\s*Seuil : 1\b/);
+    expect(hiver).toMatch(/2 000 € HT\s*À partir de 1 vente, selon les conditions ci-dessous/);
     expect(hiver).toContain(HIVER.conditions[0]);
   });
 
@@ -92,11 +92,23 @@ describe("bloc « Challenges du mois »", () => {
     expect(html).not.toContain("300");
   });
 
+  it.each(["Prime garantie", "Cadeau offert"])("titre « %s » : aucun article", async (titre) => {
+    lire.mockResolvedValue([{ ...MARS, titre }]);
+    expect(await rendre()).toBe("");
+    lire.mockResolvedValue([{ ...MARS, titre }, HIVER]);
+    const articles = docDe(await rendre()).querySelectorAll("article");
+    expect(articles).toHaveLength(1);
+    expect(articles[0]!.querySelector("h3")?.textContent).toBe(HIVER.titre);
+  });
+
   it("aucun mot interdit, émoji ni tiret long ; seulement des classes de la page", async () => {
     lire.mockResolvedValue([MARS, HIVER]);
     const html = await rendre();
     const t = texte(docDe(html).body);
-    expect(trouverInterdits(t)).toEqual([]);
+    // Le garde vise « à partir de » devant un PRIX : seul le libellé exact du seuil, un nombre de ventes, en sort.
+    const sansSeuil = t.replace(/À partir de \d+ ventes?, selon les conditions ci-dessous/g, "");
+    expect(sansSeuil).not.toBe(t);
+    expect(trouverInterdits(sansSeuil)).toEqual([]);
     expect(t).not.toMatch(/garanti|offert|—|–|\p{Extended_Pictographic}/iu);
     const css = ["pages/landing-apporteurs.css", "socle-2027.css"]
       .map((f) => readFileSync(resolve(RACINE, "public/refonte", f), "utf8"))
