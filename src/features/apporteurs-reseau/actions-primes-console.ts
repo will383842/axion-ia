@@ -364,6 +364,8 @@ export async function validerPrime(
         reglement: challenge.reglement,
         statut: challenge.statut,
         archiveAt: challenge.archiveAt,
+        produit: challenge.produit,
+        produitsEligibles: challenge.produitsEligibles,
       },
       prime.apporteurId,
     );
@@ -943,6 +945,8 @@ export async function confirmerReprisePrime(id: string, motif: string): Promise<
         reglement: challenge.reglement,
         statut: challenge.statut,
         archiveAt: challenge.archiveAt,
+        produit: challenge.produit,
+        produitsEligibles: challenge.produitsEligibles,
       },
       prime.apporteurId,
     );
