@@ -90,17 +90,20 @@ const choixDeLaLigne = (l: Ligne, choix: ReadonlyArray<ChoixContact>) =>
   choix.find((c) => c.contactId === l.contactId && c.empreinte === l.destinataireHash);
 
 /**
- * La personne de la LIGNE est-elle effacée, ou a-t-elle demandé l'effacement ? Lu sur l'empreinte
- * de la ligne et sur son contact, même si l'adresse n'est plus proposée. Une adresse corrigée ou
- * retirée ne masque pas. Contact introuvable, liste incomplète ou lecture impossible : masquer.
+ * La personne de la LIGNE est-elle effacée, ou a-t-elle demandé l'effacement ? Jugé sur son
+ * CONTACT (une adresse effacée sur la fiche, même si ce n'est plus celle de la ligne) ; sans
+ * contact sur la ligne, sur son empreinte. Une adresse corrigée ou retirée ne masque pas, ni la
+ * même adresse effacée sur une autre fiche. Contact introuvable, liste incomplète ou lecture
+ * impossible : masquer.
  */
-async function personneEffacee(l: Ligne): Promise<boolean> {
+async function personneEffacee(l: Pick<Ligne, "contactId" | "destinataireHash">): Promise<boolean> {
   try {
-    if (!l.contactId) return true;
-    const contact = await prisma.clientContact.findUnique({
-      where: { id: l.contactId },
-      select: { adresses: { select: { emailHash: true } } },
-    });
+    const contact = l.contactId
+      ? await prisma.clientContact.findUnique({
+          where: { id: l.contactId },
+          select: { adresses: { select: { emailHash: true } } },
+        })
+      : { adresses: [] };
     if (!contact) return true;
     const elargies = await elargirAuxContacts([
       [...new Set([l.destinataireHash, ...contact.adresses.map((a) => a.emailHash)])],
@@ -108,7 +111,10 @@ async function personneEffacee(l: Ligne): Promise<boolean> {
     if (elargies === null) return true;
     const [effacee, demande] = await Promise.all([
       prisma.clientContactAdresse.findFirst({
-        where: { emailHash: l.destinataireHash, effaceLe: { not: null } },
+        where: {
+          ...(l.contactId ? { contactId: l.contactId } : { emailHash: l.destinataireHash }),
+          effaceLe: { not: null },
+        },
         select: { id: true },
       }),
       prisma.emailOpposition.findFirst({
@@ -117,6 +123,20 @@ async function personneEffacee(l: Ligne): Promise<boolean> {
       }),
     ]);
     return effacee !== null || demande !== null;
+  } catch (e) {
+    console.error(
+      "[email-manuel] vérification d'effacement impossible :",
+      e instanceof Error ? e.name : "erreur",
+    );
+    return true;
+  }
+}
+
+/** Même règle qu'à l'ouverture, relue pour un brouillon déjà ouvert. Doute = masqué. */
+export async function brouillonMasque(emailManuelId: string): Promise<boolean> {
+  try {
+    const l = await lire({ id: emailManuelId });
+    return l === null || (await personneEffacee(l));
   } catch (e) {
     console.error(
       "[email-manuel] vérification d'effacement impossible :",

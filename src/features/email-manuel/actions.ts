@@ -18,7 +18,11 @@ import { z } from "zod";
 import { auth } from "@/auth";
 import { adminPath } from "@/lib/admin-path";
 import { prisma } from "@/lib/prisma";
-import { ouvrirBrouillon, modifierBrouillon } from "@/server/email-manuel/brouillon";
+import {
+  brouillonMasque,
+  modifierBrouillon,
+  ouvrirBrouillon,
+} from "@/server/email-manuel/brouillon";
 import { journaliserGeste, type ActeurBrouillon } from "@/server/email-manuel/commun";
 import { envoyerEmailManuel, rejouerEmailManuel } from "@/server/email-manuel/envoyer";
 import { gelerBrouillon } from "@/server/email-manuel/geler";
@@ -185,6 +189,10 @@ export async function finaliserPiecesAction(entree: unknown) {
   });
   if (!r.ok) return { ok: false as const, message: r.message };
   await journaliserGeste(prisma, "piece_finalisee", p.acteur.id, p.donnees.emailManuelId);
+  // Effacement demandé composeur ouvert : aucun nom de fichier ne sort.
+  if (await brouillonMasque(p.donnees.emailManuelId)) {
+    return { ok: true as const, pieces: [], joignables: [] };
+  }
   return {
     ok: true as const,
     pieces: r.pieces,
@@ -201,5 +209,9 @@ export async function retirerPieceAction(entree: unknown) {
     acteur: p.acteur,
   });
   if (!r.ok) return { ok: false as const, message: r.message };
-  return { ok: true as const, joignables: await piecesJoignables(p.donnees.emailManuelId) };
+  const masque = await brouillonMasque(p.donnees.emailManuelId);
+  return {
+    ok: true as const,
+    joignables: masque ? [] : await piecesJoignables(p.donnees.emailManuelId),
+  };
 }

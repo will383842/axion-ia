@@ -9,6 +9,7 @@ const d = vi.hoisted(() => ({
   session: null as null | { user: Record<string, unknown> },
   reussite: false,
   pieces: [] as { nom: string }[],
+  masque: false,
 }));
 const noter = vi.hoisted(() => async (e: Record<string, unknown>) => {
   d.appels.push(e);
@@ -30,6 +31,7 @@ vi.mock("@/lib/prisma", () => ({
 vi.mock("@/server/email-manuel/brouillon", () => ({
   ouvrirBrouillon: vi.fn(noter),
   modifierBrouillon: noter,
+  brouillonMasque: async () => d.masque,
 }));
 vi.mock("@/server/email-manuel/commun", () => ({ journaliserGeste: vi.fn() }));
 vi.mock("@/server/email-manuel/envoyer", () => ({
@@ -132,5 +134,37 @@ describe("ouvrir : pièces d'un brouillon masqué", () => {
     d.pieces = [];
     expect(r).toMatchObject({ ok: true });
     expect((r as { pieces: unknown }).pieces).toEqual(attendu);
+  });
+});
+
+describe("pièces après un effacement, composeur resté ouvert", () => {
+  const NOMS = [{ nom: "devis-camille.pdf" }];
+  async function jouerPieces(nom: keyof typeof actions, entree: unknown, masque: boolean) {
+    d.reussite = true;
+    d.masque = masque;
+    d.pieces = NOMS;
+    try {
+      return await jouer(nom, entree);
+    } finally {
+      d.masque = false;
+      d.pieces = [];
+    }
+  }
+
+  it.each([
+    [true, []],
+    [false, NOMS],
+  ])("finaliserPiecesAction, masque=%s", async (masque, attendu) => {
+    const r = await jouerPieces("finaliserPiecesAction", { emailManuelId: ID, jeton: "j" }, masque);
+    expect(r).toMatchObject({ ok: true, joignables: attendu });
+    if (masque) expect(r).toMatchObject({ pieces: [] });
+  });
+
+  it.each([
+    [true, []],
+    [false, NOMS],
+  ])("retirerPieceAction, masque=%s", async (masque, attendu) => {
+    const r = await jouerPieces("retirerPieceAction", { emailManuelId: ID, pieceId: ID }, masque);
+    expect(r).toEqual({ ok: true, joignables: attendu });
   });
 });

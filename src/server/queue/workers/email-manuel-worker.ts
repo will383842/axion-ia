@@ -221,6 +221,12 @@ export function adaptateurEmailManuel(payload: Record<string, unknown>) {
      * le job réessaie, rien ne part.
      */
     async avantEnvoi(ligne: LigneEmailManuel, adresse: string): Promise<ControleDepart> {
+      // Interrupteur relu au départ : éteint après la mise en file, rien ne part. « echec » sans
+      // lever d'erreur : aucun essai automatique, « Réessayer » reste possible une fois rallumé.
+      // ⚠️ La variable doit donc être posée sur le WORKER comme sur le site.
+      if (process.env["EMAIL_MANUEL_ACTIF"] !== "true") {
+        return echec(ligne.id, "envoi des e-mails écrits à la main éteint : rien n'est parti");
+      }
       const claire = normalizeEmail(adresse);
       if (claire.startsWith("erased:") || claire.endsWith("@anonymise.invalid")) {
         return echec(ligne.id, "adresse effacée : rien n'est parti");
