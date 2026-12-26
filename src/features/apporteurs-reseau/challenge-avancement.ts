@@ -84,11 +84,18 @@ export interface LigneAvancement {
 
 export type ResultatAvancement =
   | { etat: "eteint" }
-  /** Challenge inconnu, pas encore commencé, ou d'un genre qui n'a pas de ligne ici. */
+  /**
+   * Challenge inconnu, pas encore commencé, d'avant les niveaux, d'un genre qui n'a pas de ligne ici, ou
+   * dont le règlement exclut tout décompte : aucun relevé.
+   */
   | { etat: "absent" }
   /** Une source ne se lit pas : ne rien afficher plutôt qu'un chiffre faux. */
   | { etat: "indisponible" }
   | { etat: "ok"; ligne: LigneAvancement };
+
+/** Le règlement du challenge dit-il qu'aucun décompte n'est communiqué ? Dans le doute, on n'en montre pas. */
+const reglementExclutToutDecompte = (reglement: string): boolean =>
+  /aucun décompte/.test(reglement.replace(/\s+/g, " ").toLowerCase());
 
 const enJour = (d: Date): string => d.toISOString().slice(0, 10);
 
@@ -337,6 +344,8 @@ export async function avancementChallenge(
   const finLe = enJour(c.finLe);
   const niveau = niveauDe(c);
   if (
+    c.niveau === null ||
+    reglementExclutToutDecompte(c.reglement) ||
     niveau === "cooptation" ||
     niveau === "demarrage" ||
     c.typeLigne === "presentes" ||
@@ -355,12 +364,7 @@ export async function avancementChallenge(
       select: { signeParSocieteAt: true, resilieAt: true },
     });
     if (!apporteur) return { etat: "absent" };
-    const paliers =
-      (await lirePaliers([c])).get(c.id) ??
-      // Challenge d'avant les paliers, pas encore rattrapé : son seuil et sa prime publiés.
-      (c.version === null && c.niveau === null
-        ? [{ marche: 1, seuil: c.seuil, montantHtCents: c.primeHtCents }]
-        : null);
+    const paliers = (await lirePaliers([c])).get(c.id);
     if (!paliers) return { etat: "indisponible" };
     const { preuves, nbJournees } = await recompterPrime(c, apporteurId);
     const argent = await argentEnregistre(c.id, apporteurId, c.primeHtCents);

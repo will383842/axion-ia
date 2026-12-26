@@ -286,6 +286,48 @@ describe("les deux dates (R73)", () => {
   });
 });
 
+describe("aucun relevé", () => {
+  const lire = () => avancementChallenge(A1, CH, new Date("2027-02-21T12:00:00Z"));
+
+  it.each([
+    "Axion IA ne publie aucun classement et ne vous communique aucun décompte de votre activité.",
+    "Aucun décompte de votre activité ne vous est communiqué.",
+  ])("règlement qui exclut tout décompte (%s) : absent", async (clause) => {
+    h.e.challenges = [janvier({ reglement: `${ATTENTE} ${clause}` })];
+    journees(A1, 6);
+    expect(await lire()).toEqual({ etat: "absent" });
+  });
+
+  it("challenge d'avant les niveaux : absent", async () => {
+    h.e.challenges = [janvier({ niveau: null, version: null })];
+    journees(A1, 6);
+    expect(await lire()).toEqual({ etat: "absent" });
+  });
+});
+
+describe("origine des ventes", () => {
+  const axion = () => {
+    const id = journees(A1, 2);
+    (h.e.origines ??= []).push({ factureId: id, origine: "axion" });
+    journees(A1, 1);
+  };
+
+  it("règlement muet : une vente trouvée par Axion compte", async () => {
+    axion();
+    expect((await ligne()).releve.nombre).toBe(3);
+  });
+
+  it("règlement qui l'exclut : elle n'est ni comptée ni relevée", async () => {
+    h.e.challenges = [
+      janvier({ reglement: `${ATTENTE} Une Journée trouvée par Axion-IA.com ne compte pas.` }),
+    ];
+    axion();
+    const l = await ligne();
+    expect(l.releve.nombre).toBe(1);
+    expect(l.releve.lignes).toHaveLength(1);
+  });
+});
+
 describe("absent", () => {
   it.each([
     { niveau: "cooptation" },
