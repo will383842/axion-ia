@@ -27,7 +27,7 @@ import {
   issueDepuisSuivi,
   libellePointApporteur,
 } from "@/features/admin-rendezvous/issue-apporteur";
-import { peutEngager } from "@/server/auth/habilitations";
+import { peutAgirSurLesApporteurs, peutEngager } from "@/server/auth/habilitations";
 
 import { BoutonTrameEchange } from "./BoutonTrameEchange";
 import { IssueEchangeApporteurForm } from "./IssueEchangeApporteurForm";
@@ -100,7 +100,7 @@ export async function RendezVousApporteur({
                     contactName={r.contactName}
                   />
                 </p>
-                {issueOuverte ? (
+                {issueOuverte && peutAgirSurLesApporteurs(role) ? (
                   <IssueEchangeApporteurForm
                     peutRetenir={peutEngager(role, "contresigner")}
                     calendlyEventId={r.sourceRecordId}

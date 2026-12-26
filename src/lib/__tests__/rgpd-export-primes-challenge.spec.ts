@@ -1,0 +1,100 @@
+// Export art. 15 : les primes de challenge d'un apporteur, colonnes des paliers comprises. Montants INVENTÉS.
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+vi.mock("server-only", () => ({}));
+const m = vi.hoisted(() => ({ primes: vi.fn() }));
+
+vi.mock("@/lib/prisma", () => ({
+  prisma: {
+    apporteurReseauSiret: { findUnique: async () => null },
+    crmReseauSynchro: { findUnique: async () => null },
+    apporteurReseau: {
+      findUnique: async () => ({
+        id: "11111111-1111-4111-8111-111111111111",
+        prenom: "p",
+        nom: "n",
+        email: "e",
+        telephone: null,
+        iban: null,
+        noteInterne: null,
+        signatureApporteur: null,
+        siren: "123456782",
+        denomination: "X",
+        adresse: null,
+        statut: "actif",
+        regimeTva: "franchise",
+        signeParApporteurAt: null,
+        signeParSocieteAt: null,
+      }),
+    },
+    presentationEntreprise: { findMany: async () => [] },
+    presentationCoordonnees: { findMany: async () => [] },
+    pieceApporteur: { findMany: async () => [] },
+    commissionApporteur: { findMany: async () => [] },
+    apporteurMessageRecu: { findMany: async () => [] },
+    apporteurAppel: { findMany: async () => [] },
+    teamPageBrouillon: { findUnique: async () => null },
+    teamPageRefus: { findUnique: async () => null },
+    challengePrime: { findMany: (...a: unknown[]) => m.primes(...a) },
+    apporteurReseauOpposition: { findUnique: async () => null },
+    challengeAnnonce: { findMany: async () => [] },
+    apporteurConnexion: { findMany: async () => [] },
+    apporteurBlocageDeclaration: { findMany: async () => [] },
+    teamMemberDemandeAppel: { findMany: async () => [] },
+    apporteurIndisponibilite: { findMany: async () => [] },
+    apporteurChangementEmail: {
+      findMany: async () => [],
+      findFirst: async () => null,
+      updateMany: async () => ({ count: 0 }),
+    },
+    teamMember: { findMany: async () => [] },
+    apporteurAvenant: { findMany: async () => [] },
+    teamPageAvenant: { findMany: async () => [] },
+    apporteurPageProvisoireAccord: { findUnique: async () => null },
+    teamMemberPhoto: { findMany: async () => [] },
+  },
+}));
+vi.mock("@/lib/chiffrer-parole", () => ({ dechiffrerParoleOuNull: (v: string | null) => v }));
+vi.mock("@/lib/pii-crypto", () => ({ decryptPii: (v: string | null) => v }));
+vi.mock("@/lib/security/email-hash", () => ({ hashEmailForLookup: () => "empreinte" }));
+
+import { exporterReseauApporteurPour } from "../rgpd-reseau-apporteur";
+
+const le = new Date("2027-02-01T08:00:00Z");
+const ancienne = { statut: "a_valider", atteintLe: le, nbJournees: 7, creeAt: le };
+const primes = async () =>
+  (await exporterReseauApporteurPour("a@exemple.fr")).apporteur!.primesChallenge;
+
+describe("export : primes de challenge", () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it("une prime à palier rend son rang, son montant et sa version", async () => {
+    m.primes.mockImplementation(async (a: { select: Record<string, true> }) => {
+      const ligne = { ...ancienne, palierRang: 3, montantHtCents: 77_700, versionReglement: 1 };
+      // Comme Prisma : seulement les colonnes demandées.
+      return [Object.fromEntries(Object.entries(ligne).filter(([k]) => a.select[k]))];
+    });
+    expect(await primes()).toEqual([
+      {
+        statut: "a_valider",
+        atteintLe: le,
+        nbJournees: 7,
+        creeLe: le,
+        palierRang: 3,
+        montantHtCents: 77_700,
+        versionReglement: 1,
+      },
+    ]);
+  });
+
+  it("colonnes des paliers absentes de la base (P2022) : les primes sortent sans elles", async () => {
+    m.primes.mockImplementation(async (a: { select: Record<string, true> }) => {
+      if (a.select["palierRang"])
+        throw Object.assign(new Error("colonne absente"), { code: "P2022" });
+      return [ancienne];
+    });
+    expect(await primes()).toEqual([
+      { statut: "a_valider", atteintLe: le, nbJournees: 7, creeLe: le },
+    ]);
+  });
+});
