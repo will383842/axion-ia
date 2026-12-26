@@ -134,7 +134,11 @@ export default async function BudgetChallengesPage({ params, searchParams }: Pag
   const budget = await lireBudgetChallenges(an);
   const { chiffres: c } = budget;
   const peutModifier = peutEngager(acces.role, "publier_challenge");
-  const rien = c.encaisseHtCents === 0 && budget.enveloppes.every((e) => e.consommeCents === 0);
+  const rien =
+    c.encaisseHtCents === 0 &&
+    c.primesCents === 0 &&
+    c.apporteursCents === 0 &&
+    budget.enveloppes.every((e) => e.consommeCents === 0);
   const sansEnveloppe = budget.enveloppes.every((e) => e.montantCents === null);
   const base = `/fr/${adminPrefix}/apporteurs/challenges`;
 

@@ -78,6 +78,8 @@ export interface Vente {
   netHtCents: number;
   /** Part des Journées IA dans ce net ; 0 = vente complémentaire. */
   netJourneesHtCents: number;
+  /** Part des Journées dans le prix du devis (0 à 1) : partage la commission, même si tout est remboursé. */
+  partJournees: number;
   journees: number;
 }
 
@@ -135,12 +137,17 @@ export function calculerChiffres(e: {
     return r;
   };
   const vives = e.lignes.filter((l) => !sansEffet(l));
-  const commandes = new Map<string, Vente>();
+  // Une commande compte UNE année : celle du paiement ; sans date, celle de sa commission la plus récente.
+  const datees = new Map<string, { v: Vente; le: Date }>();
   for (const l of vives) {
     const v = e.ventes.get(l.factureId);
     if (!v || l.parrainage) continue;
-    if (annee(v.payeLe ?? l.creeAt) === e.annee) commandes.set(v.commande, v);
+    const le = v.payeLe ?? l.creeAt;
+    const connue = datees.get(v.commande);
+    if (!connue || le > connue.le) datees.set(v.commande, { v, le });
   }
+  const commandes = new Map<string, Vente>();
+  for (const [cle, { v, le }] of datees) if (annee(le) === e.annee) commandes.set(cle, v);
   let encaisse = 0;
   let htJournees = 0;
   let nbJournees = 0;
@@ -162,7 +169,7 @@ export function calculerChiffres(e: {
       apporteurs += montant;
       if (l.montantCents === null && !l.parrainage) nbAQualifier += 1;
       // Commande mixte : la commission se partage comme le prix.
-      if (v.netHtCents > 0) surJournees += (montant * v.netJourneesHtCents) / v.netHtCents;
+      surJournees += montant * v.partJournees;
     } else if (annee(o.creeAt) === e.annee) {
       apporteurs += montant;
       if (o.activite === ACTIVITE_PRIME_CHALLENGE) primes += montant;
@@ -264,12 +271,15 @@ async function lireArgent(): Promise<{ lignes: LigneArgent[]; ventes: Map<string
     const net = Math.max(0, netCents);
     const duDevis = f.devisId ? devisDe.get(f.devisId) : undefined;
     const prevues = duDevis ? analyserLignesJourneeIa(duDevis.lignes).journees : 0;
+    const prix = duDevis?.montantTotalHtCents ?? 0;
     ventes.set(f.id, {
       commande: f.devisId ?? f.id,
       payeLe: payees.get(f.id) ?? null,
       netHtCents: net,
       // Un prix de ligne manque : la commande compte entière en Journées.
       netJourneesHtCents: prevues > 0 ? (netDesJournees(duDevis!.lignes, net) ?? net) : 0,
+      partJournees:
+        prevues > 0 ? (prix > 0 ? (netDesJournees(duDevis!.lignes, prix) ?? prix) / prix : 1) : 0,
       // Rapporté au prix du devis : une facture remboursée puis refaite ne double pas le brut.
       journees:
         duDevis === undefined

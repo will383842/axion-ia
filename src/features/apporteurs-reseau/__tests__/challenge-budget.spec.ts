@@ -76,12 +76,19 @@ const vente = (p: Partial<Vente>): Vente => ({
   payeLe: new Date("2027-03-05T10:00:00Z"),
   netHtCents: 100_000,
   netJourneesHtCents: 100_000,
+  partJournees: 1,
   journees: 2,
   ...p,
 });
 const VENTES = {
   f1: vente({}),
-  f2: vente({ commande: "d2", netHtCents: 40_000, netJourneesHtCents: 0, journees: 0 }),
+  f2: vente({
+    commande: "d2",
+    netHtCents: 40_000,
+    netJourneesHtCents: 0,
+    partJournees: 0,
+    journees: 0,
+  }),
   vieille: vente({ commande: "d3", payeLe: new Date("2026-02-01T10:00:00Z") }),
 };
 const chiffres = (
@@ -169,6 +176,28 @@ describe("les trois chiffres", () => {
     ).toBe(20_000);
   });
 
+  it("une PRIME retenue et son avoir s'effacent ensemble, jamais déduits deux fois", () => {
+    const r = prime(6_000, { statut: "retenue" });
+    expect(
+      chiffres([ligne({}), r, reprise(r, -6_000, { activite: "neutralisation" })]),
+    ).toMatchObject({ primesCents: 0, apporteursCents: 20_000, margeParJourneeCents: 10_000 });
+  });
+
+  it("vente remboursée, commission gardée (geste commercial) : elle pèse sur la marge", () => {
+    expect(
+      chiffres([ligne({}), ligne({ factureId: "f3" })], 30_000, {
+        f1: vente({}),
+        f3: vente({ commande: "d9", netHtCents: 0, netJourneesHtCents: 0, journees: 0 }),
+      }),
+    ).toMatchObject({ apporteursCents: 40_000, margeParJourneeCents: 0 });
+  });
+
+  it("sans date de paiement, deux commissions sur deux années : une seule année", () => {
+    const deux = [ligne({}), ligne({ factureId: "f1b", creeAt: new Date("2028-02-01T10:00:00Z") })];
+    const v = vente({ payeLe: null });
+    expect(chiffres(deux, null, { f1: v, f1b: v }).encaisseHtCents).toBe(0);
+  });
+
   it("facture refaite sous le même devis : une seule vente, une seule fois ses Journées", () => {
     const a = ligne({ statut: "versee" });
     expect(
@@ -182,7 +211,7 @@ describe("les trois chiffres", () => {
   it("commande mixte : le prix et la commission se partagent", () => {
     expect(
       chiffres([ligne({ montantCents: 30_000 })], 30_000, {
-        f1: vente({ netHtCents: 150_000, journees: 1 }),
+        f1: vente({ netHtCents: 150_000, partJournees: 2 / 3, journees: 1 }),
       }),
     ).toMatchObject({ complementairesHtCents: 50_000, margeParJourneeCents: 50_000 });
   });

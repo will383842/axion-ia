@@ -157,6 +157,23 @@ describe("page du budget des primes", () => {
     await expect(action(avec("2 000 000 €"))).rejects.toThrow("retour=enregistre");
   });
 
+  it("en janvier, une prime validée sans vente encaissée : jamais « aucune prime »", async () => {
+    const zero = { encaisseHtCents: 0, apporteursCents: 5_000, complementairesHtCents: 0 };
+    const enveloppes = budget.enveloppes.map((e) => ({ ...e, consommeCents: 0 }));
+    h.lire.mockResolvedValue({
+      ...budget,
+      enveloppes,
+      chiffres: { ...budget.chiffres, ...zero, primesCents: 5_000 },
+    });
+    expect(renderToStaticMarkup(await rendre())).not.toContain("Aucune vente encaissée ni prime");
+    h.lire.mockResolvedValue({
+      ...budget,
+      enveloppes,
+      chiffres: { ...budget.chiffres, ...zero, primesCents: 0, apporteursCents: 0 },
+    });
+    expect(renderToStaticMarkup(await rendre())).toContain("Aucune vente encaissée ni prime");
+  });
+
   it("pas de lien vers une année antérieure à la première", async () => {
     const lire = async (annee: string) =>
       renderToStaticMarkup(
