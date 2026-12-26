@@ -5,11 +5,14 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const h = vi.hoisted(() => ({
   fiches: [] as Array<Record<string, unknown>>,
   where: undefined as unknown,
+  retires: [] as string[],
 }));
 
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/pii-crypto", () => ({ decryptPii: (v: string | null) => v }));
-vi.mock("@/features/apporteurs-reseau/retrait", () => ({ idsRetires: async () => new Set() }));
+vi.mock("@/features/apporteurs-reseau/retrait", () => ({
+  idsRetires: async () => new Set(h.retires),
+}));
 vi.mock("@/features/apporteurs-reseau/requetes-console", () => ({
   PAR_PAGE: 100,
   LIBELLE_STATUT_APPORTEUR: { signe: "Signé", a_verifier: "À vérifier" },
@@ -52,15 +55,22 @@ const fiche = (i: number) => ({
   commissions: [{ statut: "due", montantCents: i }],
 });
 
-const lire = (sp: Record<string, unknown> = {}, page = 1, identiteSeulement = false) =>
+const lire = (
+  sp: Record<string, unknown> = {},
+  page = 1,
+  identiteSeulement = false,
+  retires = false,
+) =>
   lireListeApporteurs({
     statuts: ["signe"],
+    retires,
     criteres: lireCriteres(sp, { identiteSeulement }),
     page,
     identiteSeulement,
   });
 
 beforeEach(() => {
+  h.retires = [];
   h.fiches = Array.from({ length: 1000 }, (_, i) => fiche(i));
 });
 
@@ -108,6 +118,17 @@ describe("liste complète", () => {
     expect((await lire({ q: "f12@exemple" }, 1, true)).total).toBe(0);
   });
 
+  it("un dossier effacé n'est jamais lu ; un apporteur retiré n'est que dans « Retirés »", async () => {
+    await lire();
+    expect(h.where).toMatchObject({ effaceLe: null });
+    expect(h.where).not.toHaveProperty("id");
+    h.retires = ["a0003"];
+    await lire();
+    expect(h.where).toMatchObject({ effaceLe: null, id: { notIn: ["a0003"] } });
+    await lire({}, 1, false, true);
+    expect(h.where).toMatchObject({ effaceLe: null, id: { in: ["a0003"] } });
+  });
+
   it("onglet vide, page hors limites, et erreur de lecture non masquée", async () => {
     expect((await lire({}, 99)).page).toBe(10);
     h.fiches = [];
@@ -131,6 +152,18 @@ describe("critères et vues", () => {
   it("une vue ne garde jamais la recherche ni un paramètre inconnu", () => {
     expect(requeteDeVue("q=Personne&tri=nom&autre=1&page=3")).toBe("tri=nom");
     expect(requeteDeVue("ville=Bourg&tri=nom", true)).toBe("tri=nom");
+  });
+
+  it("une vue ne garde de la ville qu'un code postal ou un nom de commune", () => {
+    for (const ville of ["38000", "38", "L'Haÿ-les-Roses"])
+      expect(new URLSearchParams(requeteDeVue(`ville=${ville}`)).get("ville")).toBe(ville);
+    for (const ville of ["12 rue des Essais", "Essai, 00000", "a@exemple.test"])
+      expect(requeteDeVue(`tri=nom&ville=${encodeURIComponent(ville)}`)).toBe("tri=nom");
+  });
+
+  it("une date impossible est ignorée", () => {
+    expect(lireCriteres({ du: "2026-02-31", au: "2026-13-01" })).toMatchObject({ du: "", au: "" });
+    expect(lireCriteres({ du: "2028-02-29" }).du).toBe("2028-02-29");
   });
 
   it("un cookie illisible donne une liste vide, et le nombre de vues est borné", () => {
