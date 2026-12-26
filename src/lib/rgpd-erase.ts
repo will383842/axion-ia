@@ -1869,6 +1869,22 @@ async function personnesPiloteAvecEmailManuel(
 }
 
 /**
+ * Projets d'essai visés par au moins un e-mail écrit à la main (`projet_id`, RESTRICT) : comme les
+ * personnes, ils ne sont pas supprimés par la purge du pilote.
+ */
+async function projetsPiloteAvecEmailManuel(
+  db: Pick<Prisma.TransactionClient, "emailManuel">,
+  projetIds: readonly string[],
+): Promise<Set<string>> {
+  if (projetIds.length === 0) return new Set();
+  const lignes = await db.emailManuel.findMany({
+    where: { projetId: { in: [...projetIds] } },
+    select: { projetId: true },
+  });
+  return new Set(lignes.flatMap((l) => (l.projetId === null ? [] : [l.projetId])));
+}
+
+/**
  * Supprime les données du pilote dans l'ordre imposé par les clés : les faits
  * d'abord (ils retiennent les questions de questionnaire ; un fait de projet
  * porte toujours le client du projet, CHECK `faits_projet_exige_client`), puis
@@ -1885,6 +1901,7 @@ async function supprimerDonneesPilote(
   readonly preuvesAccord: number;
   readonly documentIds: readonly string[];
   readonly personnesGardees: readonly string[];
+  readonly projetsGardes: readonly string[];
 }> {
   // Fiche F1b : seule la clé `contact_id` (RESTRICT) d'un e-mail écrit à la main compte ici ; aucune
   // fiche n'est supprimée, donc `client_id` ne bloque rien. Une personne d'essai visée par au moins un
@@ -1892,6 +1909,10 @@ async function supprimerDonneesPilote(
   // la purge et le rejeu ne lèvent jamais à cause d'elle.
   const gardees = await personnesPiloteAvecEmailManuel(tx, p.contactIds);
   const contactsASupprimer = p.contactIds.filter((id) => !gardees.has(id));
+  // Même règle pour un PROJET visé par un e-mail (`projet_id`, RESTRICT) : la ligne du projet est
+  // gardée et signalée ; ses documents et son suivi d'essai partent comme ceux des autres.
+  const projetsGardes = await projetsPiloteAvecEmailManuel(tx, p.projetIds);
+  const projetsASupprimer = p.projetIds.filter((id) => !projetsGardes.has(id));
   const faits = await tx.fait.deleteMany({
     where: {
       OR: [{ clientId: { in: [...p.clientIds] } }, { rencontreId: { in: [...p.rencontreIds] } }],
@@ -1916,13 +1937,14 @@ async function supprimerDonneesPilote(
   await tx.documentProjet.deleteMany({ where: { id: { in: documentIds } } });
   // Suivi de prestation (type, étape, montant) : données de test, purgées sur ordre.
   await tx.projetSuivi.deleteMany({ where: { projetId: { in: [...p.projetIds] } } });
-  await tx.projet.deleteMany({ where: { id: { in: [...p.projetIds] } } });
+  await tx.projet.deleteMany({ where: { id: { in: projetsASupprimer } } });
   await tx.clientContact.deleteMany({ where: { id: { in: contactsASupprimer } } });
   return {
     faits: faits.count,
     preuvesAccord: preuves.count,
     documentIds,
     personnesGardees: [...gardees],
+    projetsGardes: [...projetsGardes],
   };
 }
 
@@ -2495,6 +2517,8 @@ export interface PurgePiloteResultat {
   readonly preuvesAccord: number;
   /** Personnes d'essai gardées (visées par un e-mail écrit à la main) : à traiter par le fondateur. */
   readonly personnesGardees: number;
+  /** Projets d'essai gardés pour la même raison (`projets` compte ceux réellement supprimés). */
+  readonly projetsGardes: number;
 }
 
 /**
@@ -2533,15 +2557,18 @@ export async function purgerPilote(): Promise<PurgePiloteResultat> {
       documentIds: [],
     };
     const supprime = await supprimerDonneesPilote(tx, perimetre);
-    const { faits, preuvesAccord, documentIds, personnesGardees } = supprime;
+    const { faits, preuvesAccord, documentIds, personnesGardees, projetsGardes } = supprime;
 
     await journaliserEffacements(tx, "rencontres", rencontreIds, "pilote");
     // ADR 0063 — journalisés pour que le rejeu après restauration les resupprime.
     await journaliserEffacements(tx, "documents_projet", documentIds, "pilote");
+    // Seuls les projets réellement supprimés sont journalisés.
+    const gardes = new Set(projetsGardes);
+    const projetsSupprimes = projets.filter((p) => !gardes.has(p.id));
     await journaliserEffacements(
       tx,
       "projets",
-      projets.map((p) => p.id),
+      projetsSupprimes.map((p) => p.id),
       "pilote",
     );
     // Seules les personnes réellement supprimées sont journalisées (le rejeu ne doit pas viser les gardées).
@@ -2557,10 +2584,11 @@ export async function purgerPilote(): Promise<PurgePiloteResultat> {
     return {
       rencontres: rencontreIds.length,
       faits,
-      projets: projets.length,
+      projets: projetsSupprimes.length,
       personnes: supprimees.length,
       preuvesAccord,
       personnesGardees: gardees.size,
+      projetsGardes: gardes.size,
     };
   });
 }
@@ -3236,6 +3264,8 @@ export interface RejeuResultat {
   readonly emailsManuelsIllisibles: number;
   /** Personnes d'essai gardées par le rejeu (visées par un e-mail écrit à la main). */
   readonly personnesPiloteGardees: number;
+  /** Projets du pilote gardés : visés par un e-mail écrit à la main. */
+  readonly projetsPiloteGardes: number;
 }
 
 /** Motifs pour lesquels l'effacement d'un compte rendu a TOUJOURS été une suppression. */
@@ -3407,6 +3437,8 @@ export async function rejouerEffacements(
   /** Personnes d'essai gardées : visées par un e-mail écrit à la main (jamais une levée). */
   const personnesGardees = async (db: Lecteur): Promise<Set<string>> =>
     personnesPiloteAvecEmailManuel(db, contactsPilote);
+  const projetsGardes = async (db: Lecteur): Promise<Set<string>> =>
+    projetsPiloteAvecEmailManuel(db, projetsPilote);
 
   /** Périmètre du pilote : celui de `purgerPilote`, rencontres/projets/personnes lus au journal. */
   const perimetrePilote = async (db: Lecteur): Promise<PerimetrePilote> => ({
@@ -3453,6 +3485,7 @@ export async function rejouerEffacements(
     const cr = await trierComptesRendus(db);
     const p = await perimetrePilote(db);
     const gardees = await personnesGardees(db);
+    const gardes = await projetsGardes(db);
     const emails = await emailsManuelsANeutraliser(db);
     const questionnaires = (
       await db.questionnaireCadrage.findMany({
@@ -3513,7 +3546,7 @@ export async function rejouerEffacements(
           OR: [{ projetId: { in: [...p.projetIds] } }, { id: { in: [...p.documentIds] } }],
         },
       }),
-      db.projet.count({ where: { id: { in: [...p.projetIds] } } }),
+      db.projet.count({ where: { id: { in: p.projetIds.filter((id) => !gardes.has(id)) } } }),
       db.clientContact.count({
         where: { id: { in: p.contactIds.filter((id) => !gardees.has(id)) } },
       }),
@@ -3539,6 +3572,7 @@ export async function rejouerEffacements(
       reappliquees: await compter(prisma),
       emailsManuelsIllisibles: emails.illisibles,
       personnesPiloteGardees: (await personnesGardees(prisma)).size,
+      projetsPiloteGardes: (await projetsGardes(prisma)).size,
     };
   }
 
@@ -3635,6 +3669,7 @@ export async function rejouerEffacements(
       reappliquees,
       emailsManuelsIllisibles: emails.illisibles,
       personnesPiloteGardees: (await personnesGardees(tx)).size,
+      projetsPiloteGardes: (await projetsGardes(tx)).size,
     };
   });
 }
