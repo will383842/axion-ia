@@ -49,7 +49,7 @@ for (const largeur of [390, 1280] as const) {
     }) => {
       await refuserCookies(page);
       await page.goto(adresse("/entreprises"), { waitUntil: "domcontentloaded" });
-      await page.getByRole("link", { name: /Protégées/ }).click();
+      await page.getByRole("link", { name: /Réservées/ }).click();
       await expect(page).toHaveURL(/\?etat=protegees$/);
       await expect(page.getByRole("link", { name: "Voir toutes mes entreprises" })).toBeVisible();
       await capturerEcran(page, "entreprises", "filtre");
