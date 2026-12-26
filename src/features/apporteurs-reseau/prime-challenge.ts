@@ -12,7 +12,8 @@ import type { Prisma } from "../../../prisma/generated/client";
 
 import { prisma } from "@/lib/prisma";
 
-import { tableAbsente } from "./reservation-presentation";
+import { MOTIF_REFUS_RECOMPTE } from "./challenge-regles";
+import { challengesPaliersActifs } from "./interrupteur-challenges-paliers";
 
 export const ACTIVITE_PRIME_CHALLENGE = "prime_challenge";
 export const PREFIXE_PALIER_CHALLENGE = "challenge:";
@@ -69,41 +70,141 @@ export async function titresDesPrimes(
 /** Versements qui engagent de l'argent (un versement refusé ou repris ne compte plus). */
 export const STATUTS_VERSEMENT_ENGAGE = ["validee", "a_reprendre"] as const;
 
-/**
- * Ce qui est déjà engagé sur une prime, en centimes HT : sa commission, plus les compléments. On
- * verse toujours la différence avec le total du palier, jamais la somme des paliers.
- */
-export async function dejaEngageCents(
-  db: Pick<Prisma.TransactionClient, "commissionApporteur" | "challengePrimeVersement">,
-  prime: { id: string; commissionId: string | null },
-): Promise<number> {
-  const commission = prime.commissionId
-    ? await db.commissionApporteur.findUnique({ where: { id: prime.commissionId } })
-    : null;
-  const complements = await db.challengePrimeVersement.findMany({
-    where: { primeId: prime.id, statut: { in: [...STATUTS_VERSEMENT_ENGAGE] } },
-    select: { montantHtCents: true, commissionId: true },
-  });
-  return complements
-    .filter((v) => v.commissionId !== prime.commissionId)
-    .reduce((n, v) => n + v.montantHtCents, commission?.montantCents ?? 0);
+/** Commissions qui ne paient plus rien (annulée, retenue par un avoir, ligne de reprise). */
+export const STATUTS_COMMISSION_ETEINTE: readonly string[] = ["annulee", "retenue", "reprise"];
+
+/** Motif d'un complément remplacé ou retiré par le constat : lui seul peut être rouvert. */
+export const MOTIF_COMPLEMENT_RETIRE = MOTIF_REFUS_RECOMPTE;
+
+/** Motif posé par une demande d'effacement : plus aucun complément ne se crée seul ensuite. */
+export const MOTIF_EFFACEMENT_RGPD = "effacement RGPD";
+
+type BaseArgent = Pick<Prisma.TransactionClient, "commissionApporteur" | "challengePrimeVersement">;
+type Commission = NonNullable<Awaited<ReturnType<BaseArgent["commissionApporteur"]["findUnique"]>>>;
+export interface PrimeLue {
+  id: string;
+  commissionId: string | null;
+  /** Nul : prime d'avant les paliers, elle n'a aucun versement. */
+  palierRang?: number | null;
 }
 
-/** Les commissions d'une prime : la première, puis celles de ses compléments encore engagés. */
+/** Faux : prime d'avant les paliers, réglage éteint. La table des versements n'est alors jamais lue. */
+export function aDesVersements(prime: PrimeLue): boolean {
+  return (prime.palierRang ?? null) !== null || challengesPaliersActifs();
+}
+
+/** Une somme promise par la prime : sa première commission, ou celle d'un complément. */
+export interface LigneArgent {
+  commission: Commission;
+  versementId: string | null;
+  palierRang: number | null;
+  montantCents: number;
+}
+
+/**
+ * TOUTES les commissions d'une prime : la première, puis celles de ses compléments engagés. Seule lecture
+ * permise à tout geste qui gèle, garde ou reprend l'argent d'une prime : en oublier une la laisserait partir.
+ */
 export async function commissionsDeLaPrime(
-  db: Pick<Prisma.TransactionClient, "challengePrimeVersement">,
-  p: { id: string; commissionId: string | null },
-): Promise<string[]> {
-  let complements: Array<{ commissionId: string | null }> = [];
-  try {
-    complements = await db.challengePrimeVersement.findMany({
-      where: { primeId: p.id, statut: { in: [...STATUTS_VERSEMENT_ENGAGE] } },
-      select: { commissionId: true },
+  db: BaseArgent,
+  prime: PrimeLue,
+): Promise<LigneArgent[]> {
+  const versements = aDesVersements(prime)
+    ? await db.challengePrimeVersement.findMany({
+        where: { primeId: prime.id, statut: { in: [...STATUTS_VERSEMENT_ENGAGE] } },
+        select: { id: true, palierRang: true, montantHtCents: true, commissionId: true },
+      })
+    : [];
+  const lignes: LigneArgent[] = [];
+  if (prime.commissionId) {
+    const commission = await db.commissionApporteur.findUnique({
+      where: { id: prime.commissionId },
     });
-  } catch (err) {
-    if (!tableAbsente(err)) throw err;
+    const v = versements.find((x) => x.commissionId === prime.commissionId);
+    if (commission)
+      lignes.push({
+        commission,
+        versementId: v?.id ?? null,
+        palierRang: v?.palierRang ?? null,
+        montantCents: commission.montantCents ?? 0,
+      });
   }
-  return [...new Set([p.commissionId, ...complements.map((c) => c.commissionId)])].filter(
-    (c): c is string => !!c,
-  );
+  for (const v of [...versements].sort((a, b) => a.palierRang - b.palierRang)) {
+    if (!v.commissionId || v.commissionId === prime.commissionId) continue;
+    const commission = await db.commissionApporteur.findUnique({ where: { id: v.commissionId } });
+    if (!commission) throw new Error("prime : commission d'un complément introuvable");
+    lignes.push({
+      commission,
+      versementId: v.id,
+      palierRang: v.palierRang,
+      montantCents: v.montantHtCents,
+    });
+  }
+  return lignes;
+}
+
+/**
+ * Un complément dont la commission a été annulée ou retenue à la main n'engage plus rien : son versement
+ * passe à « reprise ». Sous le verrou de la prime, avant tout calcul (la base additionne les versements).
+ */
+export async function rangerVersementsAnnules(db: BaseArgent, prime: PrimeLue): Promise<void> {
+  for (const l of await commissionsDeLaPrime(db, prime)) {
+    if (!l.versementId || l.commission.id === prime.commissionId) continue;
+    if (STATUTS_COMMISSION_ETEINTE.includes(l.commission.statut))
+      await db.challengePrimeVersement.updateMany({
+        where: { id: l.versementId, statut: { in: [...STATUTS_VERSEMENT_ENGAGE] } },
+        data: { statut: "reprise" },
+      });
+  }
+}
+
+/** Les versements d'une prime suivent son état (validée, à reprendre) ; aucun avant les paliers. */
+export async function suivreEtatDesVersements(
+  db: BaseArgent,
+  prime: PrimeLue,
+  de: "validee" | "a_reprendre",
+  vers: "validee" | "a_reprendre",
+  seulement?: readonly string[],
+): Promise<void> {
+  if (!aDesVersements(prime)) return;
+  await db.challengePrimeVersement.updateMany({
+    where: {
+      primeId: prime.id,
+      statut: de,
+      ...(seulement ? { id: { in: [...seulement] } } : {}),
+    },
+    data: { statut: vers },
+  });
+}
+
+/** Retire les compléments encore à valider (jamais par-dessus la décision d'une personne). */
+export async function retirerComplements(
+  db: BaseArgent,
+  prime: PrimeLue,
+  maintenant: Date,
+  saufRang: number | null = null,
+): Promise<void> {
+  if (!aDesVersements(prime)) return;
+  await db.challengePrimeVersement.updateMany({
+    where: {
+      primeId: prime.id,
+      statut: "a_valider",
+      ...(saufRang === null ? {} : { palierRang: { not: saufRang } }),
+    },
+    data: { statut: "refusee", motif: MOTIF_COMPLEMENT_RETIRE, decideeAt: maintenant },
+  });
+}
+
+/**
+ * Ce qui est déjà engagé sur une prime, en centimes HT : sa commission, plus les compléments dont la
+ * commission vit encore. On verse toujours la différence avec le total du palier, jamais la somme.
+ */
+export async function dejaEngageCents(db: BaseArgent, prime: PrimeLue): Promise<number> {
+  return (await commissionsDeLaPrime(db, prime))
+    .filter(
+      (l) =>
+        l.commission.id === prime.commissionId ||
+        !STATUTS_COMMISSION_ETEINTE.includes(l.commission.statut),
+    )
+    .reduce((n, l) => n + l.montantCents, 0);
 }

@@ -270,6 +270,7 @@ describe("confirmer la reprise d'une prime", () => {
     expect(recompterPrime).toHaveBeenCalledWith(
       expect.objectContaining({ reglement: REGLEMENT_ESSAI }),
       expect.any(String),
+      expect.any(Boolean),
     );
   });
 

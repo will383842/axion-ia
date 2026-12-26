@@ -52,7 +52,9 @@ vi.mock("../commissions", () => ({
 
 import {
   confirmerReprisePrime,
+  refuserPrime,
   reprendrePrimePourFraude,
+  retablirPrime,
   validerPrime,
 } from "../actions-primes-console";
 import { constaterChallenges } from "../challenge-constat";
@@ -211,12 +213,14 @@ describe("après le versement : acquise ; fraude seulement", () => {
     expect(prime()).toMatchObject({ statut: "validee", montantHtCents: 33_300 });
   });
 
-  it("première virée, complément pas encore : seul le complément s'annule", async () => {
+  it("première virée, complément pas encore : le complément est gelé, puis annulé à la confirmation", async () => {
     await deuxVersements();
     commissions()[0]!["statut"] = "versee";
     for (const f of h.e.factures.filter((x) => !x["avoirDeId"])) rembourser(f["id"] as string);
     await constater();
-    expect(actives()).toHaveLength(1);
+    expect(prime()["statut"]).toBe("a_reprendre");
+    expect(commissions()[1]!["litigeDepuis"]).toBeInstanceOf(Date);
+    expect(await confirmerReprisePrime(PRIME, "remboursé")).toEqual({ ok: true });
     expect(engage()).toBe(11_100);
   });
 
@@ -227,5 +231,46 @@ describe("après le versement : acquise ; fraude seulement", () => {
     expect(await reprendrePrimePourFraude(PRIME, "faux client")).toEqual({ ok: true });
     expect(h2.reprises).toHaveLength(2);
     expect(prime()["statut"]).toBe("reprise");
+  });
+});
+
+describe("rétablir ce qu'un refus a écarté", () => {
+  it("prime refusée : de nouveau à valider, puis payée par la validation ; motif exigé", async () => {
+    commander(2);
+    await constater();
+    await refuserPrime(PRIME, "à revoir");
+    expect(await retablirPrime(PRIME, "")).toMatchObject({ ok: false, code: "motif" });
+    expect(await retablirPrime(PRIME, "vérifié avec le client")).toEqual({ ok: true });
+    expect(prime()).toMatchObject({ statut: "a_valider" });
+    expect(prime()["motif"]).toContain("(rétablie)");
+    expect(commissions()).toEqual([]);
+    await constater();
+    expect(await valider()).toEqual({ ok: true });
+    expect(engage()).toBe(11_100);
+    expect(prime()["motif"]).toBe("(rétablie)");
+    expect(await retablirPrime(PRIME, "encore")).toMatchObject({ ok: false });
+  });
+
+  it("complément refusé par une personne : de nouveau à valider", async () => {
+    commander(2);
+    await constater();
+    await valider();
+    commander(2);
+    await constater();
+    await refuserPrime(PRIME, "à revoir");
+    const v = h.e.versements!.find((x) => x["statut"] === "refusee")!;
+    v["id"] = "4d0f3a9c-2b4e-4c8a-8f55-3a7e6d5c4b21";
+    expect(await retablirPrime(PRIME, "vérifié", v["id"] as string)).toEqual({ ok: true });
+    expect(v).toMatchObject({ statut: "a_valider", decideePar: null });
+    expect(await valider()).toEqual({ ok: true });
+    expect(engage()).toBe(33_300);
+  });
+
+  it("après une demande d'effacement : rien ne se rouvre", async () => {
+    commander(2);
+    await constater();
+    Object.assign(prime(), { statut: "refusee", motif: "effacement RGPD" });
+    expect(await retablirPrime(PRIME, "vérifié")).toMatchObject({ ok: false });
+    expect(prime()["statut"]).toBe("refusee");
   });
 });

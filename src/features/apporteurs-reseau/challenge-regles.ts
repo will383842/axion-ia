@@ -485,6 +485,11 @@ export const DELAI_RATTRAPAGE_JOURS = 60;
 
 /** Début du `litigeMotif` posé par le constat sur la commission d'une prime à reprendre. */
 export const PREFIXE_MOTIF_PRIME_A_REPRENDRE = "[prime à reprendre]";
+/** Portée par le `motif` d'une prime refusée qu'une personne a rétablie : la garder dans tout nouveau motif. */
+export const MARQUE_PRIME_RETABLIE = "(rétablie)";
+export const estPrimeRetablie = (motif: string | null | undefined): boolean =>
+  (motif ?? "").includes(MARQUE_PRIME_RETABLIE);
+
 /** Début du `motif` d'une prime remise à `validee` par le dirigeant. */
 export const PREFIXE_MOTIF_REPRISE_ABANDONNEE = "[reprise abandonnée]";
 
@@ -572,11 +577,15 @@ export function prixCiteSansEtreLu(reglement: string, primesHtCents: readonly nu
   const connus = new Set([...primesHtCents, ...(c.etat === "minimum" ? [c.cents] : [])]);
   if ([...t.matchAll(new RegExp(MONTANT, "g"))].some((m) => !connus.has(enCents(m[1]!, m[2]))))
     return true;
-  return (
-    c.etat === "aucune" &&
-    /(prix|tarif|remise)[^.]{0,80}(au moins|au plus|minimum|minimal|plancher|inférieur|supérieur|dessous|moins de|plus de)/.test(
-      t,
-    )
+  // Le calcul est en HT : un montant TTC serait lu de travers.
+  if (new RegExp(`${MONTANT} ?ttc`).test(t)) return true;
+  // La phrase du prix minimum est lue ; toute AUTRE condition de prix ne l'est pas.
+  const phraseLue = new RegExp(
+    String.raw`[^.]*prix net[^.€]{0,120}?(?:au moins|au minimum|supérieur ou égal à) ${MONTANT}`,
+    "g",
+  );
+  return /(prix|tarif|remise)[^.]{0,80}(au moins|au plus|minimum|minimal|plancher|inférieur|supérieur|dessous|moins de|plus de)/.test(
+    t.replace(phraseLue, ""),
   );
 }
 

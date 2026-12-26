@@ -14,7 +14,9 @@ import { afficheDepuisBase, validerAffiche, type Affiche } from "./challenge-aff
 import { reglementDitNonCumul } from "./challenge-encart";
 import { MESSAGES_ERREUR, type CodeErreur } from "./challenge-messages";
 import { prixMinimumJourneeCents } from "./challenge-reglages-defaut";
+import { lirePaliers, niveauDe } from "./challenge-paliers";
 import { challengesEspaceActifs } from "./interrupteur-challenges-espace";
+import { challengesPaliersActifs } from "./interrupteur-challenges-paliers";
 
 import {
   annonceVisible,
@@ -477,10 +479,34 @@ export interface OptionsPublication {
 }
 
 /**
+ * Les montants que ce challenge promet : ceux de ses paliers, sinon sa prime unique. Un code de refus si
+ * ses paliers ne se lisent pas, ou s'il en a plusieurs alors qu'ils sont éteints (il paierait le premier).
+ */
+async function montantsAPublier(
+  tx: Prisma.TransactionClient,
+  c: {
+    id: string;
+    version: number | null;
+    niveau: string | null;
+    seuil: number;
+    primeHtCents: number;
+  },
+): Promise<readonly number[] | "paliers_eteints" | "paliers_non_lus"> {
+  const nb = await tx.challengePalier.count({
+    where: { challengeId: c.id, versionReglement: c.version ?? 1 },
+  });
+  if (!challengesPaliersActifs()) return nb > 1 ? "paliers_eteints" : [c.primeHtCents];
+  // D'avant les paliers : le constat lui posera un palier égal à sa règle.
+  if (nb === 0 && c.version === null && c.niveau === null) return [c.primeHtCents];
+  const paliers = (await lirePaliers([c], tx)).get(c.id) ?? null;
+  return paliers ? paliers.map((p) => p.montantHtCents) : "paliers_non_lus";
+}
+
+/**
  * Publie un brouillon : fige la règle (empreinte de la règle complète), refuse une période déjà
  * terminée, exige une confirmation si elle a déjà commencé, refuse un chevauchement avec un
- * challenge publié ou archivé (après son début), tous produits : les primes de challenges sur une
- * même période ne se cumulent pas (règle validée). Transaction sérialisable : deux publications
+ * challenge publié ou archivé (après son début), tous produits : deux primes d'un même niveau ne se
+ * cumulent pas sur une même période (paliers éteints : tous niveaux confondus, comme avant). Transaction sérialisable : deux publications
  * simultanées ne passent pas toutes les deux.
  */
 export async function publierChallenge(
@@ -503,7 +529,9 @@ export async function publierChallenge(
       if (!cartes.ok) return refus("affiche");
       if (cartes.valeur && !options.confirmeAffiche) return refus("cases");
       // Prix : un règlement publié ne se modifie plus. Ce contrôle ne porte que sur un brouillon.
-      if (prixCiteSansEtreLu(c.reglement, [c.primeHtCents])) return refus("prix_non_lu");
+      const primes = await montantsAPublier(tx, c);
+      if (typeof primes === "string") return refus(primes);
+      if (prixCiteSansEtreLu(c.reglement, primes)) return refus("prix_non_lu");
       const prix = lireConditionDePrix(c.reglement);
       if (prix.etat === "minimum" && prixMinimumJourneeCents() !== prix.cents)
         return refus("prix_minimum_non_regle");
@@ -515,13 +543,21 @@ export async function publierChallenge(
         return refus("deja_commence");
       const memes = await tx.challengeApporteur.findMany({
         where: { statut: { in: ["publie", "archive"] }, publieAt: { not: null } },
-        select: { statut: true, publieAt: true, archiveAt: true, debutLe: true, finLe: true },
+        select: {
+          statut: true,
+          publieAt: true,
+          archiveAt: true,
+          debutLe: true,
+          finLe: true,
+          niveau: true,
+        },
       });
-      // Non-cumul : toute prime de challenge en vigueur sur la période compte, quel que soit le
+      const parNiveau = challengesPaliersActifs();
+      // Non-cumul, niveau par niveau : toute prime de challenge en vigueur sur la période compte, quel que soit le
       // produit ; un archivé arrêté avant son début n'a jamais été en vigueur (ignoré).
       if (
         memes
-          .filter(estLisible)
+          .filter((m) => estLisible(m) && (!parNiveau || niveauDe(m) === niveauDe(c)))
           .some((m) =>
             periodesSeChevauchent(moi, { debutLe: enJour(m.debutLe), finLe: enJour(m.finLe) }),
           )

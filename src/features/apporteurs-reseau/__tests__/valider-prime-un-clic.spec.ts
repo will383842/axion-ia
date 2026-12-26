@@ -197,7 +197,7 @@ vi.mock("@/lib/prisma", () => {
       ...prisma,
       $transaction: async (cb: (tx: unknown) => Promise<unknown>) => {
         if (h.erreurTransaction) throw h.erreurTransaction;
-        return cb(make());
+        return cb({ ...make(), $executeRaw: async () => 1 });
       },
     },
   };
@@ -239,6 +239,7 @@ describe("validerPrime : un clic, une commission", () => {
     expect(recompterPrime).toHaveBeenCalledWith(
       expect.objectContaining({ reglement: REGLEMENT_ESSAI }),
       expect.any(String),
+      expect.any(Boolean),
     );
   });
 
