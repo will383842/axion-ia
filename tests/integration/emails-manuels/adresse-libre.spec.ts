@@ -12,6 +12,7 @@ const h = vi.hoisted(() => {
   process.env["PII_ENCRYPTION_KEY"] = "ab".repeat(32);
   process.env["EMAIL_MANUEL_ACTIF"] = "true";
   process.env["OPPOSITION_JETON_SECRET"] = "secret-de-test-assez-long-pour-le-hmac-0123456789";
+  process.env["AUTH_SECRET"] = "secret-de-test-assez-long-pour-le-hmac-0123456789";
   return {
     env: {
       EMAIL_MANUEL_ACTIF: "true" as string | undefined,
@@ -24,9 +25,17 @@ const h = vi.hoisted(() => {
     /** Nombre de lectures laissées passer avant la panne. */
     passer: 0,
     aveugle: null as string | null,
+    /** L'administrateur vu par la vraie action « Éditer ». */
+    admin: "",
   };
 });
 
+vi.mock("next/cache", () => ({ revalidatePath: () => {}, revalidateTag: () => {} }));
+vi.mock("@/server/actions/qualiopi/_guards", () => ({
+  requireAdminWrite: async () => ({ userId: h.admin, role: "admin" }),
+  requireHabilitation: async () => ({ userId: h.admin, role: "admin" }),
+  logQualiopiActivity: async () => {},
+}));
 vi.mock("@sentry/nextjs", () => ({ captureException: vi.fn(), captureMessage: vi.fn() }));
 vi.mock("@/env", () => ({ env: h.env }));
 vi.mock("@/lib/rate-limit", () => ({ checkRateLimit: async () => ({ allowed: true }) }));
@@ -62,10 +71,15 @@ vi.mock("bullmq", () => ({
 }));
 
 import { PrismaClient } from "../../../prisma/generated/client";
+import {
+  preparerRetraitPersonne,
+  retirerPersonne,
+} from "../../../src/features/dossier-client/retrait-personne";
 import { encryptPii } from "../../../src/lib/pii-crypto";
 import { prisma } from "../../../src/lib/prisma";
 import { neutraliserEmailsManuelsPour } from "../../../src/lib/rgpd-erase";
 import { hashEmailForLookup } from "../../../src/lib/security/email-hash";
+import { updateClientAction } from "../../../src/server/actions/qualiopi/clients";
 import {
   ecrireAAdresseLibre,
   type EntreeAdresseLibre,
@@ -76,6 +90,7 @@ import { informationDue } from "../../../src/server/email-manuel/information";
 import { envoyerEmailManuel } from "../../../src/server/email-manuel/envoyer";
 import { gelerBrouillon } from "../../../src/server/email-manuel/geler";
 import { adaptateurEmailManuel } from "../../../src/server/queue/workers/email-manuel-worker";
+import { definirContactFacturation } from "../../../src/server/qualiopi/crm/contact-facturation";
 
 const hote = new URL(process.env["DATABASE_URL"] ?? "postgresql://absent/absent");
 if (!["localhost", "127.0.0.1"].includes(hote.hostname)) {
@@ -174,6 +189,7 @@ beforeAll(async () => {
     },
   });
   acteur = { id: u.id, role: "admin", nom: "Test F8" };
+  h.admin = u.id;
 });
 
 afterAll(async () => {
@@ -829,5 +845,256 @@ describe("12. mineurs", () => {
     expect(h.panne).toBeNull();
     expect(g).toMatchObject({ ok: false, refus: "bloque" });
     expect((await lignes(a))[0]!.corpsHtml).toBeNull();
+  });
+});
+
+const partie = (id: string, extra: { rebondiLe?: Date } = {}) =>
+  db.emailManuel.update({
+    where: { id },
+    data: { statut: "envoye", envoyeLe: new Date(), ...extra },
+  });
+
+/** « Éditer » : nom ET adresse corrigés, par la vraie fonction. */
+async function corrigerNomEtAdresse(clientId: string) {
+  const a = adresse();
+  const r = await prisma.$transaction((tx) =>
+    definirContactFacturation(tx, {
+      clientId,
+      nom: "Camile Corrigée",
+      email: a,
+      nomCorrige: true,
+    }),
+  );
+  const contact = await db.clientContact.findUniqueOrThrow({
+    where: { id: r.contactId! },
+    include: { adresses: true },
+  });
+  return { a, id: contact.id, adresseId: contact.adresses[0]!.id };
+}
+
+async function fusion(absorbeId: string, contactIds: string[]) {
+  const absorbant = await db.client.create({
+    data: { numero: `T-${randomUUID().slice(0, 30)}`, raisonSociale: "Entreprise absorbante" },
+  });
+  autres.clients.push(absorbant.id, absorbeId);
+  await db.clientFusion.create({
+    data: {
+      absorbeId,
+      absorbantId: absorbant.id,
+      parAdminId: acteur.id,
+      motif: "doublon fictif de test",
+      elements: { create: contactIds.map((elementId) => ({ type: "contact", elementId })) },
+    },
+  });
+  await db.clientContact.updateMany({
+    where: { id: { in: contactIds } },
+    data: { clientId: absorbant.id, estContactFacturation: false },
+  });
+  return absorbant.id;
+}
+
+describe("13. rebond, puis nom ET adresse corrigés", () => {
+  it("le nouveau contact reçoit le bloc : aperçu, envoi et worker", async () => {
+    const a = adresse();
+    const b = await creer(a);
+    await apercu(b);
+    await partie(b.id, { rebondiLe: new Date() });
+    const n = await corrigerNomEtAdresse(b.clientId);
+    expect(n.id).not.toBe(b.ligne.contactId);
+    expect(await due(n.a, n.id, b.clientId)).toEqual({
+      due: true,
+      origine: b.ligne.origineAdresse,
+    });
+    const o = await ouvrirSur("ClientContact", n.id);
+    if (!o.ok) throw new Error(o.message);
+    const g = await apercu({ id: o.brouillon.id, adresseId: n.adresseId });
+    expect(g.html).toContain(BLOC);
+    expect(
+      await envoyerEmailManuel({ acteur, emailManuelId: o.brouillon.id, empreinte: g.empreinte }),
+    ).toMatchObject({ ok: true });
+    const job = h.jobs.get(`email-manuel-${o.brouillon.id}-1`)!.data as {
+      payload: Record<string, unknown>;
+    };
+    const ad = adaptateurEmailManuel(job.payload);
+    const l = (await ad.lire(o.brouillon.id))!;
+    expect(await ad.avantEnvoi(l, n.a)).toMatchObject({ arret: false });
+    expect(await ad.avantEnvoi({ ...l, corpsHtml: "<p>sans bloc</p>" }, n.a)).toEqual({
+      arret: true,
+    });
+    // Une fois le bloc reçu sans rebond, il n'est pas répété à cette personne.
+    await partie(o.brouillon.id);
+    expect(await due(n.a, n.id, b.clientId)).toEqual({ due: false });
+  });
+
+  it("personne d'origine informée : un contact ajouté ne reçoit rien de nouveau", async () => {
+    const a = adresse();
+    const b = await creer(a);
+    await apercu(b);
+    await partie(b.id);
+    const c = await ajouterContact(b.clientId);
+    expect(await due(c.a, c.id, b.clientId)).toEqual({ due: false });
+    expect(await due(a, b.ligne.contactId, b.clientId)).toEqual({ due: false });
+  });
+
+  it("fiche ordinaire : rien de nouveau", async () => {
+    const f = await db.client.create({
+      data: { numero: `T-${randomUUID().slice(0, 30)}`, raisonSociale: "Entreprise ordinaire" },
+    });
+    autres.clients.push(f.id);
+    const c = await ajouterContact(f.id);
+    expect(await due(c.a, c.id, f.id)).toEqual({ due: false });
+  });
+
+  it("après une fusion : le contact corrigé ensuite reçoit le bloc, pas l'ancien", async () => {
+    const a = adresse();
+    const b = await creer(a);
+    await apercu(b);
+    await partie(b.id, { rebondiLe: new Date() });
+    const g = await db.client.create({
+      data: { numero: `T-${randomUUID().slice(0, 30)}`, raisonSociale: "Entreprise ordinaire" },
+    });
+    const ancien = await ajouterContact(g.id);
+    autres.clients.push(g.id, b.clientId);
+    await db.clientFusion.create({
+      data: {
+        absorbeId: b.clientId,
+        absorbantId: g.id,
+        parAdminId: acteur.id,
+        motif: "doublon fictif de test",
+        elements: { create: { type: "contact", elementId: b.ligne.contactId! } },
+      },
+    });
+    await db.clientContact.update({
+      where: { id: b.ligne.contactId! },
+      data: { clientId: g.id, estContactFacturation: false },
+    });
+    expect(await due(ancien.a, ancien.id, g.id)).toEqual({ due: false });
+    const neuf = await ajouterContact(g.id);
+    expect(await due(neuf.a, neuf.id, g.id)).toMatchObject({ due: true });
+  });
+});
+
+describe("14. la provenance « email-manuel » ne se change pas", () => {
+  const source = async (id: string) =>
+    (await db.client.findUniqueOrThrow({ where: { id }, select: { source: true } })).source;
+
+  it("changement refusé par la vraie action, les autres champs s'enregistrent", async () => {
+    const a = adresse();
+    const f = await neeSansBrouillon(a);
+    for (const autre of ["salon", ""]) {
+      const r = await updateClientAction({ id: f.clientId, source: autre });
+      expect("error" in r && r.error).toContain("provenance");
+    }
+    expect(await source(f.clientId)).toBe("email-manuel");
+    expect(await due(a, f.contactId, f.clientId)).toEqual({ due: true, origine: null });
+    const r = await updateClientAction({
+      id: f.clientId,
+      source: "email-manuel",
+      secteur: "Services",
+    });
+    expect(r).toMatchObject({ data: { id: f.clientId } });
+    expect(
+      await db.client.findUniqueOrThrow({ where: { id: f.clientId }, select: { secteur: true } }),
+    ).toEqual({ secteur: "Services" });
+  });
+
+  it("une autre fiche change de provenance comme avant", async () => {
+    const f = await db.client.create({
+      data: {
+        numero: `T-${randomUUID().slice(0, 30)}`,
+        raisonSociale: "Entreprise ordinaire",
+        source: "bouche à oreille",
+      },
+    });
+    autres.clients.push(f.id);
+    expect(await updateClientAction({ id: f.id, source: "salon" })).toMatchObject({
+      data: { id: f.id },
+    });
+    expect(await source(f.id)).toBe("salon");
+  });
+});
+
+describe("15. effacée avant d'être informée : pas recréée", () => {
+  it("adresse vidée puis effacement : la même saisie est refusée", async () => {
+    const a = adresse();
+    const b = await creer(a);
+    await prisma.$transaction((tx) =>
+      definirContactFacturation(tx, { clientId: b.clientId, email: null }),
+    );
+    await neutraliserEmailsManuelsPour(a);
+    const avant = await db.client.count();
+    expect(await ecrireAAdresseLibre(entree(a))).toEqual({
+      ok: false,
+      message: BLOCAGES.origineInconnue,
+    });
+    expect(await db.client.count()).toBe(avant);
+  });
+});
+
+describe("16. fiche absorbée : ignorée par la recherche d'adresse", () => {
+  it("la reprise se fait sur la fiche restante", async () => {
+    const a = adresse();
+    const f = await neeSansBrouillon(a);
+    const restante = await fusion(f.clientId, [f.contactId]);
+    expect(await ecrireAAdresseLibre(entree(a))).toEqual({
+      ok: true,
+      statut: "cree",
+      clientId: restante,
+    });
+    expect((await lignes(a))[0]).toMatchObject({
+      clientId: restante,
+      contactId: f.contactId,
+      premierContact: true,
+    });
+  });
+});
+
+describe("17. personne d'origine retirée de la fiche", () => {
+  async function retirer(contactId: string, clientId: string) {
+    const arg = { contactId, clientId, acteurId: acteur.id };
+    // Le contact de facturation ne se retire pas : on en désigne d'abord un autre.
+    await db.clientContact.update({
+      where: { id: contactId },
+      data: { estContactFacturation: false },
+    });
+    const p = await preparerRetraitPersonne({ ...arg, confirmation: "EFFACER" });
+    if (!p.ok) throw new Error(p.motif);
+    const r = await retirerPersonne({ ...arg, jeton: p.jeton, code: contactId.slice(0, 8) });
+    if (!r.ok) throw new Error(r.motif);
+  }
+  const rajouter = async (clientId: string, a: string) =>
+    db.clientContact.create({
+      data: {
+        clientId,
+        nom: "Camille Fictive",
+        origine: "saisie",
+        adresses: { create: { email: a, emailHash: hash(a), nature: "pro" } },
+      },
+    });
+
+  it("sans origine enregistrée : refus, même rajoutée à la main", async () => {
+    const a = adresse();
+    const f = await neeSansBrouillon(a);
+    await ajouterContact(f.clientId);
+    await retirer(f.contactId, f.clientId);
+    const c = await rajouter(f.clientId, a);
+    expect(await due(a, c.id, f.clientId)).toEqual({ due: true, origine: null });
+    expect(await ouvrirSur("ClientContact", c.id)).toMatchObject({
+      ok: false,
+      message: BLOCAGES.origineInconnue,
+    });
+  });
+
+  it("avec une origine sur la fiche : le bloc est répété", async () => {
+    const a = adresse();
+    const b = await creer(a);
+    await db.emailManuel.update({
+      where: { id: b.id },
+      data: { contactId: null, destinataireHash: hash(adresse()) },
+    });
+    await ajouterContact(b.clientId);
+    await retirer(b.ligne.contactId!, b.clientId);
+    const c = await rajouter(b.clientId, a);
+    expect(await due(a, c.id, b.clientId)).toEqual({ due: true, origine: b.ligne.origineAdresse });
   });
 });
