@@ -45,7 +45,7 @@ for (const largeur of [390, 1280] as const) {
       await page.goto(adresse("/entreprises"), { waitUntil: "domcontentloaded" });
       await expect(page.locator("main h1")).toHaveText("Mes entreprises", { timeout: 120_000 });
       const onglets = page.getByRole("navigation", { name: "Dans cette rubrique" });
-      await expect(onglets.getByRole("link", { name: "Mes déclarations" })).toHaveAttribute(
+      await expect(onglets.getByRole("link", { name: "Vos déclarations" })).toHaveAttribute(
         "aria-current",
         "page",
       );

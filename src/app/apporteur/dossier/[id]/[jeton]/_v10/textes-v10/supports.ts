@@ -8,12 +8,12 @@ import { KIT_RESEAUX } from "@/features/apporteurs-reseau/supports/kit-reseaux-t
 import { MES_SUPPORTS } from "../../_vues/textes-mes-supports";
 
 export const TEXTES_SUPPORTS = {
-  titre: "Pour mes clients",
-  intro: "Ce que vous imprimez ou envoyez à un client.",
+  titre: "Mes supports",
+  intro: "Ce que vous remettez à vos clients, et ce qui est pour vous.",
   ancres: {
     pourMoi: "Pour moi",
     reseaux: KIT_RESEAUX.famille.pastille,
-    fiches: "Les fiches",
+    fiches: "Pour mes clients",
     carte: "Ma carte de visite",
     imprimer: "Bien imprimer",
     outils: "Mes outils de communication",
@@ -25,8 +25,8 @@ export const TEXTES_SUPPORTS = {
     imprimer: "Imprimer",
     avis: "Ouverture du PDF pour impression",
   },
-  fichesTitre: "Les fiches à remettre",
-  fichesPhrase: "Choisissez la fiche, regardez l'aperçu, ouvrez le PDF.",
+  fichesTitre: "Pour mes clients",
+  fichesPhrase: "Les fiches à remettre : choisissez la fiche, regardez l'aperçu, ouvrez le PDF.",
   ouvrirPdf: "Ouvrir le PDF",
   vide: (q: string) =>
     `Aucune fiche ne correspond à « ${q} ». Essayez « journée », « formation » ou « audit ».`,

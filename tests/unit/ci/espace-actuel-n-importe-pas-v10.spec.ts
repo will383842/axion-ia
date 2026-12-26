@@ -26,7 +26,6 @@ const AIGUILLAGE = new Set([
     "stats",
     "supports",
   ].map((d) => `${J}/${d}/page.tsx`),
-  "src/app/apporteur/dossier/retrouver/page.tsx",
 ]);
 
 /** Ce qu'un fichier d'aiguillage a le droit de prendre dans `_v10`. */
@@ -68,8 +67,8 @@ describe("l'espace actuel n'importe pas _v10", () => {
     expect(FICHIERS.flatMap((f) => fautes(f, lire(f)))).toEqual([]);
   }, 60_000);
 
-  it("la liste compte 15 fichiers, et chacun importe encore _v10", () => {
-    expect(AIGUILLAGE.size).toBe(15);
+  it("la liste compte 14 fichiers, et chacun importe encore _v10", () => {
+    expect(AIGUILLAGE.size).toBe(14);
     for (const f of AIGUILLAGE) expect(ciblesV10(f, lire(f)).length, f).toBeGreaterThan(0);
   });
 

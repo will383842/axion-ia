@@ -200,27 +200,27 @@ describe("regroupement et bande de résumé", () => {
 });
 
 describe("onglets", () => {
-  it("« Mes déclarations » et « Demandes reçues » seulement", async () => {
+  it("« Vos déclarations » et « Demandes reçues » seulement", async () => {
     const html = await vue();
     const t = texte(html);
-    expect(t).toContain("Mes déclarations");
+    expect(t).toContain("Vos déclarations");
     expect(t).toContain("Demandes reçues");
     for (const absent of ["Trouver", "Ma liste", "Mes échanges"]) expect(t).not.toContain(absent);
     expect(html).toContain(`href="${BASE}/demandes"`);
   });
 
-  it("« Mes déclarations » est l'onglet actif sur cette page", () => {
+  it("« Vos déclarations » est l'onglet actif sur cette page", () => {
     const html = renderToStaticMarkup(
       <OngletsEntreprises contexte={ctxApporteur} actif="declarations" avecDemandes />,
     );
-    expect(html).toMatch(/aria-current="page"[^>]*>Mes déclarations/);
+    expect(html).toMatch(/aria-current="page"[^>]*>Vos déclarations/);
   });
 
   it("« Demandes reçues » absent quand equipe.fenetre_rappel est éteint", async () => {
     h.fenetre = false;
     const t = texte(await vue());
     expect(t).not.toContain("Demandes reçues");
-    expect(t).toContain("Mes déclarations");
+    expect(t).toContain("Vos déclarations");
   });
 });
 
