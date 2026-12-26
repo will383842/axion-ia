@@ -318,6 +318,65 @@ describe("publication", () => {
 });
 
 // Montants INVENTÉS.
+describe("publication : la demande d'accord se lit dans le texte (lot 5-E1)", () => {
+  const PHRASE = "Vous acceptez ce règlement dans votre espace avant le versement d’une prime.";
+  const publier = () => publierChallenge(ID, "a", MAJ.toISOString(), OPTS);
+  const ecrit = () => h.updateMany.mock.calls[0]![0].data as Record<string, unknown>;
+  beforeEach(() => {
+    process.env.APPORTEUR_CHALLENGES_PALIERS_ENABLED = "true";
+  });
+  afterEach(() => {
+    delete process.env.APPORTEUR_CHALLENGES_PALIERS_ENABLED;
+  });
+
+  it("phrase connue : publié, et la demande est écrite avec l'empreinte", async () => {
+    h.ligne = { ...brouillon(), reglement: PHRASE };
+    expect(await publier()).toEqual({ ok: true });
+    expect(ecrit()).toMatchObject({ acceptationRequise: true });
+    expect(ecrit()["reglementSha256"]).toEqual(expect.any(String));
+  });
+
+  it("sans demande : la colonne n'est pas touchée ; un « oui » resté là repasse à « non »", async () => {
+    expect(await publier()).toEqual({ ok: true });
+    expect(ecrit()).not.toHaveProperty("acceptationRequise");
+    h.updateMany.mockClear();
+    h.ligne = { ...brouillon(), acceptationRequise: true };
+    expect(await publier()).toEqual({ ok: true });
+    expect(ecrit()).toMatchObject({ acceptationRequise: false });
+  });
+
+  it("acceptation écrite autrement : refus « accord_non_lu », rien n'est écrit", async () => {
+    h.ligne = { ...brouillon(), reglement: "Vous devez accepter le règlement." };
+    expect(await publier()).toMatchObject({ ok: false, code: "accord_non_lu" });
+    expect(h.updateMany).not.toHaveBeenCalled();
+  });
+
+  it.each(["APPORTEUR_CHALLENGES_PALIERS_ENABLED", "APPORTEUR_CHALLENGES_ESPACE_ENABLED"])(
+    "accord demandé mais %s éteint : refus « accord_eteint »",
+    async (cle) => {
+      delete process.env[cle];
+      h.ligne = { ...brouillon(), reglement: PHRASE };
+      expect(await publier()).toMatchObject({ ok: false, code: "accord_eteint" });
+      expect(h.updateMany).not.toHaveBeenCalled();
+    },
+  );
+
+  it("l'encart lit la demande : l'affiche ne dira pas « aucune inscription »", async () => {
+    const ligne = {
+      ...brouillon(),
+      statut: "publie",
+      reglement: PHRASE,
+      publieAt: new Date("2026-11-21T10:00:00Z"),
+      archiveAt: null,
+    };
+    h.findFirst.mockResolvedValue(ligne);
+    expect(await lireEncartChallenge("2026-12-10")).toMatchObject({ acceptationRequise: true });
+    h.findFirst.mockResolvedValue({ ...ligne, reglement: "Sans inscription." });
+    expect(await lireEncartChallenge("2026-12-10")).not.toHaveProperty("acceptationRequise");
+    h.findFirst.mockReset();
+  });
+});
+
 describe("publication d'un challenge à plusieurs niveaux", () => {
   const REGLEMENT =
     "Le montant dépend du nombre de Journées : 111 € HT en tout, 333 € HT en tout, 777 € HT en tout.";

@@ -271,6 +271,9 @@ const challengesCrees: string[] = [];
 const interrupteursPoses: string[] = [];
 let dossierPhotos = "";
 let CHALLENGE_ID = "";
+/** La phrase qui demande l'accord (lot 5-E1) : sans elle, rien n'est exigé. */
+const REGLEMENT_A_ACCEPTER =
+  "Vous acceptez ce règlement dans votre espace avant le versement d’une prime.";
 let A: Apporteur;
 let B: Apporteur;
 let AE: Apporteur;
@@ -900,8 +903,8 @@ beforeAll(async () => {
       critere: "facturees_dans_la_periode",
       seuil: 3,
       primeHtCents: 50000,
-      reglement: "Règlement d'essai.",
-      reglementSha256: sha256("Règlement d'essai."),
+      reglement: REGLEMENT_A_ACCEPTER,
+      reglementSha256: sha256(REGLEMENT_A_ACCEPTER),
       statut: "publie",
       publieAt: new Date("2026-01-01T00:00:00Z"),
       // Lot 5-E1 : ne compte que challenges à paliers allumés.
@@ -1800,7 +1803,13 @@ const ACTIONS: Action[] = [
       process.env["APPORTEUR_CHALLENGES_PALIERS_ENABLED"] = "true";
       try {
         return await accepterReglementAction(
-          formulaire({ id: c.id, jeton: c.jeton, challengeId: CHALLENGE_ID, accepte: "oui" }),
+          formulaire({
+            id: c.id,
+            jeton: c.jeton,
+            challengeId: CHALLENGE_ID,
+            accepte: "oui",
+            empreinte: sha256(REGLEMENT_A_ACCEPTER),
+          }),
         );
       } finally {
         if (avant === undefined) delete process.env["APPORTEUR_CHALLENGES_PALIERS_ENABLED"];
@@ -2719,7 +2728,12 @@ describe("acceptation d'un règlement (lot 5-E1) : preuve, export et effacement"
     process.env["APPORTEUR_CHALLENGES_PALIERS_ENABLED"] = "true";
     try {
       for (const a of [moi, autre]) {
-        await accepterReglement({ challengeId: CHALLENGE_ID, apporteurId: a.id, ipHash: "h" });
+        await accepterReglement({
+          challengeId: CHALLENGE_ID,
+          apporteurId: a.id,
+          ipHash: "h",
+          empreinte: sha256(REGLEMENT_A_ACCEPTER),
+        });
       }
     } finally {
       if (avant === undefined) delete process.env["APPORTEUR_CHALLENGES_PALIERS_ENABLED"];
@@ -2736,6 +2750,7 @@ describe("acceptation d'un règlement (lot 5-E1) : preuve, export et effacement"
 
     const exporte = await rgpd.exporterReseauApporteurPour(adresse);
     expect(exporte.apporteur?.reglementsAcceptes).toHaveLength(1);
+    expect(exporte.apporteur?.reglementsAcceptes?.[0]?.challengeId).toBe(CHALLENGE_ID);
 
     await eraseReseauApporteurForEmail(adresse);
     const efface = await lire(moi.id);

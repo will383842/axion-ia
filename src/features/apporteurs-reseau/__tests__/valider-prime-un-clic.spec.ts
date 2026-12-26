@@ -290,16 +290,23 @@ describe("validerPrime : un clic, une commission", () => {
   it("règlement à accepter, pas encore accepté → refus, rien n'est écrit", async () => {
     process.env.APPORTEUR_CHALLENGES_PALIERS_ENABLED = "true";
     h.challenge["acceptationRequise"] = true;
+    h.challenge["reglement"] =
+      `${h.challenge["reglement"]} Vous acceptez ce règlement dans votre espace avant le versement d’une prime.`;
     expect(await validerPrime(PRIME, true)).toMatchObject({
       ok: false,
       code: "reglement_non_accepte",
     });
     expect(h.commissions).toHaveLength(0);
+    // Comme les autres refus du contrôle : motif sur la prime, trace au journal.
+    expect(h.prime["motif"]).toContain("[contrôle] reglement_non_accepte");
+    expect(h.journal).toHaveLength(1);
   });
 
   it("règlement accepté → la prime se valide", async () => {
     process.env.APPORTEUR_CHALLENGES_PALIERS_ENABLED = "true";
     h.challenge["acceptationRequise"] = true;
+    h.challenge["reglement"] =
+      `${h.challenge["reglement"]} Vous acceptez ce règlement dans votre espace avant le versement d’une prime.`;
     h.acceptation = { accepteLe: new Date("2026-12-02T00:00:00Z") };
     expect(await validerPrime(PRIME, true)).toEqual({ ok: true });
   });

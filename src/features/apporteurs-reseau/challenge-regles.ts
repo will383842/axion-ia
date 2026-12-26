@@ -144,6 +144,22 @@ export function validerSaisie(brut: Record<string, string | undefined>): Resulta
   };
 }
 
+/**
+ * Le règlement demande-t-il un accord avant le versement ? Seule la phrase du règlement généré vaut
+ * demande. « douteux » : il parle de l'accepter autrement, ou se dit aussi « sans inscription ».
+ */
+export function accordDuReglement(reglement: string): "demande" | "aucun" | "douteux" {
+  const t = reglement
+    .replace(/[\u00a0\u202f\s]+/g, " ")
+    .replace(/’/g, "'")
+    .toLowerCase();
+  const demande = t.includes("vous acceptez ce règlement dans votre espace avant le versement");
+  if (demande) return /(?:sans|aucune) inscription/.test(t) ? "douteux" : "demande";
+  return /accept[^.;:]{0,60}\brèglement|\brèglement[^.;:]{0,60}accept/.test(t)
+    ? "douteux"
+    : "aucun";
+}
+
 type RegleFigee = Pick<
   SaisieChallenge,
   | "titre"

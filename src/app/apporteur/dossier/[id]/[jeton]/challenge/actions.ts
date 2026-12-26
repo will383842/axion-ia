@@ -59,8 +59,13 @@ export async function accepterReglementAction(fd: FormData): Promise<void> {
 
   let issue = "";
   try {
-    const r = await accepterReglement({ challengeId, apporteurId: dossier.id, ipHash: ip });
-    if (!r.ok) issue = "?refus=panne";
+    const r = await accepterReglement({
+      challengeId,
+      apporteurId: dossier.id,
+      ipHash: ip,
+      empreinte: texte(fd.get("empreinte")),
+    });
+    if (!r.ok) issue = r.code === "change" ? "?refus=change" : "?refus=panne";
   } catch (e) {
     // Ni jeton ni identifiant : le nom de l'erreur seul.
     Sentry.captureException(

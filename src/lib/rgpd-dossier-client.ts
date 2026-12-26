@@ -305,7 +305,7 @@ export const EXCLUSIONS_EXPORT_DOSSIER: ReadonlyArray<{
   {
     modele: "ChallengeAcceptation",
     motif:
-      "acceptation du règlement d'un challenge : table créée avant sa mise en service, rien n'y est écrit.",
+      "acceptation du règlement d'un challenge : pas dans la partie « dossier client » ; rendue avec votre dossier d'apporteur, dans la partie « reseauApporteurs » (`reglementsAcceptes`).",
   },
   {
     modele: "PresentationContact",
@@ -341,8 +341,7 @@ export const MODELES_IBAN_HORS_NOTICE_JUSQU_AU_LOT_8: ReadonlyArray<string> = [
 const MODELES_CHALLENGES_HORS_NOTICE: ReadonlyArray<string> = [
   "VenteOrigine",
   "ChallengeHistorique",
-  // M-CH2 : à retirer avec leur export (lots 5-E1, 5-F1, 5-G1, 5-D12).
-  "ChallengeAcceptation",
+  // M-CH2 : à retirer avec leur export (lots 5-F1, 5-G1, 5-D12).
   "PresentationContact",
   "ChallengeRemiseLot",
   "ChallengeDecisionJournee",

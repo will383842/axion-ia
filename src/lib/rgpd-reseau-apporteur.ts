@@ -128,6 +128,9 @@ export interface ExportReseauApporteur {
     }>;
     /** Règlements de challenge qu'il a acceptés (version, empreinte du texte, date, voie). */
     readonly reglementsAcceptes?: ReadonlyArray<{
+      readonly challengeId: string;
+      /** Titre du challenge ; `null` s'il ne se lit plus. */
+      readonly titre: string | null;
       readonly versionReglement: number;
       readonly empreinteSha256: string;
       readonly accepteLe: Date;
@@ -699,13 +702,30 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
         prisma.challengeAcceptation.findMany({
           where: { apporteurId: a.id },
           orderBy: { accepteLe: "asc" },
-          select: { versionReglement: true, empreinteSha256: true, accepteLe: true, canal: true },
+          select: {
+            challengeId: true,
+            versionReglement: true,
+            empreinteSha256: true,
+            accepteLe: true,
+            canal: true,
+          },
         }),
       ).catch((e: unknown) => {
         if (estTableAbsente(e)) return [];
         throw e;
       })
     : [];
+  // Sans le titre, deux accords en version 1 seraient indiscernables pour la personne.
+  const titresAcceptes = new Map(
+    acceptations.length === 0
+      ? []
+      : (
+          await prisma.challengeApporteur.findMany({
+            where: { id: { in: acceptations.map((x) => x.challengeId) } },
+            select: { id: true, titre: true },
+          })
+        ).map((c) => [c.id, c.titre]),
+  );
   const versements = a ? await lireVersementsDeChallenge(a.id) : [];
   // Pages des collaborateurs (M1a) : tables pas encore migrées (fenêtre app/worker) : `null`.
   const brouillon = a
@@ -883,7 +903,10 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
                 preuve: preuveDeChoix(accordProvisoire.preuve),
               }
             : null,
-          reglementsAcceptes: acceptations,
+          reglementsAcceptes: acceptations.map((x) => ({
+            ...x,
+            titre: titresAcceptes.get(x.challengeId) ?? null,
+          })),
           ...(versements.length
             ? {
                 versementsChallenge: versements.map((v) => ({
