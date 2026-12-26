@@ -69,7 +69,7 @@ export const PLANS_PAR_TYPE: Readonly<Record<TypePublication, readonly string[]>
   // Les guides individuels (`/guides/<slug>`) sont émis par le plan du blog (`resolveArticleRoute`).
   guide: ["/sitemap-blog.xml"],
   qr: ["/sitemap/faq.xml"],
-  equipe: ["/sitemap/pages.xml"],
+  equipe: ["/sitemaps/equipe.xml"],
   video: ["/sitemap-videos.xml"],
   epingle: [TOUS_LES_PLANS_DE_PAGES],
   image_banque: ["/sitemaps/images-fr.xml"],

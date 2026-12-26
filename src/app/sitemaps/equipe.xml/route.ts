@@ -8,7 +8,7 @@ import { listPublishedMembers } from "@/lib/equipe/collaborateurs";
 import { ficheDepuisWilliams } from "@/lib/equipe/adaptateurs";
 import { membresIndexablesEquipe } from "@/lib/equipe/hub";
 import { generiquesIndexables, listFichesProvisoires } from "@/lib/equipe/provisoire-lecture";
-import { dateRevisionFondateur } from "@/lib/equipe/date-fondateur";
+import { lastmodFicheFondateur } from "@/lib/equipe/date-fondateur";
 import { dateMajPageGenerique } from "@/lib/equipe/revision-generique";
 import { SITE_URL } from "@/lib/seo";
 import {
@@ -51,7 +51,7 @@ export async function GET(req?: Request): Promise<Response> {
     d instanceof Date && d <= maintenant ? `\n    <lastmod>${d.toISOString()}</lastmod>` : "";
   const vus = new Set<string>([williams]);
   const entrees: string[] = [
-    `  <url>\n    <loc>${escapeXml(`${SITE_URL}/fr/equipe/${williams}`)}</loc>${lastmod(dateRevisionFondateur())}\n  </url>`,
+    `  <url>\n    <loc>${escapeXml(`${SITE_URL}/fr/equipe/${williams}`)}</loc>${lastmod(await lastmodFicheFondateur())}\n  </url>`,
   ];
   for (const m of membres) {
     // Une adresse = une ligne.
