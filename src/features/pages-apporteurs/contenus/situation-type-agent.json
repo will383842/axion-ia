@@ -1,0 +1,227 @@
+{
+  "slug": "situation-type-agent",
+  "titre": "Comment glisser une présentation dans sa tournée ?",
+  "description": "Exemple type : un représentant qui fait sa tournée entend un besoin chez un acheteur et le signale à Axion-IA.com entre deux visites.",
+  "h1": "Comment glisser une présentation dans sa tournée ?",
+  "h1Accent": "tournée",
+  "reponse": "Le représentant pose une question au responsable qu'il visite, puis déclare l'entreprise si la réponse est oui. Sa gamme reste le sujet de la visite, et Axion-IA.com traite l'autre sujet de son côté.",
+  "chapo": "Voyez ici un exemple type, ce n'est pas un témoignage : la tournée et ses étapes sont composées pour illustrer.",
+  "fil": "La présentation en tournée",
+  "misAJour": "2026-12-27",
+  "illustration": {
+    "nom": "situation",
+    "mots": ["Une étape prévue", "Une question en partant", "Une note dans la voiture"],
+    "taille": "pme"
+  },
+  "sections": [
+    {
+      "id": "tournee",
+      "intertitre": "Où la question trouve-t-elle sa place dans la journée ?",
+      "accent": "place",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "situations",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Il est pris à la date à laquelle sa tenue est convenue"
+          }
+        ],
+        "scenes": [
+          {
+            "titre": "La commande d'abord",
+            "texte": "La visite porte sur le réassort. Il prend la commande habituelle avant tout autre sujet.",
+            "origine": "piste"
+          },
+          {
+            "titre": "La question en partant",
+            "texte": "Sur le pas de la porte, il demande au chef d'atelier si la direction réfléchit à l'IA.",
+            "origine": "piste"
+          },
+          {
+            "titre": "Entre deux adresses",
+            "texte": "Avec l'accord obtenu, il enregistre l'établissement avant de reprendre la route.",
+            "origine": "page-du-site"
+          },
+          {
+            "titre": "Le rendez-vous convenu",
+            "texte": "Il suffit que la rencontre soit fixée pendant la réservation, même si elle a lieu plus tard.",
+            "origine": "page-du-site"
+          }
+        ]
+      }
+    },
+    {
+      "id": "etapes",
+      "intertitre": "Quelles adresses de la tournée s'y prêtent ?",
+      "accent": "adresses",
+      "fond": "peche",
+      "bloc": {
+        "type": "exemples",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          }
+        ],
+        "exemples": [
+          {
+            "titre": "Un site de production agroalimentaire",
+            "texte": "Traçabilité, fiches de lot et consignes à diffuser à plusieurs équipes.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Une plateforme de distribution",
+            "texte": "Réceptions, préparations et réclamations suivies par des responsables différents.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Une mairie et ses services",
+            "texte": "Courriers, délibérations à préparer et agents qui découvrent ces outils.",
+            "taille": "association-collectivite"
+          },
+          {
+            "titre": "Un artisan boulanger",
+            "texte": "Des commandes de fêtes notées à la main et des messages en attente.",
+            "taille": "petite"
+          }
+        ]
+      }
+    },
+    {
+      "id": "poche",
+      "intertitre": "Que note-t-il avant de repartir ?",
+      "accent": "note-t-il",
+      "fond": "sable",
+      "bloc": {
+        "type": "cartes",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "le **numéro SIRET de l'établissement** visité"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "le **nom et la fonction de la personne rencontrée**"
+          }
+        ],
+        "cartes": [
+          {
+            "titre": "L'établissement",
+            "texte": "Son numéro SIRET, relevé sur un bon ou demandé au comptoir."
+          },
+          {
+            "titre": "La personne",
+            "texte": "Son nom, sa fonction, une adresse électronique et un numéro direct."
+          },
+          {
+            "titre": "Le jour",
+            "texte": "La date du contact, qui sert à savoir de quand date l'échange."
+          }
+        ]
+      }
+    },
+    {
+      "id": "commission",
+      "intertitre": "Qu'ajoute cette question à ses revenus de tournée ?",
+      "accent": "question",
+      "fond": "mocha",
+      "chapo": "La somme vient en plus, seulement pour une entreprise qui commande et règle.",
+      "bloc": {
+        "type": "formule",
+        "forme": "courte",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.2"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          }
+        ]
+      }
+    },
+    {
+      "id": "retour",
+      "intertitre": "Peut-il reparler du même client plus tard ?",
+      "accent": "plus tard",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "peut déclarer à nouveau la même entreprise en indiquant un **nouveau contact**"
+          }
+        ],
+        "paragraphes": [
+          "Si la réservation arrive à son terme sans rendez-vous, il peut déclarer de nouveau cet établissement, à condition d'indiquer un nouveau contact postérieur à cette fin.",
+          "Une entreprise devenue cliente, elle, ne peut plus être déclarée une seconde fois : la société la connaît désormais."
+        ]
+      }
+    }
+  ],
+  "questionsIntertitre": "Qu'est-ce qui inquiète un représentant ?",
+  "questions": [
+    {
+      "question": "Le client risque-t-il de mêler cette offre à ma gamme ?",
+      "reponse": "Le représentant ne la détaille pas et ne la vend pas. Le premier message vient d'Axion-IA.com, sous son propre nom.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "au premier message que la Société adresse à la personne"
+        }
+      ]
+    },
+    {
+      "question": "Que faire si le chef d'atelier n'est pas le décideur ?",
+      "reponse": "La fiche désigne la personne rencontrée. Un autre représentant de l'établissement peut ensuite tenir le rendez-vous.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "la personne déclarée ou toute autre personne agissant pour cet établissement"
+        }
+      ]
+    }
+  ],
+  "liens": [
+    {
+      "type": "page",
+      "slug": "agent-commercial-ou-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "situations-types-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "comment-fonctionne-l-apport-d-affaires"
+    },
+    {
+      "type": "site",
+      "href": "/fr/journee-ia",
+      "libelle": "La page de La Journée IA"
+    }
+  ],
+  "appel": {
+    "intertitre": "Votre prochaine étape emploie plusieurs équipes ?",
+    "accent": "équipes",
+    "texte": "Réservez un rendez-vous, puis étudiez le contrat avant d'en dire un mot en tournée."
+  },
+  "avantages": []
+}

@@ -1,0 +1,221 @@
+{
+  "slug": "situation-type-club",
+  "titre": "Membre d'un club : comment proposer La Journée IA ?",
+  "description": "Exemple type : lors d'une réunion de club d'affaires, un membre propose à un autre d'être contacté au sujet de La Journée IA.",
+  "h1": "Comment un membre de club d'affaires propose-t-il La Journée IA ?",
+  "h1Accent": "club d'affaires",
+  "reponse": "Il demande en tête-à-tête à un autre membre s'il veut que la société le contacte, sans en faire une offre du club. L'accord obtenu, il déclare l'établissement et laisse l'équipe expliquer la journée.",
+  "chapo": "Ce qui suit reste un exemple type, ce n'est pas un témoignage : aucun club n'est nommé ni visé.",
+  "fil": "Un membre de club d'affaires",
+  "misAJour": "2026-12-27",
+  "illustration": {
+    "nom": "situation",
+    "mots": ["La réunion du mois", "Un aparté", "Une recommandation"],
+    "taille": "pme"
+  },
+  "sections": [
+    {
+      "id": "membres",
+      "intertitre": "Qui siège autour de la table ce matin-là ?",
+      "accent": "table",
+      "fond": "peche",
+      "bloc": {
+        "type": "exemples",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          }
+        ],
+        "exemples": [
+          {
+            "titre": "La dirigeante d'un bureau d'études",
+            "texte": "Des rapports longs à relire et des ingénieurs qui testent des outils chacun de leur côté.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Le gérant d'une société de propreté",
+            "texte": "Des sites multiples, des absences à couvrir et des réclamations à suivre.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Le directeur d'un organisme associatif",
+            "texte": "Une équipe salariée, des subventions à justifier et peu de temps pour se former.",
+            "taille": "association-collectivite"
+          },
+          {
+            "titre": "Une photographe indépendante",
+            "texte": "Des devis, des relances et des légendes à rédiger le soir.",
+            "taille": "petite"
+          }
+        ]
+      }
+    },
+    {
+      "id": "reunion",
+      "intertitre": "Comment la recommandation se passe-t-elle ?",
+      "accent": "recommandation",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "situations",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          }
+        ],
+        "scenes": [
+          {
+            "titre": "Le tour de table",
+            "texte": "Un membre signale qu'il ne sait pas par où commencer avec l'IA dans son entreprise.",
+            "origine": "piste"
+          },
+          {
+            "titre": "L'aparté au café",
+            "texte": "Notre membre le retrouve à part et dit clairement qu'il est apporteur, donc intéressé si une commande suit.",
+            "origine": "piste"
+          },
+          {
+            "titre": "La bonne adresse",
+            "texte": "La page de La Journée IA est partagée. L'autre membre lit à son rythme avant de répondre.",
+            "origine": "piste"
+          },
+          {
+            "titre": "La fiche",
+            "texte": "Une fois l'accord donné, l'établissement est saisi depuis le lien personnel.",
+            "origine": "page-du-site"
+          }
+        ]
+      }
+    },
+    {
+      "id": "regles",
+      "intertitre": "Que vérifier avant d'ouvrir la bouche ?",
+      "accent": "vérifier",
+      "fond": "sable",
+      "bloc": {
+        "type": "coches",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Il informe la Société de toute relation d'affaires ou\nd'intérêt le liant à une entreprise qu'il déclare."
+          }
+        ],
+        "points": [
+          "Le règlement de votre club accepte-t-il ce type de recommandation rémunérée ?",
+          "Ce membre est-il votre client ou votre fournisseur ? La société doit alors le savoir.",
+          "Votre interlocuteur sait-il que vous pouvez y gagner quelque chose ?"
+        ]
+      }
+    },
+    {
+      "id": "rare",
+      "intertitre": "Et si deux membres visent la même entreprise ?",
+      "accent": "deux membres",
+      "fond": "mocha",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**la première déclaration ou prise en charge prime**"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Deux déclarations au plus sont conservées en attente par entreprise"
+          }
+        ],
+        "paragraphes": [
+          "La première déclaration enregistrée l'emporte. La suivante n'ouvre aucune réservation : elle peut seulement rester en attente, et l'identité de l'occupant n'est jamais communiquée.",
+          "Mieux vaut donc saisir la fiche dès que l'accord est là, sans attendre la prochaine réunion."
+        ]
+      }
+    },
+    {
+      "id": "commission",
+      "intertitre": "Quelle commission si ce membre passe commande ?",
+      "accent": "commande",
+      "fond": "ivoire",
+      "chapo": "Le club n'intervient pas dans ce calcul, prévu au contrat entre l'apporteur et la société.",
+      "bloc": {
+        "type": "formule",
+        "forme": "courte",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.2"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          }
+        ]
+      }
+    }
+  ],
+  "questionsIntertitre": "Que demandent souvent les membres d'un réseau ?",
+  "questions": [
+    {
+      "question": "Peut-on présenter La Journée IA devant tout le groupe ?",
+      "reponse": "L'apporteur ne présente aucune condition de l'offre. Devant le groupe, il peut dire à qui s'adresser et renvoyer vers la page officielle.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "L'Apporteur ne discute, ne présente, ne chiffre et ne commente aucune condition de l'offre"
+        }
+      ]
+    },
+    {
+      "question": "Le membre présenté paie-t-il quelque chose à celui qui l'a recommandé ?",
+      "reponse": "Non. L'apporteur ne reçoit rien de l'entreprise déclarée pour cette introduction.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "L'Apporteur ne perçoit de l'entreprise qu'il déclare aucune rémunération, commission ni avantage"
+        }
+      ]
+    }
+  ],
+  "liens": [
+    {
+      "type": "page",
+      "slug": "club-d-affaires-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "situations-types-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "comment-fonctionne-l-apport-d-affaires"
+    },
+    {
+      "type": "site",
+      "href": "/fr/journee-ia",
+      "libelle": "La page de La Journée IA"
+    }
+  ],
+  "appel": {
+    "intertitre": "Un membre cherche par où commencer ?",
+    "accent": "commencer",
+    "texte": "Prenez d'abord rendez-vous : le contrat se lit avant la moindre recommandation."
+  },
+  "avantages": []
+}
