@@ -197,6 +197,7 @@ vi.mock("@/lib/prisma", () => ({
 
 import {
   ecarterProposition,
+  lireRendezVousADecider,
   MESSAGE_AUTRE_APPORTEUR,
   messageMotifRefuse,
   termeSansLigne,
@@ -1628,5 +1629,80 @@ describe("présentation sans ligne : rendez-vous réservé après la prise d'eff
     entreprise("p2", A2, { recueAt: new Date("2027-01-05T10:00:00Z") });
     expect(await valider()).toEqual({ ok: false, message: MESSAGE_AUTRE_APPORTEUR });
     expect(bd.reservations.map((r) => r["presentationId"])).toEqual(["p2"]);
+  });
+
+  // Deux refus d'unicité, deux messages : un double clic se réessaie, un rendez-vous déjà utilisé s'écarte.
+  it.each<[string, unknown, RegExp]>([
+    ["ligne née entre-temps", ["presentation_id"], /réessayez/],
+    ["cause inconnue", undefined, /réessayez/],
+    ["rendez-vous déjà utilisé (colonnes)", ["rendez_vous_cle"], /déjà validé une autre/],
+    [
+      "rendez-vous déjà utilisé (nom de l'index)",
+      "presentation_reservation_rendez_vous_cle_key",
+      /déjà validé une autre/,
+    ],
+  ])("refus d'unicité, %s", async (_nom, target, message) => {
+    semer();
+    avenant();
+    const creer = vi
+      .spyOn(tx.presentationReservation, "create")
+      .mockRejectedValueOnce(
+        Object.assign(new Error("unique"), { code: "P2002", meta: { target } }),
+      );
+    expect(await valider()).toMatchObject({ ok: false, message: expect.stringMatching(message) });
+    expect(bd.presentations[0]!["statut"]).toBe("reservee");
+    creer.mockRestore();
+  });
+
+  describe("lireRendezVousADecider", () => {
+    const proposer = (o: Ligne = {}) =>
+      bd.propositions.push({
+        id: "x1",
+        presentationId: "p1",
+        rendezVousCle: "calendly:x1",
+        prisAt: RESERVEE,
+        rendezVousAt: null,
+        ecarteeAt: null,
+        retenueAt: null,
+        ...o,
+      });
+    const aDecider = async () => [...(await lireRendezVousADecider(["p1"]))];
+    beforeEach(() => {
+      semer();
+      bd.propositions.length = 0;
+      avenant();
+    });
+
+    it("réservé avant la date du silence : à décider ; écarté : non", async () => {
+      proposer();
+      expect(await aDecider()).toEqual(["p1"]);
+      bd.propositions[0]!["ecarteeAt"] = JOUR_J;
+      expect(await aDecider()).toEqual([]);
+    });
+
+    it.each<[string, () => void]>([
+      ["réservé avant l'effet", () => proposer({ prisAt: new Date("2027-01-31T10:00:00Z") })],
+      ["réservé après le silence", () => proposer({ prisAt: new Date("2027-02-20T10:00:00Z") })],
+      ["sans avenant", () => (proposer(), (bd.avenants.length = 0))],
+      ["réglage éteint", () => (proposer(), vi.stubEnv("APPORTEURS_RESERVATION_SUFFIT", ""))],
+    ])("%s : la confirmation habituelle continue", async (_nom, preparer) => {
+      preparer();
+      expect(await aDecider()).toEqual([]);
+    });
+
+    it("contact revenu en erreur : la date du silence ne compte plus", async () => {
+      proposer({ prisAt: new Date("2027-02-20T10:00:00Z") });
+      bd.rebonds.push("p1");
+      expect(await aDecider()).toEqual(["p1"]);
+    });
+
+    it("rencontre saisie après le silence mais tenue avant : à décider", async () => {
+      proposer({
+        rendezVousCle: "rencontre:x1",
+        prisAt: new Date("2027-02-20T10:00:00Z"),
+        rendezVousAt: RESERVEE,
+      });
+      expect(await aDecider()).toEqual(["p1"]);
+    });
   });
 });

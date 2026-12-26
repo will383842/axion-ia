@@ -40,7 +40,7 @@ import {
 } from "./conflit-rattrapage";
 import { annoncerAttribution } from "./attribution-annonce";
 import { annoncerPropositionEcarte } from "./ecart-annonce";
-import { lireAvenantEnregistre } from "./avenant/depot";
+import { lireAvenantEnregistre, lireAvenantsEnregistres } from "./avenant/depot";
 import { idsPriseDeContactRebondie } from "./rebonds";
 import {
   dateConfirmationTaciteAvecContact,
@@ -89,6 +89,87 @@ export function termeSansLigne(e: {
   if (versionContratSignee(e.signature) === null || versionAuMoins(e.signature, "2.8")) return null;
   const mode = modeDeValidation({ ...e, regleLigne: "" });
   return mode === "reservation" ? finReservation(e.recueAt) : null;
+}
+
+/** Date à laquelle le silence confirme une présentation sans ligne (art. 3.2 des contrats d'avant la 2.8). */
+function dateDuSilence(p: { contactEnvoyeAt: Date | null; recueAt: Date }): Date {
+  return p.contactEnvoyeAt
+    ? dateConfirmationTaciteAvecContact(p.contactEnvoyeAt, p.recueAt)
+    : dateConfirmationTaciteSansContact(p.recueAt);
+}
+
+/**
+ * La date de prise connue d'un rendez-vous. Rencontre saisie à la main : la seule date connue est celle de la SAISIE,
+ * mais un rendez-vous déjà passé a forcément été pris avant de se tenir.
+ */
+export function prisAuPlusTard(r: {
+  rendezVousCle: string;
+  prisAt: Date;
+  rendezVousAt: Date | null;
+}): Date {
+  return r.rendezVousCle.startsWith("rencontre:") &&
+    r.rendezVousAt &&
+    r.rendezVousAt.getTime() < r.prisAt.getTime()
+    ? r.rendezVousAt
+    : r.prisAt;
+}
+
+/**
+ * Parmi ces présentations SANS ligne, celles dont un rendez-vous réservé à temps (avant la date du silence) attend
+ * encore une décision. La confirmation habituelle attend cette décision : écarté, elle reprend, dates comprises.
+ */
+export async function lireRendezVousADecider(ids: readonly string[]): Promise<Set<string>> {
+  const sortie = new Set<string>();
+  if (ids.length === 0 || !validationParRendezVousActive() || !reservationSuffitActive())
+    return sortie;
+  let propositions: Array<{
+    presentationId: string;
+    rendezVousCle: string;
+    prisAt: Date;
+    rendezVousAt: Date | null;
+  }>;
+  try {
+    propositions = await prisma.propositionRendezVousPresentation.findMany({
+      where: { presentationId: { in: [...ids] }, ecarteeAt: null, retenueAt: null },
+      select: { presentationId: true, rendezVousCle: true, prisAt: true, rendezVousAt: true },
+    });
+  } catch (err) {
+    if (tableAbsente(err)) return sortie;
+    throw err;
+  }
+  if (propositions.length === 0) return sortie;
+  const presentations = await prisma.presentationEntreprise.findMany({
+    where: { id: { in: [...new Set(propositions.map((x) => x.presentationId))] } },
+    select: {
+      id: true,
+      apporteurId: true,
+      recueAt: true,
+      contactEnvoyeAt: true,
+      apporteur: { select: { signatureApporteur: true } },
+    },
+  });
+  const avenants = await lireAvenantsEnregistres([
+    ...new Set(presentations.map((p) => p.apporteurId)),
+  ]);
+  // Un contact revenu en erreur suspend le silence (art. 3.2) : sa date ne départage plus rien.
+  const rebonds = await idsPriseDeContactRebondie(presentations.map((p) => p.id));
+  for (const p of presentations) {
+    const silence = dateDuSilence(p).getTime();
+    for (const proposition of propositions) {
+      if (proposition.presentationId !== p.id) continue;
+      const prisAt = prisAuPlusTard(proposition);
+      if (!rebonds.has(p.id) && prisAt.getTime() >= silence) continue;
+      const terme = termeSansLigne({
+        signature: p.apporteur?.signatureApporteur,
+        avenant: avenants.get(p.apporteurId) ?? null,
+        recueAt: p.recueAt,
+        prisAt,
+        reservationSuffit: true,
+      });
+      if (terme && prisAt.getTime() <= terme.getTime()) sortie.add(p.id);
+    }
+  }
+  return sortie;
 }
 
 const UUID_ADMIN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -207,6 +288,17 @@ const MESSAGE_AVANT_LA_REGLE =
 
 const MESSAGE_CONCURRENCE =
   "Une autre validation est en cours sur cette entreprise : réessayez dans un instant.";
+
+export const MESSAGE_RDV_DEJA_UTILISE =
+  "Ce rendez-vous a déjà validé une autre entreprise : écartez cette proposition.";
+
+/** Refus de l'index unique « un rendez-vous ne valide qu'une entreprise » (et non d'un double clic). */
+function rendezVousDejaUtilise(err: unknown): boolean {
+  const cible = (err as { meta?: { target?: unknown } } | null)?.meta?.target;
+  return (Array.isArray(cible) ? cible : [cible]).some(
+    (c) => typeof c === "string" && c.includes("rendez_vous_cle"),
+  );
+}
 
 export const MESSAGE_DEJA_VALIDEE = "Cette entreprise est déjà validée : rien de plus à faire.";
 
@@ -421,9 +513,7 @@ export async function validerParRendezVous(
           mode = jugerMode(prisAt);
         }
         if (!ligne) {
-          const silenceAt = p.contactEnvoyeAt
-            ? dateConfirmationTaciteAvecContact(p.contactEnvoyeAt, p.recueAt)
-            : dateConfirmationTaciteSansContact(p.recueAt);
+          const silenceAt = dateDuSilence(p);
           if (
             !termeSansLigne({
               signature: p.apporteur.signatureApporteur,
@@ -722,6 +812,8 @@ export async function validerParRendezVous(
       return { ok: false, message: err.refus };
     }
     const code = (err as { code?: unknown } | null)?.code;
+    if (code === "P2002" && rendezVousDejaUtilise(err))
+      return { ok: false, message: MESSAGE_RDV_DEJA_UTILISE };
     if (code === "P2034" || (code === "P2002" && exceptionPossible))
       return { ok: false, message: MESSAGE_CONCURRENCE };
     throw err;

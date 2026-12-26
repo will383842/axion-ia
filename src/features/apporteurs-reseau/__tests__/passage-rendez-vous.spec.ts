@@ -31,6 +31,8 @@ const db = vi.hoisted(() => ({
   prises: [] as Array<Record<string, any>>, // eslint-disable-line @typescript-eslint/no-explicit-any
   /** Appelé juste APRÈS une lecture des présentations : simule un autre processus qui écrit entre lecture et écriture. */
   apresLecture: null as null | ((where: Record<string, unknown>) => void),
+  /** Réexamen des rendez-vous du jour d'effet (étape qui précède la confirmation par le silence). */
+  reprise: null as null | ((maintenant: Date) => number),
   apresLectureRes: null as null | ((where: Record<string, unknown>) => void),
 }));
 
@@ -60,6 +62,9 @@ vi.mock("../hors-grille", () => ({ alerterHorsGrille: vi.fn(async () => 0) }));
 vi.mock("../controle-registre", () => ({ controlerRegistreApporteurs: vi.fn(async () => 0) }));
 vi.mock("../manquement", () => ({ regenererAvoirsSansPiece: vi.fn(async () => 0) }));
 vi.mock("../pieces-chiffrement", () => ({ chiffrerPiecesEnClair: vi.fn(async () => 0) }));
+vi.mock("../rapprochement-rendez-vous", () => ({
+  reprendreRendezVousDuJourDEffet: vi.fn(async (m: Date) => db.reprise?.(m) ?? 0),
+}));
 vi.mock("../rebonds", () => ({ idsPriseDeContactRebondie: vi.fn(async () => new Set<string>()) }));
 vi.mock("@sentry/nextjs", () => ({ captureException: vi.fn() }));
 vi.mock("@/lib/pii-crypto", () => ({ decryptPii: (v: unknown) => v }));
@@ -362,6 +367,8 @@ const unPaiement = (acceptedAt: Date, siren = "123456782") => {
 
 beforeEach(() => {
   delete process.env.APPORTEURS_VALIDATION_RDV;
+  db.reprise = null;
+  delete process.env.APPORTEURS_RESERVATION_SUFFIT;
   for (const k of [
     "pres",
     "res",
@@ -396,15 +403,24 @@ describe("confirmation par le silence : intacte pour 2.6, jamais pour une réser
   });
 
   // Contrat 2.6 passé en 2.13 : sans rendez-vous, l'ancienne façon de confirmer continue, date et durée comprises.
-  // Une proposition de rendez-vous encore ouverte ne l'arrête pas (aucune ligne n'est créée avant la validation).
-  it.each([false, true])(
-    "présentation 2.6 déclarée avant un avenant 2.13 : le silence confirme toujours (proposition ouverte : %s)",
-    async (avecProposition) => {
+  // Un rendez-vous réservé à temps et pas encore tranché la fait attendre ; écarté, elle reprend, dates comprises.
+  it.each([
+    ["aucune", false],
+    ["ouverte", false],
+    ["ecartee", false],
+    ["aucune", true],
+    ["ouverte", true],
+    ["ecartee", true],
+  ])(
+    "présentation 2.6 déclarée avant un avenant 2.13 : confirmation par le silence (proposition %s, contact envoyé : %s)",
+    async (proposition, contact) => {
       process.env.APPORTEURS_VALIDATION_RDV = "true";
+      process.env.APPORTEURS_RESERVATION_SUFFIT = "true";
       const recue = j(MAINT, -61);
       db.pres.push(
         pres({
           recueAt: recue,
+          contactEnvoyeAt: contact ? j(recue, 30) : null,
           apporteur: apporteur({ statut: "signe", signatureApporteur: { version: "2.6" } }),
         }),
       );
@@ -414,14 +430,32 @@ describe("confirmation par le silence : intacte pour 2.6, jamais pour une réser
         versionCible: "2.13",
         enregistreAt: j(MAINT, -30),
       });
-      if (avecProposition)
+      if (proposition !== "aucune")
         db.props.push({
+          ecarteeAt: proposition === "ecartee" ? j(MAINT, -1) : null,
+          retenueAt: null,
           id: "PR",
           presentationId: "P1",
+          rendezVousCle: "calendly:e1",
+          rendezVousAt: null,
           prisAt: j(MAINT, -2),
           creeAt: j(MAINT, -2),
         });
       const b = await passerReseauApporteurs(MAINT);
+      if (proposition === "ouverte") {
+        expect(b).toMatchObject({ confirmeesTacites: 0 });
+        expect(db.pres[0]!.statut).toBe("reservee");
+        // L'équipe est prévenue, une fois par semaine : rejouer le lendemain n'ajoute rien, huit jours après, si.
+        const alertes = () =>
+          db.alertes.filter((a) => a.payload["code"] === "apporteur_rdv_a_decider").length;
+        expect(alertes()).toBe(1);
+        await passerReseauApporteurs(MAINT);
+        expect(alertes()).toBe(1);
+        await passerReseauApporteurs(j(MAINT, 8));
+        expect(alertes()).toBe(2);
+        expect(db.pres[0]!.statut).toBe("reservee");
+        return;
+      }
       expect(b).toMatchObject({ confirmeesTacites: 1, basculees: 0 });
       expect(db.res).toHaveLength(0);
       expect(db.pres[0]).toMatchObject({
@@ -431,6 +465,35 @@ describe("confirmation par le silence : intacte pour 2.6, jamais pour une réser
       });
     },
   );
+
+  it("les rendez-vous du jour d'effet sont réexaminés AVANT la confirmation par le silence", async () => {
+    process.env.APPORTEURS_VALIDATION_RDV = "true";
+    process.env.APPORTEURS_RESERVATION_SUFFIT = "true";
+    db.pres.push(
+      pres({
+        recueAt: j(MAINT, -61),
+        apporteur: apporteur({ statut: "signe", signatureApporteur: { version: "2.6" } }),
+      }),
+    );
+    db.avenants.push({
+      apporteurId: "APP1",
+      statut: "enregistre",
+      versionCible: "2.13",
+      enregistreAt: j(MAINT, -2),
+    });
+    db.reprise = () =>
+      db.props.push({
+        id: "PR",
+        presentationId: "P1",
+        rendezVousCle: "calendly:e1",
+        rendezVousAt: null,
+        prisAt: j(MAINT, -2),
+        ecarteeAt: null,
+        retenueAt: null,
+      });
+    expect(await passerReseauApporteurs(MAINT)).toMatchObject({ confirmeesTacites: 0, erreurs: 0 });
+    expect(db.pres[0]!.statut).toBe("reservee");
+  });
 
   it.each([undefined, "true", "false"])(
     "présentation avec ligne de réservation : jamais confirmée par silence (interrupteur %s)",

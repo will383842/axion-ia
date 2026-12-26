@@ -93,6 +93,8 @@ import {
   reservationOccupe,
 } from "./regle-attribution";
 import { validationParRendezVousActive } from "./interrupteur-rendez-vous";
+import { reprendreRendezVousDuJourDEffet } from "./rapprochement-rendez-vous";
+import { lireRendezVousADecider } from "./validation-rendez-vous";
 import { facturerCommissionsDues } from "./facturation";
 import { basculerRegimesDuJour } from "./regime-tva";
 import { figerPiecesManquantes } from "./tva-pieces";
@@ -468,6 +470,7 @@ export function dateDeCommande(f: {
 /** Étapes du passage, dans l'ordre. `facturation` = celles du job HORAIRE. */
 type NomEtape =
   | "bascule-regle-rendez-vous"
+  | "reprise-rendez-vous-avenant"
   | "confirmation-tacite"
   | "terme"
   | "commissions"
@@ -649,6 +652,11 @@ async function passer(
     // AVANT la confirmation par le silence : une présentation qui bascule aujourd'hui ne doit pas
     // être confirmée par le silence dans le même passage.
     ["bascule-regle-rendez-vous", () => etapeBasculeRegleRendezVous(maintenant, bilan)],
+    // AVANT la confirmation par le silence : un rendez-vous réservé le jour de l'effet d'un avenant la fait attendre.
+    [
+      "reprise-rendez-vous-avenant",
+      async () => void (await reprendreRendezVousDuJourDEffet(maintenant)),
+    ],
     ["confirmation-tacite", () => etapeConfirmationTacite(maintenant, bilan)],
     ["terme", () => etapeTerme(maintenant, bilan)],
     ["commissions", () => etapeCommissions(maintenant, bilan)],
@@ -826,6 +834,22 @@ async function etapeAutofacturation(maintenant: Date, bilan: BilanPassageReseau)
 
 // (a) ─────────────────────────────────────────────────────────────────────
 
+/** Un rendez-vous réservé attend une décision : le silence ne confirme pas, et l'équipe est prévenue chaque semaine. */
+async function rendezVousADecider(id: string, maintenant: Date): Promise<boolean> {
+  if (!(await lireRendezVousADecider([id])).has(id)) return false;
+  await alerteInterne({
+    jobId: `apporteur-rdv-a-decider-${id}-${Math.floor(maintenant.getTime() / (7 * 86_400_000))}`,
+    code: "apporteur_rdv_a_decider",
+    titre: "Rendez-vous réservé à valider ou à écarter",
+    message:
+      "Une entreprise en attente a réservé un rendez-vous. Validez-le ou écartez-le dans la console (Apporteurs › Entreprises présentées) : la confirmation habituelle attend votre décision.",
+    cibleType: "PresentationEntreprise",
+    cibleId: id,
+    maintenant,
+  });
+  return true;
+}
+
 async function etapeConfirmationTacite(maintenant: Date, bilan: BilanPassageReseau): Promise<void> {
   const seuil = ajouterJours(maintenant, -CONFIRMATION_TACITE_JOURS);
   const seuilDeclaration = ajouterJours(
@@ -859,6 +883,7 @@ async function etapeConfirmationTacite(maintenant: Date, bilan: BilanPassageRese
     if (confirmeeAt.getTime() > maintenant.getTime()) continue;
     // Garde RELUE juste avant l'écriture : une réservation née depuis la lecture l'emporte.
     if ((await lireReservations([p.id])).has(p.id)) continue;
+    if (await rendezVousADecider(p.id, maintenant)) continue;
     const r = await prisma.presentationEntreprise.updateMany({
       where: { id: p.id, statut: "reservee" },
       data: {
@@ -891,6 +916,7 @@ async function etapeConfirmationTacite(maintenant: Date, bilan: BilanPassageRese
   for (const p of sansContact) {
     if (reservees2.has(p.id)) continue;
     if ((await lireReservations([p.id])).has(p.id)) continue;
+    if (await rendezVousADecider(p.id, maintenant)) continue;
     const r = await prisma.presentationEntreprise.updateMany({
       where: { id: p.id, statut: "reservee", contactEnvoyeAt: null },
       data: {
