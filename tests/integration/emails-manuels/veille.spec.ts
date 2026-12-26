@@ -88,6 +88,7 @@ import { PrismaClient } from "../../../prisma/generated/client";
 import { normaliserCibleId } from "../../../src/lib/alertes/cible-id";
 import {
   MOTIF_ISSUE_INCONNUE,
+  MOTIF_MANUEL_TROP_ANCIEN,
   TTL_MARQUEUR_ENVOYE_SEC,
   cleMarqueurEnvoiReponse,
   cleVerrouEnvoiReponse,
@@ -385,6 +386,71 @@ describe("lot 6 — veille des e-mails manuels en file", () => {
     await veillerEmailsManuels(new Date());
     expect(await ligne(e.id)).toMatchObject({ statut: "echec", motif: MOTIF_ISSUE_INCONNUE });
   }, 30_000);
+
+  /** Ligne close en issue inconnue par le worker : aucune alerte n'a été écrite. */
+  async function closeParLeWorker() {
+    const e = await enFile();
+    await db.emailManuel.update({
+      where: { id: e.id },
+      data: {
+        statut: "echec",
+        echecLe: new Date(),
+        motif: MOTIF_MANUEL_TROP_ANCIEN,
+        modifieLe: new Date(),
+      },
+    });
+    return e;
+  }
+
+  it("echec en issue inconnue sans alerte : une alerte, une seule après deux passages", async () => {
+    const e = await closeParLeWorker();
+    const avant = await ligne(e.id);
+    await verifierSanteEmails();
+    const [premiere] = await alertesDe(e.id);
+    expect(premiere!.titre).toContain("à vérifier dans ZeptoMail");
+    expect(JSON.stringify(h.notify.mock.calls)).toContain(e.id);
+    h.notify.mockClear();
+    await verifierSanteEmails();
+    expect(await alertesDe(e.id)).toHaveLength(1);
+    expect(JSON.stringify(h.notify.mock.calls)).not.toContain(e.id);
+    expect(await ligne(e.id)).toEqual(avant);
+    expect(h.ajouts).not.toHaveBeenCalled();
+  });
+
+  it("alerte fermée à la main : pas de seconde alerte pour la même mise en file", async () => {
+    const e = await closeParLeWorker();
+    await verifierSanteEmails();
+    const [a] = await alertesDe(e.id);
+    await db.alerteSysteme.update({
+      where: { id: a!.id },
+      data: { resolue: true, resolueAt: new Date() },
+    });
+    await verifierSanteEmails();
+    expect(await alertesDe(e.id)).toHaveLength(1);
+  });
+
+  it("remis en file depuis la trace : l'alerte précédente se ferme, la nouvelle a la sienne", async () => {
+    const e = await enFile();
+    h.apresAlerte = () =>
+      db.emailManuel.update({
+        where: { id: e.id },
+        data: {
+          statut: "echec",
+          echecLe: new Date(),
+          tentatives: 2,
+          motif: MOTIF_ISSUE_INCONNUE,
+          modifieLe: new Date(),
+        },
+      });
+    await verifierSanteEmails();
+    const [ancienne] = await alertesDe(e.id);
+    expect(ancienne).toMatchObject({ resolue: true });
+    const nouvelles = await db.alerteSysteme.findMany({
+      where: { code: "emails_manuels_interrompus", cibleId: normaliserCibleId(`${e.id}:2`) },
+    });
+    expect(nouvelles).toHaveLength(1);
+    expect(nouvelles[0]).toMatchObject({ resolue: false });
+  });
 
   it("moins de 30 min : ni lue ni touchée", async () => {
     const e = await enFile(29);

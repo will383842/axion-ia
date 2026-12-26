@@ -92,6 +92,7 @@ import {
 import {
   MOTIF_ECHEC_SANS_ENVOI,
   MOTIF_ISSUE_INCONNUE,
+  MOTIF_MANUEL_TROP_ANCIEN,
   MOTIF_REDIS_INDISPONIBLE,
   PREFIXE_ISSUE_INCONNUE,
   TTL_MARQUEUR_ENVOYE_SEC,
@@ -1108,7 +1109,7 @@ interface AdaptateurReponse<L extends LigneReponse> {
    * Facultatif : trace une issue inconnue quel que soit l'état lu (ligne close ou remise en file
    * entre-temps). Absent : seule une ligne `pending`/`failed` est écrite.
    */
-  noterIssueInconnue?(id: string): Promise<void>;
+  noterIssueInconnue?(id: string, motif?: string): Promise<void>;
   /** Facultatif : états, hors `pending`/`failed`, où le marqueur « parti » est quand même lu. */
   marqueurAussiSur?: readonly string[];
   /** Facultatif : vrai si la mise en file est trop ancienne pour prouver quoi que ce soit. */
@@ -1470,7 +1471,7 @@ async function envoyerReponseUnSeulEnvoi<L extends LigneReponse>(
     // E-mail manuel resté trop longtemps en file : avant tout contrôle, car chacun d'eux écrit
     // « rien n'est parti ».
     if (a.horsDelai?.(ligne)) {
-      await a.noterIssueInconnue?.(ligne.id);
+      await a.noterIssueInconnue?.(ligne.id, MOTIF_MANUEL_TROP_ANCIEN);
       jobsIssueInconnue.add(ctx.job as object);
       captureWorkerError(
         "email",

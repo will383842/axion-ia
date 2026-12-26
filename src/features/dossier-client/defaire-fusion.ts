@@ -141,6 +141,7 @@ async function defaireDansUneTransaction(
 
     // ── Ce qui a servi depuis, sur la fiche restée ──
     const liens: string[] = [];
+    const brouillonsADetacher: string[] = [];
     if (contacts.length > 0) {
       const participations = await tx.rencontreParticipant.findMany({
         where: { contactId: { in: contacts } },
@@ -182,12 +183,17 @@ async function defaireDansUneTransaction(
         liens.push("une personne de la fiche restée a un rôle dans une prestation à rendre");
       }
       // (g) un e-mail écrit à la main d'un projet rendu vise une personne de la fiche restée :
-      // sinon la clé (projet, client) l'emmènerait dans l'autre fiche.
+      // sinon la clé (projet, client) l'emmènerait dans l'autre fiche. Un brouillon jamais mis
+      // en file est détaché de la prestation (plus bas) ; tout autre e-mail refuse.
       const emailsDuProjet = await tx.emailManuel.findMany({
         where: { projetId: { in: projets }, contactId: { not: null } },
-        select: { contactId: true },
+        select: { id: true, contactId: true, statut: true, tentatives: true },
       });
-      if (emailsDuProjet.some((m) => resteeSiPresente(m.contactId))) {
+      const viseUneRestee = emailsDuProjet.filter((m) => resteeSiPresente(m.contactId));
+      const jamaisEnFile = (m: { statut: string; tentatives: number }): boolean =>
+        m.statut === "brouillon" && m.tentatives === 0;
+      brouillonsADetacher.push(...viseUneRestee.filter(jamaisEnFile).map((m) => m.id));
+      if (!viseUneRestee.every(jamaisEnFile)) {
         liens.push(
           "un e-mail d'une prestation à rendre est adressé à une personne de la fiche restée",
         );
@@ -284,6 +290,20 @@ async function defaireDansUneTransaction(
     await tx.$executeRawUnsafe("SET CONSTRAINTS ALL DEFERRED");
 
     const vers = { clientId: f.absorbeId };
+    // AVANT de déplacer les prestations : la clé (projet, client) emmènerait le brouillon.
+    if (brouillonsADetacher.length > 0) {
+      const detaches = await tx.emailManuel.updateMany({
+        where: { id: { in: brouillonsADetacher }, statut: "brouillon", tentatives: 0 },
+        data: { projetId: null },
+      });
+      // Mis en file entre la lecture et l'écriture : tout est annulé.
+      if (detaches.count !== brouillonsADetacher.length) {
+        throw new ErreurDefaireFusion(
+          "Un e-mail d'une prestation à rendre vient de changer : réessayez.",
+          ["un e-mail a changé pendant l'opération"],
+        );
+      }
+    }
     if (contacts.length > 0) {
       await tx.clientContact.updateMany({ where: { id: { in: contacts } }, data: vers });
     }

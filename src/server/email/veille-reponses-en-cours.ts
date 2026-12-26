@@ -33,6 +33,7 @@ import {
   MOTIF_MANUEL_JAMAIS_PARTI,
   PREUVE_ABSENCE_VERROU_MS,
   PREFIXE_ISSUE_INCONNUE,
+  MENTION_ALERTE_ECARTEE,
   TTL_MARQUEUR_ENVOYE_SEC,
   type GabaritReponse,
 } from "@/lib/email/reponse-manuelle-etat";
@@ -456,6 +457,8 @@ export interface VeilleManuels {
   tracesSansCloture: EmailManuelSignale[];
   /** File ou Redis illisible : aucune écriture n'a été faite. */
   mesureImpossible: boolean;
+  /** `echec` en issue inconnue écrits ailleurs (worker) et restés sans alerte : tracés ici. */
+  signalees: EmailManuelSignale[];
 }
 
 export interface OptionsVeilleManuels {
@@ -544,9 +547,94 @@ async function ecrireManuel(
   }
 }
 
+/** Un `echec` plus ancien n'est plus relu pour son alerte. */
+const FENETRE_ECHECS_A_SIGNALER_MS = 7 * 24 * 3600_000;
+
+/**
+ * Le worker clôt aussi en « issue inconnue » (règle des 23 h, verrou orphelin) sans lever
+ * d'alerte. Lecture de la base seule : aucun envoi, aucune écriture sur la ligne. Une alerte « à
+ * vérifier » déjà écrite pour ce numéro de mise en file, même fermée à la main, suffit ; une
+ * alerte écartée parce que la ligne avait changé ne compte pas.
+ */
+async function signalerIssuesInconnues(
+  maintenant: Date,
+  tracer: NonNullable<OptionsVeilleManuels["tracer"]>,
+  dejaCloses: readonly EmailManuelSignale[],
+): Promise<EmailManuelSignale[]> {
+  try {
+    const lignes = await prisma.emailManuel.findMany({
+      where: {
+        statut: "echec",
+        motif: { startsWith: PREFIXE_ISSUE_INCONNUE },
+        echecLe: { gte: new Date(maintenant.getTime() - FENETRE_ECHECS_A_SIGNALER_MS) },
+      },
+      select: {
+        id: true,
+        entiteType: true,
+        entiteId: true,
+        tentatives: true,
+        misEnFileLe: true,
+        modifieLe: true,
+      },
+      orderBy: { echecLe: "desc" },
+      take: BORNE_LECTURE,
+    });
+    const closes = new Set(dejaCloses.map((r) => r.emailManuelId));
+    const candidats = lignes
+      .filter((l) => !closes.has(l.id))
+      .map((l) => ({ l, cible: normaliserCibleId(`${l.id}:${l.tentatives}`) }));
+    if (candidats.length === 0) return [];
+    const alertes = await prisma.alerteSysteme.findMany({
+      where: {
+        code: "emails_manuels_interrompus",
+        cibleId: { in: candidats.map((c) => c.cible) },
+      },
+      select: { cibleId: true, message: true, metadata: true },
+    });
+    const couvertes = new Set(
+      alertes
+        .filter(
+          (a) =>
+            (a.metadata as { issue?: unknown } | null)?.issue === "issue_inconnue" &&
+            !a.message.endsWith(MENTION_ALERTE_ECARTEE),
+        )
+        .map((a) => a.cibleId),
+    );
+    const aSignaler = candidats
+      .filter((c) => !couvertes.has(c.cible))
+      .slice(0, LOT_PAR_PASSAGE)
+      .map(({ l }) => ({
+        emailManuelId: l.id,
+        n: l.tentatives,
+        entiteType: l.entiteType,
+        entiteId: l.entiteId,
+        misEnFileLe: l.misEnFileLe ?? l.modifieLe,
+        issue: "issue_inconnue" as const,
+      }));
+    return aSignaler.length > 0 ? await tracer(aSignaler) : [];
+  } catch (e) {
+    console.error(
+      "[veille-emails-manuels] issues inconnues illisibles :",
+      e instanceof Error ? e.name : "inconnue",
+    );
+    return [];
+  }
+}
+
 export async function veillerEmailsManuels(
   maintenant: Date,
   options: OptionsVeilleManuels = {},
+): Promise<VeilleManuels> {
+  const resultat = await veillerLignesEnFile(maintenant, options);
+  if (options.tracer) {
+    resultat.signalees = await signalerIssuesInconnues(maintenant, options.tracer, resultat.closes);
+  }
+  return resultat;
+}
+
+async function veillerLignesEnFile(
+  maintenant: Date,
+  options: OptionsVeilleManuels,
 ): Promise<VeilleManuels> {
   const debutPassage = Date.now();
   const resultat: VeilleManuels = {
@@ -554,6 +642,7 @@ export async function veillerEmailsManuels(
     reparees: 0,
     tracesSansCloture: [],
     mesureImpossible: false,
+    signalees: [],
   };
   const lignes = await lireManuelsEnFile(
     new Date(maintenant.getTime() - SEUIL_MANUEL_EN_FILE_MIN * 60_000),

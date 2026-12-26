@@ -203,20 +203,20 @@ export function adaptateurEmailManuel(payload: Record<string, unknown>) {
 
     // Issue inconnue : SANS condition sur `tentatives` (un rejeu déjà posé ne doit pas partir).
     // Une ligne retenue le reste, mais sa trace ne doit pas laisser croire que rien n'est parti.
-    async noterIssueInconnue(id: string): Promise<void> {
+    async noterIssueInconnue(id: string, motif: string = MOTIF_ISSUE_INCONNUE): Promise<void> {
       const maintenant = new Date();
       await prisma.emailManuel.updateMany({
         where: { id, envoyeLe: null, statut: { in: ["en_file", "echec"] } },
         data: {
           statut: "echec",
           echecLe: maintenant,
-          motif: MOTIF_ISSUE_INCONNUE,
+          motif,
           modifieLe: maintenant,
         },
       });
       await prisma.emailManuel.updateMany({
         where: { id, envoyeLe: null, statut: "retenu" },
-        data: { motif: MOTIF_ISSUE_INCONNUE, modifieLe: maintenant },
+        data: { motif, modifieLe: maintenant },
       });
     },
 
