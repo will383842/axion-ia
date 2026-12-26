@@ -23,7 +23,7 @@ vi.mock("../alerte-interne", () => ({
 }));
 vi.mock("../signaler", () => ({ signalerErreurReseau: vi.fn() }));
 
-import { constaterChallenges } from "../challenge-constat";
+import { constaterChallenges, constaterChallengesAvecEtat } from "../challenge-constat";
 import { PREFIXE_MOTIF_PRIME_A_REPRENDRE } from "../challenge-regles";
 
 const APRES = new Date("2027-01-01T08:00:00Z");
@@ -118,5 +118,69 @@ describe("mineurs du lot E", () => {
     faux.findMany = lire;
     expect(h.e.primes[0]!["statut"]).toBe("validee");
     expect(commission()["litigeDepuis"]).toBeNull();
+  });
+});
+
+describe("gestes croisés", () => {
+  it("virement confirmé entre la lecture et le gel : la prime acquise ne change pas", async () => {
+    await primeValidee("due");
+    const { prisma } = await import("@/lib/prisma");
+    const faux = prisma.commissionApporteur as unknown as {
+      findUnique: (a: { where: { id: string } }) => Promise<Record<string, unknown> | null>;
+    };
+    const lire = faux.findUnique;
+    let premiere = true;
+    faux.findUnique = async (a) => {
+      const lue = await lire(a);
+      if (premiere) commission()["statut"] = "versee";
+      premiere = false;
+      return lue;
+    };
+    await constaterChallenges(APRES);
+    faux.findUnique = lire;
+    expect(h.e.primes[0]!["statut"]).toBe("validee");
+    expect(h.e.alertes).toEqual([]);
+  });
+
+  it("compte remonté : le gel est levé et le statut écrit SOUS le verrou", async () => {
+    await primeValidee("due", false);
+    h.e.primes[0]!["statut"] = "a_reprendre";
+    Object.assign(commission(), {
+      litigeDepuis: APRES,
+      litigeMotif: `${PREFIXE_MOTIF_PRIME_A_REPRENDRE} attente`,
+    });
+    const { prisma } = await import("@/lib/prisma");
+    const faux = prisma as unknown as {
+      $transaction: (cb: (tx: unknown) => Promise<unknown>) => Promise<unknown>;
+    };
+    const vraie = faux.$transaction;
+    const aLaSortie: unknown[] = [];
+    faux.$transaction = (cb) =>
+      vraie(async (tx) => {
+        const r = await cb(tx);
+        aLaSortie.push(h.e.primes[0]!["statut"], commission()["litigeDepuis"]);
+        return r;
+      });
+    await constaterChallenges(APRES);
+    faux.$transaction = vraie;
+    expect(aLaSortie).toEqual(["validee", null]);
+  });
+
+  it("la prime vient d'être créée par un autre passage : ni alerte, ni constat interrompu", async () => {
+    commande(h.e, { apporteurId: A1, journees: 10 });
+    const { prisma } = await import("@/lib/prisma");
+    const faux = prisma.challengePrime as unknown as {
+      create: (a: { data: Record<string, unknown> }) => Promise<unknown>;
+    };
+    const creer = faux.create;
+    faux.create = async (a) => {
+      await creer(a);
+      throw Object.assign(new Error("une prime par période"), { code: "P2010" });
+    };
+    const r = await constaterChallengesAvecEtat(APRES);
+    faux.create = creer;
+    expect(r).toEqual({ creees: 0, interrompu: null });
+    expect(h.e.primes).toHaveLength(1);
+    expect(h.e.alertes).toEqual([]);
   });
 });

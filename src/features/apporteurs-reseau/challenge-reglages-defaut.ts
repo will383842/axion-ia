@@ -41,7 +41,7 @@ export interface DefinitionReglage {
 export const DEFINITIONS_REGLAGES = {
   prix_net_minimum_cents: {
     libelle: "Prix net minimum d'une Journée qui compte (€ HT)",
-    aide: "Tant qu'il n'est pas posé ici, le réglage du serveur s'applique.",
+    aide: "Doit être égal au réglage du serveur, que le calcul des primes lit. Tant qu'il n'est pas posé ici, celui du serveur sert.",
     type: "euros",
     min: 1,
     max: 100_000_000,
@@ -49,7 +49,7 @@ export const DEFINITIONS_REGLAGES = {
   },
   plafond_annuel_cents: {
     libelle: "Plafond annuel de primes par apporteur (€ HT)",
-    aide: "Au-delà, la validation avertit. Aucune prime gagnée n'est coupée.",
+    aide: "Seuil d'alerte : aucune prime gagnée n'est coupée. Pas encore utilisé.",
     type: "euros",
     min: 1,
     max: 1_000_000_000,
@@ -105,7 +105,7 @@ export const DEFINITIONS_REGLAGES = {
   },
   delai_rattrapage_jours: {
     libelle: "Jours de rattrapage du constat après la date limite",
-    aide: "Après ce délai, le constat ne crée plus de prime.",
+    aide: "Délai après lequel le constat ne créerait plus de prime. Pas encore utilisé.",
     type: "entier",
     min: 1,
     max: 365,

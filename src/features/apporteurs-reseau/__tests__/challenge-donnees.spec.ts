@@ -1,10 +1,12 @@
 // Challenges d'apporteurs : la couche données est le SEUL endroit où la règle est figée (pas de
 // déclencheur SQL). Prisma est bouchonné et enregistre les arguments. Données FICTIVES.
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const h = vi.hoisted(() => ({
   ligne: null as Record<string, unknown> | null,
+  paliers: [] as Array<Record<string, unknown>>,
   publies: [] as Array<{
+    niveau?: string | null;
     statut?: string;
     publieAt?: Date | null;
     archiveAt?: Date | null;
@@ -56,6 +58,8 @@ const brouillon = () => ({
   critere: "facturees_dans_la_periode",
   seuil: 10,
   primeHtCents: 200_000,
+  version: null as number | null,
+  niveau: null as string | null,
   reglement: "Rien n'est attendu de vous.",
   statut: "brouillon",
   majAt: MAJ,
@@ -66,6 +70,7 @@ beforeEach(() => {
   process.env.APPORTEUR_CHALLENGES_ESPACE_ENABLED = "true";
   h.ligne = brouillon();
   h.publies = [];
+  h.paliers = [];
   h.count = 1;
   h.findUnique.mockImplementation(async () => h.ligne);
   h.findMany.mockImplementation(async () => h.publies);
@@ -77,6 +82,7 @@ beforeEach(() => {
         findMany: h.findMany,
         updateMany: h.updateMany,
       },
+      challengePalier: { count: async () => h.paliers.length, findMany: async () => h.paliers },
     }),
   );
 });
@@ -136,6 +142,22 @@ describe("publication", () => {
     h.ligne = { ...brouillon(), reglement: AVEC };
     expect(await publier()).toEqual({ ok: true });
     vi.unstubAllEnvs();
+  });
+  it.each([
+    ["La prime est versée 30 jours après la remise de son rapport.", "rapport_non_lu"],
+    ["Une Journée commandée par vous-même ne compte pas.", "auto_achat_non_lu"],
+  ])("une clause que le contrôle ne sait pas lire : refus, rien n'est écrit", async (t, code) => {
+    h.ligne = { ...brouillon(), reglement: t };
+    expect(await publier()).toMatchObject({ ok: false, code });
+    expect(h.updateMany).not.toHaveBeenCalled();
+  });
+  it("les deux clauses écrites comme attendu : publié", async () => {
+    h.ligne = {
+      ...brouillon(),
+      reglement:
+        "Une Journée commandée par vous ou par votre propre entreprise ne compte pas. La vérification attend 30 jours après la remise du rapport.",
+    };
+    expect(await publier()).toEqual({ ok: true });
   });
   it("un brouillon sans date limite s'enregistre toujours", async () => {
     const r = await modifierBrouillon(ID, { paiementJusquAu: null } as never);
@@ -292,6 +314,82 @@ describe("publication", () => {
         confirmeDejaCommence: false,
       }),
     ).toEqual({ ok: true });
+  });
+});
+
+// Montants INVENTÉS.
+describe("publication d'un challenge à plusieurs niveaux", () => {
+  const REGLEMENT =
+    "Le montant dépend du nombre de Journées : 111 € HT en tout, 333 € HT en tout, 777 € HT en tout.";
+  const publier = () => publierChallenge(ID, "a", MAJ.toISOString(), OPTS);
+  const marche = (rang: number, seuilJournees: number, montantHtCents: number) => ({
+    challengeId: ID,
+    versionReglement: 1,
+    rang,
+    seuilJournees,
+    montantHtCents,
+  });
+  const publie = (niveau: string | null) => ({
+    statut: "publie",
+    publieAt: MAJ,
+    debutLe: j("2026-12-10"),
+    finLe: j("2026-12-20"),
+    niveau,
+  });
+  beforeEach(() => {
+    vi.stubEnv("APPORTEUR_CHALLENGES_PALIERS_ENABLED", "true");
+    h.ligne = {
+      ...brouillon(),
+      seuil: 2,
+      primeHtCents: 11_100,
+      niveau: "mensuel",
+      version: 1,
+      reglement: REGLEMENT,
+    };
+    h.paliers = [marche(1, 2, 11_100), marche(2, 4, 33_300), marche(3, 7, 77_700)];
+  });
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("les trois montants sont donnés au contrôle du prix : publié", async () => {
+    expect(await publier()).toEqual({ ok: true });
+  });
+  it("un montant du règlement qui n'est celui d'aucun niveau : refus", async () => {
+    h.ligne = { ...h.ligne, reglement: `${REGLEMENT} Puis 222 € HT.` };
+    expect(await publier()).toMatchObject({ ok: false, code: "prix_non_lu" });
+  });
+  it("niveaux éteints : refus, il ne paierait que le premier", async () => {
+    vi.stubEnv("APPORTEUR_CHALLENGES_PALIERS_ENABLED", "");
+    expect(await publier()).toMatchObject({ ok: false, code: "paliers_eteints" });
+    expect(h.updateMany).not.toHaveBeenCalled();
+  });
+  it.each([
+    ["aucun", []],
+    ["le premier manque", [marche(2, 4, 33_300), marche(3, 7, 77_700)]],
+    ["le premier diffère du challenge", [marche(1, 3, 11_100), marche(2, 4, 33_300)]],
+  ])("niveaux illisibles (%s) : refus, rien n'est écrit", async (_n, paliers) => {
+    h.paliers = paliers;
+    expect(await publier()).toMatchObject({ ok: false, code: "paliers_non_lus" });
+    expect(h.updateMany).not.toHaveBeenCalled();
+  });
+  it("challenge à un seuil, d'avant les niveaux : publié comme avant", async () => {
+    h.ligne = brouillon();
+    h.paliers = [];
+    expect(await publier()).toEqual({ ok: true });
+  });
+  it.each([
+    ["temps_fort", { ok: true }],
+    ["mensuel", { ok: false, code: "chevauche" }],
+    [null, { ok: false, code: "chevauche" }],
+  ])("chevauche un publié de niveau %s", async (niveau, attendu) => {
+    h.publies = [publie(niveau)];
+    expect(await publier()).toMatchObject(attendu);
+  });
+  it("niveaux éteints : tout chevauchement est refusé, comme avant", async () => {
+    vi.stubEnv("APPORTEUR_CHALLENGES_PALIERS_ENABLED", "");
+    h.ligne = brouillon();
+    h.paliers = [];
+    h.publies = [publie("temps_fort")];
+    expect(await publier()).toMatchObject({ ok: false, code: "chevauche" });
   });
 });
 

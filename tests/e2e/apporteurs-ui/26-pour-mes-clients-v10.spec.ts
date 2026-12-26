@@ -7,11 +7,13 @@
 import { expect, test } from "@playwright/test";
 import { sauterSansBacASable } from "./outillage/bac-a-sable";
 import { refuserCookies } from "./outillage/aides";
+import { allumerInterrupteurs } from "./outillage/aides-demandes";
 import { apporteurMonde, monde, type ApporteurMonde } from "./outillage/campagne";
 import { capturerEcran } from "./outillage/captures-v10";
 
 const PREFIXE_E2E = "[e2e-26-pour-mes-clients-v10]";
-test.describe.configure({ timeout: 300_000 });
+// `default` : les essais du fichier se suivent sur un seul worker, l'interrupteur posé reste donc le temps de tous.
+test.describe.configure({ mode: "default", timeout: 300_000 });
 sauterSansBacASable();
 test.skip(
   process.env["E2E_POUR_MES_CLIENTS_V10"] !== "1",
@@ -19,9 +21,16 @@ test.skip(
 );
 
 let ap: ApporteurMonde;
-test.beforeAll(() => {
+let remettre: (() => Promise<void>) | undefined;
+test.beforeAll(async () => {
+  test.setTimeout(1_740_000); // attente du verrou des interrupteurs comprise
   monde("purger-challenges", { prefixe: PREFIXE_E2E });
   ap = apporteurMonde("pour-mes-clients-v10");
+  // La fiche en vedette (affiche Journée IA) a son propre interrupteur, éteint par défaut.
+  remettre = await allumerInterrupteurs({ apporteur_affiche_journee_ia: true });
+});
+test.afterAll(async () => {
+  await remettre?.();
 });
 
 const adresse = (suite = "") => `${ap.lien.replace(/\/$/, "")}/supports${suite}`;
@@ -71,16 +80,22 @@ for (const largeur of [390, 1280] as const) {
       await page.goto(adresse("#ma-carte"), { waitUntil: "domcontentloaded" });
       const zone = page.locator("[data-apercu-carte]");
       await expect(zone).toBeVisible({ timeout: 120_000 });
-      const [recto, verso] = await Promise.all([
-        page.locator('[data-carte="recto"]').boundingBox(),
-        page.locator('[data-carte="verso"]').boundingBox(),
-      ]);
+      // Les deux cartes sont lues AU MÊME INSTANT : l'ancre `#ma-carte` fait défiler la page en douceur, et deux
+      // lectures séparées pendant ce défilement donnaient un faux écart de quelques pixels.
+      const [recto, verso] = await zone.evaluate(() =>
+        ["recto", "verso"].map((cote) => {
+          const r = document.querySelector(`[data-carte="${cote}"]`)!.getBoundingClientRect();
+          return { y: r.y, height: r.height };
+        }),
+      );
       if (largeur >= 768) expect(Math.abs(recto!.y - verso!.y)).toBeLessThan(2);
       else expect(verso!.y).toBeGreaterThan(recto!.y + recto!.height - 1);
       const images = await page
         .locator("#ma-carte img")
         .evaluateAll((l) => l.map((i) => i.getAttribute("src") ?? ""));
-      for (const src of images) expect(src).toMatch(/^data:image\/svg\+xml/);
+      // Sans photo : seulement des images vectorielles (QR en ligne, logo officiel du site).
+      for (const src of images)
+        expect(src).toMatch(/^(data:image\/svg\+xml|\/images\/axion-ia-logo-[a-z-]+\.svg$)/);
       const href = await page.locator('[data-telechargement="complet"]').getAttribute("href");
       const reponse = await request.get(new URL(href!, page.url()).toString());
       expect(reponse.status()).toBe(200);

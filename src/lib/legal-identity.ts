@@ -221,10 +221,15 @@ export async function resolveRibFacture(): Promise<RibIdentite | null> {
 
 /**
  * Complément de domiciliation (« ELITE BUREAUX - boîte 53 »), avec le séparateur qui le précède.
- * Tolère les graphies saisies en console : tiret ou virgule, « boite » sans accent, une moitié seule.
+ * Tolère les graphies saisies en console : tiret ou virgule, « boite » sans accent, « boîte postale »,
+ * « Bte », « BP », une moitié seule.
  */
-const COMPLEMENT_DOMICILIATION =
-  /[\s,;·–—-]*(?:ELITE\s+BUREAUX(?:[\s,;·–—-]*bo(?:î|i\u0302?)te\s*(?:n°\s*)?53)?|bo(?:î|i\u0302?)te\s*(?:n°\s*)?53)(?!\d)/giu;
+const BOITE_53 =
+  "(?:bo(?:î|i\\u0302?)te(?:\\s+postale)?|bte\\.?|b\\.?\\s?p\\.?)\\s*(?:n°\\s*)?53(?!\\d)";
+const COMPLEMENT_DOMICILIATION = new RegExp(
+  `[\\s,;·–—-]*(?<![\\p{L}\\p{N}])(?:ELITE\\s+BUREAUX(?![\\p{L}\\p{N}])(?:[\\s,;·–—-]*${BOITE_53})?|${BOITE_53})`,
+  "giu",
+);
 
 /**
  * Adresse du siège telle qu'AFFICHÉE sur `/mentions-legales` : sans le complément de domiciliation
@@ -232,7 +237,10 @@ const COMPLEMENT_DOMICILIATION =
  * toujours l'adresse complète, dont dépendent les factures et les autres documents.
  */
 export function adresseSiegeAffichee(adresse: string): string {
-  return adresse.replace(COMPLEMENT_DOMICILIATION, "").replace(/^[\s,;·–—-]+/, "");
+  return adresse
+    .replace(COMPLEMENT_DOMICILIATION, "")
+    .replace(/^[\s,;·–—-]+/, "")
+    .replace(/\s+,/g, ","); // « Verlaine ELITE BUREAUX , 38100 » laisserait « Verlaine , 38100 »
 }
 
 /** Assemble une phrase à partir de fragments, en ignorant les fragments vides. */
