@@ -29,6 +29,11 @@ vi.mock("@/lib/prisma", () => ({
     },
   },
 }));
+/* Le fichier réel ouvre toutes les vagues : on en referme pour garder ces scénarios éprouvés. */
+vi.mock("@/lib/cas-concrets/vagues-config", async (original) => {
+  const reel = await original<typeof import("@/lib/cas-concrets/vagues-config")>();
+  return { ...reel, VAGUES: reel.VAGUES.map((v, i) => ({ ...v, publiee: i < 3 })) };
+});
 vi.mock("next/cache", () => ({ revalidatePath: (p: string) => h.revalidations.push(p) }));
 vi.mock("@/server/cache/revalidate-and-purge", () => ({
   purgerToutEdge: async () => {

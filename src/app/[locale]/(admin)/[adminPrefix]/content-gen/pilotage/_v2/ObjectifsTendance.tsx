@@ -12,6 +12,18 @@ import { formaterValeur, MOT_FEU } from "@/server/seo-pilotage/objectifs/evaluat
 const LIEN =
   "inline-block min-h-[44px] py-2 font-semibold underline text-[color:var(--color-admin-accent-strong)]";
 
+/** Section qui explique l'objectif (attribut `id`), présente même sans relevé. */
+const ANCRES: Readonly<Record<LigneObjectif["cle"], string>> = {
+  indexation: "sec-trouvees",
+  clics: "sec-resultats",
+  position: "sec-resultats",
+  affichages: "sec-resultats",
+  "resultats-enrichis": "bloc-enrichis",
+  "citations-ia": "bloc-citations-ia",
+  "bing-clics": "sec-bing",
+  prospects: "bloc-prospects",
+};
+
 const jourCourt = (j: string): string => `${j.slice(8, 10)}/${j.slice(5, 7)}`;
 const jourLong = (j: string): string => `${j.slice(8, 10)}/${j.slice(5, 7)}/${j.slice(0, 4)}`;
 
@@ -54,12 +66,15 @@ function Objectif({ l, base }: { readonly l: LigneObjectif; readonly base: strin
         {l.cause ? (
           <p className="text-sm">
             {l.cause.texte}{" "}
-            <Link href={`${base}?onglet=${l.cause.onglet}`} className={LIEN}>
+            <Link
+              href={`${base}?onglet=${l.cause.onglet}#${l.cause.ancre ?? ANCRES[l.cle]}`}
+              className={LIEN}
+            >
               Voir la cause
             </Link>
           </p>
         ) : (
-          <Link href={`${base}?onglet=${l.onglet}`} className={LIEN}>
+          <Link href={`${base}?onglet=${l.onglet}#${ANCRES[l.cle]}`} className={LIEN}>
             Voir le détail
           </Link>
         )}

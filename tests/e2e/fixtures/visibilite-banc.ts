@@ -245,6 +245,92 @@ export async function poserCorrection(
   return l.id;
 }
 
+/** Une piste « Jamais affichée » en base, avec sa route et son état attendu dans l'inventaire. */
+export async function poserJamaisAffichee(
+  prisma: PrismaClient,
+  chemin: string,
+  voulue: boolean,
+): Promise<void> {
+  await prisma.siteRoute.deleteMany({ where: { pathRendered: chemin } });
+  await prisma.siteRoute.create({
+    data: {
+      pathPattern: chemin,
+      pathRendered: chemin,
+      type: "static",
+      status: "live",
+      source: "e2e",
+      isIndexable: voulue,
+    },
+  });
+  const etatAttendu = voulue ? "indexable" : "noindex_voulu";
+  await prisma.seoUrlConnue.upsert({
+    where: { adresse: `https://axion-ia.com${chemin}` },
+    create: { adresse: `https://axion-ia.com${chemin}`, chemin, etatAttendu },
+    update: { etatAttendu },
+  });
+  await prisma.seoOpportunite.create({
+    data: {
+      semaine: new Date("2026-12-21T00:00:00Z"),
+      detecteur: "f",
+      cible: chemin,
+      priorite: 0.5,
+      details: { action: "inspection", motif: "Aucune impression en 90 j" },
+    },
+  });
+}
+
+const LUNDI = new Date("2026-12-21T00:00:00Z");
+const LUNDI_PASSE = new Date("2026-12-14T00:00:00Z");
+export const SIGNALEMENT = "/fr/blog/e2e-a-fusionner";
+/** Page relevée deux lundis de suite, sous deux types différents. */
+export const PAGE_REPRISE = "/fr/blog/e2e-reprise";
+
+/** Plus de pistes que la limite de l'écran, un signalement, et des lignes d'une semaine passée. */
+export async function poserPistes(prisma: PrismaClient): Promise<void> {
+  const piste = (semaine: Date, detecteur: string, cible: string, priorite: number) => ({
+    semaine,
+    detecteur,
+    cible,
+    priorite,
+    details: detecteur.includes("-") ? { kind: "fusion", motif: "essai" } : { motif: "essai" },
+  });
+  await prisma.seoOpportunite.createMany({
+    data: [
+      ...Array.from({ length: 120 }, (_, i) => piste(LUNDI, "a", `/fr/blog/e2e-piste-${i}`, 3)),
+      piste(LUNDI, "d-fusion", SIGNALEMENT, 0),
+      piste(LUNDI, "a", PAGE_REPRISE, 9),
+      piste(LUNDI_PASSE, "e", PAGE_REPRISE, 8),
+      piste(LUNDI_PASSE, "d-fusion", "/fr/blog/e2e-vieux-signalement", 0),
+    ],
+  });
+}
+
+/** Deux textes d'article publiés : un article en ligne, un autre supprimé depuis. Aucune adresse gardée. */
+export async function poserTextesPublies(
+  prisma: PrismaClient,
+): Promise<{ articleId: string; disparu: string; titre: string; page: string }> {
+  const titre = "Un article relu par une personne";
+  const articleId = await poserArticle(prisma, 70, "e2e-texte-publie", titre, corps("texte"));
+  const disparu = id(71);
+  for (const cibleId of [articleId, disparu]) {
+    await prisma.seoModification.create({
+      data: {
+        cibleType: "article",
+        cibleId,
+        champ: "body",
+        origine: "e2e",
+        etat: "appliquee",
+        appliqueeLe: new Date(),
+      },
+    });
+  }
+  return { articleId, disparu, titre, page: "/fr/blog/e2e-texte-publie" };
+}
+
+export async function poserArticleVille(prisma: PrismaClient): Promise<void> {
+  await poserArticle(prisma, 72, "e2e-ia-versailles", "L'IA à Versailles", corps("versailles"));
+}
+
 /** Panne franche de la base : toute écriture dans `table` échoue, comme un disque plein. */
 export async function panneEcriture(
   prisma: PrismaClient,

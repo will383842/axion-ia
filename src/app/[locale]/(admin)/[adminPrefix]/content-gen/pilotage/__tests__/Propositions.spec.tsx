@@ -109,6 +109,7 @@ describe("onglets Propositions et En mesure", () => {
         lignes={[
           {
             id: "m1",
+            titre: null,
             page: "/fr/blog/x",
             champ: "metaDescription",
             etat: "appliquee",
@@ -130,6 +131,7 @@ describe("onglets Propositions et En mesure", () => {
         lignes={[
           {
             id: "m2",
+            titre: null,
             page: "/fr/blog/y",
             champ: "metaDescription",
             etat: "mesuree",

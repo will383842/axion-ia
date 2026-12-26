@@ -162,7 +162,7 @@ export function SanteFeux({
                         ? "Relevé du mois en cours lu."
                         : "Pas encore de relevé réussi"}
                 </p>
-                <Link href={href(f.onglet)} className={LIEN}>
+                <Link href={`${href(f.onglet)}#${f.ancre}`} className={LIEN}>
                   Voir le détail
                 </Link>
               </div>

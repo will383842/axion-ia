@@ -108,3 +108,15 @@ describe("chargerArticlesVille", () => {
     ).toBeNull();
   });
 });
+
+describe("régions du relevé", () => {
+  it("le vrai nom de la région, pour toutes les communes du site", async () => {
+    const { communesDuSite } = await import("../../explorees/communes");
+    const communes = await communesDuSite();
+    expect(communes.get("lyon")?.region).toBe("Auvergne-Rhône-Alpes");
+    const regions = [...new Set([...communes.values()].map((c) => c.region))];
+    expect(regions).toContain("Île-de-France");
+    // Un nom brut est en minuscules et sans espace : aucun ne doit passer.
+    expect(regions.filter((r) => /^[a-z-]+$/.test(r))).toEqual([]);
+  });
+});

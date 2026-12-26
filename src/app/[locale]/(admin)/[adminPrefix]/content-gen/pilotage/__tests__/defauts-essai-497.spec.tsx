@@ -15,6 +15,7 @@ import { EnMesure } from "../_v2/EnMesure";
 
 const ligne = (champ: string) => ({
   id: champ,
+  titre: null,
   page: "/fr/x",
   champ,
   etat: "appliquee",

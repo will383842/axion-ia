@@ -29,6 +29,7 @@ const CLES = [
   "seo:pages-temoins",
   "seo:pages-temoins-verif",
   "exploration_maison",
+  "robots_ia_404",
 ];
 const LISTE = CLES.map((c) => `'${c}'`).join(",");
 
@@ -71,6 +72,21 @@ function poser(): void {
         code,
         nombre: 1234,
       })),
+    },
+    robots_ia_404: {
+      mesureLe: maintenant,
+      jours: [jour],
+      joursIncomplets: 1,
+      robots: [
+        {
+          robot: "meta-externalagent",
+          total: 45,
+          gabarits: [
+            { gabarit: "/api/markdown/faq/*", nombre: 40 },
+            { gabarit: "/_next/*/*/*", nombre: 5 },
+          ],
+        },
+      ],
     },
     "seo:pages-temoins-verif": { verifieLe: maintenant, sha: "e2e", motif: "releve_fait" },
     "seo:pages-temoins": {
@@ -203,7 +219,57 @@ test.describe.serial("Visibilité, essai 1 : Santé et Exploration @visibilite",
       );
       const r = await page.request.get(href);
       expect(r.status(), href).toBe(200);
+      const ancre = href.split("#")[1] ?? "";
+      expect(ancre, `${href} : pas de section`).not.toBe("");
+      expect((await r.text()).split(` id="${ancre}"`).length - 1, href).toBe(1);
     }
+  });
+
+  test("« Voir le détail » : un clic amène la bonne section sous les yeux", async () => {
+    await ouvrir(page, "sante");
+    await expect(principal(page).locator("[data-domaine='equipe']")).toBeVisible();
+    const cartes = await principal(page)
+      .locator("[data-domaine]")
+      .evaluateAll((l) => l.map((c) => c.getAttribute("data-domaine") ?? ""));
+    expect(cartes.length).toBeGreaterThanOrEqual(10);
+    for (const cle of cartes) {
+      await ouvrir(page, "sante");
+      const lien = principal(page)
+        .locator(`[data-domaine='${cle}']`)
+        .getByRole("link", { name: "Voir le détail" });
+      const ancre = ((await lien.getAttribute("href")) ?? "").split("#")[1] ?? "";
+      await lien.click();
+      await expect(page).toHaveURL(new RegExp(`#${ancre}$`));
+      // Le défilement est animé : la mesure attend que la section ne bouge plus.
+      const [haut, barre] = await page.evaluate(async (id) => {
+        const haut = () => document.getElementById(id)?.getBoundingClientRect().top ?? NaN;
+        for (let avant = NaN, stable = 0; stable < 5;) {
+          await new Promise((ok) => setTimeout(ok, 100));
+          stable = haut() === avant ? stable + 1 : 0;
+          avant = haut();
+        }
+        const barre = document.querySelector(".admin-topbar")?.getBoundingClientRect().bottom;
+        return [haut(), barre ?? 0];
+      }, ancre);
+      await expect(page.locator(`#${ancre}`), cle).toBeInViewport();
+      // Pas glissée sous la barre du haut, qui reste collée.
+      expect(haut, `${cle} : sous la barre du haut`).toBeGreaterThanOrEqual((barre ?? 0) - 1);
+    }
+  });
+
+  test("passage inconnu mais données du jour : la carte donne leur date, sans passer au vert", async () => {
+    await ouvrir(page, "sante");
+    const jour = new Intl.DateTimeFormat("fr-FR", {
+      timeZone: "Europe/Paris",
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric",
+    }).format(new Date());
+    // Aucun worker ne tourne pendant l'essai : l'issue du passage est inconnue.
+    const carte = principal(page).locator("[data-domaine='exploration']");
+    await expect(carte).toContainText(`Dernières données : ${jour}`);
+    await expect(carte).toContainText(/indisponible/i);
+    await expect(carte).not.toContainText("Pas encore de relevé réussi");
   });
 
   test("interrupteurs : carte repliée, ouverte au clavier, sans bouton, « inconnu » sans relevé", async () => {
@@ -237,6 +303,12 @@ test.describe.serial("Visibilité, essai 1 : Santé et Exploration @visibilite",
       await expect(robots.getByRole("row", { name: /Googlebot/ })).toBeVisible();
       await expect(robots).toContainText("1 jour incomplet, non compté");
       await expect(robots).toContainText("non vérifié");
+      // 404 par robot : les formes d'adresses les plus demandées, et leur nombre.
+      const introuvables = principal(page).locator("section[aria-labelledby='expl-robots-404']");
+      const meta = introuvables.getByRole("row", { name: /meta-externalagent/ });
+      await expect(meta).toContainText("/api/markdown/faq/* : 40");
+      await expect(meta).toContainText("/_next/*/*/* : 5");
+      await expect(introuvables).toContainText("Jours incomplets, non comptés : 1");
     } finally {
       await page.setViewportSize({ width: 1280, height: 720 });
     }

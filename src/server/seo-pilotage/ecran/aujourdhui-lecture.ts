@@ -4,6 +4,7 @@
  */
 import { JOURS_FAITS, type ChangementLu, type DepenseLue, type TacheLue } from "./aujourdhui";
 import type { PassageLu } from "./aujourdhui";
+import { lirePagesModifiees, type LecteurArticles } from "./articles-modifies";
 import { codeCauseEchec } from "./cause-echec";
 
 const MS_JOUR = 86_400_000;
@@ -14,7 +15,7 @@ export interface LecteursAujourdhui {
 }
 
 export async function lireChangementsRecents(
-  prisma: Pick<LecteursAujourdhui, "seoModification">,
+  prisma: Pick<LecteursAujourdhui, "seoModification"> & LecteurArticles,
   maintenant: Date,
 ): Promise<ChangementLu[] | null> {
   try {
@@ -43,11 +44,12 @@ export async function lireChangementsRecents(
       etat: string;
       appliqueeLe: Date | null;
     }>;
+    const pageDe = await lirePagesModifiees(prisma, lignes);
     return lignes
       .filter((l) => l.appliqueeLe)
       .map((l) => ({
         id: l.id,
-        page: l.url ?? (l.cibleType === "pr" ? `PR #${l.cibleId.split(":")[0]}` : l.cibleId),
+        ...pageDe(l),
         champ: l.champ,
         etat: l.etat,
         appliqueeLe: l.appliqueeLe!.toISOString(),

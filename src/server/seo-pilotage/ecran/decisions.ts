@@ -4,6 +4,7 @@
  */
 import { MS_JOUR } from "../actions/journal";
 import { estAnnulable } from "../actions/types-mesures";
+import { lirePagesModifiees, type LecteurArticles } from "./articles-modifies";
 
 /** Dernier relevé de la mesure d'effet (P15 : J+21 puis J+28). */
 export const JOURS_MESURE = 28;
@@ -22,6 +23,8 @@ export interface PropositionEcran {
 
 export interface EnMesureEcran {
   readonly id: string;
+  /** Titre de l'article, ou pourquoi il manque ; `null` pour ce qui n'est pas un article. */
+  readonly titre: string | null;
   readonly page: string;
   readonly champ: string;
   readonly etat: string;
@@ -56,7 +59,7 @@ interface LigneBrute {
   mesureApres?: unknown;
 }
 
-export interface LecteurDecisions {
+export interface LecteurDecisions extends LecteurArticles {
   seoModification: { findMany(a: unknown): Promise<unknown[]> };
 }
 
@@ -132,6 +135,7 @@ export async function lireDecisions(prisma: LecteurDecisions): Promise<Decisions
       select: COLONNES,
     })) as LigneBrute[];
     const appliquees = await lireEnMesure(prisma);
+    const pageDe = await lirePagesModifiees(prisma, appliquees);
     return {
       propositions: proposees.map((m) => ({
         id: m.id,
@@ -146,7 +150,7 @@ export async function lireDecisions(prisma: LecteurDecisions): Promise<Decisions
         .filter((m) => m.appliqueeLe)
         .map((m) => ({
           id: m.id,
-          page: m.url ?? (m.cibleType === "pr" ? `PR #${m.cibleId.split(":")[0]}` : m.cibleId),
+          ...pageDe(m),
           champ: m.champ,
           etat: m.etat ?? "appliquee",
           appliqueeLe: jour(m.appliqueeLe!),

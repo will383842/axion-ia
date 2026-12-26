@@ -29,6 +29,16 @@ const LIBELLES: Readonly<Record<string, string>> = {
 };
 const libelleCode = (c: string | null): string => (c ? (LIBELLES[c] ?? c) : "Inconnu");
 
+function Page({ l }: { readonly l: EnMesureEcran }) {
+  if (l.titre === null) return <>{l.page}</>;
+  return (
+    <>
+      <span className="block font-semibold">{l.titre}</span>
+      <span className="block break-all">{l.page}</span>
+    </>
+  );
+}
+
 function Annuler({ l }: { readonly l: EnMesureEcran }) {
   if (!l.annulable) return <span>—</span>;
   return (
@@ -60,7 +70,7 @@ export function EnMesure({ lignes }: { readonly lignes: EnMesureEcran[] | null }
     );
   }
   const colonnes: AdminTableColumn<EnMesureEcran>[] = [
-    { key: "page", header: "Page", cell: (l) => l.page },
+    { key: "page", header: "Page", cell: (l) => <Page l={l} /> },
     { key: "champ", header: "Champ", cell: (l) => libelleChamp(l.champ) },
     { key: "date", header: "Publiée le", cell: (l) => jourFr(l.appliqueeLe) },
     { key: "ech", header: "Fin de la mesure", cell: (l) => jourFr(l.echeance) },
@@ -98,7 +108,9 @@ export function EnMesure({ lignes }: { readonly lignes: EnMesureEcran[] | null }
       <ul className="space-y-3 md:hidden" aria-label="Modifications publiées et en cours de mesure">
         {lignes.map((l) => (
           <li key={l.id} className="space-y-1 rounded border p-3 text-sm">
-            <p className="font-semibold break-words">{l.page}</p>
+            <div className={l.titre === null ? "font-semibold break-words" : "break-words"}>
+              <Page l={l} />
+            </div>
             <p>{libelleChamp(l.champ)}</p>
             <p>
               Publiée le {jourFr(l.appliqueeLe)} · fin de la mesure le {jourFr(l.echeance)}
