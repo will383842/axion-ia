@@ -1373,6 +1373,7 @@ afterAll(async () => {
   await nettoyeur.emailManuel.deleteMany({ where: messages });
   await nettoyeur.calendlyEvent.deleteMany({ where: { id } });
   const uuids = { in: fichesLot8.filter((v) => v.includes("-")) };
+  await nettoyeur.apporteurReseauOpposition.deleteMany({ where: { apporteurId: uuids } });
   await nettoyeur.apporteurReseau.deleteMany({ where: { id: uuids } });
   await nettoyeur.trainer.deleteMany({ where: { id: uuids } });
   await nettoyeur.trainee.deleteMany({ where: { id: uuids } });
@@ -1593,7 +1594,10 @@ describe("personne effacée dont la fiche a changé d'adresse", () => {
       }
       await neutraliserEmailsManuelsPour(f.a);
 
-      const refus = { ok: false, message: BLOCAGES.personneEffacee };
+      const refus = {
+        ok: false,
+        message: demande === "avec" ? BLOCAGES.effacement : BLOCAGES.personneEffacee,
+      };
       expect(await ouvrirFiche(f.entiteId)).toMatchObject(refus);
       expect(await geler(figee.id)).toMatchObject(refus);
       expect(await envoyer(figee)).toMatchObject(refus);
@@ -1646,6 +1650,242 @@ describe("personne effacée dont la fiche a changé d'adresse", () => {
     if (!o.ok) throw new Error(o.message);
     const destinataire = o.destinataires.find((d) => d.adresseId === second.adresses[0]!.id);
     expect(destinataire).toMatchObject({ blocage: null, nom: "Dominique Joignable" });
+  });
+});
+
+describe("ancienne adresse : demande ou opposition, e-mails pas encore vidés", () => {
+  const TYPES = Object.keys(FICHES) as Array<keyof typeof FICHES>;
+  const partie = (id: string) =>
+    db.emailManuel.update({ where: { id }, data: { statut: "envoye", envoyeLe: new Date() } });
+  const marquer = async (a: string, effacement: boolean) => {
+    oppositionsLot8.push(hash(a));
+    await opposer(a, effacement ? { effacementDemandeLe: new Date() } : {});
+  };
+  const refus = (effacement: boolean) => ({
+    ok: false,
+    message: effacement ? BLOCAGES.effacement : BLOCAGES.oppose,
+  });
+  const historique = async (f: Parameters<typeof HistoriqueEmailsManuels>[0]) =>
+    renderToStaticMarkup(await HistoriqueEmailsManuels(f));
+  /** Un e-mail écrit depuis une fiche, posé directement en base. */
+  const ecrit = async (entiteType: string, entiteId: string, a: string) => {
+    if (entiteType !== "Client") fichesLot8.push(entiteId);
+    await db.emailManuel.create({
+      data: {
+        cleIdempotence: randomUUID(),
+        entiteType,
+        entiteId,
+        destinataireChiffre: encryptPii(a),
+        destinataireHash: hash(a),
+        destinataireNom: "Camille Fictive",
+        expediteurNom: "Axion-IA.com",
+        objet: "Ancien",
+        corpsSource: "Bonjour",
+        ecritParNom: "Test",
+      },
+    });
+  };
+  const enEchecPuis = async (p: { id: string; empreinte: string }) => {
+    h.file.ajout = "perdu";
+    await envoyer(p);
+    h.file.ajout = "ok";
+    expect((await ligne(p.id)).statut).toBe("echec");
+  };
+
+  it.each(TYPES.flatMap((t) => [[t, true] as const, [t, false] as const]))(
+    "fiche %s passée de A à B, effacement demandé sur A : %s",
+    async (entiteType, effacement) => {
+      const { creer, ouvrirFiche, pretFiche, departDe } = outils(entiteType);
+      const f = await creer();
+      await partie((await pretFiche(f)).id);
+      const b = await changerAdresse(entiteType, f.entiteId);
+      const fb = { a: b, entiteId: f.entiteId };
+      const figee = await pretFiche(fb);
+      const enEchec = await pretFiche(fb);
+      await enEchecPuis(enEchec);
+      const enFile = await pretFiche(fb);
+      expect(await envoyer(enFile)).toMatchObject({ ok: true });
+      const depart = await departDe({ id: enFile.id, a: b });
+      const temoin = await creer();
+      await partie((await pretFiche(temoin)).id);
+
+      await marquer(f.a, effacement);
+
+      expect(await ouvrirFiche(f.entiteId)).toMatchObject(refus(effacement));
+      expect(await geler(figee.id)).toMatchObject(refus(effacement));
+      expect(await envoyer(figee)).toMatchObject(refus(effacement));
+      expect(await rejouer(enEchec.id)).toMatchObject(refus(effacement));
+      expect(jobsDe(figee.id)).toEqual([]);
+      expect(jobsDe(enEchec.id)).toEqual([]);
+      expect(await depart()).toEqual({ arret: true });
+      expect(await ligne(enFile.id)).toMatchObject({
+        statut: "retenu",
+        motif: "retenu au départ : opposition sur une adresse de la personne",
+      });
+      // Une simple opposition ne masque pas le nom ; une demande d'effacement, si.
+      expect(await brouillonMasque(figee.id)).toBe(effacement);
+      const html = await historique({ acteurId: null, entiteType, entiteId: f.entiteId });
+      expect(html.includes("Camille")).toBe(!effacement);
+
+      expect((await ouvrirFiche(temoin.entiteId)).ok).toBe(true);
+      expect(await brouillonMasque((await pretFiche(temoin)).id)).toBe(false);
+    },
+  );
+
+  it.each([true, false])(
+    "contact client dont A a été retirée, effacement demandé sur A : %s",
+    async (effacement) => {
+      const [a, autre] = [adresseNeuve(), adresseNeuve()];
+      const c = await fiche(a, autre);
+      const contact = c.contacts[0]!;
+      const redige = async (adresseId: string) => {
+        const o = await ouvrir(c.clientId);
+        if (!o.ok) throw new Error(o.message);
+        const m = await modifier({ id: o.brouillon.id, adresseId });
+        if (!m.ok) throw new Error(m.message);
+        const g = await geler(o.brouillon.id);
+        if (!g.ok) throw new Error(g.message);
+        return { id: o.brouillon.id, empreinte: g.empreinte };
+      };
+      await partie((await redige(contact.adresses[0]!.id)).id);
+      const b = adresseNeuve();
+      const adresse = await db.clientContactAdresse.update({
+        where: { id: contact.adresses[0]!.id },
+        data: { email: b, emailHash: hash(b) },
+      });
+      const figee = await redige(adresse.id);
+      const enFile = await redige(adresse.id);
+      expect(await envoyer(enFile)).toMatchObject({ ok: true });
+      const job = h.jobs.get(`email-manuel-${enFile.id}-1`)!.data as {
+        payload: Record<string, unknown>;
+      };
+
+      await marquer(a, effacement);
+
+      expect(await envoyer(figee)).toMatchObject(refus(effacement));
+      const ad = adaptateurEmailManuel(job.payload);
+      expect(await ad.avantEnvoi((await ad.lire(enFile.id))!, b)).toEqual({ arret: true });
+      expect(await brouillonMasque(figee.id)).toBe(effacement);
+      const html = await historique({ acteurId: null, clientId: c.clientId });
+      expect(html.includes("Camille")).toBe(!effacement);
+      // L'autre contact de la même fiche reste joignable.
+      const o = await ouvrir(c.clientId);
+      if (!o.ok) throw new Error(o.message);
+      expect(
+        o.destinataires.find((d) => d.adresseId === c.contacts[1]!.adresses[0]!.id)!.blocage,
+      ).toBeNull();
+      const autreId = await redige(c.contacts[1]!.adresses[0]!.id);
+      expect(await brouillonMasque(autreId.id)).toBe(false);
+    },
+  );
+
+  it.each(TYPES)(
+    "fiche %s passée de A à B, B aussi sur un contact client : refus depuis ce contact",
+    async (entiteType) => {
+      const { creer, pretFiche } = outils(entiteType);
+      const f = await creer();
+      await partie((await pretFiche(f)).id);
+      // Rien n'a encore été écrit à B depuis cette fiche : seule son adresse actuelle relie.
+      const b = await changerAdresse(entiteType, f.entiteId);
+      const p = await pret([b]);
+      await marquer(f.a, true);
+      expect(await envoyer(p)).toMatchObject(refus(true));
+      expect(await ouvrir(p.clientId)).toMatchObject(refus(true));
+      expect(await brouillonMasque(p.id)).toBe(true);
+    },
+  );
+
+  it("fiche passée de A à B puis à C, B sur un contact client : refus depuis ce contact", async () => {
+    const { creer, pretFiche } = outils("Trainer");
+    const f = await creer();
+    await partie((await pretFiche(f)).id);
+    const b = await changerAdresse("Trainer", f.entiteId);
+    await partie((await pretFiche({ a: b, entiteId: f.entiteId })).id);
+    const c = await changerAdresse("Trainer", f.entiteId);
+    const p = await pret([b]);
+    await marquer(f.a, true);
+    expect(await envoyer(p)).toMatchObject(refus(true));
+
+    // Opposition sur l'adresse ACTUELLE d'une fiche connue par l'ancienne.
+    const g = await creer();
+    await partie((await pretFiche(g)).id);
+    const actuelle = await changerAdresse("Trainer", g.entiteId);
+    const q = await pret([g.a]);
+    await marquer(actuelle, false);
+    expect(await envoyer(q)).toMatchObject(refus(false));
+    expect(c).not.toBe(b);
+  });
+
+  it("ancienne adresse d'une fiche, aussi sur un contact client opposé par son autre adresse", async () => {
+    const { creer, ouvrirFiche, pretFiche } = outils("Trainer");
+    const f = await creer();
+    await partie((await pretFiche(f)).id);
+    await changerAdresse("Trainer", f.entiteId);
+    const c = await fiche(f.a);
+    const autre = adresseNeuve();
+    await db.clientContactAdresse.create({
+      data: { contactId: c.contacts[0]!.id, email: autre, emailHash: hash(autre), nature: "pro" },
+    });
+    expect((await ouvrirFiche(f.entiteId)).ok).toBe(true);
+    await marquer(autre, false);
+    expect(await ouvrirFiche(f.entiteId)).toMatchObject(refus(false));
+  });
+
+  it("deux fiches reliées par l'ancienne adresse de l'une et l'actuelle de l'autre", async () => {
+    const rdv = outils("CalendlyEvent");
+    const stagiaire = outils("Trainee");
+    const s = await stagiaire.creer();
+    await partie((await stagiaire.pretFiche(s)).id);
+    const b = await changerAdresse("Trainee", s.entiteId);
+    // Le rendez-vous a porté B, puis C : B n'est plus connue en clair que par son e-mail.
+    const r = { a: b, entiteId: await FICHES.CalendlyEvent(b) };
+    await partie((await rdv.pretFiche(r)).id);
+    await changerAdresse("CalendlyEvent", r.entiteId);
+    expect((await rdv.ouvrirFiche(r.entiteId)).ok).toBe(true);
+    await marquer(s.a, true);
+    expect(await rdv.ouvrirFiche(r.entiteId)).toMatchObject(refus(true));
+  });
+
+  it("ancienne adresse portée par un apporteur opposé au réseau : refus et retenue au départ", async () => {
+    const { creer, ouvrirFiche, pretFiche, departDe } = outils("Trainer");
+    const f = await creer();
+    await partie((await pretFiche(f)).id);
+    const b = await changerAdresse("Trainer", f.entiteId);
+    const enFile = await pretFiche({ a: b, entiteId: f.entiteId });
+    expect(await envoyer(enFile)).toMatchObject({ ok: true });
+    const apporteurId = await FICHES.ApporteurReseau(f.a);
+    await db.apporteurReseauOpposition.create({
+      data: { apporteurId, opposeeLe: new Date(), source: "crm_optout" },
+    });
+    expect(await ouvrirFiche(f.entiteId)).toMatchObject(refus(false));
+    expect(await (await departDe({ id: enFile.id, a: b }))()).toEqual({ arret: true });
+    expect((await ligne(enFile.id)).motif).toBe("retenu au départ : oppose (réseau)");
+  });
+
+  it("liens trop nombreux pour être suivis : refus, rien ne part, tout est masqué", async () => {
+    const { creer, ouvrirFiche, pretFiche, departDe } = outils("Trainee");
+    const f = await creer();
+    const figee = await pretFiche(f);
+    const enFile = await pretFiche(f);
+    expect(await envoyer(enFile)).toMatchObject({ ok: true });
+    let precedente = f.a;
+    for (let i = 0; i < 25; i += 1) {
+      const [id, suivante] = [randomUUID(), adresseNeuve()];
+      await ecrit("Trainee", id, precedente);
+      await ecrit("Trainee", id, suivante);
+      precedente = suivante;
+    }
+    const doute = { ok: false, message: BLOCAGES.verification };
+    expect(await ouvrirFiche(f.entiteId)).toMatchObject(doute);
+    expect(await envoyer(figee)).toMatchObject(doute);
+    expect(await (await departDe({ id: enFile.id, a: f.a }))()).toEqual({ arret: true });
+    expect(await ligne(enFile.id)).toMatchObject({
+      statut: "echec",
+      motif: "impossible de vérifier toutes les adresses de cette personne : rien n'est parti",
+    });
+    expect(await brouillonMasque(figee.id)).toBe(true);
+    const fiche = { acteurId: null, entiteType: "Trainee" as const, entiteId: f.entiteId };
+    expect(await historique(fiche)).not.toContain("Camille");
   });
 });
 

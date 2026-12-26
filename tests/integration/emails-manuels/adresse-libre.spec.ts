@@ -1654,3 +1654,35 @@ describe("23. protections du départ et de la lecture", () => {
     }
   });
 });
+
+describe("24. ancienne adresse d'une fiche, saisie librement", () => {
+  it("formateur passé de A à B puis à C, effacement demandé sur A : B est refusée, un autre non", async () => {
+    const [a, b, c] = [adresse(), adresse(), adresse()];
+    const f = await db.trainer.create({
+      data: { prenom: "Camille", nom: "Fictive", email: a, statut: "sous_traitant" },
+    });
+    autres.trainer.push(f.id);
+    for (const suivante of [b, c]) {
+      const o = await ouvrirBrouillon({
+        acteur,
+        entiteType: "Trainer",
+        entiteId: f.id,
+        cleIdempotence: randomUUID(),
+      });
+      if (!o.ok) throw new Error(o.message);
+      const choisie = o.destinataires[0]!.adresseId;
+      await apercu({ id: o.brouillon.id, adresseId: choisie });
+      await partie(o.brouillon.id);
+      await db.trainer.update({ where: { id: f.id }, data: { email: suivante } });
+    }
+    await db.emailOpposition.create({
+      data: { emailHash: hash(a), effacementDemandeLe: new Date() },
+    });
+    expect(await ecrireAAdresseLibre(entree(b))).toMatchObject({
+      ok: false,
+      message: BLOCAGES.effacement,
+    });
+    expect(await fiches(b)).toEqual([]);
+    await creer(adresse());
+  });
+});

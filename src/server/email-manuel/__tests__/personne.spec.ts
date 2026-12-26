@@ -1,0 +1,133 @@
+// @vitest-environment node
+//
+// Adresses connues d'une personne : bornes, doute et lectures groupées. Les liens eux-mêmes sont
+// joués sur un vrai Postgres (`tests/integration/emails-manuels`).
+import { readFileSync } from "node:fs";
+
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const b = vi.hoisted(() => ({
+  lignes: vi.fn(),
+  adresses: vi.fn(),
+  apporteurs: vi.fn(),
+  formateurs: vi.fn(),
+  stagiaires: vi.fn(),
+  rdvs: vi.fn(),
+  contacts: vi.fn(),
+}));
+vi.mock("@/lib/prisma", () => ({
+  prisma: {
+    emailManuel: { findMany: b.lignes },
+    clientContactAdresse: { findMany: b.adresses },
+    apporteurReseau: { findMany: b.apporteurs },
+    trainer: { findMany: b.formateurs },
+    trainee: { findMany: b.stagiaires },
+    calendlyEvent: { findMany: b.rdvs },
+  },
+}));
+vi.mock("../destinataires", () => ({ elargirAuxContacts: b.contacts }));
+vi.mock("@/lib/pii-crypto", () => ({
+  decryptPii: (v: string) => v,
+  PII_DECRYPT_PLACEHOLDER: "illisible",
+}));
+
+import { empreintesDeLaPersonne, empreintesDesPersonnes } from "../personne";
+
+const ligne = (v: Record<string, unknown> = {}) => ({
+  entiteType: "Client",
+  entiteId: "f1",
+  contactId: null,
+  destinataireHash: "h1",
+  destinataireChiffre: "a@exemple.example",
+  ...v,
+});
+const personne = (v: Record<string, unknown> = {}) => ({
+  empreintes: ["h1"],
+  contactId: null,
+  fiche: { entiteType: "Client", entiteId: "f1" },
+  ...v,
+});
+
+beforeEach(() => {
+  vi.resetAllMocks();
+  for (const l of [b.lignes, b.adresses, b.apporteurs, b.formateurs, b.stagiaires, b.rdvs]) {
+    l.mockResolvedValue([]);
+  }
+  b.contacts.mockImplementation(async (g: string[][]) => g);
+});
+
+describe("adresses connues d'une personne", () => {
+  it("une fiche client ne relie pas ses autres contacts ; le même contact, si", async () => {
+    b.lignes.mockResolvedValue([
+      ligne({ contactId: "c1" }),
+      ligne({ contactId: "c1", destinataireHash: "ancienne" }),
+      ligne({ contactId: "c2", destinataireHash: "autre" }),
+    ]);
+    expect(await empreintesDeLaPersonne(personne({ contactId: "c1" }))).toEqual(["h1", "ancienne"]);
+  });
+
+  it("contacts, e-mails ou fiches trop nombreux : null, jamais une liste tronquée", async () => {
+    b.contacts.mockResolvedValueOnce(null);
+    expect(await empreintesDeLaPersonne(personne())).toBeNull();
+    b.lignes.mockResolvedValueOnce(Array.from({ length: 2000 }, () => ligne()));
+    expect(await empreintesDeLaPersonne(personne())).toBeNull();
+    for (const lecture of [b.apporteurs, b.formateurs, b.stagiaires, b.rdvs]) {
+      lecture.mockResolvedValueOnce(
+        Array.from({ length: 500 }, (_v, i) => ({
+          id: `x${i}`,
+          emailHash: "h1",
+          email: "a@exemple.example",
+          inviteeEmail: "a@exemple.example",
+        })),
+      );
+      expect(await empreintesDeLaPersonne(personne())).toBeNull();
+    }
+    expect(await empreintesDeLaPersonne(personne())).toEqual(["h1"]);
+  });
+
+  it("adresse illisible : lève", async () => {
+    b.lignes.mockResolvedValue([ligne({ destinataireChiffre: "illisible" })]);
+    await expect(empreintesDeLaPersonne(personne())).rejects.toThrow("adresse illisible");
+  });
+
+  it("une adresse déjà effacée ne sert jamais à chercher ni à relier", async () => {
+    b.lignes.mockResolvedValue([ligne({ destinataireChiffre: "erased:h1@erased.local" })]);
+    b.formateurs.mockResolvedValue([{ id: "t1", email: "x@anonymise.invalid" }]);
+    const p = personne({ fiche: { entiteType: "Trainer", entiteId: "t1" } });
+    expect(await empreintesDeLaPersonne(p)).toEqual(["h1"]);
+    expect(b.stagiaires.mock.calls[0]![0].where.OR[1]).toEqual({ email: { in: [] } });
+  });
+
+  it("plusieurs personnes : une lecture groupée, sans mélanger leurs adresses", async () => {
+    b.lignes.mockResolvedValue([
+      ligne({ entiteType: "Trainee", entiteId: "s1" }),
+      ligne({ entiteType: "Trainee", entiteId: "s1", destinataireHash: "h1bis" }),
+      ligne({ entiteType: "Trainee", entiteId: "s2", destinataireHash: "h2" }),
+    ]);
+    const cinquante = Array.from({ length: 50 }, (_v, i) =>
+      personne({ empreintes: [i === 0 ? "h1" : "h2"] }),
+    );
+    const r = (await empreintesDesPersonnes(cinquante))!;
+    expect(r[0]).toEqual(["h1", "h1bis"]);
+    expect(r[1]).toEqual(["h2"]);
+    expect(b.lignes.mock.calls.length).toBeLessThanOrEqual(3);
+  });
+});
+
+it("ni ce module ni `information.ts` n'entraînent les réglages du site dans le worker", () => {
+  const imports = (f: string) =>
+    [...readFileSync(`src/server/email-manuel/${f}.ts`, "utf8").matchAll(/from "([^"]+)"/g)].map(
+      (m) => m[1]!,
+    );
+  const vus = new Set<string>();
+  const suivre = (f: string) => {
+    if (vus.has(f)) return;
+    vus.add(f);
+    for (const i of imports(f)) {
+      expect(i).not.toBe("@/env");
+      if (i.startsWith("./")) suivre(i.slice(2));
+    }
+  };
+  ["personne", "information", "destinataires", "projet"].forEach(suivre);
+  expect(vus).toContain("type-fiche");
+});
