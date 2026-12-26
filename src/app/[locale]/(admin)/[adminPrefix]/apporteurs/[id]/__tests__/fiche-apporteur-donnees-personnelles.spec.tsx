@@ -256,8 +256,9 @@ describe("fiche apporteur : données personnelles selon le rôle", () => {
       "/contrat?",
     ])
       expect(html).not.toContain(interdit);
-    expect(html).toContain("Réservé aux rôles autorisés");
-    expect(html).toContain("Camille Durand");
+    // La rubrique est fermée au lecteur : pas même le nom.
+    expect(html).toContain("Cet écran ne vous est pas ouvert");
+    expect(html).not.toContain("Camille Durand");
   });
 
   it("une pièce purgée affiche « Fichier effacé après vérification », sans lien ni bouton Ouvrir", async () => {

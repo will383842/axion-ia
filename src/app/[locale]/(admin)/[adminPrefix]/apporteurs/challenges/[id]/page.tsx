@@ -50,7 +50,7 @@ interface PageProps {
 
 export default async function ChallengePage({ params, searchParams }: PageProps) {
   const { adminPrefix, id } = await params;
-  const acces = await gardePage("consultation", `/fr/${adminPrefix}/login`);
+  const acces = await gardePage("apporteurs_consultation", `/fr/${adminPrefix}/login`);
   if (!acces.autorise) return <AccesRefuse motif={acces.motif} retourHref={`/fr/${adminPrefix}`} />;
   if (!challengesConsoleActifs()) return <ChallengesEteints />;
   if (!UUID.test(id)) notFound();

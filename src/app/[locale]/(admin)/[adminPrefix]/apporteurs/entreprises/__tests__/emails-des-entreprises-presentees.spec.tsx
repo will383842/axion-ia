@@ -183,11 +183,10 @@ describe("entreprises présentées : e-mails envoyés à l'entreprise", () => {
     expect(html).not.toContain(AUTRE_PERSONNE);
   });
 
-  it("un compte lecteur ne voit ni le bloc, ni l'objet, ni l'adresse du contact", async () => {
-    const html = await rendre("reader");
+  it("un compte secrétaire ne voit ni le bloc, ni l'objet", async () => {
+    const html = await rendre("secretaire");
     expect(html).not.toContain("E-mails envoyés");
     expect(html).not.toContain("Prise de contact : Entreprise Test");
-    expect(html).not.toContain(CONTACT);
     // La page reste rendue, et l'entreprise est bien là.
     expect(html).toContain("Entreprise Test");
   });

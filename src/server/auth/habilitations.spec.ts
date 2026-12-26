@@ -11,7 +11,9 @@
  * l'inscrire ici fait rougir la suite.
  */
 
-import { describe, it, expect } from "vitest";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import path from "node:path";
+import { beforeEach, describe, it, expect, vi } from "vitest";
 import {
   ACTES_ENGAGEANTS,
   HABILITATIONS,
@@ -21,6 +23,41 @@ import {
   peutEngager,
   type ActeEngageant,
 } from "./habilitations";
+import { gardePage, type NiveauAcces } from "./garde-page";
+import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
+
+// Doubles de la section « console apporteurs » (en fin de fichier) : session choisie, base piégée.
+const h = vi.hoisted(() => ({ role: "reader", base: [] as string[] }));
+
+vi.mock("@/auth", () => ({
+  auth: async () => ({ user: { id: "00000000-0000-4000-8000-000000000001", role: h.role } }),
+}));
+vi.mock("@/lib/prisma", () => {
+  const piege = (chemin: string): unknown =>
+    new Proxy(function () {}, {
+      get: (_c, cle) =>
+        cle === "then" || typeof cle === "symbol" ? undefined : piege(`${chemin}.${cle}`),
+      apply: () => {
+        h.base.push(chemin);
+        throw new Error("BASE_TOUCHEE");
+      },
+    });
+  return { prisma: piege("prisma") };
+});
+vi.mock("next/cache", () => ({
+  revalidatePath: () => {},
+  revalidateTag: () => {},
+  updateTag: () => {},
+}));
+vi.mock("next/navigation", () => ({
+  redirect: (url: string) => {
+    throw new Error(`REDIRECTION ${url}`);
+  },
+  notFound: () => {
+    throw new Error("INTROUVABLE");
+  },
+}));
+vi.mock("@/server/auth/garde-route-console", () => ({ refuserSiHorsConsole: async () => null }));
 
 /** Les actes que seul le `super_admin` peut poser (règle du dirigeant) : une liste fermée, vérifiée ci-dessous. */
 const ACTES_SUPER_ADMIN_SEUL: ReadonlyArray<ActeEngageant> = [
@@ -301,5 +338,232 @@ describe("🔴 la liste d'écriture dit ce qu'elle doit dire", () => {
     expect(actes).not.toContain("facturer");
     expect(actes).not.toContain("conclure_devis");
     expect(actes).not.toContain("contresigner");
+  });
+});
+
+/**
+ * ── Console des apporteurs : lecteur et rédacteur n'y entrent pas ──────────
+ *
+ * Les pages, routes, actions et exports sont LUS SUR LE DISQUE : un fichier ajouté demain sans
+ * garde fait rougir cette suite sans qu'on ait à l'inscrire nulle part.
+ */
+const RACINE = path.resolve(__dirname, "../../..");
+const CONSOLE = "src/app/[locale]/(admin)/[adminPrefix]/apporteurs";
+const ROLES_LIMITES = ["editor", "reader"] as const;
+const UUID_FICTIF = "00000000-0000-4000-8000-000000000002";
+
+function fichiers(dossier: string): string[] {
+  const abs = path.join(RACINE, dossier);
+  if (!existsSync(abs)) return [];
+  return readdirSync(abs, { withFileTypes: true }).flatMap((e) => {
+    const rel = `${dossier}/${e.name}`;
+    if (e.isDirectory()) return e.name === "__tests__" ? [] : fichiers(rel);
+    return /\.(spec|test)\./.test(e.name) ? [] : [rel];
+  });
+}
+
+const PAGES = fichiers(CONSOLE).filter((f) => f.endsWith("/page.tsx"));
+const ROUTES = fichiers(CONSOLE).filter((f) => /\/route\.tsx?$/.test(f));
+
+/** Module serveur de l'ESPACE de l'apporteur (lien personnel), sans session de console. */
+const HORS_CONSOLE = new Set(["src/features/apporteurs-reseau/demande-aide.ts"]);
+/** Gestes d'une consultation déjà ouverte : ils relisent son témoin, pas le rôle. */
+const SUITE_D_EMPRUNT = new Set([
+  "prolongerEmpruntAction",
+  "agirCommeLuiAction",
+  "revenirConsultationAction",
+  "quitterEmpruntAction",
+]);
+
+const ACTIONS = [...fichiers("src/features"), ...fichiers("src/server/actions")].filter(
+  (f) =>
+    /apporteur/i.test(f) &&
+    // Issue d'un rendez-vous : geste de la rubrique Contacts, hors de celle-ci.
+    !f.startsWith("src/features/admin-rendezvous/") &&
+    /\.tsx?$/.test(f) &&
+    !HORS_CONSOLE.has(f) &&
+    /^["']use server["'];/m.test(readFileSync(path.join(RACINE, f), "utf8")),
+);
+
+const charger = (f: string): Promise<Record<string, unknown>> =>
+  import(/* @vite-ignore */ path.join(RACINE, f));
+
+const PARAMS = {
+  locale: "fr",
+  adminPrefix: "console",
+  id: UUID_FICTIF,
+  demandeId: UUID_FICTIF,
+  documentId: UUID_FICTIF,
+  pieceId: UUID_FICTIF,
+  periode: "2026-01",
+  reseau: "linkedin",
+  visuel: "carre",
+};
+
+async function rendrePage(f: string): Promise<unknown> {
+  const page = (await charger(f)).default as (p: unknown) => Promise<unknown>;
+  try {
+    return await page({
+      params: Promise.resolve(PARAMS),
+      searchParams: Promise.resolve({}),
+    });
+  } catch (e) {
+    return e;
+  }
+}
+
+const estRefus = (rendu: unknown): boolean =>
+  (rendu as { type?: unknown } | null)?.type === AccesRefuse;
+
+async function statutRoute(f: string): Promise<number | "poursuit"> {
+  const get = (await charger(f)).GET as (r: Request, c: unknown) => Promise<Response>;
+  const url = "https://exemple.test/x?periode=2026-01";
+  const requete = Object.assign(new Request(url), { nextUrl: new URL(url) });
+  try {
+    return (await get(requete, { params: Promise.resolve(PARAMS) })).status;
+  } catch {
+    return "poursuit";
+  }
+}
+
+/**
+ * Ce qu'une action répond à un rôle, et les lectures de base qu'elle tente. La forme d'un refus
+ * varie d'une action à l'autre : on compare donc à la réponse faite à un rôle INCONNU.
+ */
+async function appeler(action: (...a: unknown[]) => unknown, role: string): Promise<string> {
+  h.role = role;
+  h.base.length = 0;
+  const fd = new FormData();
+  // Assez de champs pour qu'une action ouverte aille plus loin que son refus de rôle.
+  fd.set("id", UUID_FICTIF);
+  fd.set("apporteurId", UUID_FICTIF);
+  fd.set("compris", "oui");
+  fd.set("motif", "demission");
+  fd.set("retour", "/fr/console/apporteurs/documents");
+  fd.set("rib", new File(["x"], "rib.pdf", { type: "application/pdf" }));
+  // Deux formes d'appel : `(saisie)` et `(étatPrécédent, formulaire)`.
+  const args = action.length >= 2 ? [{ etat: "initial" }, fd] : [fd];
+  let reponse: string;
+  try {
+    reponse = JSON.stringify((await action(...args)) ?? null);
+  } catch (e) {
+    reponse = (e as Error).message;
+  }
+  return `${reponse} | base : ${h.base.join(", ")}`;
+}
+
+async function actionsDe(f: string): Promise<[string, (...a: unknown[]) => unknown][]> {
+  return Object.entries(await charger(f)).filter(
+    ([nom, v]) => typeof v === "function" && !SUITE_D_EMPRUNT.has(nom),
+  ) as [string, (...a: unknown[]) => unknown][];
+}
+
+beforeEach(() => {
+  h.base.length = 0;
+  // Interrupteurs allumés : une page ou une action éteinte répondrait avant sa garde de rôle.
+  for (const nom of [
+    "CHALLENGES_ANNONCE",
+    "CHALLENGES_CONSOLE",
+    "CHALLENGES_ESPACE",
+    "CHALLENGES_PRIMES",
+    "CHANGEMENT_IBAN",
+    "COMMISSION_TEST",
+    "CONSOLE_V10",
+  ])
+    vi.stubEnv(`APPORTEUR_${nom}_ENABLED`, "true");
+  vi.stubEnv("IBAN_EMPREINTE_SECRET", "secret-factice-de-test");
+});
+
+describe("console des apporteurs — droits par rôle", () => {
+  it("la liste lue sur le disque n'est pas vide", () => {
+    expect(PAGES.length).toBeGreaterThan(20);
+    expect(ROUTES.length).toBeGreaterThan(8);
+    expect(ACTIONS.length).toBeGreaterThan(20);
+  });
+
+  describe.each(ROLES_LIMITES)("rôle « %s »", (role) => {
+    beforeEach(() => {
+      h.role = role;
+    });
+
+    it.each(PAGES)(
+      "page refusée, sans lire la base : %s",
+      async (f) => {
+        expect(estRefus(await rendrePage(f))).toBe(true);
+        expect(h.base).toEqual([]);
+      },
+      60_000,
+    );
+
+    it.each(ROUTES)(
+      "route et export refusés, sans lire la base : %s",
+      async (f) => {
+        expect(await statutRoute(f)).toBe(403);
+        expect(h.base).toEqual([]);
+      },
+      60_000,
+    );
+
+    it.each(ACTIONS)(
+      "actions refusées comme à un rôle inconnu : %s",
+      async (f) => {
+        for (const [nom, action] of await actionsDe(f)) {
+          const inconnu = await appeler(action, "role_inconnu");
+          expect(await appeler(action, role), nom).toBe(inconnu);
+          expect(h.base, nom).toEqual([]);
+        }
+      },
+      60_000,
+    );
+  });
+
+  describe("droits des administrateurs inchangés", () => {
+    it.each(PAGES)(
+      "page ouverte au super-administrateur et à l'administrateur : %s",
+      async (f) => {
+        for (const role of ["super_admin", "admin"]) {
+          h.role = role;
+          expect(estRefus(await rendrePage(f)), role).toBe(false);
+        }
+      },
+      60_000,
+    );
+
+    it.each(ROUTES)(
+      "route ouverte au super-administrateur et à l'administrateur : %s",
+      async (f) => {
+        h.role = "super_admin";
+        expect(await statutRoute(f)).not.toBe(403);
+        h.role = "admin";
+        // Le RIB d'une demande de changement de compte reste au seul super-administrateur.
+        if (f.endsWith("/rib/route.ts")) expect(await statutRoute(f)).toBe(403);
+        else expect(await statutRoute(f)).not.toBe(403);
+      },
+      60_000,
+    );
+
+    // Sans ce contrôle, une action SANS garde répondrait la même chose à tous et passerait.
+    it.each(ACTIONS)(
+      "aucune action ne traite le super-administrateur en inconnu : %s",
+      async (f) => {
+        for (const [nom, action] of await actionsDe(f)) {
+          const inconnu = await appeler(action, "role_inconnu");
+          expect(await appeler(action, "super_admin"), nom).not.toBe(inconnu);
+        }
+      },
+      60_000,
+    );
+
+    it.each(["super_admin", "admin", "responsable_qualite", "secretaire"])(
+      "la garde des apporteurs rend à « %s » la même réponse que la garde commune",
+      async (role) => {
+        h.role = role;
+        for (const niveau of ["consultation", "ecriture"] as const) {
+          const commune = await gardePage(niveau, "/login");
+          const apporteurs = await gardePage(`apporteurs_${niveau}` as NiveauAcces, "/login");
+          expect(apporteurs).toEqual(commune);
+        }
+      },
+    );
   });
 });

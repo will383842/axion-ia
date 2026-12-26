@@ -39,7 +39,7 @@ const dateFr = (iso: string) => iso.split("-").reverse().join("/");
 
 export default async function ChallengesPage({ params, searchParams }: PageProps) {
   const { adminPrefix } = await params;
-  const acces = await gardePage("consultation", `/fr/${adminPrefix}/login`);
+  const acces = await gardePage("apporteurs_consultation", `/fr/${adminPrefix}/login`);
   if (!acces.autorise) return <AccesRefuse motif={acces.motif} retourHref={`/fr/${adminPrefix}`} />;
   if (!challengesConsoleActifs()) return <ChallengesEteints />;
   const peutEcrire = peutEngager(acces.role, "facturer");

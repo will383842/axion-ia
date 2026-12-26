@@ -531,6 +531,15 @@ export function peutOuvrirDossierApporteur(
 }
 
 /**
+ * La rubrique « Apporteurs d'affaires » de la console : ses pages, routes, actions et exports
+ * (décision de Will du 09/12). Fermée au rédacteur et au lecteur ; les autres rôles gardent leurs
+ * droits. Refus par défaut sur un rôle inconnu ou absent.
+ */
+export function peutOuvrirRubriqueApporteurs(role: string | null | undefined): boolean {
+  return peutOuvrirDossierApporteur(role);
+}
+
+/**
  * LECTURE SEULE du contrat signé et des pièces justificatives d'un apporteur (décision de
  * Williams, 04/12/2026) : administrateurs, responsable qualité et secrétariat. Aucun droit
  * d'écriture, de suppression, de contresignature ni de validation n'en découle : ceux-là restent
