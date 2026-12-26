@@ -45,11 +45,18 @@ const VARIABLES = [
 const ORDRE: ReadonlyArray<readonly RegExp[]> = [
   [/Accord \*\*écrit\*\* du fondateur/],
   [/Lots 1 à 6/, /site \*\*et\*\*/, /worker/, /migration/i],
-  [/`emails-manuels-console` importée/, /`OPPOSITION_JETON_SECRET`/, /`OPPOSITION_JETON_V2`/],
+  [
+    /`emails-manuels-console` importée/,
+    /personnes, finalité et base légale/,
+    /\*\*Condition\*\* : `OPPOSITION_JETON_V2=true`/,
+    /`OPPOSITION_JETON_SECRET`/,
+    /site\*? ?\*?\*? (et|\*\*et\*\*) (sur )?le worker/,
+    /deux conteneurs/,
+  ],
   [/`EMAIL_MANUEL_NOM_EXPEDITEUR`/, /`EMAIL_MANUEL_SIGNATURE`/, /site/],
   [/`EMAIL_MANUEL_ACTIF=true` sur le worker,? \**puis/, /site/],
-  [/Essai depuis une fiche de test/],
-  [/lien d'opposition/, /refusé/],
+  [/Essai depuis une fiche de test/, /réservée aux essais/, /liste blanche/],
+  [/lien d'opposition/, /refusé/, /vraie opposition/],
   [/48 h/, /`en_file`/, /30 min/],
 ];
 
@@ -83,6 +90,103 @@ describe.each(DOCUMENTS)("%s : allumage des e-mails écrits à la main", (_nom, 
     const vider = regle.indexOf("`email-manuel-*`");
     expect(eteindre).toBeGreaterThan(-1);
     expect(vider).toBeGreaterThan(eteindre);
+  });
+});
+
+/** Le texte sans les retours à la ligne ni les séries d'espaces : les gardes ignorent la mise en page. */
+const plat = (t: string): string => t.replace(/\s+/g, " ");
+
+describe.each(DOCUMENTS)("%s : arrêt et retour arrière (relecture F10)", (_nom, texte) => {
+  it("l'arrêt réserve l'envoi déjà commencé et demande une file vide", () => {
+    expect(texte).toMatch(/sauf envoi déjà commencé/);
+    expect(texte).toMatch(/issue inconnue/);
+    expect(texte).toMatch(/environ 30 min/);
+    expect(plat(texte)).not.toMatch(/les tâches en file se closent en échec, sans partir/);
+    expect(plat(texte)).not.toMatch(/chaque tâche se clôt en « échec/);
+  });
+
+  it("le retour arrière met en pause, attend 3 minutes et traite la ligne restée en_file", () => {
+    const regle = plat(texte.slice(texte.search(/Jamais de retour arrière du worker/)));
+    expect(regle).toMatch(/en pause/);
+    expect(regle).toMatch(/3 min(utes)?\** (l'expiration|d'attente)/);
+    expect(regle).toMatch(/veille/);
+    expect(regle).toMatch(/antérieur au lot 6/);
+  });
+});
+
+describe("fiche RGPD : corrections de la relecture F10", () => {
+  const texte = plat(fiche);
+  const json = JSON.parse(/```json\n([\s\S]*?)\n```/.exec(fiche)![1]!) as {
+    personnes: string[];
+    donnees: string[];
+    finalite: string;
+    baseLegale: string;
+    securite: string;
+    conservationReelle: string;
+    destinataires: { nom: string }[];
+  };
+  const rangee = (debut: string): string =>
+    fiche.split("\n").find((l) => l.startsWith(`| ${debut} `)) ?? "";
+
+  it("B1 : l'adresse est aussi décodable dans le rendu enregistré (tableau, donnees, securite)", () => {
+    expect(rangee("Adresse du destinataire")).toMatch(
+      /décodable sans clé.*rendu enregistré.*`op1`/,
+    );
+    expect(json.donnees[0]).toMatch(/décodable dans le rendu enregistré/);
+    expect(json.securite).toMatch(/décodable dans le rendu enregistré/);
+    expect(json.securite).toMatch(/condition de l'allumage/);
+  });
+
+  it("B1 : la limite du masquage d'un ancien lien op1 est dite", () => {
+    expect(texte).toMatch(/ancien lien `op1`, l'adresse s'y relit encore après masquage/);
+    expect(texte).toMatch(/Masquage d'un ancien lien `op1`, à corriger/);
+  });
+
+  it("B2 : R2 reçoit aussi la base, avec les rétentions des scripts", () => {
+    expect(rangee("Cloudflare (stockage R2)")).toMatch(/sauvegardes de la base entière/);
+    expect(rangee("Sauvegardes de la base sur R2")).toMatch(
+      /24 horaires, 7 quotidiennes, 4 hebdomadaires, 12 mensuelles.*12 mois/,
+    );
+    expect(json.destinataires.map((d) => d.nom).join()).toMatch(/sauvegardes chiffrées de la base/);
+    expect(json.conservationReelle).toMatch(/jusqu'à environ 12 mois/);
+    expect(texte).toMatch(/le rejeu des effacements le neutralise de nouveau/);
+    expect(texte).not.toMatch(/Copie chez ZeptoMail, sauvegardes/);
+  });
+
+  it("B2 : les rétentions écrites sont celles des scripts, et la Storage Box n'est pas purgée", () => {
+    const lire = (f: string): string => readFileSync(f, "utf8");
+    const r2 = lire("scripts/backup-postgres-r2.sh");
+    expect(r2).toMatch(/daily\)\s+RETENTION_COUNT=7\s/);
+    expect(r2).toMatch(/weekly\)\s+RETENTION_COUNT=4\s/);
+    expect(r2).toMatch(/monthly\) RETENTION_COUNT=12\s/);
+    expect(lire("scripts/vps/run-pg-hourly-backup.sh")).toMatch(/"postgres\/hourly\/" 24/);
+    expect(lire("scripts/vps/run-storagebox-mirror.sh")).not.toMatch(/\b(rm|rmdir) \/home/);
+    expect(rangee("Copie des sauvegardes horaire et quotidienne sur la Storage Box")).toMatch(
+      /ne supprime rien : durée à confirmer/,
+    );
+  });
+
+  it("M1 : les six types de fiches, leurs personnes et les refus", () => {
+    expect(rangee("Personnes")).toMatch(
+      /client, contact, rendez-vous, apporteur, formateur, stagiaire/,
+    );
+    expect(json.personnes).toEqual([
+      "Contacts des clients",
+      "Contacts des prospects",
+      "Personnes ayant pris rendez-vous",
+      "Apporteurs",
+      "Formateurs",
+      "Stagiaires",
+    ]);
+    expect(json.finalite).toMatch(/formations.*apporteurs.*formateurs/);
+    expect(json.baseLegale).toMatch(/stagiaires, formateurs et apporteurs/);
+    expect(texte).toMatch(/stagiaire supprimé ou apporteur effacé/);
+    expect(texte).not.toMatch(/sont refusées tant que leur écran/);
+  });
+
+  it("M4 : une fois par adresse, et les autres adresses seulement avec l'option", () => {
+    expect(texte).toMatch(/une fois par adresse de la personne/);
+    expect(texte).toMatch(/seulement listés.*`aussiRattachesAutreAdresse`/);
   });
 });
 
