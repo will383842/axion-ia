@@ -27,6 +27,7 @@ import { carteVisiteActive } from "@/features/apporteurs-reseau/interrupteur-car
 import { lireLivret } from "@/features/apporteurs-reseau/documents-prives";
 import { dateFrancaise } from "@/features/apporteurs-reseau/signature-regles";
 
+import { BoutonRetirerPhoto } from "../_communs/BoutonRetirerPhoto";
 import { estConsole, type ContexteEspace } from "./contexte";
 import { LienInerte } from "./LienInerte";
 
@@ -163,6 +164,8 @@ export interface PropsVueDocuments {
   /** Dossier signé, hors mode restreint (`etatDeLaPage(statut) === "signe"`). */
   readonly sousContrat: boolean;
   readonly aContratSigne: boolean;
+  /** `?photo=` de l'adresse : un retrait de photo qui n'a pas abouti (liste fermée côté bouton). */
+  readonly echecPhoto?: string | undefined;
 }
 
 export async function VueDocuments({
@@ -170,6 +173,7 @@ export async function VueDocuments({
   dossierId,
   sousContrat,
   aContratSigne,
+  echecPhoto,
 }: PropsVueDocuments): Promise<React.JSX.Element> {
   const espace = ctx.base;
   // L'avenant n'existe que pour un dossier signé ; la lecture est faite pour CE dossier,
@@ -337,6 +341,8 @@ export async function VueDocuments({
           </li>
         ) : null}
       </ul>
+
+      {await BoutonRetirerPhoto({ ctx, dossierId, sousContrat, echec: echecPhoto })}
 
       {sousContrat ? null : (
         <p className="text-fg-muted mt-5 text-[14px] leading-relaxed">{DOCUMENTS_NON_SIGNE}</p>
