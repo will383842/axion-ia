@@ -1,0 +1,392 @@
+{
+  "slug": "combien-gagne-un-apporteur-d-affaires",
+  "titre": "Combien gagne un apporteur d'affaires chez Axion-IA.com ?",
+  "description": "La commission d'un apporteur d'affaires chez Axion-IA.com : le calcul, le moment où elle est due, et ce qui l'annule ou la réduit.",
+  "h1": "Combien gagne un apporteur d'affaires chez Axion-IA.com ?",
+  "h1Accent": "gagne",
+  "reponse": "{{formule}} Elle est due quand le client a tout payé.",
+  "fil": "La commission de l'apporteur",
+  "publieLe": "2026-12-26",
+  "misAJour": "2026-12-26",
+  "illustration": {
+    "nom": "recu",
+    "mots": ["Journée IA payée", "Mise en service payée"]
+  },
+  "sections": [
+    {
+      "id": "calcul",
+      "intertitre": "Comment se calcule la commission ?",
+      "accent": "calcule",
+      "fond": "sable",
+      "chapo": "Deux calculs séparés, écrits au contrat. Ils ne se mélangent jamais dans un même total.",
+      "bloc": {
+        "type": "formule",
+        "forme": "courte",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.2"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Forfait de 500 € HT par Journée IA"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**15 % du montant hors taxes facturé** : (a) des frais de mise en service"
+          }
+        ]
+      }
+    },
+    {
+      "id": "tableau",
+      "intertitre": "Combien font plusieurs Journées IA payées ?",
+      "accent": "plusieurs",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "tableau-commission",
+        "legende": "Commission des Journées IA seules, à titre indicatif, selon le contrat",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.2"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Forfait de 500 € HT par Journée IA"
+          }
+        ],
+        "notes": [
+          "Exemple de calcul. Ce n'est ni un revenu habituel ni une prévision. Aucun revenu n'est promis.",
+          "Ce tableau ne compte que les Journées IA. Les mises en service n'y figurent pas : leur montant dépend de chaque projet."
+        ]
+      }
+    },
+    {
+      "id": "mise-en-service",
+      "intertitre": "Que donnent les frais de mise en service ?",
+      "accent": "service",
+      "fond": "peche",
+      "bloc": {
+        "type": "exemple-contrat",
+        "etiquette": "Exemple écrit dans le contrat",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "une mise en service facturée 6 000 € HT et payée en totalité donne 900 €"
+          }
+        ],
+        "paragraphes": [
+          "À titre indicatif, selon le contrat : une mise en service de {{exempleBase}} HT payée en entier donne {{exempleResultat}} HT de commission.",
+          "Les frais de mise en service sont ce que le client paie pour une automatisation, une intégration ou un développement."
+        ]
+      }
+    },
+    {
+      "id": "chemin",
+      "intertitre": "Que se passe-t-il du oui du dirigeant à votre commission ?",
+      "accent": "commission",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "frise",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "La commission est calculée une seule fois, sur le montant net hors taxes"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "le virement a lieu au plus tard 30 jours après cet encaissement"
+          }
+        ],
+        "etapes": [
+          {
+            "titre": "Le dirigeant accepte",
+            "texte": "Vous déclarez son entreprise dans votre lien personnel. Elle vous est réservée 60 jours."
+          },
+          {
+            "titre": "Le devis est signé",
+            "texte": "La commission est calculée une seule fois, sur le montant hors taxes."
+          },
+          {
+            "titre": "La facture est payée",
+            "texte": "Le client règle tout. C'est à ce moment que la commission vous est due."
+          },
+          {
+            "titre": "Vous êtes payé",
+            "texte": "Le virement part au plus tard 30 jours après cet encaissement complet."
+          }
+        ]
+      }
+    },
+    {
+      "id": "cas",
+      "intertitre": "Due, annulée ou réduite : dans quel cas ?",
+      "accent": "réduite",
+      "fond": "mocha",
+      "bloc": {
+        "type": "cas-commission",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Aucune part de commission n'est due au titre d'un paiement partiel"
+          }
+        ],
+        "cas": [
+          {
+            "etat": "due",
+            "titre": "Le client paie tout",
+            "texte": "La commission est due. Un paiement partiel n'ouvre encore aucun droit."
+          },
+          {
+            "etat": "annulee",
+            "titre": "Le client reçoit un avoir total",
+            "texte": "La commission disparaît. Déjà payée, elle peut être reprise pendant 24 mois sur les suivantes."
+          },
+          {
+            "etat": "reduite",
+            "titre": "Le client reçoit un avoir partiel",
+            "texte": "La commission baisse dans la même proportion que la facture."
+          }
+        ]
+      }
+    },
+    {
+      "id": "exclusions",
+      "intertitre": "Sur quoi aucune commission n'est-elle due ?",
+      "accent": "aucune",
+      "fond": "peche",
+      "bloc": {
+        "type": "exclusions",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          }
+        ],
+        "lignes": ["Maintenance", "Hébergement", "Licences", "Intervention sur demande"],
+        "notes": [
+          "Les services que le client paie à intervalle régulier sont aussi écartés. Mieux vaut le savoir avant de parler à un dirigeant."
+        ]
+      }
+    },
+    {
+      "id": "montant",
+      "intertitre": "Que ne dit pas ce montant ?",
+      "accent": "pas",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          }
+        ],
+        "paragraphes": [
+          "Il ne dit pas ce que vous toucherez sur une année. Cela dépend des structures que vous présentez, de leur décision et de leurs paiements.",
+          "Il est calculé hors taxes, avant vos cotisations et votre impôt. Vous réglez vos propres frais et aucune rémunération fixe n'existe."
+        ]
+      }
+    },
+    {
+      "id": "structures",
+      "intertitre": "Quelles structures pouvez-vous faire connaître ?",
+      "accent": "structures",
+      "fond": "sable",
+      "chapo": "Les clients vont de la personne seule à la PME de plusieurs services, avec les associations et les collectivités.",
+      "bloc": {
+        "type": "exemples",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.3"
+          }
+        ],
+        "exemples": [
+          {
+            "titre": "Un atelier industriel",
+            "texte": "Production, bureau d'études et bureaux : plusieurs équipes, plusieurs services.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Un négoce ou un transporteur",
+            "texte": "Des commandes, des devis et des plannings répartis entre des équipes nombreuses.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Une collectivité ou une association",
+            "texte": "Des services, des dossiers et des agents ou des salariés à former.",
+            "taille": "association-collectivite"
+          },
+          {
+            "titre": "Un cabinet de proximité",
+            "texte": "Une petite structure que vous connaissez bien, avec peu de monde et beaucoup de tâches.",
+            "taille": "petite"
+          }
+        ]
+      }
+    },
+    {
+      "id": "avantages",
+      "intertitre": "Que recevez-vous en plus de la commission ?",
+      "accent": "plus",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "avantages",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "B.2"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          }
+        ]
+      }
+    },
+    {
+      "id": "offre",
+      "intertitre": "Pourquoi La Journée IA est-elle simple à présenter ?",
+      "accent": "simple",
+      "fond": "sable",
+      "bloc": {
+        "type": "offre",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.3"
+          }
+        ],
+        "paragraphes": [
+          "Une offre claire : une journée, dans les locaux de la structure, à prix fixe.",
+          "Vous présentez la personne. Axion-IA.com explique l'offre, le prix et le remboursement : vous n'avez rien à chiffrer."
+        ]
+      }
+    }
+  ],
+  "questionsIntertitre": "Que faut-il savoir avant de compter ?",
+  "questions": [
+    {
+      "question": "Que devient la commission si le client reçoit un avoir partiel ?",
+      "reponse": "Elle est réduite au prorata : la part annulée de la facture retire la même part de votre commission.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        }
+      ]
+    },
+    {
+      "question": "Et si La Journée IA est vendue moins cher que prévu ?",
+      "reponse": "Le forfait baisse dans la même proportion que le prix facturé. Il ne dépasse jamais le forfait prévu au contrat.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.2"
+        }
+      ]
+    },
+    {
+      "question": "Les montants annoncés sont-ils nets de cotisations ?",
+      "reponse": "Non. Ils sont hors taxes et avant cotisations. Pour les calculer, adressez-vous à l'Urssaf.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "B.1"
+        }
+      ]
+    },
+    {
+      "question": "Où lire toutes les conditions avant de s'engager ?",
+      "reponse": "Dans le contrat d'apporteur, lisible avant de signer. Il fait foi sur cette page.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "B.1"
+        }
+      ]
+    }
+  ],
+  "liens": [
+    {
+      "type": "page",
+      "slug": "simulateur-commission-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "comment-fonctionne-l-apport-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "siren-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "questions-apporteur-d-affaires"
+    },
+    {
+      "type": "site",
+      "href": "/fr/devenir-commercial-ia",
+      "libelle": "Devenir apporteur d'affaires"
+    },
+    {
+      "type": "site",
+      "href": "/fr/journee-ia",
+      "libelle": "La page de La Journée IA"
+    }
+  ],
+  "appel": {
+    "intertitre": "Envie de regarder le contrat de près ?",
+    "accent": "contrat",
+    "texte": "Prenez un rendez-vous : vous lisez ensuite le contrat avant toute signature."
+  },
+  "avantages": [
+    "challenges",
+    "espace-personnel",
+    "liberte",
+    "pas-de-frais",
+    "entreprise-reservee",
+    "contrat-lisible"
+  ]
+}
