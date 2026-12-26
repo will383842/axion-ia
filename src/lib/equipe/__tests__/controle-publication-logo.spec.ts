@@ -62,7 +62,7 @@ function serveur(vus: string[]) {
   return vi.fn(async (u: string | URL | Request) => {
     const url = String(u);
     vus.push(url);
-    if (url.endsWith("/sitemap/pages.xml"))
+    if (url.endsWith("/sitemaps/equipe.xml"))
       return new Response(plan, { status: 200, headers: { "content-type": "application/xml" } });
     if (url.includes("/equipe/photo/")) {
       return url.includes("-l2-")
