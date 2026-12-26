@@ -303,7 +303,7 @@ export default async function AvenantPage({ params }: PageProps) {
             {AVENANT.ficheTitre}
           </h2>
           <a
-            href={`/apporteur/dossier/${id}/${jeton}/fiche-commissions`}
+            href={`/apporteur/dossier/${id}/${jeton}/fiche-commissions?quel=proposee`}
             target="_blank"
             rel="noopener"
             className="text-terracotta-deep focus-visible:outline-terracotta mt-2 inline-flex min-h-[44px] items-center text-[18px] font-bold underline focus-visible:outline-2"

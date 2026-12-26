@@ -5,10 +5,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const presentations: unknown[] = [];
 const reservations = new Map<string, unknown>();
+const avenants: unknown[] = [];
 
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/prisma", () => ({
-  prisma: { presentationEntreprise: { findMany: async () => presentations } },
+  prisma: {
+    presentationEntreprise: { findMany: async () => presentations },
+    apporteurAvenant: { findMany: async () => avenants },
+  },
 }));
 vi.mock("../reservation-presentation", () => ({
   lireReservations: async () => reservations,
@@ -252,5 +256,25 @@ describe("2.6, `terminee` sans réservation : aucune date future sur les 3 écra
     expect(dateFuture(espace.jusquAu)).toBe(false);
     expect(dateFuture(espace.reserveeJusquAu)).toBe(false);
     expect(texteEtat(espace.etat, espace.jusquAu ?? null, fmt)).not.toContain("2027");
+  });
+});
+
+describe("ligne « prestation » : décidée entreprise par entreprise (13.5)", () => {
+  it.each([
+    ["avenant pris d'effet avant la déclaration", "2026-10-01T09:00:00Z", true],
+    ["avenant pris d'effet après la déclaration", "2026-11-01T09:00:00Z", undefined],
+  ])("%s", async (_nom, effet, attendu) => {
+    avenants.length = 0;
+    avenants.push({
+      apporteurId: "a",
+      numero: 1,
+      statut: "enregistre",
+      versionCible: "2.13",
+      enregistreAt: new Date(effet),
+    });
+    poser("reservee", {});
+    vi.setSystemTime(jour(1));
+    expect((await lireDeclarationsDe("a"))[0]!.sansRealisation).toBe(attendu);
+    avenants.length = 0;
   });
 });

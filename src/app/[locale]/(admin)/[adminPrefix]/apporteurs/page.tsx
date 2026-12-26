@@ -20,6 +20,7 @@ import { ProposerAvenantATous } from "@/components/admin/apporteurs/fiche/Propos
 import { cookies } from "next/headers";
 import { contrat2_11Actif } from "@/features/apporteurs-reseau/interrupteur-contrat-2-11";
 import { contrat2_12Actif } from "@/features/apporteurs-reseau/interrupteur-contrat-2-12";
+import { contrat2_13Actif } from "@/features/apporteurs-reseau/interrupteur-contrat-2-13";
 import {
   LIBELLE_STATUT_APPORTEUR,
   PAR_PAGE,
@@ -418,6 +419,11 @@ export default async function ApporteursPage({ params, searchParams }: PageProps
               {contrat2_12Actif() ? (
                 <AdminBlocRepliable titre="Avenant n° 3 (version 2.12)">
                   <ProposerAvenantATous numero={3} />
+                </AdminBlocRepliable>
+              ) : null}
+              {contrat2_13Actif() ? (
+                <AdminBlocRepliable titre="Avenant n° 4 (version 2.13)">
+                  <ProposerAvenantATous numero={4} />
                 </AdminBlocRepliable>
               ) : null}
             </>
