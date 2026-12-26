@@ -430,8 +430,9 @@ export async function validerPrime(
     // Adresse ou domaine en commun : un INDICE, jamais une preuve. Le super administrateur a vérifié et dit
     // quoi. Aucun autre refus ne se passe outre.
     const motifLien = controle === "lien_client" ? motifValide(lienVerifie) : null;
-    if (controle && !motifLien) {
-      const motif = `[contrôle] ${controle} : ${MESSAGES[controle]}`.slice(0, 300);
+    // Un refus du contrôle laisse son motif sur la prime (ou le complément) et une trace au journal.
+    const refuserAuControle = async (code: CodeErreurPrime) => {
+      const motif = `[contrôle] ${code} : ${MESSAGES[code]}`.slice(0, 300);
       if (complement)
         await prisma.challengePrimeVersement.updateMany({
           where: { id: complement.id, statut: "a_valider" },
@@ -443,18 +444,19 @@ export async function validerPrime(
           data: { motif },
         });
       await tracer("challenge_prime.validation_refusee", id, s.adminId, {
-        controle,
+        controle: code,
         ...(complement ? { complement: true, palierRang: complement.palierRang } : {}),
       });
-      return refus(controle);
-    }
+      return refus(code);
+    };
+    if (controle && !motifLien) return refuserAuControle(controle);
     const palier = retenu?.palier ?? null;
     const atteintLeRecompte = new Date(`${retenu?.atteintLe ?? recompte.atteintLe}T00:00:00.000Z`);
 
     if (!couverts.has(prime.apporteurId)) return refus("contrat_primes");
     // Vaut aussi pour un complément. Rien n'est lu si le règlement publié ne demande pas d'accord.
     if (!(await acceptationSuffisante(challenge, prime.apporteurId)))
-      return refus("reglement_non_accepte");
+      return refuserAuControle("reglement_non_accepte");
     // La commission garde la version SIGNÉE, comme les autres commissions.
     const versionContrat = versionContratSignee(apporteur.signatureApporteur);
 

@@ -47,7 +47,7 @@ const pourcentParrainage = `${PARRAINAGE_BPS / 100} %`;
 const PRIMES_DEBUT =
   ": certains mois, une prime « Challenge » s'ajoute à vos commissions, pour chaque apporteur qui remplit la condition prévue par le règlement.";
 const PRIMES_SANS_INSCRIPTION = `${PRIMES_DEBUT} Il n'y a ni inscription ni classement, et ne pas la toucher ne change rien à votre contrat.`;
-const PRIMES_AVEC_ACCORD = `${PRIMES_DEBUT} La participation reste libre et il n'y a pas de classement ; quand le règlement le demande, vous l'acceptez avant le versement. Ne pas la toucher ne change rien à votre contrat.`;
+const PRIMES_AVEC_ACCORD = `${PRIMES_DEBUT} Il n'y a ni inscription ni classement ; si un règlement demande votre accord, vous le donnez dans votre espace avant le versement. Ne pas la toucher ne change rien à votre contrat.`;
 
 /** Une ligne à intitulé gras : « **Vous en parlez** à un dirigeant… ». */
 export interface LigneGrasse {

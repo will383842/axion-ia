@@ -12,6 +12,8 @@ import { randomUUID } from "node:crypto";
 
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { empreinteChallenge } from "@/features/apporteurs-reseau/challenge-regles";
+
 const h = vi.hoisted(() => ({ alertes: [] as string[] }));
 vi.mock("@/auth", () => ({ auth: async () => ({ user: { id: "adm-1", role: "super_admin" } }) }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
@@ -195,6 +197,22 @@ describe.skipIf(!jetable)("prime à plusieurs niveaux sur Postgres réel", () =>
         seuil: 2,
         primeHtCents: 11_100,
         reglement: "Règlement d'essai.",
+        // Comme la publication : l'empreinte couvre la règle et ses niveaux (relue par le constat).
+        reglementSha256: empreinteChallenge(
+          {
+            titre: "Challenge d'essai",
+            debutLe: "2020-01-01",
+            finLe: "2020-01-31",
+            paiementJusquAu: "2020-03-31",
+            produit: "journee-ia",
+            critere: "facturees_dans_la_periode",
+            seuil: 2,
+            primeHtCents: 11_100,
+            reglement: "Règlement d'essai.",
+            affiche: null,
+          },
+          NIVEAUX.map(([marche, seuil, montantHtCents]) => ({ marche, seuil, montantHtCents })),
+        ),
         statut: "publie",
         publieAt: new Date("2020-01-01"),
       },

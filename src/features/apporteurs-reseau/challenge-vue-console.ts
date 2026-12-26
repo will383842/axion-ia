@@ -1,5 +1,6 @@
 // La règle d'un challenge de la console, au format de l'aperçu (affiche, encart). Pur : aucune
 // base, aucune horloge ; la dernière version ENREGISTRÉE, jamais une donnée d'apporteur.
+import { accordAffiche } from "./accord-affiche";
 import type { ChallengeConsole, VueEncartChallenge } from "./challenge-donnees";
 import { reglementDitNonCumul } from "./challenge-encart";
 
@@ -14,6 +15,7 @@ export function vueDeChallenge(c: ChallengeConsole): VueEncartChallenge {
     finLe: c.finLe,
     paiementJusquAu: c.paiementJusquAu,
     nonCumulAuReglement: reglementDitNonCumul(c.reglement),
+    ...accordAffiche(c.reglement),
     affiche: c.affiche ?? null,
   };
 }

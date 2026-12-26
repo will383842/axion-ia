@@ -40,7 +40,6 @@ vi.mock("@/lib/prisma", () => ({
     apporteurReseauSiret: { findUnique: async () => null },
     crmReseauSynchro: { findUnique: async () => null },
     // Primes de challenge (lot I, #2464) : aucune dans ces scénarios.
-    challengeAcceptation: { findMany: async () => [], updateMany: async () => ({ count: 0 }) },
     challengePrime: { findMany: async () => [], updateMany: async () => ({ count: 0 }) },
     apporteurReseauOpposition: {
       findUnique: (...a: unknown[]) => h.oppositionFindUnique(...a),
@@ -49,6 +48,7 @@ vi.mock("@/lib/prisma", () => ({
     teamPageAvenant: { findMany: async () => [] },
     apporteurPageProvisoireAccord: { findUnique: async () => null },
     challengeAnnonce: { findMany: (...a: unknown[]) => h.annoncesFindMany(...a) },
+    challengeAcceptation: { findMany: async () => [], updateMany: async () => ({ count: 0 }) },
     teamMember: { findMany: async () => [] },
     teamMemberPhoto: { findMany: async () => [] },
     apporteurMessageRecu: {

@@ -15,8 +15,13 @@ const CHIFFRE = /\d[\d\u00a0\u202f ]*(\s?(€|(Journées?|jours?)(?![a-zà-ÿ]))
 /** Textes déjà écrits avant ce lot, et la raison pour laquelle ils restent. */
 const EXCEPTIONS: ReadonlyArray<{ fichier: string; texte: RegExp; motif: string }> = [
   {
+    fichier: "challenge-messages.ts",
+    texte: /« attend 30 jours après la remise du rapport »/,
+    motif: "message du lot 5-A3 : exemple de phrase que le contrôle sait lire",
+  },
+  {
     fichier: "challenge-reglement-genere.ts",
-    texte: /^1 Journée IA$/,
+    texte: /^1 Journée$/,
     motif: "accord au singulier : le nombre est testé égal à un",
   },
   {

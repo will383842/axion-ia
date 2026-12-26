@@ -36,10 +36,10 @@ describe("PDF remis aux candidats", () => {
     expect(texteIntegral()).toContain("Il n'y a ni inscription ni classement");
   });
 
-  it("allumé : la participation reste libre, l'accord est dit", () => {
+  it("allumé : vrai que le règlement demande un accord ou non", () => {
     process.env.APPORTEUR_CHALLENGES_PALIERS_ENABLED = "true";
     const t = texteIntegral();
-    expect(t).toContain("vous l'acceptez avant le versement");
-    expect(t).not.toContain("ni inscription");
+    expect(t).toContain("Il n'y a ni inscription ni classement");
+    expect(t).toContain("si un règlement demande votre accord, vous le donnez dans votre espace");
   });
 });

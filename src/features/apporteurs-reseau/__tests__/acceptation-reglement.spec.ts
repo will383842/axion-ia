@@ -5,6 +5,8 @@ const CH = "5b0c7e0e-6f0e-4d57-9a64-0d9d6b1f4a10";
 const A = "a1000000-0000-4000-8000-000000000001";
 const B = "b2000000-0000-4000-8000-000000000002";
 
+const DEMANDE = "Vous acceptez ce règlement dans votre espace avant le versement d’une prime.";
+
 const h = vi.hoisted(() => ({
   challenge: {} as Record<string, unknown>,
   lisible: true,
@@ -32,10 +34,22 @@ vi.mock("@/lib/prisma", () => ({
     challengeAcceptation: {
       findFirst: async ({ where }: { where: Record<string, unknown> }) => {
         h.lectures += 1;
-        return h.lignes.find((l) => Object.entries(where).every(([k, v]) => l[k] === v)) ?? null;
+        const max = (where["versionReglement"] as { lte: number }).lte;
+        return (
+          h.lignes.find(
+            (l) =>
+              l["challengeId"] === where["challengeId"] &&
+              l["apporteurId"] === where["apporteurId"] &&
+              (l["versionReglement"] as number) <= max,
+          ) ?? null
+        );
       },
-      findMany: async ({ where }: { where: { apporteurId: string } }) =>
-        h.lignes.filter((l) => l["apporteurId"] === where.apporteurId),
+      findMany: async ({ where }: { where: { apporteurId: string | { in: string[] } } }) =>
+        h.lignes.filter((l) =>
+          typeof where.apporteurId === "string"
+            ? l["apporteurId"] === where.apporteurId
+            : where.apporteurId.in.includes(l["apporteurId"] as string),
+        ),
       create: async ({ data }: { data: Record<string, unknown> }) => {
         if (h.erreurEcriture) throw h.erreurEcriture;
         h.lignes.push({ ...data, accepteLe: new Date("2027-03-02T10:00:00Z") });
@@ -43,8 +57,10 @@ vi.mock("@/lib/prisma", () => ({
       },
     },
     challengePrime: {
-      findMany: async ({ where }: { where: { apporteurId: string; statut: string } }) =>
-        h.primes.filter((p) => p.apporteurId === where.apporteurId && p.statut === where.statut),
+      findMany: async ({ where }: { where: { apporteurId: string; statut: { in: string[] } } }) =>
+        h.primes.filter(
+          (p) => p.apporteurId === where.apporteurId && where.statut.in.includes(p.statut),
+        ),
     },
   },
 }));
@@ -52,12 +68,15 @@ vi.mock("@/lib/prisma", () => ({
 import {
   acceptationSuffisante,
   accepterReglement,
+  accordsManquants,
+  enregistrerAccordRecu,
   etatAcceptation,
   reglementsAAccepter,
 } from "../acceptation-reglement";
 
-const clic = (apporteurId: string) =>
-  accepterReglement({ challengeId: CH, apporteurId, ipHash: "h" });
+const clic = (apporteurId: string, empreinte = "a".repeat(64)) =>
+  accepterReglement({ challengeId: CH, apporteurId, ipHash: "h", empreinte });
+const recu = () => enregistrerAccordRecu({ challengeId: CH, apporteurId: A, adminId: "adm-1" });
 
 beforeEach(() => {
   process.env.APPORTEUR_CHALLENGES_PALIERS_ENABLED = "true";
@@ -65,6 +84,7 @@ beforeEach(() => {
     id: CH,
     acceptationRequise: true,
     version: null,
+    reglement: DEMANDE,
     reglementSha256: "a".repeat(64),
     finLe: new Date("2027-03-31T00:00:00Z"),
   };
@@ -89,7 +109,17 @@ describe("acceptation demandée par le règlement", () => {
     });
     expect(await acceptationSuffisante(h.challenge as never, A)).toBe(true);
     expect(await acceptationSuffisante(h.challenge as never, B)).toBe(false);
-    expect((await etatAcceptation(CH, B)) as object).toEqual({ demandee: true, accepteLe: null });
+    expect((await etatAcceptation(CH, B)) as object).toEqual({
+      demandee: true,
+      accepteLe: null,
+      empreinte: "a".repeat(64),
+    });
+  });
+
+  it("le règlement a changé depuis la page lue : rien n'est enregistré", async () => {
+    expect(await clic(A, "b".repeat(64))).toEqual({ ok: false, code: "change" });
+    expect(await clic(A, "")).toEqual({ ok: false, code: "change" });
+    expect(h.lignes).toHaveLength(0);
   });
 
   it("deux clics simultanés : l'unicité en base suffit", async () => {
@@ -124,7 +154,37 @@ describe("rien n'est demandé", () => {
   });
 });
 
+describe("une promesse publiée n'est jamais durcie", () => {
+  it.each(["Règlement sans demande.", "Participation libre, sans inscription."])(
+    "drapeau posé après coup, texte qui ne demande rien : aucun refus (%s)",
+    async (reglement) => {
+      h.challenge["reglement"] = reglement;
+      expect(await acceptationSuffisante(h.challenge as never, A)).toBe(true);
+      expect(await reglementsAAccepter(A, "2027-03-02")).toEqual([]);
+    },
+  );
+
+  it("accord donné, puis règlement amélioré (version 2) : l'accord reste valable", async () => {
+    await clic(A);
+    h.challenge["version"] = 2;
+    expect(await acceptationSuffisante(h.challenge as never, A)).toBe(true);
+    expect(await reglementsAAccepter(A, "2027-03-02")).toEqual([]);
+    expect(await acceptationSuffisante(h.challenge as never, B)).toBe(false);
+  });
+});
+
 describe("liste des règlements à accepter", () => {
+  it("challenge fini, client pas encore payé : l'accord est encore demandé", async () => {
+    h.challenge["paiementJusquAu"] = new Date("2027-05-15T00:00:00Z");
+    expect(await reglementsAAccepter(A, "2027-04-20")).toEqual([{ id: CH, titre: "Essai" }]);
+    expect(await reglementsAAccepter(A, "2027-05-16")).toEqual([]);
+  });
+
+  it("première prime validée, complément en attente : l'accord est encore demandé", async () => {
+    h.primes = [{ apporteurId: A, challengeId: CH, statut: "validee" }];
+    expect(await reglementsAAccepter(A, "2027-06-01")).toEqual([{ id: CH, titre: "Essai" }]);
+  });
+
   it("un challenge terminé ne reste demandé qu'à celui dont la prime attend", async () => {
     h.primes = [{ apporteurId: A, challengeId: CH, statut: "a_valider" }];
     expect(await reglementsAAccepter(A, "2027-05-01")).toEqual([{ id: CH, titre: "Essai" }]);
@@ -135,5 +195,48 @@ describe("liste des règlements à accepter", () => {
     await clic(A);
     expect(await reglementsAAccepter(A, "2027-03-02")).toEqual([]);
     expect(await reglementsAAccepter(B, "2027-03-02")).toEqual([{ id: CH, titre: "Essai" }]);
+  });
+});
+
+describe("accord reçu par e-mail, saisi en console", () => {
+  it("une ligne « courriel_archive » avec qui l'a saisie ; la prime n'est plus bloquée", async () => {
+    expect(await acceptationSuffisante(h.challenge as never, A)).toBe(false);
+    expect(await recu()).toEqual({ ok: true });
+    expect(await recu()).toEqual({ ok: true });
+    expect(h.lignes).toHaveLength(1);
+    expect(h.lignes[0]).toMatchObject({
+      apporteurId: A,
+      versionReglement: 1,
+      empreinteSha256: "a".repeat(64),
+      canal: "courriel_archive",
+      saisiePar: "adm-1",
+    });
+    expect(h.lignes[0]!["ipHash"]).toBeUndefined();
+    expect(await acceptationSuffisante(h.challenge as never, A)).toBe(true);
+  });
+
+  it("déjà saisi en même temps : l'unicité en base suffit ; une autre panne remonte", async () => {
+    h.erreurEcriture = { code: "P2002" };
+    expect(await recu()).toEqual({ ok: true });
+    h.erreurEcriture = { code: "P1001" };
+    await expect(recu()).rejects.toMatchObject({ code: "P1001" });
+  });
+
+  it.each([
+    ["règlement sans demande", { reglement: "Sans inscription." }],
+    ["sans empreinte", { reglementSha256: null }],
+  ])("%s : rien n'est écrit", async (_n, extra) => {
+    Object.assign(h.challenge, extra);
+    expect(await recu()).toEqual({ ok: false, code: "indisponible" });
+    expect(h.lignes).toHaveLength(0);
+  });
+});
+
+describe("console : accords manquants", () => {
+  it("ceux qui n'ont rien donné, et personne quand rien n'est demandé", async () => {
+    await clic(A);
+    expect(await accordsManquants(CH, [A, B])).toEqual(new Set([B]));
+    h.challenge["reglement"] = "Sans inscription.";
+    expect(await accordsManquants(CH, [A, B])).toEqual(new Set());
   });
 });

@@ -40,6 +40,7 @@ import {
   verseeAuPlusTard,
 } from "../challenge-avancement";
 import { constaterChallenges } from "../challenge-constat";
+import { empreinteChallenge } from "../challenge-regles";
 
 const ATTENTE = "La prime attend 30 jours après la remise du rapport de chaque Journée.";
 const PALIERS = [
@@ -94,7 +95,32 @@ async function ligne(apporteurId = A1, le = "2027-02-21"): Promise<LigneAvanceme
   if (r.etat !== "ok") throw new Error(`état ${r.etat}`);
   return r.ligne;
 }
-const constater = (le: string) => constaterChallenges(new Date(`${le}T07:00:00Z`));
+/** Comme la publication : l'empreinte couvre la règle et ses niveaux (relue par le constat). */
+const figerEmpreinte = () => {
+  for (const c of h.e.challenges) {
+    const jour = (k: string) => (c[k] as Date).toISOString().slice(0, 10);
+    c["reglementSha256"] = empreinteChallenge(
+      {
+        ...(c as unknown as Parameters<typeof empreinteChallenge>[0]),
+        debutLe: jour("debutLe"),
+        finLe: jour("finLe"),
+        paiementJusquAu: jour("paiementJusquAu"),
+        affiche: null,
+      },
+      (h.e.paliers ?? [])
+        .filter((l) => l["challengeId"] === c["id"])
+        .map((l) => ({
+          marche: l["rang"] as number,
+          seuil: l["seuilJournees"] as number,
+          montantHtCents: l["montantHtCents"] as number,
+        })),
+    );
+  }
+};
+const constater = (le: string) => {
+  figerEmpreinte();
+  return constaterChallenges(new Date(`${le}T07:00:00Z`));
+};
 
 beforeEach(() => {
   Object.assign(h.e, neuf(), {
