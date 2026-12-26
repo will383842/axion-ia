@@ -11,8 +11,9 @@
 --r:12px;--r-s:8px;--ease:cubic-bezier(.16,1,.3,1)}
 .esp, .esp *{box-sizing:border-box}
 .esp{margin:0;background:var(--bg);color:var(--fg);font:500 1rem/1.55 var(--sans);overflow-wrap:anywhere}
-.esp h1, .esp h2, .esp h3, .esp p, .esp ul, .esp ol, .esp dl, .esp dd, .esp figure, .esp fieldset{margin:0;padding:0}
-.esp ul, .esp ol{list-style:none}
+/* D2 : les formulaires repris (`.reprise`) gardent leurs propres marges ; `:where` ne change pas la priorité de la règle. */
+.esp h1:where(:not(.reprise *)), .esp h2:where(:not(.reprise *)), .esp h3:where(:not(.reprise *)), .esp p:where(:not(.reprise *)), .esp ul:where(:not(.reprise *)), .esp ol:where(:not(.reprise *)), .esp dl:where(:not(.reprise *)), .esp dd:where(:not(.reprise *)), .esp figure:where(:not(.reprise *)), .esp fieldset:where(:not(.reprise *)){margin:0;padding:0}
+.esp ul:where(:not(.reprise *)), .esp ol:where(:not(.reprise *)){list-style:none}
 .esp a{color:inherit}
 .esp img, .esp svg{max-width:100%}
 .esp .sprite{position:absolute;width:0;height:0}
@@ -78,7 +79,7 @@
 .esp .item{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;justify-content:space-between}
 .esp .item>.grow{flex:1 1 220px}
 .esp .item .grow b{display:block;font-weight:800;color:var(--mocha);font-size:1.0625rem}
-.esp .item .grow span{display:block;color:var(--fg-soft);font-size:.9375rem}
+.esp .item .grow span:where(:not(.pic)){display:block;color:var(--fg-soft);font-size:.9375rem}
 .esp .mono{font:500 .875rem ui-monospace,Menlo,monospace;color:var(--fg-muted)}
 .esp .acts{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center}
 .esp .tag{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 12px 0 10px;border-radius:999px;font-weight:800;font-size:.875rem;white-space:nowrap}
@@ -159,7 +160,7 @@
 }
 .esp .sans-js-ok{}
 @media (max-width:359px){
-.esp .hd-user .av{display:none}
+.esp .hd-user .av, .esp .sh-stag .hd-lbl{display:none}
 .esp .hd-in{gap:8px;padding:8px 12px}
 .esp .hd-lbl{padding-left:8px;font-size:.875rem}
 .esp .card{padding:14px}
@@ -184,8 +185,45 @@
 .esp .lst-r .grow b{display:block}
 .esp .gal{display:grid;gap:16px}
 .esp .pastille{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.esp .ni .pastille{margin-left:5px}
 .esp .regle{font-size:.9375rem;color:var(--fg-soft)}
 .esp .regle b{color:var(--mocha)}
+/* D10 : deux blocs voisins ne se touchent plus au téléphone. */
+.esp .grid2{display:grid;gap:18px}
+.esp .grid2>.card+.card, .esp .cote>.card+.card{margin-top:0}
+.esp .grid2-bas{margin-top:18px}
+/* D9 : le formulaire envoyé laisse place à un paragraphe de remerciement ; l'annonce et le compteur du menu suivent. */
+.esp .af-fait{display:none}
+.esp:has(.ouvert>.formu>p) :is(.af-attend,.ni .pastille){display:none}
+.esp:has(.ouvert>.formu>p) .af-fait{display:inline}
+/* D15 : cases et ronds à la couleur de la marque, jamais le bleu du navigateur. */
+.esp input:is([type=checkbox],[type=radio]){accent-color:var(--tc)}
+/* Formulaires repris (D3, D11, D14) : tenue de la charte, sans toucher aux composants. */
+.esp .reprise input:is([type=checkbox],[type=radio]){width:20px;height:20px;flex:none}
+.esp .reprise label:has(>input:is([type=checkbox],[type=radio])){min-height:44px}
+.esp .reprise label.cursor-pointer:has(>input){display:inline-flex;align-items:center;gap:8px}
+.esp .reprise a.underline{display:inline-flex;align-items:center;min-height:44px;color:var(--tc-deep);font-weight:700}
+.esp .reprise .text-xs{font-size:.875rem;line-height:1.5}
+.esp .reprise .text-primary{color:var(--tc-deep)}
+.esp .reprise :focus-visible{--tw-ring-color:var(--mocha)}
+.esp .reprise button[aria-pressed=true].bg-gray-900{background:var(--tc);border-color:var(--tc);color:var(--color-paper)}
+.esp .reprise button.bg-terracotta{min-height:56px;padding:0 24px;border-radius:var(--r);font:800 1.0625rem/1.2 var(--sans)}
+.esp .reprise :is(th,td){overflow-wrap:normal}
+.esp .reprise :is(th,td:not(:first-child)){white-space:nowrap}
+.esp .reprise td:first-child{overflow-wrap:anywhere}
+/* D3 : feuille d'émargement et signature, titre à mot d'accent, scène en tête, contenu en carte. */
+.esp .sh-jeton .mn:has(>.piece){max-width:760px}
+.esp .piece .us-scene{float:right;width:min(32vw,190px);margin:0 0 12px 16px}
+.esp .piece>div{max-width:none;padding:0}
+.esp .piece :is(section,ul){clear:both}
+.esp .piece h1{font:800 clamp(1.75rem,5.4vw,2.5rem)/1.1 var(--sans);letter-spacing:-.02em;color:var(--mocha);text-wrap:balance}
+.esp .piece h1 em{display:inline-block;font:italic 400 1.04em var(--acc);font-variation-settings:"opsz" 144,"SOFT" 100;color:var(--tc-deep)}
+.esp .piece.card, .esp .piece>div>ul>li{border:2px solid var(--mocha);border-radius:24px;box-shadow:8px 8px 0 var(--color-pep-peche)}
+.esp .piece.card{padding:22px}
+@media (max-width:767px){
+/* D12 : la description prend toute la largeur, l'action passe dessous. */
+.esp .item>.row.grow{flex-basis:100%}
+}
 @media (min-width:768px){
 .esp .logo svg{width:104px;height:44px}
 .esp .hd-in{padding:10px 24px;gap:20px}
@@ -201,7 +239,6 @@
 .esp .pad{height:180px}
 .esp .btn.full-m{width:auto}
 .esp .grid2{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px;align-items:start}
-.esp .grid2 .card+.card{margin-top:0}
 .esp .etat{padding:44px 40px}
 .esp .item{flex-wrap:nowrap}
 .esp .btns2{grid-template-columns:1fr 1fr}
@@ -213,12 +250,23 @@
 @media (min-width:1024px){
 .esp .nav-d{display:flex;gap:2px;margin-left:28px}
 .esp .hd-lbl{white-space:nowrap;flex:none}
-.esp .hd-user{flex:none}
-.esp .hd-nom{display:inline;flex:none}
+/* D1 : le nom se raccourcit au lieu de pousser « Se déconnecter » hors de l'écran ; sous 1280 px, l'en-tête se resserre. */
+.esp .nav-d, .esp .hd-user .av, .esp .quit-w{flex:none}
+.esp .sh-stag .hd-in{max-width:1440px}
+.esp .hd-nom{display:block;flex:0 1 auto;min-width:0}
 .esp .quit span{display:inline}
 .esp .quit{padding:0 10px;white-space:nowrap}
 .esp .tabs-m, .esp .seg{display:none}
 .esp .mn{padding-bottom:72px}
+}
+@media (max-width:1399px){
+.esp .sh-stag .hd-nom{display:none}
+}
+@media (min-width:1024px) and (max-width:1279px){
+.esp .sh-stag .hd-in{gap:12px}
+.esp .sh-stag .hd-lbl{display:none}
+.esp .sh-stag .nav-d{margin-left:8px}
+.esp .sh-stag .ni{padding:0 10px}
 }
 @media (min-width:1100px){
 .esp .sh.large .cols2{grid-template-columns:repeat(3,minmax(0,1fr))}

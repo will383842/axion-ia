@@ -6,6 +6,8 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 
+import { SceneUsage } from "@/components/pages-2027/usage/ScenesUsage";
+
 import { ChassisJeton, EnTete, Etat, Ico, LienEcrire } from "./pieces";
 
 /* ───────────── Accès ───────────── */
@@ -38,7 +40,7 @@ export function DemanderAcces2027({ children }: { children: ReactNode }) {
         phrase="Saisissez l’adresse e-mail utilisée pour votre formation. Vous recevez un lien personnel."
       />
       <div className="centre">
-        <div className="card">{children}</div>
+        <div className="card reprise">{children}</div>
         <p className="micro">Vos attestations et vos questionnaires vous y attendent.</p>
       </div>
     </ChassisJeton>
@@ -78,11 +80,14 @@ export function LienEmargement2027({
   );
 }
 
-/** Feuille d'émargement : le formulaire existant (`EmargementForm`, signature tracée) est posé tel quel. */
+/** Feuille d'émargement : le formulaire existant (`EmargementForm`, signature tracée) garde son titre ; la scène l'accompagne. */
 export function FeuilleEmargement2027({ children }: { children: ReactNode }) {
   return (
     <ChassisJeton>
-      <div className="reprise">{children}</div>
+      <div className="reprise piece">
+        <SceneUsage nom="emargement" />
+        {children}
+      </div>
     </ChassisJeton>
   );
 }
@@ -181,7 +186,7 @@ export function Enquete2027({
       <EnTete
         surt="Démarche qualité · Axion-IA.com"
         titre={{ avant: "Votre avis d’", accent: "entreprise cliente" }}
-        phrase={`Formation ${titreSession}${client ? ` — pour ${client}` : ""}, achevée le ${dateFin}.`}
+        phrase={`Formation ${titreSession}${client ? `, pour ${client}` : ""}, achevée le ${dateFin}.`}
       />
       {dejaRepondu ? (
         <Etat
@@ -226,11 +231,14 @@ export function MessageSigner2027({
   );
 }
 
-/** Formulaire de signature existant (`PieceSignatureForm`) posé tel quel dans le châssis. */
+/** Formulaire de signature existant (`PieceSignatureForm`) dans une carte : l'écran de succès y prend place aussi. */
 export function PieceASigner2027({ children }: { children: ReactNode }) {
   return (
     <ChassisJeton>
-      <div className="reprise">{children}</div>
+      <div className="card reprise piece">
+        <SceneUsage nom="devis" />
+        {children}
+      </div>
     </ChassisJeton>
   );
 }

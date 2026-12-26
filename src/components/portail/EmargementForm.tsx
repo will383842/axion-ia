@@ -117,26 +117,29 @@ export function EmargementForm({
   return (
     <div className="mx-auto w-full max-w-2xl px-4 py-8">
       <header className="mb-6">
-        <h1 className="text-xl font-semibold text-gray-900">Feuille d&apos;émargement</h1>
-        <p className="mt-1 text-sm text-gray-600">
+        <h1 className="text-fg text-xl font-semibold">
+          Feuille <em className="not-italic">d&apos;émargement</em>
+        </h1>
+        <p className="text-fg-soft mt-1 text-sm">
           {stagiaireNom} · {formationIntitule}
         </p>
-        <p className="mt-1 text-sm text-gray-600">{organisme}</p>
+        <p className="text-fg-soft mt-1 text-sm">{organisme}</p>
       </header>
 
-      <p className="mb-6 text-sm text-gray-700" role="status">
+      <p className="text-fg-soft mb-6 text-sm" role="status">
         {restants === 0
           ? "Aucune demi-journée à signer pour le moment."
-          : `${restants} demi-journée(s) à signer.`}
+          : `${restants} demi-journée${restants > 1 ? "s" : ""} à signer.`}
       </p>
 
       <ul className="flex flex-col gap-4">
         {creneaux.map((c) => (
-          <li key={c.id} className="rounded-lg border border-gray-200 bg-white p-4">
+          <li key={c.id} className="border-border bg-paper rounded-lg border p-4">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <div>
-                <p className="font-medium text-gray-900">
-                  {c.jourLisible} — {c.demiJourneeLisible}
+                <p className="text-fg font-medium">
+                  {c.jourLisible} :{" "}
+                  <span className="whitespace-nowrap">{c.demiJourneeLisible}</span>
                 </p>
                 {/*
                   « Journée » n'est pas un ornement : ces horaires sont ceux de
@@ -144,12 +147,12 @@ export function EmargementForm({
                   au-dessus. Affichés nus, les deux demi-journées d'un même jour
                   portaient la même plage sans que rien ne l'explique.
                 */}
-                <p className="text-sm text-gray-600">
+                <p className="text-fg-soft text-sm">
                   Journée : {c.horaires}
                   {c.formateurNom !== "" && ` · ${c.formateurNom}`}
                 </p>
                 {c.horairesDemiJournee !== undefined && (
-                  <p className="text-sm text-gray-600">
+                  <p className="text-fg-soft text-sm">
                     Signature ouverte pendant la demi-journée : {c.horairesDemiJournee}
                   </p>
                 )}
@@ -159,18 +162,18 @@ export function EmargementForm({
                 <span className="text-sm font-medium text-green-700">Signé</span>
               )}
               {c.etat === "pas_encore_commence" && (
-                <span className="text-sm text-gray-500">Pas encore commencé</span>
+                <span className="text-fg-soft text-sm">Pas encore commencé</span>
               )}
               {c.etat === "clos" && (
-                <span className="text-sm text-gray-500">
-                  Terminée — signature fermée. Prévenez votre organisme.
+                <span className="text-fg-soft text-sm">
+                  Terminée, signature fermée. Prévenez votre organisme.
                 </span>
               )}
               {c.etat === "signable" && ouvert !== c.id && (
                 <button
                   type="button"
                   onClick={() => ouvrir(c.id)}
-                  className="rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white"
+                  className="bg-terracotta rounded-md px-4 py-2 text-sm font-medium text-white"
                 >
                   Signer
                 </button>
@@ -178,8 +181,8 @@ export function EmargementForm({
             </div>
 
             {ouvert === c.id && (
-              <div className="mt-4 border-t border-gray-200 pt-4">
-                <div className="mb-4 flex flex-col gap-2 text-xs text-gray-700">
+              <div className="border-border mt-4 border-t pt-4">
+                <div className="text-fg-soft mb-4 flex flex-col gap-2 text-xs">
                   {c.mentions.map((m) => (
                     <p key={m.slice(0, 40)}>{m}</p>
                   ))}
@@ -204,7 +207,7 @@ export function EmargementForm({
                         value={nom}
                         onChange={(e) => setNom(e.target.value)}
                         autoComplete="name"
-                        className="rounded-md border border-gray-400 px-3 py-2"
+                        className="border-border-field rounded-md border px-3 py-2"
                       />
                     </label>
 
@@ -246,7 +249,7 @@ export function EmargementForm({
                     type="button"
                     onClick={() => envoyer(c.id)}
                     disabled={!pretASigner || isPending}
-                    className="rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+                    className="bg-terracotta rounded-md px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
                   >
                     {isPending ? "Enregistrement…" : "Valider ma signature"}
                   </button>

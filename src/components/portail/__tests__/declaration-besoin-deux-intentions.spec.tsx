@@ -62,7 +62,9 @@ describe("déclaration d'un besoin — deux intentions, deux enregistrements", (
     fireEvent.change(screen.getByLabelText(/ce dont vous avez besoin/), {
       target: { value: "Une place près de la porte" },
     });
-    expect(screen.getByRole("button", { name: "Transmettre" })).toBeDisabled();
+    // Le bouton reste actif : cliquer DIT ce qui manque (recette du 26/12/2026, D17).
+    fireEvent.click(screen.getByRole("button", { name: "Transmettre" }));
+    expect(screen.getByRole("alert").textContent).toBe("Indiquez d’abord de quoi il s’agit.");
     expect(handicap).not.toHaveBeenCalled();
     expect(amenagement).not.toHaveBeenCalled();
   });

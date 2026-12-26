@@ -138,7 +138,7 @@ export default function DeclarationStructureePortail(props: {
       {props.consentement && disponibles.length > 0 && (
         <fieldset disabled={props.disabled}>
           <legend className="text-sm font-medium text-gray-900">
-            Aménagements proposés — décochez ceux qui ne vous servent pas
+            Aménagements proposés : décochez ceux qui ne vous servent pas
           </legend>
           <ul className="mt-2 space-y-2">
             {disponibles.map((m) => (
@@ -178,7 +178,7 @@ export default function DeclarationStructureePortail(props: {
           disabled={props.disabled}
           rows={2}
           maxLength={catalogue.commentaireMax}
-          placeholder="Commentaire facultatif — sans information médicale."
+          placeholder="Commentaire facultatif, sans information médicale."
           className={props.champ}
           aria-label="Commentaire facultatif sur l'aménagement souhaité"
         />

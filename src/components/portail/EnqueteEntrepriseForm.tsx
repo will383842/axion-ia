@@ -12,11 +12,11 @@ import React, { useState, useTransition } from "react";
 import { soumettreEnqueteEntrepriseAction } from "@/server/actions/qualiopi/enquete-public";
 
 const NOTES: Array<{ valeur: number; libelle: string }> = [
-  { valeur: 1, libelle: "1 — Très insatisfait" },
-  { valeur: 2, libelle: "2 — Insatisfait" },
-  { valeur: 3, libelle: "3 — Correct" },
-  { valeur: 4, libelle: "4 — Satisfait" },
-  { valeur: 5, libelle: "5 — Très satisfait" },
+  { valeur: 1, libelle: "1 : Très insatisfait" },
+  { valeur: 2, libelle: "2 : Insatisfait" },
+  { valeur: 3, libelle: "3 : Correct" },
+  { valeur: 4, libelle: "4 : Satisfait" },
+  { valeur: 5, libelle: "5 : Très satisfait" },
 ];
 
 export function EnqueteEntrepriseForm({ token }: { token: string }): React.ReactElement {
@@ -137,7 +137,7 @@ export function EnqueteEntrepriseForm({ token }: { token: string }): React.React
 
       <button
         type="submit"
-        disabled={isPending || note === null}
+        disabled={isPending}
         className="rounded-lg bg-gray-900 px-5 py-3 text-sm font-medium text-white hover:bg-gray-700 disabled:opacity-50"
       >
         {isPending ? "Envoi…" : "Envoyer notre avis"}

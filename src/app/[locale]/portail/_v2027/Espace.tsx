@@ -9,7 +9,7 @@ import Link from "next/link";
 
 import type { EspaceStagiaire } from "@/server/qualiopi/portail/portail-service";
 
-import { EnTete, Etat, Ico } from "./pieces";
+import { EnTete, Etat, Ico, LienEcrire } from "./pieces";
 
 const date = (d: Date) =>
   new Intl.DateTimeFormat("fr-FR", {
@@ -29,6 +29,28 @@ const dateCourte = (d: Date) =>
 export function plage(debut: Date, fin: Date | null): string {
   if (!fin || debut.getTime() === fin.getTime()) return date(debut);
   return `Du ${date(debut)} au ${date(fin)}`;
+}
+
+/** Jour civil à Paris (« 2026-11-16 ») : une formation d'un jour reste en cours jusqu'au soir. */
+const jour = (d: Date) => d.toLocaleDateString("sv-SE", { timeZone: "Europe/Paris" });
+
+type Formation = Pick<EspaceStagiaire["formations"][number], "statut" | "dateDebut" | "dateFin">;
+
+const estFinie = (f: Formation, maintenant: Date) => jour(f.dateFin) < jour(maintenant);
+const estInterrompue = (f: Formation) => f.statut === "abandon" || f.statut === "exclu";
+
+/**
+ * La formation à montrer sous « Votre formation » : celle en cours, sinon la prochaine, sinon la dernière finie.
+ * Une formation interrompue ne sort que s'il n'y en a pas d'autre.
+ */
+export function formationAMontrer<F extends Formation>(
+  formations: ReadonlyArray<F>,
+  maintenant: Date = new Date(),
+): F | undefined {
+  const suivies = formations.filter((f) => !estInterrompue(f));
+  const parDebut = [...suivies].sort((a, b) => a.dateDebut.getTime() - b.dateDebut.getTime());
+  // Triées par début : la première non finie est celle en cours, à défaut la prochaine.
+  return parDebut.find((f) => !estFinie(f, maintenant)) ?? parDebut.at(-1) ?? formations[0];
 }
 
 /* ───────────── À faire ───────────── */
@@ -56,12 +78,24 @@ export function AFaire2027({
   /** `LienDepotReclamation` existant (rendu seulement si le dépôt en ligne est ouvert). */
   reclamation: ReactNode;
 }) {
+  // Deux phrases dans le HTML : la feuille montre la seconde dès qu'un formulaire est envoyé (aucun JavaScript).
   const phrase =
-    actions.length === 0
-      ? "Vous n’avez rien à faire pour le moment."
-      : actions.length === 1
-        ? "Une chose vous attend."
-        : `${actions.length} choses vous attendent.`;
+    actions.length === 0 ? (
+      "Vous n’avez rien à faire pour le moment."
+    ) : (
+      <>
+        <span className="af-attend">
+          {actions.length === 1
+            ? "Une chose vous attend."
+            : `${actions.length} choses vous attendent.`}
+        </span>
+        <span className="af-fait">
+          {actions.length === 1
+            ? "Merci, vous n’avez plus rien à faire pour le moment."
+            : "Merci, c’est enregistré. S’il reste un questionnaire, il est ci-dessous."}
+        </span>
+      </>
+    );
   const cote = (
     <div className="cote">
       {prochaine ? (
@@ -142,12 +176,27 @@ export function AFaire2027({
 
 /* ───────────── Mes formations ───────────── */
 
-const ETATS: Record<string, { libelle: string; ton: "att" | "neu"; icone: "clock" | "info" }> = {
+interface EtatFormation {
+  libelle: string;
+  ton: "att" | "neu" | "ok";
+  icone: "clock" | "info" | "ok";
+}
+
+const ETATS: Record<string, EtatFormation> = {
   planifiee: { libelle: "Inscrit(e)", ton: "neu", icone: "info" },
   presente: { libelle: "En cours", ton: "att", icone: "clock" },
   abandon: { libelle: "Interrompue", ton: "neu", icone: "info" },
   exclu: { libelle: "Interrompue", ton: "neu", icone: "info" },
 };
+
+/** L'inscription « présente » le reste après la fin : ce sont les dates qui disent où en est la formation. */
+export function etatFormation(f: Formation, maintenant: Date = new Date()): EtatFormation {
+  if (f.statut === "presente") {
+    if (estFinie(f, maintenant)) return { libelle: "Terminée", ton: "ok", icone: "ok" };
+    if (jour(f.dateDebut) > jour(maintenant)) return ETATS["planifiee"]!;
+  }
+  return ETATS[f.statut] ?? { libelle: f.statut, ton: "neu", icone: "info" };
+}
 
 export function Formations2027({ espace }: { espace: EspaceStagiaire }) {
   return (
@@ -168,11 +217,7 @@ export function Formations2027({ espace }: { espace: EspaceStagiaire }) {
       ) : (
         <ul className="liste">
           {espace.formations.map((f, i) => {
-            const e = ETATS[f.statut] ?? {
-              libelle: f.statut,
-              ton: "neu" as const,
-              icone: "info" as const,
-            };
+            const e = etatFormation(f);
             return (
               <li className="card" key={`${f.titre}-${i}`}>
                 <div className="item">
@@ -480,6 +525,23 @@ export function Compte2027({
 
 /* ───────────── Accès refusé ───────────── */
 
-export function AccesRefuse2027({ message }: { message: string }) {
-  return <Etat ton="att" icone="lock" titre="Accès impossible" phrase={message} />;
+export function AccesRefuse2027({
+  message,
+  nouveauLien,
+}: {
+  message: string;
+  /** Vrai quand un nouveau lien suffit (lien absent ou expiré) ; faux quand il faut écrire (profil introuvable). */
+  nouveauLien: boolean;
+}) {
+  return (
+    <Etat ton="att" icone="lock" titre="Accès impossible" phrase={message}>
+      {nouveauLien ? (
+        <Link className="btn" href="/fr/portail/demander-acces" prefetch={false}>
+          <Ico n="mail" />
+          Recevoir un nouveau lien
+        </Link>
+      ) : null}
+      <LienEcrire principal={!nouveauLien} />
+    </Etat>
+  );
 }

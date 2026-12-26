@@ -61,7 +61,10 @@ export function DeclarationBesoinAdaptationForm({
       setError("Indiquez d’abord de quoi il s’agit.");
       return;
     }
-    if (!besoin.trim()) return;
+    if (!besoin.trim()) {
+      setError("Dites-nous ce dont vous avez besoin.");
+      return;
+    }
     setError(null);
 
     const action = nature === "handicap" ? declarerHandicapAction : declarerBesoinAmenagementAction;
@@ -125,7 +128,7 @@ export function DeclarationBesoinAdaptationForm({
                 className="mt-1 shrink-0"
               />
               <span className="text-fg">
-                J&apos;ai besoin d&apos;un aménagement pratique — matériel, rythme, accès à la
+                J&apos;ai besoin d&apos;un aménagement pratique : matériel, rythme, accès à la
                 salle, organisation.
                 <span className="text-fg-muted block text-xs">
                   Nous enregistrons votre besoin et l&apos;équipe le prépare. Rien n&apos;est
@@ -189,7 +192,7 @@ export function DeclarationBesoinAdaptationForm({
           <div className="flex gap-3">
             <button
               type="submit"
-              disabled={isPending || !besoin.trim() || nature === null}
+              disabled={isPending}
               className="bg-primary text-primary-fg hover:bg-primary-hover focus-visible:ring-primary rounded-md px-4 py-2 text-sm font-medium focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:opacity-50"
             >
               {isPending ? "Envoi..." : "Transmettre"}

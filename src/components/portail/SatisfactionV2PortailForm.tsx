@@ -187,7 +187,7 @@ export function SatisfactionV2PortailForm({
             disabled={isPending}
             className={champ}
           >
-            <option value="">—</option>
+            <option value="">Choisir</option>
             {MISE_EN_PRATIQUE.map((m) => (
               <option key={m} value={m}>
                 {m}

@@ -299,7 +299,7 @@ export function PositionnementPortailForm({
             disabled={isPending}
             className={champ}
           >
-            <option value="">—</option>
+            <option value="">Choisir</option>
             {FREQUENCES.map((f) => (
               <option key={f} value={f}>
                 {f}
@@ -434,7 +434,7 @@ export function PositionnementPortailForm({
             disabled={isPending}
             rows={2}
             maxLength={1000}
-            placeholder="Précisez si vous le souhaitez — transmis de façon confidentielle au référent handicap."
+            placeholder="Précisez si vous le souhaitez : transmis de façon confidentielle au référent handicap."
             className={`${champ} mt-3`}
             aria-label="Précision sur le besoin d'aménagement"
           />
