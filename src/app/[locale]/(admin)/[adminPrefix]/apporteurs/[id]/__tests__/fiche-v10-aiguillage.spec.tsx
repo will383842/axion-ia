@@ -352,6 +352,11 @@ describe("interrupteur éteint : la fiche est identique à main", () => {
         // Seul écart voulu (lot 4-G) : ce jeu n'a aucune signature, la fiche le dit. La
         // référence figée n'est pas régénérée : l'écart est retiré avant comparaison.
         expect(sansAvisDePreuve(html)).toBe(readFileSync(fichier, "utf8"));
+        // L'écart retiré doit EXISTER, une fois, sur l'onglet Contrat, et nulle part ailleurs.
+        const attendu =
+          onglet === "contrat" && (statut === "signe" || statut === "resilie") ? 1 : 0;
+        expect(html.split('data-preuve-contrat="true"').length - 1).toBe(attendu);
+        expect(html.split(">non enregistrée<").length - 1).toBe(attendu);
       });
     }
   }

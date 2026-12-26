@@ -14,11 +14,11 @@ export function ListeContratsSansPreuve({
   return (
     <AdminPageShell width="wide">
       <AdminPageHeader
-        title="Contrats sans preuve enregistrée"
+        title="Contrats sans preuve"
         description="Contrats signés ou terminés dont la preuve manque dans le dossier. Les dossiers d'essai ne sont pas comptés."
       />
       <p>
-        <Link href={base} className="underline">
+        <Link href={base} className="inline-flex min-h-[44px] items-center underline">
           Voir tous les apporteurs
         </Link>
       </p>
@@ -29,11 +29,11 @@ export function ListeContratsSansPreuve({
           {lignes.map((l) => (
             <li
               key={l.id}
-              className="flex min-h-[44px] flex-wrap items-center justify-between gap-3 rounded-[var(--radius-admin-md)] border border-[color:var(--color-admin-border)] bg-[color:var(--color-admin-paper)] p-[var(--space-admin-4)]"
+              className="flex min-h-[44px] flex-wrap items-center justify-between gap-3 rounded-[var(--radius-admin-md)] border border-[color:var(--color-admin-border)] bg-[color:var(--color-admin-paper)] px-[var(--space-admin-4)] py-1"
             >
               <Link
                 href={`${base}/${l.id}?onglet=contrat`}
-                className="min-w-0 font-medium [overflow-wrap:anywhere] underline"
+                className="flex min-h-[44px] min-w-0 items-center font-medium [overflow-wrap:anywhere] underline"
               >
                 {l.nom}
               </Link>

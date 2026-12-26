@@ -36,7 +36,10 @@ import type {
 } from "../../prisma/generated/client";
 import { Prisma as PrismaRuntime } from "../../prisma/generated/client";
 import { capturerException } from "@/lib/observability/sentry-capture";
-import { estDossierEssaiPoseParLEquipe } from "@/features/apporteurs-reseau/dossier-essai";
+import {
+  estDossierEssaiPoseParLEquipe,
+  PREFIXE_NOTE_ESSAI,
+} from "@/features/apporteurs-reseau/dossier-essai";
 import {
   envoisDuDirigeant,
   questionnairesDuDirigeant,
@@ -3723,6 +3726,8 @@ export interface EraseReseauApporteurResult {
    * ⚠️ Nombre à REMONTER à Will par l'appelant : rien n'est supprimé, il décide de la suite.
    */
   connexionsMisesAEcart?: number;
+  /** Présent et vrai : dossier gardé parce que le PDF du contrat manque. ⚠️ À REMONTER à Will. */
+  contratSansPdf?: true;
 }
 
 export async function eraseReseauApporteurForEmail(
@@ -3882,10 +3887,8 @@ export async function eraseReseauApporteurForEmail(
   // après contresignature reste conservé (obligation légale), d'où le PDF et non le statut.
   // Contresigné SANS PDF référencé (hors dossier d'essai) : la date n'est posée qu'avec le contrat,
   // le dossier est donc gardé et signalé, plutôt que d'effacer la dernière trace d'un vrai contrat.
-  const sansPdf =
-    a.signeParSocieteAt !== null &&
-    a.contratSigneCle === null &&
-    !estDossierEssaiPoseParLEquipe({ noteInterne: a.noteInterne ?? null });
+  const essai = estDossierEssaiPoseParLEquipe({ noteInterne: a.noteInterne ?? null });
+  const sansPdf = a.signeParSocieteAt !== null && a.contratSigneCle === null && !essai;
   if (sansPdf)
     capturerException(new Error("effacement : contrat contresigné sans PDF, dossier gardé"), {
       tags: { action: "rgpd-erase", step: "contrat-sans-pdf" },
@@ -3907,12 +3910,18 @@ export async function eraseReseauApporteurForEmail(
   if (conserver) {
     await prisma.apporteurReseau.update({
       where: { id: a.id },
-      data: { telephone: null, noteInterne: null, versionLien: { increment: 1 } },
+      data: {
+        telephone: null,
+        // La marque d'essai (sans le reste de la note) reste : sinon l'essai gardé passerait pour un vrai dossier.
+        noteInterne: essai ? `${PREFIXE_NOTE_ESSAI}: note vidée` : null,
+        versionLien: { increment: 1 },
+      },
     });
     return {
       apporteur: "conserve_obligation_legale",
       presentationsAnonymisees: presentations.count,
       connexionsMisesAEcart,
+      ...(sansPdf ? { contratSansPdf: true as const } : {}),
     };
   }
   // Dossier NON conservé par obligation légale : les PDF signés (nom tapé, identité du

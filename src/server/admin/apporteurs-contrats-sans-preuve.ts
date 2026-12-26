@@ -11,11 +11,22 @@ export const FILE_CONTRATS_SANS_PREUVE = "contrats-sans-preuve";
 
 export async function idsContratsSansPreuve(): Promise<string[]> {
   if (process.env["DATABASE_URL"]?.includes("stub.invalid")) return [];
-  const dossiers = await prisma.apporteurReseau.findMany({
-    where: { statut: { in: ["signe", "resilie"] }, effaceLe: null },
-    orderBy: [{ creeAt: "asc" }, { id: "asc" }],
-    select: { id: true, signatureApporteur: true, contratSigneCle: true, noteInterne: true },
-  });
+  // La signature porte le TEXTE du contrat (environ 110 Ko) : la base n'en rend que la version, car ce
+  // compte est lu à chaque page de la console. `jsonb_typeof` garde le sens de `preuveContrat`.
+  const dossiers = await prisma.$queryRaw<
+    Array<{
+      id: string;
+      signatureApporteur: unknown;
+      contratSigneCle: string | null;
+      noteInterne: string | null;
+    }>
+  >`SELECT id,
+      CASE WHEN jsonb_typeof(signature_apporteur) = 'object'
+        THEN jsonb_build_object('version', signature_apporteur -> 'version') END AS "signatureApporteur",
+      contrat_signe_cle AS "contratSigneCle", note_interne AS "noteInterne"
+    FROM apporteurs_reseau
+    WHERE statut IN ('signe', 'resilie') AND efface_le IS NULL
+    ORDER BY cree_at ASC, id ASC`;
   return dossiers
     .filter(
       (d) =>

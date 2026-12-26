@@ -276,8 +276,26 @@ describe("effacement : les PDF signés quittent R2 si le dossier n'est pas conse
     });
     const r = await eraseReseauApporteurForEmail("claire@exemple.fr");
     expect(r.apporteur).toBe(attendu);
+    expect(r.contratSansPdf).toBe(signalements === 1 ? true : undefined);
     expect(h.captureException).toHaveBeenCalledTimes(signalements);
     expect(JSON.stringify(h.captureException.mock.calls)).not.toContain("claire");
+  });
+
+  it("essai gardé pour sa commission : la marque d'essai reste, le reste de la note part", async () => {
+    h.appFindUnique.mockResolvedValue({
+      id: ID,
+      signeParSocieteAt: new Date(),
+      contratCle: null,
+      contratSigneCle: null,
+      noteInterne: "ESSAI recette 10/12/2026 : appeler Claire",
+      _count: { commissions: 1 },
+    });
+    const r = await eraseReseauApporteurForEmail("claire@exemple.fr");
+    expect(r.apporteur).toBe("conserve_obligation_legale");
+    expect(r.contratSansPdf).toBeUndefined();
+    const note = h.appUpdate.mock.calls[0]![0].data.noteInterne as string;
+    expect(note.startsWith("ESSAI recette ")).toBe(true);
+    expect(note).not.toContain("Claire");
   });
 
   it("dossier avec commissions : conservé, PDF gardés", async () => {

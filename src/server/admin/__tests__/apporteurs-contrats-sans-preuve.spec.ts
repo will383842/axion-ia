@@ -5,11 +5,10 @@ const h = vi.hoisted(() => ({ dossiers: [] as Array<Record<string, unknown>>, wh
 
 vi.mock("@/lib/prisma", () => ({
   prisma: {
-    apporteurReseau: {
-      findMany: async (a: { where: { statut?: unknown } }) => {
-        h.where(a.where);
-        return typeof a.where.statut === "object" ? h.dossiers : [];
-      },
+    apporteurReseau: { findMany: async () => [] },
+    $queryRaw: async (sql: TemplateStringsArray) => {
+      h.where(sql.join("?"));
+      return h.dossiers;
     },
     commissionApporteur: { findFirst: async () => null },
     pieceApporteur: { findMany: async () => [] },
@@ -55,10 +54,9 @@ const ligne = async (contrats?: boolean) =>
 describe("contrats sans preuve", () => {
   it("compte les vrais dossiers incomplets, jamais les essais", async () => {
     expect(await idsContratsSansPreuve()).toEqual(["sans-signature", "sans-version", "sans-pdf"]);
-    expect(h.where).toHaveBeenCalledWith({
-      statut: { in: ["signe", "resilie"] },
-      effaceLe: null,
-    });
+    expect(h.where.mock.calls[0]![0]).toContain(
+      "statut IN ('signe', 'resilie') AND efface_le IS NULL",
+    );
   });
   it("administrateur : la ligne, son nombre et son lien vers la liste filtrée", async () => {
     expect(await ligne(true)).toMatchObject({
@@ -69,9 +67,6 @@ describe("contrats sans preuve", () => {
   });
   it("autre rôle : aucune ligne, aucune lecture", async () => {
     expect(await ligne()).toBeUndefined();
-    expect(h.where.mock.calls.map((c) => c[0])).not.toContainEqual({
-      statut: { in: ["signe", "resilie"] },
-      effaceLe: null,
-    });
+    expect(h.where).not.toHaveBeenCalled();
   });
 });
