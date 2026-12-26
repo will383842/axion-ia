@@ -489,7 +489,8 @@ export function PieceSignatureForm({
   return (
     <div className="mx-auto w-full max-w-2xl px-4 py-10">
       <h1 className="text-fg text-xl font-semibold">
-        {`${pieceLibelle.charAt(0).toUpperCase()}${pieceLibelle.slice(1)} ${numeroAffiche}`}
+        {`${pieceLibelle.charAt(0).toUpperCase()}${pieceLibelle.slice(1)} `}
+        <em className="not-italic">{numeroAffiche}</em>
       </h1>
       {numeroPieceSecondaire !== null && (
         <p className="text-fg-soft mt-1 text-xs" data-testid="numero-piece">
@@ -498,8 +499,8 @@ export function PieceSignatureForm({
       )}
       <p className="text-fg-soft mt-1 text-sm">
         {clientRaisonSociale !== null && clientRaisonSociale !== ""
-          ? `Établie par ${organismeNom} à l'attention de ${clientRaisonSociale}.`
-          : `Établie par ${organismeNom}.`}
+          ? `Document établi par ${organismeNom} à l'attention de ${clientRaisonSociale}.`
+          : `Document établi par ${organismeNom}.`}
         {dateValiditeLisible !== null ? ` Valable jusqu'au ${dateValiditeLisible}.` : ""}
         {dateValiditeLisible !== null &&
         dateValiditeImprimee !== null &&
@@ -674,7 +675,7 @@ export function PieceSignatureForm({
                       {f.lignes.length > 0 && (
                         <ul className="text-fg-soft mt-2 list-disc pl-5 text-xs">
                           {f.lignes.map((l, i) => (
-                            <li key={i}>{`${l.libelle} — ${l.quantite} × ${l.prixLisible}`}</li>
+                            <li key={i}>{`${l.libelle} : ${l.quantite} × ${l.prixLisible}`}</li>
                           ))}
                         </ul>
                       )}
@@ -722,7 +723,7 @@ export function PieceSignatureForm({
                         className="mt-1"
                       />
                       <span>
-                        {`${a.libelle} — ${a.prixHtLisible}`}
+                        {`${a.libelle} : ${a.prixHtLisible}`}
                         {!a.facultative ? " (incluse)" : ""}
                         {a.dependDeLibelles.length > 0 && (
                           <span className="text-fg-soft block text-xs">
@@ -849,7 +850,7 @@ export function PieceSignatureForm({
             <SignaturePad
               onChange={setTrace}
               disabled={enCours}
-              label="Zone de signature — tracez votre signature"
+              label="Zone de signature : tracez votre signature"
               onBasculerAccessible={() => {
                 setModeAccessible(true);
                 setTrace(null);

@@ -14,6 +14,7 @@ vi.mock("@/lib/refonte/choix", () => ({
   pageNouvelle: vi.fn(async () => true),
   avecApercu: (_id: string, m: unknown) => m,
 }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
 vi.mock("next/image", () => ({
   // eslint-disable-next-line @next/next/no-img-element
   default: ({ src, alt }: { src: string; alt: string }) => <img src={src} alt={alt} />,
@@ -31,13 +32,17 @@ import {
   Presence2027,
 } from "@/app/[locale]/portail/_v2027/Ecrans";
 import {
+  AccesRefuse2027,
   AFaire2027,
   Compte2027,
   Documents2027,
   Formations2027,
   Supports2027,
+  formationAMontrer,
 } from "@/app/[locale]/portail/_v2027/Espace";
 import { ChassisStagiaire } from "@/app/[locale]/portail/_v2027/pieces";
+import { EmargementForm } from "@/components/portail/EmargementForm";
+import { PieceSignatureForm } from "@/components/portail/PieceSignatureForm";
 import { REFONTE } from "@/lib/refonte/pages";
 
 const RACINE = resolve(__dirname, "../../..");
@@ -332,5 +337,157 @@ describe("0 Ko de JavaScript ajouté", () => {
   it("aucun fichier de présentation ne déclare « use client »", () => {
     for (const f of readdirSync(resolve(RACINE, P, "_v2027")))
       expect(lire(`${P}/_v2027/${f}`), f).not.toMatch(/["']use client["']/);
+  });
+});
+
+/* Recette à l'écran du 26/12/2026 (défauts D1 à D17) : ce qui se prouve sans navigateur. */
+describe("défauts de la recette", () => {
+  const css = lire("public/refonte/pages/espaces-connectes.css");
+  const creneau = (id: string, demiJourneeLisible: string) => ({
+    id,
+    jourLisible: "11 mars 2027",
+    demiJourneeLisible,
+    horaires: "9h00-17h00",
+    formateurNom: "Formateur Exemple",
+    etat: "signable" as const,
+    mentions: ["Mention."],
+  });
+  const emarger = (n: number) =>
+    renderToStaticMarkup(
+      <FeuilleEmargement2027>
+        <EmargementForm
+          token="t"
+          stagiaireNom="Prénom Nom"
+          formationIntitule="Formation IA"
+          organisme="Organisme Exemple"
+          creneaux={[creneau("a", "la matinée"), creneau("b", "l'après-midi")].slice(0, n)}
+          signerAction={vi.fn()}
+        />
+      </FeuilleEmargement2027>,
+    );
+  const signer = (pieceLibelle: string) =>
+    renderToStaticMarkup(
+      <PieceASigner2027>
+        <PieceSignatureForm
+          token="t"
+          numero="AXI-DOC-2027-001"
+          pieceLibelle={pieceLibelle}
+          dateValiditeLisible={null}
+          organismeNom="Organisme Exemple"
+          clientRaisonSociale="Entreprise Exemple"
+          signataireNom="Prénom Nom"
+          signataireQualite={null}
+          pdfUrl={null}
+          mentions={["J'accepte."]}
+          signerAction={vi.fn()}
+        />
+      </PieceASigner2027>,
+    );
+
+  it("D1 : le menu de l'espace stagiaire passe sous l'en-tête à l'ordinateur", () => {
+    expect(css).toContain(".esp .sh-stag .hd-in{flex-wrap:wrap");
+    expect(css).toMatch(/\.sh-stag \.nav-d\{order:3;flex:1 0 100%/);
+  });
+
+  it("D2 : la remise à zéro des marges épargne les formulaires repris", () => {
+    const zeros = css.split("\n").filter((l) => l.includes("{margin:0;padding:0}"));
+    expect(zeros).toHaveLength(1);
+    expect(zeros[0]).toContain(":where(:not(.reprise *))");
+  });
+
+  it("D3 : émarger et signer portent la carte, la scène et un mot d'accent, sans noir bleuté", () => {
+    for (const html of [emarger(2), signer("devis")]) {
+      expect(html).toContain('class="card reprise feuille"');
+      expect(html).toContain("feuille-vis");
+      expect(html).toMatch(/<h1[^>]*>[^<]+<em/);
+      expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
+      expect(html.replace(/<style[\s\S]*?<\/style>/g, "")).not.toMatch(
+        /bg-gray-900|bg-blue|bg-primary/,
+      );
+    }
+    expect(lire("src/components/portail/EmargementForm.tsx")).not.toContain("bg-gray-900");
+  });
+
+  it("D4 : « Accès impossible » mène à un nouveau lien, ou au contact si le profil est introuvable", () => {
+    const lien = 'href="/fr/portail/demander-acces"';
+    const expire = renderToStaticMarkup(<AccesRefuse2027 message="Lien expiré." nouveauLien />);
+    expect(expire).toContain(lien);
+    const introuvable = renderToStaticMarkup(
+      <AccesRefuse2027 message="Introuvable." nouveauLien={false} />,
+    );
+    expect(introuvable).not.toContain(lien);
+    expect(introuvable).toContain('href="/fr/contact"');
+  });
+
+  describe("D5 : les dates disent où en est la formation", () => {
+    const f = (titre: string, debut: string, fin: string, statut = "presente") => ({
+      titre,
+      statut,
+      dateDebut: new Date(debut),
+      dateFin: new Date(fin),
+    });
+    const maintenant = new Date("2027-03-12T15:00:00Z");
+    const finie = f("finie", "2026-11-15", "2026-11-16");
+    const enCours = f("en cours", "2027-03-11", "2027-03-12");
+    const prochaine = f("prochaine", "2027-04-01", "2027-04-02", "planifiee");
+    const lointaine = f("lointaine", "2027-06-01", "2027-06-02", "planifiee");
+    const interrompue = f("interrompue", "2027-03-11", "2027-03-12", "abandon");
+
+    it("étiquette : « Terminée » le lendemain, « En cours » jusqu'au dernier jour inclus", () => {
+      const rendu = (x: typeof finie) =>
+        texteDe(
+          renderToStaticMarkup(
+            <Formations2027
+              espace={{ ...espace, formations: [x] } as typeof espace}
+              maintenant={maintenant}
+            />,
+          ),
+        );
+      expect(rendu(finie)).toContain("Terminée");
+      expect(rendu(finie)).not.toContain("En cours");
+      expect(rendu(enCours)).toContain("En cours");
+      expect(rendu(prochaine)).toContain("Inscrit(e)");
+      expect(rendu(interrompue)).toContain("Interrompue");
+    });
+
+    it("carte : en cours, sinon la prochaine, sinon la dernière finie, l'interrompue en dernier", () => {
+      const choix = (...l: (typeof finie)[]) => formationAMontrer(l, maintenant)?.titre;
+      expect(choix(interrompue, lointaine, finie, enCours)).toBe("en cours");
+      expect(choix(interrompue, lointaine, finie, prochaine)).toBe("prochaine");
+      expect(choix(interrompue, finie)).toBe("finie");
+      expect(choix(interrompue)).toBe("interrompue");
+      expect(choix()).toBeUndefined();
+    });
+  });
+
+  it("D7 et D16 : ni tiret long, ni « (s) », ni accord faux", () => {
+    expect(texteDe(emarger(2))).toContain("2 demi-journées à signer.");
+    expect(texteDe(emarger(1))).toContain("1 demi-journée à signer.");
+    for (const p of ["devis", "convention de formation"]) {
+      expect(texteDe(signer(p))).toContain("Document établi par Organisme Exemple");
+    }
+    const enquete = ecrans().find(([n]) => n === "enquête")![1];
+    for (const html of [emarger(2), signer("devis"), enquete])
+      expect(texteDe(html)).not.toMatch(/—/);
+  });
+
+  it("D9 : la phrase de tête a sa version « envoyé », choisie par la feuille de style", () => {
+    const html = ecrans().find(([n]) => n === "à faire")![1];
+    for (const c of ["af-avant", "af-suite", "af-fini"]) {
+      expect(html).toContain(`class="${c}"`);
+      expect(css).toContain(`.${c}`);
+    }
+  });
+
+  it("D14 et D15 : cibles de 44 px, cases et ronds en orange brique", () => {
+    expect(css).toMatch(/\[type=checkbox\],\[type=radio\]\)\{accent-color:var\(--tc\)\}/);
+    expect(css).toMatch(/\.reprise label:has\([^{]+\{min-height:44px\}/);
+    expect(css).toMatch(/\.reprise a\.underline\{[^}]*min-height:44px/);
+  });
+
+  it("D17 : l'enquête et la déclaration disent ce qui manque", () => {
+    const enquete = ecrans().find(([n]) => n === "enquête")![1];
+    expect(texteDe(enquete)).toContain("choisissez d’abord une note");
+    expect(ecrans().find(([n]) => n === "compte")![1]).toContain("manque-besoin");
   });
 });
