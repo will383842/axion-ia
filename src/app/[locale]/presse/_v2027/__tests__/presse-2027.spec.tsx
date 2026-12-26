@@ -485,7 +485,7 @@ describe("salle de presse sans communiqué publié", () => {
     expect(plein).toContain('class="pr-filtres"');
   });
 
-  it("« Ses photos dans la galerie » : absente de la salle de presse (ordre de Will, 26/12), gardée au kit média", async () => {
+  it("« Ses photos dans la galerie » : absente de la salle de presse, gardée au kit média", async () => {
     // Sans la feuille `presse.css` intégrée à la page : le kit média s'en sert encore.
     const h = (await salle()).replace(/<style[\s\S]*?<\/style>/g, "");
     expect(h).not.toMatch(/photos-galerie|fiches-photos-williams|pr-fiches|pr-vig/);
