@@ -137,7 +137,7 @@ describe("montants : les mêmes que l'ancienne vue (D-APP-03 à D-APP-08)", () =
 
   it("D-APP-07 : la reprise s'affiche avec son montant, comme avant", () => {
     expect(texte(v10(JEUX["D-APP-07"]))).toContain(
-      "Journée qui ne compte plus : 200,00 € hors taxes",
+      "Montant qui ne compte plus : 200,00 € hors taxes",
     );
   });
 

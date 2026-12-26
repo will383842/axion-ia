@@ -26,16 +26,17 @@ type EtatCommission = Parameters<typeof texteEtatAncien>[0];
  * design n'emploie ni ce mot ni « prorata » (décision du fondateur). Aucun montant ne change.
  */
 export function texteEtat(etat: EtatCommission, d: DonneesEtat): string | null {
+  // « Journée » est réservé aux Journées IA, et la ligne à déduire ne dit pas sa prestation.
   switch (etat) {
     // La suspension peut être automatique : aucune contestation du client n'est affirmée.
     case "suspendue":
       return "Cette commission est suspendue : rien n'est versé pour le moment.";
     case "en_attente_fiche_solde_negatif":
-      return "Une Journée ne compte plus : son montant reste à déduire avant le prochain versement.";
+      return "Un montant qui ne compte plus reste à déduire avant le prochain versement.";
     case "reprise_a_deduire":
-      return `Journée qui ne compte plus : ${d.montant ?? "—"} hors taxes, à déduire de vos prochaines commissions.`;
+      return `Montant qui ne compte plus : ${d.montant ?? "—"} hors taxes, à déduire de vos prochaines commissions.`;
     case "reprise_deduite":
-      return `Journée qui ne compte plus : ${d.montant ?? "—"} hors taxes, déduit${d.avoir ? ` · avoir n° ${d.avoir}` : ""}`;
+      return `Montant qui ne compte plus : ${d.montant ?? "—"} hors taxes, déduit${d.avoir ? ` · avoir n° ${d.avoir}` : ""}`;
     default:
       return texteEtatAncien(etat, d);
   }
@@ -47,6 +48,8 @@ export const TEXTES_ANCIENS = {
   comment: [
     LIBELLE_COMMISSION_DUE,
     `Nous établissons alors la facture à votre nom et nous versons la commission ${LIBELLE_VERSEMENT}.`,
+    // La règle des commissions (art. 4.5), distincte de celle des primes qui suit.
+    "Pour vos commissions : si le client est remboursé en totalité, la commission est annulée si elle n'a pas encore été versée ; sinon, elle est déduite de vos commissions suivantes. Si le remboursement est partiel, la commission est réduite dans la même proportion.",
     // Phrase EXACTE du fondateur (verrouillée par `aucun-mot-interdit-argent-v10.spec.tsx`) : non modifiée ici.
     "Dans presque tous les cas, rien ne change : votre prime est versée à la date écrite. Seule exception, rare : le client demande à être remboursé dans les 30 jours qui suivent la remise de son rapport, et Axion-IA.com accepte. Cette Journée ne compte alors plus.",
     "La facture en PDF est la pièce qui fait foi.",
@@ -95,7 +98,7 @@ export const TEXTES_COMMISSIONS_V10 = {
     montant: "Montant",
   },
   prestationDe: (nature: string | null, entreprise: string) =>
-    nature ? `${nature} pour ${entreprise}` : `Prestation vendue à ${entreprise}`,
+    nature ? `${nature} pour ${entreprise}` : `Prestation apportée pour ${entreprise}`,
   prestationParrainage: "Parrainage",
   commissionContrat: (montant: string) => `${montant} hors taxes, comme le prévoit votre contrat.`,
   paiementOui: "L'entreprise a réglé sa facture en entier.",
@@ -172,7 +175,8 @@ export const TEXTES_GRILLE_V10 = {
   versementLignes: [
     LIBELLE_COMMISSION_DUE,
     `Le versement se fait ${LIBELLE_VERSEMENT}.`,
-    `Au-delà de ${PIECES_DEMANDEES_LIBELLE} cumulés, nous vous demandons votre attestation de vigilance ; le versement attend à partir de ${VERSEMENT_BLOQUE_LIBELLE} tant qu'elle manque.`,
+    // Le cumul de vigilance s'apprécie toutes taxes comprises (art. 6.2).
+    `Au-delà de ${PIECES_DEMANDEES_LIBELLE} TTC cumulés, nous vous demandons votre attestation de vigilance ; le versement attend à partir de ${VERSEMENT_BLOQUE_LIBELLE} TTC tant qu'elle manque.`,
   ],
   sousContrat:
     "Produits créés après la signature de votre contrat : annexe 1, A1.7. Les produits de votre contrat gardent la commission qui y figure.",

@@ -54,13 +54,15 @@ export function VueMesCommissionsV10({
   sousContrat: boolean;
 }): React.JSX.Element {
   const avecPrimes = challengesEspaceActifs();
+  // Une prime dont le virement s'affiche n'est jamais cachée, même challenges éteints.
+  const virees = new Set(vue.virements.map((v) => v.numero));
+  const montree = (c: Ligne["c"]) =>
+    avecPrimes || c.nature !== NATURE_PRIME || virees.has(c.numeroFacture ?? "");
   const lignes: Ligne[] = [
     ...vue.entreprises.flatMap((e) =>
       e.commissions.map((c) => ({ c, cle: `${e.cle}-${c.cle}`, entreprise: e })),
     ),
-    ...vue.horsEntreprise
-      .filter((c) => avecPrimes || c.nature !== NATURE_PRIME)
-      .map((c) => ({ c, cle: c.cle, entreprise: null })),
+    ...vue.horsEntreprise.filter(montree).map((c) => ({ c, cle: c.cle, entreprise: null })),
   ].filter((l) => texteDeLaLigne(l.c) !== null);
   // Une ligne déjà déduite est réglée : elle rejoint « Versé », pas « À venir » avec « En cours ».
   const reglee = (l: Ligne) => l.c.etat === "versee" || l.c.etat === "reprise_deduite";
@@ -86,6 +88,7 @@ export function VueMesCommissionsV10({
       {resilie ? <RetourAccueil contexte={contexte} /> : null}
       {sousContrat || estConsole(contexte) ? <SousOngletsCommissions contexte={contexte} /> : null}
       <p className="text-fg-soft mt-3 text-[18px]">{T.sousTitre}</p>
+      {vue.tronque ? <p className="mt-3 text-[18px] font-bold">{A.borne}</p> : null}
 
       {vue.virements.length > 0 ? (
         <section className="mt-6 grid gap-3" aria-label={T.prochainVersement}>

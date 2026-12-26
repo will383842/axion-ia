@@ -15,7 +15,11 @@ vi.mock("../../actions-deconnexion", () => ({
 }));
 
 import { VueMesCommissionsV10 } from "../VueMesCommissionsV10";
-import { TEXTES_ANCIENS } from "../textes-v10/commissions";
+import {
+  TEXTES_ANCIENS,
+  TEXTES_COMMISSIONS_V10,
+  TEXTES_GRILLE_V10,
+} from "../textes-v10/commissions";
 import { ID, JETON, JEUX, JEU_MIXTE } from "./commissions-jeux";
 
 const INTERDIT = /\breprises?\b|\breprendre\b|prorata/i;
@@ -61,8 +65,47 @@ describe("V10 : ni « reprise » ni « prorata » dans un texte rendu", () => {
   it("une ligne déjà déduite ne reste pas sous « À venir » avec la pastille « En cours »", () => {
     const t = rendu(JEUX["D-APP-07"]);
     const apresAVenir = t.split("À venir")[1] ?? "";
-    expect(apresAVenir.split("Versé")[0]).not.toContain("Journée qui ne compte plus");
-    expect(t).toContain("Journée qui ne compte plus : 200,00 € hors taxes");
+    expect(apresAVenir.split("Versé")[0]).not.toContain("Montant qui ne compte plus");
+    expect(t).toContain("Montant qui ne compte plus : 200,00 € hors taxes");
+  });
+});
+
+describe("V10 : textes d'argent (lot 3-E)", () => {
+  it("deux phrases distinctes : les commissions (art. 4.5) et les primes", () => {
+    const t = rendu(JEU_MIXTE);
+    expect(t).toMatch(/Pour vos commissions : si le client est remboursé/);
+    expect(t).toContain(PHRASE_FONDATEUR);
+  });
+
+  it("« Journée » est réservé aux Journées IA : une ligne à déduire ne l'emploie pas", () => {
+    expect(rendu(JEUX["D-APP-07"]).replace(PHRASE_FONDATEUR, "")).not.toContain("Journée");
+  });
+
+  it("une liste coupée est annoncée", () => {
+    expect(rendu({ ...JEU_MIXTE, tronque: true })).toContain("ne sont pas affichées");
+    expect(rendu(JEU_MIXTE)).not.toContain("ne sont pas affichées");
+  });
+
+  it("challenges éteints : la prime dont le virement s'affiche garde sa ligne", () => {
+    const prime = JEUX["D-APP-05"].horsEntreprise[0]!;
+    const virement = JEUX["D-APP-08"].virements[0]!;
+    const due = { ...prime, etat: "facturee" as const, numeroFacture: virement.numero };
+    const t = rendu({ ...JEUX["D-APP-05"], horsEntreprise: [due], virements: [virement] });
+    expect(t).toContain("Prime exceptionnelle");
+    expect(t).toContain("Prime due");
+  });
+
+  it("les seuils de vigilance de la grille sont dits TTC", () => {
+    expect(TEXTES_GRILLE_V10.versementLignes.join(" ").match(/€ TTC/g)).toHaveLength(2);
+  });
+
+  it("aucun jour fixe de virement, nulle part dans les textes", () => {
+    const tout = JSON.stringify([
+      TEXTES_ANCIENS.comment,
+      TEXTES_COMMISSIONS_V10,
+      TEXTES_GRILLE_V10,
+    ]);
+    expect(tout).not.toMatch(/\ble \d{1,2}(er)? (du|de chaque) mois|chaque \d{1,2} du mois/i);
   });
 });
 
