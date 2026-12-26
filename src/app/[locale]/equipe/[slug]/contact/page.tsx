@@ -18,7 +18,7 @@ import {
 } from "@/lib/equipe/repli-fiche";
 import { CadreLiens2027 } from "@/components/equipe/CadreLiens2027";
 import { AvatarInitiales } from "@/components/equipe/AvatarInitiales";
-import { paletteCarte } from "@/components/equipe/libelle-role";
+import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
 import type { FichePublique } from "@/lib/equipe";
 import { FormulaireEcrireA } from "@/components/forms/FormulaireEcrireA";
 import { Link } from "@/i18n/navigation";
@@ -31,7 +31,8 @@ import { promesseInformation } from "@/server/equipe/demandes/promesse";
 import { depuisDeLaFiche } from "@/lib/equipe/contact-fiche";
 import { ficheDepuisMembre } from "@/lib/equipe/depuis-membre";
 import { fichePublique } from "@/lib/equipe/regles";
-import { altPortrait, titreFiche } from "@/lib/equipe/reponse-courte";
+import { localiserDansDepartement } from "@/lib/equipe/departements";
+import { altPortrait, libellePastille, titreFiche } from "@/lib/equipe/reponse-courte";
 import { metaContactEquipe } from "@/lib/equipe/image-partage";
 import { etapesApres, sousTitreEcrireA } from "@/lib/equipe/ecrire-a";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
@@ -167,17 +168,52 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
+/** Photo consentie ET servie à une adresse lisible ; sinon `null` (avatar à initiales). */
+function photoServie(fiche: FichePublique) {
+  const photo =
+    fiche.photo?.src && !Number.isNaN(Date.parse(fiche.photo.consentementLe ?? ""))
+      ? fiche.photo
+      : null;
+  return photo?.variantes ? { ...photo, variantes: photo.variantes } : null;
+}
+
+/** Portrait de l'en-tête (4:5, dans l'arche de la charte, D5) : premier visuel de la page, donc jamais différé. */
+function GrandPortrait({ fiche }: { fiche: FichePublique }) {
+  const photo = photoServie(fiche);
+  if (!photo) {
+    return (
+      <AvatarInitiales
+        initiales={fiche.initiales}
+        nom={fiche.nom}
+        categorie={fiche.categorie}
+        decoratif
+      />
+    );
+  }
+  const sizes = "(min-width: 1024px) 260px, (min-width: 768px) 200px, 124px";
+  return (
+    <picture>
+      <source type="image/avif" srcSet={photo.variantes.avif} sizes={sizes} />
+      <source type="image/webp" srcSet={photo.variantes.webp} sizes={sizes} />
+      <img
+        src={photo.src}
+        width={photo.largeur}
+        height={photo.hauteur}
+        alt={altPortrait(fiche)}
+        decoding="async"
+        fetchPriority="high"
+      />
+    </picture>
+  );
+}
+
 /**
  * Photo carrée du rappel : `<picture>` sur les variantes à adresse lisible, sans `next/image` (ce composant
  * client ajouterait plusieurs Ko à la route) ; sans photo consentie : avatar à initiales.
  */
 function PortraitRappel({ fiche }: { fiche: FichePublique }) {
-  const photo =
-    fiche.photo?.src && !Number.isNaN(Date.parse(fiche.photo.consentementLe ?? ""))
-      ? fiche.photo
-      : null;
-  const v = photo?.variantes;
-  if (!photo || !v) {
+  const v = photoServie(fiche)?.variantes;
+  if (!v) {
     return (
       <AvatarInitiales
         initiales={fiche.initiales}
@@ -204,6 +240,19 @@ function PortraitRappel({ fiche }: { fiche: FichePublique }) {
   );
 }
 
+/** Pictogrammes au trait de 2 px (charte § 11), toujours à côté de leur libellé. */
+function Picto({ d }: { d: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className="eqc-picto" aria-hidden="true" focusable="false">
+      <path d={d} />
+    </svg>
+  );
+}
+const TRACE_LIEU =
+  "M12 21s7-6.2 7-11.5a7 7 0 1 0-14 0C5 14.8 12 21 12 21ZM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z";
+const TRACE_VOUS = "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4.5 20.5c.6-4 3.6-6 7.5-6s6.9 2 7.5 6";
+const TRACE_MESSAGE = "M4 6h16v12H4zM4.5 7l7.5 6 7.5-6";
+
 export default async function SousPageContactCollaborateur({ params }: Props) {
   const { locale, slug } = await params;
   const lecture = await lireContexte(locale, slug);
@@ -211,9 +260,12 @@ export default async function SousPageContactCollaborateur({ params }: Props) {
   if (!("servir" in lecture)) redirect(lecture.vers);
   const c = lecture.servir;
   setRequestLocale(locale as Locale);
+  // Ville masquée (choix de la personne) ou absente : le département, comme dans le titre de la page.
+  const lieu = c.fiche.ville ?? localiserDansDepartement(c.fiche.departement);
 
   return (
     <CadreLiens2027 page="equipe-contact">
+      <FeuillePage2027 cle="equipe-contact" />
       <JsonLd
         data={{
           "@context": "https://schema.org",
@@ -232,60 +284,87 @@ export default async function SousPageContactCollaborateur({ params }: Props) {
           ]}
         />
       </div>
-      <div className="eql">
-        <h1>Écrire à {c.prenom}</h1>
-        {c.provisoire ? null : (
-          <p className="eql-intro">
+      {/*
+        Une seule grille : en-tête (aplat brique, B1 en réduction), formulaire, puis repères (B4) et suite (B7).
+        L'ordre du HTML est celui du téléphone ; dès 1 024 px, le formulaire passe à droite sans changer cet ordre.
+      */}
+      <div className="eql eqc">
+        <div className="eqc-tete">
+          <div className="eqc-arche">
+            <GrandPortrait fiche={c.fiche} />
+          </div>
+          <div className="eqc-qui">
+            <p className="eqc-fonction">{libellePastille(c.accord)}</p>
+            <h1>Écrire à {c.prenom}</h1>
+            {lieu ? (
+              <p className="eqc-lieu">
+                <Picto d={TRACE_LIEU} />
+                <span>{lieu}</span>
+              </p>
+            ) : null}
+          </div>
+        </div>
+        <div className="eqc-form">
+          {/* Texte validé, posé juste au-dessus des champs (page provisoire : décision du 16/12/2026). */}
+          <p className="eqc-chapo">
             {sousTitreEcrireA(c.prenom, c.accord, c.promesse, c.provisoire)}
           </p>
-        )}
-        <ol
-          aria-label="Mise en relation"
-          data-palette={paletteCarte(c.fiche)}
-          className="eql-schema bg-sand data-[palette=collaborateur]:bg-[var(--color-pep-mandarine-soft)] data-[palette=collaboratrice]:bg-[var(--color-pep-framboise-soft)]"
-        >
-          <li className="min-w-0">Vous</li>
-          <li aria-hidden="true">→</li>
-          <li className="whitespace-nowrap">Axion-IA.com</li>
-          <li aria-hidden="true">→</li>
-          <li className="flex min-w-0 flex-col items-center gap-1 [overflow-wrap:anywhere]">
-            <span className="bg-paper block h-14 w-14 overflow-hidden rounded-t-[999px] rounded-b-xl">
-              <PortraitRappel fiche={c.fiche} />
-            </span>
-            <span>{c.prenom}</span>
-            {c.fiche.ville ? (
-              <span className="text-fg-muted text-sm font-normal">{c.fiche.ville}</span>
-            ) : null}
-          </li>
-        </ol>
-        <p>
+          <p className="eqc-note">Les champs marqués d&apos;une étoile sont obligatoires.</p>
+          <div className="eql-ecrire">
+            <FormulaireEcrireA
+              action={submitContactEquipeAction.bind(null, slug)}
+              prenom={c.prenom}
+              accord={c.accord}
+              promesse={c.promesse}
+              depuisAppel={depuisDeLaFiche(slug, true)}
+              provisoire={c.provisoire}
+            />
+          </div>
+        </div>
+        <div className="eqc-suite">
+          <section aria-labelledby="relation" className="eqc-relation">
+            <h2 id="relation">Mise en relation</h2>
+            <ol className="eqc-reperes">
+              <li>
+                <span className="eqc-tuile">
+                  <Picto d={TRACE_VOUS} />
+                  <b aria-hidden="true">1</b>
+                </span>
+                <span className="eqc-nom">Vous</span>
+              </li>
+              <li>
+                <span className="eqc-tuile">
+                  <Picto d={TRACE_MESSAGE} />
+                  <b aria-hidden="true">2</b>
+                </span>
+                <span className="eqc-nom eqc-nw">Axion-IA.com</span>
+              </li>
+              <li>
+                <span className="eqc-tuile">
+                  <span className="eqc-vignette">
+                    <PortraitRappel fiche={c.fiche} />
+                  </span>
+                  <b aria-hidden="true">3</b>
+                </span>
+                <span className="eqc-nom">{c.prenom}</span>
+              </li>
+            </ol>
+          </section>
+          <section aria-labelledby="ensuite" className="eqc-apres">
+            <h2 id="ensuite">Ce qui se passe ensuite</h2>
+            <ol className="text-fg-soft eqc-frise">
+              {etapesApres(c.prenom, c.accord, c.promesse, c.provisoire).map((e) => (
+                <li key={e}>{e}</li>
+              ))}
+            </ol>
+          </section>
+        </div>
+        <div className="eqc-pied">
           <Link href={`/equipe/${slug}` as never} className="eql-retour">
             Revenir à la page de {c.prenom}
           </Link>
-        </p>
-        {c.provisoire ? (
-          // Page provisoire : le sous-titre est posé juste au-dessus des champs, en taille normale (texte validé le 16/12/2026).
-          <p>{sousTitreEcrireA(c.prenom, c.accord, c.promesse, c.provisoire)}</p>
-        ) : null}
-        <div className="eql-ecrire">
-          <FormulaireEcrireA
-            action={submitContactEquipeAction.bind(null, slug)}
-            prenom={c.prenom}
-            accord={c.accord}
-            promesse={c.promesse}
-            depuisAppel={depuisDeLaFiche(slug, true)}
-            provisoire={c.provisoire}
-          />
+          <p className="eql-statut">{LIGNE_STATUT}</p>
         </div>
-        <section aria-labelledby="ensuite" className="eql-suite eql-carte">
-          <h2 id="ensuite">Ce qui se passe ensuite</h2>
-          <ol className="text-fg-soft eql-frise">
-            {etapesApres(c.prenom, c.accord, c.promesse, c.provisoire).map((e) => (
-              <li key={e}>{e}</li>
-            ))}
-          </ol>
-        </section>
-        <p className="eql-statut">{LIGNE_STATUT}</p>
       </div>
     </CadreLiens2027>
   );

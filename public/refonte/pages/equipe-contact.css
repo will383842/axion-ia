@@ -1,0 +1,481 @@
+/*
+ * « Écrire à » une personne de l'équipe (/equipe/<adresse>/contact), 2027 : feuille propre à cette page, servie en
+ * fichier statique. Elle vient après `equipe-liens.css` (champs, messages, écran de fin) et la complète.
+ * Toutes les règles sont sous `.p27 .eqc`, sauf le fil d'Ariane, tenu par `data-page`.
+ * Jetons de globals.css seulement (aucune couleur écrite ici), ni rose ni bleu dans les repères, aucun JavaScript.
+ * Téléphone : une colonne, en-tête compact puis formulaire. Dès 1 024 px : formulaire à droite, le reste à gauche.
+ */
+.p27[data-page="equipe-contact"] .eql-fil nav {
+  max-width: calc(var(--container) - 2 * var(--gutter));
+}
+.p27 .eql.eqc {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  max-width: none;
+  padding: 0 0 var(--s-6);
+}
+.p27 .eql.eqc > * {
+  width: 100%;
+  min-width: 0;
+  max-width: calc(720px + 2 * var(--gutter));
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+/* Aplat brique de l'en-tête, bord à bord : il occupe la première rangée, le formulaire le chevauche. */
+.p27 .eql.eqc::before {
+  content: "";
+  grid-area: 1 / 1 / 2 / -1;
+  background:
+    radial-gradient(
+      circle at 8% 0%,
+      color-mix(in srgb, var(--color-terracotta-deep) 80%, transparent),
+      transparent 60%
+    ),
+    var(--color-terracotta);
+}
+
+/* En-tête */
+.p27 .eqc .eqc-tete {
+  position: relative;
+  grid-area: 1 / 1;
+  display: grid;
+  grid-template-columns: 124px minmax(0, 1fr);
+  gap: var(--s-2);
+  align-items: center;
+  padding-block: var(--s-3) calc(var(--s-3) + 28px);
+}
+.p27 .eqc .eqc-arche {
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border: 5px solid var(--color-mocha-fg);
+  /* Demi-cercle en haut (cadre 4:5), 28 px en bas : `999px` réduirait aussi les coins du bas. */
+  border-radius: 50% 50% 28px 28px / 40% 40% 28px 28px;
+  background: var(--color-pep-peche);
+  box-shadow: 0 26px 40px -22px color-mix(in srgb, var(--color-ink) 75%, transparent);
+}
+.p27 .eqc .eqc-arche img,
+.p27 .eqc .eqc-arche svg,
+.p27 .eqc .eqc-vignette img,
+.p27 .eqc .eqc-vignette svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 20%;
+}
+.p27 .eqc .eqc-qui {
+  min-width: 0;
+  color: var(--color-paper);
+}
+.p27 .eqc .eqc-fonction {
+  margin: 0 0 var(--s-1);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+.p27 .eql.eqc h1 {
+  margin: 0;
+  font-size: clamp(1.75rem, 8vw, 3rem);
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+  color: var(--color-paper);
+}
+.p27 .eqc .eqc-lieu {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  margin: 14px 0 0;
+  padding: 6px 14px 6px 10px;
+  border-radius: 18px;
+  background: var(--color-pep-safran);
+  color: var(--color-ink);
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1.3;
+}
+.p27 .eqc .eqc-lieu > span {
+  min-width: 0;
+}
+.p27 .eqc .eqc-picto {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Carte du formulaire */
+.p27 .eqc .eqc-form {
+  position: relative;
+  width: calc(100% - 2 * var(--gutter));
+  max-width: 720px;
+  margin-top: -28px;
+  padding: var(--s-3) 18px;
+  border: 1px solid var(--color-sand-deep);
+  border-radius: var(--radius-card);
+  background: var(--color-paper);
+  box-shadow: 0 30px 60px -36px color-mix(in srgb, var(--color-ink) 55%, transparent);
+}
+.p27 .eqc .eqc-chapo {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+.p27 .eqc .eqc-note {
+  margin: var(--s-1) 0 0;
+  font-size: 1rem;
+  color: var(--color-fg-soft);
+}
+.p27 .eql.eqc .eql-ecrire {
+  margin-top: var(--s-3);
+}
+/* Message parti : la consigne de saisie n'a plus d'objet, l'écran de fin parle seul. */
+.p27 .eqc .eqc-form:has(div[role="status"]) > :not(.eql-ecrire) {
+  display: none;
+}
+.p27 .eql.eqc .eql-ecrire div[role="status"] {
+  margin: 0;
+  padding: var(--s-2) 0;
+  border: 0;
+}
+.p27 .eql.eqc form.eql-carte {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+.p27 .eql.eqc form.eql-carte > * {
+  min-width: 0;
+}
+/* Trois groupes (l'entreprise, comment répondre, le message), séparés par un filet. */
+.p27 .eqc form > div:has(> #ecrire-email),
+.p27 .eqc form > div:has(> #ecrire-message) {
+  position: relative;
+  margin-top: 4px;
+  padding-top: var(--s-3);
+}
+.p27 .eqc form > div:has(> #ecrire-email)::before,
+.p27 .eqc form > div:has(> #ecrire-message)::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 1px;
+  background: var(--color-sand-deep);
+}
+.p27 .eql.eqc input:not([type="checkbox"], [type="radio"], [type="file"], [type="hidden"], [name="website"]),
+.p27 .eql.eqc textarea {
+  min-height: 56px;
+  padding: 14px 18px;
+  border-radius: 18px;
+  background: var(--color-bg);
+}
+.p27 .eql.eqc textarea {
+  min-height: 168px;
+}
+.p27 .eql.eqc input:not([type="checkbox"], [type="radio"], [type="file"], [type="hidden"], [name="website"]):focus-visible,
+.p27 .eql.eqc textarea:focus-visible {
+  border-color: var(--color-terracotta);
+  box-shadow: 0 0 0 5px var(--color-pep-peche);
+}
+.p27 .eql.eqc .eql-choix {
+  padding: 12px 14px;
+  border-radius: 18px;
+  background: var(--color-bg);
+}
+.p27 .eql.eqc .eql-aide,
+.p27 .eql.eqc .eql-consent {
+  font-size: 1rem;
+  line-height: 1.5;
+}
+.p27 .eql.eqc form .eql-btn {
+  align-self: stretch;
+  width: 100%;
+  min-width: 0;
+  border-radius: var(--radius-pill);
+}
+
+/* « Une question plus simple… » : jamais le « ? » seul en début de ligne. */
+.p27 .eql.eqc .eql-ecrire form > p:last-child {
+  text-wrap: balance;
+}
+
+/* Colonne du parcours */
+.p27 .eqc .eqc-suite {
+  display: grid;
+  gap: var(--s-3);
+  align-content: start;
+  margin-top: var(--s-5);
+}
+.p27 .eql.eqc h2 {
+  margin: 0 0 var(--s-3);
+  font: 800 1.5rem / 1.15 var(--font-sans);
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.p27 .eqc .eqc-relation,
+.p27 .eqc .eqc-apres {
+  padding: var(--s-3) 20px;
+  border-radius: var(--radius-card);
+}
+.p27 .eqc .eqc-relation {
+  background: var(--color-sand);
+}
+.p27 .eqc .eqc-reperes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: center;
+}
+.p27 .eqc .eqc-reperes li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+/* Le trajet : un trait pointillé du bord d'une tuile à la suivante. */
+.p27 .eqc .eqc-reperes li + li::before {
+  content: "";
+  position: absolute;
+  top: 35px;
+  right: calc(50% + 42px);
+  left: calc(-50% + 42px);
+  border-top: 3px dotted var(--color-terracotta);
+}
+.p27 .eqc .eqc-tuile {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border: 3px solid var(--color-paper);
+  border-radius: 22px;
+  background: var(--color-terracotta-soft);
+  color: var(--color-terracotta-deep);
+}
+.p27 .eqc .eqc-tuile > .eqc-picto {
+  width: 34px;
+  height: 34px;
+}
+.p27 .eqc .eqc-vignette {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 19px;
+}
+.p27 .eqc .eqc-tuile > b {
+  position: absolute;
+  bottom: -12px;
+  left: calc(50% - 15px);
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 2px solid var(--color-paper);
+  border-radius: 50%;
+  background: var(--color-ink);
+  color: var(--color-pep-safran);
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1;
+}
+.p27 .eqc .eqc-nom {
+  max-width: 100%;
+  padding-inline: 6px;
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.p27 .eqc .eqc-nw {
+  padding-inline: 0;
+  white-space: nowrap;
+}
+.p27 .eqc .eqc-apres {
+  background: var(--color-mocha);
+  color: var(--color-mocha-fg);
+}
+.p27 .eql.eqc .eqc-apres h2 {
+  color: var(--color-mocha-fg);
+}
+.p27 .eqc .eqc-frise {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--color-mocha-fg);
+}
+.p27 .eqc .eqc-frise li {
+  position: relative;
+  padding: 0 0 20px 34px;
+}
+.p27 .eqc .eqc-frise li:last-child {
+  padding-bottom: 0;
+}
+.p27 .eqc .eqc-frise li::before {
+  content: "";
+  position: absolute;
+  top: 5px;
+  left: 0;
+  width: 16px;
+  height: 16px;
+  border: 4px solid var(--color-terracotta-on-mocha);
+  border-radius: 50%;
+}
+.p27 .eqc .eqc-frise li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 25px;
+  bottom: -1px;
+  left: 7px;
+  width: 2px;
+  background: var(--color-mocha-fg-muted);
+}
+
+/* Pied */
+.p27 .eqc .eqc-pied {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-1) var(--s-4);
+  margin-top: var(--s-3);
+}
+.p27 .eql.eqc .eql-statut {
+  margin: 0;
+  text-align: left;
+}
+
+@media (min-width: 640px) {
+  .p27 .eqc .eqc-form {
+    padding: var(--s-4);
+  }
+  /* Deux champs courts par ligne ; tout le reste garde la largeur entière. */
+  .p27 .eql.eqc form.eql-carte {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+  .p27 .eqc form > * {
+    grid-column: 1 / -1;
+  }
+  .p27 .eqc form > div:has(> #ecrire-nom),
+  .p27 .eqc form > div:has(> #ecrire-entreprise),
+  .p27 .eqc form > div:has(> #ecrire-email),
+  .p27 .eqc form > div:has(> #ecrire-telephone) {
+    grid-column: auto;
+  }
+  .p27 .eqc form > div:has(> #ecrire-telephone) {
+    margin-top: 4px;
+    padding-top: var(--s-3);
+  }
+  .p27 .eqc form > div:has(> #ecrire-email)::before {
+    width: calc(200% + 20px);
+  }
+}
+@media (min-width: 768px) {
+  .p27 .eqc .eqc-tete {
+    grid-template-columns: 200px minmax(0, 1fr);
+    gap: var(--s-4);
+    padding-block: var(--s-5) calc(var(--s-5) + 28px);
+  }
+}
+@media (min-width: 1024px) {
+  .p27 .eql.eqc {
+    /* Bord du contenu : gouttière, plus la moitié de ce qui dépasse la largeur utile du site. */
+    --eqc-bord: max(var(--gutter), calc((100vw - var(--container)) / 2 + var(--gutter)));
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    grid-template-rows: auto 1fr auto;
+    padding-inline: 0;
+  }
+  .p27 .eql.eqc > * {
+    max-width: none;
+    margin-inline: 0;
+    padding-inline: 0;
+  }
+  .p27 .eqc .eqc-tete,
+  .p27 .eqc .eqc-suite {
+    padding-inline: var(--eqc-bord) var(--s-5);
+  }
+  .p27 .eqc .eqc-tete {
+    grid-area: 1 / 1;
+    grid-template-columns: clamp(168px, 18vw, 260px) minmax(0, 1fr);
+    gap: clamp(20px, 2.2vw, 32px);
+    padding-block: var(--s-6);
+  }
+  .p27 .eql.eqc h1 {
+    font-size: clamp(2rem, 3.6vw, 3.5rem);
+  }
+  .p27 .eqc .eqc-form {
+    grid-area: 1 / 2 / 3 / 3;
+    align-self: start;
+    width: auto;
+    margin: var(--s-6) var(--eqc-bord) 0 0;
+    padding: clamp(28px, 2.8vw, 40px);
+  }
+  .p27 .eqc .eqc-suite {
+    grid-area: 2 / 1;
+    margin-top: var(--s-4);
+  }
+  .p27 .eqc .eqc-relation,
+  .p27 .eqc .eqc-apres {
+    padding: var(--s-4);
+  }
+  .p27 .eqc .eqc-pied {
+    grid-area: 3 / 1 / 4 / 3;
+    margin-top: var(--s-4);
+    padding-inline: var(--eqc-bord);
+  }
+  /* La colonne répond à la hauteur du formulaire : repères et suite prennent plus de place. */
+  .p27 .eqc .eqc-tuile {
+    width: 88px;
+    height: 88px;
+  }
+  .p27 .eqc .eqc-tuile > .eqc-picto {
+    width: 42px;
+    height: 42px;
+  }
+  .p27 .eqc .eqc-reperes li + li::before {
+    top: 43px;
+    right: calc(50% + 50px);
+    left: calc(-50% + 50px);
+  }
+  .p27 .eqc .eqc-frise {
+    font-size: 1.125rem;
+  }
+  .p27 .eqc .eqc-frise li {
+    padding-bottom: 32px;
+  }
+}
+/* Très petits écrans : portrait et marges resserrés, le nom de la marque tient entre ses deux voisins. */
+@media (max-width: 379px) {
+  .p27 .eqc .eqc-tete {
+    grid-template-columns: 100px minmax(0, 1fr);
+  }
+  .p27 .eql.eqc h1 {
+    font-size: 1.5rem;
+  }
+  .p27 .eqc .eqc-relation {
+    padding-inline: 8px;
+  }
+  .p27 .eqc .eqc-relation h2 {
+    padding-inline: 12px;
+  }
+  .p27 .eqc .eqc-nom {
+    font-size: 0.875rem;
+  }
+}
