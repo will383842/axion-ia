@@ -52,6 +52,7 @@ import {
   CIBLE_LOT_REPONSES,
   estIssueInconnue,
   LOT_PAR_PASSAGE,
+  CONSIGNE_VERIFIER_ZEPTOMAIL,
 } from "@/lib/email/reponse-manuelle-etat";
 import {
   AGE_APPROUVE_ABANDONNE_MIN,
@@ -63,7 +64,7 @@ import {
   type EtatTacheOutbox,
 } from "./outbox-en-cours";
 import { marquerAnnule } from "./email-log";
-import type { ReponseSignalee } from "./veille-reponses-en-cours";
+import type { EmailManuelSignale, ReponseSignalee } from "./veille-reponses-en-cours";
 import { capturerException, capturerMessage } from "@/lib/observability/sentry-capture";
 import { clausesMotifDouteux, horsIssueDouteuse } from "./motif-issue-inconnue";
 import { masquerLienSignaturePayload } from "./masquer-lien-signature-payload";
@@ -868,6 +869,8 @@ export async function verifierSanteEmails(maintenant: Date = new Date()): Promis
     resultat.alertesLevees.push("emails_bloques_en_file");
   }
 
+  // AVANT les réponses : leur balayage des alertes non annoncées pousse aussi les nôtres.
+  await veillerSurLesEmailsManuels(maintenant, resultat);
   await veillerSurLesReponses(maintenant, resultat);
 
   return resultat;
@@ -1000,6 +1003,129 @@ async function veillerSurLesReponses(maintenant: Date, resultat: SanteEmails): P
 
 const cleReponse = (r: ReponseSignalee): string => `${r.gabarit}:${r.replyId}`;
 
+const cibleEmailManuel = (r: EmailManuelSignale): string => `${r.emailManuelId}:${r.n}`;
+
+/**
+ * Veille des e-mails écrits à la main restés `en_file` (lot 6). Ne fait JAMAIS échouer le cron.
+ * Une alerte par e-mail et par mise en file, écrite AVANT la clôture, sans donnée de personne.
+ * Telegram la reçoit par le balayage des alertes non annoncées, avec celles des réponses.
+ */
+async function veillerSurLesEmailsManuels(maintenant: Date, resultat: SanteEmails): Promise<void> {
+  try {
+    const { veillerEmailsManuels } = await import("./veille-reponses-en-cours");
+    const veille = await veillerEmailsManuels(maintenant, { tracer: tracerEmailsManuels });
+    if (veille.mesureImpossible) {
+      const constat =
+        "[email-sante] veille des e-mails manuels : file ou Redis illisible, rien n'a été changé";
+      console.warn(constat);
+      capturerMessage(constat);
+    }
+    if (veille.closes.length > 0) resultat.alertesLevees.push("emails_manuels_interrompus");
+    // La ligne a bougé entre la trace et l'écriture : son alerte n'a plus d'objet.
+    for (const r of veille.tracesSansCloture) await refermerAlerteSansObjet(r, maintenant);
+  } catch (e) {
+    console.error(
+      "[email-sante] veille des e-mails manuels impossible :",
+      e instanceof Error ? e.name : "inconnue",
+    );
+    capturerException(e);
+  }
+}
+
+async function tracerEmailsManuels(lot: EmailManuelSignale[]): Promise<EmailManuelSignale[]> {
+  const faites: EmailManuelSignale[] = [];
+  for (const r of lot) {
+    const inconnue = r.issue === "issue_inconnue";
+    const titre = inconnue
+      ? "E-mail écrit à la main interrompu : à vérifier dans ZeptoMail"
+      : "E-mail écrit à la main jamais parti : à renvoyer";
+    const message =
+      `E-mail mis en envoi le ${dateParis(r.misEnFileLe)}, fiche ${r.entiteType} ${r.entiteId}, ` +
+      `référence ${r.emailManuelId}. ` +
+      (inconnue
+        ? `On ne sait pas s'il est parti ; rien n'est renvoyé. ${CONSIGNE_VERIFIER_ZEPTOMAIL}`
+        : "Rien n'est parti et rien n'est renvoyé tout seul : son auteur peut réessayer.");
+    console.error(`[email-sante] ⛔ ${titre} — ${message}`);
+    try {
+      await creerOuActualiser({
+        code: "emails_manuels_interrompus",
+        niveau: "critique",
+        titre,
+        message,
+        cibleType: "EmailManuel",
+        cibleId: cibleEmailManuel(r),
+        metadata: { compte: 1, essai: r.n },
+      });
+      faites.push(r);
+    } catch (e) {
+      console.error(
+        "[email-sante] alerte console impossible (emails_manuels_interrompus) :",
+        e instanceof Error ? e.name : "inconnue",
+      );
+    }
+  }
+  return faites;
+}
+
+type EtatEmailManuel = "issue_inconnue" | "autre" | "illisible";
+
+async function etatEmailManuel(r: EmailManuelSignale): Promise<EtatEmailManuel> {
+  try {
+    const ligne = await prisma.emailManuel.findUnique({
+      where: { id: r.emailManuelId },
+      select: { statut: true, motif: true },
+    });
+    return ligne?.statut === "echec" && estIssueInconnue(ligne.motif) ? "issue_inconnue" : "autre";
+  } catch {
+    return "illisible";
+  }
+}
+
+/** L'alerte reste : son texte ne doit pas dire « jamais parti » d'un e-mail peut-être parti. */
+async function garderAlerte(r: EmailManuelSignale, etat: EtatEmailManuel): Promise<void> {
+  if (etat === "issue_inconnue" && r.issue === "rejouable") {
+    await tracerEmailsManuels([{ ...r, issue: "issue_inconnue" }]);
+  }
+}
+
+/**
+ * La ligne a bougé entre la trace et l'écriture : son alerte n'a plus d'objet, sauf si elle a
+ * bougé vers une issue inconnue (écrite par le worker), ou si on ne peut pas la relire.
+ */
+async function refermerAlerteSansObjet(r: EmailManuelSignale, maintenant: Date): Promise<void> {
+  const avant = await etatEmailManuel(r);
+  if (avant !== "autre") return garderAlerte(r, avant);
+  const ouvertes = await prisma.alerteSysteme.findMany({
+    where: {
+      code: "emails_manuels_interrompus",
+      cibleId: normaliserCibleId(cibleEmailManuel(r)),
+      resolue: false,
+    },
+    select: { id: true, message: true },
+  });
+  for (const a of ouvertes) {
+    // Message daté : sans cela, `creerOuDedup` tiendrait la même alerte pour « déjà traitée » au
+    // passage suivant et la ligne serait close sans alerte ouverte.
+    const fermeture = await prisma.alerteSysteme.updateMany({
+      where: { id: a.id, resolue: false },
+      data: {
+        message: `${a.message} Écartée le ${dateParis(maintenant)} : la ligne avait changé.`,
+        resolue: true,
+        resolueAt: maintenant,
+      },
+    });
+    if (fermeture.count === 0) continue;
+    // Relue APRÈS la fermeture : une issue inconnue écrite entre-temps resterait sans alerte.
+    const apres = await etatEmailManuel(r);
+    if (apres === "autre") continue;
+    await prisma.alerteSysteme.updateMany({
+      where: { id: a.id, resolue: true, resolueAt: maintenant },
+      data: { message: a.message, resolue: false, resolueAt: null },
+    });
+    await garderAlerte(r, apres);
+  }
+}
+
 /** Au-delà, une perte est « ancienne » : au rattrapage, les anciennes se regroupent. */
 const AGE_REPONSE_ANCIENNE_MS = 24 * 3600_000;
 
@@ -1107,10 +1233,13 @@ async function tracerInterrompues(
 async function interrompuesNonAnnoncees(): Promise<Annonce[]> {
   try {
     const ouvertes = await prisma.alerteSysteme.findMany({
-      where: { code: "reponses_envoi_interrompu", resolue: false },
+      where: {
+        code: { in: ["reponses_envoi_interrompu", "emails_manuels_interrompus"] },
+        resolue: false,
+      },
       orderBy: { createdAt: "desc" },
       take: 1000,
-      select: { id: true, cibleId: true, titre: true, message: true, metadata: true },
+      select: { id: true, code: true, cibleId: true, titre: true, message: true, metadata: true },
     });
     const jour = new Date().toISOString().slice(0, 10);
     return ouvertes.flatMap((a) => {
@@ -1118,11 +1247,11 @@ async function interrompuesNonAnnoncees(): Promise<Annonce[]> {
       if (meta["annoncee"] === true) return [];
       return [
         {
-          code: "reponses_envoi_interrompu",
+          code: a.code,
           titre: a.titre,
           message: typeof meta["annonce"] === "string" ? meta["annonce"] : a.message,
           compte: typeof meta["compte"] === "number" ? meta["compte"] : 1,
-          cle: `email-sante:reponses_envoi_interrompu:${jour}:${a.cibleId}:${String(meta["essai"] ?? 0)}`,
+          cle: `email-sante:${a.code}:${jour}:${a.cibleId}:${String(meta["essai"] ?? 0)}`,
           alerte: { id: a.id, metadata: meta },
         },
       ];
@@ -1333,13 +1462,19 @@ async function annoncerReponses(annonces: Annonce[]): Promise<void> {
     .digest("hex")
     .slice(0, 16);
   const total = annonces.reduce((n, a) => n + a.compte, 0);
+  // Des e-mails manuels dans le lot : on ne les appelle pas des « réponses ».
+  const avecManuels = annonces.some((a) => a.code === "emails_manuels_interrompus");
   const parti = await annoncer(
     {
       code: "reponses_envoi_a_verifier",
-      titre: `${total} réponses écrites à la main à vérifier`,
-      message:
-        "Envois interrompus ou bloqués en file. Le détail est dans la console, page Qualiopi " +
-        "« À traiter ».",
+      titre: avecManuels
+        ? `${total} envois écrits à la main à vérifier`
+        : `${total} réponses écrites à la main à vérifier`,
+      message: avecManuels
+        ? "Envois interrompus, bloqués ou jamais partis. Le détail est dans la console, page " +
+          "« À traiter »."
+        : "Envois interrompus ou bloqués en file. Le détail est dans la console, page Qualiopi " +
+          "« À traiter ».",
       compte: total,
       cle: `email-sante:reponses:${new Date().toISOString().slice(0, 10)}:${empreinte}`,
     },
