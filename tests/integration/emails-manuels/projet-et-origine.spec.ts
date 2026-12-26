@@ -35,8 +35,17 @@ const { defaireFusion } = await import("../../../src/features/dossier-client/def
 
 const MARQUE = `projet-email-${Date.now()}`;
 
+/** Ce que CE test a créé, et rien d'autre : `afterAll` ne retire que ces identifiants. */
+const crees = {
+  clients: [] as string[],
+  projets: [] as string[],
+  emails: [] as string[],
+  fusions: [] as string[],
+  admins: [] as string[],
+};
+
 async function client(nom: string) {
-  return prisma.client.create({
+  const c = await prisma.client.create({
     data: {
       numero: `T-${randomUUID().slice(0, 20)}`,
       type: "entreprise",
@@ -44,17 +53,21 @@ async function client(nom: string) {
     },
     select: { id: true },
   });
+  crees.clients.push(c.id);
+  return c;
 }
 
 async function projet(clientId: string) {
-  return prisma.projet.create({
+  const p = await prisma.projet.create({
     data: { numero: `T-${randomUUID().slice(0, 20)}`, clientId, titre: MARQUE },
     select: { id: true },
   });
+  crees.projets.push(p.id);
+  return p;
 }
 
 async function email(clientId: string | null, projetId: string | null) {
-  return prisma.emailManuel.create({
+  const e = await prisma.emailManuel.create({
     data: {
       cleIdempotence: randomUUID(),
       entiteType: "Client",
@@ -70,6 +83,8 @@ async function email(clientId: string | null, projetId: string | null) {
     },
     select: { id: true },
   });
+  crees.emails.push(e.id);
+  return e;
 }
 
 const lire = (id: string) =>
@@ -78,8 +93,39 @@ const lire = (id: string) =>
     select: { clientId: true, projetId: true, origineAdresse: true },
   });
 
+/**
+ * Retire ce que le test a créé : la base jetable de Gate D sert ensuite à la fixture volumétrique,
+ * qui refuse une base contenant des clients. Des `deleteMany` ne suffisent pas : la fusion laisse un
+ * journal en ajout seul (AXV02). D'où `session_replication_role = replica` (superutilisateur), limité
+ * à cette transaction et aux seuls identifiants mémorisés. Ce mode coupe aussi les clés étrangères.
+ */
+async function nettoyer(): Promise<void> {
+  verifierBaseJetable();
+  const { clients, projets, emails, fusions, admins } = crees;
+  await prisma.$transaction(async (tx) => {
+    await tx.$executeRawUnsafe("SET LOCAL session_replication_role = replica");
+    await tx.emailManuel.deleteMany({ where: { id: { in: emails } } });
+    await tx.clientFusionElement.deleteMany({ where: { fusionId: { in: fusions } } });
+    await tx.clientFusion.deleteMany({ where: { id: { in: fusions } } });
+    await tx.clientTestInterne.deleteMany({ where: { clientId: { in: clients } } });
+    await tx.projetEvenement.deleteMany({ where: { projetId: { in: projets } } });
+    await tx.effacementJournal.deleteMany({
+      where: { tableCible: "projets", ligneId: { in: projets } },
+    });
+    await tx.projet.deleteMany({ where: { id: { in: projets } } });
+    await tx.client.deleteMany({ where: { id: { in: clients } } });
+    await tx.adminUser.deleteMany({ where: { id: { in: admins } } });
+  });
+  expect(await prisma.client.count({ where: { id: { in: clients } } })).toBe(0);
+  expect(await prisma.projet.count({ where: { id: { in: projets } } })).toBe(0);
+}
+
 afterAll(async () => {
-  await prisma.$disconnect();
+  try {
+    await nettoyer();
+  } finally {
+    await prisma.$disconnect();
+  }
 });
 
 describe("e-mails écrits à la main : projet et origine (Postgres réel)", () => {
@@ -129,6 +175,7 @@ describe("e-mails écrits à la main : projet et origine (Postgres réel)", () =
       data: { name: "Test", email: `${MARQUE}@example.invalid`, passwordHash: "x" },
       select: { id: true },
     });
+    crees.admins.push(admin.id);
     const { fusionId } = await fusionnerFiches(prisma, {
       absorbeeId: absorbee.id,
       absorbanteId: absorbante.id,
@@ -136,6 +183,7 @@ describe("e-mails écrits à la main : projet et origine (Postgres réel)", () =
       parAdminId: admin.id,
       reporterSiren: false,
     });
+    crees.fusions.push(fusionId);
     expect(await lire(e.id)).toMatchObject({ clientId: absorbante.id, projetId: p.id });
     await defaireFusion(prisma, {
       fusionId,

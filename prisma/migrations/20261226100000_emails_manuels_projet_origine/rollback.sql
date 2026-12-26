@@ -1,6 +1,10 @@
--- Seulement sur décision du fondateur, après sauvegarde, et APRÈS avoir éteint EMAIL_MANUEL_ACTIF
--- puis retiré le code qui lit ces colonnes (purge du pilote comprise). Rien n'est détruit : les colonnes
--- sont mises de côté par un renommage, avec leurs données.
+-- Seulement sur décision du fondateur, après sauvegarde. AVANT de le jouer :
+--   1. éteindre EMAIL_MANUEL_ACTIF ;
+--   2. retirer `projetId` et `origineAdresse` de `schema.prisma` (et le code qui les lit, purge du
+--      pilote comprise), puis redéployer. L'envoi (`src/server/email-manuel/envoyer.ts`) lit la
+--      ligne sans `select` : le client Prisma généré demande ces deux colonnes, et échouerait
+--      sans elles, pas seulement la purge.
+-- Rien n'est détruit : les colonnes sont mises de côté par un renommage, avec leurs données.
 BEGIN;
 ALTER TABLE "emails_manuels" DROP CONSTRAINT IF EXISTS "emails_manuels_projet_meme_client";
 ALTER TABLE "emails_manuels" DROP CONSTRAINT IF EXISTS "emails_manuels_projet_a_un_client";
