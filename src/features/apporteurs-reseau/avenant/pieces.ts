@@ -23,6 +23,7 @@ import { empreinte } from "../contrat-pdf";
 import { CONTRAT_V2_MARKDOWN } from "../contrat-v2";
 import { CONTRAT_V2_11_MARKDOWN, CONTRAT_VERSION_2_11 } from "../contrat-v2-11";
 import { CONTRAT_V2_12_MARKDOWN, CONTRAT_VERSION_2_12 } from "../contrat-v2-12";
+import { CONTRAT_V2_13_MARKDOWN, CONTRAT_VERSION_2_13 } from "../contrat-v2-13";
 import { TAILLE_MAX_PIECES_OCTETS, type PieceJointe } from "../documents-joints";
 import { signalerErreurReseau } from "../signaler";
 import { rendreContratAvenantPdf, rendrePreuveAvenantPdf } from "./acceptation-pdf";
@@ -35,6 +36,7 @@ import {
   cleContratDeLaLigne,
   cleContratRempliAvenant,
   nomsDesPieces,
+  numeroDeVersionCible,
 } from "./noms-pieces";
 import type { PreuveAvenant } from "./acceptation-regles";
 
@@ -114,18 +116,26 @@ async function assurer(
 }
 
 /**
- * Le texte (non rempli) du contrat qu'une ligne met en place : 2.12 pour le n° 3, 2.11 pour le n° 2, 2.8 sinon.
- * Son empreinte est celle que la ligne porte (`texteContratSha256`) tant que le texte déployé n'a pas changé.
+ * Le texte (non rempli) du contrat qu'une ligne met en place. Son empreinte est celle que la ligne porte
+ * (`texteContratSha256`) tant que le texte déployé n'a pas changé. Version inconnue : erreur.
  */
 export function texteContratCible(versionCible: string): string {
-  if (versionCible === CONTRAT_VERSION_2_12) return CONTRAT_V2_12_MARKDOWN;
-  return versionCible === CONTRAT_VERSION_2_11 ? CONTRAT_V2_11_MARKDOWN : CONTRAT_V2_MARKDOWN;
+  return {
+    1: CONTRAT_V2_MARKDOWN,
+    2: CONTRAT_V2_11_MARKDOWN,
+    3: CONTRAT_V2_12_MARKDOWN,
+    4: CONTRAT_V2_13_MARKDOWN,
+  }[numeroDeVersionCible(versionCible)];
 }
 
-/** « 2.12 » (n° 3), « 2.11 » (n° 2), « 2.8 » sinon (messages identiques à avant pour le n° 1). */
+/** La version nommée dans les messages de la console. */
 function versionAffichee(ligne: { versionCible: string }): string {
-  if (ligne.versionCible === CONTRAT_VERSION_2_12) return CONTRAT_VERSION_2_12;
-  return ligne.versionCible === CONTRAT_VERSION_2_11 ? CONTRAT_VERSION_2_11 : "2.8";
+  return {
+    1: "2.8",
+    2: CONTRAT_VERSION_2_11,
+    3: CONTRAT_VERSION_2_12,
+    4: CONTRAT_VERSION_2_13,
+  }[numeroDeVersionCible(ligne.versionCible)];
 }
 
 class ContratAccepteIntrouvable extends Error {
