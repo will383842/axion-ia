@@ -445,6 +445,16 @@ describe("C44 : lien non testable ou mort", () => {
     expect(await verifier({ dossier: faits, lues })).toMatchObject({ verdict: "verifie" });
   });
 
+  it("le libellé dit QUAND la page a été lue : collecte ou vérification", async () => {
+    const lues = [{ url: SITE, titre: "Page", texte: "Le texte de la page." }];
+    const collecte = await verifier({});
+    const verif = await verifier({ dossier: faits, lues });
+    const attendu = (r: typeof collecte) =>
+      r.verdict === "illisible" ? "" : r.avertissements![0]!.attendu;
+    expect(attendu(collecte)).toContain("page lue pendant la collecte");
+    expect(attendu(verif)).toContain("page lue pendant la vérification");
+  });
+
   it.each<[string, Parameters<typeof verifier>[0], string, number | null]>([
     ["403 hors dossier", { dossier: faits }, "non_testable_hors_dossier", 403],
     [

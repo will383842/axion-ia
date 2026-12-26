@@ -23,7 +23,7 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllEnvs());
 
 async function lancer() {
-  const refus: Array<{ role: string; preuve?: string }> = [];
+  const refus: Array<{ role: string; code?: string; raison?: string; preuve?: string }> = [];
   const journal: string[] = [];
   const ports = {
     appel: vi.fn(),
@@ -70,4 +70,22 @@ it("dossier complet : le bilan court est écrit au journal", async () => {
   vi.mocked(redigerArticle).mockRejectedValue(new Error("fin du test"));
   const { journal } = await lancer();
   expect(journal).toContain("faits collecte : 5 fait(s) proposé(s), 4 retenu(s)");
+});
+
+it("panne pendant la relance : le motif la nomme et le bilan est écrit au journal", async () => {
+  vi.mocked(collecterFaits).mockResolvedValue({
+    verdict: "dossier_insuffisant",
+    faits: [],
+    ecartes: [],
+    raison: "Pas assez de faits",
+    panne: "Panne de l'API pendant la relance de collecte (HTTP 529)",
+    bilan: "collecte : pages lues avec texte 1",
+  });
+  const { issue, refus, journal } = await lancer();
+  expect(issue).toMatchObject({ issue: "abandonne", code: "panne_api" });
+  expect(refus).toMatchObject([{ role: "collecteur", code: "panne_api" }]);
+  expect(journal).toContain("faits collecte : pages lues avec texte 1");
+  expect(journal).toContain(
+    "abandonne panne_api : Panne de l'API pendant la relance de collecte (HTTP 529)",
+  );
 });

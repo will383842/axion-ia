@@ -177,6 +177,7 @@ export const CODES_FORME: ReadonlySet<string> = new Set([
   "reponse_directe_absente",
   "coupe_circuit",
   "refus_humain",
+  "panne_api",
   "autre",
   "h1_longueur",
   "h1_sans_mot_cle",

@@ -19,7 +19,8 @@ export type EtatRelance =
   | "lue"
   | "illisible"
   | "plafond_avant_appel"
-  | "payee_puis_plafond";
+  | "payee_puis_plafond"
+  | "panne";
 
 const LIBELLES_RELANCE: Readonly<Record<EtatRelance, string>> = {
   sans_objet: "aucune",
@@ -28,6 +29,7 @@ const LIBELLES_RELANCE: Readonly<Record<EtatRelance, string>> = {
   illisible: "faite mais illisible",
   plafond_avant_appel: "stoppée par le plafond avant l'appel",
   payee_puis_plafond: "payée puis perdue (plafond du rôle ou du contenu dépassé)",
+  panne: "interrompue par une panne de l'API",
 };
 
 const EXEMPLES_MAX = 6;
