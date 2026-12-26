@@ -93,6 +93,14 @@ export const TEXTES_COMMISSIONS_V10 = {
   virementGroupe: `Versement ${LIBELLE_VERSEMENT}.`,
   /** Une date n'est montrée que si elle ne dépasse pas l'encaissement + 30 jours (voir `dateAffichable`). */
   auPlusTardLe: (le: string) => `Au plus tard le ${le}.`,
+  /** Étiquette d'origine d'une Journée IA (lot 5-E8, challenges 2027). Aucun pourcentage, aucune promesse. */
+  etiquetteOrigine: {
+    trouvee_par_apporteur:
+      "Apportée par vous : elle compte pour les challenges 2027 si les conditions du règlement sont réunies.",
+    trouvee_par_axion:
+      "Trouvée par Axion-IA.com : payée selon votre contrat, elle ne compte pas pour les challenges 2027.",
+    a_verifier: "Origine de cette vente : à vérifier.",
+  },
   videTitre: "Vos commissions apparaîtront ici",
   videPhrase: "Dès qu'une entreprise que vous avez présentée aura réglé sa facture.",
   commentTitre: "Comment lire cette page",

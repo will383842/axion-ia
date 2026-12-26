@@ -15,6 +15,7 @@ import { CadreV10 } from "./CadreV10";
 import { EnTeteSection } from "./blocs/EnTeteSection";
 import { EtatVide } from "./blocs/EtatVide";
 import { ChiffreProchainVersement } from "./commissions/ChiffreProchainVersement";
+import type { ChallengesDesCommissions } from "./commissions/lecture-challenges";
 import { LigneCommission, texteDeLaLigne } from "./commissions/LigneCommission";
 import { SousOngletsCommissions } from "./commissions/SousOngletsCommissions";
 import {
@@ -37,6 +38,7 @@ export function VueMesCommissionsV10({
   vue,
   releves,
   sousContrat,
+  challenges = null,
 }: {
   dossier: { id: string; prenom: string };
   contexte: ContexteEspace;
@@ -44,6 +46,8 @@ export function VueMesCommissionsV10({
   releves: readonly ReleveDeLEspace[];
   /** Branche signée hors mode restreint : le cadre complet. Un résilié garde la coquille simple. */
   sousContrat: boolean;
+  /** Lot 5-E8. `null` (réglages éteints) : la page d'avant, au caractère près. */
+  challenges?: ChallengesDesCommissions | null;
 }): React.JSX.Element {
   const avecPrimes = challengesEspaceActifs();
   const lignes: Ligne[] = [
@@ -66,7 +70,13 @@ export function VueMesCommissionsV10({
   const liste = (xs: Ligne[]) => (
     <ul className="mt-3 grid gap-3">
       {xs.map((l) => (
-        <LigneCommission key={l.c.cle} c={l.c} entreprise={l.entreprise} contexte={contexte} />
+        <LigneCommission
+          key={l.c.cle}
+          c={l.c}
+          entreprise={l.entreprise}
+          contexte={contexte}
+          origine={l.c.numeroFacture ? challenges?.origines.get(l.c.numeroFacture) : undefined}
+        />
       ))}
     </ul>
   );

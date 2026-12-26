@@ -3,6 +3,7 @@ import type {
   EntrepriseVue,
 } from "@/features/apporteurs-reseau/espace-commissions-assemblage";
 
+import type { OrigineAffichee } from "@/features/apporteurs-reseau/origine-vente-types";
 import { texteVerification } from "@/features/apporteurs-reseau/textes-verification";
 
 import { lienDocument, type ContexteEspace } from "../../_vues/contexte";
@@ -42,10 +43,13 @@ export function LigneCommission({
   c,
   entreprise,
   contexte,
+  origine,
 }: {
   c: CommissionVue;
   entreprise: Pick<EntrepriseVue, "denomination" | "presenteeLe"> | null;
   contexte: ContexteEspace;
+  /** Étiquette d'origine (lot 5-E8). Absente : rien de plus qu'avant. */
+  origine?: OrigineAffichee | undefined;
 }) {
   const texte = texteDeLaLigne(c);
   if (!texte) return null;
@@ -89,6 +93,7 @@ export function LigneCommission({
       </div>
       <div className="mt-2 text-[18px] md:mt-0">
         <p>{texte}</p>
+        {origine ? <p className="mt-1">{T.etiquetteOrigine[origine]}</p> : null}
         {c.verification ? (
           <p className="mt-1">{texteVerification(c.verification, dateLongue)}</p>
         ) : null}

@@ -22,6 +22,7 @@ import { relevesDeLEspace } from "@/features/apporteurs-reseau/releve-mensuel/es
 import { Coquille, EcranEtat } from "../Coquille";
 import { TEXTES } from "../textes";
 import { VueMesCommissions } from "../_vues/VueMesCommissions";
+import { lireChallengesDesCommissions } from "../_v10/commissions/lecture-challenges";
 import { VueMesCommissionsV10 } from "../_v10/VueMesCommissionsV10";
 
 export const dynamic = "force-dynamic";
@@ -72,6 +73,7 @@ export default async function MesCommissionsPage({
         vue={vue}
         releves={releves}
         sousContrat={sousContrat}
+        challenges={await lireChallengesDesCommissions(dossier.id, vue)}
       />
     );
   return (

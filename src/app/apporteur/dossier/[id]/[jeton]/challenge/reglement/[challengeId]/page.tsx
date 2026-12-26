@@ -15,6 +15,7 @@ import { jourParis } from "@/features/apporteurs-reseau/autofacture-donnees";
 import { lireReglementChallenge } from "@/features/apporteurs-reseau/challenge-donnees";
 import { lireDossierOuAccueil } from "@/app/apporteur/dossier/[id]/[jeton]/lire-dossier-ou-accueil";
 import { challengesEspaceActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-espace";
+import { challengesPaliersActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-paliers";
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature";
 
@@ -66,6 +67,10 @@ export default async function ReglementChallengePage({ params, searchParams }: P
     () => ({ demandee: false }) as const,
   );
   const refus = acceptation.demandee ? REFUS[(await searchParams)?.refus ?? ""] : undefined;
+  // Un challenge archivé APRÈS son dernier jour (rangement) n'a pas été arrêté : sa période est
+  // terminée. Corrigé derrière le réglage des challenges 2027 ; éteint, rien ne change.
+  const rangeApresLaFin =
+    challengesPaliersActifs() && vue.arreteLe !== null && vue.arreteLe > vue.finLe;
   return (
     <EspaceCadre
       actif="challenge"
@@ -75,7 +80,9 @@ export default async function ReglementChallengePage({ params, searchParams }: P
       prenom={dossier.prenom}
       titre={vue.titre}
     >
-      {vue.arreteLe ? (
+      {rangeApresLaFin ? (
+        <p className="text-fg-soft mt-3 text-[17px]">Période terminée le {jourFr(vue.finLe)}</p>
+      ) : vue.arreteLe ? (
         <p className="text-fg-soft mt-3 text-[17px]">Challenge arrêté le {jourFr(vue.arreteLe)}</p>
       ) : null}
       <div className="border-border bg-paper mt-5 rounded-2xl border p-5 text-[17px] leading-relaxed whitespace-pre-line">
