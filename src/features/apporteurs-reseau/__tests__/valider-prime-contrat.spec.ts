@@ -1,6 +1,6 @@
 // Lot 4-C : le contrat regardé avant de valider une prime. La VRAIE liste des versions et la VRAIE
 // lecture du règlement ; la base, le registre et le recompte sont simulés. Données et montants INVENTÉS.
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const PRIME = "9c1d0f3a-2b4e-4c8a-8f55-3a7e6d5c4b21";
 const CH = "5b0c7e0e-6f0e-4d57-9a64-0d9d6b1f4a10";
@@ -12,6 +12,8 @@ const COMMANDE =
   "Votre contrat doit être en cours le jour où le client signe la commande. Sans avenant, la prime vous reste due.";
 const FERMEE = `${COMMANDE} La prime est versée même sans entreprise active.`;
 const REFUS = `${COMMANDE} Si vous avez refusé, avant la publication de ce règlement, l’avenant, ce challenge s’ouvre à son acceptation.`;
+const REFUS_PERSONNEL = `${REFUS} Accord au plus tard le dernier de vos 90 jours.`;
+const REFUS_MANDAT = `${EXIGE} Si vous avez refusé, avant la publication de ce règlement, l’avenant, ce challenge s’ouvre à son acceptation.`;
 
 const h = vi.hoisted(() => ({
   active: true,
@@ -21,6 +23,10 @@ const h = vi.hoisted(() => ({
   signeLe: "2026-11-01",
   resilieLe: null as string | null,
   avenants: [] as Array<Record<string, unknown>>,
+  erreurRefus: false,
+  publieLe: "2027-01-01T08:00:00Z" as string | null,
+  dureeIndividuelle: null as number | null,
+  departAuPlusTot: null as string | null,
   preuves: [] as Array<Record<string, unknown>>,
   /** Jour de la commande, par facture. */
   commandes: {} as Record<string, string>,
@@ -77,12 +83,15 @@ vi.mock("@/lib/prisma", () => {
         seuil: 2,
         primeHtCents: 12_300,
         statut: "publie",
-        publieAt: new Date("2027-01-01T08:00:00Z"),
+        publieAt: h.publieLe ? new Date(h.publieLe) : null,
+        dureeIndividuelleJours: h.dureeIndividuelle,
+        departAuPlusTotLe: h.departAuPlusTot ? new Date(`${h.departAuPlusTot}T00:00:00Z`) : null,
         archiveAt: null,
         reglement: h.reglement,
       }),
     },
     apporteurReseau: {
+      findMany: async () => [{ id: APP, signeParSocieteAt: new Date(`${h.signeLe}T10:00:00Z`) }],
       findUnique: async () => ({
         id: APP,
         siren: "123456789",
@@ -92,10 +101,13 @@ vi.mock("@/lib/prisma", () => {
       }),
     },
     apporteurAvenant: {
-      findMany: async ({ where }: { where: { statut: string } }) =>
-        h.avenants
-          .filter((a) => a["statut"] === where.statut)
-          .map((a) => ({ apporteurId: APP, versionCible: "2.13", ...a })),
+      findMany: async ({ where }: { where: { statut: string | { in: string[] } } }) => {
+        const statuts = typeof where.statut === "string" ? [where.statut] : where.statut.in;
+        if (h.erreurRefus && statuts.includes("decline")) throw new Error("base muette");
+        return h.avenants
+          .filter((a) => statuts.includes(a["statut"] as string))
+          .map((a) => ({ apporteurId: APP, versionCible: "2.13", ...a }));
+      },
     },
     factureFormation: {
       findMany: async ({ where }: { where: { id: { in: string[] } } }) =>
@@ -145,6 +157,10 @@ beforeEach(() => {
     signeLe: "2026-11-01",
     resilieLe: null,
     avenants: [],
+    erreurRefus: false,
+    publieLe: "2027-01-01T08:00:00Z",
+    dureeIndividuelle: null,
+    departAuPlusTot: null,
     preuves: [preuve("F1"), preuve("F2")],
     commandes: { F1: "2027-01-05", F2: "2027-01-06" },
     statutPrime: "a_valider",
@@ -213,18 +229,125 @@ describe("prime due sans avenant", () => {
     h.version = "deux";
     await refusee("contrat_primes");
   });
-  it("règlement fermé à qui a refusé avant sa publication : refus", async () => {
-    h.reglement = REFUS;
-    h.avenants = [{ statut: "decline", updatedAt: new Date("2026-12-30T00:00:00Z") }];
-    await refusee("contrat_primes");
+});
+
+// Challenge publié le 01/01/2027 à 9 h (Paris), dernier jour le 31/01/2027.
+describe("avenant refusé avant la publication", () => {
+  const decline = (le: string, autres: Record<string, unknown> = {}) => ({
+    statut: "decline",
+    updatedAt: new Date(le),
+    ...autres,
   });
-  it("refus APRÈS la publication, ou d'un autre avenant : la prime reste due", async () => {
+  const AVANT = decline("2026-12-30T00:00:00Z");
+  const accepte = (le: string) => ({ statut: "accepte", accepteAt: new Date(le) });
+  /** Accepté à cette date, puis enregistré : en vigueur au moment du clic. */
+  const enVigueur = (le: string) => ({
+    statut: "enregistre",
+    accepteAt: new Date(le),
+    enregistreAt: new Date(le),
+  });
+  beforeEach(() => {
     h.reglement = REFUS;
-    h.avenants = [
-      { statut: "decline", updatedAt: new Date("2027-01-10T00:00:00Z") },
-      { statut: "decline", versionCible: "2.11", updatedAt: new Date("2026-12-01T00:00:00Z") },
-    ];
+    // Clic après toutes les dates du scénario : un avenant enregistré est donc en vigueur.
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date("2027-04-15T10:00:00Z") });
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("jamais accepté ensuite : fermé, avec la raison et sans reproche", async () => {
+    h.avenants = [AVANT];
+    await refusee("avenant_refuse");
+    const r = await validerPrime(PRIME, true);
+    expect(!r.ok && r.message).toMatch(/pas ouvert à cette personne/);
+    expect(!r.ok && r.message).not.toMatch(/faute|tort|malgré|aurait dû/i);
+  });
+  it("aucune réponse (proposé, ou retiré) : ouvert", async () => {
+    h.avenants = [{ statut: "propose" }, { statut: "retire", updatedAt: new Date("2026-12-30") }];
     await accepteeSurFacture();
+  });
+  it("refusé APRÈS la publication : ouvert", async () => {
+    h.avenants = [decline("2027-01-01T08:00:01Z")];
+    await accepteeSurFacture();
+  });
+  it("refus d'un autre avenant : ouvert", async () => {
+    h.avenants = [decline("2026-12-01T00:00:00Z", { versionCible: "2.11" })];
+    await accepteeSurFacture();
+  });
+  it("accepté le dernier jour à 23 h 59 (Paris), pas encore en vigueur : ouvert, sur facture", async () => {
+    h.avenants = [AVANT, accepte("2027-01-31T22:59:00Z")];
+    await accepteeSurFacture();
+  });
+  it("accepté à temps et en vigueur : ouvert, sur autofacture", async () => {
+    h.avenants = [AVANT, enVigueur("2027-01-31T22:59:00Z")];
+    await accepteeSurAutofacture();
+  });
+  it("accepté le lendemain à 0 h (Paris) : fermé, même si l'avenant est en vigueur", async () => {
+    h.avenants = [AVANT, accepte("2027-01-31T23:00:00Z")];
+    await refusee("avenant_refuse");
+    h.avenants = [AVANT, enVigueur("2027-01-31T23:00:00Z")];
+    await refusee("avenant_refuse");
+  });
+  it("un AUTRE avenant accepté à temps n'ouvre rien", async () => {
+    h.avenants = [AVANT, { ...accepte("2027-01-10T00:00:00Z"), versionCible: "2.11" }];
+    await refusee("avenant_refuse");
+  });
+  it("règlement qui demande l'avenant : la même règle vaut pour un avenant en vigueur", async () => {
+    h.reglement = REFUS_MANDAT;
+    h.avenants = [AVANT, enVigueur("2027-02-01T10:00:00Z")];
+    await refusee("avenant_refuse");
+    h.avenants = [AVANT, enVigueur("2027-01-20T10:00:00Z")];
+    await accepteeSurAutofacture();
+  });
+  it("règlement sans cette clause (décembre, janvier) : ouvert à tous, même après un refus", async () => {
+    h.reglement = COMMANDE;
+    h.avenants = [AVANT];
+    await accepteeSurFacture();
+    h.commissions = [];
+    h.statutPrime = "a_valider";
+    h.avenants = [AVANT, enVigueur("2027-02-01T10:00:00Z")];
+    await accepteeSurAutofacture();
+  });
+  it("date de publication absente : fermé, rien n'est supposé", async () => {
+    h.publieLe = null;
+    h.avenants = [AVANT];
+    await refusee("avenant_refuse");
+  });
+  it("refus illisibles : validation impossible", async () => {
+    h.erreurRefus = true;
+    await refusee("technique");
+  });
+
+  describe("période propre à chacun", () => {
+    beforeEach(() => {
+      h.reglement = REFUS_PERSONNEL;
+      h.dureeIndividuelle = 90;
+      h.departAuPlusTot = "2026-12-01";
+    });
+    // Contrat du 01/11/2026, départ au plus tôt le 01/12/2026 : dernier jour le 01/03/2027.
+    it("contrat plus ancien que le départ : 90 jours après le départ, ce jour compris", async () => {
+      h.avenants = [AVANT, accepte("2027-03-01T22:59:00Z")];
+      await accepteeSurFacture();
+      h.commissions = [];
+      h.statutPrime = "a_valider";
+      h.avenants = [AVANT, accepte("2027-03-01T23:00:00Z")];
+      await refusee("avenant_refuse");
+    });
+    // Contrat du 20/12/2026 : dernier jour le 20/03/2027.
+    it("contrat plus récent : 90 jours après la signature de la Société", async () => {
+      h.signeLe = "2026-12-20";
+      h.avenants = [AVANT, accepte("2027-03-20T12:00:00Z")];
+      await accepteeSurFacture();
+      h.commissions = [];
+      h.statutPrime = "a_valider";
+      h.avenants = [AVANT, accepte("2027-03-21T12:00:00Z")];
+      await refusee("avenant_refuse");
+    });
+    it("durée absente en base : fermé, la fin du challenge ne la remplace pas", async () => {
+      h.dureeIndividuelle = null;
+      h.avenants = [AVANT, accepte("2027-01-10T12:00:00Z")];
+      await refusee("avenant_refuse");
+    });
   });
 });
 

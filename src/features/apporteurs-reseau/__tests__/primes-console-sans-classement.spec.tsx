@@ -11,6 +11,7 @@ const h = vi.hoisted(() => ({
   avenants: [] as Array<Record<string, unknown>>,
   erreurAvenants: false,
   lecturesAvenants: 0,
+  reglement: "",
 }));
 
 vi.mock("server-only", () => ({}));
@@ -27,7 +28,7 @@ vi.mock("@/features/apporteurs-reseau/actions-primes-console", () => ({
   refuserPrimeAction: vi.fn(),
 }));
 vi.mock("@/features/apporteurs-reseau/challenge-donnees", () => ({
-  lireChallenge: async () => ({ id: CH, titre: "Challenge de décembre" }),
+  lireChallenge: async () => ({ id: CH, titre: "Challenge de décembre", reglement: h.reglement }),
 }));
 vi.mock("@/features/apporteurs-reseau/interrupteur-challenges-console", () => ({
   challengesConsoleActifs: () => true,
@@ -44,15 +45,28 @@ vi.mock("@/lib/pii-crypto", () => ({ decryptPii: (v: unknown) => v }));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     apporteurAvenant: {
-      findMany: async ({ where }: { where: { apporteurId: { in: string[] }; statut: string } }) => {
+      findMany: async ({
+        where,
+      }: {
+        where: { apporteurId: { in: string[] }; statut: string | { in: string[] } };
+      }) => {
+        const statuts = typeof where.statut === "string" ? [where.statut] : where.statut.in;
         h.lecturesAvenants += 1;
         if (h.erreurAvenants) throw new Error("base muette");
         return h.avenants.filter(
           (a) =>
             where.apporteurId.in.includes(a["apporteurId"] as string) &&
-            a["statut"] === where.statut,
+            statuts.includes(a["statut"] as string),
         );
       },
+    },
+    challengeApporteur: {
+      findUnique: async () => ({
+        publieAt: new Date("2026-12-01T08:00:00Z"),
+        finLe: new Date("2026-12-31T00:00:00Z"),
+        dureeIndividuelleJours: null,
+        departAuPlusTotLe: null,
+      }),
     },
     challengePrime: { findMany: async () => h.primes },
     apporteurReseau: {
@@ -100,6 +114,7 @@ beforeEach(() => {
   h.avenants = [];
   h.erreurAvenants = false;
   h.lecturesAvenants = 0;
+  h.reglement = "";
   h.apporteurs = [
     { id: "APP1", prenom: "Zoe", nom: "Zeta" },
     { id: "APP2", prenom: "Alice", nom: "Adam" },
@@ -143,6 +158,20 @@ describe("primes de la console : version en vigueur, une seule lecture", () => {
   ])("avenant %s : bouton désactivé", async (_cas, autres) => {
     h.avenants = [avenant("APP1", autres)];
     for (const b of boutons(await rendre())) expect(b).toContain("disabled");
+  });
+
+  it("avenant refusé avant la publication : la raison est dite sur la ligne, les autres restent libres", async () => {
+    h.reglement =
+      "Si vous avez refusé, avant la publication de ce règlement, l’avenant, ce challenge s’ouvre à son acceptation. Sinon, la prime vous reste due.";
+    h.avenants = [avenant("APP3", { statut: "decline", updatedAt: new Date("2026-11-20") })];
+    const html = await rendre();
+    const [bob, zoe] = boutons(html);
+    expect(bob).toContain("disabled");
+    expect(bob).toContain('aria-describedby="ferme-p3"');
+    expect(html).toContain('id="ferme-p3"');
+    expect(html).toContain("pas ouvert à cette personne");
+    expect(html).not.toContain("Mandat non accepté");
+    expect(zoe).not.toContain("disabled");
   });
 
   it("lecture des avenants en échec : tout est bloqué, et la page le dit", async () => {

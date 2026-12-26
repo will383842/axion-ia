@@ -18,6 +18,7 @@ import {
   validerPrimeAction,
 } from "@/features/apporteurs-reseau/actions-primes-console";
 import { lireChallenge } from "@/features/apporteurs-reseau/challenge-donnees";
+import { MESSAGE_CHALLENGE_FERME } from "@/features/apporteurs-reseau/contrat-primes-reglement";
 import { challengesConsoleActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-console";
 import { challengesPrimesActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-primes";
 import { voiesDesPrimes } from "@/features/apporteurs-reseau/primes-contrat-en-vigueur";
@@ -76,6 +77,7 @@ const MESSAGES_ERREUR: Readonly<Record<string, string>> = {
   contrat:
     "Pas assez de Journées pendant le contrat (jour de la commande ou du seuil, selon le règlement).",
   contrat_primes: CONTRAT_SANS_PRIMES,
+  avenant_refuse: MESSAGE_CHALLENGE_FERME,
   registre: "L'entreprise n'est pas active au registre public.",
   sous_seuil: "Le recompte est repassé sous le seuil : la prime n'est plus due.",
   litige: "Une commission retenue est en litige.",
@@ -116,6 +118,8 @@ interface LignePrime {
   statut: string;
   /** La version en vigueur ne prévoit pas les primes : la validation serait refusée. */
   contratSansPrimes: boolean;
+  /** Avenant refusé avant la publication, pas accepté à temps : la validation serait refusée. */
+  ferme: boolean;
   /** Due sans avenant : la personne établira sa facture, aucune autofacture. */
   surFacture: boolean;
   /** Le virement est fait : la prime est acquise (fraude exceptée). */
@@ -218,6 +222,7 @@ export default async function PrimesChallengePage({ params, searchParams }: Page
       atteintLe: dateFr(p.atteintLe.toISOString().slice(0, 10)),
       statut: p.statut,
       contratSansPrimes: !voies?.has(p.apporteurId),
+      ferme: voies?.get(p.apporteurId) === "ferme",
       surFacture: voies?.get(p.apporteurId) === "facture_apporteur",
       versee: !!p.commissionId && versees.has(p.commissionId),
       lienAVerifier: (p.motif ?? "").startsWith("[contrôle] lien_client"),
@@ -304,11 +309,25 @@ export default async function PrimesChallengePage({ params, searchParams }: Page
                             envoie sa facture.
                           </p>
                         ) : null}
+                        {l.ferme ? (
+                          <p
+                            id={`ferme-${l.id}`}
+                            className="text-left text-[length:var(--text-admin-sm)]"
+                          >
+                            {MESSAGE_CHALLENGE_FERME}
+                          </p>
+                        ) : null}
                         <button
                           type="submit"
                           className="admin-button"
-                          disabled={l.contratSansPrimes}
-                          aria-describedby={l.contratSansPrimes ? "blocage-contrat" : undefined}
+                          disabled={l.contratSansPrimes || l.ferme}
+                          aria-describedby={
+                            l.ferme
+                              ? `ferme-${l.id}`
+                              : l.contratSansPrimes
+                                ? "blocage-contrat"
+                                : undefined
+                          }
                         >
                           Valider
                         </button>

@@ -5,6 +5,7 @@ import {
   reglementDuSansAvenant,
   reglementFermeAuRefus,
   reglementPaieEntrepriseFermee,
+  reglementPeriodePersonnelle,
   reglementRegardeLaCommande,
 } from "../contrat-primes-reglement";
 
@@ -21,6 +22,12 @@ describe("la prime est-elle due sans avenant ?", () => {
   ])("%s", (_cas, texte, attendu) => {
     expect(reglementDuSansAvenant(texte)).toBe(attendu);
   });
+});
+
+it("la période propre à chacun n'est lue que si le règlement l'écrit", () => {
+  expect(reglementPeriodePersonnelle("Au plus tard le dernier de vos 90\njours.")).toBe(true);
+  expect(reglementPeriodePersonnelle("Au plus tard le 31 janvier 2027.")).toBe(false);
+  expect(reglementPeriodePersonnelle(undefined)).toBe(false);
 });
 
 it("les trois autres clauses ne valent que si elles sont écrites", () => {

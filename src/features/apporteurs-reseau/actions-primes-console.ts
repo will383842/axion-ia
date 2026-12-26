@@ -48,6 +48,7 @@ import { challengesConsoleActifs } from "./interrupteur-challenges-console";
 import { challengesPrimesActifs } from "./interrupteur-challenges-primes";
 import { ACTIVITE_PRIME_CHALLENGE, PREFIXE_PALIER_CHALLENGE } from "./prime-challenge";
 import {
+  MESSAGE_CHALLENGE_FERME,
   MOTIF_FACTURE_APPORTEUR,
   reglementPaieEntrepriseFermee,
   reglementRegardeLaCommande,
@@ -69,6 +70,7 @@ export type CodeErreurPrime =
   | "deja_decidee"
   | "contrat"
   | "contrat_primes"
+  | "avenant_refuse"
   | "registre"
   | "sous_seuil"
   | "litige"
@@ -102,6 +104,7 @@ const MESSAGES: Record<CodeErreurPrime, string> = {
     "Pas assez de Journées pendant le contrat (jour de la commande ou du seuil, selon le règlement) : validation impossible.",
   contrat_primes:
     "Mandat non accepté : le contrat en vigueur ne prévoit pas encore cette prime. Elle reste « à valider » ; elle se valide dès que l'avenant qui la prévoit est accepté et enregistré.",
+  avenant_refuse: MESSAGE_CHALLENGE_FERME,
   registre:
     "L'entreprise n'est pas active au registre public (indisponible, introuvable ou SIREN invalide).",
   sous_seuil: "Le recompte est repassé sous le seuil : la prime n'est plus due.",
@@ -264,6 +267,7 @@ export async function validerPrime(
     );
     if (voies === null) return refus("technique");
     const voie = voies.get(prime.apporteurId);
+    if (voie === "ferme") return refus("avenant_refuse");
     const couvert = voie === "autofacture";
 
     // Le contrat, au jour que dit le règlement : la COMMANDE de chaque Journée, sinon le jour d'atteinte
