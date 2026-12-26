@@ -239,6 +239,7 @@ describe("validerPrime : un clic, une commission", () => {
     expect(recompterPrime).toHaveBeenCalledWith(
       expect.objectContaining({ reglement: REGLEMENT_ESSAI }),
       expect.any(String),
+      expect.any(Boolean),
     );
   });
 

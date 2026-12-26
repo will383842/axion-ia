@@ -15,6 +15,8 @@
 
 "use server";
 
+import { randomUUID } from "node:crypto";
+
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import * as Sentry from "@sentry/nextjs";
@@ -40,6 +42,8 @@ import {
 import {
   challengeConstatable,
   jourParisDe,
+  estPrimeRetablie,
+  MARQUE_PRIME_RETABLIE,
   PREFIXE_MOTIF_REPRISE_ABANDONNEE,
   seuilAtteint,
 } from "./challenge-regles";
@@ -363,8 +367,10 @@ export async function validerPrime(
         reglement: challenge.reglement,
         statut: challenge.statut,
         archiveAt: challenge.archiveAt,
+        prixNetMinimumCents: challenge.prixNetMinimumCents,
       },
       prime.apporteurId,
+      estPrimeRetablie(prime.motif),
     );
     if (!seuilAtteint(recompte.nbJournees, seuil) || recompte.atteintLe === null)
       return refus("sous_seuil");
@@ -426,7 +432,9 @@ export async function validerPrime(
     // quoi. Aucun autre refus ne se passe outre.
     const motifLien = controle === "lien_client" ? motifValide(lienVerifie) : null;
     if (controle && !motifLien) {
-      const motif = `[contrôle] ${controle} : ${MESSAGES[controle]}`.slice(0, 300);
+      // La marque « rétablie » survit au motif du contrôle.
+      const marque = estPrimeRetablie(prime.motif) ? ` ${MARQUE_PRIME_RETABLIE}` : "";
+      const motif = `${`[contrôle] ${controle} : ${MESSAGES[controle]}`.slice(0, 300 - marque.length)}${marque}`;
       if (complement)
         await prisma.challengePrimeVersement.updateMany({
           where: { id: complement.id, statut: "a_valider" },
@@ -543,8 +551,13 @@ export async function validerPrime(
                 statut: "a_valider",
               },
             }));
-          // Rangée sous l'identifiant du VERSEMENT : l'unicité de la première n'est jamais touchée.
-          const commission = await commissionNeuve(tx, versement.id, reste);
+          // Rangée sous l'identifiant du VERSEMENT : l'unicité de la première n'est jamais touchée. Un
+          // complément rouvert après une baisse a déjà une ligne (annulée) sous cet identifiant.
+          const deja = await tx.commissionApporteur.findFirst({
+            where: { factureId: versement.id, apporteurId: relue.apporteurId },
+            select: { id: true },
+          });
+          const commission = await commissionNeuve(tx, deja ? randomUUID() : versement.id, reste);
           const maj = await tx.challengePrimeVersement.updateMany({
             where: { id: versement.id, statut: versement.statut },
             data: {
@@ -573,7 +586,7 @@ export async function validerPrime(
             statut: "validee",
             decideePar: s.adminId,
             decideeAt: maintenant,
-            motif: null,
+            motif: estPrimeRetablie(relue.motif) ? MARQUE_PRIME_RETABLIE : null,
             commissionId: commission.id,
             ...marquePalier,
             // Les valeurs du recompte remplacent celles du constat (les anciennes sont dans la trace).
@@ -675,6 +688,75 @@ export async function refuserPrime(
   } catch (err) {
     Sentry.captureException(erreurNeutre(err, "apporteurs"), {
       tags: { action: "apporteurs-prime-refuser" },
+    });
+    return refus("technique");
+  }
+}
+
+/**
+ * Rétablit ce qu'un refus a écarté : une prime refusée (refus automatique après un avoir sur une commande
+ * mixte, ou refus d'une personne) redevient « à valider », ou un complément refusé par une personne. Geste
+ * humain motivé, tracé. RIEN n'est versé : la validation reste à faire, avec tous ses contrôles. Sur une
+ * prime rétablie, l'avoir mixte est porté sur l'autre prestation si le reste payé couvre les Journées.
+ */
+export async function retablirPrime(
+  id: string,
+  motif: string,
+  versementId?: string | null,
+): Promise<ResultatPrime> {
+  const s = await sessionPrime();
+  if (!s.ok) return { ok: false, code: s.code, message: MESSAGES[s.code] };
+  if (!UUID.test(id) || (versementId && !UUID.test(versementId))) return refus("inconnu");
+  const m = motifValide(motif);
+  if (!m) return refus("motif");
+  try {
+    const fait = await sousVerrouPrime(id, async (tx) => {
+      const prime = await tx.challengePrime.findUnique({ where: { id } });
+      if (!prime) return "inconnu" as const;
+      // Après une demande d'effacement, plus rien ne se rouvre.
+      if ((prime.motif ?? "").includes(MOTIF_EFFACEMENT_RGPD)) return "deja_decidee" as const;
+      if (versementId) {
+        if (!challengesPaliersActifs() || prime.statut !== "validee")
+          return "deja_decidee" as const;
+        // Refusé par une personne seulement : ce que le constat retire, il le rouvre lui-même.
+        const v = (await tx.challengePrimeVersement.findMany({ where: { primeId: id } })).find(
+          (x) => x.id === versementId,
+        );
+        if (
+          !v ||
+          v.statut !== "refusee" ||
+          v.decideePar === null ||
+          (v.motif ?? "").includes(MOTIF_EFFACEMENT_RGPD)
+        )
+          return "deja_decidee" as const;
+        const u = await tx.challengePrimeVersement.updateMany({
+          where: { id: versementId, statut: "refusee" },
+          data: { statut: "a_valider", motif: null, decideePar: null, decideeAt: null },
+        });
+        return u.count === 1 ? null : ("deja_decidee" as const);
+      }
+      const marque = ` ${MARQUE_PRIME_RETABLIE}`;
+      const u = await tx.challengePrime.updateMany({
+        where: { id, statut: "refusee" },
+        data: {
+          statut: "a_valider",
+          motif: `${m.slice(0, 300 - marque.length)}${marque}`,
+          decideePar: null,
+          decideeAt: null,
+        },
+      });
+      return u.count === 1 ? null : ("deja_decidee" as const);
+    });
+    if (fait) return refus(fait);
+    await tracer("challenge_prime.retablie", id, s.adminId, {
+      statut: "a_valider",
+      motif: m,
+      ...(versementId ? { complement: true, versementId } : {}),
+    });
+    return { ok: true };
+  } catch (err) {
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+      tags: { action: "apporteurs-prime-retablir" },
     });
     return refus("technique");
   }
@@ -931,8 +1013,10 @@ export async function confirmerReprisePrime(id: string, motif: string): Promise<
         reglement: challenge.reglement,
         statut: challenge.statut,
         archiveAt: challenge.archiveAt,
+        prixNetMinimumCents: challenge.prixNetMinimumCents,
       },
       prime.apporteurId,
+      estPrimeRetablie(prime.motif),
     );
     if (seuilAtteint(recompte.nbJournees, challenge.seuil) && recompte.atteintLe !== null)
       return refus("compte_remonte");

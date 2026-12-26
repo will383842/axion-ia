@@ -485,6 +485,11 @@ export const DELAI_RATTRAPAGE_JOURS = 60;
 
 /** Début du `litigeMotif` posé par le constat sur la commission d'une prime à reprendre. */
 export const PREFIXE_MOTIF_PRIME_A_REPRENDRE = "[prime à reprendre]";
+/** Portée par le `motif` d'une prime refusée qu'une personne a rétablie : la garder dans tout nouveau motif. */
+export const MARQUE_PRIME_RETABLIE = "(rétablie)";
+export const estPrimeRetablie = (motif: string | null | undefined): boolean =>
+  (motif ?? "").includes(MARQUE_PRIME_RETABLIE);
+
 /** Début du `motif` d'une prime remise à `validee` par le dirigeant. */
 export const PREFIXE_MOTIF_REPRISE_ABANDONNEE = "[reprise abandonnée]";
 
