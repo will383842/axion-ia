@@ -263,7 +263,7 @@ function vueLigne(
       etat === "facturee" && e
         ? echeancePaiement(e, l.autofactureNumero ? paiements?.get(l.autofactureNumero) : null)
         : null,
-    verseeLe: etat === "versee" ? (l.verseeAt ?? null) : null,
+    verseeLe: etat === "versee" || etat === "reprise_deduite" ? (l.verseeAt ?? null) : null,
     numeroAvoir: l.avoirNumero,
     ...verification,
   };

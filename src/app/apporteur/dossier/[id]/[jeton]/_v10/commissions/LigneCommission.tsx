@@ -3,6 +3,7 @@ import type {
   EntrepriseVue,
 } from "@/features/apporteurs-reseau/espace-commissions-assemblage";
 
+import { texteEtat as texteEtatDeclaration } from "../../textes-declaration";
 import { texteVerification } from "@/features/apporteurs-reseau/textes-verification";
 
 import { lienDocument, type ContexteEspace } from "../../_vues/contexte";
@@ -20,6 +21,52 @@ import { TiroirPourquoi } from "./TiroirPourquoi";
 
 const LIEN =
   "text-terracotta-deep focus-visible:outline-terracotta inline-flex min-h-[48px] items-center gap-2 text-[18px] font-bold underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid";
+
+type EntrepriseLigne = Pick<
+  EntrepriseVue,
+  "denomination" | "presenteeLe" | "etat" | "jusquAu" | "valideeLe"
+>;
+
+/** L'état de l'entreprise et sa date, mêmes mots que « Vos déclarations » (sans compte à rebours). */
+export function texteDeLEntreprise(e: Omit<EntrepriseLigne, "denomination">): string {
+  const phrase = texteEtatDeclaration(e.etat, e.jusquAu, dateLongue, e.valideeLe);
+  return e.valideeLe && e.etat !== "validee"
+    ? `${TEXTES_ANCIENS.validee(dateLongue(e.valideeLe))} · ${phrase}`
+    : phrase;
+}
+
+/** Annulée, retenue, sans commission : rien ne sera versé. */
+export const sansVersement = (c: Pick<CommissionVue, "etat">): boolean =>
+  c.etat === "annulee" || c.etat === "retenue" || c.etat === "sans_commission";
+
+/** Le mot de la pastille et son icône : un état terminé n'est jamais dit « En cours ». */
+function pastilleDe(c: CommissionVue): { mot: string; fini: boolean } {
+  switch (c.etat) {
+    case "versee":
+      return { mot: T.pastille.versee, fini: true };
+    case "reprise_deduite":
+      return c.verseeLe
+        ? { mot: T.pastille.deduite, fini: true }
+        : { mot: T.pastille.aDeduire, fini: false };
+    case "reprise_a_deduire":
+      return { mot: T.pastille.aDeduire, fini: false };
+    case "facturee":
+      return { mot: T.pastille.facturee, fini: false };
+    case "due":
+      return { mot: c.prime ? T.pastille.primeDue : T.pastille.due, fini: false };
+    case "suspendue":
+    case "suspendue_recompte":
+      return { mot: T.pastille.suspendue, fini: false };
+    case "annulee":
+      return { mot: T.pastille.annulee, fini: false };
+    case "retenue":
+      return { mot: T.pastille.retenue, fini: false };
+    case "sans_commission":
+      return { mot: T.pastille.sansCommission, fini: false };
+    default:
+      return { mot: T.pastille.autre, fini: false };
+  }
+}
 
 /** Le texte d'état d'une ligne : celui de l'ancienne page, mot pour mot. `null` : ligne masquée. */
 export function texteDeLaLigne(c: CommissionVue): string | null {
@@ -46,26 +93,19 @@ export function LigneCommission({
   contexte,
 }: {
   c: CommissionVue;
-  entreprise: Pick<EntrepriseVue, "denomination" | "presenteeLe"> | null;
+  entreprise: EntrepriseLigne | null;
   contexte: ContexteEspace;
 }) {
   // Une prime n'est pas une commission : ni « Commission due » ni « facture en préparation de commission ».
   const texteCommun = texteDeLaLigne(c);
   if (!texteCommun) return null;
-  const texte = c.prime ? texteCommun.replace(/^Commission due/, "Prime due") : texteCommun;
+  const texte = c.prime
+    ? texteCommun
+        .replace(/^Commission due/, "Prime due")
+        .replace(/^Cette commission/, "Cette prime")
+    : texteCommun;
   const reprise = c.etat === "reprise_a_deduire" || c.etat === "reprise_deduite";
-  const verse = c.etat === "versee";
-  const pastille = verse
-    ? T.pastille.versee
-    : c.etat === "reprise_deduite"
-      ? T.pastille.deduite
-      : c.etat === "facturee"
-        ? T.pastille.facturee
-        : c.etat === "due"
-          ? c.prime
-            ? T.pastille.primeDue
-            : T.pastille.due
-          : T.pastille.autre;
+  const pastille = pastilleDe(c);
   const href =
     c.numeroFacture && (c.etat === "facturee" || c.etat === "versee")
       ? lienDocument(contexte, `/factures/${c.numeroFacture}`)
@@ -78,6 +118,14 @@ export function LigneCommission({
           {entreprise ? entreprise.denomination : (c.nature ?? "")}
         </p>
         {entreprise && c.nature ? <p className="text-fg-soft text-[18px]">{c.nature}</p> : null}
+        {entreprise ? (
+          <>
+            <p className="text-fg-soft text-[18px]">
+              {TEXTES_ANCIENS.presentee(dateLongue(entreprise.presenteeLe))}
+            </p>
+            <p className="text-fg-soft text-[18px]">{texteDeLEntreprise(entreprise)}</p>
+          </>
+        ) : null}
       </div>
       <div className="mt-2 md:mt-0">
         {c.montantCents !== null && !reprise ? (
@@ -87,10 +135,12 @@ export function LigneCommission({
           </p>
         ) : null}
         <p className="text-fg mt-1 inline-flex items-center gap-2 text-[18px] font-bold">
-          <span className="text-terracotta-deep">
-            <Icone nom={verse || c.etat === "reprise_deduite" ? "coche" : "horloge"} taille={20} />
-          </span>
-          {pastille}
+          {sansVersement(c) ? null : (
+            <span className="text-terracotta-deep">
+              <Icone nom={pastille.fini ? "coche" : "horloge"} taille={20} />
+            </span>
+          )}
+          {pastille.mot}
         </p>
       </div>
       <div className="mt-2 text-[18px] md:mt-0">
