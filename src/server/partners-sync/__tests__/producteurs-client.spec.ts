@@ -114,6 +114,8 @@ vi.mock("@/lib/prisma", () => ({
           .filter((c) => c["contactEmail"] === where.contactEmail)
           .map((c) => ({ id: c["id"], type: c["type"], _count: { facturesFormation: 0 } })),
     },
+    // Origine des ventes d'apporteurs (lot 5-C1) : aucune facture dans ces scénarios.
+    factureFormation: { findMany: async () => [] },
     $transaction: async (travail: (tx: unknown) => Promise<unknown>) => travail(fauxTx()),
   },
 }));

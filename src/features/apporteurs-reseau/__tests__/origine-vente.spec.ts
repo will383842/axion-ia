@@ -18,6 +18,8 @@ vi.mock("../alerte-interne", () => ({ alerteInterne: async () => true }));
 vi.mock("../signaler", () => ({ signalerErreurReseau: vi.fn() }));
 vi.mock("@sentry/nextjs", () => ({ captureException: vi.fn() }));
 
+import { prisma } from "@/lib/prisma";
+
 import {
   corrigerOrigineVenteAction,
   listerJourneesEcarteesAction,
@@ -25,6 +27,7 @@ import {
   reprendreOriginesAction,
 } from "../actions-origine-console";
 import { constaterChallenges, recompterPrime } from "../challenge-constat";
+import { preuveEcarteeSousVerrou } from "../origine-vente";
 import { lireOriginesVentes, viderOriginesVentes } from "../origine-vente-rgpd";
 
 const PENDANT = new Date("2026-12-15T08:00:00Z");
@@ -34,13 +37,18 @@ const APPORTEUR = "trouvee_par_apporteur";
 
 const origines = () => h.e.origines ?? [];
 const histo = () => h.e.historique ?? [];
+const CLAUSE = "Une Journée trouvée par Axion-IA.com ne compte pas pour la prime.";
 const declarees = () => {
   for (const c of h.e.commissions) c["presentationId"] ??= "pr-1";
+};
+const nonDeclarees = () => {
+  for (const c of h.e.commissions) c["presentationId"] = null;
 };
 const chal = () => h.e.challenges[0] as never;
 
 beforeEach(() => {
   Object.assign(h.e, neuf(), { traces: [], paliers: [], origines: [], historique: [] });
+  h.e.challenges = [challenge({ reglement: CLAUSE })];
   h.role = "super_admin";
   process.env.APPORTEUR_CHALLENGES_CONSOLE_ENABLED = "true";
   process.env.APPORTEUR_CHALLENGES_PALIERS_ENABLED = "true";
@@ -98,18 +106,30 @@ describe("poser et corriger", () => {
     expect(origines()).toEqual([]);
   });
 
-  it("R26 : période constatée, l'origine ne change plus", async () => {
-    const f = commande(h.e, { apporteurId: A1, journees: 3 });
+  it("R26 : une vente qui fonde une prime validée ne se retire plus, mais se rend toujours", async () => {
+    const f = commande(h.e, { apporteurId: A1, journees: 10 });
     await poserOrigineVenteAction({ factureId: f, origine: APPORTEUR });
+    await constaterChallenges(APRES);
+    h.e.primes[0]!["statut"] = "validee";
     vi.setSystemTime(APRES);
-    expect(
-      await corrigerOrigineVenteAction({ factureId: f, origine: AXION, motif: "erreur" }),
-    ).toMatchObject({ code: "periode_constatee" });
-    expect(origines()[0]).toMatchObject({ origine: APPORTEUR });
-    const g = commande(h.e, { apporteurId: A2, journees: 3 });
-    expect(await poserOrigineVenteAction({ factureId: g, origine: AXION })).toMatchObject({
+    const e = { factureId: f, motif: "erreur" };
+    expect(await corrigerOrigineVenteAction({ ...e, origine: AXION })).toMatchObject({
       code: "periode_constatee",
     });
+    h.e.origines = [{ factureId: f, origine: AXION }];
+    expect(await corrigerOrigineVenteAction({ ...e, origine: APPORTEUR })).toEqual({ ok: true });
+  });
+
+  it("payée après la fin : retirée avant la validation ; posée à tort : rendue, la prime naît", async () => {
+    const f = commande(h.e, { apporteurId: A1, journees: 10, payeLe: "2027-01-10T10:00:00Z" });
+    const g = commande(h.e, { apporteurId: A2, journees: 10 });
+    h.e.origines = [{ factureId: g, origine: AXION }];
+    vi.setSystemTime(new Date("2027-01-11T08:00:00Z"));
+    expect(await poserOrigineVenteAction({ factureId: f, origine: AXION })).toEqual({ ok: true });
+    const e = { factureId: g, origine: APPORTEUR, motif: "erreur de saisie" };
+    expect(await corrigerOrigineVenteAction(e)).toEqual({ ok: true });
+    await constaterChallenges(new Date("2027-01-12T08:00:00Z"));
+    expect(h.e.primes.map((p) => p["apporteurId"])).toEqual([A2]);
   });
 
   it("éteint : tout est refusé", async () => {
@@ -134,6 +154,15 @@ describe("constat", () => {
     expect((await recompterPrime(chal(), A1)).nbJournees).toBe(0);
   });
 
+  it("règlement muet sur l'origine (déjà publié) : rien n'est durci", async () => {
+    h.e.challenges = [challenge()];
+    const f = commande(h.e, { apporteurId: A1, journees: 10 });
+    h.e.origines = [{ factureId: f, origine: AXION }];
+    await constaterChallenges(APRES);
+    expect(h.e.primes).toHaveLength(1);
+    expect((await recompterPrime(chal(), A1)).nbJournees).toBe(10);
+  });
+
   it("toute facture de la même commande écarte la commande", async () => {
     const f = commande(h.e, { apporteurId: A1, journees: 10 });
     const devisId = h.e.factures.find((x) => x["id"] === f)!["devisId"];
@@ -153,7 +182,7 @@ describe("constat", () => {
   it("journées écartées, chacune avec sa raison, dont même SIREN", async () => {
     h.e.challenges = [
       challenge({
-        reglement: "Une Journée commandée par vous ou par votre entreprise ne compte pas.",
+        reglement: `Une Journée commandée par vous ou par votre entreprise ne compte pas. ${CLAUSE}`,
       }),
     ];
     const f = commande(h.e, { apporteurId: A1, journees: 2 });
@@ -175,31 +204,121 @@ describe("constat", () => {
 });
 
 describe("reprise", () => {
-  it("R28 : relancée deux fois sans doublon ; déclarée = apporteur, le reste = Axion", async () => {
+  it("R28 : relancée deux fois sans doublon ; dans le doute, rien n'est écrit", async () => {
     const f = commande(h.e, { apporteurId: A1, journees: 2 });
     const g = commande(h.e, { apporteurId: A1, journees: 2 });
+    const oubliee = commande(h.e, { apporteurId: A2, journees: 2, journeeIa: false });
     const audit = commande(h.e, { apporteurId: A2, journees: 2, journeeIa: false });
+    const devisAudit = h.e.factures.find((x) => x["id"] === audit)!["devisId"];
+    h.e.devis.find((d) => d["id"] === devisAudit)!["lignes"] = [
+      { designation: "Audit", quantite: 1 },
+    ];
     declarees();
     h.e.commissions.find((c) => c["factureId"] === g)!["presentationId"] = null;
     const r = await reprendreOriginesAction();
-    expect(r).toMatchObject({ ok: true, bilan: { posees: 3, aVerifier: [g] } });
-    const de = (id: string) => origines().find((o) => o["factureId"] === id)!["origine"];
-    expect([de(f), de(g), de(audit)]).toEqual([APPORTEUR, AXION, AXION]);
-    expect(await reprendreOriginesAction()).toMatchObject({
-      bilan: { posees: 0, dejaPosees: 3 },
-    });
-    expect(origines()).toHaveLength(3);
-    expect(histo()).toHaveLength(3);
+    expect(r).toMatchObject({ ok: true, bilan: { posees: 2, aVerifier: [g, oubliee] } });
+    expect(origines().map((o) => [o["factureId"], o["origine"]])).toEqual([
+      [f, APPORTEUR],
+      [audit, AXION],
+    ]);
+    expect(await reprendreOriginesAction()).toMatchObject({ bilan: { posees: 0, dejaPosees: 2 } });
+    expect(histo()).toHaveLength(2);
   });
 
-  it("période constatée : une Journée incertaine reste sans ligne, à vérifier", async () => {
+  it("une décision prise sur une autre facture de la commande est respectée", async () => {
+    const f = commande(h.e, { apporteurId: A1, journees: 2 });
+    declarees();
+    const devisId = h.e.factures.find((x) => x["id"] === f)!["devisId"];
+    h.e.factures.push({ id: "ancienne", devisId, statut: "annulee", avoirDeId: null });
+    h.e.origines = [{ factureId: "ancienne", origine: AXION }];
+    expect(await reprendreOriginesAction()).toMatchObject({ bilan: { posees: 0, dejaPosees: 1 } });
+  });
+});
+
+describe("reprise : la liste « à vérifier » reste complète", () => {
+  const seule = async () =>
+    ((await reprendreOriginesAction()) as { bilan: { aVerifier: string[] } }).bilan.aVerifier;
+
+  it("relancée : une vente incertaine y reste, jusqu'à ce qu'une personne pose son origine", async () => {
     const g = commande(h.e, { apporteurId: A1, journees: 2 });
-    h.e.commissions[0]!["presentationId"] = null;
-    vi.setSystemTime(APRES);
-    expect(await reprendreOriginesAction()).toMatchObject({
-      bilan: { posees: 0, aVerifier: [g] },
-    });
+    nonDeclarees();
+    expect(await seule()).toEqual([g]);
+    expect(await seule()).toEqual([g]);
+    await poserOrigineVenteAction({ factureId: g, origine: AXION });
+    expect(await seule()).toEqual([]);
+  });
+
+  it("écartée par un passage, puis reconnue comme Journée : signalée, et une personne peut confirmer", async () => {
+    const f = commande(h.e, { apporteurId: A1, journees: 2, journeeIa: false });
+    const devisId = h.e.factures.find((x) => x["id"] === f)!["devisId"];
+    const devis = h.e.devis.find((d) => d["id"] === devisId)!;
+    const lignes = devis["lignes"];
+    devis["lignes"] = [{ designation: "Prestation", quantite: 1 }];
+    expect(await seule()).toEqual([]);
+    expect(origines()[0]).toMatchObject({ origine: AXION });
+    Object.assign(devis, { lignes, journeeIa: true });
+    declarees();
+    expect(await seule()).toEqual([f]);
+    const e = { factureId: f, origine: AXION, motif: "vérifié" };
+    expect(await corrigerOrigineVenteAction(e)).toEqual({ ok: true });
+    expect(await corrigerOrigineVenteAction(e)).toMatchObject({ code: "inchangee" });
+    expect(await seule()).toEqual([]);
+  });
+
+  it("lignes illisibles ou quantité non entière : dans le doute, rien n'est écrit", async () => {
+    const f = commande(h.e, { apporteurId: A1, journees: 2, journeeIa: false });
+    const devisId = h.e.factures.find((x) => x["id"] === f)!["devisId"];
+    const devis = h.e.devis.find((d) => d["id"] === devisId)!;
+    devis["lignes"] = [{ designation: "Journée IA", quantite: 1.5 }];
+    expect(await seule()).toEqual([f]);
+    devis["lignes"] = null;
+    expect(await seule()).toEqual([f]);
     expect(origines()).toEqual([]);
+  });
+
+  it("commande à deux factures : une seule décision, une seule entrée", async () => {
+    const f = commande(h.e, { apporteurId: A1, journees: 2 });
+    const g = commande(h.e, { apporteurId: A1, journees: 2 });
+    const facture = (id: string) => h.e.factures.find((x) => x["id"] === id)!;
+    facture(g)["devisId"] = facture(f)["devisId"];
+    nonDeclarees();
+    expect(await seule()).toEqual([f]);
+    h.e.commissions.find((c) => c["factureId"] === g)!["presentationId"] = "pr-1";
+    expect(await reprendreOriginesAction()).toMatchObject({ bilan: { posees: 2, aVerifier: [] } });
+    expect(origines().map((o) => o["origine"])).toEqual([APPORTEUR, APPORTEUR]);
+  });
+});
+
+describe("deux gestes à la fois", () => {
+  it("deux corrections identiques : une seule passe, une seule écriture d'historique", async () => {
+    const f = commande(h.e, { apporteurId: A1, journees: 2 });
+    await poserOrigineVenteAction({ factureId: f, origine: APPORTEUR });
+    const e = { factureId: f, origine: AXION, motif: "erreur de saisie" };
+    const r = await Promise.all([corrigerOrigineVenteAction(e), corrigerOrigineVenteAction(e)]);
+    expect(r.filter((x) => x.ok)).toHaveLength(1);
+    expect(r.find((x) => !x.ok)).toMatchObject({ code: "inchangee" });
+    expect(histo().filter((x) => x["motif"] === "correction")).toHaveLength(1);
+  });
+
+  it("deux poses contraires : la première seule", async () => {
+    const f = commande(h.e, { apporteurId: A1, journees: 2 });
+    const r = await Promise.all([
+      poserOrigineVenteAction({ factureId: f, origine: APPORTEUR }),
+      poserOrigineVenteAction({ factureId: f, origine: AXION }),
+    ]);
+    expect(r).toEqual([{ ok: true }, expect.objectContaining({ code: "deja_posee" })]);
+    expect(origines()).toHaveLength(1);
+  });
+
+  it("vente retirée pendant une validation : la validation le voit, sous le verrou de la prime", async () => {
+    const f = commande(h.e, { apporteurId: A1, journees: 10 });
+    const preuves = [{ factureId: f }];
+    const voir = (reglement: string) =>
+      prisma.$transaction((tx) => preuveEcarteeSousVerrou(tx, "p1", reglement, preuves));
+    expect(await voir(CLAUSE)).toBe(false);
+    await poserOrigineVenteAction({ factureId: f, origine: AXION });
+    expect(await voir(CLAUSE)).toBe(true);
+    expect(await voir("Règlement muet.")).toBe(false);
   });
 });
 
@@ -213,6 +332,21 @@ describe("export et effacement", () => {
     expect(a1.map((x) => x.origine)).toEqual([APPORTEUR]);
     expect(a1[0]!.historique).toHaveLength(1);
     expect(JSON.stringify(a1)).not.toContain("adm-1");
+  });
+
+  it("commande partagée : le texte libre n'est rendu à aucun des deux apporteurs", async () => {
+    const f = commande(h.e, { apporteurId: A1, journees: 2 });
+    const seule = commande(h.e, { apporteurId: A1, journees: 2 });
+    h.e.commissions.push({ ...h.e.commissions[0], id: "c-partagee", apporteurId: A2 });
+    h.e.origines = [f, seule].map((factureId) => ({
+      factureId,
+      origine: AXION,
+      preuve: "texte libre",
+      motif: "texte libre",
+    }));
+    const vide = { origine: AXION, preuve: null, motif: null };
+    expect(await lireOriginesVentes(A1)).toMatchObject([vide, { preuve: "texte libre" }]);
+    expect(await lireOriginesVentes(A2)).toMatchObject([vide]);
   });
 
   it("à l'effacement de l'apporteur, preuve et motif sont vidés, la ligne reste", async () => {
