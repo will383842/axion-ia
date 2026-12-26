@@ -19825,7 +19825,8 @@ model ChallengePrime {
 
   // M-CH2 : ajout seul, nullable sans défaut.
   /// Prime de présentation : la personne présentée. Bénéficiaire = `apporteurId` (le parrain ; ou le présenté
-  /// lui-même quand les deux identifiants sont égaux). Nul = prime ordinaire.
+  /// lui-même quand les deux identifiants sont égaux). Nul = prime ordinaire. Posé à la création, JAMAIS modifié ni
+  /// vidé ensuite (effacement d'une personne compris) : vidé, la prime deviendrait ordinaire.
   presenteId            String?   @map("presente_id") @db.Uuid
   /// Montant TOTAL corrigé à la main avant le versement ; nul = montant du constat. `correctionCode` :
   /// erreur_calcul | journee_mal_comptee | reglage_errone | autre (CHECK). L'ancien montant va dans `challenges_historique`.
@@ -19888,6 +19889,12 @@ model ChallengePrimeVersement {
   motif          String?   @db.VarChar(300)
   creeAt         DateTime  @default(now()) @map("cree_at") @db.Timestamptz(3)
   majAt          DateTime  @default(now()) @updatedAt @map("maj_at") @db.Timestamptz(3)
+
+  // M-CH2 : ajout seul, nullable sans défaut.
+  /// Version du règlement dont vient `palierRang`.
+  versionReglement Int?      @map("version_reglement")
+  /// Premier jour où CE versement peut être validé (chaque niveau a le sien).
+  payableLe        DateTime? @map("payable_le") @db.Date
 
   @@unique([primeId, palierRang])
   @@index([statut])

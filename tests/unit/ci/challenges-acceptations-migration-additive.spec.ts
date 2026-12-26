@@ -91,7 +91,7 @@ describe("migration M-CH2 (acceptations, présentation, lots) : additive", () =>
     const ajouts = instructions(lire("migration.sql")).filter((i) =>
       /^ALTER TABLE "\w+" ADD COLUMN/.test(i),
     );
-    expect(ajouts).toHaveLength(2);
+    expect(ajouts).toHaveLength(3);
     for (const i of ajouts) expect(i).not.toMatch(/NOT NULL|DEFAULT/i);
   });
 
@@ -105,8 +105,8 @@ describe("migration M-CH2 (acceptations, présentation, lots) : additive", () =>
   it("schéma et migration portent les mêmes colonnes", () => {
     const sql = lire("migration.sql");
     const ajoutees = [...sql.matchAll(/ADD COLUMN "(\w+)"/g)].map((m) => m[1]!);
-    const duSchema = ["ChallengeApporteur", "ChallengePrime"].flatMap((m) =>
-      colonnes(bloc(m).split("// M-CH2")[1]!),
+    const duSchema = ["ChallengeApporteur", "ChallengePrime", "ChallengePrimeVersement"].flatMap(
+      (m) => colonnes(bloc(m).split("// M-CH2")[1]!),
     );
     expect(ajoutees.sort()).toEqual(duSchema.sort());
     for (const m of MODELES_NEUFS) {
@@ -120,10 +120,26 @@ describe("migration M-CH2 (acceptations, présentation, lots) : additive", () =>
   it("la règle « une prime par période » de M-CH1 reste entière pour une prime ordinaire", () => {
     const neuve = fonction(lire("migration.sql"));
     const sansPresentation = neuve
-      .replace(/IF NEW\."presente_id" IS NOT NULL THEN .*? RETURN NEW; END IF; /, "")
+      .replace(/IF \(NEW\."presente_id" IS NOT NULL\) <> EXISTS .*? RETURN NEW; END IF; /, "")
       .replace('AND p."presente_id" IS NULL ', "");
     expect(neuve).not.toBe(sansPresentation);
     expect(sansPresentation).toBe(fonction(lire("migration.sql", M_CH1)));
+  });
+
+  it("présentation et challenge de présentation vont ensemble, dans les deux sens", () => {
+    expect(plat(lire("migration.sql"))).toContain(
+      `IF (NEW."presente_id" IS NOT NULL) <> EXISTS ( SELECT 1 FROM "challenges_apporteur" ce WHERE ce."id" = NEW."challenge_id" AND ce."niveau" = 'cooptation' ) THEN RAISE EXCEPTION`,
+    );
+  });
+
+  it("le rollback refuse aussi une correction, un lot ou une décision à la main en cours", () => {
+    const brut = lire("rollback.sql");
+    const refus = plat(brut.slice(0, brut.indexOf("CREATE UNIQUE INDEX")));
+    expect(refus).toContain(
+      `"montant_corrige_ht_cents" IS NOT NULL AND "statut" IN ('a_valider', 'validee')`,
+    );
+    expect(refus).toContain(`FROM "challenges_remises_lots" WHERE "statut" <> 'refuse'`);
+    expect(refus).toContain(`FROM "challenges_decisions_journees" WHERE "annulee_le" IS NULL`);
   });
 
   it("le total versé ne dépasse pas la prime ; le rollback neutralise la garde sans la retirer", () => {
@@ -152,7 +168,10 @@ describe("migration M-CH2 (acceptations, présentation, lots) : additive", () =>
   it("le rollback remet l'ancien index et l'ancienne fonction, et met tout le reste de côté", () => {
     const brut = lire("rollback.sql");
     const ins = instructions(brut);
-    for (const i of ins) expect(i).not.toMatch(/\b(?:DROP|DELETE|TRUNCATE|UPDATE|INSERT)\b/i);
+    for (const i of ins) expect(i).not.toMatch(/\b(?:DELETE|TRUNCATE|UPDATE|INSERT)\b/i);
+    // Renommé, cet index resterait unique sur TOUTES les primes après une repose : il est retiré.
+    const PARTIEL = "challenges_primes_une_ordinaire_uniq";
+    expect(ins.filter((i) => /\bDROP\b/i.test(i))).toEqual([`DROP INDEX "${PARTIEL}"`]);
     expect(ins).toContain(
       `CREATE UNIQUE INDEX "${ANCIEN}" ON "challenges_primes"("challenge_id", "apporteur_id")`,
     );
@@ -168,6 +187,28 @@ describe("migration M-CH2 (acceptations, présentation, lots) : additive", () =>
     for (const m of migration.matchAll(/CONSTRAINT "(\w+)"/g))
       expect(sql).toContain(`RENAME CONSTRAINT "${m[1]}" TO`);
     for (const m of migration.matchAll(/CREATE (?:UNIQUE )?INDEX "(\w+)"/g))
-      expect(sql).toContain(`ALTER INDEX "${m[1]}" RENAME TO`);
+      if (m[1] !== PARTIEL) expect(sql).toContain(`ALTER INDEX "${m[1]}" RENAME TO`);
+  });
+});
+
+describe("migration M-CH2 : les gardes des données personnelles", () => {
+  const sql = plat(lire("migration.sql"));
+  it("preuve en ajout seul et lignes jamais supprimées", () => {
+    for (const d of [
+      'CREATE TRIGGER "challenges_acceptations_ajout_seul_trg" BEFORE UPDATE OR DELETE ON "challenges_acceptations"',
+      'CREATE TRIGGER "challenges_remises_lots_pas_de_delete_trg" BEFORE DELETE ON "challenges_remises_lots"',
+      'CREATE TRIGGER "challenges_decisions_journees_pas_de_delete_trg" BEFORE DELETE ON "challenges_decisions_journees"',
+      'NEW."ip_videe_le" IS NOT NULL AND OLD."ip_videe_le" IS NULL',
+    ])
+      expect(sql).toContain(d);
+  });
+  it("un lien coupé ou une adresse vidée ne gardent rien de la personne", () => {
+    for (const c of [
+      'CHECK ("presentateur_id" <> "presente_id")',
+      'CHECK ("presentateur_id" IS NOT NULL OR "code_lien" IS NULL)',
+      'CHECK ("adresse_videe_le" IS NULL OR "adresse_livraison" IS NULL)',
+      'CHECK ("coupe_le" IS NOT NULL OR ("presentateur_id" IS NOT NULL',
+    ])
+      expect(sql).toContain(c);
   });
 });
