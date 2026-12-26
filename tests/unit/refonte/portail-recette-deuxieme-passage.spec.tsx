@@ -119,17 +119,20 @@ describe("portail 2027, deuxième passage de la recette", () => {
     fireEvent.click(screen.getByRole("button", { name: "Signer" }));
     const valider = () => screen.getByRole<HTMLButtonElement>("button", { name: /^Valider/ });
     expect(valider().disabled).toBe(true);
-    expect(screen.getByText("Pour valider, tracez votre signature dans le cadre.")).toBeTruthy();
+    const aide = screen.getByText("Pour valider, tracez votre signature dans le cadre.");
+    expect(valider().getAttribute("aria-describedby")).toBe(aide.id);
+    expect(aide.id).not.toBe("");
 
     fireEvent.click(screen.getByRole("button", { name: /sans tracer/ }));
     const clavier = "Pour valider, cochez la case et saisissez vos prénom et nom.";
-    expect(screen.getByText(clavier)).toBeTruthy();
+    expect(valider().getAttribute("aria-describedby")).toBe(screen.getByText(clavier).id);
     fireEvent.click(screen.getByRole("checkbox"));
     fireEvent.change(screen.getByLabelText("Saisissez vos prénom et nom"), {
       target: { value: "Prénom Nom" },
     });
     expect(valider().disabled).toBe(false);
     expect(screen.queryByText(/^Pour valider/)).toBeNull();
+    expect(valider().hasAttribute("aria-describedby")).toBe(false);
   });
 
   it("N4 : chaque formation de « Mes documents » est un groupe, écarté du précédent", () => {

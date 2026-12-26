@@ -244,7 +244,7 @@ export function EmargementForm({
                 )}
 
                 {!pretASigner && (
-                  <p className="mt-3 text-sm text-gray-600">
+                  <p id={`aide-valider-${c.id}`} className="text-fg-muted mt-3 text-sm">
                     {accessible
                       ? "Pour valider, cochez la case et saisissez vos prénom et nom."
                       : "Pour valider, tracez votre signature dans le cadre."}
@@ -256,6 +256,7 @@ export function EmargementForm({
                     type="button"
                     onClick={() => envoyer(c.id)}
                     disabled={!pretASigner || isPending}
+                    aria-describedby={!pretASigner ? `aide-valider-${c.id}` : undefined}
                     className="bg-terracotta hover:bg-terracotta-deep rounded-md px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
                   >
                     {isPending ? "Enregistrement…" : "Valider ma signature"}
