@@ -141,7 +141,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     cat: "general",
     q: "Intervenez-vous dans les métropoles régionales\u00a0?",
     reponse: [
-      "Oui, dans toutes. Nos intervenants se déplacent à Lyon, Marseille, Toulouse, Bordeaux, Lille, Nantes, Strasbourg, Montpellier, Rennes, Nice, Reims, Saint-Étienne, Le Havre, Dijon, Angers — et plus généralement dans toute ville française, métropole ou non.",
+      "Oui, dans toutes. Nos intervenants se déplacent à Lyon, Marseille, Toulouse, Bordeaux, Lille, Nantes, Strasbourg, Montpellier, Rennes, Nice, Reims, Saint-Étienne, Le Havre, Dijon, Angers, et plus généralement dans toute ville française, métropole ou non.",
       "Vous connaissez le montant total avant de vous engager.",
       "Sur place, l’intervention prend la forme qui sert votre besoin : la Journée IA, avec l’audit le matin et la formation l’après-midi ; la phase de terrain d’un audit IA approfondi ; ou une formation IA en intra, de 4 h à 2 journées, pour un groupe de 2 à 15 participants. Et si le déplacement n’apporte rien à votre cas, la mission se tient à distance.",
     ],
@@ -375,8 +375,8 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     cat: "general",
     q: "Quels outils IA utilisez-vous\u00a0?",
     reponse: [
-      "Un mix, choisi cas par cas : des modèles open-source (Llama, Mistral) et des modèles propriétaires (GPT-4, Claude). Le choix est justifié dans chaque devis et il n’y a aucun lock-in technologique — vous n’êtes lié ni à un éditeur, ni à nous.",
-      "En formation, on prend en main les assistants réellement utilisés en entreprise — ChatGPT, Claude et Gemini — ainsi que les extensions de navigateur et les transcripteurs de réunion. La page Stack IA détaille les 11 outils que nous utilisons au quotidien, répartis en cinq usages : réfléchir, produire, capter, construire, orchestrer.",
+      "Un mix, choisi cas par cas : des modèles open-source (Llama, Mistral) et des modèles propriétaires (GPT-4, Claude). Le choix est justifié dans chaque devis et il n’y a aucun lock-in technologique : vous n’êtes lié ni à un éditeur, ni à nous.",
+      "En formation, on prend en main les assistants réellement utilisés en entreprise (ChatGPT, Claude et Gemini) ainsi que les extensions de navigateur et les transcripteurs de réunion. La page Stack IA détaille les 11 outils que nous utilisons au quotidien, répartis en cinq usages : réfléchir, produire, capter, construire, orchestrer.",
       "Pour la mise en place, nous livrons du code sur mesure (Node.js, Python, TypeScript) dans vos systèmes plutôt que des workflows montés sur une plateforme tierce ; Make ou Zapier ne sont mobilisés que sur demande explicite. Pour les données sensibles, les modèles open-source peuvent tourner dans votre propre infrastructure ou sur une infrastructure dédiée hébergée dans l’Union européenne.",
     ],
     points: [
@@ -425,7 +425,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     cat: "implementation",
     q: "Utilisez-vous Zapier, Make ou des plateformes no-code\u00a0?",
     reponse: [
-      "Non, pas par défaut. Axion-IA.com livre du code custom de qualité production — Node.js, Python, TypeScript, infrastructures cloud-native — directement dans VOS systèmes, jamais dans des plateformes tierces qui louent l’accès à vos données.",
+      "Non, pas par défaut. Axion-IA.com livre du code custom de qualité production (Node.js, Python, TypeScript, infrastructures cloud-native) directement dans VOS systèmes, jamais dans des plateformes tierces qui louent l’accès à vos données.",
       "Les raisons sont simples : souveraineté RGPD (vos données restent chez vous), zéro lock-in éditeur (vous possédez le code, les workflows et la documentation), performances 10× supérieures grâce aux appels API directs sans saut d’entrée-sortie entre les étapes, et traçabilité des actions, versioning git, tests automatisés.",
       "Make, Zapier, n8n, Bubble ou Airtable restent possibles sur demande client explicite, typiquement quand votre équipe ops les pilote déjà en production et veut les conserver. Nous y greffons alors les briques IA proprement : garde-fous, gestion des erreurs, quotas surveillés, et logique documentée pour qu’une bascule vers du custom reste faisable. C’est notre différence avec ceux qui assemblent des workflows préfabriqués : nous construisons, nous ne collons pas des briques.",
     ],
@@ -470,13 +470,13 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     cat: "pricing",
     q: "Comment se passe la facturation\u00a0?",
     reponse: [
-      "Chaque prestation est chiffrée dans un devis détaillé, valable 30 jours ; la commande devient ferme à réception de ce devis signé, accompagné le cas échéant de l’acompte convenu. Le règlement s’effectue par virement, à la commande pour les prestations courantes ; au-delà d’un certain montant, un échelonnement — acompte au démarrage, solde à la livraison — peut être convenu et figure alors au devis.",
-      "Tous nos devis sont établis hors taxes : la TVA française à 20 % s’ajoute sur la facture. Le montant validé avant démarrage est celui qui apparaît sur la facture — pas de régie, pas de facturation à l’heure passée, pas de dépassement de périmètre décidé en cours de route. Et si un imprévu tombe côté client, la prestation est reportable une fois sans frais, à une date convenue entre les parties.",
+      "Chaque prestation est chiffrée dans un devis détaillé, valable 30 jours ; la commande devient ferme à réception de ce devis signé, accompagné le cas échéant de l’acompte convenu. Le règlement s’effectue par virement, à la commande pour les prestations courantes ; au-delà d’un certain montant, un échelonnement (acompte au démarrage, solde à la livraison) peut être convenu et figure alors au devis.",
+      "Tous nos devis sont établis hors taxes : la TVA française à 20 % s’ajoute sur la facture. Le montant validé avant démarrage est celui qui apparaît sur la facture, pas de régie, pas de facturation à l’heure passée, pas de dépassement de périmètre décidé en cours de route. Et si un imprévu tombe côté client, la prestation est reportable une fois sans frais, à une date convenue entre les parties.",
     ],
     points: [
       "Devis détaillé valable 30 jours : la commande est ferme à la signature",
       "Un prix connu avant de commencer : devis écrit après un échange, règlement par virement",
-      "Devis établis hors taxes — la TVA française à 20 % s’ajoute sur la facture",
+      "Devis établis hors taxes : la TVA française à 20 % s’ajoute sur la facture",
       "Prestation reportable une fois sans frais en cas d’imprévu",
     ],
     chiffres: [
@@ -606,7 +606,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     cat: "general",
     q: "L’IA va-t-elle remplacer mes salariés\u00a0?",
     reponse: [
-      "Non : l’IA automatise des tâches, pas des métiers. Elle prend en charge le répétitif à faible valeur — saisie, classement, rédaction d’e-mails standards, comptes-rendus de réunion, recherche d’informations — et libère du temps sur les missions à forte valeur ajoutée.",
+      "Non : l’IA automatise des tâches, pas des métiers. Elle prend en charge le répétitif à faible valeur (saisie, classement, rédaction d’e-mails standards, comptes-rendus de réunion, recherche d’informations) et libère du temps sur les missions à forte valeur ajoutée.",
       "En pratique, cela donne des équipes qui produisent davantage à effectif constant, une masse salariale qui n’augmente plus au rythme de la croissance, et certains postes qui évoluent vers des missions plus stratégiques.",
       "C’est un levier de productivité, et l’arbitrage sur l’organisation reste le vôtre. Axion-IA.com intervient sur le diagnostic technique et la transformation des process ; nous ne conseillons ni sur l’organisation RH interne, ni sur les décisions d’effectif.",
     ],
@@ -702,7 +702,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     ],
     points: [
       "Trois dimensions : temps gagné, coût des tâches automatisées, qualité des livrables",
-      "On part des heures, jamais des euros — la conversion financière vient en dernier",
+      "On part des heures, jamais des euros : la conversion financière vient en dernier",
       "Heures rendues, puis jours libérés, puis équivalents temps plein",
       "Le simulateur /roi chiffre l’estimation avant toute intervention",
     ],
@@ -797,7 +797,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     q: "Comment l’IA aide-t-elle une TPE, une PME, une association ou une collectivité concrètement\u00a0?",
     reponse: [
       "Par des gains de temps sur des tâches quotidiennes, obtenus sans projet informatique. Dans une PME, les usages qui rapportent le plus vite sont toujours les mêmes : la rédaction d’e-mails et de propositions commerciales, les comptes-rendus de réunion générés automatiquement, la recherche d’informations et la veille, la qualification de prospects par scoring automatisé et la génération de rapports internes.",
-      "Ce sont des usages transversaux : ils concernent le commercial comme la comptabilité, les RH comme la direction. Une PME n’a donc pas besoin de lancer un chantier data pour en profiter — un assistant bien configuré sur les bons cas suffit à démarrer.",
+      "Ce sont des usages transversaux : ils concernent le commercial comme la comptabilité, les RH comme la direction. Une PME n’a donc pas besoin de lancer un chantier data pour en profiter : un assistant bien configuré sur les bons cas suffit à démarrer.",
       "Les automatisations plus lourdes, quand elles se justifient, passent ensuite à la mise en place.",
     ],
     points: [
@@ -838,8 +838,8 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     q: "Quelle est la différence entre ChatGPT et Claude\u00a0?",
     reponse: [
       "Ce sont deux assistants conversationnels concurrents, très proches dans l’usage quotidien, qui se distinguent surtout par leur tempérament. ChatGPT, édité par OpenAI, est le plus répandu et le plus riche en fonctions annexes : génération d’images, exécution de code, écosystème d’extensions. Claude, édité par Anthropic, est réputé pour l’analyse de documents longs, la finesse rédactionnelle et une approche prudente sur les sujets sensibles.",
-      "Dans les faits, un dirigeant qui teste les deux sur ses propres tâches constatera des écarts bien moins spectaculaires que ne le laissent croire les comparatifs en ligne. Les deux rédigent, résument, traduisent et raisonnent correctement. Ce qui fait vraiment la différence en entreprise, c’est le paramétrage de la confidentialité, l’intégration à vos outils existants et la qualité de vos consignes — pas la marque inscrite sur l’onglet.",
-      "Axion-IA.com est indépendant des éditeurs. En formation, on prend en main les 3 assistants les plus utilisés en entreprise — ChatGPT, Claude et Gemini — sur vos propres tâches. Vous tranchez ensuite en connaissance de cause.",
+      "Dans les faits, un dirigeant qui teste les deux sur ses propres tâches constatera des écarts bien moins spectaculaires que ne le laissent croire les comparatifs en ligne. Les deux rédigent, résument, traduisent et raisonnent correctement. Ce qui fait vraiment la différence en entreprise, c’est le paramétrage de la confidentialité, l’intégration à vos outils existants et la qualité de vos consignes, pas la marque inscrite sur l’onglet.",
+      "Axion-IA.com est indépendant des éditeurs. En formation, on prend en main les 3 assistants les plus utilisés en entreprise (ChatGPT, Claude et Gemini) sur vos propres tâches. Vous tranchez ensuite en connaissance de cause.",
     ],
     points: [
       "Deux assistants concurrents, très proches dans l’usage courant",
@@ -874,7 +874,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     cat: "audit",
     q: "Qu’est-ce qu’un audit IA d’entreprise\u00a0?",
     reponse: [
-      "Un audit IA d’entreprise est un diagnostic qui cartographie vos processus existants, identifie les opportunités d’automatisation ou d’assistance par l’IA, les scores sur deux axes — ROI estimé et complexité technique —, chiffre chacune en effort, coût et délai, puis livre un plan de mise en place priorisé.",
+      "Un audit IA d’entreprise est un diagnostic qui cartographie vos processus existants, identifie les opportunités d’automatisation ou d’assistance par l’IA, les scores sur deux axes (ROI estimé et complexité technique), chiffre chacune en effort, coût et délai, puis livre un plan de mise en place priorisé.",
       "Il existe deux niveaux : l’audit ciblé, pour un service, et l’audit stratégique, pour plusieurs services.",
       "Le livrable est toujours un document écrit, accompagné d’une restitution orale. Chaque recommandation est cadrée RGPD (où sont les données, qui y accède, sur quelle base juridique).",
     ],
@@ -935,7 +935,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     cat: "interventions",
     q: "Quand les équipes sont-elles opérationnelles après une formation IA\u00a0?",
     reponse: [
-      "Dès le lendemain. Les formations Axion-IA.com sont construites pour cela : chaque notion fait l’objet d’une démonstration courte, suivie d’une pratique immédiate sur les tâches réelles apportées par les participants. Personne ne repart avec des notes à retranscrire — on repart avec ce qu’on a produit en séance.",
+      "Dès le lendemain. Les formations Axion-IA.com sont construites pour cela : chaque notion fait l’objet d’une démonstration courte, suivie d’une pratique immédiate sur les tâches réelles apportées par les participants. Personne ne repart avec des notes à retranscrire : on repart avec ce qu’on a produit en séance.",
       "À l’issue d’une journée, chacun dispose de consignes construits sur ses propres cas, de trames réutilisables et d’une liste de 5 premières actions à mener dans son poste. L’acquisition est vérifiée pendant la session par les exercices, puis en fin de parcours par une grille d’évaluation individuelle, renseignée et commentée en salle ; une attestation individuelle mentionnant les compétences acquises est remise à l’issue du parcours.",
       "La vitesse d’installation dépend ensuite du format retenu. Une demi-journée de 4 heures lève les blocages et pose les premiers usages ; une journée de 7 heures installe une pratique commune ; les formats de 2 journées vont jusqu’à la construction d’automatisations. Les formations de 2 jours sont scindables en deux journées espacées, ce qui laisse le temps de pratiquer entre les deux.",
     ],
@@ -991,7 +991,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
       {
         titre: "Opérationnel ne veut pas dire expert",
         detail:
-          "Au bout d’une journée, on maîtrise quelques usages solides et les réflexes de vérification — pas l’ensemble du paysage IA. C’est ce qui rend le résultat tenable.",
+          "Au bout d’une journée, on maîtrise quelques usages solides et les réflexes de vérification, pas l’ensemble du paysage IA. C’est ce qui rend le résultat tenable.",
       },
     ],
     liees: ["formation-ia-entreprise", "former-equipes-ia", "formation-ia-difference"],
@@ -1001,9 +1001,9 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     cat: "general",
     q: "Quels secteurs sont concernés par l’IA générative\u00a0?",
     reponse: [
-      "Tous les secteurs économiques, parce que l’IA générative agit sur des tâches — écrire, chercher, résumer, classer, analyser — qui existent dans n’importe quelle activité. Ce qui change d’un secteur à l’autre, ce sont les cas d’usage prioritaires et les contraintes de confidentialité.",
+      "Tous les secteurs économiques, parce que l’IA générative agit sur des tâches (écrire, chercher, résumer, classer, analyser) qui existent dans n’importe quelle activité. Ce qui change d’un secteur à l’autre, ce sont les cas d’usage prioritaires et les contraintes de confidentialité.",
       "Dix secteurs disposent d’une page dédiée sur le site : comptabilité et finance, BTP et immobilier, restauration et hôtellerie, santé et médecine, juridique, commerce et retail, industrie et logistique, artisanat et services, RH et recrutement, collectivités et secteur public. Huit formations sectorielles complètent le catalogue, avec des cas d’usage propres au métier.",
-      "Les cinq offres d’Axion-IA.com sont disponibles quel que soit votre secteur. Pour les activités qui manipulent des données sensibles — santé, juridique, finance —, les modèles open-source peuvent être déployés dans votre propre infrastructure ou sur une infrastructure dédiée hébergée dans l’Union européenne.",
+      "Les cinq offres d’Axion-IA.com sont disponibles quel que soit votre secteur. Pour les activités qui manipulent des données sensibles (santé, juridique, finance), les modèles open-source peuvent être déployés dans votre propre infrastructure ou sur une infrastructure dédiée hébergée dans l’Union européenne.",
     ],
     points: [
       "L’IA générative agit sur des tâches présentes dans tous les secteurs",
@@ -1051,13 +1051,13 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     cat: "audit",
     q: "Comment choisir son accompagnement en IA\u00a0?",
     reponse: [
-      "Quatre critères suffisent à trancher. Premièrement, le cabinet intervient-il sur site, avec vos données réelles et vos propres dossiers, ou se contente-t-il de slides ? Deuxièmement, livre-t-il un ROI chiffré et mesurable, ou des promesses qualitatives ? Troisièmement, maîtrise-t-il plusieurs modèles — ChatGPT, Claude, Gemini, et des modèles ouverts comme Llama ou Mistral déployables chez vous — ou n’est-il que le revendeur d’un seul outil ? Quatrièmement, livre-t-il une solution documentée, que vos équipes peuvent exploiter seules ?",
-      "Axion-IA.com répond positivement aux quatre. Deux vérifications supplémentaires font la différence à l’usage. Demandez enfin ce qui reste chez vous à la fin — le rapport, les consignes testés et les méthodes doivent vous appartenir.",
+      "Quatre critères suffisent à trancher. Premièrement, le cabinet intervient-il sur site, avec vos données réelles et vos propres dossiers, ou se contente-t-il de slides ? Deuxièmement, livre-t-il un ROI chiffré et mesurable, ou des promesses qualitatives ? Troisièmement, maîtrise-t-il plusieurs modèles (ChatGPT, Claude, Gemini, et des modèles ouverts comme Llama ou Mistral déployables chez vous) ou n’est-il que le revendeur d’un seul outil ? Quatrièmement, livre-t-il une solution documentée, que vos équipes peuvent exploiter seules ?",
+      "Axion-IA.com répond positivement aux quatre. Deux vérifications supplémentaires font la différence à l’usage. Demandez enfin ce qui reste chez vous à la fin : le rapport, les consignes testés et les méthodes doivent vous appartenir.",
     ],
     points: [
       "Sur site avec vos données réelles, pas une démonstration générique",
       "Un ROI chiffré et mesurable, pas des promesses qualitatives",
-      "Plusieurs modèles maîtrisés — pas le revendeur d’un seul outil",
+      "Plusieurs modèles maîtrisés, pas le revendeur d’un seul outil",
       "Une solution documentée, exploitable en autonomie par vos équipes",
     ],
     chiffres: [
@@ -1087,7 +1087,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     q: "L’IA sans envoyer ses données dans le cloud, est-ce possible\u00a0?",
     reponse: [
       "Oui. Trois niveaux de confinement existent, et le bon dépend de la sensibilité de vos données. Par défaut, tout est hébergé dans l’Union européenne (Hetzner, Francfort), sous RGPD, sans transfert hors UE non encadré contractuellement.",
-      "Pour les sujets plus sensibles — données de santé, dossiers clients confidentiels, R&D, RH — on passe sur une infrastructure dédiée, ou carrément sur du on-premise : des modèles open-source comme Llama ou Mistral tournent alors dans votre propre infrastructure, et aucune donnée ne sort de chez vous. La contrepartie est réelle : il faut du matériel, et les modèles ouverts restent en retrait des meilleurs modèles propriétaires sur certaines tâches.",
+      "Pour les sujets plus sensibles (données de santé, dossiers clients confidentiels, R&D, RH), on passe sur une infrastructure dédiée, ou carrément sur du on-premise : des modèles open-source comme Llama ou Mistral tournent alors dans votre propre infrastructure, et aucune donnée ne sort de chez vous. La contrepartie est réelle : il faut du matériel, et les modèles ouverts restent en retrait des meilleurs modèles propriétaires sur certaines tâches.",
       "C’est pourquoi on ne tranche pas à l’aveugle. L’architecture est choisie en fonction de vos données, pas d’une posture, et les choix techniques sont justifiés par écrit dans le devis avant toute signature. Un accord de confidentialité est signé avant l’intervention, et les échantillons utilisés pour les démonstrations sont systématiquement anonymisés.",
     ],
     points: [
@@ -1141,7 +1141,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     q: "Quelle différence entre l’IA et un logiciel qui suit des règles fixes\u202f?",
     reponse: [
       "La différence tient en un mot : l’automatisation traditionnelle applique des règles, l’IA générative interprète. Un script ou un robot RPA exécute une suite d’instructions écrites à l’avance ; si le cas ne rentre pas dans la règle, il s’arrête ou se trompe. Un modèle d’IA générative comprend une consigne en langage naturel, s’accommode des variations et produit du texte, une synthèse ou une analyse.",
-      "Les deux n’ont donc pas le même terrain. Pour un flux structuré, régulier et sans ambiguïté — recopier des lignes d’un fichier vers un logiciel, déclencher une relance à date fixe — l’automatisation classique reste plus rapide, moins coûteuse et parfaitement prévisible. Dès qu’il faut lire un document mal formaté, trier des demandes clients rédigées à la main ou écrire une réponse, c’est l’IA qui prend le relais.",
+      "Les deux n’ont donc pas le même terrain. Pour un flux structuré, régulier et sans ambiguïté (recopier des lignes d’un fichier vers un logiciel, déclencher une relance à date fixe), l’automatisation classique reste plus rapide, moins coûteuse et parfaitement prévisible. Dès qu’il faut lire un document mal formaté, trier des demandes clients rédigées à la main ou écrire une réponse, c’est l’IA qui prend le relais.",
       "En pratique, les chaînes qui tiennent dans la durée combinent les deux : des règles pour le squelette du processus, un modèle d’IA aux endroits précis où il faut comprendre. Axion-IA.com choisit la brique adaptée à chaque étape plutôt que de tout confier à l’IA parce que c’est le mot du moment.",
     ],
     points: [
@@ -1433,7 +1433,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
       {
         titre: "« Sur devis » n’est pas un prix caché",
         detail:
-          "Les formats dont le périmètre varie vraiment — déploiement multi-cas, plateforme sur mesure — sont chiffrés après cadrage plutôt qu’annoncés derrière une fourchette qui ne voudrait rien dire.",
+          "Les formats dont le périmètre varie vraiment (déploiement multi-cas, plateforme sur mesure) sont chiffrés après cadrage plutôt qu’annoncés derrière une fourchette qui ne voudrait rien dire.",
       },
       {
         titre: "Le coût du projet n’est pas seulement le devis",
@@ -1448,7 +1448,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     cat: "process",
     q: "Qu’est-ce que le RGPD implique pour les projets IA\u00a0?",
     reponse: [
-      "Le RGPD ne crée pas de régime spécial pour l’IA : il applique aux projets IA les mêmes obligations qu’à tout traitement de données personnelles. Cinq points reviennent systématiquement — une base légale pour chaque traitement, l’information des personnes concernées, le respect de leurs droits (accès, rectification, effacement), des durées de conservation définies, et des mesures de sécurité proportionnées au risque.",
+      "Le RGPD ne crée pas de régime spécial pour l’IA : il applique aux projets IA les mêmes obligations qu’à tout traitement de données personnelles. Cinq points reviennent systématiquement : une base légale pour chaque traitement, l’information des personnes concernées, le respect de leurs droits (accès, rectification, effacement), des durées de conservation définies, et des mesures de sécurité proportionnées au risque.",
       "Un réflexe propre à l’IA s’y ajoute : savoir où partent les données. Un assistant en ligne est un traitement comme un autre, avec un hébergeur, un sous-traitant et parfois un transfert hors UE à encadrer.",
       "Axion-IA.com intègre ces exigences dans ses projets de mise en place et conclut, le cas échéant, un accord de sous-traitance au titre de l’article 28. La qualification de vos traitements, elle, relève de votre responsable de traitement et se valide avec votre conseil. La CNIL reste l’autorité de contrôle compétente.",
     ],
@@ -1477,7 +1477,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
       {
         titre: "Le RGPD n’interdit pas l’IA",
         detail:
-          "Il encadre la donnée personnelle, pas la technologie. Beaucoup d’usages courants — synthèse de documents internes, rédaction, veille — n’en manipulent quasiment pas.",
+          "Il encadre la donnée personnelle, pas la technologie. Beaucoup d’usages courants (synthèse de documents internes, rédaction, veille) n’en manipulent quasiment pas.",
       },
       {
         titre: "Cette page n’est pas un avis juridique",
@@ -1493,15 +1493,15 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     q: "Formation IA générale ou intervention Axion-IA.com\u00a0: quelle différence\u00a0?",
     reponse: [
       "La différence tient en un mot : la matière travaillée. Une formation IA générale illustre les outils sur des exemples fabriqués pour la salle. Chez Axion-IA.com, la matière première, ce sont vos propres tâches : les participants arrivent avec leurs dossiers, leurs courriers, leurs comptes rendus, et repartent avec ce qu’ils ont produit dessus.",
-      "Trois choix de conception en découlent. Les sessions sont en intra, en groupe de 2 à 15 personnes : pas de session inter-entreprises où l’on n’ose pas sortir ses dossiers. Le catalogue est découpé par métier — RH, marketing, commercial, finance, juridique, achats, relation client, production, IT — et par secteur d’activité, plutôt qu’en un tronc commun unique. Et chaque notion est démontrée en direct puis pratiquée immédiatement, au lieu d’être exposée puis illustrée.",
-      "Enfin, on n’apprend pas un outil, on apprend à choisir : les trois assistants les plus utilisés en entreprise — ChatGPT, Claude et Gemini — sont pratiqués côte à côte, et le reste du paysage est situé en panorama pour que chacun sache à quoi sert quoi.",
+      "Trois choix de conception en découlent. Les sessions sont en intra, en groupe de 2 à 15 personnes : pas de session inter-entreprises où l’on n’ose pas sortir ses dossiers. Le catalogue est découpé par métier (RH, marketing, commercial, finance, juridique, achats, relation client, production, IT) et par secteur d’activité, plutôt qu’en un tronc commun unique. Et chaque notion est démontrée en direct puis pratiquée immédiatement, au lieu d’être exposée puis illustrée.",
+      "Enfin, on n’apprend pas un outil, on apprend à choisir : les trois assistants les plus utilisés en entreprise (ChatGPT, Claude et Gemini) sont pratiqués côte à côte, et le reste du paysage est situé en panorama pour que chacun sache à quoi sert quoi.",
     ],
     points: [
       "Les exercices portent sur vos propres dossiers, pas sur des cas fabriqués",
       "Sessions en intra uniquement, en groupe de 2 à 15 personnes",
       "Catalogue découpé par métier et par secteur d’activité, pas un tronc commun unique",
       "Démonstration courte puis pratique immédiate, notion par notion",
-      "ChatGPT, Claude et Gemini pratiqués côte à côte — on apprend à choisir",
+      "ChatGPT, Claude et Gemini pratiqués côte à côte : on apprend à choisir",
     ],
     chiffres: [
       {
@@ -1542,9 +1542,9 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     cat: "implementation",
     q: "Qu’est-ce qu’un site web IA\u202f?",
     reponse: [
-      "C’est un site qui ne se contente plus d’afficher des pages : il comprend, répond et agit. Concrètement, on y greffe des fonctions d’intelligence artificielle — recherche sémantique, chatbot métier ancré sur vos contenus, génération de contenu, recommandation de produits ou de services, analyse du comportement des visiteurs.",
+      "C’est un site qui ne se contente plus d’afficher des pages : il comprend, répond et agit. Concrètement, on y greffe des fonctions d’intelligence artificielle : recherche sémantique, chatbot métier ancré sur vos contenus, génération de contenu, recommandation de produits ou de services, analyse du comportement des visiteurs.",
       "La différence avec un chatbot générique tient à l’ancrage. Vos pages, documents et fiches produit sont indexés dans une base vectorielle hébergée dans l’Union européenne ; l’assistant répond à partir de cette base et cite ses sources, 24 h/24. Il ne brode pas sur votre périmètre, parce qu’il n’a rien d’autre à lire que vous.",
-      "Dans la grande majorité des cas, aucune refonte n’est nécessaire : les briques se greffent sur l’existant via une API, un widget JavaScript ou un plugin, sans toucher au design ni à la structure — WordPress, Webflow, Shopify, Next.js et la plupart des stacks exposant une API.",
+      "Dans la grande majorité des cas, aucune refonte n’est nécessaire : les briques se greffent sur l’existant via une API, un widget JavaScript ou un plugin, sans toucher au design ni à la structure : WordPress, Webflow, Shopify, Next.js et la plupart des stacks exposant une API.",
     ],
     points: [
       "Recherche sémantique, chatbot ancré, génération de contenu, recommandation, analyse des visiteurs",
@@ -1587,7 +1587,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     cat: "un-a-un",
     q: "À quoi sert le coaching IA pour les dirigeants\u202f?",
     reponse: [
-      "À prendre de la hauteur sur l’IA sans y passer vos soirées. C’est une journée de 7 à 8 heures en tête-à-tête avec un intervenant senior, préparée en amont sur votre secteur. Ce n’est pas une offre à part : cet accompagnement un à un s’étudie au cas par cas, sur devis, après un échange. La journée ne porte pas sur l’entreprise entière mais sur vous — votre temps, vos décisions, votre charge personnelle. On déroule le panorama IA de votre secteur, préparé avant la journée, on hiérarchise 5 à 10 leviers par impact et par urgence, et on regarde ce que cela donne à trois ans.",
+      "À prendre de la hauteur sur l’IA sans y passer vos soirées. C’est une journée de 7 à 8 heures en tête-à-tête avec un intervenant senior, préparée en amont sur votre secteur. Ce n’est pas une offre à part : cet accompagnement un à un s’étudie au cas par cas, sur devis, après un échange. La journée ne porte pas sur l’entreprise entière mais sur vous : votre temps, vos décisions, votre charge personnelle. On déroule le panorama IA de votre secteur, préparé avant la journée, on hiérarchise 5 à 10 leviers par impact et par urgence, et on regarde ce que cela donne à trois ans.",
       "Les usages travaillés sont ceux de votre quotidien : préparation de réunions, lecture rapide de dossiers, rédaction stratégique, veille sectorielle automatisée.",
     ],
     points: [
@@ -1631,7 +1631,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
       {
         titre: "Ce n’est pas un audit d’entreprise",
         detail:
-          "La journée porte sur le dirigeant et ses arbitrages. La cartographie chiffrée de toute l’entreprise, avec scoring des opportunités, c’est l’audit IA — une prestation distincte.",
+          "La journée porte sur le dirigeant et ses arbitrages. La cartographie chiffrée de toute l’entreprise, avec scoring des opportunités, c’est l’audit IA, une prestation distincte.",
       },
       {
         titre: "Ce n’est pas une séance collective",
@@ -1695,10 +1695,10 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     q: "Existe-t-il des aides ou subventions pour un projet IA\u00a0?",
     reponse: [
       "Des dispositifs publics existent, mais aucun n’est automatique et aucun n’est porté par Axion-IA.com. Selon votre taille, votre secteur et votre région, un projet de transformation numérique peut relever d’un programme national ou d’un dispositif régional ; les développements réellement innovants peuvent, eux, entrer dans le champ des crédits d’impôt recherche et innovation. Chacun de ces mécanismes a ses propres critères, révisés régulièrement : l’éligibilité se vérifie auprès de l’organisme qui accorde l’aide, et votre expert-comptable reste le mieux placé pour trancher le volet fiscal.",
-      "Ce que nous pouvons faire, c’est vous remettre un dossier propre : un périmètre écrit, un devis détaillé, des livrables datés et un chiffrage des gains attendus — exactement les pièces qu’un financeur réclame. En revanche, aucune prestation n’est vendue comme financée ou subventionnée : le devis est un montant net que vous engagez, et un éventuel financement public se règle ensuite entre vous et l’organisme concerné. Si ce point conditionne votre décision, le plus simple est de l’aborder dès l’échange gratuit, avant même le devis.",
+      "Ce que nous pouvons faire, c’est vous remettre un dossier propre : un périmètre écrit, un devis détaillé, des livrables datés et un chiffrage des gains attendus, exactement les pièces qu’un financeur réclame. En revanche, aucune prestation n’est vendue comme financée ou subventionnée : le devis est un montant net que vous engagez, et un éventuel financement public se règle ensuite entre vous et l’organisme concerné. Si ce point conditionne votre décision, le plus simple est de l’aborder dès l’échange gratuit, avant même le devis.",
     ],
     points: [
-      "Des dispositifs nationaux, régionaux et fiscaux existent — aucun n’est automatique",
+      "Des dispositifs nationaux, régionaux et fiscaux existent : aucun n’est automatique",
       "L’éligibilité dépend de votre taille, de votre secteur et de votre région",
       "Elle se vérifie auprès de l’organisme qui accorde l’aide, pas auprès du prestataire",
       "Axion-IA.com ne porte aucun dispositif et ne conditionne aucun devis à une aide publique",
@@ -1726,7 +1726,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     q: "Quel budget prévoir pour démarrer l’IA dans mon entreprise\u00a0?",
     reponse: [
       "Le ticket d’entrée est celui d’une journée, pas celui d’un programme. Le premier pas recommandé est la Journée IA, à prix fixe ({journee-ia}) : l’audit le matin, la formation l’après-midi sur vos tâches, dans vos locaux. Un premier échange gratuit la précède. L’audit IA approfondi, les formations IA en entreprise, les automatisations et la mise en place de l’IA sont sur devis, après un échange.",
-      "La méthode compte plus que le montant : commencer petit sur un cas à fort impact, mesurer le temps réellement gagné, puis étendre. Un pilote de mise en place sur un seul cas d’usage vient ensuite, sur devis. Le déploiement multi-cas, lui, se chiffre au périmètre — et seulement une fois la valeur constatée. Prévoyez aussi le budget non financier : une journée bloquée sans réunion parallèle, un échantillon de données anonymisées, et quelqu’un en interne pour porter le sujet après notre départ.",
+      "La méthode compte plus que le montant : commencer petit sur un cas à fort impact, mesurer le temps réellement gagné, puis étendre. Un pilote de mise en place sur un seul cas d’usage vient ensuite, sur devis. Le déploiement multi-cas, lui, se chiffre au périmètre, et seulement une fois la valeur constatée. Prévoyez aussi le budget non financier : une journée bloquée sans réunion parallèle, un échantillon de données anonymisées, et quelqu’un en interne pour porter le sujet après notre départ.",
     ],
     points: [
       "Une journée suffit pour démarrer : la Journée IA",
@@ -1867,8 +1867,8 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     q: "Quelles tâches peut-on confier à l’IA en entreprise\u202f?",
     reponse: [
       "Les tâches répétitives et prévisibles, celles qui prennent du temps sans en créer.",
-      "Le catalogue Axion-IA.com les classe par fonction d’entreprise — service client, ventes et prospection, marketing, administratif, ressources humaines, données et pilotage, production, communication interne — parce que le bon point de départ n’est presque jamais « l’IA » en général, mais un irritant précis dans un service précis. Une automatisation utile commence par une tâche que quelqu’un fait tous les jours en soupirant.",
-      "L’IA ne remplace pas le métier : elle absorbe le travail répétitif pour libérer du temps sur les tâches à forte valeur ajoutée. Les décisions sensibles, elles, gardent un point de contrôle humain — l’automatisation s’arrête là où le jugement commence.",
+      "Le catalogue Axion-IA.com les classe par fonction d’entreprise (service client, ventes et prospection, marketing, administratif, ressources humaines, données et pilotage, production, communication interne) parce que le bon point de départ n’est presque jamais « l’IA » en général, mais un irritant précis dans un service précis. Une automatisation utile commence par une tâche que quelqu’un fait tous les jours en soupirant.",
+      "L’IA ne remplace pas le métier : elle absorbe le travail répétitif pour libérer du temps sur les tâches à forte valeur ajoutée. Les décisions sensibles, elles, gardent un point de contrôle humain : l’automatisation s’arrête là où le jugement commence.",
     ],
     points: [
       "8 fonctions d’entreprise couvertes, du service client à la production",
@@ -1907,7 +1907,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     q: "Comment brancher l’IA sur mon CRM ou sur mes outils\u202f?",
     reponse: [
       "Par leurs API ou par des connecteurs, sans rien remplacer. Vos outils restent vos outils : l’IA vient se brancher dessus. Côté CRM et ERP, on travaille avec Salesforce, HubSpot, Sage, Cegid ou Microsoft Dynamics ; côté quotidien, avec Slack, Teams, Notion, Airtable, Google Workspace et votre messagerie.",
-      "Ce que cela donne dépend de l’outil : enrichissement automatique des fiches, scoring des leads, prévisions de ventes, comptes-rendus rédigés à partir des échanges, extraction de données depuis les documents entrants. La greffe s’accompagne toujours d’un peu de plomberie invisible mais décisive — monitoring, gestion des erreurs, respect des limites de taux et suivi des coûts par usage.",
+      "Ce que cela donne dépend de l’outil : enrichissement automatique des fiches, scoring des leads, prévisions de ventes, comptes-rendus rédigés à partir des échanges, extraction de données depuis les documents entrants. La greffe s’accompagne toujours d’un peu de plomberie invisible mais décisive : monitoring, gestion des erreurs, respect des limites de taux et suivi des coûts par usage.",
       "L’approche est délibérément progressive : on greffe l’IA là où elle apporte le plus de valeur, on mesure, puis on étend. Aucune refonte du système d’information n’est nécessaire, et vos contraintes de sécurité cadrent les choix techniques dès le départ. C’est ce qui évite les grands chantiers coûteux qui n’aboutissent jamais.",
     ],
     points: [
@@ -1960,9 +1960,9 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     cat: "implementation",
     q: "Qu’est-ce qu’un assistant IA qui mène une tâche de bout en bout\u202f?",
     reponse: [
-      "Un agent IA est un programme qui ne se contente pas de répondre : il accomplit une tâche de bout en bout. À partir d’un objectif, il consulte vos données, utilise des outils — envoyer un e-mail, mettre à jour une fiche CRM, générer un document —, enchaîne plusieurs étapes et corrige sa trajectoire quand l’une d’elles échoue.",
+      "Un agent IA est un programme qui ne se contente pas de répondre : il accomplit une tâche de bout en bout. À partir d’un objectif, il consulte vos données, utilise des outils (envoyer un e-mail, mettre à jour une fiche CRM, générer un document), enchaîne plusieurs étapes et corrige sa trajectoire quand l’une d’elles échoue.",
       "C’est une différence de nature avec un chatbot, qui dialogue et s’arrête là. Le chatbot informe, l’agent fait le travail. Concrètement, cela donne des agents de prospection qui qualifient et enrichissent, des agents de support qui traitent une demande jusqu’à sa résolution, des agents de veille qui surveillent un marché, ou des agents d’opérations branchés sur vos processus internes.",
-      "Autonome ne veut pas dire livré à lui-même. Les décisions sensibles — un engagement financier, une réponse client délicate — gardent un point de contrôle humain, et l’agent journalise ce qu’il fait pour que ses actions restent vérifiables. C’est cette combinaison d’autonomie encadrée et de traçabilité qui rend un agent utilisable en production, plutôt qu’impressionnant en démonstration.",
+      "Autonome ne veut pas dire livré à lui-même. Les décisions sensibles (un engagement financier, une réponse client délicate) gardent un point de contrôle humain, et l’agent journalise ce qu’il fait pour que ses actions restent vérifiables. C’est cette combinaison d’autonomie encadrée et de traçabilité qui rend un agent utilisable en production, plutôt qu’impressionnant en démonstration.",
     ],
     points: [
       "Il agit : il utilise vos outils et enchaîne plusieurs étapes vers un objectif",
@@ -1986,7 +1986,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
       {
         titre: "Ce n’est pas un chatbot un peu meilleur",
         detail:
-          "Un chatbot répond dans une conversation. Un agent exécute une tâche dans vos systèmes, en plusieurs étapes, et produit un résultat — pas un message.",
+          "Un chatbot répond dans une conversation. Un agent exécute une tâche dans vos systèmes, en plusieurs étapes, et produit un résultat, pas un message.",
       },
       {
         titre: "Ce n’est pas une automatisation à règles fixes",
@@ -2006,7 +2006,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     cat: "implementation",
     q: "Quelle différence entre un assistant IA qui agit et un chatbot\u202f?",
     reponse: [
-      "Un chatbot répond, un agent IA agit — c’est toute la différence. Le chatbot rend une réponse à une question posée, puis attend la suivante : il informe. L’agent, lui, enchaîne plusieurs étapes seul à partir d’un objectif : il cherche l’information dans vos systèmes, la synthétise, puis déclenche une action — créer une fiche dans le CRM, envoyer une relance, produire un rapport.",
+      "Un chatbot répond, un agent IA agit : c’est toute la différence. Le chatbot rend une réponse à une question posée, puis attend la suivante : il informe. L’agent, lui, enchaîne plusieurs étapes seul à partir d’un objectif : il cherche l’information dans vos systèmes, la synthétise, puis déclenche une action (créer une fiche dans le CRM, envoyer une relance, produire un rapport).",
       "Cette capacité à agir change la façon de le déployer. Un agent démarre en mode suggestion sur vos cas réels : il propose, un opérateur valide. Il ne bascule en autonomie qu’action par action, une fois son comportement vérifié. Son périmètre d’accès est limité aux seuls systèmes nécessaires et chacune de ses décisions est journalisée, donc vérifiable après coup.",
       "Axion-IA.com conçoit les deux selon le besoin réel. Un chatbot suffit quand la demande est conversationnelle et documentaire ; un agent s’impose quand la tâche est multi-étapes et se termine par une action sur vos outils. Dans les deux cas, l’humain garde la main sur les décisions sensibles.",
     ],
@@ -2130,7 +2130,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     cat: "general",
     q: "Qu’est-ce que l’IA générative\u00a0?",
     reponse: [
-      "L’IA générative désigne les systèmes capables de produire du contenu nouveau — texte, code, images, synthèses, traductions — à partir d’une simple consigne écrite en langage courant. Contrairement aux logiciels classiques, on ne les programme pas : on leur explique ce qu’on attend, comme à un collaborateur. Les assistants les plus connus en entreprise, ChatGPT, Claude ou Gemini, en sont les visages grand public.",
+      "L’IA générative désigne les systèmes capables de produire du contenu nouveau (texte, code, images, synthèses, traductions) à partir d’une simple consigne écrite en langage courant. Contrairement aux logiciels classiques, on ne les programme pas : on leur explique ce qu’on attend, comme à un collaborateur. Les assistants les plus connus en entreprise, ChatGPT, Claude ou Gemini, en sont les visages grand public.",
       "Techniquement, ces modèles ont appris, sur d’immenses corpus, à prédire la suite la plus plausible d’un texte. Cela explique à la fois leur aisance rédactionnelle et leur principale limite : ils produisent ce qui ressemble à une bonne réponse, pas nécessairement une réponse vérifiée. D’où la règle constante d’une relecture humaine sur tout ce qui engage l’entreprise.",
       "Pour une PME, l’intérêt n’est pas le gadget. C’est de traiter en quelques minutes ce qui prenait des heures : rédiger une proposition commerciale, résumer trente pages de compte rendu, trier des demandes clients, préparer un reporting. Le gain se mesure en heures rendues à vos équipes, pas en démonstrations impressionnantes.",
     ],
@@ -2162,7 +2162,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     cat: "process",
     q: "Quels risques de l’IA en entreprise, et comment les maîtriser\u00a0?",
     reponse: [
-      "Quatre risques dominent : la fuite de données confidentielles, les erreurs de l’IA présentées avec assurance — les « hallucinations » —, la dépendance à un fournisseur unique, et la non-conformité (RGPD, AI Act). Aucun n’est propre à l’IA, mais tous s’amplifient quand l’outil entre dans l’entreprise sans règle écrite.",
+      "Quatre risques dominent : la fuite de données confidentielles, les erreurs de l’IA présentées avec assurance (les « hallucinations »), la dépendance à un fournisseur unique, et la non-conformité (RGPD, AI Act). Aucun n’est propre à l’IA, mais tous s’amplifient quand l’outil entre dans l’entreprise sans règle écrite.",
       "Quatre garde-fous suffisent à les ramener à un niveau acceptable. Choisir des outils dont les conditions de traitement des données sont compatibles avec votre activité. Ne jamais publier une sortie IA sans relecture humaine sur les sujets à enjeu : ressources humaines, juridique, finance, communication. Tracer les usages, pour savoir qui utilise quoi et sur quelles données. Et privilégier une solution hébergée en Union européenne, voire chez vous, quand les données sont critiques.",
       "Ces garde-fous se posent au cadrage, pas après l’incident. C’est précisément ce que l’audit IA formalise : cartographie des usages réels, arbitrages d’hébergement, règles de relecture, indicateurs à suivre dans le temps.",
     ],
@@ -2213,7 +2213,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     q: "Comment éviter que l’IA se trompe avec assurance\u202f?",
     reponse: [
       "Une hallucination, c’est une réponse fausse énoncée avec le même aplomb qu’une réponse juste. Le phénomène n’est pas un bug qu’un correctif ferait disparaître : il découle du fonctionnement même des modèles, qui composent la suite la plus plausible au lieu de consulter une base de vérité. Personne, aujourd’hui, ne peut vous promettre un assistant qui ne se trompe jamais.",
-      "En revanche, le risque se réduit fortement, et de façon vérifiable. Quatre leviers font l’essentiel du travail : ancrer l’IA sur vos propres documents validés plutôt que sur sa mémoire générale, exiger systématiquement les sources, maintenir une relecture humaine sur tout ce qui engage — juridique, financier, RH, communication externe — et mesurer la qualité dans le temps au lieu de la supposer acquise.",
+      "En revanche, le risque se réduit fortement, et de façon vérifiable. Quatre leviers font l’essentiel du travail : ancrer l’IA sur vos propres documents validés plutôt que sur sa mémoire générale, exiger systématiquement les sources, maintenir une relecture humaine sur tout ce qui engage (juridique, financier, RH, communication externe) et mesurer la qualité dans le temps au lieu de la supposer acquise.",
       "Bien cadrée, l’IA devient fiable pour de la production quotidienne. Livrée sans garde-fous à des équipes qu’on n’a pas formées, elle expose à l’erreur, et cette erreur sort avec votre signature. C’est précisément ce qu’Axion-IA.com installe : les usages, les contrôles et le réflexe de vérification.",
     ],
     points: [
@@ -2228,7 +2228,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
       {
         titre: "Ancrer l’IA sur vos données",
         detail:
-          "Brancher l’assistant sur vos documents validés — procédures, contrats types, base de connaissances — plutôt que de le laisser puiser dans sa mémoire générale.",
+          "Brancher l’assistant sur vos documents validés (procédures, contrats types, base de connaissances) plutôt que de le laisser puiser dans sa mémoire générale.",
       },
       {
         titre: "Exiger les sources",
@@ -2790,8 +2790,8 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     cat: "implementation",
     q: "Peut-on confier la facturation et l’administratif à l’IA\u202f?",
     reponse: [
-      "Oui, sur la partie répétitive du travail — la validation, elle, reste humaine. Elle se branche sur vos outils actuels (CRM, ERP, messagerie, tableur) par leurs API : vous ne changez pas de logiciel.",
-      "Le point important : une automatisation de facturation ne vous met pas en conformité comptable ou fiscale par elle-même. Sur les champs critiques — montants, taux, mentions obligatoires — une étape de validation humaine est toujours prévue, et le contrôle final reste celui de votre comptable ou de votre expert-comptable. L’IA supprime la ressaisie et les erreurs de recopie, pas la responsabilité.",
+      "Oui, sur la partie répétitive du travail ; la validation, elle, reste humaine. Elle se branche sur vos outils actuels (CRM, ERP, messagerie, tableur) par leurs API : vous ne changez pas de logiciel.",
+      "Le point important : une automatisation de facturation ne vous met pas en conformité comptable ou fiscale par elle-même. Sur les champs critiques (montants, taux, mentions obligatoires), une étape de validation humaine est toujours prévue, et le contrôle final reste celui de votre comptable ou de votre expert-comptable. L’IA supprime la ressaisie et les erreurs de recopie, pas la responsabilité.",
       "En pratique, on démarre sur un seul flux, la lecture des factures fournisseurs par exemple, on vérifie la fiabilité sur vos vrais documents, puis on étend. La fiabilité de l’extraction dépend de la régularité de vos pièces : sur des formats stables, elle est très bonne après calibrage.",
     ],
     points: [
@@ -2820,7 +2820,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
       {
         titre: "Construction sur un flux pilote",
         detail:
-          "On développe la génération assistée et le pipeline d’extraction sur un seul flux — les factures fournisseurs, par exemple — calibré sur vos documents réels.",
+          "On développe la génération assistée et le pipeline d’extraction sur un seul flux (les factures fournisseurs, par exemple) calibré sur vos documents réels.",
       },
       {
         titre: "Mise en production avec point de contrôle",
@@ -2862,7 +2862,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     q: "Comment confier une partie du service client à l’IA\u202f?",
     reponse: [
       "Oui, en commençant par le premier niveau. L’IA répond instantanément aux questions récurrentes, qualifie et route les demandes entrantes, rédige des brouillons de réponse que vos agents valident, et assure une présence hors horaires. Les cas complexes ou sensibles continuent d’être traités par vos équipes, avec l’IA en support : le but n’est pas de supprimer l’humain mais de le décharger du répétitif.",
-      "Le point de vigilance, c’est la fiabilité des réponses. L’assistant travaille en recherche-réponse sur vos propres documents : il puise dans votre base de connaissances et cite ses sources. Quand l’information n’y figure pas, il le dit et propose un relais humain plutôt que de combler le vide. Les règles d’escalade — transfert à un agent, ouverture d’un ticket, collecte du contact pour rappel — sont fixées au cadrage, pas découvertes après coup.",
+      "Le point de vigilance, c’est la fiabilité des réponses. L’assistant travaille en recherche-réponse sur vos propres documents : il puise dans votre base de connaissances et cite ses sources. Quand l’information n’y figure pas, il le dit et propose un relais humain plutôt que de combler le vide. Les règles d’escalade (transfert à un agent, ouverture d’un ticket, collecte du contact pour rappel) sont fixées au cadrage, pas découvertes après coup.",
       "On ne branche pas tous les canaux d’un coup. On démarre sur un périmètre mesurable, un type de demandes récurrentes, puis on étend au site, à Slack, à Teams ou à la messagerie une fois la qualité des réponses vérifiée sur des cas réels.",
     ],
     points: [
@@ -2932,7 +2932,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     cat: "implementation",
     q: "Comment l’IA gère et exploite mes documents\u00a0?",
     reponse: [
-      "L’IA fait trois choses sur vos documents : elle les lit, elle les classe, et elle vous permet de les interroger. Concrètement, elle extrait les informations clés de vos PDF, e-mails, contrats et rapports, les rattache au bon dossier, et vous laisse poser une question en langage naturel — « retrouve la clause de résiliation » — pour obtenir le passage pertinent avec le document source cité. Une masse de fichiers dispersés redevient une connaissance exploitable.",
+      "L’IA fait trois choses sur vos documents : elle les lit, elle les classe, et elle vous permet de les interroger. Concrètement, elle extrait les informations clés de vos PDF, e-mails, contrats et rapports, les rattache au bon dossier, et vous laisse poser une question en langage naturel (« retrouve la clause de résiliation ») pour obtenir le passage pertinent avec le document source cité. Une masse de fichiers dispersés redevient une connaissance exploitable.",
       "La recherche se fait par le sens et non par mot-clé exact : vous retrouvez la bonne clause sans savoir dans quel fichier elle se trouve ni comment elle est formulée. Les documents scannés passent par une étape de reconnaissance de texte avant extraction, à valider sur vos cas réels.",
       "Côté confidentialité, votre corpus sert uniquement à votre solution : ni les contrats, ni les pièces extraites, ni les index sémantiques ne sont réutilisés pour entraîner un service tiers. Les accès aux documents sensibles sont journalisés, et une validation humaine reste prévue sur les sorties à enjeu.",
     ],
@@ -3003,7 +3003,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     cat: "implementation",
     q: "L’IA peut-elle préparer mes tableaux de bord et mes analyses\u202f?",
     reponse: [
-      "Oui — l’IA agrège vos données, produit les synthèses, et vous rend du temps pour décider. Elle va chercher les chiffres là où ils vivent (ERP, CRM, tableurs, outils métier), les consolide, rédige des tableaux de bord commentés en langage clair, repère les tendances et signale les anomalies : dérive de coût, erreur de stock, écart inhabituel. Vous passez moins de temps à compiler et plus à arbitrer.",
+      "Oui, l’IA agrège vos données, produit les synthèses, et vous rend du temps pour décider. Elle va chercher les chiffres là où ils vivent (ERP, CRM, tableurs, outils métier), les consolide, rédige des tableaux de bord commentés en langage clair, repère les tendances et signale les anomalies : dérive de coût, erreur de stock, écart inhabituel. Vous passez moins de temps à compiler et plus à arbitrer.",
       "Les analyses restent vérifiables. On garde la traçabilité des sources derrière chaque chiffre, et les conclusions passent par un contrôle humain avant diffusion : un rapport commenté par une IA n’est pas une décision, c’est une matière première à décision.",
       "Le déploiement suit le même principe que nos autres automatisations. On part d’un indicateur que vous suivez aujourd’hui à la main, on l’automatise, on vérifie que le chiffre produit correspond à celui que vous obteniez, puis on étend au reste du tableau de bord. Le gain se mesure sur le temps récupéré par étape et le volume traité, pas sur un pourcentage annoncé d’avance.",
     ],
@@ -3068,7 +3068,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     reponse: [
       "Il n’existe pas de meilleur outil dans l’absolu, et il faut se méfier de qui vous l’affirme. Le bon choix dépend de 3 éléments : les usages réels de vos équipes, la suite bureautique que vous utilisez déjà, et vos contraintes de confidentialité.",
       "La logique d’écosystème pèse souvent plus lourd que les performances brutes. Copilot vit dans l’environnement Microsoft et travaille au plus près de vos fichiers et de votre messagerie ; Gemini fait de même côté Google ; ChatGPT et Claude s’emploient surtout comme assistants autonomes, solides sur le raisonnement, l’analyse de documents et la rédaction. Si toute votre entreprise est déjà sur une suite, commencer par l’assistant qui s’y intègre évite des mois de friction inutile.",
-      "Axion-IA.com est indépendant des éditeurs : la recommandation vient de votre contexte, jamais d’un partenariat commercial. Et la meilleure décision se prend après avoir essayé, sur vos propres dossiers, ce que chacun donne vraiment — par exemple en formation, dans un groupe de 2 à 15 participants.",
+      "Axion-IA.com est indépendant des éditeurs : la recommandation vient de votre contexte, jamais d’un partenariat commercial. Et la meilleure décision se prend après avoir essayé, sur vos propres dossiers, ce que chacun donne vraiment, par exemple en formation, dans un groupe de 2 à 15 participants.",
     ],
     points: [
       "Aucun outil n’est meilleur dans l’absolu : tout dépend du contexte",
@@ -3128,7 +3128,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     cat: "general",
     q: "Les versions gratuites d’IA suffisent-elles ou faut-il payer\u00a0?",
     reponse: [
-      "Pour découvrir, les versions gratuites suffisent largement. Pour un usage professionnel régulier, elles montrent vite leurs limites — et pas celles qu’on imagine.",
+      "Pour découvrir, les versions gratuites suffisent largement. Pour un usage professionnel régulier, elles montrent vite leurs limites, et pas celles qu’on imagine.",
       "Le vrai sujet n’est pas la puissance du modèle, c’est la confidentialité. Sur les offres grand public gratuites, vos échanges peuvent être réutilisés pour améliorer les modèles ; sur les formules professionnelles et les accès API, les principaux fournisseurs s’engagent à ne pas s’entraîner sur vos données. Dès qu’un salarié colle un contrat, un fichier client ou un tableau de résultats dans un assistant, la question cesse d’être théorique. S’y ajoutent des limites d’usage plus hautes, des modèles plus performants et l’intégration à vos outils existants.",
       "Ramenée au temps gagné sur une seule tâche récurrente, la licence d’un collaborateur se rentabilise vite. L’erreur classique n’est donc pas de payer trop tôt : c’est de payer sans configurer la confidentialité et sans expliquer aux équipes ce qu’elles ont le droit de saisir. Le paramétrage et les règles d’usage font davantage pour votre sécurité que le niveau de licence.",
     ],
@@ -3164,8 +3164,8 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     cat: "process",
     q: "Puis-je utiliser commercialement le contenu généré par IA\u00a0?",
     reponse: [
-      "Oui dans la plupart des cas, mais la protection ne suit pas automatiquement. Les principaux outils autorisent l’usage commercial des contenus que vous générez — cela se vérifie dans leurs conditions du moment, qui évoluent. En revanche, en France comme dans l’Union européenne, le droit d’auteur suppose une création originale portant l’empreinte d’une personne : un contenu purement généré, sans apport humain, n’est pas automatiquement protégé.",
-      "Deux points de vigilance en découlent. Un contenu non protégé peut être repris librement par un concurrent, ce qui compte pour une signature éditoriale, un slogan ou un visuel de marque. Et une sortie trop proche d’une œuvre existante — style reconnaissable, composition, formulation — reste une prise de risque, même si l’outil ne l’a pas signalée.",
+      "Oui dans la plupart des cas, mais la protection ne suit pas automatiquement. Les principaux outils autorisent l’usage commercial des contenus que vous générez ; cela se vérifie dans leurs conditions du moment, qui évoluent. En revanche, en France comme dans l’Union européenne, le droit d’auteur suppose une création originale portant l’empreinte d’une personne : un contenu purement généré, sans apport humain, n’est pas automatiquement protégé.",
+      "Deux points de vigilance en découlent. Un contenu non protégé peut être repris librement par un concurrent, ce qui compte pour une signature éditoriale, un slogan ou un visuel de marque. Et une sortie trop proche d’une œuvre existante (style reconnaissable, composition, formulation) reste une prise de risque, même si l’outil ne l’a pas signalée.",
       "Trois réflexes suffisent le plus souvent : relire et réécrire pour y mettre votre valeur ajoutée, vérifier les ressemblances sur les contenus exposés publiquement, et informer le lecteur quand un contenu est généré par l’IA. Pour un enjeu contractuel ou de marque, la question se tranche avec votre conseil.",
     ],
     points: [
@@ -3210,8 +3210,8 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     cat: "general",
     q: "L’IA est-elle objective ou peut-elle être biaisée\u00a0?",
     reponse: [
-      "Non, l’IA n’est pas objective, et mieux vaut le savoir avant de s’en servir. Un modèle reflète les données sur lesquelles il a été entraîné : il en reprend les angles morts, les stéréotypes et les déséquilibres, sans jamais signaler qu’il le fait. Il ne fabrique pas ses biais, il les hérite — puis les reformule dans une prose fluide et assurée, ce qui les rend d’autant plus difficiles à repérer.",
-      "Pour un usage professionnel, cela impose des garde-fous simples. Vérifier les sorties sur les sujets sensibles : recrutement, évaluation, juridique, crédit, tarification. Ne jamais déléguer une décision qui affecte une personne — l’IA prépare, l’humain tranche et assume. Documenter les usages, pour pouvoir expliquer plus tard comment une décision a été prise. Sur l’évaluation des personnes, le cadre réglementaire européen se durcit d’ailleurs nettement.",
+      "Non, l’IA n’est pas objective, et mieux vaut le savoir avant de s’en servir. Un modèle reflète les données sur lesquelles il a été entraîné : il en reprend les angles morts, les stéréotypes et les déséquilibres, sans jamais signaler qu’il le fait. Il ne fabrique pas ses biais, il les hérite, puis les reformule dans une prose fluide et assurée, ce qui les rend d’autant plus difficiles à repérer.",
+      "Pour un usage professionnel, cela impose des garde-fous simples. Vérifier les sorties sur les sujets sensibles : recrutement, évaluation, juridique, crédit, tarification. Ne jamais déléguer une décision qui affecte une personne : l’IA prépare, l’humain tranche et assume. Documenter les usages, pour pouvoir expliquer plus tard comment une décision a été prise. Sur l’évaluation des personnes, le cadre réglementaire européen se durcit d’ailleurs nettement.",
       "Bien encadrée, l’IA est un excellent assistant d’analyse et de rédaction. Elle ne doit jamais devenir un juge automatique. Axion-IA.com pose ces règles avec vos équipes au moment de la mise en place, pas après le premier incident.",
     ],
     points: [
@@ -3247,7 +3247,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     cat: "process",
     q: "Mes données servent-elles à entraîner l’IA\u00a0?",
     reponse: [
-      "Cela dépend entièrement de l’offre utilisée, et c’est le premier réglage à vérifier. Sur les formules grand public gratuites, les conversations peuvent être réutilisées pour améliorer les modèles, parfois par défaut. Sur les offres professionnelles et les accès par API, les conditions prévoient généralement l’inverse — mais elles varient d’un éditeur à l’autre et changent au fil des versions : elles se lisent au moment du déploiement, pas une fois pour toutes.",
+      "Cela dépend entièrement de l’offre utilisée, et c’est le premier réglage à vérifier. Sur les formules grand public gratuites, les conversations peuvent être réutilisées pour améliorer les modèles, parfois par défaut. Sur les offres professionnelles et les accès par API, les conditions prévoient généralement l’inverse, mais elles varient d’un éditeur à l’autre et changent au fil des versions : elles se lisent au moment du déploiement, pas une fois pour toutes.",
       "La vérification tient en trois temps. Identifier précisément l’offre et le compte réellement utilisés. Ouvrir les paramètres de confidentialité pour désactiver ce qui doit l’être. Puis inscrire la règle retenue dans le cadre du projet. Lorsque Axion-IA.com traite des données personnelles pour votre compte, un accord de sous-traitance au titre de l’article 28 du RGPD précise ce qui est fait des données.",
       "C’est un point passé en revue systématiquement au cadrage : le choix de l’outil se fait aussi sur ce critère, et l’hébergement des solutions déployées reste européen par défaut.",
     ],
@@ -3315,7 +3315,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     reponse: [
       "Cinq erreurs reviennent presque toujours : vouloir tout automatiser d’un coup, choisir l’outil avant d’avoir défini le besoin, négliger la confidentialité des données, déployer sans former les équipes, et ne jamais mesurer ce que le projet a rapporté. Elles ont un point commun : elles font démarrer le projet par la technologie au lieu du travail réel.",
       "La méthode inverse paraît plus lente sur le papier et se révèle bien plus rapide en pratique. On part d’un cas concret à fort impact, on prouve le gain sur vos propres données, on sécurise le cadre, on embarque les équipes, puis on étend à d’autres process. Sur une journée de cartographie terrain, 3 à 5 process candidats suffisent à repérer les deux ou trois qui méritent vraiment un déploiement.",
-      "Un dernier réflexe : distinguer l’outil de l’usage. Une licence souscrite pour toute la structure, sans référent, sans règle de relecture et sans cas d’usage identifié, ne produit pas d’IA dans l’entreprise — elle produit une ligne de dépense.",
+      "Un dernier réflexe : distinguer l’outil de l’usage. Une licence souscrite pour toute la structure, sans référent, sans règle de relecture et sans cas d’usage identifié, ne produit pas d’IA dans l’entreprise : elle produit une ligne de dépense.",
     ],
     points: [
       "Tout automatiser d’un coup : le piège le plus coûteux",
@@ -3384,7 +3384,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     cat: "process",
     q: "Qui doit piloter l’IA dans l’entreprise\u00a0?",
     reponse: [
-      "Trois rôles, et surtout pas un service informatique dédié. La direction donne la vision et arbitre les priorités. Un référent métier motivé — le « champion » interne — porte l’usage au quotidien et sert de premier recours pour ses collègues. Un accompagnement externe apporte le cadrage et la montée en compétence, le temps que l’autonomie s’installe.",
+      "Trois rôles, et surtout pas un service informatique dédié. La direction donne la vision et arbitre les priorités. Un référent métier motivé (le « champion » interne) porte l’usage au quotidien et sert de premier recours pour ses collègues. Un accompagnement externe apporte le cadrage et la montée en compétence, le temps que l’autonomie s’installe.",
       "Dans les TPE, PME, associations et collectivités, c’est souvent le dirigeant lui-même qui impulse, et c’est une bonne nouvelle : les décisions se prennent vite. L’essentiel tient alors en deux conditions. Un sponsor clairement identifié à la direction, parce qu’un projet IA sans arbitre s’enlise dès qu’il touche à un process partagé entre plusieurs services. Et un premier cas d’usage concret, parce que rien n’embarque une équipe comme un collègue qui gagne des heures chaque semaine.",
       "Le référent n’a pas besoin d’être technicien. Il doit connaître le process, avoir envie d’essayer, et disposer de temps reconnu pour le faire. Une journée de cartographie terrain suffit généralement à désigner les bons candidats et à fixer le premier périmètre.",
     ],
@@ -3435,7 +3435,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     q: "Quel audit IA pour une TPE, une PME, une association ou une collectivité\u00a0?",
     reponse: [
       "Cela dépend du périmètre : un service ou plusieurs.",
-      "Dans tous les cas, vous repartez avec une feuille de route priorisée et chiffrée, calibrée sur votre taille et votre secteur — pas un rapport théorique. Un premier échange permet de choisir le bon niveau, avant le devis : c’est le point de départ le plus sûr pour démarrer l’IA sans se disperser.",
+      "Dans tous les cas, vous repartez avec une feuille de route priorisée et chiffrée, calibrée sur votre taille et votre secteur, pas un rapport théorique. Un premier échange permet de choisir le bon niveau, avant le devis : c’est le point de départ le plus sûr pour démarrer l’IA sans se disperser.",
     ],
     points: ["Un premier échange fixe le bon niveau, avant le devis"],
     chiffres: [
@@ -3617,7 +3617,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     q: "Comment se passe une formation IA en entreprise\u00a0?",
     reponse: [
       "Toujours en intra, dans vos locaux ou à distance, pour un seul et même groupe de 2 à 15 personnes. Une journée type dure 7 heures ; le catalogue va de la demi-journée de 4 heures aux formats de 2 journées, ceux-ci étant scindables en journées espacées.",
-      "Le déroulé est le même partout. On pose d’abord le cadre — ce qu’une IA sait faire, ce qu’elle fait mal, et les données qui ne sortent jamais de l’entreprise — puis chaque notion est démontrée en direct avant d’être pratiquée immédiatement sur les tâches réelles apportées par les participants. Les exercices sont différenciés par profil et une partie se fait en binômes. La journée se termine par ce que chacun applique dès le lundi suivant.",
+      "Le déroulé est le même partout. On pose d’abord le cadre (ce qu’une IA sait faire, ce qu’elle fait mal, et les données qui ne sortent jamais de l’entreprise) puis chaque notion est démontrée en direct avant d’être pratiquée immédiatement sur les tâches réelles apportées par les participants. Les exercices sont différenciés par profil et une partie se fait en binômes. La journée se termine par ce que chacun applique dès le lundi suivant.",
       "En amont, on cale avec vous la formation, les cas à travailler et, si besoin, les accès aux outils. À l’issue, une grille d’évaluation individuelle, renseignée et commentée en salle, valide les acquis, et une attestation individuelle est remise.",
     ],
     points: [
@@ -3682,7 +3682,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     cat: "interventions",
     q: "Proposez-vous une formation ChatGPT ou Claude pour les entreprises\u00a0?",
     reponse: [
-      "Oui, et sans se limiter à un seul éditeur. Les formations Axion-IA.com font pratiquer côte à côte les trois assistants les plus utilisés en entreprise — ChatGPT, Claude et Gemini — pour que chacun sache lequel choisir selon le besoin, plutôt que d’apprendre par cœur les menus d’un produit. Le reste du paysage (Microsoft Copilot, Mistral, Perplexity, Midjourney, Sora, HeyGen) est situé en panorama, pour savoir à quoi sert quoi, sans être manipulé en séance.",
+      "Oui, et sans se limiter à un seul éditeur. Les formations Axion-IA.com font pratiquer côte à côte les trois assistants les plus utilisés en entreprise (ChatGPT, Claude et Gemini) pour que chacun sache lequel choisir selon le besoin, plutôt que d’apprendre par cœur les menus d’un produit. Le reste du paysage (Microsoft Copilot, Mistral, Perplexity, Midjourney, Sora, HeyGen) est situé en panorama, pour savoir à quoi sert quoi, sans être manipulé en séance.",
       "Le contenu va au-delà de la prise en main : formuler une demande structurée avec la méthode AXION, construire des consignes réutilisables sur ses tâches récurrentes, créer ses propres assistants, vérifier une production avant de la diffuser, et savoir quelles données ne se soumettent jamais.",
       "Ce parti pris d’indépendance a une raison simple : les modèles changent vite. Une compétence attachée à un seul produit se périme avec lui ; une méthode de formulation et de vérification, non. Les sessions se tiennent en intra, en groupe de 2 à 15 personnes, sur site ou à distance, de la demi-journée de 4 heures aux parcours de 2 journées.",
     ],
@@ -3691,7 +3691,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
       "Copilot, Mistral, Perplexity et les outils d’image ou de vidéo situés en panorama",
       "Au-delà des bases : consignes réutilisables, assistants personnels, vérification avant diffusion",
       "Les règles de confidentialité posées avant tout atelier",
-      "Formation indépendante des éditeurs — la méthode survit au changement de modèle",
+      "Formation indépendante des éditeurs : la méthode survit au changement de modèle",
     ],
     chiffres: [
       {
@@ -3716,7 +3716,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
       {
         titre: "Ce n’est pas une formation à un produit",
         detail:
-          "On ne fait pas le tour des menus de ChatGPT ou de Claude. On apprend à formuler et à vérifier — ce qui reste vrai quand l’interface ou le modèle change.",
+          "On ne fait pas le tour des menus de ChatGPT ou de Claude. On apprend à formuler et à vérifier, ce qui reste vrai quand l’interface ou le modèle change.",
       },
       {
         titre: "Panorama ne veut pas dire pratiqué",
@@ -3743,7 +3743,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
       "Demi-journée de 4 heures, en intra, groupe de 2 à 15 personnes",
       "Sur les tâches réelles apportées par les participants",
       "Trois temps : le cadre, la méthode de formulation, les usages à emporter",
-      "Aucun prérequis — le format accueille aussi les débutants complets",
+      "Aucun prérequis : le format accueille aussi les débutants complets",
       "Chacun repart avec ce qu’il met en place dès le lundi suivant",
     ],
     chiffres: [
@@ -3773,7 +3773,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
       {
         titre: "La méthode de formulation",
         detail:
-          "La méthode AXION est démontrée en direct, puis chacun l’applique à une tâche réelle de son poste jusqu’à obtenir un résultat exploitable — pas une réponse générique.",
+          "La méthode AXION est démontrée en direct, puis chacun l’applique à une tâche réelle de son poste jusqu’à obtenir un résultat exploitable, pas une réponse générique.",
       },
       {
         titre: "Trois usages à emporter",
@@ -3806,7 +3806,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     q: "Existe-t-il une formation IA pour dirigeants et managers\u00a0?",
     reponse: [
       "Oui. Les dirigeants et les managers suivent les formations IA en entreprise, sur leurs propres tâches : préparation de réunions, analyse, rédaction, veille. La Journée IA convient aussi : la formation de l’après-midi accueille du dirigeant aux collaborateurs, jusqu’à 15 personnes.",
-      "Pour une équipe de direction ou une ligne managériale, le format courant est une journée en intra, en groupe de 2 à 15 personnes, sur site ou à distance. Les fondamentaux sont les mêmes que pour les autres équipes — formuler une demande structurée, choisir le bon assistant, vérifier avant de diffuser, protéger les données — appliqués cette fois aux tâches d’un manager.",
+      "Pour une équipe de direction ou une ligne managériale, le format courant est une journée en intra, en groupe de 2 à 15 personnes, sur site ou à distance. Les fondamentaux sont les mêmes que pour les autres équipes (formuler une demande structurée, choisir le bon assistant, vérifier avant de diffuser, protéger les données) appliqués cette fois aux tâches d’un manager.",
       "L’objectif est double : gagner du temps personnellement, et savoir cadrer puis piloter la démarche IA de ses équipes sans être un expert technique. Pour réunir toute l’entreprise le même jour, jusqu’à 50 participants, c’est le format séminaire qui prend le relais.",
     ],
     points: [
@@ -3906,7 +3906,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     q: "Comment mettre concrètement l’IA en place dans mon entreprise\u202f?",
     reponse: [
       "Par étapes, et en commençant petit. Un audit IA identifie d’abord les cas d’usage à plus fort retour, chiffrés et classés par complexité. On déploie ensuite une première solution sur un seul de ces cas, on forme les équipes concernées, on mesure les gains réels, puis on étend au suivant. Cette progression prouve la valeur en quelques semaines et évite les grands programmes coûteux qui n’aboutissent jamais.",
-      "L’IA se greffe sur vos outils existants — CRM, ERP, messagerie, agenda — via leurs API ou des connecteurs. Vous ne refondez pas votre système d’information, et vos équipes continuent de travailler là où elles ont l’habitude.",
+      "L’IA se greffe sur vos outils existants (CRM, ERP, messagerie, agenda) via leurs API ou des connecteurs. Vous ne refondez pas votre système d’information, et vos équipes continuent de travailler là où elles ont l’habitude.",
       "Rien n’oblige à aller au bout : la démarche est volontairement découplée du contrat long. Vous pouvez vous arrêter après l’audit, après la première mise en place ou après la mesure, et le plan chiffré reste exploitable même si vous internalisez la suite. Beaucoup d’entreprises déploient elles-mêmes les gains rapides identifiés en début de parcours, puis reviennent pour les chantiers plus lourds.",
     ],
     points: [
@@ -3963,9 +3963,9 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     cat: "implementation",
     q: "Peut-on créer un chatbot ou assistant IA pour mon entreprise\u00a0?",
     reponse: [
-      "Oui, et branché sur vos propres contenus. Axion-IA.com conçoit des assistants et chatbots IA sur mesure : réponse aux clients hors horaires, support interne pour vos équipes, assistant commercial ou documentaire. Contrairement à un chatbot générique, il répond à partir de vos informations réelles — procédures, fiches produits, base d’articles — et cite le document d’où vient sa réponse.",
+      "Oui, et branché sur vos propres contenus. Axion-IA.com conçoit des assistants et chatbots IA sur mesure : réponse aux clients hors horaires, support interne pour vos équipes, assistant commercial ou documentaire. Contrairement à un chatbot générique, il répond à partir de vos informations réelles (procédures, fiches produits, base d’articles) et cite le document d’où vient sa réponse.",
       "C’est ce qui règle la question des réponses inventées : l’assistant puise uniquement dans votre base de connaissances indexée. Quand l’information n’y figure pas, il le dit et bascule vers un humain selon des règles d’escalade fixées au cadrage. Les échanges et les documents indexés sont hébergés dans l’UE par défaut, et le modèle retenu peut être contraint pour exclure toute réutilisation de vos conversations à des fins d’entraînement.",
-      "La connaissance vit dans vos documents, pas dans le code : vous mettez à jour une procédure, l’assistant en tient compte après ré-indexation, sans nous solliciter. Un même moteur alimente tous les canaux — site, Slack, Teams, messagerie — donc vous ne maintenez qu’une seule base.",
+      "La connaissance vit dans vos documents, pas dans le code : vous mettez à jour une procédure, l’assistant en tient compte après ré-indexation, sans nous solliciter. Un même moteur alimente tous les canaux (site, Slack, Teams, messagerie) donc vous ne maintenez qu’une seule base.",
     ],
     points: [
       "Répond sur vos documents et cite l’origine de chaque réponse",
@@ -4015,7 +4015,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
       {
         titre: "Ce n’est pas un agent IA",
         detail:
-          "Un chatbot répond et oriente. Dès qu’il faut enchaîner plusieurs étapes et déclencher une action dans vos systèmes, on parle d’agent — un autre type de projet.",
+          "Un chatbot répond et oriente. Dès qu’il faut enchaîner plusieurs étapes et déclencher une action dans vos systèmes, on parle d’agent, un autre type de projet.",
       },
       {
         titre: "Ce n’est pas un remplacement de vos agents",
@@ -4030,7 +4030,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     cat: "implementation",
     q: "Comment confier une tâche métier à l’IA, de bout en bout\u202f?",
     reponse: [
-      "On cartographie le flux réel avant d’automatiser quoi que ce soit : étapes, déclencheurs, points de décision, exceptions, et le temps passé sur chaque maillon répétitif. Ce n’est qu’ensuite qu’on modélise l’enchaînement — validations, branches conditionnelles, relances, escalades — et qu’on fixe les seuils où l’IA décide seule et ceux où elle demande un feu vert.",
+      "On cartographie le flux réel avant d’automatiser quoi que ce soit : étapes, déclencheurs, points de décision, exceptions, et le temps passé sur chaque maillon répétitif. Ce n’est qu’ensuite qu’on modélise l’enchaînement (validations, branches conditionnelles, relances, escalades) et qu’on fixe les seuils où l’IA décide seule et ceux où elle demande un feu vert.",
       "Le workflow se branche sur vos outils existants (CRM, ERP, messagerie, agenda) par leurs API ou des connecteurs, et la bascule se fait flux par flux, sans tout couper d’un coup. Chaque action est journalisée et rejouable : vous pouvez retracer le déroulé et ajuster les plafonds à tout moment.",
       "La différence avec une automatisation classique tient à la gestion de l’imprévu. Là où un script à règles fixes se bloque, l’IA interprète un e-mail mal rédigé, repère une pièce manquante, classe un cas ambigu et escalade au lieu de casser.",
     ],
@@ -4055,7 +4055,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
       {
         titre: "Cartographie du processus",
         detail:
-          "On trace le flux réel de bout en bout — étapes, déclencheurs, points de décision, exceptions — et on chiffre le temps passé sur chaque maillon répétitif.",
+          "On trace le flux réel de bout en bout (étapes, déclencheurs, points de décision, exceptions) et on chiffre le temps passé sur chaque maillon répétitif.",
       },
       {
         titre: "Conception du workflow et des embranchements",
@@ -4097,8 +4097,8 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     cat: "sites-web",
     q: "Axion-IA.com crée-t-il des sites web IA\u202f?",
     reponse: [
-      "Un site web n’est pas une offre à part chez nous. Quand votre projet d’IA passe par votre site, il relève de la mise en place de l’IA, sur devis, après un échange. L’IA est alors intégrée dès la conception plutôt qu’ajoutée en fin de projet : assistant conversationnel ancré sur vos contenus, recherche sémantique, génération et personnalisation éditoriale, qualification automatique des visiteurs, agents capables de déclencher des actions dans vos outils. La stack suit vos objectifs — Next.js, Nuxt, Laravel, Symfony, Django, Rails ou le CMS que vous utilisez déjà — et jamais l’inverse.",
-      "Toute la chaîne est hébergée en Union européenne et conforme au RGPD. Enfin, vous restez propriétaire de l’ensemble — code source, bases de données, modèles, configurations, livrés dans votre infrastructure : si vous nous quittez, la plateforme continue de fonctionner.",
+      "Un site web n’est pas une offre à part chez nous. Quand votre projet d’IA passe par votre site, il relève de la mise en place de l’IA, sur devis, après un échange. L’IA est alors intégrée dès la conception plutôt qu’ajoutée en fin de projet : assistant conversationnel ancré sur vos contenus, recherche sémantique, génération et personnalisation éditoriale, qualification automatique des visiteurs, agents capables de déclencher des actions dans vos outils. La stack suit vos objectifs (Next.js, Nuxt, Laravel, Symfony, Django, Rails ou le CMS que vous utilisez déjà) et jamais l’inverse.",
+      "Toute la chaîne est hébergée en Union européenne et conforme au RGPD. Enfin, vous restez propriétaire de l’ensemble : code source, bases de données, modèles, configurations, livrés dans votre infrastructure : si vous nous quittez, la plateforme continue de fonctionner.",
     ],
     points: [
       "L’IA intégrée dès la conception, pas greffée en fin de projet",
@@ -4147,7 +4147,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     q: "Développez-vous des applications IA sur mesure\u202f?",
     reponse: [
       "Oui, avec l’IA au cœur du produit et non greffée à la fin : agents autonomes capables d’agir, automatisation des processus métier répétitifs, recherche sémantique, analyse de données, génération de contenu. La question préalable n’est d’ailleurs pas technique mais économique. Si votre plateforme actuelle fonctionne et expose une API, l’augmenter va plus vite et coûte moins cher. On tranche avec vous dès le premier échange, quitte à vous dire que le projet neuf n’est pas justifié.",
-      "Le développement se fait en forfait fixe sur un périmètre écrit — pas de régie. Sécurité, RGPD et souveraineté des données sont traités comme des contraintes de conception : hébergement en Union européenne, et code, bases et modèles livrés dans votre infrastructure.",
+      "Le développement se fait en forfait fixe sur un périmètre écrit, pas de régie. Sécurité, RGPD et souveraineté des données sont traités comme des contraintes de conception : hébergement en Union européenne, et code, bases et modèles livrés dans votre infrastructure.",
     ],
     points: [
       "IA-native : agents, automatisations et recherche sémantique intégrés dès la conception",
@@ -4212,7 +4212,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     q: "Qu’est-ce qu’un site internet qui s’appuie sur l’IA\u202f?",
     reponse: [
       "C’est un site dont certaines fonctions sont assurées par des modèles d’IA branchés sur vos propres contenus, au lieu de pages figées. Quatre briques reviennent le plus souvent : un assistant conversationnel qui répond en citant ses sources, une recherche en langage naturel qui comprend l’intention plutôt que les mots exacts, la génération et la personnalisation de contenus, et la qualification automatique des visiteurs et de leurs demandes.",
-      "Techniquement, vos pages, documents et fiches produit sont indexés dans une base vectorielle hébergée en Union européenne ; l’assistant interroge cette base pour construire chaque réponse. C’est ce qui lui permet de rester dans votre périmètre, de citer ses sources et de dire qu’il ne sait pas plutôt que d’inventer — quand la question sort du cadre, il passe la main à un humain. La différence avec un site vitrine ne se lit donc pas dans le design : elle se mesure au travail que le site fait à votre place, 24 h/24, sur des questions auxquelles quelqu’un devait répondre à la main.",
+      "Techniquement, vos pages, documents et fiches produit sont indexés dans une base vectorielle hébergée en Union européenne ; l’assistant interroge cette base pour construire chaque réponse. C’est ce qui lui permet de rester dans votre périmètre, de citer ses sources et de dire qu’il ne sait pas plutôt que d’inventer ; quand la question sort du cadre, il passe la main à un humain. La différence avec un site vitrine ne se lit donc pas dans le design : elle se mesure au travail que le site fait à votre place, 24 h/24, sur des questions auxquelles quelqu’un devait répondre à la main.",
     ],
     points: [
       "Des fonctions assurées par l’IA, branchées sur vos contenus réels",
@@ -4246,7 +4246,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
       {
         titre: "Ce n’est pas réservé aux gros sites",
         detail:
-          "Une seule brique suffit à démarrer — souvent la recherche ou l’assistant. Le périmètre s’étend ensuite, contenu par contenu, selon ce qui est réellement consulté.",
+          "Une seule brique suffit à démarrer, souvent la recherche ou l’assistant. Le périmètre s’étend ensuite, contenu par contenu, selon ce qui est réellement consulté.",
       },
     ],
     liees: [
@@ -4260,11 +4260,11 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     cat: "sites-web",
     q: "Peut-on brancher l’IA sur mon site ou ma plateforme existante\u202f?",
     reponse: [
-      "Oui, dans la grande majorité des cas, et sans refonte. Les briques IA se greffent sur votre site par une API, un widget JavaScript ou un plugin : assistant ancré sur vos contenus, recherche sémantique, génération de contenu, automatisation des formulaires et du traitement des demandes. Ni le design ni la structure ne sont touchés, et il n’y a pas d’interruption de service dès lors que votre CMS expose une API ou un flux de contenu — WordPress, Webflow, Shopify, PrestaShop, Next.js, Laravel, Django ou Symfony conviennent, comme la plupart des stacks modernes.",
+      "Oui, dans la grande majorité des cas, et sans refonte. Les briques IA se greffent sur votre site par une API, un widget JavaScript ou un plugin : assistant ancré sur vos contenus, recherche sémantique, génération de contenu, automatisation des formulaires et du traitement des demandes. Ni le design ni la structure ne sont touchés, et il n’y a pas d’interruption de service dès lors que votre CMS expose une API ou un flux de contenu : WordPress, Webflow, Shopify, PrestaShop, Next.js, Laravel, Django ou Symfony conviennent, comme la plupart des stacks modernes.",
       "La bonne méthode consiste à démarrer par une seule brique, mesurer ce qu’elle change vraiment, puis étendre le périmètre. Le seul vrai obstacle est une plateforme fermée, sans API ni export exploitable : dans ce cas, on vous le dit dès le premier échange.",
     ],
     points: [
-      "Greffe par API, widget JavaScript ou plugin — sans toucher au design",
+      "Greffe par API, widget JavaScript ou plugin, sans toucher au design",
       "Compatible avec la plupart des CMS et stacks exposant une API",
       "On démarre par une brique, on mesure, puis on étend",
       "Une plateforme fermée sans API reste le seul vrai obstacle",
@@ -4368,7 +4368,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     q: "Qu’est-ce qu’un mentorat IA pour dirigeant\u00a0?",
     reponse: [
       "C’est le format qui s’inscrit dans la durée, là où la journée de coaching IA est ponctuelle. Ce n’est pas une offre à part : cet accompagnement un à un s’étudie au cas par cas, sur devis, après un échange. Entre deux sessions, vous appliquez sur votre propre terrain ; à la suivante, on repart de ce qui a réellement tenu et de ce qui a coincé, sans repasser par la théorie.",
-      "L’intérêt n’est pas pédagogique, il est décisionnel. Les outils changent vite, vos priorités aussi, et un arbitrage pris en janvier ne se juge qu’en mars : le mentorat sert à trancher au bon moment — quel usage industrialiser, lequel abandonner, quand passer d’une pratique personnelle à un déploiement d’équipe, quand ne rien faire.",
+      "L’intérêt n’est pas pédagogique, il est décisionnel. Les outils changent vite, vos priorités aussi, et un arbitrage pris en janvier ne se juge qu’en mars : le mentorat sert à trancher au bon moment (quel usage industrialiser, lequel abandonner, quand passer d’une pratique personnelle à un déploiement d’équipe, quand ne rien faire).",
     ],
     points: [
       "On repart à chaque fois de ce qui a tenu et de ce qui a coincé",
@@ -4413,7 +4413,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     cat: "un-a-un",
     q: "Le coaching IA est-il adapté aux cadres et aux managers\u00a0?",
     reponse: [
-      "Oui, et c’est souvent le profil sur lequel le retour est le plus visible. Une journée un à un convient à n’importe quel poste — responsable administratif, comptabilité, achats, RH, marketing, encadrement d’équipe. Ce n’est pas une offre à part : elle s’étudie au cas par cas, sur devis, après un échange. On part de vos tâches réelles : reporting hebdomadaire, comptes-rendus de réunion, tri des mails, notes internes, réponses récurrentes, tableaux de suivi. On les allège une par une, sur vos propres dossiers et vos propres outils.",
+      "Oui, et c’est souvent le profil sur lequel le retour est le plus visible. Une journée un à un convient à n’importe quel poste : responsable administratif, comptabilité, achats, RH, marketing, encadrement d’équipe. Ce n’est pas une offre à part : elle s’étudie au cas par cas, sur devis, après un échange. On part de vos tâches réelles : reporting hebdomadaire, comptes-rendus de réunion, tri des mails, notes internes, réponses récurrentes, tableaux de suivi. On les allège une par une, sur vos propres dossiers et vos propres outils.",
       "La particularité d’un manager, c’est le double bénéfice : ce qu’il gagne pour lui, et ce qu’il devient capable de transmettre à son équipe.",
     ],
     points: [
@@ -4447,7 +4447,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
       {
         titre: "Le tarif ne dépend pas du niveau hiérarchique",
         detail:
-          "Il dépend du profil accompagné et du contenu de la journée — un cadre ou un manager sur son poste, ou la journée dirigeant, centrée sur les arbitrages. Les deux sont chiffrées sur devis.",
+          "Il dépend du profil accompagné et du contenu de la journée : un cadre ou un manager sur son poste, ou la journée dirigeant, centrée sur les arbitrages. Les deux sont chiffrées sur devis.",
       },
     ],
     liees: [
@@ -4461,10 +4461,10 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     cat: "un-a-un",
     q: "Un coaching IA pour prendre en main les outils\u00a0: possible\u00a0?",
     reponse: [
-      "C’est possible, mais ce n’est pas une offre à part : cela s’étudie au cas par cas, sur devis, après un échange. L’accompagnement se déroule sur une journée de 7 à 8 heures, en tête-à-tête avec un intervenant senior, sur votre poste de travail réel et vos propres dossiers. On prend en main les assistants les plus utilisés en entreprise — ChatGPT, Claude et Gemini — ainsi que les extensions de navigateur et les transcripteurs de réunion, puis on crée vos assistants IA personnels. Rien n’est générique : on travaille sur vos documents, vos données, votre quotidien. La journée se tient sur site, à distance ou en hybride.",
+      "C’est possible, mais ce n’est pas une offre à part : cela s’étudie au cas par cas, sur devis, après un échange. L’accompagnement se déroule sur une journée de 7 à 8 heures, en tête-à-tête avec un intervenant senior, sur votre poste de travail réel et vos propres dossiers. On prend en main les assistants les plus utilisés en entreprise (ChatGPT, Claude et Gemini) ainsi que les extensions de navigateur et les transcripteurs de réunion, puis on crée vos assistants IA personnels. Rien n’est générique : on travaille sur vos documents, vos données, votre quotidien. La journée se tient sur site, à distance ou en hybride.",
     ],
     points: [
-      "Une journée de 7 à 8 h, une seule personne — jamais un groupe",
+      "Une journée de 7 à 8 h, une seule personne, jamais un groupe",
       "Sur votre poste réel, vos comptes et vos vrais documents",
       "ChatGPT, Claude et Gemini, extensions, transcripteurs, puis vos propres assistants",
       "3 à 5 méthodes maîtrisées et un cahier de consignes qui reste le vôtre",
@@ -4487,7 +4487,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
       {
         titre: "Prise en main des outils",
         detail:
-          "ChatGPT, Claude, Gemini, extensions de navigateur, transcripteurs de réunion — sur vos propres comptes, pas sur un environnement de démonstration.",
+          "ChatGPT, Claude, Gemini, extensions de navigateur, transcripteurs de réunion, sur vos propres comptes, pas sur un environnement de démonstration.",
       },
       {
         titre: "Pratique sur vos cas",
@@ -4504,7 +4504,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
       {
         titre: "Ce n’est pas un état des lieux de toute l’entreprise",
         detail:
-          "La journée porte sur un poste et ses tâches. La cartographie chiffrée de l’entreprise entière, avec scoring des opportunités, c’est l’audit IA — une prestation distincte.",
+          "La journée porte sur un poste et ses tâches. La cartographie chiffrée de l’entreprise entière, avec scoring des opportunités, c’est l’audit IA, une prestation distincte.",
       },
     ],
     liees: [
