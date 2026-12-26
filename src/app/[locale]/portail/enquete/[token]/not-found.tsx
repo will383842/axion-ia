@@ -36,7 +36,7 @@ export default async function EnqueteLienNonReconnu() {
     <div className="flex min-h-screen items-center justify-center bg-gray-50 px-4">
       <div className="max-w-md text-center">
         <div className="mb-4 rounded-lg border border-amber-200 bg-amber-50 px-6 py-6">
-          <p className="text-sm font-semibold text-amber-800">Ce lien n&apos;est plus valide</p>
+          <h1 className="text-sm font-semibold text-amber-800">Ce lien n&apos;est plus valide</h1>
           <p className="mt-2 text-sm text-amber-700">
             Si vous avez reçu plusieurs messages au sujet de cette enquête, seul le{" "}
             <strong>plus récent</strong> contient un lien actif — une relance remplace le lien

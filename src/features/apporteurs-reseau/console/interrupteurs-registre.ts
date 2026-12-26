@@ -25,9 +25,7 @@ export type { EtatBasculeInterrupteur } from "./interrupteurs-bascule";
 /** Interrupteurs `equipe.*` sensibles. Une clé absente de cette table n'a pas d'avertissement. */
 export const RISQUES_EQUIPE: Readonly<Partial<Record<CleEquipe, NatureRisque>>> = {
   [CLES_EQUIPE.affectationForcee]: "argent",
-  [CLES_EQUIPE.affectationAutoPage]: "argent",
   [CLES_EQUIPE.fichesDepartement]: "argent",
-  [CLES_EQUIPE.accordV3]: "argent",
   [CLES_EQUIPE.invitationAuto]: "envois",
   [CLES_EQUIPE.rappels]: "envois",
   [CLES_EQUIPE.invitationGroupee]: "envois",
@@ -72,11 +70,8 @@ export const THEME_EQUIPE: Readonly<Record<CleEquipe, ThemeEquipe>> = {
   [C.preparationAuto]: "redaction",
   [C.analyseLocale]: "redaction",
   [C.antiDoublon]: "redaction",
-  [C.antiDoublonActif]: "redaction",
   [C.examenPages]: "redaction",
   [C.controleApresPublication]: "redaction",
-  [C.modificationPage]: "redaction",
-  [C.accordV3]: "redaction",
   [C.accordProvisoireSignature]: "provisoire",
   [C.pageProvisoire]: "provisoire",
   [C.fichesDepartement]: "provisoire",
@@ -86,8 +81,6 @@ export const THEME_EQUIPE: Readonly<Record<CleEquipe, ThemeEquipe>> = {
   [C.informerCollaborateur]: "demandes",
   [C.relancesEntreprise]: "demandes",
   [C.affectationForcee]: "demandes",
-  [C.affectationAutoPage]: "demandes",
-  [C.suiviDemandePage]: "demandes",
   [C.gardeDemandes]: "demandes",
   [C.appelReception]: "demandes",
   [C.avenantAppel]: "demandes",
@@ -110,16 +103,10 @@ export const THEME_EQUIPE: Readonly<Record<CleEquipe, ThemeEquipe>> = {
 };
 
 /**
- * Interrupteurs sans lecteur dans le code : les allumer ne change rien aujourd'hui (audit du 18/12/2026).
- * À retirer d'ici dès qu'un lecteur est branché.
+ * Interrupteurs `equipe.*` sans lecteur dans le code : les allumer ne change rien. Vide depuis le retrait des cinq
+ * clés jamais lues (lot 6-A). Une clé qui n'a pas encore de lecteur se déclare ici.
  */
-export const NON_BRANCHES: ReadonlySet<CleEquipe> = new Set<CleEquipe>([
-  C.antiDoublonActif,
-  C.modificationPage,
-  C.suiviDemandePage,
-  C.accordV3,
-  C.affectationAutoPage,
-]);
+export const NON_BRANCHES: ReadonlySet<CleEquipe> = new Set<CleEquipe>();
 
 /** Mention affichée sur l'écran « Interrupteurs » pour une clé ou une variable que rien ne lit (audit du 21/12/2026). */
 export const MENTION_NON_BRANCHE = "Pas encore branché : sans effet";
@@ -251,6 +238,12 @@ export const VARIABLES_APPORTEUR: readonly VariableApporteur[] = [
     effet:
       "Un challenge peut être publié tout seul à la date d'un accord enregistré pour lui, ce règlement et cette date.",
     risque: "argent",
+    conteneur: "site-et-worker",
+  },
+  {
+    nom: "APPORTEUR_CHALLENGES_PAGE_PUBLIQUE_ENABLED",
+    libelle: "Challenges : pages publiques",
+    effet: "Le challenge publié en cours peut être lu pour les pages publiques des apporteurs.",
     conteneur: "site-et-worker",
   },
   {

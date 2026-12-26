@@ -66,6 +66,7 @@ import { horsGesteCommercial } from "./geste-commercial";
 import { etapeConstatPrimes } from "./constat-primes-etape";
 import { etapePublicationProgrammee } from "./challenge-publication-programmee";
 import { etapeAnnonceChallenge } from "./etape-annonce-challenge";
+import { rafraichirAuChangementDeJour } from "./challenge-public-rafraichir";
 import { etapePurgeRgpd } from "./purge-rgpd-etape";
 import { alerterConflitRattrapage, rattrapageEnConflit } from "./conflit-rattrapage";
 import { envoyer } from "./envois";
@@ -802,7 +803,10 @@ export async function passerReseauApporteurs(
 export async function passerFacturationApporteurs(
   maintenant: Date = new Date(),
 ): Promise<BilanPassageReseau> {
-  return passer(maintenant, ETAPES_FACTURATION);
+  const bilan = await passer(maintenant, ETAPES_FACTURATION);
+  // Isolé : ne lève jamais et ne touche pas au bilan de la facturation (inerte si éteint).
+  await rafraichirAuChangementDeJour(maintenant);
+  return bilan;
 }
 
 async function etapeAutofacturation(maintenant: Date, bilan: BilanPassageReseau): Promise<void> {

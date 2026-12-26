@@ -29,6 +29,10 @@ const PERMIS_CALENDRIER: Record<string, RegExp> = {
   "challenge-publication-programmee.ts": /\brang: (?:true|"asc")|\bp\.rang\b/g,
   "challenge-duplication.ts": /\bexporterCalendrier\b|\brang: "asc"|\brang: i \+ 1\b/g,
 };
+// Page publique : le passage horaire rafraîchit les pages au changement de jour. Ces deux lignes
+// exactes ne lisent aucune donnée d'apporteur ; toute autre mention rougit encore.
+const RAFRAICHIR =
+  /^(import \{ rafraichirAuChangementDeJour \} from "\.\/challenge-public-rafraichir";| {2}await rafraichirAuChangementDeJour\(maintenant\);)$/gm;
 
 /** Tous les fichiers de `src/` (hors tests) qui contiennent `NOM_ANNONCE`. */
 function fichiersQuiNommentLAnnonce(dossier = SRC): string[] {
@@ -67,7 +71,8 @@ describe("challenges : invitation libre", () => {
         .replace(IMPORT_ETAPE, "")
         .replace(IMPORT_PUBLICATION, "")
         .replace(ENTREE_ETAPE, "")
-        .replace(NOM_ETAPE_DU_TYPE, "");
+        .replace(NOM_ETAPE_DU_TYPE, "")
+        .replace(RAFRAICHIR, "");
       expect(lu, f).not.toMatch(/challenge/i);
     }
   });
@@ -87,6 +92,8 @@ describe("challenges : invitation libre", () => {
       "src/server/email/verdict-envoi.ts",
       // Droit de lecture du corps des e-mails : classe le gabarit, ne l'envoie pas.
       "src/server/email/droit-corps-email.ts",
+      // L6a : liste des gabarits réglables. L’annonce y figure parmi les EXCLUS ; ce fichier n’envoie rien.
+      "src/server/email/templates-reglables.ts",
       "src/features/apporteurs-reseau/envois.ts",
       "src/features/apporteurs-reseau/libelle-gabarit.ts",
       // L'unique émetteur, posé par la fiche A3 (pas encore présent : le gabarit est INERTE).
