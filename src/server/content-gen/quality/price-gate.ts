@@ -50,6 +50,11 @@ const SSOT_AMOUNTS: ReadonlySet<number> = (() => {
   return set;
 })();
 
+/** Vrai si la valeur est un montant de la source unique encore affichable au public. */
+export function estMontantAffichable(valeur: number): boolean {
+  return SSOT_AMOUNTS.has(valeur);
+}
+
 export interface PriceGateViolation {
   /** Le montant en dur tel qu'écrit (ex « 3 500 € HT »). */
   readonly amount: string;

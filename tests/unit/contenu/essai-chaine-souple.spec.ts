@@ -2,7 +2,8 @@
 /**
  * C44 lot 3 : l'essai de la chaîne souple, en mode --sec (aucun appel réel, aucune base).
  */
-import { describe, expect, it, vi } from "vitest";
+import { estCritereFond } from "@/server/content-gen/chaine/contrat-porte";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   PLAFOND_ESSAI_USD,
   afficherBilan,
@@ -23,11 +24,15 @@ import {
   masquerSecrets,
   nomTexteARelire,
   nomTexteConserve,
+  nomTrace,
+  bilanRejeu,
+  ligneDefautVerificateur,
+  rejouerDossier,
   pireCoutAppelUsd,
   TARIFS_ESSAI,
   type Lanceur,
 } from "../../../scripts/contenu/essai-chaine-souple";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { ChaineEteinteError } from "@/server/content-gen/chaine/roles/interrupteur";
@@ -673,7 +678,8 @@ describe("abandon : cause réelle, trace et texte conservé", () => {
     expect(detailLigne(b.lignes[0]!).join("\n")).toContain(nomTexteConserve(id));
     const dossier = mkdtempSync(join(tmpdir(), "c44-"));
     try {
-      expect(ecrireTextesConserves(b, dossier)).toEqual([nomTexteConserve(id)]);
+      // C44 : la trace JSON est écrite en plus, même à l'abandon.
+      expect(ecrireTextesConserves(b, dossier)).toEqual([nomTexteConserve(id), nomTrace(id)]);
       expect(readFileSync(join(dossier, nomTexteConserve(id)), "utf8")).toContain("Corps gardé.");
     } finally {
       rmSync(dossier, { recursive: true, force: true });
@@ -762,5 +768,224 @@ describe("trace du vérificateur et de la FAQ", () => {
       expect(sortie).toContain("url : https://exemple.fr/b · statut : aucune réponse");
       expect(sortie).toContain("FAQ vide : 2 question(s) prévue(s) au brief");
     }
+  });
+});
+
+// ── C44 : trace JSON par titre et rejeu gratuit (`--rejeu=<dossier>`). Textes inventés. ──
+
+let dossier: string;
+describe("C44 : trace et rejeu", () => {
+  beforeEach(() => {
+    dossier = mkdtempSync(join(tmpdir(), "rejeu-"));
+  });
+  afterEach(() => rmSync(dossier, { recursive: true, force: true }));
+
+  const PHRASE = "Une méthode de classement claire évite souvent les oublis au bureau.";
+  const FAUX = "La loi oblige chaque bureau à classer ses dossiers papier.";
+  const URL_FAIT = "https://exemple.gouv.fr/page";
+  const article = {
+    directAnswer: "Une réponse courte et simple.",
+    bodyHtml: `<h2>Ranger ses dossiers</h2><p>${PHRASE} ${FAUX}</p>`,
+    faq: [{ question: "Comment commencer ?", answer: "Vous rangez un premier dossier." }],
+    h1DansSortieBrute: false,
+  };
+  const brief = {
+    verdict: "brief_pret" as const,
+    brief: { motCle: "classement", intention: "information", questions: [] },
+    structure: {
+      h1: "Comment ranger ses dossiers ?",
+      lecteur: { profil: "pme", metier: "services" },
+      faitsACollecter: [],
+      planHn: [{ type: "reponse", intitule: "Ranger ses dossiers" }],
+      gabaritCible: "guide",
+      liensInternes: [],
+      fourchetteMots: { min: 1, max: 3000 },
+      faqPrevue: [],
+      angleUnique: "a",
+    },
+    relectureHumaineObligatoire: false,
+  };
+  const faits = [
+    {
+      enonce: "Un fait.",
+      url: URL_FAIT,
+      editeur: "Exemple",
+      datePublication: "2026-03-01",
+      extrait: `Un extrait assez long. ${"x".repeat(9000)}`,
+      valeur: null,
+      confiance: "haute" as const,
+      texteReference: false,
+    },
+  ];
+  const reponseVerif = JSON.stringify({
+    affirmations: [
+      { affirmation: PHRASE, section: 0, verdict: "a_nuancer" },
+      { affirmation: FAUX, section: 0, verdict: "a_retirer" },
+    ],
+  });
+
+  async function essaiTrace() {
+    const id = "C496";
+    const lancer = creerLanceurAvecDependances({
+      creerAppel: (): AppelModele => async (r) => ({
+        texte:
+          r.role === "verificateur"
+            ? reponseVerif
+            : '{"corrections":[],"cle":"Bearer faux-jeton-de-test"}',
+        coutUsd: 0.01,
+        sources: [{ url: URL_FAIT, titre: "Page", texte: "Texte lu." }],
+      }),
+      portsLecture: {
+        testerLien: async (url) => ({ statut: 200, urlFinale: url }),
+        appelerPorte: async () => ({ etat: "erreur", message: "non utilisée" }),
+      },
+      lancerContenu: async (besoin, ports) => {
+        await ports.memoriserBrief?.(besoin.contenuId, brief as never);
+        await ports.memoriserFaits?.(besoin.contenuId, faits);
+        const requete = {
+          modele: "claude-sonnet-5",
+          system: "s",
+          maxTokens: 10,
+          resteRoleUsd: 1,
+        };
+        await ports.appel({ ...requete, role: "expert", user: "critique" } as never);
+        const faq = article.faq.map((f) => `${f.question} ${f.answer}`).join("\n");
+        await ports.appel({
+          ...requete,
+          role: "verificateur",
+          user: `<donnees source="article">\n${article.directAnswer}\n\n${article.bodyHtml}\n\n${faq}\n</donnees>\n\nautre`,
+        } as never);
+        await ports.journaliser({
+          contenuId: besoin.contenuId,
+          etat: "verifie",
+          coutUsd: 0,
+          parRole: {},
+          defauts: [{ section: 0, motif: "jugement_modele", phrase: FAUX, verdict: "a_retirer" }],
+        });
+        // Abandon : le fichier de trace doit être écrit quand même.
+        return {
+          issue: "abandonne",
+          code: "fait_non_source",
+          raison: "essai",
+          etatAtteint: "verifie",
+          coutUsd: 0.02,
+          texteConserve: article,
+        };
+      },
+    });
+    const bilan = await executerEssai({ mode: "vrai", ids: [id], lancer });
+    const ecrits = ecrireTextesConserves(bilan, dossier);
+    return { id, bilan, ecrits };
+  }
+
+  describe("trace JSON par titre", () => {
+    it("écrite même à l'abandon, secrets masqués, extrait borné, réponses et verdicts complets", async () => {
+      const { id, ecrits, bilan } = await essaiTrace();
+      expect(ecrits).toContain(nomTrace(id));
+      const brut = readFileSync(join(dossier, nomTrace(id)), "utf8");
+      expect(brut).not.toContain("faux-jeton-de-test");
+      const t = JSON.parse(brut);
+      expect(t.articleAvantReparation.bodyHtml).toBe(article.bodyHtml);
+      expect(t.articleAvantReparation.faq).toEqual(article.faq);
+      expect(t.articleFinal.bodyHtml).toBe(article.bodyHtml);
+      expect(t.faits[0].url).toBe(URL_FAIT);
+      expect(t.faits[0].extrait.length).toBeLessThanOrEqual(4000);
+      expect(t.faits[0].extraitTronque).toBe(true);
+      expect(t.echanges.map((e: { role: string }) => e.role)).toEqual(["expert", "verificateur"]);
+      expect(t.echanges[1].reponse).toBe(reponseVerif);
+      expect(t.verdictsVerificateur).toMatchObject([{ verdict: "a_retirer" }]);
+      expect(bilan.lignes[0]!.traces?.join("\n")).toContain("verdict : a_retirer");
+    });
+
+    it("chaque ligne du vérificateur affiche son verdict", () => {
+      expect(
+        ligneDefautVerificateur({
+          section: 1,
+          motif: "jugement_modele",
+          phrase: "Une phrase.",
+          verdict: "a_nuancer",
+        }),
+      ).toContain("verdict : a_nuancer");
+    });
+  });
+
+  describe("rejeu gratuit", { timeout: 60_000 }, () => {
+    it("option --rejeu", () => {
+      expect(lireOptions(["--rejeu=/tmp/x"]).rejeu).toBe("/tmp/x");
+      expect(() => lireOptions(["--rejeu=/tmp/x", "--vrai"])).toThrow();
+    });
+
+    it("JSON : tous les motifs, avertissements, réparation, et ce qui n'est pas rejoué", async () => {
+      await essaiTrace();
+      const r = await rejouerDossier(dossier);
+      expect(r.code).toBe(1);
+      expect(r.texte).toContain(FAUX);
+      expect(r.texte).toContain(`affirmation à nuancer « ${PHRASE} »`);
+      expect(r.texte).toContain("réparation");
+      expect(r.texte).toContain("NON REJOUÉ");
+      expect(r.texte).toContain("jugement de l'expert");
+      // Plusieurs motifs, pas seulement le premier : porte ET vérificateur. Les critères de la
+      // porte en échec ici sont de FORME : la chaîne ne les bloque pas.
+      expect(r.texte).toMatch(/AVERTISSEMENT +porte/);
+      expect(r.texte).toMatch(/BLOQUANT +vérificateur/);
+    });
+
+    it("ancien texte conservé : dossier et jugement absents, dits clairement", async () => {
+      writeFileSync(
+        join(dossier, "C44-TEXTE-CONSERVE-C496.txt"),
+        "RÉPONSE DIRECTE\nUne réponse.\n\nCORPS\n<h2>Ranger</h2><p>Réservez en ligne avec notre avocat.</p>\n\nFAQ\nQ : Comment faire ?\nR : Vous lisez https://exemple.fr/page avant.\n",
+      );
+      const r = await rejouerDossier(dossier);
+      expect(r.code).toBe(1);
+      expect(r.texte).toContain("regle_de_marque");
+      expect(r.texte).toContain("dossier de faits absent");
+      expect(r.texte).toContain("jugement du modèle absent");
+      expect(r.texte).toContain("liens non testés");
+      expect(r.texte).not.toMatch(/article (est )?(bon|publiable)\b/i);
+    });
+
+    it("porte : la forme avertit, seul le fond bloque, preuves affichées, avocat à confirmer", async () => {
+      writeFileSync(
+        join(dossier, "C44-TEXTE-CONSERVE-C496.txt"),
+        'RÉPONSE DIRECTE\nUne réponse.\n\nCORPS\n<h2>Ranger</h2><p>Notre formation coûte 123 € HT. Lisez <a href="https://exemple.fr/p">le guide des avocats</a> avant.</p>\n\nFAQ\nQ : Comment faire ?\nR : Vous rangez.\n',
+      );
+      const r = await rejouerDossier(dossier);
+      expect(r.texte).toMatch(/BLOQUANT +porte B03 : .*preuve : .*123/);
+      for (const l of r.texte.split("\n").filter((x) => /porte B\d\d/.test(x))) {
+        const id = /porte (B\d\d)/.exec(l)![1]!;
+        if (l.includes("BLOQUANT")) expect(estCritereFond(id as never)).toBe(true);
+        if (l.includes("AVERTISSEMENT")) expect(estCritereFond(id as never)).toBe(false);
+      }
+      expect(r.texte).toMatch(/AVERTISSEMENT +porte B/);
+      expect(r.texte).toMatch(/regle_de_marque \(Retirer : [^)]*avocat.*à confirmer/);
+    });
+
+    it("compte les exemples que le point final retiendrait, sans changer le code", async () => {
+      const exemple =
+        "<!--apport:A--><p>Exemple type, non tiré d'un client réel. Prix de vente 100 € HT.</p><!--/apport-->";
+      const texte = (corps: string) =>
+        `RÉPONSE DIRECTE\nUne réponse.\n\nCORPS\n<h2>Ranger</h2>${corps}\n\nFAQ\nQ : Comment faire ?\nR : Vous rangez.\n`;
+      writeFileSync(join(dossier, "C44-TEXTE-CONSERVE-C496.txt"), texte(exemple));
+      writeFileSync(join(dossier, "C44-TEXTE-CONSERVE-C497.txt"), texte("<p>Un texte.</p>"));
+      const r = await rejouerDossier(dossier);
+      expect(r.texte).toContain("Point final (B03 sans marqueurs) : retenu pour relecture.");
+      expect(r.texte).toContain("Point final (B03 sans marqueurs) : pas de retenue ajoutée.");
+      expect(r.texte).toContain(
+        "Total retenu pour relecture au point final (B03) : 1 sur 2 article(s).",
+      );
+      expect(r.texte).not.toMatch(/(BLOQUANT|AVERTISSEMENT) +porte B03/);
+    });
+
+    it("sans motif bloquant, ne conclut jamais que l'article est bon", () => {
+      expect(bilanRejeu(0)).toContain("aucune conclusion possible");
+      expect(bilanRejeu(2)).toBe("Bilan : 2 motif(s) bloquant(s).");
+    });
+
+    it("dossier absent ou vide : dit, code 2", async () => {
+      expect((await rejouerDossier(join(dossier, "nulle-part"))).code).toBe(2);
+      const vide = await rejouerDossier(dossier);
+      expect(vide.code).toBe(2);
+      expect(vide.texte).toContain("rien à rejouer");
+    });
   });
 });
