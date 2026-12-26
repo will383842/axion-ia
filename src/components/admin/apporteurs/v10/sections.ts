@@ -43,6 +43,8 @@ export function sectionsConsoleV10(o: {
   annee: number;
   /** Droit « facturer » : sans lui, la route du DAS2 répond 403, le lien n'est pas montré. */
   peutFacturer: boolean;
+  /** `false` : rôle à qui la rubrique est fermée (lot 6-D), seule « Challenges et primes » reste. */
+  rubriqueOuverte?: boolean;
 }): ReadonlyArray<SectionBarre> {
   const pagesArgent: PageBarre[] = [
     { cle: "commissions", libelle: "Commissions", chemin: "/apporteurs/commissions" },
@@ -153,7 +155,7 @@ export function sectionsConsoleV10(o: {
       autres: [],
     });
   }
-  return sections;
+  return o.rubriqueOuverte === false ? sections.filter((s) => s.cle === "challenges") : sections;
 }
 
 export function hrefDe(base: string, p: PageBarre): string {

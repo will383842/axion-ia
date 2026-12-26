@@ -21,7 +21,7 @@ import { NavigationSectionV10 } from "@/components/admin/apporteurs/NavigationSe
 import { sectionsConsoleV10 } from "@/components/admin/apporteurs/v10/sections";
 import { consoleV10Active } from "@/features/apporteurs-reseau/design-v10/interrupteur-console-v10";
 import { challengesConsoleActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-console";
-import { peutEngager } from "@/server/auth/habilitations";
+import { peutEngager, peutOuvrirRubriqueApporteurs } from "@/server/auth/habilitations";
 
 export default async function ApporteursLayout({
   children,
@@ -38,6 +38,7 @@ export default async function ApporteursLayout({
       challengesActifs: challengesConsoleActifs(),
       annee: new Date().getFullYear(),
       peutFacturer: peutEngager(role, "facturer"),
+      rubriqueOuverte: peutOuvrirRubriqueApporteurs(role),
     });
     return (
       <div className="admin-ton-dossier admin-ton-apporteurs admin-ton-apporteurs-v10">
