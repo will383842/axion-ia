@@ -112,3 +112,27 @@ describe("textes du gabarit : mots exclus", () => {
     expect(s).not.toContain("aucun gain");
   });
 });
+
+describe("phrase des réservations maintenues", () => {
+  const extra = { prenom: "Claire", effetLe: "25 décembre 2026", fondement: "11.1-societe" };
+
+  it("présente quand la charge le dit", async () => {
+    const r = await rendu({ ...extra, reservationsMaintenues: true });
+    expect(r.t).toContain(COPY_RESILIATION_NOTIFIEE.maintenues);
+  });
+
+  it("sinon : e-mail identique au caractère près", async () => {
+    const sans = await rendu(extra);
+    const faux = await rendu({ ...extra, reservationsMaintenues: false });
+    expect(faux.html).toBe(sans.html);
+    expect(faux.text).toBe(sans.text);
+    expect(sans.t).not.toContain("12.1 bis");
+  });
+
+  it.each(["11.1-apporteur", "11.2", "12.5"])("%s : jamais la phrase", async (fondement) => {
+    const sans = await rendu({ ...extra, fondement });
+    const avec = await rendu({ ...extra, fondement, reservationsMaintenues: true });
+    expect(avec.html).toBe(sans.html);
+    expect(avec.text).toBe(sans.text);
+  });
+});

@@ -41,6 +41,8 @@ interface Payload {
   miseEnDemeureLe?: string;
   /** 11.2 et 12.5 seulement. Jamais rendu pour 11.1. */
   motif?: string;
+  /** Vrai si le contrat en vigueur maintient les réservations et attributions en cours (12.1 bis). Facultatif. */
+  reservationsMaintenues?: boolean;
 }
 
 function texte(v: unknown): string {
@@ -97,6 +99,8 @@ export const COPY_RESILIATION_NOTIFIEE = {
   cause: (m: string) => `Cause constatée : ${m}`,
   commissions:
     "Les commandes signées avant cette date par les entreprises qui vous sont attribuées ou réservées restent commissionnées (article 12.3), et vos commissions acquises vous seront facturées et versées normalement (article 12.2).",
+  maintenues:
+    "Les entreprises qui vous sont réservées ou attribuées à la fin du contrat le restent jusqu'à leur terme. Une commande signée d'ici là ouvre aussi droit à commission (article 12.1 bis).",
   commissionsFin:
     "Les commandes signées avant cette date par les entreprises qui vous sont attribuées ou réservées restent commissionnées (article 12.3). Vos commissions acquises sont versées à vous, à vos ayants droit ou à votre mandataire, sur justification de leur qualité et de coordonnées bancaires à leur nom (article 12.5).",
 } as const;
@@ -165,6 +169,9 @@ export function ApporteurResiliationNotifieeEmail({
           ? COPY_RESILIATION_NOTIFIEE.commissionsFin
           : COPY_RESILIATION_NOTIFIEE.commissions}
       </Text>
+      {f === "11.1-societe" && p.reservationsMaintenues === true ? (
+        <Text style={emailStyles.paragraphStyle}>{COPY_RESILIATION_NOTIFIEE.maintenues}</Text>
+      ) : null}
     </EmailLayout>
   );
 }

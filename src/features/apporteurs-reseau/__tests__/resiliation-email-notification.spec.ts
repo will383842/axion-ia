@@ -13,6 +13,8 @@ const d = vi.hoisted(() => ({
   cree: false,
   logParti: false,
   outbox: null as boolean | null,
+  version: "2.9",
+  avenants: [] as Array<Record<string, unknown>>,
 }));
 
 vi.mock("@/lib/pii-crypto", () => ({ decryptPii: (v: unknown) => v }));
@@ -33,12 +35,14 @@ vi.mock("../envois", () => ({
 }));
 vi.mock("@/lib/prisma", () => {
   const prisma = {
+    apporteurAvenant: { findMany: vi.fn(async () => d.avenants) },
     apporteurReseau: {
       findUnique: vi.fn(async () => ({
         id: "APP1",
         statut: "signe",
         prenom: "Alice",
         email: "a@b.fr",
+        signatureApporteur: { version: d.version },
       })),
     },
     apporteurResiliation: {
@@ -101,6 +105,8 @@ beforeEach(() => {
   d.cree = false;
   d.logParti = false;
   d.outbox = null;
+  d.version = "2.9";
+  d.avenants = [];
 });
 
 describe("notifierResiliation : message honnête selon le résultat de l'e-mail", () => {
@@ -206,5 +212,39 @@ describe("résiliation exécutée : la notification ne repart pas après l'e-mai
     expect(await renvoyerEmailsNotificationManques(MAINT)).toBe(0);
     expect((await renvoyerEmailNotification("APP1", MAINT)).ok).toBe(false);
     expect(d.envois).toHaveLength(0);
+  });
+});
+
+describe("phrase des réservations maintenues : seulement si le contrat en vigueur la rend vraie", () => {
+  const charge = async () => {
+    d.lignes.push({ ...LIGNE });
+    await renvoyerEmailsNotificationManques(MAINT);
+    return d.envois[0]!.payload as Record<string, unknown>;
+  };
+  const avenant = (statut: string, enregistreAt: Date | null) => ({
+    statut,
+    apporteurId: "APP1",
+    versionCible: "2.11",
+    enregistreAt,
+    proposeAt: new Date("2026-11-01T10:00:00Z"),
+  });
+
+  it("2.11 signée : la charge le dit", async () => {
+    d.version = "2.11";
+    expect((await charge()).reservationsMaintenues).toBe(true);
+  });
+
+  it("2.9 et avenant n° 2 enregistré avant la fin : la charge le dit", async () => {
+    d.avenants = [avenant("enregistre", new Date("2026-11-10T10:00:00Z"))];
+    expect((await charge()).reservationsMaintenues).toBe(true);
+  });
+
+  it("2.9 sans avenant : champ absent", async () => {
+    expect(await charge()).not.toHaveProperty("reservationsMaintenues");
+  });
+
+  it("2.9, avenant n° 2 refusé : champ absent (l'article 12.1 bis n'est pas dans son contrat)", async () => {
+    d.avenants = [avenant("decline", null)];
+    expect(await charge()).not.toHaveProperty("reservationsMaintenues");
   });
 });

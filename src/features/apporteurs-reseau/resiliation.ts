@@ -142,6 +142,7 @@ async function lireSortDesAttributions(
   apporteurId: string,
   signature: unknown,
   effetLe: Date,
+  avecEngagement = true,
 ): Promise<SortDesAttributions> {
   let resiliation: { initiative: string; fondement: string; notifieeLe: Date } | null = null;
   try {
@@ -157,7 +158,10 @@ async function lireSortDesAttributions(
     signature,
     avenants: await lireAvenantEnregistre(apporteurId),
     effetLe,
-    engagement: resiliation ? await lireEngagement(apporteurId, resiliation.notifieeLe) : false,
+    engagement:
+      avecEngagement && resiliation
+        ? await lireEngagement(apporteurId, resiliation.notifieeLe)
+        : false,
   });
 }
 
@@ -165,15 +169,24 @@ async function lireSortDesAttributions(
  * Le contrat de cet apporteur est-il résilié AVEC maintien de ses réservations et attributions ? Pour les gardes
  * qui refusent un apporteur « resilie ». Au moindre doute : faux (le refus d'avant). À appeler HORS transaction
  * (une table absente annulerait une transaction Postgres).
+ * `avecEngagement` faux (e-mails) : seul le CONTRAT compte, la phrase citant l'article 12.1 bis.
  */
-export async function lireAttributionsMaintenues(apporteurId: string): Promise<boolean> {
+export async function lireAttributionsMaintenues(
+  apporteurId: string,
+  avecEngagement = true,
+): Promise<boolean> {
   const a = await prisma.apporteurReseau.findUnique({
     where: { id: apporteurId },
     select: { statut: true, resilieAt: true, signatureApporteur: true },
   });
   if (a?.statut !== "resilie" || !a.resilieAt) return false;
   return (
-    (await lireSortDesAttributions(apporteurId, a.signatureApporteur, a.resilieAt)) === "maintenues"
+    (await lireSortDesAttributions(
+      apporteurId,
+      a.signatureApporteur,
+      a.resilieAt,
+      avecEngagement,
+    )) === "maintenues"
   );
 }
 
@@ -528,6 +541,7 @@ export async function envoyerEmailPriseEffet(
     if (!a) return "non-envoye";
     const argent = await argentEnJeu(apporteurId);
     const pageRetiree = await pageRetireeAvecLeContrat(apporteurId);
+    const maintenues = await lireAttributionsMaintenues(apporteurId, false);
     const destinataire = decryptPii(a.email) ?? "";
     // Le lien est révoqué à la prise d'effet : aucun lien dans la charge, même avec de l'argent
     // en jeu (le versement ne dépend pas du lien ; le gabarit annonce la fin de l'accès).
@@ -541,6 +555,7 @@ export async function envoyerEmailPriseEffet(
         argentEnJeu: argent,
         // Champ facultatif : un ancien worker l'ignore.
         ...(pageRetiree ? { pageRetiree: true } : {}),
+        ...(maintenues ? { reservationsMaintenues: true } : {}),
       },
       entityType: "ApporteurReseau",
       entityId: apporteurId,
@@ -688,7 +703,7 @@ async function envoyerEmailNotification(
       return { parti: false, enAttente: true, resultat: "en-validation" };
     const a = await prisma.apporteurReseau.findUnique({
       where: { id: r.apporteurId },
-      select: { prenom: true, email: true },
+      select: { prenom: true, email: true, signatureApporteur: true },
     });
     const destinataire = a ? (decryptPii(a.email) ?? "") : "";
     if (!a || !destinataire) return { parti: false, resultat: "adresse absente" };
@@ -698,6 +713,10 @@ async function envoyerEmailNotification(
           ? "11.1-apporteur"
           : "11.1-societe"
         : r.fondement;
+    // `false` : sans l'engagement de l'avenant n° 2 proposé, le refusant n'a pas l'article 12.1 bis.
+    const maintenues =
+      (await lireSortDesAttributions(r.apporteurId, a.signatureApporteur, r.effetLe, false)) ===
+      "maintenues";
     const res = await envoyer({
       gabarit: "apporteur-resiliation-notifiee",
       destinataire,
@@ -710,6 +729,8 @@ async function envoyerEmailNotification(
           ? { miseEnDemeureLe: jourLong(r.miseEnDemeureLe) }
           : {}),
         ...(r.motif && r.fondement !== "11.1" ? { motif: r.motif } : {}),
+        // Champ facultatif : un ancien worker l'ignore.
+        ...(maintenues ? { reservationsMaintenues: true } : {}),
       },
       entityType: "ApporteurReseau",
       entityId: r.apporteurId,

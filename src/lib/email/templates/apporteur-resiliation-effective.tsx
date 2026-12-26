@@ -25,6 +25,8 @@ interface Payload {
   lien?: string;
   /** Vrai si la page du collaborateur sur le site vient d'être retirée avec le contrat. Facultatif. */
   pageRetiree?: boolean;
+  /** Vrai si le contrat en vigueur maintient les réservations et attributions en cours (12.1 bis). Facultatif. */
+  reservationsMaintenues?: boolean;
 }
 
 export const COPY_RESILIATION_EFFECTIVE = {
@@ -37,6 +39,8 @@ export const COPY_RESILIATION_EFFECTIVE = {
       : "La résiliation de votre contrat d'apporteur d'affaires, qui vous a été notifiée, prend effet ce jour.",
   commissions:
     "Les commandes signées avant cette date par les entreprises qui vous sont attribuées ou réservées restent commissionnées (article 12.3), et vos commissions acquises vous sont facturées et versées normalement (article 12.2).",
+  maintenues:
+    "Les entreprises qui vous sont réservées ou attribuées à la fin du contrat le restent jusqu'à leur terme. Une commande signée d'ici là ouvre aussi droit à commission (article 12.1 bis).",
   espace: "Votre accès à l'espace prend fin avec votre contrat.",
   page: "Votre page sur le site d'Axion-IA.com est retirée ce jour, et votre photo n'y est plus visible. Son adresse mène désormais à la liste des collaborateurs.",
   documents:
@@ -70,6 +74,9 @@ export function ApporteurResiliationEffectiveEmail({
         {`${salutation({ prenom }, locale)} ${COPY_RESILIATION_EFFECTIVE.effet(effet)}`}
       </Text>
       <Text style={emailStyles.paragraphStyle}>{COPY_RESILIATION_EFFECTIVE.commissions}</Text>
+      {p.reservationsMaintenues === true ? (
+        <Text style={emailStyles.paragraphStyle}>{COPY_RESILIATION_EFFECTIVE.maintenues}</Text>
+      ) : null}
       <Text style={emailStyles.paragraphStyle}>{COPY_RESILIATION_EFFECTIVE.espace}</Text>
       {p.pageRetiree === true ? (
         <Text style={emailStyles.paragraphStyle}>{COPY_RESILIATION_EFFECTIVE.page}</Text>

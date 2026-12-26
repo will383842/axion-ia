@@ -18,6 +18,7 @@ const db = vi.hoisted(() => ({
 }));
 
 vi.mock("../envois", () => ({ envoyer: vi.fn(async () => "envoye") }));
+vi.mock("../signaler", () => ({ signalerErreurReseau: vi.fn() }));
 vi.mock("../retrait", () => ({ argentEnJeu: vi.fn(async () => false) }));
 vi.mock("../page-equipe-retrait", () => ({ retirerPageEquipeDeLApporteur: vi.fn(async () => 0) }));
 vi.mock("@/lib/pii-crypto", () => ({ decryptPii: (v: string) => v }));
@@ -94,6 +95,7 @@ import {
   lireAttributionsMaintenues,
   sortDesAttributions,
 } from "../resiliation";
+import { envoyer } from "../envois";
 
 const RECUE = new Date("2027-02-20T10:00:00Z");
 const EFFET = new Date("2027-03-14T23:00:00Z"); // 15 mars, 00 h à Paris
@@ -319,4 +321,31 @@ describe("prise d'effet", () => {
       expect(await lireAttributionsMaintenues("APP1")).toBe(false);
     },
   );
+});
+
+describe("e-mail de prise d'effet : la phrase suit le CONTRAT", () => {
+  const charge = async () => {
+    vi.mocked(envoyer).mockClear();
+    await executerResiliation("APP1", EFFET, EFFET);
+    return vi.mocked(envoyer).mock.calls[0]![0].payload as Record<string, unknown>;
+  };
+
+  it("2.11 : la charge le dit", async () => {
+    expect((await charge()).reservationsMaintenues).toBe(true);
+  });
+
+  it("2.9 : champ absent", async () => {
+    db.apporteur.signatureApporteur = { version: "2.9" };
+    expect(await charge()).not.toHaveProperty("reservationsMaintenues");
+  });
+
+  it("2.9, avenant n° 2 refusé : maintenues, mais champ absent (pas d'article 12.1 bis à son contrat)", async () => {
+    db.apporteur.signatureApporteur = { version: "2.9" };
+    db.ligne!.notifieeLe = new Date("2027-02-12T09:00:00Z");
+    db.avenants = [
+      { statut: "decline", versionCible: "2.11", proposeAt: new Date("2027-01-05T10:00:00Z") },
+    ];
+    expect(await charge()).not.toHaveProperty("reservationsMaintenues");
+    expect(db.pres.map((p) => p.statut)).toEqual(["reservee", "confirmee"]);
+  });
 });
