@@ -556,6 +556,11 @@ export interface EntreesApporteursNav {
   readonly pilotage: boolean;
   readonly retours: boolean;
   readonly challenges: boolean;
+  /**
+   * Lot 6-D — `false` pour un rôle à qui la rubrique est fermée (lecteur, rédacteur) : le groupe ne
+   * garde alors que « Pilotage » et « Challenges et primes », sous leurs interrupteurs. Absent = tout.
+   */
+  readonly rubriqueOuverte?: boolean;
 }
 
 /**
@@ -603,13 +608,23 @@ function apporteursEnSeptEntrees(
   );
   if (o.retours) nouveau.push(entree(H.retours, "Retours", "Inbox"));
   if (o.challenges) nouveau.push(entree(H.challenges, "Challenges et primes", "Trophy"));
+  const premier = socle.findIndex((i) => i.group === "apporteurs");
+  const sans = socle.filter((i) => i.group !== "apporteurs");
+  if (o.rubriqueOuverte === false) {
+    const ouvertes = nouveau.filter((i) => i.href === H.pilotage || i.href === H.challenges);
+    // Un autre groupe peut pointer vers la rubrique : ces lignes sortent aussi.
+    const dehors = (i: AdminNavItem) => !i.href.startsWith(H.apporteurs);
+    return [
+      ...sans.slice(0, premier).filter(dehors),
+      ...ouvertes,
+      ...sans.slice(premier).filter(dehors),
+    ];
+  }
   const dansLeRail = new Set(nouveau.map((i) => i.href));
   // Ce qui sort du rail : rattaché à l'entrée qui le contient (Relevés → Argent, le reste → Candidats).
   const rattaches = socle
     .filter((i) => i.group === "apporteurs" && !dansLeRail.has(i.href) && i.href !== H.challenges)
     .map((i) => ({ ...i, parent: i.href === H.releves ? H.argent : H.candidats }));
-  const premier = socle.findIndex((i) => i.group === "apporteurs");
-  const sans = socle.filter((i) => i.group !== "apporteurs");
   return [...sans.slice(0, premier), ...nouveau, ...rattaches, ...sans.slice(premier)];
 }
 
