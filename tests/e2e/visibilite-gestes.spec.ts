@@ -6,6 +6,7 @@
 // ne se lit pas comme une réussite. Banc à part (`fixtures/visibilite-banc.ts`) : copie de la base,
 // Redis à lui, site public et moteurs simulés, aucun worker.
 import { expect, test, type BrowserContext, type Locator, type Page } from "@playwright/test";
+import { Queue, Worker, type Job } from "bullmq";
 
 import { compteAdmin } from "./apporteurs-ui/outillage/campagne";
 import { armerBacASable } from "./apporteurs-ui/outillage/bac-a-sable";
@@ -1047,6 +1048,109 @@ test.describe("Visibilité, les gestes @visibilite", () => {
         "Vue",
       ].sort((a, b) => a.localeCompare(b, "fr")),
     );
+  });
+
+  // ── Contrôle quotidien des pages chez Google ─────────────────────────────────────────────────
+
+  test("contrôle Google en cours : dit « en cours », puis incomplet, réussi ou échoué, jamais l'échec de la veille", async () => {
+    const LIBELLE = "Contrôle des pages une par une chez Google";
+    const PASSAGE = "seo:passage:inspection";
+    const JOUR = 86_400_000;
+    const file = new Queue("seo-pilotage", { connection: banc.redis });
+    // Un vrai worker sans traitement : il prend un travail et le rend à la main, dans le vrai format.
+    const worker = new Worker("seo-pilotage", null, {
+      connection: banc.redis.duplicate(),
+      autorun: false,
+    });
+    const prendre = async (jobId: string): Promise<Job> => {
+      await file.add("inspection", { tache: "inspection", tick: "essai" }, { jobId });
+      const job = (await worker.getNextJob("jeton", { block: false })) as Job | undefined;
+      expect(job?.id).toBe(jobId);
+      return job!;
+    };
+    const ligne = principal(page)
+      .locator("section[aria-labelledby='auj-taches'] li")
+      .filter({ hasText: LIBELLE });
+    // La liste des problèmes, en haut du même écran, doit dire la même chose.
+    const probleme = principal(page)
+      .locator("li:visible")
+      .filter({ hasText: `La tâche « ${LIBELLE} » a échoué` });
+    const lire = async (): Promise<void> => {
+      await ouvrir(page, "sante");
+      await expect(ligne).toBeVisible();
+    };
+    const pose = (champs: Record<string, string>) => banc.redis.hset(PASSAGE, champs);
+    try {
+      // La veille : un échec, encore gardé par la file.
+      const veille = await prendre("essai-veille");
+      await veille.moveToFailed(new Error("job started more than allowable limit"), "jeton", false);
+      await banc.redis.hset(file.toKey("essai-veille"), "finishedOn", String(Date.now() - JOUR));
+      await lire();
+      await expect(ligne).toContainText("En échec");
+      await expect(probleme).toHaveCount(1);
+
+      // Aujourd'hui, en cours : depuis son vrai début, l'échec de la veille est dit au passé.
+      const jour = await prendre("essai-jour");
+      const debut = String(Date.now() - 20 * 60_000);
+      await pose({ job: "essai-jour", departs: "1", pages: "120", appels: "121", debut });
+      await lire();
+      await expect(ligne).toContainText("En cours");
+      await expect(ligne).toContainText(
+        /En cours depuis .*\d\d:\d\d, 120 pages contrôlées pour l'instant\./,
+      );
+      await expect(ligne).toContainText(/Le passage précédent, le \d\d\/\d\d, avait échoué\./);
+      await expect(ligne).not.toContainText("En échec");
+      await expect(ligne).not.toContainText("A échoué");
+      await expect(probleme).toHaveCount(0);
+
+      // Coupé par une mise en ligne : la suite attend une minute, c'est toujours le même passage.
+      await jour.moveToCompleted(
+        { issue: "fait", tache: "inspection", interrompuApres: 120 },
+        "jeton",
+        false,
+      );
+      await file.add(
+        "inspection",
+        { tache: "inspection", tick: "suite" },
+        { jobId: "inspection-suite-1", delay: 600_000 },
+      );
+      await lire();
+      await expect(ligne).toContainText(/En cours depuis .*120 pages contrôlées/);
+      await expect(ligne).not.toContainText("Interrompue");
+
+      // Plus de suite : le passage est incomplet, et l'écran le dit.
+      await (await file.getJob("inspection-suite-1"))!.remove();
+      await lire();
+      await expect(ligne).toContainText("Interrompue");
+      await expect(ligne).toContainText("incomplet : interrompu après 120 pages contrôlées.");
+      await expect(ligne).not.toContainText("En cours");
+
+      // La suite va au bout : réussi.
+      const suite = await prendre("inspection-suite-2");
+      await pose({ pages: "200", fini: "1" });
+      await suite.moveToCompleted({ issue: "fait", tache: "inspection" }, "jeton", false);
+      await lire();
+      await expect(ligne).toContainText("En marche");
+      await expect(ligne).not.toContainText(/En cours|Interrompue|En échec/);
+
+      // Un plantage sans fin : l'échec du jour se voit, même si le passage est resté ouvert.
+      const dernier = await prendre("essai-plante");
+      await pose({ job: "essai-plante", fini: "0", debut: String(Date.now() - 60_000) });
+      await dernier.moveToFailed(
+        new Error("job started more than allowable limit"),
+        "jeton",
+        false,
+      );
+      await lire();
+      await expect(ligne).toContainText("En échec");
+      await expect(ligne).not.toContainText("En cours");
+      await expect(probleme).toHaveCount(1);
+    } finally {
+      await worker.close();
+      await file.obliterate({ force: true });
+      await file.close();
+      await banc.redis.del(PASSAGE);
+    }
   });
 
   // ── Pistes « Jamais affichée » ───────────────────────────────────────────────────────────────
