@@ -180,6 +180,50 @@ describe("commande qui mêle des Journées et une autre prestation", () => {
     h.e.challenges = [challenge({ seuil: 1 })];
     expect(await mixte(1, MINI / 2, 265_000)).toBe(1);
   });
+  describe("un avoir fait passer les Journées sous le minimum", () => {
+    const alertesMixtes = () =>
+      h.e.alertes.filter((a) => a.startsWith("challenge-avoir-commande-mixte"));
+    const avoir = (cents: number) => {
+      const f = h.e.factures[0]!;
+      h.e.factures.push({
+        ...f,
+        id: `${String(f["id"])}-avoir`,
+        devisId: null,
+        avoirDeId: f["id"],
+        gesteCommercial: false,
+        montantHtCents: -cents,
+      });
+    };
+    it("avoir du montant de la formation : aucune prime, mais une alerte pour trancher", async () => {
+      expect(await mixte(2, MINI, 265_000)).toBe(2);
+      expect(alertesMixtes()).toEqual([]);
+      h.e.primes = [];
+      avoir(265_000);
+      await constaterChallengesAvecEtat(APRES);
+      expect(h.e.primes).toEqual([]);
+      expect(alertesMixtes()).toHaveLength(1);
+    });
+    it.each([
+      ["les Journées étaient déjà sous le minimum", MINI / 2, 265_000],
+      ["les Journées restent au-dessus du minimum", MINI * 4, 1_000],
+    ])("%s : pas d'alerte", async (_n, prix, remise) => {
+      await mixte(2, prix, 265_000);
+      avoir(remise);
+      await constaterChallengesAvecEtat(APRES);
+      expect(alertesMixtes()).toEqual([]);
+    });
+    it("commande de Journées seules, ou facturée hors période : pas d'alerte", async () => {
+      await compte({ journees: 2, montantHtCents: 2 * MINI, avoirHtCents: MINI });
+      expect(alertesMixtes()).toEqual([]);
+      Object.assign(h.e, neuf());
+      h.e.challenges = [challenge({ seuil: 1, reglement: AVEC })];
+      await mixte(2, MINI, 265_000);
+      h.e.factures[0]!["emiseAt"] = new Date("2026-11-10T10:00:00Z");
+      avoir(265_000);
+      await constaterChallengesAvecEtat(APRES);
+      expect(alertesMixtes()).toEqual([]);
+    });
+  });
   it("prix de ligne manquant : on ne suppose rien", async () => {
     commande(h.e, { apporteurId: A1, journees: 1, montantHtCents: 5 * MINI });
     h.e.devis[0]!["lignes"] = [
@@ -230,6 +274,17 @@ describe("réglage absent : une prime validée puis remboursée en entier est to
     await constaterChallengesAvecEtat(APRES);
     expect(h.e.primes[0]!["statut"]).toBe("validee");
   });
+  it("validée, commande mixte intacte dont un prix de ligne manque : rien ne change", async () => {
+    h.e.primes.push(prime("validee"));
+    commande(h.e, { apporteurId: A1, journees: 2, montantHtCents: 4 * MINI });
+    h.e.devis[0]!["lignes"] = [
+      { offreCode: "journee-ia", designation: "Journée IA", quantite: 2 },
+      { offreCode: "formation", designation: "Formation", quantite: 1, prixUnitaireHtCents: 100 },
+    ];
+    await constaterChallengesAvecEtat(APRES);
+    expect(h.e.primes[0]!["statut"]).toBe("validee");
+    expect(h.e.commissions[0]!["litigeDepuis"]).toBeNull();
+  });
   it("validée et gelée par le constat, commande intacte : le gel reste, on ne suppose rien", async () => {
     h.e.primes.push(prime("validee"));
     Object.assign(h.e.commissions[0]!, {
@@ -269,6 +324,9 @@ describe("lecture du règlement", () => {
     "Il faut au moins 700 EUR HT par Journée.",
     "Le prix net est d'au moins 700 € HT, ou son prix net est d'au moins 900 € HT.",
     "Chaque Journée est vendue 700 euros au moins.",
+    "Son prix net facturé est d’au moins 700 € TTC.",
+    `${AVEC} Une remise de plus de 10 % exclut la Journée.`,
+    `Une remise de plus de 10 % exclut la Journée. ${AVEC}`,
   ])("condition que le calcul ne sait pas lire : %s", (t) => {
     expect(prixCiteSansEtreLu(t, PRIME)).toBe(true);
   });

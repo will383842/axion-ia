@@ -34,6 +34,14 @@ import {
 } from "./challenge-regles";
 import { PrixMinimumNonRegle, prixMinimumJourneeCents } from "./challenge-reglages-defaut";
 import { sousVerrouPrime } from "./challenge-verrou";
+import { challengesPaliersActifs } from "./interrupteur-challenges-paliers";
+import {
+  lirePaliers,
+  niveauDe,
+  palierDu,
+  rattraperPaliers,
+  type Palier,
+} from "./challenge-paliers";
 import { memeSiren } from "@/server/equipe/demandes/recoupement-apporteur";
 
 import { compteDansLaCommande, netDeLaCommande, PREFIXE_PALIER_COMPLEMENT } from "./commandes";
@@ -74,6 +82,8 @@ export interface JourneeLue extends PreuveJournee {
   autoAchat?: boolean;
   /** Part des Journées dans le net ; `null` : un prix de ligne manque. */
   netJourneesCents?: number | null;
+  /** La même part avant tout avoir. */
+  brutJourneesCents?: number | null;
 }
 
 interface Periode {
@@ -327,6 +337,7 @@ async function lireJournees(avecAutoAchat: boolean): Promise<{
       payeeIntegralementLe: paye ? jourParisDe(paye) : null,
       netHtCents: netCents,
       netJourneesCents: netDesJournees(lignesDuDevis.get(devisId), netCents),
+      brutJourneesCents: netDesJournees(lignesDuDevis.get(devisId), brutCents),
     });
   }
   if (avecAutoAchat) {
@@ -538,7 +549,20 @@ export async function recompterPrime(
   );
 }
 
-export type InterruptionConstat = null | "source" | "technique" | "prix_minimum";
+export type InterruptionConstat = null | "source" | "technique" | "prix_minimum" | "paliers";
+
+/**
+ * Commande mixte (Journées et autre prestation) que son avoir fait passer sous le prix minimum. L'avoir est
+ * réparti au prorata, mais il peut ne porter que sur l'autre prestation : une personne doit trancher.
+ */
+function avoirMixteADouter(l: JourneeLue, minimumCents: number): boolean {
+  const total = minimumCents * (l.journeesDevis ?? l.journees);
+  return (
+    l.netJourneesCents !== l.netHtCents &&
+    (l.netJourneesCents ?? 0) < total &&
+    (l.brutJourneesCents ?? 0) >= total
+  );
+}
 
 /** Le constat de tous les challenges publiés dans leur fenêtre. Ne lève pas : une table absente = rien. */
 export async function constaterChallenges(
@@ -561,6 +585,7 @@ export async function constaterChallengesAvecEtat(
   try {
     const aujourdhui = jourParisDe(maintenant);
     // Publiés, et archivés APRÈS leur premier jour : archiver ne retire aucun droit déjà né.
+    const paliersActifs = challengesPaliersActifs();
     const lus = await prisma.challengeApporteur.findMany({
       where: { statut: { in: ["publie", "archive"] } },
       // Seuls les champs lus : sans `select`, Prisma demande aussi les colonnes d'annonce et d'affiche, et le
@@ -574,6 +599,9 @@ export async function constaterChallengesAvecEtat(
         paiementJusquAu: true,
         seuil: true,
         reglement: true,
+        niveau: true,
+        // Colonnes des paliers lues SEULEMENT quand ils sont allumés : éteint, rien ne change.
+        ...(paliersActifs ? { version: true, reglementSha256: true, primeHtCents: true } : {}),
       },
     });
     const challenges = lus.filter(
@@ -599,8 +627,24 @@ export async function constaterChallengesAvecEtat(
     const dansLaFenetreNormale = new Set(
       challenges.filter((c) => fenetreDeConstat(periodeDe(c), aujourdhui)).map((c) => c.id),
     );
-    const aConstater = challenges.filter((c) => aujourdhui > jour(c.finLe));
+    // Un challenge de présentation ne compte pas les Journées de son bénéficiaire : ce constat ne touche
+    // jamais à ses primes, paliers allumés ou non.
+    const aConstater = challenges.filter(
+      (c) => niveauDe(c) !== "cooptation" && aujourdhui > jour(c.finLe),
+    );
     if (aConstater.length === 0) return { creees: 0, interrompu };
+    let paliersDe = new Map<string, readonly Palier[] | null>();
+    if (paliersActifs) {
+      const aPaliers = aConstater.map((c) => ({
+        id: c.id,
+        version: c.version ?? null,
+        niveau: c.niveau ?? null,
+        seuil: c.seuil,
+        primeHtCents: c.primeHtCents!,
+      }));
+      await rattraperPaliers(aPaliers);
+      paliersDe = await lirePaliers(aPaliers);
+    }
     let lues: JourneeLue[];
     let nonReconnues: JourneeNonReconnue[];
     try {
@@ -630,6 +674,26 @@ export async function constaterChallengesAvecEtat(
       return { creees, interrompu };
     }
     for (const c of aConstater) {
+      const paliers = paliersActifs ? (paliersDe.get(c.id) ?? null) : null;
+      const sansPaliers = paliersActifs && paliers === null;
+      if (sansPaliers) {
+        // Ni création ni recompte. Seule exception, comme pour le prix : une prime validée repassée sous le
+        // seuil du challenge (sa première marche) est à reprendre, quels que soient les autres paliers.
+        interrompu = "paliers";
+        await alerteInterne({
+          jobId: `challenge-paliers-illisibles-${c.id}-${aujourdhui}`,
+          code: "challenge_paliers_illisibles",
+          titre: "Challenge : paliers illisibles",
+          message:
+            "Les paliers de ce challenge ne se lisent pas (absents, en double ou non croissants) : aucune prime n'est créée ni recalculée (une prime validée dont les commandes sont remboursées est tout de même mise à reprendre).",
+          cibleType: "challenge",
+          cibleId: c.id,
+          niveau: "critique",
+          maintenant,
+        });
+      }
+      // Avec des paliers, le premier palier est le seuil d'entrée.
+      const seuil = paliers ? paliers[0]!.seuil : c.seuil;
       const condition = conditionDePrix(c.reglement);
       const illisible = condition === "illisible";
       if (illisible) {
@@ -653,11 +717,12 @@ export async function constaterChallengesAvecEtat(
         });
       }
       const prixMinimumCents = illisible ? 1 : condition;
+      const bloque = illisible || sansPaliers;
       const periode: Periode = {
         debutLe: jour(c.debutLe),
         finLe: finEffectiveDe(c),
         paiementJusquAu: c.paiementJusquAu ? jour(c.paiementJusquAu) : null,
-        seuil: c.seuil,
+        seuil,
         prixMinimumCents,
         excluAutoAchat: reglementExclutLAutoAchat(c.reglement),
       };
@@ -673,7 +738,30 @@ export async function constaterChallengesAvecEtat(
           maintenant,
         });
       }
-      const comptes = compterParApporteur(lues, periode);
+      // Prix illisible : un prix de ligne manquant ne vaut pas un remboursement, on prend le net entier.
+      const comptes = compterParApporteur(
+        illisible
+          ? lues.map((l) => ({ ...l, netJourneesCents: l.netJourneesCents ?? l.netHtCents }))
+          : lues,
+        periode,
+      );
+      if (typeof condition === "number") {
+        for (const l of lues) {
+          if (periode.excluAutoAchat && l.autoAchat) continue;
+          if (!journeeCompte({ ...l, ...periode }) || !avoirMixteADouter(l, condition)) continue;
+          await alerteInterne({
+            jobId: `challenge-avoir-commande-mixte-${c.id}-${l.factureId}`,
+            code: "challenge_avoir_commande_mixte",
+            titre: "Challenge : avoir à vérifier sur une commande mixte",
+            message:
+              "Un avoir sur une commande qui mêle des Journées et une autre prestation fait passer les Journées sous le prix minimum. Vérifier ce que l'avoir rembourse.",
+            cibleType: "facture",
+            cibleId: l.factureId,
+            niveau: "critique",
+            maintenant,
+          });
+        }
+      }
       // F6 : les Journées IA facturées pendant le challenge mais non reconnues, signalées une fois.
       for (const n of nonReconnues) {
         if (n.jourFacture < periode.debutLe || n.jourFacture > periode.finLe) continue;
@@ -707,20 +795,31 @@ export async function constaterChallengesAvecEtat(
       // Les dossiers d'essai ne gagnent aucune prime (même filtre que l'annonce).
       const essais = enFenetre.has(c.id)
         ? await idsDossiersEssai(
-            [...comptes].filter(([, r]) => seuilAtteint(r.nbJournees, c.seuil)).map(([id]) => id),
+            [...comptes].filter(([, r]) => seuilAtteint(r.nbJournees, seuil)).map(([id]) => id),
           )
         : new Set<string>();
+      const donneesDe = (r: RecomptePrime, du: ReturnType<typeof palierDu>) => ({
+        nbJournees: r.nbJournees,
+        atteintLe: new Date(`${du?.atteintLe ?? r.atteintLe}T00:00:00.000Z`),
+        preuves: r.preuves as unknown as Prisma.InputJsonValue,
+        // Le palier le plus haut atteint et son montant TOTAL, avec la version qui les fonde.
+        ...(du
+          ? {
+              palierRang: du.palier.marche,
+              montantHtCents: du.palier.montantHtCents,
+              versionReglement: c.version ?? 1,
+              empreinteReglement: c.reglementSha256 ?? null,
+            }
+          : {}),
+      });
       for (const [apporteurId, r] of comptes) {
-        if (!enFenetre.has(c.id) || illisible) break;
+        if (!enFenetre.has(c.id) || bloque) break;
         if (c.paiementJusquAu === null) break; // création suspendue (alerte plus haut)
-        if (!seuilAtteint(r.nbJournees, c.seuil) || r.atteintLe === null) continue;
+        if (!seuilAtteint(r.nbJournees, seuil) || r.atteintLe === null) continue;
         if (essais.has(apporteurId)) continue;
         const prime = existantes.find((p) => p.apporteurId === apporteurId);
-        const donnees = {
-          nbJournees: r.nbJournees,
-          atteintLe: new Date(`${r.atteintLe}T00:00:00.000Z`),
-          preuves: r.preuves as unknown as Prisma.InputJsonValue,
-        };
+        const du = paliers ? palierDu(paliers, r) : null;
+        const donnees = donneesDe(r, du);
         try {
           if (!prime) {
             const nouvelle = await prisma.challengePrime.create({
@@ -740,7 +839,11 @@ export async function constaterChallengesAvecEtat(
               });
             }
           } else if (prime.statut === "a_valider") {
-            await prisma.challengePrime.update({ where: { id: prime.id }, data: donnees });
+            // Conditionnelle : une prime validée ou refusée entre-temps garde son palier et son montant.
+            await prisma.challengePrime.updateMany({
+              where: { id: prime.id, statut: "a_valider" },
+              data: donnees,
+            });
           } else if (
             prime.statut === "refusee" &&
             prime.motif === MOTIF_REFUS_RECOMPTE &&
@@ -799,9 +902,9 @@ export async function constaterChallengesAvecEtat(
       for (const p of existantes) {
         if (p.statut !== "validee" && p.statut !== "a_valider" && p.statut !== "a_reprendre")
           continue;
-        if (illisible && p.statut !== "validee") continue;
+        if (bloque && p.statut !== "validee") continue;
         const r = comptes.get(p.apporteurId);
-        const auDessus = !!r && seuilAtteint(r.nbJournees, c.seuil);
+        const auDessus = !!r && seuilAtteint(r.nbJournees, seuil);
         if (p.statut === "a_reprendre") {
           // Le compte est remonté avant toute décision : la prime est de nouveau due, le gel automatique
           // (et lui seul) est levé.
@@ -811,7 +914,14 @@ export async function constaterChallengesAvecEtat(
         if (auDessus) {
           // Une prime validée et due ne garde pas un gel automatique (compte remonté pendant un
           // passage en retard) : lui seul est levé.
-          if (p.statut === "validee" && !illisible) await leverGelPrime(p, maintenant);
+          if (p.statut === "validee" && !bloque) await leverGelPrime(p, maintenant);
+          // Fenêtre de création fermée : le palier d'une prime encore à valider suit toujours le compte.
+          const du = paliers && !enFenetre.has(c.id) ? palierDu(paliers, r) : null;
+          if (p.statut === "a_valider" && du && du.palier.marche !== p.palierRang)
+            await prisma.challengePrime.updateMany({
+              where: { id: p.id, statut: "a_valider" },
+              data: donneesDe(r, du),
+            });
           continue;
         }
         // Le dirigeant a gardé cette prime : le constat ne la repasse plus à reprendre.
