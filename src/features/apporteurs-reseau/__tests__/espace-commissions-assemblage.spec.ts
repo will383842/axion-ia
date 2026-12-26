@@ -343,3 +343,36 @@ describe("« Mes commissions » : échéance au paiement intégral, TVA au régi
     expect(v.virements[0]!.montants).toEqual({ htCents: 50_000, tvaCents: null, ttcCents: 50_000 });
   });
 });
+
+describe("déduction : la date du virement n'est dite qu'une fois virée", () => {
+  const le = new Date("2026-11-20T08:00:00Z");
+  const deduite = (verseeAt: Date | null) =>
+    vue([lig({ statut: "reprise", montantCents: -20_000, releveMois: "2026-11", verseeAt })])
+      .entreprises[0]!.commissions[0]!;
+
+  it("imputée et non virée : aucune date", () => {
+    expect(deduite(null).etat).toBe("reprise_deduite");
+    expect(deduite(null).verseeLe).toBeNull();
+  });
+
+  it("virée : la date est transmise à la vue", () => {
+    expect(deduite(le).verseeLe).toEqual(le);
+  });
+});
+
+describe("virement à venir : une prime est signalée", () => {
+  const piece = (activite: string) =>
+    vue([
+      lig({
+        activite: activite as never,
+        presentationId: null,
+        autofactureNumero: "AXI-APP-2026-0099",
+        autofactureEmiseAt: new Date("2026-11-18T09:00:00Z"),
+      }),
+    ]).virements[0]!;
+
+  it("prime : marquée ; commission : non", () => {
+    expect(piece("prime_challenge").prime).toBe(true);
+    expect(piece("implementation").prime).toBeUndefined();
+  });
+});

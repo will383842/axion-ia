@@ -45,7 +45,9 @@ function pastilleDe(c: CommissionVue): { mot: string; fini: boolean } {
     case "versee":
       return { mot: T.pastille.versee, fini: true };
     case "reprise_deduite":
-      return { mot: T.pastille.deduite, fini: true };
+      return c.verseeLe
+        ? { mot: T.pastille.deduite, fini: true }
+        : { mot: T.pastille.aDeduire, fini: false };
     case "reprise_a_deduire":
       return { mot: T.pastille.aDeduire, fini: false };
     case "facturee":
@@ -97,7 +99,11 @@ export function LigneCommission({
   // Une prime n'est pas une commission : ni « Commission due » ni « facture en préparation de commission ».
   const texteCommun = texteDeLaLigne(c);
   if (!texteCommun) return null;
-  const texte = c.prime ? texteCommun.replace(/^Commission due/, "Prime due") : texteCommun;
+  const texte = c.prime
+    ? texteCommun
+        .replace(/^Commission due/, "Prime due")
+        .replace(/^Cette commission/, "Cette prime")
+    : texteCommun;
   const reprise = c.etat === "reprise_a_deduire" || c.etat === "reprise_deduite";
   const pastille = pastilleDe(c);
   const href =
@@ -113,7 +119,12 @@ export function LigneCommission({
         </p>
         {entreprise && c.nature ? <p className="text-fg-soft text-[18px]">{c.nature}</p> : null}
         {entreprise ? (
-          <p className="text-fg-soft text-[18px]">{texteDeLEntreprise(entreprise)}</p>
+          <>
+            <p className="text-fg-soft text-[18px]">
+              {TEXTES_ANCIENS.presentee(dateLongue(entreprise.presenteeLe))}
+            </p>
+            <p className="text-fg-soft text-[18px]">{texteDeLEntreprise(entreprise)}</p>
+          </>
         ) : null}
       </div>
       <div className="mt-2 md:mt-0">

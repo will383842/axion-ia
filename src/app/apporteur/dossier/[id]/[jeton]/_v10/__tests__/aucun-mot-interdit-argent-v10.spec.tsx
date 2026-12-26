@@ -18,7 +18,9 @@ import { VueMesCommissionsV10 } from "../VueMesCommissionsV10";
 import {
   TEXTES_ANCIENS,
   TEXTES_COMMISSIONS_V10,
+  TEXTES_FACTURES_V10,
   TEXTES_GRILLE_V10,
+  texteEtat,
 } from "../textes-v10/commissions";
 import { ID, JETON, JEUX, JEU_MIXTE } from "./commissions-jeux";
 
@@ -49,6 +51,7 @@ const rendu = (vue: Parameters<typeof VueMesCommissionsV10>[0]["vue"]) =>
     />,
   )
     .replace(/<[^>]+>/g, " ")
+    .replace(/&#x27;/g, "'")
     .replace(/\s+/g, " ");
 
 describe("V10 : ni « reprise » ni « prorata » dans un texte rendu", () => {
@@ -73,7 +76,11 @@ describe("V10 : ni « reprise » ni « prorata » dans un texte rendu", () => {
 describe("V10 : textes d'argent (lot 3-E)", () => {
   it("deux phrases distinctes : les commissions (art. 4.5) et les primes", () => {
     const t = rendu(JEU_MIXTE);
-    expect(t).toMatch(/Pour vos commissions : si le client est remboursé/);
+    // La phrase ENTIÈRE : une règle inversée doit rougir.
+    expect(t).toContain(
+      "Pour vos commissions : si le client est remboursé en totalité, la commission est annulée si elle n'a pas encore été versée ; sinon, elle est déduite de vos commissions suivantes. Si le remboursement est partiel, la commission est réduite dans la même proportion.",
+    );
+    expect(t).toContain("Pour vos primes :");
     expect(t).toContain(PHRASE_FONDATEUR);
   });
 
@@ -82,8 +89,8 @@ describe("V10 : textes d'argent (lot 3-E)", () => {
   });
 
   it("une liste coupée est annoncée", () => {
-    expect(rendu({ ...JEU_MIXTE, tronque: true })).toContain("ne sont pas affichées");
-    expect(rendu(JEU_MIXTE)).not.toContain("ne sont pas affichées");
+    expect(rendu({ ...JEU_MIXTE, tronque: true })).toContain("ne sont pas affichés ici");
+    expect(rendu(JEU_MIXTE)).not.toContain("ne sont pas affichés ici");
   });
 
   it("challenges éteints : la prime dont le virement s'affiche garde sa ligne", () => {
@@ -95,6 +102,14 @@ describe("V10 : textes d'argent (lot 3-E)", () => {
     expect(t).toContain("Prime due");
   });
 
+  it("la prestation est « apportée », et le solde négatif ne parle pas de Journée", () => {
+    expect(TEXTES_COMMISSIONS_V10.prestationDe(null, "X")).toBe("Prestation apportée pour X");
+    const d = { facture: null, factureLe: null, echeanceLe: null, verseeLe: null, avoir: null };
+    expect(texteEtat("en_attente_fiche_solde_negatif", { ...d, montant: null })).toBe(
+      "Un montant qui ne compte plus reste à déduire avant le prochain versement.",
+    );
+  });
+
   it("les seuils de vigilance de la grille sont dits TTC", () => {
     expect(TEXTES_GRILLE_V10.versementLignes.join(" ").match(/€ TTC/g)).toHaveLength(2);
   });
@@ -104,6 +119,7 @@ describe("V10 : textes d'argent (lot 3-E)", () => {
       TEXTES_ANCIENS.comment,
       TEXTES_COMMISSIONS_V10,
       TEXTES_GRILLE_V10,
+      TEXTES_FACTURES_V10,
     ]);
     expect(tout).not.toMatch(/\ble \d{1,2}(er)? (du|de chaque) mois|chaque \d{1,2} du mois/i);
   });

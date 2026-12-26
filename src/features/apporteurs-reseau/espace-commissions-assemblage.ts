@@ -121,6 +121,8 @@ export interface VirementAVenirVue {
   /** `null` : régime de TVA inconnu, aucun chiffre. */
   montants: null | { htCents: number; tvaCents: number | null; ttcCents: number };
   regime: RegimeTva;
+  /** Vrai : la pièce porte une prime, dont la date ne suit aucun encaissement client. */
+  prime?: true;
 }
 
 export interface EspaceCommissionsVue {
@@ -263,7 +265,7 @@ function vueLigne(
       etat === "facturee" && e
         ? echeancePaiement(e, l.autofactureNumero ? paiements?.get(l.autofactureNumero) : null)
         : null,
-    verseeLe: etat === "versee" ? (l.verseeAt ?? null) : null,
+    verseeLe: etat === "versee" || etat === "reprise_deduite" ? (l.verseeAt ?? null) : null,
     numeroAvoir: l.avoirNumero,
     ...verification,
   };
@@ -319,6 +321,7 @@ function virements(
       factureLe: date,
       echeanceLe: echeancePaiement(date, paiements?.get(numero)),
       regime,
+      ...(aVirer.some((l) => l.activite === "prime_challenge") ? { prime: true as const } : {}),
     };
     // Mêmes garde-fous que la console : jamais de virement affiché quand rien n'est à virer.
     const { totalCents, partielPossible } = aVirerPartielCents(

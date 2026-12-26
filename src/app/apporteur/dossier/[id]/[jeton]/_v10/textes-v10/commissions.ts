@@ -36,7 +36,7 @@ export function texteEtat(etat: EtatCommission, d: DonneesEtat): string | null {
     case "reprise_a_deduire":
       return `Montant qui ne compte plus : ${d.montant ?? "—"} hors taxes, à déduire de vos prochaines commissions.`;
     case "reprise_deduite":
-      return `Montant qui ne compte plus : ${d.montant ?? "—"} hors taxes, déduit${d.avoir ? ` · avoir n° ${d.avoir}` : ""}`;
+      return `Montant qui ne compte plus : ${d.montant ?? "—"} hors taxes, ${d.verseeLe ? "déduit" : "déduit de votre prochain versement"}${d.avoir ? ` · avoir n° ${d.avoir}` : ""}`;
     default:
       return texteEtatAncien(etat, d);
   }
@@ -51,6 +51,7 @@ export const TEXTES_ANCIENS = {
     // La règle des commissions (art. 4.5), distincte de celle des primes qui suit.
     "Pour vos commissions : si le client est remboursé en totalité, la commission est annulée si elle n'a pas encore été versée ; sinon, elle est déduite de vos commissions suivantes. Si le remboursement est partiel, la commission est réduite dans la même proportion.",
     // Phrase EXACTE du fondateur (verrouillée par `aucun-mot-interdit-argent-v10.spec.tsx`) : non modifiée ici.
+    "Pour vos primes :",
     "Dans presque tous les cas, rien ne change : votre prime est versée à la date écrite. Seule exception, rare : le client demande à être remboursé dans les 30 jours qui suivent la remise de son rapport, et Axion-IA.com accepte. Cette Journée ne compte alors plus.",
     "La facture en PDF est la pièce qui fait foi.",
   ],
@@ -73,6 +74,12 @@ export const TEXTES_COMMISSIONS_V10 = {
   verseTitre: "Versé",
   sansVersementTitre: "Sans versement",
   sansCommissionTitre: "Entreprises sans commission pour l'instant",
+  autresEntreprisesTitre: "Autres entreprises présentées",
+  listeCoupee:
+    "Votre liste est longue : vos commissions les plus anciennes et vos prochains virements ne sont pas affichés ici. Écrivez-nous pour les obtenir.",
+  /** Une prime n'a pas d'encaissement client : sa date vient du règlement. */
+  virementPrime:
+    "Ce virement contient une prime : sa date est fixée par le règlement du challenge.",
   pourquoi: "Pourquoi ce montant ?",
   pastille: {
     versee: "Versée",

@@ -164,13 +164,19 @@ describe("montants : les mêmes que l'ancienne vue (D-APP-03 à D-APP-08)", () =
   });
 });
 
-describe("aucune trace de prime (challenges éteints)", () => {
-  it("D-APP-05 : ni le mot, ni le montant, ni la section", () => {
-    const h = v10(JEUX["D-APP-05"]);
-    // La phrase du fondateur (« Comment lire cette page ») dit « votre prime » : ce n'est pas la prime de challenge.
-    const t = texte(h).replace(/votre prime est versée/g, "");
-    expect(t).not.toMatch(/prime|challenge|Hors entreprise/i);
-    expect(t).not.toContain("300,00");
+describe("challenges éteints : la prime réelle reste montrée, sans lien challenge", () => {
+  const primeSeule = (etat: "versee" | "suspendue_recompte") => {
+    const vue = JEUX["D-APP-05"];
+    return { ...vue, horsEntreprise: [{ ...vue.horsEntreprise[0]!, etat }] };
+  };
+  it("D-APP-05 : la prime payée reste, avec son montant et sa date", () => {
+    const t = texte(v10(JEUX["D-APP-05"]));
+    for (const m of ["Prime exceptionnelle", "300,00 €", "Réglée le"]) expect(t).toContain(m);
+  });
+  it("prime suspendue par un recompte : montrée", () => {
+    const t = texte(v10(primeSeule("suspendue_recompte")));
+    expect(t).toContain("Prime exceptionnelle");
+    expect(t).toContain("Suspendue");
   });
   it("aucun lien vers /challenge", () => {
     expect(v10(JEU_MIXTE)).not.toContain("/challenge");
@@ -317,11 +323,105 @@ describe("états rangés au bon endroit (lot 3-C)", () => {
     expect(t).not.toMatch(/il vous reste|il reste/i);
   });
 
-  it("clés de liste uniques d'une entreprise à l'autre", () => {
+  it("clés de liste uniques d'une entreprise à l'autre", async () => {
+    // Le rendu serveur ne signale aucune clé en double : seul un rendu navigateur le dit.
+    const { render, cleanup } = await import("@testing-library/react");
     const erreurs = vi.spyOn(console, "error").mockImplementation(() => {});
-    v10(avec("due", "due"));
+    render(
+      <VueMesCommissionsV10
+        dossier={DOSSIER}
+        contexte={APPORTEUR}
+        vue={avec("due", "due")}
+        releves={[]}
+        sousContrat
+      />,
+    );
     expect(erreurs.mock.calls.filter((a) => String(a[0]).includes("same key"))).toEqual([]);
+    cleanup();
     erreurs.mockRestore();
+  });
+
+  /** Une facture de 500 € et, sur elle, une déduction de 200 €. */
+  const factureEtDeduction = (verseeLe: Date | null): EspaceCommissionsVue => {
+    const vue = avec("due");
+    const c = vue.entreprises[0]!.commissions[0]!;
+    vue.entreprises[0]!.commissions = [
+      {
+        ...c,
+        cle: "c0",
+        etat: verseeLe ? "versee" : "facturee",
+        montantCents: 50_000,
+        verseeLe,
+      },
+      { ...c, cle: "c1", etat: "reprise_deduite", montantCents: 20_000, verseeLe },
+    ];
+    return vue;
+  };
+
+  it("déduction pas encore virée : sous « À venir », rien sous « Versé »", () => {
+    const h = v10(factureEtDeduction(null));
+    expect(bloc(h, "verse")).toBe("");
+    const t = texte(bloc(h, "a-venir"));
+    expect(t).toContain("500,00 €");
+    expect(t).toContain("déduit de votre prochain versement");
+    expect(t).toContain("À déduire");
+    expect(t).not.toContain("Déjà déduite");
+  });
+
+  it("déduction virée : sous « Versé », « Déjà déduite »", () => {
+    const h = v10(factureEtDeduction(new Date("2026-12-05T08:00:00Z")));
+    expect(bloc(h, "a-venir")).toBe("");
+    const t = texte(bloc(h, "verse"));
+    expect(t).toContain("Déjà déduite");
+    expect(t).not.toContain("prochain versement");
+  });
+
+  it("déduction à venir : pastille « À déduire », jamais « En cours »", () => {
+    const t = texte(bloc(v10(avec("reprise_a_deduire")), "a-venir"));
+    expect(t).toContain("À déduire");
+    expect(t).not.toContain("En cours");
+  });
+
+  it("entreprise validée puis terminée : la validation reste dite", () => {
+    const vue = avec("due");
+    vue.entreprises[0] = {
+      ...vue.entreprises[0]!,
+      etat: "terminee",
+      jusquAu: new Date("2027-01-15T09:00:00Z"),
+      valideeLe: new Date("2026-11-20T09:00:00Z"),
+    };
+    expect(texte(v10(vue))).toContain("Validée le 20 novembre 2026 · Terminée le 15 janvier 2027");
+  });
+
+  it("suspendue par un recompte : pastille « Suspendue »", () => {
+    const t = texte(bloc(v10(avec("suspendue_recompte")), "a-venir"));
+    expect(t).toContain("Suspendue");
+    expect(t).not.toContain("En cours");
+  });
+
+  it("annulée : aucune horloge ni coche dans la pastille", () => {
+    const li = bloc(v10(avec("annulee")), "sans-versement");
+    expect(li).not.toContain("<svg");
+    expect(bloc(v10(avec("due")), "a-venir")).toContain("<svg");
+  });
+
+  it("une prime suspendue n'est pas appelée « commission »", () => {
+    const vue = avec("suspendue");
+    vue.entreprises[0]!.commissions[0]!.prime = true;
+    const t = texte(bloc(v10(vue), "a-venir"));
+    expect(t).toContain("Cette prime est suspendue");
+    expect(t).not.toContain("Cette commission");
+  });
+
+  it("une ligne « Sans versement » dit la date de présentation", () => {
+    const t = texte(bloc(v10(avec("annulee")), "sans-versement"));
+    expect(t).toMatch(/Présentée le \d{1,2}(er)? \S+ 2026/);
+  });
+
+  it("le titre nomme la section « sans commission », pas sa liste", () => {
+    const vue = avec("due");
+    vue.entreprises.push({ ...vue.entreprises[0]!, cle: "e9", commissions: [] });
+    expect(v10(vue)).toMatch(/<h2[^>]*id="sans-commission"/);
   });
 });
 
@@ -462,5 +562,27 @@ describe("sources", () => {
 
   it("aucun montant ni taux en dur dans les vues et les textes", () => {
     for (const f of fichiers) expect(src(f), f).not.toMatch(/\b\d+(?:[ ,.]\d+)?\s?(?:€|%)/);
+  });
+});
+
+describe("liste coupée et carte du virement (relecture 3-E)", () => {
+  const coupee = { ...JEU_MIXTE, tronque: true, virements: [] };
+  it("dit ce qui manque, et ne range personne « sans commission »", () => {
+    const vue = { ...coupee, entreprises: [{ ...coupee.entreprises[0]!, commissions: [] }] };
+    const t = texte(v10(vue));
+    expect(t).toContain("vos prochains virements ne sont pas affichés ici");
+    expect(t).not.toContain("sans commission pour l'instant");
+    expect(t).toContain("Autres entreprises présentées");
+  });
+  it("liste coupée et vide : aucune promesse de commissions à venir", () => {
+    const t = texte(v10({ ...VIDE, tronque: true }));
+    expect(t).not.toContain("Dès qu'une entreprise");
+  });
+  it("virement d'une prime : aucun délai après encaissement promis", () => {
+    const v = { ...JEUX["D-APP-08"].virements[0]!, prime: true as const };
+    const h = v10({ ...JEUX["D-APP-08"], entreprises: [], virements: [v] });
+    const carte = /<section[^>]*aria-label="Prochain versement"[\s\S]*?<\/section>/.exec(h)![0];
+    expect(texte(carte)).toContain("règlement du challenge");
+    expect(texte(carte)).not.toMatch(/30 jours|Au plus tard|encaissement/);
   });
 });
