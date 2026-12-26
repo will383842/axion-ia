@@ -26,6 +26,7 @@ import { adminPath } from "@/lib/admin-path";
 import { prisma } from "@/lib/prisma";
 import { peutEngager } from "@/server/auth/habilitations";
 
+import { acceptationSuffisante } from "./acceptation-reglement";
 import { lireEntrepriseParSiren, lireRegistre } from "./annuaire";
 import { jourParis } from "./autofacture-donnees";
 import { annulerCommission } from "./ajustement";
@@ -70,6 +71,7 @@ export type CodeErreurPrime =
   | "constat_source"
   | "constat_technique"
   | "prix_minimum"
+  | "reglement_non_accepte"
   | "motif"
   | "compte_remonte"
   | "reprise_impossible"
@@ -104,6 +106,8 @@ const MESSAGES: Record<CodeErreurPrime, string> = {
   constat_technique: "Le constat n'a pas pu être relancé. Réessayez plus tard.",
   prix_minimum:
     "Le prix minimum demandé par le règlement n'est pas réglé sur le serveur, ou diffère du montant écrit. Rien n'a été modifié.",
+  reglement_non_accepte:
+    "Le règlement demande à être accepté avant le versement, et cette personne ne l'a pas encore accepté (page « Challenge » de son espace).",
   motif: "Indiquez un motif de 3 à 300 caractères.",
   compte_remonte: "Le compte a remonté : la prime est de nouveau due.",
   reprise_impossible: "La reprise n'a pas pu être enregistrée.",
@@ -261,6 +265,8 @@ export async function validerPrime(id: string, origineControlee = false): Promis
     const atteintLeRecompte = new Date(`${recompte.atteintLe}T00:00:00.000Z`);
     if (!contratEnCoursLe(apporteur.signeParSocieteAt, apporteur.resilieAt, atteintLeRecompte))
       return refus("contrat");
+    if (!(await acceptationSuffisante(challenge, prime.apporteurId)))
+      return refus("reglement_non_accepte");
 
     // Contrôle de comptage (CH-38) : seulement les conditions écrites au règlement.
     const controle = await controlerComptage({
