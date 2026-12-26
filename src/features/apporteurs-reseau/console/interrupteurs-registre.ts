@@ -130,7 +130,6 @@ export const MENTION_NON_BRANCHE = "Pas encore branché : sans effet";
  */
 export const VARIABLES_NON_BRANCHEES: ReadonlySet<string> = new Set([
   "APPORTEUR_ESPACE_DEMARRAGE_ENABLED",
-  "APPORTEUR_PILOTAGE_CONSOLE_ENABLED",
   "APPORTEUR_RETOURS_ENABLED",
   // Purge automatique neutralisée dans le code : quelle que soit la valeur, rien n'est effacé.
   "APPORTEURS_PURGE_RGPD",

@@ -25,6 +25,7 @@ vi.mock("@/lib/prisma", () => ({
     calendlyEvent: { findMany: async () => [] },
     apporteurReseau: { findMany: (...a: unknown[]) => h.reseau(...a) },
     acquisitionSpend: { findMany: async () => [] },
+    commissionApporteur: { findMany: async () => [] },
   },
 }));
 
@@ -36,6 +37,7 @@ describe("tableau des apporteurs : jointure par candidature", () => {
       arg.where.OR.some((c) => c["submissionId"])
         ? [
             {
+              id: "a1",
               emailHash: "empreinte-apres-changement",
               submissionId: "f1",
               signeParSocieteAt: new Date("2026-01-01T00:00:00Z"),

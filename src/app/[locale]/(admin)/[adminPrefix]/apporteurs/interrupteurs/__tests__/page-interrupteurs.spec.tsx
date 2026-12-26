@@ -100,7 +100,6 @@ describe("Interrupteurs du réseau (console)", () => {
     expect([...VARIABLES_NON_BRANCHEES].sort()).toEqual(
       [
         "APPORTEUR_ESPACE_DEMARRAGE_ENABLED",
-        "APPORTEUR_PILOTAGE_CONSOLE_ENABLED",
         "APPORTEUR_RETOURS_ENABLED",
         "APPORTEURS_PURGE_RGPD",
       ].sort(),

@@ -263,12 +263,16 @@ export function VueApporteurs({
       </section>
 
       <section className="mt-[var(--space-admin-6)]">
-        <h2 className="admin-h2">Coût par apporteur actif</h2>
+        <h2 className="admin-h2">Coût par apporteur actif issu de la campagne Facebook</h2>
         <p className="admin-lede">
-          Apporteur actif : contrat signé et au moins une entreprise présentée dans les 60 jours,
-          arrivé par la campagne Facebook.
+          Apporteur actif : au moins 1 € de vente (facture payée, avoirs déduits). Ne sont comptés
+          ici que les contrats signés arrivés par la campagne Facebook.
         </p>
-        {a.etat === "aucun" ? (
+        {a.etat === "non-mesure" ? (
+          <p className="admin-alert admin-alert-info">
+            <span>Ventes illisibles : non mesuré.</span>
+          </p>
+        ) : a.etat === "aucun" ? (
           <p className="admin-alert admin-alert-info">
             <span>
               Aucun apporteur actif pour l&apos;instant : c&apos;est normal les premières semaines.
