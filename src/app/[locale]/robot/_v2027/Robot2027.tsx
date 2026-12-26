@@ -5,6 +5,7 @@ import {
   VoirAussi2027,
 } from "@/components/pages-2027/donnees/GabaritDonnees";
 import { Titre } from "@/components/pages-2027/socle/Titre";
+import { Link } from "@/i18n/navigation";
 
 import { LIENS, LU, MAIL, NOM_COMPLET, NON_LU, REFUS, USAGES } from "./contenu-2027";
 
@@ -91,6 +92,10 @@ export function Robot2027() {
               <a className="l-bt" href={`mailto:${MAIL}`}>
                 Écrire à {MAIL}
               </a>
+              {/* Lien du site (next-intl) : sans lui, le build recopie un module commun dans le fichier de la page. */}
+              <Link className="l-bt" href="/mes-donnees" prefetch={false}>
+                Exercer vos droits
+              </Link>
             </div>
           </div>
         </div>
