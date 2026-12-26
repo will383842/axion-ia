@@ -82,6 +82,10 @@ const MESSAGES_ERREUR: Readonly<Record<string, string>> = {
   constat_source:
     "Le constat n'a pas pu être relancé : une source de données est indisponible. Aucune prime n'a été modifiée. Réessayez plus tard.",
   constat_technique: "Le constat n'a pas pu être relancé. Réessayez plus tard.",
+  constat_prix_minimum:
+    "Le prix minimum demandé par le règlement n'est pas réglé sur le serveur, ou diffère du montant écrit. Aucune prime n'a été créée ni recalculée. Une prime dont les commandes ont été remboursées peut être passée à reprendre.",
+  constat_paliers:
+    "Les niveaux de ce challenge ne se lisent pas. Aucune prime n'a été créée ni recalculée. Une prime dont les commandes ont été remboursées peut être passée à reprendre.",
   prix_minimum:
     "Le prix minimum demandé par le règlement n'est pas réglé sur le serveur, ou diffère du montant écrit. Rien n'a été modifié.",
   motif: "Indiquez un motif de 3 à 300 caractères.",
