@@ -32,6 +32,14 @@ function blocGateB(): string {
   return CI.slice(debut, suite === -1 ? undefined : suite);
 }
 
+/**
+ * `if:` qui garde une étape aval quand la suite rougit : `always()`, ou `!cancelled()` seul, réservé à une
+ * tranche (`matrix.tranche == N`), avec en option un type d'événement. Toute autre condition est refusée :
+ * `!cancelled() && steps.suite.outcome == 'success'` sauterait l'étape au premier rouge.
+ */
+const SURVIT_AU_ROUGE =
+  /^\s*if:\s*(always\(\)|\$\{\{\s*!cancelled\(\)(\s*&&\s*matrix\.tranche == \d+(\s*&&\s*github\.event_name == '[a-z_]+')?)?\s*\}\})\s*$/m;
+
 describe("Gate B dispose de ses services", () => {
   const bloc = blocGateB();
 
@@ -180,13 +188,7 @@ describe("Gate B dispose de ses services", () => {
       .split(/^ {6}- name: /m)
       .slice(1)
       // Les commentaires ne comptent pas : une étape passait grâce au commentaire de la suivante.
-      // `!cancelled() && …` (étape réservée à une tranche) survit aussi au rouge de la suite.
-      .filter(
-        (b) =>
-          !/^\s*if:\s*(always\(\)|\$\{\{\s*!cancelled\(\)\s*(&&[^}|]*)?\}\})/m.test(
-            b.replace(/^\s*#.*$/gm, ""),
-          ),
-      )
+      .filter((b) => !SURVIT_AU_ROUGE.test(b.replace(/^\s*#.*$/gm, "")))
       .map((b) => (b.split(/\r?\n/)[0] ?? "").trim());
     expect(
       sansGarde,
@@ -194,6 +196,22 @@ describe("Gate B dispose de ses services", () => {
         `\`if: !cancelled()\` — elles seront SAUTÉES au premier rouge de Playwright, ` +
         `donc précisément quand on en a besoin. Étapes aval vues : ${etapesAval.join(", ")}`,
     ).toEqual([]);
+  });
+
+  it("seules les conditions qui survivent au rouge sont admises après la suite", () => {
+    for (const admise of [
+      "always()",
+      "${{ !cancelled() }}",
+      "${{ !cancelled() && matrix.tranche == 3 }}",
+      "${{ !cancelled() && matrix.tranche == 2 && github.event_name == 'pull_request' }}",
+    ])
+      expect(SURVIT_AU_ROUGE.test(`        if: ${admise}`), admise).toBe(true);
+    for (const refusee of [
+      "${{ !cancelled() && steps.suite.outcome == 'success' }}",
+      "${{ !cancelled() && matrix.tranche == 3 && success() }}",
+      "${{ !cancelled() && github.event_name == 'pull_request' }}",
+    ])
+      expect(SURVIT_AU_ROUGE.test(`        if: ${refusee}`), refusee).toBe(false);
   });
 
   it("le JOB garde bien le stub — le build en dépend", () => {

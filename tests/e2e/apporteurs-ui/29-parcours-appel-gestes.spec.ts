@@ -10,10 +10,11 @@
 // jamais de demande « appel_v4 » de lui-même. L'étape « promouvoir » appelle le vrai moteur de réception sur la demande née du
 // formulaire ; le test (0) de l'autre fichier constate l'état du formulaire seul.
 //
-// Le parcours 29 est coupé en deux fichiers joués sur DEUX tranches de Gate B (`scripts/ci/gate-b-matrice.json`), pour
-// ne plus imposer ~9 min d'un seul tenant : l'autre moitié est `29-parcours-appel-offre.spec.ts`. Chaque test crée ses
-// propres données ; seuls les interrupteurs (globaux) et la page de la console sont communs à un fichier, d'où le
-// `describe.serial` et le verrou. Dans une MÊME tranche, le verrou ferait attendre un fichier après l'autre.
+// Le parcours 29 est coupé en deux fichiers (l'autre moitié est `29-parcours-appel-offre.spec.ts`) pour la lecture et
+// la reprise. Les deux tombent dans la MÊME tranche de Gate B (`scripts/ci/gate-b-matrice.json`) et le verrou des
+// interrupteurs les fait passer l'un après l'autre : la coupe n'y gagne pas de temps. Chaque test crée ses propres
+// données ; seuls les interrupteurs (globaux) et la page de la console sont communs à un fichier, d'où le
+// `describe.serial` et le verrou.
 import { expect, test, type Page } from "@playwright/test";
 
 import { loginAsAdmin } from "../fixtures/admin-auth";

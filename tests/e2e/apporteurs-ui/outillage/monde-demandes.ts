@@ -285,11 +285,56 @@ async function avenantAppel(): Promise<unknown> {
   return { ok: true };
 }
 
+/** Une demande de rappel reçue maintenant, fenêtre ouverte pour 3 h, pour un apporteur déjà semé. */
+async function fenetre(): Promise<unknown> {
+  const u = uniq();
+  const email = `client.${u}@exemple.invalid`;
+  const entreprise = `Boulangerie Fictive ${u}`;
+  const maintenant = new Date();
+  const membre = await prisma.teamMember.upsert({
+    where: { slug: "membre-fictif-fenetre" },
+    update: {},
+    create: {
+      slug: "membre-fictif-fenetre",
+      category: "apporteur",
+      status: "brouillon",
+      firstName: "Fictif",
+      jobTitle: "Apporteur fictif",
+    },
+    select: { id: true },
+  });
+  const s = await prisma.submission.create({
+    data: {
+      type: "contact",
+      locale: "fr",
+      companyName: entreprise,
+      contactName: encryptPii("Alice Fictive")!,
+      contactEmail: encryptPii(email)!,
+      contactEmailHash: hashEmailForLookup(email)!,
+      details: { unifiedType: "contact", message: `Bonjour, un essai ${u}.` },
+    },
+    select: { id: true },
+  });
+  await prisma.teamMemberDemande.create({
+    data: {
+      submissionId: s.id,
+      memberId: membre.id,
+      apporteurId: String(a["apporteurId"]),
+      informe: "avec_coordonnees",
+      creeAt: maintenant,
+      transmiseAt: maintenant,
+      fenetreRappelFinAt: new Date(maintenant.getTime() + 3 * 3_600_000),
+    },
+  });
+  return { entreprise };
+}
+
 const table: Record<string, () => Promise<unknown> | unknown> = {
   avenant_appel: avenantAppel,
   commissions,
   attribution_etat: attributionEtat,
   collab,
+  fenetre,
   interr,
   interr_lire: interrLire,
   interr_restaurer: interrRestaurer,

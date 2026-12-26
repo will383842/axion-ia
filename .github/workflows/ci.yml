@@ -1679,10 +1679,10 @@ jobs:
         # reporter (journal de 50064058270) pour couper le reste. Les durées des NOUVELLES tranches sont
         # ESTIMÉES (somme de durées relevées sur l'ancien découpage), à confirmer au premier run non brouillon.
         # 2026-12-23 — rééquilibrage (détail et runs : `gate-b-tranches-equilibrees.spec.ts`) :
-        #   1 : le reste (a11y-admin, gabarits, i18n…) et apporteurs-ui/12, 15, 16, 17 (hors console), 18
-        #   2 : refonte/[a-g], apporteurs-ui/27 et 31, score-ia-pme*, smoke, sprint-a-*, visibilite*, puis
-        #       parcours 19 (second serveur)
-        #   3 : flows/, equipe-*, qualiopi/, apporteurs-ui/00 à 14 et 19, puis parcours V10 (second serveur)
+        #   1 : le reste (a11y-admin, gabarits, i18n, visibilite*…) et apporteurs-ui/12, 15, 16, 17 (hors console), 18
+        #   2 : refonte/[a-g], apporteurs-ui/27 et 31, puis parcours 19 (second serveur)
+        #   3 : flows/, equipe-*, qualiopi/, apporteurs-ui/00 à 14 et 19, score-ia-pme*, smoke, sprint-a-*, puis
+        #       parcours V10 (second serveur)
         #   4 : reste de refonte/, qualiopi/public-routes, apporteurs-ui/17-console-*
         #   5 : apporteurs-ui/20 à 39 (hors 27 et 31), refonte/guide-ia, visite-ui
         # La tranche 1 est le RESTE : un spec neuf y tombe sans rien modifier.
@@ -2398,16 +2398,41 @@ jobs:
           E2E_POUR_MES_CLIENTS_V10: "1"
           E2E_SUPPORTS_FICHES: "1"
           E2E_BASE_URL: "http://localhost:3001"
+          # Les interrupteurs sont posés en base avant le démarrage du serveur : les parcours n'attendent pas son cache.
+          E2E_INTERRUPTEURS_POSES: "1"
+          # Faux R2 (valeurs fictives, aucun service réel) : le parcours 26 télécharge un relevé.
+          R2_ACCOUNT_ID: "localtest-axion"
+          R2_BUCKET_NAME: "axion-test"
+          R2_ACCESS_KEY_ID: "fictif"
+          R2_SECRET_ACCESS_KEY: "fictif"
+          # Traces et rapport à part : ce second lancement ne doit pas effacer ceux de la suite.
+          PLAYWRIGHT_HTML_OUTPUT_DIR: "playwright-report-v10"
           # Rapport JSON à part : sinon il écraserait `rapports-e2e/resultats.json` de la suite.
           PLAYWRIGHT_JSON_OUTPUT_FILE: "rapports-e2e/parcours-v10.json"
         run: |
           set -e
-          PORT=3001 pnpm start > "$RUNNER_TEMP/serveur-parcours-v10.log" 2>&1 &
+          faux="$RUNNER_TEMP/faux-r2"
+          hote="axion-test.localtest-axion.r2.cloudflarestorage.com"
+          mkdir -p "$faux" rapports-e2e
+          openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj "/CN=faux-r2" \
+            -addext "subjectAltName=DNS:${hote}" -keyout "$faux/cle.pem" -out "$faux/cert.pem" 2>/dev/null
+          echo "127.0.0.1 ${hote}" | sudo tee -a /etc/hosts > /dev/null
+          sudo "$(command -v node)" tests/e2e/apporteur-parcours-complet/outillage/faux-services.mjs "$faux" \
+            > "$faux/journal.log" 2>&1 &
+          for i in $(seq 1 30); do
+            curl -fs --noproxy '*' --cacert "$faux/cert.pem" -o /dev/null "https://${hote}/__journal" && break
+            sleep 1
+          done
+          curl -fsS --noproxy '*' --cacert "$faux/cert.pem" -o /dev/null "https://${hote}/__journal"
+          export NODE_EXTRA_CA_CERTS="$faux/cert.pem"
+          APPORTEUR_BAC_A_SABLE=1 pnpm exec tsx tests/e2e/apporteurs-ui/outillage/monde-demandes.ts interr \
+            '{"fenetre_rappel":true,"apporteur_affiche_journee_ia":true}'
+          PORT=3001 pnpm start > rapports-e2e/serveur-parcours-v10.log 2>&1 &
           for i in $(seq 1 90); do
             curl -fs -o /dev/null http://localhost:3001/fr && break
             sleep 2
           done
-          pnpm test:e2e --project=chromium "tests/e2e/apporteurs-ui/2[3456]-"
+          pnpm test:e2e --project=chromium --output=test-results-v10 "tests/e2e/apporteurs-ui/2[3456]-"
           if ! jq -e '.stats.skipped == 0 and .stats.unexpected == 0 and .stats.expected > 0' "$PLAYWRIGHT_JSON_OUTPUT_FILE" > /dev/null; then
             jq '.stats' "$PLAYWRIGHT_JSON_OUTPUT_FILE" || true
             echo "::error::Parcours V10 : essai sauté, en échec ou aucun joué (un réglage ou un prérequis manque)."
@@ -2511,8 +2536,10 @@ jobs:
           name: gate-b-${{ github.run_id }}-${{ matrix.tranche }}
           path: |
             playwright-report/
+            playwright-report-v10/
             rapports-e2e/
             test-results/
+            test-results-v10/
             lhci/
           retention-days: 7
 

@@ -104,9 +104,11 @@ for (const largeur of [320, 360, 390, 412, 768, 1280, 1440] as const) {
 }
 
 test("23.c « Se déconnecter ? » demande confirmation, puis coupe le lien", async ({ page }) => {
+  // Son propre apporteur : la déconnexion coupe le lien, les autres essais gardent le leur.
+  const seul = apporteurMonde("cadre-v10-deconnexion");
   await refuserCookies(page);
   await page.setViewportSize({ width: 1280, height: 800 });
-  await page.goto(adresse(), { waitUntil: "domcontentloaded" });
+  await page.goto(seul.lien, { waitUntil: "domcontentloaded" });
   await expect(page.locator("main h1")).toBeVisible({ timeout: 120_000 });
   await capturerEcran(page, "cadre", "accueil");
   await page.locator("aside summary", { hasText: "Se déconnecter" }).click();
@@ -115,4 +117,9 @@ test("23.c « Se déconnecter ? » demande confirmation, puis coupe le lien", as
   await capturerEcran(page, "cadre", "deconnexion");
   await page.getByRole("button", { name: "Me déconnecter" }).first().click();
   await expect(page).toHaveURL(/\/apporteur\/dossier\/retrouver\?deconnecte=1/);
+  // L'ancien lien rouvert ne rend plus l'espace.
+  await page.goto(seul.lien, { waitUntil: "domcontentloaded" });
+  await expect(page.locator("main h1, h1").first()).toBeVisible({ timeout: 120_000 });
+  await expect(page.locator("aside summary", { hasText: "Se déconnecter" })).toHaveCount(0);
+  await expect(page.locator("aside nav")).toHaveCount(0);
 });

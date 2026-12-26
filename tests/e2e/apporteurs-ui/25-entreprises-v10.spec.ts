@@ -4,7 +4,7 @@
 import { expect, test } from "@playwright/test";
 import { sauterSansBacASable } from "./outillage/bac-a-sable";
 import { refuserCookies } from "./outillage/aides";
-import { allumerInterrupteurs } from "./outillage/aides-demandes";
+import { allumerInterrupteurs, demandeAvecFenetre } from "./outillage/aides-demandes";
 import { apporteurMonde, monde, type ApporteurMonde } from "./outillage/campagne";
 import { capturerEcran } from "./outillage/captures-v10";
 
@@ -18,6 +18,7 @@ test.skip(
 );
 
 let ap: ApporteurMonde;
+let demande: { entreprise: string };
 let remettre: (() => Promise<void>) | undefined;
 test.beforeAll(async () => {
   test.setTimeout(1_740_000); // attente du verrou des interrupteurs comprise
@@ -25,6 +26,8 @@ test.beforeAll(async () => {
   ap = apporteurMonde("entreprises-v10");
   // Une entreprise protégée : sans elle, la page n'affiche ni tuiles ni filtres.
   monde("commande", { apporteurId: ap.id });
+  // Une demande de rappel avec son heure limite : sans elle, l'écran des demandes est vide.
+  demande = demandeAvecFenetre(ap.id);
   // « Demandes reçues » n'existe que si la fenêtre de rappel est allumée (ou s'il reste une offre).
   remettre = await allumerInterrupteurs({ fenetre_rappel: true });
 });
@@ -46,6 +49,9 @@ for (const largeur of [390, 1280] as const) {
         "aria-current",
         "page",
       );
+      const resume = page.getByRole("group", { name: "Résumé de mes entreprises" });
+      await expect(resume.getByRole("link")).toHaveCount(3);
+      await expect(resume.locator('a[href$="?etat=protegees"]')).toContainText("1");
       for (const absent of ["Trouver", "Ma liste", "Mes échanges"])
         await expect(onglets.getByText(absent)).toHaveCount(0);
       const d = await page.evaluate(
@@ -72,7 +78,13 @@ for (const largeur of [390, 1280] as const) {
       await refuserCookies(page);
       await page.goto(adresse("/demandes"), { waitUntil: "domcontentloaded" });
       await expect(page.locator("main h1")).toHaveText("Demandes reçues", { timeout: 120_000 });
-      await expect(page.getByText(/encore/i)).toHaveCount(0);
+      const carte = page.locator("li[id^='demande-']").filter({ hasText: demande.entreprise });
+      await expect(carte).toBeVisible();
+      // L'heure limite (« avant … 14 h 05 »), pas seulement l'heure de réception.
+      await expect(carte.getByText(/avant .*\d{1,2}\s?h(\s?\d{2})?/i)).toBeVisible();
+      await expect(
+        page.getByText(/encore \d|il reste|\d+ (minutes|heures) restantes/i),
+      ).toHaveCount(0);
       await capturerEcran(page, "demandes", "rempli");
     });
   });

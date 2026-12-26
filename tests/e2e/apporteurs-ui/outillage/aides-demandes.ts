@@ -128,7 +128,14 @@ export async function allumerInterrupteurs(
   const liberer = await prendreVerrouInterrupteurs();
   try {
     const avant = lireInterrupteurs(Object.keys(valeurs));
-    await poserInterrupteurs(valeurs);
+    // CI, serveur V10 : les valeurs sont posées en base AVANT son démarrage, son cache est donc vide et les 31 s
+    // d'attente ne servent à rien. Hors de ce cas (variable absente ou valeur différente), on pose et on attend.
+    const dejaPoses =
+      process.env["E2E_INTERRUPTEURS_POSES"] === "1" &&
+      Object.entries(valeurs).every(
+        ([cle, actif]) => (avant[cle] as { actif?: boolean } | null)?.actif === actif,
+      );
+    if (!dejaPoses) await poserInterrupteurs(valeurs);
     return async () => {
       try {
         restaurerInterrupteurs(avant);
@@ -141,6 +148,10 @@ export async function allumerInterrupteurs(
     throw e;
   }
 }
+
+/** Une demande de rappel dont la fenêtre est ouverte (heure limite à venir) pour un apporteur déjà semé. */
+export const demandeAvecFenetre = (apporteurId: string): { entreprise: string } =>
+  mondeDemandes<{ entreprise: string }>("fenetre", { apporteurId });
 
 /** La carte d'une demande dans l'espace de l'apporteur : l'élément de liste qui porte le nom de l'entreprise. */
 export const carteEspace = (page: Page, entreprise: string) =>
