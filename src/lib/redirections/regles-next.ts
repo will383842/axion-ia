@@ -104,13 +104,6 @@ export function reglesDeRedirection(racinesApp: readonly string[]): RegleRedirec
         // toujours et survivrait au rétablissement.
         permanent: false,
       },
-      // FAQ « ETI et grands comptes » disparue (404) → le hub FAQ. `:locale` donne aussi les formes
-      // `/en` et sans langue : un seul saut. Garde : tests/unit/redirects/faq-eti-grands-comptes.spec.ts.
-      {
-        source: "/:locale(fr|en)/faq/eti-grands-comptes",
-        destination: "/fr/faq",
-        statusCode: 301,
-      },
       // Alias de vocabulaire pour les apporteurs d'affaires (LinkedIn, 09/2026).
       // Les publications disent « apporteur d'affaires » ; l'ecart avec une URL
       // qui dit « commercial » se voit, et c'est le vocabulaire que Will a

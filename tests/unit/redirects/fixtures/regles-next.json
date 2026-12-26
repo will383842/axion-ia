@@ -1445,21 +1445,6 @@
     "permanent": false
   },
   {
-    "source": "/fr/faq/eti-grands-comptes",
-    "destination": "/fr/faq",
-    "statusCode": 301
-  },
-  {
-    "source": "/en/faq/eti-grands-comptes",
-    "destination": "/fr/faq",
-    "statusCode": 301
-  },
-  {
-    "source": "/faq/eti-grands-comptes",
-    "destination": "/fr/faq",
-    "statusCode": 301
-  },
-  {
     "source": "/fr/carrieres/responsable-qualite-qualiopi",
     "destination": "/fr/carrieres/responsable-qualite",
     "permanent": true

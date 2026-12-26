@@ -29,10 +29,12 @@ function compiler(): Correspondance[] {
       return (chemin: string) => {
         const params = correspond(chemin);
         if (params === false) return null;
-        return r.destination.replace(/:(\w+)[*+]?/g, (_tout, nom: string) => {
+        const cible = r.destination.replace(/:(\w+)[*+]?/g, (_tout, nom: string) => {
           const valeur: unknown = (params as Record<string, unknown>)[nom];
           return Array.isArray(valeur) ? valeur.join("/") : String(valeur ?? "");
         });
+        // Paramètre vide en fin de chemin : pas de barre finale, sinon second saut.
+        return cible.replace(/(?<=[^?#]+)\/(?=$|[?#])/, "");
       };
     });
 }

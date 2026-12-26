@@ -33,7 +33,6 @@ describe("proxy : préfixe de langue doublé ou en majuscules", () => {
     // Destination finale tout de suite : aucune chaîne.
     ["/fr/fr/interventions", "/fr/formations"],
     ["/fr/fr/blog/audit-ia-grenoble-guide", "/fr/blog/cabinet-audit-ia-grenoble-faq"],
-    ["/fr/fr/faq/eti-grands-comptes", "/fr/faq"],
     ["/fr/fr/blog/auteur/manon", "/fr/equipe/williams"],
   ])("%s → 301 %s", async (depart, arrivee) => {
     const res = await appeler(depart);
@@ -52,6 +51,9 @@ describe("proxy : préfixe de langue doublé ou en majuscules", () => {
     ["/fr/fr/devenir-commercial-ia/paris?a=1", "/fr/devenir-commercial-ia?a=1"],
     ["/fr/fr/devenir-commercial-ia/candidature", "/fr/devenir-commercial-ia/candidature"],
     ["/fr/fr/", "/fr"],
+    // Règle `:rest*` avec un reste vide : aucune barre finale.
+    ["/fr/fr/facebook", "/fr/apporteur-affaires"],
+    ["/FR/facebook", "/fr/apporteur-affaires"],
   ])("%s → 301 %s", async (depart, arrivee) => {
     const res = await appeler(depart);
     expect(res.status).toBe(301);
@@ -94,7 +96,7 @@ describe("proxy : préfixe de langue doublé ou en majuscules", () => {
     expect(new URL(res.headers.get("location") ?? "").pathname).toBe("/fr/x");
   });
 
-  it.each(["/fr", "/fr/x", "/fr/blog/fr/fr", "/fr/x/fr/fr/y", "/fr/france-ia"])(
+  it.each(["/fr", "/fr/x", "/fr/blog/fr/fr", "/fr/x/fr/fr/y", "/fr/france-ia", "/fr/freelance"])(
     "%s n'est pas touchée",
     async (chemin) => {
       expect((await appeler(chemin)).status).toBe(200);

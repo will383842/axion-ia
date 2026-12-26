@@ -31,9 +31,10 @@ async function saut(url: URL): Promise<URL | null> {
   for (const r of regles) {
     const params = r.correspond(url.pathname) as false | Record<string, string | string[]>;
     if (params === false) continue;
-    const cible = r.destination.replace(/:(\w+)[*+]?/g, (_t, n: string) =>
-      [params[n] ?? ""].flat().join("/"),
-    );
+    // Comme Next : un paramètre vide ne laisse pas de barre finale.
+    const cible = r.destination
+      .replace(/:(\w+)[*+]?/g, (_t, n: string) => [params[n] ?? ""].flat().join("/"))
+      .replace(/(?<=.)\/$/, "");
     const suivante = new URL(cible, url);
     if (!suivante.search) suivante.search = url.search;
     return suivante;
@@ -67,7 +68,6 @@ const EXEMPLES: readonly string[] = [
   "/pour/eti",
   "/audit/strategique-eti",
   "/presse/methode-axionia-quatre-etapes",
-  "/faq/eti-grands-comptes",
   "/observatoire-ia/participer",
   ...listerRedirectionsLegacy().map(([source]) => source),
 ];
@@ -80,18 +80,28 @@ describe("/fr/fr/x et /fr/x : même page finale", () => {
     expect(double.sauts).toBe(1);
   });
 
-  it("toutes les sources `/fr/…` de next.config, paramètres remplis", async () => {
+  it("toutes les sources `/fr/…` et `/:locale(fr|en)/…` de next.config", async () => {
     const sources = ((await nextConfig.redirects!()) as Regle[])
-      .filter((r) => !r.has && !r.missing && r.source.startsWith("/fr/"))
-      .map((r) => r.source.slice(3).replace(/:\w+[*+]?/g, "exemple"))
+      .filter((r) => !r.has && !r.missing)
+      .map((r) => r.source.replace(/^\/:locale\(fr\|en\)\//, "/fr/"))
+      .filter((s) => s.startsWith("/fr/"))
+      .map((s) => s.slice(3))
+      // Paramètres remplis, puis reste `:x*` laissé vide.
+      .flatMap((s) => [s, s.replace(/\/:\w+\*$/, "")])
+      .map((s) => s.replace(/:\w+[*+]?/g, "exemple"))
       .filter((s) => !s.includes("("));
     expect(sources.length).toBeGreaterThan(50);
+    expect(sources).toContain("/facebook");
     const ecarts: string[] = [];
-    for (const x of sources) {
-      const simple = await suivre(`/fr/${x.slice(1)}`);
+    for (const x of new Set(sources)) {
+      const simple = await suivre(`/fr${x}`);
       const double = await suivre(`/fr/fr${x}`);
       if (double.arrivee !== simple.arrivee || double.sauts > 1)
         ecarts.push(`${x} : ${simple.arrivee} / ${double.arrivee} (${double.sauts} sauts)`);
+      // Sortie du code testé, sans le remplacement recopié dans `saut()`.
+      const calculee = await saut(new URL(`/fr/fr${x}`, "https://axion-ia.com"));
+      if (calculee && calculee.pathname !== "/" && calculee.pathname.endsWith("/"))
+        ecarts.push(`${x} : barre finale dans ${calculee.pathname}`);
     }
     expect(ecarts).toEqual([]);
   });
