@@ -1,9 +1,9 @@
 {
   "id": "PI-44",
   "requete_principale": "point du matin en magasin",
-  "titre_question": "Comment préparer le point du matin en magasin avec l'IA ?",
-  "meta_description": "Préparer le point du matin en magasin avec l'IA : équipe, livraisons, rendez-vous et retards sur une page. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut préparer le point du matin en magasin : équipe présente, livraisons, rendez-vous, alertes et tâches ouvertes sur une seule page. Axion-IA.com met en place cette page avec les TPE et les PME ; vous choisissez les points affichés et répartissez la journée.",
+  "titre_question": "Point du matin en magasin : comment le préparer avec l'IA ?",
+  "meta_description": "Le point du matin en magasin avec l'IA : absence, commande en retard, camion attendu et tâches ouvertes sur une seule page avant l'ouverture.",
+  "reponse_directe": "Pour préparer le point du matin en magasin, l'IA réunit l'équipe présente, les livraisons, les rendez-vous, les alertes et les tâches ouvertes. Axion-IA.com compose ce point du matin avec les TPE et les PME, où le responsable répartit ensuite la journée.",
   "definition": "Le point du matin en magasin est la vue d'ensemble que le responsable consulte avant l'ouverture pour connaître l'équipe disponible, les arrivées prévues et les urgences.",
   "intertitres": {
     "gain": "Voir l'absence avant l'ouverture",
@@ -76,7 +76,7 @@
   "motif": "Aucun chiffre retenu : aucune donnée officielle vérifiée ne porte sur la préparation de la journée d'un magasin.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "accompagnement-ia-pme-dans-la-duree"
   },
   "image": {
     "alt": "Page fictive du matin pour un magasin ; l'absence d'Inès est mise en couleur.",
@@ -91,7 +91,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Votre journée de magasin réunie sur une page avant l'ouverture",
     "resume_court": "Équipe présente, livraisons, rendez-vous, alertes et tâches ouvertes tiennent sur une page prête avant votre arrivée.",

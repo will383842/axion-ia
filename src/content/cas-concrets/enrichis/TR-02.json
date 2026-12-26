@@ -1,9 +1,9 @@
 {
   "id": "TR-02",
   "requete_principale": "portail client pour factures",
-  "titre_question": "Portail client pour factures : que peut faire l'IA ?",
-  "meta_description": "Portail client pour factures avec l'IA : vos clients retrouvent devis, factures et commandes seuls. Exemple sur données fictives, conditions et limites.",
-  "reponse_directe": "Dans un portail client pour factures, l'IA peut classer chaque devis, facture ou suivi de commande dans le bon dossier et signaler les documents douteux. Axion-IA.com ouvre cet espace avec les TPE et les PME ; vous choisissez ce qui est publié.",
+  "titre_question": "L'IA peut-elle tenir un portail client pour factures ?",
+  "meta_description": "Portail client pour factures avec l'IA : devis à signer, suivi de commande visible et bon au nom ambigu retenu avant publication.",
+  "reponse_directe": "L'IA peut aider à tenir un portail client pour factures en classant chaque document chez son destinataire et en retenant ceux qui posent un doute. Une TPE ou une PME choisit ce qui est publié dans l'espace qu'ouvre Axion-IA.com avec elle.",
   "definition": "Un portail client pour factures est un espace en ligne protégé où chacun de vos clients retrouve, avec ses propres identifiants, les documents que vous avez choisi de lui montrer.",
   "intertitres": {
     "gain": "Moins de copies à renvoyer à la main",
@@ -78,7 +78,7 @@
   "motif": "Aucun chiffre public vérifié ne porte sur l'accès des clients à leurs documents en ligne.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "former-equipes-ia-ou-faire-automatiser"
   },
   "image": {
     "alt": "Trois documents fictifs : facture et devis en ligne, bon B-3 retenu et mis en couleur.",
@@ -92,7 +92,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Chaque client retrouve seul ses devis, factures et commandes",
     "resume_court": "Un espace protégé où chaque client retrouve ses devis, ses factures et le suivi de sa commande.",

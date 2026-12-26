@@ -1,9 +1,11 @@
 /**
  * Stockage des propositions de mise à jour d'articles (lot 22) — Redis, SANS migration, comme les
  * autres instantanés du pilotage. Un hash par semaine ISO : champ = slug, valeur = JSON de la
- * proposition. Expire après 35 jours. Une décision déjà prise n'est jamais écrasée.
+ * proposition. Gardé 19 semaines, le temps des pauses (`articlesEnPauseMaj`). Une décision déjà
+ * prise n'est jamais écrasée.
  * Aucun texte d'article, aucune requête de recherche : un slug, un motif fixe, des nombres.
  */
+import { JOURS_PAUSE_EXPIRATION, JOURS_PAUSE_REFUS } from "../actions/proposer";
 import { semaineIso } from "../donnees/agregats";
 import type {
   EtatProposition,
@@ -11,7 +13,12 @@ import type {
 } from "../adaptateur/axion-server-content-gen-quality-source-opportunites";
 
 export const PREFIXE_CLE_MAJ = "seo:maj-propositions:";
-const TTL_SECONDES = 35 * 24 * 3600;
+const MS_JOUR = 24 * 3600 * 1000;
+/** Semaines où une proposition reste à l'écran, à valider ; ensuite elle a expiré. */
+export const SEMAINES_A_L_ECRAN = 4;
+/** Un refus peut venir la 4e semaine, puis compte 90 jours : 28 + 90 = 118 jours, 17 semaines entamées. */
+const SEMAINES_GARDEES = 19;
+const TTL_SECONDES = SEMAINES_GARDEES * 7 * 24 * 3600;
 const SEMAINE_VALIDE = /^\d{4}-W\d{2}$/;
 
 export interface RedisMaj {
@@ -69,11 +76,14 @@ export async function decider(
   semaine: string,
   slug: string,
   etat: Exclude<EtatProposition, "a_valider">,
+  maintenant: Date = new Date(),
 ): Promise<IssueDecision> {
   const p = lire(await redis.hget(cle(semaine), slug));
   if (!p) return "introuvable";
   if (p.etat !== "a_valider") return "deja_traitee";
-  await redis.hset(cle(semaine), slug, JSON.stringify({ ...p, etat }));
+  // La date du refus ouvre la pause de 90 jours.
+  const date = etat === "rejetee" ? { decideeLe: maintenant.toISOString() } : {};
+  await redis.hset(cle(semaine), slug, JSON.stringify({ ...p, etat, ...date }));
   return "ok";
 }
 
@@ -88,12 +98,33 @@ export async function remettreAValider(
   await redis.hset(cle(semaine), slug, JSON.stringify({ ...p, etat: "a_valider" }));
 }
 
+const dernieresSemaines = (maintenant: Date, n: number) =>
+  Array.from({ length: n }, (_, i) =>
+    semaineIso(new Date(maintenant.getTime() - i * 7 * MS_JOUR).toISOString().slice(0, 10)),
+  );
+
 /** Les `n` dernières semaines ISO, la courante d'abord. */
-export function semainesRecentes(maintenant: Date, n: number): string[] {
-  const out: string[] = [];
-  for (let i = 0; i < n; i++) {
-    const jour = new Date(maintenant.getTime() - i * 7 * 24 * 3600 * 1000);
-    out.push(semaineIso(jour.toISOString().slice(0, 10)).cle);
+export const semainesRecentes = (maintenant: Date, n: number): string[] =>
+  dernieresSemaines(maintenant, n).map((s) => s.cle);
+
+/**
+ * Articles à ne pas proposer de nouveau : encore à valider, expirés (sortis de l'écran) depuis moins
+ * de 28 jours, ou refusés depuis moins de 90. Un refus sans date (d'avant cette règle) compte depuis
+ * le lundi de sa semaine.
+ */
+export async function articlesEnPauseMaj(redis: RedisMaj, maintenant: Date): Promise<Set<string>> {
+  const out = new Set<string>();
+  for (const s of dernieresSemaines(maintenant, SEMAINES_GARDEES)) {
+    const lundi = Date.parse(s.debut);
+    for (const p of await lireDeLaSemaine(redis, s.cle)) {
+      if (p.etat === "validee") continue;
+      const refus = Date.parse(p.decideeLe ?? "");
+      const fin =
+        p.etat === "rejetee"
+          ? (Number.isFinite(refus) ? refus : lundi) + JOURS_PAUSE_REFUS * MS_JOUR
+          : lundi + (SEMAINES_A_L_ECRAN * 7 + JOURS_PAUSE_EXPIRATION) * MS_JOUR;
+      if (maintenant.getTime() < fin) out.add(p.slug);
+    }
   }
   return out;
 }

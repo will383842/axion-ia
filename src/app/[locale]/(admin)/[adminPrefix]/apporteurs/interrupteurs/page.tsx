@@ -35,7 +35,7 @@ export default async function InterrupteursApporteursPage({
   params: Promise<{ adminPrefix: string }>;
 }) {
   const { adminPrefix } = await params;
-  const acces = await gardePage("consultation", `/fr/${adminPrefix}/login`);
+  const acces = await gardePage("apporteurs_consultation", `/fr/${adminPrefix}/login`);
   if (!acces.autorise) return <AccesRefuse motif={acces.motif} retourHref={`/fr/${adminPrefix}`} />;
   const peutPiloter = peutEngager(acces.role, "piloter_interrupteurs_apporteurs");
   const vue = await lireInterrupteursConsole();

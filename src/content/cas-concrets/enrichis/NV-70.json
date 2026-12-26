@@ -2,8 +2,8 @@
   "id": "NV-70",
   "requete_principale": "heures d'un matériel partagé",
   "titre_question": "Comment relever les heures d'un matériel partagé avec l'IA ?",
-  "meta_description": "Relever les heures d'un matériel partagé avec l'IA : compteur photographié, coût par engin, relevés à valider. Exemple sur données fictives.",
-  "reponse_directe": "L'IA peut relever les heures d'un matériel partagé à partir des photos du compteur, puis calculer le coût à l'heure de chaque engin. Axion-IA.com met en place ce suivi avec les coopératives et associations ; leur conseil fixe les tarifs et le trésorier valide chaque relevé.",
+  "meta_description": "Relever les heures d'un matériel partagé avec l'IA : compteur photographié au retour, heures par adhérent et coût comparé au tarif voté.",
+  "reponse_directe": "L'IA peut relever les heures d'un matériel partagé à partir des photos du compteur, puis calculer le coût à l'heure de chaque engin. Coopératives et associations agricoles installent le relevé par photo avec Axion-IA.com ; le trésorier valide chaque relevé avant son envoi.",
   "definition": "Les heures d'un matériel partagé sont l'écart entre le compteur au départ et au retour, rattaché à l'adhérent qui avait réservé l'engin.",
   "intertitres": {
     "gain": "Faire payer à chacun son usage",
@@ -75,7 +75,7 @@
   "motif": "Aucun chiffre public vérifié n'explique le relevé des heures d'un matériel partagé.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "entreprises-accompagnement-ia-tpe-pme-gestion"
   },
   "image": {
     "alt": "Relevé fictif d'un tracteur partagé ; les dix-huit heures de Lise sont mises en évidence.",
@@ -89,7 +89,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les heures réelles de chaque adhérent et le coût de chaque engin",
     "resume_court": "Réservation partagée, compteur photographié au retour et coût à l'heure de chaque engin commun, avec un relevé par adhérent.",

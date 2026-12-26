@@ -1,9 +1,9 @@
 {
   "id": "OC-33",
   "requete_principale": "changer le prix d'une affiche",
-  "titre_question": "Comment changer le prix d'une affiche avec l'IA ?",
-  "meta_description": "Comment changer le prix d'une affiche avec l'IA : modèles à vos couleurs, supports à relire, photo manquante signalée. Exemple fictif et limites.",
-  "reponse_directe": "L'IA peut vous aider à changer le prix d'une affiche en reprenant votre modèle à vos couleurs pour chaque support. Axion-IA.com met en place ces modèles avec les TPE et les PME ; vous relisez chaque visuel avant toute impression ou publication.",
+  "titre_question": "Peut-on changer le prix d'une affiche avec l'IA ?",
+  "meta_description": "Changer le prix d'une affiche avec l'IA : vitrine, écran et dépliant repris de vos modèles, avec la photo manquante signalée.",
+  "reponse_directe": "On peut changer le prix d'une affiche avec l'IA, qui reporte le nouveau montant et sa date dans vos modèles pour chaque support. Commerces, TPE et PME gardent leurs couleurs sur les modèles préparés par Axion-IA.com et relisent chaque visuel avant impression.",
   "definition": "Changer le prix d'une affiche consiste à produire une nouvelle version du visuel avec le bon montant, les mêmes couleurs et la même mise en page, sur chaque support concerné.",
   "intertitres": {
     "gain": "Un nouveau prix sans attendre la retouche",
@@ -74,7 +74,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "former-equipes-ia-ou-faire-automatiser"
   },
   "image": {
     "alt": "Vitrine, écran et publication fictifs en relecture ; le dépliant, sans photo, est mis en couleur.",
@@ -89,7 +89,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Vos affiches et publications préparées à partir de modèles à vos couleurs",
     "resume_court": "Des modèles reprennent vos couleurs : vous indiquez le texte, le prix et la photo, puis relisez chaque visuel.",

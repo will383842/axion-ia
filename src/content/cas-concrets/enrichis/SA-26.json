@@ -1,9 +1,9 @@
 {
   "id": "SA-26",
-  "requete_principale": "créneaux vides des médecins salariés",
-  "titre_question": "L'IA peut-elle repérer les créneaux vides des médecins salariés ?",
-  "meta_description": "Remplir les créneaux vides des médecins salariés avec l'IA : places libres, patients en attente, appels de l'accueil. Exemple sur données fictives.",
-  "reponse_directe": "L'IA peut repérer les créneaux vides des médecins salariés et proposer des patients qui attendent une date plus proche. Axion-IA.com met en place ce suivi avec les centres de santé ; l'accueil appelle les patients, et le responsable revoit les vacations avec les médecins.",
+  "requete_principale": "créneaux vides des médecins",
+  "titre_question": "Peut-on remplir les créneaux vides des médecins avec l'IA ?",
+  "meta_description": "Les créneaux vides des médecins salariés repérés avec l'IA : places libres et patients en attente. Exemple : cinq places un mardi après-midi.",
+  "reponse_directe": "Oui, on peut remplir les créneaux vides des médecins salariés avec l'IA, qui les repère et place en face les patients attendant une date plus proche. L'accueil appelle, le responsable revoit les vacations : Axion-IA.com organise ce circuit avec les centres de santé.",
   "definition": "Les créneaux vides des médecins salariés sont les heures de consultation prévues au planning pour lesquelles aucun patient n'a encore pris de rendez-vous.",
   "intertitres": {
     "gain": "Mettre les places libres face à l'attente",
@@ -74,7 +74,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "recruter-ou-se-faire-accompagner-ia-pme"
   },
   "image": {
     "alt": "Trois créneaux du tableau fictif et leur état ; celui de 15 h 30, à remplir, est en couleur.",
@@ -88,7 +88,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les places libres des médecins proposées aux patients en attente",
     "resume_court": "Les créneaux sans rendez-vous sont repérés, et l'accueil reçoit la liste des patients à appeler.",

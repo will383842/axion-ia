@@ -1,9 +1,9 @@
 {
   "id": "OC-34",
   "requete_principale": "vidéo sous-titrée d'un chantier",
-  "titre_question": "Comment monter la vidéo sous-titrée d'un chantier avec l'IA ?",
-  "meta_description": "Monter la vidéo sous-titrée d'un chantier avec l'IA : objets, gestes sans visage et résultat final, sans musique. Exemple fictif et limites.",
-  "reponse_directe": "L'IA peut monter la vidéo sous-titrée d'un chantier à partir de vos plans d'objets, de gestes sans visage et du résultat final. Axion-IA.com met en place ce montage, sans musique ; le dirigeant visionne lui-même chaque vidéo avant de la publier.",
+  "titre_question": "L'IA peut-elle monter la vidéo sous-titrée d'un chantier ?",
+  "meta_description": "La vidéo sous-titrée d'un chantier montée avec l'IA : quatre plans au téléphone, aucun visage, aucune musique, puis votre visionnage.",
+  "reponse_directe": "L'IA peut monter la vidéo sous-titrée d'un chantier à partir de vos plans d'objets, de gestes sans visage et du résultat final. Pour les artisans et les PME du bâtiment, Axion-IA.com prépare ce montage sans musique, visionné avant toute publication.",
   "definition": "Une vidéo sous-titrée d'un chantier est un court montage des étapes et du résultat, avec des phrases écrites à l'écran qui se comprennent sans le son.",
   "intertitres": {
     "gain": "Faire voir le travail sans grand tournage",
@@ -75,7 +75,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "former-equipes-ia-ou-faire-automatiser"
   },
   "image": {
     "alt": "Quatre plans fictifs montés ; le dernier, la terrasse finie, est mis en couleur.",
@@ -90,7 +90,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Quelques plans au téléphone deviennent une courte vidéo sous-titrée",
     "resume_court": "Des plans d'objets, de gestes sans visage et du résultat deviennent une courte vidéo sous-titrée, visionnée avant publication.",

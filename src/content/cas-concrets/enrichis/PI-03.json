@@ -1,9 +1,9 @@
 {
   "id": "PI-03",
-  "requete_principale": "commande saisie une seule fois",
-  "titre_question": "L'IA peut-elle reprendre une commande saisie une seule fois ?",
-  "meta_description": "Une commande saisie une seule fois avec l'IA : suivi, livraison, stock et facture préparés ensemble. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut reprendre une commande saisie une seule fois pour préparer le suivi, le planning, le stock et la facture dans vos outils. Axion-IA.com met en place ces liaisons avec les TPE et les PME ; la personne qui saisit relit avant le report.",
+  "requete_principale": "saisir une commande",
+  "titre_question": "Peut-on saisir une commande une seule fois avec l'IA ?",
+  "meta_description": "Saisir une commande une seule fois avec l'IA : suivi, livraison, stock et facture remplis après relecture d'un récapitulatif. Démonstration fictive.",
+  "reponse_directe": "Oui, il suffit de saisir une commande une seule fois : l'IA la reporte dans le suivi, le planning, le stock et la facture de vos outils. Les TPE et les PME peuvent confier ces liaisons à Axion-IA.com ; la personne qui saisit relit avant le report.",
   "definition": "Une commande saisie une seule fois est notée à un seul endroit, puis reprise dans les autres outils de l'entreprise, sans que personne la recopie à la main.",
   "intertitres": {
     "gain": "Recopier moins entre la commande et la facture",
@@ -71,11 +71,20 @@
       "reponse": "La même commande saisie deux fois peut être repérée quand le client, les articles et la date demandée se ressemblent. La seconde est alors signalée au lieu d'être reportée. Vous décidez s'il s'agit d'une répétition ou d'un vrai réassort, puis vous annulez ou confirmez."
     }
   ],
-  "chiffre_public": null,
-  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "chiffre_public": {
+    "phrase": "Selon le Baromètre France Num 2026, seules 23 TPE et PME sur 100 ont une solution de gestion des commandes clients ou des expéditions.",
+    "valeur": "23%",
+    "periode": "2026",
+    "source": "France Num (DGE)",
+    "titre": "Baromètre France Num — Résultats de l'enquête 2026",
+    "url": "https://www.francenum.gouv.fr/files/2026-09/Barom%C3%A8tre%20France%20Num%202026%20-%20Rapport%20final.pdf",
+    "publie_le": "2026-10-02",
+    "consulte_le": "2026-12-26",
+    "extrait": "Solution de gestion de commandes clients et/ou des expéditions 15% 18% 30% 37% 42% 45% 23%"
+  },
   "liens": {
     "situation": null,
-    "article": null
+    "article": "accompagnement-ia-pme-dans-la-duree"
   },
   "image": {
     "alt": "Récapitulatif fictif d'une commande à reporter dans quatre outils ; la ligne de facture est mise en couleur.",
@@ -90,7 +99,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Une commande notée une fois, reprise dans vos outils",
     "resume_court": "La commande saisie prépare les lignes du suivi, du planning, du stock et de la facture, à relire avant report.",

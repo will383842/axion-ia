@@ -1,9 +1,9 @@
 {
   "id": "AO-16",
-  "requete_principale": "contrat client depuis une fiche",
-  "titre_question": "Comment faire un contrat client depuis une fiche avec l'IA ?",
-  "meta_description": "Préparer un contrat client depuis une fiche avec l'IA : nom, adresse, mission, prix et date remplis. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut préparer un contrat client depuis une fiche en remplissant les seuls champs prévus du modèle fourni par votre entreprise. Axion-IA.com met en place ce remplissage avec les TPE et les PME ; vous relisez chaque contrat, puis vous l'envoyez.",
+  "requete_principale": "contrat client",
+  "titre_question": "Peut-on préparer un contrat client avec l'IA ?",
+  "meta_description": "Préparer un contrat client depuis une fiche avec l'IA : les cinq champs viennent du même endroit, et l'adresse d'un ancien dossier est remplacée.",
+  "reponse_directe": "Oui, l'IA peut préparer un contrat client depuis une fiche : elle reprend le nom, l'adresse, la mission, le prix et la date de début dans votre modèle. Une TPE ou une PME garde son texte : Axion-IA.com relie seulement les champs prévus à la fiche.",
   "definition": "Préparer un contrat client depuis une fiche consiste à reporter le nom, l'adresse, la mission, le prix et la date de début dans le modèle de l'entreprise.",
   "intertitres": {
     "gain": "Une seule fiche pour remplir les champs",
@@ -74,7 +74,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "former-equipes-ia-ou-faire-automatiser"
   },
   "image": {
     "alt": "Trois des cinq champs fictifs du contrat ; l'adresse corrigée est mise en couleur.",
@@ -88,7 +88,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Vos contrats clients remplis depuis une fiche unique",
     "resume_court": "Nom, adresse, mission, prix et date de début reportés dans votre modèle, puis relus avant envoi.",

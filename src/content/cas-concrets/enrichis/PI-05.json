@@ -2,8 +2,8 @@
   "id": "PI-05",
   "requete_principale": "retrouver un devis signé",
   "titre_question": "Comment retrouver un devis signé avec l'IA ?",
-  "meta_description": "Retrouver un devis signé avec l'IA : recherche par client, date ou sujet et versions distinguées. Exemple sur données fictives, conditions et limites.",
-  "reponse_directe": "L'IA peut vous aider à retrouver un devis signé en cherchant par client, date ou sujet dans un classement commun. Axion-IA.com met en place cette recherche avec les TPE et les PME ; vous vérifiez la pièce trouvée avant de l'envoyer.",
+  "meta_description": "Retrouver un devis signé avec l'IA : recherche par client, date ou sujet, version signée en tête et pièces réservées masquées à l'accueil.",
+  "reponse_directe": "L'IA peut vous aider à retrouver un devis signé en cherchant par client, date ou sujet dans un classement commun. Dans une TPE ou une PME, cette recherche installée par Axion-IA.com distingue les versions, et vous vérifiez la pièce avant envoi.",
   "definition": "Retrouver un devis signé consiste à sortir, parmi les versions enregistrées pour un client, celle qui porte sa signature, avec la date et le montant.",
   "intertitres": {
     "gain": "Répondre pendant que le client attend",
@@ -76,7 +76,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "former-equipes-ia-ou-faire-automatiser"
   },
   "image": {
     "alt": "Trois pièces fictives d'une cliente ; le devis signé, en version 2, est mis en couleur.",
@@ -90,7 +90,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Le bon document retrouvé pendant l'appel du client",
     "resume_court": "Un classement commun et une recherche par client, date ou sujet, avec des accès réglés pour chaque personne.",

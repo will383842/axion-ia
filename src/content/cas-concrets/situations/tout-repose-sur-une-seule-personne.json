@@ -5,7 +5,7 @@
   "meta_description": "Dépendance à un salarié clé : listez ce qu'une seule personne sait faire, mettez-le par écrit et organisez le relais avant une absence ou un départ.",
   "reponse_directe": "Face à une dépendance à un salarié clé, listez d'abord ce que cette personne est seule à savoir faire, puis mettez par écrit les tâches les plus fréquentes et désignez un remplaçant pour chacune. Axion-IA.com aide les TPE et les PME à organiser cette transmission avec l'IA.",
   "definition": "Une dépendance à un salarié clé est une situation où une tâche utile à l'entreprise s'arrête ou ralentit fortement dès que cette personne est absente.",
-  "intro": "Tout va bien tant que cette personne est là. Elle connaît les clients, retrouve les dossiers, répare la machine et sait pourquoi tel fournisseur livre le mardi. Puis elle prend des congés, et les questions s'empilent.\n\nLe risque porte aussi sur vous, si vous êtes la seule mémoire de la maison. \n\nLa réponse consiste à sortir peu à peu ce savoir des têtes, en commençant par ce qui sert le plus souvent, avec la personne concernée à vos côtés.",
+  "intro": "Tout va bien tant que cette personne est là. Elle connaît les clients, retrouve les dossiers, répare la machine et sait pourquoi tel fournisseur livre le mardi. Puis elle prend des congés, et les questions s'empilent.\n\nLe risque porte aussi sur vous, si vous êtes la seule mémoire de la maison.\n\nLa réponse consiste à sortir peu à peu ce savoir des têtes, en commençant par ce qui sert le plus souvent, avec la personne concernée à vos côtés.",
   "signaux": [
     "Vous appelez la même personne pendant ses congés pour débloquer un devis ou une commande.",
     "Vous repoussez une réponse au client parce que « seul Marc saura » retrouver l'historique.",
@@ -15,7 +15,7 @@
   ],
   "parties": [
     {
-      "intertitre": "Sortir le savoir-faire des têtes",
+      "intertitre": "Comment sortir le savoir-faire des têtes ?",
       "texte": "Demandez à la personne de raconter les gestes qu'elle fait sans y penser : les exceptions, les pièges, les habitudes de chaque client. Un entretien court chaque semaine suffit pour commencer.\n\nPrésentez la démarche comme une reconnaissance de son métier. Elle doit relire ce qui est écrit, sinon le texte reste théorique.\n\nCommencez par les situations vécues : la dernière panne, la dernière commande urgente, le dernier client mécontent. Elles font revenir des détails qu'une question générale ne fait jamais sortir.",
       "cas": [
         {
@@ -32,6 +32,11 @@
           "id": "AO-38",
           "slug": "livret-accueil-qui-repond-aux-questions",
           "phrase": "Le nouveau pose ses questions courantes à un livret tenu à jour et à un assistant, sans interrompre chaque fois les mêmes collègues."
+        },
+        {
+          "id": "OC-11",
+          "slug": "procedures-ecrites-depuis-le-geste-metier",
+          "phrase": "La personne expérimentée dicte sa procédure d'atelier, vous obtenez des étapes numérotées et les points à préciser, puis le responsable valide la sécurité."
         }
       ]
     },
@@ -58,6 +63,11 @@
           "id": "JC-18",
           "slug": "questions-de-contrat-des-equipes-traitees",
           "phrase": "Vos équipes retrouvent les réponses de contrat déjà validées par votre avocat ou juriste ; toute question nouvelle leur est transmise."
+        },
+        {
+          "id": "OR-23",
+          "slug": "actes-communaux-solides-transmis-et-archives",
+          "phrase": "Le secrétariat d'une petite commune retrouve un acte par numéro, date, sujet ou lieu, et voit les étapes qui restent à cocher."
         }
       ]
     },
@@ -69,6 +79,11 @@
           "id": "OC-46",
           "slug": "une-seule-adresse-pour-les-demandes",
           "phrase": "Chaque demande interne arrive au bon responsable par une adresse unique et reste suivie jusqu'à sa solution, sans être perdue en route."
+        },
+        {
+          "id": "OC-41",
+          "slug": "passation-preparee-avant-une-absence",
+          "phrase": "Avant ses congés, la personne relit un dossier réunissant affaires ouvertes, engagements, contacts et prochaines étapes, pour que ses collègues prennent la suite."
         }
       ]
     },
@@ -85,6 +100,21 @@
           "id": "IS-08",
           "slug": "depart-salarie-acces-fermes-clients-transmis",
           "phrase": "Vous cochez chaque accès à fermer, chaque service à arrêter et chaque client à confier, puis décidez du sort des fichiers."
+        },
+        {
+          "id": "MV-23",
+          "slug": "transmission-familiale-clients-et-commandes-gardes",
+          "phrase": "En menuiserie familiale, le repreneur et le dirigeant partagent un calendrier des rendez-vous, des documents et des présentations aux clients réguliers."
+        },
+        {
+          "id": "MV-25",
+          "slug": "passation-de-president-financeurs-et-adherents-gardes",
+          "phrase": "Pour changer de présidence, le bureau de l'association dispose d'une liste unique des contacts, dossiers en cours, dates et responsables."
+        },
+        {
+          "id": "PI-04",
+          "slug": "passation-preparee-avant-chaque-depart",
+          "phrase": "Le salarié sur le départ relit la liste mise au net de ses dossiers clients, et le dirigeant désigne ensuite les remplaçants."
         }
       ]
     }
@@ -124,7 +154,7 @@
     },
     {
       "question": "Et si la personne indispensable, c'est le dirigeant lui-même ?",
-      "reponse": "Le dirigeant indispensable commence par noter, pendant une semaine, chaque question qu'on vient lui poser. Cette liste montre ce qui peut être écrit ou délégué. Traitez d'abord les demandes les plus fréquentes et nommez une personne pour chacune. Gardez pour vous les décisions qui engagent vraiment l'entreprise."
+      "reponse": "Si la personne indispensable, c'est vous, le sujet demande sa propre méthode. Commencez par noter pendant une semaine chaque question qu'on vient vous poser. La suite est détaillée dans notre page « Dirigeant débordé : que faire quand tout passe par vous ? », avec ses étapes et ses exemples."
     },
     {
       "question": "Combien de temps consacrer à la transmission du savoir d'un salarié clé ?",
@@ -135,12 +165,12 @@
       "reponse": "Une fiche est utilisable quand un collègue qui ne connaît pas la tâche la réussit en la suivant. Faites ce test en présence de la personne qui sait, sans qu'elle intervienne tout de suite. Chaque hésitation montre une étape manquante. Ajoutez-la, datez la fiche et désignez qui la tient à jour."
     },
     {
-      "question": "Faut-il acheter un logiciel pour partager le savoir de l'entreprise ?",
-      "reponse": "Un logiciel n'est pas la première chose à acheter pour partager le savoir de l'entreprise. Un dossier commun bien rangé et quelques fiches claires permettent déjà de tester la méthode. Si les documents deviennent nombreux et les recherches pénibles, étudiez alors une recherche avec les sources, en choisissant qui voit quoi."
+      "question": "Où ranger le savoir de l'entreprise pour le partager ?",
+      "reponse": "Pour partager le savoir de l'entreprise, un dossier commun bien rangé et quelques fiches claires permettent déjà de tester la méthode. Si les documents deviennent nombreux et les recherches pénibles, étudiez alors une recherche avec les sources, en choisissant qui voit quoi."
     }
   ],
   "image": {
-    "alt": "Tableau fictif de trois tâches connues d'une seule personne ; les devis, à faire vingt fois par mois, passent en premier.",
+    "alt": "Extrait d'un tableau fictif : trois tâches connues d'une seule personne ; les devis, à faire vingt fois par mois, passent en premier.",
     "legende": "Exemple type : écrire d'abord la tâche fréquente qu'une seule personne sait faire.",
     "lignes": [
       ["Devis", "20 par mois"],

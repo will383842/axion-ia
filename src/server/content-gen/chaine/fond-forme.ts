@@ -42,6 +42,7 @@
  * part-recopiee          : FOND  (d) actualité qui recopie sa source
  * ancien-slogan          : FOND  (b) ancien slogan de marque retiré, repris dans un contenu neuf
  * html_coupe             : FOND  (a) section coupée net : son contenu a disparu, ou balise restée ouverte
+ * affirmation_a_nuancer  : FORME phrase sans chiffre, loi, nom, prix ni promesse, jugée « à nuancer »
  * lien_non_testable      : FORME site vivant qui refuse les robots, page lue à la collecte : à ouvrir à la main
  * phrase_retiree         : FORME avis de la réparation mécanique, à lire par la personne qui relit
  * Le reste des codes (refus C4, barrières, SEO, titres) : voir CODES_FOND et CODES_FORME ci-dessous.
@@ -145,6 +146,8 @@ export const CODES_FORME: ReadonlySet<string> = new Set([
   "phrase_retiree",
   // Avis du vérificateur : lien d'une source du dossier qui refuse les robots.
   "lien_non_testable",
+  // Avis du vérificateur : phrase anodine « à nuancer » (roles/nuance-sans-risque.ts).
+  "affirmation_a_nuancer",
   "longueur_hors_fourchette",
   "h2",
   "h2_trop_peu",

@@ -268,10 +268,12 @@ export async function refuserProposition(
   tx: Pick<TxApplication, "seoModification">,
   modificationId: string,
   decidePar: string,
+  maintenant: Date = new Date(),
 ): Promise<{ readonly ok: boolean }> {
   const r = await tx.seoModification.updateMany({
     where: { id: modificationId, etat: "proposee" },
-    data: { etat: "refusee", decidePar },
+    // La date du refus ouvre la pause de 90 jours (`articlesEnPause`).
+    data: { etat: "refusee", decidePar, annuleeLe: maintenant },
   });
   return { ok: r.count === 1 };
 }

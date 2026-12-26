@@ -1,9 +1,9 @@
 {
   "id": "AA-34",
   "requete_principale": "écart entre caisse et banque",
-  "titre_question": "Comment expliquer un écart entre caisse et banque avec l'IA ?",
-  "meta_description": "Expliquer un écart entre caisse et banque avec l'IA : cartes, site, livraison et titres-restaurant. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut aider à expliquer un écart entre caisse et banque en rapprochant les ventes de chaque canal des versements, frais et remboursements connus. Axion-IA.com met en place ce rapprochement avec les TPE et les PME ; vous examinez les sommes inexpliquées.",
+  "titre_question": "L'IA peut-elle expliquer un écart entre caisse et banque ?",
+  "meta_description": "Écart entre caisse et banque : avec l'IA, cartes, site, livraison et titres-restaurant rapprochés. Exemple fictif : 20 € restent sans explication.",
+  "reponse_directe": "Oui, l'IA peut expliquer un écart entre caisse et banque en séparant les frais, les remboursements et les versements attendus, puis elle isole le reste. Les sommes inexpliquées sont examinées par vous, à partir du rapprochement qu'Axion-IA.com construit avec les TPE et PME.",
   "definition": "Un écart entre caisse et banque est la différence entre les ventes enregistrées par le commerce et les sommes arrivées sur son compte pour ces mêmes ventes.",
   "intertitres": {
     "gain": "Savoir où est passée la différence",
@@ -75,7 +75,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "risques-automatiser-ia-petite-entreprise"
   },
   "image": {
     "alt": "Rapprochement fictif sur quatre canaux de vente ; les 20 € de la livraison sont mis en couleur.",
@@ -90,7 +90,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Vos ventes en boutique et en ligne rapprochées de la banque",
     "resume_court": "Ventes de la caisse, du site et des plateformes comparées aux versements, avec les frais visibles et les sommes à vérifier.",

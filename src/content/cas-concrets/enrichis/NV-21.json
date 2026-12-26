@@ -2,8 +2,8 @@
   "id": "NV-21",
   "requete_principale": "quand un concurrent s'installe",
   "titre_question": "Que peut faire l'IA quand un concurrent s'installe ?",
-  "meta_description": "Garder ses clients quand un concurrent s'installe, avec l'IA : ventes avant et après, rayons touchés, comptes à appeler. Exemple fictif.",
-  "reponse_directe": "Pour garder ses clients quand un concurrent s'installe, l'IA peut comparer vos ventes avant et après son ouverture, par rayon et par compte. Axion-IA.com met en place cette lecture avec les PME ; vous choisissez les prix à revoir et les clients à appeler.",
+  "meta_description": "Que faire quand un concurrent s'installe ? L'IA compare les ventes avant et après, repère les rayons en recul et les comptes à appeler.",
+  "reponse_directe": "Quand un concurrent s'installe, l'IA peut faire la comparaison de vos ventes avant et après son ouverture, par rayon et par compte. Les PME du commerce lisent leurs écarts de ventes avec Axion-IA.com, puis choisissent les prix à revoir et les clients à appeler.",
   "definition": "Garder ses clients quand un concurrent s'installe consiste à mesurer quels rayons et quels comptes reculent depuis son ouverture, puis à répondre par le prix ou le service.",
   "intertitres": {
     "gain": "Cibler la riposte au bon endroit",
@@ -75,7 +75,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "risques-automatiser-ia-petite-entreprise"
   },
   "image": {
     "alt": "Trois comptes fictifs avec leurs rayons ; la visserie du compte Bodin est mise en couleur.",
@@ -89,7 +89,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Vos ventes comparées avant et après l'arrivée d'une enseigne",
     "resume_court": "Voyez quels comptes achètent moins depuis l'arrivée d'une enseigne, et sur quels rayons, avant de choisir les prix et les services à défendre.",

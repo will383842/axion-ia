@@ -1,9 +1,9 @@
 {
   "id": "AO-13",
   "requete_principale": "rentabilité des appels d'offres",
-  "titre_question": "Comment suivre la rentabilité des appels d'offres avec l'IA ?",
-  "meta_description": "Suivre la rentabilité des appels d'offres avec l'IA : temps passé, résultat et marge de chaque réponse. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut aider à suivre la rentabilité des appels d'offres en réunissant, réponse par réponse, les heures passées, le résultat et la marge connue. Axion-IA.com met en place ce tableau avec les TPE et les PME ; la direction le lit et choisit les priorités.",
+  "titre_question": "Rentabilité des appels d'offres : que peut mesurer l'IA ?",
+  "meta_description": "La rentabilité des appels d'offres suivie avec l'IA : heures passées, issue et marge de chaque réponse, comparées entre public et privé.",
+  "reponse_directe": "Pour suivre la rentabilité des appels d'offres, l'IA peut réunir pour chaque réponse envoyée les heures passées, le résultat et la marge connue de l'affaire. Le tableau d'Axion-IA.com se construit avec les TPE et les PME qui répondent aux marchés.",
   "definition": "La rentabilité des appels d'offres rapproche ce que coûtent les réponses, surtout en heures de préparation, de ce que rapportent les marchés obtenus.",
   "intertitres": {
     "gain": "Voir où part l'effort de réponse",
@@ -76,7 +76,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "entreprises-accompagnement-ia-tpe-pme-gestion"
   },
   "image": {
     "alt": "Bilan fictif de quatre réponses à des marchés ; la ligne perdue du collège est mise en couleur.",
@@ -91,7 +91,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Le coût et l'issue de chaque réponse à un marché",
     "resume_court": "Temps passé, résultat et marge connue de chaque réponse sont réunis dans un seul tableau, lu chaque mois par la direction.",

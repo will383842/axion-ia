@@ -2,8 +2,8 @@
   "id": "ME-07",
   "requete_principale": "dicter un devis sur place",
   "titre_question": "Peut-on dicter un devis sur place avec l'IA ?",
-  "meta_description": "Dicter un devis sur place avec l'IA : vos phrases deviennent des lignes chiffrées à vos tarifs, à relire. Exemple sur données fictives.",
-  "reponse_directe": "Oui, vous pouvez dicter un devis sur place : l'IA en fait un brouillon ligne par ligne, avec vos tarifs, et signale les prix manquants. Axion-IA.com met en place cette méthode avec les artisans et les petites entreprises ; vous relisez tout avant l'envoi.",
+  "meta_description": "Dicter un devis sur place avec l'IA : tuiles, gouttière et échafaudage chiffrés à vos tarifs, souche de cheminée laissée à confirmer.",
+  "reponse_directe": "Oui, vous pouvez dicter un devis sur place : l'IA en fait un brouillon ligne par ligne, avec vos tarifs, et signale les prix manquants. Artisans et petites entreprises règlent la dictée avec Axion-IA.com, puis relisent chaque montant avant de l'envoyer.",
   "definition": "Dicter un devis sur place consiste à décrire à voix haute, pendant la visite chez le client, les travaux et les quantités qui serviront à préparer ce devis.",
   "intertitres": {
     "gain": "Un brouillon prêt à relire après la visite",
@@ -63,7 +63,7 @@
     },
     {
       "question": "Que faire si les travaux demandent réflexion avant de chiffrer ?",
-      "reponse": "Gardez le devis en brouillon le temps d'étudier le point délicat, avec la ligne marquée à confirmer. Vos constats restent notés tels que vous les avez dictés pendant la visite. Vous pouvez aussi prévenir le client de la date à laquelle vous pensez lui envoyer le document complet."
+      "reponse": "Quand les travaux demandent réflexion, le devis reste en brouillon le temps d'étudier le point délicat, avec la ligne marquée à confirmer. Vos constats restent notés tels que vous les avez dictés pendant la visite. Vous pouvez aussi prévenir le client de la date à laquelle vous pensez lui envoyer le document complet."
     },
     {
       "question": "Que se passe-t-il si j'oublie un ouvrage en dictant ?",
@@ -81,7 +81,7 @@
   "chiffre_public": null,
   "liens": {
     "situation": null,
-    "article": null
+    "article": "former-equipes-ia-ou-faire-automatiser"
   },
   "image": {
     "alt": "Devis fictif de quatre lignes de toiture ; la cheminée porte la mention prix à confirmer.",
@@ -96,7 +96,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "ce_que_ca_change": "Vous relisez un brouillon au lieu de tout rédiger le dimanche soir. Préparé tant que la visite est fraîche, le devis peut partir plus tôt.",
     "situation_depart": "Vous visitez un toit le matin, promettez un devis pour la fin de semaine, puis le rédigez le dimanche soir. Entre-temps, vos souvenirs sont moins précis et le client a pu demander un autre avis.",

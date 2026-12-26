@@ -1,9 +1,9 @@
 {
   "id": "IS-02",
   "requete_principale": "fiche de panne informatique",
-  "titre_question": "Comment rédiger une fiche de panne informatique avec l'IA ?",
-  "meta_description": "Rédiger une fiche de panne informatique avec l'IA : qui appeler, quoi dire aux clients, comment travailler. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut aider à rédiger une fiche de panne informatique : qui appeler, dans quel ordre, quoi dire aux clients et comment travailler sans ordinateur. Axion-IA.com la prépare avec les TPE et les PME ; la direction la valide et désigne les personnes.",
+  "titre_question": "Fiche de panne informatique : comment la faire avec l'IA ?",
+  "meta_description": "Rédiger une fiche de panne informatique avec l'IA : quatre gestes, un nom chacun, tout sur papier, à commencer par le numéro du dépanneur.",
+  "reponse_directe": "Pour faire une fiche de panne informatique, l'IA vous aide à écrire qui appeler, quoi dire aux clients et comment travailler sans ordinateur. La rédaction se fait entre Axion-IA.com et la TPE ou la PME, dont la direction valide la version.",
   "definition": "Une fiche de panne informatique est une page papier qui indique qui agit, qui appeler et comment continuer à travailler quand la messagerie ou les fichiers ne répondent plus.",
   "intertitres": {
     "gain": "Faire partir le travail malgré la panne",
@@ -84,7 +84,7 @@
   },
   "liens": {
     "situation": null,
-    "article": null
+    "article": "former-equipes-ia-ou-faire-automatiser"
   },
   "image": {
     "alt": "Fiche de panne fictive en quatre gestes ; la remise de la tournée imprimée est mise en couleur.",
@@ -99,7 +99,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Une page pour continuer à travailler quand tout s'arrête",
     "resume_court": "Une page dit qui appeler, quoi dire aux clients et comment travailler quand la messagerie et les fichiers sont à l'arrêt.",

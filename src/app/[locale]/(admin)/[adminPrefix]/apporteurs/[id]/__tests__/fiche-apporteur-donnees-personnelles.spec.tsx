@@ -1,6 +1,6 @@
 /**
  * La fiche d'un apporteur porte e-mail, téléphone, adresse, IBAN et pièces d'identité.
- * Un compte `reader` (consultation) n'en lit rien ; un administrateur voit tout.
+ * Un compte `reader` est refusé ; un administrateur voit tout.
  * Les pièces purgées n'ont ni lien ni bouton « Ouvrir ».
  *
  * VRAIE page, VRAIE `gardePage`, session et lecture doublées.
@@ -237,15 +237,11 @@ describe("fiche apporteur : données personnelles selon le rôle", () => {
     expect(html).toContain("10 décembre 2026");
   });
 
-  it("un compte lecteur ne voit pas le bloc « Changements d'adresse »", async () => {
-    const html = await rendre("reader");
-    expect(html).not.toContain("Changements d&#x27;adresse");
-    expect(html).not.toContain("c***@exemple.test");
-  });
-
-  it("un compte lecteur ne voit ni e-mail, ni téléphone, ni adresse, ni IBAN, ni pièces, ni contrat", async () => {
+  it("un compte lecteur est refusé : ni nom, ni coordonnées, ni pièces, ni e-mails", async () => {
     const html = await rendre("reader");
     for (const interdit of [
+      "Camille",
+      "Durand",
       "camille.durand@exemple.test",
       "0611223344",
       "12 rue des Lilas",
@@ -254,10 +250,13 @@ describe("fiche apporteur : données personnelles selon le rôle", () => {
       "rib.pdf",
       "/pieces/",
       "/contrat?",
+      "Changements d&#x27;adresse",
+      "c***@exemple.test",
+      "Historique des e-mails",
+      "Votre espace apporteur",
     ])
       expect(html).not.toContain(interdit);
-    expect(html).toContain("Réservé aux rôles autorisés");
-    expect(html).toContain("Camille Durand");
+    expect(html).toContain("n&#x27;est pas ouverte à votre rôle");
   });
 
   it("une pièce purgée affiche « Fichier effacé après vérification », sans lien ni bouton Ouvrir", async () => {
@@ -278,11 +277,5 @@ describe("fiche apporteur : données personnelles selon le rôle", () => {
     expect(html).toContain("/fr/console/emails-envoyes/eeeeeeee-1111-4222-8333-444455556666");
     expect(html).toContain("Date d&#x27;entrée");
     expect(html).toContain("/fr/console/contacts/messages/99999999-1111-4222-8333-444455556666");
-  });
-
-  it("un compte lecteur ne voit pas l'historique des e-mails", async () => {
-    const html = await rendre("reader");
-    expect(html).not.toContain("Historique des e-mails");
-    expect(html).not.toContain("Votre espace apporteur");
   });
 });

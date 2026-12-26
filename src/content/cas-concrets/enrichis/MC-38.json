@@ -1,9 +1,9 @@
 {
   "id": "MC-38",
   "requete_principale": "achats d'un buffet",
-  "titre_question": "Comment calculer les achats d'un buffet traiteur avec l'IA ?",
-  "meta_description": "Calculer les achats d'un buffet traiteur avec l'IA : quantités par personne, réserve déduite et prix hors taxes. Exemple fictif et limites.",
-  "reponse_directe": "L'IA peut calculer les achats d'un buffet à partir du nombre d'invités, de vos recettes, de votre réserve et de vos prix. Axion-IA.com met en place ce calcul avec les TPE et les PME ; vous vérifiez les quantités avant toute commande.",
+  "titre_question": "Comment calculer les achats d'un buffet avec l'IA ?",
+  "meta_description": "Les achats d'un buffet traiteur calculés avec l'IA : quantités par personne, réserve déduite, prix hors taxes. Exemple : un buffet de 40 invités.",
+  "reponse_directe": "L'IA peut calculer les achats d'un buffet à partir du nombre d'invités, de vos recettes, de la réserve disponible et de vos prix. Le traiteur vérifie les quantités avant toute commande, avec un calcul qu'Axion-IA.com met en place pour les TPE et les PME.",
   "definition": "Les achats d'un buffet sont les produits à commander pour une réception, calculés d'après le nombre d'invités, les quantités par personne et ce qui reste en réserve.",
   "intertitres": {
     "gain": "Commander d'après les invités annoncés",
@@ -74,7 +74,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "entreprises-accompagnement-ia-tpe-pme-gestion"
   },
   "image": {
     "alt": "Achats fictifs d'un buffet : 120 fonds de quiche, 4 kg de tomates et 60 fonds de tartelette, en couleur.",
@@ -88,7 +88,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les achats d'un buffet calculés d'après les invités",
     "resume_court": "Vos recettes, le nombre d'invités et la réserve servent à préparer une liste d'achats chiffrée, à vérifier avant commande.",

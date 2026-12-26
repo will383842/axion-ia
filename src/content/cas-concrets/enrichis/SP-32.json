@@ -1,9 +1,9 @@
 {
   "id": "SP-32",
   "requete_principale": "confirmer les transferts en agence",
-  "titre_question": "Comment confirmer les transferts en agence de voyages avec l'IA ?",
-  "meta_description": "Confirmer les transferts en agence de voyages avec l'IA : réponses attendues, soldes et carnets par dossier. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut aider à confirmer les transferts en agence de voyages : elle repère les réponses manquantes et prépare les relances. Axion-IA.com met en place ce suivi avec les TPE et les PME ; vous relisez chaque message avant de l'envoyer vous-même.",
+  "titre_question": "Que fait l'IA pour confirmer les transferts en agence ?",
+  "meta_description": "L'IA aide à confirmer les transferts en agence de voyages : réponses attendues, soldes et carnets par dossier, classés selon la date de départ.",
+  "reponse_directe": "Pour confirmer les transferts en agence de voyages, l'IA fait le point des réponses manquantes par dossier et prépare les relances. Vous relisez et envoyez chaque message ; Axion-IA.com relie ces échéances pour les agences, qu'elles soient des TPE ou des PME.",
   "definition": "Confirmer les transferts en agence, c'est recevoir du transporteur, avant le départ, un message indiquant qu'un chauffeur attendra les voyageurs au lieu et à l'heure prévus.",
   "intertitres": {
     "gain": "Savoir quel chauffeur manque avant le départ",
@@ -74,7 +74,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "agence-ia-consultant-ou-cabinet-pme"
   },
   "image": {
     "alt": "Trois lignes du tableau fictif de voyages ; Martin, sans réponse, est mis en couleur.",
@@ -88,7 +88,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Chaque dossier de voyage suivi jusqu'au départ",
     "resume_court": "Prestataires, dates, paiements et documents sont réunis par dossier, et les départs les plus proches apparaissent en tête.",

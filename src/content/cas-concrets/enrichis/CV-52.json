@@ -1,9 +1,9 @@
 {
   "id": "CV-52",
   "requete_principale": "tournée de visites du commercial",
-  "titre_question": "Comment organiser la tournée de visites du commercial avec l'IA ?",
-  "meta_description": "Préparer la tournée de visites du commercial avec l'IA : rendez-vous fixes, clients à revoir et fiches. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut préparer la tournée de visites du commercial la veille : rendez-vous fixes, clients à revoir, ordre proposé et une fiche pour chacun. Axion-IA.com met en place cette préparation avec les TPE et les PME ; le commercial ajuste la tournée avant de partir.",
+  "titre_question": "Tournée de visites du commercial : que peut faire l'IA ?",
+  "meta_description": "Préparer la tournée de visites du commercial avec l'IA : créneaux libres remplis selon le secteur, une fiche avant chaque client.",
+  "reponse_directe": "Pour la tournée de visites du commercial, l'IA peut réunir la veille les rendez-vous fixes, les clients à revoir, un ordre et les fiches. Les TPE et les PME laissent le dernier mot au commercial ; Axion-IA.com relie pour elles agenda et fichier clients.",
   "definition": "La tournée de visites du commercial est la suite des clients à voir dans la journée, rangée par heure, autour des rendez-vous déjà fixés et des secteurs traversés.",
   "intertitres": {
     "gain": "Passer voir aussi les clients oubliés",
@@ -65,7 +65,7 @@
     },
     {
       "question": "Faut-il suivre les véhicules en continu pour préparer les tournées ?",
-      "reponse": "Non, il n'est pas utile de suivre les véhicules en continu pour préparer la tournée. L'agenda, les adresses des clients et les notes de visite suffisent à proposer un ordre. Le commercial indique simplement son point de départ, comme le dépôt ou son domicile."
+      "reponse": "Non, préparer la tournée du commercial ne demande pas de suivre les véhicules en continu. L'agenda, les adresses des clients et les notes de visite suffisent à proposer un ordre. Le commercial indique simplement son point de départ, comme le dépôt ou son domicile."
     },
     {
       "question": "Que faire d'une visite annulée le matin même ?",
@@ -76,7 +76,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "recruter-ou-se-faire-accompagner-ia-pme"
   },
   "image": {
     "alt": "Trois des quatre visites fictives : Lenoir et Vallon sont fixés, Arbel est proposé et mis en couleur.",
@@ -90,7 +90,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "La tournée de la journée proposée la veille, avec les fiches clients",
     "resume_court": "La veille, une tournée est proposée avec les rendez-vous fixés, les clients à revoir et une fiche d'une page pour chacun.",

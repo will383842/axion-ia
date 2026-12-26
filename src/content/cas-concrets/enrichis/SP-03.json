@@ -2,8 +2,8 @@
   "id": "SP-03",
   "requete_principale": "écart d'heures au devis",
   "titre_question": "Comment repérer un écart d'heures au devis avec l'IA ?",
-  "meta_description": "Repérer un écart d'heures au devis avec l'IA : pointages comparés lot par lot et à l'avancement. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut signaler un écart d'heures au devis sur chaque chantier en comparant, lot par lot, les pointages et l'avancement des travaux. Axion-IA.com met en place ce suivi avec les TPE et les PME ; le conducteur de travaux explique, vous décidez.",
+  "meta_description": "Repérer un écart d'heures au devis avec l'IA : pointages comparés lot par lot et à l'avancement. Illustration fictive sur un chantier de rénovation.",
+  "reponse_directe": "L'IA peut repérer un écart d'heures au devis sur chaque chantier en comparant, lot par lot, les pointages et l'avancement des travaux. Chez un artisan ou dans une PME, Axion-IA.com règle ce suivi, puis le conducteur de travaux explique les écarts.",
   "definition": "Un écart d'heures au devis est la différence entre le temps prévu au devis et le temps pointé, rapportée à ce qui est réellement fait sur place.",
   "intertitres": {
     "gain": "Réagir tant que le chantier est ouvert",
@@ -75,7 +75,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "entreprises-accompagnement-ia-tpe-pme-gestion"
   },
   "image": {
     "alt": "Trois des quatre lots d'un chantier fictif ; l'écart des cloisons est mis en couleur.",
@@ -89,7 +89,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les heures de chaque chantier comparées au devis",
     "resume_court": "Les heures pointées sont comparées au devis lot par lot, et les écarts à expliquer apparaissent pendant que le chantier est ouvert.",

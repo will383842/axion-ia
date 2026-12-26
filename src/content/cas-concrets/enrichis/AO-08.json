@@ -1,9 +1,9 @@
 {
   "id": "AO-08",
   "requete_principale": "rétroplanning d'appel d'offres",
-  "titre_question": "Comment bâtir un rétroplanning d'appel d'offres avec l'IA ?",
-  "meta_description": "Bâtir un rétroplanning d'appel d'offres avec l'IA : tâches, personnes et rappels placés avant la date de dépôt. Exemple fictif et limites.",
-  "reponse_directe": "L'IA peut bâtir un rétroplanning d'appel d'offres en plaçant tâches, personnes et rappels avant la date limite de dépôt. Axion-IA.com met en place ce calendrier avec les TPE et les PME ; le responsable l'ajuste puis lance lui-même la dernière vérification.",
+  "titre_question": "Peut-on bâtir un rétroplanning d'appel d'offres avec l'IA ?",
+  "meta_description": "Un rétroplanning d'appel d'offres construit avec l'IA depuis la date limite : pièces, mémoire, prix et relecture placés avec un nom pour chacun.",
+  "reponse_directe": "Oui, l'IA peut bâtir un rétroplanning d'appel d'offres en plaçant tâches, personnes et rappels avant la date limite de dépôt. Aux TPE et aux PME, Axion-IA.com propose un calendrier réglé sur leurs propres repères de durée, que le responsable ajuste.",
   "definition": "Un rétroplanning d'appel d'offres est un calendrier construit à l'envers, qui part de la date limite de dépôt pour fixer quand chaque pièce de la réponse doit être prête.",
   "intertitres": {
     "gain": "Relire le prix à tête reposée",
@@ -77,7 +77,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "recruter-ou-se-faire-accompagner-ia-pme"
   },
   "image": {
     "alt": "Quatre des cinq échéances fictives de novembre ; le dépôt du 26 est mis en couleur.",
@@ -92,7 +92,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Vos tâches de réponse placées à rebours de la date de dépôt",
     "resume_court": "Dès que vous décidez de répondre, un calendrier à rebours dit qui fait quoi et rappelle chacun avant ses échéances.",

@@ -1,9 +1,9 @@
 {
   "id": "AO-43",
   "requete_principale": "suivre les demandes de formation",
-  "titre_question": "Comment suivre les demandes de formation avec l'IA ?",
-  "meta_description": "Comment suivre les demandes de formation avec l'IA : budget, piste de financement à vérifier, date et responsable. Exemple fictif et limites.",
-  "reponse_directe": "L'IA peut vous aider à suivre les demandes de formation en réunissant budget, piste de financement à vérifier, date fournie par l'organisme et responsable. Axion-IA.com met en place ce suivi avec les TPE et les PME ; vous décidez et déposez les dossiers.",
+  "titre_question": "Peut-on suivre les demandes de formation avec l'IA ?",
+  "meta_description": "Suivre les demandes de formation avec l'IA : budget, prise en charge à vérifier, date de l'organisme et responsable, classés par échéance.",
+  "reponse_directe": "Oui, l'IA peut aider à suivre les demandes de formation : budget, piste de prise en charge à vérifier, date fournie par l'organisme et responsable. Axion-IA.com installe ce suivi dans les TPE et les PME, où la direction décide et dépose elle-même les dossiers.",
   "definition": "Suivre les demandes de formation consiste à noter chaque besoin exprimé, son budget, sa piste de financement, les dates connues et la personne chargée d'avancer.",
   "intertitres": {
     "gain": "Voir les demandes avant de payer",
@@ -74,7 +74,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "accompagnement-ia-pme-dans-la-duree"
   },
   "image": {
     "alt": "Suivi fictif de trois demandes avec leur date ; le tableur, première échéance, est en couleur.",
@@ -88,7 +88,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les demandes de formation et leurs dates suivies au même endroit",
     "resume_court": "Chaque demande est notée avec son budget, sa piste de financement à vérifier, sa date et son responsable.",

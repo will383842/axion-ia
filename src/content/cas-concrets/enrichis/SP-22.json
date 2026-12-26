@@ -1,9 +1,9 @@
 {
   "id": "SP-22",
-  "requete_principale": "fiches produit d'après les avis",
-  "titre_question": "Comment corriger ses fiches produit d'après les avis avec l'IA ?",
-  "meta_description": "Corriger ses fiches produit d'après les avis avec l'IA : les sujets qui reviennent dans les avis de votre boutique. Exemple sur données fictives.",
-  "reponse_directe": "L'IA aide à corriger les fiches produit d'après les avis reçus sur votre boutique, en regroupant les sujets qui reviennent, avec quelques extraits. Axion-IA.com met en place cette lecture avec les TPE et les PME ; le responsable produit décide des corrections.",
+  "requete_principale": "corriger ses fiches produit",
+  "titre_question": "Comment corriger ses fiches produit avec les avis et l'IA ?",
+  "meta_description": "Comment corriger ses fiches produit d'après les avis avec l'IA : les sujets qui reviennent, comptés et illustrés, sur vingt-quatre avis fictifs d'un sac.",
+  "reponse_directe": "À partir des avis clients, l'IA aide à corriger ses fiches produit : elle désigne celles où les mêmes sujets reviennent, avec quelques extraits. Le responsable produit tranche, à partir d'une synthèse qu'Axion-IA.com prépare pour les boutiques en ligne en TPE ou en PME.",
   "definition": "Corriger les fiches produit d'après les avis consiste à repérer les remarques qui reviennent, puis à préciser la taille, la notice ou la description concernée.",
   "intertitres": {
     "gain": "Lire ce qui revient, produit par produit",
@@ -73,7 +73,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "entreprises-accompagnement-ia-tpe-pme-gestion"
   },
   "image": {
     "alt": "Trois sujets fictifs tirés d'avis ; la taille, citée neuf fois, est mise en couleur.",
@@ -87,7 +87,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les avis de votre boutique lus pour améliorer les fiches",
     "resume_court": "Les avis de votre boutique sont regroupés par sujet, avec le nombre de mentions et des extraits à relire.",

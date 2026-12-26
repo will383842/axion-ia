@@ -2,8 +2,8 @@
   "id": "PI-38",
   "requete_principale": "simuler une embauche",
   "titre_question": "Peut-on simuler une embauche avec l'IA ?",
-  "meta_description": "Simuler une embauche avec l'IA : comparez trois hypothèses, leur coût et leur point le plus bas avant de décider. Exemple sur données fictives.",
-  "reponse_directe": "L'IA peut vous aider à simuler une embauche en comparant plusieurs hypothèses : coût, marge attendue et effet cumulé sur la trésorerie. Axion-IA.com met en place ce simulateur avec les TPE et les PME ; vous fixez les hypothèses, comparez et tranchez.",
+  "meta_description": "Simuler une embauche avec l'IA : trois scénarios sur douze mois, avec le coût du poste, la marge espérée et le point le plus bas de trésorerie.",
+  "reponse_directe": "L'IA peut vous aider à simuler une embauche en comparant plusieurs hypothèses de coût, de marge attendue et d'effet sur la trésorerie. Le simulateur d'Axion-IA.com s'adresse aux TPE et aux PME, dont le dirigeant fixe les hypothèses puis tranche lui-même.",
   "definition": "Simuler une embauche, c'est calculer à l'avance, selon plusieurs hypothèses, ce que coûterait un poste nouveau et ce qu'il pourrait rapporter en marge, mois après mois.",
   "intertitres": {
     "gain": "Comparer avant de signer quoi que ce soit",
@@ -82,7 +82,7 @@
   "motif": "Aucun chiffre retenu : le coût horaire moyen du travail publié par l’Insee (recherche du 22/12/2026) est un chiffre de contexte, il ne mesure pas le problème traité ici.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "entreprises-accompagnement-ia-tpe-pme-gestion"
   },
   "image": {
     "alt": "Trois scénarios fictifs d'embauche ; le prudent, à −18 600 €, est mis en couleur.",
@@ -96,7 +96,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Une embauche se compare sur plusieurs hypothèses avant de décider",
     "resume_court": "Changez une hypothèse et voyez son effet sur la marge et la trésorerie avant de vous engager.",

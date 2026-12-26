@@ -1,9 +1,9 @@
 {
   "id": "SP-49",
   "requete_principale": "demandes hors contrat",
-  "titre_question": "Comment facturer les demandes hors contrat avec l'IA ?",
-  "meta_description": "Repérer les demandes hors contrat avec l'IA : chaque ajout du client est comparé à ce qui était prévu. Exemple d'agence sur données fictives.",
-  "reponse_directe": "L'IA peut repérer les demandes hors contrat en comparant chaque ajout du client avec ce qui était prévu, puis préparer une proposition d'avenant. Axion-IA.com met en place cette alerte avec les TPE et les PME ; votre chef de projet décide et relit avant envoi.",
+  "titre_question": "Comment repérer les demandes hors contrat avec l'IA ?",
+  "meta_description": "Repérer les demandes hors contrat avec l'IA : chaque ajout du client comparé à ce qui était prévu. Quatre demandes fictives, dont deux à chiffrer.",
+  "reponse_directe": "L'IA peut repérer les demandes hors contrat en comparant chaque ajout du client avec ce qui était prévu, puis préparer une proposition d'avenant. Facturer ou non reste le choix du chef de projet, alerté par le dispositif d'Axion-IA.com en TPE et PME.",
   "definition": "Les demandes hors contrat sont les ajouts, versions ou modifications qu'un client demande en cours de projet et que l'accord de départ ne prévoyait pas.",
   "intertitres": {
     "gain": "Dire oui en sachant ce que cela représente",
@@ -57,7 +57,7 @@
     },
     {
       "question": "Et si mon contrat est flou sur les retours ?",
-      "reponse": "Un contrat flou rend l'alerte moins sûre, car la comparaison manque de repère. Commencez par écrire ce que vous entendez par une série de retours ou une version. Pour le projet en cours, clarifiez ce point avec le client, puis précisez-le dans vos prochaines offres."
+      "reponse": "Un contrat flou sur les séries de retours rend moins sûre l'alerte sur les demandes hors contrat, car la comparaison manque de repère. Écrivez ce que vous entendez par une série de retours ou une version. Pour le projet en cours, clarifiez ce point avec le client, puis précisez-le dans vos prochaines offres."
     },
     {
       "question": "Je travaille seul : le suivi des demandes est-il utile ?",
@@ -76,7 +76,7 @@
   "motif": "Aucun chiffre public vérifié ne porte sur les heures non facturées au-delà du contrat en agence.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "risques-automatiser-ia-petite-entreprise"
   },
   "image": {
     "alt": "Quatre demandes fictives d'un client ; la page Tarifs, 350 € hors contrat, est en couleur.",
@@ -91,7 +91,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Chaque demande en plus est comparée à votre contrat",
     "resume_court": "Chaque ajout demandé est comparé au contrat, et une proposition d'avenant est préparée avec le temps estimé.",

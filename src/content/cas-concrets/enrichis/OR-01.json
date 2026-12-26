@@ -1,9 +1,9 @@
 {
   "id": "OR-01",
   "requete_principale": "réunir les listes d'adhérents",
-  "titre_question": "Comment réunir les listes d'adhérents avec l'IA ?",
-  "meta_description": "Réunir les listes d'adhérents avec l'IA : siège, trésorier et antennes comparés, écarts signalés. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut vous aider à réunir les listes d'adhérents du siège, du trésorier et des antennes, en signalant les écarts fiche par fiche. Axion-IA.com met en place ce fichier avec les petites structures ; le responsable des adhésions valide chaque fusion de fiches.",
+  "titre_question": "Peut-on réunir les listes d'adhérents avec l'IA ?",
+  "meta_description": "Réunir les listes d'adhérents avec l'IA : trois fichiers rapprochés, les adresses divergentes signalées et aucune fusion sans accord.",
+  "reponse_directe": "Le siège peut réunir les listes d'adhérents du trésorier et des antennes avec l'IA, qui signale chaque écart, fiche par fiche, sans rien fusionner seule. Fédérations et associations peuvent bâtir ce fichier avec Axion-IA.com ; leur responsable des adhésions valide chaque fusion.",
   "definition": "Réunir les listes d'adhérents consiste à rapprocher les fichiers tenus par plusieurs personnes pour obtenir une seule fiche par membre, avec des coordonnées vérifiées.",
   "intertitres": {
     "gain": "Savoir quelle adresse est la bonne",
@@ -75,7 +75,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "risques-automatiser-ia-petite-entreprise"
   },
   "image": {
     "alt": "Trois lignes du rapprochement fictif ; Morel, à vérifier, est la ligne mise en couleur.",
@@ -89,7 +89,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Un seul fichier d'adhérents, avec les écarts à vérifier",
     "resume_court": "Les listes du siège, du trésorier et des antennes sont rapprochées, et les écarts et fiches incomplètes sont signalés.",

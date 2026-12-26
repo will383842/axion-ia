@@ -1,9 +1,9 @@
 {
   "id": "ME-17",
-  "requete_principale": "pièces manquantes des clients",
-  "titre_question": "Comment relancer les pièces manquantes des clients avec l'IA ?",
-  "meta_description": "Relancer les pièces manquantes des clients avec l'IA : listes par dossier, rappels à valider et appels à prévoir. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut suivre les pièces manquantes des clients d'un cabinet et préparer un rappel adapté à chaque dossier. Axion-IA.com met en place ce suivi avec les TPE et les PME ; le collaborateur contrôle les pièces, valide les rappels et traite les relances délicates.",
+  "requete_principale": "pièces manquantes aux clients",
+  "titre_question": "L'IA peut-elle réclamer les pièces manquantes aux clients ?",
+  "meta_description": "Réclamer les pièces manquantes aux clients avec l'IA : un rappel à valider, deux appels à prévoir, un dossier complet laissé tranquille.",
+  "reponse_directe": "Oui, l'IA peut aider le cabinet à réclamer les pièces manquantes aux clients, avec un rappel adapté à chaque dossier encore à traiter. Axion-IA.com aide les cabinets de petite taille à organiser dépôts et rappels, sans envoi avant votre accord.",
   "definition": "Les pièces manquantes des clients sont les relevés, factures ou justificatifs qu'un cabinet attend encore pour avancer un dossier, et qu'il doit redemander à la bonne personne.",
   "intertitres": {
     "gain": "Voir qui doit encore quoi",
@@ -78,7 +78,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "accompagnement-ia-pme-dans-la-duree"
   },
   "image": {
     "alt": "Suivi fictif de quatre dossiers clients ; l'appel à prévoir pour Garage Leroux est en couleur.",
@@ -93,7 +93,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Les pièces de chaque client demandées et suivies dossier par dossier",
     "resume_court": "Chaque client a sa liste de pièces, un endroit où les déposer et un rappel limité à ce qui manque.",

@@ -3,9 +3,9 @@
   "requete_principale": "difficulté à recruter",
   "titre_question": "Difficulté à recruter et à garder ses salariés : que faire ?",
   "meta_description": "Difficulté à recruter ? Clarifiez le poste, répondez vite aux candidats, préparez l'arrivée et suivez vos promesses pour garder vos salariés.",
-  "reponse_directe": "En cas de difficulté à recruter, commencez par écrire clairement le poste, puis répondez à chaque candidature sans la laisser dormir. Préparez aussi l'arrivée et le suivi. Axion-IA.com aide les TPE et les PME à organiser ces étapes avec l'IA.",
+  "reponse_directe": "En cas de difficulté à recruter, commencez par écrire clairement le poste, puis répondez à chaque candidature sans la laisser dormir. Préparez aussi l'arrivée et les premiers mois, et tenez les promesses faites à l'embauche.",
   "definition": "Une difficulté à recruter est une situation où un poste reste vide parce que les candidats manquent, se désistent ou ne correspondent pas au travail proposé.",
-  "intro": "Le poste reste vide, l'équipe compense et vous lisez les candidatures le soir, quand la journée est finie. Puis un bon profil annonce qu'il a signé ailleurs.\n\nVous ne choisissez pas le nombre de candidats autour de vous. Vous pouvez en revanche soigner ce qui dépend de l'entreprise : la clarté de l'annonce, la rapidité des réponses, l'accueil et la parole tenue après l'embauche.",
+  "intro": "Le poste reste vide, l'équipe compense et vous lisez les candidatures le soir, quand la journée est finie. Puis un bon profil annonce qu'il a signé ailleurs.\n\nVous ne choisissez pas le nombre de candidats autour de vous. Vous pouvez en revanche soigner ce qui dépend de l'entreprise : la clarté de l'annonce, la rapidité des réponses, l'accueil et la parole tenue après l'embauche.\n\nAvec l'IA, ces étapes se suivent plus facilement : Axion-IA.com aide les TPE et les PME à les organiser, sans choisir les candidats à votre place.",
   "signaux": [
     "Vous rédigez l'annonce à la hâte, puis vous oubliez de la retirer.",
     "Vous découvrez des candidatures restées sans réponse depuis plus d'une semaine.",
@@ -75,11 +75,21 @@
           "id": "AO-38",
           "slug": "livret-accueil-qui-repond-aux-questions",
           "phrase": "Un livret et un assistant répondent aux questions courantes du nouveau à partir de vos règles, dont le contenu reste validé par vos soins."
+        },
+        {
+          "id": "AO-36",
+          "slug": "contrat-de-travail-depuis-une-fiche",
+          "phrase": "Une fiche d'arrivée saisie une seule fois prépare les documents du nouveau salarié et la liste du matériel et des accès à ouvrir."
+        },
+        {
+          "id": "SP-45",
+          "slug": "recrutement-et-accueil-des-intervenants",
+          "phrase": "Pour chaque nouvel intervenant, la tenue remise, le planning transmis et le premier point prévu figurent sur la liste du responsable."
         }
       ]
     },
     {
-      "intertitre": "Tenir vos promesses pour retenir l'équipe",
+      "intertitre": "Comment retenir l'équipe en tenant vos promesses ?",
       "texte": "Une demande entendue puis oubliée peut peser lourd. Après chaque échange, notez qui fait quoi et pour quand, y compris quand la réponse est un refus expliqué.\n\nRegardez aussi ce que chacun sait faire. Vous voyez qui peut progresser, qui peut former un collègue et quel savoir repose sur une seule personne.",
       "cas": [
         {
@@ -91,6 +101,16 @@
           "id": "AO-44",
           "slug": "competences-et-habilitations-visibles",
           "phrase": "Vous voyez les compétences et habilitations de chacun, leurs dates de validité et les postes trop peu couverts, après confirmation par les managers."
+        },
+        {
+          "id": "AO-43",
+          "slug": "financements-de-formation-suivis-a-temps",
+          "phrase": "La direction voit chaque demande de formation avec son budget, sa date et la personne chargée, pour répondre aux salariés et déposer les dossiers."
+        },
+        {
+          "id": "SP-40",
+          "slug": "saisonniers-recrutes-planifies-et-declares",
+          "phrase": "Avant la récolte, l'exploitant relance ses anciens saisonniers, range leurs réponses face aux besoins et choisit son équipe."
         }
       ]
     }
@@ -144,7 +164,7 @@
     }
   ],
   "image": {
-    "alt": "Tableau fictif de trois candidatures sur quatre, classées selon leur attente ; la candidature A attend depuis sept jours.",
+    "alt": "Extrait d'un tableau fictif : trois candidatures sur quatre, classées selon leur attente ; la candidature A attend depuis sept jours.",
     "legende": "Exemple type : répondre d'abord à la candidature la plus ancienne.",
     "lignes": [
       ["Candidature A", "7 jours"],

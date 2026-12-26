@@ -2,8 +2,8 @@
   "id": "CV-22",
   "requete_principale": "nettoyer le fichier d'adresses",
   "titre_question": "Comment nettoyer le fichier d'adresses avec l'IA ?",
-  "meta_description": "Nettoyer le fichier d'adresses avec l'IA avant un catalogue : fiches répétées, adresses incomplètes, refus. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut vous aider à nettoyer le fichier d'adresses avant un envoi, en repérant les fiches proches, les adresses incomplètes et les demandes de ne plus rien recevoir. Axion-IA.com met en place ce contrôle avec les TPE et les PME ; vous décidez de chaque fusion.",
+  "meta_description": "Nettoyer le fichier d'adresses avec l'IA avant un catalogue : trois fiches d'une même cliente, un refus écarté, un courrier revenu.",
+  "reponse_directe": "Pour nettoyer le fichier d'adresses avant un envoi, l'IA repère les fiches proches, les adresses incomplètes et les refus déjà notés, puis propose les corrections. Chaque fusion reste votre décision, dans le contrôle qu'Axion-IA.com prépare pour les TPE et les PME.",
   "definition": "Nettoyer le fichier d'adresses consiste à repérer les fiches répétées, incomplètes ou à écarter, puis à les corriger avant d'imprimer et de poster un envoi.",
   "intertitres": {
     "gain": "Un fichier relu avant d'imprimer les enveloppes",
@@ -74,7 +74,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "risques-automatiser-ia-petite-entreprise"
   },
   "image": {
     "alt": "Trois contacts fictifs, dont Petit écarté et Martel à compléter ; les trois fiches Durand en couleur.",
@@ -88,7 +88,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Un fichier clients revu avant chaque envoi",
     "resume_court": "Avant une campagne, les fiches répétées, les adresses incomplètes et les refus sont repérés, et vous choisissez les fusions.",

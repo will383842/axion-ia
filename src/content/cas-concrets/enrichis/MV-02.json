@@ -2,8 +2,8 @@
   "id": "MV-02",
   "requete_principale": "marge au démarrage",
   "titre_question": "Comment suivre sa marge au démarrage avec l'IA ?",
-  "meta_description": "Suivre sa marge au démarrage avec l'IA : ventes, achats et charges semaine par semaine. Exemple fictif d'une boulangerie, conditions et limites.",
-  "reponse_directe": "L'IA peut aider à suivre sa marge au démarrage en réunissant chaque semaine ventes, achats et charges à partir des pièces déposées. Axion-IA.com met en place ce tableau avec les TPE et les PME ; vous relisez les chiffres et décidez.",
+  "meta_description": "Suivre sa marge au démarrage avec l'IA : quatre semaines d'une boulangerie, dont une sous zéro quand les achats montent.",
+  "reponse_directe": "L'IA peut aider à suivre sa marge au démarrage en réunissant chaque semaine ventes, achats et charges à partir des pièces que vous déposez. Jeunes commerces et TPE construisent le tableau avec Axion-IA.com, puis relisent les chiffres avant de décider.",
   "definition": "Suivre sa marge au démarrage consiste à comparer chaque semaine les ventes aux achats correspondants, puis à voir si ce qui reste couvre les charges de l'entreprise.",
   "intertitres": {
     "gain": "Savoir tôt si la marge tient",
@@ -74,7 +74,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "entreprises-accompagnement-ia-tpe-pme-gestion"
   },
   "image": {
     "alt": "Montants fictifs de quatre semaines ; la semaine 3, sous zéro, est mise en couleur.",
@@ -89,7 +89,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Lire chaque semaine sa marge pendant les premiers mois",
     "resume_court": "Ventes, achats et charges sont réunis chaque semaine dans une vue simple, à relire avec vos échéances.",

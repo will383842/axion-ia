@@ -1,9 +1,9 @@
 {
   "id": "ME-01",
   "requete_principale": "facture d'avancement de chantier",
-  "titre_question": "L'IA peut-elle préparer une facture d'avancement de chantier ?",
-  "meta_description": "Préparer une facture d'avancement de chantier avec l'IA : avancement par lot, avenants acceptés, puis relecture. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut préparer votre facture d'avancement de chantier à partir de l'avancement saisi par lot et des avenants acceptés par le client. Axion-IA.com met en place ce suivi avec les TPE et les PME ; l'avancement est confirmé, puis vous relisez avant d'envoyer.",
+  "titre_question": "L'IA peut-elle faire une facture d'avancement de chantier ?",
+  "meta_description": "Une facture d'avancement de chantier préparée avec l'IA : surfaces saisies par lot, muret accepté ajouté, prise sans accord laissée hors total.",
+  "reponse_directe": "L'IA peut faire votre facture d'avancement de chantier à partir de l'avancement saisi par lot et des avenants acceptés par le client. Pour les TPE et les PME du bâtiment, Axion-IA.com règle le calcul des lots ; vous relisez avant d'envoyer.",
   "definition": "Une facture d'avancement de chantier demande au client de payer la part des travaux déjà réalisée, déduction faite de ce qui a été facturé.",
   "intertitres": {
     "gain": "Facturer pendant que le chantier avance",
@@ -78,7 +78,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "entreprises-accompagnement-ia-tpe-pme-gestion"
   },
   "image": {
     "alt": "Quatre lignes du tableau fictif : deux lots, l'avenant muret et la prise, hors total, en couleur.",
@@ -93,7 +93,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "La facture d'avancement préparée à partir de la saisie du chantier",
     "resume_court": "L'avancement saisi depuis le chantier prépare la facture, avec les avenants acceptés.",

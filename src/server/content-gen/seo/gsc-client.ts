@@ -879,6 +879,18 @@ export type GscInspectionEtat = "ok" | "quota" | "identifiants_absents" | "erreu
 export interface GscInspectionDetail {
   readonly etat: GscInspectionEtat;
   readonly resultat?: GscUrlInspectionResult;
+  /** Erreur de Google ou du réseau (5xx, délai dépassé, jeton) : la page n'y est pour rien, à réessayer. */
+  readonly passager?: true;
+  /** Attente demandée par Google (`Retry-After`), en millisecondes. */
+  readonly attendreMs?: number;
+}
+
+/** `Retry-After` en secondes ou en date ; absent ou illisible = rien. */
+function attenteDemandee(res: Response): { attendreMs?: number } {
+  const brut = res.headers?.get("retry-after");
+  if (!brut) return {};
+  const ms = /^\d+$/.test(brut) ? Number(brut) * 1_000 : Date.parse(brut) - Date.now();
+  return Number.isFinite(ms) && ms > 0 ? { attendreMs: ms } : {};
 }
 
 export async function gscInspecterUrlDetaille(
@@ -893,7 +905,7 @@ export async function gscInspecterUrlDetaille(
   try {
     accessToken = await avantEcheance(getAccessToken(fetchImpl), echeance);
   } catch {
-    return { etat: "erreur" };
+    return { etat: "erreur", passager: true };
   }
   let res: Response;
   try {
@@ -908,15 +920,16 @@ export async function gscInspecterUrlDetaille(
       signal: echeance,
     });
   } catch {
-    return { etat: "erreur" };
+    return { etat: "erreur", passager: true };
   }
-  if (res.status === 429) return { etat: "quota" };
+  if (res.status === 429) return { etat: "quota", ...attenteDemandee(res) };
   if (!res.ok) {
     await suivreRefusGoogle(res, "lecture", accessToken);
     if (res.status === 403) {
       const raisons = await raisonsErreurGoogle(res);
       if (raisons.some((r) => RAISONS_QUOTA.has(r))) return { etat: "quota" };
     }
+    if (res.status >= 500) return { etat: "erreur", passager: true, ...attenteDemandee(res) };
     return { etat: "erreur" };
   }
   try {
@@ -925,7 +938,8 @@ export async function gscInspecterUrlDetaille(
       ? { etat: "ok", resultat: data.inspectionResult }
       : { etat: "erreur" };
   } catch {
-    return { etat: "erreur" };
+    // Réponse coupée en route.
+    return { etat: "erreur", passager: true };
   }
 }
 

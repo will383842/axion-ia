@@ -1,9 +1,9 @@
 {
   "id": "NV-38",
   "requete_principale": "dossiers d'une école de langues",
-  "titre_question": "Comment préparer les dossiers d'une école de langues avec l'IA ?",
-  "meta_description": "Préparer les dossiers d'une école de langues avec l'IA : pièces par financeur, manques signalés, facture préparée. Exemple fictif.",
-  "reponse_directe": "L'IA peut préparer les dossiers d'une école de langues pour des adultes envoyés par leur entreprise, jusqu'à la facture. Axion-IA.com met en place ce suivi avec les TPE et les PME ; votre équipe vérifie les pièces et relit chaque document.",
+  "titre_question": "L'IA peut-elle gérer les dossiers d'une école de langues ?",
+  "meta_description": "Préparer les dossiers d'une école de langues avec l'IA : pièces par financeur, manques signalés et facture prête quand le stage est complet.",
+  "reponse_directe": "Oui, l'IA peut aider à gérer les dossiers d'une école de langues, pour les adultes envoyés par leur entreprise, jusqu'à la facture, que l'équipe relit. Pour une TPE ou PME, Axion-IA.com organise le suivi des stagiaires, avec une vérification des pièces attendues par financeur.",
   "definition": "Préparer les dossiers d'une école de langues consiste à réunir, pour chaque stagiaire adulte, les documents listés par son financeur, puis la facture correspondante.",
   "intertitres": {
     "gain": "Voir quels dossiers bloquent la facture",
@@ -73,7 +73,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "agence-ia-consultant-ou-cabinet-pme"
   },
   "image": {
     "alt": "Suivi fictif de trois dossiers d'entreprises ; la facture Durance, prête, est mise en couleur.",
@@ -87,7 +87,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Des dossiers de stagiaires suivis jusqu'à la facture",
     "resume_court": "Les documents de chaque stagiaire adulte sont préparés depuis l'inscription, et les pièces manquantes sont signalées avant la facture.",

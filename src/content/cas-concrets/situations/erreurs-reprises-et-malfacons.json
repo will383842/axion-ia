@@ -1,11 +1,11 @@
 {
   "slug": "erreurs-reprises-et-malfacons",
   "requete_principale": "coût des erreurs et des reprises",
-  "titre_question": "Coût des erreurs et des reprises : que faire ?",
+  "titre_question": "Coût des erreurs et des reprises : comment le réduire ?",
   "meta_description": "Coût des erreurs et des reprises : notez ce qui est refait, chiffrez chaque cause, corrigez la plus lourde et vérifiez que le défaut ne revient pas.",
-  "reponse_directe": "Pour réduire le coût des erreurs et des reprises, notez d'abord chaque travail refait, sa cause et ce qu'il a coûté, puis traitez la cause la plus lourde. Axion-IA.com aide les TPE et les PME à organiser ce suivi avec l'IA ; vos équipes gardent les décisions.",
+  "reponse_directe": "Pour réduire le coût des erreurs et des reprises, notez d'abord chaque travail refait, sa cause et ce qu'il a coûté, puis traitez la cause la plus lourde. Vérifiez ensuite, à date fixe avec l'équipe, que le même défaut ne revient pas.",
   "definition": "Le coût des erreurs et des reprises réunit tout ce qu'un travail refait consomme en plus : heures, fournitures, trajets, avoirs et gestes accordés au client.",
-  "intro": "Un colis repart, une pièce est refaite, une équipe retourne chez le client. Chaque incident paraît petit et se règle dans la journée. Personne ne les additionne, et le même défaut revient.\n\nLa dépense se cache dans les heures, les fournitures, les trajets, les avoirs et les gestes commerciaux. Pour agir, il faut la rendre visible, cause par cause, puis choisir quoi corriger en premier.",
+  "intro": "Un colis repart, une pièce est refaite, une équipe retourne chez le client. Chaque incident paraît petit et se règle dans la journée. Personne ne les additionne, et le même défaut revient.\n\nLa dépense se cache dans les heures, les fournitures, les trajets, les avoirs et les gestes commerciaux. Pour agir, il faut la rendre visible, cause par cause, puis choisir quoi corriger en premier.\n\nAxion-IA.com aide à suivre ces reprises avec l'IA dans les TPE et les PME, et vos équipes gardent les décisions.",
   "signaux": [
     "Vous avez déjà entendu la même remarque d'un client à plusieurs reprises.",
     "Vos équipes repartent sur place pour finir un travail que vous pensiez terminé.",
@@ -15,7 +15,7 @@
   ],
   "parties": [
     {
-      "intertitre": "Compter ce que chaque défaut vous prend",
+      "intertitre": "Que vous coûte chaque travail refait ?",
       "texte": "Tant qu'une erreur n'est notée nulle part, elle reste une mauvaise journée. Une ligne suffit : la date, le travail concerné, ce qui s'est passé, les heures refaites et les dépenses ajoutées.\n\nAprès quelques semaines, regroupez les lignes qui se ressemblent. Vous distinguez alors le défaut fréquent mais léger du défaut rare qui pèse lourd. Le classement porte sur les causes dans l'organisation, jamais sur une personne à blâmer.",
       "cas": [
         {
@@ -86,6 +86,16 @@
           "id": "SA-33",
           "slug": "controles-et-tracabilite-du-materiel-suivis",
           "phrase": "Pour du matériel médical vendu ou loué, vous retrouvez vite les clients concernés par une alerte, avec le lot et les interventions."
+        },
+        {
+          "id": "ME-35",
+          "slug": "lot-retrouve-de-la-matiere-au-client",
+          "phrase": "En industrie, vous remontez d'un lot de matière jusqu'aux clients professionnels livrés, et la qualité décide des actions à mener."
+        },
+        {
+          "id": "SP-10",
+          "slug": "rappel-de-produits-lots-et-clients-retrouves",
+          "phrase": "Pour un lot d'ingrédient, la direction qualité contrôle la liste des recettes, fabrications et livraisons aux clients professionnels concernés."
         }
       ]
     }
@@ -130,8 +140,8 @@
       "reponse": "Reprenez la cause à zéro, car la consigne n'a sans doute pas touché le bon moment du travail. Observez la tâche là où elle se fait, interrogez la personne qui l'exécute et vérifiez les documents utilisés. Changez ensuite un seul point, puis contrôlez le résultat."
     },
     {
-      "question": "Faut-il un logiciel de qualité pour suivre les reprises ?",
-      "reponse": "Un tableur partagé suffit souvent pour commencer à suivre les reprises. Il faut surtout une personne qui le relit à date fixe et des rubriques stables. Un outil plus complet devient utile quand les lignes sont nombreuses, ou quand plusieurs équipes doivent saisir et relancer au même endroit."
+      "question": "Qui doit relire le relevé des reprises ?",
+      "reponse": "Confiez cette relecture à une personne qui connaît le travail et peut faire changer une consigne. Fixez une date régulière avec l'équipe. Elle regroupe les causes semblables, choisit la plus lourde et note l'action décidée. Au point suivant, elle vérifie si le défaut est revenu."
     },
     {
       "question": "Comment éviter qu'un client conteste après la livraison ?",

@@ -23,6 +23,7 @@ import { decryptPii } from "@/lib/pii-crypto";
 import { csvEscape } from "@/lib/csv";
 import { creerOuDedup } from "@/server/qualiopi/alertes/alertes-service";
 import { ROI_DETAILS_KEYS as K } from "@/lib/roi/submission-details";
+import { peutConsulter } from "@/server/auth/habilitations";
 import { listSubmissions } from "./reads";
 import {
   DETAIL_AUTRE_MIN,
@@ -64,6 +65,7 @@ async function requireAdminWriteSession() {
 async function requireAdminReadSession() {
   const session = await auth();
   if (!session?.user?.id) throw new Error("unauthorized");
+  if (!peutConsulter((session.user as { role?: string }).role)) throw new Error("forbidden");
   return session.user.id;
 }
 
@@ -141,7 +143,9 @@ export async function getSubmissionDetailAction(id: string) {
 
 const updateSubmissionSchema = z.object({
   id: z.string().uuid(),
-  status: z.enum(["new", "in_progress", "processed", "archived"]).optional(),
+  // Pas de « archived » : ce chemin n'écrirait ni `archivedAt` ni l'arrêt des relances. Archiver
+  // passe par `transitions.ts`.
+  status: z.enum(["new", "in_progress", "processed"]).optional(),
   internalNotes: z.string().max(5000).nullable().optional(),
   assignedTo: z.string().max(100).nullable().optional(),
 });

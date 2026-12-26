@@ -2,8 +2,8 @@
   "id": "ME-06",
   "requete_principale": "prévenir que le technicien arrive",
   "titre_question": "Comment prévenir que le technicien arrive avec l'IA ?",
-  "meta_description": "Dépannage : prévenir que le technicien arrive, avec l'IA : départ signalé, trajet prévu et heure estimée. Exemple fictif et limites.",
-  "reponse_directe": "L'IA peut aider à prévenir que le technicien arrive : lorsqu'il signale son départ, un message indique l'heure estimée au client qui a demandé le rendez-vous. Axion-IA.com met en place cet envoi avec vous ; la personne qui planifie ajuste la tournée.",
+  "meta_description": "Prévenir que le technicien arrive avec l'IA : deux messages partis, le troisième retenu tant que le départ n'est pas signalé.",
+  "reponse_directe": "L'IA peut aider à prévenir que le technicien arrive : dès qu'il signale son départ, un message donne l'heure estimée au client. La personne qui planifie garde la main sur la tournée, dans les envois qu'Axion-IA.com met au point pour les PME de dépannage.",
   "definition": "Prévenir que le technicien arrive, c'est envoyer au client qui a demandé un rendez-vous une heure estimée, calculée à partir du départ signalé.",
   "intertitres": {
     "gain": "Le client sait quand ouvrir",
@@ -74,7 +74,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "recruter-ou-se-faire-accompagner-ia-pme"
   },
   "image": {
     "alt": "Trois rendez-vous de dépannage fictifs ; la ligne de Petit, sans départ signalé, est en couleur.",
@@ -88,7 +88,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Le client prévenu quand le technicien part",
     "resume_court": "Le client reçoit une confirmation puis, au départ signalé par le technicien, un message avec l'heure d'arrivée estimée.",

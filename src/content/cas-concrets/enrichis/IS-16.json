@@ -1,9 +1,9 @@
 {
   "id": "IS-16",
   "requete_principale": "devis dans les indésirables",
-  "titre_question": "Comment éviter les devis dans les indésirables avec l'IA ?",
-  "meta_description": "Éviter les devis dans les indésirables avec l'IA : envois d'essai, devis sans réponse signalés et appel au client. Exemple fictif et limites.",
-  "reponse_directe": "Contre les devis dans les indésirables, l'IA signale les envois refusés et les devis restés sans réponse, pour que vous appeliez le client. Axion-IA.com règle et teste aussi la messagerie avec les TPE et les PME ; vous validez chaque changement avant son application.",
+  "titre_question": "Peut-on éviter les devis dans les indésirables avec l'IA ?",
+  "meta_description": "Des devis dans les indésirables ? Avec l'IA : envois d'essai, adresse refusée à corriger et client silencieux à appeler, sur une même liste.",
+  "reponse_directe": "En partie : les devis dans les indésirables tiennent souvent au réglage de la messagerie ou au contenu, et l'IA peut signaler les envois refusés ou sans réponse. Les artisans, TPE et PME testent leur messagerie avec Axion-IA.com et appellent ensuite leurs clients.",
   "definition": "Un devis dans les indésirables est un devis envoyé par courriel que la messagerie du destinataire range à part, où le client risque de ne jamais le voir.",
   "intertitres": {
     "gain": "Un silence qui devient un appel",
@@ -77,7 +77,7 @@
   "motif": "Aucun chiffre public vérifié ne porte sur les devis de petites entreprises classés en indésirables.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "accompagnement-ia-pme-dans-la-duree"
   },
   "image": {
     "alt": "Suivi fictif de quatre devis ; Martin, sans réponse, est à appeler et mis en couleur.",
@@ -92,7 +92,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "a_verifier_droit": null,
   "textes_reecrits": {
     "titre": "Vos devis sans nouvelles sont signalés pour que vous appeliez",

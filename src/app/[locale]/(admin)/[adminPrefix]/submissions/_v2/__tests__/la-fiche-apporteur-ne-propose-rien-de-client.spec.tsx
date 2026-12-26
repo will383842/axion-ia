@@ -22,7 +22,10 @@ const findClientByEmail = vi.fn();
 const findClientById = vi.fn();
 const fichesDeLAdresse = vi.fn();
 
-vi.mock("@/auth", () => ({ auth: () => Promise.resolve({ user: { id: "admin-1" } }) }));
+// Un rôle d'écriture : les gestes de classement ne se montrent qu'à lui.
+vi.mock("@/auth", () => ({
+  auth: () => Promise.resolve({ user: { id: "admin-1", role: "editor" } }),
+}));
 vi.mock("@/features/admin-submissions/actions", () => ({
   getSubmissionDetailAction: (...a: unknown[]) => getSubmissionDetailAction(...a),
 }));
@@ -33,6 +36,12 @@ vi.mock("@/server/qualiopi/crm/entrees", () => ({
 }));
 vi.mock("@/features/personne/fiche-personne", () => ({
   lireFichePersonne: () => Promise.resolve({ traces: [{}] }),
+}));
+vi.mock("@/features/admin-submissions/reads", () => ({
+  lireStatutDernierEnvoi: () => Promise.resolve(null),
+}));
+vi.mock("../GestesClassement", () => ({
+  GestesClassement: () => <div>gestes-classement</div>,
 }));
 vi.mock("@/features/admin-submissions/accuse-reception", () => ({
   lireAccuseMessage: () => Promise.resolve(null),
@@ -108,6 +117,9 @@ function soumission(details: Record<string, unknown>, extra: Record<string, unkn
     id: "sub-1",
     type: "contact",
     status: "new",
+    replyCount: 0,
+    archivedAt: null,
+    deletedAt: null,
     locale: "fr",
     companyName: "Atelier Martin",
     sector: "industrie",
@@ -161,6 +173,9 @@ describe("fiche d'un message — gestes clients", () => {
     for (const geste of GESTES_CLIENT) {
       expect(screen.queryByText(geste), String(geste)).toBeNull();
     }
+    // Ni badge de statut ni gestes de message : la fiche apporteur a les siens.
+    expect(screen.queryByText("À traiter")).toBeNull();
+    expect(screen.queryByText("gestes-classement")).toBeNull();
     // Témoin : la fiche est bien rendue, avec le bloc propre aux apporteurs.
     expect(screen.getByText("bloc-invitation")).toBeTruthy();
   });
@@ -174,6 +189,9 @@ describe("fiche d'un message — gestes clients", () => {
     expect(screen.getByText("Identité société")).toBeTruthy();
     expect(screen.queryByText("bloc-invitation")).toBeNull();
     expect(screen.getByText(/Fiche de la personne/)).toBeTruthy();
+    // Un seul badge de statut, et les gestes pour classer.
+    expect(screen.getAllByText("À traiter")).toHaveLength(1);
+    expect(screen.getByText("gestes-classement")).toBeTruthy();
   });
 
   it("une fiche prospect : pastille « Prospect », jamais « Client », et la phrase d'explication", async () => {

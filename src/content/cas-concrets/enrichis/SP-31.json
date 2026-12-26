@@ -1,9 +1,9 @@
 {
   "id": "SP-31",
-  "requete_principale": "ordre des chambres à préparer",
-  "titre_question": "Comment revoir l'ordre des chambres à préparer avec l'IA ?",
-  "meta_description": "Mettre à jour l'ordre des chambres à préparer à l'hôtel avec l'IA : départs, arrivées, priorités et chambres prêtes. Exemple sur données fictives.",
-  "reponse_directe": "L'IA aide à mettre à jour l'ordre des chambres à préparer selon les départs et les arrivées prévues, et indique à la réception les chambres prêtes. Axion-IA.com met en place ce suivi avec les TPE et les PME ; la gouvernante ajuste cet ordre.",
+  "requete_principale": "ménage des chambres d'hôtel",
+  "titre_question": "Comment organiser le ménage des chambres d'hôtel avec l'IA ?",
+  "meta_description": "Organiser le ménage des chambres d'hôtel avec l'IA : départs, arrivées, priorités et chambres prêtes, suivis un matin fictif à onze heures.",
+  "reponse_directe": "Pour organiser le ménage des chambres d'hôtel, l'IA reclasse aussitôt la liste des chambres à préparer à chaque départ ou arrivée saisie. La gouvernante garde la main, et Axion-IA.com installe ce suivi entre réception et étages dans les hôtels, TPE ou PME.",
   "definition": "L'ordre des chambres à préparer est la liste qui dit quelles chambres d'hôtel passer en premier, d'après les départs effectués et les heures d'arrivée attendues.",
   "intertitres": {
     "gain": "Voir la liste bouger avec les arrivées",
@@ -75,7 +75,7 @@
   "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
   "liens": {
     "situation": null,
-    "article": null
+    "article": "recruter-ou-se-faire-accompagner-ia-pme"
   },
   "image": {
     "alt": "Ordre fictif de quatre chambres ; la 12, à préparer en premier, est mise en couleur.",
@@ -90,7 +90,7 @@
   },
   "relecteur": null,
   "publie_le": null,
-  "modifie_le": null,
+  "modifie_le": "2026-12-26",
   "textes_reecrits": {
     "titre": "Le ménage des chambres ordonné selon départs et arrivées",
     "resume_court": "La liste des chambres à préparer suit les départs et les arrivées, et la réception voit celles qui sont prêtes.",
