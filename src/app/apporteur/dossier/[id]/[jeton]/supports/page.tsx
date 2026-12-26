@@ -26,6 +26,7 @@ import { lirePageEnLigne } from "@/features/apporteurs-reseau/pour-demarrer/etat
 import { BandeauPageWeb } from "../_communs/BandeauPageWeb";
 import { Coquille, EcranEtat } from "../Coquille";
 import { EspaceCadre } from "../EspaceCadre";
+import { VueJourneeIaV10 } from "../_v10/journee-ia/VueJourneeIaV10";
 import { VuePourMesClientsV10 } from "../_v10/VuePourMesClientsV10";
 import { TEXTES_SUPPORTS as TEXTES_V10 } from "../_v10/textes-v10/supports";
 import { casReserveSupports } from "../_vues/cas-reserve-supports";
@@ -49,6 +50,9 @@ interface PageProps {
 
 export default async function MesSupportsPage({ params, searchParams }: PageProps) {
   const { id, jeton } = await params;
+  // « La Journée IA » (V10, éteint par défaut) : sinon `null`, et la suite est inchangée.
+  const journeeIa = await VueJourneeIaV10(id, jeton, searchParams);
+  if (journeeIa) return journeeIa;
   // Fiches allumées : la page devient « Mes supports » en trois familles ; éteintes : la carte seule, comme avant.
   const fiches = supportsFichesActifs();
   const active = carteVisiteActive() || fiches;
