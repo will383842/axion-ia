@@ -11,6 +11,8 @@
  * comprises. Elles sont obligatoires pour accepter.
  */
 
+import { numeroDeVersionCible } from "./noms-pieces";
+
 /** Les 2 cases de l'article 7 de l'avenant, dans l'ordre. */
 export const CASES_AVENANT = [
   {
@@ -148,9 +150,10 @@ export function cleAvenantApporteur(
   apporteurId: string,
   sha256: string,
   at: Date,
-  /** « 2.11 » ou « 2.12 » : clé `avenant-<version>-…`, distincte de celle du n° 1. Absent ou autre : la clé d'avant. */
+  /** « 2.11 », « 2.12 » ou « 2.13 » : clé `avenant-<version>-…`. Absent : la clé du n° 1. Inconnue : erreur. */
   versionCible?: string,
 ): string {
-  const v = versionCible === "2.12" || versionCible === "2.11" ? versionCible : "2.8";
+  const v = versionCible ?? "2.8";
+  numeroDeVersionCible(v);
   return `apporteurs/${apporteurId}/avenant-${v}-${at.getTime()}-${sha256.slice(0, 8)}.pdf`;
 }
