@@ -128,7 +128,7 @@ const sortieReecritureSchema = z
 
 // ── Utilitaires HTML (lecture seule, sans interprétation du DOM) ───────────
 
-const sansBalises = (html: string) =>
+export const sansBalises = (html: string) =>
   html
     .replace(/<[^>]*>/g, " ")
     .replace(/&nbsp;/g, " ")
@@ -158,6 +158,71 @@ const ETIQUETTE_DIAGNOSTIC = /\bDiagnostic\s+IA\b/;
 
 const PRONOMS_DE_REPRISE = /^(elle|elles|cela|ce dernier|celle-ci|celui-ci|ces derniers|ils)\b/i;
 const IL_PERMIS = /^il\s+(faut|existe|y a|est|s'agit|suffit|reste)\b/i;
+
+/** Découpage d'un fragment en blocs de contrôle : la source d'un chiffre se cherche dans SON bloc. */
+export const segmenter = (html: string): string[] => html.split(/(?=<(?:p|li|td|h2|h3)[\s>])/i);
+
+/**
+ * Contrat de faits sur un texte. `html` = le bloc où le lien de la source doit figurer ; `null`
+ * (réponse directe, FAQ) : le nom de l'éditeur doit figurer dans `contexte` (le texte entier).
+ * Partagé avec la réparation mécanique (`reparation-fond.ts`) : un seul contrôle, jamais deux.
+ */
+export function creerControleChiffres(e: EntreeRedaction) {
+  const nombresDossier = new Map<string, FaitSource[]>();
+  const anneesDossier = new Set<number>([e.maintenant.getUTCFullYear()]);
+  for (const f of e.faits) {
+    anneesDossier.add(Number(f.datePublication.slice(0, 4)));
+    for (const n of nombresDe(`${f.valeur ?? ""} ${f.extrait}`)) {
+      nombresDossier.set(n.cle, [...(nombresDossier.get(n.cle) ?? []), f]);
+      if (n.annee) anneesDossier.add(n.valeur);
+    }
+  }
+  return (texte: string, html: string | null, contexte: string = texte) => {
+    const defauts: Array<Omit<Correction, "section">> = [];
+    for (const n of nombresDe(texte)) {
+      if (n.annee) {
+        if (!anneesDossier.has(n.valeur)) {
+          defauts.push({
+            probleme: "chiffre_hors_dossier",
+            attendu: `Année ${n.valeur} absente du dossier`,
+          });
+        }
+        continue;
+      }
+      if (!n.notable) continue;
+      if (n.minutes && n.valeur === 45 && /diagnostic/i.test(contexte)) continue;
+      const proprietaires = nombresDossier.get(n.cle);
+      if (!proprietaires) {
+        defauts.push({
+          probleme: "chiffre_hors_dossier",
+          attendu: `Retirer le chiffre « ${n.cle} » ou le sourcer dans le dossier`,
+        });
+        continue;
+      }
+      const cite =
+        html === null
+          ? proprietaires.some(
+              (f) => f.editeur && contexte.toLowerCase().includes(f.editeur.toLowerCase()),
+            )
+          : proprietaires.some((f) => html.includes(f.url));
+      if (!cite) {
+        defauts.push({
+          probleme: "chiffre_sans_source",
+          attendu: "Citer l'éditeur (lien) et l'année dans le même paragraphe",
+        });
+      }
+    }
+    return defauts;
+  };
+}
+
+/** Un lien est permis s'il n'est pas interdit ET figure au dossier (externe) ou au brief (interne). */
+export function creerControleLiens(e: EntreeRedaction) {
+  const urlsDossier = new Set(e.faits.map((f) => f.url));
+  return (href: string): boolean =>
+    !hrefInterdit(href) &&
+    (/^https?:/i.test(href) ? urlsDossier.has(href) : e.structure.liensInternes.includes(href));
+}
 
 export function analyserArticle(e: EntreeRedaction, a: ArticleRedige): Correction[] {
   const pb: Correction[] = [];
@@ -221,56 +286,12 @@ export function analyserArticle(e: EntreeRedaction, a: ArticleRedige): Correctio
   }
 
   // Chiffres : contrat de faits.
-  const nombresDossier = new Map<string, FaitSource[]>();
-  const anneesDossier = new Set<number>([e.maintenant.getUTCFullYear()]);
-  for (const f of e.faits) {
-    anneesDossier.add(Number(f.datePublication.slice(0, 4)));
-    for (const n of nombresDe(`${f.valeur ?? ""} ${f.extrait}`)) {
-      nombresDossier.set(n.cle, [...(nombresDossier.get(n.cle) ?? []), f]);
-      if (n.annee) anneesDossier.add(n.valeur);
-    }
-  }
+  const controlerChiffres = creerControleChiffres(e);
   const verifierSegment = (texte: string, html: string | null, section: Correction["section"]) => {
-    for (const n of nombresDe(texte)) {
-      if (n.annee) {
-        if (!anneesDossier.has(n.valeur)) {
-          pb.push({
-            section,
-            probleme: "chiffre_hors_dossier",
-            attendu: `Année ${n.valeur} absente du dossier`,
-          });
-        }
-        continue;
-      }
-      if (!n.notable) continue;
-      if (n.minutes && n.valeur === 45 && /diagnostic/i.test(texte)) continue;
-      const proprietaires = nombresDossier.get(n.cle);
-      if (!proprietaires) {
-        pb.push({
-          section,
-          probleme: "chiffre_hors_dossier",
-          attendu: `Retirer le chiffre « ${n.cle} » ou le sourcer dans le dossier`,
-        });
-        continue;
-      }
-      const cite =
-        html === null
-          ? proprietaires.some(
-              (f) => f.editeur && texte.toLowerCase().includes(f.editeur.toLowerCase()),
-            )
-          : proprietaires.some((f) => html.includes(f.url));
-      if (!cite) {
-        pb.push({
-          section,
-          probleme: "chiffre_sans_source",
-          attendu: "Citer l'éditeur (lien) et l'année dans le même paragraphe",
-        });
-      }
-    }
+    for (const d of controlerChiffres(texte, html)) pb.push({ section, ...d });
   };
   verifierSegment(a.directAnswer, null, "directAnswer");
   for (const f of a.faq) verifierSegment(`${f.question} ${f.answer}`, null, "faq");
-  const segmenter = (html: string) => html.split(/(?=<(?:p|li|td|h2|h3)[\s>])/i);
   // Un exemple de calcul étiqueté « hypothèses » pose ses propres chiffres : seul ce bloc est exempté.
   const verifierSegments = (segs: string[], section: Correction["section"]) => {
     const hypotheses = marquerBlocsHypotheses(segs);
@@ -335,13 +356,10 @@ export function analyserArticle(e: EntreeRedaction, a: ArticleRedige): Correctio
       pb.push({ section, probleme: "regle_de_marque", attendu: attenduDeMarque(marque) });
     }
   };
-  const urlsDossier = new Set(e.faits.map((f) => f.url));
+  const lienPermis = creerControleLiens(e);
   const controlerLiens = (html: string, section: Correction["section"]) => {
     for (const href of hrefsDe(html)) {
-      const permis = /^https?:/i.test(href)
-        ? urlsDossier.has(href)
-        : e.structure.liensInternes.includes(href);
-      if (hrefInterdit(href) || !permis) {
+      if (!lienPermis(href)) {
         pb.push({
           section,
           probleme: "lien_non_autorise",
