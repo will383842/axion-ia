@@ -87,6 +87,7 @@ describe("liste des messages : filtres repliés", () => {
   const afficher = async (
     searchParams: Record<string, string>,
     forcedTypes?: ReadonlyArray<string>,
+    filtresImposes?: ReadonlyArray<string>,
   ) => {
     render(
       await SubmissionsV2({
@@ -94,6 +95,7 @@ describe("liste des messages : filtres repliés", () => {
         searchParams,
         basePath: "contacts/messages",
         ...(forcedTypes ? { forcedTypes } : {}),
+        ...(filtresImposes ? { filtresImposes } : {}),
       }),
     );
     const repli = screen.getByText("Plus de filtres").closest("details");
@@ -125,5 +127,14 @@ describe("liste des messages : filtres repliés", () => {
     expect((await afficher({ locale: "all" })).open).toBe(false);
     cleanup();
     expect((await afficher({ unifiedType: "presse" }, ["presse"])).open).toBe(false);
+  });
+
+  it("« À traiter » : le filtre posé par la route n'ouvre pas le repli, un filtre choisi oui", async () => {
+    const impose = ["replyStatus"];
+    expect((await afficher({ replyStatus: "unanswered" }, undefined, impose)).open).toBe(false);
+    cleanup();
+    expect(
+      (await afficher({ replyStatus: "unanswered", locale: "en" }, undefined, impose)).open,
+    ).toBe(true);
   });
 });

@@ -45,6 +45,7 @@ export default async function ContactsATraiterPage({ params, searchParams }: Pag
       basePath="contacts/messages"
       perimetre="hors-apporteurs"
       title="À traiter — messages"
+      filtresImposes={["replyStatus"]}
     />
   );
 }

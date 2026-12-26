@@ -168,6 +168,11 @@ interface Props {
   perimetre?: PerimetreSubmissions;
   /** Titre de l'écran : exactement le libellé de son entrée de menu (`admin-nav.ts`). */
   title?: string;
+  /**
+   * Filtres que la route impose elle-même (« À traiter » fixe `replyStatus`) : ils ne comptent
+   * pas pour ouvrir « Plus de filtres », la personne n'a rien filtré.
+   */
+  filtresImposes?: ReadonlyArray<string>;
 }
 
 export async function SubmissionsV2({
@@ -177,6 +182,7 @@ export async function SubmissionsV2({
   forcedTypes,
   perimetre,
   title = "Tous les messages",
+  filtresImposes = [],
 }: Props): Promise<React.ReactElement> {
   const includeArchived = searchParams["includeArchived"] === "true";
   const deleted = searchParams["deleted"] === "true";
@@ -378,6 +384,7 @@ export async function SubmissionsV2({
     "dateTo",
     "replyStatus",
   ].some((cle) => {
+    if (filtresImposes.includes(cle)) return false;
     const valeur = searchParams[cle];
     return Boolean(valeur) && valeur !== "all";
   });
