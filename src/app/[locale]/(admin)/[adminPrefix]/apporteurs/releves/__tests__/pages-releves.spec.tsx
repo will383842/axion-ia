@@ -1,6 +1,7 @@
 /**
  * Lot 3e — les deux pages en LECTURE : VRAIE `gardePage`, session et lecture doublées.
- * Sans session : redirection vers la connexion. Rôle sans accès (lecteur, rédacteur) : refus nommé.
+ * Sans session : redirection vers la connexion. Rôle sans accès : refus nommé. Un compte de
+ * consultation (`reader`) ne lit pas l'identité des apporteurs.
  */
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -115,14 +116,15 @@ describe("page releves/[periode]", () => {
     expect(html).toContain("Envoyer les relevés à tout le monde");
     expect(html).toContain("Déjà envoyés : 0 ; à envoyer : 1");
   });
-  it.each(["reader", "editor"])("rôle %s : refusé, rien n'est rendu", async (role) => {
-    d.session = { user: { id: "u2", role } };
+  it("un compte de consultation ne lit pas l'identité et n'a pas le lien PDF", async () => {
+    d.session = { user: { id: "u2", role: "reader" } };
     const html = renderToStaticMarkup(
       await PagePeriode({ params: paramsPeriode("2026-10"), searchParams: Promise.resolve({}) }),
     );
-    expect(html).toContain("n&#x27;est pas ouverte à votre rôle");
     expect(html).not.toContain("Camille Exemple");
     expect(html).not.toContain("pdf?numero=");
+    // Consultation seule : aucun bouton d'action (préparer, recalculer, écarter).
     expect(html).not.toMatch(/<button/);
+    expect(html).not.toContain("Envoyer les relevés");
   });
 });

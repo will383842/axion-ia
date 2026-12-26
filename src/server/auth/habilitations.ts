@@ -532,13 +532,19 @@ export function peutOuvrirDossierApporteur(
 
 /**
  * La rubrique « Apporteurs d'affaires » de la console : ses pages, routes, actions et exports
- * (décision de Will du 09/12 : « Pilotage et Challenges seulement, aucun nom »). Fermée au rédacteur
- * et au lecteur, SAUF la consultation des challenges et de leur affiche, qui reste sur les gardes
- * communes (liste fermée et testée : `CHALLENGES_EN_CONSULTATION`, `habilitations.spec.ts`). Les
- * autres rôles gardent leurs droits. Refus par défaut sur un rôle inconnu ou absent.
+ * (décision de Will du 09/12). Fermée au rédacteur et au lecteur ; les autres rôles gardent leurs
+ * droits. Refus par défaut sur un rôle inconnu ou absent.
  */
 export function peutOuvrirRubriqueApporteurs(role: string | null | undefined): boolean {
   return peutOuvrirDossierApporteur(role);
+}
+
+/**
+ * Agir sur les entreprises présentées et sur l'issue d'un échange apporteur : administrateurs
+ * seulement. Refus par défaut sur un rôle inconnu ou absent.
+ */
+export function peutAgirSurLesApporteurs(role: string | null | undefined): boolean {
+  return role === "super_admin" || role === "admin";
 }
 
 /**

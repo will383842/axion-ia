@@ -83,8 +83,8 @@ describe("interrupteur éteint : rendu identique au caractère près", () => {
       page.split("\n").filter((l) => l.includes("PourquoiMontantDeLaCommission")),
     ).toHaveLength(2);
     // La garde de session précède toute lecture, inchangée.
-    expect(page.indexOf('gardePage("apporteurs_consultation"')).toBeGreaterThan(-1);
-    expect(page.indexOf('gardePage("apporteurs_consultation"')).toBeLessThan(
+    expect(page.indexOf('gardePage("consultation"')).toBeGreaterThan(-1);
+    expect(page.indexOf('gardePage("consultation"')).toBeLessThan(
       page.indexOf("<PourquoiMontantDeLaCommission"),
     );
   });

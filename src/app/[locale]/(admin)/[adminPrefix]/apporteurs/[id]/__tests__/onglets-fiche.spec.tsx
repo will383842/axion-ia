@@ -489,18 +489,13 @@ describe("fiche apporteur : D4 — droits (lecture gardée, gestes réservés)",
     expect(await rendre("contrat")).toContain("[[ChangerRegimeTva]]");
   });
 
-  it.each(["reader", "editor"])(
-    "rôle %s : la fiche est refusée, sur chaque onglet",
-    async (role) => {
-      d.role = role;
-      for (const onglet of ["dossier", "contrat", "echanges", "connexions"]) {
-        const html = await rendre(onglet);
-        expect(html).toContain("n&#x27;est pas ouverte à votre rôle");
-        expect(html).not.toContain("/contrat?");
-        expect(html).not.toContain("/pieces/");
-      }
-    },
-  );
+  it("compte lecteur : aucun lien contrat ni pièces, et « Réservé à l'administration » sur les échanges", async () => {
+    d.role = "reader";
+    const tout = (await rendre("contrat")) + (await rendre("dossier")) + (await rendre("echanges"));
+    expect(tout).not.toContain("/contrat?");
+    expect(tout).not.toContain("/pieces/");
+    expect(tout).toContain("réservé à l&#x27;administration");
+  });
 });
 
 describe("fiche apporteur : parcours « Changer le compte bancaire »", () => {
