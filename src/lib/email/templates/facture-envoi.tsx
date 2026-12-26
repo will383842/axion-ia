@@ -46,8 +46,8 @@ const COPY = {
         : "",
     preview: (echeance: string) =>
       echeance
-        ? `PDF joint — règlement attendu au plus tard le ${echeance}.`
-        : "PDF joint — coordonnées bancaires sur le document.",
+        ? `PDF joint : règlement attendu au plus tard le ${echeance}.`
+        : "PDF joint : coordonnées bancaires sur le document.",
     attachment: "Le document est joint à cet email au format PDF.",
     questions: "Pour toute question, répondez simplement à cet email.",
     close: "Bien cordialement,\nL'équipe Axion-IA.com",
@@ -62,8 +62,8 @@ const COPY = {
     echeance: (d: string) => (d ? `Payment is due by ${d} (bank details are on the invoice).` : ""),
     preview: (echeance: string) =>
       echeance
-        ? `PDF attached — payment due by ${echeance}.`
-        : "PDF attached — bank details are on the document.",
+        ? `PDF attached: payment due by ${echeance}.`
+        : "PDF attached: bank details are on the document.",
     attachment: "The document is attached to this email in PDF format.",
     questions: "For any question, simply reply to this email.",
     close: "Best regards,\nThe Axion-IA.com team",

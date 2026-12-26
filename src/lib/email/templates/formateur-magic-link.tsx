@@ -62,7 +62,7 @@ export function FormateurMagicLinkEmail({
     >
       <Text style={emailStyles.paragraphStyle}>{salutation({ prenom: p.prenom }, "fr")}</Text>
       <Text style={emailStyles.paragraphStyle}>
-        Votre lien de connexion à l&apos;espace formateur est prêt — il est juste en dessous, et
+        Votre lien de connexion à l&apos;espace formateur est prêt : il est juste en dessous, et
         aucun mot de passe n&apos;est nécessaire. Un clic suffit pour ouvrir votre espace.
       </Text>
 
@@ -76,7 +76,7 @@ export function FormateurMagicLinkEmail({
         Ce lien est <strong>valable {minutes} minutes</strong> et à <strong>usage unique</strong>.{" "}
         {p.ouvertParOrganisme === true
           ? "Nous vous envoyons ce lien pour ouvrir votre espace. S'il n'est plus valable, demandez-en un nouveau à l'adresse ci-dessous."
-          : "Si vous n'êtes pas à l'origine de cette demande, ignorez simplement cet e-mail — aucun accès ne sera ouvert."}
+          : "Si vous n'êtes pas à l'origine de cette demande, ignorez simplement cet e-mail : aucun accès ne sera ouvert."}
       </Text>
       {/*
         Adresse de RETOUR — ajoutée 2026-07-28.
@@ -96,7 +96,7 @@ export function FormateurMagicLinkEmail({
             color: emailStyles.COLORS.textMuted,
           }}
         >
-          Pour revenir plus tard, l&apos;adresse de votre espace est <strong>{espaceUrl}</strong> —
+          Pour revenir plus tard, l&apos;adresse de votre espace est <strong>{espaceUrl}</strong> :
           vous y demanderez un nouveau lien en saisissant cette même adresse e-mail.
         </Text>
       )}

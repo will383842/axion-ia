@@ -124,7 +124,7 @@ const COPY = {
       "Nous y faisons connaissance, nous vous présentons concrètement le fonctionnement du réseau et nous répondons à vos questions. Sans engagement : à l'issue, chacun décide librement de la suite.",
     kitCandidature: "Pour préparer l'échange :",
     dossierCandidature:
-      "Il nous manque encore votre candidature complète : complétez-la avant l'échange — trois minutes, sans CV. Vos coordonnées sont déjà remplies : ",
+      "Il nous manque encore votre candidature complète : complétez-la avant l'échange (trois minutes, sans CV). Vos coordonnées sont déjà remplies : ",
     creneauCandidature: "Réservez votre créneau dès maintenant avec le bouton ci-dessous.",
     ctaCandidature: "Réserver mon créneau",
     // 2026-09-28 (Will) — variante `offre` : texte validé par Will, passé au
@@ -179,7 +179,7 @@ const COPY = {
     creneau:
       "Choisissez vous-même le moment qui vous arrange, en un clic, avec le bouton ci-dessous.",
     dossier:
-      "Si vous ne l'avez pas encore fait, vous pouvez aussi compléter votre candidature — trois minutes, sans CV. Vos coordonnées sont déjà remplies : ",
+      "Si vous ne l'avez pas encore fait, vous pouvez aussi compléter votre candidature (trois minutes, sans CV). Vos coordonnées sont déjà remplies : ",
     dossierLien: "compléter ma candidature",
     cta: "Choisir mon créneau",
   },
@@ -201,7 +201,7 @@ const COPY = {
       "We get acquainted, show you concretely how the network works and answer your questions. No commitment: afterwards, each side freely decides what comes next.",
     kitCandidature: "To prepare for the call:",
     dossierCandidature:
-      "We are still missing your file: please complete it before the call — three minutes, no resume. Your details are already filled in: ",
+      "We are still missing your file: please complete it before the call (three minutes, no resume). Your details are already filled in: ",
     creneauCandidature: "Book yours now with the button below.",
     ctaCandidature: "Book my slot",
     sujetOffre: "Your application at Axion-IA.com: another proposal",
@@ -246,7 +246,7 @@ const COPY = {
       "If you no longer wish to hear from us, one click is enough: the link is at the bottom of this message.",
     creneau: "Pick the time that suits you, in one click, with the button below.",
     dossier:
-      "If you have not done it yet, you can also complete your file — three minutes, no resume. Your details are already filled in: ",
+      "If you have not done it yet, you can also complete your file (three minutes, no resume). Your details are already filled in: ",
     dossierLien: "complete my application",
     cta: "Pick my slot",
   },

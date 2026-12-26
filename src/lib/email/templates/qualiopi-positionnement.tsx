@@ -99,7 +99,7 @@ export function QualiopiPositionnementEmail({
         {salutation({ prenom: p.prenom }, "fr")} avant de commencer, nous avons besoin de connaître
         votre niveau de départ et vos attentes : c&apos;est ce que recueille le{" "}
         <strong>questionnaire de positionnement</strong>. Il prend environ cinq minutes, et il se
-        remplit en ligne — rien à imprimer, rien à renvoyer.
+        remplit en ligne : rien à imprimer, rien à renvoyer.
       </Text>
       <Text style={emailStyles.paragraphStyle}>
         Merci de le remplir <strong>avant le début de la formation</strong>. Vos réponses servent

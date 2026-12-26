@@ -115,8 +115,8 @@ describe("transactionnel : chaque message rendu en 2027", () => {
     ]) {
       const r = avecSujet.get(nom);
       expect(r?.html, nom).toContain('data-bloc="recapitulatif"');
-      expect(decoder(r?.html ?? ""), nom).toContain(`Votre message Sujet ${SUJET}`);
-      expect(r?.text, nom).toContain(SUJET);
+      expect(decoder(r?.html ?? ""), nom).toContain(`Votre message Sujet : ${SUJET}`);
+      expect(r?.text, nom).toContain(`Sujet : ${SUJET}`);
     }
   });
 

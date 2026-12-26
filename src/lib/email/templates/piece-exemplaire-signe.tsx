@@ -95,7 +95,7 @@ const COPY = {
     // et n'a ni le même genre ni d'article. « La pièce <libellé> <n°> » s'accorde toujours.
     body: (pieceDesignee: string) =>
       `La pièce ${pieceDesignee} est désormais signée par l'ensemble des parties. Vous en trouverez l'exemplaire complet en pièce jointe.`,
-    preview: "Toutes les parties ont signé — votre exemplaire est en pièce jointe.",
+    preview: "Toutes les parties ont signé : votre exemplaire est en pièce jointe.",
     // Ce que le destinataire doit RETENIR, et qui n'est écrit nulle part
     // ailleurs : ce PDF est sa copie à lui, pas un accusé de réception.
     conserver: "Ce document fait foi de l'accord conclu entre nous : conservez-le.",
@@ -106,7 +106,7 @@ const COPY = {
     titlePartielle: "Copie de votre signature",
     bodyPartielle: (pieceDesignee: string) =>
       `Votre signature sur la pièce ${pieceDesignee} est bien enregistrée. Vous trouverez en pièce jointe une copie du document portant votre signature.`,
-    previewPartielle: "Votre signature est enregistrée — l'exemplaire complet suivra.",
+    previewPartielle: "Votre signature est enregistrée : l'exemplaire complet suivra.",
     conserverPartielle:
       "D'autres parties doivent encore signer : cette copie n'est pas l'exemplaire final. Celui-ci vous sera adressé dès que toutes les signatures seront réunies.",
     questions:
@@ -118,7 +118,7 @@ const COPY = {
     intro: "Hello,",
     body: (numero: string) =>
       `The document ${numero} has now been signed by all parties. Please find the complete signed copy attached.`,
-    preview: "All parties have signed — your copy is attached.",
+    preview: "All parties have signed: your copy is attached.",
     conserver: "This document evidences the agreement between us: please keep it.",
     qui: (noms: string) => `Signatories: ${noms}.`,
     ref: (n: string) => `Document reference: ${n}`,
@@ -127,7 +127,7 @@ const COPY = {
     titlePartielle: "Copy of your signature",
     bodyPartielle: (numero: string) =>
       `Your signature on the document ${numero} has been recorded. Please find attached a copy of the document bearing your signature.`,
-    previewPartielle: "Your signature is recorded — the complete copy will follow.",
+    previewPartielle: "Your signature is recorded: the complete copy will follow.",
     conserverPartielle:
       "Other parties still have to sign: this copy is not the final document. It will be sent to you once all signatures are collected.",
     questions:
@@ -144,13 +144,13 @@ export const pieceExemplaireSigneSubject = (
   const numero = numeroAffiche(p);
   if (p.partielle === true) {
     return locale === "fr"
-      ? objetCompose("Copie de votre signature —", numero)
-      : objetCompose("Copy of your signature —", numero);
+      ? objetCompose("Copie de votre signature :", numero)
+      : objetCompose("Copy of your signature:", numero);
   }
   // Le NUMÉRO plutôt que l'intitulé : c'est une pièce d'archive, et c'est par
   // son numéro qu'on la retrouve — dans la boîte du client comme au registre.
-  if (locale === "fr") return objetCompose("Votre exemplaire signé —", numero);
-  return objetCompose("Your signed copy —", numero);
+  if (locale === "fr") return objetCompose("Votre exemplaire signé :", numero);
+  return objetCompose("Your signed copy:", numero);
 };
 
 export function PieceExemplaireSigneEmail({

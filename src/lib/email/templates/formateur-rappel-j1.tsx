@@ -58,7 +58,7 @@ export function FormateurRappelJ1Email({
   return (
     <EmailLayout
       famille="C"
-      preview="Lieu, heure d'arrivée et personne à contacter sur place — relisez avant de partir."
+      preview="Lieu, heure d'arrivée et personne à contacter sur place : relisez avant de partir."
       title={titre}
       cta={{ label: "Ouvrir la session dans mon espace", href: p.lienEspace }}
       locale={locale}
@@ -70,8 +70,8 @@ export function FormateurRappelJ1Email({
             {" "}
             à <strong>{p.heureDebutJ1}</strong>
           </>
-        ) : null}{" "}
-        — {p.lieu}.
+        ) : null}
+        {p.lieu ? `, ${p.lieu}` : ""}.
       </Text>
       <Text style={emailStyles.paragraphStyle}>
         {salutation({ prenom: p.prenom }, "fr")} voici tout ce qu&apos;il faut pour arriver au bon

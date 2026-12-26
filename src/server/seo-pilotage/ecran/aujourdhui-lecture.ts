@@ -6,6 +6,7 @@ import { JOURS_FAITS, type ChangementLu, type DepenseLue, type TacheLue } from "
 import type { PassageLu } from "./aujourdhui";
 import { lirePagesModifiees, type LecteurArticles } from "./articles-modifies";
 import { codeCauseEchec } from "./cause-echec";
+import { estSuite, lirePassage } from "../inspection/passage";
 
 const MS_JOUR = 86_400_000;
 
@@ -144,12 +145,69 @@ export function passagesDepuisTravaux(
   }));
 }
 
+/** Un travail que la file tient encore : en train de tourner, ou en attente. */
+export interface TravailOuvert {
+  readonly id?: string | undefined;
+  readonly name: string;
+  /** Début de CE départ (remis à l'heure à chaque reprise). */
+  readonly processedOn?: number | undefined;
+}
+export interface TravauxOuverts {
+  readonly actifs: ReadonlyArray<TravailOuvert>;
+  readonly enAttente: ReadonlyArray<TravailOuvert>;
+  /** Hash du passage de l'inspection (`inspection/passage.ts`), qui survit aux coupures. */
+  readonly passageInspection?: Readonly<Record<string, string>> | null;
+}
+/** Au-delà, un travail « actif » est une trace morte (worker disparu), pas un passage en cours. */
+export const EN_COURS_MAX_MS = 12 * 3_600_000;
+
+/**
+ * Ajoute « en cours » aux tâches que la file tient. L'inspection coupée attend sa suite une minute : le
+ * passage ouvert reste « en cours », depuis son vrai début et avec toutes ses pages.
+ */
+export function ajouterEnCours(
+  taches: ReadonlyArray<TacheLue>,
+  ouverts: TravauxOuverts,
+  maintenant: Date,
+): TacheLue[] {
+  const enCours = new Map<string, NonNullable<TacheLue["enCours"]>>();
+  const noter = (cle: string, debut: number | undefined, pages?: number): void => {
+    if (debut === undefined || maintenant.getTime() - debut > EN_COURS_MAX_MS) return;
+    enCours.set(cle, {
+      depuis: new Date(debut).toISOString(),
+      ...(pages === undefined ? {} : { pages }),
+    });
+  };
+  for (const j of ouverts.actifs) noter(j.name, j.processedOn);
+  const passage = lirePassage(ouverts.passageInspection);
+  const actif = ouverts.actifs.find((j) => j.name === "inspection");
+  const suite = ouverts.enAttente.some((j) => j.name === "inspection" && estSuite(j.id));
+  // Un worker d'avant ce suivi ne tient pas le hash à jour : son job n'y est pas, le hash est ignoré.
+  const suivi = actif ? estSuite(actif.id) || passage?.job === actif.id : suite;
+  if (passage && !passage.fini && suivi) noter("inspection", passage.debut, passage.pages);
+
+  const connues = new Set(taches.map((t) => t.cle));
+  return [
+    ...taches,
+    ...[...enCours.keys()].filter((c) => !connues.has(c)).map((cle) => ({ cle, dernier: null })),
+  ].map((t) => {
+    const e = enCours.get(t.cle);
+    return e ? { ...t, enCours: e } : t;
+  });
+}
+
 export async function lireTaches(
-  lireTravaux: () => Promise<{ reussis: TravailFile[]; echoues: TravailFile[] }>,
+  lireTravaux: () => Promise<{
+    reussis: TravailFile[];
+    echoues: TravailFile[];
+    ouverts?: TravauxOuverts;
+  }>,
+  maintenant: Date = new Date(),
 ): Promise<TacheLue[] | null> {
   try {
-    const { reussis, echoues } = await lireTravaux();
-    return passagesDepuisTravaux(reussis, echoues);
+    const { reussis, echoues, ouverts } = await lireTravaux();
+    const taches = passagesDepuisTravaux(reussis, echoues);
+    return ouverts ? ajouterEnCours(taches, ouverts, maintenant) : taches;
   } catch {
     return null;
   }

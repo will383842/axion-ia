@@ -67,7 +67,7 @@ export const candidatureEntretienRappelSubject = (
   if (p.moment === "j1") {
     return isEn ? `Interview tomorrow at ${p.heure}` : `Entretien demain à ${p.heure}`;
   }
-  return isEn ? `Interview in 1 h — ${p.heure}` : `Entretien dans 1 h — ${p.heure}`;
+  return isEn ? `Interview in 1 h: ${p.heure}` : `Entretien dans 1 h : ${p.heure}`;
 };
 
 export function CandidatureEntretienRappelEmail({
@@ -98,8 +98,8 @@ export function CandidatureEntretienRappelEmail({
   // pré-en-tête dit le format et le lieu — l'information qui décide d'ouvrir
   // quand on cherche son lien de connexion trois minutes avant.
   const preEnTete = isEn
-    ? `${format}${p.lieu ? ` — ${estLien ? "your link is inside" : p.lieu}` : ""}`
-    : `${format}${p.lieu ? ` — ${estLien ? "votre lien est dans le message" : p.lieu}` : ""}`;
+    ? `${format}${p.lieu ? `, ${estLien ? "your link is inside" : p.lieu}` : ""}`
+    : `${format}${p.lieu ? `, ${estLien ? "votre lien est dans le message" : p.lieu}` : ""}`;
 
   return (
     <EmailLayout
@@ -146,8 +146,8 @@ export function CandidatureEntretienRappelEmail({
         {/* La soupape, dite explicitement : un candidat qui aura du retard ne
             prévient que s'il sait qu'il peut répondre à ce message. */}
         {isEn
-          ? "If anything changes — a delay, a conflict — simply reply to this message."
-          : "Si quelque chose change — un retard, un imprévu — répondez simplement à ce message."}
+          ? "If anything changes (a delay, a conflict), simply reply to this message."
+          : "Si quelque chose change (un retard, un imprévu), répondez simplement à ce message."}
       </Text>
     </EmailLayout>
   );

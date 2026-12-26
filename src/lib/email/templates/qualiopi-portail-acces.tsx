@@ -63,7 +63,7 @@ export function QualiopiPortailAccesEmail({
   return (
     <EmailLayout
       famille="A"
-      preview={`Personnel, valable ${duree} — vos attestations et vos questionnaires.`}
+      preview={`Personnel, valable ${duree} : vos attestations et vos questionnaires.`}
       title="Votre lien d'accès"
       cta={{ label: "Accéder à mon espace", href: ctaHref }}
       /* Accès personnel : on ne le recopie pas en clair. */

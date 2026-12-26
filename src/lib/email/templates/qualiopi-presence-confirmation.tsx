@@ -33,7 +33,7 @@ export const qualiopiPresenceConfirmationSubject = (
 ): string => {
   const p = payload as Payload;
   return objetCompose(
-    p.relance === true ? "Rappel : confirmez votre présence —" : "Confirmez votre présence —",
+    p.relance === true ? "Rappel, confirmez votre présence :" : "Confirmez votre présence :",
     p.titreFormation ?? "votre formation",
   );
 };

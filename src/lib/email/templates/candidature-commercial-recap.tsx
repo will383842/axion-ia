@@ -52,8 +52,8 @@ export const candidatureCommercialRecapSubject = (
   const prenom = typeof p.prenom === "string" ? p.prenom.trim() : "";
   const nom = typeof p.nom === "string" ? p.nom.trim() : "";
   const qui = `${prenom} ${nom}`.trim() || "Candidat";
-  const ville = typeof p.ville === "string" && p.ville.trim() ? p.ville.trim() : "—";
-  return `[CANDIDATURE COMMERCIAL] ${qui} — ${ville}`;
+  const ville = typeof p.ville === "string" && p.ville.trim() ? p.ville.trim() : "";
+  return `[CANDIDATURE COMMERCIAL] ${qui}${ville ? `, ${ville}` : ""}`;
 };
 
 const blockTitleStyle = {
@@ -102,10 +102,10 @@ export function CandidatureCommercialRecapEmail({
         experiences.length > 0
           ? `${experiences.length} expérience${experiences.length > 1 ? "s" : ""} déclarée${
               experiences.length > 1 ? "s" : ""
-            } — fiche complète dans ce message.`
-          : "Aucune expérience déclarée — fiche complète dans ce message."
+            }. Fiche complète dans ce message.`
+          : "Aucune expérience déclarée. Fiche complète dans ce message."
       }
-      title={`Candidature commerciale — ${qui}`}
+      title={`Candidature commerciale : ${qui}`}
       {...(p.consoleUrl
         ? { cta: { label: "Ouvrir la fiche en console", href: p.consoleUrl }, ctaSecret: true }
         : {})}
@@ -121,7 +121,7 @@ export function CandidatureCommercialRecapEmail({
           <Text style={blockTitleStyle}>Réponses</Text>
           {rows.map((r, i) => (
             <Text key={i} style={rowStyle}>
-              <strong>{r.label ?? "—"}</strong> : {r.value ?? "—"}
+              <strong>{r.label ?? "Non renseigné"}</strong> : {r.value ?? "non renseigné"}
             </Text>
           ))}
         </>
@@ -132,7 +132,7 @@ export function CandidatureCommercialRecapEmail({
           <Text style={blockTitleStyle}>Parcours (10 dernières années)</Text>
           {experiences.map((e, i) => (
             <Text key={i} style={quoteStyle} className="ax-recap">
-              <strong>{e.titre ?? "—"}</strong>
+              <strong>{e.titre ?? "Poste non renseigné"}</strong>
               {"\n"}
               {[e.lieu, e.periode].filter(Boolean).join(" · ")}
               {e.clients ? `\nClients : ${e.clients}` : ""}

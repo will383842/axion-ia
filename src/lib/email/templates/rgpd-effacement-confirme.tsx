@@ -128,7 +128,7 @@ const COPY = {
     preview: "Keep this message: it is your proof. It is also the last you will receive.",
     intro: "Hello,",
     fait: (d: string) =>
-      `Your erasure request (GDPR article 17) was carried out on ${d}. This message is your confirmation — keep it, it is your proof.`,
+      `Your erasure request (GDPR article 17) was carried out on ${d}. This message is your confirmation. Keep it, it is your proof.`,
     detail: "The following were processed:",
     ligne: (
       dem: number,
