@@ -32,7 +32,7 @@ const afficher = async () =>
       searchParams: Promise.resolve({}),
     }),
   );
-const texte = /Aucun challenge n.est publié pour février\. Sans publication/;
+const texte = /Le 1er février, la page publique ne montrera aucun challenge\. Pour/;
 
 beforeEach(() => {
   h.role = "admin";
@@ -40,13 +40,12 @@ beforeEach(() => {
 });
 
 describe("carte du mois sans challenge", () => {
-  it.each(["super_admin", "admin"])("montrée au rôle %s, avec le lien", async (role) => {
+  it.each(["super_admin", "admin"])("montrée au rôle %s", async (role) => {
     h.role = role;
     await afficher();
     expect(screen.getByText(texte)).toBeTruthy();
-    expect(
-      screen.getByRole("link", { name: "Voir la liste des challenges" }).getAttribute("href"),
-    ).toBe("/fr/gestion/apporteurs/challenges");
+    // La carte est déjà sur la liste : aucun lien vers la page elle-même.
+    expect(document.querySelector('a[href="/fr/gestion/apporteurs/challenges"]')).toBeNull();
   });
   it.each(["editor", "reader", "secretaire", "responsable_qualite"])(
     "cachée au rôle %s",

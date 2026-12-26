@@ -89,12 +89,9 @@ export default async function ChallengesPage({ params, searchParams }: PageProps
       {moisSansChallenge ? (
         <AdminCard as="section">
           <p>
-            Aucun challenge n&apos;est publié pour {moisSansChallenge}. Sans publication, la page
-            publique n&apos;en montrera pas.
+            Le 1er {moisSansChallenge}, la page publique ne montrera aucun challenge. Pour
+            qu&apos;elle en montre un, publiez un challenge qui couvre ce jour.
           </p>
-          <Link href={base} className="underline">
-            Voir la liste des challenges
-          </Link>
         </AdminCard>
       ) : null}
       {tous.length === 0 ? <p>Aucun challenge pour l&apos;instant.</p> : null}
