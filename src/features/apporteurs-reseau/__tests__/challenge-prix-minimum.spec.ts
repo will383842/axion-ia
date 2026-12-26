@@ -230,6 +230,16 @@ describe("réglage absent : une prime validée puis remboursée en entier est to
     await constaterChallengesAvecEtat(APRES);
     expect(h.e.primes[0]!["statut"]).toBe("validee");
   });
+  it("validée et gelée par le constat, commande intacte : le gel reste, on ne suppose rien", async () => {
+    h.e.primes.push(prime("validee"));
+    Object.assign(h.e.commissions[0]!, {
+      litigeDepuis: APRES,
+      litigeMotif: "[prime à reprendre] essai",
+    });
+    commande(h.e, { apporteurId: A1, journees: 2, montantHtCents: 4 * MINI });
+    await constaterChallengesAvecEtat(APRES);
+    expect(h.e.commissions[0]!["litigeDepuis"]).toEqual(APRES);
+  });
   it.each(["a_valider", "a_reprendre"])("%s : rien ne change", async (statut) => {
     h.e.primes.push(prime(statut));
     await constaterChallengesAvecEtat(APRES);
