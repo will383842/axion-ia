@@ -241,7 +241,6 @@ export function ListeApporteursV10(p: ListeApporteursV10Props): React.ReactEleme
           <p>
             <a
               href={`${base}/export?${new URLSearchParams({ onglet: onglet.cle, ...parametresDe(criteres) }).toString()}`}
-              download
               className="admin-button-secondary"
             >
               Exporter la liste (tableur)
