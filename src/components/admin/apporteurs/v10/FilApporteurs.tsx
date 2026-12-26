@@ -9,16 +9,19 @@ import { hrefDe, type Resolution } from "./sections";
 export function FilApporteurs({
   base,
   resolution,
+  rubriqueOuverte = true,
 }: {
   /** `/fr/<adminPrefix>` */
   base: string;
   resolution: Resolution;
+  /** `false` : la page d'accueil de la rubrique est refusée à ce rôle, pas de lien (lot 6-D). */
+  rubriqueOuverte?: boolean;
 }): React.ReactElement {
   const { section, page } = resolution;
   const premiere = section.pages[0];
   const maillons: Array<{ libelle: string; href?: string | undefined }> = [
     { libelle: "Console", href: base },
-    { libelle: "Apporteurs d'affaires", href: `${base}/apporteurs` },
+    { libelle: "Apporteurs d'affaires", href: rubriqueOuverte ? `${base}/apporteurs` : undefined },
     { libelle: section.libelle, href: page && premiere ? hrefDe(base, premiere) : undefined },
   ];
   if (page) maillons.push({ libelle: page.libelle });
@@ -34,15 +37,17 @@ export function FilApporteurs({
           return (
             <li key={`${m.libelle}-${i}`} className="inline-flex items-center gap-x-2">
               {i > 0 ? <span aria-hidden="true">›</span> : null}
-              {dernier ? (
+              {dernier || !m.href ? (
                 <span
-                  aria-current="page"
-                  className="font-medium text-[color:var(--color-admin-fg-soft)]"
+                  aria-current={dernier ? "page" : undefined}
+                  className={
+                    dernier ? "font-medium text-[color:var(--color-admin-fg-soft)]" : undefined
+                  }
                 >
                   {m.libelle}
                 </span>
               ) : (
-                <Link href={m.href ?? base} className={lien}>
+                <Link href={m.href} className={lien}>
                   {m.libelle}
                 </Link>
               )}

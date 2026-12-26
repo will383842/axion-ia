@@ -138,7 +138,7 @@ import {
   type ApporteursNavCounts,
 } from "@/server/admin/apporteurs-nav-counts";
 
-import { peutConsulter } from "@/server/auth/habilitations";
+import { peutConsulter, peutOuvrirRubriqueApporteurs } from "@/server/auth/habilitations";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import { prefixeAdminAttendu, segmentConsole } from "@/lib/prefixe-admin";
 import { metadataConsole } from "@/lib/titre-console";
@@ -242,6 +242,7 @@ function buildNav(
   dossiersEtContrats = false,
   entreesFormateurs: { missions: boolean } = { missions: false },
   virementsAFaire = false,
+  apporteursV10?: ReturnType<typeof entreesApporteursV10>,
 ): NavItem[] {
   // Délègue à la SSOT (src/lib/admin-nav.ts) pour éviter le drift avec
   // AdminCommandPalette qui consomme la même source. Copie mutable (la SSOT
@@ -259,7 +260,7 @@ function buildNav(
       },
       virementsAFaire,
       // Lot DS-20 : `undefined` tant que la console V10 est éteinte = la barre d'avant.
-      apporteursV10: entreesApporteursV10(),
+      apporteursV10,
     }),
   ];
 }
@@ -350,12 +351,20 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
   const missionsConsole = formateursFreelance
     ? await interrupteurAllume("missions_console")
     : false;
+  // Lot 6-D : la barre et ⌘K reçoivent ce que le rôle peut ouvrir.
+  const entrees = entreesApporteursV10();
+  const apporteursV10 = entrees && {
+    ...entrees,
+    rubriqueOuverte: peutOuvrirRubriqueApporteurs(roleSession),
+    trameOuverte: peutVoirLesAppels(roleSession),
+  };
   const nav: NavItem[] = buildNav(
     adminPrefix,
     formateursFreelance,
     dossiersEtContrats,
     { missions: missionsConsole },
     virementsAFaire,
+    apporteursV10,
   );
   const adminBase = `/fr/${adminPrefix}`;
 
@@ -432,7 +441,10 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
       compterQualiopiNav().catch(() => COMPTEURS_VIDES),
       getStaleJobPostingsCount().catch(() => 0),
       peutVoirLesAppels(roleSession) ? getRendezVousAFaireCount().catch(() => 0) : 0,
-      compterApporteursNav().catch(() => APPORTEURS_NAV_VIDES),
+      // Lot 6-D : rien n'est lu ni envoyé pour un rôle à qui la rubrique est fermée.
+      apporteursV10?.rubriqueOuverte === false
+        ? APPORTEURS_NAV_VIDES
+        : compterApporteursNav().catch(() => APPORTEURS_NAV_VIDES),
       formateursFreelance
         ? compterFormateursNav({
             dossiers: dossiersEtContrats,
@@ -601,7 +613,7 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
             <AdminCommandPalette
               adminPrefix={adminPrefix}
               // Lot IMP-17 : « À traiter » dans ⌘K, comme dans le rail (undefined si V10 éteinte).
-              apporteursV10={entreesApporteursV10()}
+              apporteursV10={apporteursV10}
             />
           }
           notifications={
