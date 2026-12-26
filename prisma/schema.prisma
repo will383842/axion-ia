@@ -20070,6 +20070,48 @@ model ChallengeDecisionJournee {
   @@map("challenges_decisions_journees")
 }
 
+/// Facture (ou avoir) REÇUE d'un apporteur qui facture lui-même une prime (lot 4-F1). Pièce comptable : jamais
+/// supprimée (déclencheur), contenu figé dès la saisie, décision prise une fois. Sans clé étrangère.
+/// Deux index uniques PARTIELS en SQL brut (hors `refusee`), que Prisma ne sait pas écrire :
+/// `apporteur_factures_recues_numero_uniq` (apporteur, numéro normalisé) et `..._fichier_uniq` (apporteur, sha256).
+/// rgpd: dossier-client
+model ApporteurFactureRecue {
+  id                 String             @id @default(uuid()) @db.Uuid
+  apporteurId        String             @map("apporteur_id") @db.Uuid
+  /// facture | avoir (CHECK)
+  genre              String             @default("facture") @db.VarChar(10)
+  /// a_controler | conforme | refusee | retiree (CHECK)
+  statut             String             @default("a_controler") @db.VarChar(20)
+  /// Référence interne, donnée à « conforme ».
+  reference          String?            @unique(map: "apporteur_factures_recues_reference_key") @db.VarChar(40)
+  numeroFournisseur  String             @map("numero_fournisseur") @db.VarChar(60)
+  numeroNorme        String             @map("numero_norme") @db.VarChar(60)
+  dateFacture        DateTime           @map("date_facture") @db.Date
+  recueLe            DateTime           @map("recue_le") @db.Date
+  regimeTva          RegimeTvaApporteur @map("regime_tva")
+  numeroTva          String?            @map("numero_tva") @db.VarChar(20)
+  totalHtCents       Int                @map("total_ht_cents")
+  totalTvaCents      Int                @map("total_tva_cents")
+  totalTtcCents      Int                @map("total_ttc_cents")
+  commissionIds      String[]           @map("commission_ids") @db.Uuid
+  factureRectifieeId String?            @map("facture_rectifiee_id") @db.Uuid
+  echeanceLe         DateTime?          @map("echeance_le") @db.Date
+  cleR2              String?            @map("cle_r2") @db.VarChar(300)
+  sha256             String             @db.Char(64)
+  taille             Int
+  mentions           Json?
+  motifCode          String?            @map("motif_code") @db.VarChar(40)
+  motif              String?            @db.VarChar(300)
+  saisiePar          String             @map("saisie_par") @db.VarChar(64)
+  saisieAt           DateTime           @default(now()) @map("saisie_at") @db.Timestamptz(3)
+  decideePar         String?            @map("decidee_par") @db.VarChar(64)
+  decideeAt          DateTime?          @map("decidee_at") @db.Timestamptz(3)
+  majAt              DateTime           @default(now()) @updatedAt @map("maj_at") @db.Timestamptz(3)
+
+  @@index([statut], map: "apporteur_factures_recues_statut_idx")
+  @@map("apporteur_factures_recues")
+}
+
 /// Un apporteur TRAITÉ pour l'annonce d'un challenge : une ligne = il ne sera plus jamais ré-annoncé (première des
 /// trois barrières « une seule fois »). Ni nom, ni adresse : un identifiant et l'issue. Sans clé étrangère.
 /// rgpd: dossier-client

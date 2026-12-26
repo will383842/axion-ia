@@ -207,6 +207,7 @@ describe("les tables du dossier client suivent la personne", () => {
       { modele: "PresentationContact", table: "presentations_contact" },
       { modele: "ChallengeRemiseLot", table: "challenges_remises_lots" },
       { modele: "ChallengeDecisionJournee", table: "challenges_decisions_journees" },
+      { modele: "ApporteurFactureRecue", table: "apporteur_factures_recues" },
     ];
     expect(sansEcrivain.map((m) => m[1]).sort()).toEqual(
       TABLES_SANS_ECRIVAIN.map((t) => t.modele).sort(),

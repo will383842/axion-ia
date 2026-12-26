@@ -322,6 +322,11 @@ export const EXCLUSIONS_EXPORT_DOSSIER: ReadonlyArray<{
     motif:
       "décision à la main sur une Journée d'un challenge : table créée avant sa mise en service, rien n'y est écrit.",
   },
+  {
+    modele: "ApporteurFactureRecue",
+    motif:
+      "facture reçue d'un apporteur : table créée avant sa mise en service, rien n'y est écrit.",
+  },
 ];
 
 /**
@@ -347,6 +352,8 @@ const MODELES_CHALLENGES_HORS_NOTICE: ReadonlyArray<string> = [
   "PresentationContact",
   "ChallengeRemiseLot",
   "ChallengeDecisionJournee",
+  // Lot 4-F1 : à retirer avec son export.
+  "ApporteurFactureRecue",
 ];
 
 /** Le texte de la notice, pour `notice.excludedTables` de l'export. */
