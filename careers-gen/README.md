@@ -7,4 +7,6 @@ titres, marque) : `architecte-cloud-ia`, `consultant-data-strategie`, `consultan
 `data-engineer`, `data-scientist`, `ingenieur-machine-learning`, `ingenieur-mlops`,
 `ingenieur-rag-llm`, `product-manager-ia`, `prompt-engineer`.
 
-Ne pas relancer le seed sur elles : il écraserait ces textes et déplacerait la date de mise à jour.
+🔴 **Ne pas lancer `.github/workflows/careers-grenoble-seed.yml`** : son entrée `dry_run` vaut `false`
+par défaut, et il exécute `scripts/seed-careers-grenoble.ts`, qui réécrit ces 10 offres depuis le dépôt
+(titres, corps, lieu et les autres champs), les repasse en « publiée » et déplace `updatedAt`.

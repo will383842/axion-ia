@@ -21,7 +21,12 @@ import {
   essaiABlanc,
   restaurer,
 } from "../../src/server/careers/retrait-ancien-slogan/ecriture";
-import { PHRASES, SLUGS, sha256 } from "../../src/server/careers/retrait-ancien-slogan/plan";
+import {
+  PHRASES,
+  SLOGAN,
+  SLUGS,
+  sha256,
+} from "../../src/server/careers/retrait-ancien-slogan/plan";
 
 const ACTEUR = "script:retrait-slogan-offres";
 const prisma = new PrismaClient();
@@ -94,14 +99,25 @@ function dire(ligne: string) {
   console.log(ligne);
 }
 
+/** Le texte réellement en base, autour de l'endroit où la phrase est attendue. */
+function extraitLu(bodyFr: string, apresAttendu: string): string {
+  const i = [SLOGAN, apresAttendu, "cabinet", "Axion-IA"]
+    .map((repere) => bodyFr.indexOf(repere))
+    .find((position) => position >= 0);
+  const debut = Math.max(0, (i ?? 0) - 60);
+  return `« ${bodyFr.slice(debut, debut + 260).replace(/\s+/g, " ")} »`;
+}
+
 async function essai() {
   const plan = await essaiABlanc(depot);
   for (const l of plan.lignes) {
     const phrase = PHRASES.find((p) => p.slug === l.slug)!;
     dire(`\n### ${l.slug} : ${l.retrait.etat}`);
     if (l.retrait.etat === "refus") dire(`motif : ${l.retrait.motif}`);
-    dire(`avant : ${phrase.avant}`);
-    dire(`après : ${phrase.apres}`);
+    if (l.retrait.etat === "a-ecrire") {
+      dire(`avant : ${phrase.avant}`);
+      dire(`après : ${phrase.apres}`);
+    } else dire(`lu en base : ${extraitLu(l.avant, phrase.apres)}`);
     dire(
       `statut ${String(l.offre.status)} · updatedAt ${l.updatedAt.toISOString()} · publishedAt ${
         l.offre.publishedAt instanceof Date ? l.offre.publishedAt.toISOString() : "aucun"
