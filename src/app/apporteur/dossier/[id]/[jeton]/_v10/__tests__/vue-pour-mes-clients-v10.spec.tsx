@@ -8,6 +8,7 @@ vi.mock("server-only", () => ({}));
 
 import { CATALOGUE_FICHES } from "@/features/apporteurs-reseau/supports/catalogue";
 import { identiteCarteDe } from "@/features/apporteurs-reseau/carte-visite";
+import { kitDe } from "@/features/apporteurs-reseau/supports/reseaux";
 
 import { VueMesSupports } from "../../_vues/VueMesSupports";
 import { VuePourMesClientsV10 } from "../VuePourMesClientsV10";
@@ -54,28 +55,44 @@ describe("E-08 : les fiches", () => {
     expect(t).toContain("Ce que vous imprimez ou envoyez à un client.");
   });
 
-  it("S11 et S17 (audience apporteur) sont absentes, même validées", async () => {
+  it("S11 et S17 sont sous « Pour moi », jamais parmi les fiches à remettre ni chez l'imprimeur", async () => {
     const html = await rendre();
+    const remettre = /<section id="fiches"[\s\S]*?<\/section>/.exec(html)![0];
+    const pourMoi = /<section id="pour-moi"[\s\S]*?<\/section>/.exec(html)![0];
+    expect(texte(pourMoi)).toContain("Pour vous seul");
+    expect(texte(pourMoi)).toContain("jamais à remettre à un client");
     for (const f of CATALOGUE_FICHES.filter((x) => x.audience === "apporteur")) {
-      expect(html).not.toContain(`/supports/fiche/${f.cle}/pdf`);
-      expect(texte(html)).not.toContain(f.titre);
+      expect(remettre).not.toContain(`/supports/fiche/${f.cle}/pdf`);
+      expect(pourMoi).toContain(`href="${apporteur.base}/supports/fiche/${f.cle}/pdf"`);
+      expect(html).not.toContain(`/supports/fiche/${f.cle}/pdf?sortie=imprimeur`);
     }
   });
 
-  it("les liens PDF sont identiques à ceux de l'ancienne vue pour les fiches clients", async () => {
-    const liensV10 = new Set(
-      [...(await rendre()).matchAll(/href="([^"]*\/supports\/fiche\/[^"]+\/pdf)"/g)].map(
-        (m) => m[1],
-      ),
-    );
-    const ancienne = renderToStaticMarkup(<VueMesSupports ctx={apporteur} q="" carte={null} />);
-    const liensAncienne = new Set(
-      [...ancienne.matchAll(/href="([^"]*\/supports\/fiche\/[^"]+\/pdf)"/g)]
-        .map((m) => m[1])
-        .filter((l) => !/aide-memoire|paiement/.test(l!)),
-    );
-    expect(liensV10.size).toBeGreaterThan(0);
-    expect(liensV10).toEqual(liensAncienne);
+  it("les liens PDF (bureau et imprimeur) sont ceux de l'ancienne vue", async () => {
+    const liens = (h: string) =>
+      new Set(
+        [...h.matchAll(/href="([^"]*\/supports\/fiche\/[^"]+\/pdf[^"]*)"/g)].map((m) => m[1]),
+      );
+    for (const afficheJourneeIa of [false, true]) {
+      const v10 = liens(await rendre({ afficheJourneeIa }));
+      const ancienne = liens(
+        renderToStaticMarkup(
+          <VueMesSupports ctx={apporteur} q="" carte={null} afficheJourneeIa={afficheJourneeIa} />,
+        ),
+      );
+      expect([...v10].some((l) => l!.endsWith("?sortie=imprimeur"))).toBe(true);
+      expect(v10).toEqual(ancienne);
+    }
+  });
+
+  it("PDF pour l'imprimeur : « Comment commander ? » mène au guide de cinq étapes", async () => {
+    const html = await rendre({ afficheJourneeIa: true });
+    expect(texte(html)).toContain("PDF pour l'imprimeur");
+    expect(html).toContain('href="#commander-mes-fiches"');
+    const guide = /<div id="commander-mes-fiches"[\s\S]*?<\/ol>/.exec(html)![0];
+    expect([...guide.matchAll(/<li/g)]).toHaveLength(5);
+    expect(texte(guide)).toContain("recto-verso");
+    expect(texte(await rendre())).not.toContain("La fiche La Journée IA");
   });
 
   it("chaque fiche a un aperçu SVG déclaré width/height, jamais plus large que la carte", async () => {
@@ -107,12 +124,10 @@ describe("E-08 : les fiches", () => {
     expect(vide).not.toContain("data-fiche-vedette");
   });
 
-  it("« Présentations » : une carte « bientôt », sans lien", async () => {
+  it("plus de cadre « Présentations, Bientôt »", async () => {
     const html = await rendre();
-    const bloc = /data-presentations[\s\S]*?<\/li>/.exec(html)![0];
-    expect(texte(bloc)).toContain("Présentations");
-    expect(texte(bloc)).toContain("Bientôt");
-    expect(bloc).not.toContain("<a ");
+    expect(html).not.toContain("data-presentations");
+    expect(texte(html)).not.toMatch(/Présentations|Bientôt/);
   });
 
   it("« Bien imprimer » est présent", async () => {
@@ -125,12 +140,54 @@ describe("E-08 : les fiches", () => {
   });
 });
 
+describe("V-24 : les visuels des réseaux, tout de suite", () => {
+  const kit = kitDe({
+    dossierId: ID,
+    prenom: "Lea",
+    nomAffiche: "Lea Marchand",
+    accord: "f",
+    slug: "lea-m",
+    jetonPhoto: null,
+    palette: "collaboratrice",
+    sansPage: true,
+    secteurs: [],
+    lieu: null,
+    lieuCourt: null,
+    intitule: null,
+    nom: "Lea",
+    url: "https://axion-ia.com",
+    urlCourte: "axion-ia.com",
+  } as Parameters<typeof kitDe>[0]);
+
+  it("les visuels sont montrés sans rien ouvrir, liens sous la base de la personne", async () => {
+    const html = await rendre({ kitReseaux: true, kit });
+    expect(html).toContain("data-visuels-reseaux");
+    expect(html).toContain(`${apporteur.base}/supports/kit-reseaux/facebook/`);
+    expect(html).not.toContain("data-pas-de-kit");
+  });
+
+  it.each(["page-hors-ligne", "sans-accord", "indisponible"] as const)(
+    "pas de kit : la raison est dite (%s)",
+    async (raison) => {
+      const html = await rendre({ kitReseaux: true, kit: null, kitRaison: raison });
+      expect(html).toContain(`data-pas-de-kit="${raison}"`);
+      expect(html).not.toContain("data-visuels-reseaux");
+    },
+  );
+
+  it("éteint ou pendant une recherche : rien", async () => {
+    expect(await rendre({ kit })).not.toContain("data-visuels-reseaux");
+    expect(await rendre({ kitReseaux: true, kit, q: "audit" })).not.toContain("data-kit-visuels");
+  });
+});
+
 describe("E-10 : la carte de visite", () => {
   it("« Télécharger ma carte », jamais « Commander » ; trois PDF de la route existante", async () => {
     const html = await rendre();
-    const t = texte(html);
-    expect(t).toContain("Télécharger ma carte");
-    expect(t).not.toMatch(/command/i);
+    expect(texte(html)).toContain("Télécharger ma carte");
+    expect(texte(/<section id="ma-carte"[\s\S]*?<\/section>/.exec(html)![0])).not.toMatch(
+      /command/i,
+    );
     for (const f of ["recto", "verso", "complet"])
       expect(html).toContain(
         `${apporteur.base}/supports/carte/pdf?format=${f}&amp;accord=m&amp;dl=1`,

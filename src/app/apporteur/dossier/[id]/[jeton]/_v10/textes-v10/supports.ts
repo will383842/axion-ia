@@ -3,10 +3,16 @@
  * Aucun point d'exclamation, aucun décompte, aucun prix, « Axion-IA.com » en entier. Les titres des fiches
  * viennent du catalogue, jamais d'ici.
  */
+import { KIT_RESEAUX } from "@/features/apporteurs-reseau/supports/kit-reseaux-textes";
+
+import { MES_SUPPORTS } from "../../_vues/textes-mes-supports";
+
 export const TEXTES_SUPPORTS = {
   titre: "Pour mes clients",
   intro: "Ce que vous imprimez ou envoyez à un client.",
   ancres: {
+    pourMoi: "Pour moi",
+    reseaux: KIT_RESEAUX.famille.pastille,
     fiches: "Les fiches",
     carte: "Ma carte de visite",
     imprimer: "Bien imprimer",
@@ -26,10 +32,19 @@ export const TEXTES_SUPPORTS = {
     `Aucune fiche ne correspond à « ${q} ». Essayez « journée », « formation » ou « audit ».`,
   voirToutes: "Voir toutes les fiches",
   aucuneFiche: "Aucune fiche n'est encore disponible. Revenez dans quelques jours.",
-  presentations: {
-    titre: "Présentations à montrer",
-    phrase: "Un support à ouvrir devant un dirigeant.",
-    bientot: "Bientôt",
+  // Mêmes mots que l'espace actuel : repris d'une seule source, jamais recopiés.
+  pourMoi: {
+    titre: "Pour moi",
+    phrase: MES_SUPPORTS.familles["Pour moi"].sousTitre,
+    pastille: MES_SUPPORTS.pourVousSeul,
+  },
+  imprimeur: {
+    lien: MES_SUPPORTS.telechargerImprimeur,
+    commentCommander: MES_SUPPORTS.commentCommander,
+    titre: MES_SUPPORTS.commanderFichesTitre,
+    intro: MES_SUPPORTS.commanderFichesIntro,
+    etapes: MES_SUPPORTS.commanderFichesEtapes,
+    journeeIa: MES_SUPPORTS.commanderFichesJourneeIa,
   },
   kit: { phrase: "Pour présenter votre activité sur vos réseaux." },
   carte: {
