@@ -1,0 +1,63 @@
+<header class="bg-terracotta text-white">
+<div class="mx-auto w-full max-w-xl px-4 pt-4 pb-5 sm:px-6">
+<p class="text-[13px] font-bold tracking-[0.08em] uppercase">Axion-IA.com · Votre espace apporteur</p>
+<p class="mt-1 font-serif text-[26px] leading-tight font-medium">Bonjour Camille</p>
+</div>
+</header>
+<main class="mx-auto w-full max-w-xl px-4 pt-5 pb-16 sm:px-6">
+<section aria-labelledby="avenant-titre">
+<h1 id="avenant-titre" class="font-serif text-[26px] leading-tight font-medium tracking-tight">Une mise à jour de votre contrat vous est proposée</h1>
+<p class="text-fg-soft mt-2 text-[16px] leading-relaxed">Vous avez signé la version actuelle ; nous vous proposons la version 9.9. Vous pouvez l&#x27;accepter, ou garder votre version actuelle : cela n&#x27;a aucune conséquence.</p>
+<dl class="bg-paper border-border mt-5 grid gap-2 rounded-2xl border p-4 text-[15px]">
+<div class="flex flex-wrap gap-x-2">
+<dt class="text-fg-soft font-semibold">Votre version actuelle</dt>
+<dd class="text-fg font-bold">9.8</dd>
+</div>
+<div class="flex flex-wrap gap-x-2">
+<dt class="text-fg-soft font-semibold">Proposée le</dt>
+<dd class="text-fg">5 janvier 2027</dd>
+</div>
+<div>
+<dt class="text-fg-soft font-semibold">Empreinte SHA-256 du texte de l&#x27;avenant</dt>
+<dd class="text-fg mt-1 font-mono text-[13px] break-all">2222222222222222222222222222222222222222222222222222222222222222</dd>
+</div>
+</dl>
+</section>
+<section aria-labelledby="avenant-resume" class="mt-6">
+<h2 id="avenant-resume" class="font-serif text-[22px] font-medium">Ce qui change</h2>
+<ul class="bg-paper border-border mt-3 list-disc space-y-2 rounded-2xl border p-4 pl-8 text-[18px] leading-snug font-semibold">
+<li>Changement inventé.</li>
+</ul>
+<p class="text-fg-soft mt-2 text-[15px]">En cas de différence avec ce résumé, le texte complet ci-dessous s&#x27;applique.</p>
+</section>
+<section aria-labelledby="avenant-changements" class="mt-6">
+<h2 id="avenant-changements" class="font-serif text-[22px] font-medium">Les changements</h2>
+<div class="bg-paper border-border mt-3 rounded-2xl border p-4">
+<div class="text-fg text-[15px] leading-relaxed break-words">
+<p class="my-2">Texte d&#x27;avenant inventé.</p>
+</div>
+</div>
+</section>
+<section aria-labelledby="avenant-contrat-complet" class="mt-6">
+<h2 id="avenant-contrat-complet" class="font-serif text-[22px] font-medium">Le contrat version 9.9 (texte complet)</h2>
+<div tabindex="0" role="region" aria-label="Le contrat version 9.9 (texte complet)" class="bg-paper border-border focus-visible:outline-terracotta mt-3 max-h-[max(55vh,24rem)] overflow-y-auto rounded-2xl border p-4 focus-visible:outline-2">
+<div class="text-fg text-[15px] leading-relaxed break-words">
+<p class="my-2">Texte de contrat inventé.</p>
+</div>
+</div>
+</section>
+<div class="mt-6">
+<div id="acceptation">
+</div>
+</div>
+<div data-liens-legaux="" class="text-fg-soft flex flex-wrap gap-x-5 text-[18px] border-border mt-8 border-t pt-4">
+<span class="sr-only">Informations légales</span>
+<a href="/fr/mentions-legales" target="_blank" rel="noreferrer noopener" referrerPolicy="no-referrer" class="inline-flex min-h-[48px] items-center underline underline-offset-4">Mentions légales<span class="sr-only"> (nouvel onglet)</span>
+</a>
+<a href="/fr/conditions-generales" target="_blank" rel="noreferrer noopener" referrerPolicy="no-referrer" class="inline-flex min-h-[48px] items-center underline underline-offset-4">CGV<span class="sr-only"> (nouvel onglet)</span>
+</a>
+<a href="/fr/politique-confidentialite" target="_blank" rel="noreferrer noopener" referrerPolicy="no-referrer" class="inline-flex min-h-[48px] items-center underline underline-offset-4">Confidentialité<span class="sr-only"> (nouvel onglet)</span>
+</a>
+</div>
+<p class="text-fg-muted border-border mt-10 border-t pt-4 text-[14px]">Astuce : ajoutez cette page à vos favoris, ou à l&#x27;écran d&#x27;accueil de votre téléphone, pour retrouver votre espace en un geste.</p>
+</main>

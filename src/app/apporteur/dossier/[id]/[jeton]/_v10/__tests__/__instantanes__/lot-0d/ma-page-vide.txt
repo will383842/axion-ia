@@ -1,0 +1,298 @@
+<div class="bg-bg text-fg min-h-dvh min-[900px]:grid min-[900px]:grid-cols-[260px_1fr]">
+<a href="#contenu" class="sr-only focus:not-sr-only">Aller au contenu</a>
+<aside class="bg-mocha text-mocha-fg sticky top-0 hidden h-dvh flex-col p-5 min-[900px]:flex">
+<p class="text-[18px] font-bold tracking-[0.08em] uppercase">AXION<span class="text-terracotta-on-mocha">·</span>IA</p>
+<nav aria-label="Navigation de l&#x27;espace" class="mt-8 flex flex-col gap-1">
+<a href="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide" class="flex min-h-[48px] items-center gap-3 rounded-xl px-3 text-[16px] font-semibold text-mocha-fg-muted hover:bg-white/10">
+<svg class="h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z">
+</path>
+</svg>
+<span>Accueil</span>
+</a>
+<a href="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/entreprises" class="flex min-h-[48px] items-center gap-3 rounded-xl px-3 text-[16px] font-semibold text-mocha-fg-muted hover:bg-white/10">
+<svg class="h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M4 21V5h10v16M14 9h6v12M8 9h2M8 13h2M8 17h2">
+</path>
+</svg>
+<span>Entreprises</span>
+</a>
+<a href="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/ma-page" aria-current="page" class="flex min-h-[48px] items-center gap-3 rounded-xl px-3 text-[16px] font-semibold bg-terracotta text-white">
+<svg class="h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0">
+</path>
+</svg>
+<span>Ma page web</span>
+</a>
+<a href="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/mes-commissions" class="flex min-h-[48px] items-center gap-3 rounded-xl px-3 text-[16px] font-semibold text-mocha-fg-muted hover:bg-white/10">
+<svg class="h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M12 3v18M17 7H9.5a3 3 0 000 6h5a3 3 0 010 6H6">
+</path>
+</svg>
+<span>Commissions</span>
+</a>
+<a href="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/stats" class="flex min-h-[48px] items-center gap-3 rounded-xl px-3 text-[16px] font-semibold text-mocha-fg-muted hover:bg-white/10">
+<svg class="h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M4 20V10M10 20V4M16 20v-7M2 20h20">
+</path>
+</svg>
+<span>Stats</span>
+</a>
+<a href="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/documents" class="flex min-h-[48px] items-center gap-3 rounded-xl px-3 text-[16px] font-semibold text-mocha-fg-muted hover:bg-white/10">
+<svg class="h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M6 2h9l5 5v15H6zM14 2v6h6">
+</path>
+</svg>
+<span>Documents</span>
+</a>
+<a href="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/factures" class="flex min-h-[48px] items-center gap-3 rounded-xl px-3 text-[16px] font-semibold text-mocha-fg-muted hover:bg-white/10">
+<svg class="h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M6 2h12v20l-3-2-3 2-3-2-3 2zM9 7h6M9 11h6">
+</path>
+</svg>
+<span>Factures</span>
+</a>
+<a href="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/aide" class="flex min-h-[48px] items-center gap-3 rounded-xl px-3 text-[16px] font-semibold text-mocha-fg-muted hover:bg-white/10">
+<svg class="h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M12 22a10 10 0 100-20 10 10 0 000 20zM9.1 9a3 3 0 015.8 1c0 2-3 3-3 3M12 17h.01">
+</path>
+</svg>
+<span>Aide</span>
+</a>
+</nav>
+<div class="mt-auto flex flex-col gap-3 pt-6">
+<div class="flex items-center gap-3">
+<span aria-hidden="true" class="bg-terracotta grid h-10 w-10 place-items-center rounded-full font-bold text-white">C</span>
+<span class="text-[15px] font-semibold">Camille</span>
+</div>
+<form action="javascript:throw new Error(&#x27;React form unexpectedly submitted.&#x27;)">
+<input type="hidden" name="id" value="6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b"/>
+<input type="hidden" name="jeton" value="jeton-valide"/>
+<button type="submit" class="text-mocha-fg-muted flex min-h-[44px] items-center gap-2 rounded-xl px-3 text-[15px] font-semibold hover:bg-white/10">
+<svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M15 3h5v18h-5M10 17l5-5-5-5M15 12H3">
+</path>
+</svg>
+<span>Se déconnecter</span>
+</button>
+</form>
+</div>
+</aside>
+<header class="bg-mocha text-mocha-fg sticky top-0 z-20 flex h-14 items-center justify-between px-4 min-[900px]:hidden">
+<p class="text-[18px] font-bold tracking-[0.08em] uppercase">AXION<span class="text-terracotta-on-mocha">·</span>IA</p>
+<div class="flex items-center gap-1 max-[359px]:gap-0">
+<a href="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/factures" aria-label="Factures" class="flex h-11 w-11 items-center justify-center max-[359px]:w-9">
+<svg class="h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M6 2h12v20l-3-2-3 2-3-2-3 2zM9 7h6M9 11h6">
+</path>
+</svg>
+</a>
+<a href="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/ma-page" aria-label="Ma page web" class="flex h-11 w-11 items-center justify-center max-[359px]:w-9">
+<svg class="h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0">
+</path>
+</svg>
+</a>
+<a href="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/aide" aria-label="Aide" class="flex h-11 w-11 items-center justify-center max-[359px]:w-9">
+<svg class="h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M12 22a10 10 0 100-20 10 10 0 000 20zM9.1 9a3 3 0 015.8 1c0 2-3 3-3 3M12 17h.01">
+</path>
+</svg>
+</a>
+<form action="javascript:throw new Error(&#x27;React form unexpectedly submitted.&#x27;)">
+<input type="hidden" name="id" value="6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b"/>
+<input type="hidden" name="jeton" value="jeton-valide"/>
+<button type="submit" class="text-mocha-fg-muted flex min-h-[44px] items-center gap-2 rounded-xl px-3 text-[15px] font-semibold hover:bg-white/10">
+<svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M15 3h5v18h-5M10 17l5-5-5-5M15 12H3">
+</path>
+</svg>
+<span>Quitter</span>
+</button>
+</form>
+</div>
+</header>
+<main id="contenu" class="mx-auto w-full max-w-5xl px-4 pt-5 pb-28 min-[900px]:px-10 min-[900px]:pb-12">
+<h1 class="font-serif text-[28px] leading-tight font-medium">Ma page web</h1>
+<p class="text-fg-soft mt-1 text-[16px]">pour booster votre visibilité</p>
+<section data-bandeau-page-web="" class="bg-sand mt-5 grid gap-3 rounded-2xl p-4 text-[18px]">
+<p class="leading-snug font-semibold">Faites d&#x27;abord votre page web.</p>
+<a href="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/ma-page" class="bg-terracotta border-terracotta flex min-h-[56px] items-center justify-center rounded-xl border px-5 py-2 text-center text-[18px] leading-snug font-bold text-white">Créer ma page web</a>
+</section>
+<p class="text-fg-soft mt-5 text-[16px] leading-relaxed">Présentez-vous en quelques lignes : votre page apparaît dans l&#x27;équipe de notre site, rubrique « Apporteurs d&#x27;affaires ». Seul votre prénom y figure, jamais votre nom de famille. Vous la relisez avec nous avant sa mise en ligne.</p>
+<p class="text-fg-soft mt-2 text-[16px] leading-relaxed">Sur votre page, l&#x27;entreprise ne peut écrire qu&#x27;à vous.</p>
+<section class="bg-paper border-border mt-5 rounded-2xl border p-4" aria-labelledby="rib-page">
+<h2 id="rib-page" class="font-serif text-[20px] font-medium">Votre compte bancaire</h2>
+<p class="mt-1 text-[16px]">Votre RIB est bien enregistré (FR76 •••• 0000). Rien à faire ici.</p>
+<a href="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide" class="text-terracotta-deep focus-visible:outline-terracotta inline-flex min-h-[48px] items-center gap-2 text-[17px] font-bold underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid mt-1">Changer de compte bancaire</a>
+</section>
+<form class="mt-6 grid gap-8" aria-busy="false">
+<section aria-labelledby="_R_d4_-photo">
+<h2 id="_R_d4_-photo" class="font-serif text-[22px] font-medium">Votre photo (nécessaire pour publier la page)</h2>
+<p class="text-fg-soft mt-1 text-[15px]">Une belle photo où vous présentez bien. Elle sert à votre page.</p>
+<p class="mt-3 text-[16px] font-semibold">Une bonne photo, c&#x27;est :</p>
+<ul class="text-fg-soft mt-1 list-disc pl-5 text-[16px] leading-snug">
+<li>Vous êtes seul(e) sur la photo, le visage bien visible.</li>
+<li>Vous êtes de face, ou presque.</li>
+<li>La photo est nette et bien éclairée.</li>
+<li>Le fond est simple et sans distraction.</li>
+<li>Une tenue professionnelle de votre choix.</li>
+<li>Pas de lunettes de soleil ni de casquette qui cache le regard.</li>
+<li>Ni logo ni texte sur la photo.</li>
+<li>La photo est récente : on doit vous reconnaître.</li>
+</ul>
+<label class="border-terracotta text-terracotta-deep hover:bg-terracotta-soft focus-within:outline-terracotta mt-4 inline-flex min-h-[52px] w-full cursor-pointer items-center justify-center rounded-xl border-2 border-dashed px-4 text-[17px] font-bold focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-solid">
+<input type="file" accept="image/jpeg,image/png,image/webp" class="sr-only" aria-label="Choisir ou prendre une photo" name="photo"/>Choisir ou prendre une photo</label>
+<p class="text-fg-soft mt-1 text-[15px]">JPEG, PNG ou WebP. Depuis votre téléphone, la photo se réduit toute seule.</p>
+</section>
+<section aria-labelledby="_R_d4_-vous" class="grid gap-4">
+<h2 id="_R_d4_-vous" class="font-serif text-[22px] font-medium">Vous</h2>
+<div>
+<label for="_R_d4_-prenom" class="text-fg-soft block text-[15px] font-semibold">Votre prénom (un seul mot)</label>
+<input id="_R_d4_-prenom" required="" maxLength="80" autoComplete="given-name" class="border-border-strong bg-paper focus:border-terracotta focus:outline-terracotta mt-1 block min-h-[52px] w-full rounded-xl border px-3.5 text-[17px] focus:outline-2 focus:outline-offset-1" name="prenom" value="Camille"/>
+<p class="text-fg-soft mt-1 text-[15px]">Prénom seulement : pas de nom de famille.</p>
+</div>
+<div>
+<label for="_R_d4_-lieu" class="text-fg-soft block text-[15px] font-semibold">Votre ville ou département</label>
+<input id="_R_d4_-lieu" required="" maxLength="120" autoComplete="address-level2" class="border-border-strong bg-paper focus:border-terracotta focus:outline-terracotta mt-1 block min-h-[52px] w-full rounded-xl border px-3.5 text-[17px] focus:outline-2 focus:outline-offset-1" name="lieu"/>
+<p class="text-fg-soft mt-1 text-[15px]">Sans adresse ni numéro de rue.</p>
+<label class="mt-3 flex min-h-[48px] items-start gap-3 text-[16px]">
+<input type="checkbox" class="mt-1 size-6 shrink-0" name="afficherVille" value="oui"/>
+<span>Afficher ma ville sur la page (sinon, seul mon département apparaît)</span>
+</label>
+</div>
+<div>
+<label for="_R_d4_-intitule" class="text-fg-soft block text-[15px] font-semibold">Une ligne pour vous présenter</label>
+<input id="_R_d4_-intitule" required="" maxLength="120" class="border-border-strong bg-paper focus:border-terracotta focus:outline-terracotta mt-1 block min-h-[52px] w-full rounded-xl border px-3.5 text-[17px] focus:outline-2 focus:outline-offset-1" name="intitule"/>
+<p class="text-fg-soft mt-1 text-[15px]">Par exemple : « Je présente Axion-IA.com aux dirigeants de PME ».</p>
+</div>
+<div>
+<label for="_R_d4_-presentation" class="text-fg-soft block text-[15px] font-semibold">Parlez-nous de vous</label>
+<textarea id="_R_d4_-presentation" name="presentation" required="" rows="7" minLength="300" maxLength="800" aria-describedby="_R_d4_-presentation-aide" class="border-border-strong bg-paper focus:border-terracotta focus:outline-terracotta mt-1 block min-h-[52px] w-full rounded-xl border px-3.5 text-[17px] focus:outline-2 focus:outline-offset-1 py-3 leading-relaxed">
+</textarea>
+<p id="_R_d4_-presentation-aide" class="text-fg-soft mt-1 text-[15px]">Quelques lignes simples : votre parcours, ce qui vous plaît dans ce rôle. (0 / 300 signes au moins)</p>
+</div>
+<div>
+<label for="_R_d4_-apport" class="text-fg-soft block text-[15px] font-semibold">Ce que vous apportez aux dirigeants</label>
+<textarea id="_R_d4_-apport" name="apport" required="" rows="3" maxLength="800" class="border-border-strong bg-paper focus:border-terracotta focus:outline-terracotta mt-1 block min-h-[52px] w-full rounded-xl border px-3.5 text-[17px] focus:outline-2 focus:outline-offset-1 py-3 leading-relaxed">
+</textarea>
+</div>
+<div>
+<label for="_R_d4_-q-metier_precedent" class="text-fg-soft block text-[15px] font-semibold">Le métier que vous exercez ou avez exercé avant (secteur, durée)</label>
+<textarea id="_R_d4_-q-metier_precedent" name="q_metier_precedent" required="" maxLength="600" rows="4" class="border-border-strong bg-paper focus:border-terracotta focus:outline-terracotta mt-1 block min-h-[52px] w-full rounded-xl border px-3.5 text-[17px] focus:outline-2 focus:outline-offset-1 py-3 leading-relaxed">
+</textarea>
+</div>
+<div>
+<label for="_R_d4_-q-entreprises_connues" class="text-fg-soft block text-[15px] font-semibold">Les types d&#x27;entreprises que vous connaissez le mieux (secteurs, tailles)</label>
+<textarea id="_R_d4_-q-entreprises_connues" name="q_entreprises_connues" required="" maxLength="600" rows="4" class="border-border-strong bg-paper focus:border-terracotta focus:outline-terracotta mt-1 block min-h-[52px] w-full rounded-xl border px-3.5 text-[17px] focus:outline-2 focus:outline-offset-1 py-3 leading-relaxed">
+</textarea>
+</div>
+<div>
+<label for="_R_d4_-q-pourquoi_axion" class="text-fg-soft block text-[15px] font-semibold">Pourquoi présentez-vous Axion-IA.com aux dirigeants ?</label>
+<textarea id="_R_d4_-q-pourquoi_axion" name="q_pourquoi_axion" required="" maxLength="600" rows="4" class="border-border-strong bg-paper focus:border-terracotta focus:outline-terracotta mt-1 block min-h-[52px] w-full rounded-xl border px-3.5 text-[17px] focus:outline-2 focus:outline-offset-1 py-3 leading-relaxed">
+</textarea>
+</div>
+<div>
+<label for="_R_d4_-q-premier_echange" class="text-fg-soft block text-[15px] font-semibold">Comment se passe un premier échange avec vous, concrètement ?</label>
+<textarea id="_R_d4_-q-premier_echange" name="q_premier_echange" required="" maxLength="600" rows="4" class="border-border-strong bg-paper focus:border-terracotta focus:outline-terracotta mt-1 block min-h-[52px] w-full rounded-xl border px-3.5 text-[17px] focus:outline-2 focus:outline-offset-1 py-3 leading-relaxed">
+</textarea>
+</div>
+<div>
+<label for="_R_d4_-q-promesse" class="text-fg-soft block text-[15px] font-semibold">Ce que vous promettez à un dirigeant que vous rencontrez</label>
+<textarea id="_R_d4_-q-promesse" name="q_promesse" required="" maxLength="600" rows="4" class="border-border-strong bg-paper focus:border-terracotta focus:outline-terracotta mt-1 block min-h-[52px] w-full rounded-xl border px-3.5 text-[17px] focus:outline-2 focus:outline-offset-1 py-3 leading-relaxed">
+</textarea>
+</div>
+<div>
+<label for="_R_d4_-langues" class="text-fg-soft block text-[15px] font-semibold">Les langues que vous parlez (séparées par une virgule) (facultatif)</label>
+<input id="_R_d4_-langues" maxLength="200" class="border-border-strong bg-paper focus:border-terracotta focus:outline-terracotta mt-1 block min-h-[52px] w-full rounded-xl border px-3.5 text-[17px] focus:outline-2 focus:outline-offset-1" name="langues"/>
+</div>
+<details class="bg-paper border-border rounded-2xl border p-4">
+<summary class="min-h-[44px] cursor-pointer text-[17px] font-bold">Pour une page plus riche (facultatif)</summary>
+<div class="mt-3 grid gap-4">
+<div>
+<label for="_R_d4_-q-terrain_phrase" class="text-fg-soft block text-[15px] font-semibold">Quelle phrase entendez-vous le plus souvent chez les dirigeants quand vous parlez d&#x27;IA ? (facultatif)</label>
+<textarea id="_R_d4_-q-terrain_phrase" name="q_terrain_phrase" maxLength="600" rows="4" class="border-border-strong bg-paper focus:border-terracotta focus:outline-terracotta mt-1 block min-h-[52px] w-full rounded-xl border px-3.5 text-[17px] focus:outline-2 focus:outline-offset-1 py-3 leading-relaxed">
+</textarea>
+</div>
+<div>
+<label for="_R_d4_-q-terrain_temps_perdu" class="text-fg-soft block text-[15px] font-semibold">Quelle tâche voyez-vous le plus souvent faire perdre du temps aux entreprises ? (facultatif)</label>
+<textarea id="_R_d4_-q-terrain_temps_perdu" name="q_terrain_temps_perdu" maxLength="600" rows="4" class="border-border-strong bg-paper focus:border-terracotta focus:outline-terracotta mt-1 block min-h-[52px] w-full rounded-xl border px-3.5 text-[17px] focus:outline-2 focus:outline-offset-1 py-3 leading-relaxed">
+</textarea>
+</div>
+<div>
+<label for="_R_d4_-q-terrain_comprendre" class="text-fg-soft block text-[15px] font-semibold">Qu&#x27;aimeriez-vous qu&#x27;un dirigeant comprenne en une phrase sur l&#x27;IA ? (facultatif)</label>
+<textarea id="_R_d4_-q-terrain_comprendre" name="q_terrain_comprendre" maxLength="600" rows="4" class="border-border-strong bg-paper focus:border-terracotta focus:outline-terracotta mt-1 block min-h-[52px] w-full rounded-xl border px-3.5 text-[17px] focus:outline-2 focus:outline-offset-1 py-3 leading-relaxed">
+</textarea>
+</div>
+<div>
+<label for="_R_d4_-q-reseaux" class="text-fg-soft block text-[15px] font-semibold">Associations, clubs ou réseaux d&#x27;entreprises dont vous faites partie (facultatif) (facultatif)</label>
+<textarea id="_R_d4_-q-reseaux" name="q_reseaux" maxLength="600" rows="4" class="border-border-strong bg-paper focus:border-terracotta focus:outline-terracotta mt-1 block min-h-[52px] w-full rounded-xl border px-3.5 text-[17px] focus:outline-2 focus:outline-offset-1 py-3 leading-relaxed">
+</textarea>
+</div>
+</div>
+</details>
+</section>
+<section aria-labelledby="_R_d4_-accord">
+<h2 id="_R_d4_-accord" class="font-serif text-[22px] font-medium">Votre accord</h2>
+<div class="bg-paper border-border mt-3 rounded-2xl border p-4">
+<p class="text-[17px] font-bold">Ma page dans l&#x27;équipe</p>
+<p class="text-fg-soft mt-2 text-[16px] leading-relaxed">L&#x27;Apporteur est présenté dans l&#x27;équipe du site de la Société, rubrique « Apporteurs d&#x27;affaires », sur une page à son prénom seulement : son nom de famille n&#x27;y figure jamais. Cette page comporte la photo que l&#x27;Apporteur remet avec les pièces de son dossier et les réponses qu&#x27;il a données ; il peut la relire avant sa mise en ligne. Elle est établie pour la durée du contrat : elle est retirée du site et la photo est effacée à la fin du contrat, quelle qu&#x27;en soit la cause. L&#x27;Apporteur peut en demander le retrait à tout moment, sans délai ; ce retrait n&#x27;est pas un manquement et n&#x27;a aucun effet sur sa rémunération. Cette page ne crée aucun lien de subordination ni de représentation entre l&#x27;Apporteur et la Société. L&#x27;Apporteur confirme cette clause en cochant la case prévue à cet effet.</p>
+</div>
+<label class="mt-4 flex min-h-[48px] items-start gap-3 text-[17px] font-semibold">
+<input type="checkbox" class="mt-1 size-6 shrink-0"/>
+<span>Je confirme la clause « Ma page dans l&#x27;équipe » et j&#x27;accepte que ma page soit créée.</span>
+</label>
+<p class="text-fg-soft mt-1 text-[15px]">Sans cette case, la page ne peut pas être publiée. La date de votre accord est conservée.</p>
+</section>
+<button type="submit" class="bg-terracotta hover:bg-terracotta-deep focus-visible:outline-terracotta disabled:bg-sand-deep disabled:text-fg-soft inline-flex min-h-[56px] w-full items-center justify-center rounded-2xl px-6 text-[18px] font-bold text-white focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-solid disabled:cursor-not-allowed">Envoyer ma page web pour relecture</button>
+</form>
+<a href="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide" class="text-terracotta-deep focus-visible:outline-terracotta inline-flex min-h-[48px] items-center gap-2 text-[17px] font-bold underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid mt-8">← Retour à l&#x27;accueil</a>
+<div data-liens-legaux="" class="text-fg-soft flex flex-wrap gap-x-5 text-[18px] border-border mt-10 border-t pt-4">
+<span class="sr-only">Informations légales</span>
+<a href="/fr/mentions-legales" target="_blank" rel="noreferrer noopener" referrerPolicy="no-referrer" class="inline-flex min-h-[48px] items-center underline underline-offset-4">Mentions légales<span class="sr-only"> (nouvel onglet)</span>
+</a>
+<a href="/fr/conditions-generales" target="_blank" rel="noreferrer noopener" referrerPolicy="no-referrer" class="inline-flex min-h-[48px] items-center underline underline-offset-4">CGV<span class="sr-only"> (nouvel onglet)</span>
+</a>
+<a href="/fr/politique-confidentialite" target="_blank" rel="noreferrer noopener" referrerPolicy="no-referrer" class="inline-flex min-h-[48px] items-center underline underline-offset-4">Confidentialité<span class="sr-only"> (nouvel onglet)</span>
+</a>
+</div>
+</main>
+<nav aria-label="Navigation de l&#x27;espace" class="bg-mocha fixed inset-x-0 bottom-0 z-20 grid h-[calc(64px+env(safe-area-inset-bottom))] auto-cols-fr grid-flow-col pb-[env(safe-area-inset-bottom)] min-[900px]:hidden max-[359px]:h-[calc(88px+env(safe-area-inset-bottom))] max-[359px]:auto-cols-auto max-[359px]:auto-rows-[44px] max-[359px]:grid-flow-row max-[359px]:grid-cols-3">
+<a href="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide" class="flex flex-col items-center justify-center gap-1 text-[11px] max-[359px]:gap-0.5 text-mocha-fg-muted">
+<svg class="h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z">
+</path>
+</svg>
+<span>Accueil</span>
+</a>
+<a href="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/entreprises" class="flex flex-col items-center justify-center gap-1 text-[11px] max-[359px]:gap-0.5 text-mocha-fg-muted">
+<svg class="h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M4 21V5h10v16M14 9h6v12M8 9h2M8 13h2M8 17h2">
+</path>
+</svg>
+<span>Entreprises</span>
+</a>
+<a href="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/mes-commissions" class="flex flex-col items-center justify-center gap-1 text-[11px] max-[359px]:gap-0.5 text-mocha-fg-muted">
+<svg class="h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M12 3v18M17 7H9.5a3 3 0 000 6h5a3 3 0 010 6H6">
+</path>
+</svg>
+<span>Commissions</span>
+</a>
+<a href="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/stats" class="flex flex-col items-center justify-center gap-1 text-[11px] max-[359px]:gap-0.5 text-mocha-fg-muted">
+<svg class="h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M4 20V10M10 20V4M16 20v-7M2 20h20">
+</path>
+</svg>
+<span>Stats</span>
+</a>
+<a href="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/documents" class="flex flex-col items-center justify-center gap-1 text-[11px] max-[359px]:gap-0.5 text-mocha-fg-muted">
+<svg class="h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M6 2h9l5 5v15H6zM14 2v6h6">
+</path>
+</svg>
+<span>Documents</span>
+</a>
+</nav>
+</div>
+<script>addEventListener("submit",function(a){if(!a.defaultPrevented){var c=a.target,d=a.submitter,e=c.action,b=d;if(d){var f=d.getAttribute("formAction");null!=f&&(e=f,b=null)}"javascript:throw new Error('React form unexpectedly submitted.')"===e&&(a.preventDefault(),b?(a=document.createElement("input"),a.name=b.name,a.value=b.value,b.parentNode.insertBefore(a,b),b=new FormData(c),a.parentNode.removeChild(a)):b=new FormData(c),a=c.ownerDocument||c,(a.$$reactFormReplay=a.$$reactFormReplay||[]).push(c,d,b))}});</script>
