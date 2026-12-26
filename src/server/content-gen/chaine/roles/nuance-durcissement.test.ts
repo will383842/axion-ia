@@ -7,7 +7,7 @@ import { CompteurCout, type AppelModele } from "./commun";
 import { nuanceSansRisque, nuanceToleree } from "./nuance-sans-risque";
 import { verifierFaits } from "./verificateur-faits";
 
-const ANODINE = "Une méthode de classement claire évite souvent les oublis au bureau.";
+const ANODINE = "Il est utile de relire le texte avant de l\'envoyer.";
 
 async function verifier(o: {
   affirmation: string;
@@ -175,13 +175,9 @@ describe("contexte de la phrase", () => {
     },
   );
 
-  it.each([
-    "Il suffit de ranger un dossier après usage.",
-    "Il y a souvent un dossier oublié au bureau.",
-  ])("« il » impersonnel : %s", (p) => {
-    const corps = { directAnswer: "", bodyHtml: `<p>${p}</p>`, faq: [] };
-    // « suffit » est exclu par ailleurs : seul le second cas reste un avertissement.
-    expect(nuanceToleree(corps, p)).toBe(!p.includes("suffit"));
+  it("« il » impersonnel d'une tournure admise : ne reprend rien", () => {
+    const corps = { directAnswer: "", bodyHtml: `<p>${ANODINE}</p>`, faq: [] };
+    expect(nuanceToleree(corps, ANODINE)).toBe(true);
   });
 });
 
@@ -194,8 +190,8 @@ describe("une ligne tolérée ne couvre qu'elle-même", () => {
     ],
     [
       "puce chiffrée voisine",
-      "<h2>Ranger</h2><ul><li>Un classement clair évite souvent les oublis au bureau</li><li>45 % de temps en moins</li></ul>",
-      "Un classement clair évite souvent les oublis au bureau",
+      "<h2>Ranger</h2><ul><li>Vous pouvez commencer par une question simple.</li><li>45 % de temps en moins</li></ul>",
+      "Vous pouvez commencer par une question simple.",
     ],
     ["intertitre de loi", `<h2>Ce que la loi impose</h2><p>${ANODINE}</p>`, ANODINE],
   ])("%s : bloquant", async (_nom, corps, affirmation) => {

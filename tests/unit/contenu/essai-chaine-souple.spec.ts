@@ -780,7 +780,7 @@ describe("C44 : trace et rejeu", () => {
   });
   afterEach(() => rmSync(dossier, { recursive: true, force: true }));
 
-  const PHRASE = "Une méthode de classement claire évite souvent les oublis au bureau.";
+  const PHRASE = "Il est utile de relire le texte avant de l'envoyer.";
   const FAUX = "La loi oblige chaque bureau à classer ses dossiers papier.";
   const URL_FAIT = "https://exemple.gouv.fr/page";
   const article = {

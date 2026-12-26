@@ -16,7 +16,7 @@
 
 import { createHash } from "node:crypto";
 
-import { avenantEnVigueur, sansAvenantGarantie, versionNormalisee } from "../regle-attribution";
+import { avenantEnVigueur, avenantsEnregistres, versionNormalisee } from "../regle-attribution";
 import { TEXTE_AVENANT_APPEL_V1 } from "./texte-option-appel-modele";
 
 export { TEXTE_AVENANT_APPEL_V1 };
@@ -28,8 +28,11 @@ export const VERSION_AVENANT_APPEL = "option-appel-v1";
 export const EMPREINTE_MODELE_AVENANT_APPEL =
   "0793caea8fd6e737f186f817ceea9602ca240be61ea7d33591711fc2387e2a43";
 
-/** Versions du contrat auxquelles l'avenant s'applique (article 1.3). 2.10, 2.6 et toute autre : refus. */
-export const VERSIONS_CONTRAT_AVENANT_APPEL: readonly string[] = ["2.8", "2.9", "2.11"];
+/**
+ * Versions du contrat auxquelles l'avenant s'applique (article 1.3 ; 2.13 : article 5.4 de l'avenant n° 4).
+ * 2.10, 2.6 et toute autre : refus.
+ */
+export const VERSIONS_CONTRAT_AVENANT_APPEL: readonly string[] = ["2.8", "2.9", "2.11", "2.13"];
 
 /** Les deux cases, libellés EXACTS du texte (article 16.1). */
 export const CASES_AVENANT_APPEL = [
@@ -185,7 +188,7 @@ function plusGrande(a: string, b: string): string {
 /**
  * La version du contrat en vigueur pour l'avenant d'appel à l'instant `a` : celle de la signature, ou celle
  * d'un avenant de contrat ENREGISTRÉ et déjà en vigueur (`avenantEnVigueur`), la plus haute des deux. Rend la
- * version seulement si elle est admise (2.8, 2.9, 2.11) ; sinon `null`. L'avenant n° 3 (2.12) est ignoré : il ne
+ * version seulement si elle est admise (2.8, 2.9, 2.11, 2.13) ; sinon `null`. L'avenant n° 3 (2.12) est ignoré : il ne
  * change que le paragraphe « Garantie » et ne retire pas le droit à cet avenant.
  */
 export function versionContratPourAvenantAppel(
@@ -194,7 +197,10 @@ export function versionContratPourAvenantAppel(
   a: Date,
 ): string | null {
   const signee = versionDeSignature(signature);
-  const enVigueur = avenantEnVigueur(sansAvenantGarantie(avenantsContrat), a);
+  const sansLeNumero3 = avenantsEnregistres(avenantsContrat)
+    .map((x) => x.avenant)
+    .filter((x) => versionCibleDe(x) !== "2.12");
+  const enVigueur = avenantEnVigueur(sansLeNumero3, a);
   const cible = enVigueur === null ? null : versionNormalisee(versionCibleDe(enVigueur));
   const retenue = signee && cible ? plusGrande(signee, cible) : (signee ?? cible);
   return retenue && VERSIONS_CONTRAT_AVENANT_APPEL.includes(retenue) ? retenue : null;

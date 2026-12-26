@@ -21,6 +21,8 @@ const { bd, tx } = vi.hoisted(() => {
     alertes: [] as Ligne[],
     prises: [] as Ligne[],
     avenants: [] as Ligne[],
+    /** Résiliation enregistrée (une par apporteur). */
+    resiliations: [] as Ligne[],
     conflit: false,
     /** Appelée au début de la première écriture conditionnelle : simule une écriture concurrente. */
     avantEcriture: null as null | (() => void),
@@ -74,6 +76,18 @@ const { bd, tx } = vi.hoisted(() => {
         bd.retraits.find(
           (r) => r.apporteurId === where.apporteurId && (where.remisLe !== null || !r.remisLe),
         ) ?? null,
+    },
+    apporteurReseau: {
+      findUnique: async ({ where }: any) => {
+        const a = bd.presentations.find((p) => p.apporteurId === where.id)?.apporteur;
+        return a
+          ? { ...a, resilieAt: a.statut === "resilie" ? new Date("2026-11-08T23:00:00Z") : null }
+          : null;
+      },
+    },
+    apporteurResiliation: {
+      findUnique: async ({ where }: any) =>
+        bd.resiliations.find((r) => r.apporteurId === where.apporteurId) ?? null,
     },
     apporteurAvenant: {
       findMany: async ({ where }: any) => bd.avenants.filter((a) => correspond(a, where)),
@@ -267,6 +281,7 @@ beforeEach(() => {
     "ecartements",
     "alertes",
     "avenants",
+    "resiliations",
     "prises",
   ] as const)
     bd[k].length = 0;
@@ -379,6 +394,39 @@ describe("validerParRendezVous", () => {
     const r = await validerParRendezVous(saisie("p1"), MAINTENANT);
     expect(r).toMatchObject({ ok: false });
     expect(bd.presentations[0]!["statut"]).toBe("reservee");
+  });
+
+  // Contrat terminé entre la prise et la tenue du rendez-vous : le droit suit la version et qui a résilié.
+  it.each([
+    ["2.11, la Société avec préavis", "2.11", "societe", "11.1", true],
+    ["2.11, l'apporteur", "2.11", "apporteur", "11.1", false],
+    ["2.11, manquement", "2.11", "societe", "11.2", false],
+    ["2.9, la Société avec préavis", "2.9", "societe", "11.1", false],
+    ["2.11, aucune résiliation enregistrée", "2.11", null, "", false],
+  ])(
+    "apporteur résilié (%s) : validée = %s",
+    async (_n, version, initiative, fondement, attendu) => {
+      entreprise("p1", A1, {
+        apporteur: { statut: "resilie", signatureApporteur: { version } },
+      });
+      if (initiative) bd.resiliations.push({ apporteurId: A1, initiative, fondement });
+      const r = await validerParRendezVous(saisie("p1"), MAINTENANT);
+      expect(r.ok).toBe(attendu);
+      expect(bd.presentations[0]!["statut"]).toBe(attendu ? "confirmee" : "reservee");
+      if (attendu)
+        expect(bd.presentations[0]!["protegeeJusquAt"]).toEqual(new Date("2027-05-10T10:00:00Z"));
+      else if (!r.ok) expect(r.message).toMatch(/contrat de cet apporteur est terminé/);
+    },
+  );
+
+  it("contrat résilié avec maintien : une présentation coupée (terminée, sans échéance) reste refusée", async () => {
+    entreprise("p1", A1, {
+      statut: "terminee",
+      confirmeeAt: null,
+      apporteur: { statut: "resilie", signatureApporteur: { version: "2.11" } },
+    });
+    bd.resiliations.push({ apporteurId: A1, initiative: "societe", fondement: "11.1" });
+    expect((await validerParRendezVous(saisie("p1"), MAINTENANT)).ok).toBe(false);
   });
 
   it("apporteur retiré du réseau : permis, avec un avertissement", async () => {
