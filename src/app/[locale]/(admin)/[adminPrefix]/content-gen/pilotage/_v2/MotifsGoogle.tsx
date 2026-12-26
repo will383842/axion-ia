@@ -21,7 +21,7 @@ export function MotifsGoogle({ donnees }: { readonly donnees: VueMotifs | null }
     return (
       <AdminCard>
         <div className="space-y-2">
-          <h3 className="text-base font-semibold">
+          <h3 id="idx-motifs" className="text-base font-semibold">
             Raisons pour lesquelles des pages ne sont pas dans Google
           </h3>
           <p className="text-sm text-[color:var(--color-admin-warning-fg)]">
@@ -60,7 +60,7 @@ export function MotifsGoogle({ donnees }: { readonly donnees: VueMotifs | null }
   return (
     <AdminCard>
       <div className="space-y-4">
-        <h3 className="text-base font-semibold">
+        <h3 id="idx-motifs" className="text-base font-semibold">
           Raisons pour lesquelles des pages ne sont pas dans Google
         </h3>
         <p className="admin-meta-block">

@@ -15,12 +15,18 @@ import {
   bancPossible,
   ID_THEME,
   ouvrirBanc,
+  PAGE_REPRISE,
   panneEcriture,
+  poserArticleVille,
   poserCorrection,
   poserExplorees,
+  poserJamaisAffichee,
+  poserPistes,
   poserProposition,
+  poserTextesPublies,
   poserTheme,
   regler,
+  SIGNALEMENT,
   THEME,
   TITRE_AVANT,
   titreEnBase,
@@ -866,6 +872,62 @@ test.describe("Visibilité, les gestes @visibilite", () => {
     }
   });
 
+  test("Exploration : « en attente de Google » et « écart » sont deux comptes, un faux écart n'est plus compté", async () => {
+    const lignes: Array<[string, string, string, string]> = [
+      ["/fr/e2e-choisie", "au_plan", "indexable", "indexe"],
+      ["/fr/e2e-exploree", "au_plan", "indexable", "explore_non_indexe"],
+      ["/fr/e2e-inconnue", "au_plan", "indexable", "inconnue_google"],
+      ["/fr/e2e-noindex", "au_plan", "indexable", "noindex"],
+      ["/fr/galerie/e2e-a/telecharger", "telecharger", "bloquee_voulue", "inconnue_google"],
+      ["/fr/galerie/e2e-b/telecharger", "telecharger", "bloquee_voulue", "indexe_bloque_robots"],
+      ["/api/markdown/faq/e2e", "markdown_ferme", "introuvable_voulue", "introuvable_404"],
+    ];
+    await banc.prisma.seoUrlConnue.deleteMany({});
+    await banc.prisma.seoUrlConnue.createMany({
+      data: lignes.map(([chemin, famille, etatAttendu, dernierCode]) => ({
+        adresse: `https://axion-ia.com${chemin}`,
+        chemin,
+        famille,
+        etatAttendu,
+        dernierCode,
+        inspecteLe: new Date(),
+        vuPlanLe: new Date(),
+      })),
+    });
+    try {
+      await ouvrir(page, "exploration");
+      const ligne = (famille: string) =>
+        principal(page)
+          .locator("tr:visible")
+          .filter({ hasText: famille })
+          .first()
+          .locator("td, th")
+          .allInnerTexts();
+      // Famille, adresses, dont voulues, en attente, écarts.
+      expect((await ligne("Pages du plan du site, à indexer")).slice(1)).toEqual([
+        "4",
+        "4",
+        "2",
+        "1",
+      ]);
+      expect((await ligne("Téléchargements")).slice(1)).toEqual(["2", "2", "0", "1"]);
+      expect((await ligne("Versions texte de pages non indexées")).slice(1)).toEqual([
+        "1",
+        "1",
+        "0",
+        "0",
+      ]);
+      await dit(page, "Pages à indexer, en attente de Google");
+      await dit(page, /Google contredit le site/);
+      await ouvrir(page, "sante");
+      await dit(page, "1 adresse à indexer est contredite par Google.");
+      // Rien n'est supprimé : les sept adresses sont toujours en base.
+      expect(await banc.prisma.seoUrlConnue.count()).toBe(lignes.length);
+    } finally {
+      await banc.prisma.seoUrlConnue.deleteMany({});
+    }
+  });
+
   /** Tout ce qui se clique ou se remplit dans les sept onglets, une fois chacun. */
   async function commandes(): Promise<string[]> {
     const vues = new Set<string>();
@@ -985,5 +1047,58 @@ test.describe("Visibilité, les gestes @visibilite", () => {
         "Vue",
       ].sort((a, b) => a.localeCompare(b, "fr")),
     );
+  });
+
+  // ── Pistes « Jamais affichée » ───────────────────────────────────────────────────────────────
+
+  test("une page « noindex » voulue n'est plus une piste, à l'Équipe ni à la Santé", async () => {
+    const dijon = "/fr/implantations/bourgogne-franche-comte/dijon";
+    const langueux = "/fr/implantations/bretagne/langueux";
+    await poserJamaisAffichee(banc.prisma, dijon, true);
+    await poserJamaisAffichee(banc.prisma, langueux, false);
+    await ouvrir(page, "equipe");
+    await expect(fiche(dijon)).toContainText("Jamais affichée");
+    await expect(principal(page)).not.toContainText(langueux);
+    await ouvrir(page, "sante");
+    await expect(principal(page)).toContainText(`Piste : ${dijon}`);
+    await expect(principal(page)).not.toContainText(langueux);
+    // Rien n'est supprimé : la ligne reste en base.
+    expect(await banc.prisma.seoOpportunite.count({ where: { cible: langueux } })).toBe(1);
+  });
+
+  test("plus de 100 pistes : « À décider par une personne » reste plein, sans semaine passée", async () => {
+    await poserPistes(banc.prisma);
+    await ouvrir(page, "equipe");
+    const decider = principal(page).locator("section[aria-labelledby='opp-signalements']");
+    await expect(decider).toContainText(SIGNALEMENT);
+    await expect(decider).not.toContainText("e2e-vieux-signalement");
+    const pistes = principal(page).locator("section[aria-labelledby='opp-pistes']");
+    await expect(pistes.locator("tbody tr")).toHaveCount(100);
+    await expect(pistes.locator("tbody tr").filter({ hasText: PAGE_REPRISE })).toHaveCount(1);
+    await ouvrir(page, "sante");
+    await expect(principal(page)).toContainText(`Piste : ${PAGE_REPRISE} : 1 piste d'amélioration`);
+  });
+
+  test("« Changements publiés » : titre et adresse de l'article, ou « introuvable », jamais un identifiant", async () => {
+    const t = await poserTextesPublies(banc.prisma);
+    await ouvrir(page, "equipe");
+    const publies = principal(page).locator("section[aria-labelledby='sec-publies']");
+    const ligne = publies.locator("tr:visible").filter({ hasText: t.titre });
+    await expect(ligne).toContainText(t.page);
+    await expect(ligne).toContainText("Texte de l'article");
+    await expect(
+      publies.locator("tr:visible").filter({ hasText: "Article introuvable" }),
+    ).toHaveCount(1);
+    for (const identifiant of [t.articleId, t.disparu]) {
+      await expect(publies).not.toContainText(identifiant);
+    }
+  });
+
+  test("articles de villes : la région porte son vrai nom", async () => {
+    await poserArticleVille(banc.prisma);
+    await ouvrir(page, "google", "&releve=villes");
+    const regions = principal(page).getByRole("table", { name: "Articles « ville » par région" });
+    await expect(regions).toContainText("Île-de-France");
+    await expect(regions).not.toContainText("ile-de-france");
   });
 });

@@ -9,6 +9,7 @@ import { tacheMesurePr, type BaseMesurePr } from "../../mesure-pr/tache";
 import { CIBLES_HORS_PAGE, exigerColonnesRegistre } from "../registre";
 
 const t0 = new Date("2026-12-01T10:00:00Z");
+const articleTranslation = { findMany: async () => [] };
 
 describe("registre unique (P-autonomie-8)", () => {
   it("les lignes PR et gabarit ne sont pas des modifications de page", () => {
@@ -27,6 +28,7 @@ describe("registre unique (P-autonomie-8)", () => {
       ...extra,
     });
     const r = await lireDecisions({
+      articleTranslation,
       seoModification: {
         findMany: async (a: unknown) =>
           JSON.stringify(a).includes('"proposee"')
@@ -48,6 +50,7 @@ describe("registre unique (P-autonomie-8)", () => {
   it("écran : « annuler » seulement pour un type que l'annulation sait traiter", async () => {
     const types = ["article", "plan", "page_statique", "faq", "redirection_301", "pr", "gabarit"];
     const r = await lireDecisions({
+      articleTranslation,
       seoModification: {
         findMany: async (a: unknown) =>
           JSON.stringify(a).includes('"proposee"')
@@ -68,6 +71,7 @@ describe("registre unique (P-autonomie-8)", () => {
     const lire = async (mesureApres: unknown) =>
       (
         await lireDecisions({
+          articleTranslation,
           seoModification: {
             findMany: async (a: unknown) =>
               JSON.stringify(a).includes('"proposee"')
@@ -82,6 +86,7 @@ describe("registre unique (P-autonomie-8)", () => {
 
   it("colonnes absentes : l'écran relit sans elles, rien n'est inventé", async () => {
     const r = await lireDecisions({
+      articleTranslation,
       seoModification: {
         findMany: async (a: unknown) => {
           const { select } = a as { select?: Record<string, boolean> };

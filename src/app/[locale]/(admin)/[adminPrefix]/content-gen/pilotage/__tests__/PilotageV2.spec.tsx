@@ -46,6 +46,7 @@ vi.mock("../_v2/MoteursIa", () => ({ MoteursIa: () => <p>note-de-citabilite</p> 
 vi.mock("../_v2/VisitesIA", () => ({ VisitesIA: () => <p>visites-ia</p> }));
 
 import type { ModeleActif } from "@/server/seo-pilotage/ecran/modele";
+import type { VueRobots404 } from "@/server/seo-pilotage/lecture-unique/robots-404";
 import { PilotageV2 } from "../_v2/PilotageV2";
 
 const base: ModeleActif = {
@@ -120,6 +121,39 @@ const rendre = (modele: Parameters<typeof PilotageV2>[0]["modele"], onglet?: str
   renderToStaticMarkup(<PilotageV2 modele={modele} adminPrefix="admin" onglet={onglet} />);
 
 describe("PilotageV2", () => {
+  it("liste coupée : l'écran dit combien de lignes ne sont pas montrées, sinon rien", () => {
+    const coupe = rendre(
+      { ...base, opportunitesTotal: { pistes: 743, signalements: 1 } },
+      "equipe",
+    );
+    expect(coupe).toContain("Lignes montrées : 1 sur 743");
+    expect(coupe.match(/Lignes montrées/g)).toHaveLength(1);
+    expect(rendre(base, "equipe")).not.toContain("Lignes montrées");
+  });
+
+  it("404 par robot : dans la section où mène la carte « Exploration » de la Santé ; rien sans accès", () => {
+    const exploration = (robots404: VueRobots404 | undefined) =>
+      renderToStaticMarkup(
+        <PilotageV2 modele={base} adminPrefix="admin" onglet="exploration" robots404={robots404} />,
+      );
+    const vue: VueRobots404 = {
+      mesureLe: "2026-12-25T06:37:00.000Z",
+      perime: false,
+      jours: ["2026-12-24"],
+      joursIncomplets: 0,
+      robots: [{ robot: "GPTBot", total: 5, gabarits: [{ gabarit: "/fr/blog/*", nombre: 5 }] }],
+    };
+    const section = exploration(vue).split(' id="expl-releves"')[1] ?? "";
+    expect(section.split("Contrôles automatiques et accessibilité")[0]).toContain("GPTBot");
+    expect(exploration(undefined)).not.toContain("expl-robots-404");
+  });
+
+  it("plus rien d'ouvert : ne prétend pas que le calcul n'a rien trouvé", () => {
+    const html = rendre({ ...base, opportunites: [] }, "equipe");
+    expect(html).toContain("Aucune piste ouverte au dernier calcul");
+    expect(html).not.toContain("rien enregistré");
+  });
+
   it("pilotage éteint : les blocs Google disent « Suivi éteint », sans chiffres", () => {
     const google = rendre({ etat: "eteint" }, "google");
     expect(google).toContain("Suivi éteint");

@@ -44,6 +44,8 @@ export interface ModeleActif {
   readonly pages: LignePageEcran[] | null;
   readonly requetes: LigneRequeteEcran[] | null;
   readonly opportunites: OpportuniteEcran[] | null;
+  /** Lignes ouvertes en tout : `opportunites` est coupée à 100 par liste. */
+  readonly opportunitesTotal?: { readonly pistes: number; readonly signalements: number } | null;
   readonly imports: ImportEcran[] | null;
 }
 

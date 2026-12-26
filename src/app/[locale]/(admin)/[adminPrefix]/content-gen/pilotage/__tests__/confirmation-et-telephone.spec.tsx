@@ -27,6 +27,7 @@ const proposition = {
 };
 const enMesure = {
   id: "m1",
+  titre: "Un exemple d'article",
   page: "/fr/blog/exemple",
   champ: "metaTitle",
   etat: "appliquee",
@@ -90,5 +91,8 @@ describe("téléphone : les décisions ne dépendent pas du défilement latéral
     const h = renderToStaticMarkup(<EnMesure lignes={[enMesure]} />);
     expect(h).toContain("md:hidden");
     expect(h).toContain("fin de la mesure le 29/12/2026");
+    // Titre ET adresse, dans le tableau comme dans la fiche du téléphone.
+    expect(h.match(/Un exemple d&#x27;article/g)).toHaveLength(2);
+    expect(h.match(/\/fr\/blog\/exemple/g)).toHaveLength(2);
   });
 });

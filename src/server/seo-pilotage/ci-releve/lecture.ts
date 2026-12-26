@@ -7,7 +7,8 @@
  * erreur sur la release en service ». Lecture SEULE :
  * - GitHub : API publique des runs, des jobs et des annotations (le dépôt est public ; le jeton
  *   `GITHUB_READ_TOKEN`, s'il est posé, n'achète que du quota). Jamais d'artefact recopié, jamais le
- *   texte d'une annotation ni d'un journal : des nombres.
+ *   texte d'une annotation ni d'un journal : des nombres. Le nombre de liens cassés est lu dans une
+ *   annotation de forme FIXE écrite par `liens-casses.yml` ; toute autre annotation est comptée, pas lue.
  * - Sentry : `SENTRY_READ_TOKEN` (jeton de lecture de P-obs-5, sans repli sur le jeton de build) et
  *   `SENTRY_ORG_SLUG` ; seulement le NOMBRE d'erreurs vues pour la première fois sur la release.
  * Ni jeton, ni URL, ni contenu ne sortent de ce module. Une lecture impossible donne « indisponible »,
@@ -52,8 +53,8 @@ interface ControleGitHub {
   readonly workflow: string;
   /** Début du nom du job (les noms portent parfois un détail entre parenthèses). */
   readonly job: string;
-  /** Job non bloquant : sa réussite dit seulement qu'il a tourné. */
-  readonly nonBloquant?: boolean;
+  /** Sa réussite ne dit rien sans le nombre de liens cassés de son annotation. */
+  readonly compteLiens?: boolean;
   /** Le commit du passage n'est pas celui mesuré : ne pas l'afficher. */
   readonly sansCommit?: boolean;
 }
@@ -78,7 +79,7 @@ export const CONTROLES_GITHUB: ReadonlyArray<ControleGitHub> = [
     titre: "Liens cassés (lychee, chaque semaine)",
     workflow: "liens-casses.yml",
     job: "Liens cassés",
-    nonBloquant: true,
+    compteLiens: true,
   },
 ];
 
@@ -128,6 +129,57 @@ function enTetesGitHub(env: Env): Record<string, string> {
     Accept: "application/vnd.github+json",
     "X-GitHub-Api-Version": "2022-11-28",
   };
+}
+
+/** Annotation écrite par `liens-casses.yml` (étape « Compter les liens cassés »). */
+const COMPTE_LIENS =
+  /^liens-casses=(\d{1,7}) adresses=(\d{1,7}) pages=(\d{1,7}) pages-en-erreur=(\d{1,7}) refus=(\d{1,7}) delais=(\d{1,7})$/;
+
+export interface CompteLiens {
+  readonly casses: number;
+  readonly adresses: number;
+  readonly pages: number;
+  readonly pagesEnErreur: number;
+  readonly refus: number;
+  readonly delais: number;
+}
+
+/** Compte de liens cassés d'un message d'annotation ; `null` si ce n'est pas exactement la forme attendue. */
+export function lireCompteLiens(message: unknown): CompteLiens | null {
+  const m = typeof message === "string" ? COMPTE_LIENS.exec(message.trim()) : null;
+  if (!m) return null;
+  return {
+    casses: Number(m[1]),
+    adresses: Number(m[2]),
+    pages: Number(m[3]),
+    pagesEnErreur: Number(m[4]),
+    refus: Number(m[5]),
+    delais: Number(m[6]),
+  };
+}
+
+const accord = (n: number, un: string, plusieurs: string): string =>
+  `${String(n)} ${n > 1 ? plusieurs : un}`;
+
+function constatLiens(c: CompteLiens): string {
+  const parties = [
+    `${c.casses === 0 ? "Aucun lien cassé" : accord(c.casses, "lien cassé", "liens cassés")} sur ${accord(c.adresses, "adresse trouvée", "adresses trouvées")} dans ${pluriel(c.pages, "page")}`,
+  ];
+  if (c.pagesEnErreur > 0) {
+    parties.push(
+      accord(c.pagesEnErreur, "page du plan ne répond pas", "pages du plan ne répondent pas"),
+    );
+  }
+  if (c.refus > 0) {
+    parties.push(
+      `${accord(c.refus, "lien refusé", "liens refusés")} par un autre site, à ouvrir à la main`,
+    );
+  }
+  if (c.delais > 0)
+    parties.push(
+      accord(c.delais, "adresse non vérifiée (trop lente)", "adresses non vérifiées (trop lentes)"),
+    );
+  return `${parties.join(" ; ")}.`;
 }
 
 interface JobGitHub {
@@ -204,6 +256,7 @@ export async function releverControleGitHub(
 
   // Compteurs d'annotations (le job EST le check run) : niveaux seulement, jamais le texte.
   let compteurs = "annotations non lues";
+  let liens: CompteLiens | null = null;
   if (typeof job.id === "number") {
     const a = await lireJson(
       deps,
@@ -211,6 +264,10 @@ export async function releverControleGitHub(
       enTetes,
     );
     if (a.ok && Array.isArray(a.corps)) {
+      if (c.compteLiens) {
+        for (const x of a.corps as Array<{ message?: unknown }>)
+          liens ??= lireCompteLiens(x.message);
+      }
       const niveaux = (a.corps as Array<{ annotation_level?: unknown }>).map(
         (x) => x.annotation_level,
       );
@@ -221,6 +278,22 @@ export async function releverControleGitHub(
   }
   const echecs = etapesEnEchec > 0 ? `, ${pluriel(etapesEnEchec, "étape")} en échec` : "";
 
+  if (conclusion === "success" && c.compteLiens) {
+    const base = { cle: c.cle, titre: c.titre, date, sha };
+    // Réussi mais sans compte (passage d'avant ce compte, annotation illisible) : on ne sait pas.
+    if (liens === null) {
+      return {
+        ...base,
+        etat: "indisponible",
+        constat: "Passage terminé, mais le nombre de liens cassés n'a pas pu être lu.",
+      };
+    }
+    return {
+      ...base,
+      etat: liens.casses > 0 || liens.pagesEnErreur > 0 ? "echec" : "ok",
+      constat: constatLiens(liens),
+    };
+  }
   if (conclusion === "success") {
     return {
       cle: c.cle,
@@ -228,9 +301,7 @@ export async function releverControleGitHub(
       etat: "ok",
       date,
       sha,
-      constat: c.nonBloquant
-        ? `Passage terminé (non bloquant : le détail reste dans le rapport du passage, non recopié) ; ${compteurs}.`
-        : `Réussi ; ${compteurs}.`,
+      constat: `Réussi ; ${compteurs}.`,
     };
   }
   if (conclusion === "failure" || conclusion === "timed_out") {
@@ -240,7 +311,7 @@ export async function releverControleGitHub(
       etat: "echec",
       date,
       sha,
-      constat: `${conclusion === "timed_out" ? "Délai dépassé" : "En échec"}${echecs} ; ${compteurs}.`,
+      constat: `${conclusion === "timed_out" ? "Délai dépassé" : "En échec"}${echecs} ; ${compteurs}.${c.compteLiens ? " Les liens n'ont pas été contrôlés." : ""}`,
     };
   }
   return {

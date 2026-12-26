@@ -178,6 +178,7 @@ describe("Feu « Écarts » : un inventaire lu n'est pas « pas encore de relev�
       aClasser: 0,
       controlees: 3,
       ecartsIndexables,
+      attenteIndexables: 0,
       majLe: "2026-03-10",
     }).find((f) => f.cle === "ecarts");
   it.each([0, 2])("%i écart(s) : le pied donne le jour de l'inventaire", (n) => {

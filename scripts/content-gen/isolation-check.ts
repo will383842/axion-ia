@@ -877,6 +877,8 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   // Pilotage SEO : fonctions pures de rapprochement de textes (par l'adaptateur), table de réglages des retraits, test des apparences.
   "src/server/seo-pilotage/articles-ville/releve.ts",
   "src/server/seo-pilotage/corrections-auto/tache.ts",
+  // « Changements publiés » : rubrique d'un article (pour son adresse), par l'adaptateur ; lecture seule.
+  "src/server/seo-pilotage/ecran/articles-modifies.ts",
   // O8 (articles explorés) : doublon de sujet, suites de mots et rubrique d'un article, par l'adaptateur ; lecture seule.
   "src/server/seo-pilotage/explorees/__tests__/sujet-proche.spec.ts",
   "src/server/seo-pilotage/explorees/proposer.ts",

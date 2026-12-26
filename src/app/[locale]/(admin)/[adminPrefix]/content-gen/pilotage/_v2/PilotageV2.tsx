@@ -46,6 +46,8 @@ import { Aujourdhui } from "./Aujourdhui";
 import { AlertesSeoEtats, type LigneAlerteSeo } from "./AlertesSeoEtats";
 import { Exploration } from "./Exploration";
 import { PassagesRobots } from "./PassagesRobots";
+import { Robots404 } from "./Robots404";
+import type { VueRobots404 } from "@/server/seo-pilotage/lecture-unique/robots-404";
 import type { VueRobots } from "@/server/seo-pilotage/lecture-unique/exploration-robots";
 import type { NotesParPage } from "@/server/seo-pilotage/citabilite/tache";
 import { AnalytiqueHoraire } from "./AnalytiqueHoraire";
@@ -409,13 +411,29 @@ function Requetes({
   );
 }
 
-function Opportunites({ lignes }: { readonly lignes: OpportuniteEcran[] | null }) {
+/** Liste coupée : le dire, avec le nombre total. */
+function Coupe({ montrees, total }: { readonly montrees: number; readonly total: number }) {
+  if (total <= montrees) return null;
+  return (
+    <p className="admin-meta-block">
+      Lignes montrées : {nombre(montrees)} sur {nombre(total)}, par ordre de priorité.
+    </p>
+  );
+}
+
+function Opportunites({
+  lignes,
+  total,
+}: {
+  readonly lignes: OpportuniteEcran[] | null;
+  readonly total: ModeleActif["opportunitesTotal"];
+}) {
   if (lignes === null) return <Indisponible quoi="Les opportunités" />;
   if (lignes.length === 0) {
     return (
       <AdminEmptyState
         title="Aucune opportunité pour l'instant"
-        description="Le calcul de la semaine n'a rien enregistré. En mode observation, rien n'est modifié sur le site."
+        description="Aucune piste ouverte au dernier calcul. En mode observation, rien n'est modifié sur le site."
       />
     );
   }
@@ -437,6 +455,7 @@ function Opportunites({ lignes }: { readonly lignes: OpportuniteEcran[] | null }
         <h2 id="opp-pistes" className="text-base font-semibold">
           Pistes classées par priorité
         </h2>
+        <Coupe montrees={aTraiter.length} total={total?.pistes ?? 0} />
         <AdminTable
           columns={colonnes}
           rows={aTraiter}
@@ -451,6 +470,7 @@ function Opportunites({ lignes }: { readonly lignes: OpportuniteEcran[] | null }
         <p className="admin-meta-block">
           Fusionner deux pages, retirer une page de Google : le système ne le fait jamais seul.
         </p>
+        <Coupe montrees={signalements.length} total={total?.signalements ?? 0} />
         <AdminTable
           columns={colonnes}
           rows={signalements}
@@ -720,6 +740,8 @@ interface Props {
   readonly inventaire?: VueInventaire | null | undefined;
   /** Onglet « Exploration », administrateurs : passages des robots (`null` = pas encore de relevé). */
   readonly passagesRobots?: VueRobots | "illisible" | null | undefined;
+  /** 404 par robot d'IA : mêmes règles d'accès et mêmes absences que `passagesRobots`. */
+  readonly robots404?: VueRobots404 | "illisible" | null | undefined;
   /** Onglet « Google » : notes « citable par une IA », lues une fois (`null` = jamais calculées). */
   readonly notesIa?: NotesParPage | "illisible" | null | undefined;
   /** Onglet « Exploration », administrateurs : sous-domaines relevés (`null` = pas encore). */
@@ -811,6 +833,7 @@ export function PilotageV2({
   envoisBing,
   actualitesAnciennes,
   passagesRobots,
+  robots404,
   notesIa = null,
   prospectsObjectifs,
   calendrier = null,
@@ -948,14 +971,16 @@ export function PilotageV2({
           ) : null}
           {clarity !== undefined ? <ClarityBloc donnees={clarity} /> : null}
           {audience ? <AudienceSite audience={audience} /> : null}
-          {prospectsAutorise ? (
-            <Prospects donnees={prospects} />
-          ) : (
-            <AdminEmptyState
-              title="Réservé aux administrateurs"
-              description="Les prospects et les demandes de contact ne sont visibles que par les administrateurs."
-            />
-          )}
+          <div id="bloc-prospects">
+            {prospectsAutorise ? (
+              <Prospects donnees={prospects} />
+            ) : (
+              <AdminEmptyState
+                title="Réservé aux administrateurs"
+                description="Les prospects et les demandes de contact ne sont visibles que par les administrateurs."
+              />
+            )}
+          </div>
         </div>
       ) : null}
       {actif === "google" && !m ? <SuiviEteint /> : null}
@@ -972,14 +997,17 @@ export function PilotageV2({
               <ImagesVideos donnees={imagesVideos} />
             </Section>
           ) : null}
-          {apparences !== undefined || enrichisInspection !== undefined ? (
-            <Section id="sec-enrichis" titre="Résultats enrichis">
-              {apparences !== undefined ? <ResultatsEnrichis donnees={apparences} /> : null}
-              {enrichisInspection !== undefined ? (
-                <EnrichisInspection donnees={enrichisInspection} />
-              ) : null}
-            </Section>
-          ) : null}
+          {/* Ancre à part : la section est absente quand l'archive est éteinte. */}
+          <div id="bloc-enrichis">
+            {apparences !== undefined || enrichisInspection !== undefined ? (
+              <Section id="sec-enrichis" titre="Résultats enrichis">
+                {apparences !== undefined ? <ResultatsEnrichis donnees={apparences} /> : null}
+                {enrichisInspection !== undefined ? (
+                  <EnrichisInspection donnees={enrichisInspection} />
+                ) : null}
+              </Section>
+            ) : null}
+          </div>
           {controleImages ? (
             <Section id="sec-controle-images" titre="Contrôle des images">
               <ControleImages {...controleImages} />
@@ -1021,9 +1049,15 @@ export function PilotageV2({
       ) : null}
       {actif === "exploration" ? (
         <div className="space-y-6">
-          <Exploration inventaire={inventaire} adminPrefix={adminPrefix} sorties={sortiesPlan} />
-          {passagesRobots !== undefined ? <PassagesRobots vue={passagesRobots} /> : null}
-          {releveSondes !== undefined ? <RedirectionsEtRendu releve={releveSondes} /> : null}
+          <div id="expl-inventaire">
+            <Exploration inventaire={inventaire} adminPrefix={adminPrefix} sorties={sortiesPlan} />
+          </div>
+          {/* Ancre à part : les passages des robots manquent à un éditeur, la section suivante non. */}
+          <div id="expl-releves" className="space-y-6">
+            {passagesRobots !== undefined ? <PassagesRobots vue={passagesRobots} /> : null}
+            {robots404 !== undefined ? <Robots404 vue={robots404} /> : null}
+            {releveSondes !== undefined ? <RedirectionsEtRendu releve={releveSondes} /> : null}
+          </div>
           <ControlesCi lignes={controlesCi} />
           <AnalytiqueHoraire vue={horaire} />
           {sousDomaines !== undefined ? <SousDomaines releve={sousDomaines} /> : null}
@@ -1053,18 +1087,20 @@ export function PilotageV2({
             ) : null}
             {iaBing?.sources !== undefined ? <SourcesTraficBloc donnees={iaBing.sources} /> : null}
           </Section>
-          {iaBing?.panelIa !== undefined ? (
-            <Section id="sec-panel-ia" titre="Citations dans les réponses d'IA">
-              <PanelIaBloc donnees={iaBing.panelIa} />
+          <div id="bloc-citations-ia" className="space-y-8">
+            {iaBing?.panelIa !== undefined ? (
+              <Section id="sec-panel-ia" titre="Citations dans les réponses d'IA">
+                <PanelIaBloc donnees={iaBing.panelIa} />
+              </Section>
+            ) : null}
+            <Section id="sec-geo-concurrents" titre="Concurrents dans les réponses d'IA">
+              <GeoConcurrentsBloc
+                donnees={iaBing?.geoConcurrents ?? null}
+                saisie={iaBing?.saisieConcurrents ?? null}
+                peutModifier={voitLArgent}
+              />
             </Section>
-          ) : null}
-          <Section id="sec-geo-concurrents" titre="Concurrents dans les réponses d'IA">
-            <GeoConcurrentsBloc
-              donnees={iaBing?.geoConcurrents ?? null}
-              saisie={iaBing?.saisieConcurrents ?? null}
-              peutModifier={voitLArgent}
-            />
-          </Section>
+          </div>
           <Section id="sec-ia-generative" titre="Réponses d'IA : Google et Bing">
             <IaGoogleApiBloc donnees={iaBing?.iaGoogleApi ?? null} />
             <IaGenerativeBloc
@@ -1088,7 +1124,7 @@ export function PilotageV2({
       {actif === "equipe" && m ? (
         <div className="space-y-8">
           <Section id="sec-pistes" titre="Pistes d'amélioration">
-            <Opportunites lignes={m.opportunites} />
+            <Opportunites lignes={m.opportunites} total={m.opportunitesTotal} />
           </Section>
           <Section id="sec-avalider" titre="À valider">
             <Propositions
