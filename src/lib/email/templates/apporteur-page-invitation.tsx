@@ -146,7 +146,12 @@ export function ApporteurPageInvitationEmail({
           {exemple ? (
             <Text style={para}>
               {COPY_PAGE_INVITATION.ligneExemple}{" "}
-              <Link href={exemple}>{COPY_PAGE_INVITATION.liensExemple}</Link>
+              <Link
+                href={exemple}
+                style={{ color: emailStyles.COLORS.accent, textDecoration: "underline" }}
+              >
+                {COPY_PAGE_INVITATION.liensExemple}
+              </Link>
             </Text>
           ) : null}
           {photo ? (
