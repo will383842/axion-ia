@@ -2,6 +2,8 @@
 // le formulaire (FormulaireAide, composant client) est construit par la page et passé en propriété,
 // comme pour l'ancienne vue. « Proposer une idée », « Signaler une difficulté » et « Mes demandes »
 // viennent avec le lot des retours (E2, E5) : ils ne sont rendus nulle part ici.
+import { cloneElement, isValidElement } from "react";
+
 import { documentsRemis } from "@/features/apporteurs-reseau/documents-remis";
 
 import { ActionReservee } from "../_vues/ActionReservee";
@@ -13,6 +15,13 @@ import { LIEN } from "./compte/CartesCompte";
 import { TEXTES_AIDE_V10 as T } from "./textes-v10/aide";
 
 const CLES_TUTORIELS = ["guide", "fiche-commissions", "charte", "outils"] as const;
+
+/** Le formulaire est partagé avec l'espace actuel : le nouveau dessin lui demande ses textes en 18 px. */
+function lisible(formulaire: React.ReactNode): React.ReactNode {
+  return isValidElement<{ corps18?: boolean }>(formulaire) && typeof formulaire.type !== "string"
+    ? cloneElement(formulaire, { corps18: true })
+    : formulaire;
+}
 
 export function VueAideV10({
   ctx,
@@ -35,7 +44,11 @@ export function VueAideV10({
 
       <Carte>
         <EnTeteSection titre={T.poser.titre} phrase={T.poser.phrase} />
-        {enConsole || !formulaire ? <ActionReservee libelle={T.poser.titre} /> : formulaire}
+        {enConsole || !formulaire ? (
+          <ActionReservee libelle={T.poser.titre} />
+        ) : (
+          lisible(formulaire)
+        )}
       </Carte>
 
       <Carte>
@@ -69,7 +82,9 @@ export function VueAideV10({
               <summary className="focus-visible:outline-terracotta flex min-h-[48px] cursor-pointer items-center px-4 text-[18px] font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid">
                 {x.q}
               </summary>
-              <p className="text-fg-soft px-4 pb-4 text-[18px] leading-relaxed">{x.r}</p>
+              <p className="text-fg-soft px-4 pb-4 text-[18px] leading-relaxed [overflow-wrap:anywhere]">
+                {x.r}
+              </p>
             </details>
           ))}
         </div>

@@ -82,7 +82,10 @@ export function DeclarationEntreprise({
   lignesComment,
   prerempli,
   replie = false,
+  sansTitre = false,
 }: {
+  /** Nouvel espace : la feuille qui porte le formulaire a déjà ce titre. */
+  sansTitre?: boolean;
   /** Liste des déclarations au-dessus : « Comment ça se passe » passe sous le formulaire, repliée (<details>). */
   replie?: boolean;
   id: string;
@@ -255,7 +258,9 @@ export function DeclarationEntreprise({
 
   return (
     <section className="bg-paper shadow-card mt-5 rounded-2xl p-4 sm:p-5" aria-busy={enCours}>
-      <h2 className="font-serif text-[24px] leading-tight font-medium">{T.titre}</h2>
+      {sansTitre ? null : (
+        <h2 className="font-serif text-[24px] leading-tight font-medium">{T.titre}</h2>
+      )}
       {replie ? null : aide}
       <p className="text-fg-soft mt-3 text-[18px]">{T.ligne}</p>
       <form ref={formRef} noValidate onSubmit={envoyer} className="mt-4 grid gap-4">

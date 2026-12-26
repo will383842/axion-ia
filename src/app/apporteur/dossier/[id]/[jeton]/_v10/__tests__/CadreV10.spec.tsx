@@ -88,7 +88,8 @@ describe("CadreV10 : les entrées sont celles de ongletsVisibles()", () => {
           for (const o of attendus) expect(liens).toContain(`${BASE}${SUFFIXES[o]}`);
           // Un lien par entrée (+ « Déclarer une entreprise », qui mène à /entreprises#declarer).
           const entrees = liens.filter((l) => !l!.endsWith("#declarer"));
-          expect(entrees.length).toBe(attendus.length);
+          // Lot 2-G : « Aide » reste atteignable même quand le menu simplifié ne la liste pas.
+          expect(entrees.length).toBe(attendus.length + (attendus.includes("aide") ? 0 : 1));
         });
       }
 
@@ -151,10 +152,10 @@ describe("CadreV10 : carte d'identité", () => {
 describe("CadreV10 : téléphone", () => {
   it("barre du bas : 18 px, quatre cases (Accueil, Entreprises, Commissions, Plus), nowrap, lettres non resserrées", () => {
     const bas = barre(cadre());
-    const cases = [...bas.matchAll(/<a [^>]*>[\s\S]*?<\/a>|<button[^>]*>[\s\S]*?<\/button>/g)];
+    const cases = [...bas.matchAll(/<a [^>]*>[\s\S]*?<\/a>|<summary[^>]*>[\s\S]*?<\/summary>/g)];
     const libelles = cases
       .slice(0, 4)
-      .map((m) => />([^<>]+)<\/span><\/(?:a|button)>/.exec(m[0])?.[1]);
+      .map((m) => />([^<>]+)<\/span><\/(?:a|summary)>/.exec(m[0])?.[1]);
     expect(libelles).toEqual(["Accueil", "Entreprises", "Commissions", "Plus"]);
     expect(bas).toContain("text-[1.125rem]");
     expect(bas).toContain("font-semibold");
@@ -184,14 +185,14 @@ describe("CadreV10 : téléphone", () => {
     expect(html).toContain("max-[239px]:pb-[calc(15rem+env(safe-area-inset-bottom))]");
   });
 
-  it("« Plus » : une feuille native (dialog) qui porte les autres rubriques et la déconnexion", () => {
-    const bas = barre(cadre());
-    expect(bas).toContain("<dialog");
-    expect(bas).toContain('aria-haspopup="dialog"');
+  it("« Plus » : un <details> dans le HTML du serveur, avec les autres rubriques et la déconnexion", () => {
+    const bas = cadre();
+    expect(barre(bas)).toContain("<details");
+    expect(barre(bas)).not.toContain("<dialog");
     for (const adresse of ["/ma-page", "/supports", "/documents"])
       expect(bas).toContain(`href="${BASE}${adresse}"`);
     expect(bas).toContain("Mes documents");
-    expect(cadre()).toMatch(/<dialog[\s\S]*Se déconnecter \?[\s\S]*<\/dialog>/);
+    expect(cadre()).toMatch(/<details[\s\S]*Se déconnecter \?[\s\S]*<\/details>/);
   });
 
   it("Mes supports n'est plus dans la barre (18 px : 4 cases) : un seul lien, dans la feuille « Plus »", () => {
@@ -218,11 +219,12 @@ describe("CadreV10 : téléphone", () => {
     expect(bas).not.toMatch(/<button|<form|Se déconnecter/);
   });
 
-  it("en-tête : initiales vers Mes documents, « Aide » seulement si l'onglet aide existe", () => {
+  it("en-tête : initiales vers Mes documents, « Aide » dans les deux menus", () => {
     const html = cadre();
     const entete = /<header[\s\S]*?<\/header>/.exec(html)?.[0] ?? "";
     expect(entete).toContain(`href="${BASE}/documents"`);
-    expect(entete).not.toContain(">Aide<");
+    // Lot 2-G : « Aide » est aussi dans l'en-tête du menu simplifié.
+    expect(entete).toContain(">Aide<");
     h.fiches = false;
     const ancien = /<header[\s\S]*?<\/header>/.exec(cadre())?.[0] ?? "";
     expect(ancien).toContain(`href="${BASE}/aide"`);

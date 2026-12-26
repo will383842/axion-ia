@@ -23,6 +23,8 @@ export function Anneau({
   const total = segments.reduce((a, s) => a + Math.max(s.valeur, 0), 0);
   const ecart = segments.filter((s) => s.valeur > 0).length > 1 ? 7 : 0;
   let decalage = 0;
+  // Au-delà de sept chiffres, le total ne tient plus dans le trou de l'anneau : il passe dessous.
+  const sous = centre.replace(/\D/g, "").length > 7;
   return (
     <div className="flex w-full max-w-2xl flex-col items-center gap-4 sm:flex-row sm:gap-8">
       <div className="relative w-full max-w-60 shrink-0">
@@ -67,7 +69,7 @@ export function Anneau({
         </svg>
         <div
           data-centre=""
-          className="absolute inset-0 flex flex-col items-center justify-center text-center text-[var(--color-fg)]"
+          className={`flex flex-col items-center justify-center text-center text-[var(--color-fg)] ${sous ? "mt-2" : "absolute inset-0"}`}
         >
           <b className="text-3xl leading-none font-[800]">{centre}</b>
           <span className="mt-1 text-[18px] text-[var(--color-fg-soft)]">{centreLibelle}</span>
@@ -75,7 +77,7 @@ export function Anneau({
       </div>
       <ul className="m-0 w-full list-none space-y-2 p-0 text-lg text-[var(--color-fg)]">
         {segments.map((s) => (
-          <li key={s.libelle} className="flex min-h-12 items-center gap-3">
+          <li key={s.libelle} className="flex min-h-12 flex-wrap items-center gap-x-3">
             <i
               className="size-4 shrink-0 rounded-full"
               style={{ background: couleurGraphique(s.couleur) }}

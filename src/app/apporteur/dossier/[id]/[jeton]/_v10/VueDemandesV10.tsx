@@ -153,6 +153,7 @@ function CarteDemande({
         <BlocRappel d={d} etat={etat} maintenant={maintenant} />
         {aucunAppelNote && contexte.mode === "apporteur" ? (
           <BoutonRappel
+            corps18
             id={dossierId}
             jeton={contexte.jeton}
             demandeId={d.id}
@@ -163,7 +164,7 @@ function CarteDemande({
           />
         ) : null}
         {reprise ? null : (
-          <div className="mt-4 space-y-1 text-[18px]">
+          <div className="mt-4 space-y-1 text-[18px] [overflow-wrap:anywhere]">
             {d.contactNom ? <p>{D.contact(d.contactNom)}</p> : null}
             {d.telephone ? (
               <p>

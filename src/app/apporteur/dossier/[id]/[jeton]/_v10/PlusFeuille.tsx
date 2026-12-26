@@ -6,7 +6,14 @@
 // popstate), pour qu'un retour referme la feuille au lieu de quitter la page. Le contenu (liens, déconnexion) est
 // rendu par le serveur et passé en children : aucune donnée de personne n'entre ici.
 
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from "react";
 
 import { Icone } from "./icones";
 
@@ -24,6 +31,12 @@ export function PlusFeuille({ libelle, titre, fermer, classeCase, actif, childre
   const feuille = useRef<HTMLDialogElement>(null);
   const [ouverte, setOuverte] = useState(false);
   const empilee = useRef(false);
+  // Faux dans le HTML du serveur, vrai dès l'hydratation : sans JavaScript, « Plus » reste un <details> qui s'ouvre.
+  const pret = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  );
 
   const ouvrir = useCallback(() => {
     const d = feuille.current;
@@ -71,7 +84,33 @@ export function PlusFeuille({ libelle, titre, fermer, classeCase, actif, childre
       d.removeEventListener("close", surFermeture);
       window.removeEventListener("popstate", surRetour);
     };
-  }, []);
+  }, [pret]);
+
+  const icone = (
+    <>
+      <span
+        className={`flex h-7 w-14 items-center justify-center rounded-full max-[239px]:w-10 ${actif ? "bg-terracotta text-white" : ""}`}
+      >
+        <Icone nom="plus" taille={24} />
+      </span>
+      <span className="text-center leading-tight">{libelle}</span>
+    </>
+  );
+
+  if (!pret)
+    return (
+      <details className="relative">
+        <summary
+          aria-current={actif ? "page" : undefined}
+          className={`${classeCase} h-full cursor-pointer list-none [&::-webkit-details-marker]:hidden`}
+        >
+          {icone}
+        </summary>
+        <div className="bg-paper text-fg border-border absolute right-0 bottom-full max-h-[70dvh] w-64 max-w-[calc(100vw-1rem)] overflow-y-auto rounded-t-2xl border p-4">
+          {children}
+        </div>
+      </details>
+    );
 
   return (
     <>
@@ -83,12 +122,7 @@ export function PlusFeuille({ libelle, titre, fermer, classeCase, actif, childre
         aria-current={actif ? "page" : undefined}
         className={`${classeCase} cursor-pointer`}
       >
-        <span
-          className={`flex h-7 w-14 items-center justify-center rounded-full max-[239px]:w-10 ${actif ? "bg-terracotta text-white" : ""}`}
-        >
-          <Icone nom="plus" taille={24} />
-        </span>
-        <span className="text-center leading-tight">{libelle}</span>
+        {icone}
       </button>
       {/* Clic sur le fond : fermeture. Le clavier ferme déjà par Échap (natif) et par le bouton « Fermer ». */}
       {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events */}

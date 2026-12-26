@@ -177,7 +177,6 @@ export function VueActiviteV10({
       prenom={dossier.prenom}
       titre={T.titre}
       contexte={contexte}
-      signeLe={arriveeLe}
       sousOngletsParLaVue
     >
       <SousOngletsCommissions contexte={contexte} actif="activite" />

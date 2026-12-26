@@ -34,6 +34,8 @@ type Ligne = {
   entreprise: EspaceCommissionsVue["entreprises"][number] | null;
 };
 
+const LIGNES_MONTREES = 20;
+
 export function VueMesCommissionsV10({
   dossier,
   contexte,
@@ -63,13 +65,31 @@ export function VueMesCommissionsV10({
   const aVenir = lignes.filter((l) => !reglee(l) && !sansVersement(l.c));
   const sansCommission = vue.entreprises.filter((e) => e.commissions.length === 0);
   const rien = vue.virements.length === 0 && lignes.length === 0;
-  const liste = (xs: Ligne[]) => (
+  const cartes = (xs: Ligne[]) => (
     <ul className="mt-3 grid gap-3">
       {xs.map((l) => (
         <LigneCommission key={l.cle} c={l.c} entreprise={l.entreprise} contexte={contexte} />
       ))}
     </ul>
   );
+  // Les 20 plus récentes à l'écran, les plus anciennes repliées : sinon une page sans fin au téléphone.
+  const liste = (xs: Ligne[], titre: string) => {
+    if (xs.length <= LIGNES_MONTREES) return cartes(xs);
+    const quand = (l: Ligne) =>
+      (l.c.verseeLe ?? l.c.factureLe ?? l.entreprise?.presenteeLe)?.getTime() ?? 0;
+    const recentes = new Set([...xs].sort((a, b) => quand(b) - quand(a)).slice(0, LIGNES_MONTREES));
+    return (
+      <>
+        {cartes(xs.filter((l) => recentes.has(l)))}
+        <details className="mt-3">
+          <summary className="focus-visible:outline-terracotta text-terracotta-deep flex min-h-[48px] cursor-pointer items-center text-[18px] font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid">
+            {titre} ({xs.length - LIGNES_MONTREES})
+          </summary>
+          {cartes(xs.filter((l) => !recentes.has(l)))}
+        </details>
+      </>
+    );
+  };
 
   // Résilié (coquille simple) : ni menu ni page « Factures » (fermée aux résiliés). Cet écran porte donc
   // ses pièces, ses relevés, la grille et le retour à l'accueil, comme l'espace actuel.
@@ -110,7 +130,7 @@ export function VueMesCommissionsV10({
           >
             {T.avenirTitre}
           </h2>
-          {liste(aVenir)}
+          {liste(aVenir, T.avenirTitre)}
         </section>
       ) : null}
 
@@ -122,7 +142,7 @@ export function VueMesCommissionsV10({
           >
             {T.verseTitre}
           </h2>
-          {liste(versees)}
+          {liste(versees, T.verseTitre)}
         </section>
       ) : null}
 
@@ -134,7 +154,7 @@ export function VueMesCommissionsV10({
           >
             {T.sansVersementTitre}
           </h2>
-          {liste(closes)}
+          {liste(closes, T.sansVersementTitre)}
         </section>
       ) : null}
 

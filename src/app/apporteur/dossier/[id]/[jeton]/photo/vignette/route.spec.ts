@@ -56,21 +56,21 @@ describe("vignette de l'espace", () => {
     expect(r.headers.get("Cache-Control")).toBe("private, no-store");
     expect(m.fiche.mock.calls[0]![0].where).toEqual({ apporteurReseauId: ID_A });
   });
-  it("photo retirée, effacée ou en cours d'effacement : 404", async () => {
+  it("photo retirée, effacée ou en cours d'effacement : 204 sans contenu", async () => {
     m.fiche.mockResolvedValueOnce({
       photoUrl256: null,
       photoEffaceeAt: null,
       erasureRequestedAt: null,
     });
-    expect((await appel(ID_A, "ok")).status).toBe(404);
+    expect((await appel(ID_A, "ok")).status).toBe(204);
     m.fiche.mockResolvedValueOnce({
       photoUrl256: `/api/equipe/photo/${JETON}/256`,
       photoEffaceeAt: new Date(),
       erasureRequestedAt: null,
     });
-    expect((await appel(ID_A, "ok")).status).toBe(404);
+    expect((await appel(ID_A, "ok")).status).toBe(204);
   });
-  it("photo masquée par la console (photoEtat « aucune », adresse gardée) : 404, aucun fichier lu", async () => {
+  it("photo masquée par la console (photoEtat « aucune », adresse gardée) : 204 sans contenu, aucun fichier lu", async () => {
     m.fiche.mockResolvedValueOnce({
       photoUrl256: `/api/equipe/photo/${JETON}/256`,
       photoKind: "avatar",
@@ -78,7 +78,7 @@ describe("vignette de l'espace", () => {
       photoEffaceeAt: null,
       erasureRequestedAt: null,
     });
-    expect((await appel(ID_A, "ok")).status).toBe(404);
+    expect((await appel(ID_A, "ok")).status).toBe(204);
     expect(m.lire).not.toHaveBeenCalled();
   });
   it("dossier restreint : 404, aucune lecture de fiche ni de fichier", async () => {

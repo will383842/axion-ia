@@ -79,6 +79,35 @@ export function Survol({
   );
 }
 
+/** Les mois sous le dessin, en HTML : une lettre sur téléphone, le mois (un sur deux au-delà de six) ensuite. */
+export function AxeMois({ mois, xs }: { mois: readonly PointMois[]; xs: readonly number[] }) {
+  const n = mois.length;
+  return (
+    <div
+      aria-hidden="true"
+      className="text-fg-soft absolute inset-x-0 text-[18px] leading-none"
+      style={{ top: `${((CADRE_BASE.bas + 4) / H) * 100}%` }}
+    >
+      {mois.map((m, i) => {
+        const place =
+          i === 0
+            ? { left: 0 }
+            : i === n - 1
+              ? { right: 0 }
+              : { left: `${(xs[i]! / L) * 100}%`, transform: "translateX(-50%)" };
+        return (
+          <span key={m.cle} className="absolute whitespace-nowrap" style={place}>
+            <span className="sm:hidden">{m.lettre}</span>
+            {n <= 6 || (n - 1 - i) % 2 === 0 ? (
+              <span className="max-sm:hidden">{m.libelle}</span>
+            ) : null}
+          </span>
+        );
+      })}
+    </div>
+  );
+}
+
 export function AireMois({
   id,
   titre,
@@ -111,7 +140,7 @@ export function AireMois({
   );
   const dernier = mois[n - 1];
   return (
-    <figure className="m-0 w-full max-w-2xl">
+    <figure className="m-0 mx-auto w-full max-w-2xl">
       <div className="relative w-full" style={{ aspectRatio: `${L}/${H}` }}>
         <svg
           viewBox={`0 0 ${L} ${H}`}
@@ -178,39 +207,21 @@ export function AireMois({
               <title>{`${m.libelle} : ${m.texte}`}</title>
             </circle>
           ))}
-          {dernier && dernier.valeur > 0 && (
-            <text
-              x={Math.min(xs[n - 1]!, L - 14)}
-              y={ys[n - 1]! - 16}
-              textAnchor="end"
-              fontSize={14}
-              fontWeight={700}
-              style={{ fill: "var(--color-fg)" }}
-            >
-              {dernier.texte}
-            </text>
-          )}
-          {mois.map((m, i) => {
-            const ancre = i === 0 ? "start" : i === n - 1 ? "end" : "middle";
-            return (
-              <g
-                key={m.cle}
-                fontSize={14}
-                textAnchor={ancre}
-                style={{ fill: "var(--color-fg-soft)" }}
-              >
-                <text x={xs[i]!.toFixed(1)} y={H - 8} className="sm:hidden">
-                  {m.lettre}
-                </text>
-                {(n <= 6 || (n - 1 - i) % 2 === 0) && (
-                  <text x={xs[i]!.toFixed(1)} y={H - 8} className="max-sm:hidden">
-                    {m.libelle}
-                  </text>
-                )}
-              </g>
-            );
-          })}
         </svg>
+        {/* Textes posés par-dessus le dessin : ils restent à 18 px quelle que soit la largeur. */}
+        {dernier && dernier.valeur > 0 ? (
+          <span
+            aria-hidden="true"
+            className="text-fg absolute -translate-y-full text-[18px] leading-none font-bold whitespace-nowrap"
+            style={{
+              right: `${((L - Math.min(xs[n - 1]!, L - 14)) / L) * 100}%`,
+              top: `${((ys[n - 1]! - 10) / H) * 100}%`,
+            }}
+          >
+            {dernier.texte}
+          </span>
+        ) : null}
+        <AxeMois mois={mois} xs={xs} />
         <Survol mois={mois} xs={xs} ys={ys} avant={precedent} libelleAvant={libelleAvant} />
       </div>
       <TableauEquivalent
