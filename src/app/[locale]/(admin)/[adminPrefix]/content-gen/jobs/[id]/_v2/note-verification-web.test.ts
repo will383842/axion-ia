@@ -43,6 +43,17 @@ describe("lireNoteVerificationWeb", () => {
     });
     expect(n?.faits.map((f) => f.affirmation)).toEqual(["c", "b", "a"]);
   });
+  it("verdicts d'une version précédente : listés à part, jamais dans les compteurs", () => {
+    const n = lireNoteVerificationWeb({
+      verificationWeb: {
+        statut: "partielle",
+        verdicts: [fait("verifiee", "neuf")],
+        verdictsAnterieurs: [fait("refutee", "ancien"), null],
+      },
+    });
+    expect(n).toMatchObject({ confirmes: 1, contredits: 0 });
+    expect(n?.faitsAnterieurs.map((f) => f.affirmation)).toEqual(["ancien"]);
+  });
   it("lien non http écarté", () => {
     const sources = ["https://a.fr/x", "javascript:alert(1)", "data:text/html,x", "pas un lien", 3];
     const n = lireNoteVerificationWeb({

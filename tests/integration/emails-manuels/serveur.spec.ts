@@ -364,6 +364,76 @@ describe("ouvrir", () => {
     expect(JSON.stringify(r)).not.toMatch(new RegExp(`Camille|${efface}`));
   });
 
+  /** Brouillon écrit et figé pour `ecrite`, sur une fiche qui a aussi une autre personne. */
+  async function ecritPourA() {
+    const [ecrite, libre] = [adresseNeuve(), adresseNeuve()];
+    const f = await fiche(ecrite, libre);
+    const cle = randomUUID();
+    const premier = await ouvrir(f.clientId, A, cle);
+    if (!premier.ok) throw new Error(premier.message);
+    const id = premier.brouillon.id;
+    const adresseId = premier.destinataires.find((d) => d.email === ecrite)!.adresseId;
+    await modifier({ id, adresseId });
+    await geler(id);
+    const rouvrir = async () => {
+      const r = await ouvrir(f.clientId, A, cle);
+      if (!r.ok) throw new Error(r.message);
+      return r.brouillon;
+    };
+    return { id, adresseId, ecrite, contactId: f.contacts[0]!.id, rouvrir };
+  }
+  const VIDE = { objet: "", corpsSource: "", apercuHtml: null, masque: true };
+  const effacerAdresse = (id: string) =>
+    db.clientContactAdresse.update({
+      where: { id },
+      data: { email: `erased:${randomUUID()}`, effaceLe: new Date() },
+    });
+
+  it("adresse de la ligne effacée (plus aucun destinataire) : texte masqué", async () => {
+    const p = await ecritPourA();
+    await effacerAdresse(p.adresseId);
+    const b = await p.rouvrir();
+    expect(b).toMatchObject({ adresseId: null, ...VIDE });
+    expect(JSON.stringify(b)).not.toMatch(/Camille|Merci/);
+  });
+
+  it("adresse retirée, effacement demandé sur une autre adresse de la personne : masqué", async () => {
+    const p = await ecritPourA();
+    const autre = adresseNeuve();
+    await db.clientContactAdresse.update({
+      where: { id: p.adresseId },
+      data: { email: autre, emailHash: hash(autre) },
+    });
+    await opposer(autre, { effacementDemandeLe: new Date() });
+    expect(await p.rouvrir()).toMatchObject(VIDE);
+  });
+
+  it("adresse seulement corrigée : le texte reste", async () => {
+    const p = await ecritPourA();
+    const corrigee = adresseNeuve();
+    await db.clientContactAdresse.update({
+      where: { id: p.adresseId },
+      data: { email: corrigee, emailHash: hash(corrigee) },
+    });
+    const b = await p.rouvrir();
+    expect(b).toMatchObject({ adresseId: null, masque: false });
+    expect(b.corpsSource).toContain("Merci");
+  });
+
+  it("effacement illisible : masqué", async () => {
+    const p = await ecritPourA();
+    const delegue = prisma.clientContactAdresse;
+    const origine = delegue.findFirst;
+    delegue.findFirst = (async () => {
+      throw new Error("base indisponible");
+    }) as never;
+    try {
+      expect(await p.rouvrir()).toMatchObject(VIDE);
+    } finally {
+      delegue.findFirst = origine;
+    }
+  });
+
   it("opposition : le nom et l'adresse restent, avec la phrase de blocage", async () => {
     const [opposee, libre] = [adresseNeuve(), adresseNeuve()];
     const f = await fiche(opposee, libre);
@@ -757,6 +827,16 @@ describe("file en panne et « Réessayer »", () => {
     expect((await ligne(p.id)).statut).toBe("en_file");
   });
 
+  it("tâche en échec sur une ligne restée en file : « incertain », rien n'est remis en file", async () => {
+    const p = await pret();
+    await envoyer(p);
+    h.jobs.get(`email-manuel-${p.id}-1`)!.etat = "failed";
+    expect(await envoyer(p)).toMatchObject({ refus: "file_incertaine" });
+    expect(await rejouer(p.id)).toMatchObject({ refus: "file_incertaine" });
+    expect(jobsDe(p.id)).toEqual([`email-manuel-${p.id}-1`]);
+    expect(await ligne(p.id)).toMatchObject({ statut: "en_file", tentatives: 1 });
+  });
+
   const enEchec = async (motif = "refus du relais") => {
     const p = await pret();
     await envoyer(p);
@@ -1118,5 +1198,74 @@ describe("contact « mention » : information due, rien ne part", () => {
     await mentionner(q.contacts[0]!.id);
     expect(await rejouer(q.id)).toMatchObject({ message: BLOCAGES.information });
     expect(jobsDe(q.id)).toEqual([]);
+  });
+});
+
+describe("départ : refus relus par le worker", () => {
+  async function enFile() {
+    const a = adresseNeuve();
+    const p = await pret([a]);
+    await envoyer(p);
+    const data = h.jobs.get(`email-manuel-${p.id}-1`)!.data as { payload: Record<string, unknown> };
+    const ad = adaptateurEmailManuel(data.payload);
+    const depart = async () => ad.avantEnvoi((await ad.lire(p.id))!, a);
+    return { ...p, a, depart };
+  }
+  const poserReglage = (adresses: string[]) =>
+    db.setting.upsert({
+      where: { key: "qualiopi.essai.adresses_test" },
+      create: { key: "qualiopi.essai.adresses_test", value: { adresses } },
+      update: { value: { adresses } },
+    });
+
+  it("opposition « sans retour » de l'apporteur posée après la mise en file : retenu", async () => {
+    const p = await enFile();
+    const apporteur = await db.apporteurReseau.create({
+      data: { prenom: "N", nom: "F", email: encryptPii(p.a), emailHash: hash(p.a) },
+    });
+    await db.apporteurChangementEmail.create({
+      data: {
+        apporteurId: apporteur.id,
+        motifAbandon: "opposition_sans_retour",
+        opposeeAt: new Date(),
+        statut: "opposee",
+        origine: "espace",
+        nouvelEmail: CHIFFRE_V2,
+        nouvelEmailHash: hash(adresseNeuve()),
+        ancienMasque: "x",
+        nouveauMasque: "x",
+        ancienEmail: CHIFFRE_V2,
+        ancienEmailHash: hash(adresseNeuve()),
+      } as never,
+    });
+    expect(await p.depart()).toEqual({ arret: true });
+    expect((await ligne(p.id)).statut).toBe("retenu");
+  });
+
+  it("fiche devenue « d'essai » : retenu hors liste blanche, part si l'adresse y est", async () => {
+    const hors = await enFile();
+    const dedans = await enFile();
+    await db.clientTestInterne.create({ data: { clientId: hors.clientId } });
+    await db.clientTestInterne.create({ data: { clientId: dedans.clientId } });
+    await poserReglage([dedans.a]);
+    expect(await hors.depart()).toEqual({ arret: true });
+    expect((await ligne(hors.id)).statut).toBe("retenu");
+    expect(await dedans.depart()).toMatchObject({ arret: false });
+  });
+
+  it("liste d'essai illisible : le départ lève (nouvel essai), la ligne reste en file", async () => {
+    const p = await enFile();
+    await db.clientTestInterne.create({ data: { clientId: p.clientId } });
+    const delegue = prisma.setting;
+    const origine = delegue.findUnique;
+    delegue.findUnique = (async () => {
+      throw new Error("base indisponible");
+    }) as never;
+    try {
+      await expect(p.depart()).rejects.toThrow("base indisponible");
+    } finally {
+      delegue.findUnique = origine;
+    }
+    expect((await ligne(p.id)).statut).toBe("en_file");
   });
 });

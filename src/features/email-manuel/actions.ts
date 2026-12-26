@@ -99,7 +99,8 @@ export async function ouvrirComposeurAction(
     // Le rendu figé porte le lien d'opposition du destinataire : il ne part pas au navigateur.
     brouillon: { ...r.brouillon, apercuHtml: null },
     destinataires: r.destinataires,
-    pieces: await piecesDuBrouillon(r.brouillon.id),
+    // Brouillon masqué : un nom de fichier peut porter le nom de la personne.
+    pieces: r.brouillon.masque ? [] : await piecesDuBrouillon(r.brouillon.id),
   };
 }
 

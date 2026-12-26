@@ -27,12 +27,15 @@ function memoire(init: Record<string, Champs>) {
   const depot: Depot = {
     existe: async (action, c) => journal.some((l) => l.action === action && l.settingKey === c),
     lignes: async (actions) => journal.filter((l) => actions.includes(l.action)),
+    journalPresent: async (id) => journal.some((l) => l.id === id),
     transaction: (f) =>
       f({
         lire: async (t, id) => ({ ...lignes[`${t}:${id}`]! }),
         ecrire: async (t, id, champs) => void Object.assign(lignes[`${t}:${id}`]!, champs),
-        journaliser: async (e) =>
-          void journal.push({ ...e, id: `log-${++n}`, createdAt: new Date(++horloge) }),
+        journaliser: async (e) => {
+          journal.push({ ...e, id: `log-${++n}`, createdAt: new Date(++horloge) });
+          return `log-${n}`;
+        },
       }),
   };
   return { depot, lignes, journal };
@@ -319,7 +322,7 @@ describe("--restore puis nouvel apply", () => {
     const m = deux();
     await lot1(m, A);
     await tout(m);
-    expect(await lot1(m, A)).toEqual({ ecrits: 1, deja: [] });
+    expect(await lot1(m, A)).toMatchObject({ ecrits: 1, deja: [], nonConfirmes: [] });
     expect(m.lignes[cle(A)]).toEqual(LOT_1);
     expect((await dernier(m, SHA1)).restaures).toBe(1);
     expect(m.lignes[cle(A)]).toEqual(ORIGINE);

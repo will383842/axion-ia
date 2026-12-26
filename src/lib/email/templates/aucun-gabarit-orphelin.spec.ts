@@ -37,7 +37,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 
 import { EMAIL_TEMPLATE_NAMES } from "./index";
-import { DORMANTS } from "@/server/email/apercu/catalogue";
+import { DORMANTS, gabaritEteintParInterrupteur } from "@/server/email/apercu/catalogue";
 import { gabaritEnSommeil } from "@/server/qualiopi/financements/sommeil";
 import { NOMS_APPEL_TOUS } from "./demande-appel-noms";
 
@@ -181,7 +181,10 @@ describe("registre des gabarits — les dormants sont vraiment dormants", () => 
     const fichiers = fichiersDeProduction();
     const sources = fichiers.map((f) => ({ f, texte: readFileSync(f, "utf8") }));
     // Coupés par l'interrupteur de financement : cités et dormants à la fois, par construction.
-    const reveilles = DORMANTS.filter((nom) => !gabaritEnSommeil(nom)).filter((nom) =>
+    // Idem pour l'interrupteur des e-mails écrits à la main.
+    const reveilles = DORMANTS.filter(
+      (nom) => !gabaritEnSommeil(nom) && !gabaritEteintParInterrupteur(nom),
+    ).filter((nom) =>
       sources.some(({ f, texte }) => !exempte(f, nom) && texte.includes(`"${nom}"`)),
     );
     expect(

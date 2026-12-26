@@ -5,7 +5,13 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
 interface Etat {
-  lignes: Array<{ id: string; costUsd: number; tokensInput: number; tokensOutput: number }>;
+  lignes: Array<{
+    id: string;
+    costUsd: number;
+    tokensInput: number;
+    tokensOutput: number;
+    role?: string;
+  }>;
   compteur: number;
   verrous: number;
   totaux: number[];
@@ -62,26 +68,41 @@ vi.mock("@/lib/prisma", () => {
       return [{ total: etat.totaux.shift() ?? 0 }];
     }),
     costLedger: {
-      aggregate: vi.fn(
-        async ({ where }: { where: { jobId: string; role: string; costUsd: { gt: number } } }) => {
+      groupBy: vi.fn(
+        async ({
+          where,
+        }: {
+          where: { jobId: string; role: { startsWith: string }; costUsd: { gt: number } };
+        }) => {
           etat.lecturesRegistre += 1;
           etat.ordre.push("lecture");
           const lues = etat.registre.filter(
             (l) =>
               (where.jobId === undefined || (l.jobId ?? "job1") === where.jobId) &&
-              l.role === where.role &&
+              l.role !== null &&
+              l.role.startsWith(where.role.startsWith) &&
               l.costUsd > where.costUsd.gt,
           );
-          return {
-            _count: { _all: lues.length },
-            _sum: { costUsd: lues.reduce((t, l) => t + l.costUsd, 0) },
-          };
+          return [...new Set(lues.map((l) => l.role))].map((role) => {
+            const duRole = lues.filter((l) => l.role === role);
+            return {
+              role,
+              _count: { _all: duRole.length },
+              _sum: { costUsd: duRole.reduce((t, l) => t + l.costUsd, 0) },
+            };
+          });
         },
       ),
-      create: vi.fn(async ({ data }: { data: { costUsd: number } }) => {
+      create: vi.fn(async ({ data }: { data: { costUsd: number; role?: string } }) => {
         etat.ordre.push("insertion");
         const id = `L${etat.lignes.length + 1}`;
-        etat.lignes.push({ id, costUsd: data.costUsd, tokensInput: 0, tokensOutput: 0 });
+        etat.lignes.push({
+          id,
+          costUsd: data.costUsd,
+          tokensInput: 0,
+          tokensOutput: 0,
+          ...(data.role !== undefined ? { role: data.role } : {}),
+        });
         return { id };
       }),
       findUnique: vi.fn(async ({ where }: { where: { id: string } }) => {
@@ -102,7 +123,7 @@ vi.mock("@/lib/prisma", () => {
       }),
     },
   };
-  type FiltreRole = { role: null | { not: string } };
+  type FiltreRole = { role: null } | { NOT: { role: { startsWith: string } } };
   return {
     prisma: {
       costLedger: {
@@ -114,7 +135,9 @@ vi.mock("@/lib/prisma", () => {
                 (l) =>
                   !where.OR ||
                   where.OR.some((f) =>
-                    f.role === null ? l.role === null : l.role !== null && l.role !== f.role.not,
+                    "NOT" in f
+                      ? l.role !== null && !l.role.startsWith(f.NOT.role.startsWith)
+                      : l.role === null,
                   ),
               )
               .reduce((t, l) => t + l.costUsd, 0),
@@ -353,6 +376,23 @@ describe("vérification web payée une seule fois (AUD-L5b-6)", () => {
     });
   });
 
+  it("lot 0 soldé à zéro, lot 1 payé : le lot 1 n'est jamais repayé, le lot 0 reste permis", async () => {
+    etat.registre = [
+      { costUsd: 0, role: "verification-web:0" },
+      { costUsd: 0.4, role: "verification-web:1" },
+    ];
+    await expect(reserverCout(avecLot(1))).rejects.toMatchObject({
+      code: "verification_deja_payee",
+      chiffres: { cumulUsd: 0.4 },
+    });
+    await expect(reserverCout(avecLot(0))).resolves.toMatchObject({ id: "L1" });
+  });
+
+  it("le rang du lot est écrit dans le rôle du registre", async () => {
+    await reserverCout(avecLot(1));
+    expect(etat.lignes.map((l) => l.role)).toEqual(["verification-web:1"]);
+  });
+
   it("une réservation soldée à zéro ou d'un autre rôle ne bloque pas", async () => {
     etat.registre = [
       { costUsd: 0, role: "verification-web" },
@@ -401,9 +441,14 @@ describe("budget du job hors vérification web (AUD-L5b-4)", () => {
   const plafond = 1.2;
 
   it("compte les rôles NULL et les autres rôles, exclut verification-web", async () => {
-    etat.registre = [{ costUsd: 0.3, role: null }, { costUsd: 0.2, role: "court" }, verif(1)];
+    etat.registre = [
+      { costUsd: 0.3, role: null },
+      { costUsd: 0.2, role: "court" },
+      verif(1),
+      { costUsd: 0.7, role: "verification-web:1" },
+    ];
     expect(await coutHorsVerificationWebJobUsd("job1")).toBeCloseTo(0.5);
-    expect(await coutCumuleJobUsd("job1")).toBeCloseTo(1.5);
+    expect(await coutCumuleJobUsd("job1")).toBeCloseTo(2.2);
   });
 
   it("1,16 de vérification + 0,10 de rédaction : passe", async () => {

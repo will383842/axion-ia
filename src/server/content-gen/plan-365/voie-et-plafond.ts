@@ -121,6 +121,8 @@ export interface EntreesPlafondEffectif {
   readonly parJourPlan: number;
   readonly generation: number | null;
   readonly budgetUsd: number;
+  /** Dépense maximale d'un contenu (`coutMaxParContenuUsd` du worker) ; absent = 3 $. */
+  readonly coutMaxParContenuUsd?: number;
   /** Budget RESTANT du plan (règle de `lireBudgetPlan365`), utilisé hors chaîne ; `undefined` = non fourni. */
   readonly budgetRestant?: BudgetCout | "non_applicable" | null;
   readonly relectureObligatoire: boolean;
@@ -173,6 +175,7 @@ function placesSurBudgetRestant(b: BudgetCout | "non_applicable" | null): number
  * chacune. Remplace le « 5 » écrit en dur : l'écran dit ce qui laisse passer combien, et qui bride.
  */
 export function plafondEffectifPlan(e: EntreesPlafondEffectif): PlafondEffectifPlan {
+  const coutMax = e.coutMaxParContenuUsd ?? PLAFOND_COUT_CONTENU_USD;
   const brut: Array<Omit<LimitePlan, "bride">> = [
     {
       nom: "Cadence du plan (sujets par jour)",
@@ -208,11 +211,8 @@ export function plafondEffectifPlan(e: EntreesPlafondEffectif): PlafondEffectifP
     e.voie.voie === "chaine"
       ? {
           nom: "Budget par jour",
-          valeur: Math.max(
-            0,
-            Math.floor((e.budgetUsd - RESERVE_PILOTAGE_JOUR_USD) / PLAFOND_COUT_CONTENU_USD),
-          ),
-          detail: `${e.budgetUsd} $ moins ${RESERVE_PILOTAGE_JOUR_USD} $ réservés au pilotage, à ${PLAFOND_COUT_CONTENU_USD} $ maximum par contenu (formule de la chaîne).`,
+          valeur: Math.max(0, Math.floor((e.budgetUsd - RESERVE_PILOTAGE_JOUR_USD) / coutMax)),
+          detail: `${e.budgetUsd} $ moins ${RESERVE_PILOTAGE_JOUR_USD} $ réservés au pilotage, à ${coutMax} $ maximum par contenu (formule de la chaîne).`,
         }
       : {
           nom: "Budget par jour",

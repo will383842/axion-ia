@@ -36,7 +36,7 @@ const ADRESSE_MAX = 120;
 /** Borne du résumé détaillé : il tient dans la colonne `preuve`, avec l'extrait brut éventuel. */
 export const RESUME_COLLECTE_MAX = 2200;
 
-const couper = (t: string, max: number): string => {
+export const couper = (t: string, max: number): string => {
   const net = t.replace(/\s+/g, " ").trim();
   return net.length <= max ? couperTexte(net, max) : `${couperTexte(net, max - 1)}…`;
 };
@@ -55,7 +55,7 @@ function compter(valeurs: ReadonlyArray<string>): string {
 }
 
 /** Un exemple par motif d'abord, puis les suivants : tous les motifs sont montrés avant une répétition. */
-function choisirExemples(ecartes: ReadonlyArray<EcartFait>): EcartFait[] {
+export function choisirExemples(ecartes: ReadonlyArray<EcartFait>): EcartFait[] {
   const vus = new Set<string>();
   const premiers = ecartes.filter((e) => !vus.has(e.raison) && vus.add(e.raison));
   return [...premiers, ...ecartes.filter((e) => !premiers.includes(e))].slice(0, EXEMPLES_MAX);
@@ -76,11 +76,19 @@ export function resumerCollecte(c: {
   }
   const nombre = (e: string) => [...pages.values()].filter((x) => x === e).length;
   const erreurs = c.reponses.flatMap((r) => r.erreursLecture ?? []);
+  // Un arrêt autre que la fin normale explique une réponse vide ; le nom de l'outil vient du modèle : borné.
+  const arrets = c.reponses
+    .filter((r) => r.arret && r.arret !== "end_turn")
+    .map((r) => {
+      const outils = (r.outilsSansSuite ?? []).slice(0, 3).map((o) => couper(o, 40));
+      return `${r.arret}${outils.length > 0 ? ` (outil non déclaré : ${outils.join(", ")})` : ""}`;
+    });
   const motifs = compter(c.ecartes.map((e) => e.raison));
   const bilan = [
     `collecte : ${c.retenus + c.ecartes.length} fait(s) proposé(s), ${c.retenus} retenu(s), ${c.ecartes.length} écarté(s)${motifs ? ` (${motifs})` : ""}`,
     `pages lues avec texte ${nombre("avec")}, sans texte ${nombre("sans")}, trouvées mais non lues ${nombre("non_lue")}`,
     `erreurs web_fetch ${erreurs.length}${erreurs.length > 0 ? ` (${compter(erreurs)})` : ""}`,
+    ...(arrets.length > 0 ? [`arrêt ${arrets.join(", ")}`] : []),
     `relance : ${LIBELLES_RELANCE[c.relance]}`,
   ].join(" ; ");
   const exemples = choisirExemples(c.ecartes).map(

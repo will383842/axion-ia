@@ -4,7 +4,52 @@
  */
 
 import { AdminCard } from "@/components/admin/ui";
-import { libelleVerdict, lireNoteVerificationWeb } from "./note-verification-web";
+import { libelleVerdict, lireNoteVerificationWeb, type FaitLu } from "./note-verification-web";
+
+function TableFaits({
+  titre,
+  faits,
+}: {
+  titre: string;
+  faits: ReadonlyArray<FaitLu>;
+}): React.ReactElement {
+  return (
+    <div className="admin-table-wrapper" tabIndex={0} role="region" aria-label={titre}>
+      <table className="admin-table">
+        <thead>
+          <tr>
+            <th>Verdict</th>
+            <th>Fait</th>
+            <th>Note</th>
+            <th>Sources</th>
+          </tr>
+        </thead>
+        <tbody>
+          {faits.map((f, i) => (
+            <tr key={i}>
+              <td>{libelleVerdict(f)}</td>
+              <td>{f.affirmation}</td>
+              <td>{f.note}</td>
+              <td>
+                {f.sources.map((url) => (
+                  <a
+                    key={url}
+                    href={url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="block break-all underline"
+                  >
+                    {url}
+                  </a>
+                ))}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
 
 export function PanneauVerificationWeb({
   outputJsonRaw,
@@ -27,46 +72,14 @@ export function PanneauVerificationWeb({
       <p className="admin-meta-block">
         Information seulement : cette note ne bloque pas l&apos;article.
       </p>
-      {n.faits.length > 0 ? (
-        <div
-          className="admin-table-wrapper"
-          tabIndex={0}
-          role="region"
-          aria-label="Faits vérifiés sur le web"
-        >
-          <table className="admin-table">
-            <thead>
-              <tr>
-                <th>Verdict</th>
-                <th>Fait</th>
-                <th>Note</th>
-                <th>Sources</th>
-              </tr>
-            </thead>
-            <tbody>
-              {n.faits.map((f, i) => (
-                <tr key={i}>
-                  <td>{libelleVerdict(f)}</td>
-                  <td>{f.affirmation}</td>
-                  <td>{f.note}</td>
-                  <td>
-                    {f.sources.map((url) => (
-                      <a
-                        key={url}
-                        href={url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="block break-all underline"
-                      >
-                        {url}
-                      </a>
-                    ))}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+      {n.faits.length > 0 ? <TableFaits titre="Faits vérifiés sur le web" faits={n.faits} /> : null}
+      {n.faitsAnterieurs.length > 0 ? (
+        <>
+          <p className="admin-meta-block">
+            Vérifiés sur une version précédente du texte, non comptés ci-dessus :
+          </p>
+          <TableFaits titre="Faits vérifiés sur une version précédente" faits={n.faitsAnterieurs} />
+        </>
       ) : null}
     </AdminCard>
   );
