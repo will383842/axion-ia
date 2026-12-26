@@ -960,6 +960,22 @@ describe("C44 : trace et rejeu", () => {
       expect(r.texte).toMatch(/regle_de_marque \(Retirer : [^)]*avocat.*à confirmer/);
     });
 
+    it("compte les exemples que le point final retiendrait, sans changer le code", async () => {
+      const exemple =
+        "<!--apport:A--><p>Exemple type, non tiré d'un client réel. Prix de vente 100 € HT.</p><!--/apport-->";
+      const texte = (corps: string) =>
+        `RÉPONSE DIRECTE\nUne réponse.\n\nCORPS\n<h2>Ranger</h2>${corps}\n\nFAQ\nQ : Comment faire ?\nR : Vous rangez.\n`;
+      writeFileSync(join(dossier, "C44-TEXTE-CONSERVE-C496.txt"), texte(exemple));
+      writeFileSync(join(dossier, "C44-TEXTE-CONSERVE-C497.txt"), texte("<p>Un texte.</p>"));
+      const r = await rejouerDossier(dossier);
+      expect(r.texte).toContain("Point final (B03 sans marqueurs) : retenu pour relecture.");
+      expect(r.texte).toContain("Point final (B03 sans marqueurs) : pas de retenue ajoutée.");
+      expect(r.texte).toContain(
+        "Total retenu pour relecture au point final (B03) : 1 sur 2 article(s).",
+      );
+      expect(r.texte).not.toMatch(/(BLOQUANT|AVERTISSEMENT) +porte B03/);
+    });
+
     it("sans motif bloquant, ne conclut jamais que l'article est bon", () => {
       expect(bilanRejeu(0)).toContain("aucune conclusion possible");
       expect(bilanRejeu(2)).toBe("Bilan : 2 motif(s) bloquant(s).");

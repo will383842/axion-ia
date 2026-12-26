@@ -1154,6 +1154,8 @@ export interface RejeuTitre {
   readonly avertissements: string[];
   readonly reparations: string[];
   readonly nonRejoue: string[];
+  /** B03 passe avec les marqueurs et échoue sans eux ; `null` si non calculé. */
+  readonly retenuPointFinal: boolean | null;
 }
 
 /** Ancien fichier « texte conservé » : blocs RÉPONSE DIRECTE, CORPS, FAQ (Q : / R :). */
@@ -1196,10 +1198,36 @@ async function chargerControles() {
     obs: await import("@/server/content-gen/porte-qualite/observation"),
     evaluation: await import("@/server/content-gen/porte-qualite/porte"),
     contrat: await import("@/server/content-gen/chaine/contrat-porte"),
+    doctrine: await import("@/server/content-gen/porte-qualite/criteres/doctrine"),
   };
 }
 
 type Controles = Awaited<ReturnType<typeof chargerControles>>;
+
+/** B03 passe avec les marqueurs d'apport et échoue sans eux, comme au point final de publication. */
+function retenuAuPointFinal(
+  c: Controles,
+  contenu: Parameters<Controles["doctrine"]["evaluerB03"]>[0],
+): boolean {
+  const nu = (h: string): string => h.replace(/<!--(?:apport:[A-D]|\/apport)-->/g, "");
+  const sansMarqueurs = {
+    ...contenu,
+    corpsHtml: nu(contenu.corpsHtml),
+    champsSupplementaires: Object.fromEntries(
+      Object.entries(contenu.champsSupplementaires).map(([k, v]) => [k, nu(v ?? "")]),
+    ),
+  };
+  return (
+    c.doctrine.evaluerB03(contenu).statut === "ok" &&
+    c.doctrine.evaluerB03(sansMarqueurs).statut === "echec"
+  );
+}
+
+/** Information seule : ni le classement ni le code de sortie n'en dépendent. */
+const lignePointFinal = (retenu: boolean | null): string =>
+  `Point final (B03 sans marqueurs) : ${
+    retenu === null ? "non calculé" : retenu ? "retenu pour relecture" : "pas de retenue ajoutée"
+  }.`;
 
 /** Tous les contrôles faits par code sur un titre : tous les motifs, jamais le premier seulement. */
 async function rejouerTitre(
@@ -1213,6 +1241,7 @@ async function rejouerTitre(
   const avertissements: string[] = [];
   const reparations: string[] = [];
   const nonRejoue: string[] = [];
+  let retenuPointFinal: boolean | null = null;
   const sujet = PLAN_COMPLET.find((s) => s.id === id);
   const brief = trace?.brief;
   const faits = trace?.faits ?? [];
@@ -1322,6 +1351,7 @@ async function rejouerTitre(
       maintenant,
     );
     if (!contenu) throw new Error("contenu inexploitable pour la porte");
+    retenuPointFinal = retenuAuPointFinal(c, contenu);
     const sortie = c.porte.sortiePorteDepuisVerdict(
       c.evaluation.evaluerPorte(
         contenu,
@@ -1413,7 +1443,7 @@ async function rejouerTitre(
   const liens = [...new Set(tout.match(/https?:\/\/[^\s"'<>)]+/g) ?? [])];
   if (liens.length > 0) nonRejoue.push(`liens non testés (aucun réseau) : ${liens.join(" ")}`);
   nonRejoue.push("jugement de l'expert (modèle) non rejoué");
-  return { id, source, bloquants, avertissements, reparations, nonRejoue };
+  return { id, source, bloquants, avertissements, reparations, nonRejoue, retenuPointFinal };
 }
 
 function texteRejeu(r: RejeuTitre): string[] {
@@ -1422,6 +1452,7 @@ function texteRejeu(r: RejeuTitre): string[] {
   for (const x of r.avertissements) l.push(`    AVERTISSEMENT ${x}`);
   for (const x of r.reparations) l.push(`    ${x}`);
   for (const x of r.nonRejoue) l.push(`    NON REJOUÉ    ${x}`);
+  l.push(`    ${lignePointFinal(r.retenuPointFinal)}`);
   l.push(`    ${bilanRejeu(r.bloquants.length)}`);
   return l;
 }
@@ -1452,6 +1483,7 @@ export async function rejouerDossier(dossier: string): Promise<{ texte: string; 
   const lignes = ["Rejeu gratuit (aucun appel, aucun réseau, aucune base)."];
   let bloque = false;
   let lus = 0;
+  let retenus = 0;
   for (const id of ids) {
     let trace: TraceTitre | null = null;
     if (fichiers.includes(nomTrace(id))) {
@@ -1474,8 +1506,12 @@ export async function rejouerDossier(dossier: string): Promise<{ texte: string; 
     const r = await rejouerTitre(controles, id, source, trace, article);
     lus += 1;
     bloque ||= r.bloquants.length > 0;
+    if (r.retenuPointFinal) retenus += 1;
     lignes.push(...texteRejeu(r));
   }
+  lignes.push(
+    `Total retenu pour relecture au point final (B03) : ${String(retenus)} sur ${String(lus)} article(s).`,
+  );
   return { texte: masquerSecrets(lignes.join("\n")), code: lus === 0 ? 2 : bloque ? 1 : 3 };
 }
 
