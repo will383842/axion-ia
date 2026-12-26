@@ -1,6 +1,8 @@
 /**
- * Texte PROVISOIRE de l'avenant n° 3 : son empreinte n'est volontairement figée par aucun test.
+ * Avenant n° 3 : texte validé le 26/12/2026 ; toute modification exige une nouvelle version. Empreinte figée en dur.
  */
+import { createHash } from "node:crypto";
+
 import { describe, expect, it } from "vitest";
 
 import { SEUIL_REMBOURSEMENT_EUR } from "@/content/journee-ia-commun";
@@ -10,6 +12,7 @@ import { TEXTE_AVENANT_2_11 } from "../texte-avenant-2-11";
 import {
   CASES_AVENANT_2_12,
   TEXTE_AVENANT_2_12,
+  TEXTE_AVENANT_2_12_SHA256,
   VERSIONS_SIGNEES_AVENANT_2_12,
   remplirTexteAvenant2_12,
 } from "../texte-avenant-2-12";
@@ -31,6 +34,15 @@ const valeurs = {
 };
 
 describe("texte de l'avenant n° 3", () => {
+  it("empreinte de l'avenant n° 3 FIGÉE en dur", () => {
+    expect(TEXTE_AVENANT_2_12_SHA256).toBe(
+      "a2aaf599e243f7e6edf53d9b8959234671e4d0c57fcd0342616e8f4171481192",
+    );
+    expect(createHash("sha256").update(TEXTE_AVENANT_2_12, "utf8").digest("hex")).toBe(
+      TEXTE_AVENANT_2_12_SHA256,
+    );
+  });
+
   it("le bloc « Entre / et / liés par » est celui de l'avenant n° 2, à l'adresse sans complément près", () => {
     expect(bloc(TEXTE_AVENANT_2_11)).toContain("Elite Bureaux boîte 53, ");
     expect(bloc(TEXTE_AVENANT_2_12)).toBe(
