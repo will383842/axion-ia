@@ -22,7 +22,10 @@ export type CleDossier = (typeof CLES_DOSSIERS)[number];
 export interface AvenantFictif {
   id: string;
   numero: number;
-  version: string;
+  versionDepart: string;
+  versionCible: string;
+  preuve: null;
+  texteContratSha256: string;
   statut: "propose" | "accepte" | "enregistre";
   accepteAt: Date | null;
   enregistreAt: Date | null;
@@ -45,6 +48,10 @@ export interface SituationFictive {
   vigilance: boolean;
   resiliation: { dernierJourLe: string; dernierJourCourt: string } | null;
   page: "aucune" | "en_relecture" | "en_ligne" | "photo_a_refaire" | "retiree";
+  /** Page « sur le site » en ligne (le retrait est proposé). */
+  pageSurLeSite: boolean;
+  /** Accord « page sur le site » proposable depuis l'espace. */
+  surLeSiteProposable: boolean;
 }
 
 const jour = (iso: string) => new Date(`${iso}T09:00:00Z`);
@@ -105,6 +112,8 @@ const RIEN = {
   vigilance: false,
   resiliation: null,
   page: "aucune",
+  pageSurLeSite: false,
+  surLeSiteProposable: false,
 } satisfies Omit<SituationFictive, "dossier">;
 
 const declaration = (
@@ -315,7 +324,10 @@ export const SITUATIONS: Record<CleDossier, SituationFictive> = {
       {
         id: "a1",
         numero: 1,
-        version: "2.8",
+        versionDepart: "2.6",
+        versionCible: "2.8",
+        preuve: null,
+        texteContratSha256: "b".repeat(64),
         statut: "enregistre",
         accepteAt: jour("2026-10-20"),
         enregistreAt: jour("2026-10-21"),
@@ -325,17 +337,23 @@ export const SITUATIONS: Record<CleDossier, SituationFictive> = {
       {
         id: "a2",
         numero: 2,
-        version: "2.11",
-        statut: "accepte",
+        versionDepart: "2.8",
+        versionCible: "2.11",
+        preuve: null,
+        texteContratSha256: "b".repeat(64),
+        statut: "enregistre",
         accepteAt: jour("2026-11-20"),
-        enregistreAt: null,
+        enregistreAt: jour("2026-11-21"),
         pdfCle: "fictif/a2.pdf",
         creeAt: jour("2026-11-19"),
       },
       {
         id: "a3",
         numero: 3,
-        version: "2.12",
+        versionDepart: "2.11",
+        versionCible: "2.12",
+        preuve: null,
+        texteContratSha256: "b".repeat(64),
         statut: "propose",
         accepteAt: null,
         enregistreAt: null,
@@ -345,8 +363,10 @@ export const SITUATIONS: Record<CleDossier, SituationFictive> = {
     ],
     fenetreRappel: false,
     vigilance: true,
-    resiliation: { dernierJourLe: "31 janvier 2027", dernierJourCourt: "31/01/2027" },
+    resiliation: { dernierJourLe: "28 février 2027", dernierJourCourt: "28/02/2027" },
     page: "en_ligne",
+    pageSurLeSite: true,
+    surLeSiteProposable: false,
   },
   suspendu: {
     ...RIEN,
@@ -391,5 +411,6 @@ export const SITUATIONS: Record<CleDossier, SituationFictive> = {
     },
     fenetreRappel: true,
     page: "aucune",
+    surLeSiteProposable: true,
   },
 };
