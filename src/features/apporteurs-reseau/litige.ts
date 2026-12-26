@@ -15,7 +15,8 @@ import {
   PREFIXE_MOTIF_NIVEAU_A_VERIFIER,
   PREFIXE_MOTIF_PRIME_A_REPRENDRE,
 } from "./challenge-regles";
-import { estPrimeChallenge } from "./prime-challenge";
+import { challengesPaliersActifs } from "./interrupteur-challenges-paliers";
+import { challengeIdDuPalier, estPrimeChallenge } from "./prime-challenge";
 import { signalerErreurReseau } from "./signaler";
 import { prisma } from "@/lib/prisma";
 
@@ -175,6 +176,7 @@ export async function leverSuspension(
       parrainage: true,
       apporteurId: true,
       activite: true,
+      palier: true,
     },
   });
   if (!avant?.litigeDepuis) return { ok: false, message: "Cette commission n'est pas suspendue." };
@@ -200,6 +202,29 @@ export async function leverSuspension(
     data: { litigeDepuis: null, litigeMotif: null },
   });
   if (r.count !== 1) return { ok: false, message: "Cette commission n'est pas suspendue." };
+  // Le niveau de la prime a pu baisser pendant cette suspension : le compte est refait TOUT DE SUITE, sinon
+  // l'ancienne somme pourrait être virée, donc acquise, avant le passage du lendemain.
+  const challengeId = estPrimeChallenge(avant) ? challengeIdDuPalier(avant.palier) : null;
+  if (challengeId && challengesPaliersActifs()) {
+    const { constaterChallengesAvecEtat } = await import("./challenge-constat");
+    await constaterChallengesAvecEtat(maintenant, { challengeId });
+    const apres = await prisma.commissionApporteur.findUnique({
+      where: { id },
+      select: { litigeDepuis: true },
+    });
+    if (apres?.litigeDepuis) {
+      await tracer("commission_apporteur.suspension_levee", id, acteurId, {
+        suspendueDepuis: depuis.toISOString(),
+        leveeLe: maintenant.toISOString(),
+        motif,
+      });
+      return {
+        ok: false,
+        message:
+          "Suspension levée, puis reposée : le niveau atteint a baissé. Décidez depuis la prime du challenge.",
+      };
+    }
+  }
   if (!avant.parrainage && !estPrimeChallenge(avant)) {
     // La part du parrain suspendue avec elle reprend aussi son cours ; le parrain est prévenu.
     const parts = await prisma.commissionApporteur.findMany({

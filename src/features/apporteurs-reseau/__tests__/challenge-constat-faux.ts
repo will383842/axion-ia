@@ -118,6 +118,7 @@ export function commande(
 }
 
 const ok = (v: unknown, c: unknown): boolean => {
+  if (v instanceof Date && c instanceof Date) return v.getTime() === c.getTime();
   if (c && typeof c === "object") {
     const o = c as { in?: unknown[]; notIn?: unknown[]; not?: unknown };
     if (o.in) return o.in.includes(v);

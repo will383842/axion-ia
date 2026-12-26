@@ -715,12 +715,13 @@ export async function ramenerAuNiveau(id: string, motif: string): Promise<Result
       prime.apporteurId,
       estPrimeRetablie(prime.motif),
     );
-    const niveau = paliersCouverts(paliers, recompte.preuves, apporteur).at(-1)?.palier;
-    if (!niveau) return refus("sous_seuil");
+    const couverts = paliersCouverts(paliers, recompte.preuves, apporteur).map((x) => x.palier);
+    const plusHaut = couverts.at(-1);
+    if (!plusHaut) return refus("sous_seuil");
 
     const vigilance = await statutApresVigilance(
       prime.apporteurId,
-      niveau.montantHtCents,
+      plusHaut.montantHtCents,
       new Date(),
     );
     const versionContrat = versionContratSignee(apporteur.signatureApporteur);
@@ -729,6 +730,11 @@ export async function ramenerAuNiveau(id: string, motif: string): Promise<Result
       const relue = await tx.challengePrime.findUnique({ where: { id } });
       if (!relue || relue.statut !== "validee" || !relue.commissionId)
         return { fin: refus("deja_decidee") };
+      // Jamais plus que la somme VALIDÉE : si le compte est remonté au-dessus depuis un premier essai échoué,
+      // le reste est un complément, qui passe par la validation et ses contrôles.
+      const niveau =
+        [...couverts].reverse().find((x) => x.montantHtCents <= (relue.montantHtCents ?? 0)) ??
+        couverts[0]!;
       const versements = await tx.challengePrimeVersement.findMany({ where: { primeId: id } });
       // TOUTES les lignes de la prime, versement retiré compris : un premier essai a pu échouer après
       // l'avoir, et le constat a alors déjà rangé le versement.
@@ -855,6 +861,7 @@ export async function ramenerAuNiveau(id: string, motif: string): Promise<Result
           commissionId: relue.commissionId,
         },
         apres: { montantCents: reste, palierRang: rang, commissionId: premiere },
+        niveauAtteint: niveau.marche,
         neutralisees: [...neutralisees],
         commissionNeuve: neuve,
         neuveCents,
@@ -863,7 +870,6 @@ export async function ramenerAuNiveau(id: string, motif: string): Promise<Result
     if ("fin" in decision) return decision.fin!;
     await tracer("challenge_prime.ramenee_au_niveau", id, s.adminId, {
       motif: m,
-      niveauAtteint: niveau.marche,
       ...decision,
     });
     if (decision.commissionNeuve && vigilance.demander) {
@@ -1336,6 +1342,19 @@ export async function confirmerReprisePrime(id: string, motif: string): Promise<
         },
       });
       if (maj.count !== 1) return { fin: refus("deja_decidee") };
+      // Reprise décidée : ces lignes ne sont plus « à ramener », même si le compte remonte ensuite.
+      if (aDesVersements(relue))
+        await tx.commissionApporteur.updateMany({
+          where: {
+            id: {
+              in: aReprendre
+                .map((l) => l.commission)
+                .filter((x) => (x.litigeMotif ?? "").startsWith(PREFIXE_MOTIF_NIVEAU_A_VERIFIER))
+                .map((x) => x.id),
+            },
+          },
+          data: { litigeDepuis: null, litigeMotif: null },
+        });
       return {
         commissionId: relue.commissionId,
         argent: argents[0] ?? ("rien" as Argent),
