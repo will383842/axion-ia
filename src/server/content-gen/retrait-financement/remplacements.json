@@ -1,0 +1,51 @@
+[
+  {
+    "table": "article",
+    "slug": "demarrer-ia-pme-quelle-tache-commencer-2027",
+    "champ": "directAnswer",
+    "avant": "L'IA prépare, vous validez : rien ne part sans votre accord.",
+    "apres": "Relisez toujours ce que l'IA propose : rien ne part sans votre accord."
+  },
+  {
+    "table": "article",
+    "slug": "demarrer-ia-pme-quelle-tache-commencer-2027",
+    "champ": "keyTakeaway",
+    "avant": "L'IA prépare, vous validez : rien ne part sans votre accord.",
+    "apres": "Relisez toujours ce que l'IA propose : rien ne part sans votre accord."
+  },
+  {
+    "table": "article_translation",
+    "slug": "demarrer-ia-pme-quelle-tache-commencer-2027",
+    "champ": "excerpt",
+    "avant": "L'IA prépare, vous validez : rien ne part sans votre accord.",
+    "apres": "Relisez toujours ce que l'IA propose : rien ne part sans votre accord."
+  },
+  {
+    "table": "article_translation",
+    "slug": "demarrer-ia-pme-quelle-tache-commencer-2027",
+    "champ": "metaDescription",
+    "avant": "L'IA prépare, vous validez : rien ne part sans votre accord.",
+    "apres": "Relisez toujours ce que l'IA propose : rien ne part sans votre accord."
+  },
+  {
+    "table": "article",
+    "slug": "anciens-chercheurs-openai-anthropic-normes-securite-contournees",
+    "champ": "faqJson",
+    "avant": "L'IA prépare, vous validez.",
+    "apres": "La décision finale revient toujours à cette personne."
+  },
+  {
+    "table": "faq",
+    "slug": "anciens-chercheurs-openai-anthropic-normes-securite-contournees",
+    "champ": "answerFr",
+    "avant": "L'IA prépare, vous validez.",
+    "apres": "La décision finale revient toujours à cette personne."
+  },
+  {
+    "table": "faq",
+    "slug": "anciens-chercheurs-openai-anthropic-normes-securite-contournees",
+    "champ": "answerEn",
+    "avant": "L'IA prépare, vous validez.",
+    "apres": "La décision finale revient toujours à cette personne."
+  }
+]

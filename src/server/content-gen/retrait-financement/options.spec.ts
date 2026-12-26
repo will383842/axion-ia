@@ -200,9 +200,9 @@ describe("gardes du script", () => {
     position("await restaurer(depot, o.only, urlsDe, parTraductionFr, passage);");
   });
 
-  it("PLAN_SHA couvre les étiquettes et --plan-sha est comparé avant d'écrire", () => {
+  it("PLAN_SHA couvre étiquettes, citations et remplacements, et --plan-sha est comparé avant d'écrire", () => {
     position(
-      "const sha = empreinteAvecCitations( empreinteAvecEtiquettes(empreintePlan(propositions), etiquettes), citations, );",
+      "const sha = empreinteAvecRemplacements( empreinteAvecCitations( empreinteAvecEtiquettes(empreintePlan(propositions), etiquettes), citations, ), remplacements, );",
     );
     const absent = position("if (!o.planSha) throw new Error(");
     const different = position("if (o.planSha !== sha) throw new Error(");

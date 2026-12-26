@@ -33,6 +33,10 @@
  * `ContentCitation` d'une source (`articleId` vidé, ligne conservée). La référence externe n'est
  * jamais modifiée ; la restauration rend la ligne à l'article, sans doublon.
  *
+ * Remplacements exacts : la liste `retrait-financement/remplacements.json` (table, slug français, champ,
+ * avant, après) change une phrase hors du corps. L'essai à blanc affiche les ids de lignes trouvés par
+ * slug ; une phrase absente partout ou présente deux fois dans un champ fait refuser `--apply`.
+ *
  * `--apply`, `--restore` et `--restore-dernier` exigent `--only` ; seul l'essai à blanc s'en passe. Une étiquette est
  * retenue par l'id de l'article ou par celui de sa traduction française.
  *
@@ -101,6 +105,21 @@ import {
   sectionCitations,
   separerCitations,
 } from "../../src/server/content-gen/retrait-financement/citations";
+import {
+  type BilanRemplacements,
+  type LigneLue,
+  type Remplacement,
+  BILAN_VIDE,
+  ajouterRemplacements,
+  empreinteAvecRemplacements,
+  etatDesRemplacements,
+  lignesRemplacements,
+  refusRemplacements,
+  sectionRemplacements,
+  seulementRemplacements,
+  validerListe,
+} from "../../src/server/content-gen/retrait-financement/remplacements";
+import listeRemplacements from "../../src/server/content-gen/retrait-financement/remplacements.json";
 import listeCitations from "../../src/server/content-gen/retrait-financement/citations.json";
 import listeEtiquettes from "../../src/server/content-gen/retrait-financement/etiquettes.json";
 import {
@@ -181,12 +200,41 @@ async function lireCitations(
   );
 }
 
+/** État des remplacements exacts (lecture seule) : l'article, ses traductions et ses FAQ filles. */
+async function lireRemplacements(only: Set<string> | null): Promise<BilanRemplacements> {
+  const liste: Remplacement[] = listeRemplacements;
+  validerListe(liste);
+  if (liste.length === 0) return BILAN_VIDE;
+  const slugs = [...new Set(liste.map((r) => r.slug))];
+  const articles = await prisma.article.findMany({
+    where: { translations: { some: { locale: "fr", slug: { in: slugs } } } },
+    include: { translations: true, childFaqs: true },
+  });
+  const lignes = articles.flatMap(({ translations, childFaqs, ...article }): LigneLue[] => {
+    const fr = translations.find((t) => t.locale === "fr");
+    if (!fr) return [];
+    const ligne = (table: Table, x: { id: string }): LigneLue => ({
+      table,
+      id: x.id,
+      slug: fr.slug,
+      champs: { ...x },
+    });
+    return [
+      ligne("article", article),
+      ligne("article_translation", fr),
+      ...childFaqs.map((f) => ligne("faq", f)),
+    ];
+  });
+  return etatDesRemplacements(liste, lignes, only);
+}
+
 async function construirePlan(o: Options): Promise<{
   propositions: Proposition[];
   ignores: string[];
   urls: string[];
   etiquettes: EtatEtiquette[];
   citations: EtatCitation[];
+  remplacements: BilanRemplacements;
   detachementsSeuls: Set<string>;
   inconnus: string[];
 }> {
@@ -201,13 +249,16 @@ async function construirePlan(o: Options): Promise<{
   const urls: string[] = [];
   const vus = new Set<string>();
   const detachementsSeuls = new Set<string>();
+  const remplacements = await lireRemplacements(o.only);
   const ajouter = (
     p: Proposition | null,
     cle: string,
     originaux: Champs,
     url: string | null,
-    completer: (x: Proposition | null) => Proposition | null = (x) => x,
+    completerLiens: (x: Proposition | null) => Proposition | null = (x) => x,
   ) => {
+    const completer = (x: Proposition | null) =>
+      ajouterRemplacements(completerLiens(x), cle, originaux, remplacements);
     vus.add(cle);
     // Un override présent est appliqué (ou signalé) même quand le contenu n'a plus rien à retirer.
     const r = integrerOverrides(p, cle, originaux, overrides);
@@ -215,6 +266,7 @@ async function construirePlan(o: Options): Promise<{
     const proposition = completer(r.proposition);
     if (!proposition) return null;
     propositions.push(proposition);
+    if (seulementRemplacements(proposition, remplacements)) detachementsSeuls.add(cle);
     if (url && estModifie(proposition)) urls.push(url);
     return proposition;
   };
@@ -282,6 +334,8 @@ async function construirePlan(o: Options): Promise<{
     const finale = ajouter(p, `faq:${f.id}`, f as unknown as Champs, null);
     // La FAQ fille se rend sur la page de l'article parent : purger cette page aussi.
     if (estModifie(finale)) urls.push(...(await urlsDe("faq", f)));
+    // Une FAQ fille a aussi sa propre page.
+    if (seulementRemplacements(finale, remplacements)) urls.push(`/fr/faq/${f.slug}`);
   }
   for (const j of await prisma.jobOffer.findMany()) {
     connus.push(j.id);
@@ -303,6 +357,7 @@ async function construirePlan(o: Options): Promise<{
     urls: listeAPurger(urls),
     etiquettes,
     citations,
+    remplacements,
     detachementsSeuls,
     inconnus: idsInconnus(o.only, connus),
   };
@@ -461,6 +516,7 @@ function ecrireRapport(
   sha: string,
   etiquettes: EtatEtiquette[],
   citations: EtatCitation[],
+  remplacements: BilanRemplacements,
   inconnus: string[],
 ): void {
   const gardes = [
@@ -468,6 +524,7 @@ function ecrireRapport(
     ...sectionReportes(p),
     ...sectionEtiquettes(etiquettes),
     ...sectionCitations(citations),
+    ...sectionRemplacements(remplacements),
     ...sectionIdsInconnus(inconnus),
   ]
     .map((x) => `${x}\n`)
@@ -569,11 +626,22 @@ async function main() {
     return;
   }
 
-  const { propositions, ignores, urls, etiquettes, citations, detachementsSeuls, inconnus } =
-    await construirePlan(o);
-  const sha = empreinteAvecCitations(
-    empreinteAvecEtiquettes(empreintePlan(propositions), etiquettes),
+  const {
+    propositions,
+    ignores,
+    urls,
+    etiquettes,
     citations,
+    remplacements,
+    detachementsSeuls,
+    inconnus,
+  } = await construirePlan(o);
+  const sha = empreinteAvecRemplacements(
+    empreinteAvecCitations(
+      empreinteAvecEtiquettes(empreintePlan(propositions), etiquettes),
+      citations,
+    ),
+    remplacements,
   );
   const r = resume(propositions);
   console.log(
@@ -584,6 +652,7 @@ async function main() {
   for (const i of ignores) console.log(`⚠ override ignoré : ${i}`);
   for (const e of etiquettes) console.log(`🏷 étiquette : ${ligneEtiquette(e)}`);
   for (const c of citations) console.log(`🔗 citation : ${ligneCitation(c)}`);
+  for (const x of lignesRemplacements(remplacements)) console.log(`✎ remplacement : ${x}`);
   for (const p of propositions)
     for (const [champ, termes] of Object.entries(p.conservesSurDecision ?? {}))
       console.log(`✔ conservé sur décision : ${p.cle}.${champ} (${termes.join(", ")})`);
@@ -596,7 +665,17 @@ async function main() {
   for (const x of ambigusNonCouverts(propositions))
     console.log(`⛔ ambigu non couvert : ${x.cle}.${x.champ}`);
   if (o.rapport)
-    ecrireRapport(o.rapport, o, propositions, ignores, sha, etiquettes, citations, inconnus);
+    ecrireRapport(
+      o.rapport,
+      o,
+      propositions,
+      ignores,
+      sha,
+      etiquettes,
+      citations,
+      remplacements,
+      inconnus,
+    );
   if (o.urls) fs.writeFileSync(o.urls, `${urls.join("\n")}\n`);
 
   if (o.mode === "dry-run") {
@@ -606,6 +685,8 @@ async function main() {
   refuserSiAmbigus(propositions, o.overrides);
   const refusCitation = refusCitations(citations);
   if (refusCitation) throw new Error(refusCitation);
+  const refusRemplacement = refusRemplacements(remplacements);
+  if (refusRemplacement) throw new Error(refusRemplacement);
   if (!o.planSha) throw new Error("--apply exige --plan-sha=<empreinte de l'essai à blanc>.");
   if (o.planSha !== sha)
     throw new Error(
