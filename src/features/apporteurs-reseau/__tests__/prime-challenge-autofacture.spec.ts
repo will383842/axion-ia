@@ -62,7 +62,8 @@ vi.mock("@/server/qualiopi/documents/templates/autofacture-honoraires", () => ({
 }));
 
 import * as h from "./simulateur-tva";
-import { facturerApporteur } from "../facturation";
+import { MOTIF_FACTURE_APPORTEUR } from "../contrat-primes-reglement";
+import { facturerApporteur, facturerCommissionsDues, marquerVerse } from "../facturation";
 import { oublierPiecesFigeesDisponible } from "../tva-pieces";
 import { oublierLitigeDisponible } from "../litige";
 
@@ -149,5 +150,38 @@ describe("la prime d'un challenge sur l'autofacture", () => {
     etat.lignes = [prime("p1", 50_000)];
     await facturerApporteur("APP1", MARDI);
     expect(captures.donnees[0]!["dateEcheance"]).toBe("5 novembre 2026");
+  });
+});
+
+describe("prime due sans mandat : aucune autofacture ne la prend", () => {
+  const sansMandat = () => ({
+    ...prime("P0", 12_300),
+    autofactureAttenteMotif: MOTIF_FACTURE_APPORTEUR,
+  });
+
+  it("seule : rien n'est facturé, ni au passage horaire ni au clic « Virement fait »", async () => {
+    etat.lignes = [sansMandat()];
+    expect((await facturerApporteur("APP1", MARDI)).ok).toBe(false);
+    expect((await facturerCommissionsDues(MARDI)).autofactures).toBe(0);
+    expect((await marquerVerse("APP1", MARDI)).ok).toBe(false);
+    expect(etat.lignes[0]).toMatchObject({ statut: "due", autofactureNumero: null });
+    expect(etat.pieces).toHaveLength(0);
+  });
+
+  it("à côté d'une commission : la commission se facture et se verse, la prime attend", async () => {
+    etat.lignes = [ligne("C1", "due", 45_600), sansMandat()];
+    expect(await facturerApporteur("APP1", MARDI)).toMatchObject({
+      ok: true,
+      commissions: 1,
+    });
+    expect(etat.pieces[0]).toMatchObject({ totalHtCents: 45_600 });
+    // La prime sans pièce ne bloque pas la confirmation du virement des autres.
+    expect((await marquerVerse("APP1", MARDI)).ok).toBe(true);
+    expect(etat.lignes.find((l) => l.id === "C1")).toMatchObject({ statut: "versee" });
+    expect(etat.lignes.find((l) => l.id === "P0")).toMatchObject({
+      statut: "due",
+      autofactureNumero: null,
+      autofactureAttenteMotif: MOTIF_FACTURE_APPORTEUR,
+    });
   });
 });

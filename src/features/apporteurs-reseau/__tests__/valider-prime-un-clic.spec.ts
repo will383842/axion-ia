@@ -8,7 +8,9 @@ const PRIME = "9c1d0f3a-2b4e-4c8a-8f55-3a7e6d5c4b21";
 const CH = "5b0c7e0e-6f0e-4d57-9a64-0d9d6b1f4a10";
 const APP = "a1000000-0000-4000-8000-000000000001";
 
-const REGLEMENT_ESSAI = "Une Journée compte si son prix net facturé est d’au moins 700 € HT.";
+// Il demande l'avenant : sans version qui prévoit les primes, la validation est refusée.
+const REGLEMENT_ESSAI =
+  "Une Journée compte si son prix net facturé est d’au moins 700 € HT. Il faut avoir accepté l’avenant.";
 
 const h = vi.hoisted(() => ({
   role: "super_admin" as string | undefined,
@@ -31,6 +33,7 @@ const h = vi.hoisted(() => ({
   erreurTransaction: null as { code?: string } | null,
   avenants: [] as Array<Record<string, unknown>>,
   erreurAvenants: false,
+  commandeLe: "2026-12-18",
 }));
 
 const primeDefaut = () => ({
@@ -93,6 +96,7 @@ const remettreAZero = () => {
   h.erreurTransaction = null;
   h.avenants = [];
   h.erreurAvenants = false;
+  h.commandeLe = "2026-12-18";
 };
 
 vi.mock("@/auth", () => ({
@@ -109,7 +113,7 @@ vi.mock("../annuaire", () => ({
   lireEntrepriseParSiren: vi.fn(async () => h.registre),
   lireRegistre: vi.fn(async () => h.registre),
 }));
-// Aucune version réelle ne prévoit encore les primes : on en simule une qui les couvre (« 2.8 »).
+// On simule une version qui couvre les primes (« 2.8 ») ; la vraie liste : `valider-prime-contrat.spec.ts`.
 vi.mock("../contrat-primes", () => ({
   contratCouvreLesPrimes: (v: string | null) => v === "2.8",
 }));
@@ -157,6 +161,14 @@ vi.mock("@/lib/prisma", () => {
             a["statut"] === where.statut,
         );
       },
+    },
+    factureFormation: {
+      findMany: async ({ where }: { where: { id: { in: string[] } } }) =>
+        where.id.in.map((id) => ({
+          id,
+          emiseAt: null,
+          devis: { acceptedAt: new Date(`${h.commandeLe}T10:00:00Z`) },
+        })),
     },
     apporteurReseau: {
       findUnique: async ({ where }: { where: { id: string } }) =>
@@ -468,6 +480,7 @@ describe("F8 : le contrat se vérifie au jour du recompte", () => {
     h.prime["atteintLe"] = new Date("2026-12-18T00:00:00Z");
     h.recompte = { nbJournees: 10, atteintLe: "2026-12-10", preuves: preuve("2026-12-10") };
     h.apporteur["signeParSocieteAt"] = new Date("2026-12-12T00:00:00Z");
+    h.commandeLe = "2026-12-10";
     expect(await validerPrime(PRIME, true)).toMatchObject({ ok: false, code: "contrat" });
     expect(h.commissions).toHaveLength(0);
   });
@@ -518,7 +531,7 @@ describe("contrat qui ne prévoit pas les primes", () => {
       ok: false,
       code: "contrat_primes",
       message:
-        "Le contrat en vigueur de cette personne ne prévoit pas encore les primes. Faites d'abord accepter et enregistrer l'avenant qui les prévoit.",
+        "Mandat non accepté : le contrat en vigueur ne prévoit pas encore cette prime. Elle reste « à valider » ; elle se valide dès que l'avenant qui la prévoit est accepté et enregistré.",
     });
     expect(h.prime).toEqual(primeDefaut());
     expect(h.commissions).toHaveLength(0);

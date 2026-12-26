@@ -20,7 +20,7 @@ import {
 import { lireChallenge } from "@/features/apporteurs-reseau/challenge-donnees";
 import { challengesConsoleActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-console";
 import { challengesPrimesActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-primes";
-import { apporteursCouvertsParLesPrimes } from "@/features/apporteurs-reseau/primes-contrat-en-vigueur";
+import { voiesDesPrimes } from "@/features/apporteurs-reseau/primes-contrat-en-vigueur";
 import { gardeLectureEchanges } from "@/features/dossier-client/acces";
 import { decryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
@@ -49,7 +49,8 @@ const TON_STATUT: Readonly<Record<string, "neutral" | "warning" | "success" | "d
 };
 
 const MESSAGES_RETOUR: Readonly<Record<string, string>> = {
-  validee: "Prime validée : la commission part au prochain passage horaire.",
+  validee:
+    "Prime validée : elle part au prochain passage horaire. Sans mandat accepté, ou si l'entreprise a fermé, aucune autofacture ne part : demandez sa facture à la personne.",
   refusee: "Prime refusée.",
   reprise: "Reprise confirmée : la commission de la prime est reprise, l'apporteur est prévenu.",
   gardee: "Prime gardée : la commission reprend son cours.",
@@ -59,7 +60,7 @@ const MESSAGES_RETOUR: Readonly<Record<string, string>> = {
 };
 
 const CONTRAT_SANS_PRIMES =
-  "Le contrat en vigueur de cette personne ne prévoit pas encore les primes. Faites d'abord accepter et enregistrer l'avenant qui les prévoit.";
+  "Mandat non accepté : le contrat en vigueur ne prévoit pas encore cette prime. Elle se valide dès que l'avenant qui la prévoit est accepté et enregistré.";
 
 const CONTRATS_ILLISIBLES =
   "Les avenants n'ont pas pu être lus. Rechargez la page dans un instant.";
@@ -72,7 +73,8 @@ const MESSAGES_ERREUR: Readonly<Record<string, string>> = {
   deja_decidee: "Cette prime a déjà été décidée.",
   commission_non_gardable:
     "La commission de cette prime n'est plus gardable (annulée, retenue ou déjà reprise) : confirmez la reprise pour terminer la prime.",
-  contrat: "Aucun contrat en cours au jour d'atteinte du seuil.",
+  contrat:
+    "Pas assez de Journées pendant le contrat (jour de la commande ou du seuil, selon le règlement).",
   contrat_primes: CONTRAT_SANS_PRIMES,
   registre: "L'entreprise n'est pas active au registre public.",
   sous_seuil: "Le recompte est repassé sous le seuil : la prime n'est plus due.",
@@ -114,6 +116,8 @@ interface LignePrime {
   statut: string;
   /** La version en vigueur ne prévoit pas les primes : la validation serait refusée. */
   contratSansPrimes: boolean;
+  /** Due sans avenant : la personne établira sa facture, aucune autofacture. */
+  surFacture: boolean;
   /** Le virement est fait : la prime est acquise (fraude exceptée). */
   versee: boolean;
   /** Le dernier essai a buté sur une adresse ou un domaine d'e-mail en commun avec un client. */
@@ -194,7 +198,7 @@ export default async function PrimesChallengePage({ params, searchParams }: Page
     ]),
   );
   // `null` : avenants illisibles, la validation est bloquée pour toutes les lignes.
-  const couverts = await apporteursCouvertsParLesPrimes(apporteurs, new Date());
+  const voies = await voiesDesPrimes(apporteurs, challenge, new Date());
   const commissionIds = primes.map((p) => p.commissionId).filter((c): c is string => !!c);
   const versees = new Set(
     commissionIds.length === 0
@@ -213,7 +217,8 @@ export default async function PrimesChallengePage({ params, searchParams }: Page
       nbJournees: p.nbJournees,
       atteintLe: dateFr(p.atteintLe.toISOString().slice(0, 10)),
       statut: p.statut,
-      contratSansPrimes: !couverts?.has(p.apporteurId),
+      contratSansPrimes: !voies?.has(p.apporteurId),
+      surFacture: voies?.get(p.apporteurId) === "facture_apporteur",
       versee: !!p.commissionId && versees.has(p.commissionId),
       lienAVerifier: (p.motif ?? "").startsWith("[contrôle] lien_client"),
     }))
@@ -255,8 +260,8 @@ export default async function PrimesChallengePage({ params, searchParams }: Page
       {lignes.some((l) => l.statut === "a_valider" && l.contratSansPrimes) ? (
         <p id="blocage-contrat" className="admin-alert admin-alert-error">
           Bouton « Valider » bloqué pour une ou plusieurs primes.{" "}
-          {couverts === null ? CONTRATS_ILLISIBLES : CONTRAT_SANS_PRIMES} La prime reste « à valider
-          » : rien n&apos;est perdu.
+          {voies === null ? CONTRATS_ILLISIBLES : CONTRAT_SANS_PRIMES} La prime reste « à valider »
+          : rien n&apos;est perdu.
         </p>
       ) : null}
       <AdminCard as="section">
@@ -292,6 +297,12 @@ export default async function PrimesChallengePage({ params, searchParams }: Page
                               className="admin-input"
                             />
                           </label>
+                        ) : null}
+                        {l.surFacture ? (
+                          <p className="text-left text-[length:var(--text-admin-sm)]">
+                            Due sans avenant : aucune autofacture ne partira. La personne vous
+                            envoie sa facture.
+                          </p>
                         ) : null}
                         <button
                           type="submit"
