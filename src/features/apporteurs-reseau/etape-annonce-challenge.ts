@@ -24,8 +24,10 @@ import {
 import { phrasesDeLEncart, reglementDitNonCumul } from "./challenge-encart";
 import { formulesInterdites } from "./challenge-textes-interdits";
 import { dejaEnvoye } from "./commissions";
+import { lirePaliers } from "./challenge-paliers";
 import { envoyer } from "./envois";
 import { challengesAnnonceActifs } from "./interrupteur-challenges-annonce";
+import { challengesPaliersActifs } from "./interrupteur-challenges-paliers";
 import { urlDossier } from "./jeton";
 import { idsRetires } from "./retrait";
 
@@ -57,6 +59,7 @@ export interface ChallengeAAnnoncer {
   /** Absent : la clause de non-cumul n'est pas dite. */
   reglement?: string;
   annonceDecideeAt: Date | null;
+  version?: number | null;
 }
 
 interface Destinataire {
@@ -66,8 +69,22 @@ interface Destinataire {
   versionLien: number;
 }
 
-function regleDe(c: ChallengeAAnnoncer): { principale: string; rassurance: string } {
+async function regleDe(c: ChallengeAAnnoncer): Promise<{ principale: string; rassurance: string }> {
+  const niveaux = challengesPaliersActifs()
+    ? (
+        await lirePaliers([
+          {
+            id: c.id,
+            version: c.version ?? null,
+            niveau: null,
+            seuil: c.seuil,
+            primeHtCents: c.primeHtCents,
+          },
+        ])
+      ).get(c.id)
+    : null;
   return phrasesDeLEncart({
+    ...(niveaux && niveaux.length > 1 ? { niveaux } : {}),
     produit: c.produit as ProduitChallenge,
     seuil: c.seuil,
     primeHtCents: c.primeHtCents,
@@ -292,7 +309,7 @@ export async function etapeAnnonceChallenge(maintenant: Date): Promise<void> {
         });
       continue;
     }
-    const regle = regleDe(c);
+    const regle = await regleDe(c);
     if (
       [c.titre, regle.principale, regle.rassurance].some((t) => formulesInterdites(t).length > 0)
     ) {
