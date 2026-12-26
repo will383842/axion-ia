@@ -36,7 +36,7 @@ export const JOURS_AUTOUR_DE_LA_PERIODE = 31;
 
 /** Le règlement du challenge dit-il qu'aucun décompte n'est communiqué ? Dans le doute, on n'en montre pas. */
 export const reglementExclutToutDecompte = (reglement: string): boolean =>
-  /aucun décompte/.test(reglement.replace(/\s+/g, " ").toLowerCase());
+  /aucun décompte/.test(reglement.normalize("NFC").replace(/\s+/g, " ").toLowerCase());
 
 export type MotifEcart =
   | "hors_periode"
@@ -411,7 +411,8 @@ export async function expliquerPrime(
       apporteurId: prime.apporteurId,
       statut: prime.statut,
       manuelle,
-      decompteInterdit: reglementExclutToutDecompte(c.reglement),
+      // Règlement changé depuis : celui qui fonde la prime n'est plus lisible ici, on ne montre aucun nombre.
+      decompteInterdit: !memeVersion || reglementExclutToutDecompte(c.reglement),
       challenge: { id: c.id, titre: c.titre, debutLe: c.debutLe, finLe: c.finLe },
       palier: palier
         ? { marche: palier.marche, seuil: palier.seuil, montantHtCents: palier.montantHtCents }
@@ -435,15 +436,17 @@ export async function expliquerPrime(
         payeeLe: p.payeeIntegralementLe,
         origine: origines.get(cle(p))!,
       })),
-      comparaison: manuelle
-        ? null
-        : await comparer(
-            c,
-            prime.apporteurId,
-            paliers?.[0]?.seuil ?? c.seuil,
-            photo,
-            prime.nbJournees,
-          ),
+      // Jamais comparée aux conditions d'une AUTRE version : les motifs seraient faux.
+      comparaison:
+        manuelle || !memeVersion
+          ? null
+          : await comparer(
+              c,
+              prime.apporteurId,
+              paliers?.[0]?.seuil ?? c.seuil,
+              photo,
+              prime.nbJournees,
+            ),
       decision: { par: prime.decideePar, le: prime.decideeAt, motif: prime.motif },
       versements: versements
         .map((v) => ({
@@ -507,6 +510,26 @@ const comptee = (j: JourneeComptee) => ({
   },
 });
 
+const comparaisonEspace = (c: NonNullable<ExplicationPrime["comparaison"]>) => ({
+  ecartees: c.ecartees.map((e) => ({
+    factureId: e.factureId,
+    numero: e.numero,
+    jourFacture: e.jourFacture,
+    journees: e.journees,
+    payeeLe: e.payeeLe,
+    motif: e.motif,
+  })),
+  nouvelles: c.nouvelles.map((n) => ({
+    factureId: n.factureId,
+    numero: n.numero,
+    jourFacture: n.jourFacture,
+    journees: n.journees,
+    payeeLe: n.payeeLe,
+  })),
+  nbJourneesAujourdhui: c.nbJourneesAujourdhui,
+  ecart: c.ecart,
+});
+
 /**
  * La même explication, pour l'espace de l'apporteur : sa prime validée ou à reprendre, recopiée champ par
  * champ, sans décision, auteur ni motif libre. `apporteurId` vient de la session, lue côté serveur.
@@ -552,7 +575,7 @@ export async function expliquerPrimePourApporteur(
         : {
             nbJournees: x.nbJournees,
             comptees: x.comptees.map(comptee),
-            comparaison: x.comparaison,
+            comparaison: x.comparaison && comparaisonEspace(x.comparaison),
           }),
       versements: x.versements
         .filter((v) => STATUTS_MONTRES_A_L_APPORTEUR.includes(v.statut))
