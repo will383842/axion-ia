@@ -15,7 +15,7 @@ import { reservationSuffitActive } from "@/features/apporteurs-reseau/interrupte
 import { RESERVATION_PROVISOIRE_JOURS } from "@/features/apporteurs-reseau/regle-attribution";
 import { PROTECTION_MOIS } from "@/features/apporteurs-reseau/regles";
 
-import { existeDemandeAppel } from "../demandes/garde-lecture";
+import { existeDemandeAppel, gardeAllumee } from "../demandes/garde-lecture";
 import { fenetreRappelAllumee } from "../demandes/lecture";
 import { EspaceCadre } from "../EspaceCadre";
 import { lignesComment } from "../textes-comment";
@@ -46,8 +46,12 @@ export async function VueEntreprisesV10({
   ) => Promise<ReadonlyMap<string, string>>;
 }): Promise<React.JSX.Element> {
   const declarations = await lireDeclarationsDe(dossier.id);
-  // Une demande d'appel déjà reçue ouvre l'onglet, même fenêtre de rappel éteinte : la page l'ouvre aussi.
-  const avecDemandes = (await fenetreRappelAllumee()) || (await existeDemandeAppel(dossier.id));
+  // Une demande d'appel déjà reçue, ou l'offre de priorité allumée, ouvre l'onglet, même fenêtre de rappel
+  // éteinte : la page l'ouvre aussi.
+  const avecDemandes =
+    (await fenetreRappelAllumee()) ||
+    (await existeDemandeAppel(dossier.id)) ||
+    (await gardeAllumee());
   const liens = liensReservation ? await liensReservation(declarations) : undefined;
   const groupes = grouperDeclarations(declarations);
   const filtre = filtreDepuis(etat);

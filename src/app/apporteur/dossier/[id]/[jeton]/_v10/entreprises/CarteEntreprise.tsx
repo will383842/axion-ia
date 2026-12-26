@@ -111,7 +111,7 @@ export function CarteEntreprise({
             ))}
           </span>
           <span className="text-terracotta-deep inline-flex min-h-[48px] w-full shrink-0 items-center justify-end text-[18px] font-bold underline underline-offset-4 sm:w-auto">
-            {T.voirDetail}
+            {lienReservation ? T.voirLienEtDetail : T.voirDetail}
           </span>
         </summary>
         <div className="text-fg-soft border-border space-y-1 border-t px-4 py-3 text-[18px]">

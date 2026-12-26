@@ -9,6 +9,7 @@ const h = vi.hoisted(() => ({
   declarations: new Map<string, Array<Record<string, unknown>>>(),
   fenetre: false,
   demandesAppel: new Set<string>(),
+  garde: false,
   existe: vi.fn(),
   codes: vi.fn(async (_ids: readonly string[]) => new Map<string, string>()),
   assurer: vi.fn(async (id: string) => `code-${id}`),
@@ -36,6 +37,7 @@ vi.mock("@/features/apporteurs-reseau/code-reservation-base", () => ({
 vi.mock("../../demandes/lecture", () => ({ fenetreRappelAllumee: vi.fn(async () => h.fenetre) }));
 vi.mock("../../demandes/garde-lecture", () => ({
   existeDemandeAppel: (id: string) => h.existe(id),
+  gardeAllumee: vi.fn(async () => h.garde),
 }));
 vi.mock("../../actions-deconnexion", () => ({
   seDeconnecterAction: Object.assign(
@@ -98,20 +100,35 @@ beforeEach(() => {
   ]);
   h.fenetre = false;
   h.demandesAppel = new Set();
+  h.garde = false;
   h.existe.mockImplementation(async (id: string) => h.demandesAppel.has(id));
 });
 afterEach(() => vi.unstubAllEnvs());
 
 describe("lien personnel de réservation", () => {
-  it("allumé : le lien et les trois messages dans la carte « Réservée » de A, rien de B", async () => {
+  it("allumé : chaque carte « Réservée » de A porte SON lien et les trois messages, rien de B", async () => {
     vi.stubEnv("APPORTEURS_LIEN_RESERVATION_ENABLED", "true");
+    const jusquAu = new Date("2027-02-01T10:00:00Z");
+    h.declarations.set(A, [
+      decl("a", "reservee", { jusquAu }),
+      decl("a2", "reservee", { jusquAu }),
+    ]);
     const html = await rendre();
     const c = carte(html, "a");
-    expect(c).toContain("/rdv/code-a");
+    expect(c).toContain("/rdv/code-a<");
+    expect(c).not.toContain("/rdv/code-a2");
+    expect(carte(html, "a2")).toContain("/rdv/code-a2");
     for (const titre of ["Par e-mail", "Message court", "Sur LinkedIn"])
       expect(texte(c)).toContain(titre);
     expect(html).not.toContain("/rdv/code-b");
-    expect(h.codes).toHaveBeenCalledWith(["a"]);
+    expect(h.codes).toHaveBeenCalledWith(["a", "a2"]);
+  });
+
+  it("le résumé annonce le lien, seulement sur une carte qui en a un", async () => {
+    const annonce = "Voir le lien de réservation et le détail";
+    expect(texte(carte(await rendre(), "a"))).not.toContain(annonce);
+    vi.stubEnv("APPORTEURS_LIEN_RESERVATION_ENABLED", "true");
+    expect(texte(carte(await rendre(), "a"))).toContain(annonce);
   });
 
   it("éteint : aucun code lu ni écrit, aucun lien", async () => {
@@ -205,6 +222,13 @@ describe("onglet « Demandes reçues »", () => {
   });
 });
 
+describe("onglet « Demandes reçues » : offre de priorité", () => {
+  it("fenêtre éteinte, aucune demande d'appel, offre allumée : l'onglet est là", async () => {
+    h.garde = true;
+    expect(texte(await rendre())).toContain("Demandes reçues");
+  });
+});
+
 describe("« Déclarer » : l'ancre ouvre la feuille", () => {
   it("la cible #declarer existe, porte la feuille, et la montre ouverte sans JavaScript", async () => {
     const html = await rendre();
@@ -212,5 +236,13 @@ describe("« Déclarer » : l'ancre ouvre la feuille", () => {
       /id="declarer"[^>]*:target_\[popover\]\]:block[^>]*>[\s\S]*?popover="auto"/,
     );
     expect(html).not.toContain("<script");
+  });
+
+  it("arrivé par l'ancre : un lien « Fermer » ramène à la liste, visible seulement là", async () => {
+    const html = await rendre();
+    expect(html).toContain("[&amp;:target&gt;a]:inline-flex");
+    expect(html).toMatch(
+      /id="declarer"[^>]*><a href="\/apporteur\/dossier\/[^"]*\/j\/entreprises" class="[^"]*\bhidden\b[^"]*">Fermer<\/a>/,
+    );
   });
 });

@@ -28,6 +28,7 @@ export const TEXTES_ENTREPRISES = {
   groupeIndisponibles: "Pas disponible",
 
   voirDetail: "Voir le détail",
+  voirLienEtDetail: "Voir le lien de réservation et le détail",
   declareeLe: (date: string) => `Déclarée le ${date}`,
   commission: "Commission",
   commissionDue: (montant: string) => `Commission due ${montant}`,

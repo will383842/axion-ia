@@ -9,7 +9,7 @@ import { CarteEntreprise } from "./CarteEntreprise";
 type Commissions = ReadonlyMap<string, ReadonlyArray<CommissionDeLaPresentation>>;
 
 /**
- * Les déclarations groupées par état, avec intertitres : à suivre, protégées, terminées, puis « Pas
+ * Les déclarations groupées par état, avec intertitres : à suivre, réservées, terminées, puis « Pas
  * disponible » (grisé, discret, sans cause). Un groupe vide n'a pas d'intertitre. Les groupes viennent
  * de `grouperDeclarations` : la liste et les tuiles de la bande de résumé sont une seule lecture. Serveur.
  */
