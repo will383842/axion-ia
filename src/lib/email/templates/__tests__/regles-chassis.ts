@@ -11,6 +11,7 @@
  */
 
 import { EMAIL_SIGNATURE } from "../../legal-footer";
+import { DELAI_EN_DUR } from "../../regles-texte-console";
 
 /** Les huit règles à cliquet, dans l'ordre du plan §2.4. */
 export const REGLES = [
@@ -152,8 +153,7 @@ export const SIGNATURE_DANS_LE_CORPS =
   /cordialement|à très vite|l['’]équipe axion|kind regards|best regards|cabinet ia/i;
 export const REPONDEZ_DANS_LE_CORPS =
   /r[ée]pondez( simplement)? à cet e-?mail|reply to this e-?mail/i;
-export const DELAI_EN_DUR =
-  /\b(sous|dans|d['’]ici|en|within|under)\s+\d+\s*(h|heures?|jours?|semaines?|minutes?|hours?|days?|weeks?)\b|jours ouvrés|business days|\d+\s*(à|-)\s*\d+\s*(jours|semaines|weeks|days)/i;
+export { DELAI_EN_DUR };
 
 export const lignesSalutationIsolee = (paras: readonly string[]): string[] =>
   paras.filter((p) => SALUTATION_ISOLEE.test(p));
