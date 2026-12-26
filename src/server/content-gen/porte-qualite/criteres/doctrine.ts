@@ -16,7 +16,7 @@ import {
 } from "@/content/pricing";
 import { detecterInterditsSurface, raisonInterdit } from "@/lib/contenu/interdits-publication";
 import { nettoyer, texteDe, titres } from "../html";
-import { estMontantAffichable, findNonSsotPrices } from "../../quality/price-gate";
+import { findNonSsotPrices } from "../../quality/price-gate";
 import type { ContenuPorte, ContextePorte, ResultatBrut } from "../types";
 
 const OK: ResultatBrut = { statut: "ok", raison: null, preuves: [] };
@@ -59,7 +59,11 @@ export function evaluerB01(c: ContenuPorte, x: ContextePorte): ResultatBrut {
 const PHRASE_OFFRE = /axion|journ[ée]e ia|diagnostic ia|\bnotre\b|\bnos\b|\bnous\b|\bHT\b|\bTTC\b/i;
 /** Les mêmes mots sans « HT » ni « TTC » : seuls jugés dans un exemple de calcul étiqueté. */
 const PHRASE_OFFRE_HORS_TAXE =
-  /axion|journ[ée]e ia|diagnostic ia|\bnotre\b|\bnos\b|\bnous\b|(?<!\p{L})(?:audits?|formations?|coachings?|accompagnements?|automatisations?|mises? en place|ateliers?|interventions?)(?!\p{L})/iu;
+  /axion|journ[ée]e[ -]ia|diagnostic[ -]ia|\bnotre\b|\bnos\b|\bnous\b|(?<!\p{L})(?:audits?|formations?|coachings?|accompagnements?|automatisations?|mises?[ -]en[ -]place|ateliers?|interventions?)(?!\p{L})/iu;
+/** « offre » ferme l'exception dans le bloc et le texte avant ; toléré seul dans un titre. */
+const OFFRE = /(?<!\p{L})offres?(?!\p{L})/u;
+/** L'offre de l'entreprise du lecteur : seule tolérance, dans le texte avant. */
+const OFFRE_DU_LECTEUR = /(?<![\p{L}'’-])(?:son|ses|leurs?) offres?(?!\p{L})/gu;
 
 /*
  * Paragraphe qui SUIT un exemple étiqueté : un nom d'offre peut y désigner le service de
@@ -86,6 +90,10 @@ const comparable = (texte: string): string =>
     .replace(/\p{M}/gu, "")
     .toLowerCase()
     .replace(/[\u2010\u2011]/g, "-");
+
+/** Mot maison ou nom d'offre, lu tel quel puis sans accents. */
+const parleDeLaMaison = (texte: string): boolean =>
+  PHRASE_OFFRE_HORS_TAXE.test(texte) || PHRASE_OFFRE_HORS_TAXE.test(comparable(texte));
 
 /**
  * Vrai si le paragraphe suivant laisse l'exception ouverte : aucun mot d'offre, ou seulement des
@@ -203,35 +211,40 @@ function texteLu(html: string): string | null {
 }
 
 /**
- * Ce qui entoure un bloc dans son champ : le titre de sa section et ses titres parents (à défaut
- * de tout titre avant lui, le titre de l'article), tout le texte de la section qui le précède, et
- * à part (`suivant`, vide s'il n'y en a pas), le premier paragraphe, item ou cellule non vide qui
- * le suit avant le titre suivant. `null` si la structure est illisible.
+ * Ce qui entoure un bloc dans son champ : `titres` (celui de sa section et ses parents, à défaut
+ * le titre de l'article), `avant` (tout le texte de la section qui le précède, plus le dernier
+ * paragraphe, item ou cellule non vide avant lui, titres ignorés) et `suivant` (le premier qui le
+ * suit avant le titre suivant, vide s'il n'y en a pas). `null` si la structure est illisible.
  */
 function contexteDuBloc(
   avant: string,
   apres: string,
   titreArticle: string,
-): { readonly avant: string[]; readonly suivant: string } | null {
+): { readonly titres: string[]; readonly avant: string[]; readonly suivant: string } | null {
   const html = nettoyer(avant);
   if (/<!--|<script\b|<style\b/i.test(html)) return null;
   const liste = titres(html);
   if ((html.match(/<\/?h[1-6](?![0-9a-z])/gi)?.length ?? 0) !== 2 * liste.length) return null;
   const bruts: string[] = [];
   let niveau = 7;
+  let sansTitres = html;
   for (const t of [...liste].reverse()) {
+    sansTitres = `${sansTitres.slice(0, t.debut)} ${sansTitres.slice(t.fin)}`;
     if (t.niveau >= niveau) continue;
     niveau = t.niveau;
     bruts.push(html.slice(t.debut, t.fin));
   }
-  const lus = (bruts.length > 0 ? bruts : [titreArticle]).map(texteLu);
-  const dernier = liste.at(-1);
-  lus.push(
-    ...html
-      .slice(dernier?.fin ?? 0)
-      .split(BALISE_DE_BLOC)
-      .map(texteLu),
-  );
+  const lusTitres = (bruts.length > 0 ? bruts : [titreArticle]).map(texteLu);
+  const lus = html
+    .slice(liste.at(-1)?.fin ?? 0)
+    .split(BALISE_DE_BLOC)
+    .map(texteLu);
+  const dernier = sansTitres
+    .split(BALISE_DE_BLOC)
+    .map(texteLu)
+    .reverse()
+    .find((t) => t !== "");
+  if (dernier !== undefined) lus.push(dernier);
   const suite = nettoyer(apres.split(/<h[1-6](?![0-9a-z])/i)[0] ?? "");
   if (/<!--|<script\b|<style\b/i.test(suite)) return null;
   const premier = suite
@@ -239,14 +252,15 @@ function contexteDuBloc(
     .map(texteLu)
     .find((t) => t !== "");
   const suivant = premier === undefined ? "" : premier;
-  if (suivant === null || !lus.every((t): t is string => t !== null)) return null;
-  return { avant: lus, suivant };
+  const lisible = (t: string | null): t is string => t !== null;
+  if (suivant === null || !lusTitres.every(lisible) || !lus.every(lisible)) return null;
+  return { titres: lusTitres, avant: lus, suivant };
 }
 
 /**
  * Entoure de repères les blocs `apport:A` qui portent l'étiquette en texte VISIBLE et aucun mot
- * d'offre : ni dans le bloc, ni dans les titres de sa section, ni dans le texte de la section qui
- * le précède. Le paragraphe qui le suit est jugé par `paragrapheSuivantTolere`. Un bloc
+ * d'offre : ni dans le bloc, ni dans ses titres, ni dans le texte qui le précède (« offre » :
+ * cf. `OFFRE`). Le paragraphe qui le suit est jugé par `paragrapheSuivantTolere`. Un bloc
  * jamais fermé, imbriqué, fautif ou au contexte illisible n'est pas repéré.
  */
 function repererExemples(html: string, titreArticle: string): string {
@@ -262,8 +276,15 @@ function repererExemples(html: string, titreArticle: string): string {
         titreArticle,
       );
       if (contexte === null) return entier;
-      const lus = [visible, interieur, texteLu(nettoyer(interieur)), ...contexte.avant];
-      if (lus.some((t) => t === null || PHRASE_OFFRE_HORS_TAXE.test(t))) return entier;
+      const dansBloc = [visible, interieur, texteLu(nettoyer(interieur))];
+      if (
+        dansBloc.some((t) => t === null || parleDeLaMaison(t) || OFFRE.test(comparable(t))) ||
+        contexte.titres.some(parleDeLaMaison) ||
+        contexte.avant.some(
+          (t) => parleDeLaMaison(t) || OFFRE.test(comparable(t).replace(OFFRE_DU_LECTEUR, " ")),
+        )
+      )
+        return entier;
       if (!paragrapheSuivantTolere(contexte.suivant)) return entier;
       return `${DEBUT_EXEMPLE}${entier}${FIN_EXEMPLE}`;
     });
@@ -341,16 +362,14 @@ function lireMontants(phrase: string): Montant[] | null {
 
 /**
  * Les prix fautifs d'une phrase. Hors exemple : la règle commune. Dans un exemple : montant par
- * montant, seul un tarif actuel ou ancien (hors prix affiché au public) est signalé.
+ * montant, tout tarif actuel ou ancien est signalé, même affiché au public.
  */
 function prixFautifs({ texte, exemple }: Phrase): string[] {
   if (!PHRASE_OFFRE.test(texte)) return [];
-  if (exemple && !PHRASE_OFFRE_HORS_TAXE.test(texte)) {
+  if (exemple && !parleDeLaMaison(texte)) {
     const montants = lireMontants(texte);
     if (montants !== null) {
-      return montants
-        .filter((m) => TARIFS_ACTUELS_OU_ANCIENS.has(m.valeur) && !estMontantAffichable(m.valeur))
-        .map((m) => m.ecrit);
+      return montants.filter((m) => TARIFS_ACTUELS_OU_ANCIENS.has(m.valeur)).map((m) => m.ecrit);
     }
   }
   return findNonSsotPrices(texte).map((e) => e.amount);
@@ -369,7 +388,8 @@ function prixFautifs({ texte, exemple }: Phrase): string[] {
  * Exception bornée : dans un bloc `<!--apport:A-->` étiqueté « Exemple type, non tiré d'un client
  * réel », « HT » ou « TTC » seul ne fait pas une offre maison, si TOUT ceci est vrai : bloc bien
  * ouvert et fermé ; aucun mot d'offre (nous, notre, nom d'offre) dans le bloc, les titres de sa
- * section ni le texte de la section qui le précède ; dans le paragraphe qui le suit, rien de
+ * section ni le texte qui le précède ; pas de « offre » dans le bloc ni ce texte (sauf « son
+ * offre », « leur offre » avant le bloc) ; dans le paragraphe qui le suit, rien de
  * plus que des noms d'offre génériques (« un accompagnement », cf. `paragrapheSuivantTolere`) ;
  * montant qui n'est aucun tarif actuel ou ancien. Au moindre doute, pas d'exception.
  * Au point final de publication (`point-final.ts`), le HTML a perdu ses marqueurs : l'exception ne

@@ -194,3 +194,92 @@ describe("nom d'offre générique dans le paragraphe qui suit l'exemple", () => 
     "un atelier et la formation",
   ])("« %s » : refusé", (groupe) => expect(suivi(`Proposez ${groupe}.`)).toBe("echec"));
 });
+
+describe("introduction placée avant un sous-titre", () => {
+  const AVEC_PRIX = bloc("Prix de vente 100 € HT ; coût direct 60 € HT.");
+
+  it.each([
+    "<h2>Un cas</h2><p>Voici ce que coûte notre formation :</p><h3>Exemple</h3>",
+    "<h2>Un cas</h2><p>Voici ce que facture Axion-IA.com :</p><h3>Exemple</h3>",
+    "<p>Chez nous, voici le tarif :</p><h2>Exemple</h2>",
+    "<p>Chez nous, voici le tarif :</p><h2>Exemple</h2><h3>Calcul</h3><p> </p>",
+    "<p>Un cas &inconnue; :</p><h2>Exemple</h2>",
+  ])("refusé : %s", (avant) => expect(statut(`${avant}${AVEC_PRIX}`)).toBe("echec"));
+
+  it("une introduction neutre avant un sous-titre passe", () => {
+    const avant = "<h2>Un cas</h2><p>Un boulanger achète sa farine.</p><h3>Exemple</h3>";
+    expect(statut(`${avant}${AVEC_PRIX}`)).toBe("ok");
+  });
+});
+
+describe("le mot « offre »", () => {
+  const titre = (t: string) => `<h2>${t}</h2><p>Un cas.</p>${EXEMPLE}`;
+  const intro = (t: string) => `<h2>Un cas</h2><p>${t}</p>${EXEMPLE}`;
+  const dansBloc = (t: string) => bloc(`${t} ${CALCUL}`);
+
+  it.each([
+    "Voici l'offre.",
+    "Voici l’offre.",
+    "Voyez cette offre.",
+    "Voyez votre offre.",
+    "Voici une offre.",
+    "Offre du mois.",
+    "Voici son excellente offre.",
+    "Voici les offres.",
+  ])("dans l'introduction, « %s » : refusé", (t) => expect(statut(intro(t))).toBe("echec"));
+
+  it.each(["Il adapte son offre.", "Ils revoient leurs offres.", "Elle revoit ses offres."])(
+    "dans l'introduction, « %s » : admis",
+    (t) => expect(statut(intro(t))).toBe("ok"),
+  );
+
+  it.each(["Une offre.", "Il adapte son offre.", "Ils revoient leurs offres."])(
+    "dans le bloc, « %s » : refusé",
+    (t) => expect(statut(dansBloc(t))).toBe("echec"),
+  );
+
+  it("avant un sous-titre aussi : refusé", () => {
+    expect(statut(`<p>Voici l'offre.</p><h2>Exemple</h2>${EXEMPLE}`)).toBe("echec");
+  });
+
+  it("seul dans un titre : admis", () => {
+    expect(statut(titre("Une offre commerciale"))).toBe("ok");
+  });
+
+  it.each(["Notre offre", "Nos offres"])("« %s » : refusé partout", (t) => {
+    expect(statut(titre(t))).toBe("echec");
+    expect(statut(intro(t))).toBe("echec");
+    expect(statut(dansBloc(t))).toBe("echec");
+  });
+
+  it("« un bonus offert » ne ferme rien", () => {
+    const t = "Un bonus offert, une visite offerte, de quoi offrir.";
+    expect(statut(intro(t))).toBe("ok");
+    expect(statut(dansBloc(t))).toBe("ok");
+  });
+});
+
+describe("traits d'union et accents, comme dans le paragraphe suivant", () => {
+  it.each([
+    "mise-en-place",
+    "mise\u2011en\u2011place",
+    "journée-IA",
+    "Journee IA",
+    "diagnostic-IA",
+    "le nôtre",
+  ])("« %s » dans le bloc, le titre ou l'introduction : refusé", (mot) => {
+    expect(statut(bloc(`Voir ${mot}. ${CALCUL}`))).toBe("echec");
+    expect(statut(`<h2>Voir ${mot}</h2>${EXEMPLE}`)).toBe("echec");
+    expect(statut(`<h2>Un cas</h2><p>Voir ${mot}.</p>${EXEMPLE}`)).toBe("echec");
+  });
+});
+
+describe("1 490 €, prix affiché au public", () => {
+  it("dans un exemple : refusé", () => {
+    expect(statut(bloc("Prix de vente : 1 490 € HT."))).toBe("echec");
+  });
+
+  it("hors exemple : admis", () => {
+    expect(statut("<p>La Journée IA coûte 1 490 € HT.</p>")).toBe("ok");
+  });
+});

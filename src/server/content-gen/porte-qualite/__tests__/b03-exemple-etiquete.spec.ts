@@ -108,7 +108,6 @@ describe("borne 3 : aucun tarif actuel ou ancien", () => {
   ])("échoue : %s", (_nom, montant) => expect(juger(avecPrix(montant)).statut).toBe("echec"));
 
   it.each([
-    ["prix affiché au public", "1 490 €"],
     ["montant banal retiré", "8 000 €"],
     ["prix de vente ordinaire", "100 euros"],
   ])("passe : %s", (_nom, montant) => expect(juger(avecPrix(montant)).statut).toBe("ok"));
