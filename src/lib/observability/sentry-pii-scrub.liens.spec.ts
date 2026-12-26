@@ -35,6 +35,11 @@ const CHEMINS: ReadonlyArray<[string, string]> = [
   ["suivi de financement", `/api/qualiopi/suivi-opco/${V}/dossier`],
   ["désinscription", `/fr/desabonnement?token=${V}`],
   ["complément de candidature", `/fr/candidature/complement?a=1&jeton=${V}`],
+  ["reprise de la page vidéo", `/fr/video?r=${V}`],
+  ["aperçu d'une fiche d'équipe", `/fr/equipe/fiche?apercu=${V}`],
+  ["fichier de guide", `/api/guide?s=${V}`],
+  ["photo d'équipe", `/api/equipe/photo/${V}/portrait.webp`],
+  ["code du dirigeant", `/questionnaire/preaudit/${ID}/x?m=${V}`],
 ];
 
 /** Le même lien posé à tous les endroits d'un évènement. */
@@ -52,10 +57,17 @@ function evenement(chemin: string) {
     tags: { page: chemin },
     contexts: {
       nextjs: { request_path: chemin, router_path: "/x" },
-      trace: { data: { "http.target": chemin } },
+      trace: {
+        data: { "http.target": chemin, "http.request.header.next_router_state_tree": arbre },
+      },
       libre: { niveau: { url } },
     },
-    spans: [{ description: `GET ${url}`, data: { detail: { url } } }],
+    spans: [
+      {
+        description: `GET ${url}`,
+        data: { detail: { url }, "http.request.header.next_router_state_tree": arbre },
+      },
+    ],
   };
 }
 
@@ -78,6 +90,27 @@ describe("rapports d'erreur : nettoyage de l'évènement entier", () => {
     `/api/qualiopi/suivi-opco/${V}`,
   ])("le corps de la requête n'est pas lu : %s", (chemin) => {
     expect(corpsAIgnorer(`https://axion-ia.com${chemin}`)).toBe(true);
+  });
+
+  it("applique les motifs généraux au nom de transaction", () => {
+    const sortie = piiScrubBeforeSend({ transaction: "GET /x/personne@exemple.test" } as never);
+    expect(sortie?.transaction).toBe("GET /x/[EMAIL]");
+  });
+
+  it("garde le nom de fichier des cartes de sources égal à celui de la pile", () => {
+    const fichier = "/app/.next/server/app/[locale]/portail/signer/[token]/page.js";
+    const sortie = piiScrubBeforeSend({
+      exception: { values: [{ stacktrace: { frames: [{ abs_path: fichier }] } }] },
+      debug_meta: { images: [{ type: "sourcemap", code_file: fichier, debug_id: ID }] },
+    } as never);
+    expect(sortie?.debug_meta?.images?.[0]).toMatchObject({ code_file: fichier });
+    expect(sortie?.exception?.values?.[0]?.stacktrace?.frames?.[0]?.abs_path).toBe(fichier);
+  });
+
+  it("ne mord pas sur la ligne suivante d'un texte à plusieurs lignes", () => {
+    const pile = "at B (/app/src/components/booking/Bouton.tsx:12:3)\n at Page (/app/page.tsx:1:1)";
+    const sortie = piiScrubBeforeSend({ contexts: { react: { componentStack: pile } } } as never);
+    expect(sortie?.contexts?.["react"]?.["componentStack"]).toContain("\n at Page (/app/page.tsx");
   });
 
   it("garde lisibles la route, les identifiants de trace et les fichiers de la pile", () => {

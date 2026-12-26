@@ -77,12 +77,16 @@ function nettoyerContexts(event: { contexts?: Record<string, unknown> | undefine
 const CLES_DE_SOURCE = new Set(["module", "context_line", "pre_context", "post_context"]);
 /** `features/booking/actions.ts` est un fichier, pas un lien `/booking/<…>`. */
 const FICHIER_SOURCE = /\.[cm]?[jt]sx?(?::\d+)*$/;
+/** État du routeur, sous tous ses noms (en-tête ou attribut de mesure) : retiré, jamais masqué. */
+const ETAT_DU_ROUTEUR = /next[-_]router[-_]state[-_]tree$/i;
 
 /** Copie d'une valeur où chaque texte, à toute profondeur, a ses segments de lien masqués. */
 function masquerLiensEnProfondeur(valeur: unknown, cle = "", profondeur = 0): unknown {
   if (CLES_DE_SOURCE.has(cle)) return valeur;
   if (typeof valeur === "string") {
-    if ((cle === "filename" || cle === "abs_path") && FICHIER_SOURCE.test(valeur)) return valeur;
+    // `code_file` doit rester égal au nom de la pile : la carte de sources est associée par ce nom.
+    const nomDeFichier = cle === "filename" || cle === "abs_path" || cle === "code_file";
+    if (nomDeFichier && FICHIER_SOURCE.test(valeur)) return valeur;
     return masquerSegmentsSensibles(valeur);
   }
   if (profondeur > 12 || valeur === null || typeof valeur !== "object") return valeur;
@@ -92,25 +96,22 @@ function masquerLiensEnProfondeur(valeur: unknown, cle = "", profondeur = 0): un
   const proto = Object.getPrototypeOf(valeur) as unknown;
   if (proto !== Object.prototype && proto !== null) return valeur;
   return Object.fromEntries(
-    Object.entries(valeur).map(([k, v]) => [k, masquerLiensEnProfondeur(v, k, profondeur + 1)]),
+    Object.entries(valeur)
+      .filter(([k]) => !ETAT_DU_ROUTEUR.test(k))
+      .map(([k, v]) => [k, masquerLiensEnProfondeur(v, k, profondeur + 1)]),
   );
 }
 
 /**
  * Dernière passe, sur l'évènement ENTIER : un lien personnel peut se trouver dans n'importe quel
  * champ. Elle n'applique que les motifs de route, qui ne touchent ni les identifiants de trace ni
- * les dates. `sdkProcessingMetadata` (interne au SDK, jamais envoyé) est laissé tel quel.
+ * les dates. `sdkProcessingMetadata` (interne au SDK) n'est pas parcouru ; seul son contexte
+ * d'échantillonnage part, dans l'en-tête.
  *
  * L'état du routeur est retiré partout : il recopie, encodés, les segments et paramètres de la page.
  */
 function nettoyerLiens(event: object): void {
   const cible = event as Record<string, unknown>;
-  const entetes = (cible["request"] as ErrorEvent["request"])?.headers;
-  if (entetes) {
-    for (const k of Object.keys(entetes)) {
-      if (k.toLowerCase() === "next-router-state-tree") delete entetes[k];
-    }
-  }
   for (const [k, v] of Object.entries(cible)) {
     if (k !== "sdkProcessingMetadata") cible[k] = masquerLiensEnProfondeur(v);
   }
@@ -126,36 +127,36 @@ const SEGMENTS_SECRETS: ReadonlyArray<RegExp> = [
   // Documents du projet (ADR 0063) : `/document/<uuid>/<jeton>` — le jeton
   // (HMAC base64url, 43 caractères) ouvre la page envoyée au client ; il échappe
   // à `HEX_TOKEN_RE` et `JWT_RE`. L'identifiant reste lisible, le jeton est masqué.
-  /(\/document\/[0-9a-fA-F-]{36}\/)[^/?#]+/gi,
-  /(\/portail\/emarger\/)[^/?#]+/gi,
+  /(\/document\/[0-9a-fA-F-]{36}\/)[^/?#\s"']+/gi,
+  /(\/portail\/emarger\/)[^/?#\s"']+/gi,
   // Confirmation de présence (QNC NC6) : `/portail/presence/<jeton>` — le jeton désigne une inscription.
-  /(\/portail\/presence\/)[^/?#]+/gi,
-  /(\/booking\/)[^/?#]+/gi,
-  /(\/verifier-attestation\/)[^/?#]+/gi,
-  /(\/portail\/acces\/)[^/?#]+/gi,
+  /(\/portail\/presence\/)[^/?#\s"']+/gi,
+  /(\/booking\/)[^/?#\s"']+/gi,
+  /(\/verifier-attestation\/)[^/?#\s"']+/gi,
+  /(\/portail\/acces\/)[^/?#\s"']+/gi,
   // Questionnaire de cadrage en ligne (2026-10-01) : `/questionnaire/<uuid>/<jeton>`.
   // Le jeton (HMAC base64url, 43 caractères) échappe à `HEX_TOKEN_RE` et à
   // `MAGIC_TOKEN_RE` ; il permet de répondre à la place du client. L'identifiant
   // reste lisible (débogage), le jeton seul est masqué.
-  /(\/questionnaire\/[0-9a-fA-F-]{36}\/)[^/?#]+/gi,
+  /(\/questionnaire\/[0-9a-fA-F-]{36}\/)[^/?#\s"']+/gi,
   // Dossier en ligne d'un apporteur (2026-10-05) : `/apporteur/dossier/<uuid>/<jeton>`.
-  /(\/apporteur\/dossier\/[0-9a-fA-F-]{36}\/)[^/?#]+/gi,
+  /(\/apporteur\/dossier\/[0-9a-fA-F-]{36}\/)[^/?#\s"']+/gi,
   // Liens de CONFIRMATION et d'OPPOSITION d'un changement d'IBAN (plan apporteurs-changement-iban, lot 3) :
   // `/apporteur/dossier/compte/<idDemande>/<signature>`. La signature autorise à confirmer ou à bloquer ;
   // elle n'est pas couverte par le motif ci-dessus (le segment `compte` n'est pas un identifiant).
-  /(\/apporteur\/dossier\/compte\/[0-9a-fA-F-]{36}\/)[^/?#]+/gi,
+  /(\/apporteur\/dossier\/compte\/[0-9a-fA-F-]{36}\/)[^/?#\s"']+/gi,
   // Liens de CONFIRMATION et d'OPPOSITION d'un changement d'adresse e-mail (lot 3) :
   // `/apporteur/dossier/email/<idDemande>/<signature>`. Même risque que ci-dessus, segment `email`.
-  /(\/apporteur\/dossier\/email\/[0-9a-fA-F-]{36}\/)[^/?#]+/gi,
+  /(\/apporteur\/dossier\/email\/[0-9a-fA-F-]{36}\/)[^/?#\s"']+/gi,
   // Lien de la DEMANDE DE CONTRAT (e-mail « après notre échange ») :
   // `/apporteur/dossier/demande-contrat/<idFiche>/<signature>`. La signature autorise à enregistrer la demande.
-  /(\/apporteur\/dossier\/demande-contrat\/[0-9a-fA-F-]{36}\/)[^/?#]+/gi,
+  /(\/apporteur\/dossier\/demande-contrat\/[0-9a-fA-F-]{36}\/)[^/?#\s"']+/gi,
   // Page publique de signature (S6b) : `/portail/signer/<jeton>`.
-  /(\/portail\/signer\/)[^/?#]+/gi,
+  /(\/portail\/signer\/)[^/?#\s"']+/gi,
   // Dossier en ligne d'un formateur indépendant (lot L5) : `/formateur/dossier/<uuid>/<jeton>`.
-  /(\/formateur\/dossier\/[0-9a-fA-F-]{36}\/)[^/?#]+/gi,
+  /(\/formateur\/dossier\/[0-9a-fA-F-]{36}\/)[^/?#\s"']+/gi,
   // Liens à jeton de l'équipe (questionnaire, retrait) : jeton base64url de 43 caractères.
-  /(\/equipe\/(?:questionnaire|retrait)\/)[^/?#]+/gi,
+  /(\/equipe\/(?:questionnaire|retrait)\/)[^/?#\s"']+/gi,
   // Autres liens personnels du site : enquête stagiaire, connexion et mission formateur, connexion à
   // l'espace ressources, avis, questionnaire préalable et rappels, suivi de financement.
   /(\/portail\/enquete\/)[^/?#\s"']+/gi,
@@ -163,11 +164,12 @@ const SEGMENTS_SECRETS: ReadonlyArray<RegExp> = [
   /(\/avis\/(?:donner|collaborateur)\/[^/?#\s"']+\/)[^/?#\s"']+/gi,
   /(\/questionnaire\/(?:preaudit|rappels)\/[^/?#\s"']+\/)[^/?#\s"']+/gi,
   /(\/api\/questionnaire-preaudit\/[^/?#\s"']+\/)[^/?#\s"']+/gi,
+  /(\/api\/equipe\/photo\/)[^/?#\s"']+/gi,
   /(\/api\/qualiopi\/suivi-opco\/)[^/?#\s"']+/gi,
   // Lien « Recevoir le guide » (`?j=<jeton signé>`) et téléchargement du guide (`?t=<jeton>`) :
   // le jeton vit dans la QUERY, sous n'importe quel chemin (y compris les 307 / redirections).
-  // Même règle pour `?token=`, `?jeton=` et `?email=`.
-  /((?:^|[?&])(?:j|t|token|jeton|email)=)[^&#\s"']+/g,
+  // Même règle pour `?r=`, `?s=`, `?m=`, `?apercu=`, `?token=`, `?jeton=` et `?email=`.
+  /((?:^|[?&])(?:j|t|r|s|m|token|jeton|apercu|email)=)[^&#\s"']+/g,
 ];
 
 /** Remplace le segment secret de ces routes par `[TOKEN]`, en gardant la route lisible. */
