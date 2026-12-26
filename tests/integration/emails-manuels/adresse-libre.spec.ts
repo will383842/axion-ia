@@ -1367,3 +1367,115 @@ describe("21. présente sur plusieurs fiches : le message le dit", () => {
     expect(await ecrireAAdresseLibre(entree(a))).toMatchObject(attendu);
   });
 });
+
+describe("22. relecture de F8 : une personne effacée reste refusée", () => {
+  it("e-mail en file avec le bloc, effacement sur l'autre adresse du contact : retenu au départ", async () => {
+    const a = adresse();
+    const b = await creer(a);
+    const autre = adresse();
+    const contact = await db.clientContactAdresse.findUniqueOrThrow({
+      where: { id: b.adresseId },
+      select: { contactId: true },
+    });
+    const seconde = await db.clientContactAdresse.create({
+      data: { contactId: contact.contactId, email: autre, emailHash: hash(autre), nature: "pro" },
+    });
+    const o = await ouvrirBrouillon({
+      acteur,
+      entiteType: "Client",
+      entiteId: b.clientId,
+      cleIdempotence: randomUUID(),
+      saisie: { empreinte: hash(autre), origine: b.ligne.origineAdresse! },
+    });
+    if (!o.ok) throw new Error(o.message);
+    const g = await apercu({ id: o.brouillon.id, adresseId: seconde.id });
+    expect(g.html).toContain("Pourquoi vous recevez ce message");
+    expect(
+      await envoyerEmailManuel({ acteur, emailManuelId: o.brouillon.id, empreinte: g.empreinte }),
+    ).toMatchObject({ ok: true });
+
+    await neutraliserEmailsManuelsPour(a);
+
+    const job = h.jobs.get(`email-manuel-${o.brouillon.id}-1`)!.data as {
+      payload: Record<string, unknown>;
+    };
+    const ad = adaptateurEmailManuel(job.payload);
+    const l = (await ad.lire(o.brouillon.id))!;
+    expect(await ad.avantEnvoi(l, autre)).toEqual({ arret: true });
+    expect(await db.emailManuel.findUniqueOrThrow({ where: { id: o.brouillon.id } })).toMatchObject(
+      {
+        statut: "retenu",
+        motif: "retenu au départ : les informations sur cette personne ont été effacées",
+      },
+    );
+  });
+
+  it("stagiaire effacé, seule trace une ligne de stagiaire : la saisie ne recrée pas de fiche", async () => {
+    const a = adresse();
+    const x = await db.trainee.create({ data: { prenom: "Camille", nom: "Fictive", email: a } });
+    autres.trainee.push(x.id);
+    const o = await ouvrirBrouillon({
+      acteur,
+      entiteType: "Trainee",
+      entiteId: x.id,
+      cleIdempotence: randomUUID(),
+    });
+    if (!o.ok) throw new Error(o.message);
+    await apercu({ id: o.brouillon.id, adresseId: o.destinataires[0]!.adresseId });
+    await partie(o.brouillon.id);
+    await neutraliserEmailsManuelsPour(a);
+    // L'adresse a ensuite quitté la fiche stagiaire : la ligne est la seule trace.
+    await db.trainee.update({ where: { id: x.id }, data: { email: adresse() } });
+    const avant = await db.client.count();
+    expect(await ecrireAAdresseLibre(entree(a))).toEqual({
+      ok: false,
+      message: BLOCAGES.personneEffacee,
+    });
+    expect(await db.client.count()).toBe(avant);
+  });
+
+  it("le composeur ne rend ni nom ni adresse d'une personne effacée", async () => {
+    const a = adresse();
+    const autre = adresse();
+    const client = await db.client.create({
+      data: {
+        numero: `T-${randomUUID().slice(0, 30)}`,
+        raisonSociale: `Entreprise F8 ${randomUUID()}`,
+      },
+    });
+    autres.clients.push(client.id);
+    for (const [nom, email] of [
+      ["Camille Effacee", a],
+      ["Dominique Joignable", autre],
+    ] as const) {
+      await db.clientContact.create({
+        data: {
+          clientId: client.id,
+          nom,
+          origine: "saisie",
+          adresses: { create: { email, emailHash: hash(email), nature: "pro" } },
+        },
+      });
+    }
+    const effacee = await db.clientContactAdresse.findFirstOrThrow({
+      where: { emailHash: hash(a) },
+    });
+    const ouvrir = () =>
+      ouvrirBrouillon({
+        acteur,
+        entiteType: "Client",
+        entiteId: client.id,
+        cleIdempotence: randomUUID(),
+      });
+    const premier = await ouvrir();
+    if (!premier.ok) throw new Error(premier.message);
+    await apercu({ id: premier.brouillon.id, adresseId: effacee.id });
+    await neutraliserEmailsManuelsPour(a);
+    const o = await ouvrir();
+    if (!o.ok) throw new Error(o.message);
+    expect(o.destinataires.find((d) => d.adresseId === effacee.id)).toEqual({
+      adresseId: effacee.id,
+      blocage: BLOCAGES.personneEffacee,
+    });
+  });
+});

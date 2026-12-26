@@ -18,6 +18,7 @@
  * d'un contact ajouté à la main à une personne déjà informée.
  */
 
+import { PII_DECRYPT_PLACEHOLDER, decryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
 
 /** Marque posée par le gabarit sur le bloc : le texte saisi, échappé, ne peut pas la produire. */
@@ -218,17 +219,28 @@ async function traceDe(qui: QuiEstVise) {
 /**
  * Lignes neutralisées par un effacement (`neutraliserEmailsManuelsPour`) : nom du destinataire et
  * texte vidés. Une ligne seulement vidée de son contenu garde le nom : ce destinataire est un tiers.
+ * Ligne de STAGIAIRE : nom et texte sont gardés (règle formation), seule l'adresse devient
+ * `erased:…`. Adresse illisible = on ne sait pas : LÈVE.
  */
 async function effacee(p: PersonneAInformer): Promise<boolean> {
+  const siennes = [
+    { destinataireHash: p.empreinte },
+    ...(p.contactId ? [{ contactId: p.contactId }] : []),
+  ];
   const ligne = await prisma.emailManuel.findFirst({
-    where: {
-      OR: [{ destinataireHash: p.empreinte }, ...(p.contactId ? [{ contactId: p.contactId }] : [])],
-      destinataireNom: null,
-      corpsSource: "",
-    },
+    where: { OR: siennes, destinataireNom: null, corpsSource: "" },
     select: { id: true },
   });
-  return ligne !== null;
+  if (ligne !== null) return true;
+  const deStagiaire = await prisma.emailManuel.findMany({
+    where: { OR: siennes, entiteType: "Trainee" },
+    select: { destinataireChiffre: true },
+  });
+  return deStagiaire.some((l) => {
+    const adresse = decryptPii(l.destinataireChiffre);
+    if (adresse === PII_DECRYPT_PLACEHOLDER) throw new Error("adresse illisible");
+    return adresse.startsWith("erased:");
+  });
 }
 
 export async function informationDue(p: PersonneAInformer): Promise<InformationDue> {

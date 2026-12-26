@@ -417,6 +417,39 @@ describe("lot 6 — veille des e-mails manuels en file", () => {
     expect(h.ajouts).not.toHaveBeenCalled();
   });
 
+  it("déjà signalée : le second passage ne la reprend pas dans son lot", async () => {
+    const e = await closeParLeWorker();
+    await verifierSanteEmails();
+    const tracer = vi.fn(
+      async (
+        lot: import("../../../src/server/email/veille-reponses-en-cours").EmailManuelSignale[],
+      ) => lot,
+    );
+    const r = await veillerEmailsManuels(new Date(), { tracer });
+    expect(r.signalees.map((s) => s.emailManuelId)).not.toContain(e.id);
+    expect(JSON.stringify(tracer.mock.calls)).not.toContain(e.id);
+  });
+
+  it("le motif « resté trop longtemps » est repris par l'alerte", async () => {
+    const e = await closeParLeWorker();
+    await verifierSanteEmails();
+    const [alerte] = await alertesDe(e.id);
+    expect(alerte!.message).toContain("Resté trop longtemps en attente");
+  });
+
+  it("ligne retenue puis notée « issue inconnue », sans date d'échec : une alerte", async () => {
+    const e = await enFile();
+    await db.emailManuel.update({
+      where: { id: e.id },
+      data: { statut: "retenu", motif: MOTIF_ISSUE_INCONNUE, modifieLe: new Date() },
+    });
+    await verifierSanteEmails();
+    const alertes = await alertesDe(e.id);
+    expect(alertes).toHaveLength(1);
+    expect(alertes[0]!.titre).toContain("à vérifier dans ZeptoMail");
+    expect((await ligne(e.id)).statut).toBe("retenu");
+  });
+
   it("alerte fermée à la main : pas de seconde alerte pour la même mise en file", async () => {
     const e = await closeParLeWorker();
     await verifierSanteEmails();
