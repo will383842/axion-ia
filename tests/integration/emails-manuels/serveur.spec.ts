@@ -123,11 +123,15 @@ async function admin(): Promise<Acteur> {
   return { id: u.id, role: "admin", nom: "Test lot 4" };
 }
 
+/** Fiches créées ici, retirées à la fin : la fixture volumétrique refuse une base déjà peuplée. */
+const clientsCrees: string[] = [];
+
 /** Une fiche client et un contact par adresse demandée. */
 async function fiche(...adresses: string[]) {
   const client = await db.client.create({
     data: { numero: `T-${randomUUID().slice(0, 30)}`, raisonSociale: "Entreprise fictive" },
   });
+  clientsCrees.push(client.id);
   const contacts = [];
   for (const a of adresses.length ? adresses : [adresseNeuve()]) {
     contacts.push(
@@ -237,6 +241,15 @@ beforeAll(async () => {
   B = await admin();
 });
 afterAll(async () => {
+  const clientId = { in: clientsCrees };
+  const messages = { OR: [{ clientId }, { contact: { clientId } }] };
+  await db.emailManuelPieceJointe.deleteMany({ where: { emailManuel: messages } });
+  await db.emailManuel.deleteMany({ where: messages });
+  await db.clientFusion.deleteMany({
+    where: { OR: [{ absorbeId: clientId }, { absorbantId: clientId }] },
+  });
+  await db.clientContact.deleteMany({ where: { clientId } });
+  await db.client.deleteMany({ where: { id: clientId } });
   await db.$disconnect();
 });
 beforeEach(() => {
