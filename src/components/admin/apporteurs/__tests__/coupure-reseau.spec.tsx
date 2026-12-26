@@ -226,6 +226,19 @@ describe("console Apporteurs : une coupure ne fait pas tomber l'écran", () => {
         />,
       );
       await u.type(screen.getByLabelText("Objet"), " modifié");
+      // « Enregistrer » ne s'ouvre qu'après l'aperçu : lui réussit, la coupure vient ensuite.
+      if (bouton === "Enregistrer") {
+        m.apercu.mockResolvedValueOnce({
+          ok: true,
+          sujet: "Objet modifié",
+          apercu: { html: "<p>ok</p>", texte: "ok", objet: "Objet modifié" },
+          empreinte: "e",
+        });
+        await clic("Voir l'aperçu");
+        await vi.waitFor(() =>
+          expect(screen.getByRole("button", { name: "Enregistrer" })).toBeEnabled(),
+        );
+      }
       await clic(bouton);
       await messageClair();
       expect(screen.getByLabelText("Objet")).toHaveValue("Objet modifié");
