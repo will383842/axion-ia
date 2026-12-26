@@ -1,5 +1,5 @@
 /**
- * 3-G2 (entreprise fermée entre l'autofacture et le virement),
+ * 3-G2 (entreprise fermée entre l'autofacture et le virement) et 3-G3 (encaissement rejeté),
  * CONTRE UN VRAI POSTGRES. Montants inventés. REFUSE de tourner contre une base non jetable.
  *
  *     pnpm exec vitest run --config vitest.integration.config.ts tests/integration/apporteurs/ferme-et-rejet-postgres.spec.ts
@@ -63,14 +63,17 @@ import { encryptPii } from "../../../src/lib/pii-crypto";
 import { hashEmailForLookup } from "../../../src/lib/security/email-hash";
 import { prisma } from "../../../src/lib/prisma";
 import {
+  lireEncaissementsRejetables,
   marquerVerse,
   oublierCacheRegistre,
+  rejeterEncaissement,
   signalerEntreprisesFermeesAvantVirement,
 } from "../../../src/features/apporteurs-reseau/facturation";
 
 const PREFIXE = "Ferme-rejet-";
 const apporteurs: string[] = [];
 const factures: string[] = [];
+const ACTEUR = null as unknown as string;
 
 async function semerApporteur(): Promise<string> {
   const court = randomUUID().slice(0, 8);
@@ -155,7 +158,14 @@ async function semerCommission(
   return c.id;
 }
 
+const paiementDe = async (factureId: string) =>
+  (await prisma.payment.findFirstOrThrow({
+    where: { factureFormationId: factureId, status: "succeeded" },
+    orderBy: { amountCents: "asc" },
+  }))!.id;
+
 const ligne = (id: string) => prisma.commissionApporteur.findUniqueOrThrow({ where: { id } });
+const facture = (id: string) => prisma.factureFormation.findUniqueOrThrow({ where: { id } });
 
 async function nettoyer() {
   await prisma.commissionApporteur.deleteMany({ where: { apporteurId: { in: apporteurs } } });
@@ -171,8 +181,10 @@ beforeEach(() => {
   h.alertes.length = 0;
   h.envoyes.clear();
   oublierCacheRegistre();
+  process.env["APPORTEUR_ENCAISSEMENT_REJETE_ENABLED"] = "true";
 });
 afterEach(async () => {
+  delete process.env["APPORTEUR_ENCAISSEMENT_REJETE_ENABLED"];
   await nettoyer();
 });
 afterAll(async () => prisma.$disconnect());
@@ -191,5 +203,85 @@ describe("3-G2 : entreprise fermée entre l'autofacture et le virement", () => {
 
     expect((await marquerVerse(a)).ok).toBe(true);
     expect((await ligne(c)).statut).toBe("versee");
+  });
+});
+
+describe("3-G3 : encaissement rejeté", () => {
+  const rejeter = async (factureId: string, motif = "Chèque revenu impayé") =>
+    rejeterEncaissement({ paymentId: await paiementDe(factureId), motif, acteurId: ACTEUR });
+
+  it("facture rouverte, commission suspendue, rien n'est versé", async () => {
+    const a = await semerApporteur();
+    const f = await semerFacture([120_000]);
+    const c = await semerCommission(a, f);
+    expect((await lireEncaissementsRejetables()).length).toBeGreaterThan(0);
+
+    const r = await rejeter(f);
+    expect(r).toMatchObject({ ok: true, factureRouverte: true, suspendues: 1, versees: 0 });
+    expect(await facture(f)).toMatchObject({ statut: "en_retard", paidAt: null });
+    expect((await ligne(c)).litigeDepuis).not.toBeNull();
+    expect((await ligne(c)).litigeMotif).toContain("[encaissement rejeté]");
+    expect((await marquerVerse(a)).ok).toBe(false);
+    expect((await ligne(c)).statut).toBe("due");
+  });
+
+  it("paiement partiel restant : partiellement payée", async () => {
+    const a = await semerApporteur();
+    const f = await semerFacture([20_000, 100_000]);
+    await semerCommission(a, f);
+    await rejeter(f);
+    expect((await facture(f)).statut).toBe("partiellement_payee");
+  });
+
+  it("deux clics = un geste", async () => {
+    const a = await semerApporteur();
+    const f = await semerFacture([120_000]);
+    await semerCommission(a, f);
+    const paymentId = await paiementDe(f);
+    const deux = await Promise.all(
+      [1, 2].map(() =>
+        rejeterEncaissement({ paymentId, motif: "Chèque revenu impayé", acteurId: ACTEUR }),
+      ),
+    );
+    expect(deux.filter((r) => r.ok)).toHaveLength(1);
+    expect(
+      await prisma.activityLog.count({
+        where: { action: "facture_formation.encaissement_rejete", targetId: f },
+      }),
+    ).toBe(1);
+  });
+
+  it("motif obligatoire ; éteint, le geste ne fait rien", async () => {
+    const a = await semerApporteur();
+    const f = await semerFacture([120_000]);
+    await semerCommission(a, f);
+    expect((await rejeter(f, "  ")).ok).toBe(false);
+    delete process.env["APPORTEUR_ENCAISSEMENT_REJETE_ENABLED"];
+    expect((await rejeter(f)).ok).toBe(false);
+    expect((await facture(f)).statut).toBe("payee");
+  });
+
+  it("« payée » sans encaissement : rien n'est versé ; éteint, comme avant", async () => {
+    const a = await semerApporteur();
+    const f = await semerFacture([]);
+    const c = await semerCommission(a, f);
+    const r = await marquerVerse(a);
+    expect(r).toMatchObject({ ok: false });
+    expect((await ligne(c)).statut).toBe("due");
+
+    delete process.env["APPORTEUR_ENCAISSEMENT_REJETE_ENABLED"];
+    expect((await marquerVerse(a)).ok).toBe(true);
+  });
+
+  it("suspension levée à la main sans nouvel encaissement : toujours rien de versé", async () => {
+    const a = await semerApporteur();
+    const f = await semerFacture([120_000]);
+    const c = await semerCommission(a, f);
+    await rejeter(f);
+    await prisma.commissionApporteur.update({
+      where: { id: c },
+      data: { litigeDepuis: null, litigeMotif: null },
+    });
+    expect((await marquerVerse(a)).ok).toBe(false);
   });
 });

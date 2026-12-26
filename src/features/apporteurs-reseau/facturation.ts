@@ -40,6 +40,7 @@ import { destinataireAlertesInternes } from "@/lib/destinataires-internes";
 import { decryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
 import { enqueueEmail } from "@/server/queue/queues";
+import { ttcCents } from "@/server/qualiopi/financements/facture-vivante";
 
 import {
   allouerNumerosAutofacture,
@@ -1107,6 +1108,246 @@ export async function signalerEntreprisesFermeesAvantVirement(
   return alertes;
 }
 
+// ── Encaissement rejeté (3-G3) ───────────────────────────────────────────
+
+/**
+ * ABSENT = ÉTEINT : allumé SEULEMENT si `APPORTEUR_ENCAISSEMENT_REJETE_ENABLED` vaut exactement
+ * "true". Lu à chaque appel. Site (geste de la console, virement) ET worker.
+ */
+export function encaissementRejeteActif(): boolean {
+  return process.env.APPORTEUR_ENCAISSEMENT_REJETE_ENABLED === "true";
+}
+
+export const PREFIXE_MOTIF_ENCAISSEMENT_REJETE = "[encaissement rejeté]";
+export const MOTIF_REJET_MIN = 10;
+
+/** Lignes qui ne sont ni versées ni reprises : celles qu'un rejet suspend. */
+const SUSPENDABLES_APRES_REJET = ["a_qualifier", "due", "en_attente_vigilance"] as const;
+
+/** Les factures de la même commande (même devis), sinon la facture seule. */
+async function facturesDeLaMemeCommande(
+  db: Pick<typeof prisma, "factureFormation">,
+  factureIds: readonly string[],
+): Promise<Array<{ id: string; devisId: string | null }>> {
+  if (factureIds.length === 0) return [];
+  const cles = await db.factureFormation.findMany({
+    where: { id: { in: [...factureIds] } },
+    select: { id: true, devisId: true },
+  });
+  const devis = [...new Set(cles.map((f) => f.devisId).filter((d): d is string => !!d))];
+  const autres = devis.length
+    ? await db.factureFormation.findMany({
+        where: { devisId: { in: devis }, avoirDeId: null },
+        select: { id: true, devisId: true },
+      })
+    : [];
+  return [...new Map([...cles, ...autres].map((f) => [f.id, f])).values()];
+}
+
+/** La facture, ses encaissements et ses avoirs : le dû net et ce qui est réellement encaissé. */
+async function etatEncaissement(
+  db: Pick<typeof prisma, "factureFormation" | "payment">,
+  factureId: string,
+) {
+  const facture = await db.factureFormation.findUnique({
+    where: { id: factureId },
+    select: {
+      numero: true,
+      statut: true,
+      montantHtCents: true,
+      montantTtcCents: true,
+      montantTvaCents: true,
+    },
+  });
+  if (!facture) return null;
+  const [avoirs, paiements] = await Promise.all([
+    db.factureFormation.findMany({
+      where: { avoirDeId: factureId, statut: { not: "annulee" } },
+      select: { montantHtCents: true, montantTtcCents: true, montantTvaCents: true },
+    }),
+    db.payment.findMany({
+      where: { factureFormationId: factureId },
+      select: { amountCents: true, status: true },
+    }),
+  ]);
+  const encaisseCents = paiements
+    .filter((p) => p.status === "succeeded")
+    .reduce((s, p) => s + p.amountCents, 0);
+  const duNetCents = avoirs.reduce((s, a) => s + ttcCents(a), ttcCents(facture));
+  const htNetCents = avoirs.reduce((s, a) => s + a.montantHtCents, facture.montantHtCents);
+  return {
+    numero: facture.numero,
+    statut: facture.statut,
+    encaisseCents,
+    // Tout annulé par avoir : plus rien à encaisser.
+    couverte: htNetCents <= 0 || encaisseCents >= duNetCents,
+    avecRejet: paiements.some((p) => p.status === "failed"),
+  };
+}
+
+/**
+ * Le statut « payée » n'est plus cru seul (3-G3) : avant un versement, les encaissements des
+ * commandes des lignes à verser sont relus. Rend les numéros des factures qui ne sont pas couvertes :
+ * marquées payées sans les encaissements, ou rouvertes après un rejet.
+ */
+async function facturesNonEncaissees(factureIds: readonly string[]): Promise<string[]> {
+  const membres = await facturesDeLaMemeCommande(prisma, factureIds);
+  const numeros: string[] = [];
+  for (const m of membres) {
+    const e = await etatEncaissement(prisma, m.id);
+    if (!e || e.couverte || e.statut === "brouillon" || e.statut === "annulee") continue;
+    if (e.statut === "payee" || e.avecRejet) numeros.push(e.numero);
+  }
+  return [...new Set(numeros)].sort();
+}
+
+export interface EncaissementRejetable {
+  paymentId: string;
+  factureNumero: string;
+  client: string;
+  montantCents: number;
+  paidAt: Date | null;
+  mode: string | null;
+}
+
+/** Les encaissements réussis des commandes qui portent une commission (les plus récents d'abord). */
+export async function lireEncaissementsRejetables(): Promise<EncaissementRejetable[]> {
+  const lignes = await prisma.commissionApporteur.findMany({
+    where: { statut: { not: "annulee" } },
+    select: { activite: true, factureId: true },
+    orderBy: { creeAt: "desc" },
+    take: 500,
+  });
+  const membres = await facturesDeLaMemeCommande(prisma, facturesClientDesLignes(lignes));
+  if (membres.length === 0) return [];
+  const paiements = await prisma.payment.findMany({
+    where: { factureFormationId: { in: membres.map((m) => m.id) }, status: "succeeded" },
+    select: {
+      id: true,
+      amountCents: true,
+      paidAt: true,
+      mode: true,
+      factureFormation: { select: { numero: true, destinataireNom: true } },
+    },
+    orderBy: { paidAt: "desc" },
+    take: 100,
+  });
+  return paiements.map((p) => ({
+    paymentId: p.id,
+    factureNumero: p.factureFormation?.numero ?? "",
+    client: p.factureFormation?.destinataireNom ?? "",
+    montantCents: p.amountCents,
+    paidAt: p.paidAt,
+    mode: p.mode,
+  }));
+}
+
+export type ResultatRejet =
+  | { ok: true; message: string; factureRouverte: boolean; suspendues: number; versees: number }
+  | { ok: false; message: string };
+
+/**
+ * Un encaissement a été annulé par la banque (chèque rejeté) : il passe en échec, la facture est
+ * rouverte si elle n'est plus couverte, et les commissions non versées de la commande sont
+ * suspendues. Rien n'est supprimé ni envoyé. Deux clics = un geste : seul un encaissement encore
+ * « réussi » est pris, sous verrou de la facture.
+ */
+export async function rejeterEncaissement(e: {
+  paymentId: string;
+  motif: string;
+  acteurId: string;
+  maintenant?: Date;
+}): Promise<ResultatRejet> {
+  if (!encaissementRejeteActif()) return { ok: false, message: "Ce geste est éteint." };
+  const motif = e.motif.trim().slice(0, 200);
+  if (motif.length < MOTIF_REJET_MIN)
+    return { ok: false, message: `Indiquez le motif (${MOTIF_REJET_MIN} caractères au moins).` };
+  const maintenant = e.maintenant ?? new Date();
+  const lu = await prisma.payment.findUnique({
+    where: { id: e.paymentId },
+    select: { factureFormationId: true },
+  });
+  const factureId = lu?.factureFormationId;
+  if (!factureId) return { ok: false, message: "Encaissement introuvable." };
+  if (!(await litigeDisponible()))
+    return { ok: false, message: "La suspension n'est pas disponible : rien n'est fait." };
+
+  return prisma.$transaction(
+    async (tx): Promise<ResultatRejet> => {
+      // Même verrou que l'encaissement et l'avoir : ces gestes passent l'un après l'autre.
+      await tx.$queryRaw`SELECT id FROM "factures_formation" WHERE id = ${factureId}::uuid FOR UPDATE`;
+      const membres = await facturesDeLaMemeCommande(tx, [factureId]);
+      const commande = { factureId: { in: membres.map((m) => m.id) } };
+      if ((await tx.commissionApporteur.count({ where: commande })) === 0)
+        return { ok: false, message: "Aucune commission d'apporteur sur cette commande." };
+      const pris = await tx.payment.updateMany({
+        where: { id: e.paymentId, status: "succeeded" },
+        data: { status: "failed", failedAt: maintenant, failureReason: motif },
+      });
+      if (pris.count !== 1)
+        return { ok: false, message: "Cet encaissement est déjà annulé : rien n'a changé." };
+      const etat = (await etatEncaissement(tx, factureId))!;
+      let factureRouverte = false;
+      if (!etat.couverte) {
+        const data = { paidAt: null };
+        const where = { id: factureId, statut: { in: ["payee", "partiellement_payee"] } } as const;
+        // En littéraux (cliquet des écrivains) : une réouverture n'est pas une nouvelle émission.
+        const u =
+          etat.encaisseCents > 0
+            ? await tx.factureFormation.updateMany({
+                where: { ...where, statut: { in: [...where.statut.in] } },
+                data: { ...data, statut: "partiellement_payee" },
+              })
+            : await tx.factureFormation.updateMany({
+                where: { ...where, statut: { in: [...where.statut.in] } },
+                data: { ...data, statut: "en_retard" },
+              });
+        factureRouverte = u.count === 1;
+      }
+      let suspendues = 0;
+      if (!etat.couverte) {
+        const u = await tx.commissionApporteur.updateMany({
+          where: {
+            ...commande,
+            litigeDepuis: null,
+            statut: { in: [...SUSPENDABLES_APRES_REJET] },
+          },
+          data: {
+            litigeDepuis: maintenant,
+            litigeMotif: `${PREFIXE_MOTIF_ENCAISSEMENT_REJETE} ${motif}`.slice(0, 300),
+          },
+        });
+        suspendues = u.count;
+      }
+      const versees = etat.couverte
+        ? 0
+        : await tx.commissionApporteur.count({ where: { ...commande, statut: "versee" } });
+      await tx.activityLog.create({
+        data: {
+          adminUserId: e.acteurId,
+          action: "facture_formation.encaissement_rejete",
+          targetType: "facture_formation",
+          targetId: factureId,
+          changes: { paymentId: e.paymentId, motif, factureRouverte, suspendues, versees },
+        },
+      });
+      return {
+        ok: true,
+        factureRouverte,
+        suspendues,
+        versees,
+        message: etat.couverte
+          ? `Encaissement annulé. La facture ${etat.numero} reste couverte par les autres encaissements : aucune commission n'est suspendue.`
+          : `Encaissement annulé, facture ${etat.numero} rouverte, ${suspendues} commission(s) suspendue(s).` +
+            (versees > 0
+              ? ` ${versees} commission(s) déjà versée(s) : la reprise est à enregistrer à la main.`
+              : ""),
+      };
+    },
+    { timeout: 15_000 },
+  );
+}
+
 // ── « Virement fait » ────────────────────────────────────────────────────
 
 const avoirsDe = (lignes: ReadonlyArray<{ avoirNumero: string | null }>): string[] => [
@@ -1282,6 +1523,20 @@ export async function marquerVerse(
             ? MESSAGE_VERSEMENT_EN_ATTENTE
             : "Aucun virement à confirmer.",
     };
+  }
+  // 3-G3 : le statut « payée » n'est plus cru seul (interrupteur éteint : comme avant).
+  if (encaissementRejeteActif()) {
+    const facturesDesDues = await prisma.commissionApporteur.findMany({
+      where: { id: { in: dues.map((c) => c.id) } },
+      select: { activite: true, factureId: true },
+    });
+    const manquantes = await facturesNonEncaissees(facturesClientDesLignes(facturesDesDues));
+    if (manquantes.length > 0) {
+      return {
+        ok: false,
+        message: `Les encaissements ne couvrent pas la facture client ${manquantes.join(", ")} : rien n'est versé. Enregistrez l'encaissement, ou signalez le rejet.`,
+      };
+    }
   }
   // TVA comprise pour un apporteur assujetti, calculée pièce par pièce comme sur les PDF ; une
   // autofacture dont des lignes sont suspendues est versée PAR COMPLÉMENT (`aVirerPartielCents`).
