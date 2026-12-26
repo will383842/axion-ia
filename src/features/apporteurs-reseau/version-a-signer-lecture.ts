@@ -8,6 +8,7 @@ import { prisma } from "@/lib/prisma";
 
 import { contrat2_11Actif } from "./interrupteur-contrat-2-11";
 import { contrat2_12Actif } from "./interrupteur-contrat-2-12";
+import { contrat2_13Actif } from "./interrupteur-contrat-2-13";
 import { choisirVersionASigner, type VersionASigner } from "./version-a-signer";
 
 export async function lireVersionASigner(apporteurId: string): Promise<VersionASigner> {
@@ -20,6 +21,7 @@ export async function lireVersionASigner(apporteurId: string): Promise<VersionAS
   return choisirVersionASigner({
     allume: true,
     allume2_12: contrat2_12Actif(),
+    allume2_13: contrat2_13Actif(),
     signatureAnterieure: lu?.signatureApporteur ?? null,
   });
 }
