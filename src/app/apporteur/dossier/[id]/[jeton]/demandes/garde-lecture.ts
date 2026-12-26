@@ -18,6 +18,15 @@ export async function gardeAllumee(): Promise<boolean> {
   }
 }
 
+/** Le rappel avant la fin d'une offre d'APPEL part sous `equipe.e_mails_demande_appel` (A2). Doute : non. */
+export async function rappelAppelAllume(): Promise<boolean> {
+  try {
+    return await interrupteurEquipeActif(CLES_EQUIPE.emailsDemandeAppel);
+  } catch {
+    return false;
+  }
+}
+
 /** Retire les coordonnées du client (verdict n° 2, R2 : échouer fermé). */
 export function sansCoordonneesClient(d: DemandeEspace): DemandeEspace {
   const nu = { ...d, contactNom: null, telephone: null, email: null, message: null };

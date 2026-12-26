@@ -14,6 +14,7 @@ vi.mock("next/navigation", () => ({
 const h = vi.hoisted(() => ({
   demandes: [] as unknown[] | null,
   existe: false,
+  emailsAppel: false,
   action: (nom: string) =>
     Object.assign(() => undefined, { $$FORM_ACTION: () => ({ action: `/__${nom}` }) }),
 }));
@@ -46,6 +47,7 @@ vi.mock("../garde-lecture", () => ({
   gardeAllumee: async () => false,
   avecGardes: async (d: unknown[]) => d,
   existeDemandeAppel: async () => h.existe,
+  rappelAppelAllume: async () => h.emailsAppel,
 }));
 vi.mock("../appel/appel-actions", () => ({
   prendreAppel: h.action("prendre"),
@@ -115,6 +117,7 @@ const rendre = async () => renderToStaticMarkup(await DemandesPage({ params }));
 beforeEach(() => {
   h.demandes = [];
   h.existe = false;
+  h.emailsAppel = false;
 });
 
 describe("page « Demandes reçues », interrupteurs éteints", () => {
@@ -138,5 +141,23 @@ describe("page « Demandes reçues », interrupteurs éteints", () => {
   it("lecture en panne sans demande appel : 404 comme avant", async () => {
     h.demandes = null;
     await expect(rendre()).rejects.toThrow("NEXT_NOT_FOUND");
+  });
+});
+
+describe("case du rappel pour une demande d'appel", () => {
+  const CASE = "Recevoir un rappel une heure avant la fin d";
+  it("e-mails de suivi allumés et offre encore ouverte : la case est proposée", async () => {
+    h.demandes = [demandeAppel];
+    h.emailsAppel = true;
+    expect(await rendre()).toContain(CASE);
+  });
+  it("e-mails de suivi éteints : aucun rappel ne part, pas de case", async () => {
+    h.demandes = [demandeAppel];
+    expect(await rendre()).not.toContain(CASE);
+  });
+  it("réception hors service et aucune offre ouverte : aucun rappel ne peut partir, pas de case", async () => {
+    h.demandes = [{ ...demandeAppel, appel: { ...appel!, etat: "reprise_equipe" as const } }];
+    h.emailsAppel = true;
+    expect(await rendre()).not.toContain(CASE);
   });
 });

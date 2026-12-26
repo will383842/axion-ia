@@ -14,7 +14,7 @@ import { BoutonCopier } from "./ma-page/BoutonCopier";
 
 function Message({ titre, texte, objet }: { titre: string; texte: string; objet?: string }) {
   return (
-    <li className="border-border rounded-2xl border p-4">
+    <li className="border-border min-w-0 rounded-2xl border p-4 [overflow-wrap:anywhere]">
       <h4 className="text-[20px] font-bold">{titre}</h4>
       {objet ? (
         <>
