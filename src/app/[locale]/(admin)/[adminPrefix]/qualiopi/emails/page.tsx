@@ -41,6 +41,7 @@ import {
   libelleTemplateEmail,
   reglesRetenantDesEnvoisReglementaires,
 } from "@/server/email/outbox-policy";
+import { TEMPLATES_AJOUTES } from "@/server/email/templates-reglables";
 import {
   estEnvoiDevis,
   construireApercu,
@@ -64,6 +65,7 @@ import {
 const TEMPLATES_REGLABLES: readonly string[] = [
   ...EMAILS_A_VALIDER_PAR_DEFAUT,
   ...EMAILS_AUTOMATIQUES_PAR_DEFAUT,
+  ...TEMPLATES_AJOUTES,
 ];
 
 export const dynamic = "force-dynamic";

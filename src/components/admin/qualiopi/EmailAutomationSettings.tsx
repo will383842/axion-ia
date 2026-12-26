@@ -21,7 +21,8 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { libelleTemplateEmail, estEmailQualiopiAutomatique } from "@/server/email/outbox-policy";
+import { estEmailQualiopiAutomatique } from "@/server/email/outbox-policy";
+import { libelleEmailReglable } from "@/server/email/templates-reglables";
 import { usePeutOuvrirPdf } from "@/components/admin/qualiopi/droits-pieces-emails";
 import {
   PHRASE_REGLAGE_PIECE_PDF,
@@ -94,7 +95,7 @@ export function EmailAutomationSettings({
     if (mode === "auto") {
       const cible = scope === "global" ? "TOUS les clients" : "ce client";
       const nature =
-        template === "" ? "toutes les natures d'email" : libelleTemplateEmail(template);
+        template === "" ? "toutes les natures d'email" : libelleEmailReglable(template);
       demander(
         {
           titre: `Passer ${nature} en envoi AUTOMATIQUE pour ${cible} ?`,
@@ -119,7 +120,7 @@ export function EmailAutomationSettings({
     if (mode === "validation" && template !== "" && estEmailQualiopiAutomatique(template)) {
       demander(
         {
-          titre: `Soumettre « ${libelleTemplateEmail(template)} » à validation manuelle ?`,
+          titre: `Soumettre « ${libelleEmailReglable(template)} » à validation manuelle ?`,
           description:
             "Cette règle retient des envois réglementaires (convocations, attestations…) : ils partiront seulement après validation manuelle. Un envoi oublié en corbeille prive le stagiaire d'une pièce due.",
           destructif: true,
@@ -198,7 +199,7 @@ export function EmailAutomationSettings({
               {reglages.map((r) => {
                 const portee = r.scope === "global" ? "Tous les clients" : (r.clientNom ?? "—");
                 const nature =
-                  r.template === null ? "toutes natures d'email" : libelleTemplateEmail(r.template);
+                  r.template === null ? "toutes natures d'email" : libelleEmailReglable(r.template);
                 return (
                   <tr key={r.id} className="border-t border-[color:var(--color-admin-border)]">
                     <td className={cellule}>
@@ -302,7 +303,7 @@ export function EmailAutomationSettings({
               <option value="">Toutes</option>
               {templates.map((t) => (
                 <option key={t} value={t}>
-                  {libelleTemplateEmail(t)}
+                  {libelleEmailReglable(t)}
                 </option>
               ))}
             </select>
