@@ -337,8 +337,9 @@ export function annonceAVenir(
  * « publié en cours de mois ».
  *
  * Publié après le 20, l'annonce est donc due LE JOUR MÊME de la publication : rien ici ne la repousse au
- * lendemain (décision du dirigeant, 2026-12-05). Même règle d'ouverture que l'encart « À venir »
- * (`fenetreAnnonce`) : l'e-mail et l'encart apparaissent le même jour.
+ * lendemain (décision du dirigeant, 2026-12-05). Ouverture selon la durée (`ouvertureAnnonce`) ; l'encart
+ * « À venir » ne la suit que niveaux allumés. Éteints, il ouvre le 20 (`fenetreAnnonce`), même pour un
+ * temps fort : l'e-mail et l'encart n'apparaissent alors pas le même jour.
  */
 export function jourAnnonce(c: {
   debutLe: string;
@@ -357,11 +358,13 @@ export function jourAnnonce(c: {
 export function annonceDansSaFenetre(
   c: { debutLe: string; finLe: string; annonceDecideeAt: Date },
   aujourdhui: string,
+  /** Jours passés à attendre qu'un autre challenge ait fini de servir (une annonce par jour et par personne). */
+  joursDAttente = 0,
 ): boolean {
   const jour = jourAnnonce(c);
   return (
     jour <= aujourdhui &&
-    aujourdhui <= plusJours(jour, JOURS_DE_GRACE_ANNONCE) &&
+    aujourdhui <= plusJours(jour, JOURS_DE_GRACE_ANNONCE + joursDAttente) &&
     aujourdhui <= c.finLe
   );
 }

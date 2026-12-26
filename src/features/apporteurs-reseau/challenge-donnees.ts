@@ -34,7 +34,6 @@ import {
   type SaisieChallenge,
   type StatutChallenge,
 } from "./challenge-regles";
-import { challengesPaliersActifs } from "./interrupteur-challenges-paliers";
 import { formulesInterdites } from "./challenge-textes-interdits";
 
 const enJour = (d: Date): string => d.toISOString().slice(0, 10);

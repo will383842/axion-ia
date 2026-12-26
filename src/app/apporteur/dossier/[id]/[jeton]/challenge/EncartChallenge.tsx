@@ -32,7 +32,7 @@ export async function lireEncartPourEspace(): Promise<VueEncartChallenge | null>
   }
 }
 
-/** Ce que l'onglet Challenge affiche : le challenge en cours, puis (dès le 20) celui à venir. */
+/** Ce que l'onglet Challenge affiche : le challenge en cours, puis ce qui est à venir (date : selon la durée, niveaux allumés). */
 export interface AfficheEspace {
   enCours: VueEncartChallenge | null;
   aVenir: VueEncartChallenge | null;
@@ -81,9 +81,9 @@ export function EncartChallenge({
 }
 
 /**
- * Lecture de l'annonce du challenge du mois suivant, tolérante : éteint, hors fenêtre d'annonce
- * (avant le 20), rien de publié ou table illisible = null (la page de l'espace ne casse jamais
- * pour un challenge). Aucune donnée d'apporteur n'est lue.
+ * Lecture de l'annonce d'un challenge à venir, tolérante : éteint, hors fenêtre d'annonce (le 20 du
+ * mois précédent ; selon la durée, niveaux allumés), rien de publié ou table illisible = null (la page
+ * de l'espace ne casse jamais pour un challenge). Aucune donnée d'apporteur n'est lue.
  */
 export async function lireAnnoncePourEspace(): Promise<VueEncartChallenge | null> {
   if (!challengesEspaceActifs()) return null;
@@ -95,7 +95,7 @@ export async function lireAnnoncePourEspace(): Promise<VueEncartChallenge | null
 }
 
 /**
- * Composant SYNCHRONE : la vue vient de `lireAnnoncePourEspace`. L'annonce du mois suivant
+ * Composant SYNCHRONE : la vue vient de `lireAnnoncePourEspace`. L'annonce d'un challenge à venir
  * S'AJOUTE à l'encart en cours : la règle et le lien vers son règlement, rien d'autre. Aucun
  * compte à rebours, aucune barre, aucune date de fin mise en avant, aucune pression.
  */

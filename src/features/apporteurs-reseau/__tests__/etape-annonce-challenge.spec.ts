@@ -19,6 +19,7 @@ const h = vi.hoisted(() => ({
   opposes: [] as string[],
   erreur: null as null | { code: string },
   erreurOpposition: null as null | { code: string },
+  pendantLePassage: null as null | (() => void),
 }));
 
 vi.mock("@/lib/prisma", () => ({
@@ -48,7 +49,12 @@ vi.mock("@/lib/prisma", () => ({
         return h.opposes.map((apporteurId) => ({ apporteurId }));
       },
     },
-    apporteurControleRegistre: { findMany: async () => h.registre },
+    apporteurControleRegistre: {
+      findMany: async () => {
+        h.pendantLePassage?.();
+        return h.registre;
+      },
+    },
     challengeAnnonce: {
       findMany: async (a: { where: { challengeId?: string } }) =>
         h.lignes.filter((l) => !a.where.challengeId || l["challengeId"] === a.where.challengeId),
@@ -132,6 +138,7 @@ beforeEach(() => {
   h.erreur = null;
   h.erreurOpposition = null;
   h.opposes = [];
+  h.pendantLePassage = null;
   process.env.APPORTEUR_CHALLENGES_ANNONCE_ENABLED = "true";
 });
 afterEach(() => {
@@ -559,6 +566,37 @@ describe("plusieurs challenges : une seule annonce par apporteur et par jour (5-
     h.apporteurs.push(apporteur(1));
     await etapeAnnonceChallenge(JOUR_J);
     expect(paires()).toEqual([[id(1), true]]);
+  });
+
+  it("passages manqués trois jours : le second attend son tour, il n'expire pas", async () => {
+    challenge();
+    second();
+    h.apporteurs.push(apporteur(1), apporteur(2));
+    await etapeAnnonceChallenge(new Date("2026-12-23T08:00:00Z"));
+    await etapeAnnonceChallenge(new Date("2026-12-24T08:00:00Z"));
+    expect(h.envois).toHaveLength(4);
+    expect(h.challenges.map((c) => c["annonceDecision"])).toEqual(["envoyee", "envoyee"]);
+  });
+
+  it("aucun passage pendant quatre jours : la grâce reste de trois jours", async () => {
+    challenge();
+    second();
+    h.apporteurs.push(apporteur(1));
+    await etapeAnnonceChallenge(new Date("2026-12-24T08:00:00Z"));
+    expect(h.envois).toEqual([]);
+    expect(h.challenges.map((c) => c["annonceDecision"])).toEqual(["expiree", "expiree"]);
+  });
+
+  it("un passage concurrent sert une personne en cours de route : pas de seconde annonce ce jour", async () => {
+    challenge();
+    h.apporteurs.push(apporteur(1), apporteur(2));
+    h.pendantLePassage = () => {
+      h.pendantLePassage = null;
+      h.lignes.push({ challengeId: C2, apporteurId: id(1), issue: "envoye", creeAt: JOUR_J });
+    };
+    await etapeAnnonceChallenge(JOUR_J);
+    expect(h.envois.map((e) => e["entityId"])).toEqual([id(2)]);
+    expect(h.challenges[0]!["annonceDecision"]).toBe("a_envoyer");
   });
 
   it("interrupteur éteint : zéro e-mail avec plusieurs challenges", async () => {

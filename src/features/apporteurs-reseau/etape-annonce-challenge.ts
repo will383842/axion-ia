@@ -232,6 +232,20 @@ async function servisAujourdhui(maintenant: Date): Promise<Set<string>> {
   );
 }
 
+/**
+ * Jours (de Paris), depuis le jour d'annonce, où un AUTRE challenge a servi quelqu'un : autant de jours où
+ * celui-ci a pu attendre son tour. Ils s'ajoutent à la grâce : attendre n'est pas expirer.
+ */
+async function joursDAttente(challengeId: string, jour: string): Promise<number> {
+  const lignes = await prisma.challengeAnnonce.findMany({
+    where: { creeAt: { gte: new Date(`${jour}T00:00:00Z`) } },
+    select: { challengeId: true, creeAt: true },
+  });
+  return new Set(
+    lignes.filter((l) => l.challengeId !== challengeId).map((l) => jourParisDe(l.creeAt)),
+  ).size;
+}
+
 async function ecrireLigne(
   challengeId: string,
   apporteurId: string,
@@ -269,7 +283,6 @@ export async function etapeAnnonceChallenge(maintenant: Date): Promise<void> {
     return `${du} ${debutLe}`;
   };
   challenges.sort((a, b) => rang(a).localeCompare(rang(b)));
-  const servis = await servisAujourdhui(maintenant);
   // Compté sur tout le passage : l'étalement des envois ne repart pas de zéro à chaque challenge.
   let envoyes = 0;
   for (const c of challenges) {
@@ -310,7 +323,12 @@ export async function etapeAnnonceChallenge(maintenant: Date): Promise<void> {
     }
     if (
       !dejaEntamee &&
-      !annonceDansSaFenetre({ debutLe, finLe, annonceDecideeAt: decideeAt }, aujourdhui)
+      !annonceDansSaFenetre({ debutLe, finLe, annonceDecideeAt: decideeAt }, aujourdhui) &&
+      !annonceDansSaFenetre(
+        { debutLe, finLe, annonceDecideeAt: decideeAt },
+        aujourdhui,
+        await joursDAttente(c.id, jour),
+      )
     ) {
       const r = await prisma.challengeApporteur.updateMany({
         where: { id: c.id, annonceDecision: "a_envoyer" },
@@ -358,6 +376,8 @@ export async function etapeAnnonceChallenge(maintenant: Date): Promise<void> {
         cibleId: c.id,
         maintenant,
       });
+    // Relu pour chaque challenge, APRÈS ses lignes : un passage concurrent a pu servir quelqu'un entre-temps.
+    const servis = await servisAujourdhui(maintenant);
     const disponibles = aTraiter.filter((a) => !servis.has(a.id));
     const lot = disponibles.slice(0, PLAFOND_ANNONCES_PAR_PASSAGE);
     if (disponibles.length > lot.length)
@@ -405,7 +425,6 @@ export async function etapeAnnonceChallenge(maintenant: Date): Promise<void> {
         envoyes += 1;
       }
       await ecrireLigne(c.id, a.id, issue, maintenant);
-      servis.add(a.id);
       compteurs[issue] = (compteurs[issue] ?? 0) + 1;
     }
 
