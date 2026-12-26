@@ -121,7 +121,7 @@ describe("borne 4 : montant par montant", () => {
   });
 
   it("contrôle toujours un prix hors du bloc", () => {
-    const r = juger(`${EXEMPLE}<p>La formation coûte 70 € HT.</p>`);
+    const r = juger(`${EXEMPLE}<p>La prestation coûte 70 € HT.</p>`);
     expect(r.preuves).toEqual(["70 €"]);
   });
 });

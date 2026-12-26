@@ -58,7 +58,8 @@ export function evaluerB01(c: ContenuPorte, x: ContextePorte): ResultatBrut {
 /** Une phrase qui parle d'une offre d'Axion-IA (nous, notre, nom d'offre, HT/TTC). */
 const PHRASE_OFFRE = /axion|journ[ée]e ia|diagnostic ia|\bnotre\b|\bnos\b|\bnous\b|\bHT\b|\bTTC\b/i;
 /** Les mêmes mots sans « HT » ni « TTC » : seuls jugés dans un exemple de calcul étiqueté. */
-const PHRASE_OFFRE_HORS_TAXE = /axion|journ[ée]e ia|diagnostic ia|\bnotre\b|\bnos\b|\bnous\b/i;
+const PHRASE_OFFRE_HORS_TAXE =
+  /axion|journ[ée]e ia|diagnostic ia|\bnotre\b|\bnos\b|\bnous\b|(?<!\p{L})(?:audits?|formations?|coachings?|accompagnements?|automatisations?|mises? en place|ateliers?|interventions?)(?!\p{L})/iu;
 
 const BLOC_EXEMPLE = /<!--apport:A-->([\s\S]*?)<!--\/apport-->/g;
 const ETIQUETTE_EXEMPLE = /exemple type, non tiré d['’]un client réel/i;
@@ -73,7 +74,8 @@ const FIN_EXEMPLE = "\uE002";
  * exemples ordinaires. Un montant de cette liste encore défini dans `pricing.ts` reste un tarif.
  */
 const ANCIENS_TARIFS_RETIRES: ReadonlyArray<number> = [
-  390, 590, 690, 890, 1590, 1890, 1990, 2390, 2490, 2990, 3390, 3990, 4990, 50000,
+  390, 490, 590, 690, 890, 1590, 1890, 1990, 2390, 2450, 2490, 2650, 2990, 3250, 3390, 3990, 4990,
+  50000,
 ];
 
 /** Tous les tarifs de `pricing.ts`, paliers masqués compris, plus les anciens. */
@@ -156,10 +158,11 @@ function texteLu(html: string): string | null {
 
 /**
  * Ce qui entoure un bloc dans son champ : le titre de sa section et ses titres parents (à défaut
- * de tout titre avant lui, le titre de l'article), puis le dernier paragraphe, item ou cellule non
- * vide qui le précède. `null` si la structure est illisible.
+ * de tout titre avant lui, le titre de l'article), tout le texte de la section qui le précède, et
+ * le premier paragraphe, item ou cellule non vide qui le suit avant le titre suivant. `null` si la
+ * structure est illisible.
  */
-function contexteDuBloc(avant: string, titreArticle: string): string[] | null {
+function contexteDuBloc(avant: string, apres: string, titreArticle: string): string[] | null {
   const html = nettoyer(avant);
   if (/<!--|<script\b|<style\b/i.test(html)) return null;
   const liste = titres(html);
@@ -172,21 +175,27 @@ function contexteDuBloc(avant: string, titreArticle: string): string[] | null {
     bruts.push(html.slice(t.debut, t.fin));
   }
   const lus = (bruts.length > 0 ? bruts : [titreArticle]).map(texteLu);
-  const morceaux = html
-    .replace(/<h([1-6])\b[^>]*>[\s\S]*?<\/h\1\s*>/gi, "<hr>")
-    .split(BALISE_DE_BLOC);
-  for (const morceau of morceaux.reverse()) {
-    const texte = texteLu(morceau);
-    if (texte === "") continue;
-    lus.push(texte);
-    break;
-  }
+  const dernier = liste.at(-1);
+  lus.push(
+    ...html
+      .slice(dernier?.fin ?? 0)
+      .split(BALISE_DE_BLOC)
+      .map(texteLu),
+  );
+  const suite = nettoyer(apres.split(/<h[1-6](?![0-9a-z])/i)[0] ?? "");
+  if (/<!--|<script\b|<style\b/i.test(suite)) return null;
+  const suivant = suite
+    .split(BALISE_DE_BLOC)
+    .map(texteLu)
+    .find((t) => t !== "");
+  if (suivant !== undefined) lus.push(suivant);
   return lus.every((t): t is string => t !== null) ? lus : null;
 }
 
 /**
  * Entoure de repères les blocs `apport:A` qui portent l'étiquette en texte VISIBLE et aucun mot
- * d'offre : ni dans le bloc, ni dans les titres de sa section, ni dans ce qui l'introduit. Un bloc
+ * d'offre : ni dans le bloc, ni dans les titres de sa section, ni dans le texte de la section qui
+ * le précède, ni dans le paragraphe qui le suit. Un bloc
  * jamais fermé, imbriqué, fautif ou au contexte illisible n'est pas repéré.
  */
 function repererExemples(html: string, titreArticle: string): string {
@@ -196,7 +205,11 @@ function repererExemples(html: string, titreArticle: string): string {
       if (/<!--\s*apport/i.test(interieur)) return entier;
       const visible = texteDe(sansBalisesEnLigne(nettoyer(interieur))).replace(/\s+/g, " ");
       if (!ETIQUETTE_EXEMPLE.test(visible)) return entier;
-      const contexte = contexteDuBloc(champ.slice(0, position), titreArticle);
+      const contexte = contexteDuBloc(
+        champ.slice(0, position),
+        champ.slice(position + entier.length),
+        titreArticle,
+      );
       if (contexte === null) return entier;
       const lus = [visible, interieur, texteLu(nettoyer(interieur)), ...contexte];
       if (lus.some((t) => t === null || PHRASE_OFFRE_HORS_TAXE.test(t))) return entier;
@@ -303,8 +316,8 @@ function prixFautifs({ texte, exemple }: Phrase): string[] {
  * n'est pas jugé ici (B02, Q3). Les durées et le programme de la Journée IA arrivent ensuite.
  * Exception bornée : dans un bloc `<!--apport:A-->` étiqueté « Exemple type, non tiré d'un client
  * réel », « HT » ou « TTC » seul ne fait pas une offre maison, si TOUT ceci est vrai : bloc bien
- * ouvert et fermé ; aucun mot d'offre dans le bloc, les titres de sa section ni ce qui
- * l'introduit ; montant qui n'est aucun tarif actuel ou ancien. Au moindre doute, pas d'exception.
+ * ouvert et fermé ; aucun mot d'offre (nous, notre, nom d'offre) dans le bloc, les titres de sa
+ * section, le texte de la section qui le précède ni le paragraphe qui le suit ; montant qui n'est aucun tarif actuel ou ancien. Au moindre doute, pas d'exception.
  * Au point final de publication (`point-final.ts`), le HTML a perdu ses marqueurs : l'exception ne
  * s'y applique pas, et c'est VOULU. Un exemple étiqueté y est retenu pour relecture humaine.
  */

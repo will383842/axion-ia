@@ -524,7 +524,9 @@ export function analyserIssue(
       fond.push(
         (c.correctionsARelire ?? []).some((x) => x.probleme === "phrase_retiree")
           ? "phrases retirées par la réparation mécanique (relecture obligatoire)"
-          : "fond non corrigé (relecture obligatoire)",
+          : c.motifRelecture === "avis_a_nuancer"
+            ? "avis « à nuancer » (relecture obligatoire)"
+            : "fond non corrigé (relecture obligatoire)",
       );
     // Même règle que content-publish-worker.ts : seul `relectureObligatoire` retient pour le FOND.
     const retenu = c.relectureObligatoire === true;
