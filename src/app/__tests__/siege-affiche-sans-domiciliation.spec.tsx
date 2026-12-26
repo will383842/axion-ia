@@ -82,7 +82,36 @@ describe("adresseSiegeAffichee : graphies possibles en console", () => {
       "11 Avenue Paul Verlaine, 38100 Grenoble",
     ],
     ["11 Avenue Paul Verlaine, 38100 Grenoble", "11 Avenue Paul Verlaine, 38100 Grenoble"],
+    [
+      "11 Avenue Paul Verlaine, ELITE BUREAUX - Bte 53, 38100 Grenoble",
+      "11 Avenue Paul Verlaine, 38100 Grenoble",
+    ],
+    ["11 Avenue Paul Verlaine, Bte. 53, 38100 Grenoble", "11 Avenue Paul Verlaine, 38100 Grenoble"],
+    [
+      "11 Avenue Paul Verlaine, ELITE BUREAUX, BP 53, 38100 Grenoble",
+      "11 Avenue Paul Verlaine, 38100 Grenoble",
+    ],
+    ["11 Avenue Paul Verlaine, B.P. 53, 38100 Grenoble", "11 Avenue Paul Verlaine, 38100 Grenoble"],
+    [
+      "11 Avenue Paul Verlaine - boîte postale 53, 38100 Grenoble",
+      "11 Avenue Paul Verlaine, 38100 Grenoble",
+    ],
+    [
+      "11 Avenue Paul Verlaine, ELITE BUREAUX - Boite postale n° 53, 38100 Grenoble",
+      "11 Avenue Paul Verlaine, 38100 Grenoble",
+    ],
+    [
+      "11 Avenue Paul Verlaine ELITE BUREAUX - boîte 53 , 38100 Grenoble",
+      "11 Avenue Paul Verlaine, 38100 Grenoble",
+    ],
+    ["11 Avenue Paul Verlaine , BP 53 , 38100 Grenoble", "11 Avenue Paul Verlaine, 38100 Grenoble"],
+    ["11 Avenue Paul Verlaine , 38100 Grenoble", "11 Avenue Paul Verlaine, 38100 Grenoble"],
+    ["12 rue de l'IA, BP 530, 38000 Grenoble", "12 rue de l'IA, BP 530, 38000 Grenoble"],
+    ["12 rue de l'IA, Bte 5, 38000 Grenoble", "12 rue de l'IA, Bte 5, 38000 Grenoble"],
     ["12 rue de l'IA, boîte 530, 38000 Grenoble", "12 rue de l'IA, boîte 530, 38000 Grenoble"],
+    ["12 rue de l'IA, boîte 53a, 38000 Grenoble", "12 rue de l'IA, boîte 53a, 38000 Grenoble"],
+    ["12 rue de l'IA, boîte 53", "12 rue de l'IA"],
+    ["12 rue de l'IA, Bte 53, 38000 Grenoble", "12 rue de l'IA, 38000 Grenoble"],
   ])("%s", (saisie, affichee) => {
     expect(adresseSiegeAffichee(saisie)).toBe(affichee);
   });

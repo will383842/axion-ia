@@ -8,7 +8,7 @@
  * du fondateur (`docs/image-bank/williams/` : `fiches.json` et `portraits.json`). À lancer après
  * chaque changement ; `src/server/image-bank/__tests__/seed-images-anciennes-fiches.spec.ts` rougit sinon.
  * Exclues : les images cachées (`images-masquees.ts`).
- * Les 7 portraits ont été écrits en base sans passer par le dépôt : leurs textes d'avant n'étant pas
+ * Les 6 portraits ont été écrits en base sans passer par le dépôt : leurs textes d'avant n'étant pas
  * dans `anciens-textes.json`, la portée les compte « retouchés à la main » et les saute.
  * `slug` est celui de l'IMAGE (clé en base) ; `slugPublic`, celui de l'adresse, en diffère pour
  * les fiches renommées par G9-3.

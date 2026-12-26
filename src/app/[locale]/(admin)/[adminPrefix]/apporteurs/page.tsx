@@ -17,6 +17,7 @@ import { AdminPagination } from "@/components/admin/ui/AdminPagination";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import { NouvelApporteurForm } from "@/components/admin/apporteurs/fiche/BlocsFiche";
 import { ProposerAvenantATous } from "@/components/admin/apporteurs/fiche/ProposerAvenantATous";
+import { cookies } from "next/headers";
 import { contrat2_11Actif } from "@/features/apporteurs-reseau/interrupteur-contrat-2-11";
 import { contrat2_12Actif } from "@/features/apporteurs-reseau/interrupteur-contrat-2-12";
 import {
@@ -40,6 +41,10 @@ import {
 import { gardePage } from "@/server/auth/garde-page";
 import { ListeApporteursV10 } from "@/components/admin/apporteurs/v10/ListeApporteursV10";
 import { consoleV10Active } from "@/features/apporteurs-reseau/design-v10/interrupteur-console-v10";
+import { lireCriteres } from "@/components/admin/apporteurs/v10/criteres-liste";
+import { enregistrerVueListe, retirerVueListe } from "./_listes/actions";
+import { lireListeApporteurs } from "./_listes/lecture";
+import { COOKIE_VUES, lireVues } from "./_listes/vues";
 
 export const dynamic = "force-dynamic";
 
@@ -109,21 +114,34 @@ export default async function ApporteursPage({ params, searchParams }: PageProps
   const perimetre = onglet.cle === "retires" ? { retires: true } : { statuts: onglet.statuts };
   // Un rôle qui n'ouvre pas le dossier ne cherche que dans ce que la liste lui montre.
   const identiteSeulement = !peutOuvrirDossierApporteur(acces.role);
-  const trouves = q
-    ? await rechercherApporteurs({
+  // Console V10 (interrupteur éteint par défaut) : liste complète, triée et filtrée par le serveur.
+  const criteres = consoleV10Active() ? lireCriteres(sp, { identiteSeulement }) : null;
+  const lecture = criteres
+    ? await lireListeApporteurs({
         ...perimetre,
-        q,
-        ...(identiteSeulement ? { identiteSeulement } : {}),
+        criteres,
+        identiteSeulement,
+        page: Number.parseInt(sp.page ?? "1", 10) || 1,
       })
     : null;
-  const total = trouves ? trouves.ids.length : compte(onglet.statuts, onglet.cle);
+  const trouves =
+    q && !lecture
+      ? await rechercherApporteurs({
+          ...perimetre,
+          q,
+          ...(identiteSeulement ? { identiteSeulement } : {}),
+        })
+      : null;
+  const total = lecture
+    ? lecture.total
+    : trouves
+      ? trouves.ids.length
+      : compte(onglet.statuts, onglet.cle);
   const pages = Math.max(1, Math.ceil(total / PAR_PAGE));
   const page = Math.min(pages, Math.max(1, Number.parseInt(sp.page ?? "1", 10) || 1));
-  const lignes = await listerApporteurs({
-    ...perimetre,
-    page,
-    ...(trouves ? { ids: trouves.ids } : {}),
-  });
+  const lignes = lecture
+    ? lecture.lignes
+    : await listerApporteurs({ ...perimetre, page, ...(trouves ? { ids: trouves.ids } : {}) });
   const lienOnglet = (cle: string) =>
     `${base}?onglet=${cle}${q ? `&q=${encodeURIComponent(q)}` : ""}`;
   const avenants =
@@ -141,8 +159,7 @@ export default async function ApporteursPage({ params, searchParams }: PageProps
     onglet.cle === "actifs" && (await interrupteurEquipeActif(CLES_EQUIPE.invitationGroupee));
 
   const enCours = ["dossier_en_cours", "a_verifier", "a_completer"] as const;
-  // Console V10 (interrupteur éteint par défaut) : même lecture, autre présentation.
-  if (consoleV10Active())
+  if (criteres)
     return (
       <ListeApporteursV10
         {...{
@@ -150,7 +167,7 @@ export default async function ApporteursPage({ params, searchParams }: PageProps
           adminPrefix,
           onglet,
           compte,
-          q,
+          criteres,
           total,
           page,
           pages,
@@ -163,7 +180,11 @@ export default async function ApporteursPage({ params, searchParams }: PageProps
         onglets={ONGLETS}
         commissionsDuesCents={commissionsDuesCents}
         pagesEquipe={pagesEquipe}
-        recherchePartielle={!!trouves?.partielle}
+        vues={{
+          liste: lireVues((await cookies()).get(COOKIE_VUES)?.value),
+          enregistrer: enregistrerVueListe,
+          retirer: retirerVueListe,
+        }}
         retour={{ retrait: sp.retrait, groupe: sp.groupe, message: sp.message }}
       />
     );

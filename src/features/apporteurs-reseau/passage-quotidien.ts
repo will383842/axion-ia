@@ -65,6 +65,7 @@ import { clesQuiNeRetiennentPlus, lirePropositionsOuvertes } from "./proposition
 import { horsGesteCommercial } from "./geste-commercial";
 import { etapeConstatPrimes } from "./constat-primes-etape";
 import { etapeAnnonceChallenge } from "./etape-annonce-challenge";
+import { rafraichirAuChangementDeJour } from "./challenge-public-rafraichir";
 import { etapePurgeRgpd } from "./purge-rgpd-etape";
 import { alerterConflitRattrapage, rattrapageEnConflit } from "./conflit-rattrapage";
 import { envoyer } from "./envois";
@@ -141,6 +142,7 @@ import { urlDossier } from "./jeton";
 import { rattraperPagesEquipeApporteurs } from "./page-equipe-retrait";
 import {
   executerResiliationsEchues,
+  lireAttributionsMaintenues,
   renvoyerEmailsEffetManques,
   renvoyerEmailsNotificationManques,
 } from "./resiliation";
@@ -798,7 +800,10 @@ export async function passerReseauApporteurs(
 export async function passerFacturationApporteurs(
   maintenant: Date = new Date(),
 ): Promise<BilanPassageReseau> {
-  return passer(maintenant, ETAPES_FACTURATION);
+  const bilan = await passer(maintenant, ETAPES_FACTURATION);
+  // Isolé : ne lève jamais et ne touche pas au bilan de la facturation (inerte si éteint).
+  await rafraichirAuChangementDeJour(maintenant);
+  return bilan;
 }
 
 async function etapeAutofacturation(maintenant: Date, bilan: BilanPassageReseau): Promise<void> {
@@ -2546,7 +2551,7 @@ async function etapeCommandeSignee(maintenant: Date, bilan: BilanPassageReseau):
       const validee =
         dejaValidee ||
         ((p.statut === "reservee" || rattrapable) &&
-          (await validerParCommande(p.id, d.acceptedAt!, maintenant, issue)));
+          (await validerParCommande(p.id, p.apporteurId, d.acceptedAt!, maintenant, issue)));
       if (issue.societePremiere) {
         // La Société était là avant : rien n'est validé, rien n'est annoncé à l'apporteur, et
         // surtout aucune « commission due ». Williams répond « Pas disponible ».
@@ -2625,16 +2630,19 @@ class Annule extends Error {}
  * signature. Rend vrai si CE passage gagne.
  *
  * Réservation ÉCHUE (rattrapage) : la ligne garde son `echueAt` ; la signature doit être au plus
- * tard au terme. Refus si l'apporteur est résilié, ou si une AUTRE déclaration occupe l'entreprise
+ * tard au terme. Refus si l'apporteur est résilié (sauf réservations maintenues), ou si une AUTRE déclaration occupe l'entreprise
  * (alerte critique : Williams tranche).
  */
 async function validerParCommande(
   presentationId: string,
+  apporteurId: string,
   signeeAt: Date,
   maintenant: Date,
   issue: { societePremiere: boolean } = { societePremiere: false },
 ): Promise<boolean> {
   let conflit = false;
+  // Lu AVANT la transaction (`lireAttributionsMaintenues`) ; coûte une lecture, seulement si le contrat est résilié.
+  const maintenue = await lireAttributionsMaintenues(apporteurId);
   try {
     const validee = await prisma.$transaction(async (tx) => {
       const ligne = await tx.presentationReservation.findUnique({
@@ -2670,7 +2678,7 @@ async function validerParCommande(
         where: { id: p.apporteurId },
         select: { statut: true },
       });
-      if (apporteur?.statut === "resilie") return false;
+      if (apporteur?.statut === "resilie" && !maintenue) return false;
       if (rattrapage && (await rattrapageEnConflit(tx, p, maintenant))) {
         conflit = true;
         return false;

@@ -199,7 +199,7 @@ export async function soumettreLaReservation(fd: FormData): Promise<void> {
       debutBrut,
       {
         [CHAMPS.debut]:
-          "Trop de tentatives depuis cette connexion. Réessayez dans quelques minutes — votre saisie est conservée.",
+          "Trop de tentatives depuis cette connexion. Réessayez dans quelques minutes, votre saisie est conservée.",
       },
       saisieBrute(fd),
       params,
@@ -429,7 +429,7 @@ export async function soumettreLaReservation(fd: FormData): Promise<void> {
         debutBrut,
         {
           [CHAMPS.debut]:
-            "Ce créneau vient d'être réservé par quelqu'un d'autre. Choisissez-en un autre — le reste de votre saisie est conservé.",
+            "Ce créneau vient d'être réservé par quelqu'un d'autre. Choisissez-en un autre, le reste de votre saisie est conservé.",
         },
         validation.valeurs,
         params,
@@ -532,7 +532,7 @@ export async function soumettreLaReservation(fd: FormData): Promise<void> {
         debutBrut,
         {
           [CHAMPS.debut]:
-            "Nous n'avons pas pu enregistrer ce rendez-vous. Passez par le lien Calendly en bas du formulaire — il fonctionne.",
+            "Nous n'avons pas pu enregistrer ce rendez-vous. Passez par le lien Calendly en bas du formulaire : il fonctionne.",
         },
         validation.valeurs,
         params,

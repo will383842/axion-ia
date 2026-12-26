@@ -16,6 +16,7 @@ import {
   type EtatListe,
 } from "@/features/apporteurs-reseau/challenge-regles";
 import { messageErreur, messageRetour } from "@/features/apporteurs-reseau/challenge-messages";
+import { moisSuivantSansChallenge } from "@/features/apporteurs-reseau/challenge-mois-suivant";
 import { challengesConsoleActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-console";
 import { peutEngager } from "@/server/auth/habilitations";
 import { gardePage } from "@/server/auth/garde-page";
@@ -47,6 +48,8 @@ export default async function ChallengesPage({ params, searchParams }: PageProps
   const base = `/fr/${adminPrefix}/apporteurs/challenges`;
   const aujourdhui = jourParis(new Date());
   const tous = await listerChallenges();
+  // Carte réservée aux administrateurs.
+  const moisSansChallenge = peutEcrire ? await moisSuivantSansChallenge() : null;
 
   return (
     <div className="flex flex-col gap-[var(--space-admin-5)]">
@@ -82,6 +85,14 @@ export default async function ChallengesPage({ params, searchParams }: PageProps
         <p role="alert" className="admin-alert admin-alert-error">
           {messageErreur(sp.erreur)}
         </p>
+      ) : null}
+      {moisSansChallenge ? (
+        <AdminCard as="section">
+          <p>
+            Le 1er {moisSansChallenge}, la page publique ne montrera aucun challenge. Pour
+            qu&apos;elle en montre un, publiez un challenge qui couvre ce jour.
+          </p>
+        </AdminCard>
       ) : null}
       {tous.length === 0 ? <p>Aucun challenge pour l&apos;instant.</p> : null}
       {GROUPES.map(({ cle, titre }) => {

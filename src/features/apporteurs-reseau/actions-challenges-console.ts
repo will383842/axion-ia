@@ -25,6 +25,7 @@ import {
   modifierBrouillon,
   publierChallenge,
 } from "./challenge-donnees";
+import { rafraichirPagePubliqueChallenges } from "./challenge-public-rafraichir";
 import { CARTES_PROPRES } from "./challenge-affiche-cartes";
 import { validerSaisie } from "./challenge-regles";
 import { MESSAGES_ERREUR, type CodeErreur } from "./challenge-messages";
@@ -172,6 +173,7 @@ export async function publierChallengeAction(fd: FormData): Promise<void> {
   }
   if (code) return retourne(code);
   revalidatePath(liste());
+  await rafraichirPagePubliqueChallenges();
   redirect(`${liste()}/${id}?retour=publie`);
 }
 
@@ -196,5 +198,6 @@ export async function archiverChallengeAction(fd: FormData): Promise<void> {
   }
   if (code) return vers("erreur", code, true);
   revalidatePath(liste());
+  await rafraichirPagePubliqueChallenges();
   return vers("retour", "archive");
 }

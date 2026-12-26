@@ -37,6 +37,7 @@ describe.skipIf(!jetable)("jeu d'essai des challenges sur Postgres réel", () =>
     vi.stubEnv("APPORTEUR_BAC_A_SABLE", "1");
     ({ prisma } = await import("@/lib/prisma"));
     bac = await import("../../../prisma/seeds/challenges-bac-a-sable");
+    vi.stubEnv("APPORTEUR_CHALLENGES_PRIX_MINIMUM_CENTS", String(bac.PRIX_MINIMUM_ESSAI));
   });
 
   afterAll(async () => {
@@ -83,7 +84,6 @@ describe.skipIf(!jetable)("jeu d'essai des challenges sur Postgres réel", () =>
 
     const mars = {
       "mois/a": "a_valider",
-      "mois/b": "a_valider",
       "mois/entrantDeDecembre": "a_valider",
       "mois/presente": "a_valider",
       "decembre/entrantDeDecembre": "a_valider",
@@ -118,7 +118,7 @@ describe.skipIf(!jetable)("jeu d'essai des challenges sur Postgres réel", () =>
     const vide = { a: 0, b: 0, entrantDeDecembre: 0, presente: 0, dossierEssai: 0 };
     expect(comptes("mois")).toEqual({
       a: 1,
-      b: 2,
+      b: 1,
       entrantDeDecembre: 2,
       presente: 2,
       dossierEssai: 2,
