@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 
-const { db } = vi.hoisted(() => {
+const { db, indexer, empreinte } = vi.hoisted(() => {
   const methodes = [
     "findMany",
     "findFirst",
@@ -30,9 +30,13 @@ const { db } = vi.hoisted(() => {
     $transaction: vi.fn(),
     $disconnect: vi.fn(),
   };
-  return { db };
+  return { db, indexer: vi.fn(), empreinte: vi.fn() };
 });
 vi.mock("@/lib/prisma", () => ({ prisma: db }));
+vi.mock("@/server/content-gen/indexing/enqueue", () => ({ enqueueIndexingForTier1: indexer }));
+vi.mock("@/server/content-gen/dedup/persist-article-embedding", () => ({
+  persistArticleEmbedding: empreinte,
+}));
 
 import {
   DOSSIER_ARTICLES,
@@ -40,6 +44,7 @@ import {
   evaluerArticle,
   executer,
   lireArticle,
+  sansPhrasesOfficielles,
   schemaArticle,
   type ArticleManuel,
 } from "../../../scripts/seed-articles-manuels";
@@ -88,6 +93,7 @@ function article(surcharge: Partial<ArticleManuel> = {}): ArticleManuel {
       },
     ],
     tags: ["prestataire IA", "PME", "contrat"],
+    serviceSector: "implementations",
     image: {
       titre: "Questions",
       alt: "Tableau des questions à poser",
@@ -121,6 +127,12 @@ const appels = (methodes: readonly string[]) =>
         .flatMap(([, f]) => f.mock.calls),
     );
 
+const DE_CE_SCRIPT = {
+  publishedAt: new Date("2026-01-01T00:00:00Z"),
+  generatedByJobId: null as string | null,
+  featuredImage: `/images/articles/${SLUG}.png`,
+};
+
 beforeEach(() => {
   vi.clearAllMocks();
   lignes.length = 0;
@@ -133,6 +145,8 @@ beforeEach(() => {
   db.articleTag.upsert!.mockResolvedValue({ id: "tag-1" });
   db.externalReference.upsert!.mockResolvedValue({ id: "ref-1" });
   db.contentCitation.findUnique!.mockResolvedValue(null);
+  indexer.mockResolvedValue({ url: "", indexnowEnqueued: true, googleEnqueued: false });
+  empreinte.mockResolvedValue({ persisted: true });
   poser(article());
 });
 
@@ -148,6 +162,11 @@ describe("format", () => {
     ]) {
       expect(schemaArticle.safeParse(faux).success).toBe(false);
     }
+  });
+
+  it("exige la rubrique du blog", () => {
+    const { serviceSector: _retire, ...sans } = article();
+    expect(schemaArticle.safeParse(sans).success).toBe(false);
   });
 
   it("exige --only, avec des slugs valides", async () => {
@@ -190,8 +209,44 @@ describe("refus", () => {
     expect(appels(ECRITURES)).toEqual([]);
   });
 
+  it("n'admet un autre montant que 1 490 € que dans une phrase officielle exacte", async () => {
+    const garantie =
+      "Au moins 10\u00a0000\u00a0€ de gains identifiés par an. Sinon, la journée est remboursée intégralement.";
+    const deduction =
+      "Le prix de la journée déduit, une seule fois, d’une mise en place d’au moins 5 000 € HT signée dans les 60 jours";
+    const limite = "sur la mise en service seulement, jamais sur une formation.";
+    const refus = async (ajout: string) =>
+      (
+        await evaluerArticle(article({ bodyHtml: `${article().bodyHtml}<p>${ajout}</p>` }))
+      ).refus.join("\n");
+
+    expect(await refus(`${garantie} ${deduction}, ${limite}`)).toBe("");
+    // La limite de la déduction absente, la phrase redevient un prix.
+    expect(await refus(`${deduction}.`)).toContain("5 000");
+    expect(await refus("La formation coûte 3 500 € HT.")).toContain("3 500");
+    expect(await refus("La formation coûte 10 000 € HT.")).toContain("10 000");
+    expect(sansPhrasesOfficielles("Texte à 3 500 €.")).toBe("Texte à 3 500 €.");
+  });
+
+  it("refuse de remplacer un article qui ne vient pas de ce script, même à blanc", async () => {
+    for (const article of [
+      { ...DE_CE_SCRIPT, generatedByJobId: "job-1" },
+      { ...DE_CE_SCRIPT, featuredImage: "/images/autre.png" },
+      { ...DE_CE_SCRIPT, featuredImage: null },
+    ]) {
+      db.articleTranslation.findMany!.mockResolvedValue([{ slug: SLUG, article }]);
+      expect(await lancer(`--only=${SLUG}`, "--ecrire", "--remplacer")).toBe(1);
+      expect(await lancer(`--only=${SLUG}`, "--remplacer")).toBe(1);
+      // Apparu entre la lecture et l'écriture : la transaction refuse aussi.
+      db.articleTranslation.findMany!.mockResolvedValue([]);
+      db.articleTranslation.findFirst!.mockResolvedValue({ articleId: "art-0", article });
+      await expect(lancer(`--only=${SLUG}`, "--ecrire", "--remplacer")).rejects.toThrow("script");
+    }
+    expect(appels(ECRITURES)).toEqual([]);
+  });
+
   it("refuse d'écraser un article existant, même à blanc", async () => {
-    db.articleTranslation.findMany!.mockResolvedValue([{ slug: SLUG }]);
+    db.articleTranslation.findMany!.mockResolvedValue([{ slug: SLUG, article: DE_CE_SCRIPT }]);
     expect(await lancer(`--only=${SLUG}`, "--ecrire")).toBe(1);
     expect(await lancer(`--only=${SLUG}`)).toBe(1);
     expect(lignes.join("\n")).toContain("déjà en base");
@@ -245,10 +300,10 @@ describe("écriture", () => {
   });
 
   it("remplace sans supprimer ni changer la date de publication", async () => {
-    db.articleTranslation.findMany!.mockResolvedValue([{ slug: SLUG }]);
+    db.articleTranslation.findMany!.mockResolvedValue([{ slug: SLUG, article: DE_CE_SCRIPT }]);
     db.articleTranslation.findFirst!.mockResolvedValue({
       articleId: "art-0",
-      article: { publishedAt: new Date("2026-01-01T00:00:00Z") },
+      article: DE_CE_SCRIPT,
     });
     expect(await lancer(`--only=${SLUG}`, "--ecrire", "--remplacer")).toBe(0);
     expect(db.article.create).not.toHaveBeenCalled();
@@ -257,6 +312,20 @@ describe("écriture", () => {
     expect(data.generatedByJobId).toBeNull();
     expect(db.contentCitation.updateMany!.mock.calls[0]![0].data).toEqual({ articleId: null });
     expect(appels(["delete", "deleteMany"])).toEqual([]);
+  });
+
+  it("prévient les moteurs et pose l'empreinte, sans bloquer si l'un des deux échoue", async () => {
+    expect(await lancer(`--only=${SLUG}`)).toBe(0);
+    expect(indexer).not.toHaveBeenCalled();
+    expect(empreinte).not.toHaveBeenCalled();
+
+    indexer.mockRejectedValue(new Error("file fermée"));
+    empreinte.mockRejectedValue(new Error("clé absente"));
+    expect(await lancer(`--only=${SLUG}`, "--ecrire")).toBe(0);
+    expect(indexer.mock.calls[0]![0]).toMatchObject({ articleId: "art-1", slug: SLUG });
+    expect(empreinte.mock.calls[0]![1]).toMatchObject({ articleId: "art-1", provider: "voyage" });
+    expect(lignes.join("\n")).toContain("IndexNow en échec");
+    expect(lignes.join("\n")).toContain("empreinte en échec");
   });
 
   it("écrit le titre d'un tableau hors du tableau (<caption> retiré par le site)", async () => {
@@ -277,6 +346,8 @@ describe("articles du dépôt", () => {
     .map((f) => f.slice(0, -".json".length));
 
   it("chaque JSON est valide, noté au moins 70, sans mot interdit, avec son image", async () => {
+    // Un dossier vide rendrait ce test vert sans rien contrôler.
+    expect(slugs.length).toBeGreaterThanOrEqual(7);
     const fautes: string[] = [];
     // Les deux grilles de notation : le worker peut avoir l'équipe éditoriale allumée.
     for (const equipe of ["false", "true"]) {

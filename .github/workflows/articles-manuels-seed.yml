@@ -178,7 +178,7 @@ jobs:
             exit 1
           fi
           {
-            printf '%s\n' /fr/blog /sitemap-blog.xml /sitemap-images-blog.xml /sitemap-index.xml
+            printf '%s\n' /fr/blog /sitemap-blog.xml /sitemap-images-blog.xml /sitemap-index.xml /sitemap.xml
             for slug in ${SLUGS//,/ }; do echo "/fr/blog/$slug"; done
           } > chemins.txt
           split -l 25 chemins.txt lot-

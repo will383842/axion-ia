@@ -20,9 +20,10 @@ import { z } from "zod";
 import { Prisma, type PrismaClient } from "../prisma/generated/client";
 import { prisma as prismaDuSite } from "../src/lib/prisma";
 import { slugify } from "../src/lib/slug";
-import { extractMentionedCitiesFromText } from "../src/lib/geo/extract-mentioned-cities";
 import { isKbBackendUnifiedFor } from "../src/lib/knowledge/feature-flag";
 import { formulesRefuseesTrouvees } from "../src/server/content-gen/brand/formules-refusees";
+import { persistArticleEmbedding } from "../src/server/content-gen/dedup/persist-article-embedding";
+import { enqueueIndexingForTier1 } from "../src/server/content-gen/indexing/enqueue";
 import { resolveCategoryIdForSector } from "../src/server/content-gen/lib/category-mapper";
 import { extractAnchorText } from "../src/server/content-gen/links/persist-citations";
 import { computeTrustTier, extractDomain } from "../src/server/content-gen/links/trust-tier";
@@ -90,16 +91,14 @@ export const schemaArticle = z
         lignes: z.array(z.array(z.string())),
       })
       .strict(),
-    /** Absent du format des rédacteurs : rubrique du blog, comme le secteur d'un job. */
-    serviceSector: z
-      .enum([
-        "interventions_formations",
-        "un_a_un",
-        "audits",
-        "implementations",
-        "sites_web_augmentes",
-      ])
-      .optional(),
+    /** Rubrique du blog, comme le secteur d'un job. */
+    serviceSector: z.enum([
+      "interventions_formations",
+      "un_a_un",
+      "audits",
+      "implementations",
+      "sites_web_augmentes",
+    ]),
     notes: z.string().optional(),
   })
   .strict()
@@ -150,6 +149,47 @@ export function corpsPourLeSite(html: string): string {
   );
 }
 
+/**
+ * Phrases officielles de la Journée IA qui portent un montant autre que son prix (garantie,
+ * déduction). Le contrôle des prix n'admet que 1 490 € : il les prendrait pour des tarifs.
+ * Seule la phrase EXACTE est tolérée (apostrophes et espaces insécables près).
+ */
+const PHRASES_OFFICIELLES = [
+  "Au moins 10 000 € de gains identifiés par an. Sinon, la journée est remboursée intégralement.",
+  "Ces 10 000 € ne sont pas une promesse de résultat : ce sont des gains identifiés chez vous et chiffrés dans le rapport.",
+];
+const DEDUCTION =
+  "Le prix de la journée déduit, une seule fois, d'une mise en place d'au moins 5 000 € HT signée dans les 60 jours";
+const LIMITE_DEDUCTION = "sur la mise en service seulement, jamais sur une formation";
+
+const motif = (phrase: string) =>
+  new RegExp(
+    phrase
+      .replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+      .replace(/'/g, "['’]")
+      .replace(/ /g, "[ \\u00a0\\u202f]"),
+    "g",
+  );
+
+/** Le texte sans ces phrases, pour le SEUL contrôle de doctrine. */
+export function sansPhrasesOfficielles(texte: string): string {
+  // La déduction n'est tolérée que si sa limite est dite dans le même article.
+  const tolerees = motif(LIMITE_DEDUCTION).test(texte)
+    ? [...PHRASES_OFFICIELLES, DEDUCTION]
+    : PHRASES_OFFICIELLES;
+  return tolerees.reduce((t, phrase) => t.replace(motif(phrase), " "), texte);
+}
+
+const imageDe = (slug: string) => `/images/articles/${slug}.png`;
+
+/** Un article du robot (ou d'un autre script) ne se réécrit jamais, même avec --remplacer. */
+function pasDeCeScript(
+  slug: string,
+  article: { readonly generatedByJobId: string | null; readonly featuredImage: string | null },
+): boolean {
+  return article.generatedByJobId !== null || article.featuredImage !== imageDe(slug);
+}
+
 export async function evaluerArticle(a: ArticleManuel) {
   const bodyHtml = corpsPourLeSite(a.bodyHtml);
   const bodyText = bodyHtml
@@ -169,7 +209,7 @@ export async function evaluerArticle(a: ArticleManuel) {
     a.image.alt,
     ...a.tags,
   ].join("\n");
-  const doctrine = await checkDoctrine(tousLesTextes);
+  const doctrine = await checkDoctrine(sansPhrasesOfficielles(tousLesTextes));
   const formules = formulesRefuseesTrouvees(tousLesTextes).map((f) => f.formule.formule);
   const seo = computeSeoScore({
     title: a.title,
@@ -257,14 +297,19 @@ export async function ecrireArticle(
   opts: { readonly remplacer: boolean; readonly maintenant: Date },
 ): Promise<string> {
   const categoryId = await resolveCategoryIdForSector(a.serviceSector);
-  const villes = extractMentionedCitiesFromText(e.bodyText, { maxCities: 20 });
 
   return db.$transaction(async (tx) => {
     const existant = await tx.articleTranslation.findFirst({
       where: { locale: "fr", slug: a.slug },
-      select: { articleId: true, article: { select: { publishedAt: true } } },
+      select: {
+        articleId: true,
+        article: { select: { publishedAt: true, generatedByJobId: true, featuredImage: true } },
+      },
     });
     if (existant && !opts.remplacer) throw new Error(`${a.slug} existe déjà (--remplacer absent)`);
+    if (existant && pasDeCeScript(a.slug, existant.article)) {
+      throw new Error(`${a.slug} : l'article en base ne vient pas de ce script`);
+    }
 
     const donnees = {
       status: "published" as const,
@@ -280,11 +325,11 @@ export async function ecrireArticle(
       faqJson: a.faq,
       keyTakeaway: a.keyTakeaway,
       searchIntent: a.searchIntent,
-      featuredImage: `/images/articles/${a.slug}.png`,
+      featuredImage: imageDe(a.slug),
       featuredImageAltFr: a.image.alt,
       // Un « guide » ici enverrait l'article sous /guides : jamais de valeur.
       templateVariant: null,
-      mentionedCities: villes,
+      mentionedCities: [],
       ...(categoryId ? { categoryId } : {}),
     };
 
@@ -355,7 +400,7 @@ export async function ecrireArticle(
           isAlive: true,
           citationCount: 1,
         },
-        update: { isAlive: true, ...(deja ? {} : { citationCount: { increment: 1 } }) },
+        update: { ...(deja ? {} : { citationCount: { increment: 1 } }) },
         select: { id: true },
       });
       const ancre = (extractAnchorText(e.bodyHtml, c.url) ?? c.title).trim();
@@ -383,6 +428,43 @@ export async function ecrireArticle(
   });
 }
 
+/** Suites d'une écriture, comme pour un article du robot. Un échec se lit mais ne bloque pas. */
+async function signaler(
+  db: PrismaClient,
+  articleId: string,
+  a: ArticleManuel,
+  e: Evaluation,
+  remplacement: boolean,
+  log: (l: string) => void,
+): Promise<void> {
+  try {
+    const r = await enqueueIndexingForTier1({
+      articleId,
+      slug: a.slug,
+      isNews: false,
+      templateVariant: null,
+      origin: "content-gen",
+      ...(remplacement ? { lifecycleEvent: "update" as const } : {}),
+    });
+    log(`${a.slug} : IndexNow ${r.indexnowEnqueued ? "demandé" : "non demandé"}.`);
+  } catch (err) {
+    log(`${a.slug} : IndexNow en échec (${err instanceof Error ? err.name : "erreur"}).`);
+  }
+  try {
+    const r = await persistArticleEmbedding(db, {
+      articleId,
+      title: a.title,
+      metaDescription: a.metaDescription,
+      bodyText: e.bodyText,
+      bodyHtml: e.bodyHtml,
+      provider: "voyage",
+    });
+    log(`${a.slug} : empreinte anti-doublon ${r.persisted ? "écrite" : `absente (${r.reason})`}.`);
+  } catch (err) {
+    log(`${a.slug} : empreinte en échec (${err instanceof Error ? err.name : "erreur"}).`);
+  }
+}
+
 export async function executer(
   argv: readonly string[],
   dep: {
@@ -403,7 +485,14 @@ export async function executer(
         slug: true,
         title: true,
         article: {
-          select: { status: true, publishedAt: true, qualityScore: true, indexationTier: true },
+          select: {
+            status: true,
+            publishedAt: true,
+            qualityScore: true,
+            indexationTier: true,
+            generatedByJobId: true,
+            featuredImage: true,
+          },
         },
       },
     });
@@ -444,7 +533,8 @@ export async function executer(
     log("REFUS : le blog lit la base de connaissances (KB_BACKEND_UNIFIED_*), pas Article.");
     return 1;
   }
-  const presents = (await existants()).map((l) => l.slug);
+  const enBase = await existants();
+  const presents = enBase.map((l) => l.slug);
   if (presents.length > 0 && !opts.remplacer) {
     log(
       `REFUS : article(s) déjà en base : ${presents.join(", ")}. Rien n'est écrit (--remplacer pour les réécrire).`,
@@ -452,16 +542,22 @@ export async function executer(
     return 1;
   }
 
+  const etrangers = enBase.filter((l) => pasDeCeScript(l.slug, l.article)).map((l) => l.slug);
+  if (etrangers.length > 0) {
+    log(`REFUS : pas écrit(s) par ce script : ${etrangers.join(", ")}. Rien n'est écrit.`);
+    return 1;
+  }
+
   const maintenant = dep.maintenant ?? new Date();
   for (const { a, e } of prets) {
     const action = presents.includes(a.slug) ? "remplacement" : "création";
-    if (!a.serviceSector) log(`${a.slug} : pas de serviceSector, aucune rubrique posée.`);
     if (!opts.ecrire) {
       log(`${a.slug} : essai à blanc, ${action} non faite.`);
       continue;
     }
     const id = await ecrireArticle(db, a, e, { remplacer: opts.remplacer, maintenant });
     log(`${a.slug} : ${action} faite (article ${id}).`);
+    await signaler(db, id, a, e, presents.includes(a.slug), log);
   }
   return 0;
 }
