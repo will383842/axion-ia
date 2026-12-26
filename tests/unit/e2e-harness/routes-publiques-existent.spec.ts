@@ -128,11 +128,15 @@ const HORS_AUDIT = [
   "/cas-concrets/situations",
   // Questionnaire du Baromètre 2027 : noindex, collecte temporaire.
   "/questionnaire-barometre-ia-2027",
-  // Pages de travail : 404 en production, or l'audit E2E tourne sur un build de production.
-  // `/design/carte` reste ouverte et reste dans la liste.
-  "/design",
-  "/components",
 ];
+
+/**
+ * Exemptions en ÉGALITÉ EXACTE (jamais par préfixe).
+ * Pages de travail : 404 en production, or l'audit E2E tourne sur un build de production.
+ * `/design/carte` reste ouverte : elle doit rester dans la liste, donc `/design`
+ * ne peut pas être un préfixe de `HORS_AUDIT`.
+ */
+const HORS_AUDIT_EXACT = ["/design", "/components"];
 
 /** Chemins des pages statiques rendues sous `[locale]` (segments dynamiques exclus). */
 function pagesStatiques(): string[] {
@@ -196,8 +200,14 @@ describe("routes-publiques.json ne décrit que des routes qui existent", () => {
     // comme s'il disait « toutes ».
     const manquantes = pagesStatiques().filter((chemin) => {
       const attendue = chemin === "/" ? "/fr" : `/fr${chemin}`;
-      return !routes.includes(attendue) && !HORS_AUDIT.some((h) => chemin.startsWith(h));
+      return (
+        !routes.includes(attendue) &&
+        !HORS_AUDIT_EXACT.includes(chemin) &&
+        !HORS_AUDIT.some((h) => chemin.startsWith(h))
+      );
     });
+    // La page de la carte reste ouverte en production : elle doit rester auditée.
+    expect(routes).toContain("/fr/design/carte");
     expect(
       manquantes,
       "pages publiques absentes de `routes-publiques.json` — soit les ajouter, " +
