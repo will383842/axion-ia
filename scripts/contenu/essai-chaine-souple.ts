@@ -14,7 +14,8 @@
  *   --nombre=5            nombre de titres tirés (défaut 5)
  *   --sortie=chemin.md    résumé markdown (défaut docs/contenu/C44-ESSAI-RESULTAT.md)
  *   --rejeu=<dossier>     REJEU GRATUIT d'un essai passé : ni clé, ni réseau, ni base. Lit les
- *                         C44-TRACE-*.json, à défaut les C44-TEXTE-CONSERVE-*.txt, rejoue les contrôles
+ *                         C44-TRACE-*.json, à défaut les C44-TEXTE-CONSERVE-*.txt, avec le brief et les
+ *                         faits de C44-DOSSIER-*.json quand ils sont là, rejoue les contrôles
  *                         faits par code et la réparation. Ne dit jamais qu'un article est bon.
  *                         Code : 1 motif bloquant ; 3 aucun motif mais contrôles non rejoués ; 2 rien à lire.
  *
@@ -275,6 +276,8 @@ export interface LigneEssai {
   readonly texteARelire?: string;
   /** Trace JSON du titre (secrets masqués), écrite à côté du rapport, même à l'abandon. */
   readonly trace?: string;
+  /** Brief, faits et sources du titre en JSON (secrets masqués), même à l'abandon. */
+  readonly dossier?: string;
 }
 
 // ── Trace d'un titre ────────────────────────────────────────────────────────────────────────────
@@ -310,6 +313,26 @@ export interface TraceTitre extends Omit<TraceMesure, "dernierArticle"> {
 }
 
 export const nomTrace = (id: string): string => `C44-TRACE-${id}.json`;
+
+/**
+ * Ce qu'il faut au rejeu, gardé à part de la trace : extraits des faits ENTIERS, et écrit dès la
+ * collecte (un titre abandonné ou un essai coupé en route ne le perd pas). Jamais de clé ni de
+ * réponse d'authentification : seulement le brief, les faits et les pages lues.
+ */
+export interface DossierTitre {
+  readonly id: string;
+  readonly date: string;
+  readonly brief?: BriefPret;
+  /** Absent si la collecte n'a pas abouti : le rejeu dit alors NON REJOUÉ, jamais un dossier vide. */
+  readonly faits?: ReadonlyArray<FaitSource>;
+  /** Pages lues par le collecteur, texte borné. */
+  readonly sources: ReadonlyArray<{ readonly url: string; readonly texte: string }>;
+}
+
+export const nomDossier = (id: string): string => `C44-DOSSIER-${id}.json`;
+
+const jsonMasque = (v: unknown): string =>
+  `${JSON.stringify(v, (_, x: unknown) => (typeof x === "string" ? masquerSecrets(x) : x), 2)}\n`;
 
 /** Relit l'article dans la demande du vérificateur (réponse directe, corps, FAQ « question réponse »). */
 export function articleDepuisDemande(user: string): ArticleRedige | undefined {
@@ -352,7 +375,7 @@ function texteTrace(id: string, titre: string, m: TraceMesure, issue: IssueConte
     articleAvantReparation: verifie ?? null,
     articleFinal: final ?? null,
   };
-  return `${JSON.stringify(trace, (_, v: unknown) => (typeof v === "string" ? masquerSecrets(v) : v), 2)}\n`;
+  return jsonMasque(trace);
 }
 
 /** Titre demandé mais non traité : jamais lancé, ou arrêté en cours par le plafond (`coutUsd`). */
@@ -389,6 +412,7 @@ export interface MesureTitre {
   readonly reparations?: readonly string[];
   readonly traces?: readonly string[];
   readonly trace?: TraceMesure;
+  readonly dossier?: DossierTitre;
   /** Dépense à retenir sur le budget : soldes réels, plus la réservation des appels jamais soldés. */
   readonly depenseUsd?: number;
 }
@@ -587,6 +611,7 @@ export function ecrireTextesConserves(b: BilanEssai, dossier: string): string[] 
       [nomTexteConserve(x.id), x.texteConserve],
       [nomTexteARelire(x.id), x.texteARelire],
       [nomTrace(x.id), x.trace],
+      [nomDossier(x.id), x.dossier],
     ].flatMap(([nom, texte]) => {
       if (texte === undefined) return [];
       writeFileSync(join(dossier, nom!), texte);
@@ -637,6 +662,7 @@ export async function executerEssai(args: {
       ...(mesure.trace
         ? { trace: texteTrace(id, sujet.question, mesure.trace, mesure.issue) }
         : {}),
+      ...(mesure.dossier ? { dossier: jsonMasque(mesure.dossier) } : {}),
       // En mode sec, l'article est simulé : aucun texte à écrire.
       ...(args.mode === "vrai" && mesure.issue.issue === "a_relire"
         ? { texteARelire: texteDArticle(mesure.issue.contenu.article) }
@@ -699,6 +725,7 @@ export function detailLigne(x: LigneEssai): string[] {
   if (x.texteConserve !== undefined) l.push(`texte conservé : fichier ${nomTexteConserve(x.id)}`);
   if (x.texteARelire !== undefined) l.push(`texte à relire : fichier ${nomTexteARelire(x.id)}`);
   if (x.trace !== undefined) l.push(`trace : fichier ${nomTrace(x.id)}`);
+  if (x.dossier !== undefined) l.push(`dossier : fichier ${nomDossier(x.id)}`);
   if (x.diagnosticCollecte) l.push(...masquerSecrets(x.diagnosticCollecte).split("\n"));
   return l;
 }
@@ -929,6 +956,8 @@ export interface DependancesLanceurVrai {
   /** Construit l'appel modèle ; `appeler` injectable (le vrai : `creerAppelModeleChaine`). */
   readonly creerAppel: (financiers: PortsFinanciersEssai) => AppelModele;
   readonly portsLecture: Pick<PortsChaine, "testerLien" | "reparerAvantPorte" | "appelerPorte">;
+  /** Écrit le dossier d'un titre au fil de l'eau (mode vrai : à côté du rapport). */
+  readonly conserverDossier?: (id: string, json: string) => void;
 }
 
 /**
@@ -938,7 +967,7 @@ export interface DependancesLanceurVrai {
  * (appel en échec, reprise refusée) reste comptée : un appel a pu être payé.
  */
 export function creerLanceurAvecDependances(deps: DependancesLanceurVrai): Lanceur {
-  return async (besoin, _sujet, budgetRestantUsd) => {
+  return async (besoin, sujet, budgetRestantUsd) => {
     let entree = 0;
     let sortie = 0;
     let depense = 0;
@@ -954,6 +983,30 @@ export function creerLanceurAvecDependances(deps: DependancesLanceurVrai): Lance
     let briefVu: BriefPret | undefined;
     let faitsVus: TraceMesure["faits"];
     let dernierArticle: ArticleRedige | undefined;
+    let faitsEntiers: DossierTitre["faits"];
+    const pagesLues = new Map<string, string>();
+    const dossierCourant = (): DossierTitre | undefined =>
+      briefVu === undefined && faitsEntiers === undefined && pagesLues.size === 0
+        ? undefined
+        : {
+            id: sujet.id,
+            date: new Date().toISOString(),
+            ...(briefVu ? { brief: briefVu } : {}),
+            ...(faitsEntiers ? { faits: faitsEntiers } : {}),
+            sources: [...pagesLues].map(([url, texte]) => ({ url, texte })),
+          };
+    const conserver = (): void => {
+      const d = dossierCourant();
+      if (!d || !deps.conserverDossier) return;
+      try {
+        deps.conserverDossier(sujet.id, jsonMasque(d));
+      } catch (e) {
+        // Le dossier sert au rejeu : son échec d'écriture n'arrête pas un essai déjà payé.
+        console.warn(
+          `Dossier ${sujet.id} non écrit : ${e instanceof Error ? e.message : "erreur"}`,
+        );
+      }
+    };
     /** Réservations prises et pas encore soldées. */
     const enCours = new Map<string, number>();
     let reservations = 0;
@@ -1015,6 +1068,13 @@ export function creerLanceurAvecDependances(deps: DependancesLanceurVrai): Lance
             : {}),
           ...(recu ? { article: recu } : {}),
         });
+        if (requete.role === "collecteur" && reponse.sources?.length) {
+          for (const p of reponse.sources) {
+            const texte = (p.texte ?? "").slice(0, EXTRAIT_TRACE_MAX);
+            if (texte.length >= (pagesLues.get(p.url)?.length ?? 0)) pagesLues.set(p.url, texte);
+          }
+          conserver();
+        }
         return reponse;
       } finally {
         courante = null;
@@ -1053,8 +1113,11 @@ export function creerLanceurAvecDependances(deps: DependancesLanceurVrai): Lance
       // Écritures en mémoire, pour la trace seulement.
       memoriserBrief: async (_, b) => {
         briefVu = b;
+        conserver();
       },
       memoriserFaits: async (_, f) => {
+        faitsEntiers = f;
+        conserver();
         faitsVus = f.map((x) =>
           x.extrait.length > EXTRAIT_TRACE_MAX
             ? { ...x, extrait: x.extrait.slice(0, EXTRAIT_TRACE_MAX), extraitTronque: true }
@@ -1073,8 +1136,10 @@ export function creerLanceurAvecDependances(deps: DependancesLanceurVrai): Lance
         throw new Error(`Chaîne éditoriale éteinte malgré les interrupteurs posés : ${e.message}`);
       throw e;
     }
+    const dossierFinal = dossierCourant();
     return {
       issue,
+      ...(dossierFinal ? { dossier: dossierFinal } : {}),
       jetonsEntree: entree,
       jetonsSortie: sortie,
       reecritures,
@@ -1097,7 +1162,7 @@ export function creerLanceurAvecDependances(deps: DependancesLanceurVrai): Lance
   };
 }
 
-async function creerLanceurVrai(): Promise<Lanceur> {
+async function creerLanceurVrai(dossierSortie: string): Promise<Lanceur> {
   // Imports tardifs : le mode sec ne charge ni client Anthropic ni base.
   forcerUrlsStub();
   const { lancerContenu } = await import("@/server/content-gen/chaine/orchestrateur");
@@ -1115,6 +1180,7 @@ async function creerLanceurVrai(): Promise<Lanceur> {
   const maintenant = new Date();
   return creerLanceurAvecDependances({
     lancerContenu,
+    conserverDossier: (id, json) => writeFileSync(join(dossierSortie, nomDossier(id)), json),
     creerAppel: (f) =>
       creerAppelModeleChaine("essai-c44", "blog_article", {
         env: { ...process.env, DATABASE_URL: "essai-sans-base" },
@@ -1236,6 +1302,7 @@ async function rejouerTitre(
   source: string,
   trace: TraceTitre | null,
   article: ArticleRedige,
+  conserve: DossierTitre | null,
 ): Promise<RejeuTitre> {
   const bloquants: string[] = [];
   const avertissements: string[] = [];
@@ -1243,10 +1310,13 @@ async function rejouerTitre(
   const nonRejoue: string[] = [];
   let retenuPointFinal: boolean | null = null;
   const sujet = PLAN_COMPLET.find((s) => s.id === id);
-  const brief = trace?.brief;
-  const faits = trace?.faits ?? [];
-  const dossier = trace?.faits !== undefined;
-  const maintenant = trace ? new Date(trace.date) : new Date();
+  // Le dossier conservé prime : ses extraits sont entiers. Ancien essai : la trace seule.
+  const brief = conserve?.brief ?? trace?.brief;
+  const faitsGardes = conserve?.faits ?? trace?.faits;
+  const faits = faitsGardes ?? [];
+  const dossier = faitsGardes !== undefined;
+  const date = trace?.date ?? conserve?.date;
+  const maintenant = date ? new Date(date) : new Date();
   const titre = brief?.structure.h1 ?? trace?.titre ?? sujet?.question ?? id;
   const motCle = brief?.brief.motCle ?? sujet?.motCle ?? titre;
   if (!dossier)
@@ -1472,7 +1542,7 @@ export async function rejouerDossier(dossier: string): Promise<{ texte: string; 
   const ids = [
     ...new Set(
       fichiers.flatMap(
-        (f) => /^C44-(?:TRACE|TEXTE-CONSERVE)-(.+)\.(?:json|txt)$/.exec(f)?.[1] ?? [],
+        (f) => /^C44-(?:TRACE|TEXTE-CONSERVE|DOSSIER)-(.+)\.(?:json|txt)$/.exec(f)?.[1] ?? [],
       ),
     ),
   ];
@@ -1493,6 +1563,14 @@ export async function rejouerDossier(dossier: string): Promise<{ texte: string; 
         lignes.push(`- ${id} : ${nomTrace(id)} illisible.`);
       }
     }
+    let conserve: DossierTitre | null = null;
+    if (fichiers.includes(nomDossier(id))) {
+      try {
+        conserve = JSON.parse(readFileSync(join(dossier, nomDossier(id)), "utf8")) as DossierTitre;
+      } catch {
+        lignes.push(`- ${id} : ${nomDossier(id)} illisible.`);
+      }
+    }
     let article = trace?.articleFinal ?? trace?.articleAvantReparation ?? null;
     let source = nomTrace(id);
     if (!article && fichiers.includes(nomTexteConserve(id))) {
@@ -1503,7 +1581,7 @@ export async function rejouerDossier(dossier: string): Promise<{ texte: string; 
       lignes.push(`- ${id} : aucun texte lisible, NON REJOUÉ.`);
       continue;
     }
-    const r = await rejouerTitre(controles, id, source, trace, article);
+    const r = await rejouerTitre(controles, id, source, trace, article, conserve);
     lus += 1;
     bloque ||= r.bloquants.length > 0;
     if (r.retenuPointFinal) retenus += 1;
@@ -1558,10 +1636,10 @@ async function main(): Promise<void> {
   const interrupteursPoses = o.mode === "vrai" ? preparerInterrupteursEssai() : [];
   if (interrupteursPoses.length > 0)
     console.log(`Interrupteurs posés dans ce processus : ${interrupteursPoses.join(", ")}`);
-  const lancer = o.mode === "vrai" ? await creerLanceurVrai() : creerLanceurSec();
+  const sortie = isAbsolute(o.sortie) ? o.sortie : join(process.cwd(), o.sortie);
+  const lancer = o.mode === "vrai" ? await creerLanceurVrai(dirname(sortie)) : creerLanceurSec();
   const bilan = await executerEssai({ mode: o.mode, ids, lancer, interrupteursPoses });
   console.log(afficherBilan(bilan));
-  const sortie = isAbsolute(o.sortie) ? o.sortie : join(process.cwd(), o.sortie);
   writeFileSync(sortie, resumeMarkdown(bilan, new Date().toISOString().slice(0, 10)));
   for (const nom of ecrireTextesConserves(bilan, dirname(sortie)))
     console.log(`Texte écrit : ${nom}`);
