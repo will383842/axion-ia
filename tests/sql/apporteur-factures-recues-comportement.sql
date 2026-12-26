@@ -27,7 +27,18 @@ BEGIN
     'UPDATE apporteur_factures_recues SET retiree_par = ''z'' WHERE numero_norme = ''F2''',
     'UPDATE apporteur_factures_recues SET cle_r2 = NULL WHERE numero_norme = ''F1''',
     'UPDATE apporteur_factures_recues SET cle_r2 = ''z'' WHERE numero_norme = ''F4''',
-    'UPDATE apporteur_factures_recues SET statut = ''conforme'', reference = ''Z'', echeance_le = ''2027-02-11'', decidee_par = ''a'', decidee_at = now() WHERE numero_norme = ''F4''']
+    'UPDATE apporteur_factures_recues SET statut = ''conforme'', reference = ''Z'', echeance_le = ''2027-02-11'', decidee_par = ''a'', decidee_at = now() WHERE numero_norme = ''F4''',
+    'UPDATE apporteur_factures_recues SET reference = ''Z'' WHERE numero_norme = ''F1''',
+    'UPDATE apporteur_factures_recues SET mentions = ''{}'' WHERE numero_norme = ''F1''',
+    'UPDATE apporteur_factures_recues SET decidee_at = ''2020-01-01'' WHERE numero_norme = ''F1''',
+    'UPDATE apporteur_factures_recues SET retiree_at = ''2020-01-01'' WHERE numero_norme = ''F2''',
+    'UPDATE apporteur_factures_recues SET numero_tva = ''Z'' WHERE numero_norme = ''F4''',
+    'UPDATE apporteur_factures_recues SET taille = 1 WHERE numero_norme = ''F4''',
+    'UPDATE apporteur_factures_recues SET saisie_par = ''z'' WHERE numero_norme = ''F4''',
+    'UPDATE apporteur_factures_recues SET saisie_at = ''2020-01-01'' WHERE numero_norme = ''F4''',
+    'UPDATE apporteur_factures_recues SET reference = ''Z'' WHERE numero_norme = ''F4''',
+    'UPDATE apporteur_factures_recues SET statut = ''retiree'', motif_code = ''montant'' WHERE numero_norme = ''F1''',
+    'INSERT INTO apporteur_factures_recues SELECT (jsonb_populate_record(f, jsonb_build_object(''id'', gen_random_uuid(), ''numero_norme'', ''F5'', ''sha256'', repeat(''5'', 64), ''commission_ids'', ARRAY[NULL]::uuid[]))).* FROM apporteur_factures_recues f WHERE numero_norme = ''F4''']
   LOOP
     BEGIN
       EXECUTE q;

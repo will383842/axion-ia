@@ -94,10 +94,11 @@ BEGIN
        NEW."statut" = 'retiree' OR (NEW."statut" = 'conforme' AND NEW."cle_r2" IS NULL)) THEN
     RAISE EXCEPTION 'apporteur_factures_recues : passage impossible';
   END IF;
-  -- Le fichier ne se remplace jamais ; celui d'une facture acceptée ne s'efface pas avant dix ans.
+  -- Le fichier ne se remplace jamais. Celui d'une facture acceptée se garde dix ans après la clôture de
+  -- l'exercice (au plus un an après la décision) : onze ans.
   IF NEW."cle_r2" IS DISTINCT FROM OLD."cle_r2" AND (
        NEW."cle_r2" IS NOT NULL
-       OR (OLD."statut" IN ('conforme', 'retiree') AND OLD."decidee_at" > now() - INTERVAL '10 years')) THEN
+       OR (OLD."statut" IN ('conforme', 'retiree') AND OLD."decidee_at" > now() - INTERVAL '11 years')) THEN
     RAISE EXCEPTION 'apporteur_factures_recues : fichier à conserver';
   END IF;
   RETURN NEW;
