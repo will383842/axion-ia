@@ -61,7 +61,13 @@ export function InfosPratiquesFormateurBloc({ p }: { p: InfosPratiquesFormateur 
       <Ligne libelle="Salle" valeur={p.lieuSalle} />
       {p.lieuVisioUrl ? (
         <Text style={{ ...emailStyles.paragraphStyle, margin: "0 0 6px" }}>
-          <strong>Visioconférence :</strong> <a href={p.lieuVisioUrl}>{p.lieuVisioUrl}</a>
+          <strong>Visioconférence :</strong>{" "}
+          <a
+            href={p.lieuVisioUrl}
+            style={{ color: emailStyles.COLORS.accent, textDecoration: "underline" }}
+          >
+            {p.lieuVisioUrl}
+          </a>
         </Text>
       ) : null}
       <Ligne libelle="Contact sur place" valeur={p.contactSurPlace} />

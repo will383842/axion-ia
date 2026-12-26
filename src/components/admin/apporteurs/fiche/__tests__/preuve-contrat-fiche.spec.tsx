@@ -36,6 +36,11 @@ describe("bandeau de preuve du contrat", () => {
     expect(html).toContain("Dossier d&#x27;essai");
     expect(html).not.toContain("aucun contrat");
   });
+  it("essai signé sans version : dit la version, pas l'absence de contrat", () => {
+    const html = rendre({ noteInterne: NOTE_ESSAI, signature: { nom: "x" }, aContratSigne: true });
+    expect(html).toContain("la version du contrat signé n&#x27;est pas enregistrée");
+    expect(html).not.toContain("aucun contrat");
+  });
   it("résilié sans PDF contresigné", () => {
     expect(rendre({ statut: "resilie", signature: { version: "2.6" } })).toContain("pas rangé");
   });
