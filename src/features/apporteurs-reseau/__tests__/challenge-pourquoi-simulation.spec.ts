@@ -1,8 +1,15 @@
+import { readFileSync, readdirSync } from "node:fs";
+import { join } from "node:path";
+
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { A1, A2, commande, neuf, Etat } from "./challenge-constat-faux";
 
-const h = vi.hoisted(() => ({ e: null as unknown as Etat, essais: [] as string[] }));
+const h = vi.hoisted(() => ({
+  e: null as unknown as Etat,
+  essais: [] as string[],
+  signaler: vi.fn(),
+}));
 vi.mock("@/lib/prisma", async () => {
   const f = await import("./challenge-constat-faux");
   h.e = f.neuf();
@@ -13,13 +20,17 @@ vi.mock("../paiement-integral", () => ({
     new Map(ids.map((i) => [i, h.e.paiements.get(i) ?? null])),
 }));
 vi.mock("../alerte-interne", () => ({ alerteInterne: async () => true }));
-vi.mock("../signaler", () => ({ signalerErreurReseau: vi.fn() }));
+vi.mock("../signaler", () => ({ signalerErreurReseau: h.signaler }));
 vi.mock("../dossiers-essai-lecture", () => ({
   idsDossiersEssai: async () => new Set(h.essais),
 }));
 
 import { constaterChallenges } from "../challenge-constat";
-import { expliquerPrime, type ExplicationPrime } from "../challenge-pourquoi";
+import {
+  expliquerPrime,
+  expliquerPrimePourApporteur,
+  type ExplicationPrime,
+} from "../challenge-pourquoi";
 import { simulerChallenge } from "../challenge-simulation";
 
 const APRES = new Date("2027-01-01T08:00:00Z"); // 1er janvier, Paris
@@ -42,10 +53,22 @@ beforeEach(() => {
   h.e.origines = [];
   h.e.historique = [];
   h.e.refuserCreation = false;
+  h.e.clients = [];
+  h.e.apporteurs = [];
   h.essais = [];
   vi.stubEnv(CONSOLE, "true");
   vi.stubEnv(PALIERS, "true");
 });
+
+const idPrime = (n: number) => `00000000-0000-4000-9000-${String(n).padStart(12, "0")}`;
+
+/** Le constat, puis des identifiants de prime au format de la base (le faux écrit « p1 »). */
+async function constater(): Promise<void> {
+  await constaterChallenges(APRES);
+  h.e.primes.forEach((p, i) => {
+    if (/^p\d+$/.test(p["id"] as string)) p["id"] = idPrime(i + 1);
+  });
+}
 
 const challenge = () => h.e.challenges[0]!;
 const idChallenge = () => challenge()["id"] as string;
@@ -57,8 +80,8 @@ async function expliquer(apporteurId: string): Promise<ExplicationPrime> {
   return r.explication;
 }
 
-const lignes = async () => {
-  const r = await simulerChallenge(idChallenge());
+const lignes = async (quand = APRES) => {
+  const r = await simulerChallenge(idChallenge(), quand);
   if (!r.ok) throw new Error(r.code);
   return r;
 };
@@ -79,7 +102,7 @@ describe("simulation « qui toucherait quoi » (R75)", () => {
     const sim = await lignes();
     expect(JSON.stringify([h.e.primes, h.e.paliers, h.e.alertes])).toBe(avant);
 
-    await constaterChallenges(APRES);
+    await constater();
     expect(h.e.primes).toHaveLength(sim.lignes.length);
     for (const l of sim.lignes) {
       const p = h.e.primes.find((x) => x["apporteurId"] === l.apporteurId)!;
@@ -103,7 +126,7 @@ describe("simulation « qui toucherait quoi » (R75)", () => {
 
   it("une prime déjà décidée est montrée mais hors du total", async () => {
     commande(h.e, { apporteurId: A1, journees: 10 });
-    await constaterChallenges(APRES);
+    await constater();
     h.e.primes[0]!["statut"] = "validee";
     const sim = await lignes();
     expect(sim.lignes[0]!.primeStatut).toBe("validee");
@@ -118,7 +141,7 @@ describe("« Pourquoi ce montant ? »", () => {
     const axion = commande(h.e, { apporteurId: A1, journees: 1 });
     challenge()["reglement"] = "Une vente trouvée par Axion ne compte pas.";
     h.e.origines!.push({ factureId: axion, origine: "trouvee_par_axion", poseePar: "adm" });
-    await constaterChallenges(APRES);
+    await constater();
     const x = await expliquer(A1);
     expect(x.comptees.map((c) => c.journees)).toEqual([10]);
     expect(x.comptees[0]!.origine).toMatchObject({
@@ -134,7 +157,7 @@ describe("« Pourquoi ce montant ? »", () => {
   it("la photographie ne change pas si l'origine est corrigée ensuite ; l'écart est signalé", async () => {
     const f = commande(h.e, { apporteurId: A1, journees: 10 });
     challenge()["reglement"] = "Une vente trouvée par Axion ne compte pas.";
-    await constaterChallenges(APRES);
+    await constater();
     h.e.origines!.push({ factureId: f, origine: "trouvee_par_axion", poseePar: "adm" });
     h.e.historique!.push({ objetType: "vente_origine", objetId: f, motif: "correction" });
     const x = await expliquer(A1);
@@ -147,7 +170,7 @@ describe("« Pourquoi ce montant ? »", () => {
     const f1 = commande(h.e, { apporteurId: A1, journees: 10 });
     const f2 = commande(h.e, { apporteurId: A2, journees: 10 });
     const g2 = commande(h.e, { apporteurId: A2, journees: 1, payeLe: null });
-    await constaterChallenges(APRES);
+    await constater();
     const x = await expliquer(A1);
     const rendu = JSON.stringify(x);
     expect(rendu).toContain(f1);
@@ -161,9 +184,303 @@ describe("« Pourquoi ce montant ? »", () => {
   it("aucun prix de client dans les objets rendus", async () => {
     commande(h.e, { apporteurId: A1, journees: 10, montantHtCents: PRIX_CLIENT });
     commande(h.e, { apporteurId: A1, journees: 1, payeLe: null, montantHtCents: PRIX_CLIENT });
-    await constaterChallenges(APRES);
+    await constater();
     const rendu = JSON.stringify([await expliquer(A1), await lignes()]);
     expect(rendu).not.toContain(String(PRIX_CLIENT));
     expect(rendu).not.toMatch(/netHtCents|netJournees|brutJournees|factureHtCents/);
+  });
+});
+
+/** Trois niveaux : 2, 6 et 10 Journées. Montants inventés. */
+function troisNiveaux(): void {
+  Object.assign(challenge(), { version: 1, niveau: "mensuel", seuil: 2, primeHtCents: 11_100 });
+  h.e.paliers = [
+    [1, 2, 11_100],
+    [2, 6, 33_300],
+    [3, 10, 77_700],
+  ].map(([rang, seuilJournees, montantHtCents]) => ({
+    challengeId: idChallenge(),
+    versionReglement: 1,
+    rang,
+    seuilJournees,
+    montantHtCents,
+  }));
+}
+
+/** Même personnes, mêmes nombres, mêmes montants que le constat. */
+async function memeResultatQueLeConstat(): Promise<number> {
+  const sim = await lignes();
+  await constater();
+  const deLaSim = sim.lignes.map((l) => [l.apporteurId, l.nbJournees, l.aValiderHtCents]);
+  const duConstat = h.e.primes.map((p) => [p["apporteurId"], p["nbJournees"], p["montantHtCents"]]);
+  expect(deLaSim).toEqual(duConstat.sort((a, b) => String(a[0]).localeCompare(String(b[0]))));
+  return sim.totalHtCents;
+}
+
+/** La prime validée comme par la console : commission, et versement du premier niveau. */
+function valider(): void {
+  const p = h.e.primes[0]!;
+  Object.assign(p, { statut: "validee", commissionId: "cp" });
+  h.e.commissions.push({
+    id: "cp",
+    apporteurId: p["apporteurId"],
+    factureId: p["id"],
+    activite: "prime_challenge",
+    parrainage: false,
+    factureHtCents: 0,
+    montantCents: p["montantHtCents"],
+    statut: "versee",
+  });
+  h.e.versements!.push({
+    id: "v1",
+    primeId: p["id"],
+    palierRang: p["palierRang"],
+    montantHtCents: p["montantHtCents"],
+    statut: "validee",
+    commissionId: "cp",
+    decideePar: "adm",
+  });
+}
+
+describe("les conditions du règlement, comme au constat", () => {
+  beforeEach(troisNiveaux);
+
+  it("prix minimum, avoir partiel, propre entreprise, niveau haut", async () => {
+    vi.stubEnv("APPORTEUR_CHALLENGES_PRIX_MINIMUM_CENTS", "100000");
+    challenge()["reglement"] =
+      "Le prix net de chaque Journée est d'au moins 1 000 € HT. Une Journée commandée par vous ou votre entreprise ne compte pas.";
+    commande(h.e, { apporteurId: A1, journees: 6 });
+    const bas = commande(h.e, { apporteurId: A1, journees: 4, montantHtCents: 399_999 });
+    const avoir = commande(h.e, { apporteurId: A1, journees: 1, avoirHtCents: 50_001 });
+    const tout = commande(h.e, { apporteurId: A1, journees: 1, avoirHtCents: 150_000 });
+    commande(h.e, { apporteurId: A2, journees: 10, montantHtCents: 1_000_000 });
+    const propre = commande(h.e, { apporteurId: A1, journees: 4 });
+    h.e.clients = [{ id: "cl", siren: "123456789" }];
+    h.e.devis.at(-1)!["clientId"] = "cl";
+    expect(await memeResultatQueLeConstat()).toBe(33_300 + 77_700);
+    const motifs = new Map(
+      (await expliquer(A1)).comparaison!.ecartees.map((e) => [e.factureId, e.motif]),
+    );
+    expect(motifs).toEqual(
+      new Map([
+        [bas, "prix_sous_minimum"],
+        [avoir, "remboursee_en_partie"],
+        [tout, "remboursee"],
+        [propre, "auto_achat"],
+      ]),
+    );
+  });
+
+  it("challenge archivé : les Journées d'après l'archivage ne comptent pas", async () => {
+    Object.assign(challenge(), { statut: "archive", archiveAt: new Date("2026-12-12T10:00:00Z") });
+    commande(h.e, { apporteurId: A1, journees: 2 });
+    commande(h.e, { apporteurId: A1, journees: 8, emiseAt: "2026-12-15T10:00:00Z" });
+    expect(await memeResultatQueLeConstat()).toBe(11_100);
+  });
+
+  it("prime validée, puis niveau plus haut : seule la différence est à valider", async () => {
+    commande(h.e, { apporteurId: A1, journees: 2 });
+    await constater();
+    valider();
+    h.e.apporteurs = [
+      { id: A1, signeParSocieteAt: new Date("2026-01-02T10:00:00Z"), resilieAt: null },
+    ];
+    const f = commande(h.e, { apporteurId: A1, journees: 4 });
+    expect((await lignes()).totalHtCents).toBe(22_200);
+    await constater();
+    expect(h.e.versements!.at(-1)).toMatchObject({ statut: "a_valider", montantHtCents: 22_200 });
+    const c = (await expliquer(A1)).comparaison!;
+    expect(c.nouvelles.map((n) => [n.factureId, n.journees])).toEqual([[f, 4]]);
+    // Contrat fini avant : aucun complément.
+    h.e.apporteurs[0]!["resilieAt"] = new Date("2026-12-02T10:00:00Z");
+    expect((await lignes()).totalHtCents).toBe(0);
+  });
+
+  it("dit si le constat créerait une prime à cette date", async () => {
+    commande(h.e, { apporteurId: A1, journees: 2 });
+    const a = async (d: string) => {
+      const r = await lignes(new Date(d));
+      return [r.creation, r.totalHtCents];
+    };
+    expect(await a("2026-12-20T08:00:00Z")).toEqual(["periode_en_cours", 11_100]);
+    expect(await a("2027-09-01T08:00:00Z")).toEqual(["fermee", 0]);
+    challenge()["paiementJusquAu"] = null;
+    expect(await a("2027-01-01T08:00:00Z")).toEqual(["sans_date_limite", 0]);
+    challenge()["statut"] = "brouillon";
+    expect((await a("2027-01-01T08:00:00Z"))[0]).toBe("non_publie");
+  });
+
+  it("une prime du même niveau couvre déjà la période : celle-ci ne se créerait pas", async () => {
+    const autre = "5b0c7e0e-6f0e-4d57-9a64-0d9d6b1f4a11";
+    h.e.challenges.push({ ...challenge(), id: autre });
+    commande(h.e, { apporteurId: A1, journees: 2 });
+    h.e.primes = [{ id: "px", apporteurId: A1, challengeId: autre, statut: "a_valider" }];
+    const r = await lignes();
+    expect([r.totalHtCents, r.lignes[0]!.autrePrimeSurLaPeriode]).toEqual([0, true]);
+    h.e.challenges[1]!["niveau"] = "temps_fort";
+    expect((await lignes()).totalHtCents).toBe(11_100);
+  });
+
+  it("vente remboursée dont la commission est annulée : montrée ; preuve ancienne : aucun faux écart", async () => {
+    commande(h.e, { apporteurId: A1, journees: 2 });
+    const g = commande(h.e, { apporteurId: A1, journees: 1, statut: "annulee" });
+    await constater();
+    const p = h.e.primes[0]!;
+    p["preuves"] = (p["preuves"] as Array<Record<string, unknown>>).map((x) => ({
+      ...x,
+      factureCleId: undefined,
+    }));
+    const c = (await expliquer(A1)).comparaison!;
+    expect(c.ecartees.map((e) => [e.factureId, e.motif])).toEqual([[g, "commission_annulee"]]);
+    expect(c.ecart).toBe(false);
+  });
+
+  it("règlement changé depuis : la prime garde les niveaux de SA version", async () => {
+    commande(h.e, { apporteurId: A1, journees: 6 });
+    await constater();
+    Object.assign(challenge(), {
+      version: 2,
+      seuil: 1,
+      primeHtCents: 5_500,
+      reglementSha256: "b".repeat(64),
+    });
+    const x = await expliquer(A1);
+    expect(x.palier).toEqual({ marche: 2, seuil: 6, montantHtCents: 33_300 });
+    expect(x.regle).toMatchObject({ version: 1, empreinte: null, publieLe: null });
+  });
+});
+
+const primeDe = (apporteurId: string) => h.e.primes.find((p) => p["apporteurId"] === apporteurId)!;
+
+async function espace(apporteurId: string) {
+  const r = await expliquerPrimePourApporteur(primeDe(apporteurId)["id"] as string, apporteurId);
+  if (!r.ok) throw new Error(r.code);
+  return r.explication;
+}
+
+describe("espace de l'apporteur", () => {
+  const INCONNUE = { ok: false, code: "inconnue" };
+
+  beforeEach(async () => {
+    commande(h.e, { apporteurId: A1, journees: 10 });
+    await constater();
+  });
+
+  it("identifiant absent ou vide : « inconnue », jamais la prime de quelqu'un", async () => {
+    Object.assign(primeDe(A1), { statut: "validee" });
+    const id = primeDe(A1)["id"] as string;
+    for (const qui of [undefined, "", "abc", A2])
+      expect(await expliquerPrimePourApporteur(id, qui as string)).toEqual(INCONNUE);
+    expect(await expliquerPrime(id, { apporteurId: undefined as unknown as string })).toEqual(
+      INCONNUE,
+    );
+  });
+
+  it.each(["a_valider", "refusee", "reprise"])("statut %s : pas montré", async (statut) => {
+    primeDe(A1)["statut"] = statut;
+    expect(await expliquerPrimePourApporteur(primeDe(A1)["id"] as string, A1)).toEqual(INCONNUE);
+  });
+
+  it.each(["validee", "a_reprendre"])("statut %s : montré, sans décision ni auteur", async (st) => {
+    Object.assign(primeDe(A1), { statut: st, decideePar: "admin-42", motif: "motif libre saisi" });
+    h.e.versements!.push({
+      id: "v9",
+      primeId: primeDe(A1)["id"],
+      palierRang: 2,
+      montantHtCents: 100,
+      statut: "refusee",
+      decideePar: "admin-42",
+    });
+    h.e.origines!.push({
+      factureId: h.e.factures[0]!["id"],
+      origine: "trouvee_par_apporteur",
+      poseePar: "admin-43",
+    });
+    const x = await espace(A1);
+    expect(x.nbJournees).toBe(10);
+    expect(x.comptees).toHaveLength(1);
+    expect(x.versements).toEqual([]);
+    const rendu = JSON.stringify(x);
+    for (const interdit of ["admin-42", "admin-43", "motif libre", "decision", "poseePar", A1])
+      expect(rendu).not.toContain(interdit);
+  });
+
+  it("règlement « aucun décompte » : aucun nombre de Journées", async () => {
+    primeDe(A1)["statut"] = "validee";
+    challenge()["reglement"] = "Axion-IA.com ne vous communique aucun\ndécompte de votre activité.";
+    const x = await espace(A1);
+    expect(x.comptees).toBeUndefined();
+    expect(x.comparaison).toBeUndefined();
+    expect(x.nbJournees).toBeUndefined();
+    expect(x.palier).toEqual({ marche: 1, montantHtCents: expect.any(Number) });
+    expect(JSON.stringify(x)).not.toMatch(/journees|seuil/i);
+    expect((await expliquer(A1)).decompteInterdit).toBe(true);
+  });
+
+  it("identifiants mal formés : « inconnue / inconnu », sans lire la base", async () => {
+    expect(await expliquerPrime("abc")).toEqual(INCONNUE);
+    expect(await expliquerPrime("")).toEqual(INCONNUE);
+    expect(await simulerChallenge("abc")).toEqual({ ok: false, code: "inconnu" });
+  });
+});
+
+describe("ventes écartées : ce qu'on montre et ce qu'on tait", () => {
+  it("la vente non reconnue d'un autre apporteur n'apparaît pas", async () => {
+    commande(h.e, { apporteurId: A1, journees: 10 });
+    commande(h.e, { apporteurId: A2, journees: 10 });
+    const g1 = commande(h.e, { apporteurId: A1, journees: 1, journeeIa: false });
+    const g2 = commande(h.e, { apporteurId: A2, journees: 1, journeeIa: false });
+    await constater();
+    const x = await expliquer(A1);
+    expect(x.comparaison!.ecartees.map((e) => [e.factureId, e.motif])).toEqual([
+      [g1, "case_non_cochee"],
+    ]);
+    const rendu = JSON.stringify(x);
+    expect(rendu).not.toContain(g2);
+    expect(rendu).not.toContain(h.e.factures.find((f) => f["id"] === g2)!["numero"] as string);
+  });
+
+  it("payée trop tard : le motif le dit ; à plus de 31 jours de la période : absente", async () => {
+    commande(h.e, { apporteurId: A1, journees: 10 });
+    const tard = commande(h.e, { apporteurId: A1, journees: 1, payeLe: "2027-08-01T10:00:00Z" });
+    const loin = commande(h.e, { apporteurId: A1, journees: 1, emiseAt: "2026-09-01T10:00:00Z" });
+    await constater();
+    const ecartees = (await expliquer(A1)).comparaison!.ecartees;
+    expect(ecartees.map((e) => [e.factureId, e.motif])).toEqual([[tard, "payee_trop_tard"]]);
+    expect(JSON.stringify(ecartees)).not.toContain(loin);
+  });
+
+  it("commission retenue après le constat : la Journée reste expliquée", async () => {
+    const f = commande(h.e, { apporteurId: A1, journees: 10 });
+    await constater();
+    h.e.commissions.find((c) => c["factureId"] === f)!["statut"] = "retenue";
+    const c = (await expliquer(A1)).comparaison!;
+    expect(c.ecartees.map((e) => [e.factureId, e.motif])).toEqual([[f, "commission_annulee"]]);
+  });
+
+  it("prime de présentation : pas de compte en Journées", async () => {
+    commande(h.e, { apporteurId: A1, journees: 10 });
+    await constater();
+    challenge()["niveau"] = "cooptation";
+    expect(await expliquerPrime(primeDe(A1)["id"] as string)).toEqual({
+      ok: false,
+      code: "presentation",
+    });
+  });
+});
+
+describe("garde : l'espace de l'apporteur n'appelle pas les fonctions de la console", () => {
+  it("aucun fichier de src/app/apporteur n'importe la simulation ni `expliquerPrime`", () => {
+    const racine = join(process.cwd(), "src/app/apporteur");
+    const fichiers = readdirSync(racine, { recursive: true, encoding: "utf8" }).filter((f) =>
+      /\.tsx?$/.test(f),
+    );
+    expect(fichiers.length).toBeGreaterThan(0);
+    const fautifs = fichiers.filter((f) =>
+      /challenge-simulation|simulerChallenge|\bexpliquerPrime\b/.test(
+        readFileSync(join(racine, f), "utf8"),
+      ),
+    );
+    expect(fautifs).toEqual([]);
   });
 });

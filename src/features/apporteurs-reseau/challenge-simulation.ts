@@ -6,8 +6,11 @@
  * `compterParApporteur` et les niveaux lus par `palierDu`, comme au constat. Seule la mise en forme de
  * la période est reprise du constat ; un test compare les deux montants.
  *
- * Aucun contrôle d'accès ici : la page ou l'action qui appelle le fait côté serveur.
+ * `simulerChallenge` rend les lignes de TOUS les apporteurs : CONSOLE seulement, jamais importé par
+ * `src/app/apporteur/**` (un test le garde). Aucun contrôle d'accès ici : la page ou l'action qui
+ * appelle vérifie la session administrateur.
  */
+import { estUuid } from "@/lib/alertes/cible-id";
 import { prisma } from "@/lib/prisma";
 
 import {
@@ -16,11 +19,14 @@ import {
   type JourneeLue,
   type JourneeNonReconnue,
 } from "./challenge-constat";
-import { lirePaliers, niveauDe, palierDu, type Palier } from "./challenge-paliers";
+import { lirePaliers, niveauDe, palierDu, paliersCouverts, type Palier } from "./challenge-paliers";
 import {
+  challengeConstatable,
+  fenetreDeCreation,
   finEffective,
   jourParisDe,
   lireConditionDePrix,
+  periodesSeChevauchent,
   reglementExclutLAutoAchat,
   reglementExclutVentesAxion,
   seuilAtteint,
@@ -31,6 +37,13 @@ import { idsDossiersEssai } from "./dossiers-essai-lecture";
 import { challengesConsoleActifs } from "./interrupteur-challenges-console";
 import { challengesPaliersActifs } from "./interrupteur-challenges-paliers";
 import { marquerVentesAxion } from "./origine-vente";
+import { signalerErreurReseau } from "./signaler";
+import {
+  dejaEngageCents,
+  MOTIF_COMPLEMENT_RETIRE,
+  MOTIF_EFFACEMENT_RGPD,
+  STATUTS_COMMISSION_ETEINTE,
+} from "./prime-challenge";
 
 /** Les écrans de 5-C5 : la console des challenges ET les niveaux 2027. */
 export const explicationsActives = (): boolean =>
@@ -111,16 +124,26 @@ export interface LigneSimulation {
   atteintLe: string;
   /** Statut de la prime déjà enregistrée ; `null` : aucune. */
   primeStatut: string | null;
+  /**
+   * Ce que le constat mettrait « à valider » : tout le niveau pour une prime pas encore décidée, la seule
+   * différence pour une prime validée (complément), 0 sinon.
+   */
+  aValiderHtCents: number;
+  /** Une autre prime du même niveau couvre déjà cette période : la base refuserait celle-ci. */
+  autrePrimeSurLaPeriode: boolean;
 }
+
+/** Le constat créerait-il des primes à cette date ? Avant la fin, et en brouillon, c'est une projection. */
+export type EtatCreation =
+  "ouverte" | "non_publie" | "periode_en_cours" | "fermee" | "sans_date_limite";
 
 export type ResultatSimulation =
   | {
       ok: true;
       lignes: LigneSimulation[];
-      /** Somme des primes que le constat créerait ou mettrait à jour (hors primes déjà décidées). */
+      /** Somme de `aValiderHtCents`. */
       totalHtCents: number;
-      /** Sans date limite de paiement, le constat ne crée aucune prime. */
-      creationSuspendue: boolean;
+      creation: EtatCreation;
     }
   | {
       ok: false;
@@ -138,9 +161,103 @@ async function paliersDuChallenge(c: ChallengeLu): Promise<readonly Palier[] | n
   return (await lirePaliers([c])).get(c.id) ?? null;
 }
 
-/** « Qui toucherait quoi » si le constat passait maintenant. Dossiers d'essai exclus. */
-export async function simulerChallenge(challengeId: string): Promise<ResultatSimulation> {
+function etatDeCreation(c: ChallengeLu, aujourdhui: string): EtatCreation {
+  const finLe = jour(c.finLe);
+  const constatable = challengeConstatable({
+    debutLe: jour(c.debutLe),
+    finLe,
+    statut: c.statut,
+    archiveJour: c.archiveAt ? jourParisDe(c.archiveAt) : null,
+  });
+  if (!constatable) return "non_publie";
+  if (c.paiementJusquAu === null) return "sans_date_limite";
+  if (aujourdhui <= finLe) return "periode_en_cours";
+  return fenetreDeCreation({ finLe, paiementJusquAu: jour(c.paiementJusquAu) }, aujourdhui)
+    ? "ouverte"
+    : "fermee";
+}
+
+type PrimeEnBase = Awaited<ReturnType<typeof prisma.challengePrime.findMany>>[number];
+
+/** Le complément que le constat mettrait à valider sur une prime validée (mêmes refus que lui), sinon 0. */
+async function complementDu(
+  prime: PrimeEnBase,
+  paliers: readonly Palier[],
+  preuves: Parameters<typeof paliersCouverts>[1],
+): Promise<number> {
+  if (!prime.commissionId) return 0;
+  const commission = await prisma.commissionApporteur.findUnique({
+    where: { id: prime.commissionId },
+    select: { statut: true },
+  });
+  if (!commission || STATUTS_COMMISSION_ETEINTE.includes(commission.statut)) return 0;
+  const fiche = await prisma.apporteurReseau.findUnique({
+    where: { id: prime.apporteurId },
+    select: { signeParSocieteAt: true, resilieAt: true, effaceLe: true },
+  });
+  const du = paliersCouverts(paliers, preuves, fiche ?? undefined).at(-1)?.palier;
+  if (!du) return 0;
+  const versements = await prisma.challengePrimeVersement.findMany({
+    where: { primeId: prime.id },
+  });
+  const existant = versements.find((v) => v.palierRang === du.marche);
+  if (existant?.statut !== "a_valider") {
+    const rouvrable =
+      existant?.statut === "refusee" &&
+      existant.motif === MOTIF_COMPLEMENT_RETIRE &&
+      existant.decideePar === null;
+    if (existant && !rouvrable) return 0;
+    if (
+      fiche?.effaceLe ||
+      (prime.motif ?? "").includes(MOTIF_EFFACEMENT_RGPD) ||
+      versements.some((v) => v.motif === MOTIF_EFFACEMENT_RGPD)
+    )
+      return 0;
+  }
+  return Math.max(0, du.montantHtCents - (await dejaEngageCents(prisma, prime)));
+}
+
+/** Les personnes qui ont déjà une prime du même niveau, sur une période qui recouvre celle-ci. */
+async function dejaPrimesSurLaPeriode(
+  c: ChallengeLu,
+  apporteurIds: readonly string[],
+): Promise<Set<string>> {
+  if (apporteurIds.length === 0) return new Set();
+  const autres = await prisma.challengePrime.findMany({
+    where: { apporteurId: { in: [...apporteurIds] }, statut: { not: "refusee" } },
+    select: { apporteurId: true, challengeId: true },
+  });
+  const ids = [...new Set(autres.map((p) => p.challengeId))].filter((id) => id !== c.id);
+  if (ids.length === 0) return new Set();
+  const challenges = await prisma.challengeApporteur.findMany({
+    where: { id: { in: ids } },
+    select: { id: true, debutLe: true, finLe: true, niveau: true },
+  });
+  const genants = new Set(
+    challenges
+      .filter(
+        (x) =>
+          niveauDe(x) === niveauDe(c) &&
+          periodesSeChevauchent(
+            { debutLe: jour(x.debutLe), finLe: jour(x.finLe) },
+            { debutLe: jour(c.debutLe), finLe: jour(c.finLe) },
+          ),
+      )
+      .map((x) => x.id),
+  );
+  return new Set(autres.filter((p) => genants.has(p.challengeId)).map((p) => p.apporteurId));
+}
+
+/**
+ * « Qui toucherait quoi » si le constat passait à cette date. Dossiers d'essai exclus. Les conditions vues au
+ * seul moment de la validation (contrat, rapport remis, litige) ne sont pas regardées ici.
+ */
+export async function simulerChallenge(
+  challengeId: string,
+  maintenant: Date = new Date(),
+): Promise<ResultatSimulation> {
   if (!explicationsActives()) return { ok: false, code: "eteint" };
+  if (!estUuid(challengeId)) return { ok: false, code: "inconnu" };
   const c: ChallengeLu | null = await prisma.challengeApporteur.findUnique({
     where: { id: challengeId },
     select: SELECTION_CHALLENGE,
@@ -154,7 +271,8 @@ export async function simulerChallenge(challengeId: string): Promise<ResultatSim
   let lues: JourneeLue[];
   try {
     ({ lues } = await lireVentesDuChallenge(c));
-  } catch {
+  } catch (err) {
+    signalerErreurReseau("challenges : simulation d'un challenge", err);
     return { ok: false, code: "source" };
   }
   const comptes = [...compterParApporteur(lues, periode)].filter(([, r]) =>
@@ -162,12 +280,31 @@ export async function simulerChallenge(challengeId: string): Promise<ResultatSim
   );
   const essais = await idsDossiersEssai(comptes.map(([id]) => id));
   const primes = await prisma.challengePrime.findMany({ where: { challengeId: c.id } });
+  const creation = etatDeCreation(c, jourParisDe(maintenant));
+  const occupes = await dejaPrimesSurLaPeriode(
+    c,
+    comptes.map(([id]) => id).filter((id) => !primes.some((p) => p.apporteurId === id)),
+  );
   const lignes: LigneSimulation[] = [];
   let totalHtCents = 0;
   for (const [apporteurId, r] of comptes) {
     const du = essais.has(apporteurId) ? null : palierDu(paliers, r);
     if (!du) continue;
     const prime = primes.find((p) => p.apporteurId === apporteurId);
+    const autrePrimeSurLaPeriode = !prime && occupes.has(apporteurId);
+    const sansCreation = creation === "fermee" || creation === "sans_date_limite";
+    let aValiderHtCents = 0;
+    if (prime?.statut === "validee")
+      aValiderHtCents = c.paiementJusquAu ? await complementDu(prime, paliers, r.preuves) : 0;
+    else if (prime?.statut === "a_valider") aValiderHtCents = du.palier.montantHtCents;
+    else if (
+      !sansCreation &&
+      !autrePrimeSurLaPeriode &&
+      (!prime ||
+        (prime.statut === "refusee" && prime.motif === MOTIF_REFUS_RECOMPTE && !prime.decideePar))
+    )
+      aValiderHtCents = du.palier.montantHtCents;
+    totalHtCents += aValiderHtCents;
     lignes.push({
       apporteurId,
       nbJournees: r.nbJournees,
@@ -175,13 +312,10 @@ export async function simulerChallenge(challengeId: string): Promise<ResultatSim
       montantHtCents: du.palier.montantHtCents,
       atteintLe: du.atteintLe,
       primeStatut: prime?.statut ?? null,
+      aValiderHtCents,
+      autrePrimeSurLaPeriode,
     });
-    const ouverte =
-      !prime ||
-      prime.statut === "a_valider" ||
-      (prime.statut === "refusee" && prime.motif === MOTIF_REFUS_RECOMPTE && !prime.decideePar);
-    if (ouverte) totalHtCents += du.palier.montantHtCents;
   }
   lignes.sort((a, b) => a.apporteurId.localeCompare(b.apporteurId));
-  return { ok: true, lignes, totalHtCents, creationSuspendue: c.paiementJusquAu === null };
+  return { ok: true, lignes, totalHtCents, creation };
 }
