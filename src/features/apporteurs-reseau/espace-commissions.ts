@@ -16,9 +16,8 @@ import { prisma } from "@/lib/prisma";
 import { detailExamenPresentations, type EtatExamenDetail } from "./examen-commission";
 import { signalerErreurReseau } from "./signaler";
 import { tableAbsente } from "./reservation-presentation";
-import { paiementIntegralLe } from "./paiement-integral";
+import { departDeLaPiece } from "./echeance-prime";
 import { PREFIXE_MOTIF_PRIME_A_REPRENDRE } from "./challenge-regles";
-import { facturesClientDesLignes } from "./prime-challenge";
 import {
   dateEmissionDeLaPiece,
   lectureGroupeeDesRegimes,
@@ -124,17 +123,16 @@ export async function lireEspaceCommissions(
 
   // Échéance de « Mes commissions » : 30 jours après le paiement INTÉGRAL du client (comme le PDF),
   // une lecture par autofacture, bornée par `BORNE_COMMISSIONS`.
-  const parAutofacture = new Map<string, string[]>();
+  const parAutofacture = new Map<string, typeof mesCommissions>();
   for (const c of mesCommissions)
     if (c.autofactureNumero)
       parAutofacture.set(c.autofactureNumero, [
         ...(parAutofacture.get(c.autofactureNumero) ?? []),
-        // Une prime de challenge n'a pas de facture client : rien à lire pour elle.
-        ...facturesClientDesLignes([c]),
+        c,
       ]);
   const paiementsIntegraux = new Map<string, Date | null>();
-  for (const [numero, factureIds] of parAutofacture)
-    paiementsIntegraux.set(numero, await paiementIntegralLe(factureIds));
+  for (const [numero, lignes] of parAutofacture)
+    paiementsIntegraux.set(numero, (await departDeLaPiece(lignes)).depart);
 
   // Le régime de TVA FIGÉ de chaque pièce de CET apporteur : le virement affiché suit le PDF, pas la
   // fiche. Table absente : carte vide, repli sur la fiche.

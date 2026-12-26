@@ -18,6 +18,8 @@ vi.mock("@/lib/prisma", async () => {
   return {
     prisma: {
       ...h.prisma,
+      challengePrime: { findUnique: async () => null },
+      challengePrimeVersement: { findUnique: async () => null },
       challengeApporteur: {
         findMany: async (a: { where: { id: { in: string[] } } }) =>
           a.where.id.in.includes(CHALLENGE)
@@ -144,10 +146,15 @@ describe("la prime d'un challenge sur l'autofacture", () => {
     expect(lignes[0]!.designation).toBe("Prime exceptionnelle");
   });
 
-  it("l'échéance d'une prime part de l'émission (aucun paiement client à attendre)", async () => {
+  it("sans date promise lisible, l'échéance d'une prime part de l'émission", async () => {
     etat.apporteurs["APP1"] = { regimeTva: "franchise_293b", numeroTva: null };
     etat.lignes = [prime("p1", 50_000)];
     await facturerApporteur("APP1", MARDI);
     expect(captures.donnees[0]!["dateEcheance"]).toBe("5 novembre 2026");
+    // Et la maison est prévenue : la date du règlement n'a pas pu être lue.
+    const { enqueueEmail } = await import("@/server/queue/queues");
+    expect(vi.mocked(enqueueEmail).mock.calls.map((c) => c[3])).toContainEqual(
+      expect.objectContaining({ code: "apporteur_prime_echeance" }),
+    );
   });
 });

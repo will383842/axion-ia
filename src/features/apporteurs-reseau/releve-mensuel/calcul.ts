@@ -17,6 +17,7 @@ import {
   echeancePaiement,
   jourParis,
 } from "../autofacture-donnees";
+import { estPrimeChallenge } from "../prime-challenge";
 import { PALIERS_FORMATION } from "../regles";
 import { jsonCanonique } from "./empreinte";
 import { bornesPeriode, debutAnnee, exigerPeriodeClose } from "./periode";
@@ -239,7 +240,10 @@ function ligneDe(
             date: c.factureClientDate ? jour(c.factureClientDate) : null,
           },
     encaissementIntegralLe:
-      parrain || !c.encaissementIntegralAt ? null : jour(c.encaissementIntegralAt),
+      // Pour une prime, cette date ne sert qu'à l'échéance : aucun client n'a payé « ce jour-là ».
+      parrain || estPrimeChallenge(c) || !c.encaissementIntegralAt
+        ? null
+        : jour(c.encaissementIntegralAt),
     baseHtCents: parrain ? null : c.factureHtCents,
     prixPublicHtCents: parrain ? null : c.prixPublicHtCents,
     regle,

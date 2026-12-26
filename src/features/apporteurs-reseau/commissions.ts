@@ -13,6 +13,7 @@
 
 // ⚠️ Atteint par le WORKER (passage quotidien, tsx hors Next) : aucun `server-only` ici.
 
+import { departsEcheance, echeancesPrimes } from "./echeance-prime";
 import { paiementsIntegrauxParFacture } from "./paiement-integral";
 import {
   ACTIVITE_PRIME_CHALLENGE,
@@ -801,15 +802,9 @@ export async function lireCommissions(
   const paye = new Map(factures.map((f) => [f.id, f.paidAt]));
   // Une seule source pour l'échéance de 30 jours : le paiement intégral de la commande.
   // IMP-20b : UNE lecture pour toute la page (c'était une requête par ligne : N+1).
-  const aIntegrer = [
-    ...new Set(
-      lignes
-        .filter((l) => !estPrimeChallenge(l) && l.statut === "due" && l.autofactureNumero)
-        .map((l) => l.factureId),
-    ),
-  ];
+  const aIntegrer = lignes.filter((l) => l.statut === "due" && l.autofactureNumero);
   const integral = aIntegrer.length
-    ? await paiementsIntegrauxParFacture(aIntegrer)
+    ? await departsEcheance(aIntegrer)
     : new Map<string, Date | null>();
   return lignes.map((l) => ({
     id: l.id,
@@ -1082,10 +1077,13 @@ export async function genererPdfAutofacture(e: {
     if (!apporteur) throw new Error("apporteur introuvable");
     const regime = e.regime ?? (await regimeDeLaPiece(e));
     const origines = await originesDesReprises(commissions);
-    // Une prime de challenge n'a pas de facture client : ni date de paiement, ni échéance à en tirer.
+    // Une prime de challenge n'a pas de facture client : son échéance suit la date de son règlement.
     const paiements = await paiementsIntegrauxParFacture(facturesClientDesLignes(commissions));
+    const primes = await echeancesPrimes(commissions, e.maintenant ?? new Date());
     const titres = await titresDesPrimes(commissions);
-    const dates = [...paiements.values()].filter((d): d is Date => d !== null);
+    const dates = [...paiements.values(), ...primes.map((p) => p.depart)].filter(
+      (d): d is Date => d !== null,
+    );
     const [
       { getOrganismeIdentite },
       { renderPdfToBuffer, storeAndSignPdf },

@@ -15,6 +15,8 @@ vi.mock("server-only", () => ({}));
 vi.mock("../paiement-integral", () => ({ paiementIntegralLe: async () => null }));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
+    challengePrime: { findUnique: async () => null },
+    challengePrimeVersement: { findUnique: async () => null },
     presentationEntreprise: { findMany: async () => [] },
     commissionApporteur: {
       findMany: async ({

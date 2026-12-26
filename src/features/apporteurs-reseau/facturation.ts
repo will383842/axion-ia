@@ -79,8 +79,7 @@ import {
   MESSAGE_VERSEMENT_EN_ATTENTE,
   verrouillerDemandes,
 } from "./examen-commission";
-import { paiementIntegralLe } from "./paiement-integral";
-import { facturesClientDesLignes } from "./prime-challenge";
+import { departDeLaPiece, type EcheancePrime } from "./echeance-prime";
 import {
   figerPiece,
   dateEmissionDeLaPiece,
@@ -303,8 +302,8 @@ export async function facturerApporteur(
   let avant = await lireAFacturer(prisma, apporteurId, hors, exclus);
   let dues = avant.filter((c) => c.statut === "due");
   if (dues.length === 0) return { ok: false, message: "Aucune commission due à facturer." };
-  // Une prime de challenge n'a pas de facture client : son échéance part de l'émission (art. 5.3).
-  const paiementIntegral = await paiementIntegralLe(facturesClientDesLignes(dues));
+  // Une prime de challenge n'a pas de facture client : son échéance suit la date promise au règlement.
+  const { depart: paiementIntegral, primes } = await departDeLaPiece(dues, maintenant);
   // Régime de l'autofacture à ÉMETTRE : celui applicable aujourd'hui (changement daté, sinon fiche).
   const regimeEmission = (await regimeApplicableAu(apporteurId, jourParis(maintenant))).regimeTva;
   // Art. 12.4 : les reprises dépassent les dues → COMPENSATION avec pièces. Les dues sont
@@ -722,6 +721,7 @@ export async function facturerApporteur(
   } catch (err) {
     signalerErreurReseau("autofacture : alerte interne", err);
   }
+  if (!compense) await signalerEcheancePrime({ apporteurId, nom, numero, primes, maintenant });
   try {
     if (!compense)
       await annoncerAVirer({
@@ -734,6 +734,45 @@ export async function facturerApporteur(
     signalerErreurReseau("autofacture : annonce Telegram", err);
   }
   return { ok: true, numero, totalCents: aVirer, commissions: dues.length, envoi };
+}
+
+/** Alerte interne : la date promise au règlement d'une prime est passée, ou illisible. */
+async function signalerEcheancePrime(e: {
+  apporteurId: string;
+  nom: string;
+  numero: string;
+  primes: readonly EcheancePrime[];
+  maintenant: Date;
+}): Promise<void> {
+  try {
+    const passee = e.primes.find((p) => p.depassee);
+    const illisible = e.primes.some((p) => !p.promise);
+    if (!passee && !illisible) return;
+    const jobId = `apporteur-prime-echeance-${e.numero}`;
+    if (await dejaEnvoye(jobId)) return;
+    const message = passee
+      ? `La date de virement promise par le règlement (${dateFr(passee.promise!)}) est passée ou tombe avant l'émission de la facture ${e.numero} : son échéance est le jour d'émission. À virer tout de suite.`
+      : `La date de virement promise par le règlement n'a pas pu être lue pour la facture ${e.numero} : son échéance suit le délai légal. Vérifiez la date du règlement avant de virer.`;
+    await enqueueEmail(
+      "qualiopi-alerte-interne",
+      destinataireAlertesInternes(),
+      "fr",
+      {
+        niveau: "important",
+        code: "apporteur_prime_echeance",
+        titre: `Prime : échéance à vérifier (${e.nom || "un apporteur"})`,
+        message,
+        cibleType: "ApporteurReseau",
+        cibleId: e.apporteurId,
+        createdAt: e.maintenant.toLocaleDateString("fr-FR"),
+        rubrique: "apporteurs",
+        chemin: `apporteurs/${e.apporteurId}`,
+      },
+      { jobId, entityType: "ApporteurReseau", entityId: e.apporteurId },
+    );
+  } catch (err) {
+    signalerErreurReseau("autofacture : alerte échéance de prime", err);
+  }
 }
 
 /** Le registre est relu au plus une fois par heure et par SIREN (passage horaire). */
@@ -1561,7 +1600,7 @@ export async function lireVirementsAFaire(): Promise<VirementAFaire[]> {
     const v = m.get(numero);
     // Une seule définition du jour d'émission, la même que le rattrapage du virement.
     if (v) v.emissionAt = dateEmissionDeLaPiece(lignesDeLaPiece.get(numero) ?? ls);
-    if (v) v.paiementIntegralAt = await paiementIntegralLe(facturesClientDesLignes(ls));
+    if (v) v.paiementIntegralAt = (await departDeLaPiece(ls, v.emissionAt)).depart;
     const fiche = ls[0]!.apporteur.regimeTva;
     let regimeFacture = regimes.has(numero) ? regimes.get(numero)! : fiche;
     if (!regimes.has(numero) && tableLue && v) {

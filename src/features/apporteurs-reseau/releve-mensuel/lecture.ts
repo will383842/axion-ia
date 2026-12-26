@@ -13,7 +13,7 @@ import { PREFIXE_MOTIF_PRIME_A_REPRENDRE } from "../challenge-regles";
 import { facturesClientDesLignes } from "../prime-challenge";
 import { prisma } from "@/lib/prisma";
 
-import { paiementsIntegrauxParFacture } from "../paiement-integral";
+import { departsEcheance } from "../echeance-prime";
 import { bornesPeriode, debutAnnee, exigerPeriodeClose } from "./periode";
 import { conditionsCommissionQ4b } from "./statistiques";
 import type { CommissionLue, EntreeReleve, PieceLue } from "./types";
@@ -149,7 +149,7 @@ export async function lireEntreeReleve(
           select: { id: true, numero: true, emiseAt: true },
         })
       : Promise.resolve([]),
-    paiementsIntegrauxParFacture(factureIds),
+    departsEcheance(brutes),
   ]);
   const parFacture = new Map(factures.map((f) => [f.id, f]));
 
