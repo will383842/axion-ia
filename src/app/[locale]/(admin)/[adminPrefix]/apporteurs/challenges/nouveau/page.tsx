@@ -4,18 +4,66 @@ import Link from "next/link";
 
 import { ChallengesEteints } from "@/components/admin/apporteurs/challenges/ChallengesEteints";
 import { FormulaireChallenge } from "@/components/admin/apporteurs/challenges/FormulaireChallenge";
+import { BrouillonsAPaliers } from "@/components/admin/apporteurs/challenges/BrouillonsAPaliers";
+import { FormulaireChallengePaliers } from "@/components/admin/apporteurs/challenges/FormulaireChallengePaliers";
 import { AdminPageHeader } from "@/components/admin/ui";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
+import { periodeEnLettres } from "@/features/apporteurs-reseau/challenge-regles";
+import {
+  LIBELLES_RECOMPENSE,
+  NIVEAUX_CREABLES,
+  TYPES_CREABLES,
+  type TypeRecompense,
+} from "@/features/apporteurs-reseau/challenge-reglement-genere";
+import { lireReglagesChallenges } from "@/features/apporteurs-reseau/challenge-reglages";
+import { challengesPaliersActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-paliers";
+import { prisma } from "@/lib/prisma";
 import { challengesConsoleActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-console";
 import { peutEngager } from "@/server/auth/habilitations";
 import { gardePage } from "@/server/auth/garde-page";
 
 export const dynamic = "force-dynamic";
 
+/** Les brouillons qui ont des niveaux, avec les niveaux de leur version en cours. */
+async function lireBrouillonsAPaliers() {
+  const challenges = await prisma.challengeApporteur.findMany({
+    where: { statut: "brouillon" },
+    orderBy: { creeAt: "desc" },
+    select: {
+      id: true,
+      titre: true,
+      niveau: true,
+      version: true,
+      debutLe: true,
+      finLe: true,
+      paiementJusquAu: true,
+      theme: true,
+      saison: true,
+      couleurFamille: true,
+      accrocheEmail: true,
+      reglement: true,
+    },
+  });
+  const paliers = await prisma.challengePalier.findMany({
+    where: { challengeId: { in: challenges.map((c) => c.id) } },
+    orderBy: { rang: "asc" },
+  });
+  return challenges.flatMap((c) => {
+    const siens = paliers.filter(
+      (p) => p.challengeId === c.id && p.versionReglement === (c.version ?? 1),
+    );
+    return siens.length === 0 ? [] : [{ c, paliers: siens }];
+  });
+}
+
+const enJour = (d: Date | null): string => d?.toISOString().slice(0, 10) ?? "";
+
 export default async function NouveauChallengePage({
   params,
+  searchParams,
 }: {
   params: Promise<{ adminPrefix: string }>;
+  searchParams?: Promise<Record<string, string | undefined>>;
 }) {
   const { adminPrefix } = await params;
   const acces = await gardePage("apporteurs_ecriture", `/fr/${adminPrefix}/login`);
@@ -28,6 +76,96 @@ export default async function NouveauChallengePage({
         retourHref={`/fr/${adminPrefix}/apporteurs/challenges`}
       />
     );
+  if (challengesPaliersActifs()) {
+    const sp = (await searchParams) ?? {};
+    const base = `/fr/${adminPrefix}/apporteurs/challenges`;
+    const [reglages, brouillons] = await Promise.all([
+      lireReglagesChallenges(),
+      lireBrouillonsAPaliers(),
+    ]);
+    const modele = brouillons.find((b) => b.c.id === sp.depuis);
+    const marchesMax = Number(reglages.marches_max.valeur ?? 1);
+    return (
+      <div className="flex flex-col gap-[var(--space-admin-5)]">
+        <Link href={base} className="text-[length:var(--text-admin-sm)] underline">
+          ← Challenges
+        </Link>
+        <AdminPageHeader
+          title="Nouveau challenge"
+          description="Enregistré en brouillon : rien n'est visible des apporteurs avant la publication."
+        />
+        {sp.vu ? (
+          <p role="status" className="admin-alert admin-alert-success">
+            Brouillon enregistré. Rien n&apos;est visible des apporteurs.
+          </p>
+        ) : null}
+        {sp.ecart === "oui" ? (
+          <p role="status" className="admin-alert admin-alert-success">
+            Brouillon mis à l&apos;écart.
+          </p>
+        ) : sp.ecart === "non" ? (
+          <p role="alert" className="admin-alert admin-alert-error">
+            Rien n&apos;a été mis à l&apos;écart.
+          </p>
+        ) : null}
+        {reglages.prix_net_minimum_cents.valeur === null ? (
+          <p role="alert" className="admin-alert admin-alert-error">
+            Aucun prix minimum n&apos;est réglé : le règlement généré n&apos;en parlera pas.{" "}
+            <Link href={`${base}/reglages`} className="underline">
+              Réglages
+            </Link>
+          </p>
+        ) : null}
+        <FormulaireChallengePaliers
+          key={modele?.c.id ?? "neuf"}
+          depuis={modele?.c.id}
+          marchesMax={marchesMax}
+          niveaux={Object.entries(NIVEAUX_CREABLES).map(([value, label]) => ({ value, label }))}
+          types={TYPES_CREABLES.map((t) => ({ value: t, label: LIBELLES_RECOMPENSE[t] }))}
+          initial={{
+            textes: modele
+              ? {
+                  titre: modele.c.titre,
+                  niveau: modele.c.niveau ?? "mensuel",
+                  debutLe: enJour(modele.c.debutLe),
+                  finLe: enJour(modele.c.finLe),
+                  paiementJusquAu: enJour(modele.c.paiementJusquAu),
+                  theme: modele.c.theme ?? "",
+                  saison: modele.c.saison ?? "",
+                  couleurFamille: modele.c.couleurFamille ?? "",
+                  accrocheEmail: modele.c.accrocheEmail ?? "",
+                  reglement: modele.c.reglement,
+                }
+              : {},
+            marches: modele
+              ? modele.paliers.map((p) => ({
+                  seuil: String(p.seuilJournees),
+                  montant: String(p.montantHtCents / 100),
+                  type: p.typeRecompense,
+                  libelle: p.libelleRecompense ?? "",
+                }))
+              : [{ seuil: "", montant: "", type: "argent", libelle: "" }],
+          }}
+        />
+        <BrouillonsAPaliers
+          base={base}
+          vu={sp.vu}
+          brouillons={brouillons.map(({ c, paliers }) => ({
+            id: c.id,
+            titre: c.titre,
+            periode: periodeEnLettres(enJour(c.debutLe), enJour(c.finLe)),
+            reglement: c.reglement,
+            marches: paliers.map((p) => ({
+              seuil: p.seuilJournees,
+              montantHtCents: p.montantHtCents,
+              typeRecompense: p.typeRecompense as TypeRecompense,
+              libelleRecompense: p.libelleRecompense,
+            })),
+          }))}
+        />
+      </div>
+    );
+  }
   return (
     <div className="flex flex-col gap-[var(--space-admin-5)]">
       <Link

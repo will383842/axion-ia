@@ -31,7 +31,9 @@ import {
   PREFIXE_MOTIF_REPRISE_ABANDONNEE,
   reglementExclutLAutoAchat,
   seuilAtteint,
+  verifierEmpreinteChallenge,
 } from "./challenge-regles";
+import { afficheDepuisBase } from "./challenge-affiche-cartes";
 import { PrixMinimumNonRegle, prixMinimumJourneeCents } from "./challenge-reglages-defaut";
 import { sousVerrouPrime } from "./challenge-verrou";
 import { challengesPaliersActifs } from "./interrupteur-challenges-paliers";
@@ -587,7 +589,8 @@ export async function constaterChallengesAvecEtat(
     // Publiés, et archivés APRÈS leur premier jour : archiver ne retire aucun droit déjà né.
     const paliersActifs = challengesPaliersActifs();
     const lus = await prisma.challengeApporteur.findMany({
-      where: { statut: { in: ["publie", "archive"] } },
+      // `publieAt` : un brouillon mis à l'écart porte aussi « archive », mais n'a jamais rien promis.
+      where: { statut: { in: ["publie", "archive"] }, publieAt: { not: null } },
       // Seuls les champs lus : sans `select`, Prisma demande aussi les colonnes d'annonce et d'affiche, et le
       // constat des primes échouerait (P2022) sur une base pas encore migrée.
       select: {
@@ -644,6 +647,31 @@ export async function constaterChallengesAvecEtat(
       }));
       await rattraperPaliers(aPaliers);
       paliersDe = await lirePaliers(aPaliers);
+      // Plusieurs niveaux : ils doivent être ceux de l'empreinte posée à la publication.
+      const aPlusieurs = [...paliersDe].filter(([, p]) => (p?.length ?? 0) > 1).map(([id]) => id);
+      const figes = aPlusieurs.length
+        ? await prisma.challengeApporteur.findMany({ where: { id: { in: aPlusieurs } } })
+        : [];
+      for (const f of figes)
+        if (
+          !verifierEmpreinteChallenge(
+            {
+              titre: f.titre,
+              debutLe: jour(f.debutLe),
+              finLe: jour(f.finLe),
+              paiementJusquAu: f.paiementJusquAu ? jour(f.paiementJusquAu) : null,
+              produit: f.produit as "journee-ia",
+              critere: f.critere as "facturees_dans_la_periode",
+              seuil: f.seuil,
+              primeHtCents: f.primeHtCents,
+              reglement: f.reglement,
+              affiche: afficheDepuisBase(f.affiche),
+              reglementSha256: f.reglementSha256,
+            },
+            paliersDe.get(f.id) ?? [],
+          )
+        )
+          paliersDe.set(f.id, null);
     }
     let lues: JourneeLue[];
     let nonReconnues: JourneeNonReconnue[];
@@ -685,7 +713,7 @@ export async function constaterChallengesAvecEtat(
           code: "challenge_paliers_illisibles",
           titre: "Challenge : paliers illisibles",
           message:
-            "Les paliers de ce challenge ne se lisent pas (absents, en double ou non croissants) : aucune prime n'est créée ni recalculée (une prime validée dont les commandes sont remboursées est tout de même mise à reprendre).",
+            "Les paliers de ce challenge ne se lisent pas (absents, en double, non croissants, ou changés depuis la publication) : aucune prime n'est créée ni recalculée (une prime validée dont les commandes sont remboursées est tout de même mise à reprendre).",
           cibleType: "challenge",
           cibleId: c.id,
           niveau: "critique",
