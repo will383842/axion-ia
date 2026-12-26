@@ -19,9 +19,9 @@ import {
   annonceDansSaFenetre,
   jourAnnonce,
   jourParisDe,
-  phrasesDeLEncart,
   type ProduitChallenge,
 } from "./challenge-regles";
+import { phrasesDeLEncart } from "./challenge-encart";
 import { formulesInterdites } from "./challenge-textes-interdits";
 import { dejaEnvoye } from "./commissions";
 import { envoyer } from "./envois";

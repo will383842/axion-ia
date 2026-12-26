@@ -76,7 +76,7 @@ vi.mock("@/lib/pii-crypto", () => ({
   },
 }));
 
-import { phrasesDeLEncart } from "../challenge-regles";
+import { phrasesDeLEncart } from "../challenge-encart";
 import { compterDestinataires, etapeAnnonceChallenge } from "../etape-annonce-challenge";
 
 const C = "c0000000-0000-4000-8000-000000000001";
