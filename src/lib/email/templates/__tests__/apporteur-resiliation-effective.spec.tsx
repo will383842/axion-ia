@@ -72,3 +72,26 @@ describe("textes du gabarit : mots exclus", () => {
     expect(s).not.toContain("aucun gain");
   });
 });
+
+describe("phrase des réservations maintenues", () => {
+  const extra = { prenom: "Claire", effetLe: "25 décembre 2026" };
+
+  it("présente quand la charge le dit", async () => {
+    const r = await rendu({ ...extra, reservationsMaintenues: true });
+    expect(r.t).toContain(COPY_RESILIATION_EFFECTIVE.maintenues);
+  });
+
+  it("par engagement : même droit, sans citer un article absent du contrat", async () => {
+    const r = await rendu({ ...extra, reservationsMaintenues: true, maintienParEngagement: true });
+    expect(r.t).toContain(COPY_RESILIATION_EFFECTIVE.maintenuesParEngagement);
+    expect(r.t).not.toContain("12.1 bis");
+  });
+
+  it("sinon : e-mail identique au caractère près", async () => {
+    const sans = await rendu(extra);
+    const faux = await rendu({ ...extra, reservationsMaintenues: false });
+    expect(faux.html).toBe(sans.html);
+    expect(faux.text).toBe(sans.text);
+    expect(sans.t).not.toContain("12.1 bis");
+  });
+});
