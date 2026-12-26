@@ -428,6 +428,17 @@ const estAvisANuancer = (c: Correction): boolean =>
   c.probleme.startsWith(`${CODE_A_NUANCER} :`) || c.probleme.startsWith(`${CODE_NON_EXAMINEE} :`);
 const estDoute = (c: CorrectionARelire): boolean => c.nature === "doute";
 
+/**
+ * Identité d'une entrée à relire : section, problème, phrase visée (à défaut l'attendu) et, pour un
+ * lien, son adresse (portée par `verification.url`, sinon par l'attendu). Seul un vrai doublon
+ * strictement identique est confondu : deux phrases au même problème restent deux doutes.
+ */
+function cleDeRelecture(c: Correction & { readonly phrase?: string | undefined }): string {
+  const phrase = c.phrase ?? c.verification?.affirmation;
+  const adresse = c.verification?.url ?? (c.probleme.startsWith("lien_") ? c.attendu : "");
+  return JSON.stringify([c.section, c.probleme, phrase ?? c.attendu, adresse]);
+}
+
 /** Ajoute à la liste de relecture, sans doublon ; un doute ne redevient jamais une note. */
 function noter(
   liste: CorrectionARelire[],
@@ -436,7 +447,8 @@ function noter(
   doute: boolean,
   extra: Pick<CorrectionARelire, "motif" | "phrase" | "critere"> = {},
 ): void {
-  const i = liste.findIndex((a) => a.section === c.section && a.probleme === c.probleme);
+  const cle = cleDeRelecture({ ...c, ...extra });
+  const i = liste.findIndex((a) => cleDeRelecture(a) === cle);
   if (i < 0) {
     liste.push({
       ...c,
@@ -478,6 +490,53 @@ function completer(
     critere: c.critere ?? critereDe(c),
     ...(phrase !== undefined ? { phrase } : {}),
   };
+}
+
+/** Chaque lien mort retiré est un doute, avec son adresse et la phrase qui le portait. */
+function noterLiensMorts(
+  liste: CorrectionARelire[],
+  liens: ReturnType<typeof retirerLiensMorts>["liens"],
+): void {
+  for (const l of liens) {
+    noter(
+      liste,
+      { section: l.section, probleme: "lien_mort", attendu: `Lien mort retiré : ${l.url}` },
+      "verificateur",
+      true,
+      l.phrase !== undefined ? { phrase: l.phrase } : {},
+    );
+  }
+}
+
+const PREFIXE_PERIME = "Sur la version précédente du texte : ";
+
+/**
+ * La porte a jugé un AUTRE texte que celui qui est déposé : ses critères restent listés, dits comme
+ * portant sur la version précédente, sans leur ancienne phrase.
+ */
+function marquerCriteresPerimes(liste: CorrectionARelire[]): void {
+  for (const [i, c] of liste.entries()) {
+    if (c.demandeePar !== "porte" || !/^B\d{2}/.test(c.probleme)) continue;
+    const { phrase: _perimee, ...reste } = c;
+    liste[i] = {
+      ...reste,
+      attendu: `${PREFIXE_PERIME}${c.attendu}`,
+      ...(c.motif !== undefined ? { motif: `${PREFIXE_PERIME}${c.motif}` } : {}),
+    };
+  }
+}
+
+/** Le texte déposé n'est-il plus celui que la porte a jugé ? (balises de liens morts à part) */
+function texteChange(
+  juge: ArticleRedige,
+  depose: ArticleRedige,
+  morts: ReadonlyArray<string>,
+): boolean {
+  const lu = (a: ArticleRedige) => {
+    const { directAnswer, bodyHtml, faq } = retirerLiensMorts(a, new Set(morts)).article;
+    return JSON.stringify([directAnswer, bodyHtml, faq.map((f) => [f.question, f.answer])]);
+  };
+  return lu(juge) !== lu(depose);
 }
 
 /** Critères de la porte qui ne sont pas « ok » : listés, jamais comptés comme réussis. */
@@ -712,9 +771,13 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
   const avertissements: CorrectionARelire[] = [];
   /** C44 : avis « à nuancer » par jet vérifié (repris si un jet antérieur est gardé). */
   const nuancesDe = new WeakMap<ArticleRedige, CorrectionARelire[]>();
-  /** Dernière porte appelée, liens morts du dernier passage du vérificateur. */
-  let dernierePorte: { sortie: SortiePorte; metaDescription: string; metaTitre?: string } | null =
-    null;
+  /** Dernière porte appelée (avec le texte qu'elle a jugé), liens morts du dernier vérificateur. */
+  let dernierePorte: {
+    sortie: SortiePorte;
+    article: ArticleRedige;
+    metaDescription: string;
+    metaTitre?: string;
+  } | null = null;
   let liensMortsVus: ReadonlyArray<string> = [];
   let contexte: {
     readonly titre: string;
@@ -861,15 +924,7 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
     const sansMorts = retirerLiensMorts(d.article, new Set(liensMortsVus));
     const article = sansMorts.article;
     articleCourant = article;
-    for (const l of sansMorts.liens) {
-      noter(
-        avertissements,
-        { section: l.section, probleme: "lien_mort", attendu: `Lien mort retiré : ${l.url}` },
-        "verificateur",
-        true,
-        l.phrase !== undefined ? { phrase: l.phrase } : {},
-      );
-    }
+    noterLiensMorts(avertissements, sansMorts.liens);
     const incomplet = motifIncomplet(article);
     if (incomplet !== null) {
       noter(
@@ -936,7 +991,11 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
       );
     }
     let article = articleMarqueNormalisee(courant);
-    let metaDescription = dernierePorte?.metaDescription;
+    // Verdict, note et méta-description ne valent que pour le texte jugé.
+    const perimee =
+      dernierePorte !== null &&
+      texteChange(articleMarqueNormalisee(dernierePorte.article), article, liensMortsVus);
+    let metaDescription = perimee ? undefined : dernierePorte?.metaDescription;
     let metaTitre = dernierePorte?.metaTitre ?? c.metaTitre;
     if (metaDescription === undefined) {
       metaDescription = metaDescriptionDepuis(article.directAnswer);
@@ -958,8 +1017,9 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
         if (estAnnulationJob(err)) throw err;
       }
     }
-    const sortie = dernierePorte?.sortie;
-    if (sortie !== undefined) noterCriteres(avertissements, sortie);
+    const sortie = perimee ? undefined : dernierePorte?.sortie;
+    if (dernierePorte !== null) noterCriteres(avertissements, dernierePorte.sortie);
+    if (perimee) marquerCriteresPerimes(avertissements);
     noter(
       avertissements,
       { section: "global", probleme: `arret_chaine : ${arret.code}`, attendu: arret.raison },
@@ -1372,12 +1432,22 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
           )(entreeRedaction, article, aCorriger, cumulRetraits);
           // Ce qui est gardé ou signalé par la réparation est un doute pour la personne qui relit.
           for (const g of reparation.gardes) {
+            // Une affirmation du vérificateur gardée : la vraie raison et B02, pas le seul motif
+            // technique du non-retrait.
+            const affirmation = parVerificateur && g.probleme !== "lien_mort";
+            const motif = affirmation
+              ? `Affirmation que les sources ne confirment pas (non retirée : ${g.motif})`
+              : g.motif;
             noter(
               avertissements,
-              { section: g.section, probleme: g.probleme, attendu: g.motif },
+              { section: g.section, probleme: g.probleme, attendu: motif },
               demandeur,
               true,
-              { motif: g.motif, ...(g.phrase !== undefined ? { phrase: g.phrase } : {}) },
+              {
+                motif,
+                ...(affirmation ? { critere: "B02" } : {}),
+                ...(g.phrase !== undefined ? { phrase: g.phrase } : {}),
+              },
             );
             fondNonCorrige = true;
           }
@@ -1755,6 +1825,17 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
       }
       auPorte = false;
 
+      // Liens morts retirés AVANT la mémorisation : une reprise ne les connaîtrait plus.
+      const sansMorts = retirerLiensMorts(article, new Set(liensMortsVus));
+      if (sansMorts.liens.length > 0) {
+        noterLiensMorts(avertissements, sansMorts.liens);
+        const avant = article;
+        article = sansMorts.article;
+        articleCourant = article;
+        for (const j of jets) if (j.article === avant) j.article = article;
+        nuancesDe.set(article, nuancesDe.get(avant) ?? []);
+      }
+
       // R4 — point de reprise : l'article édité est payé, il survit à un report ou une panne.
       if (ports.memoriserArticle !== undefined) {
         const avis = avertissements.filter((c) => estAvisANuancer(c) || estDoute(c));
@@ -1878,6 +1959,7 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
       const sortie: SortiePorte = appelPorte.sortie;
       dernierePorte = {
         sortie,
+        article,
         metaDescription: entreePorte.metaDescription,
         ...(metaTitreFinal ? { metaTitre: metaTitreFinal } : {}),
       };
@@ -2313,21 +2395,14 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
   let articleCourant: ArticleRedige = d.article;
   let faitsConnus: ReadonlyArray<FaitSource> = [];
   let liensMortsVus: ReadonlyArray<string> = [];
-  let sortieConnue: SortiePorte | null = null;
+  /** Dernier verdict de la porte, avec le texte qu'elle a jugé. */
+  let sortieConnue: { sortie: SortiePorte; article: ArticleRedige } | null = null;
 
   /** Dernier geste commun : liens morts retirés, texte incomplet signalé, doutes complétés, dépôt. */
   async function finaliser(note: number, versionPorte: string): Promise<IssueContenu> {
     const sansMorts = retirerLiensMorts(articleCourant, new Set(liensMortsVus));
     const article = sansMorts.article;
-    for (const l of sansMorts.liens) {
-      noter(
-        signalees,
-        { section: l.section, probleme: "lien_mort", attendu: `Lien mort retiré : ${l.url}` },
-        "verificateur",
-        true,
-        l.phrase !== undefined ? { phrase: l.phrase } : {},
-      );
-    }
+    noterLiensMorts(signalees, sansMorts.liens);
     const incomplet = motifIncomplet(article);
     if (incomplet !== null) {
       noter(
@@ -2759,7 +2834,7 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
         );
       }
       const sortie: SortiePorte = appelPorte.sortie;
-      sortieConnue = sortie;
+      sortieConnue = { sortie, article };
       const lignesPorte = refusDepuisVerdict(sortie, {
         contenuId: d.contenuId,
         reecrituresFaites: reecritures + reecrituresForme,
@@ -2943,7 +3018,12 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
     if (!arret.dejaEnregistre) {
       await refuser(arret.role, arret.code, arret.raison, arret.preuve, arret.critere);
     }
-    if (sortieConnue !== null) noterCriteres(signalees, sortieConnue);
+    // Verdict et note ne valent que pour le texte jugé.
+    const perimee =
+      sortieConnue !== null && texteChange(sortieConnue.article, articleCourant, liensMortsVus);
+    const sortie = perimee ? undefined : sortieConnue?.sortie;
+    if (sortieConnue !== null) noterCriteres(signalees, sortieConnue.sortie);
+    if (perimee) marquerCriteresPerimes(signalees);
     noter(
       signalees,
       { section: "global", probleme: `arret_chaine : ${arret.code}`, attendu: arret.raison },
@@ -2952,8 +3032,8 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
       { motif: arret.raison },
     );
     await journal(etat, `texte déposé en l'état (${arret.code}) : ${arret.raison}`);
-    const note = sortieConnue !== null && noteValide(sortieConnue.note) ? sortieConnue.note : 0;
-    return finaliser(note, sortieConnue?.versionPorte ?? "porte_non_evaluee");
+    const note = sortie !== undefined && noteValide(sortie.note) ? sortie.note : 0;
+    return finaliser(note, sortie?.versionPorte ?? "porte_non_evaluee");
   }
 }
 
