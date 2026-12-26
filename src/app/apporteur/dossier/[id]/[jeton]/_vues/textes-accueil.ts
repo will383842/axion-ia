@@ -7,6 +7,7 @@ export const ACCUEIL = {
   pieces: "Déposez vos attestations de vigilance",
   compteBancaire: "Ajoutez votre compte bancaire pour recevoir vos virements",
   rappel: "Une entreprise vous a demandé un rappel",
+  demandeAppel: "Une demande d'appel vous attend",
   preavis: (date: string) => `Votre contrat prend fin le ${date}.`,
   questionTitre: "Que voulez-vous faire ?",
   declarer: "Déclarer une entreprise",

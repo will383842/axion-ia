@@ -50,6 +50,7 @@ import {
 import { BlocSurLeSite } from "../ma-page/sur-le-site/EncartSurLeSite";
 import { TEXTES_PAGE } from "../ma-page/textes";
 import { lireAccueilDemandes } from "../demandes/lecture";
+import { lireAccueilAppel } from "../demandes/lecture-accueil-appel";
 import { TEXTES_DEMANDES } from "../demandes/textes-demandes";
 import { TEXTES_GARDE } from "../demandes/textes-garde";
 import { Coquille, EcranEtat } from "../Coquille";
@@ -239,6 +240,8 @@ function AccueilSimple({
   finLe,
   avenantEnAttente,
   rappel,
+  demandeAppel,
+  rubriqueDemandes,
   commissions,
   prochainVirement,
   declarations,
@@ -251,6 +254,10 @@ function AccueilSimple({
   finLe: string | null;
   avenantEnAttente: boolean;
   rappel: boolean;
+  /** Une demande d'appel attend un geste (jamais en console). */
+  demandeAppel: boolean;
+  /** « Demandes reçues » a du contenu : un lien durable depuis l'accueil. */
+  rubriqueDemandes: boolean;
   commissions: boolean;
   prochainVirement: {
     echeanceLe: Date;
@@ -266,6 +273,9 @@ function AccueilSimple({
   const console_ = estConsole(contexte);
   // « À faire maintenant » : trois lignes au plus, dans l'ordre du plan ; le préavis est une information.
   const lignes: { texte: string; href: string | null; info?: boolean }[] = [];
+  // En tête : une demande d'appel a une heure limite, et la liste est coupée à trois.
+  if (demandeAppel)
+    lignes.push({ texte: ACCUEIL.demandeAppel, href: lienDocument(contexte, "/demandes") });
   if (avenantEnAttente)
     lignes.push({ texte: ACCUEIL.avenant, href: lienDocument(contexte, "/avenant") });
   if (vigilance) lignes.push({ texte: ACCUEIL.pieces, href: "#depot" });
@@ -388,6 +398,14 @@ function AccueilSimple({
           {ACCUEIL.toutesLesEntreprises} →
         </a>
       </section>
+
+      {rubriqueDemandes ? (
+        <p className="mt-6">
+          <a href={`${base}/demandes`} className={`${LIEN} text-[18px]`}>
+            {TEXTES_DEMANDES.accueilLien}
+          </a>
+        </p>
+      ) : null}
     </>
   );
 }
@@ -514,6 +532,7 @@ export async function VueAccueil({
       surLeSite,
       demandesAccueil,
       vueEmail,
+      accueilAppel,
     ] = await Promise.all([
       // Les attestations ne sont « demandées » qu'à l'approche du seuil : avant, pas de dépôt proposé.
       vigilanceDemandeeA(dossier.id),
@@ -542,6 +561,10 @@ export async function VueAccueil({
         : Promise.resolve(null),
       // « Mon adresse e-mail » : interrupteur éteint, `null` sans rien lire (l'écran n'apparaît pas).
       lireVueEmail(dossier.id),
+      // Demandes d'appel : « À faire maintenant » et le lien durable. Jamais en console (aucun geste).
+      contexte.mode === "apporteur"
+        ? lireAccueilAppel(dossier.id, maintenant)
+        : Promise.resolve(null),
     ]);
     const blocEmail = vueEmail ? (
       <MonAdresseEmail
@@ -594,6 +617,8 @@ export async function VueAccueil({
             finLe={fin ? fin.dernierJourLe : null}
             avenantEnAttente={avenantEnAttente}
             rappel={!!demandesAccueil?.fenetreOuverte && contexte.mode === "apporteur"}
+            demandeAppel={!!accueilAppel?.attendUnGeste}
+            rubriqueDemandes={!!accueilAppel?.rubrique}
             commissions={commissions}
             prochainVirement={prochainVirement}
             declarations={declarations}
@@ -711,6 +736,24 @@ export async function VueAccueil({
         titre={TEXTES_ESPACE.bonjour(dossier.prenom)}
       >
         <EncartAvenantAppel etat={encartAppelAncien} base={base} />
+        {accueilAppel?.attendUnGeste ? (
+          <section
+            aria-labelledby="a-faire"
+            className="bg-sand mt-4 rounded-2xl p-5"
+            data-a-faire=""
+          >
+            <h2 id="a-faire" className="font-serif text-[22px] font-medium">
+              {ACCUEIL.afaireTitre}
+            </h2>
+            <ul className="mt-2">
+              <li>
+                <a href={`${base}/demandes`} className={LIEN}>
+                  {ACCUEIL.demandeAppel} →
+                </a>
+              </li>
+            </ul>
+          </section>
+        ) : null}
         {/* 0. DEM-1e : un encart neutre quand une fenêtre de rappel est ouverte. Aucun nombre. */}
         {demandesAccueil && demandesAccueil.offresEnCours > 0 && contexte.mode === "apporteur" ? (
           <p className="bg-paper border-border mt-4 rounded-2xl border p-4 text-[16px]">
@@ -920,6 +963,16 @@ export async function VueAccueil({
               </p>
             ) : null}
           </section>
+        ) : null}
+
+        {/* Lien durable vers « Demandes reçues », sauf s'il est déjà dans le bloc « Ma page web » ci-dessus. */}
+        {accueilAppel?.rubrique &&
+        !(demandesAccueil?.lien && (pagePossible || provisoireEnLigne)) ? (
+          <p className="mt-5">
+            <a href={`${base}/demandes`} className={LIEN}>
+              {TEXTES_DEMANDES.accueilLien}
+            </a>
+          </p>
         ) : null}
 
         {/* 7. Le compte bancaire, puis le contrat signé. */}
