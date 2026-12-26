@@ -50,6 +50,7 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
+import { decryptPii } from "@/lib/pii-crypto";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 /**
@@ -903,6 +904,8 @@ beforeAll(async () => {
       reglementSha256: sha256("Règlement d'essai."),
       statut: "publie",
       publieAt: new Date("2026-01-01T00:00:00Z"),
+      // Lot 5-E1 : ne compte que challenges à paliers allumés.
+      acceptationRequise: true,
     },
     select: { id: true },
   });
@@ -1785,6 +1788,29 @@ const ACTIONS: Action[] = [
       );
     },
     attendu: (i) => expect(i).toBe('OK:{"ok":true}'),
+    ecrit: true,
+  },
+  // ── challenge/actions.ts (lot 5-E1 ; réglage à paliers allumé le temps de l'appel) ──
+  {
+    nom: "accepterReglementAction",
+    famille: "signe",
+    appel: async (c) => {
+      const { accepterReglementAction } = await import(`${D}/challenge/actions`);
+      const avant = process.env["APPORTEUR_CHALLENGES_PALIERS_ENABLED"];
+      process.env["APPORTEUR_CHALLENGES_PALIERS_ENABLED"] = "true";
+      try {
+        return await accepterReglementAction(
+          formulaire({ id: c.id, jeton: c.jeton, challengeId: CHALLENGE_ID, accepte: "oui" }),
+        );
+      } finally {
+        if (avant === undefined) delete process.env["APPORTEUR_CHALLENGES_PALIERS_ENABLED"];
+        else process.env["APPORTEUR_CHALLENGES_PALIERS_ENABLED"] = avant;
+      }
+    },
+    attendu: (i) =>
+      expect(i).toBe(
+        `LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/challenge/reglement/${CHALLENGE_ID}`,
+      ),
     ecrit: true,
   },
   // ── actions-declaration.ts ─────────────────────────────────────────────────
@@ -2677,5 +2703,47 @@ describe("isolation A/B : « recevoir un nouveau lien » (lien expiré, 30 jours
     expect(await demander(randomUUID(), A.jeton)).toEqual(attaque);
     expect(h.courriels).toEqual([]);
     expect(await instantane(B.id)).toEqual(avant);
+  });
+});
+
+describe("acceptation d'un règlement (lot 5-E1) : preuve, export et effacement", () => {
+  it("la preuve reste, l'empreinte d'adresse IP est vidée une seule fois, et rien ne passe à l'autre", async () => {
+    const [{ accepterReglement }, { eraseReseauApporteurForEmail }, rgpd] = await Promise.all([
+      import("@/features/apporteurs-reseau/acceptation-reglement"),
+      import("@/lib/rgpd-erase"),
+      import("@/lib/rgpd-reseau-apporteur"),
+    ]);
+    const moi = await semer("accord");
+    const autre = await semer("accord-autre");
+    const avant = process.env["APPORTEUR_CHALLENGES_PALIERS_ENABLED"];
+    process.env["APPORTEUR_CHALLENGES_PALIERS_ENABLED"] = "true";
+    try {
+      for (const a of [moi, autre]) {
+        await accepterReglement({ challengeId: CHALLENGE_ID, apporteurId: a.id, ipHash: "h" });
+      }
+    } finally {
+      if (avant === undefined) delete process.env["APPORTEUR_CHALLENGES_PALIERS_ENABLED"];
+      else process.env["APPORTEUR_CHALLENGES_PALIERS_ENABLED"] = avant;
+    }
+    const lire = (id: string) =>
+      prisma.challengeAcceptation.findFirstOrThrow({ where: { apporteurId: id } });
+    const { emailHash, email } = await prisma.apporteurReseau.findUniqueOrThrow({
+      where: { id: moi.id },
+      select: { emailHash: true, email: true },
+    });
+    const adresse = decryptPii(email)!;
+    expect(emailHash).toBe(hashEmailForLookup(adresse));
+
+    const exporte = await rgpd.exporterReseauApporteurPour(adresse);
+    expect(exporte.apporteur?.reglementsAcceptes).toHaveLength(1);
+
+    await eraseReseauApporteurForEmail(adresse);
+    const efface = await lire(moi.id);
+    expect(efface.ipHash).toBeNull();
+    expect(efface.ipVideeLe).not.toBeNull();
+    expect((await lire(autre.id)).ipHash).toBe("h");
+
+    await eraseReseauApporteurForEmail(adresse);
+    expect((await lire(moi.id)).ipVideeLe).toEqual(efface.ipVideeLe);
   });
 });
