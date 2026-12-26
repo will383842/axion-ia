@@ -716,11 +716,11 @@ describe("abandon : cause réelle, trace et texte conservé", () => {
 
   it("masque les clés et les mots de passe d'URL", () => {
     const t = masquerSecrets(
-      `x ${CLE} Bearer abcdefghij123 postgresql://u:motdepasse@h/db valeur123456`,
+      `x ${CLE} Bearer abcdefghij123 postgresql://u:motdepasse@h/db valeurvaleur`,
       {
-        MA_CLE_API_KEY: "valeur123456",
+        MA_CLE_API_KEY: "valeurvaleur",
       },
     );
-    expect(t).not.toMatch(/ABCDEFGH|abcdefghij123|motdepasse|valeur123456/);
+    expect(t).not.toMatch(/ABCDEFGH|abcdefghij123|motdepasse|valeurvaleur/);
   });
 });
