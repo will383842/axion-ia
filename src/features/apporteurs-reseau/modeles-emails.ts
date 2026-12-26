@@ -41,7 +41,7 @@ import {
   validerObjetLibre,
   variablesInconnues,
 } from "@/lib/email/templates/objet-libre-reseau";
-import { validerTexteLibre } from "@/lib/email/templates/texte-libre-reseau";
+import { TEXTE_LIBRE_MAX, validerTexteLibre } from "@/lib/email/templates/texte-libre-reseau";
 import { prisma } from "@/lib/prisma";
 import { PAYLOAD_EXEMPLE } from "@/server/email/apercu/payloads-exemple";
 
@@ -124,6 +124,15 @@ function controlerChamp(
   return erreurContenuDeBase(valeur);
 }
 
+/** Le refus « trop long » dit aussi la longueur saisie : on sait combien retirer. */
+function refusDeLongueur(nom: string, saisi: unknown, max: number): string | null {
+  if (typeof saisi !== "string") return null;
+  const longueur = saisi.replace(/\r\n?/g, "\n").trim().length;
+  return longueur > max
+    ? `${nom} de l'e-mail fait ${longueur} caractères (${max} au plus) : rien n'a été enregistré.`
+    : null;
+}
+
 /** Les règles d'origine : celles d'une ligne relue en base comme d'une saisie. Pur. */
 function validerStructure(
   gabarit: string,
@@ -133,9 +142,15 @@ function validerStructure(
     return { ok: false, message: "Cet e-mail n'a pas de modèle modifiable." };
   }
   const o = validerObjetLibre(saisie.objet);
-  if (!o.ok) return o;
+  if (!o.ok) {
+    const long = refusDeLongueur("L'objet", saisie.objet, OBJET_LIBRE_MAX);
+    return long ? { ok: false, message: long } : o;
+  }
   const t = validerTexteLibre(saisie.texte);
-  if (!t.ok) return t;
+  if (!t.ok) {
+    const long = refusDeLongueur("Le texte", saisie.texte, TEXTE_LIBRE_MAX);
+    return long ? { ok: false, message: long } : t;
+  }
   if (o.objet === undefined || t.texte === undefined) {
     return { ok: false, message: "L'objet et le texte sont obligatoires." };
   }
@@ -250,6 +265,14 @@ export async function lireModele(gabarit: string): Promise<ModeleEmail | null> {
 
 type Transaction = Parameters<Parameters<typeof prisma.$transaction>[0]>[0];
 
+/**
+ * Verrou de la clé jusqu'à la fin de la transaction : un second enregistrement attend, puis lit la
+ * valeur que le premier a posée. Couvre aussi la première création (aucune ligne à verrouiller).
+ */
+async function verrouiller(tx: Transaction, gabarit: string): Promise<void> {
+  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${cleModele(gabarit)}))`;
+}
+
 /** Empreinte de la version console en place, lue dans la transaction. Jamais le texte. */
 async function empreinteEnBase(tx: Transaction, gabarit: string): Promise<string | null> {
   const ligne = await tx.setting.findUnique({
@@ -339,6 +362,7 @@ export async function enregistrerModele(
   };
   const apres = empreinteTexte(value.objet, value.texte);
   await prisma.$transaction(async (tx) => {
+    await verrouiller(tx, gabarit);
     const avant = await empreinteEnBase(tx, gabarit);
     await tx.setting.upsert({
       where: { key: cleModele(gabarit) },
@@ -361,6 +385,7 @@ export async function reinitialiserModele(gabarit: string, adminId: string): Pro
     return { ok: false, message: "Cet e-mail n'a pas de modèle modifiable." };
   }
   await prisma.$transaction(async (tx) => {
+    await verrouiller(tx, gabarit);
     const avant = await empreinteEnBase(tx, gabarit);
     await tx.setting.deleteMany({ where: { key: cleModele(gabarit) } });
     await tracer(tx, "modele_email_reinitialise", gabarit, adminId, { avant, apres: null });

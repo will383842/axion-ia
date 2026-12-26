@@ -5,14 +5,38 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const h = vi.hoisted(() => {
   const etat = { ligne: null as unknown, panne: false, journal: [] as unknown[] };
   const findUnique = async () => (etat.ligne === null ? null : { value: etat.ligne });
+  // Verrou consultatif simulé : tenu jusqu'à la fin de la transaction, par clé.
+  const verrous = new Map<string, Promise<void>>();
+  const prendre = async (cle: string): Promise<() => void> => {
+    const avant = verrous.get(cle) ?? Promise.resolve();
+    let liberer = () => {};
+    verrous.set(
+      cle,
+      new Promise<void>((r) => {
+        liberer = r;
+      }),
+    );
+    await avant;
+    return liberer;
+  };
   const transaction = async (f: (tx: unknown) => Promise<unknown>) => {
-    let ecrit: unknown = etat.ligne;
+    let ecrit: { value: unknown } | null = null;
     const lignes: unknown[] = [];
-    await f({
+    let liberer = () => {};
+    const tx = {
+      $executeRaw: async (_sql: TemplateStringsArray, cle: string) => {
+        liberer = await prendre(cle);
+        return 0;
+      },
       setting: {
-        findUnique,
+        // Lecture avec un temps de réponse : sans verrou, deux transactions se croisent.
+        findUnique: async () => {
+          const vu = await findUnique();
+          await new Promise((r) => setTimeout(r, 5));
+          return vu;
+        },
         upsert: async ({ update }: { update: { value: unknown } }) => {
-          ecrit = update.value;
+          ecrit = { value: update.value };
         },
       },
       activityLog: {
@@ -21,9 +45,14 @@ const h = vi.hoisted(() => {
           lignes.push(a);
         },
       },
-    });
-    etat.ligne = ecrit;
-    etat.journal.push(...lignes);
+    };
+    try {
+      await f(tx);
+      if (ecrit !== null) etat.ligne = (ecrit as { value: unknown }).value;
+      etat.journal.push(...lignes);
+    } finally {
+      liberer();
+    }
   };
   return { etat, findUnique, transaction, origine: { corps: "" } };
 });
@@ -126,6 +155,15 @@ describe("texte de base renforcé", () => {
     h.etat.panne = true;
     await expect(enregistrer("Ma version{audit}")).rejects.toThrow();
     expect(h.etat.ligne).toBeNull();
+  });
+
+  it("deux enregistrements simultanés : la seconde trace dit la vraie valeur remplacée", async () => {
+    await Promise.all([enregistrer("Version A{audit}"), enregistrer("Version B{audit}")]);
+    const [un, deux] = h.etat.journal as Array<{
+      data: { changes: { empreinteAvant: string | null; empreinteApres: string } };
+    }>;
+    expect(un!.data.changes.empreinteAvant).toBeNull();
+    expect(deux!.data.changes.empreinteAvant).toBe(un!.data.changes.empreinteApres);
   });
 
   it("la trace ne porte pas le texte", async () => {

@@ -36,7 +36,8 @@ vi.mock("@/lib/prisma", () => ({
   prisma: {
     setting,
     activityLog,
-    $transaction: async (f: (tx: unknown) => unknown) => f({ setting, activityLog }),
+    $transaction: async (f: (tx: unknown) => unknown) =>
+      f({ setting, activityLog, $executeRaw: async () => 0 }),
   },
 }));
 

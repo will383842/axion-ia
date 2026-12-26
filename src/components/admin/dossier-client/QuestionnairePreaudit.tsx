@@ -597,6 +597,16 @@ export async function QuestionnairePreaudit(props: {
         </AdminBloc>
       ) : null}
 
+      {/* Hors du bloc replié : l'alerte se voit sans rien ouvrir. */}
+      {enregistre.aRelire ? (
+        <p role="alert" className="admin-alert admin-alert-error mb-[var(--space-admin-2)]">
+          Texte de base du premier e-mail à relire : le texte d&apos;origine a changé. Le texte
+          d&apos;origine part à la place de la version enregistrée.{" "}
+          {props.peutDeposer
+            ? "Votre version est gardée dans le bloc ci-dessous."
+            : "Le bloc ci-dessous montre le texte d'origine."}
+        </p>
+      ) : null}
       <details className="mb-[var(--space-admin-3)]" data-bloc="texte-de-base">
         <summary className="cursor-pointer text-[length:var(--text-admin-sm)] font-semibold">
           Texte de base du premier e-mail (pour tous les clients)
@@ -608,12 +618,6 @@ export async function QuestionnairePreaudit(props: {
             ? "Aucune modification : texte d'origine."
             : "Texte modifié par vous."}
         </p>
-        {enregistre.aRelire ? (
-          <p role="alert" className="admin-alert admin-alert-error">
-            À relire : le texte d&apos;origine a changé. Le texte d&apos;origine part à la place de
-            votre version, gardée ci-dessous.
-          </p>
-        ) : null}
         {enregistre.signalements.map((s) => (
           <p key={s} className="admin-alert admin-alert-error">
             {s}

@@ -9,13 +9,38 @@ const h = vi.hoisted(() => {
   const origine = { suffixe: "" };
   const lire = async ({ where }: { where: { key: string } }) =>
     store.has(where.key) ? { value: store.get(where.key) } : null;
+  // Verrou consultatif simulé : tenu jusqu'à la fin de la transaction, par clé.
+  const verrous = new Map<string, Promise<void>>();
+  const prendre = async (cle: string): Promise<() => void> => {
+    const avant = verrous.get(cle) ?? Promise.resolve();
+    let liberer = () => {};
+    verrous.set(
+      cle,
+      new Promise<void>((r) => {
+        liberer = r;
+      }),
+    );
+    await avant;
+    return liberer;
+  };
   // Transaction simulée : les écritures ne sont posées que si tout réussit.
   const transaction = async (f: (tx: unknown) => Promise<unknown>) => {
-    const copie = new Map(store);
+    const copie = new Map<string, unknown>();
+    const supprimees: string[] = [];
     const lignes: unknown[] = [];
-    await f({
+    let liberer = () => {};
+    const tx = {
+      $executeRaw: async (_sql: TemplateStringsArray, cle: string) => {
+        liberer = await prendre(cle);
+        return 0;
+      },
       setting: {
-        findUnique: lire,
+        // Lecture avec un temps de réponse : sans verrou, deux transactions se croisent.
+        findUnique: async (a: { where: { key: string } }) => {
+          const vu = await lire(a);
+          await new Promise((r) => setTimeout(r, 5));
+          return vu;
+        },
         upsert: async ({
           where,
           create,
@@ -26,7 +51,7 @@ const h = vi.hoisted(() => {
           copie.set(where.key, create.value);
         },
         deleteMany: async ({ where }: { where: { key: string } }) => {
-          copie.delete(where.key);
+          supprimees.push(where.key);
         },
       },
       activityLog: {
@@ -35,10 +60,15 @@ const h = vi.hoisted(() => {
           lignes.push(a);
         },
       },
-    });
-    store.clear();
-    for (const [k, v] of copie) store.set(k, v);
-    journal.push(...lignes);
+    };
+    try {
+      await f(tx);
+      for (const k of supprimees) store.delete(k);
+      for (const [k, v] of copie) store.set(k, v);
+      journal.push(...lignes);
+    } finally {
+      liberer();
+    }
   };
   return { store, journal, panne, origine, lire, transaction };
 });
@@ -163,6 +193,18 @@ describe("journal dans la même transaction", () => {
     expect(h.store.size).toBe(1);
   });
 
+  it("deux enregistrements simultanés : la seconde trace dit la vraie valeur remplacée", async () => {
+    await Promise.all([
+      enregistrerModele(LIEN, { objet: "O", texte: "Version A." }, "u1"),
+      enregistrerModele(LIEN, { objet: "O", texte: "Version B." }, "u2"),
+    ]);
+    const [un, deux] = h.journal as Array<{
+      data: { changes: { empreinteAvant: string | null; empreinteApres: string } };
+    }>;
+    expect(un!.data.changes.empreinteAvant).toBeNull();
+    expect(deux!.data.changes.empreinteAvant).toBe(un!.data.changes.empreinteApres);
+  });
+
   it("la trace porte clé, auteur et empreintes, jamais le texte", async () => {
     await enregistrerModele(LIEN, { objet: "O", texte: "Secret du modèle." }, "u1");
     const data = (h.journal[0] as { data: { changes: Record<string, unknown> } }).data;
@@ -183,6 +225,15 @@ describe("aperçu exigé", () => {
     expect((await enregistrerModeleAction(retouche)).ok).toBe(false);
     expect(h.store.size).toBe(0);
     expect((await enregistrerModeleAction({ ...saisie, empreinte: a.empreinte })).ok).toBe(true);
+  });
+});
+
+describe("longueur", () => {
+  it("le refus dit la longueur saisie et le maximum", () => {
+    const texte = validerModele(LIEN, { objet: "Objet", texte: "a".repeat(4210) });
+    expect(!texte.ok && texte.message).toContain("4210 caractères (4000 au plus)");
+    const objet = validerModele(LIEN, { objet: "a".repeat(777), texte: "Merci." });
+    expect(!objet.ok && objet.message).toContain("777 caractères");
   });
 });
 

@@ -367,7 +367,11 @@ describe("texte de base à relire ou à signaler", () => {
   it("« À relire » s'affiche, et l'aperçu comme l'envoi reprennent le texte d'origine", async () => {
     m.gabarit.mockReturnValue({ base: BASE, aRelire: true, signalements: [] });
     const { container } = await rendre(true);
-    expect(container.textContent).toContain("À relire : le texte d'origine a changé");
+    const alerte = container.querySelector('[role="alert"]')!;
+    expect(alerte.textContent).toContain("à relire : le texte d'origine a changé");
+    // Visible sans rien ouvrir : hors de tout bloc repliable.
+    expect(alerte.closest("details")).toBeNull();
+    expect(alerte.textContent).toContain("Votre version est gardée");
     const corps = container.querySelector('textarea[name="pa_corps"]') as HTMLTextAreaElement;
     expect(corps.defaultValue).toContain("Merci pour notre échange");
     expect(corps.defaultValue).not.toContain("Ma version console");
@@ -376,9 +380,24 @@ describe("texte de base à relire ou à signaler", () => {
     expect(cache.value).not.toContain("Ma version console");
   });
 
+  it("sans droit de modifier : la phrase annonce le texte d'origine, pas la version gardée", async () => {
+    m.gabarit.mockReturnValue({ base: BASE, aRelire: true, signalements: [] });
+    const { container } = render(
+      await QuestionnairePreaudit({
+        rencontreId: "22222222-2222-4222-8222-222222222222",
+        peutDeposer: false,
+        titulaire: null,
+        apercu: null,
+      }),
+    );
+    const alerte = container.querySelector('[role="alert"]')!;
+    expect(alerte.textContent).toContain("montre le texte d'origine");
+    expect(alerte.textContent).not.toContain("Votre version");
+  });
+
   it("rien à relire : pas d'alerte", async () => {
     const { container } = await rendre(true);
-    expect(container.textContent).not.toContain("À relire");
+    expect(container.textContent).not.toContain("à relire : le texte");
   });
 
   it("les signalements s'affichent", async () => {

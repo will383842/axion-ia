@@ -152,6 +152,9 @@ export async function enregistrerGabaritBase(
     ...(modifie ? { empreinteOrigine: empreinteOrigine() } : {}),
   };
   await prisma.$transaction(async (tx) => {
+    // Verrou jusqu'à la fin de la transaction : un second enregistrement attend, puis lit la valeur
+    // posée par le premier (la trace dit la vraie valeur remplacée).
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${CLE_GABARIT_INVITATION}))`;
     const ligne = await tx.setting.findUnique({
       where: { key: CLE_GABARIT_INVITATION },
       select: { value: true },
