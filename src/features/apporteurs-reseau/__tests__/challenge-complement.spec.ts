@@ -1,6 +1,7 @@
 // Lot 5-B3 : verser un palier, puis seulement son complément. Montants INVENTÉS.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { empreinteChallenge } from "../challenge-regles";
 import { A1, A2, CH, challenge, commande, Etat, neuf } from "./challenge-constat-faux";
 
 const h = vi.hoisted(() => ({
@@ -127,6 +128,31 @@ const net = () =>
     .filter((c) => !["annulee", "retenue"].includes(c["statut"] as string))
     .reduce((n, c) => n + (c["montantCents"] as number), 0);
 
+/** Un challenge à plusieurs niveaux publié porte l'empreinte de sa règle et de ses niveaux (5-D1). */
+const figerEmpreinte = () => {
+  const c = h.e.challenges[0]!;
+  const jour = (d: unknown) => (d as Date).toISOString().slice(0, 10);
+  c["reglementSha256"] = empreinteChallenge(
+    {
+      titre: c["titre"] as string,
+      debutLe: jour(c["debutLe"]),
+      finLe: jour(c["finLe"]),
+      paiementJusquAu: jour(c["paiementJusquAu"]),
+      produit: "journee-ia",
+      critere: c["critere"] as "facturees_dans_la_periode",
+      seuil: c["seuil"] as number,
+      primeHtCents: c["primeHtCents"] as number,
+      reglement: c["reglement"] as string,
+      affiche: null,
+    },
+    (h.e.paliers ?? []).map((p) => ({
+      marche: p["rang"] as number,
+      seuil: p["seuilJournees"] as number,
+      montantHtCents: p["montantHtCents"] as number,
+    })),
+  );
+};
+
 beforeEach(() => {
   h.pannes.clear();
   h.emails.length = 0;
@@ -157,6 +183,7 @@ beforeEach(() => {
       },
     ],
   });
+  figerEmpreinte();
 });
 afterEach(() => {
   delete process.env.APPORTEUR_CHALLENGES_PALIERS_ENABLED;
@@ -307,6 +334,7 @@ describe("quel palier, quel montant", () => {
 
   it("2, 6, 7 puis 10 Journées, avec les seuils 2, 6 et 10 : la différence, puis rien à 7", async () => {
     h.e.paliers!.forEach((p, i) => (p["seuilJournees"] = [2, 6, 10][i]));
+    figerEmpreinte();
     await gagner(2);
     expect(verse()).toBe(11_100);
     await gagner(4);
@@ -565,6 +593,7 @@ describe("contrôle niveau par niveau", () => {
     vi.useFakeTimers({ toFake: ["Date"], now: new Date("2027-03-01T10:00:00Z") });
     h.e.garanties = [];
     h.e.challenges[0]!["reglement"] = REGLEMENT;
+    figerEmpreinte();
   });
   afterEach(() => void vi.useRealTimers());
 
@@ -590,6 +619,7 @@ describe("contrôle niveau par niveau", () => {
 
   it("une Journée contestée : le palier atteint sans elle se verse, elle attend", async () => {
     h.e.challenges[0]!["reglement"] = "Règlement d'essai.";
+    figerEmpreinte();
     vente(2, null);
     const contestee = vente(2, null);
     contester(contestee);
