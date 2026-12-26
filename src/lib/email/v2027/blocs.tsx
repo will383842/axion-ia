@@ -7,6 +7,7 @@
  * qui les lit dans la charge déjà envoyée, déjà formatés (jamais recalculés ici).
  */
 import type { CSSProperties, ReactElement, ReactNode } from "react";
+import { LigneTexteSeul, TexteSeul } from "../texte-seul";
 import { COULEURS, POLICE_TEXTE, TAILLES } from "./jetons";
 
 const texte = (extra: CSSProperties = {}): CSSProperties => ({
@@ -52,7 +53,10 @@ export interface LigneRecap {
   readonly valeur: ReactNode;
 }
 
-/** Bloc ivoire à liseré : une ligne par information, la clé en gris, la valeur en gras. */
+/**
+ * Bloc ivoire à liseré : une ligne par information, la clé en gris, la valeur en gras.
+ * En texte brut : « Libellé : valeur », une information par ligne (`TexteSeul`).
+ */
 export function Recapitulatif({
   titre,
   lignes,
@@ -110,6 +114,7 @@ export function Recapitulatif({
                       }}
                     >
                       {l.cle}
+                      <TexteSeul>{" : "}</TexteSeul>
                     </td>
                     <td
                       className="rv"
@@ -124,6 +129,7 @@ export function Recapitulatif({
                       }}
                     >
                       {l.valeur}
+                      <LigneTexteSeul />
                     </td>
                   </tr>
                 ))}

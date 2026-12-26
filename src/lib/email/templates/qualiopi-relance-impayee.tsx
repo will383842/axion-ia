@@ -76,22 +76,22 @@ export const qualiopiRelanceImpayeeSubject = (
   if (locale !== "fr") {
     switch (tonDe(p)) {
       case "mise_en_demeure":
-        return `FORMAL NOTICE — invoice ${num} unpaid`;
+        return `FORMAL NOTICE: invoice ${num} unpaid`;
       case "avant_contentieux":
-        return `Invoice ${num} — final notice before recovery proceedings`;
+        return `Invoice ${num}: final notice before recovery proceedings`;
       default:
-        return `Invoice ${num} — payment overdue`;
+        return `Invoice ${num}: payment overdue`;
     }
   }
   switch (tonDe(p)) {
     case "ferme":
-      return `${objet} ${num} — relance, règlement attendu`;
+      return `${objet} ${num} : relance, règlement attendu`;
     case "mise_en_demeure":
-      return `MISE EN DEMEURE — ${objet.toLowerCase()} ${num} ${impaye}`;
+      return `MISE EN DEMEURE : ${objet.toLowerCase()} ${num} ${impaye}`;
     case "avant_contentieux":
-      return `${objet} ${num} — dernier avis avant recouvrement`;
+      return `${objet} ${num} : dernier avis avant recouvrement`;
     default:
-      return `${objet} ${num} — échéance dépassée`;
+      return `${objet} ${num} : échéance dépassée`;
   }
 };
 
@@ -143,7 +143,7 @@ export function QualiopiRelanceImpayeeEmail({
       /* L'objet porte déjà le numéro et le retard : le pré-en-tête porte le
          MONTANT et l'ancienneté, qui décident si on traite maintenant. */
       preview={`${p.montantDu ?? ""} reste dû${
-        p.joursRetard != null ? ` — ${p.joursRetard} jours après l'échéance` : ""
+        p.joursRetard != null ? `, ${p.joursRetard} jours après l'échéance` : ""
       }.`}
       title={titreDe(ton, estSolde)}
       {...(p.lienFacture

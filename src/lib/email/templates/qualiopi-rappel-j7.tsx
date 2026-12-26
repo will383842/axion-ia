@@ -38,11 +38,12 @@ export const qualiopiRappelJ7Subject = (
     // l'objet la porte (le titre est abrégé, jamais la date) ; sans date, il
     // reste générique.
     if (p.dateDebut) {
-      return objetCompose(`Rappel : formation le ${p.dateDebut} —`, p.titreFormation ?? "");
+      const objet = `Rappel : formation le ${p.dateDebut}`;
+      return p.titreFormation ? objetCompose(`${objet},`, p.titreFormation) : objet;
     }
-    return objetCompose("Rappel avant votre formation —", p.titreFormation ?? "Formation");
+    return objetCompose("Rappel avant votre formation :", p.titreFormation ?? "Formation");
   }
-  return objetCompose("7-day reminder —", p.titreFormation ?? "Training");
+  return objetCompose("7-day reminder:", p.titreFormation ?? "Training");
 };
 
 export function QualiopiRappelJ7Email({
@@ -60,14 +61,15 @@ export function QualiopiRappelJ7Email({
     <EmailLayout
       famille="C"
       preview="Convocation et informations pratiques vous attendent dans votre espace."
-      title="Rappel — votre formation arrive !"
+      title="Rappel : votre formation arrive !"
       cta={{ label: "Accéder à mon espace", href: ctaHref }}
       locale={locale}
     >
       <Text style={emailStyles.paragraphStyle}>
         Votre formation <strong>{p.titreFormation}</strong> démarre le{" "}
-        <strong>{p.dateDebut}</strong> — {p.modalite}
-        {lieu ? ` — ${lieu}` : ""}.
+        <strong>{p.dateDebut}</strong>
+        {p.modalite ? `, ${p.modalite}` : ""}
+        {lieu ? ` (${lieu})` : ""}.
       </Text>
       <Text style={emailStyles.paragraphStyle}>
         {salutation({ prenom: p.prenom }, "fr")} pensez à consulter votre convocation et les
@@ -83,7 +85,7 @@ export function QualiopiRappelJ7Email({
             <a href={p.lienEmargement}>Signer ma présence</a>
           </Text>
           <Text style={{ ...emailStyles.paragraphStyle, color: emailStyles.COLORS.textMuted }}>
-            Ce lien est strictement personnel — il vaut signature, ne le transférez à personne. Il
+            Ce lien est strictement personnel : il vaut signature, ne le transférez à personne. Il
             reste valable jusqu&apos;à 48 h après la fin de la session.
           </Text>
         </>

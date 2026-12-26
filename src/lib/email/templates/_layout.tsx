@@ -834,7 +834,7 @@ const TXT = {
     reviewsWord: "avis clients",
     ctaFallback: "Le bouton ne fonctionne pas ? Copiez cette adresse :",
     soupape:
-      "Une question ? Répondez simplement à cet e-mail — il arrive directement chez nous, et c'est un humain qui lit.",
+      "Une question ? Répondez simplement à cet e-mail : il arrive directement chez nous, et c'est un humain qui lit.",
     /*
      * 🔴 Registre revu le 2026-09-01. Les formulations précédentes
      * quémandaient : « nous aide énormément 🙏 », et surtout « le bouche-à-oreille
@@ -884,7 +884,7 @@ const TXT = {
     tagline: SLOGAN_AXION_COURT_EN,
     reviewsWord: "client reviews",
     ctaFallback: "Button not working? Copy this address:",
-    soupape: "A question? Just reply to this email — it reaches us directly, and a human reads it.",
+    soupape: "A question? Just reply to this email: it reaches us directly, and a human reads it.",
     reviewTitle: "Your feedback",
     reviewText:
       "Two minutes to describe what the engagement changed for you. It is what other leaders read when weighing the same decision.",
@@ -987,7 +987,7 @@ function EmailLayoutActuel({
   // Étoiles = moyenne RÉELLE arrondie (jamais cinq étoiles posées d'office).
   const pleines = Math.min(5, Math.max(0, Math.round(rs.avg)));
   const etoiles = "★".repeat(pleines) + "☆".repeat(5 - pleines);
-  const reviewLine = `${etoiles}  ${avgFr}/5 — ${rs.count} ${t.reviewsWord}`;
+  const reviewLine = `${etoiles}  ${avgFr}/5 (${rs.count} ${t.reviewsWord})`;
 
   return (
     <Html lang={locale}>
@@ -1223,7 +1223,7 @@ function EmailLayoutActuel({
           <Section style={{ padding: "26px 12px 0 12px" }} className="ax-pied" data-bloc="pied">
             {regime.reseauxSociaux === "complet" && sansReseauxSociaux !== true && (
               <Text style={socialRowStyle} className="ax-muted">
-                {t.followBrand} —{" "}
+                {t.followBrand} :{" "}
                 <Link href={SOCIALS.linkedinCompany} style={socialLinkStyle}>
                   LinkedIn
                 </Link>
@@ -1235,7 +1235,7 @@ function EmailLayoutActuel({
                 <Link href={SOCIALS.x} style={socialLinkStyle}>
                   X
                 </Link>
-                {" — "}
+                {" · "}
                 {t.followFounder} :{" "}
                 <Link href={SOCIALS.linkedinWilliams} style={socialLinkStyle}>
                   LinkedIn
@@ -1286,7 +1286,7 @@ function EmailLayoutActuel({
                   </Link>
                 </>
               )}
-              <br />© {new Date().getFullYear()} {BRAND} — {t.rights}
+              <br />© {new Date().getFullYear()} {BRAND}. {t.rights}
               {/* Désabonnement : jamais en famille A (§2.5). Ailleurs, dès qu'un
                   jeton est fourni — et LISIBLE, pas caché : un désabonnement
                   facile vaut infiniment mieux qu'une plainte, qui elle abîme le

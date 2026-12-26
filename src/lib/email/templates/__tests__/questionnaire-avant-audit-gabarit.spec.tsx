@@ -69,9 +69,10 @@ describe("mise en forme du corps", () => {
     expect(html).toContain("MON TITRE");
     expect(html).toContain("Premier point");
     expect(html).toContain("Second point");
-    // Une ligne de tableau : coche | texte.
-    expect(html).toMatch(/<td[^>]*>✓<\/td><td[^>]*>Premier point<\/td>/);
-    expect(html).toMatch(/<td[^>]*>✓<\/td><td[^>]*>Second point<\/td>/);
+    // Une ligne de tableau : coche | texte (les séparateurs du texte brut sont masqués, cf. `texte-seul.tsx`).
+    const visible = html.replace(/<span aria-hidden="true"[^>]*>[\s\S]*?<\/span>/g, "");
+    expect(visible).toMatch(/<td[^>]*>✓<\/td><td[^>]*>Premier point<\/td>/);
+    expect(visible).toMatch(/<td[^>]*>✓<\/td><td[^>]*>Second point<\/td>/);
     expect(html).toContain("#b23f16");
   });
 

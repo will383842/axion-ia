@@ -54,7 +54,7 @@ const COPY = {
     attachmentsSansCgv: "Vous trouverez en pièce jointe le devis signé, au format PDF.",
     questions: "Pour toute question, répondez simplement à cet email.",
     close: "Bien cordialement,\nWilliams",
-    preview: (num: string) => `Commande confirmée — devis ${num}.`,
+    preview: (num: string) => `Commande confirmée : devis ${num}.`,
   },
   en: {
     title: "Your order confirmation",
@@ -71,7 +71,7 @@ const COPY = {
     attachmentsSansCgv: "Attached is the signed quote, in PDF format.",
     questions: "For any question, simply reply to this email.",
     close: "Best regards,\nWilliams",
-    preview: (num: string) => `Order confirmed — quote ${num}.`,
+    preview: (num: string) => `Order confirmed: quote ${num}.`,
   },
 } as const;
 
@@ -81,8 +81,8 @@ export const devisCommandeConfirmationSubject = (
 ): string => {
   const num = field(payload as Partial<Payload>, "numero", "");
   return locale === "fr"
-    ? objetCompose("Commande confirmée —", num)
-    : objetCompose("Order confirmed —", num);
+    ? objetCompose("Commande confirmée :", num)
+    : objetCompose("Order confirmed:", num);
 };
 
 export function DevisCommandeConfirmationEmail({

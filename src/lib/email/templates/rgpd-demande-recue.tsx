@@ -43,7 +43,7 @@ const COPY = {
         : "Votre demande d'accès à vos données personnelles est enregistrée (article 15 du RGPD).",
     delai:
       "Nous y répondrons dans un délai maximum d'un mois à compter de cette date, comme le prévoit la réglementation.",
-    ref: (r: string, d: string) => `Référence : ${r} — déposée le ${d}.`,
+    ref: (r: string, d: string) => `Référence : ${r}, déposée le ${d}.`,
     contact:
       "Pour toute question sur cette demande, répondez simplement à ce message ou écrivez à contact@axion-ia.com.",
   },
@@ -57,7 +57,7 @@ const COPY = {
         : "Your request to access your personal data is recorded (GDPR article 15).",
     delai:
       "We will respond within one month of this date at the latest, as required by regulation.",
-    ref: (r: string, d: string) => `Reference: ${r} — submitted on ${d}.`,
+    ref: (r: string, d: string) => `Reference: ${r}, submitted on ${d}.`,
     contact:
       "For any question about this request, simply reply to this message or write to contact@axion-ia.com.",
   },

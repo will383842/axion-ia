@@ -17,7 +17,7 @@ interface Payload {
 
 const COPY = {
   fr: {
-    title: "Force majeure — remboursement intégral",
+    title: "Force majeure : remboursement intégral",
     preview: "Annulation sans frais. Remboursement complet sous 5 à 10 jours ouvrés.",
     body: (i: string) =>
       `Suite à un événement de force majeure, votre intervention « ${i} » est annulée sans frais. Un remboursement complet sera traité sous 5 à 10 jours ouvrés.`,
@@ -27,7 +27,7 @@ const COPY = {
     refRow: (id: string) => `Référence : ${id}`,
   },
   en: {
-    title: "Force majeure — 100% refund",
+    title: "Force majeure: 100% refund",
     preview: "Cancelled at no cost. Full refund within 5 to 10 business days.",
     body: (i: string) =>
       `Following a force majeure event, your "${i}" session is cancelled at no cost. A full refund will be processed within 5 to 10 business days.`,
@@ -39,7 +39,7 @@ const COPY = {
 } as const;
 
 export const forceMajeureNoticeSubject = (locale: Locale, _p: Record<string, unknown>): string =>
-  locale === "fr" ? "Force majeure — intervention annulée" : "Force majeure — session cancelled";
+  locale === "fr" ? "Force majeure : intervention annulée" : "Force majeure: session cancelled";
 
 export function ForceMajeureNoticeEmail({
   locale,

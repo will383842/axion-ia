@@ -60,7 +60,7 @@ const COPY = {
     preview: (montant: string, validite: string) =>
       [montant ? `${montant}` : "", validite ? `valable jusqu'au ${validite}` : "", "PDF joint"]
         .filter(Boolean)
-        .join(" — ") + ".",
+        .join(", ") + ".",
     attachment: "Le document est joint à cet email au format PDF.",
     formules: (n: number, l: string) =>
       `Ce devis vous propose ${n} formules au choix${l ? ` : ${l}` : ""}. Elles figurent côte à côte dans le document joint.`,
@@ -80,7 +80,7 @@ const COPY = {
     preview: (montant: string, validite: string) =>
       [montant ? `${montant}` : "", validite ? `valid until ${validite}` : "", "PDF attached"]
         .filter(Boolean)
-        .join(" — ") + ".",
+        .join(", ") + ".",
     attachment: "The document is attached to this email in PDF format.",
     formules: (n: number, l: string) =>
       `This quote offers ${n} options to choose from${l ? `: ${l}` : ""}. They are shown side by side in the attached document.`,

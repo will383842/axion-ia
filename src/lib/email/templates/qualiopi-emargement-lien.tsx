@@ -68,9 +68,9 @@ export const qualiopiEmargementLienSubject = (
 ): string => {
   const p = payload as unknown as Payload;
   if (locale === "fr") {
-    return objetCompose("Votre lien de signature —", p.titreFormation ?? "votre formation");
+    return objetCompose("Votre lien de signature :", p.titreFormation ?? "votre formation");
   }
-  return objetCompose("Signature link —", p.titreFormation ?? "your training");
+  return objetCompose("Signature link:", p.titreFormation ?? "your training");
 };
 
 export function QualiopiEmargementLienEmail({

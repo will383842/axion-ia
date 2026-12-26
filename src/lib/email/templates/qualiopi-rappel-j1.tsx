@@ -52,9 +52,9 @@ export const qualiopiRappelJ1Subject = (
 ): string => {
   const p = payload as unknown as Payload;
   if (locale === "fr") {
-    return objetCompose("C'est demain —", p.titreFormation ?? "Formation");
+    return objetCompose("C'est demain :", p.titreFormation ?? "Formation");
   }
-  return objetCompose("Tomorrow —", p.titreFormation ?? "Training");
+  return objetCompose("Tomorrow:", p.titreFormation ?? "Training");
 };
 
 export function QualiopiRappelJ1Email({
@@ -92,8 +92,9 @@ export function QualiopiRappelJ1Email({
       locale={locale}
     >
       <Text style={emailStyles.paragraphStyle}>
-        <strong>{p.titreFormation}</strong> démarre le <strong>{p.dateDebut}</strong> — {p.modalite}
-        {lieu ? ` — ${lieu}` : ""}.
+        <strong>{p.titreFormation}</strong> démarre le <strong>{p.dateDebut}</strong>
+        {p.modalite ? `, ${p.modalite}` : ""}
+        {lieu ? ` (${lieu})` : ""}.
       </Text>
       <Text style={emailStyles.paragraphStyle}>
         {salutation({ prenom: p.prenom }, "fr")} voici tout ce dont vous avez besoin pour demain,
@@ -105,7 +106,7 @@ export function QualiopiRappelJ1Email({
             <strong>Pour vous connecter :</strong> <a href={p.lienVisio}>{p.lienVisio}</a>
           </Text>
           <Text style={{ ...emailStyles.paragraphStyle, color: emailStyles.COLORS.textMuted }}>
-            Testez votre micro et votre caméra quelques minutes avant l&apos;heure — c&apos;est le
+            Testez votre micro et votre caméra quelques minutes avant l&apos;heure : c&apos;est le
             moment où l&apos;on découvre qu&apos;une mise à jour est en attente.
           </Text>
         </>
@@ -126,13 +127,13 @@ export function QualiopiRappelJ1Email({
             <a href={p.lienEmargement}>Signer ma présence</a>
           </Text>
           <Text style={{ ...emailStyles.paragraphStyle, color: emailStyles.COLORS.textMuted }}>
-            Ce lien est strictement personnel — il vaut signature, ne le transférez à personne. Il
+            Ce lien est strictement personnel : il vaut signature, ne le transférez à personne. Il
             reste valable jusqu&apos;à 48 h après la fin de la session.
           </Text>
         </>
       ) : null}
       <Text style={{ ...emailStyles.paragraphStyle, color: emailStyles.COLORS.textMuted }}>
-        Session du {p.dateDebut} au {p.dateFin} — référence {p.numeroSession}
+        Session du {p.dateDebut} au {p.dateFin} (référence {p.numeroSession})
       </Text>
     </EmailLayout>
   );

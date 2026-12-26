@@ -19,7 +19,7 @@ export const TEXTES = {
     reviewsWord: "avis clients",
     ctaFallback: "Le bouton ne fonctionne pas ? Copiez cette adresse :",
     soupape:
-      "Une question ? Répondez simplement à cet e-mail — il arrive directement chez nous, et c'est un humain qui lit.",
+      "Une question ? Répondez simplement à cet e-mail : il arrive directement chez nous, et c'est un humain qui lit.",
     reviewTitle: "Votre retour d'expérience",
     reviewText:
       "Deux minutes pour décrire ce que l'intervention a changé chez vous. C'est ce que lisent les dirigeants qui évaluent la même démarche.",
@@ -53,7 +53,7 @@ export const TEXTES = {
   en: {
     reviewsWord: "client reviews",
     ctaFallback: "Button not working? Copy this address:",
-    soupape: "A question? Just reply to this email — it reaches us directly, and a human reads it.",
+    soupape: "A question? Just reply to this email: it reaches us directly, and a human reads it.",
     reviewTitle: "Your feedback",
     reviewText:
       "Two minutes to describe what the engagement changed for you. It is what other leaders read when weighing the same decision.",

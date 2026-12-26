@@ -30,9 +30,9 @@ export const qualiopiQuestionnaireRelanceSubject = (
 ): string => {
   const p = payload as unknown as Payload;
   if (locale === "fr") {
-    return objetCompose("Rappel — votre avis sur", p.titreFormation ?? "votre formation");
+    return objetCompose("Rappel : votre avis sur", p.titreFormation ?? "votre formation");
   }
-  return objetCompose("Reminder — your feedback on", p.titreFormation ?? "your training");
+  return objetCompose("Reminder: your feedback on", p.titreFormation ?? "your training");
 };
 
 export function QualiopiQuestionnaireRelanceEmail({
@@ -48,7 +48,7 @@ export function QualiopiQuestionnaireRelanceEmail({
   return (
     <EmailLayout
       famille="C"
-      preview="Deux minutes suffisent — votre avis compte vraiment."
+      preview="Deux minutes suffisent : votre avis compte vraiment."
       title="Votre avis nous manque"
       cta={{ label: "Répondre au questionnaire", href: ctaHref }}
       locale={locale}
@@ -63,7 +63,7 @@ export function QualiopiQuestionnaireRelanceEmail({
         ensuite.
       </Text>
       <Text style={emailStyles.paragraphStyle}>
-        Si vous avez déjà répondu entre-temps, merci — vous pouvez ignorer ce message.
+        Si vous avez déjà répondu entre-temps, merci : vous pouvez ignorer ce message.
       </Text>
     </EmailLayout>
   );

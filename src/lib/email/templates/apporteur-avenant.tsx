@@ -203,6 +203,17 @@ export const ApporteurAvenantProposeEmail = (props: Props) => (
 );
 export const ApporteurAvenantRelanceEmail = (props: Props) => <Proposition {...props} relance />;
 
+/**
+ * Paragraphe de la copie de l'avenant : le texte signé est rendu tel quel (preuve). Une empreinte de
+ * 64 caractères n'a pas de point de coupure : sans ces règles, la page débordait à 375 et à 600 px.
+ */
+const PARAGRAPHE_COPIE = {
+  ...emailStyles.paragraphStyle,
+  whiteSpace: "pre-line",
+  overflowWrap: "anywhere",
+  wordBreak: "break-word",
+} as const;
+
 export function ApporteurAvenantAppelEnregistreEmail({ locale, payload }: Props) {
   const p = payload as Partial<Payload>;
   const prenom = texte(p.prenom);
@@ -224,7 +235,7 @@ export function ApporteurAvenantAppelEnregistreEmail({ locale, payload }: Props)
       <Text style={emailStyles.paragraphStyle}>{c.effet}</Text>
       <Text style={emailStyles.paragraphStyle}>{c.copie}</Text>
       {paragraphes.map((x, i) => (
-        <Text key={i} style={{ ...emailStyles.paragraphStyle, whiteSpace: "pre-line" }}>
+        <Text key={i} style={PARAGRAPHE_COPIE}>
           {x}
         </Text>
       ))}

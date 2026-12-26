@@ -115,7 +115,7 @@ const COPY = {
     ctaEtape2: "Choisir mon créneau",
     intro: (n: string) => (n ? `Bonjour ${n},` : "Bonjour,"),
     dossier:
-      "Et pour que nous préparions notre échange à partir de votre situation, complétez votre candidature — trois minutes, sans CV, sans lettre de motivation. Vos coordonnées sont déjà remplies.",
+      "Et pour que nous préparions notre échange à partir de votre situation, complétez votre candidature (trois minutes, sans CV, sans lettre de motivation). Vos coordonnées sont déjà remplies.",
     spam: "Pensez à vérifier vos spams si vous n'avez pas de nouvelles : nos e-mails s'y égarent parfois.",
     cta: "Compléter ma candidature",
     refRow: (id: string) => `Référence : ${id}`,
@@ -140,7 +140,7 @@ const COPY = {
     ctaEtape2: "Pick my slot",
     intro: (n: string) => (n ? `Hello ${n},` : "Hello,"),
     dossier:
-      "And so we can prepare our conversation around your situation, complete your file — three minutes, no resume, no cover letter. Your details are already filled in.",
+      "And so we can prepare our conversation around your situation, complete your file (three minutes, no resume, no cover letter). Your details are already filled in.",
     spam: "Check your spam folder if you do not hear from us: our emails sometimes end up there.",
     cta: "Complete my application",
     refRow: (id: string) => `Reference: ${id}`,

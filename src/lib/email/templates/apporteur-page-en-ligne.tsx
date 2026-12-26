@@ -39,7 +39,7 @@ export const COPY_PAGE_EN_LIGNE = {
     "Avant la mise en ligne, nous avons fait quelques corrections de forme sur votre page, sans en changer le sens. Si quelque chose ne vous convient pas, signalez-le : nous corrigeons.",
   correctionIntro: "Une erreur, un mot à changer ? ",
   correctionLien: "Signaler une correction",
-  correctionApres: " — depuis votre espace.",
+  correctionApres: " (depuis votre espace).",
   correctionSansLien:
     "Vous pouvez signaler une correction depuis votre espace, rubrique « Ma page web ».",
   retraitIntro: "Vous pouvez retirer votre page à tout moment, sans motif : ",
