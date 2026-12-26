@@ -26,6 +26,7 @@ import { ISSUE_ACCEPTEE } from "@/server/equipe/demandes/garde-repository";
 import { choisirRappelGarde } from "@/server/equipe/demandes/rappel-garde";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 
+import { existeDemandeAppel, rappelAppelAllume } from "./garde-lecture";
 import { TEXTES_GARDE as T } from "./textes-garde";
 
 type ResultatGarde = { ok: true } | { ok: false; message: string; code: string };
@@ -64,12 +65,16 @@ async function dossierSigne(fd: FormData) {
   return dossier;
 }
 
-/** Même chose, fonction allumée en plus (case de rappel : plus aucun rappel ne part interrupteur éteint). */
+/**
+ * Même chose, et un rappel peut partir (case de rappel : sinon rien n'est écrit) : offre de priorité allumée, ou
+ * e-mails d'appel allumés pour un apporteur qui a une demande d'appel.
+ */
 async function dossierAutorise(fd: FormData) {
   const dossier = await dossierSigne(fd);
   if (!dossier) return null;
-  if (!(await interrupteurEquipeActif(CLES_EQUIPE.gardeDemandes))) return null;
-  return dossier;
+  if (await interrupteurEquipeActif(CLES_EQUIPE.gardeDemandes)) return dossier;
+  if ((await rappelAppelAllume()) && (await existeDemandeAppel(dossier.id))) return dossier;
+  return null;
 }
 
 const CODE_PAR_RAISON: Record<string, string> = {

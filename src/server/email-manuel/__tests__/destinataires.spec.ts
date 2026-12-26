@@ -6,8 +6,9 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 const base = vi.hoisted(() => ({
   client: { findUnique: vi.fn() },
-  clientContact: { findUnique: vi.fn(), findMany: vi.fn() },
+  clientContact: { findUnique: vi.fn(), findMany: vi.fn(), findFirst: vi.fn() },
   calendlyEvent: { findUnique: vi.fn() },
+  clientFusion: { findFirst: vi.fn() },
   apporteurReseau: { findUnique: vi.fn() },
   apporteurChangementEmail: { findMany: vi.fn() },
   submission: { findUnique: vi.fn() },
@@ -593,5 +594,25 @@ describe("candidature reliée, bornes et pannes", () => {
       ].map((f) => ({ adresses: f.map((e) => ({ emailHash: h(e) })) })),
     );
     expect(await lire("CalendlyEvent", RDV_ID)).toEqual(attendu(a, b, c));
+  });
+});
+
+describe("fiche à une seule adresse : contact « mention » (lot 8)", () => {
+  beforeEach(() => {
+    base.trainee.findUnique.mockResolvedValue({
+      prenom: "Camille",
+      nom: "Dupont",
+      email: "camille@exemple.test",
+      deletedAt: null,
+    });
+  });
+
+  it.each([
+    ["un contact « mention » porte l'adresse", { id: ID }, ORIGINE_MENTION],
+    ["aucun", null, null],
+  ])("%s", async (_nom, trouve, attendu) => {
+    base.clientContact.findFirst.mockResolvedValue(trouve);
+    const r = await resoudreDestinataires({ entiteType: "Trainee", entiteId: ID });
+    expect(r.ok && r.choix[0]?.origineInformation).toBe(attendu);
   });
 });

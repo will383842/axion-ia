@@ -453,6 +453,8 @@ export const routing = defineRouting({
     "/mes-donnees": { fr: "/mes-donnees", en: "/my-data" },
     "/mes-donnees/export": { fr: "/mes-donnees/export", en: "/my-data/export" },
     "/accessibilite": { fr: "/accessibilite", en: "/accessibility" },
+    // Présentation du robot de collecte : français seulement (la page répond 404 hors « fr »), noindex, hors menus.
+    "/robot": { fr: "/robot", en: "/robot" },
 
     // pSEO services × villes (Sprint 14.10.1) — ranking #1 sur « audit IA <ville> »,
     // « formation IA <ville> », « implémentation IA <ville> ». Pattern aligné sur

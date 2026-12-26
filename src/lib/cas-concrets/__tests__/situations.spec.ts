@@ -175,14 +175,12 @@ describe("réglage livré", () => {
       : [];
 
   /* Verrou écrit en dur, exprès : à changer À LA MAIN à chaque ouverture, jamais à calculer. */
-  it("n'a d'ouvert que ce qui a été décidé : vagues 1 à 3, vingt situations", () => {
-    expect(VAGUES.filter((v) => v.publiee).map((v) => v.nom)).toEqual([
-      "vague-1",
-      "vague-2",
-      "vague-3",
-    ]);
+  it("n'a d'ouvert que ce qui a été décidé : les treize vagues, quarante-sept situations", () => {
+    expect(VAGUES.filter((v) => v.publiee).map((v) => v.nom)).toEqual(
+      Array.from({ length: 13 }, (_, i) => `vague-${i + 1}`),
+    );
     expect(SITUATIONS_ALLUMEES).toBe(true);
-    expect(situationsOuvertes()).toHaveLength(20);
+    expect(situationsOuvertes()).toHaveLength(47);
   });
 
   it("ouvre exactement les situations que les vagues publiées complètent ; les autres sont fermées", () => {

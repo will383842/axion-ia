@@ -85,6 +85,8 @@ export class PlafondAtteintError extends Error {
   constructor(
     message: string,
     readonly role: RoleChaine | null,
+    /** Coût déjà payé par l'appel interrompu au plafond (absent : rien de payé à compter). */
+    readonly coutUsd?: number,
   ) {
     super(message);
     this.name = "PlafondAtteintError";
@@ -159,6 +161,11 @@ export interface RequeteModele {
    * remettrait à `null` une source légitime.
    */
   readonly urlsAutorisees?: ReadonlyArray<string>;
+  /**
+   * Ce qu'il reste sous le plafond de coût du rôle au moment de l'appel (posé par `appelerRole`) :
+   * relu par l'appel avant chaque reprise d'un tour en pause.
+   */
+  readonly resteRoleUsd?: number;
 }
 
 export interface SourceLue {
@@ -292,7 +299,17 @@ export async function appelerRole(
   ) {
     throw new PlafondAtteintError("Plafond atteint ou dépassable : aucun appel", role);
   }
-  const reponse = await appel({ ...requete, role, modele });
+  const resteRoleUsd = PLAFOND_ROLE_USD[role] - (compteur.parRole[role] ?? 0);
+  let reponse: ReponseModele;
+  try {
+    reponse = await appel({ ...requete, role, modele, resteRoleUsd });
+  } catch (e) {
+    // Arrêt au plafond en cours d'appel : ce qui a été payé reste compté dans le total du contenu.
+    if (e instanceof PlafondAtteintError && e.coutUsd !== undefined) {
+      compteur.ajouterExterne(e.coutUsd);
+    }
+    throw e;
+  }
   compteur.ajouter(role, reponse.coutUsd);
   return reponse;
 }
@@ -303,6 +320,19 @@ export interface Correction {
   readonly section: number | "directAnswer" | "faq" | "global";
   readonly probleme: string;
   readonly attendu: string;
+  /** C44 : ce que le vérificateur de faits vise exactement (jamais relu dans le texte libre). */
+  readonly verification?: CibleVerification;
+}
+
+/** Cible structurée d'une correction du vérificateur : une affirmation OU un lien. */
+export interface CibleVerification {
+  readonly motif: string;
+  /** Affirmation telle que citée (copie de la phrase, ou d'une partie). */
+  readonly affirmation?: string;
+  /** Adresse du lien mort (ou non testable, pour un avertissement). */
+  readonly url?: string;
+  /** Statut HTTP obtenu ; `null` = aucune réponse. */
+  readonly statut?: number | null;
 }
 
 /**
@@ -627,6 +657,8 @@ export async function lireJsonAvecUneCorrection<T>(
   // Déjà mis en forme par un 2e appel contraint : pas de redemande payante, la réparation de forme du
   // code (lireJson) a déjà joué ; on rend l'échec tel quel (au plus 2 appels pour un rôle à outils).
   if (reponse.dejaMisEnForme === true) return premiere;
+  // Refus du modèle : une mise en forme ne sauverait rien, pas de relance payée.
+  if (reponse.arret === "refusal") return premiere;
   const tronquee = estReponseTronquee(reponse);
   if (extraireObjet(reponse.texte) === null && !tronquee) return premiere;
   let correction: ReponseModele;
@@ -841,11 +873,59 @@ const MOTIFS_MARQUE: ReadonlyArray<readonly [string, RegExp]> = [
   ["promesse_marche_public", PROMESSE_MARCHE_PUBLIC],
 ];
 
-/** Détection déterministe (code, pas modèle) : rend les codes de règles de marque violées. */
-export function verifierReglesMarque(texte: string): string[] {
+// Code « avocat » : la règle vise une prétendue relecture par un avocat, pas le NOM d'une source citée.
+const LIEN_ENTIER = /(<a(?=[\s>])[^<>]*>)((?:(?!<a[\s>])[\s\S])*?)<\/a>/gi;
+/** Lu sans accents. Dans la phrase du lien, un de ces mots maintient le refus. */
+const PHRASE_DE_RELECTURE =
+  /(?<![\p{L}])(?:relu|reli[rst]|relecture|valid|verifi|approuv|approbation|redig|redaction|certifi|controlee?s?\s+par)/iu;
+/** Fin de phrase : ponctuation puis majuscule (hors abréviation), ou fin de bloc non annoncée par « : ». */
+const FIN_DE_PHRASE =
+  /(?<!(?<![\p{L}])(?:\p{Lu}|Me|MM|Mme|Dr|Pr|St|art|cf|p)\.)(?<=[.!?…])\s+(?=[\p{Lu}«"\uE000])|(?<![:\s])\s*<\/(?:p|li|h[1-6]|td|th|tr|div|ul|ol|table|blockquote)>/u;
+const MARQUE_LIEN = "\uE000";
+
+/**
+ * Texte lu par le seul code « avocat » : l'adresse et le texte d'un lien vers une source du dossier
+ * (adresse EXACTE, comme au contrôle des liens) sont neutralisés, sauf si la phrase du lien parle de
+ * relecture ou de validation.
+ */
+function sansNomsDeSources(texte: string, adresses: ReadonlyArray<string>): string {
+  const sources = new Set(adresses.filter((u) => /^https?:\/\//i.test(u)));
+  const liens: Array<{ entier: string; neutre: string; lu: string }> = [];
+  const marque = texte.replace(LIEN_ENTIER, (entier, ouvrante: string, ancre: string) => {
+    const hrefs = hrefsDe(ouvrante);
+    if (hrefs.length !== 1 || !sources.has(hrefs[0]!)) return entier;
+    const neutre = `${ouvrante.split(hrefs[0]!).join("")}source</a>`;
+    liens.push({ entier, neutre, lu: ancre });
+    return `${MARQUE_LIEN}${liens.length - 1}${MARQUE_LIEN}`;
+  });
+  if (liens.length === 0) return texte;
+  const gardes = new Set<number>();
+  for (const phrase of marque.split(FIN_DE_PHRASE)) {
+    const dedans = [...phrase.matchAll(/\uE000(\d+)\uE000/g)].map((m) => Number(m[1]));
+    if (dedans.length === 0) continue;
+    const lisible = texteLu(phrase.replace(/\uE000(\d+)\uE000/g, (_, i) => liens[Number(i)]!.lu))
+      .replace(/<[^>]*>/g, " ")
+      .normalize("NFD")
+      .replace(/\p{M}/gu, "");
+    if (PHRASE_DE_RELECTURE.test(lisible)) for (const i of dedans) gardes.add(i);
+  }
+  return marque.replace(/\uE000(\d+)\uE000/g, (_, i) =>
+    gardes.has(Number(i)) ? liens[Number(i)]!.entier : liens[Number(i)]!.neutre,
+  );
+}
+
+/**
+ * Détection déterministe (code, pas modèle) : rend les codes de règles de marque violées.
+ * `adressesSources` : adresses du dossier de l'article ; ne change que le code « avocat ».
+ */
+export function verifierReglesMarque(
+  texte: string,
+  adressesSources?: ReadonlyArray<string>,
+): string[] {
   const lu = texteLu(texte);
+  const luAvocat = adressesSources ? sansNomsDeSources(texte, adressesSources) : texte;
   const codes = MOTIFS_MARQUE.filter(([code, motif]) =>
-    motif.test(code === "ville_siege" ? lu : texte),
+    motif.test(code === "ville_siege" ? lu : code === "avocat" ? luAvocat : texte),
   ).map(([code]) => code);
   if (compterAppelsAction(texte) > CTA_MAX) codes.push("cta_multiple");
   return codes;

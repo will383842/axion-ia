@@ -229,6 +229,8 @@ export const EXCLUDED_FROM_INDEX: ReadonlyArray<PathnameKey> = [
   "/design",
   "/components",
   "/desabonnement",
+  // Page du robot de collecte : `noindex`, hors plan du site.
+  "/robot",
   "/mes-donnees",
   // Audit méta-cert 2026-05-15 AGENT 13 P1-1 — `/mes-donnees/export` exposait
   // un statut HTML `robots:noindex` mais figurait dans `sitemap/pages.xml`

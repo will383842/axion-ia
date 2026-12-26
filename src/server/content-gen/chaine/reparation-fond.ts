@@ -1,0 +1,534 @@
+/**
+ * C44 : réparation MÉCANIQUE d'un article au plafond de réécritures (module pur, aucun appel de modèle).
+ *
+ * Elle ne fait que RETIRER : la phrase entière qui porte un chiffre signalé (`chiffre_hors_dossier`,
+ * `chiffre_sans_source`), ou la balise d'un lien signalé (`lien_non_autorise`), texte gardé seulement si
+ * la phrase ne porte ni chiffre, ni attribution, ni renvoi (sinon la phrase part). Après une phrase
+ * retirée, la suivante du même bloc part aussi si elle la reprend (« Ce chiffre », « Cela »…), de proche
+ * en proche. Aucun fait, chiffre, source ou lien n'est ajouté ou modifié. Les autres défauts de fond
+ * bloquent toujours.
+ *
+ * Elle renonce (et l'abandon reste celui d'avant) si : un autre défaut de fond est présent ; plus de
+ * `PART_MAX_MOTS_RETIRES` des mots partiraient ; une phrase à retirer coupe une balise ; le chiffre est
+ * dans un intertitre ou un tableau ; un paragraphe, la réponse directe ou une réponse de FAQ deviendrait
+ * vide (une question de FAQ entière peut partir si le minimum reste tenu) ; ou la même analyse
+ * (`analyserArticle`) trouve encore un défaut de fond après les retraits.
+ *
+ * Deux entrées, mêmes garde-fous : `reparerDefautsDeFond` (défauts vus par le code dans le texte du
+ * rédacteur) et `reparerDefautsDuVerificateur` (affirmations et liens morts cités par le vérificateur de
+ * faits). La borne de mots est CUMULÉE entre les deux, sur le texte d'avant la première.
+ */
+
+import { motifsAutorite } from "../fact-check/autorites-sans-source";
+import { extraireApports } from "../porte-qualite/apports";
+import { baliseEquilibree } from "../quality/faits-avant-publication";
+import { estCorrectionGrave, hrefsDe, type Correction } from "./roles/commun";
+import { LONGUEUR_MIN_AFFIRMATION, correspond } from "./roles/correspondance-phrases";
+import { marquerBlocsHypotheses, nombresDe } from "./roles/nombres";
+import {
+  analyserArticle,
+  creerControleChiffres,
+  creerControleLiens,
+  decouperSections,
+  sansBalises,
+  segmenter,
+  type ArticleRedige,
+  type EntreeRedaction,
+} from "./roles/redacteur";
+import { compterMotsContenu, normaliserTitre } from "./roles/structure-hn";
+
+export const PART_MAX_MOTS_RETIRES = 0.2;
+/** Minimum de la porte (G2, `SEUILS_GEO.faqMin`) ; gabarit FAQ : `QUESTIONS_FAQ_MIN`. Verrouillés par test. */
+export const FAQ_MIN_APRES_RETRAIT = 5;
+export const FAQ_MIN_APRES_RETRAIT_GABARIT_FAQ = 6;
+
+export const CODES_REPARABLES: ReadonlySet<string> = new Set([
+  "chiffre_hors_dossier",
+  "chiffre_sans_source",
+  "lien_non_autorise",
+]);
+
+export interface Retrait {
+  readonly section: Correction["section"];
+  readonly motif: string;
+  /** `phrase` : texte de la phrase (ou de la question) retirée ; `lien` : adresse de la balise enlevée. */
+  readonly nature: "phrase" | "lien";
+  readonly texte: string;
+}
+
+/** Mots retirés par les réparations déjà faites, rapportés au texte d'avant la PREMIÈRE. */
+export interface CumulRetraits {
+  readonly motsReference: number;
+  readonly motsRetires: number;
+}
+
+export type ResultatReparationFond =
+  | {
+      readonly ok: true;
+      readonly article: ArticleRedige;
+      readonly retraits: ReadonlyArray<Retrait>;
+      /** Résultat de la même analyse sur l'article réparé : plus aucun défaut de fond. */
+      readonly problemes: ReadonlyArray<Correction>;
+      /** À passer à la réparation suivante : la borne de mots porte sur la somme. */
+      readonly cumul: CumulRetraits;
+    }
+  | { readonly ok: false; readonly raison: string };
+
+class Renoncer extends Error {}
+
+const ABREVIATION = /(?:^|[\s(«"'’>])(?:art|M|MM|Mme|Dr|p|pp|cf|env|n|St|vol|éd|min|max)\.$/u;
+
+/** Phrases d'un fragment (HTML gardé). Une abréviation courante ne termine pas une phrase. */
+function phrases(contenu: string): string[] {
+  // Une balise FERMANTE peut suivre le point (« fin.</a> Suite ») : la phrase s'arrête là aussi.
+  const morceaux = contenu.split(
+    /(?<=[.!?…](?:<\/[a-z][^<>]*>|<!--\/apport-->)*)\s+(?=(?:<[^>]+>)*[«"(]?\s?[\p{Lu}\p{Nd}])/u,
+  );
+  const sortie: string[] = [];
+  for (const m of morceaux) {
+    const avant = sortie[sortie.length - 1];
+    if (avant !== undefined && ABREVIATION.test(avant.replace(/(?:<[^<>]*>)+$/, "")))
+      sortie[sortie.length - 1] = `${avant} ${m}`;
+    else sortie.push(m);
+  }
+  return sortie;
+}
+
+const ATTRIBUTION =
+  /(?<![\p{L}])(?:selon|d['’]après|études?|enquêtes?|sondages?|rapports?|baromètres?|publié\p{L}* par|observe\p{L}*|estime\p{L}*|révèle\p{L}*|indique\p{L}*|souligne\p{L}*|montr\p{L}*|confirm\p{L}*|constat\p{L}*|rappel\p{L}*|recommand\p{L}*|instituts?|observatoires?|cabinets?|chercheu(?:rs?|ses?)|expert(?:e|es|s)?|source)(?![\p{L}])/iu;
+/** Renvoi vers une page ou une source : sans le lien, la phrase annoncerait ce qui n'est plus là. */
+const RENVOI =
+  /(?<![\p{L}\p{N}])(?:voir|voyez|consultez|consulter|lisez|lire|découvrez|cliquez|retrouvez|rendez-vous\s+sur|ici|ci-dessous|ci-dessus|ci-contre|ce\s+lien|cette\s+page|ce\s+guide|cet\s+article|cette\s+étude|ce\s+rapport|notre\s+page|notre\s+guide|notre\s+article|en\s+savoir\s+plus)(?![\p{L}\p{N}])/iu;
+/** Début de phrase qui reprend la précédente (testé sur le texte sans balises). */
+const REPRISE =
+  /^[«"“(\s]*(?:ce\s+chiffre|ces\s+chiffres|cette\s+part|cette\s+proportion|ce\s+taux|ce\s+résultat|cet\s+écart|cette\s+hausse|cette\s+baisse|cela|ceci|c(?:['’]|&apos;)\s*est|ce\s+qui|soit|autrement\s+dit|en\s+d(?:['’]|&apos;)\s*autres\s+termes|ainsi|donc|par\s+conséquent|à\s+l(?:['’]|&apos;)\s*inverse|en\s+revanche)(?![\p{L}\p{N}])/iu;
+/** Sigle d'organisme (INSEE, CNIL, OCDE…). */
+const SIGLE = /(?<![\p{L}\p{N}-])(?!TPE|PME|ETI|FAQ|RGPD)\p{Lu}{3,}(?![\p{L}\p{N}-])/u;
+
+/** Dans le doute : attribution (la phrase part, rien n'est gardé à tort). */
+function attribueAUnOrganisme(e: EntreeRedaction, texte: string, ancres: string[]): boolean {
+  if (motifsAutorite(texte).length > 0 || ATTRIBUTION.test(texte) || SIGLE.test(texte)) return true;
+  const bas = texte.toLowerCase();
+  if (e.faits.some((f) => f.editeur && bas.includes(f.editeur.toLowerCase()))) return true;
+  // Le texte du lien nomme quelqu'un (majuscule hors début de phrase) : un organisme possible.
+  return ancres.some((a) => {
+    // Une adresse écrite en clair resterait à l'écran sans son lien.
+    if (/https?:|www\./i.test(a)) return true;
+    const i = texte.indexOf(a);
+    return /\p{Lu}/u.test(i === 0 ? a.slice(1) : a);
+  });
+}
+
+const LIEN = /<a(?=[\s>])[^>]*>([\s\S]*?)<\/a>/gi;
+
+interface Contexte {
+  readonly e: EntreeRedaction;
+  readonly chiffres: ReturnType<typeof creerControleChiffres>;
+  readonly lienPermis: (href: string) => boolean;
+  readonly motifLien: string;
+  /** Vérificateur seulement : motif du retrait si cette phrase est visée, sinon `null`. */
+  readonly viser?: (texte: string, section: Correction["section"]) => string | null;
+  readonly retraits: Retrait[];
+}
+
+const MARQUEURS_APPORT = /<!--(?:apport:[A-D]|\/apport)-->/g;
+
+/**
+ * Nettoie un fragment de texte suivi (contenu d'un `<p>` ou d'un `<li>`, réponse directe, réponse de
+ * FAQ). `html` / `citation` : ce que le contrat de faits attend (voir `creerControleChiffres`).
+ */
+function nettoyer(
+  x: Contexte,
+  contenu: string,
+  section: Correction["section"],
+  html: string | null,
+  citation: string,
+): string {
+  const gardees: string[] = [];
+  let change = false;
+  // Contexte du contrôle : le texte du bloc entier, comme dans `analyserArticle`.
+  const contexte = html === null ? citation : sansBalises(html);
+  let precedenteRetiree = false;
+  for (const phrase of phrases(contenu)) {
+    const texte = sansBalises(phrase);
+    const chiffres = x.chiffres(texte, html, contexte);
+    const mauvais = hrefsDe(phrase).filter((h) => !x.lienPermis(h));
+    const vise = x.viser?.(texte, section) ?? null;
+    const reprise = precedenteRetiree && REPRISE.test(texte);
+    precedenteRetiree = false;
+    if (vise === null && chiffres.length === 0 && mauvais.length === 0 && !reprise) {
+      gardees.push(phrase);
+      continue;
+    }
+    if (mauvais.includes("#balise-illisible")) throw new Renoncer("balise de lien illisible");
+    change = true;
+    if (vise === null && chiffres.length === 0 && !reprise) {
+      const ancres: string[] = [];
+      const hrefsRetires: string[] = [];
+      const sansLien = phrase.replace(LIEN, (balise: string, interieur: string) => {
+        const ouvrante = balise.slice(0, balise.indexOf(">") + 1);
+        const hrefs = hrefsDe(ouvrante);
+        if (hrefs.every((h) => x.lienPermis(h))) return balise;
+        ancres.push(sansBalises(interieur));
+        hrefsRetires.push(...hrefs);
+        return interieur;
+      });
+      const aChiffre = /\p{Nd}/u.test(texte) || nombresDe(texte).length > 0;
+      if (
+        !aChiffre &&
+        !RENVOI.test(texte) &&
+        !attribueAUnOrganisme(x.e, texte, ancres) &&
+        hrefsDe(sansLien).every((h) => x.lienPermis(h))
+      ) {
+        for (const h of hrefsRetires) {
+          x.retraits.push({ section, motif: x.motifLien, nature: "lien", texte: h });
+        }
+        gardees.push(sansLien);
+        continue;
+      }
+    }
+    if (!baliseEquilibree(phrase) || /<[^>]*$/.test(phrase) || /^[^<]*>/.test(phrase)) {
+      throw new Renoncer("une phrase à retirer coupe une balise HTML");
+    }
+    x.retraits.push({
+      section,
+      motif:
+        vise ?? chiffres[0]?.probleme ?? (mauvais.length > 0 ? x.motifLien : "reprise_sans_phrase"),
+      nature: "phrase",
+      texte,
+    });
+    // Le marqueur d'un apport reste en place : la fin (ou le début) du bloc ne devient pas orpheline.
+    const marqueurs = x.viser ? (phrase.match(MARQUEURS_APPORT) ?? []) : [];
+    if (marqueurs.length > 0) gardees.push(marqueurs.join(""));
+    precedenteRetiree = true;
+  }
+  return change ? gardees.join(" ").trim() : contenu;
+}
+
+const estVide = (html: string) => !/[\p{L}\p{N}]/u.test(sansBalises(html));
+
+/** Un fragment (introduction ou section) : seuls les `<p>` et `<li>` hors tableau sont touchés. */
+function nettoyerFragment(x: Contexte, html: string, section: Correction["section"]): string {
+  const segments = segmenter(html);
+  const hypotheses = marquerBlocsHypotheses(segments);
+  let profondeurTable = 0;
+  return segments
+    .map((seg, k) => {
+      const dansTable = profondeurTable > 0;
+      profondeurTable +=
+        (seg.match(/<table(?=[\s>])/gi)?.length ?? 0) - (seg.match(/<\/table>/gi)?.length ?? 0);
+      const bloc = /^<(p|li)(\s[^>]*)?>([\s\S]*?)<\/\1>/i.exec(seg);
+      if (!bloc || hypotheses[k]) return seg;
+      const [entier, balise, attrs, contenu] = bloc as unknown as [
+        string,
+        string,
+        string?,
+        string?,
+      ];
+      const propre = nettoyer(x, contenu ?? "", section, seg, "");
+      if (propre === (contenu ?? "")) return seg;
+      if (dansTable) throw new Renoncer("le défaut est dans un tableau");
+      if (estVide(propre)) throw new Renoncer("un paragraphe deviendrait vide");
+      return `<${balise}${attrs ?? ""}>${propre}</${balise}>${seg.slice(entier.length)}`;
+    })
+    .join("");
+}
+
+function mots(a: ArticleRedige): number {
+  return (
+    compterMotsContenu(a.directAnswer) +
+    compterMotsContenu(sansBalises(a.bodyHtml)) +
+    a.faq.reduce((n, f) => n + compterMotsContenu(f.question) + compterMotsContenu(f.answer), 0)
+  );
+}
+
+function nettoyerFaq(x: Contexte, a: ArticleRedige): ArticleRedige["faq"] {
+  const sortie: Array<{ question: string; answer: string }> = [];
+  let retirees = 0;
+  for (const f of a.faq) {
+    const tout = `${f.question} ${f.answer}`;
+    const enQuestion =
+      x.chiffres(f.question, null, tout).length > 0 ||
+      (x.viser?.(f.question, "faq") ?? null) !== null ||
+      hrefsDe(f.question).some((h) => !x.lienPermis(h));
+    const avant = x.retraits.length;
+    const answer = enQuestion ? "" : nettoyer(x, f.answer, "faq", null, tout);
+    if (!enQuestion && !estVide(answer)) {
+      sortie.push({ question: f.question, answer });
+      continue;
+    }
+    // La question entière part : un seul avis, avec son texte complet.
+    x.retraits.splice(avant);
+    x.retraits.push({
+      section: "faq",
+      motif: "question de FAQ entière",
+      nature: "phrase",
+      texte: sansBalises(tout),
+    });
+    retirees += 1;
+  }
+  const minimum =
+    x.e.structure.gabaritCible === "faq"
+      ? FAQ_MIN_APRES_RETRAIT_GABARIT_FAQ
+      : FAQ_MIN_APRES_RETRAIT;
+  if (retirees > 0 && sortie.length < minimum) {
+    throw new Renoncer(`la FAQ tomberait sous ${minimum} questions, ou une réponse serait vide`);
+  }
+  return sortie;
+}
+
+/**
+ * Retraits, garde-fous communs, puis la même analyse que le rédacteur. `controler` : vérifications
+ * propres à l'appelant sur l'article réparé (lève `Renoncer`).
+ */
+function appliquer(
+  x: Contexte,
+  article: ArticleRedige,
+  cumul: CumulRetraits | undefined,
+  controler: (repare: ArticleRedige) => void = () => undefined,
+): ResultatReparationFond {
+  const directAnswer = nettoyer(
+    x,
+    article.directAnswer,
+    "directAnswer",
+    null,
+    article.directAnswer,
+  );
+  if (directAnswer !== article.directAnswer && estVide(directAnswer)) {
+    throw new Renoncer("la réponse directe deviendrait vide");
+  }
+  const { avant, sections } = decouperSections(article.bodyHtml);
+  const bodyHtml =
+    nettoyerFragment(x, avant, "global") +
+    sections.map((s, i) => nettoyerFragment(x, s, i)).join("");
+  const repare: ArticleRedige = {
+    ...article,
+    directAnswer,
+    bodyHtml,
+    faq: nettoyerFaq(x, article),
+  };
+  if (x.retraits.length === 0) throw new Renoncer("rien à retirer dans le texte courant");
+  const total = mots(article);
+  const motsReference = cumul?.motsReference ?? total;
+  const motsRetires = (cumul?.motsRetires ?? 0) + total - mots(repare);
+  if (motsReference === 0 || motsRetires / motsReference > PART_MAX_MOTS_RETIRES) {
+    throw new Renoncer(`plus de ${PART_MAX_MOTS_RETIRES * 100} % des mots à retirer`);
+  }
+  controler(repare);
+  const problemes = analyserArticle(x.e, repare);
+  const restants = problemes.filter((c) => estCorrectionGrave(c));
+  if (restants.length > 0) {
+    // Chiffre d'intertitre ou de tableau, source partie avec une phrase…
+    throw new Renoncer(
+      `défaut restant après retrait : ${[...new Set(restants.map((c) => c.probleme))].join(", ")}`,
+    );
+  }
+  return {
+    ok: true,
+    article: repare,
+    retraits: x.retraits,
+    problemes,
+    cumul: { motsReference, motsRetires },
+  };
+}
+
+function renoncerOuLever(err: unknown): ResultatReparationFond {
+  if (err instanceof Renoncer) return { ok: false, raison: err.message };
+  throw err;
+}
+
+export function reparerDefautsDeFond(
+  e: EntreeRedaction,
+  article: ArticleRedige,
+  corrections: ReadonlyArray<Correction>,
+  cumul?: CumulRetraits,
+): ResultatReparationFond {
+  const fond = corrections.filter((c) => estCorrectionGrave(c));
+  if (fond.length === 0) return { ok: false, raison: "aucun défaut de fond" };
+  const autres = fond.filter((c) => !CODES_REPARABLES.has(c.probleme));
+  if (autres.length > 0) {
+    return {
+      ok: false,
+      raison: `défaut non réparable : ${[...new Set(autres.map((c) => c.probleme))].join(", ")}`,
+    };
+  }
+  const x: Contexte = {
+    e,
+    chiffres: creerControleChiffres(e),
+    lienPermis: creerControleLiens(e),
+    motifLien: "lien_non_autorise",
+    retraits: [],
+  };
+  try {
+    return appliquer(x, article, cumul);
+  } catch (err) {
+    return renoncerOuLever(err);
+  }
+}
+
+// ── Défauts cités par le vérificateur de faits ──────────────────────────────────────────────────
+
+/** Une phrase de l'article (texte normalisé) ; `retirable` faux : intertitre, tableau, hypothèses. */
+interface Unite {
+  readonly section: Correction["section"];
+  readonly texte: string;
+  readonly retirable: boolean;
+}
+
+const norme = (html: string) => normaliserTitre(sansBalises(html));
+
+function unitesDe(a: ArticleRedige): Unite[] {
+  const unites: Unite[] = [];
+  const ajouter = (html: string, section: Correction["section"], retirable: boolean) => {
+    for (const p of phrases(html)) {
+      const texte = norme(p);
+      if (texte !== "") unites.push({ section, texte, retirable });
+    }
+  };
+  ajouter(a.directAnswer, "directAnswer", true);
+  const { avant, sections } = decouperSections(a.bodyHtml);
+  [avant, ...sections].forEach((html, n) => {
+    const section = n === 0 ? ("global" as const) : n - 1;
+    const segments = segmenter(html);
+    const hypotheses = marquerBlocsHypotheses(segments);
+    let profondeurTable = 0;
+    segments.forEach((seg, k) => {
+      const dansTable = profondeurTable > 0;
+      profondeurTable +=
+        (seg.match(/<table(?=[\s>])/gi)?.length ?? 0) - (seg.match(/<\/table>/gi)?.length ?? 0);
+      const bloc = /^<(p|li)(?:\s[^>]*)?>([\s\S]*?)<\/\1>/i.exec(seg);
+      if (bloc) ajouter(bloc[2] ?? "", section, !dansTable && hypotheses[k] !== true);
+      ajouter(bloc ? seg.slice(bloc[0].length) : seg, section, false);
+    });
+  });
+  for (const f of a.faq) {
+    const question = norme(f.question);
+    if (question !== "") unites.push({ section: "faq", texte: question, retirable: true });
+    ajouter(f.answer, "faq", true);
+  }
+  return unites;
+}
+
+/** Mots entiers seulement : « 5 salariés » n'est pas dans « 15 salariés ». */
+const contient = (texte: string, cherche: string) => ` ${texte} `.includes(` ${cherche} `);
+
+/**
+ * Texte normalisé à chercher : l'affirmation, sans l'intertitre qui la précède quand le vérificateur
+ * les a lus d'une traite (un titre sans ponctuation se colle à la première phrase de la section).
+ */
+function sansIntertitre(a: string, article: ArticleRedige, section: Correction["section"]): string {
+  if (typeof section !== "number") return a;
+  const html = decouperSections(article.bodyHtml).sections[section] ?? "";
+  for (const m of html.matchAll(/<(h[2-6])(?:\s[^>]*)?>([\s\S]*?)<\/\1>/gi)) {
+    const titre = norme(m[2] ?? "");
+    if (titre !== "" && a.startsWith(`${titre} `)) return a.slice(titre.length + 1);
+  }
+  return a;
+}
+
+/** La phrase visée, retrouvée de façon UNIQUE dans sa section (« global » : dans tout l'article). */
+function localiser(
+  article: ArticleRedige,
+  unites: ReadonlyArray<Unite>,
+  affirmation: string,
+  section: Correction["section"],
+): { unite: Unite; cherche: string } {
+  const lisible = (a: string) => a.length >= LONGUEUR_MIN_AFFIRMATION && a.split(" ").length >= 3;
+  const trouver = (a: string) =>
+    unites.filter((u) => (section === "global" || u.section === section) && contient(u.texte, a));
+  let cherche = normaliserTitre(affirmation);
+  if (!lisible(cherche)) throw new Renoncer("affirmation trop courte pour désigner une phrase");
+  let trouvees: Unite[] = [];
+  const essayer = (texte: string) => {
+    for (const a of [texte, sansIntertitre(texte, article, section)]) {
+      if (trouvees.length > 0 || !lisible(a)) continue;
+      trouvees = trouver(a);
+      if (trouvees.length > 0) cherche = a;
+    }
+  };
+  essayer(cherche);
+  // Un seul autre essai, sans la parenthèse finale (commentaire ajouté par le vérificateur),
+  // retirée AVANT la normalisation, qui effacerait les parenthèses.
+  const sansParenthese = affirmation.replace(/\s*\([^()]*\)(?=\s*[.!?…]?\s*$)/, "");
+  if (trouvees.length === 0 && sansParenthese !== affirmation) {
+    essayer(normaliserTitre(sansParenthese));
+  }
+  if (trouvees.length === 0) {
+    throw new Renoncer(`affirmation introuvable dans la section ${String(section)}`);
+  }
+  if (trouvees.length > 1) {
+    throw new Renoncer(`affirmation ambiguë dans la section ${String(section)}`);
+  }
+  const unite = trouvees[0]!;
+  if (!unite.retirable) {
+    throw new Renoncer("affirmation dans un intertitre, un tableau ou un bloc d'hypothèses");
+  }
+  return { unite, cherche };
+}
+
+const tousLesLiens = (a: ArticleRedige): string[] =>
+  [a.directAnswer, a.bodyHtml, ...a.faq.flatMap((f) => [f.question, f.answer])].flatMap(hrefsDe);
+
+/** Un bloc `<!--apport:X-->` ne doit ni disparaître ni se vider : il compte à la porte (B07). */
+function controlerApports(avant: ArticleRedige, apres: ArticleRedige): void {
+  const a = extraireApports(avant.bodyHtml);
+  const b = extraireApports(apres.bodyHtml);
+  if (a.length !== b.length || b.some((bloc, i) => estVide(bloc.html) && !estVide(a[i]!.html))) {
+    throw new Renoncer("un bloc apport deviendrait vide");
+  }
+}
+
+/**
+ * Retire les phrases que le vérificateur n'a pas confirmées et les liens morts qu'il a trouvés (toutes
+ * leurs occurrences). Lit seulement les champs structurés `verification`. Tout ou rien : une seule cible
+ * introuvable, ambiguë ou intouchable, et l'article d'avant est rendu tel quel (`ok: false`).
+ */
+export function reparerDefautsDuVerificateur(
+  e: EntreeRedaction,
+  article: ArticleRedige,
+  corrections: ReadonlyArray<Correction>,
+  cumul?: CumulRetraits,
+): ResultatReparationFond {
+  if (corrections.some((c) => !c.verification?.url && !c.verification?.affirmation)) {
+    return { ok: false, raison: "défaut du vérificateur sans cible précise" };
+  }
+  try {
+    const unites = unitesDe(article);
+    const vises = new Map<string, string>();
+    const cherches: string[] = [];
+    const morts = new Set<string>();
+    const cle = (section: Correction["section"], texte: string) => `${String(section)}|${texte}`;
+    for (const c of corrections) {
+      const v = c.verification!;
+      if (v.url) morts.add(v.url);
+      else {
+        const { unite, cherche } = localiser(article, unites, v.affirmation!, c.section);
+        vises.set(cle(unite.section, unite.texte), `verificateur, ${v.motif}`);
+        cherches.push(cherche);
+      }
+    }
+    if (vises.size === 0 && morts.size === 0) throw new Renoncer("aucun défaut du vérificateur");
+    const x: Contexte = {
+      e,
+      // Les chiffres ont déjà passé le contrat du rédacteur ; l'analyse finale les rejoue.
+      chiffres: () => [],
+      lienPermis: (href) => !morts.has(href) && href !== "#balise-illisible",
+      motifLien: "lien_mort",
+      viser: (texte, section) => vises.get(cle(section, normaliserTitre(texte))) ?? null,
+      retraits: [],
+    };
+    return appliquer(x, article, cumul, (repare) => {
+      // Rien de ce qui a été refusé ne doit survivre, ici ou dans une autre partie de l'article.
+      const restantes = unitesDe(repare);
+      if (
+        cherches.some((a) => restantes.some((u) => contient(u.texte, a) || correspond(u.texte, a)))
+      )
+        throw new Renoncer("affirmation encore présente ailleurs dans l'article");
+      if (tousLesLiens(repare).some((h) => morts.has(h)))
+        throw new Renoncer("lien mort hors du texte courant");
+      controlerApports(article, repare);
+    });
+  } catch (err) {
+    return renoncerOuLever(err);
+  }
+}

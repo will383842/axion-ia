@@ -22,34 +22,32 @@ export const idTacheRelecture = (jobId: string): string => `${NOM_TACHE_RELECTUR
  * job qui n'est plus `running_qa` ou qui n'est pas un dépôt manuel. Rend vrai si le repli a eu lieu.
  */
 export async function replierEnRelectureHumaine(jobId: string, motif: string): Promise<boolean> {
-  const job = await prisma.contentGenJob.findUnique({
-    where: { id: jobId },
-    select: { status: true, createdBy: true, outputJsonRaw: true },
-  });
-  if (!job || job.createdBy !== CREATEUR_DEPOT || job.status !== "running_qa") return false;
-  // Job terminé : la vérification finale payée n'a plus de relance à servir. Rien d'autre ne change,
-  // et un job sorti de `running_qa` depuis la lecture n'est pas réécrit.
-  const o = job.outputJsonRaw;
-  const nettoyage =
-    o && typeof o === "object" && !Array.isArray(o) && CLE_VERIFICATION_PAYEE in o
-      ? [
-          prisma.contentGenJob.updateMany({
-            where: { id: jobId, status: "running_qa" },
-            data: { outputJsonRaw: sansMemoireVerification(o) as never },
-          }),
-        ]
-      : [];
-  await prisma.$transaction([
-    ...nettoyage,
-    prisma.contentGenJob.update({
+  // Lecture et écritures dans UNE transaction, ligne verrouillée : un autre processus ne peut pas
+  // changer le job entre les deux.
+  return prisma.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT id FROM content_gen_jobs WHERE id = ${jobId} FOR UPDATE`;
+    const job = await tx.contentGenJob.findUnique({
+      where: { id: jobId },
+      select: { status: true, createdBy: true, outputJsonRaw: true },
+    });
+    if (!job || job.createdBy !== CREATEUR_DEPOT || job.status !== "running_qa") return false;
+    // Job terminé : la vérification finale payée n'a plus de relance à servir. Rien d'autre ne change.
+    const o = job.outputJsonRaw;
+    if (o && typeof o === "object" && !Array.isArray(o) && CLE_VERIFICATION_PAYEE in o) {
+      await tx.contentGenJob.updateMany({
+        where: { id: jobId, status: "running_qa" },
+        data: { outputJsonRaw: sansMemoireVerification(o) as never },
+      });
+    }
+    await tx.contentGenJob.update({
       where: { id: jobId },
       data: { status: "needs_review", completedAt: new Date(), errorMessage: motif },
-    }),
-    prisma.reviewQueue.upsert({
+    });
+    await tx.reviewQueue.upsert({
       where: { jobId },
       create: { jobId, status: "pending" },
       update: {},
-    }),
-  ]);
-  return true;
+    });
+    return true;
+  });
 }

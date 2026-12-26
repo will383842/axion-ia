@@ -130,15 +130,18 @@ export function AppelFinal2027({
   depuis,
   ligne,
   micro = true,
+  sansCartePied = false,
 }: {
   titre: TexteAccent;
   depuis: string;
   ligne?: string;
   /** Micro-ligne sous le bouton ; fausse quand la phrase est déjà dans `ligne` (maquette des actualités). */
   micro?: boolean;
+  /** Pose `data-appel-final` : la carte d'appel du pied de page s'efface (`nav-2027.css`). */
+  sansCartePied?: boolean;
 }) {
   return (
-    <Section fond="mocha" id="appel-final" etiquette="t-final">
+    <Section fond="mocha" id="appel-final" etiquette="t-final" appelFinal={sansCartePied}>
       <Titre niveau={2} texte={titre} id="t-final" large />
       {ligne ? <p>{ligne}</p> : null}
       <div className="ac-act">

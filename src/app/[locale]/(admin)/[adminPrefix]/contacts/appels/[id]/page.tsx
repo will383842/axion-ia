@@ -16,6 +16,7 @@ import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import { gardeLectureAppels, peutInterdireReservation } from "@/features/admin-calendly/acces";
 import { lireInterdiction } from "@/server/calendly/emails-bloques";
 import { BoutonInterdireAdresse } from "@/components/admin/contacts/BoutonInterdireAdresse";
+import { SectionEmailsManuels } from "@/components/admin/email-manuel/SectionEmailsManuels";
 import { ExternalLink } from "lucide-react";
 import { CalendlyEventEditor } from "@/components/admin/contacts/CalendlyEventEditor";
 import { CreerFicheEtContrat } from "@/components/admin/contacts/CreerFicheEtContrat";
@@ -600,6 +601,11 @@ export default async function AppelDetailPage({ params }: PageProps): Promise<Re
           </details>
         </div>
       </div>
+      {await SectionEmailsManuels({
+        role: (session?.user as { role?: string } | undefined)?.role,
+        entiteType: "CalendlyEvent",
+        entiteId: event.id,
+      })}
     </>
   );
 }

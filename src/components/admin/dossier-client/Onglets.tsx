@@ -445,6 +445,7 @@ export function OngletPersonnes({
   erreur,
   message = null,
   retrait,
+  ecrire,
 }: {
   clientId: string;
   personnes: ReadonlyArray<PersonneDuDossier>;
@@ -454,6 +455,8 @@ export function OngletPersonnes({
   message?: string | null;
   /** Le bloc « Retirer cette personne » (rendu par la page : il lit la base une fois ouvert). */
   retrait?: (personneId: string) => React.ReactNode;
+  /** Le bouton « Écrire un e-mail » d'un contact ; absent quand l'envoi n'est pas permis. */
+  ecrire?: (personneId: string, nom: string) => React.ReactNode;
 }): React.ReactElement {
   return (
     <div>
@@ -494,6 +497,9 @@ export function OngletPersonnes({
                       .map((a) => `${a.email} (${a.nature === "pro" ? "pro" : "perso"})`)
                       .join(" · ")}
                   </p>
+                ) : null}
+                {ecrire && p.adresses.length > 0 ? (
+                  <div className="mt-[var(--space-admin-2)]">{ecrire(p.id, p.nom)}</div>
                 ) : null}
                 {p.roles.length > 0 ? (
                   <p className={`mt-[var(--space-admin-1)] ${mutedCls}`}>

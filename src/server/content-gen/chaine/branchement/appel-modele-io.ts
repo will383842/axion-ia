@@ -48,6 +48,8 @@ import {
   MODELE_OPUS,
   MODELES_ROLES,
   modeleAutorise,
+  PLAFOND_ROLE_USD,
+  PlafondAtteintError,
   type AppelModele,
   type LectureRatee,
   type MesureAppel,
@@ -96,6 +98,18 @@ export function estRefusDeSchema(err: unknown): boolean {
     /output_config|json_schema|schema|structured|grammar|citation/i.test(err.message) &&
     !/credit balance|insufficient/i.test(err.message)
   );
+}
+
+/** Plafond du JOB : réservation refusée « plafond_job », ou garde de l'équipe (reconnue par son nom). */
+function estPlafondJob(e: unknown): boolean {
+  if (e instanceof BlogClaudeRefusError) return e.code === "plafond_job";
+  return e instanceof Error && e.name === "PlafondJobAtteint";
+}
+
+/** Une réponse partielle se lit-elle ? JSON valide pour le rôle, ou à défaut de schéma, un objet JSON. */
+function exploitable(texte: string, schemaJson: SchemaJson | undefined): boolean {
+  if (schemaJson && schemaZodDe(schemaJson)) return jsonValideDuRole(texte, schemaJson) !== null;
+  return jsonDuTexte(texte) !== null;
 }
 
 /** Frais fixes des outils ajoutés à la réservation : recherches payées + texte des pages lues. */
@@ -453,6 +467,25 @@ export function creerAppelModeleChaine(
       return { reponse: rep, coutUsd: cout, entree, sortie: usage.output_tokens };
     };
 
+    // Coût payé par cet appel, toutes passes confondues (le groupe des deux appels compris).
+    let paye = 0;
+    let plafondPendantPause: string | null = null;
+    let partielleGardee = false;
+    // Relu avant CHAQUE reprise : une reprise qui pourrait dépasser le plafond du rôle n'est pas lancée.
+    const plafondAvantReprise = async (): Promise<string | null> => {
+      const reste = requete.resteRoleUsd ?? PLAFOND_ROLE_USD[role];
+      if (paye + estimerCoutMax(modele, requete) > reste + 1e-9) {
+        return `Plafond de coût du rôle ${role} (${PLAFOND_ROLE_USD[role]} $) atteint pendant un tour en pause`;
+      }
+      try {
+        await verifierPlafondJob(jobId);
+      } catch (e) {
+        if (!estPlafondJob(e)) throw e;
+        return `Plafond de coût du job atteint pendant un tour en pause : ${(e as Error).message}`;
+      }
+      return null;
+    };
+
     // Un appel complet : un tour en pause (`pause_turn`, outils web) est repris, la réponse partielle
     // étant renvoyée au modèle, au plus MAX_REPRISES_PAUSE fois. Les pages lues et le texte de TOUTES
     // les passes comptent ; l'arrêt est celui de la dernière.
@@ -469,14 +502,34 @@ export function creerAppelModeleChaine(
       const messages: Array<Record<string, unknown>> = [{ role: "user", content: p.user }];
       const premiere = await passe({ ...p, messages, frais }, partage);
       let { reponse, coutUsd } = premiere;
+      paye += premiere.coutUsd;
       const blocs: Array<ReponseMessages["content"][number]> = [...reponse.content];
       for (
         let n = 0;
         n < MAX_REPRISES_PAUSE && p.avecOutils && reponse.stop_reason === "pause_turn";
         n++
       ) {
-        messages.push({ role: "assistant", content: reponse.content });
-        const suite = await passe({ ...p, messages, frais });
+        let arret = await plafondAvantReprise();
+        let suite: Passe | null = null;
+        if (arret === null) {
+          messages.push({ role: "assistant", content: reponse.content });
+          try {
+            suite = await passe({ ...p, messages, frais });
+          } catch (e) {
+            // La réservation de la reprise est refusée au plafond du job : rien n'est parti.
+            if (!estPlafondJob(e)) throw e;
+            arret = (e as Error).message;
+          }
+        }
+        if (suite === null) {
+          // Réponse partielle gardée si elle se lit ; sinon erreur de plafond, levée après le solde.
+          if (!exploitable(texteDe({ ...reponse, content: blocs }), requete.schemaJson)) {
+            plafondPendantPause = arret;
+          } else partielleGardee = true;
+          console.warn(`[chaine-c34] rôle « ${role} » : pas de reprise, ${arret}`);
+          break;
+        }
+        paye += suite.coutUsd;
         reponse = suite.reponse;
         coutUsd += suite.coutUsd;
         // Séparateur de passes : leurs textes restent sur deux lignes (cf. `texteDe`).
@@ -529,7 +582,7 @@ export function creerAppelModeleChaine(
         sortieGroupe = a1.premiere.sortie;
         premiere = reponse = a1.reponse;
         coutUsd = a1.coutUsd;
-        if (premiere.stop_reason === "end_turn") {
+        if (premiere.stop_reason === "end_turn" || partielleGardee) {
           const texte1 = texteDe(premiere);
           // URL admises : celles de l'appel 1, plus celles que la consigne du rôle fournit elle-même.
           const urls = new Set(
@@ -545,7 +598,7 @@ export function creerAppelModeleChaine(
           if (dejaValide !== null) {
             // Le texte de l'appel 1 est DÉJÀ un JSON valide : pas de second appel (pas de double paiement).
             texteFinal = JSON.stringify(garantirSources(role, dejaValide, urls, retires));
-          } else if (texte1.includes("{")) {
+          } else if (!partielleGardee && texte1.includes("{")) {
             // APPEL 2 : sans outil, AVEC format ; il met en forme, il n'invente rien.
             const a2 = await appelComplet(
               {
@@ -600,6 +653,10 @@ export function creerAppelModeleChaine(
         const lu = jsonDuTexte(texteDe(reponse));
         if (lu !== null) texteFinal = JSON.stringify(normaliserEnums(lu, requete.schemaJson));
       }
+    }
+
+    if (plafondPendantPause !== null) {
+      throw new PlafondAtteintError(plafondPendantPause, role, coutUsd);
     }
 
     const lecturesRatees = lecturesRateesDeLaReponse(premiere);

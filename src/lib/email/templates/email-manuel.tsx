@@ -1,7 +1,7 @@
 /**
  * E-mail — MESSAGE ÉCRIT À LA MAIN depuis la console (chantier e-mails, lot 1 : gabarit seul).
  *
- * Aucun code ne l'émet encore. Le texte est celui que la personne a saisi puis relu dans
+ * Émis par la console (interrupteur éteint). Le texte est celui que la personne a saisi puis relu dans
  * l'aperçu : aucun LLM, aucune réécriture. Famille C (sobre) : le corps EST le message ; le
  * châssis ajoute la soupape « répondez à cet e-mail » et, quand le destinataire est connu du
  * rendu, son lien d'opposition signé.
@@ -39,6 +39,8 @@ interface Payload {
  * d'opposition) et le bloc du premier contact une (politique de confidentialité).
  */
 export const LIENS_MAX_CORPS = 1;
+/** Sans le bloc du premier contact, un lien de plus tient dans le même budget. */
+export const LIENS_MAX_CORPS_SUITE = 2;
 
 /** Longueur maximale de l'origine de l'adresse. */
 export const ORIGINE_ADRESSE_MAX = 200;
@@ -58,8 +60,10 @@ const BLOC = {
     origine: "D'où vient votre adresse : ",
     conservation:
       "Combien de temps : vos coordonnées sont conservées pour suivre nos échanges ; elles ne sont pas supprimées automatiquement, sauf si vous nous demandez de les retirer.",
+    opposition:
+      "Vos droits : vous pouvez à tout moment vous opposer à nos messages, en répondant à cet e-mail ou avec le lien en bas de ce message.",
     droits:
-      "Vos droits : vous pouvez à tout moment vous opposer à nos messages, en répondant à cet e-mail ou avec le lien en bas de ce message. Vous pouvez aussi demander l'accès, la rectification ou l'effacement de vos données, et saisir la CNIL. Tout est détaillé dans notre ",
+      "Vous pouvez aussi demander l'accès, la rectification ou l'effacement de vos données, et saisir la CNIL. Tout est détaillé dans notre ",
     politique: "politique de confidentialité",
     chemin: "/fr/politique-confidentialite",
   },
@@ -71,8 +75,10 @@ const BLOC = {
     origine: "Where we got your address: ",
     conservation:
       "How long: your contact details are kept to follow our exchanges; they are not deleted automatically unless you ask us to remove them.",
+    opposition:
+      "Your rights: you can object to our messages at any time, by replying to this email or with the link at the bottom.",
     droits:
-      "Your rights: you can object to our messages at any time, by replying to this email or with the link at the bottom. You may also ask for access, correction or erasure of your data, and complain to the CNIL. Full details in our ",
+      "You may also ask for access, correction or erasure of your data, and complain to the CNIL. Full details in our ",
     politique: "privacy policy",
     chemin: "/en/privacy-policy",
   },
@@ -178,6 +184,7 @@ export function EmailManuelEmail({
             {information}
           </Text>
           <Text style={styleBloc}>{bloc.conservation}</Text>
+          <Text style={styleBloc}>{bloc.opposition}</Text>
           <Text style={styleBloc}>
             {bloc.droits}
             <a

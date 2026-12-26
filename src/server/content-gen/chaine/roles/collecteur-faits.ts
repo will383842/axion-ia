@@ -145,11 +145,14 @@ export interface ResultatCollecte {
    * schéma + extrait borné de la réponse brute (colonne `preuve`).
    */
   readonly diagnostic?: string;
+  /** Panne de l'API pendant la relance : motif de l'abandon (le bilan reste celui de la 1re passe). */
+  readonly panne?: string;
 }
 
 export const SYSTEM_COLLECTEUR = [
   "Tu es le collecteur de faits d'une équipe éditoriale pour le décideur du public visé (TPE, PME, association, collectivité…, sans priorité).",
   "Tu réponds aux questions factuelles avec des sources PRIMAIRES : statistiques publiques, textes officiels, études, documentation d'éditeurs. Cherche avec web_search, lis avec web_fetch.",
+  "À information égale, préfère une source officielle à un cabinet.",
   "UNE ADRESSE N'EST RECEVABLE QUE SI web_fetch L'A OUVERTE AVEC SUCCÈS. Un résultat de web_search (titre, résumé, citation) n'est PAS une page lue : tout fait tiré d'une page que tu n'as pas ouverte est refusé.",
   `Avant de répondre, ouvre avec web_fetch au moins ${PAGES_A_OUVRIR_MIN} pages d'hôtes différents, avec l'adresse copiée telle quelle depuis les résultats (jamais devinée ni raccourcie). Page inaccessible ? Ouvre une page d'un autre site à la place et ne cite pas celle qui a échoué.`,
   "Tes seuls outils sont web_search et web_fetch. Termine toujours par l'objet JSON demandé.",
@@ -336,6 +339,8 @@ export async function collecterFaits(
   let etatRelance: EtatRelance = raisonDossier === null ? "sans_objet" : "deja_corrigee";
   /** Écarts que la relance a remplacés par un fait retenu : hors du bilan, toujours dans `ecartes`. */
   const remplaces = new Set<EcartFait<RaisonEcartFait>>();
+  /** Panne de l'API pendant la relance : nommée au motif, le bilan de la 1re passe est gardé. */
+  let panne: string | null = null;
   if (raisonDossier !== null && appelsFaits < 2) {
     const avant = appelsFaits;
     const ecartsAvant = new Set(ecartes);
@@ -381,13 +386,21 @@ export async function collecterFaits(
       etatRelance = lue.ok ? "lue" : "illisible";
     } catch (e) {
       // Plafond de coût atteint : on garde le dossier de la 1re passe. Tout le reste remonte.
-      if (!(e instanceof PlafondAtteintError)) throw e;
-      etatRelance = appelsFaits > avant ? "payee_puis_plafond" : "plafond_avant_appel";
+      if (e instanceof PlafondAtteintError) {
+        etatRelance = appelsFaits > avant ? "payee_puis_plafond" : "plafond_avant_appel";
+      } else {
+        const cause = causePanne(e);
+        if (cause === null) throw e;
+        panne = `Panne de l'API pendant la relance de collecte (${cause})`;
+        etatRelance = "panne";
+      }
     }
     raisonDossier = verifierDossier(faits, entree);
   }
   // Aucune des passes n'a rendu de JSON : même verdict qu'avant, avec l'extrait brut de la première.
-  if (!lu.ok && etatRelance !== "lue") return abandonIllisible(lu, reponses, etatRelance);
+  if (!lu.ok && etatRelance !== "lue" && panne === null) {
+    return abandonIllisible(lu, reponses, etatRelance);
+  }
   const desaccords = marquerDesaccords(faits, contradictions, (url) =>
     cleUrl(pagesLues.get(cleUrl(url))?.url ?? url),
   );
@@ -397,15 +410,39 @@ export async function collecterFaits(
     reponses,
     relance: etatRelance,
   });
+  // Coût connu de la collecte : la relance en panne n'en a rendu aucun (le registre fait foi).
+  const depense =
+    panne === null
+      ? ""
+      : ` ; coût dépensé par la collecte ${(compteur.parRole.collecteur ?? 0).toFixed(2)} $ (hors appel en panne)`;
   return {
     verdict: raisonDossier ? "dossier_insuffisant" : "dossier_complet",
     faits: desaccords.faits,
     desaccordsSansPaire: desaccords.sansPaire,
     ecartes,
     raison: raisonDossier,
-    bilan: resume.bilan,
-    ...(raisonDossier ? { diagnostic: resume.detail } : {}),
+    bilan: `${resume.bilan}${depense}`,
+    ...(raisonDossier ? { diagnostic: `${resume.detail}${depense}` } : {}),
+    ...(panne !== null ? { panne } : {}),
   };
+}
+
+/**
+ * L'erreur est-elle une panne de l'API (serveur, débit, délai, réseau) ? Rend sa cause courte, sinon
+ * `null` : annulation, coupure de la chaîne, requête refusée (4xx) ou défaut du code remontent.
+ */
+function causePanne(e: unknown): string | null {
+  if (!(e instanceof Error)) return null;
+  if (e.name === "FactCheckClaudeError") {
+    const { code, status } = e as Error & { code?: unknown; status?: unknown };
+    if (code !== "appel") return null;
+    if (typeof status !== "number") return "réponse illisible ou coupure";
+    return status >= 500 || status === 408 || status === 409 || status === 429
+      ? `HTTP ${status}`
+      : null;
+  }
+  if (e.name === "TimeoutError" || e.name === "AbortError") return "délai dépassé";
+  return e instanceof TypeError && /fetch failed|terminated/i.test(e.message) ? "réseau" : null;
 }
 
 /** Lecture ratée complétée du `stop_reason`, comme le fait `lireJsonAvecUneCorrection`. */

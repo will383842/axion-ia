@@ -289,6 +289,9 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   // Le retrait lit `getStorageBasePath` et `MARQUEUR_EPINGLE` : mêmes racine et marqueur que la
   // réception, pour ne jamais toucher un dossier d'une autre source.
   "src/server/epingles/orphelins.ts",
+  // 2026-12-26 (IMAGES-173) : le test du titre de la galerie rend `CorpsGalerie2027` avec la vraie
+  // liste `MODULES` de la taxonomie, en lecture seule, pour mesurer les titres réellement affichés.
+  "tests/unit/refonte/repli-heros-galerie.spec.ts",
 ]);
 
 function looksLikeImageBank(filePath: string, content: string): boolean {
