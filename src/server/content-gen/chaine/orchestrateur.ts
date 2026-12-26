@@ -778,6 +778,11 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
         ports.appel,
         compteur,
       );
+      if (collecte.panne !== undefined) {
+        // Le bilan des lectures déjà payées va au journal avant l'abandon.
+        if (collecte.bilan !== undefined) await journal("faits", collecte.bilan);
+        throw new Abandon("panne_api", collecte.panne, "collecteur", false, collecte.diagnostic);
+      }
       if (collecte.verdict !== "dossier_complet") {
         throw new Abandon(
           "dossier_insuffisant",
@@ -1970,6 +1975,11 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
         ports.appel,
         compteur,
       );
+      if (collecte.panne !== undefined) {
+        // Le bilan des lectures déjà payées va au journal avant l'abandon.
+        if (collecte.bilan !== undefined) await journal("faits", collecte.bilan);
+        throw new Abandon("panne_api", collecte.panne, "collecteur", false, collecte.diagnostic);
+      }
       if (collecte.verdict !== "dossier_complet") {
         throw new Abandon(
           "dossier_insuffisant",
