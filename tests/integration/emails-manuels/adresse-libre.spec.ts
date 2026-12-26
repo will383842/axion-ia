@@ -1477,6 +1477,18 @@ describe("22. relecture de F8 : une personne effacée reste refusée", () => {
       },
       include: { adresses: true },
     });
+    // Une seconde personne joignable : sans elle, l'ouverture entière est refusée.
+    const joignable = adresse();
+    await db.clientContact.create({
+      data: {
+        clientId: client.id,
+        nom: "Dominique Joignable",
+        origine: "saisie",
+        adresses: {
+          create: { email: joignable, emailHash: hash(joignable), nature: "pro" },
+        },
+      },
+    });
     const adresseB = contact.adresses.find((c) => c.emailHash === hash(b))!;
     expect(
       await informationDue({
