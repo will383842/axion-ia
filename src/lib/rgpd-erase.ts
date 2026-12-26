@@ -41,6 +41,7 @@ import {
   questionnairesDuDirigeant,
 } from "@/features/questionnaire-preaudit/portee-rgpd";
 import { prisma } from "@/lib/prisma";
+import { masquerAdresseDansJetonOp1 } from "@/server/email/opposition-jeton";
 import { neutraliserChangementsEmail } from "@/features/apporteurs-reseau/changement-email-effacement";
 import { neutraliserRappelGarde } from "@/server/equipe/demandes/rappel-garde";
 import { chargeClientAvant, emettreFaitClient } from "@/server/partners-sync/producteurs/client";
@@ -407,9 +408,7 @@ export function masquerAdresseDansTexte(texte: string, adresse: string): string 
     (t, forme) => t.replace(new RegExp(echapperRegex(forme), "gi"), ADRESSE_MASQUEE),
     texte,
   );
-  // Le jeton signe l'adresse en minuscules ; le base64url, lui, respecte la casse.
-  const op1 = Buffer.from(a.toLowerCase(), "utf8").toString("base64url");
-  return sansEcritures.replace(new RegExp(`op1\\.${op1}(?=\\.)`, "g"), `op1.${ADRESSE_MASQUEE}`);
+  return masquerAdresseDansJetonOp1(sansEcritures, a, ADRESSE_MASQUEE);
 }
 
 /**

@@ -13,6 +13,10 @@ vi.mock("@/features/dossier-client/fiche/archivage-liste", () => ({
   separerLesArchivees: async () => h.partage,
 }));
 vi.mock("@/components/admin/qualiopi/ClientBrancheForm", () => ({ ClientBrancheForm: () => null }));
+// Le formulaire « Écrire un e-mail » importe une Server Action (donc next-auth) : neutralisé.
+vi.mock("@/components/admin/email-manuel/FormulaireAdresseLibre", () => ({
+  FormulaireAdresseLibre: () => null,
+}));
 
 import Page from "../page";
 

@@ -41,6 +41,10 @@ vi.mock("@/features/dossier-client/fiche/archivage-liste", () => ({
   }),
 }));
 vi.mock("@/components/admin/qualiopi/ClientBrancheForm", () => ({ ClientBrancheForm: () => null }));
+// Le formulaire « Écrire un e-mail » importe une Server Action (donc next-auth) : neutralisé.
+vi.mock("@/components/admin/email-manuel/FormulaireAdresseLibre", () => ({
+  FormulaireAdresseLibre: () => null,
+}));
 // Le composant de suppression de la fiche importe des Server Actions : on les neutralise.
 vi.mock("@/features/dossier-client/actions-suppression", () => ({
   preparerSuppressionAction: async () => {},

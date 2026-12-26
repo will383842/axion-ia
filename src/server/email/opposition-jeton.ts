@@ -68,6 +68,16 @@ export function normaliserAdresse(email: string): string {
   return email.trim().toLowerCase();
 }
 
+/**
+ * PUR — masque l'adresse lisible portée par un ancien lien `op1` dans un texte conservé
+ * (effacement RGPD). N'émet aucun jeton : il rend l'ancien inutilisable et anonyme.
+ */
+export function masquerAdresseDansJetonOp1(texte: string, email: string, masque: string): string {
+  // Le jeton signe l'adresse en minuscules ; le base64url, lui, respecte la casse.
+  const code = Buffer.from(normaliserAdresse(email), "utf8").toString("base64url");
+  return texte.replace(new RegExp(`op1\\.${code}(?=\\.)`, "g"), () => `op1.${masque}`);
+}
+
 function signer(adresse: string): string {
   return createHmac("sha256", cleSignature())
     .update(adresse)
