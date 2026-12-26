@@ -912,7 +912,7 @@ export async function constaterChallengesAvecEtat(
           code: "challenge_paliers_illisibles",
           titre: "Challenge : paliers illisibles",
           message:
-            "Les paliers de ce challenge ne se lisent pas (absents, en double ou non croissants) : aucune prime n'est créée ni recalculée (une prime validée dont les commandes sont remboursées est tout de même mise à reprendre).",
+            "Les paliers de ce challenge ne se lisent pas (absents, incomplets, en double, non croissants, ou premier palier différent du seuil et de la prime du challenge) : aucune prime n'est créée ni recalculée (une prime validée dont les commandes sont remboursées est tout de même mise à reprendre).",
           cibleType: "challenge",
           cibleId: c.id,
           niveau: "critique",
