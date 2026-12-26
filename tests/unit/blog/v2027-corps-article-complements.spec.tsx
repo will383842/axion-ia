@@ -40,7 +40,10 @@ import {
   CorpsArticle2027,
   type PropsArticle2027,
 } from "../../../src/app/[locale]/blog/_v2027/CorpsArticle";
-import { hrefVilleComplement } from "../../../src/app/[locale]/blog/_v2027/href-ville";
+import {
+  hrefVilleComplement,
+  lienVilleComplement,
+} from "../../../src/app/[locale]/blog/_v2027/href-ville";
 
 const BASE: PropsArticle2027 = {
   titre: "Un titre",
@@ -123,5 +126,34 @@ describe("CorpsArticle2027 : compléments", () => {
     );
     expect(h).toContain('href="/fr/implantations/auvergne-rhone-alpes/lyon"');
     expect(h).not.toContain("bl-ville");
+  });
+});
+
+describe("lien du complément ville : la page formation pour les articles de formation", () => {
+  const lyon = { region: "auvergne-rhone-alpes", slug: "lyon", nom: "Lyon" };
+  const grenoble = { region: "auvergne-rhone-alpes", slug: "grenoble", nom: "Grenoble" };
+  const rendre = (ville: ReturnType<typeof lienVilleComplement>) =>
+    renderToStaticMarkup(<CorpsArticle2027 {...BASE} complements={{ ville }} />);
+
+  it.each(["formation-ia-lyon", "trouver-un-formateur-ia-a-lyon"])("%s → page formation", (s) => {
+    const lien = lienVilleComplement(lyon, s);
+    expect(lien.href).toBe("/fr/formations/par-ville/lyon");
+    const h = rendre(lien);
+    expect(h).toContain(
+      '<a href="/fr/formations/par-ville/lyon">la formation IA en entreprise à Lyon</a>',
+    );
+    expect(h).toContain("voir la page locale");
+  });
+
+  it.each([
+    ["autre sujet à Lyon", lyon, "automatiser-ses-devis-a-lyon"],
+    ["formation à Grenoble (sans page de référence)", grenoble, "formation-ia-grenoble"],
+  ])("%s → page implantation, texte inchangé", (_n, ville, s) => {
+    const lien = lienVilleComplement(ville, s);
+    expect(lien).toEqual({
+      href: hrefVilleComplement(ville.region, ville.slug),
+      nom: ville.nom,
+    });
+    expect(rendre(lien)).toContain(`>l’IA à ${ville.nom}</a>`);
   });
 });
