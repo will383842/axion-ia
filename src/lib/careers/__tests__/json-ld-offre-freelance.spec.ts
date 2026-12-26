@@ -60,7 +60,6 @@ const offre = (surcharge: Record<string, unknown> = {}): JobOffer =>
     publishedAt: new Date("2026-06-01T00:00:00.000Z"),
     validThrough: null,
     filledAt: null,
-    updatedAt: new Date("2026-06-01T00:00:00.000Z"),
     ...surcharge,
   }) as unknown as JobOffer;
 

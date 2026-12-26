@@ -606,7 +606,7 @@ export async function setJobOfferFilledAction(
 
 /**
  * Republie une offre TOUJOURS OUVERTE : `publishedAt = maintenant` → le
- * `datePosted` du JSON-LD (updatedAt, cf. job-posting.ts) et le
+ * `datePosted` du JSON-LD (publishedAt ?? datePosted, cf. job-posting.ts) et le
  * `lastmod` sitemap (updatedAt) suivent, puis ping IndexNow + Google Indexing.
  *
  * ⚠️ Republication = geste HUMAIN : à cliquer uniquement si l'offre est

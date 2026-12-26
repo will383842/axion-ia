@@ -16,9 +16,9 @@ export function ageInDays(posted: Date, now: Date): number {
 }
 
 /**
- * Date effective de publication d'une offre DB, pour le rappel de republication
- * en console. Le JSON-LD (`job-posting.ts`) émet lui `updatedAt` : jamais plus
- * ancien, puisque republier modifie la ligne.
+ * Date effective de publication d'une offre DB — même règle que le JSON-LD
+ * (`job-posting.ts` : `publishedAt ?? datePosted`), sinon la pastille compterait
+ * une offre que Google, lui, voit fraîche (ou l'inverse).
  */
 export function effectivePostedAt(offer: { publishedAt: Date | null; datePosted: Date }): Date {
   return offer.publishedAt ?? offer.datePosted;

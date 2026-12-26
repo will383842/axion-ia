@@ -26,7 +26,7 @@ describe("ageInDays", () => {
 });
 
 describe("effectivePostedAt", () => {
-  // Règle du rappel de republication : publishedAt ?? datePosted —
+  // Même règle que le JSON-LD (job-posting.ts) : publishedAt ?? datePosted —
   // si les deux divergeaient, la pastille compterait autre chose que ce que
   // Google voit.
   it("préfère publishedAt quand présent", () => {

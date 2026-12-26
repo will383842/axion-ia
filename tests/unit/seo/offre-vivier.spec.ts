@@ -1,6 +1,6 @@
 // Décision de Will (09/12/2026) : une offre « vivier » reste une ANNONCE pour Google.
 // Le JobPosting est émis pour toute offre publiée, non pourvue, non archivée, tier 1, non expirée ;
-// le texte visible concorde (« Recrutement permanent ») ; validThrough saisie, sinon glissante.
+// le texte visible concorde (« Recrutement permanent ») ; validThrough jamais inventée.
 import { readFileSync } from "node:fs";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import type { JobOffer } from "../../../prisma/generated/client";
@@ -53,7 +53,6 @@ function offre(over: Partial<JobOffer> = {}): JobOffer {
     validThrough: null,
     publishedAt: new Date("2026-06-01T00:00:00.000Z"),
     filledAt: null,
-    updatedAt: new Date("2026-06-01T00:00:00.000Z"),
     ...over,
   } as unknown as JobOffer;
 }
@@ -75,10 +74,8 @@ describe("offre vivier : le JobPosting reste émis", () => {
     ).toBeNull();
   });
 
-  it("reprend la date de fin saisie ; sinon une date glissante dans le futur", () => {
-    expect(Date.parse(String(buildJobPostingJsonLd(offre())?.validThrough))).toBeGreaterThan(
-      Date.now(),
-    );
+  it("ne fabrique jamais validThrough ; la reprend seulement si l'admin l'a saisie", () => {
+    expect(buildJobPostingJsonLd(offre())).not.toHaveProperty("validThrough");
     const futur = new Date(Date.now() + 30 * 864e5);
     expect(buildJobPostingJsonLd(offre({ validThrough: futur }))?.validThrough).toBe(
       futur.toISOString(),

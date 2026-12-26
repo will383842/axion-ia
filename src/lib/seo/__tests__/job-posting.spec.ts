@@ -79,8 +79,8 @@ describe("buildJobPostingJsonLd", () => {
     expect(j!["@type"]).toBe("JobPosting");
     expect(j!.title).toBe("Développeur Fullstack");
     expect(String(j!.datePosted)).toContain("2026-06-01");
-    // Offre ouverte en continu : une date de fin glissante est toujours émise.
-    expect(Date.parse(String(j!.validThrough))).toBeGreaterThan(Date.now());
+    // Pas de date de fin automatique : validThrough omis tant que l'admin ne l'a pas fixé.
+    expect(j!.validThrough).toBeUndefined();
     expect(j!.hiringOrganization).toBeTruthy();
     expect((j!.hiringOrganization as Record<string, unknown>)["@id"]).toContain("#organization");
     expect(j!.image).toBeTruthy();
@@ -90,24 +90,15 @@ describe("buildJobPostingJsonLd", () => {
     expect(j!.directApply).toBe(true);
   });
 
-  it("sans date de fin saisie : validThrough glissante, 60 jours après la génération", () => {
-    vi.useFakeTimers({ now: new Date("2026-12-26T10:00:00.000Z") });
-    try {
-      expect(buildJobPostingJsonLd(makeOffer())!.validThrough).toBe("2027-02-24T00:00:00.000Z");
-    } finally {
-      vi.useRealTimers();
-    }
-  });
-
-  it("datePosted = dernière modification de l'offre (updatedAt), pas la date du jour", () => {
+  it("datePosted = publishedAt, même quand updatedAt est plus récent", () => {
     const j = buildJobPostingJsonLd(
       makeOffer({ updatedAt: new Date("2026-11-15T08:30:00.000Z") }),
     )!;
-    expect(j.datePosted).toBe("2026-11-15T08:30:00.000Z");
-    expect(JSON.parse(JSON.stringify(j))).toEqual(j);
+    expect(j.datePosted).toBe("2026-06-01T00:00:00.000Z");
   });
 
-  it("la date de fin saisie prime sur la date glissante", () => {
+  it("émet validThrough UNIQUEMENT si fixé par l'admin (jamais de +1 an auto)", () => {
+    expect(buildJobPostingJsonLd(makeOffer())!.validThrough).toBeUndefined();
     const avec = buildJobPostingJsonLd(
       makeOffer({ validThrough: new Date("2027-12-31T00:00:00.000Z") }),
     )!;
