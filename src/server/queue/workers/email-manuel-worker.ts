@@ -39,7 +39,8 @@ import {
 } from "@/server/email-manuel/destinataires";
 import { prestationRefusee } from "@/server/email-manuel/projet";
 import { blocInformationPresent, informationDue } from "@/server/email-manuel/information";
-import { empreintesDeLaPersonne } from "@/server/email-manuel/personne";
+import { suivrePersonne } from "@/server/email-manuel/personne";
+import { suppressionDemandee } from "@/server/email-manuel/suppression-stagiaire";
 import { ficheDEssai } from "@/server/qualiopi/essai/fiche-d-essai";
 import { jetonOpposition } from "@/server/email/opposition-jeton";
 import { resoudrePiecesJointes } from "@/server/email/pieces-jointes";
@@ -348,15 +349,26 @@ export function adaptateurEmailManuel(payload: Record<string, unknown>) {
         return echec(ligne.id, "la prestation n'est pas celle de ce client : rien n'est parti");
       }
       // Toutes les adresses connues de la personne, anciennes comprises : même règle qu'à l'envoi.
-      const empreintes = await empreintesDeLaPersonne({
+      const personne = await suivrePersonne({
         empreintes: choix.flatMap((c) => c.empreintesDeLaPersonne),
         contactId: duContact.contactId,
+        fiche: ligne,
       });
-      if (empreintes === null) {
+      if (personne === null) {
         return echec(
           ligne.id,
           "impossible de vérifier toutes les adresses de cette personne : rien n'est parti",
         );
+      }
+      const { empreintes } = personne;
+      if (personne.demandeVidee) {
+        return retenir(
+          ligne.id,
+          "retenu au départ : les informations sur cette personne ont été effacées",
+        );
+      }
+      if (await suppressionDemandee(personne.stagiaires)) {
+        return retenir(ligne.id, "retenu au départ : suppression demandée par un stagiaire");
       }
       // Information due (art. 14) : sans origine connue (personne effacée, doute), rien ne part,
       // bloc présent ou non ; avec une origine, le rendu figé doit porter le bloc.
