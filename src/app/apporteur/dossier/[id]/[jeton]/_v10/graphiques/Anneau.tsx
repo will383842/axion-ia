@@ -23,7 +23,7 @@ export function Anneau({
   const total = segments.reduce((a, s) => a + Math.max(s.valeur, 0), 0);
   const ecart = segments.filter((s) => s.valeur > 0).length > 1 ? 7 : 0;
   let decalage = 0;
-  // Au-delà de quatre chiffres (1 000 € avec les centimes), le total déborde du trou de l'anneau : il passe dessous.
+  // Au-delà de quatre chiffres, le total déborde du trou de l'anneau : il passe dessous.
   const sous = centre.replace(/\D/g, "").length > 4;
   return (
     <div className="flex w-full max-w-2xl flex-col items-center gap-4 sm:flex-row sm:gap-8">
