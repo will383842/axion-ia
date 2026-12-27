@@ -1065,6 +1065,44 @@ describe("prestations", () => {
     }
   });
 
+  it("session reportée : jamais seule ; sa remplaçante rejoint son devis ou son projet, même au second report", async () => {
+    const [a, autre] = [await fiche(), await fiche()];
+    const reporter = (id: string, statut = "planifiee") =>
+      session({ clientId: a, sessionReporteeId: id, statut });
+    const vendu = await devis(a, { statut: "accepte" });
+    const un = await session({ clientId: a, statut: "reportee", devisId: vendu.id });
+    const deux = await reporter(un, "reportee");
+    const trois = await reporter(deux, "realisee");
+    const seule = await session({ clientId: a, statut: "reportee" });
+    const remplacante = await reporter(seule);
+    const p = await projet(a);
+    const quatre = await session({ clientId: a, statut: "reportee", projetId: p });
+    const cinq = await reporter(quatre);
+    // Le devis d'une autre entreprise, porté par la session d'origine, ne se suit pas.
+    const dAilleurs = await devis(autre, { statut: "accepte" });
+    const six = await session({ clientId: autre, statut: "reportee", devisId: dAilleurs.id });
+    const sept = await reporter(six);
+    // Reportée, pas encore remplacée : le devis vivant la garde montrée.
+    const enAttente = await devis(a, { statut: "accepte" });
+    const huit = await session({ clientId: a, statut: "reportee", devisId: enAttente.id });
+    const m = await membre(a);
+    const vues = (await lireMesPrestations(m))!.prestations.map((v) => [
+      v.cle,
+      v.etape,
+      v.sessions.map((s) => s.id).sort(),
+    ]);
+    expect(vues.sort()).toEqual(
+      [
+        [`devis:${vendu.id}`, "terminee", [un, deux, trois].sort()],
+        [`devis:${enAttente.id}`, "accepte", [huit]],
+        [`projet:${p}`, "accepte", [quatre, cinq].sort()],
+        [`session:${remplacante}`, "accepte", [remplacante]],
+        [`session:${sept}`, "accepte", [sept]],
+      ].sort(),
+    );
+    expect(await lireMaPrestation(m, `session-${seule}`)).toBeNull();
+  });
+
   it("certificat d'une inscription ancienne, derrière plus de 200 autres : listé, sans fausse coupure", async () => {
     const a = await fiche();
     const [avec, sans] = [await session({ clientId: a }), await session({ clientId: a })];

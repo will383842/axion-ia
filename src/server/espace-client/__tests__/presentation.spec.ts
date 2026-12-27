@@ -141,24 +141,20 @@ describe("prestation", () => {
     expect(estMontree(prestation({ devis: [devis("refuse")], missions: [objet] }))).toBe(true);
   });
 
-  it("toutes ses exécutions annulées : montrée seulement avec un devis vivant", () => {
-    const annulee = { ...objet, statut: "annulee" };
+  it.each(["annulee", "reportee"])("que du %s : montrée seulement avec un devis vivant", (etat) => {
+    const annulee = { ...objet, statut: etat };
     const session = (statut: string) => ({ ...objet, statut, nbInscrits: 1, presence: null });
     const devis = (statut: string) => ({ id: ID, numero: "D-1", statut });
-    expect(estMontree(prestation({ sessions: [session("annulee")] }))).toBe(false);
+    expect(estMontree(prestation({ sessions: [session(etat)] }))).toBe(false);
     expect(estMontree(prestation({ missions: [annulee] }))).toBe(false);
-    expect(
-      estMontree(prestation({ sessions: [session("annulee")], devis: [devis("refuse")] })),
-    ).toBe(false);
-    expect(
-      estMontree(prestation({ sessions: [session("annulee")], devis: [devis("accepte")] })),
-    ).toBe(true);
-    expect(estMontree(prestation({ sessions: [session("annulee"), session("planifiee")] }))).toBe(
+    expect(estMontree(prestation({ sessions: [session(etat)], devis: [devis("refuse")] }))).toBe(
+      false,
+    );
+    expect(estMontree(prestation({ sessions: [session(etat)], devis: [devis("accepte")] }))).toBe(
       true,
     );
-    expect(estMontree(prestation({ sessions: [session("annulee")], missions: [objet] }))).toBe(
-      true,
-    );
+    expect(estMontree(prestation({ sessions: [session(etat), session("planifiee")] }))).toBe(true);
+    expect(estMontree(prestation({ sessions: [session(etat)], missions: [objet] }))).toBe(true);
     expect(
       estMontree(
         prestation({ missions: [annulee], contratsCoaching: [{ id: ID, numero: "C-1" }] }),
