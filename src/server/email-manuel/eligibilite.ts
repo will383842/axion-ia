@@ -4,6 +4,7 @@
  *
  * Refus : adresse effacée ; opposition ou demande d'effacement sur UNE des adresses connues de la
  * personne, anciennes comprises (`personne.ts`), ou liste de ces adresses impossible à compléter ;
+ * demande liée vidée par un effacement ;
  * adresse en rebond définitif ; apporteur opposé à l'animation du réseau ou en opposition sans retour ; fiche d'essai dont l'adresse n'est pas dans la liste blanche ; personne qui doit
  * d'abord être informée de l'origine de ses coordonnées (art. 14), quand le rendu figé ne porte pas
  * le bloc d'information du premier contact (avant l'aperçu, rien ne part : on laisse écrire).
@@ -21,7 +22,7 @@ import { chercher, surPlusieursFiches } from "./connues";
 import type { ChoixDestinataire } from "./destinataires";
 import { ficheDEssai } from "@/server/qualiopi/essai/fiche-d-essai";
 import { blocInformationPresent, informationDue } from "./information";
-import { empreintesDeLaPersonne } from "./personne";
+import { suivrePersonne } from "./personne";
 
 export const BLOCAGES = {
   effacee: "Cette adresse a été effacée : on ne peut plus lui écrire.",
@@ -68,18 +69,20 @@ async function blocage(e: EntreeEligibilite): Promise<string | null> {
   ) {
     return BLOCAGES.effacee;
   }
-  const empreintes = await empreintesDeLaPersonne({
+  const personne = await suivrePersonne({
     empreintes: [empreinte, ...e.choix.empreintesDeLaPersonne],
     contactId: e.choix.contactId,
     fiche: e,
   });
-  if (empreintes === null) return BLOCAGES.verification;
+  if (personne === null) return BLOCAGES.verification;
+  const { empreintes } = personne;
   const oppositions = await prisma.emailOpposition.findMany({
     where: { emailHash: { in: empreintes } },
     select: { effacementDemandeLe: true },
   });
   if (oppositions.some((o) => o.effacementDemandeLe !== null)) return BLOCAGES.effacement;
   if (oppositions.length > 0) return BLOCAGES.oppose;
+  if (personne.demandeVidee) return BLOCAGES.personneEffacee;
   if ((await lireRebondDur(adresse)) !== null) return BLOCAGES.rebond;
   const verdict = await verdictAvantEnvoi(adresse, {
     template: "email-manuel",

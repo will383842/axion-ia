@@ -20,6 +20,9 @@
  * Une fiche client porte plusieurs personnes : elle ne relie jamais rien, ses autres contacts restent
  * joignables. Une adresse partagée relie, elle, ses porteurs : dans le doute, on n'écrit pas.
  *
+ * Une demande liée vidée par un effacement ne mène plus à son adresse : la personne qui y est liée est
+ * signalée (`demandeVidee`) et l'appelant refuse.
+ *
  * Liste impossible à dire complète (bornes) : `null`, l'appelant refuse ou masque. Lecture impossible
  * ou adresse illisible : LÈVE. N'importe que la base : le worker l'importe.
  *
@@ -29,7 +32,7 @@
  *   · un changement d'adresse d'apporteur annulé par la personne (`annulee_retour`) n'est PAS suivi :
  *     la nouvelle adresse peut être celle d'un tiers. Si elle était vraiment la sienne, une demande
  *     posée sur cette seule adresse n'est pas vue ;
- *   · une adresse que la base n'a plus (écrasée sans trace, ou déjà effacée d'une demande) ne se suit
+ *   · une adresse que la base n'a plus (écrasée sans trace, ou d'une demande SUPPRIMÉE) ne se suit
  *     pas ; les copies figées (signatures, journaux d'envoi) ne sont pas lues.
  */
 
@@ -177,14 +180,20 @@ async function lignesSansEmpreinte(): Promise<ReadonlyArray<Groupe> | null> {
   ];
 }
 
+/** Une adresse que l'effacement a remplacée dans la demande. */
+const videeParEffacement = (brute: string): boolean =>
+  brute.startsWith("erased:") || brute.startsWith("[erased");
+
 /**
  * Les fiches, demandes et candidatures déjà vues, qui y sont liées, ou qui portent (ou ont quitté)
  * l'une de ces adresses. Leurs adresses en clair rejoignent `adresses`, pour le pas suivant.
+ * Les demandes vidées par un effacement rejoignent `videes`.
  */
 async function fichesActuelles(
   empreintes: string[],
   adresses: Set<string>,
   fiches: ReadonlySet<string>,
+  videes: Set<string>,
 ): Promise<ReadonlyArray<Groupe> | null> {
   const ids = (type: string) => ({
     in: [...fiches].filter((f) => f.startsWith(`${type}:`)).map((f) => f.slice(type.length + 1)),
@@ -317,6 +326,9 @@ async function fichesActuelles(
     equipe,
   ];
   if (lectures.some((l) => l.length >= FICHES_MAX)) return null;
+  for (const d of demandes) {
+    if (videeParEffacement(d.contactEmail)) videes.add(cleFiche("Submission", d.id));
+  }
 
   /** L'empreinte d'une adresse lue en clair, elle-même retenue pour le pas suivant. */
   const lue = (brute: string | null | undefined, aad?: string): string | null => {
@@ -457,10 +469,14 @@ function absorber(s: Suivi, groupes: ReadonlyArray<Groupe>): void {
   } while (s.fiches.size + s.empreintes.size !== avant);
 }
 
+export interface PersonneSuivie {
+  readonly empreintes: string[];
+  /** Une demande liée a été vidée par un effacement : son adresse ne se retrouve plus. */
+  readonly demandeVidee: boolean;
+}
+
 /** Une lecture groupée par pas, quel que soit le nombre de personnes. */
-export async function empreintesDesPersonnes(
-  personnes: ReadonlyArray<PersonneVisee>,
-): Promise<string[][] | null> {
+async function suivre(personnes: ReadonlyArray<PersonneVisee>): Promise<PersonneSuivie[] | null> {
   const suivis: Suivi[] = personnes.map((p) => ({
     empreintes: new Set(p.empreintes),
     fiches: new Set(
@@ -471,6 +487,7 @@ export async function empreintesDesPersonnes(
     contacts: new Set(p.contactId ? [p.contactId] : []),
   }));
   const adresses = new Set<string>();
+  const videes = new Set<string>();
   // Les adresses comptent : une adresse lue au dernier pas doit encore être cherchée ailleurs.
   const taille = () =>
     suivis.reduce((n, s) => n + s.empreintes.size + s.fiches.size + s.contacts.size, adresses.size);
@@ -491,7 +508,7 @@ export async function empreintesDesPersonnes(
     const lignes = await lignesEcrites(empreintes, contacts, [...fiches]);
     if (lignes.length >= LIGNES_MAX) return null;
     adressesDesLignes(lignes, adresses);
-    const actuelles = await fichesActuelles(empreintes, adresses, fiches);
+    const actuelles = await fichesActuelles(empreintes, adresses, fiches, videes);
     if (actuelles === null) return null;
 
     const groupes: Groupe[] = [
@@ -517,12 +534,29 @@ export async function empreintesDesPersonnes(
       absorber(s, groupes);
     }
     // Rien de neuf pour personne : la liste est complète.
-    if (taille() === avant) return suivis.map((s) => [...s.empreintes]);
+    if (taille() === avant) {
+      return suivis.map((s) => ({
+        empreintes: [...s.empreintes],
+        demandeVidee: [...videes].some((d) => s.fiches.has(d)),
+      }));
+    }
   }
   return null;
+}
+
+/** Les seules adresses : le masque et l'historique ne jugent rien d'autre. */
+export async function empreintesDesPersonnes(
+  personnes: ReadonlyArray<PersonneVisee>,
+): Promise<string[][] | null> {
+  return (await suivre(personnes))?.map((p) => p.empreintes) ?? null;
 }
 
 /** La même règle pour une seule personne. */
 export async function empreintesDeLaPersonne(p: PersonneVisee): Promise<string[] | null> {
   return (await empreintesDesPersonnes([p]))?.[0] ?? null;
+}
+
+/** Une personne avec ce qui, hors opposition, interdit de lui écrire : le refus et le départ. */
+export async function suivrePersonne(p: PersonneVisee): Promise<PersonneSuivie | null> {
+  return (await suivre([p]))?.[0] ?? null;
 }
