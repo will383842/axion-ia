@@ -26,6 +26,10 @@ import {
   RealiserForm,
   SuspendreForm,
 } from "@/components/admin/apporteurs/commissions/DecisionsCommission";
+import {
+  PREFIXE_MOTIF_NIVEAU_A_VERIFIER,
+  PREFIXE_MOTIF_PRIME_A_REPRENDRE,
+} from "@/features/apporteurs-reseau/challenge-regles";
 import { MOTIF_FACTURE_APPORTEUR } from "@/features/apporteurs-reseau/contrat-primes-reglement";
 import {
   etatHorsGrille,
@@ -127,6 +131,18 @@ const ACTIVITE: Record<string, string> = {
   site_web: "Site web",
   conference: "Conférence",
 };
+
+/** Pourquoi une commission est gelée : l'outil le dit, un client n'a pas toujours contesté. */
+function raisonDuGel(motif: string | null): string {
+  if (motif?.startsWith(PREFIXE_MOTIF_PRIME_A_REPRENDRE))
+    return "la prime est à reprendre (le recompte est passé sous le seuil), à décider sur la page des primes";
+  if (motif?.startsWith(PREFIXE_MOTIF_NIVEAU_A_VERIFIER))
+    return "le niveau atteint a baissé, à régler sur la page des primes";
+  const raison = motif?.startsWith(PREFIXE_MOTIF_ENCAISSEMENT_REJETE)
+    ? "paiement du client rejeté"
+    : "contestation écrite du client";
+  return motif ? `${raison} (${motif})` : raison;
+}
 
 /**
  * Objectif de virement (2 jours ouvrés, sans pénalité : ORANGE s'il est dépassé, jamais rouge) et
@@ -694,11 +710,8 @@ export default async function CommissionsApporteursPage({ params, searchParams }
                       className="text-[length:var(--text-admin-sm)]"
                       style={{ color: "var(--color-admin-warning)" }}
                     >
-                      Suspendue depuis le {dateFr(c.litigeDepuis)} :{" "}
-                      {c.litigeMotif?.startsWith(PREFIXE_MOTIF_ENCAISSEMENT_REJETE)
-                        ? "paiement du client rejeté"
-                        : "contestation écrite du client"}
-                      {c.litigeMotif ? ` (${c.litigeMotif})` : ""}. Ni facturée ni versée.
+                      Suspendue depuis le {dateFr(c.litigeDepuis)} : {raisonDuGel(c.litigeMotif)}.{" "}
+                      {c.autofactureNumero ? "Pas versée." : "Ni facturée ni versée."}
                     </p>
                   ) : null}
                   {c.palier ? (
