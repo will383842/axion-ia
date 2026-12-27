@@ -470,7 +470,7 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
       break;
     }
     case "reseau":
-      contenu = await OngletReseau({ fiche, base, adminPrefix, suiviCrm, lienCrm });
+      contenu = await OngletReseau({ fiche, base, adminPrefix, suiviCrm, lienCrm, peutAgir });
       break;
     case "fin":
       contenu = await OngletFin({
@@ -824,6 +824,7 @@ async function OngletDossier({
             adminPrefix={parrainage.adminPrefix}
             suiviCrm={suiviCrm}
             lienCrm={lienCrm}
+            peutAgir={peutAgir}
           />
         ) : null}
       </div>
@@ -960,11 +961,14 @@ async function OngletContrat({
             contratSigne={d.statut === "signe" && fiche.aContratSigne}
             lienEspace={lienEspace}
             suivi={suivi}
-            raisonSansEnvoi={raisonSansEnvoi}
+            // R5 : l'envoi est réservé aux administrateurs (`contresigner`), le suivi reste lu.
+            raisonSansEnvoi={
+              peutAgir ? raisonSansEnvoi : "Les envois sont réservés à l'administration."
+            }
             baseEmailsEnvoyes={voitEmails ? baseEmails : null}
           />
         </div>
-        {d.statut === "resilie" && lienPiecesOuvert ? (
+        {d.statut === "resilie" && lienPiecesOuvert && peutAgir ? (
           <div className="mt-[var(--space-admin-4)]">
             <LienArchive apporteurId={d.id} />
           </div>
@@ -1389,12 +1393,14 @@ async function OngletReseau({
   adminPrefix,
   suiviCrm,
   lienCrm,
+  peutAgir,
 }: {
   fiche: Fiche;
   base: string;
   adminPrefix: string;
   suiviCrm: SuiviReseau | null;
   lienCrm: string | null;
+  peutAgir: boolean;
 }) {
   const solde = await lireSoldeNegatif(fiche.dossier.id);
   return (
@@ -1429,6 +1435,7 @@ async function OngletReseau({
           parrainId={fiche.parrainId}
           parrainsPossibles={fiche.parrainsPossibles}
           note={fiche.noteInterne}
+          peutModifier={peutAgir}
         />
         <BlocSyncCrm suivi={suiviCrm} />
         <LienCrm href={lienCrm} />
@@ -1551,12 +1558,14 @@ function CarteParrainage({
   adminPrefix,
   suiviCrm,
   lienCrm,
+  peutAgir,
 }: {
   fiche: Fiche;
   base: string;
   adminPrefix: string;
   suiviCrm: SuiviReseau | null;
   lienCrm: string | null;
+  peutAgir: boolean;
 }) {
   return (
     <AdminCard as="section">
@@ -1589,6 +1598,7 @@ function CarteParrainage({
         parrainId={fiche.parrainId}
         parrainsPossibles={fiche.parrainsPossibles}
         note={fiche.noteInterne}
+        peutModifier={peutAgir}
       />
       <BlocSyncCrm suivi={suiviCrm} />
       <LienCrm href={lienCrm} />

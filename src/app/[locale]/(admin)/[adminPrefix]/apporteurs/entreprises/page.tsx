@@ -130,6 +130,8 @@ export default async function EntreprisesPresenteesPage({ params, searchParams }
   const baseAdmin = `/fr/${adminPrefix}`;
   const maintenant = new Date();
   const voitPii = peutOuvrirDossierApporteur(acces.role);
+  // R5 : répondre, noter, rattraper sont refusés par le serveur hors administrateurs.
+  const peutAgir = acces.peutEcrire && peutAgirSurLesApporteurs(acces.role);
 
   // Lot 6 : la section n'existe que si l'interrupteur est allumé (sinon rien ne change à l'écran).
   const validationActive = validationParRendezVousActive();
@@ -145,10 +147,7 @@ export default async function EntreprisesPresenteesPage({ params, searchParams }
     ]);
   const lignes = pagePresentations.lignes;
   // « Compléter » : éteint ou rôle non administrateur, aucune requête et rien à l'écran.
-  const complements =
-    completerActif() && acces.peutEcrire && peutAgirSurLesApporteurs(acces.role)
-      ? await lireComplementsATraiter()
-      : null;
+  const complements = completerActif() && peutAgir ? await lireComplementsATraiter() : null;
   const commissions = await lireCommissionsDesPresentations(lignes.map((p) => p.id));
   // B4 : « Rendre disponible » seulement pour l'écartement automatique, sans ligne de file vivante.
   const retablissables = await presentationsRetablissables(
@@ -211,7 +210,7 @@ export default async function EntreprisesPresenteesPage({ params, searchParams }
           base={base}
           onglet={onglet}
           rattrapage={rattrapage}
-          peutEcrire={acces.peutEcrire}
+          peutEcrire={peutAgir}
         />
       ) : (
         <>
@@ -233,7 +232,7 @@ export default async function EntreprisesPresenteesPage({ params, searchParams }
                 <AdminButton variant="secondary" href={`${base}/annulations`}>
                   Annulations
                 </AdminButton>
-                {acces.peutEcrire ? (
+                {peutAgir ? (
                   rattrapage ? (
                     <AdminButton variant="secondary" href={`${base}?onglet=${onglet}`}>
                       Fermer le rattrapage
@@ -263,7 +262,7 @@ export default async function EntreprisesPresenteesPage({ params, searchParams }
         </p>
       ) : null}
 
-      {acces.peutEcrire && rattrapage ? (
+      {peutAgir && rattrapage ? (
         <AdminBloc teinte="gris" titre="Rattraper une déclaration (formulaire non enregistré)">
           <NouvellePresentationForm apporteurs={apporteurs} />
         </AdminBloc>
@@ -318,7 +317,7 @@ export default async function EntreprisesPresenteesPage({ params, searchParams }
               key={p.id}
               p={p}
               signalements={signalements.get(p.id) ?? []}
-              peutEcrire={acces.peutEcrire}
+              peutEcrire={peutAgir}
               voitPii={voitPii}
               aujourdhui={dayKeyInParis(maintenant)}
               commissions={commissions.get(p.id) ?? []}

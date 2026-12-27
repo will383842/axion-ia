@@ -82,6 +82,8 @@ function Cel({
 }
 
 export interface ListeApporteursV10Props {
+  /** R5 : faux, « Nouvel apporteur » n'est pas montré (le serveur le refuserait). Absent = montré. */
+  peutCreer?: boolean;
   base: string;
   adminPrefix: string;
   onglet: { cle: string; libelle: string; statuts: ReadonlyArray<string> };
@@ -165,7 +167,7 @@ export function ListeApporteursV10(p: ListeApporteursV10Props): React.ReactEleme
               Le réseau, par statut. Chaque ligne ouvre la fiche.
             </p>
           </div>
-          <NouvelApporteurForm base={base} />
+          {p.peutCreer === false ? null : <NouvelApporteurForm base={base} />}
         </header>
         {p.retour.retrait ? (
           <p role="status" className="admin-alert admin-alert-success">
@@ -266,7 +268,9 @@ export function ListeApporteursV10(p: ListeApporteursV10Props): React.ReactEleme
             description={
               q || filtres > 0
                 ? "Essayez un autre mot, d'autres filtres, ou un autre onglet."
-                : "Changez d'onglet, ou ouvrez un dossier avec « Nouvel apporteur »."
+                : p.peutCreer === false
+                  ? "Changez d'onglet."
+                  : "Changez d'onglet, ou ouvrez un dossier avec « Nouvel apporteur »."
             }
           />
         ) : (

@@ -388,16 +388,26 @@ export function ParrainEtNote({
   parrainId,
   parrainsPossibles,
   note,
+  peutModifier = true,
 }: {
   apporteurId: string;
   parrainId: string | null;
   parrainsPossibles: { id: string; nom: string }[];
   note: string | null;
+  /** R5 : faux, le parrain et la note se lisent sans aucun bouton (le serveur les refuserait). */
+  peutModifier?: boolean;
 }) {
   const [parrain, setParrain] = useState(parrainId ?? "");
   const [texte, setTexte] = useState(note ?? "");
   const [retour, setRetour] = useState<{ ok: boolean; message: string } | null>(null);
   const [enCours, demarrer] = useTransition();
+  if (!peutModifier)
+    return (
+      <div className="flex flex-col gap-[var(--space-admin-2)]">
+        <p>Parrain : {parrainsPossibles.find((p) => p.id === parrainId)?.nom ?? "aucun"}</p>
+        <p className="break-words whitespace-pre-wrap">Note interne : {note || "aucune"}</p>
+      </div>
+    );
   return (
     <div className="flex flex-col gap-[var(--space-admin-3)]">
       <label className="flex flex-col gap-[var(--space-admin-1)]">

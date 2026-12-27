@@ -201,6 +201,7 @@ export default async function ApporteursPage({ params, searchParams }: PageProps
           retirer: retirerVueListe,
         }}
         masse={peutEngager(acces.role, "facturer") ? executerActionGroupee : undefined}
+        peutCreer={peutEngager(acces.role, "contresigner")}
         retour={{ retrait: sp.retrait, groupe: sp.groupe, message: sp.message, refus: sp.refus }}
       />
     );
@@ -209,7 +210,9 @@ export default async function ApporteursPage({ params, searchParams }: PageProps
       <AdminPageHeader
         title="Apporteurs"
         description="Les apporteurs du réseau : leur dossier, leur contrat, les entreprises qu'ils présentent et leurs commissions."
-        actions={<NouvelApporteurForm base={base} />}
+        actions={
+          peutEngager(acces.role, "contresigner") ? <NouvelApporteurForm base={base} /> : null
+        }
       />
       <div className="flex flex-col gap-[var(--space-admin-5)]">
         {/* Retour d'une suppression définitive (2026-10-07) : la fiche n'existe plus. */}
@@ -304,7 +307,9 @@ export default async function ApporteursPage({ params, searchParams }: PageProps
             description={
               q
                 ? "Essayez un autre mot, ou un autre onglet."
-                : "Changez d'onglet, ou ouvrez un dossier avec « Nouvel apporteur »."
+                : peutEngager(acces.role, "contresigner")
+                  ? "Changez d'onglet, ou ouvrez un dossier avec « Nouvel apporteur »."
+                  : "Changez d'onglet."
             }
           />
         ) : (
