@@ -300,7 +300,7 @@ export const EXCLUSIONS_EXPORT_DOSSIER: ReadonlyArray<{
   {
     modele: "ChallengeHistorique",
     motif:
-      "journal des écritures des challenges : table créée avant sa mise en service, rien n'y est écrit.",
+      "journal des écritures des challenges (réglages de la console) : identifiants d'administrateur et valeurs de réglage, aucune donnée d'apporteur.",
   },
   {
     modele: "ChallengeAcceptation",
@@ -323,6 +323,11 @@ export const EXCLUSIONS_EXPORT_DOSSIER: ReadonlyArray<{
       "décision à la main sur une Journée d'un challenge : table créée avant sa mise en service, rien n'y est écrit.",
   },
   {
+    modele: "ApporteurFactureRecue",
+    motif:
+      "facture reçue d'un apporteur : table créée avant sa mise en service, rien n'y est écrit.",
+  },
+  {
     modele: "PresentationComplement",
     motif:
       "complément proposé sur une entreprise : table créée avant sa mise en service, rien n'y est écrit.",
@@ -342,7 +347,7 @@ export const MODELES_IBAN_HORS_NOTICE_JUSQU_AU_LOT_8: ReadonlyArray<string> = [
   "ApporteurVirementCompte",
 ];
 
-/** M-CH1 : tables pas encore en service, hors notice. Les retirer d'ici avec leur export (versements : lot 5-B3 ou 5-B2 ; origine des ventes et historique : lot 5-C1). */
+/** M-CH1 : tables pas encore en service, hors notice. Les retirer d'ici avec leur export (versements : lot 5-B3 ou 5-B2 ; origine des ventes : lot 5-C1 ; le journal n'a aucune donnée d'apporteur). */
 const MODELES_CHALLENGES_HORS_NOTICE: ReadonlyArray<string> = [
   "ChallengePrimeVersement",
   "VenteOrigine",
@@ -352,6 +357,8 @@ const MODELES_CHALLENGES_HORS_NOTICE: ReadonlyArray<string> = [
   "PresentationContact",
   "ChallengeRemiseLot",
   "ChallengeDecisionJournee",
+  // Lot 4-F1 : à retirer avec son export.
+  "ApporteurFactureRecue",
   // « Compléter » : à retirer avec son export (lot 10-C2).
   "PresentationComplement",
 ];

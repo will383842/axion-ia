@@ -272,7 +272,7 @@ test.describe("mise en ligne d'une page de collaborateur", () => {
       expect(robots).not.toContain("noindex");
 
       // Le plan du site.
-      const plan = await request.get("/sitemap/pages.xml");
+      const plan = await request.get("/sitemaps/equipe.xml");
       expect(plan.status()).toBe(200);
       expect(await plan.text()).toContain(`/fr/equipe/${SLUG}`);
 

@@ -322,3 +322,13 @@ describe("afficheDepuisFormulaire et forme canonique", () => {
     });
   });
 });
+
+describe("carte « Pas de palier » : seulement avec au plus une marche", () => {
+  const cles = (nbPaliers?: number) =>
+    modeleAffiche({ ...DECEMBRE, ...(nbPaliers ? { nbPaliers } : {}) }).cartes.map((c) => c.cle);
+  it("une marche (ou non dit) : présente ; plusieurs : absente", () => {
+    expect(cles()).toContain("pas-de-palier");
+    expect(cles(1)).toContain("pas-de-palier");
+    expect(cles(3)).not.toContain("pas-de-palier");
+  });
+});

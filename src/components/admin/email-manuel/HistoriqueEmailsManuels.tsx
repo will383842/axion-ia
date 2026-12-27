@@ -23,6 +23,7 @@ import {
   resoudreDestinataires,
   type EntiteDestinataire,
 } from "@/server/email-manuel/destinataires";
+import { effacementConstate } from "@/server/email-manuel/information";
 
 import { ReessayerEmail } from "./ReessayerEmail";
 
@@ -162,16 +163,32 @@ async function aMasquer(lignes: ReadonlyArray<Ligne>): Promise<ReadonlySet<strin
       }),
     ]);
     const effacement = new Set([...demandes, ...effacees].map((d) => d.emailHash));
-    return new Set(
-      lignes
-        .filter(
-          (l, i) =>
-            deLOrigine(l) === null ||
-            adresseEffacee(l) ||
-            (elargies[i] ?? []).some((e) => effacement.has(e)),
-        )
-        .map((l) => l.id),
+    // Même règle que le refus : effacement constaté sur un autre e-mail de la personne. Une lecture
+    // par personne, pas par ligne.
+    const lectures = new Map<string, Promise<boolean>>();
+    const constate = (l: Ligne, i: number): Promise<boolean> => {
+      const empreintesDeLaLigne = [...(elargies[i] ?? [])].sort();
+      const cle = JSON.stringify([cleOrigine(l), l.contactId, empreintesDeLaLigne]);
+      const lecture =
+        lectures.get(cle) ??
+        effacementConstate({
+          empreintes: empreintesDeLaLigne,
+          contactId: l.contactId,
+          fiche: l,
+        });
+      lectures.set(cle, lecture);
+      return lecture;
+    };
+    const masquees = await Promise.all(
+      lignes.map(
+        async (l, i) =>
+          deLOrigine(l) === null ||
+          adresseEffacee(l) ||
+          (elargies[i] ?? []).some((e) => effacement.has(e)) ||
+          (await constate(l, i)),
+      ),
     );
+    return new Set(lignes.filter((_l, i) => masquees[i]).map((l) => l.id));
   } catch (err) {
     console.error(
       "[email-manuel] historique : vérification d'effacement impossible :",

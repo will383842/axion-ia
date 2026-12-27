@@ -7,7 +7,7 @@ export const TEXTES_PHOTO_V10 = {
     "Votre photo apparaît dans votre espace, sur votre page publique et dans vos images pour les réseaux. Elle n'apparaît jamais sur votre carte de visite.",
   photoActuelle: "Votre photo",
   sansPhoto: "Vous n'avez pas encore de photo. Vos initiales s'affichent à la place.",
-  conseil: "Un seul visage, de face, bien net, sans texte.",
+  conseil: "Un seul visage, de face, bien net, sans texte. 8 Mo au plus.",
   choisir: "Choisir une photo",
   changer: "Changer de photo",
   preparation: "Préparation de la photo…",

@@ -38,7 +38,7 @@ import { jourParis } from "./autofacture-donnees";
 import { lireAvenantEnregistre } from "./avenant/depot";
 import { dejaEnvoye } from "./commissions";
 import { envoyer } from "./envois";
-import { ajouterMois, euros, versionContratSignee } from "./regles";
+import { ajouterMois, euros, finDeProtection, versionContratSignee } from "./regles";
 import { avenantEnVigueur, VERSION_REGLE_RESERVATION, versionAuMoins } from "./regle-attribution";
 import { retirerPageEquipeDeLApporteur } from "./page-equipe-retrait";
 import { revaliderCheminsDepuisLeWorker } from "@/lib/equipe/revalider-distant";
@@ -142,6 +142,7 @@ async function lireSortDesAttributions(
   apporteurId: string,
   signature: unknown,
   effetLe: Date,
+  avecEngagement = true,
 ): Promise<SortDesAttributions> {
   let resiliation: { initiative: string; fondement: string; notifieeLe: Date } | null = null;
   try {
@@ -157,7 +158,10 @@ async function lireSortDesAttributions(
     signature,
     avenants: await lireAvenantEnregistre(apporteurId),
     effetLe,
-    engagement: resiliation ? await lireEngagement(apporteurId, resiliation.notifieeLe) : false,
+    engagement:
+      avecEngagement && resiliation
+        ? await lireEngagement(apporteurId, resiliation.notifieeLe)
+        : false,
   });
 }
 
@@ -175,6 +179,22 @@ export async function lireAttributionsMaintenues(apporteurId: string): Promise<b
   return (
     (await lireSortDesAttributions(apporteurId, a.signatureApporteur, a.resilieAt)) === "maintenues"
   );
+}
+
+/**
+ * Ce que les deux e-mails de fin de contrat disent du maintien : rien s'il n'y en a pas ; sinon, s'il vient du
+ * CONTRAT (la phrase cite l'article 12.1 bis) ou du seul engagement de la Société (elle ne le cite pas).
+ * Champs facultatifs : un ancien worker les ignore.
+ */
+async function champsMaintien(
+  apporteurId: string,
+  signature: unknown,
+  effetLe: Date,
+): Promise<{ reservationsMaintenues?: true; maintienParEngagement?: true }> {
+  if ((await lireSortDesAttributions(apporteurId, signature, effetLe)) !== "maintenues") return {};
+  const parContrat =
+    (await lireSortDesAttributions(apporteurId, signature, effetLe, false)) === "maintenues";
+  return { reservationsMaintenues: true, ...(parContrat ? {} : { maintienParEngagement: true }) };
 }
 
 const STATUTS_RESILIABLES = ["signe"] as const;
@@ -368,6 +388,44 @@ export async function lireResiliationEnCours(apporteurId: string): Promise<{
   }
 }
 
+/**
+ * Entreprises que le silence aurait déjà confirmées, retenues par un rendez-vous encore à trancher : à la fin du
+ * contrat, plus rien ne pourra les valider. Elles gardent ce que le silence leur donnait, coupé à la date d'effet :
+ * une commande signée avant la fin reste couverte. `aSignaler` : celles dont le rendez-vous donnait davantage (silence
+ * pas encore atteint, contact en erreur, terme plus court) ; l'équipe est prévenue, rien n'est décidé à sa place.
+ */
+async function lireAttenteAlaFin(apporteurId: string, effetLe: Date) {
+  const { dateDuSilence, lireRendezVousADecider } = await import("./validation-rendez-vous");
+  const { idsPriseDeContactRebondie } = await import("./rebonds");
+  const sortie = new Map<
+    string,
+    { confirmeeAt: Date; confirmationTacite: true; protegeeJusquAt: Date }
+  >();
+  const aSignaler: string[] = [];
+  const lignes = await prisma.presentationEntreprise.findMany({
+    where: { apporteurId, statut: "reservee", recueAt: { lt: effetLe } },
+    select: { id: true, recueAt: true, contactEnvoyeAt: true },
+  });
+  const ids = lignes.map((p) => p.id);
+  const aDecider = await lireRendezVousADecider(ids);
+  if (aDecider.size === 0) return { gardees: sortie, aSignaler };
+  const rebonds = await idsPriseDeContactRebondie(ids);
+  for (const p of lignes) {
+    if (!aDecider.has(p.id)) continue;
+    const silence = dateDuSilence(p);
+    const fin = finDeProtection(p.recueAt);
+    const acquise = !rebonds.has(p.id) && silence.getTime() <= effetLe.getTime();
+    if (!acquise || fin.getTime() < effetLe.getTime()) aSignaler.push(p.id);
+    if (!acquise) continue;
+    sortie.set(p.id, {
+      confirmeeAt: silence,
+      confirmationTacite: true,
+      protegeeJusquAt: fin.getTime() > effetLe.getTime() ? effetLe : fin,
+    });
+  }
+  return { gardees: sortie, aSignaler };
+}
+
 /** Écriture conditionnelle : deux passages ne résilient pas deux fois. */
 export async function executerResiliation(
   apporteurId: string,
@@ -413,6 +471,7 @@ export async function executerResiliation(
       })
     ).map((p) => p.id),
   );
+  const attente = await lireAttenteAlaFin(apporteurId, effetLe);
   const termine = await prisma.$transaction(
     async (tx) => {
       const r = await tx.apporteurReseau.updateMany({
@@ -439,6 +498,9 @@ export async function executerResiliation(
           })),
         effetLe,
       );
+      const enAttente = new Set(
+        presentations.filter((p) => p.statut === "reservee").map((p) => p.id),
+      );
       for (const p of plan) {
         if (reservations.has(p.id) && p.reserveeJusquAt) {
           // Conditionnelle : ne touche qu'une réservation qui courait encore.
@@ -447,9 +509,27 @@ export async function executerResiliation(
             data: { reserveeJusquAt: p.reserveeJusquAt },
           });
         }
+        let terme = p.protegeeJusquAt;
+        if (enAttente.has(p.id)) {
+          const r = await tx.presentationEntreprise.updateMany({
+            where: { id: p.id, statut: "reservee" },
+            data: { statut: "terminee", protegeeJusquAt: terme, ...attente.gardees.get(p.id) },
+          });
+          if (r.count === 1) continue;
+          // Validée au même instant : relue, elle garde sa date et son origine ; seul son terme est coupé.
+          const relue = await tx.presentationEntreprise.findUnique({
+            where: { id: p.id },
+            select: { statut: true, protegeeJusquAt: true },
+          });
+          if (relue?.statut !== "confirmee") continue;
+          terme =
+            relue.protegeeJusquAt && relue.protegeeJusquAt.getTime() > effetLe.getTime()
+              ? effetLe
+              : relue.protegeeJusquAt;
+        }
         await tx.presentationEntreprise.update({
           where: { id: p.id },
-          data: { statut: "terminee", protegeeJusquAt: p.protegeeJusquAt },
+          data: { statut: "terminee", protegeeJusquAt: terme },
         });
       }
       await tx.apporteurResiliation.updateMany({
@@ -473,6 +553,19 @@ export async function executerResiliation(
     { timeout: 15_000 },
   );
   if (termine === null) return { ok: false, message: "Ce contrat vient déjà d'être résilié." };
+
+  // Maintenues : le rendez-vous se décide encore, le passage quotidien le rappelle.
+  for (const id of maintenues ? [] : attente.aSignaler)
+    await alerteInterne({
+      jobId: `apporteur-rdv-fin-contrat-${id}`,
+      code: "apporteur_rdv_fin_contrat",
+      titre: "Contrat terminé avec un rendez-vous réservé sans décision",
+      message:
+        "Le contrat d'un apporteur a pris fin alors qu'un rendez-vous réservé attendait votre décision. Une commande signée entre cette réservation et la fin du contrat peut lui revenir. Signalez-le à l'équipe technique pour vérifier.",
+      cibleType: "PresentationEntreprise",
+      cibleId: id,
+      maintenant,
+    });
 
   // Lot 39, PR 5 : la page « Équipe » de l'apporteur est retirée À LA PRISE D'EFFET (jamais pendant le préavis :
   // il travaille encore). Bloc séparé : aucune erreur ici ne défait la résiliation, et l'étape de rattrapage du
@@ -523,11 +616,14 @@ export async function envoyerEmailPriseEffet(
   try {
     const a = await prisma.apporteurReseau.findUnique({
       where: { id: apporteurId },
-      select: { prenom: true, email: true },
+      select: { prenom: true, email: true, signatureApporteur: true },
     });
     if (!a) return "non-envoye";
     const argent = await argentEnJeu(apporteurId);
     const pageRetiree = await pageRetireeAvecLeContrat(apporteurId);
+    const maintien = (await lireAttributionsMaintenues(apporteurId))
+      ? await champsMaintien(apporteurId, a.signatureApporteur, effetLe)
+      : {};
     const destinataire = decryptPii(a.email) ?? "";
     // Le lien est révoqué à la prise d'effet : aucun lien dans la charge, même avec de l'argent
     // en jeu (le versement ne dépend pas du lien ; le gabarit annonce la fin de l'accès).
@@ -541,6 +637,7 @@ export async function envoyerEmailPriseEffet(
         argentEnJeu: argent,
         // Champ facultatif : un ancien worker l'ignore.
         ...(pageRetiree ? { pageRetiree: true } : {}),
+        ...maintien,
       },
       entityType: "ApporteurReseau",
       entityId: apporteurId,
@@ -688,7 +785,7 @@ async function envoyerEmailNotification(
       return { parti: false, enAttente: true, resultat: "en-validation" };
     const a = await prisma.apporteurReseau.findUnique({
       where: { id: r.apporteurId },
-      select: { prenom: true, email: true },
+      select: { prenom: true, email: true, signatureApporteur: true },
     });
     const destinataire = a ? (decryptPii(a.email) ?? "") : "";
     if (!a || !destinataire) return { parti: false, resultat: "adresse absente" };
@@ -698,6 +795,7 @@ async function envoyerEmailNotification(
           ? "11.1-apporteur"
           : "11.1-societe"
         : r.fondement;
+    const maintien = await champsMaintien(r.apporteurId, a.signatureApporteur, r.effetLe);
     const res = await envoyer({
       gabarit: "apporteur-resiliation-notifiee",
       destinataire,
@@ -710,6 +808,7 @@ async function envoyerEmailNotification(
           ? { miseEnDemeureLe: jourLong(r.miseEnDemeureLe) }
           : {}),
         ...(r.motif && r.fondement !== "11.1" ? { motif: r.motif } : {}),
+        ...maintien,
       },
       entityType: "ApporteurReseau",
       entityId: r.apporteurId,

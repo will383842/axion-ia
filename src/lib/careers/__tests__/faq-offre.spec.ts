@@ -46,7 +46,7 @@ describe("FAQ d'une offre — non-régression (interrupteur absent, offre salari
     expect(buildOfferFaq(o, "Formateur IA", true)).toMatchInlineSnapshot(`
       [
         {
-          "answer": "Ce poste est en hybride : une partie en présentiel à Grenoble et une partie en télétravail.",
+          "answer": "Ce poste est en hybride : une partie en présentiel à Grenoble et une partie en télétravail. Il est ouvert à la France entière.",
           "id": "teletravail",
           "question": "Le poste de Formateur IA est-il en télétravail ?",
         },
@@ -186,5 +186,29 @@ describe("L14 — les vraies étapes dans les FAQ d'intervenants", () => {
 describe("la FAQ générique, elle, garde ses mots (preuve que le test de lexique discrimine)", () => {
   it("contient « poste » et « rémunération »", () => {
     expect(JSON.stringify(buildOfferFaq(offre({}), "Formateur IA", true))).toMatch(MOTS_INTERDITS);
+  });
+});
+
+describe("FAQ d'une offre — réponse sur le lieu (« France entière »)", () => {
+  const reponse = (surcharge: Record<string, unknown>) =>
+    buildOfferFaq(offre(surcharge), "Juriste", true)[0]!.answer;
+
+  it("poste sur site dans une ville : la réponse dit aussi France entière", () => {
+    expect(reponse({ city: "Grenoble", workMode: "on_site" })).toBe(
+      "Ce poste est en présentiel à Grenoble. Il est ouvert à la France entière.",
+    );
+  });
+
+  it("sans ville : rien n'est ajouté", () => {
+    expect(reponse({ city: null, workMode: "on_site" })).toBe("Ce poste est en présentiel.");
+  });
+
+  it("la version anglaise ne change pas", () => {
+    const [premiere] = buildOfferFaq(
+      offre({ city: "Grenoble", workMode: "on_site" }),
+      "Legal counsel",
+      false,
+    );
+    expect(premiere!.answer).toBe("This role is on-site in Grenoble.");
   });
 });
