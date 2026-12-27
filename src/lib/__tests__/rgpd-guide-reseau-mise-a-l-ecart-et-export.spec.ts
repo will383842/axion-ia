@@ -10,6 +10,13 @@ const etat = vi.hoisted(() => ({
   origines: [] as Ligne[],
 }));
 
+// La trace durable est jugée sur Postgres (`tests/integration/emails-manuels/trace-durable.spec.ts`).
+vi.mock("@/server/email-manuel/trace-effacement", () => ({
+  preparerTrace: async () => [],
+  preparerTraces: async () => [],
+  ecrireTrace: async () => {},
+  operationsTrace: () => [],
+}));
 vi.mock("@/lib/prisma", () => {
   const prisma: Record<string, unknown> = {
     // La neutralisation des envois Zoho ouvre sa propre transaction : le double la rejoue.

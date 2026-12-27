@@ -144,6 +144,23 @@ export function validerSaisie(brut: Record<string, string | undefined>): Resulta
   };
 }
 
+/**
+ * Le règlement demande-t-il un accord avant le versement ? Seule la phrase du règlement généré vaut
+ * demande. « douteux » : il parle de l'accepter autrement, ou se dit aussi « sans inscription ».
+ */
+export function accordDuReglement(reglement: string): "demande" | "aucun" | "douteux" {
+  const t = reglement
+    .normalize("NFC")
+    .replace(/[\u00a0\u202f\s]+/g, " ")
+    .replace(/’/g, "'")
+    .toLowerCase();
+  const demande = t.includes("vous acceptez ce règlement dans votre espace avant le versement");
+  if (demande) return /(?:sans|aucune) inscription/.test(t) ? "douteux" : "demande";
+  return /accept[^.;:]{0,60}\brèglement|\brèglement[^.;:]{0,60}accept/.test(t)
+    ? "douteux"
+    : "aucun";
+}
+
 type RegleFigee = Pick<
   SaisieChallenge,
   | "titre"
@@ -688,6 +705,11 @@ export function reglementExclutLAutoAchat(reglement: string | undefined): boolea
 /** Le règlement DU challenge écarte-t-il une Journée trouvée par Axion ? Muet : il n'est jamais durci. */
 export function reglementExclutVentesAxion(reglement: string | undefined): boolean {
   return /trouvées? par axion(-ia(\.com)?)? ne compten?t? pas/.test(aPlat(reglement));
+}
+
+/** Le règlement DU challenge dit-il qu'aucun décompte n'est communiqué ? Seule définition : aucun relevé alors. */
+export function reglementExclutToutDecompte(reglement: string | undefined): boolean {
+  return /aucun décompte/.test(aPlat(reglement?.normalize("NFC")));
 }
 
 /** Jour à partir duquel une Journée permet de valider : le plus tardif du paiement et du rapport + 30 jours. */

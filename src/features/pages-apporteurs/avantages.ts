@@ -85,7 +85,7 @@ export const AVANTAGES: Readonly<Record<string, Avantage>> = {
   },
   "contrat-lisible": {
     titre: "Un contrat à lire avant de signer",
-    texte: fixe("Vous avez le temps de le lire en entier. Toutes les conditions y sont écrites."),
+    texte: fixe("Les autres conditions de la commission y sont écrites."),
   },
 };
 
