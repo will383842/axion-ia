@@ -1,0 +1,276 @@
+/*
+ * Gabarits Profil, Métier et Situation (lot 0b2). Toutes les règles sous `.p27 .aa`. Aucune couleur écrite : jetons de
+ * `globals.css`. Aucune taille de caractère hors des variables `--aa-t-*` du socle.
+ */
+
+/* Couleurs des dessins */
+.p27 .aa .aa-f-paper {
+  fill: var(--color-paper);
+}
+.p27 .aa .aa-f-ivoire {
+  fill: var(--color-bg);
+}
+.p27 .aa .aa-f-sable {
+  fill: var(--color-sand);
+}
+.p27 .aa .aa-f-sable-fonce {
+  fill: var(--color-sand-deep);
+}
+.p27 .aa .aa-f-peche {
+  fill: var(--color-pep-peche);
+}
+.p27 .aa .aa-f-safran {
+  fill: var(--color-pep-safran);
+}
+.p27 .aa .aa-f-or {
+  fill: var(--color-pep-or-light);
+}
+.p27 .aa .aa-f-braise {
+  fill: var(--color-pep-braise);
+}
+.p27 .aa .aa-f-terracotta {
+  fill: var(--color-terracotta);
+}
+.p27 .aa .aa-f-brique {
+  fill: var(--color-terracotta-deep);
+}
+.p27 .aa .aa-f-mocha {
+  fill: var(--color-mocha);
+}
+.p27 .aa .aa-f-trait {
+  fill: var(--color-border-strong);
+}
+.p27 .aa .aa-t-s-terracotta {
+  stroke: var(--color-terracotta);
+}
+.p27 .aa .aa-t-s-mocha {
+  stroke: var(--color-mocha);
+}
+.p27 .aa .aa-vis svg,
+.p27 .aa .aa-scene-d {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.p27 .aa .aa-picto {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  color: var(--color-terracotta);
+}
+
+/* Mots d'une illustration */
+.p27 .aa .aa-legende {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 16px;
+}
+.p27 .aa .aa-legende li {
+  padding: 0.35rem 0.85rem;
+  border-radius: 999px;
+  background: var(--color-paper);
+  font-size: var(--aa-t-etiquette);
+  font-weight: 800;
+}
+
+/* Profil : héros sur sable, sections en deux colonnes */
+.p27 .aa.aa--profil .aa-vis {
+  padding: clamp(16px, 2.5vw, 32px);
+}
+.p27 .aa.aa--profil .aa-vis svg {
+  max-width: 460px;
+  margin-inline: auto;
+}
+.p27 .aa .aa-acquis {
+  display: grid;
+  gap: 2px;
+}
+.p27 .aa .aa-acquis li {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 20px 0;
+  border-bottom: 2px solid var(--color-border-strong);
+  font-size: var(--aa-t-h3);
+  font-weight: 700;
+  line-height: 1.25;
+}
+.p27 .aa .aa-gestes {
+  display: grid;
+  gap: 8px;
+}
+.p27 .aa .aa-gestes li {
+  position: relative;
+  display: flex;
+  gap: 20px;
+  padding-bottom: 24px;
+}
+.p27 .aa .aa-gestes li:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  top: 68px;
+  bottom: 4px;
+  left: 33px;
+  border-left: 4px dashed var(--color-terracotta);
+}
+.p27 .aa .aa-gestes-p {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  background: var(--color-paper);
+}
+.p27 .aa .aa-gestes li > div {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  min-width: 0;
+}
+
+/* Métier : dessin large, fait du métier, dossiers, bulles en quinconce */
+.p27 .aa.aa--metier .aa-hero {
+  background: var(--color-sand);
+}
+.p27 .aa.aa--metier .aa-vis {
+  padding: clamp(16px, 2vw, 28px);
+  border-radius: 28px;
+  background: var(--color-pep-peche);
+}
+.p27 .aa .aa-fait {
+  padding-block: 28px;
+  background: var(--color-mocha);
+  color: var(--color-mocha-fg);
+}
+.p27 .aa .aa-fait .p27-in {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+.p27 .aa .aa-fait .aa-picto {
+  width: 56px;
+  height: 56px;
+  color: var(--color-terracotta-on-mocha);
+}
+.p27 .aa .aa-fait p {
+  font-size: var(--aa-t-h3);
+  font-weight: 700;
+  line-height: 1.25;
+}
+.p27 .aa .aa-dossiers {
+  display: grid;
+  gap: 20px;
+  grid-template-columns: minmax(0, 1fr);
+  counter-reset: aa-dossier;
+}
+.p27 .aa .aa-dossiers li {
+  display: grid;
+  gap: 14px;
+  align-content: start;
+  min-width: 0;
+  padding: 24px;
+  border-top: 10px solid var(--color-terracotta);
+  border-radius: 6px 6px 24px 24px;
+  background: var(--color-paper);
+  color: var(--color-fg);
+  font-size: var(--aa-t-h3);
+  font-weight: 700;
+  line-height: 1.25;
+  counter-increment: aa-dossier;
+}
+.p27 .aa .aa-dossiers li::before {
+  content: counter(aa-dossier, decimal-leading-zero);
+  font-size: var(--aa-t-h2);
+  font-weight: 800;
+  color: var(--color-terracotta);
+}
+.p27 .aa .aa-echange {
+  display: grid;
+  gap: 20px;
+}
+.p27 .aa .aa-echange li:nth-child(even) {
+  border-radius: 28px 28px 6px 28px;
+  background: var(--color-pep-safran);
+}
+
+/* Situation : bandeau et planches */
+.p27 .aa .aa-bandeau {
+  padding: 12px 16px;
+  background: var(--color-pep-safran);
+  color: var(--color-ink);
+  font-size: var(--aa-t-petit);
+  font-weight: 800;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.p27 .aa.aa--situation .aa-vis {
+  border-radius: 24px clamp(48px, 10vw, 120px);
+  background: var(--color-sand);
+}
+.p27 .aa .aa-planches {
+  display: grid;
+  gap: 24px;
+}
+.p27 .aa .aa-planches li {
+  display: grid;
+  gap: 20px;
+  align-items: center;
+  min-width: 0;
+  padding: clamp(16px, 2vw, 32px);
+  border: 3px solid var(--color-mocha);
+  border-radius: 20px;
+  background: var(--color-pep-peche);
+  color: var(--color-fg);
+}
+.p27 .aa .aa-planches li:nth-child(even) {
+  background: var(--color-pep-or-soft);
+}
+.p27 .aa .aa-planches li > div {
+  display: grid;
+  gap: 12px;
+  align-content: center;
+  min-width: 0;
+}
+
+@media (min-width: 760px) {
+  .p27 .aa .aa-dossiers {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .p27 .aa .aa-planches li {
+    grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
+  }
+  .p27 .aa .aa-planches li:nth-child(even) > svg {
+    order: 2;
+  }
+  .p27 .aa .aa-echange li:nth-child(odd) {
+    margin-right: 22%;
+  }
+  .p27 .aa .aa-echange li:nth-child(even) {
+    margin-left: 22%;
+  }
+}
+@media (min-width: 900px) {
+  .p27 .aa.aa--metier .aa-hero-g {
+    grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
+  }
+  .p27 .aa.aa--situation .aa-hero-g {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+  .p27 .aa.aa--profil .aa-s-coches > .p27-in,
+  .p27 .aa.aa--profil .aa-s-frise > .p27-in,
+  .p27 .aa.aa--profil .aa-s-offre > .p27-in {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 48px;
+    align-items: start;
+  }
+  .p27 .aa.aa--profil .aa-s-coches .aa-tete,
+  .p27 .aa.aa--profil .aa-s-frise .aa-tete,
+  .p27 .aa.aa--profil .aa-s-offre .aa-tete {
+    margin-bottom: 0;
+  }
+}
