@@ -100,7 +100,15 @@ export async function soumettreEnqueteEntrepriseAction(input: {
   });
 
   if (result === null) {
-    return { error: "Ce lien n'est pas valide." };
+    // Refusé À L'ÉCRITURE : un envoi simultané est passé avant (double clic, deux
+    // onglets), ou une relance a remplacé le lien. On relit pour dire lequel.
+    const relu = await prisma.questionnaire.findUnique({
+      where: { tokenHash: hacherToken(v.token) },
+      select: { reponduAt: true },
+    });
+    return relu !== null && relu.reponduAt !== null
+      ? { error: "Cette enquête a déjà été renseignée — merci !" }
+      : { error: "Ce lien n'est pas valide." };
   }
   return { data: { ok: true } };
 }

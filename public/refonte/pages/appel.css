@@ -232,7 +232,7 @@
 .p27 .rdm .conf .info a{display:inline-flex;align-items:center;min-height:44px;padding:0 8px}
 .p27 .rdm .faq{background:var(--sand);padding:44px 0 52px}
 .p27 .rdm .maj{color:var(--fg-muted);font-size:1rem;margin:14px 0 0}
-.p27 .rdm .faq h2{font:800 1.875rem/1.15 var(--font);letter-spacing:-.03em;margin:0 0 20px}
+.p27 .rdm .faq h2{font:800 var(--fs-h2)/1.15 var(--font);letter-spacing:-.03em;margin:0 0 20px}
 .p27 .rdm .faq details{background:var(--paper);border-radius:20px;border:1px solid var(--sand-deep);margin-bottom:10px;transition:box-shadow .2s}
 .p27 .rdm .faq details[open]{box-shadow:var(--shadow)}
 .p27 .rdm .faq summary{min-height:60px;display:flex;align-items:center;padding:12px 20px;font-weight:800;cursor:pointer;list-style:none}
@@ -354,7 +354,7 @@
 .p27 .rdm .actions{margin-top:16px}
 .p27 .rdm .actions .btn-p{width:100%}
 .p27 .rdm .faq{padding:28px 0 32px}
-.p27 .rdm .faq h2{font-size:1.5rem;margin-bottom:12px}
+.p27 .rdm .faq h2{font-size:var(--fs-h2);margin-bottom:12px}
 .p27 .rdm .qr{display:flex;gap:12px;align-items:flex-start;margin:0 calc(-1*var(--hg));padding:2px var(--hg) 8px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 var(--hg);scrollbar-width:none}
 .p27 .rdm .qr::-webkit-scrollbar{display:none}
 .p27 .rdm .faq .qr details{flex:0 0 calc(100vw - 58px);scroll-snap-align:start;margin:0}

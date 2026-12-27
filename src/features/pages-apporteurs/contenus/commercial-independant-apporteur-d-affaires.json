@@ -1,0 +1,319 @@
+{
+  "slug": "commercial-independant-apporteur-d-affaires",
+  "misAJour": "2026-12-27",
+  "titre": "Commercial indépendant : aussi apporteur d'affaires ?",
+  "description": "Freelance commercial ou business developer : ajouter l'apport d'affaires à vos missions, sans devis à faire ni mandat à signer.",
+  "h1": "Commercial indépendant : aussi apporteur d'affaires ?",
+  "h1Accent": "aussi",
+  "reponse": "Oui, un commercial indépendant peut ajouter cette activité à ses missions, sous réserve des clauses qu'il a déjà signées. Il signale une entreprise, sans vendre ni négocier pour Axion-IA.com.",
+  "chapo": "Votre statut est prêt et vos tournées existent : la différence tient à ce que vous n'avez pas à faire.",
+  "fil": "Commercial indépendant",
+  "illustration": {
+    "nom": "carnet",
+    "mots": ["Tournée de la semaine", "Comptes suivis", "Direction rencontrée"],
+    "taille": "pme"
+  },
+  "sections": [
+    {
+      "id": "acquis",
+      "intertitre": "Qu'est-ce qui est déjà en place chez vous ?",
+      "accent": "déjà",
+      "fond": "peche",
+      "bloc": {
+        "type": "coches",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Aucun versement ne peut intervenir sans numéro SIREN valide"
+          }
+        ],
+        "points": [
+          "Un numéro SIREN en activité, demandé pour signer comme pour être payé.",
+          "Des portes déjà ouvertes chez des directions que vous visitez pour d'autres cartes.",
+          "L'habitude d'une rémunération qui dépend d'un résultat encaissé."
+        ]
+      }
+    },
+    {
+      "id": "difference",
+      "intertitre": "En quoi est-ce différent de vos missions de vente ?",
+      "accent": "différent",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "ne discute, ne présente, ne chiffre et ne commente"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "aucun mandat ni aucune mission de représentation"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "un contrat d'agence commerciale"
+          }
+        ],
+        "paragraphes": [
+          "Vous n'argumentez pas, vous ne chiffrez pas et vous ne concluez pas. Toute question sur l'offre revient à Axion-IA.com.",
+          "Vous n'avez aucun mandat. Le contrat n'est pas un contrat d'agence commerciale et ne vous réserve aucun secteur.",
+          "Le montant par Journée IA est un forfait, calculé sur le prix public. Le pourcentage porte notamment sur les frais de mise en service."
+        ]
+      }
+    },
+    {
+      "id": "tournee",
+      "intertitre": "Comment l'insérer dans une tournée ?",
+      "accent": "tournée",
+      "fond": "sable",
+      "bloc": {
+        "type": "frise",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "La réservation naît de la **déclaration** de l'entreprise"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Aucun compte rendu d'activité ne lui est demandé"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "la commission ne naît que dans les conditions de l'article 4"
+          }
+        ],
+        "etapes": [
+          {
+            "titre": "Repérer pendant la visite",
+            "texte": "Entre deux sujets, un responsable évoque des tâches qui débordent."
+          },
+          {
+            "titre": "Enregistrer le compte",
+            "texte": "Une fiche dans votre lien personnel, avant de reprendre la route."
+          },
+          {
+            "titre": "Passer au client suivant",
+            "texte": "Ni relance à faire, ni reporting, ni point hebdomadaire."
+          },
+          {
+            "titre": "Toucher après encaissement",
+            "texte": "Rien n'est dû à la signature seule : la facture doit être réglée."
+          }
+        ]
+      }
+    },
+    {
+      "id": "offre",
+      "intertitre": "Que dire de La Journée IA en rendez-vous ?",
+      "accent": "dire",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "offre",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.3"
+          }
+        ],
+        "paragraphes": [
+          "Restez bref : une journée chez l'entreprise, pour ses équipes. Le reste se lit sur la page de l'offre.",
+          "Votre réflexe sera de vendre. Ici, le contrat vous demande justement de vous arrêter à la recommandation."
+        ]
+      }
+    },
+    {
+      "id": "comptes",
+      "intertitre": "Quels comptes de votre portefeuille regarder ?",
+      "accent": "portefeuille",
+      "fond": "peche",
+      "bloc": {
+        "type": "exemples",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.3"
+          }
+        ],
+        "exemples": [
+          {
+            "titre": "Un distributeur de fournitures techniques",
+            "texte": "Catalogue large, comptoir, sédentaires et itinérants à coordonner.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Une entreprise de transport frigorifique",
+            "texte": "Exploitation, quai et facturation : les documents circulent sans arrêt.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Une association de formation",
+            "texte": "Inscriptions, plannings et attestations passent de main en main.",
+            "taille": "association-collectivite"
+          }
+        ]
+      }
+    },
+    {
+      "id": "loyaute",
+      "intertitre": "Vos autres donneurs d'ordre sont-ils d'accord ?",
+      "accent": "accord",
+      "fond": "mocha",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "ni à une clause de non-concurrence ou d'exclusivité"
+          }
+        ],
+        "paragraphes": [
+          "En signant, vous déclarez que cette activité ne heurte ni une clause de non-concurrence ni une exclusivité déjà acceptée.",
+          "Relisez vos mandats en cours. Un fabricant ou un éditeur peut avoir limité ce que vous proposez à ses clients."
+        ]
+      }
+    },
+    {
+      "id": "montant",
+      "intertitre": "Quel montant et à quelles conditions ?",
+      "accent": "conditions",
+      "fond": "sable",
+      "bloc": {
+        "type": "formule",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.2"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Forfait de 500 € HT par Journée IA"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**15 % du montant hors taxes facturé** : (a) des frais de mise en service"
+          }
+        ],
+        "forme": "courte"
+      }
+    },
+    {
+      "id": "cadre",
+      "intertitre": "Quel cadre le contrat vous donne-t-il ?",
+      "accent": "cadre",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "avantages",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "B.2"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          }
+        ]
+      }
+    }
+  ],
+  "questionsIntertitre": "Qu'est-ce qu'un commercial veut vérifier avant ?",
+  "questions": [
+    {
+      "question": "Ai-je un minimum à apporter sur l'année ?",
+      "reponse": "Non. Aucun volume ne vous est fixé, et une longue période sans fiche n'est pas une faute.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.8"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**Aucun objectif, aucun quota, aucun volume minimum ne lui est assigné.**"
+        }
+      ]
+    },
+    {
+      "question": "Puis-je déclarer un compte qu'Axion-IA.com connaît déjà ?",
+      "reponse": "La fiche est alors refusée avec un motif. Un client récent ou un devis en cours empêche la réservation.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Aucune réservation ni aucune attribution ne peut porter sur un établissement que la Société connaît déjà"
+        }
+      ]
+    },
+    {
+      "question": "Une remise accordée au client change-t-elle ma part ?",
+      "reponse": "Oui. Le forfait baisse dans la même proportion que le prix facturé.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.2"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "diminue le prix facturé"
+        }
+      ]
+    }
+  ],
+  "liens": [
+    {
+      "type": "page",
+      "slug": "situation-type-commercial"
+    },
+    {
+      "type": "page",
+      "slug": "qui-peut-devenir-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "combien-gagne-un-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "agent-commercial-ou-apporteur-d-affaires"
+    },
+    {
+      "type": "site",
+      "href": "/fr/journee-ia",
+      "libelle": "La page de La Journée IA"
+    }
+  ],
+  "appel": {
+    "intertitre": "Vos tournées passent devant des bureaux débordés ?",
+    "accent": "débordés",
+    "texte": "Un rendez-vous permet de comparer ce contrat avec ceux que vous portez déjà."
+  },
+  "avantages": ["paiement", "espace-personnel", "pas-de-frais", "challenges"]
+}

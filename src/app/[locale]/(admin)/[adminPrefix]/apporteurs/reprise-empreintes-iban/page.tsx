@@ -2,6 +2,7 @@
 // Super administrateur SEUL (l'action le contrôle aussi côté serveur). Des COMPTES uniquement, jamais un IBAN.
 // Page serveur sans JavaScript client : le résultat revient dans l'adresse (chiffres seulement).
 
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
 import Link from "next/link";
@@ -11,6 +12,8 @@ import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import { repriseEmpreintesIbanAction } from "@/features/apporteurs-reseau/actions-reprise-empreintes-iban";
 import { gardePage } from "@/server/auth/garde-page";
 import { peutEngager } from "@/server/auth/habilitations";
+
+export const metadata: Metadata = { title: "Reprise des empreintes IBAN | Axion-IA.com Admin" };
 
 export const dynamic = "force-dynamic";
 

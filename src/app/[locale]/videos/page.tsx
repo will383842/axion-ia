@@ -29,8 +29,10 @@ interface Props {
 
 export const revalidate = 3600;
 
-/** Titre et H1 (sans la marque, ajoutée par le gabarit). */
+/** H1 et nom de la liste. */
 const TITRE = "Vidéos : l’IA en entreprise expliquée simplement";
+/** Titre d'onglet : plus court, pour tenir en 60 caractères avec la marque ajoutée par le gabarit. */
+const TITRE_META = "Vidéos : l’IA en entreprise, simplement";
 const DESCRIPTION =
   "Des vidéos courtes pour comprendre l’IA en entreprise. Formation, audit, automatisation, site web : chaque vidéo est résumée par écrit. Par thème ou besoin.";
 const INTRO =
@@ -43,7 +45,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return buildProductMetadata({
     locale,
     path: "/videos",
-    title: TITRE,
+    title: TITRE_META,
     description: DESCRIPTION,
     alternates: { fr: "/videos", en: "/videos" },
   });

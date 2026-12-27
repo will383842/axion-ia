@@ -3,7 +3,7 @@
  * SERVEUR seulement, aucun JavaScript client ajouté. Les formulaires et actions existants sont passés en `children`
  * tels quels : ce fichier ne change que l'enveloppe, jamais ce que fait une page.
  */
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -192,7 +192,10 @@ export function ChassisStagiaire({
                   <a key={e.cle} className="ni" href={e.href} {...page(e)}>
                     {e.libelle}
                     {e.cle === "accueil" && enAttente > 0 ? (
-                      <span className="pastille"> ({enAttente})</span>
+                      // `--n` : la feuille de style en retranche les envois faits sur place, sans JavaScript.
+                      <span className="pastille" style={{ "--n": enAttente } as CSSProperties}>
+                        <span className="total"> ({enAttente})</span>
+                      </span>
                     ) : null}
                   </a>
                 ))}
