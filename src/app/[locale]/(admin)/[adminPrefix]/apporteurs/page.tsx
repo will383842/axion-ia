@@ -1,6 +1,7 @@
 // Réseau d'apporteurs (démarrage manuel, 2026-10-05) — la liste des apporteurs :
 // à vérifier, dossiers en cours, signés. Chaque ligne ouvre la fiche.
 
+import type { Metadata } from "next";
 import Link from "next/link";
 
 import {
@@ -28,7 +29,11 @@ import {
   listerApporteurs,
   rechercherApporteurs,
 } from "@/features/apporteurs-reseau/requetes-console";
-import { peutAgirSurLesApporteurs, peutOuvrirDossierApporteur } from "@/server/auth/habilitations";
+import {
+  peutAgirSurLesApporteurs,
+  peutEngager,
+  peutOuvrirDossierApporteur,
+} from "@/server/auth/habilitations";
 import { ListeContratsSansPreuve } from "@/components/admin/apporteurs/v10/ListeContratsSansPreuve";
 import { FILE_CONTRATS_SANS_PREUVE } from "@/server/admin/apporteurs-contrats-sans-preuve";
 import { lireLignesSansPreuve } from "./_listes/contrats-sans-preuve";
@@ -46,8 +51,11 @@ import { ListeApporteursV10 } from "@/components/admin/apporteurs/v10/ListeAppor
 import { consoleV10Active } from "@/features/apporteurs-reseau/design-v10/interrupteur-console-v10";
 import { lireCriteres } from "@/components/admin/apporteurs/v10/criteres-liste";
 import { enregistrerVueListe, retirerVueListe } from "./_listes/actions";
+import { executerActionGroupee } from "./_listes/actions-masse";
 import { lireListeApporteurs } from "./_listes/lecture";
 import { COOKIE_VUES, lireVues } from "./_listes/vues";
+
+export const metadata: Metadata = { title: "Apporteurs | Axion-IA.com Admin" };
 
 export const dynamic = "force-dynamic";
 
@@ -191,7 +199,8 @@ export default async function ApporteursPage({ params, searchParams }: PageProps
           enregistrer: enregistrerVueListe,
           retirer: retirerVueListe,
         }}
-        retour={{ retrait: sp.retrait, groupe: sp.groupe, message: sp.message }}
+        masse={peutEngager(acces.role, "facturer") ? executerActionGroupee : undefined}
+        retour={{ retrait: sp.retrait, groupe: sp.groupe, message: sp.message, refus: sp.refus }}
       />
     );
   return (

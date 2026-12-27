@@ -174,7 +174,10 @@ export function BlocAvenant({
       {ligne ? (
         <>
           <p>
-            {(allume || ligne.versionCible === "2.11" || ligne.versionCible === "2.12") &&
+            {(allume ||
+              ligne.versionCible === "2.11" ||
+              ligne.versionCible === "2.12" ||
+              ligne.versionCible === "2.13") &&
             ligne.versionCible
               ? `Dernier avenant (version ${ligne.versionCible}) — état : `
               : "État : "}
@@ -276,11 +279,13 @@ export function BlocAvenant({
             target="_blank"
             rel="noreferrer"
           >
-            {ligne.versionCible === "2.12"
-              ? "Avenant n° 3 (PDF)"
-              : ligne.versionCible === "2.11"
-                ? "Avenant n° 2 (PDF)"
-                : "Avenant 2.8 (PDF)"}
+            {ligne.versionCible === "2.13"
+              ? "Avenant n° 4 (PDF)"
+              : ligne.versionCible === "2.12"
+                ? "Avenant n° 3 (PDF)"
+                : ligne.versionCible === "2.11"
+                  ? "Avenant n° 2 (PDF)"
+                  : "Avenant 2.8 (PDF)"}
           </a>
         ) : (
           <p className="text-[color:var(--color-admin-fg-muted)]">
