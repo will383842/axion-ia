@@ -79,7 +79,12 @@ export function MonCompteBancaire({
 
   return (
     <section aria-labelledby={`${uid}-t`} className="mt-8">
-      <h2 id={`${uid}-t`} className="font-display text-[24px]">
+      <h2
+        id={`${uid}-t`}
+        className={
+          corps18 ? "text-[22px] leading-tight font-extrabold" : "font-display text-[24px]"
+        }
+      >
         {vue.etat === "a-confirmer"
           ? (aConfirmer?.titre ?? T.regardezTitre)
           : vue.etat === "confirmee"
