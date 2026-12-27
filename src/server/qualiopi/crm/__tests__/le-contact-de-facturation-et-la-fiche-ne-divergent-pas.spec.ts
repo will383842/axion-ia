@@ -17,9 +17,18 @@
  * c'est la garde `personne-n-ecrit-contact-email-hors-de-la-fonction-unique`.
  */
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { definirContactFacturation, NOM_A_COMPLETER } from "../contact-facturation";
 import { baseEnMemoire, commePrisma, ficheClient } from "./_base-en-memoire";
+
+// Base simulée sans la table des traces : la trace a ses tests sur un vrai Postgres
+// (`tests/integration/emails-manuels/adresse-remplacee.spec.ts`). Ici, personne n'est opposé.
+vi.mock("@/server/email-manuel/trace-effacement", () => ({
+  preparerTraceRemplacement: async () => [],
+  ecrireTrace: async () => {},
+  operationsTrace: () => [],
+  ErreurTraceAdresse: class extends Error {},
+}));
 
 type Db = ReturnType<typeof baseEnMemoire>;
 
