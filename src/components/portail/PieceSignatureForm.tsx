@@ -118,15 +118,12 @@ function avecDependances(
   autos: OffreAffichee["automatisations"],
   courant: readonly string[],
 ): string[] {
-  const parCode = new Map(autos.map((a) => [a.code, a]));
   const res = new Set(courant);
-  const pile = [code];
-  while (pile.length > 0) {
-    const c = pile.pop()!;
-    if (res.has(c) && c !== code) continue;
+  const ajouter = (c: string): void => {
     res.add(c);
-    for (const d of parCode.get(c)?.dependDe ?? []) if (!res.has(d)) pile.push(d);
-  }
+    autos.find((a) => a.code === c)?.dependDe.forEach((d) => res.has(d) || ajouter(d));
+  };
+  ajouter(code);
   return [...res];
 }
 
@@ -138,16 +135,9 @@ function sansDependants(
 ): string[] {
   const res = new Set(courant);
   res.delete(code);
-  let change = true;
-  while (change) {
-    change = false;
-    for (const a of autos) {
-      if (res.has(a.code) && a.dependDe.some((d) => !res.has(d))) {
-        res.delete(a.code);
-        change = true;
-      }
-    }
-  }
+  // Une passe par automatisation suffit : chacune retire au moins un dépendant, ou plus rien.
+  for (const _ of autos)
+    for (const a of autos) if (a.dependDe.some((d) => !res.has(d))) res.delete(a.code);
   return [...res];
 }
 
