@@ -1774,6 +1774,27 @@
 .admin-table tbody tr:last-child :is(td, th) {
   border-bottom: 0;
 }
+/* Recette console R8 : les douze mois du graphique des relevés débordaient au téléphone. Un mois
+   sur trois est écrit (le dernier compris), les autres gardent leur place. Posé en CSS : le balisage
+   ne change pas. */
+@media (max-width: 639px) {
+  figure:has([data-barre]) > div {
+    gap: 1px;
+  }
+  figure:has([data-barre]) > div > * {
+    min-width: 0;
+  }
+  figure:has([data-barre]) > div + div > span {
+    display: flex;
+    justify-content: center;
+    white-space: nowrap;
+    visibility: hidden;
+  }
+  figure:has([data-barre]) > div + div > span:nth-child(3n) {
+    visibility: visible;
+  }
+}
+
 .admin-table-empty {
   text-align: center;
   padding: 32px;
