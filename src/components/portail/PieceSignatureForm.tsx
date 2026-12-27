@@ -399,10 +399,12 @@ export function PieceSignatureForm({
       // Trop tôt, plafond, blocage : aucun code n'est réémis, le précédent reste valable et
       // « Code envoyé à … » reste affiché. Il ne disparaît que si l'envoi lui-même a échoué :
       // le serveur traduit `envoi_impossible` en `code_indisponible`.
+      // Réponse perdue en route : le code est peut-être parti, on ne dit donc pas le contraire.
       const res = await demanderCodeAction({ token }).catch(() => ({
         ok: false as const,
         raison: "code_indisponible",
-        message: "Le code n'a pas pu être envoyé. Réessayez dans quelques minutes.",
+        message:
+          "Nous n'avons pas pu confirmer l'envoi du code. Vérifiez votre messagerie ou réessayez dans quelques minutes.",
       }));
       if (res.ok) setCodeEnvoyeA(res.destinataireMasque);
       else {
