@@ -333,6 +333,11 @@ export function DeclarationEntreprise({
       {sansTitre ? null : (
         <h2 className="font-serif text-[24px] leading-tight font-medium">{T.titre}</h2>
       )}
+      <noscript>
+        <p className="bg-terracotta-soft text-error mt-3 rounded-xl p-3 text-[18px] font-semibold">
+          {T.sansScript}
+        </p>
+      </noscript>
       {replie ? null : aide}
       <p className="text-fg-soft mt-3 text-[18px]">{T.ligne}</p>
       <form ref={formRef} noValidate onSubmit={envoyer} className="mt-4 grid gap-4">

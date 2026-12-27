@@ -390,7 +390,7 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
 
       {/* Téléphone : l'en-tête, de hauteur fixe. */}
       <header
-        className={`bg-mocha text-mocha-fg ${enConsole ? "relative" : "sticky top-0"} z-20 flex h-[56px] items-center justify-between px-[16px] max-[399px]:px-[12px] max-[299px]:h-auto max-[299px]:min-h-[56px] max-[299px]:flex-wrap min-[900px]:hidden`}
+        className={`bg-mocha text-mocha-fg ${enConsole ? "relative" : "sticky top-0 max-[239px]:relative"} z-20 flex h-[56px] items-center justify-between px-[16px] max-[399px]:px-[12px] max-[299px]:h-auto max-[299px]:min-h-[56px] max-[299px]:flex-wrap min-[900px]:hidden`}
       >
         {/* Unités en pixels, pas en rem : avec un texte agrandi (200 %), les cases de 3rem doublaient
             et la marque passait sur deux lignes à 320 et 360 px. Le titre garde ses 18 px. */}
@@ -430,7 +430,7 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
 
       <main
         id="contenu"
-        className="mx-auto w-full max-w-5xl px-4 pt-6 pb-[calc(8rem+env(safe-area-inset-bottom))] text-[clamp(1.125rem,1.05rem+0.3vw,1.25rem)] max-[239px]:pb-[calc(15rem+env(safe-area-inset-bottom))] min-[900px]:px-10 min-[900px]:pb-12 [&_#email-titre]:font-sans [&_#email-titre]:text-[22px] [&_#email-titre]:leading-tight [&_#email-titre]:font-extrabold"
+        className="mx-auto w-full max-w-5xl px-4 pt-6 pb-[calc(8rem+env(safe-area-inset-bottom))] text-[clamp(1.125rem,1.05rem+0.3vw,1.25rem)] max-[239px]:pb-6 min-[900px]:px-10 min-[900px]:pb-12 [&_#email-titre]:font-sans [&_#email-titre]:text-[22px] [&_#email-titre]:leading-tight [&_#email-titre]:font-extrabold"
       >
         <h1 className="text-[clamp(2.25rem,1.6rem+2vw,3.5rem)] leading-tight font-extrabold">
           {titre}
@@ -452,7 +452,7 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
       {/* Téléphone : la barre du bas, quatre cases. « Plus » ouvre la feuille des autres rubriques. */}
       <nav
         aria-label={T.menu}
-        className={`bg-mocha ${enConsole ? "sticky" : "fixed"} inset-x-0 bottom-0 z-20 flex h-[calc(64px+env(safe-area-inset-bottom))] items-stretch justify-around pb-[env(safe-area-inset-bottom)] max-[379px]:grid max-[379px]:h-[calc(112px+env(safe-area-inset-bottom))] max-[379px]:grid-cols-2 max-[239px]:h-auto max-[239px]:grid-cols-1 min-[900px]:hidden`}
+        className={`bg-mocha ${enConsole ? "sticky" : "fixed max-[239px]:static"} inset-x-0 bottom-0 z-20 flex min-h-[calc(64px+env(safe-area-inset-bottom))] flex-wrap items-stretch justify-around pb-[env(safe-area-inset-bottom)] max-[379px]:grid max-[379px]:min-h-[calc(112px+env(safe-area-inset-bottom))] max-[379px]:grid-cols-2 max-[239px]:h-auto max-[239px]:grid-cols-1 min-[900px]:hidden`}
       >
         {casesBarre.map((c) => (
           <LienBarre key={c.cle} c={c} />

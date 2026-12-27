@@ -208,7 +208,7 @@ describe("CadreV10 : téléphone", () => {
     expect(entete).not.toMatch(/\bh-14\b|\bsize-12\b|\bpx-4\b/);
     expect(entete).toContain("text-[18px]");
     // Le contenu laisse la place de la barre empilée.
-    expect(html).toContain("max-[239px]:pb-[calc(15rem+env(safe-area-inset-bottom))]");
+    expect(html).toContain("max-[239px]:pb-6");
   });
 
   it("« Plus » : un <details> dans le HTML du serveur, avec les autres rubriques et la déconnexion", () => {

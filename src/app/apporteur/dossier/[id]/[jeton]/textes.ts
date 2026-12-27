@@ -147,6 +147,7 @@ export const TEXTES = {
   restreintPastille: "Vos commissions",
   restreintTitre: "Vos commissions restent dues",
   /** Montré seulement nouvel espace allumé, à un contrat résilié. */
+  restreintContrat: "Télécharger mon contrat",
   restreintVoirCommissions: "Voir mes commissions, factures et relevés",
   restreintLigne:
     "Votre fiche n'est plus active dans le réseau. Les commissions qui vous sont dues vous seront versées dans les conditions de votre contrat. Si l'on vous les demande, déposez ici vos attestations.",

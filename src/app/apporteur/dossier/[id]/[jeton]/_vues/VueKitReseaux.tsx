@@ -27,6 +27,8 @@ export interface PropsVueKitReseaux {
   readonly reseauDemande?: string | undefined;
   /** Kit « sans page » : bandeau d'invitation ; `refus` = la personne a dit « Je ne souhaite pas de page » (lien discret). */
   readonly sansPage?: { readonly refus: boolean; readonly photo?: boolean } | undefined;
+  /** Nouvel espace : un titre pour les images, pour ne sauter aucun niveau (lecteur d'écran). */
+  readonly titreImages?: string | undefined;
 }
 
 export function VueKitReseaux({
@@ -35,6 +37,7 @@ export function VueKitReseaux({
   raison = "indisponible",
   reseauDemande,
   sansPage,
+  titreImages,
 }: PropsVueKitReseaux): React.JSX.Element {
   const reseaux = kit ? reseauxMontres(kit) : [];
   return (
@@ -69,6 +72,7 @@ export function VueKitReseaux({
         </p>
       ) : (
         <>
+          {titreImages ? <h2 className="sr-only">{titreImages}</h2> : null}
           <VisuelsReseaux ctx={ctx} kit={kit} tous />
 
           <h2 className="mt-10 font-serif text-[26px] leading-tight font-medium">

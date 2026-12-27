@@ -57,10 +57,7 @@ export async function CarteDeVisite({
   ] as const;
   return (
     <section id="ma-carte" aria-labelledby="titre-carte" className="mt-10 scroll-mt-20">
-      <h2 id="titre-carte" className="sr-only">
-        {T.carte.titre}
-      </h2>
-      <EnTeteSection titre={T.carte.titre} phrase={T.carte.phrase} />
+      <EnTeteSection id="titre-carte" titre={T.carte.titre} phrase={T.carte.phrase} />
       <div
         data-apercu-carte=""
         aria-label={T.carte.apercu}
