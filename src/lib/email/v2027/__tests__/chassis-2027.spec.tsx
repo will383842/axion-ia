@@ -91,8 +91,9 @@ afterEach(() => setReviewStats({ count: 0, avg: 0 }));
 describe("textes : ceux de l'ancien châssis, mot pour mot", () => {
   for (const locale of ["fr", "en"] as const) {
     it(`(${locale}) chaque phrase du châssis 2027 existe dans l'ancien, et le nouveau la rend aussi`, async () => {
-      // Trois variantes couvrent tout : B complet, B signé « équipe » avec opposition, famille A.
-      const variantes: Array<[string, EmailLayoutProps, DonneesRenduEmail]> = [
+      // Quatre variantes couvrent tout : B complet, B signé « équipe » avec opposition, famille A,
+      // famille A au pied neutre (l'invitation à l'espace client).
+      const variantes: Array<[string, EmailLayoutProps, DonneesRenduEmail, string?]> = [
         ["B complet", propsB(locale), DONNEES],
         [
           "B équipe + opposition",
@@ -104,11 +105,31 @@ describe("textes : ceux de l'ancien châssis, mot pour mot", () => {
           propsB(locale, { famille: "A", trust: false, snowball: undefined, signature: false }),
           { ...DONNEES, lienEspace: null, espaceApporteur: false },
         ],
+        [
+          "A neutre",
+          propsB(locale, {
+            famille: "A",
+            trust: false,
+            snowball: undefined,
+            signature: false,
+            piedNeutre: true,
+          }),
+          { ...DONNEES, lienEspace: null, espaceApporteur: false },
+          "espace-client-invitation",
+        ],
       ];
       const dansAncien = new Set<string>();
-      for (const [nom, props, donnees] of variantes) {
+      for (const [nom, props, donnees, gabarit] of variantes) {
         const ancien = texteDe((await rendre(props, { donnees })).html);
-        const nouveau = texteDe((await rendre(props, { donnees, chassis2027: true })).html);
+        const nouveau = texteDe(
+          (
+            await rendre(props, {
+              donnees,
+              chassis2027: true,
+              ...(gabarit ? { nom: gabarit } : {}),
+            })
+          ).html,
+        );
         for (const [cle, valeur] of Object.entries(TEXTES[locale])) {
           const v = texteDe(valeur);
           if (ancien.includes(v)) {

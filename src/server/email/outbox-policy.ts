@@ -520,6 +520,20 @@ export function reglesRetenantDesEnvoisReglementaires(
   return [...new Set(natures)];
 }
 
+export const PHRASE_RETENUE_ESPACE_CLIENT =
+  "Les e-mails d'accès à l'espace client ne peuvent pas être mis « à valider » : leur lien expirerait et resterait lisible dans la corbeille.";
+
+/**
+ * Espace client entreprise (ADR 0086, Q15) : ces e-mails portent un lien d'accès, jamais garé dans la
+ * corbeille. Rend le message de refus si `mode` les y retiendrait, sinon `null`. Lu à l'enregistrement
+ * d'une règle et par `garerPourValidation` (option `exigerValidation`, qui ne lit aucune règle). Une
+ * règle générale reste permise : `resoudreModeEnvoi` ne la leur applique pas.
+ */
+export function refusRetenueEspaceClient(template: string | null, mode: ModeEnvoi): string | null {
+  if (mode !== "validation" || template === null) return null;
+  return NOMS_ESPACE_CLIENT.includes(template) ? PHRASE_RETENUE_ESPACE_CLIENT : null;
+}
+
 /**
  * Formateurs indépendants (lot L-ENV, P6) : approuver un de leurs e-mails en corbeille,
  * ou poser une règle qui NOMME un de leurs gabarits, est réservé au super-admin.

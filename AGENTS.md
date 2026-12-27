@@ -442,7 +442,12 @@ n'est juste, il partirait sans le lien. Un worker qui ne connaît pas ces noms r
 journal, jamais la charge). Conséquences pour le lot L4, premier émetteur : il n'est fusionné qu'une
 fois L3 en ligne sur le site **et** dans le contenu du worker (`grep` de `espace-client-invitation` dans
 `/app/src`) ; il met en file avec `OPTIONS_TACHE_LIEN_ESPACE_CLIENT`
-(`src/server/queue/options-lien-espace-client.ts`). D'ici là,
+(`src/server/queue/options-lien-espace-client.ts` : rien n'est gardé dans la file, ni après succès, ni
+après échec ; `removeOnFail: true` et jamais `{ age, count }`, que BullMQ appliquerait à **toute** la file
+des échecs). **Ces deux e-mails ne se renvoient donc pas depuis la file** : le motif de l'échec reste dans
+`EmailLog`, et l'on redemande un lien. Ils ne sont jamais garés dans « E-mails à valider » : la règle est
+refusée à l'enregistrement, et `garerPourValidation` ne les écrit pas, même avec `exigerValidation`
+(l'e-mail ne part alors pas). D'ici là,
 `src/lib/email/__tests__/espace-client-aucun-emetteur.spec.ts` rougit si un émetteur apparaît.
 
 ### Retour arrière du site, sur demande (R15)
