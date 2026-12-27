@@ -2983,6 +2983,21 @@ export const EXCEPTIONS_EFFACEMENT_DOSSIER: ReadonlyArray<{
     motif:
       "table sans écrivain : complément proposé sur une entreprise ; le lot qui l'écrit videra la valeur à l'effacement.",
   },
+  {
+    modele: "ApporteurListe",
+    motif:
+      "table sans écrivain : liste d'entreprises ; le lot qui l'écrit videra les champs et datera la ligne à l'effacement.",
+  },
+  {
+    modele: "ApporteurListeInterlocuteur",
+    motif:
+      "table sans écrivain : interlocuteurs du carnet ; le lot qui l'écrit videra les champs et datera la ligne à l'effacement.",
+  },
+  {
+    modele: "ApporteurTransmission",
+    motif:
+      "table sans écrivain : contacts transmis ; le lot qui l'écrit videra les champs et datera la ligne à l'effacement.",
+  },
 ];
 
 // ═════════════════════════════════════════════════════════════════════════════

@@ -38,6 +38,9 @@ import {
   lireCommissions,
 } from "@/features/apporteurs-reseau/commissions";
 import {
+  encaissementRejeteActif,
+  PREFIXE_MOTIF_ENCAISSEMENT_REJETE,
+  lireEncaissementsRejetables,
   lireVirementsAFaire,
   PREFIXE_MOTIF_SOLDE_NEGATIF,
 } from "@/features/apporteurs-reseau/facturation";
@@ -79,6 +82,8 @@ import { OngletsCommissions } from "@/components/admin/apporteurs/v10/argent/Ong
 import { statutDemande } from "@/components/admin/apporteurs/v10/argent/regroupement";
 import { TiroirVerse } from "@/components/admin/apporteurs/v10/argent/TiroirVerse";
 import { consoleV10Active } from "@/features/apporteurs-reseau/design-v10/interrupteur-console-v10";
+
+import { BlocEncaissementRejete } from "./BlocEncaissementRejete";
 import type { StatutCommissionApporteur } from "../../../../../../../prisma/generated/client";
 
 export const metadata: Metadata = { title: "Commissions apporteurs | Axion-IA.com Admin" };
@@ -276,6 +281,16 @@ export default async function CommissionsApporteursPage({ params, searchParams }
           return [];
         })
       : null;
+  // 3-G3 : encaissement rejeté, super administrateur seul ET interrupteur allumé (éteint par défaut).
+  const rejetables =
+    encaissementRejeteActif() && peutEngager(acces.role, "valider_prime")
+      ? await lireEncaissementsRejetables().catch((err: unknown) => {
+          Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+            tags: { action: "commissions-liste-encaissements" },
+          });
+          return [];
+        })
+      : null;
   // Pastille « Payé via Telegram » : UNE requête groupée sur les numéros affichés, lecture seule.
   const payesViaTelegram = await lirePayesViaTelegram(
     lignes.flatMap((c) => (c.autofactureNumero ? [c.autofactureNumero] : [])),
@@ -308,6 +323,14 @@ export default async function CommissionsApporteursPage({ params, searchParams }
         }
       />
       {apporteursDeTest ? <BlocCommissionTest apporteurs={apporteursDeTest} /> : null}
+      {rejetables ? (
+        <BlocEncaissementRejete
+          encaissements={rejetables.map((e) => ({
+            paymentId: e.paymentId,
+            libelle: `${e.factureNumero} · ${e.client} · ${euros(e.montantCents)}${e.paidAt ? ` · ${dateFr(e.paidAt)}` : ""}${e.mode === "cheque" ? " · chèque" : ""}`,
+          }))}
+        />
+      ) : null}
       {sp.retour ? (
         <p role="status" className="admin-alert admin-alert-success">
           {sp.retour.slice(0, 300)}
@@ -464,7 +487,13 @@ export default async function CommissionsApporteursPage({ params, searchParams }
                       </p>
                     ) : null}
                   </div>
-                  {peutPayer && !gel ? (
+                  {v.facturesNonCouvertes ? (
+                    <p role="alert" className="font-semibold">
+                      Ne pas virer : encaissement non enregistré (n°{" "}
+                      {v.facturesNonCouvertes.join(", ")}).
+                    </p>
+                  ) : null}
+                  {peutPayer && !gel && !v.facturesNonCouvertes ? (
                     <div className="flex flex-col gap-[var(--space-admin-2)]">
                       <form action={ouvrirRibAVirerAction}>
                         <input type="hidden" name="apporteurId" value={v.apporteurId} />
@@ -660,7 +689,10 @@ export default async function CommissionsApporteursPage({ params, searchParams }
                       className="text-[length:var(--text-admin-sm)]"
                       style={{ color: "var(--color-admin-warning)" }}
                     >
-                      Suspendue depuis le {dateFr(c.litigeDepuis)} : contestation écrite du client
+                      Suspendue depuis le {dateFr(c.litigeDepuis)} :{" "}
+                      {c.litigeMotif?.startsWith(PREFIXE_MOTIF_ENCAISSEMENT_REJETE)
+                        ? "paiement du client rejeté"
+                        : "contestation écrite du client"}
                       {c.litigeMotif ? ` (${c.litigeMotif})` : ""}. Ni facturée ni versée.
                     </p>
                   ) : null}

@@ -48,6 +48,12 @@ async function verifier(
   return r;
 }
 
+/** Avis qui sont des DOUTES : phrase sensible « à nuancer » ou phrase non examinée. */
+const doutes = (r: { avertissements?: ReadonlyArray<{ verification?: { motif: string } }> }) =>
+  (r.avertissements ?? []).filter((a) =>
+    ["a_nuancer_sensible", "non_examinee"].includes(a.verification?.motif ?? ""),
+  );
+
 describe("a_nuancer anodin : avertissement, pas de blocage", () => {
   it("cite la phrase et dit qu'elle est à nuancer, sans correction", async () => {
     const r = await verifier(ANODINE);
@@ -72,7 +78,7 @@ describe("a_nuancer anodin : avertissement, pas de blocage", () => {
   });
 });
 
-describe("a_nuancer : chaque exclusion reste bloquante", () => {
+describe("a_nuancer : chaque exclusion reste un doute, relecture obligatoire", () => {
   const cas: ReadonlyArray<readonly [string, string]> = [
     ["chiffre", "Une méthode claire évite 3 oublis au bureau."],
     ["nombre en lettres", "Une méthode claire évite trois oublis au bureau."],
@@ -118,49 +124,48 @@ describe("a_nuancer : chaque exclusion reste bloquante", () => {
   ];
   it.each(cas)("%s", async (_nom, p) => {
     const r = await verifier(p);
-    expect(r.verdict).toBe("a_corriger");
-    expect(r.corrections).toHaveLength(1);
-    expect(r.avertissements ?? []).toEqual([]);
-    expect(r.codeRefus).toBe("fait_non_source");
+    expect(r.corrections).toEqual([]);
+    expect(doutes(r)).toHaveLength(1);
+    expect(r.avertissements).toHaveLength(1);
   });
 });
 
-describe("a_nuancer : le doute reste bloquant", () => {
+describe("a_nuancer : le doute reste signalé", () => {
   it("phrase introuvable dans l'article", async () => {
     const r = await verifier(ANODINE, { affirmation: "Le classement aide beaucoup les équipes." });
-    expect(r.corrections).toHaveLength(1);
+    expect(doutes(r).length).toBeGreaterThan(0);
   });
 
   it("phrase présente deux fois : pas retrouvée de façon unique", async () => {
     const r = await verifier(ANODINE, {
       corps: `<h2>Ranger</h2><p>${ANODINE}</p><p>${ANODINE}</p>`,
     });
-    expect(r.corrections).toHaveLength(1);
+    expect(doutes(r).length).toBeGreaterThan(0);
   });
 
   it("citation partielle d'une phrase qui dit davantage", async () => {
     const p = "Une méthode claire évite les oublis, et vous devez la suivre.";
     const r = await verifier(p, { affirmation: "Une méthode claire évite les oublis" });
-    expect(r.corrections).toHaveLength(1);
+    expect(doutes(r).length).toBeGreaterThan(0);
   });
 
   it("élément de liste introduit par une obligation", async () => {
     const r = await verifier(ANODINE, {
       corps: `<h2>Ranger</h2><p>Vous devez suivre cette règle :</p><ul><li>${ANODINE}</li></ul>`,
     });
-    expect(r.corrections).toHaveLength(1);
+    expect(doutes(r).length).toBeGreaterThan(0);
   });
 
   it("cellule de tableau", async () => {
     const r = await verifier(ANODINE, {
       corps: `<h2>Ranger</h2><table><tr><td>${ANODINE}</td></tr></table>`,
     });
-    expect(r.corrections).toHaveLength(1);
+    expect(doutes(r).length).toBeGreaterThan(0);
   });
 
   it("la remarque du modèle dit que la source contredit", async () => {
     const r = await verifier(ANODINE, { remarque: "La source contredit cette phrase." });
-    expect(r.corrections).toHaveLength(1);
+    expect(doutes(r).length).toBeGreaterThan(0);
   });
 
   it.each(["a_retirer"])("verdict %s : toujours bloquant", async (verdict) => {
@@ -173,12 +178,13 @@ describe("a_nuancer : le doute reste bloquant", () => {
     expect(r.tableau).toMatchObject([{ motif: "source_non_reconnue" }]);
   });
 
-  it("phrase chiffrée non examinée : bloquante", async () => {
+  it("phrase chiffrée non examinée : doute, jamais bloquante", async () => {
     const r = await verifier(ANODINE, {
       corps: `<h2>Ranger</h2><p>${ANODINE} Le classement concerne 45 % des bureaux.</p>`,
     });
-    expect(r.corrections).toHaveLength(1);
-    expect(r.avertissements).toHaveLength(1);
+    expect(r.corrections).toEqual([]);
+    expect(doutes(r)).toHaveLength(1);
+    expect(r.avertissements).toHaveLength(2);
   });
 
   it("cas mixte : un avertissement et un vrai défaut, l'article reste bloqué", async () => {

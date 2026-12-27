@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const h = vi.hoisted(() => ({
   allume: false,
   allume12: false,
+  allume13: false,
   groupe: false,
   total: { signe: 3, a_verifier: 2, dossier_en_cours: 1, a_completer: 0 } as Record<string, number>,
   lignes: [
@@ -76,6 +77,10 @@ vi.mock("@/features/apporteurs-reseau/interrupteur-contrat-2-12", () => ({
   contrat2_12Actif: () => h.allume12,
 }));
 
+vi.mock("@/features/apporteurs-reseau/interrupteur-contrat-2-13", () => ({
+  contrat2_13Actif: () => h.allume13,
+}));
+
 // Les vues de la console V10 sont des actions serveur : sans objet ici.
 vi.mock("../_listes/actions-masse", () => ({ executerActionGroupee: async () => undefined }));
 vi.mock("../_listes/actions", () => ({
@@ -109,6 +114,7 @@ describe.each([
   beforeEach(() => {
     h.allume = false;
     h.allume12 = false;
+    h.allume13 = false;
     vi.stubEnv("APPORTEUR_CONSOLE_V10_ENABLED", v10 as string);
   });
 
@@ -138,6 +144,17 @@ describe.each([
     const html = await rendre();
     expect(blocs(html)).toEqual(["bloc-numero-1", "bloc-numero-2", "bloc-numero-3"]);
     expect(html).toContain("Avenant n° 3 (version 2.12)");
+  });
+
+  it("contrat 2.13 allumé : le bloc n° 4 ; éteint, ou 2.11 éteint : aucun mot du n° 4", async () => {
+    h.allume = true;
+    expect(await rendre()).not.toContain("Avenant n° 4");
+    h.allume13 = true;
+    const html = await rendre();
+    expect(blocs(html)).toEqual(["bloc-numero-1", "bloc-numero-2", "bloc-numero-4"]);
+    expect(html).toContain("Avenant n° 4 (version 2.13)");
+    h.allume = false;
+    expect(blocs(await rendre())).toEqual(["bloc-sans-numero"]);
   });
 
   it("hors de l'onglet Actifs : aucun bloc", async () => {

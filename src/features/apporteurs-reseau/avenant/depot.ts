@@ -189,7 +189,7 @@ export async function creerProposition(e: EntreeProposition) {
 }
 
 export type ChampsTransition = {
-  /** Pour `accepte` : preuve (IP hachée, navigateur, cases). */
+  /** Pour `accepte` : preuve (IP hachée, navigateur, cases). Pour `decline` (avenant n° 4) : date et texte refusé. */
   preuve?: unknown;
   /** Pour `accepte`. */
   accepteAt?: Date;
@@ -219,6 +219,7 @@ export async function changerStatut(
     data.accepteAt = champs.accepteAt ?? maintenant;
     if (champs.preuve !== undefined) data.preuve = champs.preuve;
   }
+  if (vers === "decline" && champs.preuve !== undefined) data.preuve = champs.preuve;
   if (vers === "enregistre" && ligne.enregistreAt === null) {
     data.enregistreAt = champs.enregistreAt ?? maintenant;
   }
