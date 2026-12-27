@@ -24,8 +24,14 @@ const membre = {
     nom: "Camille Dupré",
     prenom: "Camille",
     nomFamille: "Dupré",
+    adresses: [{ emailHash: hashEmailForLookup(INVITEE) as string }],
   },
-  client: { type: "entreprise" as const, raisonSociale: "Société Exemple", fusionsAbsorbee: [] },
+  client: {
+    type: "entreprise" as const,
+    raisonSociale: "Société Exemple",
+    profil: null,
+    fusionsAbsorbee: [],
+  },
 };
 const envoyer = (plus: Partial<typeof membre> = {}, adresse = INVITEE) =>
   envoyerLien({ membre: { ...membre, ...plus }, nature: "redemande", jeton: JETON, adresse });

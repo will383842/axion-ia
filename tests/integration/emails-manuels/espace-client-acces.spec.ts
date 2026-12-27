@@ -17,6 +17,10 @@ vi.mock("next-auth", () => ({
   CredentialsSignin: class extends Error {},
 }));
 vi.mock("next-auth/providers/credentials", () => ({ default: () => ({}) }));
+vi.mock("@/features/dossier-client/acces", async (o) => ({
+  ...(await o<typeof import("@/features/dossier-client/acces")>()),
+  exigerAccesEchanges: async () => ({ userId: null, role: "super_admin" }),
+}));
 
 const d = vi.hoisted(() => ({
   apres: [] as Array<() => unknown>,
@@ -70,6 +74,9 @@ const { exporterDossierClientPour } = await import("../../../src/lib/rgpd-dossie
 const { CLE_ESPACE_CLIENT } = await import("../../../src/server/espace-client/interrupteur");
 const { ecarterPourDemandeEffacement } =
   await import("../../../src/server/rgpd/ecarter-au-lieu-d-effacer");
+const { archiver, desarchiver } = await import("../../../src/features/dossier-client/fiche/profil");
+const { annulerDepartFormAction, noterDepartFormAction } =
+  await import("../../../src/features/dossier-client/fiche/actions-depart");
 const { cibleIdAlerteDepuisEmpreinte } = await import("../../../src/server/rgpd/constantes");
 const R = await import("../../../src/server/espace-client/routes");
 const { LIENS_REDEMANDES_MAX_PAR_HEURE } =
@@ -148,6 +155,18 @@ const connecter = async (lien: string): Promise<string> => {
   if (s === null) throw new Error("entrée refusée");
   return s;
 };
+
+/** L'état d'un membre : son retrait, et ce qui reste ouvert. */
+async function etatDuMembre(id: string) {
+  const m = await prisma.espaceClientMembre.findUniqueOrThrow({
+    where: { id },
+    include: { liens: true, sessions: true },
+  });
+  return {
+    motif: m.retireMotif,
+    ouverts: [...m.liens, ...m.sessions].filter((x) => x.revokedAt === null).length,
+  };
+}
 
 const FR = { locale: "fr" };
 const ctx = <T>(p: T) => ({ params: Promise.resolve(p) });
@@ -646,6 +665,186 @@ describe("la session se relit en base à chaque requête", () => {
   });
 });
 
+// ── La fiche, la personne et son adresse changent ────────────────────────────
+
+const ACTEUR = { userId: null as unknown as string, role: "super_admin" as const };
+
+describe("fiche archivée", () => {
+  it("archiver retire tous les membres, dernier Responsable compris ; désarchiver ne rend rien", async () => {
+    const [f, voisine] = [await fiche(), await fiche()];
+    const [m, n] = [await invite(f.id), await invite(f.id, "lecteur")];
+    const v = await invite(voisine.id);
+    const s = await connecter(m.lien);
+    const p = { clientId: f.id, motif: "", maintenant: new Date(), acteur: ACTEUR };
+    expect(await archiver(prisma, p)).toBe("fait");
+    for (const x of [m, n]) {
+      expect(await etatDuMembre(x.membreId)).toEqual({ motif: "fiche_archivee", ouverts: 0 });
+    }
+    expect((await etatDuMembre(v.membreId)).motif).toBeNull();
+    expect(await desarchiver(prisma, { clientId: f.id, acteur: ACTEUR })).toBe("fait");
+    expect(await lireSession(s)).toBeNull();
+    expect(await entrerParLien(n.lien)).toBeNull();
+    expect((await etatDuMembre(m.membreId)).motif).toBe("fiche_archivee");
+    // On invite de nouveau, à la main.
+    expect(
+      await inviterMembre({ clientId: f.id, ...m, role: "responsable", invitePar: PAR }),
+    ).toEqual(expect.objectContaining({ ok: true }));
+  });
+
+  it("archivée sans que ses membres soient retirés : la lecture refuse quand même tout", async () => {
+    const f = await fiche();
+    const [m, n] = [await invite(f.id), await invite(f.id, "lecteur")];
+    const s = await connecter(m.lien);
+    await prisma.clientProfil.create({ data: { clientId: f.id, archiveLe: new Date() } });
+    expect(await lireSession(s)).toBeNull();
+    expect(await verifierLien(n.lien)).toBeNull();
+    expect(await entrerParLien(n.lien)).toBeNull();
+    const p = await personne(f.id);
+    expect(await inviterMembre({ clientId: f.id, ...p, role: "lecteur", invitePar: PAR })).toEqual({
+      ok: false,
+      refus: "fiche_sans_espace",
+    });
+  });
+
+  it("l'archivage échoue : les accès restent (une seule transaction)", async () => {
+    const f = await fiche();
+    const m = await invite(f.id);
+    await expect(
+      archiver(prisma, {
+        clientId: f.id,
+        motif: "",
+        maintenant: new Date(Number.NaN),
+        acteur: ACTEUR,
+      }),
+    ).rejects.toThrow();
+    expect((await etatDuMembre(m.membreId)).motif).toBeNull();
+  });
+});
+
+describe("départ noté depuis la fiche", () => {
+  const formulaire = (clientId: string, contactId: string) => {
+    const fd = new FormData();
+    for (const [k, v] of Object.entries({ clientId, contactId, partiLe: "2026-10-15" }))
+      fd.set(k, v);
+    return fd;
+  };
+  /** L'action finit toujours par une redirection, que Next lève. */
+  const jouer = (action: (fd: FormData) => Promise<void>, fd: FormData) =>
+    action(fd).then(
+      () => "",
+      (e: { digest?: string }) => decodeURIComponent(e.digest ?? ""),
+    );
+
+  it("la personne part ET perd son accès ; annuler le départ ne le rend pas ; le collègue reste", async () => {
+    const f = await fiche();
+    const [m, n] = [await invite(f.id), await invite(f.id, "lecteur")];
+    const [s, sCollegue] = [await connecter(m.lien), await connecter(n.lien)];
+    expect(await jouer(noterDepartFormAction, formulaire(f.id, m.contactId))).toContain("message=");
+    const statut = () =>
+      prisma.clientContact
+        .findUniqueOrThrow({ where: { id: m.contactId }, select: { statut: true } })
+        .then((c) => c.statut);
+    expect(await statut()).toBe("parti");
+    expect(await etatDuMembre(m.membreId)).toEqual({ motif: "contact_parti", ouverts: 0 });
+    await jouer(annulerDepartFormAction, formulaire(f.id, m.contactId));
+    expect(await statut()).toBe("actif");
+    expect(await lireSession(s)).toBeNull();
+    expect(await lireSession(sCollegue)).not.toBeNull();
+  });
+
+  it("départ refusé (personne d'une autre fiche) : son accès reste", async () => {
+    const [f, autre] = [await fiche(), await fiche()];
+    const m = await invite(f.id);
+    expect(await jouer(noterDepartFormAction, formulaire(autre.id, m.contactId))).toContain(
+      "erreur=",
+    );
+    expect((await etatDuMembre(m.membreId)).motif).toBeNull();
+  });
+});
+
+describe("adresse invitée retirée de la fiche", () => {
+  it.each([
+    ["supprimée", (w: object) => prisma.clientContactAdresse.deleteMany({ where: w })],
+    [
+      "neutralisée",
+      (w: object) =>
+        prisma.clientContactAdresse.updateMany({ where: w, data: { effaceLe: new Date() } }),
+    ],
+  ])(
+    "%s : ni session, ni lien, ni entrée, même s'il lui en reste une autre",
+    async (_, retirer) => {
+      const f = await fiche();
+      const [une, autre] = [
+        `une-${randomUUID()}@exemple.invalid`,
+        `b-${randomUUID()}@exemple.invalid`,
+      ];
+      const m = await invite(f.id, "responsable", une, autre);
+      const s = await connecter(m.lien);
+      await demander(une);
+      await jouerApres();
+      const lien = jetonEnvoye();
+      expect(await verifierLien(lien)).not.toBeNull();
+      // Contre-témoin : retirer l'AUTRE adresse ne ferme rien.
+      await retirer({ contactId: m.contactId, email: autre });
+      expect(await lireSession(s)).not.toBeNull();
+      await retirer({ contactId: m.contactId, email: une });
+      expect(await lireSession(s)).toBeNull();
+      expect(await verifierLien(lien)).toBeNull();
+      expect(await entrerParLien(lien)).toBeNull();
+    },
+  );
+});
+
+describe("entrer avec une session déjà ouverte dans le navigateur", () => {
+  const entrerAvec = (lien: string, session: string) =>
+    routeEntrer.POST(
+      poster(R.CHEMIN_VALIDER, {
+        cookie: `${R.COOKIE_PRE_ENTREE}=${lien}; ${R.COOKIE_SESSION}=${session}`,
+      }),
+      ctx(FR),
+    );
+  const sessionPosee = (r: Response) =>
+    cookies(r)
+      .find((c) => c.startsWith(`${R.COOKIE_SESSION}=`))
+      ?.split(";")[0]
+      ?.split("=")[1] as string;
+  const lire = (jeton: string) =>
+    prisma.espaceClientSession.findUniqueOrThrow({ where: { tokenHash: hacherToken(jeton) } });
+
+  it("l'ancienne session est révoquée, même d'une autre entreprise ; les autres navigateurs restent", async () => {
+    const [a, b] = [await invite((await fiche()).id), await invite((await fiche()).id)];
+    const ancienne = await connecter(a.lien);
+    await demander(a.email);
+    await jouerApres();
+    const autreNavigateur = await connecter(jetonEnvoye());
+    const neuve = sessionPosee(await entrerAvec(b.lien, ancienne));
+    expect((await lireSession(neuve))?.membreId).toBe(b.membreId);
+    expect(await lireSession(ancienne)).toBeNull();
+    expect((await lire(ancienne)).revokedAt).not.toBeNull();
+    expect(await lireSession(autreNavigateur)).not.toBeNull();
+  });
+
+  it("entrée refusée : la session en cours reste", async () => {
+    const m = await invite((await fiche()).id);
+    const s = await connecter(m.lien);
+    await entrerAvec(m.lien, s);
+    expect(await lireSession(s)).not.toBeNull();
+  });
+
+  it("session déjà fermée, expirée ou inconnue : rien n'est réécrit, l'entrée réussit", async () => {
+    const f = await fiche();
+    const hier = new Date(Date.now() - 86_400_000);
+    for (const data of [{ revokedAt: hier }, { expiresAt: hier }]) {
+      const ancienne = await connecter((await invite(f.id)).lien);
+      const tokenHash = hacherToken(ancienne);
+      const avant = await prisma.espaceClientSession.update({ where: { tokenHash }, data });
+      expect(sessionPosee(await entrerAvec((await invite(f.id)).lien, ancienne))).toBeTruthy();
+      expect(await lire(ancienne)).toEqual(avant);
+    }
+    expect(sessionPosee(await entrerAvec((await invite(f.id)).lien, "x"))).toBeTruthy();
+  });
+});
+
 // ── Deux entreprises ─────────────────────────────────────────────────────────
 
 describe("cloisonnement entre deux entreprises", () => {
@@ -1031,18 +1230,6 @@ describe("effacement, export, essai", () => {
 });
 
 // ── La demande d'effacement réelle : on écarte, on ne supprime rien ───────────
-
-/** L'état d'un membre : son retrait, et ce qui reste ouvert. */
-async function etatDuMembre(id: string) {
-  const m = await prisma.espaceClientMembre.findUniqueOrThrow({
-    where: { id },
-    include: { liens: true, sessions: true },
-  });
-  return {
-    motif: m.retireMotif,
-    ouverts: [...m.liens, ...m.sessions].filter((x) => x.revokedAt === null).length,
-  };
-}
 
 describe("demande d'effacement (/api/gdpr-erase et console)", () => {
   const empreintes: string[] = [];

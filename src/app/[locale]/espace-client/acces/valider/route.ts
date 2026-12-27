@@ -20,6 +20,7 @@ import {
   CHEMIN_ACCES_INVALIDE,
   CHEMIN_ESPACE_CLIENT,
   COOKIE_PRE_ENTREE,
+  COOKIE_SESSION,
 } from "@/server/espace-client/routes";
 
 export async function POST(
@@ -33,7 +34,10 @@ export async function POST(
     return versPage(`${CHEMIN_ACCES_INVALIDE}?etat=patientez`);
   }
 
-  const session = await entrerParLien(requete.cookies.get(COOKIE_PRE_ENTREE)?.value);
+  const session = await entrerParLien(
+    requete.cookies.get(COOKIE_PRE_ENTREE)?.value,
+    requete.cookies.get(COOKIE_SESSION)?.value,
+  );
   const reponse = versPage(session === null ? CHEMIN_ACCES_INVALIDE : CHEMIN_ESPACE_CLIENT);
   oterPreEntree(reponse);
   if (session !== null) poserSession(reponse, session);

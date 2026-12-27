@@ -67,7 +67,7 @@ export async function traiterDemandeDeLien(email: string): Promise<void> {
             ...SELECT_MEMBRE.contact.select,
             adresses: {
               where: { emailHash: empreinte, effaceLe: null },
-              select: { email: true },
+              select: { email: true, emailHash: true },
             },
           },
         },

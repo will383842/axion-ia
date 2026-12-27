@@ -28,8 +28,15 @@ async function ouvrirSession(tx: Tx, membreId: string, maintenant: Date): Promis
   return jeton;
 }
 
-/** Consomme le lien et rend le jeton de session, ou `null`. */
-export async function entrerParLien(jetonDuLien: unknown): Promise<string | null> {
+/**
+ * Consomme le lien et rend le jeton de session, ou `null`. `sessionDuNavigateur` : le cookie que l'entrée
+ * va remplacer. Sa session, si elle vit encore, est révoquée : sinon elle resterait ouverte 30 jours sans
+ * que personne ne puisse la fermer.
+ */
+export async function entrerParLien(
+  jetonDuLien: unknown,
+  sessionDuNavigateur?: unknown,
+): Promise<string | null> {
   if (!aFormeDeJeton(jetonDuLien)) return null;
   const tokenHash = hacherToken(jetonDuLien);
   const vise = await prisma.espaceClientLien.findUnique({
@@ -54,6 +61,16 @@ export async function entrerParLien(jetonDuLien: unknown): Promise<string | null
       where: { membreId: membre.id, usedAt: null, revokedAt: null },
       data: { revokedAt: maintenant },
     });
+    if (aFormeDeJeton(sessionDuNavigateur)) {
+      await tx.espaceClientSession.updateMany({
+        where: {
+          tokenHash: hacherToken(sessionDuNavigateur),
+          revokedAt: null,
+          expiresAt: { gt: maintenant },
+        },
+        data: { revokedAt: maintenant },
+      });
+    }
     const session = await ouvrirSession(tx, membre.id, maintenant);
     await tracerAcces(tx, {
       action: "connexion",

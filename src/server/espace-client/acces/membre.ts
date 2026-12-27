@@ -27,12 +27,15 @@ export const SELECT_MEMBRE = {
       nom: true,
       prenom: true,
       nomFamille: true,
+      // Les empreintes seules : l'adresse invitée est-elle encore la sienne ?
+      adresses: { where: { effaceLe: null }, select: { emailHash: true } },
     },
   },
   client: {
     select: {
       type: true,
       raisonSociale: true,
+      profil: { select: { archiveLe: true } },
       fusionsAbsorbee: { where: { defaiteLe: null }, select: { id: true }, take: 1 },
     },
   },
@@ -40,11 +43,20 @@ export const SELECT_MEMBRE = {
 
 export type MembreComplet = Prisma.EspaceClientMembreGetPayload<{ select: typeof SELECT_MEMBRE }>;
 
-/** Une fiche absorbée ou passée en particulier n'a pas d'espace (ADR 0086, Q6). */
+/** Une fiche absorbée, archivée ou passée en particulier n'a pas d'espace (ADR 0086, Q6). */
 export function ficheOuvrable(
-  client: Pick<MembreComplet["client"], "type" | "fusionsAbsorbee">,
+  client: Pick<MembreComplet["client"], "type" | "profil" | "fusionsAbsorbee">,
 ): boolean {
-  return client.type === "entreprise" && client.fusionsAbsorbee.length === 0;
+  return (
+    client.type === "entreprise" &&
+    client.fusionsAbsorbee.length === 0 &&
+    (client.profil?.archiveLe ?? null) === null
+  );
+}
+
+/** La personne porte encore l'adresse invitée, non effacée. Une autre adresse ne suffit pas (ADR 0086). */
+function porteLAdresseInvitee(membre: MembreComplet): boolean {
+  return membre.contact.adresses.some((a) => a.emailHash === membre.emailHash);
 }
 
 type Lecteur = Pick<Tx, "setting" | "clientTestInterne">;
@@ -58,13 +70,13 @@ export async function espaceOuvertPourFiche(
   return ouvertPour(etat, etat === "essai" && (await estClientTestInterne(db, clientId)));
 }
 
-/** Le rôle si l'accès est ouvert, sinon `null` : membre, personne, fiche, puis interrupteur. */
+/** Le rôle si l'accès est ouvert, sinon `null` : membre, personne, adresse, fiche, puis interrupteur. */
 export async function accesOuvert(
   membre: MembreComplet,
   db: Lecteur = prisma,
 ): Promise<RoleEspaceClient | null> {
   const role = roleEffectif(membre);
-  if (role === null || !ficheOuvrable(membre.client)) return null;
+  if (role === null || !porteLAdresseInvitee(membre) || !ficheOuvrable(membre.client)) return null;
   return (await espaceOuvertPourFiche(membre.clientId, db)) ? role : null;
 }
 
