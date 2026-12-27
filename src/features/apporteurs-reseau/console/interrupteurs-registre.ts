@@ -283,6 +283,13 @@ export const VARIABLES_APPORTEUR: readonly VariableApporteur[] = [
     conteneur: "site-et-worker",
   },
   {
+    nom: "APPORTEUR_VERSEMENT_MENSUEL_ENABLED",
+    libelle: "Versement mensuel",
+    effet: "Rien pour l'instant : le versement unique par mois n'est pas encore branché.",
+    risque: "argent",
+    conteneur: "site-et-worker",
+  },
+  {
     nom: "APPORTEUR_PAIEMENT_TELEGRAM_ENABLED",
     libelle: "Paiement : annonce Telegram",
     effet: "Les paiements sont annoncés sur Telegram.",
