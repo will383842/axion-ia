@@ -1,5 +1,5 @@
 /**
- * Les 27 pages de la vague 1 (plan 13, B.2), puis les 41 de la vague 2 (plan 14). Les adresses sont figées ici.
+ * Les 27 pages de la vague 1 (plan 13, B.2), puis les 41 de la vague 2 et les 16 de la vague 3 (plan 14). Les adresses sont figées ici.
  * Une ligne sans fichier dans `contenus/` est une page à écrire : elle répond 404.
  */
 import type { EntreeRegistre, Famille } from "./types";
@@ -9,7 +9,7 @@ type Ligne = [
   slug: string,
   famille: Famille,
   depuis: string,
-  lot: 1 | 2,
+  lot: 1 | 2 | 3,
   titre: string,
   droit?: "D",
 ];
@@ -85,6 +85,22 @@ const LIGNES: ReadonlyArray<Ligne> = [
   ["99-20", "recommander-la-journee-ia-cabinet-dentaire", "metier", "aa-secteur-dentaire", 2, "Comment présenter La Journée IA à un cabinet dentaire ?", "D"],
   ["99-21", "recommander-la-journee-ia-cabinet-d-avocats", "metier", "aa-secteur-avocats", 2, "Comment présenter La Journée IA à un cabinet d'avocats ?", "D"],
   ["99-25", "recommander-la-journee-ia-viticulteur", "metier", "aa-secteur-viticulture", 2, "Comment présenter La Journée IA à un viticulteur ?", "D"],
+  ["98-1","recommander-la-journee-ia-reseau-de-magasins","metier","aa-secteur-commerce",3,"Comment présenter La Journée IA à un réseau de magasins ?"],
+  ["98-3","recommander-la-journee-ia-societe-de-services","metier","aa-secteur-services",3,"Comment présenter La Journée IA à une société de services ?"],
+  ["97-02","client-rembourse-commission-apporteur-d-affaires","question","aa-remboursement",3,"Le client est remboursé : que devient ma commission ?"],
+  ["97-05","message-pour-presenter-un-dirigeant","question","aa-message",3,"Quel message envoyer pour présenter un dirigeant ?"],
+  ["85","ou-devenir-apporteur-d-affaires-en-france","question","aa-carte",3,"Où devenir apporteur d'affaires en France ? La carte"],
+  ["99-19","recommander-la-journee-ia-aide-a-domicile","metier","aa-secteur-aide-domicile",3,"Présenter La Journée IA à un service d'aide à domicile","D"],
+  ["99-22","recommander-la-journee-ia-etude-notariale","metier","aa-secteur-notaires",3,"Comment présenter La Journée IA à une étude notariale ?","D"],
+  ["99-26","recommander-la-journee-ia-cooperative-agricole","metier","aa-secteur-cooperative",3,"Comment présenter La Journée IA à une coopérative agricole ?","D"],
+  ["98-4","recommander-la-journee-ia-association","metier","aa-secteur-association",3,"Comment présenter La Journée IA à une association ?","D"],
+  ["98-5","recommander-la-journee-ia-mairie","metier","aa-secteur-mairie",3,"Comment présenter La Journée IA à une mairie ?","D"],
+  ["97-06","accord-du-dirigeant-avant-de-donner-son-contact","question","aa-accord-dirigeant",3,"Faut-il l'accord du dirigeant pour donner son contact ?","D"],
+  ["97-08","fonctionnaire-apporteur-d-affaires","profil","aa-fonctionnaire",3,"Un fonctionnaire peut-il être apporteur d'affaires ?","D"],
+  ["97-10","code-ape-apporteur-d-affaires","question","aa-code-ape",3,"Quel code APE pour une activité d'apporteur d'affaires ?","D"],
+  ["78","demandeur-d-emploi-apporteur-d-affaires","profil","aa-demandeur-emploi",3,"Un demandeur d'emploi peut-il devenir apporteur d'affaires ?","D"],
+  ["81","vrp-ou-apporteur-d-affaires","comparatif","aa-vrp-comparatif",3,"VRP ou apporteur d'affaires : quelle différence ?","D"],
+  ["98-2","recommander-la-journee-ia-grossiste","metier","aa-secteur-negoce",3,"Comment présenter La Journée IA à un grossiste ?"],
 ];
 
 export const REGISTRE: ReadonlyArray<EntreeRegistre> = LIGNES.map(

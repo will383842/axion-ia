@@ -1,7 +1,7 @@
 /**
- * Héros « Métier » : le lieu de travail d'une entreprise structurée. Quatre décors : un site industriel (atelier à
+ * Héros « Métier » : le lieu de travail d'une entreprise structurée. Sept décors : un site industriel (atelier à
  * sheds, machines, équipes), une plateforme de transport (entrepôt, quais, camions), un cabinet (accueil, bureaux
- * sur deux niveaux) et un domaine viticole (rangs, chai, cuves). Le nombre de postes, de quais, de bureaux ou de
+ * sur deux niveaux) un domaine viticole (rangs, chai, cuves), un réseau de magasins, une tournée à domicile et un accueil public. Le nombre de postes, de quais, de bureaux ou de
  * cuves suit le nombre de mots de la page.
  */
 import { borner } from "./HeroProfil";
@@ -166,6 +166,124 @@ function Domaine({ cuves }: { cuves: number }) {
   );
 }
 
+/** Un réseau de magasins : plusieurs vitrines du même nom, reliées au siège. */
+function Magasin({ vitrines }: { vitrines: number }) {
+  const pas = 560 / vitrines;
+  return (
+    <>
+      <Immeuble x={230} y={176} largeur={140} etages={5} mur="paper" />
+      <path
+        className={t("mocha")}
+        d={`M300 176v26M${20 + pas / 2} 202h${560 - pas}`}
+        strokeWidth="5"
+      />
+      {Array.from({ length: vitrines }, (_, i) => {
+        const x = 20 + pas * i + 6;
+        const l = pas - 12;
+        return (
+          <g key={i}>
+            <path className={t("mocha")} d={`M${x + l / 2} 202v18`} strokeWidth="5" />
+            <rect className={f("brique")} x={x} y="220" width={l} height="120" rx="8" />
+            {[0, 1, 2, 3].map((b) => (
+              <rect
+                key={b}
+                className={f(b % 2 ? "ivoire" : "safran")}
+                x={x + (b * l) / 4}
+                y="232"
+                width={l / 4}
+                height="26"
+              />
+            ))}
+            <rect className={f("ivoire")} x={x + 8} y="266" width={l - 16} height="74" rx="4" />
+            <Personne x={x + l / 2} y={300} corps={i % 2 ? "mocha" : "terracotta"} />
+          </g>
+        );
+      })}
+    </>
+  );
+}
+
+/** Une tournée : l'agence, une route et des domiciles visités dans l'ordre. */
+function Tournee({ etapes }: { etapes: number }) {
+  const pas = 400 / etapes;
+  return (
+    <>
+      <Immeuble x={20} y={340} largeur={130} etages={7} mur="paper" />
+      <path className={t("mocha")} d="M150 340h430" strokeWidth="10" strokeLinecap="round" />
+      {Array.from({ length: etapes }, (_, i) => {
+        const x = 172 + pas * i;
+        const l = Math.min(pas - 16, 104);
+        const haut = i % 2 ? 196 : 164;
+        return (
+          <g key={i}>
+            <path
+              className={f(i % 2 ? "brique" : "terracotta")}
+              d={`M${x - 6} ${haut + 44}l${l / 2 + 6}-44 ${l / 2 + 6} 44z`}
+            />
+            <rect
+              className={f(i % 2 ? "sable-fonce" : "peche")}
+              x={x}
+              y={haut + 44}
+              width={l}
+              height="66"
+              rx="4"
+            />
+            <Personne x={x + l / 2} y={haut + 70} corps={i % 2 ? "terracotta" : "mocha"} />
+            <path
+              className={t("mocha")}
+              d={`M${x + l / 2} ${haut + 114}V326`}
+              strokeWidth="4"
+              strokeDasharray="2 9"
+              strokeLinecap="round"
+            />
+            <circle className={f("safran")} cx={x + l / 2} cy="340" r="13" />
+          </g>
+        );
+      })}
+    </>
+  );
+}
+
+/** Un accueil public : la façade à colonnes, les guichets et les personnes reçues. */
+function Guichet({ guichets }: { guichets: number }) {
+  const pas = 440 / guichets;
+  return (
+    <>
+      <path className={f("brique")} d="M60 132L300 44l240 88z" />
+      <circle className={f("safran")} cx="300" cy="104" r="16" />
+      <rect className={f("ivoire")} x="60" y="132" width="480" height="208" />
+      {[60, 516].map((x) => (
+        <rect key={x} className={f("sable-fonce")} x={x} y="132" width="24" height="208" />
+      ))}
+      {Array.from({ length: guichets }, (_, i) => {
+        const c = 80 + pas * i + pas / 2;
+        return (
+          <g key={i}>
+            <rect
+              className={f(i % 2 ? "sable" : "peche")}
+              x={c - pas / 2 + 6}
+              y="150"
+              width={pas - 12}
+              height="84"
+              rx="8"
+            />
+            <Personne x={c} y={184} corps={i % 2 ? "mocha" : "terracotta"} />
+            <rect
+              className={f("mocha")}
+              x={c - pas / 2 + 6}
+              y="222"
+              width={pas - 12}
+              height="26"
+              rx="4"
+            />
+            <Personne x={c} y={288} taille={1.25} corps={i % 2 ? "terracotta" : "brique"} />
+          </g>
+        );
+      })}
+    </>
+  );
+}
+
 function decor(nom: string, n: number) {
   switch (nom) {
     case "plateforme":
@@ -174,6 +292,12 @@ function decor(nom: string, n: number) {
       return <Cabinet bureaux={n} />;
     case "domaine":
       return <Domaine cuves={n} />;
+    case "magasin":
+      return <Magasin vitrines={n} />;
+    case "tournee":
+      return <Tournee etapes={n} />;
+    case "guichet":
+      return <Guichet guichets={n} />;
     default:
       return <Atelier postes={n} />;
   }

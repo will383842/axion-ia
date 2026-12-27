@@ -24,7 +24,7 @@ export interface EntreeRegistre {
   /** Page [D] : touche au droit, ouverte seulement après relecture (`DROIT_VERIFIE`). */
   droit: boolean;
   depuis: string;
-  lotDeSortie: 1 | 2;
+  lotDeSortie: 1 | 2 | 3;
   titreDeTravail: string;
 }
 

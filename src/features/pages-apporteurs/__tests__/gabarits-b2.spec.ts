@@ -123,6 +123,9 @@ describe("gabarit Métier", () => {
   it("le transport a son propre décor ; un nom inconnu retombe sur l'atelier", () => {
     expect(nomRetenu("metier", "plateforme")).toBe("plateforme");
     expect(nomRetenu("metier", "domaine")).toBe("domaine");
+    expect(nomRetenu("metier", "magasin")).toBe("magasin");
+    expect(nomRetenu("metier", "tournee")).toBe("tournee");
+    expect(nomRetenu("metier", "guichet")).toBe("guichet");
     expect(nomRetenu("metier", "recu")).toBe(CATALOGUE.metier[0]);
   });
 });
