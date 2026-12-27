@@ -114,7 +114,7 @@ export async function explicationsDesPrimes(
   if (challenges.length === 0) return new Map();
 
   const apporteurs = [...new Set(visees.map((v) => v.apporteurId))];
-  const [primes, soeurs] = await Promise.all([
+  const [primes, soeurs, versements] = await Promise.all([
     prisma.challengePrime.findMany({
       where: {
         challengeId: { in: challenges.map((c) => c.id) },
@@ -136,6 +136,11 @@ export async function explicationsDesPrimes(
         palier: { in: challenges.map((c) => `${PREFIXE_PALIER_CHALLENGE}${c.id}`) },
       },
       select: champs,
+    }),
+    // Retiré ou non : la marche pour laquelle la ligne a été écrite.
+    prisma.challengePrimeVersement.findMany({
+      where: { commissionId: { in: visees.map((v) => v.id) } },
+      select: { commissionId: true, palierRang: true },
     }),
   ]);
   // Le jour où une ligne a cessé de compter : son avoir s'il existe, sinon sa dernière mise à jour.
@@ -177,7 +182,11 @@ export async function explicationsDesPrimes(
     const paliers = (
       await lirePaliers([{ ...challenge, version: prime.versionReglement ?? challenge.version }])
     ).get(challenge.id);
-    const palier = paliers?.find((p) => p.montantHtCents === avant + (c.montantCents ?? 0)) ?? null;
+    const deduit = paliers?.find((p) => p.montantHtCents === avant + (c.montantCents ?? 0)) ?? null;
+    // Une somme plus ancienne, pas encore facturée, a pu baisser SUR PLACE depuis : le total retombe alors
+    // parfois sur un autre niveau. En désaccord avec la marche de la ligne : ni niveau ni calcul.
+    const marche = versements.find((v) => v.commissionId === c.id)?.palierRang ?? null;
+    const palier = marche === null || deduit?.marche === marche ? deduit : null;
     resultat.set(ligne, {
       titre: challenge.titre,
       debutLe: (prime.fenetreDebutLe ?? challenge.debutLe).toISOString().slice(0, 10),

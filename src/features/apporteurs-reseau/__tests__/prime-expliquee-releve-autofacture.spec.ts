@@ -12,12 +12,48 @@ const d = vi.hoisted(() => ({
   challenge: {} as Record<string, unknown>,
   primes: [] as Array<Record<string, unknown>>,
   commissions: [] as Array<Record<string, unknown> & { id: string }>,
+  versements: [] as Array<{ commissionId: string; palierRang: number }>,
+  pieces: [] as Array<{ lignes: Array<{ designation: string }> }>,
+}));
+
+// Seul le rendu du PDF est remplacé : les données de la pièce sont celles du vrai code.
+vi.mock("@/server/qualiopi/documents/render", () => ({
+  renderPdfToBuffer: async (e: { props: { data: (typeof d.pieces)[number] } }) => {
+    d.pieces.push(e.props.data);
+    return { buffer: Buffer.from("x") };
+  },
+  storeAndSignPdf: async () => "ok",
+}));
+vi.mock("@/server/qualiopi/documents/templates/autofacture-honoraires", () => ({
+  AutofactureHonorairesPdf: () => null,
+}));
+vi.mock("../signaler", () => ({
+  signalerErreurReseau: (_: string, e: unknown) => {
+    throw e;
+  },
+}));
+vi.mock("@/server/qualiopi/documents/organisme", () => ({
+  getOrganismeIdentite: async () => ({}),
 }));
 
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     challengeApporteur: { findMany: async () => [d.challenge] },
     challengePrime: { findMany: async () => d.primes },
+    challengePrimeVersement: { findMany: async () => d.versements },
+    apporteurReseauSiret: { findUnique: async () => null },
+    apporteurReseau: {
+      findUnique: async () => ({
+        prenom: "Alex",
+        nom: "Essai",
+        email: "essai@exemple.invalid",
+        denomination: "Essai",
+        siren: "123456789",
+        adresse: "1 rue d'Essai",
+        regimeTva: "franchise_293b",
+        numeroTva: null,
+      }),
+    },
     commissionApporteur: {
       findMany: async (a: { where: { id?: { in: string[] }; palier?: { in: string[] } } }) => {
         d.lectures += 1;
@@ -130,6 +166,8 @@ beforeEach(() => {
     version: 1,
   };
   d.primes = [prime("p1")];
+  d.versements = [];
+  d.pieces = [];
   d.commissions = [enBase("c1", 111_100, 5), enBase("c2", 333_300, 9)];
 });
 afterEach(() => vi.unstubAllEnvs());
@@ -239,6 +277,32 @@ describe("réglage allumé, challenge à niveaux", () => {
       complement: true,
       dejaCompteCents: 111_100,
     });
+  });
+
+  it("la pièce générée porte la phrase de chaque ligne", async () => {
+    const { genererPdfAutofacture } = await import("../commissions");
+    await genererPdfAutofacture({
+      apporteurId: "a1",
+      numero: "AF-ESSAI",
+      periodeLibelle: "essai",
+      commissionIds: ["c1", "c2"],
+      totalCents: 444_400,
+      regime: { regimeTva: "franchise_293b", numeroTva: null },
+    });
+    const dit = d.pieces[0]!.lignes.map((l) => l.designation.replace(/\s/g, " "));
+    expect(dit[0]).toContain("niveau de 3 Journées");
+    expect(dit[1]).toContain(COMPLEMENT);
+  }, 30_000);
+
+  it("une somme d'avant baissée sur place : la ligne facturée ne dit jamais un autre niveau", async () => {
+    d.versements = [{ commissionId: "c2", palierRang: 3 }];
+    expect((await explicationsDesPrimes(LIGNES)).get("c2")).toMatchObject({
+      seuil: null,
+      complement: true,
+      dejaCompteCents: null,
+    });
+    d.versements = [{ commissionId: "c2", palierRang: 2 }];
+    expect((await explicationsDesPrimes(LIGNES)).get("c2")).toMatchObject({ seuil: 6 });
   });
 
   it("des montants qui ne se recoupent pas : ni niveau ni calcul", async () => {
