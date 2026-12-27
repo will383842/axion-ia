@@ -1,0 +1,248 @@
+/** Rend n'importe quel bloc du catalogue (`types.ts`). Les gabarits ne font que mettre en page. */
+import { PictoTrait } from "@/components/pages-2027/socle/PictoTrait";
+
+import { avantagesVisibles } from "../avantages";
+import type { ChiffresPages } from "../chiffres";
+import { cheminPage } from "../liens";
+import type { Bloc as BlocPage, PageApporteur, Taille } from "../types";
+import { Formule } from "./Formule";
+import type { Cible } from "./Liens";
+import { Simulateur } from "./Simulateur";
+import { TableauCommission, TableauCriteres } from "./Tableau";
+
+export interface Contexte {
+  page: PageApporteur;
+  c: ChiffresPages;
+  ouvertes: ReadonlyArray<Cible>;
+  cas: ReadonlyArray<{ id: string; titre: string; href: string }>;
+}
+
+export const NOM_TAILLE: Readonly<Record<Taille, string>> = {
+  petite: "Petite structure",
+  pme: "PME",
+  "association-collectivite": "Association ou collectivité",
+};
+
+const ETAT_CAS = {
+  due: "Commission due",
+  annulee: "Commission annulée",
+  reduite: "Commission réduite",
+} as const;
+
+function Paragraphes({
+  textes,
+  classe = "aa-notes",
+}: {
+  textes: ReadonlyArray<string>;
+  classe?: string;
+}) {
+  if (textes.length === 0) return null;
+  return (
+    <div className={classe}>
+      {textes.map((t) => (
+        <p key={t}>{t}</p>
+      ))}
+    </div>
+  );
+}
+
+function Cartes({
+  cartes,
+  classe = "aa-g",
+}: {
+  cartes: ReadonlyArray<{
+    titre: string;
+    texte: string;
+    etiquette?: string;
+    href?: string | undefined;
+  }>;
+  classe?: string;
+}) {
+  return (
+    <ul className={classe}>
+      {cartes.map((x) => (
+        <li key={x.titre} className="aa-carte">
+          {x.etiquette ? <p className="aa-etq">{x.etiquette}</p> : null}
+          <h3 className="aa-h3">{x.href ? <a href={x.href}>{x.titre}</a> : x.titre}</h3>
+          <p>{x.texte}</p>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Coches({ points }: { points: ReadonlyArray<string> }) {
+  return (
+    <ul className="aa-coches">
+      {points.map((p) => (
+        <li key={p}>
+          <PictoTrait nom="coche" classe="aa-ic" />
+          <span>{p}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function Bloc({ bloc, ctx }: { bloc: BlocPage; ctx: Contexte }) {
+  const { c, page, ouvertes } = ctx;
+  const hrefOuverte = (slug?: string) =>
+    slug && ouvertes.some((o) => o.slug === slug) ? cheminPage(slug) : undefined;
+  switch (bloc.type) {
+    case "formule":
+      return <Formule forme={bloc.forme} c={c} />;
+    case "tableau-commission":
+      return <TableauCommission legende={bloc.legende} notes={bloc.notes} c={c} />;
+    case "simulateur":
+      return <Simulateur etiquette={bloc.etiquette} notes={bloc.notes} c={c} />;
+    case "exemple-contrat":
+      return (
+        <div className="aa-carte">
+          <p className="aa-etq">{bloc.etiquette}</p>
+          <p className="aa-equation" aria-hidden="true">
+            <b>{c.exempleBase}&nbsp;HT</b> <span>×</span> <b>{c.taux}</b> <span>=</span>{" "}
+            <b className="aa-acc-n">{c.exempleResultat}&nbsp;HT</b>
+          </p>
+          <Paragraphes textes={bloc.paragraphes} />
+        </div>
+      );
+    case "frise":
+      return (
+        <ol className="aa-frise">
+          {bloc.etapes.map((e) => (
+            <li key={e.titre}>
+              <h3 className="aa-h3">{e.titre}</h3>
+              <p>{e.texte}</p>
+            </li>
+          ))}
+        </ol>
+      );
+    case "cas-commission":
+      return (
+        <ul className="aa-g aa-g--3">
+          {bloc.cas.map((x) => (
+            <li key={x.titre} className={`aa-carte aa-cas--${x.etat}`}>
+              <p className="aa-pilule">{ETAT_CAS[x.etat]}</p>
+              <h3 className="aa-h3">{x.titre}</h3>
+              <p>{x.texte}</p>
+            </li>
+          ))}
+        </ul>
+      );
+    case "exclusions":
+      return (
+        <>
+          <ul className="aa-exclus">
+            {bloc.lignes.map((l) => (
+              <li key={l}>{l}</li>
+            ))}
+          </ul>
+          <Paragraphes textes={bloc.notes ?? []} />
+        </>
+      );
+    case "paragraphes":
+      return <Paragraphes textes={bloc.paragraphes} classe="aa-texte" />;
+    case "colonnes":
+      return (
+        <div className="aa-g aa-g--2">
+          {bloc.colonnes.map((col) => (
+            <div key={col.titre} className="aa-carte">
+              <h3 className="aa-h3">{col.titre}</h3>
+              <Coches points={col.points} />
+            </div>
+          ))}
+        </div>
+      );
+    case "coches":
+      return <Coches points={bloc.points} />;
+    case "cartes":
+      return <Cartes cartes={bloc.cartes.map((x) => ({ ...x, href: hrefOuverte(x.lien) }))} />;
+    case "tableau":
+      return <TableauCriteres entetes={bloc.entetes} lignes={bloc.lignes} />;
+    case "exemples":
+      return (
+        <Cartes
+          classe="aa-g aa-g--4"
+          cartes={bloc.exemples.map((x) => ({ ...x, etiquette: NOM_TAILLE[x.taille] }))}
+        />
+      );
+    case "avantages":
+      return (
+        <>
+          {bloc.intro ? <p className="aa-intro">{bloc.intro}</p> : null}
+          <Cartes cartes={avantagesVisibles(page.avantages, c)} classe="aa-g aa-g--3" />
+        </>
+      );
+    case "offre":
+      return (
+        <div className="aa-carte aa-offre">
+          <Paragraphes textes={bloc.paragraphes} classe="aa-texte" />
+          {/* Lien HTML simple, voulu : `next/link` est un module client (aucun sur ces pages). */}
+          {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+          <a className="aa-lien" href="/fr/journee-ia">
+            Voir la page de La Journée IA
+            <PictoTrait nom="fleche" classe="aa-ic" />
+          </a>
+        </div>
+      );
+    case "definition":
+      return (
+        <dl className="aa-carte aa-def">
+          <dt className="aa-h3">{bloc.terme}</dt>
+          <dd>{bloc.definition}</dd>
+        </dl>
+      );
+    case "sites-officiels":
+      return (
+        <Cartes
+          cartes={bloc.sites.map((s) => ({ titre: s.nom, texte: s.texte, href: s.adresse }))}
+        />
+      );
+    case "cas-concrets":
+      return (
+        <>
+          <p className="aa-intro">{bloc.intro}</p>
+          <ul className="aa-g aa-g--3">
+            {ctx.cas.map((x) => (
+              <li key={x.id} className="aa-carte">
+                <a href={x.href}>{x.titre}</a>
+              </li>
+            ))}
+          </ul>
+        </>
+      );
+    case "situations":
+      return <Cartes cartes={bloc.scenes} classe="aa-g aa-g--3" />;
+    case "bulles":
+      return (
+        <ul className="aa-g aa-g--2">
+          {bloc.bulles.map((b) => (
+            <li key={b.question} className="aa-bulle">
+              {b.question}
+            </li>
+          ))}
+        </ul>
+      );
+    case "sommaire":
+      return (
+        <>
+          {bloc.themes.map((t) => {
+            const cibles = ouvertes.filter((o) => t.slugs.includes(o.slug));
+            if (cibles.length === 0) return null;
+            return (
+              <div key={t.titre}>
+                <h3 className="aa-h3">{t.titre}</h3>
+                <ul className="aa-g aa-g--3">
+                  {cibles.map((o) => (
+                    <li key={o.slug} className="aa-carte">
+                      <a href={cheminPage(o.slug)}>{o.nom}</a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            );
+          })}
+        </>
+      );
+  }
+}
