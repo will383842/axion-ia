@@ -1,0 +1,342 @@
+{
+  "slug": "recommander-la-journee-ia-agence-immobiliere",
+  "titre": "Présenter La Journée IA à une agence immobilière",
+  "description": "Vente, gestion locative, copropriété : les sujets à évoquer avec le dirigeant d'une agence avant de le présenter pour La Journée IA.",
+  "h1": "Présenter La Journée IA à une agence immobilière",
+  "h1Accent": "agence immobilière",
+  "reponse": "Abordez un tracas du bureau, comme un mandat qui expire sans rappel ou une fuite signalée trois fois. Demandez ensuite au dirigeant s'il accepte d'être présenté à Axion-IA.com.",
+  "chapo": "Sous une même enseigne, il y a souvent plusieurs métiers. Chacun a ses dossiers, ses dates et ses relances.",
+  "fil": "Auprès d'une agence immobilière",
+  "misAJour": "2026-12-27",
+  "illustration": {
+    "nom": "magasin",
+    "mots": ["Vente", "Location", "Copropriété"],
+    "taille": "pme"
+  },
+  "faitMetier": {
+    "texte": "Dans l'exemple type sur les loyers, le gestionnaire valide les calculs et signe les courriers avant leur envoi aux locataires.",
+    "sources": [
+      {
+        "type": "site",
+        "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+        "citation": "Le gestionnaire valide les calculs et signe les courriers avant envoi."
+      }
+    ]
+  },
+  "casLies": ["SP-13", "SP-16", "ME-12"],
+  "sections": [
+    {
+      "id": "vente",
+      "intertitre": "Quels exemples sur la vente et la location lui citer ?",
+      "accent": "vente",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "cas-concrets",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Les mandats de vente suivis et renouvelés à temps"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Révisions de loyer et charges préparées pour tout le parc"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Les états des lieux et les demandes d'intervention des locataires"
+          }
+        ],
+        "intro": "Trois fiches types publiées sur le site. La première porte sur les mandats de vente, les deux autres sur la gestion des logements loués."
+      }
+    },
+    {
+      "id": "soucis",
+      "intertitre": "Quels tracas un directeur d'agence reconnaît-il ?",
+      "accent": "directeur",
+      "fond": "sable",
+      "bloc": {
+        "type": "bulles",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "d'autres restent sans visite depuis des semaines"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Des révisions sont oubliées"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Personne ne sait qui a prévenu l'artisan"
+          }
+        ],
+        "bulles": [
+          {
+            "question": "Un mandat vous a-t-il déjà échappé faute d'un rappel au vendeur ?",
+            "origine": "cas-publie"
+          },
+          {
+            "question": "Comment vérifiez-vous les dates de révision, bail par bail ?",
+            "origine": "cas-publie"
+          },
+          {
+            "question": "Quand un locataire signale une fuite, qui sait si l'artisan est prévenu ?",
+            "origine": "cas-publie"
+          },
+          {
+            "question": "Où partent les photos prises à l'entrée d'un logement ?",
+            "origine": "cas-publie"
+          }
+        ]
+      }
+    },
+    {
+      "id": "apport",
+      "intertitre": "Qu'est-ce que La Journée IA pour ce métier ?",
+      "accent": "métier",
+      "fond": "peche",
+      "bloc": {
+        "type": "offre",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.3"
+          }
+        ],
+        "paragraphes": [
+          "Une équipe d'Axion-IA.com vient à l'agence et travaille sur les situations qu'on lui montre. La page de l'offre dit le programme et le prix : renvoyez-y le responsable.",
+          "Vous n'expliquez rien de technique. Vous dites pourquoi vous pensez à eux, et la suite appartient à l'équipe."
+        ]
+      }
+    },
+    {
+      "id": "location",
+      "intertitre": "Et pour la gestion locative ?",
+      "accent": "gestion",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Révisions de loyer et charges préparées pour tout le parc"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "À l'entrée comme à la sortie, l'état des lieux se fait sur papier"
+          }
+        ],
+        "paragraphes": [
+          "Le gestionnaire suit des baux, des indices, des charges et des demandes de locataires. Une date oubliée coûte cher, et un état des lieux sur papier se perd.",
+          "Parlez de ces gestes répétés plutôt que de logiciels. Le dirigeant sait mieux que vous quel parc pèse le plus sur son équipe."
+        ]
+      }
+    },
+    {
+      "id": "syndic",
+      "intertitre": "Et pour un syndic de copropriété ?",
+      "accent": "syndic",
+      "fond": "sable",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          }
+        ],
+        "paragraphes": [
+          "Un syndic prépare des assemblées, suit des appels de fonds et répond à des copropriétaires. Demandez-lui quelle tâche se répète pour chaque immeuble, sans présumer de sa réponse.",
+          "Aucune fiche citée ici ne porte sur les assemblées : ne prétendez pas le contraire devant lui."
+        ]
+      }
+    },
+    {
+      "id": "phrase",
+      "intertitre": "Quels mots employer au moment de proposer ?",
+      "accent": "proposer",
+      "fond": "peche",
+      "bloc": {
+        "type": "coches",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.4"
+          }
+        ],
+        "points": [
+          "« Je connais une société qui vient une journée dans votre agence regarder ce que l'IA peut faire sur vos dossiers. Puis-je vous présenter ? »",
+          "Ne dites rien sur le prix des mandats ni sur les honoraires de l'agence.",
+          "N'annoncez aucun gain de temps chiffré.",
+          "Si le dirigeant hésite, n'insistez pas."
+        ]
+      }
+    },
+    {
+      "id": "structures",
+      "intertitre": "Quelles structures immobilières rencontrer ?",
+      "accent": "structures",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "exemples",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "vitrine et bureau d'une agence immobilière"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "bureau de gestion locative"
+          }
+        ],
+        "exemples": [
+          {
+            "titre": "Un administrateur de biens d'une trentaine de salariés",
+            "texte": "Gestion locative et copropriété sous le même toit, avec un service comptable qui court après les pièces.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Un réseau de plusieurs agences",
+            "texte": "La direction voudrait que chaque bureau suive ses mandats de la même manière.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Une agence de quartier",
+            "texte": "La gérante et deux négociateurs tiennent la vitrine, les visites et les relances.",
+            "taille": "petite",
+            "artisan": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "suite",
+      "intertitre": "Une fois le nom donné, que se passe-t-il ?",
+      "accent": "donné",
+      "fond": "sable",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "pour une durée de **60 jours**"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2-11.ts",
+            "citation": "à la **réservation du premier rendez-vous**"
+          }
+        ],
+        "paragraphes": [
+          "La déclaration par le formulaire réserve l'établissement 60 jours. S'il réserve un premier rendez-vous dans ce délai, il vous est attribué pour 6 mois à compter de cette réservation."
+        ]
+      }
+    },
+    {
+      "id": "commission",
+      "intertitre": "Que vous revient-il si l'agence achète ?",
+      "accent": "revient",
+      "fond": "peche",
+      "bloc": {
+        "type": "formule",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.2"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.1"
+          }
+        ],
+        "forme": "courte"
+      }
+    },
+    {
+      "id": "codes",
+      "intertitre": "Quels codes d'activité désignent ces métiers ?",
+      "accent": "codes",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "sites-officiels",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          }
+        ],
+        "sites": [
+          {
+            "nom": "INSEE : code 68.31Z, agences immobilières",
+            "adresse": "https://www.insee.fr/fr/metadonnees/nafr2/sousClasse/68.31Z",
+            "texte": "L'intitulé officiel des agences."
+          },
+          {
+            "nom": "INSEE : code 68.32A, administration d'immeubles et autres biens immobiliers",
+            "adresse": "https://www.insee.fr/fr/metadonnees/nafr2/sousClasse/68.32A",
+            "texte": "Le code de l'administration d'immeubles."
+          }
+        ]
+      }
+    }
+  ],
+  "liens": [
+    {
+      "type": "cas",
+      "id": "SP-13"
+    },
+    {
+      "type": "cas",
+      "id": "SP-16"
+    },
+    {
+      "type": "cas",
+      "id": "ME-12"
+    },
+    {
+      "type": "page",
+      "slug": "mandataire-immobilier-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "la-journee-ia-ce-que-vous-recommandez"
+    },
+    {
+      "type": "page",
+      "slug": "recommander-la-journee-ia-etude-notariale"
+    },
+    {
+      "type": "site",
+      "href": "/fr/journee-ia",
+      "libelle": "La page de La Journée IA"
+    }
+  ],
+  "appel": {
+    "intertitre": "Connaissez-vous un responsable d'agence ?",
+    "accent": "agence",
+    "texte": "Racontez-nous en rendez-vous ce qu'il vous a dit de ses dossiers, de ses locataires ou de ses immeubles."
+  }
+}

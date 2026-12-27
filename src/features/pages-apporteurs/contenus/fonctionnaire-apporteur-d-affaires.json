@@ -251,13 +251,13 @@
       "phrase": "Certaines activités accessoires sont possibles avec l'autorisation écrite préalable de l'administration qui vous emploie.",
       "adresseOfficielle": "https://www.service-public.gouv.fr/particuliers/vosdroits/F1648",
       "luLe": "2026-12-27",
-      "relecteurs": ["Relecture Opus", "Seconde lecture à faire"]
+      "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
     },
     {
       "phrase": "Sans réponse écrite dans le délai prévu, la demande est considérée comme refusée.",
       "adresseOfficielle": "https://www.service-public.gouv.fr/particuliers/vosdroits/F1648",
       "luLe": "2026-12-27",
-      "relecteurs": ["Relecture Opus", "Seconde lecture à faire"]
+      "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
     }
   ]
 }

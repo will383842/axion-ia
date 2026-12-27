@@ -101,7 +101,7 @@ const LIGNES: ReadonlyArray<Ligne> = [
   ["78","demandeur-d-emploi-apporteur-d-affaires","profil","aa-demandeur-emploi",3,"Un demandeur d'emploi peut-il devenir apporteur d'affaires ?","D"],
   ["81","vrp-ou-apporteur-d-affaires","comparatif","aa-vrp-comparatif",3,"VRP ou apporteur d'affaires : quelle différence ?","D"],
   ["98-2","recommander-la-journee-ia-grossiste","metier","aa-secteur-negoce",3,"Comment présenter La Journée IA à un grossiste ?"],
-  ["97-26","duree-de-reservation-d-une-entreprise-presentee","question","aa-duree-reservation",4,"Combien de temps une entreprise vous est-elle réservée ?","D"],
+  ["97-26","duree-de-reservation-d-une-entreprise-presentee","question","aa-duree-reservation",4,"Combien de temps une entreprise vous est-elle réservée ?"],
   ["97-23","deux-apporteurs-presentent-la-meme-entreprise","question","aa-deux-apporteurs",4,"Deux apporteurs, une même entreprise : qui est retenu ?"],
   ["97-11","impot-sur-les-commissions-d-apporteur-d-affaires","question","aa-impot",4,"Quel impôt sur une commission d'apporteur d'affaires ?","D"],
   ["99-04","recommander-la-journee-ia-atelier-d-usinage","metier","aa-secteur-usinage",4,"Comment présenter La Journée IA à un atelier d'usinage ?"],

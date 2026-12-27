@@ -1,7 +1,7 @@
 /**
- * Héros « Métier » : le lieu de travail d'une entreprise structurée. Sept décors : un site industriel (atelier à
+ * Héros « Métier » : le lieu de travail d'une entreprise structurée. Dix décors : un site industriel (atelier à
  * sheds, machines, équipes), une plateforme de transport (entrepôt, quais, camions), un cabinet (accueil, bureaux
- * sur deux niveaux) un domaine viticole (rangs, chai, cuves), un réseau de magasins, une tournée à domicile et un accueil public. Le nombre de postes, de quais, de bureaux ou de
+ * sur deux niveaux) un domaine viticole (rangs, chai, cuves), un réseau de magasins, une tournée à domicile, un accueil public, un chantier, des immeubles de bureaux entretenus et un studio de création. Le nombre de postes, de quais, de bureaux ou de
  * cuves suit le nombre de mots de la page.
  */
 import { borner } from "./HeroProfil";
@@ -284,6 +284,148 @@ function Guichet({ guichets }: { guichets: number }) {
   );
 }
 
+/** Un chantier : le bâtiment en construction, une équipe par étage, la grue et le bungalow de suivi. */
+function Chantier({ niveaux }: { niveaux: number }) {
+  const pas = 210 / niveaux;
+  return (
+    <>
+      <path
+        className={t("mocha")}
+        d="M430 340V52M286 74h214M430 40l-110 34M430 40l64 34"
+        strokeWidth="7"
+      />
+      <rect className={f("terracotta")} x="472" y="74" width="28" height="30" rx="4" />
+      <path className={t("mocha")} d="M330 74v34" strokeWidth="3" />
+      <rect className={f("safran")} x="306" y="108" width="48" height="12" rx="3" />
+      {Array.from({ length: niveaux }, (_, i) => {
+        const y = 340 - pas * (i + 1);
+        const l = i === niveaux - 1 ? 210 : 340;
+        return (
+          <g key={i}>
+            <rect
+              className={f(i % 2 ? "sable-fonce" : "ivoire")}
+              x="40"
+              y={y}
+              width={l}
+              height={pas}
+            />
+            <rect className={f("brique")} x="32" y={y} width={l + 16} height="9" rx="3" />
+            {[0, 1, 2, 3].slice(0, l > 300 ? 4 : 3).map((p) => (
+              <rect
+                key={p}
+                className={f("mocha")}
+                x={48 + p * 96}
+                y={y + 9}
+                width="8"
+                height={pas - 9}
+              />
+            ))}
+            <Personne
+              x={104 + (i % 2) * 96}
+              y={y + pas - 32}
+              taille={0.8}
+              corps={i % 2 ? "terracotta" : "mocha"}
+            />
+          </g>
+        );
+      })}
+      <rect className={f("paper")} x="462" y="268" width="120" height="72" rx="6" />
+      <rect className={f("safran")} x="474" y="282" width="40" height="22" rx="3" />
+      <rect className={f("mocha")} x="534" y="286" width="30" height="54" rx="4" />
+    </>
+  );
+}
+
+/** Des immeubles de bureaux entretenus : trois sites, et l'équipe devant, chacun avec son chariot. */
+function Immeubles({ agents }: { agents: number }) {
+  const pas = 560 / agents;
+  return (
+    <>
+      <Immeuble x={20} y={300} largeur={170} etages={8} mur="paper" />
+      <Immeuble x={210} y={300} largeur={170} etages={11} mur="ivoire" />
+      <Immeuble x={400} y={300} largeur={170} etages={7} mur="sable-fonce" />
+      <path className={t("mocha")} d="M12 304h576" strokeWidth="6" strokeLinecap="round" />
+      {Array.from({ length: agents }, (_, i) => {
+        const c = 20 + pas * i + pas / 2;
+        return (
+          <g key={i}>
+            <Personne x={c - 20} y={308} taille={1.5} corps={i % 2 ? "brique" : "terracotta"} />
+            <rect className={f("safran")} x={c + 12} y="330" width="34" height="28" rx="5" />
+            <path
+              className={t("mocha")}
+              d={`M${c + 12} 330l-8-14`}
+              strokeWidth="4"
+              strokeLinecap="round"
+            />
+            <circle className={f("mocha")} cx={c + 20} cy="363" r="5" />
+            <circle className={f("mocha")} cx={c + 38} cy="363" r="5" />
+          </g>
+        );
+      })}
+    </>
+  );
+}
+
+/** Une agence de création : le mur des projets affichés, puis l'équipe autour d'une grande table. */
+function Studio({ projets }: { projets: number }) {
+  const pas = 420 / projets;
+  return (
+    <>
+      <rect className={f("brique")} x="20" y="60" width="460" height="280" rx="14" />
+      <rect className={f("ivoire")} x="36" y="76" width="428" height="248" rx="8" />
+      {Array.from({ length: projets }, (_, i) => {
+        const x = 46 + pas * i;
+        const l = pas - 14;
+        return (
+          <g key={i}>
+            <rect
+              className={f(i % 2 ? "sable-fonce" : "peche")}
+              x={x}
+              y="92"
+              width={l}
+              height="86"
+              rx="5"
+            />
+            <circle className={f(i % 2 ? "terracotta" : "safran")} cx={x + l / 2} cy="122" r="17" />
+            <rect className={f("mocha")} x={x + 10} y="150" width={l - 20} height="6" rx="3" />
+            <rect
+              className={f("mocha")}
+              x={x + 10}
+              y="162"
+              width={(l - 20) / 2}
+              height="6"
+              rx="3"
+            />
+          </g>
+        );
+      })}
+      {[0, 1, 2, 3].map((i) => (
+        <Personne
+          key={i}
+          x={98 + i * 102}
+          y={226}
+          taille={1.2}
+          corps={i % 2 ? "mocha" : "terracotta"}
+        />
+      ))}
+      <rect className={f("mocha")} x="56" y="272" width="390" height="16" rx="6" />
+      {[0, 1, 2].map((i) => (
+        <rect
+          key={i}
+          className={f("safran")}
+          x={124 + i * 102}
+          y="254"
+          width="46"
+          height="18"
+          rx="3"
+        />
+      ))}
+      <path className={t("mocha")} d="M84 288v36M418 288v36" strokeWidth="8" />
+      <Immeuble x={500} y={340} largeur={84} etages={9} mur="paper" />
+    </>
+  );
+}
+
 function decor(nom: string, n: number) {
   switch (nom) {
     case "plateforme":
@@ -298,6 +440,12 @@ function decor(nom: string, n: number) {
       return <Tournee etapes={n} />;
     case "guichet":
       return <Guichet guichets={n} />;
+    case "chantier":
+      return <Chantier niveaux={n} />;
+    case "immeubles":
+      return <Immeubles agents={n} />;
+    case "studio":
+      return <Studio projets={n} />;
     default:
       return <Atelier postes={n} />;
   }

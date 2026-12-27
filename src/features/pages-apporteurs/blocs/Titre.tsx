@@ -1,8 +1,8 @@
-/** « devient-il », « a-t-il », « qu'est-ce », « au-delà », « Axion-IA.com » : jamais coupés au trait d'union en fin de ligne. */
+/** « devient-il », « a-t-il », « qu'est-ce », « au-delà », « Axion-IA.com », « Journée IA » : jamais coupés en fin de ligne. */
 const INVERSION =
-  /(\S*-(?:IA\.com|je|tu|il|elle|on|nous|vous|ils|elles|ce|delà)(?![\p{L}-])[^\s]*)/iu;
+  /(\S*-(?:IA\.com|je|tu|il|elle|on|nous|vous|ils|elles|ce|delà)(?![\p{L}-])[^\s]*|(?:La )?Journée IA)/iu;
 
-function insecable(texte: string) {
+export function insecable(texte: string) {
   return texte.split(INVERSION).map((bout, i) =>
     i % 2 === 1 ? (
       <span key={i} className="aa-insecable">

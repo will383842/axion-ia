@@ -1,0 +1,371 @@
+{
+  "slug": "recommander-la-journee-ia-federation",
+  "titre": "Comment présenter La Journée IA à une fédération ?",
+  "description": "Cotisations, questions des adhérents, formations, renouvellements : comment parler de La Journée IA au responsable d'une fédération ou d'une union.",
+  "h1": "Comment présenter La Journée IA à une fédération ?",
+  "h1Accent": "fédération",
+  "reponse": "Parlez des services rendus aux membres : cotisations, réponses, formations, renouvellements. Cherchez d'abord qui décide, puis proposez de présenter ce responsable à Axion-IA.com.",
+  "chapo": "Une fédération vit par ses adhérents. Ce qui pèse sur son secrétariat se voit rarement de l'extérieur, et c'est pourtant là que la conversation commence.",
+  "fil": "Auprès d'une fédération",
+  "illustration": {
+    "nom": "cabinet",
+    "mots": ["Adhérents", "Cotisations", "Services"],
+    "taille": "association-collectivite"
+  },
+  "faitMetier": {
+    "texte": "Quand chaque fédération membre compte ses adhérents selon sa propre définition, le budget d'une confédération repose sur des chiffres que personne ne peut vérifier.",
+    "sources": [
+      {
+        "type": "site",
+        "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+        "citation": "Une confédération nationale réunit douze fédérations de métiers"
+      },
+      {
+        "type": "site",
+        "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+        "citation": "le budget se vote sur des chiffres que personne ne peut vérifier"
+      }
+    ]
+  },
+  "casLies": ["OR-02", "OR-03", "OR-11", "NV-67", "NV-66"],
+  "sections": [
+    {
+      "id": "decision",
+      "intertitre": "Qui peut dire oui dans une organisation à adhérents ?",
+      "accent": "oui",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Le bureau confédéral fixe la règle ; chaque fédération valide son propre chiffre avant l'appel"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          }
+        ],
+        "paragraphes": [
+          "Cela change d'une structure à l'autre : un secrétaire général, un délégué, un trésorier, un bureau élu. Ne supposez rien et demandez à la personne que vous connaissez.",
+          "Notez qu'un accord peut demander l'avis de plusieurs élus. Laissez-leur ce temps sans les relancer."
+        ]
+      }
+    },
+    {
+      "id": "cas",
+      "intertitre": "Quels exemples d'organisations lui soumettre ?",
+      "accent": "exemples",
+      "fond": "sable",
+      "bloc": {
+        "type": "cas-concrets",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Chaque début d'année, le secrétariat prépare les appels de cotisation un par un"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Des adhérents posent chaque jour des questions juridiques, sociales ou pratiques"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "L'organisation propose des formations, des journées et des salons à ses membres"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Une confédération nationale réunit douze fédérations de métiers"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "« Je ne vois pas ce que ça m'apporte. »"
+          }
+        ],
+        "intro": "Les fiches du site décrivent des situations types : des appels de cotisation préparés à la main, des questions reposées par plusieurs membres, des formations suivies de loin, des décomptes discordants et des adhésions qui s'arrêtent."
+      }
+    },
+    {
+      "id": "questions",
+      "intertitre": "Quoi demander à un responsable de fédération ?",
+      "accent": "demander",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "bulles",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Chaque début d'année, le secrétariat prépare les appels de cotisation un par un"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Des adhérents posent chaque jour des questions juridiques, sociales ou pratiques"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "L'organisation propose des formations, des journées et des salons à ses membres"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "« Je ne vois pas ce que ça m'apporte. »"
+          }
+        ],
+        "bulles": [
+          {
+            "question": "Comment sait-on aujourd'hui qui a réglé sa cotisation et qui est en retard ?",
+            "origine": "cas-publie"
+          },
+          {
+            "question": "Les réponses de vos juristes sont-elles conservées pour la fois suivante ?",
+            "origine": "cas-publie"
+          },
+          {
+            "question": "Après une journée de formation, qui rassemble inscriptions, attestations et bilan ?",
+            "origine": "cas-publie"
+          },
+          {
+            "question": "Qu'entendez-vous d'un membre qui ne renouvelle pas ?",
+            "origine": "cas-publie"
+          }
+        ]
+      }
+    },
+    {
+      "id": "offre",
+      "intertitre": "Que propose La Journée IA à ses permanents ?",
+      "accent": "permanents",
+      "fond": "peche",
+      "bloc": {
+        "type": "offre",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          }
+        ],
+        "paragraphes": [
+          "Une journée consacrée au fonctionnement réel du siège : ce qui revient chaque semaine, ce qui attend, ce qui pourrait être simplifié. La page de l'offre en décrit le cadre.",
+          "Vous présentez le nom, et Axion-IA.com poursuit la discussion. Aucun argument technique ne vous est demandé."
+        ]
+      }
+    },
+    {
+      "id": "sport",
+      "intertitre": "Et pour une fédération sportive et ses clubs ?",
+      "accent": "clubs",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "fédération sportive et ses ligues"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Une confédération nationale réunit douze fédérations de métiers"
+          }
+        ],
+        "paragraphes": [
+          "La fiche sur les cotisations calculées sur une même règle cite aussi les fédérations sportives et leurs ligues. Licences et remontées des structures affiliées méritent la même question : tout le monde compte-t-il pareil ?",
+          "Un club seul est plus proche d'une association ordinaire : la page consacrée aux associations vous guidera mieux."
+        ]
+      }
+    },
+    {
+      "id": "adherents",
+      "intertitre": "La fédération peut-elle en parler à ses membres ?",
+      "accent": "membres",
+      "fond": "sable",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Il informe la Société de toute relation d'affaires ou"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**8.4** L'Apporteur ne perçoit de l'entreprise qu'il déclare aucune rémunération, commission ni avantage au"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "ou est déjà réservé ou attribué à un autre Apporteur"
+          }
+        ],
+        "paragraphes": [
+          "Elle reste libre de signaler l'offre si elle le juge utile. Ne le lui demandez pas comme contrepartie, et ne lui promettez rien en retour.",
+          "Deux apporteurs peuvent connaître la même entreprise. Si elle est déjà réservée à l'un, l'autre apprend qu'elle n'est pas disponible ; sa déclaration peut être conservée en attente."
+        ]
+      }
+    },
+    {
+      "id": "tailles",
+      "intertitre": "Quelles organisations viser en premier ?",
+      "accent": "viser",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "exemples",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "« Je ne vois pas ce que ça m'apporte. »"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Une confédération nationale réunit douze fédérations de métiers"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "L'organisation propose des formations, des journées et des salons à ses membres"
+          }
+        ],
+        "exemples": [
+          {
+            "titre": "Une fédération professionnelle avec une poignée de permanents",
+            "texte": "Elle répond aux questions de ses membres et lance chaque année ses appels de cotisation.",
+            "taille": "association-collectivite"
+          },
+          {
+            "titre": "Une entreprise de service qui gère le secrétariat de plusieurs syndicats",
+            "texte": "Elle tient les fichiers, les convocations et les encaissements de ses clients adhérents.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Une union de commerçants d'un centre-ville",
+            "texte": "Une petite équipe bénévole et un salarié suivent les adhésions et les animations.",
+            "taille": "petite"
+          }
+        ]
+      }
+    },
+    {
+      "id": "cadre",
+      "intertitre": "Quel cadre légal connaître, sans s'y perdre ?",
+      "accent": "cadre",
+      "fond": "peche",
+      "bloc": {
+        "type": "sites-officiels",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          }
+        ],
+        "sites": [
+          {
+            "nom": "Qu'est-ce qu'une association ?",
+            "adresse": "https://www.associations.gouv.fr/quest-ce-quune-association",
+            "texte": "La loi du 1er juillet 1901 encadre les associations. En Alsace et en Moselle, un droit local peut s'appliquer. Information générale, pas un conseil."
+          },
+          {
+            "nom": "Insee, code 94.99Z",
+            "adresse": "https://www.insee.fr/fr/metadonnees/nafr2/sousClasse/94.99Z",
+            "texte": "Autres organisations fonctionnant par adhésion volontaire."
+          },
+          {
+            "nom": "Insee, code 94.12Z",
+            "adresse": "https://www.insee.fr/fr/metadonnees/nafr2/sousClasse/94.12Z",
+            "texte": "Activités des organisations professionnelles."
+          },
+          {
+            "nom": "Insee, code 94.11Z",
+            "adresse": "https://www.insee.fr/fr/metadonnees/nafr2/sousClasse/94.11Z",
+            "texte": "Activités des organisations patronales et consulaires."
+          }
+        ]
+      }
+    },
+    {
+      "id": "commission",
+      "intertitre": "Quelle somme si la journée est commandée puis réglée ?",
+      "accent": "réglée",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "formule",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.2"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          }
+        ],
+        "forme": "courte"
+      }
+    }
+  ],
+  "liens": [
+    {
+      "type": "cas",
+      "id": "OR-02"
+    },
+    {
+      "type": "cas",
+      "id": "OR-03"
+    },
+    {
+      "type": "cas",
+      "id": "OR-11"
+    },
+    {
+      "type": "cas",
+      "id": "NV-67"
+    },
+    {
+      "type": "cas",
+      "id": "NV-66"
+    },
+    {
+      "type": "page",
+      "slug": "recommander-la-journee-ia-association"
+    },
+    {
+      "type": "page",
+      "slug": "club-d-affaires-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "secteurs-apporteur-d-affaires"
+    },
+    {
+      "type": "site",
+      "href": "/fr/journee-ia",
+      "libelle": "La page de La Journée IA"
+    }
+  ],
+  "appel": {
+    "intertitre": "Un responsable de fédération vous écoute volontiers ?",
+    "accent": "fédération",
+    "texte": "Choisissez un créneau : nous verrons avec vous comment aborder le sujet devant ses élus."
+  },
+  "droit": [
+    {
+      "phrase": "La loi du 1er juillet 1901 encadre les associations. En Alsace et en Moselle, un droit local peut s'appliquer.",
+      "adresseOfficielle": "https://www.associations.gouv.fr/quest-ce-quune-association",
+      "luLe": "2026-12-27",
+      "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
+    }
+  ],
+  "avantages": [],
+  "misAJour": "2026-12-27"
+}
