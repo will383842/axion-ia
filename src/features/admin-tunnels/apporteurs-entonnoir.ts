@@ -52,7 +52,7 @@ export interface LeadSuivi {
   readonly dossier: boolean;
   readonly contrat: boolean;
   readonly presente: boolean;
-  /** Contrat signé ET au moins une entreprise présentée sous 60 jours. */
+  /** Actif (`estActif` : au moins 1 € de vente), contrat signé, arrivé par la campagne Facebook. */
   readonly actif: boolean;
 }
 
@@ -305,13 +305,15 @@ export function coutParMarche(depenseCentimes: number, n: Cellule): number | nul
 }
 
 export type CoutActif =
+  /** Ventes illisibles : ni zéro, ni coût. */
+  | { etat: "non-mesure" }
   | { etat: "aucun"; actifs: 0 }
   | { etat: "trop-peu"; actifs: number }
   | { etat: "ok"; actifs: number; coutCentimes: number | null };
 
 /**
- * Coût par apporteur actif (contrat signé + au moins une entreprise présentée
- * sous 60 jours). Jamais une moyenne sur moins de `SEUIL_CONCLURE` cas.
+ * Coût par apporteur actif issu de la campagne Facebook. « Actif » : la seule définition du code
+ * (`console/pilotage/actif.ts`). Jamais une moyenne sur moins de `SEUIL_CONCLURE` cas.
  */
 export function coutParApporteurActif(depenseCentimes: number, actifs: number): CoutActif {
   if (actifs <= 0) return { etat: "aucun", actifs: 0 };

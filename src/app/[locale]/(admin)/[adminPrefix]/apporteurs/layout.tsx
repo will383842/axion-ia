@@ -22,6 +22,7 @@ import { SousNavApporteurs } from "@/components/admin/apporteurs/SousNavApporteu
 import { NavigationSectionV10 } from "@/components/admin/apporteurs/NavigationSectionV10";
 import { sectionsConsoleV10 } from "@/components/admin/apporteurs/v10/sections";
 import { consoleV10Active } from "@/features/apporteurs-reseau/design-v10/interrupteur-console-v10";
+import { pilotageConsoleActif } from "@/features/apporteurs-reseau/console/pilotage/interrupteur";
 import { challengesConsoleActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-console";
 import { peutVoirLesAppels } from "@/features/admin-calendly/acces";
 import {
@@ -46,6 +47,7 @@ export default async function ApporteursLayout({
     const role = ((await auth())?.user as { role?: string | null } | undefined)?.role ?? null;
     const sections = sectionsConsoleV10({
       challengesActifs: challengesConsoleActifs(),
+      pilotageActif: pilotageConsoleActif(),
       annee: new Date().getFullYear(),
       peutFacturer: peutEngager(role, "facturer"),
       peutContresigner: peutEngager(role, "contresigner"),
