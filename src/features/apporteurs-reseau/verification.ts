@@ -733,8 +733,6 @@ export async function appliquerDecision(
           "La contresignature n'a pas pu être enregistrée : rien n'est parti. Réessayez dans un instant.",
       };
     }
-    // Le SIREN et l'IBAN sont saisis : second contrôle de « présenté par ». Ne lève jamais.
-    await rattacherPresentation(apporteurId);
     // La mention « depuis <mois année> » de la fiche publique naît ici : on la revalide (fail-soft, jamais bloquant).
     try {
       const membre = await prisma.teamMember.findUnique({
@@ -876,6 +874,9 @@ export async function appliquerDecision(
     } catch (err) {
       signalerErreurReseau("contresignature : invitation à créer sa page", err);
     }
+    // Le SIREN et l'IBAN sont saisis : second contrôle de « présenté par ». En dernier :
+    // le contrat signé est déjà parti. Ne lève jamais, attente bornée.
+    await rattacherPresentation(apporteurId);
     return {
       ok: true,
       message:

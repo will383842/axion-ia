@@ -138,6 +138,13 @@ describe("contresignature : code de la carte de visite", () => {
     expect(rattache).not.toHaveBeenCalled();
   });
 
+  it("le contrat signé part AVANT « présenté par »", async () => {
+    await appliquerDecision(ID, "contresigner", null);
+    expect(h.envoyer.mock.invocationCallOrder[0]).toBeLessThan(
+      rattache.mock.invocationCallOrder[0]!,
+    );
+  });
+
   it("crée le code pour l'apporteur contresigné", async () => {
     h.assurer.mockResolvedValue("abcdefghjk");
     const r = await appliquerDecision(ID, "contresigner", null);

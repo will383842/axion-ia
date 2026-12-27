@@ -51,6 +51,7 @@ describe("« Présenté par »", () => {
     expect(b).not.toContain("Alice");
     expect(a).toContain("lien personnel suivi");
     expect(a).toContain("ne crée pas de part de commission");
+    expect(a).toContain("article 4.6");
   });
 
   it("aucune présentation : la fiche le dit", async () => {
@@ -58,10 +59,29 @@ describe("« Présenté par »", () => {
   });
 
   it("présentation écartée : dite, sans la phrase sur la part", async () => {
-    h.lien.mockResolvedValue({ presentateurId: "a", source: "champ", coupeLe: new Date() });
+    h.lien.mockResolvedValue({
+      presentateurId: "a",
+      source: "champ",
+      coupeLe: new Date(),
+      coupeMotif: "auto-présentation",
+    });
     const html = await rendu("presente-a");
     expect(html).toContain("Présentation écartée");
     expect(html).not.toContain("part de commission");
+  });
+
+  it("lien coupé par une demande d'effacement : aucun nom lu, aucune accusation", async () => {
+    h.lien.mockResolvedValue({
+      presentateurId: "a",
+      source: "lien",
+      coupeLe: new Date(),
+      coupeMotif: "effacement RGPD",
+    });
+    const html = await rendu("presente-a");
+    expect(html).toContain("a été coupé");
+    expect(html).not.toContain("Alice");
+    expect(html).not.toContain("même coordonnée");
+    expect(h.fiche).not.toHaveBeenCalled();
   });
 
   it("lecture en panne : erreur dite, sans lever", async () => {
