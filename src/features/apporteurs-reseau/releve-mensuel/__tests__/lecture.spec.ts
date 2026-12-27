@@ -17,6 +17,8 @@ vi.mock("@/lib/prisma", () => ({
     pieceAutofactureApporteur: { findMany: m.pieces },
     commissionApporteur: { findMany: m.commissions },
     factureFormation: { findMany: m.factures },
+    challengePrime: { findUnique: async () => null },
+    challengePrimeVersement: { findUnique: async () => null },
   },
 }));
 vi.mock("../../paiement-integral", () => ({
