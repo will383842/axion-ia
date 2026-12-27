@@ -23,7 +23,11 @@ vi.mock("@/features/dossier-client/acces", async (o) => ({
 }));
 vi.mock("@/server/actions/qualiopi/_guards", async (o) => ({
   ...(await o<typeof import("../../../src/server/actions/qualiopi/_guards")>()),
-  requireAdminWrite: async () => ({ userId: null, role: "super_admin" }),
+  requireAdminWrite: async () => ({ userId: d.adminId, role: "super_admin" }),
+}));
+// Hors d'une requête, les en-têtes n'existent pas ; la trace d'un changement de SIREN les exige.
+vi.mock("@/server/qualiopi/journal/contexte-requete", () => ({
+  contexteRequeteQualiopi: async () => ({ ipAddress: null, userAgent: null }),
 }));
 vi.mock("next/cache", async (o) => ({
   ...(await o<typeof import("next/cache")>()),
@@ -41,6 +45,8 @@ const d = vi.hoisted(() => ({
   limite: vi.fn(),
   file: vi.fn(),
   panneFait: false,
+  /** Un compte inconnu ici fait refuser la trace par la base (clé étrangère du journal). */
+  adminId: null as string | null,
 }));
 vi.mock("next/server", async (o) => ({
   ...(await o<typeof import("next/server")>()),
@@ -283,6 +289,7 @@ afterAll(async () => {
       await tx.espaceClientMembre.deleteMany({ where: { clientId: { in: crees } } });
       await tx.clientContact.deleteMany({ where: { clientId: { in: crees } } });
       await tx.clientTestInterne.deleteMany({ where: { clientId: { in: crees } } });
+      await tx.activityLog.deleteMany({ where: { targetType: "Client", targetId: { in: crees } } });
       await tx.client.deleteMany({ where: { id: { in: crees } } });
     });
     await prisma.setting.deleteMany({ where: { key: CLE_ESPACE_CLIENT } });
@@ -1106,6 +1113,75 @@ describe("ce que la fiche a fermé ne revit pas", () => {
     }
     expect((await identifiants(f.id)).siren).toBe(siren);
     expect(await f.etats()).toEqual([OUI, OUI, OUI]);
+  });
+
+  /** Les `changes` des traces de SIREN de cette fiche, de la plus ancienne à la plus récente. */
+  const tracesSiren = async (id: string) =>
+    (
+      await prisma.activityLog.findMany({
+        where: { action: "qualiopi.client.siren_change", targetId: id },
+        orderBy: { createdAt: "asc" },
+        select: { changes: true },
+      })
+    ).map((l) => l.changes);
+
+  it("SIRET d'une autre entreprise : SIREN conservé, accès fermés et tracés ; le réenregistrer ne ferme rien", async () => {
+    const [siren, siret] = [unSiren(), siretDe(unSiren())];
+    const f = await ficheIdentifiee({ siren });
+    const r = await updateClientAction({ id: f.id, siret });
+    expect(r).toMatchObject({ data: { avertissement: expect.stringMatching(/ont été fermés/) } });
+    expect(await identifiants(f.id)).toEqual({ siren, siret });
+    expect(await f.etats()).toEqual([NON, NON, OUI]);
+    await fermesPourDeBon(f.acces);
+    const attendue = {
+      sirenAvant: siren,
+      sirenApres: siren,
+      siretAvant: null,
+      siretApres: siret,
+      accesEspaceClientRetires: 2,
+    };
+    expect(await tracesSiren(f.id)).toEqual([attendue]);
+    const neuf = await ouvrir(f.id, await personne(f.id), "responsable");
+    const encore = await updateClientAction({ id: f.id, siret });
+    expect(JSON.stringify(encore)).not.toMatch(/ont été fermés/);
+    expect(await ouvert(neuf)).toEqual(OUI);
+    expect(await tracesSiren(f.id)).toEqual([attendue]);
+  });
+
+  it("trace refusée par la base : SIREN et accès restent, refus lisible", async () => {
+    const siren = unSiren();
+    const f = await ficheIdentifiee({ siren });
+    const erreurs = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    d.adminId = randomUUID();
+    try {
+      expect(await updateClientAction({ id: f.id, siren: unSiren() })).toEqual({
+        error: expect.stringMatching(/trace/),
+      });
+    } finally {
+      d.adminId = null;
+      erreurs.mockRestore();
+    }
+    expect((await identifiants(f.id)).siren).toBe(siren);
+    expect(await f.etats()).toEqual([OUI, OUI, OUI]);
+    expect(await tracesSiren(f.id)).toEqual([]);
+  });
+
+  it("une pièce ajoutée au même moment, puis la fiche modifiée : les deux aboutissent, sans interblocage", async () => {
+    const f = await ficheIdentifiee({ siren: unSiren() });
+    const nouveau = unSiren();
+    let remplacement: ReturnType<typeof updateClientAction> | undefined;
+    // Une ligne liée à la fiche la tient en FOR KEY SHARE, comme une facture ; puis la fiche est écrite.
+    await prisma.$transaction(async (tx) => {
+      await tx.clientContact.create({
+        data: { clientId: f.id, nom: "Camille Dupré", origine: "saisie" },
+      });
+      remplacement = updateClientAction({ id: f.id, siren: nouveau });
+      await attendreUnVerrou();
+      await tx.client.update({ where: { id: f.id }, data: { notes: "pièce ajoutée" } });
+    });
+    expect(await remplacement).toMatchObject({ data: { id: f.id } });
+    expect((await identifiants(f.id)).siren).toBe(nouveau);
+    expect(await f.etats()).toEqual([NON, NON, OUI]);
   });
 
   it("un accès créé pendant le remplacement du SIREN est attendu, puis fermé", async () => {
