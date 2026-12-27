@@ -296,7 +296,10 @@ export async function genererFactureParInscriptionAction(
           // consomme aucun et ne laisse pas de trou dans la série.
           const vivantes = await facturesVivantesDeLaPlace(tx, enrollment.id);
           if (vivantes.length > 0) throw new EmissionRefusee(refusDejaFacturee(vivantes));
-          const globale = await refusFactureGlobale(tx, enrollment.session.id, actuelle.clientId);
+          const globale = await refusFactureGlobale(tx, enrollment.session.id, {
+            employeur: actuelle.clientId,
+            destinataire,
+          });
           if (globale !== null) throw new EmissionRefusee(globale);
           const creee = await tx.factureFormation.create({
             data: {

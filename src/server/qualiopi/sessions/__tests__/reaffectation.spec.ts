@@ -12,9 +12,15 @@ import {
   retenirSession,
   verrouillerInscription,
   verrouillerSession,
+  type PayeurPlace,
 } from "../reaffectation";
 
 type Tx = Parameters<typeof refusRetourIntra>[0];
+/** Une place que l'entreprise paie. */
+const salarie = (employeur: string | null): PayeurPlace => ({
+  employeur,
+  destinataire: "entreprise",
+});
 const FACTURE = {
   statut: "emise",
   montantHtCents: 1000,
@@ -195,13 +201,13 @@ describe("facture globale vivante", () => {
 
   it("sans facture : ni l'un ni l'autre ne refuse", async () => {
     expect(await refusPassageInter(fausseTx({}).tx, "s")).toBeNull();
-    expect(await refusFactureGlobale(fausseTx({}).tx, "s", null)).toBeNull();
+    expect(await refusFactureGlobale(fausseTx({}).tx, "s", salarie(null))).toBeNull();
   });
 
   it("les deux refus nomment la facture et disent quoi faire", async () => {
     const { tx } = fausseTx({ factures: [globale] });
     expect(await refusPassageInter(tx, "s")).toMatch(/F-1.*avoir total.*inter-entreprises/);
-    expect(await refusFactureGlobale(tx, "s", null)).toMatch(
+    expect(await refusFactureGlobale(tx, "s", salarie(null))).toMatch(
       /facture globale \(F-1\).*avoir total/,
     );
   });
@@ -210,7 +216,7 @@ describe("facture globale vivante", () => {
 describe("facture globale : reports et devis", () => {
   type Maillon = { sessionReporteeId: string | null; devisId: string | null };
   /** Rend le `where` des factures demandé pour la session « s3 » de cette chaîne de reports. */
-  async function demande(chaine: Record<string, Maillon>, employeur: string | null) {
+  async function demande(chaine: Record<string, Maillon>, place: PayeurPlace) {
     let where: unknown;
     const tx = {
       trainingSession: {
@@ -223,7 +229,7 @@ describe("facture globale : reports et devis", () => {
         },
       },
     } as unknown as Tx;
-    expect(await refusFactureGlobale(tx, "s3", employeur)).toBeNull();
+    expect(await refusFactureGlobale(tx, "s3", place)).toBeNull();
     return where;
   }
   const chaine = {
@@ -233,7 +239,7 @@ describe("facture globale : reports et devis", () => {
   };
 
   it("remonte toute la chaîne ; le devis ne vaut que pour son client", async () => {
-    expect(await demande(chaine, "a")).toEqual({
+    expect(await demande(chaine, salarie("a"))).toEqual({
       avoirDeId: null,
       enrollmentId: null,
       OR: [
@@ -248,10 +254,20 @@ describe("facture globale : reports et devis", () => {
   });
 
   it("employeur inconnu : toute facture du devis compte", async () => {
-    expect(await demande(chaine, null)).toMatchObject({
+    expect(await demande(chaine, salarie(null))).toMatchObject({
       OR: [{}, { sessionId: null, devisId: { in: ["d1"] } }],
     });
-    expect(JSON.stringify(await demande(chaine, null))).not.toContain("clientId");
+    expect(JSON.stringify(await demande(chaine, salarie(null)))).not.toContain("clientId");
+  });
+
+  it("sans employeur, payée par France Travail ou par la personne : le devis ne compte pas", async () => {
+    for (const destinataire of ["france_travail", "stagiaire"] as const) {
+      expect(await demande(chaine, { employeur: null, destinataire })).toEqual({
+        avoirDeId: null,
+        enrollmentId: null,
+        OR: [{ sessionId: { in: ["s3", "s2", "s1"] } }],
+      });
+    }
   });
 
   it("sans devis, aucune facture hors session ; une boucle de reports s'arrête", async () => {
@@ -259,7 +275,7 @@ describe("facture globale : reports et devis", () => {
       s3: { sessionReporteeId: "s2", devisId: null },
       s2: { sessionReporteeId: "s3", devisId: null },
     };
-    expect(await demande(boucle, "a")).toMatchObject({
+    expect(await demande(boucle, salarie("a"))).toMatchObject({
       OR: [{ sessionId: { in: ["s3", "s2"] } }],
     });
   });

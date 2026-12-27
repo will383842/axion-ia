@@ -26,7 +26,11 @@
 import { normalizeSiret } from "@/lib/siret";
 import { factureVivante } from "@/server/qualiopi/financements/facture-vivante";
 import { STATUTS_SORTIS } from "@/server/qualiopi/inscriptions/inscriptions-actives";
-import type { DocumentType, Prisma } from "../../../../prisma/generated/client";
+import type {
+  DocumentType,
+  FactureFormationDestinataire,
+  Prisma,
+} from "../../../../prisma/generated/client";
 
 type Tx = Prisma.TransactionClient;
 
@@ -121,21 +125,35 @@ async function sessionsReportees(
   return { sessions: [...sessions], devis: [...devis] };
 }
 
+/** Une place, vue de celui qui la paie. */
+export interface PayeurPlace {
+  employeur: string | null;
+  destinataire: FactureFormationDestinataire;
+}
+
 /**
  * Les numéros des factures GLOBALES vivantes d'une session (sans inscription), ou `null`. Elles
  * couvrent toutes les places : en facturer une à part la ferait payer deux fois. Comptent aussi
  * celles d'une session reportée vers celle-ci, et celles émises depuis le devis (acompte compris),
  * qui ne portent pas de session.
  *
- * Un devis n'engage que SON client : avec `employeur`, sa facture ne compte pas pour la place d'une
- * autre entreprise. Employeur inconnu : elle compte, le client de la session est alors le payeur.
+ * Un devis n'engage que SON client. `place` est absente pour la session entière ; pour une place, la
+ * facture du devis ne compte ni pour l'employé d'une autre entreprise, ni pour une personne sans
+ * employeur que France Travail ou elle-même paie. Sans employeur dans les autres cas, elle compte :
+ * c'est le client de la session qui paie.
  */
 async function facturesGlobales(
   tx: Tx,
   sessionId: string,
-  employeur: string | null = null,
+  place?: PayeurPlace,
 ): Promise<string | null> {
-  const { sessions, devis } = await sessionsReportees(tx, sessionId);
+  const { sessions, devis: tous } = await sessionsReportees(tx, sessionId);
+  const employeur = place?.employeur ?? null;
+  const paieSeule =
+    place !== undefined &&
+    employeur === null &&
+    (place.destinataire === "france_travail" || place.destinataire === "stagiaire");
+  const devis = paieSeule ? [] : tous;
   const vivantes = await facturesVivantes(tx, {
     enrollmentId: null,
     OR: [
@@ -174,9 +192,9 @@ export async function refusPassageInter(tx: Tx, sessionId: string): Promise<stri
 export async function refusFactureGlobale(
   tx: Tx,
   sessionId: string,
-  employeur: string | null,
+  place: PayeurPlace,
 ): Promise<string | null> {
-  const numeros = await facturesGlobales(tx, sessionId, employeur);
+  const numeros = await facturesGlobales(tx, sessionId, place);
   if (numeros === null) return null;
   return (
     `Cette place est déjà couverte par une facture globale (${numeros}), de la session ou de son devis. ` +
