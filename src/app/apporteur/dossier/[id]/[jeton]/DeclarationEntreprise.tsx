@@ -9,7 +9,7 @@
 // préremplis depuis le registre par le SIRET ; si le registre ne répond pas, l'apporteur les écrit :
 // la déclaration n'est jamais bloquée. Rien n'est envoyé à l'entreprise.
 
-import { useId, useRef, useState, useSyncExternalStore, useTransition } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore, useTransition } from "react";
 import { useRouter } from "next/navigation";
 
 import { validerDeclaration } from "@/features/apporteurs-reseau/declaration-champs";
@@ -66,6 +66,14 @@ function Champ({
   );
 }
 
+/**
+ * La dernière déclaration reçue, gardée hors du composant : si `router.refresh()` rend un AUTRE arbre (nouvel
+ * espace éteint pendant la saisie), le nouveau formulaire se monte AVANT que l'ancien parte et la relit ; le
+ * démontage l'efface.
+ */
+let derniereRecue: { id: string; prenomContact: string | null } | null = null;
+const recueDe = (id: string) => (derniereRecue?.id === id ? derniereRecue : null);
+
 /** [E9c] Ce qu'une demande venue de la page donne déjà ; la date du contact reste à saisir. */
 export interface Prerempli {
   demandeId: string;
@@ -101,7 +109,16 @@ export function DeclarationEntreprise({
   const uid = useId();
   const [enCours, demarrer] = useTransition();
   const [erreur, setErreur] = useState<string | null>(null);
-  const [recue, setRecue] = useState(false);
+  const [recue, setRecue] = useState(() => recueDe(id) !== null);
+  useEffect(
+    () => () => {
+      derniereRecue = null;
+    },
+    [],
+  );
+  // Refus du serveur : le bouton désactivé pendant l'envoi a perdu le focus, le message le reprend (sinon
+  // Tab part dans la page cachée derrière la feuille).
+  const aFocaliser = useRef(false);
   // Avant l'hydratation, le bouton est déjà dans le HTML du serveur : un clic à ce moment ferait une navigation
   // native GET (saisie dans l'adresse, aucune déclaration). Il ne s'active qu'une fois ce formulaire prêt.
   // (Instantané serveur faux, instantané navigateur vrai : faux dans le HTML du serveur, vrai dès l'hydratation.)
@@ -112,7 +129,7 @@ export function DeclarationEntreprise({
   );
   const [caseManquante, setCaseManquante] = useState(false);
   // Lot 4 : le prénom de la personne, si l'e-mail automatique est programmé.
-  const [prenomContact, setPrenomContact] = useState<string | null>(null);
+  const [prenomContact, setPrenomContact] = useState(() => recueDe(id)?.prenomContact ?? null);
   // Nom et adresse sont NON contrôlés (`defaultValue`) : un champ contrôlé (`value={état}` à "") réécrit
   // à l'hydratation ce qui a été tapé avant elle, et l'envoi était refusé « Indiquez le nom de
   // l'entreprise » champ rempli. La valeur vit dans le DOM ; on la lit à l'envoi (FormData).
@@ -200,9 +217,11 @@ export function DeclarationEntreprise({
       try {
         const r = await declarerEntrepriseAction(fd);
         if (r.ok) {
-          setPrenomContact(
-            r.contactAuto ? String(fd.get("personnePrenom") ?? "").trim() || null : null,
-          );
+          const prenom = r.contactAuto
+            ? String(fd.get("personnePrenom") ?? "").trim() || null
+            : null;
+          derniereRecue = { id, prenomContact: prenom };
+          setPrenomContact(prenom);
           formulaire.reset();
           for (const nom of ["denomination", "adresseRue", "adresseCodePostal", "adresseVille"])
             ecrire(nom, "");
@@ -211,10 +230,12 @@ export function DeclarationEntreprise({
           setRecue(true);
           router.refresh();
         } else {
+          aFocaliser.current = true;
           setErreur(r.message);
         }
       } catch {
         // Connexion perdue : la saisie reste à l'écran (le formulaire n'est pas réinitialisé).
+        aFocaliser.current = true;
         setErreur(TEXTES.connexionPerdue);
       }
     });
@@ -252,7 +273,14 @@ export function DeclarationEntreprise({
         {prenomContact ? (
           <p className="text-fg-soft mt-1 text-[18px]">{T.contactAuto(prenomContact)}</p>
         ) : null}
-        <button type="button" className={`${bouton} mt-4`} onClick={() => setRecue(false)}>
+        <button
+          type="button"
+          className={`${bouton} mt-4`}
+          onClick={() => {
+            derniereRecue = null;
+            setRecue(false);
+          }}
+        >
           {T.autre}
         </button>
       </section>
@@ -374,6 +402,13 @@ export function DeclarationEntreprise({
         {erreur ? (
           <p
             role="alert"
+            tabIndex={-1}
+            ref={(el) => {
+              if (el && aFocaliser.current) {
+                aFocaliser.current = false;
+                el.focus();
+              }
+            }}
             className="bg-terracotta-soft text-error rounded-xl p-3 text-[18px] font-semibold"
           >
             {erreur}
