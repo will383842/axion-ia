@@ -1,6 +1,6 @@
 /**
  * Espace client (ADR 0086, lot L2) et fusion de fiches, contre un vrai Postgres migré : contraintes de
- * M1, fusion d'une fiche qui a un membre, « Défaire », invitation concurrente. Sans `DATABASE_URL`, il
+ * M1, fusion d'une fiche qui a un membre, « Défaire », chaîne de fusions, gestes concurrents. Sans `DATABASE_URL`, il
  * ÉCHOUE. Rangé ici, à côté de l'autre test de fusion, car Gate D joue ce dossier.
  */
 
@@ -24,7 +24,9 @@ verifierBaseJetable();
 
 const { prisma } = await import("../../../src/lib/prisma");
 const { hacherToken } = await import("../../../src/server/qualiopi/tokens/hacher-token");
+const { hashEmailForLookup } = await import("../../../src/lib/security/email-hash");
 const { fusionnerFiches } = await import("../../../src/features/dossier-client/fusionner");
+const { dansLaTransaction } = await import("../../../src/features/dossier-client/base");
 const { defaireFusion } = await import("../../../src/features/dossier-client/defaire-fusion");
 
 const MARQUE = `espace-client-${Date.now()}`;
@@ -48,13 +50,21 @@ async function contact(clientId: string): Promise<string> {
   return c.id;
 }
 
+const empreinte = (adresse = `${randomUUID()}@example.invalid`): string =>
+  hashEmailForLookup(adresse) as string;
+const acces = () => ({ tokenHash: hacherToken(randomUUID()), expiresAt: DEMAIN });
+
 /** Un membre avec un lien et une session en cours. */
-async function membre(clientId: string, contactId: string): Promise<string> {
-  const acces = () => ({ tokenHash: hacherToken(randomUUID()), expiresAt: DEMAIN });
+async function membre(
+  clientId: string,
+  contactId: string,
+  emailHash = empreinte(),
+): Promise<string> {
   const m = await prisma.espaceClientMembre.create({
     data: {
       clientId,
       contactId,
+      emailHash,
       role: "responsable",
       liens: { create: { ...acces(), nature: "invitation" } },
       sessions: { create: acces() },
@@ -91,6 +101,62 @@ const fusionner = async (absorbeeId: string, absorbanteId: string) =>
     parAdminId: await parAdmin(),
     reporterSiren: false,
   });
+
+const defaire = async (fusionId: string) =>
+  defaireFusion(prisma, {
+    fusionId,
+    motif: "Fusion de test à défaire",
+    parAdminId: await parAdmin(),
+  });
+
+type Transaction = Parameters<Parameters<typeof prisma.$transaction>[0]>[0];
+
+/** Attend que `n` connexions de cette base soient EN ATTENTE d'un verrou. */
+const attendreVerrou = (n = 1) =>
+  vi.waitFor(
+    async () => {
+      const [r] = await prisma.$queryRaw<{ n: bigint }[]>`
+        SELECT count(*) AS n FROM pg_stat_activity
+        WHERE datname = current_database() AND wait_event_type = 'Lock'`;
+      expect(Number(r?.n)).toBeGreaterThanOrEqual(n);
+    },
+    { timeout: 3_000 },
+  );
+
+/**
+ * `geste` écrit et garde sa transaction ouverte ; `concurrents` partent alors et doivent TOUS attendre
+ * un verrou avant que `geste` ne soit validé. Rend l'issue de chacun.
+ */
+async function pendant<T>(
+  geste: (tx: Transaction) => Promise<T>,
+  ...concurrents: (() => Promise<unknown>)[]
+): Promise<{ valeur: T; issues: PromiseSettledResult<unknown>[] }> {
+  await parAdmin();
+  let partis: Promise<PromiseSettledResult<unknown>[]> | undefined;
+  try {
+    const valeur = await prisma.$transaction(
+      async (tx) => {
+        const v = await geste(tx);
+        partis = Promise.allSettled(concurrents.map((c) => c()));
+        await attendreVerrou(concurrents.length);
+        return v;
+      },
+      { timeout: 10_000 },
+    );
+    return { valeur, issues: (await partis) ?? [] };
+  } finally {
+    await partis;
+  }
+}
+
+const inviter = (tx: Transaction, clientId: string, contactId: string) =>
+  tx.espaceClientMembre.create({
+    data: { clientId, contactId, emailHash: empreinte(), role: "responsable" },
+    select: { id: true },
+  });
+
+const ABOUTI = { status: "fulfilled" };
+const COUPE = { revokedAt: expect.any(Date) };
 
 /**
  * Ne retire que ce que ce test a créé : Gate D réutilise la base. `replica` (limité à la transaction)
@@ -137,7 +203,24 @@ describe("M1 de l'espace client (Postgres réel)", () => {
     await expect(membre(b, personne)).resolves.toEqual(expect.any(String));
   });
 
-  it("refuse un jeton en clair, un rôle inconnu et un retrait sans motif", async () => {
+  it("un seul membre vivant par adresse invitée et par fiche, même pour deux personnes", async () => {
+    const [a, b] = [await client(), await client()];
+    const adresse = empreinte();
+    const premier = await membre(a, await contact(a), adresse);
+    const doublon = await contact(a);
+    await expect(membre(a, doublon, adresse)).rejects.toThrow(/Unique|un_vivant_par_email/i);
+    await expect(membre(b, await contact(b), adresse)).resolves.toEqual(expect.any(String));
+    await prisma.espaceClientMembre.update({
+      where: { id: premier },
+      data: { retireLe: new Date(), retireMotif: "retrait" },
+    });
+    await expect(membre(a, doublon, adresse)).resolves.toEqual(expect.any(String));
+    await expect(
+      membre(a, await contact(a), `${randomUUID()}@example.invalid`.slice(0, 64)),
+    ).rejects.toThrow(/email_hash_check/);
+  });
+
+  it("refuse un jeton qui n'a pas la forme d'une empreinte, un rôle inconnu et un retrait sans motif", async () => {
     const a = await client();
     const id = await membre(a, await contact(a));
     await expect(
@@ -173,11 +256,7 @@ describe("M1 de l'espace client (Postgres réel)", () => {
     });
 
     const reinvite = await membre(absorbante, personne);
-    await defaireFusion(prisma, {
-      fusionId,
-      motif: "Fusion de test à défaire",
-      parAdminId: await parAdmin(),
-    });
+    await defaire(fusionId);
     for (const id of [perdu, reinvite]) {
       expect(await lire(id)).toMatchObject({
         clientId: absorbee,
@@ -191,26 +270,137 @@ describe("M1 de l'espace client (Postgres réel)", () => {
     });
   });
 
+  it("deux personnes à la même adresse : ni la fusion ni « Défaire » n'échouent", async () => {
+    const [absorbee, absorbante] = [await client(), await client()];
+    const adresse = empreinte();
+    const double = await contact(absorbee);
+    const a = await membre(absorbee, double, adresse);
+    const b = await membre(absorbante, await contact(absorbante), adresse);
+    const { fusionId } = await fusionner(absorbee, absorbante);
+    expect(await lire(a)).toMatchObject({ clientId: absorbante, retireMotif: "fusion" });
+    expect(await lire(b)).toMatchObject({ retireLe: null });
+
+    // L'accès passe à l'autre personne de la même adresse, puis chacune retourne sur sa fiche.
+    await prisma.espaceClientMembre.update({
+      where: { id: b },
+      data: { retireLe: new Date(), retireMotif: "retrait" },
+    });
+    const c = await membre(absorbante, double, adresse);
+    await defaire(fusionId);
+    expect(await lire(c)).toMatchObject({ clientId: absorbee, retireMotif: "fusion" });
+    await expect(membre(absorbee, double, adresse)).resolves.toEqual(expect.any(String));
+  });
+});
+
+describe("gestes concurrents (Postgres réel)", () => {
   it("une invitation en cours pendant la fusion ne passe pas vivante dans l'autre fiche", async () => {
     const [absorbee, absorbante] = [await client(), await client()];
     const personne = await contact(absorbee);
-    let fusion: Promise<unknown> | undefined;
-    const invite = await prisma.$transaction(async (tx) => {
-      const m = await tx.espaceClientMembre.create({
-        data: { clientId: absorbee, contactId: personne, role: "responsable" },
-        select: { id: true },
-      });
-      fusion = fusionner(absorbee, absorbante);
-      // La fusion doit être EN ATTENTE du verrou avant que l'invitation ne soit validée.
-      await vi.waitFor(async () => {
-        const [r] = await prisma.$queryRaw<{ n: bigint }[]>`
-          SELECT count(*) AS n FROM pg_stat_activity
-          WHERE datname = current_database() AND wait_event_type = 'Lock'`;
-        expect(Number(r?.n)).toBeGreaterThan(0);
-      });
-      return m.id;
+    const { valeur, issues } = await pendant(
+      (tx) => inviter(tx, absorbee, personne),
+      () => fusionner(absorbee, absorbante),
+    );
+    expect(issues).toMatchObject([ABOUTI]);
+    expect(await lire(valeur.id)).toMatchObject({ clientId: absorbante, retireMotif: "fusion" });
+  });
+
+  it("une invitation en cours pendant « Défaire » ne revient pas vivante sur la fiche rendue", async () => {
+    const [absorbee, absorbante] = [await client(), await client()];
+    const personne = await contact(absorbee);
+    const { fusionId } = await fusionner(absorbee, absorbante);
+    const { valeur, issues } = await pendant(
+      (tx) => inviter(tx, absorbante, personne),
+      () => defaire(fusionId),
+    );
+    expect(issues).toMatchObject([ABOUTI]);
+    expect(await lire(valeur.id)).toMatchObject({ clientId: absorbee, retireMotif: "fusion" });
+  });
+
+  it("double « Défaire » : un seul aboutit, l'autre est refusé", async () => {
+    const [absorbee, absorbante] = [await client(), await client()];
+    await contact(absorbee);
+    const { fusionId } = await fusionner(absorbee, absorbante);
+    const { issues } = await pendant(
+      (tx) => tx.$queryRaw`SELECT id FROM clients WHERE id = ${absorbee}::uuid FOR UPDATE`,
+      () => defaire(fusionId),
+      () => defaire(fusionId),
+    );
+    expect(issues.filter((i) => i.status === "fulfilled")).toHaveLength(1);
+    const refus = issues.find((i) => i.status === "rejected") as PromiseRejectedResult;
+    expect(String(refus.reason)).toMatch(/déjà défaite/);
+  });
+
+  it("une session créée pendant la fusion est révoquée", async () => {
+    const [absorbee, absorbante] = [await client(), await client()];
+    const m = await membre(absorbee, await contact(absorbee));
+    const { issues } = await pendant(
+      (tx) => tx.espaceClientSession.create({ data: { membreId: m, ...acces() } }),
+      () => fusionner(absorbee, absorbante),
+    );
+    expect(issues).toMatchObject([ABOUTI]);
+    expect((await lire(m)).sessions).toMatchObject([COUPE, COUPE]);
+  });
+
+  it("une session créée pendant « Défaire », sur la fiche restée, est fermée", async () => {
+    const [absorbee, absorbante] = [await client(), await client()];
+    await contact(absorbee);
+    const m = await membre(absorbante, await contact(absorbante));
+    const { fusionId } = await fusionner(absorbee, absorbante);
+    const { issues } = await pendant(
+      (tx) => tx.espaceClientSession.create({ data: { membreId: m, ...acces() } }),
+      () => defaire(fusionId),
+    );
+    expect(issues).toMatchObject([ABOUTI]);
+    expect(await lire(m)).toMatchObject({ retireLe: null, sessions: [COUPE, COUPE] });
+  });
+});
+
+describe("chaîne de fusions : A dans B, puis B dans C (Postgres réel)", () => {
+  async function chaine() {
+    const [a, b, c] = [await client(), await client(), await client()];
+    const personne = await contact(a);
+    const { fusionId } = await fusionner(a, b);
+    return { a, b, c, personne, fusionId, reste: await membre(c, await contact(c)) };
+  }
+
+  it("défaire la première ferme les sessions de C et retire l'accès reçu sur C", async () => {
+    const s = await chaine();
+    await fusionner(s.b, s.c);
+    const reinvite = await membre(s.c, s.personne);
+    await defaire(s.fusionId);
+    expect(await lire(reinvite)).toMatchObject({
+      clientId: s.a,
+      retireMotif: "fusion",
+      sessions: [COUPE],
     });
-    await fusion;
-    expect(await lire(invite)).toMatchObject({ clientId: absorbante, retireMotif: "fusion" });
+    expect(await lire(s.reste)).toMatchObject({ retireLe: null, sessions: [COUPE] });
+  });
+
+  it("une invitation en cours sur C pendant ce « Défaire » ne passe pas vivante sur A", async () => {
+    const s = await chaine();
+    await fusionner(s.b, s.c);
+    const { valeur, issues } = await pendant(
+      (tx) => inviter(tx, s.c, s.personne),
+      () => defaire(s.fusionId),
+    );
+    expect(issues).toMatchObject([ABOUTI]);
+    expect(await lire(valeur.id)).toMatchObject({ clientId: s.a, retireMotif: "fusion" });
+  });
+
+  it("la seconde fusion est en cours pendant ce « Défaire » : C est vue après le verrou", async () => {
+    const s = await chaine();
+    const { issues } = await pendant(
+      async (tx) =>
+        fusionnerFiches(dansLaTransaction(tx), {
+          absorbeeId: s.b,
+          absorbanteId: s.c,
+          motif: "Même client, deux fiches de test",
+          parAdminId: await parAdmin(),
+          reporterSiren: false,
+        }),
+      () => defaire(s.fusionId),
+    );
+    expect(issues).toMatchObject([ABOUTI]);
+    expect(await lire(s.reste)).toMatchObject({ retireLe: null, sessions: [COUPE] });
   });
 });

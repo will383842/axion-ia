@@ -63,6 +63,7 @@
  *     (question ouverte pour Partners, notée dans la PR).
  */
 
+import { reessayerSiInterblocage } from "@/features/questionnaire-preaudit/interblocage";
 import {
   ecrireEvenementPartners,
   type EcrivainOutboxPartners,
@@ -172,6 +173,16 @@ export async function fusionnerFiches(
       `Écrivez pourquoi ces deux fiches sont le même client (${LONGUEUR_MIN_MOTIF_FUSION} caractères au moins).`,
     );
   }
+  // Rejouer est sûr : tout est dans la transaction, annulée en entier (file Partners comprise).
+  return reessayerSiInterblocage(() => fusionnerDansUneTransaction(db, e, motif, options));
+}
+
+async function fusionnerDansUneTransaction(
+  db: BaseTransactionnelle,
+  e: EntreeFusion,
+  motif: string,
+  options: { readonly typesDuContrat?: readonly string[] },
+): Promise<{ fusionId: string; contacts: number; projets: number; rencontres: number }> {
   return db.$transaction(async (tx) => {
     // D'abord : verrouille les deux fiches. Un refus plus bas annule tout.
     await couperAccesAvantFusion(tx, e);

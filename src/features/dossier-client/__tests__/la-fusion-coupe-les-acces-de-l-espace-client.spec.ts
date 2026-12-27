@@ -5,7 +5,7 @@
  *      déplacement des personnes. Une table ajoutée et oubliée fait échouer la PR.
  *   2. Comportement, sur la base en mémoire. Les clés et la cascade sont prouvées sur Postgres :
  *      `tests/integration/emails-manuels/espace-client-et-fusion.spec.ts`.
- *   3. Aucun code ne crée encore d'accès.
+ *   3. Aucun code ne crée encore d'accès, et seule une liste fermée de fichiers nomme ces tables.
  */
 
 import { readdirSync, readFileSync } from "node:fs";
@@ -14,9 +14,10 @@ import path from "node:path";
 import ts from "typescript";
 import { describe, expect, it } from "vitest";
 
+import { couperAccesAvantDefusion } from "../couper-acces-espace-client";
 import { defaireFusion } from "../defaire-fusion";
 import { fusionnerFiches } from "../fusionner";
-import { dossierEnMemoire } from "./_dossier-en-memoire";
+import { dossierEnMemoire, fiche } from "./_dossier-en-memoire";
 import { ADMIN, MOTIF, sceneFusion } from "./_scene-fusion";
 
 const RACINE = process.cwd();
@@ -154,6 +155,7 @@ function sceneAvecMembres() {
     id: id(n),
     clientId,
     contactId,
+    emailHash: String(n).padStart(64, "0"),
     role: "responsable",
     retireLe: null,
     retireMotif: null,
@@ -253,20 +255,146 @@ describe("« Défaire » coupe les accès et n'en rend aucun", () => {
   });
 });
 
+describe("« Défaire » au milieu d'une chaîne de fusions (A dans B, puis B dans C)", () => {
+  /** La scène, plus une fiche C qui a son propre membre et qui absorbe B. */
+  async function chaine() {
+    const s = sceneAvecMembres();
+    const [c, contactC] = [id(50), id(51)];
+    s.base.tables["client"]?.push(fiche({ raisonSociale: "Fiche C", id: c }));
+    s.base.tables["clientContact"]?.push({ id: contactC, clientId: c, nom: "C", statut: "actif" });
+    s.base.tables["espaceClientMembre"]?.push(s.membre(75, c, contactC));
+    s.base.tables["espaceClientSession"]?.push(s.acces(95, id(75)));
+    const { fusionId } = await s.fusionner();
+    return { ...s, c, fusionId };
+  }
+  const versC = (s: Awaited<ReturnType<typeof chaine>>) =>
+    fusionnerFiches(s.base.client as never, {
+      absorbeeId: s.absorbanteId,
+      absorbanteId: s.c,
+      motif: MOTIF,
+      reporterSiren: false,
+      parAdminId: ADMIN,
+    });
+
+  it("ferme les sessions de la fiche où sont les personnes, sans retirer ses membres", async () => {
+    const s = await chaine();
+    await versC(s);
+    expect(s.ligne("espaceClientSession", 95)).toMatchObject({ revokedAt: null });
+    await couperAccesAvantDefusion(s.base.client as never, {
+      absorbeeId: s.absorbeeId,
+      absorbanteId: s.absorbanteId,
+      contactsRendus: [s.contactId],
+    });
+    expect(s.ligne("espaceClientSession", 95)?.["revokedAt"]).toEqual(expect.any(Date));
+    expect(s.ligne("espaceClientMembre", 75)).toMatchObject({ retireLe: null });
+  });
+
+  it("même si aucune personne n'est à rendre : la chaîne des fusions suffit", async () => {
+    const s = await chaine();
+    await versC(s);
+    await couperAccesAvantDefusion(s.base.client as never, {
+      absorbeeId: s.absorbeeId,
+      absorbanteId: s.absorbanteId,
+      contactsRendus: [],
+    });
+    expect(s.ligne("espaceClientSession", 95)?.["revokedAt"]).toEqual(expect.any(Date));
+  });
+});
+
+describe("un interblocage est rejoué, sans effet double", () => {
+  /** Les `n` premières transactions vont au bout, puis Postgres les annule. */
+  function annulerLesPremieres(base: { client: Record<string, unknown> }, n: number) {
+    const ouvrir = base.client["$transaction"] as (f: (tx: unknown) => unknown) => Promise<unknown>;
+    let essais = 0;
+    const db = {
+      $transaction: (f: (tx: unknown) => Promise<unknown>) =>
+        ouvrir(async (tx) => {
+          const r = await f(tx);
+          essais += 1;
+          if (essais <= n) throw Object.assign(new Error("deadlock detected"), { code: "P2034" });
+          return r;
+        }),
+    };
+    return { db: db as never, essais: () => essais };
+  }
+
+  it("fusion puis « Défaire » : une seule fusion, un seul journal", async () => {
+    const s = sceneAvecMembres();
+    const e = {
+      absorbeeId: s.absorbeeId,
+      absorbanteId: s.absorbanteId,
+      motif: MOTIF,
+      reporterSiren: false,
+      parAdminId: ADMIN,
+    };
+    const un = annulerLesPremieres(s.base, 1);
+    const { fusionId } = await fusionnerFiches(un.db, e);
+    expect(un.essais()).toBe(2);
+    expect(s.base.tables["clientFusion"]).toHaveLength(1);
+
+    const avant = s.base.tables["rencontreRattachementEvenement"]?.length ?? 0;
+    const deux = annulerLesPremieres(s.base, 1);
+    const rendu = await defaireFusion(deux.db, { fusionId, motif: MOTIF, parAdminId: ADMIN });
+    expect(deux.essais()).toBe(2);
+    expect(s.base.tables["rencontreRattachementEvenement"]).toHaveLength(avant + rendu.rencontres);
+  });
+
+  it("un refus métier n'est jamais rejoué", async () => {
+    const s = sceneAvecMembres();
+    const { fusionId } = await s.fusionner();
+    await s.defaire(fusionId);
+    const avant = s.base.transactions;
+    await expect(s.defaire(fusionId)).rejects.toThrow(/déjà défaite/);
+    expect(s.base.transactions).toBe(avant + 1);
+  });
+});
+
 // ── 3. Aucun créateur d'accès ────────────────────────────────────────────────
 
 const CREE_UN_ACCES =
   /\.\s*espaceClient(?:Membre|Lien|Session)\s*\.\s*(?:create|upsert)|\bespaceClientMembres\s*:\s*\{\s*(?:create|connect|upsert)|insert\s+into\s+(?:"?public"?\.)?"?espace_client_/i;
 
+/** Toute mention d'une des trois tables : accesseur, type, relation ou nom SQL. */
+const NOMME_UN_ACCES = /espace_?client_?(?:membre|lien|session)/i;
+
+/** Les SEULS fichiers qui peuvent nommer ces tables. Un ajout se justifie en relecture. */
+const FICHIERS_PERMIS = [
+  `${DOSSIER}couper-acces-espace-client.ts`,
+  "src/lib/rgpd-dossier-client.ts",
+  "src/lib/rgpd-erase.ts",
+];
+
 describe("aucun code ne crée encore d'accès", () => {
+  const sources = ["src", "scripts"].flatMap((racine) =>
+    readdirSync(path.join(RACINE, racine), { recursive: true, encoding: "utf8" })
+      .map((f) => `${racine}/${f}`)
+      .filter((f) => /\.(?:[cm]?[jt]sx?|sql|sh|ps1|py)$/.test(f))
+      .filter((f) => !f.includes("__tests__") && !/\.(?:spec|test)\./.test(f))
+      .filter((f) => NOMME_UN_ACCES.test(lire(f))),
+  );
+
+  it("seule la liste fermée nomme les tables d'accès", () => {
+    expect(sources.sort()).toEqual(FICHIERS_PERMIS);
+  });
+
   it("le premier créateur (lot L4) branche d'abord l'export et l'effacement RGPD", () => {
-    const createurs = ["src", "scripts"].flatMap((racine) =>
-      readdirSync(path.join(RACINE, racine), { recursive: true, encoding: "utf8" })
-        .filter((f) => /\.tsx?$/.test(f) && !f.includes("__tests__") && !/\.spec\./.test(f))
-        .filter((f) => CREE_UN_ACCES.test(lire(path.join(racine, f)))),
-    );
-    expect(createurs).toEqual([]);
-  }, 60_000);
+    expect(sources.filter((f) => CREE_UN_ACCES.test(lire(f)))).toEqual([]);
+  });
+
+  it.each([
+    "const table = prisma.espaceClientMembre;",
+    'prisma["espaceClientLien"][geste]({ data })',
+    "import type { EspaceClientSession } from './x';",
+    "include: { espaceClientMembres: true }",
+    'COPY "espace_client_sessions" FROM STDIN',
+  ])("contre-témoin, une simple mention suffit : %s", (code) => {
+    expect(NOMME_UN_ACCES.test(code)).toBe(true);
+  });
+
+  it("contre-témoin : le dossier `espace-client` et ses rôles ne sont pas une mention", () => {
+    expect(NOMME_UN_ACCES.test("espace-client/acces-membre.ts")).toBe(false);
+    expect(NOMME_UN_ACCES.test("ROLES_ESPACE_CLIENT, espace_client.actif")).toBe(false);
+  });
 
   it.each([
     "await tx.espaceClientMembre.create({ data })",

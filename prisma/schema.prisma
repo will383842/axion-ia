@@ -22198,13 +22198,16 @@ model ApporteurTransmission {
 /// Espace client entreprise (ADR 0086) : une personne de la fiche qui a accès, avec son rôle. Un retrait
 /// se date et se motive, la ligne reste. La fusion de fiches et son annulation retirent les membres
 /// (`features/dossier-client/couper-acces-espace-client.ts`). En SQL brut (migration) : les CHECK,
-/// l'index partiel « un membre vivant par personne et par fiche » et le caractère DEFERRABLE de la clé
-/// vers la personne.
+/// les index partiels « un membre vivant par fiche et par personne », « par fiche et par adresse
+/// invitée », et le caractère DEFERRABLE de la clé vers la personne.
 /// rgpd: dossier-client
 model EspaceClientMembre {
   id                  String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   clientId            String    @map("client_id") @db.Uuid
   contactId           String    @map("contact_id") @db.Uuid
+  /// `hashEmailForLookup` de l'adresse invitée (CHECK de forme en base), jamais l'adresse : un lien ne
+  /// part que vers elle.
+  emailHash           String    @map("email_hash") @db.VarChar(64)
   /// responsable | facturation | formation_rh | lecteur (texte + CHECK, `ROLES_ESPACE_CLIENT`).
   role                String    @db.VarChar(20)
   inviteLe            DateTime  @default(now()) @map("invite_le") @db.Timestamptz(3)
@@ -22224,6 +22227,7 @@ model EspaceClientMembre {
 
   @@index([clientId])
   @@index([contactId, clientId])
+  @@index([emailHash])
   @@map("espace_client_membres")
 }
 
@@ -22232,7 +22236,7 @@ model EspaceClientMembre {
 model EspaceClientLien {
   id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   membreId  String    @map("membre_id") @db.Uuid
-  /// `hacherToken` : SHA-256 hexadécimal en minuscules (CHECK en base).
+  /// `hacherToken` : SHA-256 hexadécimal en minuscules (CHECK de forme en base).
   tokenHash String    @unique @map("token_hash") @db.VarChar(64)
   /// invitation | redemande (CHECK en base).
   nature    String    @db.VarChar(20)
@@ -22253,7 +22257,7 @@ model EspaceClientLien {
 model EspaceClientSession {
   id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   membreId   String    @map("membre_id") @db.Uuid
-  /// `hacherToken` : SHA-256 hexadécimal en minuscules (CHECK en base).
+  /// `hacherToken` : SHA-256 hexadécimal en minuscules (CHECK de forme en base).
   tokenHash  String    @unique @map("token_hash") @db.VarChar(64)
   creeLe     DateTime  @default(now()) @map("cree_le") @db.Timestamptz(3)
   expiresAt  DateTime  @map("expires_at") @db.Timestamptz(3)

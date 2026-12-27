@@ -352,8 +352,9 @@ export const EXCLUSIONS_EXPORT_DOSSIER: ReadonlyArray<{
     // code n'en crée. L'export est livré avant l'ouverture (lot L11).
     modele: "EspaceClientMembre",
     motif:
-      "accès à l'espace client de l'entreprise (rôle, dates d'invitation, de retrait et de dernière " +
-      "connexion) : l'espace n'est pas ouvert, aucun accès n'est donné à ce jour.",
+      "accès à l'espace client de l'entreprise (rôle, empreinte de l'adresse invitée, jamais l'adresse, " +
+      "dates d'invitation, de retrait et de dernière connexion) : l'espace n'est pas ouvert, aucun accès " +
+      "n'est donné à ce jour.",
   },
   {
     modele: "EspaceClientLien",

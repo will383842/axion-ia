@@ -14,9 +14,33 @@
 
 import type { Tx } from "./base";
 
-/** Verrouille les deux fiches : une invitation ou une personne ajoutée en même temps attend la fin. */
-async function verrouillerFiches(tx: Tx, a: string, b: string): Promise<void> {
-  await tx.$queryRaw`SELECT id FROM clients WHERE id IN (${a}::uuid, ${b}::uuid) ORDER BY id FOR UPDATE`;
+/**
+ * Les fiches concernées ont changé entre leur lecture et le verrou (une autre fusion vient d'aboutir).
+ * `40001` est le conflit de sérialisation de Postgres : `reessayerSiInterblocage` rejoue alors toute la
+ * transaction, qui repart de l'état à jour.
+ */
+export class FichesDeplaceesPendantLeVerrou extends Error {
+  readonly code = "40001";
+}
+
+/**
+ * Ordre des verrous, toujours le même : les fiches, puis les membres, chacun par identifiant. Une
+ * invitation, un déplacement de personne ou une autre fusion attend la fin.
+ */
+async function verrouillerFiches(tx: Tx, fiches: readonly string[]): Promise<void> {
+  await tx.$queryRaw`SELECT id FROM clients WHERE id = ANY(${[...fiches]}::uuid[]) ORDER BY id FOR UPDATE`;
+}
+
+/**
+ * Verrouille les membres AVANT de révoquer : une session ou un lien créé en même temps tient sa clé
+ * étrangère sur le membre. On attend donc sa fin, et la révocation qui suit le voit.
+ */
+async function verrouillerMembres(
+  tx: Tx,
+  fiches: readonly string[],
+  contacts: readonly string[] = [],
+): Promise<void> {
+  await tx.$queryRaw`SELECT id FROM espace_client_membres WHERE client_id = ANY(${[...fiches]}::uuid[]) OR contact_id = ANY(${[...contacts]}::uuid[]) ORDER BY id FOR UPDATE`;
 }
 
 async function revoquerLiensEtSessions(
@@ -34,7 +58,8 @@ export async function couperAccesAvantFusion(
   tx: Tx,
   f: { readonly absorbeeId: string; readonly absorbanteId: string },
 ): Promise<void> {
-  await verrouillerFiches(tx, f.absorbeeId, f.absorbanteId);
+  await verrouillerFiches(tx, [f.absorbeeId, f.absorbanteId]);
+  await verrouillerMembres(tx, [f.absorbeeId]);
   const le = new Date();
   // Membres déjà retirés compris : aucun lien ni aucune session ne leur survit.
   const membres = await tx.espaceClientMembre.findMany({
@@ -48,20 +73,47 @@ export async function couperAccesAvantFusion(
   });
 }
 
+interface Defusion {
+  readonly absorbeeId: string;
+  readonly absorbanteId: string;
+  readonly contactsRendus: readonly string[];
+}
+
 /**
- * « Défaire » : les personnes rendues perdent l'accès reçu sur la fiche restée. Les membres propres à
- * la fiche restée le gardent, mais leurs sessions se ferment : ouvertes sur un périmètre qui
- * comprenait l'autre fiche, elles repartent d'une nouvelle entrée.
+ * Les fiches qu'un « Défaire » concerne : la rendue, la restée, celles qui ont absorbé la restée depuis
+ * (A dans B, puis B dans C : le périmètre de C comprenait A), et celles où sont les personnes rendues.
  */
-export async function couperAccesAvantDefusion(
-  tx: Tx,
-  f: {
-    readonly absorbeeId: string;
-    readonly absorbanteId: string;
-    readonly contactsRendus: readonly string[];
-  },
-): Promise<void> {
-  await verrouillerFiches(tx, f.absorbeeId, f.absorbanteId);
+async function fichesConcernees(tx: Tx, f: Defusion): Promise<ReadonlySet<string>> {
+  const fiches = new Set([f.absorbeeId]);
+  for (let fiche: string | undefined = f.absorbanteId; fiche && !fiches.has(fiche);) {
+    fiches.add(fiche);
+    const suivante: { absorbantId: string } | null = await tx.clientFusion.findFirst({
+      where: { absorbeId: fiche, defaiteLe: null },
+      select: { absorbantId: true },
+    });
+    fiche = suivante?.absorbantId;
+  }
+  const personnes = await tx.clientContact.findMany({
+    where: { id: { in: [...f.contactsRendus] } },
+    select: { clientId: true },
+  });
+  for (const p of personnes) fiches.add(p.clientId);
+  return fiches;
+}
+
+/**
+ * « Défaire » : les personnes rendues perdent l'accès reçu depuis la fusion, où qu'elles soient. Les
+ * membres propres aux autres fiches concernées le gardent, mais leurs sessions se ferment : ouvertes sur
+ * un périmètre qui comprenait la fiche rendue, elles repartent d'une nouvelle entrée.
+ */
+export async function couperAccesAvantDefusion(tx: Tx, f: Defusion): Promise<void> {
+  const fiches = await fichesConcernees(tx, f);
+  await verrouillerFiches(tx, [...fiches]);
+  for (const fiche of await fichesConcernees(tx, f)) {
+    if (!fiches.has(fiche)) throw new FichesDeplaceesPendantLeVerrou();
+  }
+  await verrouillerMembres(tx, [...fiches], f.contactsRendus);
+
   const le = new Date();
   const perdus = {
     OR: [{ clientId: f.absorbeeId }, { contactId: { in: [...f.contactsRendus] } }],
@@ -74,7 +126,7 @@ export async function couperAccesAvantDefusion(
   });
 
   const restes = await tx.espaceClientMembre.findMany({
-    where: { clientId: f.absorbanteId },
+    where: { clientId: { in: [...fiches].filter((fiche) => fiche !== f.absorbeeId) } },
     select: { id: true },
   });
   await tx.espaceClientSession.updateMany({

@@ -10,6 +10,7 @@
 -- tables neuves sont vides). Ne se joue qu'UNE fois.
 BEGIN;
 ALTER TABLE "espace_client_membres" RENAME CONSTRAINT "espace_client_membres_pkey" TO "espace_client_membres_pkey_r1227";
+ALTER TABLE "espace_client_membres" RENAME CONSTRAINT "espace_client_membres_email_hash_check" TO "espace_client_membres_email_hash_check_r1227";
 ALTER TABLE "espace_client_membres" RENAME CONSTRAINT "espace_client_membres_role_check" TO "espace_client_membres_role_check_r1227";
 ALTER TABLE "espace_client_membres" RENAME CONSTRAINT "espace_client_membres_retire_motif_check" TO "espace_client_membres_retire_motif_check_r1227";
 ALTER TABLE "espace_client_membres" RENAME CONSTRAINT "espace_client_membres_retrait_motive_check" TO "espace_client_membres_retrait_motive_check_r1227";
@@ -17,7 +18,9 @@ ALTER TABLE "espace_client_membres" RENAME CONSTRAINT "espace_client_membres_cli
 ALTER TABLE "espace_client_membres" RENAME CONSTRAINT "espace_client_membres_contact_meme_client" TO "espace_client_membres_contact_meme_client_r1227";
 ALTER INDEX "espace_client_membres_client_id_idx" RENAME TO "espace_client_membres_client_id_idx_r1227";
 ALTER INDEX "espace_client_membres_contact_id_client_id_idx" RENAME TO "espace_client_membres_contact_id_client_id_idx_r1227";
+ALTER INDEX "espace_client_membres_email_hash_idx" RENAME TO "espace_client_membres_email_hash_idx_r1227";
 ALTER INDEX "espace_client_membres_un_vivant_par_contact" RENAME TO "espace_client_membres_un_vivant_par_contact_r1227";
+ALTER INDEX "espace_client_membres_un_vivant_par_email" RENAME TO "espace_client_membres_un_vivant_par_email_r1227";
 ALTER TABLE "espace_client_membres" RENAME TO "espace_client_membres_r1227";
 ALTER TABLE "espace_client_liens" RENAME CONSTRAINT "espace_client_liens_pkey" TO "espace_client_liens_pkey_r1227";
 ALTER TABLE "espace_client_liens" RENAME CONSTRAINT "espace_client_liens_token_hash_check" TO "espace_client_liens_token_hash_check_r1227";
