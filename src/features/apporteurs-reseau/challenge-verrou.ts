@@ -24,3 +24,22 @@ export async function sousVerrouPrime<T>(
     { timeout: 120_000, maxWait: 15_000 },
   );
 }
+
+/**
+ * Verrouille les factures qui comptent pour une prime, et toutes celles des mêmes devis, dans l'ordre des
+ * identifiants : le verrou d'un encaissement rejeté. À prendre AVANT de toucher une commission.
+ */
+export async function verrouillerFacturesDesPreuves(
+  tx: Prisma.TransactionClient,
+  preuves: unknown,
+): Promise<void> {
+  const lues = (Array.isArray(preuves) ? preuves : []) as Array<{
+    factureId?: string;
+    factureCleId?: string;
+  } | null>;
+  const ids = [
+    ...new Set(lues.flatMap((x) => [x?.factureId, x?.factureCleId]).filter((x) => !!x)),
+  ] as string[];
+  if (ids.length > 0)
+    await tx.$queryRaw`SELECT id FROM "factures_formation" WHERE id::text = ANY(${ids}) OR devis_id IN (SELECT devis_id FROM "factures_formation" WHERE id::text = ANY(${ids}) AND devis_id IS NOT NULL) ORDER BY id FOR UPDATE`;
+}

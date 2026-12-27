@@ -9,6 +9,7 @@
 // This layout provides the minimum html/body wrapper + globals.css import
 // so the maintenance page renders standalone.
 
+import { AideMailto } from "@/components/aide-mailto/AideMailto";
 import type { Metadata } from "next";
 import { SITE_URL } from "@/lib/seo";
 import "../globals.css";
@@ -36,7 +37,10 @@ export const metadata: Metadata = {
 export default function MaintenanceLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="fr">
-      <body>{children}</body>
+      <body>
+        {children}
+        <AideMailto />
+      </body>
     </html>
   );
 }

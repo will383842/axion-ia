@@ -13,6 +13,7 @@ import { auth } from "@/auth";
 import { adminPath } from "@/lib/admin-path";
 import { peutEngager } from "@/server/auth/habilitations";
 
+import { MESSAGE_PRIME_SUR_SA_PAGE, estCommissionDePrime } from "./prime-challenge";
 import { annulerRealisation, marquerPrestationRealisee } from "./realisation";
 import { erreurNeutre } from "./nom-erreur-neutre";
 
@@ -58,7 +59,9 @@ export async function marquerRealiseeFicheAction(fd: FormData): Promise<void> {
     : new Date(NaN);
   let r: { ok: true } | { ok: false; message: string };
   try {
-    r = await marquerPrestationRealisee(id, realiseeLe, new Date(), s.acteur);
+    r = (await estCommissionDePrime(id))
+      ? { ok: false, message: MESSAGE_PRIME_SUR_SA_PAGE }
+      : await marquerPrestationRealisee(id, realiseeLe, new Date(), s.acteur);
   } catch (err) {
     Sentry.captureException(erreurNeutre(err, "apporteurs"), {
       tags: { action: "apporteurs-fiche-prestation-realisee" },
@@ -79,7 +82,9 @@ export async function annulerRealisationFicheAction(fd: FormData): Promise<void>
   const motif = texte(fd, "motif");
   let r: { ok: true } | { ok: false; message: string };
   try {
-    r = await annulerRealisation(id, motif, s.acteur);
+    r = (await estCommissionDePrime(id))
+      ? { ok: false, message: MESSAGE_PRIME_SUR_SA_PAGE }
+      : await annulerRealisation(id, motif, s.acteur);
   } catch (err) {
     Sentry.captureException(erreurNeutre(err, "apporteurs"), {
       tags: { action: "apporteurs-fiche-realisation-annulee" },

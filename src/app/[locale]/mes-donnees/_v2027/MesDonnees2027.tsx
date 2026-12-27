@@ -8,7 +8,7 @@ import {
 } from "@/components/pages-2027/donnees/GabaritDonnees";
 import { Titre } from "@/components/pages-2027/socle/Titre";
 
-import { DROITS, ETAPES, LIENS, MAIL } from "./contenu-2027";
+import { DROITS, ETAPES, LIENS, MAIL, MAILTO_DROITS } from "./contenu-2027";
 
 export function MesDonnees2027() {
   return (
@@ -26,7 +26,7 @@ export function MesDonnees2027() {
           { gros: "30 jours", legende: "pour répondre (art. 12)" },
         ]}
         actions={
-          <a className="p27-btn" href={`mailto:${MAIL}`}>
+          <a className="p27-btn" href={MAILTO_DROITS}>
             Écrire pour exercer un droit
           </a>
         }
@@ -67,7 +67,7 @@ export function MesDonnees2027() {
             ))}
           </ol>
           <div className="x-actions">
-            <a className="l-bt" href={`mailto:${MAIL}`}>
+            <a className="l-bt" href={MAILTO_DROITS}>
               Écrire à {MAIL}
             </a>
             <Link className="l-bt" href="/fr/rgpd" prefetch={false}>

@@ -16,6 +16,10 @@ vi.mock("next/navigation", () => ({
 }));
 vi.mock("@/lib/admin-path", () => ({ adminPath: (_l: string, p: string) => `/fr/adm/${p}` }));
 vi.mock("@sentry/nextjs", () => ({ captureException: vi.fn() }));
+vi.mock("../prime-challenge", async (o) => ({
+  ...(await o<typeof import("../prime-challenge")>()),
+  estCommissionDePrime: async () => false,
+}));
 vi.mock("../realisation", () => ({
   marquerPrestationRealisee: (...a: unknown[]) => h.marquer(...a),
   annulerRealisation: (...a: unknown[]) => h.annuler(...a),
