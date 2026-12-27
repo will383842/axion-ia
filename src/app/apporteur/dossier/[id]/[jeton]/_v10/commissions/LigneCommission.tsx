@@ -72,7 +72,12 @@ function pastilleDe(c: CommissionVue): { mot: string; fini: boolean } {
 export function texteDeLaLigne(c: CommissionVue): string | null {
   // Aucune date sur une ligne en examen ou sans date : la carte dit la même chose que son tiroir.
   const sansDate = c.versementSansDate === true || c.verification?.phase === "en_cours";
-  const echeance = sansDate ? null : dateAffichable(c.echeanceLe, c.factureLe);
+  // Facture reçue : l'échéance fixée au contrôle part de la réception, pas de la date écrite par la personne.
+  const echeance = sansDate
+    ? null
+    : c.factureRecue
+      ? c.echeanceLe
+      : dateAffichable(c.echeanceLe, c.factureLe);
   return texteEtat(c.etat, {
     facture: c.numeroFacture,
     factureLe: c.factureLe ? dateLongue(c.factureLe) : null,

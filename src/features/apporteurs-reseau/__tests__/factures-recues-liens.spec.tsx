@@ -129,6 +129,10 @@ describe.each([
     expect(rendu("AXI-APP-2027-0001")).toContain("/factures/AXI-APP-2027-0001");
     const recue = rendu("AXI-FRA-2027-0001");
     expect(recue).toContain("F-12");
+    // Datée du 10/01, reçue le 11/01, acceptée le 20/01 : SA date et l'échéance fixée, sur la ligne aussi.
+    expect(recue).toContain("facture n° F-12 du 10 janvier 2027");
+    expect(recue).not.toContain("20 janvier 2027");
+    expect(recue).toContain("10 février 2027");
     expect(recue).not.toContain("/factures/");
     expect(recue).not.toContain("↓");
   });
