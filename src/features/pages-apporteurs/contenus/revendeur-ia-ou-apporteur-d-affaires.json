@@ -245,7 +245,8 @@
           }
         ],
         "paragraphes": [
-          "Vous pouvez commencer par parler de La Journée IA : une journée dans les locaux du client, avec audit puis formation des équipes. Les détails et le tarif viennent de nous."
+          "Vous pouvez commencer par La Journée IA : une journée chez le client, avec audit puis formation des équipes.",
+          "Les détails et le tarif viennent de nous."
         ]
       }
     },
@@ -307,7 +308,7 @@
     },
     {
       "question": "Puis-je refacturer vos prestations à mon client avec une marge ?",
-      "reponse": "Non : Axion-IA.com facture le client au prix public. Votre rémunération est la commission que la société vous paie quand le client a réglé toute sa facture.",
+      "reponse": "Non : Axion-IA.com facture elle-même le client. Votre rémunération est la commission que la société vous paie quand le client a réglé toute sa facture.",
       "sources": [
         {
           "type": "plan12A",
@@ -331,7 +332,7 @@
     },
     {
       "question": "Qui assure le support après la vente d'une prestation d'IA présentée par un apporteur ?",
-      "reponse": "Axion-IA.com, qui vend et réalise. L'apporteur ne porte ni installation ni dépannage et garde sa relation avec l'organisation présentée.",
+      "reponse": "Axion-IA.com, qui vend et réalise. L'apporteur ne porte ni installation ni dépannage et garde sa relation avec l'organisation qu'il a présentée.",
       "sources": [
         {
           "type": "plan12A",

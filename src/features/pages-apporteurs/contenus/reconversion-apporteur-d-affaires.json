@@ -325,7 +325,7 @@
     },
     {
       "question": "Combien gagne une personne en reconversion quand son contact achète ?",
-      "reponse": "{{formuleCourte}} La commission est due quand le client a payé toute sa facture.",
+      "reponse": "Le contrat prévoit ceci : {{formuleCourte}} Le paiement intervient dans le délai qu'il indique, après règlement complet du client.",
       "sources": [
         {
           "type": "plan12A",
@@ -339,7 +339,7 @@
     },
     {
       "question": "Puis-je mettre l'activité en pause pendant une formation ?",
-      "reponse": "Oui. Une absence d'activité, quelle que soit sa durée, n'est pas un manquement au contrat.",
+      "reponse": "Oui. Une absence d'activité, quelle que soit sa durée, n'est pas un manquement : vous reprenez vos présentations quand votre formation vous laisse du temps.",
       "sources": [
         {
           "type": "site",
@@ -350,7 +350,7 @@
     },
     {
       "question": "Puis-je arrêter si ma reconversion prend toute la place ?",
-      "reponse": "Oui : chaque partie peut mettre fin au contrat sans donner de motif, par courriel, avec 30 jours de préavis.",
+      "reponse": "Oui : chaque partie peut mettre fin au contrat à tout moment, sans donner de motif, par courriel, avec 30 jours de préavis.",
       "sources": [
         {
           "type": "plan12A",

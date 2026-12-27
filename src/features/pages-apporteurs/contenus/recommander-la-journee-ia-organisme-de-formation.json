@@ -237,19 +237,19 @@
             "titre": "Un centre de formation d'apprentis",
             "texte": "Une trentaine de salariés, des conventions avec des employeurs et des preuves à tenir prêtes.",
             "taille": "pme",
-            "dessin": "reunion"
+            "dessin": "siege"
           },
           {
             "titre": "Une école de conduite à plusieurs agences",
             "texte": "Les moniteurs tiennent chacun leur carnet et la direction veut une vue commune.",
             "taille": "pme",
-            "dessin": "route"
+            "dessin": "atelier"
           },
           {
             "titre": "Un petit organisme de langues",
             "texte": "Le fondateur jongle entre les cours, les devis et les relances.",
             "taille": "petite",
-            "dessin": "conversation"
+            "dessin": "table"
           }
         ]
       }

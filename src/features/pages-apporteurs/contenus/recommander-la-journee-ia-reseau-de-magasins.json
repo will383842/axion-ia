@@ -310,7 +310,7 @@
     },
     {
       "question": "Combien rapporte la recommandation d'une chaîne de magasins à Axion-IA.com ?",
-      "reponse": "{{formuleCourte}} Chaque commande de la chaîne passée pendant la réservation ou l'attribution compte.",
+      "reponse": "{{formuleCourte}} La somme est due quand la chaîne a payé toute sa facture.",
       "sources": [
         {
           "type": "plan12A",

@@ -179,7 +179,7 @@
           {
             "titre": "Sans rendez-vous",
             "texte": "Si la réservation arrive à son terme, il peut redéclarer l'établissement après un nouveau contact.",
-            "dessin": "agenda"
+            "dessin": "message"
           },
           {
             "titre": "Devenue cliente",
@@ -205,7 +205,7 @@
     },
     {
       "question": "Que faire si le chef d'atelier n'est pas le décideur ?",
-      "reponse": "La fiche désigne la personne rencontrée. Un autre représentant de l'établissement peut ensuite tenir le rendez-vous.",
+      "reponse": "La fiche désigne la personne rencontrée ; un autre représentant de l'établissement, comme son directeur, peut ensuite tenir le rendez-vous.",
       "sources": [
         {
           "type": "site",
@@ -216,7 +216,7 @@
     },
     {
       "question": "Un représentant multicartes peut-il ajouter une carte d'apporteur d'affaires ?",
-      "reponse": "Le contrat d'Axion-IA.com n'exige aucune exclusivité. Vérifiez que vos autres mandats vous permettent de présenter une offre en plus.",
+      "reponse": "Oui si vos autres mandats le permettent : le contrat d'Axion-IA.com n'exige aucune exclusivité. Relisez-les avant de présenter une offre en plus.",
       "sources": [
         {
           "type": "plan12A",
@@ -226,7 +226,7 @@
     },
     {
       "question": "Comment parler d'IA à un acheteur pendant une visite commerciale ?",
-      "reponse": "Une fois la commande prise, demandez si sa direction réfléchit à l'IA et si elle accepterait qu'Axion-IA.com la contacte.",
+      "reponse": "Une fois la commande prise, demandez si sa direction réfléchit à l'IA et si elle accepterait qu'Axion-IA.com la contacte à ce sujet.",
       "sources": [
         {
           "type": "plan12A",

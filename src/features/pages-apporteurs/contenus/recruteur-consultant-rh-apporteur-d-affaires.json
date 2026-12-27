@@ -162,7 +162,7 @@
           }
         ],
         "paragraphes": [
-          "La Journée IA est menée chez le client par Axion-IA.com : audit puis formation des équipes. Elle ne fait pas partie de vos honoraires et ne se facture pas avec eux.",
+          "La Journée IA est menée chez le client par Axion-IA.com : audit puis formation des équipes. Vos honoraires restent à part, facturés par vous.",
           "Les candidats, leurs dossiers et vos évaluations restent hors de la conversation. Seuls comptent l'établissement et la personne que vous avez rencontrée."
         ]
       }
@@ -249,7 +249,7 @@
     },
     {
       "question": "Comment parler d'IA à un DRH sans sortir de son rôle de recruteur ?",
-      "reponse": "Terminez la mission, puis demandez quelles tâches répétitives pèsent sur l'équipe et s'il accepte qu'Axion-IA.com le contacte.",
+      "reponse": "Terminez d'abord la mission, puis demandez quelles tâches répétitives pèsent sur l'équipe et s'il accepte qu'Axion-IA.com le contacte à ce sujet.",
       "sources": [
         {
           "type": "plan12A",
@@ -289,7 +289,7 @@
     },
     {
       "question": "Suis-je tenu de rendre compte de mes entretiens avec lui ?",
-      "reponse": "Non. Aucun compte rendu d'activité n'est demandé, en dehors des informations d'identification de la déclaration.",
+      "reponse": "Non. Aucun compte rendu d'activité n'est demandé au recruteur : seules comptent les informations d'identification saisies au moment de la déclaration.",
       "sources": [
         {
           "type": "site",
