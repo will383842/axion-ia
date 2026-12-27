@@ -461,8 +461,8 @@ rougit si un second apparaît.
 change :
 
 - le bouton « Redeploy » du worker relance **la dernière image mise en ligne**, plus la tête de `main` ;
-- image absente pour un lot : `deploy_worker` échoue avant le POST, le site est en ligne et l'ancien worker
-  reste en service. « Redeploy » ne répare pas ce cas : relancer le workflow de mise en ligne (lancement
+- image absente pour un lot, « site illisible » ou « le site sert un autre commit » : `deploy_worker` échoue
+  avant le POST et l'ancien worker reste en service. « Redeploy » ne répare pas ces cas : relancer le workflow de mise en ligne (lancement
   manuel, sur demande du fondateur) ;
 - retour arrière forcé du site (`forcer`) : `worker-latest` n'est pas touchée, le worker ne recule pas.
 
@@ -473,7 +473,8 @@ anonyme possible, deux lots de suite avec une image prête, aucune migration en 
 2. la variable de dépôt `WORKER_PAR_IMAGE=true`, **avant** le réglage Coolify : un lot sans image échoue
    alors avant le POST au lieu de relancer l'ancienne image dans un run vert ;
 3. **aussitôt**, le même workflow avec `appliquer` et `confirmation=BASCULER` (il échoue si
-   l'auto-déploiement du worker reste actif ; s'il avertit « non exposé », vérifier dans Coolify).
+   l'auto-déploiement du worker reste actif, le réglage étant alors déjà passé en « pull » : couper
+   l'auto-déploiement, ou revenir avec `cible=source` ; s'il avertit « non exposé », vérifier dans Coolify).
 
 Après la mise en ligne suivante : un seul conteneur worker, `healthy`, `AXION_IMAGE_SHA` égal au commit du
 site, tâches traitées.

@@ -83,6 +83,7 @@ describe("récupération du code, job build_worker", () => {
   it("construit seulement si HEAD est le commit du run", () => {
     expect(controle).toContain('test "$(git rev-parse HEAD)" = "${GITHUB_SHA}"');
     expect(controle).toContain("id: commit\n");
+    expect(controle).toContain("exit 1");
     expect(construire).toContain("if: steps.commit.outcome == 'success'");
   });
 });

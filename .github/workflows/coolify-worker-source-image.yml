@@ -129,7 +129,7 @@ jobs:
           if [ "$CIBLE" = "pull" ]; then
             case "$(jq -r .auto <<<"$apres")" in
               false) ;;
-              true) echo "::error::auto-déploiement du worker encore actif : le couper dans Coolify."; exit 1 ;;
+              true) echo "::error::auto-déploiement du worker encore actif, et le réglage est DÉJÀ passé en « pull » : couper l'auto-déploiement dans Coolify, ou revenir avec cible=source."; exit 1 ;;
               *) echo "::warning::auto-déploiement non exposé par l'API : vérifier dans Coolify qu'il est coupé." ;;
             esac
           fi

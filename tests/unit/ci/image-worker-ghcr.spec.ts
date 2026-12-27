@@ -14,7 +14,8 @@
  */
 
 import { execFileSync } from "node:child_process";
-import { readdirSync, readFileSync } from "node:fs";
+import { chmodSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
@@ -57,6 +58,9 @@ describe("job build_worker", () => {
     const faillibles = etapes(w).filter((e) => /\n?\s+uses:/.test(e));
     expect(faillibles).toHaveLength(5);
     for (const e of faillibles) expect(e).toContain("continue-on-error: true");
+    // « Bon commit » sort en 1 exprès : sans la tolérance, le job rougirait.
+    const bonCommit = etapes(w).find((e) => e.includes("id: commit\n")) ?? "";
+    expect(bonCommit).toContain("continue-on-error: true");
     // La construction est bornée AVANT le job : un délai du job, lui, le mettrait en échec.
     const construire = etapes(w).find((e) => e.includes("id: image")) ?? "";
     expect(construire).toMatch(/timeout-minutes: 15/);
@@ -95,6 +99,106 @@ describe("worker-latest (job deploy)", () => {
     expect(etape).toContain("for essai in 1 2 3; do");
     expect(etape).toContain("x-axion-build-sha");
     expect(etape).toContain(`[[ "${"$"}{SHA}" == "${"$"}{servi}"* ]]`);
+  });
+});
+
+describe("worker-latest : le vrai script de l'étape, `curl`, `docker` et `sleep` simulés", () => {
+  const script = scriptEtape(
+    texteJob(WORKFLOW, "deploy").replace(
+      "      - name: Image du worker (worker-latest)\n        id: worker_latest\n",
+      "      - id: worker_latest\n",
+    ),
+    "worker_latest",
+  );
+  const SHA = "0123456789abcdef0123456789abcdef01234567";
+  const AUTRE = "fedcba9";
+  const IMAGE = "ghcr.io/will383842/axion-ia";
+
+  /**
+   * `lectures[n]` : version servie à la (n+1)e lecture, "" pour aucune. Le numéro de lecture est
+   * déduit des pauses de 10 s déjà faites.
+   */
+  const jouer = (lectures: [string, string, string], codeDocker = 0) => {
+    const dir = mkdtempSync(join(tmpdir(), "worker-latest-"));
+    try {
+      const faux = (nom: string, corps: string) => {
+        writeFileSync(join(dir, nom), `#!/usr/bin/env bash\n${corps}\n`);
+        chmodSync(join(dir, nom), 0o755);
+      };
+      writeFileSync(join(dir, "lectures"), lectures.join("\n") + "\n");
+      for (const f of ["pauses", "docker.log", "sortie"]) writeFileSync(join(dir, f), "");
+      faux(
+        "curl",
+        `n=$(( $(grep -cx 10 "$FAUX/pauses") + 1 )); v=$(sed -n "\${n}p" "$FAUX/lectures")
+printf 'HTTP/2 200\\r\\n'; [ -z "$v" ] || printf 'x-axion-build-sha: %s\\r\\n' "$v"`,
+      );
+      faux("docker", `echo "$*" >> "$FAUX/docker.log"; exit ${codeDocker}`);
+      faux("sleep", `echo "$1" >> "$FAUX/pauses"`);
+      execFileSync("bash", ["-e", "-c", script], {
+        env: {
+          ...process.env,
+          PATH: `${dir}:${process.env.PATH}`,
+          FAUX: dir,
+          IMAGE,
+          SHA,
+          REF: "refs/heads/main",
+          FORCER: "",
+          GITHUB_OUTPUT: join(dir, "sortie"),
+        },
+      });
+      const lignesDe = (f: string) =>
+        readFileSync(join(dir, f), "utf8").split("\n").filter(Boolean);
+      return {
+        sortie: lignesDe("sortie"),
+        docker: lignesDe("docker.log"),
+        pauses: lignesDe("pauses").map(Number),
+      };
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  };
+
+  const court = SHA.slice(0, 7);
+  const retag = `buildx imagetools create -t ${IMAGE}:worker-latest ${IMAGE}:worker-sha-${court}`;
+
+  it("prête : le site sert ce commit, l'étiquette est posée", () => {
+    expect(jouer([court, court, court])).toEqual({
+      sortie: ["etat=prete"],
+      docker: [retag],
+      pauses: [],
+    });
+  });
+
+  it("prête à la 3e lecture", () => {
+    expect(jouer([AUTRE, "", court])).toEqual({
+      sortie: ["etat=prete"],
+      docker: [retag],
+      pauses: [10, 10],
+    });
+  });
+
+  it("illisible : aucune version lue, `docker` n'est pas appelé", () => {
+    expect(jouer(["", "", ""])).toEqual({
+      sortie: ["etat=illisible"],
+      docker: [],
+      pauses: [10, 10],
+    });
+  });
+
+  it("autre commit servi : `docker` n'est pas appelé", () => {
+    expect(jouer([AUTRE, AUTRE, AUTRE])).toEqual({
+      sortie: ["etat=autre"],
+      docker: [],
+      pauses: [10, 10],
+    });
+  });
+
+  it("image absente : trois essais, sans mettre l'étape en échec", () => {
+    expect(jouer([court, court, court], 1)).toEqual({
+      sortie: ["etat=absente"],
+      docker: [retag, retag, retag],
+      pauses: [5, 5],
+    });
   });
 });
 
@@ -170,8 +274,20 @@ describe("coolify-worker-source-image.yml › réponse de l'API et auto-déploie
     expect(usages[0]).toContain(`printf '%s' "\${reponse}" | jq -r`);
     // Le filtre ne reprend jamais l'objet entier.
     const filtre = /jq -c '(\{[\s\S]*?\})'/.exec(b)?.[1] ?? "";
-    expect(filtre).toContain("dockerfile_location");
-    expect(filtre).not.toMatch(/(^|[|,:{]\s*)\.\s*([,}|]|$)/m);
+    // Liste EXACTE des champs affichés : en ajouter un (`settings` entier…) est une décision.
+    const champs = filtre
+      .slice(1, -1)
+      .split(",")
+      .map((c) => c.trim().replace(/\s+/g, " "));
+    expect(champs).toEqual([
+      "build_pack",
+      "dockerfile_location",
+      "git_branch",
+      "health_check_enabled",
+      "custom_healthcheck_found",
+      'auto: (if (.settings|type)=="object" then .settings.is_auto_deploy_enabled else "non exposé" end)',
+    ]);
+    expect(b.match(/\bjq -c\b/g)).toHaveLength(1);
     expect(b).not.toMatch(/\btee\b|set -[a-z]*x/);
   });
 
