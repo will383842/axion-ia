@@ -392,8 +392,9 @@ describe("un accès ne se crée que dans les services de l'espace client", () =>
 
   it("un créateur par table, et l'effacement comme l'export sont branchés", () => {
     expect(sources.filter((f) => CREE_UN_ACCES.test(lire(f)))).toEqual(CREATEURS);
+    expect(lire("src/lib/rgpd-erase.ts")).toContain("retirerPersonnesEspaceClient(");
     for (const modele of ["espaceClientMembre", "espaceClientLien", "espaceClientSession"]) {
-      expect(lire("src/lib/rgpd-erase.ts")).toContain(`.${modele}.updateMany(`);
+      expect(lire(`${DOSSIER}couper-acces-espace-client.ts`)).toContain(`.${modele}.updateMany(`);
       expect(lire("src/lib/rgpd-dossier-client.ts")).toContain(`.${modele}.findMany(`);
     }
   });

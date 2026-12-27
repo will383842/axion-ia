@@ -900,6 +900,70 @@ describe("effacement, export, essai", () => {
     expect([...lu.liens, ...lu.sessions].every((x) => x.revokedAt !== null)).toBe(true);
   });
 
+  const vivantsDe = (contactId: string) =>
+    prisma.espaceClientMembre.count({ where: { contactId, retireLe: null } });
+  const inviterEncore = (clientId: string, p: { contactId: string; email: string }) =>
+    inviterMembre({ clientId, ...p, role: "responsable", invitePar: PAR });
+
+  it("invitation commencée AVANT l'effacement, personne sans membre : attendue, puis fermée", async () => {
+    const f = await fiche();
+    const p = await personne(f.id);
+    let effacement: Promise<unknown> | undefined;
+    await prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM clients WHERE id = ${f.id}::uuid FOR NO KEY UPDATE`;
+      effacement = effacerCibleParAdresses([p.email]);
+      await attendreUnVerrou();
+      await tx.espaceClientMembre.create({
+        data: {
+          clientId: f.id,
+          contactId: p.contactId,
+          emailHash: hashEmailForLookup(p.email) as string,
+          role: "responsable",
+        },
+      });
+    });
+    await effacement;
+    expect(await vivantsDe(p.contactId)).toBe(0);
+  });
+
+  it("invitation glissée ENTRE la fermeture et la neutralisation des adresses : fermée aussi", async () => {
+    const f = await fiche();
+    const p = await personne(f.id);
+    const vraie = prisma.$transaction.bind(prisma) as (...a: unknown[]) => Promise<unknown>;
+    const issues: boolean[] = [];
+    const espion = vi.spyOn(prisma, "$transaction").mockImplementation((async (...a: unknown[]) => {
+      const rendu = await vraie(...a);
+      // La grande transaction de l'effacement est la seule qui se donne 60 secondes.
+      if ((a[1] as { timeout?: number } | undefined)?.timeout === 60_000) {
+        issues.push((await inviterEncore(f.id, p)).ok);
+      }
+      return rendu;
+    }) as never);
+    await effacerCibleParAdresses([p.email]);
+    espion.mockRestore();
+    expect(issues).toEqual([true]);
+    expect(await vivantsDe(p.contactId)).toBe(0);
+  });
+
+  it("invitation PENDANT la neutralisation des adresses : elle attend, puis est refusée", async () => {
+    const f = await fiche();
+    const p = await personne(f.id);
+    let effacement: Promise<unknown> | undefined;
+    let invitation: ReturnType<typeof inviterMembre> | undefined;
+    await prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`
+        SELECT id FROM client_contact_adresses WHERE contact_id = ${p.contactId}::uuid FOR UPDATE`;
+      effacement = effacerCibleParAdresses([p.email]);
+      await attendreUnVerrou();
+      invitation = inviterEncore(f.id, p);
+      // Le temps qu'elle attende la fiche (ou, sans le verrou, qu'elle aboutisse à tort).
+      await Promise.race([invitation, new Promise((r) => setTimeout(r, 400))]);
+    });
+    await effacement;
+    expect(await invitation).toEqual({ ok: false, refus: "adresse_introuvable" });
+    expect(await vivantsDe(p.contactId)).toBe(0);
+  });
+
   it("l'export rend ses accès, et rien de ceux d'un collègue", async () => {
     const f = await fiche();
     const [m] = [await invite(f.id), await invite(f.id, "lecteur")];
@@ -930,6 +994,39 @@ describe("effacement, export, essai", () => {
     await purgerPilote();
     expect(await prisma.espaceClientMembre.count({ where: { clientId: test.id } })).toBe(0);
     expect(await prisma.clientContact.count({ where: { id: m.contactId } })).toBe(0);
+  });
+
+  it("purge du pilote : une personne GARDÉE perd son accès, dont la trace reste", async () => {
+    const test = await fiche({ test: true });
+    const [gardee, partie] = [await invite(test.id), await invite(test.id, "lecteur")];
+    const s = await connecter(gardee.lien);
+    // Un e-mail écrit à la main la vise : la purge garde la personne.
+    const email = await prisma.emailManuel.create({
+      data: {
+        cleIdempotence: randomUUID(),
+        entiteType: "Client",
+        entiteId: test.id,
+        clientId: test.id,
+        contactId: gardee.contactId,
+        destinataireChiffre: "chiffre-de-test",
+        destinataireHash: "a".repeat(64),
+        expediteurNom: "Axion-IA",
+        objet: MARQUE,
+        corpsSource: "Bonjour,",
+        ecritParNom: "Test",
+      },
+      select: { id: true },
+    });
+    try {
+      await purgerPilote();
+      expect(await prisma.clientContact.count({ where: { id: gardee.contactId } })).toBe(1);
+      expect(await etatDuMembre(gardee.membreId)).toEqual({ motif: "acces_coupes", ouverts: 0 });
+      expect(await lireSession(s)).toBeNull();
+      expect(await prisma.espaceClientMembre.count({ where: { id: partie.membreId } })).toBe(0);
+      expect(await prisma.clientContact.count({ where: { id: partie.contactId } })).toBe(0);
+    } finally {
+      await prisma.emailManuel.deleteMany({ where: { id: email.id } });
+    }
   });
 });
 

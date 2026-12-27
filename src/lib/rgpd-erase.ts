@@ -48,6 +48,10 @@ import {
   envoisDuDirigeant,
   questionnairesDuDirigeant,
 } from "@/features/questionnaire-preaudit/portee-rgpd";
+import {
+  retirerPersonnesEspaceClient,
+  verrouillerFichesDesPersonnes,
+} from "@/features/dossier-client/couper-acces-espace-client";
 import { prisma } from "@/lib/prisma";
 import { PERSONNE_EFFACEE } from "@/lib/rgpd-marqueurs";
 import { masquerAdresseDansJetonOp1 } from "@/server/email/opposition-jeton";
@@ -1542,33 +1546,9 @@ async function effacerCeQuiSuitLesPersonnes(
   });
   await tx.emailSuivi.deleteMany({ where: { contactId: { in: ids } } });
   await tx.projetContact.deleteMany({ where: { contactId: { in: ids } } });
-  await fermerEspaceClientDe(tx, ids);
+  // Espace client (ADR 0086) : la personne effacée perd son accès. Idempotent (rejeu).
+  await retirerPersonnesEspaceClient(tx, ids, "effacement");
   return questions.count;
-}
-
-/**
- * Espace client (ADR 0086, lot L4) : la personne effacée perd son accès. Le membre est retiré, ses liens
- * et ses sessions révoqués ; les lignes restent, elles n'ont ni nom ni adresse. Idempotent (rejeu).
- */
-async function fermerEspaceClientDe(
-  tx: Prisma.TransactionClient,
-  contactIds: readonly string[],
-): Promise<void> {
-  const membres = await tx.espaceClientMembre.findMany({
-    where: { contactId: { in: [...contactIds] } },
-    select: { id: true },
-  });
-  if (membres.length === 0) return;
-  // Le membre d'abord (ADR 0086) : une session en cours de création finit avant qu'on révoque.
-  await tx.$queryRaw`SELECT id FROM espace_client_membres WHERE id = ANY(${membres.map((m) => m.id)}::uuid[]) ORDER BY id FOR UPDATE`;
-  const le = new Date();
-  const aRevoquer = { membreId: { in: membres.map((m) => m.id) }, revokedAt: null };
-  await tx.espaceClientLien.updateMany({ where: aRevoquer, data: { revokedAt: le } });
-  await tx.espaceClientSession.updateMany({ where: aRevoquer, data: { revokedAt: le } });
-  await tx.espaceClientMembre.updateMany({
-    where: { id: { in: membres.map((m) => m.id) }, retireLe: null },
-    data: { retireLe: le, retireMotif: "effacement" },
-  });
 }
 
 /** Nom pseudonymisé dans ses participations et dans sa fiche. Rend le nombre de fiches. */
@@ -1966,6 +1946,7 @@ async function supprimerDonneesPilote(
   // fiche n'est supprimée, donc `client_id` ne bloque rien. Une personne d'essai visée par au moins un
   // e-mail écrit à la main est GARDÉE, mise à l'écart de la suppression et signalée au fondateur :
   // la purge et le rejeu ne lèvent jamais à cause d'elle.
+  await verrouillerFichesDesPersonnes(tx, p.contactIds);
   const gardees = await personnesPiloteAvecEmailManuel(tx, p.contactIds);
   const contactsASupprimer = p.contactIds.filter((id) => !gardees.has(id));
   // Même règle pour un PROJET visé par un e-mail (`projet_id`, RESTRICT) : la ligne du projet est
@@ -1997,10 +1978,11 @@ async function supprimerDonneesPilote(
   // Suivi de prestation (type, étape, montant) : données de test, purgées sur ordre.
   await tx.projetSuivi.deleteMany({ where: { projetId: { in: [...p.projetIds] } } });
   await tx.projet.deleteMany({ where: { id: { in: projetsASupprimer } } });
-  // Espace client (ADR 0086) : clés RESTRICT vers la personne, donc avant elle. Essais compris pour les
-  // personnes gardées : aucun accès d'essai ne survit à la purge.
+  // Espace client (ADR 0086) : clés RESTRICT vers la personne, donc avant elle. Seuls les accès des
+  // personnes supprimées partent ; une personne gardée perd le sien, dont la trace reste.
+  await retirerPersonnesEspaceClient(tx, [...gardees], "acces_coupes");
   const membres = await tx.espaceClientMembre.findMany({
-    where: { contactId: { in: [...p.contactIds] } },
+    where: { contactId: { in: contactsASupprimer } },
     select: { id: true },
   });
   if (membres.length > 0) {
@@ -2247,6 +2229,9 @@ export async function effacerCibleParAdresses(
   }
 
   const resultat = await executerSousDrapeauEffacement(prisma, async (tx) => {
+    // Les fiches d'abord (ADR 0086) : une invitation à l'espace client en cours est attendue, et la
+    // fermeture plus bas la voit.
+    await verrouillerFichesDesPersonnes(tx, contactIds);
     const participants = await tx.rencontreParticipant.findMany({
       where: {
         OR: [{ emailHash: { in: toutesEmpreintes } }, { contactId: { in: contactIds } }],
@@ -2365,7 +2350,13 @@ export async function effacerCibleParAdresses(
   // E-mails écrits à la main dans Zoho : TOUTES les adresses de la personne (neutralisés, jamais
   // supprimés), avant que ses adresses ne soient retirées.
   await neutraliserEnvoisZohoParEmpreintes(toutesEmpreintes, prisma, { motif });
-  await prisma.$transaction((tx) => neutraliserAdressesDe(tx, contactIds));
+  // Fiches verrouillées, adresses neutralisées, puis espace client refermé, dans la MÊME transaction :
+  // une invitation acceptée depuis la fermeture ci-dessus tombe ; la suivante ne trouve plus d'adresse.
+  await prisma.$transaction(async (tx) => {
+    await verrouillerFichesDesPersonnes(tx, contactIds);
+    await neutraliserAdressesDe(tx, contactIds);
+    await retirerPersonnesEspaceClient(tx, contactIds, "effacement");
+  });
   // Relancée APRÈS la neutralisation : un passage Zoho concurrent a pu enregistrer une ligne entre les deux
   // (adresse encore connue). Idempotent : les lignes déjà neutralisées ne sont pas touchées.
   await neutraliserEnvoisZohoParEmpreintes(toutesEmpreintes, prisma, { motif });
@@ -3710,6 +3701,8 @@ export async function rejouerEffacements(
   }
 
   return executerSousDrapeauEffacement(prisma, async (tx) => {
+    // Toutes les fiches, une seule fois, avant le reste (ADR 0086).
+    await verrouillerFichesDesPersonnes(tx, contacts);
     const reappliquees = await compter(tx);
     const cr = await trierComptesRendus(tx);
     const perimetre = await perimetrePilote(tx);
