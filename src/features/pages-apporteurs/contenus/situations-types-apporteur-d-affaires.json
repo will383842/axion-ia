@@ -1,0 +1,153 @@
+{
+  "slug": "situations-types-apporteur-d-affaires",
+  "titre": "À quoi ressemble l'activité d'un apporteur d'affaires ?",
+  "description": "Six situations écrites comme des exemples : qui la personne connaît, ce qu'elle fait, ce qui suit. Un aperçu concret de l'apport d'affaires.",
+  "h1": "À quoi ressemble l'activité d'un apporteur d'affaires ?",
+  "h1Accent": "ressemble",
+  "reponse": "Elle part d'une relation que vous avez déjà et d'un souci que ce contact vous confie. Six scénarios montrent ce chemin depuis des points de départ différents.",
+  "fil": "Situations types",
+  "misAJour": "2026-12-27",
+  "illustration": {
+    "nom": "scenes",
+    "mots": ["Rencontre", "Présentation", "Suite"]
+  },
+  "sections": [
+    {
+      "id": "scenes",
+      "intertitre": "Quel scénario ressemble à votre quotidien ?",
+      "accent": "quotidien",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "sommaire",
+        "themes": [
+          {
+            "titre": "La vente fait déjà partie de vos journées",
+            "slugs": ["situation-type-commercial", "situation-type-vdi", "situation-type-agent"]
+          },
+          {
+            "titre": "Des clients vous demandent conseil",
+            "slugs": ["situation-type-consultant"]
+          },
+          {
+            "titre": "Vos relations viennent d'un réseau",
+            "slugs": ["situation-type-retraite", "situation-type-club"]
+          }
+        ]
+      }
+    },
+    {
+      "id": "nature",
+      "intertitre": "Comment faut-il lire ces scénarios ?",
+      "accent": "lire",
+      "fond": "sable",
+      "bloc": {
+        "type": "colonnes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "B.4"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          }
+        ],
+        "colonnes": [
+          {
+            "titre": "Ce qu'ils montrent",
+            "points": [
+              "Un enchaînement de gestes, du premier échange à la réponse du dirigeant.",
+              "La limite de votre rôle : vous ouvrez la porte, sans vendre."
+            ]
+          },
+          {
+            "titre": "Ce qu'ils ne montrent pas",
+            "points": [
+              "Un gain réellement obtenu par quelqu'un.",
+              "Une durée ou un taux de réussite qu'on pourrait attendre."
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "trame",
+      "intertitre": "Quels gestes reviennent d'un scénario à l'autre ?",
+      "accent": "gestes",
+      "fond": "peche",
+      "bloc": {
+        "type": "frise",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.3"
+          }
+        ],
+        "etapes": [
+          {
+            "titre": "Écouter",
+            "texte": "Un dirigeant évoque une tâche qui lui mange ses soirées."
+          },
+          {
+            "titre": "Proposer",
+            "texte": "Vous lui demandez s'il accepte d'être présenté, puis vous enregistrez sa structure dans votre espace."
+          },
+          {
+            "titre": "Laisser expliquer",
+            "texte": "Axion-IA.com prend la suite : contenu, conditions et réponses aux objections."
+          },
+          {
+            "titre": "Attendre le règlement",
+            "texte": "La commission n'est acquise qu'après le paiement complet de la facture par le client."
+          }
+        ]
+      }
+    },
+    {
+      "id": "mention",
+      "intertitre": "Pourquoi une mention sur chaque fiche ?",
+      "accent": "mention",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "B.4"
+          }
+        ],
+        "paragraphes": [
+          "En tête de fiche figure la formule « exemple type, ce n'est pas un témoignage ». Personne n'y est nommé et aucun résultat n'y est annoncé."
+        ]
+      }
+    }
+  ],
+  "liens": [
+    {
+      "type": "page",
+      "slug": "qui-peut-devenir-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "comment-fonctionne-l-apport-d-affaires"
+    },
+    {
+      "type": "site",
+      "href": "/fr/devenir-commercial-ia",
+      "libelle": "Devenir apporteur d'affaires"
+    }
+  ],
+  "appel": {
+    "intertitre": "Et votre propre scénario, à quoi ressemble-t-il ?",
+    "accent": "propre",
+    "texte": "Racontez-le lors d'un rendez-vous : vous saurez ensuite si l'activité s'ajoute simplement à vos journées."
+  }
+}
