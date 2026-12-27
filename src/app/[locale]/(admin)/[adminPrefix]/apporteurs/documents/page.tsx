@@ -3,6 +3,7 @@
 // et les remplacer. L'écriture est revérifiée dans l'action serveur : cette garde ne fait
 // qu'éviter un écran inutile.
 
+import type { Metadata } from "next";
 import { AdminBadge } from "@/components/admin/ui/AdminBadge";
 import { AdminBloc } from "@/components/admin/ui/AdminBloc";
 import { AdminPageHeader } from "@/components/admin/ui/AdminPageHeader";
@@ -13,6 +14,10 @@ import { tailleLisible } from "@/features/apporteurs-reseau/taille-lisible";
 import { lireDocumentsAnnexes } from "@/features/apporteurs-reseau/documents-annexes-console";
 import { gardePage } from "@/server/auth/garde-page";
 import { peutEngager } from "@/server/auth/habilitations";
+
+export const metadata: Metadata = {
+  title: "Documents envoyés aux apporteurs | Axion-IA.com Admin",
+};
 
 export const dynamic = "force-dynamic";
 

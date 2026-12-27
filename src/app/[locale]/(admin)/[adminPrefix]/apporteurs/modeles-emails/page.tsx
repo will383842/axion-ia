@@ -2,6 +2,7 @@
 // Objet + texte de 8 e-mails (jamais ceux du compte bancaire). L'écriture est revérifiée
 // côté serveur dans les Server Actions : cette garde ne fait qu'éviter un écran inutile.
 
+import type { Metadata } from "next";
 import { AdminPageHeader, AdminPageShell } from "@/components/admin/ui";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import {
@@ -22,6 +23,8 @@ import { lireApercusChangementAdresse } from "@/features/apporteurs-reseau/model
 import { libelleTemplateEmail } from "@/server/email/outbox-policy";
 import { gardePage } from "@/server/auth/garde-page";
 import { peutEngager } from "@/server/auth/habilitations";
+
+export const metadata: Metadata = { title: "E-mails envoyés aux apporteurs | Axion-IA.com Admin" };
 
 export const dynamic = "force-dynamic";
 

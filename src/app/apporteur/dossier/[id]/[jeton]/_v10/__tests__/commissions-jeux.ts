@@ -148,8 +148,15 @@ export const JEU_MIXTE = vue(
     pres(7, "PRESSING BEAUMONT", "2026-11-08"),
   ],
   [
-    facturee(5, "AXI-APP-2026-0050", { montantCents: 50_000, activite: "audit" }),
+    facturee(5, "AXI-APP-2026-0050", {
+      montantCents: 50_000,
+      activite: "audit",
+      regleAppliquee: "taux_ht",
+      paiementIntegralLe: new Date("2026-11-17T09:00:00Z"),
+    }),
     facturee(6, "AXI-APP-2026-0007", {
+      regleAppliquee: "forfait_sessions",
+      paiementIntegralLe: new Date("2026-11-17T09:00:00Z"),
       montantCents: 50_000,
       statut: "versee",
       verseeAt: new Date("2026-12-05T09:00:00Z"),
