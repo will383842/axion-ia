@@ -1665,6 +1665,49 @@ describe("une session facturée globalement ne se facture pas une seconde fois p
     });
   });
 
+  describe("facture globale contre devis", () => {
+    const facturesEmises = (sessionId: string, devisId: string) =>
+      prisma.factureFormation.count({ where: { OR: [{ sessionId }, { devisId }] } });
+
+    it("COURSE : facture globale demandée pendant l'émission du devis → refus, une seule facture", async () => {
+      const e = await place(false);
+      const devis = await devisDe(e.sessionId, ids.a);
+      let r: unknown;
+      h.devisVerrouille = async () => {
+        h.devisVerrouille = null;
+        r = await facturerSession(e.sessionId);
+      };
+      expect(await genererFactureDepuisDevisAction({ devisId: devis.id })).toHaveProperty("data");
+      expect(r).toMatchObject({ code: "verrou_pris" });
+      expect(await originales(e.sessionId)).toBe(0);
+      expect(await facturesEmises(e.sessionId, devis.id)).toBe(1);
+    });
+
+    it("COURSE : devis facturé pendant l'émission globale → refus, une seule facture", async () => {
+      const e = await place(false);
+      const devis = await devisDe(e.sessionId, ids.a);
+      let r: unknown;
+      h.pendantEmission = async () => {
+        h.pendantEmission = null;
+        r = await genererFactureDepuisDevisAction({ devisId: devis.id });
+      };
+      expect(await facturerSession(e.sessionId)).toHaveProperty("data");
+      expect(r).toEqual({ error: expect.stringMatching(/en cours/) });
+      expect(await originales(e.sessionId)).toBe(1);
+      expect(await facturesEmises(e.sessionId, devis.id)).toBe(1);
+    });
+
+    it("COURSE : les deux demandées en même temps → jamais plus d'une facture", async () => {
+      const e = await place(false);
+      const devis = await devisDe(e.sessionId, ids.a);
+      await Promise.all([
+        facturerSession(e.sessionId),
+        genererFactureDepuisDevisAction({ devisId: devis.id }),
+      ]);
+      expect(await facturesEmises(e.sessionId, devis.id)).toBeLessThanOrEqual(1);
+    });
+  });
+
   it("COURSE : bascule demandée pendant l'émission globale → refus, la session reste intra", async () => {
     const e = await place(false);
     let r: unknown;
