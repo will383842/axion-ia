@@ -19,13 +19,12 @@ import { departementDepuisAdresse } from "@/lib/equipe/departement-depuis-adress
 import { nomDepartementSansArticle, NOMS_DEPARTEMENTS } from "@/lib/equipe/departements";
 
 import { EspaceCadre } from "../../EspaceCadre";
-import { lienOnglet, type ContexteEspace } from "../../_vues/contexte";
+import type { ContexteEspace } from "../../_vues/contexte";
 import { Carte } from "../blocs/Carte";
-import { OngletsSoulignes } from "../blocs/OngletsSoulignes";
-import { TEXTES_ENTREPRISES } from "../textes-v10/entreprises";
 import { chercherEntreprisesAction, voirFicheAction } from "./actions";
 import { cheminTrouver, type Recherche } from "./demande";
 import { libelleEffectif } from "./effectif";
+import { OngletsAnnuaire } from "./OngletsAnnuaire";
 import { activiteDe, CarteResultat, departementDe, Etat } from "./Resultat";
 import { TEXTES_TROUVER as T } from "./textes";
 
@@ -284,16 +283,7 @@ export async function VueTrouver({
       sousTitre={T.sousTitre}
     >
       <div className="mt-4 space-y-4">
-        <OngletsSoulignes
-          etiquette={TEXTES_ENTREPRISES.etiquetteOnglets}
-          onglets={[
-            {
-              href: lienOnglet(contexte, "/entreprises"),
-              libelle: TEXTES_ENTREPRISES.ongletDeclarations,
-            },
-            { href: chemin, libelle: T.onglet, actif: true },
-          ]}
-        />
+        <OngletsAnnuaire contexte={contexte} id={dossier.id} jeton={jeton} actif="trouver" />
         {fiche === null ? (
           <Formulaire id={dossier.id} jeton={jeton} recherche={recherche} />
         ) : (

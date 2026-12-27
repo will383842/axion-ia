@@ -1296,6 +1296,16 @@ const PAGES: PageDef[] = [
     neutre: "404",
   },
   {
+    nom: "entreprises/echanges",
+    v10: true,
+    charger: () => {
+      process.env["APPORTEUR_ANNUAIRE_ENABLED"] = "true";
+      return import("@/app/apporteur/dossier/[id]/[jeton]/entreprises/echanges/page") as never;
+    },
+    temoin: "rend",
+    neutre: "404",
+  },
+  {
     nom: "entreprises/trouver",
     v10: true,
     charger: () => {

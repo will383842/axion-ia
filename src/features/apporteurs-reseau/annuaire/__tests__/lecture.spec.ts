@@ -191,6 +191,7 @@ describe("chaque essai est neuf", () => {
       string,
       string
     >[];
+    for (const e of entetes) expect(e["Content-Type"]).toBe("application/json");
     expect(entetes.map((e) => e["X-Espace-Timestamp"])).toEqual(instants);
     expect(new Set(entetes.map((e) => e["X-Espace-Nonce"])).size).toBe(6);
     expect(new Set(entetes.map((e) => e["X-Espace-Signature"])).size).toBe(6);

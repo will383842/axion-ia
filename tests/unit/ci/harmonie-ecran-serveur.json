@@ -308,6 +308,12 @@
       "lot": "2-A, 2-B"
     },
     {
+      "surface": "dossier/[id]/[jeton]/entreprises/echanges/page.tsx",
+      "ecranV10": ["dossier/[id]/[jeton]/_v10/annuaire/VueEchanges.tsx"],
+      "etat": "present",
+      "lot": null
+    },
+    {
       "surface": "dossier/[id]/[jeton]/entreprises/trouver/page.tsx",
       "ecranV10": ["dossier/[id]/[jeton]/_v10/annuaire/VueTrouver.tsx"],
       "etat": "present",

@@ -34,3 +34,6 @@ export function lireRecherche(brut: string | undefined): Recherche | null {
 
 export const cheminTrouver = (id: string, jeton: string) =>
   `/apporteur/dossier/${id}/${jeton}/entreprises/trouver`;
+
+export const cheminEchanges = (id: string, jeton: string) =>
+  `/apporteur/dossier/${id}/${jeton}/entreprises/echanges`;
