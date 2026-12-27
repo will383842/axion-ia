@@ -61,7 +61,8 @@
         "paragraphes": [
           "Vous n'êtes pas là pour une simple visite : vous revenez plusieurs jours, avec les chiffres ouverts. Vous pouvez comparer d'une entreprise à l'autre, sans jamais citer l'une devant l'autre.",
           "Ce que vous savez par vos fonctions reste confidentiel. La déclaration ne porte que sur l'identité de l'établissement et la personne rencontrée."
-        ]
+        ],
+        "dessin": "ecran"
       }
     },
     {
@@ -163,7 +164,8 @@
         "paragraphes": [
           "Si vous y intervenez en indépendant, signalez ce lien d'affaires à Axion-IA.com et vérifiez que votre lettre de mission le permet.",
           "Si vous en êtes salarié, non : le contrat exclut l'employeur, comme votre propre société. En cas de doute, demandez par écrit avant de déclarer."
-        ]
+        ],
+        "dessin": "contrat"
       }
     },
     {
@@ -192,7 +194,8 @@
         "paragraphes": [
           "Le manager de transition arrive pour une durée bornée, souvent lors d'un départ, d'une réorganisation ou d'un projet à remettre sur pied. Il repère vite ce qui ralentit les équipes.",
           "Les précautions restent les mêmes : si vous intervenez en indépendant, signalez ce lien d'affaires et relisez votre contrat de mission. Salarié de l'entreprise le temps de la mission, vous ne la présentez pas."
-        ]
+        ],
+        "dessin": "relais"
       }
     },
     {
@@ -216,17 +219,20 @@
           {
             "titre": "Un équipementier agricole",
             "texte": "Vous pilotez les finances ; le suivi du service après-vente passe par des feuilles envoyées entre ateliers et bureau.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "atelier"
           },
           {
             "titre": "Un groupement hospitalier de territoire",
             "texte": "Vous appuyez les services administratifs, qui consolident les mêmes données de plusieurs sites.",
-            "taille": "association-collectivite"
+            "taille": "association-collectivite",
+            "dessin": "reunion"
           },
           {
             "titre": "Un domaine skiable",
             "texte": "Vous dirigez les ressources humaines ; les contrats saisonniers se préparent tous à la fois.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "route"
           }
         ]
       }
@@ -315,6 +321,62 @@
           "ref": "A.3"
         }
       ]
+    },
+    {
+      "question": "Comment un DAF à temps partagé parle-t-il de l'IA à un dirigeant qu'il accompagne ?",
+      "reponse": "Partez d'une corvée vue dans les comptes, proposez un contact avec Axion-IA.com et précisez que vous pouvez y toucher une commission.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Il informe la Société de toute relation d'affaires ou"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        }
+      ]
+    },
+    {
+      "question": "Un DRH à temps partagé peut-il recommander La Journée IA à son client ?",
+      "reponse": "Oui, en indépendant, avec un SIREN actif et après avoir signalé le lien d'affaires ; salarié de ce client, non.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Il informe la Société de toute relation d'affaires ou"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Aucun versement ne peut intervenir sans numéro SIREN valide **et actif**"
+        }
+      ]
+    },
+    {
+      "question": "Que gagne un directeur à temps partagé si l'entreprise présentée commande ?",
+      "reponse": "La commission fixe par Journée IA et le pourcentage sur la mise en service écrits au contrat, après paiement complet du client.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.2"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        }
+      ]
+    },
+    {
+      "question": "Faut-il une clause dans ma lettre de mission pour devenir apporteur ?",
+      "reponse": "Pas une clause imposée par Axion-IA.com : vérifiez surtout que votre lettre de mission ne l'interdit pas, puis signalez le lien.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Il informe la Société de toute relation d'affaires ou"
+        }
+      ]
     }
   ],
   "liens": [
@@ -341,5 +403,10 @@
     "accent": "esprit",
     "texte": "Prenez rendez-vous pour vérifier ensemble que rien ne s'y oppose."
   },
-  "avantages": []
+  "avantages": [],
+  "challenges": {
+    "intertitre": "Quels challenges pour un temps partagé ?",
+    "accent": "temps partagé",
+    "texte": "Entre deux clôtures et deux sites, un challenge reste au choix : son règlement et ses dates sont dans l'espace, la prime s'ajoute à la commission sur les Journées IA payées."
+  }
 }

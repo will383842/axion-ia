@@ -31,22 +31,26 @@
           {
             "titre": "La dirigeante d'un bureau d'études",
             "texte": "Des rapports longs à relire et des ingénieurs qui testent des outils chacun de leur côté.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "reunion"
           },
           {
             "titre": "Le gérant d'une société de propreté",
             "texte": "Des sites multiples, des absences à couvrir et des réclamations à suivre.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "route"
           },
           {
             "titre": "Le directeur d'un organisme associatif",
             "texte": "Une équipe salariée, des subventions à justifier et peu de temps pour se former.",
-            "taille": "association-collectivite"
+            "taille": "association-collectivite",
+            "dessin": "atelier"
           },
           {
             "titre": "Une photographe indépendante",
             "texte": "Des devis, des relances et des légendes à rédiger le soir.",
-            "taille": "petite"
+            "taille": "petite",
+            "dessin": "agenda"
           }
         ]
       }
@@ -131,7 +135,7 @@
       "accent": "deux membres",
       "fond": "mocha",
       "bloc": {
-        "type": "paragraphes",
+        "type": "cartes",
         "sources": [
           {
             "type": "site",
@@ -144,9 +148,17 @@
             "citation": "Deux déclarations au plus sont conservées en attente par entreprise"
           }
         ],
-        "paragraphes": [
-          "La première déclaration enregistrée l'emporte. La suivante n'ouvre aucune réservation : elle peut seulement rester en attente, et l'identité de l'occupant n'est jamais communiquée.",
-          "Mieux vaut donc saisir la fiche dès que l'accord est là, sans attendre la prochaine réunion."
+        "cartes": [
+          {
+            "titre": "Déclarer sans attendre",
+            "texte": "Dès que l'accord est là, saisissez la fiche : inutile d'attendre la prochaine réunion du club.",
+            "dessin": "accord"
+          },
+          {
+            "titre": "La première inscription compte",
+            "texte": "La première déclaration enregistrée l'emporte. Une autre peut rester en attente, sans que le nom du premier soit communiqué.",
+            "dessin": "relais"
+          }
         ]
       }
     },
@@ -175,6 +187,22 @@
   "questionsIntertitre": "Que demandent souvent les membres d'un réseau ?",
   "questions": [
     {
+      "question": "Comment présenter un membre de mon club d'affaires à Axion-IA.com ?",
+      "reponse": "Demandez-lui en aparté s'il accepte d'être contacté, puis saisissez son établissement dans votre espace avec la date de votre échange.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "La réservation naît de la **déclaration** de l'entreprise"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "L'Apporteur ne déclare que des entreprises dont il a effectivement rencontré ou joint un représentant."
+        }
+      ]
+    },
+    {
       "question": "Peut-on présenter La Journée IA devant tout le groupe ?",
       "reponse": "L'apporteur ne discute aucune condition de l'offre. Devant le groupe, il peut dire à qui s'adresser et renvoyer vers la page officielle.",
       "sources": [
@@ -193,6 +221,62 @@
           "type": "site",
           "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
           "citation": "L'Apporteur ne perçoit de l'entreprise qu'il déclare aucune rémunération, commission ni avantage"
+        }
+      ]
+    },
+    {
+      "question": "Que dire à un membre du club qui demande le prix de la journée ?",
+      "reponse": "Renvoyez-le à la page de l'offre et à la société : un apporteur ne chiffre et ne commente aucune condition, même entre membres.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "L'Apporteur ne discute, ne présente, ne chiffre et ne commente aucune condition de l'offre"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Il renvoie toute question de cette nature à la Société, seule habilitée à y répondre."
+        }
+      ]
+    },
+    {
+      "question": "Mon club peut-il toucher la commission à ma place ?",
+      "reponse": "La commission revient à l'apporteur qui a signé le contrat avec un SIREN actif. Vérifiez le règlement de votre club avant de mêler les deux.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Aucun versement ne peut intervenir sans numéro SIREN valide **et actif**"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        }
+      ]
+    },
+    {
+      "question": "Faut-il assister aux réunions du club chaque mois pour rester apporteur ?",
+      "reponse": "Non. Aucun objectif ni volume n'est fixé : vous présentez un membre quand l'occasion se présente, à votre rythme.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**Aucun objectif, aucun quota, aucun volume minimum ne lui est assigné.**"
+        }
+      ]
+    },
+    {
+      "question": "Que gagne un membre de club qui recommande La Journée IA ?",
+      "reponse": "Une commission fixe par Journée IA et un pourcentage sur la mise en service, dus quand le client a payé toute sa facture. Montants au contrat.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.2"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.3"
         }
       ]
     }
@@ -221,5 +305,10 @@
     "accent": "commencer",
     "texte": "Prenez d'abord rendez-vous : le contrat se lit avant la moindre recommandation."
   },
-  "avantages": []
+  "avantages": [],
+  "challenges": {
+    "intertitre": "Quels challenges pour un membre assidu ?",
+    "accent": "challenges",
+    "texte": "Entre deux réunions, un membre peut suivre un challenge au règlement publié dans son espace : des Journées IA facturées puis payées, et une prime qui s'ajoute à sa commission."
+  }
 }
