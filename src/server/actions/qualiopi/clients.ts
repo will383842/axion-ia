@@ -31,6 +31,7 @@ import { inferOpcoDepuisTable } from "@/server/qualiopi/crm/naf-opco";
 import { OPCO_IDS, isOpcoId, type OpcoId } from "@/server/qualiopi/financements/opco-referentiel";
 import { parisDateISO } from "@/server/qualiopi/presence/time";
 import { DELAI_PAIEMENT_MAX_JOURS } from "@/server/qualiopi/financements/conditions-client";
+import { retirerMembresEspaceClient } from "@/features/dossier-client/couper-acces-espace-client";
 import { definirContactFacturation } from "@/server/qualiopi/crm/contact-facturation";
 import {
   rafraichirEffectifInsee,
@@ -982,6 +983,9 @@ export async function changerTypeClientAction(
 
       // Axion Partners : la charge AVANT l'écriture, le fait APRÈS, dans la même transaction.
       const avant = await chargeClientAvant(tx, id);
+      // Espace client (ADR 0086) : un particulier n'en a pas. Les accès se ferment pour de bon, sinon
+      // une ancienne session revivrait au retour en entreprise. La fiche est déjà verrouillée.
+      const accesRetires = await retirerMembresEspaceClient(tx, { clientId: id }, "acces_coupes");
       await tx.client.update({
         where: { id },
         data: {
@@ -991,7 +995,12 @@ export async function changerTypeClientAction(
         },
       });
       await emettreFaitClient(tx, id, { avant });
-      return { ok: true, typeAvant: fiche.type, raisonSocialeAvant: fiche.raisonSociale } as const;
+      return {
+        ok: true,
+        typeAvant: fiche.type,
+        raisonSocialeAvant: fiche.raisonSociale,
+        accesRetires,
+      } as const;
     });
   } catch (e) {
     if (e instanceof ErreurSirenDejaPris) {
@@ -1026,6 +1035,7 @@ export async function changerTypeClientAction(
       // Donnée d'entreprise, publique : elle peut figurer au journal.
       ...(sirenAEcrire !== undefined ? { siren: sirenAEcrire } : {}),
       ...(motif !== undefined && motif !== "" ? { motif } : {}),
+      ...(resultat.accesRetires > 0 ? { accesEspaceClientRetires: resultat.accesRetires } : {}),
     },
     session,
   });

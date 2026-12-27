@@ -124,6 +124,8 @@ Les services vivent dans `src/server/espace-client/acces/` (hors du dossier de L
 10. **Adresse invitée** : l'accès exige que la personne la porte encore, non effacée. La lecture de session fait 8 requêtes par clé au lieu de 6 (adresses de la personne, profil de la fiche), une seule fois par page.
 11. **Tâche d'e-mail tuée deux fois** : BullMQ la fait échouer sans rappeler le worker ; l'événement `failed` clôt sa ligne au journal.
 12. **Journal** : un seul point d'appel, `acces/journal.ts`, sans effet jusqu'à M2.
+13. **Ce qui est fermé ne revit pas.** Effacer l'adresse d'une personne depuis la fiche retire, dans la même transaction, les membres dont la personne ne porte plus l'adresse invitée (`retrait`). Changer le type d'une fiche retire tous ses membres, dans les deux sens (`acces_coupes`). Ressaisir l'adresse ou revenir en entreprise ne rend rien : on invite de nouveau. Le refus à la lecture reste, en seconde barrière. Une nouvelle adresse saisie **sans** effacer l'ancienne s'ajoute : la personne porte encore l'ancienne, son accès reste.
+14. **Changer d'adresse d'accès** : inviter une personne déjà membre à une **autre** de ses adresses remplace son accès (l'ancien est retiré dans la même transaction), même pour le dernier Responsable. Même adresse : `deja_membre`. Remplacer l'unique Responsable par un autre rôle reste refusé, sans rien fermer.
 
 ## À faire aux lots suivants
 
