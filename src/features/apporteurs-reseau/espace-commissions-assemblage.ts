@@ -106,6 +106,7 @@ export interface EntrepriseVue {
   jusquAu: Date | null;
   /** Jours de Paris restant pour un rendez-vous (0 = dernier jour) ; `null` hors « Réservée ». */
   joursRestants: number | null;
+  rendezVousPris?: true;
   valideeLe: Date | null;
   commissions: CommissionVue[];
 }
@@ -365,6 +366,8 @@ export function assemblerEspaceCommissions(e: {
   paiementsIntegraux?: PaiementsIntegraux;
   maintenant: Date;
   presentations: readonly PresentationLue[];
+  /** Présentations avec un rendez-vous pris et pas encore validé (affichage seulement). */
+  rendezVousPris?: ReadonlySet<string>;
   reservations: readonly ReservationLue[];
   commissions: readonly CommissionLue[];
   tronque: boolean;
@@ -496,6 +499,7 @@ export function assemblerEspaceCommissions(e: {
       reservationPourAffichage(p.recueAt, r) ?? undefined,
     );
     if (!etat) continue;
+    const pris = etat.etat === "reservee" && (e.rendezVousPris?.has(p.id) ?? false);
     entreprises.push({
       cle: `e${i}`,
       denomination: p.denomination,
@@ -506,7 +510,8 @@ export function assemblerEspaceCommissions(e: {
       // La date de l'état, la même que « Vos déclarations » (seulement avec une ligne de réservation).
       jusquAu: r ? etat.jusquAu : null,
       // Même calcul que « Vos déclarations » (jours de Paris, côté serveur).
-      joursRestants: r ? (etat.joursRestants ?? null) : null,
+      joursRestants: r && !pris ? (etat.joursRestants ?? null) : null,
+      ...(pris ? { rendezVousPris: true as const } : {}),
       valideeLe: r?.valideeAt ?? null,
       commissions: parPresentation.get(p.id) ?? [],
     });

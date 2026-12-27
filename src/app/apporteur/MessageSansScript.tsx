@@ -1,0 +1,32 @@
+"use client"; // use-client: useServerInsertedHTML, seul moyen d'écrire dans le document d'erreur
+
+// N2 : quand une page de l'espace appelle `notFound()`, Next répond 404 avec un document au corps
+// VIDE, rempli ensuite par JavaScript. Sans JavaScript : page blanche. Ce composant ajoute à la tête
+// du document une règle <noscript> qui n'agit QUE sur ce document-là (`__next_error__` marqué par
+// `not-found.tsx`). Une page normale, ou avec JavaScript, ne change pas. Statut et cas inchangés.
+
+import { useServerInsertedHTML } from "next/navigation";
+
+/** Posé par `not-found.tsx` dans la tête du document : une panne (500) ne le porte pas. */
+const CIBLE = 'html#__next_error__:has(meta[name="axion-lien-introuvable"]) body';
+
+const enCss = (t: string) => t.replace(/[\\"<>\n]/g, (c) => `\\${c.charCodeAt(0).toString(16)} `);
+
+export function regleSansScript(titre: string, texte: string): string {
+  const commun =
+    "display:block;padding:0 16px;overflow-wrap:anywhere;font-family:system-ui,sans-serif";
+  return (
+    `${CIBLE}{margin:0 auto;max-width:36rem}` +
+    `${CIBLE}::before{content:"${enCss(titre)}";${commun};margin-top:48px;font-size:28px;font-weight:700}` +
+    `${CIBLE}::after{content:"${enCss(texte)}";${commun};margin-top:16px;font-size:18px;line-height:1.6;white-space:pre-line}`
+  );
+}
+
+export function MessageSansScript({ titre, texte }: { titre: string; texte: string }) {
+  useServerInsertedHTML(() => (
+    <noscript>
+      <style>{regleSansScript(titre, texte)}</style>
+    </noscript>
+  ));
+  return null;
+}

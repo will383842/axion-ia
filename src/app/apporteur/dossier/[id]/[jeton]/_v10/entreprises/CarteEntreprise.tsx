@@ -60,7 +60,7 @@ export function CarteEntreprise({
   const indisponible = d.etat === "non_disponible";
   const forme = FORME[d.etat];
   // La MÊME phrase que « Vos déclarations » de l'espace actuel (jours restants calculés côté serveur).
-  const phrase = texteEtatAvecReste(d.etat, d.jusquAu, d.joursRestants, date);
+  const phrase = texteEtatAvecReste(d.etat, d.jusquAu, d.joursRestants, date, d.rendezVousPris);
   const orange =
     d.etat === "reservee" &&
     d.joursRestants != null &&

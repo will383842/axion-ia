@@ -138,7 +138,13 @@ export function VueMesCommissions({
                 <p className="text-[16px]">
                   {e.valideeLe && e.etat !== "validee" ? `${T.validee(date(e.valideeLe))} · ` : ""}
                   {e.etat === "reservee"
-                    ? texteEtatDeclaration(e.etat, e.jusquAu, e.joursRestants, date)
+                    ? texteEtatDeclaration(
+                        e.etat,
+                        e.jusquAu,
+                        e.joursRestants,
+                        date,
+                        e.rendezVousPris,
+                      )
                     : texteEtatSeul(e.etat, e.jusquAu, date, e.valideeLe)}
                 </p>
                 {e.commissions.length > 0 ? (

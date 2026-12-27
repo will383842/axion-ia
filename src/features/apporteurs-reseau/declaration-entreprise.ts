@@ -55,6 +55,7 @@ import {
   versionAuMoins,
 } from "./regle-attribution";
 import { lireAvenantsEnregistres } from "./avenant/depot";
+import { lireRendezVousPris } from "./rendez-vous-pris";
 import { lireReservations } from "./reservation-presentation";
 import {
   etatPrestation,
@@ -86,6 +87,8 @@ export interface DeclarationVue {
   jusquAu: Date | null;
   /** Jours de Paris restant pour un rendez-vous (0 = dernier jour) ; `null` hors « Réservée ». */
   joursRestants: number | null;
+  /** Réservée, avec un rendez-vous pris et pas encore validé : plus de compte à rebours. */
+  rendezVousPris?: true;
   /**
    * La prestation commandée (contrat 2.3, art. 4.2) : « en attente de réalisation » tant
    * qu'elle n'est pas marquée réalisée, puis « réalisée ». `null` : aucune commande encore.
@@ -115,6 +118,10 @@ export async function lireDeclarationsDe(apporteurId: string): Promise<Declarati
   const commissions = await lireCommissionsDesPresentations(l.map((p) => p.id));
   const enAttente = await lireIdsEnAttente(l.map((p) => p.id));
   const reservations = await lireReservations(l.map((p) => p.id));
+  const rendezVousPris = await lireRendezVousPris(
+    reservations,
+    l.filter((p) => p.statut === "reservee").map((p) => p.id),
+  );
   const avenants = (await lireAvenantsEnregistres([apporteurId])).get(apporteurId);
   const out: DeclarationVue[] = [];
   for (const p of l) {
@@ -125,6 +132,7 @@ export async function lireDeclarationsDe(apporteurId: string): Promise<Declarati
           new Date(),
           reservationPourAffichage(p.recueAt, reservations.get(p.id)),
         );
+    const pris = e?.etat === "reservee" && rendezVousPris.has(p.id);
     if (e)
       out.push({
         id: p.id,
@@ -132,7 +140,8 @@ export async function lireDeclarationsDe(apporteurId: string): Promise<Declarati
         recueAt: p.recueAt,
         etat: e.etat,
         jusquAu: e.jusquAu,
-        joursRestants: e.joursRestants ?? null,
+        joursRestants: pris ? null : (e.joursRestants ?? null),
+        ...(pris ? { rendezVousPris: true as const } : {}),
         prestation: etatPrestation(commissions.get(p.id) ?? []),
         horsGrille: horsGrilleEnCours(commissions.get(p.id) ?? []),
         // Avenant en vigueur le jour de CETTE déclaration (13.5) : les anciennes gardent leur règle.

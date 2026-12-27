@@ -70,6 +70,8 @@ export function ListeDeclarations({
     jusquAu: Date | null;
     /** Jours de Paris restant pour un rendez-vous (0 = dernier jour), calculé côté serveur. */
     joursRestants?: number | null;
+    /** Un rendez-vous est pris et pas encore validé. */
+    rendezVousPris?: true;
     /** La prestation commandée : en attente de réalisation, réalisée, ou rien encore. */
     prestation: EtatPrestation;
     /** A1.7 : commission en attente de qualification « hors grille ». */
@@ -109,7 +111,13 @@ export function ListeDeclarations({
               <span
                 className={`${pastille(d.etat, d.joursRestants)} rounded-full px-3 py-1 text-[18px] font-bold`}
               >
-                {texteEtatAvecReste(d.etat, d.jusquAu, d.joursRestants, dateCourte)}
+                {texteEtatAvecReste(
+                  d.etat,
+                  d.jusquAu,
+                  d.joursRestants,
+                  dateCourte,
+                  d.rendezVousPris,
+                )}
               </span>
               {d.lienReservation ? (
                 <div className="w-full basis-full">
