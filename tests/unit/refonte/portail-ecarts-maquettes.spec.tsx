@@ -51,14 +51,15 @@ const CRENEAUX = [
   creneau("e", "pas_encore_commence"),
 ];
 const signer = vi.fn();
-const emargement = (v2027?: boolean) =>
+const UNE_SEULE = CRENEAUX.filter((c) => c.id !== "d");
+const emargement = (v2027?: boolean, creneaux = CRENEAUX) =>
   render(
     <EmargementForm
       token="t"
       stagiaireNom="Prénom Nom"
       formationIntitule="Formation IA"
       organisme="Organisme Exemple"
-      creneaux={CRENEAUX}
+      creneaux={creneaux}
       signerAction={signer}
       {...(v2027 === undefined ? {} : { v2027 })}
     />,
@@ -124,7 +125,7 @@ describe("1. D8 : ni en-tête public ni élément public collant sur le portail 
   });
 });
 
-describe("2. émargement : étiquettes d'état et première demi-journée ouverte", () => {
+describe("2. émargement : étiquettes d'état et demi-journée ouverte d'avance", () => {
   it("chaque demi-journée porte l'étiquette de son état", () => {
     const { container } = emargement(true);
     expect(lignes(container).map((l) => l.querySelector(".tag")?.textContent)).toEqual([
@@ -136,8 +137,8 @@ describe("2. émargement : étiquettes d'état et première demi-journée ouvert
     ]);
   });
 
-  it("la première à signer est ouverte, elle seule, avec ses mentions entières", () => {
-    const { container } = emargement(true);
+  it("une seule à signer : elle est ouverte, avec ses mentions entières", () => {
+    const { container } = emargement(true, UNE_SEULE);
     expect(container.querySelectorAll("canvas")).toHaveLength(1);
     const ouverte = lignes(container)[2]!;
     expect(ouverte.hasAttribute("data-ouvert")).toBe(true);
@@ -148,6 +149,15 @@ describe("2. émargement : étiquettes d'état et première demi-journée ouvert
     expect(
       screen.getByRole<HTMLButtonElement>("button", { name: "Valider ma signature" }).disabled,
     ).toBe(true);
+  });
+
+  it("🔴 plusieurs à signer : aucune ne s'ouvre seule, la personne choisit sa demi-journée", () => {
+    const { container } = emargement(true);
+    expect(container.querySelector("[data-ouvert],canvas")).toBeNull();
+    expect(screen.getAllByRole("button", { name: "Signer" })).toHaveLength(2);
+    fireEvent.click(within(lignes(container)[3]!).getByRole("button", { name: "Signer" }));
+    expect(container.querySelectorAll("canvas")).toHaveLength(1);
+    expect(lignes(container)[3]!.hasAttribute("data-ouvert")).toBe(true);
   });
 
   it("aucune à signer : rien ne s'ouvre", () => {
@@ -169,7 +179,7 @@ describe("2. émargement : étiquettes d'état et première demi-journée ouvert
     for (const v2027 of [true, false]) {
       const { container, unmount } = emargement(v2027);
       const ligne = lignes(container)[2]!;
-      if (!v2027) fireEvent.click(within(ligne).getByRole("button", { name: "Signer" }));
+      fireEvent.click(within(ligne).getByRole("button", { name: "Signer" }));
       fireEvent.click(within(ligne).getByRole("button", { name: /sans tracer/ }));
       fireEvent.click(within(ligne).getByRole("checkbox"));
       fireEvent.change(within(ligne).getByRole("textbox"), { target: { value: "Prénom Nom" } });

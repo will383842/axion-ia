@@ -99,9 +99,12 @@ export function EmargementForm({
   signerAction,
 }: EmargementFormProps): React.ReactElement {
   const router = useRouter();
-  const [ouvert, setOuvert] = useState<string | null>(() =>
-    v2027 ? (creneaux.find((c) => c.etat === "signable")?.id ?? null) : null,
-  );
+  // Ouverte d'avance seulement s'il n'y a pas de choix à faire : avec plusieurs demi-journées à signer, une personne
+  // absente à la première signerait une présence fausse sans avoir choisi la ligne.
+  const [ouvert, setOuvert] = useState<string | null>(() => {
+    const aSigner = creneaux.filter((c) => c.etat === "signable");
+    return v2027 && aSigner.length === 1 ? aSigner[0]!.id : null;
+  });
   const [accessible, setAccessible] = useState(false);
   const [image, setImage] = useState<string | null>(null);
   const [nom, setNom] = useState("");
