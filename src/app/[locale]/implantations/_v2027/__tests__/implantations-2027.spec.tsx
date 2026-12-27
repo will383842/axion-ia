@@ -308,6 +308,20 @@ describe("contrôle à l'écran du 27/12/2026", () => {
       "TPE artisanat BTP",
       "commerce de proximité",
     ]);
+    expect(secteursLisibles(["R&D & biotech"])).toEqual(["R&D & biotech"]);
+  });
+
+  it("H muet et Y voyelle : d’Hyères, d’Yvetot, mais de Haguenau et de Yutz", () => {
+    expect(["Hyères", "Hérouville-Saint-Clair", "Yvetot"].map(deVille)).toEqual([
+      "d’Hyères",
+      "d’Hérouville-Saint-Clair",
+      "d’Yvetot",
+    ]);
+    expect(["Haguenau", "Houilles", "Yutz"].map(deVille)).toEqual([
+      "de Haguenau",
+      "de Houilles",
+      "de Yutz",
+    ]);
   });
 
   it("le nom de la ville est bien introduit : d’Angers, du Havre, des Mureaux", () => {

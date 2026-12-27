@@ -332,8 +332,8 @@ export function secteursLisibles(bruts: ReadonlyArray<string>): ReadonlyArray<st
     const cle = propre.toLowerCase();
     if (vus.has(cle)) continue;
     vus.add(cle);
-    // Un sigle garde ses majuscules (« TPE artisanat », « PME », « BTP »).
-    const sigle = /^\p{Lu}{2}/u.test(propre);
+    // Un sigle garde ses majuscules (« TPE artisanat », « PME », « R&D »).
+    const sigle = /^\p{Lu}[\p{Lu}&]/u.test(propre);
     out.push(sigle ? propre : propre.charAt(0).toLowerCase() + propre.slice(1));
     if (out.length === 3) break;
   }
