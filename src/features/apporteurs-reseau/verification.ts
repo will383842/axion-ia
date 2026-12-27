@@ -31,6 +31,7 @@ import { annexesDeLEnvoiDuLien, bilanDesPieces, piecesDuContratSigne } from "./d
 import { lireChallengeDuMois } from "./challenge-donnees";
 import { lireDossier } from "./donnees";
 import { sortirCandidatDeLaCorbeille } from "./sortir-candidat-corbeille";
+import { rattacherPresentation } from "./presentation-lien";
 import { alerterContresignature } from "./alerte-telegram";
 import { apercu } from "./apercu-envoi";
 import { piecesApercuContresignature, piecesApercuRenvoiContrat } from "./pieces-apercu";
@@ -873,6 +874,9 @@ export async function appliquerDecision(
     } catch (err) {
       signalerErreurReseau("contresignature : invitation à créer sa page", err);
     }
+    // Le SIREN et l'IBAN sont saisis : second contrôle de « présenté par ». En dernier :
+    // le contrat signé est déjà parti. Ne lève jamais, attente bornée.
+    await rattacherPresentation(apporteurId);
     return {
       ok: true,
       message:
@@ -1498,5 +1502,7 @@ export async function ouvrirDossierManuel(e: {
     if (doublon) return { ok: true, apporteurId: doublon.id, existait: true };
     throw err;
   }
+  // Après la transaction : ne lève jamais, et ne fait rien si le réglage est éteint.
+  await rattacherPresentation(a.id);
   return { ok: true, apporteurId: a.id };
 }
