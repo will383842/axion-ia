@@ -78,7 +78,7 @@ export default async function EnqueteEntreprisePage({ params }: PageProps) {
         })}
         dejaRepondu={dejaRepondu}
       >
-        <EnqueteEntrepriseForm token={token} />
+        <EnqueteEntrepriseForm token={token} v2027 />
       </Enquete2027>
     );
   }

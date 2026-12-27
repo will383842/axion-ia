@@ -41,6 +41,7 @@ import {
   messageGoogleAttend,
   messageOuvertes,
   messagePageFermeeVisible,
+  messageRelectureRatee,
   messageRougeInstable,
 } from "./messages";
 
@@ -66,6 +67,7 @@ export interface DepsHorloge {
   mesurer: (
     pages: ReadonlyArray<{ slug: string; url: string }>,
     precedente: MesureGoogle | null,
+    enregistrer: (mesure: MesureGoogle) => Promise<void>,
   ) => Promise<MesureGoogle>;
   journal?: (message: string) => void;
 }
@@ -95,6 +97,8 @@ const schemaEtat = z.object({
   annules: z.number(),
   dernierEssai: z.number(),
   aRafraichir: z.boolean(),
+  /** Passages de suite où le site n'a pas relu l'état après une mise en ligne. */
+  relecturesRatees: z.number().default(0),
 });
 type EtatHorloge = z.infer<typeof schemaEtat>;
 
@@ -106,6 +110,7 @@ const ETAT_VIDE: EtatHorloge = {
   annules: 0,
   dernierEssai: 0,
   aRafraichir: false,
+  relecturesRatees: 0,
 };
 
 const schemaDecision = z.union([
@@ -199,6 +204,14 @@ async function passage(deps: DepsHorloge): Promise<IssuePassage> {
   }
   const garder = () => deps.memoire.ecrire(CLE_ETAT, JSON.stringify(etat), ETAT_SEC);
 
+  /** Un message par événement et par jour. */
+  async function prevenir(evenement: string, message: string): Promise<void> {
+    const cle = `${CLE_MESSAGE}${evenement}`;
+    if (!(await deps.memoire.reserver(cle, "1", MESSAGE_SEC))) return;
+    if (!(await deps.alerter(message).catch(() => false))) await deps.memoire.liberer(cle);
+  }
+  const { jour } = aParis(deps.maintenant());
+
   if (etat.aRafraichir) {
     etat = { ...etat, aRafraichir: !(await rafraichir()), aRefaire: true };
     await garder();
@@ -207,12 +220,25 @@ async function passage(deps: DepsHorloge): Promise<IssuePassage> {
   // Mise en ligne : l'état doit être relu par le site. Le contrôle attend le passage suivant.
   if (route.sha && etat.sha && route.sha !== etat.sha) {
     if (await rafraichir()) {
-      etat = { ...etat, sha: route.sha, aRefaire: true };
+      etat = { ...etat, sha: route.sha, aRefaire: true, relecturesRatees: 0 };
       await garder();
+    } else {
+      etat = { ...etat, relecturesRatees: etat.relecturesRatees + 1 };
+      await garder();
+      if (etat.relecturesRatees >= PASSAGES_AVANT_ALERTE) {
+        const reglage = (await deps.lireReglages()).find((l) => l.key === CLE_OUVERTURE_AUTO);
+        if (lireModePages(reglage?.value) === "marche")
+          await prevenir(`relecture:${jour}`, messageRelectureRatee());
+      }
     }
     return "version-changee";
   }
-  etat = { ...etat, sha: route.sha ?? etat.sha };
+  // Même version (ou retour à l'ancienne) : plus rien à relire, le compte repart de zéro.
+  etat = {
+    ...etat,
+    sha: route.sha ?? etat.sha,
+    relecturesRatees: route.sha ? 0 : etat.relecturesRatees,
+  };
 
   let lignes = await deps.lireReglages();
   const valeur = (cle: string): unknown => lignes.find((l) => l.key === cle)?.value;
@@ -227,14 +253,6 @@ async function passage(deps: DepsHorloge): Promise<IssuePassage> {
       .sort((a, b) => Date.parse(a) - Date.parse(b))
       .at(-1) ?? null;
 
-  /** Un message par événement et par jour. */
-  async function prevenir(evenement: string, message: string): Promise<void> {
-    const cle = `${CLE_MESSAGE}${evenement}`;
-    if (!(await deps.memoire.reserver(cle, "1", MESSAGE_SEC))) return;
-    if (!(await deps.alerter(message).catch(() => false))) await deps.memoire.liberer(cle);
-  }
-
-  const { jour } = aParis(deps.maintenant());
   let issue: IssuePassage = "sans-controle";
   let confirmes: Defaut[] = [];
   let resultat: ResultatControle | null = null;
@@ -353,6 +371,7 @@ async function passage(deps: DepsHorloge): Promise<IssuePassage> {
     const mesure = await deps.mesurer(
       route.ouvertes.map(({ slug, url: adresse }) => ({ slug, url: adresse })),
       precedente,
+      (partielle) => deps.ecrire(CLE_GOOGLE, partielle),
     );
     await deps.ecrire(CLE_GOOGLE, mesure);
   }

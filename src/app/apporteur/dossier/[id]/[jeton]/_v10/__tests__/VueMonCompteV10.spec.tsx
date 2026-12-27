@@ -121,6 +121,19 @@ describe("Mon compte V10 : les cartes", () => {
     expect(h.lireSection).toHaveBeenCalledWith(ID, false);
   });
 
+  it("changement en attente : la carte dit quoi confirmer", async () => {
+    h.lireSection.mockResolvedValue({
+      fin4: "1234",
+      demandeId: "d",
+      etat: { etat: "a-confirmer" },
+      demandeeAt: new Date("2026-12-20T10:00:00Z"),
+      confirmeeAt: null,
+    });
+    const t = texte(await rendre());
+    expect(t).toContain("Confirmez votre nouveau compte bancaire");
+    expect(t).not.toContain("Regardez vos e-mails");
+  });
+
   it("rend les neuf cartes dans l'ordre de la maquette", async () => {
     const t = texte(await rendre());
     const ordre = [
