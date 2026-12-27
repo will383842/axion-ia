@@ -49,6 +49,12 @@ export function CarteChallengeV10({ c, contexte }: { c: ChallengeVu; contexte: C
     (ligne?.marches ?? []).filter((m) => m.etat !== "neutre").map((m) => [m.marche, m]),
   );
   const plusHaut = Math.max(0, ...atteintes.keys());
+  // Prime réglée par un lot (ou lecture en panne) : aucune date de virement n'est dite.
+  const sansDate = c.recompenses === null || c.recompenses.length > 0;
+  // Commission annulée ou compte en cours de vérification : la carte le dit, aucun lot n'est annoncé.
+  const etatPrime = ligne?.prime?.etat;
+  const lots =
+    etatPrime === "non_retenue" || etatPrime === "en_verification" ? [] : (c.recompenses ?? []);
   // Étapes passées : seuls les niveaux atteints sont montrés.
   const montres =
     ligne?.typeLigne === "etapes_passees"
@@ -106,7 +112,9 @@ export function CarteChallengeV10({ c, contexte }: { c: ChallengeVu; contexte: C
                     {dit ? (
                       <span className="block font-bold">
                         ✓ {dit.titre}
-                        {dit.date ? <span className="block font-normal">{dit.date}</span> : null}
+                        {dit.date && !sansDate ? (
+                          <span className="block font-normal">{dit.date}</span>
+                        ) : null}
                       </span>
                     ) : null}
                   </li>
@@ -129,6 +137,14 @@ export function CarteChallengeV10({ c, contexte }: { c: ChallengeVu; contexte: C
         {ligne?.cumulMention && !vue.nonCumulAuReglement ? (
           <p className="text-fg-soft mt-2 text-[18px]">{T.cumul}</p>
         ) : null}
+        {lots.map((r, i) => (
+          <p key={i} data-recompense="" className="text-fg mt-3 text-[18px] font-bold">
+            {T.recompense(r.libelle)}
+            {r.remiseLe ? (
+              <span className="block font-normal">{T.remise(enJour(r.remiseLe))}</span>
+            ) : null}
+          </p>
+        ))}
         {ligne && ligne.totalEnregistreHtCents !== null ? (
           <p className="text-fg mt-3 text-[18px] font-bold">
             {T.total(montantEnLettres(ligne.totalEnregistreHtCents))}

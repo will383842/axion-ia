@@ -21,6 +21,7 @@ import { challengesPaliersActifs } from "@/features/apporteurs-reseau/interrupte
 import { prisma } from "@/lib/prisma";
 
 import { lireAvancements, type AvancementChallenge } from "./avancement";
+import { lireRecompenses, type RecompenseVue } from "./recompenses";
 
 /** Jours après la fin pendant lesquels un challenge reste montré (affichage seul, aucun droit). */
 const JOURS_APRES_LA_FIN = 120;
@@ -49,6 +50,8 @@ export interface ChallengeVu {
   aAccepter: boolean;
   /** Nul : aucun relevé pour ce challenge. */
   avancement: AvancementChallenge | null;
+  /** Lots de CET apporteur (lot 5-G2) ; vide si éteint ; nul : illisible. */
+  recompenses: readonly RecompenseVue[] | null;
   /** Challenge fini sans rien qui attende : la carte est repliée. */
   replie: boolean;
 }
@@ -121,7 +124,7 @@ export async function lireVosChallenges(
       );
     if (visibles.length === 0) return [];
     const ids = visibles.map((x) => x.ligne.id);
-    const [paliers, avancements, acceptations] = await Promise.all([
+    const [paliers, avancements, acceptations, recompenses] = await Promise.all([
       lirePaliers(visibles.map((x) => x.ligne)).catch(() => null),
       lireAvancements(apporteurId, ids, maintenant).catch(
         () => new Map<string, AvancementChallenge>(ids.map((id) => [id, "indisponible"])),
@@ -132,6 +135,7 @@ export async function lireVosChallenges(
           etatAcceptation(id, apporteurId).catch((): EtatAcceptation => ({ demandee: false })),
         ),
       ),
+      lireRecompenses(apporteurId, ids),
     ]);
     return visibles
       .flatMap(({ ligne, vue }, i): ChallengeVu[] => {
@@ -152,7 +156,10 @@ export async function lireVosChallenges(
           avancement !== "indisponible" &&
           avancement.prime !== null &&
           PRIME_EN_ATTENTE.has(avancement.prime.etat);
-        if (vue.finLe < limite && !primeAttend && !aAccepter) return [];
+        const lots = recompenses === null ? null : (recompenses.get(ligne.id) ?? []);
+        // Un lot pas encore remis attend encore, même une fois le fournisseur réglé.
+        const lotAttend = lots?.some((l) => l.remiseLe === null) ?? false;
+        if (vue.finLe < limite && !primeAttend && !lotAttend && !aAccepter) return [];
         return [
           {
             vue,
@@ -163,8 +170,13 @@ export async function lireVosChallenges(
             acceptation: acceptations[i] ?? { demandee: false },
             aAccepter,
             avancement,
+            recompenses: lots,
             replie:
-              moment === "fini" && !primeAttend && !aAccepter && avancement !== "indisponible",
+              moment === "fini" &&
+              !primeAttend &&
+              !lotAttend &&
+              !aAccepter &&
+              avancement !== "indisponible",
           },
         ];
       })
