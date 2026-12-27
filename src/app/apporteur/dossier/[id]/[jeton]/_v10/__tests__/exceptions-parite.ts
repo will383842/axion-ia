@@ -66,37 +66,7 @@ export const EXCEPTIONS_PARITE: readonly ExceptionParite[] = [
     note: "Le résumé de la carte annonce le lien, qui est dans le détail.",
   },
   {
-    manque: "accueil | information | dernier jour",
-    ligne: "V-02",
-    depuis,
-    dossiers: ["preavis", "signe"],
-  },
-  {
-    manque: "accueil | information | jours restants",
-    ligne: "V-02",
-    depuis,
-    dossiers: ["preavis", "signe"],
-  },
-  {
-    manque: "mes-commissions | date | 2026-11-10",
-    ligne: "V-04",
-    depuis,
-    dossiers: ["preavis", "resilie", "signe"],
-  },
-  {
-    manque: "mes-commissions | date | 2026-12-29",
-    ligne: "V-04",
-    depuis,
-    dossiers: ["preavis", "resilie", "signe"],
-  },
-  {
     manque: "mes-commissions | information | jours restants",
-    ligne: "V-04",
-    depuis,
-    dossiers: ["preavis", "resilie", "signe"],
-  },
-  {
-    manque: "mes-commissions | information | état « réservée »",
     ligne: "V-04",
     depuis,
     dossiers: ["preavis", "resilie", "signe"],
@@ -108,15 +78,12 @@ export const EXCEPTIONS_PARITE: readonly ExceptionParite[] = [
     dossiers: ["preavis", "signe"],
     note: "Le bouton de la feuille « Déclarer une entreprise » en tient lieu.",
   },
-  { manque: "accueil | lien | ~/avenant-appel", ligne: "V-07", depuis, dossiers: ["signe"] },
-  { manque: "demandes | lien | ~/avenant-appel", ligne: "V-07", depuis, dossiers: ["signe"] },
-  { manque: "accueil | lien | ~/demandes", ligne: "V-09", depuis, dossiers: ["signe"] },
   {
     manque: "accueil | lien | ~/supports#imprimer",
     ligne: "FORME",
     depuis,
     dossiers: ["preavis", "sansSiren", "signe"],
-    note: "Le guide d'impression est sur « Supports », sous « Bien imprimer » et « Commander mes fiches ».",
+    note: "Même endroit, ancre `bien-imprimer` de « Supports ».",
   },
   {
     manque: "supports | bouton | Conseils",
@@ -245,12 +212,6 @@ export const EXCEPTIONS_PARITE: readonly ExceptionParite[] = [
     note: "Sommaire de la page : ancres différentes.",
   },
   {
-    manque: "accueil | information | à faire : demande d'appel",
-    ligne: "V-09",
-    depuis,
-    dossiers: ["signe"],
-  },
-  {
     manque: "accueil | lien | ~/entreprises",
     ligne: "FORME",
     depuis,
@@ -305,12 +266,6 @@ export const EXCEPTIONS_PARITE: readonly ExceptionParite[] = [
     depuis,
     dossiers: ["preavis", "sansSiren", "signe"],
     note: "Retour à l'accueil : Offert par le menu seulement.",
-  },
-  {
-    manque: "demandes | information | case « rappel avant la fin d'une offre »",
-    ligne: "V-08",
-    depuis,
-    dossiers: ["signe"],
   },
   {
     manque: "mes-commissions | lien | ~/releves/REL-2026-11-0001-R1",
