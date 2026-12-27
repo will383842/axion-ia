@@ -16,6 +16,7 @@ const h = vi.hoisted(() => ({
   nonCouvertes: null as string[] | null,
   attente: null as string | null,
   prime: false,
+  palier: "",
 }));
 
 vi.mock("@/server/auth/garde-page", () => ({
@@ -132,7 +133,7 @@ vi.mock("@/features/apporteurs-reseau/commissions", () => ({
         ...(h.prime
           ? {
               activite: "prime_challenge",
-              palier: "challenge:22222222-2222-4222-8222-222222222222",
+              palier: h.palier,
               parrainage: false,
               autofactureNumero: null,
               prestationRealiseeAt: null,
@@ -165,6 +166,7 @@ beforeEach(() => {
   h.examen = [];
   h.attente = null;
   h.prime = false;
+  h.palier = "challenge:22222222-2222-4222-8222-222222222222";
 });
 
 describe("page des commissions", () => {
@@ -229,6 +231,19 @@ describe("page des commissions", () => {
     expect(html).not.toContain("Marquer la prestation réalisée");
     expect(html.includes("Suspendre la commission")).toBe(sup);
     expect(html).toContain("/apporteurs/challenges/22222222-2222-4222-8222-222222222222/primes");
+  });
+
+  it("commission de test de 1 € (même activité, sans challenge) : elle se réduit et s'annule ici", async () => {
+    h.prime = true;
+    h.palier = "TEST 1 €";
+    const html = await rendre("admin");
+    expect(html).toContain("Réduire ou annuler");
+    expect(html).not.toContain("page des primes");
+  });
+
+  it("prime de challenge, rôle sans décision d'argent : aucun lien vers la page des primes", async () => {
+    h.prime = true;
+    expect(await rendre("secretaire")).not.toContain("/primes");
   });
 
   it("le journal est atteignable pour tous les rôles", async () => {

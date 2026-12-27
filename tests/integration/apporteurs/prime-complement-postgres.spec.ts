@@ -360,6 +360,34 @@ describe.skipIf(!jetable)("prime à plusieurs niveaux sur Postgres réel", () =>
     expect((await lire()).statut).toBe("annulee");
   });
 
+  it("page Commissions : la commission de test de 1 € s'annule toujours", async () => {
+    const commissions = await import("@/features/apporteurs-reseau/actions-commissions");
+    await commande(a1, 2);
+    await constater();
+    expect(await valider()).toEqual({ ok: true });
+    const [prime] = await sommes();
+    // La forme écrite par `commission-test.ts` : même activité qu'une prime, sans challenge.
+    await prisma.commissionApporteur.update({
+      where: { id: prime!.id },
+      data: { palier: "TEST 1 €" },
+    });
+    h.role = "admin";
+    const fd = new FormData();
+    for (const [k, v] of Object.entries({
+      id: prime!.id,
+      confirmer: "oui",
+      motif: "Essai",
+      mode: "annuler",
+    }))
+      fd.set(k, v);
+    await commissions.ajusterCommissionAction(fd).catch(() => undefined);
+    const apres = await prisma.commissionApporteur.findUniqueOrThrow({
+      where: { id: prime!.id },
+      select: { statut: true },
+    });
+    expect(apres.statut).toBe("annulee");
+  });
+
   it("encaissement rejeté : le complément est suspendu aussi, et sa levée regarde son niveau", async () => {
     vi.stubEnv("APPORTEUR_ENCAISSEMENT_REJETE_ENABLED", "true");
     const { rejeterEncaissement } = await import("@/features/apporteurs-reseau/facturation");

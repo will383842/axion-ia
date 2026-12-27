@@ -78,7 +78,7 @@ import { lirePayesViaTelegram } from "@/features/apporteurs-reseau/paiement-tele
 import { erreurNeutre } from "@/features/apporteurs-reseau/nom-erreur-neutre";
 import {
   challengeIdDuPalier,
-  estPrimeChallenge,
+  estPrimeADecider,
 } from "@/features/apporteurs-reseau/prime-challenge";
 import { lireApporteursSignes } from "@/features/apporteurs-reseau/commission-test";
 import { commissionTestActive } from "@/features/apporteurs-reseau/interrupteur-commission-test";
@@ -547,7 +547,7 @@ export default async function CommissionsApporteursPage({ params, searchParams }
             const formation = c.activite === "formation";
             const qualifiable = c.statut === "a_qualifier" && !c.parrainage && peutPayer;
             // Une prime se décide depuis sa page ; ici, seule la suspension reste, au super administrateur.
-            const prime = estPrimeChallenge(c);
+            const prime = estPrimeADecider(c);
             const suspendable = !prime || peutDeciderPrime;
             const challengeId = prime ? challengeIdDuPalier(c.palier) : null;
             const realisable = peutPayer && actif && !prime && !c.prestationRealiseeAt;
@@ -576,13 +576,13 @@ export default async function CommissionsApporteursPage({ params, searchParams }
               peutPayer && !prime && !c.autofactureNumero && !c.parrainage && actif ? (
                 <AjusterForm key="ajuster" id={c.id} />
               ) : null,
-              prime && actif && challengeId ? (
+              prime && actif && challengeId && peutPayer ? (
                 <Link
                   key="primes"
                   href={`/fr/${adminPrefix}/apporteurs/challenges/${challengeId}/primes`}
                   className="text-[length:var(--text-admin-sm)] underline"
                 >
-                  Décider cette prime sur la page des primes
+                  Voir cette prime sur la page des primes
                 </Link>
               ) : null,
             ].filter((x) => x !== null);
