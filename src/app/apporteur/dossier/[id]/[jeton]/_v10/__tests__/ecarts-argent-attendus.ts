@@ -18,30 +18,4 @@ export interface EcartAttendu {
   quoi: string;
 }
 
-const e = (
-  cas: string,
-  ecran: EcartAttendu["ecran"],
-  critere: string,
-  ref: string,
-  lot: string,
-  quoi: string,
-): EcartAttendu => ({ cas, ecran, critere, ref, lot, depuis: "2026-12-26", quoi });
-
-export const ECARTS_ARGENT_ATTENDUS: readonly EcartAttendu[] = [
-  e(
-    "reprise_apres_versement",
-    "console",
-    "verse",
-    "A-10",
-    "6-G",
-    "« Versé (HT) » de la fiche ne déduit pas la reprise.",
-  ),
-  e(
-    "avoir_verse",
-    "console",
-    "verse",
-    "A-10",
-    "6-G",
-    "« Versé (HT) » de la fiche ne déduit pas la reprise.",
-  ),
-];
+export const ECARTS_ARGENT_ATTENDUS: readonly EcartAttendu[] = [];

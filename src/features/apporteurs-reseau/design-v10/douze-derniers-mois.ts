@@ -2,13 +2,16 @@
  * Console V10, fiche apporteur : les douze derniers mois de commissions versées (module pur).
  * Agrégation en lecture pour la courbe seulement : les totaux « Versé » / « À verser » viennent du
  * serveur (`totauxCommissions`), jamais d'ici.
+ * Même règle que « Versé » : les reprises déduites se retirent du mois où elles sont soldées.
  */
+import { repriseDeduite } from "../totaux-commissions";
+
 export interface MoisCourbe {
   /** « 2026-12 », mois de Paris. */
   cle: string;
   /** « déc. » */
   libelle: string;
-  /** Commissions versées ce mois-là, en centimes ; `null` = avant l'arrivée de la personne. */
+  /** Versé ce mois-là, reprises déduites, en centimes (peut être négatif) ; `null` = avant l'arrivée de la personne. */
   cents: number | null;
 }
 
@@ -16,6 +19,8 @@ interface CommissionLue {
   statut: string;
   montantCents: number | null;
   verseeAt: Date | null;
+  activite: string;
+  releveMois: string | null;
 }
 
 const cleMois = (d: Date): string =>
@@ -31,9 +36,11 @@ export function douzeDerniersMois(
   const arrivee = arriveeAt ? cleMois(arriveeAt) : null;
   const somme = new Map<string, number>();
   for (const c of commissions) {
-    if (c.statut !== "versee" || !c.verseeAt || c.montantCents === null) continue;
+    if (!c.verseeAt || c.montantCents === null) continue;
+    const reprise = repriseDeduite(c);
+    if (c.statut !== "versee" && !reprise) continue;
     const k = cleMois(c.verseeAt);
-    somme.set(k, (somme.get(k) ?? 0) + c.montantCents);
+    somme.set(k, (somme.get(k) ?? 0) + (reprise ? -Math.abs(c.montantCents) : c.montantCents));
   }
   const mois: MoisCourbe[] = [];
   for (let i = 11; i >= 0; i--) {
