@@ -146,7 +146,7 @@ export async function controlerPagesPubliees(
     const lirePlan = async (): Promise<string | null> => {
       if (plan !== undefined) return plan;
       try {
-        const r = await lire(deps.fetch, `${base}/sitemap/pages.xml`);
+        const r = await lire(deps.fetch, `${base}/sitemaps/equipe.xml`);
         plan = r.status === 200 ? await r.text() : null;
       } catch {
         plan = null;

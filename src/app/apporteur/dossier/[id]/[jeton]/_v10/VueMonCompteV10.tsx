@@ -114,7 +114,7 @@ export async function VueMonCompteV10({
         {propose?.href ? lien(propose.href, T.avenants.repondre) : null}
         {avenants.items.length ? (
           <ul className="grid gap-4">
-            {avenants.items.map(({ id, version, vue, lienContrat }) => (
+            {avenants.items.map(({ id, version, vue, lienContrat, lienFiche }) => (
               <li
                 key={id}
                 data-avenant={version}
@@ -130,6 +130,7 @@ export async function VueMonCompteV10({
                   <p className="text-fg-soft text-[18px]">{T.avenants.indisponible}</p>
                 )}
                 {lienContrat ? lien(lienContrat, T.avenants.ouvrirContrat(version), true) : null}
+                {lienFiche ? lien(lienFiche, T.avenants.ouvrirFiche, true) : null}
                 {vue.preuve ? (
                   <p className="text-fg-soft text-[18px] leading-relaxed [overflow-wrap:anywhere]">
                     {T.documents.avenantSigne} : accepté le {dateFrancaise(vue.preuve.date)},

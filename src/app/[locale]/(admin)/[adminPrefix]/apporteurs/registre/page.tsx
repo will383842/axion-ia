@@ -1,6 +1,7 @@
 // PR L (point 20) : les apporteurs dont l'entreprise n'est plus active au registre public.
 // Lecture seule. Aucune action automatique : Williams décide (contrat, paiements).
 
+import type { Metadata } from "next";
 import Link from "next/link";
 
 import { AdminBadge, AdminCard, AdminPageHeader, AdminPageShell } from "@/components/admin/ui";
@@ -17,6 +18,8 @@ import { demanderPageConsole } from "@/lib/admin/curseur-console";
 import { decryptPii, PII_DECRYPT_PLACEHOLDER } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
 import { gardePage } from "@/server/auth/garde-page";
+
+export const metadata: Metadata = { title: "Contrôle du registre | Axion-IA.com Admin" };
 
 export const dynamic = "force-dynamic";
 
