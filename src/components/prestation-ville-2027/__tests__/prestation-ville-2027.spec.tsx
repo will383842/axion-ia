@@ -294,6 +294,14 @@ describe("prestation × ville v2027 : garde des sources", () => {
     }
   });
 
+  it("appel final : l'accent jaune l'emporte sur l'accent safran des blocs sombres", () => {
+    const css = readFileSync(resolve(RACINE, "public/refonte/pages/prestation-ville.css"), "utf8");
+    // Sélecteur plus précis que « .p27-sec--mocha .p27-acc » : à force égale, la règle safran, plus bas, gagnerait.
+    expect(css).toMatch(
+      /\.p27 \.pv-pg \.p27-sec--mocha \.pv-appel \.p27-acc \{\s*color: var\(--color-pep-jaune-clair\);/,
+    );
+  });
+
   it("Grenoble garde l'ancienne page (hors maillage)", () => {
     expect(getVille("grenoble")).toBeDefined();
     const gabarit = readFileSync(
