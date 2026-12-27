@@ -290,12 +290,12 @@
         ],
         "sites": [
           {
-            "nom": "INSEE : code 68.31Z, agences immobilières",
+            "nom": "INSEE : code 68.31Z (nomenclature de 2008), agences immobilières",
             "adresse": "https://www.insee.fr/fr/metadonnees/nafr2/sousClasse/68.31Z",
             "texte": "L'intitulé officiel des agences."
           },
           {
-            "nom": "INSEE : code 68.32A, administration d'immeubles et autres biens immobiliers",
+            "nom": "INSEE : code 68.32A (nomenclature de 2008), administration d'immeubles et autres biens immobiliers",
             "adresse": "https://www.insee.fr/fr/metadonnees/nafr2/sousClasse/68.32A",
             "texte": "Le code de l'administration d'immeubles."
           }

@@ -61,6 +61,7 @@ describe("première ouverture", () => {
 
   it("droit : toute page de droit ouverte est relue, toute relecture vise une page de droit", () => {
     const relues = DROIT_VERIFIE.map((r) => r.slug);
+    expect(new Set(relues).size).toBe(relues.length);
     for (const s of PAGES_OUVERTES.filter((x) => entreeParSlug(x)!.droit))
       expect(relues).toContain(s);
     for (const r of DROIT_VERIFIE) {

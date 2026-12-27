@@ -192,7 +192,7 @@
           }
         ],
         "paragraphes": [
-          "La CNIL indique que, pour un courrier électronique de prospection, un professionnel doit être informé et pouvoir s'opposer, alors qu'un particulier donne son accord au préalable.",
+          "La CNIL indique qu'un professionnel peut recevoir un courriel de prospection en rapport avec sa profession s'il en est informé et peut s'y opposer, alors qu'un particulier donne son accord au préalable.",
           "Ce résumé ne remplace pas la page officielle, qui fait foi et précise les cas. Ceci est une information générale, pas un conseil.",
           "Lorsque vous prévenez quelqu'un, restez vous-même : vous n'êtes ni son salarié ni notre représentant. Une phrase simple suffit, comme à un ami."
         ]
@@ -249,7 +249,7 @@
   },
   "droit": [
     {
-      "phrase": "La CNIL indique que, pour un courrier électronique de prospection, un professionnel doit être informé et pouvoir s'opposer, alors qu'un particulier donne son accord au préalable.",
+      "phrase": "La CNIL indique qu'un professionnel peut recevoir un courriel de prospection en rapport avec sa profession s'il en est informé et peut s'y opposer, alors qu'un particulier donne son accord au préalable.",
       "adresseOfficielle": "https://www.cnil.fr/fr/la-prospection-commerciale-par-courrier-electronique-sms-mms-et-automate-dappel",
       "luLe": "2026-12-27",
       "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]

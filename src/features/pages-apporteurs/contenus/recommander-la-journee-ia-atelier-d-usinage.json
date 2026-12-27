@@ -281,7 +281,7 @@
         ],
         "sites": [
           {
-            "nom": "INSEE : code 25.62B, mécanique industrielle",
+            "nom": "INSEE : code 25.62B (nomenclature de 2008), mécanique industrielle",
             "adresse": "https://www.insee.fr/fr/metadonnees/nafr2/sousClasse/25.62B",
             "texte": "Ce que l'institut statistique range sous ce code."
           }

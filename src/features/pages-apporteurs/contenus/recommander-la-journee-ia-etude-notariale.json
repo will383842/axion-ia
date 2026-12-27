@@ -42,7 +42,7 @@
           }
         ],
         "paragraphes": [
-          "Le notaire est officier public, et ses règles professionnelles posent un secret général et absolu. Légifrance publie l'arrêté : ceci reste une information générale, pas un conseil.",
+          "Le notaire est un officier public et ministériel, soumis au secret professionnel. Le ministère de la Justice publie une fiche sur ce métier : ceci reste une information générale, pas un conseil.",
           "Pour vous, la conséquence est simple : aucun nom de client de l'étude, aucun projet d'acte, aucune pièce ne passe entre vos mains.",
           "C'est l'étude qui jugera de ce qu'elle peut confier à un outil. Vous n'avez pas à la rassurer sur ce point, ni à répondre à sa place.",
           "Votre sujet tient en deux moments : avant la signature, quand il manque un papier, et après, quand une démarche reste sans retour."
@@ -203,9 +203,9 @@
         ],
         "sites": [
           {
-            "nom": "Légifrance",
-            "adresse": "https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000049060695",
-            "texte": "Le texte officiel des règles professionnelles des notaires, à laisser parler si l'on vous interroge sur le secret."
+            "nom": "Ministère de la Justice : le notaire",
+            "adresse": "https://www.justice.gouv.fr/justice-france/acteurs-justice/notaire",
+            "texte": "La fiche officielle sur le métier de notaire, à laisser parler si l'on vous interroge sur le secret."
           }
         ]
       }
@@ -297,8 +297,8 @@
   },
   "droit": [
     {
-      "phrase": "Le notaire est officier public, et ses règles professionnelles posent un secret général et absolu.",
-      "adresseOfficielle": "https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000049060695",
+      "phrase": "Le notaire est un officier public et ministériel, soumis au secret professionnel.",
+      "adresseOfficielle": "https://www.justice.gouv.fr/justice-france/acteurs-justice/notaire",
       "luLe": "2026-12-27",
       "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
     }

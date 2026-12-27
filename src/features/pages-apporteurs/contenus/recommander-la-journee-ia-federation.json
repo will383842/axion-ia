@@ -276,17 +276,17 @@
             "texte": "La loi du 1er juillet 1901 encadre les associations. En Alsace et en Moselle, un droit local peut s'appliquer. Information générale, pas un conseil."
           },
           {
-            "nom": "Insee, code 94.99Z",
+            "nom": "Insee, code 94.99Z (nomenclature de 2008)",
             "adresse": "https://www.insee.fr/fr/metadonnees/nafr2/sousClasse/94.99Z",
             "texte": "Autres organisations fonctionnant par adhésion volontaire."
           },
           {
-            "nom": "Insee, code 94.12Z",
+            "nom": "Insee, code 94.12Z (nomenclature de 2008)",
             "adresse": "https://www.insee.fr/fr/metadonnees/nafr2/sousClasse/94.12Z",
             "texte": "Activités des organisations professionnelles."
           },
           {
-            "nom": "Insee, code 94.11Z",
+            "nom": "Insee, code 94.11Z (nomenclature de 2008)",
             "adresse": "https://www.insee.fr/fr/metadonnees/nafr2/sousClasse/94.11Z",
             "texte": "Activités des organisations patronales et consulaires."
           }

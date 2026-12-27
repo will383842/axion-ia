@@ -257,12 +257,12 @@
         ],
         "sites": [
           {
-            "nom": "Insee, code 81.21Z",
+            "nom": "Insee, code 81.21Z (nomenclature de 2008)",
             "adresse": "https://www.insee.fr/fr/metadonnees/nafr2/sousClasse/81.21Z",
             "texte": "Le nettoyage courant des bâtiments."
           },
           {
-            "nom": "Insee, code 81.22Z",
+            "nom": "Insee, code 81.22Z (nomenclature de 2008)",
             "adresse": "https://www.insee.fr/fr/metadonnees/nafr2/sousClasse/81.22Z",
             "texte": "Les autres activités de nettoyage des bâtiments et le nettoyage industriel."
           }
