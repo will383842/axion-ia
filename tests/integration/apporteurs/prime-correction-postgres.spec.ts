@@ -61,6 +61,7 @@ describe.skipIf(!jetable)("corriger une prime avant son versement, sur Postgres 
   let constat: typeof import("@/features/apporteurs-reseau/challenge-constat");
   const clientId = randomUUID();
   const apporteurs: string[] = [];
+  const challenges: string[] = [];
   let challengeId = "";
   let a1 = "";
 
@@ -187,6 +188,7 @@ describe.skipIf(!jetable)("corriger une prime avant son versement, sur Postgres 
       data: { statut: "annulee" },
     });
     challengeId = randomUUID();
+    challenges.push(challengeId);
     const reglementSha256 = (empreinteChallenge as (regle: unknown, paliers: unknown) => string)(
       {
         titre: "Challenge d'essai",
@@ -235,7 +237,28 @@ describe.skipIf(!jetable)("corriger une prime avant son versement, sur Postgres 
 
   afterAll(async () => {
     vi.unstubAllEnvs();
-    await prisma?.$disconnect();
+    if (!prisma) return;
+    // Primes, décisions et historique ne se suppriment pas (déclencheurs) : levés pour ce seul ménage d'essai.
+    await prisma.$transaction(async (tx) => {
+      await tx.$executeRaw`SET LOCAL session_replication_role = replica`;
+      const primes = await tx.challengePrime.findMany({
+        where: { challengeId: { in: challenges } },
+        select: { id: true },
+      });
+      const ids = primes.map((p) => p.id);
+      await tx.challengeHistorique.deleteMany({ where: { auteur: "adm-1" } });
+      await tx.challengeDecisionJournee.deleteMany({ where: { challengeId: { in: challenges } } });
+      await tx.challengePrimeVersement.deleteMany({ where: { primeId: { in: ids } } });
+      await tx.challengePrime.deleteMany({ where: { id: { in: ids } } });
+      await tx.challengePalier.deleteMany({ where: { challengeId: { in: challenges } } });
+      await tx.challengeApporteur.deleteMany({ where: { id: { in: challenges } } });
+    });
+    await prisma.commissionApporteur.deleteMany({ where: { apporteurId: { in: apporteurs } } });
+    await prisma.factureFormation.deleteMany({ where: { clientId } });
+    await prisma.devis.deleteMany({ where: { clientId } });
+    await prisma.client.deleteMany({ where: { id: clientId } });
+    await prisma.apporteurReseau.deleteMany({ where: { id: { in: apporteurs } } });
+    await prisma.$disconnect();
   });
 
   it("R81 : à valider, corrigée : le constat ne la réécrit pas, la validation paie le montant corrigé", async () => {
