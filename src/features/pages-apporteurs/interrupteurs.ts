@@ -189,21 +189,21 @@ export const DROIT_VERIFIE: ReadonlyArray<RelectureDroit> = [
   {
     slug: "recommander-la-journee-ia-etude-notariale",
     date: "2026-12-27",
-    relecteurs: ["relecture-droit-1", "relecture-droit-2"],
+    relecteurs: ["relecture-droit-3", "relecture-droit-2"],
   },
   {
     slug: "recommander-la-journee-ia-association",
     date: "2026-12-27",
-    relecteurs: ["relecture-droit-1", "relecture-droit-2"],
+    relecteurs: ["relecture-droit-3", "relecture-droit-2"],
   },
   {
     slug: "accord-du-dirigeant-avant-de-donner-son-contact",
     date: "2026-12-27",
-    relecteurs: ["relecture-droit-1", "relecture-droit-2"],
+    relecteurs: ["relecture-droit-3", "relecture-droit-2"],
   },
   {
     slug: "recommander-la-journee-ia-federation",
     date: "2026-12-27",
-    relecteurs: ["relecture-droit-1", "relecture-droit-2"],
+    relecteurs: ["relecture-droit-3", "relecture-droit-2"],
   },
 ];
