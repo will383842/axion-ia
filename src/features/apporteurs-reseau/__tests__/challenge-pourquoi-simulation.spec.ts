@@ -325,6 +325,37 @@ describe("les conditions du règlement, comme au constat", () => {
     expect((await expliquer(A1)).comparaison!.ecart).toBe(false);
   });
 
+  it("formation cochée et apportée : comptée comme au constat, sans faux écart", async () => {
+    challenge()["produitsEligibles"] = ["journee-ia", "formation"];
+    commande(h.e, { apporteurId: A1, journees: 1 });
+    for (let i = 0; i < 6; i += 1) {
+      commande(h.e, { apporteurId: A1, journees: 1 });
+      const devis = h.e.devis.at(-1)!;
+      devis["journeeIa"] = false;
+      devis["lignes"] = [{ offreCode: "formation-x", designation: "Formation", quantite: 1 }];
+      // La dernière n'a pas d'origine écrite : le constat ne la compte pas.
+      if (i < 5)
+        h.e.origines!.push({
+          factureId: h.e.factures.at(-1)!["id"],
+          origine: "trouvee_par_apporteur",
+        });
+    }
+    expect(await memeResultatQueLeConstat()).toBe(33_300);
+    expect((await expliquer(A1)).comparaison).toMatchObject({
+      nbJourneesAujourdhui: 6,
+      ecart: false,
+    });
+  });
+
+  it("liste des produits illisible : refus, comme au constat", async () => {
+    challenge()["produitsEligibles"] = ["inconnu"];
+    commande(h.e, { apporteurId: A1, journees: 3 });
+    sceller();
+    expect(await simulerChallenge(idChallenge(), APRES)).toEqual({ ok: false, code: "produits" });
+    await constater();
+    expect(h.e.primes).toEqual([]);
+  });
+
   it("prime rétablie : l'avoir d'une commande mixte porte sur l'autre prestation", async () => {
     vi.stubEnv("APPORTEUR_CHALLENGES_PRIX_MINIMUM_CENTS", "100000");
     challenge()["reglement"] = "Le prix net de chaque Journée est d'au moins 1 000 € HT.";
@@ -346,11 +377,17 @@ describe("les conditions du règlement, comme au constat", () => {
         apporteurId: A1,
         challengeId: idChallenge(),
         statut: "a_valider",
+        nbJournees: 2,
         motif: "(rétablie)",
       },
     ];
     const sim = await lignes();
     expect(sim.lignes.map((l) => [l.nbJournees, l.aValiderHtCents])).toEqual([[2, 11_100]]);
+    // L'explication relit la vente de la même façon : la Journée n'est pas dite « écartée ».
+    expect((await expliquer(A1)).comparaison).toMatchObject({
+      ecartees: [],
+      nbJourneesAujourdhui: 2,
+    });
   });
 
   it("commande passée sous contrat, facturée après sa fin : le complément reste dû", async () => {
@@ -636,6 +673,13 @@ describe("mêmes refus que le constat, un par un", () => {
       () => (h.e.apporteurs![0]!["effaceLe"] = new Date("2026-12-28T10:00:00Z")),
     ],
     ["prime marquée effacée", 0, () => (h.e.primes[0]!["motif"] = "effacement RGPD")],
+    ["prime à reprendre", 22_200, () => (h.e.primes[0]!["statut"] = "a_reprendre")],
+    [
+      "baissé par le constat avant versement",
+      22_200,
+      () => palier2({ statut: "reprise", motif: MOTIF_REFUS_RECOMPTE }),
+    ],
+    ["repris par une personne", 0, () => palier2({ statut: "reprise", motif: "non" })],
     [
       "commission de la prime annulée",
       0,

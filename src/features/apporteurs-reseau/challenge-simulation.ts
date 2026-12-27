@@ -17,6 +17,9 @@ import {
   avoirSurAutrePrestation,
   compterParApporteur,
   lireJournees,
+  niveauxPubliesIntacts,
+  produitsDuConstat,
+  sansFormationsNonConfirmees,
   type JourneeLue,
   type JourneeNonReconnue,
   type RecomptePrime,
@@ -33,10 +36,8 @@ import {
   reglementExclutLAutoAchat,
   reglementExclutVentesAxion,
   seuilAtteint,
-  verifierEmpreinteChallenge,
   MOTIF_REFUS_RECOMPTE,
 } from "./challenge-regles";
-import { afficheDepuisBase } from "./challenge-affiche-cartes";
 import { prixMinimumJourneeCents } from "./challenge-reglages-defaut";
 import { idsDossiersEssai } from "./dossiers-essai-lecture";
 import { challengesConsoleActifs } from "./interrupteur-challenges-console";
@@ -71,6 +72,8 @@ export const SELECTION_CHALLENGE = {
   niveau: true,
   version: true,
   prixNetMinimumCents: true,
+  produit: true,
+  produitsEligibles: true,
 } as const;
 
 export interface ChallengeLu {
@@ -89,16 +92,20 @@ export interface ChallengeLu {
   niveau: string | null;
   version: number | null;
   prixNetMinimumCents: number | null;
+  produit: string;
+  produitsEligibles: unknown;
 }
 
 const jour = (d: Date): string => d.toISOString().slice(0, 10);
 
-/** La période et les conditions du règlement ; `null` : la condition de prix ne se lit pas. */
+/** La période et les conditions du règlement ; `null` : le prix ou la liste des produits ne se lit pas. */
 export function periodeDuChallenge(c: ChallengeLu, seuil: number) {
   const prix = lireConditionDePrix(c.reglement);
   const regle =
     prix.etat === "aucune" ? null : (c.prixNetMinimumCents ?? prixMinimumJourneeCents());
   if (prix.etat !== "aucune" && !(prix.etat === "minimum" && regle === prix.cents)) return null;
+  const produits = produitsDuConstat(c, challengesPaliersActifs());
+  if (!produits) return null;
   return {
     debutLe: jour(c.debutLe),
     finLe: finEffective({
@@ -112,6 +119,7 @@ export function periodeDuChallenge(c: ChallengeLu, seuil: number) {
     prixMinimumCents: regle,
     excluAutoAchat: reglementExclutLAutoAchat(c.reglement),
     excluVentesAxion: reglementExclutVentesAxion(c.reglement),
+    produits,
   };
 }
 
@@ -119,8 +127,11 @@ export function periodeDuChallenge(c: ChallengeLu, seuil: number) {
 export async function lireVentesDuChallenge(
   c: ChallengeLu,
 ): Promise<{ lues: JourneeLue[]; nonReconnues: JourneeNonReconnue[] }> {
-  const { lues, nonReconnues } = await lireJournees(reglementExclutLAutoAchat(c.reglement));
-  return { lues: await marquerVentesAxion(lues), nonReconnues };
+  const { lues, nonReconnues } = await lireJournees(
+    reglementExclutLAutoAchat(c.reglement),
+    produitsDuConstat(c, challengesPaliersActifs())?.includes("formation") ?? false,
+  );
+  return { lues: await sansFormationsNonConfirmees(await marquerVentesAxion(lues)), nonReconnues };
 }
 
 export interface LigneSimulation {
@@ -156,7 +167,8 @@ export type ResultatSimulation =
     }
   | {
       ok: false;
-      code: "eteint" | "inconnu" | "presentation" | "paliers" | "prix_minimum" | "source";
+      code:
+        "eteint" | "inconnu" | "presentation" | "paliers" | "prix_minimum" | "produits" | "source";
     };
 
 /** Les niveaux du constat ; un challenge d'avant les niveaux en reçoit un seul (sans l'écrire ici). */
@@ -177,25 +189,7 @@ async function paliersDuChallenge(c: ChallengeLu): Promise<readonly Palier[] | n
 /** Les niveaux sont-ils ceux de l'empreinte posée à la publication ? Même contrôle que le constat. */
 async function niveauxDeLaPublication(id: string, paliers: readonly Palier[]): Promise<boolean> {
   const f = await prisma.challengeApporteur.findUnique({ where: { id } });
-  return (
-    !!f &&
-    verifierEmpreinteChallenge(
-      {
-        titre: f.titre,
-        debutLe: jour(f.debutLe),
-        finLe: jour(f.finLe),
-        paiementJusquAu: f.paiementJusquAu ? jour(f.paiementJusquAu) : null,
-        produit: f.produit as "journee-ia",
-        critere: f.critere as "facturees_dans_la_periode",
-        seuil: f.seuil,
-        primeHtCents: f.primeHtCents,
-        reglement: f.reglement,
-        affiche: afficheDepuisBase(f.affiche),
-        reglementSha256: f.reglementSha256,
-      },
-      paliers,
-    )
-  );
+  return !!f && niveauxPubliesIntacts(f, paliers);
 }
 
 function etatDeCreation(c: ChallengeLu, aujourdhui: string): EtatCreation {
@@ -228,7 +222,7 @@ export function ventesDesRetablies(
   return lues.map((l) => (ids.has(l.apporteurId) ? avoirSurAutrePrestation(l) : l));
 }
 
-/** Le complément que le constat mettrait à valider sur une prime validée (mêmes refus que lui), sinon 0. */
+/** Le complément que le constat mettrait à valider sur une prime validée ou à reprendre (mêmes refus que lui), sinon 0. */
 async function complementDu(
   prime: PrimeEnBase,
   paliers: readonly Palier[],
@@ -321,6 +315,7 @@ export async function simulerChallenge(
   if (niveauDe(c) === "cooptation") return { ok: false, code: "presentation" };
   const paliers = await paliersDuChallenge(c);
   if (!paliers) return { ok: false, code: "paliers" };
+  if (!produitsDuConstat(c, true)) return { ok: false, code: "produits" };
   const periode = periodeDuChallenge(c, paliers[0]!.seuil);
   if (!periode) return { ok: false, code: "prix_minimum" };
   let lues: JourneeLue[];
@@ -349,7 +344,8 @@ export async function simulerChallenge(
     const autrePrimeSurLaPeriode = !prime && occupes.has(apporteurId);
     const sansCreation = creation === "fermee" || creation === "sans_date_limite";
     let aValiderHtCents = 0;
-    if (prime?.statut === "validee")
+    // « À reprendre » et compte remonté : le constat la remet « validée » et la complète au même passage.
+    if (prime?.statut === "validee" || prime?.statut === "a_reprendre")
       aValiderHtCents = c.paiementJusquAu ? await complementDu(prime, paliers, r, c.reglement) : 0;
     else if (prime?.statut === "a_valider") aValiderHtCents = du.palier.montantHtCents;
     else if (

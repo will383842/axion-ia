@@ -306,7 +306,7 @@ function devisDeFormation(
  * origine « trouvée par l'apporteur » ÉCRITE sur une facture de la commande. Les Journées passent sans
  * changement.
  */
-async function sansFormationsNonConfirmees(lues: JourneeLue[]): Promise<JourneeLue[]> {
+export async function sansFormationsNonConfirmees(lues: JourneeLue[]): Promise<JourneeLue[]> {
   const cle = (l: JourneeLue) => l.factureCleId ?? l.factureId;
   const ids = lues.filter((l) => l.produit === "formation").map(cle);
   if (ids.length === 0) return lues;
@@ -1043,7 +1043,7 @@ export async function constaterChallenges(
 }
 
 /** Réglage des paliers éteint : les Journées IA seules, la liste du challenge n'est pas lue. */
-function produitsDuConstat(
+export function produitsDuConstat(
   c: { produit?: string; produitsEligibles?: unknown },
   paliersActifs: boolean,
 ): readonly ProduitQuiCompte[] | null {
