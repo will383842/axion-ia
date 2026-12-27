@@ -10,7 +10,6 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { MOTIFS_DE_RETRAIT } from "@/server/espace-client/acces/journal";
-import { ROLES_ESPACE_CLIENT } from "@/server/qualiopi/espace-client/acces-membre";
 
 const NOM = "20261227193000_espace_client_journal";
 const M1 = "20261227150000_espace_client_acces";
@@ -85,9 +84,12 @@ describe("migration espace_client_journal : additive", () => {
     expect([...avant, "entreprise_changee"].sort()).toEqual([...MOTIFS_DE_RETRAIT].sort());
   });
 
-  it("le journal admet les mêmes motifs et les mêmes rôles que le code", () => {
+  it("le journal admet les motifs du code, et les rôles de M1", () => {
     expect(liste(migration, `${TABLE}_motif_check`)).toEqual([...MOTIFS_DE_RETRAIT]);
-    expect(liste(migration, `${TABLE}_role_check`).sort()).toEqual([...ROLES_ESPACE_CLIENT].sort());
+    // Les rôles de M1 sont ceux du code : tenu par `espace-client/__tests__/roles-et-pieces.spec.ts`.
+    const deM1 = liste(lire(M1, "migration.sql"), "espace_client_membres_role_check");
+    expect(deM1).toHaveLength(4);
+    expect(liste(migration, `${TABLE}_role_check`)).toEqual(deM1);
   });
 
   it("aucune clé étrangère, aucune colonne nominative", () => {
