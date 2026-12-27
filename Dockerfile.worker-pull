@@ -1,0 +1,7 @@
+# Lu par Coolify pour l'application worker : tire l'image bâtie par deploy-coolify.yml (build_worker).
+# Utilisateur, ENTRYPOINT, CMD et variables sont hérités. Le HEALTHCHECK est RECOPIÉ : Coolify le
+# cherche dans le texte de ce fichier et remet ses réglages par défaut s'il n'y est pas.
+FROM ghcr.io/will383842/axion-ia:worker-latest
+
+HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
+  CMD pgrep -f "^node .*src/server/queue/worker" >/dev/null || exit 1
