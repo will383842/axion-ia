@@ -19,6 +19,7 @@ import { VilleFicheLocale } from "@/components/ville/VilleFicheLocale";
 import { getRegion } from "@/content/regions";
 import type { Ville } from "@/content/villes";
 import { ficheLocale } from "@/content/villes/fiches-locales";
+import { VILLES_HORS_MAILLAGE } from "@/content/villes/villes-indexees";
 import { liensReference } from "@/content/villes/page-de-reference";
 import {
   aVille,
@@ -45,9 +46,14 @@ import { jsonLdVille } from "./jsonld-2027";
  * PAS rendue par le nouveau corps (PC-D14) ; l'ancienne page, elle, ne change pas.
  */
 const FORMULES_ANCIENNES = new RegExp(
-  ["diagnostic\\sia", "45[\\s\\u00a0\\u202f]?min", "de 2 à 250 sal", "gren" + "oble"].join("|"),
+  ["diagnostic\\sia", "45[\\s\\u00a0\\u202f]?min", "de 2 à 250 sal"].join("|"),
   "i",
 );
+/** Ville hors maillage : jamais citée par la fiche d'une AUTRE ville ; sa propre page garde sa fiche et ses questions. */
+const citeUneVilleHorsMaillage = (texte: string, slug: string): boolean =>
+  [...VILLES_HORS_MAILLAGE].some((v) => v !== slug && texte.toLowerCase().includes(v));
+const aEcarter = (texte: string, slug: string): boolean =>
+  FORMULES_ANCIENNES.test(texte) || citeUneVilleHorsMaillage(texte, slug);
 
 /** Secteurs de la ville, tels que les données les portent (jamais inventés). */
 function secteursDeLaVille(ville: Ville): ReadonlyArray<string> {
@@ -62,13 +68,13 @@ export function CorpsVille2027({ ville }: { ville: Ville }) {
   const secteurSource = sourceSecteurs(ville);
   const a = aVille(ville.nameFr);
   const brute = ville.copy ? ficheLocale(ville.slug) : undefined;
-  const fiche = brute && !FORMULES_ANCIENNES.test(JSON.stringify(brute)) ? brute : undefined;
+  const fiche = brute && !aEcarter(JSON.stringify(brute), ville.slug) ? brute : undefined;
   const enBref = ville.copy
     ? enBrefVille(ville, region, secteursDeLaVille(ville), secteurSource !== null)
     : [];
   const faq = [
     ...faqVille(ville),
-    ...(brute ? brute.faqLocale.filter((f) => !FORMULES_ANCIENNES.test(`${f.q} ${f.a}`)) : []),
+    ...(brute ? brute.faqLocale.filter((f) => !aEcarter(`${f.q} ${f.a}`, ville.slug)) : []),
   ].map((f) => ({
     q: f.q,
     r: f.a,
@@ -194,14 +200,14 @@ export function CorpsVille2027({ ville }: { ville: Ville }) {
           <Faq id="faq-ville" questions={faq} jsonLd={false} />
         </Section>
 
-        <Section fond="mocha" etiquette="appel-titre">
+        <Section fond="mocha" etiquette="appel-titre" appelFinal>
           <AppelFinal
-            titre={`Une journée chez vous, ${a} : parlons-en ?`}
+            titre={`Une journée chez vous, ${a}\u00a0: parlons-en\u00a0?`}
             depuis={`ville-${ville.slug}-bas`.slice(0, 60)}
             titreId="appel-titre"
           />
         </Section>
-        <SignaturePageLocale className="p27-micro" />
+        <SignaturePageLocale className="p27-micro im-signature" />
       </div>
     </CadrePage2027>
   );

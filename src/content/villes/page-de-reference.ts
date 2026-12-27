@@ -15,6 +15,13 @@ export function aVille(nom: string): string {
   return `à ${nom}`;
 }
 
+/** « de Lyon », « d’Angers », « du Havre », « des Mureaux », « de La Rochelle ». */
+export function deVille(nom: string): string {
+  if (nom.startsWith("Le ")) return `du ${nom.slice(3)}`;
+  if (nom.startsWith("Les ")) return `des ${nom.slice(4)}`;
+  return /^[aeiouœ]/i.test(nom.normalize("NFD")) ? `d’${nom}` : `de ${nom}`;
+}
+
 export function aPageDeReference(villeSlug: string): boolean {
   return AVEC_PAGE.has(villeSlug);
 }

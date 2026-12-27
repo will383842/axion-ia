@@ -19,7 +19,12 @@ import {
 import { REGIONS } from "@/content/regions";
 import { VILLES, getVillesByRegion } from "@/content/villes";
 import { VILLES_INDEXEES } from "@/content/villes/villes-indexees";
-import { estOutreMer, FORMULE_TARIF_OUTRE_MER } from "@/content/villes/journee-ia-locale";
+import {
+  estOutreMer,
+  FORMULE_TARIF_OUTRE_MER,
+  secteursLisibles,
+} from "@/content/villes/journee-ia-locale";
+import { deVille } from "@/content/villes/page-de-reference";
 import { remplacerJetons } from "@/content/journee-ia-commun";
 import { REFONTE } from "@/lib/refonte/pages";
 
@@ -277,6 +282,38 @@ describe("pages rendues", () => {
     const t = texteDe(hub).replace(contenu.HUB.mentionsLegales, "");
     expect(t).not.toMatch(/grenoble/i);
     expect(texteDe(hub)).toContain(contenu.HUB.mentionsLegales);
+  });
+});
+
+describe("contrôle à l'écran du 27/12/2026", () => {
+  it("un seul encadré d'appel en bas : la section finale fait effacer la carte du pied", () => {
+    for (const { nom, html } of toutes.filter((x) => x.nom !== "hub"))
+      expect(html.match(/data-appel-final/g), nom).toHaveLength(1);
+  });
+
+  it("la signature est alignée sur la colonne du texte", () => {
+    for (const { nom, html } of toutes.filter((x) => x.nom !== "hub"))
+      expect(html, nom).toContain("im-signature");
+  });
+
+  it("Grenoble garde sa fiche locale et ses questions ; aucune autre ville ne la cite", () => {
+    const html = villes.find((x) => x.v.slug === "grenoble")!.html;
+    expect(html).toContain('id="fiche-locale"');
+    for (const { v, html: h } of villes.filter((x) => x.v.slug !== "grenoble"))
+      expect(texteDe(h), v.slug).not.toMatch(/grenoble/i);
+  });
+
+  it("un sigle de secteur garde ses majuscules", () => {
+    expect(secteursLisibles(["TPE artisanat BTP", "Commerce de proximité"])).toEqual([
+      "TPE artisanat BTP",
+      "commerce de proximité",
+    ]);
+  });
+
+  it("le nom de la ville est bien introduit : d’Angers, du Havre, des Mureaux", () => {
+    expect(
+      ["Lyon", "Angers", "Évry", "Le Havre", "Les Mureaux", "La Rochelle"].map(deVille),
+    ).toEqual(["de Lyon", "d’Angers", "d’Évry", "du Havre", "des Mureaux", "de La Rochelle"]);
   });
 });
 
