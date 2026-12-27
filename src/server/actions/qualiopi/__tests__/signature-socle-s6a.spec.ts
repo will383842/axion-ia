@@ -132,8 +132,16 @@ describe("lettre de mission : signée puis contresignée", () => {
     h.signer.mockResolvedValueOnce({ ok: true, signatureId: "s1", statutSignature: "partielle" });
     h.signer.mockResolvedValueOnce({ ok: true, signatureId: "s2", statutSignature: "signee" });
 
-    await signerLettreMissionFormateurAction({ documentGenereId: A, methode: "trace" });
-    await contresignerLettreMissionAction({ documentGenereId: A, methode: "trace" });
+    await signerLettreMissionFormateurAction({
+      documentGenereId: A,
+      methode: "trace",
+      mentionVersionAffichee: "doc-v4",
+    });
+    await contresignerLettreMissionAction({
+      documentGenereId: A,
+      methode: "trace",
+      mentionVersionAffichee: "doc-v4",
+    });
 
     expect(h.apres).toHaveBeenCalledTimes(2);
     expect(h.apres.mock.calls[0]![0]).toMatchObject({
@@ -159,10 +167,18 @@ describe("lettre de mission : signée puis contresignée", () => {
       sessionId: null,
       trainerId: "t-1",
     });
-    const r = await signerLettreMissionFormateurAction({ documentGenereId: A, methode: "trace" });
+    const r = await signerLettreMissionFormateurAction({
+      documentGenereId: A,
+      methode: "trace",
+      mentionVersionAffichee: "doc-v4",
+    });
     const inconnu = await (async () => {
       h.p.documentGenere.findUnique.mockResolvedValue(null);
-      return signerLettreMissionFormateurAction({ documentGenereId: B, methode: "trace" });
+      return signerLettreMissionFormateurAction({
+        documentGenereId: B,
+        methode: "trace",
+        mentionVersionAffichee: "doc-v4",
+      });
     })();
     expect(r).toEqual(inconnu);
     expect(h.apres).not.toHaveBeenCalled();

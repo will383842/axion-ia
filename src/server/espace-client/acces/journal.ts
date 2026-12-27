@@ -7,7 +7,14 @@
 import type { Prisma } from "../../../../prisma/generated/client";
 
 export type ActionAcces =
-  "lien_demande" | "lien_envoye" | "connexion" | "membre_invite" | "membre_retire" | "acces_coupes";
+  | "lien_demande"
+  | "lien_envoye"
+  | "connexion"
+  | "membre_invite"
+  | "membre_retire"
+  | "role_change"
+  | "adresse_changee"
+  | "acces_coupes";
 
 export interface EvenementAcces {
   readonly action: ActionAcces;

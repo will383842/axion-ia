@@ -38,6 +38,8 @@ export interface CreneauAffiche {
   horairesDemiJournee?: string;
   /** Mentions propres À CE créneau — jamais celles d'un autre. */
   mentions: string[];
+  /** Version de `mentions`, transmise avec la signature : le serveur refuse une page périmée. */
+  mentionVersion: string;
   /** Habillage 2027 : dessinées par la page (`EtiquetteEmargement2027.tsx`), affichage seulement. */
   etiquette?: React.ReactNode;
   precision?: React.ReactNode;
@@ -66,6 +68,7 @@ export interface EmargementFormProps {
     methode: "canvas" | "confirmation_accessible";
     imageDataUrl?: string;
     nomConfirme?: string;
+    mentionVersionAffichee: string;
   }) => Promise<{ ok: true; signatureId: string } | { ok: false; raison: string; message: string }>;
 }
 
@@ -107,14 +110,15 @@ export function EmargementForm({
 
   const pretASigner = accessible ? atteste && nom.trim() !== "" : image !== null;
 
-  function envoyer(creneauId: string) {
+  function envoyer(creneau: CreneauAffiche) {
     signaler();
     demarrer(async () => {
       const r = await signerAction({
         token,
-        creneauId,
+        creneauId: creneau.id,
         methode: accessible ? "confirmation_accessible" : "canvas",
         ...(accessible ? { nomConfirme: nom } : { imageDataUrl: image ?? "" }),
+        mentionVersionAffichee: creneau.mentionVersion,
       });
       if (!r.ok) {
         signaler(r.message, r.raison);
@@ -271,7 +275,7 @@ export function EmargementForm({
                 <div className="mt-4 flex flex-wrap gap-3">
                   <button
                     type="button"
-                    onClick={() => envoyer(c.id)}
+                    onClick={() => envoyer(c)}
                     disabled={!pretASigner || isPending}
                     aria-describedby={!pretASigner ? `aide-valider-${c.id}` : undefined}
                     className="bg-terracotta hover:bg-terracotta-deep rounded-md px-4 py-2 text-sm font-medium text-white disabled:opacity-50"

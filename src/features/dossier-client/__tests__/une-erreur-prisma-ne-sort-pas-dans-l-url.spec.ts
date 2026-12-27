@@ -21,6 +21,8 @@
  * `un-message-forge-ne-s-affiche-pas.spec.ts`).
  */
 
+import { inspect } from "node:util";
+
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 
@@ -150,6 +152,21 @@ describe("⛔ une erreur Prisma ne sort pas dans l'URL", () => {
       messageAffichable(new TypeError("Cannot read properties of undefined (reading 'id')")),
     ).toBe(MESSAGE_ERREUR_GENERIQUE);
     expect(messageAffichable("texte brut")).toBe(MESSAGE_ERREUR_GENERIQUE);
+  });
+
+  it("🔴 le journal du serveur ne garde que le NOM de l'erreur, jamais une adresse e-mail", () => {
+    const journal = vi.mocked(console.error);
+    const fuite = new Error('Invalid invocation:\n  data: { email: "camille@exemple.invalid" }');
+    fuite.name = "PrismaClientValidationError";
+    for (const e of [fuite, "camille@exemple.invalid", { email: "camille@exemple.invalid" }]) {
+      journal.mockClear();
+      expect(messageAffichable(e)).toBe(MESSAGE_ERREUR_GENERIQUE);
+      expect(journal).toHaveBeenCalledTimes(1);
+      expect(inspect(journal.mock.calls, { depth: null })).not.toContain("camille");
+    }
+    journal.mockClear();
+    messageAffichable(fuite);
+    expect(journal.mock.calls.flat().join(" ")).toContain("PrismaClientValidationError");
   });
 
   it("contre-témoin : un refus métier garde son texte, sur les deux chemins", async () => {

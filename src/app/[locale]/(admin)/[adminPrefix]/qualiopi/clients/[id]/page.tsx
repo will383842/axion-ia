@@ -19,7 +19,7 @@
  *
  * Server Component — auth + redirect, force-dynamic, noindex.
  *
- * ## Dossier client (chantier visio, PR 3) — sept onglets (Résumé, Rendez-vous, Questionnaire, E-mails, Prestations, Personnes, Devis et factures)
+ * ## Dossier client (chantier visio, PR 3) — les onglets (Résumé, Rendez-vous, Questionnaire, E-mails, Prestations, Personnes, Espace client, Devis et factures)
  *
  * « Pièces et facturation » (tout ce qui précède, inchangé) reste ouvert à tous
  * les rôles de la console : `gardePage("consultation")` reste EN TÊTE.
@@ -213,6 +213,7 @@ const ONGLETS_DOSSIER = [
   "emails",
   "prestations",
   "personnes",
+  "espace-client",
 ] as const;
 type Onglet = (typeof ONGLETS_DOSSIER)[number] | "devis-factures";
 
@@ -224,6 +225,7 @@ const LIBELLE_ONGLET: Readonly<Record<Onglet, string>> = {
   emails: "E-mails",
   prestations: "Prestations",
   personnes: "Personnes",
+  "espace-client": "Espace client",
   "devis-factures": "Devis et factures",
 };
 
@@ -239,11 +241,16 @@ const ANCIENS_ONGLETS: Readonly<Record<string, Onglet>> = {
 };
 
 /** L'onglet demandé, ramené à ce que le rôle peut voir. */
-function ongletAffiche(demande: string | undefined, voitEchanges: boolean): Onglet {
+function ongletAffiche(
+  demande: string | undefined,
+  voitEchanges: boolean,
+  voitEspaceClient: boolean,
+): Onglet {
   if (!voitEchanges) return "devis-factures";
   const d = ANCIENS_ONGLETS[demande ?? ""] ?? demande;
   if (d === "devis-factures") return "devis-factures";
   // L'onglet Activité n'existe que lorsque son lot l'a rempli.
+  if (d === "espace-client" && !voitEspaceClient) return "resume";
   if (d === "activite") return E.ONGLET_ACTIVITE_PRET ? "activite" : "resume";
   return (ONGLETS_DOSSIER as ReadonlyArray<string>).includes(d ?? "") ? (d as Onglet) : "resume";
 }
@@ -278,7 +285,8 @@ export default async function FicheClient360Page({ params, searchParams }: PageP
   // ── Dossier client : régime FILTRE (décision A2) ─────────────────────────
   // 🔴 La vérification du rôle PRÉCÈDE toute lecture du dossier : hors de la
   // liste, aucune requête n'est faite (pas seulement aucun rendu).
-  const onglet = ongletAffiche(sp.onglet, voitEchanges);
+  const voitEspaceClient = E.voitOngletEspaceClient(acces.role);
+  const onglet = ongletAffiche(sp.onglet, voitEchanges, voitEspaceClient);
   // N1 : seuls les messages scellés par nos actions s'affichent (un lien forgé, rien).
   const erreur = lireMessageDeRetour(sp, "erreur");
   const maintenant = new Date();
@@ -572,6 +580,9 @@ export default async function FicheClient360Page({ params, searchParams }: PageP
     );
   }
 
+  // Espace client (ADR 0086, lot L5) : l'emplacement rejuge le droit avant de lire.
+  if (onglet === "espace-client") contenuDossier = await abri(() => E.ongletEspaceClient(ctx));
+
   // « Facture établie hors console » : lecture d'appoint (une panne ne cache pas l'onglet).
   const factureHorsConsoleLe =
     voitEchanges && onglet === "devis-factures"
@@ -766,6 +777,7 @@ export default async function FicheClient360Page({ params, searchParams }: PageP
           current={onglet}
           options={([...ONGLETS_DOSSIER, "devis-factures"] as const)
             .filter((o) => o !== "activite" || E.ONGLET_ACTIVITE_PRET)
+            .filter((o) => o !== "espace-client" || voitEspaceClient)
             .map((o) => ({
               value: o,
               label: LIBELLE_ONGLET[o],
