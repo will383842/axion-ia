@@ -66,7 +66,7 @@ import { besoinDuBrut } from "@/server/calendly/type-rendez-vous";
 import { reponsesFormulaire } from "@/features/admin-rendezvous/a-venir";
 import { lireDemandeRendezVous } from "@/features/admin-rendezvous/demande-queries";
 import { libelleEmplacement } from "@/features/admin-rendezvous/bilan-rendez-vous";
-import { peutEngager } from "@/server/auth/habilitations";
+import { peutAgirSurLesApporteurs, peutEngager } from "@/server/auth/habilitations";
 
 export const dynamic = "force-dynamic";
 
@@ -352,24 +352,31 @@ export default async function AppelDetailPage({ params }: PageProps): Promise<Re
                   "contresigner",
                 )}
               />
-            ) : estAppelApporteur(event.eventTypeName) ? (
-              <IssueEchangeApporteurForm
-                peutRetenir={peutEngager(
-                  (session?.user as { role?: string } | undefined)?.role,
-                  "contresigner",
-                )}
-                calendlyEventId={event.id}
-                initial={
-                  suivi
-                    ? {
-                        issue: issueDepuisSuivi(suivi.issue, suivi.decision),
-                        noteSur20: suivi.noteSur20,
-                        justification: suivi.note,
-                        rappelLe: suivi.decision === "a_revoir" ? suivi.suiteLe : null,
-                      }
-                    : null
-                }
-              />
+            ) : typeRdv === "apporteur" ? (
+              // Formulaire réservé aux administrateurs, comme l'action.
+              peutAgirSurLesApporteurs((session?.user as { role?: string } | undefined)?.role) ? (
+                <IssueEchangeApporteurForm
+                  peutRetenir={peutEngager(
+                    (session?.user as { role?: string } | undefined)?.role,
+                    "contresigner",
+                  )}
+                  calendlyEventId={event.id}
+                  initial={
+                    suivi
+                      ? {
+                          issue: issueDepuisSuivi(suivi.issue, suivi.decision),
+                          noteSur20: suivi.noteSur20,
+                          justification: suivi.note,
+                          rappelLe: suivi.decision === "a_revoir" ? suivi.suiteLe : null,
+                        }
+                      : null
+                  }
+                />
+              ) : (
+                <p className="text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-muted)]">
+                  Le point de cet échange est réservé aux administrateurs.
+                </p>
+              )
             ) : (
               <SuiviRendezVousForm
                 calendlyEventId={event.id}

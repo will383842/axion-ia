@@ -89,6 +89,7 @@ vi.mock("@/lib/prisma", () => {
     },
     commissionApporteur: { findMany: async () => [], create: async () => ({ id: "comm-1" }) },
     activityLog: { create: async () => ({}) },
+    $executeRaw: async () => 1,
     $transaction: async (cb: (tx: unknown) => Promise<unknown>) => cb(prisma),
   };
   return { prisma };
@@ -137,6 +138,6 @@ describe("primes : la page et l'action sont toujours d'accord", () => {
     const bouton = /<button[^>]*>Valider</.exec(html)?.[0];
     expect(bouton).toBeDefined();
     expect(bouton?.includes("disabled")).toBe(!possible);
-    expect((await validerPrime(PRIME)).ok).toBe(possible);
+    expect((await validerPrime(PRIME, true)).ok).toBe(possible);
   });
 });

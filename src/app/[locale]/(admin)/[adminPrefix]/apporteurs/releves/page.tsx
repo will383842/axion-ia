@@ -1,6 +1,7 @@
 // Relevé mensuel des apporteurs : statistiques et liste des périodes. Écran de lecture ;
 // la préparation et l'envoi se font dans la page d'une période (`/releves/[periode]`).
 
+import type { Metadata } from "next";
 import Link from "next/link";
 
 import { AdminCard, AdminPageHeader } from "@/components/admin/ui";
@@ -12,6 +13,8 @@ import { lireVueStatistiques } from "@/features/apporteurs-reseau/releve-mensuel
 import { gardePage } from "@/server/auth/garde-page";
 import { CartesRelevesV10 } from "@/components/admin/apporteurs/v10/argent/CartesRelevesV10";
 import { consoleV10Active } from "@/features/apporteurs-reseau/design-v10/interrupteur-console-v10";
+
+export const metadata: Metadata = { title: "Relevés mensuels | Axion-IA.com Admin" };
 
 export const dynamic = "force-dynamic";
 

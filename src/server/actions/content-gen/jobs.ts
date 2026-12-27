@@ -33,6 +33,10 @@ import { CONTENT_GEN_JOB_OPTIONS } from "@/server/content-gen/queue/job-options"
 // centralisé : la mutation DB n'a lieu qu'APRÈS la vérification d'un job en vol,
 // ce qui élimine la fenêtre « queued en DB, absent de Redis » (zombie).
 import {
+  estArticleChaineTermine,
+  remettreArticleEnRelecture,
+} from "@/server/content-gen/recovery/article-a-relire";
+import {
   requeueContentGenJob,
   retirerRegenerationQualite,
 } from "@/server/content-gen/recovery/backlog-recovery";
@@ -290,6 +294,7 @@ export async function retryJob(id: string): Promise<ResultatAction> {
         targetSearchIntent: true,
         inputPayload: true,
         retryCount: true,
+        outputJsonRaw: true,
       },
     });
     if (!dbJob) {
@@ -318,6 +323,23 @@ export async function retryJob(id: string): Promise<ResultatAction> {
         ok: false,
         message:
           "Seules les générations en échec, annulées ou mises de côté peuvent être relancées.",
+      };
+    }
+    if (estArticleChaineTermine(dbJob.outputJsonRaw)) {
+      if (!(await remettreArticleEnRelecture(id, dbJob.status))) {
+        return { ok: false, message: "La génération vient de changer d'état : rechargez la page." };
+      }
+      revalidatePath(adminBase());
+      revalidatePath(`${adminBase()}/${id}`);
+      await logActivity({
+        session,
+        action: "content-gen.job.retry",
+        targetType: "ContentGenJob",
+        targetId: id,
+      });
+      return {
+        ok: true,
+        message: "Article déjà rédigé : il est remis en relecture, sans nouvel appel payant.",
       };
     }
     const queue = getContentGenQueue();
@@ -466,6 +488,7 @@ export async function retryAllFailed(): Promise<ResultatLot> {
         targetSearchIntent: true,
         inputPayload: true,
         retryCount: true,
+        outputJsonRaw: true,
       },
       take: 500, // cap raisonnable pour éviter saturation BullMQ d'un coup
     });
@@ -479,12 +502,17 @@ export async function retryAllFailed(): Promise<ResultatLot> {
     // les vrais enfilements ; les skips (job déjà en vol) et les erreurs sont
     // distingués dans les logs et le journal d'activité.
     let enqueued = 0;
+    let aRelire = 0;
     const skippedInFlight: string[] = [];
     const notEnqueued: string[] = [];
     for (const f of failed) {
       try {
         // Fix 2026-07-17 (conservé) — isolation par job : une exception au job k
         // ne doit pas empêcher k+1..N d'être repris.
+        if (estArticleChaineTermine(f.outputJsonRaw)) {
+          if (await remettreArticleEnRelecture(f.id, "failed")) aRelire++;
+          continue;
+        }
         const enfile = await requeueContentGenJob(queue, f, { effacerBrouillon: true });
         if (enfile) enqueued++;
         else skippedInFlight.push(f.id);
@@ -513,6 +541,7 @@ export async function retryAllFailed(): Promise<ResultatLot> {
       targetType: "ContentGenJob",
       changes: {
         count: enqueued,
+        remisEnRelecture: aRelire,
         selected: failed.length,
         skippedInFlight: skippedInFlight.length,
         notEnqueued: notEnqueued.length,
@@ -523,6 +552,9 @@ export async function retryAllFailed(): Promise<ResultatLot> {
       count: enqueued,
       message:
         `${pluriel(enqueued, "job", "relancé")}.` +
+        (aRelire > 0
+          ? ` ${aRelire} article(s) déjà rédigé(s) remis en relecture, sans nouvel appel payant.`
+          : "") +
         (skippedInFlight.length > 0
           ? ` ${skippedInFlight.length} déjà en cours (non touchés).`
           : "") +

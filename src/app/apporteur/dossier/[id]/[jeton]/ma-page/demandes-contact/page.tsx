@@ -103,7 +103,7 @@ export default async function DemandesContactPage({
               )}
               {d.avecCoordonnees ? (
                 d.masquee ? null : (
-                  <ul className="mt-1 space-y-1">
+                  <ul className="mt-1 space-y-1 [overflow-wrap:anywhere]">
                     {d.entreprise ? <li>{d.entreprise}</li> : null}
                     {d.contact ? <li>{d.contact}</li> : null}
                     {d.telephone ? <li>{d.telephone}</li> : null}

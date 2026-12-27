@@ -3,6 +3,7 @@
 // Préparer, recalculer, écarter, rétablir n'envoient rien ; « Envoyer à tout le monde »,
 // « Renvoyer les échecs » et « Envoyer ce rectificatif » font partir des e-mails (confirmation saisie).
 
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -23,6 +24,8 @@ import {
 } from "@/features/apporteurs-reseau/releve-mensuel/statistiques";
 import { gardePage } from "@/server/auth/garde-page";
 import { peutEngager, peutOuvrirDossierApporteur } from "@/server/auth/habilitations";
+
+export const metadata: Metadata = { title: "Relevés du mois | Axion-IA.com Admin" };
 
 export const dynamic = "force-dynamic";
 

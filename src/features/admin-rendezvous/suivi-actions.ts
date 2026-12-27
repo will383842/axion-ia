@@ -21,7 +21,9 @@ import { prisma } from "@/lib/prisma";
 import { adminPath } from "@/lib/admin-path";
 import { peutVoirLesAppels } from "@/features/admin-calendly/acces";
 import { enregistrerSuivi } from "@/features/dossier-client/suivi";
+import { estRendezVousApporteur } from "@/server/calendly/appel-apporteur";
 import { estEchangeFormateur } from "@/server/calendly/echange-formateur";
+import { peutAgirSurLesApporteurs } from "@/server/auth/habilitations";
 import { lireEtatsEntree } from "@/server/qualiopi/formateurs-independants/etats-entree";
 import { MESSAGE_ECHANGE_FORMATEUR } from "./point-formateur";
 import { lireFormulaireSuivi, normaliserSuivi, suiviSchema } from "./suivi";
@@ -54,6 +56,12 @@ export async function enregistrerSuiviAction(
       select: { id: true, eventTypeName: true, typeRendezVous: true },
     });
     if (!existe) return { etat: "erreur", message: "Rendez-vous introuvable." };
+    if (estRendezVousApporteur(existe) && !peutAgirSurLesApporteurs(role)) {
+      return {
+        etat: "erreur",
+        message: "Votre rôle ne permet pas de faire le point de cet échange.",
+      };
+    }
     // Lot B (M17) : suivi des échanges formateurs allumé, un échange formateur ne se
     // conclut jamais ici (sinon il sortirait de la tuile sans issue, sans e-mail ni fiche).
     if (estEchangeFormateur(existe) && (await lireEtatsEntree()).suivi_echange === true) {

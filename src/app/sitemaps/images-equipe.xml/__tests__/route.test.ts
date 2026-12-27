@@ -194,7 +194,7 @@ describe("GET /sitemaps/images-equipe.xml", () => {
       `<image:loc>${SITE_URL}/illustrations/axion-ia-williams-jullin-fondateur-portrait.avif</image:loc>`,
     );
     // 22/12/2026 : le plan annonce les vignettes réellement affichées par la fiche, plus les portraits retirés.
-    expect(LIENS_FICHES_FONDATEUR).toHaveLength(14);
+    expect(LIENS_FICHES_FONDATEUR).toHaveLength(13);
     for (const l of LIENS_FICHES_FONDATEUR)
       expect(xml).toContain(`<image:loc>${SITE_URL}${l.vignette}</image:loc>`);
     expect(xml).not.toContain("home-founder-william");
