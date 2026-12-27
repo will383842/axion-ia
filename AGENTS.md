@@ -433,10 +433,10 @@ change :
 - le bouton « Redeploy » du worker relance **la dernière image mise en ligne**, plus la tête de `main` ;
 - image absente pour un lot : `deploy_worker` échoue avant le POST, le site est en ligne et l'ancien worker
   reste en service. « Redeploy » ne répare pas ce cas : relancer le workflow de mise en ligne (lancement
-  manuel, sur demande de Will) ;
+  manuel, sur demande du fondateur) ;
 - retour arrière forcé du site (`forcer`) : `worker-latest` n'est pas touchée, le worker ne recule pas.
 
-**Bascule (accord de Will requis)** : `worker-latest` existe et correspond au commit en ligne, lecture
+**Bascule (accord du fondateur requis)** : `worker-latest` existe et correspond au commit en ligne, lecture
 anonyme possible, deux lots de suite avec une image prête, aucune migration en attente. Puis
 `coolify-worker-source-image.yml` en essai (`cible=pull`), puis avec `appliquer` et
 `confirmation=BASCULER` (vérifier dans Coolify que l'auto-déploiement du worker est coupé), puis **aussitôt**
