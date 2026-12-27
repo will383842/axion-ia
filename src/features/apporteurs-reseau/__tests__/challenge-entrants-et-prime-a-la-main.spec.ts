@@ -31,6 +31,7 @@ vi.mock("../annuaire", () => ({
 }));
 vi.mock("../siret-apporteur", () => ({ siretDe: async () => null }));
 vi.mock("../primes-contrat-en-vigueur", () => ({
+  voiesDesPrimes: async (l: Array<{ id: string }>) => new Map(l.map((x) => [x.id, "autofacture"])),
   apporteursCouvertsParLesPrimes: async (l: Array<{ id: string }>) => new Set(l.map((a) => a.id)),
 }));
 vi.mock("../commissions", () => ({
@@ -48,7 +49,7 @@ import {
 } from "../actions-primes-console";
 import { verifierAmelioration } from "../challenge-avenant";
 import { constaterChallenges, constaterChallengesAvecEtat } from "../challenge-constat";
-import { familleDAttribution, repartirJournees } from "../challenge-regles";
+import { empreinteChallenge, familleDAttribution, repartirJournees } from "../challenge-regles";
 
 const DEC = "5b0c7e0e-6f0e-4d57-9a64-0d9d6b1f4a10";
 const JAN = "6b0c7e0e-6f0e-4d57-9a64-0d9d6b1f4a11";
@@ -109,6 +110,22 @@ const jamaisDeuxFois = () => {
     expect(n).toBeLessThanOrEqual((devis!["lignes"] as Array<{ quantite: number }>)[0]!.quantite);
   }
 };
+/** L'empreinte posée à la publication, niveaux compris. À rappeler si un essai change la règle. */
+const figer = () => {
+  const jour = (v: unknown) => (v as Date).toISOString().slice(0, 10);
+  for (const c of h.e.challenges)
+    c["reglementSha256"] = empreinteChallenge(
+      {
+        ...c,
+        debutLe: jour(c["debutLe"]),
+        finLe: jour(c["finLe"]),
+        paiementJusquAu: jour(c["paiementJusquAu"]),
+      } as never,
+      (h.e.paliers as ReturnType<typeof paliers>)
+        .filter((p) => p.challengeId === c["id"])
+        .map((p) => ({ marche: p.rang, seuil: p.seuilJournees, montantHtCents: p.montantHtCents })),
+    );
+};
 /** La console exige des UUID : le faux donne des identifiants courts. */
 const uuid = (n: number) => `9c1d0f3a-2b4e-4c8a-8f55-3a7e6d5c4b2${n}`;
 
@@ -143,6 +160,7 @@ beforeEach(() => {
     ],
     apporteurs: [fiche(A1, "2026-12-01"), fiche(A2, "2026-10-01")],
   });
+  figer();
 });
 afterEach(() => {
   delete process.env.APPORTEUR_CHALLENGES_PALIERS_ENABLED;
@@ -302,6 +320,50 @@ describe("R09 : amélioration pour tous", () => {
   });
 });
 
+describe("prime à la main validée, puis une marche ajoutée", () => {
+  it("le constat ne crée aucun complément : elle se règle à la main", async () => {
+    const f = vente(A1, "2027-02-10", 9);
+    const numero = String(h.e.factures.find((x) => x["id"] === f)!["numero"]);
+    expect(await creerPrimeManuelle(DEC, A1, [numero], "pièces")).toEqual({ ok: true });
+    prime(DEC)!["id"] = uuid(1);
+    expect(await validerPrime(uuid(1), true)).toEqual({ ok: true });
+    const avant = h.e.versements!.length;
+    const marches = [...DECEMBRE.slice(0, 2), [8, 7_777], DECEMBRE[2]] as const;
+    expect(
+      await appliquerAmelioration(
+        DEC,
+        {
+          paliers: marches.map(([seuil, montantHtCents]) => ({ seuil, montantHtCents })),
+          complement: "Une marche s'ajoute pour tous.",
+        },
+        "décision écrite",
+      ),
+    ).toEqual({ ok: true });
+    await constaterChallenges(FEVRIER);
+    expect(h.e.versements).toHaveLength(avant);
+  });
+});
+
+describe("niveaux changés hors publication (contrôle d'empreinte)", () => {
+  it("ni prime à la main, ni amélioration : rien n'est écrit", async () => {
+    const f = vente(A1, "2027-02-10", 2);
+    const numero = String(h.e.factures.find((x) => x["id"] === f)!["numero"]);
+    (h.e.paliers as ReturnType<typeof paliers>)[2]!.montantHtCents = 12_000;
+    expect(await creerPrimeManuelle(DEC, A1, [numero], "pièces")).toMatchObject({
+      code: "niveaux_modifies",
+    });
+    expect(
+      await appliquerAmelioration(
+        DEC,
+        { paliers: [{ seuil: 12, montantHtCents: 11_111 }], complement: "Ajout." },
+        "décision écrite",
+      ),
+    ).toMatchObject({ code: "niveaux_modifies" });
+    expect(h.e.primes).toHaveLength(0);
+    expect(h.e.challenges[0]!["version"]).toBeUndefined();
+  });
+});
+
 describe("R11 : prime créée à la main", () => {
   const numero = (f: string) => String(h.e.factures.find((x) => x["id"] === f)!["numero"]);
 
@@ -371,6 +433,38 @@ describe("ventes remboursées et prime à la main : l'argent suit", () => {
     jamaisDeuxFois();
   });
 
+  it("ventes changées entre la lecture et l'écriture : rien n'est écrit", async () => {
+    const l = [1, 2, 3, 4, 5, 6].map(() => vente(A1, "2026-12-10"));
+    await constaterChallenges(FEVRIER);
+    await validerLaPrime(DEC, 6);
+    annulerVente(l[0]!);
+    vente(A1, "2027-01-10");
+    vente(A1, "2027-01-11");
+    const { prisma } = await import("@/lib/prisma");
+    const transaction = prisma.$transaction;
+    let change: unknown[] | null = null;
+    // Un autre geste change la prime juste avant la relecture sous le verrou des ventes.
+    const espion = vi.spyOn(prisma, "$transaction").mockImplementation(((cb: never) => {
+      const i = h.e.primes.findIndex((p) => p["challengeId"] === DEC);
+      const lire = prisma.challengePrime.findMany;
+      const relecture = vi.spyOn(prisma.challengePrime, "findMany").mockImplementation((async (
+        a: Parameters<typeof lire>[0],
+      ) => {
+        if (a?.where?.apporteurId === A1 && a.where.statut === "validee" && !change) {
+          change = (h.e.primes[i]!["preuves"] as unknown[]).slice(1);
+          h.e.primes[i] = { ...h.e.primes[i]!, preuves: change };
+        }
+        relecture.mockRestore();
+        return lire(a);
+      }) as never);
+      return transaction(cb);
+    }) as never);
+    await constaterChallenges(FEVRIER);
+    espion.mockRestore();
+    expect(change).not.toBeNull();
+    expect(prime(DEC)?.["preuves"]).toEqual(change);
+  });
+
   it("une prime validée rend le surplus dont son niveau n'a plus besoin", async () => {
     vente(A1, "2026-12-10", 5);
     vente(A1, "2027-01-10");
@@ -398,6 +492,7 @@ describe("ventes remboursées et prime à la main : l'argent suit", () => {
 
   it("le constat ne réécrit jamais une prime à la main encore à valider", async () => {
     h.e.challenges = [challenge({ id: DEC, seuil: 2, primeHtCents: 1_111 })];
+    figer();
     const f = vente(A1, "2027-02-10", 2);
     await creerPrimeManuelle(DEC, A1, [numero(f)], "sur pièces");
     vente(A1, "2026-12-10", 6);
@@ -594,6 +689,7 @@ describe("règles gardées par un test (5245-B)", () => {
       entrantsDepuis: null,
       entrantsJusquAu: null,
     });
+    figer();
     vente(A1, "2027-01-12", 2);
     await constaterChallenges(FEVRIER);
     prime(DEC)!["id"] = uuid(1);
@@ -702,6 +798,7 @@ describe("défauts trouvés en relecture 5245-2", () => {
         [6, 6_000],
       ]),
     ];
+    figer();
     /** Une vente de janvier dont le rang dans le tri des factures est choisi. */
     const rangee = (rang: string) => {
       const f = vente(A1, "2027-01-12");
@@ -760,6 +857,7 @@ describe("défauts trouvés en relecture 5245-2", () => {
     h.e.challenges = [h.e.challenges[0]!];
     h.e.challenges[0]!["reglement"] =
       "Prix : une Journée compte seulement si son prix net facturé, remises déduites, est d’au moins 700 € HT.";
+    figer();
     const f = commande(h.e, {
       apporteurId: A1,
       journees: 2,

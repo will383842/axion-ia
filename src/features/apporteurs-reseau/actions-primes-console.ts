@@ -33,6 +33,7 @@ import { lireEntrepriseParSiren, lireRegistre } from "./annuaire";
 import { jourParis } from "./autofacture-donnees";
 import { annulerCommission } from "./ajustement";
 import { prevenirAjustement, prevenirRetenue } from "./avoir-client";
+import { afficheDepuisBase } from "./challenge-affiche-cartes";
 import { verifierAmelioration, type DemandeAmelioration } from "./challenge-avenant";
 import {
   constaterChallengesAvecEtat,
@@ -1757,6 +1758,8 @@ export async function creerPrimeManuelle(
       ])
     ).get(challenge.id);
     if (!paliers) return refus("source");
+    const aNiveaux = challenge.version != null || challenge.niveau != null || paliers.length > 1;
+    if (aNiveaux && !niveauxPubliesIntacts(challenge, paliers)) return refus("niveaux_modifies");
     const tenues = enTexte(await journeesTenuesAilleurs(prisma, challenge, apporteurId));
     const recompte = await recompterPrime(
       { ...challenge, seuil: paliers[0]!.seuil, pieces },
@@ -1853,6 +1856,8 @@ export async function appliquerAmelioration(
     await rattraperPaliers([lu]);
     const paliers = (await lirePaliers([lu])).get(c.id);
     if (!paliers) return refus("source");
+    const aNiveaux = c.version != null || c.niveau != null || paliers.length > 1;
+    if (aNiveaux && !niveauxPubliesIntacts(c, paliers)) return refus("niveaux_modifies");
     // La plus haute marche déjà engagée : elle et celles d'en dessous ne bougent plus.
     const primes = await prisma.challengePrime.findMany({ where: { challengeId } });
     const versements = await prisma.challengePrimeVersement.findMany({
@@ -1880,7 +1885,8 @@ export async function appliquerAmelioration(
     if (!apres.ok) return { ok: false, code: "amelioration", message: apres.erreur };
     const version = (c.version ?? 1) + 1;
     const premier = apres.paliers[0]!;
-    const empreinte = empreinteChallenge({
+    // Les mêmes entrées qu'à la publication, niveaux compris : le constat et la validation les relisent.
+    const regle = {
       titre: c.titre,
       debutLe: enJour(c.debutLe)!,
       finLe: enJour(c.finLe)!,
@@ -1890,8 +1896,9 @@ export async function appliquerAmelioration(
       seuil: premier.seuil,
       primeHtCents: premier.montantHtCents,
       reglement: apres.reglement,
-      affiche: c.affiche as never,
-    });
+      affiche: afficheDepuisBase(c.affiche),
+    };
+    const empreinte = empreinteChallenge(regle, apres.paliers);
     const fait = await prisma.$transaction(async (tx) => {
       const u = await tx.challengeApporteur.updateMany({
         where: { id: challengeId, statut: "publie", version: c.version ?? null },
