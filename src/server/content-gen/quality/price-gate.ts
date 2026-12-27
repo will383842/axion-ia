@@ -124,11 +124,10 @@ const MONTANT_AVEC_OU_SANS_SEPARATEUR = PATTERN_AMOUNT_EUR.source.replace(
 );
 
 /**
- * Suite d'un mot dont « Eur » n'est que le début : « 2025 Eurostat », « 2026 Européennes », « 2024 EURL ».
- * Liste fermée : un montant collé à la suite (« 3500 eurosHT », « 3500 EURTTC ») reste lu comme un prix.
+ * Suite d'un mot dont « Eur » n'est que le début : « 2025 Eurostat », « 2026 Euribor », « 2024 EURL ».
+ * On reconnaît les fins de prix, peu nombreuses (« euros », « eurosHT », « EURTTC »), pas les mots.
  */
-const SUITE_DE_MOT_EN_EUR =
-  /^(?:op|ostat|onext|ofound|ozone|ocode|or[ée]gion|atom|l\b|e\b|[êe]ka)/i;
+const SUITE_DE_MOT_EN_EUR = /^(?!(?:os?)?(?:ht(?:va)?|ttc)?(?!\p{L}))\p{L}/iu;
 
 /** Montant en euros d'un texte capturé (« 35 M€ », « 7,5 M€ », « 35 000 000 € ») ; NaN si illisible. */
 function montantEnEuros(raw: string): number {
@@ -139,7 +138,8 @@ function montantEnEuros(raw: string): number {
     return Number.parseFloat(num.replace(/\s/g, "").replace(",", ".")) * 1e6;
   if (/k\s*€\s*$/.test(brut))
     return Number.parseFloat(num.replace(/\s/g, "").replace(",", ".")) * 1e3;
-  return Number.parseInt(num.replace(/[^\d]/g, ""), 10);
+  // Les centimes ne comptent pas : « 10000,00 € » vaut 10 000, pas un million.
+  return Number.parseInt(num.replace(/[.,]\d{1,2}$/, "").replace(/[^\d]/g, ""), 10);
 }
 
 /**

@@ -14,6 +14,11 @@ describe("montant écrit sans séparateur de milliers", () => {
     ["Comptez 3500 EUR HT.", 3500],
     ["Comptez 3500 eurosHT.", 3500],
     ["Comptez 3500 EURTTC.", 3500],
+    ["Comptez 3500 euroTTC.", 3500],
+    ["Comptez 3500 eurosHTVA.", 3500],
+    ["Comptez 3500 euro.", 3500],
+    ["<table><tr><td>3500 euros</td><td>par mois</td></tr></table>", 3500],
+    ["Forfait <strong>3500 euros</strong>par mois.", 3500],
     ["Selon Eurostat 2025, comptez 3500 euros.", 3500],
     ["Notre audit coûte 3 500 €.", 3500],
     ["Notre audit coûte 3.500 €.", 3500],
@@ -35,8 +40,20 @@ describe("montant écrit sans séparateur de milliers", () => {
     "Le programme Horizon 2020 Europe.",
     "Créée en 2024, EURL ou SASU ? En 2024 EURL.",
     "Un marché de 500 européens.",
+    "Notre taux suit l'indice 2026 Euribor.",
+    "Nos équipes étaient au salon SIDO 2025 Eurexpo Lyon.",
+    "Nos visites 2025 EuraTechnologies à Lille.",
+    "Trafic 2025 Eurostar et chiffres 2025 Eurosystème.",
+    "En 2025 eurêka, nos PME avancent.",
+    "<h2>Nos chiffres 2024</h2><p>Eurométropole de Strasbourg.</p>",
+    "<table><tr><td>2026</td><td>Euribor</td></tr></table>",
   ])("prix officiel, ou pas un montant en euros : %s", (texte) => {
     expect(valeurs(texte)).toEqual([]);
+  });
+
+  it("une petite amende avec centimes n'est pas prise pour un million", () => {
+    const texte = "Une amende de 10000,00 € ou 2 % du chiffre d'affaires.";
+    expect(findNonSsotPrices(texte, { sanctionsLegalesTolerees: true })).toHaveLength(1);
   });
 
   it("une amende légale sans séparateur reste tolérée sur demande", () => {
