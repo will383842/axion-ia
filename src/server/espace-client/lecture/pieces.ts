@@ -12,10 +12,14 @@ import type { RoleEspaceClient } from "@/server/qualiopi/espace-client/acces-mem
 import {
   inscriptionsVisiblesPar,
   SELECT_INSCRIPTION,
+  sessionsSansAutreEntreprise,
   type InscriptionLue,
   type PerimetreClient,
 } from "@/server/qualiopi/espace-client/perimetre-espace-client";
-import { clausesPiecesPour, peutVoir } from "@/server/qualiopi/espace-client/pieces-visibles";
+import {
+  clausesPiecesPour,
+  typesDocumentVisibles,
+} from "@/server/qualiopi/espace-client/pieces-visibles";
 import type { PrestationVue } from "@/server/qualiopi/espace-client/vue-prestations";
 
 import { Prisma, type DocumentType } from "../../../../prisma/generated/client";
@@ -31,6 +35,12 @@ import {
   type PieceVue,
   type TypePiece,
 } from "./types";
+
+/** La base, ou la transaction de qui relit une pièce avant de la servir. */
+type Lecteur = Pick<
+  Prisma.TransactionClient,
+  "devis" | "documentGenere" | "enrollment" | "factureFormation" | "trainingSession"
+>;
 
 // ── La clause commune ────────────────────────────────────────────────────────
 
@@ -82,12 +92,13 @@ export type Fichier = Prisma.DocumentGenereGetPayload<{ select: typeof SELECT_FI
  * le type attendu. `FactureFormation.documentId` n'a pas de relation Prisma : d'où la lecture à part.
  */
 async function lireFichiersLies(
+  db: Lecteur,
   ids: readonly (string | null)[],
   types: readonly DocumentType[],
 ): Promise<ReadonlyMap<string, Fichier>> {
   const connus = ids.filter((id): id is string => id !== null);
   if (connus.length === 0) return new Map();
-  const lus = await prisma.documentGenere.findMany({
+  const lus = await db.documentGenere.findMany({
     where: { AND: [DOCUMENT_SERVABLE, { id: { in: connus }, type: { in: [...types] } }] },
     select: SELECT_FICHIER,
   });
@@ -97,14 +108,78 @@ async function lireFichiersLies(
 const typeDeFacture = (f: { readonly avoirDeId: string | null }) =>
   f.avoirDeId === null ? ("facture" as const) : ("avoir" as const);
 
-/** Le fichier de cette facture, s'il est bien du type annoncé. */
-const fichierDeFacture = (
-  f: { readonly avoirDeId: string | null; readonly documentId: string | null },
-  fichiers: ReadonlyMap<string, Fichier>,
-): Fichier | null => {
-  const d = fichiers.get(f.documentId ?? "");
-  return d?.type === typeDeFacture(f) ? d : null;
-};
+const SELECT_FACTURE = {
+  id: true,
+  numero: true,
+  avoirDeId: true,
+  documentId: true,
+  sessionId: true,
+  enrollmentId: true,
+  avoirDe: { select: { sessionId: true, enrollmentId: true } },
+} as const satisfies Prisma.FactureFormationSelect;
+type FactureLue = Prisma.FactureFormationGetPayload<{ select: typeof SELECT_FACTURE }>;
+
+/**
+ * La session dont le fichier de cette facture nomme TOUS les inscrits : émise au niveau de la session, elle
+ * les écrit dans sa désignation. Celle d'une place n'en nomme qu'un. L'avoir reprend sa facture d'origine.
+ */
+function sessionNommee(f: FactureLue): string | null {
+  const origine = f.avoirDe ?? f;
+  return origine.enrollmentId === null ? origine.sessionId : null;
+}
+
+/**
+ * Le fichier de chaque facture DÉJÀ autorisée, s'il est du type annoncé et ne nomme le salarié d'aucune
+ * autre entreprise. Sinon elle n'y est pas : la ligne reste, sans bouton.
+ */
+async function lireFichiersDeFactures(
+  db: Lecteur,
+  perimetre: PerimetreClient,
+  factures: readonly FactureLue[],
+): Promise<ReadonlyMap<string, Fichier>> {
+  const ids = [...new Set(factures.flatMap((f) => sessionNommee(f) ?? []))];
+  const [fichiers, sessions] = await Promise.all([
+    lireFichiersLies(
+      db,
+      factures.map((f) => f.documentId),
+      ["facture", "avoir"],
+    ),
+    ids.length === 0
+      ? []
+      : db.trainingSession.findMany({
+          where: { AND: [sessionsSansAutreEntreprise(perimetre), { id: { in: ids } }] },
+          select: { id: true },
+        }),
+  ]);
+  const propres = new Set(sessions.map((s) => s.id));
+  return new Map(
+    factures.flatMap((f): [string, Fichier][] => {
+      const d = fichiers.get(f.documentId ?? "");
+      if (d?.type !== typeDeFacture(f)) return [];
+      const nommee = sessionNommee(f);
+      return nommee === null || propres.has(nommee) ? [[f.id, d]] : [];
+    }),
+  );
+}
+
+/**
+ * Les inscriptions qui peuvent rendre un certificat visible : celles des seules sessions qui portent une
+ * telle pièce. Aucune borne de nombre : une inscription oubliée cacherait un certificat.
+ */
+async function lireInscriptions(
+  db: Lecteur,
+  perimetre: PerimetreClient,
+  role: RoleEspaceClient,
+  piece: Prisma.DocumentGenereWhereInput,
+): Promise<readonly InscriptionLue[]> {
+  const types = typesDocumentVisibles(role, "certificats");
+  if (types.length === 0) return [];
+  const documents = { some: { AND: [{ type: { in: types } }, piece] } };
+  return db.enrollment.findMany({
+    where: { AND: [inscriptionsVisiblesPar(perimetre), { session: { documents } }] },
+    select: SELECT_INSCRIPTION,
+  });
+}
 
 // ── Une pièce ────────────────────────────────────────────────────────────────
 
@@ -115,21 +190,25 @@ export interface PieceTrouvee {
   readonly fichier: Fichier | null;
 }
 
-/** `null` : hors périmètre, hors rôle, hors liste blanche, annulée, ou absente. Rien ne les distingue. */
+/**
+ * `null` : hors périmètre, hors rôle, hors liste blanche, annulée, ou absente. Rien ne les distingue.
+ * `db` : la transaction qui relit la pièce juste avant de la servir.
+ */
 export async function trouverPiece(
   perimetre: PerimetreClient,
   role: RoleEspaceClient,
   genre: GenrePiece,
   id: string,
+  db: Lecteur = prisma,
 ): Promise<PieceTrouvee | null> {
   if (genre === "devis") {
     const { devis } = clausesServables(perimetre, role, []);
-    const d = await prisma.devis.findFirst({
+    const d = await db.devis.findFirst({
       where: { AND: [devis, { id }] },
       select: { numero: true, documentGenereId: true },
     });
     if (d === null) return null;
-    const fichiers = await lireFichiersLies([d.documentGenereId], ["devis"]);
+    const fichiers = await lireFichiersLies(db, [d.documentGenereId], ["devis"]);
     return {
       type: "devis",
       numero: d.numero,
@@ -139,26 +218,18 @@ export async function trouverPiece(
 
   if (genre === "facture") {
     const { factures } = clausesServables(perimetre, role, []);
-    const f = await prisma.factureFormation.findFirst({
+    const f = await db.factureFormation.findFirst({
       where: { AND: [factures, { id }] },
-      select: { numero: true, avoirDeId: true, documentId: true },
+      select: SELECT_FACTURE,
     });
     if (f === null) return null;
-    const fichiers = await lireFichiersLies([f.documentId], ["facture", "avoir"]);
-    return { type: typeDeFacture(f), numero: f.numero, fichier: fichierDeFacture(f, fichiers) };
+    const fichiers = await lireFichiersDeFactures(db, perimetre, [f]);
+    return { type: typeDeFacture(f), numero: f.numero, fichier: fichiers.get(f.id) ?? null };
   }
 
-  // Les seules inscriptions utiles : celles de la session de cette pièce. Aucune borne de nombre.
-  const inscriptions = peutVoir(role, "certificats")
-    ? await prisma.enrollment.findMany({
-        where: {
-          AND: [inscriptionsVisiblesPar(perimetre), { session: { documents: { some: { id } } } }],
-        },
-        select: SELECT_INSCRIPTION,
-      })
-    : [];
+  const inscriptions = await lireInscriptions(db, perimetre, role, { id });
   const { documents } = clausesServables(perimetre, role, inscriptions);
-  const d = await prisma.documentGenere.findFirst({
+  const d = await db.documentGenere.findFirst({
     where: { AND: [documents, { id }] },
     select: SELECT_FICHIER,
   });
@@ -222,13 +293,7 @@ async function listerPieces(
   perimetre: PerimetreClient,
   role: RoleEspaceClient,
 ): Promise<{ readonly lignes: readonly Ligne[]; readonly tronque: boolean }> {
-  const inscriptions = peutVoir(role, "certificats")
-    ? await prisma.enrollment.findMany({
-        where: inscriptionsVisiblesPar(perimetre),
-        select: SELECT_INSCRIPTION,
-        ...PAGE,
-      })
-    : [];
+  const inscriptions = await lireInscriptions(prisma, perimetre, role, {});
   const clauses = clausesServables(perimetre, role, inscriptions);
   const [devis, factures, documents] = await Promise.all([
     prisma.devis.findMany({
@@ -246,14 +311,10 @@ async function listerPieces(
     prisma.factureFormation.findMany({
       where: clauses.factures,
       select: {
-        id: true,
-        numero: true,
+        ...SELECT_FACTURE,
         statut: true,
-        avoirDeId: true,
-        documentId: true,
         emiseAt: true,
         createdAt: true,
-        sessionId: true,
         devisId: true,
         auditMissionId: true,
         coachingContractId: true,
@@ -268,13 +329,11 @@ async function listerPieces(
   ]);
   const [pdfDevis, pdfFactures] = await Promise.all([
     lireFichiersLies(
+      prisma,
       devis.map((d) => d.documentGenereId),
       ["devis"],
     ),
-    lireFichiersLies(
-      factures.map((f) => f.documentId),
-      ["facture", "avoir"],
-    ),
+    lireFichiersDeFactures(prisma, perimetre, factures),
   ]);
   const liens = await lireLiensDeSignature([...documents, ...pdfDevis.values()]);
 
@@ -308,7 +367,7 @@ async function listerPieces(
           famille: FAMILLE[type],
           numero: f.numero,
           date: f.emiseAt ?? f.createdAt,
-          servable: fichierDeFacture(f, pdfFactures) !== null,
+          servable: pdfFactures.has(f.id),
           statut: f.statut,
           signature: null,
         },
@@ -337,9 +396,7 @@ async function listerPieces(
     (a, b) =>
       b.piece.date.getTime() - a.piece.date.getTime() || a.piece.id.localeCompare(b.piece.id),
   );
-  const depasse = [inscriptions, devis, factures, documents, lignes].some(
-    (l) => l.length > MAX_AFFICHES,
-  );
+  const depasse = [devis, factures, documents, lignes].some((l) => l.length > MAX_AFFICHES);
   return { lignes: lignes.slice(0, MAX_AFFICHES), tronque: depasse };
 }
 

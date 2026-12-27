@@ -15,6 +15,7 @@ import {
   inscriptionsVisiblesPar,
   missionsVisiblesPar,
   projetsVisiblesPar,
+  sessionsSansAutreEntreprise,
   sessionsVisiblesPar,
   type FicheLue,
   type FusionLue,
@@ -109,7 +110,7 @@ const ATTENDU_A: Record<string, string[]> = {
     "avoir-place-inter-a",
     "avoir-place-de-a-passee-a-b",
   ],
-  documentsDeSessionVisiblesPar: ["convention-intra-a", "convention-inter-a", "programme-intra-a"],
+  documentsDeSessionVisiblesPar: ["convention-intra-a", "programme-intra-a", "programme-inter-a"],
   documentsNominatifsVisiblesPar: certificats("intra-a", "repassee-a"),
   documentsProjetVisiblesPar: ["a", "projet-venu-de-c", "projet-venu-de-d", "projet-venu-de-f"],
 };
@@ -131,7 +132,7 @@ const ATTENDU_B: Record<string, string[]> = {
     "avoir-place-inter-b",
     "avoir-place-a-adressee-a-b",
   ],
-  documentsDeSessionVisiblesPar: ["convention-intra-b", "convention-inter-b"],
+  documentsDeSessionVisiblesPar: ["convention-intra-b"],
   documentsNominatifsVisiblesPar: certificats("intra-b"),
   documentsProjetVisiblesPar: ["b"],
 };
@@ -331,7 +332,31 @@ describe("session repassée d'inter à intra", () => {
     expect(LECTURES.inscriptionsVisiblesPar!(p)).toEqual(expect.arrayContaining([SANS, "intra-a"]));
     expect(LECTURES.documentsNominatifsVisiblesPar!(p)).toContain(`certificat-${SANS}`);
     expect(LECTURES.facturesVisiblesPar!(p)).toContain("historique-repassee");
-    expect(LECTURES.documentsDeSessionVisiblesPar!(p)).toContain("convention-repassee-sans-client");
+  });
+});
+
+describe("une convention nomme tous les inscrits", () => {
+  const conventions = (p: PerimetreClient) =>
+    LECTURES.documentsDeSessionVisiblesPar!(p).filter((id) => id.startsWith("convention"));
+
+  it("session intra devenue suspecte : la convention disparaît, le certificat du salarié reste", () => {
+    expect(conventions(P_A)).toEqual(["convention-intra-a"]);
+    const p = perimetre(A, [], [INTRA_A.id, REPASSEE.id]);
+    expect(conventions(p)).toEqual([]);
+    expect(LECTURES.documentsNominatifsVisiblesPar!(p)).toContain("certificat-repassee-a");
+  });
+
+  it("même sans trace de bascule, un inscrit d'une autre entreprise suffit à la cacher", () => {
+    expect(INSCRIPTIONS.some((i) => i.sessionId === REPASSEE.id && i.clientId === "B")).toBe(true);
+    expect(conventions(perimetre(A, [], []))).toEqual(["convention-intra-a"]);
+  });
+
+  it("les sessions sans autre entreprise : ni inter, ni passée par l'inter, ni mêlée, ni à un autre", () => {
+    const propres = (p: PerimetreClient) => lire(SESSIONS, sessionsSansAutreEntreprise(p));
+    expect(propres(P_A)).toEqual(["intra-a"]);
+    expect(propres(P_B)).toEqual(["intra-b"]);
+    expect(propres(P_A_FUSIONS)).toEqual(["intra-a", "intra-c"]);
+    expect(propres(perimetre(A, [], []))).toEqual(["intra-a"]);
   });
 });
 

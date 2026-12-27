@@ -209,7 +209,7 @@ export interface DocumentJeu {
   type: string;
   clientId: string | null;
   sessionId: string | null;
-  session: SessionJeu | null;
+  session: (SessionJeu & { enrollments: InscriptionJeu[] }) | null;
   traineeId: string | null;
   coachingSessionId: string | null;
   createdAt: Date;
@@ -225,7 +225,7 @@ const document = (
   type,
   clientId: null,
   sessionId: s?.id ?? null,
-  session: s,
+  session: s && { ...s, enrollments: INSCRIPTIONS.filter((i) => i.sessionId === s.id) },
   traineeId: null,
   coachingSessionId: null,
   createdAt: s?.createdAt ?? AVANT,
@@ -243,6 +243,11 @@ export const DOCUMENTS = [
   document("convention-e-avant", "convention", INTRA_E_AVANT, { clientId: "E" }),
   document("convention-e-apres", "convention", INTRA_E_APRES, { clientId: "E" }),
   document("programme-intra-a", "programme", INTRA_A),
+  // Un programme ne nomme personne : porter l'entreprise suffit.
+  document("programme-inter-a", "programme", INTER, { clientId: "A" }),
+  document("convention-repassee-a", "convention", REPASSEE, { clientId: "A" }),
+  document("convention-sans-session-a", "convention", null, { clientId: "A" }),
+  document("convention-a-session-de-b", "convention", INTRA_B, { clientId: "A" }),
   // Du temps où la session était inter : peut-être la convention d'une autre entreprise.
   document("convention-repassee-sans-client", "convention", REPASSEE),
   ...[

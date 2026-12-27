@@ -405,25 +405,69 @@ export function facturesVisiblesPar(perimetre: PerimetreClient): Prisma.FactureF
   return { OR: [origine, { statut: { in: STATUTS_FACTURE_VISIBLES }, avoirDe: origine }] };
 }
 
-/** Pièces de session non nominatives : intra de l'entreprise, ou pièce portant l'entreprise. */
+/** Aucun inscrit rattaché à un autre employeur. Un employeur non renseigné n'en est pas un (NULL). */
+const aucunAutreEmployeur = (p: PerimetreClient) => ({
+  none: { clientId: { notIn: idsDe(p) } },
+});
+
+/**
+ * Les sessions dont une pièce peut nommer TOUS les inscrits sans nommer le salarié d'une autre entreprise :
+ * jamais inter, d'après la même preuve que pour les certificats, et aucun inscrit d'un autre employeur.
+ * Vaut pour les conventions, et pour la facture émise au niveau de la session.
+ */
+export function sessionsSansAutreEntreprise(
+  perimetre: PerimetreClient,
+): Prisma.TrainingSessionWhereInput {
+  return {
+    interEntreprises: false,
+    clientId: { in: idsDe(perimetre) },
+    id: { notIn: [...perimetre.sessionsJadisInter] },
+    enrollments: aucunAutreEmployeur(perimetre),
+  };
+}
+
+/** Liste POSITIVE : tout autre type de pièce de session est tenu pour nommer les inscrits. */
+const NE_NOMMENT_PERSONNE: readonly TypeDocument[] = ["programme"];
+
+/**
+ * Pièces de session.
+ *   · Celle qui ne nomme personne : intra de l'entreprise, ou pièce portant l'entreprise.
+ *   · Celle qui nomme les inscrits (les conventions) : seulement si la session est à l'entreprise et n'en a
+ *     jamais mêlé une autre. Porter l'entreprise ne suffit pas : la convention d'une session inter la porte,
+ *     et nomme aussi les salariés des autres. Sans session, rien ne le prouve : personne ne la voit.
+ */
 export function documentsDeSessionVisiblesPar(
   perimetre: PerimetreClient,
   types: readonly TypeDocument[],
 ): Prisma.DocumentGenereWhereInput {
+  const jamaisInter = { id: { notIn: [...perimetre.sessionsJadisInter] } };
   return {
-    type: { in: [...types] },
     traineeId: null,
     OR: [
-      ...clientEtDate(perimetre),
-      ...parFiche<Prisma.DocumentGenereWhereInput>(perimetre, (clientId, depuis) => ({
-        clientId: null,
-        session: {
-          interEntreprises: false,
-          clientId,
-          id: { notIn: [...perimetre.sessionsJadisInter] },
-        },
-        ...(depuis ? { createdAt: depuis } : {}),
-      })),
+      {
+        type: { in: types.filter((t) => NE_NOMMENT_PERSONNE.includes(t)) },
+        OR: [
+          ...clientEtDate(perimetre),
+          ...parFiche<Prisma.DocumentGenereWhereInput>(perimetre, (clientId, depuis) => ({
+            clientId: null,
+            session: { interEntreprises: false, clientId, ...jamaisInter },
+            ...(depuis ? { createdAt: depuis } : {}),
+          })),
+        ],
+      },
+      {
+        type: { in: types.filter((t) => !NE_NOMMENT_PERSONNE.includes(t)) },
+        AND: [{ OR: [{ clientId: null }, { clientId: { in: idsDe(perimetre) } }] }],
+        OR: parFiche<Prisma.DocumentGenereWhereInput>(perimetre, (clientId, depuis) => ({
+          session: {
+            interEntreprises: false,
+            clientId,
+            ...jamaisInter,
+            enrollments: aucunAutreEmployeur(perimetre),
+          },
+          ...(depuis ? { createdAt: depuis } : {}),
+        })),
+      },
     ],
   };
 }
@@ -438,10 +482,19 @@ export function documentsNominatifsVisiblesPar(
   types: readonly TypeDocument[],
   inscriptions: readonly InscriptionLue[],
 ): Prisma.DocumentGenereWhereInput {
-  const couples = inscriptions
-    .filter((i) => certificatEstVisible(perimetre, i))
-    .map((i) => ({ sessionId: i.sessionId, traineeId: i.traineeId }));
-  if (couples.length === 0) return AUCUNE_LIGNE;
+  // Une clause par session, pas une par stagiaire : leur nombre n'est pas borné.
+  const parSession = new Map<string, string[]>();
+  for (const i of inscriptions) {
+    if (!certificatEstVisible(perimetre, i)) continue;
+    const stagiaires = parSession.get(i.sessionId);
+    if (stagiaires) stagiaires.push(i.traineeId);
+    else parSession.set(i.sessionId, [i.traineeId]);
+  }
+  if (parSession.size === 0) return AUCUNE_LIGNE;
+  const couples = [...parSession].map(([sessionId, stagiaires]) => ({
+    sessionId,
+    traineeId: { in: stagiaires },
+  }));
   return {
     type: { in: [...types] },
     coachingSessionId: null,
