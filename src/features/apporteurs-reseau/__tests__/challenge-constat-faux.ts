@@ -49,6 +49,7 @@ export function challenge(o: Record<string, unknown> = {}): Record<string, unkno
     primeHtCents: 200_000,
     reglement: "Règlement de test, sans condition de prix.",
     statut: "publie",
+    publieAt: new Date("2026-12-01T00:00:00Z"),
     archiveAt: null,
     ...o,
   };
@@ -156,8 +157,12 @@ export function creerPrisma(e: Etat) {
       return suite;
     },
     apporteurReseau: {
-      findUnique: async (a: { where: { id: string } }) =>
-        e.apporteurs?.find((d) => d["id"] === a.where.id) ?? null,
+      // Le contrat d'une fiche ordinaire : signé avant les challenges d'essai, sans fin.
+      findUnique: async (a: { where: { id: string } }) => ({
+        signeParSocieteAt: new Date("2026-01-02T10:00:00Z"),
+        resilieAt: null,
+        ...e.apporteurs?.find((d) => d["id"] === a.where.id),
+      }),
       findMany: async (a: { where: { id: { in: string[] } } }) =>
         a.where.id.in.map(
           (id) =>

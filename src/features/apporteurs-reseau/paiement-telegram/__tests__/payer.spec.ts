@@ -14,7 +14,12 @@ const h = vi.hoisted(() => {
     ibanActif: false,
     gel: false,
     choixExige: false,
-    aFaire: [] as { apporteurId: string; numero: string; totalCents: number }[],
+    aFaire: [] as {
+      apporteurId: string;
+      numero: string;
+      totalCents: number;
+      facturesNonCouvertes?: string[];
+    }[],
     marquerVerseRefus: null as string | null,
     marquerVerseLeve: false,
     suppressionEchoue: false,
@@ -242,6 +247,17 @@ describe("Payé → confirmation", () => {
     expect(h.etat.envoyes).toHaveLength(1);
     expect(h.etat.envoyes[0]!.texte).toMatch(/À faire dans la console : https?:\/\//);
     expect(h.etat.envoyes[0]!.boutons).toBeUndefined();
+  });
+
+  it("encaissement du client non enregistré → console, rien n'est confirmé", async () => {
+    h.etat.aFaire = [
+      { apporteurId: "APP1", numero: NUMERO, totalCents: 75_000, facturesNonCouvertes: ["F-1"] },
+    ];
+    const j = await annonce();
+    await traiterClic({ clicId: "c1", data: `p:${j}`, messageId: 10 }, ctx());
+    expect(h.etat.envoyes[0]!.texte).toContain("Ne pas virer");
+    expect(h.etat.envoyes[0]!.boutons).toBeUndefined();
+    expect(h.marquerVerse).not.toHaveBeenCalled();
   });
 
   it("déjà payé depuis la console → « Déjà traité »", async () => {

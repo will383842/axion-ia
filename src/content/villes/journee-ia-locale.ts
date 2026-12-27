@@ -19,6 +19,7 @@
 import { DEPARTEMENTS } from "@/lib/commercial-application/model";
 import { VILLES_CORE } from "./core";
 import { SURCHARGES_META } from "./surcharges-meta";
+import { aPageDeReference, aVille } from "./page-de-reference";
 import {
   CHEMIN_JOURNEE_IA,
   CONDITION_GARANTIE,
@@ -62,7 +63,7 @@ export const DESCRIPTION_MAX = 155;
 export { CHEMIN_JOURNEE_IA };
 
 /** Dernière mise à jour des pages implantations : affichée sur la page et dans `WebPage.dateModified`. */
-export const DATE_MAJ_IMPLANTATIONS = "2026-12-23";
+export const DATE_MAJ_IMPLANTATIONS = "2026-12-27";
 
 const MARQUE = " · Axion-IA.com";
 
@@ -106,12 +107,7 @@ export function libelleDepartement(
   return nom ? `${nom} (${code})` : code;
 }
 
-/** « à Brest », « au Havre », « aux Mureaux », « à La Rochelle ». */
-export function aVille(nom: string): string {
-  if (nom.startsWith("Le ")) return `au ${nom.slice(3)}`;
-  if (nom.startsWith("Les ")) return `aux ${nom.slice(4)}`;
-  return `à ${nom}`;
-}
+export { aVille };
 
 const PREPOSITIONS_REGION: Readonly<Record<string, string>> = {
   "hauts-de-france": "dans les",
@@ -153,12 +149,25 @@ export const NOMS_HOMONYMES: ReadonlySet<string> = (() => {
  * `homonyme` : vrai quand une autre ville porte le même nom (Valence, Saint-Gilles…) —
  * le code du département est alors ajouté pour garder des titles uniques.
  * Trois villes à fiche ont un titre écrit à la main (`surcharges-meta.ts`).
+ *
+ * Ville avec page de référence (`page-de-reference.ts`) : « formation IA » est l'intention de
+ * la page formation × ville ; la page ville vise « Journée IA ».
  */
 export function titreVille(v: VilleLocale, homonyme = NOMS_HOMONYMES.has(v.nameFr)): string {
   const texteMain = SURCHARGES_META[v.slug];
   if (texteMain) return texteMain.titre;
   const nom = homonyme ? `${v.nameFr} (${codeDepartement(v)})` : v.nameFr;
   const a = aVille(nom);
+  if (aPageDeReference(v.slug)) {
+    return premierQuiTient(
+      [
+        `Journée IA ${a} : gains chiffrés, chez vous${MARQUE}`,
+        `Journée IA ${a} : gains chiffrés${MARQUE}`,
+        `Journée IA ${a}, chez vous${MARQUE}`,
+      ],
+      TITRE_MAX,
+    );
+  }
   return premierQuiTient(
     [
       `Formation IA ${a} : gains chiffrés, chez vous${MARQUE}`,
@@ -180,6 +189,19 @@ export function descriptionVille(v: VilleLocale): string {
   const dep = nomDepartement(v);
   const code = codeDepartement(v);
   const suite = `une journée dans vos locaux, comme partout en France. Gains chiffrés en heures et en euros. ${phrasePrix(estOutreMer(v.region))}`;
+  if (aPageDeReference(v.slug)) {
+    return premierQuiTient(
+      [
+        // Premier candidat : les noms courts restent au-dessus de 142 caractères.
+        `La Journée IA en entreprise ${a} (${dep}) : ${suite}`,
+        `La Journée IA ${a} (${dep}) : ${suite}`,
+        `La Journée IA ${a} (${code}) : ${suite}`,
+        `Journée IA ${a} (${code}) : ${suite}`,
+        `La Journée IA ${a} : ${suite}`,
+      ].map(remplacerJetons),
+      DESCRIPTION_MAX,
+    );
+  }
   return premierQuiTient(
     [
       `Formation IA en entreprise ${a} (${dep}) : ${suite}`,
@@ -257,10 +279,13 @@ export function descriptionHub(): string {
 
 // ─── Textes visibles ────────────────────────────────────────────────────────
 
-/** Le h1 d'une page ville. */
+/** Le h1 d'une page ville : il suit l'intention du titre (`titreVille`). */
 export function h1Ville(v: Pick<VilleLocale, "nameFr"> & { readonly slug?: string }): string {
   const texteMain = v.slug ? SURCHARGES_META[v.slug] : undefined;
   if (texteMain) return texteMain.h1;
+  if (v.slug && aPageDeReference(v.slug)) {
+    return `La Journée IA ${aVille(v.nameFr)} : vos gains chiffrés, dans vos locaux`;
+  }
   return `Formation IA en entreprise ${aVille(v.nameFr)} : une journée dans vos locaux`;
 }
 

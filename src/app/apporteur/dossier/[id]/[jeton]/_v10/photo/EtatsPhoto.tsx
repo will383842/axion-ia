@@ -4,7 +4,7 @@ import type { EtatPhotoEspace, MotifRefusAuto } from "@/server/equipe/photo-auto
 
 import { Carte } from "../blocs/Carte";
 import { TEXTES_PHOTO_V10 as T, TITRE_ETAT } from "../textes-v10/photo";
-import type { Note } from "./resultat";
+import type { Note } from "../../_communs/resultat-photo";
 
 /** Message de chacun des 9 états (E-20). Aucun ne parle de validation par une personne : l'examen est automatique. */
 export function messageEtat(e: {

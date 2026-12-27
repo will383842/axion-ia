@@ -74,6 +74,8 @@ export function ListeDeclarations({
     prestation: EtatPrestation;
     /** A1.7 : commission en attente de qualification « hors grille ». */
     horsGrille?: boolean;
+    /** Entreprise déclarée sous un avenant 2.8 ou après : pas de ligne « prestation ». */
+    sansRealisation?: true;
     /** Lien personnel de réservation (calculé côté serveur, interrupteur allumé, déclaration réservée). */
     lienReservation?: string;
   }>;
@@ -95,7 +97,7 @@ export function ListeDeclarations({
               <div className="min-w-0">
                 <p className="text-[17px] font-bold break-words">{d.denomination}</p>
                 <p className="text-fg-soft text-[15px]">{date(d.recueAt)}</p>
-                {d.prestation && !contratDepuis2_8 ? (
+                {d.prestation && !contratDepuis2_8 && !d.sansRealisation ? (
                   <p className="text-fg-soft text-[15px]">
                     {d.prestation.etat === "realisee"
                       ? T.prestationRealisee(date(d.prestation.le))

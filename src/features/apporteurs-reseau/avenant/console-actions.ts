@@ -17,6 +17,7 @@ import {
   apercuAvenant,
   MESSAGE_VERSION_CHANGEE,
   enregistrerAcceptationAvenant,
+  ficheManquante,
   lireEligiblesAvenant,
   proposerAvenant,
   proposerAvenantATous,
@@ -115,6 +116,8 @@ export async function apercuTousEligiblesAction(
   )
     return { ok: false, message: MESSAGE_VERSION_CHANGEE };
   try {
+    const manque = numero === 4 ? await ficheManquante("2.13") : null;
+    if (manque) return { ok: false, message: manque };
     return {
       ok: true,
       eligibles: numero ? await lireEligiblesAvenant(numero) : await lireEligiblesAvenant(),

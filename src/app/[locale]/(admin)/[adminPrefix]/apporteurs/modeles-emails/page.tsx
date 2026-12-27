@@ -2,6 +2,7 @@
 // Objet + texte de 8 e-mails (jamais ceux du compte bancaire). L'écriture est revérifiée
 // côté serveur dans les Server Actions : cette garde ne fait qu'éviter un écran inutile.
 
+import type { Metadata } from "next";
 import { AdminPageHeader, AdminPageShell } from "@/components/admin/ui";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import {
@@ -14,7 +15,7 @@ import {
 } from "@/lib/email/templates/apporteur-demarrage";
 import {
   GABARITS_MODELES,
-  lireModele,
+  lireModeleEnregistre,
   objetParDefaut,
 } from "@/features/apporteurs-reseau/modeles-emails";
 import { ModelesChangementAdresse } from "@/components/admin/apporteurs/modeles/ModelesChangementAdresse";
@@ -22,6 +23,8 @@ import { lireApercusChangementAdresse } from "@/features/apporteurs-reseau/model
 import { libelleTemplateEmail } from "@/server/email/outbox-policy";
 import { gardePage } from "@/server/auth/garde-page";
 import { peutEngager } from "@/server/auth/habilitations";
+
+export const metadata: Metadata = { title: "E-mails envoyés aux apporteurs | Axion-IA.com Admin" };
 
 export const dynamic = "force-dynamic";
 
@@ -40,14 +43,16 @@ export default async function ModelesEmailsPage({
   }
   const modeles: ModeleAffiche[] = await Promise.all(
     GABARITS_MODELES.map(async (gabarit) => {
-      const enregistre = await lireModele(gabarit);
+      const enregistre = await lireModeleEnregistre(gabarit);
       return {
         gabarit,
         libelle: libelleTemplateEmail(gabarit),
         objetDefaut: await objetParDefaut(gabarit),
         texteDefaut: texteParDefautEnVariables(gabarit) ?? "",
-        objet: enregistre?.objet ?? null,
-        texte: enregistre?.texte ?? null,
+        objet: enregistre?.modele.objet ?? null,
+        texte: enregistre?.modele.texte ?? null,
+        aRelire: enregistre?.aRelire ?? false,
+        signalements: enregistre?.signalements ?? [],
         variables: [...VARIABLES_DU_GABARIT[gabarit]],
       };
     }),

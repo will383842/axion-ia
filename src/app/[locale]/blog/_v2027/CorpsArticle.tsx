@@ -47,8 +47,12 @@ export interface ComplementsArticle2027 {
   readonly keyTakeaway?: string | null;
   /** Citation d'expert (composant existant, signée « Point de vue d'Axion-IA.com »). */
   readonly citation?: ReactNode;
-  /** Lien vers la page ville liée à l'article. */
-  readonly ville?: { href: string; nom: string } | null;
+  /** Lien vers la page ville liée à l'article ; `formation` : page formation de la ville, en plus. */
+  readonly ville?: {
+    href: string;
+    nom: string;
+    formation?: { href: string; ancre: string };
+  } | null;
   /** Infographies de la page (images avec texte alternatif français). */
   readonly infographies?: ReactNode;
   /** People Also Ask (questions d'autres articles ; aucun JSON-LD propre). */
@@ -436,6 +440,16 @@ export function CorpsArticle2027(p: PropsArticle2027) {
                         l’IA à {p.complements.ville.nom}
                       </Link>{" "}
                       : voir la page locale.
+                      {p.complements.ville.formation ? (
+                        <>
+                          {" "}
+                          Voir aussi{" "}
+                          <Link href={p.complements.ville.formation.href} prefetch={false}>
+                            {p.complements.ville.formation.ancre}
+                          </Link>
+                          .
+                        </>
+                      ) : null}
                     </p>
                   ) : null}
                   {p.complements?.infographies}

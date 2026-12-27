@@ -3,8 +3,8 @@
  * (`pnpm test:integration tests/integration/emails-manuels`).
  *
  * Vrais : la base, la sonde `verifierSanteEmails`, les alertes, le rejeu. Simulés : BullMQ, Redis,
- * Telegram. AUCUNE suppression : identifiants aléatoires, base jetable de Gate D. Refuse de tourner
- * hors d'une base locale.
+ * Telegram. Ménage : seuls les e-mails et les alertes créés ici sont retirés, par identifiant.
+ * Refuse de tourner hors d'une base locale.
  */
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
@@ -106,6 +106,8 @@ import {
 const db = new PrismaClient();
 const NOM = "Camille Fictive";
 let auteur: string;
+/** Messages créés ici : le ménage final ne retire qu'eux et leurs alertes. */
+const crees: string[] = [];
 
 const ilYa = (min: number) => new Date(Date.now() - min * 60_000);
 
@@ -133,6 +135,7 @@ async function enFile(age = 120) {
       ecritParNom: "Test lot 6",
     },
   });
+  crees.push(l.id);
   return { id: l.id, adresse };
 }
 
@@ -171,6 +174,11 @@ beforeAll(async () => {
   auteur = u.id;
 });
 afterAll(async () => {
+  const cibles = crees.flatMap((id) => [1, 2, 3].map((n) => normaliserCibleId(`${id}:${n}`)));
+  await db.alerteSysteme.deleteMany({
+    where: { code: "emails_manuels_interrompus", cibleId: { in: cibles } },
+  });
+  await db.emailManuel.deleteMany({ where: { id: { in: crees } } });
   await db.$disconnect();
 });
 beforeEach(() => {
@@ -415,6 +423,39 @@ describe("lot 6 — veille des e-mails manuels en file", () => {
     expect(JSON.stringify(h.notify.mock.calls)).not.toContain(e.id);
     expect(await ligne(e.id)).toEqual(avant);
     expect(h.ajouts).not.toHaveBeenCalled();
+  });
+
+  it("déjà signalée : le second passage ne la reprend pas dans son lot", async () => {
+    const e = await closeParLeWorker();
+    await verifierSanteEmails();
+    const tracer = vi.fn(
+      async (
+        lot: import("../../../src/server/email/veille-reponses-en-cours").EmailManuelSignale[],
+      ) => lot,
+    );
+    const r = await veillerEmailsManuels(new Date(), { tracer });
+    expect(r.signalees.map((s) => s.emailManuelId)).not.toContain(e.id);
+    expect(JSON.stringify(tracer.mock.calls)).not.toContain(e.id);
+  });
+
+  it("le motif « resté trop longtemps » est repris par l'alerte", async () => {
+    const e = await closeParLeWorker();
+    await verifierSanteEmails();
+    const [alerte] = await alertesDe(e.id);
+    expect(alerte!.message).toContain("Resté trop longtemps en attente");
+  });
+
+  it("ligne retenue puis notée « issue inconnue », sans date d'échec : une alerte", async () => {
+    const e = await enFile();
+    await db.emailManuel.update({
+      where: { id: e.id },
+      data: { statut: "retenu", motif: MOTIF_ISSUE_INCONNUE, modifieLe: new Date() },
+    });
+    await verifierSanteEmails();
+    const alertes = await alertesDe(e.id);
+    expect(alertes).toHaveLength(1);
+    expect(alertes[0]!.titre).toContain("à vérifier dans ZeptoMail");
+    expect((await ligne(e.id)).statut).toBe("retenu");
   });
 
   it("alerte fermée à la main : pas de seconde alerte pour la même mise en file", async () => {

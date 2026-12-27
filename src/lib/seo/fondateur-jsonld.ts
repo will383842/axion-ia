@@ -80,6 +80,7 @@ export function buildGrapheFondateur({
       height: 2048,
       caption: `${FOUNDER.fullName}, ${FOUNDER.jobTitleFr}`,
       creator: { "@id": `${SITE_URL}/#organization` },
+      creditText: "Axion-IA.com",
       copyrightNotice: "© AXION IA SAS",
     },
     sameAs,

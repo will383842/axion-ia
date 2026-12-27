@@ -31,7 +31,9 @@ import {
   PREFIXE_MOTIF_REPRISE_ABANDONNEE,
   reglementExclutLAutoAchat,
   seuilAtteint,
+  verifierEmpreinteChallenge,
 } from "./challenge-regles";
+import { afficheDepuisBase } from "./challenge-affiche-cartes";
 import { PrixMinimumNonRegle, prixMinimumJourneeCents } from "./challenge-reglages-defaut";
 import { sousVerrouPrime } from "./challenge-verrou";
 import { challengesPaliersActifs } from "./interrupteur-challenges-paliers";
@@ -43,6 +45,7 @@ import {
   rattraperPaliers,
   type Palier,
 } from "./challenge-paliers";
+import { preuvesSousContrat, recompteDeLaPrimeValidee } from "./prime-contrat-commande";
 import { memeSiren } from "@/server/equipe/demandes/recoupement-apporteur";
 
 import { compteDansLaCommande, netDeLaCommande, PREFIXE_PALIER_COMPLEMENT } from "./commandes";
@@ -443,16 +446,33 @@ export async function leverGelPrime(p: PrimeLue, maintenant: Date): Promise<void
  * de la prime : une décision arrivée entre-temps (reprise, garde) n'est pas écrasée.
  */
 async function remettreValidee(id: string, maintenant: Date): Promise<void> {
-  await sousVerrouPrime(id, async (tx) => {
+  const eteinte = await sousVerrouPrime(id, async (tx) => {
     const relue = await tx.challengePrime.findUnique({ where: { id } });
-    if (!relue || relue.statut !== "a_reprendre") return;
+    if (!relue || relue.statut !== "a_reprendre") return false;
     await leverGelPrime(relue, maintenant);
     await suivreEtatDesVersements(tx, relue, "a_reprendre", "validee");
     await tx.challengePrime.updateMany({
       where: { id, statut: "a_reprendre" },
       data: { statut: "validee" },
     });
+    // Reprise coupée en cours : une commission est déjà éteinte, rien ne la repaiera seul.
+    return (await commissionsDeLaPrime(tx, relue)).some((l) =>
+      STATUTS_COMMISSION_ETEINTE.includes(l.commission.statut),
+    );
   });
+  // Après la transaction, sans bloquer la remise : « confirmer » et « garder » refuseraient ensuite.
+  if (eteinte)
+    await alerteInterne({
+      jobId: `challenge-prime-remise-eteinte-${id}`,
+      code: "challenge_prime_remise_eteinte",
+      titre: "Prime de challenge : de nouveau validée, mais une somme est annulée",
+      message:
+        "La prime est redevenue validée alors qu'une de ses commissions est annulée ou reprise : elle ne sera pas repayée seule. Vérifiez ce qui reste dû et réglez-le à la main.",
+      cibleType: "challenge_prime",
+      cibleId: id,
+      niveau: "critique",
+      maintenant,
+    });
 }
 
 /**
@@ -533,13 +553,15 @@ async function passerAReprendre(
  * fois, égal au total du palier moins le déjà engagé. Sous le verrou de la prime. Rien n'est versé
  * ici, et le montant de la prime ne monte qu'à la validation. `nouveau` : le versement nouvellement à
  * valider. `efface` : un complément serait dû, mais la personne a demandé l'effacement de ses données.
+ * `regagne` : palier au-dessus de ce que la prime vaut encore, qu'aucun clic ne peut payer (sa ligne, ou la
+ * première commission, a été reprise) : une personne règle à la main.
  */
 async function ajusterComplement(
   primeId: string,
   du: Palier | null,
   ficheEffacee: boolean,
   maintenant: Date,
-): Promise<{ nouveau: string | null; efface: boolean }> {
+): Promise<{ nouveau: string | null; efface: boolean; regagne?: number }> {
   const rien = { nouveau: null, efface: false };
   return sousVerrouPrime(primeId, async (tx) => {
     const prime = await tx.challengePrime.findUnique({ where: { id: primeId } });
@@ -547,9 +569,14 @@ async function ajusterComplement(
     const commission = await tx.commissionApporteur.findUnique({
       where: { id: prime.commissionId },
     });
+    // Une commission annulée à la main laisse le montant de la prime : elle n'alerte pas pour ce niveau.
+    const bloque =
+      du && du.montantHtCents > (prime.montantHtCents ?? 0)
+        ? { ...rien, regagne: du.marche }
+        : rien;
     if (!commission || STATUTS_COMMISSION_ETEINTE.includes(commission.statut)) {
       await retirerComplements(tx, prime, maintenant);
-      return rien;
+      return bloque;
     }
     await rangerVersementsAnnules(tx, prime);
     const reste = du ? du.montantHtCents - (await dejaEngageCents(tx, prime)) : 0;
@@ -583,7 +610,7 @@ async function ajusterComplement(
       });
       return { nouveau: cree.id, efface: false };
     }
-    if (!rouvrable) return rien;
+    if (!rouvrable) return existant.statut === "reprise" ? bloque : rien;
     const rouvert = await tx.challengePrimeVersement.updateMany({
       where: {
         id: existant.id,
@@ -684,7 +711,8 @@ export async function constaterChallengesAvecEtat(
     // Publiés, et archivés APRÈS leur premier jour : archiver ne retire aucun droit déjà né.
     const paliersActifs = challengesPaliersActifs();
     const lus = await prisma.challengeApporteur.findMany({
-      where: { statut: { in: ["publie", "archive"] } },
+      // `publieAt` : un brouillon mis à l'écart porte aussi « archive », mais n'a jamais rien promis.
+      where: { statut: { in: ["publie", "archive"] }, publieAt: { not: null } },
       // Seuls les champs lus : sans `select`, Prisma demande aussi les colonnes d'annonce et d'affiche, et le
       // constat des primes échouerait (P2022) sur une base pas encore migrée.
       select: {
@@ -741,6 +769,36 @@ export async function constaterChallengesAvecEtat(
       }));
       await rattraperPaliers(aPaliers);
       paliersDe = await lirePaliers(aPaliers);
+      // Les niveaux doivent être ceux de l'empreinte posée à la publication. Le NOMBRE de lignes restantes ne
+      // décide pas : il n'en reste qu'une si les autres ont été effacées. D'avant les niveaux : rien ne change.
+      const aVerifier = aPaliers
+        .filter(
+          (c) => c.version !== null || c.niveau !== null || (paliersDe.get(c.id)?.length ?? 0) > 1,
+        )
+        .map((c) => c.id);
+      const figes = aVerifier.length
+        ? await prisma.challengeApporteur.findMany({ where: { id: { in: aVerifier } } })
+        : [];
+      for (const f of figes)
+        if (
+          !verifierEmpreinteChallenge(
+            {
+              titre: f.titre,
+              debutLe: jour(f.debutLe),
+              finLe: jour(f.finLe),
+              paiementJusquAu: f.paiementJusquAu ? jour(f.paiementJusquAu) : null,
+              produit: f.produit as "journee-ia",
+              critere: f.critere as "facturees_dans_la_periode",
+              seuil: f.seuil,
+              primeHtCents: f.primeHtCents,
+              reglement: f.reglement,
+              affiche: afficheDepuisBase(f.affiche),
+              reglementSha256: f.reglementSha256,
+            },
+            paliersDe.get(f.id) ?? [],
+          )
+        )
+          paliersDe.set(f.id, null);
     }
     let lues: JourneeLue[];
     let nonReconnues: JourneeNonReconnue[];
@@ -782,7 +840,7 @@ export async function constaterChallengesAvecEtat(
           code: "challenge_paliers_illisibles",
           titre: "Challenge : paliers illisibles",
           message:
-            "Les paliers de ce challenge ne se lisent pas (absents, en double ou non croissants) : aucune prime n'est créée ni recalculée (une prime validée dont les commandes sont remboursées est tout de même mise à reprendre).",
+            "Les paliers de ce challenge ne se lisent pas (absents, incomplets, en double, non croissants, premier palier différent du seuil et de la prime du challenge, ou changés depuis la publication) : aucune prime n'est créée ni recalculée (une prime validée dont les commandes sont remboursées est tout de même mise à reprendre).",
           cibleType: "challenge",
           cibleId: c.id,
           niveau: "critique",
@@ -1016,7 +1074,12 @@ export async function constaterChallengesAvecEtat(
           if (p.statut !== "validee" && p.statut !== "a_valider" && p.statut !== "a_reprendre")
             continue;
           if (bloque && p.statut !== "validee") continue;
-          const r = comptes.get(p.apporteurId);
+          const brut = comptes.get(p.apporteurId);
+          // Prime validée : le même compte qu'à la validation (contrat au jour de la commande).
+          const r =
+            brut && p.statut !== "a_valider"
+              ? await recompteDeLaPrimeValidee(brut, p.apporteurId, c.reglement, seuil)
+              : brut;
           const auDessus = !!r && seuilAtteint(r.nbJournees, seuil);
           if (p.statut === "a_reprendre") {
             // Le compte est remonté avant toute décision : la prime est de nouveau due, le gel automatique
@@ -1031,9 +1094,13 @@ export async function constaterChallengesAvecEtat(
               await leverGelPrime(p, maintenant);
               if (paliers && c.paiementJusquAu) {
                 const fiche = fiches.get(p.apporteurId);
-                const { nouveau, efface } = await ajusterComplement(
+                const vu =
+                  r && fiche ? await preuvesSousContrat(r, fiche, c.reglement, seuil) : null;
+                const { nouveau, efface, regagne } = await ajusterComplement(
                   p.id,
-                  paliersCouverts(paliers, r!.preuves, fiche).at(-1)?.palier ?? null,
+                  vu
+                    ? (paliersCouverts(paliers, vu.preuves, vu.contrat).at(-1)?.palier ?? null)
+                    : null,
                   !!fiche?.effaceLe,
                   maintenant,
                 );
@@ -1046,6 +1113,19 @@ export async function constaterChallengesAvecEtat(
                       "Un niveau plus haut est atteint après la validation : un complément (la différence, pas une somme) attend votre validation.",
                     cibleType: "challenge_prime",
                     cibleId: p.id,
+                    maintenant,
+                  });
+                if (regagne)
+                  // Sans date : une seule fois par prime et par niveau.
+                  await alerteInterne({
+                    jobId: `challenge-niveau-regagne-${p.id}-${regagne}`,
+                    code: "challenge_niveau_regagne",
+                    titre: "Prime de challenge : niveau regagné après une reprise",
+                    message:
+                      "Un niveau est atteint, mais une somme de cette prime a été annulée ou reprise : aucun complément ne peut être créé seul. Vérifiez ce qui reste dû et réglez-le à la main.",
+                    cibleType: "challenge_prime",
+                    cibleId: p.id,
+                    niveau: "critique",
                     maintenant,
                   });
                 if (efface)

@@ -225,7 +225,7 @@ export async function resolveRibFacture(): Promise<RibIdentite | null> {
  * « Bte », « BP », une moitié seule.
  */
 const BOITE_53 =
-  "(?:bo(?:î|i\\u0302?)te(?:\\s+postale)?|bte\\.?|b\\.?\\s?p\\.?)\\s*(?:n°\\s*)?53(?!\\d)";
+  "(?:bo(?:î|i\\u0302?)te(?:\\s+postale)?|bte\\.?|b\\.?\\s?p\\.?)\\s*(?:n°\\s*)?53(?![\\p{L}\\p{N}])";
 const COMPLEMENT_DOMICILIATION = new RegExp(
   `[\\s,;·–—-]*(?<![\\p{L}\\p{N}])(?:ELITE\\s+BUREAUX(?![\\p{L}\\p{N}])(?:[\\s,;·–—-]*${BOITE_53})?|${BOITE_53})`,
   "giu",
