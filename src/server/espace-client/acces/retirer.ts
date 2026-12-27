@@ -6,7 +6,7 @@ import { retirerMembresEspaceClient } from "@/features/dossier-client/couper-acc
 import { prisma } from "@/lib/prisma";
 
 import { tracerAcces } from "./journal";
-import { verrouillerFiche } from "./membre";
+import { verrouillerFiche, verrouillerMembre } from "./membre";
 
 export type ResultatRetrait = "retire" | "introuvable" | "dernier_responsable";
 
@@ -25,7 +25,7 @@ export async function retirerMembre(e: {
     if (!vise) return "introuvable";
     const responsables = vivants.filter((m) => m.role === "responsable");
     if (vise.role === "responsable" && responsables.length === 1) return "dernier_responsable";
-    await retirerMembresEspaceClient(tx, { id: vise.id }, "retrait");
+    await retirerMembresEspaceClient(tx, { clientId: e.clientId, id: vise.id }, "retrait");
     await tracerAcces(tx, {
       action: "membre_retire",
       clientId: e.clientId,
@@ -55,7 +55,7 @@ export async function revoquerAccesDuMembre(e: {
     data: { revokedAt: new Date() },
   };
   await prisma.$transaction(async (tx) => {
-    await verrouillerFiche(tx, e.clientId);
+    await verrouillerMembre(tx, e.clientId, e.membreId);
     await tx.espaceClientLien.updateMany(vises);
     await tx.espaceClientSession.updateMany(vises);
   });

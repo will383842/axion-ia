@@ -49,22 +49,19 @@ async function agir(
 
 export async function noterDepartFormAction(fd: FormData): Promise<void> {
   await agir(fd, async ({ contactId, clientId, acteur }) => {
-    const { issue, contactFacturation } = await noterDepart(prisma, {
-      contactId,
-      clientId,
-      partiLe: champ(fd, "partiLe"),
-      maintenant: new Date(),
-      acteur,
+    // Le départ et la fermeture de l'espace client (ADR 0086), dans UNE transaction : l'un ne va pas sans
+    // l'autre. « Annuler le départ » ne rend pas l'accès. L'accès d'abord : fiche et membres se
+    // verrouillent avant la personne, comme dans la fusion.
+    const { issue, contactFacturation } = await prisma.$transaction(async (tx) => {
+      await retirerMembresEspaceClient(tx, { clientId, contactId }, "contact_parti");
+      return noterDepart(tx, {
+        contactId,
+        clientId,
+        partiLe: champ(fd, "partiLe"),
+        maintenant: new Date(),
+        acteur,
+      });
     });
-    // Espace client (ADR 0086) : l'accès est déjà fermé à la lecture (statut « parti »). On l'écrit
-    // aussi ; un échec ici ne défait pas le départ. « Annuler le départ » ne rend pas l'accès.
-    try {
-      await prisma.$transaction((tx) =>
-        retirerMembresEspaceClient(tx, { contactId }, "contact_parti"),
-      );
-    } catch {
-      console.error("[espace-client] départ noté, retrait de l'accès non écrit");
-    }
     if (issue === "deja") return "Départ déjà noté.";
     return contactFacturation
       ? "Départ noté. C'est le contact de facturation : les factures partent encore à son adresse, désignez un autre contact."

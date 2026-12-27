@@ -247,7 +247,7 @@ describe("inviter", () => {
         },
         options: expect.objectContaining({
           removeOnComplete: true,
-          removeOnFail: { age: 3600, count: 20 },
+          removeOnFail: true,
         }),
       },
     ]);
@@ -256,7 +256,12 @@ describe("inviter", () => {
       where: { id: m.membreId },
       include: { liens: true, sessions: true },
     });
-    expect(base).toMatchObject({ role: "responsable", invitePar: PAR, retireLe: null });
+    expect(base).toMatchObject({
+      role: "responsable",
+      invitePar: PAR,
+      retireLe: null,
+      emailHash: hashEmailForLookup(m.email),
+    });
     expect(base.liens[0]?.tokenHash).toBe(hacherToken(m.lien));
     expect(base.sessions[0]?.tokenHash).toBe(hacherToken(session));
     expect(JSON.stringify(base)).not.toMatch(new RegExp(`${m.lien}|${session}`));
@@ -316,12 +321,14 @@ describe("inviter", () => {
 
   it("un seul membre par adresse et par fiche ; deux invitations simultanées : une seule passe", async () => {
     const f = await fiche();
-    const commune = `x-${randomUUID()}@exemple.invalid`;
-    const [un, deux] = [await personne(f.id, commune), await personne(f.id, commune)];
     const inviter = (p: { contactId: string; email: string }) =>
       inviterMembre({ clientId: f.id, ...p, role: "responsable", invitePar: PAR });
-    expect(await inviter(un)).toEqual({ ok: false, refus: "adresse_partagee" });
-    expect(await inviter(deux)).toEqual({ ok: false, refus: "adresse_partagee" });
+    // Deux fiches personne à la même adresse (doublon né d'une fusion) : une seule a accès.
+    const commune = `x-${randomUUID()}@exemple.invalid`;
+    const [un, deux] = [await personne(f.id, commune), await personne(f.id, commune)];
+    const doublon = await Promise.all([inviter(un), inviter(deux)]);
+    expect(doublon.filter((x) => x.ok)).toHaveLength(1);
+    expect(doublon).toContainEqual({ ok: false, refus: "adresse_deja_invitee" });
 
     const p = await personne(f.id);
     const r = await Promise.all([inviter(p), inviter(p), inviter(p)]);
@@ -766,35 +773,30 @@ describe("demander un lien ne dit jamais si l'adresse est connue", () => {
     journal.mockRestore();
   });
 
-  it("adresse effacée, ajoutée à deux membres d'une fiche, ou personne partie : silence", async () => {
+  it("seule l'adresse invitée compte ; effacée, changée ou personne partie : silence", async () => {
     const f = await fiche();
-    const [un, deux] = [await invite(f.id), await invite(f.id, "lecteur")];
-    const commune = `apres-${randomUUID()}@exemple.invalid`;
-    for (const { contactId } of [un, deux]) {
-      await prisma.clientContactAdresse.create({
-        data: {
-          contactId,
-          email: commune,
-          emailHash: hashEmailForLookup(commune) as string,
-          nature: "pro",
-        },
-      });
-    }
+    const autre = `autre-${randomUUID()}@exemple.invalid`;
+    const m = await invite(f.id, "responsable", `invitee-${randomUUID()}@exemple.invalid`, autre);
+    const partis = async (email: string) => {
+      d.envois.length = 0;
+      await demander(email);
+      await jouerApres();
+      return d.envois.map((e) => e.a);
+    };
+    expect(await partis(autre)).toEqual([]);
+    expect(await partis(m.email)).toEqual([m.email]);
+    const partie = (statut: "actif" | "parti") =>
+      prisma.clientContact.update({ where: { id: m.contactId }, data: { statut } });
+    await partie("parti");
+    expect(await partis(m.email)).toEqual([]);
+    await partie("actif");
+    expect(await partis(m.email)).toEqual([m.email]);
+    await prisma.espaceClientLien.deleteMany({ where: { membreId: m.membreId } });
     await prisma.clientContactAdresse.updateMany({
-      where: { contactId: un.contactId, email: un.email },
+      where: { contactId: m.contactId, email: m.email },
       data: { effaceLe: new Date() },
     });
-    await prisma.clientContact.update({ where: { id: deux.contactId }, data: { statut: "parti" } });
-    d.envois.length = 0;
-    const journal = vi.spyOn(console, "error").mockImplementation(() => undefined);
-    for (const email of [un.email, deux.email]) await demander(email);
-    await jouerApres();
-    expect(d.envois).toHaveLength(0);
-    await prisma.clientContact.update({ where: { id: deux.contactId }, data: { statut: "actif" } });
-    await demander(commune);
-    await jouerApres();
-    journal.mockRestore();
-    expect(d.envois).toHaveLength(0);
+    expect(await partis(m.email)).toEqual([]);
   });
 
   it("adresse mal écrite, corps énorme, autre site : refusés sans travail", async () => {

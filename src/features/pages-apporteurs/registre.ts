@@ -117,6 +117,9 @@ const LIGNES: ReadonlyArray<Ligne> = [
   ["99-10","recommander-la-journee-ia-agence-de-communication","metier","aa-secteur-communication",4,"Présenter La Journée IA à une agence de communication"],
   ["99-07","recommander-la-journee-ia-vente-en-ligne","metier","aa-secteur-vente-en-ligne",4,"Présenter La Journée IA à un vendeur en ligne"],
   ["17","recommander-la-journee-ia-restaurateur","metier","aa-secteur-restauration",4,"Comment présenter La Journée IA à un restaurateur ?"],
+  ["104", "etudiant-apporteur-d-affaires", "profil", "aa-etudiant", 4, "Un étudiant peut-il être apporteur d'affaires ?", "D"],
+  ["105", "teleprospecteur-apporteur-d-affaires", "profil", "aa-teleprospecteur", 4, "Téléprospecteur : devenir apporteur d'affaires ?", "D"],
+  ["106", "chef-d-entreprise-apporteur-d-affaires", "profil", "aa-chef-entreprise", 4, "Chef d'entreprise : devenir apporteur d'affaires ?"],
   ["16","recommander-la-journee-ia-entreprise-du-batiment","metier","aa-secteur-batiment",4,"Présenter La Journée IA à une entreprise du bâtiment"],
 ];
 

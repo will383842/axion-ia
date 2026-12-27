@@ -96,11 +96,72 @@ describe("aucun texte libre", () => {
     expect(plat).toContain("l'espace client de votre entreprise");
   });
 
+  it.each([
+    "exemple.test/chemin",
+    "Gagnez sur exemple.test/chemin",
+    "sous.exemple.test/",
+    "exemple.test./chemin",
+    "exemple.test:8080/chemin",
+    "EXEMPLE.TEST/CHEMIN",
+  ])("entreprise « %s » : un domaine suivi d'une barre oblique est écarté", async (entreprise) => {
+    for (const nom of NOMS) {
+      const { html, plat } = await rendre(nom, { entreprise });
+      expect(`${html} ${plat}`).not.toMatch(/exemple\.test/i);
+      expect(plat).toContain("l'espace client de votre entreprise");
+    }
+  });
+
+  it.each(["Exemple.fr", "Exemple S.A./Filiale", "Exemple / Associés", "Exemple 24/7"])(
+    "entreprise « %s » : gardée",
+    async (entreprise) => {
+      for (const nom of NOMS)
+        expect((await rendre(nom, { entreprise })).plat).toContain(entreprise);
+    },
+  );
+
   it.each(NOMS)("%s : un nom trop long est écarté, le HTML est échappé", async (nom) => {
     const { plat } = await rendre(nom, { prenom: "a".repeat(41), entreprise: "b".repeat(81) });
     expect(plat).not.toMatch(/a{41}|b{81}/i);
     const { html } = await rendre(nom, { entreprise: "<b>Exemple</b>" });
     expect(html).not.toContain("<b>Exemple</b>");
+  });
+});
+
+describe("habillage 2027", () => {
+  const ACTION = "suite à une action sur votre compte";
+  const ORIGINE = "Vous n'êtes pas à l'origine de cette demande ?";
+  const texte2027 = async (nom: string, charge: Record<string, unknown> = {}) => {
+    const r = await renderEmailTemplate(
+      nom as (typeof NOMS)[number],
+      "fr",
+      { ...PAYLOAD_EXEMPLE, ...CHARGE, ...charge },
+      { apercu2027: true },
+    );
+    expect(r.html).toContain("data-famille-2027=");
+    return r.text.replace(/\s+/g, " ");
+  };
+
+  it("invitation : le même pied neutre que l'habillage actuel", async () => {
+    const actuel = (await rendre(INVITATION)).plat;
+    const nouveau = await texte2027(INVITATION);
+    for (const t of [actuel, nouveau]) {
+      expect(t).toContain(
+        "Cet e-mail vous a été envoyé automatiquement. Une question ? Écrivez-nous :",
+      );
+      expect(t).not.toContain(ACTION);
+      expect(t).not.toContain(ORIGINE);
+    }
+  });
+
+  it("lien redemandé et autres gabarits : pied inchangé", async () => {
+    for (const plat of [
+      await texte2027(LIEN),
+      await texte2027("ressources-magic-link"),
+      await texte2027("qualiopi-portail-acces", { ouvertParOrganisme: true }),
+    ]) {
+      expect(plat).toContain(ACTION);
+      expect(plat).toContain(ORIGINE);
+    }
   });
 });
 

@@ -29,7 +29,7 @@ const optionsDe = () => (d.add.mock.calls[0] as unknown[] | undefined)?.[2];
 beforeEach(() => d.add.mockClear());
 
 describe("rétention d'une tâche d'e-mail", () => {
-  it("lien d'accès : rien après succès, une heure après échec", async () => {
+  it("lien d'accès : retirée dès qu'elle finit, en succès comme en échec", async () => {
     const r = await enqueueEmail(
       "espace-client-lien",
       "a@exemple.invalid",
@@ -41,7 +41,7 @@ describe("rétention d'une tâche d'e-mail", () => {
     expect(optionsDe()).toEqual({
       jobId: expect.any(String),
       removeOnComplete: true,
-      removeOnFail: { age: 3600, count: 20 },
+      removeOnFail: true,
     });
   });
 

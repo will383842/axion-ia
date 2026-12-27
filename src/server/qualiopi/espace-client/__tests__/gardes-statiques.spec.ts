@@ -136,6 +136,27 @@ describe("gardes de l'espace client", () => {
     expect(contournements("server/autre.ts", source)).toEqual([faute]);
   });
 
+  it.each([
+    ["server/qualiopi/portail/x.ts", "../espace-client/perimetre-espace-client"],
+    ["server/qualiopi/portail/vues/x.ts", "../../espace-client/perimetre-espace-client"],
+    ["server/qualiopi/x.ts", "./espace-client/perimetre-espace-client"],
+    ["server/autre.ts", "@/server/qualiopi/crm/../espace-client/perimetre-espace-client"],
+  ])("suit l'import depuis un dossier voisin : %s, %s", (fichier, cible) => {
+    expect(contournements(fichier, `import * as p from "${cible}"; p[nom](x);`)).toEqual([
+      "import global du périmètre",
+    ]);
+    expect(
+      contournements(fichier, `import { devisVisiblesPar as d } from "${cible}"; d(x as never);`),
+    ).toEqual(["périmètre fabriqué"]);
+  });
+
+  it.each([
+    ["features/portail/x.ts", "../espace-client/vues"],
+    ["server/qualiopi/portail/x.ts", "../espace-client-essai/vues"],
+  ])("contre-témoin, un autre dossier du même nom ne compte pas : %s, %s", (fichier, cible) => {
+    expect(contournements(fichier, `import * as p from "${cible}"; p[nom](x);`)).toEqual([]);
+  });
+
   describe("pieces-visibles.ts n'est exempté que sur deux lignes", () => {
     const FICHIER = DOSSIER_DANS_SRC + MODULE_PIECES;
     const vrai = readFileSync(path.join(SRC, FICHIER), "utf8");

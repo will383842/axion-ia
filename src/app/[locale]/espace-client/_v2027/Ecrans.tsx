@@ -47,7 +47,7 @@ export function Entrer2027({
 
 export function AccesInvalide2027({ patientez }: { patientez: boolean }) {
   return (
-    <ChassisJeton etiquette="client" scene="expire">
+    <ChassisJeton etiquette="client" scene="connexion">
       <Etat
         ton="att"
         icone="clock"
@@ -55,7 +55,7 @@ export function AccesInvalide2027({ patientez }: { patientez: boolean }) {
         phrase={
           patientez
             ? "L’accès est momentanément limité. Attendez une minute, puis ouvrez de nouveau le lien reçu par e-mail."
-            : "Un lien ne sert qu’une fois et expire. Demandez-en un nouveau : il arrive par e-mail."
+            : "Un lien ne sert qu’une fois et expire. Demandez-en un nouveau, il arrive par e-mail."
         }
       >
         <Link className="btn" href={CHEMIN_DEMANDER} prefetch={false}>

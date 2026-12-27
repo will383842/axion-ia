@@ -6,7 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { hacherToken } from "@/server/qualiopi/tokens/hacher-token";
 
 import { tracerAcces } from "./journal";
-import { accesOuvert, SELECT_MEMBRE, verrouillerFiche, type Tx } from "./membre";
+import { accesOuvert, verrouillerMembre, type Tx } from "./membre";
 import { aFormeDeJeton, DUREE_SESSION_MS, nouveauJeton } from "./regles";
 
 /** Non exportée : une session ne s'ouvre qu'en consommant un lien. */
@@ -39,14 +39,9 @@ export async function entrerParLien(jetonDuLien: unknown): Promise<string | null
   if (!vise) return null;
 
   return prisma.$transaction(async (tx) => {
-    // Le verrou d'abord, la lecture ensuite : une fusion ou un retrait en cours est vu fini.
-    await verrouillerFiche(tx, vise.membre.clientId);
-    const membre = await tx.espaceClientMembre.findUnique({
-      where: { id: vise.membreId },
-      select: SELECT_MEMBRE,
-    });
-    if (!membre || membre.clientId !== vise.membre.clientId) return null;
-    if ((await accesOuvert(membre, tx)) === null) return null;
+    // Les verrous d'abord, la lecture ensuite : une fusion ou un retrait en cours est vu fini.
+    const membre = await verrouillerMembre(tx, vise.membre.clientId, vise.membreId);
+    if (!membre || (await accesOuvert(membre, tx)) === null) return null;
 
     const maintenant = new Date();
     const consomme = await tx.espaceClientLien.updateMany({

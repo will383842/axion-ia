@@ -16,6 +16,7 @@ export type Tx = Prisma.TransactionClient;
 export const SELECT_MEMBRE = {
   id: true,
   clientId: true,
+  emailHash: true,
   role: true,
   retireLe: true,
   contact: {
@@ -81,4 +82,21 @@ export function nomAffiche(c: MembreComplet["contact"]): string {
  */
 export async function verrouillerFiche(tx: Tx, clientId: string): Promise<void> {
   await tx.$queryRaw`SELECT id FROM clients WHERE id = ${clientId}::uuid FOR NO KEY UPDATE`;
+}
+
+/**
+ * Avant de créer un lien ou une session : la fiche, puis le membre, toujours dans cet ordre (ADR 0086).
+ * Rend le membre relu APRÈS les verrous, ou `null` s'il n'est pas (ou plus) de cette fiche.
+ */
+export async function verrouillerMembre(
+  tx: Tx,
+  clientId: string,
+  membreId: string,
+): Promise<MembreComplet | null> {
+  await verrouillerFiche(tx, clientId);
+  await tx.$queryRaw`SELECT id FROM espace_client_membres WHERE id = ${membreId}::uuid FOR UPDATE`;
+  return tx.espaceClientMembre.findFirst({
+    where: { id: membreId, clientId },
+    select: SELECT_MEMBRE,
+  });
 }

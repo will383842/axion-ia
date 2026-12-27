@@ -7,6 +7,7 @@ import {
   NOM_ESPACE_CLIENT_INVITATION,
   NOM_ESPACE_CLIENT_LIEN,
 } from "@/lib/email/templates/espace-client-noms";
+import { hashEmailForLookup } from "@/lib/security/email-hash";
 import { SITE_URL } from "@/lib/site-url";
 import { hacherToken } from "@/server/qualiopi/tokens/hacher-token";
 import { OPTIONS_TACHE_LIEN_ESPACE_CLIENT } from "@/server/queue/options-lien-espace-client";
@@ -55,7 +56,9 @@ export async function envoyerLien(e: {
   const { membre } = e;
   let motif = "accès fermé";
   try {
-    if ((await accesOuvert(membre)) !== null) {
+    // Un lien ne part que vers l'adresse INVITÉE (ADR 0086).
+    if (hashEmailForLookup(e.adresse) !== membre.emailHash) motif = "adresse autre que l'invitée";
+    else if ((await accesOuvert(membre)) !== null) {
       const r = await enqueueEmail(
         e.nature === "invitation" ? NOM_ESPACE_CLIENT_INVITATION : NOM_ESPACE_CLIENT_LIEN,
         e.adresse,

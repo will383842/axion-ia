@@ -9,7 +9,7 @@
 import { poserChargeurEnfileurEmail } from "@/server/notifications/enfileur-email";
 import { randomUUID } from "node:crypto";
 import { redactEmail } from "@/lib/pii-redaction";
-import { Queue, type JobsOptions } from "bullmq";
+import { Queue } from "bullmq";
 import {
   FUSEAU_SEO_PILOTAGE,
   PATTERN_SEO_CITABILITE,
@@ -1442,11 +1442,12 @@ export async function enqueueEmail(
      */
     cleOutbox?: string;
     /**
-     * Rétention propre à cet envoi (ADR 0086, espace client) : une charge qui porte un lien d'accès ne
-     * reste pas dans Redis. Absentes = `defaultJobOptions` de la file, comme pour tous les autres envois.
+     * Retirer la tâche dès qu'elle finit (ADR 0086, espace client) : une charge qui porte un lien d'accès
+     * ne reste pas dans Redis. `true` SEULEMENT : BullMQ appliquerait un âge ou un nombre à toute la file.
+     * Absentes = `defaultJobOptions`, comme pour tous les autres envois.
      */
-    removeOnComplete?: JobsOptions["removeOnComplete"];
-    removeOnFail?: JobsOptions["removeOnFail"];
+    removeOnComplete?: true;
+    removeOnFail?: true;
   },
 ): Promise<{
   enqueued: boolean;
@@ -1574,10 +1575,8 @@ export async function enqueueEmail(
   if (options?.delayMs) addOptions["delay"] = options.delayMs;
   if (jobId) addOptions["jobId"] = jobId;
   if (options?.priority && options.priority > 0) addOptions["priority"] = options.priority;
-  if (options?.removeOnComplete !== undefined) {
-    addOptions["removeOnComplete"] = options.removeOnComplete;
-  }
-  if (options?.removeOnFail !== undefined) addOptions["removeOnFail"] = options.removeOnFail;
+  if (options?.removeOnComplete === true) addOptions["removeOnComplete"] = true;
+  if (options?.removeOnFail === true) addOptions["removeOnFail"] = true;
 
   // 🔴 Audit du 2026-08-16 — la ligne « en attente » qui manquait.
   //

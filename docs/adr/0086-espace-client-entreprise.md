@@ -100,23 +100,26 @@ La liste blanche contient le programme, avec les conventions dont il est l'annex
 ## Précisions apportées par L2
 
 1. **Colonne `cree_le`** sur les liens et les sessions, en plus du plan : le plafond « 3 liens par membre et par heure » se lit dans `espace_client_liens`.
-2. **Verrou.** La fusion et « Défaire » verrouillent d'abord les deux fiches. Sans ce verrou, une invitation validée pendant la fusion passerait vivante dans l'autre entreprise. Prouvé sur Postgres.
-3. **« Défaire »** retire les personnes rendues, même réinvitées depuis sur la fiche restée. Les membres propres à la fiche restée le demeurent, mais leurs sessions se ferment. Aucun accès n'est jamais rendu.
+2. **Verrous, toujours dans le même ordre : les fiches, puis les membres**, chacun par identifiant. Sans le verrou des fiches, une invitation validée pendant la fusion passerait vivante dans l'autre entreprise. Sans celui des membres, une session créée pendant la fusion survivrait à la révocation. Prouvé sur Postgres, verrou par verrou. Un interblocage rejoue toute la transaction (`reessayerSiInterblocage`) ; les écritures sont toutes dans la transaction, file Partners comprise.
+3. **« Défaire »** retire les personnes rendues, même réinvitées depuis, où qu'elles soient. Il relit sous verrou que la fusion n'est pas déjà défaite (double clic). Les membres propres aux autres fiches le demeurent, mais leurs sessions se ferment. Fusions en chaîne (A dans B, puis B dans C) : les fiches verrouillées et les sessions fermées comprennent aussi C, dont le périmètre comprenait A. Aucun accès n'est jamais rendu.
 4. **`invite_par` sans clé étrangère** : ce sera un compte de la console (L5) ou un membre Responsable (L10).
 5. **Gardes statiques.** Elles suivent les alias (import, constante, déstructuration, clé calculée, alias de type) et limitent `pieces-visibles.ts` à deux mentions de la lecture nominative. Les imports extérieurs au dossier sont une liste fermée. Angle mort : une valeur passée en paramètre à une fonction.
+6. **Adresse invitée.** Le membre porte `email_hash`, obligatoire : l'empreinte à clé de l'adresse invitée (`hashEmailForLookup`, celle de `client_contact_adresses`), jamais l'adresse. Un lien ne part que vers cette adresse. Un seul membre vivant par fiche et par empreinte.
+7. **Doublons de personnes.** Après une fusion, une fiche peut avoir deux personnes à la même adresse. L'unicité ne fait échouer ni la fusion ni « Défaire » : son index ne voit que les membres vivants, et tout membre d'une personne déplacée est retiré avant le déplacement. Elle ne mord qu'à l'invitation : la seconde personne est refusée tant que la première a accès. L4 doit le dire en clair, au lieu de rendre une erreur technique.
+8. **Forme des jetons.** Le CHECK sur `token_hash` ne contrôle que la forme (64 caractères hexadécimaux). Il n'arrête pas un jeton en clair qui aurait lui-même cette forme. **L4 génère donc ses jetons en base64url** (32 octets aléatoires, 43 caractères) : un jeton écrit par erreur sans être haché est alors refusé par la base.
 
 ## Précisions apportées par L4
 
 Les services vivent dans `src/server/espace-client/acces/` (hors du dossier de L1, qui n'a le droit ni à Prisma ni aux e-mails). Le module Edge est `src/server/espace-client/routes.ts`.
 
 1. **Espace fermé = 404 partout.** Le proxy ne lit pas la base. Sans cookie de session, il **réécrit** vers « demander un lien » au lieu de rediriger : la page rendue répond 404 tant que l'espace est éteint, et rien ne trahit qu'il existe.
-2. **Verrou.** Entrée, invitation, redemande et retrait verrouillent d'abord la fiche, comme la fusion (L2). Une entrée pendant un retrait attend sa fin, puis échoue.
+2. **Verrous** dans l'ordre de L2 : la fiche, puis le membre, relu après. Une entrée pendant un retrait attend sa fin, puis échoue.
 3. **Entrer éteint les autres liens en attente** du même membre.
-4. **Adresse commune à deux membres d'une même fiche** (ajoutée après coup) : aucun lien, on ne sait pas qui demande.
+4. **Adresse déjà invitée** sur la fiche par une autre personne : refus en clair (`adresse_deja_invitee`), avant l'index unique.
 5. **Plafonds** : 3 liens par membre et par heure, 15 liens redemandés par heure en tout, comptés en base. Par IP : 10 par minute sur le lien et l'entrée, 5 par quart d'heure sur la demande. Par adresse : 5 par heure. Un compteur en panne refuse.
 6. **Trop de demandes pour une adresse** : même réponse que les autres. Le dire apprendrait à un tiers que quelqu'un vient de la saisir.
 7. **Effacement** : la personne effacée perd son accès (`retire_motif = 'effacement'`), rejeu compris ; l'export rend ses accès. La purge du pilote supprime les accès d'essai. Le retrait d'une personne et la suppression manuelle d'une fiche **refusent** proprement si un accès existe, même retiré : c'est la preuve de qui avait accès (12 mois, purge au lot L11a).
-8. **Départ noté** : l'accès est aussi retiré par écrit. « Annuler le départ » ne le rend pas.
+8. **Départ noté** : l'accès est retiré dans la même transaction. « Annuler le départ » ne le rend pas.
 9. **Journal** : un seul point d'appel, `acces/journal.ts`, sans effet jusqu'à M2.
 
 ## À faire aux lots suivants

@@ -66,6 +66,7 @@ export const SEGMENTS_ECARTES: ReadonlySet<string> = new Set([
   "booking",
   "document",
   "espace-formateur",
+  "espace-client",
   "espace-ressources",
   "formateur",
   "mes-donnees",

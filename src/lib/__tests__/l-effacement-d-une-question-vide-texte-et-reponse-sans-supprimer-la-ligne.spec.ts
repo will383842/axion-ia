@@ -59,6 +59,9 @@ vi.mock("@/lib/prisma", () => {
     questionnaireQuestion: modele("questionnaireQuestion"),
     emailSuivi: modele("emailSuivi"),
     projetContact: modele("projetContact"),
+    espaceClientMembre: modele("espaceClientMembre"),
+    espaceClientLien: modele("espaceClientLien"),
+    espaceClientSession: modele("espaceClientSession"),
     clientTache: modele("clientTache"),
     effacementJournal: modele("effacementJournal"),
   };

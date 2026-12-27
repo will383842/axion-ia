@@ -1558,6 +1558,8 @@ async function fermerEspaceClientDe(
     select: { id: true },
   });
   if (membres.length === 0) return;
+  // Le membre d'abord (ADR 0086) : une session en cours de création finit avant qu'on révoque.
+  await tx.$queryRaw`SELECT id FROM espace_client_membres WHERE id = ANY(${membres.map((m) => m.id)}::uuid[]) ORDER BY id FOR UPDATE`;
   const le = new Date();
   const aRevoquer = { membreId: { in: membres.map((m) => m.id) }, revokedAt: null };
   await tx.espaceClientLien.updateMany({ where: aRevoquer, data: { revokedAt: le } });
@@ -1996,10 +1998,16 @@ async function supprimerDonneesPilote(
   await tx.projet.deleteMany({ where: { id: { in: projetsASupprimer } } });
   // Espace client (ADR 0086) : clés RESTRICT vers la personne, donc avant elle. Essais compris pour les
   // personnes gardées : aucun accès d'essai ne survit à la purge.
-  const membres = { membre: { contactId: { in: [...p.contactIds] } } };
-  await tx.espaceClientLien.deleteMany({ where: membres });
-  await tx.espaceClientSession.deleteMany({ where: membres });
-  await tx.espaceClientMembre.deleteMany({ where: { contactId: { in: [...p.contactIds] } } });
+  const membres = await tx.espaceClientMembre.findMany({
+    where: { contactId: { in: [...p.contactIds] } },
+    select: { id: true },
+  });
+  if (membres.length > 0) {
+    const ids = membres.map((m) => m.id);
+    await tx.espaceClientLien.deleteMany({ where: { membreId: { in: ids } } });
+    await tx.espaceClientSession.deleteMany({ where: { membreId: { in: ids } } });
+    await tx.espaceClientMembre.deleteMany({ where: { id: { in: ids } } });
+  }
   await tx.clientContact.deleteMany({ where: { id: { in: contactsASupprimer } } });
   return {
     faits: faits.count,

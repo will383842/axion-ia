@@ -64,22 +64,20 @@ describe("actions de départ", () => {
     expect(u).toContain("message=");
   });
 
-  it("espace client : l'accès est retiré ; un échec de cette écriture ne défait pas le départ", async () => {
+  it("espace client : l'accès est retiré dans la transaction du départ", async () => {
     h.exiger.mockResolvedValue({ userId: "u", role: "super_admin" });
     const noter = () =>
       url(noterDepartFormAction(form({ clientId: ID, contactId: ID, partiLe: "2026-10-15" })));
     await noter();
-    expect(h.retirer).toHaveBeenCalledWith("tx", { contactId: ID }, "contact_parti");
-    const journal = vi.spyOn(console, "error").mockImplementation(() => undefined);
-    h.transaction.mockRejectedValueOnce(new Error("panne"));
-    expect(await noter()).toContain("message=");
-    expect(journal).toHaveBeenCalledTimes(1);
-    journal.mockRestore();
-    // Départ refusé : aucun accès touché.
-    h.retirer.mockClear();
-    h.noter.mockRejectedValueOnce(new Error("pas sur cette fiche"));
-    await noter();
-    expect(h.retirer).not.toHaveBeenCalled();
+    expect(h.transaction).toHaveBeenCalledTimes(1);
+    const personne = { clientId: ID, contactId: ID };
+    expect(h.retirer).toHaveBeenCalledWith("tx", personne, "contact_parti");
+    expect(h.noter).toHaveBeenCalledWith("tx", expect.objectContaining(personne));
+    // L'un échoue : la transaction rejette, donc aucun des deux n'est écrit.
+    h.retirer.mockRejectedValueOnce(new Error("panne"));
+    h.noter.mockClear();
+    expect(await noter()).toContain("erreur=");
+    expect(h.noter).not.toHaveBeenCalled();
   });
 
   it("contact de facturation : le message ne promet pas l'arrêt des factures", async () => {

@@ -12,10 +12,12 @@ const JETON = "valeurInventee-Q7x";
 const URL_ACCES = `https://exemple.invalid/fr/espace-client/acces/${JETON}`;
 
 describe("options de tâche", () => {
-  it("rien après succès, une heure et vingt tâches au plus après échec", () => {
+  // `true`, jamais un âge ni un nombre : BullMQ les appliquerait à TOUTE la file des échecs et
+  // effacerait les autres e-mails en échec.
+  it("rien après succès, rien après échec, et seule la tâche concernée est retirée", () => {
     expect(OPTIONS_TACHE_LIEN_ESPACE_CLIENT).toEqual({
       removeOnComplete: true,
-      removeOnFail: { age: 3600, count: 20 },
+      removeOnFail: true,
     });
   });
 });

@@ -8,7 +8,7 @@ import { hashEmailForLookup } from "@/lib/security/email-hash";
 import { lireEtatEspaceClient } from "../interrupteur";
 import { tracerAcces } from "./journal";
 import { creerLien, envoyerLien } from "./liens";
-import { accesOuvert, SELECT_MEMBRE, verrouillerFiche, type MembreComplet } from "./membre";
+import { accesOuvert, SELECT_MEMBRE, verrouillerMembre, type MembreComplet } from "./membre";
 import {
   FENETRE_LIENS_MS,
   LIENS_MAX_PAR_MEMBRE_ET_HEURE,
@@ -20,11 +20,7 @@ async function creerSousPlafond(
   vise: MembreComplet,
 ): Promise<{ membre: MembreComplet; jeton: string } | null> {
   return prisma.$transaction(async (tx) => {
-    await verrouillerFiche(tx, vise.clientId);
-    const membre = await tx.espaceClientMembre.findUnique({
-      where: { id: vise.id },
-      select: SELECT_MEMBRE,
-    });
+    const membre = await verrouillerMembre(tx, vise.clientId, vise.id);
     if (!membre || (await accesOuvert(membre, tx)) === null) return null;
     // Sans ce verrou, deux demandes simultanées compteraient chacune sans voir l'autre.
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('espace_client.liens'))`;
@@ -53,28 +49,27 @@ export async function traiterDemandeDeLien(email: string): Promise<void> {
     if ((await lireEtatEspaceClient()) === "eteint") return;
     const empreinte = hashEmailForLookup(email);
     if (empreinte === null) return;
-    const adresses = await prisma.clientContactAdresse.findMany({
-      where: { emailHash: empreinte, effaceLe: null, contact: { statut: "actif", partiLe: null } },
+    // L'adresse INVITÉE seulement (ADR 0086) : une autre adresse de la même personne n'ouvre rien. Si la
+    // sienne a changé, on l'invite de nouveau.
+    const membres = await prisma.espaceClientMembre.findMany({
+      where: { emailHash: empreinte, retireLe: null },
       select: {
-        email: true,
+        ...SELECT_MEMBRE,
         contact: {
           select: {
-            espaceClientMembres: { where: { retireLe: null }, select: SELECT_MEMBRE },
+            ...SELECT_MEMBRE.contact.select,
+            adresses: {
+              where: { emailHash: empreinte, effaceLe: null },
+              select: { email: true },
+            },
           },
         },
       },
     });
-    const vises = adresses.flatMap((a) =>
-      a.contact.espaceClientMembres.map((membre) => ({ membre, adresse: a.email })),
-    );
-    for (const { membre, adresse } of vises) {
-      // Deux membres d'une même fiche derrière une adresse (ajoutée après coup) : on ne sait pas qui
-      // demande, donc aucun lien.
-      if (vises.filter((v) => v.membre.clientId === membre.clientId).length > 1) {
-        console.error(`[espace-client] adresse commune à deux membres, membre ${membre.id}`);
-        continue;
-      }
-      const cree = await creerSousPlafond(membre);
+    for (const vise of membres) {
+      const adresse = vise.contact.adresses[0]?.email;
+      if (adresse === undefined) continue;
+      const cree = await creerSousPlafond(vise);
       if (cree) await envoyerLien({ ...cree, nature: "redemande", adresse });
     }
   } catch (erreur) {
