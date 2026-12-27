@@ -6,6 +6,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { BoutonCookies } from "@/components/nav/v2027/BoutonCookies";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
 import { SceneUsage, type NomSceneUsage } from "@/components/pages-2027/usage/ScenesUsage";
@@ -207,6 +208,14 @@ export function Chassis({
                       <Link prefetch={false} href="/fr/accessibilite">
                         Accessibilité
                       </Link>
+                    ) : null}
+                    {/* Le pied du site est masqué ici : revenir sur son choix de cookies reste possible (RGPD, art. 7.3). */}
+                    {seulEnTete ? (
+                      <BoutonCookies
+                        libelle="Cookies"
+                        aria="Cookies : choisir mes préférences"
+                        repli="/fr/cookies"
+                      />
                     ) : null}
                   </nav>
                 </>

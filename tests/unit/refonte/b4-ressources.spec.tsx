@@ -114,12 +114,16 @@ describe("un seul en-tête et un seul pied (recette en ligne du 27/12/2026)", ()
   it("chaque page porte le repère, un seul logo, et ce logo ramène à l'accueil", () => {
     const vues = pages().filter(([nom]) => /^(documents|connexion|ressources)/.test(nom));
     expect(vues.length).toBeGreaterThanOrEqual(5);
-    for (const [nom, html] of vues) {
+    for (const [nom, complet] of vues) {
+      // Sans les feuilles écrites dans la page : la règle ci-dessus contient elle-même le repère.
+      const html = complet.replace(/<style[\s\S]*?<\/style>/g, "");
       expect(html, nom).toContain('data-page="espace-ressources"');
       expect(html.match(/class="logo-img"/g), nom).toHaveLength(1);
       const lien = /<a[^>]*class="logo"[^>]*>/.exec(html)?.[0] ?? "";
       expect(lien, nom).toContain('href="/fr"');
       expect(lien, nom).toContain('aria-label="Axion-IA.com, accueil"');
+      // Le pied du site est masqué : le retrait du consentement passe dans celui de l'espace.
+      expect(html.match(/data-cookies="rouvrir"/g), nom).toHaveLength(1);
     }
   });
 
