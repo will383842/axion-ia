@@ -19,7 +19,7 @@
 .esp .quit-w button{white-space:nowrap}
 @media (max-width:480px){.esp .hd-user .av{display:none}.esp .quit-w button{padding:0 6px;font-size:.875rem}}
 /* Notes de 1 à 5 (étoiles des deux formulaires de satisfaction) : cibles de 44 px. */
-.esp button[aria-label^="Note "][aria-label$=" sur 5"],.esp [role="group"]>button[aria-label$=" sur 5"]{min-width:44px;min-height:44px}
+.esp .note-r>button[aria-label$=" sur 5"]{min-width:44px;min-height:44px}
 /* Page « Mon compte » : boutons-liens et boutons de demande (aménagement, accès et suppression des données) à 44 px. */
 .esp button.underline{min-height:44px;display:inline-flex;align-items:center}
 .esp button.rounded-md.border-gray-300{min-height:44px}
@@ -44,3 +44,7 @@
 .esp .reprise .note-r>label:has(:focus-visible){outline:3px solid var(--mocha);outline-offset:2px}
 /* Émargement : la demi-journée ouverte se voit au premier coup d'œil. */
 .esp .feuille li[data-ouvert]{border:2px solid var(--tc)}
+/* Mon compte, besoin d'adaptation : boutons entiers et exemple du champ lisible jusqu'au bout sur petit écran. */
+.esp .formu form>.flex{flex-wrap:wrap}
+.esp .formu form>.flex>button{white-space:nowrap}
+@media (max-width:389px){.esp .formu #besoin-adaptation{min-height:196px}}

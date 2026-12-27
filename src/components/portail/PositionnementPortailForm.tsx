@@ -22,7 +22,9 @@
  * Sobre (charte publique — PAS de tokens admin). Français, apostrophes JSX échappées.
  */
 
-import { lazy, Suspense, useState, useTransition } from "react";
+import { lazy, Suspense, useState } from "react";
+
+import { useErreurChamp } from "./erreur-champ";
 
 /**
  * Chantier QNC, L04 — la déclaration structurée ne se charge qu'après un « oui »,
@@ -152,28 +154,25 @@ export function PositionnementPortailForm({
   const [consentement, setConsentement] = useState(false);
   const [choix, setChoix] = useState<ChoixAdaptation | null>(null);
 
-  const [isPending, startTransition] = useTransition();
-  const [error, setError] = useState<string | null>(null);
+  const { enCours: isPending, effacer, montrer, lier, alerte, envoyer } = useErreurChamp();
   const [success, setSuccess] = useState(false);
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    setError(null);
-
     // Le besoin d'adaptation se répond, il ne se suppose pas : ni « non » par
     // défaut, ni envoi sans réponse.
     if (besoinAdaptation === null) {
-      setError(
+      return montrer(
         "Indiquez si vous avez besoin d'un aménagement pour suivre la formation (oui ou non).",
+        "besoin",
       );
-      return;
     }
     const besoin: boolean = besoinAdaptation;
     const structuree = adaptationAutomatique && besoin;
 
     // Un positionnement ne se note pas : on n'envoie JAMAIS de noteGlobale ici.
     // C'est ce qui distingue cette réponse d'une satisfaction dans les indicateurs.
-    startTransition(async () => {
+    envoyer(async () => {
       // Sans accord, aucune précision ne quitte le navigateur : la règle vit
       // avec le bloc, dans son module — déjà chargé, puisqu'il est affiché.
       let declaration: Record<string, unknown> = {};
@@ -187,8 +186,7 @@ export function PositionnementPortailForm({
           choix,
         });
         if ("erreur" in lue) {
-          setError(lue.erreur);
-          return;
+          return montrer(lue.erreur, lue.champ);
         }
         declaration = lue.reponses;
       }
@@ -220,7 +218,7 @@ export function PositionnementPortailForm({
         },
       });
 
-      if ("error" in result) setError(result.error);
+      if ("error" in result) montrer(result.error);
       else setSuccess(true);
     });
   }
@@ -238,7 +236,7 @@ export function PositionnementPortailForm({
   const libelle = "mb-1 block text-sm font-medium text-gray-900";
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-5">
+    <form noValidate onSubmit={handleSubmit} className="space-y-5">
       <p className="text-sm text-gray-600">
         Ces questions nous servent à adapter le contenu à votre niveau et à vos besoins. Il n&apos;y
         a pas de bonne ou de mauvaise réponse.
@@ -372,10 +370,10 @@ export function PositionnementPortailForm({
         />
       </div>
 
-      <fieldset className="rounded-md border border-gray-200 p-3">
+      <fieldset className="rounded-md border border-gray-200 p-3" {...lier("besoin")}>
         <legend className="px-1 text-sm font-medium text-gray-900">
           Avez-vous besoin d&apos;un aménagement pour suivre cette formation, en raison d&apos;un
-          handicap, d&apos;un problème de santé ou d&apos;une difficulté d&apos;accès ?
+          handicap, d&apos;un problème de santé ou d&apos;une difficulté d&apos;accès&nbsp;?
         </legend>
         <p id="pos-besoin-aide" className="mt-1 text-xs text-gray-600">
           Par exemple : accès à la salle, supports agrandis, sous-titrage, pauses supplémentaires.
@@ -419,11 +417,16 @@ export function PositionnementPortailForm({
               commentaire={commentaire}
               setCommentaire={setCommentaire}
               consentement={consentement}
-              setConsentement={setConsentement}
+              setConsentement={(v) => {
+                setConsentement(v);
+                effacer();
+              }}
               choix={choix}
               setChoix={setChoix}
               disabled={isPending}
               champ={champ}
+              lier={lier}
+              alerte={alerte}
             />
           </Suspense>
         )}
@@ -439,13 +442,10 @@ export function PositionnementPortailForm({
             aria-label="Précision sur le besoin d'aménagement"
           />
         )}
+        {alerte("mt-2 text-sm text-red-700", "besoin")}
       </fieldset>
 
-      {error && (
-        <p role="alert" className="text-sm text-red-700">
-          {error}
-        </p>
-      )}
+      {alerte("text-sm text-red-700")}
 
       <button
         type="submit"

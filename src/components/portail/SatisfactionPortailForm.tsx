@@ -10,9 +10,10 @@
  * Français, apostrophes JSX échappées.
  */
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 
-import { BoutsEchelle, SigneNote } from "./EchelleNote";
+import { EchelleNote } from "./EchelleNote";
+import { useErreurChamp } from "./erreur-champ";
 import {
   CLE_AMENAGEMENTS_UTILES,
   MESSAGE_AMENAGEMENTS_SANS_REPONSE,
@@ -40,19 +41,16 @@ export function SatisfactionPortailForm({
   const [note, setNote] = useState<number | null>(null);
   const [amenagementsUtiles, setAmenagementsUtiles] = useState<boolean | null>(null);
   const [commentaire, setCommentaire] = useState("");
-  const [isPending, startTransition] = useTransition();
-  const [error, setError] = useState<string | null>(null);
+  const { enCours: isPending, montrer, lier, alerte, envoyer } = useErreurChamp();
   const [success, setSuccess] = useState(false);
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    setError(null);
     if (questionAmenagements && amenagementsUtiles === null) {
-      setError(MESSAGE_AMENAGEMENTS_SANS_REPONSE);
-      return;
+      return montrer(MESSAGE_AMENAGEMENTS_SANS_REPONSE, "amenagements");
     }
 
-    startTransition(async () => {
+    envoyer(async () => {
       const result = await soumettreSatisfactionAction({
         questionnaireId: questionnaireId,
         reponses: {
@@ -65,7 +63,7 @@ export function SatisfactionPortailForm({
       });
 
       if ("error" in result) {
-        setError(result.error);
+        montrer(result.error);
       } else {
         setSuccess(true);
       }
@@ -79,31 +77,17 @@ export function SatisfactionPortailForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
+    <form noValidate onSubmit={handleSubmit} className="space-y-4">
       {/* Note /5 */}
       <div>
         <p className="mb-2 text-sm text-gray-700">Votre satisfaction globale</p>
-        <div className="note-r flex gap-1">
-          {[1, 2, 3, 4, 5].map((v) => (
-            <button
-              key={v}
-              type="button"
-              onClick={() => setNote(v)}
-              disabled={isPending}
-              aria-label={`Note ${v} sur 5`}
-              aria-pressed={note === v}
-              className={
-                "h-8 w-8 rounded text-xl transition-colors " +
-                (note !== null && v <= note
-                  ? "text-amber-500"
-                  : "text-border-field hover:text-amber-400")
-              }
-            >
-              <SigneNote valeur={v} />
-            </button>
-          ))}
-        </div>
-        <BoutsEchelle />
+        <EchelleNote
+          valeur={note}
+          onChange={setNote}
+          desactive={isPending}
+          libelle="Votre satisfaction globale"
+          nom="Note"
+        />
       </div>
 
       {questionAmenagements && (
@@ -112,6 +96,8 @@ export function SatisfactionPortailForm({
           valeur={amenagementsUtiles}
           onChange={setAmenagementsUtiles}
           desactive={isPending}
+          erreur={lier("amenagements")}
+          message={alerte("mt-2 text-sm text-red-600", "amenagements")}
         />
       )}
 
@@ -135,11 +121,7 @@ export function SatisfactionPortailForm({
         />
       </div>
 
-      {error && (
-        <p role="alert" className="text-sm text-red-600">
-          {error}
-        </p>
-      )}
+      {alerte("text-sm text-red-600")}
 
       <button
         type="submit"

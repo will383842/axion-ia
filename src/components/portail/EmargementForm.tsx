@@ -16,8 +16,9 @@
  * essayer.
  */
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useErreurChamp } from "./erreur-champ";
 import { SignaturePad } from "./SignaturePad";
 // 🔴 2026-08-24 — la phrase d'attestation était codée en dur ici. Ce que le
 //    stagiaire coche fait partie de ce qu'il atteste, donc du texte que
@@ -89,14 +90,13 @@ export function EmargementForm({
   const [image, setImage] = useState<string | null>(null);
   const [nom, setNom] = useState("");
   const [atteste, setAtteste] = useState(false);
-  const [erreur, setErreur] = useState<string | null>(null);
-  const [isPending, startTransition] = useTransition();
+  const { enCours: isPending, effacer, montrer, lier, alerte, envoyer: lancer } = useErreurChamp();
 
   function reinitialiser() {
     setImage(null);
     setNom("");
     setAtteste(false);
-    setErreur(null);
+    effacer();
   }
 
   function ouvrir(id: string) {
@@ -108,8 +108,7 @@ export function EmargementForm({
   const pretASigner = accessible ? atteste && nom.trim() !== "" : image !== null;
 
   function envoyer(creneauId: string) {
-    setErreur(null);
-    startTransition(async () => {
+    lancer(async () => {
       const r = await signerAction({
         token,
         creneauId,
@@ -117,8 +116,8 @@ export function EmargementForm({
         ...(accessible ? { nomConfirme: nom } : { imageDataUrl: image ?? "" }),
       });
       if (!r.ok) {
-        setErreur(r.message);
-        return;
+        // Seul un refus du nom saisi vient d'un champ ; lien, délai ou stockage ne marquent rien.
+        return montrer(r.message, /^nom_(requis|non)/.test(r.raison) ? "nom" : undefined);
       }
       setOuvert(null);
       reinitialiser();
@@ -227,6 +226,7 @@ export function EmargementForm({
                         onChange={(e) => setNom(e.target.value)}
                         autoComplete="name"
                         className="rounded-md border border-gray-400 px-3 py-2"
+                        {...lier("nom")}
                       />
                     </label>
 
@@ -257,11 +257,8 @@ export function EmargementForm({
                   />
                 )}
 
-                {erreur !== null && (
-                  <p role="alert" className="mt-3 text-sm text-red-700">
-                    {erreur}
-                  </p>
-                )}
+                {alerte("mt-3 text-sm text-red-700", "nom")}
+                {alerte("mt-3 text-sm text-red-700")}
 
                 {!pretASigner && (
                   <p id={`aide-valider-${c.id}`} className="text-fg-muted mt-3 text-sm">

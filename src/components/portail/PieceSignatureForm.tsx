@@ -32,6 +32,7 @@
 import { estEmailSimple } from "@/lib/email-simple";
 import { useEffect, useState, useTransition } from "react";
 import { SignaturePad } from "@/components/portail/SignaturePad";
+import { useErreurChamp } from "./erreur-champ";
 
 export interface LigneAffichee {
   designation: string;
@@ -252,7 +253,8 @@ export interface PieceSignatureFormProps {
     choix?: ChoixFormules;
     declaration?: { nom: string; fonction: string; pouvoirEngager: boolean };
   }) => Promise<
-    { ok: true; signatureId: string; statutSignature: string } | { ok: false; message: string }
+    | { ok: true; signatureId: string; statutSignature: string }
+    | { ok: false; raison?: string; message: string }
   >;
   /**
    * Présente = la pièce se signe avec un code à usage unique reçu par e-mail
@@ -307,9 +309,8 @@ export function PieceSignatureForm({
   const [modeAccessible, setModeAccessible] = useState(false);
   const [consent, setConsent] = useState(false);
   const [cgvOk, setCgvOk] = useState(false);
-  const [erreur, setErreur] = useState<string | null>(null);
   const [signe, setSigne] = useState(false);
-  const [enCours, startTransition] = useTransition();
+  const { enCours, effacer, montrer, lier, alerte, envoyer } = useErreurChamp();
 
   // 🔴 Le bouton reste inactif tant que le consentement n'est pas donné ET que
   // la modalité choisie n'a pas produit ce qu'elle doit produire. Sans le second
@@ -366,10 +367,10 @@ export function PieceSignatureForm({
       if (annule) return;
       if (res.ok) {
         setRecap({ cle: cleChoix, valeur: res.recap });
-        setErreur(null);
+        effacer();
       } else {
         setRecap(null);
-        setErreur(res.message);
+        montrer(res.message);
       }
     });
     return () => {
@@ -392,7 +393,7 @@ export function PieceSignatureForm({
 
   function demanderCode() {
     if (demanderCodeAction === undefined) return;
-    setErreur(null);
+    effacer();
     startEnvoiCode(async () => {
       // Trop tôt, plafond, blocage : aucun code n'est réémis, le précédent reste valable et
       // « Code envoyé à … » reste affiché. Il ne disparaît que si l'envoi lui-même a échoué :
@@ -405,14 +406,13 @@ export function PieceSignatureForm({
       if (res.ok) setCodeEnvoyeA(res.destinataireMasque);
       else {
         if (res.raison === "code_indisponible") setCodeEnvoyeA(null);
-        setErreur(res.message);
+        montrer(res.message);
       }
     });
   }
 
   function soumettre() {
-    setErreur(null);
-    startTransition(async () => {
+    envoyer(async () => {
       const res = await signerAction({
         token,
         methode: modeAccessible ? "confirmation_accessible" : "trace",
@@ -437,7 +437,18 @@ export function PieceSignatureForm({
         ...(formules !== undefined && choix !== null ? { choix } : {}),
       });
       if (res.ok) setSigne(true);
-      else setErreur(res.message);
+      else
+        montrer(
+          res.message,
+          // Seuls les refus d'une valeur saisie viennent d'un champ (blocage, stockage, lien : aucun).
+          res.raison === "code_refuse" || res.raison === "code_requis"
+            ? "code"
+            : res.raison === "declaration_requise"
+              ? /fonction/.test(res.message)
+                ? "fonction"
+                : "nom"
+              : undefined,
+        );
     });
   }
 
@@ -985,8 +996,10 @@ export function PieceSignatureForm({
               maxLength={200}
               value={nomSaisi}
               onChange={(e) => setNomSaisi(e.target.value)}
+              {...lier("nom")}
               className="border-border-field mt-1 min-h-12 w-full rounded border px-3 text-sm"
             />
+            {alerte("mt-2 text-sm text-red-700", "nom")}
             <label className="text-fg mt-3 block text-sm" htmlFor="declaration-fonction">
               Votre fonction dans la société
             </label>
@@ -997,8 +1010,10 @@ export function PieceSignatureForm({
               maxLength={200}
               value={fonctionSaisie}
               onChange={(e) => setFonctionSaisie(e.target.value)}
+              {...lier("fonction")}
               className="border-border-field mt-1 min-h-12 w-full rounded border px-3 text-sm"
             />
+            {alerte("mt-2 text-sm text-red-700", "fonction")}
             <label className="text-fg mt-4 flex items-start gap-3 text-sm">
               <input
                 type="checkbox"
@@ -1042,17 +1057,15 @@ export function PieceSignatureForm({
               maxLength={6}
               value={code}
               onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+              {...lier("code")}
               disabled={enCours}
               className="border-border-field mt-1 min-h-12 w-40 rounded border px-3 text-lg tracking-widest tabular-nums"
             />
+            {alerte("mt-2 text-sm text-red-700", "code")}
           </div>
         )}
 
-        {erreur !== null && (
-          <p role="alert" className="mt-4 text-sm text-red-700">
-            {erreur}
-          </p>
-        )}
+        {alerte("mt-4 text-sm text-red-700")}
 
         <button
           type="button"

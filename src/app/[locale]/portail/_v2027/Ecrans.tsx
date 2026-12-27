@@ -200,7 +200,7 @@ export function Enquete2027({
           ton="ok"
           icone="ok"
           niveau={2}
-          titre="Déjà renseignée, merci !"
+          titre={"Déjà renseignée, merci\u00a0!"}
           phrase="Cette enquête a déjà reçu une réponse. Si vous souhaitez la compléter, écrivez-nous."
         >
           <LienEcrire />

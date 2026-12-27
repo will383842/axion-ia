@@ -511,7 +511,7 @@ export function Compte2027({
               <div className="grow">
                 <h2 id="c-adapt">Besoin d’une adaptation ?</h2>
                 <p className="m">
-                  Salle, rythme, supports, matériel : dites-nous ce qu’il vous faut avant la
+                  Salle, rythme, supports, matériel&nbsp;: dites-nous ce qu’il vous faut avant la
                   formation, que ce besoin soit lié ou non à un handicap.
                 </p>
               </div>

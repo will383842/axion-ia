@@ -23,7 +23,9 @@
  * Français, apostrophes JSX échappées.
  */
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
+
+import { useErreurChamp } from "./erreur-champ";
 
 type ActionResult<T> = { data: T } | { error: string };
 
@@ -48,8 +50,7 @@ export function DeclarationBesoinAdaptationForm({
   const [showForm, setShowForm] = useState(false);
   const [nature, setNature] = useState<Nature | null>(null);
   const [besoin, setBesoin] = useState("");
-  const [isPending, startTransition] = useTransition();
-  const [error, setError] = useState<string | null>(null);
+  const { enCours: isPending, montrer, lier, alerte, envoyer } = useErreurChamp();
   const [declaree, setDeclaree] = useState(situationDeclaree);
 
   function handleSubmit(e: React.FormEvent) {
@@ -58,17 +59,15 @@ export function DeclarationBesoinAdaptationForm({
     // défaut « handicap » recréerait exactement le défaut corrigé ici, et un
     // défaut « aménagement » perdrait une situation de handicap réelle.
     if (nature === null) {
-      setError("Indiquez d’abord de quoi il s’agit.");
-      return;
+      return montrer("Indiquez d’abord de quoi il s’agit.", "nature");
     }
     if (!besoin.trim()) return;
-    setError(null);
 
     const action = nature === "handicap" ? declarerHandicapAction : declarerBesoinAmenagementAction;
-    startTransition(async () => {
+    envoyer(async () => {
       const result = await action({ besoin: besoin.trim() });
       if ("error" in result) {
-        setError(result.error);
+        montrer(result.error);
       } else {
         setDeclaree(true);
         setShowForm(false);
@@ -107,7 +106,7 @@ export function DeclarationBesoinAdaptationForm({
         </button>
       ) : (
         <form onSubmit={handleSubmit} className="mt-4 space-y-4">
-          <fieldset>
+          <fieldset {...lier("nature")}>
             {/* Le texte DIT ce qui sera enregistré dans chaque cas : c'est tout
                 l'objet de ce correctif. Sans jargon, et sans le mot
                 « handicap » sur l'option qui n'en est pas un. */}
@@ -154,6 +153,7 @@ export function DeclarationBesoinAdaptationForm({
                 </span>
               </span>
             </label>
+            {alerte("text-error mt-3 text-sm", "nature")}
           </fieldset>
 
           <div>
@@ -180,11 +180,7 @@ export function DeclarationBesoinAdaptationForm({
             </p>
           </div>
 
-          {error && (
-            <p role="alert" className="text-error text-sm">
-              {error}
-            </p>
-          )}
+          {alerte("text-error text-sm")}
 
           <div className="flex gap-3">
             <button

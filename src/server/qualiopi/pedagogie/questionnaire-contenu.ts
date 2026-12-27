@@ -85,7 +85,8 @@ const SATISFACTION_V1: ContenuQuestionnaire = {
   ],
 };
 
-const CHAUD_V2: ContenuQuestionnaire = {
+// Exportées une à une : le formulaire du portail n'embarque que les deux contenus qu'il affiche.
+export const CHAUD_V2: ContenuQuestionnaire = {
   questions: [
     { id: "noteGlobale", libelle: "Votre satisfaction globale", type: "note_globale" },
     {
@@ -104,7 +105,7 @@ const CHAUD_V2: ContenuQuestionnaire = {
   ],
 };
 
-const FROID_V2: ContenuQuestionnaire = {
+export const FROID_V2: ContenuQuestionnaire = {
   questions: [
     {
       id: "noteGlobale",

@@ -12,6 +12,7 @@
  * L'état reste chez le parent ; la règle d'envoi (`declarationAEnvoyer`) vit ici.
  */
 
+import type { AlerteErreur, LierErreur } from "./erreur-champ";
 import type { CatalogueAdaptation, ChoixAdaptation } from "./PositionnementPortailForm";
 
 function mesuresDisponibles(catalogue: CatalogueAdaptation, types: readonly string[]) {
@@ -32,25 +33,30 @@ export function declarationAEnvoyer(
     consentement: boolean;
     choix: ChoixAdaptation | null;
   },
-): { erreur: string } | { reponses: Record<string, unknown> } {
+):
+  { erreur: string; champ: "choix" | "types" | "mesures" } | { reponses: Record<string, unknown> } {
   if (e.choix === null) {
     return {
       erreur:
         "Confirmez les aménagements proposés, ou demandez un échange écrit avec le référent handicap.",
+      champ: "choix",
     };
   }
   if (e.consentement && e.types.length === 0) {
-    return { erreur: "Cochez au moins un type de besoin dans la liste." };
+    return { erreur: "Cochez au moins un type de besoin dans la liste.", champ: "types" };
   }
   if (!e.consentement && e.choix === "confirme") {
     return {
       erreur:
         "Sans votre accord pour transmettre ces précisions au référent handicap, choisissez l'échange écrit.",
+      champ: "choix",
     };
   }
   if (e.choix === "confirme" && e.mesures.length === 0) {
     return {
       erreur: "Cochez au moins un aménagement, ou demandez un échange avec le référent handicap.",
+      // Aucun aménagement proposé pour ces types : la liste n'est pas affichée, le choix l'est.
+      champ: mesuresDisponibles(catalogue, e.types).length > 0 ? "mesures" : "choix",
     };
   }
   const c = catalogue.champs;
@@ -79,8 +85,12 @@ export default function DeclarationStructureePortail(props: {
   setChoix: (c: ChoixAdaptation) => void;
   disabled: boolean;
   champ: string;
+  /** Erreur du formulaire parent, posée sur le groupe fautif (`useErreurChamp`). */
+  lier?: LierErreur;
+  alerte?: AlerteErreur;
 }): React.ReactElement {
-  const { catalogue, types, mesures } = props;
+  const { catalogue, types, mesures, lier, alerte } = props;
+  const message = (champ: string) => alerte?.("mt-2 text-sm text-red-700", champ);
   const disponibles = mesuresDisponibles(catalogue, types);
 
   /** Cocher un type PROPOSE ses mesures standard ; décocher retire celles qui n'ont plus d'objet. */
@@ -126,7 +136,7 @@ export default function DeclarationStructureePortail(props: {
         </p>
       )}
 
-      <fieldset disabled={props.disabled || !props.consentement}>
+      <fieldset disabled={props.disabled || !props.consentement} {...lier?.("types")}>
         <legend className="text-sm font-medium text-gray-900">Type de besoin</legend>
         <div className="mt-2 grid gap-2 sm:grid-cols-2">
           {catalogue.types.map((t) => (
@@ -140,10 +150,11 @@ export default function DeclarationStructureePortail(props: {
             </label>
           ))}
         </div>
+        {message("types")}
       </fieldset>
 
       {props.consentement && disponibles.length > 0 && (
-        <fieldset disabled={props.disabled}>
+        <fieldset disabled={props.disabled} {...lier?.("mesures")}>
           <legend className="text-sm font-medium text-gray-900">
             Aménagements proposés : décochez ceux qui ne vous servent pas
           </legend>
@@ -175,6 +186,7 @@ export default function DeclarationStructureePortail(props: {
               </li>
             ))}
           </ul>
+          {message("mesures")}
         </fieldset>
       )}
 
@@ -191,7 +203,7 @@ export default function DeclarationStructureePortail(props: {
         />
       )}
 
-      <fieldset disabled={props.disabled} className="space-y-2">
+      <fieldset disabled={props.disabled} className="space-y-2" {...lier?.("choix")}>
         <legend className="text-sm font-medium text-gray-900">Votre choix</legend>
         <label className="flex items-center gap-2 text-sm text-gray-900">
           <input
@@ -212,6 +224,7 @@ export default function DeclarationStructureePortail(props: {
           />
           Je préfère un échange écrit avec le référent handicap
         </label>
+        {message("choix")}
       </fieldset>
     </div>
   );

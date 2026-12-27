@@ -9,6 +9,8 @@
  * `CLE_AMENAGEMENTS_UTILES` côté serveur, verrouillée par la spec de l'action
  * qui asserte ce même littéral.
  */
+import type { LierErreur } from "./erreur-champ";
+
 export const CLE_AMENAGEMENTS_UTILES = "amenagementsUtiles";
 
 export const MESSAGE_AMENAGEMENTS_SANS_REPONSE =
@@ -19,14 +21,18 @@ export function QuestionAmenagementsUtiles({
   valeur,
   onChange,
   desactive,
+  erreur,
+  message,
 }: {
   questionnaireId: string;
   valeur: boolean | null;
   onChange: (v: boolean) => void;
   desactive: boolean;
+  erreur: ReturnType<LierErreur>;
+  message: React.ReactNode;
 }): React.ReactElement {
   return (
-    <fieldset className="rounded-md border border-gray-200 p-3">
+    <fieldset className="rounded-md border border-gray-200 p-3" {...erreur}>
       <legend className="px-1 text-sm text-gray-700">
         Les aménagements prévus pour vous vous ont-ils été utiles ?
       </legend>
@@ -45,6 +51,7 @@ export function QuestionAmenagementsUtiles({
           </label>
         ))}
       </div>
+      {message}
     </fieldset>
   );
 }
