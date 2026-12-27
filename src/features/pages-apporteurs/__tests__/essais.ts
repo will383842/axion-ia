@@ -25,9 +25,12 @@ export const OPTIONS: Options = {
   casPublie: (x) => casPublieParSlug(x)?.id ?? (estPublie(x) ? x : null),
 };
 
-/** Une copie neuve de la page témoin, au format brut. */
-export const temoin = (): PageApporteur =>
-  pageSchema.parse(JSON.parse(readFileSync(join(CONTENUS, `${TEMOIN}.json`), "utf8")));
+/** Une copie neuve de la page témoin, au format brut, sans date de publication. */
+export const temoin = (): PageApporteur => {
+  const page = pageSchema.parse(JSON.parse(readFileSync(join(CONTENUS, `${TEMOIN}.json`), "utf8")));
+  delete page.publieLe;
+  return page;
+};
 
 export function rapport(
   casser: (p: PageApporteur) => void,

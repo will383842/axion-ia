@@ -328,7 +328,7 @@ describe("chaque règle rougit sur un contenu fautif", () => {
 
   it("page [D] : droit, mention et adresse officielle exigés ; ouverture bloquée sans relecture", () => {
     const slug = "simulateur-commission-apporteur-d-affaires";
-    const sans = rapport(() => undefined, slug);
+    const sans = rapport(() => undefined, slug, { droitVerifie: [] });
     expect(sans.erreurs.join("\n")).toMatch(/droit\[\] absent/);
     expect(sans.erreurs.join("\n")).toMatch(/information générale/);
     expect(sans.blocages.join()).toMatch(/DROIT_VERIFIE/);
