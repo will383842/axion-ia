@@ -188,7 +188,7 @@ function review(reviewedBy: string | null) {
       id: "cg-1",
       contentType: "blog_from_title",
       factCheckScore: null,
-      outputJsonRaw: { title: "Titre", slug: "titre", body: "x" },
+      outputJsonRaw: { title: "Titre", slug: "titre", body: "x", bodyHtml: "<p>x</p>" },
       inputPayload: { title: "Titre", plan365: { id: "E01", n: 1 } },
     },
   };
