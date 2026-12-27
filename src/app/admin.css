@@ -3669,6 +3669,11 @@ a.admin-card-inline {
 @layer admin-dossier {
   /* Fonds de sections alternés : ivoire, sable, blanc, pour les <section> posées directement
      dans la peau (jamais un fond sur un élément de formulaire ou de tableau). */
+  /* Recette 99, N8 : l'ambré d'avertissement ne tient pas le contraste sur le fond terracotta. */
+  .admin-ton-apporteurs-v10 .admin-bloc--terracotta {
+    --color-admin-warning: var(--color-admin-bloc-ambre-accent);
+  }
+
   .admin-ton-apporteurs-v10 > section:nth-of-type(3n + 1) {
     background-color: var(--fond-section-ivoire);
   }
