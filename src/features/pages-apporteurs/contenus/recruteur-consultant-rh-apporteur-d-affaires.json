@@ -45,7 +45,7 @@
       "accent": "vacant",
       "fond": "ivoire",
       "bloc": {
-        "type": "paragraphes",
+        "type": "cartes",
         "sources": [
           {
             "type": "plan12A",
@@ -57,9 +57,17 @@
             "citation": "promesse sur les prix, les délais, les résultats"
           }
         ],
-        "paragraphes": [
-          "Ne liez jamais la journée à une baisse d'effectif : elle sert à comprendre où le temps se perd et à former les personnes en place.",
-          "Vous pouvez dire simplement qu'un regard extérieur sur l'organisation peut rendre le poste plus tenable, sans rien promettre sur ce qu'il en sortira."
+        "cartes": [
+          {
+            "titre": "L'équipe en place",
+            "texte": "La journée sert à comprendre où le temps se perd et à former les personnes présentes, jamais à réduire l'effectif.",
+            "dessin": "reunion"
+          },
+          {
+            "titre": "La phrase à dire",
+            "texte": "Un regard extérieur sur l'organisation peut aider à rendre le poste plus tenable : proposez simplement d'en parler.",
+            "dessin": "conversation"
+          }
         ]
       }
     },
@@ -69,7 +77,7 @@
       "accent": "observe",
       "fond": "peche",
       "bloc": {
-        "type": "paragraphes",
+        "type": "cartes",
         "sources": [
           {
             "type": "site",
@@ -77,8 +85,17 @@
             "citation": "a effectivement rencontré ou joint un"
           }
         ],
-        "paragraphes": [
-          "Vous lisez les fiches de poste d'entreprises différentes. Les mêmes corvées de bureau reviennent sous des intitulés variés, et vous le remarquez avant que le dirigeant fasse le rapprochement."
+        "cartes": [
+          {
+            "titre": "Les fiches de poste",
+            "texte": "Vous en lisez dans des entreprises différentes, et les mêmes corvées de bureau reviennent sous des intitulés variés.",
+            "dessin": "fiche"
+          },
+          {
+            "titre": "Le bon moment",
+            "texte": "Vous le remarquez tôt : une ouverture naturelle pour parler d'organisation au dirigeant.",
+            "dessin": "agenda"
+          }
         ]
       }
     },
@@ -171,12 +188,14 @@
           {
             "titre": "Un transporteur frigorifique",
             "texte": "Vous cherchez un exploitant ; l'équipe en place saisit les tournées dans deux outils.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "quai"
           },
           {
             "titre": "Une mutuelle",
             "texte": "Vous l'aidez à remplacer un gestionnaire, et les réponses aux adhérents se rédigent une par une.",
-            "taille": "association-collectivite"
+            "taille": "association-collectivite",
+            "dessin": "telephone"
           }
         ]
       }
@@ -215,6 +234,44 @@
   "questionsIntertitre": "Que se demande un recruteur avant de signer ?",
   "questions": [
     {
+      "question": "Un consultant en ressources humaines peut-il devenir apporteur d'affaires en plus de ses missions ?",
+      "reponse": "Oui : aucune exclusivité ni objectif. Il faut un SIREN actif, et des contrats clients qui vous permettent de recommander un autre prestataire.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.8"
+        }
+      ]
+    },
+    {
+      "question": "Comment parler d'IA à un DRH sans sortir de son rôle de recruteur ?",
+      "reponse": "Terminez la mission, puis demandez quelles tâches répétitives pèsent sur l'équipe et s'il accepte qu'Axion-IA.com le contacte.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        }
+      ]
+    },
+    {
+      "question": "Combien rapporte à un cabinet de recrutement la recommandation d'un client ?",
+      "reponse": "{{formuleCourte}} Vos honoraires de recrutement restent distincts.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.2"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        }
+      ]
+    },
+    {
       "question": "Mon client est aussi celui qui me paie des honoraires : est-ce compatible ?",
       "reponse": "Il faut le signaler à Axion-IA.com comme une relation d'affaires. Vos honoraires de recrutement restent les vôtres ; la recommandation n'est pas facturée au client.",
       "sources": [
@@ -251,6 +308,20 @@
           "citation": "ni à un statut ou à une réglementation professionnelle"
         }
       ]
+    },
+    {
+      "question": "Un chasseur de têtes peut-il transmettre le nom d'un candidat devenu dirigeant ?",
+      "reponse": "Oui s'il l'accepte et que son entreprise n'est pas la vôtre : déclarez son établissement, jamais les éléments de son dossier de candidature.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.8"
+        }
+      ]
     }
   ],
   "liens": [
@@ -275,7 +346,12 @@
   "appel": {
     "intertitre": "Un poste difficile à pourvoir en ce moment ?",
     "accent": "pourvoir",
-    "texte": "Venez en parler en rendez-vous, puis décidez si la présentation a du sens."
+    "texte": "Prenez rendez-vous pour en parler, puis choisissez à quel dirigeant présenter La Journée IA."
   },
-  "avantages": []
+  "avantages": [],
+  "challenges": {
+    "intertitre": "Recruteurs : un challenge en plus des missions ?",
+    "accent": "challenge",
+    "texte": "Entre deux recrutements, un challenge peut compléter votre commission par une prime : il porte sur des Journées IA payées, suit un règlement daté, et vous choisissez librement d'y participer, sans objectif."
+  }
 }

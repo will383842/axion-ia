@@ -56,7 +56,7 @@
       "accent": "contrat",
       "fond": "sable",
       "bloc": {
-        "type": "paragraphes",
+        "type": "cartes",
         "sources": [
           {
             "type": "site",
@@ -73,11 +73,27 @@
             "ref": "A.8"
           }
         ],
-        "paragraphes": [
-          "Axion-IA.com ne lit pas votre contrat de travail et ne tranche pas à sa place. La fiche officielle le rappelle : la loyauté envers l'employeur s'applique même sans clause. Ne lui faites pas concurrence.",
-          "En signant avec nous, vous déclarez respecter cette loyauté, vos clauses et votre statut.",
-          "Une convention collective ou un statut professionnel peut aussi fixer des limites. Si un point reste flou, posez la question par écrit à votre service des ressources humaines ou à un conseil.",
-          "La fiche publique sur le cumul d'un emploi et d'une micro-entreprise figure plus bas. Information générale, pas un conseil."
+        "cartes": [
+          {
+            "titre": "La loyauté",
+            "texte": "La fiche officielle le rappelle : la loyauté envers l'employeur s'applique même sans clause. Ne lui faites pas concurrence.",
+            "dessin": "contrat"
+          },
+          {
+            "titre": "Votre déclaration",
+            "texte": "En signant avec nous, vous déclarez respecter cette loyauté, vos clauses et votre statut. Axion-IA.com ne lit pas votre contrat et ne tranche pas à sa place.",
+            "dessin": "accord"
+          },
+          {
+            "titre": "Un point flou",
+            "texte": "Une convention collective ou un statut peut fixer des limites : posez la question par écrit aux ressources humaines ou à un conseil.",
+            "dessin": "message"
+          },
+          {
+            "titre": "La fiche publique",
+            "texte": "La page sur le cumul d'un emploi et d'une micro-entreprise figure plus bas. Information générale, pas un conseil.",
+            "dessin": "fiche"
+          }
         ]
       }
     },
@@ -221,18 +237,20 @@
           {
             "titre": "Une entreprise de maintenance industrielle",
             "texte": "Connue par un ami dirigeant : interventions, devis et rapports s'accumulent au bureau.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "atelier"
           },
           {
             "titre": "Une association de services à la personne",
             "texte": "Rencontrée dans votre vie de quartier : plannings et comptes rendus prennent du temps.",
-            "taille": "association-collectivite"
+            "taille": "association-collectivite",
+            "dessin": "reunion"
           }
         ]
       }
     }
   ],
-  "questionsIntertitre": "Et si vous êtes commercial en poste ?",
+  "questionsIntertitre": "Que se demande un salarié avant de commencer ?",
   "questions": [
     {
       "question": "Puis-je présenter mon employeur ou ses clients ?",
@@ -271,6 +289,50 @@
           "citation": "auprès de son employeur, de son"
         }
       ]
+    },
+    {
+      "question": "Un salarié en CDI peut-il recommander La Journée IA le week-end ?",
+      "reponse": "Oui si son contrat de travail le permet : contacts personnels, matériel à soi et heures libres, avec un SIREN actif pour signer.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.8"
+        }
+      ]
+    },
+    {
+      "question": "Quel complément un salarié peut-il toucher pour une entreprise recommandée ?",
+      "reponse": "{{formuleCourte}} La commission est due quand le client a payé toute sa facture.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.2"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        }
+      ]
+    },
+    {
+      "question": "Comment parler d'IA à un dirigeant ami quand on est salarié ailleurs ?",
+      "reponse": "Dites que vous agissez à titre personnel, demandez s'il veut découvrir La Journée IA et obtenez son accord avant de le déclarer.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        }
+      ]
+    },
+    {
+      "question": "Combien de temps prend l'apport d'affaires à côté d'un emploi salarié ?",
+      "reponse": "Vous en décidez : ni horaires, ni objectif, ni compte rendu. Une conversation avec un dirigeant connu, puis une déclaration dans votre espace, suffisent pour commencer.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.8"
+        }
+      ]
     }
   ],
   "liens": [
@@ -295,7 +357,7 @@
   "appel": {
     "intertitre": "Vous avez un emploi et des contacts à part ?",
     "accent": "contacts",
-    "texte": "Un rendez-vous permet de lire notre contrat ensemble, avant toute signature."
+    "texte": "Prenez rendez-vous pour lire notre contrat ensemble, avant toute signature."
   },
   "avantages": [],
   "droit": [
@@ -317,5 +379,10 @@
       "luLe": "2026-12-27",
       "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
     }
-  ]
+  ],
+  "challenges": {
+    "intertitre": "Un challenge compatible avec votre emploi ?",
+    "accent": "challenge",
+    "texte": "Hors de vos heures de travail, vous pouvez prendre part librement à un challenge aux dates publiées : la prime s'ajoute à la commission pour les Journées IA payées par les entreprises que vous avez déclarées."
+  }
 }
