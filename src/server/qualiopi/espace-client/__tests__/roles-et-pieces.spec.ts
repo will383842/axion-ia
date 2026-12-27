@@ -1,0 +1,96 @@
+import { describe, expect, it } from "vitest";
+
+import { ROLES_ESPACE_CLIENT, roleEffectif, type MembreLu } from "../acces-membre";
+import { construirePerimetre } from "../perimetre-espace-client";
+import { clausesPiecesPour, peutVoir, type FamillePiece } from "../pieces-visibles";
+import { lire } from "./fausse-base.spec-util";
+import {
+  A,
+  APRES,
+  DEVIS,
+  DOCUMENTS,
+  DOCUMENTS_PROJET,
+  FACTURES,
+  INSCRIPTIONS,
+} from "./jeu-d-essai.spec-util";
+
+const P_A = construirePerimetre(A, [])!;
+
+describe("matrice des rôles", () => {
+  const MATRICE: Record<FamillePiece, [boolean, boolean, boolean, boolean]> = {
+    //                        Responsable, Facturation, Formation-RH, Lecteur
+    devis_factures: [true, true, false, false],
+    conventions: [true, true, true, false],
+    attestations_nominatives: [true, false, true, false],
+    documents_projet: [true, false, true, true],
+    agregats: [true, false, true, true],
+  };
+
+  it.each(Object.entries(MATRICE))("%s", (famille, attendu) => {
+    expect(ROLES_ESPACE_CLIENT.map((r) => peutVoir(r, famille as FamillePiece))).toEqual(attendu);
+  });
+
+  it.each(ROLES_ESPACE_CLIENT)("%s : les clauses suivent la matrice, pièce par pièce", (role) => {
+    const c = clausesPiecesPour(P_A, role, INSCRIPTIONS);
+    const vues = {
+      devis: lire(DEVIS, c.devis).length > 0,
+      factures: lire(FACTURES, c.factures).length > 0,
+      conventions: lire(DOCUMENTS, c.conventions).length > 0,
+      attestations: lire(DOCUMENTS, c.attestations).length > 0,
+      documentsProjet: lire(DOCUMENTS_PROJET, c.documentsProjet).length > 0,
+    };
+    expect(vues).toEqual({
+      devis: peutVoir(role, "devis_factures"),
+      factures: peutVoir(role, "devis_factures"),
+      conventions: peutVoir(role, "conventions"),
+      attestations: peutVoir(role, "attestations_nominatives"),
+      documentsProjet: peutVoir(role, "documents_projet"),
+    });
+  });
+
+  it("le Lecteur ne voit ni facture, ni devis, ni attestation", () => {
+    const c = clausesPiecesPour(P_A, "lecteur", INSCRIPTIONS);
+    expect(lire(FACTURES, c.factures)).toEqual([]);
+    expect(lire(DEVIS, c.devis)).toEqual([]);
+    expect(lire(DOCUMENTS, c.attestations)).toEqual([]);
+  });
+
+  it("hors liste blanche, aucun type ne sort, même pour le Responsable", () => {
+    const c = clausesPiecesPour(P_A, "responsable", INSCRIPTIONS);
+    const vus = [...lire(DOCUMENTS, c.conventions), ...lire(DOCUMENTS, c.attestations)];
+    const types = new Set(DOCUMENTS.filter((d) => vus.includes(d.id)).map((d) => d.type));
+    expect([...types].sort()).toEqual([
+      "attestation",
+      "certificat_realisation",
+      "convention",
+      "programme",
+    ]);
+  });
+});
+
+describe("ce qui ferme un accès", () => {
+  const membre: MembreLu = {
+    clientId: "A",
+    role: "formation_rh",
+    retireLe: null,
+    contact: { clientId: "A", statut: "actif", partiLe: null },
+  };
+
+  it("membre actif : son rôle", () => {
+    expect(roleEffectif(membre)).toBe("formation_rh");
+  });
+
+  it.each<[string, MembreLu]>([
+    ["membre retiré", { ...membre, retireLe: APRES }],
+    ["contact parti", { ...membre, contact: { ...membre.contact, statut: "parti" } }],
+    ["contact avec date de départ", { ...membre, contact: { ...membre.contact, partiLe: APRES } }],
+    [
+      "contact passé sur une autre fiche",
+      { ...membre, contact: { ...membre.contact, clientId: "B" } },
+    ],
+    ["rôle inconnu", { ...membre, role: "administrateur" }],
+    ["rôle hérité du prototype", { ...membre, role: "constructor" }],
+  ])("%s : aucun droit", (_cas, m) => {
+    expect(roleEffectif(m)).toBeNull();
+  });
+});
