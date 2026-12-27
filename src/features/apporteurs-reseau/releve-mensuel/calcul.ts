@@ -660,6 +660,7 @@ export function calculerReleve(entree: EntreeReleve): ResultatCalculReleve {
     facturees: a,
     avoirs: b,
     virements: c,
+    ...(entree.aVerser ? { aVerser: entree.aVerser } : {}),
     sousTotaux: {
       facturees: { nb: enCours.length, htCents: somme(enCours.map((l) => l.montantHtCents)) },
       versees: { nb: versees.length, htCents: somme(versees.map((l) => l.montantHtCents)) },

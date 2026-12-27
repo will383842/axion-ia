@@ -19,7 +19,7 @@ import { CadreV10 } from "./CadreV10";
 import { Carte } from "./blocs/Carte";
 import { SousOngletsCommissions } from "./commissions/SousOngletsCommissions";
 import { Icone } from "./icones";
-import { TEXTES_GRILLE_V10 as T } from "./textes-v10/commissions";
+import { TEXTES_GRILLE_V10 as T, TEXTES_VERSEMENT_AU_DIX as D } from "./textes-v10/commissions";
 
 /** « 05/10/2026 » depuis « 2026-10-05 ». */
 const dateFr = (iso: string): string => {
@@ -137,11 +137,14 @@ export function VueGrilleV10({
   dossier,
   contexte,
   sousContrat,
+  auDix = false,
 }: {
   dossier: { id: string; prenom: string };
   contexte: ContexteEspace;
   /** Branche signée hors mode restreint : le cadre complet ; sinon la coquille simple. */
   sousContrat: boolean;
+  /** Versement mensuel allumé et contrat 2.13. */
+  auDix?: boolean;
 }): React.JSX.Element {
   const grille = grilleDeReference();
   const fiche = lienDocument(contexte, "/fiche-commissions?dl=1");
@@ -174,11 +177,13 @@ export function VueGrilleV10({
         >
           {T.versementTitre}
         </h2>
-        {T.versementLignes.map((l) => (
-          <p key={l} className="mt-2 text-[18px]">
-            {l}
-          </p>
-        ))}
+        {T.versementLignes
+          .map((l, i) => (auDix && i === 1 ? D.versementGrille : l))
+          .map((l) => (
+            <p key={l} className="mt-2 text-[18px]">
+              {l}
+            </p>
+          ))}
       </section>
 
       <p className="mt-8">

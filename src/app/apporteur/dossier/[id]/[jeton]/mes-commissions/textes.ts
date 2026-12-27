@@ -50,6 +50,14 @@ export const TEXTES_COMMISSIONS = {
     `Parrainage · facture n° ${n}${m ? ` · ${m} hors taxes` : ""} · ${etat}`,
 } as const;
 
+/** Versement mensuel, contrat 2.13 : « Comment lire cette page » dit la date du contrat. */
+export const COMMENT_AU_DIX: readonly string[] = TEXTES_COMMISSIONS.comment.map((l) =>
+  l.replace(
+    "nous faisons le virement au plus tard 30 jours après ce paiement.",
+    "nous faisons un seul virement par mois, au plus tard le 10 du mois qui suit ce paiement.",
+  ),
+);
+
 export interface DonneesEtat {
   facture: string | null;
   factureLe: string | null;

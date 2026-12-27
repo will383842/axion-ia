@@ -56,7 +56,8 @@ export function empreinteContenu(contenu: ContenuReleveV1): string {
  * attentes d'autofacture (effacé à l'émission, il ne doit pas bloquer l'envoi d'un relevé préparé).
  */
 export function empreinteControle(contenu: ContenuReleveV1): string {
-  const { report, ...reste } = contenu;
+  // « À verser » suit la liste du moment : un virement fait entre-temps ne bloque pas l'envoi.
+  const { report, aVerser: _aVerser, ...reste } = contenu;
   const { indicatif: _indicatif, ...reportSansIndicatif } = report;
   const enAttenteAutofacture = reportSansIndicatif.enAttenteAutofacture.map(
     ({ motif: _motif, ...ligne }) => ligne,

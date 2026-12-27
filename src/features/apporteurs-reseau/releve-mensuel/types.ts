@@ -100,6 +100,8 @@ export interface EntreeReleve {
   readonly commissions: readonly CommissionLue[];
   /** Toutes les pièces AXI-APP de l'apporteur. */
   readonly pieces: readonly PieceLue[];
+  /** Versement mensuel allumé : le total de la liste du mois pour cette personne. */
+  readonly aVerser?: AVerserReleve;
 }
 
 // ── Contenu figé ───────────────────────────────────────────────────────────────────────────────
@@ -188,6 +190,13 @@ export interface ReportIndicatif {
   }>;
 }
 
+/** « À verser début … » : lu sur la liste du mois à la préparation, TVA comprise le cas échéant. */
+export interface AVerserReleve {
+  /** Mois du versement, « AAAA-MM ». */
+  readonly moisVersement: string;
+  readonly totalTtcCents: number;
+}
+
 export interface ContenuReleveV1 {
   readonly formatVersion: 1;
   readonly periode: string;
@@ -204,6 +213,8 @@ export interface ContenuReleveV1 {
     readonly pieces: PieceReleve[];
   };
   readonly virements: VirementReleve[];
+  /** Absente versement mensuel éteint (l'empreinte des relevés ne change pas). */
+  readonly aVerser?: AVerserReleve;
   readonly sousTotaux: {
     readonly facturees: { readonly nb: number; readonly htCents: number };
     readonly versees: { readonly nb: number; readonly htCents: number };

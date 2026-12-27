@@ -8,6 +8,7 @@ import { SOUS_ONGLETS } from "../../textes-espace";
 import {
   LIBELLE_COMMISSION_DUE,
   LIBELLE_VERSEMENT,
+  LIBELLE_VERSEMENT_AU_DIX,
   PART_PARRAINAGE_AFFICHEE,
   PIECES_DEMANDEES_LIBELLE,
   VERSEMENT_BLOQUE_LIBELLE,
@@ -56,6 +57,15 @@ export const TEXTES_ANCIENS = {
     "Dans presque tous les cas, rien ne change : votre prime est versée à la date écrite. Seule exception, rare : le client demande à être remboursé dans les 30 jours qui suivent la remise de son rapport, et Axion-IA.com accepte. Cette Journée ne compte alors plus.",
     "La facture en PDF est la pièce qui fait foi.",
   ],
+} as const;
+
+/** Versement mensuel, contrat 2.13 : les trois phrases qui disaient « 30 jours ». */
+export const TEXTES_VERSEMENT_AU_DIX = {
+  comment: TEXTES_ANCIENS.comment.map((l) =>
+    l.replace(LIBELLE_VERSEMENT, LIBELLE_VERSEMENT_AU_DIX),
+  ),
+  versementAVenir: `À venir, ${LIBELLE_VERSEMENT_AU_DIX}.`,
+  versementGrille: `Le versement se fait ${LIBELLE_VERSEMENT_AU_DIX}.`,
 } as const;
 
 export const TEXTES_COMMISSIONS_V10 = {

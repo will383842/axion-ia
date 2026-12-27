@@ -13,7 +13,7 @@ import type { ReleveDeLEspace } from "@/features/apporteurs-reseau/releve-mensue
 
 import { Coquille } from "../Coquille";
 import { EspaceCadre } from "../EspaceCadre";
-import { TEXTES_COMMISSIONS as T, texteEtat } from "../mes-commissions/textes";
+import { COMMENT_AU_DIX, TEXTES_COMMISSIONS as T, texteEtat } from "../mes-commissions/textes";
 import {
   texteEtat as texteEtatSeul,
   texteEtatAvecReste as texteEtatDeclaration,
@@ -85,6 +85,7 @@ function Virement({ v, ctx }: { v: VirementAVenirVue; ctx: ContexteEspace }) {
       )}
       <p className="text-fg-soft">{T.netApresAvoirs}</p>
       <p>{T.echeance(date(v.echeanceLe))}</p>
+      {v.versement ? <p>{v.versement}</p> : null}
       {v.factureRecue ? null : lienPiece(ctx, v.numero, T.telechargerFacture(v.numero))}
     </div>
   );
@@ -117,6 +118,11 @@ export function VueMesCommissions({
           <h2 id="virement" className="font-serif text-[22px] font-medium">
             {T.virementTitre}
           </h2>
+          {vue.versementMensuel?.resume.map((l) => (
+            <p key={l} className="mt-2 text-[17px] font-bold">
+              {l}
+            </p>
+          ))}
           {vue.virements.map((v) => (
             <Virement key={v.numero} v={v} ctx={contexte} />
           ))}
@@ -214,7 +220,7 @@ export function VueMesCommissions({
         <h2 id="comment" className="font-serif text-[22px] font-medium">
           {T.commentTitre}
         </h2>
-        {T.comment.map((l) => (
+        {(vue.versementMensuel?.auDix ? COMMENT_AU_DIX : T.comment).map((l) => (
           <p key={l} className="mt-1 text-[16px]">
             {l}
           </p>

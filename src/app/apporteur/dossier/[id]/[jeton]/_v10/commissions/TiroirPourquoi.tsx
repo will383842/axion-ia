@@ -9,6 +9,7 @@ import {
   euros,
   texteEtat,
   TEXTES_COMMISSIONS_V10 as T,
+  TEXTES_VERSEMENT_AU_DIX as D,
 } from "../textes-v10/commissions";
 
 /** États où la commission existe parce que le client a tout payé (la règle de l'ancienne page : « due quand le client a tout payé »). */
@@ -45,13 +46,16 @@ export function aUnTiroir(c: CommissionVue): boolean {
 export function TiroirPourquoi({
   c,
   entreprise,
+  auDix = false,
 }: {
   c: CommissionVue;
   /** `null` : ligne hors entreprise (parrainage ou prime). */
   entreprise: Pick<EntrepriseVue, "denomination" | "presenteeLe"> | null;
+  auDix?: boolean;
 }) {
   if (!aUnTiroir(c)) return null;
   const prime = c.prime === true;
+  const aVenir = auDix ? D.versementAVenir : T.versementAVenir;
   const parrainage = !prime && entreprise === null;
   const source = c.pourquoi;
   const nature = c.nature ?? source?.produit ?? null;
@@ -76,8 +80,8 @@ export function TiroirPourquoi({
                 verseeLe: null,
                 avoir: c.numeroAvoir,
                 montant: null,
-              }) ?? T.versementAVenir)
-            : T.versementAVenir;
+              }) ?? aVenir)
+            : aVenir;
   const montant = euros(c.montantCents!);
   const lignes: Array<[string, string]> = [
     [

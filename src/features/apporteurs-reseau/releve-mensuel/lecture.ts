@@ -17,9 +17,11 @@ import { prisma } from "@/lib/prisma";
 import { dateEmissionDeLaPiece } from "../tva-pieces";
 import { echeancesContratParPiece } from "../echeance-contrat";
 import { departsEcheance } from "../echeance-prime";
-import { bornesPeriode, debutAnnee, exigerPeriodeClose } from "./periode";
+import { versementMensuelActif } from "../interrupteur-versement-mensuel";
+import { lireVersementDuMois } from "../versement-du-mois";
+import { bornesPeriode, debutAnnee, exigerPeriodeClose, moisPrecedent } from "./periode";
 import { conditionsCommissionQ4b } from "./statistiques";
-import type { CommissionLue, EntreeReleve, PieceLue } from "./types";
+import type { AVerserReleve, CommissionLue, EntreeReleve, PieceLue } from "./types";
 
 import type { Prisma } from "../../../../prisma/generated/client";
 
@@ -85,6 +87,25 @@ export function conditionsLecture(
 }
 
 type LigneBrute = Prisma.CommissionApporteurGetPayload<{ select: typeof SELECT_COMMISSION }>;
+
+/**
+ * Le total de la personne sur la LISTE DU MOIS (la même fonction que la console). Seulement quand le
+ * relevé porte sur le mois que la liste verse : au-delà, la liste parle d'un autre mois.
+ */
+async function lireAVerser(
+  apporteurId: string,
+  periode: string,
+  maintenant: Date,
+): Promise<AVerserReleve | null> {
+  if (!versementMensuelActif() || periode !== moisPrecedent(maintenant)) return null;
+  const lu = await lireVersementDuMois(maintenant);
+  const p = lu.personnes.find((x) => x.apporteurId === apporteurId);
+  if (!p) return null;
+  const totalTtcCents =
+    p.totalGroupeCents +
+    p.autres.reduce((s, a) => s + (a.facturesNonCouvertes ? 0 : a.totalCents), 0);
+  return totalTtcCents > 0 ? { moisVersement: lu.moisVersement, totalTtcCents } : null;
+}
 
 export async function lireEntreeReleve(
   apporteurId: string,
@@ -215,5 +236,6 @@ export async function lireEntreeReleve(
     factureRectifiee: p.factureRectifiee,
     emiseAt: p.emiseAt,
   }));
-  return { periode, preparationAt, commissions, pieces };
+  const aVerser = await lireAVerser(apporteurId, periode, preparationAt);
+  return { periode, preparationAt, commissions, pieces, ...(aVerser ? { aVerser } : {}) };
 }

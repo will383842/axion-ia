@@ -775,7 +775,9 @@ export async function facturerApporteur(
     );
   }
   try {
-    if (!compense)
+    // Versement mensuel allumé : plus d'alerte par facture, la liste du mois a les siennes
+    // (`versement-alertes.ts`).
+    if (!compense && !versementMensuelActif())
       await alerterAVirer({
         apporteurId,
         nom,
@@ -791,7 +793,7 @@ export async function facturerApporteur(
   }
   if (!compense) await signalerEcheancePrime({ apporteurId, nom, numero, primes, maintenant });
   try {
-    if (!compense)
+    if (!compense && !versementMensuelActif())
       await annoncerAVirer({
         apporteurId,
         numero,

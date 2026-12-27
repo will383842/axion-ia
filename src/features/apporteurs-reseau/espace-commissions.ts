@@ -13,6 +13,9 @@ import "server-only";
 
 import { prisma } from "@/lib/prisma";
 
+import { lireAvenantsEnregistres } from "./avenant/depot";
+import { contratAuDix } from "./echeance-contrat-regles";
+import { versementMensuelActif } from "./interrupteur-versement-mensuel";
 import { detailExamenPresentations, type EtatExamenDetail } from "./examen-commission";
 import { signalerErreurReseau } from "./signaler";
 import { tableAbsente } from "./reservation-presentation";
@@ -42,6 +45,21 @@ import { lireEcheancesRecues } from "./facture-recue-lecture";
 /** Un numéro d'autofacture ou d'avoir bien formé, 40 caractères au plus. */
 export const NUMERO_PIECE = /^AXI-APP-\d{4}-\d{4,}$/;
 export const NUMERO_PIECE_MAX = 40;
+
+/** La personne relève de la règle « au 10 du mois suivant » (contrat 2.13 ou avenant). */
+export async function contratAuDixDe(apporteurId: string): Promise<boolean> {
+  const [fiche, avenants] = await Promise.all([
+    prisma.apporteurReseau.findUnique({
+      where: { id: apporteurId },
+      select: { signatureApporteur: true },
+    }),
+    lireAvenantsEnregistres([apporteurId]),
+  ]);
+  return contratAuDix({
+    signature: fiche?.signatureApporteur ?? null,
+    avenants: avenants.get(apporteurId) ?? null,
+  });
+}
 
 export async function lireEspaceCommissions(
   dossier: { id: string; regimeTva: RegimeTva },
@@ -251,7 +269,13 @@ export async function lireEspaceCommissions(
         ).map((c) => c.id),
   );
 
+  // Versement mensuel : le contrat de la personne dit la phrase. Éteint : rien n'est lu.
+  const versementMensuel = versementMensuelActif()
+    ? { auDix: await contratAuDixDe(apporteurId) }
+    : undefined;
+
   const vue = assemblerEspaceCommissions({
+    ...(versementMensuel ? { versementMensuel } : {}),
     apporteurId,
     presentationsSuspendues,
     // Seules les présentations de CET apporteur : la présentation d'un filleul n'y figure jamais (cf. assemblage).

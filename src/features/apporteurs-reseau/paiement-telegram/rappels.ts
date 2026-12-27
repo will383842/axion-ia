@@ -11,7 +11,9 @@ import { prenomEtInitialeDepuisNomComplet } from "@/server/notifications/personn
 
 import { echeancePaiement, jourParis } from "../autofacture-donnees";
 import { lireVirementsAFaire } from "../facturation";
+import { versementMensuelActif } from "../interrupteur-versement-mensuel";
 import { signalerErreurReseau } from "../signaler";
+import { lireVersementDuMois } from "../versement-du-mois";
 import { annoncerAVirer, paiementTelegramActif, posterAvecBoutons } from "./annonce";
 import {
   libererRappel,
@@ -61,7 +63,12 @@ export async function passerRappelsPaiements(now: Date = new Date()): Promise<Bi
     if (!paiementTelegramActif()) return bilan;
     // Les suivis sont lus AVANT la source : un paiement noté entre les deux lectures ne rouvre pas à tort.
     const suivis = new Map((await lireSuivis()).map((s) => [s.autofactureNumero, s]));
-    const virements = await lireVirementsAFaire();
+    let virements = await lireVirementsAFaire();
+    // Versement mensuel allumé : annonces et rappels seulement pour ce qui se règle à part.
+    if (versementMensuelActif()) {
+      const aPart = new Set((await lireVersementDuMois(now)).aPart.map((x) => x.piece.numero));
+      virements = virements.filter((v) => aPart.has(v.numero));
+    }
     for (const v of virements) {
       try {
         const echeance = v.echeanceFigee ?? echeancePaiement(v.emissionAt, v.paiementIntegralAt);

@@ -269,7 +269,9 @@ export async function VueAccueilV10({
       : ([...espaceCommissions.virements].sort(
           (a, b) => a.echeanceLe.getTime() - b.echeanceLe.getTime(),
         )[0] ?? null);
-  const chiffre: ChiffreVersement | null = !commissions
+  // Versement mensuel allumé : le montant du prochain groupe et le moment, selon le contrat.
+  const annonce = espaceCommissions?.versementMensuel?.prochain ?? null;
+  const chiffreLu: ChiffreVersement | null = !commissions
     ? null
     : prochain === null
       ? {
@@ -282,6 +284,18 @@ export async function VueAccueilV10({
             genre: "montant",
             montant: `${euros(prochain.montants.htCents)} HT`,
             date: jourParis(prochain.echeanceLe),
+          };
+
+  const chiffre: ChiffreVersement | null =
+    chiffreLu === null || chiffreLu.genre === "aucun" || annonce === null
+      ? chiffreLu
+      : annonce.htCents === null
+        ? { genre: "verification", date: chiffreLu.date, quand: annonce.quand }
+        : {
+            genre: "montant",
+            montant: `${euros(annonce.htCents)} HT`,
+            date: chiffreLu.date,
+            quand: annonce.quand,
           };
 
   const fiche = fichesActives

@@ -97,10 +97,13 @@ export function LigneCommission({
   c,
   entreprise,
   contexte,
+  auDix = false,
 }: {
   c: CommissionVue;
   entreprise: EntrepriseLigne | null;
   contexte: ContexteEspace;
+  /** Versement mensuel, contrat 2.13. */
+  auDix?: boolean;
 }) {
   // Une prime n'est pas une commission : ni « Commission due » ni « facture en préparation de commission ».
   const texteCommun = texteDeLaLigne(c);
@@ -164,7 +167,7 @@ export function LigneCommission({
           )
         ) : null}
       </div>
-      <TiroirPourquoi c={c} entreprise={entreprise} />
+      <TiroirPourquoi c={c} entreprise={entreprise} auDix={auDix} />
     </li>
   );
 }

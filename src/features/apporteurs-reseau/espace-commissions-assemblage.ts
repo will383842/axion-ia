@@ -7,6 +7,7 @@
  * Aucun total, compteur, objectif ni classement n'est produit.
  */
 
+import { groupesDeVersement, phraseDuGroupe, quandVerse } from "./versement-affiche";
 import { echeancePaiement, aVirerPartielCents, jourParis } from "./autofacture-donnees";
 import { estFactureRecue } from "./facture-recue-regles";
 import { etatPourApporteur, type EtatDeclaration } from "./declaration-regles";
@@ -120,6 +121,8 @@ export interface PieceVue {
 }
 
 export interface VirementAVenirVue {
+  /** Versement mensuel allumé seulement : la phrase qui dit quand, selon le contrat. */
+  versement?: string;
   numero: string;
   factureLe: Date;
   echeanceLe: Date;
@@ -132,7 +135,17 @@ export interface VirementAVenirVue {
   prime?: true;
 }
 
+export interface VersementMensuelVue {
+  /** La personne relève de la règle « au 10 du mois suivant ». */
+  auDix: boolean;
+  /** « Vos clients ont fini de payer en … », un par mois de paiement. */
+  resume: string[];
+  prochain: { htCents: number | null; quand: string } | null;
+}
+
 export interface EspaceCommissionsVue {
+  /** Versement mensuel allumé seulement ; absent, l'écran est celui d'avant. */
+  versementMensuel?: VersementMensuelVue;
   entreprises: EntrepriseVue[];
   horsEntreprise: CommissionVue[];
   virements: VirementAVenirVue[];
@@ -372,6 +385,9 @@ function virements(
 /** Régime de TVA FIGÉ de chaque pièce (autofacture ou avoir), par numéro. */
 export type RegimesLus = ReadonlyMap<string, RegimeTva>;
 
+const eurosDeResume = (cents: number): string =>
+  `${(cents / 100).toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`;
+
 export function assemblerEspaceCommissions(e: {
   apporteurId: string;
   /** Régime de la fiche : repli seulement, pour une pièce dont le régime figé n'est pas lu. */
@@ -401,6 +417,8 @@ export function assemblerEspaceCommissions(e: {
   examen?: ExamenAffiche;
   /** La lecture de l'examen a échoué : aucune date de versement n'est promise. */
   examenIllisible?: boolean;
+  /** Versement mensuel allumé. Absent : résultat strictement identique à avant. */
+  versementMensuel?: { auDix: boolean };
 }): EspaceCommissionsVue {
   const resa = new Map(e.reservations.map((r) => [r.presentationId, r]));
   const propres = new Set(e.presentations.map((p) => p.id));
@@ -575,30 +593,63 @@ export function assemblerEspaceCommissions(e: {
     };
   };
 
+  // Lecture tronquée : une autofacture pourrait être coupée, aucun montant de virement n'est donné.
+  const aVenir = e.tronque
+    ? []
+    : virements(
+        mes,
+        e.regimeTva,
+        e.regimes,
+        e.paiementsIntegraux,
+        e.presentationsSuspendues,
+        e.echeancesContrat,
+      );
+  const faits = e.versementMensuel
+    ? new Map(
+        aVenir.map((v) => [
+          v.numero,
+          {
+            paiement: e.paiementsIntegraux?.get(v.numero) ?? v.factureLe,
+            echeance: e.recues?.get(v.numero)?.echeanceLe ?? v.echeanceLe,
+            auDix: !!e.echeancesContrat?.has(v.numero),
+          },
+        ]),
+      )
+    : null;
+  const groupes = faits
+    ? groupesDeVersement(
+        aVenir.map((v) => ({ ...faits.get(v.numero)!, htCents: v.montants?.htCents ?? null })),
+        e.maintenant,
+      )
+    : null;
+
   return {
+    ...(groupes
+      ? {
+          versementMensuel: {
+            auDix: e.versementMensuel!.auDix,
+            resume: groupes.map((g) => phraseDuGroupe(g, eurosDeResume)),
+            prochain: groupes[0] ? { htCents: groupes[0].htCents, quand: groupes[0].court } : null,
+          },
+        }
+      : {}),
     entreprises: entreprises.map((x) => ({ ...x, commissions: x.commissions.map(commeSaFacture) })),
     horsEntreprise: hors.map(commeSaFacture),
-    // Lecture tronquée : une autofacture pourrait être coupée, aucun montant de virement n'est donné.
-    virements: e.tronque
-      ? []
-      : virements(
-          mes,
-          e.regimeTva,
-          e.regimes,
-          e.paiementsIntegraux,
-          e.presentationsSuspendues,
-          e.echeancesContrat,
-        ).map((v) => {
-          if (!estFactureRecue(v.numero)) return v;
-          const r = e.recues?.get(v.numero);
-          return {
-            ...v,
-            numero: r?.numero ?? v.numero,
-            factureLe: r?.dateFacture ?? v.factureLe,
-            echeanceLe: r?.echeanceLe ?? v.echeanceLe,
-            factureRecue: true as const,
-          };
-        }),
+    virements: aVenir
+      .map((v) =>
+        faits ? { ...v, versement: quandVerse(faits.get(v.numero)!, e.maintenant).phrase } : v,
+      )
+      .map((v) => {
+        if (!estFactureRecue(v.numero)) return v;
+        const r = e.recues?.get(v.numero);
+        return {
+          ...v,
+          numero: r?.numero ?? v.numero,
+          factureLe: r?.dateFacture ?? v.factureLe,
+          echeanceLe: r?.echeanceLe ?? v.echeanceLe,
+          factureRecue: true as const,
+        };
+      }),
     // Aucune pièce à télécharger pour une facture reçue : la route ne sert que notre série.
     pieces: [...pieces.values()]
       .filter((p) => !estFactureRecue(p.numero))
