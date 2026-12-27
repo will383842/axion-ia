@@ -332,6 +332,20 @@ export const EXCLUSIONS_EXPORT_DOSSIER: ReadonlyArray<{
     motif:
       "complément proposé sur une entreprise : table créée avant sa mise en service, rien n'y est écrit.",
   },
+  {
+    modele: "ApporteurListe",
+    motif:
+      "liste d'entreprises de l'apporteur : table créée avant sa mise en service, rien n'y est écrit.",
+  },
+  {
+    modele: "ApporteurListeInterlocuteur",
+    motif: "carnet de l'apporteur : table créée avant sa mise en service, rien n'y est écrit.",
+  },
+  {
+    modele: "ApporteurTransmission",
+    motif:
+      "contacts transmis depuis le carnet : table créée avant sa mise en service, rien n'y est écrit.",
+  },
 ];
 
 /**
@@ -359,6 +373,10 @@ const MODELES_CHALLENGES_HORS_NOTICE: ReadonlyArray<string> = [
   "ApporteurFactureRecue",
   // « Compléter » : à retirer avec son export (lot 10-C2).
   "PresentationComplement",
+  // « Ma liste » et carnet : à retirer avec leur export (lots 10-D2 et 10-D4).
+  "ApporteurListe",
+  "ApporteurListeInterlocuteur",
+  "ApporteurTransmission",
 ];
 
 /** Le texte de la notice, pour `notice.excludedTables` de l'export. */
