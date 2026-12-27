@@ -2961,6 +2961,11 @@ export const EXCEPTIONS_EFFACEMENT_DOSSIER: ReadonlyArray<{
     motif:
       "table sans écrivain : décision motivée sur le calcul d'une prime, conservée avec elle (art. L.123-22 du code de commerce).",
   },
+  {
+    modele: "ApporteurFactureRecue",
+    motif:
+      "table sans écrivain : facture reçue d'un apporteur, pièce comptable à conserver dix ans (art. L.123-22 du code de commerce).",
+  },
 ];
 
 // ═════════════════════════════════════════════════════════════════════════════
