@@ -32,6 +32,8 @@ function champsChiffres(): Array<{ fichier: string; champ: string }> {
  * le test tant qu'il n'est pas attribué ICI et inscrit au registre pour CE modèle (pas seulement un champ homonyme).
  */
 const ATTRIBUTION: Record<string, readonly string[]> = {
+  "/challenge-recompenses.ts:adresseLivraison": ["challengeRemiseLot"],
+  "/challenge-recompenses.ts:preuveRemise": ["challengeRemiseLot"],
   "/changement-iban.ts:iban": [
     "apporteurChangementIban",
     "apporteurIbanHistorique",

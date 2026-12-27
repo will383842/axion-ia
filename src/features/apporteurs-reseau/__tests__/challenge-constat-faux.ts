@@ -290,6 +290,11 @@ export function creerPrisma(e: Etat) {
         return { count };
       },
     },
+    // Aucun lot (lot 5-G1) : la reprise d'une prime les consulte.
+    challengeRemiseLot: {
+      findFirst: async () => null,
+      updateMany: async () => ({ count: 0 }),
+    },
     challengePrimeVersement: {
       findMany: async (a: { where?: Record<string, unknown> }) =>
         filtre(e.versements ?? [], a.where).map((r) => ({ ...r })),

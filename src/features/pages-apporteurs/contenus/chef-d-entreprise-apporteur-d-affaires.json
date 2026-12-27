@@ -1,0 +1,281 @@
+{
+  "slug": "chef-d-entreprise-apporteur-d-affaires",
+  "misAJour": "2026-12-27",
+  "titre": "Chef d'entreprise : devenir apporteur d'affaires ?",
+  "description": "Dirigeant de société : votre entreprise peut signer le contrat d'apporteur avec son propre SIREN et présenter des entreprises autres que la vôtre.",
+  "h1": "Chef d'entreprise : devenir apporteur d'affaires ?",
+  "h1Accent": "Chef d'entreprise",
+  "reponse": "Oui : votre société peut signer le contrat d'apporteur avec son propre numéro SIREN actif. Vous présentez d'autres entreprises que la vôtre, celles de dirigeants que vous côtoyez déjà.",
+  "chapo": "Entre dirigeants, on se dit ce qui marche. Cette page explique comment une recommandation à un pair peut passer par un contrat écrit.",
+  "fil": "Chef d'entreprise et apport d'affaires",
+  "illustration": {
+    "nom": "table",
+    "mots": ["Votre société signe", "Vos pairs vous écoutent"],
+    "taille": "pme"
+  },
+  "sections": [
+    {
+      "id": "depart",
+      "intertitre": "Qu'est-ce qui vaut pour votre société ?",
+      "accent": "votre société",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "coches",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "particulier sa dénomination, sa forme juridique, son numéro SIREN"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2-11.ts",
+            "citation": "la propre entreprise de l'Apporteur, au sens de l'article 4.5 ter, ou son employeur"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Il informe la Société de toute relation d'affaires ou"
+          }
+        ],
+        "points": [
+          "Votre société a déjà un numéro SIREN actif, demandé pour signer.",
+          "La commission entre dans les recettes de votre société.",
+          "Vous connaissez déjà des pairs : fournisseurs, confrères, membres de votre syndicat professionnel.",
+          "Votre propre entreprise ne peut pas être présentée par vous.",
+          "Vous signalez tout lien d'affaires avec une entreprise que vous présentez."
+        ]
+      }
+    },
+    {
+      "id": "reseau",
+      "intertitre": "Quels dirigeants côtoyez-vous déjà ?",
+      "accent": "dirigeants",
+      "fond": "sable",
+      "bloc": {
+        "type": "cartes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Il informe la Société de toute relation d'affaires ou"
+          }
+        ],
+        "cartes": [
+          {
+            "titre": "Vos fournisseurs",
+            "texte": "Vous voyez leur organisation de près : délais, devis, suivi des commandes. Signalez ce lien à Axion-IA.com."
+          },
+          {
+            "titre": "Vos clients professionnels",
+            "texte": "À présenter seulement avec leur accord, et en signalant ce lien à Axion-IA.com."
+          },
+          {
+            "titre": "Vos confrères",
+            "texte": "Un syndicat professionnel, une zone d'activité, une chambre consulaire : on y parle d'organisation."
+          },
+          {
+            "titre": "Vos anciens associés",
+            "texte": "Ils dirigent aujourd'hui d'autres entreprises et savent comment vous travaillez."
+          }
+        ]
+      }
+    },
+    {
+      "id": "chemin",
+      "intertitre": "Comment faire entrer cela dans votre société ?",
+      "accent": "société",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "frise",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "La réservation naît de la **déclaration** de l'entreprise"
+          }
+        ],
+        "etapes": [
+          {
+            "titre": "Vérifier",
+            "texte": "Un mot à votre expert-comptable sur l'objet de la société et sur l'écriture de la commission."
+          },
+          {
+            "titre": "Signer",
+            "texte": "Le contrat se lit en entier, puis votre société le signe avec son numéro actif."
+          },
+          {
+            "titre": "Présenter",
+            "texte": "Un dirigeant d'accord, puis une déclaration de son entreprise auprès d'Axion-IA.com."
+          },
+          {
+            "titre": "Laisser faire",
+            "texte": "Axion-IA.com échange avec l'entreprise présentée, sans compte rendu de votre part."
+          }
+        ]
+      }
+    },
+    {
+      "id": "offre",
+      "intertitre": "Que recommandez-vous à un autre dirigeant ?",
+      "accent": "dirigeant",
+      "fond": "peche",
+      "bloc": {
+        "type": "offre",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.3"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "L'Apporteur ne perçoit de l'entreprise qu'il déclare aucune rémunération"
+          }
+        ],
+        "paragraphes": [
+          "La Journée IA se tient chez l'entreprise, avec ses équipes, sur leur travail réel. Entre dirigeants, vous en parlez comme d'une piste d'organisation, pas comme d'un produit que vous porteriez.",
+          "Pour cette présentation, vous ne recevez rien de l'entreprise : votre commission vient d'Axion-IA.com, selon le contrat."
+        ]
+      }
+    },
+    {
+      "id": "montant",
+      "intertitre": "Quelle commission pour votre société ?",
+      "accent": "commission",
+      "fond": "sable",
+      "bloc": {
+        "type": "formule",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.2"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          }
+        ],
+        "forme": "courte"
+      }
+    },
+    {
+      "id": "cas",
+      "intertitre": "À quelles entreprises pensez-vous d'abord ?",
+      "accent": "entreprises",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "exemples",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "L'Apporteur n'est investi d'aucun mandat"
+          }
+        ],
+        "exemples": [
+          {
+            "titre": "Un fabricant d'emballages",
+            "texte": "Votre fournisseur de longue date : ses offres de prix se préparent encore à la main.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Une société de maintenance de bâtiments",
+            "texte": "Un confrère de votre zone d'activité : plannings et rapports d'intervention s'y ressaisissent.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Un club d'entreprises local",
+            "texte": "Vous en êtes membre : convocations et comptes rendus y reposent sur un seul bénévole.",
+            "taille": "association-collectivite"
+          }
+        ]
+      }
+    }
+  ],
+  "questionsIntertitre": "Et si votre situation est particulière ?",
+  "questions": [
+    {
+      "question": "Puis-je présenter ma propre société ?",
+      "reponse": "Non. Le contrat écarte l'entreprise qui porte le même numéro SIREN que l'apporteur, et sa commande n'ouvre pas de commission. Cela n'a aucune autre conséquence pour vous.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2-11.ts",
+          "citation": "la propre entreprise de l'Apporteur, au sens de l'article 4.5 ter, ou son employeur"
+        }
+      ]
+    },
+    {
+      "question": "Et une autre société dans laquelle j'ai des intérêts ?",
+      "reponse": "Le contrat vise l'entreprise qui porte le même numéro SIREN que l'apporteur. Pour une autre société où vous avez des intérêts, signalez ce lien avant de la déclarer : sinon, la commission est perdue, même déjà payée.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Il informe la Société de toute relation d'affaires ou"
+        }
+      ]
+    },
+    {
+      "question": "Dois-je en faire une activité à part entière ?",
+      "reponse": "Non. Le contrat ne fixe ni volume ni rythme : vous organisez cela librement, à côté de la conduite de votre entreprise.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Il organise librement son activité, ses horaires,"
+        }
+      ]
+    }
+  ],
+  "liens": [
+    {
+      "type": "page",
+      "slug": "presenter-un-proche-ou-sa-propre-entreprise"
+    },
+    {
+      "type": "page",
+      "slug": "impot-sur-les-commissions-d-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "club-d-affaires-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "contrat-apporteur-d-affaires-clause-par-clause"
+    },
+    {
+      "type": "site",
+      "href": "/fr/journee-ia",
+      "libelle": "Voir La Journée IA"
+    }
+  ],
+  "appel": {
+    "intertitre": "Vous dirigez une entreprise et vous en connaissez d'autres ?",
+    "accent": "entreprise",
+    "texte": "Un rendez-vous permet de parcourir le contrat avec nous avant que votre société ne signe."
+  },
+  "avantages": []
+}

@@ -26,7 +26,7 @@ import type { MotifRetenue } from "@/server/email/suppression";
 import type { EmailJobName } from "@/server/queue/types";
 import { estSuperAdmin } from "@/server/auth/habilitations";
 import { gabaritEnSommeil, MESSAGE_EMAIL_EN_SOMMEIL } from "@/server/qualiopi/financements/sommeil";
-import { refusGabaritFormateur } from "@/server/email/outbox-policy";
+import { refusGabaritFormateur, refusRetenueEspaceClient } from "@/server/email/outbox-policy";
 import { refusPromesseIndemnite } from "@/server/qualiopi/formateurs-independants/paiement/garde-promesse-indemnite";
 import {
   refusGestePiecePdf,
@@ -570,6 +570,8 @@ export async function definirReglageEmailAction(
   }
   const clientId = v.scope === "client" ? (v.clientId ?? null) : null;
   const template = v.template ?? null;
+  const refusRetenue = refusRetenueEspaceClient(template, v.mode);
+  if (refusRetenue) return { error: refusRetenue };
   const refusFormateur = refusGabaritFormateur(template, estSuperAdmin(session.role));
   if (refusFormateur) return { error: refusFormateur };
   const refusGarde = await refusReglageGarde(template, v.mode === "auto");
