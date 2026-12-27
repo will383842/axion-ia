@@ -271,7 +271,6 @@ const LIBELLE_ACTION: Readonly<Record<ActionAcces, string>> = {
   changement_espace: "Changement d'espace",
 };
 const JOURNAL_MAX = 50;
-const RETRAITS_SIGNALES_MAX = 20;
 
 export interface LigneDuJournal {
   readonly id: string;
@@ -287,20 +286,30 @@ export interface LigneDuJournal {
 }
 
 /**
- * Les 50 dernières lignes de CETTE fiche, et les derniers retraits de Responsables faits par un membre,
- * même plus anciens. Le journal ne porte que des identifiants : les noms se lisent
+ * Les 50 dernières lignes de CETTE fiche, et TOUS les retraits de Responsables faits par un membre, même
+ * plus anciens : sans plafond, sinon des retraits de lecteurs en série feraient sortir la ligne à signaler. Le journal ne porte que des identifiants : les noms se lisent
  * ici, au moment d'afficher. Lecture seule, réservée à la console : l'entreprise ne voit jamais ce journal.
  */
 export async function lireJournalDeLaFiche(clientId: string): Promise<readonly LigneDuJournal[]> {
   const orderBy = [{ creeLe: "desc" as const }, { id: "desc" as const }];
-  const [dernieres, retraits] = await Promise.all([
+  const parMembre = { clientId, action: "membre_retire", acteurType: "membre" };
+  const [dernieres, retires] = await Promise.all([
     prisma.espaceClientJournal.findMany({ where: { clientId }, orderBy, take: JOURNAL_MAX }),
     prisma.espaceClientJournal.findMany({
-      where: { clientId, action: "membre_retire", acteurType: "membre" },
-      orderBy,
-      take: RETRAITS_SIGNALES_MAX,
+      where: { ...parMembre, membreId: { not: null } },
+      select: { membreId: true },
+      distinct: ["membreId"],
     }),
   ]);
+  // Le rôle se lit par identifiant, sans `clientId` : une fusion a pu emmener la personne ailleurs.
+  const responsablesRetires = await prisma.espaceClientMembre.findMany({
+    where: { id: { in: retires.flatMap((l) => l.membreId ?? []) }, role: "responsable" },
+    select: { id: true },
+  });
+  const retraits = await prisma.espaceClientJournal.findMany({
+    where: { ...parMembre, membreId: { in: responsablesRetires.map((m) => m.id) } },
+    orderBy,
+  });
   const vues = new Set(dernieres.map((l) => l.id));
   const plusAnciens = retraits.filter((l) => !vues.has(l.id));
   const lignes = [...dernieres, ...plusAnciens];

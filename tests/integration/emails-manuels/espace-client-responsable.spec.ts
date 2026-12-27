@@ -802,6 +802,14 @@ describe("retirer", () => {
     await retirerCollegue(b.jeton, { membreId: a.id });
     await retirerCollegue(b.jeton, { membreId: lecteur.id });
     await retirerCollegue(c.jeton, { membreId: c.id });
+    // Des retraits de lecteurs en série ne chassent pas la ligne à signaler.
+    await tracer(f, 25, {
+      action: "membre_retire",
+      motif: "retrait",
+      membreId: lecteur.id,
+      acteurId: b.id,
+      creeLe: new Date(Date.now() + 30_000),
+    });
     await tracer(f, 60, { acteurType: "console", creeLe: new Date(Date.now() + 60_000) });
     const signalees = (await lireJournalDeLaFiche(f)).filter((l) => l.aSignaler);
     expect(signalees).toMatchObject([
