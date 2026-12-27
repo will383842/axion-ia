@@ -124,7 +124,12 @@ vi.mock("../contrat-primes", () => ({
   contratCouvreLesPrimes: (v: string | null) => v === "2.8",
 }));
 vi.mock("../siret-apporteur", () => ({ siretDe: vi.fn(async () => h.siret) }));
-vi.mock("../challenge-constat", () => ({ recompterPrime: vi.fn(async () => h.recompte) }));
+vi.mock("../challenge-constat", () => ({
+  recompterPrime: vi.fn(async () => h.recompte),
+  // Lot 5-D5 : relu avant et sous le verrou, niveaux allumés ; aucune autre prime ici.
+  journeesTenuesAilleurs: async () => new Map(),
+  verrouDesVentes: async () => undefined,
+}));
 vi.mock("../origine-vente", () => ({ preuveEcarteeSousVerrou: async () => h.venteRetiree }));
 vi.mock("../challenge-controle-comptage", () => ({
   controlerComptage: vi.fn(async () => h.controle),
