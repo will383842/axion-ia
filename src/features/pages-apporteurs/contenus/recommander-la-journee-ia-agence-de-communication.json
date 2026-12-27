@@ -126,10 +126,11 @@
           }
         ],
         "paragraphes": [
-          "Souvent pour créer : des textes, des visuels, des idées. Les exemples ci-dessus portent sur la gestion, c'est-à-dire le suivi des demandes, la répartition du travail et la facturation.",
-          "Ne jugez pas ses outils et ne lui en conseillez aucun. Demandez seulement ce que son équipe refait à la main autour des projets.",
-          "Les agences de publicité relèvent du code d'activité 73.11Z, et le conseil en relations publiques et communication du 70.21Z. Le code de l'entreprise aide à la reconnaître, sans rien dire de ses besoins."
-        ]
+          "Souvent pour créer : textes, visuels, idées. Les exemples ci-dessus portent sur la gestion : suivi des demandes, répartition du travail et facturation.",
+          "Demandez simplement ce que son équipe refait à la main autour des projets.",
+          "Les agences relèvent souvent du code 73.11Z ou 70.21Z : il aide à la reconnaître, sans rien dire de ses besoins."
+        ],
+        "dessin": "ecran"
       }
     },
     {
@@ -155,17 +156,20 @@
           {
             "titre": "Une agence de publicité installée",
             "texte": "Des chefs de projet, des indépendants en renfort et des dizaines de campagnes ouvertes en même temps.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "siege"
           },
           {
             "titre": "Un bureau d'études de dessinateurs",
             "texte": "Les reprises de plans demandées en cours de mission se perdent entre deux livraisons.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "fiche"
           },
           {
             "titre": "Un studio graphique de quelques associés",
             "texte": "La même personne crée, répond aux clients et prépare les factures.",
-            "taille": "petite"
+            "taille": "petite",
+            "dessin": "table"
           }
         ]
       }
@@ -299,5 +303,94 @@
     "intertitre": "Une agence de votre carnet déborde-t-elle en silence ?",
     "accent": "déborde",
     "texte": "Prenez rendez-vous et racontez ce que vous savez d'elle. Nous verrons ensemble si elle peut être déclarée."
-  }
+  },
+  "challenges": {
+    "intertitre": "Une agence peut-elle vous rapporter une prime ?",
+    "accent": "prime",
+    "texte": "Présenter une agence qui achète La Journée IA peut compter pour un challenge : sa facture payée entre alors dans le décompte du règlement, et la prime s'ajoute à votre commission."
+  },
+  "questionsIntertitre": "Que demander avant d'approcher une agence ?",
+  "questions": [
+    {
+      "question": "Comment proposer une formation à l'IA au directeur d'une agence de communication ?",
+      "reponse": "Partez des heures non facturées : retouches, comptes rendus, reprises. Demandez s'il accepte qu'Axion-IA.com le contacte pour une journée dans ses locaux.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        }
+      ]
+    },
+    {
+      "question": "La Journée IA est-elle utile à un studio graphique qui utilise déjà l'IA ?",
+      "reponse": "Elle regarde aussi la gestion : suivi des demandes, plan de charge et facturation, là où un studio perd souvent des heures.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+          "citation": "Les chiffres des différents outils sont rassemblés automatiquement pour chaque client"
+        }
+      ]
+    },
+    {
+      "question": "Comment les agences de publicité peuvent-elles gagner en marge avec l'IA ?",
+      "reponse": "En repérant ce qui déborde du contrat et en préparant mieux la facturation ; l'équipe examine ces points avec le dirigeant, dans ses locaux.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+          "citation": "Les demandes hors périmètre repérées et facturées au lieu d'être offertes"
+        }
+      ]
+    },
+    {
+      "question": "À qui parler dans une agence de communication pour présenter une offre ?",
+      "reponse": "Au dirigeant ou à l'associé qui suit les projets et les factures. Une directrice de clientèle peut vous y conduire.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        }
+      ]
+    },
+    {
+      "question": "Puis-je présenter l'agence qui crée mes propres supports ?",
+      "reponse": "Oui, en signalant votre relation de client à la déclaration. Demandez son accord avant de transmettre les coordonnées du dirigeant.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Il informe la Société de toute relation d'affaires ou"
+        }
+      ]
+    },
+    {
+      "question": "Que rapporte la présentation d'une agence de communication ?",
+      "reponse": "{{commission}} HT par Journée IA payée et {{taux}} des frais de mise en service payés, à titre indicatif, selon le contrat.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.2"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        }
+      ]
+    },
+    {
+      "question": "Une agence de communication peut-elle devenir elle-même apporteur d'affaires ?",
+      "reponse": "Oui, avec un SIREN actif et un contrat signé : elle présente ses clients à Axion-IA.com, sans déclarer sa propre société.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.8"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        }
+      ]
+    }
+  ]
 }

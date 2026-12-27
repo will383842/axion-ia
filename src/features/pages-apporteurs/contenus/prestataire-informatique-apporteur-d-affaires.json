@@ -103,17 +103,17 @@
         ],
         "paragraphes": [
           "La Journée IA se déroule chez votre client : un audit, puis la formation de ses équipes.",
-          "Ce n'est pas à vous d'en détailler le programme. La page dédiée le fait, et l'équipe d'Axion-IA.com répond ensuite."
+          "La page dédiée détaille le programme, et Axion-IA.com répond aux questions."
         ]
       }
     },
     {
       "id": "limite",
-      "intertitre": "Où s'arrête votre rôle à côté de votre propre service ?",
-      "accent": "propre",
+      "intertitre": "Comment l'IA complète-t-elle votre propre service ?",
+      "accent": "complète",
       "fond": "ivoire",
       "bloc": {
-        "type": "paragraphes",
+        "type": "colonnes",
         "sources": [
           {
             "type": "site",
@@ -126,10 +126,23 @@
             "citation": "ne fait aucune"
           }
         ],
-        "paragraphes": [
-          "Une automatisation réalisée par vos soins reste votre prestation. La commission sur la mise en service vise les travaux que fait Axion-IA.com pour l'entreprise.",
-          "Ne promettez rien à votre client sur les délais ou les résultats. Le contrat vous l'interdit, et votre réputation technique y gagne.",
-          "Vérifiez aussi vos propres engagements : une clause de non-concurrence signée avec un éditeur peut vous concerner."
+        "colonnes": [
+          {
+            "titre": "Reste chez vous",
+            "points": [
+              "Vos contrats de maintenance et d'infogérance",
+              "Les automatisations que vous réalisez vous-même",
+              "La relation avec votre client"
+            ]
+          },
+          {
+            "titre": "Passe chez Axion-IA.com",
+            "points": [
+              "La Journée IA et son programme",
+              "Les projets qu'Axion-IA.com réalise et facture",
+              "Les réponses sur les délais et les résultats"
+            ]
+          }
         ]
       }
     },
@@ -154,17 +167,20 @@
           {
             "titre": "Un grossiste à trois dépôts",
             "texte": "Vous gérez son réseau ; ses acheteurs saisissent encore les références à la main.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "quai"
           },
           {
             "titre": "Un laboratoire d'analyses à plusieurs associés",
             "texte": "Vous suivez ses postes et son logiciel métier, de l'accueil aux comptes rendus.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "ecran"
           },
           {
             "titre": "Une association qui emploie des salariés",
             "texte": "Vous hébergez sa messagerie et ses dossiers d'adhérents.",
-            "taille": "association-collectivite"
+            "taille": "association-collectivite",
+            "dessin": "telephone"
           }
         ]
       }
@@ -216,15 +232,58 @@
             "ref": "A.8"
           }
         ],
-        "intro": "Trois points comptent pour un prestataire déjà bien occupé."
+        "intro": "Deux points comptent pour un prestataire déjà bien occupé."
       }
     }
   ],
   "questionsIntertitre": "Que demande souvent un prestataire informatique ?",
   "questions": [
     {
+      "question": "Un prestataire informatique peut-il toucher une commission en recommandant une formation IA ?",
+      "reponse": "Oui : avec un SIREN actif et le contrat signé, il touche une commission quand le client présenté a payé sa Journée IA.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.2"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.8"
+        }
+      ]
+    },
+    {
+      "question": "Que répondre à un client infogéré qui vous demande comment utiliser l'IA ?",
+      "reponse": "Proposez-lui une journée sur place où son travail est examiné puis ses équipes formées, et transmettez la page de l'offre.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        },
+        {
+          "type": "plan12A",
+          "ref": "B.3"
+        }
+      ]
+    },
+    {
+      "question": "Puis-je toucher une commission sur une automatisation développée pour mon client ?",
+      "reponse": "Oui, sur les travaux qu'Axion-IA.com réalise et facture à une entreprise attribuée. Une prestation que vous faites vous-même reste la vôtre.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "tout développement"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        }
+      ]
+    },
+    {
       "question": "Mon client est aussi sous contrat de maintenance avec moi : est-ce un problème ?",
-      "reponse": "Signalez ce lien d'affaires à Axion-IA.com. Le contrat le demande, et il interdit toute rémunération reçue du client pour cette recommandation.",
+      "reponse": "Non, signalez simplement ce lien d'affaires à Axion-IA.com, comme le prévoit le contrat. Vous ne demandez rien au client pour cette recommandation.",
       "sources": [
         {
           "type": "plan12A",
@@ -238,8 +297,8 @@
       ]
     },
     {
-      "question": "Puis-je mettre ma marque sur les documents d'Axion-IA.com ?",
-      "reponse": "Non. Les documents de présentation se transmettent tels qu'ils sont, sans aucune modification.",
+      "question": "Un revendeur de matériel peut-il mettre sa marque sur les documents d'Axion-IA.com ?",
+      "reponse": "Non, les documents de présentation se transmettent tels quels, sans modification. Ils gardent ainsi une information exacte et à jour pour votre client.",
       "sources": [
         {
           "type": "site",
@@ -249,8 +308,8 @@
       ]
     },
     {
-      "question": "Puis-je continuer à travailler avec d'autres éditeurs d'outils ?",
-      "reponse": "Oui. Le contrat n'impose aucune exclusivité sur votre activité, même auprès d'entreprises concurrentes.",
+      "question": "Un intégrateur peut-il continuer à travailler avec d'autres éditeurs d'outils IA ?",
+      "reponse": "Oui. Le contrat n'impose aucune exclusivité sur votre activité, y compris auprès d'entreprises concurrentes d'Axion-IA.com.",
       "sources": [
         {
           "type": "plan12A",
@@ -291,7 +350,12 @@
   "appel": {
     "intertitre": "Un client vient de vous poser la question ?",
     "accent": "question",
-    "texte": "Prenez rendez-vous pour voir comment le déclarer sans sortir de votre rôle."
+    "texte": "Prenez rendez-vous pour voir comment le déclarer sans sortir de votre métier."
   },
-  "avantages": ["espace-personnel", "contrat-lisible", "pas-technicien"]
+  "avantages": ["espace-personnel", "pas-technicien"],
+  "challenges": {
+    "intertitre": "Vos clients informatiques comptent-ils aux challenges ?",
+    "accent": "challenges",
+    "texte": "Votre parc de clients peut nourrir un challenge sans toucher à vos contrats : Journées IA facturées puis payées, règlement et dates dans l'espace apporteur, et une prime en plus de la commission."
+  }
 }

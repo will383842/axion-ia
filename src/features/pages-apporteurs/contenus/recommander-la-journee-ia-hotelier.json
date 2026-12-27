@@ -129,8 +129,8 @@
           }
         ],
         "paragraphes": [
-          "La journée regarde comment son établissement fonctionne vraiment et ce qui pourrait l'alléger, pour ses marges comme pour ses équipes. Rien n'est promis d'avance.",
-          "Dans les exemples du site, c'est une personne qui approuve chaque changement de tarif. Pour toute autre question, Axion-IA.com répond directement au dirigeant."
+          "La journée regarde comment son établissement fonctionne vraiment et ce qui pourrait l'alléger, pour ses marges comme pour ses équipes.",
+          "Dans les exemples du site, chaque changement de tarif reste approuvé par une personne. Axion-IA.com répond directement aux questions du dirigeant."
         ]
       }
     },
@@ -140,7 +140,7 @@
       "accent": "camping",
       "fond": "peche",
       "bloc": {
-        "type": "paragraphes",
+        "type": "cartes",
         "sources": [
           {
             "type": "site",
@@ -158,9 +158,17 @@
             "citation": "Un client prolonge, un autre part plus tôt, une arrivée est avancée : la feuille est périmée avant midi"
           }
         ],
-        "paragraphes": [
-          "Les fiches sur le ménage, les tarifs et l'accueil citent aussi le camping ou la résidence de tourisme parmi les activités concernées.",
-          "Prenez la saison en compte : mieux vaut évoquer le sujet hors des semaines les plus chargées."
+        "cartes": [
+          {
+            "titre": "Les fiches",
+            "texte": "Ménage, tarifs et accueil citent aussi le camping ou la résidence de tourisme.",
+            "dessin": "route"
+          },
+          {
+            "titre": "La saison",
+            "texte": "Évoquez le sujet hors des semaines les plus chargées.",
+            "dessin": "agenda"
+          }
         ]
       }
     },
@@ -192,17 +200,20 @@
           {
             "titre": "Un groupe familial de deux ou trois hôtels",
             "texte": "La direction veut voir remplissage et heures de ménage de chaque adresse sans ouvrir plusieurs logiciels.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "siege"
           },
           {
             "titre": "Un camping avec accueil, bar et locatifs",
             "texte": "Le samedi concentre départs, entretien et nouvelles familles : l'ordre des tâches change sans cesse.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "quai"
           },
           {
             "titre": "Un hôtel tenu par un couple",
             "texte": "La même personne répond, encaisse et prépare les chambres. Elle aimerait connaître l'heure d'arrivée à l'avance.",
-            "taille": "petite"
+            "taille": "petite",
+            "dessin": "telephone"
           }
         ]
       }
@@ -213,7 +224,7 @@
       "accent": "décide",
       "fond": "ivoire",
       "bloc": {
-        "type": "paragraphes",
+        "type": "cartes",
         "sources": [
           {
             "type": "plan12A",
@@ -225,9 +236,22 @@
             "citation": "Le directeur approuve chaque changement de tarif avant application"
           }
         ],
-        "paragraphes": [
-          "Souvent le propriétaire exploitant. Dans un établissement plus structuré, un directeur ou un responsable de l'hébergement instruit la question avant de la soumettre.",
-          "Demandez simplement à la personne que vous connaissez à qui revient ce choix, et déclarez l'établissement où vous l'avez rencontrée."
+        "cartes": [
+          {
+            "titre": "Petit établissement",
+            "texte": "Souvent le propriétaire exploitant.",
+            "dessin": "conversation"
+          },
+          {
+            "titre": "Établissement structuré",
+            "texte": "Un directeur ou un responsable de l'hébergement instruit la question avant de la soumettre.",
+            "dessin": "reunion"
+          },
+          {
+            "titre": "Votre départ",
+            "texte": "Demandez à la personne que vous connaissez à qui revient ce choix.",
+            "dessin": "fiche"
+          }
         ]
       }
     },
@@ -249,12 +273,11 @@
             "citation": "promesse sur les prix, les délais, les résultats"
           }
         ],
-        "croixDes": 0,
         "points": [
-          "Aucun taux de remplissage attendu ni recette supplémentaire annoncée.",
-          "Aucune promesse de remplacer une personne à la réception.",
-          "Aucune critique de son logiciel de réservation.",
-          "Aucun rabais ni conditions commerciales au nom de la société."
+          "Parlez d'organisation et laissez Axion-IA.com évoquer les effets possibles sur le remplissage.",
+          "Présentez la journée comme un appui à l'équipe de la réception.",
+          "Restez neutre sur son logiciel de réservation.",
+          "Laissez Axion-IA.com donner les tarifs et les conditions."
         ]
       }
     },
@@ -301,6 +324,129 @@
       }
     }
   ],
+  "challenges": {
+    "intertitre": "Un challenge au contact des hôteliers ?",
+    "accent": "hôteliers",
+    "texte": "Fournisseurs d'hôtels, offices de tourisme ou anciens réceptionnistes : un challenge vous attend si vous le voulez. Il suit les Journées IA facturées puis payées, et la prime s'ajoute, avec règlement et dates dans l'espace."
+  },
+  "questionsIntertitre": "Quelles questions reviennent sur l'hôtellerie ?",
+  "questions": [
+    {
+      "question": "Comment présenter une journée sur l'IA à un directeur d'hôtel ?",
+      "reponse": "Partez d'un moment précis : une demande de groupe, un planning de ménage ou la réception. Puis proposez qu'Axion-IA.com prenne contact avec lui.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+          "citation": "Une famille tient trois hôtels. Le lundi, la fille des fondateurs ouvre trois logiciels et un cahier"
+        },
+        {
+          "type": "site",
+          "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+          "citation": "Une entreprise demande des chambres, une salle, des repas et une activité pour un séminaire"
+        },
+        {
+          "type": "site",
+          "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+          "citation": "Un client prolonge, un autre part plus tôt, une arrivée est avancée : la feuille est périmée avant midi"
+        },
+        {
+          "type": "site",
+          "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+          "citation": "Le client arrive, la réceptionniste cherche sa réservation, demande l'heure d'arrivée, l'immatriculation"
+        }
+      ]
+    },
+    {
+      "question": "Combien gagne un apporteur qui présente un hôtel ?",
+      "reponse": "Si l'hôtel achète et paie La Journée IA : {{commission}} HT par journée, à titre indicatif, selon le contrat. Elle est due une fois la facture entièrement réglée.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.2"
+        }
+      ]
+    },
+    {
+      "question": "Un fournisseur de linge peut-il recommander La Journée IA à ses hôtels clients ?",
+      "reponse": "Oui, avec un SIREN actif, un contrat signé et l'accord du dirigeant. Gardez cette recommandation séparée de vos tarifs de blanchisserie.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        }
+      ]
+    },
+    {
+      "question": "La Journée IA est-elle adaptée à un camping ou une résidence de tourisme ?",
+      "reponse": "Oui, les tâches d'accueil, d'entretien et de tarifs s'y retrouvent. Choisissez un moment hors des semaines les plus chargées pour en parler.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+          "citation": "Les jours de salon ou de fête locale, il lui arrive d'oublier une hausse"
+        },
+        {
+          "type": "site",
+          "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+          "citation": "Le client arrive, la réceptionniste cherche sa réservation, demande l'heure d'arrivée, l'immatriculation"
+        },
+        {
+          "type": "site",
+          "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+          "citation": "Un client prolonge, un autre part plus tôt, une arrivée est avancée : la feuille est périmée avant midi"
+        }
+      ]
+    },
+    {
+      "question": "Qui décide d'une formation à l'IA dans un hôtel indépendant ?",
+      "reponse": "Souvent le propriétaire exploitant. Dans un établissement plus structuré, un directeur ou un responsable de l'hébergement instruit la question avant.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        },
+        {
+          "type": "site",
+          "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+          "citation": "Le directeur approuve chaque changement de tarif avant application"
+        }
+      ]
+    },
+    {
+      "question": "Que dire à un hôtelier qui a déjà un logiciel de réservation ?",
+      "reponse": "Saluez son outil et parlez des tâches qui restent autour. Axion-IA.com examine ensuite avec lui ce qui peut s'alléger. La discussion reste ainsi concrète et courtoise.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        },
+        {
+          "type": "site",
+          "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+          "citation": "Le directeur approuve chaque changement de tarif avant application"
+        }
+      ]
+    },
+    {
+      "question": "Peut-on devenir apporteur d'affaires dans l'hôtellerie à côté d'un emploi ?",
+      "reponse": "Oui, après avoir relu son contrat de travail et obtenu l'accord nécessaire. Il faut aussi un SIREN actif et signer avec Axion-IA.com.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.8"
+        }
+      ]
+    }
+  ],
   "liens": [
     {
       "type": "cas",
@@ -344,7 +490,7 @@
   "appel": {
     "intertitre": "Vous connaissez un hôtel où tout se joue à la réception ?",
     "accent": "réception",
-    "texte": "Prenez un rendez-vous et racontez-nous ce que vous avez vu de son quotidien."
+    "texte": "Prenez rendez-vous et racontez-nous ce que vous avez vu de son quotidien."
   },
   "avantages": [],
   "misAJour": "2026-12-27"

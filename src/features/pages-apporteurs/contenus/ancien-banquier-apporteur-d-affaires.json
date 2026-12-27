@@ -6,7 +6,7 @@
   "h1": "Ancien chargé d'affaires en banque : et maintenant ?",
   "h1Accent": "maintenant",
   "reponse": "Vous connaissez des dirigeants et la façon dont leurs entreprises tournent. Avec un SIREN actif, vous pouvez les présenter à Axion-IA.com.",
-  "chapo": "Le métier est derrière vous, les conversations avec des dirigeants restent. Voici comment les reprendre proprement.",
+  "chapo": "Vos conversations avec des dirigeants ont de la valeur : chaque entreprise présentée qui achète vous ouvre une commission.",
   "fil": "Ancien banquier",
   "illustration": {
     "nom": "table",
@@ -64,16 +64,17 @@
           }
         ],
         "paragraphes": [
-          "Le contrat demande d'avoir réellement rencontré ou joint la personne inscrite. Un souvenir de dossier ne suffit pas : il faut une conversation d'aujourd'hui.",
-          "Avant de transmettre des coordonnées, vous prévenez la personne et vous lui dites pourquoi. Ce que vous avez appris sur ses comptes reste chez vous."
-        ]
+          "Oui, si vos engagements envers la banque le permettent. Reprenez d'abord contact : le contrat demande une vraie rencontre ou un vrai échange avec la personne inscrite.",
+          "Avant de transmettre ses coordonnées, prévenez-la et dites-lui pourquoi. Ce que vous savez de ses comptes reste chez vous."
+        ],
+        "dessin": "conversation"
       }
     },
     {
       "id": "engagements",
       "intertitre": "Et vos engagements envers votre ancienne banque ?",
       "accent": "engagements",
-      "chapo": "Relisez votre ancien contrat de travail : une clause de confidentialité ou de non-concurrence peut encore s'appliquer. Ce que vous savez des clients de la banque ne se réutilise pas.",
+      "chapo": "Relisez votre ancien contrat : une clause de confidentialité ou de non-concurrence peut s'appliquer. Les informations sur les clients de la banque restent à la banque.",
       "fond": "peche",
       "bloc": {
         "type": "sites-officiels",
@@ -156,8 +157,8 @@
           }
         ],
         "paragraphes": [
-          "Vous n'êtes plus là pour analyser un bilan. Dites qu'une journée dans les locaux permet de regarder le travail puis de former les équipes.",
-          "Si le dirigeant demande le prix ou le financement, renvoyez-le vers Axion-IA.com. Ces sujets ne vous appartiennent pas."
+          "Laissez le bilan de côté. Dites qu'une journée dans ses locaux permet de regarder le travail puis de former les équipes.",
+          "Prix et financement : le dirigeant les demande à Axion-IA.com, qui répond à votre place."
         ]
       }
     },
@@ -167,7 +168,7 @@
       "accent": "structure",
       "fond": "ivoire",
       "bloc": {
-        "type": "paragraphes",
+        "type": "coches",
         "sources": [
           {
             "type": "site",
@@ -179,9 +180,10 @@
             "ref": "A.3"
           }
         ],
-        "paragraphes": [
-          "Un SIREN valide et actif est demandé pour signer, puis pour être payé. Une micro-entreprise ou une société déjà ouverte convient à cette exigence.",
-          "Sans numéro, rien ne se signe. Faites le point sur votre statut avant d'annoncer quoi que ce soit à vos relations."
+        "points": [
+          "Un SIREN valide et actif est demandé pour signer, puis pour être payé.",
+          "Une micro-entreprise ou une société déjà ouverte répond à cette exigence.",
+          "Faites le point sur votre statut avant d'en parler à vos relations."
         ]
       }
     },
@@ -206,18 +208,21 @@
           {
             "titre": "Un atelier de mécanique de précision",
             "texte": "Des gammes courtes, des devis à chiffrer et des contrôles à documenter.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "atelier"
           },
           {
             "titre": "Une coopérative laitière",
             "texte": "Collecte, adhérents et traçabilité : beaucoup de saisies à recouper.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "quai"
           },
           {
             "titre": "La boulangerie de la place",
             "texte": "Commandes, fournisseurs et plannings tenus sur un coin de comptoir.",
             "taille": "petite",
-            "artisan": true
+            "artisan": true,
+            "dessin": "table"
           }
         ]
       }
@@ -256,19 +261,67 @@
   "questionsIntertitre": "Que vérifie un ancien banquier avant de signer ?",
   "questions": [
     {
-      "question": "Une entreprise déjà connue d'Axion-IA.com compte-t-elle ?",
-      "reponse": "Non. Un client facturé récemment ou un devis en cours empêche la réservation, et le refus est motivé.",
+      "question": "Un ancien chargé d'affaires en banque peut-il devenir apporteur d'affaires ?",
+      "reponse": "Oui, avec un SIREN actif. Vous présentez à Axion-IA.com des dirigeants rencontrés ou joints, et Axion-IA.com mène seule la vente et réalise la prestation.",
       "sources": [
         {
           "type": "site",
           "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
-          "citation": "Aucune réservation ni aucune attribution ne peut porter sur un établissement que la Société connaît déjà"
+          "citation": "numéro SIREN valide et actif"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**1.3** La Société conserve la totalité de la relation commerciale"
         }
       ]
     },
     {
-      "question": "Dois-je rédiger des notes sur mes rendez-vous ?",
-      "reponse": "Aucun compte rendu d'activité n'est demandé. Le formulaire recueille seulement de quoi identifier l'entreprise et la personne rencontrée.",
+      "question": "Puis-je recontacter les dirigeants que je suivais quand j'étais à la banque ?",
+      "reponse": "Oui, si vos engagements envers la banque le permettent. Relisez votre ancien contrat, reprenez une vraie conversation et n'utilisez aucune information tirée des dossiers bancaires.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**8.2** Il ne se présente pas comme salarié, "
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "a effectivement rencontré ou joint un"
+        }
+      ]
+    },
+    {
+      "question": "Comment parler d'IA à un dirigeant quand on vient de la banque ?",
+      "reponse": "Partez d'une tâche dont il vous parle, puis proposez La Journée IA, chez lui, avec un audit puis la formation des équipes. Laissez le conseil financier de côté.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/app/[locale]/journee-ia/_v2027/contenu-2027.ts",
+          "citation": "audit le matin, équipes formées l’après-midi"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**8.3** L'Apporteur ne discute, ne présente, ne chiffre et ne commente aucune condition de l'offre de la"
+        }
+      ]
+    },
+    {
+      "question": "Une entreprise déjà cliente d'Axion-IA.com peut-elle être présentée par un ancien banquier ?",
+      "reponse": "Une entreprise facturée récemment ou avec un devis en cours est déjà suivie par Axion-IA.com. Présentez plutôt un autre dirigeant de votre carnet, qui reste à découvrir.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**3.3 — Antériorité de la Société.**"
+        }
+      ]
+    },
+    {
+      "question": "Faut-il noter ses rendez-vous comme à la banque ?",
+      "reponse": "Non, aucun compte rendu n'est demandé. Le formulaire recueille seulement l'établissement, la personne rencontrée, le moyen de la joindre et la date du contact.",
       "sources": [
         {
           "type": "site",
@@ -278,18 +331,23 @@
         {
           "type": "site",
           "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
-          "citation": "La réservation naît de la **déclaration** de l'entreprise"
+          "citation": "La déclaration comporte l'identification de l"
         }
       ]
     },
     {
-      "question": "Puis-je garder une autre activité de conseil ?",
-      "reponse": "Oui. Le contrat ne consent aucune exclusivité, ce qui n'efface pas ses règles de conduite.",
+      "question": "Un ancien banquier peut-il garder une activité de conseil à côté ?",
+      "reponse": "Oui, aucune exclusivité n'est prévue. Gardez seulement vos règles professionnelles et la confidentialité due à vos clients, et ne présentez pas votre propre société.",
       "sources": [
         {
           "type": "site",
           "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
-          "citation": "**Aucune exclusivité n'est consentie**"
+          "citation": "**2.4** **Aucune exclusivité n'est consentie**"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "ni à un statut ou à une réglementation profes"
         }
       ]
     }
@@ -316,7 +374,12 @@
   "appel": {
     "intertitre": "Un premier nom vous vient déjà ?",
     "accent": "nom",
-    "texte": "Réservez un rendez-vous pour lire le contrat et poser vos questions avant de rappeler qui que ce soit."
+    "texte": "Prenez rendez-vous pour lire le contrat et préparer la première conversation avec ce dirigeant."
   },
-  "avantages": []
+  "avantages": [],
+  "challenges": {
+    "intertitre": "Quelle prime pour un ancien banquier ?",
+    "accent": "prime",
+    "texte": "Des années auprès de dirigeants peuvent se transformer en prime. Lorsqu'un challenge est ouvert, son règlement daté figure dans votre espace : y entrer reste votre choix, et seules les Journées IA facturées et encaissées comptent."
+  }
 }

@@ -4,7 +4,7 @@
   "description": "Heures oubliées, pièces attendues, échéances : ouvrir la discussion avec un associé, en sachant que c'est le cabinet que vous présentez.",
   "h1": "Comment présenter La Journée IA à un cabinet d'avocats ?",
   "h1Accent": "avocats",
-  "reponse": "Vous présentez le cabinet à Axion-IA.com, et vous ne lui adressez aucun justiciable. Ouvrez le sujet par le temps qui échappe à la facture : chercher une pièce, réclamer un document, surveiller une date.",
+  "reponse": "Vous présentez le cabinet à Axion-IA.com comme acheteur, sans lui confier aucun de ses clients. Ouvrez le sujet par le temps qui échappe à la facture : chercher une pièce, réclamer un document, surveiller une date.",
   "fil": "Auprès d'un cabinet d'avocats",
   "misAJour": "2026-12-27",
   "illustration": {
@@ -30,7 +30,7 @@
       "accent": "qui",
       "fond": "ivoire",
       "bloc": {
-        "type": "paragraphes",
+        "type": "cartes",
         "sources": [
           {
             "type": "plan12A",
@@ -41,9 +41,17 @@
             "ref": "A.9"
           }
         ],
-        "paragraphes": [
-          "Ici, le mot recommandation peut prêter à confusion. Vous n'envoyez personne consulter un avocat : c'est la structure d'exercice qui devient l'entreprise présentée, en tant qu'acheteuse de La Journée IA.",
-          "Dites-le à l'associé en ces termes. Il saura que vous ne lui demandez rien en retour et que ses propres clients ne sont pas concernés."
+        "cartes": [
+          {
+            "titre": "Qui est présenté",
+            "texte": "La structure d'exercice, en tant qu'acheteuse de La Journée IA.",
+            "dessin": "contrat"
+          },
+          {
+            "titre": "Qui est concerné",
+            "texte": "Le cabinet seul. Ses clients restent en dehors de votre démarche, et l'associé le saura d'emblée.",
+            "dessin": "conversation"
+          }
         ]
       }
     },
@@ -124,7 +132,7 @@
       "accent": "secret",
       "fond": "ivoire",
       "bloc": {
-        "type": "paragraphes",
+        "type": "cartes",
         "sources": [
           {
             "type": "plan12A",
@@ -135,9 +143,15 @@
             "ref": "B.3"
           }
         ],
-        "paragraphes": [
-          "Une seule réponse : ce point se traite avec Axion-IA.com, directement, avant toute décision ; vous n'avez ni à le plaider ni à le minimiser.",
-          "La profession d'avocat a sa fiche sur Service-Public. Ce qui figure ici reste une information générale, pas un conseil."
+        "cartes": [
+          {
+            "titre": "La réponse à donner",
+            "texte": "Ce point se traite directement avec Axion-IA.com, avant toute décision de l'associé."
+          },
+          {
+            "titre": "Le repère officiel",
+            "texte": "La profession d'avocat a sa fiche sur Service-Public. Ce qui figure ici reste une information générale, pas un conseil."
+          }
         ]
       }
     },
@@ -169,17 +183,20 @@
           {
             "titre": "Une société d'avocats à plusieurs associés",
             "texte": "Plusieurs collaborateurs, un secrétariat et des spécialités différentes : chacun a ses habitudes de rangement, et un associé arbitre.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "siege"
           },
           {
             "titre": "Un cabinet de conseil en propriété industrielle",
             "texte": "Les marques et brevets suivis pour le compte des clients font beaucoup de dates à tenir et de courriers à préparer.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "fiche"
           },
           {
             "titre": "Un avocat installé seul",
             "texte": "La recherche, la facture et l'accueil reposent sur la même personne. Le soir est souvent son moment de paperasse.",
-            "taille": "petite"
+            "taille": "petite",
+            "dessin": "ecran"
           }
         ]
       }
@@ -206,12 +223,11 @@
           }
         ],
         "points": [
-          "Ne dites pas qu'une machine rédigera les conclusions ou dira le droit.",
-          "N'annoncez aucune heure gagnée ni aucune hausse d'honoraires.",
-          "Ne citez jamais une affaire en cours pour illustrer votre idée.",
-          "Si ce cabinet vous défend, séparez nettement votre dossier de cette proposition. Signalez aussi cette relation à Axion-IA.com, comme le contrat l'exige."
-        ],
-        "croixDes": 0
+          "Parlez d'organisation et de temps passé ; laissez la rédaction des conclusions et le droit à l'avocat.",
+          "Restez sur des exemples publiés sur le site, jamais sur une affaire en cours.",
+          "Laissez Axion-IA.com annoncer ce que la journée apporte, après avoir écouté le cabinet.",
+          "Ce cabinet vous défend ? Séparez votre dossier de la proposition et signalez la relation, comme le contrat le demande."
+        ]
       }
     },
     {
@@ -236,8 +252,8 @@
           }
         ],
         "paragraphes": [
-          "Avec l'accord de l'associé, vous inscrivez la société dans votre espace. S'il réserve un rendez-vous pendant la réservation de soixante jours, elle vous est attribuée six mois.",
-          "Le programme, le tarif et les réponses aux objections viennent d'Axion-IA.com. Ne tentez pas de les résumer à sa place."
+          "Avec l'accord de l'associé, vous inscrivez la société dans votre espace. S'il réserve un rendez-vous pendant les soixante jours, elle vous est attribuée six mois.",
+          "Axion-IA.com présente ensuite le programme et le tarif, répond aux objections et réalise la journée."
         ]
       }
     },
@@ -266,6 +282,126 @@
       }
     }
   ],
+  "challenges": {
+    "intertitre": "Des challenges ouverts aux proches des avocats ?",
+    "accent": "avocats",
+    "texte": "Experts, anciens collaborateurs ou voisins de bureau : participer à un challenge reste libre. Il compte des Journées IA facturées puis payées, et sa prime s'ajoute à la commission, selon un règlement publié."
+  },
+  "questionsIntertitre": "Que demande-t-on sur les cabinets d'avocats ?",
+  "questions": [
+    {
+      "question": "Peut-on être apporteur d'affaires auprès d'un cabinet d'avocats ?",
+      "reponse": "Oui, quand vous présentez le cabinet comme acheteur d'une journée d'IA. Aucun justiciable n'est adressé à personne, et l'associé reste libre de sa décision.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.8"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        }
+      ]
+    },
+    {
+      "question": "Quelle commission espérer quand un cabinet d'avocats achète La Journée IA ?",
+      "reponse": "À titre indicatif, selon le contrat : {{commission}} HT par Journée IA, quand le cabinet a réglé toute sa facture.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.2"
+        }
+      ]
+    },
+    {
+      "question": "Comment aborder l'intelligence artificielle avec un associé d'un cabinet d'avocats ?",
+      "reponse": "Partez du temps qui échappe à la facture : une pièce à retrouver, un document à réclamer, une date à surveiller. Puis proposez la présentation.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+          "citation": "chaque collaborateur reconstitue de mémoire ses heures par dossier"
+        },
+        {
+          "type": "site",
+          "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+          "citation": "Les collaborateurs relancent à la main"
+        },
+        {
+          "type": "site",
+          "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+          "citation": "Elles vivent dans l'agenda de l'un, dans un carnet de l'autre"
+        }
+      ]
+    },
+    {
+      "question": "La Journée IA convient-elle à un avocat installé seul ?",
+      "reponse": "Oui, elle se tient à son cabinet et part de ses propres tâches de recherche, de facturation et d'accueil. L'avocat décide ensuite de la suite.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+          "citation": "cabinet d'affaires"
+        },
+        {
+          "type": "site",
+          "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+          "citation": "propriété industrielle"
+        },
+        {
+          "type": "site",
+          "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+          "citation": "personne_seule"
+        }
+      ]
+    },
+    {
+      "question": "Que répondre à un avocat inquiet pour le secret des dossiers ?",
+      "reponse": "Invitez-le à poser la question à Axion-IA.com avant toute décision. Vous n'avez ni à plaider ce point ni à consulter un seul dossier.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        },
+        {
+          "type": "plan12A",
+          "ref": "B.3"
+        }
+      ]
+    },
+    {
+      "question": "Comment déclarer un cabinet d'avocats que l'on connaît ?",
+      "reponse": "Demandez d'abord l'accord de votre contact, puis inscrivez la structure dans votre espace personnel. La réservation dure soixante jours. Le cabinet est alors à votre nom.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.8"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        },
+        {
+          "type": "plan12A",
+          "ref": "B.3"
+        }
+      ]
+    },
+    {
+      "question": "Un ancien juriste peut-il recommander La Journée IA à des confrères avocats ?",
+      "reponse": "Oui, avec un SIREN actif et un contrat signé. Aucune exclusivité n'est demandée ; vérifiez seulement les engagements pris envers votre ancien employeur.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.8"
+        }
+      ]
+    }
+  ],
   "liens": [
     {
       "type": "cas",
@@ -292,7 +428,7 @@
   "appel": {
     "intertitre": "Connaissez-vous un associé qui court après ses dates ?",
     "accent": "associé",
-    "texte": "Réservez un créneau et décrivez ce qu'il vous a dit. Nous vous indiquerons ce qu'il est utile de lui proposer."
+    "texte": "Prenez rendez-vous et décrivez ce qu'il vous a dit. Nous vous indiquerons ce qu'il est utile de lui proposer."
   },
   "droit": [
     {

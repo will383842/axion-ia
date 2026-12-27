@@ -4,7 +4,7 @@
   "description": "Commerçant, chef d'entreprise, société en B2B, consultant, retraité : qui peut devenir apporteur d'affaires, et ce que vous y gagnez.",
   "h1": "Qui peut devenir apporteur d'affaires chez Axion-IA.com ?",
   "h1Accent": "Qui",
-  "reponse": "Toute personne qui connaît des dirigeants et détient un SIREN actif : commerçant, chef d'entreprise, société en B2B, consultant ou retraité. Une fois par an ou 500 fois, le rythme vous appartient.",
+  "reponse": "Commerçant, chef d'entreprise, société en B2B, consultant ou retraité : avec un SIREN actif, présentez les dirigeants qui acceptent d'être contactés. Une fois par an ou 500 fois, le rythme vous appartient.",
   "fil": "Qui peut le devenir",
   "publieLe": "2026-12-27",
   "misAJour": "2026-12-27",
@@ -63,7 +63,7 @@
           },
           {
             "titre": "Votre société vend déjà en B2B",
-            "texte": "Vos équipes rencontrent des entreprises toute l'année. La Journée IA complète votre offre, sans rien à produire de votre côté.",
+            "texte": "Vos équipes rencontrent des entreprises toute l'année. Avec leur accord, présentez-les à Axion-IA.com, sans vendre ni réaliser la Journée IA.",
             "dessin": "reunion"
           }
         ],
@@ -92,7 +92,7 @@
             "points": [
               "Un nom vous vient à l'esprit au détour d'un repas d'affaires.",
               "Vous présentez l'entreprise, nos équipes prennent la suite.",
-              "Aucun objectif ne vous attend le mois suivant."
+              "Vous reprenez quand une nouvelle occasion se présente."
             ]
           },
           {
@@ -211,7 +211,7 @@
         ],
         "points": [
           "Imprimeur, photographe ou fabricant d'enseignes : vos commandes passent souvent par le dirigeant, qui vous connaît déjà.",
-          "Étudiant : un stage ou une alternance laisse des contacts. Le SIREN actif reste demandé, comme pour tous.",
+          "Étudiant : vos relations personnelles peuvent compter. Ne présentez jamais les clients ou contacts d'un employeur. Le SIREN actif reste demandé, comme pour tous.",
           "Conseiller en gestion de patrimoine : vous voyez les chefs d'entreprise de près. Consultez d'abord les règles de votre profession."
         ]
       }
@@ -235,7 +235,7 @@
         ],
         "paragraphes": [
           "Certaines professions suivent des règles propres sur ce type de revenu. Avant de vous lancer, vérifiez auprès de votre ordre ou de votre organisme.",
-          "Cette page n'affirme rien sur votre statut. Elle indique seulement ce qu'Axion-IA.com demande pour signer : un SIREN actif."
+          "Pour signer, Axion-IA.com demande un SIREN actif. Votre ordre ou organisme vous indique les règles propres à votre métier."
         ]
       }
     }
@@ -315,22 +315,8 @@
     },
     {
       "question": "Peut-on présenter une seule entreprise dans l'année ?",
-      "reponse": "Oui. Aucun nombre minimal n'est fixé : une seule présentation compte autant que la première d'une longue série.",
+      "reponse": "Oui. Aucun nombre minimal n'est fixé : vous pouvez présenter une seule entreprise, puis recommencer si une autre occasion se présente.",
       "sources": [
-        {
-          "type": "plan12A",
-          "ref": "A.8"
-        }
-      ]
-    },
-    {
-      "question": "Y a-t-il un nombre maximal d'entreprises à présenter ?",
-      "reponse": "Non. Chaque entreprise déclarée ouvre droit à sa propre commission dès lors qu'elle commande et règle la Journée IA.",
-      "sources": [
-        {
-          "type": "plan12A",
-          "ref": "A.2"
-        },
         {
           "type": "plan12A",
           "ref": "A.8"
@@ -363,7 +349,7 @@
     },
     {
       "question": "Peut-on participer depuis n'importe quelle région ?",
-      "reponse": "Oui, partout en France, outre-mer compris. Vous présentez les entreprises que vous connaissez, là où elles se trouvent.",
+      "reponse": "Oui, partout en France métropolitaine. Vous présentez les entreprises que vous connaissez, là où elles se trouvent.",
       "sources": [
         {
           "type": "plan12A",

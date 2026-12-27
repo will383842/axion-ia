@@ -36,10 +36,11 @@
           }
         ],
         "paragraphes": [
-          "Nous écrivons la somme liée à La Journée IA sur des pages ouvertes à tous, sans inscription et sans adresse à laisser.",
+          "La somme liée à La Journée IA est écrite sur des pages ouvertes à tous, sans inscription.",
           "À titre indicatif, selon le contrat : {{commission}} HT par Journée IA payée au prix de référence.",
-          "Vous pouvez ainsi fermer la page si le montant ne vous convient pas. Personne n'aura perdu de temps."
-        ]
+          "Vous jugez ainsi l'offre avant de prendre rendez-vous."
+        ],
+        "dessin": "ecran"
       }
     },
     {
@@ -63,7 +64,7 @@
           "Un forfait se comprend en une ligne, sans tableau ni condition cachée dans un renvoi.",
           "Vous n'avez rien à négocier pendant un premier échange.",
           "Vous pouvez comparer avec d'autres propositions avant de nous contacter.",
-          "Un chiffre écrit se vérifie ensuite ligne à ligne sur chaque facture que nous établissons."
+          "Un chiffre écrit se vérifie ensuite dans le contrat que vous lisez."
         ]
       }
     },
@@ -102,7 +103,7 @@
             "points": [
               "Un ordre de grandeur pour décider de prendre rendez-vous",
               "Le moment où la commission naît",
-              "Les grands cas d'annulation"
+              "La liste des prestations concernées, à lire ensuite au contrat"
             ]
           },
           {
@@ -143,8 +144,8 @@
     },
     {
       "id": "limites",
-      "intertitre": "Qu'est-ce qu'un montant public ne promet pas ?",
-      "accent": "promet",
+      "intertitre": "Que dit exactement le chiffre affiché ?",
+      "accent": "affiché",
       "fond": "mocha",
       "bloc": {
         "type": "paragraphes",
@@ -164,9 +165,10 @@
           }
         ],
         "paragraphes": [
-          "Il ne dit pas combien de structures achèteront, ni quand. Il dit seulement ce que vaut une vente réglée.",
-          "Une remise, un avoir ou un impayé changent le résultat. Ces cas sont décrits avant que vous ne signiez quoi que ce soit."
-        ]
+          "Il dit ce que vaut une vente : la commission est due quand le client a payé toute sa facture.",
+          "Toutes les conditions sont écrites dans votre contrat, à lire avant de signer."
+        ],
+        "dessin": "contrat"
       }
     },
     {
@@ -190,7 +192,7 @@
           "Demandez le contrat après le premier rendez-vous et cherchez l'annexe des commissions.",
           "Comparez sa ligne sur La Journée IA avec le chiffre de cette page.",
           "Si les deux diffèrent, demandez le motif avant de signer.",
-          "Gardez la version signée : c'est elle qui sert à calculer vos commandes."
+          "Gardez la version signée : c'est elle qui sert à calculer vos commissions."
         ]
       }
     },
@@ -216,26 +218,73 @@
           {
             "titre": "Un cabinet d'expertise comptable",
             "texte": "Ses associés connaissent beaucoup de dirigeants et veulent savoir à quoi s'en tenir avant d'en parler.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "reunion"
           },
           {
             "titre": "Une union de commerçants",
             "texte": "Un ancien bénévole y garde des contacts et préfère une règle écrite à une promesse orale.",
-            "taille": "association-collectivite"
+            "taille": "association-collectivite",
+            "dessin": "accord"
           }
         ]
       }
     }
   ],
-  "questionsIntertitre": "Que reste-t-il à demander sur la transparence ?",
+  "questionsIntertitre": "Pourquoi ce montant est-il visible avant inscription ?",
   "questions": [
     {
-      "question": "Le montant peut-il changer après ma signature ?",
-      "reponse": "La grille de votre contrat n'évolue que par un avenant que vous acceptez. Une vente déjà signée garde la version acceptée à sa date.",
+      "question": "Pourquoi certaines offres d'apporteur d'affaires cachent-elles le montant de la commission ?",
+      "reponse": "Chacune a ses raisons. Axion-IA.com affiche sa commission pour que vous puissiez juger l'offre avant de laisser vos coordonnées, puis la vérifier dans le contrat.",
       "sources": [
         {
           "type": "plan12A",
+          "ref": "A.5"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.2"
+        }
+      ]
+    },
+    {
+      "question": "Combien gagne un apporteur d'affaires pour une Journée IA chez Axion-IA.com ?",
+      "reponse": "{{commission}} HT par Journée IA payée par le client, à titre indicatif, selon le contrat. La somme est due quand le client a payé toute sa facture.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.2"
+        },
+        {
+          "type": "plan12A",
           "ref": "A.3"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Forfait de 500 € HT par Journée IA"
+        }
+      ]
+    },
+    {
+      "question": "La commission d'apporteur est-elle négociable d'une personne à l'autre ?",
+      "reponse": "La grille de votre contrat est celle qui s'applique à vous ; un écart avec la grille publiée vous est signalé, avec son motif, avant la signature.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "l'écart et son motif sont portés à la connaissance de l'Apporteur avant la signature"
+        }
+      ]
+    },
+    {
+      "question": "Le montant affiché sur le site d'Axion-IA.com engage-t-il la société ?",
+      "reponse": "Le chiffre public est indicatif : ce qui engage est la grille de votre contrat, qui ne change ensuite que par un avenant que vous acceptez.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "sont **indicatives** et n'ont pas valeur contractuelle"
         },
         {
           "type": "site",
@@ -245,12 +294,40 @@
       ]
     },
     {
-      "question": "Toutes les prestations ont-elles un chiffre affiché sur le site ?",
-      "reponse": "Non. Le public voit surtout La Journée IA. Les autres conditions sont dans le contrat, lisible avant de signer.",
+      "question": "Comment se calcule la commission sur une mise en service sans prix unique ?",
+      "reponse": "Elle vaut {{taux}} du montant HT des frais de mise en service payés par le client, à titre indicatif, selon le contrat : la règle est affichée, pas la somme.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        }
+      ]
+    },
+    {
+      "question": "Comment vérifier une commission d'apporteur avant de signer un contrat ?",
+      "reponse": "Demandez le contrat, cherchez l'annexe des commissions, comparez sa ligne sur La Journée IA avec le chiffre public et posez vos questions au rendez-vous.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.8"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        }
+      ]
+    },
+    {
+      "question": "Faut-il payer pour connaître la commission d'apporteur d'Axion-IA.com ?",
+      "reponse": "Non. Le montant de La Journée IA est lisible sur des pages publiques, sans inscription ni frais, et le contrat se lit avant toute signature.",
       "sources": [
         {
           "type": "plan12A",
           "ref": "A.5"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.8"
         }
       ]
     }
@@ -273,7 +350,12 @@
   "appel": {
     "intertitre": "Le chiffre vous convient-il assez pour lire la suite ?",
     "accent": "suite",
-    "texte": "Prenez un rendez-vous : vous pourrez ensuite comparer le contrat avec ce que vous venez de lire."
+    "texte": "Prenez rendez-vous : vous pourrez comparer le contrat avec le chiffre que vous venez de lire."
   },
-  "avantages": ["contrat-lisible", "pas-de-frais"]
+  "avantages": ["contrat-lisible", "pas-de-frais"],
+  "challenges": {
+    "intertitre": "Et les primes, sont-elles affichées ?",
+    "accent": "primes",
+    "texte": "Les primes ne figurent pas dans le montant public : chaque challenge a son règlement et ses dates dans l'espace apporteur, et sa prime s'ajoute à la commission sur des Journées IA facturées puis payées."
+  }
 }

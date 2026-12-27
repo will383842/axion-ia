@@ -59,7 +59,7 @@ function communs(c: ChiffresPages): string[] {
     formuleCourte(c),
     ...conditions(c),
     ...TEMPS_DU_CHALLENGE,
-  ];
+  ].sort((a, b) => b.length - a.length); // les plus longs d'abord : un repère est un morceau de la formule
 }
 
 export function zones(page: PageApporteur, c: ChiffresPages): Zone[] {
@@ -121,7 +121,12 @@ export function textesCommuns(page: PageApporteur, c: ChiffresPages): string[] {
   const tout = zones(page, c).flatMap((z) => z.textes);
   const sortie: string[] = [];
   for (const t of tout) {
-    for (const x of cherches) if (t.includes(x)) sortie.push(x);
+    let reste = t;
+    for (const x of cherches) {
+      if (!reste.includes(x)) continue;
+      sortie.push(x);
+      reste = reste.split(x).join(". ");
+    }
   }
   if (page.sections.some((s) => s.bloc.type === "avantages")) {
     for (const a of avantagesVisibles(page.avantages, c)) sortie.push(a.titre, a.texte);

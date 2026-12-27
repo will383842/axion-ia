@@ -30,7 +30,7 @@
       "accent": "adhérents",
       "fond": "ivoire",
       "bloc": {
-        "type": "paragraphes",
+        "type": "cartes",
         "sources": [
           {
             "type": "plan12A",
@@ -41,11 +41,22 @@
             "ref": "B.4"
           }
         ],
-        "paragraphes": [
-          "Dans une coopérative agricole, chaque coopérateur souscrit une part du capital, selon son engagement d'activité. Ceci reste une information générale, pas un conseil.",
-          "Cette appartenance change la conversation. Une coopérative sert des gens qui sont à la fois ses fournisseurs, ses usagers et ses propriétaires.",
-          "Chaque erreur de calcul ou chaque courrier oublié touche donc la confiance. Le travail de bureau autour des adhérents est un bon premier sujet.",
-          "Restez à l'écart des cultures, des cours et des traitements : ce n'est ni votre rôle ni l'objet de votre présentation."
+        "cartes": [
+          {
+            "titre": "Des membres",
+            "texte": "Dans une coopérative agricole, chaque coopérateur souscrit une part du capital, selon son engagement d'activité. Ceci reste une information générale, pas un conseil.",
+            "dessin": "table"
+          },
+          {
+            "titre": "Trois rôles",
+            "texte": "Les adhérents sont à la fois fournisseurs, usagers et propriétaires.",
+            "dessin": "reunion"
+          },
+          {
+            "titre": "Votre sujet",
+            "texte": "Chaque courrier oublié touche la confiance : le travail de bureau autour des adhérents est un bon début.",
+            "dessin": "message"
+          }
         ]
       }
     },
@@ -143,17 +154,20 @@
           {
             "titre": "Une coopérative céréalière avec des salariés",
             "texte": "La direction gère au quotidien et rend compte au conseil. Demandez-lui qui doit donner son avis avant d'engager une journée.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "siege"
           },
           {
             "titre": "Une cave qui vend pour ses vignerons",
             "texte": "Commercial, comptabilité et relation aux associés ont chacun leur responsable. Passez par la direction pour ne froisser personne.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "quai"
           },
           {
             "titre": "Une coopérative de partage de matériel",
             "texte": "Des bénévoles tiennent les réservations et la facturation aux membres. Le président est souvent la bonne personne.",
-            "taille": "association-collectivite"
+            "taille": "association-collectivite",
+            "dessin": "accord"
           }
         ]
       }
@@ -179,12 +193,11 @@
             "ref": "B.4"
           }
         ],
-        "croixDes": 0,
         "points": [
-          "Donner un avis sur les aides, les statuts ou le partage des résultats.",
-          "Contourner la direction en sollicitant un administrateur ami.",
-          "Annoncer des apports sauvés ou des ristournes plus élevées.",
-          "Présenter la coopérative qui vous emploie : le contrat l'écarte."
+          "Laissez les aides, les statuts et le partage des résultats aux personnes dont c'est le métier.",
+          "Passez par la direction, puis suivez le chemin qu'elle vous indique.",
+          "Racontez des exemples du site et laissez Axion-IA.com parler des effets à attendre.",
+          "Présentez une coopérative autre que celle qui vous emploie : le contrat le demande."
         ]
       }
     },
@@ -232,8 +245,8 @@
           }
         ],
         "paragraphes": [
-          "Demandez-lui l'accord de donner ses coordonnées, puis enregistrez la coopérative dans votre espace. Elle est réservée soixante jours à votre nom.",
-          "Un rendez-vous réservé par la coopérative dans ce délai vous l'attribue pour six mois. Axion-IA.com se charge de présenter La Journée IA."
+          "Demandez à la direction son accord pour transmettre ses coordonnées, puis enregistrez la coopérative. Elle est réservée soixante jours à votre nom.",
+          "Un rendez-vous réservé par la coopérative dans ce délai vous l'attribue six mois. Axion-IA.com présente La Journée IA."
         ]
       }
     },
@@ -260,6 +273,128 @@
         ],
         "forme": "courte"
       }
+    }
+  ],
+  "challenges": {
+    "intertitre": "Quel challenge autour des coopératives agricoles ?",
+    "accent": "coopératives",
+    "texte": "Conseillers, fournisseurs ou voisins d'une coopérative : un challenge se suit à votre rythme. Les Journées IA facturées puis payées comptent, la prime complète la commission, et le règlement figure dans votre espace."
+  },
+  "questionsIntertitre": "Une coopérative vous intéresse, par où commencer ?",
+  "questions": [
+    {
+      "question": "Comment proposer l'intelligence artificielle à une coopérative agricole ?",
+      "reponse": "Commencez par la direction et parlez des adhérents : apports, ristournes, assemblée. Proposez ensuite une présentation à Axion-IA.com, sans détail technique.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+          "citation": "Le coopérateur qui livre moins, appelé avant qu'il ne parte"
+        },
+        {
+          "type": "site",
+          "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+          "citation": "Des ristournes justes, expliquées, et moins contestées"
+        },
+        {
+          "type": "site",
+          "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+          "citation": "L'assemblée convoquée à temps, le compte rendu prêt à relire"
+        }
+      ]
+    },
+    {
+      "question": "Quelle rémunération pour avoir présenté une coopérative agricole ?",
+      "reponse": "La rémunération prévue est de {{commission}} HT pour chaque Journée IA réglée par la coopérative, à titre indicatif, selon le contrat.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.2"
+        }
+      ]
+    },
+    {
+      "question": "Qui peut dire oui à La Journée IA dans une coopérative ?",
+      "reponse": "La direction gère au quotidien et sait quand consulter le conseil d'administration. Demandez-lui qui donne son avis avant tout engagement.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+          "citation": "coopérative"
+        },
+        {
+          "type": "site",
+          "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+          "citation": "hangar d'une coopérative agricole"
+        }
+      ]
+    },
+    {
+      "question": "Un conseiller agricole peut-il devenir apporteur auprès de coopératives ?",
+      "reponse": "Oui, avec un SIREN actif. Salarié d'un organisme, il vérifie les règles de son employeur et ne présente aucune coopérative connue par ce poste.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.8"
+        }
+      ]
+    },
+    {
+      "question": "Quelles tâches de bureau d'une coopérative évoquer en premier ?",
+      "reponse": "Les bons de livraison ressaisis, les questions sur les ristournes et les pouvoirs d'assemblée suivis à la main sont de bons points de départ.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+          "citation": "apporte un peu moins de récolte à chaque campagne"
+        },
+        {
+          "type": "site",
+          "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+          "citation": "Les coopérateurs ne comprennent pas toujours leur montant"
+        },
+        {
+          "type": "site",
+          "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+          "citation": "relance pour les procurations"
+        }
+      ]
+    },
+    {
+      "question": "Faut-il connaître l'agriculture pour présenter une coopérative à Axion-IA.com ?",
+      "reponse": "Non, il suffit de connaître quelqu'un à la direction. Les cultures et les traitements ne sont pas l'objet de la présentation.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        },
+        {
+          "type": "plan12A",
+          "ref": "B.4"
+        }
+      ]
+    },
+    {
+      "question": "Que faire quand le directeur d'une coopérative céréalière est intéressé ?",
+      "reponse": "Demandez-lui qui doit consulter le conseil, puis obtenez son accord pour transmettre ses coordonnées à Axion-IA.com. Axion-IA.com prend la suite.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.8"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        },
+        {
+          "type": "plan12A",
+          "ref": "B.3"
+        }
+      ]
     }
   ],
   "liens": [
@@ -293,7 +428,7 @@
   "appel": {
     "intertitre": "Une coopérative de votre campagne manque-t-elle de bras au bureau ?",
     "accent": "bureau",
-    "texte": "Venez en parler à un rendez-vous. Nous vous aiderons à préparer la première phrase à dire à sa direction."
+    "texte": "Prenez rendez-vous avec nous. Nous vous aiderons à préparer la première phrase à dire à sa direction."
   },
   "droit": [
     {

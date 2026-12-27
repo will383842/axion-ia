@@ -111,7 +111,7 @@
       "accent": "qui",
       "fond": "ivoire",
       "bloc": {
-        "type": "paragraphes",
+        "type": "cartes",
         "sources": [
           {
             "type": "site",
@@ -123,9 +123,22 @@
             "ref": "A.9"
           }
         ],
-        "paragraphes": [
-          "Dans une structure moyenne, le gérant tranche souvent, parfois avec la responsable administrative. Dans une plus grande, un directeur d'agence ou un chef d'exploitation porte d'abord le sujet.",
-          "Commencez par la personne que vous connaissez et notez l'adresse de son établissement, là où vous l'avez rencontrée. Demandez-lui ensuite qui décide d'une journée de ce genre."
+        "cartes": [
+          {
+            "titre": "Structure moyenne",
+            "texte": "Le gérant tranche souvent, parfois avec la responsable administrative.",
+            "dessin": "reunion"
+          },
+          {
+            "titre": "Plus grande structure",
+            "texte": "Un directeur d'agence ou un chef d'exploitation porte d'abord le sujet.",
+            "dessin": "siege"
+          },
+          {
+            "titre": "Votre départ",
+            "texte": "Notez l'adresse de l'établissement où vous avez rencontré la personne, puis demandez qui décide.",
+            "dessin": "fiche"
+          }
         ]
       }
     },
@@ -143,8 +156,8 @@
           }
         ],
         "paragraphes": [
-          "Elle part du travail tel qu'il se fait chez lui, dans les bureaux comme sur les sites, pour repérer ce qui peut être simplifié. Le contenu et le prix sont présentés sur sa page.",
-          "Votre rôle s'arrête à la présentation : Axion-IA.com répond aux questions, propose et réalise. Vous n'avez aucun chiffre à avancer."
+          "Elle part du travail tel qu'il se fait chez lui, dans les bureaux comme sur les sites, pour repérer ce qui peut être simplifié.",
+          "Votre rôle : présenter. Axion-IA.com répond aux questions, propose et réalise, avec un tarif public sur la page de l'offre."
         ]
       }
     },
@@ -167,9 +180,10 @@
           }
         ],
         "paragraphes": [
-          "Les collectivités demandent des numéros et des services destinataires précis. Une erreur renvoie la facture et recule l'encaissement, parfois sans que le bureau s'en aperçoive tout de suite.",
-          "C'est un sujet concret à évoquer, sans juger sa gestion ni annoncer qu'il disparaîtra."
-        ]
+          "Les collectivités demandent des numéros et des services destinataires précis. Une erreur renvoie la facture et recule l'encaissement.",
+          "C'est un sujet concret à évoquer avec lui, sans juger sa gestion."
+        ],
+        "dessin": "contrat"
       }
     },
     {
@@ -200,17 +214,20 @@
           {
             "titre": "Un prestataire de propreté à plusieurs agences",
             "texte": "Les absences se règlent au téléphone par secteur, et les exigences de facturation changent d'un grand compte à l'autre.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "route"
           },
           {
             "titre": "Une entreprise d'espaces verts et de nettoyage travaillant pour des communes",
             "texte": "Ses factures passent par le portail public : un numéro manquant suffit à les faire revenir.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "telephone"
           },
           {
             "titre": "Une petite équipe de vitrerie et d'entretien de bureaux",
             "texte": "Le dirigeant prépare lui-même les devis et court après les bons signés chez ses clients.",
-            "taille": "petite"
+            "taille": "petite",
+            "dessin": "conversation"
           }
         ]
       }
@@ -233,12 +250,11 @@
             "citation": "promesse sur les prix, les délais, les résultats"
           }
         ],
-        "croixDes": 0,
         "points": [
-          "Aucune annonce de pénalités évitées ou d'heures économisées.",
-          "Aucune allusion à une baisse du nombre d'agents.",
-          "Aucun avis sur ses marchés en cours ni sur ses clients.",
-          "Aucune date ni délai de mise en route."
+          "Parlez de situations vécues, et laissez Axion-IA.com annoncer ce que la journée peut apporter.",
+          "Présentez la journée comme une aide pour le bureau et les équipes en place.",
+          "Restez à l'écart de ses marchés en cours et de ses clients.",
+          "Laissez Axion-IA.com fixer les dates avec lui."
         ]
       }
     },
@@ -290,6 +306,125 @@
       }
     }
   ],
+  "challenges": {
+    "intertitre": "Un challenge dans le monde de la propreté ?",
+    "accent": "propreté",
+    "texte": "Vous fréquentez des sociétés de nettoyage, leurs gérants ou leurs chefs d'exploitation : quand un challenge est publié, participer reste libre. Il porte sur les Journées IA facturées puis payées, et la prime s'ajoute."
+  },
+  "questionsIntertitre": "Quelles réponses avant de présenter la propreté ?",
+  "questions": [
+    {
+      "question": "Comment présenter une formation à l'IA à une société de nettoyage ?",
+      "reponse": "Partez de ce qui freine après le passage des agents : factures bloquées, renforts à trouver, marchés à renouveler. Puis proposez la présentation à Axion-IA.com.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+          "citation": "il manque le numéro de commande du client, le bon d'intervention signé, ou la facture est partie à la mauvaise adresse"
+        },
+        {
+          "type": "site",
+          "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+          "citation": "Ses factures, déposées sur le portail public de facturation, reviennent « rejetées » dix jours plus tard"
+        },
+        {
+          "type": "site",
+          "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+          "citation": "Un marché de trois ans arrive à son terme sans que personne ne l'ait vu venir"
+        },
+        {
+          "type": "site",
+          "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+          "citation": "Un agent prévient très tôt le matin qu'il est malade"
+        }
+      ]
+    },
+    {
+      "question": "Que rapporte la présentation d'une entreprise de propreté qui commande ?",
+      "reponse": "À titre indicatif, selon le contrat, {{commission}} HT pour chaque Journée IA que la société de propreté a entièrement payée.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.2"
+        }
+      ]
+    },
+    {
+      "question": "Qui appeler au bureau d'une entreprise de nettoyage pour parler d'IA ?",
+      "reponse": "Commencez par la personne que vous connaissez : gérant, responsable administrative ou chef d'exploitation. Demandez-lui ensuite qui décide d'une journée.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "La déclaration comporte l'identification de l'entreprise et le **numéro SIRET de l'établissement** visité"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        }
+      ]
+    },
+    {
+      "question": "Un fournisseur de produits d'entretien peut-il recommander ses clients ?",
+      "reponse": "Oui, avec un SIREN actif et un contrat signé. Demandez l'accord de chaque dirigeant et gardez cette démarche distincte de vos ventes.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.8"
+        }
+      ]
+    },
+    {
+      "question": "La Journée IA aide-t-elle à suivre les marchés publics de nettoyage ?",
+      "reponse": "La journée regarde le travail réel du bureau, dont le suivi des échéances et des factures. Axion-IA.com précise avec la société ce qu'elle peut simplifier.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+          "citation": "Ses factures, déposées sur le portail public de facturation, reviennent « rejetées » dix jours plus tard"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        }
+      ]
+    },
+    {
+      "question": "Une entreprise de propreté à plusieurs agences intéresse-t-elle Axion-IA.com ?",
+      "reponse": "Oui, les structures jusqu'à plusieurs agences sont concernées. Indiquez dans la déclaration l'établissement où vous avez rencontré votre contact. Demandez aussi qui décide.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+          "citation": "il manque le numéro de commande du client, le bon d'intervention signé, ou la facture est partie à la mauvaise adresse"
+        },
+        {
+          "type": "site",
+          "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+          "citation": "Ses factures, déposées sur le portail public de facturation, reviennent « rejetées » dix jours plus tard"
+        },
+        {
+          "type": "site",
+          "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+          "citation": "les renforts possibles de votre autre site sont proposés, avec les trajets et les repos"
+        }
+      ]
+    },
+    {
+      "question": "Comment un apporteur suit-il l'entreprise de nettoyage qu'il a déclarée ?",
+      "reponse": "Son espace personnel montre les entreprises déclarées, les commissions, les factures et les documents. La société reste réservée soixante jours après la déclaration.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.8"
+        }
+      ]
+    }
+  ],
   "liens": [
     {
       "type": "cas",
@@ -328,7 +463,7 @@
   "appel": {
     "intertitre": "Un dirigeant de la propreté vous vient en tête ?",
     "accent": "propreté",
-    "texte": "Réservez un créneau pour nous le décrire et préparer la façon de lui en parler."
+    "texte": "Prenez rendez-vous pour nous le décrire et préparer la façon de lui en parler."
   },
   "avantages": [],
   "misAJour": "2026-12-27"

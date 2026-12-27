@@ -267,7 +267,7 @@
   "questionsIntertitre": "Que se demandent les vendeurs à domicile ?",
   "questions": [
     {
-      "question": "Mes réunions chez des particuliers peuvent-elles servir ?",
+      "question": "Mes réunions de vente à domicile peuvent-elles mener à une entreprise à présenter ?",
       "reponse": "Seulement si une personne présente dirige une structure et accepte que vous transmettiez son nom. Le foyer n'est pas un public visé.",
       "sources": [
         {
@@ -293,7 +293,7 @@
     },
     {
       "question": "Quelle est la différence entre un VDI et un apporteur d'affaires ?",
-      "reponse": "D'un côté, on écoule des articles auprès de foyers ; de l'autre, on signale à Axion-IA.com une organisation dont le dirigeant a dit oui.",
+      "reponse": "D'un côté, on vend des articles auprès de foyers ; de l'autre, on signale à Axion-IA.com une organisation dont le dirigeant a dit oui.",
       "sources": [
         {
           "type": "plan12A",
@@ -323,8 +323,8 @@
       ]
     },
     {
-      "question": "VDI ou apporteur : lequel demande d'acheter un stock ?",
-      "reponse": "Pas l'apporteur d'Axion-IA.com : ni mallette, ni échantillons, ni inscription payante. Seuls votre temps de conversation et vos relations sont engagés.",
+      "question": "Faut-il un SIREN à un VDI qui devient apporteur ?",
+      "reponse": "Oui, un SIREN actif est demandé pour signer. Vérifiez auprès des organismes publics si votre situation actuelle en comporte un et couvre cette activité.",
       "sources": [
         {
           "type": "site",

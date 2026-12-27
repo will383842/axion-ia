@@ -39,7 +39,7 @@
         "etapes": [
           {
             "titre": "Repérer",
-            "texte": "Vous pensez à un dirigeant que vous connaissez et qui perd du temps sur des tâches répétées."
+            "texte": "Vous songez à un responsable de votre entourage dont les services s'épuisent en ressaisies."
           },
           {
             "titre": "Déclarer",
@@ -51,7 +51,7 @@
           },
           {
             "titre": "Encaisser",
-            "texte": "Votre part arrive après le règlement complet de la structure."
+            "texte": "Votre commission arrive après le règlement complet de la structure."
           }
         ]
       }
@@ -174,22 +174,26 @@
           {
             "titre": "Le fabricant de votre zone d'activité",
             "texte": "Atelier, magasin et services supports : un dirigeant entouré de plusieurs responsables.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "atelier"
           },
           {
             "titre": "La société de transport d'un ancien collègue",
             "texte": "Des exploitants, des conducteurs et un service administratif chargé de beaucoup de saisies.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "quai"
           },
           {
             "titre": "L'association d'aide à domicile",
             "texte": "Beaucoup de salariés, des plannings mouvants et des courriers à produire sans cesse.",
-            "taille": "association-collectivite"
+            "taille": "association-collectivite",
+            "dessin": "reunion"
           },
           {
             "titre": "Le cabinet de conseil voisin",
             "texte": "Quelques personnes, des comptes rendus et des propositions à rédiger chaque semaine.",
-            "taille": "petite"
+            "taille": "petite",
+            "dessin": "ecran"
           }
         ]
       }
@@ -216,20 +220,33 @@
     },
     {
       "id": "serieux",
-      "intertitre": "Comment juger si cette proposition est sérieuse ?",
+      "intertitre": "Comment juger si cette offre est sérieuse ?",
       "accent": "sérieuse",
       "fond": "ivoire",
       "bloc": {
-        "type": "paragraphes",
+        "type": "cartes",
         "sources": [
           {
             "type": "plan12A",
             "ref": "A.8"
           }
         ],
-        "paragraphes": [
-          "Vérifiez quatre points : l'entrée est gratuite, le montant est écrit, le paiement dépend d'une vente réelle et le contrat se lit avant de signer.",
-          "Vous pouvez refuser après lecture. Un premier échange ne vous engage à rien."
+        "cartes": [
+          {
+            "titre": "L'entrée est gratuite",
+            "texte": "Vous démarrez sans payer de droit d'entrée ni acheter de stock.",
+            "dessin": "accord"
+          },
+          {
+            "titre": "Le montant est écrit",
+            "texte": "La grille de commission figure au contrat, lisible avant de signer.",
+            "dessin": "contrat"
+          },
+          {
+            "titre": "Une vente réelle",
+            "texte": "La commission repose sur une facture payée par le client, pas sur des inscriptions.",
+            "dessin": "fiche"
+          }
         ]
       }
     },
@@ -252,16 +269,30 @@
         ],
         "paragraphes": [
           "Vous proposez de rencontrer l'équipe qui mène La Journée IA, une intervention d'une journée sur place.",
-          "Le contenu, le tarif et les conditions de remboursement se lisent sur la page client, que vous pouvez simplement transmettre."
+          "Le contenu, le tarif et les conditions se lisent sur la page client, que vous pouvez simplement transmettre."
         ]
       }
     }
   ],
-  "questionsIntertitre": "Quels doutes reviennent avant de répondre à l'offre ?",
+  "questionsIntertitre": "Que veut savoir un indépendant avant de répondre ?",
   "questions": [
     {
+      "question": "Quelle rémunération propose une offre d'apporteur d'affaires indépendant chez Axion-IA.com ?",
+      "reponse": "L'offre associe un forfait de {{commission}} HT par journée réglée et {{taux}} sur la mise en service, chiffres à titre indicatif, selon le contrat.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.2"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        }
+      ]
+    },
+    {
       "question": "Faut-il habiter près d'Axion-IA.com pour répondre à l'offre ?",
-      "reponse": "Non. L'activité s'exerce partout en France, à partir de votre propre réseau.",
+      "reponse": "Non. Votre adresse ne compte pas : c'est votre carnet qui sert, et l'équipe se déplace chez les structures que vous avez présentées.",
       "sources": [
         {
           "type": "plan12A",
@@ -270,8 +301,8 @@
       ]
     },
     {
-      "question": "Puis-je garder mes autres clients et mon métier actuel ?",
-      "reponse": "Oui. Le contrat ne réclame aucune exclusivité. Vérifiez seulement que vos engagements actuels, un contrat de travail par exemple, le permettent.",
+      "question": "Un indépendant peut-il garder ses autres clients en devenant apporteur d'affaires ?",
+      "reponse": "Oui, aucune clause d'exclusivité ne vous lie. Avant de signer, assurez-vous que vos contrats en cours autorisent ce complément d'activité.",
       "sources": [
         {
           "type": "plan12A",
@@ -280,8 +311,47 @@
       ]
     },
     {
-      "question": "Cette offre est-elle un emploi salarié ?",
-      "reponse": "Non. C'est une activité indépendante : vous organisez vos horaires et vous supportez vos propres frais.",
+      "question": "L'apport d'affaires indépendant proposé par Axion-IA.com est-il un emploi salarié ?",
+      "reponse": "Non, c'est une activité indépendante : vous organisez vos horaires, vous choisissez qui présenter et vous supportez vos propres frais.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.8"
+        }
+      ]
+    },
+    {
+      "question": "Comment postuler à l'offre d'apporteur d'affaires d'Axion-IA.com ?",
+      "reponse": "Choisissez un créneau de visio, aucun CV n'est attendu. Le contrat se lit ensuite, et l'immatriculation vous permet de le signer.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/app/[locale]/devenir-commercial-ia/_v2027/contenu-2027.ts",
+          "citation": "Vous réservez un premier échange en visio, sans CV, directement en ligne."
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        }
+      ]
+    },
+    {
+      "question": "Quels outils reçoit un apporteur d'affaires indépendant pour démarrer ?",
+      "reponse": "Un accès privé sur le web pour inscrire vos contacts et voir vos commissions, avec des supports de présentation à envoyer sans les modifier.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.7"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.8"
+        }
+      ]
+    },
+    {
+      "question": "Comment arrêter la mission d'apporteur d'affaires quand on le souhaite ?",
+      "reponse": "Écrivez un courriel : la collaboration prend fin après 30 jours, sans justification à fournir, puisque le contrat n'a pas de date de fin.",
       "sources": [
         {
           "type": "plan12A",
@@ -325,7 +395,12 @@
   "appel": {
     "intertitre": "Cette mission peut-elle vous convenir ?",
     "accent": "convenir",
-    "texte": "Choisissez un créneau : nous parlons de votre réseau, puis vous décidez librement."
+    "texte": "Prenez rendez-vous : votre carnet, vos disponibilités et vos questions guideront la conversation, puis vous déciderez."
   },
-  "avantages": ["entreprise-reservee", "pas-technicien", "arret-libre"]
+  "avantages": ["entreprise-reservee", "pas-technicien"],
+  "challenges": {
+    "intertitre": "Indépendant : des challenges en plus de l'offre ?",
+    "accent": "challenges",
+    "texte": "Libre à vous d'entrer dans un challenge : ses dates figurent avec son règlement dans votre espace apporteur, il compte les journées facturées puis réglées, et une prime complète vos commissions."
+  }
 }

@@ -4,7 +4,7 @@
   "description": "Exemple type : lors d'une réunion de club d'affaires, un membre propose à un autre d'être contacté au sujet de La Journée IA.",
   "h1": "Comment un membre de club d'affaires propose-t-il La Journée IA ?",
   "h1Accent": "club d'affaires",
-  "reponse": "Il demande en tête-à-tête à un autre membre s'il veut que la société le contacte, sans en faire une offre du club. L'accord obtenu, il déclare l'établissement et laisse l'équipe expliquer la journée.",
+  "reponse": "Il demande en tête-à-tête à un autre membre s'il accepte d'être contacté par Axion-IA.com, sans en faire une offre du club. L'accord obtenu, il déclare l'établissement, puis l'équipe explique la journée.",
   "chapo": "Ce qui suit reste un exemple type, ce n'est pas un témoignage : aucun club n'est nommé ni visé.",
   "fil": "Un membre de club d'affaires",
   "misAJour": "2026-12-27",
@@ -102,7 +102,7 @@
     },
     {
       "id": "regles",
-      "intertitre": "Que vérifier avant d'ouvrir la bouche ?",
+      "intertitre": "Que vérifier avant d'en parler ?",
       "accent": "vérifier",
       "fond": "sable",
       "bloc": {
@@ -204,7 +204,7 @@
     },
     {
       "question": "Peut-on présenter La Journée IA devant tout le groupe ?",
-      "reponse": "L'apporteur ne discute aucune condition de l'offre. Devant le groupe, il peut dire à qui s'adresser et renvoyer vers la page officielle.",
+      "reponse": "Oui, pour dire à qui elle s'adresse et renvoyer vers la page officielle. Axion-IA.com explique ensuite le contenu, le prix et le financement.",
       "sources": [
         {
           "type": "site",
@@ -263,20 +263,6 @@
           "type": "site",
           "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
           "citation": "**Aucun objectif, aucun quota, aucun volume minimum ne lui est assigné.**"
-        }
-      ]
-    },
-    {
-      "question": "Que gagne un membre de club qui recommande La Journée IA ?",
-      "reponse": "Une commission fixe par Journée IA et un pourcentage sur la mise en service, dus quand le client a payé toute sa facture. Montants au contrat.",
-      "sources": [
-        {
-          "type": "plan12A",
-          "ref": "A.2"
-        },
-        {
-          "type": "plan12A",
-          "ref": "A.3"
         }
       ]
     }

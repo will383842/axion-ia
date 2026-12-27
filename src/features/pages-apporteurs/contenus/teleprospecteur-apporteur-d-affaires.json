@@ -145,7 +145,7 @@
           },
           {
             "titre": "Déclarer",
-            "texte": "Vous la déclarez avec la date de votre échange ; si elle est disponible, elle vous est réservée."
+            "texte": "Vous déclarez son entreprise avec la date de votre échange ; si elle est disponible, elle vous est réservée."
           },
           {
             "titre": "Laisser faire",
@@ -269,7 +269,7 @@
   "questions": [
     {
       "question": "Puis-je présenter un dirigeant appelé pour mon employeur ?",
-      "reponse": "Non, si vous le connaissez seulement par les fichiers de votre employeur. La fiche officielle rappelle la discrétion sur ses informations secrètes. Information générale, pas un conseil.",
+      "reponse": "Non. Un dirigeant appelé pour votre employeur reste un contact de ce travail. Présentez les responsables que vous connaissez en dehors de lui.",
       "sources": [
         {
           "type": "site",
@@ -290,17 +290,6 @@
       ]
     },
     {
-      "question": "Et si le dirigeant dit n'avoir jamais échangé avec moi ?",
-      "reponse": "S'il l'indique expressément à Axion-IA.com, la réservation s'éteint et l'entreprise peut de nouveau être déclarée. Un simple oubli ne suffit pas.",
-      "sources": [
-        {
-          "type": "site",
-          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
-          "citation": "indique expressément n'avoir eu aucun échange avec l'Apporteur"
-        }
-      ]
-    },
-    {
       "question": "Comment un téléprospecteur devient-il apporteur d'affaires chez Axion-IA.com ?",
       "reponse": "Obtenez un SIREN actif, relisez votre contrat de travail s'il y en a un, prenez rendez-vous et lisez le contrat avant de signer.",
       "sources": [
@@ -316,8 +305,8 @@
       ]
     },
     {
-      "question": "Un téléprospecteur peut-il travailler sans script pour recommander La Journée IA ?",
-      "reponse": "Oui : une phrase sincère suffit pour demander l'accord du dirigeant, et la société explique elle-même l'offre, son contenu et son prix.",
+      "question": "Un téléprospecteur indépendant peut-il garder ses autres clients ?",
+      "reponse": "Oui, le contrat d'apporteur n'impose aucune exclusivité. Vérifiez seulement que les engagements pris avec vos autres clients vous permettent de présenter leurs contacts.",
       "sources": [
         {
           "type": "plan12A",

@@ -103,17 +103,17 @@
         ],
         "paragraphes": [
           "Une phrase suffit : une journée sur place pour auditer puis former une équipe à l'IA.",
-          "Si un membre veut connaître le tarif ou le déroulé, donnez-lui la page de l'offre au lieu de répondre à sa place."
+          "La page de l'offre donne le tarif et le déroulé : transmettez-la au membre curieux."
         ]
       }
     },
     {
       "id": "regles",
-      "intertitre": "Qu'est-ce qui peut coincer dans votre réseau ?",
-      "accent": "coincer",
+      "intertitre": "Comment rester à l'aise dans votre réseau ?",
+      "accent": "à l'aise",
       "fond": "ivoire",
       "bloc": {
-        "type": "paragraphes",
+        "type": "cartes",
         "sources": [
           {
             "type": "site",
@@ -126,10 +126,22 @@
             "citation": "Aucune exclusivité n'est consentie"
           }
         ],
-        "paragraphes": [
-          "Certains clubs réservent une activité à un seul membre par métier. Demandez au bureau avant d'annoncer quoi que ce soit.",
-          "Pas d'envoi groupé à l'annuaire du club : le contrat interdit les messages en masse non sollicités.",
-          "Dites clairement que vous êtes indépendant et que vous touchez une commission. Un réseau pardonne mal une surprise."
+        "cartes": [
+          {
+            "titre": "Prévenir le bureau",
+            "texte": "Certains clubs réservent une activité à un seul membre par métier. Une question au bureau, et vous avancez sereinement.",
+            "dessin": "table"
+          },
+          {
+            "titre": "Un à un",
+            "texte": "Parlez à chaque dirigeant en direct. Le contrat interdit les messages en masse non sollicités, annuaire du club compris.",
+            "dessin": "conversation"
+          },
+          {
+            "titre": "Jouer franc",
+            "texte": "Dites que vous êtes indépendant et rémunéré à la commission. Un réseau apprécie la clarté.",
+            "dessin": "accord"
+          }
         ]
       }
     },
@@ -154,22 +166,26 @@
           {
             "titre": "La dirigeante d'une menuiserie industrielle",
             "texte": "Son bureau d'études, son atelier et ses poseurs s'échangent des plans et des bons toute la semaine.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "atelier"
           },
           {
             "titre": "Le gérant d'une société de nettoyage",
             "texte": "Des plannings, des devis et des contrôles de chantier pour des dizaines d'agents.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "route"
           },
           {
             "titre": "Le président d'un groupement d'employeurs",
             "texte": "Une association qui gère des contrats et des mises à disposition.",
-            "taille": "association-collectivite"
+            "taille": "association-collectivite",
+            "dessin": "reunion"
           },
           {
             "titre": "Un photographe du club",
             "texte": "Il gère seul ses commandes et ses factures.",
-            "taille": "petite"
+            "taille": "petite",
+            "dessin": "ecran"
           }
         ]
       }
@@ -225,33 +241,85 @@
       }
     }
   ],
-  "questionsIntertitre": "Quelles questions se posent entre membres ?",
+  "questionsIntertitre": "Que se demande-t-on entre membres du club ?",
   "questions": [
     {
-      "question": "Un autre membre a-t-il pu déclarer la même société avant moi ?",
-      "reponse": "C'est possible. Vous apprenez alors qu'elle n'est pas disponible, sans savoir qui la détient.",
+      "question": "Puis-je devenir apporteur d'affaires grâce à mon club d'entrepreneurs ?",
+      "reponse": "Oui, avec un SIREN actif et un contrat signé. Vos rencontres du club comptent dès lors que vous avez réellement échangé avec le dirigeant que vous présentez.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "a effectivement rencontré ou joint un"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        }
+      ]
+    },
+    {
+      "question": "Comment parler de La Journée IA pendant un petit-déjeuner d'affaires ?",
+      "reponse": "Partez d'un sujet évoqué à table, comme un recrutement difficile, puis dites qu'une équipe peut venir une journée. Proposez ensuite d'envoyer la page de l'offre.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        },
+        {
+          "type": "plan12A",
+          "ref": "B.3"
+        }
+      ]
+    },
+    {
+      "question": "Que gagne un membre de club qui recommande La Journée IA ?",
+      "reponse": "Une commission sur chaque Journée IA payée par l'entreprise présentée, et une autre sur ses frais de mise en service payés. Les taux figurent au contrat.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.2"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        }
+      ]
+    },
+    {
+      "question": "Un autre membre du club a-t-il pu déclarer la même société avant moi ?",
+      "reponse": "C'est possible : la première fiche enregistrée l'emporte. Vous apprenez alors que la société n'est pas disponible, sans savoir qui la détient. Déclarez donc tôt.",
       "sources": [
         {
           "type": "site",
           "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
           "citation": "la Société ne révèle jamais qui occupe une entreprise donnée"
-        }
-      ]
-    },
-    {
-      "question": "Faut-il obtenir un rendez-vous pour que la déclaration compte ?",
-      "reponse": "Vous n'avez rien à organiser. Une réservation sans rendez-vous ni commande s'arrête simplement à son terme, sans reproche.",
-      "sources": [
+        },
         {
           "type": "site",
           "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
-          "citation": "**Cette fin n'est jamais un manquement et n'emporte aucune autre conséquence**"
+          "citation": "la première déclaration ou prise en charge prime"
         }
       ]
     },
     {
-      "question": "Puis-je utiliser le logo pour présenter l'offre au club ?",
-      "reponse": "Une licence gratuite le permet, dans les formes de la charte de marque qui vous est remise.",
+      "question": "Dois-je organiser moi-même le rendez-vous du dirigeant rencontré au club ?",
+      "reponse": "Non. Vous déclarez son entreprise avec son accord, et il réserve son rendez-vous lui-même. S'il le fait dans les 60 jours, l'entreprise vous est attribuée 6 mois.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.8"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "La réservation naît de la **déclaration** de l'entreprise"
+        }
+      ]
+    },
+    {
+      "question": "Puis-je utiliser le logo d'Axion-IA.com dans la présentation de mon club ?",
+      "reponse": "Oui, une licence gratuite le permet, dans les formes prévues par la charte de marque qui vous est remise avec vos documents.",
       "sources": [
         {
           "type": "plan12A",
@@ -289,9 +357,14 @@
     }
   ],
   "appel": {
-    "intertitre": "Votre club vous semble-t-il un bon point de départ ?",
+    "intertitre": "Votre club est-il un bon point de départ ?",
     "accent": "club",
-    "texte": "Réservez un rendez-vous et posez vos questions avant d'en parler à votre club."
+    "texte": "Prenez rendez-vous et préparez avec nous ce que vous direz à la prochaine réunion."
   },
-  "avantages": ["liberte", "arret-libre", "entreprise-reservee"]
+  "avantages": ["liberte", "entreprise-reservee"],
+  "challenges": {
+    "intertitre": "Un challenge entre membres, pourquoi pas ?",
+    "accent": "challenge",
+    "texte": "Un club vous met à table avec des dirigeants. Chaque challenge a ses dates et son règlement dans l'espace apporteur, compte les Journées IA facturées puis payées, et sa prime s'ajoute à votre commission."
+  }
 }

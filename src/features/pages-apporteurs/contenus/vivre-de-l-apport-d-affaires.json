@@ -4,7 +4,7 @@
   "description": "Faire de l'apport d'affaires une activité suivie : les étapes, les leviers entre vos mains, les montants à lire et la façon de démarrer.",
   "h1": "Peut-on vivre de l'apport d'affaires ?",
   "h1Accent": "vivre",
-  "reponse": "Cela dépend du nombre d'entreprises présentées qui achètent et paient, et vos relations en sont le premier moteur. Cette page montre les étapes et la façon de le confronter à vos propres chiffres.",
+  "reponse": "Cela dépend du nombre d'entreprises présentées qui achètent et paient, et vos relations en sont le premier moteur. Cette page montre les étapes et comment comparer vos commissions possibles à vos dépenses.",
   "fil": "En vivre",
   "misAJour": "2026-12-27",
   "illustration": {
@@ -49,7 +49,7 @@
             "texte": "Elle signe un devis préparé par Axion-IA.com, qui réalise la prestation."
           },
           {
-            "titre": "Il paie toute la facture",
+            "titre": "L'entreprise paie sa facture",
             "texte": "La commission est due quand le client a payé toute sa facture."
           }
         ]
@@ -57,8 +57,8 @@
     },
     {
       "id": "leviers",
-      "intertitre": "Qui fait quoi pour faire grandir ce total ?",
-      "accent": "total",
+      "intertitre": "Qui fait quoi pour faire grandir vos commissions ?",
+      "accent": "commissions",
       "fond": "ivoire",
       "bloc": {
         "type": "colonnes",
@@ -160,8 +160,7 @@
           "Écrivez ce que coûte votre vie courante, y compris les frais de votre activité.",
           "Comptez les dirigeants que vous pourriez appeler dès maintenant, un par un, avec leur nom.",
           "Classez-les du plus au moins mûr pour le sujet.",
-          "Gardez en tête que les montants sont calculés avant cotisations et impôt.",
-          "Gardez une ressource en place le temps des premières commandes."
+          "Gardez en tête que les montants sont calculés avant cotisations et impôt."
         ]
       }
     },
@@ -301,7 +300,7 @@
           }
         ],
         "paragraphes": [
-          "Commencez à côté de votre situation actuelle, avec quelques dirigeants. Vous verrez combien acceptent, combien commandent et combien de temps passe avant le paiement.",
+          "Avec quelques dirigeants, vous verrez combien acceptent, combien commandent et combien de temps passe avant le paiement.",
           "La Journée IA sert bien à cet essai : vous présentez la personne, et l'équipe explique la journée."
         ]
       }
@@ -356,7 +355,7 @@
     },
     {
       "question": "Peut-on vivre de l'apport d'affaires à côté d'un emploi salarié ?",
-      "reponse": "Commencez en parallèle : vérifiez votre contrat de travail, respectez la loyauté due à l'employeur et ouvrez une activité avec un SIREN actif.",
+      "reponse": "C'est possible à côté, si votre contrat de travail le permet et avec un SIREN actif. Savoir si cela suffit à vivre dépend des commandes payées.",
       "sources": [
         {
           "type": "site",

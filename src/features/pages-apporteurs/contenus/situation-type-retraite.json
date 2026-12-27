@@ -5,7 +5,7 @@
   "h1": "Que fait un retraité de son réseau de dirigeants ?",
   "h1Accent": "réseau",
   "reponse": "Il peut reprendre des nouvelles, écouter les préoccupations et, avec l'accord du dirigeant, déclarer son entreprise. Rien ne l'oblige ensuite à assister aux rendez-vous ni à tenir un calendrier de relances.",
-  "chapo": "Cet itinéraire est un exemple type, ce n'est pas un témoignage, et il ne traite que de la présentation.",
+  "chapo": "Cet itinéraire est un exemple type, ce n'est pas un témoignage. Avant de commencer, vérifiez auprès de votre caisse de retraite les règles de cumul.",
   "fil": "Un retraité et son réseau",
   "misAJour": "2026-12-27",
   "illustration": {
@@ -143,7 +143,7 @@
       "intertitre": "Que rapporte cette présentation si le devis est signé ?",
       "accent": "signé",
       "fond": "mocha",
-      "chapo": "Elle naît d'une commande payée par l'entreprise présentée : toutes les conditions sont écrites dans le contrat.",
+      "chapo": "Votre ancien confrère règle sa facture en entier : la commission vous revient alors. Le contrat en détaille chaque condition.",
       "bloc": {
         "type": "formule",
         "forme": "courte",
@@ -216,7 +216,7 @@
       ]
     },
     {
-      "question": "Peut-il arrêter l'activité après une seule présentation ?",
+      "question": "Un retraité peut-il arrêter après une seule présentation ?",
       "reponse": "Oui, par courriel, avec 30 jours de préavis et sans avoir à donner de raison : chacune des deux parties dispose de cette même liberté.",
       "sources": [
         {
@@ -227,7 +227,7 @@
     },
     {
       "question": "Faut-il connaître l'IA quand on a quitté la vie active ?",
-      "reponse": "Non. Votre rôle est de présenter un dirigeant que vous connaissez ; les explications, le rendez-vous et le devis reviennent à Axion-IA.com.",
+      "reponse": "Non. Votre carrière vous a donné des contacts, cela suffit pour ouvrir la porte ; notre équipe explique ensuite l'IA et prépare le devis.",
       "sources": [
         {
           "type": "plan12A",
@@ -247,20 +247,6 @@
         {
           "type": "plan12A",
           "ref": "A.9"
-        }
-      ]
-    },
-    {
-      "question": "Quelle commission un retraité peut-il toucher sur une Journée IA recommandée ?",
-      "reponse": "Pour chaque journée réglée par votre ancien confrère, le contrat prévoit un forfait, auquel s'ajoute un pourcentage sur une éventuelle mise en service.",
-      "sources": [
-        {
-          "type": "plan12A",
-          "ref": "A.2"
-        },
-        {
-          "type": "plan12A",
-          "ref": "A.3"
         }
       ]
     },

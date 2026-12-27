@@ -30,7 +30,7 @@
       "accent": "commune",
       "fond": "ivoire",
       "bloc": {
-        "type": "paragraphes",
+        "type": "cartes",
         "sources": [
           {
             "type": "plan12A",
@@ -41,11 +41,27 @@
             "ref": "B.4"
           }
         ],
-        "paragraphes": [
-          "La commande publique repose sur la liberté d'accès, l'égalité de traitement et la transparence. La mairie suit les règles d'achat qui s'appliquent à elle : information générale, pas un conseil.",
-          "Votre rôle reste d'indiquer à qui présenter La Journée IA. Vous ne montez aucun dossier d'achat et ne commentez aucune règle.",
-          "Cherchez la personne qui fait tourner les services : direction générale, secrétaire de mairie ou responsable technique. Elle connaît les tâches qui débordent.",
-          "Ne pressez personne : dans une commune, les élus et les services avancent selon leur propre calendrier."
+        "cartes": [
+          {
+            "titre": "Les règles",
+            "texte": "La commande publique repose sur la liberté d'accès, l'égalité de traitement et la transparence. La mairie suit les règles d'achat qui s'appliquent à elle : information générale, pas un conseil.",
+            "dessin": "contrat"
+          },
+          {
+            "titre": "Votre rôle",
+            "texte": "Indiquer à qui présenter La Journée IA. L'achat reste l'affaire de la mairie.",
+            "dessin": "relais"
+          },
+          {
+            "titre": "La bonne personne",
+            "texte": "Direction générale, secrétaire de mairie ou responsable technique.",
+            "dessin": "conversation"
+          },
+          {
+            "titre": "Le rythme",
+            "texte": "Laissez les élus et les services avancer selon leur calendrier.",
+            "dessin": "agenda"
+          }
         ]
       }
     },
@@ -143,17 +159,20 @@
           {
             "titre": "Une commune avec plusieurs services",
             "texte": "Un directeur général des services coordonne les équipes et prépare les choix des élus. C'est souvent le bon point de départ.",
-            "taille": "association-collectivite"
+            "taille": "association-collectivite",
+            "dessin": "siege"
           },
           {
             "titre": "Une communauté de communes",
             "texte": "Plusieurs communes y mettent des moyens ensemble. Demandez quel service porte les outils de travail.",
-            "taille": "association-collectivite"
+            "taille": "association-collectivite",
+            "dessin": "route"
           },
           {
             "titre": "Une entreprise qui exploite un équipement municipal",
             "texte": "Elle n'est pas la mairie : sa direction décide de ses propres achats, comme toute société. Déclarez-la sous son nom.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "ecran"
           }
         ]
       }
@@ -164,7 +183,7 @@
       "accent": "communauté",
       "fond": "peche",
       "bloc": {
-        "type": "paragraphes",
+        "type": "cartes",
         "sources": [
           {
             "type": "site",
@@ -182,10 +201,16 @@
             "citation": "Les élus décident de chaque subvention et le service finances valide les montants."
           }
         ],
-        "paragraphes": [
-          "Dans une communauté de communes, adressez-vous au service qui instruit les dossiers. Deux exemples types du site aident à ouvrir la discussion avec lui.",
-          "Le premier part des demandes d'aide des associations : certaines tiennent en deux lignes, d'autres en quarante pages. Les pièces manquantes y sont réclamées, les dossiers deviennent comparables, et les élus décident de chaque subvention.",
-          "Le second raconte un contrat d'entretien reconduit tout seul, parce que la date avait échappé à tout le monde. Il porte sur le suivi des échéances, sans note automatique : la commission d'attribution garde la main."
+        "cartes": [
+          {
+            "titre": "Les subventions",
+            "texte": "Les demandes vont de deux lignes à quarante pages. Il faut réclamer les pièces et comparer les dossiers ; la décision reste aux élus.",
+            "dessin": "fiche"
+          },
+          {
+            "titre": "Les échéances",
+            "texte": "Un contrat d'entretien peut être reconduit sans que la date soit vue. Un suivi des échéances alerte les services, et la commission d'attribution décide."
+          }
         ]
       }
     },
@@ -216,12 +241,11 @@
             "citation": "une administration ou un organisme avec lequel la Société est en relation, figurant sur une liste tenue par la Société"
           }
         ],
-        "croixDes": 0,
         "points": [
-          "Un agent de la mairie : son employeur ne se déclare pas, et le contrat le refuse.",
-          "Un élu de la commune : par prudence, abstenez-vous, même si vous croyez bien faire.",
-          "Une administration déjà en relation avec Axion-IA.com et inscrite sur la liste prévue : la déclaration est refusée.",
-          "Un proche d'un décideur qui n'annoncerait pas ce lien."
+          "Présentez une collectivité autre que celle qui vous emploie.",
+          "Élu de la commune ? Par prudence, laissez une autre personne proposer la présentation.",
+          "Si Axion-IA.com suit déjà la collectivité, la déclaration le signale : présentez-en alors une autre.",
+          "Annoncez tout lien avec un décideur."
         ]
       }
     },
@@ -275,10 +299,140 @@
         ],
         "paragraphes": [
           "Avec l'accord de votre contact, enregistrez la collectivité dans votre espace : la réservation porte sur soixante jours.",
-          "Si la collectivité réserve un rendez-vous pendant cette période, l'attribution vaut six mois. Axion-IA.com échange alors avec elle sur La Journée IA et sa procédure.",
-          "Nous n'affichons pas de montant ici : avec un acheteur public, parlons d'abord de votre situation. Le contrat précise quand une commission est due."
+          "Si elle réserve un rendez-vous pendant cette période, l'attribution vaut six mois. Axion-IA.com échange avec elle sur La Journée IA.",
+          "La commission est due quand le client a payé toute sa facture. Toutes les conditions sont écrites dans votre contrat."
         ]
       }
+    }
+  ],
+  "challenges": {
+    "intertitre": "Un challenge quand on connaît le secteur local ?",
+    "accent": "local",
+    "texte": "Vous travaillez autour des communes et de leurs prestataires : un challenge reste libre. Il compte les Journées IA facturées puis payées, et la prime complète la commission, selon le règlement publié dans l'espace."
+  },
+  "questionsIntertitre": "Et si votre commune était intéressée ?",
+  "questions": [
+    {
+      "question": "Comment présenter l'intelligence artificielle aux services d'une mairie ?",
+      "reponse": "Parlez à un responsable des services des demandes d'habitants, des actes et des séances. La mairie mène ensuite son achat selon ses règles.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+          "citation": "Le conseil municipal d'une petite commune, préparé par une seule personne"
+        },
+        {
+          "type": "site",
+          "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+          "citation": "Moins d'actes fragiles, moins de frais pour la commune"
+        },
+        {
+          "type": "site",
+          "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+          "citation": "Moins de déplacements et de carburant grâce aux signalements regroupés"
+        }
+      ]
+    },
+    {
+      "question": "Peut-on recommander La Journée IA à une mairie quand on est élu ?",
+      "reponse": "Par prudence, un élu de la commune s'abstient. Un apporteur extérieur, qui annonce tout lien avec un décideur, peut proposer la présentation.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        },
+        {
+          "type": "plan12A",
+          "ref": "B.3"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2-11.ts",
+          "citation": "la propre entreprise de l'Apporteur, au sens de l'article 4.5 ter, ou son employeur"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "une administration ou un organisme avec lequel la Société est en relation, figurant sur une liste tenue par la Société"
+        }
+      ]
+    },
+    {
+      "question": "Qui contacter à la mairie pour parler d'une formation à l'IA ?",
+      "reponse": "La direction générale, le secrétariat de mairie ou un responsable technique. Ces personnes connaissent les tâches qui débordent. Commencez par celle que vous connaissez.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        },
+        {
+          "type": "plan12A",
+          "ref": "B.4"
+        }
+      ]
+    },
+    {
+      "question": "La Journée IA peut-elle aider une communauté de communes sur ses subventions ?",
+      "reponse": "Un exemple type montre des dossiers d'associations comparés, des pièces réclamées et des élus qui gardent chaque décision. Axion-IA.com précise le reste.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+          "citation": "Un budget de subventions tenu, avec des dossiers complets et comparables"
+        },
+        {
+          "type": "site",
+          "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+          "citation": "Payer le juste prix en remettant vos contrats en concurrence à temps"
+        },
+        {
+          "type": "site",
+          "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+          "citation": "Les élus décident de chaque subvention et le service finances valide les montants."
+        }
+      ]
+    },
+    {
+      "question": "Un marché public est-il nécessaire pour La Journée IA en mairie ?",
+      "reponse": "Cela dépend des règles d'achat que la mairie applique à sa commande. Elle les détermine elle-même, et l'apporteur ne monte aucun dossier.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        },
+        {
+          "type": "plan12A",
+          "ref": "B.4"
+        }
+      ]
+    },
+    {
+      "question": "Comment déclarer une collectivité que l'on connaît à Axion-IA.com ?",
+      "reponse": "Avec l'accord de votre contact, enregistrez-la dans votre espace. La réservation porte sur soixante jours. Si elle prend rendez-vous dans ce délai, l'attribution dure six mois.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.8"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        },
+        {
+          "type": "plan12A",
+          "ref": "B.3"
+        }
+      ]
+    },
+    {
+      "question": "Quand la commission est-elle due pour une commune ?",
+      "reponse": "Elle est due quand la collectivité a payé toute sa facture, dans le délai écrit dans votre contrat. Le montant est hors taxes.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.8"
+        }
+      ]
     }
   ],
   "liens": [
@@ -294,8 +448,14 @@
       "type": "cas",
       "id": "OR-27"
     },
-    { "type": "cas", "id": "OR-24" },
-    { "type": "cas", "id": "OR-28" },
+    {
+      "type": "cas",
+      "id": "OR-24"
+    },
+    {
+      "type": "cas",
+      "id": "OR-28"
+    },
     {
       "type": "page",
       "slug": "recommander-la-journee-ia-association"
@@ -318,7 +478,7 @@
   "appel": {
     "intertitre": "Connaissez-vous des services municipaux sous pression ?",
     "accent": "pression",
-    "texte": "Avant toute démarche, parlez-nous de votre lien avec la commune lors d'un rendez-vous. Nous dirons si la présentation est possible."
+    "texte": "Prenez rendez-vous et parlez-nous de votre lien avec la commune : nous verrons ensemble comment préparer la présentation."
   },
   "droit": [
     {

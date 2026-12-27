@@ -30,7 +30,7 @@
       "accent": "frontière",
       "fond": "ivoire",
       "bloc": {
-        "type": "paragraphes",
+        "type": "cartes",
         "sources": [
           {
             "type": "plan12A",
@@ -41,10 +41,21 @@
             "ref": "B.4"
           }
         ],
-        "paragraphes": [
-          "Annoncez au praticien que votre idée ne concerne ni le geste clinique ni ce qu'il note sur ses patients. Elle porte sur ce qui se passe autour : l'accueil, le planning, les achats.",
-          "Cette précaution vous protège aussi. Vous n'avez à lire aucun document du cabinet, à demander aucun nom et à donner aucun avis sur la façon de soigner.",
-          "Sur le secret médical, qui n'est pas traité ici, Service-Public publie sa propre fiche : c'est une information générale, pas un conseil."
+        "cartes": [
+          {
+            "titre": "Votre sujet",
+            "texte": "L'accueil, le planning et les achats, tout ce qui entoure le fauteuil.",
+            "dessin": "agenda"
+          },
+          {
+            "titre": "Hors sujet",
+            "texte": "Le geste clinique et les notes sur les patients. Vous ne lisez aucun document du cabinet.",
+            "dessin": "fiche"
+          },
+          {
+            "titre": "Le repère officiel",
+            "texte": "Sur le secret médical, qui n'est pas traité ici, Service-Public publie sa propre fiche : c'est une information générale, pas un conseil."
+          }
         ]
       }
     },
@@ -151,18 +162,21 @@
         "exemples": [
           {
             "titre": "Un centre dentaire à plusieurs fauteuils",
-            "texte": "Un responsable arbitre les plannings et les achats : c'est à lui, ou à elle, qu'il faut demander un rendez-vous.",
-            "taille": "pme"
+            "texte": "Un responsable arbitre les plannings et les achats : demandez-lui s'il accepte d'être contacté.",
+            "taille": "pme",
+            "dessin": "siege"
           },
           {
             "titre": "Un centre de santé géré par une association",
             "texte": "La direction signe, l'accueil sait où le temps s'en va. Commencez par écouter l'accueil, puis demandez à voir la direction.",
-            "taille": "association-collectivite"
+            "taille": "association-collectivite",
+            "dessin": "relais"
           },
           {
             "titre": "Un praticien avec une seule assistante",
             "texte": "Le titulaire décide de tout, souvent entre deux patients. Une phrase courte suffit, à un moment calme.",
-            "taille": "petite"
+            "taille": "petite",
+            "dessin": "message"
           }
         ]
       }
@@ -189,12 +203,11 @@
           }
         ],
         "points": [
-          "Aucun outil qui poserait un diagnostic, proposerait un traitement ou lirait une radio.",
-          "Aucune promesse sur le nombre de rendez-vous sauvés : vous n'en savez rien.",
-          "Aucune copie d'écran, liste de patients ou photo de l'agenda, même pour illustrer votre propos.",
-          "Vous êtes vous-même patient du cabinet ? Ne profitez pas du fauteuil pour insister."
-        ],
-        "croixDes": 0
+          "Restez sur l'organisation du cabinet, jamais sur le diagnostic, le traitement ou les radios.",
+          "Laissez Axion-IA.com parler des résultats à attendre, après avoir écouté le praticien.",
+          "Illustrez avec les fiches publiées sur le site, sans photo d'agenda ni liste de patients.",
+          "Patient du cabinet ? Parlez-en hors de votre rendez-vous de soins."
+        ]
       }
     },
     {
@@ -219,8 +232,8 @@
           }
         ],
         "paragraphes": [
-          "Demandez-lui s'il accepte d'être présenté, puis déclarez la structure dans votre espace. Elle vous est alors réservée soixante jours.",
-          "Axion-IA.com lui présente La Journée IA et répond à ses questions. Votre rôle s'arrête à la présentation."
+          "Demandez au praticien s'il accepte d'être présenté, puis déclarez la structure dans votre espace. Elle vous est réservée soixante jours.",
+          "Axion-IA.com présente La Journée IA, répond aux questions et réalise. Votre rôle s'arrête à la présentation."
         ]
       }
     },
@@ -249,6 +262,122 @@
       }
     }
   ],
+  "challenges": {
+    "intertitre": "Un challenge quand on côtoie des dentistes ?",
+    "accent": "dentistes",
+    "texte": "Si votre métier vous mène auprès de praticiens, un challenge peut récompenser vos Journées IA facturées puis payées. La prime s'ajoute à la commission, selon le règlement et les dates affichés dans l'espace."
+  },
+  "questionsIntertitre": "Que se demande-t-on avant un cabinet dentaire ?",
+  "questions": [
+    {
+      "question": "Comment recommander une formation à l'IA à un cabinet dentaire ?",
+      "reponse": "Parlez du secrétariat : l'agenda qui se troue, les commandes urgentes. Si le praticien est curieux, proposez-lui d'être présenté à Axion-IA.com.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+          "citation": "Les rendez-vous non honorés réduits et leurs créneaux repris"
+        },
+        {
+          "type": "site",
+          "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+          "citation": "L'organisation des vacations et des consultations des médecins salariés"
+        },
+        {
+          "type": "site",
+          "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+          "citation": "Les consommables, les dates limites et la traçabilité de la stérilisation"
+        }
+      ]
+    },
+    {
+      "question": "Que gagne un apporteur quand un dentiste commande La Journée IA ?",
+      "reponse": "Une commission de {{commission}} HT par Journée IA payée en entier, à titre indicatif, selon le contrat signé avec Axion-IA.com.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.2"
+        }
+      ]
+    },
+    {
+      "question": "Qui contacter dans un centre dentaire à plusieurs fauteuils ?",
+      "reponse": "Le responsable qui arbitre les plannings et les achats. L'assistante dentaire sait souvent où le temps se perd et peut vous orienter.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+          "citation": "centre dentaire"
+        },
+        {
+          "type": "site",
+          "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+          "citation": "centre de santé"
+        },
+        {
+          "type": "site",
+          "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+          "citation": "dentiste"
+        }
+      ]
+    },
+    {
+      "question": "La Journée IA touche-t-elle aux dossiers des patients d'un dentiste ?",
+      "reponse": "Votre présentation n'aborde que l'accueil, le planning et les achats. Le soin et les dossiers des patients restent en dehors.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        },
+        {
+          "type": "plan12A",
+          "ref": "B.4"
+        }
+      ]
+    },
+    {
+      "question": "Un visiteur en matériel dentaire peut-il présenter des cabinets ?",
+      "reponse": "Oui, avec un SIREN actif et un contrat signé. Salarié, demandez l'accord de votre employeur et ne présentez aucun cabinet que vous connaissez par son activité.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.8"
+        }
+      ]
+    },
+    {
+      "question": "Combien coûte La Journée IA pour un cabinet dentaire ?",
+      "reponse": "Le prix public de référence est de {{prix}} HT, à titre indicatif, selon le contrat. La journée se tient au cabinet.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        }
+      ]
+    },
+    {
+      "question": "Que se passe-t-il après la déclaration d'un cabinet dentaire ?",
+      "reponse": "Votre déclaration garde le cabinet à votre nom soixante jours. Dès que le praticien réserve un rendez-vous, comptez six mois.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.8"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        },
+        {
+          "type": "plan12A",
+          "ref": "B.3"
+        }
+      ]
+    }
+  ],
   "liens": [
     {
       "type": "cas",
@@ -275,7 +404,7 @@
   "appel": {
     "intertitre": "Un praticien vous a-t-il parlé de son agenda ?",
     "accent": "agenda",
-    "texte": "Venez en discuter à un rendez-vous : nous verrons si ce souci relève du bureau, et donc de cette journée."
+    "texte": "Prenez rendez-vous avec nous : nous verrons ensemble si ce souci relève du bureau, et donc de cette journée."
   },
   "droit": [
     {

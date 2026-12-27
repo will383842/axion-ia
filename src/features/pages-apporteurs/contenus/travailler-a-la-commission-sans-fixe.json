@@ -37,8 +37,7 @@
           }
         ],
         "paragraphes": [
-          "Vous n'avez ni horaires à tenir ni objectif imposé. Votre commission récompense les commandes payées des entreprises que vous avez présentées.",
-          "La franchise est différente : le franchisé exploite en général sa propre affaire sous une enseigne. Ici, vous présentez, sans droit d'entrée."
+          "Vous n'avez ni horaires à tenir ni objectif imposé. Votre commission récompense les commandes payées des entreprises que vous avez présentées."
         ],
         "dessin": "agenda"
       }
@@ -76,8 +75,8 @@
             "texte": "Avec l'accord du dirigeant, vous inscrivez son entreprise. Puis vous pouvez retourner à vos autres affaires."
           },
           {
-            "titre": "Vous patientez",
-            "texte": "L'entreprise choisit son moment : elle a 60 jours pour réserver son rendez-vous."
+            "titre": "Le rendez-vous se prend",
+            "texte": "Votre réservation dure 60 jours : le rendez-vous de l'entreprise se prend pendant ce délai."
           },
           {
             "titre": "La vente se construit",
@@ -170,8 +169,8 @@
     },
     {
       "id": "offre",
-      "intertitre": "Quelle offre présenter quand on débute sans filet ?",
-      "accent": "filet",
+      "intertitre": "Quelle offre présenter pour débuter ?",
+      "accent": "débuter",
       "fond": "sable",
       "bloc": {
         "type": "offre",
@@ -188,8 +187,8 @@
     },
     {
       "id": "cas",
-      "intertitre": "Chez qui ces temps d'attente se vivent-ils ?",
-      "accent": "attente",
+      "intertitre": "Chez qui présenter La Journée IA ?",
+      "accent": "Journée IA",
       "fond": "ivoire",
       "bloc": {
         "type": "exemples",
@@ -347,6 +346,6 @@
   "challenges": {
     "intertitre": "Sans fixe, que peuvent ajouter les challenges ?",
     "accent": "challenges",
-    "texte": "Quand on est payé au résultat, un challenge offre un rendez-vous de plus : règlement et dates dans l'espace, participation libre, et une prime qui s'ajoute à la commission sur les Journées IA payées."
+    "texte": "Payé au résultat, vous pouvez ajouter une prime à vos commissions : choisissez un challenge, lisez son règlement et ses dates dans l'espace, puis participez à votre rythme."
   }
 }

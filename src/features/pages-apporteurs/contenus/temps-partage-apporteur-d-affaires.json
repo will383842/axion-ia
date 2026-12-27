@@ -5,8 +5,8 @@
   "description": "DAF, DRH ou directeur commercial à temps partagé : présenter une entreprise suivie de près, sans confondre mission et recommandation.",
   "h1": "DAF ou DRH à temps partagé : devenir apporteur d'affaires ?",
   "h1Accent": "apporteur",
-  "reponse": "Oui, avec un SIREN actif. Vous travaillez dans plusieurs entreprises à la fois, et vous y voyez où le temps se perd.",
-  "chapo": "DAF, DRH ou directeur commercial à temps partagé : la vue d'ensemble vient de la direction.",
+  "reponse": "Oui, avec un SIREN actif, pour les entreprises que vous suivez en indépendant. Celles qui vous emploient comme salarié, et leurs contacts, restent en dehors de vos présentations.",
+  "chapo": "DAF, DRH ou directeur commercial à temps partagé : vous voyez l'entreprise depuis sa direction.",
   "fil": "Temps partagé",
   "illustration": {
     "nom": "table",
@@ -200,7 +200,7 @@
     },
     {
       "id": "portefeuille",
-      "intertitre": "Dans quelles entreprises à temps partagé la question vient-elle ?",
+      "intertitre": "Chez quels clients la question vient-elle ?",
       "accent": "question",
       "fond": "peche",
       "bloc": {
@@ -271,7 +271,7 @@
   "questionsIntertitre": "Que se demande un cadre à temps partagé ?",
   "questions": [
     {
-      "question": "Un directeur commercial à temps partagé peut-il faire de même ?",
+      "question": "Un directeur commercial à temps partagé peut-il devenir apporteur d'affaires ?",
       "reponse": "Oui, avec les mêmes règles : un contact réel, pas d'exclusivité, et ni son employeur ni sa propre société parmi les entreprises déclarées.",
       "sources": [
         {
@@ -405,7 +405,7 @@
   },
   "avantages": [],
   "challenges": {
-    "intertitre": "Quels challenges pour un temps partagé ?",
+    "intertitre": "Des challenges pour un cadre à temps partagé ?",
     "accent": "temps partagé",
     "texte": "Entre deux clôtures et deux sites, un challenge reste au choix : son règlement et ses dates sont dans l'espace, la prime s'ajoute à la commission sur les Journées IA payées."
   }

@@ -128,7 +128,7 @@
         "cartes": [
           {
             "titre": "Au travail",
-            "texte": "Des clients, fournisseurs ou collègues devenus dirigeants, hors de votre employeur.",
+            "texte": "D'anciens collègues devenus dirigeants. Indépendant, aussi vos clients et fournisseurs. Salarié, jamais ceux que vous suivez pour votre employeur.",
             "dessin": "atelier"
           },
           {
@@ -158,7 +158,7 @@
           }
         ],
         "paragraphes": [
-          "En tête de fiche figure la formule « exemple type, ce n'est pas un témoignage » : personne n'y est nommé.",
+          "Ces récits sont imaginés pour montrer les gestes, d'où la mention « exemple type, ce n'est pas un témoignage ».",
           "Quel que soit votre profil, un SIREN actif est demandé pour signer."
         ],
         "dessin": "contrat"
@@ -229,7 +229,7 @@
     },
     {
       "question": "Un commercial, un VDI et un retraité suivent-ils les mêmes règles ?",
-      "reponse": "Oui : un seul contrat d'apporteur, un SIREN actif, une personne réellement rencontrée ou jointe, et aucune exclusivité demandée, quel que soit le profil.",
+      "reponse": "Chez Axion-IA.com, oui : même contrat, SIREN actif, contact réel et aucune exclusivité. Les règles propres à votre statut restent à vérifier.",
       "sources": [
         {
           "type": "site",

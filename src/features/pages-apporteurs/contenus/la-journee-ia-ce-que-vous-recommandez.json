@@ -43,7 +43,7 @@
           },
           {
             "titre": "Ouvrir la porte",
-            "texte": "Dites-lui en une phrase qu'une équipe peut venir une journée chez lui."
+            "texte": "Glissez une phrase : des spécialistes peuvent passer une journée chez lui."
           },
           {
             "titre": "Transmettre",
@@ -58,8 +58,8 @@
     },
     {
       "id": "retire",
-      "intertitre": "Pourquoi cette offre est-elle simple à présenter ?",
-      "accent": "simple",
+      "intertitre": "Pourquoi cette offre se retient-elle sans effort ?",
+      "accent": "sans effort",
       "fond": "ivoire",
       "bloc": {
         "type": "colonnes",
@@ -124,22 +124,26 @@
           {
             "titre": "Un industriel de l'agroalimentaire",
             "texte": "Qualité, expéditions et achats : autant de services qui remplissent des documents chaque jour.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "atelier"
           },
           {
             "titre": "Un cabinet d'experts-comptables à plusieurs associés",
             "texte": "Des collaborateurs qui relancent, classent et expliquent les mêmes pièces d'un dossier à l'autre.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "ecran"
           },
           {
             "titre": "Une mairie",
             "texte": "Accueil, urbanisme et secrétariat : beaucoup de courriers et de demandes à orienter.",
-            "taille": "association-collectivite"
+            "taille": "association-collectivite",
+            "dessin": "siege"
           },
           {
             "titre": "Un salon de coiffure",
             "texte": "Une petite adresse de quartier, avec ses rendez-vous et ses messages à gérer.",
-            "taille": "petite"
+            "taille": "petite",
+            "dessin": "telephone"
           }
         ]
       }
@@ -166,15 +170,15 @@
           {
             "titre": "Vous dites",
             "points": [
-              "Je connais une équipe qui vient chez vous une journée",
-              "Regardez leur page, puis dites-moi si je vous présente"
+              "Des gens sérieux peuvent venir travailler avec vos équipes",
+              "Lisez leur page, puis dites-moi si je vous présente"
             ]
           },
           {
             "titre": "Vous nous laissez",
             "points": [
               "Le programme détaillé",
-              "Le tarif et le remboursement",
+              "Le tarif et les conditions",
               "Les dates et les modalités"
             ]
           }
@@ -183,7 +187,7 @@
     },
     {
       "id": "prix",
-      "intertitre": "Quel prix annoncer ?",
+      "intertitre": "Que répondre à la question du prix ?",
       "accent": "prix",
       "fond": "mocha",
       "bloc": {
@@ -200,9 +204,10 @@
           }
         ],
         "paragraphes": [
-          "Vous n'avez aucun prix à annoncer. Le contrat vous demande de ne pas commenter le tarif, même lorsqu'on vous le demande.",
-          "Répondez simplement qu'il est affiché sur la page client, et proposez de mettre la personne en contact avec nous."
-        ]
+          "Le prix est public et écrit sur la page de l'offre : transmettez-la, et laissez Axion-IA.com commenter le tarif.",
+          "Vous proposez ensuite les présentations."
+        ],
+        "dessin": "message"
       }
     },
     {
@@ -219,8 +224,7 @@
           }
         ],
         "paragraphes": [
-          "Transmettez la page client. Tout y est écrit par Axion-IA.com : ce qui est inclus, le tarif et les conditions.",
-          "Vous évitez ainsi de résumer à votre façon, et le dirigeant lit la version à jour."
+          "Envoyez la page client : contenu, tarif et conditions y sont écrits par Axion-IA.com, toujours à jour."
         ]
       }
     }
@@ -228,8 +232,52 @@
   "questionsIntertitre": "Que répondre quand on vous interroge sur la journée ?",
   "questions": [
     {
-      "question": "Puis-je promettre un gain de temps à l'entreprise ?",
-      "reponse": "Non. Vous ne faites aucune promesse sur les résultats ; le rapport chiffre ce qui est constaté chez elle.",
+      "question": "Qu'est-ce que La Journée IA d'Axion-IA.com ?",
+      "reponse": "Un rendez-vous de travail chez la structure : le matin, on observe les tâches ; ensuite, les salariés apprennent à s'aider de l'IA. Son prix est affiché.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Forfait de 500 € HT par Journée IA"
+        },
+        {
+          "type": "site",
+          "fichier": "src/app/[locale]/journee-ia/_v2027/contenu-2027.ts",
+          "citation": "audit le matin, équipes formées l’après-midi"
+        }
+      ]
+    },
+    {
+      "question": "À qui proposer La Journée IA quand on est apporteur d'affaires ?",
+      "reponse": "Visez un décideur que vous connaissez et dont les services ressaisissent, recopient ou relancent sans cesse : société, association, mairie ou administration.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        },
+        {
+          "type": "plan12A",
+          "ref": "B.3"
+        }
+      ]
+    },
+    {
+      "question": "Que gagne-t-on à recommander La Journée IA à une entreprise ?",
+      "reponse": "Une journée réglée par le client vous rapporte {{commission}} HT, à titre indicatif et selon le contrat ; une mise en service ultérieure ajoute un pourcentage.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.2"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        }
+      ]
+    },
+    {
+      "question": "Puis-je promettre un gain de temps avec La Journée IA ?",
+      "reponse": "Non, laissez les résultats à l'équipe, qui examine le travail sur place. Dites simplement qu'une journée d'audit et de formation existe.",
       "sources": [
         {
           "type": "plan12A",
@@ -238,8 +286,8 @@
       ]
     },
     {
-      "question": "Faut-il que l'entreprise utilise déjà des outils d'intelligence artificielle ?",
-      "reponse": "Ne tranchez pas vous-même : la question de l'éligibilité relève d'Axion-IA.com, qui répond à la structure.",
+      "question": "Une entreprise doit-elle déjà utiliser l'IA pour réserver La Journée IA ?",
+      "reponse": "Non, une gêne concrète dans le travail suffit pour commencer. La journée débute par un audit des tâches, puis les équipes sont formées à s'aider de l'IA.",
       "sources": [
         {
           "type": "plan12A",
@@ -248,8 +296,8 @@
       ]
     },
     {
-      "question": "La journée se tient-elle à distance ?",
-      "reponse": "Elle se passe dans les locaux de la structure, partout en France.",
+      "question": "La Journée IA peut-elle se dérouler à distance ?",
+      "reponse": "Non, La Journée IA se tient dans les locaux de la structure, partout en France. L'équipe observe ainsi le travail tel qu'il se fait.",
       "sources": [
         {
           "type": "plan12A",
@@ -288,8 +336,13 @@
     }
   ],
   "appel": {
-    "intertitre": "Voulez-vous savoir comment en parler autour de vous ?",
+    "intertitre": "Envie de savoir comment en parler ?",
     "accent": "parler",
-    "texte": "Prenez rendez-vous pour voir les mots permis et les supports à transmettre tels quels."
+    "texte": "Prenez rendez-vous pour voir les supports à transmettre tels quels autour de vous."
+  },
+  "challenges": {
+    "intertitre": "La Journée IA compte-t-elle aux challenges ?",
+    "accent": "challenges",
+    "texte": "C'est cette journée que comptent les challenges. Chaque règlement, avec ses dates, vous attend dans l'espace apporteur ; la prime vient après le paiement des clients et s'ajoute à votre commission."
   }
 }

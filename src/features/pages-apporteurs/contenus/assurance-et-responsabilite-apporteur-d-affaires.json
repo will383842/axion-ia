@@ -5,7 +5,7 @@
   "h1": "Faut-il une assurance pour être apporteur d'affaires ?",
   "h1Accent": "assurance",
   "reponse": "Notre contrat n'en exige aucune et vous laisse libre d'en prendre une. Vous répondez de ce que vous dites et faites, tandis qu'Axion-IA.com conclut, facture et réalise seule la prestation.",
-  "chapo": "Derrière la question de l'assurance, il y en a une autre : qu'est-ce que je risque si quelque chose tourne mal ? Les deux sont traitées ici.",
+  "chapo": "Deux questions simples avant de commencer : faut-il s'assurer, et de quoi répondez-vous ? Les réponses tiennent dans quelques articles du contrat.",
   "fil": "Assurance et responsabilité",
   "illustration": {
     "nom": "balance",
@@ -33,9 +33,10 @@
           }
         ],
         "paragraphes": [
-          "Aucune attestation d'assurance ne vous est demandée pour signer. L'article 6.4 vous laisse libre de prendre une responsabilité civile professionnelle et, si vous le faites, d'en transmettre le justificatif.",
-          "Cette liberté vient du contrat seul. Elle ne tranche pas ce que peut réclamer le métier que vous exercez par ailleurs."
-        ]
+          "Aucune attestation n'est demandée pour signer. L'article 6.4 vous laisse libre de prendre une responsabilité civile professionnelle et d'en transmettre le justificatif.",
+          "Cette liberté vient du contrat. Votre autre métier garde ses propres règles."
+        ],
+        "dessin": "contrat"
       }
     },
     {
@@ -54,15 +55,36 @@
         ],
         "paragraphes": [
           "L'obligation de s'assurer dépend de l'activité exercée. Certaines professions réglementées y sont tenues. Pour les autres, des assurances sont fortement recommandées.",
-          "La fiche officielle sur l'assurance du micro-entrepreneur ne parle pas de l'apport d'affaires. Nous ne concluons donc rien à sa place : posez la question à un assureur, en décrivant précisément ce que vous faites.",
+          "La fiche officielle du micro-entrepreneur ne parle pas de l'apport d'affaires : interrogez un assureur en décrivant ce que vous faites.",
           "Information générale, pas un conseil."
-        ]
+        ],
+        "dessin": "fiche"
+      }
+    },
+    {
+      "id": "gain",
+      "intertitre": "Pour quel gain prendre ce rôle ?",
+      "accent": "gain",
+      "fond": "mocha",
+      "bloc": {
+        "type": "formule",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.2"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          }
+        ],
+        "forme": "courte"
       }
     },
     {
       "id": "client",
-      "intertitre": "Qui répond si la journée déçoit le dirigeant ?",
-      "accent": "déçoit",
+      "intertitre": "Qui fait quoi entre vous et Axion-IA.com ?",
+      "accent": "Qui fait quoi",
       "fond": "ivoire",
       "bloc": {
         "type": "colonnes",
@@ -104,7 +126,7 @@
       "accent": "responsabilité",
       "fond": "peche",
       "bloc": {
-        "type": "paragraphes",
+        "type": "coches",
         "sources": [
           {
             "type": "site",
@@ -122,11 +144,11 @@
             "citation": "cours des vingt-quatre mois précédant la réclamation, sauf dol ou faute lourde"
           }
         ],
-        "paragraphes": [
-          "Vous répondez seul des dommages causés à l'occasion de votre activité. Vous indemnisez la société du préjudice qu'elle établit.",
-          "Vous la couvrez aussi contre la réclamation d'un tiers née d'un manquement ou d'un fait de votre part.",
-          "Cette couverture contre les réclamations de tiers est plafonnée aux commissions que vous avez touchées « au cours des vingt-quatre mois précédant la réclamation, sauf dol ou faute lourde ».",
-          "Elle exclut les amendes administratives et pénales, et ne joue pas pour ce qui provient d'un fait de la société."
+        "points": [
+          "Vous répondez des dommages causés à l'occasion de votre activité, pour le préjudice que la société établit.",
+          "Vous la couvrez contre la réclamation d'un tiers née d'un fait de votre part.",
+          "Cette couverture est plafonnée à vos commissions des vingt-quatre mois précédant la réclamation, sauf dol ou faute lourde.",
+          "Elle exclut les amendes, et ne joue pas pour ce qui vient d'un fait de la société."
         ]
       }
     },
@@ -146,11 +168,11 @@
         ],
         "croixDes": 0,
         "points": [
-          "Aucun gain chiffré, ni en temps ni en argent, au nom de la journée.",
-          "Aucun délai de démarrage ou de livraison.",
-          "Aucun financement ni prise en charge par un organisme.",
-          "Aucune remise, même présentée comme probable.",
-          "Aucun titre de salarié, de mandataire ou de représentant."
+          "Un gain chiffré, en temps ou en argent, au nom de la journée.",
+          "Un délai de démarrage ou de livraison.",
+          "Un financement ou une prise en charge par un organisme.",
+          "Une remise, même présentée comme probable.",
+          "Un titre de salarié, de mandataire ou de représentant."
         ]
       }
     },
@@ -180,40 +202,23 @@
         ],
         "exemples": [
           {
-            "titre": "Un fabricant de mobilier de bureau dont le gérant est déçu",
-            "texte": "Il conteste la qualité de la journée : sa demande s'adresse à Axion-IA.com, qui l'a vendue et réalisée. Vous n'avez ni à arbitrer ni à dédommager.",
-            "taille": "pme"
+            "titre": "Un fabricant de mobilier de bureau",
+            "texte": "Son gérant a une question sur la journée : elle va à Axion-IA.com, qui l'a vendue et réalisée. Vous restez dans votre rôle.",
+            "taille": "pme",
+            "dessin": "atelier"
           },
           {
-            "titre": "Une société de sécurité à qui un résultat a été annoncé",
-            "texte": "Vous aviez avancé, devant la direction, une baisse précise de ses coûts. Cette phrase vient de vous : c'est elle qui serait examinée.",
-            "taille": "pme"
+            "titre": "Une société de sécurité",
+            "texte": "La direction demande ce qu'elle y gagnera. Vous renvoyez vers Axion-IA.com, sans avancer de chiffre.",
+            "taille": "pme",
+            "dessin": "reunion"
           },
           {
-            "titre": "Une consultante installée à son compte",
-            "texte": "Son métier principal a déjà son contrat d'assurance. Elle demande à son assureur si la recommandation d'entreprises entre dans la protection souscrite, plutôt que de le supposer.",
-            "taille": "petite"
+            "titre": "Une consultante à son compte",
+            "texte": "Elle demande à son assureur si recommander des entreprises entre dans la protection de son métier principal, plutôt que de le supposer.",
+            "taille": "petite",
+            "dessin": "message"
           }
-        ]
-      }
-    },
-    {
-      "id": "remboursement",
-      "intertitre": "Que devient la commission si le client est remboursé ?",
-      "accent": "remboursé",
-      "fond": "ivoire",
-      "bloc": {
-        "type": "paragraphes",
-        "sources": [
-          {
-            "type": "site",
-            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
-            "citation": "Lorsque le client est remboursé en totalité par un avoir, la commission correspondante est annulée"
-          }
-        ],
-        "paragraphes": [
-          "Un avoir total annule la commission pas encore payée. Si elle a déjà été touchée, elle est reprise sur les suivantes. Un remboursement partiel la réduit dans la même proportion.",
-          "Ce retrait n'est pas un dommage à indemniser : c'est le calcul de la commission qui change."
         ]
       }
     }
@@ -221,8 +226,24 @@
   "questionsIntertitre": "Que demander à un assureur avant de signer ?",
   "questions": [
     {
-      "question": "Quelles informations lui donner pour obtenir une réponse utile ?",
-      "reponse": "Dites que vous transmettez des noms d'entreprises, sans vendre ni exécuter la prestation, et indiquez votre statut. Demandez une réponse écrite sur ce que couvrirait le contrat proposé.",
+      "question": "Un apporteur d'affaires doit-il avoir une assurance responsabilité civile professionnelle ?",
+      "reponse": "Non au titre de notre contrat, qui n'en exige aucune. Votre profession principale peut, elle, l'imposer : vérifiez auprès de votre assureur.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Il est libre de souscrire une assurance de re"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "aucune n'est exigée au titre du présent contr"
+        }
+      ]
+    },
+    {
+      "question": "Quelles informations donner à un assureur quand on est apporteur d'affaires ?",
+      "reponse": "Dites que vous transmettez des noms d'entreprises, sans vendre ni exécuter la prestation, et précisez votre statut. Demandez une réponse écrite sur ce qui serait couvert.",
       "sources": [
         {
           "type": "site",
@@ -232,13 +253,72 @@
       ]
     },
     {
-      "question": "Mon assurance professionnelle actuelle suffit-elle ?",
-      "reponse": "Cela dépend de sa rédaction : relisez les activités déclarées et les exclusions, puis interrogez votre assureur. Nous n'avons pas à l'interpréter.",
+      "question": "Mon assurance professionnelle actuelle couvre-t-elle la recommandation d'entreprises ?",
+      "reponse": "Cela dépend de sa rédaction : relisez les activités déclarées et les exclusions, puis interrogez votre assureur par écrit avant de commencer.",
       "sources": [
         {
           "type": "site",
           "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
-          "citation": "Il est libre de souscrire une assurance de responsabilité civile professionnelle"
+          "citation": "Il est libre de souscrire une assurance de re"
+        }
+      ]
+    },
+    {
+      "question": "Qui est responsable si la prestation vendue à mon contact se passe mal ?",
+      "reponse": "Axion-IA.com conclut, facture et réalise seule la prestation. Vous répondez de vos propres affirmations et de la façon dont vous avez obtenu et transmis les coordonnées.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "conclut, facture et encaisse seule"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**8.5** L'Apporteur répond seul des dommages "
+        }
+      ]
+    },
+    {
+      "question": "Comment limiter son risque quand on recommande une entreprise ?",
+      "reponse": "En restant sur la présentation : ni prix, ni délai, ni résultat, ni financement annoncés. Renvoyez toute question de ce type à Axion-IA.com.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**8.3** L'Apporteur ne discute, ne présente, ne chiffre et ne commente aucune condition de l'offre de la"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "promesse sur les prix, les délais, les résult"
+        }
+      ]
+    },
+    {
+      "question": "Faut-il déclarer son activité d'apporteur d'affaires à son assureur ?",
+      "reponse": "Il est prudent de la lui décrire, surtout si un autre métier est déjà couvert. Il vous dira par écrit ce que votre contrat couvre.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Il est libre de souscrire une assurance de re"
+        }
+      ]
+    },
+    {
+      "question": "Que faire avant de transmettre le numéro d'un dirigeant ?",
+      "reponse": "Prévenez la personne de la transmission et de son but, puis cochez la case du formulaire en toute sincérité. Vous respectez ainsi l'engagement prévu au contrat.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Il garantit avoir informé cette personne"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**8.5** L'Apporteur répond seul des dommages "
         }
       ]
     }
@@ -267,9 +347,9 @@
     }
   ],
   "appel": {
-    "intertitre": "Une inquiétude sur ce que vous risquez ?",
+    "intertitre": "Une question sur ce que vous risquez ?",
     "accent": "risquez",
-    "texte": "Posez-la au rendez-vous, avec le contrat ouvert aux articles qui vous concernent."
+    "texte": "Prenez rendez-vous : nous ouvrons le contrat aux articles qui vous concernent."
   },
   "droit": [
     {
@@ -292,5 +372,10 @@
     }
   ],
   "avantages": [],
-  "misAJour": "2026-12-27"
+  "misAJour": "2026-12-27",
+  "challenges": {
+    "intertitre": "Un cadre clair, et des primes ?",
+    "accent": "primes",
+    "texte": "Un rôle bien délimité laisse l'esprit libre pour viser une prime. Pour chaque challenge, les règles et le calendrier sont publiés dans votre espace ; il retient les Journées IA réglées par les clients, et participer reste volontaire."
+  }
 }
