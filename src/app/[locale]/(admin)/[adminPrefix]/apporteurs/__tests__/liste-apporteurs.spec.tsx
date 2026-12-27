@@ -92,7 +92,7 @@ describe("liste des apporteurs", () => {
   it("garde les 5 onglets avec leur compte, et lit chacun avec ses statuts", async () => {
     const html = await rendre();
     for (const [lib, n] of [
-      ["Actifs", 3],
+      ["Sous contrat", 3],
       ["À vérifier", 2],
       ["Dossier en cours", 3],
       ["Retirés", 4],

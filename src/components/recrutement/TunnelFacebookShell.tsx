@@ -47,7 +47,7 @@ export function TunnelFacebookShell({
   children: ReactNode;
   /** Ce que dit la barre, à droite du nom (« Réseau d'apporteurs d'affaires »). */
   sousTitre: string;
-  /** Montrer l'en-tête complet du site (menu) au lieu de la barre « nom seul ». */
+  /** Montrer l'en-tête complet du site (menu) au lieu de la barre « logo seul ». */
   avecMenuDuSite?: boolean;
 }) {
   return (
@@ -56,28 +56,20 @@ export function TunnelFacebookShell({
         dangerouslySetInnerHTML={{ __html: avecMenuDuSite ? STYLE_AVEC_MENU : STYLE_SANS_CHROME }}
       />
 
-      {/* Barre haute : nom + contexte. Pas de lien vers l'accueil — c'est une
-          sortie, et le nom suffit à dire où l'on est. Absente avec le menu du site (il porte déjà le logo). */}
+      {/* Barre haute : logo + contexte. Pas de lien vers l'accueil — c'est une
+          sortie, et le logo suffit à dire où l'on est. Absente avec le menu du site (il porte déjà le logo). */}
       {avecMenuDuSite ? null : (
         <div className="border-border bg-paper border-b">
-          <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6">
+          <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+            {/* Logo officiel (charte § 3 : jamais le nom recomposé en texte), 44 px de haut. En fond et non en <img> :
+                React précharge chaque <img>, qui passerait avant le titre, premier élément à afficher de ces pages. */}
             <span
-              className="text-fg shrink-0 text-xl leading-none font-medium tracking-tight"
-              style={{ fontFamily: "var(--font-serif)" }}
-            >
-              Axion
-              <span aria-hidden="true" className="text-fg/70 mx-0.5">
-                -
-              </span>
-              <span className="text-terracotta italic">IA</span>
-              <span
-                className="text-fg-soft text-[0.55em] font-semibold tracking-normal"
-                style={{ fontFamily: "var(--font-sans)" }}
-              >
-                .com
-              </span>
-            </span>
-            <span className="text-fg-muted text-[14px] font-semibold tracking-[0.12em] uppercase">
+              role="img"
+              aria-label="Axion-IA.com"
+              className="h-11 w-26 shrink-0 bg-contain bg-left bg-no-repeat"
+              style={{ backgroundImage: "url(/images/axion-ia-logo-vectoriel-couleur.svg)" }}
+            />
+            <span className="text-fg-muted text-right text-[14px] font-semibold tracking-[0.12em] uppercase">
               {sousTitre}
             </span>
           </div>

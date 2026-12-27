@@ -24,9 +24,14 @@ describe("entreesApporteursV10 : ce que la barre reçoit", () => {
     process.env.APPORTEUR_CONSOLE_V10_ENABLED = "true";
     expect(entreesApporteursV10()).toEqual({ pilotage: false, retours: false, challenges: false });
   });
-  it("pilotage et retours sont faux en dur : leurs routes n'existent pas encore", () => {
+  it("pilotage allumé : l'entrée apparaît", () => {
     process.env.APPORTEUR_CONSOLE_V10_ENABLED = "true";
     process.env.APPORTEUR_PILOTAGE_CONSOLE_ENABLED = "true";
+    expect(entreesApporteursV10()?.pilotage).toBe(true);
+  });
+  it("retours est faux en dur, et « 1 » n'allume rien", () => {
+    process.env.APPORTEUR_CONSOLE_V10_ENABLED = "true";
+    process.env.APPORTEUR_PILOTAGE_CONSOLE_ENABLED = "1";
     process.env.APPORTEUR_RETOURS_ENABLED = "true";
     process.env.APPORTEUR_CHALLENGES_CONSOLE_ENABLED = "1";
     expect(entreesApporteursV10()).toEqual({ pilotage: false, retours: false, challenges: false });

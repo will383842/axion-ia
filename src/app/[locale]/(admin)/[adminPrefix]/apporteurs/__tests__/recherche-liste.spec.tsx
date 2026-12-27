@@ -113,7 +113,7 @@ describe("liste des apporteurs : recherche (L11)", () => {
     const html = await rendre({ q: "  lyon " });
     expect(h.recherches[0]).toEqual({ statuts: ["signe"], q: "lyon" });
     expect(h.appels[0]).toMatchObject({ statuts: ["signe"], page: 1, ids: ["a1"] });
-    expect(html).toContain("1 résultat pour « lyon » dans l&#x27;onglet « Actifs »");
+    expect(html).toContain("1 résultat pour « lyon » dans l&#x27;onglet « Sous contrat »");
     expect(html).toContain("Effacer la recherche");
     expect(html).toContain('value="lyon"');
   });
