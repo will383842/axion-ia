@@ -49,8 +49,11 @@ import {
   emettreFaitFacture,
   transactionFaitFacturation,
 } from "@/server/partners-sync/producteurs/facturation";
+import { retenirFacturationSession } from "@/server/qualiopi/financements/verrou-facture-session";
 import {
+  REFUS_EMISSION_EN_COURS,
   facturesVivantesDeLaPlace,
+  refusFactureGlobale,
   retenirSession,
   verrouillerInscription,
 } from "@/server/qualiopi/sessions/reaffectation";
@@ -264,6 +267,10 @@ export async function genererFactureParInscriptionAction(
       return transactionFaitFacturation(
         prisma,
         async (tx) => {
+          // Jamais pendant une émission GLOBALE de la même session : chacune lirait « rien d'émis ».
+          if (!(await retenirFacturationSession(tx, enrollment.session.id))) {
+            throw new EmissionRefusee(REFUS_EMISSION_EN_COURS);
+          }
           // La session AVANT l'inscription : même ordre que le retour en intra, sinon les deux
           // s'interbloquent (la clé étrangère de la facture demande aussi la session).
           const sessionActuelle = await retenirSession(tx, enrollment.session.id);
@@ -289,6 +296,11 @@ export async function genererFactureParInscriptionAction(
           // consomme aucun et ne laisse pas de trou dans la série.
           const vivantes = await facturesVivantesDeLaPlace(tx, enrollment.id);
           if (vivantes.length > 0) throw new EmissionRefusee(refusDejaFacturee(vivantes));
+          const globale = await refusFactureGlobale(tx, enrollment.session.id, {
+            employeur: actuelle.clientId,
+            destinataire,
+          });
+          if (globale !== null) throw new EmissionRefusee(globale);
           const creee = await tx.factureFormation.create({
             data: {
               numero,
