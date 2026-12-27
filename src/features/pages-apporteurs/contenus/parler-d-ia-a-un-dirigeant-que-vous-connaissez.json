@@ -281,6 +281,10 @@
       "slug": "recommander-la-journee-ia-transporteur"
     },
     {
+      "type": "page",
+      "slug": "chef-d-entreprise-apporteur-d-affaires"
+    },
+    {
       "type": "site",
       "href": "/fr/cas-concrets",
       "libelle": "Les cas concrets"

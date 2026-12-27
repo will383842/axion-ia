@@ -43,6 +43,9 @@ export const VAGUES_PAGES: ReadonlyArray<VaguePages> = [
       "contact-deja-equipe-prestataire-informatique",
       "parler-d-ia-a-un-dirigeant-que-vous-connaissez",
       "a-quelle-entreprise-proposer-la-journee-ia",
+      "etudiant-apporteur-d-affaires",
+      "teleprospecteur-apporteur-d-affaires",
+      "chef-d-entreprise-apporteur-d-affaires",
     ],
   },
   {
