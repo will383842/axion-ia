@@ -42,7 +42,8 @@
           }
         ],
         "paragraphes": [
-          "Un bureau et un conseil d'administration sont facultatifs : les statuts de chaque association disent qui décide. Voyez la fiche officielle : information générale, pas un conseil.",
+          "En principe, un bureau et un conseil d'administration sont facultatifs, et les statuts disent qui décide. Voyez la fiche officielle : information générale, pas un conseil.",
+          "Certaines associations ont pourtant un conseil obligatoire, par exemple celles qui gèrent un établissement social ou médico-social.",
           "Posez donc la question avant d'exposer votre idée. Selon les lieux, ce sera une présidente, un trésorier, un bureau réuni ou un directeur salarié.",
           "Parlez d'outils de travail, pas de militantisme : une association achète avec soin, et chaque dépense se justifie devant ses membres.",
           "Les associations qui emploient des salariés disposent d'un espace officiel sur le salariat, utile pour comprendre leur organisation."
@@ -188,7 +189,7 @@
         "points": [
           "Elle vous emploie, comme salarié à temps plein ou partiel : le contrat la refuse.",
           "Son fichier de membres ne doit jamais vous servir à prospecter d'autres personnes.",
-          "Ne votez pas cet achat sans avoir dit au bureau que vous y avez un intérêt.",
+          "Dites au bureau que vous y avez un intérêt, ne prenez pas part au vote, et signalez ce lien à Axion-IA.com : le contrat le demande.",
           "Ne laissez pas entendre qu'un outil remplacerait les bénévoles."
         ]
       }
@@ -311,7 +312,13 @@
   },
   "droit": [
     {
-      "phrase": "Un bureau et un conseil d'administration sont facultatifs : les statuts de chaque association disent qui décide.",
+      "phrase": "En principe, un bureau et un conseil d'administration sont facultatifs, et les statuts disent qui décide.",
+      "adresseOfficielle": "https://www.service-public.gouv.fr/particuliers/vosdroits/F1121",
+      "luLe": "2026-12-27",
+      "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
+    },
+    {
+      "phrase": "Certaines associations ont pourtant un conseil obligatoire, par exemple celles qui gèrent un établissement social ou médico-social.",
       "adresseOfficielle": "https://www.service-public.gouv.fr/particuliers/vosdroits/F1121",
       "luLe": "2026-12-27",
       "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]

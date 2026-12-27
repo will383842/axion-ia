@@ -273,7 +273,7 @@
         ],
         "sites": [
           {
-            "nom": "Insee, code 55.10Z",
+            "nom": "Insee, code 55.10Z (nomenclature de 2008)",
             "adresse": "https://www.insee.fr/fr/metadonnees/nafr2/sousClasse/55.10Z",
             "texte": "Hôtels et hébergement similaire."
           }

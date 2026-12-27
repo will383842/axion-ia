@@ -66,4 +66,144 @@ export const DROIT_VERIFIE: ReadonlyArray<RelectureDroit> = [
     date: "2026-12-27",
     relecteurs: ["relecture-droit-1", "relecture-droit-2"],
   },
+  {
+    slug: "apporteur-d-affaires-definition",
+    date: "2026-12-27",
+    relecteurs: ["relecture-droit-1", "relecture-droit-2"],
+  },
+  {
+    slug: "vdi-ou-apporteur-d-affaires",
+    date: "2026-12-27",
+    relecteurs: ["relecture-droit-1", "relecture-droit-2"],
+  },
+  {
+    slug: "agent-commercial-ou-apporteur-d-affaires",
+    date: "2026-12-27",
+    relecteurs: ["relecture-droit-1", "relecture-droit-2"],
+  },
+  {
+    slug: "vivre-de-l-apport-d-affaires",
+    date: "2026-12-27",
+    relecteurs: ["relecture-droit-1", "relecture-droit-2"],
+  },
+  {
+    slug: "courtier-assurance-apporteur-d-affaires",
+    date: "2026-12-27",
+    relecteurs: ["relecture-droit-1", "relecture-droit-2"],
+  },
+  {
+    slug: "salarie-apporteur-d-affaires",
+    date: "2026-12-27",
+    relecteurs: ["relecture-droit-1", "relecture-droit-2"],
+  },
+  {
+    slug: "commercial-salarie-ou-apporteur-d-affaires",
+    date: "2026-12-27",
+    relecteurs: ["relecture-droit-1", "relecture-droit-2"],
+  },
+  {
+    slug: "creer-une-micro-entreprise-apporteur-d-affaires",
+    date: "2026-12-27",
+    relecteurs: ["relecture-droit-1", "relecture-droit-2"],
+  },
+  {
+    slug: "facturer-une-commission-d-apporteur-d-affaires",
+    date: "2026-12-27",
+    relecteurs: ["relecture-droit-1", "relecture-droit-2"],
+  },
+  {
+    slug: "contrat-apporteur-d-affaires-clause-par-clause",
+    date: "2026-12-27",
+    relecteurs: ["relecture-droit-1", "relecture-droit-2"],
+  },
+  {
+    slug: "glossaire-apporteur-d-affaires",
+    date: "2026-12-27",
+    relecteurs: ["relecture-droit-1", "relecture-droit-2"],
+  },
+  {
+    slug: "recommander-la-journee-ia-cabinet-dentaire",
+    date: "2026-12-27",
+    relecteurs: ["relecture-droit-1", "relecture-droit-2"],
+  },
+  {
+    slug: "recommander-la-journee-ia-cabinet-d-avocats",
+    date: "2026-12-27",
+    relecteurs: ["relecture-droit-1", "relecture-droit-2"],
+  },
+  {
+    slug: "recommander-la-journee-ia-viticulteur",
+    date: "2026-12-27",
+    relecteurs: ["relecture-droit-1", "relecture-droit-2"],
+  },
+  {
+    slug: "recommander-la-journee-ia-aide-a-domicile",
+    date: "2026-12-27",
+    relecteurs: ["relecture-droit-1", "relecture-droit-2"],
+  },
+  {
+    slug: "recommander-la-journee-ia-cooperative-agricole",
+    date: "2026-12-27",
+    relecteurs: ["relecture-droit-1", "relecture-droit-2"],
+  },
+  {
+    slug: "recommander-la-journee-ia-mairie",
+    date: "2026-12-27",
+    relecteurs: ["relecture-droit-1", "relecture-droit-2"],
+  },
+  {
+    slug: "fonctionnaire-apporteur-d-affaires",
+    date: "2026-12-27",
+    relecteurs: ["relecture-droit-1", "relecture-droit-2"],
+  },
+  {
+    slug: "code-ape-apporteur-d-affaires",
+    date: "2026-12-27",
+    relecteurs: ["relecture-droit-1", "relecture-droit-2"],
+  },
+  {
+    slug: "demandeur-d-emploi-apporteur-d-affaires",
+    date: "2026-12-27",
+    relecteurs: ["relecture-droit-1", "relecture-droit-2"],
+  },
+  {
+    slug: "vrp-ou-apporteur-d-affaires",
+    date: "2026-12-27",
+    relecteurs: ["relecture-droit-1", "relecture-droit-2"],
+  },
+  {
+    slug: "impot-sur-les-commissions-d-apporteur-d-affaires",
+    date: "2026-12-27",
+    relecteurs: ["relecture-droit-1", "relecture-droit-2"],
+  },
+  {
+    slug: "assurance-et-responsabilite-apporteur-d-affaires",
+    date: "2026-12-27",
+    relecteurs: ["relecture-droit-1", "relecture-droit-2"],
+  },
+  {
+    slug: "parler-de-l-offre-sur-les-reseaux-sociaux",
+    date: "2026-12-27",
+    relecteurs: ["relecture-droit-1", "relecture-droit-2"],
+  },
+  {
+    slug: "recommander-la-journee-ia-etude-notariale",
+    date: "2026-12-27",
+    relecteurs: ["relecture-droit-1", "relecture-droit-2"],
+  },
+  {
+    slug: "recommander-la-journee-ia-association",
+    date: "2026-12-27",
+    relecteurs: ["relecture-droit-1", "relecture-droit-2"],
+  },
+  {
+    slug: "accord-du-dirigeant-avant-de-donner-son-contact",
+    date: "2026-12-27",
+    relecteurs: ["relecture-droit-1", "relecture-droit-2"],
+  },
+  {
+    slug: "recommander-la-journee-ia-federation",
+    date: "2026-12-27",
+    relecteurs: ["relecture-droit-1", "relecture-droit-2"],
+  },
 ];

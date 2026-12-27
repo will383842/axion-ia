@@ -298,7 +298,7 @@
         ],
         "sites": [
           {
-            "nom": "INSEE : code 85.59A, formation continue d'adultes",
+            "nom": "INSEE : code 85.59A (nomenclature de 2008), formation continue d'adultes",
             "adresse": "https://www.insee.fr/fr/metadonnees/nafr2/sousClasse/85.59A",
             "texte": "La définition officielle de cette sous-classe d'activité."
           }

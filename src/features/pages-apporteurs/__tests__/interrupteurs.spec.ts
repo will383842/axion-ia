@@ -62,7 +62,11 @@ describe("première ouverture", () => {
 
   it("chaque page de droit ouverte a deux relecteurs différents et une date", () => {
     const droit = PAGES_OUVERTES.filter((s) => entreeParSlug(s)!.droit);
-    expect(DROIT_VERIFIE.map((r) => r.slug).sort()).toEqual([...droit].sort());
+    const relues = DROIT_VERIFIE.map((r) => r.slug);
+    expect(relues).toEqual(expect.arrayContaining([...droit]));
+    expect(new Set(relues).size).toBe(relues.length);
+    // Relue d'avance, pas encore ouverte : permis, si le registre la marque « droit ».
+    for (const slug of relues) expect(entreeParSlug(slug)?.droit).toBe(true);
     for (const r of DROIT_VERIFIE) {
       expect(r.date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
       expect(new Set(r.relecteurs).size).toBe(2);
