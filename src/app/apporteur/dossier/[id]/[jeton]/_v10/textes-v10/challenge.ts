@@ -11,6 +11,9 @@ export const TEXTES_CHALLENGE_V10 = {
   fini: (le: string) => premierDuMois(`Période terminée le ${le}`),
   arrete: (le: string) => premierDuMois(`Challenge arrêté le ${le}`),
   periode: (periode: string) => premierDuMois(`Journées IA facturées ${periode}`),
+  votrePeriode: (periode: string) =>
+    premierDuMois(`Votre période : Journées IA facturées ${periode}`),
+  contratSigne: "Contrat signé",
   palier: (n: number, montant: string) =>
     `À partir de ${n} ${n > 1 ? "Journées IA comptées" : "Journée IA comptée"}\u00a0: ${montant} HT en tout`,
   conditions: (paiementJusquAu: string | null) =>

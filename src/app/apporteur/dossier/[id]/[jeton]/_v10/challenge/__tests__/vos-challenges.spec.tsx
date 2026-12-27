@@ -360,11 +360,11 @@ describe("challenges finis et genres", () => {
     expect(await html()).toMatch(/comptées?\u00a0: /);
   });
 
-  it("seuls les genres mensuel, temps fort, annuel (ou sans genre) sont lus", async () => {
+  it("seuls les genres mensuel, temps fort, annuel, démarrage (ou sans genre) sont lus", async () => {
     await html();
     expect(h.findMany.mock.calls[0]![0].where.OR).toEqual([
       { niveau: null },
-      { niveau: { in: ["mensuel", "temps_fort", "annuel"] } },
+      { niveau: { in: ["mensuel", "temps_fort", "annuel", "demarrage"] } },
     ]);
   });
 

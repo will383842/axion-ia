@@ -26,8 +26,11 @@ import { lireAvancements, type AvancementChallenge } from "./avancement";
 const JOURS_APRES_LA_FIN = 120;
 /** Au-delà, seul un challenge où une prime attend encore est montré. */
 const JOURS_DE_RECHERCHE = 400;
-/** Les autres genres (cooptation, démarrage, entrants) ont leurs propres lots et leurs propres textes. */
-const NIVEAUX_MONTRES = ["mensuel", "temps_fort", "annuel"];
+/**
+ * Les autres genres (cooptation, entrants) ont leurs propres lots et leurs propres textes. « Premiers pas »
+ * (`demarrage`, lot 5-E7) n'a de carte que pour qui il a commencé : la période est celle de la personne.
+ */
+const NIVEAUX_MONTRES = ["mensuel", "temps_fort", "annuel", "demarrage"];
 const PRIME_EN_ATTENTE: ReadonlySet<string> = new Set([
   "enregistree",
   "validee",
@@ -37,6 +40,8 @@ const PRIME_EN_ATTENTE: ReadonlySet<string> = new Set([
 const JOURS_AVANT_LE_DEBUT = 45;
 
 export interface ChallengeVu {
+  /** Ce qui change à l'écran (lot 5-E7) ; absent : la carte ordinaire d'un challenge. */
+  genre?: "premiers_pas" | "carte_annee";
   vue: VueEncartChallenge;
   moment: "en_cours" | "a_venir" | "fini";
   arreteLe: string | null;
@@ -137,24 +142,38 @@ export async function lireVosChallenges(
       .flatMap(({ ligne, vue }, i): ChallengeVu[] => {
         const archiveLe =
           ligne.statut === "archive" && ligne.archiveAt ? jourParisDe(ligne.archiveAt) : null;
+        const avancement = avancements.get(ligne.id) ?? null;
+        const premiersPas = ligne.niveau === "demarrage";
+        // Sans relevé, il n'est pas ouvert à cette personne (pas encore commencé, ou jamais) : rien.
+        if (premiersPas && avancement === null) return [];
+        // Sa période à elle, telle que le serveur l'a lue : elle seule dit « terminé ».
+        const propre =
+          premiersPas && avancement !== null && avancement !== "indisponible"
+            ? avancement.periode
+            : null;
+        const finLe = propre?.finLe ?? vue.finLe;
         // Archivé APRÈS sa fin : simple rangement, jamais « arrêté ».
-        const arreteLe = archiveLe !== null && archiveLe <= vue.finLe ? archiveLe : null;
+        const arreteLe = archiveLe !== null && archiveLe <= finLe ? archiveLe : null;
         const moment =
-          arreteLe !== null || vue.finLe < aujourdhui
+          arreteLe !== null || finLe < aujourdhui
             ? "fini"
-            : vue.debutLe > aujourdhui
+            : (propre?.debutLe ?? vue.debutLe) > aujourdhui
               ? "a_venir"
               : "en_cours";
-        const avancement = avancements.get(ligne.id) ?? null;
         const aAccepter = attendus.has(ligne.id);
         const primeAttend =
           avancement !== null &&
           avancement !== "indisponible" &&
           avancement.prime !== null &&
           PRIME_EN_ATTENTE.has(avancement.prime.etat);
-        if (vue.finLe < limite && !primeAttend && !aAccepter) return [];
+        if (finLe < limite && !primeAttend && !aAccepter) return [];
         return [
           {
+            ...(premiersPas
+              ? { genre: "premiers_pas" as const }
+              : ligne.niveau === "annuel"
+                ? { genre: "carte_annee" as const }
+                : {}),
             vue,
             arreteLe,
             aujourdhui,
