@@ -6,7 +6,8 @@
  * qu'une prime existe en base. L'interface ne calcule rien.
  *
  * Éteint (ou hors espace V10) : `{ etat: "eteint" }`, sans aucune lecture.
- * Les Premiers pas et la présentation d'un contact n'ont pas encore de ligne ici : `absent`.
+ * Premiers pas (lot 5-E2) : la période est celle de l'apporteur, et un niveau atteint s'allume sans attendre
+ * sa fin. La présentation d'un contact n'a pas encore de ligne ici : `absent`.
  */
 import { prisma } from "@/lib/prisma";
 
@@ -18,6 +19,7 @@ import {
   type PreuveJournee,
 } from "./challenge-constat";
 import { controlerRapports } from "./challenge-controle-comptage";
+import { periodePremiersPas } from "./challenge-premiers-pas";
 import {
   attenteApresRapport,
   challengeConstatable,
@@ -43,6 +45,7 @@ import { CONTRAT_DEJA_REGARDE, preuvesSousContrat } from "./prime-contrat-comman
 import { reglementRegardeLaCommande } from "./contrat-primes-reglement";
 import { voiesDesPrimes } from "./primes-contrat-en-vigueur";
 import { signalerErreurReseau } from "./signaler";
+import { dateLimite } from "./versement-mensuel-regles";
 
 /** Jours entre la fin du contrôle (ou la date limite de paiement) et la date de versement promise. */
 export const DELAI_VERSEMENT_JOURS_DEFAUT = 35;
@@ -100,8 +103,8 @@ export interface LigneAvancement {
 export type ResultatAvancement =
   | { etat: "eteint" }
   /**
-   * Challenge inconnu, pas encore commencé, d'avant les niveaux, d'un genre qui n'a pas de ligne ici, ou
-   * dont le règlement exclut tout décompte : aucun relevé.
+   * Challenge inconnu, pas encore commencé (pour cet apporteur), d'avant les niveaux, d'un genre qui n'a
+   * pas de ligne ici, ou dont le règlement exclut tout décompte : aucun relevé.
    */
   | { etat: "absent" }
   /** Une source ne se lit pas : ne rien afficher plutôt qu'un chiffre faux. */
@@ -119,20 +122,29 @@ function plusJours(jour: string, n: number): string {
 const ecartJours = (a: string, b: string): number =>
   Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86_400_000);
 
+/** Versement mensuel (contrat 2.13). Un règlement publié avant garde son délai en jours. */
+const verseAuDixDuMois = (reglement: string): boolean =>
+  /au plus tard le 10 du mois qui suit/i.test(reglement.replace(/\s+/g, " "));
+
 /**
  * « Versée au plus tard le » : la plus tardive de la date limite de paiement et du jour validable, plus le
- * délai. Le jour validable vaut déjà « rapport + attente ». Nulle sans date limite, sans jour validable,
- * ou si le règlement n'attend aucun rapport : il porte alors sa propre phrase, on n'en promet pas une autre.
+ * délai ; ou le 10 du mois qui suit, si c'est la règle du règlement. Le jour validable vaut déjà « rapport +
+ * attente ». Nulle sans date limite, sans jour validable, ou si le règlement n'attend aucun rapport : il
+ * porte alors sa propre phrase, on n'en promet pas une autre.
  */
 export function verseeAuPlusTard(e: {
   attenteAuReglement: boolean;
   paiementJusquAu: string | null;
   validableAPartirDe: string | null;
   delaiJours: number;
+  auDixDuMoisSuivant?: boolean;
 }): string | null {
   const { paiementJusquAu: limite, validableAPartirDe: validable } = e;
   if (!e.attenteAuReglement || limite === null || validable === null) return null;
-  return plusJours(limite > validable ? limite : validable, e.delaiJours);
+  const depart = limite > validable ? limite : validable;
+  return e.auDixDuMoisSuivant
+    ? dateLimite(depart.slice(0, 7)).jour
+    : plusJours(depart, e.delaiJours);
 }
 
 /**
@@ -396,6 +408,9 @@ export async function avancementChallenge(
   }
 }
 
+const numerosDesPieces = (preuves: unknown): string[] =>
+  (Array.isArray(preuves) ? preuves : []).map((p) => String((p as { numero?: unknown }).numero));
+
 async function calculer(
   apporteurId: string,
   challengeId: string,
@@ -408,6 +423,7 @@ async function calculer(
       id: true,
       titre: true,
       statut: true,
+      publieAt: true,
       archiveAt: true,
       debutLe: true,
       finLe: true,
@@ -423,30 +439,29 @@ async function calculer(
       produit: true,
       produitsEligibles: true,
       prixNetMinimumCents: true,
+      critere: true,
+      affiche: true,
+      reglementSha256: true,
       dureeIndividuelleJours: true,
       departAuPlusTotLe: true,
       entrantsDepuis: true,
       entrantsJusquAu: true,
-      critere: true,
-      affiche: true,
-      reglementSha256: true,
       acceptationRequise: true,
     },
   });
   if (!c) return { etat: "absent" };
-  const debutLe = enJour(c.debutLe);
-  const finLe = enJour(c.finLe);
   const niveau = niveauDe(c);
+  const premiersPas = niveau === "demarrage";
   if (
     c.niveau === null ||
     reglementExclutToutDecompte(c.reglement) ||
     niveau === "cooptation" ||
-    niveau === "demarrage" ||
+    (premiersPas && !c.dureeIndividuelleJours) ||
     c.typeLigne === "presentes" ||
-    aujourdhui < debutLe ||
+    aujourdhui < enJour(c.debutLe) ||
     !challengeConstatable({
-      debutLe,
-      finLe,
+      debutLe: enJour(c.debutLe),
+      finLe: enJour(c.finLe),
       statut: c.statut as StatutChallenge,
       archiveJour: c.archiveAt ? jourParisDe(c.archiveAt) : null,
     })
@@ -472,19 +487,30 @@ async function calculer(
       fenetrePaiementJusquAu: true,
     },
   });
-  // Sa fenêtre enregistrée et, créée à la main, ses seules pièces : comme au constat et au clic.
-  const propres = {
-    fenetreEnregistree: enBase ? fenetreDeLaPrime(enBase) : null,
-    ...(enBase?.creeePar
-      ? {
-          pieces: (Array.isArray(enBase.preuves) ? enBase.preuves : []).map((p) =>
-            String((p as { numero?: unknown }).numero),
-          ),
-        }
-      : {}),
-  };
+  // Premiers pas : SA période (contresignature, ou la fenêtre écrite sur sa prime).
+  const propre = premiersPas
+    ? periodePremiersPas(
+        c,
+        apporteur.signeParSocieteAt ? jourParisDe(apporteur.signeParSocieteAt) : null,
+        enBase,
+      )
+    : null;
+  if (premiersPas && (!propre || aujourdhui < propre.debutLe)) return { etat: "absent" };
+  const debutLe = propre?.debutLe ?? enJour(c.debutLe);
+  const finLe = propre?.finLe ?? enJour(c.finLe);
+  // Le délai de versement part de la date limite commune. Premiers pas : chaque niveau a sa propre date, comptée
+  // depuis SON paiement (déjà dans le jour validable), ou depuis la publication si elle est plus tardive.
+  const departDuDelai = premiersPas
+    ? c.publieAt && jourParisDe(c.publieAt)
+    : c.paiementJusquAu && enJour(c.paiementJusquAu);
   const recompte = await recompterPrime(
-    { ...c, seuil: paliers[0]!.seuil, ...propres },
+    {
+      ...c,
+      seuil: paliers[0]!.seuil,
+      // Comme à la validation : la fenêtre écrite sur la prime ; créée à la main, ses seules pièces.
+      fenetreEnregistree: enBase ? fenetreDeLaPrime(enBase) : null,
+      ...(enBase?.creeePar ? { pieces: numerosDesPieces(enBase.preuves) } : {}),
+    },
     apporteurId,
     estPrimeRetablie(enBase?.motif),
     () => ventesUneSeuleFois(maintenant),
@@ -510,11 +536,12 @@ async function calculer(
   const couverts = refuse ? [] : paliersCouverts(paliers, preuves, contrat);
   const couvert = couverts.at(-1)?.palier ?? null;
   const argent = await argentEnregistre(c.id, apporteurId, c.primeHtCents, couvert);
-  // Une marche ne s'allume qu'une fois la période close (le virement déjà fait reste dit).
+  // Une marche ne s'allume qu'une fois la période close (le virement déjà fait reste dit). Premiers pas :
+  // la prime naît au franchissement, sa marche s'allume avec elle.
   const close = aujourdhui > finLe;
   const etats = paliers.map((p) => {
     const e = argent.etatDe(p);
-    return { p, ...(close || e.verseeLe ? e : NEUTRE) };
+    return { p, ...(premiersPas || close || e.verseeLe ? e : NEUTRE) };
   });
   const aDater = etats.some((e) => e.etat !== "neutre" && !e.verseeLe);
   const contestees = aDater ? await ventesContestees(apporteurId, preuves) : new Set<string>();
@@ -541,9 +568,10 @@ async function calculer(
       validableAPartirDe: validable,
       verseeAuPlusTard: verseeAuPlusTard({
         attenteAuReglement: attenteApresRapport(c.reglement) !== null,
-        paiementJusquAu: c.paiementJusquAu ? enJour(c.paiementJusquAu) : null,
+        paiementJusquAu: departDuDelai,
         validableAPartirDe: validable,
         delaiJours,
+        auDixDuMoisSuivant: verseAuDixDuMois(c.reglement),
       }),
       verseeLe,
     };
