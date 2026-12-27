@@ -21,6 +21,7 @@ export function Pied({
   t,
   decision,
   familleAncienne,
+  piedNeutre,
   footerComplet,
   espaceApporteur,
   unsubscribeLabel,
@@ -29,6 +30,8 @@ export function Pied({
   t: TextesChassis;
   decision: DecisionPied;
   familleAncienne: "A" | "B" | "C" | "D";
+  /** Famille A : l'envoi ne suit aucune action du destinataire, le pied n'en évoque aucune. */
+  piedNeutre: boolean;
   footerComplet: boolean;
   espaceApporteur: boolean;
   unsubscribeLabel: string | undefined;
@@ -89,9 +92,9 @@ export function Pied({
               <br />
               {familleAncienne === "A" ? (
                 <>
-                  {t.autoNotice}
+                  {piedNeutre ? t.autoNoticeNeutre : t.autoNotice}
                   <br />
-                  {t.autoNoticeAsk}{" "}
+                  {piedNeutre ? t.autoNoticeAskNeutre : t.autoNoticeAsk}{" "}
                   <Link href={`mailto:${EMAIL_LEGAL.contactEmail}`} style={LIEN}>
                     {EMAIL_LEGAL.contactEmail}
                   </Link>

@@ -71,6 +71,7 @@ import {
   LEAD_APPORTEUR_ETAPE,
   captureDossierSchema,
 } from "@/lib/commercial-application/lead-apporteur";
+import { codeDeLAdresse, presenterApresLaReponse } from "./code-presentation";
 import {
   planifierKitDossierCommence,
   planifierRelancesLeadApporteur,
@@ -176,6 +177,16 @@ export async function capturerContactDossierAction(
 
     // Rendez-vous déjà pris par cette personne (avant sa fiche) : rattachement rétroactif. Ne lève jamais.
     await rattacherOrphelinsDeLaFiche(submission.id);
+
+    // La PREMIÈRE ligne de la personne est celle-ci : sans cet appel, la candidature envoyée ensuite la trouverait
+    // « déjà connue » et le code ne serait jamais enregistré.
+    // « Présenté par » : après la réponse, ne lève jamais, sans effet réglage éteint ou sans code.
+    presenterApresLaReponse({
+      submissionId: submission.id,
+      codeDuLien: codeDeLAdresse((await headers()).get("referer")),
+      candidat: { email: d.email, telephone: d.telephone },
+      entetes: await headers(),
+    });
 
     // 🔴 La preuve porte le texte AFFICHÉ à l'écran 1 — celui du dossier :
     // « J'accepte que mes informations soient utilisées pour l'étude de ma
