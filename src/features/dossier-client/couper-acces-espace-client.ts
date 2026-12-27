@@ -215,19 +215,20 @@ export type MotifRetraitAcces = Exclude<MotifDeRetrait, "fusion">;
 /**
  * Retire des membres et révoque TOUS leurs liens et sessions (lot L4). Membres déjà retirés compris
  * pour la révocation ; leur date et leur motif de retrait ne changent pas. Rend le nombre de retraits.
- * Verrouille la fiche, puis ses membres, comme la fusion. `parAdminId` : le compte de la console dont le
- * geste retire l'accès ; absent, le journal dit `systeme`.
+ * Verrouille la fiche, puis ses membres, comme la fusion. `acteur` : une chaîne est le compte de la console
+ * dont le geste retire l'accès ; absent ou `null`, le journal dit `systeme` ; un acteur s'écrit tel quel.
  */
 export async function retirerMembresEspaceClient(
   tx: Tx,
   qui: { readonly clientId: string; readonly id?: string; readonly contactId?: string },
   motif: MotifRetraitAcces,
-  parAdminId?: string | null,
+  acteur?: string | null | ActeurAcces,
 ): Promise<number> {
   await verrouillerFiches(tx, [qui.clientId]);
   await verrouillerMembres(tx, [qui.clientId]);
   const membres = await tx.espaceClientMembre.findMany({ where: { ...qui }, select: MEMBRE_LU });
-  return retirerEtRevoquer(tx, membres, motif, acteurConsole(parAdminId));
+  const par = typeof acteur === "object" && acteur !== null ? acteur : acteurConsole(acteur);
+  return retirerEtRevoquer(tx, membres, motif, par);
 }
 
 /**
