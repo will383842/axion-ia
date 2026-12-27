@@ -1,0 +1,340 @@
+{
+  "slug": "recommander-la-journee-ia-atelier-d-usinage",
+  "titre": "Comment présenter La Journée IA à un atelier d'usinage ?",
+  "description": "Arrêts de machine, petites séries, client qui pèse lourd : des exemples types pour présenter La Journée IA à un dirigeant d'atelier de mécanique.",
+  "h1": "Comment présenter La Journée IA à un atelier d'usinage ?",
+  "h1Accent": "atelier d'usinage",
+  "reponse": "Partez d'un souci d'atelier, comme une machine qui s'arrête ou un client qui paie tard. Proposez ensuite au dirigeant d'être présenté à Axion-IA.com, sans lui parler de programmation.",
+  "chapo": "Un sous-traitant de mécanique vit au rythme de ses machines et de ses donneurs d'ordre. C'est par là que la conversation démarre.",
+  "fil": "Auprès d'un atelier d'usinage",
+  "misAJour": "2026-12-27",
+  "illustration": {
+    "nom": "atelier",
+    "mots": ["Arrêts", "Petites séries", "Charge"],
+    "taille": "pme"
+  },
+  "faitMetier": {
+    "texte": "Dans l'exemple type sur la sous-traitance, le chef d'atelier décide de chaque envoi à un confrère et le dirigeant fixe la règle.",
+    "sources": [
+      {
+        "type": "site",
+        "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+        "citation": "Le chef d'atelier décide de chaque envoi ; le dirigeant fixe la règle."
+      }
+    ]
+  },
+  "casLies": ["ME-34", "ME-45", "NV-02", "NV-07", "NV-14", "NV-20"],
+  "sections": [
+    {
+      "id": "cas",
+      "intertitre": "Quels exemples lui citer ?",
+      "accent": "citer",
+      "fond": "sable",
+      "bloc": {
+        "type": "cas-concrets",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Ce que coûte vraiment chaque arrêt et chaque pièce jetée"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Les arrêts de machine expliqués et les entretiens anticipés"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Gardez en atelier le travail que vos machines peuvent faire"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Gagnez sur vos petites séries en facturant le temps de lancement"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Raccourcissez les retards de votre premier client, faits à l'appui"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Voyez le creux venir et relancez avant que l'atelier s'arrête"
+          }
+        ],
+        "intro": "Six fiches types publiées sur le site : le coût des arrêts et des rebuts, l'entretien des machines, la sous-traitance, les petites séries, un gros client lent à payer et le creux de charge."
+      }
+    },
+    {
+      "id": "soucis",
+      "intertitre": "Quels soucis reconnaît un dirigeant d'atelier ?",
+      "accent": "dirigeant",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "bulles",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "La machine s'est encore arrêtée mardi"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "la ligne « sous-traitance » grossit depuis trois exercices"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Il passe la semaine à appeler des clients au hasard"
+          }
+        ],
+        "bulles": [
+          {
+            "question": "La dernière panne sur la machine clé, est-ce que quelqu'un l'a notée ?",
+            "origine": "cas-publie"
+          },
+          {
+            "question": "Vous envoyez des pièces chez un confrère alors qu'un centre attend ?",
+            "origine": "cas-publie"
+          },
+          {
+            "question": "Comment voyez-vous venir une semaine creuse ?",
+            "origine": "cas-publie"
+          },
+          {
+            "question": "Qui relance les devis restés sans réponse ?",
+            "origine": "piste"
+          }
+        ]
+      }
+    },
+    {
+      "id": "apport",
+      "intertitre": "Que lui apporte La Journée IA ?",
+      "accent": "apporte",
+      "fond": "peche",
+      "bloc": {
+        "type": "offre",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.3"
+          }
+        ],
+        "paragraphes": [
+          "Elle se tient dans l'entreprise, avec les personnes concernées. Le dirigeant y regarde ses propres tâches de bureau et d'atelier ; le programme et le tarif sont détaillés sur la page de l'offre.",
+          "Aucun gain ne s'annonce d'avance. Votre rôle est de dire qu'un échange vaut la peine, pas d'expliquer ce que l'équipe fera."
+        ]
+      }
+    },
+    {
+      "id": "metallerie",
+      "intertitre": "Et pour une métallerie ou une chaudronnerie ?",
+      "accent": "chaudronnerie",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "atelier de chaudronnerie avec bureau attenant"
+          }
+        ],
+        "paragraphes": [
+          "La fiche sur les retards du premier client se passe dans une chaudronnerie de soixante salariés : le dirigeant et la personne qui tient l'administratif font les comptes en fin de mois.",
+          "Une métallerie de petite taille peut aussi écouter. Retenez ce qui l'occupe : le temps passé à préparer un chantier et ce qu'il rapporte."
+        ]
+      }
+    },
+    {
+      "id": "phrase",
+      "intertitre": "Quelle phrase suffit pour ouvrir la porte ?",
+      "accent": "phrase",
+      "fond": "sable",
+      "bloc": {
+        "type": "coches",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.4"
+          }
+        ],
+        "points": [
+          "« Je connais une entreprise qui passe une journée chez vous pour regarder où l'IA peut servir. Voulez-vous que je vous présente ? »",
+          "Laissez les questions techniques à l'équipe, même si le dirigeant est curieux.",
+          "Ne promettez ni machine pilotée, ni rebuts en moins, ni délai.",
+          "Demandez son accord avant de transmettre ses coordonnées."
+        ]
+      }
+    },
+    {
+      "id": "structures",
+      "intertitre": "Quels ateliers avez-vous en tête ?",
+      "accent": "ateliers",
+      "fond": "peche",
+      "bloc": {
+        "type": "exemples",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "atelier d'usinage"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "atelier de chaudronnerie"
+          }
+        ],
+        "exemples": [
+          {
+            "titre": "Un décolleteur qui sert plusieurs secteurs",
+            "texte": "Plusieurs dizaines de salariés, un responsable de production et un carnet de commandes à tenir : le dirigeant cherche à lisser la charge.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Une chaudronnerie d'une quarantaine de personnes",
+            "texte": "Un donneur d'ordre pèse lourd dans les ventes et les règlements arrivent tard.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Une métallerie artisanale",
+            "texte": "Le gérant devise le soir et pose ses garde-corps le jour.",
+            "taille": "petite",
+            "artisan": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "suite",
+      "intertitre": "Que se passe-t-il après votre présentation ?",
+      "accent": "après",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "pour une durée de **60 jours**"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2-11.ts",
+            "citation": "à la **réservation du premier rendez-vous**"
+          }
+        ],
+        "paragraphes": [
+          "Vous déclarez l'atelier par le formulaire. L'établissement vous est réservé 60 jours, puis attribué 6 mois si son dirigeant réserve un premier rendez-vous dans ce délai."
+        ]
+      }
+    },
+    {
+      "id": "commission",
+      "intertitre": "Que touchez-vous si l'atelier achète ?",
+      "accent": "achète",
+      "fond": "sable",
+      "bloc": {
+        "type": "formule",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.2"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.1"
+          }
+        ],
+        "forme": "courte"
+      }
+    },
+    {
+      "id": "code",
+      "intertitre": "Sous quel code d'activité le reconnaître ?",
+      "accent": "code",
+      "fond": "peche",
+      "bloc": {
+        "type": "sites-officiels",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          }
+        ],
+        "sites": [
+          {
+            "nom": "INSEE : code 25.62B, mécanique industrielle",
+            "adresse": "https://www.insee.fr/fr/metadonnees/nafr2/sousClasse/25.62B",
+            "texte": "Ce que l'institut statistique range sous ce code."
+          }
+        ]
+      }
+    }
+  ],
+  "liens": [
+    {
+      "type": "cas",
+      "id": "ME-34"
+    },
+    {
+      "type": "cas",
+      "id": "ME-45"
+    },
+    {
+      "type": "cas",
+      "id": "NV-02"
+    },
+    {
+      "type": "cas",
+      "id": "NV-07"
+    },
+    {
+      "type": "cas",
+      "id": "NV-14"
+    },
+    {
+      "type": "cas",
+      "id": "NV-20"
+    },
+    {
+      "type": "page",
+      "slug": "recommander-la-journee-ia-industriel"
+    },
+    {
+      "type": "page",
+      "slug": "message-pour-presenter-un-dirigeant"
+    },
+    {
+      "type": "page",
+      "slug": "la-journee-ia-ce-que-vous-recommandez"
+    },
+    {
+      "type": "site",
+      "href": "/fr/journee-ia",
+      "libelle": "La page de La Journée IA"
+    }
+  ],
+  "appel": {
+    "intertitre": "Un atelier vous vient à l'esprit ?",
+    "accent": "atelier",
+    "texte": "Venez en parler en rendez-vous, avec ce que vous avez vu dans ses locaux et le souci qui revient."
+  }
+}
