@@ -6,6 +6,8 @@
  * Angle mort : une valeur passée en paramètre à une fonction change de nom sans être suivie.
  */
 
+import path from "node:path";
+
 import ts from "typescript";
 
 export const MODULE_PERIMETRE = "perimetre-espace-client.ts";
@@ -274,10 +276,15 @@ export const DOSSIER_DANS_SRC = "server/qualiopi/espace-client/";
 const CHEMIN_PERIMETRE = DOSSIER_DANS_SRC + MODULE_PERIMETRE;
 const CHEMIN_PIECES = DOSSIER_DANS_SRC + MODULE_PIECES;
 
-/** Un module du dossier, vu d'un fichier de `src`. */
+/** Un module du dossier, vu d'un fichier de `src` : par l'alias `@/` ou par un chemin relatif. */
 function vientDuDossier(fichier: string, cible: string): boolean {
-  if (/qualiopi\/espace-client\//.test(cible)) return true;
-  return fichier.startsWith(DOSSIER_DANS_SRC) && /^\.\.?\//.test(cible);
+  if (/qualiopi\/espace-client(?:\/|$)/.test(cible)) return true;
+  const chemin = cible.startsWith("@/")
+    ? cible.slice(2)
+    : /^\.\.?(?:\/|$)/.test(cible)
+      ? `${path.posix.dirname(fichier)}/${cible}`
+      : null;
+  return chemin !== null && `${path.posix.normalize(chemin)}/`.startsWith(DOSSIER_DANS_SRC);
 }
 
 /**

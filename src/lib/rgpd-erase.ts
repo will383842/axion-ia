@@ -3017,8 +3017,10 @@ export const EXCEPTIONS_EFFACEMENT_DOSSIER: ReadonlyArray<{
     // exceptions ; `la-fusion-coupe-les-acces-de-l-espace-client.spec.ts` l'y oblige.
     modele: "EspaceClientMembre",
     motif:
-      "aucun nom ni adresse dans la ligne (ils sont dans `client_contacts`, pseudonymisé ici) ; aucun " +
-      "accès ne peut encore être créé ; le retrait à l'effacement est livré avec l'invitation (lot L4).",
+      "aucun nom ni adresse en clair dans la ligne (le nom est dans `client_contacts`, pseudonymisé ici) ; " +
+      "l'empreinte à clé de l'adresse invitée y est, comme dans `client_contact_adresses` qui la garde " +
+      "aussi ; aucun accès ne peut encore être créé ; le retrait à l'effacement est livré avec " +
+      "l'invitation (lot L4).",
   },
   {
     modele: "EspaceClientLien",

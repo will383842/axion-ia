@@ -1,6 +1,6 @@
 /**
  * M1 de l'espace client (ADR 0086, lot L2) est ADDITIVE : trois tables neuves, rien d'existant touché.
- * Aucun jeton en clair. Le retour arrière met de côté, sans rien détruire.
+ * Jetons et adresse invitée : des empreintes seulement. Le retour arrière met de côté, sans rien détruire.
  */
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
@@ -24,13 +24,17 @@ const instructions = (sql: string): string[] =>
     .map((i) => i.trim())
     .filter(Boolean);
 
-/** Les instructions qui ne sont pas la création d'une de nos tables ou d'un de leurs index. */
+/** Les deux seuls réglages permis : l'attente d'un verrou est bornée, puis remise à sa valeur. */
+const BORNE = "SET lock_timeout = '5s'";
+const REMISE = "RESET lock_timeout";
+
+/** Les instructions qui ne sont ni un de ces réglages, ni la création d'une table ou d'un index. */
 const intrus = (sql: string): string[] => {
   const nos = TABLES.map(([t]) => t).join("|");
   const permise = new RegExp(
     `^CREATE (?:TABLE "(?:${nos})" \\(|(?:UNIQUE )?INDEX "espace_client_\\w+" ON "(?:${nos})"\\()`,
   );
-  return instructions(sql).filter((i) => !permise.test(i));
+  return instructions(sql).filter((i) => i !== BORNE && i !== REMISE && !permise.test(i));
 };
 
 const migration = lire("migration.sql");
@@ -49,8 +53,17 @@ describe("migration espace_client_acces : additive", () => {
     'CREATE INDEX "espace_client_x" ON "clients"("id");',
     'UPDATE "clients" SET "siren" = NULL;',
     "CREATE TYPE r AS ENUM ('a');",
+    "SET lock_timeout = '0';",
+    "SET session_replication_role = replica;",
+    "RESET ALL;",
   ])("contre-témoin : %s", (ajout) => {
     expect(intrus(`${migration}\n${ajout}`)).toHaveLength(1);
+  });
+
+  it("borne l'attente d'un verrou en tête et la remet à la fin, une seule fois", () => {
+    const toutes = instructions(migration);
+    expect([toutes[0], toutes.at(-1)]).toEqual([BORNE, REMISE]);
+    expect(toutes.filter((i) => /lock_timeout/.test(i))).toHaveLength(2);
   });
 
   it("est postérieure à 20261227090000", () => {
@@ -76,7 +89,19 @@ describe("migration espace_client_acces : additive", () => {
     expect(migration).not.toMatch(/ON DELETE (?:CASCADE|SET NULL)/);
   });
 
-  it("aucun jeton en clair : une seule colonne, contrainte à une empreinte", () => {
+  it("l'adresse invitée : son empreinte seulement, obligatoire, unique parmi les vivants", () => {
+    const membres = tableSql("espace_client_membres");
+    expect(membres.match(/^ {4}"\w*(?:mail|adresse|courriel)\w*".*$/gm)).toEqual([
+      '    "email_hash" VARCHAR(64) NOT NULL,',
+    ]);
+    expect(membres).toContain(`CHECK ("email_hash" ~ '^[0-9a-f]{64}$')`);
+    expect(instructions(migration)).toContain(
+      'CREATE UNIQUE INDEX "espace_client_membres_un_vivant_par_email" ' +
+        'ON "espace_client_membres"("client_id", "email_hash") WHERE "retire_le" IS NULL',
+    );
+  });
+
+  it("jetons : une seule colonne, contrainte à la forme d'une empreinte", () => {
     for (const t of ["espace_client_liens", "espace_client_sessions"]) {
       expect(tableSql(t).match(/^ {4}"\w*(?:token|jeton)\w*"/gm)).toEqual(['    "token_hash"']);
       expect(tableSql(t)).toContain(`CHECK ("token_hash" ~ '^[0-9a-f]{64}$')`);
