@@ -15,9 +15,8 @@ export function LienNeFonctionnePlus({ id, jeton }: { id: string; jeton: string 
   return (
     <EcranAcces titre={t.titre} phrase={t.phrase}>
       <p className="text-fg-soft text-[18px] leading-relaxed">{TEXTES_ACCES_V10.conservees}</p>
-      <LienExpire id={id} jeton={jeton} integre />
+      <LienExpire id={id} jeton={jeton} integre astuce={t.astuce} />
       <BoutonSecondaire href={MAILTO_CONTACT}>{TEXTES_ACCES.nousEcrire}</BoutonSecondaire>
-      <p className="text-fg-soft mt-2 text-[18px] leading-relaxed">{t.astuce}</p>
     </EcranAcces>
   );
 }
