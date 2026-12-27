@@ -123,7 +123,7 @@ describe("un seul en-tête et un seul pied (recette en ligne du 27/12/2026)", ()
       expect(lien, nom).toContain('href="/fr"');
       expect(lien, nom).toContain('aria-label="Axion-IA.com, accueil"');
       // Le pied du site est masqué : le retrait du consentement passe dans celui de l'espace.
-      expect(html.match(/data-cookies="rouvrir"/g), nom).toHaveLength(1);
+      expect(html.match(/href="\/fr\/preferences-cookies"/g), nom).toHaveLength(1);
     }
   });
 
