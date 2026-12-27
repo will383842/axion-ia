@@ -1,12 +1,11 @@
 /**
- * Garde de source : rien n'émet les e-mails de l'espace client avant le lot L4 (ADR 0086).
+ * Garde de source : UN SEUL fichier émet les e-mails de l'espace client (ADR 0086, lot L4).
  *
  * Lus dans l'arbre syntaxique (un commentaire ne compte pas), dans tout `src` et `scripts`, tests
  * exclus : les noms des gabarits, les constantes qui les portent, les modules qui les exportent.
- * Seuls les fichiers de `INSCRIPTIONS` peuvent les citer, et aucun d'eux n'enfile d'e-mail.
- *
- * Le lot L4 ajoute ici son émetteur, avec les conditions écrites dans AGENTS.md
- * (« Exception écrite : espace-client-invitation et espace-client-lien »).
+ * Seuls les fichiers de `INSCRIPTIONS` et l'`EMETTEUR` peuvent les citer ; seul l'`EMETTEUR` enfile, avec
+ * les options de tâche qui ne laissent pas le lien dans Redis (AGENTS.md, « Exception écrite :
+ * espace-client-invitation et espace-client-lien »).
  *
  * Limite : un nom reçu d'une variable au moment de l'exécution n'est pas vu.
  */
@@ -23,12 +22,19 @@ const INSCRIPTIONS: Readonly<Record<string, string>> = {
   "src/lib/email/templates/espace-client-acces.tsx": "les deux gabarits",
   "src/lib/email/templates/index.tsx": "registre des rendus",
   "src/server/queue/types.ts": "union des noms",
-  "src/server/queue/options-lien-espace-client.ts": "options de tâche, non appelées",
+  "src/server/queue/options-lien-espace-client.ts": "options de tâche",
   "src/server/queue/lib/sanitize-job-data.ts": "masque la charge",
   "src/server/email/outbox-policy.ts": "« part seul » et libellés",
+  "src/server/email/tache-espace-client-bloquee.ts":
+    "clôt le journal d'une tâche morte par blocage",
   "src/server/email/templates-reglables.ts": "hors du menu des règles",
   "src/server/email/apercu/catalogue.ts": "aperçu de la console",
 };
+
+/** Relit l'interrupteur juste avant d'enfiler. */
+const EMETTEUR = "src/server/espace-client/acces/liens.ts";
+/** Lit les durées annoncées par l'e-mail, dans le module des noms. N'enfile rien. */
+const LECTEUR_DES_DUREES = "src/server/espace-client/acces/regles.ts";
 
 const NOM = /^espace-client-(?:invitation|lien)$/;
 const PREFIXE_COMPOSE = /^espace-client-$/;
@@ -69,7 +75,7 @@ function fichiers(dossier: string, acc: string[] = []): string[] {
   return acc;
 }
 
-describe("espace client : aucun émetteur avant le lot L4", () => {
+describe("espace client : un seul émetteur", () => {
   const tous = [...fichiers(join(RACINE, "src")), ...fichiers(join(RACINE, "scripts"))];
   const lus = tous.flatMap((f) => {
     const source = readFileSync(f, "utf8");
@@ -88,25 +94,35 @@ describe("espace client : aucun émetteur avant le lot L4", () => {
   it("aucun autre fichier ne cite ces gabarits", () => {
     const fautifs = lus
       .filter((l) => l.cite.length > 0 && !(l.chemin in INSCRIPTIONS))
+      .filter((l) => l.chemin !== EMETTEUR && l.chemin !== LECTEUR_DES_DUREES)
       .map((l) => `${l.chemin} : ${[...new Set(l.cite)].join(", ")}`);
     expect(
       fautifs,
-      "Un émetteur apparaît avant le lot L4 : voir AGENTS.md, « Exception écrite : espace-client ».",
+      "Un second émetteur apparaît : voir AGENTS.md, « Exception écrite : espace-client ».",
     ).toEqual([]);
   });
 
-  it("aucun fichier d'inscription n'envoie d'e-mail", () => {
+  it("aucun fichier d'inscription, ni le lecteur des durées, n'envoie d'e-mail", () => {
     const fautifs = lus
-      .filter((l) => l.chemin in INSCRIPTIONS && l.envoie.length > 0)
+      .filter((l) => l.chemin in INSCRIPTIONS || l.chemin === LECTEUR_DES_DUREES)
+      .filter((l) => l.envoie.length > 0)
       .map((l) => `${l.chemin} : ${l.envoie.join(", ")}`);
     expect(fautifs).toEqual([]);
   });
 
-  it("les options de tâche ne sont importées par personne", () => {
+  it("l'émetteur relit l'accès, puis enfile une seule fois avec les options de tâche", () => {
+    const source = readFileSync(join(RACINE, EMETTEUR), "utf8");
+    expect(source.match(/enqueueEmail\(/g)).toHaveLength(1);
+    const appel = source.slice(source.indexOf("enqueueEmail("));
+    expect(appel.slice(0, appel.indexOf(");"))).toContain("...OPTIONS_TACHE_LIEN_ESPACE_CLIENT");
+    expect(source.indexOf("await accesOuvert(membre)")).toBeGreaterThan(0);
+    expect(source.indexOf("await accesOuvert(membre)")).toBeLessThan(
+      source.indexOf("enqueueEmail("),
+    );
     const importeurs = lus
       .filter((l) => l.cite.some((c) => c.endsWith("options-lien-espace-client")))
       .map((l) => l.chemin);
-    expect(importeurs).toEqual([]);
+    expect(importeurs).toEqual([EMETTEUR]);
   });
 
   it("test du test : les formes d'émission sont vues, un commentaire ne l'est pas", () => {
@@ -116,14 +132,14 @@ describe("espace client : aucun émetteur avant le lot L4", () => {
     expect(cite('const n = "espace-client-" + type;')).toBe(true);
     expect(cite('import { X } from "@/lib/email/templates/espace-client-noms";')).toBe(true);
     expect(cite("emailsQueue.add(NOM_ESPACE_CLIENT_LIEN, d);")).toBe(true);
-    expect(cite('// "espace-client-lien" viendra au lot L4\nconst a = 1;')).toBe(false);
+    expect(cite('// "espace-client-lien" en commentaire\nconst a = 1;')).toBe(false);
     expect(cite('const page = "/fr/espace-client/acces";')).toBe(false);
   });
 });
 
 describe("espace client : aucun repli", () => {
-  it("ni le gabarit, ni les noms, ni les options ne posent de `gabaritRepli`", () => {
-    for (const f of Object.keys(INSCRIPTIONS)) {
+  it("ni le gabarit, ni les noms, ni les options, ni l'émetteur ne posent de `gabaritRepli`", () => {
+    for (const f of [...Object.keys(INSCRIPTIONS), EMETTEUR]) {
       const arbre = ts.createSourceFile(
         f,
         readFileSync(join(RACINE, f), "utf8"),

@@ -516,7 +516,8 @@ export async function VueAccueilV10({
             </a>
           </p>
         ) : null}
-        {premierJour ? null : vosChallenges ? (
+        {/* Premier jour : la carte de la prime, avec son règlement, reste celle de toujours. */}
+        {!premierJour && vosChallenges ? (
           <VosChallenges challenges={vosChallenges} contexte={contexte} />
         ) : (
           <PrimeDuMois vue={encartChallenge} contexte={contexte} />

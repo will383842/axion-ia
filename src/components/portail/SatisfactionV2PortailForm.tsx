@@ -11,7 +11,7 @@
  * Sobre (charte publique — PAS de tokens admin). Français, apostrophes échappées.
  */
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 
 import {
   CONTENUS_QUESTIONNAIRE,
@@ -24,6 +24,7 @@ import {
   MESSAGE_AMENAGEMENTS_SANS_REPONSE,
   QuestionAmenagementsUtiles,
 } from "./QuestionAmenagementsUtiles";
+import { useErreurChamp } from "./useErreurChamp";
 
 type ActionResult<T> = { data: T } | { error: string };
 
@@ -55,15 +56,18 @@ function Etoiles({
   onChange,
   desactive,
   libelle,
+  lien,
 }: {
   valeur: number | null;
   onChange: (v: number) => void;
   desactive: boolean;
   libelle: string;
+  /** Attributs d'erreur (`useErreurChamp`), sur le groupe des cinq notes. */
+  lien?: object | undefined;
 }): React.ReactElement {
   return (
     <>
-      <div role="group" aria-label={libelle} className="note-r flex gap-1">
+      <div role="group" aria-label={libelle} className="note-r flex gap-1" {...lien}>
         {[1, 2, 3, 4, 5].map((v) => (
           <button
             key={v}
@@ -105,22 +109,21 @@ export function SatisfactionV2PortailForm({
   const [frein, setFrein] = useState("");
   const [commentaire, setCommentaire] = useState("");
   const [amenagementsUtiles, setAmenagementsUtiles] = useState<boolean | null>(null);
-  const [isPending, startTransition] = useTransition();
-  const [error, setError] = useState<string | null>(null);
+  const { enCours: isPending, demarrer, signaler, lier, alerte } = useErreurChamp();
   const [success, setSuccess] = useState(false);
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    setError(null);
+    signaler();
     if (note === null) {
-      setError("Indiquez votre satisfaction globale.");
+      signaler("Indiquez votre satisfaction globale.", "note");
       return;
     }
     if (questionAmenagements && amenagementsUtiles === null) {
-      setError(MESSAGE_AMENAGEMENTS_SANS_REPONSE);
+      signaler(MESSAGE_AMENAGEMENTS_SANS_REPONSE, "amenagements");
       return;
     }
-    startTransition(async () => {
+    demarrer(async () => {
       const result = await soumettreAction({
         questionnaireId,
         noteGlobale: note,
@@ -137,7 +140,7 @@ export function SatisfactionV2PortailForm({
             : {}),
         },
       });
-      if ("error" in result) setError(result.error);
+      if ("error" in result) signaler(result.error);
       else setSuccess(true);
     });
   }
@@ -158,9 +161,13 @@ export function SatisfactionV2PortailForm({
         <p className="mb-2 text-sm text-gray-700">{aQuestion("noteGlobale")?.libelle}</p>
         <Etoiles
           valeur={note}
-          onChange={setNote}
+          onChange={(v) => {
+            setNote(v);
+            signaler();
+          }}
           desactive={isPending}
           libelle="Satisfaction globale"
+          lien={lier("note")}
         />
       </div>
 
@@ -253,6 +260,7 @@ export function SatisfactionV2PortailForm({
           valeur={amenagementsUtiles}
           onChange={setAmenagementsUtiles}
           desactive={isPending}
+          lien={lier("amenagements")}
         />
       )}
 
@@ -274,11 +282,7 @@ export function SatisfactionV2PortailForm({
         />
       </div>
 
-      {error && (
-        <p role="alert" className="text-sm text-red-600">
-          {error}
-        </p>
-      )}
+      {alerte("text-sm text-red-600")}
 
       <button
         type="submit"

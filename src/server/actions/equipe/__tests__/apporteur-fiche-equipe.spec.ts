@@ -1,5 +1,5 @@
 // @vitest-environment node
-// R3 « Retirer la photo » et R4 « relier une fiche équipe à un dossier apporteur » : droits, règles, journal.
+// R3 « Retirer la photo » (lot 6-C4 : un seul geste) et R4 « relier une fiche équipe à un dossier apporteur » : droits, règles, journal.
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
@@ -12,7 +12,21 @@ const m = vi.hoisted(() => ({
   apporteur: vi.fn(),
   dejaLie: vi.fn(),
   journal: vi.fn(),
+  retirer: vi.fn(),
+  role: "admin",
 }));
+vi.mock("@/server/equipe/photo-auto/circuit", () => ({ retirerPhotoParLaConsole: m.retirer }));
+vi.mock("@/server/actions/qualiopi/_guards", async () => {
+  const { peutEngager } = await import("@/server/auth/habilitations");
+  return {
+    requireHabilitation: async (acte: Parameters<typeof peutEngager>[1]) => {
+      if (!peutEngager(m.role as Parameters<typeof peutEngager>[0], acte)) {
+        throw new Error("forbidden");
+      }
+      return { userId: "11111111-1111-4111-8111-111111111111", role: m.role };
+    },
+  };
+});
 vi.mock("@/server/equipe-garde", () => ({ exigerAdministrateur: m.garde }));
 vi.mock("@/lib/prisma", () => {
   const tx = {
@@ -38,6 +52,8 @@ const MEMBRE = "55555555-5555-4555-8555-555555555555";
 beforeEach(() => {
   vi.clearAllMocks();
   m.garde.mockResolvedValue({ userId: ADMIN, role: "admin" });
+  m.role = "admin";
+  m.retirer.mockResolvedValue({ ok: true, photoId: "p" });
   m.membreMaj.mockResolvedValue({ count: 1 });
   m.membre.mockResolvedValue({
     id: MEMBRE,
@@ -53,64 +69,45 @@ beforeEach(() => {
   m.dejaLie.mockResolvedValue(null);
 });
 
-describe("retirerPhotoApporteurAction", () => {
-  it("sans droit administrateur : refus, aucune lecture", async () => {
-    m.garde.mockRejectedValue(new Error("forbidden"));
-    const r = await retirerPhotoApporteurAction({ apporteurId: APP });
-    expect(r.ok).toBe(false);
-    expect(m.membre).not.toHaveBeenCalled();
-  });
+describe("retirerPhotoApporteurAction : le même geste que « Photos des apporteurs »", () => {
+  const demande = { apporteurId: APP, motif: "pas_la_personne", photoVue: "0123456789abcdef" };
 
-  it("identifiant invalide : refus", async () => {
-    expect((await retirerPhotoApporteurAction({ apporteurId: "x" })).ok).toBe(false);
-    expect(m.membre).not.toHaveBeenCalled();
-  });
-
-  it("retire de l'affichage SANS rien supprimer : ni fichier, ni consentement, ni chemin", async () => {
-    const r = await retirerPhotoApporteurAction({ apporteurId: APP });
-    expect(r.ok).toBe(true);
-    const data = m.membreMaj.mock.calls[0]![0].data as Record<string, unknown>;
-    expect(data).toEqual({
-      photoEtat: "aucune",
-      photoValideeAt: null,
-      photoValideeParAdminId: null,
-    });
-    for (const interdit of [
-      "photoStoragePath",
-      "photoUrl256",
-      "photoUrl1024",
-      "photoConsentAt",
-      "photoKind",
-    ]) {
-      expect(data).not.toHaveProperty(interdit);
+  it("sans le droit « retirer une photo » : refus, rien d'appelé", async () => {
+    for (const role of ["redacteur", "lecteur", "secretariat", "responsable_qualite"]) {
+      m.role = role;
+      expect((await retirerPhotoApporteurAction(demande)).ok, role).toBe(false);
     }
+    expect(m.retirer).not.toHaveBeenCalled();
   });
 
-  it("trace : journal d'équipe et journal d'activité, sans donnée personnelle", async () => {
-    await retirerPhotoApporteurAction({ apporteurId: APP });
-    expect(m.evenement.mock.calls[0]![0].data).toMatchObject({
-      memberId: MEMBRE,
-      action: "photo_masquee",
-      actor: ADMIN,
-    });
-    expect(m.journal.mock.calls[0]![0].data).toMatchObject({
-      action: "apporteur_reseau.photo_page_equipe_retiree",
-      targetId: APP,
-    });
+  it("identifiant, motif ou photo vue absents : refus, rien d'appelé", async () => {
+    for (const mauvais of [
+      { ...demande, apporteurId: "x" },
+      { ...demande, motif: "" },
+      { ...demande, motif: "parce que" },
+      { ...demande, photoVue: "" },
+    ]) {
+      expect((await retirerPhotoApporteurAction(mauvais)).ok).toBe(false);
+    }
+    expect(m.retirer).not.toHaveBeenCalled();
   });
 
-  it("pas de fiche équipe, ou pas de photo : refus clair, rien d'écrit", async () => {
-    m.membre.mockResolvedValue(null);
-    expect((await retirerPhotoApporteurAction({ apporteurId: APP })).ok).toBe(false);
-    m.membre.mockResolvedValue({
-      id: MEMBRE,
-      slug: "a",
-      photoKind: "avatar",
-      photoUrl256: null,
-      erasureRequestedAt: null,
-    });
-    expect((await retirerPhotoApporteurAction({ apporteurId: APP })).ok).toBe(false);
+  it("passe par le circuit avec le motif, et n'écrit rien à côté", async () => {
+    expect(await retirerPhotoApporteurAction(demande)).toEqual({ ok: true });
+    expect(m.retirer).toHaveBeenCalledWith({ ...demande, adminUserId: ADMIN });
     expect(m.membreMaj).not.toHaveBeenCalled();
+    expect(m.evenement).not.toHaveBeenCalled();
+    expect(m.journal).not.toHaveBeenCalled();
+  });
+
+  it("le refus du circuit est dit tel quel, et une panne n'est jamais un succès", async () => {
+    m.retirer.mockResolvedValue({ ok: false, erreur: "La photo a changé." });
+    expect(await retirerPhotoApporteurAction(demande)).toEqual({
+      ok: false,
+      erreur: "La photo a changé.",
+    });
+    m.retirer.mockRejectedValue(new Error("base"));
+    expect((await retirerPhotoApporteurAction(demande)).ok).toBe(false);
   });
 });
 

@@ -18,7 +18,7 @@ import { notFound } from "next/navigation";
 import { verifierToken } from "@/server/qualiopi/emargement/token-service";
 import { lireFeuilleStagiaire } from "@/server/qualiopi/emargement/portail-queries";
 import { etatsCreneaux } from "@/server/qualiopi/emargement/creneaux-signables";
-import { mentionComplete } from "@/server/qualiopi/emargement/mentions";
+import { MENTION_VERSION, mentionComplete } from "@/server/qualiopi/emargement/mentions";
 import { getOrganismeIdentite } from "@/server/qualiopi/documents/organisme";
 import { signerDepuisPortailAction } from "@/server/actions/qualiopi/emargement-public";
 import { EmargementForm, type CreneauAffiche } from "@/components/portail/EmargementForm";
@@ -160,13 +160,17 @@ export default async function EmargerPage({ params }: PageProps) {
       parDemiJournee && !c.dejaSigne && positionFenetre(prevue(c), maintenant) === "close"
         ? "clos"
         : (etats.get(c.id) ?? "pas_encore_commence"),
-    mentions: mentionComplete({
-      formationIntitule: feuille.formationIntitule,
-      jourLisible: c.jourLisible,
-      demiJourneeLisible: c.demiJourneeLisible,
-      horaires: c.horaires,
-      organisme: feuille.organisme,
-    }),
+    mentions: mentionComplete(
+      {
+        formationIntitule: feuille.formationIntitule,
+        jourLisible: c.jourLisible,
+        demiJourneeLisible: c.demiJourneeLisible,
+        horaires: c.horaires,
+        organisme: feuille.organisme,
+      },
+      MENTION_VERSION,
+    ),
+    mentionVersion: MENTION_VERSION,
   }));
 
   // Refonte 2027 : même formulaire (signature, jeton, action, mentions inchangés), posé dans le nouveau châssis.

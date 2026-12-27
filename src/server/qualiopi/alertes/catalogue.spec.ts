@@ -286,6 +286,7 @@ const CODES_ATTENDUS: string[] = [
   "apporteur_contrat_demande",
   "apporteur_changement_iban_oppose",
   "email_envois_retardes_limite",
+  "espace_client_plafond_liens",
   "positionnement_hors_delai",
   "devis_relance_retenue_lien",
   "email_retenu_rebond_dur",
@@ -455,6 +456,7 @@ describe("ALERTE_CATALOGUE", () => {
   // défaut que `routage.spec.ts` garde par dérivation ; ici on le nomme.
   it.each([
     "email_corbeille_indisponible",
+    "espace_client_plafond_liens",
     "positionnement_hors_delai",
     "devis_relance_retenue_lien",
     "email_retenu_rebond_dur",

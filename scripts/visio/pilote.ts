@@ -93,7 +93,7 @@ async function main(): Promise<void> {
       if (r.personnesGardees > 0) {
         console.log(
           `gardées, mises à l'écart, à signaler au fondateur : ${r.personnesGardees} personne(s) d'essai ` +
-            `visée(s) par un e-mail écrit à la main`,
+            `visée(s) par un e-mail écrit à la main, ou ayant eu un accès à l'espace client`,
         );
       }
       if (r.projetsGardes > 0) {

@@ -31,6 +31,11 @@ import { checkRateLimit } from "@/lib/rate-limit";
 import { hashIp } from "@/lib/security/ip-hash";
 import { verifierToken } from "@/server/qualiopi/emargement/token-service";
 import { signerCreneau, type RefusSignature } from "@/server/qualiopi/emargement/signature-service";
+import {
+  champMentionVersionAffichee,
+  refusSiMentionPerimee,
+} from "@/server/qualiopi/documents/signature/mention-affichee";
+import { MENTION_VERSION } from "@/server/qualiopi/emargement/mentions";
 import { SignatureStockageError } from "@/server/qualiopi/emargement/storage";
 
 /**
@@ -56,7 +61,8 @@ const LIMITE_PAR_JETON = { limit: 12, windowSec: 60 } as const;
  */
 const LIMITE_PAR_IP = { limit: 600, windowSec: 60 } as const;
 
-export type RefusPublic = RefusSignature | "lien_invalide" | "trop_de_tentatives" | "stockage";
+export type RefusPublic =
+  RefusSignature | "lien_invalide" | "trop_de_tentatives" | "stockage" | "mention_perimee";
 
 export type ResultatSignaturePublique =
   { ok: true; signatureId: string } | { ok: false; raison: RefusPublic; message: string };
@@ -89,6 +95,8 @@ const signerDepuisPortailSchema = z.object({
   // 2 Mio en base64 ≈ 2,8 Mo de chaîne. Au-delà, ce n'est plus une signature.
   imageDataUrl: z.string().max(3_000_000).optional(),
   nomConfirme: z.string().max(200).optional(),
+  /** Version de la mention AFFICHÉE par l'écran : absente ou différente, l'action refuse. */
+  mentionVersionAffichee: champMentionVersionAffichee,
 });
 
 /**
@@ -104,6 +112,7 @@ export async function signerDepuisPortailAction(input: {
   methode: "canvas" | "confirmation_accessible";
   imageDataUrl?: string;
   nomConfirme?: string;
+  mentionVersionAffichee?: string;
 }): Promise<ResultatSignaturePublique> {
   const parse = signerDepuisPortailSchema.safeParse(input);
   if (!parse.success) {
@@ -157,7 +166,13 @@ export async function signerDepuisPortailAction(input: {
     };
   }
 
-  // ── 3. Signature ──
+  // ── 3. Mention affichée ──
+  // Le lien reste valable : la personne recharge la page et signe tout de suite.
+  // La mention scellée doit être celle que l'écran a montrée : page périmée, rien n'est écrit.
+  const mentionPerimee = refusSiMentionPerimee(donnees.mentionVersionAffichee, MENTION_VERSION);
+  if (mentionPerimee !== null) return mentionPerimee;
+
+  // ── 4. Signature ──
   try {
     const res = await signerCreneau({
       creneauId: donnees.creneauId,

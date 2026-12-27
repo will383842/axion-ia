@@ -10,6 +10,8 @@ const h = vi.hoisted(() => ({
   findMany: vi.fn(),
   commune: vi.fn(),
   role: { valeur: "admin" as string },
+  nomVerrouille: { valeur: "enc:Exemple" },
+  compte: vi.fn(),
 }));
 
 vi.mock("server-only", () => ({}));
@@ -22,8 +24,11 @@ vi.mock("@/lib/prisma", () => {
       findUnique: h.findUnique,
       findMany: h.findMany,
       updateMany: h.updateMany,
+      count: h.compte,
     },
     communeGeo: { findFirst: h.commune },
+    $executeRaw: async () => 0,
+    $queryRaw: async () => [{ personne_nom: h.nomVerrouille.valeur }],
     activityLog: { create: h.journal },
     $transaction: async (f: (tx: unknown) => unknown) => f(prisma),
   };
@@ -31,7 +36,10 @@ vi.mock("@/lib/prisma", () => {
 });
 vi.mock("@/lib/pii-crypto", () => ({
   encryptPii: (v: string) => `enc:${v}`,
-  decryptPii: (v: string | null) => (v ? v.replace(/^enc:/, "") : null),
+  decryptPii: (v: string | null) => {
+    if (v === "enc:abime") throw new Error("illisible");
+    return v ? v.replace(/^enc:/, "") : null;
+  },
 }));
 vi.mock("@/auth", () => ({
   auth: async () => ({ user: { id: "admin-1", role: h.role.valeur } }),
@@ -60,8 +68,11 @@ const valider = () => validerComplementAction({ etat: "initial" }, formulaire())
 
 beforeEach(() => {
   vi.clearAllMocks();
+  h.findMany.mockReset();
   vi.stubEnv("APPORTEUR_COMPLETER_ENABLED", "true");
   h.role.valeur = "admin";
+  h.compte.mockResolvedValue(0);
+  h.nomVerrouille.valeur = "enc:Exemple";
   h.apporteur.mockResolvedValue({ id: ID });
   h.presentation.mockResolvedValue({ id: ID });
   h.findUnique.mockResolvedValue(LIGNE);
@@ -116,6 +127,34 @@ describe("proposer", () => {
       ])
       .mockResolvedValueOnce([]);
     await expect(lireComplementsATraiter()).resolves.toEqual({ lignes: [], illisibles: ["c9"] });
+  });
+
+  it("une valeur au chiffrement abîmé est comptée illisible, la page reste lisible", async () => {
+    h.findMany.mockResolvedValueOnce([
+      {
+        id: "c7",
+        presentationId: "p7",
+        type: "ville",
+        valeur: "enc:abime",
+        proposeLe: new Date(0),
+      },
+    ]);
+    await expect(lireComplementsATraiter()).resolves.toEqual({ lignes: [], illisibles: ["c7"] });
+  });
+
+  it("personne effacée entre le contrôle et l'écriture : rien n'est écrit", async () => {
+    h.nomVerrouille.valeur = "[erased-rgpd-art17]";
+    expect((await proposerComplement(ENTREE)).ok).toBe(false);
+    expect(h.create).not.toHaveBeenCalled();
+  });
+
+  it("plafond du jour atteint : rien n'est écrit", async () => {
+    h.compte.mockResolvedValueOnce(10);
+    await expect(proposerComplement(ENTREE)).resolves.toEqual({
+      ok: false,
+      message: "Vous avez atteint le nombre de propositions du jour. Revenez demain.",
+    });
+    expect(h.create).not.toHaveBeenCalled();
   });
 
   it("la personne présentée effacée est exclue de la recherche", async () => {
