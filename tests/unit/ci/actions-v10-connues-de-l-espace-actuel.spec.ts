@@ -46,6 +46,21 @@ const EXCEPTIONS: readonly { action: string; depuis: string; raison: string }[] 
     depuis: "2026-12-27",
     raison: "« Vérifier une entreprise » (lot 10-B) n'existe que dans le nouvel espace",
   },
+  {
+    action: `${APP}/dossier/[id]/[jeton]/_v10/entreprises/actions-ma-liste#ajouterLigneAction`,
+    depuis: "2026-12-27",
+    raison: "« Ma liste » (lot 10-D4) n'existe que dans le nouvel espace",
+  },
+  {
+    action: `${APP}/dossier/[id]/[jeton]/_v10/entreprises/actions-ma-liste#noterLigneAction`,
+    depuis: "2026-12-27",
+    raison: "« Ma liste » (lot 10-D4) n'existe que dans le nouvel espace",
+  },
+  {
+    action: `${APP}/dossier/[id]/[jeton]/_v10/entreprises/actions-ma-liste#retirerLigneAction`,
+    depuis: "2026-12-27",
+    raison: "« Ma liste » (lot 10-D4) n'existe que dans le nouvel espace",
+  },
 ];
 
 const estTest = (f: string) => /\.(spec|test)\.tsx?$/.test(f) || f.includes("/__tests__/");

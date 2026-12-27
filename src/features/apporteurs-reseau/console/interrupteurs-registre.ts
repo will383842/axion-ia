@@ -216,6 +216,12 @@ export const VARIABLES_APPORTEUR: readonly VariableApporteur[] = [
     risque: "argent",
   },
   {
+    nom: "APPORTEUR_CARNET_ENABLED",
+    libelle: "Ma liste et carnet",
+    effet:
+      "Le nouvel espace propose « Ma liste » : la liste personnelle de l'apporteur, que la console ne lit pas.",
+  },
+  {
     nom: "APPORTEUR_COMPLETER_ENABLED",
     libelle: "Compléter une entreprise",
     effet:
