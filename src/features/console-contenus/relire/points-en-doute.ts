@@ -8,7 +8,10 @@ import { faitsContredits } from "@/server/content-gen/approbation-forcee";
 import { formuleRefuseeEstBloquante } from "@/server/content-gen/brand/formules-refusees";
 import { controlerSurfacePublication } from "@/server/content-gen/quality/barrieres-publication";
 import { financementPublicAutoriseAujourdhui } from "@/server/content-gen/quality/doctrine-check";
-import { pointsNonForcables } from "@/server/content-gen/quality/refus-non-forcables";
+import {
+  montantsDExempleAVerifier,
+  pointsNonForcables,
+} from "@/server/content-gen/quality/refus-non-forcables";
 
 export interface PointEnDoute {
   /** Phrase visée ; `null` quand le contrôle n'en désigne pas. */
@@ -179,6 +182,7 @@ export function pointsEnDoute(
     ...corrections(s),
     ...barrieres(s),
     ...fautesDures(s),
+    ...montantsDExempleAVerifier(contentType, s),
   ];
   if (obj(s.chaine).relectureObligatoire === true) {
     points.push({ phrase: null, motif: "La rédaction demande qu'une personne relise cet article" });
@@ -269,7 +273,12 @@ export function problemesAvantPublication(
       motif: "Une page a déjà cette adresse : l'article sera publié à une adresse numérotée",
     });
   }
-  points.push(...corrections(s), ...barrieres(s), ...fautesDures(s));
+  points.push(
+    ...corrections(s),
+    ...barrieres(s),
+    ...fautesDures(s),
+    ...montantsDExempleAVerifier(contentType, s),
+  );
   if (obj(s["chaine"])["relectureObligatoire"] === true) {
     points.push({ phrase: null, motif: "La rédaction demande qu'une personne relise cet article" });
   }
