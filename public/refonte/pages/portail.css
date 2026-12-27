@@ -35,7 +35,6 @@
 .esp .note-chiffre{display:inline}
 /* Bouton-lien sur deux lignes (320 px) : aligné à gauche comme le texte autour, pas centré. */
 .esp .reprise button.underline{text-align:left}
-<<<<<<< HEAD
 /* Les mêmes cinq cases quand la note est un choix (`EnqueteEntrepriseForm`, boutons radio) : la case est l'étiquette, le
    rond la recouvre sans se voir, pour garder les flèches du clavier et le champ `note`. */
 .esp .reprise .note-r>label:has(>input){position:relative;display:grid;place-items:center;min-height:56px;border:2px solid var(--color-chart-6);border-radius:var(--r-s);background:var(--color-paper);color:var(--mocha);font:800 1.25rem/1 var(--font-sans);cursor:pointer}
@@ -45,5 +44,3 @@
 .esp .reprise .note-r>label:has(:focus-visible){outline:3px solid var(--mocha);outline-offset:2px}
 /* Émargement : la demi-journée ouverte se voit au premier coup d'œil. */
 .esp .feuille li[data-ouvert]{border:2px solid var(--tc)}
-=======
->>>>>>> origin/main

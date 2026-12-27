@@ -102,6 +102,12 @@ describe("1. D8 : ni en-tête public ni élément public collant sur le portail 
     expect(lire("src/components/nav/v2027/HeaderV2027.tsx")).toContain(
       'data-chrome="entete-public"',
     );
+    const tiroir = lire("src/components/nav/v2027/MobileNavTiroir.tsx");
+    expect(tiroir).toContain('className="nv-scrim"');
+    expect(tiroir).toContain('className="nv-drawer"');
+    expect(lire("src/components/equipe/BarreContact.tsx")).toMatch(
+      /className="[^"]*\bbarre-mobile\b/,
+    );
     expect(lire("src/components/analytics/CookieConsent.tsx")).toContain("data-cookies-2027");
     expect(lire("src/components/chatbot/ChatWidget.tsx")).toContain("data-bulle-discussion");
     expect(lire("src/components/pages-2027/socle/CadrePage2027.tsx")).toContain("data-page={cle}");
@@ -202,6 +208,14 @@ describe("3. enquête : cinq cases côte à côte", () => {
     expect(f).toContain("grid-template-columns:repeat(5,minmax(0,1fr))");
     expect(f).toMatch(/\.note-r>label:has\(:checked\)\{background:var\(--tc\)/);
     expect(f).toMatch(/\.note-r>label:has\(:focus-visible\)\{outline:3px/);
+    // La case doit rester le repère de son bouton radio invisible : sinon les cinq radios couvrent la page.
+    // La règle suit directement la fin d'une autre : un texte parasite devant elle la rendrait invalide.
+    expect(f).toMatch(/\} ?\.esp \.reprise \.note-r>label:has\(>input\)\{position:relative;/);
+  });
+
+  it("aucune marque de fusion Git ne reste dans les feuilles touchées", () => {
+    for (const f of ["nav-2027", "pages/portail", "pages/ressources-attestation"])
+      expect(lire(`public/refonte/${f}.css`), f).not.toMatch(/^(<{7}|={7}|>{7})/m);
   });
 });
 
@@ -242,7 +256,8 @@ describe("5. connexion à l'espace ressources : « Votre lien est parti »", () 
     const titre = await screen.findByRole("heading", { level: 1, name: "Votre lien est parti" });
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
     await waitFor(() => expect(document.activeElement).toBe(titre));
-    expect(screen.getByText("Si un accès correspond à cette adresse…")).toBeTruthy();
+    const suite = screen.getByText("Si un accès correspond à cette adresse…");
+    expect(titre.getAttribute("aria-describedby")).toBe(suite.id);
     expect(document.body.textContent).not.toContain("a@example.test");
 
     fireEvent.click(screen.getByRole("button", { name: "Saisir une autre adresse" }));

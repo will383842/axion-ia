@@ -60,10 +60,12 @@ export function RessourcesLoginForm({
             <path d="M8 12.5l2.7 2.7L16 9.5" />
           </svg>
         </span>
-        <h1 ref={titre} tabIndex={-1} className="et-t">
+        <h1 ref={titre} tabIndex={-1} className="et-t" aria-describedby="lien-suite">
           Votre lien est parti
         </h1>
-        <p className="et-l">{state.message}</p>
+        <p id="lien-suite" className="et-l">
+          {state.message}
+        </p>
         <div className="et-a">
           <button type="button" className="btn s" onClick={() => setQuitte(state)}>
             Saisir une autre adresse
