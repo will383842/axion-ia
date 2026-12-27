@@ -2,6 +2,7 @@
 // Virements à faire (autofactures émises dès l'encaissement : « Virement fait »), puis la liste
 // par statut, avec « Qualifier » pour une formation. Export annuel des versements (DAS2).
 
+import type { Metadata } from "next";
 import * as Sentry from "@sentry/nextjs";
 import Link from "next/link";
 
@@ -78,6 +79,8 @@ import { statutDemande } from "@/components/admin/apporteurs/v10/argent/regroupe
 import { TiroirVerse } from "@/components/admin/apporteurs/v10/argent/TiroirVerse";
 import { consoleV10Active } from "@/features/apporteurs-reseau/design-v10/interrupteur-console-v10";
 import type { StatutCommissionApporteur } from "../../../../../../../prisma/generated/client";
+
+export const metadata: Metadata = { title: "Commissions apporteurs | Axion-IA.com Admin" };
 
 export const dynamic = "force-dynamic";
 

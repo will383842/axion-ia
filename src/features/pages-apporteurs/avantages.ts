@@ -1,0 +1,99 @@
+/**
+ * Les avantages permis (plan 12, B.2), un identifiant et un texte chacun. Une page en choisit quelques-uns.
+ * `ecran` : l'avantage dépend d'un écran de l'espace apporteur. Écran non confirmé allumé = avantage ABSENT du HTML.
+ */
+import type { ChiffresPages } from "./chiffres";
+
+export type Ecran = "espace" | "page-a-votre-nom" | "outils";
+
+/** État des écrans en production : non lisible dans le dépôt, donc prudent (plan 13, A.16). */
+export const ECRANS_ALLUMES: Readonly<Record<Ecran, boolean>> = {
+  espace: true,
+  "page-a-votre-nom": false,
+  outils: false,
+};
+
+export interface Avantage {
+  titre: string;
+  texte: (c: ChiffresPages) => string;
+  ecran?: Ecran;
+  /** Vrai si le texte porte un montant : la section doit dire « à titre indicatif, selon le contrat ». */
+  montant?: boolean;
+}
+
+const fixe = (t: string) => () => t;
+
+export const AVANTAGES: Readonly<Record<string, Avantage>> = {
+  "deux-commissions": {
+    titre: "Deux commissions",
+    texte: (c) =>
+      c.affiches
+        ? "Une sur les Journées IA payées, une sur les mises en service payées, à titre indicatif, selon le contrat."
+        : "Deux commissions prévues au contrat, détaillées avant de signer.",
+  },
+  challenges: {
+    titre: "Des challenges chaque mois",
+    texte: fixe(
+      "Des challenges différents chaque mois. Ils portent sur les Journées IA apportées par vous et payées en entier. Participer est libre : aucun objectif n'est imposé.",
+    ),
+  },
+  "espace-personnel": {
+    titre: "Un espace personnel",
+    texte: fixe(
+      "Un espace personnel pour gérer votre activité : vos entreprises déclarées, vos commissions, vos factures, vos documents.",
+    ),
+    ecran: "espace",
+  },
+  "page-a-votre-nom": {
+    titre: "Une page à votre nom",
+    texte: fixe("Une page web à votre nom, que vous pouvez corriger ou retirer."),
+    ecran: "page-a-votre-nom",
+  },
+  "outils-prets": {
+    titre: "Des supports prêts",
+    texte: fixe(
+      "Des supports prêts : documents de présentation, visuels, signature d'e-mail, carte de visite.",
+    ),
+    ecran: "outils",
+  },
+  liberte: {
+    titre: "Votre liberté",
+    texte: fixe("Sans horaires, sans exclusivité, sans objectif, sans compte rendu."),
+  },
+  "pas-de-frais": {
+    titre: "Aucun frais d'entrée",
+    texte: fixe("Aucun frais d'entrée. Vous payez vos propres frais et il n'y a pas de fixe."),
+  },
+  "entreprise-reservee": {
+    titre: "Une entreprise réservée",
+    texte: fixe(
+      "L'entreprise que vous déclarez vous est réservée 60 jours, puis attribuée 6 mois.",
+    ),
+  },
+  paiement: {
+    titre: "Un paiement daté",
+    texte: fixe("Commission payée au plus tard 30 jours après le paiement complet du client."),
+  },
+  "arret-libre": {
+    titre: "Vous arrêtez quand vous voulez",
+    texte: fixe("Par courriel, avec 30 jours de préavis."),
+  },
+  "pas-technicien": {
+    titre: "Aucune technique à connaître",
+    texte: fixe("Vous n'avez pas à connaître l'IA pour présenter une entreprise."),
+  },
+  "contrat-lisible": {
+    titre: "Un contrat lisible avant",
+    texte: fixe("Les autres conditions sont dans le contrat, lisible avant de signer."),
+  },
+};
+
+/** Les avantages d'une page dont l'écran est allumé, dans l'ordre demandé. Identifiant inconnu : erreur. */
+export function avantagesVisibles(ids: ReadonlyArray<string>, c: ChiffresPages) {
+  return ids.flatMap((id) => {
+    const a = AVANTAGES[id];
+    if (!a) throw new Error(`Avantage inconnu : ${id}`);
+    if (a.ecran && !ECRANS_ALLUMES[a.ecran]) return [];
+    return [{ id, titre: a.titre, texte: a.texte(c) }];
+  });
+}

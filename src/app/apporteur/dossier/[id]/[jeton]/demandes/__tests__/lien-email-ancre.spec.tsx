@@ -1,7 +1,7 @@
 // De bout en bout : l'adresse du bouton « Ouvrir la demande » des e-mails mène à la page « Demandes reçues », et son ancre
 // désigne un élément présent dans le HTML rendu, interrupteurs `equipe.fenetre_rappel` et `equipe.garde_demandes` éteints.
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
 vi.mock("next/navigation", () => ({
@@ -16,6 +16,7 @@ const h = vi.hoisted(() => ({
   action: (nom: string) =>
     Object.assign(() => undefined, { $$FORM_ACTION: () => ({ action: `/__${nom}` }) }),
   dossier: "6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b",
+  v10: false,
 }));
 vi.mock("@/app/apporteur/dossier/[id]/[jeton]/lire-dossier-ou-accueil", () => ({
   lireDossierOuAccueil: async () => ({
@@ -26,7 +27,7 @@ vi.mock("@/app/apporteur/dossier/[id]/[jeton]/lire-dossier-ou-accueil", () => ({
   }),
 }));
 vi.mock("@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10", () => ({
-  espaceV10Pour: () => false,
+  espaceV10Pour: () => h.v10,
 }));
 vi.mock("@/features/apporteurs-reseau/interrupteur-mes-commissions", () => ({
   mesCommissionsActive: () => true,
@@ -121,7 +122,14 @@ async function rendrePage(): Promise<string> {
   return renderToStaticMarkup(await DemandesPage({ params }));
 }
 
-describe("bouton de l'e-mail → ancre de « Demandes reçues »", () => {
+describe.each([
+  ["espace actuel", false],
+  ["nouvel espace", true],
+])("bouton de l'e-mail → ancre de « Demandes reçues » (%s)", (_nom, v10) => {
+  beforeEach(() => {
+    h.v10 = v10;
+  });
+
   it.each([
     "demande-appel-offre",
     "demande-appel-rappel-offre",
@@ -148,7 +156,9 @@ describe("bouton de l'e-mail → ancre de « Demandes reçues »", () => {
 
   it("demande sans coordonnées (hors régime appel) : la carte porte aussi l'ancre", async () => {
     h.demandes = [{ ...demande("offre"), appel: undefined, garde: {}, avecCoordonnees: false }];
-    expect(await rendrePage()).toContain(`id="demande-${DEMANDE}"`);
+    const html = await rendrePage();
+    expect(html).toContain(`id="demande-${DEMANDE}"`);
+    expect(html.includes("data-entetes-demandes")).toBe(v10);
   });
 
   it("identifiant qui n'est pas un UUID : la page, sans ancre", async () => {

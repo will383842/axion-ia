@@ -69,11 +69,11 @@ const AUTOFACTURE_FIGEE = {
     adresseProfessionnelle: "1 RUE DU BANC D'ESSAI 69000 LYON",
     email: "camille@example.test",
   },
-  // `\u202f` : l'espace fine insécable des milliers (`toLocaleString("fr-FR")`).
+  // `\u00a0` : l'espace des milliers, assainie pour le PDF (la police ne connaît pas la fine `\u202f`).
   lignes: [
     {
       designation:
-        "Commission d'apport (Formation IA — 2 jours) — palier Palier 1 — prix public 1\u202f900,00 € HT, prix facturé 1\u202f710,00 € HT",
+        "Commission d'apport (Formation IA — 2 jours) — palier Palier 1 — prix public 1\u00a0900,00 € HT, prix facturé 1\u00a0710,00 € HT",
       montantHtCents: 12345,
     },
     { designation: "Parrainage (art. 4.6)", montantHtCents: 5000 },

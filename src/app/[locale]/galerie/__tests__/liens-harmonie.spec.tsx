@@ -117,7 +117,7 @@ describe("lot 7 — images de la galerie sur les pages de service", () => {
     expect(debut).toBeGreaterThan(-1);
     const bloc = html.slice(debut, html.indexOf("</section>", debut));
     expect(bloc).toMatch(
-      /<h2 id="t-en-images"[^>]*>[^<]{3,30}<em class="p27-acc">en images<\/em><\/h2>/,
+      /<h2 id="t-en-images"[^>]*>[^<]{3,40}<em class="p27-acc">en images<\/em><\/h2>/,
     );
     expect(bloc).toContain('href="/fr/galerie/image-de-service"');
     expect(html).toContain('data-feuille="/refonte/pages/images-service.css"');

@@ -6,6 +6,7 @@ import { createHash } from "node:crypto";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const h = vi.hoisted(() => ({
+  fiche: null as { cle: string; sha256: string } | null,
   allume: true,
   allume13: true,
   findMany: vi.fn(async () => [] as unknown[]),
@@ -57,6 +58,7 @@ vi.mock("../acceptation-pdf", () => ({
 vi.mock("../pieces", () => ({
   poserContratAccepte: (...a: unknown[]) => h.poserContrat(...a),
 }));
+vi.mock("../fiche-acceptee", () => ({ ficheEnService: async () => h.fiche }));
 vi.mock("../../signaler", () => ({ signalerErreurReseau: (...a: unknown[]) => h.signaler(...a) }));
 vi.mock("@/lib/r2-storage", () => ({
   uploadToR2: (...a: unknown[]) => h.uploadToR2(...a),
@@ -112,6 +114,7 @@ beforeEach(() => {
   h.bloquee.mockResolvedValue(false);
   h.allume = true;
   h.allume13 = true;
+  h.fiche = { cle: "documents-apporteurs/fiche-commissions/f.pdf", sha256: "f" };
   h.findMany.mockResolvedValue([]);
   h.lireDossierParLien.mockResolvedValue(dossier);
   h.findFirst.mockResolvedValue(ligne());
@@ -162,6 +165,21 @@ const cles = (v: string) =>
     .map((c) => c.cle);
 
 describe("avenant n° 4", () => {
+  it("la fiche en service est figée dans la preuve ; absente : rien n'est accepté, alerte", async () => {
+    proposer("2.6");
+    h.fiche = null;
+    expect(await accepter4(cles("2.6"))).toMatchObject({
+      ok: false,
+      message: LIBELLE_REFUS_AVENANT.fiche_absente,
+    });
+    expect(h.changerStatut).not.toHaveBeenCalled();
+    expect(h.uploadToR2).not.toHaveBeenCalled();
+    expect(h.signaler).toHaveBeenCalledTimes(1);
+    h.fiche = { cle: "k", sha256: "s" };
+    expect(await accepter4(cles("2.6"))).toMatchObject({ ok: true });
+    expect(preuveEcrite().ficheCommissions).toEqual({ cle: "k", sha256: "s" });
+  });
+
   it.each(["2.6", "2.8", "2.9"])("%s : trois cases obligatoires, article 14 compris", async (v) => {
     proposer(v);
     expect(await accepter4(cles(v).slice(0, 2))).toMatchObject({

@@ -213,6 +213,9 @@ export const AVENANT_ATTENTE = {
   titre: "Un avenant vous attend",
   description:
     "Une mise à jour de votre contrat vous est proposée. Vous pouvez l'accepter, ou garder votre version actuelle : cela n'a aucune conséquence.",
+  /** Avenant n° 4 : la conséquence d'un refus se lit sur la page (article 8.3). */
+  descriptionQuatre:
+    "Une mise à jour de votre contrat vous est proposée. Vous pouvez l'accepter, ou garder votre version actuelle : ce n'est pas une faute.",
   action: "Lire et accepter l'avenant",
 } as const;
 
@@ -263,7 +266,10 @@ export function avenant28Affiche(
     return {
       statut: "propose",
       titre: AVENANT_ATTENTE.titre,
-      description: AVENANT_ATTENTE.description,
+      description:
+        avenant.versionCible === "2.13"
+          ? AVENANT_ATTENTE.descriptionQuatre
+          : AVENANT_ATTENTE.description,
       action: AVENANT_ATTENTE.action,
       href: CHEMIN_AVENANT(e.espace),
       nouvelOnglet: false,

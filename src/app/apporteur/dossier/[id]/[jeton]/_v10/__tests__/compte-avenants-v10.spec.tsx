@@ -138,6 +138,18 @@ describe("Mon compte V10 : tous les avenants acceptés (V-11)", () => {
     expect(html).toContain("Version signée : 2.6.");
   });
 
+  it("avenant n° 4 : son titre, son contrat et la fiche acceptée, même contrat 2.11 éteint", async () => {
+    h.contrat211 = false;
+    const cle = `documents-apporteurs/fiche-commissions/${"f".repeat(64)}.pdf`;
+    h.lignes = [
+      { ...ligne(A, 1, "2.13", "2027-02-10"), preuve: { ficheCommissions: { cle, sha256: "f" } } },
+    ];
+    const html = await rendre(A);
+    expect(html).toContain("Avenant n° 4, version 2.13");
+    expect(html).toContain(`contrat-2.13-${"1".repeat(16)}.pdf`);
+    expect(html).toContain(`https://stockage.test/${cle}`);
+  });
+
   it("contrat 2.11 éteint : le n° 1 seul garde son PDF, sans lien de contrat (comme l'espace actuel)", async () => {
     h.contrat211 = false;
     const html = await rendre(B);
