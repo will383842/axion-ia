@@ -12,13 +12,19 @@ import { prisma } from "@/lib/prisma";
 
 import { alerteInterne } from "./alerte-interne";
 import { jourParis } from "./autofacture-donnees";
-import { leverGelPrime, recompterPrime, type PreuveJournee } from "./challenge-constat";
+import {
+  leverGelPrime,
+  recompterPrime,
+  type PreuveJournee,
+  type RecomptePrime,
+} from "./challenge-constat";
 import { controlerRapports, lienAvecUnClient, premierRefus } from "./challenge-controle-comptage";
 import { niveauDe, contratCourait } from "./challenge-paliers";
 import {
   challengeConstatable,
   estPrimeRetablie,
   fenetreDeCreation,
+  finEffective,
   jourParisDe,
   MOTIF_REFUS_RECOMPTE,
   PREFIXE_MOTIF_PRIME_A_REPRENDRE,
@@ -32,6 +38,7 @@ import { challengesPrimesActifs } from "./interrupteur-challenges-primes";
 import { coordonneesCommunes, type IdentiteParrainage } from "./parrainage";
 import { commissionsDeLaPrime, STATUTS_COMMISSION_ETEINTE } from "./prime-challenge";
 import { recompteReduit, recompteSousContrat } from "./prime-contrat-commande";
+import { voiesDesPrimes } from "./primes-contrat-en-vigueur";
 import { ajouterMois } from "./regles";
 import { signalerErreurReseau } from "./signaler";
 
@@ -103,6 +110,7 @@ const SELECT_FICHE = {
   signeParSocieteAt: true,
   resilieAt: true,
   effaceLe: true,
+  signatureApporteur: true,
 } as const;
 
 type Fiche = {
@@ -114,9 +122,10 @@ type Fiche = {
   signeParSocieteAt: Date | null;
   resilieAt: Date | null;
   effaceLe: Date | null;
+  signatureApporteur: unknown;
 };
 
-const lireFiche = (id: string): Promise<Fiche | null> =>
+export const lireFiche = (id: string): Promise<Fiche | null> =>
   prisma.apporteurReseau.findUnique({ where: { id }, select: SELECT_FICHE });
 
 /** Coordonnées en clair ; une valeur illisible LÈVE (on ne conclut jamais « différent » sans avoir lu). */
@@ -163,39 +172,68 @@ async function sansClientDuPresentateur(
   );
 }
 
+/** Le compte d'une présentation, et le jour de commande de la Journée qui atteint le seuil. */
+export type RecomptePresentation = RecomptePrime & { commandeDuSeuilLe: string | null };
+
 /**
- * Les Journées de la personne PRÉSENTÉE qui comptent : celles du challenge (payées), commandées pendant
- * son contrat, moins de `fenetreMois` après sa contresignature, et jamais chez l'entreprise de qui l'a
- * présentée. Une source manquante LÈVE.
+ * Les Journées de la personne PRÉSENTÉE qui comptent : payées à temps, commandées pendant son contrat et
+ * moins de `fenetreMois` après sa contresignature, jamais chez l'entreprise de qui l'a présentée. Les dates
+ * du challenge portent sur la SIGNATURE du contrat, pas sur la facture. Dans l'ordre des paiements. Une
+ * source manquante LÈVE.
  */
 export async function recompterPresentation(
   c: ChallengeDePresentation,
   presente: Fiche,
   presentateur: Fiche | null,
   retablie = false,
-) {
-  const brut = await recompterPrime(c, presente.id, retablie);
+): Promise<RecomptePresentation> {
+  const vide = { nbJournees: 0, atteintLe: null, preuves: [], commandeDuSeuilLe: null };
+  if (!presente.signeParSocieteAt) return vide;
+  const signeLe = jourParisDe(presente.signeParSocieteAt);
+  const derniereSignature = finEffective({
+    debutLe: jour(c.debutLe),
+    finLe: jour(c.finLe),
+    statut: c.statut,
+    archiveJour: c.archiveAt ? jourParisDe(c.archiveAt) : null,
+  });
+  if (signeLe < departReel(c) || signeLe > derniereSignature) return vide;
+  // Facturée au plus tard le dernier jour de paiement : une facture payée à temps l'est forcément.
+  const brut = await recompterPrime(
+    { ...c, finLe: c.paiementJusquAu ?? c.finLe, statut: "publie", archiveAt: null },
+    presente.id,
+    retablie,
+  );
   const sousContrat = await recompteSousContrat(brut, presente, c.seuil);
-  if (sousContrat.preuves.length === 0 || !presente.signeParSocieteAt) return sousContrat;
-  const limite = jourParis(
-    ajouterMois(presente.signeParSocieteAt, c.fenetreMois ?? FENETRE_MOIS_DEFAUT),
+  if (sousContrat.preuves.length === 0) return vide;
+  // Compté en jours de Paris : signé le 1er août à 0 h 30, la fenêtre part du 1er août.
+  const limite = jour(
+    ajouterMois(new Date(`${signeLe}T00:00:00Z`), c.fenetreMois ?? FENETRE_MOIS_DEFAUT),
   );
   const factures = await prisma.factureFormation.findMany({
     where: { id: { in: sousContrat.preuves.map((p) => p.factureId) } },
     select: { id: true, emiseAt: true, devis: { select: { acceptedAt: true } } },
   });
-  const commandeLe = new Map(factures.map((f) => [f.id, f.devis?.acceptedAt ?? f.emiseAt]));
+  const commandes = new Map(factures.map((f) => [f.id, f.devis?.acceptedAt ?? f.emiseAt]));
+  const commandeLe = (p: PreuveJournee): string => {
+    const le = commandes.get(p.factureId);
+    if (!le) throw new Error("présentation : date de commande introuvable");
+    return jourParis(le);
+  };
   const permis = await sansClientDuPresentateur(sousContrat.preuves, presentateur?.siren ?? null);
-  return recompteReduit(
-    sousContrat.preuves,
-    (p) => {
-      const le = commandeLe.get(p.factureId);
-      if (!le) throw new Error("présentation : date de commande introuvable");
-      return jourParis(le) < limite && permis.has(p.factureId);
-    },
+  const ordre = (p: PreuveJournee) =>
+    `${p.payeeIntegralementLe ?? "9999"}|${p.jourFacture}|${p.factureId}`;
+  const compte = recompteReduit(
+    [...sousContrat.preuves].sort((a, b) => ordre(a).localeCompare(ordre(b))),
+    (p) => commandeLe(p) < limite && permis.has(p.factureId),
     c.seuil,
   );
+  const derniere = compte.atteintLe ? fondatrices(compte.preuves, c.seuil).at(-1) : undefined;
+  return { ...compte, commandeDuSeuilLe: derniere ? commandeLe(derniere) : null };
 }
+
+/** Les deux contrats couraient le jour où le client a signé la commande de la Journée du seuil. */
+const contratsEnCours = (r: RecomptePresentation, ...fiches: Fiche[]): boolean =>
+  r.commandeDuSeuilLe !== null && fiches.every((f) => contratCourait(f, r.commandeDuSeuilLe!));
 
 /** Le jour où la carence est finie, pour l'affichage : encaissement et rapport le plus tardif, plus N. */
 async function payableLe(preuves: readonly PreuveJournee[], carence: number): Promise<Date | null> {
@@ -216,23 +254,28 @@ async function payableLe(preuves: readonly PreuveJournee[], carence: number): Pr
 
 const VIVANTES = ["a_valider", "validee", "a_reprendre"];
 
-/** Présentés déjà primés par cette personne sur l'année civile du jour donné, hors celui-ci. */
-async function presentesPrimes(
+/**
+ * Les AUTRES personnes présentées qui prennent une place dans ce challenge : prime déjà décidée, ou à
+ * valider et créée avant celle-ci. Sans `avant` : toutes.
+ */
+async function placesPrises(
   db: Pick<typeof prisma, "challengePrime">,
+  challengeId: string,
   presentateurId: string,
-  annee: string,
   sauf: string,
+  avant?: Date,
 ): Promise<number> {
-  const primes = await db.challengePrime.findMany({
+  return db.challengePrime.count({
     where: {
+      challengeId,
       apporteurId: presentateurId,
       presenteId: { notIn: [presentateurId, sauf] },
-      statut: { in: VIVANTES },
-      atteintLe: { gte: new Date(`${annee}-01-01`), lte: new Date(`${annee}-12-31`) },
+      OR: [
+        { statut: { in: ["validee", "a_reprendre"] } },
+        { statut: "a_valider", ...(avant ? { creeAt: { lt: avant } } : {}) },
+      ],
     },
-    select: { presenteId: true },
   });
-  return new Set(primes.map((p) => p.presenteId)).size;
 }
 
 export type CodePresentation =
@@ -241,7 +284,7 @@ export type CodePresentation =
   | "sous_seuil"
   | "contrat"
   | "plafond_presentes"
-  | "regle_du_tiers"
+  | "contrat_primes"
   | "jalon_rouge"
   | "indicateur_absent"
   | "rapport_non_date"
@@ -300,7 +343,7 @@ function fondatrices(preuves: readonly PreuveJournee[], seuil: number): PreuveJo
  * rien n'est annulé. Contrat du bénéficiaire, registre, mandat et vigilance restent à l'appelant.
  */
 export async function controlerPresentation(
-  prime: { apporteurId: string; presenteId: string; motif: string | null },
+  prime: { apporteurId: string; presenteId: string; motif: string | null; creeAt: Date },
   c: ChallengeDePresentation,
   maintenant: Date,
   indicateur: () => Promise<IndicateurJalon | null>,
@@ -332,15 +375,19 @@ export async function controlerPresentation(
     estPrimeRetablie(prime.motif),
   );
   if (!seuilAtteint(recompte.nbJournees, c.seuil) || !recompte.atteintLe) return non("sous_seuil");
-  if (!contratCourait(cotePresentateur ? presentateur : presente, recompte.atteintLe))
-    return non("contrat");
-  const deja = await presentesPrimes(
-    prisma,
-    presentateur.id,
-    recompte.atteintLe.slice(0, 4),
-    presente.id,
-  );
-  if (deja >= (c.plafondBeneficiaires ?? PLAFOND_PRESENTES_DEFAUT)) return non("plafond_presentes");
+  if (!contratsEnCours(recompte, presente, presentateur)) return non("contrat");
+  // Les DEUX contrats doivent prévoir ces primes, pas seulement celui du bénéficiaire.
+  const voies = await voiesDesPrimes([presente, presentateur], c, maintenant);
+  if (voies === null) throw new Error("présentation : contrats illisibles");
+  if ([presente, presentateur].some((f) => voies.get(f.id) !== "autofacture"))
+    return non("contrat_primes");
+  // Le plafond ne retient que la prime de qui présente.
+  if (
+    cotePresentateur &&
+    (await placesPrises(prisma, c.id, presentateur.id, presente.id, prime.creeAt)) >=
+      (c.plafondBeneficiaires ?? PLAFOND_PRESENTES_DEFAUT)
+  )
+    return non("plafond_presentes");
 
   // Carence : le plus tardif de l'encaissement et du rapport, plus N jours, soit les DEUX conditions
   // « payée depuis N jours » et « rapport remis depuis N jours » (celle du contrôle de comptage).
@@ -373,13 +420,6 @@ export async function controlerPresentation(
   const pretes = recompte.preuves.filter((_, i) => codes[i] === null);
   if (pretes.reduce((n, p) => n + p.journees, 0) < c.seuil)
     return non(premierRefus(codes) ?? "sous_seuil");
-  const fondent = fondatrices(pretes, c.seuil);
-  if (
-    cotePresentateur &&
-    (await depasseLeTiers(fondent, presentateur.id, presente.id, c.primeHtCents))
-  )
-    return non("regle_du_tiers");
-
   if (jalonPasse(c, aujourdhui)) {
     const lu = await indicateur();
     if (!lu) return non("indicateur_absent");
@@ -424,8 +464,7 @@ async function primerUnPresente(
   const r = await recompterPresentation(c, presente, presentateur);
   if (!seuilAtteint(r.nbJournees, c.seuil) || !r.atteintLe) return 0;
   const atteintLe = r.atteintLe;
-  const fiches = [presentateur, presente].filter((f) => contratCourait(f, atteintLe));
-  if (fiches.length === 0) return 0;
+  if (!contratsEnCours(r, presente, presentateur)) return 0;
   const donnees = {
     nbJournees: r.nbJournees,
     atteintLe: new Date(`${atteintLe}T00:00:00Z`),
@@ -441,15 +480,20 @@ async function primerUnPresente(
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`cooptation:${presentateurId}`}))`;
     // Une seule prime de chaque côté par personne présentée, tous challenges confondus.
     const existantes = await tx.challengePrime.findMany({ where: { presenteId } });
-    if (existantes.length === 0) {
-      const deja = await presentesPrimes(tx, presentateurId, atteintLe.slice(0, 4), presenteId);
-      if (deja >= (c.plafondBeneficiaires ?? PLAFOND_PRESENTES_DEFAUT))
-        return { creees: 0, plafond: true };
-    }
     let creees = 0;
-    for (const f of fiches) {
+    let plafond = false;
+    for (const f of [presentateur, presente]) {
       const siennes = existantes.filter((p) => p.apporteurId === f.id);
       const ici = siennes.find((p) => p.challengeId === c.id);
+      if (
+        siennes.length === 0 &&
+        f.id === presentateurId &&
+        (await placesPrises(tx, c.id, presentateurId, presenteId)) >=
+          (c.plafondBeneficiaires ?? PLAFOND_PRESENTES_DEFAUT)
+      ) {
+        plafond = true;
+        continue;
+      }
       if (siennes.length === 0) {
         await tx.challengePrime.create({
           data: {
@@ -477,15 +521,35 @@ async function primerUnPresente(
         });
       }
     }
-    return { creees, plafond: false };
+    return { creees, plafond };
   });
   if (fait.plafond)
     await alerteInterne({
-      jobId: `challenge-plafond-presentes-${c.id}-${presentateurId}`,
+      jobId: `challenge-plafond-presentes-${c.id}-${presentateurId}-${presenteId}`,
       code: "challenge_plafond_presentes",
-      titre: "Présentation : plafond annuel atteint",
+      titre: "Présentation : plafond atteint",
       message:
-        "Une personne présentée atteint le seuil, mais le plafond annuel de qui l'a présentée est atteint : aucune prime n'est créée.",
+        "Une personne présentée atteint le seuil, mais le plafond de qui l'a présentée est atteint : seule la personne présentée reçoit sa prime.",
+      cibleType: "challenge",
+      cibleId: c.id,
+      maintenant,
+    });
+  // « Au plus un tiers » n'est pas au règlement : l'outil prévient, il ne refuse jamais pour ce motif.
+  if (
+    fait.creees > 0 &&
+    (await depasseLeTiers(
+      fondatrices(r.preuves, c.seuil),
+      presentateurId,
+      presenteId,
+      c.primeHtCents,
+    ))
+  )
+    await alerteInterne({
+      jobId: `challenge-presentation-tiers-${c.id}-${presenteId}`,
+      code: "challenge_presentation_tiers",
+      titre: "Présentation : prime élevée au regard des commissions",
+      message:
+        "La prime et la part de parrainage dépassent un tiers des commissions de ces Journées. La prime reste due.",
       cibleType: "challenge",
       cibleId: c.id,
       maintenant,
@@ -515,7 +579,15 @@ async function recompterExistante(
     await prisma.challengePrime.updateMany({
       where: { id: primeId, statut: "a_valider" },
       data: auDessus
-        ? { nbJournees: r.nbJournees, preuves: r.preuves as unknown as object[] }
+        ? {
+            nbJournees: r.nbJournees,
+            preuves: r.preuves as unknown as object[],
+            ...(r.atteintLe ? { atteintLe: new Date(`${r.atteintLe}T00:00:00Z`) } : {}),
+            payableLe: await payableLe(
+              fondatrices(r.preuves, c.seuil),
+              c.carenceJours ?? CARENCE_JOURS_DEFAUT,
+            ),
+          }
         : { statut: "refusee", motif: MOTIF_REFUS_RECOMPTE, decideeAt: maintenant },
     });
     return;

@@ -37,6 +37,7 @@ import { constaterChallengesAvecEtat, leverGelPrime, recompterPrime } from "./ch
 import {
   constaterPresentations,
   controlerPresentation,
+  lireFiche,
   lireIndicateurDuJalon,
   recompterPresentation,
   type CodePresentation,
@@ -196,9 +197,7 @@ const MESSAGES: Record<CodeErreurPrime, string> = {
   presentation_coupee:
     "La présentation ne tient plus (lien coupé, personne présentée par elle-même, effacement ou dossier d'essai) : aucune prime de présentation n'est due.",
   plafond_presentes:
-    "Le plafond annuel de personnes présentées est atteint : la prime n'est pas validable.",
-  regle_du_tiers:
-    "La prime et la part de parrainage dépasseraient un tiers des commissions de ces Journées : à trancher avant de valider.",
+    "Le plafond de personnes présentées est atteint : la prime de qui a présenté n'est pas validable. Celle de la personne présentée l'est.",
   jalon_rouge:
     "Primes de présentation suspendues : les ventes complémentaires des personnes présentées ne couvrent pas leurs coûts. La prime reste « à valider », rien n'est annulé.",
   indicateur_absent:
@@ -396,7 +395,9 @@ export async function validerPrime(
       if (!c.ok) {
         await prisma.challengePrime.updateMany({
           where: { id, statut: "a_valider" },
-          data: { motif: `[contrôle] ${c.code} : ${MESSAGES[c.code]}`.slice(0, 300) },
+          data: {
+            motif: motifGardantLaMarque(prime.motif, `[contrôle] ${c.code} : ${MESSAGES[c.code]}`),
+          },
         });
         await tracer("challenge_prime.validation_refusee", id, s.adminId, { controle: c.code });
         return refus(c.code);
@@ -1397,25 +1398,13 @@ async function comptePresentationDu(
   presenteId: string,
   retablie: boolean,
 ): Promise<boolean> {
-  const select = {
-    id: true,
-    siren: true,
-    email: true,
-    telephone: true,
-    iban: true,
-    signeParSocieteAt: true,
-    resilieAt: true,
-    effaceLe: true,
-  } as const;
   const lien = await prisma.presentationContact.findUnique({
     where: { presenteId },
     select: { presentateurId: true },
   });
-  const presente = await prisma.apporteurReseau.findUnique({ where: { id: presenteId }, select });
+  const presente = await lireFiche(presenteId);
   if (!presente) throw new Error("prime : personne présentée introuvable");
-  const presentateur = lien?.presentateurId
-    ? await prisma.apporteurReseau.findUnique({ where: { id: lien.presentateurId }, select })
-    : null;
+  const presentateur = lien?.presentateurId ? await lireFiche(lien.presentateurId) : null;
   const r = await recompterPresentation(challenge, presente, presentateur, retablie);
   return seuilAtteint(r.nbJournees, challenge.seuil);
 }

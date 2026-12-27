@@ -14,6 +14,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vites
 
 const h = vi.hoisted(() => ({
   alertes: [] as string[],
+  nonCouverts: new Set<string>(),
   indicateur: null as null | { etat: "vert" | "rouge"; motif: string },
 }));
 vi.mock("@/auth", () => ({ auth: async () => ({ user: { id: "adm-1", role: "super_admin" } }) }));
@@ -35,7 +36,8 @@ vi.mock("@/features/apporteurs-reseau/annuaire", async (original) => ({
   lireEntrepriseParSiren: async () => ({ ok: true, entreprise: { active: true } }),
 }));
 vi.mock("@/features/apporteurs-reseau/primes-contrat-en-vigueur", () => ({
-  voiesDesPrimes: async (a: Array<{ id: string }>) => new Map(a.map((x) => [x.id, "autofacture"])),
+  voiesDesPrimes: async (a: Array<{ id: string }>) =>
+    new Map(a.filter((x) => !h.nonCouverts.has(x.id)).map((x) => [x.id, "autofacture"])),
   apporteursCouvertsParLesPrimes: async (l: Array<{ id: string }>) => new Set(l.map((a) => a.id)),
 }));
 vi.mock("@/features/apporteurs-reseau/challenge-cooptation", async (original) => ({
@@ -108,7 +110,7 @@ describe.skipIf(!jetable)("primes de présentation sur Postgres réel", () => {
       data: {
         id,
         titre: "Présentation d'essai",
-        debutLe: new Date("2020-01-01"),
+        debutLe: new Date("2019-07-01"),
         finLe: new Date("2020-12-31"),
         paiementJusquAu: new Date("2021-03-31"),
         produit: "journee-ia",
@@ -118,7 +120,7 @@ describe.skipIf(!jetable)("primes de présentation sur Postgres réel", () => {
         primeHtCents: PRIME,
         reglement: "Règlement d'essai.",
         statut: "publie",
-        publieAt: new Date("2020-01-01"),
+        publieAt: new Date("2019-07-01"),
         ...data,
       },
     });
@@ -131,6 +133,7 @@ describe.skipIf(!jetable)("primes de présentation sur Postgres réel", () => {
     client?: string;
     demande?: boolean;
     payee?: Date;
+    emise?: string;
   }
 
   /** Une Journée commandée, facturée, payée, avec sa commission et son dossier de garantie. */
@@ -165,7 +168,7 @@ describe.skipIf(!jetable)("primes de présentation sur Postgres réel", () => {
         lignes,
         montantHtCents: 100_000,
         statut: "payee",
-        emiseAt: new Date("2020-01-15T10:00:00Z"),
+        emiseAt: new Date(o.emise ?? "2020-01-15T10:00:00Z"),
         paidAt: o.payee ?? new Date("2020-01-20T10:00:00Z"),
         activite: "audit",
         destinataire: "entreprise",
@@ -263,6 +266,7 @@ describe.skipIf(!jetable)("primes de présentation sur Postgres réel", () => {
     vi.stubEnv("APPORTEUR_CHALLENGES_COOPTATION_ENABLED", "true");
     await menage();
     h.alertes.length = 0;
+    h.nonCouverts.clear();
     h.indicateur = { etat: "vert", motif: "essai" };
     clientId = await nouveauClient();
     challengeId = await nouveauChallenge();
@@ -278,6 +282,30 @@ describe.skipIf(!jetable)("primes de présentation sur Postgres réel", () => {
     await prisma.$disconnect();
   });
 
+  /** Les phrases du règlement que l'outil lit (montants inventés). */
+  const COOP =
+    "Les deux contrats doivent être en cours le jour où le client signe la commande de la deuxième Journée comptée. " +
+    "Une Journée commandée par vous ou par votre propre entreprise ne compte pas. Une Journée compte seulement si son prix net facturé est d’au moins 1 000 € HT. " +
+    "Une personne attend 30 jours après la remise du rapport de chacune des deux Journées.";
+  const signe = (d: string) => ({ signeParSocieteAt: new Date(d) });
+  const maj = (id: string, data: Record<string, unknown>) =>
+    prisma.apporteurReseau.update({ where: { id }, data });
+  const etat = async () =>
+    (await primes())
+      .map(
+        (p) =>
+          `${p.apporteurId === parrain ? "parrain" : p.apporteurId === presente ? "presente" : "autre"}:${p.statut}`,
+      )
+      .sort();
+  const coop = async (data: Record<string, unknown> = {}) => {
+    vi.stubEnv("APPORTEUR_CHALLENGES_PRIX_MINIMUM_CENTS", "100000");
+    challengeId = await nouveauChallenge({
+      reglement: COOP,
+      prixNetMinimumCents: 100_000,
+      paiementJusquAu: new Date("2021-07-31"),
+      ...data,
+    });
+  };
   it("R45 : la 1re Journée ne crée rien, la 2e crée deux primes, chacune validable une fois", async () => {
     await journee(presente);
     expect(await constater()).toEqual({ creees: 0, interrompu: false });
@@ -393,13 +421,17 @@ describe.skipIf(!jetable)("primes de présentation sur Postgres réel", () => {
       await prisma.challengePrime.count({ where: { challengeId, apporteurId: parrain } }),
     ).toBe(2);
 
-    challengeId = await nouveauChallenge({ plafondBeneficiaires: 2 });
+    await prisma.challengeApporteur.update({
+      where: { id: challengeId },
+      data: { plafondBeneficiaires: 2 },
+    });
     const troisieme = await nouvelApporteur({
       signeParSocieteAt: new Date("2019-12-01T10:00:00Z"),
     });
     await presenter(parrain, troisieme);
     await deux(troisieme);
-    expect((await constater()).creees).toBe(0);
+    // Seule la personne présentée reçoit la sienne.
+    expect((await constater()).creees).toBe(1);
     expect(h.alertes).toContain("challenge_plafond_presentes");
   });
 
@@ -430,17 +462,6 @@ describe.skipIf(!jetable)("primes de présentation sur Postgres réel", () => {
     expect(await valider()).toEqual({ ok: true });
   });
 
-  it("règle du tiers : des commissions trop faibles retiennent la prime de qui a présenté", async () => {
-    const [a, b] = await deux();
-    await prisma.commissionApporteur.updateMany({
-      where: { id: { in: [a!, b!] } },
-      data: { montantCents: PRIME },
-    });
-    await constater();
-    expect(await valider(parrain)).toMatchObject({ ok: false, code: "regle_du_tiers" });
-    expect(await valider(presente)).toEqual({ ok: true });
-  });
-
   it("R45 bis : rouge après le jalon, validation suspendue avec un motif ; vert, possible", async () => {
     await deux();
     await constater();
@@ -457,12 +478,22 @@ describe.skipIf(!jetable)("primes de présentation sur Postgres réel", () => {
   });
 
   it("R45 bis : avant le jalon, l'indicateur n'est pas regardé", async () => {
-    await prisma.challengeApporteur.update({
-      where: { id: challengeId },
-      data: { publieAt: new Date() },
+    // Tout est récent, sauf la carence de 30 jours : publié il y a 50 jours.
+    const ilYA = (n: number) => new Date(Date.now() - n * 86_400_000);
+    challengeId = await nouveauChallenge({
+      debutLe: ilYA(50),
+      publieAt: ilYA(50),
+      finLe: new Date("2099-12-31"),
+      paiementJusquAu: new Date("2099-12-31"),
     });
-    await deux();
-    await constater();
+    await maj(presente, { signeParSocieteAt: ilYA(48) });
+    await deux(presente, {
+      commandee: ilYA(45).toISOString(),
+      emise: ilYA(44).toISOString(),
+      payee: ilYA(40),
+      rapport: ilYA(40).toISOString().slice(0, 10),
+    });
+    await constater(new Date());
     h.indicateur = { etat: "rouge", motif: "essai" };
     expect(await valider()).toEqual({ ok: true });
   });
@@ -486,5 +517,204 @@ describe.skipIf(!jetable)("primes de présentation sur Postgres réel", () => {
       data: { finLe: new Date("2099-12-31"), paiementJusquAu: new Date("2099-12-31") },
     });
     expect(await actions.relancerConstat(challengeId)).toEqual({ ok: true, creees: 2 });
+  });
+  it("témoin : règlement COOP, cas simple", async () => {
+    await coop();
+    await maj(presente, signe("2020-01-05T10:00:00Z"));
+    await deux();
+    expect(await constater()).toEqual({ creees: 2, interrompu: false });
+    expect(await valider()).toEqual({ ok: true });
+    expect(await valider(presente)).toEqual({ ok: true });
+  });
+  it("facture après le dernier jour, dans les 6 mois de la signature : due", async () => {
+    await coop();
+    await maj(presente, signe("2020-12-01T10:00:00Z"));
+    await deux(presente, {
+      commandee: "2021-03-10T10:00:00Z",
+      emise: "2021-03-15T10:00:00Z",
+      payee: new Date("2021-04-01"),
+      rapport: "2021-03-20",
+    });
+    expect((await constater(new Date("2021-05-01"))).creees).toBe(2);
+  });
+  it("plafond atteint : la personne présentée reçoit la sienne", async () => {
+    await coop({ plafondBeneficiaires: 1 });
+    await deux();
+    await constater();
+    const p2 = await nouvelApporteur(signe("2020-01-05T10:00:00Z"));
+    await presenter(parrain, p2);
+    await deux(p2);
+    await constater();
+    expect((await primes()).filter((p) => p.presenteId === p2).map((p) => p.apporteurId)).toEqual([
+      p2,
+    ]);
+  });
+  it("tiers : alerte, jamais refus", async () => {
+    await coop();
+    const l = await deux();
+    await prisma.commissionApporteur.updateMany({
+      where: { id: { in: l } },
+      data: { montantCents: PRIME },
+    });
+    await constater();
+    expect(h.alertes).toContain("challenge_presentation_tiers");
+    expect(await valider()).toEqual({ ok: true });
+  });
+  it("contrat de qui présente fini entre commande et facture : due aux deux", async () => {
+    await coop();
+    await deux();
+    await maj(parrain, { resilieAt: new Date("2020-01-12T10:00:00Z") });
+    await constater();
+    expect(await etat()).toEqual(["parrain:a_valider", "presente:a_valider"]);
+  });
+  it("contrat de la personne présentée fini entre commande et facture : due aux deux", async () => {
+    await coop();
+    await deux();
+    await maj(presente, { resilieAt: new Date("2020-01-12T10:00:00Z") });
+    await constater();
+    expect(await etat()).toEqual(["parrain:a_valider", "presente:a_valider"]);
+  });
+  it("contrat de qui présente fini AVANT la commande : rien à personne", async () => {
+    await coop();
+    await deux();
+    await maj(parrain, { resilieAt: new Date("2020-01-05T10:00:00Z") });
+    await constater();
+    expect(await etat()).toEqual([]);
+  });
+  it("signature avant la publication : rien", async () => {
+    await coop({ debutLe: new Date("2020-01-01"), publieAt: new Date("2020-01-01") });
+    await deux();
+    await constater();
+    expect(await etat()).toEqual([]);
+  });
+  it("signature après le dernier jour, ou après l'archivage : rien", async () => {
+    await coop({ finLe: new Date("2019-11-30") });
+    await deux();
+    await constater();
+    expect(await etat()).toEqual([]);
+    await coop({ statut: "archive", archiveAt: new Date("2019-11-15T10:00:00Z") });
+    await constater();
+    expect(await etat()).toEqual([]);
+  });
+  it("archivé après la signature : la prime reste due", async () => {
+    await coop({ statut: "archive", archiveAt: new Date("2019-12-20T10:00:00Z") });
+    await deux();
+    expect((await constater()).creees).toBe(2);
+  });
+  it("payée hier, rapport ancien : attente", async () => {
+    await journee(presente);
+    await journee(presente, { payee: new Date(Date.now() - 86_400_000) });
+    await prisma.challengeApporteur.update({
+      where: { id: challengeId },
+      data: { paiementJusquAu: new Date("2099-12-31") },
+    });
+    await constater();
+    expect(await valider()).toMatchObject({ ok: false, code: "attente_rapport" });
+  });
+  it("plafond, deux personnes présentées en même temps : une seule place", async () => {
+    challengeId = await nouveauChallenge({ plafondBeneficiaires: 1 });
+    const p2 = await nouvelApporteur(signe("2019-12-01T10:00:00Z"));
+    await presenter(parrain, p2);
+    await deux();
+    await deux(p2);
+    await Promise.all([1, 2, 3, 4].map(() => constater()));
+    await constater();
+    expect((await primes()).filter((p) => p.apporteurId === parrain)).toHaveLength(1);
+    expect(await primes()).toHaveLength(3);
+  });
+  it("la personne présentée n'a pas un contrat qui prévoit ces primes : pas de prime à qui présente", async () => {
+    await coop();
+    await deux();
+    await constater();
+    h.nonCouverts.add(presente);
+    expect((await valider(parrain)).ok).toBe(false);
+  });
+  it("plafond dépassé par une réouverture : les premières restent validables", async () => {
+    challengeId = await nouveauChallenge({ plafondBeneficiaires: 1 });
+    const [, b] = await deux();
+    await constater();
+    await prisma.commissionApporteur.update({ where: { id: b! }, data: { statut: "annulee" } });
+    await constater();
+    const p2 = await nouvelApporteur(signe("2019-12-01T10:00:00Z"));
+    await presenter(parrain, p2);
+    await deux(p2);
+    await constater();
+    await journee(presente);
+    await constater();
+    const deParrain = (await primes()).filter((p) => p.apporteurId === parrain);
+    const r = [];
+    for (const p of deParrain) r.push(await actions.validerPrime(p.id, true));
+    expect(r.filter((x) => x.ok)).toHaveLength(1);
+  });
+  it("la marque « rétablie » survit au refus du contrôle", async () => {
+    await deux();
+    await constater();
+    const { id } = await primeDe(parrain);
+    await prisma.challengePrime.update({ where: { id }, data: { motif: "motif (rétablie)" } });
+    h.indicateur = null;
+    await valider();
+    expect((await primeDe(parrain)).motif).toContain("(rétablie)");
+  });
+  it("plafond : ne repart pas à zéro au 1er janvier", async () => {
+    await coop({ plafondBeneficiaires: 1, finLe: new Date("2021-06-30") });
+    await deux();
+    await constater();
+    const p2 = await nouvelApporteur(signe("2020-12-01T10:00:00Z"));
+    await presenter(parrain, p2);
+    await deux(p2, {
+      commandee: "2021-01-10T10:00:00Z",
+      emise: "2021-01-15T10:00:00Z",
+      payee: new Date("2021-01-20"),
+      rapport: "2021-01-22",
+    });
+    await constater(new Date("2021-03-01"));
+    expect((await primes()).filter((p) => p.apporteurId === parrain)).toHaveLength(1);
+  });
+  it("fenêtre au jour de Paris : signé le 01/08 à 00 h 30, commande le 31/01 comptée", async () => {
+    await maj(presente, signe("2019-07-31T22:30:00Z"));
+    await deux(presente, {
+      commandee: "2020-01-31T10:00:00Z",
+      emise: "2020-02-02T10:00:00Z",
+      payee: new Date("2020-02-03"),
+    });
+    expect((await constater()).creees).toBe(2);
+  });
+  it("le passage quotidien crée les primes", async () => {
+    await deux();
+    const { etapeConstatPrimes } =
+      await import("@/features/apporteurs-reseau/constat-primes-etape");
+    await etapeConstatPrimes(PENDANT);
+    expect(await primes()).toHaveLength(2);
+  });
+  it("isolation : deux qui présentent, le même client", async () => {
+    const b = await nouvelApporteur();
+    const pb = await nouvelApporteur(signe("2019-12-01T10:00:00Z"));
+    await presenter(b, pb);
+    await deux();
+    await journee(pb);
+    await constater();
+    expect((await primes()).map((p) => p.apporteurId).sort()).toEqual([parrain, presente].sort());
+    await journee(pb);
+    await constater();
+    const lues = await primes();
+    expect(lues).toHaveLength(4);
+    const f = (id: string) =>
+      (lues.find((p) => p.apporteurId === id)!.preuves as Array<{ factureId: string }>).map(
+        (x) => x.factureId,
+      );
+    expect(f(b).some((x) => f(parrain).includes(x))).toBe(false);
+    expect(f(b).sort()).toEqual(f(pb).sort());
+  });
+  it("seconde Journée remplacée : payable et atteint suivent", async () => {
+    const [, b] = await deux();
+    await constater();
+    await prisma.commissionApporteur.update({ where: { id: b! }, data: { statut: "annulee" } });
+    await journee(presente, {
+      emise: "2020-02-10T10:00:00Z",
+      payee: new Date("2020-02-20"),
+      rapport: "2020-02-15",
+    });
+    await constater();
+    expect((await primeDe(parrain)).payableLe).toEqual(new Date("2020-03-21"));
   });
 });
