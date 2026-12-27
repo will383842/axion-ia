@@ -206,6 +206,10 @@ describe("les tables du dossier client suivent la personne", () => {
       { modele: "ApporteurFactureRecue", table: "apporteur_factures_recues" },
       // « Compléter » (2026-12-26) : table créée par migration seule ; le lot 10-C2 la retire d'ici.
       { modele: "PresentationComplement", table: "presentation_complements" },
+      // « Ma liste » et carnet (2026-12-26) : migration seule ; lots 10-D2 et 10-D4.
+      { modele: "ApporteurListe", table: "apporteur_liste" },
+      { modele: "ApporteurListeInterlocuteur", table: "apporteur_liste_interlocuteurs" },
+      { modele: "ApporteurTransmission", table: "apporteur_transmissions" },
     ];
     expect(sansEcrivain.map((m) => m[1]).sort()).toEqual(
       TABLES_SANS_ECRIVAIN.map((t) => t.modele).sort(),
