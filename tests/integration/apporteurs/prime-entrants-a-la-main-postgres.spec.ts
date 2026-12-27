@@ -119,7 +119,8 @@ describe.skipIf(!jetable)("entrants et prime à la main sur Postgres réel", () 
       },
     });
   /** Une commande de Journées IA, facturée et payée le même jour. */
-  const vente = async (jour: string, journees = 1, apporteurId = a1) => {
+  /** `rang` fixe la tête de l'identifiant de facture, donc sa place au tri à date égale. */
+  const vente = async (jour: string, journees = 1, apporteurId = a1, rang?: string) => {
     const devis = await prisma.devis.create({
       data: {
         numero: `ESSAI-D-${randomUUID().slice(0, 18)}`,
@@ -131,7 +132,10 @@ describe.skipIf(!jetable)("entrants et prime à la main sur Postgres réel", () 
         journeeIa: true,
       },
     });
-    const facture = await facturer(journees, jour, { devisId: devis.id });
+    const facture = await facturer(journees, jour, {
+      devisId: devis.id,
+      ...(rang && { id: `${rang}${randomUUID().slice(1)}` }),
+    });
     const c = await prisma.commissionApporteur.create({
       data: {
         apporteurId,
@@ -189,8 +193,11 @@ describe.skipIf(!jetable)("entrants et prime à la main sur Postgres réel", () 
     });
     return id;
   };
-  const decembreEtJanvier = async (niveauxJanvier: Niveaux = JANVIER) => {
-    dec = await nouveauChallenge(DECEMBRE, {
+  const decembreEtJanvier = async (
+    niveauxJanvier: Niveaux = JANVIER,
+    niveauxDecembre: Niveaux = DECEMBRE,
+  ) => {
+    dec = await nouveauChallenge(niveauxDecembre, {
       debutLe: d("2026-12-01"),
       finLe: d("2026-12-31"),
       paiementJusquAu: d("2027-02-14"),
@@ -524,5 +531,107 @@ describe.skipIf(!jetable)("entrants et prime à la main sur Postgres réel", () 
     vi.stubEnv("APPORTEUR_CHALLENGES_PALIERS_ENABLED", "true");
     await constater();
     expect(await lire()).toEqual(eteint);
+  });
+
+  it("deux primes validées qui échangent une vente : le complément se paie", async () => {
+    await decembreEtJanvier(
+      [
+        [2, 2_222],
+        [6, 6_000],
+      ],
+      [
+        [2, 1_111],
+        [6, 5_200],
+      ],
+    );
+    const rangee = (jour: string, rang: string, journees = 1) => vente(jour, journees, a1, rang);
+    await rangee("2026-12-10", "5", 4);
+    await rangee("2027-01-12", "5");
+    await rangee("2027-01-12", "6");
+    await constater();
+    expect(await valider(dec)).toEqual({ ok: true });
+    await rangee("2027-01-12", "7");
+    await rangee("2027-01-12", "8");
+    await constater();
+    // Payée entre le passage et le clic : janvier la prend, décembre la voudra au passage suivant.
+    await rangee("2027-01-12", "1");
+    expect(await valider(jan)).toEqual({ ok: true });
+    expect(await du()).toBe(7_422);
+    await vente("2026-12-11");
+    await rangee("2027-01-12", "9");
+    await rangee("2027-01-12", "a");
+    // Décembre relancé seul : il ne prend pas la vente que janvier tient encore.
+    await constater(FEVRIER, dec);
+    await jamaisDeuxFois(4);
+    const tenues = async () =>
+      (await prisma.challengePrime.findMany({ where: { apporteurId: a1 } })).flatMap((p) =>
+        (p.preuves as Array<{ factureId: string }>).map((x) => x.factureId),
+      );
+    expect(new Set(await tenues()).size).toBe((await tenues()).length);
+    await constater();
+    expect(await valider(jan)).toEqual({ ok: true });
+    expect(await du()).toBe(11_200);
+    await constater();
+    expect(await du()).toBe(11_200);
+    expect(new Set(await tenues()).size).toBe((await tenues()).length);
+  });
+
+  it("une prime déjà virée ne prend pas de vente de plus : janvier est créé", async () => {
+    await decembreEtJanvier();
+    const l = await ventes("2026-12-10", 6);
+    await constater();
+    expect(await valider(dec)).toEqual({ ok: true });
+    await prisma.commissionApporteur.updateMany({
+      where: { apporteurId: a1, activite: "prime_challenge" },
+      data: { statut: "versee" },
+    });
+    await rembourser(l[0]!.commissionId);
+    await ventes("2027-01-10", 2);
+    await constater();
+    expect((await prime(dec))!.montantHtCents).toBe(33_300);
+    expect((await prime(jan))?.montantHtCents).toBe(22_200);
+  });
+
+  it("à la main et rétablie : l'avoir lu par une personne ne la remet pas à reprendre", async () => {
+    vi.stubEnv("APPORTEUR_CHALLENGES_PRIX_MINIMUM_CENTS", "70000");
+    await decembreEtJanvier();
+    await prisma.challengeApporteur.update({
+      where: { id: dec },
+      data: {
+        reglement:
+          "Prix : une Journée compte seulement si son prix net facturé, remises déduites, est d’au moins 700 € HT.",
+      },
+    });
+    await prisma.challengeApporteur.update({ where: { id: jan }, data: { statut: "brouillon" } });
+    const v = await vente("2027-02-10", 2);
+    const { devisId } = await prisma.factureFormation.findUniqueOrThrow({
+      where: { id: v.factureId },
+    });
+    const commande = [
+      { ...lignes(2)[0]!, prixUnitaireHtCents: 70_000 },
+      { offreCode: "formation", designation: "F", quantite: 1, prixUnitaireHtCents: 265_000 },
+    ];
+    await prisma.devis.update({ where: { id: devisId! }, data: { lignes: commande } });
+    await prisma.factureFormation.update({
+      where: { id: v.factureId },
+      data: { lignes: commande, montantHtCents: 405_000 },
+    });
+    expect(await aLaMain(dec, [v.numero])).toEqual({ ok: true });
+    await facturer(-1, "2027-02-11", {
+      devisId: null,
+      avoirDeId: v.factureId,
+      montantHtCents: -265_000,
+      montantTvaCents: -53_000,
+      montantTtcCents: -318_000,
+    });
+    const id = (await prime(dec))!.id;
+    expect((await actions.refuserPrime(id, "avoir à lire")).ok).toBe(true);
+    expect(await actions.retablirPrime(id, "avoir de la formation lu", null, true)).toEqual({
+      ok: true,
+    });
+    expect(await valider(dec)).toEqual({ ok: true });
+    await constater();
+    vi.stubEnv("APPORTEUR_CHALLENGES_PRIX_MINIMUM_CENTS", "");
+    expect((await prime(dec))!.statut).toBe("validee");
   });
 });

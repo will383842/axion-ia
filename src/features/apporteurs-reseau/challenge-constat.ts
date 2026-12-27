@@ -1005,11 +1005,12 @@ export async function journeesTenuesAilleurs(
   challenge: { id: string; niveau?: string | null | undefined },
   apporteurId: string,
   statuts: readonly string[] = STATUTS_PRIME_VIVANTE,
+  sauf: readonly string[] = [],
 ): Promise<Map<string, number>> {
   const primes = await client.challengePrime.findMany({
     where: { apporteurId, statut: { in: [...statuts] } },
   });
-  const autres = primes.filter((p) => p.challengeId !== challenge.id);
+  const autres = primes.filter((p) => p.challengeId !== challenge.id && !sauf.includes(p.id));
   const tenues = new Map<string, number>();
   if (autres.length === 0) return tenues;
   const famille = familleDAttribution(challenge.niveau);
@@ -1036,52 +1037,91 @@ export async function verrouDesVentes(
   await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`ventes-challenge:${apporteurId}`}))`;
 }
 
+type VentesAEcrire = {
+  challenge: { id: string; niveau: string | null };
+  prime: { id: string; apporteurId: string; preuves: unknown };
+  r: RecomptePrime;
+};
+
 /**
- * Une prime VALIDÉE à qui la répartition vient de donner d'autres ventes (remboursement, complément
- * promis) les écrit sur elle : sinon le clic sur l'autre challenge les prendrait aussi. Sous le verrou des
- * ventes ; une vente qu'une autre prime validée tient déjà ne se prend pas, le prochain passage tranche.
+ * Les primes VALIDÉES d'UNE personne à qui la répartition vient de donner d'autres ventes (remboursement,
+ * complément promis) les écrivent sur elles : sinon le clic sur l'autre challenge les prendrait aussi.
+ * ENSEMBLE, sous le verrou des ventes : une à une, deux primes qui échangent une vente s'attendraient pour
+ * toujours. Une vente tenue par une prime hors de ce lot, ou une prime changée depuis sa lecture : rien
+ * n'est écrit, le prochain passage tranche.
  */
 async function ecrireVentesTenues(
-  challenge: { id: string; niveau: string | null },
-  prime: { id: string; apporteurId: string; preuves: unknown },
-  r: RecomptePrime,
+  lot: readonly VentesAEcrire[],
   lues: readonly JourneeLue[],
 ): Promise<void> {
   const texte = (m: ReadonlyMap<string, number>) => JSON.stringify([...m].sort());
-  const voulues = journeesDesPreuves(r.preuves);
-  if (texte(voulues) === texte(journeesDesPreuves(prime.preuves))) return;
-  const ecrit = await prisma.$transaction(async (tx) => {
-    await verrouDesVentes(tx, prime.apporteurId);
-    const ailleurs = await journeesTenuesAilleurs(tx, challenge, prime.apporteurId, [
-      "validee",
-      "a_reprendre",
-    ]);
-    const prise = [...voulues].some(([f, n]) => {
-      const porte = lues.find((l) => l.apporteurId === prime.apporteurId && l.factureId === f);
-      return n + (ailleurs.get(f) ?? 0) > (porte?.journeesDevis ?? porte?.journees ?? 0);
-    });
-    if (prise) return false;
-    const u = await tx.challengePrime.updateMany({
-      where: { id: prime.id, statut: "validee" },
-      data: {
-        nbJournees: r.nbJournees,
-        preuves: r.preuves as unknown as Prisma.InputJsonValue,
-      },
-    });
-    return u.count === 1;
-  });
-  if (!ecrit) return;
-  await prisma.activityLog
-    .create({
-      data: {
-        adminUserId: null,
-        action: "challenge_prime.ventes_tenues",
-        targetType: "challenge_prime",
-        targetId: prime.id,
-        changes: { avant: prime.preuves, apres: r.preuves } as object,
-      },
+  const changees = lot.filter(
+    (e) => texte(journeesDesPreuves(e.r.preuves)) !== texte(journeesDesPreuves(e.prime.preuves)),
+  );
+  if (changees.length === 0) return;
+  const { apporteurId } = lot[0]!.prime;
+  const perimee = new Error("prime changée depuis sa lecture");
+  const ecrit = await prisma
+    .$transaction(async (tx) => {
+      await verrouDesVentes(tx, apporteurId);
+      const relues = await tx.challengePrime.findMany({
+        where: { apporteurId, statut: "validee" },
+      });
+      for (const { prime } of lot) {
+        const relue = relues.find((p) => p.id === prime.id);
+        if (
+          !relue ||
+          texte(journeesDesPreuves(relue.preuves)) !== texte(journeesDesPreuves(prime.preuves))
+        )
+          return false;
+      }
+      const ids = lot.map((e) => e.prime.id);
+      for (const { challenge, r } of lot) {
+        const total = await journeesTenuesAilleurs(
+          tx,
+          challenge,
+          apporteurId,
+          ["validee", "a_reprendre"],
+          ids,
+        );
+        for (const e of lot)
+          if (familleDAttribution(e.challenge.niveau) === familleDAttribution(challenge.niveau))
+            for (const [f, n] of journeesDesPreuves(e.r.preuves))
+              total.set(f, (total.get(f) ?? 0) + n);
+        for (const f of journeesDesPreuves(r.preuves).keys()) {
+          const porte = lues.find((l) => l.apporteurId === apporteurId && l.factureId === f);
+          if (total.get(f)! > (porte?.journeesDevis ?? porte?.journees ?? 0)) return false;
+        }
+      }
+      for (const { prime, r } of changees) {
+        const u = await tx.challengePrime.updateMany({
+          where: { id: prime.id, statut: "validee" },
+          data: {
+            nbJournees: r.nbJournees,
+            preuves: r.preuves as unknown as Prisma.InputJsonValue,
+          },
+        });
+        if (u.count !== 1) throw perimee;
+      }
+      return true;
     })
-    .catch((err: unknown) => signalerErreurReseau("constat challenge : trace non écrite", err));
+    .catch((err: unknown) => {
+      if (err === perimee) return false;
+      throw err;
+    });
+  if (!ecrit) return;
+  for (const { prime, r } of changees)
+    await prisma.activityLog
+      .create({
+        data: {
+          adminUserId: null,
+          action: "challenge_prime.ventes_tenues",
+          targetType: "challenge_prime",
+          targetId: prime.id,
+          changes: { avant: prime.preuves, apres: r.preuves } as object,
+        },
+      })
+      .catch((err: unknown) => signalerErreurReseau("constat challenge : trace non écrite", err));
 }
 
 export type InterruptionConstat = null | "source" | "technique" | "prix_minimum" | "paliers";
@@ -1444,6 +1484,8 @@ export async function constaterChallengesAvecEtat(
     const prises = paliersActifs
       ? await repartirEntreChallenges(aLire, lues, signatures, aujourdhui)
       : new Map<string, Map<string, Map<string, number>>>();
+    // Écrites après la boucle, toutes ensemble pour une même personne.
+    const aEcrire = new Map<string, VentesAEcrire[]>();
     for (const c of aConstater) {
       const produits = produitsDuConstat(c, paliersActifs);
       if (!produits) {
@@ -1778,7 +1820,14 @@ export async function constaterChallengesAvecEtat(
           // compter : un client remboursé avant le virement la fait baisser ou la met à reprendre.
           if (p.creeePar && p.statut === "a_valider") continue;
           if (bloque && p.statut !== "validee") continue;
-          const r = p.creeePar ? compteDesPieces(p, lues, periode) : comptes.get(p.apporteurId);
+          const r = p.creeePar
+            ? compteDesPieces(
+                p,
+                // Rétablie par une personne : l'avoir mixte va sur l'autre prestation, comme au clic.
+                estPrimeRetablie(p.motif) ? lues.map(avoirSurAutrePrestation) : lues,
+                periode,
+              )
+            : comptes.get(p.apporteurId);
           const auDessus = !!r && seuilAtteint(r.nbJournees, seuil);
           if (p.statut === "a_reprendre") {
             // Le compte est remonté avant toute décision : la prime est de nouveau due, le gel automatique
@@ -1796,7 +1845,11 @@ export async function constaterChallengesAvecEtat(
             // passage en retard) : lui seul est levé.
             if (p.statut === "validee" && !bloque) {
               await leverGelPrime(p, maintenant);
-              if (prises.has(c.id) && !p.creeePar) await ecrireVentesTenues(c, p, r!, lues);
+              if (prises.has(c.id) && !p.creeePar)
+                aEcrire.set(p.apporteurId, [
+                  ...(aEcrire.get(p.apporteurId) ?? []),
+                  { challenge: c, prime: p, r: r! },
+                ]);
               const fiche = fiches.get(p.apporteurId);
               // Le niveau franchi pendant le contrat, comme à la validation.
               const atteint = paliers
@@ -1907,6 +1960,14 @@ export async function constaterChallengesAvecEtat(
             maintenant,
           });
         }
+      }
+    }
+    for (const lot of aEcrire.values()) {
+      try {
+        await ecrireVentesTenues(lot, lues);
+      } catch (err) {
+        interrompu = "technique";
+        signalerErreurReseau("constat challenge : ventes d'une prime non écrites", err);
       }
     }
   } catch (err) {

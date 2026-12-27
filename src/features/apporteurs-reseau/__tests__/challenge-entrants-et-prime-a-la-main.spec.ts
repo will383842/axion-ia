@@ -42,6 +42,8 @@ import {
   appliquerAmelioration,
   confirmerReprisePrime,
   creerPrimeManuelle,
+  refuserPrime,
+  retablirPrime,
   validerPrime,
 } from "../actions-primes-console";
 import { verifierAmelioration } from "../challenge-avenant";
@@ -679,5 +681,113 @@ describe("à la main et reprise : relu sous verrou, sur les pièces et la fenêt
     expect(await confirmerReprisePrime(uuid(4), "remboursement")).toMatchObject({
       code: "compte_remonte",
     });
+  });
+});
+
+describe("défauts trouvés en relecture 5245-2", () => {
+  const numero = (f: string) => String(h.e.factures.find((x) => x["id"] === f)!["numero"]);
+  const verse = () =>
+    h.e.commissions
+      .filter((c) => c["activite"] === "prime_challenge" && c["statut"] !== "annulee")
+      .reduce((n, c) => n + (c["montantCents"] as number), 0);
+
+  it("deux primes validées qui échangent une vente ne s'attendent pas : le complément se paie", async () => {
+    h.e.paliers = [
+      ...paliers(DEC, [
+        [2, 1_111],
+        [6, 5_200],
+      ]),
+      ...paliers(JAN, [
+        [2, 2_222],
+        [6, 6_000],
+      ]),
+    ];
+    /** Une vente de janvier dont le rang dans le tri des factures est choisi. */
+    const rangee = (rang: string) => {
+      const f = vente(A1, "2027-01-12");
+      const id = `${rang}${f.slice(1)}`;
+      h.e.factures.find((x) => x["id"] === f)!["id"] = id;
+      h.e.commissions.find((x) => x["factureId"] === f)!["factureId"] = id;
+      h.e.paiements.set(id, new Date("2027-01-12T12:00:00Z"));
+    };
+    vente(A1, "2026-12-10", 4);
+    rangee("5");
+    rangee("6");
+    await constaterChallenges(FEVRIER);
+    prime(DEC)!["id"] = uuid(1);
+    expect(await validerPrime(uuid(1), true)).toEqual({ ok: true });
+    rangee("7");
+    rangee("8");
+    await constaterChallenges(FEVRIER);
+    prime(JAN)!["id"] = uuid(2);
+    // Payée entre le passage et le clic : janvier la prend, décembre la voudra au passage suivant.
+    rangee("1");
+    expect(await validerPrime(uuid(2), true)).toEqual({ ok: true });
+    expect(verse()).toBe(7_422);
+    // 5 Journées en décembre et 7 en janvier : 6 et 6.
+    vente(A1, "2026-12-11");
+    rangee("9");
+    rangee("a");
+    // Décembre relancé SEUL : il ne prend pas la vente que janvier tient encore.
+    await constaterChallengesAvecEtat(FEVRIER, { challengeId: DEC });
+    jamaisDeuxFois();
+    await constaterChallenges(FEVRIER);
+    jamaisDeuxFois();
+    expect(await validerPrime(uuid(2), true)).toEqual({ ok: true });
+    expect(verse()).toBe(11_200);
+    await constaterChallenges(FEVRIER);
+    jamaisDeuxFois();
+    expect(verse()).toBe(11_200);
+  });
+
+  it("une prime déjà virée ne prend pas de vente de plus : janvier est créé", async () => {
+    const l = [1, 2, 3, 4, 5, 6].map(() => vente(A1, "2026-12-10"));
+    await constaterChallenges(FEVRIER);
+    prime(DEC)!["id"] = uuid(3);
+    expect(await validerPrime(uuid(3), true)).toEqual({ ok: true });
+    h.e.commissions.find((c) => c["activite"] === "prime_challenge")!["statut"] = "versee";
+    h.e.commissions.find((c) => c["factureId"] === l[0])!["statut"] = "annulee";
+    vente(A1, "2027-01-10");
+    vente(A1, "2027-01-11");
+    await constaterChallenges(FEVRIER);
+    expect(prime(DEC)?.["montantHtCents"]).toBe(5_555);
+    expect(prime(JAN)?.["montantHtCents"]).toBe(2_222);
+    jamaisDeuxFois();
+  });
+
+  it("à la main et rétablie : l'avoir lu par une personne ne la remet pas à reprendre", async () => {
+    vi.stubEnv("APPORTEUR_CHALLENGES_PRIX_MINIMUM_CENTS", "70000");
+    h.e.challenges = [h.e.challenges[0]!];
+    h.e.challenges[0]!["reglement"] =
+      "Prix : une Journée compte seulement si son prix net facturé, remises déduites, est d’au moins 700 € HT.";
+    const f = commande(h.e, {
+      apporteurId: A1,
+      journees: 2,
+      montantHtCents: 405_000,
+      emiseAt: "2027-02-10T10:00:00Z",
+      payeLe: "2027-02-10T12:00:00Z",
+    });
+    h.e.devis[0]!["lignes"] = [
+      { offreCode: "journee-ia", designation: "J", quantite: 2, prixUnitaireHtCents: 70_000 },
+      { offreCode: "formation", designation: "F", quantite: 1, prixUnitaireHtCents: 265_000 },
+    ];
+    expect(await creerPrimeManuelle(DEC, A1, [numero(f)], "pièces")).toEqual({ ok: true });
+    prime(DEC)!["id"] = uuid(5);
+    h.e.factures.push({
+      ...h.e.factures[0]!,
+      id: `${f}-avoir`,
+      devisId: null,
+      avoirDeId: f,
+      gesteCommercial: false,
+      montantHtCents: -265_000,
+    });
+    expect((await refuserPrime(uuid(5), "avoir à lire")).ok).toBe(true);
+    expect(await retablirPrime(uuid(5), "avoir de la formation lu", null, true)).toEqual({
+      ok: true,
+    });
+    expect(await validerPrime(uuid(5), true)).toEqual({ ok: true });
+    await constaterChallenges(FEVRIER);
+    vi.unstubAllEnvs();
+    expect(prime(DEC)?.["statut"]).toBe("validee");
   });
 });
