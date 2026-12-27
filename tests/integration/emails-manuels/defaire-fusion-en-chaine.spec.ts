@@ -33,6 +33,7 @@ const { defaireFusion } = await import("../../../src/features/dossier-client/def
 const { verrouillerAvantDefusion } =
   await import("../../../src/features/dossier-client/couper-acces-espace-client");
 const { deplacerRencontre } = await import("../../../src/features/dossier-client/deplacer");
+const { validerRattachement } = await import("../../../src/features/dossier-client/rattacher");
 
 const MARQUE = `defaire-chaine-${Date.now()}`;
 const DEMAIN = new Date(Date.now() + 86_400_000);
@@ -207,6 +208,9 @@ async function chaine(rdv: boolean) {
   return { a, b, c, aDansB, bDansC };
 }
 
+const ficheDuRdv = async (id: string) =>
+  (await prisma.rencontre.findUniqueOrThrow({ where: { id } })).clientId;
+
 const acces = () => ({ tokenHash: hacherToken(randomUUID()), expiresAt: DEMAIN });
 async function inviter(ou: Fiche, personne: Fiche): Promise<string> {
   const m = await prisma.espaceClientMembre.create({
@@ -288,13 +292,18 @@ describe.each([
 
     const rendus = await defaire(s.bDansC);
     await chezElles(s.a, s.b, s.c);
-    expect(rendus).toEqual({ contacts: 1, projets: 1, rencontres: rdv ? 1 : 0 });
+    expect(rendus).toEqual({
+      contacts: 1,
+      projets: 1,
+      rencontres: rdv ? 1 : 0,
+      nonRendus: rdv ? 3 : 2,
+    });
   });
 
   it("défaire la seconde, puis la première : chacun retourne chez soi", async () => {
     const s = await chaine(rdv);
     const rendus = await defaire(s.bDansC);
-    expect(rendus).toEqual({ contacts: 2, projets: 2, rencontres: rdv ? 2 : 0 });
+    expect(rendus).toEqual({ contacts: 2, projets: 2, rencontres: rdv ? 2 : 0, nonRendus: 0 });
     await toutEstSur(s.a, s.b);
     await toutEstSur(s.b, s.b);
 
@@ -312,6 +321,86 @@ describe.each([
     await defaire(aDansC);
     await chezElles(s.a, s.b, s.c);
   });
+});
+
+/** Une suite de fusions et de « Défaire » : la position des fiches ne dit plus qui vient d'où. */
+describe.each([
+  { quoi: "personnes et prestations seules", rdv: false },
+  { quoi: "avec rendez-vous, faits et propositions", rdv: true },
+])("l'appartenance se lit dans le journal : $quoi", ({ rdv }) => {
+  it("C fusionnée dans A, déjà rendue : défaire B dans C n'emporte rien de A", async () => {
+    const s = await chaine(rdv);
+    await defaire(s.aDansB);
+    await fusionner(s.c, s.a);
+    const rendus = await defaire(s.bDansC);
+    await toutEstSur(s.a, s.a);
+    await toutEstSur(s.b, s.b);
+    await toutEstSur(s.c, s.a);
+    // La personne, la prestation (et le rendez-vous) de A : listés, déjà chez elle.
+    expect(rendus).toEqual({
+      contacts: 1,
+      projets: 1,
+      rencontres: rdv ? 1 : 0,
+      nonRendus: rdv ? 3 : 2,
+    });
+  });
+
+  it("trois fusions défaites dans l'ordre inverse : chacun retourne chez soi", async () => {
+    const s = await chaine(rdv);
+    const d = await fiche(rdv);
+    const cDansD = await fusionner(s.c, d);
+    await defaire(cDansD);
+    await defaire(s.bDansC);
+    expect(await defaire(s.aDansB)).toMatchObject({ contacts: 1, projets: 1, nonRendus: 0 });
+    await chezElles(s.a, s.b, s.c, d);
+  });
+
+  it("B rendue, puis fusionnée dans D qui avait absorbé C : défaire A dans B rend A", async () => {
+    const s = await chaine(rdv);
+    const d = await fiche(rdv);
+    await fusionner(s.c, d);
+    await defaire(s.bDansC);
+    const bDansD = await fusionner(s.b, d);
+    expect(await defaire(s.aDansB)).toMatchObject({ contacts: 1, projets: 1, nonRendus: 0 });
+    await toutEstSur(s.a, s.a);
+    for (const f of [s.b, s.c, d]) await toutEstSur(f, d);
+    await defaire(bDansD);
+    await toutEstSur(s.b, s.b);
+  });
+
+  it("D fusionnée dans B, déjà rendue : défaire C dans D n'emporte ni A ni B", async () => {
+    const s = await chaine(rdv);
+    const d = await fiche(rdv);
+    const cDansD = await fusionner(s.c, d);
+    await defaire(s.bDansC);
+    await fusionner(d, s.b);
+    await defaire(cDansD);
+    for (const f of [s.a, s.b, d]) await toutEstSur(f, s.b);
+    await toutEstSur(s.c, s.c);
+  });
+
+  it("C fusionnée dans B après avoir rendu B : défaire A dans B rend tout à A", async () => {
+    const s = await chaine(rdv);
+    await defaire(s.bDansC);
+    await fusionner(s.c, s.b);
+    await defaire(s.aDansB);
+    await toutEstSur(s.a, s.a);
+    for (const f of [s.b, s.c]) await toutEstSur(f, s.b);
+  });
+});
+
+it("un rendez-vous sans prestation revient aussi, après trois fusions défaites à l'envers", async () => {
+  const [a, b, c, d] = [
+    await fiche(false),
+    await fiche(false),
+    await fiche(false),
+    await fiche(false),
+  ];
+  const rencontreId = await creerRencontre({ clientId: a.id });
+  const fusions = [await fusionner(a, b), await fusionner(b, c), await fusionner(c, d)];
+  for (const f of fusions.reverse()) await defaire(f);
+  expect(await ficheDuRdv(rencontreId)).toBe(a.id);
+  await chezElles(a, b, c, d);
 });
 
 describe("défaire A dans B alors que tout est sur C", () => {
@@ -369,6 +458,71 @@ describe("un rendez-vous déplacé à la main depuis la fusion", () => {
     await defaire(bDansC);
     const r = await prisma.rencontre.findUniqueOrThrow({ where: { id: rencontreId } });
     expect(r.clientId).toBe(c.id);
+  });
+});
+
+describe("un rendez-vous placé à la main reste où cette personne l'a mis", () => {
+  const trois = async () => [await fiche(false), await fiche(false), await fiche(false)] as const;
+
+  it("déplacé vers X, puis X fusionnée dans B : seule la fusion de X le rend, à X", async () => {
+    const [a, b, x] = await trois();
+    const rencontreId = await creerRencontre({ clientId: a.id });
+    const aDansB = await fusionner(a, b);
+    await deplacerRencontre(prisma, { rencontreId, versClientId: x.id, parAdminId });
+    const xDansB = await fusionner(x, b);
+    expect(await defaire(aDansB)).toMatchObject({ rencontres: 0, nonRendus: 1 });
+    expect(await ficheDuRdv(rencontreId)).toBe(b.id);
+    expect(await defaire(xDansB)).toMatchObject({ rencontres: 1, nonRendus: 0 });
+    expect(await ficheDuRdv(rencontreId)).toBe(x.id);
+  });
+
+  it("déplacé ailleurs puis remis sur la fiche restée : il y reste", async () => {
+    const [a, b, x] = await trois();
+    const rencontreId = await creerRencontre({ clientId: a.id });
+    const aDansB = await fusionner(a, b);
+    await deplacerRencontre(prisma, { rencontreId, versClientId: x.id, parAdminId });
+    await deplacerRencontre(prisma, { rencontreId, versClientId: b.id, parAdminId });
+    await defaire(aDansB);
+    expect(await ficheDuRdv(rencontreId)).toBe(b.id);
+    await chezElles(a, b, x);
+  });
+
+  it("déplacé AVANT la fusion : la fusion l'a emmené, « Défaire » le rend", async () => {
+    const [a, b, x] = await trois();
+    const rencontreId = await creerRencontre({ clientId: x.id });
+    await deplacerRencontre(prisma, { rencontreId, versClientId: a.id, parAdminId });
+    await defaire(await fusionner(a, b));
+    expect(await ficheDuRdv(rencontreId)).toBe(a.id);
+  });
+
+  it("proposé à A, rangé sur B par quelqu'un après la fusion : il reste sur B", async () => {
+    const [a, b, c] = await trois();
+    const rencontreId = await creerRencontre({ propose: a.id });
+    const aDansB = await fusionner(a, b);
+    await prisma.$transaction((tx) =>
+      validerRattachement(tx, { rencontreId, clientId: b.id, parAdminId }),
+    );
+    const bDansC = await fusionner(b, c);
+    await defaire(aDansB);
+    expect(await ficheDuRdv(rencontreId)).toBe(c.id);
+    await defaire(bDansC);
+    expect(await ficheDuRdv(rencontreId)).toBe(b.id);
+  });
+
+  it("une proposition refaite vers C par le calcul, après sa restitution à A, reste à C", async () => {
+    const [a, b, c] = await trois();
+    const rencontreId = await creerRencontre({ propose: a.id });
+    const aDansB = await fusionner(a, b);
+    const bDansC = await fusionner(b, c);
+    await defaire(aDansB);
+    // Ce qu'écrit `proposerRattachement` : la proposition, et un événement sans fiche d'avant.
+    await prisma.rencontre.update({ where: { id: rencontreId }, data: { clientProposeId: c.id } });
+    await prisma.rencontreRattachementEvenement.create({
+      data: { rencontreId, action: "propose", nouveauClientId: c.id, motif: "contact_connu" },
+    });
+    await defaire(bDansC);
+    const r = await prisma.rencontre.findUniqueOrThrow({ where: { id: rencontreId } });
+    expect(r.clientProposeId).toBe(c.id);
   });
 });
 
@@ -492,5 +646,24 @@ describe("les accès de l'espace client, dans la chaîne", () => {
       retireLe: null,
       sessions: [{ revokedAt: expect.any(Date) }],
     });
+  });
+
+  it("C fusionnée dans A, déjà rendue : défaire B dans C ne coupe pas les accès de A", async () => {
+    const [a, b, c] = [await fiche(false), await fiche(false), await fiche(false)];
+    const aDansB = await fusionner(a, b);
+    const bDansC = await fusionner(b, c);
+    await defaire(aDansB);
+    await fusionner(c, a);
+    const [deA, deB, deC] = [await inviter(a, a), await inviter(a, b), await inviter(a, c)];
+    await defaire(bDansC);
+    // Leur accès tient ; seules les sessions ouvertes sur l'ancien périmètre se ferment.
+    for (const id of [deA, deC])
+      expect(await membre(id)).toMatchObject({
+        clientId: a.id,
+        retireLe: null,
+        liens: [{ revokedAt: null }],
+        sessions: [{ revokedAt: expect.any(Date) }],
+      });
+    expect(await membre(deB)).toMatchObject({ clientId: b.id, ...COUPE });
   });
 });
