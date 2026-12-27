@@ -20,7 +20,11 @@ const h = vi.hoisted(() => ({
 vi.mock("@/server/auth/garde-page", () => ({
   gardePage: async () => ({ autorise: true, role: h.role }),
 }));
-vi.mock("@/lib/prisma", () => ({ prisma: {} }));
+vi.mock("@/lib/prisma", () => ({
+  prisma: {
+    factureFormation: { findMany: async () => [{ id: "fiche-9", numero: "F-2099-1" }] },
+  },
+}));
 vi.mock("@/features/apporteurs-reseau/actions-commissions", () => {
   const f = async () => undefined;
   return {
@@ -184,6 +188,7 @@ describe("page des commissions", () => {
     expect(html).toContain("Ne pas virer");
     expect(html).toContain("F-2099-1");
     expect(html).not.toContain("Ouvrir le RIB à virer");
+    expect(html).toMatch(/href="\/fr\/admin-x\/qualiopi\/facturation\/fiche-9"[^>]*>F-2099-1</);
   });
 
   it("un virement entièrement en attente d'examen est listé DANS « Virements à faire », même avec des commandes à attribuer", async () => {

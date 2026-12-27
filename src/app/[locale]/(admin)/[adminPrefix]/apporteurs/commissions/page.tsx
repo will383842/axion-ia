@@ -3,6 +3,7 @@
 // par statut, avec « Qualifier » pour une formation. Export annuel des versements (DAS2).
 
 import type { Metadata } from "next";
+import { Fragment } from "react";
 import * as Sentry from "@sentry/nextjs";
 import Link from "next/link";
 
@@ -89,6 +90,7 @@ import { TiroirVerse } from "@/components/admin/apporteurs/v10/argent/TiroirVers
 import { consoleV10Active } from "@/features/apporteurs-reseau/design-v10/interrupteur-console-v10";
 
 import { BlocEncaissementRejete } from "./BlocEncaissementRejete";
+import { lireFichesDesFactures } from "./fiches-factures";
 import type { StatutCommissionApporteur } from "../../../../../../../prisma/generated/client";
 
 export const metadata: Metadata = { title: "Commissions apporteurs | Axion-IA.com Admin" };
@@ -281,6 +283,10 @@ export default async function CommissionsApporteursPage({ params, searchParams }
       return [] as VersementEnExamen[];
     }),
   ]);
+  // Recette 99, N1 : où enregistrer l'encaissement. Lecture seule, pour le lien ; aucun calcul.
+  const fichesFactures = await lireFichesDesFactures(
+    virements.flatMap((v) => v.facturesNonCouvertes ?? []),
+  );
   const enExamenParNumero = new Map(enExamen.map((x) => [x.numero, x]));
   const numerosAffiches = new Set(virements.map((v) => v.numero));
   // Autofactures dont TOUT le virement attend : absentes de la liste ci-dessus, elles ont leur propre ligne.
@@ -511,7 +517,25 @@ export default async function CommissionsApporteursPage({ params, searchParams }
                     {v.facturesNonCouvertes ? (
                       <p role="alert" className="font-semibold">
                         Ne pas virer : encaissement non enregistré (n°{" "}
-                        {v.facturesNonCouvertes.join(", ")}).
+                        {v.facturesNonCouvertes.map((n, i) => {
+                          const id = fichesFactures.get(n);
+                          return (
+                            <Fragment key={n}>
+                              {i > 0 ? ", " : ""}
+                              {id ? (
+                                <Link
+                                  href={`/fr/${adminPrefix}/qualiopi/facturation/${id}`}
+                                  className="underline"
+                                >
+                                  {n}
+                                </Link>
+                              ) : (
+                                n
+                              )}
+                            </Fragment>
+                          );
+                        })}
+                        ).
                       </p>
                     ) : null}
                     {peutPayer && !gel && !v.facturesNonCouvertes ? (
