@@ -39,6 +39,7 @@ const COLONNES: readonly ColonneCsv<Ligne>[] = [
   { entete: "Récompense", valeur: (l) => l.libelle },
   { entete: "Montant HT (euros)", valeur: (l) => euros(l.montantHtCents) },
   { entete: "Statut", valeur: (l) => LIBELLE_STATUT[l.statut] ?? l.statut },
+  { entete: "Statut de la prime", valeur: (l) => LIBELLE_STATUT[l.statutPrime] ?? l.statutPrime },
   { entete: "Choisi le", valeur: (l) => date(l.choisiLe) },
   { entete: "Commandé le", valeur: (l) => date(l.commandeLe) },
   { entete: "Remis le", valeur: (l) => date(l.remisLe) },

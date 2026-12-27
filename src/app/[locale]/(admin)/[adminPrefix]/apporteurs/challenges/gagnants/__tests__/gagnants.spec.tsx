@@ -11,6 +11,7 @@ const h = vi.hoisted(() => ({
   journal: vi.fn(async () => ({})),
   commander: vi.fn(async (): Promise<unknown> => ({ ok: true, id: "l" })),
   lots: [] as Record<string, unknown>[],
+  statutPrime: "validee",
 }));
 
 const P1 = "00000000-0000-4000-8000-000000000001";
@@ -60,7 +61,7 @@ vi.mock("@/lib/prisma", () => {
     id,
     apporteurId,
     challengeId: C1,
-    statut: "validee",
+    statut: h.statutPrime,
     atteintLe: new Date("2027-03-02T00:00:00Z"),
     nbJournees: 3,
     palierRang: 1,
@@ -123,6 +124,7 @@ const exporter = (q = "") =>
 beforeEach(() => {
   h.role = "super_admin";
   h.nature = true;
+  h.statutPrime = "validee";
   h.lectures.length = 0;
   h.lots = [lot()];
   vi.clearAllMocks();
@@ -204,6 +206,38 @@ describe("gagnants et récompenses", () => {
       "Commandé depuis plus de 30 jours, pas remis",
       "Adresse de livraison effacée : la demander avant la remise",
     ]);
+  });
+
+  it("lot refusé : la prime reparaît en argent, et le total ne compte rien deux fois", async () => {
+    h.lots = [lot({ statut: "refuse" })];
+    const seul = await lireRecompenses(lireFiltres({}), { adresses: false });
+    const zoe = seul.lignes.filter((l) => l.nom === "Zoé Exemple");
+    expect(zoe.map((l) => [l.type, l.montantHtCents]).sort()).toEqual([
+      ["argent", 12_300],
+      ["coffret", 0],
+    ]);
+    h.lots.push(lot({ id: P2.replace(/2$/, "b"), statut: "commande" }));
+    const deux = await lireRecompenses(lireFiltres({}), { adresses: false });
+    expect(deux.lignes.reduce((n, l) => n + l.montantHtCents, 0)).toBe(24_600);
+  });
+
+  it("prime à reprendre : le lot ne la cache pas", async () => {
+    h.statutPrime = "a_reprendre";
+    const { lignes } = await lireRecompenses(lireFiltres({ statut: "a_reprendre" }), {
+      adresses: false,
+    });
+    expect(lignes.find((l) => l.lotId === L1)?.alertes).toContain("Prime : à reprendre");
+  });
+
+  it("tri par nom, même quand l'identifiant dit l'inverse", async () => {
+    h.lots = [];
+    const { lignes } = await lireRecompenses(lireFiltres({}), { adresses: false });
+    expect(lignes.map((l) => l.id)).toEqual([P2, P1]);
+  });
+
+  it("journal en panne : aucun fichier", async () => {
+    h.journal.mockRejectedValueOnce(new Error("panne"));
+    await expect(exporter()).rejects.toThrow("panne");
   });
 
   it("export : les mêmes lignes, sans adresse, formule neutralisée, inscrit au journal", async () => {

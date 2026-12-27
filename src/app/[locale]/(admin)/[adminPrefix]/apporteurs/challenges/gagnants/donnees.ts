@@ -67,6 +67,8 @@ export interface LigneRecompense {
   libelle: string;
   montantHtCents: number;
   statut: string;
+  /** L'état de la prime elle-même : un lot ne doit pas cacher une reprise. */
+  statutPrime: string;
   choisiLe: string | null;
   commandeLe: string | null;
   remisLe: string | null;
@@ -127,7 +129,8 @@ export async function lireRecompenses(
       atteintLe: p.atteintLe.toISOString().slice(0, 10),
     };
     const siens = lots.filter((l) => l.primeId === p.id);
-    if (siens.length === 0) {
+    // Aucun lot vivant : la prime se règle en argent, y compris après un lot refusé.
+    if (siens.every((l) => l.statut === "refuse")) {
       lignes.push({
         ...commun,
         id: p.id,
@@ -136,6 +139,7 @@ export async function lireRecompenses(
         libelle: "Prime en argent",
         montantHtCents: montant,
         statut: p.statut,
+        statutPrime: p.statut,
         choisiLe: null,
         commandeLe: null,
         remisLe: null,
@@ -145,10 +149,11 @@ export async function lireRecompenses(
         adresse: null,
         alertes: [],
       });
-      continue;
     }
     for (const l of siens) {
       const alertes: string[] = [];
+      if (l.statut !== "refuse" && p.statut !== "validee")
+        alertes.push(`Prime : ${(LIBELLE_STATUT[p.statut] ?? p.statut).toLowerCase()}`);
       if (
         l.statut === "lot_a_commander" &&
         joursDepuis(l.choisiLe, maintenant) > JOURS_SANS_COMMANDE
@@ -171,8 +176,10 @@ export async function lireRecompenses(
         lotId: l.id,
         type: l.typeRecompense,
         libelle: l.libelle,
-        montantHtCents: l.valeurHtCents,
+        // Un lot refusé n'a rien réglé : le montant est sur la ligne qui règle la prime.
+        montantHtCents: l.statut === "refuse" ? 0 : l.valeurHtCents,
         statut: l.statut,
+        statutPrime: p.statut,
         choisiLe: iso(l.choisiLe),
         commandeLe: l.commandeLe?.toISOString().slice(0, 10) ?? null,
         remisLe: l.remisLe?.toISOString().slice(0, 10) ?? null,
@@ -188,7 +195,12 @@ export async function lireRecompenses(
 
   return {
     lignes: lignes
-      .filter((l) => !filtres.statut || l.statut === filtres.statut)
+      .filter(
+        (l) =>
+          !filtres.statut ||
+          l.statut === filtres.statut ||
+          (l.statutPrime !== "validee" && l.statutPrime === filtres.statut),
+      )
       .filter((l) => !filtres.type || l.type === filtres.type)
       .sort((a, b) => a.nom.localeCompare(b.nom, "fr") || a.id.localeCompare(b.id)),
     challenges: challenges
