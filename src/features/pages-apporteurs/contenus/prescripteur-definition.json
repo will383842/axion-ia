@@ -60,10 +60,11 @@
           }
         ],
         "paragraphes": [
-          "Un prescripteur peut donner son avis pendant des années sans le moindre écrit. Il parle quand on le consulte, sans rien attendre en retour.",
-          "Chez Axion-IA.com, l'apporteur signe un contrat, déclare l'établissement qu'il recommande, puis s'efface : la société prend le relais. Il ne parle pas au nom de la société et ne s'engage sur rien.",
-          "Le contrat ne fixe aucun objectif. Une seule recommandation dans l'année suffit : rien ne vous oblige à en faire d'autres."
-        ]
+          "Un prescripteur peut donner son avis pendant des années sans le moindre écrit.",
+          "L'apporteur d'Axion-IA.com signe un contrat, déclare l'établissement qu'il recommande, puis s'efface : la société prend le relais.",
+          "Le contrat ne fixe aucun objectif : une seule recommandation suffit."
+        ],
+        "dessin": "relais"
       }
     },
     {
@@ -94,12 +95,11 @@
           }
         ],
         "points": [
-          "Avec le contrat signé, une commission est prévue lorsque le client recommandé a réglé toute sa facture.",
-          "Il faut un numéro SIREN actif pour signer, puis pour recevoir le paiement.",
-          "Sans contrat signé, rien n'est prévu, quel que soit le poids de l'avis donné.",
-          "Un coup de fil ou un courriel envoyé à la société ne remplace pas la fiche de déclaration."
-        ],
-        "croixDes": 2
+          "Avec un contrat signé, la commission est due quand le client a payé toute sa facture.",
+          "Un numéro SIREN actif permet de signer, puis de recevoir le paiement.",
+          "La fiche de déclaration enregistre l'entreprise à votre nom.",
+          "Toutes les conditions sont écrites dans votre contrat."
+        ]
       }
     },
     {
@@ -156,11 +156,11 @@
     },
     {
       "id": "clients",
-      "intertitre": "Et « apporteur de clients » ?",
-      "accent": "clients",
+      "intertitre": "Et ces autres noms, que désignent-ils ?",
+      "accent": "noms",
       "fond": "sable",
       "bloc": {
-        "type": "paragraphes",
+        "type": "cartes",
         "sources": [
           {
             "type": "plan12A",
@@ -174,25 +174,6 @@
             "type": "site",
             "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
             "citation": "**1.3** La Société conserve la totalité de la relation commerciale : elle qualifie, propose, négocie,"
-          }
-        ],
-        "paragraphes": [
-          "C'est un autre nom courant du même rôle : signaler un acheteur possible. Le contrat d'Axion-IA.com, lui, écrit « apporteur d'affaires ».",
-          "L'expression peut faire croire qu'on fournit un fichier de prospects. Ce n'est pas le cas : on présente une personne rencontrée, pas une liste."
-        ]
-      }
-    },
-    {
-      "id": "indicateur",
-      "intertitre": "Et « indicateur d'affaires » ?",
-      "accent": "indicateur",
-      "fond": "peche",
-      "bloc": {
-        "type": "paragraphes",
-        "sources": [
-          {
-            "type": "plan12A",
-            "ref": "A.8"
           },
           {
             "type": "site",
@@ -203,40 +184,29 @@
             "type": "site",
             "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
             "citation": "**3.1 — Clé d'attribution.** L'attribution porte sur l'**établissement déclaré**"
-          }
-        ],
-        "paragraphes": [
-          "Le mot insiste sur le geste d'indiquer : on nomme une structure, puis on se retire. Il convient à qui ne veut ni argumenter ni relancer.",
-          "Ailleurs, certains métiers encadrés peuvent donner à ce terme un sens plus précis. Vérifiez alors les règles de votre profession avant de l'employer."
-        ]
-      }
-    },
-    {
-      "id": "ambassadeur",
-      "intertitre": "Un ambassadeur d'une marque fait-il la même chose ?",
-      "accent": "ambassadeur",
-      "fond": "sable",
-      "bloc": {
-        "type": "paragraphes",
-        "sources": [
-          {
-            "type": "plan12A",
-            "ref": "A.8"
           },
           {
             "type": "site",
             "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
             "citation": "L'Apporteur fait connaître les prestations de la Société s'il le souhaite"
-          },
-          {
-            "type": "site",
-            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
-            "citation": "**3.1 — Clé d'attribution.** L'attribution porte sur l'**établissement déclaré**"
           }
         ],
-        "paragraphes": [
-          "L'ambassadeur prête son image à une marque : il en parle autour de lui ou en public, pour la faire connaître. Son rôle touche à la notoriété, pas à une entreprise désignée.",
-          "L'apporteur d'Axion-IA.com peut faire connaître les prestations s'il le souhaite, sans y être tenu. Sa commission ne vient pourtant que d'un établissement déclaré, puis d'une commande payée en entier."
+        "cartes": [
+          {
+            "titre": "Apporteur de clients",
+            "texte": "Un autre nom courant : on signale un acheteur possible. Il s'agit d'une personne rencontrée, pas d'une liste.",
+            "dessin": "fiche"
+          },
+          {
+            "titre": "Indicateur d'affaires",
+            "texte": "On nomme une structure, puis on se retire. Certaines professions donnent à ce mot un sens plus précis : vérifiez les vôtres.",
+            "dessin": "accord"
+          },
+          {
+            "titre": "Ambassadeur",
+            "texte": "Il fait connaître une marque. Chez Axion-IA.com, la commission vient d'un établissement déclaré puis d'une commande payée.",
+            "dessin": "message"
+          }
         ]
       }
     },
@@ -257,17 +227,20 @@
           {
             "titre": "Une usine de plasturgie",
             "texte": "Au moment du bilan, son expert-comptable remarque des devis recopiés d'un logiciel dans un autre et lui cite La Journée IA.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "atelier"
           },
           {
             "titre": "Une fédération départementale du bâtiment",
             "texte": "Un adhérent raconte ses soirées de paperasse, et un confrère de la fédération suggère d'en parler à Axion-IA.com.",
-            "taille": "association-collectivite"
+            "taille": "association-collectivite",
+            "dessin": "reunion"
           },
           {
             "titre": "Un serrurier installé seul",
             "texte": "Un fournisseur de logiciels, de passage, évoque la journée parmi d'autres idées.",
-            "taille": "petite"
+            "taille": "petite",
+            "dessin": "route"
           }
         ]
       }
@@ -295,7 +268,102 @@
   "appel": {
     "intertitre": "Votre avis compte déjà auprès de dirigeants ?",
     "accent": "avis",
-    "texte": "Un rendez-vous permet de voir si le contrat correspond à votre façon de conseiller."
+    "texte": "Prenez rendez-vous : nous voyons comment le contrat s'accorde à votre façon de conseiller."
   },
-  "avantages": []
+  "avantages": [],
+  "challenges": {
+    "intertitre": "Un prescripteur peut-il décrocher des primes ?",
+    "accent": "primes",
+    "texte": "Une fois votre contrat signé, vos recommandations peuvent compter dans un challenge au règlement daté : la prime s'ajoute à la commission sur des Journées IA facturées puis payées, et participer reste libre."
+  },
+  "questionsIntertitre": "Que demande-t-on sur le rôle de prescripteur ?",
+  "questions": [
+    {
+      "question": "Qu'est-ce qu'un prescripteur dans le commerce ?",
+      "reponse": "Un prescripteur est une personne dont l'avis oriente l'achat d'une autre, comme un conseil ou un confrère. C'est un usage courant, sans définition officielle unique.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.8"
+        }
+      ]
+    },
+    {
+      "question": "Un prescripteur peut-il être rémunéré pour ses recommandations ?",
+      "reponse": "Oui, avec un contrat écrit qui prévoit une commission. Chez Axion-IA.com, elle est due quand l'entreprise recommandée a payé toute sa facture.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.8"
+        }
+      ]
+    },
+    {
+      "question": "Comment passer de prescripteur à apporteur d'affaires ?",
+      "reponse": "Lisez le contrat, signez-le avec un SIREN actif, puis déclarez l'établissement que vous recommandez. Axion-IA.com s'occupe ensuite du rendez-vous et du devis.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.8"
+        }
+      ]
+    },
+    {
+      "question": "Un expert-comptable ou un conseil peut-il être prescripteur rémunéré ?",
+      "reponse": "Cela dépend des règles de sa profession, à vérifier auprès de son ordre. Le contrat d'Axion-IA.com demande un SIREN actif et aucune exclusivité.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.8"
+        }
+      ]
+    },
+    {
+      "question": "Que dit un prescripteur à son client pour recommander La Journée IA ?",
+      "reponse": "Une phrase franche : je connais une équipe qui passe une journée sur place, et je suis rémunéré si cela aboutit. Puis demandez son accord.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        }
+      ]
+    },
+    {
+      "question": "Combien touche un prescripteur qui devient apporteur chez Axion-IA.com ?",
+      "reponse": "{{commission}} HT par Journée IA payée par le client, et {{taux}} des frais de mise en service payés, à titre indicatif, selon le contrat.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.2"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        }
+      ]
+    },
+    {
+      "question": "Un prescripteur a-t-il des objectifs à atteindre chaque année ?",
+      "reponse": "Non. Le contrat n'impose ni objectif, ni quota, ni volume minimum : une seule recommandation dans l'année est tout à fait valable.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**2.2** **Aucun objectif, aucun quota, aucun volume minimum ne lui est assigné.**"
+        }
+      ]
+    }
+  ]
 }
