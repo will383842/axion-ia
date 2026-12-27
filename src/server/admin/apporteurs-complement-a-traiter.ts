@@ -5,6 +5,8 @@
  *
  * La pastille du menu lit la même chose : `totalDeLEcran`.
  */
+import { etatEcheances } from "@/features/apporteurs-reseau/autofacture-donnees";
+import { versementMensuelActif } from "@/features/apporteurs-reseau/interrupteur-versement-mensuel";
 import { validationPermiseA } from "@/features/apporteurs-reseau/changement-iban-regles";
 import { lireAnnulationsConsole } from "@/features/apporteurs-reseau/annulations-console";
 import { challengesConsoleActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-console";
@@ -75,12 +77,47 @@ async function commissionLaPlusAncienne(
   return c?.creeAt ?? null;
 }
 
+/** Délai d'une commission pas encore facturée : passé ce nombre de jours, elle est en retard. */
+const JOURS_SANS_FACTURE = 30;
+
+/**
+ * Versement mensuel : « en retard » quand la date limite d'une pièce à virer est passée (celle de la
+ * liste du mois), ou qu'une commission due attend sa facture depuis plus de 30 jours.
+ */
+async function versementEnRetard(maintenant: Date): Promise<boolean> {
+  const { lireVirementsAFaire } = await import("@/features/apporteurs-reseau/facturation");
+  const [pieces, sansFacture] = await Promise.all([
+    lireVirementsAFaire(),
+    prisma.commissionApporteur.findFirst({
+      where: { ...WHERE_COMMISSIONS_A_VERSER, autofactureNumero: null },
+      orderBy: { creeAt: "asc" },
+      select: { creeAt: true },
+    }),
+  ]);
+  const jours = sansFacture
+    ? Math.floor((maintenant.getTime() - sansFacture.creeAt.getTime()) / 86_400_000)
+    : 0;
+  return (
+    jours > JOURS_SANS_FACTURE ||
+    pieces.some(
+      (v) =>
+        etatEcheances(v.emissionAt, maintenant, v.paiementIntegralAt, v.echeanceFigee)
+          .echeanceDepassee,
+    )
+  );
+}
+
 export async function lireComplementATraiter(
   base: string,
   maintenant: Date = new Date(),
   /** `contrats` : réservé aux administrateurs (ligne « Contrats sans preuve enregistrée »). */
-  options: { contrats?: boolean } = {},
-): Promise<{ ajouts: AjoutATraiter[]; ages: Partial<Record<CleFileATraiter, Date | null>> }> {
+  /** `echeances` : l'écran seulement (la pastille du menu ne lit que des nombres). */
+  options: { contrats?: boolean; echeances?: boolean } = {},
+): Promise<{
+  ajouts: AjoutATraiter[];
+  ages: Partial<Record<CleFileATraiter, Date | null>>;
+  versementEnRetard?: boolean;
+}> {
   const ou = async (lecture: () => Promise<Mesure>): Promise<Mesure | null> =>
     lecture().catch(() => null);
   const retires = await idsRetires().catch(() => new Set<string>());
@@ -276,7 +313,15 @@ export async function lireComplementATraiter(
       ),
     );
   }
-  return { ajouts, ages: { "a-qualifier": aQualifier, "a-verser": aVerser } };
+  const retard =
+    options.echeances && versementMensuelActif()
+      ? await versementEnRetard(maintenant).catch(() => undefined)
+      : undefined;
+  return {
+    ajouts,
+    ages: { "a-qualifier": aQualifier, "a-verser": aVerser },
+    ...(retard === undefined ? {} : { versementEnRetard: retard }),
+  };
 }
 
 /** Le total de l'écran, et de la pastille du menu : toutes les lignes, une lecture en panne ignorée. */

@@ -10,6 +10,7 @@ import { decryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
 
 import { aVirerPartielCents, etatEcheances } from "./autofacture-donnees";
+import { ACTIVITE_NEUTRALISATION } from "./commissions";
 import { echeancesPrimes } from "./echeance-prime";
 import { etatExamenPresentations, examenDisponible, filtreHorsExamen } from "./examen-commission";
 import { PREFIXE_FACTURE_RECUE } from "./facture-recue-regles";
@@ -48,6 +49,8 @@ export interface CompteDuVirement {
   gelee: boolean;
   compteFin4: string | null;
   precedentFin4: string | null;
+  /** Reprises de la personne qu'aucune pièce ne porte encore (HT) : le virement ne les déduit pas. */
+  repriseEnAttenteCents: number;
 }
 
 export interface PersonneDuMois extends CompteDuVirement {
@@ -169,6 +172,8 @@ async function lireDejaVire(maintenant: Date): Promise<VersementDuMoisLu["dejaVi
         autofactureNumero: { not: null },
         montantCents: { not: null },
         statut: { in: ["versee", "reprise"] },
+        // Une neutralisation (client remboursé avant le virement) est soldée sans argent viré.
+        activite: { not: ACTIVITE_NEUTRALISATION },
       },
       select: {
         apporteurId: true,
@@ -208,6 +213,26 @@ async function lireDejaVire(maintenant: Date): Promise<VersementDuMoisLu["dejaVi
   return [...out.values()].sort((a, b) => a.apporteur.localeCompare(b.apporteur, "fr"));
 }
 
+/** Par personne : les reprises en attente, rattachées à aucune pièce (valeur positive, HT). */
+async function lireReprisesEnAttente(apporteurIds: string[]): Promise<Map<string, number>> {
+  if (apporteurIds.length === 0) return new Map();
+  const lignes = await prisma.commissionApporteur.findMany({
+    where: {
+      apporteurId: { in: apporteurIds },
+      statut: "reprise",
+      verseeAt: null,
+      autofactureNumero: null,
+      montantCents: { not: null },
+    },
+    select: { apporteurId: true, montantCents: true },
+  });
+  const out = new Map<string, number>();
+  for (const l of lignes) {
+    out.set(l.apporteurId, (out.get(l.apporteurId) ?? 0) + Math.abs(l.montantCents!));
+  }
+  return out;
+}
+
 const nomDe = (a: { prenom: string | null; nom: string | null }): string =>
   [decryptPii(a.prenom), decryptPii(a.nom)].filter(Boolean).join(" ");
 
@@ -215,9 +240,10 @@ export async function lireVersementDuMois(
   maintenant: Date = new Date(),
 ): Promise<VersementDuMoisLu> {
   const virements = await lireVirementsAFaire();
-  const [faits, comptes, dejaVire, primesAValider] = await Promise.all([
+  const [faits, comptes, reprises, dejaVire, primesAValider] = await Promise.all([
     lireFaits(virements),
     enrichirVirements(virements, maintenant),
+    lireReprisesEnAttente([...new Set(virements.map((v) => v.apporteurId))]),
     lireDejaVire(maintenant),
     prisma.challengePrime.count({ where: { statut: "a_valider" } }),
   ]);
@@ -244,6 +270,7 @@ export async function lireVersementDuMois(
       gelee: !!c?.gel,
       compteFin4: c?.compteFin4 ?? null,
       precedentFin4: c?.precedentFin4 ?? null,
+      repriseEnAttenteCents: reprises.get(v.apporteurId) ?? 0,
     };
     const classe = classer(somme, maintenant);
     // La date limite est lue AVANT le classement « mois en cours » : la prime de décembre payée le
