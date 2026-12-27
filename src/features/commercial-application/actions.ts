@@ -16,6 +16,7 @@
 "use server";
 
 import { rattacherOrphelinsDeLaFiche } from "@/server/calendly/rattachement-orphelins";
+import { enregistrerPresentation } from "@/features/apporteurs-reseau/presentation-lien";
 import { headers, cookies } from "next/headers";
 import * as Sentry from "@sentry/nextjs";
 import { prisma } from "@/lib/prisma";
@@ -58,6 +59,7 @@ import {
   sourceConnueDepuisUtm,
 } from "@/lib/commercial-application/lead-apporteur";
 import { annulerRelancesLeadApporteur } from "./relances-lead-apporteur";
+import { codeDeLAdresse } from "./code-presentation";
 
 export type CommercialApplicationState =
   { ok: true; submissionId: string } | { ok: false; error: string };
@@ -409,6 +411,14 @@ export async function submitCommercialApplicationAction(
 
     // Rendez-vous déjà pris par cette personne (avant sa fiche) : rattachement rétroactif. Ne lève jamais.
     await rattacherOrphelinsDeLaFiche(submission.id);
+
+    // « Présenté par » : hors transaction, ne lève jamais, sans effet réglage éteint ou sans code.
+    await enregistrerPresentation({
+      submissionId: submission.id,
+      codeDuLien: codeDeLAdresse((await headers()).get("referer")),
+      candidat: { email: d.email, telephone: d.telephone },
+      entetes: await headers(),
+    });
 
     // 5 bis (a). Tunnel Facebook (2026-09-03) — le dossier complet est arrivé :
     // les rappels « ton dossier t'attend » posés par le premier contact n'ont
