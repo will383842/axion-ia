@@ -21,13 +21,18 @@ import {
   type Affiche,
   type CarteAffiche,
 } from "./challenge-affiche-cartes";
-import { lignesDesNiveaux } from "./challenge-encart";
+import {
+  modelePaliers,
+  type FaitsReglement,
+  type PaliersAffiche,
+} from "./challenge-affiche-paliers";
+import { lignesDesNiveaux, SEPARATEUR_NIVEAUX } from "./challenge-encart";
 import {
   LIBELLE_PRODUIT,
   LIBELLE_PRODUIT_PLURIEL,
+  facturationEnLettres,
   jourEnLettres,
   montantEnLettres,
-  periodeEnLettres,
   type ProduitChallenge,
 } from "./challenge-regles";
 
@@ -76,6 +81,8 @@ export interface RegleAffiche {
   niveaux?: ReadonlyArray<{ seuil: number; montantHtCents: number }>;
   /** Le règlement pose un prix minimum : « compte pour une » serait faux. */
   prixMinimum?: boolean;
+  /** Ce que le règlement dit de plus, lu pour les challenges à plusieurs niveaux seulement. */
+  faits?: FaitsReglement;
 }
 
 export interface ModeleAffiche {
@@ -94,6 +101,8 @@ export interface ModeleAffiche {
   cartes: Array<{ cle: string; titre: string; texte: string }>;
   rassurance: { titre: string; texte: string };
   pied: { titre: string; texte: string };
+  /** Présent seulement à deux niveaux ou plus : la page et le PDF prennent alors l'autre gabarit. */
+  paliers?: PaliersAffiche;
 }
 
 const MOIS_COURTS = [
@@ -131,13 +140,6 @@ export function periodeCourte(debutLe: string, finLe: string): string {
   const f = parties(finLe);
   if (memeMois(debutLe, finLe)) return `${premier(d.d)} – ${f.d} ${MOIS_COURTS[f.m - 1]} ${f.a}`;
   return `${premier(d.d)} ${MOIS_COURTS[d.m - 1]} ${d.a} – ${f.d} ${MOIS_COURTS[f.m - 1]} ${f.a}`;
-}
-
-/** « en décembre » quand la période tient dans un mois, sinon « entre le … et le … ». */
-function quandFacturees(debutLe: string, finLe: string): string {
-  return memeMois(debutLe, finLe)
-    ? `en ${jourEnLettres(finLe, false).split(" ")[1]}`
-    : periodeEnLettres(debutLe, finLe);
 }
 
 function texteVirement(
@@ -198,7 +200,10 @@ export function modeleAffiche(regle: RegleAffiche): ModeleAffiche {
   const produit = c.seuil === 1 ? LIBELLE_PRODUIT[c.produit] : LIBELLE_PRODUIT_PLURIEL[c.produit];
   const dernier = virement
     ? texteVirement(c, virement.params)
-    : { quand: "Après l'autofacture", texte: "La prime est versée par virement." };
+    : {
+        quand: niveaux ? "Après la facture" : "Après l'autofacture",
+        texte: "La prime est versée par virement.",
+      };
   return {
     entete: { surtitre: "Apporteurs d'affaires", maison: MARQUE },
     hero: {
@@ -208,15 +213,18 @@ export function modeleAffiche(regle: RegleAffiche): ModeleAffiche {
       pour: {
         avant: niveaux ? "en tout, pour au moins" : "pour au moins",
         pastille: `${c.seuil} ${produit}`,
-        apres: `${c.seuil === 1 ? "facturée" : "facturées"} ${quandFacturees(c.debutLe, c.finLe)} à des entreprises qui vous sont attribuées.${
-          niveaux ? ` Les niveaux : ${lignesDesNiveaux(c.produit, niveaux).join(" ; ")}.` : ""
+        apres: `${c.seuil === 1 ? "facturée" : "facturées"} ${facturationEnLettres(c.debutLe, c.finLe)} à des entreprises qui vous sont attribuées.${
+          niveaux
+            ? ` Les niveaux : ${lignesDesNiveaux(c.produit, niveaux).join(SEPARATEUR_NIVEAUX)}.`
+            : ""
         }`,
       },
     },
     seuil: {
       nombre: c.seuil,
-      dessiner: c.seuil >= 1 && c.seuil <= SEUIL_DESSINABLE_MAX,
-      note: `Les ${LIBELLE_PRODUIT_PLURIEL[c.produit]} facturées à vos entreprises. C'est la date de la facture qui compte.`,
+      // À plusieurs niveaux, des cases feraient croire que la prime commence au dernier.
+      dessiner: !niveaux && c.seuil >= 1 && c.seuil <= SEUIL_DESSINABLE_MAX,
+      note: `${niveaux ? `La prime commence à ${niveaux[0]!.seuil} ${niveaux[0]!.seuil === 1 ? LIBELLE_PRODUIT[c.produit] : LIBELLE_PRODUIT_PLURIEL[c.produit]}. ` : ""}Les ${LIBELLE_PRODUIT_PLURIEL[c.produit]} facturées à vos entreprises. C'est la date de la facture qui compte.`,
     },
     etapes: [
       {
@@ -231,7 +239,14 @@ export function modeleAffiche(regle: RegleAffiche): ModeleAffiche {
           : "Puis",
         texte: PHRASES_TOUJOURS_VRAIES["payees-en-entier"],
       },
-      { numero: 3, quand: "Ensuite", texte: PHRASES_TOUJOURS_VRAIES.verification },
+      {
+        numero: 3,
+        quand: "Ensuite",
+        // Sans l'avenant, c'est l'apporteur qui envoie sa facture : le règlement le dit.
+        texte: niveaux
+          ? "Axion-IA.com vérifie. La facture est faite comme le dit le règlement."
+          : PHRASES_TOUJOURS_VRAIES.verification,
+      },
       { numero: 4, ...dernier },
     ],
     cartes,
@@ -240,5 +255,6 @@ export function modeleAffiche(regle: RegleAffiche): ModeleAffiche {
       titre: PHRASES_TOUJOURS_VRAIES["fait-foi"],
       texte: "Il se lit dans votre espace, rubrique « Challenge ».",
     },
+    ...(niveaux ? { paliers: modelePaliers({ ...regle, niveaux }) } : {}),
   };
 }

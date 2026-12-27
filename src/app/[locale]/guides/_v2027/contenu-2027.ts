@@ -9,7 +9,7 @@ export const DESCRIPTION_GUIDES_2027 =
   "Les guides piliers d’Axion-IA.com : des étapes claires, des exemples concrets et des repères pour cadrer vos chantiers IA, sans jargon.";
 
 export const BREF_GUIDES_2027 =
-  "Les guides piliers d’Axion-IA.com traitent chacun un sujet de bout en bout : étapes claires, exemples concrets et repères pour cadrer vos chantiers IA, sans jargon.";
+  "Chaque guide pilier d’Axion-IA.com traite un sujet de bout en bout. Vous y trouvez des étapes claires, des exemples concrets et des repères pour cadrer vos chantiers IA, sans jargon.";
 
 export const FAQ_GUIDES_2027 = [
   {

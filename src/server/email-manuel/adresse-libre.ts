@@ -33,6 +33,7 @@ import { chercher, ficheClient, type Connue, type Proposition } from "./connues"
 import { elargirAuxContacts } from "./destinataires";
 import { AVANT_APERCU, BLOCAGES, blocageEnvoi } from "./eligibilite";
 import { SOURCE_ADRESSE_LIBRE, informationDue } from "./information";
+import { empreintesDeLaPersonne } from "./personne";
 
 export interface EntreeAdresseLibre {
   readonly acteur: ActeurBrouillon;
@@ -86,7 +87,11 @@ function motifNommeLaPersonne(motif: string, adresse: string, e: EntreeAdresseLi
  * le contact qui porte l'adresse saisie et qui n'a aucune origine enregistrée. La même adresse vue
  * sur un rendez-vous, une demande ou une candidature n'empêche pas la reprise.
  */
-async function ficheRestee(connue: Connue, empreinte: string): Promise<string | null> {
+async function ficheRestee(
+  connue: Connue,
+  empreinte: string,
+  empreintesDeLaSaisie: ReadonlyArray<string>,
+): Promise<string | null> {
   const autresFiches = connue.propositions.filter((p) => !p.chemin.startsWith("contacts/"));
   if (connue.clients.length !== 1 || autresFiches.length !== 1) return null;
   const clientId = connue.clients[0]!;
@@ -95,8 +100,15 @@ async function ficheRestee(connue: Connue, empreinte: string): Promise<string | 
     select: { id: true },
   });
   for (const { id: contactId } of contacts) {
+    // Avec les anciennes adresses de CE contact : un effacement sur l'une ferme la reprise.
+    const connues = await empreintesDeLaPersonne({
+      empreintes: [empreinte, ...empreintesDeLaSaisie],
+      contactId,
+    });
+    if (connues === null) continue;
     const information = await informationDue({
       empreinte,
+      empreintesDeLaPersonne: connues,
       contactId,
       clientId,
       origineInformation: null,
@@ -162,7 +174,7 @@ async function traiter(e: EntreeAdresseLibre): Promise<ResultatAdresseLibre> {
 
   const connue = await chercher(adresse, empreinte);
   if (connue.effacee) return refuser(BLOCAGES.effacee);
-  const restee = await ficheRestee(connue, empreinte);
+  const restee = await ficheRestee(connue, empreinte, elargies[0]!);
   if (restee === null && connue.propositions.length > 0) {
     return { ok: true, statut: "connue", propositions: connue.propositions };
   }

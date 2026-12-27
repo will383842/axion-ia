@@ -14,7 +14,10 @@ vi.mock("@/lib/prisma", () => ({
       findMany: vi.fn(async () => h.lignes),
       findUnique: vi.fn(async () => h.lignes[0] ?? null),
     },
-    challengePalier: { findMany: vi.fn(async () => h.paliers) },
+    challengePalier: {
+      findMany: vi.fn(async () => h.paliers),
+      count: vi.fn(async () => h.paliers.length),
+    },
   },
 }));
 
@@ -91,13 +94,33 @@ describe("trois niveaux", () => {
   it("les trois sont lus, « en tout », aux mêmes endroits", async () => {
     for (const [nom, html] of Object.entries(rendus(await lire()))) {
       for (const morceau of ["111 € HT en tout", "444 € HT en tout", "999 € HT en tout"])
-        expect(html, nom).toContain(morceau);
+        expect(html.replace(/\u00a0|&nbsp;/g, " "), nom).toContain(morceau);
     }
+  });
+
+  it("le montant et « € HT » ne se coupent pas, « ; » ne commence pas une ligne", async () => {
+    const { principale } = phrasesDeLEncart(await lire());
+    expect(principale).toContain("444\u00a0€\u00a0HT en tout\u00a0; ");
+  });
+
+  it("version 2 du règlement : ce sont ses paliers qui sont montrés, pas ceux de la version 1", async () => {
+    h.lignes = [{ ...ligne("c1", "Janvier fictif"), version: 2 }];
+    h.paliers = [
+      ...trois("c1"),
+      ...[palier("c1", 1, 2, 11_100), palier("c1", 2, 7, 55_500)].map((p) => ({
+        ...p,
+        versionReglement: 2,
+      })),
+    ];
+    expect((await lire()).niveaux).toEqual([
+      { seuil: 2, montantHtCents: 11_100 },
+      { seuil: 7, montantHtCents: 55_500 },
+    ]);
   });
 
   it("l'aperçu de la console les lit aussi", async () => {
     const vue = vueDeChallenge((await lireChallenge("c1"))!);
-    expect(phrasesDeLEncart(vue).principale).toContain("999 € HT en tout");
+    expect(phrasesDeLEncart(vue).principale.replace(/\u00a0/g, " ")).toContain("999 € HT en tout");
   });
 
   it("l'affiche : plus haut montant en tête, aucune formule interdite, pas de « Pas de palier »", async () => {
@@ -105,6 +128,10 @@ describe("trois niveaux", () => {
     expect(m.hero.montant).toBe("999 € HT");
     expect(m.hero.pour.pastille).toBe("10 Journées IA");
     expect(m.cartes.map((c) => c.cle)).not.toContain("pas-de-palier");
+    // Dix cases dessinées : la note dit que la prime commence avant.
+    expect(m.seuil.note).toMatch(/^La prime commence à 2 Journées IA\./);
+    // La facture n'est pas toujours une autofacture.
+    expect(JSON.stringify(m.etapes)).not.toContain("autofacture");
     expect(formulesInterdites(JSON.stringify(m))).toEqual([]);
     expect(formulesInterdites(phrasesDeLEncart(await lire()).principale)).toEqual([]);
   });
@@ -115,10 +142,49 @@ describe("trois niveaux", () => {
   });
 });
 
+describe("niveaux illisibles : rien n'est montré", () => {
+  it.each([
+    ["aucun palier", []],
+    ["un niveau manque", [palier("c1", 1, 2, 11_100), palier("c1", 3, 10, 99_900)]],
+    [
+      "un montant descend",
+      [palier("c1", 1, 2, 11_100), palier("c1", 2, 6, 5_000), palier("c1", 3, 10, 99_900)],
+    ],
+    ["première marche différente du challenge", [palier("c1", 1, 3, 22_200), trois("c1")[2]!]],
+    ["autre version", trois("c1").map((p) => ({ ...p, versionReglement: 2 }))],
+  ])("%s", async (_, paliers) => {
+    h.paliers = paliers;
+    expect(await lireEncartChallenge("2027-01-10")).toBeNull();
+    const vue = vueDeChallenge((await lireChallenge("c1"))!);
+    const html = renderToStaticMarkup(<EncartApercu vue={vue} />);
+    expect(html).toContain("ne voient pas ce challenge");
+    expect(html).not.toContain("€");
+  });
+
+  it.each(["demarrage", "cooptation"])("%s : la phrase commune serait fausse", async (niveau) => {
+    h.lignes = [{ ...ligne("c1", "Premiers pas fictif"), niveau }];
+    expect(await lireEncartChallenge("2027-01-10")).toBeNull();
+  });
+
+  it("l'autre challenge en cours reste montré", async () => {
+    h.lignes = [ligne("c1", "Janvier fictif"), ligne("c2", "Carte fictive")];
+    h.paliers = trois("c2");
+    const vue = await lire();
+    expect(vue.titre).toBe("Carte fictive");
+    expect(vue.autres).toBeUndefined();
+  });
+
+  it("challenge d'avant les niveaux, sans palier : son seuil unique, comme avant", async () => {
+    h.lignes = [{ ...ligne("c1", "Janvier fictif"), version: null, niveau: null }];
+    h.paliers = [];
+    expect(phrasesDeLEncart(await lire()).principale).toContain("Une prime de 111 € HT");
+  });
+});
+
 describe("deux challenges en cours", () => {
   it("les deux sont montrés, avec des identifiants distincts", async () => {
     h.lignes = [ligne("c1", "Janvier fictif"), ligne("c2", "Carte fictive")];
-    h.paliers = trois("c1");
+    h.paliers = [...trois("c1"), ...trois("c2")];
     for (const [nom, html] of Object.entries(rendus(await lire()))) {
       if (nom === "apercu") continue; // l'aperçu de la console montre UN challenge
       expect(html, nom).toContain("Janvier fictif");

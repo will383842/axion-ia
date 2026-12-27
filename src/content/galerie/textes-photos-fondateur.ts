@@ -7,7 +7,7 @@
  * Les textes de la base restent la source pour toute fiche absente de cette table.
  * La première phrase de `description` ouvre la page, la suite se lit plus bas sous « Le contexte » : la deuxième phrase
  * nomme donc son sujet, jamais « Il… » ou « Devant lui… » (test).
- * Les 7 fiches `williams-jullin-*` vivent en base : leurs vignettes viennent de la banque.
+ * Les 6 fiches `williams-jullin-*` vivent en base : leurs vignettes viennent de la banque.
  */
 
 export interface TextesPhotoFondateur {
@@ -187,18 +187,6 @@ export const TEXTES_PHOTOS_FONDATEUR: Readonly<Record<string, TextesPhotoFondate
       "Williams Jullin, fondateur d'Axion-IA.com, en entretien dans un établissement de santé.",
     description:
       "Assis à une table, Williams Jullin, fondateur d'Axion-IA.com, accompagne son propos d'un geste de la main. Sur la table, un classeur ouvert sur des plannings en couleurs et un ordinateur portable. Au fond du couloir, des soignantes en blouse.",
-  },
-  "williams-jullin-reunion-de-travail-en-salle-de-reunion": {
-    title: "Williams Jullin en réunion de travail autour d'une table",
-    metaTitle: "Williams Jullin en réunion de travail · Axion-IA.com",
-    metaDescription:
-      "Photo prise à bout de bras par Williams Jullin, fondateur d'Axion-IA.com, en réunion : table en bois, ordinateur, carnet et écran au mur.",
-    ogDescription:
-      "Williams Jullin, fondateur d'Axion-IA.com, en réunion de travail dans une salle vitrée.",
-    alt: "Williams Jullin, fondateur d'Axion-IA.com, en pull marine, se photographie en salle de réunion, un autre participant assis derrière lui",
-    caption: "Williams Jullin, fondateur d'Axion-IA.com, pendant une réunion de travail.",
-    description:
-      "Williams Jullin, fondateur d'Axion-IA.com, prend la photo à bout de bras dans une salle de réunion vitrée. Sur la table en bois : un ordinateur portable, un carnet, un téléphone et un gobelet. Un autre participant est assis derrière lui, sous un écran qui affiche un schéma.",
   },
 };
 

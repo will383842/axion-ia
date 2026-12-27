@@ -7,6 +7,7 @@
  * Former vos équipes : `WebPage` + `FAQPage` de six questions. Le `BreadcrumbList` est émis par `FilAriane`.
  */
 import { FOUNDER_PERSON_ID } from "@/lib/brand";
+import { noeudImageDePartage, type ImageDePartage } from "@/lib/seo/image-de-partage";
 import { SITE_URL, buildCollectionPageJsonLd, buildFaqJsonLd, buildWebPageJsonLd } from "@/lib/seo";
 import { buildPersonWilliamsJsonLd } from "@/lib/seo/williams-person";
 
@@ -35,12 +36,16 @@ export function questionsVisiblesHub(): Array<{ id: string; q: string; r: string
   });
 }
 
-export function jsonLdHub() {
+export function jsonLdHub(imagePartage?: ImageDePartage | null) {
   const visibles = questionsVisiblesHub();
   return [
     buildCollectionPageJsonLd({
       locale: "fr",
       path: CHEMIN_FAQ,
+      // Image principale portée par CE nœud : jamais un second `CollectionPage` sur la page.
+      ...(imagePartage
+        ? { extra: { primaryImageOfPage: { "@id": `${imagePartage.url}#image` } } }
+        : {}),
       name: HUB.h1,
       description: HUB.descriptionMeta,
       dateModified: DATE_MAJ_ISO,
@@ -56,6 +61,9 @@ export function jsonLdHub() {
         })),
       },
     }),
+    ...(imagePartage
+      ? [{ "@context": "https://schema.org", ...noeudImageDePartage(imagePartage) }]
+      : []),
     ...(visibles.length > 0
       ? [
           {

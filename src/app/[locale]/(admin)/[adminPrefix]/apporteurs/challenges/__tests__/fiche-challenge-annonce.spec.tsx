@@ -71,7 +71,11 @@ vi.mock("@/features/apporteurs-reseau/challenge-donnees", () => ({
   }),
 }));
 vi.mock("@/lib/prisma", () => ({
-  prisma: { challengeAnnonce: { count: async () => 12 }, challengePrime: { count: async () => 0 } },
+  prisma: {
+    challengeAnnonce: { count: async () => 12 },
+    challengePalier: { findMany: async () => [] },
+    challengePrime: { count: async () => 0 },
+  },
 }));
 
 import Fiche from "../[id]/page";

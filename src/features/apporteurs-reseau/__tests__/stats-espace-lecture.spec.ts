@@ -88,6 +88,11 @@ describe("lireStatsEspace — cloisonnement", () => {
     expect(ouDe("reservation")).toEqual({ presentationId: { in: ["p1"] } });
   });
 
+  it("lit le mois d'imputation : sans lui une reprise déduite ne serait pas reconnue", async () => {
+    await lireStatsEspace(A, NOW, 3);
+    expect(appel("commission").args.select).toMatchObject({ releveMois: true, verseeAt: true });
+  });
+
   it("base factice (stub.invalid) : vue vide sans aucune requête", async () => {
     process.env.DATABASE_URL = "postgresql://stub:stub@stub.invalid:5432/stub";
     const v = await lireStatsEspace(A, NOW, 3);

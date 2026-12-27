@@ -753,6 +753,34 @@ describe("passage quotidien : commission par commande soldée", () => {
     expect(bilan.partsParrainage).toBe(1);
   });
 
+  it("parrain : Journée remisée, la part suit la commission RÉELLE du filleul, jamais le forfait plein", async () => {
+    etat.presentations = [
+      {
+        ...protegee,
+        apporteur: {
+          ...protegee.apporteur,
+          parrainId: "PAR1",
+          signeParSocieteAt: new Date("2026-08-01T00:00:00Z"),
+        },
+      },
+    ];
+    const lignes = [{ designation: "Journée IA", quantite: 1, prixUnitaireHtCents: 138_570 }];
+    unePayee({
+      activite: "formation",
+      montantHtCents: 138_570,
+      lignes,
+      devis: {
+        acceptedAt: new Date("2026-08-20T00:00:00Z"),
+        montantTotalHtCents: 138_570,
+        journeeIa: true,
+        lignes,
+      },
+    });
+    await passerReseauApporteurs(MAINTENANT);
+    expect(etat.crees[0]).toMatchObject({ apporteurId: "APP1", montantCents: 46_500 });
+    expect(etat.crees[1]).toMatchObject({ apporteurId: "PAR1", montantCents: 4_650 });
+  });
+
   it("parrain : rien au-delà de 6 mois après la signature du filleul", async () => {
     etat.presentations = [
       {

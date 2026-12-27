@@ -1,15 +1,22 @@
 // Tests du price-gate SSOT (Sprint Pricing SSOT 2026-05-29, Phase 3).
 import { describe, it, expect } from "vitest";
-import { AUDIT_TIERS, INTERVENTION_TIERS, getTierById } from "@/content/pricing";
+import { AUDIT_TIERS, INTERVENTION_TIERS, JOURNEE_IA_TIER, getTierById } from "@/content/pricing";
 import { findNonSsotPrices, passesPriceGate } from "./price-gate";
 
-const flash = getTierById(AUDIT_TIERS, "audit-flash").priceFlat!; // 490
-const dirigeants = getTierById(INTERVENTION_TIERS, "intervention-dirigeants").priceFlat!; // 990
+const journee = JOURNEE_IA_TIER.priceFlat!; // seul prix affichable au public
+const flash = getTierById(AUDIT_TIERS, "audit-flash").priceFlat!; // grille interne
+const dirigeants = getTierById(INTERVENTION_TIERS, "intervention-dirigeants").priceFlat!; // grille interne
 
 describe("price-gate — findNonSsotPrices", () => {
-  it("laisse passer un montant SSOT", () => {
-    expect(findNonSsotPrices(`Audit Flash ${flash} € HT`)).toEqual([]);
-    expect(findNonSsotPrices(`Coaching ${dirigeants} € HT`)).toEqual([]);
+  it("laisse passer le prix public de la Journée IA", () => {
+    expect(findNonSsotPrices(`La Journée IA à ${journee} € HT`)).toEqual([]);
+  });
+
+  it("bloque un montant de la grille interne, écrit sans espace", () => {
+    expect(findNonSsotPrices(`Audit Flash ${flash} € HT`).map((v) => v.value)).toEqual([flash]);
+    expect(findNonSsotPrices(`Coaching ${dirigeants} € HT`).map((v) => v.value)).toEqual([
+      dirigeants,
+    ]);
   });
 
   it("laisse passer les tokens {{price:…}} (aucun € littéral)", () => {
@@ -33,7 +40,9 @@ describe("price-gate — findNonSsotPrices", () => {
 
   it("passesPriceGate : vrai si tout est SSOT/token, faux sinon", () => {
     expect(
-      passesPriceGate(`Audit dès ${flash} € HT, coaching {{price:intervention-dirigeants}}`),
+      passesPriceGate(
+        `La Journée IA à ${journee} € HT, coaching {{price:intervention-dirigeants}}`,
+      ),
     ).toBe(true);
     expect(passesPriceGate("offre spéciale 1 234 € HT")).toBe(false);
   });

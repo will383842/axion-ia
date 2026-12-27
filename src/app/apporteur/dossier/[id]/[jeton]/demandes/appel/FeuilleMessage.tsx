@@ -1,5 +1,5 @@
 // Feuille « Écrire au client ». Serveur, formulaire natif. L'action est reçue en prop.
-import { Feuille } from "../../_v10/blocs/Feuille";
+import { Feuille } from "../../_communs/Feuille";
 import { Cachés } from "./champs-appel";
 import { BoutonEnvoi } from "./IlotAppel";
 import { PiegeFeuille } from "./PiegeFeuille";

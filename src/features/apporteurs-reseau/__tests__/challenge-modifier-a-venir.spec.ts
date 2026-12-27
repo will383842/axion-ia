@@ -14,6 +14,8 @@ const h = vi.hoisted(() => ({
   },
   role: "super_admin",
   horloge: 0,
+  historiqueEnPanne: false,
+  isolations: [] as string[],
   rafraichir: vi.fn(async () => true),
 }));
 
@@ -56,6 +58,11 @@ vi.mock("@/lib/prisma", () => {
         h.base.paliers
           .filter((p) => convient(p, where))
           .sort((a, b) => Number(a.seuilJournees) - Number(b.seuilJournees)),
+      updateMany: async ({ where, data }: { where: Ligne; data: Ligne }) => {
+        const vises = h.base.paliers.filter((p) => convient(p, where));
+        vises.forEach((p) => Object.assign(p, data));
+        return { count: vises.length };
+      },
       createMany: async ({ data }: { data: Ligne[] }) => {
         h.base.paliers.push(...data);
         return { count: data.length };
@@ -64,7 +71,10 @@ vi.mock("@/lib/prisma", () => {
     challengeAnnonce: { count: async () => h.base.annonces },
     challengePrime: { count: async () => h.base.primes },
     challengeHistorique: {
-      create: async ({ data }: { data: Ligne }) => void h.base.historique.push(data),
+      create: async ({ data }: { data: Ligne }) => {
+        if (h.historiqueEnPanne) throw new Error("panne");
+        h.base.historique.push(data);
+      },
     },
     challengeReglage: { findMany: async () => [] },
     activityLog: { create: async () => undefined },
@@ -72,7 +82,11 @@ vi.mock("@/lib/prisma", () => {
   return {
     prisma: {
       ...client,
-      $transaction: async (f: (t: typeof client) => unknown) => {
+      $transaction: async (
+        f: (t: typeof client) => unknown,
+        options?: { isolationLevel: string },
+      ) => {
+        if (options) h.isolations.push(options.isolationLevel);
         const avant = structuredClone(h.base);
         try {
           return await f(client);
@@ -104,13 +118,16 @@ import {
 } from "../actions-challenges-console";
 import {
   archiverChallenge,
+  deciderAnnonce,
   depublierChallenge,
+  modifierBrouillon,
   modifierChallengeAVenir,
+  publierChallenge,
   remplacerChallenge,
   type ChangementChallenge,
 } from "../challenge-donnees";
 import { etatVisibiliteChallenge } from "../challenge-etat";
-import { empreinteChallenge } from "../challenge-regles";
+import { empreinteChallenge, verifierEmpreinteChallenge } from "../challenge-regles";
 
 const ID = "00000000-0000-4000-8000-000000000001";
 const j = (s: string) => new Date(`${s}T00:00:00.000Z`);
@@ -118,6 +135,7 @@ const VEILLE = new Date("2031-04-19T10:00:00.000Z");
 const LE_20 = new Date("2031-04-20T10:00:00.000Z");
 const PUBLIE_AT = new Date("2031-04-01T10:00:00.000Z");
 const OPTIONS = { confirmeVisibleAussitot: false, confirmeAffiche: false };
+const OPTIONS_PUBLICATION = { aujourdhui: "2031-04-19", confirmeDejaCommence: false };
 
 const publie = (): Ligne => ({
   id: ID,
@@ -169,6 +187,8 @@ beforeEach(() => {
   h.base = { challenges: [publie()], paliers: [], historique: [], annonces: 0, primes: 0 };
   h.role = "super_admin";
   h.horloge = 0;
+  h.historiqueEnPanne = false;
+  h.isolations = [];
   h.rafraichir.mockClear();
   vi.stubEnv("APPORTEUR_CHALLENGES_CONSOLE_ENABLED", "true");
   vi.stubEnv("APPORTEUR_CHALLENGES_ESPACE_ENABLED", "true");
@@ -204,7 +224,7 @@ describe("état de visibilité", () => {
 });
 
 describe("modifier avant annonce (R35)", () => {
-  it("nouvelle version, nouveaux paliers, nouvelle empreinte, historique, annonce retirée", async () => {
+  it("nouvelle version, nouveaux paliers, nouvelle empreinte, historique, annonce gardée", async () => {
     const r = await modifierChallengeAVenir(ID, "a1", version(), changement(), OPTIONS);
     expect(r).toEqual({ ok: true });
     expect(ligne()).toMatchObject({
@@ -214,7 +234,7 @@ describe("modifier avant annonce (R35)", () => {
       primeHtCents: 22_200,
       publieAt: PUBLIE_AT,
       publiePar: "a0",
-      annonceDecision: null,
+      annonceDecision: "a_envoyer",
     });
     expect(ligne().reglementSha256).toBe(
       empreinteChallenge({
@@ -265,6 +285,84 @@ describe("modifier avant annonce (R35)", () => {
         confirmeVisibleAussitot: true,
       }),
     ).toEqual({ ok: true });
+  });
+
+  it("le prix minimum et l'attente copiés suivent le nouveau règlement", async () => {
+    Object.assign(ligne(), { prixNetMinimumCents: 90_000, carenceJours: 30 });
+    vi.stubEnv("APPORTEUR_CHALLENGES_PRIX_MINIMUM_CENTS", "110000");
+    const reglement =
+      "Une Journée compte si son prix net facturé est d'au moins 1 100 € HT. Nous attendons la vérification.";
+    expect(
+      await modifierChallengeAVenir(ID, "a1", version(), changement({ reglement }), OPTIONS),
+    ).toEqual({ ok: true });
+    expect(ligne()).toMatchObject({ prixNetMinimumCents: 110_000, carenceJours: null });
+  });
+
+  it("dates avancées après leur 20 : l'annonce gardée part du jour du geste", async () => {
+    Object.assign(ligne(), {
+      debutLe: j("2031-06-01"),
+      finLe: j("2031-06-30"),
+      annonceDecideeAt: PUBLIE_AT,
+    });
+    const geste = new Date("2031-04-28T10:00:00.000Z");
+    vi.setSystemTime(geste);
+    await modifierChallengeAVenir(ID, "a1", version(), changement({ debutLe: "2031-05-05" }), {
+      ...OPTIONS,
+      confirmeVisibleAussitot: true,
+    });
+    expect(ligne()).toMatchObject({ annonceDecision: "a_envoyer", annonceDecideeAt: geste });
+  });
+
+  it("trois niveaux : montants gardés, empreinte vérifiée ; la saisie à un seuil est refusée", async () => {
+    Object.assign(ligne(), { niveau: "mensuel", version: 1 });
+    const presentation = {
+      niveau: "mensuel",
+      theme: null,
+      saison: null,
+      couleurFamille: null,
+      accrocheEmail: null,
+    };
+    const marches = [marche(2, 11_100), marche(6, 44_400), marche(10, 150_000)];
+    expect(await modifierChallengeAVenir(ID, "a1", version(), changement(), OPTIONS)).toMatchObject(
+      { code: "plusieurs_niveaux" },
+    );
+    expect(
+      await modifierChallengeAVenir(
+        ID,
+        "a1",
+        version(),
+        changement({ marches, presentation }),
+        OPTIONS,
+      ),
+    ).toEqual({ ok: true });
+    expect(h.base.paliers.map((p) => [p.rang, p.seuilJournees, p.montantHtCents])).toEqual([
+      [1, 2, 11_100],
+      [2, 6, 44_400],
+      [3, 10, 150_000],
+    ]);
+    const paliers = marches.map((m, i) => ({
+      marche: i + 1,
+      seuil: m.seuil,
+      montantHtCents: m.montantHtCents,
+    }));
+    expect(
+      verifierEmpreinteChallenge(
+        {
+          titre: "Mai 2031 revu",
+          debutLe: "2031-05-01",
+          finLe: "2031-05-31",
+          paiementJusquAu: "2031-07-15",
+          produit: "journee-ia",
+          critere: "facturees_dans_la_periode",
+          seuil: 2,
+          primeHtCents: 11_100,
+          reglement: "Rien n'est attendu de vous.",
+          affiche: null,
+          reglementSha256: ligne().reglementSha256 as string,
+        },
+        paliers,
+      ),
+    ).toBe(true);
   });
 
   it("une version périmée est refusée", async () => {
@@ -332,15 +430,18 @@ describe("dépublier et remplacer (R35 quater)", () => {
 
 describe("retrait (archivage)", () => {
   it("non vu : archivé et daté", async () => {
-    expect(await archiverChallenge(ID)).toEqual({ ok: true });
+    expect(await archiverChallenge(ID, "a1")).toEqual({ ok: true });
     expect(ligne()).toMatchObject({ statut: "archive", archiveAt: VEILLE });
   });
   it("déjà vu et pas fini : refusé ; après la fin : permis", async () => {
     vi.setSystemTime(LE_20);
-    expect(await archiverChallenge(ID)).toMatchObject({ ok: false });
+    expect(await archiverChallenge(ID, "a1")).toMatchObject({ ok: false, code: "deja_vu" });
+    // Dernier jour, 23 h 59 à Paris : encore refusé.
+    vi.setSystemTime(new Date("2031-05-31T21:59:00.000Z"));
+    expect(await archiverChallenge(ID, "a1")).toMatchObject({ ok: false });
     expect(ligne().statut).toBe("publie");
-    vi.setSystemTime(new Date("2031-06-01T10:00:00.000Z"));
-    expect(await archiverChallenge(ID)).toEqual({ ok: true });
+    vi.setSystemTime(new Date("2031-05-31T22:00:00.000Z"));
+    expect(await archiverChallenge(ID, "a1")).toEqual({ ok: true });
   });
   it("réglage neuf éteint : l'archivage reste celui d'avant, sans historique", async () => {
     vi.stubEnv("APPORTEUR_CHALLENGES_PALIERS_ENABLED", "false");
@@ -350,6 +451,66 @@ describe("retrait (archivage)", () => {
     fd.set("confirmer", "oui");
     await expect(archiverChallengeAction(fd)).rejects.toThrow("retour=archive");
     expect(h.base.historique).toEqual([]);
+  });
+});
+
+describe("historique et transaction", () => {
+  it("retrait par l'action : la ligne « retrait » est écrite, sans nom", async () => {
+    const f = new FormData();
+    f.set("id", ID);
+    f.set("confirmer", "oui");
+    await expect(archiverChallengeAction(f)).rejects.toThrow("retour=archive");
+    expect(h.base.historique).toEqual([
+      expect.objectContaining({ motif: "retrait", auteur: "a1", apres: expect.anything() }),
+    ]);
+  });
+
+  it("historique impossible à écrire : le retrait est annulé avec lui", async () => {
+    h.historiqueEnPanne = true;
+    await expect(archiverChallenge(ID, "a1")).rejects.toThrow();
+    expect(ligne().statut).toBe("publie");
+  });
+
+  it("publication et décision d'annonce tracées", async () => {
+    Object.assign(ligne(), { statut: "brouillon", publieAt: null, annonceDecision: null });
+    expect(await publierChallenge(ID, "a1", version(), OPTIONS_PUBLICATION)).toEqual({ ok: true });
+    expect(await deciderAnnonce(ID, "a1", "2031-04-19")).toEqual({ ok: true });
+    expect(h.base.historique.map((l) => l.motif)).toEqual(["publication", "décision d'annonce"]);
+  });
+
+  it("les gestes sont joués en transaction sérialisable", async () => {
+    await depublierChallenge(ID, "a1", version());
+    await publierChallenge(ID, "a1", version(), OPTIONS_PUBLICATION);
+    expect(h.isolations).toEqual(["Serializable", "Serializable"]);
+  });
+
+  it("ancien formulaire : niveaux refusés ; le palier unique suit la saisie, et c'est tracé", async () => {
+    Object.assign(ligne(), { statut: "brouillon", publieAt: null, version: 2 });
+    const palier = {
+      challengeId: ID,
+      versionReglement: 2,
+      seuilJournees: 3,
+      montantHtCents: 11_100,
+    };
+    h.base.paliers = [palier, { ...palier, seuilJournees: 6 }];
+    const saisie = {
+      titre: "T",
+      debutLe: "2031-05-01",
+      finLe: "2031-05-31",
+      paiementJusquAu: "2031-07-15",
+      produit: "journee-ia" as const,
+      critere: "facturees_dans_la_periode" as const,
+      seuil: 4,
+      primeHtCents: 33_300,
+      reglement: "R",
+    };
+    const avant = structuredClone(h.base);
+    expect(await modifierBrouillon(ID, saisie, "a1")).toMatchObject({ code: "plusieurs_niveaux" });
+    expect(h.base).toEqual(avant);
+    h.base.paliers = [{ ...palier }];
+    expect(await modifierBrouillon(ID, saisie, "a1")).toEqual({ ok: true });
+    expect(h.base.paliers[0]).toMatchObject({ seuilJournees: 4, montantHtCents: 33_300 });
+    expect(h.base.historique[0]).toMatchObject({ motif: "modification du brouillon" });
   });
 });
 

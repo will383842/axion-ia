@@ -33,10 +33,11 @@ import {
   type ActeurBrouillon,
   type Echec,
 } from "./commun";
-import { elargirAuxContacts } from "./destinataires";
 import { AVANT_APERCU, BLOCAGES, blocageEnvoi } from "./eligibilite";
-import { choixDeLaFiche, estFicheClient, type ChoixFiche } from "./fiche";
-import { memeNomRenseigne } from "./information";
+import { choixDeLaFiche, type ChoixFiche } from "./fiche";
+import { empreintesEffacees, memeNomRenseigne } from "./information";
+import { empreintesDeLaPersonne } from "./personne";
+import { estFicheClient } from "./type-fiche";
 import { prestationRefusee } from "./projet";
 import { OPTIONS_TRANSACTION, brouillonNeutralise, lireEmailVerrouille } from "./verrou-email";
 
@@ -86,6 +87,7 @@ type Ligne = NonNullable<Awaited<ReturnType<typeof lire>>>;
 const BLOCAGES_MASQUES: ReadonlySet<string> = new Set([
   BLOCAGES.effacement,
   BLOCAGES.effacee,
+  BLOCAGES.personneEffacee,
   BLOCAGES.verification,
 ]);
 
@@ -94,10 +96,10 @@ const choixDeLaLigne = (l: Ligne, choix: ReadonlyArray<ChoixFiche>) =>
 
 /**
  * La personne de la LIGNE est-elle effacée, ou a-t-elle demandé l'effacement ? Jugé sur son
- * CONTACT (une adresse effacée sur la fiche, même si ce n'est plus celle de la ligne) ; sans
- * contact sur la ligne, sur son empreinte. Une adresse corrigée ou retirée ne masque pas, ni la
- * même adresse effacée sur une autre fiche. Contact introuvable, liste incomplète ou lecture
- * impossible : masquer.
+ * CONTACT (une adresse effacée sur la fiche, même si ce n'est plus celle de la ligne) et sur toutes
+ * les adresses connues de la personne, anciennes comprises (`personne.ts`) ; sans contact sur la
+ * ligne, sur son empreinte. Une adresse corrigée ou retirée ne masque pas, ni la même adresse effacée
+ * sur une autre fiche. Contact introuvable, liste incomplète ou lecture impossible : masquer.
  */
 async function personneEffacee(
   l: Pick<Ligne, "contactId" | "destinataireHash" | "entiteType" | "entiteId">,
@@ -117,11 +119,12 @@ async function personneEffacee(
         })
       : { adresses: [] };
     if (!contact) return true;
-    const elargies = await elargirAuxContacts([
-      [...new Set([l.destinataireHash, ...deLaFiche, ...contact.adresses.map((a) => a.emailHash)])],
-    ]);
-    if (elargies === null) return true;
-    const [effacee, demande] = await Promise.all([
+    const connues = await empreintesDeLaPersonne({
+      empreintes: [l.destinataireHash, ...deLaFiche, ...contact.adresses.map((a) => a.emailHash)],
+      contactId: l.contactId,
+    });
+    if (connues === null) return true;
+    const [effacee, demande, constatees] = await Promise.all([
       prisma.clientContactAdresse.findFirst({
         where: {
           ...(l.contactId ? { contactId: l.contactId } : { emailHash: l.destinataireHash }),
@@ -130,11 +133,13 @@ async function personneEffacee(
         select: { id: true },
       }),
       prisma.emailOpposition.findFirst({
-        where: { emailHash: { in: elargies[0]! }, effacementDemandeLe: { not: null } },
+        where: { emailHash: { in: connues }, effacementDemandeLe: { not: null } },
         select: { id: true },
       }),
+      // Même règle que le refus : un effacement constaté sur un e-mail déjà écrit à la personne.
+      empreintesEffacees(connues),
     ]);
-    return effacee !== null || demande !== null;
+    return effacee !== null || demande !== null || constatees.size > 0;
   } catch (e) {
     console.error(
       "[email-manuel] vérification d'effacement impossible :",

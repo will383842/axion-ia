@@ -512,3 +512,17 @@ describe("retouche : marqueur et doublon de titre", () => {
     expect(messageErreurChargement(new ZodError([]))).toMatch(/format attendu/);
   });
 });
+
+describe("retouche : mêmes refus sans forçage qu'à l'approbation", () => {
+  it.each([
+    ["prix de la maison", "<p>Notre audit IA coûte 3 500 € HT.</p>", "3 500"],
+    ["texte caché", '<p style="display:none">Mots invisibles ici.</p><p>Vu.</p>', "invisibles"],
+  ])("%s : ligne refusée, phrase citée, rien d'écrit", async (_n, html, extrait) => {
+    const f = fiche("a");
+    const { db, ecritures } = monde([f]);
+    const r = await appliquerRetouches(db, [retouche("a", { texte_corrige: html })]);
+    expect(r.lignes[0]!.action).toBe("refusée");
+    expect(r.lignes[0]!.probleme).toContain(extrait);
+    expect(ecritures.jobs).toBe(0);
+  });
+});

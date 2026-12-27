@@ -23,6 +23,7 @@ import {
   archiverChallenge,
   creerBrouillon,
   depublierChallenge,
+  estLisible,
   modifierBrouillon,
   modifierChallengeAVenir,
   publierChallenge,
@@ -44,6 +45,7 @@ import {
   type TextesSaisis,
 } from "./challenge-reglement-genere";
 import { lireReglagesChallenges } from "./challenge-reglages";
+import { prixMinimumJourneeCents } from "./challenge-reglages-defaut";
 import { niveauDe } from "./challenge-paliers";
 import { challengesPaliersActifs } from "./interrupteur-challenges-paliers";
 import { MESSAGES_ERREUR, type CodeErreur } from "./challenge-messages";
@@ -116,6 +118,10 @@ async function tracer(
   }
 }
 
+const PRIX_CONSOLE_DIFFERENT =
+  "Le prix minimum réglé dans la console n'est pas celui du serveur : faites-les accorder d'abord.";
+const PRIX_NON_REGLE = "Le prix minimum d'une Journée n'est pas réglé : réglez-le d'abord.";
+
 const liste = () => adminPath("fr", "apporteurs/challenges");
 
 /** Création (sans `id`) ou modification d'un brouillon (avec `id`). Rien n'est publié ici. */
@@ -140,7 +146,7 @@ export async function enregistrerBrouillonAction(
             "Ce challenge a des niveaux : reprenez-le depuis « Nouveau challenge » (les niveaux ne se modifient pas ici).",
           valeurs,
         };
-      const r = await modifierBrouillon(id, saisie.valeur);
+      const r = await modifierBrouillon(id, saisie.valeur, s.adminId);
       if (!r.ok) return { etat: "erreur", message: r.message, valeurs };
       cible = id;
       await tracer("challenge_apporteur.modifie", id, s.adminId, { titre: saisie.valeur.titre });
@@ -175,10 +181,6 @@ export async function publierChallengeAction(fd: FormData): Promise<void> {
     challengesAnnonceActifs() && challengesEspaceActifs() && peutEngager(s.role, "decider_annonce");
   if (annonceAutorisee && texte(fd, "case5") !== "oui") return retourne("cases");
   // Le `redirect` lève une exception : il reste HORS du `try`, sinon le `catch` l'avalerait.
-  // Un challenge à plusieurs niveaux ne se publie que si le programme est ouvert : sinon le
-  // calcul des primes ne paierait que le premier niveau. En cas de doute, on ne publie pas.
-  if (!challengesPaliersActifs() && (await nombreDeNiveaux(id)) > 1)
-    return retourne("paliers_eteint");
   let code: CodeErreur | null = null;
   try {
     const r = await publierChallenge(id, s.adminId, texte(fd, "version"), {
@@ -216,10 +218,9 @@ export async function archiverChallengeAction(fd: FormData): Promise<void> {
     return vers("erreur", "confirmer_archivage");
   let code: CodeErreur | null = null;
   try {
-    const r = await archiverChallenge(id);
+    const r = await archiverChallenge(id, s.adminId);
     if (r.ok) {
       await tracer("challenge_apporteur.archive", id, s.adminId, {});
-      if (challengesPaliersActifs()) await historiserRetrait(id, s.adminId);
     } else code = r.code;
   } catch (err) {
     Sentry.captureException(erreurNeutre(err, "apporteurs"), {
@@ -234,22 +235,18 @@ export async function archiverChallengeAction(fd: FormData): Promise<void> {
 }
 
 /**
- * Nombre de niveaux enregistrés pour un challenge (0 : challenge à un seuil). Table illisible
- * (avant la migration) : 0, il n'existe alors aucun challenge à niveaux.
+ * Nombre de niveaux enregistrés pour un challenge (0 : challenge à un seuil). Une lecture en échec
+ * lève : l'enregistrement est refusé plutôt que de traiter un challenge à niveaux comme un autre.
  */
 async function nombreDeNiveaux(challengeId: string): Promise<number> {
-  try {
-    // Les niveaux de la version en cours : une modification garde les anciens.
-    const c = await prisma.challengeApporteur.findUnique({
-      where: { id: challengeId },
-      select: { version: true },
-    });
-    return await prisma.challengePalier.count({
-      where: { challengeId, versionReglement: c?.version ?? 1 },
-    });
-  } catch {
-    return 0;
-  }
+  // Les niveaux de la version en cours : une modification garde les anciens.
+  const c = await prisma.challengeApporteur.findUnique({
+    where: { id: challengeId },
+    select: { version: true },
+  });
+  return prisma.challengePalier.count({
+    where: { challengeId, versionReglement: c?.version ?? 1 },
+  });
 }
 
 export type EtatFormulairePaliers =
@@ -285,11 +282,19 @@ function lireSaisiePaliers(fd: FormData): { textes: TextesSaisis; marches: March
 async function chevaucheMemeNiveau(s: ChallengePaliersSaisi): Promise<boolean> {
   const publies = await prisma.challengeApporteur.findMany({
     where: { statut: { in: ["publie", "archive"] }, publieAt: { not: null } },
-    select: { niveau: true, debutLe: true, finLe: true },
+    select: {
+      niveau: true,
+      debutLe: true,
+      finLe: true,
+      statut: true,
+      publieAt: true,
+      archiveAt: true,
+    },
   });
   // Un niveau vide vaut « mensuel » : on compare ici, jamais par un filtre sur la colonne.
   return publies.some(
     (p) =>
+      estLisible(p) &&
       niveauDe(p) === s.niveau &&
       periodesSeChevauchent(
         { debutLe: s.debutLe, finLe: s.finLe },
@@ -317,9 +322,10 @@ export async function creerChallengePaliersAction(
     textes,
     marches,
   });
-  if (!challengesPaliersActifs()) return reste(MESSAGES_ERREUR.eteint);
+  // Le rôle d'abord : un compte sans droit n'apprend pas si le programme est allumé.
   const s = await sessionArgent();
   if (!s.ok) return reste(s.message);
+  if (!challengesPaliersActifs()) return reste(MESSAGES_ERREUR.eteint);
 
   let cible: string;
   try {
@@ -330,6 +336,11 @@ export async function creerChallengePaliersAction(
     const v = def.valeur;
     const prixMinimum = nombre(reglages.prix_net_minimum_cents.valeur);
     const carence = nombre(reglages.carence_jours.valeur);
+    // Le calcul lit le réglage du SERVEUR : un autre montant en console rendrait le texte impubliable.
+    if (prixMinimum !== prixMinimumJourneeCents()) return reste(PRIX_CONSOLE_DIFFERENT);
+
+    // Sans prix minimum, le texte généré n'en parlerait pas et les Journées bradées compteraient.
+    if (prixMinimum === null) return reste(PRIX_NON_REGLE);
 
     if (texte(fd, "geste") === "generer") {
       textes.reglement = genererReglement({
@@ -339,16 +350,20 @@ export async function creerChallengePaliersAction(
         marches: v.marches,
         prixNetMinimumCents: prixMinimum,
         carenceJours: carence,
-        plafondAnnuelCents: nombre(reglages.plafond_annuel_cents.valeur),
       });
       return reste(null);
     }
 
+    if (texte(fd, "geste") !== "enregistrer") return reste("Geste inconnu.");
     const reglement = textes.reglement.trim();
-    const erreurs = validerReglementPaliers(v.titre, reglement, v.marches);
+    const erreurs = validerReglementPaliers(v.titre, reglement, {
+      ...v,
+      prixNetMinimumCents: prixMinimum,
+      carenceJours: carence,
+    });
     if (erreurs.length) return reste(erreurs.join(" "));
     if (await chevaucheMemeNiveau(v))
-      return reste("Un challenge publié de même niveau couvre déjà une partie de cette période.");
+      return reste("Un challenge publié de même type couvre déjà une partie de cette période.");
 
     const jour = (j: string) => new Date(`${j}T00:00:00.000Z`);
     const premiere = v.marches[0]!;
@@ -358,7 +373,7 @@ export async function creerChallengePaliersAction(
           titre: v.titre,
           debutLe: jour(v.debutLe),
           finLe: jour(v.finLe),
-          paiementJusquAu: v.paiementJusquAu ? jour(v.paiementJusquAu) : null,
+          paiementJusquAu: jour(v.paiementJusquAu),
           produit: "journee-ia",
           critere: "facturees_dans_la_periode",
           // La première marche : c'est elle que lisent les écrans à un seul seuil.
@@ -397,7 +412,11 @@ export async function creerChallengePaliersAction(
         data: {
           objetType: "challenge",
           objetId: c.id,
-          apres: { statut: "brouillon", niveaux: v.marches.length },
+          apres: {
+            statut: "brouillon",
+            niveaux: v.marches.length,
+            ...(UUID.test(texte(fd, "depuis")) ? { reprisDe: texte(fd, "depuis") } : {}),
+          },
           auteur: s.adminId,
           motif: "création",
         },
@@ -422,17 +441,31 @@ export async function creerChallengePaliersAction(
 export async function ecarterBrouillonAction(fd: FormData): Promise<void> {
   const id = texte(fd, "id");
   const page = `${liste()}/nouveau`;
-  if (!challengesPaliersActifs()) redirect(liste());
   const s = await sessionArgent();
   if (!s.ok) redirect(`${liste()}?erreur=${s.code}`);
+  if (!challengesPaliersActifs()) redirect(liste());
   if (!UUID.test(id) || texte(fd, "confirmer") !== "oui") redirect(`${page}?ecart=non`);
   let ok = false;
   try {
-    const r = await prisma.challengeApporteur.updateMany({
-      where: { id, statut: "brouillon" },
-      data: { statut: "archive", archiveAt: new Date() },
+    // Le geste et sa trace dans la même transaction : jamais l'un sans l'autre.
+    ok = await prisma.$transaction(async (tx) => {
+      const r = await tx.challengeApporteur.updateMany({
+        where: { id, statut: "brouillon", publieAt: null },
+        data: { statut: "archive", archiveAt: new Date() },
+      });
+      if (r.count !== 1) return false;
+      await tx.challengeHistorique.create({
+        data: {
+          objetType: "challenge",
+          objetId: id,
+          avant: { statut: "brouillon" },
+          apres: { statut: "archive" },
+          auteur: s.adminId,
+          motif: "brouillon mis à l'écart",
+        },
+      });
+      return true;
     });
-    ok = r.count === 1;
     if (ok) await tracer("challenge_apporteur.ecarte", id, s.adminId, {});
   } catch (err) {
     Sentry.captureException(erreurNeutre(err, "apporteurs"), {
@@ -441,25 +474,6 @@ export async function ecarterBrouillonAction(fd: FormData): Promise<void> {
   }
   revalidatePath(liste());
   redirect(`${page}?ecart=${ok ? "oui" : "non"}`);
-}
-
-async function historiserRetrait(objetId: string, auteur: string): Promise<void> {
-  try {
-    await prisma.challengeHistorique.create({
-      data: {
-        objetType: "challenge",
-        objetId,
-        apres: { statut: "archive" },
-        auteur,
-        motif: "retrait",
-      },
-    });
-  } catch (err) {
-    // Le retrait est fait et daté sur le challenge : la ligne d'historique manquante se signale.
-    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
-      tags: { action: "apporteurs-challenge-historique" },
-    });
-  }
 }
 
 /* ── Modifier, dépublier, remplacer un challenge à venir (fiche CH-17) ───────────────────────── */
@@ -531,12 +545,22 @@ async function lireChangement(
     };
   }
   const { textes, marches } = lireSaisiePaliers(fd);
-  const max = (await lireReglagesChallenges()).marches_max.valeur;
-  const def = validerDefinition(textes, marches, typeof max === "number" ? max : 1);
+  const reglages = await lireReglagesChallenges();
+  const nombre = (v: number | string | null): number | null => (typeof v === "number" ? v : null);
+  const def = validerDefinition(textes, marches, nombre(reglages.marches_max.valeur) ?? 1);
   if (!def.ok) return { ok: false, message: def.erreurs.join(" ") };
   const v = def.valeur;
+  // Mêmes refus que la création : le calcul lit le réglage du SERVEUR.
+  const prixMinimum = nombre(reglages.prix_net_minimum_cents.valeur);
+  if (prixMinimum !== prixMinimumJourneeCents())
+    return { ok: false, message: PRIX_CONSOLE_DIFFERENT };
+  if (prixMinimum === null) return { ok: false, message: PRIX_NON_REGLE };
   const reglement = textes.reglement.trim();
-  const erreurs = validerReglementPaliers(v.titre, reglement, v.marches);
+  const erreurs = validerReglementPaliers(v.titre, reglement, {
+    ...v,
+    prixNetMinimumCents: prixMinimum,
+    carenceJours: nombre(reglages.carence_jours.valeur),
+  });
   if (erreurs.length) return { ok: false, message: erreurs.join(" ") };
   return {
     ok: true,

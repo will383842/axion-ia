@@ -65,10 +65,10 @@ export const WILLIAMS_TAGLINE = "Rentabilité et productivité des TPE et PME gr
 export const WILLIAMS_SOUS_TITRE = `${WILLIAMS_FONCTION} · ${WILLIAMS_TAGLINE}`;
 
 /** Titre SEO (balise `<title>`) : version de main (Search Console, #2544). */
-export const WILLIAMS_TITRE_SEO = `${FOUNDER.fullName}, fondateur et CEO d’Axion-IA.com`;
+export const WILLIAMS_TITRE_SEO = `${FOUNDER.fullName} : parcours et contact · Axion-IA.com`;
 
 /** Meta description. */
-export const WILLIAMS_META_DESCRIPTION = `${FOUNDER.fullName} est le fondateur et CEO d’Axion-IA.com, ${NATURE_AXION_IA} française. Axion-IA.com aide les PME à passer à l’IA avec un plan, partout en France.`;
+export const WILLIAMS_META_DESCRIPTION = `${FOUNDER.fullName}, fondateur d’Axion-IA.com : son parcours, sa façon de mettre l’IA au travail dans les TPE et PME, et comment le joindre.`;
 
 /**
  * Réponse de tête (AEO). Phrase auto-portante : nom + fonction + entité +

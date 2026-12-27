@@ -10,17 +10,20 @@ import { Prisma } from "../../../prisma/generated/client";
 import { prisma } from "@/lib/prisma";
 
 import { verifierAjoutCartes } from "./challenge-affiche-ajout";
+import { lireFaitsAffiche, type FaitsReglement } from "./challenge-affiche-paliers";
 import { afficheDepuisBase, validerAffiche, type Affiche } from "./challenge-affiche-cartes";
 import { reglementDitNonCumul } from "./challenge-encart";
 import { etatVisibiliteChallenge, MESSAGES_GESTE, type CodeGeste } from "./challenge-etat";
 import { MESSAGES_ERREUR, type CodeErreur } from "./challenge-messages";
+import { colonnesNiveaux, lireNiveauxMontres, type NiveauMontre } from "./challenge-niveaux";
+import { lirePaliers, niveauDe, type Palier } from "./challenge-paliers";
 import { prixMinimumJourneeCents } from "./challenge-reglages-defaut";
-import { lirePaliers, niveauDe } from "./challenge-paliers";
 import { challengesEspaceActifs } from "./interrupteur-challenges-espace";
 import { challengesPaliersActifs } from "./interrupteur-challenges-paliers";
 
 import {
   annonceVisible,
+  attenteApresRapport,
   clauseNonLue,
   empreinteChallenge,
   fenetreAnnonce,
@@ -34,6 +37,7 @@ import {
   type ProduitChallenge,
   type SaisieChallenge,
   type StatutChallenge,
+  PRODUITS_CHALLENGE,
 } from "./challenge-regles";
 import { formulesInterdites } from "./challenge-textes-interdits";
 
@@ -66,15 +70,14 @@ export interface VueEncartChallenge {
   // Les trois champs suivants n'existent que réglage des niveaux allumé, et seulement s'il y a lieu.
   /** Au moins deux niveaux, du plus bas au plus haut ; chaque montant est un total. */
   niveaux?: readonly NiveauMontre[];
+  /** Aperçu de la console seulement : les apporteurs ne voient pas ce challenge. */
+  aTaire?: true;
+  /** À plusieurs niveaux : conditions et dates lues dans le règlement, pour l'affiche. */
+  faits?: FaitsReglement;
   /** Le règlement pose un prix minimum par Journée. */
   prixMinimum?: boolean;
   /** Les autres challenges en cours en même temps que celui-ci. */
   autres?: readonly VueEncartChallenge[];
-}
-
-export interface NiveauMontre {
-  seuil: number;
-  montantHtCents: number;
 }
 
 /** Ce que la page du règlement reçoit : le texte publié. */
@@ -106,23 +109,8 @@ const selectEncart = () => ({
   reglement: true,
   debutLe: true,
   finLe: true,
-  ...(challengesPaliersActifs() ? { version: true } : {}),
+  ...colonnesNiveaux(),
 });
-
-/** Les niveaux à montrer : réglage allumé et au moins deux niveaux lisibles, sinon rien. */
-async function niveauxDe(c: {
-  id: string;
-  version?: number | null;
-  seuil: number;
-  primeHtCents: number;
-}): Promise<readonly NiveauMontre[] | undefined> {
-  if (!challengesPaliersActifs()) return undefined;
-  const { id, seuil, primeHtCents } = c;
-  const version = c.version ?? null;
-  const paliers = (await lirePaliers([{ id, version, niveau: null, seuil, primeHtCents }])).get(id);
-  if (!paliers || paliers.length < 2) return undefined;
-  return paliers.map((p) => ({ seuil: p.seuil, montantHtCents: p.montantHtCents }));
-}
 
 type LigneEncart = {
   id: string;
@@ -136,10 +124,13 @@ type LigneEncart = {
   debutLe: Date;
   finLe: Date;
   version?: number | null;
+  niveau?: string | null;
 };
 
-async function versEncart(c: LigneEncart): Promise<VueEncartChallenge> {
-  const niveaux = await niveauxDe(c);
+/** `null` : rien n'est montré (niveaux illisibles ou règle propre à chacun) ; le règlement reste lisible. */
+async function versEncart(c: LigneEncart): Promise<VueEncartChallenge | null> {
+  const niveaux = await lireNiveauxMontres(c);
+  if (niveaux === "a_taire") return null;
   return {
     id: c.id,
     titre: c.titre,
@@ -151,7 +142,7 @@ async function versEncart(c: LigneEncart): Promise<VueEncartChallenge> {
     paiementJusquAu: c.paiementJusquAu ? enJour(c.paiementJusquAu) : null,
     nonCumulAuReglement: reglementDitNonCumul(c.reglement),
     affiche: afficheDepuisBase(c.affiche),
-    ...(niveaux ? { niveaux } : {}),
+    ...(niveaux ? { niveaux, faits: lireFaitsAffiche(c.reglement) } : {}),
     ...(challengesPaliersActifs() && lireConditionDePrix(c.reglement).etat !== "aucune"
       ? { prixMinimum: true }
       : {}),
@@ -181,7 +172,8 @@ export async function lireEncartChallenge(aujourdhui: string): Promise<VueEncart
     orderBy: [{ debutLe: "desc" }, { finLe: "asc" }, { id: "asc" }],
     select: selectEncart(),
   });
-  const [premier, ...autres] = await Promise.all(lignes.map(versEncart));
+  const vues = await Promise.all(lignes.map(versEncart));
+  const [premier, ...autres] = vues.filter((v) => v !== null);
   if (!premier) return null;
   return autres.length ? { ...premier, autres } : premier;
 }
@@ -265,7 +257,7 @@ type LigneLisible = {
  * Un règlement est lisible s'il est publié, ou archivé APRÈS son début : un archivé sans date
  * d'archivage, ou arrêté avant son début, n'a jamais été en vigueur et n'est jamais lisible.
  */
-function estLisible(c: LigneLisible): boolean {
+export function estLisible(c: LigneLisible): boolean {
   if (c.publieAt === null) return false;
   if (c.statut === "publie") return true;
   if (c.statut !== "archive" || c.archiveAt === null) return false;
@@ -337,7 +329,7 @@ export async function lireAfficheChallenge(
       reglement: true,
       debutLe: true,
       finLe: true,
-      ...(challengesPaliersActifs() ? { version: true } : {}),
+      ...colonnesNiveaux(),
       statut: true,
       publieAt: true,
       archiveAt: true,
@@ -396,6 +388,8 @@ export interface ChallengeConsole extends SaisieChallenge {
   version: string;
   /** Niveaux enregistrés, réglage allumé ; absent = un seul seuil. */
   niveaux?: readonly NiveauMontre[];
+  /** Niveaux illisibles ou règle propre à chacun : les apporteurs ne voient pas ce challenge. */
+  aTaire?: true;
   /** Jour de Paris de l'archivage ; null si non archivé. */
   archiveLe?: string | null;
   /** Décision d'annonce par e-mail : vide = jamais d'annonce (voir `etat-annonce-console.ts`). */
@@ -463,8 +457,11 @@ export async function listerChallenges(): Promise<ChallengeConsole[]> {
 export async function lireChallenge(id: string): Promise<ChallengeConsole | null> {
   const c = await prisma.challengeApporteur.findUnique({ where: { id } });
   if (!c) return null;
-  const niveaux = await niveauxDe(c as Parameters<typeof niveauxDe>[0]);
-  return { ...versConsole(c), ...(niveaux ? { niveaux } : {}) };
+  const niveaux = await lireNiveauxMontres(c);
+  return {
+    ...versConsole(c),
+    ...(niveaux === "a_taire" ? { aTaire: true } : niveaux ? { niveaux } : {}),
+  };
 }
 
 const donnees = (s: SaisieChallenge) => ({
@@ -494,13 +491,44 @@ export type ResultatEcriture = { ok: true } | { ok: false; code: CodeErreur; mes
 
 const refus = (code: CodeErreur) => ({ ok: false, code, message: MESSAGES_ERREUR[code] }) as const;
 
-/** Modifie un brouillon, et seulement un brouillon : après publication, la règle est figée. */
-export async function modifierBrouillon(id: string, s: SaisieChallenge): Promise<ResultatEcriture> {
-  const r = await prisma.challengeApporteur.updateMany({
-    where: { id, statut: "brouillon" },
-    data: donnees(s),
-  });
-  return r.count === 1 ? { ok: true } : refus("pas_brouillon");
+/**
+ * Modifie un brouillon, et seulement un brouillon : après publication, la règle est figée. Réglage des
+ * niveaux allumé : un challenge à niveaux est refusé (ce formulaire ne les compare pas au texte) ; le
+ * palier unique d'un autre suit la saisie, et l'historique s'écrit dans la même transaction.
+ */
+export async function modifierBrouillon(
+  id: string,
+  s: SaisieChallenge,
+  auteur: string,
+): Promise<ResultatEcriture> {
+  const ecrire = async (db: Pick<Prisma.TransactionClient, "challengeApporteur">) => {
+    const r = await db.challengeApporteur.updateMany({
+      where: { id, statut: "brouillon" },
+      data: donnees(s),
+    });
+    return r.count === 1 ? ({ ok: true } as const) : refus("pas_brouillon");
+  };
+  if (!challengesPaliersActifs()) return ecrire(prisma);
+  return prisma.$transaction(
+    async (tx) => {
+      const lu = await lireAvecFaits(tx, id);
+      if (!lu || lu.ligne.statut !== "brouillon") return refus("pas_brouillon");
+      const c = lu.ligne;
+      const paliers = await paliersEnCours(tx, c);
+      if (paliers.length > 1 || (paliers.length === 1 && (c.niveau ?? null) !== null))
+        return refus("plusieurs_niveaux");
+      const r = await ecrire(tx);
+      if (!r.ok) return r;
+      if (paliers.length === 1)
+        await tx.challengePalier.updateMany({
+          where: { challengeId: id, versionReglement: c.version ?? 1 },
+          data: { seuilJournees: s.seuil, montantHtCents: s.primeHtCents },
+        });
+      await historiser(tx, id, auteur, "modification du brouillon", photo(c, paliers));
+      return r;
+    },
+    { isolationLevel: "Serializable" },
+  );
 }
 
 export interface OptionsPublication {
@@ -518,10 +546,10 @@ export interface OptionsPublication {
 }
 
 /**
- * Les montants que ce challenge promet : ceux de ses paliers, sinon sa prime unique. Un code de refus si
+ * Les niveaux que ce challenge promet : ses paliers, sinon son seuil et sa prime uniques. Un code de refus si
  * ses paliers ne se lisent pas, ou s'il en a plusieurs alors qu'ils sont éteints (il paierait le premier).
  */
-async function montantsAPublier(
+async function paliersAPublier(
   tx: Prisma.TransactionClient,
   c: {
     id: string;
@@ -530,15 +558,15 @@ async function montantsAPublier(
     seuil: number;
     primeHtCents: number;
   },
-): Promise<readonly number[] | "paliers_eteints" | "paliers_non_lus"> {
+): Promise<readonly Palier[] | "paliers_eteints" | "paliers_non_lus"> {
   const nb = await tx.challengePalier.count({
     where: { challengeId: c.id, versionReglement: c.version ?? 1 },
   });
-  if (!challengesPaliersActifs()) return nb > 1 ? "paliers_eteints" : [c.primeHtCents];
+  const unique = [{ marche: 1, seuil: c.seuil, montantHtCents: c.primeHtCents }];
+  if (!challengesPaliersActifs() && nb > 1) return "paliers_eteints";
   // D'avant les paliers : le constat lui posera un palier égal à sa règle.
-  if (nb === 0 && c.version === null && c.niveau === null) return [c.primeHtCents];
-  const paliers = (await lirePaliers([c], tx)).get(c.id) ?? null;
-  return paliers ? paliers.map((p) => p.montantHtCents) : "paliers_non_lus";
+  if (nb === 0 && c.version === null && c.niveau === null) return unique;
+  return (await lirePaliers([c], tx)).get(c.id) ?? "paliers_non_lus";
 }
 
 /**
@@ -554,9 +582,15 @@ export async function publierChallenge(
   version: string,
   options: OptionsPublication,
 ): Promise<ResultatEcriture> {
-  return prisma.$transaction((tx) => publierDans(tx, id, auteur, version, options), {
-    isolationLevel: "Serializable",
-  });
+  return prisma.$transaction(
+    async (tx) => {
+      const r = await publierDans(tx, id, auteur, version, options);
+      if (r.ok && challengesPaliersActifs())
+        await historiser(tx, id, auteur, "publication", { statut: "brouillon" });
+      return r;
+    },
+    { isolationLevel: "Serializable" },
+  );
 }
 
 /** Les contrôles et l'écriture de la publication, dans la transaction de l'appelant. */
@@ -574,15 +608,32 @@ async function publierDans(
   if (version !== null && c.majAt.toISOString() !== version) return refus("modifie");
   // Sans date limite, le constat ne crée aucune prime : on ne publie pas une règle sans issue.
   if (c.paiementJusquAu === null) return refus("sans_date_limite");
+  // Une formation ne se publie pas : aucun règlement n'écrit encore son attente, son prix minimum ni
+  // son poids, et le constat ne sait pas la compter. Liste illisible ou vide : refus aussi.
+  const produits: unknown = c.produitsEligibles ?? [c.produit];
+  const journee = (p: unknown) => (PRODUITS_CHALLENGE as readonly unknown[]).includes(p);
+  if (
+    !journee(c.produit) ||
+    !Array.isArray(produits) ||
+    produits.length === 0 ||
+    !produits.every(journee)
+  )
+    return refus("formation");
   // Cartes de l'affiche : rejouées ICI (le règlement a pu changer depuis l'enregistrement) et
   // confirmées par la case, qui n'est exigée que s'il y a des cartes.
   const cartes = validerAffiche(c.affiche, c.reglement);
   if (!cartes.ok) return refus("affiche");
   if (cartes.valeur && !options.confirmeAffiche) return refus("cases");
   // Prix : un règlement publié ne se modifie plus. Ce contrôle ne porte que sur un brouillon.
-  const primes = await montantsAPublier(tx, c);
-  if (typeof primes === "string") return refus(primes);
-  if (prixCiteSansEtreLu(c.reglement, primes)) return refus("prix_non_lu");
+  const paliers = await paliersAPublier(tx, c);
+  if (typeof paliers === "string") return refus(paliers);
+  if (
+    prixCiteSansEtreLu(
+      c.reglement,
+      paliers.map((p) => p.montantHtCents),
+    )
+  )
+    return refus("prix_non_lu");
   const prix = lireConditionDePrix(c.reglement);
   if (prix.etat === "minimum" && prixMinimumJourneeCents() !== prix.cents)
     return refus("prix_minimum_non_regle");
@@ -628,18 +679,21 @@ async function publierDans(
             annonceDecideeAt: maintenant,
           }
         : {}),
-      reglementSha256: empreinteChallenge({
-        titre: c.titre,
-        debutLe: moi.debutLe,
-        finLe: moi.finLe,
-        paiementJusquAu: c.paiementJusquAu ? enJour(c.paiementJusquAu) : null,
-        produit: c.produit as ProduitChallenge,
-        critere: c.critere as CritereChallenge,
-        seuil: c.seuil,
-        primeHtCents: c.primeHtCents,
-        reglement: c.reglement,
-        affiche: cartes.valeur,
-      }),
+      reglementSha256: empreinteChallenge(
+        {
+          titre: c.titre,
+          debutLe: moi.debutLe,
+          finLe: moi.finLe,
+          paiementJusquAu: c.paiementJusquAu ? enJour(c.paiementJusquAu) : null,
+          produit: c.produit as ProduitChallenge,
+          critere: c.critere as CritereChallenge,
+          seuil: c.seuil,
+          primeHtCents: c.primeHtCents,
+          reglement: c.reglement,
+          affiche: cartes.valeur,
+        },
+        paliers,
+      ),
     },
   });
   return r.count === 1 ? ({ ok: true } as const) : refus("modifie");
@@ -650,8 +704,9 @@ async function publierDans(
  * annonce était encore à envoyer, elle est annulée dans la même transaction : un challenge archivé
  * n'est jamais annoncé.
  */
-export async function archiverChallenge(id: string): Promise<ResultatEcriture> {
+export async function archiverChallenge(id: string, auteur: string): Promise<ResultatEcriture> {
   return prisma.$transaction(async (tx) => {
+    let avant: object | null = null;
     // Niveaux allumés : un challenge déjà vu ne se retire pas avant sa fin (la récompense promise
     // serait perdue). Retiré avant d'avoir été vu, il est seulement archivé et daté.
     if (challengesPaliersActifs()) {
@@ -662,7 +717,8 @@ export async function archiverChallenge(id: string): Promise<ResultatEcriture> {
         etatVisibiliteChallenge(c.faits, new Date()) === "annonce" &&
         jourDeParis(new Date()) <= enJour(c.ligne.finLe)
       )
-        return refus("pas_archivable");
+        return refus("deja_vu");
+      if (c) avant = photo(c.ligne, await paliersEnCours(tx, c.ligne));
     }
     const r = await tx.challengeApporteur.updateMany({
       where: { id, statut: "publie" },
@@ -673,6 +729,7 @@ export async function archiverChallenge(id: string): Promise<ResultatEcriture> {
       where: { id, annonceDecision: "a_envoyer" },
       data: { annonceDecision: "annulee" },
     });
+    if (challengesPaliersActifs()) await historiser(tx, id, auteur, "retrait", avant);
     return { ok: true } as const;
   });
 }
@@ -695,10 +752,23 @@ export async function deciderAnnonce(
   if (!c || c.statut !== "publie" || enJour(c.finLe) < aujourdhui)
     return refus("annonce_impossible");
   if (c.annonceDecision) return refus("annonce_deja_decidee");
-  const r = await prisma.challengeApporteur.updateMany({
-    where: { id, statut: "publie", annonceDecision: null },
-    data: { annonceDecision: "a_envoyer", annonceDecideePar: auteur, annonceDecideeAt: new Date() },
-  });
+  const decider = (db: Pick<Prisma.TransactionClient, "challengeApporteur">) =>
+    db.challengeApporteur.updateMany({
+      where: { id, statut: "publie", annonceDecision: null },
+      data: {
+        annonceDecision: "a_envoyer",
+        annonceDecideePar: auteur,
+        annonceDecideeAt: new Date(),
+      },
+    });
+  const r = !challengesPaliersActifs()
+    ? await decider(prisma)
+    : await prisma.$transaction(async (tx) => {
+        const ecrit = await decider(tx);
+        if (ecrit.count === 1)
+          await historiser(tx, id, auteur, "décision d'annonce", { annonceDecision: null });
+        return ecrit;
+      });
   return r.count === 1 ? { ok: true } : refus("annonce_deja_decidee");
 }
 
@@ -835,13 +905,13 @@ async function historiser(
   motif: string,
   avant: object | null,
 ): Promise<void> {
-  const apres = await lireAvecFaits(tx, objetId);
+  const apres = await tx.challengeApporteur.findUnique({ where: { id: objetId } });
   await tx.challengeHistorique.create({
     data: {
       objetType: "challenge",
       objetId,
       ...(avant ? { avant } : {}),
-      apres: apres ? photo(apres.ligne, await paliersEnCours(tx, apres.ligne)) : {},
+      apres: apres ? photo(apres, await paliersEnCours(tx, apres)) : {},
       auteur,
       motif,
     },
@@ -925,9 +995,13 @@ export async function modifierChallengeAVenir(
       return refusGeste("visible_aussitot");
     const anciens = await paliersEnCours(tx, c);
     const unSeul = s.presentation === undefined;
-    if (unSeul && anciens.length > 1) return refusGeste("plusieurs_niveaux");
+    // Créé avec des niveaux, même un seul : la saisie à niveaux compare le texte et les montants.
+    if (unSeul && (anciens.length > 1 || (c.niveau ?? null) !== null))
+      return refusGeste("plusieurs_niveaux");
     const nouvelleVersion = (c.version ?? 1) + 1;
     const premiere = s.marches[0]!;
+    // Les deux réglages copiés suivent le texte : un prix copié différent du règlement est refusé au calcul.
+    const prix = lireConditionDePrix(s.reglement);
     await tx.challengePalier.createMany({
       data: s.marches.map((m, i) => ({
         ...(unSeul && anciens[0] ? copiePalier(anciens[0], id, nouvelleVersion) : {}),
@@ -954,6 +1028,8 @@ export async function modifierChallengeAVenir(
         seuil: premiere.seuil,
         primeHtCents: premiere.montantHtCents,
         version: nouvelleVersion,
+        prixNetMinimumCents: prix.etat === "minimum" ? prix.cents : null,
+        carenceJours: attenteApresRapport(s.reglement),
         ...(s.affiche === undefined
           ? {}
           : { affiche: s.affiche?.cartes.length ? (s.affiche as object) : Prisma.DbNull }),
@@ -971,7 +1047,20 @@ export async function modifierChallengeAVenir(
       // La date de la première publication reste celle qui a été décidée.
       await tx.challengeApporteur.updateMany({
         where: { id },
-        data: { publieAt: c.publieAt, publiePar: c.publiePar },
+        data: {
+          publieAt: c.publieAt,
+          publiePar: c.publiePar,
+          // L'annonce demandée est gardée. Dates avancées : elle est due à partir d'aujourd'hui, sinon
+          // sa fenêtre de trois jours serait déjà close et elle expirerait sans partir.
+          ...(c.annonceDecision === "a_envoyer"
+            ? {
+                annonceDecision: c.annonceDecision,
+                annonceDecideePar: c.annonceDecideePar,
+                annonceDecideeAt:
+                  ouvertureReglement(s.debutLe) <= aujourdhui ? maintenant : c.annonceDecideeAt,
+              }
+            : {}),
+        },
       });
     }
     await historiser(tx, id, auteur, "modification", photo(c, anciens));
@@ -1046,6 +1135,7 @@ export async function remplacerChallenge(
         statut: "brouillon",
         creePar: auteur,
         niveau: c.niveau,
+        acceptationRequise: c.acceptationRequise,
         // Un challenge qui a des niveaux porte sa version dès sa création.
         version: paliers.length ? 1 : null,
         ...(c.produitsEligibles === null || c.produitsEligibles === undefined
