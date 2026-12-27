@@ -13,3 +13,4 @@ export { questionnaireEnBref } from "./QuestionnaireEnBref";
 export { archivageFiche } from "./ArchivageFiche";
 export { OngletDevisFactures } from "./OngletDevisFactures";
 export { RelanceDevis } from "./RelanceDevis";
+export { ongletEspaceClient, voitOngletEspaceClient } from "./OngletEspaceClient";
