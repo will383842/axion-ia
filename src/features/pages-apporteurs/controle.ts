@@ -18,6 +18,7 @@ import { FAQ } from "@/app/[locale]/devenir-commercial-ia/_v2027/contenu-2027";
 import { AVANTAGES } from "./avantages";
 import { ILLUSTRATIONS_DU_SOCLE } from "./blocs/Illustration";
 import { chiffresPages, type ChiffresPages } from "./chiffres";
+import { DESSINS_QUESTION } from "./illustrations/HeroQuestion";
 import { CATALOGUE } from "./illustrations/types";
 import { developper } from "./jetons";
 import { DROIT_VERIFIE, type RelectureDroit } from "./interrupteurs";
@@ -328,6 +329,10 @@ function controlerSeule(
   }
   const dessins = (CATALOGUE as Readonly<Record<string, ReadonlyArray<string>>>)[entree.famille];
   if (dessins && !dessins.includes(page.illustration.nom)) {
+    e.push(`illustration absente du catalogue : ${page.illustration.nom}`);
+  }
+
+  if (entree.famille === "question" && !DESSINS_QUESTION.includes(page.illustration.nom)) {
     e.push(`illustration absente du catalogue : ${page.illustration.nom}`);
   }
 

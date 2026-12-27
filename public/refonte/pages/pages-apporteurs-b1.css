@@ -172,18 +172,41 @@
 .p27 .aa--question .aa-b1-d-fond {
   fill: var(--color-paper);
 }
-.p27 .aa--question .aa-b1-d-safran {
+.p27 .aa--question .aa-b1-q-clair {
+  fill: var(--color-paper);
+}
+.p27 .aa--question .aa-b1-q-sable {
+  fill: var(--color-sand-deep);
+}
+.p27 .aa--question .aa-b1-q-peche {
+  fill: var(--color-pep-peche);
+}
+.p27 .aa--question .aa-b1-q-safran {
   fill: var(--color-pep-safran);
 }
-.p27 .aa--question .aa-b1-d-trait {
+.p27 .aa--question .aa-b1-q-terre {
+  fill: var(--color-terracotta);
+}
+.p27 .aa--question .aa-b1-q-mocha {
+  fill: var(--color-mocha);
+}
+.p27 .aa--question .aa-b1-q-trait {
   fill: none;
   stroke: var(--color-terracotta);
-  stroke-width: 30;
+  stroke-width: 12;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.p27 .aa--question .aa-b1-d-point {
-  fill: var(--color-mocha);
+.p27 .aa--question .aa-b1-q-trait--fonce {
+  stroke: var(--color-mocha);
+}
+.p27 .aa--question .aa-b1-q-trait--clair {
+  stroke: var(--color-paper);
+  stroke-width: 8;
+}
+.p27 .aa--question .aa-b1-q-trait--fin {
+  stroke: var(--color-mocha);
+  stroke-width: 4;
 }
 .p27 .aa--question .aa-b1-etiquettes {
   display: flex;
