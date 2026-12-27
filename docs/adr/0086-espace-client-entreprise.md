@@ -125,8 +125,8 @@ Les services vivent dans `src/server/espace-client/acces/` (hors du dossier de L
 9. **Fiche archivée** : tous les membres sont retirés dans la transaction d'archivage (`fiche_archivee`), et la lecture refuse une fiche archivée. Désarchiver ne rend aucun accès.
 10. **Adresse invitée** : l'accès exige que la personne la porte encore, non effacée. La lecture de session fait 8 requêtes par clé au lieu de 6 (adresses de la personne, profil de la fiche), une seule fois par page.
 11. **Tâche d'e-mail tuée deux fois** : BullMQ la fait échouer sans rappeler le worker ; l'événement `failed` clôt sa ligne au journal.
-12. **Journal** : un seul point d'appel, `acces/journal.ts`, sans effet jusqu'à M2.
-13. **Ce qui est fermé ne revit pas.** Effacer l'adresse d'une personne depuis la fiche retire, dans la même transaction, les membres dont la personne ne porte plus l'adresse invitée (`retrait`). Changer le type d'une fiche retire tous ses membres, dans les deux sens (`acces_coupes`). Remplacer ou vider le SIREN d'une fiche (le SIRET compte quand le SIREN est vide) les retire aussi. Écrire le SIRET d'une **autre** entreprise que le SIREN en base les retire de même : ce SIREN reste (lot A9), l'avertissement affiché dit que les accès sont fermés, et le journal garde aussi l'ancien et le nouveau SIRET. Un premier SIREN posé, le même SIREN réécrit, ou le SIRET déjà en base réenregistré ne retirent personne ; un SIREN en base mal formé compte comme vide, et sa valeur brute reste dans la trace. Cette trace (`qualiopi.client.siren_change` : ancien, nouveau, nombre d'accès fermés) est écrite **dans** la transaction : si elle échoue, rien n'est modifié. Ressaisir l'adresse ou revenir en entreprise ne rend rien : on invite de nouveau. Le refus à la lecture reste, en seconde barrière. Une nouvelle adresse saisie **sans** effacer l'ancienne s'ajoute : la personne porte encore l'ancienne, son accès reste.
+12. **Journal** : un seul point d'appel, `acces/journal.ts`, sans effet jusqu'à M2 (voir « Précisions apportées par L6 »).
+13. **Ce qui est fermé ne revit pas.** Effacer l'adresse d'une personne depuis la fiche retire, dans la même transaction, les membres dont la personne ne porte plus l'adresse invitée (`retrait`). Changer le type d'une fiche retire tous ses membres, dans les deux sens (`entreprise_changee`, depuis L6). Remplacer ou vider le SIREN d'une fiche (le SIRET compte quand le SIREN est vide) les retire aussi. Écrire le SIRET d'une **autre** entreprise que le SIREN en base les retire de même : ce SIREN reste (lot A9), l'avertissement affiché dit que les accès sont fermés, et le journal garde aussi l'ancien et le nouveau SIRET. Un premier SIREN posé, le même SIREN réécrit, ou le SIRET déjà en base réenregistré ne retirent personne ; un SIREN en base mal formé compte comme vide, et sa valeur brute reste dans la trace. Cette trace (`qualiopi.client.siren_change` : ancien, nouveau, nombre d'accès fermés) est écrite **dans** la transaction : si elle échoue, rien n'est modifié. Ressaisir l'adresse ou revenir en entreprise ne rend rien : on invite de nouveau. Le refus à la lecture reste, en seconde barrière. Une nouvelle adresse saisie **sans** effacer l'ancienne s'ajoute : la personne porte encore l'ancienne, son accès reste.
 14. **Changer d'adresse d'accès** : inviter une personne déjà membre à une **autre** de ses adresses remplace son accès (l'ancien est retiré dans la même transaction), même pour le dernier Responsable. Même adresse : `deja_membre`. Remplacer l'unique Responsable par un autre rôle reste refusé, sans rien fermer.
 
 ## Précisions apportées par L5
@@ -146,10 +146,6 @@ L'onglet « Espace client » de la fiche : `components/admin/dossier-client/fich
 10. **Verrou des gestes qui retirent** : la fiche en `FOR UPDATE` dès le début (`verrouillerFichePourRetirer`). Un verrou renforcé en route s'interbloquait avec une facture ajoutée au même instant, et la coupure échouait.
 11. **Journaux** : `messageAffichable` n'écrit que le **nom** d'une erreur technique. Le message d'une erreur Prisma recopie les valeurs écrites, donc des adresses.
 
-### Reste à faire : un motif distinct quand l'entreprise change
-
-Remplacer ou vider le SIREN, écrire le SIRET d'une autre entreprise ou changer le type d'une fiche ferme les accès avec `acces_coupes`, le même motif que « Couper tous les accès ». Un tel accès peut donc **encore se rouvrir** depuis la liste du point 5, avec son ancien rôle, si la personne n'a plus d'adresse libre. Le motif voulu, `entreprise_changee` (18 caractères, la colonne en admet 20), est refusé par la contrainte `espace_client_membres_retire_motif_check` : il faut une migration, qui remplace ce CHECK. **À faire avant tout allumage** : la migration, puis le motif dans `MotifRetraitAcces`, `FERMETURES_DEFINITIVES`, les libellés, `updateClientAction` et `changerTypeClientAction`. `acces_coupes` reste le motif du bouton, et celui de la purge du pilote (`rgpd-erase.ts`, une fiche d'essai dont l'entreprise n'a pas changé).
-
 ### Reste à faire : neutraliser une adresse ajoutée par erreur
 
 Pas de geste en L5 : le modèle ne le permet pas sans migration ni suppression.
@@ -158,6 +154,19 @@ Pas de geste en L5 : le modèle ne le permet pas sans migration ni suppression.
 - Rien ne dit qu'une adresse vient de ce geste.
 
 Il faut une migration additive (par exemple `retiree_le` et l'origine de l'adresse), et relire tous les lecteurs de `efface_le`. D'ici là, l'adresse fausse n'ouvre plus rien dès que l'on remet la bonne : son accès est retiré, ses liens et ses connexions fermés. Elle reste écrite sur la personne.
+
+## Précisions apportées par L6
+
+1. **Table `espace_client_journal` (M2)**, en ajout seul. UPDATE et TRUNCATE sont toujours refusés par un déclencheur ; DELETE n'est permis que sous le drapeau `axion.effacement_rgpd`. **Aucun code ne supprime de ligne** : la durée de garde reste à décider avant L11a.
+2. **Des identifiants seulement** : fiche, membre, action, motif, rôle donné, auteur. Jamais d'IP, de nom, d'adresse, de jeton ni de titre. Les noms se lisent à l'affichage ; un auteur introuvable s'affiche « compte supprimé ». Aucune clé étrangère : après une fusion, les lignes restent à la fiche du geste.
+3. **Un seul écrivain**, `tracerAcces`, dans la transaction de l'acte : sans trace, pas d'acte. Une entrée dont la trace échoue laisse le lien utilisable. Une demande de lien dont la trace échoue répond comme d'habitude et ne crée aucun lien. Une adresse inconnue ne laisse jamais de trace.
+4. **Chaque membre réellement retiré a sa ligne `membre_retire`**, écrite par `couper-acces-espace-client.ts`, quelle que soit la cause ; aucune au second passage. « Couper tous les accès » ajoute une ligne `acces_coupes` pour le geste. L'auteur est le compte de la console s'il est connu, sinon `systeme` (effacement, purge du pilote).
+5. **Table absente** : un retrait aboutit sans trace, avec un avertissement. Un effacement, une fusion ou un départ n'est jamais bloqué. Inviter, entrer et changer un rôle échouent, eux.
+6. **Motif `entreprise_changee`** : SIREN remplacé ou vidé, SIRET d'une autre entreprise, changement de type. C'est une fermeture définitive, comme `fusion` et `effacement` : on invite de nouveau. `acces_coupes` reste le motif du bouton et de la purge du pilote, et se rouvre.
+7. **Adresse changée** : une action, pas un motif. L'ancien accès a sa ligne `membre_retire` (`retrait`), le nouveau sa ligne `adresse_changee`. Rouvrir un accès écrit en plus `membre_invite`, avec le rôle : quelqu'un qui n'entrait plus entre de nouveau.
+8. **`lien_envoye`** veut dire « créé et confié à l'envoi ». L'échec d'un e-mail se lit au journal des e-mails.
+9. **Lecture** : 50 dernières lignes dans l'onglet de la fiche, droit `gerer_espace_client`. L'entreprise ne voit jamais ce journal. L'export d'une personne rend les lignes de ses propres accès, sans l'identifiant de l'auteur.
+10. **Sans émetteur pour l'instant** : `piece_ouverte` (avec le type et l'identifiant de la pièce) et `changement_espace`.
 
 ## À faire aux lots suivants
 

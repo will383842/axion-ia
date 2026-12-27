@@ -6,13 +6,14 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const d = vi.hoisted(() => ({ espace: vi.fn(), rapports: vi.fn() }));
+const d = vi.hoisted(() => ({ espace: vi.fn(), rapports: vi.fn(), journal: vi.fn() }));
 vi.mock("@/server/espace-client/acces/console", () => ({
   CHOIX_DE_ROLE: [
     { value: "responsable", label: "Responsable" },
     { value: "lecteur", label: "Lecteur" },
   ],
   lireEspaceDeLaFiche: d.espace,
+  lireJournalDeLaFiche: d.journal,
 }));
 vi.mock("@/server/qualiopi/crm/rapports-espace-client", () => ({
   lireRapportsEspaceClient: d.rapports,
@@ -108,6 +109,25 @@ const RAPPORTS = {
   },
 };
 
+const JOURNAL = [
+  {
+    id: "j2",
+    le: JOUR,
+    action: "Accès fermé",
+    precision: "Fiche archivée",
+    personne: "Alix Martin",
+    auteur: "automatique",
+  },
+  {
+    id: "j1",
+    le: JOUR,
+    action: "Tous les accès coupés",
+    precision: null,
+    personne: null,
+    auteur: "compte supprimé",
+  },
+];
+
 const rendre = async (plus: Partial<ContexteFiche> = {}): Promise<string> => {
   const e = await ongletEspaceClient({
     clientId: "c1",
@@ -125,6 +145,7 @@ const page = (html: string): Document => new DOMParser().parseFromString(html, "
 beforeEach(() => {
   d.espace.mockReset().mockResolvedValue(OUVERT);
   d.rapports.mockReset().mockResolvedValue(RAPPORTS);
+  d.journal.mockReset().mockResolvedValue(JOURNAL);
 });
 
 describe("onglet Espace client", () => {
@@ -134,6 +155,7 @@ describe("onglet Espace client", () => {
       expect(await rendre({ role })).toBe("");
       expect(d.espace).not.toHaveBeenCalled();
       expect(d.rapports).not.toHaveBeenCalled();
+      expect(d.journal).not.toHaveBeenCalled();
     },
   );
 
@@ -258,6 +280,27 @@ describe("onglet Espace client", () => {
     d.rapports.mockRejectedValue(new Error("panne"));
     const texte = page(await rendre()).body.textContent;
     expect(texte).toContain("Lecture impossible");
+    expect(texte).toContain("Camille Dupré");
+  });
+
+  it("journal : date, geste, personne et auteur ; une fiche particulier le montre aussi", async () => {
+    d.espace.mockResolvedValue({ ...OUVERT, ficheOuvrable: false });
+    const texte = (page(await rendre()).body.textContent ?? "").replace(/\s+/g, " ");
+    expect(d.journal).toHaveBeenCalledWith("c1");
+    expect(texte).toContain("Voir les 2 derniers gestes");
+    expect(texte).toContain(
+      "20/12/2026 à 11:00 : Accès fermé (Fiche archivée), Alix Martin · automatique",
+    );
+    expect(texte).toContain("Tous les accès coupés · compte supprimé");
+  });
+
+  it("journal vide ou en panne : deux phrases différentes, et la liste des accès reste", async () => {
+    d.journal.mockResolvedValue([]);
+    expect(page(await rendre()).body.textContent).toContain("Aucun geste enregistré.");
+    d.journal.mockRejectedValue(new Error("panne"));
+    const texte = page(await rendre()).body.textContent;
+    expect(texte).toContain("Lecture impossible");
+    expect(texte).not.toContain("Aucun geste enregistré.");
     expect(texte).toContain("Camille Dupré");
   });
 
