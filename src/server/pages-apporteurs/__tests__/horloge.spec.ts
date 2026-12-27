@@ -187,6 +187,16 @@ describe("l'horloge", () => {
     expect(w.messages.join()).toMatch(/ARRÊTÉES/);
   });
 
+  it("page fermée visible, mode lu à l'arrêt : l'arrêt est demandé quand même (il a pu changer)", async () => {
+    const w = monde();
+    w.lignes.set(CLE_OUVERTURE_AUTO, { mode: "arret" });
+    w.s.pages.set("fermee", page("fermee"));
+    let demandes = 0;
+    w.deps.arreter = async () => void demandes++;
+    await w.passer(3);
+    expect(demandes).toBe(1);
+  });
+
   it("défaut sur une page ouverte, confirmé trois fois : alerte sans arrêt", async () => {
     const w = monde();
     w.s.pages.set(PAGES_OUVERTES[0]!, "<h1>a</h1><h1>b</h1>");
