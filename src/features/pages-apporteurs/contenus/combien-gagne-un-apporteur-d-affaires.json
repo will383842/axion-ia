@@ -137,7 +137,7 @@
           },
           {
             "titre": "Vous êtes payé",
-            "texte": "Le virement part au plus tard 30 jours après cet encaissement complet, si vos pièces sont à jour."
+            "texte": "Le virement part au plus tard {{echeance}} cet encaissement complet, si vos pièces sont à jour."
           }
         ]
       }

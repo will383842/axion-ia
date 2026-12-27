@@ -15,12 +15,13 @@ export const JETONS = [
   "conditions",
   "exempleBase",
   "exempleResultat",
+  "echeance",
 ] as const;
 export type Jeton = (typeof JETONS)[number];
 
 const MOTIF = /\{\{(\w+)\}\}/g;
 /** Jetons qui restent écrivables sans montant : ils ont une version sans chiffre. */
-const SANS_MONTANT: ReadonlySet<string> = new Set(["formule", "formuleCourte", "conditions"]);
+const SANS_MONTANT: ReadonlySet<string> = new Set(["formule", "formuleCourte", "conditions", "echeance"]);
 
 function valeur(nom: string, c: ChiffresPages): string {
   switch (nom as Jeton) {
@@ -40,6 +41,8 @@ function valeur(nom: string, c: ChiffresPages): string {
       return c.exempleBase;
     case "exempleResultat":
       return c.exempleResultat;
+    case "echeance":
+      return c.echeance;
     default:
       throw new Error(`Jeton inconnu : {{${nom}}}`);
   }
