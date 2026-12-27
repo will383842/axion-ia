@@ -2946,7 +2946,7 @@ export const EXCEPTIONS_EFFACEMENT_DOSSIER: ReadonlyArray<{
   {
     modele: "ChallengeHistorique",
     motif:
-      "table sans écrivain : journal des écritures sur une prime ou une vente, preuve d'une pièce d'argent (art. L.123-22 du code de commerce).",
+      "journal en ajout seul des écritures des challenges : aucune donnée d'apporteur à ce jour (identifiants d'administrateur), conservé comme preuve d'une pièce d'argent (art. L.123-22 du code de commerce).",
   },
   // M-CH2 (2026-12-26) : quatre tables créées par migration seule ; le traitement réel vient avec leur écrivain.
   {
@@ -2968,6 +2968,11 @@ export const EXCEPTIONS_EFFACEMENT_DOSSIER: ReadonlyArray<{
     modele: "ChallengeDecisionJournee",
     motif:
       "table sans écrivain : décision motivée sur le calcul d'une prime, conservée avec elle (art. L.123-22 du code de commerce).",
+  },
+  {
+    modele: "ApporteurFactureRecue",
+    motif:
+      "table sans écrivain : facture reçue d'un apporteur, pièce comptable à conserver dix ans (art. L.123-22 du code de commerce).",
   },
 ];
 
