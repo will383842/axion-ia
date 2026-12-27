@@ -1,5 +1,8 @@
 // Recette « parcours » et « appareils » du 27/12 : focus après un refus, confirmation gardée quand l'arbre change,
 // retour à l'espace, légende des fiches d'appel.
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -14,6 +17,7 @@ vi.mock("../../actions-declaration", () => ({
 import { DeclarationEntreprise } from "../../DeclarationEntreprise";
 import { Groupe } from "../../demandes/appel/champs-appel";
 import { RetourEspace } from "../../RetourEspace";
+import { FeuillePhoto } from "../photo/FeuillePhoto";
 
 const COMPLET: Record<string, string> = {
   siret: "73282932000074",
@@ -29,8 +33,8 @@ const COMPLET: Record<string, string> = {
   dateContact: "2026-10-01",
 };
 
-function envoyer(container: HTMLElement) {
-  for (const [nom, valeur] of Object.entries(COMPLET))
+function envoyer(container: HTMLElement, autres: Record<string, string> = {}) {
+  for (const [nom, valeur] of Object.entries({ ...COMPLET, ...autres }))
     fireEvent.change(container.querySelector(`input[name="${nom}"]`)!, {
       target: { value: valeur },
     });
@@ -66,6 +70,8 @@ describe("déclaration", () => {
     rerender(<section>{forme}</section>);
     expect(container.querySelector("[aria-live='polite']")).not.toBeNull();
     expect(container.querySelector("form")).toBeNull();
+    // Elle est aussi ATTEINTE : la page est revenue en haut.
+    expect(document.activeElement).toBe(container.querySelector("[aria-live='polite']"));
     fireEvent.click(screen.getByRole("button"));
     rerender(<div>{forme}</div>);
     expect(container.querySelector("form")).not.toBeNull();
@@ -81,4 +87,31 @@ it("R3 : le retour mène à l'accueil de l'espace", () => {
 it("fiche d'appel : la légende prend la largeur (iOS 16.4 à 18.1)", () => {
   const html = renderToStaticMarkup(<Groupe legende="Comment ?">x</Groupe>);
   expect(html).toMatch(/<legend class="[^"]*\bw-full\b/);
+  // Safari 17 : dans un `fieldset` en grille, la légende d'une feuille qui s'ouvre a une largeur nulle.
+  expect(html).not.toMatch(/<fieldset[^>]*class="[^"]*\bgrid\b/);
+});
+
+it("A3 : un champ faux est atteint, marqué et relié à son message", () => {
+  const { container } = render(<DeclarationEntreprise id="c" jeton="j" lignesComment={[]} />);
+  envoyer(container, { siret: "1" });
+  const siret = container.querySelector<HTMLInputElement>('input[name="siret"]')!;
+  expect(document.activeElement).toBe(siret);
+  expect(siret.getAttribute("aria-invalid")).toBe("true");
+  expect(document.getElementById(siret.getAttribute("aria-describedby")!)?.textContent).toMatch(
+    /SIRET/,
+  );
+  expect(h.declarer).not.toHaveBeenCalled();
+});
+
+it.each(["avenant", "avenant-appel", "avenant-page"])(
+  "R3 : %s, « aucune mise à jour » porte le retour à l'espace",
+  (page) => {
+    const source = readFileSync(join(__dirname, "../..", page, "page.tsx"), "utf8");
+    expect(source).toContain("<RetourEspace id={id} jeton={jeton} />");
+  },
+);
+
+it("R2 : la feuille de la photo passe la légende de la carte à 18 px", () => {
+  const html = renderToStaticMarkup(<FeuillePhoto id="x" jeton="y" aPhoto={false} />);
+  expect(html).toContain("[data-legende-carte]]:text-[18px]");
 });

@@ -9,7 +9,16 @@
 // préremplis depuis le registre par le SIRET ; si le registre ne répond pas, l'apporteur les écrit :
 // la déclaration n'est jamais bloquée. Rien n'est envoyé à l'entreprise.
 
-import { useEffect, useId, useRef, useState, useSyncExternalStore, useTransition } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  useTransition,
+} from "react";
 import { useRouter } from "next/navigation";
 
 import { validerDeclaration } from "@/features/apporteurs-reseau/declaration-champs";
@@ -27,6 +36,9 @@ const champ =
 const etiquette = "text-fg-soft block text-[18px] font-semibold";
 const bouton =
   "bg-terracotta hover:bg-terracotta-deep focus-visible:outline-terracotta inline-flex min-h-[56px] w-full items-center justify-center gap-2 rounded-2xl px-6 text-[18px] font-bold text-white focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-solid disabled:bg-sand-deep disabled:text-fg-soft disabled:cursor-not-allowed";
+
+/** Le champ refusé à la saisie et son message : dits SOUS le champ (recette A3). */
+const Faute = createContext<{ champ: string; message: string } | null>(null);
 
 function Champ({
   uid,
@@ -46,6 +58,8 @@ function Champ({
   mode?: "numeric" | "email" | "tel";
   obligatoire?: boolean;
 } & Omit<React.InputHTMLAttributes<HTMLInputElement>, "name" | "type" | "maxLength">) {
+  const faute = useContext(Faute);
+  const faux = faute?.champ === nom;
   return (
     <div>
       <label htmlFor={`${uid}-${nom}`} className={etiquette}>
@@ -60,8 +74,18 @@ function Champ({
         required={obligatoire}
         maxLength={longueur}
         className={champ}
+        {...(faux ? { "aria-invalid": true, "aria-describedby": `${uid}-${nom}-faute` } : {})}
         {...reste}
       />
+      {faux ? (
+        <p
+          id={`${uid}-${nom}-faute`}
+          role="alert"
+          className="text-error mt-1 text-[18px] font-semibold"
+        >
+          {faute.message}
+        </p>
+      ) : null}
     </div>
   );
 }
@@ -110,12 +134,15 @@ export function DeclarationEntreprise({
   const [enCours, demarrer] = useTransition();
   const [erreur, setErreur] = useState<string | null>(null);
   const [recue, setRecue] = useState(() => recueDe(id) !== null);
-  useEffect(
-    () => () => {
+  const [faute, setFaute] = useState<{ champ: string; message: string } | null>(null);
+  const confirmationRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    // Confirmation reprise dans un autre arbre : la page est revenue en haut, on y ramène la personne.
+    confirmationRef.current?.focus();
+    return () => {
       derniereRecue = null;
-    },
-    [],
-  );
+    };
+  }, []);
   // Refus du serveur : le bouton désactivé pendant l'envoi a perdu le focus, le message le reprend (sinon
   // Tab part dans la page cachée derrière la feuille).
   const aFocaliser = useRef(false);
@@ -200,8 +227,16 @@ export function DeclarationEntreprise({
     if (prerempli) fd.set("demandeId", prerempli.demandeId);
     // Même schéma que le serveur : la première faute est dite tout de suite, sans aller-retour.
     const controle = validerDeclaration(Object.fromEntries(fd.entries()), new Date());
+    setFaute(null);
     if (!controle.ok) {
-      setErreur(controle.message);
+      const fautif = controle.champ
+        ? formulaire.querySelector<HTMLInputElement>(`input[name="${controle.champ}"]`)
+        : null;
+      if (controle.champ && fautif) {
+        setErreur(null);
+        setFaute({ champ: controle.champ, message: controle.message });
+        fautif.focus();
+      } else setErreur(controle.message);
       return;
     }
     if (fd.get("prevenue") !== "on") {
@@ -265,7 +300,12 @@ export function DeclarationEntreprise({
 
   if (recue) {
     return (
-      <section className="bg-paper shadow-card mt-5 rounded-2xl p-4 sm:p-5" aria-live="polite">
+      <section
+        ref={confirmationRef}
+        tabIndex={-1}
+        className="bg-paper shadow-card mt-5 rounded-2xl p-4 sm:p-5"
+        aria-live="polite"
+      >
         <p className="font-serif text-[22px] font-medium">{T.confirmationTitre}</p>
         <p className="text-fg-soft mt-1 text-[18px]">
           {confirmation ?? (replie ? T.confirmationLigneListeDessus : T.confirmationLigne)}
@@ -287,7 +327,7 @@ export function DeclarationEntreprise({
     );
   }
 
-  return (
+  const page = (
     <section className="bg-paper shadow-card mt-5 rounded-2xl p-4 sm:p-5" aria-busy={enCours}>
       {sansTitre ? null : (
         <h2 className="font-serif text-[24px] leading-tight font-medium">{T.titre}</h2>
@@ -295,7 +335,7 @@ export function DeclarationEntreprise({
       {replie ? null : aide}
       <p className="text-fg-soft mt-3 text-[18px]">{T.ligne}</p>
       <form ref={formRef} noValidate onSubmit={envoyer} className="mt-4 grid gap-4">
-        <fieldset className="grid gap-3">
+        <fieldset className="flex flex-col gap-3">
           <legend className="text-[18px] font-bold">{T.entreprise}</legend>
           <Champ
             uid={uid}
@@ -317,7 +357,7 @@ export function DeclarationEntreprise({
             defaultValue={prerempli?.denomination ?? ""}
           />
         </fieldset>
-        <fieldset className="grid gap-3">
+        <fieldset className="flex flex-col gap-3">
           <legend className="text-[18px] font-bold">{T.adresseTitre}</legend>
           <p className="text-fg-soft text-[18px]">
             {duRegistre && !registreMuet ? T.adresseAideRegistre : T.adresseAideSaisie}
@@ -339,7 +379,7 @@ export function DeclarationEntreprise({
           />
           <Champ uid={uid} nom="adresseVille" libelle={T.adresseVille} longueur={100} />
         </fieldset>
-        <fieldset className="grid gap-3">
+        <fieldset className="flex flex-col gap-3">
           <legend className="text-[18px] font-bold">{T.personne}</legend>
           <Champ uid={uid} nom="personnePrenom" libelle={T.prenom} longueur={75} />
           <Champ uid={uid} nom="personneNomFamille" libelle={T.nomFamille} longueur={75} />
@@ -421,4 +461,5 @@ export function DeclarationEntreprise({
       {replie ? aide : null}
     </section>
   );
+  return <Faute.Provider value={faute}>{page}</Faute.Provider>;
 }
