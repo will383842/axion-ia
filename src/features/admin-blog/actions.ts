@@ -24,6 +24,7 @@ import { purgerArticleRetire } from "@/server/actions/content-gen/article-purge"
 import { depuisSaisieParis } from "./date-paris";
 import { decidePhotoCouverture } from "./photo-couverture";
 import { classerTraductionEn, MESSAGE_EN_PARTIEL } from "./traduction-en";
+import { memeTexte, texteFrInchange } from "./texte-inchange";
 import type { Locale, PublishStatus } from "../../../prisma/generated/client";
 
 async function requireAdminWrite() {
@@ -374,6 +375,10 @@ export async function upsertArticleAction(
     // pour pouvoir détecter un rename et créer ArticleSlugHistory + ping IndexNow.
     const oldSlugs: { fr?: string; en?: string } = {};
     let ancienCorpsFr: string | null = null;
+    // Corps FR identique à la base : ni body, ni bodyJson, ni bodyText réécrits.
+    let corpsFrInchange = false;
+    // Article publié qui le reste, texte FR identique : rien de neuf à contrôler.
+    let dejaEnLigneInchange = false;
     let articleIsNews = false;
     let etaitPublie = false;
     let idCree: string | undefined;
@@ -383,7 +388,18 @@ export async function upsertArticleAction(
         select: {
           status: true,
           isNews: true,
-          translations: { select: { locale: true, slug: true, body: true } },
+          translations: {
+            select: {
+              locale: true,
+              title: true,
+              slug: true,
+              excerpt: true,
+              body: true,
+              bodyText: true,
+              metaTitle: true,
+              metaDescription: true,
+            },
+          },
         },
       });
       if (existing) {
@@ -393,6 +409,11 @@ export async function upsertArticleAction(
           if (e.locale === "fr") {
             oldSlugs.fr = e.slug;
             ancienCorpsFr = e.body;
+            corpsFrInchange = memeTexte(parsed.data.fr.body, e.body);
+            dejaEnLigneInchange =
+              etaitPublie &&
+              parsed.data.status === "published" &&
+              texteFrInchange(parsed.data.fr, e);
           }
           if (e.locale === "en") oldSlugs.en = e.slug;
         }
@@ -401,7 +422,7 @@ export async function upsertArticleAction(
 
     // Q15 : édition manuelle existante = porte en avertissement (un humain assume),
     // B01 (doctrine) et B03 (faits canoniques) bloquants. Drapeau éteint : « inerte ».
-    if (parsed.data.id) {
+    if (parsed.data.id && !dejaEnLigneInchange) {
       const porte = await controlerMiseAJourPorte(
         {
           articleId: parsed.data.id,
@@ -419,7 +440,7 @@ export async function upsertArticleAction(
       if (porte.action === "retenir") {
         return { ok: false, error: porte.raison };
       }
-    } else if (parsed.data.status === "published") {
+    } else if (!parsed.data.id && parsed.data.status === "published") {
       // Creation directement publiee : meme porte qu'une edition (mode manuel,
       // seuls B01 et B03 bloquent). L'id est genere ICI pour que le verdict
       // porte sur l'article qui sera reellement cree ; refus = avant toute ecriture.
@@ -469,6 +490,11 @@ export async function upsertArticleAction(
 
       // Upsert translations (1 par locale)
       for (const tr of enEcrite ? [parsed.data.fr, enEcrite] : [parsed.data.fr]) {
+        const corps = {
+          body: tr.body,
+          ...(tr.bodyJson !== null ? { bodyJson: tr.bodyJson as object } : {}),
+          bodyText: tr.bodyText ?? null,
+        };
         await tx.articleTranslation.upsert({
           where: { articleId_locale: { articleId: a.id, locale: tr.locale } },
           create: {
@@ -477,9 +503,7 @@ export async function upsertArticleAction(
             title: tr.title,
             slug: tr.slug,
             excerpt: tr.excerpt ?? null,
-            body: tr.body,
-            ...(tr.bodyJson !== null ? { bodyJson: tr.bodyJson as object } : {}),
-            bodyText: tr.bodyText ?? null,
+            ...corps,
             metaTitle: tr.metaTitle ?? null,
             metaDescription: tr.metaDescription ?? null,
             ogImage: tr.ogImage || null,
@@ -488,9 +512,7 @@ export async function upsertArticleAction(
             title: tr.title,
             slug: tr.slug,
             excerpt: tr.excerpt ?? null,
-            body: tr.body,
-            ...(tr.bodyJson !== null ? { bodyJson: tr.bodyJson as object } : {}),
-            bodyText: tr.bodyText ?? null,
+            ...(tr.locale === "fr" && corpsFrInchange ? {} : corps),
             metaTitle: tr.metaTitle ?? null,
             metaDescription: tr.metaDescription ?? null,
             ogImage: tr.ogImage || null,
