@@ -40,8 +40,16 @@ const v = (c: string, jour: string, retireeAt: Date | null = null) => ({
 });
 const A = "apporteur-a";
 const B = "apporteur-b";
-const lire = (id: string, signe: string | null, proposee = false) =>
-  cleFicheDuDossier({ id, signeParApporteurAt: signe ? new Date(signe) : null }, { proposee });
+const lire = (
+  id: string,
+  signe: string | null,
+  proposee = false,
+  statut: "signe" | "a_completer" = "signe",
+) =>
+  cleFicheDuDossier(
+    { id, statut, signeParApporteurAt: signe ? new Date(signe) : null },
+    { proposee },
+  );
 const quatre = (statut: string, c: string) => ({
   statut,
   preuve: { ficheCommissions: { cle: cle(c), sha256: c } },
@@ -69,6 +77,12 @@ describe("fiche des commissions du dossier", () => {
     expect(await lire(A, "2026-12-25")).toBe(cle("c"));
     expect(await lire(B, "2027-01-05")).toBe(cle("a"));
     expect(await lire(B, null)).toBe(cle("a"));
+  });
+
+  it("dossier rouvert « à compléter » : la fiche en service, celle qu'il va signer", async () => {
+    expect(await lire(A, "2026-12-10", false, "a_completer")).toBe(cle("b"));
+    h.panne = new Error("base en panne");
+    expect(await lire(A, "2026-12-10", false, "a_completer")).toBe(CLE_R2_FICHE_COMMISSIONS);
   });
 
   it("avenant n° 4 enregistré : la fiche de SA preuve, pas celle de l'autre", async () => {

@@ -4,16 +4,19 @@
  *   · avenant n° 4 enregistré : la fiche figée dans sa preuve ;
  *   · sinon, contrat signé : la version en service le jour de la signature ; une signature plus ancienne que la
  *     première version enregistrée lit cette première version ;
- *   · pas encore signé, ou aucune version enregistrée : la fiche en service.
+ *   · pas encore signé, ou rouvert (« à compléter » : il va signer de nouveau), ou aucune version enregistrée : la
+ *     fiche en service.
  *
  * `proposee` (page de l'avenant n° 4) : la fiche jointe à l'avenant en cours, figée dans la preuve s'il est accepté.
  * `null` : rien de sûr à montrer (la route rend son 404 neutre). Ne lève jamais.
  */
+import type { ApporteurReseauStatut } from "../../../../prisma/generated/client";
 import { prisma } from "@/lib/prisma";
 
 import { listerVersions, type LigneVersion } from "../annexes-versions";
 import { CLE_R2_FICHE_COMMISSIONS } from "../documents-prives";
 import { signalerErreurReseau } from "../signaler";
+import { etatDeLaPage } from "../signature-regles";
 import { cleFicheDeLaPreuve, ficheEnService } from "./fiche-acceptee";
 
 const tableAbsente = (err: unknown): boolean =>
@@ -44,9 +47,12 @@ async function avenantsQuatre(apporteurId: string) {
 }
 
 export async function cleFicheDuDossier(
-  dossier: { id: string; signeParApporteurAt: Date | null },
+  dossier: { id: string; statut: ApporteurReseauStatut; signeParApporteurAt: Date | null },
   { proposee }: { proposee: boolean },
 ): Promise<string | null> {
+  // Un dossier rouvert garde la date de sa première signature en base : elle ne compte plus.
+  const signature =
+    etatDeLaPage(dossier.statut) === "modifiable" ? null : dossier.signeParApporteurAt;
   try {
     const avenants = await avenantsQuatre(dossier.id);
     if (proposee) {
@@ -65,7 +71,6 @@ export async function cleFicheDuDossier(
     } catch (err) {
       if (!tableAbsente(err)) throw err;
     }
-    const signature = dossier.signeParApporteurAt;
     const version = signature
       ? versionEnService(versions, signature)
       : (versions.filter((v) => v.retireeAt === null).at(-1) ?? null);
@@ -74,6 +79,6 @@ export async function cleFicheDuDossier(
     signalerErreurReseau("fiche des commissions : choix de la version du dossier", err);
     // Base en panne. Signé : ne rien montrer plutôt que la fiche d'un autre jour. Pas encore signé : la clé fixe,
     // comme avant.
-    return dossier.signeParApporteurAt ? null : CLE_R2_FICHE_COMMISSIONS;
+    return signature ? null : CLE_R2_FICHE_COMMISSIONS;
   }
 }

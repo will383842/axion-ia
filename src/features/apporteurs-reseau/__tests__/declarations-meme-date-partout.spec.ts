@@ -263,7 +263,13 @@ describe("ligne « prestation » : décidée entreprise par entreprise (13.5)", 
   it.each([
     ["avenant pris d'effet avant la déclaration", "2026-10-01T09:00:00Z", true],
     ["avenant pris d'effet après la déclaration", "2026-11-01T09:00:00Z", undefined],
-  ])("%s", async (_nom, effet, attendu) => {
+    [
+      "le même, page ouverte après la prise d'effet",
+      "2026-11-01T09:00:00Z",
+      undefined,
+      "2026-12-01",
+    ],
+  ])("%s", async (_nom, effet, attendu, lueLe?: string) => {
     avenants.length = 0;
     avenants.push({
       apporteurId: "a",
@@ -273,7 +279,7 @@ describe("ligne « prestation » : décidée entreprise par entreprise (13.5)", 
       enregistreAt: new Date(effet),
     });
     poser("reservee", {});
-    vi.setSystemTime(jour(1));
+    vi.setSystemTime(lueLe ? new Date(lueLe) : jour(1));
     expect((await lireDeclarationsDe("a"))[0]!.sansRealisation).toBe(attendu);
     avenants.length = 0;
   });
