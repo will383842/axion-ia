@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import * as perimetreModule from "../perimetre-espace-client";
 import {
-  attestationEstVisible,
+  certificatEstVisible,
   construirePerimetre,
   contratsCoachingVisiblesPar,
   devisEstVisible,
@@ -44,11 +44,16 @@ import {
   MISSIONS,
   PASSAGE,
   PROJETS,
+  REPASSEE,
   SESSIONS,
 } from "./jeu-d-essai.spec-util";
 
-const perimetre = (fiche: FicheLue, fusions: FusionLue[] = []): PerimetreClient => {
-  const p = construirePerimetre(fiche, fusions, null);
+const perimetre = (
+  fiche: FicheLue,
+  fusions: FusionLue[] = [],
+  jadisInter: string[] = [REPASSEE.id],
+): PerimetreClient => {
+  const p = construirePerimetre(fiche, fusions, null, jadisInter);
   if (p === null) throw new Error("périmètre attendu");
   return p;
 };
@@ -74,17 +79,11 @@ const LECTURES: Record<string, (p: PerimetreClient) => string[]> = {
     ),
   // Reçoit TOUTES les inscriptions, y compris celles des autres : elle doit les écarter seule.
   documentsNominatifsVisiblesPar: (p) =>
-    lire(
-      DOCUMENTS,
-      documentsNominatifsVisiblesPar(p, ["attestation", "certificat_realisation"], INSCRIPTIONS),
-    ),
+    lire(DOCUMENTS, documentsNominatifsVisiblesPar(p, ["certificat_realisation"], INSCRIPTIONS)),
   documentsProjetVisiblesPar: (p) => lire(DOCUMENTS_PROJET, documentsProjetVisiblesPar(p)),
 };
 
-const nominatives = (...ids: string[]) => [
-  ...ids.map((i) => `attestation-${i}`),
-  ...ids.map((i) => `certificat-${i}`),
-];
+const certificats = (...ids: string[]) => ids.map((i) => `certificat-${i}`);
 
 const ATTENDU_A: Record<string, string[]> = {
   inscriptionsVisiblesPar: [
@@ -104,12 +103,14 @@ const ATTENDU_A: Record<string, string[]> = {
     "libre-a",
     "historique-intra-a",
     "place-inter-a",
+    "place-de-a-passee-a-b",
     "avoir-libre-a",
     "avoir-historique-intra-a",
     "avoir-place-inter-a",
+    "avoir-place-de-a-passee-a-b",
   ],
   documentsDeSessionVisiblesPar: ["convention-intra-a", "convention-inter-a", "programme-intra-a"],
-  documentsNominatifsVisiblesPar: nominatives("inter-a", "intra-a", "repassee-a"),
+  documentsNominatifsVisiblesPar: certificats("intra-a", "repassee-a"),
   documentsProjetVisiblesPar: ["a", "projet-venu-de-c", "projet-venu-de-d", "projet-venu-de-f"],
 };
 
@@ -131,7 +132,7 @@ const ATTENDU_B: Record<string, string[]> = {
     "avoir-place-a-adressee-a-b",
   ],
   documentsDeSessionVisiblesPar: ["convention-intra-b", "convention-inter-b"],
-  documentsNominatifsVisiblesPar: nominatives("inter-b", "intra-b"),
+  documentsNominatifsVisiblesPar: certificats("intra-b"),
   documentsProjetVisiblesPar: ["b"],
 };
 
@@ -189,7 +190,7 @@ describe("fusions de fiches", () => {
     const devis = LECTURES.devisVisiblesPar!(P_A_FUSIONS);
     expect(devis).toContain("c");
     expect(devis).not.toContain("d");
-    expect(LECTURES.documentsNominatifsVisiblesPar!(P_A_FUSIONS)).toContain("attestation-intra-c");
+    expect(LECTURES.documentsNominatifsVisiblesPar!(P_A_FUSIONS)).toContain("certificat-intra-c");
     for (const lecture of Object.values(LECTURES)) {
       expect(lecture(P_A_FUSIONS).filter((id) => /(^|-)d$/.test(id))).toEqual([]);
     }
@@ -245,14 +246,14 @@ describe("fusions de fiches", () => {
   });
 
   it("pas d'espace pour un particulier, une fiche sans identifiant ou une fiche absorbée", () => {
-    expect(construirePerimetre({ ...A, type: "particulier" }, [], null)).toBeNull();
-    expect(construirePerimetre({ ...A, id: "" }, [], null)).toBeNull();
-    expect(construirePerimetre(C, [FUSION_C], null)).toBeNull();
+    expect(construirePerimetre({ ...A, type: "particulier" }, [], null, [])).toBeNull();
+    expect(construirePerimetre({ ...A, id: "" }, [], null, [])).toBeNull();
+    expect(construirePerimetre(C, [FUSION_C], null, [])).toBeNull();
   });
 
   it("la seule fusion fournie est celle qui absorbe la fiche : aucun périmètre", () => {
-    expect(construirePerimetre(C, [], null)).not.toBeNull();
-    expect(construirePerimetre(C, [], FUSION_C)).toBeNull();
+    expect(construirePerimetre(C, [], null, [])).not.toBeNull();
+    expect(construirePerimetre(C, [], FUSION_C, [])).toBeNull();
   });
 });
 
@@ -270,7 +271,7 @@ describe("fiche passée de particulier à entreprise", () => {
 });
 
 describe("les prédicats disent la même chose que les clauses SQL", () => {
-  const perimetres = [P_A, P_B, P_E, P_A_FUSIONS];
+  const perimetres = [P_A, P_B, P_E, P_A_FUSIONS, perimetre(A, [], [INTRA_A.id])];
   const financements = [null, "direct", "opco", "cpf", "france_travail", "mixte"] as const;
   const clients = [null, "A", "B", "C", "E"];
 
@@ -295,14 +296,14 @@ describe("les prédicats disent la même chose que les clauses SQL", () => {
                     if (parSql !== inscriptionEstVisible(p, i)) {
                       throw new Error(`Divergence : ${JSON.stringify(i)}`);
                     }
-                    if (attestationEstVisible(p, i) && !parSql) {
-                      throw new Error(`Attestation hors périmètre : ${JSON.stringify(i)}`);
+                    if (certificatEstVisible(p, i) && !parSql) {
+                      throw new Error(`Certificat hors périmètre : ${JSON.stringify(i)}`);
                     }
                     cas += 1;
                     if (parSql) visibles += 1;
                   }
                 }
-    expect(cas).toBe(43_200);
+    expect(cas).toBe(54_000);
     expect(visibles).toBeGreaterThan(0);
   });
 
@@ -315,54 +316,92 @@ describe("les prédicats disent la même chose que les clauses SQL", () => {
   });
 });
 
-describe("attestations nominatives : financeur ou commanditaire seulement", () => {
-  it.each([
-    [null, false],
-    ["cpf", false],
-    ["france_travail", false],
-    ["opco", true],
-    ["direct", true],
-    ["mixte", true],
-  ] as const)("inter, financement %s : %s", (financementType, attendu) => {
-    const i = inscription("x", INTER, "A", { financementType });
-    expect(inscriptionEstVisible(P_A, i)).toBe(true);
-    expect(attestationEstVisible(P_A, i)).toBe(attendu);
+describe("session repassée d'inter à intra", () => {
+  const SANS = "repassee-sans-employeur";
+
+  it("l'inscription sans employeur disparaît, celle de A reste", () => {
+    const vues = LECTURES.inscriptionsVisiblesPar!(P_A);
+    expect(vues).not.toContain(SANS);
+    expect(vues).toContain("repassee-a");
+    expect(LECTURES.documentsNominatifsVisiblesPar!(P_A)).not.toContain(`certificat-${SANS}`);
   });
 
-  it("inter, financement porté par la session seule : il compte", () => {
-    const i = inscription("x", { ...INTER, financementType: "opco" }, "A");
-    expect(attestationEstVisible(P_A, i)).toBe(true);
+  it("contre-témoin : une session toujours restée intra garde ses inscriptions sans employeur", () => {
+    const p = perimetre(A, [], []);
+    expect(LECTURES.inscriptionsVisiblesPar!(p)).toEqual(expect.arrayContaining([SANS, "intra-a"]));
+    expect(LECTURES.documentsNominatifsVisiblesPar!(p)).toContain(`certificat-${SANS}`);
+    expect(LECTURES.facturesVisiblesPar!(p)).toContain("historique-repassee");
+    expect(LECTURES.documentsDeSessionVisiblesPar!(p)).toContain("convention-repassee-sans-client");
+  });
+});
+
+describe("facture d'une place : le SIREN à qui elle est adressée, jamais l'inscription", () => {
+  const facture = (id: string) => ["", "avoir-"].map((x) => `${x}${id}`);
+
+  it("facture et avoir de A, inscription passée à B : A les garde, B ne voit rien", () => {
+    const place = FACTURES.find((f) => f.id === "place-de-a-passee-a-b")!;
+    expect(place.enrollment?.clientId).toBe("B");
+    expect(LECTURES.facturesVisiblesPar!(P_A)).toEqual(expect.arrayContaining(facture(place.id)));
+    for (const id of facture(place.id))
+      expect(LECTURES.facturesVisiblesPar!(P_B)).not.toContain(id);
   });
 
-  it("intra, financement non renseigné : l'attestation reste visible", () => {
-    expect(attestationEstVisible(P_A, inscription("x", INTRA_A))).toBe(true);
+  it.each(["place-sans-siret", "orpheline-adressee-a-b", "historique-repassee"])(
+    "%s : personne",
+    (id) => {
+      for (const p of [P_A, P_B, P_E, P_A_FUSIONS]) {
+        for (const f of facture(id)) expect(LECTURES.facturesVisiblesPar!(p)).not.toContain(f);
+      }
+    },
+  );
+
+  it.each([null, "", "1", "11111111", "1111111110"])(
+    "fiche au SIREN « %s » : aucune place",
+    (siren) => {
+      const vues = LECTURES.facturesVisiblesPar!(perimetre({ ...A, siren }));
+      expect(vues).toContain("libre-a");
+      expect(vues.filter((id) => id.includes("place"))).toEqual([]);
+    },
+  );
+
+  it("la borne la plus tardive du périmètre vaut : une fiche absorbée bornée borne les places", () => {
+    expect(LECTURES.facturesVisiblesPar!(perimetre(A, [FUSION_F]))).not.toContain("place-inter-a");
+  });
+});
+
+describe("certificats de réalisation : session intra de l'entreprise seulement", () => {
+  it.each([null, "cpf", "opco", "direct", "mixte", "france_travail"] as const)(
+    "inter, financement %s : jamais",
+    (financementType) => {
+      const i = inscription("x", INTER, "A", { financementType });
+      expect(inscriptionEstVisible(P_A, i)).toBe(true);
+      expect(certificatEstVisible(P_A, i)).toBe(false);
+    },
+  );
+
+  it("intra, financement non renseigné : visible", () => {
+    expect(certificatEstVisible(P_A, inscription("x", INTRA_A))).toBe(true);
   });
 
   it("des inscriptions déjà filtrées ou non donnent la même clause", () => {
     for (const p of [P_A, P_B, P_E, P_A_FUSIONS]) {
       const filtrees = INSCRIPTIONS.filter((i) => correspond(i, inscriptionsVisiblesPar(p)));
       expect(filtrees.length).toBeLessThan(INSCRIPTIONS.length);
-      expect(documentsNominatifsVisiblesPar(p, ["attestation"], INSCRIPTIONS)).toEqual(
-        documentsNominatifsVisiblesPar(p, ["attestation"], filtrees),
+      expect(documentsNominatifsVisiblesPar(p, ["certificat_realisation"], INSCRIPTIONS)).toEqual(
+        documentsNominatifsVisiblesPar(p, ["certificat_realisation"], filtrees),
       );
     }
   });
 
-  it("inter, place facturée au stagiaire : pas d'attestation", () => {
-    const i = inscription("x", INTER, "A", {
-      financementType: "opco",
-      facturesFormation: [{ destinataire: "stagiaire" }],
-    });
-    expect(attestationEstVisible(P_A, i)).toBe(false);
-  });
-
   it("stagiaire effacé : ses pièces disparaissent", () => {
     expect(LECTURES.documentsNominatifsVisiblesPar!(P_A)).not.toContain(
-      "attestation-intra-a-efface",
+      "certificat-intra-a-efface",
     );
   });
 
   it("aucune inscription visible : aucune pièce", () => {
-    expect(lire(DOCUMENTS, documentsNominatifsVisiblesPar(P_A, ["attestation"], []))).toEqual([]);
+    expect(
+      lire(DOCUMENTS, documentsNominatifsVisiblesPar(P_A, ["certificat_realisation"], [])),
+    ).toEqual([]);
   });
 });

@@ -1,6 +1,6 @@
 /**
  * Espace client (ADR 0086, lot L7) : LE contrat de lecture. Tout ce que les pages et la route des pièces
- * lisent est décrit ici. Aucune requête, aucun import exécuté.
+ * lisent est décrit ici. Aucune requête.
  *
  * Trois réponses possibles, à ne jamais confondre :
  *   · une valeur : l'accès est ouvert (une liste vide veut alors bien dire « rien ») ;
@@ -8,10 +8,10 @@
  *   · une exception : panne. Écran d'erreur, jamais « aucun document ».
  *
  * Où trouver chaque fonction :
- *   · `lecture/prestations.ts` : `lireMesPrestations`, `lireMaPrestation` ;
- *   · `lecture/pieces.ts` : `lireMesPieces` ;
+ *   · `lecture/prestations.ts` : `lireMesPrestations` ;
+ *   · `lecture/pieces.ts` : `lireMesPieces`, `lireMaPrestation` ;
  *   · `lecture/compte.ts` : `lireMonCompte` ;
- *   · `lecture/presentation.ts` (pur) : `versPrestationResumee`, `versDocumentClient`, `famillesVisibles`,
+ *   · `lecture/presentation.ts` (pur) : `statutDePrestation`, `versPrestationResumee`, `versDocumentClient`, `famillesVisibles`,
  *     `familleDemandee`, `documentsASigner` ;
  *   · `pieces/servir.ts` : `servirPiece`, pour la seule route des pièces.
  */
@@ -35,8 +35,15 @@ export const CHEMIN_COMPTE = `${CHEMIN_ESPACE_CLIENT}/compte`;
 /** Le téléchargement a échoué (stockage ou journal en panne) : la page le dit et propose de réessayer. */
 export const CHEMIN_DOCUMENTS_ECHEC = `${CHEMIN_DOCUMENTS}?echec=1`;
 
+/** `projet:<uuid>` s'écrit `projet-<uuid>` dans l'adresse. */
 export const cheminPrestation = (cle: string): string =>
-  `${CHEMIN_ESPACE_CLIENT}/prestations/${cle}`;
+  `${CHEMIN_ESPACE_CLIENT}/prestations/${cle.replace(":", "-")}`;
+
+/** Le segment `[cle]` de l'adresse, ou `null` s'il n'a pas la forme attendue. */
+export function cleDepuisAdresse(segment: string): string | null {
+  const m = /^(projet|devis|session|mission|coaching)-([0-9a-f-]{36})$/.exec(segment);
+  return m && `${m[1]}:${m[2]}`;
+}
 
 /** Lien `<a>` simple, jamais `<Link>` : un préchargement écrirait une fausse trace d'ouverture. */
 export const cheminPiece = (piece: Pick<PieceVue, "genre" | "id">): string =>
@@ -95,7 +102,11 @@ export interface MesPieces {
 // ── Prestations ──────────────────────────────────────────────────────────────
 
 export interface MesPrestations {
-  /** La plus récente d'abord. En V1, `presence.tauxPct` vaut TOUJOURS `null` : seule la phrase s'affiche. */
+  /**
+   * La plus récente d'abord. En V1, `presence.tauxPct` vaut TOUJOURS `null` : seule la phrase s'affiche.
+   * Absents : un projet perdu ou abandonné (jugement interne), un devis seul refusé ou expiré (il reste
+   * dans les documents).
+   */
   readonly prestations: readonly PrestationVue[];
   readonly tronque: boolean;
 }
@@ -103,6 +114,8 @@ export interface MesPrestations {
 export interface MaPrestation {
   readonly prestation: PrestationVue;
   readonly pieces: readonly PieceVue[];
+  /** L'espace porte plus de pièces que `MAX_AFFICHES` : les plus anciennes de cette prestation manquent. */
+  readonly tronque: boolean;
 }
 
 // ── Compte ───────────────────────────────────────────────────────────────────
@@ -122,17 +135,29 @@ export interface MonCompte {
 type Membre = Pick<MembreConnecte, "membreId" | "clientId" | "role">;
 
 export type LireMesPrestations = (membre: Membre) => Promise<MesPrestations | null>;
-/** `null` aussi quand la clé est mal formée, inconnue, ou d'une autre entreprise : `notFound()`. */
-export type LireMaPrestation = (membre: Membre, cle: string) => Promise<MaPrestation | null>;
+/** `segment` : le `[cle]` de l'adresse. `null` aussi quand il est mal formé, inconnu, ou d'une autre entreprise : `notFound()`. */
+export type LireMaPrestation = (membre: Membre, segment: string) => Promise<MaPrestation | null>;
 export type LireMesPieces = (membre: Membre) => Promise<MesPieces | null>;
 export type LireMonCompte = (membre: MembreConnecte) => Promise<MonCompte | null>;
 
-export type VersPrestationResumee = (p: PrestationVue) => PrestationResumee;
-export type StatutDePrestation = (p: PrestationVue) => StatutPrestation;
+/** `pieces` : celles de l'espace. Une pièce à signer met sa prestation « à faire ». */
+export type StatutDePrestation = (
+  p: PrestationVue,
+  pieces: readonly PieceVue[],
+) => StatutPrestation;
+/**
+ * `numero` est vide quand le seul numéro est celui d'un devis que ce rôle ne voit pas : ne pas écrire « N° ».
+ * `etape` n'est jamais remplie en V1 : aucune donnée ne prouve un rang.
+ */
+export type VersPrestationResumee = (
+  p: PrestationVue,
+  pieces: readonly PieceVue[],
+) => PrestationResumee;
 export type VersDocumentClient = (p: PieceVue) => DocumentClient;
 /** Les familles que ce rôle peut voir, dans l'ordre des filtres. Une famille interdite en est absente. */
 export type FamillesVisibles = (role: RoleEspaceClient) => readonly FamilleVisible[];
-/** `?famille=` : `null` (toutes) si la valeur est absente, inconnue OU interdite à ce rôle. */
+/** `?famille=` (`FamilleDemandee`) : `null` (toutes) si la valeur est absente, inconnue OU interdite à ce rôle. */
+export type DocumentsASigner = (pieces: readonly PieceVue[]) => readonly PieceVue[];
 export type FamilleDemandee = (role: RoleEspaceClient, valeur: unknown) => FamilleVisible | null;
 
 /** Ce que la route des pièces reçoit. Aucune variante ne porte la clé de stockage. */

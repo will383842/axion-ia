@@ -22,6 +22,11 @@ function filtreChamp(valeur: unknown, filtre: Ligne): boolean {
         return valeur !== null && !(attendu as unknown[]).map(brut).includes(brut(valeur));
       case "gte":
         return valeur !== null && (brut(valeur) as number) >= (brut(attendu) as number);
+      case "not":
+        if (attendu !== null) throw new Error("`not` n'est géré que pour NULL.");
+        return valeur !== null;
+      case "startsWith":
+        return typeof valeur === "string" && valeur.startsWith(attendu as string);
       default:
         throw new Error(`Opérateur non géré par la fausse base : ${op}`);
     }
@@ -44,7 +49,7 @@ export function correspond(ligne: Ligne, where: object): boolean {
     if (!estObjet(filtre)) return brut(valeur) === brut(filtre);
     if (estObjet(valeur)) return correspond(valeur, filtre);
     // Relation absente (NULL) filtrée par un champ : aucune ligne, comme une jointure.
-    const operateurs = ["in", "notIn", "gte"];
+    const operateurs = ["in", "notIn", "gte", "not", "startsWith"];
     if (valeur === null && !Object.keys(filtre).some((k) => operateurs.includes(k))) return false;
     return filtreChamp(valeur, filtre);
   });
