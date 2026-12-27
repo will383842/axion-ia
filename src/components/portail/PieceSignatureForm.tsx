@@ -270,7 +270,9 @@ export interface PieceSignatureFormProps {
    */
   demanderCodeAction?: (input: {
     token: string;
-  }) => Promise<{ ok: true; destinataireMasque: string } | { ok: false; message: string }>;
+  }) => Promise<
+    { ok: true; destinataireMasque: string } | { ok: false; raison: string; message: string }
+  >;
 }
 
 /** Cellule chiffrée en mode carte : étiquette à gauche (attribut `data-label`), valeur à droite. */
@@ -411,11 +413,17 @@ export function PieceSignatureForm({
     if (demanderCodeAction === undefined) return;
     setErreur(null);
     startEnvoiCode(async () => {
-      // Échec : « Code envoyé à … » d'une demande précédente ne reste pas à côté de l'erreur.
+      // Trop tôt, plafond, blocage : aucun code n'est réémis, le précédent reste valable et
+      // « Code envoyé à … » reste affiché. Il ne disparaît que si l'envoi lui-même a échoué :
+      // le serveur traduit `envoi_impossible` en `code_indisponible`.
       try {
         const res = await demanderCodeAction({ token });
-        setCodeEnvoyeA(res.ok ? res.destinataireMasque : null);
-        if (!res.ok) setErreur(res.message);
+        if (res.ok) {
+          setCodeEnvoyeA(res.destinataireMasque);
+          return;
+        }
+        if (res.raison === "code_indisponible") setCodeEnvoyeA(null);
+        setErreur(res.message);
       } catch {
         setCodeEnvoyeA(null);
         setErreur("Le code n'a pas pu être envoyé. Réessayez dans quelques minutes.");
