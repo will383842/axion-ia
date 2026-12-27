@@ -1419,7 +1419,8 @@ function UnifiedContactFormBody({
       <Button
         type="submit"
         loading={isSubmitting}
-        size="lg"
+        size="xl"
+        shape="pill"
         className="group shadow-elevated w-full"
         disabled={isSubmitting}
       >

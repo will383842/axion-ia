@@ -303,6 +303,26 @@ export const EXCLUSIONS_EXPORT_DOSSIER: ReadonlyArray<{
     motif:
       "journal des écritures des challenges (identifiants et champs changés, aucun nom) : si vous êtes l'apporteur concerné, les écritures sur l'origine de ses ventes sont rendues dans la partie « reseauApporteurs » (`originesVentes`).",
   },
+  {
+    modele: "ChallengeAcceptation",
+    motif:
+      "acceptation du règlement d'un challenge : table créée avant sa mise en service, rien n'y est écrit.",
+  },
+  {
+    modele: "PresentationContact",
+    motif:
+      "lien « présenté par » entre deux personnes : table créée avant sa mise en service, rien n'y est écrit.",
+  },
+  {
+    modele: "ChallengeRemiseLot",
+    motif:
+      "lot remis à la place d'une prime : table créée avant sa mise en service, rien n'y est écrit.",
+  },
+  {
+    modele: "ChallengeDecisionJournee",
+    motif:
+      "décision à la main sur une Journée d'un challenge : table créée avant sa mise en service, rien n'y est écrit.",
+  },
 ];
 
 /**
@@ -318,8 +338,14 @@ export const MODELES_IBAN_HORS_NOTICE_JUSQU_AU_LOT_8: ReadonlyArray<string> = [
   "ApporteurVirementCompte",
 ];
 
-/** M-CH1 : tables pas encore en service, hors notice. Toutes ont désormais leur écrivain et leur export. */
-const MODELES_CHALLENGES_HORS_NOTICE: ReadonlyArray<string> = [];
+/** M-CH1 et M-CH2 : tables pas encore en service, hors notice. Les retirer d'ici avec leur export. */
+const MODELES_CHALLENGES_HORS_NOTICE: ReadonlyArray<string> = [
+  // M-CH2 : à retirer avec leur export (lots 5-E1, 5-F1, 5-G1, 5-D12).
+  "ChallengeAcceptation",
+  "PresentationContact",
+  "ChallengeRemiseLot",
+  "ChallengeDecisionJournee",
+];
 
 /** Le texte de la notice, pour `notice.excludedTables` de l'export. */
 export const NOTICE_EXCLUSIONS_DOSSIER = EXCLUSIONS_EXPORT_DOSSIER.filter(

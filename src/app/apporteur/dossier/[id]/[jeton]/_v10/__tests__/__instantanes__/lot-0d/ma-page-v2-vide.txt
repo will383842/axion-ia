@@ -1,0 +1,228 @@
+<div class="bg-bg text-fg min-h-dvh min-[900px]:grid min-[900px]:grid-cols-[260px_1fr]">
+<a href="#contenu" class="sr-only focus:not-sr-only">Aller au contenu</a>
+<aside class="bg-mocha text-mocha-fg sticky top-0 hidden h-dvh flex-col p-5 min-[900px]:flex">
+<p class="text-[18px] font-bold tracking-[0.08em] uppercase">AXION<span class="text-terracotta-on-mocha">·</span>IA</p>
+<nav aria-label="Navigation de l&#x27;espace" class="mt-8 flex flex-col gap-1">
+<a href="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide" class="flex min-h-[48px] items-center gap-3 rounded-xl px-3 text-[16px] font-semibold text-mocha-fg-muted hover:bg-white/10">
+<svg class="h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z">
+</path>
+</svg>
+<span>Accueil</span>
+</a>
+<a href="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/entreprises" class="flex min-h-[48px] items-center gap-3 rounded-xl px-3 text-[16px] font-semibold text-mocha-fg-muted hover:bg-white/10">
+<svg class="h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M4 21V5h10v16M14 9h6v12M8 9h2M8 13h2M8 17h2">
+</path>
+</svg>
+<span>Entreprises</span>
+</a>
+<a href="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/ma-page" aria-current="page" class="flex min-h-[48px] items-center gap-3 rounded-xl px-3 text-[16px] font-semibold bg-terracotta text-white">
+<svg class="h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0">
+</path>
+</svg>
+<span>Ma page web</span>
+</a>
+<a href="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/mes-commissions" class="flex min-h-[48px] items-center gap-3 rounded-xl px-3 text-[16px] font-semibold text-mocha-fg-muted hover:bg-white/10">
+<svg class="h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M12 3v18M17 7H9.5a3 3 0 000 6h5a3 3 0 010 6H6">
+</path>
+</svg>
+<span>Commissions</span>
+</a>
+<a href="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/stats" class="flex min-h-[48px] items-center gap-3 rounded-xl px-3 text-[16px] font-semibold text-mocha-fg-muted hover:bg-white/10">
+<svg class="h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M4 20V10M10 20V4M16 20v-7M2 20h20">
+</path>
+</svg>
+<span>Stats</span>
+</a>
+<a href="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/documents" class="flex min-h-[48px] items-center gap-3 rounded-xl px-3 text-[16px] font-semibold text-mocha-fg-muted hover:bg-white/10">
+<svg class="h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M6 2h9l5 5v15H6zM14 2v6h6">
+</path>
+</svg>
+<span>Documents</span>
+</a>
+<a href="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/factures" class="flex min-h-[48px] items-center gap-3 rounded-xl px-3 text-[16px] font-semibold text-mocha-fg-muted hover:bg-white/10">
+<svg class="h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M6 2h12v20l-3-2-3 2-3-2-3 2zM9 7h6M9 11h6">
+</path>
+</svg>
+<span>Factures</span>
+</a>
+<a href="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/aide" class="flex min-h-[48px] items-center gap-3 rounded-xl px-3 text-[16px] font-semibold text-mocha-fg-muted hover:bg-white/10">
+<svg class="h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M12 22a10 10 0 100-20 10 10 0 000 20zM9.1 9a3 3 0 015.8 1c0 2-3 3-3 3M12 17h.01">
+</path>
+</svg>
+<span>Aide</span>
+</a>
+</nav>
+<div class="mt-auto flex flex-col gap-3 pt-6">
+<div class="flex items-center gap-3">
+<span aria-hidden="true" class="bg-terracotta grid h-10 w-10 place-items-center rounded-full font-bold text-white">C</span>
+<span class="text-[15px] font-semibold">Camille</span>
+</div>
+<form action="javascript:throw new Error(&#x27;React form unexpectedly submitted.&#x27;)">
+<input type="hidden" name="id" value="6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b"/>
+<input type="hidden" name="jeton" value="jeton-valide"/>
+<button type="submit" class="text-mocha-fg-muted flex min-h-[44px] items-center gap-2 rounded-xl px-3 text-[15px] font-semibold hover:bg-white/10">
+<svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M15 3h5v18h-5M10 17l5-5-5-5M15 12H3">
+</path>
+</svg>
+<span>Se déconnecter</span>
+</button>
+</form>
+</div>
+</aside>
+<header class="bg-mocha text-mocha-fg sticky top-0 z-20 flex h-14 items-center justify-between px-4 min-[900px]:hidden">
+<p class="text-[18px] font-bold tracking-[0.08em] uppercase">AXION<span class="text-terracotta-on-mocha">·</span>IA</p>
+<div class="flex items-center gap-1 max-[359px]:gap-0">
+<a href="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/factures" aria-label="Factures" class="flex h-11 w-11 items-center justify-center max-[359px]:w-9">
+<svg class="h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M6 2h12v20l-3-2-3 2-3-2-3 2zM9 7h6M9 11h6">
+</path>
+</svg>
+</a>
+<a href="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/ma-page" aria-label="Ma page web" class="flex h-11 w-11 items-center justify-center max-[359px]:w-9">
+<svg class="h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0">
+</path>
+</svg>
+</a>
+<a href="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/aide" aria-label="Aide" class="flex h-11 w-11 items-center justify-center max-[359px]:w-9">
+<svg class="h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M12 22a10 10 0 100-20 10 10 0 000 20zM9.1 9a3 3 0 015.8 1c0 2-3 3-3 3M12 17h.01">
+</path>
+</svg>
+</a>
+<form action="javascript:throw new Error(&#x27;React form unexpectedly submitted.&#x27;)">
+<input type="hidden" name="id" value="6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b"/>
+<input type="hidden" name="jeton" value="jeton-valide"/>
+<button type="submit" class="text-mocha-fg-muted flex min-h-[44px] items-center gap-2 rounded-xl px-3 text-[15px] font-semibold hover:bg-white/10">
+<svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M15 3h5v18h-5M10 17l5-5-5-5M15 12H3">
+</path>
+</svg>
+<span>Quitter</span>
+</button>
+</form>
+</div>
+</header>
+<main id="contenu" class="mx-auto w-full max-w-5xl px-4 pt-5 pb-28 min-[900px]:px-10 min-[900px]:pb-12">
+<h1 class="font-serif text-[28px] leading-tight font-medium">Ma page web</h1>
+<section data-bandeau-page-web="" class="bg-sand mt-5 grid gap-3 rounded-2xl p-4 text-[18px]">
+<p class="leading-snug font-semibold">Faites d&#x27;abord votre page web.</p>
+<a href="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/ma-page" class="bg-terracotta border-terracotta flex min-h-[56px] items-center justify-center rounded-xl border px-5 py-2 text-center text-[18px] leading-snug font-bold text-white">Créer ma page web</a>
+</section>
+<div class="mt-5" data-etapes-ma-page="a-faire">
+<p class="text-[18px]">
+<span class="inline-flex min-h-[36px] items-center rounded-full px-4 font-bold bg-sand" data-etat-page="">À faire</span>
+</p>
+<ol class="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+<li aria-current="step" data-etape="1" data-etape-etat="en-cours" class="flex min-h-[56px] items-center gap-3 rounded-xl border-2 px-3 py-2 text-[18px] font-semibold border-terracotta bg-paper">
+<span aria-hidden="true" class="grid size-8 shrink-0 place-items-center rounded-full font-bold bg-terracotta text-white">1</span>
+<span class="min-w-0">Votre photo</span>
+</li>
+<li data-etape="2" data-etape-etat="a-venir" class="flex min-h-[56px] items-center gap-3 rounded-xl border-2 px-3 py-2 text-[18px] font-semibold border-border bg-paper text-fg-soft">
+<span aria-hidden="true" class="grid size-8 shrink-0 place-items-center rounded-full font-bold bg-sand">2</span>
+<span class="min-w-0">Votre prénom et quelques lignes</span>
+</li>
+<li data-etape="3" data-etape-etat="a-venir" class="flex min-h-[56px] items-center gap-3 rounded-xl border-2 px-3 py-2 text-[18px] font-semibold border-border bg-paper text-fg-soft">
+<span aria-hidden="true" class="grid size-8 shrink-0 place-items-center rounded-full font-bold bg-sand">3</span>
+<span class="min-w-0">L&#x27;aperçu</span>
+</li>
+<li data-etape="4" data-etape-etat="a-venir" class="flex min-h-[56px] items-center gap-3 rounded-xl border-2 px-3 py-2 text-[18px] font-semibold border-border bg-paper text-fg-soft">
+<span aria-hidden="true" class="grid size-8 shrink-0 place-items-center rounded-full font-bold bg-sand">4</span>
+<span class="min-w-0">Envoyer</span>
+</li>
+</ol>
+</div>
+<p class="text-fg-soft mt-5 text-[18px] leading-relaxed">Une page à votre prénom sur le site d&#x27;Axion-IA.com. Reprenez quand vous voulez.</p>
+<ul class="mt-4 grid gap-2 sm:grid-cols-3">
+<li class="bg-paper border-border flex min-h-[56px] items-center gap-3 rounded-xl border px-3 py-2 text-[18px] font-semibold">
+<svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" focusable="false" class="text-terracotta-deep size-7 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="12" cy="12" r="9">
+</circle>
+<path d="M15 9.2A3.6 3.6 0 0012 8c-1.8 0-3 1.2-3 4s1.2 4 3 4a3.6 3.6 0 003-1.2M7.5 11h5M7.5 13h5">
+</path>
+</svg>
+<span>Gratuit</span>
+</li>
+<li class="bg-paper border-border flex min-h-[56px] items-center gap-3 rounded-xl border px-3 py-2 text-[18px] font-semibold">
+<svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" focusable="false" class="text-terracotta-deep size-7 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="M5 5l7 7-7 7M13 5l7 7-7 7">
+</path>
+</svg>
+<span>Facultatif</span>
+</li>
+<li class="bg-paper border-border flex min-h-[56px] items-center gap-3 rounded-xl border px-3 py-2 text-[18px] font-semibold">
+<svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" focusable="false" class="text-terracotta-deep size-7 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z">
+</path>
+<path d="M9 12l2.2 2.2L15.5 10">
+</path>
+</svg>
+<span>Vérifiée avant publication</span>
+</li>
+</ul>
+<details class="bg-sage-soft mt-4 rounded-xl p-4">
+<summary class="min-h-[44px] cursor-pointer text-[18px] font-semibold">Pourquoi une page ?</summary>
+<p class="mt-2 text-[18px] leading-relaxed">Une page à votre prénom vous rend plus visible auprès des dirigeants de votre région, et une meilleure visibilité peut vous apporter plus de demandes, donc plus de commissions. Elle ne coûte rien et ne vous engage à rien.</p>
+</details>
+<a href="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/ma-page?refus=1" class="text-terracotta-deep mt-3 inline-flex min-h-[48px] items-center text-[18px] font-bold underline underline-offset-4">Je ne souhaite pas de page</a>
+<div id="formulaire-v2">
+</div>
+<a href="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide" class="text-terracotta-deep mt-8 inline-flex min-h-[48px] items-center text-[18px] font-bold underline underline-offset-4">← Retour à l&#x27;accueil</a>
+<div data-liens-legaux="" class="text-fg-soft flex flex-wrap gap-x-5 text-[18px] border-border mt-10 border-t pt-4">
+<span class="sr-only">Informations légales</span>
+<a href="/fr/mentions-legales" target="_blank" rel="noreferrer noopener" referrerPolicy="no-referrer" class="inline-flex min-h-[48px] items-center underline underline-offset-4">Mentions légales<span class="sr-only"> (nouvel onglet)</span>
+</a>
+<a href="/fr/conditions-generales" target="_blank" rel="noreferrer noopener" referrerPolicy="no-referrer" class="inline-flex min-h-[48px] items-center underline underline-offset-4">CGV<span class="sr-only"> (nouvel onglet)</span>
+</a>
+<a href="/fr/politique-confidentialite" target="_blank" rel="noreferrer noopener" referrerPolicy="no-referrer" class="inline-flex min-h-[48px] items-center underline underline-offset-4">Confidentialité<span class="sr-only"> (nouvel onglet)</span>
+</a>
+</div>
+</main>
+<nav aria-label="Navigation de l&#x27;espace" class="bg-mocha fixed inset-x-0 bottom-0 z-20 grid h-[calc(64px+env(safe-area-inset-bottom))] auto-cols-fr grid-flow-col pb-[env(safe-area-inset-bottom)] min-[900px]:hidden max-[359px]:h-[calc(88px+env(safe-area-inset-bottom))] max-[359px]:auto-cols-auto max-[359px]:auto-rows-[44px] max-[359px]:grid-flow-row max-[359px]:grid-cols-3">
+<a href="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide" class="flex flex-col items-center justify-center gap-1 text-[11px] max-[359px]:gap-0.5 text-mocha-fg-muted">
+<svg class="h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z">
+</path>
+</svg>
+<span>Accueil</span>
+</a>
+<a href="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/entreprises" class="flex flex-col items-center justify-center gap-1 text-[11px] max-[359px]:gap-0.5 text-mocha-fg-muted">
+<svg class="h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M4 21V5h10v16M14 9h6v12M8 9h2M8 13h2M8 17h2">
+</path>
+</svg>
+<span>Entreprises</span>
+</a>
+<a href="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/mes-commissions" class="flex flex-col items-center justify-center gap-1 text-[11px] max-[359px]:gap-0.5 text-mocha-fg-muted">
+<svg class="h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M12 3v18M17 7H9.5a3 3 0 000 6h5a3 3 0 010 6H6">
+</path>
+</svg>
+<span>Commissions</span>
+</a>
+<a href="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/stats" class="flex flex-col items-center justify-center gap-1 text-[11px] max-[359px]:gap-0.5 text-mocha-fg-muted">
+<svg class="h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M4 20V10M10 20V4M16 20v-7M2 20h20">
+</path>
+</svg>
+<span>Stats</span>
+</a>
+<a href="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/documents" class="flex flex-col items-center justify-center gap-1 text-[11px] max-[359px]:gap-0.5 text-mocha-fg-muted">
+<svg class="h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M6 2h9l5 5v15H6zM14 2v6h6">
+</path>
+</svg>
+<span>Documents</span>
+</a>
+</nav>
+</div>
+<script>addEventListener("submit",function(a){if(!a.defaultPrevented){var c=a.target,d=a.submitter,e=c.action,b=d;if(d){var f=d.getAttribute("formAction");null!=f&&(e=f,b=null)}"javascript:throw new Error('React form unexpectedly submitted.')"===e&&(a.preventDefault(),b?(a=document.createElement("input"),a.name=b.name,a.value=b.value,b.parentNode.insertBefore(a,b),b=new FormData(c),a.parentNode.removeChild(a)):b=new FormData(c),a=c.ownerDocument||c,(a.$$reactFormReplay=a.$$reactFormReplay||[]).push(c,d,b))}});</script>

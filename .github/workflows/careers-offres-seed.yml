@@ -19,6 +19,9 @@ name: Careers · Seed d'offres (périmètre explicite)
 #
 # À lancer APRÈS qu'un déploiement a mis le code à jour (le seed écrit dans la
 # même Postgres, mais l'ISR ne repeuplera les pages qu'avec le code déployé).
+#
+# Le dépôt et la base diffèrent : pour 10 offres publiées (careers-gen/README.md), la base fait foi
+# (lieu, titres, marque) ; ne pas lancer ce seed sur elles.
 
 on:
   workflow_dispatch:

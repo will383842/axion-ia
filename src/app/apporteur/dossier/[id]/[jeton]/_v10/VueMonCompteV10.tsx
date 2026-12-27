@@ -3,16 +3,9 @@
 // JavaScript client nouveau : le compte bancaire (MonCompteBancaire) et le dépôt de pièce (DepotPiece)
 // sont réemployés TELS QUELS. Vue administrateur (`ctx.mode === "console"`) : lecture seule, aucun
 // formulaire, aucun lien à jeton.
-import { CONSULTATION } from "@/lib/content-disposition";
-import { getSignedUrlR2, isR2Configured } from "@/lib/r2-storage";
-
 import { avenantActif } from "@/features/apporteurs-reseau/avenant/depot";
 import { lireLivret } from "@/features/apporteurs-reseau/documents-prives";
-import {
-  avenant28Affiche,
-  avenantAffiche,
-  documentsRemis,
-} from "@/features/apporteurs-reseau/documents-remis";
+import { avenantAffiche, documentsRemis } from "@/features/apporteurs-reseau/documents-remis";
 import { carteVisiteActive } from "@/features/apporteurs-reseau/interrupteur-carte-visite";
 import { depotAutorise } from "@/features/apporteurs-reseau/dossier-ferme";
 import type { PieceVue } from "@/features/apporteurs-reseau/donnees";
@@ -30,25 +23,9 @@ import { LienInerte } from "../_vues/LienInerte";
 import { PieceEtat } from "../_vues/PieceEtat";
 import { Carte } from "./blocs/Carte";
 import { CarteAffichage, CarteCompte, CarteSecurite, LIEN } from "./compte/CartesCompte";
+import { lireAvenantsV10 } from "./compte/lireAvenantsV10";
 import { lireCompteV10 } from "./compte/lireCompteV10";
 import { TEXTES_COMPTE_V10 as T } from "./textes-v10/compte";
-
-const VALIDITE_LIEN_AVENANT_S = 15 * 60;
-
-/** Lien signé (15 min) vers le PDF de l'avenant accepté, émis après la vérification du lien du dossier. */
-async function lienPdfAvenant(
-  pdfCle: string | null,
-  nom = "Avenant-2.8-Axion-IA.com.pdf",
-): Promise<string | null> {
-  if (!pdfCle || !isR2Configured()) return null;
-  try {
-    return await getSignedUrlR2(pdfCle, VALIDITE_LIEN_AVENANT_S, {
-      fichier: { nom, disposition: CONSULTATION },
-    });
-  } catch {
-    return null;
-  }
-}
 
 export interface PropsVueMonCompteV10 {
   readonly ctx: ContexteEspace;
@@ -70,36 +47,15 @@ export async function VueMonCompteV10({
 }: PropsVueMonCompteV10): Promise<React.JSX.Element> {
   const enConsole = estConsole(ctx);
   const espace = ctx.base;
-  // `avenantActif` : contrat 2.11 allumé, la ligne EN COURS d'abord, sinon le dernier avenant enregistré (jamais
-  // la première ligne trouvée). Apparence inchangée : seuls la ligne lue et, pour l'avenant n° 2, son libellé.
+  // Deux lectures : l'avenant à accepter (ligne en cours), et TOUS les avenants acceptés.
   const avenant = await avenantActif(dossierId);
-  const accepte = avenant?.statut === "accepte" || avenant?.statut === "enregistre";
-  // Avenant n° 2 ou n° 3 : titres et nom de fichier propres à la version.
-  const deux = avenant?.versionCible === "2.11" || avenant?.versionCible === "2.12";
-  const vueAvenant = avenant
-    ? (deux ? avenantAffiche : avenant28Affiche)(
-        {
-          statut: avenant.statut,
-          accepteAt: avenant.accepteAt,
-          enregistreAt: avenant.enregistreAt,
-          versionDepart: avenant.versionDepart,
-          versionCible: avenant.versionCible,
-          preuve: avenant.preuve,
-        },
-        {
-          espace,
-          lienPdf:
-            accepte && !enConsole
-              ? deux
-                ? await lienPdfAvenant(
-                    avenant.pdfCle,
-                    `Avenant-${avenant.versionCible}-Axion-IA.com.pdf`,
-                  )
-                : await lienPdfAvenant(avenant.pdfCle)
-              : null,
-        },
-      )
-    : null;
+  const propose =
+    avenant?.statut === "propose" ? avenantAffiche(avenant, { espace, lienPdf: null }) : null;
+  const avenants = await lireAvenantsV10(dossierId, {
+    espace,
+    enConsole,
+    versionActive: avenant?.versionCible,
+  });
   const compte = await lireCompteV10(dossierId);
   const vueEmail = await lireVueEmail(dossierId);
   const documents = documentsRemis({
@@ -107,7 +63,7 @@ export async function VueMonCompteV10({
     sousContrat: true,
     contratSigneDisponible: aContratSigne,
     livretDisponible: (await lireLivret()) !== null,
-    versionSignee: avenant && accepte ? avenant.versionDepart : null,
+    versionSignee: avenants.versionSignee,
   }).filter((d) => d.cle !== "contrat");
   const piecesOffertes = PIECES_VIGILANCE.filter((t) => depotAutorise(statut, t));
   const lien = (href: string, texte: string, nouvelOnglet = false) =>
@@ -134,7 +90,16 @@ export async function VueMonCompteV10({
       <CarteCompte
         icone="fiche"
         titre={T.contrat.titre}
-        phrase={aContratSigne ? T.contrat.signe : T.contrat.absent}
+        phrase={
+          aContratSigne
+            ? [
+                T.contrat.signe,
+                avenants.versionSignee ? T.contrat.version(avenants.versionSignee) : null,
+              ]
+                .filter(Boolean)
+                .join(" ")
+            : T.contrat.absent
+        }
       >
         {aContratSigne ? lien(`${espace}/contrat?dl=1`, T.contrat.telecharger, true) : null}
       </CarteCompte>
@@ -143,34 +108,44 @@ export async function VueMonCompteV10({
         icone="coche"
         titre={T.avenants.titre}
         phrase={
-          vueAvenant?.statut === "propose"
-            ? T.avenants.propose
-            : (vueAvenant?.description ?? T.avenants.aucun)
+          propose ? T.avenants.propose : avenants.items.length ? T.avenants.liste : T.avenants.aucun
         }
       >
-        {vueAvenant?.statut === "propose" && vueAvenant.href
-          ? lien(vueAvenant.href, T.avenants.repondre)
-          : null}
-        {vueAvenant && vueAvenant.statut !== "propose" && vueAvenant.href && vueAvenant.action
-          ? lien(vueAvenant.href, vueAvenant.action, true)
-          : null}
-        {vueAvenant && vueAvenant.statut !== "propose" ? (
-          <>
-            <p className="text-fg text-[18px] font-semibold">{vueAvenant.titre}</p>
-            {vueAvenant.preuve ? (
-              <p className="text-fg-soft text-[18px] leading-relaxed">
-                {T.documents.avenantSigne} : accepté le {dateFrancaise(vueAvenant.preuve.date)},
-                empreinte du texte accepté{" "}
-                <span className="font-mono">{vueAvenant.preuve.empreinteTexteRempli}</span>.
-              </p>
-            ) : null}
-            {vueAvenant.contratEnVigueur ? (
-              <p className="text-fg-soft text-[18px] leading-relaxed">
-                Votre contrat en vigueur est la version {vueAvenant.contratEnVigueur.version}, à
-                partir du {dateFrancaise(vueAvenant.contratEnVigueur.date)}.
-              </p>
-            ) : null}
-          </>
+        {propose?.href ? lien(propose.href, T.avenants.repondre) : null}
+        {avenants.items.length ? (
+          <ul className="grid gap-4">
+            {avenants.items.map(({ id, version, vue, lienContrat }) => (
+              <li
+                key={id}
+                data-avenant={version}
+                className="border-border grid gap-1 border-t pt-3"
+              >
+                <h3 className="text-fg text-[18px] font-bold">{vue.titre}</h3>
+                <p className="text-fg-soft text-[18px] leading-relaxed">{vue.description}</p>
+                {vue.href ? (
+                  lien(vue.href, T.avenants.ouvrir(version), true)
+                ) : enConsole ? (
+                  <LienInerte texte={T.avenants.ouvrir(version)} />
+                ) : (
+                  <p className="text-fg-soft text-[18px]">{T.avenants.indisponible}</p>
+                )}
+                {lienContrat ? lien(lienContrat, T.avenants.ouvrirContrat(version), true) : null}
+                {vue.preuve ? (
+                  <p className="text-fg-soft text-[18px] leading-relaxed [overflow-wrap:anywhere]">
+                    {T.documents.avenantSigne} : accepté le {dateFrancaise(vue.preuve.date)},
+                    empreinte du texte accepté{" "}
+                    <span className="font-mono">{vue.preuve.empreinteTexteRempli}</span>.
+                  </p>
+                ) : null}
+                {vue.contratEnVigueur ? (
+                  <p className="text-fg-soft text-[18px] leading-relaxed">
+                    Votre contrat en vigueur est la version {vue.contratEnVigueur.version}, à partir
+                    du {dateFrancaise(vue.contratEnVigueur.date)}.
+                  </p>
+                ) : null}
+              </li>
+            ))}
+          </ul>
         ) : null}
       </CarteCompte>
 
@@ -243,7 +218,7 @@ export async function VueMonCompteV10({
       ) : null}
 
       <CarteCompte icone="photo" titre={T.photo.titre} phrase={T.photo.phrase}>
-        {lien(`${espace}/ma-page`, T.photo.action)}
+        {lien(`${espace}/photo`, T.photo.action)}
       </CarteCompte>
       <CarteCompte icone="moi" titre={T.page.titre} phrase={T.page.phrase}>
         {lien(`${espace}/ma-page`, T.page.action)}
