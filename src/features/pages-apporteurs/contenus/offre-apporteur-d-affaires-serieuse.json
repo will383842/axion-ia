@@ -1,0 +1,283 @@
+{
+  "slug": "offre-apporteur-d-affaires-serieuse",
+  "titre": "Une offre d'apporteur d'affaires est-elle sérieuse ?",
+  "description": "Quatre points à contrôler avant de s'engager : ce que l'on vous demande de payer, ce qui est écrit, quand l'argent arrive et ce que vous pouvez lire.",
+  "h1": "Une offre d'apporteur d'affaires est-elle sérieuse ?",
+  "h1Accent": "sérieuse",
+  "reponse": "Regardez quatre choses : rien à payer pour entrer, un montant écrit, un paiement lié à une vente réelle et un contrat consultable d'avance. Si l'une manque, demandez pourquoi avant d'aller plus loin.",
+  "fil": "Une offre sérieuse",
+  "misAJour": "2026-12-26",
+  "illustration": {
+    "nom": "loupe",
+    "mots": ["Frais", "Montant", "Paiement", "Contrat"],
+    "taille": "pme"
+  },
+  "sections": [
+    {
+      "id": "raisons",
+      "intertitre": "Pourquoi se méfier avant de dire oui ?",
+      "accent": "méfier",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          }
+        ],
+        "paragraphes": [
+          "Une annonce tient en quelques lignes, alors que vos droits se jouent dans le détail : à quel moment la somme est acquise, qui peut la reprendre, comment on se quitte.",
+          "Une proposition honnête répond à ces sujets par écrit. Une réponse floue, ou seulement orale, mérite que vous preniez du recul."
+        ]
+      }
+    },
+    {
+      "id": "quatre-points",
+      "intertitre": "Quels sont les quatre points à contrôler ?",
+      "accent": "quatre",
+      "fond": "sable",
+      "bloc": {
+        "type": "coches",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "n'est redevable d'aucun droit d'entrée ni d'aucune contribution"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Elle est acquise et due dès que la Société a encaissé l'intégralité"
+          }
+        ],
+        "points": [
+          "Aucune somme réclamée pour commencer : ni droit d'entrée, ni formation obligatoire payante.",
+          "Une somme ou un taux inscrit dans un document signé, et non dans une simple publicité.",
+          "Un paiement déclenché par une vente encaissée, jamais par le recrutement d'autres personnes.",
+          "Un texte complet que l'on vous laisse lire avant de vous demander une signature."
+        ]
+      }
+    },
+    {
+      "id": "chez-nous",
+      "intertitre": "Où lire ces quatre points chez Axion-IA.com ?",
+      "accent": "lire",
+      "fond": "peche",
+      "bloc": {
+        "type": "cartes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "n'est redevable d'aucun droit d'entrée ni d'aucune contribution"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Elle est acquise et due dès que la Société a encaissé l'intégralité"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Aucun versement ne peut intervenir sans numéro SIREN valide **et actif**"
+          }
+        ],
+        "cartes": [
+          {
+            "titre": "Ce qu'on vous demande de payer",
+            "texte": "L'article 2.5 du contrat écarte tout droit d'entrée. Vos dépenses personnelles restent à votre charge."
+          },
+          {
+            "titre": "La somme",
+            "texte": "L'annexe consacrée aux commissions fixe les montants ; la page dédiée à ce sujet les reprend."
+          },
+          {
+            "titre": "Le déclencheur",
+            "texte": "L'article 4.2 lie la commission à l'encaissement complet du prix par la société."
+          },
+          {
+            "titre": "La lecture préalable",
+            "texte": "Si la démarche se poursuit après le premier échange, le contrat vous est donné à lire avant signature."
+          }
+        ]
+      }
+    },
+    {
+      "id": "remuneration",
+      "intertitre": "Qu'est-ce qu'un montant écrit, en pratique ?",
+      "accent": "écrit",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "formule",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.2"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Elle est acquise et due dès que la Société a encaissé l'intégralité"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Aucun versement ne peut intervenir sans numéro SIREN valide **et actif**"
+          }
+        ],
+        "forme": "courte"
+      }
+    },
+    {
+      "id": "avantages",
+      "intertitre": "Quelles protections pour sortir ou rester ?",
+      "accent": "protections",
+      "fond": "sable",
+      "chapo": "Un bon signe : vous savez dès le départ comment vous repartez.",
+      "bloc": {
+        "type": "avantages",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.2"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "n'est redevable d'aucun droit d'entrée ni d'aucune contribution"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**2.4** **Aucune exclusivité n'est consentie**"
+          }
+        ]
+      }
+    },
+    {
+      "id": "publics",
+      "intertitre": "Une offre sérieuse dit-elle qui sont les clients ?",
+      "accent": "clients",
+      "fond": "peche",
+      "chapo": "Ici, on nomme les publics : entreprises, associations, collectivités et administrations.",
+      "bloc": {
+        "type": "exemples",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          }
+        ],
+        "exemples": [
+          {
+            "titre": "Un grossiste en fournitures électriques",
+            "texte": "Un catalogue épais et des commandes à saisir toute la journée.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Une communauté de communes",
+            "texte": "Des élus, des agents et des dossiers répartis entre plusieurs services.",
+            "taille": "association-collectivite"
+          },
+          {
+            "titre": "Un salon de toilettage",
+            "texte": "Une petite structure de quartier avec ses relances à la main.",
+            "taille": "petite"
+          }
+        ]
+      }
+    }
+  ],
+  "questionsIntertitre": "Que demander à n'importe quelle société avant de signer ?",
+  "questions": [
+    {
+      "question": "Que se passe-t-il si l'acheteur se rétracte après mon paiement ?",
+      "reponse": "Chez nous, un avoir total permet la reprise de la somme, et un avoir partiel la réduit d'autant. Posez la même question ailleurs.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        }
+      ]
+    },
+    {
+      "question": "Peut-on m'imposer un nombre de présentations à atteindre ?",
+      "reponse": "Le contrat d'Axion-IA.com ne fixe ni quota ni volume minimum. Vérifiez ce que prévoit chaque autre proposition reçue.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.8"
+        }
+      ]
+    },
+    {
+      "question": "Combien de temps pour mettre fin à la collaboration ?",
+      "reponse": "Par courriel, sans avoir à donner de motif, avec un préavis de 30 jours, pour l'une comme pour l'autre partie.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.8"
+        }
+      ]
+    }
+  ],
+  "liens": [
+    {
+      "type": "page",
+      "slug": "offre-apporteur-d-affaires-independant"
+    },
+    {
+      "type": "page",
+      "slug": "combien-gagne-un-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "comment-fonctionne-l-apport-d-affaires"
+    },
+    {
+      "type": "site",
+      "href": "/fr/devenir-commercial-ia",
+      "libelle": "La page d'entrée des apporteurs"
+    },
+    {
+      "type": "site",
+      "href": "/fr/journee-ia",
+      "libelle": "Voir l'offre de La Journée IA"
+    }
+  ],
+  "appel": {
+    "intertitre": "Voulez-vous passer notre proposition au crible ?",
+    "accent": "crible",
+    "texte": "Venez au rendez-vous avec ces quatre points et posez chaque question qui vous gêne."
+  },
+  "avantages": ["contrat-lisible", "arret-libre", "liberte"]
+}

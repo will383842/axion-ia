@@ -1,0 +1,330 @@
+{
+  "slug": "vdi-ou-apporteur-d-affaires",
+  "titre": "VDI ou apporteur d'affaires : quelle différence ?",
+  "description": "Vendeur à domicile indépendant et apporteur d'affaires : les critères à comparer, ce que propose Axion-IA.com et les sites officiels à lire.",
+  "h1": "VDI ou apporteur d'affaires : quelle différence ?",
+  "h1Accent": "différence",
+  "reponse": "Chez Axion-IA.com, l'apporteur indique des organisations et ne vend rien lui-même. Pour le vendeur à domicile indépendant, reportez-vous à la définition publique, liée plus bas, puis comparez ligne à ligne.",
+  "fil": "VDI ou apporteur",
+  "misAJour": "2026-12-26",
+  "illustration": {
+    "nom": "balance",
+    "mots": ["Vente à domicile", "Apport d'affaires"],
+    "taille": "pme"
+  },
+  "sections": [
+    {
+      "id": "criteres",
+      "intertitre": "Sur quels critères comparer les deux activités ?",
+      "accent": "critères",
+      "fond": "ivoire",
+      "chapo": "La colonne de droite reste à remplir avec vos propres documents.",
+      "bloc": {
+        "type": "tableau",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**1.2** **L'Apporteur n'est investi d'aucun mandat.** Il ne représente pas la Société, ne négocie"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "L'Apporteur ne discute, ne présente, ne chiffre et ne commente aucune condition de l'offre de la"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Aucun versement ne peut intervenir sans numéro SIREN valide **et actif**"
+          }
+        ],
+        "entetes": [
+          "Critère",
+          "Apporteur chez Axion-IA.com",
+          "À relever dans votre contrat de VDI"
+        ],
+        "lignes": [
+          [
+            "Interlocuteur",
+            "Un responsable d'entreprise, d'association ou de collectivité",
+            "Le public auquel vous vous adressez"
+          ],
+          [
+            "Objet présenté",
+            "La société elle-même, sans détailler ses offres",
+            "Les produits ou services que vous proposez"
+          ],
+          [
+            "Signature",
+            "La société signe avec son client",
+            "Qui signe la commande et au nom de qui"
+          ],
+          [
+            "Stock et matériel",
+            "Rien à acheter ni à transporter",
+            "Achats, échantillons ou caution éventuels"
+          ],
+          [
+            "Immatriculation demandée",
+            "Un SIREN actif pour signer",
+            "Ce que votre situation actuelle comporte"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "cumul",
+      "intertitre": "Un VDI peut-il devenir apporteur d'affaires ?",
+      "accent": "VDI",
+      "fond": "sable",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Aucun versement ne peut intervenir sans numéro SIREN valide **et actif**"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**2.4** **Aucune exclusivité n'est consentie**"
+          }
+        ],
+        "paragraphes": [
+          "Notre côté ne pose pas d'exclusivité. La différence pratique : vos clientes et clients particuliers ne comptent pas ici, seules des structures sont recherchées.",
+          "Pour signer, il faut un SIREN actif. Ce que votre statut permet à ce sujet se vérifie auprès des organismes publics. Information générale, pas un conseil."
+        ]
+      }
+    },
+    {
+      "id": "officiel",
+      "intertitre": "Où lire les règles du statut de VDI ?",
+      "accent": "règles",
+      "fond": "peche",
+      "bloc": {
+        "type": "sites-officiels",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          }
+        ],
+        "sites": [
+          {
+            "nom": "Devenir vendeur à domicile indépendant",
+            "adresse": "https://entreprendre.service-public.gouv.fr/vosdroits/F23962",
+            "texte": "La fiche publique sur cette activité."
+          },
+          {
+            "nom": "Urssaf, le vendeur à domicile",
+            "adresse": "https://www.urssaf.fr/accueil/employeur/cotisations/base-forfaitaire-franchise-cotis/vendeur-a-domicile.html",
+            "texte": "Le volet des cotisations sociales."
+          }
+        ]
+      }
+    },
+    {
+      "id": "proposition",
+      "intertitre": "Que propose Axion-IA.com à une personne habituée au terrain ?",
+      "accent": "terrain",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "offre",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.3"
+          },
+          {
+            "type": "site",
+            "fichier": "src/app/[locale]/journee-ia/_v2027/contenu-2027.ts",
+            "citation": "audit le matin, équipes formées l’après-midi"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "L'Apporteur ne discute, ne présente, ne chiffre et ne commente aucune condition de l'offre de la"
+          }
+        ],
+        "paragraphes": [
+          "Votre habitude d'engager la conversation sert ici autrement : vous ne déballez aucun article, vous signalez qu'une équipe peut passer une journée sur place.",
+          "Démonstration, tarif et calendrier sont traités par la société, qui se déplace chez le client."
+        ]
+      }
+    },
+    {
+      "id": "remuneration",
+      "intertitre": "À quelle commission vous attendre ?",
+      "accent": "commission",
+      "fond": "sable",
+      "bloc": {
+        "type": "formule",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.2"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Elle est acquise et due dès que la Société a encaissé l'intégralité"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Aucun versement ne peut intervenir sans numéro SIREN valide **et actif**"
+          }
+        ],
+        "forme": "courte"
+      }
+    },
+    {
+      "id": "avantages",
+      "intertitre": "Qu'est-ce qui change pour votre quotidien ?",
+      "accent": "quotidien",
+      "fond": "peche",
+      "bloc": {
+        "type": "avantages",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.2"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "n'est redevable d'aucun droit d'entrée ni d'aucune contribution"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "L'Apporteur supporte seul ses frais. Il ne perçoit aucune rémunération fixe"
+          }
+        ]
+      }
+    },
+    {
+      "id": "publics",
+      "intertitre": "Quelles structures parmi vos connaissances ?",
+      "accent": "structures",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "exemples",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          }
+        ],
+        "exemples": [
+          {
+            "titre": "Une société de menuiserie et d'agencement",
+            "texte": "Atelier, pose et bureau : trois équipes qui se transmettent des informations.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Un centre social associatif",
+            "texte": "Des inscriptions, des financements et des comptes rendus à produire.",
+            "taille": "association-collectivite"
+          },
+          {
+            "titre": "Une fleuriste installée seule",
+            "texte": "Ses commandes arrivent par messages, à toute heure.",
+            "taille": "petite"
+          }
+        ]
+      }
+    }
+  ],
+  "questionsIntertitre": "Que se demandent les vendeurs à domicile ?",
+  "questions": [
+    {
+      "question": "Mes réunions chez des particuliers peuvent-elles servir ?",
+      "reponse": "Seulement si une personne présente dirige une structure et accepte que vous transmettiez son nom. Le foyer n'est pas un public visé.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        }
+      ]
+    },
+    {
+      "question": "Faut-il que ma société de vente directe donne son accord ?",
+      "reponse": "Cela dépend de ce que vous avez signé avec elle. Cherchez une clause d'exclusivité ou de non-concurrence avant de vous engager.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.8"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**2.4** **Aucune exclusivité n'est consentie**"
+        }
+      ]
+    }
+  ],
+  "liens": [
+    {
+      "type": "page",
+      "slug": "agent-commercial-ou-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "siren-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "situation-type-vdi"
+    },
+    {
+      "type": "site",
+      "href": "/fr/devenir-commercial-ia",
+      "libelle": "La page d'entrée des apporteurs"
+    },
+    {
+      "type": "site",
+      "href": "/fr/journee-ia",
+      "libelle": "Voir l'offre de La Journée IA"
+    }
+  ],
+  "appel": {
+    "intertitre": "Vous hésitez entre les deux activités ?",
+    "accent": "hésitez",
+    "texte": "Apportez votre contrat actuel au rendez-vous : nous regarderons ensemble ce que le nôtre prévoit."
+  },
+  "avantages": ["pas-de-frais", "entreprise-reservee", "pas-technicien"]
+}
