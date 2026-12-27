@@ -102,7 +102,7 @@ function ListeCourte({ documents }: { documents: readonly DocumentClient[] }) {
             <a
               className="dlc"
               href={d.hrefTelechargement}
-              aria-label={`Télécharger ${d.titreAvecArticle}, PDF`}
+              aria-label={`Télécharger ${d.titreAvecArticle}, ${d.format}`}
             >
               <Picto nom="dl" />
             </a>
@@ -218,7 +218,7 @@ export function Prestation({
                     <p className="m">Des documents plus anciens peuvent manquer.</p>
                   ) : null}
                 </>
-              ) : (
+              ) : documentsFinaux.length > 0 ? null : (
                 <p className="m">{phraseVide("Aucun document", tronque)}</p>
               )}
               <p className="tous">

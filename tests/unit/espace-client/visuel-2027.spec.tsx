@@ -244,12 +244,35 @@ describe("feuilles et documents", () => {
       famille: "conventions" as const,
       titre: "Convention de formation",
       titreAvecArticle: "la convention de formation",
+      format: "PDF",
       remplaceePar: "CONV-EXEMPLE-0002",
     };
     const html = corps(formationTerminee({ documents: [annulee] }));
     expect(html).toContain("<s>Convention de formation</s>");
     expect(html).toContain("Pièce annulée");
     expect(html).toContain("Remplacée par N°\u00a0CONV-EXEMPLE-0002");
+  });
+
+  it("le vrai format est lu avec « Télécharger », dans la liste et sur la prestation", () => {
+    const nom = 'aria-label="Télécharger le compte rendu du 21 janvier 2027, Word"';
+    for (const cle of [
+      "documents-livrables",
+      "prestation-compte-rendu",
+      "prestation-comptes-rendus-finaux",
+    ]) {
+      expect(corps(etat(cle)), cle).toContain(nom);
+    }
+    for (const f of FICHIERS) expect(lire(`${DOSSIER}/${f}`), f).not.toMatch(/, PDF[`"]/);
+  });
+
+  it("prochaines dates : absentes si vides, même sans autre étape", () => {
+    expect(lu(etat("accueil-dates-sans-etape"))).toContain("Prochaines dates");
+    expect(lu(etat("accueil-dates-sans-prestation"))).toContain("Prochaines dates");
+    expect(lu(etat("accueil-signature"))).not.toContain("Prochaines dates");
+    // Ni le nom de la marque, ni un numéro ne se coupe à un tiret.
+    const html = corps(etat("accueil-dates"));
+    expect(html).toContain('<span class="ref">Axion-IA.com</span>');
+    expect(html).toContain('<span class="ref">N°\u00a0SES-EXEMPLE-0001</span>');
   });
 
   it("au-delà de quatre prestations ouvertes, un lien vers toutes", () => {

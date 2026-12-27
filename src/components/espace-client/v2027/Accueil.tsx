@@ -25,11 +25,20 @@ export interface ProchaineEtape {
   readonly autres?: { readonly total: number; readonly href: string };
 }
 
+export interface ProchaineDate {
+  readonly cle: string;
+  /** « 18 janvier 2027 ». Jamais d'heure, de lieu ni de participant. */
+  readonly date: string;
+  readonly texte: string;
+}
+
 export interface AccueilProps {
   cadre: CadreEspace;
   prenom: string;
   /** `null` : rien de sûr à annoncer (espace vide, ou aucune donnée qui le prouve). */
   prochaineEtape: ProchaineEtape | null;
+  /** Déjà triées et bornées par le serveur. Vide : la section n'existe pas. */
+  prochainesDates?: readonly ProchaineDate[];
   ouvertes: readonly PrestationResumee[];
   terminees: readonly PrestationResumee[];
   toutesHref: string;
@@ -64,7 +73,11 @@ function CarteEtape({ etape }: { etape: ProchaineEtape }) {
       <p className="tache">
         <TitreDocument titre={etape.titre} />
       </p>
-      {etape.texte ? <p className="m">{etape.texte}</p> : null}
+      {etape.texte ? (
+        <p className="m">
+          <TitreDocument titre={etape.texte} />
+        </p>
+      ) : null}
       {etape.action ? <LienAction lien={etape.action} /> : null}
       {etape.autres && etape.autres.total > 1 ? (
         <p className="micro">
@@ -74,6 +87,30 @@ function CarteEtape({ etape }: { etape: ProchaineEtape }) {
           </a>
         </p>
       ) : null}
+    </section>
+  );
+}
+
+function ProchainesDates({ dates }: { dates: readonly ProchaineDate[] }) {
+  if (dates.length === 0) return null;
+  return (
+    <section className="bloc" aria-labelledby="ec-dates">
+      <h2 id="ec-dates">Prochaines dates</h2>
+      <ul className="card docs-c">
+        {dates.map((d) => (
+          <li key={d.cle}>
+            <span className="pic sd">
+              <Picto nom="cal" />
+            </span>
+            <div className="grow">
+              <b>{d.date}</b>
+              <span className="sub">
+                <TitreDocument titre={d.texte} />
+              </span>
+            </div>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }
@@ -94,6 +131,7 @@ export function Accueil({
   cadre,
   prenom,
   prochaineEtape,
+  prochainesDates = [],
   ouvertes,
   terminees,
   toutesHref,
@@ -113,29 +151,33 @@ export function Accueil({
         <p className="ident">{`${cadre.entreprise} · ${LIBELLE_ROLE[cadre.role]}`}</p>
       </header>
       {vide ? (
-        <section className="etat neu vide-e" aria-labelledby="ec-vide">
-          <span className="ico">
-            <Picto nom="home" />
-          </span>
-          <h2 className="et-t" id="ec-vide">
-            Votre espace est prêt.
-          </h2>
-          <p className="et-l">
-            Aucune prestation à afficher pour l’instant. Il en manque une&nbsp;? Écrivez-nous.
-          </p>
-          <div className="et-a">
-            <LienAction lien={ecrire} />
-            <LienAction
-              lien={{ libelle: "Voir les prestations", href: offresHref }}
-              allure="texte"
-            />
-          </div>
-        </section>
+        <>
+          <section className="etat neu vide-e" aria-labelledby="ec-vide">
+            <span className="ico">
+              <Picto nom="home" />
+            </span>
+            <h2 className="et-t" id="ec-vide">
+              Votre espace est prêt.
+            </h2>
+            <p className="et-l">
+              Aucune prestation à afficher pour l’instant. Il en manque une&nbsp;? Écrivez-nous.
+            </p>
+            <div className="et-a">
+              <LienAction lien={ecrire} />
+              <LienAction
+                lien={{ libelle: "Voir les prestations", href: offresHref }}
+                allure="texte"
+              />
+            </div>
+          </section>
+          <ProchainesDates dates={prochainesDates} />
+        </>
       ) : (
         <div className="acc-g">
-          {prochaineEtape ? (
+          {prochaineEtape || prochainesDates.length > 0 ? (
             <div className="g-etape">
-              <CarteEtape etape={prochaineEtape} />
+              {prochaineEtape ? <CarteEtape etape={prochaineEtape} /> : null}
+              <ProchainesDates dates={prochainesDates} />
             </div>
           ) : null}
           <div className="zone-rdv g-rdv">
