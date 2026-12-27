@@ -14,6 +14,7 @@ import type { Prisma } from "../../../prisma/generated/client";
 import { prisma } from "@/lib/prisma";
 
 import { alerteInterne } from "./alerte-interne";
+import { creationCarteOuverte, estCarteDeLAnnee, ordreDePaiement } from "./challenge-carte-annee";
 import {
   challengeConstatable,
   dernierJourDeCreation,
@@ -140,6 +141,8 @@ interface Periode {
   fenetres?: ReadonlyMap<string, Fenetre | null>;
   /** Lot 5-D5 : Journées déjà prises par une autre prime du même niveau (apporteur → facture → nombre). */
   prises?: ReadonlyMap<string, ReadonlyMap<string, number>>;
+  /** Lot 5-E4 : Journées rangées par date de paiement (Carte de l'année), sinon par date de facture. */
+  parPaiement?: boolean;
 }
 
 /** Pur : par apporteur, les Journées qui comptent, et le jour où le seuil est atteint. */
@@ -174,8 +177,10 @@ export function compterParApporteur(
       return l.journees >= 1 && f !== null && journeeCompte({ ...l, ...c, ...f });
     })
     .sort(
-      (a, b) =>
-        a.jourFacture.localeCompare(b.jourFacture) || a.factureId.localeCompare(b.factureId),
+      c.parPaiement
+        ? ordreDePaiement
+        : (a, b) =>
+            a.jourFacture.localeCompare(b.jourFacture) || a.factureId.localeCompare(b.factureId),
     );
   const out = new Map<
     string,
@@ -988,6 +993,7 @@ export async function recompterPrime(
     excluAutoAchat,
     excluVentesAxion: reglementExclutVentesAxion(challenge.reglement),
     produits,
+    parPaiement: paliersActifs && estCarteDeLAnnee(challenge),
   };
   const regles = reglesFenetreDe(challenge);
   const enregistree = challenge.fenetreEnregistree ?? null;
@@ -1508,7 +1514,9 @@ export async function constaterChallengesAvecEtat(
         niveauDe(c) !== "cooptation" &&
         (aujourdhui > jour(c.finLe) ||
           // Avec une durée individuelle, des fenêtres finissent avant la fin du challenge.
-          (!!reglesDe(c).dureeIndividuelleJours && aujourdhui > jour(c.debutLe))),
+          (!!reglesDe(c).dureeIndividuelleJours && aujourdhui > jour(c.debutLe)) ||
+          // Lot 5-E4 : la Carte de l'année se constate en cours de période.
+          (paliersActifs && estCarteDeLAnnee(c) && aujourdhui >= jour(c.debutLe))),
     );
     if (aConstater.length === 0) return { creees: 0, interrompu };
     // Lot 5-D5 : la répartition des ventes regarde aussi les challenges que ce passage ne constate pas
@@ -1655,6 +1663,7 @@ export async function constaterChallengesAvecEtat(
         excluVentesAxion: reglementExclutVentesAxion(c.reglement),
         produits,
         prises: prises.get(c.id) ?? new Map(),
+        parPaiement: paliersActifs && estCarteDeLAnnee(c),
       };
       const existantes = await prisma.challengePrime.findMany({ where: { challengeId: c.id } });
       // Lot 5-B6 : la fenêtre de chaque apporteur, la même à la création et à chaque recompte.
@@ -1682,6 +1691,7 @@ export async function constaterChallengesAvecEtat(
       };
       const creationOuverte = (id: string) => {
         const f = fenetreDe(id);
+        if (paliersActifs && estCarteDeLAnnee(c)) return !!f && creationCarteOuverte(f, aujourdhui);
         // Entrants : leur fin recule, jamais le jour où une prime déjà gagnée peut naître (fin publiée).
         const finie = regles.dureeIndividuelleJours ? f?.finLe : regles.finLe;
         return !!f && aujourdhui > finie! && aujourdhui <= dernierJourDeCreation(f);
