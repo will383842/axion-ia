@@ -3674,6 +3674,16 @@ a.admin-card-inline {
     --color-admin-warning: var(--color-admin-bloc-ambre-accent);
   }
 
+  /* Recette 99, N7 : un nom sans espace passe à la ligne au lieu d'élargir la page. */
+  .admin-ton-apporteurs-v10 article {
+    min-width: 0;
+    overflow-wrap: break-word;
+  }
+  .admin-ton-apporteurs-v10 article h2,
+  .admin-ton-apporteurs-v10 article h2 + p {
+    overflow-wrap: anywhere;
+  }
+
   .admin-ton-apporteurs-v10 > section:nth-of-type(3n + 1) {
     background-color: var(--fond-section-ivoire);
   }

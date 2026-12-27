@@ -385,10 +385,9 @@ function Carte({
     : (STATUT[p.statut] ?? STATUT.terminee!);
   return (
     <AdminCard as="article">
-      {/* Recette 99, N7 : un nom sans espace passe à la ligne au lieu d'élargir la page. */}
-      <div className="flex min-w-0 flex-col gap-[var(--space-admin-3)] break-words">
+      <div className="flex flex-col gap-[var(--space-admin-3)]">
         <div className="flex flex-wrap items-start justify-between gap-[var(--space-admin-2)]">
-          <div className="min-w-0 [overflow-wrap:anywhere]">
+          <div>
             <h2 className="text-[length:var(--text-admin-lg)] font-semibold">{p.denomination}</h2>
             <p className="text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-muted)]">
               {p.siren} · par {p.apporteur} · reçu le {heure(p.recueAt)}
