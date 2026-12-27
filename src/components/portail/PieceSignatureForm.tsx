@@ -30,7 +30,7 @@
  */
 
 import { estEmailSimple } from "@/lib/email-simple";
-import { useEffect, useMemo, useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { SignaturePad } from "@/components/portail/SignaturePad";
 
 export interface LigneAffichee {
@@ -355,26 +355,17 @@ export function PieceSignatureForm({
   const maintenanceEffective =
     formule !== "achat" ? false : maintenanceObligatoire ? true : maintenance;
 
-  const choix: ChoixFormules | null = useMemo(() => {
-    if (formule === null) return null;
-    if (formule === "abonnement") {
-      if (periode === null) return null;
-      return {
-        formule,
-        automatisationsRetenues: autos,
-        maintenanceRetenue: null,
-        periodiciteMois: periode,
-      };
-    }
-    if (maintenanceEffective === null) return null;
-    if (maintenanceEffective && periode === null) return null;
-    return {
-      formule,
-      automatisationsRetenues: autos,
-      maintenanceRetenue: maintenanceEffective,
-      periodiciteMois: maintenanceEffective ? periode : null,
-    };
-  }, [formule, autos, periode, maintenanceEffective]);
+  // Abonnement ou maintenance retenue : la durée payée d'avance est à choisir.
+  const avecPeriode = formule === "abonnement" || maintenanceEffective === true;
+  const choix: ChoixFormules | null =
+    formule === null || maintenanceEffective === null || (avecPeriode && periode === null)
+      ? null
+      : {
+          formule,
+          automatisationsRetenues: autos,
+          maintenanceRetenue: formule === "abonnement" ? null : maintenanceEffective,
+          periodiciteMois: avecPeriode ? periode : null,
+        };
   const cleChoix = choix === null ? null : JSON.stringify(choix);
 
   const apercuAction = formules?.apercuAction;
@@ -416,17 +407,15 @@ export function PieceSignatureForm({
       // Trop tôt, plafond, blocage : aucun code n'est réémis, le précédent reste valable et
       // « Code envoyé à … » reste affiché. Il ne disparaît que si l'envoi lui-même a échoué :
       // le serveur traduit `envoi_impossible` en `code_indisponible`.
-      try {
-        const res = await demanderCodeAction({ token });
-        if (res.ok) {
-          setCodeEnvoyeA(res.destinataireMasque);
-          return;
-        }
+      const res = await demanderCodeAction({ token }).catch(() => ({
+        ok: false as const,
+        raison: "code_indisponible",
+        message: "Le code n'a pas pu être envoyé. Réessayez dans quelques minutes.",
+      }));
+      if (res.ok) setCodeEnvoyeA(res.destinataireMasque);
+      else {
         if (res.raison === "code_indisponible") setCodeEnvoyeA(null);
         setErreur(res.message);
-      } catch {
-        setCodeEnvoyeA(null);
-        setErreur("Le code n'a pas pu être envoyé. Réessayez dans quelques minutes.");
       }
     });
   }
@@ -791,7 +780,7 @@ export function PieceSignatureForm({
             </fieldset>
           )}
 
-          {(formule === "abonnement" || (formule === "achat" && maintenanceEffective === true)) && (
+          {avecPeriode && (
             <fieldset className="mt-5">
               <legend className="text-fg-soft text-sm">Durée payée d&apos;avance</legend>
               <div className="text-fg mt-2 space-y-2 text-sm">
