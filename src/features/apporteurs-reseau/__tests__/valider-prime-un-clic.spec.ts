@@ -159,6 +159,22 @@ vi.mock("@/lib/prisma", () => {
       findUnique: async ({ where }: { where: { id: string } }) =>
         where.id === h.challenge["id"] ? h.challenge : null,
     },
+    // Une seule marche, la même que le challenge : chemin « paliers » réglage allumé.
+    challengePalier: {
+      findMany: async () => [
+        {
+          challengeId: CH,
+          versionReglement: 1,
+          rang: 1,
+          seuilJournees: h.challenge["seuil"],
+          montantHtCents: h.challenge["primeHtCents"],
+        },
+      ],
+    },
+    challengePrimeVersement: {
+      findMany: async () => [],
+      create: async () => ({ id: "v-1" }),
+    },
     challengeAcceptation: {
       findFirst: async () => h.acceptation,
     },

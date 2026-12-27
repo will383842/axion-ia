@@ -1,5 +1,5 @@
 /** Textes de « Vos challenges » sur l'Accueil V10 (lots 5-E5 et 5-E6). Aucun montant ni date écrits ici. */
-/** L'espace apporteur écrit « 1ᵉʳ », jamais « 1er » (garde des mots interdits de l'espace). */
+/** L’espace apporteur écrit « 1ᵉʳ », jamais « 1er » (garde des mots interdits). */
 export const premierDuMois = (t: string) => t.replace(/\b1er\b/g, "1ᵉʳ");
 
 export const TEXTES_CHALLENGE_V10 = {

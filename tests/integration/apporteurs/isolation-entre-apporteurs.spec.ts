@@ -2872,6 +2872,28 @@ describe("page d'accueil V10 à paliers allumés (lot 5-E5) : deux apporteurs, u
         libelle: "Niveau d'essai",
       },
     });
+    // L'avancement (5-C4) refuse d'afficher un règlement dont l'empreinte de publication ne concorde pas.
+    const { empreinteChallenge } = await import("@/features/apporteurs-reseau/challenge-regles");
+    await prisma.challengeApporteur.update({
+      where: { id: challenge.id },
+      data: {
+        reglementSha256: empreinteChallenge(
+          {
+            titre: `${PREFIXE_SOCIETE}accueil`,
+            debutLe: "2026-12-01",
+            finLe: "2099-12-31",
+            paiementJusquAu: null,
+            produit: "journee-ia",
+            critere: "facturees_dans_la_periode",
+            seuil: 1,
+            primeHtCents: 11100,
+            reglement,
+            affiche: null,
+          },
+          [{ marche: 1, seuil: 1, montantHtCents: 11100 }],
+        ),
+      },
+    });
     // Le recompte lit toutes les commissions de la base : celles semées plus haut avec une facture
     // fictive en reçoivent une le temps de ce cas (sinon : « paiements incomplets », carte indisponible).
     const toutes = await prisma.commissionApporteur.findMany({ select: { factureId: true } });

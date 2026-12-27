@@ -601,6 +601,7 @@ describe("lot 5-E8 : origine et explication d'une prime", () => {
       {
         cle: "h0",
         nature: "Prime exceptionnelle",
+        prime: true,
         montantCents: 11_100,
         etat: "facturee",
         numeroFacture: "P-1",
@@ -692,6 +693,7 @@ describe("lot 5-E8 : origine et explication d'une prime", () => {
 
   it("affiche l'étiquette d'origine, et le tiroir ne la contredit pas", () => {
     const ligne = { ...jeu.horsEntreprise[0]!, nature: "Journée IA", numeroFacture: "J-1" };
+    delete ligne.prime;
     const vue = {
       ...VIDE,
       entreprises: [

@@ -10,12 +10,19 @@
  */
 import { prisma } from "@/lib/prisma";
 
-import { recompterPrime, type PreuveJournee } from "./challenge-constat";
+import {
+  lireVentes,
+  niveauxPubliesIntacts,
+  recompterPrime,
+  type PreuveJournee,
+} from "./challenge-constat";
 import { controlerRapports } from "./challenge-controle-comptage";
 import {
   attenteApresRapport,
   challengeConstatable,
+  estPrimeRetablie,
   jourParisDe,
+  reglementExclutToutDecompte,
   type StatutChallenge,
 } from "./challenge-regles";
 import { espaceV10Pour } from "./design-v10/interrupteur-espace-v10";
@@ -23,12 +30,16 @@ import {
   journeesPretes,
   lirePaliers,
   niveauDe,
+  paliersCouverts,
   type DatesContrat,
   type Palier,
 } from "./challenge-paliers";
 import { challengesEspaceActifs } from "./interrupteur-challenges-espace";
 import { challengesPaliersActifs } from "./interrupteur-challenges-paliers";
 import { commissionsDeLaPrime, STATUTS_COMMISSION_ETEINTE } from "./prime-challenge";
+import { CONTRAT_DEJA_REGARDE, preuvesSousContrat } from "./prime-contrat-commande";
+import { reglementRegardeLaCommande } from "./contrat-primes-reglement";
+import { voiesDesPrimes } from "./primes-contrat-en-vigueur";
 import { signalerErreurReseau } from "./signaler";
 
 /** Jours entre la fin du contrôle (ou la date limite de paiement) et la date de versement promise. */
@@ -94,10 +105,6 @@ export type ResultatAvancement =
   /** Une source ne se lit pas : ne rien afficher plutôt qu'un chiffre faux. */
   | { etat: "indisponible" }
   | { etat: "ok"; ligne: LigneAvancement };
-
-/** Le règlement du challenge dit-il qu'aucun décompte n'est communiqué ? Dans le doute, on n'en montre pas. */
-const reglementExclutToutDecompte = (reglement: string): boolean =>
-  /aucun décompte/.test(reglement.replace(/\s+/g, " ").toLowerCase());
 
 const enJour = (d: Date): string => d.toISOString().slice(0, 10);
 
@@ -221,19 +228,43 @@ async function lignesDuReleve(preuves: readonly PreuveJournee[]): Promise<LigneJ
   }));
 }
 
+/** Les ventes dont la commission est contestée : la validation les refuse, aucune date ne se promet. */
+async function ventesContestees(
+  apporteurId: string,
+  preuves: readonly PreuveJournee[],
+): Promise<Set<string>> {
+  const l = await prisma.commissionApporteur.findMany({
+    where: {
+      apporteurId,
+      parrainage: false,
+      factureId: { in: preuves.map((p) => p.factureCleId ?? p.factureId) },
+      litigeDepuis: { not: null },
+    },
+    select: { factureId: true },
+  });
+  return new Set(l.map((c) => c.factureId));
+}
+
 interface ArgentEnregistre {
   prime: LigneAvancement["prime"];
   total: number | null;
+  /** Une somme validée est suspendue, ou attend des pièces : aucune date ne se promet. */
+  retenue?: boolean;
   etatDe: (p: Palier) => { etat: EtatMarche; verseeLe: string | null };
 }
 
 const NEUTRE = { etat: "neutre", verseeLe: null } as const;
 
-/** Ce que la base dit de la prime de CET apporteur : ses commissions, et un complément à valider. */
+/**
+ * Ce que la base dit de la prime de CET apporteur : ses commissions, et un complément à valider. Ce qui reste à
+ * valider ne dépasse jamais `couvert`, le plus haut niveau que la validation accepterait (compte et contrat).
+ * Première commission éteinte : la validation refuse tout complément, il n'est pas annoncé.
+ */
 async function argentEnregistre(
   challengeId: string,
   apporteurId: string,
   primeHtCents: number,
+  couvert: Palier | null,
 ): Promise<ArgentEnregistre> {
   const prime = await prisma.challengePrime.findFirst({ where: { challengeId, apporteurId } });
   if (!prime) return { prime: null, total: null, etatDe: () => NEUTRE };
@@ -245,10 +276,17 @@ async function argentEnregistre(
       etatDe: () => NEUTRE,
     };
   if (prime.statut === "a_valider") {
-    const marche = prime.palierRang ?? 1;
+    if (!couvert)
+      return {
+        prime: { etat: "en_verification", montantHtCents: montant },
+        total: null,
+        etatDe: () => NEUTRE,
+      };
+    const marche = Math.min(prime.palierRang ?? 1, couvert.marche);
+    const du = marche < (prime.palierRang ?? 1) ? couvert.montantHtCents : montant;
     return {
-      prime: { etat: "enregistree", montantHtCents: montant },
-      total: montant,
+      prime: { etat: "enregistree", montantHtCents: du },
+      total: du,
       etatDe: (p) => (p.marche <= marche ? { etat: "en_cours", verseeLe: null } : NEUTRE),
     };
   }
@@ -285,19 +323,33 @@ async function argentEnregistre(
     };
 
   const engage = somme(vivantes);
+  const premiereVit = vivantes.some((l) => l.commission.id === prime.commissionId);
   const complement = (
     await prisma.challengePrimeVersement.findMany({
       where: { primeId: prime.id, statut: "a_valider" },
       select: { palierRang: true, montantHtCents: true },
     })
-  ).sort((a, b) => b.palierRang - a.palierRang)[0];
+  )
+    .filter((v) => premiereVit && v.palierRang <= (couvert?.marche ?? 0))
+    .sort((a, b) => b.palierRang - a.palierRang)[0];
   const total = engage + (complement?.montantHtCents ?? 0);
+  // Commission annulée ou retenue à la main : plus rien n'est dû.
+  if (total === 0)
+    return {
+      prime: { etat: "non_retenue", montantHtCents: montant },
+      total: null,
+      etatDe: () => NEUTRE,
+    };
   return {
+    retenue: vivantes.some(
+      ({ commission: c }) =>
+        c.statut !== "versee" && (!!c.litigeDepuis || c.statut === "en_attente_vigilance"),
+    ),
     prime: {
       etat: engage > 0 && verse >= engage && !complement ? "versee" : "validee",
       montantHtCents: total,
     },
-    total: total > 0 ? total : null,
+    total,
     etatDe: (p) => {
       const v = marcheVersee(p);
       if (v) return v;
@@ -309,9 +361,23 @@ async function argentEnregistre(
   };
 }
 
+/** Par instant de page : un objet `Date` neuf relit ; l'entrée disparaît avec lui. */
+const ventesDeLaPage = new WeakMap<Date, ReturnType<typeof lireVentes>>();
+
+function ventesUneSeuleFois(maintenant: Date): ReturnType<typeof lireVentes> {
+  let lues = ventesDeLaPage.get(maintenant);
+  if (!lues) {
+    // Auto-achats et formations toujours lus : chaque challenge écarte ensuite selon son règlement.
+    lues = lireVentes(true, true, true);
+    ventesDeLaPage.set(maintenant, lues);
+  }
+  return lues;
+}
+
 /**
  * La ligne d'avancement d'UN challenge pour UN apporteur. `apporteurId` vient du jeton vérifié par la page :
- * jamais d'une saisie.
+ * jamais d'une saisie. Une page passe le MÊME objet `maintenant` pour tous ses challenges : les ventes
+ * ne sont alors lues qu'une fois.
  */
 export async function avancementChallenge(
   apporteurId: string,
@@ -320,6 +386,19 @@ export async function avancementChallenge(
 ): Promise<ResultatAvancement> {
   if (!challengesEspaceActifs() || !challengesPaliersActifs() || !espaceV10Pour(apporteurId))
     return { etat: "eteint" };
+  try {
+    return await calculer(apporteurId, challengeId, maintenant);
+  } catch (err) {
+    signalerErreurReseau("avancement challenge", err);
+    return { etat: "indisponible" };
+  }
+}
+
+async function calculer(
+  apporteurId: string,
+  challengeId: string,
+  maintenant: Date,
+): Promise<ResultatAvancement> {
   const aujourdhui = jourParisDe(maintenant);
   const c = await prisma.challengeApporteur.findUnique({
     where: { id: challengeId },
@@ -341,6 +420,10 @@ export async function avancementChallenge(
       periodeLibelle: true,
       produit: true,
       produitsEligibles: true,
+      prixNetMinimumCents: true,
+      critere: true,
+      affiche: true,
+      reglementSha256: true,
     },
   });
   if (!c) return { etat: "absent" };
@@ -362,61 +445,95 @@ export async function avancementChallenge(
     })
   )
     return { etat: "absent" };
-  try {
-    const apporteur = await prisma.apporteurReseau.findUnique({
-      where: { id: apporteurId },
-      select: { signeParSocieteAt: true, resilieAt: true },
-    });
-    if (!apporteur) return { etat: "absent" };
-    const paliers = (await lirePaliers([c])).get(c.id);
-    if (!paliers) return { etat: "indisponible" };
-    const { preuves, nbJournees } = await recompterPrime(c, apporteurId);
-    const argent = await argentEnregistre(c.id, apporteurId, c.primeHtCents);
-    // Une marche ne s'allume qu'une fois la période close (le virement déjà fait reste dit).
-    const close = aujourdhui > finLe;
-    const etats = paliers.map((p) => {
-      const e = argent.etatDe(p);
-      return { p, ...(close || e.verseeLe ? e : NEUTRE) };
-    });
-    const aDater = etats.some((e) => e.etat !== "neutre" && !e.verseeLe);
-    const jours = aDater ? await joursPrets(c.reglement, preuves, aujourdhui) : [];
-    const delaiJours = aDater ? await delaiVersementJours() : DELAI_VERSEMENT_JOURS_DEFAUT;
-    const marches = etats.map(({ p, etat, verseeLe }): MarcheAvancement => {
-      const dater = etat !== "neutre" && !verseeLe;
-      const validable = dater ? validableAuSeuil(p.seuil, preuves, jours, apporteur) : null;
-      return {
-        marche: p.marche,
-        seuil: p.seuil,
-        montantHtCents: p.montantHtCents,
-        etat,
-        validableAPartirDe: validable,
-        verseeAuPlusTard: verseeAuPlusTard({
-          attenteAuReglement: attenteApresRapport(c.reglement) !== null,
-          paiementJusquAu: c.paiementJusquAu ? enJour(c.paiementJusquAu) : null,
-          validableAPartirDe: validable,
-          delaiJours,
-        }),
-        verseeLe,
-      };
-    });
-    const typeLigne = c.typeLigne === "etapes_passees" ? "etapes_passees" : "marches";
+  const apporteur = await prisma.apporteurReseau.findUnique({
+    where: { id: apporteurId },
+    select: { signeParSocieteAt: true, resilieAt: true, signatureApporteur: true },
+  });
+  if (!apporteur) return { etat: "absent" };
+  const paliers = (await lirePaliers([c])).get(c.id);
+  // Niveaux ou règlement changés depuis la publication : ni constat ni validation, donc aucun chiffre.
+  if (!paliers || !niveauxPubliesIntacts(c, paliers)) return { etat: "indisponible" };
+  // Une prime rétablie par une personne se recompte comme à la validation.
+  const enBase = await prisma.challengePrime.findFirst({
+    where: { challengeId: c.id, apporteurId },
+    select: { motif: true },
+  });
+  const recompte = await recompterPrime(
+    { ...c, seuil: paliers[0]!.seuil },
+    apporteurId,
+    estPrimeRetablie(enBase?.motif),
+    () => ventesUneSeuleFois(maintenant),
+  );
+  const { nbJournees } = recompte;
+  // Même garde que la validation : sans voie ouverte par le contrat ou le règlement, rien ne se promet.
+  const voies = await voiesDesPrimes(
+    [{ id: apporteurId, signatureApporteur: apporteur.signatureApporteur }],
+    c,
+    maintenant,
+  );
+  if (voies === null) return { etat: "indisponible" };
+  const voie = voies.get(apporteurId);
+  // Les Journées et le contrat que la validation regarderait.
+  const regarde = await preuvesSousContrat(recompte, apporteur, c.reglement, paliers[0]!.seuil);
+  const { preuves, contrat } = regarde;
+  const refuse =
+    !voie ||
+    voie === "ferme" ||
+    (contrat === CONTRAT_DEJA_REGARDE &&
+      !reglementRegardeLaCommande(c.reglement) &&
+      voie !== "autofacture");
+  const couverts = refuse ? [] : paliersCouverts(paliers, preuves, contrat);
+  const couvert = couverts.at(-1)?.palier ?? null;
+  const argent = await argentEnregistre(c.id, apporteurId, c.primeHtCents, couvert);
+  // Une marche ne s'allume qu'une fois la période close (le virement déjà fait reste dit).
+  const close = aujourdhui > finLe;
+  const etats = paliers.map((p) => {
+    const e = argent.etatDe(p);
+    return { p, ...(close || e.verseeLe ? e : NEUTRE) };
+  });
+  const aDater = etats.some((e) => e.etat !== "neutre" && !e.verseeLe);
+  const contestees = aDater ? await ventesContestees(apporteurId, preuves) : new Set<string>();
+  const jours = (aDater ? await joursPrets(c.reglement, preuves, aujourdhui) : []).map((j, i) =>
+    contestees.has(preuves[i]!.factureCleId ?? preuves[i]!.factureId) ? null : j,
+  );
+  const delaiJours = aDater ? await delaiVersementJours() : DELAI_VERSEMENT_JOURS_DEFAUT;
+  const marches = etats.map(({ p, etat, verseeLe }): MarcheAvancement => {
+    const dater =
+      etat !== "neutre" &&
+      !verseeLe &&
+      // Le montant est « en tout » : une part suspendue empêche aussi de dater le niveau du dessus.
+      !argent.retenue &&
+      couverts.some((x) => x.palier.marche === p.marche);
+    const validable = dater ? validableAuSeuil(p.seuil, preuves, jours, contrat) : null;
     return {
-      etat: "ok",
-      ligne: {
-        challengeId: c.id,
-        titre: c.titre,
-        typeLigne,
-        periode: { debutLe, finLe, libelle: c.periodeLibelle ?? null, close },
-        releve: { nombre: nbJournees, lignes: await lignesDuReleve(preuves) },
-        marches:
-          typeLigne === "etapes_passees" ? marches.filter((m) => m.etat !== "neutre") : marches,
-        prime: argent.prime,
-        totalEnregistreHtCents: argent.total,
-        cumulMention: c.cumulMention ?? false,
-      },
+      marche: p.marche,
+      seuil: p.seuil,
+      montantHtCents: p.montantHtCents,
+      etat,
+      validableAPartirDe: validable,
+      verseeAuPlusTard: verseeAuPlusTard({
+        attenteAuReglement: attenteApresRapport(c.reglement) !== null,
+        paiementJusquAu: c.paiementJusquAu ? enJour(c.paiementJusquAu) : null,
+        validableAPartirDe: validable,
+        delaiJours,
+      }),
+      verseeLe,
     };
-  } catch (err) {
-    signalerErreurReseau("avancement challenge", err);
-    return { etat: "indisponible" };
-  }
+  });
+  const typeLigne = c.typeLigne === "etapes_passees" ? "etapes_passees" : "marches";
+  return {
+    etat: "ok",
+    ligne: {
+      challengeId: c.id,
+      titre: c.titre,
+      typeLigne,
+      periode: { debutLe, finLe, libelle: c.periodeLibelle ?? null, close },
+      releve: { nombre: nbJournees, lignes: await lignesDuReleve(recompte.preuves) },
+      marches:
+        typeLigne === "etapes_passees" ? marches.filter((m) => m.etat !== "neutre") : marches,
+      prime: argent.prime,
+      totalEnregistreHtCents: argent.total,
+      cumulMention: c.cumulMention ?? false,
+    },
+  };
 }
