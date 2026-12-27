@@ -12,11 +12,11 @@ export const FAMILLES_ALLUMEES: Readonly<Record<Famille, boolean>> = {
   argent: true,
   guide: true,
   question: true,
-  comparatif: false,
+  comparatif: true,
   sommaire: true,
   profil: true,
-  metier: false,
-  situation: false,
+  metier: true,
+  situation: true,
 };
 
 export const PAGES_OUVERTES: ReadonlyArray<string> = [

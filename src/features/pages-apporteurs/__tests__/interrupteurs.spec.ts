@@ -55,15 +55,17 @@ describe("première ouverture", () => {
     }
   });
 
-  it("familles pas encore ouvertes : comparatif, métier, situation", () => {
-    const fermees = Object.entries(FAMILLES_ALLUMEES).filter(([, v]) => !v);
-    expect(fermees.map(([f]) => f).sort()).toEqual(["comparatif", "metier", "situation"]);
+  it("toutes les familles sont allumées : seule la liste des pages décide", () => {
+    expect(Object.values(FAMILLES_ALLUMEES).every(Boolean)).toBe(true);
   });
 
-  it("chaque page de droit ouverte a deux relecteurs différents et une date", () => {
-    const droit = PAGES_OUVERTES.filter((s) => entreeParSlug(s)!.droit);
-    expect(DROIT_VERIFIE.map((r) => r.slug).sort()).toEqual([...droit].sort());
+  it("droit : toute page de droit ouverte est relue, toute relecture vise une page de droit", () => {
+    const relues = DROIT_VERIFIE.map((r) => r.slug);
+    for (const s of PAGES_OUVERTES.filter((x) => entreeParSlug(x)!.droit))
+      expect(relues).toContain(s);
     for (const r of DROIT_VERIFIE) {
+      expect(entreeParSlug(r.slug)?.droit, r.slug).toBe(true);
+      expect(entreeParSlug(r.slug)?.numero, r.slug).not.toBe("102");
       expect(r.date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
       expect(new Set(r.relecteurs).size).toBe(2);
     }
