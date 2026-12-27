@@ -1,0 +1,279 @@
+{
+  "slug": "pourquoi-un-montant-fixe-et-public",
+  "titre": "Pourquoi un montant fixe et public pour les apporteurs ?",
+  "description": "Pourquoi Axion-IA.com affiche la commission de La Journée IA avant tout échange, ce que ce chiffre public vaut face au contrat, et comment le vérifier.",
+  "h1": "Pourquoi un montant fixe et public pour les apporteurs ?",
+  "h1Accent": "public",
+  "reponse": "Parce qu'une personne qui hésite doit pouvoir juger l'offre avant de nous écrire. Le chiffre affiché reste indicatif : celui qui vous engage est écrit dans votre contrat, à lire avant de signer.",
+  "fil": "Un montant public",
+  "misAJour": "2026-12-27",
+  "illustration": {
+    "nom": "loupe",
+    "mots": ["Affiché ici", "Écrit au contrat"],
+    "taille": "pme"
+  },
+  "sections": [
+    {
+      "id": "avant",
+      "intertitre": "Que peut-on lire avant même de nous écrire ?",
+      "accent": "lire",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.5"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.2"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Forfait de 500 € HT par Journée IA"
+          }
+        ],
+        "paragraphes": [
+          "Nous écrivons la somme liée à La Journée IA sur des pages ouvertes à tous, sans inscription et sans adresse à laisser.",
+          "À titre indicatif, selon le contrat : {{commission}} HT par Journée IA payée au prix de référence.",
+          "Vous pouvez ainsi fermer la page si le montant ne vous convient pas. Personne n'aura perdu de temps."
+        ]
+      }
+    },
+    {
+      "id": "raisons",
+      "intertitre": "Quelles raisons avons-nous de l'afficher ?",
+      "accent": "raisons",
+      "fond": "sable",
+      "bloc": {
+        "type": "coches",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.2"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          }
+        ],
+        "points": [
+          "Un forfait se comprend en une ligne, sans tableau ni condition cachée dans un renvoi.",
+          "Vous n'avez rien à négocier pendant un premier échange.",
+          "Vous pouvez comparer avec d'autres propositions avant de nous contacter.",
+          "Un chiffre écrit se vérifie ensuite ligne à ligne sur chaque facture que nous établissons."
+        ]
+      }
+    },
+    {
+      "id": "deux-textes",
+      "intertitre": "Le chiffre affiché est-il forcément le vôtre ?",
+      "accent": "vôtre",
+      "fond": "peche",
+      "chapo": "Une page publique informe. Le contrat, lui, engage.",
+      "bloc": {
+        "type": "colonnes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Cette grille est **propre au présent contrat**"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "sont **indicatives** et n'ont pas valeur contractuelle"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "l'écart et son motif sont portés à la connaissance de l'Apporteur avant la signature"
+          }
+        ],
+        "colonnes": [
+          {
+            "titre": "Ce que la page vous donne",
+            "points": [
+              "Un ordre de grandeur pour décider de prendre rendez-vous",
+              "Le moment où la commission naît",
+              "Les grands cas d'annulation"
+            ]
+          },
+          {
+            "titre": "Ce que seul votre contrat fixe",
+            "points": [
+              "La grille qui s'applique à vous",
+              "Un éventuel écart avec la grille publiée, signalé avec son motif avant la signature",
+              "La façon de la modifier : par un avenant que vous acceptez"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "exemple",
+      "intertitre": "Et pour un montant qui ne peut pas être fixe ?",
+      "accent": "fixe",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "exemple-contrat",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "une mise en service facturée 6 000 € HT et payée en totalité donne 900 €"
+          }
+        ],
+        "etiquette": "Ce que le contrat écrit noir sur blanc",
+        "paragraphes": [
+          "Une mise en service n'a pas de prix unique, nous ne pouvons donc pas afficher une somme. Nous affichons la règle.",
+          "À titre indicatif, selon le contrat : sur {{exempleBase}} HT facturés et payés, la commission est de {{exempleResultat}} HT."
+        ]
+      }
+    },
+    {
+      "id": "limites",
+      "intertitre": "Qu'est-ce qu'un montant public ne promet pas ?",
+      "accent": "promet",
+      "fond": "mocha",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Elle est acquise et due dès que la Société a encaissé l'intégralité"
+          }
+        ],
+        "paragraphes": [
+          "Il ne dit pas combien de structures achèteront, ni quand. Il dit seulement ce que vaut une vente réglée.",
+          "Une remise, un avoir ou un impayé changent le résultat. Ces cas sont décrits avant que vous ne signiez quoi que ce soit."
+        ]
+      }
+    },
+    {
+      "id": "verifier",
+      "intertitre": "Comment vérifier par vous-même ce que nous disons ?",
+      "accent": "vérifier",
+      "fond": "sable",
+      "bloc": {
+        "type": "coches",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.2"
+          }
+        ],
+        "points": [
+          "Demandez le contrat après le premier rendez-vous et cherchez l'annexe des commissions.",
+          "Comparez sa ligne sur La Journée IA avec le chiffre de cette page.",
+          "Si les deux diffèrent, demandez le motif avant de signer.",
+          "Gardez la version signée : c'est elle qui sert à calculer vos commandes."
+        ]
+      }
+    },
+    {
+      "id": "cas",
+      "intertitre": "Qui gagne à connaître le chiffre d'emblée ?",
+      "accent": "chiffre",
+      "fond": "ivoire",
+      "chapo": "Deux personnes différentes peuvent ouvrir cette page avec la même question.",
+      "bloc": {
+        "type": "exemples",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.3"
+          }
+        ],
+        "exemples": [
+          {
+            "titre": "Un cabinet d'expertise comptable",
+            "texte": "Ses associés connaissent beaucoup de dirigeants et veulent savoir à quoi s'en tenir avant d'en parler.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Une mairie de ville moyenne",
+            "texte": "Un ancien élu y garde des contacts et préfère une règle écrite à une promesse orale.",
+            "taille": "association-collectivite"
+          }
+        ]
+      }
+    }
+  ],
+  "questionsIntertitre": "Que reste-t-il à demander sur la transparence ?",
+  "questions": [
+    {
+      "question": "Le montant peut-il changer après ma signature ?",
+      "reponse": "La grille de votre contrat n'évolue que par un avenant que vous acceptez. Une vente déjà signée garde la version acceptée à sa date.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "n'évoluent que par un avenant accepté par l'Apporteur"
+        }
+      ]
+    },
+    {
+      "question": "Toutes les prestations ont-elles un chiffre affiché sur le site ?",
+      "reponse": "Non. Le public voit surtout La Journée IA. Les autres conditions sont dans le contrat, lisible avant de signer.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.5"
+        }
+      ]
+    }
+  ],
+  "liens": [
+    {
+      "type": "page",
+      "slug": "offre-apporteur-d-affaires-serieuse"
+    },
+    {
+      "type": "page",
+      "slug": "commission-fixe-ou-pourcentage-apporteur-d-affaires"
+    },
+    {
+      "type": "site",
+      "href": "/fr/apporteur-affaires",
+      "libelle": "Le métier d'apporteur d'affaires"
+    }
+  ],
+  "appel": {
+    "intertitre": "Le chiffre vous convient-il assez pour lire la suite ?",
+    "accent": "suite",
+    "texte": "Prenez un rendez-vous : vous pourrez ensuite comparer le contrat avec ce que vous venez de lire."
+  },
+  "avantages": ["contrat-lisible", "pas-de-frais"]
+}

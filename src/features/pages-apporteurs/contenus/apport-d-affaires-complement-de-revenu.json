@@ -1,0 +1,277 @@
+{
+  "slug": "apport-d-affaires-complement-de-revenu",
+  "titre": "L'apport d'affaires peut-il compléter un revenu ?",
+  "description": "Tenir une activité d'apporteur à côté d'une autre : la place qu'elle prend dans une semaine, ce que vaut une vente et comment s'arrêter.",
+  "h1": "L'apport d'affaires peut-il compléter un revenu ?",
+  "h1Accent": "compléter",
+  "reponse": "Oui, à côté d'une activité déjà déclarée, sans volume demandé. Ce qu'il ajoute se compte vente par vente et ne se prévoit pas.",
+  "fil": "En complément",
+  "misAJour": "2026-12-27",
+  "illustration": {
+    "nom": "journee",
+    "mots": ["À côté", "Vente par vente"],
+    "taille": "pme"
+  },
+  "sections": [
+    {
+      "id": "place",
+      "intertitre": "Comment l'activité se glisse-t-elle dans une semaine déjà pleine ?",
+      "accent": "semaine",
+      "fond": "sable",
+      "bloc": {
+        "type": "frise",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          }
+        ],
+        "etapes": [
+          {
+            "titre": "Au fil de vos rencontres",
+            "texte": "Un dirigeant évoque ses tâches répétitives pendant un échange qui avait un autre objet."
+          },
+          {
+            "titre": "En quelques phrases",
+            "texte": "Vous proposez de faire les présentations et vous obtenez son accord."
+          },
+          {
+            "titre": "Le soir ou entre deux dossiers",
+            "texte": "Vous remplissez la déclaration dans votre espace, puis vous reprenez votre travail."
+          },
+          {
+            "titre": "Ensuite, plus rien à produire",
+            "texte": "L'équipe conduit le rendez-vous et la suite de la vente."
+          }
+        ]
+      }
+    },
+    {
+      "id": "compatibilite",
+      "intertitre": "À côté de quoi est-ce possible, et avec quelles précautions ?",
+      "accent": "précautions",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "colonnes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**Aucune exclusivité n'est consentie**"
+          }
+        ],
+        "colonnes": [
+          {
+            "titre": "Ce que le contrat permet",
+            "points": [
+              "Garder votre métier d'indépendant",
+              "Travailler pour d'autres donneurs d'ordre",
+              "Laisser passer des mois sans rien déclarer"
+            ]
+          },
+          {
+            "titre": "Ce que vous vérifiez de votre côté",
+            "points": [
+              "Les clauses de vos autres contrats",
+              "Les règles de votre profession, si elle en a",
+              "La confidentialité due à vos propres clients",
+              "Ne pas présenter votre société ni votre employeur"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "vente",
+      "intertitre": "Que rapporte une vente, prise isolément ?",
+      "accent": "vente",
+      "fond": "peche",
+      "chapo": "Raisonnez une entreprise à la fois : c'est la seule unité honnête.",
+      "bloc": {
+        "type": "formule",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.2"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Forfait de 500 € HT par Journée IA"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**15 % du montant hors taxes facturé** : (a) des frais de mise en service"
+          }
+        ],
+        "forme": "courte"
+      }
+    },
+    {
+      "id": "total",
+      "intertitre": "Pourquoi n'annonçons-nous aucun total ?",
+      "accent": "total",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          }
+        ],
+        "paragraphes": [
+          "Nous ignorons qui vous connaissez, qui achètera et à quelle date la facture sera réglée.",
+          "Ne bâtissez donc aucun budget sur ces sommes : un loyer ou un crédit demande une ressource que celle-ci n'est pas."
+        ]
+      }
+    },
+    {
+      "id": "siren",
+      "intertitre": "Faut-il un SIREN pour un simple complément ?",
+      "accent": "SIREN",
+      "fond": "sable",
+      "bloc": {
+        "type": "coches",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Aucun versement ne peut intervenir sans numéro SIREN valide **et actif**"
+          }
+        ],
+        "points": [
+          "Oui : sans numéro actif, pas de contrat signé ni de paiement.",
+          "Si vous avez déjà une structure, vérifiez que l'apport d'affaires entre dans ce qu'elle déclare faire.",
+          "La page consacrée au SIREN explique comment s'en assurer."
+        ]
+      }
+    },
+    {
+      "id": "offre",
+      "intertitre": "Pourquoi La Journée IA convient-elle à un temps compté ?",
+      "accent": "compté",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "offre",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          }
+        ],
+        "paragraphes": [
+          "Vous n'avez ni offre à construire ni démonstration à préparer. Présenter la personne suffit, et l'équipe se charge d'expliquer la journée et son prix."
+        ]
+      }
+    },
+    {
+      "id": "cas",
+      "intertitre": "Quels contacts croise-t-on en faisant autre chose ?",
+      "accent": "contacts",
+      "fond": "peche",
+      "bloc": {
+        "type": "exemples",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.3"
+          }
+        ],
+        "exemples": [
+          {
+            "titre": "Un concessionnaire automobile",
+            "texte": "Vous y passez pour votre métier et son directeur parle des relances d'atelier et des dossiers de financement.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Une crèche associative",
+            "texte": "Parent ou bénévole, vous voyez la direction jongler avec les plannings et les dossiers des familles.",
+            "taille": "association-collectivite"
+          }
+        ]
+      }
+    }
+  ],
+  "questionsIntertitre": "Et si ce complément ne vous convient plus ?",
+  "questions": [
+    {
+      "question": "Peut-on arrêter pendant qu'une commande est en cours ?",
+      "reponse": "Oui, avec 30 jours de préavis. La fin du contrat ne retire pas une commission déjà acquise.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.8"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "La fin\ndu mandat, quelle qu'en soit la cause, ne fait obstacle ni à l'acquisition ni au paiement des commissions"
+        }
+      ]
+    },
+    {
+      "question": "Est-ce ouvert à une personne salariée ?",
+      "reponse": "Le contrat exige un SIREN actif. Une personne salariée vérifie d'abord son contrat de travail, et ne présente pas son employeur.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        }
+      ]
+    }
+  ],
+  "liens": [
+    {
+      "type": "page",
+      "slug": "siren-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "travailler-a-la-commission-sans-fixe"
+    },
+    {
+      "type": "page",
+      "slug": "qui-peut-devenir-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "vivre-de-l-apport-d-affaires"
+    }
+  ],
+  "appel": {
+    "intertitre": "Quelques contacts vous viennent-ils déjà en tête ?",
+    "accent": "contacts",
+    "texte": "Un rendez-vous permet de voir si l'activité tient à côté de la vôtre, avant toute signature."
+  },
+  "avantages": ["espace-personnel", "liberte", "arret-libre"]
+}

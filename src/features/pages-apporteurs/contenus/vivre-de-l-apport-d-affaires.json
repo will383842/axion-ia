@@ -1,0 +1,348 @@
+{
+  "slug": "vivre-de-l-apport-d-affaires",
+  "titre": "Peut-on vivre de l'apport d'affaires ?",
+  "description": "Activité principale et commission sans fixe : ce qui fait le total, ce qui le limite et par quoi commencer avant de tout miser dessus.",
+  "h1": "Peut-on vivre de l'apport d'affaires ?",
+  "h1Accent": "vivre",
+  "reponse": "Cela dépend du nombre d'entreprises présentées qui achètent et paient, et personne ne peut le prévoir pour vous. Cette page montre ce qui limite ce total et comment le confronter à vos propres chiffres.",
+  "fil": "En vivre",
+  "misAJour": "2026-12-27",
+  "illustration": {
+    "nom": "trajet",
+    "mots": ["Vos dépenses", "Vos contacts", "Les décisions", "Les paiements"],
+    "taille": "pme"
+  },
+  "sections": [
+    {
+      "id": "parcours",
+      "intertitre": "Combien d'étapes séparent un contact d'une somme reçue ?",
+      "accent": "étapes",
+      "fond": "sable",
+      "bloc": {
+        "type": "frise",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Elle est acquise et due dès que la Société a encaissé l'intégralité"
+          }
+        ],
+        "etapes": [
+          {
+            "titre": "Un dirigeant dit oui",
+            "texte": "Il accepte que vous donniez ses coordonnées. Rien n'est gagné à ce stade : c'est une simple ouverture."
+          },
+          {
+            "titre": "Il prend rendez-vous",
+            "texte": "L'entreprise réserve elle-même son créneau. Beaucoup peut se jouer ici, et vous ne décidez pas à sa place."
+          },
+          {
+            "titre": "Il commande",
+            "texte": "Elle signe un devis, ou elle renonce. Une présentation sans commande ne produit aucune somme."
+          },
+          {
+            "titre": "Il paie toute la facture",
+            "texte": "Votre commission naît à ce moment. Entre la première étape et celle-ci, le délai varie d'un dossier à l'autre."
+          }
+        ]
+      }
+    },
+    {
+      "id": "leviers",
+      "intertitre": "Qu'est-ce qui dépend de vous, et qu'est-ce qui vous échappe ?",
+      "accent": "échappe",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "colonnes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**Aucun objectif, aucun quota, aucun volume minimum ne lui est assigné.**"
+          }
+        ],
+        "colonnes": [
+          {
+            "titre": "Entre vos mains",
+            "points": [
+              "Le nombre de dirigeants que vous connaissez assez pour les présenter",
+              "Le soin mis à choisir ceux que le sujet concerne",
+              "Le temps consacré à entretenir ces liens",
+              "La part de votre semaine gardée pour une autre activité"
+            ]
+          },
+          {
+            "titre": "Hors de vos mains",
+            "croix": true,
+            "points": [
+              "La décision d'acheter",
+              "La date de la signature et celle du paiement",
+              "Le prix finalement facturé, remise comprise",
+              "Un avoir accordé après coup"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "nombre",
+      "intertitre": "Le contrat limite-t-il le nombre de commandes qui comptent ?",
+      "accent": "nombre",
+      "fond": "peche",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "signées pendant la durée de l'attribution**, pour les prestations figurant à la grille — quel que soit leur nombre"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**Aucun objectif, aucun quota, aucun volume minimum ne lui est assigné.**"
+          }
+        ],
+        "paragraphes": [
+          "Pour une entreprise qui vous est attribuée, les commandes prévues à la grille et signées pendant cette période comptent, quel que soit leur nombre.",
+          "À l'inverse, rien ne vous en promet une seule. Aucun volume ne vous est demandé, et aucun résultat n'est annoncé d'avance.",
+          "La vraie borne se trouve ailleurs : le cercle des dirigeants qui vous font confiance se renouvelle lentement."
+        ]
+      }
+    },
+    {
+      "id": "mesure",
+      "intertitre": "Comment savoir si ce total couvrirait vos dépenses ?",
+      "accent": "dépenses",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "coches",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "L'Apporteur supporte seul ses frais"
+          }
+        ],
+        "points": [
+          "Écrivez ce que coûte votre vie courante, sans oublier les frais de votre activité : ils restent à votre charge.",
+          "Comptez les dirigeants que vous pourriez appeler dès maintenant, un par un, avec leur nom.",
+          "Retirez ceux pour qui le moment n'est manifestement pas venu.",
+          "Gardez en tête que les montants sont calculés avant vos cotisations et votre impôt.",
+          "Prévoyez une réserve : des semaines sans aucun encaissement sont possibles."
+        ]
+      }
+    },
+    {
+      "id": "montants",
+      "intertitre": "Sur quelles sommes faire ce calcul ?",
+      "accent": "sommes",
+      "fond": "sable",
+      "chapo": "Le détail des cas figure sur la page consacrée à la commission ; le simulateur fait les multiplications.",
+      "bloc": {
+        "type": "formule",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.2"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Forfait de 500 € HT par Journée IA"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**15 % du montant hors taxes facturé** : (a) des frais de mise en service"
+          }
+        ],
+        "forme": "courte"
+      }
+    },
+    {
+      "id": "micro",
+      "intertitre": "La micro-entreprise a-t-elle une limite de chiffre d'affaires ?",
+      "accent": "limite",
+      "fond": "peche",
+      "chapo": "Information générale, pas un conseil.",
+      "bloc": {
+        "type": "sites-officiels",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          }
+        ],
+        "sites": [
+          {
+            "nom": "Entreprendre.Service-Public.gouv.fr",
+            "adresse": "https://entreprendre.service-public.gouv.fr/vosdroits/F23267",
+            "texte": "Le régime de la micro-entreprise a un plafond de chiffre d'affaires : la fiche officielle en donne le montant et les effets d'un dépassement."
+          }
+        ]
+      }
+    },
+    {
+      "id": "structures",
+      "intertitre": "Quels dirigeants peuvent nourrir une activité suivie ?",
+      "accent": "suivie",
+      "fond": "ivoire",
+      "chapo": "Ce sont des situations d'illustration, sans résultat attaché.",
+      "bloc": {
+        "type": "exemples",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.3"
+          }
+        ],
+        "exemples": [
+          {
+            "titre": "Un bureau d'études thermiques",
+            "texte": "Des ingénieurs rédigent des rapports proches les uns des autres et un secrétariat suit les relances.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Un office de tourisme",
+            "texte": "Une petite équipe d'accueil répond aux mêmes demandes et prépare des programmes à chaque saison.",
+            "taille": "association-collectivite"
+          }
+        ]
+      }
+    },
+    {
+      "id": "offre",
+      "intertitre": "Par quoi commencer avant d'en faire son métier principal ?",
+      "accent": "commencer",
+      "fond": "sable",
+      "bloc": {
+        "type": "offre",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          }
+        ],
+        "paragraphes": [
+          "Commencez à côté de votre situation actuelle, avec quelques dirigeants. Vous verrez combien acceptent, combien commandent et combien de temps passe avant le paiement.",
+          "La Journée IA sert bien à cet essai : vous présentez la personne, et l'équipe explique la journée."
+        ]
+      }
+    }
+  ],
+  "questionsIntertitre": "Quelles questions se poser avant de tout arrêter pour cela ?",
+  "questions": [
+    {
+      "question": "Faut-il quitter son activité actuelle pour se lancer ?",
+      "reponse": "Non. Le contrat ne demande aucune exclusivité. Attendez d'avoir vu plusieurs commandes payées avant de modifier votre situation.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.8"
+        }
+      ]
+    },
+    {
+      "question": "Une présentation restée sans suite donne-t-elle un dédommagement ?",
+      "reponse": "Non. Seule une commande payée en entier ouvre un droit. Le temps passé n'est pas indemnisé.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        }
+      ]
+    },
+    {
+      "question": "Qui peut me dire ce qui restera après les prélèvements ?",
+      "reponse": "L'Urssaf pour les cotisations, et un expert-comptable pour votre situation propre. Cette page ne calcule rien de net.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "B.1"
+        }
+      ]
+    }
+  ],
+  "liens": [
+    {
+      "type": "page",
+      "slug": "combien-gagne-un-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "simulateur-commission-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "travailler-a-la-commission-sans-fixe"
+    },
+    {
+      "type": "page",
+      "slug": "apport-d-affaires-complement-de-revenu"
+    },
+    {
+      "type": "site",
+      "href": "/fr/devenir-commercial-ia",
+      "libelle": "Devenir apporteur d'affaires"
+    }
+  ],
+  "appel": {
+    "intertitre": "Vous voulez tester l'idée avant de vous engager ?",
+    "accent": "tester",
+    "texte": "Un rendez-vous sert à poser vos chiffres et vos doutes. Le contrat se lit ensuite, avant toute signature."
+  },
+  "avantages": ["liberte", "contrat-lisible"],
+  "droit": [
+    {
+      "phrase": "Le régime de la micro-entreprise a un plafond de chiffre d'affaires : la fiche officielle en donne le montant et les effets d'un dépassement.",
+      "adresseOfficielle": "https://entreprendre.service-public.gouv.fr/vosdroits/F23267",
+      "luLe": "2026-12-27",
+      "relecteurs": ["Relecture à faire (première)", "Relecture à faire (seconde)"]
+    }
+  ]
+}
