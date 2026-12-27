@@ -8,6 +8,22 @@ const h = vi.hoisted(() => ({
   retires: [] as string[],
 }));
 
+/** Comme la base : seules les colonnes de commissions DEMANDÉES sont rendues. */
+const selon = (fiches: Array<Record<string, unknown>>, select: unknown) => {
+  const cles = Object.keys(
+    (select as { commissions: { select: Record<string, true> } }).commissions.select,
+  );
+  return (
+    fiches &&
+    fiches.map((f) => ({
+      ...f,
+      commissions: (f.commissions as Array<Record<string, unknown>>).map((c) =>
+        Object.fromEntries(cles.map((k) => [k, c[k]])),
+      ),
+    }))
+  );
+};
+
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/pii-crypto", () => ({ decryptPii: (v: string | null) => v }));
 vi.mock("@/features/apporteurs-reseau/retrait", () => ({
@@ -20,9 +36,9 @@ vi.mock("@/features/apporteurs-reseau/requetes-console", () => ({
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     apporteurReseau: {
-      findMany: async ({ where }: { where: unknown }) => {
+      findMany: async ({ where, select }: { where: unknown; select: unknown }) => {
         h.where = where;
-        return h.fiches;
+        return selon(h.fiches, select);
       },
     },
     pieceApporteur: {
@@ -54,6 +70,25 @@ const fiche = (i: number) => ({
   _count: { presentations: i % 7 },
   commissions: [{ statut: "due", montantCents: i }],
 });
+
+const versee = (montantCents: number) => ({
+  statut: "versee",
+  activite: "formation",
+  montantCents,
+  verseeAt: new Date("2026-11-05T10:00:00Z"),
+  releveMois: null,
+});
+/** 500 € versés, 400 € déduits et soldés : net 100 €. */
+const AVEC_REPRISE = [
+  versee(50_000),
+  {
+    statut: "reprise",
+    activite: "reprise",
+    montantCents: -40_000,
+    verseeAt: new Date("2026-12-05T10:00:00Z"),
+    releveMois: "2026-12",
+  },
+];
 
 const lire = (
   sp: Record<string, unknown> = {},
@@ -135,6 +170,23 @@ describe("liste complète", () => {
     expect(await lire()).toEqual({ lignes: [], total: 0, page: 1, pages: 1 });
     h.fiches = null as unknown as typeof h.fiches;
     await expect(lire()).rejects.toThrow();
+  });
+});
+
+describe("« Versé » net des reprises", () => {
+  beforeEach(() => {
+    h.fiches = [
+      { ...fiche(0), commissions: AVEC_REPRISE },
+      { ...fiche(1), commissions: [versee(20_000)] },
+    ];
+  });
+
+  it("la liste rend le net, pas le brut", async () => {
+    expect((await lire()).lignes.map((l) => l.commissionsVerseesCents)).toEqual([10_000, 20_000]);
+  });
+
+  it("le tri par « Versé » se fait sur le net", async () => {
+    expect((await lire({ tri: "verse" })).lignes.map((l) => l.id)).toEqual(["a0001", "a0000"]);
   });
 });
 

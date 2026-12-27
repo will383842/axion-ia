@@ -1,6 +1,6 @@
 // Vignette de la photo DU DOSSIER du lien, pour le cadre de l'espace (barre latérale, en-tête, « Moi ») et l'écran
 // « Ma photo ». Id + jeton contrôlés AVANT toute lecture ; la photo lue est celle de la fiche de CE dossier, jamais
-// un identifiant reçu du client. Jamais en cache partagé ; 404 neutre sinon (lien faux, pas de photo, retrait).
+// un identifiant reçu du client. Jamais en cache partagé ; 404 neutre pour un lien faux, 204 sans photo ou photo retirée.
 
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -18,6 +18,8 @@ export const dynamic = "force-dynamic";
 
 const SANS_CACHE = { "Cache-Control": "private, no-store" } as const;
 const NON_TROUVE = () => new Response("Not found", { status: 404, headers: SANS_CACHE });
+/** Lien bon mais aucune photo à montrer : réponse vide, sans erreur dans le navigateur à chaque page. */
+const SANS_PHOTO = () => new Response(null, { status: 204, headers: SANS_CACHE });
 
 export async function GET(
   _req: Request,
@@ -40,11 +42,11 @@ export async function GET(
         erasureRequestedAt: true,
       },
     });
-    if (!fiche || fiche.photoEffaceeAt || fiche.erasureRequestedAt) return NON_TROUVE();
+    if (!fiche || fiche.photoEffaceeAt || fiche.erasureRequestedAt) return SANS_PHOTO();
     // Photo masquée par la console (`photoEtat` « aucune ») ou pas encore validée : rien à montrer.
-    if (fiche.photoKind !== "reelle" || fiche.photoEtat !== "validee") return NON_TROUVE();
+    if (fiche.photoKind !== "reelle" || fiche.photoEtat !== "validee") return SANS_PHOTO();
     const jetonPhoto = jetonDeUrl(fiche.photoUrl256);
-    if (!jetonPhoto) return NON_TROUVE();
+    if (!jetonPhoto) return SANS_PHOTO();
     const octets = await readFile(join(racinePublique(), `${jetonPhoto}-256.webp`));
     return new Response(new Uint8Array(octets), {
       headers: {
