@@ -1,0 +1,306 @@
+{
+  "slug": "travailler-a-la-commission-sans-fixe",
+  "titre": "Travailler à la commission, sans fixe : comment faire ?",
+  "description": "Le quotidien d'un indépendant payé à la commission : les temps morts, les frais qui restent, la liberté gardée et les cas d'annulation.",
+  "h1": "Travailler à la commission, sans fixe : comment faire ?",
+  "h1Accent": "commission",
+  "reponse": "En acceptant que rien ne soit dû tant qu'un client présenté n'a pas réglé sa facture. Entre-temps, vous payez vos propres frais et vous organisez vos journées comme vous l'entendez.",
+  "fil": "Sans fixe",
+  "misAJour": "2026-12-27",
+  "illustration": {
+    "nom": "trajet",
+    "mots": ["Présenter", "Attendre", "Facture payée", "Commission"],
+    "taille": "pme"
+  },
+  "sections": [
+    {
+      "id": "mot",
+      "intertitre": "Que veut dire « sans fixe », très concrètement ?",
+      "accent": "fixe",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "L'Apporteur supporte seul ses frais"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "n'est redevable d'aucun droit d'entrée ni d'aucune contribution"
+          }
+        ],
+        "paragraphes": [
+          "Aucune somme ne tombe à date régulière. Il n'y a ni salaire, ni avance, ni remboursement de vos déplacements.",
+          "C'est le contraire d'un emploi : personne ne vous donne d'horaires, et personne ne couvre une période creuse.",
+          "La franchise est d'une autre nature : le franchisé exploite en général sa propre affaire sous l'enseigne d'un réseau et vend à ses clients. Ici, vous ne vendez rien et ne payez aucun droit d'entrée."
+        ]
+      }
+    },
+    {
+      "id": "chemin",
+      "intertitre": "Que se passe-t-il entre la présentation et le paiement ?",
+      "accent": "paiement",
+      "fond": "sable",
+      "bloc": {
+        "type": "frise",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Elle est acquise et due dès que la Société a encaissé l'intégralité"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "La réservation naît de la **déclaration** de l'entreprise"
+          }
+        ],
+        "etapes": [
+          {
+            "titre": "Vous déclarez",
+            "texte": "Avec l'accord du dirigeant, vous inscrivez son entreprise. Puis vous pouvez retourner à vos autres affaires."
+          },
+          {
+            "titre": "Vous patientez",
+            "texte": "L'entreprise choisit son moment : elle a 60 jours pour réserver son rendez-vous."
+          },
+          {
+            "titre": "La vente se construit",
+            "texte": "Devis, réflexion, signature : cette partie se déroule sans vous, et sa durée n'est écrite nulle part."
+          },
+          {
+            "titre": "La facture est soldée",
+            "texte": "Alors seulement la commission vous est due, et le paiement suit au plus tard 30 jours après."
+          }
+        ]
+      }
+    },
+    {
+      "id": "partage",
+      "intertitre": "Qu'est-ce que vous gardez, et qu'est-ce que vous portez ?",
+      "accent": "portez",
+      "fond": "peche",
+      "bloc": {
+        "type": "colonnes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**Aucun objectif, aucun quota, aucun volume minimum ne lui est assigné.**"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**Aucune exclusivité n'est consentie**"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "L'Apporteur supporte seul ses frais"
+          }
+        ],
+        "colonnes": [
+          {
+            "titre": "Ce qui reste libre",
+            "points": [
+              "Vos horaires et votre agenda",
+              "Vos autres clients et vos autres métiers",
+              "Le choix de présenter quelqu'un ou de vous abstenir"
+            ]
+          },
+          {
+            "titre": "Ce qui reste à votre charge",
+            "croix": true,
+            "points": [
+              "Vos repas et vos trajets pour voir un dirigeant",
+              "Votre téléphone et vos outils",
+              "Vos cotisations et votre impôt",
+              "Les semaines sans encaissement"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "demande",
+      "intertitre": "Que vous demande le contrat pendant les périodes calmes ?",
+      "accent": "calmes",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**Aucun objectif, aucun quota, aucun volume minimum ne lui est assigné.**"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**Aucun compte rendu d'activité ne lui est demandé**"
+          }
+        ],
+        "paragraphes": [
+          "Rien. Aucun nombre de présentations à atteindre, aucun rapport à rendre, et une pause, même longue, n'est pas une faute.",
+          "Cette liberté a un revers honnête : sans rythme imposé, c'est à vous de vous en donner un."
+        ]
+      }
+    },
+    {
+      "id": "reprise",
+      "intertitre": "Dans quels cas une somme attendue disparaît-elle ?",
+      "accent": "disparaît",
+      "fond": "mocha",
+      "bloc": {
+        "type": "cas-commission",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Aucune part de commission n'est due au titre d'un paiement partiel"
+          }
+        ],
+        "cas": [
+          {
+            "etat": "due",
+            "titre": "La facture est soldée",
+            "texte": "Votre droit est acquis, même si le travail chez le client n'est pas terminé."
+          },
+          {
+            "etat": "annulee",
+            "titre": "Le client est entièrement remboursé",
+            "texte": "La somme s'annule. Déjà touchée, elle est retenue sur les commissions suivantes. Si aucune ne suffit pendant douze mois, son remboursement peut vous être demandé."
+          },
+          {
+            "etat": "reduite",
+            "titre": "Le client obtient un geste partiel",
+            "texte": "Votre part est recalculée sur ce que la société conserve."
+          }
+        ]
+      }
+    },
+    {
+      "id": "offre",
+      "intertitre": "Quelle offre présenter quand on débute sans filet ?",
+      "accent": "filet",
+      "fond": "sable",
+      "bloc": {
+        "type": "offre",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          }
+        ],
+        "paragraphes": [
+          "La Journée IA se tient en une journée, chez le client, à prix fixe. Elle s'explique en une phrase, et vous n'avez pas à la vendre vous-même."
+        ]
+      }
+    },
+    {
+      "id": "cas",
+      "intertitre": "Chez qui ces temps d'attente se vivent-ils ?",
+      "accent": "attente",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "exemples",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.3"
+          }
+        ],
+        "exemples": [
+          {
+            "titre": "Une société de nettoyage industriel",
+            "texte": "La direction veut alléger ses plannings, mais tranche après sa période la plus chargée.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Un hôtel-restaurant",
+            "texte": "Le gérant s'intéresse au sujet en basse saison et remet le reste à plus tard.",
+            "taille": "petite"
+          }
+        ]
+      }
+    }
+  ],
+  "questionsIntertitre": "Comment tenir sans rentrée régulière ?",
+  "questions": [
+    {
+      "question": "Peut-on demander une avance sur une vente signée ?",
+      "reponse": "Non. Aucune avance n'existe, et un acompte du client ne déclenche rien pour vous.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.8"
+        }
+      ]
+    },
+    {
+      "question": "Comment arrêter si le rythme ne convient pas ?",
+      "reponse": "Par courriel, à tout moment et sans motif, avec 30 jours de préavis.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.8"
+        }
+      ]
+    }
+  ],
+  "liens": [
+    {
+      "type": "page",
+      "slug": "vivre-de-l-apport-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "comment-fonctionne-l-apport-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "combien-gagne-un-apporteur-d-affaires"
+    }
+  ],
+  "appel": {
+    "intertitre": "Ce fonctionnement vous paraît-il tenable ?",
+    "accent": "tenable",
+    "texte": "Posez en rendez-vous vos questions sur les temps d'attente, avant de signer."
+  },
+  "avantages": ["liberte", "paiement", "arret-libre"]
+}

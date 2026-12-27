@@ -13,6 +13,12 @@
  * 51166087822 et 51174393470 : temps des tests MESURÉ par fichier (médiane, vitesse des runners neutralisée) ;
  * préparation + collecte ESTIMÉES par fichier, calées sur leur total mesuré en CI.
  *
+ * 2026-12-27 : durées régénérées depuis les journaux des runs 52103470769, 52106554561 et 52107263631 (rapports blob
+ * hors de portée de la session) : temps des tests MESURÉ par fichier ; préparation + collecte (0,85 s) et jsdom
+ * (2,68 s) ESTIMÉS, moyennes des totaux mesurés. `scripts/ci/durees-depuis-blobs.mjs` relève, lui, tout par fichier
+ * depuis les blobs : à préférer. À refaire quand un morceau dépasse les autres de 20 % sur plusieurs CI
+ * (1 000 fichiers neufs en 4 jours).
+ *
  * Usage :
  *   node scripts/ci/couverture-morceaux.mjs <n>            fichiers du morceau n (1 à 5), un par ligne
  *   node scripts/ci/couverture-morceaux.mjs repartir <durees.json>

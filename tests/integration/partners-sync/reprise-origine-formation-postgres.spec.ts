@@ -4,7 +4,7 @@
  *
  *   DATABASE_URL=postgresql://…/axion_test pnpm exec vitest run --config vitest.integration.config.ts tests/integration/partners-sync/reprise-origine-formation-postgres.spec.ts
  *
- * Sème ses propres lignes. L'historique d'origine est non supprimable : la base doit être jetable.
+ * Sème puis retire ses propres lignes ; l'historique d'origine reste : la base doit être jetable.
  * Sans `DATABASE_URL` jetable, il est sauté.
  */
 import { randomUUID } from "node:crypto";
@@ -109,8 +109,20 @@ describe.skipIf(!jetable)("reprise de l'origine sur Postgres réel", () => {
     }
   });
 
+  // Le contrôle volumétrique suivant exige une base sans client étranger : on retire nos lignes.
+  // Le journal d'origine, en ajout seul, reste : il ne pointe vers aucune table.
   afterAll(async () => {
-    await prisma?.$disconnect();
+    if (!prisma) return;
+    const factures = ventes.map((v) => v.factureId);
+    await prisma.commissionApporteur.deleteMany({ where: { apporteurId } });
+    await prisma.venteOrigine.deleteMany({ where: { factureId: { in: factures } } });
+    await prisma.factureFormation.deleteMany({ where: { id: { in: factures } } });
+    await prisma.devis.deleteMany({ where: { id: { in: ventes.map((v) => v.devisId) } } });
+    await prisma.client.deleteMany({ where: { id: clientId } });
+    await prisma.presentationEntreprise.deleteMany({ where: { id: presentationId } });
+    await prisma.crmReseauSynchro.deleteMany({ where: { apporteurId } });
+    await prisma.apporteurReseau.deleteMany({ where: { id: apporteurId } });
+    await prisma.$disconnect();
   });
 
   it("la formation déclarée reste sans origine et « à vérifier », à chaque passage", async () => {

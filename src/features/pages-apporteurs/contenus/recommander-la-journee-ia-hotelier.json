@@ -1,0 +1,351 @@
+{
+  "slug": "recommander-la-journee-ia-hotelier",
+  "titre": "Comment présenter La Journée IA à un hôtelier ?",
+  "description": "Remplissage, demandes de groupes, chambres à préparer, arrivées à la réception : des sujets concrets pour parler de La Journée IA à un hôtelier.",
+  "h1": "Comment présenter La Journée IA à un hôtelier ?",
+  "h1Accent": "hôtelier",
+  "reponse": "Abordez l'hébergement : les tarifs selon les dates, les groupes, les chambres à tenir prêtes et l'accueil. Si le sujet lui parle, proposez de le présenter à Axion-IA.com, qui s'occupe ensuite de tout l'échange.",
+  "chapo": "Un hôtelier ne s'arrête jamais à une seule tâche : la réception sonne pendant qu'il regarde son planning. Parlez-lui de moments précis de sa journée.",
+  "fil": "Auprès d'un hôtelier",
+  "illustration": {
+    "nom": "guichet",
+    "mots": ["Réservation", "Chambres", "Accueil"],
+    "taille": "pme"
+  },
+  "faitMetier": {
+    "texte": "Une arrivée avancée ou un départ anticipé peut rendre la feuille de ménage du matin fausse avant la mi-journée.",
+    "sources": [
+      {
+        "type": "site",
+        "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+        "citation": "Un client prolonge, un autre part plus tôt, une arrivée est avancée : la feuille est périmée avant midi"
+      }
+    ]
+  },
+  "casLies": ["SP-29", "SP-30", "SP-31", "ME-25", "ME-40"],
+  "sections": [
+    {
+      "id": "cas",
+      "intertitre": "Quels moments de l'hôtel prendre en exemple ?",
+      "accent": "moments",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "cas-concrets",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Une famille tient trois hôtels. Le lundi, la fille des fondateurs ouvre trois logiciels et un cahier"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Une entreprise demande des chambres, une salle, des repas et une activité pour un séminaire"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Un client prolonge, un autre part plus tôt, une arrivée est avancée : la feuille est périmée avant midi"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Les jours de salon ou de fête locale, il lui arrive d'oublier une hausse"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Le client arrive, la réceptionniste cherche sa réservation, demande l'heure d'arrivée, l'immatriculation"
+          }
+        ],
+        "intro": "Ces situations types montrent un samedi analysé trop tard, une proposition de groupe envoyée après celle du concurrent, un plan de ménage périmé, un tarif oublié un jour de salon et une réception encombrée."
+      }
+    },
+    {
+      "id": "questions",
+      "intertitre": "Que lui demander entre deux arrivées ?",
+      "accent": "demander",
+      "fond": "sable",
+      "bloc": {
+        "type": "bulles",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Une famille tient trois hôtels. Le lundi, la fille des fondateurs ouvre trois logiciels et un cahier"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Une entreprise demande des chambres, une salle, des repas et une activité pour un séminaire"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Un client prolonge, un autre part plus tôt, une arrivée est avancée : la feuille est périmée avant midi"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Le client arrive, la réceptionniste cherche sa réservation, demande l'heure d'arrivée, l'immatriculation"
+          }
+        ],
+        "bulles": [
+          {
+            "question": "Comment savez-vous, le matin, quelles dates remplissent mal ?",
+            "origine": "cas-publie"
+          },
+          {
+            "question": "Une demande de groupe arrive : en combien d'étapes la proposition se monte-t-elle ?",
+            "origine": "cas-publie"
+          },
+          {
+            "question": "Que se passe-t-il quand un client reste une nuit de plus ?",
+            "origine": "cas-publie"
+          },
+          {
+            "question": "Que demandez-vous encore au comptoir que vous auriez pu savoir avant ?",
+            "origine": "cas-publie"
+          }
+        ]
+      }
+    },
+    {
+      "id": "offre",
+      "intertitre": "Pourquoi lui proposer La Journée IA ?",
+      "accent": "proposer",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "offre",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Le directeur approuve chaque changement de tarif avant application"
+          }
+        ],
+        "paragraphes": [
+          "La journée regarde comment son établissement fonctionne vraiment et ce qui pourrait l'alléger, pour ses marges comme pour ses équipes. Rien n'est promis d'avance.",
+          "Dans les exemples du site, c'est une personne qui approuve chaque changement de tarif. Pour toute autre question, Axion-IA.com répond directement au dirigeant."
+        ]
+      }
+    },
+    {
+      "id": "camping",
+      "intertitre": "Et pour un camping ou une résidence de tourisme ?",
+      "accent": "camping",
+      "fond": "peche",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Les jours de salon ou de fête locale, il lui arrive d'oublier une hausse"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Le client arrive, la réceptionniste cherche sa réservation, demande l'heure d'arrivée, l'immatriculation"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Un client prolonge, un autre part plus tôt, une arrivée est avancée : la feuille est périmée avant midi"
+          }
+        ],
+        "paragraphes": [
+          "Les fiches sur le ménage, les tarifs et l'accueil citent aussi le camping ou la résidence de tourisme parmi les activités concernées.",
+          "Prenez la saison en compte : mieux vaut évoquer le sujet hors des semaines les plus chargées."
+        ]
+      }
+    },
+    {
+      "id": "tailles",
+      "intertitre": "Quels établissements avoir en tête ?",
+      "accent": "établissements",
+      "fond": "sable",
+      "bloc": {
+        "type": "exemples",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Une famille tient trois hôtels. Le lundi, la fille des fondateurs ouvre trois logiciels et un cahier"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Le client arrive, la réceptionniste cherche sa réservation, demande l'heure d'arrivée, l'immatriculation"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Un client prolonge, un autre part plus tôt, une arrivée est avancée : la feuille est périmée avant midi"
+          }
+        ],
+        "exemples": [
+          {
+            "titre": "Un groupe familial de deux ou trois hôtels",
+            "texte": "La direction veut voir remplissage et heures de ménage de chaque adresse sans ouvrir plusieurs logiciels.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Un camping avec accueil, bar et locatifs",
+            "texte": "Le samedi concentre départs, entretien et nouvelles familles : l'ordre des tâches change sans cesse.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Un hôtel tenu par un couple",
+            "texte": "La même personne répond, encaisse et prépare les chambres. Elle aimerait connaître l'heure d'arrivée à l'avance.",
+            "taille": "petite"
+          }
+        ]
+      }
+    },
+    {
+      "id": "decide",
+      "intertitre": "Qui décide dans un établissement ?",
+      "accent": "décide",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Le directeur approuve chaque changement de tarif avant application"
+          }
+        ],
+        "paragraphes": [
+          "Souvent le propriétaire exploitant. Dans un établissement plus structuré, un directeur ou un responsable de l'hébergement instruit la question avant de la soumettre.",
+          "Demandez simplement à la personne que vous connaissez à qui revient ce choix, et déclarez l'établissement où vous l'avez rencontrée."
+        ]
+      }
+    },
+    {
+      "id": "prudence",
+      "intertitre": "Qu'évitez-vous de lui dire ?",
+      "accent": "dire",
+      "fond": "peche",
+      "bloc": {
+        "type": "coches",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "promesse sur les prix, les délais, les résultats"
+          }
+        ],
+        "croixDes": 0,
+        "points": [
+          "Aucun taux de remplissage attendu ni recette supplémentaire annoncée.",
+          "Aucune promesse de remplacer une personne à la réception.",
+          "Aucune critique de son logiciel de réservation.",
+          "Aucun rabais ni conditions commerciales au nom de la société."
+        ]
+      }
+    },
+    {
+      "id": "insee",
+      "intertitre": "Sous quel code l'Insee classe-t-il les hôtels ?",
+      "accent": "code",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "sites-officiels",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          }
+        ],
+        "sites": [
+          {
+            "nom": "Insee, code 55.10Z (nomenclature de 2008)",
+            "adresse": "https://www.insee.fr/fr/metadonnees/nafr2/sousClasse/55.10Z",
+            "texte": "Hôtels et hébergement similaire."
+          }
+        ]
+      }
+    },
+    {
+      "id": "commission",
+      "intertitre": "Combien vaut une présentation réussie ?",
+      "accent": "réussie",
+      "fond": "sable",
+      "bloc": {
+        "type": "formule",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.2"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          }
+        ],
+        "forme": "courte"
+      }
+    }
+  ],
+  "liens": [
+    {
+      "type": "cas",
+      "id": "SP-29"
+    },
+    {
+      "type": "cas",
+      "id": "SP-30"
+    },
+    {
+      "type": "cas",
+      "id": "SP-31"
+    },
+    {
+      "type": "cas",
+      "id": "ME-25"
+    },
+    {
+      "type": "cas",
+      "id": "ME-40"
+    },
+    {
+      "type": "page",
+      "slug": "secteurs-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "la-journee-ia-ce-que-vous-recommandez"
+    },
+    {
+      "type": "site",
+      "href": "/fr/journee-ia",
+      "libelle": "La page de La Journée IA"
+    },
+    {
+      "type": "site",
+      "href": "/fr/cas-concrets",
+      "libelle": "Tous les cas concrets"
+    }
+  ],
+  "appel": {
+    "intertitre": "Vous connaissez un hôtel où tout se joue à la réception ?",
+    "accent": "réception",
+    "texte": "Prenez un rendez-vous et racontez-nous ce que vous avez vu de son quotidien."
+  },
+  "avantages": [],
+  "misAJour": "2026-12-27"
+}

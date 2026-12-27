@@ -42,6 +42,9 @@ export const GROUPE_G2 = {
     "questionnaire-cadrage-recu",
     // Texte écrit à la main : la salutation est celle de la personne qui écrit.
     "email-manuel",
+    // Espace client entreprise (ADR 0086, lot L3).
+    "espace-client-invitation",
+    "espace-client-lien",
   ] as const,
   dettes: {
     nonMigre: [
@@ -74,6 +77,8 @@ export const GROUPE_G2 = {
       "questionnaire-cadrage-recu",
       // Le châssis n'émet pas `data-destinataire`, comme les autres.
       "email-manuel",
+      "espace-client-invitation",
+      "espace-client-lien",
     ],
     salutationHorsOuverture: [
       "roi-report",

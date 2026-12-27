@@ -1,6 +1,7 @@
 # ADR 0044 — Portail entreprise : le périmètre avant la première ligne de code
 
-- **Statut** : **PROPOSÉ — attend l'arbitrage de Will**
+- **Statut** : **ACCEPTÉ (option A, seuil 5), avec réserve** (voir « Décision » en fin de document)
+- **Décidé le** : 2026-12-27, par le dirigeant. Suite : ADR 0086
 - **Date** : 2026-08-17
 - **Auteur** : Claude, en ouvrant la porte d'audit du Lot 11
 - **Référence** : `_PLANS/2026-08-15_PLAN-CONSOLE-PARCOURS-GUIDE.md` §11, `prisma/schema.prisma` (`PortailAcces`, `TrainingSession.interEntreprises`), `src/server/qualiopi/portail/portail-service.ts`
@@ -87,11 +88,11 @@ sincérité — c'est-à-dire tout ce qui en fait un indicateur.
 **Recommandation : A**, avec la phrase de masquage rendue à l'écran — un chiffre
 absent sans explication se lit comme un défaut de l'outil.
 
-## ⛔ Décision attendue
+## Décision
 
-Les deux points ci-dessus sont **des décisions juridiques et de politique de
-données**, pas des choix d'implémentation.
+1. **Responsable de traitement : option A.** L'organisme reste responsable de traitement, sans avenant aux conventions.
+2. **Satisfaction : option A**, seuil de 5 répondants, avec la phrase de masquage à l'écran. Le même seuil vaut pour la présence agrégée.
 
-**Tant qu'ils ne sont pas tranchés, le Lot 11 ne doit pas être commencé.** Le
-périmètre `Enrollment.clientId` (et non `session.clientId`) est en revanche un
-fait technique établi : il vaudra quelle que soit la décision.
+**Réserve.** La convention ne prévoit pas expressément la remise d'attestations nominatives à l'employeur par un espace en ligne. Le traitement est tenu pour compatible avec sa finalité, **à faire valider par une relecture juridique**. Tant que cette relecture n'est pas faite, les attestations et certificats nominatifs ne sont montrés qu'à l'entreprise **financeur ou commanditaire de l'inscription**. Les stagiaires sont informés avant la première ouverture d'un espace qui les concerne.
+
+Le périmètre par inscription (`Enrollment.clientId` en inter-entreprises, jamais `session.clientId` seul) est un fait technique, indépendant de ces choix. L'ADR 0086 porte les autres décisions, l'interrupteur et l'ordre des lots.

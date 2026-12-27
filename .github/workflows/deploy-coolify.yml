@@ -503,6 +503,7 @@ jobs:
             REDIS_URL=redis://stub.invalid:6379
             BUILD_SSG_VILLES_INDEXABLE_ONLY=true
             SKIP_NEXT_TYPECHECK=true
+            SENTRY_DISABLE_AUTO_UPLOAD=${{ vars.SENTRY_ENVOI_CARTES != 'true' }}
             # F32 — lus par des pages SSG, donc évalués AU BUILD. Sans eux,
             # `notFound()` est figé dans l'image et aucun réglage Coolify ne peut
             # le lever. Pilotés par des variables de dépôt pour rester
@@ -575,6 +576,61 @@ jobs:
           nproc || true
           grep -c "^processor" /proc/cpuinfo || true
 
+  # Image du worker bâtie ici et poussée sur GHCR. SANS effet en production : Coolify bâtit toujours
+  # `Dockerfile.worker` depuis les sources. Aucun job n'attend celui-ci.
+  build_worker:
+    name: Image du worker (GHCR)
+    needs: precheck
+    if: needs.precheck.outputs.go == 'true'
+    # Sans groupe de concurrence : GitHub annulerait l'image d'un lot dont le site, lui, partira.
+    # Aucune étape ne met le run en échec : `precheck` compte les jobs rouges, et le job `deploy`
+    # constate lui-même l'absence de l'image.
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v6
+        continue-on-error: true
+      - uses: docker/setup-buildx-action@v3
+        continue-on-error: true
+        with:
+          cleanup: false
+          driver-opts: image=mirror.gcr.io/moby/buildkit:buildx-stable-1
+          buildkitd-config-inline: |
+            [registry."docker.io"]
+              mirrors = ["mirror.gcr.io"]
+      - uses: docker/login-action@v4.8.0
+        continue-on-error: true
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Étiquette
+        id: tag
+        run: echo "ref=ghcr.io/${GITHUB_REPOSITORY_OWNER}/axion-ia:worker-sha-${GITHUB_SHA:0:7}" >> "$GITHUB_OUTPUT"
+      - name: Construire et envoyer
+        id: image
+        continue-on-error: true
+        # Sous le délai du job : un délai d'étape est toléré, un délai de job le mettrait en échec.
+        timeout-minutes: 15
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./Dockerfile.worker
+          push: true
+          tags: ${{ steps.tag.outputs.ref }}
+          build-args: |
+            BUILD_SHA=${{ github.sha }}
+          # `mode=min` : garder la même couche `node_modules` d'un lot à l'autre.
+          cache-from: type=registry,ref=ghcr.io/${{ github.repository_owner }}/axion-ia:buildcache-worker
+          cache-to: type=registry,ref=ghcr.io/${{ github.repository_owner }}/axion-ia:buildcache-worker,mode=min
+          provenance: false
+      - name: Signaler une image absente
+        if: ${{ !cancelled() && steps.image.outcome != 'success' }}
+        run: echo "::warning::Image du worker non envoyée sur GHCR."
+
   # 2026-10-08 — la vérification des types sort du `next build` de l'image (2 min de chemin
   # critique en moins) et tourne ICI, en parallèle. `deploy` l'attend : une erreur de types
   # bloque la mise en ligne comme avant. Même commande et même tas que la Gate A.
@@ -627,6 +683,8 @@ jobs:
       packages: write # `latest` est posé ici (étape `garde`)
     outputs:
       site_fini: ${{ steps.attente_site.outputs.site_fini }}
+      # `prete`, `absente` ou `inchangee` : état de l'étiquette `worker-latest` après ce lot.
+      worker_image: ${{ steps.worker_latest.outputs.etat }}
       # `true` : la prod servait déjà ce commit ou un plus récent, rien n'a été envoyé à Coolify.
       saute: ${{ steps.garde.outputs.saute }}
       # P-obs-3b : SHA servi par la prod AVANT ce déploiement (journal : liste des PR du lot).
@@ -905,9 +963,9 @@ jobs:
           #     sur `failed|cancelled-by-user`)
           #   - SSH dump disk+docker Hetzner si HETZNER_SSH_KEY présent
           DEADLINE=$((SECONDS + 1500))  # 25 min
-          POLL_INTERVAL=30  # poll plus rapide pour early-fail efficace
+          POLL_INTERVAL=10  # poll plus rapide pour early-fail efficace
           QUEUED_STREAK=0
-          QUEUED_MAX=10  # 10 polls × 30s = 5 min queued = considéré gelé
+          QUEUED_MAX=30  # 30 polls × 10s = 5 min queued = considéré gelé
           RELANCE_FAITE=0  # relance UNIQUE sur « pull access denied » (cf. attendre_repos)
 
           dump_failure_logs() {
@@ -1167,6 +1225,46 @@ jobs:
           ssh -o BatchMode=yes -o ConnectTimeout=8 root@178.105.55.15 \
             "bash -s -- --appliquer ${COOLIFY_APP_UUID}" < scripts/vps/retirer-anciennes-images-site.sh
 
+      # Posée une fois le site en ligne : l'image du worker n'est jamais en avance sur le site.
+      # Dernière étape du job et jamais bloquante : même absente, elle ne retarde ni la purge ni les
+      # contrôles du site. `forcer` (retour arrière) ne la touche pas : le worker ne recule pas.
+      # La connexion à GHCR faite par la garde vaut encore ici (même machine).
+      - name: Image du worker (worker-latest)
+        id: worker_latest
+        if: ${{ !cancelled() && steps.attente_site.outputs.site_fini == 'true' && steps.garde.outputs.saute != 'true' }}
+        continue-on-error: true
+        timeout-minutes: 2
+        env:
+          IMAGE: ghcr.io/${{ github.repository_owner }}/axion-ia
+          SHA: ${{ github.sha }}
+          REF: ${{ github.ref }}
+          FORCER: ${{ inputs.forcer }}
+        run: |
+          set -uo pipefail
+          if [ "${REF}" != "refs/heads/main" ] || [ "${FORCER:-}" = "true" ]; then
+            echo "etat=inchangee" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          # Seulement si le site sert bien CE commit : Coolify peut dire « finished » avec l'ancienne image.
+          servi=""
+          for chemin in fr api/healthz; do
+            servi=$(curl -sI --max-time 10 "https://axion-ia.com/${chemin}?z=$RANDOM" | tr -d '\r' \
+              | awk -F': ' 'tolower($1)=="x-axion-build-sha" {print $2}' || true)
+            if [[ "${servi}" =~ ^[0-9a-fA-F]{7,40}$ ]]; then break; fi
+            servi=""
+          done
+          source="${IMAGE}:worker-sha-${SHA:0:7}"
+          if [ -n "${servi}" ] && [[ "${SHA}" == "${servi}"* ]]; then
+            # Pas d'attente longue : l'image est prête bien avant le site, ou ne viendra pas.
+            for essai in 1 2 3; do
+              if docker buildx imagetools create -t "${IMAGE}:worker-latest" "${source}"; then
+                echo "etat=prete" >> "$GITHUB_OUTPUT"; exit 0
+              fi
+              [ "${essai}" = "3" ] || sleep 5
+            done
+          fi
+          echo "etat=absente" >> "$GITHUB_OUTPUT"
+          echo "::warning::worker-latest inchangé (image absente, ou site servi différent de ${SHA:0:7})."
+
       # Cache warming (edge) — Audit indexation 2026-06-20, ÉTENDU 2026-06-23.
       # Déplacé dans le job dédié `warm` (voir fin de fichier) et passé de ~40 URLs
       # curées à TOUTE la surface indexable (~1816 villes + hubs + sections, énumérée
@@ -1322,9 +1420,9 @@ jobs:
           # Pas de dump de journal ni de SSH ici : le journal Coolify recopie des secrets
           # (cf. étape du site). On n'affiche que status / created_at / finished_at.
           DEADLINE=$((SECONDS + 1500))  # 25 min
-          POLL_INTERVAL=30
+          POLL_INTERVAL=10
           QUEUED_STREAK=0
-          QUEUED_MAX=10  # 10 relevés × 30 s = 5 min en file = gelé
+          QUEUED_MAX=30  # 30 relevés × 10 s = 5 min en file = gelé
           while [ $SECONDS -lt $DEADLINE ]; do
             RESPONSE=$(curl -fsSL -m 15 \
               -H "Authorization: Bearer ${COOLIFY_API_TOKEN}" \

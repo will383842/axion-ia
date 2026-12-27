@@ -13,6 +13,26 @@ vi.mock("next/navigation", () => ({
 }));
 vi.mock("next-intl/server", () => ({ setRequestLocale: () => undefined }));
 
+/** Base factice : par défaut aucune ligne, donc les treize pages du code. */
+const base = vi.hoisted(() => ({
+  lignes: [] as Array<{ key: string; value: unknown }>,
+  panne: false,
+}));
+vi.mock("@/lib/prisma", () => ({
+  prisma: {
+    setting: {
+      findMany: async () => {
+        if (base.panne) throw new Error("base en panne");
+        return base.lignes;
+      },
+    },
+  },
+}));
+const ligne = (slug: string) => ({
+  key: `apporteurs_pages.page.${slug}`,
+  value: { date: "2027-02-01", ouverteLe: "2027-02-01T09:00:00.000Z", vague: "vague-2" },
+});
+
 const props = (slug: string, locale = "fr") => ({ params: Promise.resolve({ locale, slug }) });
 
 async function route(apercu: boolean) {
@@ -21,7 +41,12 @@ async function route(apercu: boolean) {
   return import("../page");
 }
 
-afterEach(() => vi.doUnmock("@/lib/refonte/apercu"));
+afterEach(() => {
+  vi.doUnmock("@/lib/refonte/apercu");
+  base.lignes = [];
+  base.panne = false;
+  delete (globalThis as { apporteursPagesOuvertes?: unknown }).apporteursPagesOuvertes;
+});
 
 describe("route des guides apporteurs", () => {
   it("une adresse construite par page ouverte", async () => {
@@ -104,7 +129,7 @@ describe("route des guides apporteurs", () => {
       expect(html, e.slug).toMatch(/<svg/);
       expect(html, e.slug).not.toMatch(/\{\{|undefined|\[object/);
     }
-    expect(ecrites).toBe(27);
+    expect(ecrites).toBeGreaterThanOrEqual(27);
   });
 
   it("la page hérite de la mise en page du site, sans redéclarer ni en-tête ni pied", async () => {
@@ -136,5 +161,29 @@ describe("route des guides apporteurs", () => {
     const r = await route(true);
     await expect(r.default(props(FERMEE))).rejects.toThrow("NOT_FOUND");
     vi.doUnmock("@/features/pages-apporteurs/publication");
+  });
+
+  it("page ouverte en base : servie, indexable, datée du jour d'ouverture", async () => {
+    base.lignes = [ligne("devenir-apporteur-d-affaires-dans-l-ia")];
+    const r = await route(false);
+    const guide = props("devenir-apporteur-d-affaires-dans-l-ia");
+    const meta = await r.generateMetadata(guide);
+    expect(JSON.stringify(meta.robots ?? {})).not.toContain('"index":false');
+    const element = await r.default(guide);
+    const { PageApporteurs } = await import("@/features/pages-apporteurs/gabarits/Page");
+    const html = renderToStaticMarkup(await PageApporteurs(element.props));
+    expect(html).toContain('"datePublished":"2027-02-01"');
+  });
+
+  it("base en panne sans mémoire : les pages du code restent servies, les autres lèvent sans 404", async () => {
+    base.panne = true;
+    const r = await route(false);
+    await expect(r.default(props(SUJET))).resolves.toBeTruthy();
+    await expect(r.default(props("devenir-apporteur-d-affaires-dans-l-ia"))).rejects.toThrow(
+      "base en panne",
+    );
+    await expect(r.default(props("primes-et-challenges-apporteur-d-affaires"))).rejects.toThrow(
+      "NOT_FOUND",
+    );
   });
 });

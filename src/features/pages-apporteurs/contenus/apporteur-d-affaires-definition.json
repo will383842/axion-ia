@@ -6,7 +6,7 @@
   "h1Accent": "apporteur",
   "reponse": "C'est une personne indépendante qui signale à une société un acheteur possible pour ses services. Elle ouvre la porte, et la société mène seule la discussion, la signature et la facturation.",
   "fil": "La définition",
-  "misAJour": "2026-12-26",
+  "misAJour": "2026-12-27",
   "illustration": {
     "nom": "porte",
     "mots": ["Signaler", "Laisser conclure"],
@@ -60,6 +60,32 @@
         "paragraphes": [
           "Un dirigeant écoute plus volontiers quelqu'un qu'il connaît qu'un inconnu. L'indication d'un proche fait gagner ce premier moment de confiance.",
           "La société, elle, sait décrire son offre et la défendre. Chacun garde ce qu'il fait bien. Ceci est une information générale, pas un conseil."
+        ]
+      }
+    },
+    {
+      "id": "legal",
+      "intertitre": "L'apport d'affaires est-il légal ?",
+      "accent": "légal",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**1.2** **L'Apporteur n'est investi d'aucun mandat.** Il ne représente pas la Société, ne négocie"
+          }
+        ],
+        "paragraphes": [
+          "Oui. Service-Public, le site officiel de l'administration, décrit cette activité : l'apporteur rapproche une entreprise et un client, sans conclure de contrat au nom de l'une des parties.",
+          "La même fiche précise qu'en cas de litige, le juge n'est pas tenu par le nom que les parties ont donné au contrat.",
+          "Elle ajoute qu'un contrat d'apport d'affaires peut alors être requalifié en un autre type de contrat.",
+          "D'où l'utilité d'un contrat écrit et d'un rôle tenu comme il est décrit : signaler, puis laisser la société conclure."
         ]
       }
     },
@@ -300,6 +326,24 @@
   "droit": [
     {
       "phrase": "Il agit au nom d'autrui",
+      "adresseOfficielle": "https://entreprendre.service-public.gouv.fr/vosdroits/F37410",
+      "luLe": "2026-12-27",
+      "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
+    },
+    {
+      "phrase": "Oui. Service-Public, le site officiel de l'administration, décrit cette activité : l'apporteur rapproche une entreprise et un client, sans conclure de contrat au nom de l'une des parties.",
+      "adresseOfficielle": "https://entreprendre.service-public.gouv.fr/vosdroits/F37410",
+      "luLe": "2026-12-27",
+      "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
+    },
+    {
+      "phrase": "La même fiche précise qu'en cas de litige, le juge n'est pas tenu par le nom que les parties ont donné au contrat.",
+      "adresseOfficielle": "https://entreprendre.service-public.gouv.fr/vosdroits/F37410",
+      "luLe": "2026-12-27",
+      "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
+    },
+    {
+      "phrase": "Elle ajoute qu'un contrat d'apport d'affaires peut alors être requalifié en un autre type de contrat.",
       "adresseOfficielle": "https://entreprendre.service-public.gouv.fr/vosdroits/F37410",
       "luLe": "2026-12-27",
       "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]

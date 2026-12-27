@@ -1,0 +1,291 @@
+{
+  "slug": "presenter-un-proche-ou-sa-propre-entreprise",
+  "titre": "Peut-on présenter un proche ou sa propre entreprise ?",
+  "description": "Entreprise d'un parent ou d'un ami, la vôtre, celle qui vous emploie, un client à vous : ce que le contrat permet de déclarer et ce qu'il refuse.",
+  "h1": "Peut-on présenter un proche ou sa propre entreprise ?",
+  "h1Accent": "proche",
+  "reponse": "Vous pouvez présenter l'entreprise d'un proche, en nous signalant ce lien. La vôtre et celle de votre employeur ne peuvent pas être déclarées, et leur commande n'ouvre aucune commission.",
+  "chapo": "Les premiers noms qui viennent à l'esprit sont souvent les plus proches de vous. Tous ne se traitent pas de la même façon.",
+  "fil": "Proche ou propre entreprise",
+  "illustration": {
+    "nom": "deux-cartes",
+    "mots": ["Ce qui se déclare", "Ce qui est écarté"],
+    "taille": "pme"
+  },
+  "sections": [
+    {
+      "id": "tableau",
+      "intertitre": "Qui pouvez-vous déclarer, cas par cas ?",
+      "accent": "déclarer",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "tableau",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2-11.ts",
+            "citation": "(e) la propre entreprise de l'Apporteur, au sens de l'article 4.5 ter, ou son employeur"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2-11.ts",
+            "citation": "c'est-à-dire une entreprise portant le même numéro SIREN que lui"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Il informe la Société de toute relation d'affaires ou"
+          }
+        ],
+        "entetes": ["L'entreprise en question", "Déclaration possible", "Ce qu'il faut faire"],
+        "lignes": [
+          ["Celle d'un parent ou d'un ami", "Oui", "Signaler le lien"],
+          ["Celle d'un client de votre métier", "Oui", "Signaler la relation d'affaires"],
+          ["La vôtre, même numéro SIREN", "Non", "Ne pas la déclarer"],
+          ["Celle qui vous emploie", "Non", "Ne pas la déclarer"]
+        ]
+      }
+    },
+    {
+      "id": "lien",
+      "intertitre": "Pourquoi annoncer un lien familial ou amical ?",
+      "accent": "lien",
+      "fond": "sable",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Il informe la Société de toute relation d'affaires ou"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**8.4** L'Apporteur ne perçoit de l'entreprise qu'il déclare aucune rémunération, commission ni avantage au"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "L'Apporteur ne déclare que des entreprises dont il a effectivement rencontré ou joint un représentant"
+          }
+        ],
+        "paragraphes": [
+          "Le contrat vous demande d'informer la société de toute relation d'affaires ou d'intérêt avec une entreprise que vous déclarez. Un cousin gérant ou un ami associé en fait partie, par prudence.",
+          "Dites-le dès la déclaration, en une ligne. N'attendez par ailleurs aucun avantage de cette entreprise pour la présentation : la commission vient d'Axion-IA.com seule.",
+          "Le proche ne devient pas une exception : il faut l'avoir réellement rencontré ou joint à ce sujet, et lui avoir parlé de la démarche."
+        ]
+      }
+    },
+    {
+      "id": "propre",
+      "intertitre": "Et l'entreprise dont vous tenez les rênes ?",
+      "accent": "rênes",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2-11.ts",
+            "citation": "(e) la propre entreprise de l'Apporteur, au sens de l'article 4.5 ter, ou son employeur"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2-11.ts",
+            "citation": "c'est-à-dire une entreprise portant le même numéro SIREN que lui"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2-11.ts",
+            "citation": "Ce cas n'est pas un manquement et n'a aucune autre conséquence pour l'Apporteur"
+          }
+        ],
+        "paragraphes": [
+          "Si elle porte votre numéro SIREN, elle est écartée : aucune commission n'est due sur sa commande, y compris depuis votre page ou votre lien personnel. Si elle porte un autre numéro, exposez la situation avant de la déclarer.",
+          "Vous pouvez évidemment acheter une Journée IA pour elle. Ce n'est pas une faute, simplement un achat ordinaire sans rémunération pour vous."
+        ]
+      }
+    },
+    {
+      "id": "employeur",
+      "intertitre": "La société qui vous emploie peut-elle être déclarée ?",
+      "accent": "emploie",
+      "fond": "peche",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2-11.ts",
+            "citation": "(e) la propre entreprise de l'Apporteur, au sens de l'article 4.5 ter, ou son employeur"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Le refus est notifié avec sa catégorie ; il n'emporte aucune autre conséquence et n'est pas un manquement"
+          }
+        ],
+        "paragraphes": [
+          "Non, le contrat refuse sa déclaration. Si vous l'envoyez par mégarde, le refus est notifié avec sa catégorie et n'a pas d'autre suite.",
+          "L'employeur n'est donc pas une porte d'entrée dans votre activité d'apporteur, même si vous savez qu'il a des tâches à simplifier."
+        ]
+      }
+    },
+    {
+      "id": "coches",
+      "intertitre": "Que vérifier avant de saisir un nom ?",
+      "accent": "vérifier",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "coches",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Il informe la Société de toute relation d'affaires ou"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2-11.ts",
+            "citation": "(e) la propre entreprise de l'Apporteur, au sens de l'article 4.5 ter, ou son employeur"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "L'Apporteur ne déclare que des entreprises dont il a effectivement rencontré ou joint un représentant"
+          }
+        ],
+        "points": [
+          "Ce n'est ni votre société ni celle de votre employeur.",
+          "Vous avez échangé avec une personne de l'établissement.",
+          "Le lien familial ou commercial est indiqué.",
+          "Aucune contrepartie ne vous est promise par l'entreprise."
+        ]
+      }
+    },
+    {
+      "id": "exemples",
+      "intertitre": "Que donnent ces règles sur le terrain ?",
+      "accent": "terrain",
+      "fond": "sable",
+      "bloc": {
+        "type": "exemples",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Il informe la Société de toute relation d'affaires ou"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2-11.ts",
+            "citation": "c'est-à-dire une entreprise portant le même numéro SIREN que lui"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "L'Apporteur ne déclare que des entreprises dont il a effectivement rencontré ou joint un représentant"
+          }
+        ],
+        "exemples": [
+          {
+            "titre": "Une imprimerie dirigée par votre belle-sœur",
+            "texte": "Vous la déclarez après en avoir parlé avec elle, et vous mentionnez la parenté. La déclaration suit ensuite le chemin habituel.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Un grossiste client régulier de votre cabinet de conseil",
+            "texte": "La déclaration reste possible. Vous signalez qu'il vous paie des missions, pour que la société connaisse cet intérêt.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Une société de services que vous gérez vous-même",
+            "texte": "Aucune déclaration si elle porte votre numéro SIREN : elle commande alors comme n'importe quel client. Avec un autre numéro, posez-nous la question avant.",
+            "taille": "petite"
+          }
+        ]
+      }
+    },
+    {
+      "id": "faute",
+      "intertitre": "Un refus est-il retenu contre vous ?",
+      "accent": "refus",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Le refus est notifié avec sa catégorie ; il n'emporte aucune autre conséquence et n'est pas un manquement"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2-11.ts",
+            "citation": "Ce cas n'est pas un manquement et n'a aucune autre conséquence pour l'Apporteur"
+          }
+        ],
+        "paragraphes": [
+          "Non. Un refus au titre de ces cas n'est pas un manquement et n'entraîne rien d'autre. Vous pouvez déclarer librement d'autres entreprises le lendemain.",
+          "Une situation ambiguë, par exemple une société où vous détenez des parts sans la diriger, mérite d'être exposée avant la déclaration. Posez la question par écrit et gardez la réponse."
+        ]
+      }
+    }
+  ],
+  "questionsIntertitre": "Que se demande-t-on le plus souvent sur ces liens ?",
+  "questions": [
+    {
+      "question": "Mon ami dirigeant peut-il me remercier par une somme ou un cadeau ?",
+      "reponse": "Aucune rémunération ni avantage venant de l'entreprise déclarée n'est admis au titre de la présentation. Refusez et signalez la proposition.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**8.4** L'Apporteur ne perçoit de l'entreprise qu'il déclare aucune rémunération, commission ni avantage au"
+        }
+      ]
+    },
+    {
+      "question": "Que faire si le lien apparaît après la déclaration ?",
+      "reponse": "Informez la société sans attendre, par écrit. Le contrat vous demande de signaler les relations qui vous lient à une entreprise déclarée. Sans ce signalement, la commission de cette affaire n'est pas due.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Il informe la Société de toute relation d'affaires ou"
+        }
+      ]
+    }
+  ],
+  "liens": [
+    {
+      "type": "page",
+      "slug": "salarie-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "accord-du-dirigeant-avant-de-donner-son-contact"
+    },
+    {
+      "type": "page",
+      "slug": "trouver-des-entreprises-a-presenter"
+    },
+    {
+      "type": "page",
+      "slug": "contrat-apporteur-d-affaires-clause-par-clause"
+    },
+    {
+      "type": "site",
+      "href": "/fr/devenir-commercial-ia",
+      "libelle": "La page d'entrée des apporteurs"
+    }
+  ],
+  "appel": {
+    "intertitre": "Un nom vous fait hésiter ?",
+    "accent": "hésiter",
+    "texte": "Exposez la situation au rendez-vous avant de saisir quoi que ce soit dans votre espace."
+  },
+  "avantages": [],
+  "misAJour": "2026-12-27"
+}

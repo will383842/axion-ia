@@ -162,12 +162,12 @@ describe("la suite Vitest tourne une fois, en 5 morceaux fusionnés par « Gate 
     expect(lignesQuiLancentVitest(gateA!)).toEqual([]);
   });
 
-  it("la matrice n'est ni muette ni conditionnelle ; seule la couverture attend Gate A (CI-LOT1, 2026-12-20)", () => {
+  it("la matrice n'est ni muette ni conditionnelle ; elle part sans attendre Gate A (2026-12-27)", () => {
     expect(morceaux).not.toMatch(/continue-on-error/);
     // Clés de niveau JOB (4 espaces) : le `if:` de l'étape d'upload est légitime.
-    // Dépendances admises : `portee` (audit débit C2) et Gate A (CI-LOT1, 2026-12-20 : une PR dont
-    // Gate A est rouge n'allume plus les cinq morceaux pour rien).
-    expect(morceaux!.match(/^ {4}needs:.*$/gm)).toEqual(["    needs: [portee, gate-a]"]);
+    // Seule dépendance admise : `portee` (audit débit C2). Gate A n'est plus attendue (2026-12-27) : cela
+    // retardait chaque PR verte de 3,4 min ; sur une PR rouge, le `coupe-circuit` annule le run.
+    expect(morceaux!.match(/^ {4}needs:.*$/gm)).toEqual(["    needs: portee"]);
     // Seules conditions admises : pas sur un push vers main (la PR l'a déjà passé ; passage quotidien
     // planifié), pas sur une PR en BROUILLON (CI-LOT1, 2026-11-08 — relancé par `ready_for_review`),
     // et pas sur une PR de documents de suivi seulement (`portee.lourd == 'false'`, C2).
@@ -183,7 +183,7 @@ describe("la suite Vitest tourne une fois, en 5 morceaux fusionnés par « Gate 
       .replace(/\s+/g, " ")
       .trim();
     expect(condition).toBe(
-      "${{ !cancelled() && needs.portee.result == 'success' && (github.event_name != 'pull_request' || needs.gate-a.result == 'success') && github.event_name != 'push' && needs.portee.outputs.lourd != 'false' && needs.portee.outputs.pages_seulement != 'true' && (github.event_name != 'pull_request' || github.event.pull_request.draft == false) }}",
+      "${{ !cancelled() && needs.portee.result == 'success' && github.event_name != 'push' && needs.portee.outputs.lourd != 'false' && needs.portee.outputs.pages_seulement != 'true' && (github.event_name != 'pull_request' || github.event.pull_request.draft == false) }}",
     );
   });
 

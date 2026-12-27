@@ -8,6 +8,7 @@ import {
 } from "@/lib/commercial-application/reponse-entrante";
 import { dechiffrerParoleOuNull } from "@/lib/chiffrer-parole";
 import { decryptPii } from "@/lib/pii-crypto";
+import { lireLotsDe } from "@/features/apporteurs-reseau/challenge-recompenses";
 import { rappelGardeActif } from "@/server/equipe/demandes/rappel-garde";
 import { prisma } from "@/lib/prisma";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
@@ -142,6 +143,8 @@ export interface ExportReseauApporteur {
         readonly le: Date;
       }>;
     }>;
+    /** Lots reçus à la place du virement d'une prime, adresse et preuve de remise comprises. */
+    readonly lotsChallenge?: Awaited<ReturnType<typeof lireLotsDe>>;
     /** Versements de ses primes à plusieurs niveaux (niveau, montant HT, statut, date). */
     readonly versementsChallenge?: ReadonlyArray<{
       readonly palierRang: number;
@@ -829,6 +832,7 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
   const primes = a ? await lirePrimesDeChallenge(a.id) : [];
   const originesVentes = a ? await lireOriginesVentes(a.id) : [];
   const versements = a ? await lireVersementsDeChallenge(a.id) : [];
+  const lots = a ? await lireLotsDe(a.id) : [];
   // Pages des collaborateurs (M1a) : tables pas encore migrées (fenêtre app/worker) : `null`.
   const brouillon = a
     ? await Promise.resolve(
@@ -1038,6 +1042,7 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
                 })),
               }
             : {}),
+          ...(lots.length ? { lotsChallenge: lots } : {}),
           annoncesChallenge: annonces.map((x) => ({ issue: x.issue, creeLe: x.creeAt })),
           primesChallenge: primes.map((p) => ({
             statut: p.statut,

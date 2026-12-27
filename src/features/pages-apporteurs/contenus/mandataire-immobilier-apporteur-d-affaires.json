@@ -1,0 +1,351 @@
+{
+  "slug": "mandataire-immobilier-apporteur-d-affaires",
+  "misAJour": "2026-12-27",
+  "titre": "Mandataire immobilier : présenter une offre aux PME ?",
+  "description": "Mandataire immobilier indépendant : passer des particuliers aux dirigeants, à partir des locaux et des voisins d'entreprise que vous croisez.",
+  "h1": "Mandataire immobilier : présenter une offre aux PME ?",
+  "h1Accent": "PME",
+  "reponse": "Oui, si votre immatriculation est active. Vous présentez des dirigeants que vous croisez pour leurs locaux, sans lien avec vos mandats.",
+  "chapo": "Vos journées se passent surtout avec des familles. Quelques rencontres, pourtant, mettent un chef d'entreprise en face de vous.",
+  "fil": "Mandataire immobilier",
+  "illustration": {
+    "nom": "carnet",
+    "mots": ["Locaux d'entreprise", "Déjà immatriculé", "Voisins commerçants"],
+    "taille": "pme"
+  },
+  "sections": [
+    {
+      "id": "croises",
+      "intertitre": "Quels dirigeants croisez-vous déjà ?",
+      "accent": "dirigeants",
+      "fond": "sable",
+      "bloc": {
+        "type": "coches",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "a effectivement rencontré ou joint un"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          }
+        ],
+        "points": [
+          "Le responsable qui cherche un entrepôt plus grand pour absorber ses commandes.",
+          "Le promoteur ou le constructeur avec qui vous montez des programmes.",
+          "Le gérant qui vend sa maison et vous parle de son équipe en signant."
+        ]
+      }
+    },
+    {
+      "id": "particuliers",
+      "intertitre": "Comment passer des familles aux chefs d'entreprise ?",
+      "accent": "familles",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "a effectivement rencontré ou joint un"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Aucune réservation ni aucune attribution ne peut porter sur un établissement que la Société connaît déjà"
+          }
+        ],
+        "paragraphes": [
+          "Ne transformez pas une estimation de pavillon en démarche commerciale. Retenez seulement les personnes qui dirigent une structure et évoquent leur organisation.",
+          "Une visite de bureaux à louer est un bon moment : on y parle d'effectifs, d'accueil, de rangement et de ce qui déborde."
+        ]
+      }
+    },
+    {
+      "id": "entreprise",
+      "intertitre": "Et si vous faites de l'immobilier d'entreprise ?",
+      "accent": "immobilier d'entreprise",
+      "fond": "sable",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "a effectivement rencontré ou joint un"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          }
+        ],
+        "paragraphes": [
+          "Bureaux, locaux d'activité, plateaux à diviser : ici, chaque dossier vous assoit face à un dirigeant. Vous savez combien de postes il lui faut, où il veut grandir et ce qui coince dans ses murs actuels.",
+          "Vous l'avez donc réellement rencontré, ce que le contrat attend avant une déclaration. Tenez pourtant la recommandation à l'écart de la négociation du bail ou de la vente."
+        ]
+      }
+    },
+    {
+      "id": "immatriculation",
+      "intertitre": "Votre immatriculation suffit-elle ?",
+      "accent": "immatriculation",
+      "fond": "peche",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "numéro SIREN valide et actif (entreprise non cessée au répertoire"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "ni à un statut ou à une réglementation professionnelle"
+          }
+        ],
+        "paragraphes": [
+          "Le contrat demande un SIREN actif. Il vous fait aussi déclarer que cette activité ne heurte aucune règle propre à votre métier.",
+          "C'est à vous de le vérifier avant de signer ; cette page n'affirme rien sur les règles de votre profession."
+        ]
+      }
+    },
+    {
+      "id": "reseau",
+      "intertitre": "Est-ce compatible avec votre réseau ?",
+      "accent": "réseau",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "ni à un statut ou à une réglementation professionnelle"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**Aucune exclusivité n'est consentie**"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Il ne se présente pas comme salarié, mandataire, agent ou représentant"
+          }
+        ],
+        "paragraphes": [
+          "Relisez votre contrat de mandataire avant tout. Une enseigne peut limiter les activités que vous ajoutez.",
+          "Côté Axion-IA.com, aucune exclusivité n'est demandée. Vous vous présentez comme apporteur d'affaires indépendant, jamais comme salarié ou représentant."
+        ]
+      }
+    },
+    {
+      "id": "parler",
+      "intertitre": "Comment en parler ?",
+      "accent": "parler",
+      "fond": "sable",
+      "bloc": {
+        "type": "frise",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "La réservation naît de la **déclaration** de l'entreprise"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "de la transmission de ses coordonnées et de sa finalité"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2-11.ts",
+            "citation": "**Validation par la réservation d'un rendez-vous.**"
+          }
+        ],
+        "etapes": [
+          {
+            "titre": "Séparer les sujets",
+            "texte": "Finissez d'abord la visite ou l'estimation pour laquelle vous êtes là."
+          },
+          {
+            "titre": "Poser une question",
+            "texte": "Demandez ce qui prend le plus de temps à l'équipe en ce moment."
+          },
+          {
+            "titre": "Proposer le contact",
+            "texte": "Avec son accord, transmettez l'établissement par votre lien personnel."
+          },
+          {
+            "titre": "Rester à votre place",
+            "texte": "Le dirigeant réserve son rendez-vous lui-même, quand il le souhaite."
+          }
+        ]
+      }
+    },
+    {
+      "id": "offre",
+      "intertitre": "Que dire de La Journée IA sans la vendre ?",
+      "accent": "vendre",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "offre",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "ne discute, ne présente, ne chiffre et ne commente"
+          }
+        ],
+        "paragraphes": [
+          "Une phrase suffit : une journée dans les locaux, avec un audit le matin et une formation des équipes l'après-midi.",
+          "Vous n'avez pas de mandat sur cette offre. Toute question sur le prix ou le contenu revient à Axion-IA.com."
+        ]
+      }
+    },
+    {
+      "id": "exemples",
+      "intertitre": "Quels contacts méritent une fiche ?",
+      "accent": "fiche",
+      "fond": "peche",
+      "bloc": {
+        "type": "exemples",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.3"
+          }
+        ],
+        "exemples": [
+          {
+            "titre": "Une entreprise de logistique en quête d'un entrepôt",
+            "texte": "Préparations, tournées et bons de livraison à rapprocher.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Un promoteur régional",
+            "texte": "Permis, lots et réclamations d'acquéreurs à suivre par programme.",
+            "taille": "pme"
+          },
+          {
+            "titre": "L'opticien qui vous demande un second local",
+            "texte": "Devis, mutuelles et commandes de verres à saisir entre deux clients.",
+            "taille": "petite"
+          }
+        ]
+      }
+    },
+    {
+      "id": "somme",
+      "intertitre": "Qu'est-ce qui vous est payé ?",
+      "accent": "payé",
+      "fond": "mocha",
+      "bloc": {
+        "type": "formule",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.2"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Forfait de 500 € HT par Journée IA"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**15 % du montant hors taxes facturé** : (a) des frais de mise en service"
+          }
+        ],
+        "forme": "courte"
+      }
+    }
+  ],
+  "questionsIntertitre": "Que veut savoir un mandataire avant de commencer ?",
+  "questions": [
+    {
+      "question": "Faut-il abandonner mes ventes en cours pour vous ?",
+      "reponse": "Non. Vous organisez librement vos journées et aucun volume ne vous est fixé.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**Aucun objectif, aucun quota, aucun volume minimum ne lui est assigné.**"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Il organise librement son activité, ses horaires"
+        }
+      ]
+    },
+    {
+      "question": "Qui supporte mes déplacements ?",
+      "reponse": "Vous seul. Le contrat ne prévoit ni remboursement ni avance.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "L'Apporteur supporte seul ses frais"
+        }
+      ]
+    },
+    {
+      "question": "Puis-je déclarer un établissement sans avoir parlé à personne ?",
+      "reponse": "Non. Une vitrine aperçue ne suffit pas : il faut avoir rencontré ou joint quelqu'un de l'entreprise.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "a effectivement rencontré ou joint un"
+        }
+      ]
+    }
+  ],
+  "liens": [
+    {
+      "type": "page",
+      "slug": "siren-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "courtier-energie-telecoms-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "trouver-des-entreprises-a-presenter"
+    },
+    {
+      "type": "page",
+      "slug": "recommander-la-journee-ia-agence-immobiliere"
+    },
+    {
+      "type": "site",
+      "href": "/fr/journee-ia",
+      "libelle": "La page de La Journée IA"
+    }
+  ],
+  "appel": {
+    "intertitre": "Un local visité vous a fait penser à quelqu'un ?",
+    "accent": "local",
+    "texte": "Réservez un rendez-vous et venez avec votre contrat de réseau relu."
+  },
+  "avantages": []
+}
