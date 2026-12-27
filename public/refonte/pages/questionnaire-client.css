@@ -43,7 +43,9 @@
 }
 .esp .qc-fig {
   margin: 0 2px;
-  height: 176px;
+  /* Proportion, pas hauteur fixe : à 768 px, une hauteur de 176 px rognait le haut et le bas du dessin. */
+  aspect-ratio: 2 / 1;
+  min-height: 176px;
   border-radius: 24px;
   overflow: hidden;
   transform: rotate(-1.4deg);
@@ -61,6 +63,34 @@
 @media (max-width: 899px) {
   .esp .qc-ouvert:has(.q-etape) .qc-fig {
     display: none;
+  }
+}
+
+@media (min-width: 560px) and (max-width: 899px) {
+  .esp .qc-fig {
+    aspect-ratio: 8 / 5;
+  }
+}
+
+/* Un mot ne se coupe jamais dans un bouton ni une tuile (`.esp` autorise la coupure partout) : le mot entier fixe la
+   largeur, et le retrait se réduit sur les petits téléphones. Les choix (textes du client) gardent la coupure. */
+.esp .qc :is(button, .q-tuiles li) {
+  overflow-wrap: break-word;
+}
+.esp .qc [role="group"] button {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 379px) {
+  .esp .qc .q-etape .sticky button {
+    gap: 6px;
+    padding-inline: 12px;
+    font-size: 1.0625rem;
+  }
+}
+/* « Enregistré » (1,5 s) prend la place de l'étiquette « Questionnaire » au téléphone, au lieu de la recouvrir. */
+@media (max-width: 479px) {
+  .p27[data-page="questionnaire-client"] .sh:has([role="status"].opacity-100) .hd-lbl {
+    opacity: 0;
   }
 }
 
@@ -206,6 +236,15 @@
 .esp .qc .q-tuiles li > span:last-child {
   font-size: 1rem;
   line-height: 1.2;
+}
+/* Sous 380 px, « confidentiel » ne tient pas à côté de l'icône : l'icône passe au-dessus. */
+@media (max-width: 379px) {
+  .esp .qc .q-tuiles li {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 8px 10px 10px;
+  }
 }
 .esp .qc .q-commencer {
   width: 100%;

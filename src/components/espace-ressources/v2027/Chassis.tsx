@@ -99,6 +99,11 @@ export function Chassis({
         <div
           className={`sh ${classe ?? (avecNav ? "sh-res" : "sh-jeton")} ${large ? "large" : ""}`}
         >
+          {seulEnTete ? (
+            <a className="skip" href="#contenu">
+              Aller au contenu
+            </a>
+          ) : null}
           <header className="hd">
             <div className="hd-in">
               {seulEnTete ? (
@@ -150,7 +155,7 @@ export function Chassis({
           </header>
           {scene && !avecNav ? (
             <div className="us-duo">
-              <div className="mn" id="contenu">
+              <div className="mn" id="contenu" {...(seulEnTete ? { tabIndex: -1 } : {})}>
                 {children}
               </div>
               <div className="us-vis">
@@ -158,7 +163,7 @@ export function Chassis({
               </div>
             </div>
           ) : (
-            <div className="mn" id="contenu">
+            <div className="mn" id="contenu" {...(seulEnTete ? { tabIndex: -1 } : {})}>
               {children}
             </div>
           )}
