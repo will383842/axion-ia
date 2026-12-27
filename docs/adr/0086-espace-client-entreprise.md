@@ -168,6 +168,20 @@ Il faut une migration additive (par exemple `retiree_le` et l'origine de l'adres
 9. **Lecture** : 50 dernières lignes dans l'onglet de la fiche, droit `gerer_espace_client`. L'entreprise ne voit jamais ce journal. L'export d'une personne rend les lignes de ses propres accès, sans l'identifiant de l'auteur.
 10. **Sans émetteur pour l'instant** : `piece_ouverte` (avec le type et l'identifiant de la pièce) et `changement_espace`.
 
+## Précisions apportées par L7 (lecture et téléchargement)
+
+La lecture vit dans `src/server/espace-client/lecture/`, le téléchargement dans `src/server/espace-client/pieces/servir.ts`. Ces points l'emportent sur ceux de L1 là où ils diffèrent.
+
+1. **Aucune attestation en V1**, ni complète ni partielle : elle imprime la réussite, le score et les réserves du salarié. Le **certificat de réalisation** n'est servi qu'en session **intra** de l'entreprise ; en inter, il porte l'entreprise de la session. Remplace le point 4 de L1.
+2. **Une seule porte** : la liste et le téléchargement passent par la même clause (`lecture/pieces.ts`). Une pièce **annulée, remplacée ou spécimen** n'est jamais servie. Le fichier d'un devis ou d'une facture suit la même règle : la ligne reste, sans bouton.
+3. **Facture d'une place sans client** : servie au seul SIREN de `destinataireSiret`, jamais à l'employeur actuel de l'inscription, qui a pu changer. Sans SIRET, elle n'est servie à personne. Remplace le point 3 de L1. L'avoir suit toujours sa facture.
+4. **Session intra qui a été inter** (trace `qualiopi.session.inter_entreprises`, ou report d'une session inter, qui crée une session intra et y déplace les inscriptions) : ce qui n'y porte pas d'employeur est invisible. Dans une session toujours restée intra, une inscription sans employeur reste visible.
+5. **Date de passage** (`lecture/passage.ts`), pour la fiche et chaque fiche absorbée : la date du dernier passage tracé vers « entreprise » ; sans trace, `null` pour une fiche créée après la trace transactionnelle, sinon une date sûre. Un SIREN remplacé compte comme un passage. Le journal dit « particulier » : aucun périmètre, et une alerte dans la console. Journal illisible : erreur, jamais « rien à montrer ».
+6. **Ouvrir une pièce** : forme, débit par membre, périmètre, présence du fichier, puis accès relu et trace dans une même transaction, puis adresse signée de 120 secondes. **Sans trace, pas de pièce.** Le journal ne dit pas si l'ouverture vient d'une personne ou d'un aperçu automatique : il n'a pas de colonne pour cela.
+7. **Même 404** pour une pièce hors périmètre, hors rôle, annulée, mal formée ou absente. Aucune réponse n'est mise en cache, redirection et 404 compris. La clé de stockage n'est ni affichée ni journalisée. Elle se devine : le bucket doit être privé, à vérifier avant l'ouverture.
+8. **Présence** : « Formation réalisée », sans taux ; le taux individuel n'est même pas lu. Le taux agrégé vient avec L8, figé.
+9. **Pas montrés comme prestations** : un projet perdu ou abandonné (jugement interne), et un devis seul refusé ou expiré, qui reste dans les documents.
+
 ## À faire aux lots suivants
 
 Ces points ne peuvent pas être tenus par un module pur. Chacun conditionne le lot qui le rencontre.

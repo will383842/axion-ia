@@ -199,6 +199,7 @@ describe("🔴 durée de vie des URL pré-signées", () => {
       "app/api/qualiopi/supports/[id]/route.ts",
       "app/api/espace-formateur/kit/[sessionId]/route.ts",
       "app/[locale]/portail/signer/[token]/page.tsx",
+      "server/espace-client/pieces/servir.ts",
     ];
     const trop: string[] = [];
     for (const relatif of SURFACES_NOMINATIVES) {
@@ -230,5 +231,14 @@ describe("🔴 durée de vie des URL pré-signées", () => {
         "authentification. Sur une pièce nominative, sa durée de vie est une " +
         "durée d'exposition.",
     ).toEqual([]);
+  });
+
+  it("espace client : la durée est une constante nommée, que la garde ci-dessus ne lit pas : deux minutes", () => {
+    const source = sansCommentaires(
+      readFileSync(path.join(SRC, "server/espace-client/pieces/servir.ts"), "utf8"),
+    );
+    const [signature] = [...source.matchAll(/getSignedUrlR2\(([^,]+),\s*(\w+)/g)];
+    expect(signature?.[2]).toBe("DUREE_ADRESSE_SIGNEE_S");
+    expect(source).toMatch(/const DUREE_ADRESSE_SIGNEE_S = 120;/);
   });
 });
