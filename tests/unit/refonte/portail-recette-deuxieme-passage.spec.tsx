@@ -45,6 +45,7 @@ const emargement = () =>
           formateurNom: "Formateur Exemple",
           etat: "signable",
           mentions: ["Mention."],
+          mentionVersion: "v3",
         },
       ]}
       signerAction={vi.fn()}

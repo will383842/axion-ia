@@ -93,18 +93,24 @@ const verif = (statut: "annule" | "remplace" | "valide") => ({
 
 describe("un seul en-tête et un seul pied (recette en ligne du 27/12/2026)", () => {
   const css = lire("public/refonte/pages/espaces-connectes.css");
-  const regle =
-    /body:has\(\.p27\[data-page="espace-ressources"\]\) :is\(([^{]*)\)\{display:none !important\}/.exec(
-      css,
-    )?.[1] ?? "";
+  // Une règle par page : jsdom ne sait pas lire un `:is()` imbriqué dans `:has()` et fait échouer les tests d'écran.
+  const regles = ["espace-ressources", "verifier-attestation"].map(
+    (page) =>
+      css
+        .split("\n")
+        .find((l) => l.startsWith(`body:has(.p27[data-page="${page}"]) :is(`))
+        ?.match(/ :is\(([^{]*)\)\{display:none !important\}$/)?.[1] ?? "",
+  );
 
-  it("l'en-tête, le menu du téléphone et le pied du site sont masqués sur l'espace ressources", () => {
-    expect(regle.split(",")).toEqual([
-      '[data-chrome="entete-public"]',
-      '[data-chrome="pied-public"]',
-      ".nv-drawer",
-      ".nv-scrim",
-    ]);
+  it("l'en-tête, le menu du téléphone et le pied du site sont masqués sur l'espace ressources et la vérification", () => {
+    for (const regle of regles) {
+      expect(regle.split(",")).toEqual([
+        '[data-chrome="entete-public"]',
+        '[data-chrome="pied-public"]',
+        ".nv-drawer",
+        ".nv-scrim",
+      ]);
+    }
     expect(lire("src/components/nav/v2027/HeaderV2027.tsx")).toContain(
       'data-chrome="entete-public"',
     );
@@ -112,19 +118,38 @@ describe("un seul en-tête et un seul pied (recette en ligne du 27/12/2026)", ()
   });
 
   it("chaque page porte le repère, un seul logo, et ce logo ramène à l'accueil", () => {
-    const vues = pages().filter(([nom]) => /^(documents|connexion|ressources)/.test(nom));
-    expect(vues.length).toBeGreaterThanOrEqual(5);
+    const vues = pages().filter(([nom]) =>
+      /^(documents|connexion|ressources|valide|annule|remplace)/.test(nom),
+    );
+    expect(vues.length).toBeGreaterThanOrEqual(8);
     for (const [nom, complet] of vues) {
       // Sans les feuilles écrites dans la page : la règle ci-dessus contient elle-même le repère.
       const html = complet.replace(/<style[\s\S]*?<\/style>/g, "");
-      expect(html, nom).toContain('data-page="espace-ressources"');
+      expect(html, nom).toMatch(/data-page="(espace-ressources|verifier-attestation)"/);
       expect(html.match(/class="logo-img"/g), nom).toHaveLength(1);
       const lien = /<a[^>]*class="logo"[^>]*>/.exec(html)?.[0] ?? "";
       expect(lien, nom).toContain('href="/fr"');
       expect(lien, nom).toContain('aria-label="Axion-IA.com, accueil"');
       // Le pied du site est masqué : le retrait du consentement passe dans celui de l'espace.
       expect(html.match(/href="\/fr\/preferences-cookies"/g), nom).toHaveLength(1);
+      if (/^(valide|annule|remplace)/.test(nom)) {
+        expect(html, nom).toContain('href="/fr/mentions-legales"');
+      }
     }
+  });
+
+  it("« Mes ressources » : « Quitter » ferme la session, et les deux entrées sont au téléphone", () => {
+    const html = renderToStaticMarkup(
+      <MesRessources2027 personne="a@b.fr" ressources={[]} quitter={async () => {}} />,
+    ).replace(/<style[\s\S]*?<\/style>/g, "");
+    expect(html).toMatch(
+      /<form[^>]*><button type="submit" class="quit" aria-label="Quitter l’espace"/,
+    );
+    expect(html).toContain('href="/fr/espace-ressources"');
+    expect(css).toMatch(
+      /@media \(max-width:767px\)\{[^@]*\.nav-d\.n2:has\(\.ni \+ \.ni\)\{display:flex/,
+    );
+    expect(lire("src/app/[locale]/mes-ressources/page.tsx")).toContain("quitter={signOutAction}");
   });
 
   it("le questionnaire à jeton garde un logo sans lien vers le site", () => {

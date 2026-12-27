@@ -3,8 +3,7 @@
  * qui ouvre l'espace : elle ne doit pas rester dans Redis comme celle des autres e-mails (7 jours
  * après succès, 30 jours après échec, `queues.ts`).
  *
- * PAS ENCORE APPELÉES : l'émetteur arrive au lot L4, qui devra les faire passer par `enqueueEmail`
- * (il n'accepte pas ces deux options aujourd'hui).
+ * Un seul appelant : `server/espace-client/acces/liens.ts` (lot L4), par `enqueueEmail`.
  *
  * ⚠️ `removeOnFail: true`, jamais `{ age, count }` : BullMQ applique un âge ou un nombre à TOUTE la file
  * des échecs, pas à la tâche qui les porte ; il effacerait les autres e-mails en échec. `true` ne retire

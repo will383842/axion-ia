@@ -60,6 +60,14 @@ import { RESSOURCES_COOKIE_NAME } from "./server/ressources/routes";
 // Import RELATIF comme ses deux voisins — pas d'alias.
 import { regexConsole, segmentConsole } from "./lib/prefixe-admin";
 import { PORTAIL_COOKIE_NAME, localeSiPortailProtege } from "./server/portail/routes";
+// Espace client entreprise (ADR 0086) : module PUR lui aussi.
+import {
+  CHEMIN_DEMANDER,
+  COOKIE_SESSION as COOKIE_ESPACE_CLIENT,
+  ENTETES_ESPACE_CLIENT,
+  estEspaceClient,
+  exigeSessionEspaceClient,
+} from "./server/espace-client/routes";
 // Tour France IA — interrupteur et porte d'aperçu, modules PURS (Web Crypto seulement).
 import { TOUR_PUBLIC } from "./features/tour-de-france/visibilite";
 import {
@@ -132,6 +140,12 @@ export function poserEnTetesDeSecurite(req: NextRequest, response: Response, non
     "Referrer-Policy",
     lectureEmail ? "no-referrer" : "strict-origin-when-cross-origin",
   );
+  // Espace client : jamais en cache, jamais indexé, et aucun Referer (le chemin d'accès porte un jeton).
+  if (estEspaceClient(req.nextUrl.pathname)) {
+    for (const [cle, valeur] of Object.entries(ENTETES_ESPACE_CLIENT)) {
+      response.headers.set(cle, valeur);
+    }
+  }
   // Permissions-Policy minimaliste : on bloque les capabilities qu'on n'utilise
   // pas pour réduire la surface d'attaque + les warnings Lighthouse.
   response.headers.set(
@@ -568,6 +582,26 @@ const authPipeline = auth(async (req) => {
       res.headers.set("Cache-Control", "private, no-store");
       return res;
     }
+  }
+
+  // 0octies. Espace client entreprise (ADR 0086, lot L4) : une page de l'espace demandée SANS cookie de
+  //   session rend « demander un lien », sous la même adresse. L'Edge ne juge que la présence du cookie ;
+  //   la page relit la session en base. RÉÉCRITURE et non redirection : tant que l'espace est fermé, la
+  //   page rendue répond 404, et rien ne trahit qu'il existe. GET/HEAD : les POST se gardent eux-mêmes.
+  if (
+    exigeSessionEspaceClient(req.nextUrl.pathname) &&
+    (req.method === "GET" || req.method === "HEAD") &&
+    !req.cookies.get(COOKIE_ESPACE_CLIENT)?.value
+  ) {
+    const nonce = generateNonce();
+    req.headers.set("x-nonce", nonce);
+    // Posé d'ordinaire par next-intl, que cette réécriture ne traverse pas.
+    req.headers.set("X-NEXT-INTL-LOCALE", "fr");
+    const res = NextResponse.rewrite(new URL(CHEMIN_DEMANDER, req.url), {
+      request: { headers: req.headers },
+    });
+    poserEnTetesDeSecurite(req as unknown as NextRequest, res, nonce);
+    return res;
   }
 
   // 0septies. Anciens écrans de la console → onglets de « Visibilité » (lot C3) : VRAI 308, émis avant

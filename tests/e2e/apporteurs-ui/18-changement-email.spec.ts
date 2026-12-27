@@ -599,10 +599,10 @@ test.describe("@apporteur parcours 18 — changement d'adresse e-mail (interrupt
     const reel = apporteurMonde("em-emprunt-reel");
     const nouvelleReel = adresseFictive("em-emprunt-reel-neuf");
     await ouvrir(reel.id);
-    await page.getByText("Agir comme lui", { exact: true }).click();
+    await page.getByText("Agir à sa place", { exact: true }).click();
     const agir = page.locator("#emprunt-agir");
     await agir.getByRole("checkbox").check();
-    await agir.getByRole("button", { name: "Confirmer et agir comme lui" }).click();
+    await agir.getByRole("button", { name: "Confirmer et agir à sa place" }).click();
     await expect(page.getByText(/Vous agissez comme/)).toBeVisible({ timeout: 60_000 });
     await demander(page, nouvelleReel, "emprunt");
     await expect(bloc(page).getByRole("status")).toHaveText(MESSAGE_EMPRUNT);

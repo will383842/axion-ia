@@ -41,12 +41,10 @@ async function acces(fd: FormData): Promise<Acces | null> {
   if (id === "" || id.toLowerCase() === ID_DOSSIER_EXEMPLE) return null;
   const d = await lireDossierParLien(id, jeton);
   if (!d || d.restreint || etatDeLaPage(d.statut) !== "signe") return null;
-  if (!espaceV10Pour(d.id)) return null;
-  return {
-    dossier: { id: d.id, prenom: d.prenom, nom: d.nom },
-    base: `/apporteur/dossier/${encodeURIComponent(d.id)}/${encodeURIComponent(jeton)}`,
-    jeton,
-  };
+  const base = `/apporteur/dossier/${encodeURIComponent(d.id)}/${encodeURIComponent(jeton)}`;
+  // Réglage éteint pendant que la page était ouverte : le lien est bon, retour à l'accueil (rien n'est écrit).
+  if (!espaceV10Pour(d.id)) redirect(base);
+  return { dossier: { id: d.id, prenom: d.prenom, nom: d.nom }, base, jeton };
 }
 
 /** La photo et son accord sont ceux de l'apporteur : même garde que « Ma page » (rien n'est écrit). */
@@ -116,8 +114,7 @@ export async function revenirPhotoAction(fd: FormData): Promise<void> {
   return versLeResultat(a.base, r, r.etat === "mise_a_jour_partout" ? "retour" : undefined);
 }
 
-/** Depuis « Ma photo » : le nouvel espace est exigé ici ; le retrait lui-même est l'action commune (lot 1-F). */
+/** Depuis « Ma photo » : l'action commune (lot 1-F) refait tous les contrôles et marche dans les deux espaces. */
 export async function retirerPhotoAction(fd: FormData): Promise<void> {
-  if (!(await acces(fd))) redirect("/apporteur/dossier/retrouver");
   await retirerPhotoCommuneAction(fd);
 }

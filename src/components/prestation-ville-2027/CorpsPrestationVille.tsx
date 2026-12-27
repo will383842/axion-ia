@@ -35,7 +35,7 @@ import { estCitableDansLeMaillage } from "@/content/villes/villes-indexees";
 import { fmtPopulation } from "@/lib/intl";
 
 import { FAMILLES, avecVille, type FamillePrestation } from "./contenu";
-import { aContenuLocal, copieDeLaFamille, localReel } from "./donnees";
+import { aContenuLocal, copieDeLaFamille, insecable, localReel } from "./donnees";
 import { jsonLdPrestationVille } from "./jsonld";
 import { Cachet, Fleche, Picto, PictoEtape } from "./Pictos";
 
@@ -198,7 +198,7 @@ export function CorpsPrestationVille2027({
                 Dans vos locaux, partout en France. Au moins{" "}
                 {REGLE_REMBOURSEMENT.seuilGainsEur.toLocaleString("fr-FR")} € HT de gains identifiés
                 par an. Sinon, la journée est remboursée intégralement.{" "}
-                {REGLE_REMBOURSEMENT.condition}{" "}
+                {insecable(REGLE_REMBOURSEMENT.condition)}{" "}
                 <Link
                   href={adresse("/conditions-generales#article-47")}
                   prefetch={false}
@@ -261,7 +261,7 @@ export function CorpsPrestationVille2027({
             <div className="pv-actions">
               <BoutonAppel depuis={`pv-${famille}-${ville.slug}-bas`.slice(0, 60)} />
               <Link href={adresse("/contact")} prefetch={false} className="pv-lien">
-                Une question ? Nous écrire
+                {"Une question\u00a0? Nous écrire"}
               </Link>
               {pageVille ? (
                 <Link href={adresse(pageVille.href)} prefetch={false} className="pv-lien">

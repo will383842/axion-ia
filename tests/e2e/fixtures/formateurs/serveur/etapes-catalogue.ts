@@ -33,6 +33,7 @@ import { setTrainerActifAction, updateTrainerAction } from "@/server/actions/qua
 import { setFormateurActifAction } from "@/server/actions/coaching-admin/formateurs.actions";
 import { changerActivationFormateur } from "@/server/qualiopi/formateurs-independants/activation";
 import { verifierCodeSignature } from "@/server/qualiopi/documents/signature/code-signature";
+import { MENTION_VERSION_DOCUMENT } from "@/server/qualiopi/documents/signature/mentions-document";
 import { enqueueEmail } from "@/server/queue/queues";
 import { lireDossierParLien } from "@/server/qualiopi/formateurs-independants/dossier";
 import { lireEcranVerifierContresigner } from "@/server/qualiopi/formateurs-independants/verifier-contresigner-lecture";
@@ -123,6 +124,10 @@ export const ETAPES: Readonly<Record<string, Etape>> = {
     const action = ACTIONS_DOSSIER[nom];
     if (!action) throw new Error(`banc @formateurs : action du dossier inconnue « ${nom} »`);
     const fd = formulaire(a["champs"] as Record<string, string>);
+    // La page renvoie, avec la signature, la version de la mention qu'elle affiche.
+    if (nom === "signer" && !fd.has("mentionVersionAffichee")) {
+      fd.set("mentionVersionAffichee", MENTION_VERSION_DOCUMENT);
+    }
     const f = a["fichier"] as { nom: string; type: string; base64: string } | undefined;
     if (f) fd.set("fichier", new File([Buffer.from(f.base64, "base64")], f.nom, { type: f.type }));
     return action(fd);
@@ -221,7 +226,11 @@ export const ETAPES: Readonly<Record<string, Etape>> = {
 
   /** « Contresigner et ouvrir son espace » — l'action de la console. */
   async "contresigner-w4"(a) {
-    return contresignerEtOuvrirEspaceAction(a["saisie"] as never);
+    // La version que l'écran affiche, et qu'il renvoie avec la signature.
+    return contresignerEtOuvrirEspaceAction({
+      mentionVersionAffichee: MENTION_VERSION_DOCUMENT,
+      ...(a["saisie"] as object),
+    } as never);
   },
 
   /** Le formulaire public de l'offre, en mode « formateur indépendant » (4 blocs). */

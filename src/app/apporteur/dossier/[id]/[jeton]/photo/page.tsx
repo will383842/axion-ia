@@ -1,9 +1,9 @@
 // « MA PHOTO » (E-20, lot DS-18) : `/apporteur/dossier/<id>/<jeton>/photo`. Écran neuf, V10 seulement (interrupteur
-// éteint = 404 neutre). Lien faux, dossier non signé, mode restreint : 404 neutre. Le circuit (examen automatique,
+// éteint = retour à l'accueil du dossier). Lien faux, dossier non signé, mode restreint : 404 neutre. Le circuit (examen automatique,
 // 3 changements par jour, photo précédente, historique) est celui de A0-01, appelé par les actions de `_v10/photo`.
 
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 
 import { lireDossierOuAccueil } from "@/app/apporteur/dossier/[id]/[jeton]/lire-dossier-ou-accueil";
 import { espaceV10Pour } from "@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10";
@@ -33,7 +33,9 @@ export default async function PhotoPage({
   if (id.toLowerCase() === ID_DOSSIER_EXEMPLE) notFound();
   const dossier = await lireDossierOuAccueil(id, jeton);
   if (!dossier || dossier.restreint || etatDeLaPage(dossier.statut) !== "signe") notFound();
-  if (!espaceV10Pour(dossier.id)) notFound();
+  // Réglage éteint (page restée ouverte) : retour à l'accueil, le lien est bon.
+  if (!espaceV10Pour(dossier.id))
+    redirect(`/apporteur/dossier/${dossier.id}/${encodeURIComponent(jeton)}`);
   const resultat = lireResultat((await searchParams) ?? {});
   const vue = await lireVuePhoto(dossier.id, resultat.etat);
   return <VuePhotoV10 dossier={dossier} jeton={jeton} vue={vue} resultat={resultat} />;

@@ -170,6 +170,8 @@ Source de vérité : `_AUDIT/AUDIT-WEB-VITALS-2026-BUDGETS.md`.
 - Robot de mesure quotidien `mesure-ci.yml` (#3635) : durées de la CI relevées chaque jour.
 - **🔵 2026-12-22 / 23** : Gate A couverture en **5 morceaux**, Gate B en **5 tranches**. La liste des fichiers d'un morceau n'est plus passée en ligne de commande (limite système de 131 072 octets) : elle s'écrit dans un fichier que `vitest.config.ts` lit (`LISTE_FICHIERS_DE_TEST`, un chemin par ligne ; liste vide ou fichier absent = échec). Verrouillé par `tests/unit/ci/liste-des-tests-par-fichier.spec.ts`.
 
+- **🔵 2026-12-27** : Gate B en **6 tranches** (la couverture reste en **5 morceaux** : à 6, une seule CI met 8 tâches en file et déclenche `garde-file-pret.yml`) ; PR « pages seulement » : tests ciblés en **2 parts** (le verdict refait l'union des parts) et 4 tranches E2E (2, 7, 8, 9).
+
 ## Pré-contrôle avant PR (lot L7, 2026-12-11)
 
 - `pnpm pre-pr` (`scripts/ci/pre-pr.sh`) se lance en **routine cloud**, sur la branche de travail, **avant `gh pr ready`** (jamais sur un PC à court de mémoire : il fait `pnpm install` et peut construire le site). Base : `origin/main` (variable `PRE_PR_BASE`).
@@ -423,6 +425,30 @@ Un worker en échec ne bloque pas le site suivant : ce risque (site neuf, worker
 avant le 2026-12-16. Ce qui change depuis : la **construction du passage N+1 chevauche le worker du
 passage N**. Son POST du site attend la fin de ce worker (groupe `deploy-coolify`, `queue: max`).
 
+#### Worker en mode image (le worker tire l'image bâtie par GitHub)
+
+**Éteint** tant que l'application worker de Coolify lit `/Dockerfile.worker` et que la variable de dépôt
+`WORKER_PAR_IMAGE` n'est pas posée : tout ce qui précède reste alors vrai. Allumé, Coolify lit
+`/Dockerfile.worker-pull` et tire `ghcr.io/will383842/axion-ia:worker-latest`, posée après le site. Ce qui
+change :
+
+- le bouton « Redeploy » du worker relance **la dernière image mise en ligne**, plus la tête de `main` ;
+- image absente pour un lot : `deploy_worker` échoue avant le POST, le site est en ligne et l'ancien worker
+  reste en service. « Redeploy » ne répare pas ce cas : relancer le workflow de mise en ligne (lancement
+  manuel, sur demande du fondateur) ;
+- retour arrière forcé du site (`forcer`) : `worker-latest` n'est pas touchée, le worker ne recule pas.
+
+**Bascule (accord du fondateur requis)** : `worker-latest` existe et correspond au commit en ligne, lecture
+anonyme possible, deux lots de suite avec une image prête, aucune migration en attente. Puis
+`coolify-worker-source-image.yml` en essai (`cible=pull`), puis avec `appliquer` et
+`confirmation=BASCULER` (vérifier dans Coolify que l'auto-déploiement du worker est coupé), puis **aussitôt**
+la variable de dépôt `WORKER_PAR_IMAGE=true`. Après la mise en ligne suivante : un seul conteneur worker,
+`healthy`, `AXION_IMAGE_SHA` égal au commit du site, tâches traitées.
+
+**Retour arrière (environ 6 min)** : le même workflow avec `cible=source`, retirer `WORKER_PAR_IMAGE`, puis
+redéployer le worker : Coolify le rebâtit depuis `main`. Ne jamais poser à la main une ancienne étiquette
+`worker-sha-…` antérieure à la PR #2057 (voir « Worker d'e-mails »).
+
 **`gabaritRepli` (lot S3, chantier e-mails)** : tout **nouveau nom de gabarit** émis par l'application
 porte dans sa charge `gabaritRepli`, le nom d'un gabarit **ancien et sûr** (ex. `"contact-confirmed"`).
 Un worker S3 qui reçoit un nom qu'il ne connaît pas (`estGabaritConnu`) reporte le job de 10 min,
@@ -445,10 +471,13 @@ fois L3 en ligne sur le site **et** dans le contenu du worker (`grep` de `espace
 (`src/server/queue/options-lien-espace-client.ts` : rien n'est gardé dans la file, ni après succès, ni
 après échec ; `removeOnFail: true` et jamais `{ age, count }`, que BullMQ appliquerait à **toute** la file
 des échecs). **Ces deux e-mails ne se renvoient donc pas depuis la file** : le motif de l'échec reste dans
-`EmailLog`, et l'on redemande un lien. Ils ne sont jamais garés dans « E-mails à valider » : la règle est
+`EmailLog`, et l'on redemande un lien. Y compris si le worker est tué deux fois en pleine tâche : BullMQ
+fait alors échouer la tâche sans rappeler le processeur, et l'événement `failed` du worker passe la ligne
+« en attente » en échec, avec un motif fixe (`src/server/email/tache-espace-client-bloquee.ts`). Ils ne sont jamais garés dans « E-mails à valider » : la règle est
 refusée à l'enregistrement, et `garerPourValidation` ne les écrit pas, même avec `exigerValidation`
-(l'e-mail ne part alors pas). D'ici là,
-`src/lib/email/__tests__/espace-client-aucun-emetteur.spec.ts` rougit si un émetteur apparaît.
+(l'e-mail ne part alors pas). Un seul émetteur, éteint par `espace_client.actif` :
+`src/server/espace-client/acces/liens.ts` ; `src/lib/email/__tests__/espace-client-aucun-emetteur.spec.ts`
+rougit si un second apparaît.
 
 ### Retour arrière du site, sur demande (R15)
 

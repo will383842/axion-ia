@@ -517,7 +517,7 @@ export async function VueAccueilV10({
             </a>
           </p>
         ) : null}
-        {premierJour ? null : <PrimeDuMois vue={encartChallenge} contexte={contexte} />}
+        <PrimeDuMois vue={encartChallenge} contexte={contexte} />
         <AnnonceEtReglements annonce={annonceChallenge} contexte={contexte} />
         <Nouveautes items={[]} />
 

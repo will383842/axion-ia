@@ -11,12 +11,15 @@ export interface CorpsDiffereProps {
   readonly charger: () => Promise<Corps>;
 }
 
+/** Corps déjà reçus : rouvrir une fenêtre ne remontre pas « Chargement… ». */
+const dejaCharges = new WeakMap<CorpsDiffereProps["charger"], Corps>();
+
 /**
  * La fenêtre s'ouvre tout de suite ; seul son corps attend. Un échec de chargement s'affiche
  * dans la fenêtre, avec un bouton pour réessayer, sans jamais faire tomber la page.
  */
 export function CorpsDiffere({ isFr, charger }: CorpsDiffereProps): ReactNode {
-  const [Contenu, setContenu] = useState<Corps | null>(null);
+  const [Contenu, setContenu] = useState<Corps | null>(() => dejaCharges.get(charger) ?? null);
   const [echec, setEchec] = useState(false);
   const [essai, setEssai] = useState(0);
 
@@ -24,6 +27,7 @@ export function CorpsDiffere({ isFr, charger }: CorpsDiffereProps): ReactNode {
     let actif = true;
     charger().then(
       (charge) => {
+        dejaCharges.set(charger, charge);
         if (actif) setContenu(() => charge);
       },
       () => {
@@ -42,8 +46,12 @@ export function CorpsDiffere({ isFr, charger }: CorpsDiffereProps): ReactNode {
       <p role="status">
         {echec
           ? isFr
-            ? "Le contenu n'a pas pu être chargé. Vérifiez votre connexion."
-            : "The content could not be loaded. Check your connection."
+            ? essai > 0
+              ? "Le contenu n'a toujours pas pu être chargé. Rechargez la page."
+              : "Le contenu n'a pas pu être chargé. Vérifiez votre connexion."
+            : essai > 0
+              ? "The content still could not be loaded. Reload the page."
+              : "The content could not be loaded. Check your connection."
           : isFr
             ? "Chargement…"
             : "Loading…"}

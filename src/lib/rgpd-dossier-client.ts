@@ -368,6 +368,13 @@ export const EXCLUSIONS_EXPORT_DOSSIER: ReadonlyArray<{
       "sessions de l'espace client (dates et empreinte du jeton, sans adresse IP ni navigateur) : " +
       "l'espace n'est pas ouvert, aucune session n'existe à ce jour.",
   },
+  {
+    modele: "EspaceClientJournal",
+    motif:
+      "journal des accès à l'espace client (action, date, rôle, motif de retrait, identifiants ; sans nom, " +
+      "adresse ni IP) : rendu avec vos accès, sans l'identifiant de la personne qui a fait le geste. " +
+      "L'espace n'est pas ouvert, aucun accès n'est donné à ce jour.",
+  },
 ];
 
 /**
@@ -397,6 +404,7 @@ const MODELES_CHALLENGES_HORS_NOTICE: ReadonlyArray<string> = [
   "EspaceClientMembre",
   "EspaceClientLien",
   "EspaceClientSession",
+  "EspaceClientJournal",
 ];
 
 /** Le texte de la notice, pour `notice.excludedTables` de l'export. */
@@ -525,6 +533,34 @@ export interface ExportDossierClient {
     readonly payload: unknown;
     readonly ficheLien: string;
   }>;
+  /**
+   * Ses accès à l'espace client de son entreprise (ADR 0086) : rôle, dates et journal. Ni jeton, ni
+   * empreinte, ni l'identifiant de la personne qui l'a invitée ou qui a fait un geste sur son accès.
+   */
+  readonly accesEspaceClient: ReadonlyArray<{
+    readonly entreprise: string;
+    readonly role: string;
+    readonly inviteLe: Date;
+    readonly retireLe: Date | null;
+    readonly derniereConnexionLe: Date | null;
+    readonly liensEnvoyes: ReadonlyArray<{
+      readonly creeLe: Date;
+      readonly utiliseLe: Date | null;
+    }>;
+    readonly sessions: ReadonlyArray<{
+      readonly ouverteLe: Date;
+      readonly derniereUtilisationLe: Date | null;
+      readonly fermeeLe: Date | null;
+    }>;
+    readonly journal: ReadonlyArray<{
+      readonly le: Date;
+      readonly action: string;
+      readonly motif: string | null;
+      readonly role: string | null;
+      /** `membre`, `console`, `systeme` ou `public` : jamais qui. */
+      readonly parQui: string;
+    }>;
+  }>;
   readonly avertissements: readonly string[];
 }
 
@@ -551,6 +587,7 @@ const VIDE: ExportDossierClient = {
   questionnairesPreaudit: [],
   rapportsAvantAudit: [],
   brouillonsDevis: [],
+  accesEspaceClient: [],
   avertissements: [],
 };
 
@@ -844,6 +881,55 @@ export async function exporterDossierClientPour(email: string): Promise<ExportDo
             orderBy: { createdAt: "asc" },
           });
 
+    const accesEspace =
+      contactIds.length === 0
+        ? []
+        : await prisma.espaceClientMembre.findMany({
+            where: { contactId: { in: contactIds } },
+            select: {
+              id: true,
+              role: true,
+              inviteLe: true,
+              retireLe: true,
+              derniereConnexionLe: true,
+              client: { select: { raisonSociale: true } },
+            },
+            orderBy: { inviteLe: "asc" },
+          });
+    const desAcces = { membreId: { in: accesEspace.map((m) => m.id) } };
+    const liensEspace =
+      accesEspace.length === 0
+        ? []
+        : await prisma.espaceClientLien.findMany({
+            where: desAcces,
+            select: { membreId: true, creeLe: true, usedAt: true },
+            orderBy: { creeLe: "asc" },
+          });
+    const sessionsEspace =
+      accesEspace.length === 0
+        ? []
+        : await prisma.espaceClientSession.findMany({
+            where: desAcces,
+            select: { membreId: true, creeLe: true, lastUsedAt: true, revokedAt: true },
+            orderBy: { creeLe: "asc" },
+          });
+    // Les lignes de SES accès seulement : ce qu'elle a fait sur l'accès d'un autre n'est pas rendu.
+    const journalEspace =
+      accesEspace.length === 0
+        ? []
+        : await prisma.espaceClientJournal.findMany({
+            where: desAcces,
+            select: {
+              membreId: true,
+              action: true,
+              motif: true,
+              role: true,
+              acteurType: true,
+              creeLe: true,
+            },
+            orderBy: [{ creeLe: "asc" }, { id: "asc" }],
+          });
+
     const siens = new Set(contactIds);
     // « Elle l'a dit » exige un locuteur VALIDÉ (plan §3.15 : « ses citations
     // (locuteur validé) ») : `contactLocuteurId` n'est posé qu'après la
@@ -1001,6 +1087,32 @@ export async function exporterDossierClientPour(email: string): Promise<ExportDo
         statut: b.statut,
         payload: b.payload,
         ficheLien: `client:${b.clientId}`,
+      })),
+      accesEspaceClient: accesEspace.map((m) => ({
+        entreprise: m.client.raisonSociale,
+        role: m.role,
+        inviteLe: m.inviteLe,
+        retireLe: m.retireLe,
+        derniereConnexionLe: m.derniereConnexionLe,
+        liensEnvoyes: liensEspace
+          .filter((l) => l.membreId === m.id)
+          .map((l) => ({ creeLe: l.creeLe, utiliseLe: l.usedAt })),
+        sessions: sessionsEspace
+          .filter((x) => x.membreId === m.id)
+          .map((x) => ({
+            ouverteLe: x.creeLe,
+            derniereUtilisationLe: x.lastUsedAt,
+            fermeeLe: x.revokedAt,
+          })),
+        journal: journalEspace
+          .filter((j) => j.membreId === m.id)
+          .map((j) => ({
+            le: j.creeLe,
+            action: j.action,
+            motif: j.motif,
+            role: j.role,
+            parQui: j.acteurType,
+          })),
       })),
       avertissements,
     };

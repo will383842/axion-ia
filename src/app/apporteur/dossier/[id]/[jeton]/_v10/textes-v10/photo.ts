@@ -51,7 +51,6 @@ export const TEXTES_PHOTO_V10 = {
   retourFait: "Votre photo précédente est de nouveau en place partout.",
   sansFiche: "Votre photo s'ajoute depuis Ma page web.",
   lienMaPage: "Aller à Ma page web",
-  retour: "Retour à Moi",
   mention:
     "En enregistrant, vous acceptez que cette photo apparaisse sur votre page publique et dans vos images pour les réseaux. Vous pouvez la retirer à tout moment.",
   etatsLibelle: "Où en est ma photo",

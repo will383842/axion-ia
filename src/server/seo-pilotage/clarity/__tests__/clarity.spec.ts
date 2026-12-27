@@ -95,6 +95,8 @@ describe("nettoyage des adresses", () => {
     "espace-formateur",
     "espace-formateur/mission/abcdef",
     "espace-formateur/connexion/abcdef",
+    "espace-client",
+    "espace-client/acces/abcdef",
     "espace-ressources",
     "espace-ressources/connexion/abcdef",
     "verifier-attestation/abcdef",
