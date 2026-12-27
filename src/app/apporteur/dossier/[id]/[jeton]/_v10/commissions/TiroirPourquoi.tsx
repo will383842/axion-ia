@@ -21,6 +21,15 @@ const CLIENT_A_PAYE = new Set<CommissionVue["etat"]>([
   "en_attente_fiche_solde_negatif",
 ]);
 
+/** États où le versement attend quelque chose : aucun délai n'est alors promis. */
+const VERSEMENT_BLOQUE = new Set<CommissionVue["etat"]>([
+  "suspendue",
+  "suspendue_recompte",
+  "en_attente_pieces",
+  "en_attente_fiche",
+  "en_attente_fiche_solde_negatif",
+]);
+
 /** Une ligne a-t-elle un tiroir ? Un montant lu, hors reprise (une reprise n'est pas une commission gagnée). */
 export function aUnTiroir(c: CommissionVue): boolean {
   return c.montantCents !== null && c.etat !== "reprise_a_deduire" && c.etat !== "reprise_deduite";
@@ -28,46 +37,77 @@ export function aUnTiroir(c: CommissionVue): boolean {
 
 /**
  * « Pourquoi ce montant ? » : un `<details>` natif (clavier et toucher sans JavaScript). Il ne fait que
- * RELIRE ce que la vue porte déjà (la ligne figée) : aucun calcul, aucun taux, aucun identifiant, aucune
- * règle. Le paiement du client n'est dit que là où l'état le prouve ; sa date n'est pas portée par la
- * vue et n'est donc pas inventée. Serveur.
+ * RELIRE ce que la vue porte déjà : la ligne figée et l'explication de la source commune
+ * (`pourquoiMontantEspace`, sans prix du client). Aucun calcul, aucun identifiant. Le paiement du client
+ * n'est dit que là où l'état le prouve. Une ligne qui attend ne promet aucune date. Serveur.
  */
 export function TiroirPourquoi({
   c,
   entreprise,
 }: {
   c: CommissionVue;
-  /** `null` : ligne hors entreprise (parrainage). */
+  /** `null` : ligne hors entreprise (parrainage ou prime). */
   entreprise: Pick<EntrepriseVue, "denomination" | "presenteeLe"> | null;
 }) {
   if (!aUnTiroir(c)) return null;
-  const parrainage = entreprise === null;
+  const prime = c.prime === true;
+  const parrainage = !prime && entreprise === null;
+  const source = c.pourquoi;
+  const nature = c.nature ?? source?.produit ?? null;
+  const bloque =
+    c.etat !== "versee" &&
+    (VERSEMENT_BLOQUE.has(c.etat) ||
+      c.versementSansDate === true ||
+      c.verification?.phase === "en_cours");
   const echeance = dateAffichable(c.echeanceLe, c.factureLe);
   const versement =
     c.etat === "versee"
       ? `${c.verseeLe ? `Réglée le ${dateLongue(c.verseeLe)}` : "Réglée"}${c.numeroFacture ? `, facture n° ${c.numeroFacture}` : ""}.`
-      : c.etat === "facturee" || c.etat === "due"
-        ? (texteEtat(c.etat, {
-            facture: c.numeroFacture,
-            factureLe: c.factureLe ? dateLongue(c.factureLe) : null,
-            echeanceLe: echeance ? dateLongue(echeance) : null,
-            verseeLe: null,
-            avoir: c.numeroAvoir,
-            montant: null,
-          }) ?? T.versementAVenir)
-        : T.versementAVenir;
+      : bloque
+        ? T.sansDateDeVersement
+        : prime
+          ? T.primeAVenir(c.numeroFacture)
+          : c.etat === "facturee" || c.etat === "due"
+            ? (texteEtat(c.etat, {
+                facture: c.numeroFacture,
+                factureLe: c.factureLe ? dateLongue(c.factureLe) : null,
+                echeanceLe: echeance ? dateLongue(echeance) : null,
+                verseeLe: null,
+                avoir: c.numeroAvoir,
+                montant: null,
+              }) ?? T.versementAVenir)
+            : T.versementAVenir;
+  const montant = euros(c.montantCents!);
   const lignes: Array<[string, string]> = [
     [
       T.tiroir.prestation,
-      parrainage ? T.prestationParrainage : T.prestationDe(c.nature, entreprise.denomination),
+      prime
+        ? (nature ?? "")
+        : entreprise === null
+          ? T.prestationParrainage
+          : T.prestationDe(nature, entreprise.denomination),
     ],
-    [T.tiroir.commission, T.commissionContrat(euros(c.montantCents!))],
+    prime
+      ? [T.tiroir.montant, T.montantHorsTaxes(montant)]
+      : [T.tiroir.commission, T.commissionContrat(montant)],
   ];
-  if (!parrainage && CLIENT_A_PAYE.has(c.etat)) lignes.push([T.tiroir.paiement, T.paiementOui]);
+  if (source) lignes.push([T.tiroir.detail, source.regle]);
+  if (entreprise !== null && CLIENT_A_PAYE.has(c.etat))
+    lignes.push([
+      T.tiroir.paiement,
+      source?.paiementIntegralLe
+        ? T.paiementOuiLe(dateLongue(source.paiementIntegralLe))
+        : T.paiementOui,
+    ]);
   lignes.push([
     T.tiroir.origine,
-    parrainage ? T.origineParrainage : T.origineVous(dateLongue(entreprise.presenteeLe)),
+    prime
+      ? T.originePrime
+      : parrainage || entreprise === null
+        ? T.origineParrainage
+        : T.origineVous(dateLongue(entreprise.presenteeLe)),
   ]);
+  if (source?.motif) lignes.push([T.tiroir.aSavoir, source.motif]);
   lignes.push([T.tiroir.versement, versement]);
 
   return (

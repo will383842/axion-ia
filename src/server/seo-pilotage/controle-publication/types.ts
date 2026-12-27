@@ -69,7 +69,7 @@ export const PLANS_PAR_TYPE: Readonly<Record<TypePublication, readonly string[]>
   // Les guides individuels (`/guides/<slug>`) sont émis par le plan du blog (`resolveArticleRoute`).
   guide: ["/sitemap-blog.xml"],
   qr: ["/sitemap/faq.xml"],
-  equipe: ["/sitemap/pages.xml"],
+  equipe: ["/sitemaps/equipe.xml"],
   video: ["/sitemap-videos.xml"],
   epingle: [TOUS_LES_PLANS_DE_PAGES],
   image_banque: ["/sitemaps/images-fr.xml"],
@@ -77,11 +77,12 @@ export const PLANS_PAR_TYPE: Readonly<Record<TypePublication, readonly string[]>
 
 /**
  * Types dont le plan sort de la route de métadonnées en ISR (`src/app/sitemap.ts`, 86 400 s) : un paramètre de
- * requête ne contourne pas ce cache et ni la publication d'une Q/R ni celle d'une fiche d'équipe ne le revalide.
+ * requête ne contourne pas ce cache et la publication d'une Q/R ne le revalide pas.
  * Une nouvelle page y est absente jusqu'à 24 h : contrôler le plan à 60 s ferait une fausse alerte
  * `indexable_hors_plan`. Ces types ne sont donc pas contrôlés contre leur plan (page, robots, canonique, JSON-LD le sont).
+ * Les fiches d'équipe n'en sont pas : `sitemaps/equipe.xml` est `force-dynamic`.
  */
-export const PLANS_ISR: readonly TypePublication[] = ["qr", "equipe"];
+export const PLANS_ISR: readonly TypePublication[] = ["qr"];
 
 /** Plafond de plans lus pour le marqueur « tous les plans de pages ». */
 export const PLANS_MAX_EPINGLE = 60;

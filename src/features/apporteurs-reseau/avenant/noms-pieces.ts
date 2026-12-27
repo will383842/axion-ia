@@ -22,6 +22,9 @@ export const NOM_AVENANT_4_JOINT = "Avenant-4-contrat-apporteur-Axion-IA.pdf";
 export const NOM_CONTRAT_2_13_JOINT = "Contrat-apporteur-Axion-IA-version-2.13.pdf";
 export const NOM_PREUVE_4_JOINTE = "Preuve-acceptation-avenant-4-Axion-IA.pdf";
 
+/** Avenant n° 4 : nom PROPRE, pour que la console ouvre la version acceptée et non la fiche courante. */
+export const NOM_FICHE_4_JOINTE = "Fiche-des-commissions-avenant-4-Axion-IA.com.pdf";
+
 /** Le numéro d'avenant de chaque version cible connue. Une version absente d'ici n'a ni pièce, ni titre, ni clé. */
 export const NUMERO_PAR_VERSION_CIBLE: Readonly<Record<string, 1 | 2 | 3 | 4>> = Object.freeze({
   "2.8": 1,
@@ -79,9 +82,10 @@ export const PIECE_AVENANT_PAR_NOM: Readonly<Record<string, PieceAvenant>> = {
   [NOM_AVENANT_4_JOINT]: "avenant",
   [NOM_CONTRAT_2_13_JOINT]: "contrat",
   [NOM_PREUVE_4_JOINTE]: "preuve",
+  [NOM_FICHE_4_JOINTE]: "fiche",
 };
 
-export type PieceAvenant = "avenant" | "contrat" | "preuve";
+export type PieceAvenant = "avenant" | "contrat" | "preuve" | "fiche";
 
 /**
  * Clé déterministe du PDF du contrat accepté (l'empreinte est dans le nom). Avenant n° 2 : `contrat-2.11-…`, n° 3 :

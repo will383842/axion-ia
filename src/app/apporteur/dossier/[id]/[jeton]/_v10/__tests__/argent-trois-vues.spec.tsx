@@ -357,7 +357,11 @@ async function relever(nom: NomCasArgent): Promise<Releve> {
 
   // Toute la section « À venir », détails « Pourquoi ce montant ? » compris : la ligne elle-même peut
   // promettre ce que le détail ne dit plus.
-  const aVenirDit = texte(section(nouveau, 'aria-labelledby="a-venir"'));
+  // La phrase d'examen est la MÊME dans l'espace actuel (`TEXTES_VERIFICATION`) : sa date borne l'examen, pas le virement.
+  const aVenirDit = texte(section(nouveau, 'aria-labelledby="a-venir"')).replace(
+    /Votre virement attend la fin d'un examen, au plus tard le [^.]+\./g,
+    "",
+  );
   // Ligne contestée ou en examen : ni délai, ni échéance de versement annoncés.
   if (nom === "litige" || nom === "examen")
     note("nouveau", "aucun-delai-promis", /au plus tard|échéance/i.test(aVenirDit), false);

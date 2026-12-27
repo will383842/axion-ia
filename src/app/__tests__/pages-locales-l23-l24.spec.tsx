@@ -159,6 +159,28 @@ describe("L24 : cinq régions d'outre-mer, chacune avec ses données", () => {
   });
 });
 
+describe("page ville 2027 : lien vers la page formation de la ville", () => {
+  const rendre = (slug: string) =>
+    renderToStaticMarkup(
+      <CorpsVille2027 ville={VILLES_CORE.find((v) => v.slug === slug)! as never} />,
+    );
+  const compter = (html: string, href: string) => html.split(`href="${href}"`).length - 1;
+
+  it("Lyon : un lien, formation en premier, liens nationaux gardés", () => {
+    const html = rendre("lyon");
+    expect(compter(html, "/fr/formations/par-ville/lyon")).toBe(1);
+    expect(texte(html)).toContain("Formation IA en entreprise à Lyon");
+    expect(html.indexOf("/fr/formations/par-ville/lyon")).toBeLessThan(
+      html.indexOf("/fr/audit/par-ville/lyon"),
+    );
+    expect(html).toContain('href="/fr/journee-ia"');
+  });
+
+  it("Grenoble : aucun lien vers une page service × ville", () => {
+    expect(rendre("grenoble")).not.toContain("/par-ville/");
+  });
+});
+
 describe("secteurs d'une ville sans source", () => {
   it("ne sont jamais annoncés comme un classement de la commune", () => {
     const r = REGIONS.find((x) => x.slug === brest.region)!;
