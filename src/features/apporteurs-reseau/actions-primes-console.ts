@@ -214,6 +214,8 @@ const MESSAGES: Record<CodeErreurPrime, string> = {
   technique: "Validation impossible. Réessayez.",
   presentation_coupee:
     "La présentation ne tient plus (lien coupé, personne présentée par elle-même, effacement ou dossier d'essai) : aucune prime de présentation n'est due.",
+  presentation_a_verifier:
+    "Une demande d'effacement a coupé la présentation : la prime de la personne présentée reste à vérifier. Rien n'est versé ni refusé.",
   plafond_presentes:
     "Le plafond de personnes présentées est atteint : la prime de qui a présenté n'est pas validable. Celle de la personne présentée l'est.",
   avenant_hors_delai:

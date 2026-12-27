@@ -971,7 +971,13 @@ describe.skipIf(!jetable)("primes de présentation sur Postgres réel", () => {
         await constater();
         await maj(qui === "presente" ? presente : parrain, data);
         expect(await valider(parrain)).toMatchObject({ ok: false, code: "presentation_coupee" });
-        expect(await valider(presente)).toMatchObject({ ok: false, code: "presentation_coupee" });
+        expect(await valider(presente)).toMatchObject({
+          ok: false,
+          code:
+            qui === "parrain" && nom === "effacée"
+              ? "presentation_a_verifier"
+              : "presentation_coupee",
+        });
       });
   it("auto-présentation découverte après le constat (même IBAN) : refus", async () => {
     await deux();
@@ -1005,5 +1011,40 @@ describe.skipIf(!jetable)("primes de présentation sur Postgres réel", () => {
     expect(p).not.toHaveProperty("atteintLe");
     expect(p).not.toHaveProperty("nbJournees");
     expect(p).not.toHaveProperty("payableLe");
+  });
+
+  const effacerParrain = async () => {
+    await prisma.presentationContact.updateMany({
+      where: { presentateurId: parrain },
+      data: { coupeLe: new Date(), coupeMotif: "effacement RGPD", presentateurId: null },
+    });
+    await maj(parrain, { effaceLe: new Date() });
+  };
+  it("qui présente effacé avant la validation : à vérifier, ni payée ni refusée, alerte", async () => {
+    await deux();
+    await constater();
+    await effacerParrain();
+    await constater();
+    expect((await primeDe(presente)).statut).toBe("a_valider");
+    expect(await valider(presente)).toMatchObject({ ok: false, code: "presentation_a_verifier" });
+    expect(await sommes(presente)).toHaveLength(0);
+    expect(h.alertes).toContain("challenge_presentation_a_verifier");
+  });
+  it("qui présente effacé avant le constat : aucune prime créée, mais une alerte", async () => {
+    await deux();
+    await effacerParrain();
+    expect((await constater()).creees).toBe(0);
+    expect(h.alertes).toContain("challenge_presentation_a_verifier");
+  });
+  it("même personne découverte après la validation : alerte, sans geler", async () => {
+    await deux();
+    await constater();
+    expect(await valider(parrain)).toEqual({ ok: true });
+    await maj(parrain, { iban: "FR7600000000000000000000099" });
+    await maj(presente, { iban: "FR7600000000000000000000099" });
+    await constater();
+    expect(h.alertes).toContain("challenge_presentation_meme_personne");
+    expect((await primeDe(parrain)).statut).toBe("validee");
+    expect((await sommes(parrain))[0]!.litigeDepuis).toBeNull();
   });
 });

@@ -183,6 +183,51 @@ async function dejaSousContrat(presente: Fiche): Promise<boolean> {
   });
 }
 
+const MOTIF_COUPURE_EFFACEMENT = "effacement RGPD";
+
+/**
+ * La présentation a été coupée par une demande d'effacement, ou qui a présenté est effacé. La prime de la
+ * personne PRÉSENTÉE n'est alors ni validée ni refusée d'office : une personne la vérifie.
+ */
+const coupeeParEffacement = (
+  lien: { coupeLe: Date | null; coupeMotif: string | null } | null,
+  presentateur: Fiche | null,
+): boolean =>
+  lien?.coupeLe
+    ? lien.coupeMotif === MOTIF_COUPURE_EFFACEMENT
+    : Boolean(lien && presentateur?.effaceLe);
+
+async function alerterAVerifier(
+  challengeId: string,
+  presenteId: string,
+  maintenant: Date,
+): Promise<void> {
+  await alerteInterne({
+    jobId: `challenge-presentation-a-verifier-${challengeId}-${presenteId}`,
+    code: "challenge_presentation_a_verifier",
+    titre: "Présentation : prime à vérifier après un effacement",
+    message:
+      "Une demande d'effacement a coupé une présentation. La prime de la personne présentée n'est ni validée ni refusée d'office : à vérifier.",
+    cibleType: "challenge",
+    cibleId: challengeId,
+    maintenant,
+  });
+}
+
+/** Aucune prime encore créée : rien n'est écrit, mais le seuil atteint ne reste pas silencieux. */
+async function signalerSansPresentateur(
+  c: ChallengeDePresentation,
+  presenteId: string,
+  maintenant: Date,
+): Promise<void> {
+  const presente = await lireFiche(presenteId);
+  if (!presente || presente.effaceLe) return;
+  if ((await prisma.challengePrime.count({ where: { presenteId } })) > 0) return;
+  const r = await recompterPresentation(c, presente, null);
+  if (!seuilAtteint(r.nbJournees, c.seuil) || !contratsEnCours(r, presente)) return;
+  await alerterAVerifier(c.id, presenteId, maintenant);
+}
+
 /** Le lien a été enregistré avant la contresignature du contrat de la personne présentée. */
 const lienAvantSignature = (presenteLe: Date, presente: Fiche): boolean =>
   presente.signeParSocieteAt !== null && presenteLe <= presente.signeParSocieteAt;
@@ -369,6 +414,7 @@ async function placesPrises(
 export type CodePresentation =
   | "eteint"
   | "presentation_coupee"
+  | "presentation_a_verifier"
   | "sous_seuil"
   | "contrat"
   | "plafond_presentes"
@@ -458,10 +504,12 @@ export async function controlerPresentation(
   if (!challengesCooptationActifs() || niveauDe(c) !== "cooptation") return non("eteint");
   const lien = await prisma.presentationContact.findUnique({
     where: { presenteId: prime.presenteId },
-    select: { presentateurId: true, coupeLe: true, presenteLe: true },
+    select: { presentateurId: true, coupeLe: true, coupeMotif: true, presenteLe: true },
   });
-  if (!lien?.presentateurId || lien.coupeLe) return non("presentation_coupee");
   const cotePresentateur = prime.apporteurId !== prime.presenteId;
+  if (!cotePresentateur && coupeeParEffacement(lien, await presentateurDe(prime.presenteId)))
+    return non("presentation_a_verifier");
+  if (!lien?.presentateurId || lien.coupeLe) return non("presentation_coupee");
   if (cotePresentateur && prime.apporteurId !== lien.presentateurId)
     return non("presentation_coupee");
   const [presente, presentateur] = await Promise.all([
@@ -573,7 +621,10 @@ async function primerUnPresente(
     lireFiche(presenteId),
     lireFiche(presentateurId),
   ]);
-  if (!presente || !presentateur || presente.effaceLe || presentateur.effaceLe) return 0;
+  if (!presente || !presentateur || presente.effaceLe || presentateur.effaceLe) {
+    if (presentateur?.effaceLe) await signalerSansPresentateur(c, presenteId, maintenant);
+    return 0;
+  }
   if (memeActeur(presente, presentateur) || !lienAvantSignature(presenteLe, presente)) return 0;
   if ((await idsDossiersEssai([presenteId, presentateurId])).size > 0) return 0;
   const r = await recompterPresentation(c, presente, presentateur);
@@ -696,8 +747,18 @@ async function recompterExistante(
   const presente = await lireFiche(prime.presenteId);
   if (!presente) return;
   const presentateur = await presentateurDe(prime.presenteId);
-  const r = await recompterPresentation(c, presente, presentateur, estPrimeRetablie(prime.motif));
-  const auDessus = presentationDue(r, c.seuil, presente, presentateur);
+  const lien = await prisma.presentationContact.findUnique({
+    where: { presenteId: prime.presenteId },
+    select: { coupeLe: true, coupeMotif: true },
+  });
+  const aVerifier =
+    prime.statut === "a_valider" &&
+    prime.apporteurId === prime.presenteId &&
+    coupeeParEffacement(lien, presentateur);
+  // Qui a présenté est effacé : seul un vrai passage sous le seuil (remboursement) refuse la prime.
+  const lu = aVerifier ? null : presentateur;
+  const r = await recompterPresentation(c, presente, lu, estPrimeRetablie(prime.motif));
+  const auDessus = presentationDue(r, c.seuil, presente, lu);
   const garde = (prime.motif ?? "").startsWith(PREFIXE_MOTIF_REPRISE_ABANDONNEE);
   if (prime.statut === "a_valider") {
     await prisma.challengePrime.updateMany({
@@ -714,8 +775,21 @@ async function recompterExistante(
           }
         : { statut: "refusee", motif: MOTIF_REFUS_RECOMPTE, decideeAt: maintenant },
     });
+    if (aVerifier && auDessus) await alerterAVerifier(c.id, prime.presenteId, maintenant);
     return;
   }
+  // La même personne des deux côtés, vue APRÈS la validation : alerte seule, rien n'est gelé.
+  if (prime.statut === "validee" && presentateur && memeActeur(presente, presentateur))
+    await alerteInterne({
+      jobId: `challenge-presentation-meme-personne-${prime.presenteId}`,
+      code: "challenge_presentation_meme_personne",
+      titre: "Présentation : même personne des deux côtés",
+      message:
+        "Une prime de présentation déjà validée relie deux dossiers qui ont la même entreprise, le même compte bancaire, le même téléphone ou la même adresse e-mail. Rien n'est gelé : à vérifier.",
+      cibleType: "challenge",
+      cibleId: c.id,
+      maintenant,
+    });
   if (
     (prime.statut === "validee" && (auDessus || garde)) ||
     (!auDessus && prime.statut !== "validee")
@@ -819,12 +893,22 @@ export async function constaterPresentations(
       for (const p of existantes) await recompterExistante(c, p.id, maintenant).catch(panne);
       if (!creation) continue;
       const liens = await prisma.presentationContact.findMany({
-        where: { coupeLe: null, presentateurId: { not: null }, presenteId: { not: null } },
-        select: { presentateurId: true, presenteId: true, presenteLe: true },
+        where: {
+          presenteId: { not: null },
+          OR: [
+            { coupeLe: null, presentateurId: { not: null } },
+            { coupeMotif: MOTIF_COUPURE_EFFACEMENT },
+          ],
+        },
+        select: { presentateurId: true, presenteId: true, presenteLe: true, coupeLe: true },
         orderBy: { presenteLe: "asc" },
       });
       for (const l of liens) {
         try {
+          if (l.coupeLe) {
+            await signalerSansPresentateur(c, l.presenteId!, maintenant);
+            continue;
+          }
           bilan.creees += await primerUnPresente(
             c,
             l.presentateurId!,
