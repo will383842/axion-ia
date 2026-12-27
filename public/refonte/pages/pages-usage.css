@@ -101,6 +101,10 @@
 
 /* Rouges hors charte des anciens composants du portail (suppression de données, erreurs) : jeton framboise. */
 .esp .text-red-600, .esp .text-red-700 { color: var(--color-pep-framboise); }
+/* Même règle pour les messages d'envoi réussi : le vert de la charte. */
+.esp .text-green-700, .esp .text-emerald-700, .esp .text-emerald-800 { color: var(--color-pep-vert); }
+.esp .bg-emerald-50 { background: var(--color-pep-vert-soft); }
+.esp .border-emerald-200 { border-color: var(--color-pep-vert); }
 .esp .border-red-200 { border-color: var(--color-pep-framboise); }
 .esp .hover\:bg-red-50:hover { background: var(--color-pep-framboise-soft); }
 
