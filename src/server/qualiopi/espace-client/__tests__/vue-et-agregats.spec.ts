@@ -16,6 +16,7 @@ import {
   AVANT,
   B,
   FUSION_D,
+  FUSION_F,
   inscription,
   INSCRIPTIONS,
   INTER,
@@ -23,8 +24,8 @@ import {
   type SessionJeu,
 } from "./jeu-d-essai.spec-util";
 
-const P_A = construirePerimetre(A, [])!;
-const P_B = construirePerimetre(B, [])!;
+const P_A = construirePerimetre(A, [], null)!;
+const P_B = construirePerimetre(B, [], null)!;
 
 describe("seuil d'agrégat", () => {
   it("4 valeurs : rien ; 5 : la moyenne", () => {
@@ -109,7 +110,7 @@ const mission = (id: string, plus: Partial<MissionLue> = {}): MissionLue => ({
 describe("vue prestation", () => {
   it("session inter : chaque entreprise ne compte que ses inscrits", () => {
     const sources = { ...VIDE, sessions: [session(INTER)] };
-    expect(assemblerPrestations(P_A, "responsable", sources)[0]!.sessions[0]!.nbInscrits).toBe(2);
+    expect(assemblerPrestations(P_A, "responsable", sources)[0]!.sessions[0]!.nbInscrits).toBe(3);
     expect(assemblerPrestations(P_B, "responsable", sources)[0]!.sessions[0]!.nbInscrits).toBe(1);
   });
 
@@ -172,12 +173,15 @@ describe("vue prestation", () => {
     expect(assemblerPrestations(P_A, "responsable", sources)).toEqual([]);
   });
 
-  it("un projet venu d'une fiche absorbée sans SIREN n'est pas montré", () => {
-    const p = construirePerimetre(A, [FUSION_D])!;
+  it.each([
+    ["absorbée sans SIREN", FUSION_D, "projet-venu-de-d"],
+    ["admise mais ancienne fiche de particulier", FUSION_F, "projet-venu-de-f"],
+  ])("un projet venu d'une fiche %s n'est pas montré", (_cas, f, projetId) => {
+    const p = construirePerimetre(A, [f], null)!;
     const sources = {
       ...VIDE,
-      projets: [projet("projet-venu-de-d")],
-      sessions: [session(INTRA_A, { projetId: "projet-venu-de-d" })],
+      projets: [projet(projetId)],
+      sessions: [session(INTRA_A, { projetId })],
     };
     expect(assemblerPrestations(p, "responsable", sources)[0]).toMatchObject({
       cle: "session:intra-a",

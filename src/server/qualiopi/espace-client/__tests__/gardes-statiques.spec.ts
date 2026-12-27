@@ -3,7 +3,9 @@
  *   1. jamais le client de la session sans dire intra ou inter ;
  *   2. jamais la règle du payeur de la facturation inter ;
  *   3. un seul importateur de Prisma ;
- *   4. aucun champ de santé, d'évaluation ou de motif de sortie.
+ *   4. aucun champ de santé, d'évaluation ou de motif de sortie ;
+ *   5. dans tout `src` : aucune conversion vers `PerimetreClient` hors du module de périmètre ;
+ *   6. dans tout `src` : les pièces nominatives ne se lisent que par `clausesPiecesPour`.
  */
 
 import { readdirSync, readFileSync } from "node:fs";
@@ -75,6 +77,39 @@ function fautes(fichier: string, source: string): string[] {
   return trouvees;
 }
 
+const SRC = path.resolve(DOSSIER, "../../..");
+const CHEMIN_PERIMETRE = path.relative(SRC, path.join(DOSSIER, MODULE_PERIMETRE));
+const CHEMIN_PIECES = path.relative(SRC, path.join(DOSSIER, "pieces-visibles.ts"));
+const PIECES_NOMINATIVES = "documentsNominatifsVisiblesPar";
+
+/** Un périmètre fabriqué à la main, ou une lecture nominative qui contourne les rôles. */
+function contournements(fichier: string, source: string): string[] {
+  if (!source.includes("PerimetreClient") && !source.includes(PIECES_NOMINATIVES)) return [];
+  const genre = fichier.endsWith("x") ? ts.ScriptKind.TSX : ts.ScriptKind.TS;
+  const arbre = ts.createSourceFile(fichier, source, ts.ScriptTarget.Latest, true, genre);
+  const trouvees: string[] = [];
+  const visiter = (noeud: ts.Node): void => {
+    if (
+      (ts.isAsExpression(noeud) || ts.isTypeAssertionExpression(noeud)) &&
+      /\bPerimetreClient\b/.test(noeud.type.getText(arbre)) &&
+      fichier !== CHEMIN_PERIMETRE
+    ) {
+      trouvees.push("périmètre fabriqué");
+    }
+    if (
+      ts.isIdentifier(noeud) &&
+      noeud.text === PIECES_NOMINATIVES &&
+      ![CHEMIN_PERIMETRE, CHEMIN_PIECES].includes(fichier) &&
+      !fichier.includes("__tests__")
+    ) {
+      trouvees.push("pièces nominatives lues hors de clausesPiecesPour");
+    }
+    ts.forEachChild(noeud, visiter);
+  };
+  visiter(arbre);
+  return trouvees;
+}
+
 const fichiers = readdirSync(DOSSIER, { recursive: true, encoding: "utf8" }).filter(
   (f) => /\.tsx?$/.test(f) && !f.includes("__tests__"),
 );
@@ -106,6 +141,31 @@ describe("gardes de l'espace client", () => {
   it("laisse passer la forme juste", () => {
     const juste = "const w = { session: { interEntreprises: false, clientId } };";
     expect(fautes("autre.ts", juste)).toEqual([]);
+  });
+
+  it("aucun fichier de src ne contourne le module de périmètre", () => {
+    const sources = readdirSync(SRC, { recursive: true, encoding: "utf8" }).filter((f) =>
+      /\.tsx?$/.test(f),
+    );
+    expect(sources).toContain(CHEMIN_PERIMETRE);
+    expect(sources).toContain(CHEMIN_PIECES);
+    const enFaute = sources.flatMap((f) =>
+      contournements(f, readFileSync(path.join(SRC, f), "utf8")).map((faute) => `${f} : ${faute}`),
+    );
+    expect(enFaute).toEqual([]);
+  }, 60_000);
+
+  it.each([
+    ["const p = { fiches: [] } as unknown as PerimetreClient;", "périmètre fabriqué"],
+    ["const p = x as PerimetreClient | null;", "périmètre fabriqué"],
+    ["const p = <PerimetreClient>x;", "périmètre fabriqué"],
+    ["const p = x as module.PerimetreClient;", "périmètre fabriqué"],
+    [
+      `const w = ${PIECES_NOMINATIVES}(p, types, inscriptions);`,
+      "pièces nominatives lues hors de clausesPiecesPour",
+    ],
+  ])("mord hors du module sur : %s", (source, faute) => {
+    expect(contournements("server/autre.ts", source)).toEqual([faute]);
   });
 
   it("l'unicité (session, stagiaire) dont dépendent les pièces nominatives est au schéma", () => {

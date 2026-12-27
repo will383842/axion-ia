@@ -27,7 +27,7 @@ L'espace **lit et assemble** les tables existantes. Aucun modèle « commande »
 | Q10 | Ouverture d'un espace               | Par le dirigeant, qui désigne le premier Responsable. Jamais automatique à la signature d'un devis.                                                                                                                           |
 | Q11 | Rôles                               | Quatre, liste fermée en code : Responsable, Facturation, Formation-RH, Lecteur.                                                                                                                                               |
 | Q12 | Pilote                              | 1 à 3 clients pendant 2 semaines avant l'ouverture générale.                                                                                                                                                                  |
-| Q13 | Coaching                            | Contrat, devis et factures. Ni avancement par séance en V1, ni bilan, jamais.                                                                                                                                                 |
+| Q13 | Coaching                            | Contrat, devis et factures. Pas d'avancement par séance en V1 (possible plus tard après information préalable du bénéficiaire) ; jamais de bilan à l'employeur.                                                               |
 | Q14 | Origine d'un contact invité         | Valeur existante `saisie`, plus `invite_par` sur le membre et une ligne au journal. Aucune migration d'énumération.                                                                                                           |
 | Q15 | E-mails d'invitation et de lien     | Classés « part seul » : exception écrite à la validation avant envoi, car ils ne portent aucun texte libre.                                                                                                                   |
 
@@ -44,7 +44,7 @@ Le plan de sécurité fait foi ; le parcours s'aligne.
 | Lien                      | Usage unique, consommé au POST.                                                                                                               |
 | Plusieurs entreprises     | « Changer d'espace » ouvre une nouvelle session, après vérification du membre ; sinon un nouveau lien.                                        |
 | Journal                   | Le Responsable voit qui a accès et la date de dernière connexion, pas les pièces ouvertes.                                                    |
-| Coaching                  | Ni bilan ni avancement par séance (Q13).                                                                                                      |
+| Coaching                  | Pas d'avancement par séance en V1, jamais de bilan à l'employeur (Q13).                                                                       |
 | Jeton dans l'adresse      | Aucune page HTML ne porte le jeton : gestionnaire de route, cookie de pré-entrée, redirection vers une adresse sans jeton.                    |
 | Retour à la page demandée | Chemin relatif sous `/fr/espace-client/` seulement.                                                                                           |
 
@@ -85,15 +85,27 @@ Toutes additives, sans énumération Postgres ni colonne sur `clients` ou `proje
 
 ## Précisions apportées par L1
 
-Le code vit dans `src/server/qualiopi/espace-client/`. Cinq points précisent le plan, toujours vers le plus fermé :
+Le code vit dans `src/server/qualiopi/espace-client/`. Sept points précisent le plan, toujours vers le plus fermé :
 
 1. **SIREN d'avant la fusion.** La fusion recopie par défaut le SIREN de l'absorbante sur la fiche absorbée. Comparer les SIREN actuels ferait passer une fusion sans SIREN pour une fusion à SIREN égal. Le périmètre compare donc aussi `ClientFusion.sirenAbsorbeAvant`.
-2. **Projets déplacés.** La fusion déplace les projets (et leurs documents) sur l'absorbante. Ceux d'une fiche refusée sont exclus par identifiant. Les fusions doivent être fournies au module pour toute la chaîne.
+2. **Projets déplacés.** La fusion déplace les projets (et leurs documents) sur l'absorbante. Ceux d'une fiche refusée sont exclus par identifiant. Ceux d'une fiche admise mais passée de particulier à entreprise le sont aussi, tous : une fois sous l'absorbante, ils échapperaient à la borne de date. Les fusions doivent être fournies au module pour toute la chaîne.
 3. **Facture d'une place.** Si la facture porte un client, ce client décide ; l'inscription ne décide que s'il est absent.
-4. **Pièces nominatives en inter.** « Financeur » exclut les places CPF, France Travail ou facturées au stagiaire, même si l'employeur est renseigné. L'inscription reste visible, pas la pièce.
+4. **Pièces nominatives en inter.** « Financeur » exclut les places CPF, France Travail ou facturées au stagiaire, même si l'employeur est renseigné. Un financement non renseigné (ni sur l'inscription, ni sur la session) rend aussi l'attestation inter invisible : on ne sait pas qui finance. L'inscription reste visible, pas la pièce. En intra, l'entreprise est commanditaire : seul le CPF est écarté.
 5. **Seuil de 5** sur les valeurs réellement mesurées, pas sur le nombre d'inscrits.
+6. **Fiche elle-même absorbée.** `construirePerimetre` exige un paramètre `fusionOuJeSuisAbsorbee` : la fusion vivante qui absorbe la fiche, ou `null` si la base n'en a aucune. Non `null` = aucun périmètre. La liste des fusions que la fiche a absorbées ne suffit pas à le savoir.
+7. **Date de passage en entreprise.** `FicheLue.passageEnEntrepriseLe` n'a **pas de colonne en base**. Sa source sera le journal du changement de type de client (voir `src/server/qualiopi/crm/changer-type-client.ts`), branchée au lot L2 ou L7. Tant qu'elle ne l'est pas, la borne est **inconnue**, et `null` ne doit pas servir à le dire : `null` signifie « a toujours été une entreprise ». Le lot de lecture traite une fiche qui a changé de type comme bornée à la date du changement si elle est connue, sinon comme **fermée** (aucun périmètre).
 
 La liste blanche contient le programme, avec les conventions dont il est l'annexe. Elle ne contient pas la convocation : la base ne distingue pas une convocation collective d'une convocation nominative.
+
+## À faire aux lots suivants
+
+Ces points ne peuvent pas être tenus par un module pur. Chacun conditionne le lot qui le rencontre.
+
+- **Rôle relu à chaque requête (L4, L7).** `roleEffectif` doit recevoir un membre relu en base à chaque requête : `retireLe` du membre, `statut`, `partiLe` et `clientId` du contact. Jamais une copie gardée en session. Test d'intégration exigé.
+- **Pièces nominatives (L7).** `documentsNominatifsVisiblesPar` ne doit recevoir que des inscriptions lues avec `inscriptionsVisiblesPar`. Le module les revérifie, et un test prouve que la clause est la même avec ou sans ce filtre. Une garde statique interdit de l'appeler hors de `clausesPiecesPour`.
+- **Périmètre (tous les lots).** `PerimetreClient` ne se construit que par `construirePerimetre`. Une garde statique interdit toute conversion de type vers `PerimetreClient` dans `src`, hors du module. Elle ne voit pas une valeur `any` affectée sans conversion : la relecture reste nécessaire.
+- **Vraie base (avant tout allumage).** Les clauses sont éprouvées sur une base simulée en mémoire. Un test d'intégration Postgres doit les rejouer avant de passer l'interrupteur à `essai` ou `ouvert`.
+- **Présence (L7, L8).** Si une inscription mesurée peut sortir du périmètre après publication (stagiaire effacé, employeur ou financement corrigé), le taux recalculé se lirait par différence. La présence doit alors être figée à la première publication, comme la satisfaction.
 
 ## Conséquences
 

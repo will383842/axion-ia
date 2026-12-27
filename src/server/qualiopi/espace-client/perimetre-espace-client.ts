@@ -65,7 +65,7 @@ declare const SCEAU: unique symbol;
 export interface PerimetreClient {
   readonly [SCEAU]: true;
   readonly fiches: readonly FicheDuPerimetre[];
-  /** Projets venus d'une fiche absorbée dont les pièces restent hors de l'espace. */
+  /** Projets venus d'une fiche absorbée refusée, ou admise mais bornée par une date de passage. */
   readonly projetsExclus: readonly string[];
 }
 
@@ -78,20 +78,28 @@ const versFiche = (f: FicheLue): FicheDuPerimetre => ({
  * La fiche du membre, plus les fiches absorbées par une fusion VIVANTE, de type entreprise et de
  * même SIREN non nul. `null` = pas d'espace (particulier, ou fiche elle-même absorbée).
  *
+ * ⚠️ `fusions` décrit ce que la fiche a ABSORBÉ : lue seule, elle ne dit pas si la fiche est
+ * elle-même absorbée. L'appelant doit donc le chercher et le dire à part, sans valeur par défaut.
+ *
  * ⚠️ Le SIREN se compare à celui d'AVANT la fusion : la case « reporter le SIREN » (cochée par
  * défaut) recopie celui de l'absorbante, et une fusion sans SIREN passerait alors pour une fusion
  * à SIREN égal.
  *
  * ⚠️ Une fusion DÉPLACE les projets sur l'absorbante : ceux d'une fiche refusée portent donc déjà
- * le bon client. Ils sont exclus par leur identifiant.
+ * le bon client. Ils sont exclus par leur identifiant. Même chose pour une fiche ADMISE qui a été
+ * un particulier : ses projets, passés sous l'absorbante, échapperaient à sa borne de date.
  *
  * @param fusions toutes les fusions de la CHAÎNE (fiches absorbées par une fiche absorbée comprises).
+ * @param fusionOuJeSuisAbsorbee la fusion VIVANTE qui absorbe `fiche`, `null` si la base n'en a
+ *   aucune. Non `null` = aucun périmètre.
  */
 export function construirePerimetre(
   fiche: FicheLue,
   fusions: readonly FusionLue[],
+  fusionOuJeSuisAbsorbee: FusionLue | null,
 ): PerimetreClient | null {
   if (!fiche.id || fiche.type !== "entreprise") return null;
+  if (fusionOuJeSuisAbsorbee !== null) return null;
   const vivantes = fusions.filter((f) => f.defaiteLe === null);
   if (vivantes.some((f) => f.absorbe.id === fiche.id)) return null;
 
@@ -110,7 +118,9 @@ export function construirePerimetre(
         f.absorbe.siren === fiche.siren &&
         f.sirenAbsorbeAvant === fiche.siren;
       if (retenue) fiches.push(versFiche(f.absorbe));
-      else for (const id of f.projetsDeplaces) projetsExclus.add(id);
+      if (!retenue || f.absorbe.passageEnEntrepriseLe !== null) {
+        for (const id of f.projetsDeplaces) projetsExclus.add(id);
+      }
       parcourir(f.absorbe.id, retenue);
     }
   };
@@ -166,7 +176,7 @@ const FINANCEMENTS_VISIBLES_EN_INTRA = clesVraies<FinancementType>({
   cpf: false,
 });
 
-/** Financements où l'entreprise est financeur : condition des pièces nominatives en inter. */
+/** Financements où l'entreprise est financeur : exigés, et renseignés, pour les pièces en inter. */
 const FINANCEMENTS_DE_L_ENTREPRISE = clesVraies<FinancementType>({
   direct: true,
   opco: true,
@@ -227,9 +237,19 @@ export function inscriptionsVisiblesPar(perimetre: PerimetreClient): Prisma.Enro
   };
 }
 
-const financementParmi = (i: InscriptionLue, permis: readonly FinancementType[]): boolean => {
-  const effectif = financementTypeEffectif(i.financementType, i.session.financementType);
-  return effectif === null || permis.includes(effectif);
+const financementDe = (i: InscriptionLue): FinancementType | null =>
+  financementTypeEffectif(i.financementType, i.session.financementType);
+
+/** Intra : un financement non renseigné reste visible, seul le CPF est écarté. */
+const financementVisibleEnIntra = (i: InscriptionLue): boolean => {
+  const effectif = financementDe(i);
+  return effectif === null || FINANCEMENTS_VISIBLES_EN_INTRA.includes(effectif);
+};
+
+/** Inter : non renseigné = on ne sait pas qui finance, donc non. */
+const financeeParLEntreprise = (i: InscriptionLue): boolean => {
+  const effectif = financementDe(i);
+  return effectif !== null && FINANCEMENTS_DE_L_ENTREPRISE.includes(effectif);
 };
 
 const factureeAuStagiaire = (i: InscriptionLue): boolean =>
@@ -243,19 +263,20 @@ export function inscriptionEstVisible(perimetre: PerimetreClient, i: Inscription
   return (
     appartientAuPerimetre(perimetre, i.session.clientId, i.createdAt) &&
     (i.clientId === null || idsDe(perimetre).includes(i.clientId)) &&
-    financementParmi(i, FINANCEMENTS_VISIBLES_EN_INTRA) &&
+    financementVisibleEnIntra(i) &&
     !factureeAuStagiaire(i)
   );
 }
 
 /**
  * Réserve de l'ADR 0044 : les attestations nominatives ne sont montrées qu'à l'entreprise
- * commanditaire (session intra) ou financeur (inter). Un stagiaire effacé n'a plus de pièce ici.
+ * commanditaire (session intra) ou financeur (inter, financement renseigné). Un stagiaire effacé
+ * n'a plus de pièce ici.
  */
 export function attestationEstVisible(perimetre: PerimetreClient, i: InscriptionLue): boolean {
   if (!inscriptionEstVisible(perimetre, i) || i.trainee.deletedAt !== null) return false;
   if (!i.session.interEntreprises) return true;
-  return financementParmi(i, FINANCEMENTS_DE_L_ENTREPRISE) && !factureeAuStagiaire(i);
+  return financeeParLEntreprise(i) && !factureeAuStagiaire(i);
 }
 
 // ── 3. Les objets ────────────────────────────────────────────────────────────

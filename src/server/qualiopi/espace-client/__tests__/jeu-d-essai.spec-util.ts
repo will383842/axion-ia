@@ -21,6 +21,8 @@ export const B = fiche("B", "siren-b");
 export const C = fiche("C", "siren-a");
 /** Absorbée par A sans SIREN ; la fusion y a REPORTÉ celui de A. */
 export const D = fiche("D", "siren-a");
+/** Absorbée par A, même SIREN, mais ancienne fiche de particulier. */
+export const F = fiche("F", "siren-a", { passageEnEntrepriseLe: PASSAGE });
 /** Ancienne fiche de particulier. */
 export const E = fiche("E", "siren-e", { passageEnEntrepriseLe: PASSAGE });
 
@@ -38,6 +40,7 @@ export const FUSION_D = fusion(D, {
   sirenAbsorbeAvant: null,
   projetsDeplaces: ["projet-venu-de-d"],
 });
+export const FUSION_F = fusion(F, { projetsDeplaces: ["projet-venu-de-f"] });
 
 export interface SessionJeu {
   id: string;
@@ -87,9 +90,10 @@ export const inscription = (
 });
 
 export const INSCRIPTIONS = [
-  inscription("inter-a", INTER, "A"),
+  inscription("inter-a", INTER, "A", { financementType: "opco" }),
+  inscription("inter-a-financement-inconnu", INTER, "A"),
   inscription("inter-a-cpf", INTER, "A", { financementType: "cpf" }),
-  inscription("inter-b", INTER, "B"),
+  inscription("inter-b", INTER, "B", { financementType: "opco" }),
   inscription("inter-sans-client", INTER, null, { financementType: "cpf" }),
   inscription("intra-a", INTRA_A),
   inscription("intra-a-cpf", INTRA_A, null, { financementType: "cpf" }),
@@ -270,6 +274,7 @@ export const PROJETS = [
   ...parFiche({}).filter((p) => p.id !== "c" && p.id !== "d"),
   { id: "projet-venu-de-c", clientId: "A", createdAt: AVANT },
   { id: "projet-venu-de-d", clientId: "A", createdAt: AVANT },
+  { id: "projet-venu-de-f", clientId: "A", createdAt: AVANT },
 ];
 export const DOCUMENTS_PROJET = PROJETS.flatMap((p) => {
   const base = {

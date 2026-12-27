@@ -14,7 +14,7 @@ import {
   INSCRIPTIONS,
 } from "./jeu-d-essai.spec-util";
 
-const P_A = construirePerimetre(A, [])!;
+const P_A = construirePerimetre(A, [], null)!;
 
 describe("matrice des rôles", () => {
   const MATRICE: Record<FamillePiece, [boolean, boolean, boolean, boolean]> = {
