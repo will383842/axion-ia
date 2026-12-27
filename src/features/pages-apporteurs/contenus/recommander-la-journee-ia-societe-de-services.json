@@ -1,0 +1,270 @@
+{
+  "slug": "recommander-la-journee-ia-societe-de-services",
+  "titre": "Comment présenter La Journée IA à une société de services ?",
+  "description": "Appels d'offres, questionnaires de grands comptes, contrats clients : parler à une société de services du travail qu'elle ne facture pas.",
+  "h1": "Comment présenter La Journée IA à une société de services ?",
+  "h1Accent": "services",
+  "reponse": "Parlez au dirigeant des heures passées hors des missions vendues : dossiers de réponse, questionnaires, contrats. S'il veut y regarder de près, donnez son nom à Axion-IA.com.",
+  "fil": "Auprès d'une société de services",
+  "misAJour": "2026-12-27",
+  "illustration": {
+    "nom": "cabinet",
+    "mots": ["Dossier", "Planning", "Devis"],
+    "taille": "pme"
+  },
+  "faitMetier": {
+    "texte": "Dans l'exemple type sur les questionnaires, des réponses validées une fois servent à pré-remplir chaque nouvelle demande d'un grand client.",
+    "sources": [
+      {
+        "type": "site",
+        "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+        "citation": "Une bibliothèque de réponses validées par vos soins, qui servent à pré-remplir automatiquement chaque nouveau questionnaire."
+      }
+    ]
+  },
+  "casLies": ["AO-07", "AO-10", "AO-16", "AO-24"],
+  "sections": [
+    {
+      "id": "cas",
+      "intertitre": "Quelles heures ne figurent sur aucune facture ?",
+      "accent": "heures",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "cas-concrets",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "L'appel d'offres mené de l'annonce au dépôt, chacun à son poste"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Les questionnaires des grands comptes remplis une fois, réutilisés partout"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Les contrats clients préparés depuis une seule fiche"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Qui a accès à mes données ? La réponse au client, prête"
+          }
+        ],
+        "intro": "Une entreprise qui vend des prestations travaille aussi avant de vendre. Le site publie des exemples sur les réponses aux marchés, les demandes des grands clients et la préparation des contrats."
+      }
+    },
+    {
+      "id": "phrases",
+      "intertitre": "Comment aborder le sujet des dossiers à rendre ?",
+      "accent": "dossiers",
+      "fond": "sable",
+      "bloc": {
+        "type": "bulles",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Personne ne sait vraiment où en est le dossier à deux jours de l'échéance."
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Une personne y passe des journées entières."
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Le contrat part avec une erreur qu'on découvre à la signature."
+          }
+        ],
+        "bulles": [
+          {
+            "question": "À deux jours de la date limite, qui sait dire ce qu'il manque au dossier ?",
+            "origine": "cas-publie"
+          },
+          {
+            "question": "Vos gros clients vous envoient-ils des formulaires qui se ressemblent tous ?",
+            "origine": "cas-publie"
+          },
+          {
+            "question": "Repartez-vous d'un ancien contrat à chaque nouveau client ?",
+            "origine": "cas-publie"
+          }
+        ]
+      }
+    },
+    {
+      "id": "decideur",
+      "intertitre": "Qui tient la décision dans ce type d'entreprise ?",
+      "accent": "décision",
+      "fond": "peche",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Quatre validations obligatoires : la décision de répondre ou non, le mémoire, le prix, la signature finale."
+          }
+        ],
+        "paragraphes": [
+          "Le dirigeant tranche le plus souvent : répondre ou non à un marché, signer, engager l'équipe. Visez cette personne, ou un associé qui porte le même poids.",
+          "Un responsable qualité ou commercial peut confirmer le problème. Il vous aide à le décrire, sans remplacer l'accord de la direction."
+        ]
+      }
+    },
+    {
+      "id": "structures",
+      "intertitre": "Quelles sociétés de services présenter ?",
+      "accent": "présenter",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "exemples",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "entreprise de nettoyage"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "bureau d'études"
+          }
+        ],
+        "exemples": [
+          {
+            "titre": "Une société de nettoyage industriel",
+            "texte": "Chaque grand site demande son propre dossier sur la sécurité et l'environnement.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Un bureau d'études techniques",
+            "texte": "Les mémoires techniques s'écrivent en plus des missions en cours.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Une petite agence de sécurité privée",
+            "texte": "Le responsable prépare les contrats entre deux tournées de sites.",
+            "taille": "petite"
+          }
+        ]
+      }
+    },
+    {
+      "id": "limites",
+      "intertitre": "Que garder pour Axion-IA.com face à ce client ?",
+      "accent": "garder",
+      "fond": "sable",
+      "bloc": {
+        "type": "coches",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**8.3** L'Apporteur ne discute, ne présente, ne chiffre et ne commente aucune condition de l'offre de la"
+          }
+        ],
+        "points": [
+          "Aucun tarif ni durée de votre bouche.",
+          "Aucune promesse de marchés gagnés ou de dossiers plus rapides.",
+          "Aucun avis sur la conformité de ses contrats ou de ses données.",
+          "Si vous le servez déjà comme prestataire, ne mêlez pas cette présentation à vos propres devis."
+        ],
+        "croixDes": 0
+      }
+    },
+    {
+      "id": "offre",
+      "intertitre": "Que se passe-t-il quand vous avez donné son nom ?",
+      "accent": "nom",
+      "fond": "peche",
+      "bloc": {
+        "type": "offre",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "L'Apporteur ne déclare que des entreprises dont il a effectivement rencontré ou joint un représentant."
+          }
+        ],
+        "paragraphes": [
+          "Axion-IA.com échange avec le dirigeant sur La Journée IA : ses tâches regardées le matin, ses équipes formées l'après-midi.",
+          "Vous n'avez aucun dossier de réponse à écrire ni démonstration à préparer."
+        ]
+      }
+    },
+    {
+      "id": "commission",
+      "intertitre": "Combien vaut cette présentation pour vous ?",
+      "accent": "vaut",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "formule",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.2"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.1"
+          }
+        ],
+        "forme": "courte"
+      }
+    }
+  ],
+  "liens": [
+    {
+      "type": "cas",
+      "id": "AO-07"
+    },
+    {
+      "type": "cas",
+      "id": "AO-10"
+    },
+    {
+      "type": "cas",
+      "id": "AO-16"
+    },
+    {
+      "type": "cas",
+      "id": "AO-24"
+    },
+    {
+      "type": "page",
+      "slug": "a-quelle-entreprise-proposer-la-journee-ia"
+    },
+    {
+      "type": "page",
+      "slug": "contact-deja-equipe-prestataire-informatique"
+    },
+    {
+      "type": "site",
+      "href": "/fr/journee-ia",
+      "libelle": "La page de La Journée IA"
+    },
+    {
+      "type": "site",
+      "href": "/fr/cas-concrets",
+      "libelle": "Les cas concrets du site"
+    }
+  ],
+  "appel": {
+    "intertitre": "Un prestataire de vos relations court-il après ses dossiers ?",
+    "accent": "dossiers",
+    "texte": "Choisissez un créneau et décrivez son activité : nous vous dirons comment l'enregistrer."
+  }
+}
