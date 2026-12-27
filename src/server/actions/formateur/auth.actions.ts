@@ -5,16 +5,19 @@
  *
  * `sendFormateurMagicLinkAction` : reçoit un e-mail, et SI un formateur actif
  * porte cet e-mail, lui envoie un lien de connexion magique. Réponse TOUJOURS
- * générique (anti-énumération d'e-mails). Rate-limité par IP et par e-mail.
+ * générique (anti-énumération d'e-mails), rendue avant la recherche de l'adresse.
+ * Rate-limité par IP, puis par e-mail.
  *
  * `logoutFormateurAction` : supprime le cookie de session.
  */
 
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { executerApresReponse } from "@/lib/apres-reponse";
 import { prisma } from "@/lib/prisma";
 import { getClientIp } from "@/lib/client-ip";
 import { checkRateLimit } from "@/lib/rate-limit";
+import { signalerLienNonEnvoye } from "@/server/email/signaler-lien-non-envoye";
 import { enqueueEmail } from "@/server/queue/queues";
 import { createFormateurMagicLink } from "@/server/formateur/magic-link";
 import { buildFormateurMagicLinkUrl, FORMATEUR_CONNEXION_PATH } from "@/server/formateur/routes";
@@ -60,22 +63,29 @@ export async function sendFormateurMagicLinkAction(
   const email = parsed.data;
   const ip = await getClientIp();
 
-  // Rate limit composite IP + e-mail (envoi d'e-mails = coûteux + anti-abus).
+  // Envoi d'e-mails = coûteux + anti-abus. Message générique même si refusé (pas d'oracle).
   const rlIp = await checkRateLimit(`formateur:magic:ip:${ip}`, {
     limit: 10,
     windowSec: 900,
     surPanne: "refuser",
   });
+  if (!rlIp.allowed) return { ok: true, message: GENERIC_MESSAGE };
+  // Une IP déjà refusée ne doit pas consommer le quota de l'adresse visée.
   const rlEmail = await checkRateLimit(`formateur:magic:email:${email}`, {
     limit: 5,
     windowSec: 900,
     surPanne: "refuser",
   });
-  // On renvoie le message générique même si rate-limité (pas d'oracle).
-  if (!rlIp.allowed || !rlEmail.allowed) {
-    return { ok: true, message: GENERIC_MESSAGE };
-  }
+  if (!rlEmail.allowed) return { ok: true, message: GENERIC_MESSAGE };
 
+  // Après la réponse, recherche comprise : la durée ne dit pas si l'adresse est connue.
+  executerApresReponse(() => envoyerLienFormateur(email, ip), "formateur:lien");
+
+  return { ok: true, message: GENERIC_MESSAGE };
+}
+
+/** Crée et envoie le lien si l'adresse ouvre un accès formateur ; sinon ne fait rien. */
+async function envoyerLienFormateur(email: string, ip: string): Promise<void> {
   const trainer = await prisma.trainer.findUnique({
     where: { email },
     select: {
@@ -90,16 +100,15 @@ export async function sendFormateurMagicLinkAction(
 
   // Lot E (M14) — un indépendant dont la collaboration est close garde un accès en
   // lecture (interrupteur `formateurs.fin_collaboration`) : il reçoit aussi le lien.
-  if (trainer && (await accesFormateur(trainer)) !== null) {
-    const token = await createFormateurMagicLink(trainer.id, ip);
-    await enqueueEmail("formateur-magic-link", email, "fr", {
-      magicLink: buildFormateurMagicLinkUrl(token),
-      prenom: trainer.prenom || undefined,
-      expiresInMin: 15,
-    });
-  }
+  if (!trainer || (await accesFormateur(trainer)) === null) return;
 
-  return { ok: true, message: GENERIC_MESSAGE };
+  const token = await createFormateurMagicLink(trainer.id, ip);
+  const envoi = await enqueueEmail("formateur-magic-link", email, "fr", {
+    magicLink: buildFormateurMagicLinkUrl(token),
+    prenom: trainer.prenom || undefined,
+    expiresInMin: 15,
+  });
+  signalerLienNonEnvoye(envoi, { origine: "formateur:lien", destinataireId: trainer.id });
 }
 
 /**

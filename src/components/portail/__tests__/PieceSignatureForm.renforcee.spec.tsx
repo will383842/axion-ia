@@ -163,6 +163,48 @@ describe("signature renforcée — l'écran", () => {
     await waitFor(() => expect(screen.getByRole("alert").textContent).toMatch(/Trop d'essais/));
   });
 
+  it("renvoi en échec : l'erreur s'affiche et « Code envoyé » disparaît", async () => {
+    const message = "Le code n'a pas pu être envoyé. Réessayez dans quelques minutes.";
+    monter({
+      demander: vi
+        .fn()
+        .mockResolvedValueOnce({ ok: true, destinataireMasque: "c***@client.test" })
+        .mockResolvedValueOnce({ ok: false, raison: "code_indisponible", message }),
+    });
+    fireEvent.click(screen.getByRole("button", { name: /recevoir mon code/i }));
+    fireEvent.click(await screen.findByRole("button", { name: /recevoir un nouveau code/i }));
+    await waitFor(() => expect(screen.getByRole("alert").textContent).toBe(message));
+    expect(screen.queryByText(/Code envoyé à/)).toBeNull();
+  });
+
+  it("second clic refusé « trop tôt » : le refus s'affiche, « Code envoyé » et le champ restent", async () => {
+    const message =
+      "Une demande de code vient d'être faite. Patientez une minute avant d'en demander un autre.";
+    monter({
+      demander: vi
+        .fn()
+        .mockResolvedValueOnce({ ok: true, destinataireMasque: "c***@client.test" })
+        // `trop_tot` de l'envoi arrive à l'écran sous la raison `trop_de_tentatives`.
+        .mockResolvedValueOnce({ ok: false, raison: "trop_de_tentatives", message }),
+    });
+    fireEvent.click(screen.getByRole("button", { name: /recevoir mon code/i }));
+    fireEvent.click(await screen.findByRole("button", { name: /recevoir un nouveau code/i }));
+    await waitFor(() => expect(screen.getByRole("alert").textContent).toBe(message));
+    expect(screen.getByText(/Code envoyé à c\*\*\*@client\.test/)).toBeTruthy();
+    expect(code()).toBeTruthy();
+  });
+
+  it("demande interrompue (exception) : message simple, aucun détail technique", async () => {
+    monter({ demander: vi.fn().mockRejectedValue(new Error("ECONNREFUSED smtp")) });
+    fireEvent.click(screen.getByRole("button", { name: /recevoir mon code/i }));
+    await waitFor(() =>
+      expect(screen.getByRole("alert").textContent).toBe(
+        "Le code n'a pas pu être envoyé. Réessayez dans quelques minutes.",
+      ),
+    );
+    expect(screen.queryByText(/Code envoyé à/)).toBeNull();
+  });
+
   it("signe avec la déclaration saisie, la case du pouvoir cochée et le code", async () => {
     const { signerAction } = monter();
     await toutRemplirSaufCode();

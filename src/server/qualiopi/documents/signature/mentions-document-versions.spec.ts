@@ -74,8 +74,8 @@ const P_DEVIS = {
 };
 
 describe("doc-v1 — texte conservé tel quel", () => {
-  it("la version courante est doc-v3 ; la v1 reste une fonction à part", () => {
-    expect(MENTION_VERSION_DOCUMENT).toBe("doc-v3");
+  it("la version courante est doc-v4 ; la v1 reste une fonction à part", () => {
+    expect(MENTION_VERSION_DOCUMENT).toBe("doc-v4");
   });
 
   it.each(PARTIES)("v1 %s : identique au texte relevé avant la retouche", (partie) => {
@@ -268,8 +268,8 @@ const P_MANDAT = {
 };
 
 describe("doc-v3 — procuration spéciale", () => {
-  it("la version courante est doc-v3", () => {
-    expect(MENTION_VERSION_DOCUMENT).toBe("doc-v3");
+  it("la version courante est doc-v4", () => {
+    expect(MENTION_VERSION_DOCUMENT).toBe("doc-v4");
   });
 
   it("partie client : texte exact, sans « OPCO »", () => {
@@ -296,6 +296,29 @@ describe("doc-v3 — procuration spéciale", () => {
         mentionAttestationDocumentV2(partie, P_CONVENTION),
       );
     }
+  });
+});
+
+describe("doc-v4 : valeur juridique", () => {
+  const COURANT =
+    "Cette signature électronique vaut signature au sens de l'article 1366 du Code civil : elle identifie son auteur et permet de vérifier l'intégrité de ce qui est signé. Elle est horodatée, scellée par une empreinte cryptographique de la pièce signée, et chaînée à la signature précédente apposée sur cette même pièce.";
+
+  it("le texte courant dit « permet de vérifier », jamais « garantit »", () => {
+    const courant = mentionCompleteDocument("client", P_CONVENTION, true);
+    expect(courant[1]).toBe(COURANT);
+    expect(courant.join(" ")).not.toContain("garantit");
+  });
+
+  it("« doc-v3 » garde son texte ; seul ce bloc change en « doc-v4 »", () => {
+    const v3 = mentionCompleteDocument("client", P_CONVENTION, true, false, "doc-v3");
+    const v4 = mentionCompleteDocument("client", P_CONVENTION, true, false, "doc-v4");
+    expect(v3[1]).toBe(
+      "Cette signature électronique vaut signature au sens de l'article 1366 du Code civil : elle identifie son auteur et garantit l'intégrité de ce qui est signé. Elle est horodatée, scellée par une empreinte cryptographique de la pièce signée, et chaînée à la signature précédente apposée sur cette même pièce.",
+    );
+    expect([v3[0], ...v3.slice(2)]).toEqual([v4[0], ...v4.slice(2)]);
+    expect(mentionAttestationDocument("client", P_MANDAT, "doc-v3")).toBe(
+      mentionAttestationDocumentV3("client", P_MANDAT),
+    );
   });
 });
 
