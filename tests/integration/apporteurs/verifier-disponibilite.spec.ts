@@ -21,12 +21,15 @@ vi.hoisted(() => {
 vi.mock("server-only", () => ({}));
 
 import { PrismaClient } from "../../../prisma/generated/client";
+import { siretValide } from "../../../src/features/apporteurs-reseau/etablissement-presentation";
 import { encryptPii } from "../../../src/lib/pii-crypto";
 import { verifierDisponibilite } from "../../../src/features/apporteurs-reseau/verifier-disponibilite";
 
 const prisma = new PrismaClient();
 const JOUR = 86_400_000;
 const apporteurs: string[] = [];
+const clients: string[] = [];
+const factures: string[] = [];
 
 /** SIRET à clé de Luhn valide sur un SIREN tiré au sort. */
 function siretNeuf(): string {
@@ -47,7 +50,7 @@ function siretNeuf(): string {
   return luhn(`${siren}0001`);
 }
 
-async function apporteur(siren?: string): Promise<string> {
+async function apporteur(siren?: string, version = "2.11"): Promise<string> {
   const a = await prisma.apporteurReseau.create({
     data: {
       prenom: encryptPii("Essai")!,
@@ -56,7 +59,7 @@ async function apporteur(siren?: string): Promise<string> {
       emailHash: randomUUID(),
       statut: "signe",
       denomination: `Verifier-10B-${randomUUID()}`,
-      signatureApporteur: { version: "2.11" },
+      signatureApporteur: { version },
       ...(siren ? { siren } : {}),
     },
     select: { id: true },
@@ -72,6 +75,8 @@ async function declarer(
     statut?: "reservee" | "confirmee" | "terminee";
     reserveeJusquAt?: Date;
     echueAt?: Date;
+    recueAt?: Date;
+    contactEnvoyeAt?: Date;
   } = {},
 ) {
   const p = await prisma.presentationEntreprise.create({
@@ -82,7 +87,8 @@ async function declarer(
       denomination: "Entreprise Inventée",
       personneNom: encryptPii("Personne")!,
       personneEmail: encryptPii("personne@exemple.invalid")!,
-      recueAt: new Date(Date.now() - 100 * JOUR),
+      recueAt: o.recueAt ?? new Date(Date.now() - 100 * JOUR),
+      ...(o.contactEnvoyeAt ? { contactEnvoyeAt: o.contactEnvoyeAt } : {}),
     },
     select: { id: true },
   });
@@ -99,11 +105,44 @@ async function declarer(
   });
 }
 
+/** Deux établissements (SIRET valides) d'une même entreprise. */
+function deuxEtablissements(): [string, string] {
+  const s1 = siretNeuf();
+  for (let n = 2; n < 100; n += 1) {
+    const base = `${s1.slice(0, 9)}${String(n).padStart(4, "0")}`;
+    for (let c = 0; c < 10; c += 1) if (siretValide(`${base}${c}`)) return [s1, `${base}${c}`];
+  }
+  throw new Error("Luhn");
+}
+
+async function enFile(apporteurId: string, siret: string, statut: "en_attente" | "informee") {
+  await prisma.declarationEnAttente.create({
+    data: {
+      presentationId: randomUUID(),
+      apporteurId,
+      siren: siret.slice(0, 9),
+      siret,
+      cleFile: siret,
+      recueAt: new Date(Date.now() - 60 * JOUR),
+      statut,
+      ...(statut === "informee"
+        ? {
+            informeeAt: new Date(Date.now() - JOUR),
+            fenetreFinAt: new Date(Date.now() + 14 * JOUR),
+          }
+        : {}),
+    },
+  });
+}
+
+/** A, premier ; B, second ; C, dehors. */
 let A = "";
 let B = "";
+let C = "";
 beforeAll(async () => {
   A = await apporteur();
   B = await apporteur();
+  C = await apporteur();
 });
 afterAll(async () => {
   const ids = (
@@ -112,6 +151,8 @@ afterAll(async () => {
       select: { id: true },
     })
   ).map((p) => p.id);
+  await prisma.factureFormation.deleteMany({ where: { id: { in: factures } } });
+  await prisma.client.deleteMany({ where: { id: { in: clients } } });
   await prisma.presentationReservation.deleteMany({ where: { presentationId: { in: ids } } });
   await prisma.presentationEtablissement.deleteMany({ where: { presentationId: { in: ids } } });
   await prisma.presentationEntreprise.deleteMany({ where: { id: { in: ids } } });
@@ -212,5 +253,145 @@ describe("verifierDisponibilite", () => {
   it("SIRET invalide ou apporteur inconnu : aucune réponse", async () => {
     expect(await verifierDisponibilite(A, "12345")).toBeNull();
     expect(await verifierDisponibilite(randomUUID(), siretNeuf())).toBeNull();
+  });
+
+  it("second déclarant (le premier attend sa réponse) : « non disponible », pas « déjà à vous »", async () => {
+    const s = siretNeuf();
+    await declarer(A, s, { recueAt: new Date(Date.now() - 2 * JOUR) });
+    await declarer(B, s, { recueAt: new Date(Date.now() - JOUR) });
+    expect(await verifierDisponibilite(A, s)).toBe("deja_a_vous");
+    expect(await verifierDisponibilite(B, s)).toBe("non_disponible");
+    expect(await verifierDisponibilite(C, s)).toBe("non_disponible");
+  });
+
+  it("déjà reçue (« Bien reçu » parti) : reste « déjà à vous »", async () => {
+    const s = siretNeuf();
+    await declarer(B, s, { recueAt: new Date(Date.now() - 3 * JOUR) });
+    await declarer(A, s, {
+      recueAt: new Date(Date.now() - 2 * JOUR),
+      contactEnvoyeAt: new Date(Date.now() - JOUR),
+    });
+    expect(await verifierDisponibilite(A, s)).toBe("deja_a_vous");
+  });
+
+  it("premier rang de la file pas encore prévenu : les autres lisent « non disponible »", async () => {
+    const s = siretNeuf();
+    await declarer(A, s, {
+      statut: "terminee",
+      reserveeJusquAt: new Date(Date.now() - 40 * JOUR),
+      echueAt: new Date(Date.now() - 40 * JOUR),
+    });
+    await enFile(B, s, "en_attente");
+    expect(await verifierDisponibilite(C, s)).toBe("non_disponible");
+  });
+
+  it("premier rang informé (quinze jours) : les autres lisent « non disponible »", async () => {
+    const s = siretNeuf();
+    await enFile(B, s, "informee");
+    expect(await verifierDisponibilite(C, s)).toBe("non_disponible");
+  });
+
+  it("entreprise cliente (facture de moins de 24 mois) : « non disponible »", async () => {
+    const s = siretNeuf();
+    const client = await prisma.client.create({
+      data: {
+        numero: `TEST-${randomUUID().slice(0, 12)}`,
+        raisonSociale: "Cliente Inventée",
+        siren: s.slice(0, 9),
+        siret: s,
+        statut: "client_actif",
+      },
+      select: { id: true },
+    });
+    clients.push(client.id);
+    const f = await prisma.factureFormation.create({
+      data: {
+        numero: `TEST-${randomUUID().slice(0, 12)}`,
+        clientId: client.id,
+        statut: "payee",
+        montantHtCents: 100,
+        montantTtcCents: 120,
+        destinataire: "entreprise",
+        destinataireNom: "Cliente Inventée",
+        emiseAt: new Date(Date.now() - 200 * JOUR),
+      },
+      select: { id: true },
+    });
+    factures.push(f.id);
+    expect(await verifierDisponibilite(C, s)).toBe("non_disponible");
+  });
+
+  it("contrat signé avant la 2.6 : un autre établissement déjà pris bloque l'entreprise entière", async () => {
+    const [s1, s2] = deuxEtablissements();
+    const ancien = await apporteur(undefined, "2.5");
+    await declarer(A, s1);
+    expect(await verifierDisponibilite(C, s2)).toBe("disponible");
+    expect(await verifierDisponibilite(ancien, s2)).toBe("non_disponible");
+  });
+
+  it("mon autre établissement de la même entreprise : « disponible »", async () => {
+    const [s1, s2] = deuxEtablissements();
+    await declarer(A, s1);
+    expect(await verifierDisponibilite(A, s2)).toBe("disponible");
+  });
+
+  it("demande venue d'une page : ce qui est émis après la transmission n'est pas opposable", async () => {
+    const s = siretNeuf();
+    const fiche = await prisma.teamMember.create({
+      data: {
+        slug: `verifier-${randomUUID()}`,
+        category: "apporteur",
+        status: "en_apercu",
+        firstName: "Essai",
+        jobTitle: "Apporteur",
+        apporteurReseauId: C,
+      },
+      select: { id: true },
+    });
+    const d = await prisma.teamMemberDemande.create({
+      data: {
+        submissionId: randomUUID(),
+        memberId: fiche.id,
+        apporteurId: C,
+        informe: "avec_coordonnees",
+        siren: s.slice(0, 9),
+        siret: s,
+        avenantPageId: randomUUID(),
+        transmiseAt: new Date(Date.now() - 5 * JOUR),
+        fenetreFinAt: new Date(Date.now() + 25 * JOUR),
+      },
+      select: { id: true },
+    });
+    const client = await prisma.client.create({
+      data: {
+        numero: `TEST-${randomUUID().slice(0, 12)}`,
+        raisonSociale: "Cliente Inventée",
+        siren: s.slice(0, 9),
+        siret: s,
+      },
+      select: { id: true },
+    });
+    clients.push(client.id);
+    const f = await prisma.factureFormation.create({
+      data: {
+        numero: `TEST-${randomUUID().slice(0, 12)}`,
+        clientId: client.id,
+        statut: "emise",
+        montantHtCents: 100,
+        montantTtcCents: 120,
+        destinataire: "entreprise",
+        destinataireNom: "Cliente Inventée",
+        emiseAt: new Date(Date.now() - JOUR),
+      },
+      select: { id: true },
+    });
+    factures.push(f.id);
+    try {
+      expect(await verifierDisponibilite(C, s)).toBe("disponible");
+      expect(await verifierDisponibilite(A, s)).toBe("non_disponible");
+    } finally {
+      await prisma.teamMemberDemande.delete({ where: { id: d.id } });
+      await prisma.teamMember.delete({ where: { id: fiche.id } });
+    }
   });
 });

@@ -118,9 +118,13 @@ export async function VueEntreprisesV10({
           </>
         )}
 
-        {contexte.mode === "apporteur" && verifierActif() ? (
-          <VerifierEntreprise id={dossier.id} jeton={contexte.jeton} resultat={verification} />
-        ) : null}
+        {contexte.mode === "apporteur" && verifierActif()
+          ? await VerifierEntreprise({
+              id: dossier.id,
+              jeton: contexte.jeton,
+              resultat: verification,
+            })
+          : null}
 
         <FeuilleDeclaration
           contexte={contexte}

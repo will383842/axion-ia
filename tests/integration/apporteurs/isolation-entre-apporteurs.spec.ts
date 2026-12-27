@@ -135,7 +135,12 @@ vi.mock("next/navigation", () => ({
 }));
 vi.mock("next/headers", () => ({
   headers: async () => new Headers({ "x-forwarded-for": "203.0.113.9", "user-agent": "vitest" }),
-  cookies: async () => ({ get: () => undefined, getAll: () => [], has: () => false }),
+  cookies: async () => ({
+    get: () => undefined,
+    getAll: () => [],
+    has: () => false,
+    set: () => undefined,
+  }),
 }));
 // `after()` n'existe qu'en requête réelle : on garde les tâches pour les jouer à la main (layout).
 vi.mock("next/server", async (importOriginal) => ({

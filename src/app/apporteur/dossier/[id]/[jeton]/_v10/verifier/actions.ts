@@ -1,7 +1,7 @@
 /**
  * « Vérifier une entreprise » (V3-03) : lien contrôlé, plafond par apporteur et par jour, puis la
- * réponse dans l'adresse (`?verification=`). Aucun SIRET dans l'adresse ni dans les journaux, aucun
- * historique : le seul compteur est celui du plafond (Redis, 24 h). Aucune écriture en base.
+ * réponse dans l'adresse (`?verification=`) et un cookie d'une minute qui rappelle le numéro. Aucun
+ * SIRET dans l'adresse ni dans les journaux, aucun historique : le seul compteur est celui du plafond (Redis, 24 h). Aucune écriture en base.
  *
  * ⚠️ Module `"use server"` : il n'exporte QUE des fonctions asynchrones.
  */
@@ -9,6 +9,7 @@
 "use server";
 
 import * as Sentry from "@sentry/nextjs";
+import { cookies } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 
 import { espaceV10Pour } from "@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10";
@@ -26,6 +27,8 @@ import {
 } from "@/features/apporteurs-reseau/verifier-disponibilite";
 import { siretValide } from "@/features/apporteurs-reseau/etablissement-presentation";
 import { checkRateLimit } from "@/lib/rate-limit";
+
+import { COOKIE_VERIFICATION, COOKIE_VERIFICATION_SECONDES } from "../entreprises/textes-verifier";
 
 const champ = (fd: FormData, nom: string) => {
   const v = fd.get(nom);
@@ -63,7 +66,17 @@ export async function verifierEntrepriseAction(fd: FormData): Promise<void> {
     }
   });
 
-  redirect(
-    `/apporteur/dossier/${dossier.id}/${jeton}/entreprises?verification=${reponse}#verifier`,
-  );
+  // Rappel du numéro vérifié, hors de l'adresse : court, `httpOnly`, borné à cette page. Posé pour
+  // TOUTES les réponses (même forme) ; le numéro n'y figure que s'il y a eu une réponse sur lui.
+  const page = `/apporteur/dossier/${dossier.id}/${jeton}/entreprises`;
+  const avecNumero = ["disponible", "non_disponible", "deja_a_vous"].includes(reponse);
+  (await cookies()).set(COOKIE_VERIFICATION, avecNumero ? `${reponse}:${siret}` : reponse, {
+    httpOnly: true,
+    sameSite: "strict",
+    secure: process.env.NODE_ENV === "production",
+    path: page,
+    maxAge: COOKIE_VERIFICATION_SECONDES,
+  });
+
+  redirect(`${page}?verification=${reponse}#verifier`);
 }

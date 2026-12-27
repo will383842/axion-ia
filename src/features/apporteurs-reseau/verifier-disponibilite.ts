@@ -3,7 +3,8 @@
  *
  * Trois réponses seulement, jamais la cause ni l'occupant. LECTURE SEULE : rien n'est écrit, rien
  * n'est envoyé, le registre public n'est pas consulté (sa durée varie d'une entreprise à l'autre).
- * Mêmes règles que la déclaration : `occupation.ts`, demandes d'appel, file d'attente, entreprise
+ * Mêmes règles que la déclaration et « Bien reçu » : `occupation.ts`, demandes d'appel, file d'attente
+ * (premier rang informé ou sur le point de l'être), fenêtre d'une demande venue d'une page, entreprise
  * déjà connue (`lireSignalements`), entreprise de l'apporteur lui-même.
  *
  * TOUTES les lectures partent à chaque appel, sans court-circuit, pour que la durée ne dise rien.
@@ -19,29 +20,46 @@ import {
   siretValide,
   type Etablissement,
 } from "./etablissement-presentation";
+import { lireFenetreDemandeDuSiret } from "./fenetre-page";
 import { fenetreOuverteParUnAutre } from "./file-attente";
-import { perimetreOccupe } from "./occupation";
+import {
+  perimetreOccupeParPresentation,
+  priseEnChargeSocieteOccupe,
+  type DbSociete,
+} from "./occupation";
+import { optionAppelOccupe, type DbOptionAppel } from "./option-appel";
 import { estEntrepriseDeLApporteur } from "./presentations";
-import { presentationOccupe, versReservationProvisoire } from "./regle-attribution";
+import { optionsFenetre, presentationOccupe, versReservationProvisoire } from "./regle-attribution";
+import { premierRangEnAttenteQuiSeraitInforme, refusBienRecu } from "./reponse-presentation";
 import { lireReservations } from "./reservation-presentation";
 import { lireSignalements, signalementDejaConnue } from "./signalements-presentation";
 
 export type Disponibilite = "disponible" | "non_disponible" | "deja_a_vous";
 
-/** L'apporteur a-t-il lui-même une réservation ou une attribution en cours sur ce périmètre ? */
+/**
+ * L'apporteur a-t-il lui-même une réservation ou une attribution en cours sur ce périmètre ?
+ * « refusable » : sa déclaration attend « Bien reçu » et la console le refuserait (art. 3.5 : une
+ * plus ancienne, ou un premier rang, passe avant lui) : pour lui, l'entreprise n'est pas acquise.
+ */
 async function aLuiParPresentation(
   apporteurId: string,
   moi: Etablissement,
   siren: string,
   maintenant: Date,
-): Promise<boolean> {
+): Promise<"oui" | "non" | "refusable"> {
   const siennes = await prisma.presentationEntreprise.findMany({
     where: { apporteurId, siren, statut: { in: ["reservee", "confirmee"] } },
-    select: { id: true, statut: true, protegeeJusquAt: true, recueAt: true },
+    select: {
+      id: true,
+      statut: true,
+      protegeeJusquAt: true,
+      recueAt: true,
+      contactEnvoyeAt: true,
+    },
   });
   const ids = siennes.map((p) => p.id);
   const [etabs, reservations] = await Promise.all([lireEtablissements(ids), lireReservations(ids)]);
-  return siennes.some(
+  const miennes = siennes.filter(
     (p) =>
       memePerimetre(moi, etabs.get(p.id)!) &&
       presentationOccupe(
@@ -50,6 +68,40 @@ async function aLuiParPresentation(
         versReservationProvisoire(p.recueAt, reservations.get(p.id)),
       ),
   );
+  if (miennes.length === 0) return "non";
+  // Déjà reçue (confirmée, ou « Bien reçu » parti) : acquise.
+  if (miennes.some((p) => p.statut === "confirmee" || p.contactEnvoyeAt)) return "oui";
+  const refus = await Promise.all(miennes.map((p) => refusBienRecu(prisma, p.id, maintenant)));
+  return refus.every(Boolean) ? "refusable" : "oui";
+}
+
+/**
+ * Occupé par un autre ou par la Société. Demande venue d'une page (E9b), comme à la déclaration : ce
+ * que la Société enregistre après la transmission n'est pas opposable à cet apporteur.
+ */
+async function occupeParAutrui(
+  apporteurId: string,
+  perimetre: { siren: string; siret: string; entreprise: boolean },
+  fenetre: { ouverteAt: Date; finAt: Date } | null,
+  maintenant: Date,
+): Promise<boolean> {
+  const [presentation, option, societe] = await Promise.all([
+    perimetreOccupeParPresentation(prisma, perimetre, maintenant, { saufApporteurId: apporteurId }),
+    optionAppelOccupe(prisma as unknown as DbOptionAppel, {
+      siren: perimetre.siren,
+      siret: perimetre.entreprise ? null : perimetre.siret,
+      saufApporteurId: apporteurId,
+      saufDemandeId: null,
+      maintenant,
+    }),
+    priseEnChargeSocieteOccupe(
+      perimetre,
+      maintenant,
+      prisma as unknown as DbSociete,
+      optionsFenetre(fenetre, maintenant),
+    ),
+  ]);
+  return presentation || option || societe;
 }
 
 /**
@@ -75,23 +127,29 @@ export async function verifierDisponibilite(
   const moi: Etablissement = { siret, entreprise: entiere, exclus: [] };
   const perimetre = { siren, siret, entreprise: entiere };
 
-  const [aMoi, demandes, occupe, fenetre, signalements] = await Promise.all([
+  // La fenêtre d'une demande de CET apporteur pour ce SIRET (devis et factures postérieurs : E9b).
+  const page = (await lireFenetreDemandeDuSiret(apporteurId, siret, maintenant))?.fenetre ?? null;
+
+  const [aMoi, demandes, occupe, fenetre, signalements, premier] = await Promise.all([
     aLuiParPresentation(apporteurId, moi, siren, maintenant),
     lireDemandesAppelOuvertes(prisma, {
       siren,
       siret: entiere ? null : siret,
       maintenant,
     }),
-    perimetreOccupe(prisma, perimetre, maintenant, { saufApporteurId: apporteurId }),
+    occupeParAutrui(apporteurId, perimetre, page, maintenant),
     fenetreOuverteParUnAutre({ siren, apporteurId }, moi, maintenant),
-    lireSignalements(siren, maintenant, undefined, moi),
+    lireSignalements(siren, maintenant, undefined, moi, page ?? undefined),
+    premierRangEnAttenteQuiSeraitInforme(prisma, { siren, apporteurId }, moi),
   ]);
 
-  if (aMoi || demandes.some((d) => d.bloquante && estDuTitulaire(d, apporteurId)))
+  if (aMoi === "refusable") return "non_disponible";
+  if (aMoi === "oui" || demandes.some((d) => d.bloquante && estDuTitulaire(d, apporteurId)))
     return "deja_a_vous";
   if (
     occupe ||
     fenetre ||
+    premier ||
     signalements.some(signalementDejaConnue) ||
     estEntrepriseDeLApporteur(apporteur, siret)
   )
