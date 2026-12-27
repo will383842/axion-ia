@@ -15,11 +15,17 @@ const m = vi.hoisted(() => ({
   outboxCount: 0,
   logCount: 0,
   enqueue: vi.fn(),
+  fusions: [] as Array<{ absorbeId: string; absorbantId: string }>,
 }));
 
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     factureFormation: { findUnique: vi.fn(async () => m.facture) },
+    clientFusion: {
+      findMany: vi.fn(async (q: { where: { absorbeId: { in: string[] } } }) =>
+        m.fusions.filter((f) => q.where.absorbeId.in.includes(f.absorbeId)),
+      ),
+    },
     documentGenere: {
       findUnique: vi.fn(async () => ({
         type: "facture",
@@ -91,6 +97,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   m.outboxCount = 0;
   m.logCount = 0;
+  m.fusions = [];
   m.enqueue.mockResolvedValue({ enqueued: false, garePourValidation: true });
 });
 
@@ -163,6 +170,27 @@ describe("preparerTransmissionRemboursementOpco", () => {
     for (const autre of ["AXI-DOC-302", "AXI-DOC-303", "AXI-DOC-304"]) {
       expect(envoi.includes(autre)).toBe(autresJoints);
     }
+  });
+
+  it("🔴 INTER : fusions de fiches incohérentes → impossible, avec motif, rien n'est préparé", async () => {
+    const journal = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    m.fusions = [
+      { absorbeId: "c-1", absorbantId: "c-2" },
+      { absorbeId: "c-2", absorbantId: "c-1" },
+    ];
+    m.facture = facture(
+      {},
+      {
+        interEntreprises: true,
+        clientId: "c-1",
+        enrollments: [{ traineeId: "t1", clientId: "c-2" }],
+      },
+    );
+    const r = await preparerTransmissionRemboursementOpco("f-210");
+    expect(r).toMatchObject({ statut: "impossible", motif: expect.stringContaining("fusions") });
+    expect(journal).toHaveBeenCalled();
+    journal.mockRestore();
+    expect(m.enqueue).not.toHaveBeenCalled();
   });
 
   it("🔴 RGPD : facture par inscription sans stagiaire lisible → aucun certificat joint", async () => {

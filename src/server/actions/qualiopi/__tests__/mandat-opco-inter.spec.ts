@@ -5,7 +5,12 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import type React from "react";
 
-const m = vi.hoisted(() => ({ session: vi.fn(), generer: vi.fn() }));
+const m = vi.hoisted(() => ({
+  session: vi.fn(),
+  generer: vi.fn(),
+  fusions: vi.fn(),
+  dossier: vi.fn(),
+}));
 
 vi.mock("@/server/qualiopi/sessions/verrou-dossier-garde", () => ({
   assertDossierOuvert: async () => ({ ok: true, sessionId: null }),
@@ -14,7 +19,8 @@ vi.mock("@/server/qualiopi/sessions/verrou-dossier-garde", () => ({
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     trainingSession: { findUnique: (...a: unknown[]) => m.session(...a) },
-    dossierFinancement: { findFirst: async () => ({ financeurNom: "OPCO test" }) },
+    clientFusion: { findMany: (...a: unknown[]) => m.fusions(...a) },
+    dossierFinancement: { findFirst: (...a: unknown[]) => m.dossier(...a) },
     client: {
       findUnique: async () => ({
         raisonSociale: "Entreprise A",
@@ -61,6 +67,7 @@ function session(interEntreprises: boolean, enrollments: unknown[]) {
   return {
     id: SESSION,
     clientId: A,
+    client: { raisonSociale: "Entreprise A" },
     interEntreprises,
     financementType: "opco",
     titreSession: "Formation test",
@@ -76,6 +83,8 @@ let stagiaires: string[] | null = null;
 beforeEach(() => {
   vi.clearAllMocks();
   stagiaires = null;
+  m.fusions.mockResolvedValue([]);
+  m.dossier.mockResolvedValue({ financeurNom: "OPCO test" });
   m.generer.mockImplementation(
     async (i: { buildElement: (n: string) => React.ReactElement<never> }) => {
       const props = i.buildElement("N-1").props as {
@@ -101,6 +110,27 @@ describe("genererMandatOpcoAction — salariés du mandant", () => {
     m.session.mockResolvedValue(session(true, [inscrit("Dupont", A), inscrit("Durand", B)]));
     expect("data" in (await generer())).toBe(true);
     expect(stagiaires).toEqual(["Alex Dupont"]);
+  });
+
+  it("🔴 INTER : client de la session sans aucun salarié inscrit → refus", async () => {
+    m.session.mockResolvedValue(session(true, [inscrit("Durand", B)]));
+    const r = await generer();
+    expect("error" in r && r.error).toContain("Aucun salarié de Entreprise A");
+    expect("error" in r && r.error).not.toContain("Durand");
+    expect(m.generer).not.toHaveBeenCalled();
+  });
+
+  it("🔴 INTER : une fiche absorbée par celle du mandant est la même entreprise", async () => {
+    m.fusions.mockImplementation(async (q: { where: { absorbeId: { in: string[] } } }) =>
+      q.where.absorbeId.in.includes(B) ? [{ absorbeId: B, absorbantId: A }] : [],
+    );
+    m.session.mockResolvedValue(session(true, [inscrit("Dupont", A), inscrit("Durand", B)]));
+    expect("data" in (await generer())).toBe(true);
+    expect(stagiaires).toEqual(["Alex Dupont", "Alex Durand"]);
+    expect(m.dossier.mock.calls[0]![0].where.OR).toEqual([
+      { clientId: { in: [A, B] } },
+      { clientId: null },
+    ]);
   });
 
   it("INTRA : un inscrit sans client relève toujours du client de la session", async () => {

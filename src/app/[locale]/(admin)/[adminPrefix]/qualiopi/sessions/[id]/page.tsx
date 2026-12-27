@@ -1283,6 +1283,7 @@ export default async function SessionHubPage({ params, searchParams }: PageProps
               documentsExistants={documentsSerialized}
               notesPieces={notesPieces}
               certificationObtenue={isQualiopiCertificationObtenue()}
+              interEntreprises={trainingSession.interEntreprises}
               // Lot 1ter §2/§5 — ce que ce dossier appelle reellement. Sans lui, les
               // ~20 boutons de generation s affichaient TOUS, sur TOUTES les
               // sessions : Kit OPCO sur un financement direct, Contrat de formation

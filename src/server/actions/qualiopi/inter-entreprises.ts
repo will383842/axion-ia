@@ -12,6 +12,9 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireAdminWrite, logQualiopiActivity } from "@/server/actions/qualiopi/_guards";
 import type { FinancementType, FranceTravailDispositif } from "../../../../prisma/generated/client";
+import { avecFichesSurvivantes } from "@/server/qualiopi/crm/fiche-survivante";
+import { inscriptionsActives } from "@/server/qualiopi/inscriptions/inscriptions-actives";
+import { refusPassageIntra } from "@/server/qualiopi/inscriptions/inscriptions-du-client";
 import { assertDossierOuvert } from "@/server/qualiopi/sessions/verrou-dossier-garde";
 
 type ActionResult<T> = { data: T } | { error: string };
@@ -36,7 +39,35 @@ export async function setSessionInterEntreprisesAction(
   if (!verrou.ok) return verrou;
 
   try {
-    await prisma.trainingSession.update({ where: { id: sessionId }, data: { interEntreprises } });
+    // Vérification et écriture dans la même transaction.
+    const refus = await prisma.$transaction(async (tx) => {
+      if (!interEntreprises) {
+        const lue = await tx.trainingSession.findUnique({
+          where: { id: sessionId },
+          select: {
+            interEntreprises: true,
+            clientId: true,
+            enrollments: {
+              where: { ...inscriptionsActives() },
+              select: {
+                clientId: true,
+                statut: true,
+                trainee: { select: { nom: true, prenom: true } },
+              },
+            },
+          },
+        });
+        if (lue?.interEntreprises === true) {
+          const fiches = await avecFichesSurvivantes(lue, tx);
+          if (!fiches.ok) return fiches;
+          const autre = refusPassageIntra(fiches.session.clientId, fiches.session.enrollments);
+          if (autre !== null) return autre;
+        }
+      }
+      await tx.trainingSession.update({ where: { id: sessionId }, data: { interEntreprises } });
+      return null;
+    });
+    if (refus !== null) return { error: refus.motif };
   } catch {
     return { error: "Erreur lors de la mise à jour de la session" };
   }

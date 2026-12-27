@@ -92,11 +92,15 @@ import {
   inscriptionsActives,
 } from "@/server/qualiopi/inscriptions/inscriptions-actives";
 import {
+  MARQUE_KIT_SALARIES_DU_CLIENT,
   inscriptionsDuClient,
+  prixDuClientCents,
   refusAucunSalarie,
   refusEntrepriseManquante,
   type RefusInscriptions,
 } from "@/server/qualiopi/inscriptions/inscriptions-du-client";
+import { avecFichesSurvivantes } from "@/server/qualiopi/crm/fiche-survivante";
+import { prixDeSiegeCents } from "@/server/qualiopi/financements/inter-entreprises";
 import {
   dureeReferenceHeures,
   minutesSuiviesPresence,
@@ -246,27 +250,40 @@ export function mentionsStagiairesDe(session: {
 }
 
 /**
- * L'effectif et les stagiaires d'une convention, bipartite ou tripartite.
+ * L'effectif, les stagiaires et le prix d'une convention, bipartite ou tripartite.
  *
- * Intra : l'effectif prévu et tous les inscrits. Inter : les seuls salariés du client. L'effectif
+ * Intra : l'effectif prévu, tous les inscrits et le montant de la session. Inter : les seuls salariés du client. L'effectif
  * prévu est celui de toute la session et n'est ventilé nulle part par entreprise : l'effectif
- * imprimé est donc le nombre de salariés nommés, et il n'y a pas d'écart à dire.
+ * imprimé est donc le nombre de salariés nommés, et il n'y a pas d'écart à dire. Le prix est la
+ * somme de leurs sièges.
  */
-function participantsConvention(
-  session: Parameters<typeof refusEntrepriseManquante>[0] & {
+async function participantsConvention(
+  lue: Parameters<typeof refusEntrepriseManquante>[0] & {
     readonly nbParticipantsPrevus: number;
+    readonly montantHtCents: number;
     readonly enrollments: ReadonlyArray<
       Parameters<typeof mentionsStagiairesDe>[0]["enrollments"][number] &
+        Parameters<typeof prixDuClientCents>[1][number] &
         Parameters<typeof refusEntrepriseManquante>[1][number]
     >;
   },
   raisonSociale: string,
-):
-  | { ok: true; champs: ReturnType<typeof mentionsStagiairesDe> & { effectif: number } }
-  | RefusInscriptions {
+): Promise<
+  | {
+      ok: true;
+      prixHtCents: number;
+      champs: ReturnType<typeof mentionsStagiairesDe> & { effectif: number };
+    }
+  | RefusInscriptions
+> {
+  const fiches = await avecFichesSurvivantes(lue);
+  if (!fiches.ok) return fiches;
+  const { session } = fiches;
+  const prixHtCents = prixDuClientCents(session, session.enrollments);
   if (!session.interEntreprises) {
     return {
       ok: true,
+      prixHtCents,
       champs: { effectif: session.nbParticipantsPrevus, ...mentionsStagiairesDe(session) },
     };
   }
@@ -278,6 +295,7 @@ function participantsConvention(
   if (siens.length === 0) return refusAucunSalarie(raisonSociale);
   return {
     ok: true,
+    prixHtCents,
     champs: {
       effectif: siens.length,
       ...mentionsStagiairesDe({ nbParticipantsPrevus: siens.length, enrollments: siens }),
@@ -457,6 +475,7 @@ export async function produireConvention(
           statut: true,
           clientId: true,
           financementType: true,
+          montantHtCents: true,
           trainee: { select: { nom: true, prenom: true, fonction: true } },
         },
       },
@@ -493,7 +512,7 @@ export async function produireConvention(
   // lieu n'est pas émise : le motif dit quoi saisir.
   const refusLieu = refusEmissionLieu(session);
   if (refusLieu !== null) return { ok: false, motif: refusLieu };
-  const participants = participantsConvention(session, session.client.raisonSociale);
+  const participants = await participantsConvention(session, session.client.raisonSociale);
   if (!participants.ok) return participants;
 
   // Convention v8 — photo du réglage à la génération : sans certification obtenue, la clause
@@ -512,7 +531,7 @@ export async function produireConvention(
     const preparee = await preparerConditionSuspensive(
       opts.conditionSuspensiveOpco,
       session.client,
-      session.montantHtCents,
+      participants.prixHtCents,
     );
     if (!preparee.ok) return preparee;
     condition = preparee.condition;
@@ -545,7 +564,7 @@ export async function produireConvention(
           modalite: modaliteLabel(session.modalite),
           lieu: resolveLieuDocument(session, identite),
           ...participants.champs,
-          prixHt: session.montantHtCents / 100,
+          prixHt: participants.prixHtCents / 100,
           // Absent → le gabarit applique `ACOMPTE_DEFAUT_PERCENT`, soit 0
           // depuis le 2026-09-05 : « payable en totalité à réception de
           // facture ». Cf. `acompte-defaut.ts` pour l'arbitrage.
@@ -600,6 +619,7 @@ export async function produireConventionTripartite(
           statut: true,
           clientId: true,
           financementType: true,
+          montantHtCents: true,
           trainee: { select: { nom: true, prenom: true, fonction: true } },
         },
       },
@@ -640,7 +660,7 @@ export async function produireConventionTripartite(
   // 🔴 I17-01 — pas de lieu qui dise où : pas de convention tripartite.
   const refusLieu = refusEmissionLieu(session);
   if (refusLieu !== null) return { ok: false, motif: refusLieu };
-  const participants = participantsConvention(session, session.client.raisonSociale);
+  const participants = await participantsConvention(session, session.client.raisonSociale);
   if (!participants.ok) return participants;
 
   let condition: ConditionPreparee | null = null;
@@ -648,7 +668,7 @@ export async function produireConventionTripartite(
     const preparee = await preparerConditionSuspensive(
       opts.conditionSuspensiveOpco,
       session.client,
-      session.montantHtCents,
+      participants.prixHtCents,
     );
     if (!preparee.ok) return preparee;
     condition = preparee.condition;
@@ -661,7 +681,7 @@ export async function produireConventionTripartite(
   // unique (lot A7a) : OPCO typé d'abord, ancien texte libre ensuite.
   const nomOpco = nomOpcoDuClient(session.client);
   const numeroPriseEnCharge = session.numeroDossierOpco ?? session.client.opcoNumeroAdherent ?? "—";
-  const prixHt = session.montantHtCents / 100;
+  const prixHt = participants.prixHtCents / 100;
 
   // 🔴 16/08 — le montant pris en charge se CALCULE, il ne se lit pas.
   // `null` = montant NON ÉTABLI : le gabarit le dit, au lieu d'imprimer 0.
@@ -671,10 +691,11 @@ export async function produireConventionTripartite(
     priseEnChargePlafondFormationCents: session.priseEnChargePlafondFormationCents,
     priseEnChargePlafondAnnuelCents: session.priseEnChargePlafondAnnuelCents,
     dureeHeures: formationDoc.dureeHeures ?? session.formation.dureeHeures,
-    nbParticipants: session.nbParticipantsPrevus,
+    // Inter : les seuls salariés du client ; intra : l'effectif prévu, inchangé.
+    nbParticipants: participants.champs.effectif,
   };
   const priseEnChargeCents = montantPrisEnChargeCents(basePriseEnCharge);
-  const resteCents = resteAChargeCents(basePriseEnCharge, session.montantHtCents);
+  const resteCents = resteAChargeCents(basePriseEnCharge, participants.prixHtCents);
 
   const doc = await generateDocument({
     type: "convention_tripartite",
@@ -1592,7 +1613,7 @@ export async function produireKitOpco(
   sessionId: string,
   opts?: OptionsProduction,
 ): Promise<ResultatProduction> {
-  const session = await prisma.trainingSession.findUnique({
+  const lue = await prisma.trainingSession.findUnique({
     where: { id: sessionId },
     select: {
       id: true,
@@ -1612,6 +1633,7 @@ export async function produireKitOpco(
           statut: true,
           clientId: true,
           financementType: true,
+          montantHtCents: true,
           trainee: { select: { nom: true, prenom: true } },
           session: {
             select: {
@@ -1627,7 +1649,10 @@ export async function produireKitOpco(
       },
     },
   });
-  if (!session) return { ok: false, motif: "Session introuvable" };
+  if (!lue) return { ok: false, motif: "Session introuvable" };
+  const fiches = await avecFichesSurvivantes(lue);
+  if (!fiches.ok) return fiches;
+  const { session } = fiches;
   // Le kit est remis au client et déposé chez SON OPCO : en inter, ses seuls salariés.
   const refus = refusEntrepriseManquante(session, session.enrollments);
   if (refus !== null) return refus;
@@ -1642,18 +1667,16 @@ export async function produireKitOpco(
   const numeroDossier = session.numeroDossierOpco ?? "—";
   const baremeCents = session.priseEnChargeMontantCents ?? 0;
 
-  // Ventilation par participant. La part de chacun se calcule toujours sur TOUS les inscrits de la
-  // session (montants inchangés) ; seules les lignes imprimées se limitent au client.
+  // Ventilation par participant. Intra : le montant de la session partagé entre les inscrits.
+  // Inter : ce montant est déjà un prix de SIÈGE, il ne se divise pas.
   const ventilation = inscrits.map((e) => {
     // Durée depuis le snapshot légal (WS5), repli LIVE si legacy.
     const fd = readFormationForDocs(e.session.formationSnapshot, e.session.formation);
     const dureeH = e.session.dureeReelleHeures ?? fd.dureeHeures ?? e.session.formation.dureeHeures;
     const prise = Math.round((baremeCents * dureeH) / 100) * 100;
-    const prixTotal = session.montantHtCents;
-    const parPart =
-      session.enrollments.length > 0
-        ? Math.round(prixTotal / session.enrollments.length)
-        : prixTotal;
+    const parPart = session.interEntreprises
+      ? prixDeSiegeCents(session, e)
+      : Math.round(session.montantHtCents / session.enrollments.length);
     const rac = Math.max(0, parPart - prise);
     return {
       nomParticipant: `${e.trainee.prenom} ${e.trainee.nom}`.trim(),
@@ -1681,6 +1704,11 @@ export async function produireKitOpco(
     type: "kit_opco",
     // Régénération motivée = RECTIFICATION, pas duplicata (cf. `rectificationMotif`).
     ...optionsGenerate(opts),
+    // Marque lue avant tout renvoi : un kit inter qui ne la porte pas nomme peut-être les salariés
+    // d'une autre entreprise (`suivi-entreprise/envoi.ts`).
+    ...(session.interEntreprises
+      ? { metadata: { ...(opts?.metadata ?? {}), [MARQUE_KIT_SALARIES_DU_CLIENT]: true } }
+      : {}),
     buildElement: (numero) =>
       React.createElement(KitOpcoPdf, {
         data: {

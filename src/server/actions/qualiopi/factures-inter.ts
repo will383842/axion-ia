@@ -43,6 +43,7 @@ import {
   destinataireFacture,
   checkFactureParInscription,
 } from "@/server/qualiopi/financements/inter-entreprises";
+import { refusEntrepriseManquante } from "@/server/qualiopi/inscriptions/inscriptions-du-client";
 import { calculerEcheanceFacture } from "@/server/qualiopi/financements/conditions-client";
 import { NOM_ENTREPRISE_SANS_RAISON_SOCIALE } from "@/server/qualiopi/financements/destinataire-facture";
 import {
@@ -81,6 +82,7 @@ export async function genererFactureParInscriptionAction(
     select: {
       id: true,
       estTestInterne: true,
+      statut: true,
       financementType: true,
       clientId: true,
       numeroDossierOpco: true,
@@ -134,7 +136,21 @@ export async function genererFactureParInscriptionAction(
     };
   }
 
+  // Sans employeur, la facture serait adressée au client de la SESSION, donc à une autre entreprise.
+  // CPF et France Travail n'en ont pas besoin. Un particulier qui paie lui-même (constat #5, plus
+  // bas) porte sa propre fiche client : seule l'ABSENCE de fiche est refusée, jamais une fiche sans
+  // raison sociale.
+  const refusEmployeur = refusEntrepriseManquante(enrollment.session, [enrollment], {
+    memeSortis: true,
+  });
+  if (refusEmployeur !== null) {
+    return {
+      error: `${refusEmployeur.motif} Si la personne paie elle-même, choisissez sa propre fiche client comme payeur.`,
+    };
+  }
+
   const resolved = resolveEnrollmentFinancement(enrollment, {
+    interEntreprises: true,
     financementType: enrollment.session.financementType,
     clientId: enrollment.session.clientId,
     numeroDossierOpco: enrollment.session.numeroDossierOpco,
@@ -172,7 +188,8 @@ export async function genererFactureParInscriptionAction(
   const destinataire = destinataireFacture(resolved.financementType, {
     opcoSubrogation: enrollment.session.opcoSubrogation,
   });
-  const payeur = enrollment.client ?? enrollment.session.client;
+  // Jamais de repli sur le client de la session : c'est une autre entreprise.
+  const payeur = enrollment.client;
   const traineeNom = `${enrollment.trainee.prenom} ${enrollment.trainee.nom}`;
 
   let destinataireNom = "À compléter";

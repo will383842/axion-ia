@@ -12,6 +12,7 @@ import type {
   FactureFormationDestinataire,
 } from "../../../../prisma/generated/client";
 import { circuitPaiementSession, type CircuitPaiementOpco } from "./circuit-paiement-opco";
+import { chargerFichesSurvivantes } from "@/server/qualiopi/crm/fiche-survivante";
 import { inscriptionsDuClient } from "@/server/qualiopi/inscriptions/inscriptions-du-client";
 import { nomOpcoDuClient } from "./opco-referentiel";
 import {
@@ -62,13 +63,15 @@ export interface FacturePourPieces {
    * les salariés du client facturé. `null` = facture de session intra, toute la session.
    */
   perimetreStagiaires: readonly string[] | null;
+  /** Périmètre impossible à établir (fusions de fiches incohérentes) : ne rien préparer, le dire. */
+  refusPerimetre: string | null;
 }
 
 /**
  * De qui joindre les pièces nominatives. Facture par inscription sans stagiaire lisible :
  * périmètre vide (rien joint) plutôt que toute la session.
  */
-function perimetreStagiaires(f: {
+async function perimetreStagiaires(f: {
   enrollmentId: string | null;
   enrollment: { traineeId: string } | null;
   clientId: string | null;
@@ -77,14 +80,25 @@ function perimetreStagiaires(f: {
     clientId: string | null;
     enrollments: ReadonlyArray<{ traineeId: string; clientId: string | null }>;
   } | null;
-}): readonly string[] | null {
-  if (f.enrollmentId !== null) return f.enrollment === null ? [] : [f.enrollment.traineeId];
-  if (f.session === null || !f.session.interEntreprises) return null;
-  return inscriptionsDuClient(
-    f.session,
-    f.session.enrollments,
-    f.clientId ?? f.session.clientId,
-  ).map((i) => i.traineeId);
+}): Promise<{ stagiaires: readonly string[] | null; refus: string | null }> {
+  const sans = (stagiaires: readonly string[] | null) => ({ stagiaires, refus: null });
+  if (f.enrollmentId !== null) return sans(f.enrollment === null ? [] : [f.enrollment.traineeId]);
+  if (f.session === null || !f.session.interEntreprises) return sans(null);
+  const { session } = f;
+  const clientId = f.clientId ?? session.clientId;
+  const fiches = await chargerFichesSurvivantes([
+    clientId,
+    ...session.enrollments.map((e) => e.clientId),
+  ]);
+  if (!fiches.ok) return { stagiaires: [], refus: fiches.motif };
+  const de = (id: string | null) => (id === null ? null : fiches.de(id));
+  return sans(
+    inscriptionsDuClient(
+      session,
+      session.enrollments.map((e) => ({ ...e, clientId: de(e.clientId) })),
+      de(clientId),
+    ).map((i) => i.traineeId),
+  );
 }
 
 export async function chargerPiecesFacturation(
@@ -150,7 +164,7 @@ export async function chargerPiecesFacturation(
     },
   });
   if (!f) return null;
-  const perimetre = perimetreStagiaires(f);
+  const { stagiaires: perimetre, refus: refusPerimetre } = await perimetreStagiaires(f);
 
   const document =
     f.documentId === null
@@ -205,5 +219,6 @@ export async function chargerPiecesFacturation(
       ),
     ),
     perimetreStagiaires: perimetre,
+    refusPerimetre,
   };
 }

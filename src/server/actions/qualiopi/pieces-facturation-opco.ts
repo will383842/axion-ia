@@ -39,6 +39,7 @@ export async function telechargerPiecesFacturationOpcoAction(input: {
 
   const f = await chargerPiecesFacturation(parsed.data.factureId);
   if (f === null) return { error: "Facture introuvable" };
+  if (f.refusPerimetre !== null) return { error: f.refusPerimetre };
   if (f.avoirDeId !== null) return { error: "Un avoir n'a pas de pièces de facturation OPCO." };
 
   const circuitDeLaFacture =

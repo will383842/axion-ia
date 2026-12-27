@@ -17,6 +17,7 @@ import {
   genererFactureFormationAction,
   genererFacturePdfAction,
 } from "@/server/actions/qualiopi/financements";
+import { REFUS_FACTURE_SESSION_INTER } from "@/server/qualiopi/financements/inter-entreprises";
 import type { FactureFormationDestinataire } from "../../../../prisma/generated/client";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -27,6 +28,8 @@ export interface GenererFactureButtonProps {
   sessionId: string;
   /** Pre-sélectionne le destinataire selon le type de financement de la session. */
   defaultDestinataire?: FactureFormationDestinataire;
+  /** Inter-entreprises : la facture se fait par participant, le formulaire n'est pas montré. */
+  interEntreprises?: boolean;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -60,6 +63,7 @@ const VENTILATION_OPTIONS: Array<{ value: "forfait" | "horaire"; label: string; 
 export function GenererFactureButton({
   sessionId,
   defaultDestinataire = "entreprise",
+  interEntreprises = false,
 }: GenererFactureButtonProps): React.ReactElement {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
@@ -108,6 +112,14 @@ export function GenererFactureButton({
   const selectCls =
     "w-full rounded-[var(--radius-admin-sm)] border border-[color:var(--color-admin-border)] bg-[color:var(--color-admin-paper)] px-[var(--space-admin-3)] py-[var(--space-admin-2)] text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg)] focus:outline-none focus:ring-1 focus:ring-[color:var(--color-admin-accent)]";
 
+  if (interEntreprises) {
+    return (
+      <p className="text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg)]">
+        {REFUS_FACTURE_SESSION_INTER}
+      </p>
+    );
+  }
+
   return (
     <div className="rounded-[var(--radius-admin-md)] border border-[color:var(--color-admin-border)] bg-[color:var(--color-admin-paper)] p-[var(--space-admin-5)]">
       <h3 className="mb-[var(--space-admin-4)] text-[length:var(--text-admin-base)] font-semibold text-[color:var(--color-admin-fg)]">
@@ -120,7 +132,7 @@ export function GenererFactureButton({
         contact) ; l&apos;e-mail attend votre validation dans « E-mails à valider ». Un financement
         non renseigné est traité comme un financement direct : la facture part à l&apos;entreprise,
         au montant HT complet de la session. Ce bouton sert aux autres cas (OPCO, CPF, France
-        Travail, inter-entreprises, refacturation), que les alertes signalent.
+        Travail, refacturation), que les alertes signalent.
       </p>
       <p className="mb-[var(--space-admin-2)] text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-muted)]">
         Une seule facture par prestation : si une facture existe déjà pour cette session, la

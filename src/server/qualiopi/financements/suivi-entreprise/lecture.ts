@@ -55,6 +55,7 @@ export const SELECT_DOSSIER_SUIVI = {
       numero: true,
       titreSession: true,
       dateDebut: true,
+      interEntreprises: true,
       client: { select: SELECT_CLIENT },
     },
   },

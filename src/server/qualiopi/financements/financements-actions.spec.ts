@@ -679,32 +679,20 @@ describe("genererFactureFormationAction", () => {
     expect(designation).toContain("forfait");
   });
 
-  it("🔴 INTER : la désignation ne nomme que les salariés du client facturé", async () => {
+  it("🔴 INTER : la facture de session est refusée avant toute numérotation", async () => {
     mockPrisma.trainingSession.findUnique.mockResolvedValue(
-      makeSession({
-        interEntreprises: true,
-        clientId: "client-a",
-        enrollments: [
-          { clientId: "client-a", trainee: { nom: "Martin", prenom: "Jean" } },
-          { clientId: "client-b", trainee: { nom: "Blanc", prenom: "Simone" } },
-          { clientId: null, trainee: { nom: "Petit", prenom: "Alex" } },
-        ],
-      }),
+      makeSession({ interEntreprises: true }),
     );
-
-    await genererFactureFormationAction({
-      sessionId: SESSION_UUID,
-      destinataire: "entreprise",
-      ventilation: "forfait",
-    });
-
-    const createCall = mockCall<{ data: Record<string, unknown> }>(
-      mockPrisma.factureFormation.create,
-    );
-    const lignes = JSON.stringify(createCall.data["lignes"]);
-    expect(lignes).toContain("stagiaire : MARTIN Jean");
-    expect(lignes).not.toContain("BLANC");
-    expect(lignes).not.toContain("PETIT");
+    for (const ventilation of ["forfait", "horaire"] as const) {
+      const r = await genererFactureFormationAction({
+        sessionId: SESSION_UUID,
+        destinataire: "entreprise",
+        ventilation,
+      });
+      expect("error" in r && r.error).toContain("« Générer facture »");
+    }
+    expect(mockPrisma.factureFormation.findMany).not.toHaveBeenCalled();
+    expect(mockPrisma.factureFormation.create).not.toHaveBeenCalled();
   });
 
   it("ventilation horaire : refuse si dureeReelleHeures=0", async () => {

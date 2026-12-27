@@ -55,7 +55,7 @@ import { choisirCreancePourFacture } from "@/server/qualiopi/financements/factur
 import { refusDestinataireFacture } from "@/server/qualiopi/financements/circuit-paiement-opco";
 import { resolveRibFacture } from "@/lib/legal-identity";
 import { periodePrestationSession } from "@/server/qualiopi/financements/periode-prestation";
-import { inscriptionsDuClient } from "@/server/qualiopi/inscriptions/inscriptions-du-client";
+import { REFUS_FACTURE_SESSION_INTER } from "@/server/qualiopi/financements/inter-entreprises";
 import { designationFormation } from "@/server/qualiopi/financements/designation-facture";
 import { FacturePdf } from "@/server/qualiopi/documents/templates/facture";
 import { gabaritArchive } from "@/server/qualiopi/documents/templates/archives";
@@ -256,7 +256,7 @@ async function emettreSansVerrou(
       formation: { select: { titre: true, dureeHeures: true } },
       enrollments: {
         orderBy: { createdAt: "asc" },
-        select: { clientId: true, trainee: { select: { nom: true, prenom: true } } },
+        select: { trainee: { select: { nom: true, prenom: true } } },
       },
       interEntreprises: true,
       // 🔴 Les créances du dossier — c'est elles qui disent QUI doit et COMBIEN.
@@ -305,6 +305,10 @@ async function emettreSansVerrou(
   if (!trainingSession) return { error: "Session introuvable" };
 
   // ── Validations bloquantes ────────────────────────────────────────────────
+
+  // Inter : `montantHtCents` est un prix de SIÈGE et chaque inscrit a son payeur. L'automate écarte
+  // déjà ces sessions (`facture-auto-regles.ts`, `inter_entreprises`).
+  if (trainingSession.interEntreprises) return { error: REFUS_FACTURE_SESSION_INTER };
 
   // OPCO accord BLOQUANT
   if (
@@ -412,12 +416,7 @@ async function emettreSansVerrou(
     periode: periodePrestationSession(trainingSession) ?? null,
     dureeHeures:
       trainingSession.dureeReelleHeures ?? trainingSession.formation?.dureeHeures ?? null,
-    // En inter, seulement les salariés du client facturé ; les autres ne sont pas nommés.
-    stagiaires: inscriptionsDuClient(
-      trainingSession,
-      trainingSession.enrollments ?? [],
-      trainingSession.clientId,
-    ).map((e) => e.trainee),
+    stagiaires: (trainingSession.enrollments ?? []).map((e) => e.trainee),
   };
   lignes = lignes.map((l) => ({
     ...l,
