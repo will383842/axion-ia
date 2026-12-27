@@ -48,6 +48,7 @@ import { adresseFinale, refusDePublication } from "@/server/content-gen/publicat
 import { messageRefusNonForcable } from "@/server/content-gen/quality/refus-non-forcables";
 import { ligneNotesForme } from "@/server/content-gen/porte-qualite/decision-unique";
 import { estApprobationForcee } from "@/server/content-gen/approbation-forcee";
+import { derogationEnBase } from "@/server/content-gen/publication/derogation-totale";
 import { refusFaitDementi } from "@/server/content-gen/faits-dementis";
 import { appliquerPointFinalPorte } from "@/server/content-gen/porte-qualite-point-final-io";
 import {
@@ -187,6 +188,11 @@ export interface PublishJobPayload {
   readonly promoteToTier1: boolean;
   /** C52 « Approuver quand même » : la porte qualité est ignorée (jamais sans approbation humaine). */
   readonly forcer?: boolean;
+  /**
+   * « Publier quand même » : plus aucun contrôle de CONTENU ne retient. Honoré seulement avec
+   * `forcer` ET la trace de dérogation en base (`derogationEnBase`).
+   */
+  readonly derogationTotale?: boolean;
 }
 
 let qaExtractQueue: Queue | null = null;
@@ -411,6 +417,23 @@ async function executePublishPipeline(
     forcer: job.data.forcer ?? null,
     reviewedBy: review.reviewedBy,
   });
+  // Jamais sur la seule donnée du job. Lu AVANT toute retouche de la sortie (empreinte du texte).
+  const derogation =
+    forcee &&
+    job.data.derogationTotale === true &&
+    (await derogationEnBase(prisma, {
+      id: reviewQueueId,
+      reviewedBy: review.reviewedBy,
+      reviewedAt: review.reviewedAt,
+      reviewNotes: review.reviewNotes,
+      sortie: cgJob.outputJsonRaw,
+    }));
+  const passeOutre = async (quoi: string): Promise<void> => {
+    await logStep(cgJob.id, "publish", `Publié quand même (dérogation) : ${quoi}`, {
+      avertissement: true,
+      derogation_totale: true,
+    });
+  };
 
   // #1 2026-06-14 + P0-3 2026-06-15 — Idempotence remontée AVANT le gate
   // fact-check. Si un Article a déjà été créé pour ce job (re-publish / retry
@@ -592,7 +615,10 @@ async function executePublishPipeline(
     rafraichirPastillesConsole();
   };
   const interdit = existingArticle ? null : refusDePublication(cgJob);
-  if (interdit) return retenirInterdit(interdit);
+  if (interdit) {
+    if (!derogation) return retenirInterdit(interdit);
+    await passeOutre(interdit);
+  }
 
   // Audit 24/10/2026 (lot L2) — la doctrine de surface est REJOUÉE ici, sur le
   // JSON persisté, pour TOUS les chemins (juge, relecture humaine, actualités) :
@@ -915,7 +941,9 @@ async function executePublishPipeline(
     }
   }
   // Un article déjà inséré pour ce job (retry après insertion) n'est jamais retenu ici.
-  if (!existingArticle && violationsSurface.length > 0) {
+  if (!existingArticle && violationsSurface.length > 0 && derogation) {
+    await passeOutre(`interdit de doctrine (${resumerViolations(violationsSurface)})`);
+  } else if (!existingArticle && violationsSurface.length > 0) {
     const resume = resumerViolations(violationsSurface);
     await logStepError(
       cgJob.id,
@@ -1428,14 +1456,17 @@ async function executePublishPipeline(
   // (`slugSeo`), repli sur le slug du générateur. Le chemin refresh reste strictement inchangé.
   // Une adresse corrigée à la main l'emporte sur le mot-clé (`adresseFinale`).
   const adresseNouvelle = existingArticle ? null : adresseFinale(cgJob, title);
-  const slugCandidate =
+  let slugCandidate =
     adresseNouvelle ??
     (refreshSlugChanged ? regeneratedSlug : (refreshPreservedSlug ?? regeneratedSlug));
   // Dernier contrôle, sur l'adresse qui part vraiment (le titre final a pu la changer).
   const interditFinal = adresseNouvelle
     ? messageRefusNonForcable(cgJob.contentType, output, adresseNouvelle)
     : null;
-  if (interditFinal) return retenirInterdit(interditFinal);
+  if (interditFinal) {
+    if (!derogation) return retenirInterdit(interditFinal);
+    await passeOutre(interditFinal);
+  }
   // Slug déjà pris (2026-09-26) — NOUVEL article uniquement : le sujet est déjà
   // couvert, on REFUSE de publier au lieu de suffixer -2, -3 (cf.
   // new-article-slug.ts : les suffixes publiaient de vrais doublons). Le chemin
@@ -1444,7 +1475,7 @@ async function executePublishPipeline(
   if (!refreshArticleId && !existingArticle) {
     // Pris = slug d'un article existant OU ancien slug redirigé (301) : un
     // doublon fusionné le 2026-09-26 ne doit pas renaître sous son ancienne URL.
-    const freeSlug = await resolveNewArticleSlug(slugCandidate, async (slug) => {
+    const adressePrise = async (slug: string): Promise<boolean> => {
       const [current, redirected] = await Promise.all([
         prisma.articleTranslation.findFirst({
           where: { locale: "fr", slug },
@@ -1456,7 +1487,18 @@ async function executePublishPipeline(
         }),
       ]);
       return Boolean(current ?? redirected);
-    });
+    };
+    let freeSlug = await resolveNewArticleSlug(slugCandidate, adressePrise);
+    // Deux pages ne peuvent pas avoir la même adresse : avec la dérogation, adresse numérotée.
+    if (!freeSlug && derogation && slugCandidate.trim().length > 0) {
+      for (let n = 2; n <= 20 && !freeSlug; n++) {
+        freeSlug = await resolveNewArticleSlug(`${slugCandidate}-${n}`, adressePrise);
+      }
+      if (freeSlug) {
+        await passeOutre(`adresse « ${slugCandidate} » déjà prise, publié sous « ${freeSlug} »`);
+        slugCandidate = freeSlug;
+      }
+    }
     if (!freeSlug) {
       await logStep(
         cgJob.id,
@@ -1480,7 +1522,9 @@ async function executePublishPipeline(
       jobCreeLe: cgJob.createdAt,
       horsBlog: "signaler",
     });
-    if (doublonSujet) {
+    if (doublonSujet && derogation) {
+      await passeOutre(motifEcarteDoublon(doublonSujet, "avant publication"));
+    } else if (doublonSujet) {
       const motif = motifEcarteDoublon(doublonSujet, "avant publication");
       await logStep(cgJob.id, "validation", `Publication refusée : ${motif}`, {
         duplicate: true,

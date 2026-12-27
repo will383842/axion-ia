@@ -19,6 +19,7 @@
  */
 import type { Prisma } from "../../../../prisma/generated/client";
 import { refusDePublication } from "./adresse-finale";
+import { derogationEnBase, porteMarqueDerogation } from "./derogation-totale";
 import { CLE_RETOUCHE_CHARGEE_LE } from "./marqueur-retouche";
 import {
   enqueuePublish,
@@ -267,9 +268,31 @@ export interface BilanRattrapage {
 }
 
 export interface DepsRattrapage {
-  enfiler?: (id: string) => Promise<void>;
+  enfiler?: (id: string, derogationTotale?: boolean) => Promise<void>;
+  /** Trace de « Publier quand même » relue en base. */
+  derogation?: (id: string) => Promise<boolean>;
   enVol?: (id: string) => Promise<boolean>;
   signaler?: (e: unknown, id: string) => void;
+}
+
+async function derogationDeLaFiche(db: unknown, id: string): Promise<boolean> {
+  const lecteur = db as { reviewQueue: { findUnique(a: unknown): PromiseLike<unknown> } };
+  const fiche = (await lecteur.reviewQueue.findUnique({
+    where: { id },
+    select: {
+      reviewedBy: true,
+      reviewedAt: true,
+      reviewNotes: true,
+      job: { select: { outputJsonRaw: true } },
+    },
+  })) as {
+    reviewedBy: string | null;
+    reviewedAt: Date | null;
+    reviewNotes: string | null;
+    job: { outputJsonRaw: unknown } | null;
+  } | null;
+  if (!fiche) return false;
+  return derogationEnBase(db, { id, ...fiche, sortie: fiche.job?.outputJsonRaw });
 }
 
 export async function rattraperPublications(
@@ -277,7 +300,11 @@ export async function rattraperPublications(
   deps: DepsRattrapage = {},
   maintenant: Date = new Date(),
 ): Promise<BilanRattrapage> {
-  const enfiler = deps.enfiler ?? ((id: string) => enqueuePublish(id, true));
+  const enfiler =
+    deps.enfiler ??
+    ((id: string, derogee?: boolean) =>
+      derogee ? enqueuePublish(id, true, true, true) : enqueuePublish(id, true));
+  const derogation = deps.derogation ?? ((id: string) => derogationDeLaFiche(db, id));
   const enVol = deps.enVol ?? publicationEnVol;
   const fiches = await listerBrut(db, conditionFichesARattraper(maintenant), PLAFOND_RATTRAPAGE);
   let refusees = 0;
@@ -290,7 +317,11 @@ export async function rattraperPublications(
     const id = fiches[i]!.id;
     try {
       const { job, jobId, reviewNotes } = fiches[i]!;
-      const interdit = refusDePublication({ ...job, id: jobId, inputPayload: job.inputPayload });
+      // « Publier quand même » : la dérogation, relue en base, suit la fiche remise en file.
+      const derogee = porteMarqueDerogation(reviewNotes) && (await derogation(id));
+      const interdit = derogee
+        ? null
+        : refusDePublication({ ...job, id: jobId, inputPayload: job.inputPayload });
       if (interdit) {
         const remise = await db.reviewQueue.updateMany({
           where: { id, status: "approved" },
@@ -313,7 +344,8 @@ export async function rattraperPublications(
         dejaEnFile++;
         continue;
       }
-      await enfiler(id);
+      if (derogee) await enfiler(id, true);
+      else await enfiler(id);
       enfilees++;
     } catch (e) {
       echecs++;

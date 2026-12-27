@@ -3,6 +3,10 @@
 // d'exception, jamais de HTML (le texte est rendu tel quel par React, donc échappé).
 
 import { LIBELLES_CRITERES } from "@/server/content-gen/porte-qualite/libelles";
+import { faitsContredits } from "@/server/content-gen/approbation-forcee";
+import { formuleRefuseeEstBloquante } from "@/server/content-gen/brand/formules-refusees";
+import { controlerSurfacePublication } from "@/server/content-gen/quality/barrieres-publication";
+import { financementPublicAutoriseAujourdhui } from "@/server/content-gen/quality/doctrine-check";
 import { pointsNonForcables } from "@/server/content-gen/quality/refus-non-forcables";
 
 export interface PointEnDoute {
@@ -145,4 +149,82 @@ export function pointsEnDoute(
 /** Notes de la fiche sans les étiquettes internes entre crochets (« [C44] », « [auto-pub] »). */
 export function notesLisibles(notes: string | null | undefined): string {
   return typeof notes === "string" ? notes.replace(/^\s*\[[^\]\n]*\]\s*/gm, "").trim() : "";
+}
+
+/** Note sous laquelle un article neuf est en ligne mais absent de Google (`indexabilite-article`). */
+const NOTE_INDEXATION = 70;
+
+/** Ce que seule la base sait dire ; chaque champ est facultatif. */
+export interface ContexteDesProblemes {
+  readonly note?: number | null | undefined;
+  readonly seuil?: number | undefined;
+  /** Message du fait démenti après vérification, ou `null`. */
+  readonly dementi?: string | null | undefined;
+  /** Message de la porte qualité quand elle retient, ou `null`. */
+  readonly porte?: string | null | undefined;
+  /** L'adresse de la page est déjà occupée. */
+  readonly adresseDejaPrise?: string | null | undefined;
+}
+
+/**
+ * « Publier quand même » : TOUS les problèmes connus, en mots simples, les plus graves d'abord.
+ * Prix, financement, certification, texte caché, faits contredits, interdits de la marque, porte
+ * qualité, note, puis les phrases en doute.
+ */
+export function problemesAvantPublication(
+  contentType: string,
+  sortie: unknown,
+  adresse?: string | null,
+  contexte: ContexteDesProblemes = {},
+): PointEnDoute[] {
+  const s = obj(sortie) as Record<string, unknown>;
+  const points: PointEnDoute[] = [];
+  const nonForcables = pointsNonForcables(contentType, s, adresse);
+  for (const p of nonForcables) points.push({ phrase: p.phrase, motif: p.motif });
+  for (const fait of faitsContredits(s)) {
+    points.push({ phrase: fait, motif: "Affirmation contredite par la vérification des faits" });
+  }
+  if (contexte.dementi) points.push({ phrase: null, motif: contexte.dementi });
+  const dejaDit = nonForcables.some((p) => p.nature === "financement");
+  const fautes = controlerSurfacePublication(s, {
+    actualite: contentType === "blog_from_rss",
+    financementPublicAutorise: financementPublicAutoriseAujourdhui(),
+  }).filter((v) => !(v.code.startsWith("formule-refusee:") && !formuleRefuseeEstBloquante(v.code)));
+  for (const v of fautes) {
+    if (dejaDit && /financement|cpf|qualiopi/i.test(v.code)) continue;
+    points.push({
+      phrase: v.extrait || null,
+      motif: `Interdit de publication : ${libelleCode(v.code) ?? v.code}`,
+    });
+  }
+  if (contexte.porte) points.push({ phrase: null, motif: contexte.porte });
+  const note = contexte.note;
+  if (typeof note === "number" && contexte.seuil !== undefined && note < contexte.seuil) {
+    points.push({
+      phrase: null,
+      motif: `Note qualité ${note}/100, sous le seuil de ${contexte.seuil}/100`,
+    });
+  }
+  if (note !== undefined && (note === null || note < NOTE_INDEXATION)) {
+    points.push({
+      phrase: null,
+      motif: `Note absente ou sous ${NOTE_INDEXATION}/100 : la page sera en ligne mais Google ne la montrera pas`,
+    });
+  }
+  if (contexte.adresseDejaPrise) {
+    points.push({
+      phrase: contexte.adresseDejaPrise,
+      motif: "Une page a déjà cette adresse : l'article sera publié à une adresse numérotée",
+    });
+  }
+  points.push(...corrections(s), ...barrieres(s), ...fautesDures(s));
+  if (obj(s["chaine"])["relectureObligatoire"] === true) {
+    points.push({ phrase: null, motif: "La rédaction demande qu'une personne relise cet article" });
+  }
+  return [...new Map(points.map((p) => [`${p.motif}|${p.phrase}`, p])).values()].slice(0, 50);
+}
+
+/** Une ligne par problème, pour les messages et la trace. */
+export function enPhrases(points: ReadonlyArray<PointEnDoute>): string[] {
+  return points.map((p) => (p.phrase ? `${p.motif} : « ${p.phrase} »` : p.motif));
 }

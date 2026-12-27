@@ -27,6 +27,7 @@ import {
 } from "@/server/content-gen/quality/barrieres-publication";
 import {
   adresseCorrigee,
+  adresseFinale,
   garderAdresseCorrigee,
   refusDePublication,
   type JobAPublier,
@@ -98,6 +99,11 @@ import {
   notesApprobationForcee,
 } from "@/server/content-gen/approbation-forcee";
 import { refusFaitDementi } from "@/server/content-gen/faits-dementis";
+import { notesDerogation } from "@/server/content-gen/publication/derogation-totale";
+import {
+  enPhrases,
+  problemesAvantPublication,
+} from "@/features/console-contenus/relire/points-en-doute";
 import { marqueRelectureObligatoire } from "@/server/content-gen/quality/marque-relecture";
 import { formuleRefuseeEstBloquante } from "@/server/content-gen/brand/formules-refusees";
 import { requireAdmin } from "./_auth";
@@ -1815,6 +1821,69 @@ export async function promoteToTier1(id: string): Promise<ResultatAction> {
   }
 }
 
+const MESSAGE_FILE_INJOIGNABLE =
+  "File de publication injoignable : rien n'est publié, la fiche reste à relire. Réessayez dans un moment.";
+
+/** Un article a un titre ou un corps : « Publier quand même » n'invente pas de texte. */
+function texteExiste(sortie: unknown): boolean {
+  if (typeof sortie !== "object" || sortie === null) return false;
+  const corps = (sortie as Record<string, unknown>)["bodyHtml"];
+  return typeof corps === "string" && corps.replace(/<[^>]*>/g, "").trim().length > 0;
+}
+
+/**
+ * Tous les problèmes de contenu d'une fiche, en phrases. Aide à la décision et trace : une lecture
+ * qui échoue retire sa ligne et le dit, elle ne bloque rien et ne lève jamais.
+ */
+async function listerProblemes(
+  id: string,
+  job:
+    | {
+        id?: string | null;
+        contentType?: string | null;
+        inputPayload?: unknown;
+        outputJsonRaw?: unknown;
+        qualityScore?: number | null;
+      }
+    | null
+    | undefined,
+): Promise<string[]> {
+  if (!job) return [];
+  const nonLus: string[] = [];
+  const lire = async <T>(quoi: string, f: () => Promise<T>): Promise<T | null> => {
+    try {
+      return await f();
+    } catch (e) {
+      nonLus.push(`Contrôle impossible à lire : ${quoi}`);
+      console.warn(`[review] ${quoi} illisible:`, e instanceof Error ? e.message : String(e));
+      return null;
+    }
+  };
+  const contentType = job.contentType ?? "";
+  const dementi = await lire("faits démentis", () => refusFaitDementi(prisma, id));
+  const porte = await lire("porte qualité", () => porteABlancPourFiche(id));
+  const seuil = await lire("seuil de la note", () => lireSeuilBoucle());
+  const points = await lire("contrôles du texte", async () =>
+    problemesAvantPublication(
+      contentType,
+      job.outputJsonRaw,
+      adresseFinale({
+        contentType,
+        id: job.id ?? id,
+        inputPayload: job.inputPayload,
+        outputJsonRaw: job.outputJsonRaw,
+      }),
+      {
+        note: job.qualityScore,
+        ...(seuil === null ? {} : { seuil }),
+        dementi,
+        porte: porte?.retenue ? porte.message : null,
+      },
+    ),
+  );
+  return [...enPhrases(points ?? []), ...nonLus];
+}
+
 /**
  * « Approuver quand même » (C52, décision de Will du 22/12/2026) : approuve ET publie en ignorant TOUTE
  * la porte qualité (forme ET fond, note sous le seuil, fact-check). Même contrôle d'accès qu'`approveReview`
@@ -1824,15 +1893,26 @@ export async function promoteToTier1(id: string): Promise<ResultatAction> {
  * un interdit de publication (doctrine de surface : marque, droit, prix), qui n'est pas la porte qualité.
  * AUD-L7 : motif écrit obligatoire, journalisé (qui, quand, pourquoi) dans la transaction de
  * l'approbation ; un fait contredit par la vérification des faits refuse le forçage.
+ *
+ * `derogation` (« Publier quand même », case cochée) : super_admin seulement. TOUS les refus de
+ * contenu (interdits, faits contredits ou démentis, porte, note) deviennent des avertissements,
+ * écrits avec qui, quand, pourquoi et la liste des problèmes dans la note de la fiche et au journal,
+ * dans la transaction. Restent refusés : texte absent, réécriture en cours, texte changé, fiche déjà
+ * traitée, file injoignable.
  */
 export async function approveReviewEnForcant(
   id: string,
   motif: string,
   empreinteTexteVu?: string,
+  derogation?: boolean,
 ): Promise<ResultatAction> {
   const session = await requireAdmin();
   if (!peutEcrire(session.role)) {
     return { ok: false, message: "Votre rôle permet de lire cette page, pas d'y décider." };
+  }
+  const derogee = derogation === true;
+  if (derogee && session.role !== "super_admin") {
+    return { ok: false, message: "« Publier quand même » est réservé au rôle super_admin." };
   }
   ReviewIdSchema.parse(id);
   const motifLu = SchemaMotifForcage.safeParse(motif);
@@ -1851,6 +1931,7 @@ export async function approveReviewEnForcant(
             inputPayload: true,
             outputJsonRaw: true,
             outputBlogPostId: true,
+            qualityScore: true,
           },
         },
       },
@@ -1862,9 +1943,26 @@ export async function approveReviewEnForcant(
     const texteChange = refusTexteChange(empreinteTexteVu, review.job?.outputJsonRaw);
     if (texteChange) return { ok: false, message: texteChange };
     // Fait contredit d'abord (message qui cite le fait), puis prix, financement et texte caché.
+    // Sous dérogation, ces contrôles ne refusent plus : ils sont listés et tracés.
+    let problemes: string[] = [];
+    if (derogee) {
+      if (!texteExiste(review.job?.outputJsonRaw)) {
+        return {
+          ok: false,
+          message: "Aucun texte à publier : la fiche n'a pas de corps d'article.",
+        };
+      }
+      if (!process.env.REDIS_URL) return { ok: false, message: MESSAGE_FILE_INJOIGNABLE };
+      problemes = await listerProblemes(id, review.job);
+    }
+    const refuser = async (message: string): Promise<ResultatAction> => ({
+      ok: false,
+      message,
+      problemes: await listerProblemes(id, review.job),
+    });
     const contreditAvant = faitsContredits(review.job?.outputJsonRaw);
     const nonForcable = contreditAvant.length === 0 ? refusDuTexte(review.job) : null;
-    if (nonForcable) return { ok: false, message: nonForcable };
+    if (nonForcable && !derogee) return refuser(nonForcable);
     const fautes = controlerSurfacePublication(
       (review.job?.outputJsonRaw ?? {}) as Record<string, unknown>,
       {
@@ -1874,15 +1972,14 @@ export async function approveReviewEnForcant(
     ).filter(
       (v) => !(v.code.startsWith("formule-refusee:") && !formuleRefuseeEstBloquante(v.code)),
     );
-    if (fautes.length > 0) {
-      return {
-        ok: false,
-        message: `Interdit de publication dans le texte (${resumerViolations(fautes)}) : même en forçant, ce texte ne part pas.`,
-      };
+    if (fautes.length > 0 && !derogee) {
+      return refuser(
+        `Interdit de publication dans le texte (${resumerViolations(fautes)}) : même en forçant, ce texte ne part pas.`,
+      );
     }
     // Refus avant toute écriture ; rejoué après le verrou, sur les faits frais.
-    const dejaDementi = await refusFaitDementi(prisma, id);
-    if (dejaDementi) return { ok: false, message: dejaDementi };
+    const dejaDementi = derogee ? null : await refusFaitDementi(prisma, id);
+    if (dejaDementi) return refuser(dejaDementi);
     const reviewedAt = new Date();
     let ipAddress: string | null = null;
     let userAgent: string | null = null;
@@ -1900,6 +1997,13 @@ export async function approveReviewEnForcant(
       motif: motifLu.data,
       par: session.userId,
       le: reviewedAt.toISOString(),
+      ...(derogee
+        ? {
+            derogationTotale: true,
+            problemes,
+            empreinte: empreinteSortie(review.job?.outputJsonRaw),
+          }
+        : {}),
     });
     // Approbation ET trace dans la même transaction : jamais un forçage sans son motif au journal.
     // Verrou de fiche D'ABORD, puis texte et faits relus : tout refus annule l'approbation.
@@ -1913,7 +2017,14 @@ export async function approveReviewEnForcant(
         data: {
           status: "approved",
           reviewedBy: session.userId,
-          reviewNotes: notesApprobationForcee(reviewedAt),
+          reviewNotes: derogee
+            ? notesDerogation({
+                le: reviewedAt,
+                par: session.userId,
+                motif: motifLu.data,
+                problemes,
+              })
+            : notesApprobationForcee(reviewedAt),
           reviewedAt,
         },
       });
@@ -1924,8 +2035,16 @@ export async function approveReviewEnForcant(
       });
       const change = refusTexteChange(empreinteTexteVu, frais?.job?.outputJsonRaw);
       if (change) throw new RefusApresVerrou(change);
+      if (derogee) {
+        // La trace porte l'empreinte du texte listé : un texte modifié entre-temps annule tout.
+        if (
+          empreinteSortie(frais?.job?.outputJsonRaw) !== empreinteSortie(review.job?.outputJsonRaw)
+        ) {
+          throw new RefusApresVerrou(MESSAGE_TEXTE_CHANGE);
+        }
+      }
       // Fait démenti : motif ou pas, il faut d'abord corriger.
-      const dementi = await refusFaitDementi(tx, id);
+      const dementi = derogee ? null : await refusFaitDementi(tx, id);
       if (dementi) throw new RefusApresVerrou(dementi);
       const actuel = await tx.reviewQueue.findUnique({
         where: { id },
@@ -1933,7 +2052,7 @@ export async function approveReviewEnForcant(
           job: { select: { id: true, contentType: true, inputPayload: true, outputJsonRaw: true } },
         },
       });
-      const interdit = refusDuTexte(actuel?.job);
+      const interdit = derogee ? null : refusDuTexte(actuel?.job);
       if (interdit) throw new RefusApresVerrou(interdit);
       await tx.activityLog.create({
         data: {
@@ -1952,14 +2071,15 @@ export async function approveReviewEnForcant(
     try {
       res = await approuver;
     } catch (e) {
-      if (e instanceof RefusApresVerrou) return { ok: false, message: e.message };
+      if (e instanceof RefusApresVerrou) return refuser(e.message);
       throw e;
     }
     if (res.count === 0) return ficheDejaTraitee();
     try {
-      await enqueuePublish(id, true, true);
+      if (derogee) await enqueuePublish(id, true, true, true);
+      else await enqueuePublish(id, true, true);
     } catch (e) {
-      await annulerEtSignaler(e, {
+      const compensation = annulerEtSignaler(e, {
         id,
         userId: session.userId,
         reviewedAt,
@@ -1980,6 +2100,9 @@ export async function approveReviewEnForcant(
           });
         },
       });
+      // Sous dérogation, le refus est RENVOYÉ avec un message clair (Next masque une erreur levée).
+      if (!derogee) await compensation;
+      return await compensation.catch(() => ({ ok: false, message: MESSAGE_FILE_INJOIGNABLE }));
     }
     revalidatePath(adminBase());
     return { ok: true };
