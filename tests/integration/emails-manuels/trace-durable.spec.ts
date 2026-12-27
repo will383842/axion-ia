@@ -752,6 +752,26 @@ describe("trace durable d'un effacement", () => {
     },
   );
 
+  it("15 ter. trace complète, puis nouveau geste au suivi impossible : l'arrêt est posé", async () => {
+    const [a, b] = [neuve(), neuve()];
+    await demande(a);
+    await eraseSubmissionsForEmail(a);
+    expect((await traces(hash(a))).every((l) => l.complete)).toBe(true);
+    const { clientId } = await client(b);
+    const temoin = await client(neuve());
+    expect(await ouvrir("Client", temoin.clientId)).toMatchObject(ACCEPTE);
+    // Elle revient, liée cette fois à une autre adresse que le suivi ne peut pas voir.
+    await rdv(b, { linkedSubmissionId: await demande(a) });
+    await suiviImpossible(() => eraseSubmissionsForEmail(a));
+    try {
+      expect((await traces(hash(a))).some((l) => !l.complete && l.leveeLe === null)).toBe(true);
+      expect(await ouvrir("Client", clientId)).toMatchObject({ ok: false });
+      expect(await ouvrir("Client", temoin.clientId)).toMatchObject(ARRET);
+    } finally {
+      await lever(hash(a));
+    }
+  });
+
   const OPPOSEE = { ok: false, message: BLOCAGES.oppose };
 
   it("16. ménage d'un dossier apporteur : l'opposition « sans retour » est gardée", async () => {

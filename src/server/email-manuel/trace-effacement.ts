@@ -232,6 +232,7 @@ export async function preparerTraceRemplacement(
  * Une ligne incomplète NON levée le reste, même si le geste relancé aboutit : le premier passage a
  * pu effacer la ligne qui reliait la personne à une autre fiche, le suivi ne la voit plus et rien ne
  * le dirait. Seule la levée à la main, adresses connues mises à l'écart, met fin à l'arrêt général.
+ * À l'inverse, un geste au suivi impossible rend incomplète la trace COMPLÈTE d'un geste passé.
  */
 export function operationsTrace(
   db: Pick<Prisma.TransactionClient, "empreinteInterdite">,
@@ -245,7 +246,7 @@ export function operationsTrace(
     if (cles.length === 0) return [];
     return [
       db.empreinteInterdite.updateMany({
-        where: { leveeLe: { not: null }, OR: cles },
+        where: complete ? { leveeLe: { not: null }, OR: cles } : { OR: cles },
         data: { leveeLe: null, creeLe: new Date(), complete },
       }),
     ];
