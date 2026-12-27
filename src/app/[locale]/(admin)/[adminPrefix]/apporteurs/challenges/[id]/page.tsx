@@ -413,9 +413,9 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
               </span>
             </label>
             <div>
-              <button type="submit" className="admin-button">
+              <BoutonEnvoi className="admin-button">
                 Ajouter les cartes à l&apos;affiche
-              </button>
+              </BoutonEnvoi>
             </div>
           </form>
         </AdminCard>
@@ -444,9 +444,7 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
               </span>
             </label>
             <div>
-              <button type="submit" className="admin-button">
-                Annoncer ce challenge
-              </button>
+              <BoutonEnvoi className="admin-button">Annoncer ce challenge</BoutonEnvoi>
             </div>
           </form>
         </AdminCard>
@@ -469,9 +467,7 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
               </span>
             </label>
             <div>
-              <button type="submit" className="admin-button-danger">
-                Archiver le challenge
-              </button>
+              <BoutonEnvoi className="admin-button-danger">Archiver le challenge</BoutonEnvoi>
             </div>
           </form>
         </AdminCard>
