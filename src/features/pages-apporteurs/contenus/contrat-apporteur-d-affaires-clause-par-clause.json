@@ -151,7 +151,7 @@
           },
           {
             "titre": "Article 8 : les limites",
-            "texte": "Vous ne vous présentez pas comme salarié ou représentant de la société, et vous n'annoncez ni prix ni résultat."
+            "texte": "Vous ne vous présentez pas comme salarié ou représentant de la société, vous ne négociez aucun prix et ne promettez aucun résultat."
           },
           {
             "titre": "Article 13 : les changements",
@@ -200,7 +200,7 @@
       "intertitre": "Que dit-il sur l'entreprise réservée ?",
       "accent": "réservée",
       "fond": "ivoire",
-      "chapo": "Dans la version 2.11, c'est la date à laquelle le rendez-vous est réservé qui compte, pas celle où il a lieu.",
+      "chapo": "C'est la date à laquelle le rendez-vous est réservé qui compte, pas celle où il a lieu.",
       "bloc": {
         "type": "colonnes",
         "sources": [
@@ -316,7 +316,7 @@
         ],
         "paragraphes": [
           "Vous faites connaître La Journée IA : une journée passée dans l'entreprise, pour regarder le travail tel qu'il se fait et former les équipes. L'article 22 prévoit que les documents de présentation vous sont remis.",
-          "L'article 8.3 vous tient à l'écart du reste : prix, remise, délai et contenu sont expliqués par Axion-IA.com, pas par vous."
+          "L'article 8.3 limite votre parole sur l'offre : vous ne discutez ni prix, ni remise, ni délai, ni contenu. Axion-IA.com s'en charge."
         ]
       }
     },
@@ -339,7 +339,7 @@
           }
         ],
         "paragraphes": [
-          "Cette page résume un contrat précis, celui d'Axion-IA.com en version 2.11. C'est une information générale, pas un conseil : elle ne se prononce ni sur votre cas ni sur les contrats d'autres sociétés.",
+          "Cette page résume un contrat précis, celui d'Axion-IA.com. Seule la version que vous signez fait foi. Information générale, pas un conseil : elle ne se prononce ni sur votre cas ni sur les contrats d'autres sociétés.",
           "D'après la fiche officielle, l'apporteur d'affaires agit en son nom et pour son propre compte. Il ne représente pas l'entreprise pour laquelle il prospecte.",
           "Notre article 8.2 va dans le même sens. Pour le reste, impôts, cotisations ou cumul avec un autre métier, tournez-vous vers les organismes publics ou vers un professionnel du droit."
         ]

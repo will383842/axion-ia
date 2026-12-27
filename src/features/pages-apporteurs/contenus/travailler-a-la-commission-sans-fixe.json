@@ -37,7 +37,7 @@
           }
         ],
         "paragraphes": [
-          "Aucune somme ne tombe à date régulière. Il n'y a ni salaire, ni avance, ni remboursement de vos déplacements.",
+          "Aucune somme n'est acquise d'avance. Il n'y a ni salaire, ni avance, ni remboursement de vos déplacements.",
           "C'est le contraire d'un emploi : personne ne vous donne d'horaires, et personne ne couvre une période creuse.",
           "La franchise est d'une autre nature : le franchisé exploite en général sa propre affaire sous l'enseigne d'un réseau et vend à ses clients. Ici, vous ne vendez rien et ne payez aucun droit d'entrée."
         ]
@@ -85,7 +85,7 @@
           },
           {
             "titre": "La facture est soldée",
-            "texte": "Alors seulement la commission vous est due, et le paiement suit au plus tard 30 jours après."
+            "texte": "Alors seulement la commission vous est due, et le paiement suit, dans le délai écrit dans votre contrat."
           }
         ]
       }

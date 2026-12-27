@@ -166,7 +166,7 @@
         ],
         "paragraphes": [
           "La signature sert à calculer votre part, une seule fois. Le paiement de toute la facture la rend due.",
-          "Le virement suit au plus tard 30 jours après cet encaissement si vos pièces sont à jour, sans paiement anticipé sur un acompte."
+          "Le virement suit cet encaissement, dans le délai écrit dans votre contrat, si vos pièces sont à jour. Un acompte du client ne suffit pas."
         ]
       }
     },

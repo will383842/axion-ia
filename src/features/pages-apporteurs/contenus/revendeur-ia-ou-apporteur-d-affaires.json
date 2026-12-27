@@ -90,7 +90,11 @@
         ],
         "entetes": ["Sujet", "Revendeur, en général", "Apporteur chez Axion-IA.com"],
         "lignes": [
-          ["Le prix", "Il le fixe ou l'encadre selon son contrat", "Il n'en parle pas"],
+          [
+            "Le prix",
+            "Il le fixe ou l'encadre selon son contrat",
+            "Il ne le fixe pas et ne le négocie pas"
+          ],
           ["La vente", "Il la conclut lui-même", "La société la conclut"],
           ["La facture au client", "À son nom", "Au nom d'Axion-IA.com"],
           ["La livraison", "Souvent à sa charge, en tout ou partie", "À la charge d'Axion-IA.com"],

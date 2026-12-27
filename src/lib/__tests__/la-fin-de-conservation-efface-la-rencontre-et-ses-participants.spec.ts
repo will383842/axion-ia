@@ -35,6 +35,13 @@ const etat = vi.hoisted(() => ({
   tables: {} as Record<string, Array<Record<string, unknown>>>,
 }));
 
+// La trace durable est jugée sur Postgres (`tests/integration/emails-manuels/trace-durable.spec.ts`).
+vi.mock("@/server/email-manuel/trace-effacement", () => ({
+  preparerTrace: async () => [],
+  preparerTraces: async () => [],
+  ecrireTrace: async () => {},
+  operationsTrace: () => [],
+}));
 vi.mock("@/lib/prisma", () => {
   const correspond = (ligne: Record<string, unknown>, where: Record<string, unknown>): boolean =>
     Object.entries(where ?? {}).every(([cle, cond]) => {
@@ -98,6 +105,7 @@ vi.mock("@/lib/prisma", () => {
     "enregistrementConsentement",
     "consentEvent",
     "effacementJournal",
+    "rencontreParticipant",
   ];
   const tx: Record<string, unknown> = Object.fromEntries(noms.map((n) => [n, modele(n)]));
   tx["$executeRawUnsafe"] = async () => 0;
