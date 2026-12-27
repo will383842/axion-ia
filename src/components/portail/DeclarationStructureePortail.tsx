@@ -32,25 +32,29 @@ export function declarationAEnvoyer(
     consentement: boolean;
     choix: ChoixAdaptation | null;
   },
-): { erreur: string } | { reponses: Record<string, unknown> } {
+):
+  { erreur: string; champ: "types" | "mesures" | "choix" } | { reponses: Record<string, unknown> } {
   if (e.choix === null) {
     return {
       erreur:
         "Confirmez les aménagements proposés, ou demandez un échange écrit avec le référent handicap.",
+      champ: "choix",
     };
   }
   if (e.consentement && e.types.length === 0) {
-    return { erreur: "Cochez au moins un type de besoin dans la liste." };
+    return { erreur: "Cochez au moins un type de besoin dans la liste.", champ: "types" };
   }
   if (!e.consentement && e.choix === "confirme") {
     return {
       erreur:
         "Sans votre accord pour transmettre ces précisions au référent handicap, choisissez l'échange écrit.",
+      champ: "choix",
     };
   }
   if (e.choix === "confirme" && e.mesures.length === 0) {
     return {
       erreur: "Cochez au moins un aménagement, ou demandez un échange avec le référent handicap.",
+      champ: "mesures",
     };
   }
   const c = catalogue.champs;
@@ -79,6 +83,8 @@ export default function DeclarationStructureePortail(props: {
   setChoix: (c: ChoixAdaptation) => void;
   disabled: boolean;
   champ: string;
+  /** Attributs d'erreur (`useErreurChamp`), sur le groupe de cases ou de choix. */
+  lier?: (cle: string) => object | undefined;
 }): React.ReactElement {
   const { catalogue, types, mesures } = props;
   const disponibles = mesuresDisponibles(catalogue, types);
@@ -126,7 +132,7 @@ export default function DeclarationStructureePortail(props: {
         </p>
       )}
 
-      <fieldset disabled={props.disabled || !props.consentement}>
+      <fieldset disabled={props.disabled || !props.consentement} {...props.lier?.("types")}>
         <legend className="text-sm font-medium text-gray-900">Type de besoin</legend>
         <div className="mt-2 grid gap-2 sm:grid-cols-2">
           {catalogue.types.map((t) => (
@@ -143,7 +149,7 @@ export default function DeclarationStructureePortail(props: {
       </fieldset>
 
       {props.consentement && disponibles.length > 0 && (
-        <fieldset disabled={props.disabled}>
+        <fieldset disabled={props.disabled} {...props.lier?.("mesures")}>
           <legend className="text-sm font-medium text-gray-900">
             Aménagements proposés : décochez ceux qui ne vous servent pas
           </legend>
@@ -191,7 +197,7 @@ export default function DeclarationStructureePortail(props: {
         />
       )}
 
-      <fieldset disabled={props.disabled} className="space-y-2">
+      <fieldset disabled={props.disabled} className="space-y-2" {...props.lier?.("choix")}>
         <legend className="text-sm font-medium text-gray-900">Votre choix</legend>
         <label className="flex items-center gap-2 text-sm text-gray-900">
           <input
