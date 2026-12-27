@@ -37,6 +37,8 @@ import {
   type SurEcritureParrain,
 } from "./ajustement";
 import { alerteInterne } from "./alerte-interne";
+import { lireVirementsAFaire } from "./facturation";
+import { versementMensuelActif } from "./interrupteur-versement-mensuel";
 import { dateFr } from "./autofacture-donnees";
 import {
   compteDansLaCommande,
@@ -247,12 +249,21 @@ export async function prevenirRetenue(apporteurId: string, numeroAvoir: string, 
  * Aucun modèle d'e-mail ne dit « réduite après facturation » : l'équipe envoie l'avoir à la main,
  * une alerte par avoir. Ne lève pas (`alerteInterne`).
  */
-async function annoncerReductionAvantVirement(ligneId: string, numero: string, maintenant: Date) {
+async function annoncerReductionAvantVirement(
+  ligneId: string,
+  facture: string,
+  numero: string,
+  maintenant: Date,
+) {
+  const reste = (await lireVirementsAFaire().catch(() => [])).find((v) => v.numero === facture);
+  const nouveau = reste
+    ? ` Nouveau montant à virer : ${euros(reste.totalCents)} (il remplace celui déjà annoncé).`
+    : ` Le montant à virer a changé : relisez « Virements à faire » avant de virer.`;
   await alerteInterne({
     jobId: `apporteur-avoir-partiel-${numero}`,
     code: "apporteur_avoir_partiel_a_envoyer",
     titre: `Avoir ${numero} à envoyer à l'apporteur`,
-    message: `Le client a été remboursé en partie avant le virement : l'avoir d'autofacture ${numero} est déduit du même virement. Aucun e-mail n'est parti : envoyez la pièce à l'apporteur.`,
+    message: `Le client a été remboursé en partie avant le virement : l'avoir d'autofacture ${numero} est déduit du virement de l'autofacture ${facture}.${nouveau} Aucun e-mail n'est parti : envoyez l'avoir à l'apporteur par e-mail, à la main.`,
     cibleType: "CommissionApporteur",
     cibleId: ligneId,
     niveau: "important",
@@ -1188,6 +1199,9 @@ export async function reprendreApresAvoirsClients(
 
         // 4. La ligne d'origine.
         if (l.statut === "due" && l.autofactureNumero && !l.verseeAt) {
+          const mensuel = versementMensuelActif();
+          // Éteint : comme avant, la reprise d'une réduction partielle suit le versement.
+          if (!mensuel && aRetirer < montant) continue;
           const affaire = {
             id: l.id,
             apporteurId: l.apporteurId,
@@ -1196,6 +1210,10 @@ export async function reprendreApresAvoirsClients(
             autofactureNumero: l.autofactureNumero,
             autofactureEmiseAt: l.autofactureEmiseAt,
             parrainage: l.parrainage,
+            // L'avoir garde la version du contrat de sa ligne.
+            ...(mensuel
+              ? { regleAppliquee: l.regleAppliquee, versionContrat: l.versionContrat }
+              : {}),
           };
           // Réduction partielle : déduite du même virement par un avoir. Tout part → retenue.
           if (aRetirer < montant - solde.reprisCents) {
@@ -1210,7 +1228,12 @@ export async function reprendreApresAvoirsClients(
               );
               if (p.ok && p.numero) {
                 bilan.reductionsAvantVirement += 1;
-                await annoncerReductionAvantVirement(l.id, p.numero, maintenant);
+                await annoncerReductionAvantVirement(
+                  l.id,
+                  l.autofactureNumero,
+                  p.numero,
+                  maintenant,
+                );
               }
             } catch (err) {
               signalerErreurReseau("avoir client : réduction avant versement", err);

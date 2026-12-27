@@ -8,7 +8,7 @@
 
 import { randomInt, randomUUID } from "node:crypto";
 
-import { afterAll, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 /** GARDE : ce test écrit des lignes, sur une base locale jetable seulement. */
 vi.hoisted(() => {
@@ -133,7 +133,12 @@ const lignesDe = (apporteurId: string) =>
 const aVirer = async (numero: string) =>
   (await lireVirementsAFaire()).find((v) => v.numero === numero)?.totalCents ?? null;
 
+beforeAll(() => {
+  vi.stubEnv("APPORTEUR_VERSEMENT_MENSUEL_ENABLED", "true");
+});
+
 afterAll(async () => {
+  vi.unstubAllEnvs();
   await prisma.$disconnect();
 });
 
@@ -243,5 +248,138 @@ describe("avoir partiel du client avant le virement", () => {
     await avoirClient(l, 0.25);
     await reprendreApresAvoirsClients();
     expect(await lignesDe(un)).toHaveLength(1);
+  });
+
+  it("total qui tomberait à zéro : aucun avoir", async () => {
+    const un = await apporteur();
+    const F = numeroPiece();
+    const l = await ligneFacturee(un, F);
+    await piece(un, F, COMMISSION);
+    await prisma.commissionApporteur.create({
+      data: {
+        apporteurId: un,
+        factureId: randomUUID(),
+        activite: "formation",
+        factureHtCents: 0,
+        montantCents: -40_000,
+        statut: "reprise",
+        releveMois: "2099-01",
+        autofactureNumero: F,
+      },
+    });
+    await avoirClient(l, 0.25);
+    await reprendreApresAvoirsClients();
+    expect(await lignesDe(un)).toHaveLength(2);
+  });
+
+  it("trois passages en même temps : un seul avoir", async () => {
+    const un = await apporteur();
+    const F = numeroPiece();
+    const l = await ligneFacturee(un, F);
+    await piece(un, F, COMMISSION);
+    await avoirClient(l, 0.25);
+    await Promise.all([1, 2, 3].map(() => reprendreApresAvoirsClients()));
+    expect(await lignesDe(un)).toHaveLength(2);
+    expect(await aVirer(F)).toBe(37_500);
+  });
+
+  it("réduite puis suspendue : l'autre ligne est virée entière, l'avoir attend (D1)", async () => {
+    const un = await apporteur();
+    const F = numeroPiece();
+    const a = await ligneFacturee(un, F);
+    await ligneFacturee(un, F);
+    await piece(un, F, 2 * COMMISSION);
+    await avoirClient(a, 0.25);
+    await reprendreApresAvoirsClients();
+    await prisma.commissionApporteur.update({
+      where: { id: a.id },
+      data: { litigeDepuis: new Date(), litigeMotif: "contestation d'essai" },
+    });
+    expect(await aVirer(F)).toBe(COMMISSION);
+    expect(await marquerVerse(un, new Date(), F)).toMatchObject({
+      ok: true,
+      totalCents: COMMISSION,
+    });
+    await avoirClient(a, 0.75);
+    await reprendreApresAvoirsClients();
+    await prisma.commissionApporteur.updateMany({
+      where: { id: a.id },
+      data: { litigeDepuis: null },
+    });
+    await reprendreApresAvoirsClients();
+    expect((await lignesDe(un)).filter((x) => x.statut === "due")).toHaveLength(0);
+    expect(await aVirer(F)).toBeNull();
+  });
+
+  it("une petite autre ligne n'est pas bloquée par la réduction d'une suspendue (D3)", async () => {
+    const un = await apporteur();
+    const F = numeroPiece();
+    const a = await ligneFacturee(un, F);
+    const b = await ligneFacturee(un, F);
+    await prisma.commissionApporteur.update({
+      where: { id: b.id },
+      data: { montantCents: 10_000 },
+    });
+    await piece(un, F, 60_000);
+    await avoirClient(a, 0.25);
+    await reprendreApresAvoirsClients();
+    await prisma.commissionApporteur.update({
+      where: { id: a.id },
+      data: { litigeDepuis: new Date(), litigeMotif: "contestation d'essai" },
+    });
+    expect(await marquerVerse(un, new Date(), F)).toMatchObject({ ok: true, totalCents: 10_000 });
+  });
+
+  it("« Virement fait » pendant l'écriture de l'avoir : refusé, rien de perdu (D2)", async () => {
+    const un = await apporteur();
+    const F = numeroPiece();
+    const l = await ligneFacturee(un, F);
+    await piece(un, F, COMMISSION);
+    await avoirClient(l, 0.25);
+    // Déclencheur de test : l'avoir tient la ligne 1,5 s avant de valider.
+    await prisma.$executeRawUnsafe(
+      `create or replace function zz_lent() returns trigger language plpgsql as $$ begin if NEW.avoir_numero is not null and NEW.apporteur_id='${un}'::uuid then perform pg_sleep(1.5); end if; return NEW; end $$`,
+    );
+    await prisma.$executeRawUnsafe(
+      `create trigger zz_lent after insert on commissions_apporteur for each row execute function zz_lent()`,
+    );
+    let v: { ok: boolean };
+    try {
+      const passage = reprendreApresAvoirsClients();
+      await new Promise((r) => setTimeout(r, 900));
+      v = await marquerVerse(un, new Date(), F, { montantAttenduCents: COMMISSION }).catch(() => ({
+        ok: false,
+      }));
+      await passage;
+    } finally {
+      await prisma.$executeRawUnsafe(`drop trigger zz_lent on commissions_apporteur`);
+    }
+    expect(v.ok).toBe(false);
+    expect((await lignesDe(un)).every((x) => x.verseeAt === null)).toBe(true);
+    expect(await aVirer(F)).toBe(37_500);
+  });
+});
+
+describe("réglage éteint : comme avant", () => {
+  it("aucun avoir avant le virement, la ligne et le montant à virer ne bougent pas", async () => {
+    vi.stubEnv("APPORTEUR_VERSEMENT_MENSUEL_ENABLED", "false");
+    try {
+      const un = await apporteur();
+      const F = numeroPiece();
+      const l = await ligneFacturee(un, F);
+      await piece(un, F, COMMISSION);
+      await avoirClient(l, 0.25);
+      await reprendreApresAvoirsClients();
+      expect(await lignesDe(un)).toHaveLength(1);
+      expect(await aVirer(F)).toBe(COMMISSION);
+      expect(await marquerVerse(un, new Date(), F)).toMatchObject({
+        ok: true,
+        totalCents: COMMISSION,
+      });
+      await reprendreApresAvoirsClients();
+      expect((await lignesDe(un)).map((x) => x.montantCents).sort()).toEqual([-12_500, COMMISSION]);
+    } finally {
+      vi.stubEnv("APPORTEUR_VERSEMENT_MENSUEL_ENABLED", "true");
+    }
   });
 });

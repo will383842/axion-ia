@@ -318,18 +318,26 @@ export async function reduireAvantVirement(
     const piece = await tx.commissionApporteur.findMany({
       where: { apporteurId: l.apporteurId, autofactureNumero: numero, verseeAt: null },
       select: {
+        id: true,
+        palier: true,
         statut: true,
         montantCents: true,
         presentationId: true,
         ...(litige ? { litigeDepuis: true } : {}),
       },
     });
+    const enAttente = (x: (typeof piece)[number]) =>
+      !!(x as { litigeDepuis?: Date | null }).litigeDepuis || attend(x.presentationId);
+    // L'avoir d'une ligne en attente n'est pas déduit de ce virement (même règle qu'au versement).
+    const attendent = new Set(
+      piece
+        .filter((x) => x.statut === "due" && enAttente(x))
+        .map((x) => `${PREFIXE_PALIER_REPRISE}${x.id}`),
+    );
     const resteAVirer = piece.reduce((s, x) => {
-      if (x.statut === "reprise") return s - Math.abs(x.montantCents ?? 0);
-      const suspendue = !!(x as { litigeDepuis?: Date | null }).litigeDepuis;
-      return x.statut === "due" && !suspendue && !attend(x.presentationId)
-        ? s + (x.montantCents ?? 0)
-        : s;
+      if (x.statut === "reprise")
+        return x.palier && attendent.has(x.palier) ? s : s - Math.abs(x.montantCents ?? 0);
+      return x.statut === "due" && !enAttente(x) ? s + (x.montantCents ?? 0) : s;
     }, 0);
     const ligne = await tx.commissionApporteur.findUnique({
       where: { id: l.id },
