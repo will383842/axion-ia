@@ -7,6 +7,7 @@ import { Duel, FaceAFace } from "../blocs/FaceAFace";
 import { Fil } from "../blocs/Fil";
 import { Fin } from "../blocs/Fin";
 import { dateLisible } from "../blocs/Hero";
+import { Reperes } from "../blocs/Reperes";
 import { SectionsB1 } from "../blocs/SectionsB1";
 import { Titre } from "../blocs/Titre";
 import { AUTEUR, filAriane } from "../seo";
@@ -39,6 +40,7 @@ export default function Comparatif({ ctx, entree }: ProprietesGabarit) {
           <Duel gauche={cotes[0] ?? ""} droite={cotes[1] ?? ""} />
         </div>
       </header>
+      <Reperes c={ctx.c} />
       <SectionsB1
         ctx={ctx}
         mise={(bloc) => {
@@ -48,7 +50,6 @@ export default function Comparatif({ ctx, entree }: ProprietesGabarit) {
               contenu: <FaceAFace entetes={bloc.entetes} lignes={bloc.lignes} />,
             };
           }
-          if (bloc.type === "paragraphes") return { classe: "aa-b1-feuillet" };
           if (bloc.type === "sites-officiels") return { classe: "aa-b1-officiels" };
           return {};
         }}

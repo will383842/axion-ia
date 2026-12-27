@@ -18,7 +18,6 @@
     {
       "id": "demarche",
       "intertitre": "Que disent les règles de cumul d'activités ?",
-      "accent": "cumul",
       "fond": "ivoire",
       "bloc": {
         "type": "coches",
@@ -41,14 +40,14 @@
           "Créer une entreprise suit des conditions propres : à temps complet, il faut d'abord obtenir un temps partiel.",
           "La liste des activités qui peuvent être autorisées est limitée, et l'apport d'affaires n'y est pas nommé : votre administration tranche."
         ]
-      }
+      },
+      "accent": "cumul"
     },
     {
       "id": "frise",
       "intertitre": "À qui poser la question, et quand ?",
-      "accent": "question",
       "fond": "sable",
-      "chapo": "Un ordre prudent : l'autorisation d'abord, le contrat en dernier.",
+      "chapo": "L'autorisation d'abord, le contrat en dernier.",
       "bloc": {
         "type": "frise",
         "sources": [
@@ -81,12 +80,12 @@
             "texte": "Lisez le contrat d'apporteur en entier, et signez seulement si votre situation le permet."
           }
         ]
-      }
+      },
+      "accent": "question"
     },
     {
       "id": "offre",
       "intertitre": "Qu'est-ce que vous recommanderiez, au juste ?",
-      "accent": "recommanderiez",
       "fond": "peche",
       "bloc": {
         "type": "offre",
@@ -102,18 +101,17 @@
           }
         ],
         "paragraphes": [
-          "Il s'agit de La Journée IA, une journée menée dans les locaux de l'entreprise intéressée. Votre part s'arrête à la présentation de la personne à Axion-IA.com.",
-          "Prix, contenu et calendrier relèvent de nous. Décrivez cette activité ainsi dans votre demande : présenter des contacts, sans vendre et sans représenter l'entreprise.",
-          "L'administration reste libre de juger si cette description entre dans ce qu'elle peut autoriser. Ceci est une information générale, pas un conseil."
+          "La Journée IA, menée dans les locaux de l'entreprise intéressée. Votre part s'arrête à la présentation de la personne.",
+          "Décrivez-la ainsi dans votre demande : présenter des contacts, sans vendre ni représenter la société. L'administration juge. Information générale, pas un conseil."
         ]
-      }
+      },
+      "accent": "recommanderiez"
     },
     {
       "id": "montant",
       "intertitre": "Quelle rémunération prévoit le contrat ?",
-      "accent": "rémunération",
       "fond": "ivoire",
-      "chapo": "Indiquez à votre administration que la somme dépend du paiement du client, et qu'aucun revenu n'est promis.",
+      "chapo": "Indiquez dans votre demande que la somme dépend du paiement du client.",
       "bloc": {
         "type": "formule",
         "sources": [
@@ -132,14 +130,14 @@
           }
         ],
         "forme": "courte"
-      }
+      },
+      "accent": "rémunération"
     },
     {
       "id": "entreprises",
-      "intertitre": "Quelle entreprise ne pouvez-vous pas présenter ?",
-      "accent": "présenter",
+      "intertitre": "Quelles entreprises pourriez-vous présenter ?",
       "fond": "sable",
-      "chapo": "Votre employeur est exclu par le contrat. Tenez aussi à l'écart toute entreprise connue par vos fonctions : c'est la précaution que nous vous recommandons.",
+      "chapo": "Votre employeur est exclu par le contrat. Écartez aussi les entreprises connues par vos fonctions.",
       "bloc": {
         "type": "exemples",
         "sources": [
@@ -157,25 +155,28 @@
           {
             "titre": "Une entreprise de travaux publics",
             "texte": "Connue par un voisin qui la dirige, hors de tout dossier que vous traitez au travail.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "route"
           },
           {
             "titre": "Un éditeur de logiciels",
             "texte": "Son responsable est un ancien camarade d'études : le lien est privé, étranger à vos fonctions.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "ecran"
           },
           {
             "titre": "Une association de quartier",
             "texte": "Vous y êtes bénévole et son bureau manque de temps pour ses comptes rendus.",
-            "taille": "association-collectivite"
+            "taille": "association-collectivite",
+            "dessin": "reunion"
           }
         ]
-      }
+      },
+      "accent": "présenter"
     },
     {
       "id": "sources",
       "intertitre": "Où lire la fiche officielle ?",
-      "accent": "officielle",
       "fond": "peche",
       "bloc": {
         "type": "sites-officiels",
@@ -192,14 +193,51 @@
             "texte": "La fiche de l'administration française, à lire avant d'écrire votre demande."
           }
         ]
-      }
+      },
+      "accent": "officielle"
     }
   ],
-  "questionsIntertitre": "Et un contractuel, ou un temps partiel ?",
+  "premierClient": {
+    "intertitre": "Comment débuter dans un cadre autorisé ?",
+    "accent": "cadre autorisé",
+    "connaissances": "Votre autorisation obtenue, tournez-vous vers vos relations privées. Le flyer se remet hors du service, à un dirigeant sans lien avec vos fonctions.",
+    "visites": "Sur votre temps personnel, choisissez des entreprises que votre administration ne contrôle pas et ne finance pas. Un flyer, une présentation simple, rien de plus."
+  },
+  "questionsIntertitre": "Agent public : que demander avant de commencer ?",
   "questions": [
     {
-      "question": "Mon statut change-t-il la réponse ?",
-      "reponse": "Il peut la changer : contractuel, titulaire ou temps partiel ne sont pas forcément traités pareil. Demandez à votre service du personnel quelle règle vous concerne, sans vous fier à un collègue.",
+      "question": "Un fonctionnaire a-t-il le droit d'être apporteur d'affaires ?",
+      "reponse": "Seule votre administration peut répondre : des règles de cumul s'appliquent. Posez la question par écrit et n'engagez rien avant sa réponse, puis obtenez un SIREN actif.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Aucun versement ne peut intervenir sans numéro SIREN valide **et actif**"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        }
+      ]
+    },
+    {
+      "question": "Comment rédiger la demande de cumul pour un apport d'affaires ?",
+      "reponse": "Indiquez l'organisme, la nature, la durée, la périodicité et la rémunération de l'activité, puis précisez que vous présentez des contacts sans vendre.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "L'Apporteur n'est investi d'aucun mandat"
+        }
+      ]
+    },
+    {
+      "question": "Puis-je commencer pendant que mon administration examine la demande ?",
+      "reponse": "Mieux vaut attendre la réponse écrite avant tout démarrage : la fiche officielle indique qu'un silence au-delà du délai prévu vaut refus.",
       "sources": [
         {
           "type": "plan12A",
@@ -208,12 +246,39 @@
       ]
     },
     {
-      "question": "Puis-je démarrer pendant que la demande est examinée ?",
-      "reponse": "Non : attendez la réponse écrite. La fiche officielle indique qu'un silence au-delà du délai vaut refus.",
+      "question": "Un contractuel de la fonction publique suit-il la même règle ?",
+      "reponse": "En principe oui : la fiche officielle vise le fonctionnaire comme le contractuel. Les emplois à temps non complet ont des règles propres : interrogez votre service du personnel.",
       "sources": [
         {
           "type": "plan12A",
           "ref": "A.3"
+        }
+      ]
+    },
+    {
+      "question": "Un enseignant peut-il recommander La Journée IA à un proche ?",
+      "reponse": "Demandez d'abord à votre administration. Si elle autorise, présentez un dirigeant connu hors de vos fonctions, qui accepte que vous transmettiez ses coordonnées.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Il garantit avoir informé cette personne"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "L'Apporteur ne déclare que des entreprises dont il a effectivement rencontré ou joint un représentant."
+        }
+      ]
+    },
+    {
+      "question": "Un agent public peut-il présenter la mairie qui l'emploie ?",
+      "reponse": "Non : le contrat exclut l'employeur de l'apporteur. Écartez aussi les organismes que vous connaissez par vos fonctions, par précaution.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2-11.ts",
+          "citation": "la propre entreprise de l'Apporteur, au sens de l'article 4.5 ter, ou son employeur"
         }
       ]
     }
@@ -244,7 +309,7 @@
   "appel": {
     "intertitre": "Vous avez la réponse de votre administration ?",
     "accent": "réponse",
-    "texte": "Prenez un rendez-vous une fois l'écrit en main : nous lirons ensemble le contrat."
+    "texte": "Prenez un rendez-vous, l'écrit en main : nous lirons ensemble le contrat."
   },
   "droit": [
     {
@@ -259,5 +324,10 @@
       "luLe": "2026-12-27",
       "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
     }
-  ]
+  ],
+  "challenges": {
+    "intertitre": "Un agent public peut-il viser un challenge ?",
+    "accent": "challenge",
+    "texte": "Une fois votre autorisation obtenue, oui : chaque challenge a son règlement et ses dates dans l'espace apporteur. Une Journée IA facturée puis payée peut y rapporter une prime en plus de la commission."
+  }
 }

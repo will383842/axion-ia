@@ -1,7 +1,7 @@
 {
   "slug": "a-quelle-entreprise-proposer-la-journee-ia",
   "titre": "À quelle entreprise proposer La Journée IA ?",
-  "description": "Comment reconnaître la bonne structure : des tâches qui reviennent, plusieurs personnes concernées, et les cas où la déclaration est refusée.",
+  "description": "Comment reconnaître la bonne structure : des tâches qui reviennent, plusieurs personnes concernées, et les signes à observer avant d'en parler.",
   "h1": "À quelle entreprise proposer La Journée IA ?",
   "h1Accent": "entreprise",
   "reponse": "À une entreprise ou une structure où des tâches reviennent chaque semaine et occupent plusieurs personnes. La taille compte moins que ce signe.",
@@ -32,9 +32,30 @@
           }
         ],
         "paragraphes": [
-          "La Journée IA commence par un audit des tâches, puis forme les équipes. Une structure où personne ne répète rien aura peu de matière à examiner.",
-          "Le secteur vient après. Un bureau d'études comme une coopérative peuvent présenter ce signe, à condition que des gens y ressaisissent, relancent ou classent souvent."
-        ]
+          "La Journée IA commence par un audit des tâches, puis forme les équipes. Des gestes répétés chaque semaine lui donnent une matière riche.",
+          "Le secteur vient après. Bureau d'études ou coopérative : dès qu'on y ressaisit, relance ou classe souvent, vous tenez une piste."
+        ],
+        "dessin": "fiche"
+      }
+    },
+    {
+      "id": "gain",
+      "intertitre": "Que gagnez-vous avec la bonne entreprise ?",
+      "accent": "gagnez",
+      "fond": "mocha",
+      "bloc": {
+        "type": "formule",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.2"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          }
+        ],
+        "forme": "courte"
       }
     },
     {
@@ -68,7 +89,7 @@
           ["Demandes répétées", "L'accueil répond sans cesse aux mêmes questions"],
           [
             "Dirigeant débordé",
-            "Le responsable rattrape le soir ce que la journée n'a pas laissé faire"
+            "Le responsable termine le soir ce qu'il n'a pas pu faire dans ses heures de bureau"
           ]
         ]
       }
@@ -97,10 +118,10 @@
           }
         ],
         "points": [
-          "Pouvoir lui parler d'une gêne concrète suffit pour commencer.",
+          "Une gêne concrète dont il vous parle suffit pour commencer.",
           "Une curiosité pour l'IA aide, sans être indispensable.",
-          "Vous devez pouvoir citer un interlocuteur que vous avez rencontré.",
-          "Une structure que vous ne connaissez que de nom n'est pas à déclarer."
+          "Un interlocuteur que vous avez rencontré : il vous en faut un.",
+          "Une structure que vous connaissez seulement de nom ne se déclare pas."
         ],
         "croixDes": 3
       }
@@ -111,7 +132,7 @@
       "accent": "taille",
       "fond": "peche",
       "bloc": {
-        "type": "paragraphes",
+        "type": "coches",
         "sources": [
           {
             "type": "plan12A",
@@ -123,45 +144,10 @@
             "citation": "Pour une grande organisation, la journée se fait par site, par service ou par équipe"
           }
         ],
-        "paragraphes": [
-          "Aucun seuil n'est posé ici. Les sociétés organisées en plusieurs services sont les plus faciles à reconnaître, car les mêmes tâches y passent de main en main.",
-          "Pour une grande organisation, la journée peut se tenir par site, par service ou par équipe. Associations, collectivités et administrations sont aussi concernées."
-        ]
-      }
-    },
-    {
-      "id": "refus",
-      "intertitre": "Quelles entreprises ne peuvent pas être déclarées ?",
-      "accent": "déclarées",
-      "fond": "sable",
-      "bloc": {
-        "type": "exclusions",
-        "sources": [
-          {
-            "type": "plan12A",
-            "ref": "A.8"
-          },
-          {
-            "type": "site",
-            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
-            "citation": "**3.3 — Antériorité de la Société.**"
-          },
-          {
-            "type": "site",
-            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
-            "citation": "**3.3 bis — Autres cas de refus.**"
-          },
-          {
-            "type": "site",
-            "fichier": "src/features/apporteurs-reseau/contrat-v2-11.ts",
-            "citation": "(e) la propre entreprise de l'Apporteur, au sens de l'article 4.5 ter, ou son employeur"
-          }
-        ],
-        "lignes": [
-          "Un client facturé au cours des vingt-quatre derniers mois, ou un devis de moins de six mois.",
-          "Une administration inscrite sur la liste des organismes déjà en relation avec Axion-IA.com.",
-          "Un établissement fermé administrativement.",
-          "Votre propre société, ou celle qui vous emploie."
+        "points": [
+          "Plusieurs services où les mêmes tâches passent de main en main : le signe le plus lisible.",
+          "Une grande organisation : la journée se tient par site, par service ou par équipe.",
+          "Associations, collectivités et administrations : elles sont aussi concernées."
         ]
       }
     },
@@ -184,9 +170,10 @@
           }
         ],
         "paragraphes": [
-          "La Journée IA se tient dans les locaux du client, partout en France. Vous n'avez donc pas à vous limiter à votre département.",
-          "Pour une structure située hors de métropole, n'avancez aucun tarif : laissez la page de La Journée IA et Axion-IA.com répondre."
-        ]
+          "La Journée IA se tient dans les locaux du client, partout en France. Votre carnet entier compte, au-delà de votre département.",
+          "Hors de métropole, laissez la page de La Journée IA et Axion-IA.com répondre sur le tarif."
+        ],
+        "dessin": "route"
       }
     },
     {
@@ -210,31 +197,67 @@
           {
             "titre": "Un distributeur de fournitures de bureau",
             "texte": "Les commerciaux saisissent les commandes le soir, et le service clients répond aux mêmes questions de stock.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "quai"
           },
           {
             "titre": "Un syndicat des eaux",
             "texte": "Les courriers d'usagers et les comptes rendus de séance occupent plusieurs agents.",
-            "taille": "association-collectivite"
+            "taille": "association-collectivite",
+            "dessin": "reunion"
           },
           {
             "titre": "Une clinique vétérinaire",
             "texte": "Rappels de vaccins et comptes rendus de consultation reviennent sans arrêt à une petite équipe.",
-            "taille": "petite"
+            "taille": "petite",
+            "dessin": "conversation"
           }
         ]
       }
     }
   ],
+  "premierClient": {
+    "intertitre": "Par quelle entreprise commencer ?",
+    "accent": "commencer",
+    "connaissances": "Listez cinq dirigeants qui vous connaissent par votre prénom. Remettez le flyer de La Journée IA à celui qui se plaint le plus de ses tâches administratives.",
+    "visites": "Choisissez une zone d'activités près de chez vous. Une PME avec des bureaux et une équipe administrative mérite votre premier arrêt."
+  },
   "questionsIntertitre": "Quels doutes reviennent au moment de choisir ?",
   "questions": [
     {
-      "question": "Une entreprise en difficulté est-elle un bon choix ?",
-      "reponse": "Présentez-la seulement si vous la connaissez bien. Axion-IA.com verra avec son dirigeant s'il est utile d'aller plus loin.",
+      "question": "Comment reconnaître une entreprise à qui proposer La Journée IA ?",
+      "reponse": "Cherchez des tâches qui reviennent chaque semaine et occupent plusieurs personnes : saisies, relances, documents de même trame. Une gêne racontée par le dirigeant est un très bon point de départ.",
       "sources": [
         {
           "type": "plan12A",
           "ref": "A.9"
+        }
+      ]
+    },
+    {
+      "question": "La Journée IA intéresse-t-elle une association ou une mairie ?",
+      "reponse": "Oui, elle s'adresse aux entreprises, associations, collectivités et administrations. Elle se tient dans leurs locaux, avec un audit le matin puis la formation des équipes l'après-midi.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/app/[locale]/journee-ia/_v2027/contenu-2027.ts",
+          "citation": "audit le matin, équipes formées l’après-midi"
+        },
+        {
+          "type": "site",
+          "fichier": "src/app/[locale]/journee-ia/_v2027/contenu-2027.ts",
+          "citation": "Dans vos locaux, partout en France."
+        }
+      ]
+    },
+    {
+      "question": "Une entreprise en difficulté est-elle un bon choix ?",
+      "reponse": "Présentez-la si vous la connaissez bien : Axion-IA.com verra avec son dirigeant s'il est utile d'aller plus loin. Vous n'avez ni diagnostic ni argumentaire à produire.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**1.3** La Société conserve la totalité de la relation commerciale"
         },
         {
           "type": "site",
@@ -245,12 +268,43 @@
     },
     {
       "question": "Puis-je présenter un seul site d'une société qui en compte plusieurs ?",
-      "reponse": "Oui, l'attribution porte sur l'établissement déclaré, identifié par son SIRET.",
+      "reponse": "Oui, la déclaration porte sur l'établissement visité, identifié par son SIRET. Une extension aux autres sites peut être demandée à Axion-IA.com, qui en décide par écrit.",
       "sources": [
         {
           "type": "site",
           "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
-          "citation": "**3.1 — Clé d'attribution.** L'attribution porte sur l'**établissement déclaré**"
+          "citation": "**3.1 — Clé d'attribution.**"
+        }
+      ]
+    },
+    {
+      "question": "Faut-il connaître le secteur d'une entreprise avant de la proposer ?",
+      "reponse": "Non, observer des gestes répétés suffit. Axion-IA.com conduit l'échange avec le dirigeant et explique l'offre, vous apportez la rencontre et ce que vous avez remarqué.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**1.3** La Société conserve la totalité de la relation commerciale"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        }
+      ]
+    },
+    {
+      "question": "Que dire si le dirigeant demande ce que la journée donnera chez lui ?",
+      "reponse": "Renvoyez la question à Axion-IA.com, seule habilitée à parler du contenu, du prix et des résultats. Vous pouvez simplement indiquer qu'elle se tient dans ses locaux.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**8.3** L'Apporteur ne discute, ne présente, ne chiffre et ne commente aucune condition de l'offre de la"
+        },
+        {
+          "type": "site",
+          "fichier": "src/app/[locale]/journee-ia/_v2027/contenu-2027.ts",
+          "citation": "Dans vos locaux, partout en France."
         }
       ]
     }
@@ -273,6 +327,11 @@
   "appel": {
     "intertitre": "Hésitez-vous sur une entreprise précise ?",
     "accent": "entreprise",
-    "texte": "Parlez-nous de ce que vous y avez observé, lors d'un rendez-vous avant toute déclaration."
+    "texte": "Prenez rendez-vous et décrivez ce que vous y avez observé : nous verrons ensemble si elle peut être déclarée."
+  },
+  "challenges": {
+    "intertitre": "Bien repérer, est-ce viser une prime ?",
+    "accent": "prime",
+    "texte": "Votre flair pour les tâches répétées sert aussi aux challenges : une structure bien choisie, qui règle sa Journée IA, peut vous valoir une prime en supplément. Dates et règlement vous attendent dans votre espace, et vous jouez librement."
   }
 }

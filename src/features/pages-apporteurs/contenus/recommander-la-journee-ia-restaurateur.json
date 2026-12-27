@@ -112,7 +112,7 @@
       "accent": "écoutera",
       "fond": "peche",
       "bloc": {
-        "type": "paragraphes",
+        "type": "cartes",
         "sources": [
           {
             "type": "site",
@@ -120,9 +120,17 @@
             "citation": "Les écarts de coût et de marge par plat sont montrés au siège et aux chefs."
           }
         ],
-        "paragraphes": [
-          "Visez la personne qui fixe les règles pour toutes les adresses : direction du groupe, direction d'exploitation ou gérance. Un chef de cuisine décrit le problème, sans toujours pouvoir décider.",
-          "La restauration traditionnelle relève du code d'activité 56.10A. Un traiteur ou une enseigne de vente à emporter peut porter un autre code."
+        "cartes": [
+          {
+            "titre": "La direction du groupe",
+            "texte": "Visez qui fixe les règles pour toutes les adresses : gérance ou direction d'exploitation.",
+            "dessin": "siege"
+          },
+          {
+            "titre": "Le chef de cuisine",
+            "texte": "Il décrit le problème et peut vous conduire vers la personne qui décide.",
+            "dessin": "conversation"
+          }
         ]
       }
     },
@@ -149,18 +157,21 @@
           {
             "titre": "Un groupe de brasseries",
             "texte": "Plusieurs salles, des chefs différents et une direction qui rassemble les chiffres après coup.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "reunion"
           },
           {
             "titre": "Un traiteur d'événements",
             "texte": "Les devis, les quantités et les équipes changent à chaque réception.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "route"
           },
           {
             "titre": "Un bistrot de quartier",
             "texte": "La personne aux fourneaux cuisine, commande et fait les comptes.",
             "taille": "petite",
-            "artisan": true
+            "artisan": true,
+            "dessin": "table"
           }
         ]
       }
@@ -171,7 +182,7 @@
       "accent": "seul",
       "fond": "sable",
       "bloc": {
-        "type": "paragraphes",
+        "type": "cartes",
         "sources": [
           {
             "type": "site",
@@ -184,9 +195,17 @@
             "citation": "L'Apporteur ne déclare que des entreprises dont il a effectivement rencontré ou joint un représentant."
           }
         ],
-        "paragraphes": [
-          "La présentation reste possible. Les sujets sont alors plus simples : les relevés d'hygiène, les allergènes, le prix d'un plat, le temps passé le soir sur les papiers.",
-          "Vérifiez seulement que la personne a du temps pour écouter. Évitez le coup de feu et n'insistez pas en pleine saison."
+        "cartes": [
+          {
+            "titre": "Des sujets simples",
+            "texte": "Relevés d'hygiène, allergènes, prix d'un plat, papiers du soir : un seul restaurant a de quoi ouvrir la discussion.",
+            "dessin": "fiche"
+          },
+          {
+            "titre": "Le bon moment",
+            "texte": "Évitez le coup de feu et la pleine saison : la personne doit avoir le temps d'écouter.",
+            "dessin": "agenda"
+          }
         ]
       }
     },
@@ -314,6 +333,88 @@
   "appel": {
     "intertitre": "Avez-vous une bonne table dans vos relations ?",
     "accent": "table",
-    "texte": "Parlez-nous d'elle en rendez-vous. Nous vérifierons avec vous qu'elle peut être déclarée."
-  }
+    "texte": "Prenez rendez-vous pour nous parler d'elle. Nous vérifierons avec vous qu'elle peut être déclarée."
+  },
+  "challenges": {
+    "intertitre": "Des primes à la table d'un restaurateur ?",
+    "accent": "primes",
+    "texte": "Vos bonnes adresses ont de la valeur. Quand la maison présentée paie sa Journée IA, elle peut aussi compter dans un challenge et vous valoir une prime."
+  },
+  "premierClient": {
+    "intertitre": "Quand parler à un restaurateur ?",
+    "accent": "restaurateur",
+    "connaissances": "Vous êtes un habitué ? Attendez la fin du service, félicitez l'équipe et remettez le flyer au gérant.",
+    "visites": "Visez les groupes de plusieurs établissements, vers quinze heures. Parlez des plannings et des avis en ligne avant de donner le flyer."
+  },
+  "questionsIntertitre": "Que demander avant d'en parler en cuisine ?",
+  "questions": [
+    {
+      "question": "Comment proposer une solution d'IA à un restaurateur ?",
+      "reponse": "Parlez d'abord de ses commandes, de ses plannings ou du coût de ses plats, puis demandez s'il accepte qu'Axion-IA.com lui présente La Journée IA.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        }
+      ]
+    },
+    {
+      "question": "Un fournisseur de restaurants peut-il devenir apporteur d'affaires ?",
+      "reponse": "Oui, avec un SIREN actif. Signalez à Axion-IA.com votre relation avec le restaurant et ne liez jamais la recommandation à vos livraisons ou à vos tarifs.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.8"
+        }
+      ]
+    },
+    {
+      "question": "Quelle commission pour avoir recommandé La Journée IA à un groupe de restaurants ?",
+      "reponse": "{{formuleCourte}} Le paiement suit le règlement complet de la facture par le groupe.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.2"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        }
+      ]
+    },
+    {
+      "question": "La Journée IA se déroule-t-elle en plein service au restaurant ?",
+      "reponse": "Pas forcément : la date et l'organisation se décident entre le restaurateur et Axion-IA.com. L'audit a lieu le matin, la formation l'après-midi.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        }
+      ]
+    },
+    {
+      "question": "Faut-il s'y connaître en IA pour recommander un restaurateur ?",
+      "reponse": "Non, aucune connaissance technique n'est demandée : vous racontez ce que vous avez vu de son organisation et Axion-IA.com explique le reste.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        }
+      ]
+    },
+    {
+      "question": "Comment déclarer un restaurant à Axion-IA.com ?",
+      "reponse": "Depuis votre espace, avec le nom de la personne rencontrée et son accord. L'établissement vous est alors réservé 60 jours.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        }
+      ]
+    }
+  ]
 }

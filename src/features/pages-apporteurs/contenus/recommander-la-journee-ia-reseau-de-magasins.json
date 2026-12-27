@@ -97,7 +97,7 @@
       "accent": "décision",
       "fond": "peche",
       "bloc": {
-        "type": "paragraphes",
+        "type": "cartes",
         "sources": [
           {
             "type": "site",
@@ -105,9 +105,17 @@
             "citation": "La direction du réseau valide chaque consigne ; un animateur appelle les magasins qui ne sont pas prêts."
           }
         ],
-        "paragraphes": [
-          "Cherchez la personne qui fixe les règles communes : direction générale, direction du réseau ou responsable de l'animation. Un responsable de boutique peut vous orienter, mais il ne choisit pas toujours.",
-          "Chez des commerçants indépendants regroupés, chacun garde la main sur son affaire. Demandez alors qui représente le groupement avant de proposer un nom."
+        "cartes": [
+          {
+            "titre": "Direction du réseau",
+            "texte": "Cherchez qui fixe les règles communes : direction générale ou responsable de l'animation. Un chef de boutique peut vous orienter.",
+            "dessin": "siege"
+          },
+          {
+            "titre": "Groupement d'indépendants",
+            "texte": "Chacun garde la main sur son affaire. Demandez qui représente le groupement avant de proposer un nom.",
+            "dessin": "relais"
+          }
         ]
       }
     },
@@ -129,30 +137,34 @@
           {
             "titre": "Une chaîne de magasins de bricolage",
             "texte": "Des rayons identiques, des équipes différentes, et un siège qui rassemble les chiffres à la main.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "atelier"
           },
           {
             "titre": "Une enseigne régionale de prêt-à-porter",
             "texte": "Chaque saison, les mêmes consignes de vitrine partent vers toutes les boutiques.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "message"
           },
           {
             "titre": "Un opticien à plusieurs magasins",
             "texte": "Montures, verres à commander et dossiers de mutuelle suivent un circuit différent selon l'adresse, et la gérante recolle le tout.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "ecran"
           },
           {
             "titre": "Une famille qui tient deux boutiques",
             "texte": "Les commandes et les plannings passent par la même personne, le soir.",
-            "taille": "petite"
+            "taille": "petite",
+            "dessin": "agenda"
           }
         ]
       }
     },
     {
       "id": "limites",
-      "intertitre": "Quels sujets laisser à Axion-IA.com face à un réseau ?",
-      "accent": "laisser",
+      "intertitre": "Qu'est-ce qu'Axion-IA.com prend en charge ensuite ?",
+      "accent": "charge",
       "fond": "sable",
       "bloc": {
         "type": "coches",
@@ -164,12 +176,11 @@
           }
         ],
         "points": [
-          "Le prix pour un ou plusieurs magasins : ne chiffrez rien vous-même.",
-          "Le nombre de sites concernés et la date de la journée : la direction en parle avec Axion-IA.com.",
-          "Les résultats à attendre sur les ventes ou les stocks : aucune promesse de votre part.",
-          "La façon dont les franchisés seront associés : ce n'est pas à vous de la proposer."
-        ],
-        "croixDes": 0
+          "Le prix, pour un magasin ou plusieurs.",
+          "Le choix des sites et la date de la journée, avec la direction.",
+          "Les réponses sur les ventes et les stocks.",
+          "La place des franchisés dans le projet."
+        ]
       }
     },
     {
@@ -268,6 +279,88 @@
   "appel": {
     "intertitre": "Une enseigne vous vient-elle à l'esprit ?",
     "accent": "esprit",
-    "texte": "Réservez un créneau pour en parler. Nous regardons avec vous comment la déclarer."
-  }
+    "texte": "Prenez rendez-vous pour en parler. Nous regardons avec vous comment la déclarer."
+  },
+  "challenges": {
+    "intertitre": "Un réseau de magasins pour un challenge ?",
+    "accent": "magasins",
+    "texte": "Une enseigne bien présentée peut compter deux fois : pour votre commission, puis pour la prime d'un challenge. Votre espace apporteur vous dit lequel est proposé et comment y entrer."
+  },
+  "premierClient": {
+    "intertitre": "Magasin ou siège : où aller ?",
+    "accent": "où aller",
+    "connaissances": "Un gérant de magasin que vous connaissez peut vous dire qui décide au siège. Laissez-lui deux flyers, un pour lui, un pour la direction.",
+    "visites": "Commencez par le siège régional. Si l'accès est difficile, visitez un magasin aux heures creuses et demandez le nom du bon interlocuteur."
+  },
+  "questionsIntertitre": "Comment approcher la direction d'une enseigne ?",
+  "questions": [
+    {
+      "question": "Qui contacter dans un réseau de magasins pour parler d'intelligence artificielle ?",
+      "reponse": "La personne qui fixe les règles communes, comme le directeur général ou le responsable du réseau. Demandez à un responsable de boutique de vous indiquer son nom.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        }
+      ]
+    },
+    {
+      "question": "Que dire à la direction d'une enseigne sur l'IA en magasin ?",
+      "reponse": "Citez une tâche répétée dans chaque point de vente, comme diffuser une promotion ou comparer les marges, puis proposez de le présenter à Axion-IA.com.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        }
+      ]
+    },
+    {
+      "question": "Combien rapporte la recommandation d'une chaîne de magasins à Axion-IA.com ?",
+      "reponse": "{{formuleCourte}} Comptent les commandes de l'établissement déclaré ; Axion-IA.com peut étendre à d'autres magasins.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.2"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        }
+      ]
+    },
+    {
+      "question": "Un ancien chef de rayon peut-il recommander son ancienne enseigne ?",
+      "reponse": "Oui, s'il n'en est plus salarié et si ses anciens engagements le permettent. Il déclare l'entreprise avec l'accord d'une personne de la direction qu'il a jointe.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.8"
+        }
+      ]
+    },
+    {
+      "question": "La Journée IA convient-elle à un réseau de franchisés ?",
+      "reponse": "La journée se tient dans les locaux d'une entreprise : le franchiseur ou un franchisé peut la demander. Axion-IA.com voit avec lui quelle structure est concernée.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        }
+      ]
+    },
+    {
+      "question": "Un représentant qui visite des boutiques peut-il devenir apporteur d'affaires ?",
+      "reponse": "Oui, sans exclusivité ni frais d'entrée, avec un SIREN actif. Vérifiez seulement que vos contrats de représentation vous laissent présenter une autre offre.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.8"
+        }
+      ]
+    }
+  ]
 }

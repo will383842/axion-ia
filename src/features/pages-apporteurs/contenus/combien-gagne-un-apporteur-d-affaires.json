@@ -1,7 +1,7 @@
 {
   "slug": "combien-gagne-un-apporteur-d-affaires",
   "titre": "Combien gagne un apporteur d'affaires chez Axion-IA.com ?",
-  "description": "La commission d'un apporteur d'affaires chez Axion-IA.com : le calcul, le moment où elle est due, et ce qui l'annule ou la réduit.",
+  "description": "La commission d'un apporteur d'affaires chez Axion-IA.com : le calcul, des exemples, le moment où elle est due et les primes de challenge.",
   "h1": "Combien gagne un apporteur d'affaires chez Axion-IA.com ?",
   "h1Accent": "gagne",
   "reponse": "{{formule}} La commission est due quand le client a tout payé.",
@@ -65,8 +65,8 @@
           }
         ],
         "notes": [
-          "Exemple de calcul. Ce n'est ni un revenu habituel ni une prévision. Aucun revenu n'est promis.",
-          "Ce tableau ne compte que les Journées IA. Les mises en service n'y figurent pas : leur montant dépend de chaque projet."
+          "Exemple de calcul, ni une moyenne ni une prévision de vos résultats.",
+          "Le tableau compte les Journées IA seules. Les mises en service s'ajoutent, selon le montant de chaque projet."
         ]
       }
     },
@@ -90,8 +90,8 @@
           }
         ],
         "paragraphes": [
-          "À titre indicatif, selon le contrat : une mise en service de {{exempleBase}} HT payée en entier donne {{exempleResultat}} HT de commission.",
-          "Les frais de mise en service sont ce que le client paie pour une automatisation, une intégration ou un développement."
+          "À titre indicatif, selon le contrat : une mise en service de {{exempleBase}} HT payée en entier donne {{exempleResultat}} HT de commission.",
+          "La mise en service couvre ce que le client paie pour une automatisation, une intégration ou un développement."
         ]
       }
     },
@@ -125,93 +125,30 @@
         "etapes": [
           {
             "titre": "Le dirigeant accepte",
-            "texte": "Vous déclarez son entreprise dans votre lien personnel. Elle vous est réservée 60 jours."
+            "texte": "Sa fiche part de votre lien personnel, et deux mois de réservation commencent."
           },
           {
             "titre": "Le devis est signé",
-            "texte": "La commission est calculée une seule fois, sur le montant hors taxes."
+            "texte": "Votre part se calcule alors, une fois pour toutes, hors taxes."
           },
           {
-            "titre": "La facture est payée",
-            "texte": "Le client règle tout. C'est à ce moment que la commission vous est due."
+            "titre": "La facture est réglée",
+            "texte": "Tout le montant est encaissé : la somme devient la vôtre."
           },
           {
-            "titre": "Vous êtes payé",
-            "texte": "Votre commission part par virement, dans le délai écrit dans votre contrat, si vos pièces sont à jour."
+            "titre": "Le virement arrive",
+            "texte": "Au terme écrit au contrat, avec des pièces en règle."
           }
-        ]
-      }
-    },
-    {
-      "id": "cas",
-      "intertitre": "Due, annulée ou réduite : dans quel cas ?",
-      "accent": "réduite",
-      "fond": "mocha",
-      "bloc": {
-        "type": "cas-commission",
-        "sources": [
-          {
-            "type": "plan12A",
-            "ref": "A.3"
-          },
-          {
-            "type": "site",
-            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
-            "citation": "Aucune part de commission n'est due au titre d'un paiement partiel"
-          }
-        ],
-        "cas": [
-          {
-            "etat": "due",
-            "titre": "Le client paie tout",
-            "texte": "La commission est due. Un paiement partiel n'ouvre encore aucun droit."
-          },
-          {
-            "etat": "annulee",
-            "titre": "Le client reçoit un avoir total",
-            "texte": "La commission disparaît. Déjà payée, elle est reprise sur les suivantes pendant 24 mois. Sans commission à venir sous 12 mois, un remboursement peut vous être demandé."
-          },
-          {
-            "etat": "reduite",
-            "titre": "Le client reçoit un avoir partiel",
-            "texte": "La commission baisse dans la même proportion que la facture."
-          }
-        ]
-      }
-    },
-    {
-      "id": "exclusions",
-      "intertitre": "Sur quoi aucune commission n'est-elle due ?",
-      "accent": "aucune",
-      "fond": "peche",
-      "bloc": {
-        "type": "exclusions",
-        "sources": [
-          {
-            "type": "plan12A",
-            "ref": "A.3"
-          }
-        ],
-        "lignes": [
-          "Maintenance",
-          "Hébergement",
-          "Licences",
-          "Intervention sur demande",
-          "Coaching individuel",
-          "Audit inclus dans une autre prestation"
-        ],
-        "notes": [
-          "Les services que le client paie à intervalle régulier sont aussi écartés, comme toute prestation absente de la grille du contrat ou payée par le compte personnel de formation. Mieux vaut le savoir avant de parler à un dirigeant."
         ]
       }
     },
     {
       "id": "montant",
-      "intertitre": "Que ne dit pas ce montant ?",
-      "accent": "pas",
+      "intertitre": "Qu'est-ce qui fait grandir vos commissions ?",
+      "accent": "grandir",
       "fond": "ivoire",
       "bloc": {
-        "type": "paragraphes",
+        "type": "cartes",
         "sources": [
           {
             "type": "plan12A",
@@ -222,18 +159,31 @@
             "ref": "A.8"
           }
         ],
-        "paragraphes": [
-          "Il ne dit pas ce que vous toucherez sur une année. Cela dépend des structures que vous présentez, de leur décision et de leurs paiements.",
-          "Il est calculé hors taxes, avant vos cotisations et votre impôt. Vous réglez vos propres frais et aucune rémunération fixe n'existe."
+        "cartes": [
+          {
+            "titre": "Plusieurs entreprises",
+            "texte": "Chaque structure déclarée et payante ouvre sa propre commission. Aucun plafond de présentations.",
+            "dessin": "route"
+          },
+          {
+            "titre": "Une suite de commandes",
+            "texte": "Pendant l'attribution, les nouvelles commandes signées par l'entreprise comptent aussi pour vous.",
+            "dessin": "relais"
+          },
+          {
+            "titre": "Des projets à mettre en place",
+            "texte": "Une automatisation ou un développement commandé ajoute sa part calculée en pourcentage.",
+            "dessin": "ecran"
+          }
         ]
       }
     },
     {
       "id": "structures",
-      "intertitre": "Quelles structures pouvez-vous faire connaître ?",
-      "accent": "structures",
+      "intertitre": "Quelles structures peuvent vous faire gagner ?",
+      "accent": "gagner",
       "fond": "sable",
-      "chapo": "Les clients vont de la personne seule à la PME de plusieurs services, avec les associations et les collectivités.",
+      "chapo": "De la personne seule à la PME de plusieurs services, avec les associations et les collectivités.",
       "bloc": {
         "type": "exemples",
         "sources": [
@@ -250,30 +200,34 @@
           {
             "titre": "Un atelier industriel",
             "texte": "Production, bureau d'études et bureaux : plusieurs équipes, plusieurs services.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "atelier"
           },
           {
             "titre": "Un négoce ou un transporteur",
             "texte": "Des commandes, des devis et des plannings répartis entre des équipes nombreuses.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "quai"
           },
           {
             "titre": "Une collectivité ou une association",
             "texte": "Des services, des dossiers et des agents ou des salariés à former.",
-            "taille": "association-collectivite"
+            "taille": "association-collectivite",
+            "dessin": "reunion"
           },
           {
             "titre": "Un cabinet de proximité",
             "texte": "Une petite structure que vous connaissez bien, avec peu de monde et beaucoup de tâches.",
-            "taille": "petite"
+            "taille": "petite",
+            "dessin": "telephone"
           }
         ]
       }
     },
     {
       "id": "avantages",
-      "intertitre": "Que recevez-vous en plus de la commission ?",
-      "accent": "plus",
+      "intertitre": "Que recevez-vous avec la commission ?",
+      "accent": "commission",
       "fond": "ivoire",
       "bloc": {
         "type": "avantages",
@@ -291,8 +245,8 @@
     },
     {
       "id": "offre",
-      "intertitre": "Pourquoi La Journée IA est-elle simple à présenter ?",
-      "accent": "simple",
+      "intertitre": "Pourquoi cette offre tient-elle en une phrase ?",
+      "accent": "une phrase",
       "fond": "sable",
       "bloc": {
         "type": "offre",
@@ -307,27 +261,23 @@
           }
         ],
         "paragraphes": [
-          "Une offre claire : une journée, dans les locaux de la structure, à prix fixe.",
-          "Vous présentez la personne. Axion-IA.com explique l'offre, le prix et le remboursement : vous n'avez rien à chiffrer."
+          "Une journée chez le client, à un tarif affiché : le message tient en une phrase.",
+          "Vous ouvrez la porte. Notre équipe explique, chiffre, anime et facture."
         ]
       }
     }
   ],
-  "questionsIntertitre": "Que faut-il savoir avant de compter ?",
+  "premierClient": {
+    "intertitre": "Comment déclencher votre première commission ?",
+    "accent": "première commission",
+    "connaissances": "Tout part d'un dirigeant que vous connaissez et d'un flyer remis au bon moment. La commission vient ensuite, quand sa Journée IA est payée.",
+    "visites": "Plus vous rencontrez d'entreprises, plus vous multipliez les occasions. Avancez rue par rue, flyer en main, et gardez les échanges prometteurs."
+  },
+  "questionsIntertitre": "Que demande-t-on avant de compter ses gains ?",
   "questions": [
     {
-      "question": "Que devient la commission si le client reçoit un avoir partiel ?",
-      "reponse": "Elle est réduite au prorata : la part annulée de la facture retire la même part de votre commission.",
-      "sources": [
-        {
-          "type": "plan12A",
-          "ref": "A.3"
-        }
-      ]
-    },
-    {
-      "question": "Et si La Journée IA est vendue moins cher que prévu ?",
-      "reponse": "Le forfait baisse dans la même proportion que le prix facturé. Il ne dépasse jamais le forfait prévu au contrat.",
+      "question": "Combien touche un apporteur d'affaires pour une Journée IA recommandée ?",
+      "reponse": "Pour une journée vendue au prix public, sa part atteint {{commission}} HT, montant donné à titre indicatif et calculé selon le contrat signé.",
       "sources": [
         {
           "type": "plan12A",
@@ -336,8 +286,18 @@
       ]
     },
     {
-      "question": "Les montants annoncés sont-ils nets de cotisations ?",
-      "reponse": "Non. Ils sont hors taxes et avant cotisations. Pour les calculer, adressez-vous à l'Urssaf.",
+      "question": "Quand la commission d'apporteur d'affaires est-elle payée ?",
+      "reponse": "Après encaissement de la totalité de la facture, au terme fixé par votre contrat. Gardez simplement vos pièces à jour pour que le virement parte.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        }
+      ]
+    },
+    {
+      "question": "Les montants de commission annoncés sont-ils nets de cotisations ?",
+      "reponse": "Ils sont hors taxes et avant vos cotisations et votre impôt. L'Urssaf vous indique les cotisations qui s'appliquent à votre activité déclarée.",
       "sources": [
         {
           "type": "plan12A",
@@ -346,12 +306,37 @@
       ]
     },
     {
-      "question": "Où lire toutes les conditions avant de s'engager ?",
-      "reponse": "Dans le contrat d'apporteur, lisible avant de signer. Il fait foi sur cette page.",
+      "question": "Un apporteur d'affaires gagne-t-il aussi sur les automatisations vendues ensuite ?",
+      "reponse": "Oui : à titre indicatif, selon le contrat, {{taux}} du prix hors taxes de la mise en service s'ajoutent quand une entreprise attribuée la règle.",
       "sources": [
         {
           "type": "plan12A",
-          "ref": "B.1"
+          "ref": "A.3"
+        }
+      ]
+    },
+    {
+      "question": "Faut-il vendre quelque chose pour toucher sa commission d'apporteur ?",
+      "reponse": "Non, présenter suffit. Négocier, chiffrer et encaisser restent le travail d'Axion-IA.com : votre gain suit la somme que l'entreprise présentée règle réellement.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "L'Apporteur ne discute, ne présente, ne chiffre et ne commente aucune condition de l'offre"
+        }
+      ]
+    },
+    {
+      "question": "Où voir chaque vente et la somme qui lui correspond ?",
+      "reponse": "Dans votre espace personnel : l'écran des commissions montre l'état de votre compte, et vos factures comme vos relevés s'y téléchargent.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.7"
         }
       ]
     }
@@ -385,16 +370,14 @@
     }
   ],
   "appel": {
-    "intertitre": "Envie de regarder le contrat de près ?",
-    "accent": "contrat",
-    "texte": "Prenez un rendez-vous : vous lisez ensuite le contrat avant toute signature."
+    "intertitre": "Envie de chiffrer votre propre réseau ?",
+    "accent": "réseau",
+    "texte": "Prenez rendez-vous : nous regardons ensemble la règle de calcul et le contrat."
   },
-  "avantages": [
-    "challenges",
-    "espace-personnel",
-    "liberte",
-    "pas-de-frais",
-    "entreprise-reservee",
-    "contrat-lisible"
-  ]
+  "avantages": ["espace-personnel", "pas-de-frais"],
+  "challenges": {
+    "intertitre": "Une prime en plus : comment la gagner ?",
+    "accent": "prime",
+    "texte": "Vous pouvez viser davantage avec un challenge : sa prime vient en plus de vos commissions. Règlement daté dans l'espace apporteur, Journées IA réglées par les clients, participation entièrement libre."
+  }
 }
