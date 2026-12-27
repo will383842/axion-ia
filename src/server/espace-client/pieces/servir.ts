@@ -20,6 +20,7 @@ import type { PerimetreClient } from "@/server/qualiopi/espace-client/perimetre-
 import { tracerAcces } from "../acces/journal";
 import { accesOuvert, SELECT_MEMBRE } from "../acces/membre";
 import { sessionToujoursOuverte } from "../acces/session";
+import { lireInterrupteur } from "../interrupteur";
 import { lirePerimetre } from "../lecture/perimetre";
 import { trouverPiece, type Fichier, type PieceTrouvee } from "../lecture/pieces";
 import {
@@ -82,7 +83,12 @@ export const servirPiece: ServirPiece = async (membre, { genre, id, disposition 
         select: SELECT_MEMBRE,
       });
       // Retiré, ou rôle changé, depuis le début de la requête : la pièce n'est plus pour lui.
-      if (actuel === null || (await accesOuvert(actuel, tx)) !== membre.role) return "introuvable";
+      if (actuel === null) return "introuvable";
+      if ((await accesOuvert(actuel, tx)) !== membre.role) {
+        // Fermé, ou illisible ? Une lecture échouée a avorté la transaction : celle-ci échoue alors aussi.
+        if ((await lireInterrupteur(tx)) === "illisible") throw new Error("interrupteur illisible");
+        return "introuvable";
+      }
       // Annulée, remplacée, ou sortie du périmètre depuis ; et le même fichier que celui vérifié plus haut.
       const encore = await trouverPiece(dansCePerimetre, membre.role, genre, id, tx);
       if (encore === null) return "introuvable";
@@ -111,6 +117,7 @@ export const servirPiece: ServirPiece = async (membre, { genre, id, disposition 
     });
     const url = await getSignedUrlR2(cle, DUREE_ADRESSE_SIGNEE_S, {
       fichier: { nom, disposition },
+      cacheControl: "private, no-store",
     });
     return { etat: "servie", url };
   } catch (e) {
