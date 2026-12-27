@@ -10,6 +10,8 @@
 
 import { expect, test } from "@playwright/test";
 
+import { commissionPourJournees } from "../../../src/components/recrutement/landings/chiffres";
+
 test.describe("@tunnel-apporteur parcours public", () => {
   // Sous `next dev`, chaque route se compile au premier appel.
   test.setTimeout(240_000);
@@ -40,12 +42,14 @@ test.describe("@tunnel-apporteur parcours public", () => {
     await expect(
       page.getByText("à titre indicatif", { exact: false }).locator("visible=true").first(),
     ).toBeVisible();
-    // Seuls montants tolérés : la Journée IA (1 490 € HT) et la commission (500 €). On lit le
+    // Seuls montants tolérés : la Journée IA (1 490 € HT), la commission (500 €) et celle de dix
+    // Journées IA payées (carte « Vous en connaissez dix ? », calculée par la source). On lit le
     // contenu PROPRE à la page (`<main>`) : l'en-tête, le pied et les messages globaux sont communs
     // à tout le site et verrouillés par la garde de bout en bout `tests/e2e/prix-publics.spec.ts`.
     const servi = (await page.locator("main").first().innerHTML())
       .replace(/&nbsp;|&#160;|\u00a0|\u202f/g, " ")
       .replace(/1 ?490 ?€/g, "")
+      .replaceAll(commissionPourJournees(10).replace(/\u00a0/g, " "), "")
       .replace(/500 ?€/g, "");
     // Les primes et challenges changent chaque mois : la page n'en cite ni montant ni palier.
     // On ne retire donc AUCUNE prime avant de contrôler : un montant de prime revenu ici doit rougir.

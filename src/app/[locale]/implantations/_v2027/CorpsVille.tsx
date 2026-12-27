@@ -4,6 +4,9 @@
  * villes) ; aucune donnée sans source (INSEE) ; PAS de FAQPage (D7 : les questions restent visibles) ; aucune fausse
  * présence locale (« nous venons dans votre entreprise ») ; ville d'une région d'outre-mer : aucun prix ; ville
  * hors maillage (Grenoble) : jamais citée ailleurs, sa propre page reste telle quelle.
+ * Blocs repris de l'ancienne page, avec ses composants et ses lectures (articles, vidéo, infographies, avis,
+ * collaborateurs, image de la ville, galerie) : chacun ne rend rien sans contenu réel. Fonds : `.im-alt` alterne ivoire
+ * et sable sur les sections réellement rendues.
  */
 import Link from "next/link";
 
@@ -14,15 +17,22 @@ import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
 import { Section } from "@/components/pages-2027/socle/Section";
 import { Titre } from "@/components/pages-2027/socle/Titre";
 import { PRESTATIONS } from "@/components/nav/v2027/nav-registre";
+import { CollaborateursProches } from "@/components/equipe/CollaborateursProches";
+import { InfographiesDeLaPage } from "@/components/epingles/InfographiesDeLaPage";
+import { LienImageVille } from "@/components/galerie/LienImageVille";
+import { BlocAvis } from "@/components/reviews/BlocAvis";
+import { EncartEnVideo } from "@/components/videos/EncartEnVideo";
 import { VilleCommunesProches } from "@/components/ville/VilleCommunesProches";
 import { VilleFicheLocale } from "@/components/ville/VilleFicheLocale";
 import { getRegion } from "@/content/regions";
-import type { Ville } from "@/content/villes";
+import { type Ville, isVilleIndexable } from "@/content/villes";
 import { ficheLocale } from "@/content/villes/fiches-locales";
+import { hasVilleHeroImage } from "@/content/villes/hero-images-map";
 import { VILLES_HORS_MAILLAGE } from "@/content/villes/villes-indexees";
 import { liensReference } from "@/content/villes/page-de-reference";
 import {
   aVille,
+  codeDepartement,
   enBrefVille,
   estOutreMer,
   faqVille,
@@ -32,13 +42,33 @@ import {
   secteursLisibles,
 } from "@/content/villes/journee-ia-locale";
 import { fmtPopulation } from "@/lib/intl";
+import { porteeVille } from "@/lib/reviews/portees";
+import { THEME_GENERIQUE_VILLES } from "@/server/videos/encarts";
 import { SignaturePageLocale } from "@/components/local/SignaturePageLocale";
 import { SourceChiffre } from "@/components/local/SourceChiffre";
 import { sourcePopulationVille, sourceSecteurs } from "@/content/sources-locales";
+import { avecEspacesInsecables } from "@/lib/cas-concrets/typographie";
 
-import { AppelFinal, BandeauPrix, Feuille, Fil, LienFleche, Moments, adresse } from "./commun";
+import { ArticlesVille } from "./ArticlesVille";
+import {
+  AppelFinal,
+  BandeauPrix,
+  Feuille,
+  Fil,
+  LienFleche,
+  LienJourneeIa,
+  Moments,
+  adresse,
+} from "./commun";
 import { MOMENTS_VILLE } from "./contenu-2027";
 import { jsonLdVille } from "./jsonld-2027";
+import {
+  CarteLocale,
+  HerosLocal,
+  PhotoVille,
+  PlaqueDepartements,
+  avecAccent,
+} from "./PiecesLocales";
 
 /**
  * Formules d'avant le registre encore présentes dans les fiches locales rédigées (données partagées, hors périmètre de
@@ -81,6 +111,8 @@ export function CorpsVille2027({ ville }: { ville: Ville }) {
   }));
   const cheminRegion = `/implantations/${region.slug}`;
   const liensVille = liensReference(ville);
+  // Même règle que l'ancienne page : galerie et collaborateurs seulement sur une page de ville indexée.
+  const indexee = Boolean(ville.copy) && isVilleIndexable(ville.slug);
   const fil = [
     { nom: "Accueil", href: "/" },
     { nom: "Implantations", href: "/implantations" },
@@ -91,11 +123,26 @@ export function CorpsVille2027({ ville }: { ville: Ville }) {
     <CadrePage2027 cle="ville">
       <Feuille />
       <JsonLd graphe={jsonLdVille(ville, region)} />
-      <div className="im-pg">
-        <Section fond="peche" etiquette="hero-heading">
-          <Fil items={fil} />
+      <div className="im-pg im-loc">
+        <HerosLocal
+          fil={<Fil items={fil} />}
+          visuel={
+            <>
+              {hasVilleHeroImage(ville.slug) ? (
+                <PhotoVille slug={ville.slug} nom={ville.nameFr} />
+              ) : (
+                <PlaqueDepartements codes={[codeDepartement(ville)]} />
+              )}
+              {indexee ? (
+                <div className="im-galerie">
+                  <LienImageVille villeSlug={ville.slug} villeNom={ville.nameFr} />
+                </div>
+              ) : null}
+            </>
+          }
+        >
           <p className="im-chip">{`Implantations · ${region.nameFr} · ${ville.nameFr}`}</p>
-          <Titre niveau={1} id="hero-heading" texte={h1Ville(ville)} />
+          <Titre niveau={1} id="hero-heading" texte={avecAccent(h1Ville(ville), a)} />
           <p className="im-appui">{paragrapheHeroVille(ville)}</p>
           <p className="im-reperes">
             {fmtPopulation(ville.population, "fr")} habitants · {libelleDepartement(ville)} ·{" "}
@@ -104,105 +151,164 @@ export function CorpsVille2027({ ville }: { ville: Ville }) {
           <div className="im-actions">
             <BoutonAppel depuis={`ville-${ville.slug}-haut`.slice(0, 60)} micro />
           </div>
-        </Section>
+        </HerosLocal>
 
-        <Section etiquette="journee-titre">
-          <Titre niveau={2} id="journee-titre" texte={`La Journée IA ${a}`} />
-          <Moments moments={MOMENTS_VILLE} />
-          <LienFleche href="/journee-ia">Voir le déroulé complet de la Journée IA</LienFleche>
-        </Section>
-
-        {enBref.length > 0 ? (
-          <Section fond="sable" etiquette="bref-titre">
-            <h2 id="bref-titre" className="im-h2">
-              {`La Journée IA ${a}, en bref`}
-            </h2>
-            <div data-en-bref className="im-bref">
-              {enBref.map((p, i) => (
-                <p key={i}>{p}</p>
-              ))}
-            </div>
-            {secteurSource ? <SourceChiffre source={secteurSource} className="p27-micro" /> : null}
+        <div className="im-alt">
+          <Section etiquette="journee-titre">
+            <Titre
+              niveau={2}
+              large
+              id="journee-titre"
+              texte={{ avant: "La Journée IA ", accent: a }}
+            />
+            <Moments moments={MOMENTS_VILLE} />
+            <LienJourneeIa slug={ville.slug} rang={0} />
           </Section>
-        ) : null}
 
-        {fiche ? (
-          <Section etiquette="fiche-locale">
-            <div id="fiche-locale">
-              <VilleFicheLocale fiche={fiche} />
-            </div>
-          </Section>
-        ) : null}
-
-        <Section etiquette="prix-titre">
-          <h2 id="prix-titre" className="im-sr">
-            Le prix de la Journée IA {a}
-          </h2>
-          <BandeauPrix outreMer={outreMer} />
-        </Section>
-
-        <Section fond="sable" etiquette="prestations-titre">
-          <Titre niveau={2} id="prestations-titre" texte="Nos prestations" />
-          <p className="im-appui">La Journée IA pour commencer, puis la suite qui vous convient.</p>
-          <ul className="im-prestations">
-            {PRESTATIONS.map((p) => (
-              <li key={p.id}>
-                <Link href={adresse(p.href)} prefetch={false}>
-                  <strong>{p.fr}</strong>
-                  <span>{p.descCourteFr}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-          {liensVille.length > 0 ? (
-            <>
-              <p className="im-appui">{`Nos pages détaillées ${a} :`}</p>
-              <ul>
-                {liensVille.map((l) => (
-                  <li key={l.href}>
-                    <Link
-                      href={adresse(l.href)}
-                      prefetch={false}
-                      className="im-lien"
-                      data-cta-tracking="ville_page_reference"
-                    >
-                      {l.ancre}
-                    </Link>
-                  </li>
+          {enBref.length > 0 ? (
+            <Section etiquette="bref-titre">
+              <Titre
+                niveau={2}
+                large
+                id="bref-titre"
+                texte={{ avant: `La Journée IA ${a}, `, accent: "en bref" }}
+              />
+              <div data-en-bref className="im-bref">
+                {enBref.map((p, i) => (
+                  <p key={i}>{p}</p>
                 ))}
-              </ul>
+              </div>
+              {secteurSource ? (
+                <SourceChiffre source={secteurSource} className="p27-micro" />
+              ) : null}
+            </Section>
+          ) : null}
+
+          {fiche ? (
+            <Section>
+              <div id="fiche-locale">
+                <VilleFicheLocale fiche={fiche} />
+              </div>
+            </Section>
+          ) : null}
+        </div>
+
+        <CarteLocale
+          lieu={a}
+          nom={ville.nameFr}
+          geo={ville.geo}
+          regionSlug={region.slug}
+          genre="ville"
+        />
+
+        <div className="im-alt">
+          <Section etiquette="prix-titre">
+            <h2 id="prix-titre" className="im-sr">
+              Le prix de la Journée IA {a}
+            </h2>
+            <BandeauPrix outreMer={outreMer} />
+          </Section>
+
+          <Section etiquette="prestations-titre">
+            <Titre
+              niveau={2}
+              id="prestations-titre"
+              texte={{ avant: "Nos ", accent: "prestations" }}
+            />
+            <p className="im-appui">
+              La Journée IA pour commencer, puis la suite qui vous convient.
+            </p>
+            <ul className="im-prestations">
+              {PRESTATIONS.map((p) => (
+                <li key={p.id}>
+                  <Link href={adresse(p.href)} prefetch={false}>
+                    <strong>{p.fr}</strong>
+                    <span>{p.descCourteFr}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            {liensVille.length > 0 ? (
+              <>
+                <p className="im-appui">{`Nos pages détaillées ${a} :`}</p>
+                <ul>
+                  {liensVille.map((l) => (
+                    <li key={l.href}>
+                      <Link
+                        href={adresse(l.href)}
+                        prefetch={false}
+                        className="im-lien"
+                        data-cta-tracking="ville_page_reference"
+                      >
+                        {l.ancre}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            ) : null}
+          </Section>
+
+          <Section etiquette="reperes-titre">
+            <Titre
+              niveau={2}
+              large
+              id="reperes-titre"
+              texte={{ avant: `${ville.nameFr}, en `, accent: "repères" }}
+            />
+            <ul className="im-chiffres">
+              <li>
+                <strong>{fmtPopulation(ville.population, "fr")}</strong>
+                <span>habitants</span>
+              </li>
+              <li>
+                <strong>{libelleDepartement(ville)}</strong>
+                <span>département</span>
+              </li>
+              <li>
+                <strong>{ville.inseeCode}</strong>
+                <span>code INSEE</span>
+              </li>
+            </ul>
+            <SourceChiffre source={sourcePopulationVille(ville.inseeCode)} className="p27-micro" />
+            <LienFleche href={cheminRegion}>{`Toute la région ${region.nameFr}`}</LienFleche>
+          </Section>
+
+          <VilleCommunesProches ville={ville} isFr />
+
+          {ville.copy ? (
+            <>
+              <EncartEnVideo theme={THEME_GENERIQUE_VILLES} />
+              <ArticlesVille slug={ville.slug} />
+              <InfographiesDeLaPage chemin={`/fr${cheminRegion}/${ville.slug}`} locale="fr" />
             </>
           ) : null}
-        </Section>
+          {indexee ? (
+            <CollaborateursProches regionSlug={region.slug} citySlug={ville.slug} />
+          ) : null}
 
-        <Section etiquette="reperes-titre">
-          <h2 id="reperes-titre" className="im-h2">
-            {ville.nameFr}, en repères
-          </h2>
-          <ul className="im-chiffres">
-            <li>
-              <strong>{fmtPopulation(ville.population, "fr")}</strong>
-              <span>habitants</span>
-            </li>
-            <li>
-              <strong>{libelleDepartement(ville)}</strong>
-              <span>département</span>
-            </li>
-          </ul>
-          <SourceChiffre source={sourcePopulationVille(ville.inseeCode)} className="p27-micro" />
-          <LienFleche href={cheminRegion}>{`Toute la région ${region.nameFr}`}</LienFleche>
-        </Section>
+          <Section etiquette="faq-titre">
+            <div className="im-faq-g">
+              <Titre
+                niveau={2}
+                id="faq-titre"
+                texte={{ avant: "Questions sur la Journée IA ", accent: a }}
+              />
+              <Faq id="faq-ville" questions={avecEspacesInsecables(faq)} jsonLd={false} />
+            </div>
+            <LienJourneeIa slug={ville.slug} rang={1} />
+          </Section>
 
-        <VilleCommunesProches ville={ville} isFr />
-
-        <Section fond="sable" etiquette="faq-titre">
-          <Titre niveau={2} id="faq-titre" texte={`Questions sur la Journée IA ${a}`} />
-          <Faq id="faq-ville" questions={faq} jsonLd={false} />
-        </Section>
+          {ville.copy ? <BlocAvis portee={porteeVille(ville.slug, ville.departement)} /> : null}
+        </div>
 
         <Section fond="mocha" etiquette="appel-titre" appelFinal>
           <AppelFinal
-            titre={`Une journée chez vous, ${a}\u00a0: parlons-en\u00a0?`}
+            titre={{
+              avant: `Une journée chez vous, ${a}\u00a0: `,
+              accent: "parlons-en",
+              apres: "\u00a0?",
+            }}
             depuis={`ville-${ville.slug}-bas`.slice(0, 60)}
             titreId="appel-titre"
           />

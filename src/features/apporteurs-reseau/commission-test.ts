@@ -25,11 +25,11 @@ import { prisma } from "@/lib/prisma";
 import { erreurNeutre } from "./nom-erreur-neutre";
 import { demanderVigilance, statutApresVigilance } from "./commissions";
 import { preuveContrat } from "./preuve-contrat";
-import { ACTIVITE_PRIME_CHALLENGE } from "./prime-challenge";
+import { ACTIVITE_PRIME_CHALLENGE, PALIER_COMMISSION_TEST } from "./prime-challenge";
 import { versionContratSignee } from "./regles";
 
 export const MONTANT_COMMISSION_TEST_CENTS = 100;
-export const PALIER_COMMISSION_TEST = "TEST 1 €";
+export { PALIER_COMMISSION_TEST };
 
 export type ResultatCommissionTest =
   | { ok: true; commissionId: string; statut: "due" | "en_attente_vigilance" }
