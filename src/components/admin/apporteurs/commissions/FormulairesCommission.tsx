@@ -1,7 +1,7 @@
 "use client";
 // use-client: qualification (choix du palier) et versement confirmé, avec retour sans recharger.
 
-import { useActionState, useState } from "react";
+import { createContext, useActionState, useContext, useState } from "react";
 
 import {
   marquerVerseAction,
@@ -25,6 +25,26 @@ function Retour({ etat }: { etat: EtatActionCommission }) {
     >
       {etat.message}
     </span>
+  );
+}
+
+const Annonce = createContext<(message: string) => void>(() => {});
+
+/**
+ * La réussite d'un virement se dit AU-DESSUS de la liste (recette console M3) : la ligne confirmée
+ * quitte la liste, et un message rangé dans son formulaire disparaîtrait avec elle.
+ */
+export function ZoneVirements({ children }: { children: React.ReactNode }) {
+  const [message, setMessage] = useState<string | null>(null);
+  return (
+    <Annonce.Provider value={setMessage}>
+      {message ? (
+        <p role="status" className="admin-alert admin-alert-success">
+          {message}
+        </p>
+      ) : null}
+      {children}
+    </Annonce.Provider>
   );
 }
 
@@ -104,7 +124,15 @@ export function VerserForm({
   /** Lot 7 : 10 jours après une validation, le compte précédent est proposé. */
   precedentFin4?: string | null;
 }) {
-  const [etat, action, enCours] = useActionState(marquerVerseAction, INITIAL);
+  const annoncer = useContext(Annonce);
+  const [etat, action, enCours] = useActionState(
+    async (avant: EtatActionCommission, fd: FormData) => {
+      const r = await marquerVerseAction(avant, fd);
+      if (r.etat === "ok") annoncer(`${r.message} (${numero}, ${montant})`);
+      return r;
+    },
+    INITIAL,
+  );
   const [fin4, setFin4] = useState("");
   const [compte, setCompte] = useState("");
   const [coche, setCoche] = useState(false);
