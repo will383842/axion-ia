@@ -472,6 +472,7 @@ export function dateDeCommande(f: {
 
 /** Étapes du passage, dans l'ordre. `facturation` = celles du job HORAIRE. */
 type NomEtape =
+  | "presentations"
   | "bascule-regle-rendez-vous"
   | "reprise-rendez-vous-avenant"
   | "confirmation-tacite"
@@ -653,6 +654,15 @@ async function passer(
       async () => {
         const { passerCodesCarte } = await import("./etape-code-carte");
         await passerCodesCarte();
+      },
+    ],
+    // « Présenté par » : reprise des rattachements en échec (éteint avec « Présenter un contact »).
+    // AVANT « constat-primes ».
+    [
+      "presentations",
+      async () => {
+        const { passerPresentations } = await import("./etape-presentations");
+        await passerPresentations();
       },
     ],
     // AVANT la confirmation par le silence : une présentation qui bascule aujourd'hui ne doit pas

@@ -39,8 +39,21 @@ export async function PageActiviteV10({
     periode === "tout"
       ? null
       : await lireStatsEspace(dossier.id, maintenantDecale(maintenant, n), n, options);
+  // Période vide : la personne n'a-t-elle jamais rien eu ? Alors « choisissez plus long » ne sert à rien.
+  const jamaisRien =
+    vue.vide && periode !== "tout"
+      ? (
+          await lireStatsEspace(
+            dossier.id,
+            maintenant,
+            moisDepuisLeDebut(maintenant, arriveeLe),
+            options,
+          )
+        ).vide
+      : false;
   return (
     <VueActiviteV10
+      jamaisRien={jamaisRien}
       dossier={dossier}
       contexte={{
         mode: "apporteur",

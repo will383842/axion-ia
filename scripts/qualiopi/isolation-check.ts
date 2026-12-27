@@ -59,6 +59,11 @@ const ALLOWED_PATTERNS: ReadonlyArray<RegExp> = [
   // formateur au domaine qualiopi serait plus large que nécessaire.
   /^src\/app\/\[locale\]\/espace-formateur\/sessions\//,
   /^src\/components\/espace-formateur\/Emargement/,
+  // Espace client entreprise (ADR 0086, lot L4) : les services d'accès (liens, sessions, membres) lisent
+  // du domaine la règle unique des rôles et l'empreinte des jetons ; la page d'accueil, le nom des rôles.
+  // Restreint aux services d'accès et à cette page : une nouvelle page qui lit le domaine se déclare.
+  /^src\/server\/espace-client\/acces\//,
+  /^src\/app\/\[locale\]\/espace-client\/page\.tsx$/,
   /^src\/app\/\[locale\]\/verifier-attestation\//,
   /^src\/app\/api\/qualiopi\//,
   /^src\/components\/admin\/qualiopi\//,
@@ -970,6 +975,9 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   // Retrait d'une photo d'apporteur depuis la console (6-C1) : la page n'emprunte au domaine que la garde
   // commune des rôles, `requireHabilitation`. Elle ne lit ni n'écrit aucune donnée du domaine.
   "src/app/[locale]/(admin)/[adminPrefix]/apporteurs/photos/actions.ts",
+  // Même garde de rôle, sur la fiche de l’équipe (train 99) : l’action n’emprunte au domaine que
+  // `requireHabilitation`. Elle ne lit ni n’écrit aucune donnée du domaine.
+  "src/server/actions/equipe/apporteur-fiche-equipe.ts",
   // Relance de devis (B3) : ce test d'intégration appelle la VRAIE `approuverEmailAction` contre un vrai
   // Postgres, car le verrou de ligne est une propriété de la vraie base (comme ses voisins
   // `envoi-concurrent-un-seul-envoye`, `versions-concurrentes`, `signature-version-remplacee`). Nommé seul.

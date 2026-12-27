@@ -15,6 +15,7 @@
  *      retirée ;
  *   3. l'abonné à la lettre passe « désabonné » (mise à jour, jeton de réinscription retiré) ;
  *   4. les contacts de la page guide passent « écartés », les rapports avant audit aussi ;
+ *      l'accès à l'espace client est retiré, liens et sessions révoqués (ADR 0086) ;
  *   5. (retiré) le site n'envoie PLUS de demande `erase` au CRM : l'opposition (étape 1) le prévient
  *      déjà, et une suppression côté CRM serait contraire à la décision « aucune suppression » ;
  *   6. la PREUVE de la demande est gardée au journal (`gdpr.*`, empreintes seulement) ;
@@ -35,6 +36,7 @@ import { enregistrerOppositionPourAdresse } from "@/server/email/opposition";
 import { mettreContactsAEcart } from "@/server/guides-reseau/mise-a-l-ecart";
 import { ecarterRapportsAvantAuditPourEmail } from "@/lib/rgpd-erase";
 import { couperPresentationsPourEmail } from "@/lib/rgpd-presentation-coupure";
+import { fermerEspaceClientPourEmail } from "@/features/dossier-client/couper-acces-espace-client";
 
 import {
   ACTION_DEMANDE_EFFACEMENT,
@@ -80,6 +82,7 @@ export type EtapeEcart =
   | "opposition"
   | "marque"
   | "presentations"
+  | "espace-client"
   | "lettre"
   | "contacts-guide"
   | "rapports-avant-audit"
@@ -93,6 +96,8 @@ export interface ResultatEcart {
   readonly abonnesEcartes: number;
   readonly contactsGuideEcartes: number;
   readonly rapportsEcartes: number;
+  /** Accès à l'espace client retirés (adresse prouvée seulement). */
+  readonly accesEspaceClientRetires: number;
   readonly journalId: string | null;
   readonly etapesEnEchec: readonly EtapeEcart[];
 }
@@ -191,6 +196,15 @@ export async function ecarterPourDemandeEffacement(d: DemandeEcart): Promise<Res
   const prouvee = !ORIGINES_SANS_MARQUE.has(d.origine);
   // « Présenté par » : le lien entre deux personnes est coupé (rien n'est vidé).
   if (prouvee) await couperPresentationsPourEmail(d.email).catch(echec("presentations"));
+  // Espace client (ADR 0086) : après la marque, qui interdit déjà une nouvelle invitation.
+  let accesEspaceClientRetires = 0;
+  if (prouvee) {
+    try {
+      accesEspaceClientRetires = await fermerEspaceClientPourEmail(prisma, email);
+    } catch (e) {
+      echec("espace-client")(e);
+    }
+  }
   const [lettre, contacts, rapports] = await Promise.all([
     prouvee
       ? prisma.newsletterSubscriber
@@ -250,6 +264,7 @@ export async function ecarterPourDemandeEffacement(d: DemandeEcart): Promise<Res
           abonnesEcartes: lettre,
           contactsGuideEcartes: contacts,
           rapportsAvantAuditEcartes: rapports,
+          accesEspaceClientRetires,
           etapesEnEchec: [...enEchec],
         },
         ipAddress: d.ip ?? null,
@@ -334,6 +349,7 @@ export async function ecarterPourDemandeEffacement(d: DemandeEcart): Promise<Res
     abonnesEcartes: lettre,
     contactsGuideEcartes: contacts,
     rapportsEcartes: rapports,
+    accesEspaceClientRetires,
     journalId,
     etapesEnEchec: enEchec,
   };

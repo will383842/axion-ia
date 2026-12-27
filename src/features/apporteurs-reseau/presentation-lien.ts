@@ -10,7 +10,8 @@
  * `ApporteurReseau.parrainId`, que ce module ne lit ni n'écrit.
  */
 
-import "server-only";
+// ⚠️ Atteint par le WORKER (passage quotidien, tsx hors Next) : aucun `server-only` ici.
+
 import type { Prisma } from "../../../prisma/generated/client";
 
 import { ipDepuisEntetes } from "@/lib/client-ip";
@@ -286,9 +287,16 @@ async function rattacher(apporteurId: string): Promise<void> {
   if (!soiMeme && lien.presenteId) return;
   // Conditionné à ce qui a été lu : une demande d'effacement passée entre-temps n'est jamais défaite.
   await prisma.presentationContact.updateMany({
-    where: { id: lien.id, coupeLe: null, presentateurId: lien.presentateurId },
+    where: {
+      id: lien.id,
+      coupeLe: null,
+      presentateurId: lien.presentateurId,
+      // Deux fiches en même temps : la première reliée reste.
+      presenteId: lien.presenteId,
+    },
     data: {
-      presenteId: apporteurId,
+      // La base refuse « présenté par soi-même » : la ligne est alors coupée sans être reliée.
+      ...(lien.presentateurId === apporteurId ? {} : { presenteId: apporteurId }),
       ...(soiMeme ? { coupeLe: new Date(), coupeMotif: MOTIF_AUTO_PRESENTATION } : {}),
     },
   });

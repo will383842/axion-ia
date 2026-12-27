@@ -21,6 +21,8 @@ export function ListeGroupee({
   contratDepuis2_8,
   liens,
   prenomApporteur,
+  completer,
+  ouverte,
 }: {
   groupes: Record<FiltreEntreprises, DeclarationVue[]>;
   indisponibles: DeclarationVue[];
@@ -31,6 +33,9 @@ export function ListeGroupee({
   /** Lien personnel de réservation par déclaration (id → adresse). */
   liens?: ReadonlyMap<string, string>;
   prenomApporteur: string;
+  completer?: (presentationId: string) => React.ReactNode;
+  /** La carte à déplier (retour d'un envoi). */
+  ouverte?: string | undefined;
 }) {
   const tous: Array<{
     cle: FiltreEntreprises | "indisponibles";
@@ -64,6 +69,8 @@ export function ListeGroupee({
                 contratDepuis2_8={contratDepuis2_8}
                 lienReservation={liens?.get(d.id)}
                 prenomApporteur={prenomApporteur}
+                completer={completer?.(d.id)}
+                ouverte={d.id === ouverte}
                 {...(g.cle === "terminees" ? { commissions: commissions.get(d.id) ?? [] } : {})}
               />
             ))}

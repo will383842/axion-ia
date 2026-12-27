@@ -5,13 +5,16 @@ const h = vi.hoisted(() => ({
   exiger: vi.fn(),
   noter: vi.fn(async () => ({ issue: "fait", contactFacturation: false })),
   annuler: vi.fn(async () => "fait"),
+  transaction: vi.fn(async (f: (tx: string) => unknown) => f("tx")),
+  retirer: vi.fn(async () => 1),
 }));
+vi.mock("../../couper-acces-espace-client", () => ({ retirerMembresEspaceClient: h.retirer }));
 vi.mock("@/features/dossier-client/acces", () => ({ exigerAccesEchanges: h.exiger }));
 vi.mock("@/features/dossier-client/message-affichable", () => ({
   MessagePourWill: class extends Error {},
   messageAffichable: (e: unknown) => (e instanceof Error ? e.message : "?"),
 }));
-vi.mock("@/lib/prisma", () => ({ prisma: {} }));
+vi.mock("@/lib/prisma", () => ({ prisma: { $transaction: h.transaction } }));
 vi.mock("../depart-personne", () => ({ noterDepart: h.noter, annulerDepart: h.annuler }));
 vi.mock("next/navigation", () => ({
   redirect: (u: string) => {
@@ -37,6 +40,8 @@ beforeEach(() => {
   h.exiger.mockReset();
   h.noter.mockClear();
   h.annuler.mockClear();
+  h.transaction.mockClear();
+  h.retirer.mockClear();
 });
 
 describe("actions de départ", () => {
@@ -57,6 +62,22 @@ describe("actions de départ", () => {
     expect(h.noter).toHaveBeenCalledTimes(1);
     expect(u).toContain("onglet=personnes");
     expect(u).toContain("message=");
+  });
+
+  it("espace client : l'accès est retiré dans la transaction du départ", async () => {
+    h.exiger.mockResolvedValue({ userId: "u", role: "super_admin" });
+    const noter = () =>
+      url(noterDepartFormAction(form({ clientId: ID, contactId: ID, partiLe: "2026-10-15" })));
+    await noter();
+    expect(h.transaction).toHaveBeenCalledTimes(1);
+    const personne = { clientId: ID, contactId: ID };
+    expect(h.retirer).toHaveBeenCalledWith("tx", personne, "contact_parti");
+    expect(h.noter).toHaveBeenCalledWith("tx", expect.objectContaining(personne));
+    // L'un échoue : la transaction rejette, donc aucun des deux n'est écrit.
+    h.retirer.mockRejectedValueOnce(new Error("panne"));
+    h.noter.mockClear();
+    expect(await noter()).toContain("erreur=");
+    expect(h.noter).not.toHaveBeenCalled();
   });
 
   it("contact de facturation : le message ne promet pas l'arrêt des factures", async () => {
