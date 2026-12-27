@@ -59,6 +59,11 @@ const ALLOWED_PATTERNS: ReadonlyArray<RegExp> = [
   // formateur au domaine qualiopi serait plus large que nécessaire.
   /^src\/app\/\[locale\]\/espace-formateur\/sessions\//,
   /^src\/components\/espace-formateur\/Emargement/,
+  // Espace client entreprise (ADR 0086, lot L4) : les services d'accès (liens, sessions, membres) lisent
+  // du domaine la règle unique des rôles et l'empreinte des jetons ; la page d'accueil, le nom des rôles.
+  // Restreint aux services d'accès et à cette page : une nouvelle page qui lit le domaine se déclare.
+  /^src\/server\/espace-client\/acces\//,
+  /^src\/app\/\[locale\]\/espace-client\/page\.tsx$/,
   /^src\/app\/\[locale\]\/verifier-attestation\//,
   /^src\/app\/api\/qualiopi\//,
   /^src\/components\/admin\/qualiopi\//,
@@ -229,6 +234,10 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   // applique `TAUX_TVA_STANDARD` (SSOT de la TVA), jamais un taux recopié. Rien d'autre du domaine. Nommés seuls.
   "src/components/admin/dossier-client/fiche/OngletDevisFactures.tsx",
   "src/components/admin/dossier-client/fiche/montants.ts",
+  // Espace client, lot L5 (ADR 0086, 27/12/2026) — l'onglet « Espace client » montre deux rapports en lecture
+  // seule sur les inscriptions, factures et conventions (`crm/rapports-espace-client`) : ils appliquent la
+  // clause du périmètre de l'espace, donc vivent dans le domaine. Rien d'autre n'en est importé. Nommé seul.
+  "src/components/admin/dossier-client/fiche/OngletEspaceClient.tsx",
   // Fiche client, lot B5 (29/10/2026) — AJOUT À LA LISTE PARTAGÉE (d'autres lots y ajoutent aussi des
   // lignes) : nécessaire, ces deux fichiers lisent le domaine par les règles communes. La carte « Qui décide » dit « Financement : <OPCO> » avec la
   // MÊME règle que le reste de la console (`opcoDuClient`, `nomOpcoDuClient` : opco-referentiel), jamais
@@ -970,10 +979,17 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   // Retrait d'une photo d'apporteur depuis la console (6-C1) : la page n'emprunte au domaine que la garde
   // commune des rôles, `requireHabilitation`. Elle ne lit ni n'écrit aucune donnée du domaine.
   "src/app/[locale]/(admin)/[adminPrefix]/apporteurs/photos/actions.ts",
+  // Même garde de rôle, sur la fiche de l’équipe (train 99) : l’action n’emprunte au domaine que
+  // `requireHabilitation`. Elle ne lit ni n’écrit aucune donnée du domaine.
+  "src/server/actions/equipe/apporteur-fiche-equipe.ts",
   // Relance de devis (B3) : ce test d'intégration appelle la VRAIE `approuverEmailAction` contre un vrai
   // Postgres, car le verrou de ligne est une propriété de la vraie base (comme ses voisins
   // `envoi-concurrent-un-seul-envoye`, `versions-concurrentes`, `signature-version-remplacee`). Nommé seul.
   "tests/integration/devis/relance-version-remplacee.spec.ts",
+  // Réaffectation d'une inscription et retour d'une session en intra : les verrous et les courses
+  // avec l'émission de facture ne se prouvent que sur un vrai Postgres, et Gate D ne lit que
+  // `tests/integration/`. Le test appelle les vraies actions du domaine. Nommé seul.
+  "tests/integration/verrou-dossier/reaffectations-postgres.spec.ts",
   // Changement de type d'une fiche client (ADR 0086, point 7) : ce test appelle la VRAIE
   // `changerTypeClientAction` contre un vrai Postgres, car l'annulation commune du type et de sa trace
   // est une propriété de la vraie base ; un double ne prouverait rien. Il vit dans ce dossier parce que

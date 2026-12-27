@@ -11,23 +11,36 @@
  *
  * Les identifiants sont choisis CÔTÉ SERVEUR (`estContresignable`) ; l'action
  * revérifie tout de son côté. Confirmation en deux temps : le premier clic arme,
- * le second engage l'organisme.
+ * le second engage l'organisme. La mention scellée est lue entre les deux.
  */
 
 import { useActionState, useState } from "react";
 import { contresignerParLotAction } from "@/server/actions/qualiopi/piece-signature";
 import { AdminButton } from "@/components/admin/ui/AdminButton";
+import { MentionAvantSignature } from "@/components/admin/qualiopi/MentionAvantSignature";
+import type { MentionASigner } from "@/server/qualiopi/documents/signature/mention-contresignature";
 
 type Etat =
   | { statut: "repos" }
   | { statut: "fait"; message: string; refus: string[]; activationsRefusees: string[] }
   | { statut: "erreur"; message: string };
 
-export function ContresignerLotButton({ ids }: { ids: string[] }): React.ReactElement | null {
+export function ContresignerLotButton({
+  ids,
+  mention,
+}: {
+  ids: string[];
+  /** Une seule mention pour le lot : l'attestation de chaque pièce, puis les textes communs. */
+  mention: MentionASigner | null;
+}): React.ReactElement | null {
   const [arme, setArme] = useState(false);
   const [etat, envoyer, enCours] = useActionState<Etat>(
     async (): Promise<Etat> => {
-      const r = await contresignerParLotAction({ ids, methode: "confirmation_accessible" });
+      const r = await contresignerParLotAction({
+        ids,
+        methode: "confirmation_accessible",
+        ...(mention === null ? {} : { mentionVersionAffichee: mention.version }),
+      });
       if (!r.ok) return { statut: "erreur", message: r.message };
       return {
         statut: "fait",
@@ -70,6 +83,7 @@ export function ContresignerLotButton({ ids }: { ids: string[] }): React.ReactEl
       action={envoyer}
       className="mb-[var(--space-admin-3)] flex flex-wrap items-center gap-[var(--space-admin-2)]"
     >
+      {arme ? <MentionAvantSignature mention={mention} /> : null}
       {arme ? (
         <AdminButton type="submit" variant="primary" size="sm" disabled={enCours}>
           {enCours

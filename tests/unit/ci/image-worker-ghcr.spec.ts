@@ -1,21 +1,25 @@
 /**
- * Image du worker bâtie sur GitHub (GHCR), SANS effet en production : Coolify bâtit toujours
- * `Dockerfile.worker` depuis les sources.
+ * Image du worker bâtie sur GitHub (GHCR), et de quoi la faire tirer par Coolify. SANS effet en
+ * production tant que la bascule n'est pas faite (réglage Coolify + variable `WORKER_PAR_IMAGE`).
  *
  * Verrouille :
  *   · `build_worker` : à côté du build du site, sans groupe de concurrence, sans secret de build,
  *     sans appel à Coolify, et aucune de ses étapes ne met le run en échec ;
  *   · `worker-latest` n'est posé qu'une fois, dans `deploy`, après le site `finished`, jamais dans
  *     la garde, jamais bloquant pour le site ;
- *   · l'image porte son commit (`AXION_IMAGE_SHA`).
+ *   · l'image porte son commit (`AXION_IMAGE_SHA`) ;
+ *   · `Dockerfile.worker-pull` ne fait que tirer l'image, avec le même HEALTHCHECK ;
+ *   · la bascule est manuelle, en essai par défaut, et ne peut pas viser le site ;
+ *   · sans `WORKER_PAR_IMAGE`, la mise en ligne se comporte comme avant.
  */
 
-import { readFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { texteJob } from "./_lire-workflow";
+import { scriptEtape, texteJob } from "./_lire-workflow";
 
 const lire = (f: string) => readFileSync(join(process.cwd(), f), "utf8");
 const WORKFLOW = lire(".github/workflows/deploy-coolify.yml");
@@ -99,5 +103,96 @@ describe("Dockerfile.worker", () => {
     expect(f).toMatch(/^ARG BUILD_SHA$/m);
     expect(f).toContain("ENV AXION_IMAGE_SHA=${BUILD_SHA:-}");
     expect(f.indexOf("ENV AXION_IMAGE_SHA")).toBeGreaterThan(f.indexOf("AS runner"));
+  });
+});
+
+describe("Dockerfile.worker-pull", () => {
+  const pull = sansCommentaires(lire("Dockerfile.worker-pull"));
+  const healthcheck = (f: string) => /^HEALTHCHECK .*\\\n.*$/m.exec(lire(f))?.[0];
+
+  it("tire `worker-latest` et ne change rien d'autre à l'image", () => {
+    expect(pull.match(/^FROM .*$/gm)).toEqual(["FROM ghcr.io/will383842/axion-ia:worker-latest"]);
+    // Hors HEALTHCHECK (et sa ligne de suite `CMD`, qui n'est pas une instruction).
+    const reste = pull.replace(/^HEALTHCHECK .*\\\n.*$/m, "");
+    expect(reste).not.toMatch(/^\s*(RUN|ARG|ENV|USER|CMD|ENTRYPOINT|COPY|ADD|WORKDIR)\b/m);
+  });
+
+  it("recopie le HEALTHCHECK au caractère près", () => {
+    expect(healthcheck("Dockerfile.worker")).toContain("pgrep");
+    expect(healthcheck("Dockerfile.worker-pull")).toBe(healthcheck("Dockerfile.worker"));
+  });
+});
+
+describe("coolify-worker-source-image.yml", () => {
+  const b = sansCommentaires(lire(".github/workflows/coolify-worker-source-image.yml"));
+
+  it("manuel seulement, essai par défaut, sans droit GitHub, dans la file des mises en ligne", () => {
+    const on = b.slice(b.indexOf("\non:\n"), b.indexOf("\npermissions:"));
+    expect(on.match(/^ {2}\S+:/gm)).toEqual(["  workflow_dispatch:"]);
+    expect(on).toMatch(/appliquer:\n(?: {8}.*\n)*? {8}default: false\n/);
+    expect(b).toContain("\npermissions: {}\n");
+    expect(b).toMatch(/group: deploy-coolify\n\s+cancel-in-progress: false\n\s+queue: max\n/);
+  });
+
+  it("refuse le site, et ne lance aucun déploiement", () => {
+    const controles = b.indexOf('"${COOLIFY_WORKER_APP_UUID}" = "${COOLIFY_APP_UUID}"');
+    expect(controles).toBeGreaterThan(0);
+    expect(controles).toBeLessThan(b.indexOf("-X PATCH"));
+    expect(b).toContain('"${CONFIRMATION}" != "BASCULER"');
+    expect(b).not.toContain("/api/v1/deploy?");
+    expect(b).not.toMatch(/\/api\/v1\/deploy"/);
+    expect(b).not.toMatch(/-X POST/);
+    // Le seul identifiant d'application écrit est celui du worker.
+    expect(b).toContain('api="${COOLIFY_URL}/api/v1/applications/${COOLIFY_WORKER_APP_UUID}"');
+    expect(b.match(/-X PATCH/g)).toHaveLength(1);
+  });
+});
+
+describe("sans WORKER_PAR_IMAGE, rien ne change en production", () => {
+  const w = texteJob(WORKFLOW, "deploy_worker");
+  const prete = etapes(w).find((e) => e.includes("Image du worker prête")) ?? "";
+
+  it("l'étape « Image du worker prête » ne s'exécute que variable posée", () => {
+    expect(prete).toContain(
+      "if: ${{ vars.WORKER_PAR_IMAGE == 'true' && steps.perime.outputs.saute != 'true' }}",
+    );
+    // La variable n'est lue nulle part ailleurs.
+    expect(sansCommentaires(WORKFLOW).split("vars.WORKER_PAR_IMAGE").length - 1).toBe(1);
+    expect(sansCommentaires(w).split("WORKER_PAR_IMAGE").length - 1).toBe(1);
+  });
+
+  it("elle est après `perime` et avant le POST du worker", () => {
+    const i = w.indexOf("Image du worker prête");
+    expect(i).toBeGreaterThan(w.indexOf("id: perime"));
+    expect(i).toBeLessThan(w.indexOf("POST /api/v1/deploy (worker"));
+  });
+
+  it("aucun autre workflow ne change le fichier de construction du worker", () => {
+    const dossier = join(process.cwd(), ".github", "workflows");
+    const citent = readdirSync(dossier)
+      .filter((f) =>
+        sansCommentaires(lire(`.github/workflows/${f}`)).includes("Dockerfile.worker-pull"),
+      )
+      .sort();
+    expect(citent).toEqual(["coolify-worker-source-image.yml", "worker-image.yml"]);
+  });
+
+  it("image prête ou inchangée : le POST suit ; absente ou inconnue : échec avant le POST", () => {
+    const script = scriptEtape(
+      prete.replace("      - name:", "      - id: prete\n        name:"),
+      "prete",
+    );
+    const code = (ETAT: string) => {
+      try {
+        execFileSync("bash", ["-e", "-c", script], { env: { ...process.env, ETAT } });
+        return 0;
+      } catch (e) {
+        return (e as { status: number }).status;
+      }
+    };
+    expect(code("prete")).toBe(0);
+    expect(code("inchangee")).toBe(0);
+    expect(code("absente")).toBe(1);
+    expect(code("")).toBe(1);
   });
 });

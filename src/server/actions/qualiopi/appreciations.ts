@@ -38,6 +38,7 @@ import {
   supprimerStagiaire,
 } from "@/server/qualiopi/portail/rgpd-service";
 import { prisma } from "@/lib/prisma";
+import { ErreurTraceNonPreparee } from "@/server/email-manuel/trace-refus";
 import { formateursDeLaSession } from "@/server/qualiopi/appreciations/formateurs-de-la-session";
 import { marquerHorsPreuve } from "@/server/qualiopi/appreciations/hors-preuve";
 
@@ -232,7 +233,13 @@ export async function traiterDemandeRgpdAction(input: {
     exportData = await exporterDonneesStagiaire(demande.traineeId);
   } else {
     // type === "suppression"
-    await supprimerStagiaire(demande.traineeId);
+    try {
+      await supprimerStagiaire(demande.traineeId);
+    } catch (err) {
+      // Rien n'a été effacé : la demande reste « demandée », on le dit à l'écran.
+      if (err instanceof ErreurTraceNonPreparee) return { error: err.message };
+      throw err;
+    }
   }
 
   // Marquer comme traitée

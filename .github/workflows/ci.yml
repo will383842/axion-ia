@@ -3197,6 +3197,7 @@ jobs:
         run: |
           pnpm test:integration tests/integration/apporteurs/isolation-entre-apporteurs.spec.ts
           pnpm test:integration tests/integration/apporteurs/verifier-disponibilite.spec.ts
+          pnpm test:integration tests/integration/apporteurs/completer-entreprise-postgres.spec.ts
 
       # ── T0 — volumétrie (plan de tenue à la charge, § T0) ─────────────────
       #

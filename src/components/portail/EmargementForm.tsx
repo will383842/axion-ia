@@ -16,9 +16,10 @@
  * essayer.
  */
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { SignaturePad } from "./SignaturePad";
+import { useErreurChamp } from "./useErreurChamp";
 // 🔴 2026-08-24 — la phrase d'attestation était codée en dur ici. Ce que le
 //    stagiaire coche fait partie de ce qu'il atteste, donc du texte que
 //    `mentionVersion` identifie : elle doit vivre dans le module versionné,
@@ -37,6 +38,8 @@ export interface CreneauAffiche {
   horairesDemiJournee?: string;
   /** Mentions propres À CE créneau — jamais celles d'un autre. */
   mentions: string[];
+  /** Version de `mentions`, transmise avec la signature : le serveur refuse une page périmée. */
+  mentionVersion: string;
   /** Habillage 2027 : dessinées par la page (`EtiquetteEmargement2027.tsx`), affichage seulement. */
   etiquette?: React.ReactNode;
   precision?: React.ReactNode;
@@ -65,6 +68,7 @@ export interface EmargementFormProps {
     methode: "canvas" | "confirmation_accessible";
     imageDataUrl?: string;
     nomConfirme?: string;
+    mentionVersionAffichee: string;
   }) => Promise<{ ok: true; signatureId: string } | { ok: false; raison: string; message: string }>;
 }
 
@@ -89,14 +93,13 @@ export function EmargementForm({
   const [image, setImage] = useState<string | null>(null);
   const [nom, setNom] = useState("");
   const [atteste, setAtteste] = useState(false);
-  const [erreur, setErreur] = useState<string | null>(null);
-  const [isPending, startTransition] = useTransition();
+  const { enCours: isPending, demarrer, signaler, lier, alerte } = useErreurChamp();
 
   function reinitialiser() {
     setImage(null);
     setNom("");
     setAtteste(false);
-    setErreur(null);
+    signaler();
   }
 
   function ouvrir(id: string) {
@@ -107,17 +110,18 @@ export function EmargementForm({
 
   const pretASigner = accessible ? atteste && nom.trim() !== "" : image !== null;
 
-  function envoyer(creneauId: string) {
-    setErreur(null);
-    startTransition(async () => {
+  function envoyer(creneau: CreneauAffiche) {
+    signaler();
+    demarrer(async () => {
       const r = await signerAction({
         token,
-        creneauId,
+        creneauId: creneau.id,
         methode: accessible ? "confirmation_accessible" : "canvas",
         ...(accessible ? { nomConfirme: nom } : { imageDataUrl: image ?? "" }),
+        mentionVersionAffichee: creneau.mentionVersion,
       });
       if (!r.ok) {
-        setErreur(r.message);
+        signaler(r.message, r.raison);
         return;
       }
       setOuvert(null);
@@ -227,6 +231,7 @@ export function EmargementForm({
                         onChange={(e) => setNom(e.target.value)}
                         autoComplete="name"
                         className="rounded-md border border-gray-400 px-3 py-2"
+                        {...lier("nom_requis", "nom_non_concordant")}
                       />
                     </label>
 
@@ -257,11 +262,7 @@ export function EmargementForm({
                   />
                 )}
 
-                {erreur !== null && (
-                  <p role="alert" className="mt-3 text-sm text-red-700">
-                    {erreur}
-                  </p>
-                )}
+                {alerte("mt-3 text-sm text-red-700")}
 
                 {!pretASigner && (
                   <p id={`aide-valider-${c.id}`} className="text-fg-muted mt-3 text-sm">
@@ -274,7 +275,7 @@ export function EmargementForm({
                 <div className="mt-4 flex flex-wrap gap-3">
                   <button
                     type="button"
-                    onClick={() => envoyer(c.id)}
+                    onClick={() => envoyer(c)}
                     disabled={!pretASigner || isPending}
                     aria-describedby={!pretASigner ? `aide-valider-${c.id}` : undefined}
                     className="bg-terracotta hover:bg-terracotta-deep rounded-md px-4 py-2 text-sm font-medium text-white disabled:opacity-50"

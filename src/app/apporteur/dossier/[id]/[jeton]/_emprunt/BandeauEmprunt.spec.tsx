@@ -1,7 +1,7 @@
 /**
  * « Voir en tant que » : le bandeau permanent et la garde côté navigateur.
  *   · le bandeau nomme la personne, offre « Quitter » et « Prolonger » ;
- *   · « Agir comme lui » (avec case de confirmation obligatoire) seulement pour un apporteur RÉEL
+ *   · « Agir à sa place » (avec case de confirmation obligatoire) seulement pour un apporteur RÉEL
  *     en consultation ; « Revenir en consultation » en mode action ; rien de tel pour un essai ;
  *   · aucun jeton dans le HTML ;
  *   · la garde arrête l'envoi d'un formulaire de l'espace en consultation (et le dit), laisse
@@ -34,16 +34,23 @@ const props = {
 afterEach(() => cleanup());
 
 describe("le bandeau", () => {
-  it("apporteur réel, consultation : nom, Quitter, Prolonger, « Agir comme lui » avec case obligatoire", () => {
+  it("apporteur réel, consultation : nom, Quitter, Prolonger, « Agir à sa place » avec case obligatoire", () => {
     const html = renderToStaticMarkup(<BandeauEmprunt {...props} />);
-    expect(html).toContain("Vous voyez l&#x27;espace de Camille Durand comme lui");
+    expect(html).toContain("Vous voyez l&#x27;espace de Camille Durand");
     expect(html).toContain("Quitter");
     expect(html).toContain("Prolonger 30 min");
-    expect(html).toContain("Agir comme lui");
+    expect(html).toContain("Agir à sa place");
     expect(html).toMatch(/<input type="checkbox" required="" [^>]*name="confirmation" value="oui"/);
     expect(html).toContain("Mode consultation");
     expect(html).not.toContain("Revenir en consultation");
     expect(html).not.toMatch(/[A-Za-z0-9_-]{43}/);
+  });
+  it("18 px, cibles de 44 px, et « lui » nulle part (M11)", () => {
+    const html = renderToStaticMarkup(<BandeauEmprunt {...props} />);
+    expect(html).not.toContain("text-[15px]");
+    expect(html).not.toMatch(/comme lui/);
+    expect(html).toContain("min-h-[44px]");
+    expect(html).toContain("py-2 leading-7");
   });
   it("mode action : « Revenir en consultation », plus de case", () => {
     const html = renderToStaticMarkup(<BandeauEmprunt {...props} mode="action" />);
@@ -51,10 +58,10 @@ describe("le bandeau", () => {
     expect(html).toContain("Revenir en consultation");
     expect(html).not.toContain('name="confirmation"');
   });
-  it("dossier d'essai : tout actif, ni « Agir comme lui » ni blocage", () => {
+  it("dossier d'essai : tout actif, ni « Agir à sa place » ni blocage", () => {
     const html = renderToStaticMarkup(<BandeauEmprunt {...props} essai />);
     expect(html).toContain("Dossier d&#x27;essai : tout est actif");
-    expect(html).not.toContain("Agir comme lui");
+    expect(html).not.toContain("Agir à sa place");
   });
 });
 

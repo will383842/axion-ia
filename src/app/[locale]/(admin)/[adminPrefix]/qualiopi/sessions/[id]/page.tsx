@@ -117,6 +117,7 @@ import {
 import { contresignerPieceAction } from "@/server/actions/qualiopi/piece-signature";
 import { champsIdentiteManquants } from "@/server/qualiopi/documents/conformite";
 import { getOrganismeIdentite } from "@/server/qualiopi/documents/organisme";
+import { mentionContresignature } from "@/server/qualiopi/documents/signature/mention-contresignature";
 import type { TrainingSessionStatut } from "../../../../../../../../prisma/generated/client";
 import { AncresHubSession } from "@/features/admin-qualiopi/session-hub/AncresHubSession";
 import {
@@ -1325,6 +1326,7 @@ export default async function SessionHubPage({ params, searchParams }: PageProps
                       signatures={signaturesParPiece.get(d.id) ?? []}
                       emettreAction={emettreLienSignatureAction}
                       revoquerLiensAction={revoquerLiensSignatureAction}
+                      mentionOrganisme={mentionContresignature(d, identiteOf.raisonSociale)}
                       contresignerAction={contresignerPieceAction}
                       envoyerParEmailAction={envoyerLienSignatureParEmailAction}
                     />
@@ -1352,6 +1354,7 @@ export default async function SessionHubPage({ params, searchParams }: PageProps
                   parties={etatReleveConsole.parties}
                   peutAgir={etatReleveConsole.peutAgir}
                   mentions={etatReleveConsole.mentions}
+                  mentionVersion={etatReleveConsole.mentionVersion}
                   plafondProbant={etatReleveConsole.plafondProbant}
                   libelleBouton="Viser le relevé"
                   labelSignature="Visa du responsable pédagogique"
@@ -1397,6 +1400,7 @@ export default async function SessionHubPage({ params, searchParams }: PageProps
                   peutAgir={etatLettreConsole.peutAgir}
                   motifBlocage={etatLettreConsole.motifBlocage}
                   mentions={etatLettreConsole.mentions}
+                  mentionVersion={etatLettreConsole.mentionVersion}
                   plafondProbant={etatLettreConsole.plafondProbant}
                   libelleBouton="Contresigner la lettre de mission"
                   labelSignature="Signature pour l'organisme de formation"

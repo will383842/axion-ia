@@ -115,6 +115,7 @@ const saisie = {
   formationIds: [FORMATION],
   orangeVerifie: false,
   motifOrange: null,
+  mentionVersionAffichee: "doc-v4",
 };
 
 beforeEach(() => {

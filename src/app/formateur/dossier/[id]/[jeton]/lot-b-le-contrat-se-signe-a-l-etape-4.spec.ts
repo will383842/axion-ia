@@ -19,6 +19,7 @@ const h = vi.hoisted(() => ({
   signer: vi.fn(),
   accuse: vi.fn(),
   pdf: vi.fn(),
+  mention: vi.fn(),
   registre: vi.fn(),
   controle: vi.fn(),
   alerte: vi.fn(),
@@ -46,6 +47,7 @@ vi.mock("@/server/qualiopi/formateurs-independants/contrat-dans-le-dossier", () 
     return h.signer(...a);
   },
   lienPdfContratDossier: (...a: unknown[]) => h.pdf(...a),
+  mentionContratDossier: (...a: unknown[]) => h.mention(...a),
 }));
 vi.mock("@/server/qualiopi/formateurs-independants/accuse-dossier", () => ({
   envoyerAccuseDossier: (...a: unknown[]) => {
@@ -131,6 +133,7 @@ beforeEach(() => {
   h.accuse.mockResolvedValue("envoye");
   h.demander.mockResolvedValue({ ok: true, destinataireMasque: "c***@e***.fr" });
   h.pdf.mockResolvedValue("https://r2.example/contrat.pdf");
+  h.mention.mockResolvedValue({ version: "doc-v4", textes: ["Mention."] });
   h.controle.mockResolvedValue({ ok: true });
   h.alerte.mockResolvedValue(undefined);
   h.ecran.mockReturnValue("ok");
@@ -157,6 +160,7 @@ describe("étape 4, contrat à signer dans le dossier", () => {
       ok: true,
       adresse: "c***@e***.fr",
       pdfUrl: "https://r2.example/contrat.pdf",
+      mention: { version: "doc-v4", textes: ["Mention."] },
     });
     expect(h.demander.mock.calls[0]![0]).toMatchObject({ id: T, siret: "12345678900011" });
   });
@@ -203,6 +207,13 @@ describe("étape 4, contrat à signer dans le dossier", () => {
     expect(h.signer.mock.calls[0]![1]).toBe("123456");
     expect(h.ordre).toEqual(["signer", "envoyerDossier", "controle", "F11", "F10"]);
     expect(h.accuse.mock.calls[0]![1]).toBe("doc-1");
+  });
+
+  it("la version de la mention affichée va au service, qui la compare", async () => {
+    await signerEtEnvoyerDossierAction(
+      fd({ certifie: "1", accepte: "1", code: "123456", mentionVersionAffichee: "affichee" }),
+    );
+    expect(h.signer.mock.calls[0]![3]).toBe("affichee");
   });
 
   it("signature refusée (code faux) : le dossier ne part pas", async () => {

@@ -171,6 +171,11 @@ export async function signerConvention(
   ]);
 }
 
+/** La version de la mention que l'écran de signature affiche, et renvoie avec la signature. */
+export function versionAffichee(pilote: Pilote): Promise<string> {
+  return pilote.appeler<string>("./missions-aides-serveur.ts", "versionMentionDocument", []);
+}
+
 /** « Signer ma lettre », depuis l'espace connecté (signature accessible, sans tracé). */
 export async function signerMaLettre(
   pilote: Pilote,
@@ -180,7 +185,13 @@ export async function signerMaLettre(
   return pilote.appeler(
     M.lettre,
     "signerLettreMissionFormateurAction",
-    [{ documentGenereId: lettreId, methode: "confirmation_accessible" }],
+    [
+      {
+        documentGenereId: lettreId,
+        methode: "confirmation_accessible",
+        mentionVersionAffichee: await versionAffichee(pilote),
+      },
+    ],
     { formateurId: trainerId },
   );
 }
@@ -194,7 +205,13 @@ export async function contresignerLettre(
   return pilote.appeler(
     M.lettre,
     "contresignerLettreMissionAction",
-    [{ documentGenereId: lettreId, methode: "confirmation_accessible" }],
+    [
+      {
+        documentGenereId: lettreId,
+        methode: "confirmation_accessible",
+        mentionVersionAffichee: await versionAffichee(pilote),
+      },
+    ],
     { admin: monde.admin },
   );
 }

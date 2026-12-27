@@ -20,6 +20,8 @@ export const CSS_FICHE_V4_MOBILE =
   // Services : cartes compactes (titre + flèche), le texte reste dans le HTML.
   ".fv4 .sv{grid-template-columns:minmax(0,1fr) auto;gap:0 14px;padding:8px 18px;min-height:60px}" +
   ".fv4 .sv .ill,.fv4 .sv p{display:none}.fv4 .sv h3{font-size:1.125rem}.fv4 .sv .lt{justify-self:end;white-space:nowrap}" +
+  // Sous 380 px, le titre et son lien ne tiennent plus côte à côte (l'un passait sur l'autre) : le lien va dessous.
+  "@media(max-width:379px){.fv4 .sv{grid-template-columns:minmax(0,1fr);padding:14px 18px 4px}.fv4 .sv .lt{justify-self:start}}" +
   // Légende de la carte : compacte sur téléphone (puces 14 px, deux colonnes), jamais masquée.
   ".fv4 .leg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px;font-size:1rem}" +
   ".fv4 .leg svg{width:14px;height:14px}" +

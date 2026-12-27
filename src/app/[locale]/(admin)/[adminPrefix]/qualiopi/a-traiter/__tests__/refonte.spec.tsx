@@ -71,6 +71,9 @@ vi.mock("@/components/admin/qualiopi/RelancerSignatureButton", () => ({
 vi.mock("@/components/admin/qualiopi/ContresignerLotButton", () => ({
   ContresignerLotButton: () => <button type="button">Contresigner le lot</button>,
 }));
+vi.mock("@/server/qualiopi/documents/organisme", () => ({
+  getOrganismeIdentite: async () => ({ raisonSociale: "Organisme Essai" }),
+}));
 vi.mock("@/components/admin/qualiopi/RelancerQuestionnaireButton", () => ({
   RelancerQuestionnaireButton: () => <button type="button">Relancer le questionnaire</button>,
 }));

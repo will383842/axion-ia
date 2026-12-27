@@ -310,6 +310,7 @@ export default async function EspaceFormateurAccueilPage({
                   motifBlocage={contrat.motifBlocage}
                   urlPiece={`/api/formateur/contrat-travail/${contrat.documentGenereId}`}
                   mentions={contrat.mentions}
+                  mentionVersion={contrat.mentionVersion}
                   plafondProbant={contrat.plafondProbant}
                   libelleBouton="Signer mon contrat de travail"
                   labelSignature="Signature du salarié"
@@ -356,6 +357,7 @@ export default async function EspaceFormateurAccueilPage({
                   motifBlocage={lettre.motifBlocage}
                   urlPiece={`/api/formateur/lettre-mission/${lettre.documentGenereId}`}
                   mentions={lettre.mentions}
+                  mentionVersion={lettre.mentionVersion}
                   plafondProbant={lettre.plafondProbant}
                   libelleBouton="Signer la lettre de mission"
                   labelSignature="Signature du formateur"

@@ -151,7 +151,7 @@
             "points": [
               "La société établit le devis puis la facture.",
               "Le commercial suit sa commission dans son espace personnel.",
-              "Le virement part 30 jours au plus après l'encaissement complet."
+              "Le virement part après l'encaissement complet, dans le délai écrit dans le contrat."
             ]
           },
           {
@@ -205,7 +205,7 @@
     },
     {
       "question": "Peut-il donner un tarif si le responsable insiste ?",
-      "reponse": "Non. Il renvoie la question à la société, seule habilitée à répondre sur le prix et le contenu.",
+      "reponse": "Il renvoie vers la page de l'offre, où le prix est affiché. Il ne discute rien : la société répond aux questions.",
       "sources": [
         {
           "type": "site",

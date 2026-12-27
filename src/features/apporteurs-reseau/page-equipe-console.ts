@@ -9,6 +9,7 @@ import "server-only";
  */
 import { prisma } from "@/lib/prisma";
 import { estTableAbsente } from "@/lib/commercial-application/reponse-entrante";
+import { empreintePhotoVue } from "@/server/equipe/photo-variantes";
 
 import { maPageV2Active } from "./interrupteur-ma-page-v2";
 import { eligibiliteAccordV2, eligibiliteInvitationPage } from "./page-equipe-invitation";
@@ -27,6 +28,8 @@ export interface PageEquipeDeLApporteur {
   readonly photo: "aucune" | "a_valider" | "validee" | "a_refaire";
   /** Une vraie photo est conservée ET n'a pas été retirée de l'affichage : la console peut la montrer. */
   readonly photoAffichee: boolean;
+  /** Repère de la photo montrée (`empreintePhotoVue`), rendu à l'action « Retirer la photo ». */
+  readonly photoVue?: string | null;
   /** Phrase du motif du dernier refus de photo, tant que la photo est « à refaire ». */
   readonly motifPhoto: string | null;
   readonly accordLe: Date | null;
@@ -100,6 +103,7 @@ export function pageEquipeDepuisLigne(l: Ligne | null): PageEquipeDeLApporteur {
     slug: l.slug,
     photo,
     photoAffichee: photo !== "aucune" && l.photoKind === "reelle" && Boolean(l.photoUrl256),
+    photoVue: l.photoUrl256 ? empreintePhotoVue(l.photoUrl256) : null,
     motifPhoto:
       photo === "a_refaire" && l.photoRefusMotif ? texteMotifRefusPhoto(l.photoRefusMotif) : null,
     accordLe: l.pageClauseAccordAt ?? l.publicationConsentAt,

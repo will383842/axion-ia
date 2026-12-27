@@ -5,7 +5,7 @@
  *      déplacement des personnes. Une table ajoutée et oubliée fait échouer la PR.
  *   2. Comportement, sur la base en mémoire. Les clés et la cascade sont prouvées sur Postgres :
  *      `tests/integration/emails-manuels/espace-client-et-fusion.spec.ts`.
- *   3. Aucun code ne crée encore d'accès, et seule une liste fermée de fichiers nomme ces tables.
+ *   3. Seuls les services d'accès (lot L4) créent un accès ; une liste fermée de fichiers nomme ces tables.
  */
 
 import { readdirSync, readFileSync } from "node:fs";
@@ -349,7 +349,7 @@ describe("un interblocage est rejoué, sans effet double", () => {
   });
 });
 
-// ── 3. Aucun créateur d'accès ────────────────────────────────────────────────
+// ── 3. Les seuls créateurs d'accès ───────────────────────────────────────────
 
 const CREE_UN_ACCES =
   /\.\s*espaceClient(?:Membre|Lien|Session)\s*\.\s*(?:create|upsert)|\bespaceClientMembres\s*:\s*\{\s*(?:create|connect|upsert)|insert\s+into\s+(?:"?public"?\.)?"?espace_client_/i;
@@ -358,18 +358,36 @@ const CREE_UN_ACCES =
 const NOMME_UN_ACCES = /espace_?client_?(?:membre|lien|session)/i;
 
 /** Les SEULS fichiers qui peuvent nommer ces tables. Un ajout se justifie en relecture. */
+const SERVICES = "src/server/espace-client/";
+const CREATEURS = ["entrer.ts", "inviter.ts", "liens.ts"].map((f) => `${SERVICES}acces/${f}`);
 const FICHIERS_PERMIS = [
   `${DOSSIER}couper-acces-espace-client.ts`,
   "src/lib/rgpd-dossier-client.ts",
   "src/lib/rgpd-erase.ts",
+  // L5 : `console.ts` et `rouvrir.ts` lisent les listes de la fiche ; `modifier.ts` change rôle et adresse,
+  // crée via `liens.ts`.
+  ...[
+    "console.ts",
+    "demander.ts",
+    "membre.ts",
+    "modifier.ts",
+    "retirer.ts",
+    "rouvrir.ts",
+    "session.ts",
+  ].map((f) => `${SERVICES}acces/${f}`),
+  ...CREATEURS,
+  // Le libellé d'un bloquant : supprimer une fiche ou une personne qui a eu un accès est refusé.
+  `${DOSSIER}suppression-manuelle.ts`,
   // Le NOM du gabarit d'e-mail « espace-client-lien », pas la table.
   "src/lib/email/templates/espace-client-acces.tsx",
   "src/lib/email/templates/espace-client-noms.ts",
   "src/lib/email/templates/index.tsx",
   "src/server/email/outbox-policy.ts",
+  // Le nom du cookie de session, pas la table.
+  `${SERVICES}routes.ts`,
 ].sort();
 
-describe("aucun code ne crée encore d'accès", () => {
+describe("un accès ne se crée que dans les services de l'espace client", () => {
   const sources = ["src", "scripts"].flatMap((racine) =>
     readdirSync(path.join(RACINE, racine), { recursive: true, encoding: "utf8" })
       .map((f) => `${racine}/${f.replaceAll("\\", "/")}`)
@@ -382,8 +400,13 @@ describe("aucun code ne crée encore d'accès", () => {
     expect(sources.sort()).toEqual(FICHIERS_PERMIS);
   });
 
-  it("le premier créateur (lot L4) branche d'abord l'export et l'effacement RGPD", () => {
-    expect(sources.filter((f) => CREE_UN_ACCES.test(lire(f)))).toEqual([]);
+  it("un créateur par table, et l'effacement comme l'export sont branchés", () => {
+    expect(sources.filter((f) => CREE_UN_ACCES.test(lire(f)))).toEqual(CREATEURS);
+    expect(lire("src/lib/rgpd-erase.ts")).toContain("retirerPersonnesEspaceClient(");
+    for (const modele of ["espaceClientMembre", "espaceClientLien", "espaceClientSession"]) {
+      expect(lire(`${DOSSIER}couper-acces-espace-client.ts`)).toContain(`.${modele}.updateMany(`);
+      expect(lire("src/lib/rgpd-dossier-client.ts")).toContain(`.${modele}.findMany(`);
+    }
   });
 
   it.each([

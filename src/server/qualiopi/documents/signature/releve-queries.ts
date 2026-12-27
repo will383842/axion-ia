@@ -23,7 +23,7 @@
 import { prisma } from "@/lib/prisma";
 import { getOrganismeIdentite } from "@/server/qualiopi/documents/organisme";
 import { partiesRequisesPour, circuitPour } from "./parties-requises";
-import { mentionCompleteDocument } from "./mentions-document";
+import { MENTION_VERSION_DOCUMENT, mentionCompleteDocument } from "./mentions-document";
 import type { PartieSignataire } from "./document-signature-hash";
 
 /** Une partie du circuit, et où elle en est. */
@@ -53,6 +53,8 @@ export interface EtatSignatureReleve {
   pourPartie: PartieSignataire;
   /** Texte EXACT présenté au formateur, dans l'ordre d'affichage. */
   mentions: string[];
+  /** Version de `mentions` : l'écran la renvoie avec la signature (`refusSiMentionPerimee`). */
+  mentionVersion: string;
   /**
    * 🔴 Le plafond probant, affiché à l'écran et non seulement documenté.
    *
@@ -237,7 +239,10 @@ async function lireEtat(sessionId: string, lecteur: Lecteur): Promise<EtatSignat
       // Canal MAISON : la mention doit porter le plafond probant. En canal
       // fournisseur elle serait fausse — un certificat est bien remis.
       true,
+      false,
+      MENTION_VERSION_DOCUMENT,
     ),
+    mentionVersion: MENTION_VERSION_DOCUMENT,
     plafondProbant:
       "Le relevé porte deux signatures internes à l'organisme. Lorsque le formateur et le responsable pédagogique sont la même personne, elles attestent deux qualités distinctes et non un double contrôle indépendant.",
   };

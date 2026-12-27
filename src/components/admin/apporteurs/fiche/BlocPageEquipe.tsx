@@ -3,7 +3,10 @@
 
 import Link from "next/link";
 
+import { MOTIFS_RETRAIT } from "@/app/[locale]/(admin)/[adminPrefix]/apporteurs/photos/libelles";
+
 import { AdminCard } from "@/components/admin/ui";
+import { consoleV10Active } from "@/features/apporteurs-reseau/design-v10/interrupteur-console-v10";
 import type {
   EtatPageEquipe,
   FicheEquipeALier,
@@ -11,6 +14,7 @@ import type {
 } from "@/features/apporteurs-reseau/page-equipe-console";
 
 import { phraseMotifSansInvitation } from "@/features/apporteurs-reseau/page-equipe-invitation-motifs";
+import { MOTIFS_RETRAIT_PHOTO_CONSOLE } from "@/features/apporteurs-reseau/page-equipe-regles";
 import {
   demanderNouvelAccordAction,
   inviterACreerSaPageAction,
@@ -88,6 +92,11 @@ export function BlocPageEquipe({
                     membreId={page.membreId}
                     apporteurId={apporteurId}
                     etat={page.photo}
+                    photoVue={page.photoVue ?? ""}
+                    motifs={MOTIFS_RETRAIT_PHOTO_CONSOLE.map((code) => ({
+                      code,
+                      libelle: MOTIFS_RETRAIT[code],
+                    }))}
                   />
                 </dd>
               ) : null}
@@ -113,6 +122,16 @@ export function BlocPageEquipe({
           </>
         ) : null}
       </dl>
+      {peutPhoto && apporteurId && page.etat !== "aucune" && consoleV10Active() ? (
+        <p>
+          <Link
+            className="inline-flex min-h-[44px] items-center underline"
+            href={`${base}/apporteurs/photos/${apporteurId}`}
+          >
+            Historique des photos
+          </Link>
+        </p>
+      ) : null}
       {page.refusLe ? (
         <p className="mt-1">A indiqué ne pas souhaiter de page (le {JOUR(page.refusLe)}).</p>
       ) : null}

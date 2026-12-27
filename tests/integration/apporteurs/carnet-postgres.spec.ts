@@ -35,7 +35,14 @@ import {
   retirerEntreprise,
   type EcritureCarnet,
 } from "@/features/apporteurs-reseau/carnet/service";
+import {
+  ajouterALaListe,
+  empreinteTelephone,
+  lireMaListe,
+  modifierNote,
+} from "@/features/apporteurs-reseau/ma-liste";
 import { prisma } from "@/lib/prisma";
+import { viderListeEtCarnet } from "@/lib/rgpd-erase";
 
 const SIREN = "732829320";
 const SIRET = "73282932000074";
@@ -212,6 +219,67 @@ describe("effacements de l'apporteur", () => {
     // Le carnet des autres n'a pas bougé.
     expect((await lireCarnet(a))[0]?.personnes).toHaveLength(1);
   });
+});
+
+describe("relecture 5393-A", () => {
+  it("la personne notée avec son seul téléphone est effacée, pas celle d'un autre numéro", async () => {
+    const x = randomUUID();
+    const liste = cree(await ajouterEntreprise(x, { entreprise: "Une" }));
+    const p1 = cree(await ajouterPersonne(x, liste, { nom: "A", telephone: "06 11 11 11 11" }));
+    const p2 = cree(await ajouterPersonne(x, liste, { nom: "B", telephone: "06 22 22 22 22" }));
+    const t1 = (await transmission(x, liste, p1)).id;
+    const t2 = (await transmission(x, liste, p2)).id;
+
+    await viderListeEtCarnet({ phoneHash: empreinteTelephone("+33 6 11 11 11 11")! });
+
+    const fiche = (id: string) =>
+      prisma.apporteurListeInterlocuteur.findUniqueOrThrow({ where: { id } });
+    const envoi = (id: string) => prisma.apporteurTransmission.findUniqueOrThrow({ where: { id } });
+    expect(await fiche(p1)).toMatchObject({ ...FICHE_VIDE, effaceLe: expect.any(Date) });
+    expect((await envoi(t1)).etat).toBe("retiree");
+    expect((await fiche(p2)).nom).not.toBeNull();
+    expect((await envoi(t2)).etat).toBe("a_envoyer");
+  });
+
+  it("un texte qui commence comme un chiffré est refusé, note de « Ma liste » comprise", async () => {
+    const x = randomUUID();
+    const liste = cree(await ajouterEntreprise(x, { entreprise: "Une" }));
+    for (const saisie of [
+      { nom: "enc:v1:abc" },
+      { nom: "\u0001enc:v1:abc" },
+      { nom: "N", prenom: " enc:v1:abc" },
+      { nom: "N", fonction: "enc:v1:abc" },
+    ])
+      expect(await ajouterPersonne(x, liste, saisie)).toEqual(refuse("champ"));
+    const note = "\u0001 enc:v1:abc";
+    expect(await ajouterALaListe(x, { nom: "Deux", ville: "", note })).toBe(false);
+    expect(await modifierNote(x, liste, note)).toBe(false);
+    expect((await lireCarnet(x)).map((e) => e.entreprise)).toEqual(["Une"]);
+    expect((await lireMaListe(x))[0]?.note).toBeNull();
+  });
+
+  it("un émoji coupé à la limite ne laisse pas une moitié de caractère", async () => {
+    const x = randomUUID();
+    const nom = "a".repeat(199);
+    const liste = cree(await ajouterEntreprise(x, { entreprise: `${nom}😀` }));
+    cree(await ajouterPersonne(x, liste, { nom: "N", fonction: `${"b".repeat(119)}😀` }));
+    const [lue] = await lireCarnet(x);
+    expect(lue?.entreprise).toBe(nom);
+    expect(lue?.personnes[0]?.fonction).toBe("b".repeat(119));
+  });
+
+  it("aucune personne ne survit à un retrait fait en même temps", async () => {
+    const x = randomUUID();
+    for (let i = 0; i < 100; i++) {
+      const liste = cree(await ajouterEntreprise(x, { entreprise: `E${i}` }));
+      await Promise.all([ajouterPersonne(x, liste, { nom: "N" }), retirerEntreprise(x, liste)]);
+    }
+    expect(
+      await prisma.apporteurListeInterlocuteur.count({
+        where: { apporteurId: x, effaceLe: null },
+      }),
+    ).toBe(0);
+  }, 60_000);
 });
 
 describe("interrupteur éteint", () => {

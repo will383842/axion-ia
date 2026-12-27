@@ -44,3 +44,5 @@
 .esp .reprise .note-r>label:has(:focus-visible){outline:3px solid var(--mocha);outline-offset:2px}
 /* Émargement : la demi-journée ouverte se voit au premier coup d'œil. */
 .esp .feuille li[data-ouvert]{border:2px solid var(--tc)}
+/* « Signaler un besoin d'aménagement » : au téléphone étroit, l'exemple du champ tient en entier. */
+@media (max-width:389px){.esp .card textarea#besoin-adaptation{min-height:200px}}
