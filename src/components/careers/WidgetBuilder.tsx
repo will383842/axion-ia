@@ -152,7 +152,7 @@ export function WidgetBuilder({ locale, baseUrl, cities }: WidgetBuilderProps) {
               id={cityId}
               value={city}
               onChange={(e) => setCity(e.target.value)}
-              className="border-border focus:border-terracotta mt-2 w-full rounded-xl border bg-transparent px-3 py-2 text-sm outline-none"
+              className="border-border focus:border-terracotta mt-2 min-h-11 w-full rounded-xl border bg-transparent px-3 py-2 text-sm outline-none"
               aria-label={isFr ? "Filtrer par ville" : "Filter by city"}
             >
               <option value="">
@@ -195,7 +195,7 @@ export function WidgetBuilder({ locale, baseUrl, cities }: WidgetBuilderProps) {
               max={12}
               value={count}
               onChange={(e) => setCount(Number(e.target.value))}
-              className="accent-terracotta w-full"
+              className="accent-terracotta h-11 w-full"
             />
             <span className="border-border w-8 shrink-0 rounded-md border text-center text-sm font-semibold">
               {count}
@@ -210,15 +210,15 @@ export function WidgetBuilder({ locale, baseUrl, cities }: WidgetBuilderProps) {
         </p>
         <p className="border-border text-fg-muted mt-4 rounded-xl border border-dashed p-3 text-xs">
           {isFr
-            ? "Le code inclut un petit lien « Offres d'emploi par Axion-IA.com ». Merci de le conserver — c'est gratuit en échange de ça 🙏."
-            : "The code includes a small “Job openings by Axion-IA.com” link. Please keep it — that's the only thing we ask in return 🙏."}
+            ? "Le code inclut un petit lien « Offres d'emploi par Axion-IA.com ». Merci de le conserver : c'est gratuit en échange."
+            : "The code includes a small “Job openings by Axion-IA.com” link. Please keep it: that's the only thing we ask in return."}
         </p>
       </div>
 
       {/* ───────── Formats + aperçus ───────── */}
       <div className="space-y-8">
         <FormatCard
-          label={isFr ? "Format 1 — iframe (le plus simple)" : "Format 1 — iframe (simplest)"}
+          label={isFr ? "Format 1 : iframe (le plus simple)" : "Format 1: iframe (simplest)"}
           help={
             isFr
               ? "Collez ce code là où vous voulez afficher les offres. Hauteur fixe."
@@ -232,7 +232,7 @@ export function WidgetBuilder({ locale, baseUrl, cities }: WidgetBuilderProps) {
         />
         <FormatCard
           label={
-            isFr ? "Format 2 — script (auto-redimensionné)" : "Format 2 — script (auto-resizing)"
+            isFr ? "Format 2 : script (auto-redimensionné)" : "Format 2: script (auto-resizing)"
           }
           help={
             isFr

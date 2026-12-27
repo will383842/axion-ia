@@ -36,7 +36,7 @@ import {
 import { elargirAuxContacts } from "./destinataires";
 import { AVANT_APERCU, BLOCAGES, blocageEnvoi } from "./eligibilite";
 import { choixDeLaFiche, estFicheClient, type ChoixFiche } from "./fiche";
-import { memeNomRenseigne } from "./information";
+import { effacementConstate, memeNomRenseigne } from "./information";
 import { prestationRefusee } from "./projet";
 import { OPTIONS_TRANSACTION, brouillonNeutralise, lireEmailVerrouille } from "./verrou-email";
 
@@ -86,6 +86,7 @@ type Ligne = NonNullable<Awaited<ReturnType<typeof lire>>>;
 const BLOCAGES_MASQUES: ReadonlySet<string> = new Set([
   BLOCAGES.effacement,
   BLOCAGES.effacee,
+  BLOCAGES.personneEffacee,
   BLOCAGES.verification,
 ]);
 
@@ -134,7 +135,13 @@ async function personneEffacee(
         select: { id: true },
       }),
     ]);
-    return effacee !== null || demande !== null;
+    if (effacee !== null || demande !== null) return true;
+    // Même règle que le refus : un effacement constaté sur un e-mail déjà écrit à la personne.
+    return await effacementConstate({
+      empreintes: elargies[0]!,
+      contactId: l.contactId,
+      fiche: l,
+    });
   } catch (e) {
     console.error(
       "[email-manuel] vérification d'effacement impossible :",

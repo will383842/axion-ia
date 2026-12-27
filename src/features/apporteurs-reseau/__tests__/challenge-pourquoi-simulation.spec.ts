@@ -9,6 +9,7 @@ const h = vi.hoisted(() => ({
   e: null as unknown as Etat,
   essais: [] as string[],
   signaler: vi.fn(),
+  panne: false,
 }));
 vi.mock("@/lib/prisma", async () => {
   const f = await import("./challenge-constat-faux");
@@ -16,8 +17,10 @@ vi.mock("@/lib/prisma", async () => {
   return { prisma: f.creerPrisma(h.e) };
 });
 vi.mock("../paiement-integral", () => ({
-  lirePaiementsIntegrauxParFacture: async (ids: string[]) =>
-    new Map(ids.map((i) => [i, h.e.paiements.get(i) ?? null])),
+  lirePaiementsIntegrauxParFacture: async (ids: string[]) => {
+    if (h.panne) throw new Error("panne");
+    return new Map(ids.map((i) => [i, h.e.paiements.get(i) ?? null]));
+  },
 }));
 vi.mock("../alerte-interne", () => ({ alerteInterne: async () => true }));
 vi.mock("../signaler", () => ({ signalerErreurReseau: h.signaler }));
@@ -25,12 +28,16 @@ vi.mock("../dossiers-essai-lecture", () => ({
   idsDossiersEssai: async () => new Set(h.essais),
 }));
 
+import { prisma } from "@/lib/prisma";
+
 import { constaterChallenges } from "../challenge-constat";
 import {
   expliquerPrime,
   expliquerPrimePourApporteur,
+  reglementExclutToutDecompte,
   type ExplicationPrime,
 } from "../challenge-pourquoi";
+import { MOTIF_REFUS_RECOMPTE } from "../challenge-regles";
 import { simulerChallenge } from "../challenge-simulation";
 
 const APRES = new Date("2027-01-01T08:00:00Z"); // 1er janvier, Paris
@@ -56,6 +63,8 @@ beforeEach(() => {
   h.e.clients = [];
   h.e.apporteurs = [];
   h.essais = [];
+  h.panne = false;
+  h.signaler.mockClear();
   vi.stubEnv(CONSOLE, "true");
   vi.stubEnv(PALIERS, "true");
 });
@@ -347,6 +356,8 @@ describe("les conditions du règlement, comme au constat", () => {
     const x = await expliquer(A1);
     expect(x.palier).toEqual({ marche: 2, seuil: 6, montantHtCents: 33_300 });
     expect(x.regle).toMatchObject({ version: 1, empreinte: null, publieLe: null });
+    // Le règlement qui fonde la prime n'est plus lisible : ni nombre pour l'apporteur, ni faux motif.
+    expect([x.decompteInterdit, x.comparaison]).toEqual([true, null]);
   });
 });
 
@@ -418,9 +429,14 @@ describe("espace de l'apporteur", () => {
   });
 
   it("identifiants mal formés : « inconnue / inconnu », sans lire la base", async () => {
+    const lectures = [
+      vi.spyOn(prisma.challengePrime, "findUnique"),
+      vi.spyOn(prisma.challengeApporteur, "findUnique"),
+    ];
     expect(await expliquerPrime("abc")).toEqual(INCONNUE);
     expect(await expliquerPrime("")).toEqual(INCONNUE);
     expect(await simulerChallenge("abc")).toEqual({ ok: false, code: "inconnu" });
+    for (const l of lectures) expect(l).not.toHaveBeenCalled();
   });
 });
 
@@ -476,6 +492,164 @@ describe("ventes écartées : ce qu'on montre et ce qu'on tait", () => {
   });
 });
 
+describe("mêmes refus que le constat, un par un", () => {
+  beforeEach(troisNiveaux);
+
+  /** Le total simulé, puis ce que le constat laisse réellement à valider. */
+  async function simulePuisConstate(): Promise<[number, number]> {
+    const sim = (await lignes()).totalHtCents;
+    await constater();
+    const enAttente = [...h.e.primes, ...h.e.versements!].filter(
+      (x) => x["statut"] === "a_valider",
+    );
+    return [sim, enAttente.reduce((n, x) => n + (x["montantHtCents"] as number), 0)];
+  }
+
+  const palier2 = (o: Record<string, unknown>) =>
+    h.e.versements!.push({
+      id: "v2",
+      primeId: h.e.primes[0]!["id"],
+      palierRang: 2,
+      montantHtCents: 22_200,
+      commissionId: null,
+      decideePar: null,
+      motif: null,
+      ...o,
+    });
+
+  it.each<[string, number, () => void]>([
+    ["aucun obstacle", 22_200, () => {}],
+    [
+      "refusé par une personne",
+      0,
+      () => palier2({ statut: "refusee", decideePar: "adm", motif: "non" }),
+    ],
+    [
+      "personne effacée",
+      0,
+      () => (h.e.apporteurs![0]!["effaceLe"] = new Date("2026-12-28T10:00:00Z")),
+    ],
+    ["prime marquée effacée", 0, () => (h.e.primes[0]!["motif"] = "effacement RGPD")],
+    [
+      "commission de la prime annulée",
+      0,
+      () => (h.e.commissions.find((c) => c["id"] === "cp")!["statut"] = "annulee"),
+    ],
+  ])("complément, %s : %i centimes", async (_nom, attendu, obstacle) => {
+    commande(h.e, { apporteurId: A1, journees: 2 });
+    await constater();
+    valider();
+    h.e.apporteurs = [
+      { id: A1, signeParSocieteAt: new Date("2026-01-02T10:00:00Z"), resilieAt: null },
+    ];
+    commande(h.e, { apporteurId: A1, journees: 4 });
+    obstacle();
+    expect(await simulePuisConstate()).toEqual([attendu, attendu]);
+  });
+
+  it("prime refusée : rouverte si le constat l'avait refusée, jamais après une personne", async () => {
+    commande(h.e, { apporteurId: A1, journees: 2 });
+    await constater();
+    const refus = { statut: "refusee", motif: MOTIF_REFUS_RECOMPTE };
+    Object.assign(h.e.primes[0]!, refus, { decideePar: "adm" });
+    expect(await simulePuisConstate()).toEqual([0, 0]);
+    Object.assign(h.e.primes[0]!, refus, { decideePar: null });
+    expect(await simulePuisConstate()).toEqual([11_100, 11_100]);
+  });
+
+  it("autre prime du même niveau : refusée, ou à d'autres dates, elle ne gêne pas", async () => {
+    const autre = "5b0c7e0e-6f0e-4d57-9a64-0d9d6b1f4a11";
+    h.e.challenges.push({ ...challenge(), id: autre });
+    commande(h.e, { apporteurId: A1, journees: 2 });
+    h.e.primes = [{ id: "px", apporteurId: A1, challengeId: autre, statut: "refusee" }];
+    expect((await lignes()).totalHtCents).toBe(11_100);
+    h.e.primes[0]!["statut"] = "validee";
+    expect((await lignes()).totalHtCents).toBe(0);
+    Object.assign(h.e.challenges[1]!, {
+      debutLe: new Date("2026-10-01T00:00:00Z"),
+      finLe: new Date("2026-10-31T00:00:00Z"),
+    });
+    expect((await lignes()).totalHtCents).toBe(11_100);
+  });
+
+  it("prix minimum du serveur différent du règlement : refus, pas de montant", async () => {
+    vi.stubEnv("APPORTEUR_CHALLENGES_PRIX_MINIMUM_CENTS", "90000");
+    challenge()["reglement"] = "Le prix net de chaque Journée est d'au moins 1 000 € HT.";
+    commande(h.e, { apporteurId: A1, journees: 2 });
+    expect(await simulerChallenge(idChallenge(), APRES)).toEqual({
+      ok: false,
+      code: "prix_minimum",
+    });
+  });
+
+  it("lecture en panne : aucun chiffre, et l'erreur est signalée", async () => {
+    commande(h.e, { apporteurId: A1, journees: 2 });
+    await constater();
+    h.panne = true;
+    h.signaler.mockClear();
+    expect(await simulerChallenge(idChallenge(), APRES)).toEqual({ ok: false, code: "source" });
+    expect((await expliquer(A1)).comparaison).toBeNull();
+    expect(h.signaler).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("motifs et champs qui n'étaient gardés par aucun test", () => {
+  it("vente annulée d'un AUTRE apporteur : ni identifiant ni numéro", async () => {
+    commande(h.e, { apporteurId: A1, journees: 10 });
+    const g1 = commande(h.e, { apporteurId: A1, journees: 1, statut: "annulee" });
+    const g2 = commande(h.e, { apporteurId: A2, journees: 1, statut: "annulee" });
+    await constater();
+    const x = await expliquer(A1);
+    expect(x.comparaison!.ecartees.map((e) => e.factureId)).toEqual([g1]);
+    const numero = h.e.factures.find((f) => f["id"] === g2)!["numero"] as string;
+    expect(JSON.stringify(x)).not.toContain(numero);
+  });
+
+  it("hors période : la date d'abord, et jamais « case non cochée »", async () => {
+    commande(h.e, { apporteurId: A1, journees: 10 });
+    const hors = { apporteurId: A1, journees: 1, emiseAt: "2026-11-25T10:00:00Z" };
+    const annulee = commande(h.e, { ...hors, statut: "annulee" });
+    commande(h.e, { ...hors, journeeIa: false });
+    await constater();
+    const ecartees = (await expliquer(A1)).comparaison!.ecartees;
+    expect(ecartees.map((e) => [e.factureId, e.motif])).toEqual([[annulee, "hors_periode"]]);
+  });
+
+  it("sans prix minimum : remboursée en entier, ou en partie", async () => {
+    commande(h.e, { apporteurId: A1, journees: 10 });
+    const partie = commande(h.e, { apporteurId: A1, journees: 1, avoirHtCents: 100_000 });
+    const tout = commande(h.e, { apporteurId: A1, journees: 1, avoirHtCents: 150_000 });
+    await constater();
+    const ecartees = (await expliquer(A1)).comparaison!.ecartees;
+    expect(new Map(ecartees.map((e) => [e.factureId, e.motif]))).toEqual(
+      new Map([
+        [partie, "remboursee_en_partie"],
+        [tout, "remboursee"],
+      ]),
+    );
+  });
+
+  it("virement : numéro d'autofacture et date, à la console comme dans l'espace", async () => {
+    commande(h.e, { apporteurId: A1, journees: 10 });
+    await constater();
+    valider();
+    const verseeAt = new Date("2027-01-20T10:00:00Z");
+    Object.assign(h.e.commissions.at(-1)!, { autofactureNumero: "AF-7", verseeAt });
+    const attendu = { autofactureNumero: "AF-7", verseeLe: verseeAt };
+    expect((await expliquer(A1)).commissions).toEqual([expect.objectContaining(attendu)]);
+    expect((await espace(A1)).commissions).toEqual([expect.objectContaining(attendu)]);
+  });
+
+  it("« aucun décompte » : majuscules, espaces et accents décomposés", () => {
+    for (const t of ["Aucun  décompte n'est donné.", "ni aucun\ndécompte", "aucun décompte"])
+      expect([
+        reglementExclutToutDecompte(t),
+        reglementExclutToutDecompte(t.normalize("NFD")),
+      ]).toEqual([true, true]);
+    expect(reglementExclutToutDecompte("Le décompte est dans votre espace.")).toBe(false);
+  });
+});
+
 describe("garde : l'espace de l'apporteur n'appelle pas les fonctions de la console", () => {
   it("aucun fichier de src/app/apporteur n'importe la simulation ni `expliquerPrime`", () => {
     const racine = join(process.cwd(), "src/app/apporteur");
@@ -488,6 +662,18 @@ describe("garde : l'espace de l'apporteur n'appelle pas les fonctions de la cons
         readFileSync(join(racine, f), "utf8"),
       ),
     );
+    expect(fautifs).toEqual([]);
+  });
+
+  it("ni par un fichier relais : hors de la console, personne ne les nomme", () => {
+    const racine = join(process.cwd(), "src");
+    const permis =
+      /__tests__|\.spec\.|\(admin\)|components\/admin\/|-console\.ts$|challenge-(pourquoi|simulation)\.ts$/;
+    const fautifs = readdirSync(racine, { recursive: true, encoding: "utf8" })
+      .filter((f) => /\.tsx?$/.test(f) && !permis.test(f))
+      .filter((f) =>
+        /\bsimulerChallenge\b|\bexpliquerPrime\b/.test(readFileSync(join(racine, f), "utf8")),
+      );
     expect(fautifs).toEqual([]);
   });
 });

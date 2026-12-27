@@ -55,6 +55,8 @@ import {
   CONSIGNE_VERIFIER_ZEPTOMAIL,
   MENTION_ALERTE_ECARTEE,
   MOTIF_MANUEL_JAMAIS_PARTI,
+  MOTIF_MANUEL_TROP_ANCIEN,
+  PREFIXE_ISSUE_INCONNUE,
 } from "@/lib/email/reponse-manuelle-etat";
 import {
   AGE_APPROUVE_ABANDONNE_MIN,
@@ -1047,7 +1049,11 @@ async function tracerEmailsManuels(lot: EmailManuelSignale[]): Promise<EmailManu
       `E-mail mis en envoi le ${dateParis(r.misEnFileLe)}, fiche ${r.entiteType} ${r.entiteId}, ` +
       `référence ${r.emailManuelId}. ` +
       (inconnue
-        ? `On ne sait pas s'il est parti ; rien n'est renvoyé. ${CONSIGNE_VERIFIER_ZEPTOMAIL}`
+        ? `On ne sait pas s'il est parti ; rien n'est renvoyé. ${
+            r.motif === MOTIF_MANUEL_TROP_ANCIEN
+              ? r.motif.slice(PREFIXE_ISSUE_INCONNUE.length)
+              : CONSIGNE_VERIFIER_ZEPTOMAIL
+          }`
         : "Rien n'est parti et rien n'est renvoyé tout seul : son auteur peut réessayer.");
     console.error(`[email-sante] ⛔ ${titre} — ${message}`);
     try {

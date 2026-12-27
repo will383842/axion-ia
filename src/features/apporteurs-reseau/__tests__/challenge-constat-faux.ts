@@ -51,6 +51,7 @@ export function challenge(o: Record<string, unknown> = {}): Record<string, unkno
     primeHtCents: 200_000,
     reglement: "Règlement de test, sans condition de prix.",
     statut: "publie",
+    publieAt: new Date("2026-12-01T00:00:00Z"),
     archiveAt: null,
     ...o,
   };

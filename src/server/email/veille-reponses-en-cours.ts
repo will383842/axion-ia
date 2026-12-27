@@ -446,6 +446,8 @@ export interface EmailManuelSignale {
   entiteId: string;
   misEnFileLe: Date;
   issue: "rejouable" | "issue_inconnue";
+  /** Motif écrit sur la ligne par le worker (constante, aucune donnée de personne). */
+  motif?: string | null;
 }
 
 export interface VeilleManuels {
@@ -457,7 +459,7 @@ export interface VeilleManuels {
   tracesSansCloture: EmailManuelSignale[];
   /** File ou Redis illisible : aucune écriture n'a été faite. */
   mesureImpossible: boolean;
-  /** `echec` en issue inconnue écrits ailleurs (worker) et restés sans alerte : tracés ici. */
+  /** Issues inconnues écrites ailleurs (worker), en `echec` ou `retenu`, restées sans alerte. */
   signalees: EmailManuelSignale[];
 }
 
@@ -562,11 +564,15 @@ async function signalerIssuesInconnues(
   dejaCloses: readonly EmailManuelSignale[],
 ): Promise<EmailManuelSignale[]> {
   try {
+    const depuis = new Date(maintenant.getTime() - FENETRE_ECHECS_A_SIGNALER_MS);
     const lignes = await prisma.emailManuel.findMany({
       where: {
-        statut: "echec",
         motif: { startsWith: PREFIXE_ISSUE_INCONNUE },
-        echecLe: { gte: new Date(maintenant.getTime() - FENETRE_ECHECS_A_SIGNALER_MS) },
+        // Une ligne retenue puis notée « issue inconnue » n'a pas de date d'échec.
+        OR: [
+          { statut: "echec", echecLe: { gte: depuis } },
+          { statut: "retenu", modifieLe: { gte: depuis } },
+        ],
       },
       select: {
         id: true,
@@ -575,8 +581,9 @@ async function signalerIssuesInconnues(
         tentatives: true,
         misEnFileLe: true,
         modifieLe: true,
+        motif: true,
       },
-      orderBy: { echecLe: "desc" },
+      orderBy: { modifieLe: "desc" },
       take: BORNE_LECTURE,
     });
     const closes = new Set(dejaCloses.map((r) => r.emailManuelId));
@@ -610,6 +617,7 @@ async function signalerIssuesInconnues(
         entiteId: l.entiteId,
         misEnFileLe: l.misEnFileLe ?? l.modifieLe,
         issue: "issue_inconnue" as const,
+        motif: l.motif,
       }));
     return aSignaler.length > 0 ? await tracer(aSignaler) : [];
   } catch (e) {
