@@ -164,7 +164,8 @@ function publicPaths(r: {
   clientSector: string | null;
   serviceLine: string | null;
 }): string[] {
-  const p = new Set<string>(["/fr/avis", `/fr/avis/${r.slug}`, "/fr"]);
+  // Le plan des pages : le seuil d'affichage des avis peut être franchi (charte, dépôt).
+  const p = new Set<string>(["/fr/avis", `/fr/avis/${r.slug}`, "/fr", "/sitemap/pages.xml"]);
   if (r.citySlug) p.add(`/fr/avis/ville/${r.citySlug}`);
   if (r.departmentCode) p.add(`/fr/avis/departement/${r.departmentCode}`);
   if (r.clientSector) p.add(`/fr/avis/secteur/${r.clientSector}`);

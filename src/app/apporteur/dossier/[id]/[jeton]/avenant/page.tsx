@@ -2,7 +2,7 @@
 //
 // `/apporteur/dossier/<apporteurId>/<jeton>/avenant` : même garde de jeton que l'espace.
 //   · lien faux, révoqué, dossier inconnu, retiré, résilié ou non « signé » → 404 neutre ;
-//   · aucun avenant « propose » (ou un avenant retiré) → 404 neutre ;
+//   · aucun avenant (ou un avenant retiré) → « Aucune mise à jour ne vous attend. » ;
 //   · avenant « propose » → l'avenant personnalisé (version signée, date, empreinte SHA-256),
 //     le tableau des changements, le texte complet de la version cible (`ContratLisible`), les 2 cases de
 //     l'article 7 et les deux boutons ;
@@ -75,6 +75,9 @@ const AVENANT = {
   /** Avenant n° 2 : le même code, sans mot technique. */
   empreinteSimple: "Code qui identifie ce texte",
   changements: "Les changements",
+  aucunePastille: "Votre contrat",
+  aucune: "Aucune mise à jour ne vous attend.",
+  aucuneLigne: "Rien à faire de votre côté : votre contrat actuel continue de s'appliquer.",
   contratComplet: (v: string) => `Le contrat version ${v} (texte complet)`,
 } as const;
 
@@ -91,10 +94,21 @@ export default async function AvenantPage({ params }: PageProps) {
     where: { apporteurId: dossier.id },
     orderBy: { numero: "desc" },
   });
-  // Aucun avenant, ou un avenant retiré : rien à accepter.
-  if (!avenant || avenant.statut === "retire") notFound();
-
   const titre = TEXTES.bonjour(dossier.prenom);
+
+  // Aucun avenant, ou un avenant retiré : rien à accepter. On le dit : la personne arrive souvent
+  // par le bouton d'un ancien e-mail, et un 404 lui fait croire son lien perdu.
+  if (!avenant || avenant.statut === "retire") {
+    return (
+      <Coquille titre={titre}>
+        <EcranEtat
+          pastilleTexte={AVENANT.aucunePastille}
+          titre={AVENANT.aucune}
+          ligne={AVENANT.aucuneLigne}
+        />
+      </Coquille>
+    );
+  }
 
   if (avenant.statut === "decline") {
     return (
@@ -182,6 +196,13 @@ export default async function AvenantPage({ params }: PageProps) {
             : { avenantDeux: await lireAvenantDeuxEnVigueur(dossier.id) }),
         })
       : avenant.texteAvenant;
+  // La première ligne « # … » est le titre : `ContratLisible` ne connaît pas ce niveau et
+  // afficherait le signe. Affichage seulement, aucun mot du texte ne change.
+  const [, titreAvenant, corpsAvenant] = /^# (.+)\n([\s\S]*)$/.exec(texteAvenantLu) ?? [
+    "",
+    null,
+    texteAvenantLu,
+  ];
 
   return (
     <Coquille titre={titre}>
@@ -235,7 +256,10 @@ export default async function AvenantPage({ params }: PageProps) {
           {AVENANT.changements}
         </h2>
         <div className="bg-paper border-border mt-3 rounded-2xl border p-4">
-          <ContratLisible texte={texteAvenantLu} tableauxAuClavier={deux || trois} />
+          {titreAvenant ? (
+            <h3 className="mb-3 text-center font-serif text-[20px] font-medium">{titreAvenant}</h3>
+          ) : null}
+          <ContratLisible texte={corpsAvenant ?? ""} tableauxAuClavier={deux || trois} />
         </div>
       </section>
 
