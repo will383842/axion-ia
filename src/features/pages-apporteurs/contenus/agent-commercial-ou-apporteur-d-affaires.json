@@ -9,7 +9,10 @@
   "misAJour": "2026-12-26",
   "illustration": {
     "nom": "deux-cartes",
-    "mots": ["Mandat", "Signalement"],
+    "mots": [
+      "Mandat",
+      "Signalement"
+    ],
     "taille": "pme"
   },
   "sections": [
@@ -50,7 +53,11 @@
             "citation": "L'Apporteur ne discute, ne présente, ne chiffre et ne commente aucune condition de l'offre de la"
           }
         ],
-        "entetes": ["Question posée", "Réponse pour notre apporteur", "Agent commercial"],
+        "entetes": [
+          "Question posée",
+          "Réponse pour notre apporteur",
+          "Agent commercial"
+        ],
         "lignes": [
           [
             "Agit-il au nom de la société ?",
@@ -369,6 +376,16 @@
           "citation": "numéro SIREN valide et actif"
         }
       ]
+    },
+    {
+      "question": "Que faire si un mandant propose déjà des prestations d'intelligence artificielle ?",
+      "reponse": "Relisez d'abord votre mandat : représenter un concurrent demande souvent son accord. En cas de doute, posez-lui la question par écrit avant de déclarer une entreprise.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.8"
+        }
+      ]
     }
   ],
   "liens": [
@@ -401,7 +418,10 @@
       "phrase": "L'agent commercial négocie, et parfois conclut, au nom d'une entreprise et de façon permanente.",
       "adresseOfficielle": "https://entreprendre.service-public.gouv.fr/vosdroits/F37410",
       "luLe": "2026-12-27",
-      "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
+      "relecteurs": [
+        "Relecture Opus",
+        "Seconde lecture de la source"
+      ]
     }
   ],
   "challenges": {

@@ -9,7 +9,10 @@
   "misAJour": "2026-12-27",
   "illustration": {
     "nom": "journee",
-    "mots": ["À côté", "Vente par vente"],
+    "mots": [
+      "À côté",
+      "Vente par vente"
+    ],
     "taille": "pme"
   },
   "sections": [
@@ -363,6 +366,16 @@
           "citation": "**2.5** L'Apporteur supporte seul ses frais."
         }
       ]
+    },
+    {
+      "question": "Quel premier pas quand on n'a qu'une heure devant soi ?",
+      "reponse": "Notez trois dirigeants que vous croisez déjà : un client, un fournisseur, un voisin de bureau. Appelez celui qui parle le plus souvent de tâches répétitives et demandez-lui son accord.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.8"
+        }
+      ]
     }
   ],
   "liens": [
@@ -388,7 +401,11 @@
     "accent": "contacts",
     "texte": "Prenez rendez-vous pour voir comment cette activité s'installe à côté de la vôtre."
   },
-  "avantages": ["espace-personnel", "liberte", "arret-libre"],
+  "avantages": [
+    "espace-personnel",
+    "liberte",
+    "arret-libre"
+  ],
   "challenges": {
     "intertitre": "Un complément peut-il aussi rapporter des primes ?",
     "accent": "primes",

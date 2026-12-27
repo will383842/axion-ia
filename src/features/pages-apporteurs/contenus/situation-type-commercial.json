@@ -10,7 +10,11 @@
   "misAJour": "2026-12-27",
   "illustration": {
     "nom": "situation",
-    "mots": ["Une visite de suivi", "Un besoin entendu", "Une fiche remplie"],
+    "mots": [
+      "Une visite de suivi",
+      "Un besoin entendu",
+      "Une fiche remplie"
+    ],
     "taille": "pme"
   },
   "sections": [
@@ -265,6 +269,16 @@
           "type": "site",
           "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
           "citation": "Aucun versement ne peut intervenir sans numéro SIREN valide **et actif**"
+        }
+      ]
+    },
+    {
+      "question": "À quel moment de la visite aborder le sujet de l'IA ?",
+      "reponse": "Attendez la fin, une fois votre propre dossier réglé. Une remarque du client sur la saisie, les relances ou les plannings vous offre une entrée naturelle.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.8"
         }
       ]
     }

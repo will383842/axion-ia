@@ -9,7 +9,10 @@
   "misAJour": "2026-12-27",
   "illustration": {
     "nom": "porte",
-    "mots": ["Signaler", "Laisser conclure"],
+    "mots": [
+      "Signaler",
+      "Laisser conclure"
+    ],
     "taille": "pme"
   },
   "sections": [
@@ -192,7 +195,10 @@
             "citation": "Il ne se présente pas comme salarié, mandataire, agent ou représentant de la Société"
           }
         ],
-        "entetes": ["Mot entendu", "Ce qu'il faut regarder"],
+        "entetes": [
+          "Mot entendu",
+          "Ce qu'il faut regarder"
+        ],
         "lignes": [
           [
             "Salarié chargé des ventes",
@@ -202,7 +208,10 @@
             "Prescripteur",
             "Le mot a plusieurs sens : regardez s'il y a un contrat écrit et une commission."
           ],
-          ["Vendeur à domicile indépendant", "Un statut à part : voyez la page qui le compare."],
+          [
+            "Vendeur à domicile indépendant",
+            "Un statut à part : voyez la page qui le compare."
+          ],
           [
             "Mandataire",
             "Il agit au nom d'autrui ; notre apporteur n'a reçu aucun pouvoir de ce genre."
@@ -340,7 +349,7 @@
       ]
     },
     {
-      "question": "Quelle différence entre apporteur d'affaires et commercial ?",
+      "question": "Un apporteur d'affaires est-il un commercial salarié ?",
       "reponse": "Le commercial salarié vend au nom de son employeur, avec un contrat de travail. L'apporteur reste indépendant : il signale un contact et la société conduit la vente.",
       "sources": [
         {
@@ -406,25 +415,37 @@
       "phrase": "Il agit au nom d'autrui",
       "adresseOfficielle": "https://entreprendre.service-public.gouv.fr/vosdroits/F37410",
       "luLe": "2026-12-27",
-      "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
+      "relecteurs": [
+        "Relecture Opus",
+        "Seconde lecture de la source"
+      ]
     },
     {
       "phrase": "Oui. Service-Public, le site officiel de l'administration, décrit cette activité : l'apporteur rapproche une entreprise et un client, sans conclure de contrat au nom de l'une des parties.",
       "adresseOfficielle": "https://entreprendre.service-public.gouv.fr/vosdroits/F37410",
       "luLe": "2026-12-27",
-      "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
+      "relecteurs": [
+        "Relecture Opus",
+        "Seconde lecture de la source"
+      ]
     },
     {
       "phrase": "La même fiche précise qu'en cas de litige, le juge n'est pas tenu par le nom que les parties ont donné au contrat.",
       "adresseOfficielle": "https://entreprendre.service-public.gouv.fr/vosdroits/F37410",
       "luLe": "2026-12-27",
-      "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
+      "relecteurs": [
+        "Relecture Opus",
+        "Seconde lecture de la source"
+      ]
     },
     {
       "phrase": "Elle ajoute qu'un contrat d'apport d'affaires peut alors être requalifié en un autre type de contrat.",
       "adresseOfficielle": "https://entreprendre.service-public.gouv.fr/vosdroits/F37410",
       "luLe": "2026-12-27",
-      "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
+      "relecteurs": [
+        "Relecture Opus",
+        "Seconde lecture de la source"
+      ]
     }
   ],
   "challenges": {
