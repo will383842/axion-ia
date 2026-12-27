@@ -1,0 +1,296 @@
+{
+  "slug": "prestataire-informatique-apporteur-d-affaires",
+  "misAJour": "2026-12-27",
+  "titre": "Prestataire informatique : vos clients parlent d'IA ?",
+  "description": "Infogérant, revendeur de matériel ou éditeur de gestion : comment recommander La Journée IA à un client qui vous interroge sur l'IA.",
+  "h1": "Prestataire informatique : vos clients parlent d'IA ?",
+  "h1Accent": "clients",
+  "reponse": "Vous pouvez recommander La Journée IA au dirigeant qui vous interroge et déclarer son entreprise à Axion-IA.com. Votre métier reste le vôtre : aucune exclusivité ne vous lie.",
+  "chapo": "Pour les infogérants, les vendeurs de matériel et les éditeurs de logiciels de gestion.",
+  "fil": "Prestataire informatique",
+  "illustration": {
+    "nom": "carnet",
+    "mots": ["Parc informatique", "Logiciel de gestion", "Question sur l'IA"],
+    "taille": "pme"
+  },
+  "sections": [
+    {
+      "id": "atouts",
+      "intertitre": "Pourquoi êtes-vous bien placé pour en parler ?",
+      "accent": "placé",
+      "fond": "sable",
+      "bloc": {
+        "type": "coches",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "a effectivement rencontré ou joint un"
+          }
+        ],
+        "points": [
+          "Le dirigeant vous appelle déjà quand un outil bloque : la question sur l'IA arrive souvent au même guichet.",
+          "Vous savez quels services travaillent sur écran et lesquels ressaisissent les mêmes données.",
+          "Vous connaissez le nom de la personne qui décide, pas seulement celui du standard."
+        ]
+      }
+    },
+    {
+      "id": "gestes",
+      "intertitre": "Que faites-vous, concrètement, en quatre gestes ?",
+      "accent": "quatre",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "frise",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "La réservation naît de la **déclaration** de l'entreprise"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**numéro SIRET de l'établissement** visité"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Il renvoie toute question de cette nature à la Société"
+          }
+        ],
+        "etapes": [
+          {
+            "titre": "Écouter la demande",
+            "texte": "Un client vous dit, pendant une maintenance, que ses équipes aimeraient s'y mettre."
+          },
+          {
+            "titre": "Saisir sa fiche",
+            "texte": "Depuis votre lien personnel, vous indiquez l'établissement, son SIRET et la personne rencontrée."
+          },
+          {
+            "titre": "Laisser la main",
+            "texte": "Les questions sur le prix ou le programme partent chez Axion-IA.com, qui y répond."
+          },
+          {
+            "titre": "Reprendre votre métier",
+            "texte": "Vos contrats d'infogérance continuent comme avant, sans rapport à remettre."
+          }
+        ]
+      }
+    },
+    {
+      "id": "recommander",
+      "intertitre": "Que recommandez-vous à votre client ?",
+      "accent": "client",
+      "fond": "peche",
+      "bloc": {
+        "type": "offre",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.3"
+          }
+        ],
+        "paragraphes": [
+          "La Journée IA se déroule chez votre client : un audit, puis la formation de ses équipes.",
+          "Ce n'est pas à vous d'en détailler le programme. La page dédiée le fait, et l'équipe d'Axion-IA.com répond ensuite."
+        ]
+      }
+    },
+    {
+      "id": "limite",
+      "intertitre": "Où s'arrête votre rôle à côté de votre propre service ?",
+      "accent": "propre",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "tout développement"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "ne fait aucune"
+          }
+        ],
+        "paragraphes": [
+          "Une automatisation réalisée par vos soins reste votre prestation. La commission sur la mise en service vise les travaux que fait Axion-IA.com pour l'entreprise.",
+          "Ne promettez rien à votre client sur les délais ou les résultats. Le contrat vous l'interdit, et votre réputation technique y gagne.",
+          "Vérifiez aussi vos propres engagements : une clause de non-concurrence signée avec un éditeur peut vous concerner."
+        ]
+      }
+    },
+    {
+      "id": "parc",
+      "intertitre": "Chez quels clients la question se pose-t-elle ?",
+      "accent": "clients",
+      "fond": "sable",
+      "bloc": {
+        "type": "exemples",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.3"
+          }
+        ],
+        "exemples": [
+          {
+            "titre": "Un grossiste à trois dépôts",
+            "texte": "Vous gérez son réseau ; ses acheteurs saisissent encore les références à la main.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Un laboratoire d'analyses à plusieurs associés",
+            "texte": "Vous suivez ses postes et son logiciel métier, de l'accueil aux comptes rendus.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Une association qui emploie des salariés",
+            "texte": "Vous hébergez sa messagerie et ses dossiers d'adhérents.",
+            "taille": "association-collectivite"
+          }
+        ]
+      }
+    },
+    {
+      "id": "remuneration",
+      "intertitre": "Que rapporte une recommandation payée ?",
+      "accent": "payée",
+      "fond": "mocha",
+      "bloc": {
+        "type": "formule",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.2"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Forfait de 500 € HT par Journée IA"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**15 % du montant hors taxes facturé** : (a) des frais de mise en service"
+          }
+        ],
+        "forme": "longue"
+      }
+    },
+    {
+      "id": "avantages",
+      "intertitre": "Qu'avez-vous en main après la signature ?",
+      "accent": "main",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "avantages",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "B.2"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          }
+        ],
+        "intro": "Trois points comptent pour un prestataire déjà bien occupé."
+      }
+    }
+  ],
+  "questionsIntertitre": "Que demande souvent un prestataire informatique ?",
+  "questions": [
+    {
+      "question": "Mon client est aussi sous contrat de maintenance avec moi : est-ce un problème ?",
+      "reponse": "Signalez ce lien d'affaires à Axion-IA.com. Le contrat le demande, et il interdit toute rémunération reçue du client pour cette recommandation.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Il informe la Société de toute relation d'affaires ou"
+        }
+      ]
+    },
+    {
+      "question": "Puis-je mettre ma marque sur les documents d'Axion-IA.com ?",
+      "reponse": "Non. Les documents de présentation se transmettent tels qu'ils sont, sans aucune modification.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**en l'état, sans aucune modification**"
+        }
+      ]
+    },
+    {
+      "question": "Puis-je continuer à travailler avec d'autres éditeurs d'outils ?",
+      "reponse": "Oui. Le contrat n'impose aucune exclusivité sur votre activité, même auprès d'entreprises concurrentes.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.8"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "y compris auprès d'entreprises concurrentes"
+        }
+      ]
+    }
+  ],
+  "liens": [
+    {
+      "type": "page",
+      "slug": "la-journee-ia-ce-que-vous-recommandez"
+    },
+    {
+      "type": "page",
+      "slug": "qui-peut-devenir-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "combien-gagne-un-apporteur-d-affaires"
+    },
+    {
+      "type": "site",
+      "href": "/fr/journee-ia",
+      "libelle": "La page de La Journée IA"
+    },
+    {
+      "type": "site",
+      "href": "/fr/devenir-commercial-ia",
+      "libelle": "La page des apporteurs d'affaires"
+    }
+  ],
+  "appel": {
+    "intertitre": "Un client vient de vous poser la question ?",
+    "accent": "question",
+    "texte": "Prenez rendez-vous pour voir comment le déclarer sans sortir de votre rôle."
+  },
+  "avantages": ["espace-personnel", "contrat-lisible", "pas-technicien"]
+}

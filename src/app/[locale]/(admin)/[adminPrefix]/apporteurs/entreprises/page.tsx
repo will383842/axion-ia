@@ -2,6 +2,7 @@
 // Onglets « À traiter » (réponse à donner), « Protégées », « Toutes », et le formulaire
 // de saisie à la réception de l'e-mail de l'apporteur.
 
+import type { Metadata } from "next";
 import Link from "next/link";
 
 import { AdminBadge, AdminButton, AdminCard, AdminPageHeader } from "@/components/admin/ui";
@@ -75,6 +76,8 @@ import { consoleV10Active } from "@/features/apporteurs-reseau/design-v10/interr
 import { gardePage } from "@/server/auth/garde-page";
 import { peutEngager, peutOuvrirDossierApporteur } from "@/server/auth/habilitations";
 import { coordonneesAffichables } from "@/features/apporteurs-reseau/coordonnees-presentees";
+
+export const metadata: Metadata = { title: "Entreprises présentées | Axion-IA.com Admin" };
 
 export const dynamic = "force-dynamic";
 
@@ -614,6 +617,13 @@ function SectionRendezVous({
               Saisir un rendez-vous à la main (téléphone, sur place, ou annulé par Axion-IA.com)
             </summary>
             <div className="pt-[var(--space-admin-3)]">
+              <p className="mb-[var(--space-admin-3)] text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-muted)]">
+                L&apos;entreprise n&apos;est pas dans la liste parce qu&apos;elle est déjà
+                confirmée&nbsp;? Si le rendez-vous a eu lieu avant la confirmation, créez la
+                rencontre sur la fiche du client (avec son SIREN)&nbsp;: l&apos;équipe est alertée
+                si la date de fin est à corriger. S&apos;il a été pris avant mais se tient après,
+                prévenez l&apos;équipe technique.
+              </p>
               <SaisirRendezVous
                 aujourdhuiLocal={aujourdhuiLocal}
                 entreprises={reservations.map((e) => ({

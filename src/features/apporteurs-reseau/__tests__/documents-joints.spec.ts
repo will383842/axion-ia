@@ -117,6 +117,20 @@ describe("documents annexes à joindre", () => {
     expect(String(avertissements.mock.calls[0]?.[0])).toContain("livret");
   });
 
+  it("contrat signé : la fiche de la personne, jamais la courante ; illisible : pas de fiche", async () => {
+    const sienne = `${PREFIXE_DOCUMENTS_APPORTEURS}fiche-commissions/${"a".repeat(64)}.pdf`;
+    const courante = `${PREFIXE_DOCUMENTS_APPORTEURS}fiche-commissions/${"b".repeat(64)}.pdf`;
+    h.version.mockImplementation(async (id: string) =>
+      id === "fiche-commissions" ? { cleR2: courante, sha256: "b" } : null,
+    );
+    r2({ [CLE_CONTRAT]: 10, [sienne]: 10, [courante]: 10 });
+    const cles = async (cle?: string | null) =>
+      (await piecesDuContratSigne(CLE_CONTRAT, cle)).map((p) => p.r2Key);
+    expect(await cles(sienne)).toEqual([CLE_CONTRAT, sienne]);
+    expect(await cles(null)).toEqual([CLE_CONTRAT]);
+    expect(await cles()).toEqual([CLE_CONTRAT, courante]);
+  });
+
   it("R2 en panne : rien n'est joint, rien n'est levé, la panne est signalée", async () => {
     h.entete.mockRejectedValue(new Error("réseau"));
     expect(await documentsAnnexesAJoindre()).toEqual([]);

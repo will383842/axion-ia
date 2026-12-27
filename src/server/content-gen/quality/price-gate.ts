@@ -114,16 +114,32 @@ const MARQUEUR_APRES_MONTANT = /^(?:os)?\s*(?:d'|de\s+)(?:amendes?|sanctions?)\b
 const POURCENTAGE_CA =
   /\d{1,3}(?:[,.]\d{1,2})?\s*%\s*(?:du|de\s+son|de\s+leur|de\s+votre|de\s+l')?\s*(?:total\s+(?:du\s+)?)?chiffre\s+d'affaires/i;
 
+/**
+ * Même motif que `PATTERN_AMOUNT_EUR`, qui ne voit pas « 3500 € » écrit sans séparateur. Élargi ici
+ * seulement : le contrôle des faits garde son motif, aucun fait de plus n'est à vérifier.
+ */
+const MONTANT_AVEC_OU_SANS_SEPARATEUR = PATTERN_AMOUNT_EUR.source.replace(
+  "\\d{1,3}(?:[\\s.,]\\d{3})*",
+  "(?:\\d{4,}|\\d{1,3}(?:[\\s.,]\\d{3})*)",
+);
+
+/**
+ * Suite d'un mot dont « Eur » n'est que le début : « 2025 Eurostat », « 2026 Euribor », « 2024 EURL ».
+ * On reconnaît les fins de prix, peu nombreuses (« euros », « eurosHT », « EURTTC »), pas les mots.
+ */
+const SUITE_DE_MOT_EN_EUR = /^(?!(?:os?)?(?:ht(?:va)?|ttc)?(?!\p{L}))\p{L}/iu;
+
 /** Montant en euros d'un texte capturé (« 35 M€ », « 7,5 M€ », « 35 000 000 € ») ; NaN si illisible. */
 function montantEnEuros(raw: string): number {
   const brut = raw.toLowerCase();
-  const num = brut.match(/^\d{1,3}(?:[\s.,]\d{3})*(?:[,.]\d+)?/)?.[0] ?? "";
+  const num = brut.match(/^(?:\d{4,}|\d{1,3}(?:[\s.,]\d{3})*)(?:[,.]\d+)?/)?.[0] ?? "";
   if (num === "") return Number.NaN;
   if (/m\s*€\s*$/.test(brut))
     return Number.parseFloat(num.replace(/\s/g, "").replace(",", ".")) * 1e6;
   if (/k\s*€\s*$/.test(brut))
     return Number.parseFloat(num.replace(/\s/g, "").replace(",", ".")) * 1e3;
-  return Number.parseInt(num.replace(/[^\d]/g, ""), 10);
+  // Les centimes ne comptent pas : « 10000,00 € » vaut 10 000, pas un million.
+  return Number.parseInt(num.replace(/[.,]\d{1,2}$/, "").replace(/[^\d]/g, ""), 10);
 }
 
 /**
@@ -158,12 +174,15 @@ export function findNonSsotPrices(
 ): PriceGateViolation[] {
   const violations: PriceGateViolation[] = [];
   const { norme, bornes } = phrasesDe(text);
-  const re = new RegExp(PATTERN_AMOUNT_EUR.source, "gi"); // instance locale (lastIndex)
+  const re = new RegExp(MONTANT_AVEC_OU_SANS_SEPARATEUR, "gi"); // instance locale (lastIndex)
   let m: RegExpExecArray | null;
   while ((m = re.exec(norme)) !== null) {
     const raw = m[0];
     if (!isEuro(raw)) continue; // ignore $ / USD
-    const value = Number.parseInt(raw.replace(/[^\d]/g, ""), 10);
+    if (/eur$/i.test(raw) && SUITE_DE_MOT_EN_EUR.test(norme.slice(re.lastIndex))) continue;
+    // « 1490,00 € » vaut 1490, pas 149000.
+    const entier = raw.replace(/[.,]00(?=\s*(?:€|eur))/i, "");
+    const value = Number.parseInt(entier.replace(/[^\d]/g, ""), 10);
     if (!Number.isFinite(value)) continue;
     if (SSOT_AMOUNTS.has(value)) continue; // montant SSOT → OK
     const b = bornes.find(([d, f]) => m!.index >= d && m!.index < Math.max(f, d + 1)) ?? [

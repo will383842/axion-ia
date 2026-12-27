@@ -19,16 +19,35 @@ vi.mock("@/lib/prisma", () => ({
     emailOpposition: { findMany: b.oppositions },
     clientContactAdresse: { findMany: b.adresses },
     clientContact: { findMany: b.contacts },
+    // Fiches non client : lues sur un vrai Postgres (tests d'intégration).
+    ...Object.fromEntries(
+      [
+        "apporteurReseau",
+        "apporteurChangementEmail",
+        "trainer",
+        "trainee",
+        "calendlyEvent",
+        "submission",
+        "jobApplication",
+        "documentRecipient",
+        "teamMember",
+        "rencontreParticipant",
+      ].map((t) => [t, { findMany: async () => [] }]),
+    ),
   },
 }));
 // En clair : la « colonne chiffrée » porte ici l'adresse elle-même.
 vi.mock("@/lib/pii-crypto", () => ({
   decryptPii: (v: string) => v,
   isDecryptedEmailUsable: () => true,
+  PII_DECRYPT_PLACEHOLDER: "illisible",
 }));
+// Effacement constaté sur d'autres e-mails : lu sur un vrai Postgres (tests d'intégration).
+vi.mock("@/server/email-manuel/information", () => ({ empreintesEffacees: async () => new Set() }));
 vi.mock("@/features/email-manuel/actions", () => ({ rejouerAction: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
 
+import { MOTIF_MANUEL_TROP_ANCIEN } from "@/lib/email/reponse-manuelle-etat";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
 
 import { HistoriqueEmailsManuels } from "../HistoriqueEmailsManuels";
@@ -48,6 +67,8 @@ const ligne = (v: Record<string, unknown>) => ({
   misEnFileLe: new Date("2026-12-20T10:00:00Z"),
   envoyeLe: null,
   contactId: "c1",
+  entiteType: "Client",
+  entiteId: "f1",
   destinataireHash: HASH,
   destinataireChiffre: ADRESSE,
   motif: "refus du relais pour camille@exemple.example",
@@ -147,10 +168,10 @@ describe("historique des e-mails écrits", () => {
     // A n'est plus sur la fiche, et son e-mail est au-delà de la liste affichée : seule la lecture
     // des empreintes du contact la retrouve.
     findMany.mockImplementation(async (q) =>
-      q.where.contactId
+      q.distinct
         ? [
-            { contactId: "c1", destinataireHash: AUTRE_HASH },
-            { contactId: "c1", destinataireHash: HASH },
+            ligne({ destinataireHash: AUTRE_HASH, destinataireChiffre: "b@exemple.example" }),
+            ligne({ destinataireHash: HASH }),
           ]
         : [
             ligne({
@@ -164,14 +185,13 @@ describe("historique des e-mails écrits", () => {
       q.where.emailHash.in.includes(HASH) ? [{ emailHash: HASH }] : [],
     );
     toutMasque(await rendre());
-    const lecture = findMany.mock.calls.find((c) => c[0].where.contactId)![0];
-    expect(lecture.where).toEqual({ contactId: { in: ["c1"] } });
-    expect(lecture.take).toBeUndefined();
+    const lecture = findMany.mock.calls.find((c) => c[0].distinct)![0];
+    expect(lecture.where.OR).toContainEqual({ contactId: { in: ["c1"] } });
   });
 
   it("lecture des autres e-mails du contact en panne : tout est masqué", async () => {
     findMany.mockImplementation(async (q) => {
-      if (q.where.contactId) throw new Error("base coupée");
+      if (q.distinct) throw new Error("base coupée");
       return [ligne({ objet: "Devis pour Camille" })];
     });
     toutMasque(await rendre());
@@ -232,5 +252,14 @@ describe("historique des e-mails écrits", () => {
     expect(liste.orderBy[0]).toEqual({
       misEnFileLe: { sort: "desc", nulls: "last" },
     });
+  });
+});
+
+describe("motif d'une issue inconnue", () => {
+  it("« resté trop longtemps » s'affiche, sans son préfixe", async () => {
+    findMany.mockResolvedValue([ligne({ motif: MOTIF_MANUEL_TROP_ANCIEN })]);
+    const { container } = render(await HistoriqueEmailsManuels({ clientId: "f1", acteurId: "u1" }));
+    expect(container.textContent).toContain("Resté trop longtemps en attente");
+    expect(container.textContent).not.toContain("[issue-inconnue]");
   });
 });

@@ -52,7 +52,7 @@ export function AvisBilanForm({ sessionId, bouton, choix }: AvisBilanFormProps) 
                   aria-label={v === "" ? "Pas de note" : `${v} sur 5`}
                   className="peer sr-only"
                 />
-                <span className={choix}>{v === "" ? "—" : v}</span>
+                <span className={choix}>{v === "" ? "Sans note" : v}</span>
               </label>
             ))}
           </div>

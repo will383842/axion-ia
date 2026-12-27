@@ -117,7 +117,7 @@ describe("lot 7 — images de la galerie sur les pages de service", () => {
     expect(debut).toBeGreaterThan(-1);
     const bloc = html.slice(debut, html.indexOf("</section>", debut));
     expect(bloc).toMatch(
-      /<h2 id="t-en-images"[^>]*>[^<]{3,30}<em class="p27-acc">en images<\/em><\/h2>/,
+      /<h2 id="t-en-images"[^>]*>[^<]{3,40}<em class="p27-acc">en images<\/em><\/h2>/,
     );
     expect(bloc).toContain('href="/fr/galerie/image-de-service"');
     expect(html).toContain('data-feuille="/refonte/pages/images-service.css"');
@@ -159,8 +159,8 @@ describe("lot 8 — titres", () => {
 
   it("garde la marque des titres du fondateur, écrite en entier et sans coupe", () => {
     const titres = Object.values(TEXTES_PHOTOS_FONDATEUR).map((t) => t.metaTitle);
-    expect(titres).toHaveLength(14);
-    // Les 14 titres tels que réécrits par la PR des anciennes fiches (PR 4538), si elle les fait évoluer.
+    expect(titres).toHaveLength(13);
+    // Les 13 titres tels que réécrits par la PR des anciennes fiches (PR 4538), si elle les fait évoluer.
     const reecrits = [
       "Williams Jullin, atelier de céramique · Axion-IA.com",
       "Journée IA en santé, avec Williams Jullin · Axion-IA.com",

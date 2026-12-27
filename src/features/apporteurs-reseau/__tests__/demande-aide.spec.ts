@@ -103,6 +103,11 @@ describe("le lien est revérifié côté serveur", () => {
     expect(h.enqueueEmail).not.toHaveBeenCalled();
   });
 
+  it("résilié avec de l'argent dû (mode restreint) : il peut écrire", async () => {
+    h.lireDossierParLien.mockResolvedValue({ ...DOSSIER, statut: "resilie", restreint: true });
+    expect(await demande({ sujet: "commissions", message: MESSAGE })).toEqual({ ok: true });
+  });
+
   it("apporteur retiré avec de l'argent en jeu (mode restreint) : il peut écrire", async () => {
     h.lireDossierParLien.mockResolvedValue({ ...DOSSIER, restreint: true });
     expect(await demande({ sujet: "commissions", message: MESSAGE })).toEqual({ ok: true });

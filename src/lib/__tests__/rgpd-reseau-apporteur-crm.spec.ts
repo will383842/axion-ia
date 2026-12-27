@@ -8,6 +8,8 @@ vi.mock("server-only", () => ({}));
 const h = vi.hoisted(() => ({ fiche: vi.fn(), crm: vi.fn() }));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
+    presentationContact: { findMany: async () => [], updateMany: async () => ({ count: 0 }) },
+    submission: { findMany: async () => [] },
     crmReseauSynchro: { findUnique: h.crm },
     apporteurReseauSiret: { findUnique: async () => null },
     apporteurReseau: { findUnique: h.fiche },

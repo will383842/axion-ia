@@ -21,8 +21,8 @@ import { SLOGAN_AXION_COURT } from "@/lib/marque/slogan";
 export const FONDATEUR_V8_REVISION_DATE = "2026-12-08T00:00:00.000Z";
 
 export const FONDATEUR_V8 = {
-  titreSeo: `${FOUNDER.fullName}, fondateur d’Axion-IA.com`,
-  metaDescription: `${FOUNDER.fullName}, fondateur d’Axion-IA.com : une équipe qui prend vos tâches en charge et installe l’IA dans vos outils, partout en France.`,
+  titreSeo: `${FOUNDER.fullName} : parcours et contact · Axion-IA.com`,
+  metaDescription: `${FOUNDER.fullName}, fondateur d’Axion-IA.com : son parcours, sa façon de mettre l’IA au travail dans les TPE et PME, et comment le joindre.`,
   /** Sous-titre du héros (réponse de tête). */
   accroche: SLOGAN_AXION_COURT,
   /** Description du `Person` (aucun fait biographique). */

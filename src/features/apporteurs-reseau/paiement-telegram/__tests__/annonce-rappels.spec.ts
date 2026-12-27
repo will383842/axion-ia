@@ -519,6 +519,13 @@ describe("passerRappelsPaiements", () => {
     expect(h.suivis[0]!.annonceAt).toBeInstanceOf(Date);
   });
 
+  it("encaissement du client non enregistré : ni annonce ni rappel", async () => {
+    h.virements.push({ ...virement(), facturesNonCouvertes: ["F-1"] } as never);
+    await passerRappelsPaiements(new Date("2026-12-26T07:00:00Z"));
+    expect(await annoncerAVirer(ARGS)).toBe(false);
+    expect(h.envois).toHaveLength(0);
+  });
+
   it("annoncerAVirer relit la source : total nul ou négatif → rien à annoncer", async () => {
     h.virements.length = 0;
     h.virements.push(virement({ totalCents: 0 }));

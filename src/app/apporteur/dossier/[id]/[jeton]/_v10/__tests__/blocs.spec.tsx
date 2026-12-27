@@ -6,12 +6,12 @@ import { Carte } from "../blocs/Carte";
 import { EnTeteSection } from "../blocs/EnTeteSection";
 import { EtatErreur } from "../blocs/EtatErreur";
 import { EtatVide } from "../blocs/EtatVide";
-import { Feuille } from "../blocs/Feuille";
+import { Feuille } from "../../_communs/Feuille";
 import { OngletsSoulignes } from "../blocs/OngletsSoulignes";
 import { PastilleInitiales } from "../blocs/PastilleInitiales";
 import { TuilesResume } from "../blocs/TuilesResume";
 import { ICONES, Icone } from "../icones";
-import { TEXTES_COMMUNS } from "../textes-v10/communs";
+import { TEXTES_COMMUNS } from "../../_communs/textes-communs";
 
 const html = (n: React.ReactElement) => renderToStaticMarkup(n);
 

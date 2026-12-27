@@ -2,6 +2,7 @@
 // administrateur. Éteint (`APPORTEUR_CHALLENGES_PALIERS_ENABLED`) : la page n'existe pas.
 // Aucun nom d'apporteur ici.
 
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
@@ -17,6 +18,7 @@ import {
   estCleReglage,
   lireReglagesChallenges,
   MOTIF_MAX,
+  REGLAGES_LUS,
   texteReglage,
   validerValeurReglage,
   type OrigineReglage,
@@ -30,6 +32,7 @@ import { gardePage } from "@/server/auth/garde-page";
 import { peutEngager } from "@/server/auth/habilitations";
 
 export const dynamic = "force-dynamic";
+export const metadata: Metadata = { title: "Réglages des challenges | Axion-IA.com Admin" };
 
 // Table fermée : un lien forgé n'affiche jamais un texte libre.
 const RETOURS: Record<string, string> = {
@@ -151,6 +154,11 @@ export default async function ReglagesChallengesPage({ params, searchParams }: P
               {ORIGINES[r.origine] ? ` (${ORIGINES[r.origine]})` : ""}
             </p>
             <p className="text-[length:var(--text-admin-sm)]">{d.aide}</p>
+            {REGLAGES_LUS.includes(cle) ? null : (
+              <p className="text-[length:var(--text-admin-sm)] font-semibold">
+                Enregistré, mais pas encore utilisé par l&apos;outil.
+              </p>
+            )}
             {r.modifieLe ? (
               <p className="text-[length:var(--text-admin-sm)] break-words">
                 Modifié le {r.modifieLe.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })} :{" "}

@@ -39,6 +39,11 @@ const ANNONCES_DECLAREES: ReadonlyArray<{ extrait: string; gabarit: string }> = 
     gabarit: "apporteur-avenant-enregistre",
   },
   {
+    // Avenant n° 4 : même e-mail ; la fiche des commissions est la quatrième pièce préparée par `pieces.ts`.
+    extrait: "Vous trouvez ci-joint l'avenant, le contrat 2.13",
+    gabarit: "apporteur-avenant-enregistre",
+  },
+  {
     extrait: "Votre contrat signé des deux parties est en pièce jointe",
     gabarit: "apporteur-contrat-signe",
   },

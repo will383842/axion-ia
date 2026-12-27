@@ -12,6 +12,7 @@ const h = vi.hoisted(() => ({
     archiveAt?: Date | null;
     debutLe: Date;
     finLe: Date;
+    reglement?: string;
   }>,
   count: 1,
   updateMany: vi.fn(),
@@ -28,6 +29,7 @@ vi.mock("@/lib/prisma", () => ({
       findMany: h.findMany,
       findUnique: h.findUnique,
     },
+    challengePalier: { findMany: async () => h.paliers, count: async () => 0 },
     $transaction: h.transaction,
   },
 }));
@@ -372,12 +374,15 @@ describe("publication : la demande d'accord se lit dans le texte (lot 5-E1)", ()
       archiveAt: null,
     };
     h.findFirst.mockResolvedValue(ligne);
+    // Niveaux allumés : l'encart lit tous les challenges en cours (`findMany`).
+    h.publies = [ligne];
     expect(await lireEncartChallenge("2026-12-10")).toMatchObject({ acceptationRequise: true });
     expect(await lireAnnonceChallenge("2026-11-25")).toMatchObject({ acceptationRequise: true });
     expect(await lireAfficheChallenge(ID, "2026-12-10")).toMatchObject({
       acceptationRequise: true,
     });
     h.findFirst.mockResolvedValue({ ...ligne, reglement: "Sans inscription." });
+    h.publies = [{ ...ligne, reglement: "Sans inscription." }];
     expect(await lireEncartChallenge("2026-12-10")).not.toHaveProperty("acceptationRequise");
     h.findFirst.mockReset();
   });
@@ -418,6 +423,38 @@ describe("publication d'un challenge à plusieurs niveaux", () => {
   it("les trois montants sont donnés au contrôle du prix : publié", async () => {
     expect(await publier()).toEqual({ ok: true });
   });
+  it.each([
+    ["son produit", { produit: "formation" }],
+    ["sa liste de produits", { produitsEligibles: ["journee-ia", "formation"] }],
+    ["une liste illisible", { produitsEligibles: "journee-ia" }],
+    ["une liste vide", { produitsEligibles: [] }],
+  ])("une formation dans %s : refus, rien n'est écrit", async (_nom, ajout) => {
+    h.ligne = { ...h.ligne, ...ajout };
+    expect(await publier()).toMatchObject({ ok: false, code: "formation" });
+    expect(h.updateMany).not.toHaveBeenCalled();
+  });
+  it("l'empreinte figée porte les trois niveaux", async () => {
+    await publier();
+    const { reglementSha256 } = h.updateMany.mock.calls[0]![0].data;
+    const regle = {
+      titre: "Challenge de test",
+      debutLe: "2026-12-01",
+      finLe: "2026-12-31",
+      paiementJusquAu: "2027-01-15",
+      produit: "journee-ia" as const,
+      critere: "facturees_dans_la_periode" as const,
+      seuil: 2,
+      primeHtCents: 11_100,
+      reglement: REGLEMENT,
+    };
+    const niveaux = [
+      { marche: 1, seuil: 2, montantHtCents: 11_100 },
+      { marche: 2, seuil: 4, montantHtCents: 33_300 },
+      { marche: 3, seuil: 7, montantHtCents: 77_700 },
+    ];
+    expect(reglementSha256).toBe(empreinteChallenge(regle, niveaux));
+    expect(reglementSha256).not.toBe(empreinteChallenge(regle));
+  });
   it("un montant du règlement qui n'est celui d'aucun niveau : refus", async () => {
     h.ligne = { ...h.ligne, reglement: `${REGLEMENT} Puis 222 € HT.` };
     expect(await publier()).toMatchObject({ ok: false, code: "prix_non_lu" });
@@ -433,6 +470,12 @@ describe("publication d'un challenge à plusieurs niveaux", () => {
     ["le premier diffère du challenge", [marche(1, 3, 11_100), marche(2, 4, 33_300)]],
   ])("niveaux illisibles (%s) : refus, rien n'est écrit", async (_n, paliers) => {
     h.paliers = paliers;
+    expect(await publier()).toMatchObject({ ok: false, code: "paliers_non_lus" });
+    expect(h.updateMany).not.toHaveBeenCalled();
+  });
+  it("niveaux éteints, niveau posé sans aucun palier : refus, rien n'est écrit", async () => {
+    vi.stubEnv("APPORTEUR_CHALLENGES_PALIERS_ENABLED", "");
+    h.paliers = [];
     expect(await publier()).toMatchObject({ ok: false, code: "paliers_non_lus" });
     expect(h.updateMany).not.toHaveBeenCalled();
   });
