@@ -9,11 +9,7 @@
   "misAJour": "2026-12-27",
   "illustration": {
     "nom": "guichet",
-    "mots": [
-      "Accueil",
-      "Conseil",
-      "Courrier"
-    ],
+    "mots": ["Accueil", "Conseil", "Courrier"],
     "taille": "pme"
   },
   "faitMetier": {
@@ -26,13 +22,7 @@
       }
     ]
   },
-  "casLies": [
-    "OR-22",
-    "OR-23",
-    "OR-27",
-    "OR-24",
-    "OR-28"
-  ],
+  "casLies": ["OR-22", "OR-23", "OR-27", "OR-24", "OR-28"],
   "sections": [
     {
       "id": "cadre",
@@ -320,7 +310,7 @@
     "accent": "local",
     "texte": "Vous travaillez autour des communes et de leurs prestataires : un challenge reste libre. Il compte les Journées IA facturées puis payées, et la prime complète la commission, selon le règlement publié dans l'espace."
   },
-  "questionsIntertitre": "Que demande-t-on sur les mairies ?",
+  "questionsIntertitre": "Et si votre commune était intéressée ?",
   "questions": [
     {
       "question": "Comment présenter l'intelligence artificielle aux services d'une mairie ?",
@@ -495,10 +485,7 @@
       "phrase": "La commande publique repose sur la liberté d'accès, l'égalité de traitement et la transparence.",
       "adresseOfficielle": "https://entreprendre.service-public.gouv.fr/vosdroits/F32048",
       "luLe": "2026-12-27",
-      "relecteurs": [
-        "Relecture Opus",
-        "Seconde lecture de la source"
-      ]
+      "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
     }
   ]
 }

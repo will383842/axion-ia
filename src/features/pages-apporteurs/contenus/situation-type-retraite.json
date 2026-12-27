@@ -10,11 +10,7 @@
   "misAJour": "2026-12-27",
   "illustration": {
     "nom": "situation",
-    "mots": [
-      "Un déjeuner d'anciens",
-      "Une inquiétude",
-      "Un accord"
-    ],
+    "mots": ["Un déjeuner d'anciens", "Une inquiétude", "Un accord"],
     "taille": "pme"
   },
   "sections": [
@@ -147,7 +143,7 @@
       "intertitre": "Que rapporte cette présentation si le devis est signé ?",
       "accent": "signé",
       "fond": "mocha",
-      "chapo": "La commission est due quand l'entreprise présentée a payé toute sa facture. Toutes les conditions sont écrites dans votre contrat.",
+      "chapo": "Votre ancien confrère règle sa facture en entier : la commission vous revient alors. Le contrat en détaille chaque condition.",
       "bloc": {
         "type": "formule",
         "forme": "courte",
@@ -231,7 +227,7 @@
     },
     {
       "question": "Faut-il connaître l'IA quand on a quitté la vie active ?",
-      "reponse": "Non. Votre rôle est de présenter un dirigeant que vous connaissez ; les explications, le rendez-vous et le devis reviennent à Axion-IA.com.",
+      "reponse": "Non. Votre carrière vous a donné des contacts, cela suffit pour ouvrir la porte ; notre équipe explique ensuite l'IA et prépare le devis.",
       "sources": [
         {
           "type": "plan12A",

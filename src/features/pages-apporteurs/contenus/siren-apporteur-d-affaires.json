@@ -10,10 +10,7 @@
   "misAJour": "2026-12-27",
   "illustration": {
     "nom": "carte",
-    "mots": [
-      "Un numéro actif",
-      "Avant la signature"
-    ],
+    "mots": ["Un numéro actif", "Avant la signature"],
     "taille": "pme"
   },
   "sections": [
@@ -321,19 +318,13 @@
     "accent": "numéro",
     "texte": "Prenez rendez-vous avec ou sans lui : nous voyons ce qui vient avant et après."
   },
-  "avantages": [
-    "pas-de-frais",
-    "contrat-lisible"
-  ],
+  "avantages": ["pas-de-frais", "contrat-lisible"],
   "droit": [
     {
       "phrase": "Le SIREN désigne l'entreprise et le SIRET un établissement précis. Ils arrivent après l'immatriculation, sans demande séparée.",
       "adresseOfficielle": "https://entreprendre.service-public.gouv.fr/vosdroits/F32135",
       "luLe": "2026-12-27",
-      "relecteurs": [
-        "Relecture Opus",
-        "Seconde lecture de la source"
-      ]
+      "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
     }
   ],
   "challenges": {

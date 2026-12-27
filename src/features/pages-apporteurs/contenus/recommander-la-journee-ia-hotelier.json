@@ -9,11 +9,7 @@
   "fil": "Auprès d'un hôtelier",
   "illustration": {
     "nom": "guichet",
-    "mots": [
-      "Réservation",
-      "Chambres",
-      "Accueil"
-    ],
+    "mots": ["Réservation", "Chambres", "Accueil"],
     "taille": "pme"
   },
   "faitMetier": {
@@ -26,13 +22,7 @@
       }
     ]
   },
-  "casLies": [
-    "SP-29",
-    "SP-30",
-    "SP-31",
-    "ME-25",
-    "ME-40"
-  ],
+  "casLies": ["SP-29", "SP-30", "SP-31", "ME-25", "ME-40"],
   "sections": [
     {
       "id": "cas",
@@ -339,7 +329,7 @@
     "accent": "hôteliers",
     "texte": "Fournisseurs d'hôtels, offices de tourisme ou anciens réceptionnistes : un challenge vous attend si vous le voulez. Il suit les Journées IA facturées puis payées, et la prime s'ajoute, avec règlement et dates dans l'espace."
   },
-  "questionsIntertitre": "Que demande-t-on sur les hôteliers ?",
+  "questionsIntertitre": "Quelles questions reviennent sur l'hôtellerie ?",
   "questions": [
     {
       "question": "Comment présenter une journée sur l'IA à un directeur d'hôtel ?",

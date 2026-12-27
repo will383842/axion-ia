@@ -9,12 +9,7 @@
   "misAJour": "2026-12-27",
   "illustration": {
     "nom": "trajet",
-    "mots": [
-      "Vos dépenses",
-      "Vos contacts",
-      "Les décisions",
-      "Les paiements"
-    ],
+    "mots": ["Vos dépenses", "Vos contacts", "Les décisions", "Les paiements"],
     "taille": "pme"
   },
   "sections": [
@@ -416,19 +411,13 @@
     "accent": "tester",
     "texte": "Prenez rendez-vous pour poser vos chiffres. Le contrat se lit ensuite, avant toute signature."
   },
-  "avantages": [
-    "liberte",
-    "contrat-lisible"
-  ],
+  "avantages": ["liberte", "contrat-lisible"],
   "droit": [
     {
       "phrase": "Le régime de la micro-entreprise a un plafond de chiffre d'affaires : la fiche officielle en donne le montant et les effets d'un dépassement.",
       "adresseOfficielle": "https://entreprendre.service-public.gouv.fr/vosdroits/F23267",
       "luLe": "2026-12-27",
-      "relecteurs": [
-        "Relecture Opus",
-        "Seconde lecture de la source"
-      ]
+      "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
     }
   ],
   "challenges": {

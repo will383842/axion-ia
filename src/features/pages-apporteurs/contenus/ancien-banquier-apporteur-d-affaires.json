@@ -10,11 +10,7 @@
   "fil": "Ancien banquier",
   "illustration": {
     "nom": "table",
-    "mots": [
-      "Des dirigeants connus",
-      "Une autre conversation",
-      "Un secteur familier"
-    ],
+    "mots": ["Des dirigeants connus", "Une autre conversation", "Un secteur familier"],
     "taille": "pme"
   },
   "sections": [

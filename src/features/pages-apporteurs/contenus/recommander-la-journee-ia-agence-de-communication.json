@@ -9,11 +9,7 @@
   "misAJour": "2026-12-27",
   "illustration": {
     "nom": "studio",
-    "mots": [
-      "Brief",
-      "Maquette",
-      "Facture"
-    ],
+    "mots": ["Brief", "Maquette", "Facture"],
     "taille": "pme"
   },
   "faitMetier": {
@@ -26,14 +22,7 @@
       }
     ]
   },
-  "casLies": [
-    "SP-49",
-    "SP-50",
-    "ME-48",
-    "ME-47",
-    "SP-51",
-    "NV-19"
-  ],
+  "casLies": ["SP-49", "SP-50", "ME-48", "ME-47", "SP-51", "NV-19"],
   "sections": [
     {
       "id": "cas",

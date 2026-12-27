@@ -9,10 +9,7 @@
   "misAJour": "2026-12-26",
   "illustration": {
     "nom": "deux-cartes",
-    "mots": [
-      "Mandat",
-      "Signalement"
-    ],
+    "mots": ["Mandat", "Signalement"],
     "taille": "pme"
   },
   "sections": [
@@ -53,11 +50,7 @@
             "citation": "L'Apporteur ne discute, ne présente, ne chiffre et ne commente aucune condition de l'offre de la"
           }
         ],
-        "entetes": [
-          "Question posée",
-          "Réponse pour notre apporteur",
-          "Agent commercial"
-        ],
+        "entetes": ["Question posée", "Réponse pour notre apporteur", "Agent commercial"],
         "lignes": [
           [
             "Agit-il au nom de la société ?",
@@ -418,10 +411,7 @@
       "phrase": "L'agent commercial négocie, et parfois conclut, au nom d'une entreprise et de façon permanente.",
       "adresseOfficielle": "https://entreprendre.service-public.gouv.fr/vosdroits/F37410",
       "luLe": "2026-12-27",
-      "relecteurs": [
-        "Relecture Opus",
-        "Seconde lecture de la source"
-      ]
+      "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
     }
   ],
   "challenges": {

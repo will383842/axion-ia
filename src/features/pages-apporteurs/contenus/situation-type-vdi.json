@@ -10,11 +10,7 @@
   "misAJour": "2026-12-27",
   "illustration": {
     "nom": "situation",
-    "mots": [
-      "Une réunion à domicile",
-      "Une confidence",
-      "Un formulaire"
-    ],
+    "mots": ["Une réunion à domicile", "Une confidence", "Un formulaire"],
     "taille": "pme"
   },
   "sections": [

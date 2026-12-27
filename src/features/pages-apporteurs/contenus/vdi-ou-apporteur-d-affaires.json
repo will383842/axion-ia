@@ -9,10 +9,7 @@
   "misAJour": "2026-12-26",
   "illustration": {
     "nom": "balance",
-    "mots": [
-      "Vente à domicile",
-      "Apport d'affaires"
-    ],
+    "mots": ["Vente à domicile", "Apport d'affaires"],
     "taille": "pme"
   },
   "sections": [
@@ -53,11 +50,7 @@
             "citation": "Aucun versement ne peut intervenir sans numéro SIREN valide **et actif**"
           }
         ],
-        "entetes": [
-          "Critère",
-          "Apporteur chez Axion-IA.com",
-          "Vendeur à domicile indépendant"
-        ],
+        "entetes": ["Critère", "Apporteur chez Axion-IA.com", "Vendeur à domicile indépendant"],
         "lignes": [
           [
             "Interlocuteur",
@@ -400,20 +393,13 @@
     "accent": "hésitez",
     "texte": "Apportez votre contrat actuel au rendez-vous : nous regarderons ensemble ce que le nôtre prévoit."
   },
-  "avantages": [
-    "pas-de-frais",
-    "entreprise-reservee",
-    "pas-technicien"
-  ],
+  "avantages": ["pas-de-frais", "entreprise-reservee", "pas-technicien"],
   "droit": [
     {
       "phrase": "Un consommateur, chez lui ou à son travail",
       "adresseOfficielle": "https://entreprendre.service-public.gouv.fr/vosdroits/F23962",
       "luLe": "2026-12-27",
-      "relecteurs": [
-        "Relecture Opus",
-        "Seconde lecture de la source"
-      ]
+      "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
     }
   ],
   "challenges": {

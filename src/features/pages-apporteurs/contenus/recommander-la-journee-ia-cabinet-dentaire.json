@@ -9,11 +9,7 @@
   "misAJour": "2026-12-27",
   "illustration": {
     "nom": "cabinet",
-    "mots": [
-      "Agenda",
-      "Rappels",
-      "Stocks"
-    ],
+    "mots": ["Agenda", "Rappels", "Stocks"],
     "taille": "pme"
   },
   "faitMetier": {
@@ -26,11 +22,7 @@
       }
     ]
   },
-  "casLies": [
-    "SA-02",
-    "SA-26",
-    "SA-07"
-  ],
+  "casLies": ["SA-02", "SA-26", "SA-07"],
   "sections": [
     {
       "id": "limite",
@@ -275,7 +267,7 @@
     "accent": "dentistes",
     "texte": "Si votre métier vous mène auprès de praticiens, un challenge peut récompenser vos Journées IA facturées puis payées. La prime s'ajoute à la commission, selon le règlement et les dates affichés dans l'espace."
   },
-  "questionsIntertitre": "Que demande-t-on sur les cabinets dentaires ?",
+  "questionsIntertitre": "Que se demande-t-on avant un cabinet dentaire ?",
   "questions": [
     {
       "question": "Comment recommander une formation à l'IA à un cabinet dentaire ?",
@@ -369,7 +361,7 @@
     },
     {
       "question": "Que se passe-t-il après la déclaration d'un cabinet dentaire ?",
-      "reponse": "Le cabinet vous est réservé soixante jours. Un rendez-vous pris par lui dans ce délai vous l'attribue pour six mois.",
+      "reponse": "Votre déclaration garde le cabinet à votre nom soixante jours. Dès que le praticien réserve un rendez-vous, comptez six mois.",
       "sources": [
         {
           "type": "plan12A",
@@ -419,10 +411,7 @@
       "phrase": "Sur le secret médical, qui n'est pas traité ici, Service-Public publie sa propre fiche : c'est une information générale, pas un conseil.",
       "adresseOfficielle": "https://www.service-public.gouv.fr/particuliers/vosdroits/F34302",
       "luLe": "2026-12-27",
-      "relecteurs": [
-        "Relecture Opus",
-        "Seconde lecture de la source"
-      ]
+      "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
     }
   ]
 }

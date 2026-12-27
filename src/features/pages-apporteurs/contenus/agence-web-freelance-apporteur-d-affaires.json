@@ -10,11 +10,7 @@
   "fil": "Agence web et freelance",
   "illustration": {
     "nom": "chemin",
-    "mots": [
-      "Vos clients",
-      "Hors de votre devis",
-      "Une présentation"
-    ],
+    "mots": ["Vos clients", "Hors de votre devis", "Une présentation"],
     "taille": "pme"
   },
   "sections": [

@@ -10,10 +10,7 @@
   "misAJour": "2026-12-27",
   "illustration": {
     "nom": "recu",
-    "mots": [
-      "Journée IA payée",
-      "Mise en service payée"
-    ],
+    "mots": ["Journée IA payée", "Mise en service payée"],
     "taille": "pme"
   },
   "sections": [
@@ -249,7 +246,7 @@
     {
       "id": "offre",
       "intertitre": "Pourquoi cette offre tient-elle en une phrase ?",
-      "accent": "vite",
+      "accent": "une phrase",
       "fond": "sable",
       "bloc": {
         "type": "offre",
@@ -371,10 +368,7 @@
     "accent": "réseau",
     "texte": "Prenez rendez-vous : nous regardons ensemble la règle de calcul et le contrat."
   },
-  "avantages": [
-    "espace-personnel",
-    "pas-de-frais"
-  ],
+  "avantages": ["espace-personnel", "pas-de-frais"],
   "challenges": {
     "intertitre": "Une prime en plus : comment la gagner ?",
     "accent": "prime",

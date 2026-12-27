@@ -9,10 +9,7 @@
   "misAJour": "2026-12-27",
   "illustration": {
     "nom": "affiche",
-    "mots": [
-      "Affiché ici",
-      "Écrit au contrat"
-    ],
+    "mots": ["Affiché ici", "Écrit au contrat"],
     "taille": "pme"
   },
   "sections": [
@@ -355,10 +352,7 @@
     "accent": "suite",
     "texte": "Prenez rendez-vous : vous pourrez comparer le contrat avec le chiffre que vous venez de lire."
   },
-  "avantages": [
-    "contrat-lisible",
-    "pas-de-frais"
-  ],
+  "avantages": ["contrat-lisible", "pas-de-frais"],
   "challenges": {
     "intertitre": "Et les primes, sont-elles affichées ?",
     "accent": "primes",

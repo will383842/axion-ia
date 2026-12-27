@@ -10,11 +10,7 @@
   "misAJour": "2026-12-27",
   "illustration": {
     "nom": "situation",
-    "mots": [
-      "Une visite de suivi",
-      "Un besoin entendu",
-      "Une fiche remplie"
-    ],
+    "mots": ["Une visite de suivi", "Un besoin entendu", "Une fiche remplie"],
     "taille": "pme"
   },
   "sections": [

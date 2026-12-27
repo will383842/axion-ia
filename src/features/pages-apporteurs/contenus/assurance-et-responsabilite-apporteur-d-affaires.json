@@ -9,10 +9,7 @@
   "fil": "Assurance et responsabilité",
   "illustration": {
     "nom": "balance",
-    "mots": [
-      "Ce qui vous revient",
-      "Ce qui nous revient"
-    ],
+    "mots": ["Ce qui vous revient", "Ce qui nous revient"],
     "taille": "pme"
   },
   "sections": [
@@ -359,28 +356,19 @@
       "phrase": "L'obligation de s'assurer dépend de l'activité exercée.",
       "adresseOfficielle": "https://entreprendre.service-public.gouv.fr/vosdroits/F23667",
       "luLe": "2026-12-27",
-      "relecteurs": [
-        "Relecture Opus",
-        "Seconde lecture de la source"
-      ]
+      "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
     },
     {
       "phrase": "Certaines professions réglementées y sont tenues.",
       "adresseOfficielle": "https://entreprendre.service-public.gouv.fr/vosdroits/F23667",
       "luLe": "2026-12-27",
-      "relecteurs": [
-        "Relecture Opus",
-        "Seconde lecture de la source"
-      ]
+      "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
     },
     {
       "phrase": "Pour les autres, des assurances sont fortement recommandées.",
       "adresseOfficielle": "https://entreprendre.service-public.gouv.fr/vosdroits/F23667",
       "luLe": "2026-12-27",
-      "relecteurs": [
-        "Relecture Opus",
-        "Seconde lecture de la source"
-      ]
+      "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
     }
   ],
   "avantages": [],

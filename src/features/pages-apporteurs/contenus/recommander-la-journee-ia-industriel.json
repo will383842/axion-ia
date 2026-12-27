@@ -222,7 +222,7 @@
     "accent": "challenges",
     "texte": "Vous passez par des usines comme fournisseur, consultant ou ancien salarié : un challenge est facultatif. Il porte sur les Journées IA facturées et payées, sa prime s'ajoute, et vous lisez règlement et dates dans l'espace."
   },
-  "questionsIntertitre": "Que demande-t-on sur les industriels ?",
+  "questionsIntertitre": "Présenter une usine : que faut-il savoir ?",
   "questions": [
     {
       "question": "Comment recommander une formation à l'IA à une PME industrielle ?",

@@ -10,13 +10,7 @@
   "misAJour": "2026-12-27",
   "illustration": {
     "nom": "mosaique",
-    "mots": [
-      "L'argent",
-      "Le statut",
-      "Le déroulé",
-      "La Journée IA",
-      "Votre cas"
-    ],
+    "mots": ["L'argent", "Le statut", "Le déroulé", "La Journée IA", "Votre cas"],
     "taille": "pme"
   },
   "sections": [

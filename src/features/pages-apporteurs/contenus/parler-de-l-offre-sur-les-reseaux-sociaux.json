@@ -9,10 +9,7 @@
   "fil": "Publier sur les réseaux",
   "illustration": {
     "nom": "affiche",
-    "mots": [
-      "Ce qui se publie",
-      "Ce qui reste hors ligne"
-    ],
+    "mots": ["Ce qui se publie", "Ce qui reste hors ligne"],
     "taille": "pme"
   },
   "sections": [
@@ -375,10 +372,7 @@
       "phrase": "La loi du 9 juin 2023 encadre l'influence commerciale sur les réseaux sociaux.",
       "adresseOfficielle": "https://entreprendre.service-public.gouv.fr/actualites/A18902",
       "luLe": "2026-12-27",
-      "relecteurs": [
-        "Relecture Opus",
-        "Seconde lecture de la source"
-      ]
+      "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
     }
   ],
   "avantages": [],

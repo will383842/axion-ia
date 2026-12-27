@@ -11,11 +11,7 @@
   "fil": "Commercial indépendant",
   "illustration": {
     "nom": "carnet",
-    "mots": [
-      "Tournée de la semaine",
-      "Comptes suivis",
-      "Direction rencontrée"
-    ],
+    "mots": ["Tournée de la semaine", "Comptes suivis", "Direction rencontrée"],
     "taille": "pme"
   },
   "sections": [
@@ -79,11 +75,7 @@
           },
           {
             "titre": "La part d'Axion-IA.com",
-            "points": [
-              "Argumenter et chiffrer",
-              "Signer le devis",
-              "Facturer et animer la journée"
-            ]
+            "points": ["Argumenter et chiffrer", "Signer le devis", "Facturer et animer la journée"]
           }
         ]
       }
@@ -389,10 +381,7 @@
     "accent": "débordés",
     "texte": "Prenez rendez-vous pour comparer ce contrat avec les cartes que vous portez déjà."
   },
-  "avantages": [
-    "espace-personnel",
-    "pas-de-frais"
-  ],
+  "avantages": ["espace-personnel", "pas-de-frais"],
   "challenges": {
     "intertitre": "Commercial indépendant : envie d'un challenge ?",
     "accent": "challenge",

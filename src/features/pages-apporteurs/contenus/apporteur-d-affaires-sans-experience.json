@@ -10,11 +10,7 @@
   "fil": "Sans expérience",
   "illustration": {
     "nom": "marches",
-    "mots": [
-      "Sans diplôme",
-      "Sans vente",
-      "Avec des contacts"
-    ],
+    "mots": ["Sans diplôme", "Sans vente", "Avec des contacts"],
     "taille": "pme"
   },
   "sections": [
@@ -146,22 +142,10 @@
             "citation": "a effectivement rencontré ou joint un"
           }
         ],
-        "entetes": [
-          "Il vous manque",
-          "Réponse",
-          "Pourquoi"
-        ],
+        "entetes": ["Il vous manque", "Réponse", "Pourquoi"],
         "lignes": [
-          [
-            "Un diplôme",
-            "Possible",
-            "Aucun n'est demandé pour signer."
-          ],
-          [
-            "L'expérience de la vente",
-            "Possible",
-            "La vente ne fait pas partie de votre rôle."
-          ],
+          ["Un diplôme", "Possible", "Aucun n'est demandé pour signer."],
+          ["L'expérience de la vente", "Possible", "La vente ne fait pas partie de votre rôle."],
           [
             "Des dirigeants à contacter",
             "À construire",

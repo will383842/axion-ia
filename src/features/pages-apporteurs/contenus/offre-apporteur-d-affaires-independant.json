@@ -10,12 +10,7 @@
   "misAJour": "2026-12-27",
   "illustration": {
     "nom": "trajet",
-    "mots": [
-      "Votre carnet",
-      "Votre présentation",
-      "Notre rendez-vous",
-      "Votre commission"
-    ],
+    "mots": ["Votre carnet", "Votre présentation", "Notre rendez-vous", "Votre commission"],
     "taille": "pme"
   },
   "sections": [
@@ -402,10 +397,7 @@
     "accent": "convenir",
     "texte": "Prenez rendez-vous : votre carnet, vos disponibilités et vos questions guideront la conversation, puis vous déciderez."
   },
-  "avantages": [
-    "entreprise-reservee",
-    "pas-technicien"
-  ],
+  "avantages": ["entreprise-reservee", "pas-technicien"],
   "challenges": {
     "intertitre": "Indépendant : des challenges en plus de l'offre ?",
     "accent": "challenges",

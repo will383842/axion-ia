@@ -10,13 +10,7 @@
   "misAJour": "2026-12-27",
   "illustration": {
     "nom": "carnet",
-    "mots": [
-      "Commerçant",
-      "Chef d'entreprise",
-      "Société en B2B",
-      "Consultant",
-      "Retraité"
-    ],
+    "mots": ["Commerçant", "Chef d'entreprise", "Société en B2B", "Consultant", "Retraité"],
     "taille": "pme"
   },
   "sections": [
@@ -168,9 +162,7 @@
           },
           {
             "titre": "Vous entretenez un réseau local",
-            "slugs": [
-              "club-d-affaires-apporteur-d-affaires"
-            ]
+            "slugs": ["club-d-affaires-apporteur-d-affaires"]
           },
           {
             "titre": "Vous vendez déjà à votre compte",
@@ -357,7 +349,7 @@
     },
     {
       "question": "Peut-on participer depuis n'importe quelle région ?",
-      "reponse": "Oui, partout en France, outre-mer compris. Vous présentez les entreprises que vous connaissez, là où elles se trouvent.",
+      "reponse": "Oui, partout en France métropolitaine. Vous présentez les entreprises que vous connaissez, là où elles se trouvent.",
       "sources": [
         {
           "type": "plan12A",

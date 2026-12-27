@@ -9,12 +9,7 @@
   "misAJour": "2026-12-27",
   "illustration": {
     "nom": "journee",
-    "mots": [
-      "Le règlement",
-      "La période",
-      "La facture",
-      "Le paiement"
-    ],
+    "mots": ["Le règlement", "La période", "La facture", "Le paiement"],
     "taille": "pme"
   },
   "sections": [
@@ -384,19 +379,13 @@
     "accent": "règlement",
     "texte": "Prenez rendez-vous : nous ouvrons avec vous un exemple de règlement et répondons à vos questions."
   },
-  "avantages": [
-    "espace-personnel",
-    "liberte"
-  ],
+  "avantages": ["espace-personnel", "liberte"],
   "droit": [
     {
       "phrase": "Pour la déclaration de vos recettes en micro-entreprise, le site de l'Urssaf est la référence à consulter.",
       "adresseOfficielle": "https://www.autoentrepreneur.urssaf.fr/portail/accueil/sinformer-sur-le-statut/lessentiel-du-statut.html",
       "luLe": "2026-12-27",
-      "relecteurs": [
-        "Relecture à faire (première)",
-        "Relecture à faire (seconde)"
-      ]
+      "relecteurs": ["Relecture à faire (première)", "Relecture à faire (seconde)"]
     }
   ],
   "challenges": {

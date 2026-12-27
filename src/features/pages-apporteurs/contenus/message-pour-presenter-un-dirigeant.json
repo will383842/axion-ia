@@ -9,10 +9,7 @@
   "misAJour": "2026-12-27",
   "illustration": {
     "nom": "bulles",
-    "mots": [
-      "Votre message",
-      "Son accord"
-    ],
+    "mots": ["Votre message", "Son accord"],
     "taille": "pme"
   },
   "sections": [

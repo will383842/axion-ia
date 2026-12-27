@@ -9,12 +9,7 @@
   "misAJour": "2026-12-27",
   "illustration": {
     "nom": "trajet",
-    "mots": [
-      "Présenter",
-      "Attendre",
-      "Facture payée",
-      "Commission"
-    ],
+    "mots": ["Présenter", "Attendre", "Facture payée", "Commission"],
     "taille": "pme"
   },
   "sections": [
@@ -347,11 +342,7 @@
     "accent": "vous",
     "texte": "Prenez rendez-vous pour parler de votre rythme et lire le contrat avant de signer."
   },
-  "avantages": [
-    "liberte",
-    "paiement",
-    "arret-libre"
-  ],
+  "avantages": ["liberte", "paiement", "arret-libre"],
   "challenges": {
     "intertitre": "Sans fixe, que peuvent ajouter les challenges ?",
     "accent": "challenges",

@@ -10,11 +10,7 @@
   "misAJour": "2026-12-27",
   "illustration": {
     "nom": "magasin",
-    "mots": [
-      "Vente",
-      "Location",
-      "Copropriété"
-    ],
+    "mots": ["Vente", "Location", "Copropriété"],
     "taille": "pme"
   },
   "faitMetier": {
@@ -27,11 +23,7 @@
       }
     ]
   },
-  "casLies": [
-    "SP-13",
-    "SP-16",
-    "ME-12"
-  ],
+  "casLies": ["SP-13", "SP-16", "ME-12"],
   "sections": [
     {
       "id": "vente",

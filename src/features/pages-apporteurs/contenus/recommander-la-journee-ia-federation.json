@@ -9,11 +9,7 @@
   "fil": "Auprès d'une fédération",
   "illustration": {
     "nom": "cabinet",
-    "mots": [
-      "Adhérents",
-      "Cotisations",
-      "Services"
-    ],
+    "mots": ["Adhérents", "Cotisations", "Services"],
     "taille": "association-collectivite"
   },
   "faitMetier": {
@@ -31,13 +27,7 @@
       }
     ]
   },
-  "casLies": [
-    "OR-02",
-    "OR-03",
-    "OR-11",
-    "NV-67",
-    "NV-66"
-  ],
+  "casLies": ["OR-02", "OR-03", "OR-11", "NV-67", "NV-66"],
   "sections": [
     {
       "id": "decision",
@@ -234,8 +224,7 @@
           }
         ],
         "paragraphes": [
-          "La fédération reste libre de signaler l'offre si elle le juge utile, sans contrepartie.",
-          "Deux apporteurs peuvent connaître la même entreprise : la première déclaration la réserve, la seconde peut rester en attente."
+          "La fédération reste libre de signaler l'offre si elle le juge utile, sans contrepartie."
         ],
         "dessin": "message"
       }
@@ -349,7 +338,7 @@
     "accent": "fédéral",
     "texte": "Élus, anciens permanents, prestataires d'une union : un challenge reste une option. Règlement et dates figurent dans votre espace ; chaque Journée IA facturée puis payée compte, et la prime obtenue complète votre commission."
   },
-  "questionsIntertitre": "Que demande-t-on sur les fédérations ?",
+  "questionsIntertitre": "Fédération et adhérents : quelles réponses ?",
   "questions": [
     {
       "question": "Comment présenter La Journée IA à une fédération professionnelle ?",
@@ -518,10 +507,7 @@
       "phrase": "La loi du 1er juillet 1901 encadre les associations. En Alsace et en Moselle, un droit local peut s'appliquer.",
       "adresseOfficielle": "https://www.associations.gouv.fr/quest-ce-quune-association",
       "luLe": "2026-12-27",
-      "relecteurs": [
-        "Relecture Opus",
-        "Seconde lecture de la source"
-      ]
+      "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
     }
   ],
   "avantages": [],

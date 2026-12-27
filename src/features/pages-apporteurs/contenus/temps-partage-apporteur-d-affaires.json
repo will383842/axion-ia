@@ -10,11 +10,7 @@
   "fil": "Temps partagé",
   "illustration": {
     "nom": "table",
-    "mots": [
-      "Plusieurs entreprises",
-      "De l'intérieur",
-      "Deux rôles distincts"
-    ],
+    "mots": ["Plusieurs entreprises", "De l'intérieur", "Deux rôles distincts"],
     "taille": "pme"
   },
   "sections": [

@@ -11,10 +11,7 @@
   "fil": "Accord du dirigeant",
   "illustration": {
     "nom": "relais",
-    "mots": [
-      "Prévenir",
-      "Transmettre"
-    ],
+    "mots": ["Prévenir", "Transmettre"],
     "taille": "pme"
   },
   "sections": [
@@ -334,10 +331,7 @@
       "phrase": "La CNIL indique qu'un professionnel peut recevoir un courriel de prospection en rapport avec sa profession s'il en est informé et peut s'y opposer, alors qu'un particulier donne son accord au préalable.",
       "adresseOfficielle": "https://www.cnil.fr/fr/la-prospection-commerciale-par-courrier-electronique-sms-mms-et-automate-dappel",
       "luLe": "2026-12-27",
-      "relecteurs": [
-        "Relecture Opus",
-        "Seconde lecture de la source"
-      ]
+      "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
     }
   ],
   "challenges": {

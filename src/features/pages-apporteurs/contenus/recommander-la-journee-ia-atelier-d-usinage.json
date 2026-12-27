@@ -10,11 +10,7 @@
   "misAJour": "2026-12-27",
   "illustration": {
     "nom": "atelier",
-    "mots": [
-      "Arrêts",
-      "Petites séries",
-      "Charge"
-    ],
+    "mots": ["Arrêts", "Petites séries", "Charge"],
     "taille": "pme"
   },
   "faitMetier": {
@@ -27,14 +23,7 @@
       }
     ]
   },
-  "casLies": [
-    "ME-34",
-    "ME-45",
-    "NV-02",
-    "NV-07",
-    "NV-14",
-    "NV-20"
-  ],
+  "casLies": ["ME-34", "ME-45", "NV-02", "NV-07", "NV-14", "NV-20"],
   "sections": [
     {
       "id": "cas",
@@ -325,7 +314,7 @@
     "accent": "ateliers",
     "texte": "Vous croisez des mécaniciens et des sous-traitants : un challenge peut porter sur vos Journées IA facturées puis payées. La prime s'ajoute à la commission ; son règlement est publié dans l'espace apporteur."
   },
-  "questionsIntertitre": "Que demande-t-on sur les ateliers d'usinage ?",
+  "questionsIntertitre": "Que veut savoir un atelier d'usinage ?",
   "questions": [
     {
       "question": "Comment devenir apporteur d'affaires quand on connaît des ateliers d'usinage ?",

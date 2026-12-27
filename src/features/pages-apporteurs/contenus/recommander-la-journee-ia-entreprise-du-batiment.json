@@ -9,11 +9,7 @@
   "misAJour": "2026-12-27",
   "illustration": {
     "nom": "chantier",
-    "mots": [
-      "Chantier",
-      "Planning",
-      "Facture"
-    ],
+    "mots": ["Chantier", "Planning", "Facture"],
     "taille": "pme"
   },
   "faitMetier": {
@@ -26,14 +22,7 @@
       }
     ]
   },
-  "casLies": [
-    "SP-01",
-    "NV-25",
-    "ME-04",
-    "SP-03",
-    "NV-27",
-    "NV-35"
-  ],
+  "casLies": ["SP-01", "NV-25", "ME-04", "SP-03", "NV-27", "NV-35"],
   "sections": [
     {
       "id": "cas",
@@ -299,7 +288,7 @@
     "accent": "chantiers",
     "texte": "Négociants, architectes, anciens conducteurs de travaux : un challenge porte sur vos Journées IA facturées puis payées. Son règlement est dans l'espace apporteur, la prime s'ajoute à la commission, et chacun choisit de participer."
   },
-  "questionsIntertitre": "Que demande-t-on sur les entreprises du bâtiment ?",
+  "questionsIntertitre": "Quels points éclaircir avec le bâtiment ?",
   "questions": [
     {
       "question": "Comment devenir apporteur d'affaires dans le secteur du bâtiment avec l'IA ?",

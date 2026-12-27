@@ -9,11 +9,7 @@
   "misAJour": "2026-12-27",
   "illustration": {
     "nom": "domaine",
-    "mots": [
-      "Silo",
-      "Adhérents",
-      "Assemblée"
-    ],
+    "mots": ["Silo", "Adhérents", "Assemblée"],
     "taille": "pme"
   },
   "faitMetier": {
@@ -26,11 +22,7 @@
       }
     ]
   },
-  "casLies": [
-    "OR-29",
-    "OR-30",
-    "ME-43"
-  ],
+  "casLies": ["OR-29", "OR-30", "ME-43"],
   "sections": [
     {
       "id": "lien",
@@ -288,7 +280,7 @@
     "accent": "coopératives",
     "texte": "Conseillers, fournisseurs ou voisins d'une coopérative : un challenge se suit à votre rythme. Les Journées IA facturées puis payées comptent, la prime complète la commission, et le règlement figure dans votre espace."
   },
-  "questionsIntertitre": "Que demande-t-on sur les coopératives agricoles ?",
+  "questionsIntertitre": "Une coopérative vous intéresse, par où commencer ?",
   "questions": [
     {
       "question": "Comment proposer l'intelligence artificielle à une coopérative agricole ?",
@@ -388,7 +380,7 @@
     },
     {
       "question": "Que faire quand le directeur d'une coopérative céréalière est intéressé ?",
-      "reponse": "Demandez son accord pour transmettre ses coordonnées, puis déclarez la coopérative. Elle est réservée soixante jours à votre nom. Axion-IA.com prend la suite.",
+      "reponse": "Demandez-lui qui doit consulter le conseil, puis obtenez son accord pour transmettre ses coordonnées à Axion-IA.com. Axion-IA.com prend la suite.",
       "sources": [
         {
           "type": "plan12A",
@@ -443,10 +435,7 @@
       "phrase": "Dans une coopérative agricole, chaque coopérateur souscrit une part du capital, selon son engagement d'activité.",
       "adresseOfficielle": "https://bofip.impots.gouv.fr/bofip/2184-PGP.html",
       "luLe": "2026-12-27",
-      "relecteurs": [
-        "Relecture Opus",
-        "Seconde lecture de la source"
-      ]
+      "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
     }
   ]
 }

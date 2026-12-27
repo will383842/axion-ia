@@ -9,10 +9,7 @@
   "misAJour": "2026-12-27",
   "illustration": {
     "nom": "porte",
-    "mots": [
-      "Vous présentez",
-      "Nous expliquons"
-    ],
+    "mots": ["Vous présentez", "Nous expliquons"],
     "taille": "pme"
   },
   "sections": [

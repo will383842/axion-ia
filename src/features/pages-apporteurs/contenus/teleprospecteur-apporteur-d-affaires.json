@@ -10,10 +10,7 @@
   "fil": "Téléprospecteur et apport d'affaires",
   "illustration": {
     "nom": "carnet",
-    "mots": [
-      "Pas de liste à appeler",
-      "Des contacts choisis"
-    ],
+    "mots": ["Pas de liste à appeler", "Des contacts choisis"],
     "taille": "pme"
   },
   "sections": [
@@ -381,37 +378,25 @@
       "phrase": "La fiche officielle sur le cumul le rappelle : la loyauté envers l'employeur vaut même sans clause écrite.",
       "adresseOfficielle": "https://entreprendre.service-public.gouv.fr/vosdroits/F23264",
       "luLe": "2026-12-27",
-      "relecteurs": [
-        "Relecture Opus",
-        "Seconde lecture de la source"
-      ]
+      "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
     },
     {
       "phrase": "Elle cite aussi la discrétion : ne pas divulguer le savoir-faire de l'employeur ni ses informations secrètes, par exemple financières ou commerciales.",
       "adresseOfficielle": "https://entreprendre.service-public.gouv.fr/vosdroits/F23264",
       "luLe": "2026-12-27",
-      "relecteurs": [
-        "Relecture Opus",
-        "Seconde lecture de la source"
-      ]
+      "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
     },
     {
       "phrase": "D'après la CNIL, la prospection vers un professionnel repose sur son information et sur un droit de refus simple et gratuit, quand l'objet de l'appel touche à son métier.",
       "adresseOfficielle": "https://www.cnil.fr/fr/prospection-commerciale-par-telephone-hors-automate-dappel-quelles-sont-les-regles",
       "luLe": "2026-12-27",
-      "relecteurs": [
-        "Relecture Opus",
-        "Seconde lecture de la source"
-      ]
+      "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
     },
     {
       "phrase": "La CNIL demande aussi que chaque appel dise qui appelle et laisse la personne refuser la suite.",
       "adresseOfficielle": "https://www.cnil.fr/fr/prospection-commerciale-par-telephone-hors-automate-dappel-quelles-sont-les-regles",
       "luLe": "2026-12-27",
-      "relecteurs": [
-        "Relecture Opus",
-        "Seconde lecture de la source"
-      ]
+      "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
     }
   ],
   "challenges": {

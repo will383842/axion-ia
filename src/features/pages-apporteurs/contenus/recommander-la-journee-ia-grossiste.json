@@ -11,11 +11,7 @@
   "fil": "Auprès d'un grossiste",
   "illustration": {
     "nom": "plateforme",
-    "mots": [
-      "Commande",
-      "Entrepôt",
-      "Tarif"
-    ],
+    "mots": ["Commande", "Entrepôt", "Tarif"],
     "taille": "pme"
   },
   "faitMetier": {
@@ -28,16 +24,7 @@
       }
     ]
   },
-  "casLies": [
-    "AA-46",
-    "CV-56",
-    "PI-22",
-    "G-06",
-    "NV-37",
-    "G-27",
-    "NV-01",
-    "NV-31"
-  ],
+  "casLies": ["AA-46", "CV-56", "PI-22", "G-06", "NV-37", "G-27", "NV-01", "NV-31"],
   "sections": [
     {
       "id": "cas",
@@ -322,7 +309,7 @@
     "accent": "négoce",
     "texte": "Fournisseurs indépendants, transporteurs ou conseils d'un grossiste : le challenge vous laisse libre de participer. Son règlement précise les dates ; les Journées IA facturées et payées comptent, avec une prime ajoutée à la commission."
   },
-  "questionsIntertitre": "Que demande-t-on sur les grossistes ?",
+  "questionsIntertitre": "Que faut-il savoir du négoce ?",
   "questions": [
     {
       "question": "Comment devenir apporteur d'affaires quand on travaille avec des grossistes ?",

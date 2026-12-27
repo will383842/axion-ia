@@ -9,11 +9,7 @@
   "misAJour": "2026-12-27",
   "illustration": {
     "nom": "cabinet",
-    "mots": [
-      "Bureau",
-      "Bénévoles",
-      "Assemblée"
-    ],
+    "mots": ["Bureau", "Bénévoles", "Assemblée"],
     "taille": "pme"
   },
   "faitMetier": {
@@ -26,11 +22,7 @@
       }
     ]
   },
-  "casLies": [
-    "OR-01",
-    "OR-15",
-    "ME-43"
-  ],
+  "casLies": ["OR-01", "OR-15", "ME-43"],
   "sections": [
     {
       "id": "qui-decide",
@@ -267,7 +259,7 @@
           }
         ],
         "paragraphes": [
-          "Obtenez son accord pour transmettre ses coordonnées et inscrivez l'association dans votre espace. Elle est réservée à votre nom pendant soixante jours.",
+          "Obtenez son accord pour transmettre ses coordonnées et inscrivez l'association dans votre espace. Votre fiche la garde à votre nom durant soixante jours.",
           "Si elle prend rendez-vous pendant ce temps, elle vous est attribuée six mois. Axion-IA.com présente La Journée IA."
         ]
       }
@@ -302,7 +294,7 @@
     "accent": "associatif",
     "texte": "Adhérents actifs, prestataires ou anciens salariés du milieu : prendre part à un challenge se décide librement. Vos Journées IA facturées puis payées y comptent, la prime s'ajoute à la commission, et l'espace publie le règlement."
   },
-  "questionsIntertitre": "Que demande-t-on sur les associations ?",
+  "questionsIntertitre": "Quelles questions posent les associations ?",
   "questions": [
     {
       "question": "Comment proposer une formation à l'IA à une association qui a des salariés ?",
@@ -409,7 +401,7 @@
     },
     {
       "question": "Que se passe-t-il après la déclaration d'une association ?",
-      "reponse": "Elle vous est réservée soixante jours, puis six mois si elle prend rendez-vous. Axion-IA.com présente et réalise La Journée IA.",
+      "reponse": "Votre nom reste attaché à cette association pendant soixante jours, et six mois après un rendez-vous réservé. Axion-IA.com présente et réalise La Journée IA.",
       "sources": [
         {
           "type": "plan12A",
@@ -468,19 +460,13 @@
       "phrase": "En principe, un bureau et un conseil d'administration sont facultatifs, et les statuts disent qui décide.",
       "adresseOfficielle": "https://www.service-public.gouv.fr/particuliers/vosdroits/F1121",
       "luLe": "2026-12-27",
-      "relecteurs": [
-        "Relecture Opus",
-        "Seconde lecture de la source"
-      ]
+      "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
     },
     {
       "phrase": "Certaines associations ont pourtant un conseil obligatoire, par exemple celles qui gèrent un établissement social ou médico-social.",
       "adresseOfficielle": "https://www.service-public.gouv.fr/particuliers/vosdroits/F1121",
       "luLe": "2026-12-27",
-      "relecteurs": [
-        "Relecture Opus",
-        "Seconde lecture de la source"
-      ]
+      "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
     }
   ]
 }

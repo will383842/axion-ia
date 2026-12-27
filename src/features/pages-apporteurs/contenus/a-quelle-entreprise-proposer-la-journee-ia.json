@@ -9,10 +9,7 @@
   "misAJour": "2026-12-27",
   "illustration": {
     "nom": "reperes",
-    "mots": [
-      "Tâches répétées",
-      "Plusieurs personnes"
-    ],
+    "mots": ["Tâches répétées", "Plusieurs personnes"],
     "taille": "pme"
   },
   "sections": [
@@ -78,27 +75,18 @@
             "ref": "B.3"
           }
         ],
-        "entetes": [
-          "Signe",
-          "Ce que vous entendez ou voyez"
-        ],
+        "entetes": ["Signe", "Ce que vous entendez ou voyez"],
         "lignes": [
           [
             "Saisie en double",
             "Une commande reçue par courrier est retapée dans un autre logiciel"
           ],
-          [
-            "Relances à la main",
-            "Quelqu'un passe en revue les impayés ou les dossiers incomplets"
-          ],
+          ["Relances à la main", "Quelqu'un passe en revue les impayés ou les dossiers incomplets"],
           [
             "Documents récurrents",
             "Devis, comptes rendus ou attestations suivent toujours la même trame"
           ],
-          [
-            "Demandes répétées",
-            "L'accueil répond sans cesse aux mêmes questions"
-          ],
+          ["Demandes répétées", "L'accueil répond sans cesse aux mêmes questions"],
           [
             "Dirigeant débordé",
             "Le responsable termine le soir ce qu'il n'a pas pu faire dans ses heures de bureau"

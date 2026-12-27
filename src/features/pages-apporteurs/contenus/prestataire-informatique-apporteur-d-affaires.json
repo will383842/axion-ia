@@ -11,11 +11,7 @@
   "fil": "Prestataire informatique",
   "illustration": {
     "nom": "carnet",
-    "mots": [
-      "Parc informatique",
-      "Logiciel de gestion",
-      "Question sur l'IA"
-    ],
+    "mots": ["Parc informatique", "Logiciel de gestion", "Question sur l'IA"],
     "taille": "pme"
   },
   "sections": [
@@ -356,10 +352,7 @@
     "accent": "question",
     "texte": "Prenez rendez-vous pour voir comment le déclarer sans sortir de votre métier."
   },
-  "avantages": [
-    "espace-personnel",
-    "pas-technicien"
-  ],
+  "avantages": ["espace-personnel", "pas-technicien"],
   "challenges": {
     "intertitre": "Vos clients informatiques comptent-ils aux challenges ?",
     "accent": "challenges",

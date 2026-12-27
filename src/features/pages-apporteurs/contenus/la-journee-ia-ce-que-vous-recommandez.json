@@ -10,11 +10,7 @@
   "misAJour": "2026-12-27",
   "illustration": {
     "nom": "journee",
-    "mots": [
-      "Une journée",
-      "Sur place",
-      "Pour toute la structure"
-    ],
+    "mots": ["Une journée", "Sur place", "Pour toute la structure"],
     "taille": "pme"
   },
   "sections": [

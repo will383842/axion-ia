@@ -9,11 +9,7 @@
   "fil": "Auprès d'une entreprise de propreté",
   "illustration": {
     "nom": "immeubles",
-    "mots": [
-      "Sites",
-      "Agents",
-      "Factures"
-    ],
+    "mots": ["Sites", "Agents", "Factures"],
     "taille": "pme"
   },
   "faitMetier": {
@@ -26,12 +22,7 @@
       }
     ]
   },
-  "casLies": [
-    "NV-05",
-    "NV-24",
-    "AO-15",
-    "MC-08"
-  ],
+  "casLies": ["NV-05", "NV-24", "AO-15", "MC-08"],
   "sections": [
     {
       "id": "cas",
@@ -320,7 +311,7 @@
     "accent": "propreté",
     "texte": "Vous fréquentez des sociétés de nettoyage, leurs gérants ou leurs chefs d'exploitation : quand un challenge est publié, participer reste libre. Il porte sur les Journées IA facturées puis payées, et la prime s'ajoute."
   },
-  "questionsIntertitre": "Que demande-t-on sur les entreprises de propreté ?",
+  "questionsIntertitre": "Quelles réponses avant de présenter la propreté ?",
   "questions": [
     {
       "question": "Comment présenter une formation à l'IA à une société de nettoyage ?",

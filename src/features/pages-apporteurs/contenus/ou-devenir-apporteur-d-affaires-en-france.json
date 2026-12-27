@@ -9,11 +9,7 @@
   "misAJour": "2026-12-27",
   "illustration": {
     "nom": "reperes",
-    "mots": [
-      "Métropole",
-      "Vos relations",
-      "Aucune zone réservée"
-    ],
+    "mots": ["Métropole", "Vos relations", "Aucune zone réservée"],
     "taille": "pme"
   },
   "sections": [

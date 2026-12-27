@@ -9,10 +9,7 @@
   "misAJour": "2026-12-27",
   "illustration": {
     "nom": "trajet",
-    "mots": [
-      "Votre liste",
-      "Un nom après l'autre"
-    ],
+    "mots": ["Votre liste", "Un nom après l'autre"],
     "taille": "pme"
   },
   "sections": [

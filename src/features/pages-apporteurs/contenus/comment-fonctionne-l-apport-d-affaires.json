@@ -10,12 +10,7 @@
   "misAJour": "2026-12-27",
   "illustration": {
     "nom": "trajet",
-    "mots": [
-      "Déclaration",
-      "Rendez-vous",
-      "Signature",
-      "Règlement"
-    ],
+    "mots": ["Déclaration", "Rendez-vous", "Signature", "Règlement"],
     "taille": "pme"
   },
   "sections": [
@@ -316,7 +311,7 @@
     },
     {
       "question": "Quelles informations faut-il pour déclarer une entreprise à Axion-IA.com ?",
-      "reponse": "Le SIRET de l'établissement, le nom et la fonction de la personne vue, son moyen de contact et la date de votre échange.",
+      "reponse": "Son numéro SIRET, l'identité et le poste de votre interlocuteur, de quoi le joindre, et le jour où vous vous êtes parlé.",
       "sources": [
         {
           "type": "site",
@@ -332,7 +327,7 @@
     },
     {
       "question": "Combien de temps dure la réservation d'une entreprise déclarée ?",
-      "reponse": "60 jours à partir de la déclaration. Si l'entreprise réserve un rendez-vous dans ce délai, elle vous est attribuée 6 mois.",
+      "reponse": "60 jours, comptés depuis votre déclaration. Le rendez-vous pris par l'entreprise pendant cette période prolonge vos droits de 6 mois.",
       "sources": [
         {
           "type": "plan12A",
@@ -409,10 +404,7 @@
     "accent": "flou",
     "texte": "Prenez rendez-vous et posez votre question avec un cas réel de votre entourage."
   },
-  "avantages": [
-    "espace-personnel",
-    "contrat-lisible"
-  ],
+  "avantages": ["espace-personnel", "contrat-lisible"],
   "challenges": {
     "intertitre": "Où les challenges entrent-ils dans le parcours ?",
     "accent": "challenges",

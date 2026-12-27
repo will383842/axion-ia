@@ -9,10 +9,7 @@
   "fil": "Proche ou propre entreprise",
   "illustration": {
     "nom": "deux-cartes",
-    "mots": [
-      "Ce qui se déclare",
-      "Ce qui est écarté"
-    ],
+    "mots": ["Ce qui se déclare", "Ce qui est écarté"],
     "taille": "pme"
   },
   "sections": [
@@ -40,32 +37,12 @@
             "citation": "Il informe la Société de toute relation d'affaires ou"
           }
         ],
-        "entetes": [
-          "L'entreprise en question",
-          "Déclaration possible",
-          "Ce qu'il faut faire"
-        ],
+        "entetes": ["L'entreprise en question", "Déclaration possible", "Ce qu'il faut faire"],
         "lignes": [
-          [
-            "Celle d'un parent ou d'un ami",
-            "Oui",
-            "Signaler le lien"
-          ],
-          [
-            "Celle d'un client de votre métier",
-            "Oui",
-            "Signaler la relation d'affaires"
-          ],
-          [
-            "La vôtre, même numéro SIREN",
-            "Non",
-            "Ne pas la déclarer"
-          ],
-          [
-            "Celle qui vous emploie",
-            "Non",
-            "Ne pas la déclarer"
-          ]
+          ["Celle d'un parent ou d'un ami", "Oui", "Signaler le lien"],
+          ["Celle d'un client de votre métier", "Oui", "Signaler la relation d'affaires"],
+          ["La vôtre, même numéro SIREN", "Non", "Ne pas la déclarer"],
+          ["Celle qui vous emploie", "Non", "Ne pas la déclarer"]
         ]
       }
     },

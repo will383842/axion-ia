@@ -9,10 +9,7 @@
   "misAJour": "2026-12-27",
   "illustration": {
     "nom": "journee",
-    "mots": [
-      "À côté",
-      "Vente par vente"
-    ],
+    "mots": ["À côté", "Vente par vente"],
     "taille": "pme"
   },
   "sections": [
@@ -401,11 +398,7 @@
     "accent": "contacts",
     "texte": "Prenez rendez-vous pour voir comment cette activité s'installe à côté de la vôtre."
   },
-  "avantages": [
-    "espace-personnel",
-    "liberte",
-    "arret-libre"
-  ],
+  "avantages": ["espace-personnel", "liberte", "arret-libre"],
   "challenges": {
     "intertitre": "Un complément peut-il aussi rapporter des primes ?",
     "accent": "primes",
