@@ -1,5 +1,7 @@
 /** Textes de « Mes données » v2027 (les délais et la CNIL sont ceux de la page actuelle). */
-export { MAIL, MAILTO_DROITS } from "../mailto-droits";
+import { MAIL, MAILTO_DROITS } from "../mailto-droits";
+
+export { MAIL, MAILTO_DROITS };
 
 export const DROITS: ReadonlyArray<readonly [string, string]> = [
   ["Droit d’accès", "Obtenir une copie de toutes vos données traitées."],
