@@ -295,12 +295,13 @@ export const EXCLUSIONS_EXPORT_DOSSIER: ReadonlyArray<{
   },
   {
     modele: "VenteOrigine",
-    motif: "origine d'une vente : table créée avant sa mise en service, rien n'y est écrit.",
+    motif:
+      "origine d'une vente d'apporteur : pas dans la partie « dossier client » ; si vous êtes cet apporteur, elle est rendue dans la partie « reseauApporteurs » de cet export (`originesVentes`).",
   },
   {
     modele: "ChallengeHistorique",
     motif:
-      "journal des écritures des challenges (réglages de la console) : identifiants d'administrateur et valeurs de réglage, aucune donnée d'apporteur.",
+      "journal des écritures des challenges (réglages de la console et origine des ventes : identifiants et champs changés, aucun nom) : si vous êtes l'apporteur concerné, les écritures sur l'origine de ses ventes sont rendues dans la partie « reseauApporteurs » (`originesVentes`).",
   },
   {
     modele: "ChallengeAcceptation",
@@ -361,11 +362,8 @@ export const MODELES_IBAN_HORS_NOTICE_JUSQU_AU_LOT_8: ReadonlyArray<string> = [
   "ApporteurVirementCompte",
 ];
 
-/** M-CH1 : tables pas encore en service, hors notice. Les retirer d'ici avec leur export (origine des ventes et historique : lot 5-C1). */
-/** M-CH1 : tables pas encore en service, hors notice. Les retirer d'ici avec leur export (versements : lot 5-B3 ou 5-B2 ; origine des ventes : lot 5-C1 ; le journal n'a aucune donnée d'apporteur). */
+/** M-CH1 : tables pas encore en service, hors notice. Les retirer d'ici avec leur export. */
 const MODELES_CHALLENGES_HORS_NOTICE: ReadonlyArray<string> = [
-  "VenteOrigine",
-  "ChallengeHistorique",
   // M-CH2 : à retirer avec leur export (lots 5-G1, 5-D12).
   "ChallengeRemiseLot",
   "ChallengeDecisionJournee",

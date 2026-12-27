@@ -4,7 +4,7 @@
  *
  * Refus : adresse effacée ; opposition ou demande d'effacement sur UNE des adresses connues de la
  * personne, anciennes comprises (`personne.ts`), ou liste de ces adresses impossible à compléter ;
- * demande liée vidée par un effacement ; demande de suppression d'un stagiaire ;
+ * demande de suppression d'un stagiaire ; fiche liée vidée par un effacement ;
  * adresse en rebond définitif ; apporteur opposé à l'animation du réseau ou en opposition sans retour ; fiche d'essai dont l'adresse n'est pas dans la liste blanche ; personne qui doit
  * d'abord être informée de l'origine de ses coordonnées (art. 14), quand le rendu figé ne porte pas
  * le bloc d'information du premier contact (avant l'aperçu, rien ne part : on laisse écrire).
@@ -74,6 +74,7 @@ async function blocage(e: EntreeEligibilite): Promise<string | null> {
     empreintes: [empreinte, ...e.choix.empreintesDeLaPersonne],
     contactId: e.choix.contactId,
     fiche: e,
+    adresses: [adresse],
   });
   if (personne === null) return BLOCAGES.verification;
   const { empreintes } = personne;
@@ -83,8 +84,9 @@ async function blocage(e: EntreeEligibilite): Promise<string | null> {
   });
   if (oppositions.some((o) => o.effacementDemandeLe !== null)) return BLOCAGES.effacement;
   if (oppositions.length > 0) return BLOCAGES.oppose;
-  if (personne.demandeVidee) return BLOCAGES.personneEffacee;
+  // La demande d'abord : sa phrase est la plus précise (un stagiaire anonymisé a les deux).
   if (await suppressionDemandee(personne.stagiaires)) return BLOCAGES.effacement;
+  if (personne.ficheVidee) return BLOCAGES.personneEffacee;
   if ((await lireRebondDur(adresse)) !== null) return BLOCAGES.rebond;
   const verdict = await verdictAvantEnvoi(adresse, {
     template: "email-manuel",

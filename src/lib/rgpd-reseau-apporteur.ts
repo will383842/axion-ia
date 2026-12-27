@@ -1,6 +1,7 @@
 // Export art. 15 du réseau d'apporteurs : module à part de `rgpd-dossier-client.ts`, car
 // ses colonnes sont chiffrées par `encryptPii` (formulaire), pas par `chiffrer-parole`.
 
+import { lireOriginesVentes } from "@/features/apporteurs-reseau/origine-vente-rgpd";
 import {
   estTableAbsente,
   estTableOuColonneAbsente,
@@ -135,6 +136,19 @@ export interface ExportReseauApporteur {
       readonly empreinteSha256: string;
       readonly accepteLe: Date;
       readonly canal: string;
+    }>;
+    /** Origine de ses ventes (trouvée par lui ou par Axion) et les écritures qui l'ont changée. */
+    readonly originesVentes?: ReadonlyArray<{
+      readonly origine: string;
+      readonly preuve: string | null;
+      readonly motif: string | null;
+      readonly poseeLe: Date;
+      readonly historique: ReadonlyArray<{
+        readonly avant: unknown;
+        readonly apres: unknown;
+        readonly evenement: string | null;
+        readonly le: Date;
+      }>;
     }>;
     /** Versements de ses primes à plusieurs niveaux (niveau, montant HT, statut, date). */
     readonly versementsChallenge?: ReadonlyArray<{
@@ -793,6 +807,7 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
           })
         ).map((c) => [c.id, c.titre]),
   );
+  const originesVentes = a ? await lireOriginesVentes(a.id) : [];
   const versements = a ? await lireVersementsDeChallenge(a.id) : [];
   // Pages des collaborateurs (M1a) : tables pas encore migrées (fenêtre app/worker) : `null`.
   const brouillon = a
@@ -986,6 +1001,7 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
             ...x,
             titre: titresAcceptes.get(x.challengeId) ?? null,
           })),
+          ...(originesVentes.length > 0 ? { originesVentes } : {}),
           ...(versements.length
             ? {
                 versementsChallenge: versements.map((v) => ({
