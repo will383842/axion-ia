@@ -1,6 +1,7 @@
 // Export art. 15 du réseau d'apporteurs : module à part de `rgpd-dossier-client.ts`, car
 // ses colonnes sont chiffrées par `encryptPii` (formulaire), pas par `chiffrer-parole`.
 
+import { lireOriginesVentes } from "@/features/apporteurs-reseau/origine-vente-rgpd";
 import {
   estTableAbsente,
   estTableOuColonneAbsente,
@@ -126,6 +127,19 @@ export interface ExportReseauApporteur {
       readonly fenetreDebutLe?: Date;
       readonly fenetreFinLe?: Date;
       readonly fenetrePaiementJusquAu?: Date;
+    }>;
+    /** Origine de ses ventes (trouvée par lui ou par Axion) et les écritures qui l'ont changée. */
+    readonly originesVentes?: ReadonlyArray<{
+      readonly origine: string;
+      readonly preuve: string | null;
+      readonly motif: string | null;
+      readonly poseeLe: Date;
+      readonly historique: ReadonlyArray<{
+        readonly avant: unknown;
+        readonly apres: unknown;
+        readonly evenement: string | null;
+        readonly le: Date;
+      }>;
     }>;
     /** Lots reçus à la place du virement d'une prime, adresse et preuve de remise comprises. */
     readonly lotsChallenge?: Awaited<ReturnType<typeof lireLotsDe>>;
@@ -756,6 +770,7 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
     : [];
   // Primes de challenge (lot I, #2464) : table pas encore migrée (fenêtre app/worker) : liste vide.
   const primes = a ? await lirePrimesDeChallenge(a.id) : [];
+  const originesVentes = a ? await lireOriginesVentes(a.id) : [];
   const versements = a ? await lireVersementsDeChallenge(a.id) : [];
   const lots = a ? await lireLotsDe(a.id) : [];
   // Pages des collaborateurs (M1a) : tables pas encore migrées (fenêtre app/worker) : `null`.
@@ -946,6 +961,7 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
                 preuve: preuveDeChoix(accordProvisoire.preuve),
               }
             : null,
+          ...(originesVentes.length > 0 ? { originesVentes } : {}),
           ...(versements.length
             ? {
                 versementsChallenge: versements.map((v) => ({

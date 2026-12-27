@@ -24,6 +24,10 @@
  */
 
 import {
+  viderOriginesVentes,
+  viderOriginesVentesClients,
+} from "@/features/apporteurs-reseau/origine-vente-rgpd";
+import {
   MERCI_STATUT_ECARTE,
   MERCI_STATUTS_ECARTES_LUS,
 } from "@/server/guides-reseau/merci-statut";
@@ -45,6 +49,7 @@ import {
   questionnairesDuDirigeant,
 } from "@/features/questionnaire-preaudit/portee-rgpd";
 import { prisma } from "@/lib/prisma";
+import { PERSONNE_EFFACEE } from "@/lib/rgpd-marqueurs";
 import { masquerAdresseDansJetonOp1 } from "@/server/email/opposition-jeton";
 import { neutraliserChangementsEmail } from "@/features/apporteurs-reseau/changement-email-effacement";
 import { MOTIF_EFFACEMENT_RGPD } from "@/features/apporteurs-reseau/prime-challenge";
@@ -1081,6 +1086,9 @@ export async function eraseClientsForEmail(email: string): Promise<EraseClientsR
     });
     anonymises += 1;
   }
+  // Origine des ventes d'apporteurs (lot 5-C1) : preuve et motif, texte libre, peuvent nommer le contact. Vidés
+  // aussi sur une fiche retenue : ce ne sont pas des pièces comptables.
+  await viderOriginesVentesClients(fiches.map((c) => c.id));
 
   return { anonymises, retenusObligationComptable: retenus.length };
 }
@@ -1405,8 +1413,7 @@ export async function eraseCalendlyEventsForEmail(email: string): Promise<EraseC
 // passe par les fonctions ci-dessous ; aucun ne pose le drapeau lui-même.
 // ═════════════════════════════════════════════════════════════════════════════
 
-/** Texte mis à la place d'un nom effacé dans le dossier client. */
-export const PERSONNE_EFFACEE = "Personne effacée";
+export { PERSONNE_EFFACEE };
 
 /** Ce dont `executerSousDrapeauEffacement` a besoin : un client qui ouvre une transaction. */
 export type OuvreurDeTransaction = Pick<PrismaClient, "$transaction">;
@@ -2947,12 +2954,12 @@ export const EXCEPTIONS_EFFACEMENT_DOSSIER: ReadonlyArray<{
   {
     modele: "VenteOrigine",
     motif:
-      "table sans écrivain : origine d'une vente, rattachée à une facture et conservée avec elle (art. L.123-22 du code de commerce).",
+      "origine d'une vente, rattachée à une facture et conservée avec elle (art. L.123-22 du code de commerce) ; à l'effacement de l'apporteur, la preuve et le motif (texte libre) sont vidés.",
   },
   {
     modele: "ChallengeHistorique",
     motif:
-      "journal en ajout seul des écritures sur une prime, une vente, un réglage ou une enveloppe (identifiant interne de l'auteur, aucun nom d'apporteur), conservé comme preuve d'une pièce d'argent (art. L.123-22 du code de commerce).",
+      "journal en ajout seul des écritures sur une prime, une vente, un réglage ou une enveloppe (identifiants, champs changés, motif pris dans une liste fermée : aucun nom ni texte libre), preuve d'une pièce d'argent (art. L.123-22 du code de commerce).",
   },
   {
     modele: "ChallengeEnveloppe",
@@ -3946,6 +3953,8 @@ export async function eraseReseauApporteurForEmail(
     // Table pas encore migrée (fenêtre app/worker) : rien à mettre à l'écart.
     if ((err as { code?: unknown } | null)?.code !== "P2021") throw err;
   }
+  // Origine de ses ventes (lot 5-C1) : la ligne reste avec la facture ; preuve et motif sont vidés.
+  await viderOriginesVentes(a.id);
   // Compléments encore à valider : mis à l'écart de même (versés ou engagés : pièces d'argent, gardés). Une prime
   // déjà validée reste due telle quelle, et porte la marque de l'effacement : le constat ne crée ensuite plus aucun
   // complément de lui-même, il alerte l'équipe une fois et une personne décide.
