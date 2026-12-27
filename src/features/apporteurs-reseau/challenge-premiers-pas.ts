@@ -16,7 +16,13 @@ import type { Prisma } from "../../../prisma/generated/client";
 import { prisma } from "@/lib/prisma";
 
 import { alerteInterne } from "./alerte-interne";
-import { lireVentes, niveauxPubliesIntacts, recompterPrime } from "./challenge-constat";
+import {
+  alerterNiveauFerme,
+  lireVentes,
+  niveauxPubliesIntacts,
+  primeFermeeParUnePersonne,
+  recompterPrime,
+} from "./challenge-constat";
 import { lirePaliers, palierDu } from "./challenge-paliers";
 import {
   challengeConstatable,
@@ -108,7 +114,7 @@ export async function etapeAccueilPremiersPas(maintenant: Date): Promise<void> {
 /**
  * Étape `constat-franchissement`, après « constat-primes » et avant « autofacturation ». Crée la prime « à
  * valider » de qui atteint un niveau PENDANT sa période, et rouvre celle que le recompte seul avait
- * refusée. Ne touche à aucune autre prime. Rend le nombre de primes créées. Une personne en échec
+ * refusée. Ne touche à aucune autre prime (une prime fermée par une personne est seulement signalée). Rend le nombre de primes créées. Une personne en échec
  * n'arrête pas les suivantes ; l'étape lève à la fin, le passage prévient alors l'équipe.
  */
 export async function etapeConstatFranchissement(maintenant: Date): Promise<number> {
@@ -151,7 +157,9 @@ export async function etapeConstatFranchissement(maintenant: Date): Promise<numb
           prime.motif === MOTIF_REFUS_RECOMPTE &&
           !prime.decideePar &&
           !prime.creeePar;
-        if (prime && !rouvrable) continue;
+        // Fermée par une personne pendant la période : jamais rouverte, mais un niveau atteint se signale.
+        const fermee = !!prime && !prime.creeePar && primeFermeeParUnePersonne(prime);
+        if (prime && !rouvrable && !fermee) continue;
         const f = periodePremiersPas(c, signeLe.get(apporteurId) ?? null, prime);
         // La période finie, la prime payée tard est créée par « constat-primes ».
         if (!f || aujourdhui < f.debutLe || aujourdhui > f.finLe) continue;
@@ -164,6 +172,10 @@ export async function etapeConstatFranchissement(maintenant: Date): Promise<numb
           );
           const du = palierDu(paliers, r);
           if (!du) continue;
+          if (prime && fermee) {
+            await alerterNiveauFerme(prime.id, du.palier.marche, maintenant);
+            continue;
+          }
           const donnees = {
             nbJournees: r.nbJournees,
             atteintLe: dateDuJour(du.atteintLe),

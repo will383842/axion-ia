@@ -7,7 +7,8 @@
  *
  * Éteint (ou hors espace V10) : `{ etat: "eteint" }`, sans aucune lecture.
  * Premiers pas (lot 5-E2) : la période est celle de l'apporteur, et un niveau atteint s'allume sans attendre
- * sa fin. La présentation d'un contact n'a pas encore de ligne ici : `absent`.
+ * sa fin. Carte de l'année (lot 5-E4) : la période est commune, et chaque niveau s'allume et se date de même.
+ * La présentation d'un contact n'a pas encore de ligne ici : `absent`.
  */
 import { prisma } from "@/lib/prisma";
 
@@ -18,6 +19,7 @@ import {
   recompterPrime,
   type PreuveJournee,
 } from "./challenge-constat";
+import { estCarteDeLAnnee } from "./challenge-carte-annee";
 import { controlerRapports } from "./challenge-controle-comptage";
 import { periodePremiersPas } from "./challenge-premiers-pas";
 import {
@@ -452,6 +454,8 @@ async function calculer(
   if (!c) return { etat: "absent" };
   const niveau = niveauDe(c);
   const premiersPas = niveau === "demarrage";
+  // La prime naît au franchissement, et chaque niveau a sa propre date de versement.
+  const auFranchissement = premiersPas || estCarteDeLAnnee(c);
   if (
     c.niveau === null ||
     reglementExclutToutDecompte(c.reglement) ||
@@ -498,9 +502,9 @@ async function calculer(
   if (premiersPas && (!propre || aujourdhui < propre.debutLe)) return { etat: "absent" };
   const debutLe = propre?.debutLe ?? enJour(c.debutLe);
   const finLe = propre?.finLe ?? enJour(c.finLe);
-  // Le délai de versement part de la date limite commune. Premiers pas : chaque niveau a sa propre date, comptée
+  // Le délai de versement part de la date limite commune. Premiers pas et Carte de l'année : chaque niveau a sa propre date, comptée
   // depuis SON paiement (déjà dans le jour validable), ou depuis la publication si elle est plus tardive.
-  const departDuDelai = premiersPas
+  const departDuDelai = auFranchissement
     ? c.publieAt && jourParisDe(c.publieAt)
     : c.paiementJusquAu && enJour(c.paiementJusquAu);
   const recompte = await recompterPrime(
@@ -536,12 +540,12 @@ async function calculer(
   const couverts = refuse ? [] : paliersCouverts(paliers, preuves, contrat);
   const couvert = couverts.at(-1)?.palier ?? null;
   const argent = await argentEnregistre(c.id, apporteurId, c.primeHtCents, couvert);
-  // Une marche ne s'allume qu'une fois la période close (le virement déjà fait reste dit). Premiers pas :
-  // la prime naît au franchissement, sa marche s'allume avec elle.
+  // Une marche ne s'allume qu'une fois la période close (le virement déjà fait reste dit). Premiers pas et
+  // Carte de l'année : la prime naît au franchissement, sa marche s'allume avec elle.
   const close = aujourdhui > finLe;
   const etats = paliers.map((p) => {
     const e = argent.etatDe(p);
-    return { p, ...(premiersPas || close || e.verseeLe ? e : NEUTRE) };
+    return { p, ...(auFranchissement || close || e.verseeLe ? e : NEUTRE) };
   });
   const aDater = etats.some((e) => e.etat !== "neutre" && !e.verseeLe);
   const contestees = aDater ? await ventesContestees(apporteurId, preuves) : new Set<string>();

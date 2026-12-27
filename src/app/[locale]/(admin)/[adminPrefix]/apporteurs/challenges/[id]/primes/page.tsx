@@ -147,6 +147,8 @@ const MESSAGES_ERREUR: Readonly<Record<string, string>> = {
   avenant_sans_date:
     "La date d'acceptation de l'avenant qui prévoit ces primes manque : vérifiez l'avenant des deux personnes avant de valider.",
   compte_remonte: "Le compte a remonté : la prime est de nouveau due.",
+  reprise_periode_ouverte:
+    "La période de cette prime court encore : le compte peut remonter. La somme reste suspendue ; confirmez la reprise une fois la période et ses paiements terminés.",
   reprise_impossible: "La reprise n'a pas pu être enregistrée.",
   rapport_non_date:
     "Il manque un rapport daté pour une Journée comptée : dossier de garantie absent, non daté, ou non rattaché à la commande. Vérifiez les dossiers du client et indiquez le devis.",
