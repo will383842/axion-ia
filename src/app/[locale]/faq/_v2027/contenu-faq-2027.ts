@@ -1544,7 +1544,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     reponse: [
       "C’est un site qui ne se contente plus d’afficher des pages : il comprend, répond et agit. Concrètement, on y greffe des fonctions d’intelligence artificielle : recherche sémantique, chatbot métier ancré sur vos contenus, génération de contenu, recommandation de produits ou de services, analyse du comportement des visiteurs.",
       "La différence avec un chatbot générique tient à l’ancrage. Vos pages, documents et fiches produit sont indexés dans une base vectorielle hébergée dans l’Union européenne ; l’assistant répond à partir de cette base et cite ses sources, 24 h/24. Il ne brode pas sur votre périmètre, parce qu’il n’a rien d’autre à lire que vous.",
-      "Dans la grande majorité des cas, aucune refonte n’est nécessaire : les briques se greffent sur l’existant via une API, un widget JavaScript ou un plugin, sans toucher au design ni à la structure : WordPress, Webflow, Shopify, Next.js et la plupart des stacks exposant une API.",
+      "Dans la grande majorité des cas, aucune refonte n’est nécessaire : les briques se greffent sur l’existant via une API, un widget JavaScript ou un plugin, sans toucher au design ni à la structure, sur WordPress, Webflow, Shopify, Next.js et la plupart des stacks exposant une API.",
     ],
     points: [
       "Recherche sémantique, chatbot ancré, génération de contenu, recommandation, analyse des visiteurs",
@@ -4098,7 +4098,7 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     q: "Axion-IA.com crée-t-il des sites web IA\u202f?",
     reponse: [
       "Un site web n’est pas une offre à part chez nous. Quand votre projet d’IA passe par votre site, il relève de la mise en place de l’IA, sur devis, après un échange. L’IA est alors intégrée dès la conception plutôt qu’ajoutée en fin de projet : assistant conversationnel ancré sur vos contenus, recherche sémantique, génération et personnalisation éditoriale, qualification automatique des visiteurs, agents capables de déclencher des actions dans vos outils. La stack suit vos objectifs (Next.js, Nuxt, Laravel, Symfony, Django, Rails ou le CMS que vous utilisez déjà) et jamais l’inverse.",
-      "Toute la chaîne est hébergée en Union européenne et conforme au RGPD. Enfin, vous restez propriétaire de l’ensemble : code source, bases de données, modèles, configurations, livrés dans votre infrastructure : si vous nous quittez, la plateforme continue de fonctionner.",
+      "Toute la chaîne est hébergée en Union européenne et conforme au RGPD. Enfin, vous restez propriétaire de l’ensemble : code source, bases de données, modèles, configurations, livrés dans votre infrastructure. Si vous nous quittez, la plateforme continue de fonctionner.",
     ],
     points: [
       "L’IA intégrée dès la conception, pas greffée en fin de projet",
