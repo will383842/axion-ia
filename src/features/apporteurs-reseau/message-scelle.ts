@@ -1,10 +1,9 @@
 /**
  * Console apporteurs — message de retour porté par l'adresse (recette 99, N2).
  *
- * Les actions sans JavaScript client reviennent sur la page avec `?retour=` ou `?erreur=`. Le texte
- * étant libre, un lien fabriqué pouvait faire dire n'importe quoi à la console. L'action SCELLE
- * désormais son message (HMAC sur `AUTH_SECRET`, clé comprise : une erreur ne se rejoue pas en
- * succès) et la page n'affiche que ce qu'elle reconnaît.
+ * Les actions sans JavaScript client reviennent sur la page avec `?retour=` ou `?erreur=`. L'action
+ * SCELLE son message (HMAC sur `AUTH_SECRET`, clé comprise : une erreur ne se relit pas en succès)
+ * et la page n'affiche que ce qu'elle reconnaît (recette 99, N2).
  */
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 
