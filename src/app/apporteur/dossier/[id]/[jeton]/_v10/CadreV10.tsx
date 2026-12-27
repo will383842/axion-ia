@@ -390,7 +390,7 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
 
       {/* Téléphone : l'en-tête, de hauteur fixe. */}
       <header
-        className={`bg-mocha text-mocha-fg ${enConsole ? "relative" : "sticky top-0 max-[239px]:relative"} z-20 flex h-[56px] items-center justify-between px-[16px] max-[399px]:px-[12px] max-[299px]:h-auto max-[299px]:min-h-[56px] max-[299px]:flex-wrap min-[900px]:hidden`}
+        className={`bg-mocha text-mocha-fg ${enConsole ? "relative" : "sticky top-0 max-[239px]:relative"} z-20 flex min-h-[56px] flex-wrap items-center justify-between px-[16px] max-[399px]:px-[12px] min-[900px]:hidden`}
       >
         {/* Unités en pixels, pas en rem : avec un texte agrandi (200 %), les cases de 3rem doublaient
             et la marque passait sur deux lignes à 320 et 360 px. Le titre garde ses 18 px. */}
