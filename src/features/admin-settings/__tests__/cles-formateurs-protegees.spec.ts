@@ -71,6 +71,20 @@ describe("upsertSettingAction", () => {
     expect(transaction).not.toHaveBeenCalled();
   });
 
+  it("les réglages d'ouverture des pages apporteurs sont refusés, écriture et suppression", async () => {
+    auth.mockResolvedValue({ user: { id: "u-1", role: "super_admin" } });
+    const refus = { ok: false, error: expect.stringContaining("Apporteurs › Interrupteurs") };
+    for (const key of [
+      "apporteurs_pages.ouverture_auto",
+      "apporteurs_pages.page.une-page",
+      "Apporteurs_Pages.controle",
+    ]) {
+      expect(await upsertSettingAction({ ok: true }, fd({ key, valueJson: "{}" }))).toEqual(refus);
+      expect(await deleteSettingAction({ ok: true }, fd({ key }))).toEqual(refus);
+    }
+    expect(transaction).not.toHaveBeenCalled();
+  });
+
   it("les autres clés sont strictement inchangées", async () => {
     auth.mockResolvedValue({ user: { id: "u-1", role: "admin" } });
     const r = await upsertSettingAction(

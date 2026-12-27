@@ -1,0 +1,292 @@
+{
+  "slug": "apporteur-d-affaires-sans-demarchage",
+  "titre": "Faut-il démarcher pour être apporteur d'affaires ?",
+  "description": "Aucune liste d'appels ni volume exigé : vous présentez des dirigeants que vous connaissez déjà. Ce que le contrat attend, et ce qu'il n'attend pas.",
+  "h1": "Faut-il démarcher pour être apporteur d'affaires ?",
+  "h1Accent": "démarcher",
+  "reponse": "Non, pas au sens d'aller frapper chez des inconnus. Vous présentez des responsables que vous avez déjà rencontrés, et le contrat ne fixe aucun volume.",
+  "fil": "Sans démarcher",
+  "misAJour": "2026-12-27",
+  "illustration": {
+    "nom": "carnet",
+    "mots": ["Des gens connus", "Aucun volume"],
+    "taille": "pme"
+  },
+  "sections": [
+    {
+      "id": "sens",
+      "intertitre": "Qu'appelle-t-on ici aller chercher des clients ?",
+      "accent": "clients",
+      "fond": "sable",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "L'Apporteur ne déclare que des entreprises dont il a effectivement rencontré ou joint un représentant."
+          }
+        ],
+        "paragraphes": [
+          "Aller chercher des clients, c'est contacter des inconnus à la chaîne pour les convaincre. Ce n'est pas ce que demande le rôle.",
+          "La déclaration suppose au contraire un représentant de l'entreprise que vous avez réellement rencontré ou joint. Un nom relevé dans un annuaire n'entre donc pas."
+        ]
+      }
+    },
+    {
+      "id": "contrat",
+      "intertitre": "Qu'est-ce que le contrat vous demande vraiment ?",
+      "accent": "vraiment",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "coches",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**Aucun objectif, aucun quota, aucun volume minimum ne lui est assigné.**"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**2.3** **Aucun compte rendu d'activité ne lui est demandé**"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**2.4** **Aucune exclusivité n'est consentie**"
+          }
+        ],
+        "points": [
+          "Déclarer uniquement des entreprises dont vous connaissez un interlocuteur.",
+          "Remplir un nombre minimal de fiches.",
+          "Rendre compte de vos démarches.",
+          "Atteindre un résultat dans une période donnée.",
+          "Réserver votre activité à Axion-IA.com."
+        ],
+        "croixDes": 1
+      }
+    },
+    {
+      "id": "comparaison",
+      "intertitre": "Démarcher ou présenter : quelle différence ?",
+      "accent": "présenter",
+      "fond": "peche",
+      "bloc": {
+        "type": "colonnes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          }
+        ],
+        "colonnes": [
+          {
+            "titre": "Démarcher",
+            "croix": true,
+            "points": [
+              "Partir d'une liste de noms inconnus",
+              "Répéter un argumentaire à froid",
+              "Insister quand on ne répond pas"
+            ]
+          },
+          {
+            "titre": "Présenter",
+            "points": [
+              "Partir d'une personne qui vous reconnaît",
+              "Parler d'un souci qu'elle vous a déjà confié",
+              "La laisser décider de la suite"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "debut",
+      "intertitre": "Par qui commencer sans déranger personne ?",
+      "accent": "commencer",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          }
+        ],
+        "paragraphes": [
+          "Par ceux qui vous appellent encore : un ancien client, un fournisseur avec qui vous avez bien travaillé, le voisin d'atelier qui vous salue chaque matin.",
+          "Abordez le sujet à la fin d'une conversation prévue pour autre chose. Si le moment est mauvais, laissez tomber : aucun calendrier ne vous presse.",
+          "Si vous ne connaissez encore personne qui dirige une structure, ne fabriquez pas de liste. Attendez qu'une vraie rencontre se présente, ou évoquez votre situation avec Axion-IA.com."
+        ]
+      }
+    },
+    {
+      "id": "refus",
+      "intertitre": "Quels noms Axion-IA.com écarte-t-il d'office ?",
+      "accent": "écarte",
+      "fond": "sable",
+      "bloc": {
+        "type": "exclusions",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**3.3 — Antériorité de la Société.**"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**3.3 bis — Autres cas de refus.**"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2-11.ts",
+            "citation": "(e) la propre entreprise de l'Apporteur, au sens de l'article 4.5 ter, ou son employeur"
+          }
+        ],
+        "lignes": [
+          "L'établissement est déjà connu d'Axion-IA.com, par une facture ou un devis récents.",
+          "Il est déjà réservé ou attribué à un autre apporteur.",
+          "Il a cessé son activité, ou la personne s'est opposée à toute prospection.",
+          "Il s'agit de votre propre société ou de votre employeur."
+        ],
+        "notes": [
+          "Un refus est motivé et n'a aucune autre conséquence : ce n'est pas un manquement."
+        ]
+      }
+    },
+    {
+      "id": "non",
+      "intertitre": "Que se passe-t-il quand un dirigeant dit non ?",
+      "accent": "non",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**Aucun objectif, aucun quota, aucun volume minimum ne lui est assigné.**"
+          }
+        ],
+        "paragraphes": [
+          "Rien. Vous laissez ce nom de côté. Une entreprise déjà déclarée qui ne réserve aucun rendez-vous dans le délai de 60 jours redevient simplement libre.",
+          "Votre relation reste intacte, ce qui est souvent le plus précieux. Vous pourrez en reparler si la personne revient sur le sujet d'elle-même."
+        ]
+      }
+    },
+    {
+      "id": "entourage",
+      "intertitre": "Qui peut-on avoir en tête quand on ne démarche pas ?",
+      "accent": "tête",
+      "fond": "peche",
+      "bloc": {
+        "type": "exemples",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.3"
+          }
+        ],
+        "exemples": [
+          {
+            "titre": "Une société de maintenance d'ascenseurs",
+            "texte": "Le gérant de votre immeuble de bureaux vous en a présenté le responsable, qui vous tutoie depuis.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Un centre de formation d'apprentis associatif",
+            "texte": "Vous y intervenez une fois l'an, et la directrice vous confie ses soucis de dossiers d'inscription.",
+            "taille": "association-collectivite"
+          }
+        ]
+      }
+    }
+  ],
+  "questionsIntertitre": "Qu'est-ce qui inquiète souvent avant de commencer ?",
+  "questions": [
+    {
+      "question": "Dois-je publier des annonces pour trouver des entreprises ?",
+      "reponse": "Rien ne vous l'impose. Si vous communiquez, faites-le en tant qu'apporteur indépendant, sans annoncer de prix ni de résultat.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.8"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "promesse sur les prix, les délais, les résultats"
+        }
+      ]
+    },
+    {
+      "question": "Un long silence de ma part met-il fin au contrat ?",
+      "reponse": "L'absence d'activité, quelle qu'en soit la durée, n'est pas un manquement au contrat.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.8"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**Aucun objectif, aucun quota, aucun volume minimum ne lui est assigné.**"
+        }
+      ]
+    }
+  ],
+  "liens": [
+    {
+      "type": "page",
+      "slug": "trouver-des-entreprises-a-presenter"
+    },
+    {
+      "type": "page",
+      "slug": "presenter-un-dirigeant-sans-rien-vendre"
+    },
+    {
+      "type": "page",
+      "slug": "qui-peut-devenir-apporteur-d-affaires"
+    },
+    {
+      "type": "site",
+      "href": "/fr/devenir-commercial-ia",
+      "libelle": "Devenir apporteur d'affaires"
+    }
+  ],
+  "appel": {
+    "intertitre": "Avez-vous déjà un ou deux responsables en tête ?",
+    "accent": "tête",
+    "texte": "Prenez rendez-vous pour voir si leur entreprise peut être déclarée et comment leur en parler."
+  }
+}

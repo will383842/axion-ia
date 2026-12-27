@@ -298,8 +298,8 @@ describe("chaque règle rougit sur un contenu fautif", () => {
     it("1 sur 3 accepté", () => {
       expect(fautes(["pme", "petite", "pme"])).toEqual([]);
     });
-    it("2 sur 8 refusé", () => {
-      expect(fautes(["pme", "petite", "pme", "pme", "petite", "pme", "pme", "pme"])).toEqual([
+    it("2 sur 4 refusé", () => {
+      expect(fautes(["pme", "petite", "pme", "petite"])).toEqual([
         "plus d'un exemple de taille « petite »",
       ]);
     });

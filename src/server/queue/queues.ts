@@ -567,6 +567,21 @@ export const casConcretsVaguesQueue: Queue | null = connection
   : null;
 export const PATTERN_VAGUES_CAS_CONCRETS = "*/10 * * * *";
 
+/** Ouverture automatique des pages d'apporteurs (`workers/pages-apporteurs-vagues-worker.ts`). */
+export const pagesApporteursVaguesQueue: Queue | null = connection
+  ? new Queue("pages-apporteurs-vagues", {
+      connection,
+      defaultJobOptions: {
+        ...defaultJobOptions,
+        attempts: 1,
+        removeOnComplete: { age: 24 * 3600, count: 50 },
+        removeOnFail: { age: 7 * 24 * 3600, count: 100 },
+      },
+    })
+  : null;
+/** Toutes les 10 minutes, décalé de 5 minutes des cas concrets. */
+export const PATTERN_VAGUES_PAGES_APPORTEURS = "5-59/10 * * * *";
+
 /** Cadence du balayage du dossier client : toutes les 5 minutes. */
 export const PATTERN_BALAYAGE_VISIO = "*/5 * * * *";
 
@@ -2112,6 +2127,21 @@ export async function bootRepeatableJobs(): Promise<void> {
       {
         repeat: { pattern: PATTERN_VAGUES_CAS_CONCRETS, tz: "Europe/Paris" },
         jobId: "cas-concrets-vagues-cron",
+      },
+    );
+  }
+
+  // ── Pages d'apporteurs — horloge de l'ouverture automatique, toutes les 10 minutes ──
+  if (pagesApporteursVaguesQueue) {
+    for (const existing of await pagesApporteursVaguesQueue.getRepeatableJobs()) {
+      await pagesApporteursVaguesQueue.removeRepeatableByKey(existing.key);
+    }
+    await pagesApporteursVaguesQueue.add(
+      "passage",
+      {},
+      {
+        repeat: { pattern: PATTERN_VAGUES_PAGES_APPORTEURS, tz: "Europe/Paris" },
+        jobId: "pages-apporteurs-vagues-cron",
       },
     );
   }

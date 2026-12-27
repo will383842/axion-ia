@@ -47,6 +47,14 @@
   fill: none;
   stroke: var(--color-paper);
 }
+.p27 .aa .aa-t-s-ivoire {
+  fill: none;
+  stroke: var(--color-bg);
+}
+.p27 .aa .aa-t-s-sable-fonce {
+  fill: none;
+  stroke: var(--color-sand-deep);
+}
 .p27 .aa .aa-t-s-mocha {
   stroke: var(--color-mocha);
 }
