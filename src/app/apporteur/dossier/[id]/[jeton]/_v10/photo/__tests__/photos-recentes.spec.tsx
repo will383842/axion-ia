@@ -6,6 +6,12 @@ const m = vi.hoisted(() => ({ fiche: vi.fn(), histo: vi.fn() }));
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/prisma", () => ({ prisma: { teamMember: { findUnique: m.fiche } } }));
 vi.mock("@/server/equipe/photo-auto/circuit", () => ({ lireHistoriquePhotos: m.histo }));
+vi.mock("../actions-photo", () => ({
+  enregistrerPhotoAction: vi.fn(),
+  retirerPhotoAction: vi.fn(),
+  revenirPhotoAction: vi.fn(),
+}));
+vi.mock("../FeuillePhoto", () => ({ FeuillePhoto: () => null }));
 vi.mock("../../../EspaceCadre", () => ({
   EspaceCadre: ({ titre, children }: { titre: string; children: React.ReactNode }) => (
     <main>
@@ -17,6 +23,7 @@ vi.mock("../../../EspaceCadre", () => ({
 
 import { TEXTES_PHOTOS_RECENTES_V10 as T } from "../../textes-v10/photo";
 import { lirePhotosRecentes, type PhotoRecente } from "../lecture";
+import { VuePhotoV10 } from "../VuePhotoV10";
 import { VuePhotosRecentesV10 } from "../VuePhotosRecentesV10";
 
 const D = { id: "6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b", prenom: "Camille" };
@@ -75,5 +82,26 @@ describe("lecture", () => {
     expect(r[0]!.etat).toBe("autre");
     expect(r[1]!.date).toEqual(retireeAt);
     expect(r[2]!.date).toEqual(creeAt);
+  });
+});
+
+describe("Ma photo : la page ne parle d'une photo actuelle qu'à qui en a une", () => {
+  it.each([true, false])("photo présente : %s", (aPhoto) => {
+    const html = renderToStaticMarkup(
+      <VuePhotoV10
+        dossier={D}
+        jeton="jeton-a"
+        vue={{
+          aFiche: true,
+          aPhoto,
+          etat: "a_refaire",
+          aPrecedente: false,
+          pagePubliee: false,
+          retireeParAxionRemise: false,
+        }}
+        resultat={{ etat: "a_refaire", motif: "floue", note: null }}
+      />,
+    );
+    expect(html.includes("reste en place")).toBe(aPhoto);
   });
 });
