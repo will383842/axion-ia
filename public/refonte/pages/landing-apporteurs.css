@@ -125,6 +125,125 @@
   font-weight: 600;
 }
 
+/* Un dirigeant ou dix : deux cartes de même poids, le taux des mises en service à part (contour pointillé) */
+.p27 .lap-ud {
+  display: grid;
+  gap: var(--s-2);
+}
+.p27 .lap-ud-c {
+  min-width: 0;
+  padding: var(--s-3);
+  border: 2px solid transparent;
+  border-radius: var(--radius-card);
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+.p27 .lap-ud-c--dix {
+  background: var(--color-terracotta-deep);
+  color: var(--color-paper);
+}
+.p27 .lap-ud-c--part {
+  align-self: start;
+  background: none;
+  border: 2px dashed var(--color-terracotta);
+}
+.p27 .lap-ud-c--part .lap-ic {
+  color: var(--color-terracotta);
+}
+.p27 .lap-ud-c h3 {
+  margin: var(--s-2) 0 0;
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+.p27 .lap-ud-n {
+  margin: var(--s-1) 0 0;
+  white-space: nowrap;
+  font-size: clamp(2.75rem, 14vw, 4.25rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.05em;
+  color: var(--color-terracotta);
+}
+.p27 .lap-ud-n small {
+  margin-left: 0.25em;
+  font-size: 0.35em;
+  letter-spacing: 0;
+}
+.p27 .lap-ud-c--dix .lap-ud-n {
+  color: var(--color-pep-jaune-clair);
+}
+.p27 .lap-ud-c--part .lap-ud-n {
+  font-size: 2.75rem;
+}
+.p27 .lap-ud-cond {
+  margin: var(--s-1) 0 0;
+  font-size: 1.25rem;
+  font-weight: 800;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+.p27 .lap-ud-c--part .lap-ud-cond {
+  font-size: var(--fs-body);
+  font-weight: 700;
+}
+.p27 .lap-ud-mention {
+  margin: var(--s-1) 0 0;
+  font-size: var(--fs-small);
+  font-weight: 600;
+}
+.p27 .lap-rythme {
+  margin: var(--s-3) 0 0;
+  max-width: 24ch;
+  font-size: clamp(1.5rem, 1rem + 2vw, 2.25rem);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.p27 .lap-rythme b {
+  white-space: nowrap;
+  color: var(--color-terracotta);
+}
+@media (min-width: 768px) {
+  .p27 .lap-ud {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .p27 .lap-ud-n {
+    font-size: 3.5rem;
+  }
+  .p27 .lap-ud-c--part {
+    grid-column: 1 / -1;
+  }
+  .p27 .lap-rythme {
+    max-width: none;
+  }
+}
+@media (min-width: 1280px) {
+  .p27 .lap-ud {
+    grid-template-columns: 1fr 1fr 0.62fr;
+    gap: var(--s-3);
+  }
+  .p27 .lap-ud-n {
+    font-size: 5rem;
+  }
+  .p27 .lap-ud-c--part {
+    grid-column: auto;
+  }
+}
+
+/* Trois profils : les cartes des primes, avec un dessin, sur fond ivoire */
+.p27 .lap-profils .lap-carte {
+  padding: var(--s-3);
+  border: 1px solid var(--color-border);
+}
+.p27 .lap-profils .lap-carte h3 {
+  margin-top: var(--s-2);
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
 /* Étapes */
 .p27 .lap-etapes {
   display: grid;
@@ -190,6 +309,10 @@
 }
 
 /* Primes */
+/* Mot d’accent sur safran : brique foncé (4,5:1), la brique du socle n’y fait que 3,2:1. */
+.p27 #primes .p27-acc {
+  color: var(--color-terracotta-deep);
+}
 .p27 .lap-cartes {
   display: grid;
   gap: var(--s-2);
