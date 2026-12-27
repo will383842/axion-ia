@@ -186,7 +186,7 @@ export function ListeApporteursV10(p: ListeApporteursV10Props): React.ReactEleme
             tuiles={[
               {
                 cle: "actifs",
-                libelle: "Actifs",
+                libelle: "Sous contrat",
                 valeur: compte(["signe"]),
                 mot: "Dossiers signés",
                 href: `${base}?onglet=actifs`,
@@ -216,8 +216,8 @@ export function ListeApporteursV10(p: ListeApporteursV10Props): React.ReactEleme
             ]}
           />
           <p className="text-[length:var(--text-admin-md)] text-[color:var(--color-admin-fg-muted)]">
-            Actifs : dossier signé (à ne pas confondre avec les apporteurs actifs sur la période, au
-            Pilotage)
+            Sous contrat : dossier signé. Un apporteur « actif » a au moins un euro de vente (voir
+            Pilotage).
           </p>
         </section>
         <AdminFilterTabs
