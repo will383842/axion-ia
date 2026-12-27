@@ -3,6 +3,12 @@
 // la chaîne de modules serveur). Aucune écriture, aucune logique métier ici.
 
 import { TEXTES_FORMATEURS_A_VALIDER } from "@/server/email/textes-formateurs-a-valider";
+import { MENTION_VERSION_DOCUMENT } from "@/server/qualiopi/documents/signature/mentions-document";
+
+/** Version de la mention que les écrans de signature de pièces affichent et transmettent. */
+export function versionMentionDocument(): string {
+  return MENTION_VERSION_DOCUMENT;
+}
 
 /** Les textes formateurs que l'écran des gabarits fait valider (gabarit, variante). */
 export function textesFormateursAValider(): Array<{ gabarit: string; variante?: string }> {
