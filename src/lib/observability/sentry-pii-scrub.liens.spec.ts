@@ -26,6 +26,7 @@ const CHEMINS: ReadonlyArray<[string, string]> = [
   ["accès à l'espace client", `/fr/espace-client/acces/${V}`],
   ["enquête stagiaire", `/fr/portail/enquete/${V}`],
   ["signature", `/fr/portail/signer/${V}`],
+  ["documents du devis", `/fr/portail/documents/${V}`],
   ["avis collaborateur", `/fr/avis/collaborateur/${ID}/${V}`],
   ["avis invité", `/fr/avis/donner/${ID}/${V}`],
   ["document", `/document/${ID}/${V}`],
@@ -87,6 +88,7 @@ describe("rapports d'erreur : nettoyage de l'évènement entier", () => {
     `/fr/avis/donner/${ID}/${V}`,
     `/questionnaire/rappels/${ID}/${V}`,
     `/fr/portail/enquete/${V}`,
+    `/fr/portail/documents/${V}`,
     `/fr/espace-formateur/mission/${V}`,
     `/api/qualiopi/suivi-opco/${V}`,
   ])("le corps de la requête n'est pas lu : %s", (chemin) => {
