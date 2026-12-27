@@ -368,6 +368,21 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
     destinataire: "le stagiaire",
     source: "server/qualiopi/portail/portail-service.ts",
   },
+  // Espace client entreprise (ADR 0086) : sans émetteur avant le lot L4.
+  "espace-client-invitation": {
+    categorie: "commerce",
+    quand:
+      "Pas encore envoyé. Partira quand un accès à l'espace client sera ouvert (lien valable 7 jours, à usage unique)",
+    destinataire: "la personne invitée dans l'espace de son entreprise",
+    source: null,
+  },
+  "espace-client-lien": {
+    categorie: "commerce",
+    quand:
+      "Pas encore envoyé. Partira quand une personne qui a déjà un accès demandera un nouveau lien (valable 24 heures, à usage unique)",
+    destinataire: "la personne qui a demandé le lien",
+    source: null,
+  },
   "qualiopi-relance-impayee": {
     categorie: "formation",
     quand: "Relance d'impayé, déclenchée à la main depuis le hub facturation",
