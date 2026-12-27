@@ -91,6 +91,7 @@ type V = unknown;
 export function correspond(l: Record<string, V>, where: Record<string, V>): boolean {
   return Object.entries(where).every(([cle, cond]) => {
     if (cle === "OR") return (cond as Array<Record<string, V>>).some((w) => correspond(l, w));
+    if (cle === "AND") return (cond as Array<Record<string, V>>).every((w) => correspond(l, w));
     if (cle === "NOT") return !correspond(l, cond as Record<string, V>);
     const v = l[cle];
     if (cond === null) return v === null || v === undefined;

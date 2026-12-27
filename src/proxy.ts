@@ -48,6 +48,7 @@ import { cibleRedirectionPaginationBlog } from "./lib/blog/redirection-paginatio
 import { cibleRedirectionSeo } from "./lib/seo/redirections-edge";
 import { cheminVisibilite } from "./lib/visibilite-redirections";
 import { reponseGoneSiRetiree } from "./lib/videos/retirees-edge";
+import { marquerArticleRetire } from "./lib/content/articles-retires-edge";
 import { isNoindexStubRoute } from "./lib/seo-noindex-routes";
 import { verifyFormateurSession } from "./lib/formateur-session";
 import { FORMATEUR_COOKIE_NAME } from "./server/formateur/routes";
@@ -606,7 +607,9 @@ const authPipeline = auth(async (req) => {
 
   // 3. Securite headers (CSP per-path + COEP toujours + X-* OWASP).
   if (response) poserEnTetesDeSecurite(req as unknown as NextRequest, response, nonce);
-  return response;
+  // 4. Article de blog RETIRÉ : petite page autonome en 410, jamais mise en cache. Placé après les
+  //    redirections, qui gardent la priorité. N'attend aucune lecture.
+  return response && marquerArticleRetire(req.nextUrl.pathname, req.method, response);
 });
 
 // ── Crawl perf ⭐ (audit indexation 2026-06-17) — DÉBLOCAGE DU CACHE CDN ──────────

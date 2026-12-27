@@ -71,11 +71,18 @@ export function donneesStructurees(
       },
     },
   ];
-  if (entree.famille === "sommaire" && ouvertes.length > 0) {
+  // Seules les pages que le sommaire affiche : une page ouverte hors de ses thèmes n'y figure pas.
+  const affichees = new Set(
+    page.sections.flatMap((s) =>
+      s.bloc.type === "sommaire" ? s.bloc.themes.flatMap((t) => t.slugs) : [],
+    ),
+  );
+  const listees = ouvertes.filter((p) => affichees.has(p.slug));
+  if (entree.famille === "sommaire" && listees.length > 0) {
     noeuds.push({
       "@context": "https://schema.org",
       "@type": "ItemList",
-      itemListElement: ouvertes.map((p, i) => ({
+      itemListElement: listees.map((p, i) => ({
         "@type": "ListItem",
         position: i + 1,
         name: p.nom,

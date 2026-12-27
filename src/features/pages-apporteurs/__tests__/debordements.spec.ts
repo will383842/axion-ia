@@ -81,8 +81,12 @@ function fautesDEchelle(css: string, chiffre: string): string[] {
     if (pixels(css, chiffre, l) > 56.05) f.push(`grand chiffre à ${l}`);
     if (h2 >= h1) f.push(`H2 >= H1 à ${l}`);
   }
-  const h2 = pixels(css, "h2", 1366);
-  if (h2 < 40 || h2 > 44) f.push(`H2 à 1366 : ${h2}`);
+  // Toutes les largeurs testées à l'écran (F.2), plus 1920 : 28 à 44 px, et 40 à 44 px dès 1366.
+  for (const l of [320, 380, 768, 1366, 1920, 2560]) {
+    const h2 = pixels(css, "h2", l);
+    const bas = l >= 1366 ? 40 : 28;
+    if (h2 < bas - 0.05 || h2 > 44.05) f.push(`H2 à ${l} : ${h2}`);
+  }
   if (Math.abs(pixels(css, "h2", 320) - 28) > 0.5) f.push("H2 à 320");
   if (Math.abs(pixels(css, "h1", 320) - 36) > 0.5) f.push("H1 à 320");
   return f;
@@ -94,6 +98,13 @@ describe("tailles des titres (F.12)", () => {
 
   it("H1, H2 et grands chiffres dans les bornes", () => {
     expect(fautesDEchelle(css, chiffre)).toEqual([]);
+  });
+
+  it("un H2 trop petit aux largeurs intermédiaires rougit", () => {
+    const petit = css.replace(/(--aa-t-h2:)[^;]+/, "$1 clamp(1.25rem, 1rem + 1vw, 2.75rem)");
+    const fautes = fautesDEchelle(petit, chiffre).join("\n");
+    expect(fautes).toMatch(/H2 à 768/);
+    expect(fautes).toMatch(/H2 à 1366/);
   });
 
   it("la règle rougit sur l'ancienne échelle", () => {

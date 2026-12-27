@@ -8,6 +8,7 @@
 // modifié ni ajouté ; l'ancien onglet « Réseau » est réparti (parrainage → Dossier, vigilance et solde
 // → Contrat) et son adresse redirigée. ÉTEINT (défaut), la fiche reste strictement celle de `main`.
 
+import { MOTIF_FACTURE_APPORTEUR } from "@/features/apporteurs-reseau/contrat-primes-reglement";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
@@ -1243,8 +1244,9 @@ async function OngletActivite({
                   </span>
                   {c.statut === "due" && c.autofactureAttenteMotif ? (
                     <span className="w-full" style={{ color: "var(--color-admin-warning)" }}>
-                      Autofacture en attente : il manque {c.autofactureAttenteMotif}. Elle partira
-                      d&apos;elle-même dans l&apos;heure une fois la fiche complétée.
+                      {c.autofactureAttenteMotif === MOTIF_FACTURE_APPORTEUR
+                        ? "Prime sans autofacture : demandez sa facture à la personne. Rien ne partira tout seul."
+                        : `Autofacture en attente : il manque ${c.autofactureAttenteMotif}. Elle partira d'elle-même dans l'heure une fois la fiche complétée.`}
                     </span>
                   ) : null}
                   <PourquoiMontantDeLaCommission commissionId={c.id} apporteurId={d.id} />
