@@ -6,7 +6,7 @@ import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
-import { FormulaireUneFois } from "@/components/espace-client/FormulaireUneFois";
+import { FormulaireUneFois } from "@/components/espace/FormulaireUneFois";
 import { verifierLien } from "@/server/espace-client/acces/liens";
 import { exigerEspaceOuvert } from "@/server/espace-client/acces/page";
 import {

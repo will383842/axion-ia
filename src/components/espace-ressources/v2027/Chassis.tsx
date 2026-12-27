@@ -36,8 +36,15 @@ export function Chassis({
   feuillesEnPlus = [],
   courrierSeulement,
   scene,
+  classe,
+  navigation,
+  onglets,
   children,
 }: {
+  /** Espace qui porte son propre menu (espace client) : classe du cadre, menu de l'en-tête, onglets du téléphone. */
+  classe?: string;
+  navigation?: ReactNode;
+  onglets?: ReactNode;
   /** Illustration propre à la page (écrans sans menu) : à droite à l'ordinateur, vignette au téléphone. */
   scene?: NomSceneUsage;
   cle: PageRefonte;
@@ -66,7 +73,9 @@ export function Chassis({
         <FeuillePage2027 key={f} cle={f} />
       ))}
       <div className="esp">
-        <div className={`sh ${avecNav ? "sh-res" : "sh-jeton"} ${large ? "large" : ""}`}>
+        <div
+          className={`sh ${classe ?? (avecNav ? "sh-res" : "sh-jeton")} ${large ? "large" : ""}`}
+        >
           <header className="hd">
             <div className="hd-in">
               {/* eslint-disable-next-line @next/next/no-img-element -- logo vectoriel de la marque, comme le pied v2027 */}
@@ -98,6 +107,7 @@ export function Chassis({
                   </Link>
                 </nav>
               ) : null}
+              {navigation}
               {personne ? (
                 <div className="hd-user">
                   <span className="av" aria-hidden="true">
@@ -177,6 +187,7 @@ export function Chassis({
               </p>
             </div>
           </footer>
+          {onglets}
         </div>
       </div>
     </CadrePage2027>

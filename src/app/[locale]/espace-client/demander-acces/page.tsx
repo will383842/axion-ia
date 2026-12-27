@@ -1,7 +1,7 @@
 /** Espace client : demander un nouveau lien (ADR 0086, lot L4). La page ne sait jamais si l'adresse est connue. */
 import type { Metadata } from "next";
 
-import { FormulaireUneFois } from "@/components/espace-client/FormulaireUneFois";
+import { FormulaireUneFois } from "@/components/espace/FormulaireUneFois";
 import { exigerEspaceOuvert } from "@/server/espace-client/acces/page";
 import { CHEMIN_DEMANDER_ENVOI } from "@/server/espace-client/routes";
 

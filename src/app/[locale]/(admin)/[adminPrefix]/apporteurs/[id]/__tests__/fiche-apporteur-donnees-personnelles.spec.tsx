@@ -197,6 +197,12 @@ vi.mock("@/features/apporteurs-reseau/changements-adresse-console", () => ({
   }),
 }));
 
+const lirePresentePar = vi.hoisted(() => vi.fn());
+vi.mock("../presente-par", async (original) => ({
+  ...(await original<typeof import("../presente-par")>()),
+  lirePresentePar,
+}));
+
 import Page from "@/app/[locale]/(admin)/[adminPrefix]/apporteurs/[id]/page";
 
 beforeEach(() => vi.clearAllMocks());
@@ -277,5 +283,29 @@ describe("fiche apporteur : données personnelles selon le rôle", () => {
     expect(html).toContain("/fr/console/emails-envoyes/eeeeeeee-1111-4222-8333-444455556666");
     expect(html).toContain("Date d&#x27;entrée");
     expect(html).toContain("/fr/console/contacts/messages/99999999-1111-4222-8333-444455556666");
+  });
+});
+
+describe("« Présenté par » : la fiche est fermée au lecteur et au rédacteur", () => {
+  beforeEach(() => {
+    lirePresentePar.mockImplementation(async (_id: string, voitNoms: boolean) =>
+      voitNoms
+        ? {
+            etat: "connu",
+            presentateur: { id: "p1", nom: "Alice Exemple" },
+            source: "lien personnel suivi",
+            ecarte: false,
+          }
+        : null,
+    );
+  });
+
+  it("un administrateur voit la carte", async () => {
+    expect(await rendre("admin")).toContain("Alice Exemple");
+  });
+
+  it.each(["reader", "editor"])("%s : aucun nom", async (role) => {
+    expect(await rendre(role)).not.toContain("Alice Exemple");
+    expect(lirePresentePar).not.toHaveBeenCalled();
   });
 });
