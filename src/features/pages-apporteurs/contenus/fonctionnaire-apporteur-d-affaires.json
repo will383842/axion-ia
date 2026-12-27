@@ -231,6 +231,10 @@
       "slug": "creer-une-micro-entreprise-apporteur-d-affaires"
     },
     {
+      "type": "page",
+      "slug": "recommander-la-journee-ia-mairie"
+    },
+    {
       "type": "site",
       "href": "/fr/journee-ia",
       "libelle": "Découvrir La Journée IA"

@@ -267,6 +267,10 @@
       "slug": "recommander-la-journee-ia-association"
     },
     {
+      "type": "page",
+      "slug": "fonctionnaire-apporteur-d-affaires"
+    },
+    {
       "type": "site",
       "href": "/fr/journee-ia",
       "libelle": "La page de La Journée IA"
