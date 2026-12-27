@@ -1,7 +1,7 @@
 /**
  * « E-mails envoyés » pour un rôle à qui la rubrique « Apporteurs d'affaires » est fermée : les
  * e-mails envoyés à un candidat apporteur ou à un apporteur restent comptés, sans adresse, ni
- * objet, ni corps. Lecture seule. Fermé par défaut : si la reconnaissance échoue, tout est masqué.
+ * objet, ni corps. De même pour les lignes rattachées à une candidature (`JobApplication`). Lecture seule. Fermé par défaut : si la reconnaissance échoue, tout est masqué.
  *
  * Les candidats sont écartés EN MÉMOIRE avec `estApporteur`, jamais par un `NOT` sur le JSON.
  */
@@ -20,7 +20,13 @@ export function destinatairesFermes(role: string | null | undefined): boolean {
 const PREFIXES_GABARIT = ["apporteur-", "lead-apporteur-", "candidature-commercial-"];
 const GABARITS = ["entreprise-prise-de-contact-apporteur"];
 const PREFIXE_ENTITE = "Apporteur";
-const ENTITES = ["CandidatApporteur", "CommissionApporteur", "PresentationEntreprise"];
+/** `JobApplication` : le dossier d'un candidat à un emploi est fermé aux mêmes rôles. */
+const ENTITES = [
+  "CandidatApporteur",
+  "CommissionApporteur",
+  "PresentationEntreprise",
+  "JobApplication",
+];
 /** Copie interne d'un message écrit depuis la page d'un collaborateur : son nom est dans l'objet. */
 const COPIE_INTERNE = "alerte-demande-client";
 

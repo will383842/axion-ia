@@ -371,6 +371,7 @@ describe.each(["editor", "reader"])("%s : chaque protection a son test", (role) 
     ["rattachement à un candidat", { entityType: "CandidatApporteur", entityId: "x" }],
     ["rattachement à une commission", { entityType: "CommissionApporteur", entityId: "x" }],
     ["rattachement à une présentation", { entityType: "PresentationEntreprise", entityId: "x" }],
+    ["rattachement à une candidature", { entityType: "JobApplication", entityId: "x" }],
   ])("%s : masqué, introuvable, non renvoyable", async (_nom, plus) => {
     d.role = role;
     d.journal = [
@@ -389,5 +390,19 @@ describe.each(["editor", "reader"])("%s : chaque protection a son test", (role) 
     // La recherche de l'adresse interne garde les lignes ordinaires, et elles seules.
     const trouve = await chargerEmails({ ...FILTRES, destinataire: "interne" }, role);
     expect([trouve.total, trouve.lignes[0]?.id]).toEqual([1, d.journal[1]!.id]);
+  });
+});
+
+describe.each(OUVERTS)("rôle %s : les rattachements restent lisibles", (role) => {
+  it("candidature et commission : adresse, objet et corps", async () => {
+    d.journal = [
+      ligne(1, INTERNE, { entityType: "JobApplication", entityId: "x" }),
+      ligne(2, INTERNE, { entityType: "CommissionApporteur", entityId: "x" }),
+    ];
+    const r = await chargerEmails({ ...FILTRES, destinataire: "interne" }, role);
+    expect([r.total, r.lignes.map((l) => l.recipient)]).toEqual([2, [INTERNE, INTERNE]]);
+    expect(
+      await SOURCES_LECTURE["envoye"]!.charger(d.journal[0]!["id"] as string, { role }),
+    ).toMatchObject({ ok: true });
   });
 });
