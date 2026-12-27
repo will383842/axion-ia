@@ -28,6 +28,18 @@ describe("quand l'apporteur lit que c'est versé", () => {
       "2027-01-05",
       "au plus tard le 31 janvier 2027",
     ],
+    [
+      "2.13, prime due avant le 10",
+      somme("2027-01-04", "2027-02-03", true),
+      "2027-02-02",
+      "au plus tard le 3 février 2027",
+    ],
+    [
+      "facturée après le 10",
+      somme("2026-12-28", "2027-01-27", false),
+      "2027-01-13",
+      "au plus tard le 27 janvier 2027",
+    ],
     ["date de prime passée", somme("2027-01-01", "2027-01-31", false), "2027-02-02", "à venir"],
   ])("%s", (_nom, s, jour, attendu) => {
     expect(quandVerse(s, le(jour)).court).toBe(attendu);
@@ -45,6 +57,22 @@ describe("quand l'apporteur lit que c'est versé", () => {
     expect(g.map((x) => [x.mois, x.htCents])).toEqual([
       ["2027-01", null],
       ["2027-02", 300],
+    ]);
+  });
+});
+
+describe("à mois égal", () => {
+  it("la somme due le plus tôt vient en premier, même facturée après", () => {
+    const g = groupesDeVersement(
+      [
+        { ...somme("2027-01-20", "2027-02-19", false), htCents: 400 },
+        { ...somme("2027-01-01", "2027-01-31", false), htCents: 1000 },
+      ],
+      le("2027-01-23"),
+    );
+    expect(g.map((x) => [x.htCents, x.court])).toEqual([
+      [1000, "au plus tard le 31 janvier 2027"],
+      [400, "début février"],
     ]);
   });
 });

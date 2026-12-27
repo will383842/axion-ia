@@ -104,7 +104,13 @@ async function lireAVerser(
   const totalTtcCents =
     p.totalGroupeCents +
     p.autres.reduce((s, a) => s + (a.facturesNonCouvertes ? 0 : a.totalCents), 0);
-  return totalTtcCents > 0 ? { moisVersement: lu.moisVersement, totalTtcCents } : null;
+  if (totalTtcCents <= 0) return null;
+  const { repriseEnAttenteCents } = p;
+  return {
+    moisVersement: lu.moisVersement,
+    totalTtcCents,
+    ...(repriseEnAttenteCents > 0 ? { repriseEnAttenteCents } : {}),
+  };
 }
 
 export async function lireEntreeReleve(

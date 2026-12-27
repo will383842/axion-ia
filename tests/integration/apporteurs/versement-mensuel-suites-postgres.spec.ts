@@ -59,7 +59,10 @@ vi.mock("@/server/queue/queues", async (original) => ({
 vi.mock("@/features/apporteurs-reseau/paiement-telegram/annonce", () => ({
   annoncerAVirer: async (e: { numero: string; echeance: Date }) => {
     annonces.push(e);
+    return true;
   },
+  paiementTelegramActif: () => true,
+  posterAvecBoutons: async () => 1,
 }));
 
 const url = process.env["DATABASE_URL"];
@@ -190,6 +193,7 @@ describe.skipIf(!jetable)("versement mensuel : alertes, relevé, espace, sur Pos
         await tx.$executeRaw`DELETE FROM apporteur_numeros_reserves WHERE apporteur_id::text = ${id}`;
       await tx.pieceAutofactureApporteur.deleteMany({ where });
       await tx.apporteurChangementIban.deleteMany({ where });
+      await tx.apporteurAvenant.deleteMany({ where });
       await tx.challengePrime.deleteMany({ where: { challengeId: { in: challenges } } });
       await tx.challengeApporteur.deleteMany({ where: { id: { in: challenges } } });
       await tx.apporteurReseau.deleteMany({ where: { id: { in: apporteurs } } });
@@ -258,8 +262,11 @@ describe.skipIf(!jetable)("versement mensuel : alertes, relevé, espace, sur Pos
       auDix: false,
       prochain: { htCents: 40_000, quand: "début février" },
     });
-    // Après le 10 : aucune date passée présentée comme à venir.
-    expect((await espace(b, "2027-02-15")).versementMensuel!.prochain!.quand).toBe("à venir");
+    // Après le 10 : la date due si elle est à venir, jamais une date passée.
+    expect((await espace(b, "2027-02-15")).versementMensuel!.prochain!.quand).toBe(
+      "au plus tard le 24 février 2027",
+    );
+    expect((await espace(b, "2027-02-25")).versementMensuel!.prochain!.quand).toBe("à venir");
     // Cloisonnement : rien de l'autre.
     expect(JSON.stringify(deB)).not.toContain("1250");
   });
@@ -282,6 +289,142 @@ describe.skipIf(!jetable)("versement mensuel : alertes, relevé, espace, sur Pos
     expect(alertes("apporteur_versement_dernier")).toHaveLength(1);
     await A.passerAlertesVersement(le("2027-04-12"));
     expect(alertes("apporteur_versement_dernier")).toHaveLength(1);
+  });
+
+  async function prime(
+    apporteurId: string,
+    e: { reglement: string; annee: string; payeLe: string; cents: number },
+  ) {
+    const challengeId = randomUUID();
+    const primeId = randomUUID();
+    challenges.push(challengeId);
+    await prisma.challengeApporteur.create({
+      data: {
+        id: challengeId,
+        titre: "Challenge d'essai",
+        debutLe: new Date(`${e.annee}-01`),
+        finLe: new Date(`${e.annee}-31`),
+        produit: "journee-ia",
+        critere: "facturees_dans_la_periode",
+        seuil: 1,
+        primeHtCents: e.cents,
+        reglement: e.reglement,
+        statut: "publie",
+        publieAt: new Date("2026-11-30"),
+      },
+    });
+    await prisma.challengePrime.create({
+      data: {
+        id: primeId,
+        challengeId,
+        apporteurId,
+        statut: "validee",
+        atteintLe: le(e.payeLe),
+        nbJournees: 1,
+        preuves: [{ factureId: "F0", journees: 1, payeeIntegralementLe: e.payeLe }],
+      },
+    });
+    await prisma.commissionApporteur.create({
+      data: {
+        apporteurId,
+        factureId: primeId,
+        activite: "prime_challenge",
+        palier: `challenge:${challengeId}`,
+        factureHtCents: 0,
+        montantCents: e.cents,
+        statut: "due",
+      },
+    });
+  }
+
+  it("prime de décembre facturée après le 10 : alerte et date avant l'échéance", async () => {
+    const a = await apporteur("2.12");
+    await prime(a, {
+      reglement:
+        "Elle est versée par virement au plus tard 30 jours après le paiement intégral de la dixième Journée.",
+      annee: "2026-12",
+      payeLe: "2026-12-28",
+      cents: 200_000,
+    });
+    const numero = await facturer(a, "2027-01-12");
+    await viderCourriels();
+    annonces.length = 0;
+    const { passerRappelsPaiements } =
+      await import("@/features/apporteurs-reseau/paiement-telegram/rappels");
+    for (const jour of ["2027-01-12", "2027-01-13"]) await A.passerAlertesVersement(le(jour));
+    await passerRappelsPaiements(le("2027-01-13"));
+    const lues = alertes("apporteur_versement_a_part").filter((p) => p.cibleId === a);
+    expect(lues).toHaveLength(1);
+    expect(lues[0]!.message).toContain("avant le 27/01/2027");
+    expect(annonces.map((x) => x.numero)).toContain(numero);
+    expect((await espace(a, "2027-01-13")).versementMensuel!.prochain).toEqual({
+      htCents: 200_000,
+      quand: "au plus tard le 27 janvier 2027",
+    });
+  });
+
+  it("Telegram : une pièce de la liste du mois n'est pas annoncée une par une", async () => {
+    const a = await apporteur("2.13");
+    await commission(a, "2027-05-20", 1_000);
+    const numero = await facturer(a, "2027-05-21");
+    annonces.length = 0;
+    const { passerRappelsPaiements } =
+      await import("@/features/apporteurs-reseau/paiement-telegram/rappels");
+    for (const jour of ["2027-05-23", "2027-06-02"]) await passerRappelsPaiements(le(jour));
+    expect(annonces.map((x) => x.numero)).not.toContain(numero);
+  });
+
+  it("prime 2027 : même mois et même total que la liste", async () => {
+    const a = await apporteur("2.13");
+    await prime(a, {
+      reglement: "Chaque niveau atteint est versé au plus tard le 10 avril 2027.",
+      annee: "2027-01",
+      payeLe: "2027-02-12",
+      cents: 100_000,
+    });
+    await facturer(a, "2027-02-20");
+    await commission(a, "2027-02-22", 40_000);
+    await facturer(a, "2027-02-23");
+    const vue = (await espace(a, "2027-03-02")).versementMensuel!;
+    expect(vue.resume).toHaveLength(1);
+    expect(vue.resume[0]).toContain("payer en février");
+    expect(vue.prochain!.htCents).toBe(140_000);
+    const p = (await M.lireVersementDuMois(le("2027-03-02"))).personnes.find(
+      (x) => x.apporteurId === a,
+    )!;
+    expect(p.totalGroupeCents).toBe(140_000);
+  });
+
+  it("reprise en attente : le relevé le dit, sans la déduire", async () => {
+    const a = await apporteur("2.13");
+    await commission(a, "2027-01-20", 30_000);
+    await facturer(a, "2027-01-21");
+    await commission(a, "2026-11-05", -10_000, { statut: "reprise" });
+    expect((await releve(a)).aVerser).toEqual({
+      moisVersement: "2027-02",
+      totalTtcCents: 30_000,
+      repriseEnAttenteCents: 10_000,
+    });
+  });
+
+  it("avenant n° 4 : « le 10 » n'est dit qu'après le mois de prise d'effet", async () => {
+    const a = await apporteur("2.12");
+    await prisma.apporteurAvenant.create({
+      data: {
+        apporteurId: a,
+        numero: 1,
+        versionCible: "2.13",
+        versionDepart: "2.12",
+        texteAvenant: "essai",
+        texteAvenantSha256: "a".repeat(64),
+        texteContratSha256: "a".repeat(64),
+        statut: "enregistre",
+        enregistreAt: new Date("2027-01-15T10:00:00Z"),
+      },
+    });
+    const { contratAuDixDe } = await import("@/features/apporteurs-reseau/espace-commissions");
+    expect(await contratAuDixDe(a, le("2027-01-20"))).toBe(false);
+    expect(await contratAuDixDe(a, le("2027-02-02"))).toBe(true);
   });
 
   it("réglage éteint : aucune alerte, relevé et espace sans rien de neuf", async () => {

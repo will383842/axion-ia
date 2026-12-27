@@ -53,22 +53,25 @@ export function quandVerse(
   const mois = moisDuPaiement(f.paiement);
   const verse = moisSuivant(mois);
   const aujourdhui = jourDe(maintenant);
-  // La date due précède le versement habituel (règlement d'une prime) : c'est elle qui se dit.
-  if (jourDe(f.echeance) < fenetreDeVersement(mois).premier) {
-    if (jourDe(f.echeance) < aujourdhui) return aVenir;
+  const du = jourDe(f.echeance);
+  const limite = dateLimite(mois).jour;
+  // La date due se dit telle quelle : avant le versement habituel, avant le 10 sous la 2.13, ou une
+  // fois le versement du mois passé. Déjà passée : aucune date.
+  if (du < fenetreDeVersement(mois).premier || (f.auDix && du < limite) || aujourdhui > limite) {
+    if (du < aujourdhui) return aVenir;
     return {
       court: `au plus tard le ${dateEcrite(f.echeance)}`,
       phrase: `Versement au plus tard le ${dateEcrite(f.echeance)}.`,
     };
   }
-  if (aujourdhui > dateLimite(mois).jour) return aVenir;
   // Paiement du mois en cours.
   if (moisDuPaiement(maintenant) <= mois)
     return {
       court: `début ${nomDuMois(verse)}`,
       phrase: `À verser début ${nomDuMois(verse)}.`,
     };
-  if (f.auDix)
+  // Échéance plus tardive que le 10 (prime facturée après son mois) : le mois est dit, sans promesse.
+  if (f.auDix && du === limite)
     return {
       court: `au plus tard le 10 ${nomDuMois(verse)}`,
       phrase: `Versement au plus tard le 10 ${nomDuMois(verse)}.`,
@@ -87,6 +90,8 @@ export interface VirementPourResume extends FaitsDuVirement {
 export interface GroupeDeVersement {
   mois: MoisCivil;
   htCents: number | null;
+  /** L'échéance la plus proche du groupe. */
+  echeance: Date;
   court: string;
   phrase: string;
 }
@@ -101,11 +106,14 @@ export function groupesDeVersement(
     const q = quandVerse(v, maintenant);
     const mois = moisDuPaiement(v.paiement);
     const cle = `${mois}|${q.court}`;
-    const g = groupes.get(cle) ?? { mois, htCents: 0, ...q };
+    const g = groupes.get(cle) ?? { mois, htCents: 0, echeance: v.echeance, ...q };
+    if (v.echeance < g.echeance) g.echeance = v.echeance;
     g.htCents = g.htCents === null || v.htCents === null ? null : g.htCents + v.htCents;
     groupes.set(cle, g);
   }
-  return [...groupes.values()].sort((a, b) => a.mois.localeCompare(b.mois));
+  return [...groupes.values()].sort(
+    (a, b) => a.mois.localeCompare(b.mois) || a.echeance.getTime() - b.echeance.getTime(),
+  );
 }
 
 /** « Vos clients ont fini de payer en janvier : 1 250,00 € HT. Versement au plus tard le 10 février. » */

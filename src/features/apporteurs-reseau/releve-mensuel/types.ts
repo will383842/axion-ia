@@ -195,6 +195,8 @@ export interface AVerserReleve {
   /** Mois du versement, « AAAA-MM ». */
   readonly moisVersement: string;
   readonly totalTtcCents: number;
+  /** Trop-perçu en attente, HT, pas encore déduit de la somme. Absent : aucun. */
+  readonly repriseEnAttenteCents?: number;
 }
 
 export interface ContenuReleveV1 {

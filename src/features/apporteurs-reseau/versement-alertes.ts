@@ -10,7 +10,7 @@
 import { alerteInterne } from "./alerte-interne";
 import { jourParis } from "./autofacture-donnees";
 import { versementMensuelActif } from "./interrupteur-versement-mensuel";
-import { lireVersementDuMois, type VersementDuMoisLu } from "./versement-du-mois";
+import { lireVersementDuMois, type PieceDuMois, type VersementDuMoisLu } from "./versement-du-mois";
 import { dateLimite, fenetreDeVersement, type MoisCivil } from "./versement-mensuel-regles";
 import { lireVersementsEnExamen } from "./versements-en-examen";
 import { signalerErreurReseau } from "./signaler";
@@ -74,6 +74,17 @@ function texteDuPalier(
   return { titre, message: `${titre} (${euros(lu.totalCents)}). ${suite}` };
 }
 
+/**
+ * Ce qui se règle à part : les pièces « à part » et, une fois le 10 passé, ce qui reste dans la
+ * liste (facturé tard, examen fini, pas viré). Sans cela, plus rien n'avertirait avant le mois
+ * suivant, donc après l'échéance.
+ */
+export function piecesAReglerAPart(lu: VersementDuMoisLu, maintenant: Date): PieceDuMois[] {
+  const aPart = lu.aPart.map((x) => x.piece);
+  if (jourParis(maintenant) <= dateLimite(lu.mois).jour) return aPart;
+  return [...aPart, ...lu.personnes.flatMap((p) => [...p.groupees, ...p.autres])];
+}
+
 export interface BilanAlertesVersement {
   mois: number;
   aPart: number;
@@ -86,10 +97,7 @@ export async function passerAlertesVersement(
   if (!versementMensuelActif()) return bilan;
   const lu = await lireVersementDuMois(maintenant);
 
-  for (const { piece, apporteurId } of lu.aPart.map((x) => ({
-    piece: x.piece,
-    apporteurId: x.piece.apporteurId,
-  }))) {
+  for (const piece of piecesAReglerAPart(lu, maintenant)) {
     if (piece.facturesNonCouvertes) continue;
     const le = piece.echeance.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" });
     const titre = `À régler à part : ${euros(piece.totalCents)} à ${piece.apporteur}`;
@@ -97,9 +105,9 @@ export async function passerAlertesVersement(
       jobId: `apporteur-versement-a-part-${piece.numero}`,
       code: "apporteur_versement_a_part",
       titre,
-      message: `${titre}, ${piece.echeanceDepassee ? "date limite dépassée : " : "avant le "}${le}. Pièce ${piece.numero}. Cette somme ne fait pas partie du versement du mois.`,
+      message: `${titre}, ${piece.echeanceDepassee ? "date limite dépassée : " : "avant le "}${le}. Pièce ${piece.numero}. À virer sans attendre le prochain versement du mois.`,
       cibleType: "ApporteurReseau",
-      cibleId: apporteurId,
+      cibleId: piece.apporteurId,
       chemin: "apporteurs/commissions",
       maintenant,
     });

@@ -13,6 +13,7 @@ import { echeancePaiement, jourParis } from "../autofacture-donnees";
 import { lireVirementsAFaire } from "../facturation";
 import { versementMensuelActif } from "../interrupteur-versement-mensuel";
 import { signalerErreurReseau } from "../signaler";
+import { piecesAReglerAPart } from "../versement-alertes";
 import { lireVersementDuMois } from "../versement-du-mois";
 import { annoncerAVirer, paiementTelegramActif, posterAvecBoutons } from "./annonce";
 import {
@@ -66,7 +67,9 @@ export async function passerRappelsPaiements(now: Date = new Date()): Promise<Bi
     let virements = await lireVirementsAFaire();
     // Versement mensuel allumé : annonces et rappels seulement pour ce qui se règle à part.
     if (versementMensuelActif()) {
-      const aPart = new Set((await lireVersementDuMois(now)).aPart.map((x) => x.piece.numero));
+      const aPart = new Set(
+        piecesAReglerAPart(await lireVersementDuMois(now), now).map((x) => x.numero),
+      );
       virements = virements.filter((v) => aPart.has(v.numero));
     }
     for (const v of virements) {

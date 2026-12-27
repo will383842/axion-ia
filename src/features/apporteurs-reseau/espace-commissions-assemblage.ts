@@ -420,7 +420,11 @@ export function assemblerEspaceCommissions(e: {
   /** La lecture de l'examen a échoué : aucune date de versement n'est promise. */
   examenIllisible?: boolean;
   /** Versement mensuel allumé. Absent : résultat strictement identique à avant. */
-  versementMensuel?: { auDix: boolean };
+  versementMensuel?: {
+    auDix: boolean;
+    /** Par pièce : le VRAI paiement (Journée qui atteint le niveau, pour une prime). */
+    paiements: ReadonlyMap<string, Date>;
+  };
 }): EspaceCommissionsVue {
   const resa = new Map(e.reservations.map((r) => [r.presentationId, r]));
   const propres = new Set(e.presentations.map((p) => p.id));
@@ -611,7 +615,7 @@ export function assemblerEspaceCommissions(e: {
         aVenir.map((v) => [
           v.numero,
           {
-            paiement: e.paiementsIntegraux?.get(v.numero) ?? v.factureLe,
+            paiement: e.versementMensuel!.paiements.get(v.numero) ?? v.factureLe,
             echeance: e.recues?.get(v.numero)?.echeanceLe ?? v.echeanceLe,
             auDix: !!e.echeancesContrat?.has(v.numero),
           },

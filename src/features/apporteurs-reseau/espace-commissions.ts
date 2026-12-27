@@ -14,13 +14,13 @@ import "server-only";
 import { prisma } from "@/lib/prisma";
 
 import { lireAvenantsEnregistres } from "./avenant/depot";
-import { contratAuDix } from "./echeance-contrat-regles";
+import { regleEcheance } from "./echeance-contrat-regles";
 import { versementMensuelActif } from "./interrupteur-versement-mensuel";
 import { detailExamenPresentations, type EtatExamenDetail } from "./examen-commission";
 import { signalerErreurReseau } from "./signaler";
 import { tableAbsente } from "./reservation-presentation";
 import { echeancesContratParPiece } from "./echeance-contrat";
-import { departDeLaPiece } from "./echeance-prime";
+import { departDeLaPiece, echeancesPrimes, type LigneAEcheance } from "./echeance-prime";
 import { paiementIntegralLe, paiementsIntegrauxParFacture } from "./paiement-integral";
 import { PREFIXES_GEL_RECOMPTE } from "./challenge-regles";
 import { PREFIXE_MOTIF_ENCAISSEMENT_REJETE } from "./encaissement-rejete";
@@ -47,7 +47,10 @@ export const NUMERO_PIECE = /^AXI-APP-\d{4}-\d{4,}$/;
 export const NUMERO_PIECE_MAX = 40;
 
 /** La personne relève de la règle « au 10 du mois suivant » (contrat 2.13 ou avenant). */
-export async function contratAuDixDe(apporteurId: string): Promise<boolean> {
+export async function contratAuDixDe(
+  apporteurId: string,
+  maintenant: Date = new Date(),
+): Promise<boolean> {
   const [fiche, avenants] = await Promise.all([
     prisma.apporteurReseau.findUnique({
       where: { id: apporteurId },
@@ -55,10 +58,37 @@ export async function contratAuDixDe(apporteurId: string): Promise<boolean> {
     }),
     lireAvenantsEnregistres([apporteurId]),
   ]);
-  return contratAuDix({
+  // À la date du jour : le mois où l'avenant prend effet, un client payé reste à 30 jours.
+  const contrat = {
     signature: fiche?.signatureApporteur ?? null,
     avenants: avenants.get(apporteurId) ?? null,
-  });
+  };
+  return regleEcheance(contrat, maintenant) === "dix_du_mois_suivant";
+}
+
+/**
+ * Le paiement qui donne le MOIS de chaque pièce, comme la liste du mois. `departDeLaPiece` ne
+ * convient pas pour une prime : c'est sa date promise ramenée de 30 jours, pas un paiement.
+ */
+async function paiementsReels(
+  pieces: ReadonlyMap<
+    string,
+    readonly (LigneAEcheance & { autofactureEmiseAt: Date | null; majAt: Date })[]
+  >,
+  integraux: ReadonlyMap<string, Date | null>,
+  clients: ReadonlyMap<string, Date | null>,
+): Promise<Map<string, Date>> {
+  const out = new Map<string, Date>();
+  for (const [numero, lignes] of pieces) {
+    const emission = dateEmissionDeLaPiece([...lignes]);
+    const primes = await echeancesPrimes(lignes, emission);
+    const dates = primes.length
+      ? [clients.get(numero), ...primes.map((p) => p.seuilPayeLe ?? emission)]
+      : [integraux.get(numero)];
+    const t = dates.flatMap((d) => (d ? [d.getTime()] : []));
+    if (t.length) out.set(numero, new Date(Math.min(...t)));
+  }
+  return out;
 }
 
 export async function lireEspaceCommissions(
@@ -287,7 +317,10 @@ export async function lireEspaceCommissions(
 
   // Versement mensuel : le contrat de la personne dit la phrase. Éteint : rien n'est lu.
   const versementMensuel = versementMensuelActif()
-    ? { auDix: await contratAuDixDe(apporteurId) }
+    ? {
+        auDix: await contratAuDixDe(apporteurId, maintenant),
+        paiements: await paiementsReels(parAutofacture, paiementsIntegraux, paiementsClient),
+      }
     : undefined;
 
   const vue = assemblerEspaceCommissions({

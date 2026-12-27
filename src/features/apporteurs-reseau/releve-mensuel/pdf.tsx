@@ -289,6 +289,13 @@ export function ReleveMensuelPdf({
               valeur={eur(c.aVerser.totalTtcCents)}
               fort
             />
+            {c.aVerser.repriseEnAttenteCents ? (
+              <Text>
+                {txt(
+                  `Reprise en attente : ${eur(c.aVerser.repriseEnAttenteCents)} HT, pas encore déduite de cette somme.`,
+                )}
+              </Text>
+            ) : null}
           </Section>
         ) : null}
 
