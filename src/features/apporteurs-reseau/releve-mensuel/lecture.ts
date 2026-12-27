@@ -9,7 +9,7 @@
  * autofacture lue (le virement d'une autofacture se calcule sur TOUTES ses lignes). Sans `server-only`
  * (le worker l'atteint par `tsx`).
  */
-import { PREFIXE_MOTIF_PRIME_A_REPRENDRE } from "../challenge-regles";
+import { PREFIXES_GEL_RECOMPTE } from "../challenge-regles";
 import { facturesClientDesLignes } from "../prime-challenge";
 import { prisma } from "@/lib/prisma";
 
@@ -175,7 +175,7 @@ export async function lireEntreeReleve(
       autofactureAttenteDepuis: c.autofactureAttenteDepuis,
       litigeDepuis: c.litigeDepuis,
       // Le motif reste ici : seul ce booléen entre dans le calcul.
-      geleeParRecompte: c.litigeMotif?.startsWith(PREFIXE_MOTIF_PRIME_A_REPRENDRE) ?? false,
+      geleeParRecompte: PREFIXES_GEL_RECOMPTE.some((x) => c.litigeMotif?.startsWith(x)),
       verseeAt: c.verseeAt,
       creeAt: c.creeAt,
       majAt: c.majAt,

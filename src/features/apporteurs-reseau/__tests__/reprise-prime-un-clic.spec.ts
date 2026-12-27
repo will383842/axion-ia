@@ -141,6 +141,7 @@ vi.mock("@/lib/prisma", () => {
       }
     },
     $executeRaw: async () => 1,
+    challengePrimeVersement: { findMany: async () => [] },
     challengePrime: {
       findUnique: async ({ where }: { where: { id: string } }) =>
         where.id === h.prime["id"] ? h.prime : null,
@@ -307,6 +308,7 @@ describe("confirmer la reprise d'une prime", () => {
     expect(recompterPrime).toHaveBeenCalledWith(
       expect.objectContaining({ reglement: REGLEMENT_ESSAI }),
       expect.any(String),
+      expect.any(Boolean),
     );
   });
 
