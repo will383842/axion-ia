@@ -17,7 +17,14 @@ import { prisma } from "@/lib/prisma";
 import { parisDateISO } from "@/server/qualiopi/presence/time";
 import type { DemiJourneeLabel } from "@/server/qualiopi/presence/types";
 import { demiJourneeCommencee } from "./creneaux-signables";
-import { mentionComplete, mentionCompleteContresignature } from "./mentions";
+import {
+  MENTION_VERSION,
+  MENTION_VERSION_CONTRESIGNATURE,
+  mentionComplete,
+  mentionCompleteContresignature,
+  type VersionMention,
+  type VersionMentionContresignature,
+} from "./mentions";
 import { whereSessionsDuFormateur } from "@/server/formateur/collectif-queries";
 
 export interface LigneGroupe {
@@ -56,6 +63,8 @@ export interface DemiJourneeGroupe {
    * les empreintes d'IP et de navigateur.
    */
   mentions: string[];
+  /** Version de `mentions`, renvoyée par l'écran avec la signature du stagiaire. */
+  mentionVersion: VersionMention;
   /**
    * Texte présenté au FORMATEUR qui contresigne cette demi-journée.
    *
@@ -70,6 +79,8 @@ export interface DemiJourneeGroupe {
    * deux versions distinctes.
    */
   mentionsContresignature: string[];
+  /** Version de `mentionsContresignature`, renvoyée par l'écran avec la contresignature. */
+  mentionVersionContresignature: VersionMentionContresignature;
   lignes: LigneGroupe[];
 }
 
@@ -231,11 +242,16 @@ export async function lireFeuilleGroupe(
             maintenant,
           ),
           contresigneeParMoi: contresigneesParMoi.has(cle),
-          mentions: mentionComplete(parametresMention),
+          mentions: mentionComplete(parametresMention, MENTION_VERSION),
+          mentionVersion: MENTION_VERSION,
           // 🔴 Le texte du FORMATEUR, distinct de celui du stagiaire : il atteste
           //    avoir ANIMÉ la demi-journée, et sa finalité RGPD n'est pas de
           //    justifier une assiduité mais d'établir la réalité de l'action.
-          mentionsContresignature: mentionCompleteContresignature(parametresMention),
+          mentionsContresignature: mentionCompleteContresignature(
+            parametresMention,
+            MENTION_VERSION_CONTRESIGNATURE,
+          ),
+          mentionVersionContresignature: MENTION_VERSION_CONTRESIGNATURE,
           lignes: [],
         };
         groupes.set(cle, groupe);

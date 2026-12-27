@@ -108,6 +108,7 @@ const saisie = {
   formationIds: [FORMATION],
   orangeVerifie: false,
   motifOrange: null,
+  mentionVersionAffichee: "doc-v4",
 };
 
 beforeEach(() => {
@@ -178,6 +179,33 @@ describe("contresignerEtOuvrirEspaceAction", () => {
     expect(h.contresigner).toHaveBeenCalledTimes(1);
   });
 
+  // La mention scellée est celle que l'écran a montrée : page périmée, RIEN n'est écrit, ni
+  // attestation, ni pièce, ni habilitation, ni signature.
+  it.each([undefined, "", "doc-v3"])(
+    "mention affichée %j : refus avant la première écriture",
+    async (version) => {
+      const { mentionVersionAffichee: _lue, ...sansVersion } = saisie;
+      const r = await contresignerEtOuvrirEspaceAction({
+        ...sansVersion,
+        ...(version === undefined ? {} : { mentionVersionAffichee: version }),
+      });
+      expect(r.ok).toBe(false);
+      expect(r.ok ? "" : r.error).toMatch(/Rechargez.*puis signez/);
+      for (const ecriture of [h.vigilance, h.valider, h.habiliter, h.contresigner, h.activer]) {
+        expect(ecriture).not.toHaveBeenCalled();
+      }
+    },
+  );
+
+  it("contrat déjà contresigné : rien n'est à sceller, aucune mention n'est exigée", async () => {
+    h.lireEcran.mockResolvedValue(
+      ecran({ contrat: { id: "doc-1", numero: "CST-1", statutSignature: "signee" } }),
+    );
+    const { mentionVersionAffichee: _lue, ...sansVersion } = saisie;
+    expect((await contresignerEtOuvrirEspaceAction(sansVersion)).ok).toBe(true);
+    expect(h.contresigner).not.toHaveBeenCalled();
+  });
+
   it("chemin complet : vérifie, habilite, contresigne, active au nom de la personne, F20 une fois", async () => {
     const r = await contresignerEtOuvrirEspaceAction(saisie);
     expect(r).toEqual({ ok: true, message: "Contrat contresigné, espace ouvert." });
@@ -192,6 +220,7 @@ describe("contresignerEtOuvrirEspaceAction", () => {
     expect(h.contresigner).toHaveBeenCalledWith({
       documentGenereId: "doc-1",
       methode: "confirmation_accessible",
+      mentionVersionAffichee: "doc-v4",
     });
     expect(h.activer).toHaveBeenCalledWith(
       expect.objectContaining({

@@ -40,6 +40,7 @@ import {
 } from "./actions";
 import { ADRESSE_CONTACT, ETAPES, LIEN_POLITIQUE, TEXTES } from "./textes";
 import type { TextesContrat } from "./textes-contrat";
+import type { MentionASigner } from "@/server/qualiopi/documents/signature/mention-contresignature";
 
 export interface DossierPublic {
   id: string;
@@ -132,7 +133,14 @@ type Envoi = (fd: FormData) => Promise<{ ok: true } | { ok: false; message: stri
 /** L'étape 4 : sans contrat (comportement d'avant), ou contrat à signer ici (lot B). */
 export type ContratEtape4 =
   | { mode: "sans_contrat" }
-  | { mode: "a_signer"; signe: boolean; pdfUrl: string | null; textes: TextesContrat };
+  | {
+      mode: "a_signer";
+      signe: boolean;
+      pdfUrl: string | null;
+      /** La mention scellée par la signature ; `null` tant que le contrat n'existe pas. */
+      mention: MentionASigner | null;
+      textes: TextesContrat;
+    };
 
 export function DossierFormateur({
   dossier,
@@ -168,6 +176,7 @@ export function DossierFormateur({
   const [codeContrat, setCodeContrat] = useState("");
   const [adresseCode, setAdresseCode] = useState<string | null>(null);
   const [pdfUrl, setPdfUrl] = useState(contrat.mode === "a_signer" ? contrat.pdfUrl : null);
+  const [mention, setMention] = useState(contrat.mode === "a_signer" ? contrat.mention : null);
   const [signe, setSigne] = useState(false);
 
   function envoyer(action: Envoi, fd: FormData, suite: () => void) {
@@ -765,6 +774,7 @@ export function DossierFormateur({
                     }
                     setAdresseCode(r.adresse);
                     if (r.pdfUrl) setPdfUrl(r.pdfUrl);
+                    setMention(r.mention);
                   } catch {
                     setErreur(TEXTES.connexionPerdue);
                   }
@@ -788,6 +798,16 @@ export function DossierFormateur({
             ) : null}
           </div>
         ) : null}
+        {!dejaSigne && mention !== null ? (
+          <div
+            data-testid="mention-avant-signature"
+            className={`${carte} text-fg-soft mt-3 grid gap-2 text-[15px]`}
+          >
+            {mention.textes.map((t) => (
+              <p key={t}>{t}</p>
+            ))}
+          </div>
+        ) : null}
         <Erreur message={erreur} />
         <div className="mt-5 grid grid-cols-[auto_1fr] gap-2">
           <button type="button" className={boutonSecondaire} onClick={() => setEtape(3)}>
@@ -803,6 +823,8 @@ export function DossierFormateur({
               fd.set("accepte", "1");
               // Contrat déjà signé : le code n'est plus relu, l'envoi reprend.
               fd.set("code", dejaSigne ? "000000" : codeContrat);
+              // La version LUE : le serveur refuse si ce n'est plus celle qu'il scelle.
+              if (mention !== null) fd.set("mentionVersionAffichee", mention.version);
               envoyer(signerEtEnvoyerDossierAction, fd, () => {
                 setSigne(true);
                 setFini(true);

@@ -90,6 +90,10 @@ import {
   consentementVersionDevis,
   estSignatureClientDevis,
 } from "@/server/qualiopi/documents/signature/mentions-devis";
+import {
+  champMentionVersionAffichee,
+  refusSiMentionPerimee,
+} from "@/server/qualiopi/documents/signature/mention-affichee";
 import { circuitPour } from "@/server/qualiopi/documents/signature/parties-requises";
 import { envoyerCodeSignature } from "@/server/qualiopi/formateurs-independants/code-signature-envoi";
 import { objectionContresignatureContratCadre } from "@/server/qualiopi/formateurs-independants/garde-contresignature-contrat-cadre";
@@ -167,7 +171,8 @@ export type ResultatSignaturePiece =
        */
       activationRefusee?: string;
     }
-  | { ok: false; raison: RefusSignaturePiece; message: string };
+  /** `champ` : la saisie en cause quand `raison` ne suffit pas à la désigner (déclaration du signataire). */
+  | { ok: false; raison: RefusSignaturePiece; message: string; champ?: string };
 
 /**
  * ⚠️ Le jeton authentifie le porteur, pas ses autres arguments.
@@ -201,7 +206,7 @@ const entreeJetonSchema = z.object({
    * Version de la mention telle que la page l'a AFFICHÉE. Ne sert qu'à refuser une page périmée :
    * la version scellée reste celle du serveur. Absente ou différente = refus, rien n'est écrit.
    */
-  mentionVersionAffichee: z.string().max(40).optional(),
+  mentionVersionAffichee: champMentionVersionAffichee,
   /**
    * Signature « simple renforcée » du devis à formules (lot 4 bis) : ce que le signataire SAISIT.
    * `pouvoirEngager` n'est volontairement pas typé ici : `validerDeclaration` exige EXACTEMENT
@@ -239,6 +244,8 @@ const entreeContresignatureSchema = z.object({
   documentGenereId: z.string().uuid(),
   methode: z.enum(["trace", "confirmation_accessible"]),
   imageDataUrl: z.string().max(3_000_000).optional(),
+  /** Version de la mention AFFICHÉE par l'écran : absente ou différente, l'action refuse. */
+  mentionVersionAffichee: champMentionVersionAffichee,
 });
 
 /**
@@ -464,13 +471,8 @@ export async function signerPieceParJetonAction(input: {
   // Signature du CLIENT sur un DEVIS : la version attendue est `devis-v1` (mentions propres au devis).
   const clientDevis = estSignatureClientDevis(piece.type, verif.partie);
   const mentionAttendue = clientDevis ? MENTION_VERSION_DEVIS : MENTION_VERSION_DOCUMENT;
-  if (donnees.mentionVersionAffichee !== mentionAttendue) {
-    return {
-      ok: false,
-      raison: "mention_perimee",
-      message: "Cette page a été mise à jour. Rechargez-la, relisez la mention, puis signez.",
-    };
-  }
+  const mentionPerimee = refusSiMentionPerimee(donnees.mentionVersionAffichee, mentionAttendue);
+  if (mentionPerimee !== null) return mentionPerimee;
 
   // CGV avant signature du devis : case obligatoire, sur la version en vigueur. Placé
   // APRÈS l'objection métier (un devis refusé garde son message) et AVANT toute
@@ -564,7 +566,12 @@ export async function signerPieceParJetonAction(input: {
       donnees.declaration ?? { nom: undefined, fonction: undefined, pouvoirEngager: undefined },
     );
     if (!decl.ok) {
-      return { ok: false, raison: "declaration_requise", message: decl.message };
+      return {
+        ok: false,
+        raison: "declaration_requise",
+        message: decl.message,
+        champ: decl.raison,
+      };
     }
     if (donnees.code === undefined) {
       return {
@@ -1121,6 +1128,7 @@ export async function contresignerPieceAction(input: {
   documentGenereId: string;
   methode: "trace" | "confirmation_accessible";
   imageDataUrl?: string;
+  mentionVersionAffichee?: string;
 }): Promise<ResultatSignaturePiece> {
   const session = await requireAdminWrite();
   if (!peutSignerPourOrganisme(session.role)) return { ...REFUS_ROLE_ORGANISME };
@@ -1299,6 +1307,7 @@ async function contresignerUne(
     documentGenereId: string;
     methode: "trace" | "confirmation_accessible";
     imageDataUrl?: string;
+    mentionVersionAffichee?: string;
   },
 ): Promise<ResultatSignaturePiece> {
   const parse = entreeContresignatureSchema.safeParse(input);
@@ -1350,6 +1359,14 @@ async function contresignerUne(
       };
     }
   }
+
+  // La mention scellée doit être celle que l'écran a montrée. AVANT l'objection : sur un
+  // contrat-cadre, celle-ci relit le registre et inscrit une ligne de contrôle.
+  const mentionPerimee = refusSiMentionPerimee(
+    donnees.mentionVersionAffichee,
+    MENTION_VERSION_DOCUMENT,
+  );
+  if (mentionPerimee !== null) return mentionPerimee;
 
   const objection = await objectionAvantSignature({
     documentGenereId: donnees.documentGenereId,
@@ -1428,12 +1445,18 @@ export type ResultatLotContresignature =
       signees: number;
       refusees: number;
     }
-  | { ok: false; raison: "role_insuffisant" | "requete_invalide"; message: string };
+  | {
+      ok: false;
+      raison: "role_insuffisant" | "requete_invalide" | "mention_perimee";
+      message: string;
+    };
 
 const entreeLotSchema = z.object({
   ids: z.array(z.string().uuid()).min(1).max(TAILLE_MAX_LOT),
   methode: z.enum(["trace", "confirmation_accessible"]),
   imageDataUrl: z.string().max(3_000_000).optional(),
+  /** Version de la mention AFFICHÉE par l'écran : absente ou différente, l'action refuse. */
+  mentionVersionAffichee: champMentionVersionAffichee,
 });
 
 /**
@@ -1452,6 +1475,7 @@ export async function contresignerParLotAction(input: {
   ids: string[];
   methode: "trace" | "confirmation_accessible";
   imageDataUrl?: string;
+  mentionVersionAffichee?: string;
 }): Promise<ResultatLotContresignature> {
   const session = await requireAdminWrite();
   if (!peutSignerPourOrganisme(session.role)) {
@@ -1465,7 +1489,12 @@ export async function contresignerParLotAction(input: {
       message: `Sélectionnez entre 1 et ${TAILLE_MAX_LOT} pièces.`,
     };
   }
-  const { ids, methode, imageDataUrl } = parse.data;
+  const { ids, methode, imageDataUrl, mentionVersionAffichee } = parse.data;
+
+  // Une seule mention affichée pour le lot, comparée avant la PREMIÈRE pièce : page périmée,
+  // aucune pièce n'est signée.
+  const mentionPerimee = refusSiMentionPerimee(mentionVersionAffichee, MENTION_VERSION_DOCUMENT);
+  if (mentionPerimee !== null) return mentionPerimee;
 
   const resultats: Array<{ documentGenereId: string } & ResultatSignaturePiece> = [];
   // Séquentiel, et c'est voulu : la chaîne de hachage des signatures est
@@ -1477,6 +1506,7 @@ export async function contresignerParLotAction(input: {
         documentGenereId,
         methode,
         ...(imageDataUrl === undefined ? {} : { imageDataUrl }),
+        ...(mentionVersionAffichee === undefined ? {} : { mentionVersionAffichee }),
       });
     } catch {
       r = {

@@ -15,7 +15,7 @@
 
 import { createHmac } from "node:crypto";
 
-import { decryptPii, encryptPii } from "@/lib/pii-crypto";
+import { decryptPii, encryptPii, isEncryptedPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
 import { secretEmpreinte } from "@/lib/security/empreinte-secret";
 
@@ -43,18 +43,24 @@ export function propre(v: string, max: number): string | null {
     .replace(/\s+/g, " ")
     .trim()
     .slice(0, max)
+    .replace(/[\ud800-\udbff]$/, "")
     .trim();
   return t.length > 0 ? t : null;
 }
 
-/** La note garde ses retours à la ligne. */
-function noteChiffree(v: string): string | null {
+/**
+ * La note garde ses retours à la ligne. `undefined` : refusée, `encryptPii` la garderait en clair
+ * (elle commence comme un texte chiffré), puis illisible.
+ */
+function noteChiffree(v: string): string | null | undefined {
   const t = v
     .replace(/\r\n?/g, "\n")
     .replace(/[\u0000-\u0009\u000b-\u001f\u007f]+/g, " ")
     .trim()
     .slice(0, LONGUEUR_NOTE)
+    .replace(/[\ud800-\udbff]$/, "")
     .trim();
+  if (isEncryptedPii(t)) return undefined;
   return t.length > 0 ? encryptPii(t) : null;
 }
 
@@ -73,35 +79,37 @@ export async function lireMaListe(apporteurId: string): Promise<LigneMaListe[]> 
   }));
 }
 
-/** `false` : aucun nom, rien n'est écrit. */
+/** `false` : aucun nom ou note refusée, rien n'est écrit. */
 export async function ajouterALaListe(
   apporteurId: string,
   saisie: { nom: string; ville: string; note: string },
 ): Promise<boolean> {
   const denomination = propre(saisie.nom, LONGUEUR_NOM);
-  if (!denomination) return false;
+  const note = noteChiffree(saisie.note);
+  if (!denomination || note === undefined) return false;
   await prisma.apporteurListe.create({
     data: {
       apporteurId,
       denomination,
       ville: propre(saisie.ville, LONGUEUR_VILLE),
-      note: noteChiffree(saisie.note),
+      note,
     },
     select: { id: true },
   });
   return true;
 }
 
-/** `false` : la ligne n'est pas à cet apporteur, ou elle est retirée. */
+/** `false` : la ligne n'est pas à cet apporteur, elle est retirée, ou la note est refusée. */
 export async function modifierNote(
   apporteurId: string,
   ligneId: string,
   note: string,
 ): Promise<boolean> {
-  if (!FORME_UUID.test(ligneId)) return false;
+  const chiffree = noteChiffree(note);
+  if (!FORME_UUID.test(ligneId) || chiffree === undefined) return false;
   const r = await prisma.apporteurListe.updateMany({
     where: { id: ligneId, apporteurId, retireeLe: null, effaceLe: null },
-    data: { note: noteChiffree(note) },
+    data: { note: chiffree },
   });
   return r.count === 1;
 }
@@ -127,6 +135,11 @@ export function normaliserTelephone(saisie: string): string | null {
   else if (/^0\d{9}$/.test(t)) t = `+33${t.slice(1)}`;
   // « +33 06… » : le 0 national répété après l'indicatif français.
   t = t.replace(/^\+330(?=\d{9}$)/, "+33");
+  // Outre-mer écrit à la française : même numéro qu'avec son propre indicatif.
+  t = t.replace(/^\+33(?=(?:262|263|269|639|69[23])\d{6}$)/, "+262");
+  t = t.replace(/^\+33(?=(?:590|69[01])\d{6}$)/, "+590");
+  t = t.replace(/^\+33(?=[56]94\d{6}$)/, "+594");
+  t = t.replace(/^\+33(?=(?:596|69[67])\d{6}$)/, "+596");
   return /^\+\d{8,15}$/.test(t) ? t : null;
 }
 

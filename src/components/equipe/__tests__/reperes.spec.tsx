@@ -76,6 +76,10 @@ describe("RepereCollaborateur", () => {
     expect(sr?.textContent).toContain("par exemple : le droit, Négoce de matériaux");
     expect(container.querySelector(".mp")?.getAttribute("aria-hidden")).toBe("true");
   });
+  it("une valeur en lettres (« Tous ») a sa propre taille ; un nombre garde la sienne", () => {
+    const { container } = rendu({ ...camille, langues: ["Français", "Anglais"] });
+    expect([...container.querySelectorAll("dd")].map((d) => d.className)).toEqual(["", "mot", ""]);
+  });
   it("trois cartes au plus : jamais une carte seule sur une deuxième ligne", () => {
     expect(lignes({ ...camille, langues: ["Français", "Anglais"] })).toHaveLength(3);
   });

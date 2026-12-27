@@ -59,6 +59,11 @@ import {
 import { REFUS_PIECE_INTROUVABLE } from "@/server/qualiopi/documents/signature/refus-piece-introuvable";
 import type { PartieSignataire } from "@/server/qualiopi/documents/signature/document-signature-hash";
 import { partiesRequisesPour } from "@/server/qualiopi/documents/signature/parties-requises";
+import {
+  champMentionVersionAffichee,
+  refusSiMentionPerimee,
+} from "@/server/qualiopi/documents/signature/mention-affichee";
+import { MENTION_VERSION_DOCUMENT } from "@/server/qualiopi/documents/signature/mentions-document";
 import { SignatureStockageError } from "@/server/qualiopi/emargement/storage";
 import { apresSignature } from "@/server/qualiopi/documents/signature/apres-signature";
 import { contexteRequete } from "@/server/qualiopi/documents/signature/contexte-requete";
@@ -79,6 +84,7 @@ const PARTIES_LETTRE: readonly PartieSignataire[] = partiesRequisesPour("lettre_
 export type RefusLettreMission =
   | RefusSignatureDocument
   | "requete_invalide"
+  | "mention_perimee"
   | "role_insuffisant"
   | "stockage"
   | "piece_non_signable_maintenant";
@@ -97,6 +103,8 @@ const entreeSchema = z.object({
   documentGenereId: z.string().uuid(),
   methode: z.enum(["trace", "papier_scanne", "confirmation_accessible"]),
   imageDataUrl: z.string().max(3_000_000).optional(),
+  /** Version de la mention AFFICHÉE par l'écran : absente ou différente, l'action refuse. */
+  mentionVersionAffichee: champMentionVersionAffichee,
 });
 
 /**
@@ -141,6 +149,7 @@ export async function signerLettreMissionFormateurAction(input: {
   documentGenereId: string;
   methode: "trace" | "papier_scanne" | "confirmation_accessible";
   imageDataUrl?: string;
+  mentionVersionAffichee?: string;
 }): Promise<ResultatSignatureLettreMission> {
   const formateur = await requireFormateurAction();
 
@@ -199,6 +208,13 @@ export async function signerLettreMissionFormateurAction(input: {
     return { ok: false, raison: "piece_non_signable_maintenant", message: perimee.message };
   }
 
+  // La mention scellée doit être celle que l'écran a montrée : page périmée, rien n'est écrit.
+  const mentionPerimee = refusSiMentionPerimee(
+    donnees.mentionVersionAffichee,
+    MENTION_VERSION_DOCUMENT,
+  );
+  if (mentionPerimee !== null) return mentionPerimee;
+
   try {
     const res = await signerDocument({
       documentGenereId: donnees.documentGenereId,
@@ -253,6 +269,7 @@ export async function contresignerLettreMissionAction(input: {
   documentGenereId: string;
   methode: "trace" | "papier_scanne" | "confirmation_accessible";
   imageDataUrl?: string;
+  mentionVersionAffichee?: string;
 }): Promise<ResultatSignatureLettreMission> {
   const session = await requireAdminWrite();
   if (!peutSignerPourOrganisme(session.role)) {
@@ -292,6 +309,13 @@ export async function contresignerLettreMissionAction(input: {
   if (perimee !== null) {
     return { ok: false, raison: "piece_non_signable_maintenant", message: perimee.message };
   }
+
+  // La mention scellée doit être celle que l'écran a montrée : page périmée, rien n'est écrit.
+  const mentionPerimee = refusSiMentionPerimee(
+    donnees.mentionVersionAffichee,
+    MENTION_VERSION_DOCUMENT,
+  );
+  if (mentionPerimee !== null) return mentionPerimee;
 
   try {
     const res = await signerDocument({

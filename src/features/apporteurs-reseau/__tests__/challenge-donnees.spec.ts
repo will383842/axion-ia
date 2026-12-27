@@ -125,6 +125,15 @@ describe("publication", () => {
     expect(r).toMatchObject({ ok: false, code: "sans_date_limite" });
     expect(h.updateMany).not.toHaveBeenCalled();
   });
+  it.each(["demarrage", "annuel", "cooptation"])(
+    "🔴 %s : refusé tant que le calcul ne sait pas le compter comme promis",
+    async (niveau) => {
+      h.ligne = { ...brouillon(), niveau } as never;
+      const r = await publierChallenge(ID, "adm-1", MAJ.toISOString(), OPTS);
+      expect(r).toMatchObject({ ok: false, code: "niveau_pas_pret" });
+      expect(h.updateMany).not.toHaveBeenCalled();
+    },
+  );
   it("avec une date limite : publié", async () => {
     expect(await publierChallenge(ID, "adm-1", MAJ.toISOString(), OPTS)).toEqual({ ok: true });
   });

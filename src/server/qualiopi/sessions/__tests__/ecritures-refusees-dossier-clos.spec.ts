@@ -371,6 +371,7 @@ const APPELS: Record<string, { appel: Appel; prepare?: () => void }> = {
         creneauId: CRENEAU,
         methode: "confirmation_accessible",
         nomConfirme: "Simone Blanc",
+        mentionVersionAffichee: "v3",
       }),
   },
   createEvaluationAcquisAction: {

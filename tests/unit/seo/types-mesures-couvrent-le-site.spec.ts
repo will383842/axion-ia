@@ -21,6 +21,8 @@ const EXCLUS: Readonly<Record<string, string>> = {
   _v2027: "corps des pages refaites 2027 (dossier privé), pas une route",
   components: "page de développement, bloquée par robots.txt",
   design: "page de développement, bloquée par robots.txt",
+  // ADR 0086 : espace privé des entreprises clientes, éteint (404) jusqu'à son ouverture.
+  "espace-client": "espace connecté (noindex)",
   "espace-formateur": "espace connecté (noindex)",
   "espace-ressources": "espace connecté (noindex)",
   "mes-ressources": "espace connecté (noindex)",

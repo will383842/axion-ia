@@ -26,6 +26,7 @@ const telegram = vi.fn();
 const alerteTrouvee = vi.fn();
 const alerteMiseAJour = vi.fn();
 const coupure = vi.fn(async () => {});
+const espaceClient = vi.fn();
 
 const interdit = (...a: unknown[]): never => {
   suppressions(...a);
@@ -79,6 +80,9 @@ vi.mock("@/lib/rgpd-erase", () => ({
 vi.mock("@/lib/rgpd-presentation-coupure", () => ({
   couperPresentationsPourEmail: (...a: unknown[]) => coupure(...(a as [])),
 }));
+vi.mock("@/features/dossier-client/couper-acces-espace-client", () => ({
+  fermerEspaceClientPourEmail: (_db: unknown, ...a: unknown[]) => espaceClient(...a),
+}));
 vi.mock("@/server/crm-sync/gdpr", () => ({
   propagateGdprToCrm: (...a: unknown[]) => crm(...a),
 }));
@@ -114,6 +118,7 @@ beforeEach(() => {
     alerteTrouvee,
     alerteMiseAJour,
     coupure,
+    espaceClient,
   ]) {
     f.mockReset();
   }
@@ -125,6 +130,7 @@ beforeEach(() => {
   contacts.mockResolvedValue({ ecartes: 2 });
   rapports.mockResolvedValue({ ecartes: 0, annules: 0 });
   coupure.mockResolvedValue(undefined);
+  espaceClient.mockResolvedValue(0);
   crm.mockResolvedValue({ status: "deferred", detail: "fermé" });
   alerte.mockResolvedValue({ id: "al-1" });
   vi.spyOn(console, "error").mockImplementation(() => {});
@@ -203,6 +209,28 @@ describe("Écarter au lieu d'effacer (décision du 11/11/2026)", () => {
     expect(coupure).not.toHaveBeenCalled();
     await ecarterPourDemandeEffacement({ email: ADRESSE, origine: "libre-service" });
     expect(coupure).toHaveBeenCalledWith(ADRESSE);
+  });
+
+  it("espace client : accès fermé après la marque si l'adresse est prouvée, jamais sur la parole d'un tiers", async () => {
+    await ecarterPourDemandeEffacement({ email: ADRESSE, origine: "message-prive" });
+    expect(espaceClient).not.toHaveBeenCalled();
+    espaceClient.mockResolvedValue(2);
+    const r = await ecarterPourDemandeEffacement({ email: ADRESSE, origine: "libre-service" });
+    expect(espaceClient).toHaveBeenCalledWith(ADRESSE);
+    expect(r.accesEspaceClientRetires).toBe(2);
+    expect(marque.mock.invocationCallOrder[0]).toBeLessThan(
+      espaceClient.mock.invocationCallOrder[0] as number,
+    );
+  });
+
+  it("🔴 espace client en panne : l'étape est nommée dans le résultat, la preuve et l'alerte", async () => {
+    espaceClient.mockRejectedValue(new Error("base"));
+    const r = await ecarterPourDemandeEffacement({ email: ADRESSE, origine: "console" });
+    expect(r.etapesEnEchec).toEqual(["espace-client"]);
+    expect(JSON.stringify(journal.mock.calls[0])).toContain('"etapesEnEchec":["espace-client"]');
+    expect(String((alerte.mock.calls[0]?.[0] as { message: string }).message)).toContain(
+      "à reprendre à la main : espace-client",
+    );
   });
 
   it("console (après vérification) : lettre et rapports avant audit sont mis à l'écart", async () => {

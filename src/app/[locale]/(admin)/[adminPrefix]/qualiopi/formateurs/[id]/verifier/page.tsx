@@ -17,6 +17,8 @@ import { AdminPageHeader } from "@/components/admin/ui/AdminPageHeader";
 import { AdminPageShell } from "@/components/admin/ui/AdminPageShell";
 import { gardePage } from "@/server/auth/garde-page";
 import { peutEngager } from "@/server/auth/habilitations";
+import { getOrganismeIdentite } from "@/server/qualiopi/documents/organisme";
+import { mentionContresignature } from "@/server/qualiopi/documents/signature/mention-contresignature";
 import {
   INTERRUPTEURS,
   lireDrapeauEnvoi,
@@ -76,6 +78,16 @@ export default async function VerifierContresignerPage({ params }: PageProps) {
   });
   if (ecran === null) notFound();
 
+  // Lue seulement s'il reste à contresigner : l'action l'exige dans ce seul cas.
+  const contrat = ecran.faits.contrat;
+  const mention =
+    contrat?.statutSignature === "partielle"
+      ? mentionContresignature(
+          { type: "contrat_sous_traitance", numero: contrat.numero },
+          (await getOrganismeIdentite()).raisonSociale,
+        )
+      : null;
+
   return (
     <AdminPageShell>
       <AdminPageHeader
@@ -84,6 +96,7 @@ export default async function VerifierContresignerPage({ params }: PageProps) {
       />
       <VerifierContresigner
         ecran={ecran}
+        mention={mention}
         peutContresigner={peutContresigner}
         peutVerifier={peutVerifier}
       />

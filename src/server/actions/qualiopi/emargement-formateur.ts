@@ -34,17 +34,26 @@ import {
   contresignerDemiJournee,
   type RefusContresignature,
 } from "@/server/qualiopi/emargement/contresignature-service";
+import {
+  champMentionVersionAffichee,
+  refusSiMentionPerimee,
+} from "@/server/qualiopi/documents/signature/mention-affichee";
+import {
+  MENTION_VERSION,
+  MENTION_VERSION_CONTRESIGNATURE,
+} from "@/server/qualiopi/emargement/mentions";
 import { SignatureStockageError } from "@/server/qualiopi/emargement/storage";
 import type { DemiJourneeLabel } from "@/server/qualiopi/presence/types";
 import { z } from "zod";
 import { assertDossierOuvert } from "@/server/qualiopi/sessions/verrou-dossier-garde";
 
-export type RefusFormateur = RefusSignature | "stockage";
+export type RefusFormateur = RefusSignature | "stockage" | "mention_perimee";
 
 export type ResultatSignatureFormateur =
   { ok: true; signatureId: string } | { ok: false; raison: RefusFormateur; message: string };
 
-export type RefusContresignatureFormateur = RefusContresignature | "stockage" | "requete_invalide";
+export type RefusContresignatureFormateur =
+  RefusContresignature | "stockage" | "requete_invalide" | "mention_perimee";
 
 /**
  * Les uniques réponses « introuvable » du poste formateur : une session ou un
@@ -80,6 +89,8 @@ const signerPourStagiaireSchema = z.object({
   methode: z.enum(["canvas", "confirmation_accessible", "papier_scanne"]),
   imageDataUrl: z.string().max(3_000_000).optional(),
   nomConfirme: z.string().max(200).optional(),
+  /** Version de la mention AFFICHÉE par l'écran : absente ou différente, l'action refuse. */
+  mentionVersionAffichee: champMentionVersionAffichee,
 });
 
 /**
@@ -118,6 +129,7 @@ export async function signerPourStagiaireAction(input: {
   methode: "canvas" | "confirmation_accessible" | "papier_scanne";
   imageDataUrl?: string;
   nomConfirme?: string;
+  mentionVersionAffichee?: string;
 }): Promise<ResultatSignatureFormateur> {
   const formateur = await requireFormateurAction();
 
@@ -148,6 +160,10 @@ export async function signerPourStagiaireAction(input: {
   // par son jeton, reste possible tant que le jeton vit).
   const verrou = await assertDossierOuvert(donnees.sessionId);
   if (!verrou.ok) return { ok: false, raison: "session_close", message: verrou.message };
+
+  // La mention scellée doit être celle que l'écran a montrée : page périmée, rien n'est écrit.
+  const mentionPerimee = refusSiMentionPerimee(donnees.mentionVersionAffichee, MENTION_VERSION);
+  if (mentionPerimee !== null) return mentionPerimee;
 
   const entetes = await headers();
   // `cf-connecting-ip` n'est cru que si la connexion vient de Cloudflare :
@@ -201,6 +217,8 @@ const contresignerSchema = z.object({
   methode: z.enum(["canvas", "confirmation_accessible", "papier_scanne"]),
   imageDataUrl: z.string().max(3_000_000).optional(),
   nomConfirme: z.string().max(200).optional(),
+  /** Version de la mention AFFICHÉE par l'écran : absente ou différente, l'action refuse. */
+  mentionVersionAffichee: champMentionVersionAffichee,
 });
 
 /**
@@ -221,6 +239,7 @@ export async function contresignerDemiJourneeAction(input: {
   methode: "canvas" | "confirmation_accessible" | "papier_scanne";
   imageDataUrl?: string;
   nomConfirme?: string;
+  mentionVersionAffichee?: string;
 }): Promise<ResultatContresignatureFormateur> {
   const formateur = await requireFormateurAction();
 
@@ -242,6 +261,13 @@ export async function contresignerDemiJourneeAction(input: {
     });
     return { ...SESSION_INTROUVABLE };
   }
+
+  // La mention scellée doit être celle du FORMATEUR, telle que l'écran l'a montrée : page périmée, rien n'est écrit.
+  const mentionPerimee = refusSiMentionPerimee(
+    donnees.mentionVersionAffichee,
+    MENTION_VERSION_CONTRESIGNATURE,
+  );
+  if (mentionPerimee !== null) return mentionPerimee;
 
   const entetes = await headers();
   // `cf-connecting-ip` n'est cru que si la connexion vient de Cloudflare :

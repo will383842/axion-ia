@@ -33,6 +33,7 @@ type PieceASigner = Pick<
   | "peutAgir"
   | "motifBlocage"
   | "mentions"
+  | "mentionVersion"
   | "plafondProbant"
 >;
 interface MissionAConfirmer {
@@ -304,6 +305,7 @@ export function AFaire2027({
                 motifBlocage={contrat.motifBlocage}
                 urlPiece={`/api/formateur/contrat-travail/${contrat.documentGenereId}`}
                 mentions={contrat.mentions}
+                mentionVersion={contrat.mentionVersion}
                 plafondProbant={contrat.plafondProbant}
                 libelleBouton="Signer mon contrat de travail"
                 labelSignature="Signature du salarié"
@@ -351,6 +353,7 @@ export function AFaire2027({
                 motifBlocage={lettre.motifBlocage}
                 urlPiece={`/api/formateur/lettre-mission/${lettre.documentGenereId}`}
                 mentions={lettre.mentions}
+                mentionVersion={lettre.mentionVersion}
                 plafondProbant={lettre.plafondProbant}
                 libelleBouton="Signer la lettre de mission"
                 labelSignature="Signature du formateur"

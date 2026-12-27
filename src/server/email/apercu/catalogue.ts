@@ -368,18 +368,19 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
     destinataire: "le stagiaire",
     source: "server/qualiopi/portail/portail-service.ts",
   },
-  // Espace client entreprise (ADR 0086) : sans émetteur avant le lot L4.
+  // Espace client entreprise (ADR 0086) : émis par `server/espace-client/acces/liens.ts`, mais éteint par
+  // l'interrupteur `espace_client.actif`. `source` se pose le jour où il s'ouvre : d'ici là, rien ne part.
   "espace-client-invitation": {
     categorie: "commerce",
     quand:
-      "Pas encore envoyé. Partira quand un accès à l'espace client sera ouvert (lien valable 7 jours, à usage unique)",
+      "Quand un accès à l'espace client est ouvert (lien valable 7 jours, à usage unique). Aucun envoi tant que l'espace est éteint",
     destinataire: "la personne invitée dans l'espace de son entreprise",
     source: null,
   },
   "espace-client-lien": {
     categorie: "commerce",
     quand:
-      "Pas encore envoyé. Partira quand une personne qui a déjà un accès demandera un nouveau lien (valable 24 heures, à usage unique)",
+      "Quand une personne qui a déjà un accès demande un nouveau lien (valable 24 heures, à usage unique). Aucun envoi tant que l'espace est éteint",
     destinataire: "la personne qui a demandé le lien",
     source: null,
   },
