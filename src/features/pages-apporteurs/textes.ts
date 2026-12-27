@@ -27,6 +27,7 @@ const MUETS = new Set([
   "id",
   "fond",
   "accent",
+  "dessin",
 ]);
 
 function chaines(v: unknown, sortie: string[]): void {

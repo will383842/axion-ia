@@ -71,6 +71,8 @@ export const essaiProfil = () => ({
         points: [
           "La confiance des dirigeants que vous dépannez",
           "La vue sur leurs outils et leurs tâches répétées",
+          "Des visites régulières qui vous font entendre ce qui ralentit chaque service",
+          "Un vocabulaire que les équipes comprennent sans explication technique",
         ],
       },
     },
@@ -85,7 +87,11 @@ export const essaiProfil = () => ({
           { titre: "Vous repérez", texte: "Un dirigeant vous parle d'une tâche qui pèse." },
           { titre: "Vous demandez", texte: "Vous demandez son accord pour le présenter." },
           { titre: "Vous déclarez", texte: "Vous notez l'entreprise dans votre espace." },
-          { titre: "Vous suivez", texte: "Vous voyez où en est la demande." },
+          {
+            titre: "Vous suivez",
+            texte:
+              "Vous voyez où en est la demande, sans relancer personne ni rédiger de compte rendu.",
+          },
         ],
       },
     },
@@ -200,7 +206,8 @@ export const essaiSituation = () => ({
           },
           {
             titre: "La déclaration",
-            texte: "Il note l'entreprise, puis suit la demande.",
+            texte:
+              "Il note le nom de la société et celui de la personne rencontrée, puis il retourne à ses propres rendez-vous pendant que la demande avance.",
             origine: "page-du-site",
           },
         ],

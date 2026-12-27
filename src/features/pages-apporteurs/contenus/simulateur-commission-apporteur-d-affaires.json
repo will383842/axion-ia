@@ -112,8 +112,8 @@
         ],
         "etapes": [
           {
-            "titre": "La Journée a lieu",
-            "texte": "Le calcul de l'écran ne vous ouvre encore rien : seul le règlement compte."
+            "titre": "La Journée IA a lieu",
+            "texte": "Sa tenue ne vous ouvre encore aucun droit : seul le règlement compte."
           },
           {
             "titre": "La facture est soldée",
@@ -177,7 +177,7 @@
           }
         ],
         "paragraphes": [
-          "Un apporteur d'affaires met en relation, il ne conclut pas la vente : la fiche publique des entreprises le précise. L'outil s'arrête au montant hors taxes. Il ne calcule ni net, ni impôt, ni cotisation sociale.",
+          "L'outil s'arrête au montant hors taxes. Il ne calcule ni net, ni impôt, ni cotisation sociale.",
           "Pour vos cotisations, consultez l'Urssaf sur urssaf.fr. Cette page donne une information générale, pas un conseil."
         ]
       }
@@ -201,7 +201,7 @@
         ],
         "paragraphes": [
           "Il sert à lire la règle avec vos propres hypothèses. Le nombre que vous choisissez n'est ni une moyenne ni un objectif.",
-          "Aucune cible ne vous est fixée. Personne ne peut savoir à l'avance quelles entreprises accepteront de vous suivre.",
+          "Un apporteur d'affaires met en relation, il ne conclut pas la vente : la fiche publique des entreprises le précise. Personne ne peut savoir à l'avance quelles entreprises accepteront de vous suivre.",
           "Rien n'est enregistré et aucune adresse ne vous est demandée pour utiliser l'outil."
         ]
       }

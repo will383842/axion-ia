@@ -51,7 +51,7 @@
           },
           {
             "titre": "Entre deux adresses",
-            "texte": "Avec l'accord obtenu, il enregistre l'établissement avant de reprendre la route.",
+            "texte": "Si le responsable accepte d'être contacté, il enregistre l'établissement avant de reprendre la route.",
             "origine": "page-du-site",
             "dessin": "route"
           },
@@ -131,7 +131,7 @@
           },
           {
             "titre": "Le jour",
-            "texte": "La date du contact, qui sert à savoir de quand date l'échange."
+            "texte": "La date de votre échange avec cette personne."
           }
         ]
       }

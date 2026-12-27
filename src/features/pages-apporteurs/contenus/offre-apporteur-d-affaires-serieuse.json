@@ -110,7 +110,7 @@
           },
           {
             "titre": "La somme",
-            "texte": "L'annexe du contrat fixe les montants ; la page dédiée en explique deux."
+            "texte": "L'annexe du contrat fixe les montants ; la page sur la commission explique les deux principaux."
           },
           {
             "titre": "Le déclencheur",
@@ -220,7 +220,7 @@
   "questionsIntertitre": "Que demander à n'importe quelle société avant de signer ?",
   "questions": [
     {
-      "question": "Que se passe-t-il si l'acheteur se rétracte après mon paiement ?",
+      "question": "Que se passe-t-il si l'acheteur se rétracte après le paiement de ma commission ?",
       "reponse": "Chez nous, un avoir total permet la reprise de la somme, et un avoir partiel la réduit d'autant. Posez la même question ailleurs.",
       "sources": [
         {

@@ -20,6 +20,6 @@ export function conditions(c: ChiffresPages): readonly string[] {
   if (!c.affiches) return [COMMISSION_QUALITATIVE.prudence];
   return [
     "La commission est due quand le client a payé toute sa facture. Si le client reçoit un avoir total, la commission est annulée ; un avoir partiel la réduit au prorata.",
-    "Les montants sont hors taxes et avant vos cotisations. Il faut un SIREN actif pour signer.",
+    "Une remise au client réduit le forfait en proportion. Les montants sont hors taxes et avant vos cotisations. Il faut un SIREN actif pour signer.",
   ];
 }

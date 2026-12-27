@@ -16,7 +16,7 @@
   "sections": [
     {
       "id": "mission",
-      "intertitre": "La scène commence comment, en pleine mission ?",
+      "intertitre": "Comment la scène commence-t-elle en pleine mission ?",
       "accent": "mission",
       "fond": "ivoire",
       "bloc": {
@@ -56,7 +56,7 @@
             "dessin": "contrat"
           },
           {
-            "titre": "La suite hors d'elle",
+            "titre": "La suite se fait sans elle",
             "texte": "Le rendez-vous, la proposition et la facture se font sans elle. Elle reprend son ordre du jour.",
             "origine": "page-du-site",
             "dessin": "relais"

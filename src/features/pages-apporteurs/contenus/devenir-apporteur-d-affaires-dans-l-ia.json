@@ -42,8 +42,8 @@
         ],
         "etapes": [
           {
-            "titre": "Prenez rendez-vous, puis signez",
-            "texte": "Vous lisez le contrat avant. Pour signer, il faut un SIREN actif."
+            "titre": "Prenez rendez-vous, puis lisez le contrat",
+            "texte": "Vous décidez ensuite. Pour signer, il faut un SIREN actif."
           },
           {
             "titre": "Pensez à vos contacts",
@@ -51,7 +51,7 @@
           },
           {
             "titre": "Remplissez le formulaire",
-            "texte": "L'établissement rencontré est inscrit depuis votre lien. Il vous reste réservé 60 jours."
+            "texte": "Vous inscrivez l'établissement visité depuis votre lien. Il vous reste réservé 60 jours."
           },
           {
             "titre": "Laissez la rencontre se faire",
@@ -246,7 +246,7 @@
   "questions": [
     {
       "question": "Puis-je garder mon emploi ou mon activité actuelle ?",
-      "reponse": "Le contrat d'apporteur n'impose aucune exclusivité. Relisez en revanche vos engagements existants, qui peuvent, eux, en prévoir une.",
+      "reponse": "Le contrat d'apporteur n'impose aucune exclusivité. Relisez en revanche vos engagements existants, qui peuvent, eux, en prévoir une ou contenir une clause de non-concurrence.",
       "sources": [
         {
           "type": "plan12A",
@@ -261,7 +261,7 @@
     },
     {
       "question": "Ai-je le droit de parler du prix au dirigeant ?",
-      "reponse": "Non, le contrat le réserve à la société. Dites simplement que la question sera traitée lors de l'échange avec l'équipe.",
+      "reponse": "Non, le contrat le réserve à la société. Dites simplement que le prix est affiché sur la page de La Journée IA.",
       "sources": [
         {
           "type": "plan12A",

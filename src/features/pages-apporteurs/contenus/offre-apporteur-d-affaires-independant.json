@@ -227,8 +227,8 @@
           }
         ],
         "paragraphes": [
-          "Regardez trois choses : un contrat remis avant signature, aucune somme à payer pour entrer, et aucun gain annoncé à l'avance.",
-          "Vous pouvez refuser après lecture. Prendre un premier échange ne vous engage à rien."
+          "Vérifiez quatre points : l'entrée est gratuite, le montant est écrit, le paiement dépend d'une vente réelle et le contrat se lit avant de signer.",
+          "Vous pouvez refuser après lecture. Un premier échange ne vous engage à rien."
         ]
       }
     },
@@ -270,7 +270,7 @@
     },
     {
       "question": "Puis-je garder mes autres clients et mon métier actuel ?",
-      "reponse": "Oui. Le contrat ne réclame aucune exclusivité, vous restez libre de toute autre activité.",
+      "reponse": "Oui. Le contrat ne réclame aucune exclusivité. Vérifiez seulement que vos engagements actuels, un contrat de travail par exemple, le permettent.",
       "sources": [
         {
           "type": "plan12A",

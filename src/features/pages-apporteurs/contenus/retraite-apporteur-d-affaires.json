@@ -150,7 +150,7 @@
           }
         ],
         "paragraphes": [
-          "L'Assurance retraite indique que le cumul d'une retraite et d'une activité est possible sous certaines conditions. Ces conditions changent au 1er janvier 2027 pour les nouveaux retraités. Votre caisse connaît votre dossier ; interrogez aussi votre caisse complémentaire.",
+          "L'Assurance retraite indique que le cumul d'une retraite et d'une activité est possible sous certaines conditions. De nouvelles conditions s'appliquent à partir du 1er janvier 2027 pour les nouveaux retraités. Interrogez vos caisses.",
           "Le contrat vous demande de déclarer que vous avez vérifié votre situation auprès d'elle.",
           "Information générale, pas un conseil : lisez le site officiel avant d'immatriculer quoi que ce soit."
         ]
@@ -300,7 +300,7 @@
     },
     {
       "question": "Un associé ou un sous-traitant peut-il m'aider ?",
-      "reponse": "Vous pouvez vous faire aider, à condition de le déclarer pour les rencontres faites en votre nom et d'en répondre seul.",
+      "reponse": "Vous pouvez vous faire aider, à condition de déclarer cette personne si elle rencontre des contacts en votre nom, et d'en répondre seul.",
       "sources": [
         {
           "type": "site",
@@ -341,7 +341,7 @@
   "avantages": ["arret-libre", "pas-technicien", "paiement"],
   "droit": [
     {
-      "phrase": "L'Assurance retraite indique que le cumul d'une retraite et d'une activité est possible sous certaines conditions. Ces conditions changent au 1er janvier 2027 pour les nouveaux retraités.",
+      "phrase": "L'Assurance retraite indique que le cumul d'une retraite et d'une activité est possible sous certaines conditions. De nouvelles conditions s'appliquent à partir du 1er janvier 2027 pour les nouveaux retraités.",
       "adresseOfficielle": "https://www.lassuranceretraite.fr/portail-info/hors-menu/actualites-nationales/actif/2026/cumuler-emploi-et-retraite.html",
       "luLe": "2026-12-27",
       "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]

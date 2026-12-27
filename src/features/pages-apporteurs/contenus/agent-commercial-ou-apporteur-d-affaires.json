@@ -270,7 +270,7 @@
   "questions": [
     {
       "question": "Puis-je déclarer une entreprise qui est aussi dans mon portefeuille d'agent ?",
-      "reponse": "Demandez-vous d'abord si votre mandant le permet et prévenez la personne concernée. Sans ce feu vert, abstenez-vous.",
+      "reponse": "Vérifiez d'abord que votre mandant le permet et prévenez la personne concernée. Sans son accord, abstenez-vous.",
       "sources": [
         {
           "type": "plan12A",

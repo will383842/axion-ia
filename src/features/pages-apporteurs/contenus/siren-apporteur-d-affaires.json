@@ -33,7 +33,7 @@
         ],
         "paragraphes": [
           "Votre commission est réglée à une activité déclarée, et non à un particulier. Le numéro permet de l'identifier sur les documents de facturation.",
-          "Vous avez déjà un numéro actif ? Apportez-le à la signature. Pour être payé, ajoutez votre régime de taxe et vos coordonnées bancaires. À partir d'un certain cumul, une attestation de vigilance et un extrait d'immatriculation sont demandés."
+          "Vous avez déjà un numéro actif ? Apportez-le à la signature. Pour être payé, ajoutez votre régime de TVA et vos coordonnées bancaires. À partir d'un certain cumul, une attestation de vigilance et un extrait d'immatriculation sont demandés."
         ]
       }
     },
@@ -61,7 +61,7 @@
         ],
         "points": [
           "Possible : lire les pages publiques et préparer vos questions",
-          "Possible : réserver un premier échange, sans fournir de curriculum",
+          "Possible : réserver un premier échange, sans fournir de CV",
           "Possible : faire la liste des dirigeants que vous connaissez",
           "Impossible : signer le contrat",
           "Impossible : déclarer une structure à votre nom et recevoir une commission"
@@ -140,7 +140,7 @@
         ],
         "paragraphes": [
           "Elle ne dit pas quel statut vous convient, ni si votre situation permet cette activité. Seuls les organismes compétents peuvent le préciser.",
-          "Cette page donne une information générale, pas un conseil. Le portage salarial et les autres montages se discutent au rendez-vous."
+          "Cette page donne une information générale, pas un conseil."
         ]
       }
     },
@@ -206,7 +206,7 @@
       }
     }
   ],
-  "questionsIntertitre": "Quelles situations hésitent le plus devant le numéro ?",
+  "questionsIntertitre": "Quelles hésitations reviennent à propos du numéro ?",
   "questions": [
     {
       "question": "Mon numéro existe mais mon activité est arrêtée, est-ce suffisant ?",
