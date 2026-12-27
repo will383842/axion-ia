@@ -14,6 +14,8 @@ const m = vi.hoisted(() => ({
   creer: vi.fn(),
   prime: vi.fn(),
   challenge: vi.fn(),
+  fiches: vi.fn(),
+  avenants: vi.fn(),
 }));
 
 vi.mock("@/lib/prisma", () => ({
@@ -24,6 +26,9 @@ vi.mock("@/lib/prisma", () => ({
     teamMemberEvent: { create: m.creer },
     challengePrime: { findUnique: m.prime },
     challengeApporteur: { findUnique: m.challenge },
+    apporteurReseau: { findMany: m.fiches },
+    apporteurAvenant: { findMany: m.avenants },
+    factureFormation: { findMany: async () => [] },
   },
 }));
 vi.mock("../examen-commission", async (orig) => ({
@@ -32,7 +37,10 @@ vi.mock("../examen-commission", async (orig) => ({
 }));
 vi.mock("../alerte-interne", () => ({ alerteInterne: m.alerte }));
 vi.mock("../commissions", () => ({ dejaEnvoye: m.dejaEnvoye }));
-vi.mock("../paiement-integral", () => ({ paiementsIntegrauxParFacture: async () => new Map() }));
+vi.mock("../paiement-integral", () => ({
+  paiementsIntegrauxParFacture: async () => new Map(),
+  lirePaiementsIntegrauxParFacture: async () => new Map(),
+}));
 
 import { passerBornesVersementsEnExamen } from "../versements-en-examen";
 
@@ -66,6 +74,8 @@ beforeEach(() => {
   m.alerte.mockResolvedValue(true);
   m.dejaEnvoye.mockResolvedValue(false);
   m.creer.mockResolvedValue({});
+  m.fiches.mockResolvedValue([]);
+  m.avenants.mockResolvedValue([]);
 });
 
 describe("bornes d'un virement en attente d'examen", () => {
@@ -125,6 +135,50 @@ describe("bornes d'un virement en attente d'examen", () => {
     });
     const r = await passerBornesVersementsEnExamen(new Date("2026-12-03T10:00:00Z"));
     expect(r).toEqual({ liberees: 0, alertes: 0, echecs: [] });
+  });
+
+  it("contrat 2.13 : la prime de la même pièce n'écourte pas non plus l'examen", async () => {
+    monde(new Date("2027-01-25T09:00:00Z"));
+    m.detail.mockResolvedValue({
+      enExamen: new Set(["p1"]),
+      demandeDe: new Map([["p1", "d1"]]),
+      ouvertLe: new Map([["p1", new Date("2027-01-25T09:00:00Z")]]),
+    });
+    m.fiches.mockResolvedValue([
+      {
+        id: "a1",
+        signatureApporteur: { version: "2.13" },
+      },
+    ]);
+    const commission = {
+      apporteurId: "a1",
+      presentationId: "p1",
+      autofactureNumero: "AF-1",
+      activite: "implementation",
+      factureId: "f1",
+      autofactureEmiseAt: new Date("2027-01-25T09:00:00Z"),
+      majAt: new Date("2027-01-25T09:00:00Z"),
+    };
+    m.commissions.mockImplementation(async (a: { where: { statut?: string } }) =>
+      a.where.statut === "due"
+        ? [commission]
+        : [commission, { ...commission, activite: "prime_challenge", factureId: "prime-1" }],
+    );
+    // Prime de décembre, dixième Journée payée le 01/01 : la pièce est due le 31/01.
+    m.prime.mockResolvedValue({
+      id: "prime-1",
+      challengeId: "c1",
+      preuves: [{ journees: 1, payeeIntegralementLe: "2027-01-01" }],
+    });
+    m.challenge.mockResolvedValue({
+      reglement: "Versée au plus tard 30 jours après le paiement intégral de la première Journée.",
+      seuil: 1,
+    });
+    // 31/01 : la date de la prime ; l'examen court jusqu'au 15e jour.
+    const r = await passerBornesVersementsEnExamen(new Date("2027-02-01T10:00:00Z"));
+    expect(r).toEqual({ liberees: 0, alertes: 0, echecs: [] });
+    const apres = await passerBornesVersementsEnExamen(new Date("2027-02-09T10:00:00Z"));
+    expect(apres).toMatchObject({ liberees: 1 });
   });
 
   it("examen clos avant (plus aucun examen en cours) : rien", async () => {

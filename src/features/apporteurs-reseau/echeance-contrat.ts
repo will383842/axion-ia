@@ -12,7 +12,7 @@ import { echeancePaiement, jourParis } from "./autofacture-donnees";
 import { lireAvenantsEnregistres } from "./avenant/depot";
 import { contratAuDix, regleEcheance, type ContratLu } from "./echeance-contrat-regles";
 import { echeancesPrimes, type EcheancePrime, type LigneAEcheance } from "./echeance-prime";
-import { paiementsIntegrauxParFacture } from "./paiement-integral";
+import { lirePaiementsIntegrauxParFacture } from "./paiement-integral";
 import { estPrimeChallenge, facturesClientDesLignes } from "./prime-challenge";
 import { signalerErreurReseau } from "./signaler";
 import { dateLimite, moisDuPaiement, type MoisCivil } from "./versement-mensuel-regles";
@@ -31,8 +31,8 @@ export interface PieceAEcheance {
 }
 
 /**
- * Les contrats qui peuvent relever de la règle au 10, par apporteur. Contrat illisible : la personne
- * est absente, donc à 30 jours (la règle la plus stricte).
+ * Les contrats qui peuvent relever de la règle au 10, par apporteur. Une lecture en échec LÈVE :
+ * les 30 jours peuvent donner une date PLUS TARDIVE que le 10, rien n'est donc daté ni émis.
  */
 async function lireContratsAuDix(ids: readonly string[]): Promise<Map<string, ContratLu>> {
   const out = new Map<string, ContratLu>();
@@ -51,8 +51,8 @@ async function lireContratsAuDix(ids: readonly string[]): Promise<Map<string, Co
       if (contratAuDix(contrat)) out.set(f.id, contrat);
     }
   } catch (err) {
-    signalerErreurReseau("échéance du contrat : lecture échouée, 30 jours retenus", err);
-    out.clear();
+    signalerErreurReseau("échéance du contrat : lecture échouée, rien n'est daté", err);
+    throw err;
   }
   return out;
 }
@@ -104,7 +104,7 @@ async function lireSommes(
   emission: Date,
 ): Promise<SommeLue[]> {
   const utiles = facturables(lignes);
-  const paiements = await paiementsIntegrauxParFacture(facturesClientDesLignes(utiles));
+  const paiements = await lirePaiementsIntegrauxParFacture(facturesClientDesLignes(utiles));
   const primes = new Map((await echeancesPrimes(utiles, emission)).map((p) => [p.id, p] as const));
   return utiles.map((l) => lireSomme(l, contrat, emission, paiements, primes));
 }
