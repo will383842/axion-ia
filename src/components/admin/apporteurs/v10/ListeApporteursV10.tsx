@@ -367,12 +367,14 @@ export function ListeApporteursV10(p: ListeApporteursV10Props): React.ReactEleme
                     ) : null}
                     {voir("a_verser") ? (
                       <Cel libelle="À verser" droite>
-                        {euros(a.commissionsDuesCents)}
+                        <span className="whitespace-nowrap">{euros(a.commissionsDuesCents)}</span>
                       </Cel>
                     ) : null}
                     {voir("verse") ? (
                       <Cel libelle="Versé" droite>
-                        {euros(a.commissionsVerseesCents)}
+                        <span className="whitespace-nowrap">
+                          {euros(a.commissionsVerseesCents)}
+                        </span>
                       </Cel>
                     ) : null}
                     {voir("entree") ? <Cel libelle="Entrée">{fr(a.creeAt)}</Cel> : null}
