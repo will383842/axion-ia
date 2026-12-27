@@ -22,10 +22,16 @@ import { peutEngager } from "@/server/auth/habilitations";
 import {
   archiverChallenge,
   creerBrouillon,
+  depublierChallenge,
   estLisible,
   modifierBrouillon,
+  modifierChallengeAVenir,
   publierChallenge,
+  remplacerChallenge,
+  type ChangementChallenge,
+  type ResultatGeste,
 } from "./challenge-donnees";
+import { MESSAGES_GESTE } from "./challenge-etat";
 import { rafraichirPagePubliqueChallenges } from "./challenge-public-rafraichir";
 import { CARTES_PROPRES } from "./challenge-affiche-cartes";
 import { periodesSeChevauchent, validerSaisie } from "./challenge-regles";
@@ -112,6 +118,10 @@ async function tracer(
   }
 }
 
+const PRIX_CONSOLE_DIFFERENT =
+  "Le prix minimum réglé dans la console n'est pas celui du serveur : faites-les accorder d'abord.";
+const PRIX_NON_REGLE = "Le prix minimum d'une Journée n'est pas réglé : réglez-le d'abord.";
+
 const liste = () => adminPath("fr", "apporteurs/challenges");
 
 /** Création (sans `id`) ou modification d'un brouillon (avec `id`). Rien n'est publié ici. */
@@ -136,7 +146,7 @@ export async function enregistrerBrouillonAction(
             "Ce challenge a des niveaux : reprenez-le depuis « Nouveau challenge » (les niveaux ne se modifient pas ici).",
           valeurs,
         };
-      const r = await modifierBrouillon(id, saisie.valeur);
+      const r = await modifierBrouillon(id, saisie.valeur, s.adminId);
       if (!r.ok) return { etat: "erreur", message: r.message, valeurs };
       cible = id;
       await tracer("challenge_apporteur.modifie", id, s.adminId, { titre: saisie.valeur.titre });
@@ -208,9 +218,10 @@ export async function archiverChallengeAction(fd: FormData): Promise<void> {
     return vers("erreur", "confirmer_archivage");
   let code: CodeErreur | null = null;
   try {
-    const r = await archiverChallenge(id);
-    if (r.ok) await tracer("challenge_apporteur.archive", id, s.adminId, {});
-    else code = r.code;
+    const r = await archiverChallenge(id, s.adminId);
+    if (r.ok) {
+      await tracer("challenge_apporteur.archive", id, s.adminId, {});
+    } else code = r.code;
   } catch (err) {
     Sentry.captureException(erreurNeutre(err, "apporteurs"), {
       tags: { action: "apporteurs-challenge-archiver" },
@@ -228,7 +239,14 @@ export async function archiverChallengeAction(fd: FormData): Promise<void> {
  * lève : l'enregistrement est refusé plutôt que de traiter un challenge à niveaux comme un autre.
  */
 async function nombreDeNiveaux(challengeId: string): Promise<number> {
-  return prisma.challengePalier.count({ where: { challengeId } });
+  // Les niveaux de la version en cours : une modification garde les anciens.
+  const c = await prisma.challengeApporteur.findUnique({
+    where: { id: challengeId },
+    select: { version: true },
+  });
+  return prisma.challengePalier.count({
+    where: { challengeId, versionReglement: c?.version ?? 1 },
+  });
 }
 
 export type EtatFormulairePaliers =
@@ -319,14 +337,10 @@ export async function creerChallengePaliersAction(
     const prixMinimum = nombre(reglages.prix_net_minimum_cents.valeur);
     const carence = nombre(reglages.carence_jours.valeur);
     // Le calcul lit le réglage du SERVEUR : un autre montant en console rendrait le texte impubliable.
-    if (prixMinimum !== prixMinimumJourneeCents())
-      return reste(
-        "Le prix minimum réglé dans la console n'est pas celui du serveur : faites-les accorder d'abord.",
-      );
+    if (prixMinimum !== prixMinimumJourneeCents()) return reste(PRIX_CONSOLE_DIFFERENT);
 
     // Sans prix minimum, le texte généré n'en parlerait pas et les Journées bradées compteraient.
-    if (prixMinimum === null)
-      return reste("Le prix minimum d'une Journée n'est pas réglé : réglez-le d'abord.");
+    if (prixMinimum === null) return reste(PRIX_NON_REGLE);
 
     if (texte(fd, "geste") === "generer") {
       textes.reglement = genererReglement({
@@ -460,4 +474,164 @@ export async function ecarterBrouillonAction(fd: FormData): Promise<void> {
   }
   revalidatePath(liste());
   redirect(`${page}?ecart=${ok ? "oui" : "non"}`);
+}
+
+/* ── Modifier, dépublier, remplacer un challenge à venir (fiche CH-17) ───────────────────────── */
+
+export type EtatGesteChallenge = { etat: "initial" } | { etat: "erreur"; message: string };
+
+const erreurGeste = (message: string): EtatGesteChallenge => ({ etat: "erreur", message });
+
+/** Les deux réglages (console et niveaux) et le rôle qui publie. */
+async function gardeGeste(
+  fd: FormData,
+): Promise<{ ok: true; id: string; adminId: string } | { ok: false; message: string }> {
+  if (!challengesPaliersActifs()) return { ok: false, message: MESSAGES_GESTE.eteint };
+  const s = await sessionArgent("publier_challenge");
+  if (!s.ok) return { ok: false, message: s.message };
+  const id = texte(fd, "id");
+  if (!UUID.test(id)) return { ok: false, message: MESSAGES_GESTE.inconnu };
+  return { ok: true, id, adminId: s.adminId };
+}
+
+async function executerGeste(
+  action: string,
+  id: string,
+  adminId: string,
+  geste: () => Promise<ResultatGeste>,
+): Promise<{ ok: true; cible: string } | { ok: false; message: string }> {
+  let r: ResultatGeste;
+  try {
+    r = await geste();
+  } catch (err) {
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+      tags: { action: `apporteurs-challenge-${action}` },
+    });
+    return { ok: false, message: MESSAGES_GESTE.echec };
+  }
+  if (!r.ok) return { ok: false, message: r.message };
+  await tracer(`challenge_apporteur.${action}`, id, adminId, {});
+  revalidatePath(liste());
+  await rafraichirPagePubliqueChallenges();
+  return { ok: true, cible: r.nouveauId ?? id };
+}
+
+/** La saisie, à niveaux (`marche_seuil` présent) ou à un seul seuil. */
+async function lireChangement(
+  fd: FormData,
+): Promise<{ ok: true; valeur: ChangementChallenge } | { ok: false; message: string }> {
+  if (!fd.has("marche_seuil")) {
+    const v = validerSaisie(valeursDe(fd));
+    if (!v.ok) return { ok: false, message: v.erreurs.join(" ") };
+    const s = v.valeur;
+    return {
+      ok: true,
+      valeur: {
+        titre: s.titre,
+        debutLe: s.debutLe,
+        finLe: s.finLe,
+        paiementJusquAu: s.paiementJusquAu,
+        reglement: s.reglement,
+        affiche: s.affiche ?? null,
+        marches: [
+          {
+            seuil: s.seuil,
+            montantHtCents: s.primeHtCents,
+            typeRecompense: "argent",
+            libelleRecompense: null,
+          },
+        ],
+      },
+    };
+  }
+  const { textes, marches } = lireSaisiePaliers(fd);
+  const reglages = await lireReglagesChallenges();
+  const nombre = (v: number | string | null): number | null => (typeof v === "number" ? v : null);
+  const def = validerDefinition(textes, marches, nombre(reglages.marches_max.valeur) ?? 1);
+  if (!def.ok) return { ok: false, message: def.erreurs.join(" ") };
+  const v = def.valeur;
+  // Mêmes refus que la création : le calcul lit le réglage du SERVEUR.
+  const prixMinimum = nombre(reglages.prix_net_minimum_cents.valeur);
+  if (prixMinimum !== prixMinimumJourneeCents())
+    return { ok: false, message: PRIX_CONSOLE_DIFFERENT };
+  if (prixMinimum === null) return { ok: false, message: PRIX_NON_REGLE };
+  const reglement = textes.reglement.trim();
+  const erreurs = validerReglementPaliers(v.titre, reglement, {
+    ...v,
+    prixNetMinimumCents: prixMinimum,
+    carenceJours: nombre(reglages.carence_jours.valeur),
+  });
+  if (erreurs.length) return { ok: false, message: erreurs.join(" ") };
+  return {
+    ok: true,
+    valeur: {
+      titre: v.titre,
+      debutLe: v.debutLe,
+      finLe: v.finLe,
+      paiementJusquAu: v.paiementJusquAu,
+      reglement,
+      marches: v.marches,
+      presentation: {
+        niveau: v.niveau,
+        theme: v.theme,
+        saison: v.saison,
+        couleurFamille: v.couleurFamille,
+        accrocheEmail: v.accrocheEmail,
+      },
+    },
+  };
+}
+
+/** Modifie un challenge que personne n'a vu : brouillon à niveaux, ou publié non annoncé. */
+export async function modifierChallengePublieAction(
+  _prev: EtatGesteChallenge,
+  fd: FormData,
+): Promise<EtatGesteChallenge> {
+  const g = await gardeGeste(fd);
+  if (!g.ok) return erreurGeste(g.message);
+  let saisie: Awaited<ReturnType<typeof lireChangement>>;
+  try {
+    saisie = await lireChangement(fd);
+  } catch (err) {
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+      tags: { action: "apporteurs-challenge-modifier" },
+    });
+    return erreurGeste(MESSAGES_GESTE.echec);
+  }
+  if (!saisie.ok) return erreurGeste(saisie.message);
+  const changement = saisie.valeur;
+  const r = await executerGeste("modifie", g.id, g.adminId, () =>
+    modifierChallengeAVenir(g.id, g.adminId, texte(fd, "version"), changement, {
+      confirmeVisibleAussitot: texte(fd, "case4") === "oui",
+      confirmeAffiche: texte(fd, "case5") === "oui",
+    }),
+  );
+  if (!r.ok) return erreurGeste(r.message);
+  redirect(`${liste()}/${r.cible}`);
+}
+
+export async function depublierChallengeAction(
+  _prev: EtatGesteChallenge,
+  fd: FormData,
+): Promise<EtatGesteChallenge> {
+  const g = await gardeGeste(fd);
+  if (!g.ok) return erreurGeste(g.message);
+  const r = await executerGeste("depublie", g.id, g.adminId, () =>
+    depublierChallenge(g.id, g.adminId, texte(fd, "version")),
+  );
+  if (!r.ok) return erreurGeste(r.message);
+  redirect(`${liste()}/${r.cible}`);
+}
+
+export async function remplacerChallengeAction(
+  _prev: EtatGesteChallenge,
+  fd: FormData,
+): Promise<EtatGesteChallenge> {
+  const g = await gardeGeste(fd);
+  if (!g.ok) return erreurGeste(g.message);
+  const r = await executerGeste("remplace", g.id, g.adminId, () =>
+    remplacerChallenge(g.id, g.adminId, texte(fd, "version")),
+  );
+  if (!r.ok) return erreurGeste(r.message);
+  redirect(`${liste()}/${r.cible}`);
 }
