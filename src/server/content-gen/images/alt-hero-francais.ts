@@ -19,7 +19,11 @@ export function altHeroFrancais(
  * ne l'a pas reformulée, on ne la garde pas. Aucun appel en plus.
  */
 export function altPhotoBanque(reformule: string, altFournisseur: string, titre: string): string {
-  return altImagePourLocale(reformule === altFournisseur ? "" : reformule, titre, "fr");
+  return altImagePourLocale(
+    reformule.trim() === altFournisseur.trim() ? "" : reformule,
+    titre,
+    "fr",
+  );
 }
 
 /** Alt de la hero choisie : règle Unsplash ci-dessus ; la banque interne a déjà un alt français. */

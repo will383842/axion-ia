@@ -19,6 +19,7 @@ vi.mock("../../chaine/branchement/alt-image-io", () => ({
   altImageDescriptif: async (e: { altActuel: string }) => e.altActuel,
 }));
 
+import { altPhotoBanque } from "../alt-hero-francais";
 import { injectBodyImages } from "../inject-body-images";
 import { buildTopic } from "../photo-quality";
 import { selectHeroImage } from "../select-hero-image";
@@ -45,9 +46,24 @@ afterEach(() => {
 describe("requête et pertinence : des mots anglais seulement", () => {
   it("« adapter son offre commerciale » ne cherche pas un chargeur", () => {
     const { query, terms } = buildTopic("adapter son offre commerciale");
-    expect(query).toBe("offer sales");
+    expect(query).toBe("business");
     expect(terms.flatMap((t) => t.words)).not.toContain("adapter");
     expect(terms.flatMap((t) => t.words)).not.toContain("offre");
+  });
+
+  it("ni soldes ni bourse dans les requêtes de gestion", () => {
+    expect(buildTopic("Adapter son offre commerciale sans brader ses prix").query).toBe(
+      "business price",
+    );
+    expect(buildTopic("gérer son stock").query).toBe("inventory");
+    expect(buildTopic("coût de revient kilométrique").query).toBe("cost mileage");
+  });
+
+  it("alt anglais non reformulé écarté malgré une espace en trop", () => {
+    const alt = "white plastic 4 layer rack";
+    expect(altPhotoBanque(alt, `${alt} `, "Ranger son atelier")).toBe(
+      "Illustration : Ranger son atelier",
+    );
   });
 
   it("un mot sans équivalent connu est ignoré ; aucun mot traduit = rien", () => {
@@ -82,7 +98,7 @@ describe.each(["true", "false"])("CONTENT_IMAGES_QUALITE=%s", (qualite) => {
 
   it("en-tête : requête traduite ; rien de traduisible = pas de photo", async () => {
     await selectHeroImage({ ...entree, primaryKeyword: "adapter son offre commerciale" });
-    expect(requetes()).toEqual(["offer sales"]);
+    expect(requetes()).toEqual(["business"]);
     generateMock.mockClear();
     qualiteMock.mockClear();
     expect(
@@ -101,7 +117,7 @@ describe.each(["true", "false"])("CONTENT_IMAGES_QUALITE=%s", (qualite) => {
       expect(out).toContain('alt="Illustration : offre commerciale"');
       expect(out).not.toContain(alt);
     }
-    expect(new Set(requetes())).toEqual(new Set(["offer sales"]));
+    expect(new Set(requetes())).toEqual(new Set(["business"]));
   });
 
   it("corps : rien de traduisible = pas de photo", async () => {

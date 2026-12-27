@@ -138,9 +138,11 @@ const FR_EN: Readonly<Record<string, readonly string[]>> = {
   europe: ["europe", "european", "flag"],
   europeenne: ["europe", "european", "flag"],
   // Gestion d'une TPE / PME.
-  offre: ["offer", "business", "sales"],
-  commercial: ["sales", "business"],
-  commerciale: ["sales", "business"],
+  // « business » d'abord : « sales » et « offer » ramènent des affiches de soldes.
+  offre: ["business", "offer", "sales"],
+  commercial: ["business", "sales"],
+  commerciale: ["business", "sales"],
+  commerciaux: ["business", "sales"],
   prix: ["price", "pricing", "money"],
   tarif: ["pricing", "price", "money"],
   cout: ["cost", "money", "calculator", "finance"],
@@ -161,6 +163,9 @@ const FR_EN: Readonly<Record<string, readonly string[]>> = {
   logistique: ["logistics", "warehouse", "delivery"],
   commande: ["order", "delivery", "package"],
   kilometre: ["mileage", "road", "highway", "distance"],
+  kilometrique: ["mileage", "road", "highway", "distance"],
+  // « stock » seul est la bourse en anglais.
+  stock: ["inventory", "warehouse", "stock"],
   saison: ["season", "seasonal"],
   planning: ["schedule", "planning", "calendar"],
   calendrier: ["calendar", "schedule"],
@@ -194,7 +199,6 @@ const IDENTIQUES: ReadonlySet<string> = new Set([
   "restaurant",
   "robot",
   "solution",
-  "stock",
   "transport",
   "web",
 ]);

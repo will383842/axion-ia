@@ -67,6 +67,13 @@ const OFFRE_DU_LECTEUR = /(?<![\p{L}'’-])(?:son|ses|leurs?) offres?(?!\p{L})/g
 /** « Offre » mot commun (lu sans accents), tolérée dans le bloc et avant : liste fermée. */
 const OFFRE_COMMUNE =
   /(?<![\p{L}-])(?:votre offre|offres? (?:commerciales?|fournisseurs?|allegees?))(?!\p{L})/gu;
+/**
+ * Notre prestation décrite sans la nommer (« une journée dans vos locaux », « 950 € HT la
+ * journée ») : le seul prix qu'on affiche est celui d'une journée sur place. Lu sans accents.
+ */
+const JOURNEE_VENDUE =
+  /(?<!\p{L})(?:vos locaux|sur place|(?<!dans )(?:la|une|par|votre) journee|journee (?:a|:))(?!\p{L})/u;
+const CHEZ_LE_LECTEUR = /(?<!\p{L})vos locaux(?!\p{L})/u;
 
 /*
  * Paragraphe qui SUIT un exemple étiqueté : un nom d'offre peut y désigner le service de
@@ -101,6 +108,10 @@ const parleDeLaMaison = (texte: string): boolean =>
 /** Reste-t-il un « offre » une fois retirés les emplois communs ? */
 const resteUneOffre = (texte: string): boolean =>
   OFFRE.test(comparable(texte).replace(OFFRE_COMMUNE, " "));
+
+/** Dans le bloc : un mot maison, une offre, ou une journée vendue ferme l'exception. */
+const fermeDansLeBloc = (texte: string): boolean =>
+  parleDeLaMaison(texte) || resteUneOffre(texte) || JOURNEE_VENDUE.test(comparable(texte));
 
 /**
  * Vrai si le paragraphe suivant laisse l'exception ouverte : aucun mot d'offre, ou seulement des
@@ -302,10 +313,13 @@ function repererExemples(html: string, titreArticle: string): string {
       if (contexte === null) return entier;
       const dansBloc = [visible, interieur, texteLu(nettoyer(interieur))];
       if (
-        dansBloc.some((t) => t === null || parleDeLaMaison(t) || resteUneOffre(t)) ||
+        dansBloc.some((t) => t === null || fermeDansLeBloc(t)) ||
         contexte.titres.some(parleDeLaMaison) ||
         contexte.avant.some(
-          (t) => parleDeLaMaison(t) || resteUneOffre(comparable(t).replace(OFFRE_DU_LECTEUR, " ")),
+          (t) =>
+            parleDeLaMaison(t) ||
+            CHEZ_LE_LECTEUR.test(comparable(t)) ||
+            resteUneOffre(comparable(t).replace(OFFRE_DU_LECTEUR, " ")),
         )
       )
         return entier;
@@ -415,6 +429,7 @@ function prixFautifs({ texte, exemple }: Phrase): string[] {
  * section ni le texte qui le précède ; pas de « offre » dans le bloc ni ce texte (sauf « votre
  * offre », « offre commerciale / fournisseur / allégée », et « son offre », « leur offre » avant) ; dans le paragraphe qui le suit, rien de
  * plus que des noms d'offre génériques (« un accompagnement », cf. `paragrapheSuivantTolere`) ;
+ * aucune journée vendue ni « vos locaux » dans le bloc (cf. `JOURNEE_VENDUE`) ;
  * montant qui n'est aucun tarif actuel ou ancien. Au moindre doute, pas d'exception.
  * Le corps en base a perdu ses marqueurs : sans relecture humaine (publication automatique),
  * l'exception ne s'applique pas, et c'est VOULU. `relectureHumaine` les remet (approbation).

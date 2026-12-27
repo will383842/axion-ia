@@ -44,6 +44,8 @@ describe("« offre » mot commun : l'exemple étiqueté reste accepté", () => {
     ["offre fournisseur avant", `<h2>Un cas</h2><p>Une offre fournisseur change.</p>${EXEMPLE}`],
     ["votre offre avant", `<h2>Un cas</h2><p>Reprenez votre offre.</p>${EXEMPLE}`],
     ["offre dans le bloc", bloc(`L'offre allégée se vend 90 € HT, coût 60 € HT.`)],
+    ["seul prix affiché", bloc(`La journée : 1 490 € HT.`)],
+    ["journée de véhicule", bloc(`Hypothèse : 1 journée de véhicule à 100 € HT.`)],
     ["offre après", `${EXEMPLE}<p>Ensuite, comparez chaque offre.</p>`],
     [
       "tout ensemble",
@@ -64,6 +66,14 @@ describe("restent refusés", () => {
     ["sans étiquette", `<!--apport:A--><p>L'offre se vend 90 € HT.</p><!--/apport-->`],
     ["tarif actuel", bloc(`L'offre se vend 990 € HT.`)],
     ["ancien tarif", bloc(`L'offre se vend 1 990 € HT.`)],
+    ["journée dans vos locaux", bloc(`Votre offre : une journée dans vos locaux, 950 € HT.`)],
+    ["prix à la journée", bloc(`Offre commerciale : 950 € HT la journée.`)],
+    ["journée sur place", bloc(`La journée sur place se vend 950 € HT.`)],
+    [
+      "votre offre, puis prix à la journée",
+      `<p>Voici votre offre.</p>${bloc(`Prix 950 € HT la journée.`)}`,
+    ],
+    ["vos locaux avant", `<p>Une journée dans vos locaux.</p>${bloc(`Prix 950 € HT.`)}`],
     ["offres d'Axion avant", `<p>Les offres d'Axion :</p>${EXEMPLE}`],
   ])("échoue : %s", (_nom, html) => expect(juger(html).statut).toBe("echec"));
 });
