@@ -1,0 +1,323 @@
+{
+  "slug": "reconversion-apporteur-d-affaires",
+  "misAJour": "2026-12-27",
+  "titre": "Reconversion : l'apport d'affaires, un bon début ?",
+  "description": "Vous changez de métier : ce que l'apport d'affaires peut être à côté de votre projet, son point faible, et ce que le contrat demande.",
+  "h1": "Reconversion : l'apport d'affaires, un bon début ?",
+  "h1Accent": "Reconversion",
+  "reponse": "C'est un premier pas possible à côté d'un projet, pas un nouveau métier tout trouvé. Le point faible est connu : il faut connaître des dirigeants.",
+  "chapo": "Autant le dire tout de suite : sans personne à appeler, cette activité reste une fiche vide.",
+  "fil": "Reconversion",
+  "illustration": {
+    "nom": "table",
+    "mots": ["Changer de métier", "Un premier pas", "Un passé utile"],
+    "taille": "pme"
+  },
+  "sections": [
+    {
+      "id": "passe",
+      "intertitre": "Qu'apportez-vous de votre ancien métier ?",
+      "accent": "ancien",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "coches",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "a effectivement rencontré ou joint un"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          }
+        ],
+        "points": [
+          "Des clients, fournisseurs ou confrères dont vous avez gardé la confiance.",
+          "Un vocabulaire de terrain qui permet de comprendre une difficulté à demi-mot.",
+          "Une idée juste du temps perdu en ressaisies dans votre ancien secteur."
+        ]
+      }
+    },
+    {
+      "id": "faible",
+      "intertitre": "Quel est le point faible ?",
+      "accent": "faible",
+      "fond": "sable",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "a effectivement rencontré ou joint un"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**Aucun objectif, aucun quota, aucun volume minimum ne lui est assigné.**"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          }
+        ],
+        "paragraphes": [
+          "Le carnet. Si vous ne connaissez aucun responsable capable de décider, personne ne sera inscrit et aucune commission ne naîtra.",
+          "Le contrat n'impose pas de résultat, ce qui ne vous en apporte aucun. Ne bâtissez pas votre budget sur cette activité."
+        ]
+      }
+    },
+    {
+      "id": "age",
+      "intertitre": "Peut-on changer de métier ainsi après 50 ans ?",
+      "accent": "50",
+      "fond": "peche",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "a effectivement rencontré ou joint un"
+          }
+        ],
+        "paragraphes": [
+          "La question utile est ailleurs : qui vous ouvre encore sa porte ? Une longue carrière laisse souvent des relations que les débuts ne donnent pas.",
+          "Personne ne vous promet que ces relations achèteront. Listez-les avant de vous engager dans des démarches."
+        ]
+      }
+    },
+    {
+      "id": "semaine",
+      "intertitre": "Par quoi commencer cette semaine ?",
+      "accent": "semaine",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "frise",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "La réservation naît de la **déclaration** de l'entreprise"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "de la transmission de ses coordonnées et de sa finalité"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Il organise librement son activité, ses horaires"
+          }
+        ],
+        "etapes": [
+          {
+            "titre": "Écrire vos contacts",
+            "texte": "Une page suffit : qui, quelle entreprise, depuis quand vous n'avez plus échangé."
+          },
+          {
+            "titre": "Barrer sans regret",
+            "texte": "Retirez les personnes que vous n'oseriez pas rappeler pour prendre des nouvelles."
+          },
+          {
+            "titre": "Appeler deux relations",
+            "texte": "Demandez comment va leur activité, sans rien proposer au premier mot."
+          },
+          {
+            "titre": "Garder du temps",
+            "texte": "Réservez à cette activité un créneau qui ne mange pas votre formation ou votre recherche."
+          }
+        ]
+      }
+    },
+    {
+      "id": "offre",
+      "intertitre": "Que présentez-vous, concrètement ?",
+      "accent": "présentez",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "offre",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "ne discute, ne présente, ne chiffre et ne commente"
+          }
+        ],
+        "paragraphes": [
+          "Une journée organisée dans les locaux de l'entreprise : on regarde les tâches, puis on forme les personnes concernées.",
+          "Vous n'avez rien à démontrer ni à chiffrer. Votre rôle s'arrête au contact transmis avec l'accord de l'intéressé."
+        ]
+      }
+    },
+    {
+      "id": "structure",
+      "intertitre": "Faut-il une structure pour commencer ?",
+      "accent": "structure",
+      "fond": "sable",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "numéro SIREN valide et actif (entreprise non cessée au répertoire"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "L'Apporteur supporte seul ses frais"
+          }
+        ],
+        "paragraphes": [
+          "Oui pour signer : un SIREN actif est demandé. Aucun droit d'entrée ne s'ajoute, mais vos frais restent à votre charge.",
+          "Si votre projet principal prévoit déjà une immatriculation, voyez si elle peut porter cette activité avant d'en créer une autre."
+        ]
+      }
+    },
+    {
+      "id": "situation",
+      "intertitre": "Où vérifier votre situation personnelle ?",
+      "accent": "situation",
+      "fond": "peche",
+      "bloc": {
+        "type": "sites-officiels",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "ni à un statut ou à une réglementation professionnelle"
+          }
+        ],
+        "sites": [
+          {
+            "nom": "France Travail",
+            "adresse": "https://www.francetravail.fr/",
+            "texte": "Le site officiel de l'organisme public de l'emploi."
+          }
+        ]
+      }
+    },
+    {
+      "id": "exemples",
+      "intertitre": "Qui pourriez-vous rappeler d'abord ?",
+      "accent": "rappeler",
+      "fond": "sable",
+      "bloc": {
+        "type": "exemples",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.3"
+          }
+        ],
+        "exemples": [
+          {
+            "titre": "Une entreprise de conditionnement",
+            "texte": "Lots, étiquettes et bons à préparer pour plusieurs donneurs d'ordre.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Une régie de quartier",
+            "texte": "Chantiers d'entretien, habitants à informer et comptes à rendre aux financeurs.",
+            "taille": "association-collectivite"
+          }
+        ]
+      }
+    },
+    {
+      "id": "somme",
+      "intertitre": "Que rapporte une présentation qui aboutit ?",
+      "accent": "rapporte",
+      "fond": "mocha",
+      "bloc": {
+        "type": "formule",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.2"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Forfait de 500 € HT par Journée IA"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**15 % du montant hors taxes facturé** : (a) des frais de mise en service"
+          }
+        ],
+        "forme": "courte"
+      }
+    }
+  ],
+  "questionsIntertitre": "Que se demande-t-on en changeant de voie ?",
+  "questions": [
+    {
+      "question": "Puis-je mettre l'activité en pause pendant une formation ?",
+      "reponse": "Oui. Une absence d'activité, quelle que soit sa durée, n'est pas un manquement au contrat.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**Aucun objectif, aucun quota, aucun volume minimum ne lui est assigné.**"
+        }
+      ]
+    },
+    {
+      "question": "Et si mon nouveau projet prend toute la place ?",
+      "reponse": "Chaque partie peut arrêter le contrat sans donner de motif, par courriel, avec un préavis.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Chaque partie peut résilier le contrat à tout moment, sans avoir à motiver sa décision"
+        }
+      ]
+    }
+  ],
+  "liens": [
+    {
+      "type": "page",
+      "slug": "apporteur-d-affaires-sans-experience"
+    },
+    {
+      "type": "page",
+      "slug": "siren-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "creer-une-micro-entreprise-apporteur-d-affaires"
+    },
+    {
+      "type": "site",
+      "href": "/fr/journee-ia",
+      "libelle": "La page de La Journée IA"
+    }
+  ],
+  "appel": {
+    "intertitre": "Envie de tester votre carnet avant de vous lancer ?",
+    "accent": "tester",
+    "texte": "Un rendez-vous sert à comparer votre liste de contacts avec ce que le contrat attend."
+  },
+  "avantages": []
+}
