@@ -399,6 +399,13 @@ describe("états rangés au bon endroit (lot 3-C)", () => {
     expect(t).not.toContain("En cours");
   });
 
+  it("suspendue par un paiement rejeté : pastille « Suspendue », aucun délai promis", () => {
+    const li = bloc(v10(avec("suspendue_paiement")), "a-venir");
+    expect(texte(li)).toContain("Suspendue : le paiement du client n'a pas abouti.");
+    expect(texte(li)).not.toContain("En cours");
+    expect(texte(li)).not.toContain("au plus tard");
+  });
+
   it("annulée : aucune horloge ni coche dans la pastille", () => {
     const li = bloc(v10(avec("annulee")), "sans-versement");
     expect(li).not.toContain("<svg");
