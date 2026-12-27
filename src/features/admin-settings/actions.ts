@@ -22,6 +22,7 @@ import { estCleProtegee } from "@/server/qualiopi/formateurs-independants/interr
 // Les clés `cas_concrets.*` (ouvertures de vagues) ne se modifient ni ne se suppriment à la main.
 const ECRANS_DES_CLES_PROTEGEES: ReadonlyArray<readonly [prefixe: string, refus: string]> = [
   ["cas_concrets.", "Ce réglage est protégé : il se change sur la page Cas concrets de la console"],
+  ["apporteurs_pages.", "Ce réglage est protégé : il se change dans Apporteurs › Interrupteurs"],
   [
     "apporteurs.modele-email.",
     "Ce texte se change dans Apporteurs › E-mails envoyés aux apporteurs",

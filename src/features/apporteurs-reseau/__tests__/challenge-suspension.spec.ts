@@ -235,6 +235,14 @@ describe("suspendre un challenge annoncé", () => {
     expect(await reprendreChallenge(ID, "a1", version())).toMatchObject({ ok: false });
   });
 
+  it("vague entamée : la reprise permet de décider de nouveau l'annonce", async () => {
+    h.base.annonces = 1;
+    await suspendreChallenge(ID, "a1", version(), "erreur");
+    await reprendreChallenge(ID, "a1", version());
+    expect(ligne().annonceDecision).toBeNull();
+    expect(await deciderAnnonce(ID, "a1", "2031-04-20")).toEqual({ ok: true });
+  });
+
   it("dépublier sans confirmation : refusé côté serveur", async () => {
     vi.setSystemTime(new Date("2031-04-19T10:00:00.000Z"));
     expect(await depublierChallengeAction(initial, fd())).toMatchObject({ etat: "erreur" });
@@ -254,7 +262,7 @@ describe("ce que lit l'apporteur", () => {
       suspendu: true,
     });
     expect(p.principale).toBe(
-      "Ce challenge est suspendu. Les primes déjà enregistrées restent dues.",
+      "Ce challenge est suspendu. Ce qui a été facturé et payé avant la suspension reste pris en compte.",
     );
     expect(p.principale).not.toContain("222");
   });

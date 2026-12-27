@@ -22,6 +22,7 @@ import { challengesEspaceActifs } from "./interrupteur-challenges-espace";
 import { challengesPaliersActifs } from "./interrupteur-challenges-paliers";
 
 import {
+  annonceAVenir,
   annonceVisible,
   attenteApresRapport,
   clauseNonLue,
@@ -80,6 +81,8 @@ export interface VueEncartChallenge {
   prixMinimum?: boolean;
   /** Les autres challenges en cours en même temps que celui-ci. */
   autres?: readonly VueEncartChallenge[];
+  /** Les autres challenges « À venir » (paliers allumés seulement), dans l'ordre de leur premier jour. */
+  suivants?: VueEncartChallenge[];
 }
 
 /** Ce que la page du règlement reçoit : le texte publié. */
@@ -90,6 +93,8 @@ export interface VueReglementChallenge {
   finLe: string;
   /** Jour de Paris de l'arrêt, pour un challenge archivé lisible ; null sinon. */
   arreteLe: string | null;
+  /** Suspendu : absent sinon. */
+  suspendu?: true;
 }
 
 /** Une ligne de la liste des règlements passés : titre et période, rien d'autre. */
@@ -190,8 +195,29 @@ export async function lireEncartChallenge(aujourdhui: string): Promise<VueEncart
  * L'annonce du challenge du MOIS SUIVANT, dès le 20 : le challenge publié dont le premier jour
  * tombe dans la fenêtre d'annonce, le plus proche d'abord. Hors fenêtre : `null` SANS requête (rien
  * ne s'annonce avant le 20). L'annonce s'ajoute à l'encart en cours : elle ne le remplace pas.
+ *
+ * Paliers allumés : TOUS les challenges annoncés et pas encore commencés (`annonceAVenir`, J-3 ou J-7
+ * pour les temps forts) ; les suivants sont dans `suivants`.
  */
 export async function lireAnnonceChallenge(aujourdhui: string): Promise<VueEncartChallenge | null> {
+  if (challengesPaliersActifs()) {
+    const lus = await prisma.challengeApporteur.findMany({
+      // Un challenge suspendu ne s'annonce pas.
+      where: { statut: "publie", suspenduLe: null, debutLe: { gt: deJour(aujourdhui) } },
+      orderBy: [{ debutLe: "asc" }, { finLe: "asc" }, { id: "asc" }],
+      select: selectEncart(),
+    });
+    const annonces = lus.filter((c) =>
+      annonceAVenir(
+        { statut: "publie", debutLe: enJour(c.debutLe), finLe: enJour(c.finLe) },
+        aujourdhui,
+      ),
+    );
+    const vues = await Promise.all(annonces.map(versEncart));
+    const [premier, ...suivants] = vues.filter((v) => v !== null);
+    if (!premier) return null;
+    return suivants.length > 0 ? { ...premier, suivants } : premier;
+  }
   const fenetre = fenetreAnnonce(aujourdhui);
   if (fenetre === null) return null;
   const c = await prisma.challengeApporteur.findFirst({
@@ -298,6 +324,7 @@ export async function lireReglementChallenge(
       statut: true,
       publieAt: true,
       archiveAt: true,
+      suspenduLe: true,
     },
   });
   if (!c || !estLisible(c)) return null;
@@ -316,6 +343,7 @@ export async function lireReglementChallenge(
     debutLe: enJour(c.debutLe),
     finLe: enJour(c.finLe),
     arreteLe: c.statut === "archive" && c.archiveAt ? jourDeParis(c.archiveAt) : null,
+    ...(c.suspenduLe ? { suspendu: true as const } : {}),
   };
 }
 
@@ -351,7 +379,14 @@ export async function lireAfficheChallenge(
   const debutLe = enJour(c.debutLe);
   if (
     debutLe > aujourdhui &&
-    !annonceVisible({ statut: c.statut as StatutChallenge, debutLe }, aujourdhui)
+    !annonceVisible({ statut: c.statut as StatutChallenge, debutLe }, aujourdhui) &&
+    !(
+      challengesPaliersActifs() &&
+      annonceAVenir(
+        { statut: c.statut as StatutChallenge, debutLe, finLe: enJour(c.finLe) },
+        aujourdhui,
+      )
+    )
   )
     return null;
   return versEncart(c);
@@ -408,11 +443,14 @@ export interface ChallengeConsole extends SaisieChallenge {
   annonceDecision: string | null;
   annonceDecideeAt: Date | null;
   annonceTermineeAt: Date | null;
+  /** Suspendu : absent sinon. */
+  suspendu?: true;
 }
 
 type Ligne = {
   id: string;
   titre: string;
+  suspenduLe?: Date | null;
   debutLe: Date;
   finLe: Date;
   paiementJusquAu: Date | null;
@@ -452,6 +490,7 @@ function versConsole(c: Ligne): ChallengeConsole {
     creeAt: c.creeAt,
     version: c.majAt.toISOString(),
     archiveLe: c.archiveAt ? jourDeParis(c.archiveAt) : null,
+    ...(c.suspenduLe ? { suspendu: true as const } : {}),
     annonceDecision: c.annonceDecision ?? null,
     annonceDecideeAt: c.annonceDecideeAt ?? null,
     annonceTermineeAt: c.annonceTermineeAt ?? null,

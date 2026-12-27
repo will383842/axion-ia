@@ -46,7 +46,7 @@ export function lignesDesNiveaux(
 export const SEPARATEUR_NIVEAUX = "\u00a0; ";
 
 export const MENTION_SUSPENDU =
-  "Ce challenge est suspendu. Les primes déjà enregistrées restent dues.";
+  "Ce challenge est suspendu. Ce qui a été facturé et payé avant la suspension reste pris en compte.";
 
 export function phrasesDeLEncart(
   c: Parameters<typeof phrasesDOrigine>[0] & {

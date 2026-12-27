@@ -173,7 +173,7 @@ il vit dans la **même base** : le dump restauré ne contient que le journal d'a
    `psql "$DATABASE_URL" -Atc "SELECT count(*) FROM effacements_journal"` doit valoir **au moins
    N_ancien**. Moins : la réinjection n'a pas tout passé — **ne pas continuer**, la cause est dans
    la sortie de `psql`. Sans cette comparaison, un journal non réinjecté donne un « Cibles
-   revenues = 0 » à l'étape 4 qui est un FAUX vert.
+   revenues = 0 » à l'étape 5 qui est un FAUX vert.
 3. Rejouer, dans le conteneur worker :
 
 ```bash
@@ -182,13 +182,20 @@ docker exec -it <worker> node_modules/.bin/tsx scripts/rgpd-rejouer-effacements.
 docker exec -it <worker> node_modules/.bin/tsx scripts/rgpd-rejouer-effacements.ts --appliquer # ré-efface
 ```
 
-4. Relancer **à blanc** : « Cibles revenues » doit valoir **0**. Le script est idempotent et
+4. **Empreintes des personnes effacées** (`empreintes_interdites`), même principe que le journal :
+   AVANT de restaurer,
+   `pg_dump --data-only --inserts --on-conflict-do-nothing -t empreintes_interdites "$DATABASE_URL" > /root/empreintes_interdites.sql`
+   et noter `psql "$DATABASE_URL" -Atc "SELECT count(*) FROM empreintes_interdites"` ; APRÈS,
+   `psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f /root/empreintes_interdites.sql` puis comparer : le
+   nombre doit valoir **au moins** celui noté. Sans elles, « Écrire un e-mail » pourrait écrire de
+   nouveau à une personne effacée après le dump.
+5. Relancer **à blanc** : « Cibles revenues » doit valoir **0**. Le script est idempotent et
    n'affiche que des nombres. Il compte : faits, citations, segments, comptes rendus (supprimés
    de nouveau si l'effacement d'origine était une suppression, vidés sinon), personnes, leurs
    participations, les questions qu'on leur a adressées, leurs e-mails de suivi, leurs rôles
    dans les projets, les envois Zoho écrits à la main restant à neutraliser (`emails_zoho_envoyes`,
    par l'empreinte des adresses de la personne effacée), et les données du pilote.
-5. Laisser tourner la **purge de nuit** (`retention-purge-worker.ts`) : elle recalcule les
+6. Laisser tourner la **purge de nuit** (`retention-purge-worker.ts`) : elle recalcule les
    échéances de conservation sur les dates restaurées et ré-efface ce qui était échu, y compris
    les questions et e-mails de suivi des dossiers échus, que le journal ne liste pas ligne à ligne.
 
@@ -208,7 +215,7 @@ docker exec -it <worker> node_modules/.bin/tsx scripts/rgpd-rejouer-effacements.
   vidés, jamais supprimés), mais cette neutralisation **n'est pas encore journalisée** dans
   `effacements_journal` : la valeur d'énumération `CibleEffacement` qu'il faudrait y écrire arrive
   avec une PR de migration séparée. D'ici là, le rejeu ne retrouve ces lignes que par les adresses
-  des personnes effacées du journal encore présentes en base (comptées à l'étape 4) ; pour une
+  des personnes effacées du journal encore présentes en base (comptées à l'étape 5) ; pour une
   personne dont l'adresse a déjà été retirée, refaire l'effacement à la main depuis la demande reçue.
 
 ### Étape 4 — Données annexes (chacune : télécharger → déchiffrer AES → restaurer dans le volume)

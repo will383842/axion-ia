@@ -359,7 +359,7 @@ export async function VueAccueilV10({
             console={false}
           />
         ) : null}
-        {pourDemarrer ? <BlocPourDemarrer etapes={pourDemarrer} /> : null}
+        {pourDemarrer ? <BlocPourDemarrer etapes={pourDemarrer} v10 /> : null}
 
         {/* DEM-1e : un encart neutre quand une fenêtre de rappel est ouverte. Aucun nombre. */}
         {demandes && demandes.offresEnCours > 0 && !enConsole ? (
@@ -531,6 +531,7 @@ export async function VueAccueilV10({
                   />
                 ) : (
                   <DepotPiece
+                    corps18
                     key={t}
                     id={contexte.id}
                     jeton={contexte.jeton}
@@ -549,7 +550,12 @@ export async function VueAccueilV10({
         <div id="compte" className="mt-8 scroll-mt-20">
           {sectionCompte ? (
             contexte.mode === "apporteur" ? (
-              <MonCompteBancaire id={dossier.id} jeton={contexte.jeton} vue={sectionCompte} />
+              <MonCompteBancaire
+                corps18
+                id={dossier.id}
+                jeton={contexte.jeton}
+                vue={sectionCompte}
+              />
             ) : (
               <CompteEtat vue={sectionCompte} />
             )

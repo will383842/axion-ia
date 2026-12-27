@@ -53,6 +53,11 @@ export const EXCLUSIONS_EXPORT_DOSSIER: ReadonlyArray<{
   readonly motif: string;
 }> = [
   {
+    modele: "EmpreinteInterdite",
+    motif:
+      "empreintes techniques (adresse ou fiche, jamais en clair) qui empêchent de vous écrire à nouveau après un effacement ; aucune donnée lisible à restituer.",
+  },
+  {
     modele: "TeamMember",
     motif:
       "votre fiche « Équipe » : exportée par la route `gdpr-export` (rubrique `fichesEquipe`), sans le chemin de la photo, le jeton ni les empreintes.",
@@ -295,12 +300,13 @@ export const EXCLUSIONS_EXPORT_DOSSIER: ReadonlyArray<{
   },
   {
     modele: "VenteOrigine",
-    motif: "origine d'une vente : table créée avant sa mise en service, rien n'y est écrit.",
+    motif:
+      "origine d'une vente d'apporteur : pas dans la partie « dossier client » ; si vous êtes cet apporteur, elle est rendue dans la partie « reseauApporteurs » de cet export (`originesVentes`).",
   },
   {
     modele: "ChallengeHistorique",
     motif:
-      "journal des écritures des challenges (réglages de la console) : identifiants d'administrateur et valeurs de réglage, aucune donnée d'apporteur.",
+      "journal des écritures des challenges (réglages de la console et origine des ventes : identifiants et champs changés, aucun nom) : si vous êtes l'apporteur concerné, les écritures sur l'origine de ses ventes sont rendues dans la partie « reseauApporteurs » (`originesVentes`).",
   },
   {
     modele: "ChallengeAcceptation",
@@ -315,7 +321,7 @@ export const EXCLUSIONS_EXPORT_DOSSIER: ReadonlyArray<{
   {
     modele: "ChallengeRemiseLot",
     motif:
-      "lot remis à la place d'une prime : table créée avant sa mise en service, rien n'y est écrit.",
+      "lot remis à la place d'une prime : exporté avec le dossier du réseau d'apporteurs (`lotsChallenge`), pas avec le dossier client.",
   },
   {
     modele: "ChallengeDecisionJournee",
@@ -330,7 +336,7 @@ export const EXCLUSIONS_EXPORT_DOSSIER: ReadonlyArray<{
   {
     modele: "PresentationComplement",
     motif:
-      "complément proposé sur une entreprise : table créée avant sa mise en service, rien n'y est écrit.",
+      "complément proposé sur une entreprise : rendu par l'export du réseau d'apporteurs, qui le déchiffre.",
   },
   {
     modele: "ApporteurListe",
@@ -361,18 +367,14 @@ export const MODELES_IBAN_HORS_NOTICE_JUSQU_AU_LOT_8: ReadonlyArray<string> = [
   "ApporteurVirementCompte",
 ];
 
-/** M-CH1 : tables pas encore en service, hors notice. Les retirer d'ici avec leur export (origine des ventes et historique : lot 5-C1). */
-/** M-CH1 : tables pas encore en service, hors notice. Les retirer d'ici avec leur export (versements : lot 5-B3 ou 5-B2 ; origine des ventes : lot 5-C1 ; le journal n'a aucune donnée d'apporteur). */
+/** M-CH1 : tables pas encore en service, hors notice. Les retirer d'ici avec leur export. */
 const MODELES_CHALLENGES_HORS_NOTICE: ReadonlyArray<string> = [
-  "VenteOrigine",
-  "ChallengeHistorique",
   // M-CH2 : à retirer avec leur export (lots 5-E1, 5-G1, 5-D12).
   "ChallengeAcceptation",
-  "ChallengeRemiseLot",
   "ChallengeDecisionJournee",
   // Lot 4-F1 : à retirer avec son export.
   "ApporteurFactureRecue",
-  // « Compléter » : à retirer avec son export (lot 10-C2).
+  // « Compléter » : éteint ; à retirer d'ici à l'allumage de `APPORTEUR_COMPLETER_ENABLED`.
   "PresentationComplement",
   // « Ma liste » et carnet : à retirer avec leur export (lots 10-D2 et 10-D4).
   "ApporteurListe",

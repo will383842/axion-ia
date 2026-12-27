@@ -5,6 +5,7 @@ vi.mock("server-only", () => ({}));
 const m = vi.hoisted(() => ({
   primes: vi.fn(),
   versements: [] as Array<Record<string, unknown>>,
+  lots: [] as Array<Record<string, unknown>>,
 }));
 
 vi.mock("@/lib/prisma", () => ({
@@ -32,6 +33,10 @@ vi.mock("@/lib/prisma", () => ({
         signeParSocieteAt: null,
       }),
     },
+    presentationComplement: {
+      findMany: async () => [],
+      updateMany: async () => ({ count: 0 }),
+    },
     presentationEntreprise: { findMany: async () => [] },
     presentationCoordonnees: { findMany: async () => [] },
     pieceApporteur: { findMany: async () => [] },
@@ -42,6 +47,7 @@ vi.mock("@/lib/prisma", () => ({
     teamPageRefus: { findUnique: async () => null },
     challengePrime: { findMany: (...a: unknown[]) => m.primes(...a) },
     challengePrimeVersement: { findMany: async () => m.versements },
+    challengeRemiseLot: { findMany: async () => m.lots },
     apporteurReseauOpposition: { findUnique: async () => null },
     challengeAnnonce: { findMany: async () => [] },
     apporteurConnexion: { findMany: async () => [] },
@@ -103,6 +109,18 @@ describe("export : primes de challenge", () => {
       { palierRang: 2, montantHtCents: 22_200, statut: "validee", creeLe: le },
     ]);
     m.versements = [];
+  });
+
+  it("ses lots : adresse et preuve de remise en clair ; absents quand il n'y en a aucun", async () => {
+    m.primes.mockResolvedValue([{ ...ancienne, id: "p1" }]);
+    const lire = async () =>
+      (await exporterReseauApporteurPour("a@exemple.fr")).apporteur!.lotsChallenge;
+    expect(await lire()).toBeUndefined();
+    m.lots = [{ libelle: "Coffret", adresseLivraison: "1 rue d'Essai", preuveRemise: "bon 12" }];
+    expect(await lire()).toEqual([
+      expect.objectContaining({ adresseLivraison: "1 rue d'Essai", preuveRemise: "bon 12" }),
+    ]);
+    m.lots = [];
   });
 
   it("colonnes des paliers absentes de la base (P2022) : les primes sortent sans elles", async () => {

@@ -49,6 +49,9 @@ L'alerte « entreprise présentée » a son propre salon : `TELEGRAM_CHAT_ID_PRE
    worker **et** sur le site. Éteindre l'un des deux suffit à tout arrêter : plus aucune publication ne
    décide d'une annonce, plus aucun envoi ne part. Se pose par le workflow `coolify-drapeau.yml`
    (cible « les-deux », imposée), avec la confirmation écrite (voir « Poser par les workflows »).
+   ⛔ **Aucun temps fort** (challenge d'une semaine au plus) **n'est annoncé tant que les niveaux ne sont pas
+   allumés** (`APPORTEUR_CHALLENGES_PALIERS_ENABLED`), sur le site **et** le worker : l'e-mail partirait
+   quelques jours avant le temps fort et renverrait à un onglet qui ne le montre pas encore.
    Pour le constat des primes, voir `APPORTEUR_CHALLENGES_PRIMES_ENABLED`
    (le règlement publié doit porter une date limite de paiement).
    **Un challenge publié avant la fonction** n'est jamais annoncé tout seul : le rôle le plus élevé
@@ -56,6 +59,9 @@ L'alerte « entreprise présentée » a son propre salon : `TELEGRAM_CHAT_ID_PRE
    fiche, avec case de confirmation. L'e-mail part ensuite du worker, une seule fois par apporteur.
 5. **Retour arrière** : retirer la variable (ou la passer à autre chose que `true`) et
    redémarrer. Aucune donnée n'est effacée.
+   ⚠️ **Challenge suspendu** : la suspension reste appliquée même si `APPORTEUR_CHALLENGES_PALIERS_ENABLED`
+   est ensuite éteint, mais la fiche ne la montre plus et ne peut plus la lever. Reprendre le challenge
+   **avant** d'éteindre ce réglage, ou le rallumer le temps de le reprendre.
 
 ## Poser par les workflows
 

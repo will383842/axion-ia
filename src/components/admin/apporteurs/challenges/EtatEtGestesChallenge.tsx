@@ -20,7 +20,7 @@ const dateFr = (d: Date) => d.toLocaleDateString("fr-FR", { timeZone: "Europe/Pa
 
 export function phraseDEtat(c: ChallengeConsole, e: EtatConsoleChallenge): string {
   if (e.suspendu)
-    return `Suspendu depuis le ${dateFr(e.suspendu.le)} : plus aucune annonce ni prime nouvelle. Les primes déjà enregistrées restent dues. Raison : ${e.suspendu.raison}`;
+    return `${c.statut === "archive" ? "Archivé, et suspendu" : "Suspendu"} depuis le ${dateFr(e.suspendu.le)} : plus aucune annonce. Seul ce qui a été facturé et payé avant la suspension compte pour les primes. Raison : ${e.suspendu.raison}`;
   if (c.statut === "brouillon")
     return "Brouillon : aucun apporteur ne le voit, vous pouvez tout modifier.";
   if (c.statut === "archive") return "Archivé : il ne se modifie plus.";

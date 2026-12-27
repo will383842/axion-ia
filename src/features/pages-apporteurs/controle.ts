@@ -18,6 +18,7 @@ import { FAQ } from "@/app/[locale]/devenir-commercial-ia/_v2027/contenu-2027";
 import { AVANTAGES } from "./avantages";
 import { ILLUSTRATIONS_DU_SOCLE } from "./blocs/Illustration";
 import { chiffresPages, type ChiffresPages } from "./chiffres";
+import { DESSINS_QUESTION } from "./illustrations/HeroQuestion";
 import { CATALOGUE } from "./illustrations/types";
 import { developper } from "./jetons";
 import { DROIT_VERIFIE, type RelectureDroit } from "./interrupteurs";
@@ -25,7 +26,15 @@ import { LIENS_SITE, estOfficiel } from "./liens";
 import { ETIQUETTE_SITUATION, tournuresInterditesApporteurs } from "./mots-interdits";
 import { blocagesOuverture, type CasPublie } from "./publication";
 import { NOM_GABARIT, entreeParSlug } from "./registre";
-import { communes, mots, phrases, ressemblance, suites, textePropre } from "./ressemblance";
+import {
+  communes,
+  mots,
+  phrases,
+  ressemblance,
+  suites,
+  TAILLE_TEXTE_PROPRE,
+  textePropre,
+} from "./ressemblance";
 import { textesCommuns, textesPropres, zones } from "./textes";
 import {
   BLOCS_SANS_FAIT,
@@ -38,14 +47,14 @@ import {
 } from "./types";
 
 export const SEUILS: Readonly<Record<Famille, { ressemblance: number; propre: number }>> = {
-  argent: { ressemblance: 0.2, propre: 0.7 },
-  guide: { ressemblance: 0.2, propre: 0.7 },
-  comparatif: { ressemblance: 0.2, propre: 0.7 },
-  situation: { ressemblance: 0.2, propre: 0.7 },
-  profil: { ressemblance: 0.25, propre: 0.6 },
-  metier: { ressemblance: 0.25, propre: 0.6 },
-  question: { ressemblance: 0.25, propre: 0.6 },
-  sommaire: { ressemblance: 0.25, propre: 0.6 },
+  argent: { ressemblance: 0.2, propre: 0.85 },
+  guide: { ressemblance: 0.2, propre: 0.85 },
+  comparatif: { ressemblance: 0.2, propre: 0.85 },
+  situation: { ressemblance: 0.2, propre: 0.85 },
+  profil: { ressemblance: 0.25, propre: 0.8 },
+  metier: { ressemblance: 0.25, propre: 0.8 },
+  question: { ressemblance: 0.25, propre: 0.8 },
+  sommaire: { ressemblance: 0.25, propre: 0.8 },
 };
 export const PHRASES_COMMUNES_MAX = 3;
 export const PART_COMMUNE_MAX = 0.25;
@@ -323,6 +332,10 @@ function controlerSeule(
     e.push(`illustration absente du catalogue : ${page.illustration.nom}`);
   }
 
+  if (entree.famille === "question" && !DESSINS_QUESTION.includes(page.illustration.nom)) {
+    e.push(`illustration absente du catalogue : ${page.illustration.nom}`);
+  }
+
   // Suite de blocs de la famille
   let i = 0;
   const types = page.sections.map((s) => s.bloc.type);
@@ -417,17 +430,28 @@ export function controler(entrees: ReadonlyArray<Entree>, o: Options): Rapport[]
   // Comparaisons entre pages et avec les textes en ligne
   const donnees = valides.map((v) => {
     const propres = textesPropres(v.page, c);
-    return { ...v, suites: suites(propres), phrases: phrases(propres) };
+    return {
+      ...v,
+      suites: suites(propres),
+      longues: suites(propres, TAILLE_TEXTE_PROPRE),
+      phrases: phrases(propres),
+    };
   });
-  const ligne = enLigne.map((x) => ({ nom: x.nom, suites: suites(x.textes) }));
+  const ligne = enLigne.map((x) => ({
+    nom: x.nom,
+    suites: suites(x.textes),
+    longues: suites(x.textes, TAILLE_TEXTE_PROPRE),
+  }));
   for (const d of donnees) {
     const autres = [
-      ...donnees.filter((x) => x !== d).map((x) => ({ nom: x.r.slug, suites: x.suites })),
+      ...donnees
+        .filter((x) => x !== d)
+        .map((x) => ({ nom: x.r.slug, suites: x.suites, longues: x.longues })),
       ...ligne,
     ];
     d.r.propre = textePropre(
-      d.suites,
-      autres.map((x) => x.suites),
+      d.longues,
+      autres.map((x) => x.longues),
     );
     for (const a of autres) {
       const part = ressemblance(d.suites, a.suites);

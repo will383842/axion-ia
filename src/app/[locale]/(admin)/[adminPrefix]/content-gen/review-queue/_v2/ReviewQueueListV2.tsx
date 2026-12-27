@@ -65,6 +65,24 @@ export function lireFiltresReview(sp: Record<string, string | undefined>): {
   return { status, page };
 }
 
+/** Le super_admin peut publier malgré un refus : le message le renvoie vers la page de détail. */
+async function refusPourSuperAdmin(r: ResultatAction): Promise<ResultatAction> {
+  "use server";
+  if (r.ok) return r;
+  // Chargé au seul refus : l'écran ne dépend pas de l'authentification pour se rendre.
+  const { auth } = await import("@/auth");
+  const session = (await auth()) as { user?: { role?: string | null } | null } | null;
+  if (session?.user?.role !== "super_admin") return r;
+  const sansJamais = r.message.replace(
+    /même en forçant, ce texte ne part pas/gi,
+    "l'approbation ordinaire ne publie pas ce texte",
+  );
+  return {
+    ...r,
+    message: `${sansJamais} Pour publier quand même, ouvrez « Détail » sur cette ligne.`,
+  };
+}
+
 export async function ReviewQueueListV2({
   adminPrefix,
   searchParams: sp,
@@ -79,13 +97,15 @@ export async function ReviewQueueListV2({
   async function approve(_etat: ResultatAction | null, formData: FormData) {
     "use server";
     // Le refus (sous le seuil, etc.) est renvoyé et affiché dans le formulaire, jamais ignoré.
-    return approveReview(String(formData.get("id")));
+    return refusPourSuperAdmin(await approveReview(String(formData.get("id"))));
   }
   async function approveEnForcant(_etat: ResultatAction | null, formData: FormData) {
     "use server";
-    return approveReviewEnForcant(
-      String(formData.get("id")),
-      String(formData.get("motifForcage") ?? ""),
+    return refusPourSuperAdmin(
+      await approveReviewEnForcant(
+        String(formData.get("id")),
+        String(formData.get("motifForcage") ?? ""),
+      ),
     );
   }
   async function reject(_etat: ResultatAction | null, formData: FormData) {

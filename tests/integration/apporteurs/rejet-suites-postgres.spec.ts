@@ -296,6 +296,9 @@ const CH = {
   paiementJusquAu: new Date("2026-12-20"),
   seuil: 2,
   reglement: "Essai",
+  suspenduLe: null,
+  produit: "journee-ia",
+  produitsEligibles: ["journee-ia"],
 };
 
 describe("suites d'un encaissement rejeté", () => {

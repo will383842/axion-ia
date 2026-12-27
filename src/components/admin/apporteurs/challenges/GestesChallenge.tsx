@@ -35,7 +35,7 @@ const GESTES = {
     action: (p: EtatGesteChallenge, fd: FormData) => suspendreChallengeAction(p, fd),
     titre: "Suspendre (erreur sur un challenge annoncé)",
     explication:
-      "Plus aucune annonce ni prime nouvelle tant qu'il est suspendu, même pour des ventes déjà faites. Les primes déjà enregistrées restent dues. Les apporteurs lisent « Ce challenge est suspendu », jamais la raison. Une annonce encore à envoyer est annulée.",
+      "Ce qui a été facturé et payé avant la suspension reste pris en compte pour les primes ; ce qui est facturé ou payé après ne compte pas. Plus aucune nouvelle annonce ; les e-mails déjà en file peuvent encore partir pendant une heure. Les apporteurs lisent « Ce challenge est suspendu », jamais la raison. Sa période reste prise : aucun autre challenge de même niveau ne peut y être publié.",
     confirmation: "Je confirme la suspension.",
     bouton: "Suspendre le challenge",
   },
@@ -43,7 +43,7 @@ const GESTES = {
     action: (p: EtatGesteChallenge, fd: FormData) => reprendreChallengeAction(p, fd),
     titre: "Reprendre",
     explication:
-      "Le constat reprend. Une prime n'est créée que si le délai de constat du challenge est encore ouvert. Une annonce annulée ne repart pas seule.",
+      "Les ventes de toute la période comptent de nouveau. Une prime nouvelle n'est créée que si le délai de constat du challenge est encore ouvert. Une annonce annulée ne repart pas seule : à vous de la décider de nouveau.",
     confirmation: "Je confirme la reprise.",
     bouton: "Reprendre le challenge",
   },

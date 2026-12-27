@@ -9,6 +9,7 @@ import { notFound } from "next/navigation";
 
 import { jourParis } from "@/features/apporteurs-reseau/autofacture-donnees";
 import { lireReglementChallenge } from "@/features/apporteurs-reseau/challenge-donnees";
+import { MENTION_SUSPENDU } from "@/features/apporteurs-reseau/challenge-encart";
 import { lireDossierOuAccueil } from "@/app/apporteur/dossier/[id]/[jeton]/lire-dossier-ou-accueil";
 import { challengesEspaceActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-espace";
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
@@ -60,6 +61,7 @@ export default async function ReglementChallengePage({ params }: PageProps) {
       {vue.arreteLe ? (
         <p className="text-fg-soft mt-3 text-[17px]">Challenge arrêté le {jourFr(vue.arreteLe)}</p>
       ) : null}
+      {vue.suspendu ? <p className="text-fg-soft mt-3 text-[17px]">{MENTION_SUSPENDU}</p> : null}
       <div className="border-border bg-paper mt-5 rounded-2xl border p-5 text-[17px] leading-relaxed whitespace-pre-line">
         {vue.reglement}
       </div>

@@ -1010,6 +1010,8 @@ export function estUnArticle(sortie: unknown): boolean {
  * rend l'opération idempotente (`skipDuplicates`), même si deux passages se croisent.
  * Seul un VRAI article (titre et corps) reçoit une fiche : la chaîne met ses jobs
  * `en_attente` / `a_trancher` en `needs_review` sans fiche, exprès.
+ * Un job `quarantined_critical` (rejet ferme du juge) qui porte un article reçoit aussi sa fiche,
+ * sinon aucun écran ne le montre. Son statut n'est JAMAIS changé : la quarantaine n'est pas levée.
  * Fenêtre : jobs de plus de `delaiMinutes` (laisse finir un worker vivant) et de moins de 30 jours.
  */
 export async function sweepNeedsReviewSansFiche(delaiMinutes = 15, max = 50): Promise<number> {
@@ -1018,7 +1020,7 @@ export async function sweepNeedsReviewSansFiche(delaiMinutes = 15, max = 50): Pr
   const candidats = await prisma.contentGenJob.findMany({
     where: {
       OR: [
-        { status: { in: ["needs_review", "approved"] } },
+        { status: { in: ["needs_review", "approved", "quarantined_critical"] } },
         { status: "failed", outputJsonRaw: { path: ["chaine", "issue"], equals: "a_relire" } },
       ],
       reviewQueue: { is: null },
@@ -1041,6 +1043,7 @@ export async function sweepNeedsReviewSansFiche(delaiMinutes = 15, max = 50): Pr
   let creees = 0;
   for (const j of orphelins) {
     // Une transaction par article : fiche et statut ensemble ; un échec n'arrête pas les autres.
+    const gardeSonStatut = j.status === "needs_review" || j.status === "quarantined_critical";
     try {
       creees += await prisma.$transaction(async (tx) => {
         const r = await tx.reviewQueue.createMany({
@@ -1056,7 +1059,7 @@ export async function sweepNeedsReviewSansFiche(delaiMinutes = 15, max = 50): Pr
           skipDuplicates: true,
         });
         // Gardé sur le statut lu : un job annulé ou relancé entre-temps n'est pas touché.
-        if (j.status !== "needs_review") {
+        if (!gardeSonStatut) {
           await tx.contentGenJob.updateMany({
             where: { id: j.id, status: j.status },
             data: { status: "needs_review" },

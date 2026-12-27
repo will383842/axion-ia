@@ -159,6 +159,7 @@ const publie = (): Ligne => ({
   version: null,
   annonceDecision: "a_envoyer",
   annonceTermineeAt: null,
+  suspenduLe: null,
   majAt: new Date(0),
 });
 
@@ -370,6 +371,20 @@ describe("modifier avant annonce (R35)", () => {
   it("une version périmée est refusée", async () => {
     const r = await modifierChallengeAVenir(ID, "a1", "2000-01-01", changement(), OPTIONS);
     expect(r).toMatchObject({ code: "modifie" });
+  });
+});
+
+describe("confirmation revérifiée au serveur", () => {
+  it("modifier sans la case cochée : refusé, rien n'est écrit", async () => {
+    const avant = structuredClone(h.base);
+    const fd = new FormData();
+    fd.set("id", ID);
+    fd.set("version", version());
+    expect(await modifierChallengePublieAction({ etat: "initial" }, fd)).toMatchObject({
+      etat: "erreur",
+      message: expect.stringMatching(/confirm|cochez/i),
+    });
+    expect(h.base).toEqual(avant);
   });
 });
 

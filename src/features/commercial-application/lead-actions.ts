@@ -67,6 +67,7 @@ import {
 } from "@/lib/commercial-application/lead-apporteur";
 import { signalerHoneypot } from "@/lib/security/honeypot-observable";
 import { envoyerLeadMeta } from "@/server/meta/conversions-api";
+import { codeDeLAdresse, presenterApresLaReponse } from "./code-presentation";
 import { planifierRelancesLeadApporteur } from "./relances-lead-apporteur";
 
 export type LeadApporteurState =
@@ -221,6 +222,14 @@ export async function submitLeadApporteurAction(
 
     // Rendez-vous déjà pris par cette personne (avant sa fiche) : rattachement rétroactif. Ne lève jamais.
     await rattacherOrphelinsDeLaFiche(submission.id);
+
+    // « Présenté par » : après la réponse, ne lève jamais, sans effet réglage éteint ou sans code.
+    presenterApresLaReponse({
+      submissionId: submission.id,
+      codeDuLien: codeDeLAdresse(d.contexte?.query),
+      candidat: { email: d.email, telephone: d.telephone },
+      entetes: await headers(),
+    });
 
     // Registre de preuve du consentement — best-effort.
     await recordConsentEvent({

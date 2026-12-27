@@ -23,4 +23,7 @@ export const CHAMPS_VIDES_G2: readonly string[] = [
   "rappel-confirme|vide|undefined", // champ : telephone
   "submission-reply|vide|rendu-leve", // champ : bodyMarkdown (absent : paragraphes(undefined) lève sur .split)
   "ressources-magic-link|vide|lien-vide", // champ : magicLink (bouton sans href)
+  // Échec VOULU (ADR 0086, lot L3) : un e-mail d'accès sans son lien ne doit jamais partir.
+  "espace-client-invitation|vide|rendu-leve", // champ : lienEspaceClient
+  "espace-client-lien|vide|rendu-leve", // champ : lienEspaceClient
 ];

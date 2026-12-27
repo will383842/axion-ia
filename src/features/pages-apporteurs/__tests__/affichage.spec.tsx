@@ -44,6 +44,7 @@ describe("titres", () => {
   it.each([
     ["Comment devient-il apporteur ?", "devient-il"],
     ["Que fait Axion-IA.com ensuite ?", "Axion-IA.com"],
+    ["Que comparer au-delà du contrat ?", "au-delà"],
   ])("« %s » garde « %s » en un seul morceau", (texte, mot) => {
     expect(renderToStaticMarkup(<Titre niveau={2} texte={texte} />)).toContain(
       `<span class="aa-insecable">${mot}</span>`,
@@ -55,6 +56,26 @@ describe("titres", () => {
         <Titre niveau={1} texte="Comment présente-t-il un client ?" accent="présente-t-il" />,
       ),
     ).toContain('<em class="aa-acc"><span class="aa-insecable">présente-t-il</span></em>');
+  });
+});
+
+describe("extrait du contrat", () => {
+  const ctx = {
+    c: { exempleBase: "1 490 €", taux: "15 %", exempleResultat: "223,50 €" },
+    ouvertes: [],
+  } as unknown as Contexte;
+  const extrait = {
+    type: "exemple-contrat" as const,
+    etiquette: "Article du contrat",
+    paragraphes: ["Le texte de l'article."],
+  };
+  it("montre le calcul par défaut", () => {
+    expect(renderToStaticMarkup(<Bloc bloc={extrait} ctx={ctx} />)).toContain("aa-equation");
+  });
+  it("sans rapport avec le calcul : l'article seul", () => {
+    const html = renderToStaticMarkup(<Bloc bloc={{ ...extrait, sansCalcul: true }} ctx={ctx} />);
+    expect(html).not.toContain("aa-equation");
+    expect(html).toContain("Le texte de l&#x27;article.");
   });
 });
 

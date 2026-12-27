@@ -120,6 +120,10 @@ const MESSAGES_ERREUR: Readonly<Record<string, string>> = {
   prime_acquise:
     "Le virement de cette prime est fait : elle est acquise. Dans l'outil, seule une fraude la fait reprendre. Erreur de calcul ou double versement : à traiter avec la direction.",
   pas_versee: "La reprise pour fraude ne concerne qu'une prime dont le virement est fait.",
+  lot_commande: "Un lot est commandé : annulez d'abord la commande.",
+  niveaux_modifies:
+    "Les niveaux ou le règlement de ce challenge ne sont plus ceux de la publication : validation impossible. Rien n'a été modifié.",
+  rien_a_ramener: "Aucune ligne de cette prime n'attend d'être ramenée au niveau atteint.",
   technique: "Validation impossible. Réessayez.",
 };
 
@@ -278,6 +282,12 @@ export default async function PrimesChallengePage({ params, searchParams }: Page
         title={`Primes — ${challenge.titre}`}
         description="Chaque apporteur au seuil gagne la même prime. Liste triée par nom, jamais par nombre."
       />
+      {challenge.suspendu ? (
+        <p className="admin-alert">
+          Challenge suspendu : le constat ne compte que ce qui a été facturé et payé avant la
+          suspension.
+        </p>
+      ) : null}
       {texte(sp.retour, MESSAGES_RETOUR) ? (
         <p role="status" className="admin-alert admin-alert-success">
           {sp.retour === "constat" && /^\d{1,4}$/.test(sp.n ?? "")

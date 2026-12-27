@@ -16,7 +16,7 @@ export const MESSAGES_RETOUR = {
   remplace:
     "Ancien challenge revenu en brouillon. Voici le nouveau brouillon : corrigez-le puis publiez-le.",
   suspendu:
-    "Challenge suspendu : plus aucune annonce ni prime nouvelle. Les primes déjà enregistrées restent dues.",
+    "Challenge suspendu : plus aucune annonce. Seul ce qui a été facturé et payé avant la suspension compte pour les primes.",
   repris: "Challenge repris.",
   cartes_ajoutees: "Cartes ajoutées à l'affiche. Le règlement et son empreinte n'ont pas bougé.",
 } as const;

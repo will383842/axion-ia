@@ -1,3 +1,4 @@
+import { MARQUEUR_DEROGATION } from "@/server/content-gen/publication/derogation-totale";
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("bullmq", () => ({ Queue: vi.fn() }));
@@ -38,30 +39,43 @@ const F = (n: number) =>
     },
   }));
 
+interface Condition {
+  status: string;
+  promotedToTier1At: unknown;
+  reviewedAt: { lt: Date };
+  OR: Array<{
+    reviewNotes?: { startsWith: string };
+    job: {
+      status: { in: string[] };
+      outputBlogPostId: unknown;
+      NOT: { contentType: { in: string[] }; createdAt: { lt: Date } };
+    };
+  }>;
+}
+
 describe("conditionFichesARattraper", () => {
   it("approuvées, non promues, jamais publiées, hors délai de grâce", () => {
     const now = new Date("2026-12-16T10:00:00Z");
-    const c = conditionFichesARattraper(now) as unknown as {
-      status: string;
-      promotedToTier1At: unknown;
-      reviewedAt: { lt: Date };
-      job: { status: { in: string[] }; outputBlogPostId: unknown };
-    };
+    const c = conditionFichesARattraper(now) as unknown as Condition;
     expect(c.status).toBe("approved");
     expect(c.promotedToTier1At).toBeNull();
     expect(c.reviewedAt.lt.getTime()).toBe(now.getTime() - DELAI_GRACE_MS);
-    expect(c.job.status.in).toEqual(["needs_review", "approved", "publishing"]);
-    expect(c.job.outputBlogPostId).toBeNull();
+    expect(c.OR[0]!.job.status.in).toEqual(["needs_review", "approved", "publishing"]);
+    expect(c.OR[0]!.job.outputBlogPostId).toBeNull();
+    // Quarantaine : seulement avec la marque de « Publier quand même ».
+    expect(c.OR[1]!.job.status.in).toEqual(["quarantined_critical", "quarantined_factcheck"]);
+    expect(c.OR[1]!.reviewNotes?.startsWith).toBe(MARQUEUR_DEROGATION);
+    expect(c.OR).toHaveLength(2);
   });
 
   it("exclut les actualités RSS de plus de 7 jours (NOT) et les met de côté (condition miroir)", () => {
     const now = new Date("2026-12-16T10:00:00Z");
     const coupure = new Date(now.getTime() - 7 * 86_400_000);
-    const pub = conditionFichesARattraper(now) as unknown as {
-      job: { NOT: { contentType: { in: string[] }; createdAt: { lt: Date } } };
-    };
-    expect(pub.job.NOT.contentType.in).toEqual(["blog_from_rss"]);
-    expect(pub.job.NOT.createdAt.lt.getTime()).toBe(coupure.getTime());
+    const pub = conditionFichesARattraper(now) as unknown as Condition;
+    for (const branche of pub.OR) {
+      expect(branche.job.NOT.contentType.in).toEqual(["blog_from_rss"]);
+      expect(branche.job.NOT.createdAt.lt.getTime()).toBe(coupure.getTime());
+    }
     const cote = conditionFichesMisesDeCote(now) as unknown as {
       job: { contentType: { in: string[] }; createdAt: { lt: Date } };
     };
