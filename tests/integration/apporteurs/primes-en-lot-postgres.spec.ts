@@ -346,6 +346,22 @@ describe.skipIf(!jetable)("primes validées en lot sur Postgres réel", () => {
     expect(await statuts(primes)).toEqual(["validee", "validee", "validee"]);
   });
 
+  it("page restée ouverte : le constat a ajouté des Journées, la prime attend un nouveau contrôle", async () => {
+    await commande(a1, 2);
+    await constater();
+    const vue = await primeDe(a1);
+    await commande(a1, 4);
+    await constater();
+    expect(
+      await lot.validerPrimesEnLot(challengeId, [vue.id], { [vue.id]: vue.nbJournees }),
+    ).toMatchObject({ validees: [], refusees: [{ code: "compte_change" }] });
+    expect(await commissionsDe([a1])).toEqual([]);
+    expect(await lot.validerPrimesEnLot(challengeId, [vue.id], { [vue.id]: 6 })).toMatchObject({
+      validees: [vue.id],
+    });
+    expect(await commissionsDe([a1])).toEqual([33_300]);
+  });
+
   it("une prime d'un autre challenge n'est pas validée ; paliers éteints, rien ne s'écrit", async () => {
     const { personnes, primes } = await troisPrimes();
     expect(await lot.validerPrimesEnLot(randomUUID(), primes)).toMatchObject({ validees: [] });

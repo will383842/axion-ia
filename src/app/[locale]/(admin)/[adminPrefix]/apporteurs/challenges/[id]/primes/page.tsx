@@ -7,8 +7,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { ChallengesEteints } from "@/components/admin/apporteurs/challenges/ChallengesEteints";
+import { CaseDuLot } from "@/components/admin/apporteurs/challenges/CaseDuLot";
 import {
-  CaseDuLot,
   FormulaireDuLot,
   RapportDuLot,
 } from "@/components/admin/apporteurs/challenges/ValidationEnLot";
@@ -134,6 +134,8 @@ const MESSAGES_ERREUR: Readonly<Record<string, string>> = {
     "Les niveaux ou le règlement de ce challenge ne sont plus ceux de la publication : validation impossible. Rien n'a été modifié.",
   rien_a_ramener: "Aucune ligne de cette prime n'attend d'être ramenée au niveau atteint.",
   technique: "Validation impossible. Réessayez.",
+  compte_change:
+    "Le nombre de Journées a changé depuis l'affichage. Contrôlez l'origine des Journées, puis validez de nouveau.",
   lot_vide: "Cochez au moins une prime.",
   lot_trop_grand: "Trop de primes cochées : 30 au plus en une fois.",
 };
@@ -362,13 +364,17 @@ export default async function PrimesChallengePage({ params, searchParams }: Page
           columns={
             enLot.size > 0
               ? [
-                  ...colonnes,
+                  // À côté du nom : sur téléphone, on voit qui l'on coche.
+                  ...colonnes.slice(0, 1),
                   {
                     key: "lot",
                     header: "En lot",
                     cell: (l: LignePrime) =>
-                      enLot.has(l.id) ? <CaseDuLot id={l.id} nom={l.nom || "Apporteur"} /> : null,
+                      enLot.has(l.id) ? (
+                        <CaseDuLot id={l.id} nom={l.nom || "Apporteur"} nbJournees={l.nbJournees} />
+                      ) : null,
                   },
+                  ...colonnes.slice(1),
                 ]
               : colonnes
           }

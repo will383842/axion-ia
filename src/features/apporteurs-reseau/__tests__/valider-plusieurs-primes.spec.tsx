@@ -1,5 +1,6 @@
 // Valider plusieurs primes en un geste : les droits, ce que l'écran propose et le rapport. La validation
 // elle-même (`validerPrime`) est simulée ici ; contre Postgres : primes-en-lot-postgres. Données FICTIVES.
+import { fireEvent, render, screen } from "@testing-library/react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -11,6 +12,7 @@ const h = vi.hoisted(() => ({
   paliers: true,
   primes: [] as Array<Record<string, unknown>>,
   valider: vi.fn(),
+  trace: vi.fn(async (_args: unknown) => ({})),
   redirect: vi.fn(),
 }));
 
@@ -26,6 +28,9 @@ vi.mock("@/features/apporteurs-reseau/actions-primes-console", () => ({
   validerPrime: h.valider,
   validerPrimeAction: vi.fn(),
   refuserPrimeAction: vi.fn(),
+}));
+vi.mock("@/features/apporteurs-reseau/acceptation-reglement", () => ({
+  accordsManquants: async () => new Set<string>(),
 }));
 vi.mock("@/features/apporteurs-reseau/challenge-donnees", () => ({
   lireChallenge: async () => ({ id: CH, titre: "Challenge fictif", finLe: "2026-12-31" }),
@@ -63,12 +68,13 @@ vi.mock("@/lib/prisma", () => ({
           signatureApporteur: { version: "2.6" },
         })),
     },
-    activityLog: { create: async () => ({}) },
+    activityLog: { create: h.trace },
     commissionApporteur: { findMany: async () => [] },
   },
 }));
 
 import PrimesPage from "@/app/[locale]/(admin)/[adminPrefix]/apporteurs/challenges/[id]/primes/page";
+import { CaseDuLot } from "@/components/admin/apporteurs/challenges/CaseDuLot";
 import { validerPrimesEnLot, validerPrimesEnLotAction } from "../actions-primes-lot";
 
 const prime = (n: number, motif: string | null = null) => ({
@@ -89,9 +95,12 @@ const rendre = async (sp: Record<string, string> = {}) =>
     }),
   );
 const cochables = (html: string) =>
-  [...html.matchAll(/<input type="checkbox"[^>]*name="prime" value="([^"]+)"/g)].map((m) => m[1]);
+  [...html.matchAll(/<input type="checkbox"[^>]*name="prime" value="([^":]+):10"/g)].map(
+    (m) => m[1],
+  );
 
 beforeEach(() => {
+  h.trace.mockClear();
   h.role = "super_admin";
   h.paliers = true;
   // 2 : lien avec un client à expliquer ; 3 : contrat sans les primes ; 4 : challenge fermé à la personne.
@@ -134,6 +143,14 @@ describe("valider plusieurs primes : l'écran", () => {
   });
 });
 
+it("la touche Entrée sur une case n'envoie pas le lot ; Espace garde son effet", () => {
+  render(<CaseDuLot id={P(1)} nom="Personne N1" nbJournees={10} />);
+  const c = screen.getByRole("checkbox");
+  // `false` : l'effet du navigateur est arrêté.
+  expect(fireEvent.keyDown(c, { key: "Enter" })).toBe(false);
+  expect(fireEvent.keyDown(c, { key: " " })).toBe(true);
+});
+
 describe("valider plusieurs primes : l'action", () => {
   it("chaque prime repasse la validation seule : origine attestée, aucun lien ni complément", async () => {
     h.valider
@@ -150,6 +167,23 @@ describe("valider plusieurs primes : l'action", () => {
       ],
     });
     expect(h.valider.mock.calls).toEqual([1, 2, 3].map((n) => [P(n), true, "", null]));
+    // Une trace par prime cochée, refus compris.
+    expect(h.trace.mock.calls).toEqual(
+      [
+        [P(1), "litige"],
+        [P(2), "technique"],
+        [P(3), "validee"],
+        [P(9), "inconnu"],
+      ].map(([targetId, resultat]) => [
+        {
+          data: expect.objectContaining({
+            action: "challenge_prime.validation_en_lot",
+            targetId,
+            changes: expect.objectContaining({ challengeId: CH, resultat }),
+          }),
+        },
+      ]),
+    );
   });
 
   it.each([
@@ -167,10 +201,21 @@ describe("valider plusieurs primes : l'action", () => {
     h.valider.mockResolvedValue({ ok: false, code: "litige" });
     const fd = new FormData();
     fd.set("challengeId", CH);
-    fd.append("prime", P(1));
+    fd.append("prime", `${P(1)}:10`);
     await validerPrimesEnLotAction(fd);
     const adresse = new URL(h.redirect.mock.calls[0]![0] as string, "http://x");
     expect(adresse.searchParams.get("lot")).toBe("0");
     expect(adresse.searchParams.get("refus")).toBe(`${P(1)}:litige`);
+  });
+
+  it("page restée ouverte : un autre nombre de Journées, ou aucun, n'est pas validé", async () => {
+    const fd = new FormData();
+    fd.set("challengeId", CH);
+    fd.append("prime", `${P(1)}:6`);
+    fd.append("prime", P(2));
+    await validerPrimesEnLotAction(fd);
+    const adresse = new URL(h.redirect.mock.calls[0]![0] as string, "http://x");
+    expect(adresse.searchParams.get("refus")).toBe(`${P(1)}:compte_change,${P(2)}:compte_change`);
+    expect(h.valider).not.toHaveBeenCalled();
   });
 });

@@ -1,30 +1,15 @@
-// Valider plusieurs primes en un geste : la case d'une ligne, le bouton du lot et son rapport.
+// Valider plusieurs primes en un geste : le bouton du lot et son rapport (la case : `CaseDuLot`).
 // Sans JavaScript : les cases sont dans le tableau, reliées au formulaire par l'attribut `form`.
 
+import { AdminSubmitButton } from "@/components/admin/ui/AdminSubmitButton";
 import { validerPrimesEnLotAction } from "@/features/apporteurs-reseau/actions-primes-lot";
 
-const FORMULAIRE = "lot-primes";
-
-/** La case d'une prime. La cocher, c'est attester le contrôle d'origine de CETTE prime. */
-export function CaseDuLot({ id, nom }: { id: string; nom: string }) {
-  return (
-    <label className="inline-flex items-center gap-[var(--space-admin-2)] text-[length:var(--text-admin-sm)]">
-      <input
-        type="checkbox"
-        name="prime"
-        value={id}
-        form={FORMULAIRE}
-        aria-label={`Valider en lot la prime de ${nom} : origine contrôlée à la main`}
-      />
-      Origine contrôlée
-    </label>
-  );
-}
+import { FORMULAIRE_DU_LOT } from "./formulaire-du-lot";
 
 export function FormulaireDuLot({ challengeId }: { challengeId: string }) {
   return (
     <form
-      id={FORMULAIRE}
+      id={FORMULAIRE_DU_LOT}
       action={validerPrimesEnLotAction}
       className="flex flex-col items-start gap-[var(--space-admin-2)]"
     >
@@ -33,11 +18,11 @@ export function FormulaireDuLot({ challengeId }: { challengeId: string }) {
         Valider plusieurs primes : cochez « Origine contrôlée » sur chaque prime dont vous avez
         contrôlé à la main l&apos;origine de chaque Journée, selon le règlement de ce challenge.
         Chaque prime repasse toutes les vérifications. Une prime refusée n&apos;arrête pas les
-        autres.
+        autres. 30 primes au plus en une fois.
       </p>
-      <button type="submit" className="admin-button">
+      <AdminSubmitButton pendingLabel="Validation en cours…">
         Valider les primes cochées
-      </button>
+      </AdminSubmitButton>
     </form>
   );
 }
@@ -68,18 +53,27 @@ export function RapportDuLot({
       role="status"
       className={`admin-alert ${refusees.length ? "admin-alert-error" : "admin-alert-success"}`}
     >
-      <p>
-        Primes validées : {Number(validees)}. Primes refusées : {refusees.length}.
-      </p>
-      {refusees.length > 0 ? (
-        <ul className="list-disc pl-[var(--space-admin-5)]">
-          {refusees.map((r) => (
-            <li key={r.id}>
-              {r.nom} : {r.motif ?? "Validation impossible. Réessayez."}
-            </li>
-          ))}
-        </ul>
-      ) : null}
+      <div>
+        <p>
+          Primes validées : {Number(validees)}. Primes refusées : {refusees.length}.
+        </p>
+        {Number(validees) > 0 ? (
+          <p>
+            Une prime validée part au prochain passage horaire. Sans mandat accepté, ou si
+            l&apos;entreprise a fermé, aucune autofacture ne part : demandez sa facture à la
+            personne.
+          </p>
+        ) : null}
+        {refusees.length > 0 ? (
+          <ul className="list-disc pl-[var(--space-admin-5)]">
+            {refusees.map((r) => (
+              <li key={r.id}>
+                {r.nom} : {r.motif ?? "Validation impossible. Réessayez."}
+              </li>
+            ))}
+          </ul>
+        ) : null}
+      </div>
     </div>
   );
 }

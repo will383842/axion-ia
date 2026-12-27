@@ -31,18 +31,23 @@ const MAXIMUM = 30;
 
 type CodeRefusLot = "eteint" | "session" | "role" | "inconnu" | "lot_vide" | "lot_trop_grand";
 
+/** `compte_change` : le nombre de Journées affiché n'est plus celui de la prime, l'attestation ne vaut plus. */
+type CodeRefusPrime = CodeErreurPrime | "compte_change";
+
 export interface RapportLot {
   validees: string[];
-  refusees: Array<{ id: string; code: CodeErreurPrime }>;
+  refusees: Array<{ id: string; code: CodeRefusPrime }>;
 }
 
 /**
  * `ids` : les primes COCHÉES. Cocher une prime, c'est attester avoir contrôlé à la main l'origine de
- * chacune de ses Journées : la liste vaut l'attestation, prime par prime.
+ * chacune de ses Journées : la liste vaut l'attestation, prime par prime. `vues` : les Journées affichées
+ * à côté de chaque case ; une page restée ouverte n'atteste pas des ventes arrivées depuis.
  */
 export async function validerPrimesEnLot(
   challengeId: string,
   ids: readonly string[],
+  vues?: Readonly<Record<string, number>>,
 ): Promise<({ ok: true } & RapportLot) | { ok: false; code: CodeRefusLot }> {
   if (!challengesConsoleActifs() || !challengesPrimesActifs() || !challengesPaliersActifs())
     return { ok: false, code: "eteint" };
@@ -56,20 +61,21 @@ export async function validerPrimesEnLot(
   if (coches.length > MAXIMUM) return { ok: false, code: "lot_trop_grand" };
 
   // Seules les primes de CE challenge : un identifiant venu d'ailleurs n'est pas validé.
-  const duChallenge = new Set(
+  const duChallenge = new Map(
     (
       await prisma.challengePrime.findMany({
         where: { challengeId, id: { in: coches } },
-        select: { id: true },
+        select: { id: true, nbJournees: true },
       })
-    ).map((p) => p.id),
+    ).map((p) => [p.id, p.nbJournees]),
   );
   const lot = randomUUID();
   const rapport: RapportLot = { validees: [], refusees: [] };
   // L'une après l'autre : la vigilance et les ventes déjà prises se lisent après la prime précédente.
   for (const id of coches) {
-    let code: CodeErreurPrime | null = "inconnu";
-    if (duChallenge.has(id)) {
+    let code: CodeRefusPrime | null = "inconnu";
+    if (duChallenge.has(id) && vues && vues[id] !== duChallenge.get(id)) code = "compte_change";
+    else if (duChallenge.has(id)) {
       try {
         // `null` : l'écran n'a montré aucun complément, aucun n'est décidé.
         const r = await validerPrime(id, true, "", null);
@@ -111,7 +117,13 @@ export async function validerPrimesEnLotAction(fd: FormData): Promise<void> {
       ? `apporteurs/challenges/${challengeId}/primes`
       : "apporteurs/challenges",
   );
-  const r = await validerPrimesEnLot(challengeId, fd.getAll("prime").map(String));
+  // Chaque case vaut « identifiant:Journées affichées ».
+  const cases = fd.getAll("prime").map((v) => String(v).split(":"));
+  const r = await validerPrimesEnLot(
+    challengeId,
+    cases.map(([id = ""]) => id),
+    Object.fromEntries(cases.map(([id = "", nb]) => [id, Number(nb)])),
+  );
   if (!r.ok) return redirect(`${page}?erreur=${r.code}`);
   revalidatePath(page);
   const q = new URLSearchParams({
