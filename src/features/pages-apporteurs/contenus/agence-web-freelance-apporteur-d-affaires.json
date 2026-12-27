@@ -45,7 +45,7 @@
       "accent": "voyez",
       "fond": "sable",
       "bloc": {
-        "type": "paragraphes",
+        "type": "cartes",
         "sources": [
           {
             "type": "plan12A",
@@ -57,9 +57,22 @@
             "citation": "a effectivement rencontré ou joint un"
           }
         ],
-        "paragraphes": [
-          "Votre poste d'observation est la façade et la coulisse à la fois : les messages reçus par le site, les demandes recopiées à la main, les fiches produits réécrites une à une.",
-          "Un comptable ou un imprimeur n'a pas cette vue. Vous savez quelle équipe passe ses soirées à répondre aux mêmes questions de ses acheteurs."
+        "cartes": [
+          {
+            "titre": "Les messages du site",
+            "texte": "Vous voyez les demandes qui arrivent par le formulaire et celles recopiées à la main.",
+            "dessin": "ecran"
+          },
+          {
+            "titre": "Les fiches produits",
+            "texte": "Vous savez quelle équipe les réécrit une à une, saison après saison.",
+            "dessin": "fiche"
+          },
+          {
+            "titre": "Les questions des acheteurs",
+            "texte": "Vous repérez qui passe ses soirées à répondre toujours la même chose.",
+            "dessin": "message"
+          }
         ]
       }
     },
@@ -130,8 +143,8 @@
           }
         ],
         "paragraphes": [
-          "Vous pouvez dire : « Ce n'est pas mon métier, mais je connais La Journée IA. » Elle se tient chez le client, avec un audit le matin et la formation des équipes l'après-midi.",
-          "Ne promettez aucun résultat. La page de l'offre détaille le reste, et l'équipe d'Axion-IA.com répond ensuite à votre client."
+          "Vous pouvez dire : « Ce n'est pas mon métier, mais je connais La Journée IA. » Elle se tient chez le client, audit le matin, équipes formées l'après-midi.",
+          "La page de l'offre détaille le reste, et l'équipe d'Axion-IA.com répond ensuite à votre client."
         ]
       }
     },
@@ -141,7 +154,7 @@
       "accent": "concurrence",
       "fond": "sable",
       "bloc": {
-        "type": "paragraphes",
+        "type": "colonnes",
         "sources": [
           {
             "type": "plan12A",
@@ -153,9 +166,21 @@
             "citation": "y compris auprès d'entreprises concurrentes"
           }
         ],
-        "paragraphes": [
-          "Votre catalogue reste le vôtre. Le contrat n'impose aucune exclusivité : vous continuez à vendre sites, référencement et campagnes, à qui vous voulez.",
-          "Un point à regarder : si vous proposez vous-même des automatisations, choisissez franchement, dossier par dossier, entre votre propre devis et la présentation."
+        "colonnes": [
+          {
+            "titre": "Votre catalogue reste le vôtre",
+            "points": [
+              "Sites, référencement et campagnes, à qui vous voulez",
+              "Aucune exclusivité dans le contrat"
+            ]
+          },
+          {
+            "titre": "Un choix à faire, dossier par dossier",
+            "points": [
+              "Vous proposez aussi des automatisations ?",
+              "Choisissez franchement entre votre devis et la présentation"
+            ]
+          }
         ]
       }
     },
@@ -180,17 +205,20 @@
           {
             "titre": "Un fabricant de portails",
             "texte": "Vous tenez son catalogue en ligne ; chaque demande de devis est ressaisie au service commercial.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "atelier"
           },
           {
             "titre": "Un office de tourisme intercommunal",
             "texte": "Vous gérez son site ; les mêmes questions arrivent à l'accueil toute la saison.",
-            "taille": "association-collectivite"
+            "taille": "association-collectivite",
+            "dessin": "reunion"
           },
           {
             "titre": "Un caviste",
             "texte": "Vous animez sa boutique en ligne, et il rédige seul chaque fiche de bouteille.",
-            "taille": "petite"
+            "taille": "petite",
+            "dessin": "conversation"
           }
         ]
       }
@@ -229,6 +257,21 @@
   "questionsIntertitre": "Que se demande une agence avant de s'inscrire ?",
   "questions": [
     {
+      "question": "Comment une agence web peut-elle être payée pour des projets d'IA sans les développer ?",
+      "reponse": "En présentant à Axion-IA.com un client qui la questionne. Axion-IA.com vend et réalise la prestation, et l'agence touche une commission quand le client a payé toute sa facture.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**1.3** La Société conserve la totalité de la relation commerciale"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        }
+      ]
+    },
+    {
       "question": "Puis-je afficher le logo d'Axion-IA.com sur le site de mon agence ?",
       "reponse": "Oui, une licence gratuite le permet, dans les formes de la charte remise. Présentez-vous comme apporteur indépendant, jamais comme représentant de la société.",
       "sources": [
@@ -240,34 +283,66 @@
         {
           "type": "site",
           "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
-          "citation": "jamais comme salarié ou représentant de la Société"
+          "citation": "**8.2** Il ne se présente pas comme salarié, "
         }
       ]
     },
     {
-      "question": "Mon client me paie un forfait mensuel : faut-il le dire ?",
-      "reponse": "Oui. Signalez à Axion-IA.com toute relation d'affaires avec l'entreprise que vous déclarez. Ce client ne vous paie rien pour la présentation elle-même.",
+      "question": "Mon client me paie un forfait mensuel de maintenance : faut-il le signaler ?",
+      "reponse": "Oui, signalez toute relation d'affaires avec l'entreprise que vous déclarez. La déclaration reste possible, et c'est Axion-IA.com qui paie votre commission, pas votre client.",
       "sources": [
         {
           "type": "site",
           "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
-          "citation": "Il informe la Société de toute relation d'affaires ou"
+          "citation": "Il informe la Société de toute relation d'aff"
         },
         {
           "type": "site",
           "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
-          "citation": "L'Apporteur ne perçoit de l'entreprise qu'il déclare aucune rémunération"
+          "citation": "L'Apporteur ne perçoit de l'entreprise qu'il "
         }
       ]
     },
     {
-      "question": "Puis-je retoucher la plaquette pour l'habiller aux couleurs de mon agence ?",
-      "reponse": "Non. Les documents de présentation se transmettent tels quels, sans aucune modification.",
+      "question": "Puis-je habiller la plaquette aux couleurs de mon agence web ?",
+      "reponse": "Non, les documents de présentation se transmettent tels quels. Vous pouvez les joindre à votre propre message, avec vos mots, sans parler de prix ni de résultats.",
       "sources": [
         {
           "type": "site",
           "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
           "citation": "**en l'état, sans aucune modification**"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**8.3** L'Apporteur ne discute, ne présente, ne chiffre et ne commente aucune condition de l'offre de la"
+        }
+      ]
+    },
+    {
+      "question": "Un freelance du numérique doit-il créer une société pour commencer ?",
+      "reponse": "Non, il faut un numéro SIREN valide et actif : une micro-entreprise déjà ouverte répond à cette exigence. Vérifiez que l'apport d'affaires entre dans votre activité déclarée.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "numéro SIREN valide et actif"
+        }
+      ]
+    },
+    {
+      "question": "Faut-il prévoir un compte rendu après avoir déclaré un client de l'agence ?",
+      "reponse": "Non, seules les informations de la déclaration sont demandées. Axion-IA.com conduit ensuite la relation commerciale, et vous retournez à vos chantiers web.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**Aucun compte rendu d'activité ne lui est demandé**"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**1.3** La Société conserve la totalité de la relation commerciale"
         }
       ]
     }
@@ -300,5 +375,10 @@
     "accent": "question",
     "texte": "Prenez rendez-vous pour voir comment le déclarer sans sortir de votre métier."
   },
-  "avantages": []
+  "avantages": [],
+  "challenges": {
+    "intertitre": "Une agence peut-elle gagner des primes ?",
+    "accent": "primes",
+    "texte": "Oui : entre deux mises en ligne, chaque client présenté dont la Journée IA est facturée puis payée peut compter dans un challenge. La prime s'ajoute à la commission, et vous participez librement."
+  }
 }
