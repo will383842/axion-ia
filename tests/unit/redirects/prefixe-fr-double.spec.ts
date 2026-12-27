@@ -22,7 +22,12 @@ beforeEach(() => {
     vi.fn(async () => new Response("")),
   );
 });
-afterEach(() => vi.unstubAllGlobals());
+// Ici et non en fin de test : une assertion en échec ne fait rien fuir vers les suivants.
+afterEach(() => {
+  vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
+  seo.cible = null;
+});
 
 const ev = { waitUntil: () => undefined } as never;
 const appeler = async (chemin: string) =>
@@ -77,7 +82,6 @@ describe("proxy : préfixe de langue doublé ou en majuscules", () => {
       expect(new URL(res.headers.get("location") ?? "").pathname).toBe("/fr/blog/nouveau");
       expect(res.headers.get("cache-control")).toBe("public, max-age=300, s-maxage=300");
     }
-    seo.cible = null;
   });
 
   it("sans redirection SEO : aucun en-tête de cache ajouté", async () => {
@@ -88,6 +92,10 @@ describe("proxy : préfixe de langue doublé ou en majuscules", () => {
   it.each([
     ["/en/fr/faq", "/fr/faq"],
     ["/en/fr/blog/x?p=1", "/fr/blog/x?p=1"],
+    ["/en/fr/faq?a=1&b=2", "/fr/faq?a=1&b=2"],
+    // Commencent par « fr » sans être un préfixe doublé : rien n'est retiré.
+    ["/en/france-ia", "/fr/france-ia"],
+    ["/en/freelance", "/fr/freelance"],
     ["/en/fr", "/fr"],
     ["/en/FR/faq", "/fr/faq"],
     ["/en/fr/fr/faq", "/fr/faq"],
@@ -107,7 +115,6 @@ describe("proxy : préfixe de langue doublé ou en majuscules", () => {
     const res = await appeler("/en/fr/blog/ancien");
     expect(new URL(res.headers.get("location") ?? "").pathname).toBe("/fr/blog/nouveau");
     expect(res.headers.get("cache-control")).toBe("public, max-age=300, s-maxage=300");
-    seo.cible = null;
   });
 
   it("EN allumé : `/en/…` n'est pas touché", async () => {
@@ -117,7 +124,6 @@ describe("proxy : préfixe de langue doublé ou en majuscules", () => {
       expect(res.status).toBe(200);
       expect(res.headers.get("location")).toBeNull();
     }
-    vi.unstubAllEnvs();
   });
 
   it.each([
@@ -125,6 +131,8 @@ describe("proxy : préfixe de langue doublé ou en majuscules", () => {
     "/FR//hote.example",
     "/fr/fr/%2F%2Fhote.example",
     "/en/fr//hote.example",
+    "/en/fr/%2F%2Fhote.example",
+    "/en/fr/%5Chote.example",
   ])("%s : reste sur le site", async (depart) => {
     const res = await appeler(depart);
     expect(new URL(res.headers.get("location") ?? "").host).toBe("axion-ia.com");
