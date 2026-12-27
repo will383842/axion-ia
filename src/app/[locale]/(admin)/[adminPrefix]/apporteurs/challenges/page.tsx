@@ -18,7 +18,7 @@ import {
 import { messageErreur, messageRetour } from "@/features/apporteurs-reseau/challenge-messages";
 import { moisSuivantSansChallenge } from "@/features/apporteurs-reseau/challenge-mois-suivant";
 import { challengesConsoleActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-console";
-import { peutEngager } from "@/server/auth/habilitations";
+import { peutEngager, peutOuvrirRubriqueApporteurs } from "@/server/auth/habilitations";
 import { gardePage } from "@/server/auth/garde-page";
 
 export const dynamic = "force-dynamic";
@@ -53,12 +53,14 @@ export default async function ChallengesPage({ params, searchParams }: PageProps
 
   return (
     <div className="flex flex-col gap-[var(--space-admin-5)]">
-      <Link
-        href={`/fr/${adminPrefix}/apporteurs`}
-        className="text-[length:var(--text-admin-sm)] underline"
-      >
-        ← Apporteurs
-      </Link>
+      {peutOuvrirRubriqueApporteurs(acces.role) ? (
+        <Link
+          href={`/fr/${adminPrefix}/apporteurs`}
+          className="text-[length:var(--text-admin-sm)] underline"
+        >
+          ← Apporteurs
+        </Link>
+      ) : null}
       <AdminPageHeader
         title="Challenges des apporteurs"
         description="Une invitation libre, jamais un objectif."

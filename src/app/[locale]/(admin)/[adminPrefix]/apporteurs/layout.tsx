@@ -48,6 +48,8 @@ export default async function ApporteursLayout({
       challengesActifs: challengesConsoleActifs(),
       annee: new Date().getFullYear(),
       peutFacturer: peutEngager(role, "facturer"),
+      peutContresigner: peutEngager(role, "contresigner"),
+      rubriqueOuverte: peutOuvrirRubriqueApporteurs(role),
     }).map((section) =>
       section.cle !== "apporteurs"
         ? section
