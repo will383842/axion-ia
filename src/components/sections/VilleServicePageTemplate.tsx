@@ -29,6 +29,7 @@ import { CtaBlock } from "@/components/sections/CtaBlock";
 import { LiensCommerciaux } from "@/components/sections/LiensCommerciaux";
 import { FaqBlock } from "@/components/sections/FaqBlock";
 import { VilleServiceDetailSection } from "@/components/sections/VilleServiceDetailSection";
+import { lienPageVille } from "@/components/sections/lien-page-ville";
 import { cn } from "@/lib/utils";
 import { SERVICE_VISUAL, ACCENT_CLASSES } from "@/content/services-visual";
 
@@ -318,6 +319,20 @@ export async function renderVilleServicePage({
   const isFr = loc === "fr";
   const meta = SERVICE_META[service];
   const hasCopy = !!getVilleServiceCopy(ville, service);
+  // Lien retour vers la page ville de référence, discret, présent dans les deux rendus ci-dessous.
+  const pageVille = lienPageVille(ville);
+  const retourPageVille = pageVille ? (
+    <Container className="py-6 text-center text-sm">
+      <Link
+        href={pageVille.href as never}
+        data-cta-tracking="ville_service_page_ville"
+        data-source-ville={ville.slug}
+        className="text-fg-muted underline underline-offset-4"
+      >
+        {isFr ? pageVille.ancre : `Everything we do in ${ville.nameFr}`}
+      </Link>
+    </Container>
+  ) : null;
   // Refonte Formations V2 — le service "interventions" (= Formation IA en entreprise)
   // dérive son prix d'entrée de la matrice formation (FORMATION_PRICE_MATRIX), PAS
   // d'INTERVENTION_TIERS (legacy). Les 3 autres verticales gardent leurs tiers.
@@ -421,6 +436,7 @@ export async function renderVilleServicePage({
             </Cta>
           </div>
         </Section>
+        {retourPageVille}
       </>
     );
   }
@@ -886,6 +902,8 @@ export async function renderVilleServicePage({
           </div>
         }
       />
+
+      {retourPageVille}
 
       {/* V-07 P0f (Sprint Correctif 2026-05-22) — AI Act art. 50 disclosure.
           Couvre les pages tier-1 indexables ville × service (4 verticales × 39

@@ -129,31 +129,37 @@ describe("CorpsArticle2027 : compléments", () => {
   });
 });
 
-describe("lien du complément ville : la page formation pour les articles de formation", () => {
+describe("complément ville : page ville toujours, page formation en plus pour la formation", () => {
   const lyon = { region: "auvergne-rhone-alpes", slug: "lyon", nom: "Lyon" };
   const grenoble = { region: "auvergne-rhone-alpes", slug: "grenoble", nom: "Grenoble" };
   const rendre = (ville: ReturnType<typeof lienVilleComplement>) =>
     renderToStaticMarkup(<CorpsArticle2027 {...BASE} complements={{ ville }} />);
+  const pageVille = '<a href="/fr/implantations/auvergne-rhone-alpes/lyon">l’IA à Lyon</a>';
 
-  it.each(["formation-ia-lyon", "trouver-un-formateur-ia-a-lyon"])("%s → page formation", (s) => {
-    const lien = lienVilleComplement(lyon, s);
-    expect(lien.href).toBe("/fr/formations/par-ville/lyon");
-    const h = rendre(lien);
-    expect(h).toContain(
-      '<a href="/fr/formations/par-ville/lyon">la formation IA en entreprise à Lyon</a>',
-    );
-    expect(h).toContain("voir la page locale");
-  });
+  it.each(["formation-ia-lyon", "formations-ia-lyon", "devenir-formateur-ia-lyon"])(
+    "%s → les deux liens",
+    (s) => {
+      const h = rendre(lienVilleComplement(lyon, s));
+      expect(h).toContain(`${pageVille} : voir la page locale. Voir aussi <a `);
+      expect(h).toContain(
+        '<a href="/fr/formations/par-ville/lyon">la formation IA en entreprise à Lyon</a>.',
+      );
+    },
+  );
 
   it.each([
-    ["autre sujet à Lyon", lyon, "automatiser-ses-devis-a-lyon"],
-    ["formation à Grenoble (sans page de référence)", grenoble, "formation-ia-grenoble"],
-  ])("%s → page implantation, texte inchangé", (_n, ville, s) => {
+    ["autre sujet", lyon, "automatiser-ses-devis-a-lyon"],
+    ["« transformation »", lyon, "transformation-ia-pme-lyon"],
+    ["« information »", lyon, "information-ia-lyon"],
+    ["ville sans page de référence", grenoble, "formation-ia-grenoble"],
+  ])("%s → le seul lien vers la page ville", (_n, ville, s) => {
     const lien = lienVilleComplement(ville, s);
     expect(lien).toEqual({
       href: hrefVilleComplement(ville.region, ville.slug),
       nom: ville.nom,
     });
-    expect(rendre(lien)).toContain(`>l’IA à ${ville.nom}</a>`);
+    const h = rendre(lien);
+    expect(h).toContain(`>l’IA à ${ville.nom}</a> : voir la page locale.</p>`);
+    expect(h).not.toContain("par-ville");
   });
 });

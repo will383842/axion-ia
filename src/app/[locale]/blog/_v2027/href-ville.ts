@@ -9,21 +9,25 @@ export function hrefVilleComplement(region: string, slug: string): string {
   return `/fr/implantations/${region}/${slug}`;
 }
 
+/** « formation(s) » ou « formateur(s) » en mot entier du slug (ni « transformation » ni « information »). */
+const SUJET_FORMATION = /(^|-)(formations?|formateurs?)(-|$)/;
+
 /**
- * Le lien du complément « ville », adresse et ancre ensemble. Article de formation (slug) sur
- * une ville qui a une page de référence : vers la page formation ; sinon la page implantation.
+ * Le complément « ville » : toujours la page implantation ; en plus, pour un article de
+ * formation sur une ville qui a une page de référence, la page formation de la ville.
  */
 export function lienVilleComplement(
   ville: { readonly region: string; readonly slug: string; readonly nom: string },
   slugArticle: string,
-): { href: string; nom: string; ancre?: string } {
-  if (/formation|formateur/.test(slugArticle) && aPageDeReference(ville.slug)) {
-    const [formation] = liensReference({ slug: ville.slug, nameFr: ville.nom });
-    return {
+): { href: string; nom: string; formation?: { href: string; ancre: string } } {
+  const lien = { href: hrefVilleComplement(ville.region, ville.slug), nom: ville.nom };
+  if (!SUJET_FORMATION.test(slugArticle) || !aPageDeReference(ville.slug)) return lien;
+  const [formation] = liensReference({ slug: ville.slug, nameFr: ville.nom });
+  return {
+    ...lien,
+    formation: {
       href: `/fr${formation!.href}`,
-      nom: ville.nom,
       ancre: `la formation IA en entreprise ${aVille(ville.nom)}`,
-    };
-  }
-  return { href: hrefVilleComplement(ville.region, ville.slug), nom: ville.nom };
+    },
+  };
 }
