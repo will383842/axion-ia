@@ -30,7 +30,8 @@ import { coordonneesCommunes, type IdentiteParrainage } from "./parrainage";
 
 /** Paramètre d'adresse que la page de candidature transmet à `enregistrerPresentation`. */
 export const PARAMETRE_PRESENTATION = "presente-par";
-const PAGE_CANDIDATURE = "/fr/apporteur-affaires";
+/** La page qui PORTE le formulaire : le code est dans son adresse, il arrive avec la candidature. */
+const PAGE_CANDIDATURE = "/fr/devenir-commercial-ia/candidature";
 const MOTIF_AUTO_PRESENTATION = "auto-présentation";
 
 /** Les DEUX seuls états que l'article 4.6 du contrat permet de montrer à celui qui présente. */
@@ -165,7 +166,7 @@ export async function enregistrerPresentation(c: CandidaturePresentee): Promise<
 
     const ip = hashIp(ipDepuisEntetes(c.entetes));
     const limite = await checkRateLimit(`presentation:${ip ?? "inconnue"}`, {
-      limit: 10,
+      limit: 20,
       windowSec: 3600,
       surPanne: "laisser-passer",
     });

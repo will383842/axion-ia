@@ -3,7 +3,13 @@
  * (ni cookie, ni stockage) : l'adresse seule le porte.
  */
 
-import { PARAMETRE_PRESENTATION } from "@/features/apporteurs-reseau/presentation-lien";
+import { after } from "next/server";
+
+import {
+  enregistrerPresentation,
+  PARAMETRE_PRESENTATION,
+  type CandidaturePresentee,
+} from "@/features/apporteurs-reseau/presentation-lien";
 
 /** `adresse` : une adresse entière (en-tête `referer`) ou une requête seule (`?…`). Sans code : `null`. */
 export function codeDeLAdresse(adresse: string | null | undefined): string | null {
@@ -13,5 +19,17 @@ export function codeDeLAdresse(adresse: string | null | undefined): string | nul
     return new URL(adresse, "https://exemple.invalid").searchParams.get(PARAMETRE_PRESENTATION);
   } catch {
     return null;
+  }
+}
+
+/**
+ * Enregistre « présenté par » APRÈS la réponse : une base lente ne fait jamais attendre la candidature, ni ses
+ * e-mails. `enregistrerPresentation` ne lève jamais. Hors d'une requête (`after` refuse), l'écriture part détachée.
+ */
+export function presenterApresLaReponse(c: CandidaturePresentee): void {
+  try {
+    after(() => enregistrerPresentation(c));
+  } catch {
+    void enregistrerPresentation(c);
   }
 }

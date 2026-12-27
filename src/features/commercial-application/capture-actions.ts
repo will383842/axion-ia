@@ -46,7 +46,6 @@
 "use server";
 
 import { rattacherOrphelinsDeLaFiche } from "@/server/calendly/rattachement-orphelins";
-import { enregistrerPresentation } from "@/features/apporteurs-reseau/presentation-lien";
 import { ORIGINE_ECRAN_1_DOSSIER } from "@/lib/contact/accuse-attendu";
 import { headers, cookies } from "next/headers";
 import * as Sentry from "@sentry/nextjs";
@@ -72,7 +71,7 @@ import {
   LEAD_APPORTEUR_ETAPE,
   captureDossierSchema,
 } from "@/lib/commercial-application/lead-apporteur";
-import { codeDeLAdresse } from "./code-presentation";
+import { codeDeLAdresse, presenterApresLaReponse } from "./code-presentation";
 import {
   planifierKitDossierCommence,
   planifierRelancesLeadApporteur,
@@ -181,8 +180,8 @@ export async function capturerContactDossierAction(
 
     // La PREMIÈRE ligne de la personne est celle-ci : sans cet appel, la candidature envoyée ensuite la trouverait
     // « déjà connue » et le code ne serait jamais enregistré.
-    // « Présenté par » : hors transaction, ne lève jamais, sans effet réglage éteint ou sans code.
-    await enregistrerPresentation({
+    // « Présenté par » : après la réponse, ne lève jamais, sans effet réglage éteint ou sans code.
+    presenterApresLaReponse({
       submissionId: submission.id,
       codeDuLien: codeDeLAdresse((await headers()).get("referer")),
       candidat: { email: d.email, telephone: d.telephone },

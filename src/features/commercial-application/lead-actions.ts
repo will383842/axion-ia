@@ -31,7 +31,6 @@
 "use server";
 
 import { rattacherOrphelinsDeLaFiche } from "@/server/calendly/rattachement-orphelins";
-import { enregistrerPresentation } from "@/features/apporteurs-reseau/presentation-lien";
 import { headers, cookies } from "next/headers";
 import * as Sentry from "@sentry/nextjs";
 import { prisma } from "@/lib/prisma";
@@ -68,7 +67,7 @@ import {
 } from "@/lib/commercial-application/lead-apporteur";
 import { signalerHoneypot } from "@/lib/security/honeypot-observable";
 import { envoyerLeadMeta } from "@/server/meta/conversions-api";
-import { codeDeLAdresse } from "./code-presentation";
+import { codeDeLAdresse, presenterApresLaReponse } from "./code-presentation";
 import { planifierRelancesLeadApporteur } from "./relances-lead-apporteur";
 
 export type LeadApporteurState =
@@ -224,8 +223,8 @@ export async function submitLeadApporteurAction(
     // Rendez-vous déjà pris par cette personne (avant sa fiche) : rattachement rétroactif. Ne lève jamais.
     await rattacherOrphelinsDeLaFiche(submission.id);
 
-    // « Présenté par » : hors transaction, ne lève jamais, sans effet réglage éteint ou sans code.
-    await enregistrerPresentation({
+    // « Présenté par » : après la réponse, ne lève jamais, sans effet réglage éteint ou sans code.
+    presenterApresLaReponse({
       submissionId: submission.id,
       codeDuLien: codeDeLAdresse(d.contexte?.query),
       candidat: { email: d.email, telephone: d.telephone },

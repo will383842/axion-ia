@@ -18,6 +18,16 @@ const lireCarte = vi.fn(async (_a: unknown): Promise<null> => {
 const presenter = vi.fn();
 const signaler = vi.fn();
 let referer: string | null = null;
+/** Ce que `after` a reçu : joué par `apresLaReponse`, comme Next le fait une fois la réponse partie. */
+const apres: Array<() => unknown> = [];
+async function apresLaReponse(): Promise<void> {
+  for (const tache of apres.splice(0)) await tache();
+}
+
+vi.mock("next/server", async (original) => ({
+  ...(await original<typeof import("next/server")>()),
+  after: (tache: () => unknown) => void apres.push(tache),
+}));
 
 vi.mock("@/features/apporteurs-reseau/presentation-lien", async (original) => {
   const reel = await original<typeof import("@/features/apporteurs-reseau/presentation-lien")>();
@@ -86,6 +96,7 @@ vi.mock("@/lib/security/email-hash", () => ({ hashEmailForLookup: () => "emprein
 const { submitLeadApporteurAction } = await import("../lead-actions");
 const { submitCommercialApplicationAction } = await import("../actions");
 const { capturerContactDossierAction } = await import("../capture-actions");
+const { codeDeLAdresse } = await import("../code-presentation");
 
 const contact = { email: "nadia@example.com", telephone: "06 12 34 56 78" };
 
@@ -155,6 +166,7 @@ const CHEMINS: Record<string, (code: string | null) => Promise<{ ok: boolean }>>
 beforeEach(() => {
   vi.clearAllMocks();
   referer = null;
+  apres.length = 0;
   vi.stubEnv("APPORTEUR_CHALLENGES_COOPTATION_ENABLED", "true");
 });
 afterEach(() => vi.unstubAllEnvs());
@@ -162,6 +174,9 @@ afterEach(() => vi.unstubAllEnvs());
 describe.each(Object.entries(CHEMINS))("« présenté par » — %s", (_nom, envoyer) => {
   it("transmet le code de l'adresse, après la création de la ligne", async () => {
     expect(await envoyer(CODE)).toMatchObject({ ok: true });
+    // La candidature a déjà sa réponse : rien n'a encore été lu ni écrit pour « présenté par ».
+    expect(presenter).not.toHaveBeenCalled();
+    await apresLaReponse();
     expect(presenter).toHaveBeenCalledTimes(1);
     expect(presenter.mock.calls[0]?.[0]).toMatchObject({
       submissionId: ID,
@@ -173,26 +188,37 @@ describe.each(Object.entries(CHEMINS))("« présenté par » — %s", (_nom, env
 
   it("une panne de l'enregistrement ne bloque pas la candidature", async () => {
     expect((await envoyer(CODE)).ok).toBe(true);
+    await apresLaReponse();
     expect(lireCarte).toHaveBeenCalled();
     expect(signaler).toHaveBeenCalled();
   });
 
   it("sans code : rien n'est lu", async () => {
     expect((await envoyer(null)).ok).toBe(true);
+    await apresLaReponse();
     expect(lireCarte).not.toHaveBeenCalled();
   });
 
   it("réglage éteint : rien n'est lu, même avec un code", async () => {
     vi.stubEnv("APPORTEUR_CHALLENGES_COOPTATION_ENABLED", "false");
     expect((await envoyer(CODE)).ok).toBe(true);
+    await apresLaReponse();
     expect(lireCarte).not.toHaveBeenCalled();
   });
+});
+
+describe("code porté par l'adresse", () => {
+  it.each([null, "", "http://[", "https://exemple.invalid/fr", "?utm_source=x"])(
+    "sans code lisible (%s) : null, sans lever",
+    (adresse) => expect(codeDeLAdresse(adresse)).toBeNull(),
+  );
 });
 
 describe("personne déjà capturée", () => {
   it("la capture à l'écran 1 ne présente pas une ligne qu'elle n'a pas créée", async () => {
     existante.mockResolvedValueOnce({ id: ID });
     await CHEMINS["capture à l'écran 1"]!(CODE);
+    await apresLaReponse();
     expect(creer).not.toHaveBeenCalled();
     expect(presenter).not.toHaveBeenCalled();
   });

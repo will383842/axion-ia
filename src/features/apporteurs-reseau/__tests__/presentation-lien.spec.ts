@@ -148,6 +148,7 @@ describe("le lien personnel", () => {
   it("ne porte que le code tiré au hasard : rien de l'apporteur n'est montré au visiteur", async () => {
     const lien = await lienPresentation(A);
     expect(lien).toBe(urlPresentation(CODE_A));
+    expect(new URL(lien!).pathname).toBe("/fr/devenir-commercial-ia/candidature");
     expect(new URL(lien!).search).toBe(`?presente-par=${CODE_A}`);
     expect(lien).not.toMatch(/alix|durand|exemple\.invalid/i);
   });
@@ -182,7 +183,7 @@ describe("le lien personnel", () => {
       codeDuLien: CODE_A,
     });
     expect(h.limite).toHaveBeenCalledWith(expect.stringMatching(/^presentation:[0-9a-f]{16,}$/), {
-      limit: 10,
+      limit: 20,
       windowSec: 3600,
       surPanne: "laisser-passer",
     });
