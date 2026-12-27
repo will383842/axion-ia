@@ -99,7 +99,7 @@ describe("porteABlancPourFiche", () => {
   it("panne de lecture : échec ouvert (le worker reste le point final)", async () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
     reviewFindUnique.mockRejectedValue(new Error("base"));
-    expect(await porteABlancPourFiche("rev-1")).toEqual({ retenue: false });
+    expect(await porteABlancPourFiche("rev-1")).toEqual({ retenue: false, illisible: true });
     expect(warn).toHaveBeenCalled();
     warn.mockRestore();
   });
