@@ -946,6 +946,20 @@ export interface RecomptePrime {
 }
 
 /**
+ * Les ventes de tout le réseau, telles que le recompte les compte. Elles dépendent du réseau, pas du
+ * challenge : une page qui affiche plusieurs challenges peut les lire une seule fois.
+ */
+export async function lireVentes(
+  avecAutoAchat: boolean,
+  avecFormations: boolean,
+  paliersActifs: boolean,
+): Promise<JourneeLue[]> {
+  const toutes = (await lireJournees(avecAutoAchat, avecFormations)).lues;
+  // Origine des ventes (allumée avec les paliers), si le règlement du challenge la demande.
+  return paliersActifs ? sansFormationsNonConfirmees(await marquerVentesAxion(toutes)) : toutes;
+}
+
+/**
  * Recompter un apporteur avec la MÊME source et la MÊME règle que le constat, sans rien écrire.
  * Une source manquante ou incomplète LÈVE (le clic refuse, rien n'est validé) ; un apporteur hors
  * du compte rend `{ nbJournees: 0, atteintLe: null, preuves: [] }`.
@@ -969,6 +983,11 @@ export async function recompterPrime(
   apporteurId: string,
   /** Prime rétablie par une personne : l'avoir d'une commande mixte est porté sur l'autre prestation. */
   retablie = false,
+  /**
+   * Ventes déjà lues pour la page (auto-achats marqués, formations comprises, paliers allumés). La
+   * validation et le constat ne le passent jamais : ils relisent.
+   */
+  ventes?: () => Promise<JourneeLue[]>,
 ): Promise<RecomptePrime> {
   const prixMinimumCents = conditionDePrix(challenge.reglement, challenge.prixNetMinimumCents);
   if (prixMinimumCents === "illisible") {
@@ -980,14 +999,13 @@ export async function recompterPrime(
   const paliersActifs = challengesPaliersActifs();
   const produits = paliersActifs ? produitsQuiComptent(challenge) : (["journee-ia"] as const);
   if (!produits) throw new Error("liste des produits du challenge illisible");
-  const toutes = (await lireJournees(excluAutoAchat, produits.includes("formation"))).lues;
-  // Origine des ventes (allumée avec les paliers), si le règlement du challenge la demande.
+  const brutes = ventes
+    ? await ventes()
+    : await lireVentes(excluAutoAchat, produits.includes("formation"), paliersActifs);
+  // Les décisions à la main sont propres à CE challenge : posées après la lecture, partagée entre challenges.
   const lues = paliersActifs
-    ? appliquerDecisions(
-        await sansFormationsNonConfirmees(await marquerVentesAxion(toutes)),
-        challenge.id ? await lireDecisionsJournees(challenge.id) : [],
-      )
-    : toutes;
+    ? appliquerDecisions(brutes, challenge.id ? await lireDecisionsJournees(challenge.id) : [])
+    : brutes;
   const periode: Periode = {
     debutLe: jour(challenge.debutLe),
     finLe: finEffectiveDe(challenge),
@@ -1061,7 +1079,20 @@ export function produitsDuConstat(
  * par la validation d'une prime : l'un ne doit pas payer ce que l'autre refuse de recompter.
  */
 export function niveauxPubliesIntacts(
-  f: Prisma.ChallengeApporteurGetPayload<object>,
+  f: Pick<
+    Prisma.ChallengeApporteurGetPayload<object>,
+    | "titre"
+    | "debutLe"
+    | "finLe"
+    | "paiementJusquAu"
+    | "produit"
+    | "critere"
+    | "seuil"
+    | "primeHtCents"
+    | "reglement"
+    | "affiche"
+    | "reglementSha256"
+  >,
   paliers: readonly Palier[],
 ): boolean {
   return verifierEmpreinteChallenge(

@@ -16,7 +16,11 @@ import { prisma } from "@/lib/prisma";
 
 import { compterParApporteur, type JourneeLue, type PreuveJournee } from "./challenge-constat";
 import { lirePaliersDeLaVersion, niveauDe } from "./challenge-paliers";
-import { jourParisDe, journeesAuPrixMinimum } from "./challenge-regles";
+import {
+  jourParisDe,
+  journeesAuPrixMinimum,
+  reglementExclutToutDecompte,
+} from "./challenge-regles";
 import {
   explicationsActives,
   lireVentesDuChallenge,
@@ -34,10 +38,6 @@ import { signalerErreurReseau } from "./signaler";
 
 /** Les ventes écartées pour leur seule date ne sont montrées que près de la période. */
 export const JOURS_AUTOUR_DE_LA_PERIODE = 31;
-
-/** Le règlement du challenge dit-il qu'aucun décompte n'est communiqué ? Dans le doute, on n'en montre pas. */
-export const reglementExclutToutDecompte = (reglement: string): boolean =>
-  /aucun décompte/.test(reglement.normalize("NFC").replace(/\s+/g, " ").toLowerCase());
 
 export type MotifEcart =
   | "hors_periode"

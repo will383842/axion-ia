@@ -18,11 +18,12 @@ vi.mock("next-intl/server", () => ({ setRequestLocale: vi.fn() }));
 vi.mock("@/i18n/routing", () => ({ routing: { locales: ["fr", "en"] } }));
 vi.mock("next/dynamic", () => ({ default: () => () => null }));
 vi.mock("@/server/equipe/retrait/retrait", () => ({
-  MESSAGE_NEUTRE_RETRAIT: "Message neutre retrait.",
+  SUITE_MESSAGE_NEUTRE_RETRAIT: "Suite neutre retrait.",
   lireLienRetrait: m.lireLienRetrait,
 }));
 vi.mock("@/server/equipe/questionnaire/questionnaire", () => ({
   MESSAGE_NEUTRE: "Message neutre questionnaire.",
+  SUITE_MESSAGE_NEUTRE: "Suite neutre questionnaire.",
   lireInvitation: m.lireInvitation,
 }));
 vi.mock("@/server/actions/equipe/retrait", () => ({ retirerParLienAction: m.retirer }));

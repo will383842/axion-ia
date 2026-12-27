@@ -99,9 +99,16 @@ Inventaire du 27/12/2026, fait en lisant toutes les colonnes de `prisma/schema.p
 
 Une ligne sans empreinte (demande, candidature, changement d'apporteur) est relue en clair pour recalculer la sienne. Une adresse ou une empreinte neutralisée ne relie jamais deux personnes. Adresse illisible, lignes trop nombreuses ou lecture impossible : refus.
 
-**Fiches vidées par un effacement.** Une fiche liée à la personne dont l'adresse a été remplacée ne mène plus à cette adresse : refus, et texte du brouillon masqué. Comptent : `submissions`, `calendly_events`, `trainees`, `trainers` et ses lignes `document_recipients`, `apporteurs_reseau` (ou un changement d'adresse confirmé vidé, `efface_at`), et une participation (`rencontre_participants`) d'un contact renommée « Personne effacée ». Un dossier apporteur jamais engagé, effacé par ménage (`efface_le`), ne compte pas. L'adresse du réservant d'un rendez-vous n'est suivie que si ce rendez-vous est rattaché à la personne.
+**Fiches vidées par un effacement.** Une fiche liée à la personne dont l'adresse a été remplacée ne mène plus à cette adresse : refus, et texte du brouillon masqué. Comptent : `submissions`, `calendly_events`, `trainees`, `trainers` et ses lignes `document_recipients`, `apporteurs_reseau` (ou un changement d'adresse confirmé vidé, `efface_at`), et une participation (`rencontre_participants`) d'un contact renommée « Personne effacée ». Un contact client (`client_contacts`) dont le nom vaut « Personne effacée » compte aussi, même sans aucun rendez-vous. Un dossier apporteur jamais engagé, effacé par ménage (`efface_le`), ne compte pas. L'adresse du réservant d'un rendez-vous n'est suivie que si ce rendez-vous est rattaché à la personne.
 
 `rgpd_demandes` (demandes des stagiaires) est lue à la composition et au départ, sans rien écrire : suppression demandée ou traitée = refus ; demande d'accès ou suppression refusée = pas de blocage ; type ou état inconnu, ou lecture impossible = refus (`src/server/email-manuel/suppression-stagiaire.ts`).
+
+**Trace durable d'un effacement** (`empreintes_interdites`, `src/server/email-manuel/trace-effacement.ts`). Chaque geste d'effacement y écrit des empreintes (adresses et fiches de la personne), jamais une adresse. Seul le bouton la lit, à la composition, au départ et pour masquer un brouillon ; les convocations, factures et autres envois ne changent pas. Un ménage (dossier apporteur jamais engagé, page « Équipe », retrait d'une personne ou d'un client, purge à 24 mois, demande supprimée pour un autre motif que « Demande de la personne ») n'écrit que si la personne était déjà opposée ou effacée. Une personne effacée qui revient d'elle-même reste bloquée tant que le blocage n'est pas levé.
+
+- **Durée et base légale** : à confirmer avant la mise en service. Aucune suppression automatique dans l'état actuel.
+- **Trace incomplète** (tous les liens n'ont pas pu être lus) : l'effacement a eu lieu, et **tous** les envois du bouton sont refusés (cause au journal) jusqu'à vérification et levée.
+- **Lever une erreur**, sans jamais supprimer la ligne : `UPDATE empreintes_interdites SET levee_le = now() WHERE origine = '<origine>' AND cible_id = '<identifiant>';`, puis une ligne au journal d'activité. Si la personne a aussi une demande de suppression ou une fiche vidée, lever la trace ne suffit pas. Un nouveau geste d'effacement repose la trace levée.
+- **Effacements faits avant cette table** : `tsx scripts/reprise-effacements-passes.ts` (à blanc par défaut, des nombres seulement ; `--appliquer` sur décision du fondateur). Le reste se reprend à la main à partir des demandes reçues, avec « Mettre une adresse à l'écart » dans Conformité RGPD, une fois par adresse connue ; ce geste coupe **tous** les envois, pas seulement le bouton.
 
 **Écartées**, avec la raison :
 
@@ -129,9 +136,12 @@ Une ligne sans empreinte (demande, candidature, changement d'apporteur) est relu
 **Limites acceptées**
 
 - **Changement d'apporteur annulé (`annulee_retour`) : non suivi.** La personne a déclaré que le changement n'était pas d'elle, donc la nouvelle adresse peut être celle d'un tiers. Si elle était en réalité la sienne, une demande posée sur cette seule adresse n'est pas vue depuis l'ancienne. Rien en base ne distingue les deux cas.
-- **Copies figées non lues** : adresse du signataire (`emargement_signatures`, `document_signatures`, `coaching_seance_signatures`, jetons de signature et d'émargement) et journaux d'envoi (`email_logs`, `email_outbox`, `emails_suivi`, `emails_zoho_envoyes`). Elles peuvent porter une ancienne adresse de stagiaire que sa fiche n'a plus.
+- **Copies figées non lues** : adresse du signataire (`document_signatures`, `coaching_seance_signatures`, jetons de signature et d'émargement, feuilles de présence sans inscription) et journaux d'envoi (`email_logs`, `email_outbox`, `emails_suivi`, `emails_zoho_envoyes`). Elles peuvent porter une ancienne adresse de stagiaire que sa fiche n'a plus. Seule exception : les feuilles de présence signées par un stagiaire (`emargement_signatures` avec inscription), lues sans jamais être modifiées.
 - **Adresse que la base n'a plus** : ancienne adresse d'un stagiaire ou d'un rendez-vous à qui rien n'a été écrit d'ici, avant-dernière adresse d'un formateur, demande liée dont l'adresse a déjà été effacée.
-- **Stagiaire déjà anonymisé** : sa fiche ne porte plus son adresse. Sa demande traitée n'est retrouvée depuis une autre fiche que si un e-mail lui avait été écrit depuis la sienne.
+- **Stagiaire déjà anonymisé** : sa fiche ne porte plus son adresse. Il n'est retrouvé depuis une autre fiche que s'il a signé une feuille de présence, ou si un e-mail lui avait été écrit depuis la sienne.
+- **Adresse remplacée ou retirée d'une fiche qui reste** : pour l'adresse d'un stagiaire, l'adresse vidée d'un contact de facturation et l'adresse perdue d'un formateur, une trace est posée si la personne était déjà opposée ou effacée ; si elle ne peut pas l'être, l'adresse n'est pas modifiée. Non couverts : la suppression d'une ligne de l'annuaire des documents (`document_recipients`), et les adresses remplacées avant cette version.
+- **Faute de frappe sur l'adresse d'un tiers opposé** : la corriger pose la trace sur la bonne personne, qui reste bloquée tant que le blocage n'est pas levé à la main.
+- **Opposition reçue après la correction** : une opposition enregistrée sur l'ancienne adresse après son remplacement (ou pendant l'écriture) n'est pas reliée à la nouvelle.
 - **Adresse partagée** : elle relie ses porteurs. L'opposition de l'un bloque les autres ; c'est voulu.
 
 ## 2. Ligne à importer dans Conformité RGPD
@@ -184,6 +194,8 @@ La clé d'une activité s'écrit `id` dans le fichier et devient `cle` en base. 
 
 À faire **avant** la première étape :
 
+**Avant la fusion de F15, déjà** (et pas seulement avant l'allumage) : corriger une adresse (stagiaire, contact de facturation, formateur) suit la personne même bouton éteint. Un suivi impossible refuse la correction, y compris pour une personne non opposée. Il faut donc, avant cette fusion : les trois comptages ci-dessous (demandes, candidatures liées, changements d'adresse d'apporteur) sans ligne illisible et sous 2 000, à relire juste avant de fusionner ; et la migration `20261227090000_empreintes_interdites` passée en production.
+
 - **Règle des 23 h du worker, à coder.** Le verrou d'envoi dure 24 heures. Si le worker s'arrête en plein envoi et ne revient qu'après, une tâche reprise peut renvoyer l'e-mail, et la ligne peut dire à tort « rien n'est parti ». La veille applique déjà cette règle (`PREUVE_ABSENCE_VERROU_MS` dans `src/server/email/veille-reponses-en-cours.ts`), pas le worker.
 - **Migration `20261226100000_emails_manuels_projet_origine`.** Dès que le code qui la porte est en ligne, vérifier en production qu'elle est passée. `src/server/email-manuel/envoyer.ts` lit la ligne entière : une colonne absente ferait échouer tous les envois.
 - **Masquage d'un ancien lien `op1`, à corriger dans le code.** Les stagiaires étant ouverts par #5044, `masquerAdresseDansTexte` (`src/lib/rgpd-erase.ts`) doit aussi retirer l'adresse codée dans le lien.
@@ -199,6 +211,8 @@ SELECT count(*) FROM apporteur_changements_email WHERE statut = 'confirmee'
   AND ancien_email IS NOT NULL AND (ancien_email_hash IS NULL OR ancien_email_hash = '');
 ```
 
+- **Table des empreintes.** `prisma migrate status` à jour (migration `20261227090000_empreintes_interdites`) : table absente, le bouton refuse tout et les effacements échouent. Aucune trace incomplète, résultat attendu `0` : `SELECT count(*) FROM empreintes_interdites WHERE NOT complete AND levee_le IS NULL;`
+- **Durée et base légale des empreintes** : à confirmer avant la mise en service.
 - Les autres points de la liste privée « à faire avant tout allumage » du chantier.
 
 ### Les trois variables

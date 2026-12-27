@@ -100,7 +100,8 @@ export async function lireSignalements(
    * par défaut, car les décisions (`entrepriseLibre`, contact automatique) testent `signalements.length > 0` :
    * cette indication ne doit changer aucune décision.
    */
-  options: { avecDejaCliente?: boolean } = {},
+  // `sansApporteur` : l'appelant n'a pas à connaître l'occupant ; son nom n'est ni lu ni déchiffré.
+  options: { avecDejaCliente?: boolean; sansApporteur?: boolean } = {},
 ): Promise<Signalement[]> {
   const out: Signalement[] = [];
   const enGrace = await lireIdsEnGrace(maintenant);
@@ -120,7 +121,7 @@ export async function lireSignalements(
         statut: true,
         recueAt: true,
         protegeeJusquAt: true,
-        apporteur: { select: { prenom: true, nom: true } },
+        ...(options.sansApporteur ? {} : { apporteur: { select: { prenom: true, nom: true } } }),
       },
     }),
     prisma.client.findMany({ where: { siren }, select: { id: true, siret: true, statut: true } }),
@@ -148,7 +149,7 @@ export async function lireSignalements(
     if (!memePerimetre(etablissement, etabs.get(p.id)!)) continue;
     out.push({
       type: "deja_presentee",
-      apporteur: nomComplet(p.apporteur.prenom, p.apporteur.nom),
+      apporteur: p.apporteur ? nomComplet(p.apporteur.prenom, p.apporteur.nom) : "",
       statut: enFenetre ? "reservee" : (p.statut as "reservee" | "confirmee"),
       jusquAu: p.protegeeJusquAt,
     });

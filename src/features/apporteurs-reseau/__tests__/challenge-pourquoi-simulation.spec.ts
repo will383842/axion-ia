@@ -34,10 +34,13 @@ import { constaterChallenges } from "../challenge-constat";
 import {
   expliquerPrime,
   expliquerPrimePourApporteur,
-  reglementExclutToutDecompte,
   type ExplicationPrime,
 } from "../challenge-pourquoi";
-import { empreinteChallenge, MOTIF_REFUS_RECOMPTE } from "../challenge-regles";
+import {
+  empreinteChallenge,
+  MOTIF_REFUS_RECOMPTE,
+  reglementExclutToutDecompte,
+} from "../challenge-regles";
 import { simulerChallenge } from "../challenge-simulation";
 
 const APRES = new Date("2027-01-01T08:00:00Z"); // 1er janvier, Paris

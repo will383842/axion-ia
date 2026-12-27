@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
+import type { MesureGoogle } from "@/features/pages-apporteurs/vagues/etat";
+
 import { mesureDue, mesurerGoogle, type DepsMesure } from "../google";
 
 const PAGES = Array.from({ length: 10 }, (_, i) => ({ slug: `p${i}`, url: `https://x/p${i}` }));
@@ -60,6 +62,29 @@ describe("mesure Google", () => {
       const m = await mesurerGoogle(deps({ precedente, maintenant: lendemain, ...p }));
       expect(m).toMatchObject({ etat: "indisponible", derniereReussite: "2027-01-10" });
     }
+  });
+
+  it("mesure coupée en route : les réponses reçues sont gardées, l'essai suivant finit le reste", async () => {
+    const pages = Array.from({ length: 25 }, (_, i) => ({ slug: `p${i}`, url: `https://x/p${i}` }));
+    const gardees: MesureGoogle[] = [];
+    const enregistrer = async (m: MesureGoogle) => void gardees.push(m);
+    const fin = await mesurerGoogle(deps({ pages, enregistrer }));
+    expect(gardees.map((m) => Object.keys(m.pages).length)).toEqual([10, 20]);
+    expect(gardees.every((m) => m.etat === "indisponible" && m.essais === 1)).toBe(true);
+    expect(fin).toMatchObject({ etat: "ok", essais: 1 });
+
+    const reserver = vi.fn(async (n: number) => n);
+    const reprise = await mesurerGoogle(deps({ pages, reserver, precedente: gardees[1]! }));
+    expect(reserver).toHaveBeenCalledWith(5);
+    expect(reprise).toMatchObject({ etat: "ok", essais: 2 });
+    expect(Object.keys(reprise.pages)).toHaveLength(25);
+  });
+
+  it("enregistrement en panne : la mesure va au bout", async () => {
+    const enregistrer = async () => {
+      throw new Error("base en panne");
+    };
+    expect((await mesurerGoogle(deps({ enregistrer }))).etat).toBe("ok");
   });
 
   it("nouvel essai le même jour : seulement les pages sans réponse", async () => {

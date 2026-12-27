@@ -189,7 +189,7 @@ export function CorpsPrestationVille2027({
               <Titre
                 niveau={2}
                 id="pv-journee"
-                texte={{ avant: "Pour commencer : la ", accent: "Journée IA" }}
+                texte={{ avant: "Pour commencer\u00a0: la ", accent: "Journée IA" }}
               />
               <p className="pv-prix">
                 {outreMer ? FORMULE_TARIF_OUTRE_MER : remplacerJetons("{{PRIX}}")}
@@ -253,7 +253,7 @@ export function CorpsPrestationVille2027({
             <Titre
               niveau={2}
               id="pv-appel"
-              texte={{ avant: "Une prestation ", accent: a, apres: " : parlons-en ?" }}
+              texte={{ avant: "Une prestation ", accent: a, apres: "\u00a0: parlons-en\u00a0?" }}
             />
             <p className="p27-micro">
               Un échange, en visio ou par téléphone, gratuit et sans engagement.
