@@ -409,6 +409,26 @@ describe.skipIf(!jetable)("entrants et prime à la main sur Postgres réel", () 
     expect(await du()).toBe(11_100);
   });
 
+  it("la carte de l'apporteur compte comme le constat : entrant, puis prime à la main", async () => {
+    vi.stubEnv("APPORTEUR_CHALLENGES_ESPACE_ENABLED", "true");
+    vi.stubEnv("APPORTEUR_ESPACE_V10_ENABLED", "true");
+    const { avancementChallenge } =
+      await import("@/features/apporteurs-reseau/challenge-avancement");
+    const carte = async () => {
+      const r = await avancementChallenge(a1, dec, new Date(FEVRIER));
+      return r.etat === "ok" ? { nombre: r.ligne.releve.nombre, prime: r.ligne.prime } : r.etat;
+    };
+    const juste = { nombre: 2, prime: { etat: "enregistree", montantHtCents: 11_100 } };
+    await decembreEtJanvier([[20, 22_200]]);
+    await ventes("2027-01-12", 2);
+    await constater();
+    expect(await carte()).toEqual(juste);
+    a1 = await nouvelApporteur("2026-12-01");
+    const v = await vente("2027-02-10", 2);
+    expect(await aLaMain(dec, [v.numero])).toEqual({ ok: true });
+    expect(await carte()).toEqual(juste);
+  });
+
   it("prime à la main, client remboursé avant le virement : à reprendre, somme gelée", async () => {
     await decembreEtJanvier();
     const v = await vente("2027-02-10", 2);

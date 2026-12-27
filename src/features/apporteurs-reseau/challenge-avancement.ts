@@ -22,6 +22,7 @@ import {
   attenteApresRapport,
   challengeConstatable,
   estPrimeRetablie,
+  fenetreDeLaPrime,
   jourParisDe,
   reglementExclutToutDecompte,
   type StatutChallenge,
@@ -422,6 +423,10 @@ async function calculer(
       produit: true,
       produitsEligibles: true,
       prixNetMinimumCents: true,
+      dureeIndividuelleJours: true,
+      departAuPlusTotLe: true,
+      entrantsDepuis: true,
+      entrantsJusquAu: true,
       critere: true,
       affiche: true,
       reglementSha256: true,
@@ -458,10 +463,28 @@ async function calculer(
   // Une prime rétablie par une personne se recompte comme à la validation.
   const enBase = await prisma.challengePrime.findFirst({
     where: { challengeId: c.id, apporteurId },
-    select: { motif: true },
+    select: {
+      motif: true,
+      creeePar: true,
+      preuves: true,
+      fenetreDebutLe: true,
+      fenetreFinLe: true,
+      fenetrePaiementJusquAu: true,
+    },
   });
+  // Sa fenêtre enregistrée et, créée à la main, ses seules pièces : comme au constat et au clic.
+  const propres = {
+    fenetreEnregistree: enBase ? fenetreDeLaPrime(enBase) : null,
+    ...(enBase?.creeePar
+      ? {
+          pieces: (Array.isArray(enBase.preuves) ? enBase.preuves : []).map((p) =>
+            String((p as { numero?: unknown }).numero),
+          ),
+        }
+      : {}),
+  };
   const recompte = await recompterPrime(
-    { ...c, seuil: paliers[0]!.seuil },
+    { ...c, seuil: paliers[0]!.seuil, ...propres },
     apporteurId,
     estPrimeRetablie(enBase?.motif),
     () => ventesUneSeuleFois(maintenant),
