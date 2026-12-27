@@ -1,0 +1,354 @@
+{
+  "slug": "teleprospecteur-apporteur-d-affaires",
+  "misAJour": "2026-12-27",
+  "titre": "Téléprospecteur : devenir apporteur d'affaires ?",
+  "description": "Téléprospecteur salarié ou indépendant : ce qui vous est ouvert chez Axion-IA.com, sans campagne d'appels et sans les fichiers de votre employeur.",
+  "h1": "Téléprospecteur : devenir apporteur d'affaires ?",
+  "h1Accent": "Téléprospecteur",
+  "reponse": "Oui, avec un SIREN actif, et si votre contrat de travail le permet quand vous êtes salarié. Aucune campagne d'appels pour Axion-IA.com, aucun contact tiré des fichiers de votre employeur.",
+  "chapo": "Vous savez ouvrir une conversation avec un dirigeant. Ici, ce savoir-faire sert autrement : peu de contacts, choisis, et chacun d'accord.",
+  "fil": "Téléprospecteur et apport d'affaires",
+  "illustration": {
+    "nom": "carnet",
+    "mots": ["Pas de liste à appeler", "Des contacts choisis"],
+    "taille": "pme"
+  },
+  "sections": [
+    {
+      "id": "depart",
+      "intertitre": "Qu'est-ce qui change par rapport à votre métier ?",
+      "accent": "change",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "coches",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "a effectivement rencontré ou joint un"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "les envois de messages en masse ou automatisés non sollicités"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Aucun versement ne peut intervenir sans numéro SIREN valide **et actif**"
+          }
+        ],
+        "points": [
+          "Aucun volume d'appels n'est attendu, ni script, ni objectif.",
+          "Vous ne déclarez qu'une entreprise dont vous avez rencontré ou joint un responsable.",
+          "Les fichiers de votre employeur et de ses donneurs d'ordre restent hors jeu.",
+          "Les envois de messages en masse ou automatisés sont interdits par le contrat.",
+          "Un numéro SIREN actif est demandé pour signer."
+        ]
+      }
+    },
+    {
+      "id": "salarie",
+      "intertitre": "Salarié d'un centre d'appels : que relire ?",
+      "accent": "Salarié",
+      "fond": "sable",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "auprès de son employeur, de son"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "ni à une clause de non-concurrence ou d'exclusivité"
+          }
+        ],
+        "paragraphes": [
+          "La fiche officielle sur le cumul le rappelle : la loyauté envers l'employeur vaut même sans clause écrite.",
+          "Elle cite aussi la discrétion : ne pas divulguer le savoir-faire de l'employeur ni ses informations secrètes, par exemple financières ou commerciales.",
+          "Les listes que vous appelez au travail appartiennent à votre employeur ou à ses donneurs d'ordre. Ne les copiez pas et ne les réutilisez pas, même de mémoire.",
+          "Votre activité d'apporteur se tient en dehors de vos heures de travail, avec votre propre matériel. Relisez votre contrat : une clause d'exclusivité ou une demande d'accord préalable peut y figurer.",
+          "Information générale, pas un conseil : Axion-IA.com ne lit pas votre contrat de travail à votre place."
+        ]
+      }
+    },
+    {
+      "id": "independant",
+      "intertitre": "Indépendant : pouvez-vous appeler des entreprises ?",
+      "accent": "Indépendant",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "jamais comme salarié ou représentant de la Société"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "L'Apporteur en informe la personne lorsqu'il recueille ses coordonnées."
+          }
+        ],
+        "paragraphes": [
+          "Axion-IA.com ne vous le demande pas. Si vous choisissez de le faire pour votre propre compte, les règles de la prospection s'appliquent à vous.",
+          "D'après la CNIL, la prospection vers un professionnel repose sur son information et sur un droit de refus simple et gratuit, quand l'objet de l'appel touche à son métier.",
+          "La CNIL demande aussi que chaque appel dise qui appelle et laisse la personne refuser la suite. Vous parlez en votre nom, jamais comme salarié ou représentant d'Axion-IA.com.",
+          "Le contrat ajoute un point : vous informez la personne quand vous recueillez ses coordonnées pour nous les transmettre."
+        ]
+      }
+    },
+    {
+      "id": "chemin",
+      "intertitre": "Comment passer d'un échange à une présentation ?",
+      "accent": "présentation",
+      "fond": "peche",
+      "bloc": {
+        "type": "frise",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "La réservation naît de la **déclaration** de l'entreprise"
+          }
+        ],
+        "etapes": [
+          {
+            "titre": "Choisir",
+            "texte": "Quelques dirigeants que vous connaissez déjà, plutôt qu'une liste."
+          },
+          {
+            "titre": "Demander l'accord",
+            "texte": "Le dirigeant accepte que son nom et ses coordonnées nous soient transmis."
+          },
+          {
+            "titre": "Déclarer",
+            "texte": "Vous la déclarez avec la date de votre échange ; si elle est disponible, elle vous est réservée."
+          },
+          {
+            "titre": "Laisser faire",
+            "texte": "Axion-IA.com poursuit avec l'entreprise : aucune relance ne vous revient."
+          }
+        ]
+      }
+    },
+    {
+      "id": "offre",
+      "intertitre": "Que présentez-vous en une phrase ?",
+      "accent": "phrase",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "offre",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.3"
+          }
+        ],
+        "paragraphes": [
+          "La Journée IA réunit une équipe dans son entreprise autour de ses tâches du quotidien. Une phrase suffit pour en parler : le détail, les questions et le devis reviennent à Axion-IA.com.",
+          "Vous n'avez donc ni argumentaire à réciter ni objection à traiter. Votre rôle s'arrête à une présentation sincère."
+        ]
+      }
+    },
+    {
+      "id": "montant",
+      "intertitre": "Sur quoi repose la commission ?",
+      "accent": "commission",
+      "fond": "sable",
+      "bloc": {
+        "type": "formule",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.2"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          }
+        ],
+        "forme": "courte"
+      }
+    },
+    {
+      "id": "sources",
+      "intertitre": "Où lire les règles de la prospection ?",
+      "accent": "prospection",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "sites-officiels",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          }
+        ],
+        "sites": [
+          {
+            "nom": "CNIL : la prospection commerciale au téléphone",
+            "adresse": "https://www.cnil.fr/fr/prospection-commerciale-par-telephone-hors-automate-dappel-quelles-sont-les-regles",
+            "texte": "Les règles selon que la personne appelée est un particulier ou un professionnel."
+          },
+          {
+            "nom": "Cumuler un emploi salarié et une micro-entreprise",
+            "adresse": "https://entreprendre.service-public.gouv.fr/vosdroits/F23264",
+            "texte": "La fiche publique sur la loyauté, la discrétion et les clauses du contrat de travail."
+          }
+        ]
+      }
+    },
+    {
+      "id": "cas",
+      "intertitre": "Quels dirigeants avez-vous déjà autour de vous ?",
+      "accent": "dirigeants",
+      "fond": "peche",
+      "bloc": {
+        "type": "exemples",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "L'Apporteur n'est investi d'aucun mandat"
+          }
+        ],
+        "exemples": [
+          {
+            "titre": "Une société de négoce de matériaux",
+            "texte": "Son gérant est un ancien collègue : commandes et relances de devis y occupent le bureau.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Une entreprise de transport régional",
+            "texte": "Dirigée par un voisin : les documents de tournée s'y recopient d'un outil à l'autre.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Un centre de formation d'apprentis",
+            "texte": "Vous y avez étudié : dossiers d'inscription et plannings y demandent beaucoup de saisie.",
+            "taille": "association-collectivite"
+          }
+        ]
+      }
+    }
+  ],
+  "questionsIntertitre": "Et pour vos fichiers, vos listes et vos contacts ?",
+  "questions": [
+    {
+      "question": "Puis-je présenter un dirigeant appelé pour mon employeur ?",
+      "reponse": "Non, si vous le connaissez seulement par les fichiers de votre employeur. La fiche officielle rappelle la discrétion sur ses informations secrètes. Information générale, pas un conseil.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "auprès de son employeur, de son"
+        }
+      ]
+    },
+    {
+      "question": "Axion-IA.com fournit-elle des listes à appeler ?",
+      "reponse": "Non. Aucune liste, aucun script et aucun objectif d'appels ne sont prévus. Vous choisissez vos contacts et votre rythme.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Il organise librement son activité, ses horaires,"
+        }
+      ]
+    },
+    {
+      "question": "Et si le dirigeant dit n'avoir jamais échangé avec moi ?",
+      "reponse": "S'il l'indique expressément à Axion-IA.com, la réservation s'éteint et l'entreprise peut de nouveau être déclarée. Un simple oubli ne suffit pas.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "indique expressément n'avoir eu aucun échange avec l'Apporteur"
+        }
+      ]
+    }
+  ],
+  "liens": [
+    {
+      "type": "page",
+      "slug": "apporteur-d-affaires-sans-demarchage"
+    },
+    {
+      "type": "page",
+      "slug": "salarie-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "accord-du-dirigeant-avant-de-donner-son-contact"
+    },
+    {
+      "type": "page",
+      "slug": "siren-apporteur-d-affaires"
+    },
+    {
+      "type": "site",
+      "href": "/fr/journee-ia",
+      "libelle": "Voir La Journée IA"
+    }
+  ],
+  "appel": {
+    "intertitre": "Vous préférez quelques contacts choisis ?",
+    "accent": "contacts",
+    "texte": "Un rendez-vous en ligne permet de parcourir le contrat avec nous, avant toute signature."
+  },
+  "avantages": [],
+  "droit": [
+    {
+      "phrase": "La fiche officielle sur le cumul le rappelle : la loyauté envers l'employeur vaut même sans clause écrite.",
+      "adresseOfficielle": "https://entreprendre.service-public.gouv.fr/vosdroits/F23264",
+      "luLe": "2026-12-27",
+      "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
+    },
+    {
+      "phrase": "Elle cite aussi la discrétion : ne pas divulguer le savoir-faire de l'employeur ni ses informations secrètes, par exemple financières ou commerciales.",
+      "adresseOfficielle": "https://entreprendre.service-public.gouv.fr/vosdroits/F23264",
+      "luLe": "2026-12-27",
+      "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
+    },
+    {
+      "phrase": "D'après la CNIL, la prospection vers un professionnel repose sur son information et sur un droit de refus simple et gratuit, quand l'objet de l'appel touche à son métier.",
+      "adresseOfficielle": "https://www.cnil.fr/fr/prospection-commerciale-par-telephone-hors-automate-dappel-quelles-sont-les-regles",
+      "luLe": "2026-12-27",
+      "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
+    },
+    {
+      "phrase": "La CNIL demande aussi que chaque appel dise qui appelle et laisse la personne refuser la suite.",
+      "adresseOfficielle": "https://www.cnil.fr/fr/prospection-commerciale-par-telephone-hors-automate-dappel-quelles-sont-les-regles",
+      "luLe": "2026-12-27",
+      "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
+    }
+  ]
+}
