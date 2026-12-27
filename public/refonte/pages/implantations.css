@@ -884,3 +884,14 @@
     width: 40%;
   }
 }
+/* départements dépliables : signe d'ouverture visible (`display: flex` retire la flèche du navigateur) */
+.p27 .im-dep summary::after {
+  content: "+";
+  content: "+" / "";
+  margin-left: var(--s-2);
+  color: var(--color-terracotta-deep);
+}
+.p27 .im-dep[open] summary::after {
+  content: "\2212";
+  content: "\2212" / "";
+}
