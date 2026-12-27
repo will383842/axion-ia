@@ -134,6 +134,8 @@ const SEGMENTS_SECRETS: ReadonlyArray<RegExp> = [
   /(\/booking\/)[^/?#\s"']+/gi,
   /(\/verifier-attestation\/)[^/?#\s"']+/gi,
   /(\/portail\/acces\/)[^/?#\s"']+/gi,
+  // Espace client entreprise (ADR 0086) : `/espace-client/acces/<jeton>`.
+  /(\/espace-client\/acces\/)[^/?#\s"']+/gi,
   // Questionnaire de cadrage en ligne (2026-10-01) : `/questionnaire/<uuid>/<jeton>`.
   // Le jeton (HMAC base64url, 43 caractères) échappe à `HEX_TOKEN_RE` et à
   // `MAGIC_TOKEN_RE` ; il permet de répondre à la place du client. L'identifiant
@@ -214,7 +216,7 @@ function redactString(input: unknown): unknown {
  * on SUPPRIME, sans chercher à reconnaître.
  */
 const ROUTE_A_REQUETE_SECRETE =
-  /^(?:[A-Z]+\s+)?(?:https?:\/\/[^/]+)?(?:\/(?:fr|en))?\/(?:equipe\/(?:questionnaire|retrait)|questionnaire|document|apporteur\/dossier|portail\/(?:signer|enquete|acces|emarger|presence)|formateur\/dossier|espace-formateur\/(?:connexion|mission)|espace-ressources\/connexion|avis\/(?:donner|collaborateur)|api\/questionnaire-preaudit|api\/qualiopi\/suivi-opco|guide-reseau|api\/guide-ia\/telecharger)(?:\/|$|\?)/i;
+  /^(?:[A-Z]+\s+)?(?:https?:\/\/[^/]+)?(?:\/(?:fr|en))?\/(?:equipe\/(?:questionnaire|retrait)|questionnaire|document|apporteur\/dossier|portail\/(?:signer|enquete|acces|emarger|presence)|formateur\/dossier|espace-formateur\/(?:connexion|mission)|espace-ressources\/connexion|espace-client\/acces|avis\/(?:donner|collaborateur)|api\/questionnaire-preaudit|api\/qualiopi\/suivi-opco|guide-reseau|api\/guide-ia\/telecharger)(?:\/|$|\?)/i;
 
 /**
  * Routes de la CONSOLE dont la requête porte un IBAN en ENTRÉE (plan apporteurs-changement-iban, §2.2 point 12,

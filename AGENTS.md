@@ -435,6 +435,16 @@ n'est faite, et un repli qui reçoit une charge incompatible rend des champs vid
 5 tentatives. Un job reporté apparaît « bloqué en file » dans l'alarme de santé des e-mails pendant
 la fenêtre de mise en ligne : c'est attendu.
 
+**Exception écrite : `espace-client-invitation` et `espace-client-lien` (ADR 0086, lot L3) n'ont
+jamais de `gabaritRepli`.** Ces e-mails ne portent qu'un lien d'accès personnel : aucun gabarit ancien
+n'est juste, il partirait sans le lien. Un worker qui ne connaît pas ces noms reporte la tâche (9 fois
+10 min), puis échoue franchement (`UnrecoverableError`, motif « gabarit inconnu de ce worker » au
+journal, jamais la charge). Conséquences pour le lot L4, premier émetteur : il n'est fusionné qu'une
+fois L3 en ligne sur le site **et** dans le contenu du worker (`grep` de `espace-client-invitation` dans
+`/app/src`) ; il met en file avec `OPTIONS_TACHE_LIEN_ESPACE_CLIENT`
+(`src/server/queue/options-lien-espace-client.ts`). D'ici là,
+`src/lib/email/__tests__/espace-client-aucun-emetteur.spec.ts` rougit si un émetteur apparaît.
+
 ### Retour arrière du site, sur demande (R15)
 
 `scripts/ops/retour-arriere.sh <SHA>` (essai à blanc ; `--appliquer` pour agir), procédure :

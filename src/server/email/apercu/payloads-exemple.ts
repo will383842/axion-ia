@@ -238,6 +238,8 @@ export const PAYLOAD_EXEMPLE: Readonly<Record<string, unknown>> = {
   lienEspace: "https://exemple.invalid/lien-de-demonstration",
   lienFacture: "https://exemple.invalid/lien-de-demonstration",
   lienPortail: "https://exemple.invalid/lien-de-demonstration",
+  // Espace client (L3) : le rendu exige l'hôte du site et le chemin d'accès ; faux jeton lisible.
+  lienEspaceClient: `https://${new URL(SITE_URL).host}/fr/espace-client/acces/jeton-de-demonstration`,
   lienQuestionnaire: "https://exemple.invalid/lien-de-demonstration",
   lienReponse: "https://exemple.invalid/lien-de-demonstration",
   lieu: "+33 7 00 00 00 00",
