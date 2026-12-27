@@ -78,15 +78,15 @@
             "points": [
               "Garder votre métier d'indépendant",
               "Travailler pour d'autres donneurs d'ordre",
-              "Laisser passer des mois sans rien déclarer"
+              "Rester en pause plusieurs mois"
             ]
           },
           {
             "titre": "Ce que vous vérifiez de votre côté",
             "points": [
               "Les clauses de vos autres contrats",
-              "Les règles de votre profession, si elle en a",
-              "La confidentialité due à vos propres clients",
+              "Les usages propres à votre métier",
+              "La discrétion promise à vos clients",
               "Ne pas présenter votre société ni votre employeur"
             ]
           }
@@ -123,7 +123,7 @@
         ],
         "paragraphes": [
           "Oui : vous organisez librement votre activité et vos horaires, sans objectif ni volume minimum.",
-          "Une occasion se présente ? Vous déclarez l'entreprise. Le reste du temps, rien n'est attendu de vous."
+          "Une occasion surgit ? Inscrivez l'entreprise. Les autres semaines, la société n'attend aucun geste de vous."
         ],
         "dessin": "agenda"
       }
@@ -214,9 +214,9 @@
           }
         ],
         "points": [
-          "Un numéro SIREN actif est demandé pour signer et être payé.",
-          "Une structure existante convient, si l'apport d'affaires entre dans son activité déclarée.",
-          "La page consacrée au SIREN explique comment le vérifier."
+          "Un SIREN actif est la clé de la signature et du paiement.",
+          "Une structure déjà ouverte convient si recommander des entreprises figure dans son objet.",
+          "La page consacrée au SIREN détaille la vérification."
         ]
       }
     },
@@ -276,7 +276,7 @@
   "questions": [
     {
       "question": "Comment gagner un complément de revenu en recommandant des entreprises ?",
-      "reponse": "En présentant à Axion-IA.com des dirigeants que vous connaissez. Quand l'un d'eux achète et paie toute sa facture, vous touchez la commission prévue au contrat.",
+      "reponse": "En signalant des responsables que vous fréquentez déjà. Dès que l'entreprise a réglé l'intégralité de ce qu'elle a acheté, la somme prévue à votre contrat vous revient.",
       "sources": [
         {
           "type": "site",
@@ -291,7 +291,7 @@
     },
     {
       "question": "Peut-on être apporteur d'affaires le soir ou le week-end ?",
-      "reponse": "Oui, vous choisissez librement vos horaires. La déclaration se remplit quand vous le souhaitez, et l'équipe d'Axion-IA.com mène ensuite les rendez-vous avec l'entreprise.",
+      "reponse": "Oui, vos horaires vous appartiennent. Le formulaire se remplit à toute heure, et les rendez-vous avec l'entreprise sont menés par Axion-IA.com, sans vous mobiliser en journée.",
       "sources": [
         {
           "type": "site",
@@ -307,7 +307,7 @@
     },
     {
       "question": "L'apport d'affaires se cumule-t-il avec une activité d'indépendant ?",
-      "reponse": "Oui, le contrat n'impose aucune exclusivité. Vérifiez les clauses de vos autres contrats et les règles de votre profession avant de présenter vos propres contacts.",
+      "reponse": "Oui, votre statut actuel peut continuer tel quel, sans clause d'exclusivité de notre côté. Relisez ce que vos autres contrats et votre profession imposent avant de proposer des contacts.",
       "sources": [
         {
           "type": "site",
@@ -318,7 +318,7 @@
     },
     {
       "question": "Peut-on arrêter l'apport d'affaires quand on n'a plus le temps ?",
-      "reponse": "Oui, à tout moment, par courriel, avec 30 jours de préavis et sans motif à donner. Les commissions déjà acquises restent payées.",
+      "reponse": "Oui, un courriel suffit, avec un préavis de 30 jours et aucune justification à fournir. Ce qui a déjà été acquis avant le départ reste dû.",
       "sources": [
         {
           "type": "site",
@@ -334,7 +334,7 @@
     },
     {
       "question": "Une personne salariée peut-elle compléter son salaire ainsi ?",
-      "reponse": "Oui, avec un SIREN actif et après lecture de son contrat de travail. Elle présente d'autres entreprises que son employeur, qui ne peut pas être déclaré.",
+      "reponse": "Oui, avec un SIREN actif, une fois son contrat de travail relu. Son employeur est exclu des entreprises qu'elle peut inscrire ; toutes les autres rencontres restent possibles.",
       "sources": [
         {
           "type": "site",
@@ -350,7 +350,7 @@
     },
     {
       "question": "Faut-il avancer de l'argent pour démarrer ce complément ?",
-      "reponse": "Non, aucun droit d'entrée ni contribution n'est demandé. Vos propres frais, comme vos déplacements, restent à votre charge : vous les maîtrisez.",
+      "reponse": "Non, rien à régler pour entrer : ni droit d'accès ni cotisation. Les trajets et le matériel restent les vôtres, et vous décidez de ce que vous y consacrez.",
       "sources": [
         {
           "type": "site",
@@ -392,6 +392,6 @@
   "challenges": {
     "intertitre": "Un complément peut-il aussi rapporter des primes ?",
     "accent": "primes",
-    "texte": "Même à temps partiel, vos Journées IA facturées puis payées par le client peuvent compter dans un challenge, et la prime s'ajoute à la commission. Vous y prenez part quand votre agenda le permet."
+    "texte": "Un agenda à temps partiel n'écarte personne d'un challenge. Une Journée IA vendue grâce à vous, puis réglée par l'entreprise, peut compter pour une prime qui grossit votre commission, aux dates et conditions affichées dans votre espace."
   }
 }

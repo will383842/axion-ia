@@ -292,7 +292,7 @@
   "questions": [
     {
       "question": "Un agent commercial peut-il être aussi apporteur d'affaires ?",
-      "reponse": "Oui chez Axion-IA.com, qui n'impose aucune exclusivité. Vérifiez seulement que vos mandats en cours l'autorisent, car leurs clauses continuent de s'appliquer à vous.",
+      "reponse": "Oui chez Axion-IA.com, où le contrat reste ouvert à vos autres mandats. Leurs propres clauses continuent toutefois de vous lier : un coup d'œil avant de signer évite toute surprise.",
       "sources": [
         {
           "type": "site",
@@ -303,7 +303,7 @@
     },
     {
       "question": "Puis-je déclarer une entreprise de mon portefeuille d'agent commercial ?",
-      "reponse": "Oui, si votre mandant le permet et si la personne rencontrée est prévenue et d'accord. Commencez par relire la clause de votre mandat sur vos autres activités.",
+      "reponse": "Oui, à condition que votre mandant l'autorise et que votre interlocuteur ait donné son accord. Commencez par relire la clause de votre mandat sur les activités annexes.",
       "sources": [
         {
           "type": "site",
@@ -319,7 +319,7 @@
     },
     {
       "question": "La commission d'apport remplace-t-elle mes commissions d'agent ?",
-      "reponse": "Non, les deux contrats restent séparés. Celui d'Axion-IA.com porte sur ses propres ventes, et votre mandat continue de suivre ses règles à lui.",
+      "reponse": "Non, chaque contrat garde sa vie. Ce que vous percevez au titre d'Axion-IA.com porte sur ses ventes à elle, tandis que vos mandants continuent de vous régler selon leurs termes.",
       "sources": [
         {
           "type": "plan12A",
@@ -329,7 +329,7 @@
     },
     {
       "question": "Dois-je négocier La Journée IA comme les produits de mes mandants ?",
-      "reponse": "Non, vous ne discutez ni prix ni conditions. Vous présentez l'entreprise, et Axion-IA.com propose, négocie et conclut seule avec le dirigeant.",
+      "reponse": "Non, prix et conditions ne passent jamais par vous. Vous faites la présentation, puis Axion-IA.com échange avec le dirigeant et conclut la vente elle-même.",
       "sources": [
         {
           "type": "site",
@@ -345,7 +345,7 @@
     },
     {
       "question": "Un apporteur d'affaires a-t-il un secteur réservé comme un agent ?",
-      "reponse": "Non, la réservation porte sur chaque établissement déclaré : 60 jours, puis 6 mois s'il réserve un rendez-vous dans ce délai. Aucun territoire n'est attribué.",
+      "reponse": "Non, aucun territoire n'est attribué : la priorité porte sur l'entreprise que vous inscrivez, pendant 60 jours, prolongée à 6 mois quand elle fixe un rendez-vous à temps.",
       "sources": [
         {
           "type": "site",
@@ -361,7 +361,7 @@
     },
     {
       "question": "Faut-il un second SIREN pour l'apport d'affaires à côté de l'agence ?",
-      "reponse": "Non, le contrat demande un numéro SIREN valide et actif, le vôtre peut convenir. Vérifiez avec votre comptable que votre activité déclarée couvre l'apport d'affaires.",
+      "reponse": "Non, le numéro actif que vous possédez peut suffire. Demandez à votre comptable si l'activité inscrite couvre bien le fait de recommander des entreprises.",
       "sources": [
         {
           "type": "site",
@@ -407,6 +407,6 @@
   "challenges": {
     "intertitre": "Un agent commercial vise-t-il les challenges ?",
     "accent": "challenges",
-    "texte": "Vos tournées vous font croiser des décideurs : chaque Journée IA facturée puis payée par le client peut compter dans un challenge, avec une prime en plus de la commission. Rien ne vous oblige à participer."
+    "texte": "Vos tournées vous mettent face à des décideurs, un atout pour un challenge. Seules comptent les Journées IA que le client a réglées ; la prime gagnée complète votre commission. Lisez le règlement daté dans votre espace, puis décidez librement."
   }
 }
