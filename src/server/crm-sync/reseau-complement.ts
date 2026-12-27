@@ -1,0 +1,493 @@
+/**
+ * Envoi au CRM des COMPLÉMENTS d'entreprise validés en console (« Compléter »). ÉTEINT par défaut.
+ *
+ * Un complément (une ligne de `presentation_complements`) = un envoi ; les colonnes d'envoi de la
+ * ligne tiennent le suivi. `complement_ref` = la ligne, clé d'idempotence stable `site-rc:<id>`.
+ *
+ * Ne part qu'une ligne « valide », non effacée, dont la présentation, le contrat et la personne
+ * sont revérifiés AU MOMENT d'envoyer. Plusieurs valeurs validées du même type sur une entreprise :
+ * la plus récente seulement. Aucun nom de personne : liste fermée de types, valeur renormalisée.
+ *
+ * Corps figé : `emis_le` est écrit avant le premier essai, et l'empreinte du corps est gardée dans
+ * `resultat` tant que le CRM n'a pas répondu. Un corps qui ne se reconstruit plus à l'octet près
+ * n'est pas envoyé (ligne figée, alerte).
+ *
+ * Ne lève JAMAIS. Journal et alertes : compteurs et codes seulement, jamais une valeur, un
+ * identifiant ni le secret.
+ *
+ * ⚠️ Destiné au WORKER : aucun `server-only`, même indirect.
+ */
+
+import { createHash } from "node:crypto";
+
+import {
+  normaliserComplement,
+  type TypeComplement,
+} from "@/features/apporteurs-reseau/completer/regles";
+import { idsApporteursHorsEssai } from "@/features/apporteurs-reseau/dossiers-essai-lecture";
+import { decryptPii } from "@/lib/pii-crypto";
+import { prisma } from "@/lib/prisma";
+
+import { alertCrmSync } from "./alerts";
+import {
+  configReseauComplement,
+  isCrmSyncReseauComplementsEnabled,
+  type ConfigReseau,
+} from "./config";
+import { OppositionsIllisibles, lireBorne, lireEcartes } from "./reseau-apporteur";
+import { CHEMIN_RESEAU_COMPLEMENT, entetesReseau } from "./reseau-signature";
+
+export const PLAFOND_COMPLEMENTS = 20;
+export const DELAI_COMPLEMENT_MS = 10_000;
+export const BUDGET_COMPLEMENTS_MS = 60_000;
+/** Après un 429, ou un essai dont la réponse n'est pas (encore) notée. */
+export const ATTENTE_COURTE_MS = 60_000;
+export const ATTENTE_LONGUE_MS = 24 * 60 * 60 * 1000;
+/** 500 reçus de suite avant d'abandonner la ligne. */
+export const ESSAIS_500_MAX = 8;
+/** Marque posée par une demande d'effacement (`ERASED_PLACEHOLDER` de `rgpd-erase.ts`). */
+const EFFACE = "[erased-rgpd-art17]";
+const PAGE = 500;
+const RESULTATS = ["entreprise_inconnue", "fiche_a_la_corbeille"];
+const STATUTS_CONNUS = [400, 401, 403, 404, 429, 500, 502, 503, 504];
+
+export interface BilanComplements {
+  envoyes: number;
+  acquittes: number;
+  /** Figés : 409, 413, corps refusé, 500 répétés. */
+  refus: number;
+  /** 422 `apporteur_inconnu` ou `apporteur_inactif` : la ligne attend. */
+  attentes: number;
+  /** Valeur illisible ou corps qui a changé depuis le premier essai. */
+  anomalies: number;
+  /** Code de l'arrêt du passage, ou `null`. */
+  arret: string | null;
+}
+
+interface Ligne {
+  id: string;
+  presentationId: string;
+  apporteurId: string;
+  type: string;
+  valeur: string | null;
+  emisLe: Date | null;
+  dernierEssaiLe: Date | null;
+  dernierCode: string | null;
+  resultat: string | null;
+  essais: number;
+}
+
+interface Pret {
+  ligne: Ligne;
+  emisLe: Date;
+  texte: string;
+  /** `corps:<32 hex>` : ce qui doit repartir à l'octet près. */
+  empreinte: string;
+}
+
+type Issue =
+  | { genre: "acquitte"; resultat: string }
+  | { genre: "fige"; code: string }
+  | { genre: "attente"; code: "422_inconnu" | "422_inactif" }
+  | { genre: "erreur_500" }
+  | { genre: "canal"; code: string };
+
+const SELECTION = {
+  id: true,
+  presentationId: true,
+  apporteurId: true,
+  type: true,
+  valeur: true,
+  emisLe: true,
+  dernierEssaiLe: true,
+  dernierCode: true,
+  resultat: true,
+  essais: true,
+} as const;
+
+/** Validées, non effacées, ni acquittées ni figées. Avec `seule` : cette ligne uniquement. */
+async function aEnvoyer(seule?: string): Promise<Ligne[]> {
+  const lignes: Ligne[] = [];
+  for (let apres: string | null = null; ;) {
+    const page: Ligne[] = await prisma.presentationComplement.findMany({
+      where: {
+        statut: "valide",
+        valeur: { not: null },
+        acquitteLe: null,
+        refuseLe: null,
+        ...(apres ? { id: { gt: apres } } : seule ? { id: seule } : {}),
+      },
+      select: SELECTION,
+      orderBy: { id: "asc" },
+      take: PAGE,
+    });
+    lignes.push(...page);
+    if (page.length < PAGE) return lignes;
+    apres = page[page.length - 1]!.id;
+  }
+}
+
+/** Dernière photo acquittée de chaque apporteur connu du CRM (et non refusé depuis). */
+async function photosConnues(ids: string[]): Promise<Map<string, Date>> {
+  const photos = await prisma.crmReseauSynchro.findMany({
+    where: {
+      apporteurId: { in: ids },
+      acquitteLe: { not: null },
+      OR: [{ refuseLe: null }, { dernierCode: "200_ignore" }],
+    },
+    select: { apporteurId: true, acquitteLe: true },
+  });
+  return new Map(photos.map((p) => [p.apporteurId, p.acquitteLe!]));
+}
+
+/** Le moment de réessayer est-il venu ? `photo` : dernière photo de l'apporteur acquittée. */
+function mure(l: Ligne, photo: Date, maintenant: Date): boolean {
+  if (!l.dernierEssaiLe) return true;
+  const age = maintenant.getTime() - l.dernierEssaiLe.getTime();
+  const synchroDepuis = photo.getTime() > l.dernierEssaiLe.getTime();
+  if (l.dernierCode === null || l.dernierCode === "429") return age >= ATTENTE_COURTE_MS;
+  if (l.dernierCode === "422_inconnu") return synchroDepuis || age >= ATTENTE_LONGUE_MS;
+  if (l.dernierCode === "422_inactif") return synchroDepuis;
+  return true;
+}
+
+/** Par entreprise et par type : l'identifiant de la valeur validée la plus récente, envoyée ou non. */
+async function plusRecentes(sirens: string[]): Promise<Set<string>> {
+  const presentations = await prisma.presentationEntreprise.findMany({
+    where: { siren: { in: sirens } },
+    select: { id: true, siren: true },
+  });
+  const parId = new Map(presentations.map((p) => [p.id, p.siren]));
+  const validees = await prisma.presentationComplement.findMany({
+    where: {
+      statut: "valide",
+      valeur: { not: null },
+      presentationId: { in: presentations.map((p) => p.id) },
+    },
+    select: { id: true, presentationId: true, type: true },
+    orderBy: [{ decideLe: "desc" }, { proposeLe: "desc" }, { id: "desc" }],
+  });
+  const gagnantes = new Map<string, string>();
+  for (const v of validees) {
+    const cle = `${parId.get(v.presentationId)}|${v.type}`;
+    if (!gagnantes.has(cle)) gagnantes.set(cle, v.id);
+  }
+  return new Set(gagnantes.values());
+}
+
+/** Le corps envoyé, ou `null` si la valeur ne se lit pas ou n'est plus acceptée. */
+function construire(l: Ligne, siren: string, siret: string | null, emisLe: Date) {
+  let valeur: string | null = null;
+  try {
+    valeur = decryptPii(l.valeur);
+  } catch {
+    return null;
+  }
+  const c = valeur ? normaliserComplement(l.type, valeur) : null;
+  if (!c?.ok) return null;
+  // L'ordre d'écriture des clés EST l'ordre du corps envoyé.
+  const texte = JSON.stringify({
+    apporteur_ref: `site:apporteur:${l.apporteurId}`,
+    complement_ref: `site:complement:${l.id}`,
+    emis_le: emisLe.toISOString(),
+    ...(siret && /^\d{14}$/.test(siret) && siret.startsWith(siren) ? { siret } : {}),
+    siren,
+    complements: [{ type: c.type satisfies TypeComplement, valeur: c.valeur }],
+  });
+  const empreinte = `corps:${createHash("sha256").update(texte, "utf8").digest("hex").slice(0, 32)}`;
+  return { texte, empreinte };
+}
+
+async function noter(id: string, data: Record<string, unknown>): Promise<void> {
+  await prisma.presentationComplement.updateMany({ where: { id, acquitteLe: null }, data });
+}
+
+/**
+ * Ce qui peut partir MAINTENANT. Toutes les vérifications sont ici : rejouée ligne par ligne juste
+ * avant chaque envoi. Une lecture en échec lève : rien ne part.
+ */
+async function preparer(
+  maintenant: Date,
+  seule?: string,
+  bilan?: BilanComplements,
+): Promise<Pret[]> {
+  const lignes = await aEnvoyer(seule);
+  if (lignes.length === 0) return [];
+  const ids = [...new Set(lignes.map((l) => l.apporteurId))];
+  const presentations = await prisma.presentationEntreprise.findMany({
+    where: {
+      id: { in: lignes.map((l) => l.presentationId) },
+      statut: { in: ["reservee", "confirmee"] },
+      personneNom: { not: EFFACE },
+      apporteur: {
+        statut: "signe",
+        signeParApporteurAt: { not: null },
+        signeParSocieteAt: { not: null },
+        contratSigneCle: { not: null },
+        resilieAt: null,
+        effaceLe: null,
+      },
+    },
+    select: { id: true, apporteurId: true, siren: true },
+  });
+  const ouvertes = new Map(presentations.map((p) => [p.id, p]));
+  const photos = await photosConnues(ids);
+  const ecartes = await lireEcartes(ids);
+  const horsEssai = await idsApporteursHorsEssai(ids);
+  const retenues = lignes.filter((l) => {
+    const p = ouvertes.get(l.presentationId);
+    const photo = photos.get(l.apporteurId);
+    return (
+      p?.apporteurId === l.apporteurId &&
+      photo !== undefined &&
+      !ecartes.has(l.apporteurId) &&
+      horsEssai.has(l.apporteurId) &&
+      mure(l, photo, maintenant)
+    );
+  });
+  if (retenues.length === 0) return [];
+
+  const sirens = [...new Set(retenues.map((l) => ouvertes.get(l.presentationId)!.siren))];
+  const gagnantes = await plusRecentes(sirens);
+  const etablissements = await prisma.presentationEtablissement.findMany({
+    where: { presentationId: { in: retenues.map((l) => l.presentationId) } },
+    select: { presentationId: true, siret: true },
+  });
+  const sirets = new Map(etablissements.map((e) => [e.presentationId, e.siret]));
+
+  const prets: Pret[] = [];
+  // Les jamais essayées d'abord, puis le dernier essai le plus ancien.
+  retenues.sort(
+    (a, b) =>
+      (a.dernierEssaiLe?.getTime() ?? -1) - (b.dernierEssaiLe?.getTime() ?? -1) ||
+      a.id.localeCompare(b.id),
+  );
+  for (const ligne of retenues) {
+    if (prets.length >= PLAFOND_COMPLEMENTS) break;
+    if (!gagnantes.has(ligne.id)) continue;
+    const emisLe = ligne.emisLe ?? maintenant;
+    const corps = construire(
+      ligne,
+      ouvertes.get(ligne.presentationId)!.siren,
+      sirets.get(ligne.presentationId) ?? null,
+      emisLe,
+    );
+    const fige = ligne.resultat?.startsWith("corps:") ? ligne.resultat : null;
+    if (!corps || (fige && fige !== corps.empreinte)) {
+      if (bilan) {
+        bilan.anomalies += 1;
+        await noter(ligne.id, {
+          refuseLe: maintenant,
+          dernierCode: corps ? "corps_change" : "valeur_refusee",
+        });
+      }
+      continue;
+    }
+    prets.push({ ligne, emisLe, ...corps });
+  }
+  return prets;
+}
+
+/**
+ * Prend la ligne pour cet essai et fige `emis_le` et l'empreinte. `false` : un autre passage l'a
+ * prise, ou elle a été effacée entre-temps.
+ */
+async function reserver(pret: Pret, maintenant: Date): Promise<boolean> {
+  const lu = pret.ligne;
+  const { count } = await prisma.presentationComplement.updateMany({
+    where: {
+      id: lu.id,
+      statut: "valide",
+      valeur: lu.valeur,
+      acquitteLe: null,
+      refuseLe: null,
+      dernierEssaiLe: lu.dernierEssaiLe,
+      essais: lu.essais,
+    },
+    data: {
+      emisLe: pret.emisLe,
+      resultat: pret.empreinte,
+      dernierCode: null,
+      dernierEssaiLe: maintenant,
+      essais: { increment: 1 },
+    },
+  });
+  return count === 1;
+}
+
+async function envoyer(config: ConfigReseau, pret: Pret): Promise<Issue> {
+  try {
+    const reponse = await fetch(config.url, {
+      method: "POST",
+      redirect: "error",
+      signal: AbortSignal.timeout(DELAI_COMPLEMENT_MS),
+      headers: {
+        "Content-Type": "application/json",
+        ...entetesReseau({
+          secret: config.secret,
+          kid: config.kid,
+          cle: `site-rc:${pret.ligne.id}`,
+          corps: pret.texte,
+          maintenant: new Date(),
+          chemin: CHEMIN_RESEAU_COMPLEMENT,
+        }),
+      },
+      body: pret.texte,
+    });
+    let lu: { ok?: unknown; resultat?: unknown; erreur?: unknown } = {};
+    if (reponse.status === 200 || reponse.status === 422) {
+      try {
+        lu = (JSON.parse((await lireBorne(reponse)) ?? "") as typeof lu | null) ?? {};
+      } catch {
+        lu = {};
+      }
+    } else await reponse.body?.cancel().catch(() => undefined);
+
+    switch (reponse.status) {
+      case 200: {
+        if (lu.ok === false || (lu.ok !== true && typeof lu.resultat !== "string"))
+          return { genre: "canal", code: "200_non_conforme" };
+        // Le texte du CRM n'est jamais recopié : liste fermée.
+        return { genre: "acquitte", resultat: RESULTATS.find((r) => r === lu.resultat) ?? "autre" };
+      }
+      case 422:
+        if (lu.erreur === "apporteur_inconnu") return { genre: "attente", code: "422_inconnu" };
+        if (lu.erreur === "apporteur_inactif") return { genre: "attente", code: "422_inactif" };
+        return { genre: "fige", code: "422" };
+      case 409:
+      case 413:
+        return { genre: "fige", code: String(reponse.status) };
+      case 500:
+        return { genre: "erreur_500" };
+      default:
+        return {
+          genre: "canal",
+          code: STATUTS_CONNUS.includes(reponse.status) ? String(reponse.status) : "http_autre",
+        };
+    }
+  } catch (e) {
+    const nom = (e as { name?: unknown } | null)?.name;
+    return { genre: "canal", code: nom === "TimeoutError" ? "delai" : "reseau" };
+  }
+}
+
+async function alerterCanal(nature: string, detail: string): Promise<void> {
+  await alertCrmSync({ kind: "reseau_canal", nature: `complements_${nature}`, detail });
+}
+
+/** Signature refusée il y a moins de 24 h : rien ne sert de réessayer avant correction. */
+async function signatureRefusee(maintenant: Date): Promise<boolean> {
+  const ligne = await prisma.presentationComplement.findFirst({
+    where: {
+      statut: "valide",
+      acquitteLe: null,
+      dernierCode: "401",
+      dernierEssaiLe: { gt: new Date(maintenant.getTime() - ATTENTE_LONGUE_MS) },
+    },
+    select: { id: true },
+  });
+  return ligne !== null;
+}
+
+async function passer(maintenant: Date, bilan: BilanComplements): Promise<void> {
+  const config = configReseauComplement();
+  if (!config) {
+    bilan.arret = "configuration";
+    await alerterCanal(bilan.arret, bilan.arret);
+    return;
+  }
+  if (await signatureRefusee(maintenant)) {
+    bilan.arret = "401";
+    return;
+  }
+  const debut = Date.now();
+  for (const prevu of await preparer(maintenant, undefined, bilan)) {
+    // Pas d'envoi qui pourrait dépasser le budget : le reste part au passage suivant.
+    if (Date.now() - debut + DELAI_COMPLEMENT_MS > BUDGET_COMPLEMENTS_MS) break;
+    // Tout est relu juste avant : effacé, refusé, résilié ou remplacé entre-temps, rien ne part.
+    const [pret] = await preparer(maintenant, prevu.ligne.id);
+    if (!pret || pret.empreinte !== prevu.empreinte) continue;
+    if (!(await reserver(pret, new Date()))) continue;
+
+    const issue = await envoyer(config, pret);
+    bilan.envoyes += 1;
+    const { id, dernierCode } = pret.ligne;
+
+    if (issue.genre === "acquitte") {
+      await noter(id, { acquitteLe: new Date(), resultat: issue.resultat, dernierCode: "200" });
+      bilan.acquittes += 1;
+    } else if (issue.genre === "fige") {
+      await noter(id, { refuseLe: new Date(), dernierCode: issue.code });
+      bilan.refus += 1;
+    } else if (issue.genre === "attente") {
+      await noter(id, { dernierCode: issue.code });
+      bilan.attentes += 1;
+    } else if (issue.genre === "erreur_500") {
+      const suite = Number(/^500:(\d+)$/.exec(dernierCode ?? "")?.[1] ?? 0) + 1;
+      const abandon = suite >= ESSAIS_500_MAX;
+      await noter(id, {
+        dernierCode: `500:${suite}`,
+        ...(abandon ? { refuseLe: new Date() } : {}),
+      });
+      if (abandon) bilan.refus += 1;
+    } else {
+      // La suite des 500 survit à un arrêt du canal.
+      await noter(id, {
+        dernierCode: dernierCode?.startsWith("500:") ? dernierCode : issue.code,
+      });
+      bilan.arret = issue.code;
+      // 404 : canal éteint côté CRM, la ligne attend sans alerte.
+      if (issue.code !== "404") await alerterCanal("canal", issue.code);
+      return;
+    }
+  }
+}
+
+export async function balayerComplementsReseau(maintenant: Date): Promise<BilanComplements> {
+  const bilan: BilanComplements = {
+    envoyes: 0,
+    acquittes: 0,
+    refus: 0,
+    attentes: 0,
+    anomalies: 0,
+    arret: null,
+  };
+  // Drapeaux AVANT toute lecture.
+  if (!isCrmSyncReseauComplementsEnabled()) return bilan;
+
+  try {
+    await passer(maintenant, bilan);
+  } catch (e) {
+    const code = (e as { code?: unknown } | null)?.code;
+    if (e instanceof OppositionsIllisibles) {
+      bilan.arret = "oppositions_illisibles";
+      await alerterCanal("oppositions", bilan.arret);
+    } else if (code === "P2021" || code === "P2022") {
+      // Table ou colonne pas encore migrée (fenêtre app/worker) : sortie propre.
+      bilan.arret = "table_absente";
+    } else {
+      bilan.arret = typeof code === "string" ? code.slice(0, 32) : "erreur_interne";
+      await alerterCanal("erreur", bilan.arret);
+    }
+  }
+  if (bilan.envoyes > 0 || bilan.anomalies > 0 || bilan.arret !== null) {
+    console.warn(
+      `[crm-reseau] compléments : ${bilan.acquittes} acquitté(s) sur ${bilan.envoyes} envoi(s), ` +
+        `${bilan.refus} figé(s), ${bilan.attentes} en attente, ${bilan.anomalies} anomalie(s), ` +
+        `arrêt ${bilan.arret ?? "aucun"}`,
+    );
+  }
+  for (const [nature, libelle, nombre] of [
+    ["complement_fige", "compléments figés (refus du CRM)", bilan.refus],
+    ["complement_anomalie", "compléments non envoyés (anomalie)", bilan.anomalies],
+  ] as const) {
+    if (nombre > 0)
+      await alertCrmSync({
+        kind: "reseau_refus",
+        nature,
+        count: nombre,
+        detail: `${libelle} : ${nombre}`,
+      });
+  }
+  return bilan;
+}

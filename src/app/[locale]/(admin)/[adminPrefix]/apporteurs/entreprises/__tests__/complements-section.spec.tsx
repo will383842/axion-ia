@@ -177,6 +177,14 @@ describe("console : compléments proposés", () => {
     expect(h.complements).not.toHaveBeenCalled();
   });
 
+  it("la phrase sur l'envoi au CRM ne change qu'avec l'envoi allumé", async () => {
+    expect(await rendre()).toContain("n&#x27;envoie encore rien au CRM");
+    vi.stubEnv("APPORTEUR_COMPLETER_ENVOI_ENABLED", "true");
+    const html = await rendre();
+    expect(html).not.toContain("encore rien au CRM");
+    expect(html).toContain("ensuite envoyé au CRM");
+  });
+
   it("éteint : rien, aucune lecture", async () => {
     vi.stubEnv("APPORTEUR_COMPLETER_ENABLED", "");
     expect(await rendre()).not.toContain("Compléments proposés");

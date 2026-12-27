@@ -8,3 +8,11 @@
 export function completerActif(): boolean {
   return process.env.APPORTEUR_COMPLETER_ENABLED === "true";
 }
+
+/**
+ * L'ENVOI au CRM des compléments validés (`server/crm-sync/reseau-complement.ts`), réglage séparé.
+ * ABSENT = ÉTEINT. Lu par le worker (envoi) et par le site (phrase de la console).
+ */
+export function envoiCompleterActif(): boolean {
+  return process.env.APPORTEUR_COMPLETER_ENVOI_ENABLED === "true";
+}

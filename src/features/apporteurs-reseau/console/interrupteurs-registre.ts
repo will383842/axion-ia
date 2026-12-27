@@ -221,6 +221,14 @@ export const VARIABLES_APPORTEUR: readonly VariableApporteur[] = [
       "L'apporteur propose un complément sur une entreprise qu'il a présentée ; un administrateur le valide ou le refuse dans la console.",
   },
   {
+    nom: "APPORTEUR_COMPLETER_ENVOI_ENABLED",
+    libelle: "Compléter une entreprise : envoi au CRM",
+    effet:
+      "Les compléments validés en console sont envoyés au CRM. Demande aussi la synchronisation du réseau d'apporteurs vers le CRM.",
+    risque: "envois",
+    conteneur: "site-et-worker",
+  },
+  {
     nom: "APPORTEUR_VERIFIER_ENABLED",
     libelle: "Vérifier une entreprise",
     effet:
