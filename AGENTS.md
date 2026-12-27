@@ -170,7 +170,7 @@ Source de vérité : `_AUDIT/AUDIT-WEB-VITALS-2026-BUDGETS.md`.
 - Robot de mesure quotidien `mesure-ci.yml` (#3635) : durées de la CI relevées chaque jour.
 - **🔵 2026-12-22 / 23** : Gate A couverture en **5 morceaux**, Gate B en **5 tranches**. La liste des fichiers d'un morceau n'est plus passée en ligne de commande (limite système de 131 072 octets) : elle s'écrit dans un fichier que `vitest.config.ts` lit (`LISTE_FICHIERS_DE_TEST`, un chemin par ligne ; liste vide ou fichier absent = échec). Verrouillé par `tests/unit/ci/liste-des-tests-par-fichier.spec.ts`.
 
-- **🔵 2026-12-27** : Gate A couverture en **6 morceaux**, Gate B en **6 tranches** ; PR « pages seulement » : tests ciblés en **3 parts** (le verdict refait l'union des parts) et 4 tranches E2E (2, 7, 8, 9).
+- **🔵 2026-12-27** : Gate B en **6 tranches** (la couverture reste en **5 morceaux** : à 6, une seule CI met 8 tâches en file et déclenche `garde-file-pret.yml`) ; PR « pages seulement » : tests ciblés en **2 parts** (le verdict refait l'union des parts) et 4 tranches E2E (2, 7, 8, 9).
 
 ## Pré-contrôle avant PR (lot L7, 2026-12-11)
 

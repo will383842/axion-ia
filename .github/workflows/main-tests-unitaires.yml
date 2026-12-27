@@ -1,7 +1,7 @@
 name: Main · tests unitaires
 
 # Détecter vite une casse croisée sur `main` (deux PR vertes séparément, rouges une fois réunies) :
-# `ci.yml` ne rejoue pas la suite Vitest sur un push vers main. Ici : la suite entière (les six
+# `ci.yml` ne rejoue pas la suite Vitest sur un push vers main. Ici : la suite entière (les cinq
 # morceaux de « Gate A · couverture »), SANS couverture ni seuils, sur le dernier commit de main.
 # Contrôle NON exigé : il ne bloque aucune PR, il alerte.
 # Verrouillé par `tests/unit/ci/main-tests-unitaires.spec.ts`.
@@ -58,7 +58,7 @@ jobs:
           fi
 
   morceau:
-    name: Tests unitaires de main (morceau ${{ matrix.shard }}/6)
+    name: Tests unitaires de main (morceau ${{ matrix.shard }}/5)
     needs: deja-teste
     if: needs.deja-teste.outputs.a_tester == 'true'
     runs-on: ubuntu-latest
@@ -66,7 +66,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6]
+        shard: [1, 2, 3, 4, 5]
     steps:
       - uses: actions/checkout@v6
       - uses: pnpm/action-setup@v5

@@ -827,12 +827,12 @@ jobs:
   # 2026-12-18 : répartis par DURÉE, liste de fichiers dans scripts/ci/couverture-morceaux.jsonc). Le job unique
   # prenait 22 à 38 min et était le chemin critique de chaque PR (la suite
   # instrumentée sur un seul runner, `maxForks: 3`). Désormais :
-  #   1. `gate-a-couverture-morceau` (matrice 1/6 à 6/6) lance CHACUN sa liste
+  #   1. `gate-a-couverture-morceau` (matrice 1/5 à 5/5) lance CHACUN sa liste
   #      de FICHIERS de test (équilibrée par durée, plus de `--shard`, qui
   #      découpait dans l'ordre : 919/828/783/1056 s), avec couverture, et téléverse son rapport `blob` (résultats
   #      des tests + carte de couverture brute) ;
   #   2. `gate-a-couverture` (« Gate A · couverture », le contexte EXIGÉ par la
-  #      protection de `main`, nom inchangé) fusionne les six blobs
+  #      protection de `main`, nom inchangé) fusionne les cinq blobs
   #      (`vitest run --merge-reports --coverage`) : il rejoue le verdict des
   #      tests ET applique les seuils de vitest.config.ts à la couverture
   #      FUSIONNÉE de toute la suite.
@@ -856,15 +856,15 @@ jobs:
   # (≥ v4.4), et le mot « vitest » dans un chemin ferait compter la ligne comme
   # un lancement de la suite par tests/unit/ci/la-suite-vitest-tourne-une-fois.
   #
-  # ⚠️ Les six morceaux s'affichent comme six contrôles DE PLUS sur chaque
+  # ⚠️ Les cinq morceaux s'affichent comme cinq contrôles DE PLUS sur chaque
   # PR (verts quand tout va bien). Le seul contexte exigé reste « Gate A ·
-  # couverture », qui ne peut être vert que si les six morceaux le sont.
+  # couverture », qui ne peut être vert que si les cinq morceaux le sont.
   gate-a-couverture-morceau:
-    name: Gate A · couverture (morceau ${{ matrix.shard }}/6)
+    name: Gate A · couverture (morceau ${{ matrix.shard }}/5)
     # 2026-12-27 : n'attend plus Gate A (voir « POURQUOI B, D ET LA COUVERTURE N'ATTENDENT PAS A »).
     needs: portee
     runs-on: ubuntu-latest
-    # Un sixième de la suite : durée à reconstater après le premier run. 30 min laissent une marge
+    # Un cinquième de la suite : durée à reconstater après le premier run. 30 min laissent une marge
     # réelle (le job unique était plafonné à 40 pour la suite entière).
     # 2026-12-17 (CI-LOT C1, 6) : 30 -> 25 essayé, REMIS à 30 (25 était trop juste face aux 20 min).
     timeout-minutes: 30
@@ -885,7 +885,7 @@ jobs:
       # tests rouges en une seule passe (même doctrine que B/C/D sans `needs`).
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6]
+        shard: [1, 2, 3, 4, 5]
     steps:
       - uses: actions/checkout@v6
       - uses: pnpm/action-setup@v5
@@ -936,7 +936,7 @@ jobs:
         run: |
           node scripts/ci/couverture-morceaux.mjs ${{ matrix.shard }} > "$RUNNER_TEMP/morceau.lst"
           test -s "$RUNNER_TEMP/morceau.lst"
-          LISTE_FICHIERS_DE_TEST="$RUNNER_TEMP/morceau.lst" pnpm exec vitest run --coverage --reporter=default --reporter=blob --outputFile.blob=rapports-blob/blob-${{ matrix.shard }}-6.json --coverage.thresholds.statements=0 --coverage.thresholds.branches=0 --coverage.thresholds.functions=0 --coverage.thresholds.lines=0 --coverage.reporter=text-summary
+          LISTE_FICHIERS_DE_TEST="$RUNNER_TEMP/morceau.lst" pnpm exec vitest run --coverage --reporter=default --reporter=blob --outputFile.blob=rapports-blob/blob-${{ matrix.shard }}-5.json --coverage.thresholds.statements=0 --coverage.thresholds.branches=0 --coverage.thresholds.functions=0 --coverage.thresholds.lines=0 --coverage.reporter=text-summary
       # Téléversé même si un test a échoué : le blob porte l'échec, et le job
       # de fusion l'affiche avec le reste de la suite.
       - name: Upload blob report
@@ -950,13 +950,13 @@ jobs:
 
   # ═══════════════════════════════════════════════════════════════════
   # CONTRÔLE ALLÉGÉ (2026-12-17) : PR « pages seulement » (`portee.pages_seulement == 'true'`).
-  # Remplace les six morceaux de couverture : lance les tests unitaires LIÉS aux fichiers
+  # Remplace les cinq morceaux de couverture : lance les tests unitaires LIÉS aux fichiers
   # touchés (imports) + tests/unit/ci + tests qui lisent des fichiers ; si le script répond
   # « tout », la suite entière tourne, sans couverture. Le verdict « Gate A · couverture »
   # exige son succès en mode pages.
   # ═══════════════════════════════════════════════════════════════════
   tests-cibles:
-    name: Tests unitaires ciblés (PR pages, part ${{ matrix.part }}/3)
+    name: Tests unitaires ciblés (PR pages, part ${{ matrix.part }}/2)
     needs: portee
     if: >-
       github.event_name == 'pull_request' && github.event.pull_request.draft == false &&
@@ -969,7 +969,7 @@ jobs:
       # Une part rouge n'annule pas les autres : tous les tests rouges sortent en une passe.
       fail-fast: false
       matrix:
-        part: [1, 2, 3]
+        part: [1, 2]
     steps:
       - uses: actions/checkout@v6
         with:
@@ -1018,14 +1018,14 @@ jobs:
         env:
           BASE_REF: ${{ github.base_ref }}
         run: node scripts/ci/tests-cibles-ombre.mjs lister
-      # La liste (ciblée, ou la suite entière si le script répond « tout ») est partagée en 3 parts par durée.
+      # La liste (ciblée, ou la suite entière si le script répond « tout ») est partagée en 2 parts par durée.
       # Chaque part publie sa liste et la liste entière : le verdict refait l'union.
       - name: Vitest sur la part ${{ matrix.part }} de la liste
         env:
           PART: ${{ matrix.part }}
         run: |
           set -eu
-          node scripts/ci/tests-cibles-parts.mjs decouper "${PART}" 3
+          node scripts/ci/tests-cibles-parts.mjs decouper "${PART}" 2
           LISTE_FICHIERS_DE_TEST="parts/partie-${PART}.txt" pnpm exec vitest run --reporter=default
       # Étape suivante d'un run RÉUSSI seulement : une part rouge ou annulée ne laisse aucune preuve.
       - name: Publier la preuve de la part
@@ -1062,7 +1062,7 @@ jobs:
       - name: Documents de suivi seulement — couverture non requise
         if: needs.portee.outputs.lourd == 'false'
         run: 'echo "Portée = documents de suivi seulement (job portee), couverture non requise."'
-      # CONTRÔLE ALLÉGÉ (2026-12-17) : PR « pages seulement » -> les six morceaux n'ont pas
+      # CONTRÔLE ALLÉGÉ (2026-12-17) : PR « pages seulement » -> les cinq morceaux n'ont pas
       # tourné ; le verdict exige le succès de `tests-cibles` (jamais `skipped`, jamais vert par défaut).
       # `pages_seulement` vide ou 'false' = chemin complet ci-dessous.
       - name: Pages seulement — tests ciblés réussis
@@ -1090,8 +1090,8 @@ jobs:
           merge-multiple: true
       - name: Pages seulement — union des parts = liste entière, sans doublon
         if: needs.portee.outputs.pages_seulement == 'true'
-        run: node scripts/ci/tests-cibles-parts.mjs verifier 3
-      - name: Les six morceaux ont réussi
+        run: node scripts/ci/tests-cibles-parts.mjs verifier 2
+      - name: Les cinq morceaux ont réussi
         if: needs.portee.outputs.lourd != 'false' && needs.portee.outputs.pages_seulement != 'true'
         env:
           RESULTAT: ${{ needs.gate-a-couverture-morceau.result }}
@@ -1152,19 +1152,19 @@ jobs:
           pattern: rapport-blob-${{ github.run_id }}-*
           path: rapports-blob/
           merge-multiple: true
-      - name: Exactement six rapports, un par morceau
+      - name: Exactement cinq rapports, un par morceau
         if: needs.portee.outputs.lourd != 'false' && needs.portee.outputs.pages_seulement != 'true'
         run: |
           ls -la rapports-blob/
-          for s in 1 2 3 4 5 6; do
-            if [ ! -s "rapports-blob/blob-${s}-6.json" ]; then
-              echo "::error::Rapport du morceau ${s}/6 absent ou vide."
+          for s in 1 2 3 4 5; do
+            if [ ! -s "rapports-blob/blob-${s}-5.json" ]; then
+              echo "::error::Rapport du morceau ${s}/5 absent ou vide."
               exit 1
             fi
           done
           n=$(find rapports-blob -type f | wc -l)
-          if [ "${n}" -ne 6 ]; then
-            echo "::error::${n} fichiers dans rapports-blob (attendu : 6)."
+          if [ "${n}" -ne 5 ]; then
+            echo "::error::${n} fichiers dans rapports-blob (attendu : 5)."
             exit 1
           fi
       # Rejoue le verdict des tests (un test rouge dans un blob ⇒ code 1) et

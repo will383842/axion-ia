@@ -64,7 +64,9 @@ export function defauts(total, lire) {
     }
     entiere ??= complete;
     if (complete.join("\n") !== entiere.join("\n")) {
-      raisons.push(`part ${n}/${total} : liste entière différente de celle des autres parts`);
+      raisons.push(
+        `part ${n}/${total} : liste entière différente de celle des autres parts, relancer TOUS les jobs, pas seulement ceux en échec`,
+      );
     }
     vus.push(...part);
   }
