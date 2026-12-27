@@ -197,6 +197,7 @@ import { hashEmailForLookup } from "../../../src/lib/security/email-hash";
 import { prisma as prismaApp } from "../../../src/lib/prisma";
 import { viderCacheInterrupteursEquipe } from "../../../src/server/equipe/interrupteurs";
 import { jetonDossier } from "../../../src/features/apporteurs-reseau/jeton";
+import { empreinteChallenge } from "../../../src/features/apporteurs-reseau/challenge-regles";
 import { PIECES_POUR_SIGNER } from "../../../src/features/apporteurs-reseau/regles-dossier";
 import {
   CLES_ACCEPTATIONS,
@@ -2871,7 +2872,18 @@ describe("page d'accueil V10 à paliers allumés (lot 5-E5) : deux apporteurs, u
         seuil: 1,
         primeHtCents: 11100,
         reglement,
-        reglementSha256: sha256(reglement),
+        // L'empreinte de publication : sans elle, l'avancement est « indisponible ».
+        reglementSha256: empreinteChallenge({
+          titre: `${PREFIXE_SOCIETE}accueil`,
+          debutLe: "2026-12-01",
+          finLe: "2099-12-31",
+          paiementJusquAu: null,
+          produit: "journee-ia",
+          critere: "facturees_dans_la_periode",
+          seuil: 1,
+          primeHtCents: 11100,
+          reglement,
+        }),
         statut: "publie",
         publieAt: new Date("2026-11-25T00:00:00Z"),
         acceptationRequise: true,

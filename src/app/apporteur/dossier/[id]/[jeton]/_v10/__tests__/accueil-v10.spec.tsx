@@ -23,6 +23,8 @@ const h = vi.hoisted(() => ({
   virementsEnPanne: false,
   virementsCoupes: false,
   htCents: 100000 as number | null,
+  factureLe: new Date("2026-12-20T10:00:00Z"),
+  prime: false,
   verses: [0, 20000, 0, 50000, 50000, 0] as number[],
   pageEnLigne: false,
   carte: null as string | null,
@@ -148,7 +150,9 @@ vi.mock("@/features/apporteurs-reseau/espace-commissions", () => ({
         : [
             {
               numero: "V1",
+              factureLe: h.factureLe,
               echeanceLe: new Date("2027-01-15T10:00:00Z"),
+              ...(h.prime ? { prime: true } : {}),
               montants:
                 h.htCents === null
                   ? null
@@ -206,7 +210,11 @@ vi.mock("../../DossierEnLigne", () => ({ DossierEnLigne: () => <div id="dossier-
 vi.mock("../../ContratLisible", () => ({ ContratLisible: () => null }));
 const vos = vi.hoisted(() => ({ lire: vi.fn() }));
 vi.mock("../challenge/lecture", () => ({ lireVosChallenges: vos.lire }));
-vi.mock("../../MonCompteBancaire", () => ({ MonCompteBancaire: () => <div id="compte-mock" /> }));
+vi.mock("../../MonCompteBancaire", () => ({
+  MonCompteBancaire: (p: { aConfirmer?: { titre: string } }) => (
+    <div id="compte-mock">{p.aConfirmer?.titre}</div>
+  ),
+}));
 vi.mock("@/features/apporteurs-reseau/changement-iban-espace-lecture", () => ({
   lireSectionCompte: vi.fn(async () => ({
     fin4: null,
@@ -219,6 +227,7 @@ import {
   pageProvisoireEnLigne,
   surLeSiteProposable,
 } from "@/features/apporteurs-reseau/page-provisoire-espace";
+import { lireSectionCompte } from "@/features/apporteurs-reseau/changement-iban-espace-lecture";
 import { urlDossier } from "@/features/apporteurs-reseau/jeton";
 import { maPageV2Active } from "@/features/apporteurs-reseau/interrupteur-ma-page-v2";
 import { lireDossierParLien } from "@/features/apporteurs-reseau/donnees";
@@ -293,6 +302,8 @@ beforeEach(() => {
   h.fin = null;
   h.encart = null;
   h.htCents = 100000;
+  h.factureLe = new Date("2026-12-20T10:00:00Z");
+  h.prime = false;
   h.verses = [0, 20000, 0, 50000, 50000, 0];
   h.pageEnLigne = false;
   h.annonce = null;
@@ -320,6 +331,7 @@ beforeEach(() => {
   delete process.env.APPORTEUR_ESPACE_V10_PILOTES;
 });
 afterEach(() => {
+  vi.useRealTimers();
   for (const k of [
     "APPORTEUR_SUPPORTS_FICHES_ENABLED",
     "APPORTEUR_CARTE_VISITE_ENABLED",
@@ -396,6 +408,8 @@ describe("Accueil V10 : le contenu", () => {
   });
 
   it("prochain versement : la même valeur que l'ancien accueil, jamais recalculée", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-26T09:00:00Z"));
     delete process.env.APPORTEUR_ESPACE_V10_ENABLED;
     const ancien = texte(await rendre());
     process.env.APPORTEUR_ESPACE_V10_ENABLED = "true";
@@ -405,9 +419,34 @@ describe("Accueil V10 : le contenu", () => {
     const t = texte(principal(html));
     expect(t).toContain("Mon activité en bref");
     expect(t).toContain(montant![1]!.replace(/ HT$/, ""));
-    expect(t).toContain(montant![2]!);
+    // Jamais un jour ferme : « au plus tard », comme « Mes commissions ».
+    expect(t).toContain(`au plus tard le ${montant![2]!}`);
     expect(principal(html)).toContain(`href="${BASE}/stats"`);
     expect(t).toContain("Voir mon activité");
+  });
+
+  it("échéance au-delà de la limite : aucune date, le libellé neutre", async () => {
+    h.factureLe = new Date("2026-10-01T10:00:00Z");
+    const t = texte(principal(await rendre()));
+    expect(t).not.toContain("15 janvier 2027");
+    expect(t).toContain("au plus tard 30 jours après l'encaissement");
+  });
+
+  it("prime : sa date vient du règlement, aucun jour écrit", async () => {
+    h.prime = true;
+    const t = texte(principal(await rendre()));
+    expect(t).not.toContain("15 janvier 2027");
+    expect(t).toContain("sa date est fixée par le règlement du challenge");
+  });
+
+  it("échéance : montrée le jour même, plus jamais le lendemain (jour de Paris)", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2027-01-15T22:30:00Z"));
+    expect(texte(principal(await rendre()))).toContain("au plus tard le 15 janvier 2027");
+    vi.setSystemTime(new Date("2027-01-15T23:30:00Z"));
+    const t = texte(principal(await rendre()));
+    expect(t).not.toContain("15 janvier 2027");
+    expect(t).toContain("Aucune date de versement pour le moment.");
   });
 
   it("virement en vérification : le mot, aucun montant", async () => {
@@ -502,6 +541,20 @@ describe("Accueil V10 : le contenu", () => {
     const html = await rendre();
     expect(html).toContain('id="depot"');
     expect(html).toContain('id="compte"');
+  });
+
+  it("changement de compte en attente : le bloc partagé reçoit les textes du nouvel espace", async () => {
+    vi.mocked(lireSectionCompte).mockResolvedValueOnce({
+      fin4: "1234",
+      demandeId: "d",
+      etat: { etat: "a-confirmer" },
+      demandeeAt: null,
+      confirmeeAt: null,
+    } as never);
+    vi.stubEnv("APPORTEUR_CHANGEMENT_IBAN_ENABLED", "true");
+    const html = await rendre();
+    vi.unstubAllEnvs();
+    expect(html).toContain("Confirmez votre nouveau compte bancaire");
   });
 
   it("deux boutons pleins au plus, aucun point d'exclamation", async () => {
@@ -951,5 +1004,174 @@ describe("Accueil V10 : page web, retrait, annonces et états exacts (lot 2-C)",
     expect(html).toContain("data-accueil-v10");
     expect(texte(html)).toContain("Domaine des Coteaux");
     vi.unstubAllEnvs();
+  });
+});
+
+describe("Accueil V10 : demandes et informations reliées (lot 2-B)", () => {
+  const DEMANDE = "11111111-2222-4333-8444-555555555555";
+  const carteActive = {
+    id: DEMANDE,
+    appel: {
+      etat: "offre",
+      test: false,
+      rappelSouhaite: false,
+      fin: new Date(Date.now() + 3_600_000),
+      finInitiale: null,
+      prolongations: 0,
+      faits: { secteur: null, effectif: null, departement: null, besoin: null },
+      coordonnees: null,
+      messageClientAt: null,
+      rendezVousAt: null,
+      contact: null,
+    },
+  };
+  beforeEach(() => {
+    process.env.APPORTEUR_ESPACE_V10_ENABLED = "true";
+  });
+
+  it("demande d'appel : la ligne de l'accueil actuel, avec l'ancre de la demande", async () => {
+    h.appel = { attendUnGeste: true, rubrique: true };
+    h.demandesAppel = [carteActive];
+    const html = await rendre();
+    expect(lignesAFaire(html)[0]).toBe(
+      `Une demande d'appel vous attend @ ${BASE}/demandes#demande-${DEMANDE}`,
+    );
+    expect(texte(html)).toContain("Demandes reçues");
+    expect(new Set(h.lecturesDe)).toEqual(new Set([ID]));
+  });
+
+  it("deux demandes d'appel : le lien vise celle qui finit la première", async () => {
+    const URGENTE = "22222222-2222-4333-8444-555555555555";
+    h.appel = { attendUnGeste: true, rubrique: true };
+    // La liste arrive de la plus récente à la plus ancienne : la plus récente finit ici le plus tard.
+    h.demandesAppel = [
+      {
+        ...carteActive,
+        appel: { ...carteActive.appel, fin: new Date(Date.now() + 8 * 3_600_000) },
+      },
+      { ...carteActive, id: URGENTE },
+    ];
+    expect(lignesAFaire(await rendre())[0]).toBe(
+      `Une demande d'appel vous attend @ ${BASE}/demandes#demande-${URGENTE}`,
+    );
+  });
+
+  it.each(["attend", "accepte"] as const)(
+    "encart de l'avenant (%s) : 18 px au minimum ; l'espace actuel ne change pas",
+    async (etat) => {
+      h.avenantAppel = etat;
+      const encart = (html: string) =>
+        /<(section|p)[^>]*data-encart-avenant-appel[\s\S]*?<\/\1>/.exec(html)?.[0] ?? "";
+      const nouveau = encart(await rendre());
+      expect(nouveau).toContain("text-[18px]");
+      expect(nouveau).not.toContain("text-[16px]");
+      delete process.env.APPORTEUR_ESPACE_V10_ENABLED;
+      const ancien = encart(await rendre());
+      expect(ancien).toContain("text-[16px]");
+      expect(ancien).not.toContain("text-[18px]");
+    },
+  );
+
+  it("demande introuvable à la relecture : le lien mène à la page, sans ancre", async () => {
+    h.appel = { attendUnGeste: true, rubrique: true };
+    expect(lignesAFaire(await rendre())[0]).toBe(
+      `Une demande d'appel vous attend @ ${BASE}/demandes`,
+    );
+  });
+
+  it("avenant « option d'appel » : proposé puis accepté, lien vers l'écran", async () => {
+    h.avenantAppel = "attend";
+    expect(await rendre()).toContain(`href="${BASE}/avenant-appel"`);
+    h.avenantAppel = "accepte";
+    expect(texte(await rendre())).toContain("Relire mon accord");
+    h.avenantAppel = null;
+    expect(await rendre()).not.toContain("/avenant-appel");
+  });
+
+  it("jours restants : la même phrase que l'accueil actuel", async () => {
+    h.declarations = [{ ...decl("a", "reservee", "Domaine des Coteaux"), joursRestants: 4 }];
+    const nouveau = texte(await rendre());
+    delete process.env.APPORTEUR_ESPACE_V10_ENABLED;
+    const ancien = texte(await rendre());
+    const phrase = /Il reste 4 jours pour un rendez-vous \(jusqu'au [^)]+\)/.exec(ancien)?.[0];
+    expect(phrase).toBeDefined();
+    expect(nouveau).toContain(phrase!);
+  });
+
+  it("affiche éteinte : aucun lien vers son PDF, les fiches restent proposées", async () => {
+    h.affiche = false;
+    for (const declarations of [TROIS, []]) {
+      h.declarations = declarations;
+      const html = await rendre();
+      expect(html).not.toContain("/supports/fiche/journee-ia/pdf");
+      expect(html).toContain(`href="${BASE}/supports#fiches"`);
+    }
+  });
+
+  it("fiches éteintes : préavis complet et les deux vignettes, comme l'accueil actuel", async () => {
+    process.env.APPORTEUR_SUPPORTS_FICHES_ENABLED = "false";
+    h.fin = {
+      dernierJourLe: "31 janvier 2027",
+      ...{ dernierJourCourt: "31/01/2027", preavis: true },
+    };
+    const nouveau = texte(await rendre());
+    delete process.env.APPORTEUR_ESPACE_V10_ENABLED;
+    const ancien = texte(await rendre());
+    const preavis = /Fin du contrat[^.]*\.[\s\S]*?présenter des entreprises\./.exec(ancien)?.[0];
+    expect(preavis).toBeDefined();
+    expect(nouveau).toContain(preavis!);
+    expect(nouveau).not.toContain("Votre contrat prend fin le");
+    expect(nouveau).toMatch(/Entreprises suivies 4/);
+    expect(nouveau).toContain("Versé sur 12 mois");
+    expect(nouveau).not.toContain("Commander");
+  });
+
+  it.each([
+    [5_000, 8_000, "moins 30,00 €"],
+    [8_000, 8_000, "0,00 €"],
+    [10_000, 3_000, "70,00 €"],
+  ])(
+    "fiches éteintes, versé %i, déduit %i : « Versé sur 12 mois » comme l'accueil actuel",
+    async (brut, reprises, attendu) => {
+      process.env.APPORTEUR_SUPPORTS_FICHES_ENABLED = "false";
+      h.verse = { net: brut - reprises, brut, reprises };
+      const chiffre = (t: string) =>
+        /Versé sur 12 mois (.*? avant déductions, .*? déduits)/.exec(t)?.[1];
+      const nouveau = chiffre(texte(await rendre()));
+      delete process.env.APPORTEUR_ESPACE_V10_ENABLED;
+      const ancien = chiffre(texte(await rendre()));
+      expect(ancien).toMatch(new RegExp(`^${attendu}`.replace(/\s/g, "\\s")));
+      expect(nouveau).toBe(ancien);
+    },
+  );
+
+  it("fiches allumées : ni vignettes, ni préavis complet", async () => {
+    const t = texte(await rendre());
+    expect(t).not.toContain("Entreprises suivies");
+    expect(t).not.toContain("Versé sur 12 mois");
+  });
+
+  it("?email= : le résultat du changement d'adresse est affiché, et seulement alors", async () => {
+    h.email = { adresseMasquee: "c***@exemple.test", enAttente: null };
+    expect(await rendre()).not.toContain("c***@exemple.test");
+    const html = renderToStaticMarkup(
+      await Page({ params, searchParams: Promise.resolve({ email: "confirmee" }) }),
+    );
+    expect(html).toContain("data-accueil-v10");
+    expect(html).toContain("c***@exemple.test");
+  });
+
+  it("vue administrateur : ni ligne d'appel, ni encart d'avenant, aucune de ces lectures", async () => {
+    h.appel = { attendUnGeste: true, rubrique: true };
+    h.avenantAppel = "attend";
+    const html = renderToStaticMarkup(
+      await VueAccueilV10({
+        dossier: SIGNE as never,
+        contexte: { mode: "console", id: ID, base: "/fr/console/x/espace" },
+      }),
+    );
+    expect(html).not.toContain("Une demande d'appel vous attend");
+    expect(html).not.toContain("avenant-appel");
+    expect(h.lecturesDe).toEqual([]);
   });
 });

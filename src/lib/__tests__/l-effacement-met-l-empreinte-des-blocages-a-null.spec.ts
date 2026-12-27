@@ -3,6 +3,13 @@
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+// La trace durable est jugée sur Postgres (`tests/integration/emails-manuels/trace-durable.spec.ts`).
+vi.mock("@/server/email-manuel/trace-effacement", () => ({
+  preparerTrace: async () => [],
+  preparerTraces: async () => [],
+  ecrireTrace: async () => {},
+  operationsTrace: () => [],
+}));
 // Régime garde (lot L3) : l'empreinte d'e-mail d'un blocage de déclaration est pseudonymisée ; elle est remise à NULL
 // avec la personne (même sort que `contact_email_hash`). La ligne reste : motif et dates sont la preuve contractuelle.
 vi.mock("server-only", () => ({}));

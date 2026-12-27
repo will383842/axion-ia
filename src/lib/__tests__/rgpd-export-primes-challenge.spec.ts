@@ -5,8 +5,8 @@ vi.mock("server-only", () => ({}));
 const m = vi.hoisted(() => ({
   primes: vi.fn(),
   versements: [] as Array<Record<string, unknown>>,
-  accords: [] as Array<Record<string, unknown>>,
   lots: [] as Array<Record<string, unknown>>,
+  accords: [] as Array<Record<string, unknown>>,
 }));
 
 vi.mock("@/lib/prisma", () => ({
@@ -48,12 +48,12 @@ vi.mock("@/lib/prisma", () => ({
     teamPageRefus: { findUnique: async () => null },
     challengePrime: { findMany: (...a: unknown[]) => m.primes(...a) },
     challengePrimeVersement: { findMany: async () => m.versements },
+    challengeRemiseLot: { findMany: async () => m.lots },
     challengeAcceptation: {
       findMany: async (a: { select: Record<string, true> }) =>
         m.accords.map((l) => Object.fromEntries(Object.entries(l).filter(([k]) => a.select[k]))),
     },
     challengeApporteur: { findMany: async () => [{ id: "ch-1", titre: "Essai de mars" }] },
-    challengeRemiseLot: { findMany: async () => m.lots },
     apporteurReseauOpposition: { findUnique: async () => null },
     challengeAnnonce: { findMany: async () => [] },
     apporteurConnexion: { findMany: async () => [] },
