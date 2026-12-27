@@ -51,6 +51,8 @@ const { lireMessageDeRetour } =
   await import("../../../src/features/dossier-client/message-de-retour");
 const { lireRapportsEspaceClient } =
   await import("../../../src/server/qualiopi/crm/rapports-espace-client");
+const { definirContactFacturation } =
+  await import("../../../src/server/qualiopi/crm/contact-facturation");
 const A = await import("../../../src/features/dossier-client/fiche/actions-espace-client");
 
 // ── Le décor ─────────────────────────────────────────────────────────────────
@@ -901,6 +903,73 @@ describe("une adresse saisie qui surprend se confirme", () => {
       vi.useRealTimers(),
     );
     expect(tard.erreur).toMatch(AUTRE_FIN);
+  });
+});
+
+describe("l'adresse quitte la fiche par le VRAI geste (contact de facturation effacé)", () => {
+  /** Une fiche dont l'unique Responsable est le contact de facturation. */
+  async function ficheTenue() {
+    const f = await fiche();
+    const email = neuve();
+    const ecrire = (contactEmail: string | null) =>
+      prisma.$transaction((tx) =>
+        definirContactFacturation(tx, {
+          clientId: f.id,
+          nom: "Camille Dupré",
+          email: contactEmail,
+        }),
+      );
+    await ecrire(email);
+    const a = await prisma.clientContactAdresse.findFirstOrThrow({
+      where: { contact: { clientId: f.id } },
+      select: { id: true, contactId: true },
+    });
+    const r = await jouer(A.inviterEspaceClientFormAction, {
+      clientId: f.id,
+      adresseId: a.id,
+      role: "responsable",
+    });
+    expect(r.erreur).toBeNull();
+    const m = await vivantDe(f.id, a.contactId);
+    return { f, contactId: a.contactId, membreId: m.id, ecrire };
+  }
+
+  it("accès passé sur une autre adresse, puis l'ancienne effacée : la connexion reste", async () => {
+    const t = await ficheTenue();
+    expect((await changerAdresse(t.f.id, t.membreId, neuve(), INVITER)).erreur).toBeNull();
+    const s = await connecter(jetonEnvoye() as string);
+    await t.ecrire(null);
+    expect(await lireSession(s)).not.toBeNull();
+    expect((await lireEspaceDeLaFiche(t.f.id)).membres).toMatchObject([{ etat: "active" }]);
+  });
+
+  it("unique Responsable retiré avec sa seule adresse : visible, puis rouvert ailleurs", async () => {
+    const t = await ficheTenue();
+    await t.ecrire(null);
+    const vue = await lireEspaceDeLaFiche(t.f.id);
+    expect(vue).toMatchObject({ membres: [], invitables: [], aRouvrir: [{ id: t.membreId }] });
+    const email = neuve();
+    const r = await changerAdresse(t.f.id, t.membreId, email);
+    expect((await changerAdresse(t.f.id, t.membreId, email, cocher(r.url))).erreur).toBeNull();
+    expect(await lireSession(await connecter(jetonEnvoye() as string))).toMatchObject({
+      role: "responsable",
+    });
+  });
+
+  it("il lui reste une autre adresse : elle est proposée à l'invitation, rien à rouvrir", async () => {
+    const t = await ficheTenue();
+    await prisma.clientContactAdresse.create({
+      data: {
+        contactId: t.contactId,
+        email: `reste-${t.contactId}@exemple.invalid`,
+        emailHash: hashEmailForLookup(`reste-${t.contactId}@exemple.invalid`) as string,
+        nature: "pro",
+      },
+    });
+    await t.ecrire(null);
+    const vue = await lireEspaceDeLaFiche(t.f.id);
+    expect(vue).toMatchObject({ membres: [], aRouvrir: [], aUnResponsable: false });
+    expect(vue.invitables.map((p) => p.email)).toEqual([`reste-${t.contactId}@exemple.invalid`]);
   });
 });
 

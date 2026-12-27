@@ -112,15 +112,20 @@ export async function inviterMembre(e: {
     if (await effacementDemande(tx, portees)) return non("effacement_demande");
     if (e.role === "responsable" && estBoitePartagee(adresse.email)) return non("boite_generique");
 
-    const vivants = await tx.espaceClientMembre.findMany({
+    const tous = await tx.espaceClientMembre.findMany({
       where: { clientId: e.clientId, retireLe: null },
-      select: { contactId: true, emailHash: true },
+      select: { id: true, contactId: true, emailHash: true },
     });
-    if (vivants.some((m) => m.contactId === contact.id)) return non("deja_membre");
+    // La même personne à une AUTRE adresse : elle en change. Son ancien accès est remplacé plus bas, une
+    // fois tous les contrôles passés, même si elle est le dernier Responsable.
+    const ancien = tous.find((m) => m.contactId === contact.id);
+    if (ancien?.emailHash === empreinte) return non("deja_membre");
+    const vivants = tous.filter((m) => m !== ancien);
     // Deux personnes de la fiche à la même adresse (doublon né d'une fusion) : la première qui a accès
     // garde l'adresse. L'index unique le refuserait aussi, mais sans le dire clairement.
     if (vivants.some((m) => m.emailHash === empreinte)) return non("adresse_deja_invitee");
-    if (e.role !== "responsable" && (await responsablesUtilisables(tx, e.clientId)).length === 0) {
+    const responsables = await responsablesUtilisables(tx, e.clientId);
+    if (e.role !== "responsable" && !responsables.some((id) => id !== ancien?.id)) {
       return non("responsable_d_abord");
     }
 
@@ -130,7 +135,7 @@ export async function inviterMembre(e: {
       emailHash: empreinte,
       role: e.role,
       invitePar: e.invitePar,
-      ancienId: null,
+      ancienId: ancien?.id ?? null,
     });
     const jeton = await creerLien(tx, membre.id, "invitation");
     await tracerAcces(tx, {

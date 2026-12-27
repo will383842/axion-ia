@@ -18,7 +18,8 @@
  * ## Contrat des champs
  *
  *   · `undefined` = ne rien changer ;
- *   · `null`      = effacer (l'adresse effacée est retirée de la personne) ;
+ *   · `null`      = effacer (l'adresse effacée est retirée de la personne, et l'accès à l'espace
+ *     client ouvert à cette adresse se ferme, dans la même transaction : ADR 0086) ;
  *   · une valeur  = l'écrire.
  *
  * Exception, pour l'identité de salutation (civilité, prénom, nom de famille) :
@@ -54,6 +55,10 @@
  */
 
 import type { ContactOrigine, Prisma } from "../../../../prisma/generated/client";
+import {
+  retirerMembresSansLeurAdresse,
+  verrouillerFichePourAcces,
+} from "@/features/dossier-client/couper-acces-espace-client";
 import { natureAdresse } from "@/lib/email/nature-adresse";
 import { hashEmailForLookup, normalizeEmail } from "@/lib/security/email-hash";
 
@@ -250,6 +255,9 @@ export async function definirContactFacturation(
   const email = typeof emailBrut === "string" ? normalizeEmail(emailBrut) : emailBrut;
   const emailHash = typeof email === "string" ? hashEmailForLookup(email) : null;
 
+  // Une adresse va être retirée : la fiche se verrouille d'abord, avant les personnes (ADR 0086).
+  if (email === null) await verrouillerFichePourAcces(tx, entree.clientId);
+
   const fiche = await tx.client.findUnique({
     where: { id: entree.clientId },
     select: {
@@ -424,6 +432,7 @@ export async function definirContactFacturation(
       await tx.clientContactAdresse.deleteMany({
         where: { contactId: cible.id, emailHash: ancienne },
       });
+      await retirerMembresSansLeurAdresse(tx, entree.clientId);
     }
   }
 
