@@ -16,6 +16,7 @@ import { LienInerte } from "../../_vues/LienInerte";
 import { lienDocument, type ContexteEspace } from "../../_vues/contexte";
 import { Carte } from "../blocs/Carte";
 import { premierDuMois, TEXTES_CHALLENGE_V10 as T } from "../textes-v10/challenge";
+import { primeTient } from "./avancement";
 import type { ChallengeVu } from "./lecture";
 import { RelevePersonnel } from "./RelevePersonnel";
 
@@ -51,10 +52,9 @@ export function CarteChallengeV10({ c, contexte }: { c: ChallengeVu; contexte: C
   const plusHaut = Math.max(0, ...atteintes.keys());
   // Prime réglée par un lot (ou lecture en panne) : aucune date de virement n'est dite.
   const sansDate = c.recompenses === null || c.recompenses.length > 0;
-  // Commission annulée ou compte en cours de vérification : la carte le dit, aucun lot n'est annoncé.
-  const etatPrime = ligne?.prime?.etat;
-  const lots =
-    etatPrime === "non_retenue" || etatPrime === "en_verification" ? [] : (c.recompenses ?? []);
+  // Un lot n'est annoncé que si la prime se lit ET tient encore : commission annulée, compte en cours de
+  // vérification ou relevé illisible, rien n'est dit.
+  const lots = primeTient(ligne) ? (c.recompenses ?? []) : [];
   // Étapes passées : seuls les niveaux atteints sont montrés.
   const montres =
     ligne?.typeLigne === "etapes_passees"
@@ -143,6 +143,7 @@ export function CarteChallengeV10({ c, contexte }: { c: ChallengeVu; contexte: C
             {r.remiseLe ? (
               <span className="block font-normal">{T.remise(enJour(r.remiseLe))}</span>
             ) : null}
+            <span className="block font-normal">{T.recompenseRegle}</span>
           </p>
         ))}
         {ligne && ligne.totalEnregistreHtCents !== null ? (

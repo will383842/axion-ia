@@ -20,7 +20,7 @@ import { challengesEspaceActifs } from "@/features/apporteurs-reseau/interrupteu
 import { challengesPaliersActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-paliers";
 import { prisma } from "@/lib/prisma";
 
-import { lireAvancements, type AvancementChallenge } from "./avancement";
+import { lireAvancements, primeTient, type AvancementChallenge } from "./avancement";
 import { lireRecompenses, type RecompenseVue } from "./recompenses";
 
 /** Jours après la fin pendant lesquels un challenge reste montré (affichage seul, aucun droit). */
@@ -158,7 +158,8 @@ export async function lireVosChallenges(
           PRIME_EN_ATTENTE.has(avancement.prime.etat);
         const lots = recompenses === null ? null : (recompenses.get(ligne.id) ?? []);
         // Un lot pas encore remis attend encore, même une fois le fournisseur réglé.
-        const lotAttend = lots?.some((l) => l.remiseLe === null) ?? false;
+        const lotAttend =
+          primeTient(avancement) && (lots?.some((l) => l.remiseLe === null) ?? false);
         if (vue.finLe < limite && !primeAttend && !lotAttend && !aAccepter) return [];
         return [
           {

@@ -539,6 +539,24 @@ describe("récompense enregistrée (lot 5-G2)", () => {
     },
   );
 
+  it("relevé illisible : aucun lot annoncé, la prime a pu être annulée", async () => {
+    h.avancement.mockResolvedValue({ etat: "indisponible" });
+    const t = texte(await html());
+    expect(t).toContain("Mise à jour en cours");
+    expect(t).not.toContain("Récompense");
+  });
+
+  it("lot annoncé : la carte dit que la prime hors taxes n'est pas versée en plus", async () => {
+    expect(texte(await html())).toContain("ce montant n'est pas versé en plus");
+  });
+
+  it("prime annulée, challenge fini depuis longtemps : le lot jamais refusé ne retient pas la carte", async () => {
+    h.lignes = [DECEMBRE];
+    semer([{ ...PRIME, challengeId: "c-dec" }]);
+    releves({ "c-dec": ligne({ prime: { etat: "non_retenue", montantHtCents: 11100 } }) });
+    expect(await lireVosChallenges(A, new Date("2027-05-20T10:00:00Z"))).toEqual([]);
+  });
+
   it("lecture en panne : la carte reste, sans lot ni date de virement", async () => {
     h.lots.mockRejectedValue(new Error("panne"));
     const t = texte(await html());
