@@ -136,7 +136,12 @@ vi.mock("next/navigation", () => ({
 }));
 vi.mock("next/headers", () => ({
   headers: async () => new Headers({ "x-forwarded-for": "203.0.113.9", "user-agent": "vitest" }),
-  cookies: async () => ({ get: () => undefined, getAll: () => [], has: () => false }),
+  cookies: async () => ({
+    get: () => undefined,
+    getAll: () => [],
+    has: () => false,
+    set: () => undefined,
+  }),
 }));
 // `after()` n'existe qu'en requête réelle : on garde les tâches pour les jouer à la main (layout).
 vi.mock("next/server", async (importOriginal) => ({
@@ -1869,6 +1874,29 @@ const ACTIONS: Action[] = [
     },
     attendu: (i) => expect(i).toBe('OK:{"ok":true}'),
     ecrit: true,
+  },
+  // ── _v10/verifier/actions.ts (lot 10-B) ────────────────────────────────────
+  {
+    nom: "verifierEntrepriseAction",
+    v10: true,
+    famille: "signe",
+    appel: async (c) => {
+      const { verifierEntrepriseAction } = await import(`${D}/_v10/verifier/actions`);
+      process.env["APPORTEUR_VERIFIER_ENABLED"] = "true";
+      try {
+        // SIRET invalide : le lien est contrôlé AVANT, aucune vérification n'est faite.
+        return await verifierEntrepriseAction(
+          formulaire({ id: c.id, jeton: c.jeton, siret: "123" }),
+        );
+      } finally {
+        delete process.env["APPORTEUR_VERIFIER_ENABLED"];
+      }
+    },
+    attendu: (i) =>
+      expect(i).toBe(
+        "LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/entreprises?verification=siret#verifier-reponse",
+      ),
+    ecrit: false,
   },
   // ── actions-compte.ts ──────────────────────────────────────────────────────
   {

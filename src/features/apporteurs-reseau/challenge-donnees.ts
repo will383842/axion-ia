@@ -13,6 +13,7 @@ import { verifierAjoutCartes } from "./challenge-affiche-ajout";
 import { lireFaitsAffiche, type FaitsReglement } from "./challenge-affiche-paliers";
 import { afficheDepuisBase, validerAffiche, type Affiche } from "./challenge-affiche-cartes";
 import { reglementDitNonCumul } from "./challenge-encart";
+import { etatVisibiliteChallenge, MESSAGES_GESTE, type CodeGeste } from "./challenge-etat";
 import { MESSAGES_ERREUR, type CodeErreur } from "./challenge-messages";
 import { colonnesNiveaux, lireNiveauxMontres, type NiveauMontre } from "./challenge-niveaux";
 import { lirePaliers, niveauDe, type Palier } from "./challenge-paliers";
@@ -24,6 +25,7 @@ import { challengesPaliersActifs } from "./interrupteur-challenges-paliers";
 import {
   annonceAVenir,
   annonceVisible,
+  attenteApresRapport,
   clauseNonLue,
   empreinteChallenge,
   fenetreAnnonce,
@@ -32,6 +34,7 @@ import {
   periodeEnLettres,
   periodesSeChevauchent,
   prixCiteSansEtreLu,
+  ouvertureReglement,
   reglementVisible,
   type CritereChallenge,
   type ProduitChallenge,
@@ -523,13 +526,44 @@ export type ResultatEcriture = { ok: true } | { ok: false; code: CodeErreur; mes
 
 const refus = (code: CodeErreur) => ({ ok: false, code, message: MESSAGES_ERREUR[code] }) as const;
 
-/** Modifie un brouillon, et seulement un brouillon : après publication, la règle est figée. */
-export async function modifierBrouillon(id: string, s: SaisieChallenge): Promise<ResultatEcriture> {
-  const r = await prisma.challengeApporteur.updateMany({
-    where: { id, statut: "brouillon" },
-    data: donnees(s),
-  });
-  return r.count === 1 ? { ok: true } : refus("pas_brouillon");
+/**
+ * Modifie un brouillon, et seulement un brouillon : après publication, la règle est figée. Réglage des
+ * niveaux allumé : un challenge à niveaux est refusé (ce formulaire ne les compare pas au texte) ; le
+ * palier unique d'un autre suit la saisie, et l'historique s'écrit dans la même transaction.
+ */
+export async function modifierBrouillon(
+  id: string,
+  s: SaisieChallenge,
+  auteur: string,
+): Promise<ResultatEcriture> {
+  const ecrire = async (db: Pick<Prisma.TransactionClient, "challengeApporteur">) => {
+    const r = await db.challengeApporteur.updateMany({
+      where: { id, statut: "brouillon" },
+      data: donnees(s),
+    });
+    return r.count === 1 ? ({ ok: true } as const) : refus("pas_brouillon");
+  };
+  if (!challengesPaliersActifs()) return ecrire(prisma);
+  return prisma.$transaction(
+    async (tx) => {
+      const lu = await lireAvecFaits(tx, id);
+      if (!lu || lu.ligne.statut !== "brouillon") return refus("pas_brouillon");
+      const c = lu.ligne;
+      const paliers = await paliersEnCours(tx, c);
+      if (paliers.length > 1 || (paliers.length === 1 && (c.niveau ?? null) !== null))
+        return refus("plusieurs_niveaux");
+      const r = await ecrire(tx);
+      if (!r.ok) return r;
+      if (paliers.length === 1)
+        await tx.challengePalier.updateMany({
+          where: { challengeId: id, versionReglement: c.version ?? 1 },
+          data: { seuilJournees: s.seuil, montantHtCents: s.primeHtCents },
+        });
+      await historiser(tx, id, auteur, "modification du brouillon", photo(c, paliers));
+      return r;
+    },
+    { isolationLevel: "Serializable" },
+  );
 }
 
 export interface OptionsPublication {
@@ -585,113 +619,128 @@ export async function publierChallenge(
 ): Promise<ResultatEcriture> {
   return prisma.$transaction(
     async (tx) => {
-      const c = await tx.challengeApporteur.findUnique({ where: { id } });
-      if (!c || c.statut !== "brouillon") return refus("pas_publiable");
-      // Ce que l'administrateur a relu doit être ce qui est figé.
-      if (c.majAt.toISOString() !== version) return refus("modifie");
-      // Sans date limite, le constat ne crée aucune prime : on ne publie pas une règle sans issue.
-      if (c.paiementJusquAu === null) return refus("sans_date_limite");
-      // Une formation ne se publie pas : aucun règlement n'écrit encore son attente, son prix minimum ni
-      // son poids, et le constat ne sait pas la compter. Liste illisible ou vide : refus aussi.
-      const produits: unknown = c.produitsEligibles ?? [c.produit];
-      const journee = (p: unknown) => (PRODUITS_CHALLENGE as readonly unknown[]).includes(p);
-      if (
-        !journee(c.produit) ||
-        !Array.isArray(produits) ||
-        produits.length === 0 ||
-        !produits.every(journee)
-      )
-        return refus("formation");
-      // Cartes de l'affiche : rejouées ICI (le règlement a pu changer depuis l'enregistrement) et
-      // confirmées par la case, qui n'est exigée que s'il y a des cartes.
-      const cartes = validerAffiche(c.affiche, c.reglement);
-      if (!cartes.ok) return refus("affiche");
-      if (cartes.valeur && !options.confirmeAffiche) return refus("cases");
-      // Prix : un règlement publié ne se modifie plus. Ce contrôle ne porte que sur un brouillon.
-      const paliers = await paliersAPublier(tx, c);
-      if (typeof paliers === "string") return refus(paliers);
-      if (
-        prixCiteSansEtreLu(
-          c.reglement,
-          paliers.map((p) => p.montantHtCents),
-        )
-      )
-        return refus("prix_non_lu");
-      const prix = lireConditionDePrix(c.reglement);
-      if (prix.etat === "minimum" && prixMinimumJourneeCents() !== prix.cents)
-        return refus("prix_minimum_non_regle");
-      const clause = clauseNonLue(c.reglement);
-      if (clause) return refus(clause === "rapport" ? "rapport_non_lu" : "auto_achat_non_lu");
-      // L'accord n'est exigé que si le texte publié le demande ET que l'espace permet de le donner ce jour-là.
-      const accord = accordDuReglement(c.reglement);
-      if (accord === "douteux") return refus("accord_non_lu");
-      if (accord === "demande" && !(challengesPaliersActifs() && challengesEspaceActifs()))
-        return refus("accord_eteint");
-      const moi = { debutLe: enJour(c.debutLe), finLe: enJour(c.finLe) };
-      if (moi.finLe < options.aujourdhui) return refus("termine");
-      if (moi.debutLe < options.aujourdhui && !options.confirmeDejaCommence)
-        return refus("deja_commence");
-      const memes = await tx.challengeApporteur.findMany({
-        where: { statut: { in: ["publie", "archive"] }, publieAt: { not: null } },
-        select: {
-          statut: true,
-          publieAt: true,
-          archiveAt: true,
-          debutLe: true,
-          finLe: true,
-          niveau: true,
-        },
-      });
-      const parNiveau = challengesPaliersActifs();
-      // Non-cumul, niveau par niveau : toute prime de challenge en vigueur sur la période compte, quel que soit le
-      // produit ; un archivé arrêté avant son début n'a jamais été en vigueur (ignoré).
-      if (
-        memes
-          .filter((m) => estLisible(m) && (!parNiveau || niveauDe(m) === niveauDe(c)))
-          .some((m) =>
-            periodesSeChevauchent(moi, { debutLe: enJour(m.debutLe), finLe: enJour(m.finLe) }),
-          )
-      )
-        return refus("chevauche");
-      const maintenant = new Date();
-      const r = await tx.challengeApporteur.updateMany({
-        where: { id, statut: "brouillon" },
-        data: {
-          statut: "publie",
-          publieAt: maintenant,
-          publiePar: auteur,
-          // Écrit seulement quand il change quelque chose : un challenge sans demande reste tel quel.
-          ...(accord === "demande" || c.acceptationRequise
-            ? { acceptationRequise: accord === "demande" }
-            : {}),
-          ...(options.annoncer
-            ? {
-                annonceDecision: "a_envoyer",
-                annonceDecideePar: auteur,
-                annonceDecideeAt: maintenant,
-              }
-            : {}),
-          reglementSha256: empreinteChallenge(
-            {
-              titre: c.titre,
-              debutLe: moi.debutLe,
-              finLe: moi.finLe,
-              paiementJusquAu: c.paiementJusquAu ? enJour(c.paiementJusquAu) : null,
-              produit: c.produit as ProduitChallenge,
-              critere: c.critere as CritereChallenge,
-              seuil: c.seuil,
-              primeHtCents: c.primeHtCents,
-              reglement: c.reglement,
-              affiche: cartes.valeur,
-            },
-            paliers,
-          ),
-        },
-      });
-      return r.count === 1 ? ({ ok: true } as const) : refus("modifie");
+      const r = await publierDans(tx, id, auteur, version, options);
+      if (r.ok && challengesPaliersActifs())
+        await historiser(tx, id, auteur, "publication", { statut: "brouillon" });
+      return r;
     },
     { isolationLevel: "Serializable" },
   );
+}
+
+/** Les contrôles et l'écriture de la publication, dans la transaction de l'appelant. */
+async function publierDans(
+  tx: Prisma.TransactionClient,
+  id: string,
+  auteur: string,
+  /** Nul : l'appelant vient d'écrire la ligne dans cette même transaction. */
+  version: string | null,
+  options: OptionsPublication,
+): Promise<ResultatEcriture> {
+  const c = await tx.challengeApporteur.findUnique({ where: { id } });
+  if (!c || c.statut !== "brouillon") return refus("pas_publiable");
+  // Ce que l'administrateur a relu doit être ce qui est figé.
+  if (version !== null && c.majAt.toISOString() !== version) return refus("modifie");
+  // Sans date limite, le constat ne crée aucune prime : on ne publie pas une règle sans issue.
+  if (c.paiementJusquAu === null) return refus("sans_date_limite");
+  // Une formation ne se publie pas : aucun règlement n'écrit encore son attente, son prix minimum ni
+  // son poids, et le constat ne sait pas la compter. Liste illisible ou vide : refus aussi.
+  const produits: unknown = c.produitsEligibles ?? [c.produit];
+  const journee = (p: unknown) => (PRODUITS_CHALLENGE as readonly unknown[]).includes(p);
+  if (
+    !journee(c.produit) ||
+    !Array.isArray(produits) ||
+    produits.length === 0 ||
+    !produits.every(journee)
+  )
+    return refus("formation");
+  // Cartes de l'affiche : rejouées ICI (le règlement a pu changer depuis l'enregistrement) et
+  // confirmées par la case, qui n'est exigée que s'il y a des cartes.
+  const cartes = validerAffiche(c.affiche, c.reglement);
+  if (!cartes.ok) return refus("affiche");
+  if (cartes.valeur && !options.confirmeAffiche) return refus("cases");
+  // Prix : un règlement publié ne se modifie plus. Ce contrôle ne porte que sur un brouillon.
+  const paliers = await paliersAPublier(tx, c);
+  if (typeof paliers === "string") return refus(paliers);
+  if (
+    prixCiteSansEtreLu(
+      c.reglement,
+      paliers.map((p) => p.montantHtCents),
+    )
+  )
+    return refus("prix_non_lu");
+  const prix = lireConditionDePrix(c.reglement);
+  if (prix.etat === "minimum" && prixMinimumJourneeCents() !== prix.cents)
+    return refus("prix_minimum_non_regle");
+  const clause = clauseNonLue(c.reglement);
+  if (clause) return refus(clause === "rapport" ? "rapport_non_lu" : "auto_achat_non_lu");
+  // L'accord n'est exigé que si le texte publié le demande ET que l'espace permet de le donner ce jour-là.
+  const accord = accordDuReglement(c.reglement);
+  if (accord === "douteux") return refus("accord_non_lu");
+  if (accord === "demande" && !(challengesPaliersActifs() && challengesEspaceActifs()))
+    return refus("accord_eteint");
+  const moi = { debutLe: enJour(c.debutLe), finLe: enJour(c.finLe) };
+  if (moi.finLe < options.aujourdhui) return refus("termine");
+  if (moi.debutLe < options.aujourdhui && !options.confirmeDejaCommence)
+    return refus("deja_commence");
+  const memes = await tx.challengeApporteur.findMany({
+    where: { statut: { in: ["publie", "archive"] }, publieAt: { not: null } },
+    select: {
+      statut: true,
+      publieAt: true,
+      archiveAt: true,
+      debutLe: true,
+      finLe: true,
+      niveau: true,
+    },
+  });
+  const parNiveau = challengesPaliersActifs();
+  // Non-cumul, niveau par niveau : toute prime de challenge en vigueur sur la période compte, quel que soit le
+  // produit ; un archivé arrêté avant son début n'a jamais été en vigueur (ignoré).
+  if (
+    memes
+      .filter((m) => estLisible(m) && (!parNiveau || niveauDe(m) === niveauDe(c)))
+      .some((m) =>
+        periodesSeChevauchent(moi, { debutLe: enJour(m.debutLe), finLe: enJour(m.finLe) }),
+      )
+  )
+    return refus("chevauche");
+  const maintenant = new Date();
+  const r = await tx.challengeApporteur.updateMany({
+    where: { id, statut: "brouillon" },
+    data: {
+      statut: "publie",
+      publieAt: maintenant,
+      publiePar: auteur,
+      // Écrit seulement quand il change quelque chose : un challenge sans demande reste tel quel.
+      ...(accord === "demande" || c.acceptationRequise
+        ? { acceptationRequise: accord === "demande" }
+        : {}),
+      ...(options.annoncer
+        ? {
+            annonceDecision: "a_envoyer",
+            annonceDecideePar: auteur,
+            annonceDecideeAt: maintenant,
+          }
+        : {}),
+      reglementSha256: empreinteChallenge(
+        {
+          titre: c.titre,
+          debutLe: moi.debutLe,
+          finLe: moi.finLe,
+          paiementJusquAu: c.paiementJusquAu ? enJour(c.paiementJusquAu) : null,
+          produit: c.produit as ProduitChallenge,
+          critere: c.critere as CritereChallenge,
+          seuil: c.seuil,
+          primeHtCents: c.primeHtCents,
+          reglement: c.reglement,
+          affiche: cartes.valeur,
+        },
+        paliers,
+      ),
+    },
+  });
+  return r.count === 1 ? ({ ok: true } as const) : refus("modifie");
 }
 
 /**
@@ -699,8 +748,22 @@ export async function publierChallenge(
  * annonce était encore à envoyer, elle est annulée dans la même transaction : un challenge archivé
  * n'est jamais annoncé.
  */
-export async function archiverChallenge(id: string): Promise<ResultatEcriture> {
+export async function archiverChallenge(id: string, auteur: string): Promise<ResultatEcriture> {
   return prisma.$transaction(async (tx) => {
+    let avant: object | null = null;
+    // Niveaux allumés : un challenge déjà vu ne se retire pas avant sa fin (la récompense promise
+    // serait perdue). Retiré avant d'avoir été vu, il est seulement archivé et daté.
+    if (challengesPaliersActifs()) {
+      const c = await lireAvecFaits(tx, id);
+      if (
+        c &&
+        c.ligne.statut === "publie" &&
+        etatVisibiliteChallenge(c.faits, new Date()) === "annonce" &&
+        jourDeParis(new Date()) <= enJour(c.ligne.finLe)
+      )
+        return refus("deja_vu");
+      if (c) avant = photo(c.ligne, await paliersEnCours(tx, c.ligne));
+    }
     const r = await tx.challengeApporteur.updateMany({
       where: { id, statut: "publie" },
       data: { statut: "archive", archiveAt: new Date() },
@@ -710,6 +773,7 @@ export async function archiverChallenge(id: string): Promise<ResultatEcriture> {
       where: { id, annonceDecision: "a_envoyer" },
       data: { annonceDecision: "annulee" },
     });
+    if (challengesPaliersActifs()) await historiser(tx, id, auteur, "retrait", avant);
     return { ok: true } as const;
   });
 }
@@ -732,10 +796,23 @@ export async function deciderAnnonce(
   if (!c || c.statut !== "publie" || enJour(c.finLe) < aujourdhui)
     return refus("annonce_impossible");
   if (c.annonceDecision) return refus("annonce_deja_decidee");
-  const r = await prisma.challengeApporteur.updateMany({
-    where: { id, statut: "publie", annonceDecision: null },
-    data: { annonceDecision: "a_envoyer", annonceDecideePar: auteur, annonceDecideeAt: new Date() },
-  });
+  const decider = (db: Pick<Prisma.TransactionClient, "challengeApporteur">) =>
+    db.challengeApporteur.updateMany({
+      where: { id, statut: "publie", annonceDecision: null },
+      data: {
+        annonceDecision: "a_envoyer",
+        annonceDecideePar: auteur,
+        annonceDecideeAt: new Date(),
+      },
+    });
+  const r = !challengesPaliersActifs()
+    ? await decider(prisma)
+    : await prisma.$transaction(async (tx) => {
+        const ecrit = await decider(tx);
+        if (ecrit.count === 1)
+          await historiser(tx, id, auteur, "décision d'annonce", { annonceDecision: null });
+        return ecrit;
+      });
   return r.count === 1 ? { ok: true } : refus("annonce_deja_decidee");
 }
 
@@ -778,4 +855,360 @@ export async function ajouterCartesAChallengePublie(
     },
   });
   return r.count === 1 ? { ok: true } : refus("cartes_deja");
+}
+
+/* ── Modifier, dépublier, remplacer un challenge à venir (fiche CH-17) ───────────────────────── */
+
+export type ResultatGeste =
+  { ok: true; nouveauId?: string } | { ok: false; code: CodeGeste | CodeErreur; message: string };
+
+const refusGeste = (code: CodeGeste) =>
+  ({ ok: false, code, message: MESSAGES_GESTE[code] }) as const;
+
+/** Levée dans la transaction : rien de ce qui a déjà été écrit ne reste. */
+class Annulation extends Error {
+  constructor(readonly resultat: ResultatGeste) {
+    super("annulation");
+  }
+}
+
+async function enTransaction(
+  geste: (tx: Prisma.TransactionClient) => Promise<ResultatGeste>,
+): Promise<ResultatGeste> {
+  try {
+    return await prisma.$transaction(geste, { isolationLevel: "Serializable" });
+  } catch (err) {
+    if (err instanceof Annulation) return err.resultat;
+    throw err;
+  }
+}
+
+async function lireAvecFaits(tx: Prisma.TransactionClient, id: string) {
+  const ligne = await tx.challengeApporteur.findUnique({ where: { id } });
+  if (!ligne) return null;
+  const faits = {
+    statut: ligne.statut as StatutChallenge,
+    debutLe: enJour(ligne.debutLe),
+    annonceDecision: ligne.annonceDecision ?? null,
+    annonceTermineeAt: ligne.annonceTermineeAt ?? null,
+    annonces: await tx.challengeAnnonce.count({ where: { challengeId: id } }),
+    primes: await tx.challengePrime.count({ where: { challengeId: id } }),
+  };
+  return { ligne, faits };
+}
+
+type LigneChallenge = NonNullable<Awaited<ReturnType<typeof lireAvecFaits>>>["ligne"];
+
+const paliersEnCours = (tx: Prisma.TransactionClient, c: LigneChallenge) =>
+  tx.challengePalier.findMany({
+    where: { challengeId: c.id, versionReglement: c.version ?? 1 },
+    // Les seuils montent avec les niveaux.
+    orderBy: { seuilJournees: "asc" },
+  });
+
+type LignePalier = Awaited<ReturnType<typeof paliersEnCours>>[number];
+
+/** Une ligne de palier à recopier : tout sauf son identifiant, son challenge et sa date. */
+function copiePalier(p: LignePalier, challengeId: string, versionReglement: number) {
+  const { id: _id, challengeId: _c, creeLe: _d, versionReglement: _v, lotsAuChoix, ...reste } = p;
+  return {
+    ...reste,
+    challengeId,
+    versionReglement,
+    ...(lotsAuChoix === null || lotsAuChoix === undefined
+      ? {}
+      : { lotsAuChoix: lotsAuChoix as Prisma.InputJsonValue }),
+  };
+}
+
+/** Ce que l'historique garde d'un challenge : ses règles, jamais une personne. */
+function photo(
+  c: LigneChallenge,
+  paliers: ReadonlyArray<{ seuilJournees: number; montantHtCents: number }>,
+) {
+  return {
+    statut: c.statut,
+    version: c.version,
+    titre: c.titre,
+    debutLe: enJour(c.debutLe),
+    finLe: enJour(c.finLe),
+    paiementJusquAu: c.paiementJusquAu ? enJour(c.paiementJusquAu) : null,
+    seuil: c.seuil,
+    primeHtCents: c.primeHtCents,
+    reglement: c.reglement,
+    reglementSha256: c.reglementSha256,
+    annonceDecision: c.annonceDecision ?? null,
+    niveaux: paliers.map((p) => ({ seuil: p.seuilJournees, montantHtCents: p.montantHtCents })),
+  };
+}
+
+async function historiser(
+  tx: Prisma.TransactionClient,
+  objetId: string,
+  auteur: string,
+  motif: string,
+  avant: object | null,
+): Promise<void> {
+  const apres = await tx.challengeApporteur.findUnique({ where: { id: objetId } });
+  await tx.challengeHistorique.create({
+    data: {
+      objetType: "challenge",
+      objetId,
+      ...(avant ? { avant } : {}),
+      apres: apres ? photo(apres, await paliersEnCours(tx, apres)) : {},
+      auteur,
+      motif,
+    },
+  });
+}
+
+/** Retour en brouillon : plus aucune publication, annonce ni programmation en attente. */
+const EN_BROUILLON = {
+  statut: "brouillon",
+  publieAt: null,
+  publiePar: null,
+  reglementSha256: null,
+  // Décision vide (et non « annulée ») : rien ne partira, et l'annonce pourra être redécidée.
+  annonceDecision: null,
+  annonceDecideePar: null,
+  annonceDecideeAt: null,
+  publicationProgrammeeLe: null,
+  programmeePar: null,
+  programmeeAt: null,
+  programmeeEmpreinte: null,
+  programmeeDejaCommence: null,
+} as const;
+
+export interface MarcheModifiee {
+  seuil: number;
+  montantHtCents: number;
+  typeRecompense: string;
+  libelleRecompense: string | null;
+}
+
+export interface ChangementChallenge {
+  titre: string;
+  debutLe: string;
+  finLe: string;
+  paiementJusquAu: string | null;
+  reglement: string;
+  /** Saisie à un seul seuil : un seul élément. */
+  marches: readonly MarcheModifiee[];
+  /** Saisie à un seul seuil : les cartes de l'affiche ; absent = inchangées. */
+  affiche?: Affiche | null;
+  /** Saisie à niveaux seulement ; absent = inchangés. */
+  presentation?: {
+    niveau: string;
+    theme: string | null;
+    saison: string | null;
+    couleurFamille: string | null;
+    accrocheEmail: string | null;
+  };
+}
+
+export interface OptionsModification {
+  /** Case « ce challenge sera visible tout de suite ». */
+  confirmeVisibleAussitot: boolean;
+  confirmeAffiche: boolean;
+}
+
+/**
+ * Modifie un challenge que personne n'a vu (brouillon, ou publié non annoncé). La version du
+ * règlement monte et ses paliers sont écrits dans la même transaction ; les anciens restent. Publié,
+ * il repasse tous les contrôles de la publication (nouvelle empreinte), ou rien n'est écrit.
+ */
+export async function modifierChallengeAVenir(
+  id: string,
+  auteur: string,
+  version: string,
+  s: ChangementChallenge,
+  options: OptionsModification,
+): Promise<ResultatGeste> {
+  return enTransaction(async (tx) => {
+    const lu = await lireAvecFaits(tx, id);
+    if (!lu) return refusGeste("inconnu");
+    const c = lu.ligne;
+    if (c.majAt.toISOString() !== version) return refusGeste("modifie");
+    if (c.statut === "archive") return refusGeste("archive");
+    const maintenant = new Date();
+    const etat = etatVisibiliteChallenge(lu.faits, maintenant);
+    if (etat === "annonce") return refusGeste("annonce");
+    const publie = etat === "publie_non_vu";
+    const aujourdhui = jourDeParis(maintenant);
+    if (publie && ouvertureReglement(s.debutLe) <= aujourdhui && !options.confirmeVisibleAussitot)
+      return refusGeste("visible_aussitot");
+    const anciens = await paliersEnCours(tx, c);
+    const unSeul = s.presentation === undefined;
+    // Créé avec des niveaux, même un seul : la saisie à niveaux compare le texte et les montants.
+    if (unSeul && (anciens.length > 1 || (c.niveau ?? null) !== null))
+      return refusGeste("plusieurs_niveaux");
+    const nouvelleVersion = (c.version ?? 1) + 1;
+    const premiere = s.marches[0]!;
+    // Les deux réglages copiés suivent le texte : un prix copié différent du règlement est refusé au calcul.
+    const prix = lireConditionDePrix(s.reglement);
+    await tx.challengePalier.createMany({
+      data: s.marches.map((m, i) => ({
+        ...(unSeul && anciens[0] ? copiePalier(anciens[0], id, nouvelleVersion) : {}),
+        challengeId: id,
+        versionReglement: nouvelleVersion,
+        rang: i + 1,
+        seuilJournees: m.seuil,
+        montantHtCents: m.montantHtCents,
+        libelle: `Niveau ${i + 1}`,
+        ...(unSeul
+          ? {}
+          : { typeRecompense: m.typeRecompense, libelleRecompense: m.libelleRecompense }),
+      })),
+    });
+    const r = await tx.challengeApporteur.updateMany({
+      where: { id, statut: c.statut },
+      data: {
+        ...(publie ? EN_BROUILLON : {}),
+        titre: s.titre,
+        debutLe: deJour(s.debutLe),
+        finLe: deJour(s.finLe),
+        paiementJusquAu: s.paiementJusquAu ? deJour(s.paiementJusquAu) : null,
+        reglement: s.reglement,
+        seuil: premiere.seuil,
+        primeHtCents: premiere.montantHtCents,
+        version: nouvelleVersion,
+        prixNetMinimumCents: prix.etat === "minimum" ? prix.cents : null,
+        carenceJours: attenteApresRapport(s.reglement),
+        ...(s.affiche === undefined
+          ? {}
+          : { affiche: s.affiche?.cartes.length ? (s.affiche as object) : Prisma.DbNull }),
+        ...(s.presentation ?? {}),
+      },
+    });
+    if (r.count !== 1) throw new Annulation(refusGeste("modifie"));
+    if (publie) {
+      const p = await publierDans(tx, id, auteur, null, {
+        aujourdhui,
+        confirmeDejaCommence: options.confirmeVisibleAussitot,
+        confirmeAffiche: options.confirmeAffiche,
+      });
+      if (!p.ok) throw new Annulation(p);
+      // La date de la première publication reste celle qui a été décidée.
+      await tx.challengeApporteur.updateMany({
+        where: { id },
+        data: {
+          publieAt: c.publieAt,
+          publiePar: c.publiePar,
+          // L'annonce demandée est gardée. Dates avancées : elle est due à partir d'aujourd'hui, sinon
+          // sa fenêtre de trois jours serait déjà close et elle expirerait sans partir.
+          ...(c.annonceDecision === "a_envoyer"
+            ? {
+                annonceDecision: c.annonceDecision,
+                annonceDecideePar: c.annonceDecideePar,
+                annonceDecideeAt:
+                  ouvertureReglement(s.debutLe) <= aujourdhui ? maintenant : c.annonceDecideeAt,
+              }
+            : {}),
+        },
+      });
+    }
+    await historiser(tx, id, auteur, "modification", photo(c, anciens));
+    return { ok: true };
+  });
+}
+
+/** Lit le challenge publié que personne n'a vu, ou dit pourquoi le geste est refusé. */
+async function lirePublieNonVu(tx: Prisma.TransactionClient, id: string, version: string) {
+  const lu = await lireAvecFaits(tx, id);
+  if (!lu) return refusGeste("inconnu");
+  if (lu.ligne.majAt.toISOString() !== version) return refusGeste("modifie");
+  if (lu.ligne.statut !== "publie") return refusGeste("pas_publie");
+  if (etatVisibiliteChallenge(lu.faits, new Date()) !== "publie_non_vu")
+    return refusGeste("annonce");
+  return { ok: true, ligne: lu.ligne } as const;
+}
+
+async function depublierDans(
+  tx: Prisma.TransactionClient,
+  c: LigneChallenge,
+  auteur: string,
+  motif: string,
+): Promise<void> {
+  const avant = photo(c, await paliersEnCours(tx, c));
+  const r = await tx.challengeApporteur.updateMany({
+    where: { id: c.id, statut: "publie" },
+    data: EN_BROUILLON,
+  });
+  if (r.count !== 1) throw new Annulation(refusGeste("modifie"));
+  await historiser(tx, c.id, auteur, motif, avant);
+}
+
+/** Retour en brouillon d'un challenge publié que personne n'a vu. Rien n'est supprimé. */
+export async function depublierChallenge(
+  id: string,
+  auteur: string,
+  version: string,
+): Promise<ResultatGeste> {
+  return enTransaction(async (tx) => {
+    const lu = await lirePublieNonVu(tx, id, version);
+    if (!lu.ok) return lu;
+    await depublierDans(tx, lu.ligne, auteur, "dépublication");
+    return { ok: true };
+  });
+}
+
+/** Dépublie et prépare un brouillon prérempli, avec ses niveaux, en une seule transaction. */
+export async function remplacerChallenge(
+  id: string,
+  auteur: string,
+  version: string,
+): Promise<ResultatGeste> {
+  return enTransaction(async (tx) => {
+    const lu = await lirePublieNonVu(tx, id, version);
+    if (!lu.ok) return lu;
+    const c = lu.ligne;
+    const paliers = await paliersEnCours(tx, c);
+    await depublierDans(tx, c, auteur, "remplacement");
+    const { id: nouveauId } = await tx.challengeApporteur.create({
+      data: {
+        titre: c.titre,
+        debutLe: c.debutLe,
+        finLe: c.finLe,
+        paiementJusquAu: c.paiementJusquAu,
+        produit: c.produit,
+        critere: c.critere,
+        seuil: c.seuil,
+        primeHtCents: c.primeHtCents,
+        reglement: c.reglement,
+        affiche: c.affiche === null ? Prisma.DbNull : (c.affiche as Prisma.InputJsonValue),
+        statut: "brouillon",
+        creePar: auteur,
+        niveau: c.niveau,
+        acceptationRequise: c.acceptationRequise,
+        // Un challenge qui a des niveaux porte sa version dès sa création.
+        version: paliers.length ? 1 : null,
+        ...(c.produitsEligibles === null || c.produitsEligibles === undefined
+          ? {}
+          : { produitsEligibles: c.produitsEligibles as Prisma.InputJsonValue }),
+        prixNetMinimumCents: c.prixNetMinimumCents,
+        dureeIndividuelleJours: c.dureeIndividuelleJours,
+        departAuPlusTotLe: c.departAuPlusTotLe,
+        carenceJours: c.carenceJours,
+        plafondBeneficiaires: c.plafondBeneficiaires,
+        fenetreMois: c.fenetreMois,
+        entrantsDepuis: c.entrantsDepuis,
+        entrantsJusquAu: c.entrantsJusquAu,
+        typeLigne: c.typeLigne,
+        afficherMarchesNeutres: c.afficherMarchesNeutres,
+        cumulMention: c.cumulMention,
+        periodeLibelle: c.periodeLibelle,
+        theme: c.theme,
+        saison: c.saison,
+        couleurFamille: c.couleurFamille,
+        accrocheEmail: c.accrocheEmail,
+      },
+      select: { id: true },
+    });
+    if (paliers.length)
+      await tx.challengePalier.createMany({
+        data: paliers.map((p) => copiePalier(p, nouveauId, 1)),
+      });
+    await historiser(tx, nouveauId, auteur, "remplacement", null);
+    return { ok: true, nouveauId };
+  });
 }

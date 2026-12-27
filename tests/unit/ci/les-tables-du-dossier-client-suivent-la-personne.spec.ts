@@ -203,8 +203,6 @@ describe("les tables du dossier client suivent la personne", () => {
       { modele: "ChallengeRemiseLot", table: "challenges_remises_lots" },
       { modele: "ChallengeDecisionJournee", table: "challenges_decisions_journees" },
       { modele: "ApporteurFactureRecue", table: "apporteur_factures_recues" },
-      // « Compléter » (2026-12-26) : table créée par migration seule ; le lot 10-C2 la retire d'ici.
-      { modele: "PresentationComplement", table: "presentation_complements" },
       // « Ma liste » et carnet (2026-12-26) : migration seule ; lots 10-D2 et 10-D4.
       { modele: "ApporteurListe", table: "apporteur_liste" },
       { modele: "ApporteurListeInterlocuteur", table: "apporteur_liste_interlocuteurs" },

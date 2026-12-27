@@ -64,6 +64,8 @@ export const MESSAGES_ERREUR = {
   chevauche:
     "Un challenge du même type, déjà publié ou archivé après son début, couvre une partie de cette période : deux primes d'un même type ne se cumulent pas. La période entière d'un challenge arrêté reste bloquée jusqu'à sa date de fin.",
   pas_archivable: "Seul un challenge publié peut être archivé.",
+  deja_vu: "Ce challenge a déjà pu être vu : il ne se retire qu'après sa fin.",
+  plusieurs_niveaux: "Ce challenge a des niveaux : reprenez-le avec ses niveaux.",
   publication: "Publication impossible. Réessayez.",
   archivage: "Archivage impossible. Réessayez.",
 } as const;

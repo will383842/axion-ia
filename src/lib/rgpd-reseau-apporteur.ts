@@ -97,6 +97,8 @@ export interface ExportReseauApporteur {
     }>;
     /** Preuve de sa signature : sans le texte complet du contrat (seulement son empreinte). */
     readonly preuveSignature: PreuveSignatureExport | null;
+    /** « Compléter » : ses propositions ; absent sans proposition. */
+    readonly complementsProposes?: ReadonlyArray<ComplementExport>;
     readonly commissions: ReadonlyArray<{
       readonly activite: string;
       readonly parrainage: boolean;
@@ -316,6 +318,8 @@ export interface ExportReseauApporteur {
     readonly presenteeLe: Date;
     /** Date du contact déclarée par l'apporteur (formulaire de déclaration). */
     readonly contactLe: Date | null;
+    /** « Compléter » : ce qui a été proposé sur son entreprise ; absent sans proposition. */
+    readonly complements?: ReadonlyArray<ComplementExport>;
     /** Démenti CONFIRMÉ de cette présentation : qui le dit, noté le, confirmé le. */
     readonly dementi?: {
       readonly par: string;
@@ -323,6 +327,37 @@ export interface ExportReseauApporteur {
       readonly confirmeLe: Date | null;
     };
   }>;
+}
+
+/** « Compléter » : ce qui a été proposé sur une entreprise, sans jamais dire par qui. */
+export interface ComplementExport {
+  readonly type: string;
+  readonly valeur: string | null;
+  readonly statut: string;
+  readonly proposeLe: Date;
+  readonly decideLe: Date | null;
+  /** Dénomination de l'entreprise : dans les propositions de l'apporteur seulement. */
+  readonly entreprise?: string;
+}
+
+async function complementsDe(
+  where: { apporteurId: string } | { presentationId: { in: string[] } },
+): Promise<Array<ComplementExport & { presentationId: string }>> {
+  const lignes = await lireSiPresente(() =>
+    prisma.presentationComplement.findMany({
+      where,
+      orderBy: { proposeLe: "asc" },
+      select: {
+        presentationId: true,
+        type: true,
+        valeur: true,
+        statut: true,
+        proposeLe: true,
+        decideLe: true,
+      },
+    }),
+  );
+  return lignes.map((l) => ({ ...l, valeur: decryptPii(l.valeur) }));
 }
 
 /** Table « présenté par » : absente (fenêtre app/worker) = liste vide. */
@@ -600,6 +635,31 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
       if (!estTableOuColonneAbsente(err)) throw err;
     }
   }
+  const complementsPresentes =
+    presentee.length > 0
+      ? await complementsDe({ presentationId: { in: presentee.map((p) => p.id) } })
+      : [];
+  const complementsProposes = a ? await complementsDe({ apporteurId: a.id }) : [];
+  // Sans la dénomination, l'apporteur ne sait pas sur quelle entreprise portait sa proposition.
+  const entreprises = new Map(
+    complementsProposes.length > 0
+      ? (
+          await prisma.presentationEntreprise.findMany({
+            where: { id: { in: complementsProposes.map((c) => c.presentationId) } },
+            select: { id: true, denomination: true },
+          })
+        ).map((p) => [p.id, p.denomination])
+      : [],
+  );
+  const sansPresentation = (
+    l: ComplementExport & { presentationId: string },
+  ): ComplementExport => ({
+    type: l.type,
+    valeur: l.valeur,
+    statut: l.statut,
+    proposeLe: l.proposeLe,
+    decideLe: l.decideLe,
+  });
   const pieces = a
     ? await prisma.pieceApporteur.findMany({
         where: { apporteurId: a.id },
@@ -961,6 +1021,16 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
             annuleeLe: x.annuleeAt,
           })),
           contactsPresentes,
+          ...(complementsProposes.length > 0
+            ? {
+                complementsProposes: complementsProposes.map((c) => ({
+                  ...sansPresentation(c),
+                  ...(entreprises.has(c.presentationId)
+                    ? { entreprise: entreprises.get(c.presentationId)! }
+                    : {}),
+                })),
+              }
+            : {}),
           oppositionReseau: opposition
             ? { opposeeLe: opposition.opposeeLe, source: opposition.source }
             : null,
@@ -1118,6 +1188,13 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
       : null,
     presenteePar: presentee.map((p) => ({
       ...(dementis.has(p.id) ? { dementi: dementis.get(p.id)! } : {}),
+      ...(complementsPresentes.some((c) => c.presentationId === p.id)
+        ? {
+            complements: complementsPresentes
+              .filter((c) => c.presentationId === p.id)
+              .map(sansPresentation),
+          }
+        : {}),
       entreprise: p.denomination,
       nom: decryptPii(p.personneNom) ?? "",
       prenom: coordonnees.get(p.id)?.prenom ?? null,

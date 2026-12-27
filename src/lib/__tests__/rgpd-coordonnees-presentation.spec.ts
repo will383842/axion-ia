@@ -53,6 +53,10 @@ vi.mock("@/lib/prisma", () => ({
     apporteurReseau: { findUnique: async () => apporteur, update: async () => ({}) },
     // Aucune `deleteMany` ici : supprimer la ligne ferait échouer le test.
     presentationCoordonnees: { updateMany: (...a: unknown[]) => h.coordUpdateMany(...a) },
+    presentationComplement: {
+      findMany: async () => [],
+      updateMany: async () => ({ count: 0 }),
+    },
     presentationEntreprise: {
       updateMany: (...a: unknown[]) => h.presUpdateMany(...a),
       findMany: (...a: unknown[]) => h.presFindMany(...a),

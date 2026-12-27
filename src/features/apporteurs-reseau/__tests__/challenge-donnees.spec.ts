@@ -87,28 +87,33 @@ beforeEach(() => {
         updateMany: h.updateMany,
       },
       challengePalier: { count: async () => h.paliers.length, findMany: async () => h.paliers },
+      challengeHistorique: { create: async () => undefined },
     }),
   );
 });
 
 describe("modification : brouillon seulement", () => {
   it("le filtre de l'update porte statut « brouillon »", async () => {
-    await modifierBrouillon(ID, {
-      titre: "T",
-      debutLe: "2026-12-01",
-      finLe: "2026-12-31",
-      paiementJusquAu: null,
-      produit: "journee-ia",
-      critere: "facturees_dans_la_periode",
-      seuil: 1,
-      primeHtCents: 100,
-      reglement: "R",
-    });
+    await modifierBrouillon(
+      ID,
+      {
+        titre: "T",
+        debutLe: "2026-12-01",
+        finLe: "2026-12-31",
+        paiementJusquAu: null,
+        produit: "journee-ia",
+        critere: "facturees_dans_la_periode",
+        seuil: 1,
+        primeHtCents: 100,
+        reglement: "R",
+      },
+      "a1",
+    );
     expect(h.updateMany.mock.calls[0]![0].where).toEqual({ id: ID, statut: "brouillon" });
   });
   it("aucune ligne touchée (plus un brouillon) : refus", async () => {
     h.count = 0;
-    const r = await modifierBrouillon(ID, {} as never);
+    const r = await modifierBrouillon(ID, {} as never, "a1");
     expect(r).toMatchObject({ ok: false, code: "pas_brouillon" });
   });
 });
@@ -164,7 +169,7 @@ describe("publication", () => {
     expect(await publier()).toEqual({ ok: true });
   });
   it("un brouillon sans date limite s'enregistre toujours", async () => {
-    const r = await modifierBrouillon(ID, { paiementJusquAu: null } as never);
+    const r = await modifierBrouillon(ID, { paiementJusquAu: null } as never, "a1");
     expect(r).toEqual({ ok: true });
   });
   it("réussit, filtre le brouillon, fige l'empreinte de la règle complète", async () => {
@@ -569,18 +574,18 @@ describe("A6 : décider l'annonce d'un challenge déjà publié", () => {
 
 describe("archivage et lectures", () => {
   it("archiver un challenge dont l'annonce est a_envoyer l'annule (annulee)", async () => {
-    await archiverChallenge(ID);
+    await archiverChallenge(ID, "a1");
     const b = h.updateMany.mock.calls[1]![0];
     expect(b.where).toEqual({ id: ID, annonceDecision: "a_envoyer" });
     expect(b.data).toEqual({ annonceDecision: "annulee" });
   });
   it("rien archivé : la décision n'est pas touchée", async () => {
     h.count = 0;
-    await archiverChallenge(ID);
+    await archiverChallenge(ID, "a1");
     expect(h.updateMany).toHaveBeenCalledTimes(1);
   });
   it("archive un publié seulement", async () => {
-    await archiverChallenge(ID);
+    await archiverChallenge(ID, "a1");
     const a = h.updateMany.mock.calls[0]![0];
     expect(a.where).toEqual({ id: ID, statut: "publie" });
     expect(a.data.statut).toBe("archive");
@@ -734,18 +739,22 @@ describe("affiche : cartes figées avec la règle (B2)", () => {
 
   it("modifier les cartes d'un challenge publié : refus pas_brouillon", async () => {
     h.count = 0;
-    const r = await modifierBrouillon(ID, {
-      titre: "T",
-      debutLe: "2026-12-01",
-      finLe: "2026-12-31",
-      paiementJusquAu: null,
-      produit: "journee-ia",
-      critere: "facturees_dans_la_periode",
-      seuil: 1,
-      primeHtCents: 100,
-      reglement: "R",
-      affiche: { cartes: [{ cle: "une-fois" }] },
-    });
+    const r = await modifierBrouillon(
+      ID,
+      {
+        titre: "T",
+        debutLe: "2026-12-01",
+        finLe: "2026-12-31",
+        paiementJusquAu: null,
+        produit: "journee-ia",
+        critere: "facturees_dans_la_periode",
+        seuil: 1,
+        primeHtCents: 100,
+        reglement: "R",
+        affiche: { cartes: [{ cle: "une-fois" }] },
+      },
+      "a1",
+    );
     expect(r).toMatchObject({ ok: false, code: "pas_brouillon" });
     expect(h.updateMany.mock.calls[0]![0].where).toEqual({ id: ID, statut: "brouillon" });
     expect(h.updateMany.mock.calls[0]![0].data.affiche).toEqual({
@@ -753,7 +762,7 @@ describe("affiche : cartes figées avec la règle (B2)", () => {
     });
   });
   it("sans carte, la colonne reçoit NULL SQL (Prisma.DbNull), jamais un JSON « null »", async () => {
-    await modifierBrouillon(ID, { reglement: "R" } as never);
+    await modifierBrouillon(ID, { reglement: "R" } as never, "a1");
     const v = h.updateMany.mock.calls[0]![0].data.affiche;
     expect(v).not.toBeNull();
     expect(String(v)).toMatch(/DbNull/);

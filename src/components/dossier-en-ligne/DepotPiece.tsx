@@ -84,7 +84,10 @@ export function DepotPiece({
   avecDate = false,
   moisAnnee,
   photosMobile = false,
+  corps18 = false,
 }: {
+  /** Nouvel espace apporteur : textes en 18 px, et un dépôt en attente qui ne pâlit pas. */
+  corps18?: boolean;
   action: ActionDepotPiece;
   textes: TextesDepotPiece;
   id: string;
@@ -106,6 +109,8 @@ export function DepotPiece({
   photosMobile?: boolean;
 }) {
   const router = useRouter();
+  // Sans `corps18`, les classes d'avant, au caractère près.
+  const t = (actuel: string) => (corps18 ? "text-[18px]" : actuel);
   const uid = useId();
   const [enCours, demarrer] = useTransition();
   const [erreur, setErreur] = useState<string | null>(null);
@@ -121,6 +126,14 @@ export function DepotPiece({
   const aRenvoyer = piece?.statut === "a_retransmettre";
   const presente = !!piece && !aRenvoyer;
   const bloque = enCours || (avecDate && !date) || (!!moisAnnee && (!mois || !annee));
+
+  const classeBouton = corps18 ? bouton.replace("text-[16px]", "text-[18px]") : bouton;
+  // Nouvel espace : les boutons seuls disent l'attente (bordure et texte neutres), l'aide reste lisible.
+  const enAttente = !bloque
+    ? ""
+    : corps18
+      ? "pointer-events-none [&_label]:border-border-strong [&_label]:text-fg-soft"
+      : "pointer-events-none opacity-60";
 
   function envoyer(e: React.ChangeEvent<HTMLInputElement>) {
     const fichier = e.target.files?.[0];
@@ -159,32 +172,36 @@ export function DepotPiece({
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-[17px] font-bold">
+          <p className={`${t("text-[17px]")} font-bold`}>
             {libelle}
             {facultatif ? (
               <span className="text-fg-soft font-normal"> ({TEXTES.facultatif})</span>
             ) : null}
           </p>
-          <p className="text-fg-soft mt-0.5 text-[15px] leading-snug">{aide}</p>
+          <p className={`text-fg-soft mt-0.5 ${t("text-[15px]")} leading-snug`}>{aide}</p>
         </div>
         {presente ? (
-          <span className="bg-sage-soft text-sage shrink-0 rounded-full px-3 py-1 text-[14px] font-bold">
+          <span
+            className={`bg-sage-soft text-sage shrink-0 rounded-full px-3 py-1 ${t("text-[14px]")} font-bold`}
+          >
             ✓ {piece.statut === "conforme" ? TEXTES.conforme : TEXTES.ajoutee}
           </span>
         ) : null}
       </div>
       {aRenvoyer ? (
-        <p className="text-error mt-2 text-[15px] font-semibold">
+        <p className={`text-error mt-2 ${t("text-[15px]")} font-semibold`}>
           {TEXTES.aRetransmettre(motifLibelle ?? "")}
         </p>
       ) : null}
       {presente ? (
-        <p className="text-fg-soft mt-1 truncate text-[14px]">{piece.nomFichier}</p>
+        <p className={`text-fg-soft mt-1 truncate ${t("text-[14px]")}`}>{piece.nomFichier}</p>
       ) : null}
       {presente && apercu ? (
         apercu.image && apercuIllisible ? (
           // Certains navigateurs ne savent pas afficher un HEIC : la pièce est bien envoyée.
-          <p className="text-fg-soft mt-2 text-[15px]">Photo bien reçue (aperçu indisponible).</p>
+          <p className={`text-fg-soft mt-2 ${t("text-[15px]")}`}>
+            Photo bien reçue (aperçu indisponible).
+          </p>
         ) : apercu.image ? (
           // eslint-disable-next-line @next/next/no-img-element -- aperçu local (blob:), pas d'optimisation possible
           <img
@@ -198,7 +215,7 @@ export function DepotPiece({
             href={apercu.url}
             target="_blank"
             rel="noopener"
-            className="text-terracotta-deep mt-2 inline-flex min-h-[44px] items-center text-[16px] font-bold underline underline-offset-4"
+            className={`text-terracotta-deep mt-2 inline-flex min-h-[44px] items-center ${t("text-[16px]")} font-bold underline underline-offset-4`}
           >
             {TEXTES.voirLePdf}
           </a>
@@ -207,7 +224,10 @@ export function DepotPiece({
 
       {avecDate ? (
         <div className="mt-3">
-          <label htmlFor={`${uid}-date`} className="text-fg-soft block text-[15px] font-semibold">
+          <label
+            htmlFor={`${uid}-date`}
+            className={`text-fg-soft block ${t("text-[15px]")} font-semibold`}
+          >
             {TEXTES.dateDelivrance}
           </label>
           <input
@@ -216,14 +236,14 @@ export function DepotPiece({
             max={aujourdhui}
             value={date}
             onChange={(e) => setDate(e.target.value)}
-            className="border-border-strong bg-paper mt-1 min-h-[48px] w-full rounded-xl border px-3 text-[17px]"
+            className={`border-border-strong bg-paper mt-1 min-h-[48px] w-full rounded-xl border px-3 ${t("text-[17px]")}`}
           />
         </div>
       ) : null}
 
       {moisAnnee ? (
         <fieldset className="mt-3">
-          <legend className="text-fg-soft block text-[15px] font-semibold">
+          <legend className={`text-fg-soft block ${t("text-[15px]")} font-semibold`}>
             {moisAnnee.libelle}
           </legend>
           <div className="mt-1 grid grid-cols-2 gap-2">
@@ -232,7 +252,7 @@ export function DepotPiece({
               required
               value={mois}
               onChange={(e) => setMois(e.target.value)}
-              className="border-border-strong bg-paper min-h-[48px] w-full rounded-xl border px-3 text-[17px]"
+              className={`border-border-strong bg-paper min-h-[48px] w-full rounded-xl border px-3 ${t("text-[17px]")}`}
             >
               <option value="">Mois</option>
               {MOIS.map((nom, i) => (
@@ -246,7 +266,7 @@ export function DepotPiece({
               required
               value={annee}
               onChange={(e) => setAnnee(e.target.value)}
-              className="border-border-strong bg-paper min-h-[48px] w-full rounded-xl border px-3 text-[17px]"
+              className={`border-border-strong bg-paper min-h-[48px] w-full rounded-xl border px-3 ${t("text-[17px]")}`}
             >
               <option value="">Année</option>
               {anneesProposees().map((a) => (
@@ -260,8 +280,8 @@ export function DepotPiece({
       ) : null}
 
       {photosMobile ? (
-        <div className={`mt-3 ${bloque ? "pointer-events-none opacity-60" : ""}`}>
-          <label className={`${bouton} min-h-[56px] w-full text-[17px]`}>
+        <div className={`mt-3 ${enAttente}`}>
+          <label className={`${classeBouton} min-h-[56px] w-full ${t("text-[17px]")}`}>
             <input
               type="file"
               accept={ACCEPT_MOBILE}
@@ -276,20 +296,21 @@ export function DepotPiece({
                 ? TEXTES.remplacer
                 : "Prendre une photo ou choisir un fichier"}
           </label>
-          <p className="text-fg-soft mt-1 text-[14px]">
+          <p className={`text-fg-soft mt-1 ${t("text-[14px]")}`}>
             Photo, PDF ou fichier de votre téléphone, 25 Mo au maximum.
           </p>
           {enCours ? (
-            <p role="status" className="text-terracotta-deep mt-2 text-[15px] font-semibold">
+            <p
+              role="status"
+              className={`text-terracotta-deep mt-2 ${t("text-[15px]")} font-semibold`}
+            >
               {TEXTES.envoi} Ne quittez pas la page.
             </p>
           ) : null}
         </div>
       ) : (
-        <div
-          className={`mt-3 grid grid-cols-2 gap-2 ${bloque ? "pointer-events-none opacity-60" : ""}`}
-        >
-          <label className={bouton}>
+        <div className={`mt-3 grid grid-cols-2 gap-2 ${enAttente}`}>
+          <label className={classeBouton}>
             <input
               type="file"
               accept=".jpg,.jpeg,.png"
@@ -301,7 +322,7 @@ export function DepotPiece({
             />
             {enCours ? TEXTES.envoi : "Photo"}
           </label>
-          <label className={bouton}>
+          <label className={classeBouton}>
             <input
               type="file"
               accept=".pdf,.jpg,.jpeg,.png"
@@ -315,7 +336,7 @@ export function DepotPiece({
         </div>
       )}
       {erreur ? (
-        <p role="alert" className="text-error mt-2 text-[15px] font-semibold">
+        <p role="alert" className={`text-error mt-2 ${t("text-[15px]")} font-semibold`}>
           {erreur}
         </p>
       ) : null}
