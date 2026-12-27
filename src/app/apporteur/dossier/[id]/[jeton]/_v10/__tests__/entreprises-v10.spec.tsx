@@ -159,7 +159,7 @@ describe("regroupement et bande de résumé", () => {
     const html = await vue();
     const t = texte(html);
     expect(t).toMatch(/3 À suivre en ce moment/);
-    expect(t).toMatch(/2 Protégées/);
+    expect(t).toMatch(/2 Réservées/);
     expect(t).toMatch(/1 Terminées/);
     expect(h.lireDeclarations).toHaveBeenCalledTimes(1);
     // sans filtre : les cartes portent toutes les déclarations, « non disponible » comprise

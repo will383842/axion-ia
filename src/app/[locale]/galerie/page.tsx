@@ -310,7 +310,9 @@ export default async function GalleryIndexPage({
       <script
         type="application/ld+json"
         // Un texte de la base contenant `</script>` ne doit pas fermer la balise.
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(pageGraph).replace(/</g, "\\u003c") }}
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(pageGraph).replace(/</g, "\\u003c"),
+        }}
       />
 
       {niveau3 && (
@@ -897,7 +899,9 @@ async function pageHubEnSections(locale: "fr" | "en") {
       <script
         type="application/ld+json"
         // Un texte de la base contenant `</script>` ne doit pas fermer la balise.
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(pageGraph).replace(/</g, "\\u003c") }}
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(pageGraph).replace(/</g, "\\u003c"),
+        }}
       />
 
       <header className="mb-8">
@@ -953,12 +957,14 @@ function rubriquesCourantes(filters: Filters) {
   }));
 }
 
-/** Nœuds du graphe de l'ancienne page, sans le fil d'Ariane ni la FAQ (émis par les composants visibles). */
+/** Nœuds du graphe de l'ancienne page, sans le fil d'Ariane ni la FAQ (émis par les composants visibles), ni l'entité du site. */
 function noeudsSansFilNiFaq(graph: {
   "@graph": ReadonlyArray<unknown>;
 }): Record<string, unknown>[] {
+  // Organization et WebSite : déjà déclarés par le layout, sous les mêmes `@id`.
+  const retires = new Set(["BreadcrumbList", "FAQPage", "Organization", "WebSite"]);
   return (graph["@graph"] as Record<string, unknown>[]).filter(
-    (n) => n["@type"] !== "BreadcrumbList" && n["@type"] !== "FAQPage",
+    (n) => !retires.has(n["@type"] as string),
   );
 }
 

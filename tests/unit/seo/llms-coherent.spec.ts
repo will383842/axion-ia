@@ -52,6 +52,7 @@ import { GET as getLlms } from "@/app/llms.txt/route";
 import { GET as getLlmsFull } from "@/app/llms-full.txt/route";
 import { GET as getSitemapCasConcrets } from "@/app/sitemap-cas-concrets.xml/route";
 import { GET as getSitemapRecrutement } from "@/app/sitemap-recrutement.xml/route";
+import { GET as getSitemapEquipe } from "@/app/sitemaps/equipe.xml/route";
 import sitemap, { generateSitemaps } from "@/app/sitemap";
 import { routing } from "@/i18n/routing";
 import { isNoindexStubRoute } from "@/lib/seo-noindex-routes";
@@ -140,8 +141,12 @@ beforeAll(async () => {
   for (const { id } of await generateSitemaps()) {
     for (const e of await sitemap({ id: Promise.resolve(id) })) sitemapUrls.add(normaliser(e.url));
   }
-  // Plans statiques dédiés (routes XML sans base) : recrutement, cas concrets.
-  for (const reponse of [await getSitemapRecrutement(), await getSitemapCasConcrets()]) {
+  // Plans dédiés (routes XML lisibles sans base) : recrutement, cas concrets, fiches de l'équipe.
+  for (const reponse of [
+    await getSitemapRecrutement(),
+    await getSitemapCasConcrets(),
+    await getSitemapEquipe(),
+  ]) {
     const xml = await reponse.text();
     for (const m of xml.matchAll(/<loc>([^<]+)<\/loc>/g)) sitemapUrls.add(normaliser(m[1] ?? ""));
   }

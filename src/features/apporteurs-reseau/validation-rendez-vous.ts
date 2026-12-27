@@ -15,7 +15,8 @@
  * le futur), et AUCUNE autre déclaration, d'un autre apporteur, qui occupe encore le même périmètre
  * (plus ancienne, ou déjà validée). Jamais deux apporteurs pour une même entreprise.
  *
- *   · apporteur RÉSILIÉ entre la saisie et le rendez-vous : refus ;
+ *   · apporteur RÉSILIÉ entre la saisie et le rendez-vous : refus, sauf si le contrat maintient ses
+ *     réservations jusqu'à leur terme (`lireAttributionsMaintenues`) ;
  *   · apporteur RETIRÉ du réseau : permis, avec un avertissement (le retrait ne résilie rien) ;
  *   · apporteur en PRÉAVIS (contrat toujours `signe`) : permis.
  *
@@ -37,6 +38,7 @@ import { annoncerAttribution } from "./attribution-annonce";
 import { annoncerPropositionEcarte } from "./ecart-annonce";
 import { lireAvenantEnregistre } from "./avenant/depot";
 import { finDuNiemeJourParis } from "./regles";
+import { lireAttributionsMaintenues } from "./resiliation";
 import { lireEtablissements, memePerimetre } from "./etablissement-presentation";
 import { priseEnChargeSocieteOccupe, type DbSociete } from "./occupation";
 import { validationParRendezVousActive } from "./interrupteur-rendez-vous";
@@ -217,9 +219,12 @@ export async function validerParRendezVous(
     where: { id: e.presentationId },
     select: {
       apporteurId: true,
-      apporteur: { select: { signatureApporteur: true } },
+      apporteur: { select: { statut: true, signatureApporteur: true } },
     },
   });
+  const maintenue =
+    presentationAvant?.apporteur.statut === "resilie" &&
+    (await lireAttributionsMaintenues(presentationAvant.apporteurId));
   // Lot 5b : l'avenant n° 2 (2.11) se lit aussi pour un contrat 2.8 / 2.9, interrupteur 5b allumé.
   const reservationSuffit = reservationSuffitActive();
   const avenant =
@@ -272,12 +277,13 @@ export async function validerParRendezVous(
         if (!rattrapage && reservation.echueAt)
           throw new Refus("La réservation de cette entreprise est terminée : rien à valider.");
 
-        // Apporteur : contrat « signé » (le préavis en fait toujours partie) ET à la version 2.8.
-        if (p.apporteur.statut === "resilie")
+        // Apporteur : contrat « signé » (le préavis en fait toujours partie) ET à la version 2.8. Une présentation
+        // coupée par une résiliation est `terminee` sans échéance : déjà refusée plus haut, maintien ou non.
+        if (p.apporteur.statut === "resilie" && !maintenue)
           throw new Refus(
             "Le contrat de cet apporteur est terminé : l'entreprise ne peut plus lui être attribuée.",
           );
-        if (p.apporteur.statut !== "signe")
+        if (p.apporteur.statut !== "signe" && p.apporteur.statut !== "resilie")
           throw new Refus(
             "Cet apporteur n'a pas de contrat signé : rien ne peut lui être attribué.",
           );

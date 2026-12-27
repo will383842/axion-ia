@@ -572,11 +572,15 @@ export function prixCiteSansEtreLu(reglement: string, primesHtCents: readonly nu
   const connus = new Set([...primesHtCents, ...(c.etat === "minimum" ? [c.cents] : [])]);
   if ([...t.matchAll(new RegExp(MONTANT, "g"))].some((m) => !connus.has(enCents(m[1]!, m[2]))))
     return true;
-  return (
-    c.etat === "aucune" &&
-    /(prix|tarif|remise)[^.]{0,80}(au moins|au plus|minimum|minimal|plancher|inférieur|supérieur|dessous|moins de|plus de)/.test(
-      t,
-    )
+  // Le calcul est en HT : un montant TTC serait lu de travers.
+  if (/\bttc\b|\bt\.t\.c\b|toutes taxes comprises/.test(t)) return true;
+  // La phrase du prix minimum est lue ; toute AUTRE condition de prix ne l'est pas.
+  const phraseLue = new RegExp(
+    String.raw`[^.]*prix net[^.€]{0,120}?(?:au moins|au minimum|supérieur ou égal à) ${MONTANT}`,
+    "g",
+  );
+  return /(prix|tarif|remise)[^.]{0,80}(au moins|au plus|minimum|minimal|plancher|inférieur|supérieur|dessous|moins de|plus de)/.test(
+    t.replace(phraseLue, ""),
   );
 }
 
@@ -591,6 +595,42 @@ export function journeesAuPrixMinimum(
 ): number {
   if (journeesDevis < 1 || netCents < minimumCents * journeesDevis) return 0;
   return journeesDevis;
+}
+
+const aPlat = (t: string | undefined): string =>
+  (t ?? "").replace(/’/g, "'").replace(/\s+/g, " ").toLowerCase();
+
+/** Le règlement DU challenge fait-il attendre le rapport ? Sinon, rien ne s'ajoute à sa règle. */
+export function reglementAttendLeRapport(reglement: string | undefined): boolean {
+  return attenteApresRapport(reglement) !== null;
+}
+
+/** Jours d'attente écrits au règlement (« attend 30 jours après la remise du rapport »), sinon `null`. Un délai de VERSEMENT n'est pas une attente. */
+export function attenteApresRapport(reglement: string | undefined): number | null {
+  const m = /\battend(?:re|ons)? (\d{1,3}) jours après la remise du (?:dernier )?rapport/.exec(
+    aPlat(reglement),
+  );
+  return m ? Number(m[1]) : null;
+}
+
+/** À la PUBLICATION seulement : le règlement parle-t-il du rapport ou d'un auto-achat que le contrôle ne sait pas lire ? */
+export function clauseNonLue(reglement: string): "rapport" | "auto_achat" | null {
+  const t = aPlat(reglement);
+  if (/(?<!par )rapport/.test(t) && attenteApresRapport(reglement) === null) return "rapport";
+  const parleDAutoAchat =
+    /propre (entreprise|société|compte)|auto-achat|vous commandez|(command|achet|pass)ées? (par|pour) (vous|votre)/;
+  return parleDAutoAchat.test(t) && !reglementExclutLAutoAchat(reglement) ? "auto_achat" : null;
+}
+
+/** Le règlement DU challenge écarte-t-il une Journée commandée par l'apporteur lui-même ? */
+export function reglementExclutLAutoAchat(reglement: string | undefined): boolean {
+  return /commandée par vous ou (par )?votre (propre )?entreprise/.test(aPlat(reglement));
+}
+
+/** Jour à partir duquel une Journée permet de valider : le plus tardif du paiement et du rapport + 30 jours. */
+export function validableAPartirDe(payeeLe: string, rapportRemisLe: string, jours: number): string {
+  const apresRapport = plusJours(rapportRemisLe, jours);
+  return apresRapport > payeeLe ? apresRapport : payeeLe;
 }
 
 /** Chaque apporteur qui atteint le seuil gagne : aucun palier, aucun classement. */

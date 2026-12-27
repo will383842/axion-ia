@@ -11,6 +11,7 @@ import type { ReleveDeLEspace } from "@/features/apporteurs-reseau/releve-mensue
 
 import { Coquille } from "../Coquille";
 import { estConsole, type ContexteEspace } from "../_vues/contexte";
+import { LienGrille, PiecesDuResilie, RetourAccueil } from "./commissions/PiecesDuResilie";
 import { CadreV10 } from "./CadreV10";
 import { EnTeteSection } from "./blocs/EnTeteSection";
 import { EtatVide } from "./blocs/EtatVide";
@@ -71,8 +72,13 @@ export function VueMesCommissionsV10({
     </ul>
   );
 
+  // Résilié (coquille simple) : ni menu ni page « Factures » (fermée aux résiliés). Cet écran porte donc
+  // ses pièces, ses relevés, la grille et le retour à l'accueil, comme l'espace actuel.
+  const resilie = !sousContrat && !estConsole(contexte);
+
   const contenu = (
     <>
+      {resilie ? <RetourAccueil contexte={contexte} /> : null}
       {sousContrat || estConsole(contexte) ? <SousOngletsCommissions contexte={contexte} /> : null}
       <p className="text-fg-soft mt-3 text-[18px]">{T.sousTitre}</p>
 
@@ -134,6 +140,8 @@ export function VueMesCommissionsV10({
         </section>
       ) : null}
 
+      {resilie ? <PiecesDuResilie contexte={contexte} vue={vue} releves={releves} /> : null}
+
       <section className="mt-8" aria-labelledby="comment">
         <h2
           id="comment"
@@ -147,6 +155,7 @@ export function VueMesCommissionsV10({
           </p>
         ))}
         {releves.length > 0 ? <p className="mt-2 text-[18px]">{A.relevesPhrase}</p> : null}
+        {resilie ? <LienGrille contexte={contexte} /> : null}
       </section>
     </>
   );
