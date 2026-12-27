@@ -37,7 +37,7 @@ import {
   reglementExclutToutDecompte,
   type ExplicationPrime,
 } from "../challenge-pourquoi";
-import { MOTIF_REFUS_RECOMPTE } from "../challenge-regles";
+import { empreinteChallenge, MOTIF_REFUS_RECOMPTE } from "../challenge-regles";
 import { simulerChallenge } from "../challenge-simulation";
 
 const APRES = new Date("2027-01-01T08:00:00Z"); // 1er janvier, Paris
@@ -71,8 +71,28 @@ beforeEach(() => {
 
 const idPrime = (n: number) => `00000000-0000-4000-9000-${String(n).padStart(12, "0")}`;
 
+/** Comme à la publication : l'empreinte porte la règle et ses niveaux. */
+function sceller(): void {
+  const c = h.e.challenges[0]!;
+  if (c["version"] !== 1) return;
+  const jour = (k: string) => (c[k] as Date | null)?.toISOString().slice(0, 10) ?? null;
+  const regle = {
+    ...c,
+    debutLe: jour("debutLe"),
+    finLe: jour("finLe"),
+    paiementJusquAu: jour("paiementJusquAu"),
+  };
+  const paliers = h.e.paliers!.map((p) => ({
+    marche: p["rang"] as number,
+    seuil: p["seuilJournees"] as number,
+    montantHtCents: p["montantHtCents"] as number,
+  }));
+  c["reglementSha256"] = empreinteChallenge(regle as never, paliers);
+}
+
 /** Le constat, puis des identifiants de prime au format de la base (le faux écrit « p1 »). */
 async function constater(): Promise<void> {
+  sceller();
   await constaterChallenges(APRES);
   h.e.primes.forEach((p, i) => {
     if (/^p\d+$/.test(p["id"] as string)) p["id"] = idPrime(i + 1);
@@ -90,6 +110,7 @@ async function expliquer(apporteurId: string): Promise<ExplicationPrime> {
 }
 
 const lignes = async (quand = APRES) => {
+  sceller();
   const r = await simulerChallenge(idChallenge(), quand);
   if (!r.ok) throw new Error(r.code);
   return r;
@@ -202,7 +223,13 @@ describe("« Pourquoi ce montant ? »", () => {
 
 /** Trois niveaux : 2, 6 et 10 Journées. Montants inventés. */
 function troisNiveaux(): void {
-  Object.assign(challenge(), { version: 1, niveau: "mensuel", seuil: 2, primeHtCents: 11_100 });
+  Object.assign(challenge(), {
+    version: 1,
+    niveau: "mensuel",
+    seuil: 2,
+    primeHtCents: 11_100,
+    critere: "facturees_dans_la_periode",
+  });
   h.e.paliers = [
     [1, 2, 11_100],
     [2, 6, 33_300],
@@ -280,6 +307,82 @@ describe("les conditions du règlement, comme au constat", () => {
     );
   });
 
+  it("niveaux changés depuis la publication : aucun chiffre, comme au constat", async () => {
+    commande(h.e, { apporteurId: A1, journees: 6 });
+    sceller();
+    h.e.paliers![1]!["montantHtCents"] = 44_400;
+    expect(await simulerChallenge(idChallenge(), APRES)).toEqual({ ok: false, code: "paliers" });
+    await constaterChallenges(APRES);
+    expect(h.e.primes).toEqual([]);
+  });
+
+  it("prix minimum copié sur le challenge : le réglage du serveur peut changer ensuite", async () => {
+    vi.stubEnv("APPORTEUR_CHALLENGES_PRIX_MINIMUM_CENTS", "120000");
+    challenge()["reglement"] = "Le prix net de chaque Journée est d'au moins 1 000 € HT.";
+    challenge()["prixNetMinimumCents"] = 100_000;
+    commande(h.e, { apporteurId: A1, journees: 6 });
+    expect(await memeResultatQueLeConstat()).toBe(33_300);
+    expect((await expliquer(A1)).comparaison!.ecart).toBe(false);
+  });
+
+  it("prime rétablie : l'avoir d'une commande mixte porte sur l'autre prestation", async () => {
+    vi.stubEnv("APPORTEUR_CHALLENGES_PRIX_MINIMUM_CENTS", "100000");
+    challenge()["reglement"] = "Le prix net de chaque Journée est d'au moins 1 000 € HT.";
+    commande(h.e, {
+      apporteurId: A1,
+      journees: 2,
+      montantHtCents: 565_000,
+      avoirHtCents: 265_000,
+    });
+    h.e.devis[0]!["lignes"] = [
+      { offreCode: "journee-ia", designation: "J", quantite: 2, prixUnitaireHtCents: 150_000 },
+      { offreCode: "formation", designation: "F", quantite: 1, prixUnitaireHtCents: 265_000 },
+    ];
+    // Sans la marque, le prorata ferait passer les Journées sous le prix minimum.
+    expect((await lignes()).lignes).toEqual([]);
+    h.e.primes = [
+      {
+        id: idPrime(1),
+        apporteurId: A1,
+        challengeId: idChallenge(),
+        statut: "a_valider",
+        motif: "(rétablie)",
+      },
+    ];
+    const sim = await lignes();
+    expect(sim.lignes.map((l) => [l.nbJournees, l.aValiderHtCents])).toEqual([[2, 11_100]]);
+  });
+
+  it("commande passée sous contrat, facturée après sa fin : le complément reste dû", async () => {
+    challenge()["reglement"] =
+      "Votre contrat doit être en cours le jour où le client signe la commande.";
+    commande(h.e, { apporteurId: A1, journees: 2 });
+    await constater();
+    valider();
+    h.e.apporteurs = [
+      {
+        id: A1,
+        signeParSocieteAt: new Date("2026-01-02T10:00:00Z"),
+        resilieAt: new Date("2026-12-05T10:00:00Z"),
+      },
+    ];
+    commande(h.e, { apporteurId: A1, journees: 4 });
+    for (const f of h.e.factures) f["devis"] = { acceptedAt: new Date("2026-12-02T10:00:00Z") };
+    expect((await lignes()).totalHtCents).toBe(22_200);
+    await constater();
+    expect(h.e.versements!.at(-1)).toMatchObject({ statut: "a_valider", montantHtCents: 22_200 });
+  });
+
+  it("brouillon écarté, jamais publié : le constat ne le lit pas", async () => {
+    Object.assign(challenge(), {
+      statut: "archive",
+      archiveAt: new Date("2026-12-12T10:00:00Z"),
+      publieAt: null,
+    });
+    commande(h.e, { apporteurId: A1, journees: 2 });
+    expect((await lignes()).creation).toBe("non_publie");
+  });
+
   it("challenge archivé : les Journées d'après l'archivage ne comptent pas", async () => {
     Object.assign(challenge(), { statut: "archive", archiveAt: new Date("2026-12-12T10:00:00Z") });
     commande(h.e, { apporteurId: A1, journees: 2 });
@@ -355,7 +458,13 @@ describe("les conditions du règlement, comme au constat", () => {
     });
     const x = await expliquer(A1);
     expect(x.palier).toEqual({ marche: 2, seuil: 6, montantHtCents: 33_300 });
-    expect(x.regle).toMatchObject({ version: 1, empreinte: null, publieLe: null });
+    // L'empreinte portée par la prime, jamais celle de la version 2.
+    expect(x.regle).toMatchObject({
+      version: 1,
+      empreinte: h.e.primes[0]!["empreinteReglement"],
+      publieLe: null,
+    });
+    expect(x.regle.empreinte).not.toBe("b".repeat(64));
     // Le règlement qui fonde la prime n'est plus lisible : ni nombre pour l'apporteur, ni faux motif.
     expect([x.decompteInterdit, x.comparaison]).toEqual([true, null]);
   });
@@ -573,6 +682,7 @@ describe("mêmes refus que le constat, un par un", () => {
     vi.stubEnv("APPORTEUR_CHALLENGES_PRIX_MINIMUM_CENTS", "90000");
     challenge()["reglement"] = "Le prix net de chaque Journée est d'au moins 1 000 € HT.";
     commande(h.e, { apporteurId: A1, journees: 2 });
+    sceller();
     expect(await simulerChallenge(idChallenge(), APRES)).toEqual({
       ok: false,
       code: "prix_minimum",
