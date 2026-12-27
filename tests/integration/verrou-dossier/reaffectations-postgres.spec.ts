@@ -349,6 +349,33 @@ describe("changer l'entreprise d'une place", () => {
     expect(await changer(sansSiret.id, ids.a)).toHaveProperty("error");
   });
 
+  it("aucun employeur, session intra de A et attestation, passée en inter : B refusé, A permis", async () => {
+    const s = await session({ inter: false, clientId: ids.a });
+    const e = await inscription(s, null);
+    await piece(e, "attestation");
+    expect(
+      await setSessionInterEntreprisesAction({ sessionId: s, interEntreprises: true }),
+    ).toHaveProperty("data");
+    expect(await changer(e.id, ids.b)).toEqual({
+      error: expect.stringMatching(/attestation ou un certificat/i),
+    });
+    expect(await employeur(e.id)).toBeNull();
+    expect(await changer(e.id, ids.a)).toHaveProperty("data");
+  });
+
+  it("aucun employeur, session de A : pièce annulée ou spécimen, B permis", async () => {
+    const e = await inscription(await session({ inter: true, clientId: ids.a }), null);
+    await piece(e, "attestation", { annulee: true });
+    await piece(e, "certificat_realisation", { specimen: true });
+    expect(await changer(e.id, ids.b)).toHaveProperty("data");
+  });
+
+  it("aucun employeur, session sans client et attestation : permis", async () => {
+    const e = await place(null);
+    await piece(e, "attestation");
+    expect(await changer(e.id, ids.b)).toHaveProperty("data");
+  });
+
   it("d'une entreprise à celle de la facture : refus (l'exception ne vaut que depuis « aucun »)", async () => {
     const e = await place(ids.b);
     await facture(e, { siret: `${SIREN_A}00013` });

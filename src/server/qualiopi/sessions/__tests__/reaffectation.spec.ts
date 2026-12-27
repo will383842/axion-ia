@@ -24,6 +24,7 @@ function fausseTx(p: {
   pieces?: unknown[];
   places?: unknown[];
   client?: { siren: string | null; siret: string | null };
+  session?: { clientId: string | null };
 }) {
   const journal: string[] = [];
   const lire = (nom: string, valeur: unknown) => async () => {
@@ -39,7 +40,7 @@ function fausseTx(p: {
     documentGenere: { findMany: lire("pieces", p.pieces ?? []) },
     client: { findUnique: lire("client", p.client ?? null) },
     enrollment: { findMany: lire("places", p.places ?? []), findUnique: lire("place", null) },
-    trainingSession: { findUnique: lire("session", null) },
+    trainingSession: { findUnique: lire("session", p.session ?? null) },
   };
   return { tx: tx as unknown as Tx, journal };
 }
@@ -92,6 +93,25 @@ describe("refusChangementEmployeur", () => {
         "b",
       ),
     ).toMatch(/facture/);
+  });
+});
+
+describe("depuis « aucun employeur », une pièce du stagiaire existe", () => {
+  const vers = (p: Parameters<typeof fausseTx>[0]) =>
+    changer({ pieces: [{ metadata: {} }], ...p }, null, "b");
+
+  it("refus si la session est celle d'une autre entreprise, même facture au bon nom", async () => {
+    const session = { clientId: "a" };
+    expect(await vers({ session })).toMatch(/attestation/);
+    const client = { siren: "732829320", siret: null };
+    expect(await vers({ session, factures: [FACTURE], client })).toMatch(/attestation/);
+    expect(await vers({ session, pieces: [{ metadata: { specimen: true } }] })).toBeNull();
+    expect(await vers({ session, pieces: [] })).toBeNull();
+  });
+
+  it("permis si la session n'a pas de client, ou si c'est le nouvel employeur", async () => {
+    expect(await vers({ session: { clientId: null } })).toBeNull();
+    expect(await vers({ session: { clientId: "b" } })).toBeNull();
   });
 });
 

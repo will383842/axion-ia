@@ -89,21 +89,29 @@ export async function refusChangementEmployeur(
   // Ni annulée, ni entièrement rectifiée par un avoir : la définition partagée du dépôt.
   const bloquantes = factures.filter(factureVivante);
 
-  // Renseigner l'employeur d'une place qui n'en avait pas ne retire rien à personne, si les
-  // factures déjà émises sont bien à son nom.
   if (inscription.clientId === null && nouveau !== null) {
-    if (bloquantes.length === 0) return null;
-    const client = await tx.client.findUnique({
-      where: { id: nouveau },
-      select: { siren: true, siret: true },
+    // Renseigner l'employeur d'une place qui n'en avait pas ne retire rien à personne, si les
+    // factures déjà émises sont bien à son nom…
+    if (bloquantes.length > 0) {
+      const client = await tx.client.findUnique({
+        where: { id: nouveau },
+        select: { siren: true, siret: true },
+      });
+      const siren = sirenDe(client?.siren) ?? sirenDe(client?.siret);
+      const toutesASonNom =
+        siren !== null && bloquantes.every((f) => sirenDe(f.destinataireSiret) === siren);
+      if (!toutesASonNom) return REFUS_FACTURE;
+    }
+    // … et si les pièces du stagiaire n'étaient pas celles du client de la session : sans
+    // employeur sur la place, c'est à lui qu'elles se rattachent.
+    const session = await tx.trainingSession.findUnique({
+      where: { id: inscription.sessionId },
+      select: { clientId: true },
     });
-    const siren = sirenDe(client?.siren) ?? sirenDe(client?.siret);
-    const toutesASonNom =
-      siren !== null && bloquantes.every((f) => sirenDe(f.destinataireSiret) === siren);
-    return toutesASonNom ? null : REFUS_FACTURE;
-  }
+    const clientSession = session?.clientId ?? null;
+    if (clientSession === null || clientSession === nouveau) return null;
+  } else if (bloquantes.length > 0) return REFUS_FACTURE;
 
-  if (bloquantes.length > 0) return REFUS_FACTURE;
   const pieces = await tx.documentGenere.findMany({
     where: {
       sessionId: inscription.sessionId,
