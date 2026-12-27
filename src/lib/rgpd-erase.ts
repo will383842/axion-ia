@@ -3017,7 +3017,7 @@ export const EXCEPTIONS_EFFACEMENT_DOSSIER: ReadonlyArray<{
   {
     modele: "ChallengeAcceptation",
     motif:
-      "table sans écrivain : acceptation d'un règlement, preuve à garder avec la prime (art. L.123-22 du code de commerce) ; l'empreinte d'adresse IP sera vidée par le lot qui l'écrit.",
+      "acceptation d'un règlement : preuve gardée avec la prime (art. L.123-22 du code de commerce), sans nom ni adresse ; l'empreinte d'adresse IP est vidée et datée.",
   },
   {
     modele: "PresentationContact",
@@ -3053,6 +3053,29 @@ export const EXCEPTIONS_EFFACEMENT_DOSSIER: ReadonlyArray<{
     modele: "ApporteurTransmission",
     motif:
       "table sans écrivain : contacts transmis ; le lot qui l'écrit videra les champs et datera la ligne à l'effacement.",
+  },
+  {
+    // Espace client entreprise (ADR 0086, lot L2) : aucun code ne crée d'accès. Le lot qui invite (L4)
+    // doit brancher ici le retrait (`retireMotif: "effacement"`) et la révocation, puis retirer ces trois
+    // exceptions ; `la-fusion-coupe-les-acces-de-l-espace-client.spec.ts` l'y oblige.
+    modele: "EspaceClientMembre",
+    motif:
+      "aucun nom ni adresse en clair dans la ligne (le nom est dans `client_contacts`, pseudonymisé ici) ; " +
+      "l'empreinte à clé de l'adresse invitée y est, comme dans `client_contact_adresses` qui la garde " +
+      "aussi ; aucun accès ne peut encore être créé ; le retrait à l'effacement est livré avec " +
+      "l'invitation (lot L4).",
+  },
+  {
+    modele: "EspaceClientLien",
+    motif:
+      "dates et empreinte d'un jeton, aucune donnée nominative ; aucun lien ne peut encore être créé ; " +
+      "la révocation à l'effacement est livrée avec l'invitation (lot L4).",
+  },
+  {
+    modele: "EspaceClientSession",
+    motif:
+      "dates et empreinte d'un jeton, aucune donnée nominative ; aucune session ne peut encore être " +
+      "ouverte ; la révocation à l'effacement est livrée avec l'invitation (lot L4).",
   },
 ];
 
@@ -4054,6 +4077,16 @@ export async function eraseReseauApporteurForEmail(
     });
   } catch (err) {
     // Table pas encore migrée (fenêtre app/worker) : rien à mettre à l'écart.
+    if ((err as { code?: unknown } | null)?.code !== "P2021") throw err;
+  }
+  // Acceptations de règlement (lot 5-E1) : la preuve est gardée ; seule l'empreinte d'adresse IP est vidée,
+  // une fois (`ipVideeLe: null` : la date du premier effacement ne se réécrit jamais).
+  try {
+    await prisma.challengeAcceptation.updateMany({
+      where: { apporteurId: a.id, ipVideeLe: null },
+      data: { ipHash: null, ipVideeLe: new Date() },
+    });
+  } catch (err) {
     if ((err as { code?: unknown } | null)?.code !== "P2021") throw err;
   }
   // Origine de ses ventes (lot 5-C1) : la ligne reste avec la facture ; preuve et motif sont vidés.

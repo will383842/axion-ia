@@ -208,7 +208,8 @@ async function choisirHero(input: SelectHeroImageInput): Promise<SelectedHero | 
     // Unsplash uniquement : pas de repli image-bank sauf opt-in explicite (inchangé).
     return bankFallback(input);
   }
-  const base = buildUnsplashQuery(input);
+  // Même règle que le chemin qualité : seuls des mots anglais partent à Unsplash.
+  const base = buildTopic(buildUnsplashQuery(input) ?? "").query;
   const candidates: string[] = [];
   if (base) {
     candidates.push(base);

@@ -17,6 +17,7 @@ import {
   echeancePaiement,
   jourParis,
 } from "../autofacture-donnees";
+import { precisionDePrime } from "../prime-challenge";
 import { PALIERS_FORMATION } from "../regles";
 import { jsonCanonique } from "./empreinte";
 import { bornesPeriode, debutAnnee, exigerPeriodeClose } from "./periode";
@@ -32,6 +33,7 @@ import {
   type LigneReleve,
   type PieceLue,
   type PieceReleve,
+  type PrimeExpliquee,
   type RegleLue,
   type ReportEnAttenteAutofacture,
   type ReportFactureNonViree,
@@ -100,7 +102,30 @@ const PRESTATION_PAR_ACTIVITE: Readonly<Record<string, string>> = {
   prime_challenge: "Prime exceptionnelle",
 };
 
+// ── Prime de challenge (lot 5-E3, réglage des paliers) ──────────────────────────────────────────
+
+/**
+ * Lue avec son explication (`explicationsDesPrimes`) : jamais réglage éteint, jamais pour un challenge
+ * d'avant les niveaux. Sans elle, la ligne s'écrit exactement comme avant. Ce module ne lit aucun réglage.
+ */
+const primeExpliquee = (c: CommissionLue): boolean => c.prime !== undefined && !c.parrainage;
+
+export const LIBELLE_PRIME_SANS_TITRE = "Prime de challenge";
+
+/** Ce qui s'écrit à la place du nom d'entreprise : une prime n'en a pas. */
+function entrepriseDe(c: CommissionLue): string | null {
+  if (c.parrainage) return null;
+  if (!primeExpliquee(c)) return c.entreprise;
+  return c.prime?.titre?.trim() || LIBELLE_PRIME_SANS_TITRE;
+}
+
+function detailPrime(p: PrimeExpliquee): string {
+  const genre = p.complement ? "Complément de prime" : "Prime exceptionnelle";
+  return `${p.avoir ? `Avoir : ${genre.toLowerCase()}` : genre}, ${precisionDePrime(p)}`;
+}
+
 function prestation(c: CommissionLue): string | null {
+  if (primeExpliquee(c) && c.prime) return detailPrime(c.prime);
   if (c.parrainage) return LIBELLE_PARRAINAGE;
   const palier = PALIERS_FORMATION.find((p) => p.id === c.palier);
   if (palier) return palier.libelle;
@@ -135,6 +160,22 @@ function libelleRegle(code: CodeRegleAffichable, c: CommissionLue): string {
       return c.palier === "TEST 1 €"
         ? "Prime exceptionnelle"
         : "Prime exceptionnelle d'un challenge";
+    case "prime_demarrage":
+      return "Prime de démarrage d'un challenge";
+    case "prime_paliers_mois":
+      return "Prime des niveaux du mois";
+    case "prime_temps_fort":
+      return "Prime d'un temps fort";
+    case "prime_carte_annee":
+      return "Prime de la Carte de l'année";
+    case "prime_cooptation_parrain":
+      return "Prime pour avoir présenté une personne";
+    case "prime_cooptation_presente":
+      return "Prime de la personne présentée";
+    case "prime_complement":
+      return "Complément de prime";
+    case "prime_reprise":
+      return "Régularisation de prime";
   }
 }
 
@@ -227,21 +268,23 @@ function ligneDe(
 ): LigneReleve {
   const parrain = c.parrainage;
   const regle = anomalies ? regleLue(c, anomalies) : null;
+  // Une prime ne porte ni facture client, ni encaissement, ni base, ni prix public.
+  const sansCommande = parrain || primeExpliquee(c);
   return {
     ...base,
-    entreprise: parrain ? null : c.entreprise,
+    entreprise: entrepriseDe(c),
     prestation: prestation(c),
     factureClient:
-      parrain || !c.factureClientNumero
+      sansCommande || !c.factureClientNumero
         ? null
         : {
             numero: c.factureClientNumero,
             date: c.factureClientDate ? jour(c.factureClientDate) : null,
           },
     encaissementIntegralLe:
-      parrain || !c.encaissementIntegralAt ? null : jour(c.encaissementIntegralAt),
-    baseHtCents: parrain ? null : c.factureHtCents,
-    prixPublicHtCents: parrain ? null : c.prixPublicHtCents,
+      sansCommande || !c.encaissementIntegralAt ? null : jour(c.encaissementIntegralAt),
+    baseHtCents: sansCommande ? null : c.factureHtCents,
+    prixPublicHtCents: sansCommande ? null : c.prixPublicHtCents,
     regle,
     renvoiDecompte: anomalies && !regle ? base.pieceNumero : null,
     versionContrat: anomalies && c.versionContrat ? `Contrat v${c.versionContrat}` : null,
@@ -563,7 +606,7 @@ function report(ctx: Contexte, preparationAt: Date) {
     if (c.autofactureEmiseAt !== null && c.autofactureEmiseAt < coupure) continue;
     idsReportes.add(c.id);
     enAttente.push({
-      entreprise: c.parrainage ? null : c.entreprise,
+      entreprise: entrepriseDe(c),
       prestation: prestation(c),
       montantHtCents: c.montantCents ?? 0,
       motif: c.autofactureAttenteMotif,
@@ -593,7 +636,7 @@ function report(ctx: Contexte, preparationAt: Date) {
           : null;
     if (statut === null) continue;
     indicatif.lignes.push({
-      entreprise: c.parrainage ? null : c.entreprise,
+      entreprise: entrepriseDe(c),
       prestation: prestation(c),
       statut,
       montantHtCents: c.montantCents,

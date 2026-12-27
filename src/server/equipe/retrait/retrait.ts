@@ -57,8 +57,11 @@ const TENTATIVES_PAR_JETON = 5;
 const HEURE = 3600;
 const FORM_REF_TEAM = "team-profile-";
 
-export const MESSAGE_NEUTRE_RETRAIT =
-  "Ce lien n'est plus valable. Si vous voulez retirer votre page ou vos données, écrivez-nous et nous le ferons sans délai.";
+/** Suite du message neutre, sans sa première phrase : à afficher sous un titre qui la dit déjà. */
+export const SUITE_MESSAGE_NEUTRE_RETRAIT =
+  "Si vous voulez retirer votre page ou vos données, écrivez-nous et nous le ferons sans délai.";
+/** Message neutre complet, affiché seul (sans titre). */
+export const MESSAGE_NEUTRE_RETRAIT = `Ce lien n'est plus valable. ${SUITE_MESSAGE_NEUTRE_RETRAIT}`;
 
 export type PorteeRetrait = "total" | "photo" | "linkedin";
 

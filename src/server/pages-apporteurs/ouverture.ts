@@ -50,6 +50,7 @@ import { lireControle, aParis, type Controle } from "@/lib/cas-concrets/ouvertur
 import { prisma } from "@/lib/prisma";
 import { SITE_URL } from "@/lib/site-url";
 import { purgerToutEdge } from "@/server/cache/revalidate-and-purge";
+import { journaliser } from "@/server/journal/journaliser";
 
 export function contratActif(): string {
   if (contrat2_13Actif()) return "2.13";
@@ -175,6 +176,14 @@ export async function ouvrirProchainePages(maintenant: Date = new Date()): Promi
     throw err;
   }
   memoriserPages(data);
+  // Une trace pour la console. Les pages sont déjà ouvertes : un journal en panne n'y change rien.
+  const note = await journaliser(prisma, {
+    action: "apporteurs_pages.vague_ouverte",
+    targetType: "setting",
+    changes: { vague: nom, pages: slugs.length, google: decision.google },
+    session: null,
+  });
+  if (!note) console.error(`[pages-apporteurs] ouverture de ${nom} non notée au journal`);
   const ouverte = { ouverte: nom, slugs, google: decision.google };
   try {
     return { ...ouverte, reconciliation: await reconcilierPages() };
