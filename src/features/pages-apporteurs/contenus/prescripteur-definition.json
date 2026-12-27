@@ -1,0 +1,272 @@
+{
+  "slug": "prescripteur-definition",
+  "titre": "Prescripteur : définition, et comment le devenir ?",
+  "description": "Ce que désigne le mot prescripteur dans le langage courant, ce qui change avec un contrat et une commission, et comment passer de l'un à l'autre.",
+  "h1": "Prescripteur : définition, et comment le devenir ?",
+  "h1Accent": "Prescripteur",
+  "reponse": "Un prescripteur est une personne dont l'avis pèse dans la décision de quelqu'un d'autre. Elle devient apporteur d'affaires le jour où un contrat écrit prévoit une commission pour sa présentation.",
+  "chapo": "Le mot est large : on conseille souvent sans avoir rien signé. Voici la frontière.",
+  "fil": "Prescripteur",
+  "misAJour": "2026-12-27",
+  "illustration": {
+    "nom": "loupe",
+    "mots": ["Un avis écouté", "Un contrat en plus"],
+    "taille": "pme"
+  },
+  "sections": [
+    {
+      "id": "sens",
+      "intertitre": "Que veut dire « prescripteur » ?",
+      "accent": "prescripteur",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "definition",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          }
+        ],
+        "terme": "Prescripteur",
+        "definition": "Au sens courant, quelqu'un dont la recommandation oriente le choix d'un autre : un conseil, un proche du métier, un confrère. Nous le donnons comme usage, sans en faire une règle officielle."
+      }
+    },
+    {
+      "id": "difference",
+      "intertitre": "Quelle différence avec un apporteur d'affaires ?",
+      "accent": "différence",
+      "fond": "sable",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**1.2** **L'Apporteur n'est investi d'aucun mandat.** Il ne représente pas la Société, ne négocie"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**1.3** La Société conserve la totalité de la relation commerciale : elle qualifie, propose, négocie,"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**2.2** **Aucun objectif, aucun quota, aucun volume minimum ne lui est assigné.**"
+          }
+        ],
+        "paragraphes": [
+          "Un prescripteur peut donner son avis pendant des années sans le moindre écrit. Il parle quand on le consulte, sans rien attendre en retour.",
+          "Chez Axion-IA.com, l'apporteur signe un contrat, déclare l'établissement qu'il recommande, puis s'efface : la société prend le relais. Il ne parle pas en son nom et ne s'engage sur rien.",
+          "Le contrat ne fixe aucun objectif. Un conseil écouté une fois dans l'année suffit à y trouver sa place, sans devoir en donner d'autres."
+        ]
+      }
+    },
+    {
+      "id": "paiement",
+      "intertitre": "Un prescripteur est-il payé ?",
+      "accent": "payé",
+      "fond": "peche",
+      "bloc": {
+        "type": "coches",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**4.3 — Paiement partiel.** Aucune part de commission n'est due au titre d'un paiement partiel"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Aucun versement ne peut intervenir sans numéro SIREN valide **et actif**"
+          }
+        ],
+        "points": [
+          "Avec le contrat signé, une commission est prévue lorsque le client recommandé a réglé toute sa facture.",
+          "Il faut un numéro SIREN actif pour signer, puis pour recevoir le paiement.",
+          "Sans contrat signé, rien n'est prévu, quel que soit le poids de l'avis donné.",
+          "Un coup de fil ou un courriel envoyé à la société ne remplace pas la fiche de déclaration."
+        ],
+        "croixDes": 2
+      }
+    },
+    {
+      "id": "devenir",
+      "intertitre": "Comment le devenir ?",
+      "accent": "devenir",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "frise",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**3.2 — Déclaration, réservation provisoire et validation.** La réservation naît de la **déclaration**"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "provisoire** de l'établissement déclaré, pour une durée de **60 jours**"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "L'attribution définitive est consentie pour **6 mois"
+          }
+        ],
+        "etapes": [
+          {
+            "titre": "Lire le contrat",
+            "texte": "Vous en prenez connaissance avant de signer, et vous gardez votre métier : aucune exclusivité n'est demandée."
+          },
+          {
+            "titre": "Déclarer l'entreprise",
+            "texte": "La fiche porte l'établissement visité et la personne rencontrée. L'entreprise est alors réservée 60 jours."
+          },
+          {
+            "titre": "Elle prend rendez-vous",
+            "texte": "Si elle en réserve un dans ce délai, elle vous est attribuée pendant 6 mois."
+          },
+          {
+            "titre": "Le client commande",
+            "texte": "La société s'occupe du devis et de la facture ; la commission suit le paiement complet."
+          }
+        ]
+      }
+    },
+    {
+      "id": "clients",
+      "intertitre": "Et « apporteur de clients » ?",
+      "accent": "clients",
+      "fond": "sable",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**1.3** La Société conserve la totalité de la relation commerciale : elle qualifie, propose, négocie,"
+          }
+        ],
+        "paragraphes": [
+          "C'est un autre nom courant du même rôle : signaler un acheteur possible. Le contrat d'Axion-IA.com, lui, écrit « apporteur d'affaires ».",
+          "L'expression peut faire croire qu'on fournit un fichier de prospects. Ce n'est pas le cas : on présente une personne rencontrée, pas une liste."
+        ]
+      }
+    },
+    {
+      "id": "indicateur",
+      "intertitre": "Et « indicateur d'affaires » ?",
+      "accent": "indicateur",
+      "fond": "peche",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**1.2** **L'Apporteur n'est investi d'aucun mandat.** Il ne représente pas la Société, ne négocie"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**3.1 — Clé d'attribution.** L'attribution porte sur l'**établissement déclaré**"
+          }
+        ],
+        "paragraphes": [
+          "Le mot insiste sur le geste d'indiquer : on nomme une structure, puis on se retire. Il convient à qui ne veut ni argumenter ni relancer.",
+          "Ailleurs, certains métiers encadrés peuvent donner à ce terme un sens plus précis. Vérifiez alors les règles de votre profession avant de l'employer."
+        ]
+      }
+    },
+    {
+      "id": "exemples",
+      "intertitre": "Qui conseille qui, concrètement ?",
+      "accent": "conseille",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "exemples",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          }
+        ],
+        "exemples": [
+          {
+            "titre": "Une usine de plasturgie",
+            "texte": "Au moment du bilan, son expert-comptable remarque des devis recopiés d'un logiciel dans un autre et lui cite La Journée IA.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Une fédération départementale du bâtiment",
+            "texte": "Un adhérent raconte ses soirées de paperasse, et un confrère de la fédération suggère d'en parler à la société.",
+            "taille": "association-collectivite"
+          },
+          {
+            "titre": "Un serrurier installé seul",
+            "texte": "Un fournisseur de logiciels, de passage, évoque la journée parmi d'autres idées.",
+            "taille": "petite"
+          }
+        ]
+      }
+    }
+  ],
+  "liens": [
+    {
+      "type": "page",
+      "slug": "apporteur-d-affaires-definition"
+    },
+    {
+      "type": "page",
+      "slug": "glossaire-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "qui-peut-devenir-apporteur-d-affaires"
+    },
+    {
+      "type": "site",
+      "href": "/fr/devenir-commercial-ia",
+      "libelle": "La page d'entrée des apporteurs"
+    }
+  ],
+  "appel": {
+    "intertitre": "Votre avis compte déjà auprès de dirigeants ?",
+    "accent": "avis",
+    "texte": "Un rendez-vous permet de voir si le contrat correspond à votre façon de conseiller."
+  },
+  "avantages": []
+}
