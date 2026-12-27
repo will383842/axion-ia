@@ -1680,13 +1680,14 @@ jobs:
         # (le reste, 455 tests en 21,6 min) 1337-1580 s, les autres 338-673 s. Chronologie des points du
         # reporter (journal de 50064058270) pour couper le reste. Les durées des NOUVELLES tranches sont
         # ESTIMÉES (somme de durées relevées sur l'ancien découpage), à confirmer au premier run non brouillon.
-        # 2026-12-23 — rééquilibrage (détail et runs : `gate-b-tranches-equilibrees.spec.ts`) :
-        #   1 : le reste (a11y-admin, gabarits, i18n, visibilite*…) et apporteurs-ui/12, 15, 16, 17 (hors console), 18
-        #   2 : refonte/[a-g], apporteurs-ui/27 et 31, puis parcours 19 (second serveur)
-        #   3 : flows/, equipe-*, qualiopi/, apporteurs-ui/00 à 14 et 19, score-ia-pme*, smoke, sprint-a-*, puis
-        #       parcours V10 (second serveur)
-        #   4 : reste de refonte/, qualiopi/public-routes, apporteurs-ui/17-console-*
-        #   5 : apporteurs-ui/20 à 39 (hors 27 et 31), refonte/guide-ia, visite-ui
+        # 2026-12-27 — rééquilibrage (détail et runs : `gate-b-tranches-equilibrees.spec.ts`) :
+        #   1 : le reste (a11y-admin, gabarits, i18n…) et apporteurs-ui/12, 15, 16, 17 (hors console), 18
+        #   2 : refonte/[a-g] (hors faq-aiact, glossaire, guide-ia), apporteurs-ui/27 et 31, puis parcours 19
+        #   3 : flows/, equipe-*, qualiopi/, apporteurs-ui/00 à 14 et 19, score-ia-pme*, smoke, sprint-a-*,
+        #       visibilite*, puis parcours V10 (second serveur)
+        #   4 : reste de refonte/, qualiopi/public-routes, apporteurs-ui/29-parcours-appel-gestes
+        #   5 : apporteurs-ui/17-console-*, 20 à 39 (hors 27, 31 et 29-gestes), refonte/faq-aiact, glossaire
+        #       et guide-ia, visite-ui
         # La tranche 1 est le RESTE : un spec neuf y tombe sans rien modifier.
         # Gardes : `tests/unit/ci/chaque-spec-e2e-dans-une-tranche.spec.ts` (partition) et
         # `tests/unit/ci/gate-b-tranches-equilibrees.spec.ts` (charges). Ajouter ou retirer une
