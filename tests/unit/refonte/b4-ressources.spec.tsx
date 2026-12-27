@@ -93,18 +93,24 @@ const verif = (statut: "annule" | "remplace" | "valide") => ({
 
 describe("un seul en-tête et un seul pied (recette en ligne du 27/12/2026)", () => {
   const css = lire("public/refonte/pages/espaces-connectes.css");
-  const regle =
-    /body:has\(\.p27:is\(\[data-page="espace-ressources"\],\[data-page="verifier-attestation"\]\)\) :is\(([^{]*)\)\{display:none !important\}/.exec(
-      css,
-    )?.[1] ?? "";
+  // Une règle par page : jsdom ne sait pas lire un `:is()` imbriqué dans `:has()` et fait échouer les tests d'écran.
+  const regles = ["espace-ressources", "verifier-attestation"].map(
+    (page) =>
+      css
+        .split("\n")
+        .find((l) => l.startsWith(`body:has(.p27[data-page="${page}"]) :is(`))
+        ?.match(/ :is\(([^{]*)\)\{display:none !important\}$/)?.[1] ?? "",
+  );
 
   it("l'en-tête, le menu du téléphone et le pied du site sont masqués sur l'espace ressources et la vérification", () => {
-    expect(regle.split(",")).toEqual([
-      '[data-chrome="entete-public"]',
-      '[data-chrome="pied-public"]',
-      ".nv-drawer",
-      ".nv-scrim",
-    ]);
+    for (const regle of regles) {
+      expect(regle.split(",")).toEqual([
+        '[data-chrome="entete-public"]',
+        '[data-chrome="pied-public"]',
+        ".nv-drawer",
+        ".nv-scrim",
+      ]);
+    }
     expect(lire("src/components/nav/v2027/HeaderV2027.tsx")).toContain(
       'data-chrome="entete-public"',
     );
