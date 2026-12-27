@@ -564,7 +564,7 @@ function relanceEteinte(versionCible: string): string | null {
 const MESSAGE_FICHE_ABSENTE =
   "La fiche des commissions n'est pas enregistrée ou est introuvable : l'avenant n° 4 ne pourrait pas être accepté. Rien n'a été envoyé. Déposez la fiche, puis recommencez.";
 
-async function ficheManquante(versionCible: string): Promise<string | null> {
+export async function ficheManquante(versionCible: string): Promise<string | null> {
   return versionCible === "2.13" && (await ficheEnService()) === null
     ? MESSAGE_FICHE_ABSENTE
     : null;

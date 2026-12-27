@@ -57,6 +57,8 @@ export interface CommissionLue {
   litigeDepuis: Date | null;
   /** La suspension vient d'un recompte de prime (aucun litige du client). */
   geleeParRecompte?: boolean;
+  /** Suspendue parce que le paiement du client a été rejeté (3-G3). */
+  rejetBancaire?: boolean;
   verseeAt: Date | null;
   majAt: Date;
   /** Figé lu pour « Pourquoi ce montant ? ». Absent (non lu) : le tiroir ne dit rien de plus. */
@@ -66,7 +68,7 @@ export interface CommissionLue {
 }
 
 /** L'état montré à l'apporteur : celui de la ligne, plus le gel d'une prime par un recompte. */
-export type EtatAffiche = EtatPrincipal | "suspendue_recompte";
+export type EtatAffiche = EtatPrincipal | "suspendue_recompte" | "suspendue_paiement";
 
 export interface CommissionVue {
   cle: string;
@@ -152,6 +154,7 @@ const emission = (l: Pick<CommissionLue, "autofactureEmiseAt" | "majAt">): Date 
 const MONTRE_MONTANT: ReadonlySet<EtatAffiche> = new Set([
   "suspendue",
   "suspendue_recompte",
+  "suspendue_paiement",
   "facturee",
   "en_attente_pieces",
   "en_attente_fiche",
@@ -409,7 +412,13 @@ export function assemblerEspaceCommissions(e: {
         hors.push({
           ...vueLigne(
             c,
-            etat === "suspendue" && c.geleeParRecompte ? "suspendue_recompte" : etat,
+            etat !== "suspendue"
+              ? etat
+              : c.geleeParRecompte
+                ? "suspendue_recompte"
+                : c.rejetBancaire
+                  ? "suspendue_paiement"
+                  : etat,
             `h${hors.length}`,
             e.paiementsIntegraux,
           ),
@@ -425,7 +434,7 @@ export function assemblerEspaceCommissions(e: {
       {
         ...vueLigne(
           c,
-          etat,
+          etat === "suspendue" && c.rejetBancaire ? "suspendue_paiement" : etat,
           `c${parPresentation.get(c.presentationId)?.length ?? 0}`,
           e.paiementsIntegraux,
           verificationDe(c, etat, e.examen, e.maintenant, e.paiementsIntegraux),
