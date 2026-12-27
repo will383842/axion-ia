@@ -1,0 +1,293 @@
+{
+  "slug": "recommander-la-journee-ia-mairie",
+  "titre": "Comment présenter La Journée IA à une mairie ?",
+  "description": "Demandes des habitants, actes, conseil municipal : comment aborder les services d'une mairie et la laisser mener son achat.",
+  "h1": "Comment présenter La Journée IA à une mairie ?",
+  "h1Accent": "mairie",
+  "reponse": "Parlez à un responsable des services des demandes d'habitants, des actes et des séances à préparer. La mairie choisit ensuite sa procédure d'achat, sans que vous ayez à la guider.",
+  "fil": "Auprès d'une mairie",
+  "misAJour": "2026-12-27",
+  "illustration": {
+    "nom": "guichet",
+    "mots": ["Accueil", "Conseil", "Courrier"],
+    "taille": "pme"
+  },
+  "faitMetier": {
+    "texte": "Dans l'exemple type sur les demandes des habitants, un agent relit chaque réponse avant envoi et les décisions restent aux services et aux élus.",
+    "sources": [
+      {
+        "type": "site",
+        "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+        "citation": "Un agent relit chaque réponse avant envoi, et les décisions restent aux services et aux élus."
+      }
+    ]
+  },
+  "casLies": ["OR-22", "OR-23", "OR-27"],
+  "sections": [
+    {
+      "id": "cadre",
+      "intertitre": "Qu'est-ce qui distingue une commune d'une entreprise ?",
+      "accent": "commune",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.4"
+          }
+        ],
+        "paragraphes": [
+          "La commande publique repose sur la liberté d'accès, l'égalité de traitement et la transparence. La mairie choisit elle-même sa procédure : information générale, pas un conseil.",
+          "Votre rôle reste d'indiquer à qui présenter La Journée IA. Vous ne montez aucun dossier d'achat et ne commentez aucune règle.",
+          "Cherchez la personne qui fait tourner les services : direction générale, secrétaire de mairie ou responsable technique. Elle connaît les tâches qui débordent.",
+          "Ne pressez personne : dans une commune, les élus et les services avancent selon leur propre calendrier."
+        ]
+      }
+    },
+    {
+      "id": "fiches",
+      "intertitre": "Quels exemples types montrer au secrétariat ?",
+      "accent": "secrétariat",
+      "fond": "sable",
+      "bloc": {
+        "type": "cas-concrets",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Le conseil municipal d'une petite commune, préparé par une seule personne"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Moins d'actes fragiles, moins de frais pour la commune"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Moins de déplacements et de carburant grâce aux signalements regroupés"
+          }
+        ],
+        "intro": "Trois fiches d'exemple destinées aux collectivités : la préparation des délibérations, le suivi des actes et le tri des signalements."
+      }
+    },
+    {
+      "id": "interroger",
+      "intertitre": "Que demander à un responsable des services ?",
+      "accent": "services",
+      "fond": "peche",
+      "bloc": {
+        "type": "bulles",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "cherche une annexe pendant qu'un habitant attend au guichet"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "aucune trace de sa transmission à la préfecture"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Plusieurs personnes signalent le même problème"
+          }
+        ],
+        "bulles": [
+          {
+            "question": "Avant une séance, qui court après les annexes ?",
+            "origine": "cas-publie"
+          },
+          {
+            "question": "Un arrêté signé peut-il rester sans trace de sa transmission ?",
+            "origine": "cas-publie"
+          },
+          {
+            "question": "Un même trou dans la chaussée arrive-t-il par plusieurs canaux ?",
+            "origine": "cas-publie"
+          },
+          {
+            "question": "Les habitants rappellent-ils pour savoir où en est leur demande ?",
+            "origine": "piste"
+          }
+        ]
+      }
+    },
+    {
+      "id": "organismes",
+      "intertitre": "Quelles structures rencontre-t-on ?",
+      "accent": "structures",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "exemples",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "communauté de communes"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "secrétariat d'une petite mairie"
+          }
+        ],
+        "exemples": [
+          {
+            "titre": "Une commune avec plusieurs services",
+            "texte": "Un directeur général des services coordonne les équipes et prépare les choix des élus. C'est souvent le bon point de départ.",
+            "taille": "association-collectivite"
+          },
+          {
+            "titre": "Une communauté de communes",
+            "texte": "Plusieurs communes y mettent des moyens ensemble. Demandez quel service porte les outils de travail.",
+            "taille": "association-collectivite"
+          },
+          {
+            "titre": "Une entreprise qui exploite un équipement municipal",
+            "texte": "Elle n'est pas la mairie : sa direction décide de ses propres achats, comme toute société. Déclarez-la sous son nom.",
+            "taille": "pme"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ecarter",
+      "intertitre": "Qui ne doit pas présenter la commune ?",
+      "accent": "commune",
+      "fond": "sable",
+      "bloc": {
+        "type": "coches",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.3"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2-11.ts",
+            "citation": "la propre entreprise de l'Apporteur, au sens de l'article 4.5 ter, ou son employeur"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "une administration ou un organisme avec lequel la Société est en relation, figurant sur une liste tenue par la Société"
+          }
+        ],
+        "croixDes": 0,
+        "points": [
+          "Un agent de la mairie : son employeur ne se déclare pas, et le contrat le refuse.",
+          "Un élu de la commune : par prudence, abstenez-vous, même si vous croyez bien faire.",
+          "Aucune déclaration pour une administration déjà en relation avec Axion-IA.com et inscrite sur la liste tenue à cet effet : elle est refusée.",
+          "Un proche d'un décideur qui n'annoncerait pas ce lien."
+        ]
+      }
+    },
+    {
+      "id": "officiel",
+      "intertitre": "Où se renseigner sur les achats publics ?",
+      "accent": "achats",
+      "fond": "peche",
+      "bloc": {
+        "type": "sites-officiels",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          }
+        ],
+        "sites": [
+          {
+            "nom": "Ministère de l'Économie",
+            "adresse": "https://www.economie.gouv.fr/files/files/directions_services/daj/media-document/FT28_Les_marches_publics_a_procedure_adaptee.pdf",
+            "texte": "La fiche de la direction des affaires juridiques sur les marchés à procédure adaptée."
+          },
+          {
+            "nom": "Collectivités-locales.gouv.fr",
+            "adresse": "https://www.collectivites-locales.gouv.fr/",
+            "texte": "Le portail de l'État destiné aux collectivités."
+          }
+        ]
+      }
+    },
+    {
+      "id": "apres",
+      "intertitre": "Après le premier oui, quel chemin ?",
+      "accent": "chemin",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "offre",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.3"
+          }
+        ],
+        "paragraphes": [
+          "Avec l'accord de votre contact, enregistrez la collectivité dans votre espace : la réservation porte sur soixante jours.",
+          "Si la collectivité réserve un rendez-vous pendant cette période, l'attribution vaut six mois. Axion-IA.com échange alors avec elle sur La Journée IA et sa procédure."
+        ]
+      }
+    }
+  ],
+  "liens": [
+    {
+      "type": "cas",
+      "id": "OR-22"
+    },
+    {
+      "type": "cas",
+      "id": "OR-23"
+    },
+    {
+      "type": "cas",
+      "id": "OR-27"
+    },
+    {
+      "type": "page",
+      "slug": "recommander-la-journee-ia-association"
+    },
+    {
+      "type": "site",
+      "href": "/fr/journee-ia",
+      "libelle": "La page de La Journée IA"
+    },
+    {
+      "type": "site",
+      "href": "/fr/cas-concrets",
+      "libelle": "Tous les exemples types"
+    }
+  ],
+  "appel": {
+    "intertitre": "Connaissez-vous des services municipaux sous pression ?",
+    "accent": "pression",
+    "texte": "Avant toute démarche, parlez-nous de votre lien avec la commune lors d'un rendez-vous. Nous dirons si la présentation est possible."
+  },
+  "droit": [
+    {
+      "phrase": "La commande publique repose sur la liberté d'accès, l'égalité de traitement et la transparence.",
+      "adresseOfficielle": "https://www.economie.gouv.fr/files/files/directions_services/daj/media-document/FT28_Les_marches_publics_a_procedure_adaptee.pdf",
+      "luLe": "2026-12-27",
+      "relecteurs": ["en attente de la première relecture", "en attente de la seconde relecture"]
+    }
+  ]
+}

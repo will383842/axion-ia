@@ -1,0 +1,306 @@
+{
+  "slug": "recommander-la-journee-ia-cooperative-agricole",
+  "titre": "Comment présenter La Journée IA à une coopérative agricole ?",
+  "description": "Apports, ristournes, assemblée : les sujets à aborder avec la direction d'une coopérative agricole, et ceux à laisser au conseil.",
+  "h1": "Comment présenter La Journée IA à une coopérative agricole ?",
+  "h1Accent": "coopérative",
+  "reponse": "Abordez le lien avec les adhérents : leurs apports, leurs ristournes, leur assemblée. La direction est votre point d'entrée, et elle saura quand le conseil doit être consulté.",
+  "fil": "Auprès d'une coopérative",
+  "misAJour": "2026-12-27",
+  "illustration": {
+    "nom": "domaine",
+    "mots": ["Silo", "Adhérents", "Assemblée"],
+    "taille": "pme"
+  },
+  "faitMetier": {
+    "texte": "Dans l'exemple type sur les ristournes, le conseil d'administration valide les règles de répartition et le comptable contrôle les montants.",
+    "sources": [
+      {
+        "type": "site",
+        "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+        "citation": "Le conseil d'administration valide les règles de répartition"
+      }
+    ]
+  },
+  "casLies": ["OR-29", "OR-30", "ME-43"],
+  "sections": [
+    {
+      "id": "lien",
+      "intertitre": "Pourquoi parler d'abord des adhérents ?",
+      "accent": "adhérents",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.4"
+          }
+        ],
+        "paragraphes": [
+          "Une coopérative agricole appartient à ses associés coopérateurs, qui y détiennent des parts sociales. Le Code rural le prévoit : information générale, pas un conseil.",
+          "Cette appartenance change la conversation. Une coopérative sert des gens qui sont à la fois ses fournisseurs, ses usagers et ses propriétaires.",
+          "Chaque erreur de calcul ou chaque courrier oublié touche donc la confiance. Le travail de bureau autour des adhérents est un bon premier sujet.",
+          "Restez à l'écart des cultures, des cours et des traitements : ce n'est ni votre rôle ni l'objet de votre présentation."
+        ]
+      }
+    },
+    {
+      "id": "fiches",
+      "intertitre": "Quels exemples types montrer à la direction ?",
+      "accent": "direction",
+      "fond": "sable",
+      "bloc": {
+        "type": "cas-concrets",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Le coopérateur qui livre moins, appelé avant qu'il ne parte"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Des ristournes justes, expliquées, et moins contestées"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "L'assemblée convoquée à temps, le compte rendu prêt à relire"
+          }
+        ],
+        "intro": "Trois fiches d'exemple à feuilleter avec elle : la baisse discrète des apports, le calcul des ristournes et la préparation de l'assemblée."
+      }
+    },
+    {
+      "id": "interroger",
+      "intertitre": "Que demander entre deux livraisons ?",
+      "accent": "livraisons",
+      "fond": "peche",
+      "bloc": {
+        "type": "bulles",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "apporte un peu moins de récolte à chaque campagne"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Les coopérateurs ne comprennent pas toujours leur montant"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "relance pour les procurations"
+          }
+        ],
+        "bulles": [
+          {
+            "question": "Qui remarque qu'un associé apporte moins que les années passées ?",
+            "origine": "cas-publie"
+          },
+          {
+            "question": "À la clôture, combien de questions sur les ristournes remontent au comptable ?",
+            "origine": "cas-publie"
+          },
+          {
+            "question": "Les convocations et les pouvoirs de l'assemblée se suivent-ils à la main ?",
+            "origine": "cas-publie"
+          },
+          {
+            "question": "Les bons de livraison sont-ils ressaisis au bureau ?",
+            "origine": "piste"
+          }
+        ]
+      }
+    },
+    {
+      "id": "decider",
+      "intertitre": "Comment se prend une décision à plusieurs ?",
+      "accent": "plusieurs",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "exemples",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "coopérative"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "hangar d'une coopérative agricole"
+          }
+        ],
+        "exemples": [
+          {
+            "titre": "Une coopérative céréalière avec des salariés",
+            "texte": "La direction gère au quotidien et rend compte au conseil. Demandez-lui qui doit donner son avis avant d'engager une journée.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Une cave qui vend pour ses vignerons",
+            "texte": "Commercial, comptabilité et relation aux associés ont chacun leur responsable. Passez par la direction pour ne froisser personne.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Une coopérative de partage de matériel",
+            "texte": "Des bénévoles tiennent les réservations et la facturation aux membres. Le président est souvent la bonne personne.",
+            "taille": "association-collectivite"
+          }
+        ]
+      }
+    },
+    {
+      "id": "prudence",
+      "intertitre": "Qu'est-ce qui ne vous revient pas ?",
+      "accent": "pas",
+      "fond": "sable",
+      "bloc": {
+        "type": "coches",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.3"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.4"
+          }
+        ],
+        "croixDes": 0,
+        "points": [
+          "Donner un avis sur les aides, les statuts ou le partage des résultats.",
+          "Contourner la direction en sollicitant un administrateur ami.",
+          "Annoncer des apports sauvés ou des ristournes plus élevées.",
+          "Présenter la coopérative qui vous emploie : le contrat l'écarte."
+        ]
+      }
+    },
+    {
+      "id": "code",
+      "intertitre": "Où trouver le texte sur les coopératives ?",
+      "accent": "texte",
+      "fond": "peche",
+      "bloc": {
+        "type": "sites-officiels",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          }
+        ],
+        "sites": [
+          {
+            "nom": "Légifrance",
+            "adresse": "https://www.legifrance.gouv.fr/codes/section_lc/LEGITEXT000006071367/LEGISCTA000006138345/",
+            "texte": "La partie du Code rural consacrée aux coopératives agricoles, pour toute question sur les parts et les associés."
+          }
+        ]
+      }
+    },
+    {
+      "id": "oui",
+      "intertitre": "La direction dit oui, que faire ?",
+      "accent": "oui",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "offre",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.3"
+          }
+        ],
+        "paragraphes": [
+          "Demandez-lui l'accord de donner ses coordonnées, puis enregistrez la coopérative dans votre espace. Elle est réservée soixante jours à votre nom.",
+          "Un rendez-vous réservé par la coopérative dans ce délai vous l'attribue pour six mois. Axion-IA.com se charge de présenter La Journée IA."
+        ]
+      }
+    },
+    {
+      "id": "commission",
+      "intertitre": "Et votre commission dans ce cas ?",
+      "accent": "commission",
+      "fond": "sable",
+      "bloc": {
+        "type": "formule",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.2"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.1"
+          }
+        ],
+        "forme": "courte"
+      }
+    }
+  ],
+  "liens": [
+    {
+      "type": "cas",
+      "id": "OR-29"
+    },
+    {
+      "type": "cas",
+      "id": "OR-30"
+    },
+    {
+      "type": "cas",
+      "id": "ME-43"
+    },
+    {
+      "type": "page",
+      "slug": "recommander-la-journee-ia-viticulteur"
+    },
+    {
+      "type": "site",
+      "href": "/fr/journee-ia",
+      "libelle": "La page de La Journée IA"
+    },
+    {
+      "type": "site",
+      "href": "/fr/cas-concrets",
+      "libelle": "Tous les exemples types"
+    }
+  ],
+  "appel": {
+    "intertitre": "Une coopérative de votre campagne manque-t-elle de bras au bureau ?",
+    "accent": "bureau",
+    "texte": "Venez en parler à un rendez-vous. Nous vous aiderons à préparer la première phrase à dire à sa direction."
+  },
+  "droit": [
+    {
+      "phrase": "Une coopérative agricole appartient à ses associés coopérateurs, qui y détiennent des parts sociales.",
+      "adresseOfficielle": "https://www.legifrance.gouv.fr/codes/section_lc/LEGITEXT000006071367/LEGISCTA000006138345/",
+      "luLe": "2026-12-27",
+      "relecteurs": ["en attente de la première relecture", "en attente de la seconde relecture"]
+    }
+  ]
+}

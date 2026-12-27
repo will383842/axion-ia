@@ -1,0 +1,306 @@
+{
+  "slug": "recommander-la-journee-ia-aide-a-domicile",
+  "titre": "Présenter La Journée IA à un service d'aide à domicile",
+  "description": "Plannings, absences, heures non faites : parlez du bureau à un service d'aide à domicile, jamais des personnes accompagnées.",
+  "h1": "Présenter La Journée IA à un service d'aide à domicile",
+  "h1Accent": "domicile",
+  "reponse": "Parlez des plannings qui sautent et des heures prévues qui ne se font pas. L'accompagnement des personnes reste hors de la conversation, et il vaut mieux le dire d'entrée.",
+  "fil": "Auprès d'une aide à domicile",
+  "misAJour": "2026-12-27",
+  "illustration": {
+    "nom": "tournee",
+    "mots": ["Planning", "Tournée", "Absences"],
+    "taille": "pme"
+  },
+  "faitMetier": {
+    "texte": "Dans l'exemple type sur les absences, la coordinatrice choisit qui solliciter, et chaque personne sollicitée peut refuser.",
+    "sources": [
+      {
+        "type": "site",
+        "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+        "citation": "La coordinatrice choisit le remplaçant"
+      }
+    ]
+  },
+  "casLies": ["SP-46", "SP-48", "ME-28"],
+  "sections": [
+    {
+      "id": "bureau",
+      "intertitre": "Quelle part du métier regarder avec eux ?",
+      "accent": "métier",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.4"
+          }
+        ],
+        "paragraphes": [
+          "Dans ces structures, une matinée bascule vite : une intervenante est absente, une famille attend, et le planning construit la veille ne tient plus.",
+          "Restez du côté du bureau : qui passe chez qui, à quelle heure, et ce qui a réellement été fait. Le geste d'accompagnement, lui, ne se commente pas.",
+          "Ne demandez aucun détail sur les personnes aidées ni sur leurs proches. Une présentation n'a besoin d'aucune information sur elles.",
+          "Selon son activité et son public, une structure de services à la personne relève d'une déclaration, d'un agrément ou d'une autorisation. Service-Public le détaille : c'est une information générale, pas un conseil."
+        ]
+      }
+    },
+    {
+      "id": "exemples-types",
+      "intertitre": "Quels exemples types parlent à un service d'aide ?",
+      "accent": "aide",
+      "fond": "sable",
+      "bloc": {
+        "type": "cas-concrets",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "L'attestation fiscale annuelle envoyée à chaque client"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Les absences remplacées dans la journée sans réveiller toute l'équipe"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Les heures vendues mais jamais réalisées retrouvées, agence par agence"
+          }
+        ],
+        "intro": "Trois fiches publiées comme des exemples : l'attestation annuelle des clients, l'absence du matin et les heures prévues restées sans personne."
+      }
+    },
+    {
+      "id": "questions",
+      "intertitre": "Que demander à qui tient le planning ?",
+      "accent": "planning",
+      "fond": "peche",
+      "bloc": {
+        "type": "bulles",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "les clients réclament leur attestation pour leur déclaration de revenus"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "La coordinatrice appelle l'une après l'autre ses collègues"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "il manque des heures : vendues, prévues, mais pas faites"
+          }
+        ],
+        "bulles": [
+          {
+            "question": "Quand une absence tombe tôt le matin, combien de temps pour trouver quelqu'un ?",
+            "origine": "cas-publie"
+          },
+          {
+            "question": "En début d'année, les clients vous réclament-ils encore leur attestation ?",
+            "origine": "cas-publie"
+          },
+          {
+            "question": "En fin de mois, savez-vous quelles heures prévues n'ont pas été faites ?",
+            "origine": "cas-publie"
+          },
+          {
+            "question": "Qui ressaisit les changements une fois la tournée refaite ?",
+            "origine": "piste"
+          }
+        ]
+      }
+    },
+    {
+      "id": "decideur",
+      "intertitre": "Qui décide dans ces structures ?",
+      "accent": "décide",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "exemples",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Trois agences d'aide à domicile"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "services à la personne"
+          }
+        ],
+        "exemples": [
+          {
+            "titre": "Une entreprise à plusieurs agences",
+            "texte": "La direction compare les agences et arbitre les dépenses. Une responsable d'agence vous ouvrira souvent la porte, sans pouvoir signer.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Une association d'aide à domicile",
+            "texte": "La direction et le bureau se partagent les décisions selon les statuts. Demandez qui engage une journée de formation.",
+            "taille": "association-collectivite"
+          },
+          {
+            "titre": "Une petite société de ménage et d'aide",
+            "texte": "La gérante fait le planning elle-même, souvent le soir. Proposez-lui un moment fixé à l'avance.",
+            "taille": "petite"
+          }
+        ]
+      }
+    },
+    {
+      "id": "taire",
+      "intertitre": "Quels sujets ne pas aborder ?",
+      "accent": "aborder",
+      "fond": "sable",
+      "bloc": {
+        "type": "coches",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.3"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.4"
+          }
+        ],
+        "croixDes": 0,
+        "points": [
+          "La santé, l'autonomie ou la famille d'une personne accompagnée.",
+          "Une copie de planning, d'adresses ou de notes de passage, même barrée.",
+          "Une promesse d'heures retrouvées : vous ne connaissez pas leurs comptes.",
+          "Votre employeur, s'il s'agit de cette structure : le contrat refuse cette déclaration."
+        ]
+      }
+    },
+    {
+      "id": "officiel",
+      "intertitre": "Où lire les règles de ce secteur ?",
+      "accent": "secteur",
+      "fond": "peche",
+      "bloc": {
+        "type": "sites-officiels",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          }
+        ],
+        "sites": [
+          {
+            "nom": "Service-Public Entreprendre",
+            "adresse": "https://entreprendre.service-public.gouv.fr/vosdroits/F23633",
+            "texte": "La fiche officielle sur les services à la personne. Elle répond mieux que nous à toute question sur le statut de la structure."
+          }
+        ]
+      }
+    },
+    {
+      "id": "suite",
+      "intertitre": "Et après un accord de la direction ?",
+      "accent": "accord",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "offre",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.3"
+          }
+        ],
+        "paragraphes": [
+          "Vous déclarez la structure dans votre espace. Elle vous est réservée soixante jours, et attribuée six mois si elle réserve elle-même un rendez-vous pendant ce temps.",
+          "Axion-IA.com explique ensuite La Journée IA, qui se tient dans ses locaux. Vous n'avez ni prix ni programme à défendre."
+        ]
+      }
+    },
+    {
+      "id": "commission",
+      "intertitre": "Que touchez-vous si la journée est achetée ?",
+      "accent": "achetée",
+      "fond": "sable",
+      "bloc": {
+        "type": "formule",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.2"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.1"
+          }
+        ],
+        "forme": "courte"
+      }
+    }
+  ],
+  "liens": [
+    {
+      "type": "cas",
+      "id": "SP-46"
+    },
+    {
+      "type": "cas",
+      "id": "SP-48"
+    },
+    {
+      "type": "cas",
+      "id": "ME-28"
+    },
+    {
+      "type": "page",
+      "slug": "secteurs-apporteur-d-affaires"
+    },
+    {
+      "type": "site",
+      "href": "/fr/journee-ia",
+      "libelle": "La page de La Journée IA"
+    },
+    {
+      "type": "site",
+      "href": "/fr/cas-concrets",
+      "libelle": "Tous les exemples types"
+    }
+  ],
+  "appel": {
+    "intertitre": "Connaissez-vous une coordinatrice débordée ?",
+    "accent": "débordée",
+    "texte": "Décrivez-nous la scène lors d'un rendez-vous, sans nommer personne d'accompagné. Nous vous dirons si une présentation a du sens."
+  },
+  "droit": [
+    {
+      "phrase": "Selon son activité et son public, une structure de services à la personne relève d'une déclaration, d'un agrément ou d'une autorisation.",
+      "adresseOfficielle": "https://entreprendre.service-public.gouv.fr/vosdroits/F23633",
+      "luLe": "2026-12-27",
+      "relecteurs": ["en attente de la première relecture", "en attente de la seconde relecture"]
+    }
+  ]
+}

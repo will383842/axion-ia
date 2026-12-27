@@ -1,0 +1,316 @@
+{
+  "slug": "recommander-la-journee-ia-association",
+  "titre": "Comment présenter La Journée IA à une association ?",
+  "description": "Adhésions, plannings, assemblée : comment aborder une association qui a des salariés, et trouver qui peut y décider d'un achat.",
+  "h1": "Comment présenter La Journée IA à une association ?",
+  "h1Accent": "association",
+  "reponse": "Commencez par chercher qui décide, puis parlez des adhésions, des plannings et de l'assemblée. Visez une structure qui a des salariés ou une équipe au bureau.",
+  "fil": "Auprès d'une association",
+  "misAJour": "2026-12-27",
+  "illustration": {
+    "nom": "cabinet",
+    "mots": ["Bureau", "Bénévoles", "Assemblée"],
+    "taille": "pme"
+  },
+  "faitMetier": {
+    "texte": "Dans l'exemple type sur les cotisations, le responsable des adhésions valide chaque fusion de fiches et chaque radiation.",
+    "sources": [
+      {
+        "type": "site",
+        "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+        "citation": "Le responsable des adhésions valide les fusions de fiches et les radiations."
+      }
+    ]
+  },
+  "casLies": ["OR-01", "OR-15", "ME-43"],
+  "sections": [
+    {
+      "id": "qui-decide",
+      "intertitre": "Qui a le dernier mot sur un achat ?",
+      "accent": "mot",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.4"
+          }
+        ],
+        "paragraphes": [
+          "Un bureau et un conseil d'administration sont facultatifs : les statuts de chaque association disent qui décide. Voyez la fiche officielle : information générale, pas un conseil.",
+          "Posez donc la question avant d'exposer votre idée. Selon les lieux, ce sera une présidente, un trésorier, un bureau réuni ou un directeur salarié.",
+          "Parlez d'outils de travail, pas de militantisme : une association achète avec soin, et chaque dépense se justifie devant ses membres.",
+          "Les associations qui emploient des salariés disposent d'un espace officiel sur le salariat, utile pour comprendre leur organisation."
+        ]
+      }
+    },
+    {
+      "id": "fiches",
+      "intertitre": "Quels exemples types parlent aux permanents ?",
+      "accent": "permanents",
+      "fond": "sable",
+      "bloc": {
+        "type": "cas-concrets",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Des cotisations qui ne se perdent plus, avec un fichier d'adhérents juste"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Le planning des bénévoles, sans casse-tête"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "L'assemblée convoquée à temps, le compte rendu prêt à relire"
+          }
+        ],
+        "intro": "Trois fiches d'exemple à leur envoyer : un fichier d'adhérents fiable, les affectations des bénévoles et la préparation de l'assemblée."
+      }
+    },
+    {
+      "id": "interroger",
+      "intertitre": "Que demander lors d'une réunion ?",
+      "accent": "réunion",
+      "fond": "peche",
+      "bloc": {
+        "type": "bulles",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "trois listes d'adhérents"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "reçoit trois désistements la veille"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "rédige le procès-verbal des semaines plus tard"
+          }
+        ],
+        "bulles": [
+          {
+            "question": "Avez-vous une seule liste d'adhérents, ou une par personne ?",
+            "origine": "cas-publie"
+          },
+          {
+            "question": "Après un désistement la veille d'une collecte, qui refait les affectations ?",
+            "origine": "cas-publie"
+          },
+          {
+            "question": "Le compte rendu de la dernière assemblée est-il sorti vite ?",
+            "origine": "cas-publie"
+          },
+          {
+            "question": "Qui prépare les reçus et les relances d'adhésion ?",
+            "origine": "piste"
+          }
+        ]
+      }
+    },
+    {
+      "id": "structures",
+      "intertitre": "À quoi ressemble une structure à viser ?",
+      "accent": "viser",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "exemples",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "la sienne, celle du trésorier et celle des antennes"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "bureau du siège d'une fédération"
+          }
+        ],
+        "exemples": [
+          {
+            "titre": "Une entreprise de formation liée à un réseau associatif",
+            "texte": "Une direction salariée suit les inscriptions et les factures. Elle décide vite si le bureau du réseau l'y autorise.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Une fédération et ses antennes",
+            "texte": "Le siège tient les adhésions, les antennes remontent les changements. Cherchez la personne qui coordonne l'ensemble.",
+            "taille": "association-collectivite"
+          },
+          {
+            "titre": "Une association gestionnaire d'un établissement",
+            "texte": "Le directeur gère les équipes, le bureau engage les dépenses importantes. Demandez à quel niveau se prend ce type de choix.",
+            "taille": "association-collectivite"
+          }
+        ]
+      }
+    },
+    {
+      "id": "employeur",
+      "intertitre": "Quand ne pas déclarer l'association ?",
+      "accent": "déclarer",
+      "fond": "sable",
+      "bloc": {
+        "type": "coches",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.3"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.4"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2-11.ts",
+            "citation": "la propre entreprise de l'Apporteur, au sens de l'article 4.5 ter, ou son employeur"
+          }
+        ],
+        "croixDes": 0,
+        "points": [
+          "Elle vous emploie, comme salarié à temps plein ou partiel : le contrat la refuse.",
+          "Son fichier de membres ne doit jamais vous servir à prospecter d'autres personnes.",
+          "Vous y siégez et l'achat passerait par votre vote : dites-le franchement avant toute chose.",
+          "Ne laissez pas entendre qu'un outil remplacerait les bénévoles."
+        ]
+      }
+    },
+    {
+      "id": "officiel",
+      "intertitre": "Quelles pages officielles consulter ?",
+      "accent": "officielles",
+      "fond": "peche",
+      "bloc": {
+        "type": "sites-officiels",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          }
+        ],
+        "sites": [
+          {
+            "nom": "Service-Public",
+            "adresse": "https://www.service-public.gouv.fr/particuliers/vosdroits/F1121",
+            "texte": "La fiche sur le fonctionnement d'une association et ses organes dirigeants."
+          },
+          {
+            "nom": "Associations.gouv.fr",
+            "adresse": "https://associations.gouv.fr/salariat-dans-les-associations",
+            "texte": "La rubrique de l'État sur le salariat dans les associations."
+          }
+        ]
+      }
+    },
+    {
+      "id": "apres",
+      "intertitre": "Le responsable est partant, et ensuite ?",
+      "accent": "ensuite",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "offre",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.3"
+          }
+        ],
+        "paragraphes": [
+          "Obtenez son accord pour transmettre ses coordonnées et inscrivez l'association dans votre espace. Elle est alors réservée à votre nom pendant soixante jours.",
+          "Qu'elle prenne rendez-vous durant ce temps, et elle vous est attribuée six mois. La présentation de La Journée IA revient à Axion-IA.com."
+        ]
+      }
+    },
+    {
+      "id": "commission",
+      "intertitre": "Combien pour la personne qui a présenté ?",
+      "accent": "présenté",
+      "fond": "sable",
+      "bloc": {
+        "type": "formule",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.2"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.1"
+          }
+        ],
+        "forme": "courte"
+      }
+    }
+  ],
+  "liens": [
+    {
+      "type": "cas",
+      "id": "OR-01"
+    },
+    {
+      "type": "cas",
+      "id": "OR-15"
+    },
+    {
+      "type": "cas",
+      "id": "ME-43"
+    },
+    {
+      "type": "page",
+      "slug": "secteurs-apporteur-d-affaires"
+    },
+    {
+      "type": "site",
+      "href": "/fr/journee-ia",
+      "libelle": "La page de La Journée IA"
+    },
+    {
+      "type": "site",
+      "href": "/fr/cas-concrets",
+      "libelle": "Tous les exemples types"
+    }
+  ],
+  "appel": {
+    "intertitre": "Une association de votre entourage croule-t-elle sous les listes ?",
+    "accent": "listes",
+    "texte": "Racontez-nous comment elle s'organise, lors d'un rendez-vous. Nous verrons à qui parler en premier."
+  },
+  "droit": [
+    {
+      "phrase": "Un bureau et un conseil d'administration sont facultatifs : les statuts de chaque association disent qui décide.",
+      "adresseOfficielle": "https://www.service-public.gouv.fr/particuliers/vosdroits/F1121",
+      "luLe": "2026-12-27",
+      "relecteurs": ["en attente de la première relecture", "en attente de la seconde relecture"]
+    }
+  ]
+}
