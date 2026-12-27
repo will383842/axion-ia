@@ -1,0 +1,217 @@
+{
+  "slug": "situation-type-vdi",
+  "titre": "Comment un VDI présente-t-il une entreprise ?",
+  "description": "Exemple type d'un VDI : parmi ses hôtes et ses relations, un dirigeant parle de paperasse. Voici comment la présentation se déroule.",
+  "h1": "Comment un VDI présente-t-il une entreprise ?",
+  "h1Accent": "entreprise",
+  "reponse": "Un VDI présente une entreprise quand une de ses relations y décide et accepte d'être contactée au sujet de l'IA. La déclaration se fait par un formulaire unique, et la société conduit seule la suite des échanges.",
+  "chapo": "La scène qui suit est un exemple type, ce n'est pas un témoignage : aucune personne réelle n'y est décrite.",
+  "fil": "Un VDI présente une entreprise",
+  "misAJour": "2026-12-27",
+  "illustration": {
+    "nom": "situation",
+    "mots": ["Une réunion à domicile", "Une confidence", "Un formulaire"],
+    "taille": "pme"
+  },
+  "sections": [
+    {
+      "id": "relations",
+      "intertitre": "Où un VDI croise-t-il des décideurs ?",
+      "accent": "décideurs",
+      "fond": "peche",
+      "chapo": "Sa clientèle de particuliers l'amène souvent à côtoyer des gens qui dirigent, ou qui connaissent ceux qui dirigent.",
+      "bloc": {
+        "type": "exemples",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          }
+        ],
+        "exemples": [
+          {
+            "titre": "La clinique où travaille une cliente",
+            "texte": "Secrétariats, plannings et comptes rendus : la direction cherche à soulager plusieurs services.",
+            "taille": "pme"
+          },
+          {
+            "titre": "L'entreprise de transport d'un voisin",
+            "texte": "Tournées, bons de livraison et appels entrants à traiter chaque matin.",
+            "taille": "pme"
+          },
+          {
+            "titre": "L'association sportive du quartier",
+            "texte": "Des salariés, des bénévoles et des inscriptions à gérer à chaque rentrée.",
+            "taille": "association-collectivite"
+          },
+          {
+            "titre": "Un salon de soins",
+            "texte": "Une responsable seule pour les réservations, les messages et la comptabilité.",
+            "taille": "petite"
+          }
+        ]
+      }
+    },
+    {
+      "id": "soiree",
+      "intertitre": "Comment la conversation devient-elle une présentation ?",
+      "accent": "présentation",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "situations",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "La réservation naît de la **déclaration** de l'entreprise"
+          }
+        ],
+        "scenes": [
+          {
+            "titre": "Entre deux démonstrations",
+            "texte": "Une invitée, directrice administrative, raconte que les comptes rendus occupent ses soirées.",
+            "origine": "piste"
+          },
+          {
+            "titre": "Un autre moment, à part",
+            "texte": "Le VDI n'en fait pas un argument de vente. Il rappelle cette personne plus tard et lui parle d'une démarche distincte de ses produits.",
+            "origine": "piste"
+          },
+          {
+            "titre": "Le feu vert",
+            "texte": "La directrice accepte d'être contactée. Sans cet accord, rien ne serait saisi.",
+            "origine": "piste"
+          },
+          {
+            "titre": "Le formulaire",
+            "texte": "L'établissement est identifié par son SIRET. La date de l'échange est indiquée, puis la demande est enregistrée.",
+            "origine": "page-du-site"
+          }
+        ]
+      }
+    },
+    {
+      "id": "nom",
+      "intertitre": "Que sait la personne présentée à propos du VDI ?",
+      "accent": "VDI",
+      "fond": "sable",
+      "bloc": {
+        "type": "coches",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "ses prénom et nom sont communiqués à la personne qu'il déclare"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "ses coordonnées ne lui sont pas communiquées"
+          }
+        ],
+        "points": [
+          "Elle apprend son prénom et son nom, comme origine de ses coordonnées.",
+          "Ses coordonnées à lui ne sont pas transmises.",
+          "Le premier message reçu vient de la société, pas d'un tiers inconnu."
+        ]
+      }
+    },
+    {
+      "id": "commission",
+      "intertitre": "Quelle somme pour ce VDI, et à quel moment ?",
+      "accent": "moment",
+      "fond": "mocha",
+      "chapo": "Rien ne tombe à la signature : tout part du règlement par l'entreprise.",
+      "bloc": {
+        "type": "formule",
+        "forme": "courte",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.2"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          }
+        ]
+      }
+    },
+    {
+      "id": "separation",
+      "intertitre": "Faut-il mélanger les deux activités ?",
+      "accent": "mélanger",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          }
+        ],
+        "paragraphes": [
+          "Dans cet exemple, les catalogues restent rangés quand il est question d'IA. Les deux sujets se traitent à des moments différents, avec des mots différents.",
+          "Le VDI ne se présente jamais comme un membre de l'équipe d'Axion-IA.com. Il dit simplement qu'il peut signaler son intérêt."
+        ]
+      }
+    }
+  ],
+  "questionsIntertitre": "Que se demande un VDI avant de se lancer ?",
+  "questions": [
+    {
+      "question": "La directrice dit non après le premier échange : que se passe-t-il ?",
+      "reponse": "Rien n'est facturé à personne pour cela, et le VDI ne doit aucune justification. La réservation expire à la date prévue.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Cette fin n'est jamais un manquement et n'emporte aucune autre conséquence"
+        }
+      ]
+    },
+    {
+      "question": "Faut-il suivre une formation avant de parler d'une entreprise ?",
+      "reponse": "Aucune n'est exigée. La présentation porte sur une personne à contacter, les explications techniques viennent d'Axion-IA.com.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "B.2"
+        }
+      ]
+    }
+  ],
+  "liens": [
+    {
+      "type": "page",
+      "slug": "vdi-ou-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "situations-types-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "comment-fonctionne-l-apport-d-affaires"
+    },
+    {
+      "type": "site",
+      "href": "/fr/journee-ia",
+      "libelle": "La page de La Journée IA"
+    }
+  ],
+  "appel": {
+    "intertitre": "Une invitée vous a parlé de ses soirées de saisie ?",
+    "accent": "saisie",
+    "texte": "Prenez rendez-vous pour voir comment le contrat encadre ce genre de présentation."
+  },
+  "avantages": []
+}
