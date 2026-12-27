@@ -1,6 +1,7 @@
 // Challenges d'apporteurs — la fiche d'un challenge : brouillon (modifiable, publiable), publié
 // (règlement figé, archivable) ou archivé. Aucune donnée d'apporteur n'est lue ici.
 
+import { BoutonEnvoi } from "@/components/admin/apporteurs/BoutonEnvoi";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -323,9 +324,7 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
                   <p>Aucun e-mail d&apos;annonce ne partira pour ce challenge.</p>
                 )}
                 <div>
-                  <button type="submit" className="admin-button">
-                    Publier le challenge
-                  </button>
+                  <BoutonEnvoi className="admin-button">Publier le challenge</BoutonEnvoi>
                 </div>
               </form>
             </AdminCard>

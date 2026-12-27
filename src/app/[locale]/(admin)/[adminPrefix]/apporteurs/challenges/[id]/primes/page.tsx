@@ -2,6 +2,7 @@
 // Liste triée par NOM d'apporteur, jamais par nombre de journées. Aucun rang, aucune médaille,
 // aucun « top » : chaque apporteur au seuil gagne la même prime.
 
+import { BoutonEnvoi } from "@/components/admin/apporteurs/BoutonEnvoi";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -251,9 +252,7 @@ function FormulaireFraude({ id, challengeId }: { id: string; challengeId: string
         placeholder="Motif de la fraude"
         className="admin-input"
       />
-      <button type="submit" className="admin-button-danger">
-        Reprendre pour fraude
-      </button>
+      <BoutonEnvoi className="admin-button-danger">Reprendre pour fraude</BoutonEnvoi>
     </form>
   );
 }
@@ -312,17 +311,13 @@ function GestesAvantVersement({ l, challengeId }: { l: LignePrime; challengeId: 
                 <input type="text" name="lien" required maxLength={300} className="admin-input" />
               </label>
             ) : null}
-            <button type="submit" className="admin-button">
-              Valider le complément
-            </button>
+            <BoutonEnvoi className="admin-button">Valider le complément</BoutonEnvoi>
           </form>
           <form action={refuserPrimeAction} className={formulaire}>
             <Caches l={l} challengeId={challengeId} />
             <input type="hidden" name="versement" value={l.complement.id} />
             <ChampMotif />
-            <button type="submit" className="admin-button-danger">
-              Refuser le complément
-            </button>
+            <BoutonEnvoi className="admin-button-danger">Refuser le complément</BoutonEnvoi>
           </form>
         </>
       ) : null}
@@ -333,9 +328,7 @@ function GestesAvantVersement({ l, challengeId }: { l: LignePrime; challengeId: 
             Le niveau atteint a baissé : une ligne déjà sur autofacture est suspendue.
           </p>
           <ChampMotif />
-          <button type="submit" className="admin-button">
-            Ramener au niveau atteint
-          </button>
+          <BoutonEnvoi className="admin-button">Ramener au niveau atteint</BoutonEnvoi>
         </form>
       ) : null}
       {l.statut === "refusee" ? (
@@ -347,9 +340,7 @@ function GestesAvantVersement({ l, challengeId }: { l: LignePrime; challengeId: 
             causé le refus)
           </label>
           <ChampMotif />
-          <button type="submit" className="admin-button">
-            Rétablir
-          </button>
+          <BoutonEnvoi className="admin-button">Rétablir</BoutonEnvoi>
         </form>
       ) : null}
       {l.complementRefuse ? (
@@ -357,9 +348,7 @@ function GestesAvantVersement({ l, challengeId }: { l: LignePrime; challengeId: 
           <Caches l={l} challengeId={challengeId} />
           <input type="hidden" name="versement" value={l.complementRefuse} />
           <ChampMotif />
-          <button type="submit" className="admin-button">
-            Rétablir le complément refusé
-          </button>
+          <BoutonEnvoi className="admin-button">Rétablir le complément refusé</BoutonEnvoi>
         </form>
       ) : null}
       {journeeDecidable ? (
@@ -391,18 +380,14 @@ function GestesAvantVersement({ l, challengeId }: { l: LignePrime; challengeId: 
                   </select>
                 </label>
                 <ChampMotif />
-                <button type="submit" className="admin-button">
-                  Corriger le montant
-                </button>
+                <BoutonEnvoi className="admin-button">Corriger le montant</BoutonEnvoi>
               </form>
             ) : null}
             {montantCorrigeable && l.corrige ? (
               <form action={retirerCorrectionAction} className={formulaire}>
                 <Caches l={l} challengeId={challengeId} />
                 <ChampMotif />
-                <button type="submit" className="admin-button">
-                  Retirer la correction
-                </button>
+                <BoutonEnvoi className="admin-button">Retirer la correction</BoutonEnvoi>
               </form>
             ) : null}
             <form action={deciderJourneeAction} className={formulaire}>
@@ -433,9 +418,7 @@ function GestesAvantVersement({ l, challengeId }: { l: LignePrime; challengeId: 
                 <input type="number" name="journees" min={1} max={1000} className="admin-input" />
               </label>
               <ChampMotif />
-              <button type="submit" className="admin-button">
-                Enregistrer la décision
-              </button>
+              <BoutonEnvoi className="admin-button">Enregistrer la décision</BoutonEnvoi>
             </form>
           </div>
         </details>
@@ -598,9 +581,7 @@ export default async function PrimesChallengePage({ params, searchParams }: Page
       {peutDecider && finPassee ? (
         <form action={relancerConstatAction}>
           <input type="hidden" name="challengeId" value={id} />
-          <button type="submit" className="admin-button">
-            Relancer le constat
-          </button>
+          <BoutonEnvoi className="admin-button">Relancer le constat</BoutonEnvoi>
         </form>
       ) : null}
       {texte(sp.erreur, MESSAGES_ERREUR) ? (
@@ -671,8 +652,7 @@ export default async function PrimesChallengePage({ params, searchParams }: Page
                               {l.ferme ? MESSAGE_CHALLENGE_FERME : MESSAGE_CONTRAT_ILLISIBLE}
                             </p>
                           ) : null}
-                          <button
-                            type="submit"
+                          <BoutonEnvoi
                             className="admin-button"
                             disabled={l.contratSansPrimes || l.ferme}
                             aria-describedby={
@@ -684,7 +664,7 @@ export default async function PrimesChallengePage({ params, searchParams }: Page
                             }
                           >
                             Valider
-                          </button>
+                          </BoutonEnvoi>
                         </form>
                         <form
                           action={refuserPrimeAction}
@@ -705,9 +685,7 @@ export default async function PrimesChallengePage({ params, searchParams }: Page
                             placeholder="Motif du refus"
                             className="admin-input"
                           />
-                          <button type="submit" className="admin-button-danger">
-                            Refuser
-                          </button>
+                          <BoutonEnvoi className="admin-button-danger">Refuser</BoutonEnvoi>
                         </form>
                       </div>
                     ) : l.statut === "a_reprendre" ? (
@@ -749,9 +727,7 @@ export default async function PrimesChallengePage({ params, searchParams }: Page
                                 placeholder="Motif"
                                 className="admin-input"
                               />
-                              <button type="submit" className={f.classe}>
-                                {f.bouton}
-                              </button>
+                              <BoutonEnvoi className={f.classe}>{f.bouton}</BoutonEnvoi>
                             </form>
                           ))}
                         {l.versee ? <FormulaireFraude id={l.id} challengeId={id} /> : null}

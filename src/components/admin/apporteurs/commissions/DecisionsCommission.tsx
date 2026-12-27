@@ -5,6 +5,7 @@
 // présentation est regroupée ici, pour que la page garde un ordre fixe de boutons en pied de carte :
 //   1. l'action principale de l'état ; 2. les secondaires ; 3. le volet « Autres décisions ».
 
+import { BoutonEnvoi } from "@/components/admin/apporteurs/BoutonEnvoi";
 import {
   ajusterCommissionAction,
   annulerRealisationAction,
@@ -45,9 +46,9 @@ export function RealiserForm({
           className="admin-input"
         />
       </label>
-      <button type="submit" className={principal ? "admin-button" : "admin-button-secondary"}>
+      <BoutonEnvoi className={principal ? "admin-button" : "admin-button-secondary"}>
         Marquer la prestation réalisée
-      </button>
+      </BoutonEnvoi>
     </form>
   );
 }
@@ -67,9 +68,7 @@ export function AnnulerRealisationForm({ id }: { id: string }) {
           className="admin-input"
         />
       </label>
-      <button type="submit" className="admin-button-secondary">
-        Annuler la réalisation
-      </button>
+      <BoutonEnvoi className="admin-button-secondary">Annuler la réalisation</BoutonEnvoi>
     </form>
   );
 }
@@ -78,9 +77,7 @@ export function LeverSuspensionForm({ id }: { id: string }) {
   return (
     <form action={leverSuspensionAction}>
       <input type="hidden" name="id" value={id} />
-      <button type="submit" className="admin-button-secondary">
-        Lever la suspension
-      </button>
+      <BoutonEnvoi className="admin-button-secondary">Lever la suspension</BoutonEnvoi>
     </form>
   );
 }
@@ -101,9 +98,7 @@ export function SuspendreForm({ id }: { id: string }) {
           aria-label="Contestation du client"
           placeholder="Date et objet de la contestation écrite"
         />
-        <button type="submit" className="admin-button-secondary">
-          Suspendre la commission
-        </button>
+        <BoutonEnvoi className="admin-button-secondary">Suspendre la commission</BoutonEnvoi>
       </form>
     </details>
   );
@@ -147,9 +142,7 @@ export function AjusterForm({ id }: { id: string }) {
           Je confirme : tracé au journal, la ligne reste conservée.
         </label>
         <div>
-          <button type="submit" className="admin-button-secondary">
-            Enregistrer
-          </button>
+          <BoutonEnvoi className="admin-button-secondary">Enregistrer</BoutonEnvoi>
         </div>
       </form>
     </details>
@@ -178,9 +171,7 @@ export function NonCommissionneForm({ id }: { id: string }) {
         Je confirme : l&apos;apporteur reçoit la décision et son motif.
       </label>
       <div>
-        <button type="submit" className="admin-button-secondary">
-          Constater non commissionné
-        </button>
+        <BoutonEnvoi className="admin-button-secondary">Constater non commissionné</BoutonEnvoi>
       </div>
     </form>
   );
@@ -190,9 +181,7 @@ export function HorsGrilleForm({ id }: { id: string }) {
   return (
     <form action={marquerHorsGrilleAction}>
       <input type="hidden" name="id" value={id} />
-      <button type="submit" className="admin-button-secondary">
-        Produit hors grille (A1.7)
-      </button>
+      <BoutonEnvoi className="admin-button-secondary">Produit hors grille (A1.7)</BoutonEnvoi>
     </form>
   );
 }
@@ -219,9 +208,7 @@ export function ClasserForm({ id }: { id: string }) {
           <option value="site_web">Site web (15 %)</option>
         </select>
       </label>
-      <button type="submit" className="admin-button-secondary">
-        Classer
-      </button>
+      <BoutonEnvoi className="admin-button-secondary">Classer</BoutonEnvoi>
     </form>
   );
 }
