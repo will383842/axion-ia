@@ -1,0 +1,316 @@
+{
+  "slug": "temps-partage-apporteur-d-affaires",
+  "misAJour": "2026-12-27",
+  "titre": "DAF ou DRH à temps partagé : devenir apporteur d'affaires ?",
+  "description": "DAF, DRH ou directeur commercial à temps partagé : présenter une entreprise suivie de près, sans confondre mission et recommandation.",
+  "h1": "DAF ou DRH à temps partagé : devenir apporteur d'affaires ?",
+  "h1Accent": "apporteur",
+  "reponse": "Oui, avec un SIREN actif. Vous travaillez dans plusieurs entreprises à la fois, et vous y voyez où le temps se perd.",
+  "chapo": "DAF, DRH ou directeur commercial à temps partagé : la vue d'ensemble vient de la direction.",
+  "fil": "Temps partagé",
+  "illustration": {
+    "nom": "table",
+    "mots": ["Plusieurs entreprises", "De l'intérieur", "Deux rôles distincts"],
+    "taille": "pme"
+  },
+  "sections": [
+    {
+      "id": "interieur",
+      "intertitre": "Que voyez-vous dans les comptes et les plannings ?",
+      "accent": "comptes",
+      "fond": "sable",
+      "bloc": {
+        "type": "coches",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "a effectivement rencontré ou joint un"
+          }
+        ],
+        "points": [
+          "Des clôtures qui s'allongent parce que les pièces arrivent par courriel, une à une.",
+          "Des tableaux de bord refaits à la main avant chaque réunion de direction.",
+          "Des heures supplémentaires administratives qui reviennent à la même époque de l'année."
+        ]
+      }
+    },
+    {
+      "id": "comparer",
+      "intertitre": "En quoi votre regard diffère-t-il de celui d'un consultant ?",
+      "accent": "regard",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "à l'exception des seules informations"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "l'obligation de non-divulgation de l'article 9"
+          }
+        ],
+        "paragraphes": [
+          "Vous ne passez pas pour une mission courte : vous êtes là plusieurs jours, avec les chiffres ouverts. Vous pouvez comparer d'une entreprise à l'autre, sans jamais citer l'une devant l'autre.",
+          "Ce que vous savez par vos fonctions reste confidentiel. La déclaration ne porte que sur l'identité de l'établissement et la personne rencontrée."
+        ]
+      }
+    },
+    {
+      "id": "suite",
+      "intertitre": "Comment se passe la suite, côté formulaire ?",
+      "accent": "formulaire",
+      "fond": "sable",
+      "bloc": {
+        "type": "frise",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "La réservation naît de la **déclaration** de l'entreprise"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**numéro SIRET de l'établissement** visité"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**Aucun compte rendu d'activité ne lui est demandé**"
+          }
+        ],
+        "etapes": [
+          {
+            "titre": "Parler à la direction",
+            "texte": "Un entretien suffit, hors des livrables prévus par votre mission."
+          },
+          {
+            "titre": "Saisir le SIRET",
+            "texte": "Votre lien personnel demande l'établissement, la personne rencontrée et la date."
+          },
+          {
+            "titre": "Réservation de soixante jours",
+            "texte": "Elle devient une attribution de six mois quand l'entreprise réserve un rendez-vous à temps."
+          },
+          {
+            "titre": "Continuer la clôture",
+            "texte": "Aucun suivi ne vous est demandé, et vous gardez vos autres clients."
+          }
+        ]
+      }
+    },
+    {
+      "id": "roles",
+      "intertitre": "Comment séparer votre mission et la présentation ?",
+      "accent": "séparer",
+      "fond": "peche",
+      "bloc": {
+        "type": "offre",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.3"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "L'Apporteur ne perçoit de l'entreprise qu'il déclare aucune rémunération"
+          }
+        ],
+        "paragraphes": [
+          "La Journée IA est l'offre d'Axion-IA.com : un audit et une formation des équipes chez le client. Elle ne figure pas dans votre lettre de mission.",
+          "Présentez-la comme une proposition à côté, que la direction accepte ou écarte, et dites que vous touchez une commission si elle achète."
+        ]
+      }
+    },
+    {
+      "id": "en-mission",
+      "intertitre": "Peut-on présenter une entreprise où l'on est en mission ?",
+      "accent": "mission",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Il informe la Société de toute relation d'affaires ou"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2-11.ts",
+            "citation": "la propre entreprise de l'Apporteur, au sens de l'article 4.5 ter, ou son employeur"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "ni à un statut ou à une réglementation professionnelle"
+          }
+        ],
+        "paragraphes": [
+          "Si vous y intervenez en indépendant, signalez ce lien d'affaires à Axion-IA.com et vérifiez que votre lettre de mission le permet.",
+          "Si vous en êtes salarié, non : le contrat exclut l'employeur, comme votre propre société. En cas de doute, demandez par écrit avant de déclarer."
+        ]
+      }
+    },
+    {
+      "id": "portefeuille",
+      "intertitre": "Dans quelles entreprises à temps partagé la question vient-elle ?",
+      "accent": "question",
+      "fond": "peche",
+      "bloc": {
+        "type": "exemples",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.3"
+          }
+        ],
+        "exemples": [
+          {
+            "titre": "Un équipementier agricole",
+            "texte": "Vous pilotez les finances ; le suivi du service après-vente passe par des feuilles envoyées entre ateliers et bureau.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Un groupement hospitalier de territoire",
+            "texte": "Vous appuyez les services administratifs, qui consolident les mêmes données de plusieurs sites.",
+            "taille": "association-collectivite"
+          },
+          {
+            "titre": "Un domaine skiable",
+            "texte": "Vous dirigez les ressources humaines ; les contrats saisonniers se préparent tous à la fois.",
+            "taille": "pme"
+          }
+        ]
+      }
+    },
+    {
+      "id": "argent",
+      "intertitre": "Quelle somme le contrat prévoit-il pour vous ?",
+      "accent": "somme",
+      "fond": "mocha",
+      "bloc": {
+        "type": "formule",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.2"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Forfait de 500 € HT par Journée IA"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**15 % du montant hors taxes facturé** : (a) des frais de mise en service"
+          }
+        ],
+        "forme": "longue"
+      }
+    }
+  ],
+  "questionsIntertitre": "Que se demande un cadre à temps partagé ?",
+  "questions": [
+    {
+      "question": "Un directeur commercial à temps partagé peut-il faire de même ?",
+      "reponse": "Oui, avec les mêmes règles : un contact réel, pas d'exclusivité, et ni son employeur ni sa propre société parmi les entreprises déclarées.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "a effectivement rencontré ou joint un"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "y compris auprès d'entreprises concurrentes"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2-11.ts",
+          "citation": "la propre entreprise de l'Apporteur, au sens de l'article 4.5 ter, ou son employeur"
+        }
+      ]
+    },
+    {
+      "question": "Ma cliente me demande de négocier les conditions de la journée : puis-je le faire ?",
+      "reponse": "Non. Vous renvoyez ces questions à la société, et ne participez à un entretien que sur invitation écrite, pour présenter les personnes.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Il renvoie toute question de cette nature à la Société"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "à titre de simple présentation des personnes"
+        }
+      ]
+    },
+    {
+      "question": "Que devient mon dossier si je quitte la mission chez ce client ?",
+      "reponse": "La réservation naît de votre déclaration, et non de votre mission. Ses délais sont ceux du contrat, que vous restiez ou non chez ce client.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "La réservation naît de la **déclaration** de l'entreprise"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        }
+      ]
+    }
+  ],
+  "liens": [
+    {
+      "type": "page",
+      "slug": "assistante-independante-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "consultant-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "a-quelle-entreprise-proposer-la-journee-ia"
+    },
+    {
+      "type": "site",
+      "href": "/fr/journee-ia",
+      "libelle": "La page de La Journée IA"
+    }
+  ],
+  "appel": {
+    "intertitre": "Une de vos entreprises vous vient à l'esprit ?",
+    "accent": "esprit",
+    "texte": "Prenez rendez-vous pour vérifier ensemble que rien ne s'y oppose."
+  },
+  "avantages": []
+}

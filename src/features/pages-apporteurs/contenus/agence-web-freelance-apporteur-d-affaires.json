@@ -1,0 +1,300 @@
+{
+  "slug": "agence-web-freelance-apporteur-d-affaires",
+  "misAJour": "2026-12-27",
+  "titre": "Agence web ou freelance : devenir apporteur d'affaires ?",
+  "description": "Agence web ou freelance du numérique : présenter à La Journée IA un client qui vous consulte sur l'IA, sans l'ajouter à votre catalogue.",
+  "h1": "Agence web ou freelance : devenir apporteur d'affaires ?",
+  "h1Accent": "apporteur",
+  "reponse": "Oui, une agence web ou un freelance peut le faire, avec un SIREN actif. Vous présentez le client qui vous questionne sur l'IA, sans ajouter de prestation à votre catalogue.",
+  "chapo": "Pour les créateurs de sites, les agences de communication et les indépendants du numérique.",
+  "fil": "Agence web et freelance",
+  "illustration": {
+    "nom": "chemin",
+    "mots": ["Vos clients", "Hors de votre devis", "Une présentation"],
+    "taille": "pme"
+  },
+  "sections": [
+    {
+      "id": "contexte",
+      "intertitre": "Pourquoi vos clients vous en parlent-ils ?",
+      "accent": "parlent",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "coches",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "a effectivement rencontré ou joint un"
+          }
+        ],
+        "points": [
+          "Vous refaites leur site et on vous prend pour la personne qui s'y connaît en tout ce qui passe par un écran.",
+          "La demande arrive au détour d'une réunion sur les contenus, les formulaires ou la newsletter.",
+          "Le responsable de la communication cherche un nom, pas une fiche technique."
+        ]
+      }
+    },
+    {
+      "id": "regard",
+      "intertitre": "Que voyez-vous que d'autres prestataires ne voient pas ?",
+      "accent": "voyez",
+      "fond": "sable",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "a effectivement rencontré ou joint un"
+          }
+        ],
+        "paragraphes": [
+          "Votre poste d'observation est la façade et la coulisse à la fois : les messages reçus par le site, les demandes recopiées à la main, les fiches produits réécrites une à une.",
+          "Un comptable ou un imprimeur n'a pas cette vue. Vous savez quelle équipe passe ses soirées à répondre aux mêmes questions de ses acheteurs."
+        ]
+      }
+    },
+    {
+      "id": "presentation",
+      "intertitre": "Comment se passe la présentation ?",
+      "accent": "présentation",
+      "fond": "peche",
+      "bloc": {
+        "type": "frise",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "La réservation naît de la **déclaration** de l'entreprise"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Il renvoie toute question de cette nature à la Société"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**Aucun compte rendu d'activité ne lui est demandé**"
+          }
+        ],
+        "etapes": [
+          {
+            "titre": "Noter la question",
+            "texte": "Un client demande par courriel si l'IA pourrait l'aider : gardez le nom de la personne qui l'a posée."
+          },
+          {
+            "titre": "Remplir la déclaration",
+            "texte": "Votre lien personnel ouvre un formulaire où vous inscrivez l'établissement et votre interlocuteur."
+          },
+          {
+            "titre": "Passer la main",
+            "texte": "Axion-IA.com répond aux questions sur l'offre. Vous ne les chiffrez pas et ne les commentez pas."
+          },
+          {
+            "titre": "Retourner à vos chantiers",
+            "texte": "Aucun compte rendu n'est demandé : votre planning de mises en ligne ne change pas."
+          }
+        ]
+      }
+    },
+    {
+      "id": "hors-metier",
+      "intertitre": "Que répondre quand la demande sort de votre métier ?",
+      "accent": "métier",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "offre",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.3"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "promesse sur les prix, les délais, les résultats"
+          }
+        ],
+        "paragraphes": [
+          "Vous pouvez dire : ce n'est pas mon métier, mais je connais La Journée IA. Elle se tient chez le client, avec un audit le matin et la formation des équipes l'après-midi.",
+          "Ne promettez aucun résultat. La page de l'offre détaille le reste, et l'équipe d'Axion-IA.com répond ensuite à votre client."
+        ]
+      }
+    },
+    {
+      "id": "concurrence",
+      "intertitre": "Cela fait-il concurrence à vos prestations ?",
+      "accent": "concurrence",
+      "fond": "sable",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "y compris auprès d'entreprises concurrentes"
+          }
+        ],
+        "paragraphes": [
+          "Votre catalogue reste le vôtre. Le contrat n'impose aucune exclusivité : vous continuez à vendre sites, référencement et campagnes, à qui vous voulez.",
+          "Un point à regarder : si vous proposez vous-même des automatisations, choisissez franchement, dossier par dossier, entre votre propre devis et la présentation."
+        ]
+      }
+    },
+    {
+      "id": "clientele",
+      "intertitre": "Chez quels clients de votre portefeuille la question se pose-t-elle ?",
+      "accent": "clients",
+      "fond": "peche",
+      "bloc": {
+        "type": "exemples",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.3"
+          }
+        ],
+        "exemples": [
+          {
+            "titre": "Un fabricant de portails",
+            "texte": "Vous tenez son catalogue en ligne ; chaque demande de devis est ressaisie au service commercial.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Un office de tourisme intercommunal",
+            "texte": "Vous gérez son site ; les mêmes questions arrivent à l'accueil toute la saison.",
+            "taille": "association-collectivite"
+          },
+          {
+            "titre": "Un caviste",
+            "texte": "Vous animez sa boutique en ligne, et il rédige seul chaque fiche de bouteille.",
+            "taille": "petite"
+          }
+        ]
+      }
+    },
+    {
+      "id": "argent",
+      "intertitre": "Qu'est-ce qui vous est payé ?",
+      "accent": "payé",
+      "fond": "mocha",
+      "bloc": {
+        "type": "formule",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.2"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Forfait de 500 € HT par Journée IA"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**15 % du montant hors taxes facturé** : (a) des frais de mise en service"
+          }
+        ],
+        "forme": "courte"
+      }
+    }
+  ],
+  "questionsIntertitre": "Que se demande une agence avant de s'inscrire ?",
+  "questions": [
+    {
+      "question": "Puis-je afficher le logo d'Axion-IA.com sur le site de mon agence ?",
+      "reponse": "Une licence gratuite existe pour communiquer, dans les formes de la charte remise. Vous vous présentez comme apporteur indépendant, jamais comme représentant de la société.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**22 bis.2 — Licence de marque.**"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "jamais comme salarié ou représentant de la Société"
+        }
+      ]
+    },
+    {
+      "question": "Mon client me paie un forfait mensuel : faut-il le dire ?",
+      "reponse": "Oui. Signalez à Axion-IA.com toute relation d'affaires avec l'entreprise que vous déclarez. Ce client ne vous paie rien pour la présentation elle-même.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Il informe la Société de toute relation d'affaires ou"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "L'Apporteur ne perçoit de l'entreprise qu'il déclare aucune rémunération"
+        }
+      ]
+    },
+    {
+      "question": "Puis-je retoucher la plaquette pour l'habiller aux couleurs de mon agence ?",
+      "reponse": "Non. Les documents de présentation se transmettent tels quels, sans aucune modification.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**en l'état, sans aucune modification**"
+        }
+      ]
+    }
+  ],
+  "liens": [
+    {
+      "type": "page",
+      "slug": "prestataire-informatique-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "revendeur-ia-ou-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "situation-type-consultant"
+    },
+    {
+      "type": "site",
+      "href": "/fr/journee-ia",
+      "libelle": "La page de La Journée IA"
+    }
+  ],
+  "appel": {
+    "intertitre": "Un client vous a posé la question hier ?",
+    "accent": "question",
+    "texte": "Prenez rendez-vous pour voir comment le déclarer sans sortir de votre métier."
+  },
+  "avantages": []
+}
