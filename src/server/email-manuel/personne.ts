@@ -133,6 +133,7 @@ function groupe(
 /**
  * Les lignes qui relient deux fiches mais n'ont pas d'empreinte : introuvables par adresse en base,
  * elles sont relues en clair, une fois. `null` si elles sont trop nombreuses.
+ * Les deux cas qui bloquent TOUS les envois laissent au journal une cause fixe, sans donnée.
  */
 async function lignesSansEmpreinte(): Promise<ReadonlyArray<Groupe> | null> {
   const [demandes, candidatures, changements] = await Promise.all([
@@ -164,8 +165,11 @@ async function lignesSansEmpreinte(): Promise<ReadonlyArray<Groupe> | null> {
       take: LIGNES_MAX,
     }),
   ]);
-  if ([demandes, candidatures, changements].some((l) => l.length >= LIGNES_MAX)) return null;
-  return [
+  if ([demandes, candidatures, changements].some((l) => l.length >= LIGNES_MAX)) {
+    console.error("[email-manuel] envois bloqués : trop de lignes sans empreinte");
+    return null;
+  }
+  const relire = (): Groupe[] => [
     ...demandes.map((d) =>
       groupe([["Submission", d.id]], [hashEmailForLookup(enClair(d.contactEmail))]),
     ),
@@ -179,6 +183,12 @@ async function lignesSansEmpreinte(): Promise<ReadonlyArray<Groupe> | null> {
       ),
     ),
   ];
+  try {
+    return relire();
+  } catch (err) {
+    console.error("[email-manuel] envois bloqués : une ligne sans empreinte est illisible");
+    throw err;
+  }
 }
 
 /** Une adresse que l'effacement a remplacée dans la demande. */

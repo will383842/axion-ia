@@ -186,3 +186,35 @@ it("ni ce module ni `information.ts` n'entraînent les réglages du site dans le
   ["personne", "information", "destinataires", "projet"].forEach(suivre);
   expect(vus).toContain("type-fiche");
 });
+
+describe("blocage de tous les envois : la cause va au journal, sans donnée", () => {
+  const journal = vi.spyOn(console, "error");
+  beforeEach(() => {
+    journal.mockReset();
+    journal.mockImplementation(() => {});
+  });
+  const PLEIN = "[email-manuel] envois bloqués : trop de lignes sans empreinte";
+  const ILLISIBLE = "[email-manuel] envois bloqués : une ligne sans empreinte est illisible";
+
+  it.each([
+    ["demandes", b.demandes],
+    ["candidatures", b.candidatures],
+    ["changements d'adresse", b.changements],
+  ])("borne atteinte sur les %s", async (_nom, lecture) => {
+    lecture.mockResolvedValueOnce(Array.from({ length: 2000 }, (_v, i) => ({ id: `x${i}` })));
+    expect(await empreintesDeLaPersonne(personne())).toBeNull();
+    expect(journal.mock.calls).toEqual([[PLEIN]]);
+  });
+
+  it("ligne sans empreinte illisible : lève, avec la cause seule", async () => {
+    b.demandes.mockResolvedValueOnce([{ id: "d1", contactEmail: "illisible" }]);
+    await expect(empreintesDeLaPersonne(personne())).rejects.toThrow("adresse illisible");
+    expect(journal.mock.calls).toEqual([[ILLISIBLE]]);
+  });
+
+  it("témoin : rien au journal quand rien ne bloque", async () => {
+    b.demandes.mockResolvedValueOnce([{ id: "d1", contactEmail: "z@exemple.example" }]);
+    expect(await empreintesDeLaPersonne(personne())).toEqual(["h1"]);
+    expect(journal).not.toHaveBeenCalled();
+  });
+});

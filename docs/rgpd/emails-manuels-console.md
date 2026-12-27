@@ -185,6 +185,7 @@ La clé d'une activité s'écrit `id` dans le fichier et devient `cle` en base. 
 - **Règle des 23 h du worker, à coder.** Le verrou d'envoi dure 24 heures. Si le worker s'arrête en plein envoi et ne revient qu'après, une tâche reprise peut renvoyer l'e-mail, et la ligne peut dire à tort « rien n'est parti ». La veille applique déjà cette règle (`PREUVE_ABSENCE_VERROU_MS` dans `src/server/email/veille-reponses-en-cours.ts`), pas le worker.
 - **Migration `20261226100000_emails_manuels_projet_origine`.** Dès que le code qui la porte est en ligne, vérifier en production qu'elle est passée. `src/server/email-manuel/envoyer.ts` lit la ligne entière : une colonne absente ferait échouer tous les envois.
 - **Masquage d'un ancien lien `op1`, à corriger dans le code.** Les stagiaires étant ouverts par #5044, `masquerAdresseDansTexte` (`src/lib/rgpd-erase.ts`) doit aussi retirer l'adresse codée dans le lien.
+- **Aucune demande sans empreinte.** Une seule demande sans empreinte et illisible, ou 2 000 sans empreinte, bloquent tous les envois (cause au journal : « envois bloqués »). À lire en production, résultat attendu `0` : `SELECT count(*) FROM submissions WHERE contact_email_hash IS NULL AND contact_email NOT LIKE 'erased:%';`. Sinon, `pnpm backfill:cle-personne` (essai à blanc), puis `--appliquer` sur décision du fondateur ; il saute les lignes effacées.
 - Les autres points de la liste privée « à faire avant tout allumage » du chantier.
 
 ### Les trois variables
