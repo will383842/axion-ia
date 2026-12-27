@@ -43,6 +43,23 @@ describe("urlPorteUnSecret", () => {
     expect(urlPorteUnSecret("/fr/portail/emarger/x.y")).toBe(true);
   });
 
+  it.each(["signer", "documents"])("protège %s, y compris en adresse encodée", (page) => {
+    for (const p of [
+      `/fr/portail/${page}/x.y`,
+      `/en/portail/${page}/x.y?utm_source=z`,
+      `/portail/${page}/x.y`,
+      `/fr/portail%2F${page}%2Fx.y`,
+      `/fr%2fportail%2f${page}%2fx.y`,
+    ]) {
+      expect(urlPorteUnSecret(p), p).toBe(true);
+    }
+  });
+
+  it("une adresse encodée publique ou illisible reste mesurée", () => {
+    expect(urlPorteUnSecret("/fr/blog%2Fportail")).toBe(false);
+    expect(urlPorteUnSecret("/fr/blog/%E0%A4%A")).toBe(false);
+  });
+
   it("ne casse pas sur une valeur absente", () => {
     // `usePathname()` peut rendre `null` au tout premier rendu.
     expect(urlPorteUnSecret(null)).toBe(false);

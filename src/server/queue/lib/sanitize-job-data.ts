@@ -22,12 +22,16 @@
  * perdre 5 % de contexte debug que leak 1 secret en SaaS US.
  */
 
+import { NOMS_ESPACE_CLIENT } from "@/lib/email/templates/espace-client-noms";
+
 const REDACTED = "[REDACTED]";
 
 /** Gabarits d'e-mail dont le payload est masqué en bloc (données de clients). */
 const GABARITS_PAYLOAD_MASQUE: ReadonlySet<string> = new Set([
   "alerte-demande-client",
   "recap-demandes-clients",
+  // La charge porte un lien qui ouvre l'espace client.
+  ...NOMS_ESPACE_CLIENT,
 ]);
 
 /** Patterns regex pour détecter et masquer des secrets dans un string libre. */
@@ -47,7 +51,12 @@ const SECRET_PATTERNS: ReadonlyArray<RegExp> = [
   // Lien de signature maison (`/portail/signer/<payloadB64>.<sigB64>`) : jeton porteur à
   // 2 segments, que ni le motif JWT (3 segments) ni le motif hex n'attrapent. On masque toute
   // l'URL / le chemin contenant `/signer/`, jusqu'au prochain espace ou délimiteur.
-  /(?:https?:\/\/)?[^\s"'<>()]*\/signer\/[^\s"'<>()]*/gi,
+  // Séparateur `/` ou encodé (`%2F`, `%252F`), comme pour le motif suivant.
+  /(?:https?:\/\/)?[^\s"'<>()]*(?:\/|%(?:25)*2F)signer(?:\/|%(?:25)*2F)[^\s"'<>()]*/gi,
+  // Documents du devis (`/portail/documents/<jeton>`) : MÊME jeton que la page de signature.
+  /(?:https?:\/\/)?[^\s"'<>()]*(?:\/|%(?:25)*2F)portail(?:\/|%(?:25)*2F)documents(?:\/|%(?:25)*2F)[^\s"'<>()]*/gi,
+  // Lien d'accès à l'espace client (`/espace-client/acces/<jeton>`) : jeton porteur, sans forme fixe.
+  /(?:https?:\/\/)?[^\s"'<>()]*\/espace-client\/acces\/[^\s"'<>()]*/gi,
   // Postgres URL passwords (postgres://user:PASSWORD@host)
   /(postgres(?:ql)?:\/\/[^:]+:)[^@]+(@)/gi,
   // Redis URL passwords

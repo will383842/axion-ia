@@ -368,6 +368,13 @@ describe("🔴 vérification — motifs différenciés", () => {
     expect(revocations).toStrictEqual([]);
   });
 
+  it("`tracerUsage: false` : même verdict, aucune écriture", async () => {
+    const attendu = await verifierTokenDocument("x");
+    mockPrisma.documentSignatureToken.updateMany.mockClear();
+    expect(await verifierTokenDocument("x", { tracerUsage: false })).toStrictEqual(attendu);
+    expect(mockPrisma.documentSignatureToken.updateMany).not.toHaveBeenCalled();
+  });
+
   it("ne réécrit pas `usedAt` sur un second passage", async () => {
     mockPrisma.documentSignatureToken.findUnique.mockResolvedValue(
       ligne({ usedAt: new Date("2026-07-30T08:00:00.000Z") }),

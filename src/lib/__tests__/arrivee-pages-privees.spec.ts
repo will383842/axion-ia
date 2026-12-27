@@ -25,6 +25,10 @@ describe("pa — jamais une page privée ni porteuse d'un jeton secret", () => {
     ["RGPD", "/fr/rgpd/export"],
     ["désinscription", "/fr/desinscription/xyz"],
     ["mes données", "/fr/mes-donnees"],
+    ["espace client, accueil", "/fr/espace-client"],
+    ["espace client, sans langue", "/espace-client/documents"],
+    // Sans chiffre ni forme de jeton : seule la liste des pages privées peut l'arrêter.
+    ["espace client, jeton sans chiffre", "/fr/espace-client/acces/valeurInventeeSansChiffre"],
   ])("refuse %s", (_famille, chemin) => {
     expect(normaliserCheminArrivee(chemin)).toBeNull();
   });
@@ -51,6 +55,7 @@ describe("pa — jamais une page privée ni porteuse d'un jeton secret", () => {
       "/fr/equipe",
       "/fr/equipe/une-personne",
       "/fr/audit/lyon",
+      "/fr/espace-client-presentation",
     ]) {
       expect(normaliserCheminArrivee(p), p).toBe(p);
     }
