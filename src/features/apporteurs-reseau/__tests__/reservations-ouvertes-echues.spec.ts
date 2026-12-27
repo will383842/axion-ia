@@ -4,10 +4,15 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 // L3c (console) : une réservation ÉCHUE non validée reste proposée à la saisie d'un rendez-vous
 // (présentation `terminee`, jamais confirmée), avec sa date de fin.
 type Ligne = Record<string, any>;
-const bd = vi.hoisted(() => ({ lignes: [] as Ligne[], pres: [] as Ligne[] }));
+const bd = vi.hoisted(() => ({
+  lignes: [] as Ligne[],
+  pres: [] as Ligne[],
+  sansLigne: [] as string[],
+}));
 
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/pii-crypto", () => ({ decryptPii: (v: string | null) => v }));
+vi.mock("../rapprochement-rendez-vous", () => ({ idsSansLigne: async () => bd.sansLigne }));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     presentationReservation: {
@@ -24,7 +29,7 @@ vi.mock("@/lib/prisma", () => ({
         bd.pres.filter(
           (p) =>
             where.id.in.includes(p.id) &&
-            where.OR.some((c: Ligne) =>
+            (where.OR ?? [{}]).some((c: Ligne) =>
               Object.entries(c).every(([k, v]: [string, any]) =>
                 v === null ? p[k] == null : v?.in ? v.in.includes(p[k]) : p[k] === v,
               ),
@@ -60,6 +65,7 @@ const pres = (id: string, o: Ligne = {}) => ({
 beforeEach(() => {
   bd.lignes.length = 0;
   bd.pres.length = 0;
+  bd.sansLigne.length = 0;
   vi.stubEnv("DATABASE_URL", "postgresql://x:y@db:5432/z");
 });
 
@@ -71,6 +77,19 @@ describe("lireReservationsOuvertes : les réservations échues non validées res
     expect(v.map((x) => x.presentationId).sort()).toEqual(["p1", "p2"]);
     expect(v.find((x) => x.presentationId === "p1")!.echueAt).toBeNull();
     expect(v.find((x) => x.presentationId === "p2")!.echueAt).toEqual(ECHUE);
+  });
+
+  it("inclut une présentation sans ligne que le contrat en vigueur admet, avec son 60e jour", async () => {
+    bd.pres.push(pres("p1"), pres("p2"));
+    expect(await lireReservationsOuvertes()).toEqual([]);
+    bd.sansLigne.push("p2");
+    expect(await lireReservationsOuvertes()).toMatchObject([
+      {
+        presentationId: "p2",
+        echueAt: null,
+        reserveeJusquAt: new Date("2026-12-30T22:59:59.999Z"),
+      },
+    ]);
   });
 
   it("exclut une présentation terminee déjà confirmée, et une ligne validée", async () => {

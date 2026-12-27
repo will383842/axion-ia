@@ -116,7 +116,11 @@ async function blocage(e: EntreeEligibilite): Promise<string | null> {
     return BLOCAGES.essai;
   }
   // En dernier : une opposition ou un effacement l'emportent.
-  const information = await informationDue({ ...e.choix, clientId: e.clientId });
+  const information = await informationDue({
+    ...e.choix,
+    clientId: e.clientId,
+    fiche: { entiteType: e.entiteType, entiteId: e.entiteId },
+  });
   if (information.due) {
     if (information.origine === null) {
       if (information.effacee) return BLOCAGES.personneEffacee;

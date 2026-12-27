@@ -1,0 +1,579 @@
+<div class="bg-bg text-fg min-h-dvh min-[900px]:grid min-[900px]:grid-cols-[260px_1fr]">
+<a href="#contenu" class="sr-only focus:not-sr-only">Aller au contenu</a>
+<aside class="bg-mocha text-mocha-fg sticky top-0 hidden h-dvh flex-col p-5 min-[900px]:flex">
+<p class="text-[18px] font-bold tracking-[0.08em] uppercase">AXION<span class="text-terracotta-on-mocha">·</span>IA</p>
+<nav aria-label="Navigation de l&#x27;espace" class="mt-8 flex flex-col gap-1">
+<a href="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide" class="flex min-h-[48px] items-center gap-3 rounded-xl px-3 text-[16px] font-semibold text-mocha-fg-muted hover:bg-white/10">
+<svg class="h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z">
+</path>
+</svg>
+<span>Accueil</span>
+</a>
+<a href="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/entreprises" class="flex min-h-[48px] items-center gap-3 rounded-xl px-3 text-[16px] font-semibold text-mocha-fg-muted hover:bg-white/10">
+<svg class="h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M4 21V5h10v16M14 9h6v12M8 9h2M8 13h2M8 17h2">
+</path>
+</svg>
+<span>Entreprises</span>
+</a>
+<a href="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/ma-page" class="flex min-h-[48px] items-center gap-3 rounded-xl px-3 text-[16px] font-semibold text-mocha-fg-muted hover:bg-white/10">
+<svg class="h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0">
+</path>
+</svg>
+<span>Ma page web</span>
+</a>
+<a href="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/mes-commissions" class="flex min-h-[48px] items-center gap-3 rounded-xl px-3 text-[16px] font-semibold text-mocha-fg-muted hover:bg-white/10">
+<svg class="h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M12 3v18M17 7H9.5a3 3 0 000 6h5a3 3 0 010 6H6">
+</path>
+</svg>
+<span>Commissions</span>
+</a>
+<a href="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/stats" class="flex min-h-[48px] items-center gap-3 rounded-xl px-3 text-[16px] font-semibold text-mocha-fg-muted hover:bg-white/10">
+<svg class="h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M4 20V10M10 20V4M16 20v-7M2 20h20">
+</path>
+</svg>
+<span>Stats</span>
+</a>
+<a href="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/challenge" class="flex min-h-[48px] items-center gap-3 rounded-xl px-3 text-[16px] font-semibold text-mocha-fg-muted hover:bg-white/10">
+<svg class="h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0zM17 6h3v2a3 3 0 01-3 3M7 6H4v2a3 3 0 003 3">
+</path>
+</svg>
+<span>Challenge</span>
+</a>
+<a href="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/documents" class="flex min-h-[48px] items-center gap-3 rounded-xl px-3 text-[16px] font-semibold text-mocha-fg-muted hover:bg-white/10">
+<svg class="h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M6 2h9l5 5v15H6zM14 2v6h6">
+</path>
+</svg>
+<span>Documents</span>
+</a>
+<a href="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/factures" class="flex min-h-[48px] items-center gap-3 rounded-xl px-3 text-[16px] font-semibold text-mocha-fg-muted hover:bg-white/10">
+<svg class="h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M6 2h12v20l-3-2-3 2-3-2-3 2zM9 7h6M9 11h6">
+</path>
+</svg>
+<span>Factures</span>
+</a>
+<a href="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/aide" class="flex min-h-[48px] items-center gap-3 rounded-xl px-3 text-[16px] font-semibold text-mocha-fg-muted hover:bg-white/10">
+<svg class="h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M12 22a10 10 0 100-20 10 10 0 000 20zM9.1 9a3 3 0 015.8 1c0 2-3 3-3 3M12 17h.01">
+</path>
+</svg>
+<span>Aide</span>
+</a>
+</nav>
+<div class="mt-auto flex flex-col gap-3 pt-6">
+<div class="flex items-center gap-3">
+<span aria-hidden="true" class="bg-terracotta grid h-10 w-10 place-items-center rounded-full font-bold text-white">C</span>
+<span class="text-[15px] font-semibold">Camille</span>
+</div>
+<form action="javascript:throw new Error(&#x27;React form unexpectedly submitted.&#x27;)">
+<input type="hidden" name="id" value="6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b"/>
+<input type="hidden" name="jeton" value="jeton-valide"/>
+<button type="submit" class="text-mocha-fg-muted flex min-h-[44px] items-center gap-2 rounded-xl px-3 text-[15px] font-semibold hover:bg-white/10">
+<svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M15 3h5v18h-5M10 17l5-5-5-5M15 12H3">
+</path>
+</svg>
+<span>Se déconnecter</span>
+</button>
+</form>
+</div>
+</aside>
+<header class="bg-mocha text-mocha-fg sticky top-0 z-20 flex h-14 items-center justify-between px-4 min-[900px]:hidden">
+<p class="text-[18px] font-bold tracking-[0.08em] uppercase">AXION<span class="text-terracotta-on-mocha">·</span>IA</p>
+<div class="flex items-center gap-1 max-[359px]:gap-0">
+<a href="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/factures" aria-label="Factures" class="flex h-11 w-11 items-center justify-center max-[359px]:w-9">
+<svg class="h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M6 2h12v20l-3-2-3 2-3-2-3 2zM9 7h6M9 11h6">
+</path>
+</svg>
+</a>
+<a href="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/ma-page" aria-label="Ma page web" class="flex h-11 w-11 items-center justify-center max-[359px]:w-9">
+<svg class="h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0">
+</path>
+</svg>
+</a>
+<a href="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/aide" aria-label="Aide" class="flex h-11 w-11 items-center justify-center max-[359px]:w-9">
+<svg class="h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M12 22a10 10 0 100-20 10 10 0 000 20zM9.1 9a3 3 0 015.8 1c0 2-3 3-3 3M12 17h.01">
+</path>
+</svg>
+</a>
+<form action="javascript:throw new Error(&#x27;React form unexpectedly submitted.&#x27;)">
+<input type="hidden" name="id" value="6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b"/>
+<input type="hidden" name="jeton" value="jeton-valide"/>
+<button type="submit" class="text-mocha-fg-muted flex min-h-[44px] items-center gap-2 rounded-xl px-3 text-[15px] font-semibold hover:bg-white/10">
+<svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M15 3h5v18h-5M10 17l5-5-5-5M15 12H3">
+</path>
+</svg>
+<span>Quitter</span>
+</button>
+</form>
+</div>
+</header>
+<main id="contenu" class="mx-auto w-full max-w-5xl px-4 pt-5 pb-28 min-[900px]:px-10 min-[900px]:pb-12">
+<h1 class="font-serif text-[28px] leading-tight font-medium">Mon kit réseaux sociaux</h1>
+<p class="mt-3 text-[18px] leading-relaxed">Vos images à votre nom, réseau social par réseau social. Prenez ce qui vous sert.</p>
+<div class="mt-4" data-kit-sans-page="invitation">
+<p class="text-[18px] leading-relaxed">Avec votre page, vos visuels porteront votre photo et un lien à votre nom.</p>
+<a href="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/ma-page" class="border-terracotta text-terracotta-deep mt-3 inline-flex min-h-[48px] items-center rounded-xl border-2 px-5 text-[18px] font-bold">Créer ma page web</a>
+</div>
+<div class="mt-4 grid gap-6" data-visuels-reseaux="">
+<section class="bg-paper border-border min-w-0 rounded-2xl border p-4 sm:p-5" aria-labelledby="visuels-facebook" data-reseau="facebook">
+<h3 id="visuels-facebook" class="font-serif text-[24px] leading-snug font-medium">Facebook</h3>
+<div class="mt-3 grid gap-5 min-[700px]:grid-cols-[minmax(0,1fr)_auto]">
+<figure class="flex min-w-0 flex-col gap-3" data-visuel="couverture">
+<div aria-busy="true" data-cadre-apercu="prepare" class="bg-sand relative overflow-hidden border-border block w-full max-w-full rounded-lg border" style="aspect-ratio:960 / 541">
+<span class="text-fg-soft absolute inset-0 grid place-items-center p-2 text-center text-[18px] font-semibold">Préparation…</span>
+<img src="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/supports/kit-reseaux/facebook/couverture/png?apercu=1" alt="Couverture (ordinateur et téléphone) — Facebook" width="960" height="541" loading="lazy" decoding="async" data-apercu-visuel="couverture" class="absolute inset-0 block h-full w-full  "/>
+</div>
+<figcaption class="text-[18px] font-bold">Couverture (ordinateur et téléphone)<span class="text-fg-soft block font-normal">1640 × 924 px</span>
+</figcaption>
+<a href="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/supports/kit-reseaux/facebook/couverture/png?dl=1" class="bg-terracotta-deep inline-flex min-h-[48px] items-center justify-center rounded-xl px-5 text-[18px] font-bold text-white self-start" data-telecharger-visuel="couverture">Télécharger l&#x27;image</a>
+</figure>
+<figure class="flex min-w-0 flex-col gap-3" data-visuel="photo-profil">
+<div aria-busy="true" data-cadre-apercu="prepare" class="bg-sand relative overflow-hidden border-paper block h-[160px] w-[160px] max-w-full rounded-full border-4 shadow-md" style="aspect-ratio:160 / 160">
+<span class="text-fg-soft absolute inset-0 grid place-items-center p-2 text-center text-[18px] font-semibold">Préparation…</span>
+<img src="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/supports/kit-reseaux/facebook/photo-profil/png?apercu=1" alt="Photo de profil avec le logo — Facebook" width="160" height="160" loading="lazy" decoding="async" data-apercu-visuel="photo-profil" class="absolute inset-0 block h-full w-full rounded-full "/>
+</div>
+<figcaption class="text-[18px] font-bold">Photo de profil avec le logo<span class="text-fg-soft block font-normal">1080 × 1080 px</span>
+</figcaption>
+<a href="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/supports/kit-reseaux/facebook/photo-profil/png?dl=1" class="bg-terracotta-deep inline-flex min-h-[48px] items-center justify-center rounded-xl px-5 text-[18px] font-bold text-white self-start" data-telecharger-visuel="photo-profil">Télécharger l&#x27;image</a>
+</figure>
+</div>
+<div class="mt-5 grid grid-cols-[repeat(auto-fill,minmax(min(100%,200px),1fr))] gap-5">
+<figure class="flex min-w-0 flex-col gap-3" data-visuel="photo-profil-cachet">
+<div aria-busy="true" data-cadre-apercu="prepare" class="bg-sand relative overflow-hidden border-border block w-full max-w-full rounded-lg border" style="aspect-ratio:960 / 960">
+<span class="text-fg-soft absolute inset-0 grid place-items-center p-2 text-center text-[18px] font-semibold">Préparation…</span>
+<img src="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/supports/kit-reseaux/facebook/photo-profil-cachet/png?apercu=1" alt="Photo de profil avec le logo et le cachet — Facebook" width="960" height="960" loading="lazy" decoding="async" data-apercu-visuel="photo-profil-cachet" class="absolute inset-0 block h-full w-full  "/>
+</div>
+<figcaption class="text-[18px] font-bold">Photo de profil avec le logo et le cachet<span class="text-fg-soft block font-normal">1080 × 1080 px</span>
+</figcaption>
+<a href="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/supports/kit-reseaux/facebook/photo-profil-cachet/png?dl=1" class="bg-terracotta-deep inline-flex min-h-[48px] items-center justify-center rounded-xl px-5 text-[18px] font-bold text-white self-start" data-telecharger-visuel="photo-profil-cachet">Télécharger l&#x27;image</a>
+</figure>
+</div>
+</section>
+<section class="bg-paper border-border min-w-0 rounded-2xl border p-4 sm:p-5" aria-labelledby="visuels-instagram" data-reseau="instagram">
+<h3 id="visuels-instagram" class="font-serif text-[24px] leading-snug font-medium">Instagram</h3>
+<div class="mt-3 grid gap-5 min-[700px]:grid-cols-[minmax(0,1fr)_auto]">
+<figure class="flex min-w-0 flex-col gap-3" data-visuel="publication-epinglee">
+<div aria-busy="true" data-cadre-apercu="prepare" class="bg-sand relative overflow-hidden border-border block w-[180px] max-w-full rounded-lg border" style="aspect-ratio:960 / 1280">
+<span class="text-fg-soft absolute inset-0 grid place-items-center p-2 text-center text-[18px] font-semibold">Préparation…</span>
+<img src="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/supports/kit-reseaux/instagram/publication-epinglee/png?apercu=1" alt="Publication de présentation à épingler — Instagram" width="960" height="1280" loading="lazy" decoding="async" data-apercu-visuel="publication-epinglee" class="absolute inset-0 block h-full w-full  "/>
+</div>
+<figcaption class="text-[18px] font-bold">Publication de présentation à épingler<span class="text-fg-soft block font-normal">1080 × 1440 px</span>
+</figcaption>
+<a href="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/supports/kit-reseaux/instagram/publication-epinglee/png?dl=1" class="bg-terracotta-deep inline-flex min-h-[48px] items-center justify-center rounded-xl px-5 text-[18px] font-bold text-white self-start" data-telecharger-visuel="publication-epinglee">Télécharger l&#x27;image</a>
+</figure>
+<figure class="flex min-w-0 flex-col gap-3" data-visuel="photo-profil">
+<div aria-busy="true" data-cadre-apercu="prepare" class="bg-sand relative overflow-hidden border-paper block h-[160px] w-[160px] max-w-full rounded-full border-4 shadow-md" style="aspect-ratio:160 / 160">
+<span class="text-fg-soft absolute inset-0 grid place-items-center p-2 text-center text-[18px] font-semibold">Préparation…</span>
+<img src="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/supports/kit-reseaux/instagram/photo-profil/png?apercu=1" alt="Photo de profil avec le logo — Instagram" width="160" height="160" loading="lazy" decoding="async" data-apercu-visuel="photo-profil" class="absolute inset-0 block h-full w-full rounded-full "/>
+</div>
+<figcaption class="text-[18px] font-bold">Photo de profil avec le logo<span class="text-fg-soft block font-normal">1080 × 1080 px</span>
+</figcaption>
+<a href="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/supports/kit-reseaux/instagram/photo-profil/png?dl=1" class="bg-terracotta-deep inline-flex min-h-[48px] items-center justify-center rounded-xl px-5 text-[18px] font-bold text-white self-start" data-telecharger-visuel="photo-profil">Télécharger l&#x27;image</a>
+</figure>
+</div>
+<div class="mt-5 grid grid-cols-[repeat(auto-fill,minmax(min(100%,200px),1fr))] gap-5">
+<figure class="flex min-w-0 flex-col gap-3" data-visuel="photo-profil-cachet">
+<div aria-busy="true" data-cadre-apercu="prepare" class="bg-sand relative overflow-hidden border-border block w-full max-w-full rounded-lg border" style="aspect-ratio:960 / 960">
+<span class="text-fg-soft absolute inset-0 grid place-items-center p-2 text-center text-[18px] font-semibold">Préparation…</span>
+<img src="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/supports/kit-reseaux/instagram/photo-profil-cachet/png?apercu=1" alt="Photo de profil avec le logo et le cachet — Instagram" width="960" height="960" loading="lazy" decoding="async" data-apercu-visuel="photo-profil-cachet" class="absolute inset-0 block h-full w-full  "/>
+</div>
+<figcaption class="text-[18px] font-bold">Photo de profil avec le logo et le cachet<span class="text-fg-soft block font-normal">1080 × 1080 px</span>
+</figcaption>
+<a href="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/supports/kit-reseaux/instagram/photo-profil-cachet/png?dl=1" class="bg-terracotta-deep inline-flex min-h-[48px] items-center justify-center rounded-xl px-5 text-[18px] font-bold text-white self-start" data-telecharger-visuel="photo-profil-cachet">Télécharger l&#x27;image</a>
+</figure>
+<figure class="flex min-w-0 flex-col gap-3" data-visuel="a-la-une-moi">
+<div aria-busy="true" data-cadre-apercu="prepare" class="bg-sand relative overflow-hidden border-border block w-[180px] max-w-full rounded-lg border" style="aspect-ratio:960 / 1707">
+<span class="text-fg-soft absolute inset-0 grid place-items-center p-2 text-center text-[18px] font-semibold">Préparation…</span>
+<img src="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/supports/kit-reseaux/instagram/a-la-une-moi/png?apercu=1" alt="Couverture « À la une » : Moi — Instagram" width="960" height="1707" loading="lazy" decoding="async" data-apercu-visuel="a-la-une-moi" class="absolute inset-0 block h-full w-full  "/>
+</div>
+<figcaption class="text-[18px] font-bold">Couverture « À la une » : Moi<span class="text-fg-soft block font-normal">1080 × 1920 px</span>
+</figcaption>
+<a href="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/supports/kit-reseaux/instagram/a-la-une-moi/png?dl=1" class="bg-terracotta-deep inline-flex min-h-[48px] items-center justify-center rounded-xl px-5 text-[18px] font-bold text-white self-start" data-telecharger-visuel="a-la-une-moi">Télécharger l&#x27;image</a>
+</figure>
+<figure class="flex min-w-0 flex-col gap-3" data-visuel="a-la-une-secteurs">
+<div aria-busy="true" data-cadre-apercu="prepare" class="bg-sand relative overflow-hidden border-border block w-[180px] max-w-full rounded-lg border" style="aspect-ratio:960 / 1707">
+<span class="text-fg-soft absolute inset-0 grid place-items-center p-2 text-center text-[18px] font-semibold">Préparation…</span>
+<img src="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/supports/kit-reseaux/instagram/a-la-une-secteurs/png?apercu=1" alt="Couverture « À la une » : Secteurs — Instagram" width="960" height="1707" loading="lazy" decoding="async" data-apercu-visuel="a-la-une-secteurs" class="absolute inset-0 block h-full w-full  "/>
+</div>
+<figcaption class="text-[18px] font-bold">Couverture « À la une » : Secteurs<span class="text-fg-soft block font-normal">1080 × 1920 px</span>
+</figcaption>
+<a href="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/supports/kit-reseaux/instagram/a-la-une-secteurs/png?dl=1" class="bg-terracotta-deep inline-flex min-h-[48px] items-center justify-center rounded-xl px-5 text-[18px] font-bold text-white self-start" data-telecharger-visuel="a-la-une-secteurs">Télécharger l&#x27;image</a>
+</figure>
+<figure class="flex min-w-0 flex-col gap-3" data-visuel="a-la-une-journee">
+<div aria-busy="true" data-cadre-apercu="prepare" class="bg-sand relative overflow-hidden border-border block w-[180px] max-w-full rounded-lg border" style="aspect-ratio:960 / 1707">
+<span class="text-fg-soft absolute inset-0 grid place-items-center p-2 text-center text-[18px] font-semibold">Préparation…</span>
+<img src="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/supports/kit-reseaux/instagram/a-la-une-journee/png?apercu=1" alt="Couverture « À la une » : Journée IA — Instagram" width="960" height="1707" loading="lazy" decoding="async" data-apercu-visuel="a-la-une-journee" class="absolute inset-0 block h-full w-full  "/>
+</div>
+<figcaption class="text-[18px] font-bold">Couverture « À la une » : Journée IA<span class="text-fg-soft block font-normal">1080 × 1920 px</span>
+</figcaption>
+<a href="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/supports/kit-reseaux/instagram/a-la-une-journee/png?dl=1" class="bg-terracotta-deep inline-flex min-h-[48px] items-center justify-center rounded-xl px-5 text-[18px] font-bold text-white self-start" data-telecharger-visuel="a-la-une-journee">Télécharger l&#x27;image</a>
+</figure>
+<figure class="flex min-w-0 flex-col gap-3" data-visuel="a-la-une-avis">
+<div aria-busy="true" data-cadre-apercu="prepare" class="bg-sand relative overflow-hidden border-border block w-[180px] max-w-full rounded-lg border" style="aspect-ratio:960 / 1707">
+<span class="text-fg-soft absolute inset-0 grid place-items-center p-2 text-center text-[18px] font-semibold">Préparation…</span>
+<img src="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/supports/kit-reseaux/instagram/a-la-une-avis/png?apercu=1" alt="Couverture « À la une » : Avis — Instagram" width="960" height="1707" loading="lazy" decoding="async" data-apercu-visuel="a-la-une-avis" class="absolute inset-0 block h-full w-full  "/>
+</div>
+<figcaption class="text-[18px] font-bold">Couverture « À la une » : Avis<span class="text-fg-soft block font-normal">1080 × 1920 px</span>
+</figcaption>
+<a href="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/supports/kit-reseaux/instagram/a-la-une-avis/png?dl=1" class="bg-terracotta-deep inline-flex min-h-[48px] items-center justify-center rounded-xl px-5 text-[18px] font-bold text-white self-start" data-telecharger-visuel="a-la-une-avis">Télécharger l&#x27;image</a>
+</figure>
+<figure class="flex min-w-0 flex-col gap-3" data-visuel="a-la-une-contact">
+<div aria-busy="true" data-cadre-apercu="prepare" class="bg-sand relative overflow-hidden border-border block w-[180px] max-w-full rounded-lg border" style="aspect-ratio:960 / 1707">
+<span class="text-fg-soft absolute inset-0 grid place-items-center p-2 text-center text-[18px] font-semibold">Préparation…</span>
+<img src="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/supports/kit-reseaux/instagram/a-la-une-contact/png?apercu=1" alt="Couverture « À la une » : Contact — Instagram" width="960" height="1707" loading="lazy" decoding="async" data-apercu-visuel="a-la-une-contact" class="absolute inset-0 block h-full w-full  "/>
+</div>
+<figcaption class="text-[18px] font-bold">Couverture « À la une » : Contact<span class="text-fg-soft block font-normal">1080 × 1920 px</span>
+</figcaption>
+<a href="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/supports/kit-reseaux/instagram/a-la-une-contact/png?dl=1" class="bg-terracotta-deep inline-flex min-h-[48px] items-center justify-center rounded-xl px-5 text-[18px] font-bold text-white self-start" data-telecharger-visuel="a-la-une-contact">Télécharger l&#x27;image</a>
+</figure>
+</div>
+</section>
+<section class="bg-paper border-border min-w-0 rounded-2xl border p-4 sm:p-5" aria-labelledby="visuels-linkedin" data-reseau="linkedin">
+<h3 id="visuels-linkedin" class="font-serif text-[24px] leading-snug font-medium">LinkedIn</h3>
+<div class="mt-3 grid gap-5 min-[700px]:grid-cols-[minmax(0,1fr)_auto]">
+<figure class="flex min-w-0 flex-col gap-3" data-visuel="banniere">
+<div aria-busy="true" data-cadre-apercu="prepare" class="bg-sand relative overflow-hidden border-border block w-full max-w-full rounded-lg border" style="aspect-ratio:960 / 240">
+<span class="text-fg-soft absolute inset-0 grid place-items-center p-2 text-center text-[18px] font-semibold">Préparation…</span>
+<img src="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/supports/kit-reseaux/linkedin/banniere/png?apercu=1" alt="Couverture (ordinateur et téléphone) — LinkedIn" width="960" height="240" loading="lazy" decoding="async" data-apercu-visuel="banniere" class="absolute inset-0 block h-full w-full  "/>
+</div>
+<figcaption class="text-[18px] font-bold">Couverture (ordinateur et téléphone)<span class="text-fg-soft block font-normal">1584 × 396 px</span>
+</figcaption>
+<a href="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/supports/kit-reseaux/linkedin/banniere/png?dl=1" class="bg-terracotta-deep inline-flex min-h-[48px] items-center justify-center rounded-xl px-5 text-[18px] font-bold text-white self-start" data-telecharger-visuel="banniere">Télécharger l&#x27;image</a>
+</figure>
+<figure class="flex min-w-0 flex-col gap-3" data-visuel="photo-profil">
+<div aria-busy="true" data-cadre-apercu="prepare" class="bg-sand relative overflow-hidden border-paper block h-[160px] w-[160px] max-w-full rounded-full border-4 shadow-md" style="aspect-ratio:160 / 160">
+<span class="text-fg-soft absolute inset-0 grid place-items-center p-2 text-center text-[18px] font-semibold">Préparation…</span>
+<img src="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/supports/kit-reseaux/linkedin/photo-profil/png?apercu=1" alt="Photo de profil avec le logo — LinkedIn" width="160" height="160" loading="lazy" decoding="async" data-apercu-visuel="photo-profil" class="absolute inset-0 block h-full w-full rounded-full "/>
+</div>
+<figcaption class="text-[18px] font-bold">Photo de profil avec le logo<span class="text-fg-soft block font-normal">1080 × 1080 px</span>
+</figcaption>
+<a href="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/supports/kit-reseaux/linkedin/photo-profil/png?dl=1" class="bg-terracotta-deep inline-flex min-h-[48px] items-center justify-center rounded-xl px-5 text-[18px] font-bold text-white self-start" data-telecharger-visuel="photo-profil">Télécharger l&#x27;image</a>
+</figure>
+</div>
+<div class="mt-5 grid grid-cols-[repeat(auto-fill,minmax(min(100%,200px),1fr))] gap-5">
+<figure class="flex min-w-0 flex-col gap-3" data-visuel="photo-profil-cachet">
+<div aria-busy="true" data-cadre-apercu="prepare" class="bg-sand relative overflow-hidden border-border block w-full max-w-full rounded-lg border" style="aspect-ratio:960 / 960">
+<span class="text-fg-soft absolute inset-0 grid place-items-center p-2 text-center text-[18px] font-semibold">Préparation…</span>
+<img src="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/supports/kit-reseaux/linkedin/photo-profil-cachet/png?apercu=1" alt="Photo de profil avec le logo et le cachet — LinkedIn" width="960" height="960" loading="lazy" decoding="async" data-apercu-visuel="photo-profil-cachet" class="absolute inset-0 block h-full w-full  "/>
+</div>
+<figcaption class="text-[18px] font-bold">Photo de profil avec le logo et le cachet<span class="text-fg-soft block font-normal">1080 × 1080 px</span>
+</figcaption>
+<a href="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/supports/kit-reseaux/linkedin/photo-profil-cachet/png?dl=1" class="bg-terracotta-deep inline-flex min-h-[48px] items-center justify-center rounded-xl px-5 text-[18px] font-bold text-white self-start" data-telecharger-visuel="photo-profil-cachet">Télécharger l&#x27;image</a>
+</figure>
+</div>
+</section>
+<section class="bg-paper border-border min-w-0 rounded-2xl border p-4 sm:p-5" aria-labelledby="visuels-tiktok" data-reseau="tiktok">
+<h3 id="visuels-tiktok" class="font-serif text-[24px] leading-snug font-medium">TikTok</h3>
+<div class="mt-3 grid gap-5 min-[700px]:grid-cols-[minmax(0,1fr)_auto]">
+<figure class="flex min-w-0 flex-col gap-3" data-visuel="publication-epinglee">
+<div aria-busy="true" data-cadre-apercu="prepare" class="bg-sand relative overflow-hidden border-border block w-[180px] max-w-full rounded-lg border" style="aspect-ratio:960 / 1707">
+<span class="text-fg-soft absolute inset-0 grid place-items-center p-2 text-center text-[18px] font-semibold">Préparation…</span>
+<img src="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/supports/kit-reseaux/tiktok/publication-epinglee/png?apercu=1" alt="Publication de présentation à épingler — TikTok" width="960" height="1707" loading="lazy" decoding="async" data-apercu-visuel="publication-epinglee" class="absolute inset-0 block h-full w-full  "/>
+</div>
+<figcaption class="text-[18px] font-bold">Publication de présentation à épingler<span class="text-fg-soft block font-normal">1080 × 1920 px</span>
+</figcaption>
+<a href="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/supports/kit-reseaux/tiktok/publication-epinglee/png?dl=1" class="bg-terracotta-deep inline-flex min-h-[48px] items-center justify-center rounded-xl px-5 text-[18px] font-bold text-white self-start" data-telecharger-visuel="publication-epinglee">Télécharger l&#x27;image</a>
+</figure>
+<figure class="flex min-w-0 flex-col gap-3" data-visuel="photo-profil">
+<div aria-busy="true" data-cadre-apercu="prepare" class="bg-sand relative overflow-hidden border-paper block h-[160px] w-[160px] max-w-full rounded-full border-4 shadow-md" style="aspect-ratio:160 / 160">
+<span class="text-fg-soft absolute inset-0 grid place-items-center p-2 text-center text-[18px] font-semibold">Préparation…</span>
+<img src="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/supports/kit-reseaux/tiktok/photo-profil/png?apercu=1" alt="Photo de profil avec le logo — TikTok" width="160" height="160" loading="lazy" decoding="async" data-apercu-visuel="photo-profil" class="absolute inset-0 block h-full w-full rounded-full "/>
+</div>
+<figcaption class="text-[18px] font-bold">Photo de profil avec le logo<span class="text-fg-soft block font-normal">1080 × 1080 px</span>
+</figcaption>
+<a href="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/supports/kit-reseaux/tiktok/photo-profil/png?dl=1" class="bg-terracotta-deep inline-flex min-h-[48px] items-center justify-center rounded-xl px-5 text-[18px] font-bold text-white self-start" data-telecharger-visuel="photo-profil">Télécharger l&#x27;image</a>
+</figure>
+</div>
+<div class="mt-5 grid grid-cols-[repeat(auto-fill,minmax(min(100%,200px),1fr))] gap-5">
+<figure class="flex min-w-0 flex-col gap-3" data-visuel="photo-profil-cachet">
+<div aria-busy="true" data-cadre-apercu="prepare" class="bg-sand relative overflow-hidden border-border block w-full max-w-full rounded-lg border" style="aspect-ratio:960 / 960">
+<span class="text-fg-soft absolute inset-0 grid place-items-center p-2 text-center text-[18px] font-semibold">Préparation…</span>
+<img src="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/supports/kit-reseaux/tiktok/photo-profil-cachet/png?apercu=1" alt="Photo de profil avec le logo et le cachet — TikTok" width="960" height="960" loading="lazy" decoding="async" data-apercu-visuel="photo-profil-cachet" class="absolute inset-0 block h-full w-full  "/>
+</div>
+<figcaption class="text-[18px] font-bold">Photo de profil avec le logo et le cachet<span class="text-fg-soft block font-normal">1080 × 1080 px</span>
+</figcaption>
+<a href="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/supports/kit-reseaux/tiktok/photo-profil-cachet/png?dl=1" class="bg-terracotta-deep inline-flex min-h-[48px] items-center justify-center rounded-xl px-5 text-[18px] font-bold text-white self-start" data-telecharger-visuel="photo-profil-cachet">Télécharger l&#x27;image</a>
+</figure>
+</div>
+</section>
+</div>
+<h2 class="mt-10 font-serif text-[26px] leading-tight font-medium">Étapes et textes à copier</h2>
+<details class="bg-paper border-border mt-4 min-w-0 rounded-2xl border p-5" data-detail-reseau="facebook">
+<summary class="min-h-[48px] cursor-pointer text-[20px] font-bold">Facebook</summary>
+<section data-reseau-detail="facebook" aria-labelledby="kit-facebook" class="mt-4">
+<h2 id="kit-facebook" class="font-serif text-[26px] leading-tight font-medium scroll-mt-20 sr-only">Facebook</h2>
+<p class="mt-2 text-[18px] leading-relaxed">Vos proches et vos contacts voient tout de suite ce que vous faites.</p>
+<p class="text-fg-soft mt-1 text-[18px]">Compter 10 minutes.</p>
+<p class="mt-2 text-[18px] leading-relaxed" data-avertissement="">Facebook n&#x27;accepte qu&#x27;une seule couverture : celle-ci est composée pour s&#x27;afficher en entier sur téléphone et sur ordinateur.</p>
+<p class="mt-2 text-[18px] leading-relaxed" data-avertissement="">Le lien se place dans « Liens », jamais dans la bio.</p>
+<h3 class="mt-6 font-serif text-[22px] leading-snug font-medium">Le parcours pas à pas</h3>
+<ol class="mt-3 grid gap-4">
+<li class="text-[18px] leading-relaxed">
+<span class="text-fg-soft block font-bold">Étape 1</span>
+<span class="block font-bold">Téléchargez vos images</span>
+<span class="block">Votre couverture et votre photo de profil sont prêtes, à vos couleurs. La même image sert sur téléphone et sur ordinateur.</span>
+</li>
+<li class="text-[18px] leading-relaxed">
+<span class="text-fg-soft block font-bold">Étape 2</span>
+<span class="block font-bold">Changez votre photo de profil</span>
+<span class="block">Sur votre profil, touchez votre photo, puis « Choisir une photo de profil ». Prenez celle que vous venez de télécharger.</span>
+<span class="text-fg-soft block">À repérer : l&#x27;icône appareil photo sur votre photo.</span>
+</li>
+<li class="text-[18px] leading-relaxed">
+<span class="text-fg-soft block font-bold">Étape 3</span>
+<span class="block font-bold">Posez votre bannière</span>
+<span class="block">Touchez « Modifier » sur la photo de couverture, puis « Importer une photo ». Prenez la couverture téléchargée.</span>
+</li>
+<li class="text-[18px] leading-relaxed">
+<span class="text-fg-soft block font-bold">Étape 4</span>
+<span class="block font-bold">Ajoutez votre texte</span>
+<span class="block">Touchez « Modifier les infos » (ou « Ajouter une bio ») et collez ce texte.</span>
+</li>
+<li class="text-[18px] leading-relaxed">
+<span class="text-fg-soft block font-bold">Étape 5</span>
+<span class="block font-bold">Ajoutez le lien d&#x27;Axion-IA.com</span>
+<span class="block">Dans « Liens », ajoutez l&#x27;adresse d&#x27;Axion-IA.com : https://axion-ia.com.</span>
+</li>
+</ol>
+<h3 class="mt-8 font-serif text-[22px] leading-snug font-medium">Vos textes à copier</h3>
+<p class="text-fg-soft mt-1 text-[18px]">Copiez chaque texte tel quel dans le champ indiqué.</p>
+<div class="mt-4">
+<p class="text-[18px] font-bold">Champ « Intro, bio » (101 caractères au plus)</p>
+<textarea readOnly="" rows="3" aria-label="Facebook : Intro, bio" class="border-border bg-paper mt-3 block w-full min-w-0 rounded-xl border p-4 text-[18px] leading-relaxed" data-champ="court">Avec Axion-IA.com. Formation et intégration de l&#x27;IA.</textarea>
+</div>
+<div class="mt-4">
+<p class="text-[18px] font-bold">Le lien d&#x27;Axion-IA.com : Liens</p>
+<input readOnly="" type="text" aria-label="Facebook : Le lien d&#x27;Axion-IA.com" class="border-border bg-paper mt-3 block w-full min-w-0 rounded-xl border p-4 text-[18px] leading-relaxed min-h-[48px]" data-lien-page="" value="https://axion-ia.com"/>
+</div>
+</section>
+</details>
+<details class="bg-paper border-border mt-4 min-w-0 rounded-2xl border p-5" data-detail-reseau="instagram">
+<summary class="min-h-[48px] cursor-pointer text-[20px] font-bold">Instagram</summary>
+<section data-reseau-detail="instagram" aria-labelledby="kit-instagram" class="mt-4">
+<h2 id="kit-instagram" class="font-serif text-[26px] leading-tight font-medium scroll-mt-20 sr-only">Instagram</h2>
+<p class="mt-2 text-[18px] leading-relaxed">Une page claire, avec le lien d&#x27;Axion-IA.com en un geste.</p>
+<p class="text-fg-soft mt-1 text-[18px]">Compter 10 minutes.</p>
+<p class="mt-2 text-[18px] leading-relaxed" data-avertissement="">Instagram n&#x27;a pas de bannière : la publication épinglée en haut de votre profil en tient lieu.</p>
+<h3 class="mt-6 font-serif text-[22px] leading-snug font-medium">Le parcours pas à pas</h3>
+<ol class="mt-3 grid gap-4">
+<li class="text-[18px] leading-relaxed">
+<span class="text-fg-soft block font-bold">Étape 1</span>
+<span class="block font-bold">Téléchargez vos images</span>
+<span class="block">Votre photo de profil, votre publication de présentation et les cinq couvertures « À la une » sont prêtes, à vos couleurs.</span>
+</li>
+<li class="text-[18px] leading-relaxed">
+<span class="text-fg-soft block font-bold">Étape 2</span>
+<span class="block font-bold">Changez votre photo de profil</span>
+<span class="block">Sur votre profil, touchez « Modifier le profil », puis « Modifier la photo ». Prenez l&#x27;image avec le logo : il se lit bien même en petit.</span>
+<span class="text-fg-soft block">À repérer : le bouton « Modifier le profil » sous votre nom.</span>
+</li>
+<li class="text-[18px] leading-relaxed">
+<span class="text-fg-soft block font-bold">Étape 3</span>
+<span class="block font-bold">Ajoutez votre bio</span>
+<span class="block">Dans « Bio », collez ce texte.</span>
+</li>
+<li class="text-[18px] leading-relaxed">
+<span class="text-fg-soft block font-bold">Étape 4</span>
+<span class="block font-bold">Ajoutez le lien d&#x27;Axion-IA.com</span>
+<span class="block">Dans « Liens », ajoutez l&#x27;adresse d&#x27;Axion-IA.com : https://axion-ia.com.</span>
+</li>
+<li class="text-[18px] leading-relaxed">
+<span class="text-fg-soft block font-bold">Étape 5</span>
+<span class="block font-bold">Publiez votre présentation</span>
+<span class="block">Publiez l&#x27;image de présentation, puis touchez « … » et « Épingler sur votre profil ». Elle sert de bannière.</span>
+</li>
+<li class="text-[18px] leading-relaxed">
+<span class="text-fg-soft block font-bold">Étape 6</span>
+<span class="block font-bold">Des stories à la une, si vous le souhaitez</span>
+<span class="block">Publiez une story par thème, ajoutez-la « À la une » sous le nom du thème (Moi, Secteurs, Journée IA, Avis, Contact), avec la couverture fournie.</span>
+</li>
+</ol>
+<h3 class="mt-8 font-serif text-[22px] leading-snug font-medium">Vos textes à copier</h3>
+<p class="text-fg-soft mt-1 text-[18px]">Copiez chaque texte tel quel dans le champ indiqué.</p>
+<div class="mt-4">
+<p class="text-[18px] font-bold">Champ « Bio » (150 caractères au plus)</p>
+<textarea readOnly="" rows="3" aria-label="Instagram : Bio" class="border-border bg-paper mt-3 block w-full min-w-0 rounded-xl border p-4 text-[18px] leading-relaxed" data-champ="moyen">Avec Axion-IA.com. Formation et intégration de l&#x27;IA. Une entreprise française, des collaborateurs dans toute la France.</textarea>
+</div>
+<div class="mt-4">
+<p class="text-[18px] font-bold">Le lien d&#x27;Axion-IA.com : Liens</p>
+<input readOnly="" type="text" aria-label="Instagram : Le lien d&#x27;Axion-IA.com" class="border-border bg-paper mt-3 block w-full min-w-0 rounded-xl border p-4 text-[18px] leading-relaxed min-h-[48px]" data-lien-page="" value="https://axion-ia.com"/>
+</div>
+</section>
+</details>
+<details class="bg-paper border-border mt-4 min-w-0 rounded-2xl border p-5" data-detail-reseau="linkedin">
+<summary class="min-h-[48px] cursor-pointer text-[20px] font-bold">LinkedIn</summary>
+<section data-reseau-detail="linkedin" aria-labelledby="kit-linkedin" class="mt-4">
+<h2 id="kit-linkedin" class="font-serif text-[26px] leading-tight font-medium scroll-mt-20 sr-only">LinkedIn</h2>
+<p class="mt-2 text-[18px] leading-relaxed">Les dirigeants vous trouvent et voient votre rôle chez Axion-IA.com.</p>
+<p class="text-fg-soft mt-1 text-[18px]">Compter 15 minutes.</p>
+<p class="mt-2 text-[18px] leading-relaxed" data-avertissement="">LinkedIn n&#x27;accepte qu&#x27;une seule bannière : celle-ci est composée pour rester lisible sur ordinateur et sur téléphone.</p>
+<h3 class="mt-6 font-serif text-[22px] leading-snug font-medium">Le parcours pas à pas</h3>
+<ol class="mt-3 grid gap-4">
+<li class="text-[18px] leading-relaxed">
+<span class="text-fg-soft block font-bold">Étape 1</span>
+<span class="block font-bold">Téléchargez vos images</span>
+<span class="block">Votre bannière et votre photo de profil sont prêtes, à vos couleurs. La même bannière sert sur ordinateur et sur téléphone.</span>
+</li>
+<li class="text-[18px] leading-relaxed">
+<span class="text-fg-soft block font-bold">Étape 2</span>
+<span class="block font-bold">Changez votre photo de profil</span>
+<span class="block">Sur votre profil, touchez votre photo, puis « Ajouter une photo ».</span>
+<span class="text-fg-soft block">À repérer : votre photo, en haut à gauche de votre profil.</span>
+</li>
+<li class="text-[18px] leading-relaxed">
+<span class="text-fg-soft block font-bold">Étape 3</span>
+<span class="block font-bold">Posez votre bannière</span>
+<span class="block">Touchez le crayon sur l&#x27;image de fond, puis « Changer la photo ». Prenez la bannière téléchargée.</span>
+<span class="text-fg-soft block">À repérer : le crayon sur l&#x27;image de fond.</span>
+</li>
+<li class="text-[18px] leading-relaxed">
+<span class="text-fg-soft block font-bold">Étape 4</span>
+<span class="block font-bold">Ajoutez votre titre</span>
+<span class="block">Touchez le crayon de votre présentation. Dans « Titre », collez ce texte.</span>
+<span class="text-fg-soft block">À repérer : le crayon de votre présentation.</span>
+</li>
+<li class="text-[18px] leading-relaxed">
+<span class="text-fg-soft block font-bold">Étape 5</span>
+<span class="block font-bold">Ajoutez votre texte Infos</span>
+<span class="block">Dans « Infos », collez ce texte : il se termine par le lien d&#x27;Axion-IA.com.</span>
+</li>
+<li class="text-[18px] leading-relaxed">
+<span class="text-fg-soft block font-bold">Étape 6</span>
+<span class="block font-bold">Ajoutez le lien d&#x27;Axion-IA.com</span>
+<span class="block">Dans « Coordonnées », ajoutez l&#x27;adresse d&#x27;Axion-IA.com (https://axion-ia.com) dans « Site web », type Personnel.</span>
+</li>
+</ol>
+<h3 class="mt-8 font-serif text-[22px] leading-snug font-medium">Vos textes à copier</h3>
+<p class="text-fg-soft mt-1 text-[18px]">Copiez chaque texte tel quel dans le champ indiqué.</p>
+<div class="mt-4">
+<p class="text-[18px] font-bold">Champ « Titre » (220 caractères au plus)</p>
+<textarea readOnly="" rows="3" aria-label="LinkedIn : Titre" class="border-border bg-paper mt-3 block w-full min-w-0 rounded-xl border p-4 text-[18px] leading-relaxed" data-champ="titre">Avec Axion-IA.com · Formation et intégration de l&#x27;IA en entreprise</textarea>
+</div>
+<div class="mt-4">
+<p class="text-[18px] font-bold">Champ « Infos » (2600 caractères au plus)</p>
+<textarea readOnly="" rows="8" aria-label="LinkedIn : Infos" class="border-border bg-paper mt-3 block w-full min-w-0 rounded-xl border p-4 text-[18px] leading-relaxed" data-champ="long">Avec Axion-IA.com. Formation et intégration de l&#x27;IA. Une entreprise française, des collaborateurs dans toute la France. Axion-IA.com forme les équipes à l&#x27;IA et la branche sur les outils qu&#x27;elles utilisent déjà : devis, relances, factures, comptes rendus, plannings. L&#x27;outil prépare, la personne valide. Je présente Axion-IA.com aux dirigeants. Axion-IA.com établit le devis et réalise la mission ; son équipe suit le dossier jusqu&#x27;à la fin. Première étape : un premier échange, gratuit, En visio ou par téléphone, sans engagement. J&#x27;exerce sous mon propre statut professionnel. Axion-IA.com : https://axion-ia.com</textarea>
+</div>
+<div class="mt-4">
+<p class="text-[18px] font-bold">Le lien d&#x27;Axion-IA.com : Coordonnées → Site web</p>
+<input readOnly="" type="text" aria-label="LinkedIn : Le lien d&#x27;Axion-IA.com" class="border-border bg-paper mt-3 block w-full min-w-0 rounded-xl border p-4 text-[18px] leading-relaxed min-h-[48px]" data-lien-page="" value="https://axion-ia.com"/>
+</div>
+</section>
+</details>
+<details class="bg-paper border-border mt-4 min-w-0 rounded-2xl border p-5" data-detail-reseau="tiktok">
+<summary class="min-h-[48px] cursor-pointer text-[20px] font-bold">TikTok</summary>
+<section data-reseau-detail="tiktok" aria-labelledby="kit-tiktok" class="mt-4">
+<h2 id="kit-tiktok" class="font-serif text-[26px] leading-tight font-medium scroll-mt-20 sr-only">TikTok</h2>
+<p class="mt-2 text-[18px] leading-relaxed">Une présentation simple, pour qui vous découvre en vidéo.</p>
+<p class="text-fg-soft mt-1 text-[18px]">Compter 10 minutes.</p>
+<p class="mt-2 text-[18px] leading-relaxed" data-avertissement="">Le lien cliquable de TikTok s&#x27;ouvre aux comptes professionnels ou à partir de 1 000 abonnés.</p>
+<p class="mt-2 text-[18px] leading-relaxed" data-avertissement="">TikTok n&#x27;a pas de bannière : la publication épinglée en haut de votre profil en tient lieu.</p>
+<h3 class="mt-6 font-serif text-[22px] leading-snug font-medium">Le parcours pas à pas</h3>
+<ol class="mt-3 grid gap-4">
+<li class="text-[18px] leading-relaxed">
+<span class="text-fg-soft block font-bold">Étape 1</span>
+<span class="block font-bold">Téléchargez vos images</span>
+<span class="block">Votre photo de profil et votre image de présentation sont prêtes, à vos couleurs.</span>
+</li>
+<li class="text-[18px] leading-relaxed">
+<span class="text-fg-soft block font-bold">Étape 2</span>
+<span class="block font-bold">Changez votre photo</span>
+<span class="block">Sur votre profil, touchez « Modifier le profil », puis « Changer la photo ».</span>
+<span class="text-fg-soft block">À repérer : le bouton « Modifier le profil » sous votre nom.</span>
+</li>
+<li class="text-[18px] leading-relaxed">
+<span class="text-fg-soft block font-bold">Étape 3</span>
+<span class="block font-bold">Ajoutez votre bio</span>
+<span class="block">Dans « Bio », collez ce texte.</span>
+</li>
+<li class="text-[18px] leading-relaxed">
+<span class="text-fg-soft block font-bold">Étape 4</span>
+<span class="block font-bold">Ajoutez le lien d&#x27;Axion-IA.com</span>
+<span class="block">Si le champ « Site web » s&#x27;affiche, ajoutez-y ce lien : https://axion-ia.com. Sinon, remplacez la deuxième phrase de votre bio par : axion-ia.com.</span>
+</li>
+<li class="text-[18px] leading-relaxed">
+<span class="text-fg-soft block font-bold">Étape 5</span>
+<span class="block font-bold">Épinglez votre présentation</span>
+<span class="block">Publiez l&#x27;image en mode photo, puis épinglez-la sur votre profil.</span>
+</li>
+</ol>
+<h3 class="mt-8 font-serif text-[22px] leading-snug font-medium">Vos textes à copier</h3>
+<p class="text-fg-soft mt-1 text-[18px]">Copiez chaque texte tel quel dans le champ indiqué.</p>
+<div class="mt-4">
+<p class="text-[18px] font-bold">Champ « Bio » (80 caractères au plus)</p>
+<textarea readOnly="" rows="3" aria-label="TikTok : Bio" class="border-border bg-paper mt-3 block w-full min-w-0 rounded-xl border p-4 text-[18px] leading-relaxed" data-champ="court">Avec Axion-IA.com. Formation et intégration de l&#x27;IA.</textarea>
+</div>
+<div class="mt-4">
+<p class="text-[18px] font-bold">Le lien d&#x27;Axion-IA.com : Site web</p>
+<input readOnly="" type="text" aria-label="TikTok : Le lien d&#x27;Axion-IA.com" class="border-border bg-paper mt-3 block w-full min-w-0 rounded-xl border p-4 text-[18px] leading-relaxed min-h-[48px]" data-lien-page="" value="https://axion-ia.com"/>
+</div>
+</section>
+</details>
+<a href="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/supports" class="border-terracotta text-terracotta-deep mt-3 inline-flex min-h-[48px] items-center rounded-xl border-2 px-5 text-[18px] font-bold">Retour à Mes supports</a>
+<div data-liens-legaux="" class="text-fg-soft flex flex-wrap gap-x-5 text-[18px] border-border mt-10 border-t pt-4">
+<span class="sr-only">Informations légales</span>
+<a href="/fr/mentions-legales" target="_blank" rel="noreferrer noopener" referrerPolicy="no-referrer" class="inline-flex min-h-[48px] items-center underline underline-offset-4">Mentions légales<span class="sr-only"> (nouvel onglet)</span>
+</a>
+<a href="/fr/conditions-generales" target="_blank" rel="noreferrer noopener" referrerPolicy="no-referrer" class="inline-flex min-h-[48px] items-center underline underline-offset-4">CGV<span class="sr-only"> (nouvel onglet)</span>
+</a>
+<a href="/fr/politique-confidentialite" target="_blank" rel="noreferrer noopener" referrerPolicy="no-referrer" class="inline-flex min-h-[48px] items-center underline underline-offset-4">Confidentialité<span class="sr-only"> (nouvel onglet)</span>
+</a>
+</div>
+</main>
+<nav aria-label="Navigation de l&#x27;espace" class="bg-mocha fixed inset-x-0 bottom-0 z-20 grid h-[calc(64px+env(safe-area-inset-bottom))] auto-cols-fr grid-flow-col pb-[env(safe-area-inset-bottom)] min-[900px]:hidden max-[359px]:h-[calc(88px+env(safe-area-inset-bottom))] max-[359px]:auto-cols-auto max-[359px]:auto-rows-[44px] max-[359px]:grid-flow-row max-[359px]:grid-cols-3">
+<a href="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide" class="flex flex-col items-center justify-center gap-1 text-[11px] max-[359px]:gap-0.5 text-mocha-fg-muted">
+<svg class="h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z">
+</path>
+</svg>
+<span>Accueil</span>
+</a>
+<a href="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/entreprises" class="flex flex-col items-center justify-center gap-1 text-[11px] max-[359px]:gap-0.5 text-mocha-fg-muted">
+<svg class="h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M4 21V5h10v16M14 9h6v12M8 9h2M8 13h2M8 17h2">
+</path>
+</svg>
+<span>Entreprises</span>
+</a>
+<a href="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/mes-commissions" class="flex flex-col items-center justify-center gap-1 text-[11px] max-[359px]:gap-0.5 text-mocha-fg-muted">
+<svg class="h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M12 3v18M17 7H9.5a3 3 0 000 6h5a3 3 0 010 6H6">
+</path>
+</svg>
+<span>Commissions</span>
+</a>
+<a href="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/stats" class="flex flex-col items-center justify-center gap-1 text-[11px] max-[359px]:gap-0.5 text-mocha-fg-muted">
+<svg class="h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M4 20V10M10 20V4M16 20v-7M2 20h20">
+</path>
+</svg>
+<span>Stats</span>
+</a>
+<a href="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/challenge" class="flex flex-col items-center justify-center gap-1 text-[11px] max-[359px]:gap-0.5 text-mocha-fg-muted">
+<svg class="h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0zM17 6h3v2a3 3 0 01-3 3M7 6H4v2a3 3 0 003 3">
+</path>
+</svg>
+<span>Challenge</span>
+</a>
+<a href="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/documents" class="flex flex-col items-center justify-center gap-1 text-[11px] max-[359px]:gap-0.5 text-mocha-fg-muted">
+<svg class="h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M6 2h9l5 5v15H6zM14 2v6h6">
+</path>
+</svg>
+<span>Documents</span>
+</a>
+</nav>
+</div>
+<script>addEventListener("submit",function(a){if(!a.defaultPrevented){var c=a.target,d=a.submitter,e=c.action,b=d;if(d){var f=d.getAttribute("formAction");null!=f&&(e=f,b=null)}"javascript:throw new Error('React form unexpectedly submitted.')"===e&&(a.preventDefault(),b?(a=document.createElement("input"),a.name=b.name,a.value=b.value,b.parentNode.insertBefore(a,b),b=new FormData(c),a.parentNode.removeChild(a)):b=new FormData(c),a=c.ownerDocument||c,(a.$$reactFormReplay=a.$$reactFormReplay||[]).push(c,d,b))}});</script>

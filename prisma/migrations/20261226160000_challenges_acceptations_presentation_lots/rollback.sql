@@ -6,13 +6,17 @@
 -- Seul objet retiré : l'index partiel « une prime ordinaire » (aucune donnée). Renommé, il interdirait une deuxième
 -- prime de présentation après une repose.
 -- REFUSÉ EN ENTIER, sans rien changer, s'il existe une prime de présentation, une correction, un lot ou une décision
--- à la main en cours : l'ancien code paierait autre chose. Il faut alors corriger vers l'avant.
+-- à la main en cours, un challenge publié qui exige l'acceptation ou un versement daté plus tard : l'ancien code
+-- paierait autre chose. Il faut alors corriger vers l'avant.
+-- Après une remise (migration.sql rejouée), les tables et colonnes neuves sont VIDES : recopier à la main les lignes
+-- `_r1226b` (acceptations, présentations, lots, enveloppes, `acceptation_requise`) avant de rallumer quoi que ce soit.
 -- Les lignes mises de côté (`_r1226b`) restent des données personnelles : une demande d'accès ou d'effacement
 -- se traite alors aussi à la main sur ces tables.
 -- La migration reste inscrite comme appliquée : pour la remettre, rejouer migration.sql à la main. Ne se joue
 -- qu'UNE fois.
 BEGIN;
-LOCK TABLE "challenges_primes" IN ACCESS EXCLUSIVE MODE;
+LOCK TABLE "challenges_apporteur", "challenges_primes", "challenges_primes_versements", "challenges_remises_lots",
+  "challenges_decisions_journees" IN ACCESS EXCLUSIVE MODE;
 DO $$
 BEGIN
   IF EXISTS (SELECT 1 FROM "challenges_primes" WHERE "presente_id" IS NOT NULL) THEN
@@ -20,8 +24,10 @@ BEGIN
   END IF;
   IF EXISTS (SELECT 1 FROM "challenges_primes" WHERE "montant_corrige_ht_cents" IS NOT NULL AND "statut" IN ('a_valider', 'validee'))
     OR EXISTS (SELECT 1 FROM "challenges_remises_lots" WHERE "statut" <> 'refuse')
-    OR EXISTS (SELECT 1 FROM "challenges_decisions_journees" WHERE "annulee_le" IS NULL) THEN
-    RAISE EXCEPTION 'retour arrière refusé : corrections, lots ou décisions à la main en cours, corriger vers l''avant';
+    OR EXISTS (SELECT 1 FROM "challenges_decisions_journees" WHERE "annulee_le" IS NULL)
+    OR EXISTS (SELECT 1 FROM "challenges_apporteur" WHERE "acceptation_requise" AND "statut" = 'publie')
+    OR EXISTS (SELECT 1 FROM "challenges_primes_versements" WHERE "payable_le" > CURRENT_DATE AND "statut" = 'a_valider') THEN
+    RAISE EXCEPTION 'retour arrière refusé : corrections, lots, décisions, acceptations ou dates de versement en cours, corriger vers l''avant';
   END IF;
 END;
 $$;
@@ -67,6 +73,7 @@ ALTER TABLE "challenges_primes" RENAME COLUMN "corrigee_at" TO "corrigee_at_r122
 ALTER TABLE "challenges_acceptations" RENAME CONSTRAINT "challenges_acceptations_pkey" TO "challenges_acceptations_pkey_r1226b";
 ALTER TABLE "challenges_acceptations" RENAME CONSTRAINT "challenges_acceptations_version_check" TO "challenges_acceptations_version_check_r1226b";
 ALTER TABLE "challenges_acceptations" RENAME CONSTRAINT "challenges_acceptations_canal_check" TO "challenges_acceptations_canal_check_r1226b";
+ALTER TABLE "challenges_acceptations" RENAME CONSTRAINT "challenges_acceptations_ip_videe_check" TO "challenges_acceptations_ip_videe_check_r1226b";
 ALTER TABLE "challenges_acceptations" RENAME CONSTRAINT "challenges_acceptations_courriel_check" TO "challenges_acceptations_courriel_check_r1226b";
 ALTER INDEX "challenges_acceptations_une_par_version_key" RENAME TO "challenges_acceptations_une_par_version_key_r1226b";
 ALTER INDEX "challenges_acceptations_apporteur_id_idx" RENAME TO "challenges_acceptations_apporteur_id_idx_r1226b";

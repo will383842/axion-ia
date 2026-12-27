@@ -133,8 +133,8 @@ async function plansDePagesDeLIndex(
  * FRAÎCHEUR : les plans sont servis avec `s-maxage=600, stale-while-revalidate=3600` derrière Cloudflare
  * et la publication ne les purge pas. Une requête portant un paramètre unique ne correspond à aucune entrée
  * du cache Cloudflare : les routes `force-dynamic` (blog, actualités, connaissances, vidéos, images)
- * répondent d'après la base du moment. ⚠️ Les plans `/sitemap/*.xml` (`qr`, `equipe`) sortent de la route
- * de métadonnées en ISR (86 400 s) : le paramètre ne contourne PAS ce cache, ces plans peuvent être plus
+ * répondent d'après la base du moment (`sitemaps/equipe.xml` aussi). ⚠️ Les plans `/sitemap/*.xml` (`qr`) sortent
+ * de la route de métadonnées en ISR (86 400 s) : le paramètre ne contourne PAS ce cache, ces plans peuvent être plus
  * vieux que la publication — ils ne sont donc pas contrôlés ici (voir `PLANS_ISR`).
  *
  * CHARGE : l'index et chaque plan sont gardés `CACHE_PLANS_MS` dans le worker, pour qu'un lot d'épingles
@@ -205,7 +205,7 @@ export async function controlerPublication(
   }
   const analyse = page.statut === 200 ? analyserHtml(page.corps, page.enTeteRobots) : null;
   let dansPlan: boolean | null = null;
-  // Plans ISR (qr, equipe) : non contrôlés ici, jamais comptés « indisponibles » (choix, pas panne).
+  // Plans ISR (qr) : non contrôlés ici, jamais comptés « indisponibles » (choix, pas panne).
   const planControle = !PLANS_ISR.includes(job.type);
   if (analyse !== null && planControle) {
     const cle = normaliserUrl(job.url);

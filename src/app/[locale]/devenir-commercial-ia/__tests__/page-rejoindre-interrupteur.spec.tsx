@@ -55,7 +55,7 @@ describe("/devenir-commercial-ia — interrupteur page_rejoindre", () => {
     expect(h).not.toContain("data-page-rejoindre");
     expect(h).not.toContain("Qui est dans votre région");
     const m = await generateMetadata({ params: Promise.resolve({ locale: "fr" }) });
-    expect(JSON.stringify(m.title)).toContain("Rejoindre l'équipe Axion-IA.com");
+    expect(JSON.stringify(m.title)).toContain("Devenir apporteur d’affaires IA · Axion-IA.com");
   });
 
   it("allumé : nouvelle page et métadonnées v8, même adresse", async () => {
@@ -64,7 +64,7 @@ describe("/devenir-commercial-ia — interrupteur page_rejoindre", () => {
     expect(h).toContain("data-page-rejoindre");
     expect(h).toContain("Devenez apporteur d’affaires");
     const m = await generateMetadata({ params: Promise.resolve({ locale: "fr" }) });
-    expect(JSON.stringify(m.title)).toContain("Devenir apporteur d’affaires chez Axion-IA.com");
+    expect(JSON.stringify(m.title)).toContain("Devenir apporteur d’affaires IA · Axion-IA.com");
     expect(m.alternates?.canonical).toMatch(/\/fr\/devenir-commercial-ia$/);
   });
 });

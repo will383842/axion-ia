@@ -96,7 +96,6 @@ vi.mock("@/features/apporteurs-reseau/challenge-donnees", () => ({
 }));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
-    challengePalier: { findMany: async () => [] },
     challengePrime: {
       count: async () => h.nbAValider,
       findMany: async () => [

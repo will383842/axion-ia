@@ -1,5 +1,5 @@
 // Feuille « J'ai essayé, pas de réponse ». Serveur, formulaire natif (marche sans JavaScript). L'action est reçue en prop.
-import { Feuille } from "../../_v10/blocs/Feuille";
+import { Feuille } from "../../_communs/Feuille";
 import { Cachés, Comment, Quand } from "./champs-appel";
 import { BoutonEnvoi } from "./IlotAppel";
 import { PiegeFeuille } from "./PiegeFeuille";

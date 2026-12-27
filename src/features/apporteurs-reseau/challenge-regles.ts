@@ -163,11 +163,7 @@ type RegleFigee = Pick<
  * (JSON à clés ordonnées) du titre, des dates, du produit, du critère, du seuil, de la prime et
  * du règlement. Ce que l'encart affiche et ce que le calcul de la prime lira est couvert.
  */
-export function empreinteChallenge(
-  c: RegleFigee,
-  /** Les niveaux, du plus bas au plus haut : dans l'empreinte SEULEMENT s'il y en a plus d'un. */
-  paliers: ReadonlyArray<{ marche: number; seuil: number; montantHtCents: number }> = [],
-): string {
+export function empreinteChallenge(c: RegleFigee): string {
   // `affiche` n'entre dans la forme canonique QUE s'il y a des cartes : l'empreinte d'un challenge
   // sans carte reste celle d'avant l'affiche (les challenges déjà publiés ne changent pas).
   const affiche = afficheCanonique(c.affiche);
@@ -182,9 +178,6 @@ export function empreinteChallenge(
     primeHtCents: c.primeHtCents,
     reglement: c.reglement,
     ...(affiche ? { affiche } : {}),
-    ...(paliers.length > 1
-      ? { paliers: paliers.map((p) => [p.marche, p.seuil, p.montantHtCents]) }
-      : {}),
   });
   return createHash("sha256").update(canonique, "utf8").digest("hex");
 }
@@ -192,9 +185,8 @@ export function empreinteChallenge(
 /** Vrai si l'empreinte enregistrée est celle de la règle telle qu'elle est lue maintenant. */
 export function verifierEmpreinteChallenge(
   c: RegleFigee & { reglementSha256: string | null },
-  paliers: Parameters<typeof empreinteChallenge>[1] = [],
 ): boolean {
-  return c.reglementSha256 !== null && c.reglementSha256 === empreinteChallenge(c, paliers);
+  return c.reglementSha256 !== null && c.reglementSha256 === empreinteChallenge(c);
 }
 
 /** Deux périodes (bornes incluses) se recouvrent-elles ? */
@@ -581,7 +573,7 @@ export function prixCiteSansEtreLu(reglement: string, primesHtCents: readonly nu
   if ([...t.matchAll(new RegExp(MONTANT, "g"))].some((m) => !connus.has(enCents(m[1]!, m[2]))))
     return true;
   // Le calcul est en HT : un montant TTC serait lu de travers.
-  if (new RegExp(`${MONTANT} ?ttc`).test(t)) return true;
+  if (/\bttc\b|\bt\.t\.c\b|toutes taxes comprises/.test(t)) return true;
   // La phrase du prix minimum est lue ; toute AUTRE condition de prix ne l'est pas.
   const phraseLue = new RegExp(
     String.raw`[^.]*prix net[^.€]{0,120}?(?:au moins|au minimum|supérieur ou égal à) ${MONTANT}`,
