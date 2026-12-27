@@ -4,7 +4,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { extractText, getDocumentProxy } from "unpdf";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const h = vi.hoisted(() => ({ aTaire: false }));
+const h = vi.hoisted(() => ({ aTaire: false, niveaux: false }));
 
 const REGLEMENT =
   "Une Journée compte seulement si son prix net facturé, remises déduites, est d'au moins 777 € HT. Chaque niveau atteint est versé au plus tard le 9 juin 2031.";
@@ -66,17 +66,20 @@ vi.mock("../challenge-donnees", async (original) => ({
     debutLe: "2031-03-01",
     finLe: "2031-03-31",
     ...(h.aTaire ? { aTaire: true } : {}),
+    ...(h.niveaux ? { niveaux: NIVEAUX } : {}),
   }),
 }));
 
 import Page from "@/app/[locale]/(admin)/[adminPrefix]/apporteurs/challenges/[id]/page";
 
 import { modeleAffiche } from "../challenge-affiche";
-import { rendreAffichePdf } from "../challenge-affiche-pdf";
+import { pdfDemande, rendreAffichePdf } from "../challenge-affiche-pdf";
 import { lireAfficheChallenge } from "../challenge-donnees";
+import { lier } from "../supports/challenge-paliers/mise-en-forme";
 
 beforeEach(() => {
   h.aTaire = false;
+  h.niveaux = false;
   vi.stubEnv("APPORTEUR_CHALLENGES_PALIERS_ENABLED", "true");
 });
 afterEach(() => vi.unstubAllEnvs());
@@ -111,4 +114,36 @@ describe("protections de l'affiche à plusieurs niveaux", () => {
     const { text } = await extractText(pdf, { mergePages: true });
     expect(text.replace(/\s+/g, " ").match(/HT en tout/g)).toHaveLength(NIVEAUX.length + 1);
   }, 60_000);
+
+  it("fiche console : les deux liens de la fiche à plusieurs niveaux, aucun à un seul", async () => {
+    expect(await ficheConsole()).not.toContain("doc=fiche");
+    h.niveaux = true;
+    const html = await ficheConsole();
+    expect(html).toContain('/affiche/pdf?doc=fiche"');
+    expect(html).toContain("/affiche/pdf?doc=fiche&amp;sortie=imprimeur&amp;dl=1");
+  });
+
+  it("la fiche servie : « HT en tout » partout, 210 mm au bureau, 216 mm à l'imprimeur", async () => {
+    const vue = (await lireAfficheChallenge(BASE.id, "2031-03-10"))!;
+    for (const [sortie, largeur] of [
+      ["bureau", 210],
+      ["imprimeur", 216],
+    ] as const) {
+      const r = await pdfDemande(
+        modeleAffiche(vue),
+        vue.debutLe,
+        `http://x/pdf?doc=fiche&sortie=${sortie}`,
+      );
+      const pdf = await getDocumentProxy(new Uint8Array(await r!.arrayBuffer()));
+      const { width } = (await pdf.getPage(1)).getViewport({ scale: 1 });
+      expect(Math.round((width * 25.4) / 72)).toBe(largeur);
+      const { text } = await extractText(pdf, { mergePages: true });
+      expect(text.replace(/\s+/g, " ").match(/HT en tout/g)).toHaveLength(NIVEAUX.length + 1);
+    }
+  }, 60_000);
+
+  it("« Journée IA » ne se coupe jamais en fin de ligne", () => {
+    expect(lier("À partir de 1 Journée IA")).toContain("1\u00a0Journée\u00a0IA");
+    expect(lier("À partir de 3 Journées IA")).toContain("3\u00a0Journées\u00a0IA");
+  });
 });
