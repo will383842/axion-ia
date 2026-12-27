@@ -123,6 +123,13 @@ const MONTANT_AVEC_OU_SANS_SEPARATEUR = PATTERN_AMOUNT_EUR.source.replace(
   "(?:\\d{4,}|\\d{1,3}(?:[\\s.,]\\d{3})*)",
 );
 
+/**
+ * Suite d'un mot dont « Eur » n'est que le début : « 2025 Eurostat », « 2026 Européennes », « 2024 EURL ».
+ * Liste fermée : un montant collé à la suite (« 3500 eurosHT », « 3500 EURTTC ») reste lu comme un prix.
+ */
+const SUITE_DE_MOT_EN_EUR =
+  /^(?:op|ostat|onext|ofound|ozone|ocode|or[ée]gion|atom|l\b|e\b|[êe]ka)/i;
+
 /** Montant en euros d'un texte capturé (« 35 M€ », « 7,5 M€ », « 35 000 000 € ») ; NaN si illisible. */
 function montantEnEuros(raw: string): number {
   const brut = raw.toLowerCase();
@@ -172,6 +179,7 @@ export function findNonSsotPrices(
   while ((m = re.exec(norme)) !== null) {
     const raw = m[0];
     if (!isEuro(raw)) continue; // ignore $ / USD
+    if (/eur$/i.test(raw) && SUITE_DE_MOT_EN_EUR.test(norme.slice(re.lastIndex))) continue;
     // « 1490,00 € » vaut 1490, pas 149000.
     const entier = raw.replace(/[.,]00(?=\s*(?:€|eur))/i, "");
     const value = Number.parseInt(entier.replace(/[^\d]/g, ""), 10);
