@@ -6,6 +6,7 @@
 // elle reste hors `.p27`, pour garder exactement son rendu. Chaque `.p27` reçoit `STYLE_TYPO`, car le
 // socle y repose ses propres `--fs-*` (sans cela, la taille des titres changerait).
 import Image from "next/image";
+import LienComplet from "next/link";
 import type { ReactNode } from "react";
 import { Link } from "@/i18n/navigation";
 import {
@@ -272,9 +273,10 @@ export function PageRejoindre({ presence }: { presence: ReadonlyArray<PresenceRe
               </li>
               {[...liensComprendre(), ...liensCommission()].map((l) => (
                 <li key={l.href}>
-                  <Link href={l.href as never} prefetch={false}>
+                  {/* Adresse déjà complète (/fr/…) : le Link d'i18n ajouterait la langue une seconde fois. */}
+                  <LienComplet href={l.href} prefetch={false}>
                     {l.libelle}
-                  </Link>
+                  </LienComplet>
                 </li>
               ))}
             </ul>

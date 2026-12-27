@@ -317,7 +317,8 @@ async function passage(deps: DepsHorloge): Promise<IssuePassage> {
   // Une page qui doit rester fermée est visible, confirmé : arrêt, reprise à la main seulement.
   const visibles = new Set(pagesFermeesVisibles(confirmes));
   if (visibles.size > 0) {
-    if (mode !== "arret") await deps.arreter();
+    // Toujours appelé : le mode a pu changer pendant le contrôle ; déjà à l'arrêt, rien n'est écrit.
+    await deps.arreter();
     noter(CLE_OUVERTURE_AUTO, { mode: "arret" });
     mode = "arret";
     await prevenir(

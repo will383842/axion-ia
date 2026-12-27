@@ -1,12 +1,13 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const h = vi.hoisted(() => ({ upsertTx: vi.fn(), upsert: vi.fn(), journal: vi.fn() }));
+const h = vi.hoisted(() => ({ upsertTx: vi.fn(), lu: vi.fn(), upsert: vi.fn(), journal: vi.fn() }));
 vi.mock("@/server/journal/journaliser", () => ({ journaliser: h.journal }));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     setting: { upsert: h.upsert },
-    $transaction: (f: (t: unknown) => Promise<unknown>) => f({ setting: { upsert: h.upsertTx } }),
+    $transaction: (f: (t: unknown) => Promise<unknown>) =>
+      f({ setting: { upsert: h.upsertTx, findUnique: h.lu } }),
   },
 }));
 
@@ -27,6 +28,14 @@ describe("arrêt automatique des ouvertures", () => {
       changes: { apres: "arret" },
     });
     expect(h.upsertTx.mock.calls[0]![0]).toMatchObject(ARRET);
+    expect(h.upsert).not.toHaveBeenCalled();
+  });
+
+  it("déjà à l'arrêt en base : ni trace ni écriture", async () => {
+    h.lu.mockResolvedValueOnce({ value: { mode: "arret" } });
+    await arreterOuverturePages();
+    expect(h.journal).not.toHaveBeenCalled();
+    expect(h.upsertTx).not.toHaveBeenCalled();
     expect(h.upsert).not.toHaveBeenCalled();
   });
 

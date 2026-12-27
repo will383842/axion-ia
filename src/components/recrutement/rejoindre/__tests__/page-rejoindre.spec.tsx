@@ -3,11 +3,15 @@ import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
 vi.mock("@/i18n/navigation", () => ({
-  Link: ({ href, children, ...rest }: { href: string; children?: ReactNode }) => (
-    <a href={href} {...rest}>
-      {children}
-    </a>
-  ),
+  // Le vrai Link ajoute la langue : une adresse déjà en /fr/ sortirait en /fr/fr/.
+  Link: ({ href, children, ...rest }: { href: string; children?: ReactNode }) => {
+    if (/^\/fr(\/|$)/.test(href)) throw new Error(`langue en double : ${href}`);
+    return (
+      <a href={href} {...rest}>
+        {children}
+      </a>
+    );
+  },
 }));
 
 import { liensCommission, liensComprendre } from "@/features/pages-apporteurs/liens-entree";

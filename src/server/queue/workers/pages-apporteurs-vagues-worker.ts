@@ -10,13 +10,17 @@ import { captureWorkerError } from "@/server/queue/lib/sentry-worker";
 
 export const PAGES_APPORTEURS_VAGUES_QUEUE_NAME = "pages-apporteurs-vagues";
 
-/** L'arrêt passe toujours : si la trace échoue, le réglage est écrit seul et l'échec est signalé. */
+/**
+ * Déjà à l'arrêt en base (clic pendant le contrôle) : rien à écrire, l'auteur de l'arrêt est gardé. Sinon l'arrêt
+ * passe toujours : si la trace échoue, le réglage est écrit seul et l'échec est signalé.
+ */
 export async function arreterOuverturePages(): Promise<void> {
-  const [{ prisma }, { journaliser }, { CLE_OUVERTURE_AUTO: key }] = await Promise.all([
-    import("@/lib/prisma"),
-    import("@/server/journal/journaliser"),
-    import("@/features/pages-apporteurs/vagues/etat"),
-  ]);
+  const [{ prisma }, { journaliser }, { CLE_OUVERTURE_AUTO: key, lireModePages }] =
+    await Promise.all([
+      import("@/lib/prisma"),
+      import("@/server/journal/journaliser"),
+      import("@/features/pages-apporteurs/vagues/etat"),
+    ]);
   const value = { mode: "arret" };
   const reglage = {
     where: { key },
@@ -25,6 +29,8 @@ export async function arreterOuverturePages(): Promise<void> {
   };
   try {
     await prisma.$transaction(async (tx) => {
+      const actuel = await tx.setting.findUnique({ where: { key }, select: { value: true } });
+      if (lireModePages(actuel?.value) === "arret") return;
       await journaliser(
         tx,
         {
@@ -37,8 +43,8 @@ export async function arreterOuverturePages(): Promise<void> {
       );
       await tx.setting.upsert(reglage);
     });
-  } catch {
-    console.error("[pages-apporteurs-vagues] arrêt non tracé au journal, réglage écrit seul");
+  } catch (e) {
+    console.error("[pages-apporteurs-vagues] arrêt non tracé au journal, réglage écrit seul", e);
     await prisma.setting.upsert(reglage);
   }
 }
