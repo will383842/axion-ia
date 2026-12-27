@@ -291,6 +291,40 @@ describe("✅ les cas LÉGITIMES de plusieurs factures restent possibles", () =>
     expect(d.create).toHaveBeenCalledTimes(1);
   });
 
+  it.each([
+    [
+      "avoir total : la créance redevient facturable",
+      [{ statut: "emise", montantHtCents: -50000 }],
+      true,
+    ],
+    ["avoir partiel : refus", [{ statut: "emise", montantHtCents: -49999 }], false],
+  ])("créance déjà rattachée à une facture, %s", async (_n, avoirs, permis) => {
+    const f = facture({ id: "f-ent", numero: "AXI-FACT-2026-051", montantHtCents: 50000, avoirs });
+    const [dossier] = dossierSubroge("f-opco");
+    const [opco, entreprise] = dossier!.payeurs;
+    etat.session = sessionDirecte({
+      financementType: "opco",
+      opcoStatut: "accord_recu",
+      opcoSubrogation: true,
+      numeroDossierOpco: "ATL-1",
+      dossiersFinancement: [
+        {
+          ...dossier,
+          payeurs: [opco, { ...entreprise, factureFormationId: "f-ent", factureFormation: f }],
+        },
+      ],
+    });
+    etat.factures = [facture({ id: "f-opco" }), f];
+    const r = await generer();
+    expect("data" in r, JSON.stringify(r)).toBe(permis);
+    if (permis) {
+      expect(d.payeurUpdate).toHaveBeenCalledWith({
+        where: { id: "cr-ent" },
+        data: { factureFormationId: "f-new-1" },
+      });
+    }
+  });
+
   it("🔴 mais une facture GLOBALE, rattachée à aucune créance, bloque la facture d'une créance", async () => {
     etat.session = sessionDirecte({
       financementType: "opco",

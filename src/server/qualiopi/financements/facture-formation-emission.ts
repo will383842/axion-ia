@@ -290,6 +290,13 @@ async function emettreSansVerrou(
               payeurNom: true,
               montantAttenduCents: true,
               factureFormationId: true,
+              factureFormation: {
+                select: {
+                  statut: true,
+                  montantHtCents: true,
+                  avoirs: { select: { statut: true, montantHtCents: true, gesteCommercial: true } },
+                },
+              },
             },
           },
         },
@@ -474,7 +481,12 @@ async function emettreSansVerrou(
     trainingSession.sessionReporteeId ?? null,
     trainingSession.devisId ?? null,
   );
-  const { creances, imputees } = imputerFacturesAvantReport(dossier?.payeurs ?? [], avantReport);
+  // Une créance garde le lien vers sa facture même annulée par un avoir total : elle est alors de
+  // nouveau à facturer, et `rattacherCreance` la liera à la nouvelle facture.
+  const payeurs = (dossier?.payeurs ?? []).map(({ factureFormation, ...c }) =>
+    factureFormation && !factureVivante(factureFormation) ? { ...c, factureFormationId: null } : c,
+  );
+  const { creances, imputees } = imputerFacturesAvantReport(payeurs, avantReport);
   const dossierId = dossier?.id ?? null;
   const choix = choisirCreancePourFacture(creances, destinataire);
 

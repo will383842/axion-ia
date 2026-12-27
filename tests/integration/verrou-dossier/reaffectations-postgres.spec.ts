@@ -1164,6 +1164,31 @@ describe("une session facturée globalement ne se facture pas une seconde fois p
     });
   });
 
+  it("créance facturée puis annulée par un avoir total : elle se refacture, une seule fois", async () => {
+    const e = await place(false);
+    await enSubrogation(e.sessionId);
+    const premiere = await facturerA(e.sessionId, "opco");
+    if (!("data" in premiere)) throw new Error(premiere.error);
+    await facture(e, { avoirDeId: premiere.data.factureId, ht: -60_000, geste: true });
+    expect(await facturerA(e.sessionId, "opco")).toHaveProperty("error");
+    await prisma.factureFormation.deleteMany({ where: { avoirDeId: premiere.data.factureId } });
+    await facture(e, { avoirDeId: premiere.data.factureId, ht: -60_000 });
+    const seconde = await facturerA(e.sessionId, "opco");
+    if (!("data" in seconde)) throw new Error(seconde.error);
+    // La créance suit la nouvelle facture ; l'ancienne reste liée à son dossier.
+    const [creance] = await prisma.dossierPayeur.findMany({
+      where: { payeurType: "opco_subroge", dossier: { trainingSessionId: e.sessionId } },
+    });
+    expect(creance?.factureFormationId).toBe(seconde.data.factureId);
+    expect(
+      await prisma.factureFormation.count({
+        where: { sessionId: e.sessionId, avoirDeId: null, dossierFinancementId: { not: null } },
+      }),
+    ).toBe(2);
+    expect(await facturerA(e.sessionId, "opco")).toHaveProperty("error");
+    expect(await facturerA(e.sessionId, "entreprise")).toHaveProperty("data");
+  });
+
   describe("facturer un devis dont des places sont déjà facturées", () => {
     const facturerDevis = (devisId: string) => genererFactureDepuisDevisAction({ devisId });
     const acompteDevis = (devisId: string, acomptePercent: number) =>
