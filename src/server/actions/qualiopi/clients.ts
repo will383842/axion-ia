@@ -482,6 +482,8 @@ export async function createClientAction(
     targetId: resultat.id,
     changes: {
       numero: resultat.numero,
+      // Type de départ de la fiche. Absent de la saisie : la valeur par défaut de la base.
+      type: v.type ?? "entreprise",
       raisonSociale: v.raisonSociale,
       opcoIdentifie,
       ...(opcoTypeInfere !== null ? { opco: opcoTypeInfere } : {}),
@@ -1000,12 +1002,38 @@ const changerTypeSchema = z.object({
 /** Les modèles de pièces lus par `compterPiecesClient`, tels que `tx` les expose. */
 type TxPieces = Prisma.TransactionClient & BasePieces;
 
+/** La trace d'un changement de type n'a pas pu être écrite : la transaction est annulée. */
+class ErreurTraceChangementType extends Error {
+  constructor() {
+    super(
+      "Le type n'a pas été changé : la trace du changement n'a pas pu être enregistrée. Aucune modification faite. Réessayez ; si le refus persiste, signalez-le.",
+    );
+    this.name = "ErreurTraceChangementType";
+  }
+}
+
+/** Joue une étape de la trace ; en échec, un refus lisible (l'erreur d'origine peut citer un nom). */
+async function exigerTraceChangementType<T>(etape: () => Promise<T>): Promise<T> {
+  try {
+    return await etape();
+  } catch (err) {
+    console.error(
+      "[qualiopi.client.type_change] type non changé, trace impossible :",
+      err instanceof Error ? err.name : "erreur",
+    );
+    throw new ErreurTraceChangementType();
+  }
+}
+
 /**
  * Change le type « particulier / entreprise » d'une fiche SANS pièce.
  *
  * Écrit `type` et `raisonSociale`, rien d'autre : ni les personnes, ni les champs d'employeur
  * (vers « particulier », s'il en reste, c'est un refus — rien n'est effacé). La synchro vers le
  * CRM Pro n'est pas appelée ici : le balayage du worker prend la fiche au passage suivant.
+ *
+ * La trace `qualiopi.client.type_change` est écrite DANS la transaction et exigée : pas de
+ * changement sans trace, pas de trace sans changement (ADR 0086, point 7).
  */
 export async function changerTypeClientAction(
   input: z.input<typeof changerTypeSchema>,
@@ -1030,6 +1058,8 @@ export async function changerTypeClientAction(
 
   let resultat;
   try {
+    // Lu AVANT la transaction : les en-têtes n'ont pas à allonger les verrous.
+    const contexte = await exigerTraceChangementType(contexteRequeteQualiopi);
     resultat = await prisma.$transaction(async (db) => {
       const tx = db as TxPieces;
       // ORDRE DES VERROUS, le même que `updateClientAction` et que la création : le SIREN
@@ -1110,13 +1140,37 @@ export async function changerTypeClientAction(
           ...(sirenAEcrire !== undefined ? { siren: sirenAEcrire } : {}),
         },
       });
+      // La trace, exigée : si elle échoue, le changement est annulé et aucun fait n'est émis.
+      await exigerTraceChangementType(() =>
+        journaliser(
+          tx,
+          {
+            action: "qualiopi.client.type_change",
+            targetType: "Client",
+            targetId: id,
+            changes: {
+              typeAvant: fiche.type,
+              typeApres: type,
+              // Pour un particulier, la « raison sociale » est le NOM d'une personne : jamais
+              // recopié au journal. Seule une raison sociale d'entreprise (publique) y figure ;
+              // sinon on n'écrit qu'un drapeau. Les lignes DÉJÀ écrites restent telles quelles.
+              ...(fiche.type === "entreprise" ? { raisonSocialeAvant: fiche.raisonSociale } : {}),
+              ...(type === "entreprise" ? { raisonSocialeApres: raisonSociale } : {}),
+              ...(fiche.type !== "entreprise" || type !== "entreprise"
+                ? { nomDePersonneNonRecopie: true }
+                : {}),
+              // Donnée d'entreprise, publique : elle peut figurer au journal.
+              ...(sirenAEcrire !== undefined ? { siren: sirenAEcrire } : {}),
+              ...(motif !== undefined && motif !== "" ? { motif } : {}),
+              ...(accesRetires > 0 ? { accesEspaceClientRetires: accesRetires } : {}),
+            },
+            session,
+          },
+          { exiger: true, contexte: () => contexte },
+        ),
+      );
       await emettreFaitClient(tx, id, { avant });
-      return {
-        ok: true,
-        typeAvant: fiche.type,
-        raisonSocialeAvant: fiche.raisonSociale,
-        accesRetires,
-      } as const;
+      return { ok: true } as const;
     });
   } catch (e) {
     if (e instanceof ErreurSirenDejaPris) {
@@ -1127,34 +1181,10 @@ export async function changerTypeClientAction(
           "« Fusionner cette fiche » pour regrouper les deux : une entreprise n'a qu'une fiche.",
       };
     }
+    if (e instanceof ErreurTraceChangementType) return { error: e.message };
     throw e;
   }
   if ("error" in resultat) return { error: resultat.error };
-
-  await logQualiopiActivity({
-    action: "qualiopi.client.type_change",
-    targetType: "Client",
-    targetId: id,
-    changes: {
-      typeAvant: resultat.typeAvant,
-      typeApres: type,
-      // Pour un particulier, la « raison sociale » est le NOM d'une personne : jamais recopié au
-      // journal. Seule une raison sociale d'entreprise (publique) y figure ; sinon on n'écrit
-      // qu'un drapeau. Les lignes DÉJÀ écrites restent telles quelles : on ne purge rien ici.
-      ...(resultat.typeAvant === "entreprise"
-        ? { raisonSocialeAvant: resultat.raisonSocialeAvant }
-        : {}),
-      ...(type === "entreprise" ? { raisonSocialeApres: raisonSociale } : {}),
-      ...(resultat.typeAvant !== "entreprise" || type !== "entreprise"
-        ? { nomDePersonneNonRecopie: true }
-        : {}),
-      // Donnée d'entreprise, publique : elle peut figurer au journal.
-      ...(sirenAEcrire !== undefined ? { siren: sirenAEcrire } : {}),
-      ...(motif !== undefined && motif !== "" ? { motif } : {}),
-      ...(resultat.accesRetires > 0 ? { accesEspaceClientRetires: resultat.accesRetires } : {}),
-    },
-    session,
-  });
 
   revalidatePath(adminPath("fr", `qualiopi/clients/${id}`));
   revalidatePath(adminPath("fr", `qualiopi/clients/${id}/edit`));

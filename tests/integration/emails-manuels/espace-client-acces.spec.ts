@@ -1004,6 +1004,13 @@ describe("ce que la fiche a fermé ne revit pas", () => {
       });
     await passer("particulier", "Camille Dupré");
     expect(await ouvert(vise)).toEqual(NON);
+    const traces = await prisma.activityLog.findMany({
+      where: { action: "qualiopi.client.type_change", targetId: a.id },
+      select: { changes: true },
+    });
+    expect(traces).toMatchObject([
+      { changes: { typeApres: "particulier", accesEspaceClientRetires: 2 } },
+    ]);
     await passer("entreprise", `${MARQUE} revenue`);
     expect(await Promise.all([vise, lecteur, voisin].map(ouvert))).toEqual([NON, NON, OUI]);
     for (const m of [vise, lecteur]) {
