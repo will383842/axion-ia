@@ -234,9 +234,10 @@
           }
         ],
         "paragraphes": [
-          "Certaines professions suivent des règles propres sur ce type de revenu. Avant de vous lancer, vérifiez auprès de votre ordre ou de votre organisme.",
-          "Cette page n'affirme rien sur votre statut. Elle indique seulement ce qu'Axion-IA.com demande pour signer : un SIREN actif."
-        ]
+          "Certaines professions encadrent ce type de revenu : interrogez votre ordre ou votre organisme avant de vous lancer.",
+          "Ensuite, un SIREN actif suffit pour signer."
+        ],
+        "dessin": "contrat"
       }
     }
   ],
@@ -305,7 +306,7 @@
     },
     {
       "question": "Une société qui vend en B2B peut-elle ajouter cette activité à la sienne ?",
-      "reponse": "Oui, elle signe avec son propre SIREN et garde ses offres. Le contrat ne demande aucune exclusivité.",
+      "reponse": "Oui, elle signe avec son propre SIREN et conserve ses offres habituelles. Le contrat ne demande aucune exclusivité sur son activité.",
       "sources": [
         {
           "type": "plan12A",
@@ -315,7 +316,7 @@
     },
     {
       "question": "Peut-on présenter une seule entreprise dans l'année ?",
-      "reponse": "Oui. Aucun nombre minimal n'est fixé : une seule présentation compte autant que la première d'une longue série.",
+      "reponse": "Oui. Aucun nombre minimal n'est fixé : une présentation isolée ouvre les mêmes droits à commission que la première d'une longue série.",
       "sources": [
         {
           "type": "plan12A",
@@ -338,7 +339,7 @@
       ]
     },
     {
-      "question": "Faut-il un diplôme ou une expérience commerciale ?",
+      "question": "Faut-il un diplôme commercial pour devenir apporteur d'affaires ?",
       "reponse": "Ni l'un ni l'autre. Votre atout est la confiance des responsables que vous côtoyez ; la partie technique revient à nos équipes.",
       "sources": [
         {
@@ -352,7 +353,7 @@
       ]
     },
     {
-      "question": "Quel document faut-il pour signer quand on débute ?",
+      "question": "Quel statut ouvrir pour devenir apporteur d'affaires quand on débute ?",
       "reponse": "Un SIREN actif. Une micro-entreprise convient, et la demande d'immatriculation se fait en ligne sur le guichet officiel.",
       "sources": [
         {
@@ -362,8 +363,8 @@
       ]
     },
     {
-      "question": "Peut-on participer depuis n'importe quelle région ?",
-      "reponse": "Oui, partout en France, outre-mer compris. Vous présentez les entreprises que vous connaissez, là où elles se trouvent.",
+      "question": "Peut-on être apporteur d'affaires depuis n'importe quelle région de France ?",
+      "reponse": "Oui, partout en France, outre-mer compris. Vous présentez les entreprises que vous connaissez, qu'elles soient voisines ou installées dans une autre région.",
       "sources": [
         {
           "type": "plan12A",
