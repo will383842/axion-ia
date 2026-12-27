@@ -16,6 +16,7 @@ import {
   trouverInterdits,
 } from "../../../../../../tests/unit/refonte/outils/garde-valeurs";
 import { COMMISSION_FORMATION_PAR_JOURNEE_EUR } from "@/content/pricing";
+import { PAGES_OUVERTES } from "@/features/pages-apporteurs/interrupteurs";
 import { lireDepuis } from "@/server/calendly/choix-rendez-vous";
 
 import * as contenu from "../contenu-2027";
@@ -202,8 +203,15 @@ describe("rendu du corps", () => {
         expect(pageSurDisque("src/app", h), h).toBe(true);
         continue;
       }
+      // Guides : route à paramètre, la page doit être dans la liste des pages ouvertes.
+      const guide = /^\/devenir-commercial-ia\/guide\/([a-z0-9-]+)$/.exec(sansLocale);
+      if (guide) {
+        expect(PAGES_OUVERTES, h).toContain(guide[1]);
+        continue;
+      }
       expect(lienResolu(sansLocale), h).toBe(true);
     }
+    expect(hrefs.filter((h) => h.includes("/guide/"))).toHaveLength(5);
     expect(hrefs).toContain("/fr/journee-ia");
     expect(hrefs).toContain("/apporteur/dossier/retrouver");
     expect(hrefs.filter((h) => /^https?:/.test(h))).toEqual([]);
