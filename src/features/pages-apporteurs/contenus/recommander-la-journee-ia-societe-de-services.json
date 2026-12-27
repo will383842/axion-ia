@@ -102,7 +102,7 @@
       "accent": "décision",
       "fond": "peche",
       "bloc": {
-        "type": "paragraphes",
+        "type": "cartes",
         "sources": [
           {
             "type": "site",
@@ -110,9 +110,17 @@
             "citation": "Quatre validations obligatoires : la décision de répondre ou non, le mémoire, le prix, la signature finale."
           }
         ],
-        "paragraphes": [
-          "Le dirigeant tranche le plus souvent : répondre ou non à un marché, signer, engager l'équipe. Visez cette personne, ou un associé qui porte le même poids.",
-          "Un responsable qualité ou commercial peut confirmer le problème. Il vous aide à le décrire, sans remplacer l'accord de la direction."
+        "cartes": [
+          {
+            "titre": "Le dirigeant",
+            "texte": "Il décide de répondre à un marché, de signer, d'engager l'équipe. Visez cette personne ou un associé de même poids.",
+            "dessin": "siege"
+          },
+          {
+            "titre": "Le responsable qualité",
+            "texte": "Il confirme le problème et aide à le décrire, puis vous demandez l'accord de la direction.",
+            "dessin": "fiche"
+          }
         ]
       }
     },
@@ -139,25 +147,28 @@
           {
             "titre": "Une société de nettoyage industriel",
             "texte": "Chaque grand site demande son propre dossier sur la sécurité et l'environnement.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "atelier"
           },
           {
             "titre": "Un bureau d'études techniques",
             "texte": "Les mémoires techniques s'écrivent en plus des missions en cours.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "table"
           },
           {
             "titre": "Une petite agence de sécurité privée",
             "texte": "Le responsable prépare les contrats entre deux tournées de sites.",
-            "taille": "petite"
+            "taille": "petite",
+            "dessin": "telephone"
           }
         ]
       }
     },
     {
       "id": "limites",
-      "intertitre": "Que garder pour Axion-IA.com face à ce client ?",
-      "accent": "garder",
+      "intertitre": "Qu'est-ce qu'Axion-IA.com traite avec ce client ?",
+      "accent": "traite",
       "fond": "sable",
       "bloc": {
         "type": "coches",
@@ -169,12 +180,11 @@
           }
         ],
         "points": [
-          "Aucun commentaire sur le tarif ni sur la durée de votre part.",
-          "Aucune promesse de marchés gagnés ou de dossiers plus rapides.",
-          "Aucun avis sur la conformité de ses contrats ou de ses données.",
-          "Si vous le servez déjà comme prestataire, ne mêlez pas cette présentation à vos propres devis."
-        ],
-        "croixDes": 0
+          "Le tarif et la durée de la journée.",
+          "Les attentes sur les marchés et les dossiers.",
+          "Les questions sur ses contrats et ses données.",
+          "Si vous le servez déjà, votre présentation reste à part de vos devis."
+        ]
       }
     },
     {
@@ -271,8 +281,80 @@
     }
   ],
   "appel": {
-    "intertitre": "Un prestataire de vos relations court-il après ses dossiers ?",
+    "intertitre": "Un prestataire court-il après ses dossiers ?",
     "accent": "dossiers",
-    "texte": "Choisissez un créneau et décrivez son activité : nous vous dirons comment l'enregistrer."
-  }
+    "texte": "Prenez rendez-vous et décrivez son activité : nous vous dirons comment l'enregistrer."
+  },
+  "challenges": {
+    "intertitre": "Un challenge quand vous citez un prestataire ?",
+    "accent": "challenge",
+    "texte": "Les sociétés de services de votre entourage peuvent vous valoir une prime en plus de la commission : un challenge la prévoit pour des Journées IA payées, selon un règlement et des dates que vous lisez avant de participer."
+  },
+  "questionsIntertitre": "Que savoir avant de présenter un prestataire ?",
+  "questions": [
+    {
+      "question": "Comment recommander une formation à l'IA à une entreprise de services ?",
+      "reponse": "Demandez au dirigeant combien d'heures partent dans les appels d'offres ou les questionnaires, puis proposez de le présenter à Axion-IA.com, qui détaille La Journée IA.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        }
+      ]
+    },
+    {
+      "question": "Un expert-comptable ou un assureur peut-il présenter ses clients prestataires ?",
+      "reponse": "Le contrat d'apporteur n'exige aucune exclusivité, mais votre profession peut avoir ses propres règles. Vérifiez-les, obtenez l'accord du client et signalez votre relation.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.8"
+        }
+      ]
+    },
+    {
+      "question": "Combien touche un apporteur pour un bureau d'études qui achète La Journée IA ?",
+      "reponse": "{{formuleCourte}} Vous la suivez ensuite dans votre espace personnel.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.2"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        }
+      ]
+    },
+    {
+      "question": "La Journée IA sert-elle à une entreprise qui répond à des appels d'offres ?",
+      "reponse": "Le matin, l'audit regarde ses tâches réelles, dossiers de réponse compris ; l'après-midi, les équipes sont formées, avec des règles d'usage de l'IA.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        }
+      ]
+    },
+    {
+      "question": "Puis-je recommander mon ancien employeur, une société de services ?",
+      "reponse": "Votre employeur actuel est exclu. Pour un ancien, vérifiez vos engagements de sortie, puis demandez l'accord d'une personne que vous y avez contactée.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.8"
+        }
+      ]
+    },
+    {
+      "question": "Quand un prestataire présenté est-il attribué à l'apporteur ?",
+      "reponse": "Quand son représentant réserve lui-même un rendez-vous dans les 60 jours de votre déclaration : il vous est alors attribué pour 6 mois.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        }
+      ]
+    }
+  ]
 }
