@@ -127,6 +127,12 @@ export async function proposerComplement(entree: {
       if (!p || p.personne_nom === EFFACE) return INDISPONIBLE;
       // Verrou par apporteur : deux envois simultanés ne passent pas le plafond ensemble.
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`complement:${apporteurId}`}))`;
+      // Double clic : la même valeur attend déjà, l'envoi a réussi.
+      const attente = await tx.presentationComplement.findFirst({
+        where: { presentationId, apporteurId, type: c.type, statut: "propose" },
+        select: { valeur: true },
+      });
+      if (attente && dechiffrer(attente.valeur) === c.valeur) return { ok: true } as const;
       const depuis = new Date(Date.now() - 24 * 60 * 60 * 1000);
       const deja = await tx.presentationComplement.count({
         where: { apporteurId, proposeLe: { gte: depuis } },

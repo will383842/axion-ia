@@ -4,6 +4,7 @@ const h = vi.hoisted(() => ({
   apporteur: vi.fn(),
   presentation: vi.fn(),
   create: vi.fn(),
+  attente: vi.fn(),
   findUnique: vi.fn(),
   updateMany: vi.fn(),
   journal: vi.fn(),
@@ -21,6 +22,7 @@ vi.mock("@/lib/prisma", () => {
     presentationEntreprise: { findFirst: h.presentation, findMany: async () => [] },
     presentationComplement: {
       create: h.create,
+      findFirst: h.attente,
       findUnique: h.findUnique,
       findMany: h.findMany,
       updateMany: h.updateMany,
@@ -72,6 +74,7 @@ beforeEach(() => {
   vi.stubEnv("APPORTEUR_COMPLETER_ENABLED", "true");
   h.role.valeur = "admin";
   h.compte.mockResolvedValue(0);
+  h.attente.mockResolvedValue(null);
   h.nomVerrouille.valeur = "enc:Exemple";
   h.apporteur.mockResolvedValue({ id: ID });
   h.presentation.mockResolvedValue({ id: ID });
@@ -161,6 +164,16 @@ describe("proposer", () => {
     await proposerComplement(ENTREE);
     expect(h.presentation.mock.calls[0]![0].where.personneNom).toEqual({
       not: "[erased-rgpd-art17]",
+    });
+  });
+
+  it("double clic : la même valeur déjà en attente répond comme un succès, sans seconde ligne", async () => {
+    h.attente.mockResolvedValue({ valeur: "enc:Grenoble" });
+    h.compte.mockResolvedValue(10);
+    await expect(proposerComplement(ENTREE)).resolves.toEqual({ ok: true });
+    expect(h.create).not.toHaveBeenCalled();
+    expect(h.attente.mock.calls[0]![0]).toMatchObject({
+      where: { apporteurId: ID, presentationId: ID, type: "ville", statut: "propose" },
     });
   });
 

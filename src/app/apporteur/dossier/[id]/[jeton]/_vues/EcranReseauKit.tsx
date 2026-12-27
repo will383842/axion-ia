@@ -3,7 +3,10 @@
 // Il ne lit que l'entrée du réseau fournie par `kitDe` (API de la session du moteur de rendu) : rien n'est
 // reconstruit ici, ni le nom des fichiers (donné par le serveur), ni les textes. Composant SERVEUR.
 
-import { KIT_RESEAUX as T } from "@/features/apporteurs-reseau/supports/kit-reseaux-textes";
+import {
+  insecable,
+  KIT_RESEAUX as T,
+} from "@/features/apporteurs-reseau/supports/kit-reseaux-textes";
 import type { KitPersonne } from "@/features/apporteurs-reseau/supports/reseaux";
 
 import type { ContexteEspace } from "./contexte";
@@ -30,14 +33,14 @@ export function EcranReseauKit({
         {reseau.nom}
       </h2>
       {reseau.pourquoi ? (
-        <p className="mt-2 text-[18px] leading-relaxed">{reseau.pourquoi}</p>
+        <p className="mt-2 text-[18px] leading-relaxed">{insecable(reseau.pourquoi)}</p>
       ) : null}
       {reseau.dureeEstimee ? (
         <p className="text-fg-soft mt-1 text-[18px]">{T.duree(reseau.dureeEstimee)}</p>
       ) : null}
       {reseau.avertissements.map((a) => (
         <p key={a} className="mt-2 text-[18px] leading-relaxed" data-avertissement="">
-          {a}
+          {insecable(a)}
         </p>
       ))}
 
@@ -49,10 +52,10 @@ export function EcranReseauKit({
           {reseau.etapesAdaptees.map((e) => (
             <li key={e.numero} className="text-[18px] leading-relaxed">
               <span className="text-fg-soft block font-bold">{T.etape(e.numero)}</span>
-              <span className="block font-bold">{e.titre}</span>
-              <span className="block">{e.texte}</span>
+              <span className="block font-bold">{insecable(e.titre)}</span>
+              <span className="block">{insecable(e.texte)}</span>
               {e.repereEcran ? (
-                <span className="text-fg-soft block">{T.repere(e.repereEcran)}</span>
+                <span className="text-fg-soft block">{insecable(T.repere(e.repereEcran))}</span>
               ) : null}
             </li>
           ))}
@@ -63,7 +66,7 @@ export function EcranReseauKit({
       <p className="text-fg-soft mt-1 text-[18px]">{T.textesAide}</p>
       {reseau.champs.map((c) => (
         <div key={`${c.champ}-${c.longueur}`} className="mt-4">
-          <p className="text-[18px] font-bold">{T.champ(c.champ, c.max)}</p>
+          <p className="text-[18px] font-bold">{insecable(T.champ(c.champ, c.max))}</p>
           <textarea
             readOnly
             rows={c.longueur === "long" ? 8 : 3}

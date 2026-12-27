@@ -24,6 +24,8 @@ import { adminPath } from "@/lib/admin-path";
 import { prisma } from "@/lib/prisma";
 import { peutEngager } from "@/server/auth/habilitations";
 
+import { lireFiltres } from "./donnees";
+
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const chemin = () => adminPath("fr", "apporteurs/challenges/gagnants");
@@ -46,12 +48,17 @@ async function geste(
 ): Promise<never> {
   if (!challengesNatureActifs() || !challengesConsoleActifs() || !challengesPrimesActifs())
     notFound();
+  // Les filtres de la liste reviennent avec le résultat ; hors des listes fermées, ils sont ignorés.
+  const filtres = lireFiltres(Object.fromEntries(new URLSearchParams(texte(fd, "filtres"))));
+  const garde = new URLSearchParams(Object.entries(filtres).filter(([, v]) => v !== ""));
+  const retour = (cle: "retour" | "erreur", code: string) =>
+    `${chemin()}?${new URLSearchParams([[cle, code], ...garde]).toString()}`;
   const session = await auth();
   const adminId = session?.user?.id;
   const role = (session?.user as { role?: string } | undefined)?.role;
-  if (!adminId || !peutEngager(role, "valider_prime")) return redirect(`${chemin()}?erreur=role`);
+  if (!adminId || !peutEngager(role, "valider_prime")) return redirect(retour("erreur", "role"));
   const id = texte(fd, "lotId");
-  if (!UUID.test(id)) return redirect(`${chemin()}?erreur=inconnu`);
+  if (!UUID.test(id)) return redirect(retour("erreur", "inconnu"));
   let r: ResultatLot | null = null;
   try {
     r = await faire(id, adminId);
@@ -60,8 +67,8 @@ async function geste(
       tags: { action: "apporteurs-lot" },
     });
   }
-  if (!r) return redirect(`${chemin()}?erreur=technique`);
-  if (!r.ok) return redirect(`${chemin()}?erreur=${r.code}`);
+  if (!r) return redirect(retour("erreur", "technique"));
+  if (!r.ok) return redirect(retour("erreur", r.code));
   try {
     // Jamais la preuve ni le motif : ce sont des textes libres.
     await prisma.activityLog.create({
@@ -80,7 +87,7 @@ async function geste(
     });
   }
   revalidatePath(chemin());
-  return redirect(`${chemin()}?retour=${action.split(".")[1]}`);
+  return redirect(retour("retour", action.split(".")[1]!));
 }
 
 export async function commanderLotAction(fd: FormData): Promise<void> {

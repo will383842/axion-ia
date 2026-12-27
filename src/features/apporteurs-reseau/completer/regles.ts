@@ -56,8 +56,17 @@ const TITRE_DANS_LA_VOIE = new RegExp(
 );
 /** Un numéro de téléphone ou une adresse de page n'a rien à faire dans une adresse postale. */
 const TELEPHONE = /(?:0|33)[^\p{L}\d]*[1-9](?:[^\p{L}\d]*\d){8}(?!\d)/u;
-/** Tout ce qui sépare deux parties : un tiret entre espaces, une barre, une parenthèse. */
-const SEPARATEUR = /[,;:/|()]| [-–—] /;
+/** Abréviations et initiales : le point qui les suit ne sépare rien (« av. Foch », « rue J. Moulin »). */
+const ABREGE =
+  "(?:\\p{L}|av|bd|bld|blvd|ch|rte|pl|fbg|b[âa]t|bt|st|ste|r[ée]s|imm|esc|[ée]t|apt|imp|all|sq|prom|mte|fg|dr|pr|prof|gal|g[ée]n|mal|mar[ée]chal|cdt|cne|col|cap|lt|sgt|abb[ée]|chan)";
+/**
+ * Tout ce qui sépare deux parties : ponctuation, barre, parenthèse, puce, « + », un tiret précédé
+ * d'une espace, un point suivi d'une espace hors abréviation.
+ */
+const SEPARATEUR = new RegExp(
+  `[,;:/|()+\\\\•·]| [-–—] | [-–—](?=\\p{L})|(?<!(?:^|[^\\p{L}])${ABREGE})\\. `,
+  "iu",
+);
 const LIEN = /https?:|www\.|linkedin|\/in\/|\.(?:com|fr|net|org|eu)(?![\p{L}])/iu;
 
 const adresseSansPersonne = (v: string): boolean =>

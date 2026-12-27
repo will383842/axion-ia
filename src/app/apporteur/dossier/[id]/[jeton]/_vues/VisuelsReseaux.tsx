@@ -12,7 +12,10 @@
 import { lienTelechargement } from "@/lib/content-disposition";
 import { dimensionsApercu } from "@/features/apporteurs-reseau/supports/miniatures";
 import { visuelExigePhoto } from "@/features/apporteurs-reseau/supports/kit-reseaux-photo";
-import { KIT_RESEAUX as T } from "@/features/apporteurs-reseau/supports/kit-reseaux-textes";
+import {
+  insecable,
+  KIT_RESEAUX as T,
+} from "@/features/apporteurs-reseau/supports/kit-reseaux-textes";
 import type { KitPersonne } from "@/features/apporteurs-reseau/supports/reseaux";
 
 import { lienApercuKit, lienDocument, type ContexteEspace } from "./contexte";
@@ -86,7 +89,7 @@ function UnVisuel({
         />
       )}
       <figcaption className="text-[18px] font-bold">
-        {v.libelle}
+        {insecable(v.libelle)}
         <span className="text-fg-soft block font-normal">{`${v.largeur} × ${v.hauteur} px`}</span>
       </figcaption>
       {telechargement && !sansPhoto ? (

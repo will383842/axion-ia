@@ -13,9 +13,13 @@ vi.mock("../../actions-compte", () => ({
   demanderChangementCompteAction: vi.fn(),
 }));
 
+import { insecable } from "@/features/apporteurs-reseau/supports/kit-reseaux-textes";
+
 import { MonCompteBancaire } from "../../MonCompteBancaire";
 import { MES_SUPPORTS } from "../../_vues/textes-mes-supports";
 import { HerosAccueil } from "../accueil/HerosAccueil";
+import { TEXTES_AIDE_V10 } from "../textes-v10/aide";
+import { TEXTES_SUPPORTS } from "../textes-v10/supports";
 
 const lire = (f: string) => readFileSync(join(__dirname, "..", f), "utf8");
 
@@ -34,10 +38,21 @@ describe("lot 7-B1 : affichage", () => {
   });
 
   it("N5 : « ? » et guillemets ne restent jamais seuls à la ligne", () => {
-    const textes = JSON.stringify(MES_SUPPORTS, (_c, v: unknown) =>
-      typeof v === "function" ? (v as (q: string) => string)("x") : v,
+    const textes = JSON.stringify(
+      [MES_SUPPORTS, TEXTES_SUPPORTS, TEXTES_AIDE_V10],
+      (_c, v: unknown) => (typeof v === "function" ? (v as (q: string) => string)("x") : v),
     );
     expect(textes).not.toMatch(/ \?|« | »/);
+  });
+
+  it("N5 : Kit réseaux, les textes affichés passent par les espaces insécables", () => {
+    expect(insecable("Touchez « Modifier ». Prêt ?")).toBe(
+      "Touchez «\u00a0Modifier\u00a0». Prêt\u00a0?",
+    );
+    const vue = (f: string) => readFileSync(join(__dirname, "../../_vues", f), "utf8");
+    for (const texte of ["a", "e.titre", "e.texte", "T.champ(c.champ, c.max)"])
+      expect(vue("EcranReseauKit.tsx")).toContain(`insecable(${texte})`);
+    expect(vue("VisuelsReseaux.tsx")).toContain("insecable(v.libelle)");
   });
 
   it("N7 : titre du compte bancaire en gras dans le nouvel espace seulement", () => {
