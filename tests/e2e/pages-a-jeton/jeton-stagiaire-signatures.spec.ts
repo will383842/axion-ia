@@ -80,7 +80,7 @@ test.describe("pages à jeton du portail", () => {
     const second = await context.newPage();
     const preparer = async (p: Page) => {
       await ouvrir(p, `emarger/${jeton}`);
-      await expect(p.getByRole("status")).toHaveText("1 demi-journée(s) à signer.");
+      await expect(p.getByRole("status")).toHaveText("1 demi-journée à signer.");
       const signer = p.getByRole("button", { name: "Signer", exact: true });
       await attendreInteractif(signer);
       await signer.click();
@@ -194,8 +194,8 @@ test.describe("pages à jeton du portail", () => {
     const { id, jeton } = await semis.questionnaire(i.enrollmentId, "satisfaction_entreprise");
     const second = await context.newPage();
     for (const [p, note] of [
-      [page, "5 — Très satisfait"],
-      [second, "1 — Très insatisfait"],
+      [page, "5 : Très satisfait"],
+      [second, "1 : Très insatisfait"],
     ] as const) {
       await ouvrir(p, `enquete/${jeton}`);
       const choix = p.getByLabel(note);

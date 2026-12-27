@@ -227,6 +227,12 @@ export const VARIABLES_APPORTEUR: readonly VariableApporteur[] = [
     risque: "argent",
   },
   {
+    nom: "APPORTEUR_CHALLENGES_PALIERS_ENABLED",
+    libelle: "Challenges : plusieurs niveaux",
+    effet: "Les primes suivent le niveau le plus haut atteint, montant en tout et non additionné.",
+    risque: "argent",
+  },
+  {
     nom: "APPORTEUR_CHALLENGES_PAGE_PUBLIQUE_ENABLED",
     libelle: "Challenges : pages publiques",
     effet: "Le challenge publié en cours peut être lu pour les pages publiques des apporteurs.",
@@ -290,6 +296,14 @@ export const VARIABLES_APPORTEUR: readonly VariableApporteur[] = [
     libelle: "Contrat version 2.12",
     effet:
       "Seulement si le contrat 2.11 est allumé aussi : qui n'a jamais signé reçoit le contrat 2.12 (paragraphe « Garantie ») et l'avenant n° 3 peut être proposé, accepté et enregistré.",
+    risque: "argent",
+    conteneur: "site",
+  },
+  {
+    nom: "APPORTEURS_CONTRAT_2_13",
+    libelle: "Contrat version 2.13",
+    effet:
+      "Seulement si le contrat 2.11 est allumé aussi : qui n'a jamais signé reçoit le contrat 2.13 et l'avenant n° 4 peut être proposé, accepté et enregistré.",
     risque: "argent",
     conteneur: "site",
   },

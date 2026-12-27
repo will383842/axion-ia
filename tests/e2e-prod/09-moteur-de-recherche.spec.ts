@@ -25,8 +25,9 @@ test("plans du site : images-equipe déclaré ; pages d'essai présentes, retir�
   expect(index).toContain("/sitemaps/images-equipe.xml");
   const pages = await (await request.get("/sitemap/pages.xml")).text();
   expect(pages).toContain("/fr/equipe<");
-  for (const s of PUBLIES) expect(pages, `pages.xml contient ${s}`).toContain(`/fr/equipe/${s}<`);
-  for (const s of RETIRES) expect(pages, `pages.xml sans ${s}`).not.toContain(`/fr/equipe/${s}<`);
+  const fiches = await (await request.get("/sitemaps/equipe.xml")).text();
+  for (const s of PUBLIES) expect(fiches, `equipe.xml contient ${s}`).toContain(`/fr/equipe/${s}<`);
+  for (const s of RETIRES) expect(fiches, `equipe.xml sans ${s}`).not.toContain(`/fr/equipe/${s}<`);
   const images = await (await request.get("/sitemaps/images-equipe.xml")).text();
   for (const s of RETIRES) expect(images).not.toContain(`/fr/equipe/${s}<`);
   // /fr/contact (page de contact générale) est permise ; seules /equipe/<slug>/contact sont exclues.
