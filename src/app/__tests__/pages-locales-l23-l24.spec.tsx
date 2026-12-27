@@ -98,7 +98,7 @@ describe("L23 : source près des chiffres, auteur et date", () => {
   });
 
   it("la date de mise à jour est la même partout", () => {
-    expect(DATE_MAJ_IMPLANTATIONS).toBe("2026-12-23");
+    expect(DATE_MAJ_IMPLANTATIONS).toBe("2026-12-27");
     expect(DATE_MAJ_ISO).toBe(DATE_MAJ_IMPLANTATIONS);
   });
 
@@ -114,7 +114,7 @@ describe("L23 : source près des chiffres, auteur et date", () => {
     expect(html).toContain(`href="${url.replace(/&/g, "&amp;")}"`);
     const t = texte(html);
     expect(t).toContain("Williams Jullin");
-    expect(t).toMatch(/Mis à jour le 23 décembre 2026/);
+    expect(t).toMatch(/Mis à jour le 27 décembre 2026/);
     // Aucune relecture humaine n'est affirmée.
     expect(t).not.toMatch(/révision|\brelue?s?\b/i);
   });
@@ -156,6 +156,28 @@ describe("L24 : cinq régions d'outre-mer, chacune avec ses données", () => {
       expect(texte(html)).not.toMatch(/notre (?:bureau|agence)|nos locaux|implantés? (?:à|en)/i);
       expect(texte(html)).not.toMatch(VRAIS);
     }
+  });
+});
+
+describe("page ville 2027 : lien vers la page formation de la ville", () => {
+  const rendre = (slug: string) =>
+    renderToStaticMarkup(
+      <CorpsVille2027 ville={VILLES_CORE.find((v) => v.slug === slug)! as never} />,
+    );
+  const compter = (html: string, href: string) => html.split(`href="${href}"`).length - 1;
+
+  it("Lyon : un lien, formation en premier, liens nationaux gardés", () => {
+    const html = rendre("lyon");
+    expect(compter(html, "/fr/formations/par-ville/lyon")).toBe(1);
+    expect(texte(html)).toContain("Formation IA en entreprise à Lyon");
+    expect(html.indexOf("/fr/formations/par-ville/lyon")).toBeLessThan(
+      html.indexOf("/fr/audit/par-ville/lyon"),
+    );
+    expect(html).toContain('href="/fr/journee-ia"');
+  });
+
+  it("Grenoble : aucun lien vers une page service × ville", () => {
+    expect(rendre("grenoble")).not.toContain("/par-ville/");
   });
 });
 

@@ -3026,6 +3026,12 @@ jobs:
         run: |
           PGPASSWORD=ci_password_dummy psql -h localhost -U axion_ia_ci -d axion_ia_ci \
             -v ON_ERROR_STOP=1 -f tests/sql/apporteur-changement-iban-comportement.sql
+      # Factures reçues des apporteurs (2026-12-26) : contenu figé, décision prise une fois, fichier d'une
+      # facture acceptée conservé, ni DELETE ni TRUNCATE. Cas ANNULÉS.
+      - name: Factures reçues des apporteurs — comportement SQL
+        run: |
+          PGPASSWORD=ci_password_dummy psql -h localhost -U axion_ia_ci -d axion_ia_ci \
+            -v ON_ERROR_STOP=1 -f tests/sql/apporteur-factures-recues-comportement.sql
       # Changement d'adresse e-mail des apporteurs (2026-12-12) : adresses chiffrées v2 seulement (ou ligne effacée
       # entièrement vidée), une demande à confirmer par apporteur, ni DELETE ni TRUNCATE. Cas ANNULÉS.
       - name: Changement d'adresse e-mail des apporteurs — comportement SQL

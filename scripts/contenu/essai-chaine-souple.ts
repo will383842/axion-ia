@@ -1220,6 +1220,8 @@ export interface RejeuTitre {
   readonly source: string;
   readonly bloquants: string[];
   readonly avertissements: string[];
+  /** Avis du vérificateur qui sont des doutes (phrase sensible à nuancer ou non examinée). */
+  readonly doutes: string[];
   readonly reparations: string[];
   readonly nonRejoue: string[];
   /** B03 passe avec les marqueurs et échoue sans eux ; `null` si non calculé. */
@@ -1308,6 +1310,7 @@ async function rejouerTitre(
 ): Promise<RejeuTitre> {
   const bloquants: string[] = [];
   const avertissements: string[] = [];
+  const doutes: string[] = [];
   const reparations: string[] = [];
   const nonRejoue: string[] = [];
   let retenuPointFinal: boolean | null = null;
@@ -1480,7 +1483,12 @@ async function rejouerTitre(
         duVerificateur = r.corrections;
         for (const x of r.corrections)
           bloquants.push(`vérificateur (texte reçu, avant réparation) : ${x.probleme}`);
-        for (const x of r.avertissements ?? []) avertissements.push(`vérificateur : ${x.probleme}`);
+        for (const x of r.avertissements ?? []) {
+          const doute = ["non_examinee", "a_nuancer_sensible"].includes(
+            x.verification?.motif ?? "",
+          );
+          (doute ? doutes : avertissements).push(`vérificateur : ${x.probleme}`);
+        }
       }
     } catch (e) {
       nonRejoue.push(
@@ -1515,18 +1523,46 @@ async function rejouerTitre(
   const liens = [...new Set(tout.match(/https?:\/\/[^\s"'<>)]+/g) ?? [])];
   if (liens.length > 0) nonRejoue.push(`liens non testés (aucun réseau) : ${liens.join(" ")}`);
   nonRejoue.push("jugement de l'expert (modèle) non rejoué");
-  return { id, source, bloquants, avertissements, reparations, nonRejoue, retenuPointFinal };
+  return {
+    id,
+    source,
+    bloquants,
+    avertissements,
+    doutes,
+    reparations,
+    nonRejoue,
+    retenuPointFinal,
+  };
 }
 
 function texteRejeu(r: RejeuTitre): string[] {
   const l = [`- ${r.id} (lu : ${r.source})`];
   for (const x of r.bloquants) l.push(`    BLOQUANT      ${x}`);
+  for (const x of r.doutes) l.push(`    DOUTE         ${x}`);
   for (const x of r.avertissements) l.push(`    AVERTISSEMENT ${x}`);
   for (const x of r.reparations) l.push(`    ${x}`);
   for (const x of r.nonRejoue) l.push(`    NON REJOUÉ    ${x}`);
   l.push(`    ${lignePointFinal(r.retenuPointFinal)}`);
   l.push(`    ${bilanRejeu(r.bloquants.length)}`);
+  l.push(`    ${ligneBrouillon(r)}`);
   return l;
+}
+
+/**
+ * Règle de la chaîne : un texte qui existe sort toujours en brouillon. « Sans aucun doute » n'est dit
+ * que si aucun doute n'est trouvé ET qu'aucun contrôle n'a été sauté.
+ */
+export function ligneBrouillon(
+  r: Pick<RejeuTitre, "bloquants" | "doutes" | "avertissements" | "nonRejoue">,
+): string {
+  const doutes = r.bloquants.length + r.doutes.length;
+  const sans =
+    doutes > 0
+      ? "non"
+      : r.nonRejoue.length > 0
+        ? `non (${r.nonRejoue.length} contrôle(s) non rejoué(s))`
+        : "oui";
+  return `Sorti en brouillon : oui · doutes : ${doutes} · notes : ${r.avertissements.length} · sans aucun doute : ${sans}`;
 }
 
 /** Aucun motif trouvé ne veut pas dire « bon » : le rejeu ne joue jamais tous les contrôles. */
@@ -1580,7 +1616,9 @@ export async function rejouerDossier(dossier: string): Promise<{ texte: string; 
       source = nomTexteConserve(id);
     }
     if (!article) {
-      lignes.push(`- ${id} : aucun texte lisible, NON REJOUÉ.`);
+      lignes.push(
+        `- ${id} : aucun texte lisible, NON REJOUÉ. Sorti en brouillon : non · sans aucun doute : non.`,
+      );
       continue;
     }
     const r = await rejouerTitre(controles, id, source, trace, article, conserve);

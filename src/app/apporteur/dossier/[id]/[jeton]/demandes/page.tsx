@@ -101,6 +101,7 @@ export default async function DemandesPage({
   const avecRappel = (avecOffres && gardeEstAllumee) || rappelAppel;
   const rappelCoche = avecRappel ? await rappelGardeActif(dossier.id) : false;
 
+  const encartAppel = await lireEtatEncartAvenantAppel(dossier.id);
   if (espaceV10Pour(dossier.id))
     return (
       <VueDemandesV10
@@ -109,14 +110,14 @@ export default async function DemandesPage({
         maintenant={maintenant}
         contexte={{ mode: "apporteur", id: dossier.id, jeton, base }}
         rappelCoche={rappelCoche}
-        avecCaseRappel={gardeEstAllumee}
+        avecCaseRappel={avecRappel}
+        encartAppel={encartAppel}
         refus={refus}
         resultat={resultat}
         messageDisponible={messageDisponible}
       />
     ); // V10 : interrupteur éteint = ce fichier tel quel
 
-  const encartAppel = await lireEtatEncartAvenantAppel(dossier.id);
   return (
     <EspaceCadre
       actif="mapage"

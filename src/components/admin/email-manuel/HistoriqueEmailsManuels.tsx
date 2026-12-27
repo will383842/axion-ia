@@ -9,15 +9,21 @@
 // les e-mails déjà écrits). Autres fiches : par (type, identifiant), jamais par une autre clé.
 
 import { LIBELLE_STATUT_EMAIL, type EtatBrouillon } from "@/lib/email-manuel/composeur";
-import { CONSIGNE_VERIFIER_ZEPTOMAIL, estIssueInconnue } from "@/lib/email/reponse-manuelle-etat";
+import {
+  CONSIGNE_VERIFIER_ZEPTOMAIL,
+  MOTIF_MANUEL_TROP_ANCIEN,
+  PREFIXE_ISSUE_INCONNUE,
+  estIssueInconnue,
+} from "@/lib/email/reponse-manuelle-etat";
 import { decryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
 import {
-  elargirAuxContacts,
   resoudreDestinataires,
   type EntiteDestinataire,
 } from "@/server/email-manuel/destinataires";
+import { empreintesEffacees } from "@/server/email-manuel/information";
+import { empreintesDesPersonnes } from "@/server/email-manuel/personne";
 
 import { ReessayerEmail } from "./ReessayerEmail";
 
@@ -119,34 +125,25 @@ async function aMasquer(lignes: ReadonlyArray<Ligne>): Promise<ReadonlySet<strin
     const origines = await empreintesDesOrigines(lignes);
     const deLOrigine = (l: Ligne) => (l.contactId === null ? origines.get(cleOrigine(l)) : []);
     const contactIds = [...new Set(lignes.flatMap((l) => (l.contactId ? [l.contactId] : [])))];
-    const [adresses, ecrits] = await Promise.all([
-      prisma.clientContactAdresse.findMany({
-        where: { contactId: { in: contactIds } },
-        select: { contactId: true, emailHash: true },
-      }),
-      // Une adresse retirée de la fiche perd sa ligne : son empreinte ne reste que sur les e-mails
-      // déjà écrits à ce contact, y compris au-delà des 50 affichés.
-      prisma.emailManuel.findMany({
-        where: { contactId: { in: contactIds } },
-        select: { contactId: true, destinataireHash: true },
-        distinct: ["contactId", "destinataireHash"],
-      }),
-    ]);
-    const connues = lignes.map((l) => [
-      ...new Set([
-        l.destinataireHash,
-        ...(deLOrigine(l) ?? []),
-        ...adresses.filter((a) => a.contactId === l.contactId).map((a) => a.emailHash),
-        ...ecrits
-          .filter((e) => l.contactId !== null && e.contactId === l.contactId)
-          .map((e) => e.destinataireHash),
-      ]),
-    ]);
-    // Même portée que le composeur : les contacts qui partagent une adresse, de proche en proche.
-    const elargies = await elargirAuxContacts(connues);
-    if (elargies === null) return toutes;
-    const empreintes = [...new Set(elargies.flat())];
-    const [demandes, effacees] = await Promise.all([
+    const adresses = await prisma.clientContactAdresse.findMany({
+      where: { contactId: { in: contactIds } },
+      select: { contactId: true, emailHash: true },
+    });
+    // Même règle que le refus, en lectures groupées : toutes les adresses connues de chaque personne,
+    // anciennes comprises.
+    const connues = await empreintesDesPersonnes(
+      lignes.map((l) => ({
+        empreintes: [
+          l.destinataireHash,
+          ...(deLOrigine(l) ?? []),
+          ...adresses.filter((a) => a.contactId === l.contactId).map((a) => a.emailHash),
+        ],
+        contactId: l.contactId,
+      })),
+    );
+    if (connues === null) return toutes;
+    const empreintes = [...new Set(connues.flat())];
+    const [demandes, effacees, constatees] = await Promise.all([
       prisma.emailOpposition.findMany({
         where: { emailHash: { in: empreintes }, effacementDemandeLe: { not: null } },
         select: { emailHash: true },
@@ -155,18 +152,19 @@ async function aMasquer(lignes: ReadonlyArray<Ligne>): Promise<ReadonlySet<strin
         where: { emailHash: { in: empreintes }, effaceLe: { not: null } },
         select: { emailHash: true },
       }),
+      empreintesEffacees(empreintes),
     ]);
-    const effacement = new Set([...demandes, ...effacees].map((d) => d.emailHash));
-    return new Set(
-      lignes
-        .filter(
-          (l, i) =>
-            deLOrigine(l) === null ||
-            adresseEffacee(l) ||
-            (elargies[i] ?? []).some((e) => effacement.has(e)),
-        )
-        .map((l) => l.id),
+    const effacement = new Set([
+      ...[...demandes, ...effacees].map((d) => d.emailHash),
+      ...constatees,
+    ]);
+    const masquees = lignes.map(
+      (l, i) =>
+        deLOrigine(l) === null ||
+        adresseEffacee(l) ||
+        (connues[i] ?? []).some((e) => effacement.has(e)),
     );
+    return new Set(lignes.filter((_l, i) => masquees[i]).map((l) => l.id));
   } catch (err) {
     console.error(
       "[email-manuel] historique : vérification d'effacement impossible :",
@@ -218,7 +216,10 @@ export async function HistoriqueEmailsManuels({
                 {sansAdresse(l.ecritParNom)}
                 {incertain ? (
                   <p className="text-[color:var(--color-admin-warning)]">
-                    On ne sait pas si cet e-mail est parti. {CONSIGNE_VERIFIER_ZEPTOMAIL}
+                    On ne sait pas si cet e-mail est parti.{" "}
+                    {!masque && l.motif === MOTIF_MANUEL_TROP_ANCIEN
+                      ? l.motif.slice(PREFIXE_ISSUE_INCONNUE.length)
+                      : CONSIGNE_VERIFIER_ZEPTOMAIL}
                   </p>
                 ) : !masque && (l.statut === "echec" || l.statut === "retenu") ? (
                   <span className="text-[color:var(--color-admin-fg-muted)]">

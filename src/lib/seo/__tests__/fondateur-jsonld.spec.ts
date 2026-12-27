@@ -41,6 +41,13 @@ describe("graphe fondateur v8", () => {
     expect(p.name).toBe("Williams Jullin");
   });
 
+  it("portrait : crédit « Axion-IA.com », droits réservés (ni licence ni page d'achat)", () => {
+    const image = noeud("Person").image as Record<string, unknown>;
+    expect(image.creditText).toBe("Axion-IA.com");
+    expect(image).not.toHaveProperty("license");
+    expect(image).not.toHaveProperty("acquireLicensePage");
+  });
+
   it("aucun award, alumniOf, telephone, address, et aucun « formateur » dans l'occupation", () => {
     const json = JSON.stringify(graphe);
     for (const cle of ["award", "alumniOf", "telephone", "address", "birthDate", "hasCredential"]) {

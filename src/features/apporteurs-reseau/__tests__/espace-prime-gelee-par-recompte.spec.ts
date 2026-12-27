@@ -12,7 +12,10 @@ const NOW = new Date("2026-11-15T12:00:00Z");
 const h = vi.hoisted(() => ({ commissions: [] as Array<Record<string, unknown>> }));
 
 vi.mock("server-only", () => ({}));
-vi.mock("../paiement-integral", () => ({ paiementIntegralLe: async () => null }));
+vi.mock("../paiement-integral", () => ({
+  paiementIntegralLe: async () => null,
+  paiementsIntegrauxParFacture: async () => new Map(),
+}));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     presentationEntreprise: { findMany: async () => [] },

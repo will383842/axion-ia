@@ -66,6 +66,7 @@ import { horsGesteCommercial } from "./geste-commercial";
 import { etapeConstatPrimes } from "./constat-primes-etape";
 import { etapeAnnonceChallenge } from "./etape-annonce-challenge";
 import { rafraichirAuChangementDeJour } from "./challenge-public-rafraichir";
+import { etapeEnveloppes } from "./enveloppes-etape";
 import { etapePurgeRgpd } from "./purge-rgpd-etape";
 import { alerterConflitRattrapage, rattrapageEnConflit } from "./conflit-rattrapage";
 import { envoyer } from "./envois";
@@ -94,6 +95,8 @@ import {
   reservationOccupe,
 } from "./regle-attribution";
 import { validationParRendezVousActive } from "./interrupteur-rendez-vous";
+import { reprendreRendezVousDuJourDEffet } from "./rapprochement-rendez-vous";
+import { lireRendezVousADecider } from "./validation-rendez-vous";
 import { facturerCommissionsDues } from "./facturation";
 import { basculerRegimesDuJour } from "./regime-tva";
 import { figerPiecesManquantes } from "./tva-pieces";
@@ -142,6 +145,7 @@ import { urlDossier } from "./jeton";
 import { rattraperPagesEquipeApporteurs } from "./page-equipe-retrait";
 import {
   executerResiliationsEchues,
+  lireAttributionsMaintenues,
   renvoyerEmailsEffetManques,
   renvoyerEmailsNotificationManques,
 } from "./resiliation";
@@ -468,6 +472,7 @@ export function dateDeCommande(f: {
 /** Étapes du passage, dans l'ordre. `facturation` = celles du job HORAIRE. */
 type NomEtape =
   | "bascule-regle-rendez-vous"
+  | "reprise-rendez-vous-avenant"
   | "confirmation-tacite"
   | "terme"
   | "commissions"
@@ -510,7 +515,8 @@ type NomEtape =
   | "a-verifier-en-retard"
   | "annonce-challenge"
   | "codes-carte"
-  | "demandes-compte-expirees";
+  | "demandes-compte-expirees"
+  | "enveloppes";
 
 const ETAPES_FACTURATION: readonly NomEtape[] = [
   "commissions",
@@ -649,6 +655,11 @@ async function passer(
     // AVANT la confirmation par le silence : une présentation qui bascule aujourd'hui ne doit pas
     // être confirmée par le silence dans le même passage.
     ["bascule-regle-rendez-vous", () => etapeBasculeRegleRendezVous(maintenant, bilan)],
+    // AVANT la confirmation par le silence : un rendez-vous réservé le jour de l'effet d'un avenant la fait attendre.
+    [
+      "reprise-rendez-vous-avenant",
+      async () => void (await reprendreRendezVousDuJourDEffet(maintenant)),
+    ],
     ["confirmation-tacite", () => etapeConfirmationTacite(maintenant, bilan)],
     ["terme", () => etapeTerme(maintenant, bilan)],
     ["commissions", () => etapeCommissions(maintenant, bilan)],
@@ -737,6 +748,8 @@ async function passer(
     ["registre-presentations", async () => void (await completerRegistresManquants(maintenant))],
     // Changement de compte bancaire : la demande restée sans confirmation plus de 24 h est annoncée à l'apporteur, une fois.
     ["demandes-compte-expirees", async () => void (await avertirDemandesExpirees(maintenant))],
+    // Alertes de budget, EN DERNIER (après les constats et l'autofacturation). N'écrit que sa trace.
+    ["enveloppes", () => etapeEnveloppes(maintenant)],
   ];
   for (const [nom, etape] of etapes) {
     if (seulement && !seulement.includes(nom)) continue;
@@ -829,6 +842,37 @@ async function etapeAutofacturation(maintenant: Date, bilan: BilanPassageReseau)
 
 // (a) ─────────────────────────────────────────────────────────────────────
 
+/** Un rendez-vous réservé attend une décision : le silence ne confirme pas, et l'équipe est prévenue chaque semaine. */
+async function rendezVousADecider(id: string, maintenant: Date): Promise<boolean> {
+  if (!(await lireRendezVousADecider([id])).has(id)) return false;
+  await alerteInterne({
+    jobId: `apporteur-rdv-a-decider-${id}-${Math.floor(maintenant.getTime() / (7 * 86_400_000))}`,
+    code: "apporteur_rdv_a_decider",
+    titre: "Rendez-vous réservé à valider ou à écarter",
+    message:
+      "Une entreprise en attente a réservé un rendez-vous. Validez-le ou écartez-le dans la console (Apporteurs › Entreprises présentées) : la confirmation habituelle attend votre décision.",
+    cibleType: "PresentationEntreprise",
+    cibleId: id,
+    maintenant,
+  });
+  return true;
+}
+
+/** Relu APRÈS la confirmation par le silence : un rendez-vous proposé au même instant ne se perd pas sans alerte. */
+async function signalerRendezVousAuMemeInstant(id: string, maintenant: Date): Promise<void> {
+  if (!(await lireRendezVousADecider([id])).has(id)) return;
+  await alerteInterne({
+    jobId: `apporteur-rdv-tardif-${id}-silence`,
+    code: "apporteur_rdv_tardif",
+    titre: "Rendez-vous réservé avant la confirmation, reçu au même instant",
+    message:
+      "Un rendez-vous réservé pendant l'attente est arrivé au moment où l'entreprise était confirmée. La protection doit durer six mois à compter de cette réservation : la date affichée est trop courte. Signalez-le à l'équipe technique pour la faire corriger.",
+    cibleType: "PresentationEntreprise",
+    cibleId: id,
+    maintenant,
+  });
+}
+
 async function etapeConfirmationTacite(maintenant: Date, bilan: BilanPassageReseau): Promise<void> {
   const seuil = ajouterJours(maintenant, -CONFIRMATION_TACITE_JOURS);
   const seuilDeclaration = ajouterJours(
@@ -862,6 +906,7 @@ async function etapeConfirmationTacite(maintenant: Date, bilan: BilanPassageRese
     if (confirmeeAt.getTime() > maintenant.getTime()) continue;
     // Garde RELUE juste avant l'écriture : une réservation née depuis la lecture l'emporte.
     if ((await lireReservations([p.id])).has(p.id)) continue;
+    if (await rendezVousADecider(p.id, maintenant)) continue;
     const r = await prisma.presentationEntreprise.updateMany({
       where: { id: p.id, statut: "reservee" },
       data: {
@@ -873,6 +918,7 @@ async function etapeConfirmationTacite(maintenant: Date, bilan: BilanPassageRese
       },
     });
     bilan.confirmeesTacites += r.count;
+    if (r.count === 1) await signalerRendezVousAuMemeInstant(p.id, maintenant);
     if (r.count === 1) await annoncerAttribution(p.id, "confirmee");
   }
 
@@ -894,6 +940,7 @@ async function etapeConfirmationTacite(maintenant: Date, bilan: BilanPassageRese
   for (const p of sansContact) {
     if (reservees2.has(p.id)) continue;
     if ((await lireReservations([p.id])).has(p.id)) continue;
+    if (await rendezVousADecider(p.id, maintenant)) continue;
     const r = await prisma.presentationEntreprise.updateMany({
       where: { id: p.id, statut: "reservee", contactEnvoyeAt: null },
       data: {
@@ -904,6 +951,7 @@ async function etapeConfirmationTacite(maintenant: Date, bilan: BilanPassageRese
       },
     });
     bilan.confirmeesTacites += r.count;
+    if (r.count === 1) await signalerRendezVousAuMemeInstant(p.id, maintenant);
     if (r.count === 1) await annoncerAttribution(p.id, "confirmee");
   }
 }
@@ -2550,7 +2598,7 @@ async function etapeCommandeSignee(maintenant: Date, bilan: BilanPassageReseau):
       const validee =
         dejaValidee ||
         ((p.statut === "reservee" || rattrapable) &&
-          (await validerParCommande(p.id, d.acceptedAt!, maintenant, issue)));
+          (await validerParCommande(p.id, p.apporteurId, d.acceptedAt!, maintenant, issue)));
       if (issue.societePremiere) {
         // La Société était là avant : rien n'est validé, rien n'est annoncé à l'apporteur, et
         // surtout aucune « commission due ». Williams répond « Pas disponible ».
@@ -2629,16 +2677,19 @@ class Annule extends Error {}
  * signature. Rend vrai si CE passage gagne.
  *
  * Réservation ÉCHUE (rattrapage) : la ligne garde son `echueAt` ; la signature doit être au plus
- * tard au terme. Refus si l'apporteur est résilié, ou si une AUTRE déclaration occupe l'entreprise
+ * tard au terme. Refus si l'apporteur est résilié (sauf réservations maintenues), ou si une AUTRE déclaration occupe l'entreprise
  * (alerte critique : Williams tranche).
  */
 async function validerParCommande(
   presentationId: string,
+  apporteurId: string,
   signeeAt: Date,
   maintenant: Date,
   issue: { societePremiere: boolean } = { societePremiere: false },
 ): Promise<boolean> {
   let conflit = false;
+  // Lu AVANT la transaction (`lireAttributionsMaintenues`) ; coûte une lecture, seulement si le contrat est résilié.
+  const maintenue = await lireAttributionsMaintenues(apporteurId);
   try {
     const validee = await prisma.$transaction(async (tx) => {
       const ligne = await tx.presentationReservation.findUnique({
@@ -2674,7 +2725,7 @@ async function validerParCommande(
         where: { id: p.apporteurId },
         select: { statut: true },
       });
-      if (apporteur?.statut === "resilie") return false;
+      if (apporteur?.statut === "resilie" && !maintenue) return false;
       if (rattrapage && (await rattrapageEnConflit(tx, p, maintenant))) {
         conflit = true;
         return false;
