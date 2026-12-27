@@ -39,6 +39,15 @@
  */
 
 import { prisma } from "@/lib/prisma";
+import {
+  ecrireTrace,
+  preparerTraces,
+  type LigneTrace,
+} from "@/server/email-manuel/trace-effacement";
+import {
+  journaliserTraceImpossible,
+  MESSAGE_MENAGE_REFUSE,
+} from "@/server/email-manuel/trace-refus";
 import { dechiffrerParole } from "@/lib/chiffrer-parole";
 
 import type { Tx } from "./base";
@@ -633,6 +642,43 @@ export async function supprimerManuellement(
       motif: "Cette validation ne vaut pas pour cette suppression : recommencez.",
     };
   }
+  // Client ou rencontre retirés : une trace par contact, seulement s'il est déjà opposé ou effacé.
+  // La participation d'une rencontre peut être le seul lien vers une ancienne adresse.
+  const contacts =
+    args.type === "questionnaire"
+      ? []
+      : await base.$transaction(async (t) =>
+          args.type === "client"
+            ? (
+                await (t as Tx).clientContact.findMany({
+                  where: { clientId: args.id },
+                  select: { id: true },
+                })
+              ).map((c) => c.id)
+            : (
+                await (t as Tx).rencontreParticipant.findMany({
+                  where: { rencontreId: args.id, contactId: { not: null } },
+                  select: { contactId: true },
+                })
+              ).flatMap((p) => p.contactId ?? []),
+        );
+  let traces: LigneTrace[][] = [];
+  if (args.type !== "questionnaire") {
+    try {
+      traces = await preparerTraces(
+        [...new Set(contacts)].map((id) => ({
+          depart: { contactId: id },
+          regle: "si_interdite" as const,
+          origine: args.type === "client" ? "retrait_client" : "retrait_rencontre",
+          cibleId: id,
+          sansSuivi: "refuser" as const,
+        })),
+      );
+    } catch (err) {
+      journaliserTraceImpossible("suppression à la main", err);
+      return { ok: false, motif: MESSAGE_MENAGE_REFUSE };
+    }
+  }
   return base.$transaction(
     async (t): Promise<ResultatSuppression> => {
       const tx = t as Tx;
@@ -674,6 +720,7 @@ export async function supprimerManuellement(
         });
         compter(await tx.questionnaireAvantAudit.deleteMany({ where: { id: { in: qids } } }));
       }
+      await ecrireTrace(tx, traces.flat());
       const rids = p.rencontreIds;
       if (rids.length > 0) {
         // Participants et suivi de rendez-vous suivent par la cascade de la base (liste blanche).

@@ -71,8 +71,13 @@ export function RecipientManager({ recipients }: { recipients: Recipient[] }): R
   }
 
   function remove(id: string) {
+    setError(null);
     startTransition(async () => {
-      await deleteRecipientAction({ id });
+      const res = await deleteRecipientAction({ id });
+      if (!res.ok) {
+        setError(res.error ?? "Erreur.");
+        return;
+      }
       router.refresh();
     });
   }

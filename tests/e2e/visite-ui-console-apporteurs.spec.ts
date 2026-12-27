@@ -268,7 +268,7 @@ test("@visite console des apporteurs — visite à la souris", async ({ page, co
     "Dossier en cours",
     "Retirés",
     "Refusés ou terminés",
-    "Actifs",
+    "Sous contrat",
   ]) {
     const l = filtres.getByRole("link", { name: new RegExp(`^${nom}`) });
     await aller(

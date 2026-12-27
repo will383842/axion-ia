@@ -7,7 +7,7 @@ import { routing } from "@/i18n/routing";
 import { CadreLiens2027 } from "@/components/equipe/CadreLiens2027";
 import { FormulaireRetrait } from "@/components/equipe/FormulaireRetrait";
 import { retirerParLienAction } from "@/server/actions/equipe/retrait";
-import { MESSAGE_NEUTRE_RETRAIT, lireLienRetrait } from "@/server/equipe/retrait/retrait";
+import { SUITE_MESSAGE_NEUTRE_RETRAIT, lireLienRetrait } from "@/server/equipe/retrait/retrait";
 
 // Page PRIVÉE, atteinte par le seul lien personnel : jamais dans le sitemap, interdite dans robots.txt,
 // jamais indexée, et le jeton (dans l'adresse) ne part dans aucun en-tête Referer.
@@ -59,7 +59,7 @@ export default async function RetraitEquipePage({ params }: Props) {
             ouverte ? null : (
               <div role="alert" className="eql-fin eql-mort">
                 <h1>Ce lien n&apos;est plus valable.</h1>
-                <p>{MESSAGE_NEUTRE_RETRAIT}</p>
+                <p>{SUITE_MESSAGE_NEUTRE_RETRAIT}</p>
               </div>
             )
           }

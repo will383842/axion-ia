@@ -22,6 +22,20 @@ vi.mock("@/features/apporteurs-reseau/avenant/depot", async (original) => {
     },
   };
 });
+/** Lecture des paiements coupée. */
+const paiements = vi.hoisted(() => ({ coupes: false }));
+vi.mock("@/features/apporteurs-reseau/paiement-integral", async (original) => {
+  const reel = await original<typeof import("@/features/apporteurs-reseau/paiement-integral")>();
+  return {
+    ...reel,
+    lirePaiementsIntegrauxParFacture: async (
+      ...a: Parameters<typeof reel.lirePaiementsIntegrauxParFacture>
+    ) => {
+      if (paiements.coupes) throw new Error("paiements coupés");
+      return reel.lirePaiementsIntegrauxParFacture(...a);
+    },
+  };
+});
 /** La présentation dite « en examen » ; `null` : la vraie lecture. */
 const examen = vi.hoisted(() => ({ presentation: null as string | null }));
 vi.mock("@/features/apporteurs-reseau/examen-commission", async (original) => {
@@ -355,6 +369,36 @@ describe.skipIf(!jetable)("échéance selon le contrat, sur Postgres réel", () 
     },
   );
 
+  it("paiement du client illisible sous 2.13 : aucune facture", async () => {
+    const a = await apporteur("2.13");
+    await commission(a, "2027-01-31");
+    paiements.coupes = true;
+    const avant = { pieces: pieces.length, courriels: courriels.length };
+    try {
+      await expect(facturer(a, "2027-02-02")).rejects.toThrow("paiements coupés");
+    } finally {
+      paiements.coupes = false;
+    }
+    expect({ pieces: pieces.length, courriels: courriels.length }).toEqual(avant);
+    expect((await facturer(a, "2027-02-02")).dates).toEqual(["10 février 2027"]);
+  });
+
+  it("le PDF reçoit la date déjà lue : le contrat n'est pas relu entre le PDF et l'e-mail", async () => {
+    const a = await apporteur("2.13");
+    await commission(a, "2027-01-31");
+    const { facturerApporteur } = await import("@/features/apporteurs-reseau/facturation");
+    const debut = pieces.length;
+    // Deux lectures (séparation des mois, échéance) ; une troisième échouerait.
+    panne.apres = 2;
+    try {
+      const r = await facturerApporteur(a, new Date("2027-02-02T09:00:00Z"));
+      expect(r.ok).toBe(true);
+    } finally {
+      panne.apres = null;
+    }
+    expect(pieces[debut]!["dateEcheance"]).toBe("10 février 2027");
+  });
+
   it("avenant n° 4 pris d'effet le 15/01 : 30 jours avant le 01/02, le 10 ensuite", async () => {
     const avant = await apporteur("2.12", "2027-01-15");
     await commission(avant, "2027-01-20");
@@ -411,6 +455,17 @@ describe.skipIf(!jetable)("échéance selon le contrat, sur Postgres réel", () 
       expect(v?.phase === "en_cours" && v.avantLe ? dateFr(v.avantLe) : null).toBe(
         "9 février 2027",
       );
+      // La console : la limite de la seule commission (le 10), pas celle de la prime (31/01).
+      const { lireVersementsEnExamen } =
+        await import("@/features/apporteurs-reseau/versements-en-examen");
+      const demande = vi
+        .spyOn(prisma.teamMemberDemandeAppel, "findFirst")
+        .mockResolvedValueOnce({ id: "d1" } as never);
+      const tenue = (await lireVersementsEnExamen(new Date("2027-01-26T09:00:00Z"))).find(
+        (x) => x.numero === piece.numero,
+      );
+      expect(demande).toHaveBeenCalled();
+      expect(tenue && dateFr(tenue.limiteLe)).toBe("10 février 2027");
     } finally {
       examen.presentation = null;
     }

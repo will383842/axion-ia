@@ -17,8 +17,17 @@ vi.mock("@/components/espace-ressources/RessourcesLogoutButton", () => ({
   RessourcesLogoutButton: () => <button data-test="quitter" />,
 }));
 vi.mock("@/components/espace-ressources/RessourcesLoginForm", () => ({
-  RessourcesLoginForm: ({ avant }: { avant?: React.ReactNode }) => (
-    <form data-test="connexion">{avant}</form>
+  RessourcesLoginForm: ({
+    entete,
+    avant,
+  }: {
+    entete?: React.ReactNode;
+    avant?: React.ReactNode;
+  }) => (
+    <>
+      {entete}
+      <form data-test="connexion">{avant}</form>
+    </>
   ),
 }));
 vi.mock("@/app/questionnaire/rappels/[id]/[jeton]/actions", () => ({
@@ -80,6 +89,49 @@ const verif = (statut: "annule" | "remplace" | "valide") => ({
   remplaceePar: statut === "valide" ? null : "ATT-EXEMPLE-0002",
   formation: { titre: "Formation exemple", date: "1 mars 2027" },
   stagiaire: "Prénom N.",
+});
+
+describe("un seul en-tête et un seul pied (recette en ligne du 27/12/2026)", () => {
+  const css = lire("public/refonte/pages/espaces-connectes.css");
+  const regle =
+    /body:has\(\.p27\[data-page="espace-ressources"\]\) :is\(([^{]*)\)\{display:none !important\}/.exec(
+      css,
+    )?.[1] ?? "";
+
+  it("l'en-tête, le menu du téléphone et le pied du site sont masqués sur l'espace ressources", () => {
+    expect(regle.split(",")).toEqual([
+      '[data-chrome="entete-public"]',
+      '[data-chrome="pied-public"]',
+      ".nv-drawer",
+      ".nv-scrim",
+    ]);
+    expect(lire("src/components/nav/v2027/HeaderV2027.tsx")).toContain(
+      'data-chrome="entete-public"',
+    );
+    expect(lire("src/components/nav/v2027/FooterV2027.tsx")).toContain('data-chrome="pied-public"');
+  });
+
+  it("chaque page porte le repère, un seul logo, et ce logo ramène à l'accueil", () => {
+    const vues = pages().filter(([nom]) => /^(documents|connexion|ressources)/.test(nom));
+    expect(vues.length).toBeGreaterThanOrEqual(5);
+    for (const [nom, complet] of vues) {
+      // Sans les feuilles écrites dans la page : la règle ci-dessus contient elle-même le repère.
+      const html = complet.replace(/<style[\s\S]*?<\/style>/g, "");
+      expect(html, nom).toContain('data-page="espace-ressources"');
+      expect(html.match(/class="logo-img"/g), nom).toHaveLength(1);
+      const lien = /<a[^>]*class="logo"[^>]*>/.exec(html)?.[0] ?? "";
+      expect(lien, nom).toContain('href="/fr"');
+      expect(lien, nom).toContain('aria-label="Axion-IA.com, accueil"');
+      // Le pied du site est masqué : le retrait du consentement passe dans celui de l'espace.
+      expect(html.match(/href="\/fr\/preferences-cookies"/g), nom).toHaveLength(1);
+    }
+  });
+
+  it("le questionnaire à jeton garde un logo sans lien vers le site", () => {
+    const [, html] = pages().find(([nom]) => nom === "merci") ?? ["", ""];
+    expect(html).toContain('class="logo-img"');
+    expect(html).not.toContain('class="logo"');
+  });
 });
 
 function pages(): Array<[string, string]> {

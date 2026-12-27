@@ -108,6 +108,13 @@ describe("interrupteur allumé (ou apporteur pilote)", () => {
     vi.stubEnv("APPORTEUR_ESPACE_V10_ENABLED", "true");
     expect(await rendre()).toContain("Mon activité");
   });
+  it("ne compte pas ce que « Mes entreprises » ne montre pas, sur les deux périodes", async () => {
+    vi.stubEnv("APPORTEUR_ESPACE_V10_ENABLED", "true");
+    await rendre("6");
+    expect(h.lire).toHaveBeenCalledTimes(2);
+    for (const appel of h.lire.mock.calls) expect(appel[3]).toEqual({ sansNonMontrees: true });
+  });
+
   it("période inconnue ou absente : six mois ; « ?mois= » est ignoré", async () => {
     await rendre("n'importe quoi");
     expect(h.lire.mock.calls[0]?.[2]).toBe(6);

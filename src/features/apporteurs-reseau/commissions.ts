@@ -19,7 +19,6 @@ import { paiementsIntegrauxParFacture } from "./paiement-integral";
 import {
   ACTIVITE_PRIME_CHALLENGE,
   LIBELLE_PRIME_PAR_DEFAUT,
-  challengeIdDuPalier,
   estPrimeChallenge,
   facturesClientDesLignes,
   titresDesPrimes,
@@ -1148,9 +1147,7 @@ export async function genererPdfAutofacture(e: {
       },
       commissions: commissions.map((l) => ({
         ...l,
-        ...(estPrimeChallenge(l)
-          ? { titrePrime: titres.get(challengeIdDuPalier(l.palier) ?? "") ?? null }
-          : {}),
+        ...(estPrimeChallenge(l) ? { titrePrime: titres.get(l.id) ?? null } : {}),
         paiementIntegralAt: estPrimeChallenge(l) ? null : (paiements.get(l.factureId) ?? null),
         origineNumero: origines.get(l.id)?.numero ?? null,
         origineMois: origines.get(l.id)?.mois ?? null,
