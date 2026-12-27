@@ -172,7 +172,7 @@ export async function signerConvention(
 }
 
 /** La version de la mention que l'écran de signature affiche, et renvoie avec la signature. */
-function versionAffichee(pilote: Pilote): Promise<string> {
+export function versionAffichee(pilote: Pilote): Promise<string> {
   return pilote.appeler<string>("./missions-aides-serveur.ts", "versionMentionDocument", []);
 }
 

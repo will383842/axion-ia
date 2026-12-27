@@ -35,6 +35,7 @@ import {
   SCAN_PDF_FICTIF,
   signerConvention,
   signerMaLettre,
+  versionAffichee,
 } from "../fixtures/formateurs/missions-gestes";
 import { ATTENTE_FILE, cadreScenario } from "../fixtures/formateurs/missions-scenario";
 
@@ -157,7 +158,13 @@ test.describe("@formateurs E34 — signatures", () => {
     }>(
       M.piece,
       "contresignerParLotAction",
-      [{ ids: [l1.lettre.id, l2.lettre.id, l3.lettre.id], methode: "confirmation_accessible" }],
+      [
+        {
+          ids: [l1.lettre.id, l2.lettre.id, l3.lettre.id],
+          methode: "confirmation_accessible",
+          mentionVersionAffichee: await versionAffichee(pilote),
+        },
+      ],
       sc.console(),
     );
     expect(lot, JSON.stringify(lot)).toMatchObject({ signees: 2, refusees: 1 });
