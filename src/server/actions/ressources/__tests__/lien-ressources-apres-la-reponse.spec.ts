@@ -8,13 +8,17 @@ const m = vi.hoisted(() => ({
   creer: vi.fn(),
   enqueueEmail: vi.fn(),
   capturer: vi.fn(),
+  message: vi.fn(),
   debit: vi.fn(),
 }));
 vi.mock("next/server", () => ({ after: (t: () => Promise<void>) => void m.taches.push(t) }));
 vi.mock("@/lib/prisma", () => ({ prisma: { documentRecipient: { findFirst: m.findFirst } } }));
 vi.mock("@/lib/client-ip", () => ({ getClientIp: async () => "127.0.0.1" }));
 vi.mock("@/lib/rate-limit", () => ({ checkRateLimit: m.debit }));
-vi.mock("@/lib/observability/sentry-capture", () => ({ capturerException: m.capturer }));
+vi.mock("@/lib/observability/sentry-capture", () => ({
+  capturerException: m.capturer,
+  capturerMessage: m.message,
+}));
 vi.mock("@/server/queue/queues", () => ({ enqueueEmail: m.enqueueEmail }));
 vi.mock("@/server/ressources/magic-link", () => ({ createRessourcesMagicLink: m.creer }));
 vi.mock("@/server/ressources/cookie", () => ({ clearRessourcesCookie: async () => undefined }));
@@ -76,11 +80,26 @@ describe("lien ressources : travail après la réponse", () => {
     expect(String(journal.mock.calls[0]?.[0])).not.toContain(ADRESSE);
   });
 
-  it("un e-mail refusé par la file est journalisé", async () => {
+  it("un e-mail refusé par la file : journal et alerte, sans adresse ni lien ni jeton", async () => {
     m.enqueueEmail.mockResolvedValue({ enqueued: false });
     await demander();
     await jouerApres();
     expect(journal).toHaveBeenCalledWith(expect.stringContaining("e-mail non accepté"));
+    expect(m.message).toHaveBeenCalledTimes(1);
+    expect(m.message.mock.calls[0]?.[1]).toMatchObject({
+      level: "warning",
+      tags: { origine: "ressources:lien" },
+      extra: { destinataireId: "r1" },
+    });
+    const traces = JSON.stringify([m.message.mock.calls, journal.mock.calls]);
+    for (const secret of [ADRESSE, "jeton", "http"]) expect(traces).not.toContain(secret);
+  });
+
+  it("une adresse sur liste de suppression n'est pas une panne : aucune alerte", async () => {
+    m.enqueueEmail.mockResolvedValue({ enqueued: false, retenu: "rebond_dur" });
+    await demander();
+    await jouerApres();
+    expect(m.message).not.toHaveBeenCalled();
   });
 
   it("au-delà de la limite, rien n'est programmé", async () => {

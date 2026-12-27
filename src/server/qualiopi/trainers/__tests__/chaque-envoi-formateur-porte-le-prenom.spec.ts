@@ -12,7 +12,7 @@ const EMETTEURS: ReadonlyArray<readonly [string, string]> = [
   ["qualiopi/trainers/convocation-formateur.ts", "      prenom: sf.trainer.prenom,\n"],
   ["qualiopi/emargement/demande-contresignature.ts", "            prenom: trainer.prenom,\n"],
   ["actions/qualiopi/trainer-contrat.ts", ".trim(),\n      prenom: trainer.prenom,\n"],
-  ["actions/formateur/auth.actions.ts", "      prenom: trainer.prenom || undefined,\n"],
+  ["actions/formateur/auth.actions.ts", "    prenom: trainer.prenom || undefined,\n"],
   ["actions/coaching-admin/formateurs.actions.ts", "    prenom: trainer.prenom || undefined,\n"],
 ];
 
