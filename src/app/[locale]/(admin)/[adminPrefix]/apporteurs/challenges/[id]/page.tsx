@@ -37,6 +37,7 @@ import { AfficheChallenge } from "@/app/apporteur/dossier/[id]/[jeton]/_vues/Aff
 import { prisma } from "@/lib/prisma";
 import { MOTIF_REFUS, peutEngager } from "@/server/auth/habilitations";
 import { gardePage } from "@/server/auth/garde-page";
+import { peutVoirLesEchanges } from "@/features/dossier-client/roles-echanges";
 
 export const dynamic = "force-dynamic";
 
@@ -63,7 +64,8 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
   const aujourdhui = jourParis(new Date());
   const retour = `/fr/${adminPrefix}/apporteurs/challenges`;
   // Les primes n'existent que pour un challenge publié ; la page des primes a ses propres gardes.
-  const lienPrimes = c.statut !== "brouillon" && challengesPrimesActifs();
+  const lienPrimes =
+    c.statut !== "brouillon" && challengesPrimesActifs() && peutVoirLesEchanges(acces.role);
   // L'annonce par e-mail : DÉCIDÉE ici (publication ou geste A6), ENVOYÉE par le worker. Les deux
   // interrupteurs doivent être allumés sur le site, sinon rien n'est proposé.
   const annonceActive = challengesAnnonceActifs() && challengesEspaceActifs();
