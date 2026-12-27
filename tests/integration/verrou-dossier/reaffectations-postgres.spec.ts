@@ -18,6 +18,8 @@ const h = vi.hoisted(() => ({
   pendantEmission: null as null | (() => Promise<void>),
   /** Exécuté dans la transaction qui vient de verrouiller une inscription. */
   placeVerrouillee: null as null | ((tx: Tx) => Promise<void>),
+  /** Exécuté pendant l'émission d'un devis, qui tient déjà ses sessions. */
+  devisVerrouille: null as null | (() => Promise<void>),
 }));
 
 vi.mock("next/headers", () => ({ headers: async () => new Headers() }));
@@ -39,6 +41,10 @@ vi.mock("@/server/qualiopi/sessions/reaffectation", async (original) => {
       const place = await vrai.verrouillerInscription(tx, id);
       await h.placeVerrouillee?.(tx);
       return place;
+    },
+    refusDevisPlacesFacturees: async (...a: Parameters<typeof vrai.refusDevisPlacesFacturees>) => {
+      await h.devisVerrouille?.();
+      return vrai.refusDevisPlacesFacturees(...a);
     },
   };
 });
@@ -256,6 +262,7 @@ beforeAll(async () => {
 beforeEach(() => {
   h.pendantEmission = null;
   h.placeVerrouillee = null;
+  h.devisVerrouille = null;
 });
 
 afterAll(async () => {
@@ -930,6 +937,34 @@ describe("une session facturée globalement ne se facture pas une seconde fois p
     expect(await facturerPlace(deB.id)).toHaveProperty("data");
   });
 
+  /** Subrogation : l'OPCO doit 600 €, l'entreprise 400 €. */
+  async function enSubrogation(sessionId: string) {
+    await prisma.trainingSession.update({
+      where: { id: sessionId },
+      data: {
+        financementType: "opco",
+        opcoStatut: "accord_recu",
+        opcoSubrogation: true,
+        numeroDossierOpco: "D-1",
+      },
+    });
+    await prisma.dossierFinancement.create({
+      data: {
+        type: "opco",
+        subrogation: true,
+        trainingSessionId: sessionId,
+        payeurs: {
+          create: [
+            { payeurType: "opco_subroge", payeurNom: "Atlas", montantAttenduCents: 60_000 },
+            { payeurType: "entreprise", payeurNom: "Entreprise A", montantAttenduCents: 40_000 },
+          ],
+        },
+      },
+    });
+  }
+  const facturerA = (sessionId: string, destinataire: "opco" | "entreprise") =>
+    emettreFactureFormationSession({ sessionId, destinataire, ventilation: "forfait" });
+
   describe("facture globale d'une session de remplacement", () => {
     const refusNommant = (numero: string) => ({
       error: expect.stringMatching(new RegExp(`${numero}.*avoir total`)),
@@ -971,34 +1006,6 @@ describe("une session facturée globalement ne se facture pas une seconde fois p
         refusNommant(g.numero),
       );
     });
-
-    /** Subrogation : l'OPCO doit 600 €, l'entreprise 400 €. */
-    async function enSubrogation(sessionId: string) {
-      await prisma.trainingSession.update({
-        where: { id: sessionId },
-        data: {
-          financementType: "opco",
-          opcoStatut: "accord_recu",
-          opcoSubrogation: true,
-          numeroDossierOpco: "D-1",
-        },
-      });
-      await prisma.dossierFinancement.create({
-        data: {
-          type: "opco",
-          subrogation: true,
-          trainingSessionId: sessionId,
-          payeurs: {
-            create: [
-              { payeurType: "opco_subroge", payeurNom: "Atlas", montantAttenduCents: 60_000 },
-              { payeurType: "entreprise", payeurNom: "Entreprise A", montantAttenduCents: 40_000 },
-            ],
-          },
-        },
-      });
-    }
-    const facturerA = (sessionId: string, destinataire: "opco" | "entreprise") =>
-      emettreFactureFormationSession({ sessionId, destinataire, ventilation: "forfait" });
 
     it("deux créances : la part déjà facturée est refusée, l'autre reste permise", async () => {
       const e = await place(false);
@@ -1043,6 +1050,8 @@ describe("une session facturée globalement ne se facture pas une seconde fois p
 
   describe("facturer un devis dont des places sont déjà facturées", () => {
     const facturerDevis = (devisId: string) => genererFactureDepuisDevisAction({ devisId });
+    const acompteDevis = (devisId: string, acomptePercent: number) =>
+      genererFactureDepuisDevisAction({ devisId, acomptePercent });
     const facturesDuDevis = (devisId: string) =>
       prisma.factureFormation.count({ where: { devisId } });
 
@@ -1094,6 +1103,85 @@ describe("une session facturée globalement ne se facture pas une seconde fois p
           destinataire === "entreprise" ? "error" : "data",
         );
       }
+    });
+
+    it.each([0, 1])("session facturée globalement, reportée %i fois : devis refusé", async (n) => {
+      const e = await place(false);
+      const devis = await devisDe(e.sessionId, ids.a);
+      const emise = await facturerSession(e.sessionId);
+      if (!("data" in emise)) throw new Error(emise.error);
+      if (n === 1) await reporter(e);
+      const refus = {
+        error: expect.stringMatching(new RegExp(`${emise.data.numero}.*avoir total`)),
+      };
+      expect(await facturerDevis(devis.id)).toEqual(refus);
+      expect(await acompteDevis(devis.id, 10)).toEqual(refus);
+      expect(await facturesDuDevis(devis.id)).toBe(0);
+      await facture(e, { avoirDeId: emise.data.factureId, ht: -100_000 });
+      expect(await facturerDevis(devis.id)).toHaveProperty("data");
+    });
+
+    it("part OPCO de 600 € facturée : le devis de 1 000 € se facture encore pour 400 €, pas plus", async () => {
+      const e = await place(false);
+      const devis = await devisDe(e.sessionId, ids.a);
+      await enSubrogation(e.sessionId);
+      const opco = await facturerA(e.sessionId, "opco");
+      if (!("data" in opco)) throw new Error(opco.error);
+      // Le solde vaudrait 1 000 € : le devis ne déduit pas la part facturée depuis la session.
+      expect(await facturerDevis(devis.id)).toEqual({
+        error: expect.stringMatching(new RegExp(`${opco.data.numero}.*400,00 € HT`)),
+      });
+      expect(await acompteDevis(devis.id, 41)).toHaveProperty("error");
+      expect(await acompteDevis(devis.id, 30)).toHaveProperty("data");
+      expect(await acompteDevis(devis.id, 11)).toEqual({
+        error: expect.stringMatching(/100,00 € HT/),
+      });
+      expect(await acompteDevis(devis.id, 10)).toHaveProperty("data");
+      expect(await acompteDevis(devis.id, 1)).toHaveProperty("error");
+    });
+
+    it("part OPCO réduite par un avoir partiel : elle compte pour son montant net", async () => {
+      const e = await place(false);
+      const devis = await devisDe(e.sessionId, ids.a);
+      await enSubrogation(e.sessionId);
+      const opco = await facturerA(e.sessionId, "opco");
+      if (!("data" in opco)) throw new Error(opco.error);
+      await facture(e, { avoirDeId: opco.data.factureId, ht: -20_000 });
+      expect(await acompteDevis(devis.id, 61)).toHaveProperty("error");
+      expect(await acompteDevis(devis.id, 60)).toHaveProperty("data");
+    });
+
+    it("devis de deux sessions : l'une facturée à part, l'autre se facture encore", async () => {
+      const e = await place(false);
+      const devis = await devisDe(e.sessionId, ids.a);
+      const autre = await place(false);
+      await prisma.trainingSession.update({
+        where: { id: autre.sessionId },
+        data: { devisId: devis.id },
+      });
+      await prisma.devis.update({
+        where: { id: devis.id },
+        data: {
+          lignes: [{ designation: "Formation", quantite: 2, prixUnitaireHtCents: 100_000 }],
+          montantTotalHtCents: 200_000,
+        },
+      });
+      expect(await facturerSession(e.sessionId)).toHaveProperty("data");
+      expect(await acompteDevis(devis.id, 51)).toHaveProperty("error");
+      expect(await acompteDevis(devis.id, 50)).toHaveProperty("data");
+    });
+
+    it("COURSE : place demandée pendant l'émission du devis → refus, une seule facture", async () => {
+      const e = await place(true);
+      const devis = await devisDe(e.sessionId, ids.a);
+      let r: unknown;
+      h.devisVerrouille = async () => {
+        h.devisVerrouille = null;
+        r = await facturerPlace(e.id);
+      };
+      expect(await facturerDevis(devis.id)).toHaveProperty("data");
+      expect(r).toEqual({ error: expect.stringMatching(/en cours/) });
+      expect(await originales(e.sessionId)).toBe(0);
     });
 
     it("COURSE : devis facturé pendant l'émission d'une place → refus, une seule facture", async () => {

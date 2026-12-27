@@ -73,6 +73,7 @@ import { reserverFacturationSession } from "@/server/qualiopi/financements/verro
 import {
   REFUS_EMISSION_EN_COURS,
   refusDevisPlacesFacturees,
+  refusDevisSessionsFacturees,
   sessionsDuDevis,
 } from "@/server/qualiopi/sessions/reaffectation";
 import { estNomDeFactureProvisoire } from "@/server/qualiopi/financements/destinataire-facture";
@@ -481,6 +482,12 @@ export async function genererFactureDepuisDevisAction(
     }
     const places = await refusDevisPlacesFacturees(tx, sessions, devis.clientId);
     if (places !== null) throw new Error(places);
+    const globales = await refusDevisSessionsFacturees(tx, sessions, {
+      id: devis.id,
+      totalHtCents: totalLignesHtCents,
+      aEmettreHtCents: plan.lignes.reduce((acc, l) => acc + htLigneCents(l), 0),
+    });
+    if (globales !== null) throw new Error(globales);
   };
 
   try {

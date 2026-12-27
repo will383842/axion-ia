@@ -32,6 +32,23 @@ export function factureVivante(f: FactureVivanteInput): boolean {
   return typeof f.montantHtCents === "number" ? rectifie < f.montantHtCents : true;
 }
 
+/**
+ * HT encore facturé : le montant d'origine moins ses avoirs d'annulation non annulés. Un geste
+ * commercial rend de l'argent sans annuler la vente : il ne libère aucun montant à refacturer.
+ */
+export function htFactureNetCents(f: {
+  montantHtCents: number;
+  avoirs?: ReadonlyArray<{
+    statut: string;
+    montantHtCents: number;
+    gesteCommercial?: boolean | null;
+  }> | null;
+}): number {
+  return (f.avoirs ?? [])
+    .filter((a) => a.statut !== "annulee" && a.gesteCommercial !== true)
+    .reduce((reste, a) => reste - Math.abs(a.montantHtCents), f.montantHtCents);
+}
+
 export interface FactureEteinteInput {
   statut?: string;
   montantHtCents: number;

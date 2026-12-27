@@ -12,7 +12,10 @@ const h = vi.hoisted(() => ({
   transaction: vi.fn(),
   executeRaw: vi.fn(),
   queryRaw: vi.fn(),
+  sessions: vi.fn(),
 }));
+
+const DEVIS_ID = "33333333-3333-4333-8333-333333333333";
 
 vi.mock("@/lib/prisma", () => {
   const factureFormation = {
@@ -44,7 +47,11 @@ vi.mock("@/lib/prisma", () => {
         h.transaction();
         return travail({
           factureFormation,
-          trainingSession: { findMany: vi.fn().mockResolvedValue([]) },
+          trainingSession: {
+            findMany: (...a: unknown[]) => h.sessions(...a),
+            findUnique: vi.fn().mockResolvedValue({ sessionReporteeId: null, devisId: DEVIS_ID }),
+            count: vi.fn().mockResolvedValue(1),
+          },
           $executeRaw: (...a: unknown[]) => h.executeRaw(...a),
           $queryRaw: (...a: unknown[]) => h.queryRaw(...a),
         });
@@ -82,8 +89,6 @@ vi.mock("@/server/qualiopi/financements/transmission-remboursement-opco", () => 
 import { offreFictive } from "@/server/qualiopi/devis/offre-fixtures.spec-util";
 import { genererFactureLibre } from "@/server/qualiopi/financements/facture-libre";
 import { genererFactureDepuisDevisAction } from "./facturation-hub";
-
-const DEVIS_ID = "33333333-3333-4333-8333-333333333333";
 
 type Facture = {
   id: string;
@@ -194,6 +199,7 @@ const acompte = (p: number) =>
 
 beforeEach(() => {
   vi.clearAllMocks();
+  h.sessions.mockResolvedValue([]);
   h.create.mockResolvedValue({ id: "f-neuve", numero: "AXI-FACT-2030-009" });
 });
 
@@ -310,6 +316,51 @@ describe("particulier : plafond légal de 30 %", () => {
     enBase([f], particulier);
     expect(await acompte(30)).toMatchObject({ error: expect.stringContaining("L6353-6") });
     expect(h.create).not.toHaveBeenCalled();
+  });
+});
+
+describe("une session du devis", () => {
+  /** Devis de 1000 dont l'acompte de 300 est émis, et une facture globale de sa session. */
+  function avecSession(globale: Record<string, unknown> | null) {
+    const a = facture("a", 30000);
+    enBase([a]);
+    h.sessions.mockImplementation(async (q: { where: { devisId?: string } }) =>
+      q.where.devisId === DEVIS_ID ? [{ id: "s-1" }] : [],
+    );
+    h.queryRaw.mockResolvedValue([{ acquis: true }]);
+    const commun = { destinataire: "entreprise", dossierPayeurs: [], enrollmentId: null };
+    h.factureFind.mockImplementation(
+      async (q: { where: { devisId?: string; enrollmentId?: null; OR?: unknown[] } }) => {
+        if (q.where.devisId) return [a];
+        if (q.where.enrollmentId !== null) return [];
+        return [
+          { ...a, ...commun, sessionId: null },
+          ...(globale
+            ? [{ ...facture("g", 100000), ...commun, sessionId: "s-1", ...globale }]
+            : []),
+        ];
+      },
+    );
+  }
+
+  it("sans facture globale : le solde se facture", async () => {
+    avecSession(null);
+    expect(await solder()).toHaveProperty("data");
+    expect(totalCree()).toBe(70000);
+  });
+
+  it("déjà facturée pour le tout à l'entreprise : solde refusé, rien n'est créé", async () => {
+    avecSession({});
+    expect(await solder()).toEqual({ error: expect.stringMatching(/F-g.*avoir total/) });
+    expect(h.create).not.toHaveBeenCalled();
+  });
+
+  it("part d'un financeur : permise jusqu'au total du devis, refusée au-delà", async () => {
+    const opco = { destinataire: "opco", dossierPayeurs: [{ payeurType: "opco_subroge" }] };
+    avecSession({ ...opco, montantHtCents: 60000 });
+    expect(await solder()).toEqual({ error: expect.stringMatching(/F-g.*100,00 € HT/) });
+    expect(await acompte(10)).toHaveProperty("data");
+    expect(totalCree()).toBe(10000);
   });
 });
 

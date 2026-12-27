@@ -24,7 +24,8 @@
  */
 
 import { normalizeSiret } from "@/lib/siret";
-import { factureVivante } from "@/server/qualiopi/financements/facture-vivante";
+import { euroDepuisCentimes } from "@/server/qualiopi/financements/condition-suspensive";
+import { factureVivante, htFactureNetCents } from "@/server/qualiopi/financements/facture-vivante";
 import { STATUTS_SORTIS } from "@/server/qualiopi/inscriptions/inscriptions-actives";
 import type {
   DocumentType,
@@ -87,6 +88,7 @@ async function facturesVivantes(
       enrollmentId: true,
       statut: true,
       montantHtCents: true,
+      destinataire: true,
       destinataireNom: true,
       destinataireSiret: true,
       dossierPayeurs: { select: { payeurType: true, payeurNom: true } },
@@ -198,6 +200,51 @@ export async function refusDevisPlacesFacturees(
     `Des places de ce client sont déjà facturées une par une (${vivantes.map((f) => f.numero).join(", ")}) ` +
     "pour la session de ce devis : facturer le devis les ferait payer deux fois. Annulez d'abord ces " +
     "factures par un avoir total (hors geste commercial), ou continuez à facturer place par place."
+  );
+}
+
+/**
+ * Peut-on facturer `aEmettreHtCents` sur ce devis, dont des sessions ont des factures GLOBALES (sans
+ * inscription) ? Pas si l'entreprise a déjà reçu la facture de toute la prestation, ni si le total
+ * facturé, net des avoirs, dépassait celui du devis. La part d'un financeur laisse donc facturer le
+ * reste. Un devis de plusieurs sessions n'est pas couvert par la facture d'une seule.
+ */
+export async function refusDevisSessionsFacturees(
+  tx: Pick<Tx, "trainingSession" | "factureFormation">,
+  sessions: string[],
+  devis: { id: string; totalHtCents: number; aEmettreHtCents: number },
+): Promise<string | null> {
+  if (sessions.length === 0) return null;
+  const vivantes = await facturesVivantes(tx, {
+    enrollmentId: null,
+    OR: [{ sessionId: { in: sessions } }, { sessionId: null, devisId: devis.id }],
+  });
+  const globales = vivantes.filter((f) => f.sessionId !== null);
+  if (globales.length === 0) return null;
+  const numeros = globales.map((f) => f.numero).join(", ");
+  const annuler =
+    "annulez d'abord la facture de la session par un avoir total (hors geste commercial).";
+
+  const entieres = globales.filter(
+    (f) => f.destinataire === "entreprise" && f.dossierPayeurs.length === 0,
+  );
+  const prestations = await tx.trainingSession.count({
+    where: { id: { in: sessions }, statut: { notIn: ["reportee", "annulee"] } },
+  });
+  if (entieres.length >= Math.max(1, prestations)) {
+    return (
+      `La session de ce devis est déjà facturée en entier (${numeros}) : facturer le devis la ferait ` +
+      `payer deux fois. Pour facturer depuis le devis, ${annuler}`
+    );
+  }
+  const reste = vivantes.reduce((r, f) => r - htFactureNetCents(f), devis.totalHtCents);
+  if (devis.aEmettreHtCents <= reste) return null;
+  return (
+    `Une partie de ce devis est déjà facturée depuis sa session (${numeros}). ` +
+    (reste > 0
+      ? `Il ne reste que ${euroDepuisCentimes(reste)} HT à facturer : demandez un acompte qui ne ` +
+        "dépasse pas ce montant, ou facturez le reste depuis la session."
+      : `Il ne reste rien à facturer. Pour refacturer, ${annuler}`)
   );
 }
 
