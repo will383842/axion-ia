@@ -81,22 +81,26 @@
           {
             "titre": "Un site de production agroalimentaire",
             "texte": "Traçabilité, fiches de lot et consignes à diffuser à plusieurs équipes.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "atelier"
           },
           {
             "titre": "Une plateforme de distribution",
             "texte": "Réceptions, préparations et réclamations suivies par des responsables différents.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "quai"
           },
           {
             "titre": "Une mairie et ses services",
             "texte": "Courriers, délibérations à préparer et agents qui découvrent ces outils.",
-            "taille": "association-collectivite"
+            "taille": "association-collectivite",
+            "dessin": "reunion"
           },
           {
             "titre": "Un artisan boulanger",
             "texte": "Des commandes de fêtes notées à la main et des messages en attente.",
-            "taille": "petite"
+            "taille": "petite",
+            "dessin": "telephone"
           }
         ]
       }
@@ -141,7 +145,7 @@
       "intertitre": "Qu'ajoute cette question à ses revenus de tournée ?",
       "accent": "question",
       "fond": "mocha",
-      "chapo": "La somme vient en plus, seulement pour une entreprise qui commande et règle.",
+      "chapo": "La somme s'ajoute à ce que la tournée rapporte déjà.",
       "bloc": {
         "type": "formule",
         "forme": "courte",
@@ -163,7 +167,7 @@
       "accent": "plus tard",
       "fond": "ivoire",
       "bloc": {
-        "type": "paragraphes",
+        "type": "cartes",
         "sources": [
           {
             "type": "site",
@@ -171,9 +175,17 @@
             "citation": "peut déclarer à nouveau la même entreprise en indiquant un **nouveau contact**"
           }
         ],
-        "paragraphes": [
-          "Si la réservation arrive à son terme sans rendez-vous, il peut déclarer de nouveau cet établissement, à condition d'indiquer un nouveau contact postérieur à cette fin.",
-          "Une entreprise devenue cliente, elle, ne peut plus être déclarée une seconde fois : la société la connaît désormais."
+        "cartes": [
+          {
+            "titre": "Sans rendez-vous",
+            "texte": "Si la réservation arrive à son terme, il peut redéclarer l'établissement après un nouveau contact.",
+            "dessin": "agenda"
+          },
+          {
+            "titre": "Devenue cliente",
+            "texte": "La société connaît désormais l'entreprise : le représentant passe à une autre adresse de sa tournée.",
+            "dessin": "accord"
+          }
         ]
       }
     }
@@ -201,6 +213,50 @@
           "citation": "la personne déclarée ou toute autre personne agissant pour cet établissement"
         }
       ]
+    },
+    {
+      "question": "Un représentant multicartes peut-il ajouter une carte d'apporteur d'affaires ?",
+      "reponse": "Le contrat d'Axion-IA.com n'exige aucune exclusivité. Vérifiez que vos autres mandats vous permettent de présenter une offre en plus.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.8"
+        }
+      ]
+    },
+    {
+      "question": "Comment parler d'IA à un acheteur pendant une visite commerciale ?",
+      "reponse": "Une fois la commande prise, demandez si sa direction réfléchit à l'IA et si elle accepterait qu'Axion-IA.com la contacte.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        }
+      ]
+    },
+    {
+      "question": "Combien une présentation faite en tournée rapporte-t-elle ?",
+      "reponse": "{{formuleCourte}} Le suivi se lit dans l'espace apporteur.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.2"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        }
+      ]
+    },
+    {
+      "question": "Faut-il un second SIREN pour devenir apporteur quand on est déjà indépendant ?",
+      "reponse": "Le contrat demande un SIREN valide et actif. Vérifiez que votre activité déclarée peut porter cet apport avant d'en créer une autre.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        }
+      ]
     }
   ],
   "liens": [
@@ -225,7 +281,12 @@
   "appel": {
     "intertitre": "Votre prochaine étape emploie plusieurs équipes ?",
     "accent": "équipes",
-    "texte": "Réservez un rendez-vous, puis étudiez le contrat avant d'en dire un mot en tournée."
+    "texte": "Prenez rendez-vous, puis lisez le contrat avant d'en dire un mot en tournée."
   },
-  "avantages": []
+  "avantages": [],
+  "challenges": {
+    "intertitre": "Un challenge glissé entre deux visites ?",
+    "accent": "challenge",
+    "texte": "Le représentant de cet exemple peut aussi prendre part à un challenge : le règlement daté l'attend dans son espace, les Journées IA payées par ses contacts comptent, et la prime s'ajoute à la commission."
+  }
 }
