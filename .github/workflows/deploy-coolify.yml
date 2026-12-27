@@ -612,17 +612,34 @@ jobs:
     # Aucune étape ne met le run en échec : `precheck` compte les jobs rouges, et le job `deploy`
     # constate lui-même l'absence de l'image.
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     permissions:
       contents: read
       packages: write
     steps:
-      - uses: actions/checkout@v6
-        continue-on-error: true
+      # Même reprise que `build` après un `git fetch` figé, mais rien ici ne met le run en échec.
+      - name: Checkout
+        id: code
+        uses: actions/checkout@v6
         timeout-minutes: 2
+        continue-on-error: true
         env:
           GIT_HTTP_LOW_SPEED_LIMIT: "1000"
           GIT_HTTP_LOW_SPEED_TIME: "60"
+      - name: Checkout (reprise)
+        if: steps.code.outcome != 'success'
+        uses: actions/checkout@v6
+        timeout-minutes: 3
+        continue-on-error: true
+        env:
+          GIT_HTTP_LOW_SPEED_LIMIT: "1000"
+          GIT_HTTP_LOW_SPEED_TIME: "60"
+      # L'image n'est construite que depuis le commit du run.
+      - name: Bon commit
+        id: commit
+        continue-on-error: true
+        run: |
+          test "$(git rev-parse HEAD)" = "${GITHUB_SHA}" || { echo "::warning::Le code récupéré n'est pas le commit du run : image non construite."; exit 1; }
       - uses: docker/setup-buildx-action@v3
         continue-on-error: true
         timeout-minutes: 2
@@ -634,6 +651,7 @@ jobs:
               mirrors = ["mirror.gcr.io"]
       - uses: docker/login-action@v4.8.0
         continue-on-error: true
+        timeout-minutes: 2
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
@@ -643,6 +661,7 @@ jobs:
         run: echo "ref=ghcr.io/${GITHUB_REPOSITORY_OWNER}/axion-ia:worker-sha-${GITHUB_SHA:0:7}" >> "$GITHUB_OUTPUT"
       - name: Construire et envoyer
         id: image
+        if: steps.commit.outcome == 'success'
         continue-on-error: true
         # Sous le délai du job : un délai d'étape est toléré, un délai de job le mettrait en échec.
         timeout-minutes: 15
@@ -1293,25 +1312,39 @@ jobs:
             echo "etat=inchangee" >> "$GITHUB_OUTPUT"; exit 0
           fi
           # Seulement si le site sert bien CE commit : Coolify peut dire « finished » avec l'ancienne image.
+          # Trois lectures espacées de 10 s : une seule pouvait tomber sur le redémarrage du conteneur.
           servi=""
-          for chemin in fr api/healthz; do
-            servi=$(curl -sI --max-time 10 "https://axion-ia.com/${chemin}?z=$RANDOM" | tr -d '\r' \
-              | awk -F': ' 'tolower($1)=="x-axion-build-sha" {print $2}' || true)
-            if [[ "${servi}" =~ ^[0-9a-fA-F]{7,40}$ ]]; then break; fi
-            servi=""
-          done
-          source="${IMAGE}:worker-sha-${SHA:0:7}"
-          if [ -n "${servi}" ] && [[ "${SHA}" == "${servi}"* ]]; then
-            # Pas d'attente longue : l'image est prête bien avant le site, ou ne viendra pas.
-            for essai in 1 2 3; do
-              if docker buildx imagetools create -t "${IMAGE}:worker-latest" "${source}"; then
-                echo "etat=prete" >> "$GITHUB_OUTPUT"; exit 0
-              fi
-              [ "${essai}" = "3" ] || sleep 5
+          lu=""
+          for lecture in 1 2 3; do
+            for chemin in fr api/healthz; do
+              servi=$(curl -sI --max-time 8 "https://axion-ia.com/${chemin}?z=$RANDOM" | tr -d '\r' \
+                | awk -F': ' 'tolower($1)=="x-axion-build-sha" {print $2}' || true)
+              if [[ "${servi}" =~ ^[0-9a-fA-F]{7,40}$ ]]; then lu="${servi}"; break; fi
+              servi=""
             done
+            if [ -n "${servi}" ] && [[ "${SHA}" == "${servi}"* ]]; then break; fi
+            [ "${lecture}" = "3" ] || sleep 10
+          done
+          if [ -z "${lu}" ]; then
+            echo "etat=illisible" >> "$GITHUB_OUTPUT"
+            echo "::warning::worker-latest inchangé : site illisible (aucune version lue en 3 essais)."
+            exit 0
           fi
+          if [ -z "${servi}" ] || [[ "${SHA}" != "${servi}"* ]]; then
+            echo "etat=autre" >> "$GITHUB_OUTPUT"
+            echo "::warning::worker-latest inchangé : le site sert ${lu}, pas ${SHA:0:7}."
+            exit 0
+          fi
+          source="${IMAGE}:worker-sha-${SHA:0:7}"
+          # Pas d'attente longue : l'image est prête bien avant le site, ou ne viendra pas.
+          for essai in 1 2 3; do
+            if docker buildx imagetools create -t "${IMAGE}:worker-latest" "${source}"; then
+              echo "etat=prete" >> "$GITHUB_OUTPUT"; exit 0
+            fi
+            [ "${essai}" = "3" ] || sleep 5
+          done
           echo "etat=absente" >> "$GITHUB_OUTPUT"
-          echo "::warning::worker-latest inchangé (image absente, ou site servi différent de ${SHA:0:7})."
+          echo "::warning::worker-latest inchangé : image absente (${source})."
 
       # Cache warming (edge) — Audit indexation 2026-06-20, ÉTENDU 2026-06-23.
       # Déplacé dans le job dédié `warm` (voir fin de fichier) et passé de ~40 URLs
@@ -1390,7 +1423,13 @@ jobs:
         run: |
           case "${ETAT}" in
             prete|inchangee) echo "Image du worker : ${ETAT}" ;;
-            *) echo "::error::Image du worker absente : worker NON redéployé, l'ancien reste en service. Relancer le workflow."; exit 1 ;;
+            illisible) cause="Site illisible : version en ligne non lue" ;;
+            autre) cause="Le site sert un autre commit" ;;
+            *) cause="Image du worker absente" ;;
+          esac
+          case "${ETAT}" in
+            prete|inchangee) ;;
+            *) echo "::error::${cause} : worker NON redéployé, l'ancien reste en service. Relancer (sur demande de Will) : gh workflow run deploy-coolify.yml --ref main"; exit 1 ;;
           esac
 
       - name: Coolify au repos (avant le worker)
@@ -1435,6 +1474,8 @@ jobs:
             sleep 30
           done
 
+      # POST du worker : après le site, jamais avant. En mode image (WORKER_PAR_IMAGE), c'est le seul
+      # déclencheur du worker (auto-déploiement Coolify coupé par coolify-worker-source-image.yml).
       - name: POST /api/v1/deploy (worker BullMQ — axion-ia-worker)
         if: steps.repos_worker.outputs.actif == 'true'
         # P0 2026-06-13 : le worker BullMQ est une 2e app Coolify (Dockerfile.worker)
