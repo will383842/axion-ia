@@ -133,6 +133,11 @@ export function dossierEnMemoire(initial: Tables = {}): BaseEnMemoire {
         sirenReporte: false,
         sirenAbsorbeAvant: null,
       }),
+      rencontreRattachementEvenement: () => ({
+        ancienClientId: null,
+        nouveauClientId: null,
+        survenuLe: new Date(),
+      }),
       projet: () => ({ statut: "ouvert", createdAt: new Date() }),
       clientContact: () => ({ statut: "actif", estContactFacturation: false }),
       clientContactAdresse: () => ({ ajouteeLe: new Date() }),

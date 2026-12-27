@@ -10,6 +10,16 @@
  * ces projets, et RIEN d'autre : une personne, un projet, un rendez-vous créés
  * sur la fiche qui est restée APRÈS la fusion y restent. Une transaction.
  *
+ * ## Une chaîne de fusions (A dans B, puis B dans C)
+ *
+ * Le journal de la seconde fusion liste aussi ce qui venait de A. « Défaire » ne rend donc que ce que
+ * cette fusion liste, qui n'en est pas SORTI depuis, et qui est encore sur la fiche restée ou sur une
+ * fiche qui l'a absorbée. « Sorti » se lit dans le seul journal des fusions (`appartenance-fusion.ts`),
+ * jamais dans la position actuelle des fiches. Un rendez-vous que quelqu'un a déplacé ou rangé à la
+ * main après la fusion reste où cette personne l'a mis. Le reste n'est pas touché, et son nombre est
+ * rendu (`nonRendus`) pour que l'écran le dise. Ignoré, et non refusé : rien ne pourrait lever ce
+ * refus, et la fiche absorbée ne serait plus jamais rendue.
+ *
  * ## Le refus motivé : rien n'est fait à moitié
  *
  * Si un élément déplacé a SERVI depuis sur l'autre fiche — la personne a
@@ -54,10 +64,17 @@
 import { reessayerSiInterblocage } from "@/features/questionnaire-preaudit/interblocage";
 import { chargeClientAvant, emettreFaitClient } from "@/server/partners-sync/producteurs/client";
 
-import type { BaseTransactionnelle } from "./base";
+import {
+  elementsEncorePortes,
+  type FusionDuJournal,
+  placementsDesPropositions,
+  placementsDesRendezVous,
+} from "./appartenance-fusion";
+import type { BaseTransactionnelle, Tx } from "./base";
 import {
   couperAccesAvantDefusion,
   FichesDeplaceesPendantLeVerrou,
+  verrouillerAvantDefusion,
 } from "./couper-acces-espace-client";
 import { LONGUEUR_MIN_MOTIF_FUSION } from "./fusionner";
 
@@ -100,10 +117,18 @@ export const MESSAGE_LIEN_REFUSE_PAR_LA_BASE =
 export const MESSAGE_FICHES_DEPLACEES =
   "Une autre fusion vient de changer ces fiches : rouvrez la fiche, puis réessayez.";
 
+export interface BilanDefaireFusion {
+  readonly contacts: number;
+  readonly projets: number;
+  readonly rencontres: number;
+  /** Listés par la fusion, mais laissés où ils sont : déjà rendus, rangés ailleurs ou retirés. */
+  readonly nonRendus: number;
+}
+
 export async function defaireFusion(
   db: BaseTransactionnelle,
   e: EntreeDefaireFusion,
-): Promise<{ contacts: number; projets: number; rencontres: number }> {
+): Promise<BilanDefaireFusion> {
   const motif = e.motif.trim();
   if (motif.length < LONGUEUR_MIN_MOTIF_FUSION) {
     throw new ErreurDefaireFusion(
@@ -122,11 +147,174 @@ export async function defaireFusion(
   }
 }
 
+interface FusionLue {
+  readonly id: string;
+  readonly absorbeId: string;
+  readonly absorbantId: string;
+  readonly le: Date;
+  readonly defaiteLe: Date | null;
+}
+
+interface ElementsARendre {
+  readonly contacts: string[];
+  readonly projets: string[];
+  /** Chaque rendez-vous, avec la fiche où il est. */
+  readonly rencontres: { readonly id: string; readonly clientId: string | null }[];
+  readonly nonRendus: number;
+}
+
+/** « Déplacer » ou « Ranger » en cours sur l'un d'eux : on attend sa fin, puis on lit où il est. */
+async function verrouillerRencontres(tx: Tx, ids: readonly string[]): Promise<void> {
+  await tx.$queryRaw`SELECT id FROM rencontres WHERE id = ANY(${[...ids]}::uuid[]) ORDER BY id FOR UPDATE`;
+}
+
+/**
+ * Les fusions d'avant `f` qui ont alimenté la fiche absorbée, défaites ou non, de proche en proche :
+ * une requête par étage, sur l'index `absorbant_id`. Ce que `f` liste n'a pu venir que par elles.
+ */
+async function fusionsEnAmont(tx: Tx, f: FusionLue): Promise<FusionLue[]> {
+  const vues = new Map<string, FusionLue>();
+  const visitees = new Set<string>();
+  let etage = [f.absorbeId];
+  while (etage.length > 0) {
+    for (const fiche of etage) visitees.add(fiche);
+    const lues = await tx.clientFusion.findMany({
+      where: { absorbantId: { in: etage }, le: { lt: f.le } },
+      select: { id: true, absorbeId: true, absorbantId: true, le: true, defaiteLe: true },
+    });
+    for (const g of lues) vues.set(g.id, g);
+    etage = [...new Set(lues.map((g) => g.absorbeId))].filter((x) => !visitees.has(x));
+  }
+  return [...vues.values()];
+}
+
+/**
+ * Ce que cette fusion a déplacé ET qui est encore à rendre. À appeler sous le verrou des fiches
+ * `restees` (la restée et celles qui l'ont absorbée depuis) : personnes et prestations ne changent de
+ * fiche que par une fusion ou un « Défaire », qui prennent ce verrou. Un rendez-vous se déplace aussi à
+ * la main, sans lui : sa ligne est donc verrouillée avant d'être lue.
+ */
+async function elementsARendre(
+  tx: Tx,
+  f: FusionLue,
+  enAmont: readonly FusionLue[],
+  restees: readonly string[],
+): Promise<ElementsARendre> {
+  const listes = await tx.clientFusionElement.findMany({
+    where: { fusionId: f.id },
+    select: { type: true, elementId: true },
+  });
+  const ids = (type: (typeof listes)[number]["type"]): string[] =>
+    listes.filter((x) => x.type === type).map((x) => x.elementId);
+  const rencontresListees = ids("rencontre");
+  await verrouillerRencontres(tx, rencontresListees);
+
+  const desAnciennes = await tx.clientFusionElement.findMany({
+    where: {
+      fusionId: { in: enAmont.map((g) => g.id) },
+      elementId: { in: listes.map((x) => x.elementId) },
+    },
+    select: { fusionId: true, elementId: true },
+  });
+  const parFusion = new Map<string, Set<string>>();
+  for (const x of desAnciennes) {
+    const deja = parFusion.get(x.fusionId);
+    if (deja) deja.add(x.elementId);
+    else parFusion.set(x.fusionId, new Set([x.elementId]));
+  }
+  const places = placementsDesRendezVous(
+    await tx.rencontreRattachementEvenement.findMany({
+      where: { rencontreId: { in: rencontresListees }, action: "deplace" },
+      select: SELECTION_EVENEMENT,
+    }),
+  );
+  const portes = new Set(
+    elementsEncorePortes(
+      { ...f, elements: new Set(listes.map((x) => x.elementId)) },
+      enAmont.map((g) => ({ ...g, elements: parFusion.get(g.id) ?? new Set<string>() })),
+      places,
+    ),
+  );
+
+  const encoreLa = (type: (typeof listes)[number]["type"]) => ({
+    id: { in: ids(type).filter((x) => portes.has(x)) },
+    clientId: { in: [...restees] },
+  });
+  const contacts = await tx.clientContact.findMany({
+    where: encoreLa("contact"),
+    select: { id: true },
+  });
+  const projets = await tx.projet.findMany({ where: encoreLa("projet"), select: { id: true } });
+  const rencontres = await tx.rencontre.findMany({
+    where: encoreLa("rencontre"),
+    select: { id: true, clientId: true },
+  });
+  return {
+    contacts: contacts.map((x) => x.id),
+    projets: projets.map((x) => x.id),
+    rencontres,
+    nonRendus: listes.length - contacts.length - projets.length - rencontres.length,
+  };
+}
+
+const SELECTION_EVENEMENT = {
+  rencontreId: true,
+  action: true,
+  ancienClientId: true,
+  nouveauClientId: true,
+  survenuLe: true,
+} as const;
+
+/**
+ * V1-05 : les propositions « à classer » que cette fusion a redirigées et qui attendent encore sur une
+ * fiche `restees`. `ClientFusionElement` ne les liste pas : la fusion les a consignées au journal de
+ * rattachement (`propose`, absorbée → restée, à la date EXACTE de la fusion). Même règle d'appartenance.
+ */
+async function propositionsARendre(
+  tx: Tx,
+  f: FusionLue,
+  enAmont: readonly FusionLue[],
+  restees: readonly string[],
+) {
+  const enAttente = { clientId: null, clientProposeId: { in: [...restees] } };
+  const candidates = (await tx.rencontre.findMany({ where: enAttente, select: { id: true } })).map(
+    (r) => r.id,
+  );
+  if (candidates.length === 0) return [];
+  await verrouillerRencontres(tx, candidates);
+  const evenements = await tx.rencontreRattachementEvenement.findMany({
+    where: { rencontreId: { in: candidates }, action: "propose" },
+    select: SELECTION_EVENEMENT,
+  });
+  const redirigeesPar = (g: FusionLue): FusionDuJournal => ({
+    ...g,
+    elements: new Set(
+      evenements
+        .filter(
+          (x) =>
+            x.ancienClientId === g.absorbeId &&
+            x.nouveauClientId === g.absorbantId &&
+            x.survenuLe.getTime() === g.le.getTime(),
+        )
+        .map((x) => x.rencontreId),
+    ),
+  });
+  const portees = elementsEncorePortes(
+    redirigeesPar(f),
+    enAmont.map(redirigeesPar),
+    placementsDesPropositions(evenements),
+  );
+  return tx.rencontre.findMany({
+    where: { ...enAttente, id: { in: portees } },
+    select: { id: true, motifProposition: true, clientProposeId: true },
+  });
+}
+
 async function defaireDansUneTransaction(
   db: BaseTransactionnelle,
   e: EntreeDefaireFusion,
   motif: string,
-): Promise<{ contacts: number; projets: number; rencontres: number }> {
+): Promise<BilanDefaireFusion> {
   return db.$transaction(async (tx) => {
     const f = await tx.clientFusion.findUnique({
       where: { id: e.fusionId },
@@ -149,27 +337,22 @@ async function defaireDansUneTransaction(
       );
     }
 
-    const elements = await tx.clientFusionElement.findMany({
-      where: { fusionId: f.id },
-      select: { type: true, elementId: true },
-    });
-    const contacts = elements.filter((x) => x.type === "contact").map((x) => x.elementId);
-    const projets = elements.filter((x) => x.type === "projet").map((x) => x.elementId);
-    const rencontres = elements.filter((x) => x.type === "rencontre").map((x) => x.elementId);
-
-    // D'abord : verrouille les fiches. Un refus plus bas annule tout, et les contrôles qui suivent
-    // lisent un état que plus aucune fusion ne change.
-    await couperAccesAvantDefusion(tx, {
-      absorbeeId: f.absorbeId,
-      absorbanteId: f.absorbantId,
-      contactsRendus: contacts,
-    });
+    // D'abord : verrouille les fiches. Un refus plus bas annule tout, et ce qui suit lit un état que
+    // plus aucune fusion ne change.
+    const fiches = { absorbeeId: f.absorbeId, absorbanteId: f.absorbantId };
+    const restees = [...(await verrouillerAvantDefusion(tx, fiches))];
     // Relu APRÈS le verrou : au double clic, le second attendait le premier.
     const relue = await tx.clientFusion.findUnique({
       where: { id: f.id },
       select: { defaiteLe: true },
     });
     if (relue?.defaiteLe !== null) throw new ErreurDefaireFusion(MESSAGE_DEJA_DEFAITE);
+
+    const enAmont = await fusionsEnAmont(tx, f);
+    const aRendre = await elementsARendre(tx, f, enAmont, restees);
+    const { contacts, projets } = aRendre;
+    const rencontres = aRendre.rencontres.map((r) => r.id);
+    await couperAccesAvantDefusion(tx, { ...fiches, contactsRendus: contacts });
 
     const rendues = new Set(rencontres);
     const projetsRendus = new Set(projets);
@@ -187,7 +370,7 @@ async function defaireDansUneTransaction(
       );
       if (ailleurs.length > 0) {
         liens.push(
-          `${ailleurs.length} rendez-vous créé(s) après la fusion avec une personne à rendre`,
+          `${ailleurs.length} rendez-vous créé(s) après la fusion, ou rangé(s) à la main, avec une personne à rendre`,
         );
       }
       const roles = await tx.projetContact.findMany({
@@ -207,7 +390,9 @@ async function defaireDansUneTransaction(
         select: { id: true },
       });
       if (rdvDuProjet.some((r) => !rendues.has(r.id))) {
-        liens.push("une prestation à rendre a reçu un rendez-vous créé après la fusion");
+        liens.push(
+          "une prestation à rendre a reçu un rendez-vous créé après la fusion, ou rangé à la main",
+        );
       }
       // (c) une personne de la fiche restée a un rôle dans un projet rendu.
       const rolesDuProjet = await tx.projetContact.findMany({
@@ -275,7 +460,7 @@ async function defaireDansUneTransaction(
     if (rencontres.length > 0 || projets.length > 0) {
       const faitsRendus = await tx.fait.findMany({
         where: {
-          clientId: f.absorbantId,
+          clientId: { in: restees },
           OR: [
             ...(rencontres.length > 0 ? [{ rencontreId: { in: rencontres } }] : []),
             ...(projets.length > 0 ? [{ projetId: { in: projets } }] : []),
@@ -353,14 +538,14 @@ async function defaireDansUneTransaction(
     if (rencontres.length > 0) {
       await tx.rencontre.updateMany({ where: { id: { in: rencontres } }, data: vers });
       await tx.rencontreParticipant.updateMany({
-        where: { rencontreId: { in: rencontres }, clientId: f.absorbantId },
+        where: { rencontreId: { in: rencontres }, clientId: { in: restees } },
         data: vers,
       });
       await tx.emailSuivi.updateMany({ where: { rencontreId: { in: rencontres } }, data: vers });
     }
     await tx.fait.updateMany({
       where: {
-        clientId: f.absorbantId,
+        clientId: { in: restees },
         OR: [
           ...(rencontres.length > 0 ? [{ rencontreId: { in: rencontres } }] : []),
           ...(projets.length > 0 ? [{ projetId: { in: projets } }] : []),
@@ -376,27 +561,8 @@ async function defaireDansUneTransaction(
       await emettreFaitClient(tx, f.absorbeId, { avant });
     }
 
-    // V1-05 : les propositions que la fusion a redirigées (journal « propose »
-    // absorbée → restée, daté de la fusion) reviennent à la fiche absorbée —
-    // seulement si elles attendent encore, chez la fiche restée.
-    const redirigees = await tx.rencontreRattachementEvenement.findMany({
-      where: {
-        action: "propose",
-        ancienClientId: f.absorbeId,
-        nouveauClientId: f.absorbantId,
-        survenuLe: { gte: f.le },
-      },
-      select: { rencontreId: true },
-    });
-    const aRendre = await tx.rencontre.findMany({
-      where: {
-        id: { in: [...new Set(redirigees.map((x) => x.rencontreId))] },
-        clientId: null,
-        clientProposeId: f.absorbantId,
-      },
-      select: { id: true, motifProposition: true },
-    });
-    for (const r of aRendre) {
+    const propositions = await propositionsARendre(tx, f, enAmont, restees);
+    for (const r of propositions) {
       await tx.rencontre.update({ where: { id: r.id }, data: { clientProposeId: f.absorbeId } });
     }
 
@@ -407,21 +573,21 @@ async function defaireDansUneTransaction(
     });
     if (rencontres.length > 0) {
       await tx.rencontreRattachementEvenement.createMany({
-        data: rencontres.map((rencontreId) => ({
-          rencontreId,
+        data: aRendre.rencontres.map((r) => ({
+          rencontreId: r.id,
           action: "annule" as const,
-          ancienClientId: f.absorbantId,
+          ancienClientId: r.clientId,
           nouveauClientId: f.absorbeId,
           parAdminId: e.parAdminId,
         })),
       });
     }
-    if (aRendre.length > 0) {
+    if (propositions.length > 0) {
       await tx.rencontreRattachementEvenement.createMany({
-        data: aRendre.map((r) => ({
+        data: propositions.map((r) => ({
           rencontreId: r.id,
           action: "propose" as const,
-          ancienClientId: f.absorbantId,
+          ancienClientId: r.clientProposeId,
           nouveauClientId: f.absorbeId,
           motif: r.motifProposition,
           parAdminId: e.parAdminId,
@@ -430,11 +596,11 @@ async function defaireDansUneTransaction(
     }
 
     // Deux fiches vivantes au même SIREN : un doublon CHOISI, tracé.
-    const fiches = await tx.client.findMany({
+    const vivantes = await tx.client.findMany({
       where: { id: { in: [f.absorbeId, f.absorbantId] } },
       select: { id: true, siren: true },
     });
-    const sirens = fiches.map((x) => x.siren);
+    const sirens = vivantes.map((x) => x.siren);
     if (sirens.length === 2 && sirens[0] !== null && sirens[0] === sirens[1]) {
       await tx.activityLog.create({
         data: {
@@ -447,6 +613,11 @@ async function defaireDansUneTransaction(
       });
     }
 
-    return { contacts: contacts.length, projets: projets.length, rencontres: rencontres.length };
+    return {
+      contacts: contacts.length,
+      projets: projets.length,
+      rencontres: rencontres.length,
+      nonRendus: aRendre.nonRendus,
+    };
   });
 }
