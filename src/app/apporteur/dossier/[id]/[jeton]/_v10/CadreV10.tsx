@@ -254,10 +254,15 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
       actifMenu === "commissions",
     );
   const horsBarre = visibles.filter((o) => !enBarre.includes(o));
-  const dansPlus = horsBarre;
+  // « Aide » reste atteignable même quand le menu simplifié ne la liste pas.
+  const sansAide = !visibles.includes("aide") && lien("aide") !== null;
+  /** Une seule rubrique allumée : sur « Aide », c'est « Aide », pas « Mes documents ». */
+  const allume = (o: Onglet) => (sansAide && actif === "aide" ? o === "aide" : o === actifMenu);
+  const dansPlus: Onglet[] = sansAide ? [...horsBarre, "aide"] : horsBarre;
   const plusActif = surJourneeIa || (actifMenu !== null && dansPlus.includes(actifMenu));
   const travail = visibles.filter((o) => TRAVAIL.includes(o));
-  const ressources = visibles.filter((o) => !TRAVAIL.includes(o) && o !== "documents");
+  const ressources: Onglet[] = visibles.filter((o) => !TRAVAIL.includes(o) && o !== "documents");
+  if (sansAide) ressources.push("aide");
   const aMonCompte = visibles.includes("documents");
 
   const sousOnglets: OngletSouligne[] = [];
@@ -284,7 +289,7 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
           {liste.map((o) => (
             <Fragment key={o}>
               <li>
-                <LienPanneau o={o} actif={o === actifMenu} href={lien(o)} />
+                <LienPanneau o={o} actif={allume(o)} href={lien(o)} />
               </li>
               {o === "accueil" && journeeIa !== null ? (
                 <li>
@@ -324,7 +329,7 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
             <li key={o}>
               <a
                 href={lien(o) ?? undefined}
-                aria-current={o === actifMenu ? "page" : undefined}
+                aria-current={allume(o) ? "page" : undefined}
                 className="text-fg flex min-h-[48px] items-center gap-3 text-[18px] font-semibold"
               >
                 <Icone nom={ICONE[o]} taille={22} />
@@ -339,6 +344,7 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
 
   return (
     <div
+      data-cadre-v10=""
       className={`bg-bg text-fg ${enConsole ? "min-h-[640px]" : "min-h-dvh"} min-[900px]:grid min-[900px]:grid-cols-[300px_1fr]`}
     >
       <a href="#contenu" className="sr-only focus:not-sr-only">
@@ -372,11 +378,7 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
           </nav>
           <div className="mt-auto flex flex-col gap-1 pt-6">
             {aMonCompte ? (
-              <LienPanneau
-                o="documents"
-                actif={"documents" === actifMenu}
-                href={lien("documents")}
-              />
+              <LienPanneau o="documents" actif={allume("documents")} href={lien("documents")} />
             ) : null}
             {enConsole ? null : <Deconnexion id={id} jeton={jeton} surMocha />}
           </div>
@@ -401,9 +403,10 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
               <Icone nom={ICONE.mapage} taille={24} />
             </a>
           ) : null}
-          {visibles.includes("aide") && lien("aide") !== null ? (
+          {lien("aide") !== null ? (
             <a
               href={lien("aide") ?? undefined}
+              aria-current={actif === "aide" ? "page" : undefined}
               className="flex min-h-[48px] items-center px-[12px] text-[18px] font-semibold max-[399px]:px-[8px]"
             >
               {T.aide}
@@ -413,7 +416,7 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
             <a
               href={lien("documents") ?? undefined}
               aria-label={T.mesDocuments}
-              aria-current={actifMenu === "documents" ? "page" : undefined}
+              aria-current={allume("documents") ? "page" : undefined}
               className="flex size-[48px] items-center justify-center"
             >
               <PhotoCadre nom={prenom} dossier={dossierPhoto} className="size-[40px] text-[18px]" />

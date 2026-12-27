@@ -16,18 +16,28 @@ import {
   type EtatDemandeAide,
 } from "@/features/apporteurs-reseau/demande-aide-textes";
 
-const champ =
-  "border-border-strong bg-paper focus:border-terracotta focus:outline-terracotta mt-1 block w-full rounded-xl border px-3.5 text-[17px] focus:outline-2 focus:outline-offset-1";
-const etiquette = "text-fg-soft block text-[15px] font-semibold";
+// Sans `corps18`, les classes de l'espace actuel, au caractère près.
+const classes = (corps18: boolean) => {
+  const t = (actuel: string) => (corps18 ? "text-[18px]" : actuel);
+  return {
+    t,
+    champ: `border-border-strong bg-paper focus:border-terracotta focus:outline-terracotta mt-1 block w-full rounded-xl border px-3.5 ${t("text-[17px]")} focus:outline-2 focus:outline-offset-1`,
+    etiquette: `text-fg-soft block ${t("text-[15px]")} font-semibold`,
+  };
+};
 
 export function FormulaireAide({
   envoyerAction,
   sujetInitial,
+  corps18 = false,
 }: {
+  /** Nouvel espace : tous les textes en 18 px. */
+  corps18?: boolean;
   envoyerAction: (etat: EtatDemandeAide | undefined, fd: FormData) => Promise<EtatDemandeAide>;
   /** Sujet présélectionné (`?sujet=page`), déjà validé contre `SUJETS_AIDE`. */
   sujetInitial?: string | undefined;
 }) {
+  const { t, champ, etiquette } = classes(corps18);
   const [etat, action, enCours] = useActionState<EtatDemandeAide | undefined, FormData>(
     envoyerAction,
     undefined,
@@ -35,7 +45,10 @@ export function FormulaireAide({
 
   if (etat?.ok) {
     return (
-      <p role="status" className="bg-sand mt-6 rounded-2xl p-5 text-[17px] leading-relaxed">
+      <p
+        role="status"
+        className={`bg-sand mt-6 rounded-2xl p-5 ${t("text-[17px]")} leading-relaxed`}
+      >
         {T.confirmation}
       </p>
     );
@@ -88,7 +101,7 @@ export function FormulaireAide({
           aria-describedby={`aide-message-aide${surMessage ? " aide-erreur" : ""}`}
           className={`${champ} py-3 leading-relaxed`}
         />
-        <p id="aide-message-aide" className="text-fg-soft mt-2 text-[15px]">
+        <p id="aide-message-aide" className={`text-fg-soft mt-2 ${t("text-[15px]")}`}>
           <strong className="text-fg">{T.jamaisBancaire}</strong> {T.aideMessage}
         </p>
       </div>
@@ -96,7 +109,7 @@ export function FormulaireAide({
         <p
           id="aide-erreur"
           role="alert"
-          className="bg-terracotta-soft text-error rounded-xl p-3 text-[16px] font-semibold"
+          className={`bg-terracotta-soft text-error rounded-xl p-3 ${t("text-[16px]")} font-semibold`}
         >
           {erreur.message}
         </p>
