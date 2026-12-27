@@ -41,11 +41,11 @@ function tuiles(r: ResultatsPublicsFormation): Tuile[] {
     },
   ];
   if (r.satisfaction) {
-    const n = r.satisfaction.nbReponses;
     liste.push({
       label: "Satisfaction moyenne",
       valeur: `${noteFr(r.satisfaction.moyenneSur5)}/5`,
-      detail: `${n} ${n > 1 ? "réponses" : "réponse"} au questionnaire de fin de formation.`,
+      // « Premières » : d'autres réponses ont pu arriver depuis (groupes complets).
+      detail: `${r.satisfaction.nbReponses} premières réponses au questionnaire de fin de formation.`,
     });
   }
   if (r.assiduite) {
@@ -69,7 +69,7 @@ function tuiles(r: ResultatsPublicsFormation): Tuile[] {
  */
 export function methodeResultats(r: ResultatsPublicsFormation): string {
   const satisfaction = r.satisfaction
-    ? " Satisfaction : moyenne des notes globales sur 5, tronquée au dixième."
+    ? ` Satisfaction : moyenne des notes globales sur 5, tronquée au dixième, sur des groupes complets de ${SEUIL_FIABILITE} réponses pris dans l’ordre de réception.`
     : "";
   const assiduite = r.assiduite
     ? ` Assiduité : stagiaires dont le temps de présence relevé atteint au moins ${r.assiduite.seuilPct} % de la durée prévue.`
@@ -78,15 +78,23 @@ export function methodeResultats(r: ResultatsPublicsFormation): string {
     "Méthode : chiffres calculés automatiquement sur les seules sessions réalisées de cette formation, à partir des relevés de présence (émargement ou connexion) et des questionnaires de fin de formation, hors abandons et exclusions." +
     satisfaction +
     assiduite +
-    ` Sous ${SEUIL_FIABILITE} stagiaires ou ${SEUIL_FIABILITE} réponses, l’échantillon est signalé comme non représentatif.`
+    ` Sous ${SEUIL_FIABILITE} stagiaires, l’échantillon est signalé comme non représentatif.`
   );
 }
+
+/** Autant de colonnes que de tuiles : jamais de case vide en bout de ligne. */
+const COLONNES: Readonly<Record<number, string>> = {
+  2: "lg:grid-cols-2",
+  3: "lg:grid-cols-3",
+  4: "lg:grid-cols-4",
+};
 
 export function ResultatsFormation({
   resultats: r,
 }: {
   resultats: ResultatsPublicsFormation;
 }): ReactNode {
+  const liste = tuiles(r);
   return (
     <section
       aria-labelledby="resultats-formation-titre"
@@ -102,16 +110,32 @@ export function ResultatsFormation({
       >
         Nos résultats sur cette formation
       </h3>
-      <dl className="xs:grid-cols-2 mt-5 grid grid-cols-1 gap-4 lg:grid-cols-4">
-        {tuiles(r).map((t) => (
-          <div key={t.label} className="border-border flex flex-col rounded-xl border p-4">
+      <dl className={`xs:grid-cols-2 mt-5 grid grid-cols-1 gap-4 ${COLONNES[liste.length] ?? ""}`}>
+        {liste.map((t, i) => (
+          <div
+            key={t.label}
+            className={[
+              "border-border flex flex-col rounded-xl border p-4",
+              // Nombre impair de tuiles sur deux colonnes : la dernière prend la ligne.
+              ...(liste.length % 2 === 1 && i === liste.length - 1
+                ? ["xs:col-span-2 lg:col-span-1"]
+                : []),
+            ].join(" ")}
+          >
             <dt className="text-fg-soft text-[13px] leading-snug">{t.label}</dt>
             <dd className="text-fg mt-1 text-2xl font-semibold tabular-nums">{t.valeur}</dd>
             <dd className="text-fg-soft mt-1 text-[12px] leading-snug">{t.detail}</dd>
           </div>
         ))}
       </dl>
-      <p className="text-fg-soft mt-5 text-[13px] leading-relaxed">
+      {r.satisfaction === null ? (
+        <p className="text-fg-soft mt-5 text-[13px] leading-relaxed">
+          La note moyenne s’affichera à partir de {SEUIL_FIABILITE} avis.
+        </p>
+      ) : null}
+      <p
+        className={`text-fg-soft text-[13px] leading-relaxed ${r.satisfaction === null ? "mt-2" : "mt-5"}`}
+      >
         {libelleEchantillon(r)} {libellePeriode(r)} Chiffres mis à jour le{" "}
         {dateLongueFr(r.calculeLe)}.
         {r.echantillonFaible

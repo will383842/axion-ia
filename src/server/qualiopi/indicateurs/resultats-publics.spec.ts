@@ -6,6 +6,7 @@
  *  - un encadré rendu sans session réalisée ou sans stagiaire (bloc vide) ;
  *  - une requête en base sous `stub.invalid` (contrat de build ADR 0026) ;
  *  - un arrondi qui embellit (4,96 → 5) ;
+ *  - la note d'une personne publiée, ou déductible au passage de 5 à 6 (ADR 0087) ;
  *  - un échantillon faible présenté comme représentatif ;
  *  - une assiduité publiée alors qu'une présence n'est pas saisie.
  *
@@ -34,9 +35,11 @@ import {
   dateLongueFr,
   libelleEchantillon,
   libellePeriode,
+  notesPubliables,
   noteFr,
   tronquerAuDixieme,
   type DonneesResultatsFormation,
+  type ReponseNotee,
 } from "./resultats-publics";
 import {
   getResultatsPublicsFormation,
@@ -57,12 +60,21 @@ const SESSION_REELLE = {
 };
 const MAINTENANT = new Date("2026-10-01T10:00:00.000Z");
 
+/** Une réponse par minute, dans l'ordre des notes données. */
+function reponses(...notes: number[]): ReponseNotee[] {
+  return notes.map((noteGlobale, i) => ({
+    id: `q-${String(i).padStart(3, "0")}`,
+    reponduAt: new Date(SESSION_REELLE.dateFin.getTime() + i * 60_000),
+    noteGlobale,
+  }));
+}
+
 function donnees(p: Partial<DonneesResultatsFormation> = {}): DonneesResultatsFormation {
   return {
     indicateursPubliesAt: new Date("2026-10-01T09:00:00.000Z"),
     sessions: [SESSION_REELLE],
     inscriptions: [{ tauxPresencePct: 100 }],
-    notes: [5],
+    reponses: reponses(5),
     seuilPresencePct: 80,
     calculeLe: MAINTENANT,
     ...p,
@@ -79,12 +91,12 @@ describe("construireResultatsPublics — quand afficher", () => {
   it("rien sans stagiaire", () => {
     expect(construireResultatsPublics(donnees({ inscriptions: [] }))).toBeNull();
   });
-  it("les premiers résultats réels : 1 session, 1 stagiaire, 5/5, échantillon faible", () => {
+  it("les premiers résultats réels : 1 session, 1 stagiaire, échantillon faible, note tue", () => {
     const r = construireResultatsPublics(donnees());
     expect(r).toMatchObject({
       nbSessions: 1,
       nbStagiaires: 1,
-      satisfaction: { moyenneSur5: 5, nbReponses: 1 },
+      satisfaction: null, // une seule réponse : ce serait la note d'une personne
       assiduite: { nbAssidus: 1, seuilPct: 80 },
       echantillonFaible: true,
     });
@@ -96,12 +108,12 @@ describe("construireResultatsPublics — jamais embellir", () => {
     expect(tronquerAuDixieme(4.96)).toBe(4.9);
     expect(tronquerAuDixieme(4.3)).toBe(4.3);
     const r = construireResultatsPublics(
-      donnees({ notes: [5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 4] }),
+      donnees({ reponses: reponses(...Array<number>(19).fill(5), 4) }),
     );
     expect(r?.satisfaction?.moyenneSur5).toBe(4.9); // 4,95 réel → 4,9, jamais 5
   });
   it("pas de satisfaction affichée sans réponse notée", () => {
-    expect(construireResultatsPublics(donnees({ notes: [] }))?.satisfaction).toBeNull();
+    expect(construireResultatsPublics(donnees({ reponses: [] }))?.satisfaction).toBeNull();
   });
   it("pas d'assiduité publiée si une présence n'est pas saisie", () => {
     const r = construireResultatsPublics(
@@ -119,10 +131,81 @@ describe("construireResultatsPublics — jamais embellir", () => {
     const r = construireResultatsPublics(
       donnees({
         inscriptions: Array.from({ length: 5 }, () => ({ tauxPresencePct: 100 })),
-        notes: [5, 4, 5, 4, 5],
+        reponses: reponses(5, 4, 5, 4, 5),
       }),
     );
     expect(r?.echantillonFaible).toBe(false);
+  });
+  it("12 stagiaires et 3 réponses : pas de note, et l'échantillon affiché n'est pas faible", () => {
+    const r = construireResultatsPublics(
+      donnees({
+        inscriptions: Array.from({ length: 12 }, () => ({ tauxPresencePct: 100 })),
+        reponses: reponses(5, 4, 5),
+      }),
+    );
+    expect(r?.satisfaction).toBeNull();
+    expect(r?.echantillonFaible).toBe(false);
+  });
+  it("4 stagiaires et 5 réponses : l'échantillon reste faible", () => {
+    const r = construireResultatsPublics(
+      donnees({
+        inscriptions: Array.from({ length: 4 }, () => ({ tauxPresencePct: 100 })),
+        reponses: reponses(5, 4, 5, 4, 5),
+      }),
+    );
+    expect(r?.echantillonFaible).toBe(true);
+  });
+});
+
+describe("🔴 la note d'une personne n'est jamais publiée ni déductible (ADR 0087)", () => {
+  const NOTES = [5, 4, 5, 4, 5, 1, 2, 3, 1, 2];
+  const satisfaction = (n: number) =>
+    construireResultatsPublics(donnees({ reponses: reponses(...NOTES.slice(0, n)) }))?.satisfaction;
+
+  it.each([
+    [0, null],
+    [1, null],
+    [4, null],
+    [5, { moyenneSur5: 4.6, nbReponses: 5 }],
+    [6, { moyenneSur5: 4.6, nbReponses: 5 }],
+    [9, { moyenneSur5: 4.6, nbReponses: 5 }],
+    [10, { moyenneSur5: 3.2, nbReponses: 10 }],
+  ])("%i réponse(s) → %o", (n, attendu) => {
+    expect(satisfaction(n)).toEqual(attendu);
+  });
+
+  it("une 6e réponse, quelle que soit sa note, ne change ni la moyenne ni le nombre", () => {
+    for (const sixieme of [1, 2, 3, 4, 5]) {
+      const r = construireResultatsPublics(donnees({ reponses: reponses(5, 4, 5, 4, 5, sixieme) }));
+      expect(r?.satisfaction).toEqual(satisfaction(5));
+    }
+  });
+
+  it("ordre stable : la date de réponse décide, pas l'ordre de lecture", () => {
+    const lues = reponses(...NOTES.slice(0, 7));
+    expect(notesPubliables([...lues].reverse())).toEqual([5, 4, 5, 4, 5]);
+    expect(lues.map((r) => r.noteGlobale)).toEqual(NOTES.slice(0, 7)); // entrée intacte
+  });
+
+  it("à date égale, l'identifiant départage", () => {
+    const memeInstant = reponses(...NOTES.slice(0, 6)).map((r) => ({
+      ...r,
+      reponduAt: MAINTENANT,
+    }));
+    expect(notesPubliables([...memeInstant].reverse())).toEqual([5, 4, 5, 4, 5]);
+  });
+
+  it("une réponse sans note, sans date ou hors échelle ne complète pas un groupe", () => {
+    const quatre = reponses(5, 4, 5, 4);
+    const instant = MAINTENANT;
+    expect(
+      notesPubliables([
+        ...quatre,
+        { id: "x1", reponduAt: instant, noteGlobale: null },
+        { id: "x2", reponduAt: null, noteGlobale: 5 },
+        { id: "x3", reponduAt: instant, noteGlobale: 6 },
+      ]),
+    ).toEqual([]);
   });
 });
 
@@ -145,7 +228,7 @@ describe("libellés de l'échantillon et de la période", () => {
           },
         ],
         inscriptions: Array.from({ length: 6 }, () => ({ tauxPresencePct: 100 })),
-        notes: [5, 5, 4, 5, 4, 5],
+        reponses: reponses(5, 5, 4, 5, 4, 5),
       }),
     )!;
     expect(libelleEchantillon(r)).toBe("Sur 2 sessions réalisées et 6 stagiaires.");
@@ -170,7 +253,7 @@ describe("getResultatsPublicsFormation — lecture en base", () => {
     });
     db.trainingSession.findMany.mockResolvedValue([SESSION_REELLE]);
     db.enrollment.findMany.mockResolvedValue([{ tauxPresencePct: 100 }]);
-    db.questionnaire.findMany.mockResolvedValue([{ noteGlobale: 5 }]);
+    db.questionnaire.findMany.mockResolvedValue(reponses(5));
   });
   afterEach(() => {
     process.env["DATABASE_URL"] = urlInitiale;
@@ -214,6 +297,18 @@ describe("getResultatsPublicsFormation — lecture en base", () => {
             session: { estTestInterne: false, formationId: "f-038", statut: "realisee" },
           },
         },
+      }),
+    );
+  });
+
+  it("lit les réponses dans l'ordre stable, et n'en publie que des groupes de 5", async () => {
+    db.questionnaire.findMany.mockResolvedValue(reponses(5, 4, 5, 4, 5, 1).reverse());
+    const r = await getResultatsPublicsFormation("ia-pour-bien-commencer-journee", MAINTENANT);
+    expect(r?.satisfaction).toEqual({ moyenneSur5: 4.6, nbReponses: 5 });
+    expect(db.questionnaire.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        select: { id: true, reponduAt: true, noteGlobale: true },
+        orderBy: [{ reponduAt: "asc" }, { id: "asc" }],
       }),
     );
   });

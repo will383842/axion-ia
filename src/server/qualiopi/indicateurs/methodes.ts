@@ -53,6 +53,11 @@ export interface ParametresMethodes {
    * INCONNU (build SSG) : ce n'est pas zéro.
    */
   nbSatisfaction: number | null;
+  /**
+   * Taille des groupes complets de réponses, pour la synthèse PUBLIQUE
+   * (`./indicateurs-publics`). Absent en console, qui compte toutes les réponses.
+   */
+  groupesDe?: number;
 }
 
 /**
@@ -71,19 +76,23 @@ export function buildMethodesCalcul({
   annee,
   seuilPresencePct,
   nbSatisfaction,
+  groupesDe,
 }: ParametresMethodes): MethodesCalcul {
   const periode = `du 01/01/${annee} au 31/12/${annee}`;
   const effectif =
     nbSatisfaction === null
       ? ` Période : ${periode}.`
       : ` (${nbSatisfaction} évaluation${nbSatisfaction > 1 ? "s" : ""} ${periode}).`;
+  const questionnaires =
+    groupesDe === undefined
+      ? `de tous les questionnaires de satisfaction remplis à l'issue de chaque session`
+      : `des questionnaires de satisfaction remplis à l'issue de chaque session, ` +
+        `pris par groupes complets de ${groupesDe} réponses dans l'ordre de réception`;
   const seuil = seuilPresencePct === null ? "" : ` (${seuilPresencePct} %)`;
 
   return {
     satisfaction:
-      `Calculé sur la note globale (1 à 5) de tous les questionnaires de satisfaction ` +
-      `remplis à l'issue de chaque session, rapportée à 100.` +
-      effectif,
+      `Calculé sur la note globale (1 à 5) ${questionnaires}, rapportée à 100.` + effectif,
     reussite:
       `Pourcentage de stagiaires ayant obtenu le niveau « acquis » à l'évaluation finale ` +
       `parmi l'ensemble des évaluations finales de l'année.`,
