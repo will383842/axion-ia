@@ -2,11 +2,11 @@
  * Famille PR 17 · « Ils parlent de nous » (page nouvelle, v2027).
  * - route FERMÉE : clé « ancienne », zéro passage réel, hors `routing.pathnames` et hors sitemap/llms (D5) ;
  * - schéma des passages ; rendu serveur (un seul h1, aucun JS client sur le hub) ;
- * - JSON-LD : CollectionPage + ItemList + VideoObject/Clip, jamais Review ni AggregateRating ;
+ * - JSON-LD : CollectionPage + ItemList + VideoObject sans Clip, jamais Review ni AggregateRating ;
  * - garde des valeurs interdites, liens sortants, feuille sans hex et ≤ 8 Ko gzip.
  * Les passages ci-dessous sont des FIXTURES DE TEST, jamais publiées (`PASSAGES` reste vide).
  */
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { gzipSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
@@ -72,6 +72,7 @@ const video: PassageVideo = {
   verifieLe: "2027-03-10",
   resume: "Résumé de test d’une vidéo, écrit par nous, de plus de quarante caractères.",
   idYoutube: "TESTTESTTEST",
+  vignette: "/fixture-vignette.webp",
   duree: "PT12M40S",
   slug: "fixture-video",
   transcription: "Texte de test.",
@@ -107,17 +108,17 @@ describe("route fermée", () => {
   });
   it("hors routing.pathnames, hors sitemap et hors llms", () => {
     expect(lire("src/i18n/routing.ts")).not.toContain("ils-parlent-de-nous");
-    for (const f of ["src/app/sitemap.ts", "src/app/_llms"]) {
-      try {
-        expect(lire(f)).not.toContain("ils-parlent-de-nous");
-      } catch (e) {
-        if (
-          (e as NodeJS.ErrnoException).code !== "ENOENT" &&
-          (e as NodeJS.ErrnoException).code !== "EISDIR"
-        )
-          throw e;
-      }
-    }
+    const blocsLlms = readdirSync(resolve(RACINE, "src/app/_llms"))
+      .filter((f) => f.endsWith(".ts") && !f.endsWith(".spec.ts"))
+      .map((f) => `src/app/_llms/${f}`);
+    expect(blocsLlms.length).toBeGreaterThan(0);
+    for (const f of [
+      "src/app/sitemap.ts",
+      "src/app/llms.txt/route.ts",
+      "src/app/llms-full.txt/route.ts",
+      ...blocsLlms,
+    ])
+      expect(lire(f), f).not.toContain("ils-parlent-de-nous");
   });
 });
 
@@ -125,6 +126,12 @@ describe("schéma des passages", () => {
   it("une fixture valide ne produit aucune erreur", () => {
     expect(erreursPassage(article(1))).toEqual([]);
     expect(erreursPassage(video)).toEqual([]);
+    expect(erreursPassage(podcast)).toEqual([]);
+  });
+  it("refuse une vidéo sans vignette (un podcast peut s'en passer)", () => {
+    const { vignette: _v, ...sansVignette } = video;
+    expect(erreursPassage(sansVignette)).toContain("vidéo sans vignette");
+    expect(erreursPassage({ ...sansVignette, type: "podcasts" })).toEqual([]);
   });
   it("refuse une transcription sans autorisation, un lien non https, un premier moment ≠ 0", () => {
     expect(erreursPassage({ ...video, transcriptionAutorisee: false })).toContain(
@@ -183,6 +190,14 @@ describe("rendu serveur", () => {
       subjectOf: unknown[];
     };
     expect(org.subjectOf).toHaveLength(0);
+  });
+  it("« Qui parle d'Axion-IA.com ? » ne cite jamais un média payé", () => {
+    const reponse = (passages: Passage[]) =>
+      renderToStaticMarkup(<CorpsIlsParlentDeNous2027 passages={passages} />).split("Qui parle")[1];
+    const paye = article(2, { sponsorise: true });
+    expect(reponse([article(1), paye])).toContain("Média de test 1 (");
+    expect(reponse([article(1), paye])).not.toContain("Média de test 2 (");
+    expect(reponse([paye])).toContain("Aucun passage à ce jour");
   });
   it("carte de fiche : « Voir la fiche » ; « sans contrepartie » jamais au-dessus d'un sponsorisé", () => {
     const rendu = (p: Passage) =>
@@ -294,18 +309,16 @@ describe("JSON-LD", () => {
   it("jamais Review ni AggregateRating", () => {
     expect(texteLd).not.toMatch(/"Review"|AggregateRating|"Article"/);
   });
-  it("CollectionPage + ItemList ; VideoObject avec un Clip par moment clé", () => {
+  it("CollectionPage + ItemList ; VideoObject sans Clip (aucun lecteur sur notre page)", () => {
     expect(texteLd).toContain("CollectionPage");
     expect(texteLd).toContain("ItemList");
     expect(texteLd).toContain("VideoObject");
-    expect((texteLd.match(/"Clip"/g) ?? []).length).toBe(2);
+    expect(texteLd).not.toMatch(/"Clip"|hasPart/);
     expect(texteLd).toContain("youtube-nocookie.com/embed/TESTTESTTEST");
   });
-  it("les Clip et les moments clés ouvrent la source à la bonne seconde, sinon aucun Clip", () => {
-    expect(texteLd).toContain("watch?v=TESTTESTTEST&t=130s");
-    expect(texteLd).not.toContain("fixture-video?t=");
+  it("les moments clés ouvrent la source à la bonne seconde, sinon aucun lien", () => {
+    expect(lienHorodate(video, 130)).toBe("https://www.youtube.com/watch?v=TESTTESTTEST&t=130s");
     const { idYoutube: _, ...sansId } = video;
-    expect(JSON.stringify(jsonLdFiche2027(sansId))).not.toContain("Clip");
     expect(lienHorodate(sansId, 5)).toBeNull();
     const vers = (url: string) => lienHorodate({ ...sansId, url }, 5);
     expect(vers("https://youtu.be/x")).toBe("https://youtu.be/x?t=5s");

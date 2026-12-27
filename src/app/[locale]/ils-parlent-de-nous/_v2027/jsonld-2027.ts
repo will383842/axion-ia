@@ -43,24 +43,15 @@ export function lienHorodate(p: PassageVideo, secondes: number): string | null {
   return u.toString();
 }
 
-/** Un `Clip` par moment clé, seulement si son adresse ouvre vraiment la source à cet instant. */
-function clipsDe(p: PassageVideo) {
-  if (secondesDe(p.duree) < 30) return [];
-  return (p.momentsCles ?? []).flatMap((m) => {
-    const url = lienHorodate(p, m.debut);
-    return url
-      ? [{ "@type": "Clip", name: m.titre, startOffset: m.debut, endOffset: m.fin, url }]
-      : [];
-  });
-}
-
 /** Identifiant du nœud principal d'une fiche : `#video`, ou `#episode` pour un podcast. */
 const idMedia = (p: PassageVideo) =>
   `${p.slug ? urlFiche(p.slug) : p.url}#${p.type === "podcasts" ? "episode" : "video"}`;
 
-/** Champs communs à la vidéo et à l'épisode : sans `Review`, sans `AggregateRating`. */
+/**
+ * Champs communs à la vidéo et à l'épisode : sans `Review`, sans `AggregateRating`. Pas de `Clip` : son adresse doit
+ * ouvrir la vidéo sur NOTRE page, qui n'a pas de lecteur (les moments clés restent des liens vers la source).
+ */
 function mediaCommun(p: PassageVideo) {
-  const clips = clipsDe(p);
   return {
     "@id": idMedia(p),
     name: p.titre,
@@ -71,7 +62,6 @@ function mediaCommun(p: PassageVideo) {
     sameAs: p.url,
     publisher: editeur(p),
     about: ORGANISATION,
-    ...(clips.length ? { hasPart: clips } : {}),
   };
 }
 

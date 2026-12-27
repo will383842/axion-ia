@@ -154,6 +154,8 @@ export function erreursPassage(p: Passage): string[] {
     if (p.capture && (!p.capture.largeur || !p.capture.hauteur || !p.capture.alt))
       e.push("capture sans dimensions ou sans alt");
   } else {
+    // Google ignore une vidéo décrite sans vignette (`thumbnailUrl`).
+    if (p.type === "videos" && !p.vignette) e.push("vidéo sans vignette");
     if (p.transcription && !p.transcriptionAutorisee) e.push("transcription sans autorisation");
     if (p.slug && !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(p.slug)) e.push("slug invalide");
     const m = p.momentsCles ?? [];

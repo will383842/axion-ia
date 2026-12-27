@@ -27,7 +27,9 @@ import { jsonLdHub2027 } from "./jsonld-2027";
 const FAQ = [
   {
     q: "Qui parle d’Axion-IA.com ?",
-    r: (passages: readonly Passage[]) => {
+    // Un contenu payé n'est pas « quelqu'un qui parle de nous » : il reste sur sa carte, signalé.
+    r: (tous: readonly Passage[]) => {
+      const passages = tous.filter((p) => !p.sponsorise);
       if (!passages.length)
         return "Aucun passage à ce jour : la page se remplit avec les vrais passages, datés et reliés à leur source.";
       const parMedia = new Map<string, string[]>();
@@ -169,7 +171,7 @@ const REGLES = [
     icone: "lien",
     titre: "Liens vérifiés",
     texte:
-      "Nous contrôlons les liens chaque mois et indiquons la date de vérification. Un contenu sponsorisé est signalé comme tel.",
+      "La date du dernier contrôle est écrite sur chaque carte. Un contenu sponsorisé est signalé comme tel.",
   },
 ] as const;
 
