@@ -60,7 +60,7 @@ describe("échéance de versement", () => {
 
   /** Les citations (non affichées) reprennent le contrat mot pour mot : elles ne comptent pas. */
   it("aucune page n'écrit cette échéance en dur", () => {
-    const dur = /(30|trente) jours (après|suivant)[^".]*(encaissement|paiement|règlement)/i;
+    const dur = /(30|trente) jours (au plus )?(après|suivant)\b|sous (30|trente) jours/i;
     expect(
       contenus.filter(([, t]) => dur.test(t.replace(/"citation": "[^"]*"/g, ""))).map(([f]) => f),
     ).toEqual([]);
