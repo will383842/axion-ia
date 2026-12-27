@@ -48,6 +48,8 @@ export interface FichePubliee extends ApercuCommun {
 export interface FicheARelire extends ApercuCommun {
   readonly genre: "j";
   readonly jobId: string;
+  /** Fiche de relecture, où se trouve « Corriger un passage » ; `null` s'il n'y en a pas. */
+  readonly relectureId: string | null;
   /** Statut de la relecture (`pending`, `approved`…) ; `null` : pas de ligne de relecture. */
   readonly statutRelecture: string | null;
   /** Même règle que la liste et la pastille (`estARelire`) : faux si la relecture est déjà tranchée. */
@@ -191,6 +193,7 @@ async function lireJob(jobId: string): Promise<FicheARelire | null> {
   return {
     genre: "j",
     jobId: job.id,
+    relectureId: job.reviewQueue?.id ?? null,
     titre: vue.titre,
     famille: vue.famille,
     view: vue.view,

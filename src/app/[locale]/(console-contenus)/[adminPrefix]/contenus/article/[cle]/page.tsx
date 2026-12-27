@@ -243,6 +243,17 @@ export default async function PageFiche({
         {peutDecider && fiche.genre === "j" ? (
           <Actions adminPrefix={adminPrefix} cle={cleLue} empreinte={fiche.empreinte} />
         ) : null}
+        {peutDecider &&
+        fiche.genre === "j" &&
+        fiche.statutRelecture === "pending" &&
+        fiche.relectureId ? (
+          <p className="cc-meta">
+            <a href={`/fr/${adminPrefix}/content-gen/review-queue/${fiche.relectureId}`}>
+              Corriger un passage
+            </a>{" "}
+            (retoucher le texte à la main avant d&apos;approuver)
+          </p>
+        ) : null}
         {fiche.genre === "j" && !fiche.aRelire ? (
           <p className="cc-meta">{libelleRelecture(fiche.statutRelecture)}</p>
         ) : null}

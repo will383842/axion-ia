@@ -26,7 +26,6 @@ export function CorrigerPassage({
         <textarea
           id="corriger-ancien"
           name="ancien"
-          required
           maxLength={5000}
           rows={3}
           className="admin-input"
@@ -52,6 +51,14 @@ export function CorrigerPassage({
             </option>
           ))}
         </select>
+        <label className="admin-label">
+          <input type="checkbox" name="toutes" value="oui" /> Corriger toutes les occurrences du
+          passage
+        </label>
+        <label className="admin-label">
+          <input type="checkbox" name="retirerCaches" value="oui" /> Retirer les éléments cachés
+          (commentaires, blocs masqués) : aucun passage à recopier
+        </label>
         {empreinte ? <input type="hidden" name="empreinteTexte" value={empreinte} /> : null}
         <SubmitButton className="admin-button" pendingLabel="Correction…">
           Corriger

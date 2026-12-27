@@ -5,15 +5,28 @@ import { empreinteSortie } from "@/server/content-gen/porte-qualite/empreinte";
 
 const m = vi.hoisted(() => ({
   role: "admin",
+  appels: [] as string[],
+  slugPris: false,
   fiche: null as unknown,
   verrou: 1,
-  review: vi.fn(async (_a: unknown) => ({ count: m.verrou })),
+  review: vi.fn(async (_a: unknown) => {
+    m.appels.push("verrou");
+    return { count: m.verrou };
+  }),
   job: vi.fn(async (_a: unknown) => ({ count: 1 })),
 }));
 
 vi.mock("@/lib/prisma", () => {
   const prisma = {
-    reviewQueue: { findUnique: async () => m.fiche, updateMany: m.review },
+    reviewQueue: {
+      findUnique: async () => {
+        m.appels.push("lecture");
+        return m.fiche;
+      },
+      updateMany: m.review,
+    },
+    articleTranslation: { findFirst: async () => (m.slugPris ? { id: "t1" } : null) },
+    articleSlugHistory: { findFirst: async () => null },
     contentGenJob: { updateMany: m.job },
     $transaction: async (fn: (t: unknown) => unknown) => fn(prisma),
   };
@@ -27,7 +40,7 @@ vi.mock("@/server/content-gen/shared/activity-log", () => ({ logActivity: vi.fn(
 
 import { corrigerPassageRelecture } from "../corriger-passage";
 
-const ID = "3f1c2b9e-6a4d-4c8e-9b1a-2d3e4f5a6b7c";
+const ID = "cmb7q2x9p0001l508h3kd9abc"; // un cuid, comme ReviewQueue.id
 const SORTIE = {
   title: "T",
   bodyHtml: "<p>Ancienne phrase.</p>",
@@ -52,6 +65,8 @@ beforeEach(() => {
   m.role = "admin";
   m.verrou = 1;
   m.fiche = fiche();
+  m.appels = [];
+  m.slugPris = false;
 });
 
 const appeler = (empreinte?: string) =>
@@ -69,7 +84,10 @@ describe("corrigerPassageRelecture", () => {
         }),
       },
     });
-    const ecrit = m.review.mock.calls[0]![0] as { where: unknown; data: Record<string, string> };
+    const ecrit = m.review.mock.calls.at(-1)![0] as {
+      where: unknown;
+      data: Record<string, string>;
+    };
     expect(ecrit.where).toEqual({ id: ID, status: "pending" });
     expect(ecrit.data["reviewNotes"]).toContain("note d'avant");
     expect(ecrit.data["reviewNotes"]).toContain("« Ancienne phrase. »");
@@ -97,5 +115,42 @@ describe("corrigerPassageRelecture", () => {
     m.verrou = 0;
     expect(await appeler()).toMatchObject({ ok: false });
     expect(m.job).not.toHaveBeenCalled();
+  });
+
+  it("verrouille la fiche AVANT de lire le texte", async () => {
+    await appeler();
+    expect(m.appels.slice(0, 2)).toEqual(["verrou", "lecture"]);
+  });
+
+  it("identifiant invalide : message juste, sans parler de longueur", async () => {
+    const r = await corrigerPassageRelecture("x".repeat(65), "Ancienne phrase.", "Neuve.");
+    expect(r).toMatchObject({ ok: false, message: expect.stringContaining("Identifiant") });
+    expect(m.job).not.toHaveBeenCalled();
+  });
+
+  it("saisie trop longue : le dit", async () => {
+    const r = await corrigerPassageRelecture(ID, "a".repeat(5001), "b");
+    expect(r).toMatchObject({ ok: false, message: expect.stringContaining("5 000") });
+  });
+
+  it("slug déjà pris : refus, rien n'est écrit", async () => {
+    m.fiche = fiche({}, { outputJsonRaw: { ...SORTIE, slug: "ancien-slug" } });
+    m.slugPris = true;
+    const r = await corrigerPassageRelecture(ID, "ancien-slug", "pris", "slug");
+    expect(r).toMatchObject({ ok: false, message: expect.stringContaining("déjà utilisé") });
+    expect(m.job).not.toHaveBeenCalled();
+  });
+
+  it("retirer les éléments cachés : sans passage recopié, et le retrait est noté", async () => {
+    m.fiche = fiche(
+      {},
+      { outputJsonRaw: { ...SORTIE, bodyHtml: "<p>Vu.</p><!-- consigne secrète -->" } },
+    );
+    const r = await corrigerPassageRelecture(ID, "", "", undefined, undefined, {
+      retirerCaches: true,
+    });
+    expect(r).toMatchObject({ ok: true });
+    const ecrit = m.review.mock.calls.at(-1)![0] as { data: Record<string, string> };
+    expect(ecrit.data["reviewNotes"]).toContain("consigne secrète");
   });
 });

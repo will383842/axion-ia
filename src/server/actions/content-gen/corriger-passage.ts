@@ -10,7 +10,10 @@ import { z } from "zod";
 import { peutEcrire } from "@/server/auth/habilitations";
 import { prisma } from "@/lib/prisma";
 import { empreinteSortie } from "@/server/content-gen/porte-qualite/empreinte";
-import { corrigerPassage } from "@/server/content-gen/publication/corriger-passage";
+import {
+  corrigerPassage,
+  type OptionsCorrection,
+} from "@/server/content-gen/publication/corriger-passage";
 import { messageRefusNonForcable } from "@/server/content-gen/quality/refus-non-forcables";
 import { logActivity } from "@/server/content-gen/shared/activity-log";
 
@@ -26,8 +29,9 @@ const STATUTS_EN_REECRITURE: ReadonlyArray<string> = [
   "quality_improving",
 ];
 
+// `ReviewQueue.id` est un cuid : même schéma que les approbations (`review.ts`).
+const IdSchema = z.string().min(1).max(64);
 const SaisieSchema = z.object({
-  id: z.string().uuid(),
   ancien: z.string().max(5000),
   nouveau: z.string().max(5000),
 });
@@ -40,18 +44,28 @@ export async function corrigerPassageRelecture(
   nouveau: string,
   endroit?: string,
   empreinteTexteVu?: string,
+  options: OptionsCorrection = {},
 ): Promise<ResultatAction> {
   const session = await requireAdmin();
   if (!peutEcrire(session.role)) {
     return { ok: false, message: "Votre rôle permet de lire cette page, pas d'y décider." };
   }
-  const saisie = SaisieSchema.safeParse({ id, ancien, nouveau });
+  if (!IdSchema.safeParse(id).success) {
+    return { ok: false, message: "Identifiant de fiche invalide : rechargez la page." };
+  }
+  const saisie = SaisieSchema.safeParse({ ancien, nouveau });
   if (!saisie.success) {
     return { ok: false, message: "Saisie trop longue : 5 000 caractères au plus." };
   }
 
   type Issue = ResultatAction & { jobId?: string; contentType?: string; sortie?: unknown };
   const issue = await prisma.$transaction(async (tx): Promise<Issue> => {
+    // Verrou de fiche D'ABORD, lecture ensuite : deux corrections simultanées ne s'écrasent pas.
+    const verrou = await tx.reviewQueue.updateMany({
+      where: { id, status: "pending" },
+      data: { status: "pending" },
+    });
+    if (verrou.count === 0) return { ok: false, message: CHANGEE };
     const fiche = await tx.reviewQueue.findUnique({
       where: { id },
       select: {
@@ -84,13 +98,34 @@ export async function corrigerPassageRelecture(
     if (empreinteTexteVu && empreinteSortie(fiche.job.outputJsonRaw) !== empreinteTexteVu) {
       return { ok: false, message: CHANGEE };
     }
-    const r = corrigerPassage(fiche.job.outputJsonRaw, ancien, nouveau, endroit);
+    const r = corrigerPassage(fiche.job.outputJsonRaw, ancien, nouveau, endroit, options);
     if (!r.ok) return r;
+    const slug = r.sortie["slug"];
+    const ancienSlug = (fiche.job.outputJsonRaw as { slug?: unknown }).slug;
+    if (typeof slug === "string" && slug !== ancienSlug) {
+      const pris =
+        (await tx.articleTranslation.findFirst({
+          where: { locale: "fr", slug },
+          select: { id: true },
+        })) ??
+        (await tx.articleSlugHistory.findFirst({
+          where: { oldLocale: "fr", oldSlug: slug },
+          select: { id: true },
+        }));
+      if (pris) {
+        return {
+          ok: false,
+          message: `L'adresse « ${slug} » est un nom déjà utilisé (article ou redirection) : choisissez-en une autre. Rien n'a été modifié.`,
+        };
+      }
+    }
 
     const note =
-      `[correction à la main] ${session.email} : « ${ancien.trim()} » ` +
-      (nouveau.trim() ? `remplacé par « ${nouveau.trim()} »` : "retiré");
-    // La fiche d'abord : si elle vient d'être décidée, rien n'est écrit sur le job.
+      `[correction à la main] ${session.email} : ` +
+      (r.retires
+        ? `éléments cachés retirés : ${r.retires.join(" | ")}`
+        : `« ${ancien.trim()} » ` +
+          (nouveau.trim() ? `remplacé par « ${nouveau.trim()} »` : "retiré"));
     const prise = await tx.reviewQueue.updateMany({
       where: { id, status: "pending" },
       data: { reviewNotes: fiche.reviewNotes ? `${fiche.reviewNotes}\n${note}` : note },
@@ -111,7 +146,7 @@ export async function corrigerPassageRelecture(
     action: "content-gen.review.corriger-passage",
     targetType: "ReviewQueue",
     targetId: id,
-    changes: { ancien, nouveau, endroit: endroit ?? null },
+    changes: { ancien, nouveau, endroit: endroit ?? null, ...options },
   });
   revalidatePath(`/fr/${process.env.ADMIN_URL_PREFIX ?? "admin"}/content-gen/review-queue/${id}`);
   const reste = messageRefusNonForcable(issue.contentType!, issue.sortie);

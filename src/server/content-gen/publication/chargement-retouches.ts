@@ -109,7 +109,7 @@ interface FicheLue {
   promotedToTier1At: Date | null;
   reviewNotes: string | null;
   reviewedBy?: string | null;
-  job: { outputJsonRaw: unknown; contentType?: string };
+  job: { outputJsonRaw: unknown; contentType: string };
 }
 
 export interface LectureChargement {

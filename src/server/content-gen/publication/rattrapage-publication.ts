@@ -118,6 +118,12 @@ export interface PortRattrapage {
       data: { status: "pending"; reviewNotes: string };
     }): Promise<{ count: number }>;
   };
+  contentGenJob: {
+    updateMany(args: {
+      where: { id: string; status: { in: (typeof STATUTS_JOB)[number][] } };
+      data: { status: "needs_review" };
+    }): Promise<{ count: number }>;
+  };
   article: {
     findMany(args: {
       where: { generatedByJobId: { in: string[] } };
@@ -279,16 +285,23 @@ export async function rattraperPublications(
   for (let i = 0; i < fiches.length; i++) {
     const id = fiches[i]!.id;
     try {
-      const { job, reviewNotes } = fiches[i]!;
+      const { job, jobId, reviewNotes } = fiches[i]!;
       const interdit = messageRefusNonForcable(job.contentType, job.outputJsonRaw);
       if (interdit) {
-        await db.reviewQueue.updateMany({
+        const remise = await db.reviewQueue.updateMany({
           where: { id, status: "approved" },
           data: {
             status: "pending",
             reviewNotes: [reviewNotes, interdit].filter(Boolean).join("\n"),
           },
         });
+        // « À relire » exige le job en `needs_review` : sans cela la fiche resterait invisible.
+        if (remise.count > 0) {
+          await db.contentGenJob.updateMany({
+            where: { id: jobId, status: { in: [...STATUTS_JOB] } },
+            data: { status: "needs_review" },
+          });
+        }
         refusees++;
         continue;
       }

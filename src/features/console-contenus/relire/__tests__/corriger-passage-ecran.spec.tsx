@@ -16,6 +16,8 @@ describe("CorrigerPassage", () => {
     expect(html).toContain('name="ancien"');
     expect(html).toContain('name="nouveau"');
     expect(html).toContain('name="endroit"');
+    expect(html).toContain('name="toutes"');
+    expect(html).toContain('name="retirerCaches"');
     expect(html).toContain('value="abc"');
   });
 });

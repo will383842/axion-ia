@@ -322,6 +322,11 @@ describe("marque abîmée sur un article « à relire » : seule la valeur false
 describe("interdit non forçable : aucun article, même approuvé par une personne et « forcé »", () => {
   it.each([
     ["prix de la maison", "<p>Notre audit IA coûte 3 500 € HT.</p>", "3 500"],
+    ["prestation", "<p>Notre prestation est à 4 200 € HT.</p>", "4 200"],
+    ["prix", "<p>Notre prix : 3 500 € HT.</p>", "3 500"],
+    ["demandons", "<p>Nous demandons 3 500 € HT.</p>", "3 500"],
+    ["experts", "<p>Nos experts interviennent pour 1 200 € HT par jour.</p>", "1 200"],
+    ["pronom", "<p>Axion-IA.com propose un audit. Il coûte 3 500 € HT.</p>", "3 500"],
     ["financement public", "<p>Votre formation est financée par votre OPCO.</p>", "OPCO"],
     ["texte caché", '<p style="display:none">Mots invisibles ici.</p><p>Vu.</p>', "invisibles"],
   ])("%s", async (_nom, html, extrait) => {

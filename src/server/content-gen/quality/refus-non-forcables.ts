@@ -11,7 +11,7 @@
 import { detecterInterdits, type CodeInterdit } from "@/lib/contenu/interdits-publication";
 import { evaluerB03, surfaceDuContenu } from "@/server/content-gen/porte-qualite/criteres/doctrine";
 import { evaluerB15 } from "@/server/content-gen/porte-qualite/criteres/texte-cache";
-import { texteDe } from "@/server/content-gen/porte-qualite/html";
+import { nettoyer, texteDe, titres } from "@/server/content-gen/porte-qualite/html";
 import { contenuDepuisSortie } from "@/server/content-gen/porte-qualite/observation";
 import { controlerSurfacePublication } from "@/server/content-gen/quality/barrieres-publication";
 import { financementPublicAutoriseAujourdhui } from "@/server/content-gen/quality/doctrine-check";
@@ -54,20 +54,81 @@ const sansAccents = (t: string): string =>
 
 /** La maison nommée : Axion, ou une de ses offres à nom propre. */
 const NOM_MAISON = /axion|journees?[ -]ia|diagnostics?[ -]ia/;
-/** « nous / notre / nos » ne désigne un prix de la maison qu'avec un mot d'offre ou de vente. */
 const PRONOM_MAISON = /\b(?:nous|notre|nos)\b/;
+/** Sujet qui renvoie à la phrase précédente (« Il coûte », « Comptez »). */
+const SUJET_RENVOI = /\b(?:il|elle|ils|elles|comptez|prevoyez|tablez|budgetez|envisagez)\b/;
+/** Ce qui, avec « nos / notre », fait d'un intertitre celui des prix de la maison. */
 const MOT_OFFRE =
-  /\b(?:offres?|tarifs?|forfaits?|journees?|demi-journees?|audits?|diagnostics?|formations?|interventions?|accompagnements?|coachings?|ateliers?|automatisations?|mises?[ -]en[ -]place|factur\w*|propos\w*)\b/;
+  /\b(?:offres?|tarifs?|prix|forfaits?|formules?|prestations?|services?|devis|audits?|formations?|accompagnements?|interventions?|ateliers?)\b/;
 
-/** La phrase parle-t-elle d'un prix d'Axion-IA.com ? « HT » ou « TTC » seuls ne suffisent pas. */
-function prixDeLaMaison(phrase: string): boolean {
+/**
+ * La phrase nomme-t-elle la maison ? Au moindre doute, oui : un prix que B03 met en échec ne part
+ * pas. « HT » ou « TTC » seuls ne suffisent pas.
+ */
+function nommeLaMaison(phrase: string): boolean {
   const t = sansAccents(phrase);
+  return NOM_MAISON.test(t) || PRONOM_MAISON.test(t);
+}
+
+function intertitreDeLaMaison(titre: string): boolean {
+  const t = sansAccents(titre);
   return NOM_MAISON.test(t) || (PRONOM_MAISON.test(t) && MOT_OFFRE.test(t));
+}
+
+interface PhraseSituee {
+  readonly phrase: string;
+  readonly maison: boolean;
+}
+
+/** Chaque phrase d'un texte, jugée avec la précédente quand son sujet y renvoie. */
+function situer(phrases: ReadonlyArray<string>, sousIntertitre: boolean): PhraseSituee[] {
+  return phrases.map((phrase, i) => {
+    let j = i;
+    while (!nommeLaMaison(phrases[j]!) && j > 0 && SUJET_RENVOI.test(sansAccents(phrases[j]!))) {
+      j--;
+    }
+    return { phrase, maison: sousIntertitre || nommeLaMaison(phrases[j]!) };
+  });
+}
+
+/** Le corps, découpé par intertitres : un prix sous « Nos tarifs » est un prix de la maison. */
+function corpsSitue(corpsHtml: string): PhraseSituee[] {
+  const html = nettoyer(corpsHtml).replace(
+    /<\/?(?:span|b|i|em|strong|a|u|small|mark)\b[^>]*>/gi,
+    "",
+  );
+  const pile: { niveau: number; maison: boolean }[] = [];
+  const phrases: string[] = [];
+  const sous: boolean[] = [];
+  const ajouter = (morceau: string): void => {
+    for (const p of phrasesDe(morceau)) {
+      phrases.push(p);
+      sous.push(pile.some((t) => t.maison));
+    }
+  };
+  let fin = 0;
+  for (const t of titres(html)) {
+    ajouter(html.slice(fin, t.debut));
+    while (pile.length > 0 && pile[pile.length - 1]!.niveau >= t.niveau) pile.pop();
+    pile.push({ niveau: t.niveau, maison: intertitreDeLaMaison(t.texte) });
+    ajouter(html.slice(t.debut, t.fin));
+    fin = t.fin;
+  }
+  ajouter(html.slice(fin));
+  const situees = situer(phrases, false);
+  return situees.map((s, i) => (sous[i] ? { ...s, maison: true } : s));
 }
 
 /** « Nous sommes un organisme certifié » : sujet = la maison, jamais un tiers. */
 const CERTIFICATION_MAISON =
-  /\b(?:axion-?ia(?:\.com)?|nous|notre (?:cabinet|equipe|organisme|entreprise))\s+(?:sommes|est|avons ete|a ete)\s+(?:(?:officiellement|bien|desormais|aussi|egalement)\s+)?(?:(?:un|une)\s+)?(?:(?:organisme|centre|cabinet|entreprise|prestataire|societe)\s+)?(?:(?:de|en)\s+formation\s+)?(?:(?:officiellement|bien|desormais|aussi|egalement)\s+)?(?:certifie|agree|labellise|accredite|homologue)e?s?\b/;
+  /\b(?:axion-?ia(?:\.com)?|nous|notre (?:cabinet|equipe|organisme|entreprise)(?: de formation)?)\s+(?:sommes|est|avons ete|a ete)\s+(?:(?:officiellement|bien|desormais|aussi|egalement)\s+)?(?:(?:un|une)\s+)?(?:(?:organisme|centre|cabinet|entreprise|prestataire|societe)\s+)?(?:(?:de|en)\s+formation\s+)?(?:(?:officiellement|bien|desormais|aussi|egalement)\s+)?(?:certifie|agree|labellise|accredite|homologue)e?s?\b/;
+
+/** « Axion-IA.com, organisme certifié, vous forme. » */
+const CERTIFICATION_APPOSEE =
+  /\b(?:axion-?ia(?:\.com)?|nous)\s*,\s*(?:(?:un|une)\s+)?(?:(?:organisme|centre|cabinet|entreprise|prestataire|societe)\s+)?(?:(?:de|en)\s+formation\s+)?(?:officiellement\s+)?(?:certifie|agree|labellise|accredite|homologue)e?s?\b/;
+/** « Nous avons obtenu la certification ISO 27001. » */
+const CERTIFICATION_OBTENUE =
+  /\b(?:nous avons|(?:axion-?ia(?:\.com)?|notre (?:cabinet|equipe|organisme|entreprise)(?: de formation)?) a)\s+(?:(?:officiellement|bien|recemment|aussi|egalement)\s+)?(?:obtenu|decroche|recu)\s+(?:(?:la|le|une|un|notre)\s+|l')?(?:certification|agrement|label|accreditation|homologation)\b/;
 
 /** Phrases lisibles d'un champ : une fin de bloc coupe la phrase. */
 function phrasesDe(html: string): string[] {
@@ -95,16 +156,27 @@ export function pointsNonForcables(contentType: string, sortie: unknown): PointN
   try {
     const contenu = contenuDepuisSortie(contentType, sortie);
     if (!contenu) return illisible;
-    const champs = Object.values(surfaceDuContenu(contenu)).filter((v): v is string => !!v);
-    const phrases = [...new Set(champs.flatMap(phrasesDe))];
+    const surface = surfaceDuContenu(contenu);
+    const champs = Object.values(surface).filter((v): v is string => !!v);
+    // Descriptions d'image et infobulles : lues par les contrôles, donc citables telles quelles.
+    const attributs = [
+      ...contenu.corpsHtml.matchAll(/\s(?:alt|title)\s*=\s*(?:"([^"]*)"|'([^']*)')/gi),
+    ].map((m) => texteDe(m[1] ?? m[2] ?? ""));
+    const phrases = [...new Set([...champs, ...attributs].flatMap(phrasesDe))];
+    const situees = [
+      ...corpsSitue(contenu.corpsHtml),
+      ...Object.entries(surface).flatMap(([cle, v]) =>
+        cle === "corps" || cle === "corpsTexte" || !v ? [] : situer(phrasesDe(v), false),
+      ),
+    ];
     const points: PointNonForcable[] = [];
 
     for (const montant of evaluerB03(contenu).preuves ?? []) {
       const cherche = sansEspaces(montant);
       // Seul un prix de la maison se refuse sans forçage ; les autres échecs B03 restent des
       // refus ordinaires de la porte. Montant introuvable : on ne sait pas, on refuse.
-      const porteuses = phrases.filter((p) => p.includes(cherche));
-      const phrase = porteuses.length > 0 ? porteuses.find(prixDeLaMaison) : cherche;
+      const porteuses = situees.filter((p) => p.phrase.includes(cherche));
+      const phrase = porteuses.length > 0 ? porteuses.find((p) => p.maison)?.phrase : cherche;
       if (phrase) points.push({ nature: "prix", phrase: court(phrase), motif: MOTIF_PRIX });
     }
 
@@ -127,9 +199,12 @@ export function pointsNonForcables(contentType: string, sortie: unknown): PointN
     );
     for (const faute of fautes) {
       if (!CODES_FINANCEMENT.has(faute.code)) continue;
+      // Une faute dans l'adresse de la page cite l'adresse entière, celle qu'on recopie.
       const phrase =
-        phrases.find((p) => detecterInterdits(p, opts).some((d) => d.code === faute.code)) ??
-        faute.extrait;
+        faute.champ === "slug" && typeof brut.slug === "string"
+          ? brut.slug
+          : (phrases.find((p) => detecterInterdits(p, opts).some((d) => d.code === faute.code)) ??
+            faute.extrait);
       points.push({ nature: "financement", phrase: court(phrase), motif: MOTIF_FINANCEMENT });
     }
 
@@ -139,7 +214,12 @@ export function pointsNonForcables(contentType: string, sortie: unknown): PointN
         /\b(?:axion|nous|notre)\b.*\b(?:certifie|agree|labellise|accredite|homologue)/.test(t) &&
         !/\bne\b|\bn'/.test(t) &&
         detecterInterdits(phrase, opts).some((d) => d.code === "partenariat");
-      if (partenariat || CERTIFICATION_MAISON.test(t)) {
+      if (
+        partenariat ||
+        CERTIFICATION_MAISON.test(t) ||
+        CERTIFICATION_APPOSEE.test(t) ||
+        CERTIFICATION_OBTENUE.test(t)
+      ) {
         points.push({
           nature: "certification",
           phrase: court(phrase),
@@ -194,8 +274,11 @@ export function messageRefusNonForcable(contentType: string, sortie: unknown): s
     typeof sortie === "object" && sortie !== null && "chaine" in sortie
       ? ""
       : " (ou utilisez « Demander des modifications »)";
+  const cache = points.some((p) => p.nature === "texte_cache")
+    ? " Pour un élément invisible sur la page, cochez « Retirer les éléments cachés »."
+    : "";
   return (
     `Interdit de publication dans le texte : même en forçant, ce texte ne part pas. ${cites}${reste}. ` +
-    `Rien n'est approuvé. Sur la fiche, retirez ou réécrivez ce passage avec « Corriger un passage »${autre}, puis approuvez de nouveau.`
+    `Rien n'est approuvé. Sur la fiche, retirez ou réécrivez ce passage avec « Corriger un passage »${autre}, puis approuvez de nouveau.${cache}`
   );
 }

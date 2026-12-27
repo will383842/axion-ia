@@ -147,6 +147,7 @@ export async function ReviewDetailV2({ review }: Props): Promise<React.ReactElem
       champ("nouveau"),
       champ("endroit") || undefined,
       empreinteVue(formData),
+      { toutes: champ("toutes") === "oui", retirerCaches: champ("retirerCaches") === "oui" },
     );
   }
 

@@ -72,7 +72,7 @@ const h = vi.hoisted(() => {
     reviewQueue: {
       create: vi.fn(async () => ({})),
       upsert: vi.fn(async () => ({ id: "rq-1" })),
-      updateMany: vi.fn(async () => ({ count: 0 })),
+      updateMany: vi.fn(async (_a: unknown) => ({ count: 0 })),
       findUnique: vi.fn(async () => null),
       count: vi.fn(async () => 0),
     },

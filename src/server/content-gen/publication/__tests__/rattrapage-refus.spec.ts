@@ -27,6 +27,7 @@ describe("rattrapage : un texte interdit n'est jamais remis en file", () => {
         updateMany,
       },
       article: { findMany: vi.fn(async () => []) },
+      contentGenJob: { updateMany: vi.fn(async () => ({ count: 1 })) },
     } as unknown as PortRattrapage;
     const enfiler = vi.fn(async (_id: string) => undefined);
     const b = await rattraperPublications(db, { enfiler, enVol: async () => false });
@@ -38,6 +39,25 @@ describe("rattrapage : un texte interdit n'est jamais remis en file", () => {
         status: "pending",
         reviewNotes: expect.stringMatching(/^Note d'origine\.\n.*3 500/s),
       },
+    });
+  });
+});
+
+describe("rattrapage : une fiche refusée apparaît dans « À relire »", () => {
+  it("le job repasse en needs_review", async () => {
+    const job = vi.fn(async (_a: unknown) => ({ count: 1 }));
+    const db = {
+      reviewQueue: {
+        findMany: vi.fn(async () => [ligne("r0", "<p>Notre audit IA coûte 3 500 € HT.</p>")]),
+        updateMany: vi.fn(async () => ({ count: 1 })),
+      },
+      article: { findMany: vi.fn(async () => []) },
+      contentGenJob: { updateMany: job },
+    } as unknown as PortRattrapage;
+    await rattraperPublications(db, { enfiler: vi.fn(), enVol: async () => false });
+    expect(job).toHaveBeenCalledWith({
+      where: { id: "j-r0", status: { in: ["needs_review", "approved", "publishing"] } },
+      data: { status: "needs_review" },
     });
   });
 });
