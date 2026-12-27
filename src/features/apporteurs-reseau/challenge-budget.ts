@@ -14,6 +14,7 @@ import { prisma } from "@/lib/prisma";
 
 import { alerteInterne } from "./alerte-interne";
 import { netDesJournees } from "./challenge-constat";
+import { lirePaliers } from "./challenge-paliers";
 import { lireReglagesChallenges } from "./challenge-reglages";
 import { journeesAuProrata, jourParisDe, montantEnLettres } from "./challenge-regles";
 import { netDeLaCommande, PREFIXE_PALIER_COMPLEMENT } from "./commandes";
@@ -22,7 +23,11 @@ import { ACTIVITE_NEUTRALISATION, dejaEnvoye } from "./commissions";
 import { idsDossiersEssai } from "./dossiers-essai-lecture";
 import { challengesPaliersActifs } from "./interrupteur-challenges-paliers";
 import { lirePaiementsIntegrauxParFacture } from "./paiement-integral";
-import { ACTIVITE_PRIME_CHALLENGE } from "./prime-challenge";
+import {
+  ACTIVITE_PRIME_CHALLENGE,
+  dejaEngageCents,
+  STATUTS_COMMISSION_ETEINTE,
+} from "./prime-challenge";
 import { analyserLignesJourneeIa } from "./regles";
 import { PREFIXE_PALIER_REPRISE } from "./resiliation";
 
@@ -343,6 +348,8 @@ export async function lireConsommation(an: number): Promise<Record<BlocEnveloppe
       challengeId: true,
       montantHtCents: true,
       montantCorrigeHtCents: true,
+      commissionId: true,
+      palierRang: true,
     },
   });
   const essais = await idsDossiersEssai([...new Set(lues.map((p) => p.apporteurId))]);
@@ -352,32 +359,64 @@ export async function lireConsommation(an: number): Promise<Record<BlocEnveloppe
   // complément, mais la somme est déjà promise.
   const attendus = await prisma.challengePrimeVersement.findMany({
     where: { primeId: { in: primes.map((p) => p.id) }, statut: "a_valider" },
-    select: { primeId: true, montantHtCents: true },
+    select: { primeId: true, palierRang: true, montantHtCents: true },
   });
   const enPlus = new Map<string, number>();
   for (const v of attendus) enPlus.set(v.primeId, (enPlus.get(v.primeId) ?? 0) + v.montantHtCents);
   const challenges = await prisma.challengeApporteur.findMany({
     where: { id: { in: [...new Set(primes.map((p) => p.challengeId))] } },
-    select: { id: true, niveau: true, primeHtCents: true },
+    select: { id: true, niveau: true, primeHtCents: true, version: true, seuil: true },
   });
   const parId = new Map(challenges.map((c) => [c.id, c]));
   const lots = await prisma.challengeRemiseLot.findMany({
     where: { primeId: { in: primes.map((p) => p.id) }, statut: { not: "refuse" } },
     select: { primeId: true, valeurHtCents: true },
   });
+  const amputees = await primesAuComplementEteint(primes);
   return consommationParBloc(
-    primes.map((p) => {
-      const c = parId.get(p.challengeId);
-      return {
-        id: p.id,
-        niveau: c?.niveau ?? null,
-        montantCents:
-          (p.montantCorrigeHtCents ?? p.montantHtCents ?? c?.primeHtCents ?? 0) +
-          (enPlus.get(p.id) ?? 0),
-      };
-    }),
+    await Promise.all(
+      primes.map(async (p) => {
+        const c = parId.get(p.challengeId);
+        const base = p.montantCorrigeHtCents ?? p.montantHtCents ?? c?.primeHtCents ?? 0;
+        let montantCents = base + (enPlus.get(p.id) ?? 0);
+        // Un complément annulé ou retenu à la main reste dans le montant de la prime : on compte ce
+        // qui est encore engagé, ou le niveau en attente (son TOTAL) s'il y en a un.
+        if (amputees.has(p.id) && p.montantCorrigeHtCents === null) {
+          const marches = attendus.filter((v) => v.primeId === p.id).map((v) => v.palierRang);
+          const engage = await dejaEngageCents(prisma, p);
+          if (!marches.length) montantCents = Math.min(base, engage);
+          else if (c) {
+            const lus = (await lirePaliers([c])).get(c.id);
+            const niveau = lus?.find((x) => x.marche === Math.max(...marches));
+            // Niveaux illisibles : on garde le compte du haut, l'alerte part tôt plutôt que tard.
+            if (niveau) montantCents = Math.max(engage, niveau.montantHtCents);
+          }
+        }
+        return { id: p.id, niveau: c?.niveau ?? null, montantCents };
+      }),
+    ),
     lots,
   );
+}
+
+/** Les primes dont la commission d'un complément (jamais la première) ne paie plus rien. */
+async function primesAuComplementEteint(
+  primes: ReadonlyArray<{ id: string; commissionId: string | null }>,
+): Promise<Set<string>> {
+  const versements = await prisma.challengePrimeVersement.findMany({
+    where: { primeId: { in: primes.map((p) => p.id) }, commissionId: { not: null } },
+    select: { primeId: true, commissionId: true },
+  });
+  const premieres = new Set(primes.map((p) => p.commissionId));
+  const complements = versements.filter((v) => !premieres.has(v.commissionId));
+  if (complements.length === 0) return new Set();
+  const commissions = await prisma.commissionApporteur.findMany({
+    where: { id: { in: complements.map((v) => v.commissionId!) } },
+    select: { id: true, statut: true },
+  });
+  const eteintes = commissions.filter((c) => STATUTS_COMMISSION_ETEINTE.includes(c.statut));
+  const ids = new Set(eteintes.map((c) => c.id));
+  return new Set(complements.filter((v) => ids.has(v.commissionId!)).map((v) => v.primeId));
 }
 
 /** Le palier d'alerte atteint : le seuil réglé, puis l'enveloppe entière. `null` = rien. */

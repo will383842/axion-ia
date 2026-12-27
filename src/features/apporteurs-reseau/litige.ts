@@ -192,7 +192,11 @@ async function encaissementRejete(factureId: string): Promise<boolean> {
  * ou si le dirigeant a choisi de la garder. `null` : libre ; sinon la raison du refus.
  */
 async function refusDeLiberer(commissionId: string): Promise<string | null> {
-  const prime = await prisma.challengePrime.findFirst({ where: { commissionId } });
+  // La commission d'un complément n'est pas sur la prime : elle est sur son versement.
+  const versement = await prisma.challengePrimeVersement.findFirst({ where: { commissionId } });
+  const prime = await prisma.challengePrime.findFirst({
+    where: versement ? { id: versement.primeId } : { commissionId },
+  });
   if (!prime) return null;
   if (prime.statut === "a_reprendre")
     return "Cette prime est à reprendre : décidez d'abord sur la page des primes du challenge.";
@@ -204,7 +208,19 @@ async function refusDeLiberer(commissionId: string): Promise<string | null> {
       where: { id: prime.challengeId },
     });
     const { nbJournees } = await recompterPrime(challenge, prime.apporteurId);
-    return nbJournees >= challenge.seuil
+    // Le niveau PAYÉ par ce versement, pas seulement le premier seuil.
+    const palier = versement
+      ? await prisma.challengePalier.findFirst({
+          where: {
+            challengeId: challenge.id,
+            versionReglement: challenge.version ?? 1,
+            rang: versement.palierRang,
+          },
+          select: { seuilJournees: true },
+        })
+      : null;
+    if (versement && !palier) throw new Error("niveau du versement introuvable");
+    return nbJournees >= (palier?.seuilJournees ?? challenge.seuil)
       ? null
       : "Le compte du challenge n'est plus atteint : enregistrez le nouvel encaissement, ou attendez le prochain constat pour décider de la prime.";
   } catch (err) {
@@ -262,11 +278,46 @@ export async function leverSuspension(
   }
   const depuis = new Date(avant.litigeDepuis.getTime());
   const motif = avant.litigeMotif;
-  const r = await prisma.commissionApporteur.updateMany({
+  const liberer = {
     where: { id, litigeDepuis: depuis },
     data: { litigeDepuis: null, litigeMotif: null },
-  });
-  if (r.count !== 1) return { ok: false, message: "Cette commission n'est pas suspendue." };
+  };
+  if (estPrimeChallenge(avant) && process.env.APPORTEUR_ENCAISSEMENT_REJETE_ENABLED === "true") {
+    // Un rejet peut arriver pendant la levée : même verrou que lui (les factures qui comptent), puis
+    // le compte est refait une dernière fois. Le rejet passe avant (levée refusée) ou après (il suspend).
+    const refus = await prisma.$transaction(
+      async (tx) => {
+        // La commission d'un complément n'est pas sur la prime : elle est sur son versement.
+        const versement = await tx.challengePrimeVersement.findFirst({
+          where: { commissionId: id },
+          select: { primeId: true },
+        });
+        const prime = await tx.challengePrime.findFirst({
+          where: versement ? { id: versement.primeId } : { commissionId: id },
+          select: { preuves: true },
+        });
+        const preuves = (Array.isArray(prime?.preuves) ? prime.preuves : []) as Array<{
+          factureId?: string;
+          factureCleId?: string;
+        } | null>;
+        const ids = [
+          ...new Set(preuves.flatMap((x) => [x?.factureId, x?.factureCleId]).filter((x) => !!x)),
+        ] as string[];
+        if (ids.length > 0)
+          // Avec toutes les factures des mêmes devis : un rejet sur un acompte de la commande attend aussi.
+          await tx.$queryRaw`SELECT id FROM "factures_formation" WHERE id::text = ANY(${ids}) OR devis_id IN (SELECT devis_id FROM "factures_formation" WHERE id::text = ANY(${ids}) AND devis_id IS NOT NULL) ORDER BY id FOR UPDATE`;
+        const raison = await refusDeLiberer(id);
+        if (raison) return raison;
+        const r = await tx.commissionApporteur.updateMany(liberer);
+        return r.count === 1 ? null : "Cette commission n'est pas suspendue.";
+      },
+      { timeout: 15_000 },
+    );
+    if (refus) return { ok: false, message: refus };
+  } else {
+    const r = await prisma.commissionApporteur.updateMany(liberer);
+    if (r.count !== 1) return { ok: false, message: "Cette commission n'est pas suspendue." };
+  }
   if (!avant.parrainage && !estPrimeChallenge(avant)) {
     // La part du parrain suspendue avec elle reprend aussi son cours ; le parrain est prévenu.
     const parts = await prisma.commissionApporteur.findMany({

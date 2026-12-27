@@ -31,7 +31,12 @@ import { lireEntrepriseParSiren, lireRegistre } from "./annuaire";
 import { jourParis } from "./autofacture-donnees";
 import { annulerCommission } from "./ajustement";
 import { prevenirAjustement, prevenirRetenue } from "./avoir-client";
-import { constaterChallengesAvecEtat, leverGelPrime, recompterPrime } from "./challenge-constat";
+import {
+  constaterChallengesAvecEtat,
+  leverGelPrime,
+  niveauxPubliesIntacts,
+  recompterPrime,
+} from "./challenge-constat";
 import {
   controlerComptage,
   controlerRapports,
@@ -106,6 +111,7 @@ export type CodeErreurPrime =
   | "avenant_refuse"
   | "registre"
   | "sous_seuil"
+  | "niveaux_modifies"
   | "litige"
   | "challenge_annule"
   | "source"
@@ -144,6 +150,8 @@ const MESSAGES: Record<CodeErreurPrime, string> = {
   registre:
     "L'entreprise n'est pas active au registre public (indisponible, introuvable ou SIREN invalide).",
   sous_seuil: "Le recompte est repassé sous le seuil : la prime n'est plus due.",
+  niveaux_modifies:
+    "Les niveaux ou le règlement de ce challenge ne sont plus ceux de la publication : validation impossible. Rien n'a été modifié.",
   litige: "Une commission retenue est en litige : validation impossible.",
   challenge_annule: "Ce challenge a été archivé avant de commencer : aucune prime n'est due.",
   source: "Le recompte est indisponible (source manquante) : validation impossible.",
@@ -369,6 +377,9 @@ export async function validerPrime(
           ])
         ).get(challenge.id) ?? null;
       if (!paliers) return refus("source");
+      // Mêmes conditions que le constat. D'avant les niveaux, à un seul seuil : rien n'est vérifié.
+      const aNiveaux = challenge.version != null || challenge.niveau != null || paliers.length > 1;
+      if (aNiveaux && !niveauxPubliesIntacts(challenge, paliers)) return refus("niveaux_modifies");
     }
     const seuil = paliers ? paliers[0]!.seuil : challenge.seuil;
 

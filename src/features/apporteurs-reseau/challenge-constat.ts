@@ -697,6 +697,32 @@ export async function constaterChallenges(
 }
 
 /**
+ * Les niveaux et la règle lus sont-ils ceux de l'empreinte posée à la publication ? Lu par le constat et
+ * par la validation d'une prime : l'un ne doit pas payer ce que l'autre refuse de recompter.
+ */
+export function niveauxPubliesIntacts(
+  f: Prisma.ChallengeApporteurGetPayload<object>,
+  paliers: readonly Palier[],
+): boolean {
+  return verifierEmpreinteChallenge(
+    {
+      titre: f.titre,
+      debutLe: jour(f.debutLe),
+      finLe: jour(f.finLe),
+      paiementJusquAu: f.paiementJusquAu ? jour(f.paiementJusquAu) : null,
+      produit: f.produit as "journee-ia",
+      critere: f.critere as "facturees_dans_la_periode",
+      seuil: f.seuil,
+      primeHtCents: f.primeHtCents,
+      reglement: f.reglement,
+      affiche: afficheDepuisBase(f.affiche),
+      reglementSha256: f.reglementSha256,
+    },
+    [...paliers],
+  );
+}
+
+/**
  * Même constat que `constaterChallenges`, mais dit si le passage a été interrompu (source manquante
  * ou erreur) : la console ne doit pas annoncer un succès quand rien n'a été constaté.
  */
@@ -780,25 +806,7 @@ export async function constaterChallengesAvecEtat(
         ? await prisma.challengeApporteur.findMany({ where: { id: { in: aVerifier } } })
         : [];
       for (const f of figes)
-        if (
-          !verifierEmpreinteChallenge(
-            {
-              titre: f.titre,
-              debutLe: jour(f.debutLe),
-              finLe: jour(f.finLe),
-              paiementJusquAu: f.paiementJusquAu ? jour(f.paiementJusquAu) : null,
-              produit: f.produit as "journee-ia",
-              critere: f.critere as "facturees_dans_la_periode",
-              seuil: f.seuil,
-              primeHtCents: f.primeHtCents,
-              reglement: f.reglement,
-              affiche: afficheDepuisBase(f.affiche),
-              reglementSha256: f.reglementSha256,
-            },
-            paliersDe.get(f.id) ?? [],
-          )
-        )
-          paliersDe.set(f.id, null);
+        if (!niveauxPubliesIntacts(f, paliersDe.get(f.id) ?? [])) paliersDe.set(f.id, null);
     }
     let lues: JourneeLue[];
     let nonReconnues: JourneeNonReconnue[];
