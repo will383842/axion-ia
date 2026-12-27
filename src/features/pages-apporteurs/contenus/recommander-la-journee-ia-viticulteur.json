@@ -1,0 +1,285 @@
+{
+  "slug": "recommander-la-journee-ia-viticulteur",
+  "titre": "Comment présenter La Journée IA à un viticulteur ?",
+  "description": "Cavistes à relancer, saisonniers à réunir, coût d'une parcelle : parler à un domaine viticole du travail de bureau, au bon moment de l'année.",
+  "h1": "Comment présenter La Journée IA à un viticulteur ?",
+  "h1Accent": "viticulteur",
+  "reponse": "Entre la vigne et la cave, il reste peu de temps pour suivre les commandes, réunir l'équipe et lire ses chiffres. Entrez par ce travail de bureau, à une période où le domaine respire.",
+  "fil": "Auprès d'un viticulteur",
+  "misAJour": "2026-12-27",
+  "illustration": {
+    "nom": "domaine",
+    "mots": ["Commandes", "Récolte", "Parcelles"],
+    "taille": "pme"
+  },
+  "faitMetier": {
+    "texte": "Dans l'exemple type sur les ventes aux professionnels, chaque caviste ou restaurant a sa fiche : commandes passées, cuvées appréciées et rythme habituel.",
+    "sources": [
+      {
+        "type": "site",
+        "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+        "citation": "Chaque professionnel a sa fiche : historique des commandes, cuvées appréciées, rythme habituel."
+      }
+    ]
+  },
+  "casLies": ["SP-37", "SP-40", "SP-39"],
+  "sections": [
+    {
+      "id": "saison",
+      "intertitre": "À quel moment de l'année lui en parler ?",
+      "accent": "moment",
+      "fond": "sable",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "La cueillette commence lundi."
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Chaque jour de retard, les fruits perdent de leur valeur."
+          }
+        ],
+        "paragraphes": [
+          "Évitez les vendanges et les jours qui les précèdent : personne n'écoute quand il manque des bras et que le raisin n'attend pas.",
+          "Un salon passé, un chai calme ou une soirée d'hiver conviennent mieux. Demandez au vigneron quand il fait ses papiers, et revenez à ce moment.",
+          "Service-Public a ses pages sur les déclarations des viticulteurs, non traitées ici : ceci est une information générale, pas un conseil."
+        ]
+      }
+    },
+    {
+      "id": "cas",
+      "intertitre": "Quels exemples types parlent à un domaine ?",
+      "accent": "domaine",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "cas-concrets",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Les ventes aux cavistes, restaurateurs et professionnels suivies et relancées"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Les saisonniers de la récolte recrutés, planifiés et déclarés sans courir"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Le coût de production de chaque parcelle ou de chaque atelier connu"
+          }
+        ],
+        "intro": "Le site propose trois fiches d'exemple proches de la vigne : la relance des acheteurs professionnels, la préparation de l'équipe de récolte et le coût de chaque parcelle."
+      }
+    },
+    {
+      "id": "caveau",
+      "intertitre": "Que demander autour d'un verre au caveau ?",
+      "accent": "caveau",
+      "fond": "peche",
+      "bloc": {
+        "type": "bulles",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "personne ne se souvient de qui a commandé quoi et quand"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "trois anciens ont déjà trouvé ailleurs"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "mais pas ce que lui coûte chaque culture"
+          }
+        ],
+        "bulles": [
+          {
+            "question": "Un bon restaurant a cessé de commander : quand l'avez-vous remarqué ?",
+            "origine": "cas-publie"
+          },
+          {
+            "question": "Vos anciens vendangeurs sont-ils prévenus assez tôt pour revenir ?",
+            "origine": "cas-publie"
+          },
+          {
+            "question": "Savez-vous quelle parcelle vous coûte le plus cher à conduire ?",
+            "origine": "cas-publie"
+          },
+          {
+            "question": "Qui saisit les commandes prises pendant un salon ?",
+            "origine": "piste"
+          }
+        ]
+      }
+    },
+    {
+      "id": "structures",
+      "intertitre": "Qui écouter dans la filière ?",
+      "accent": "filière",
+      "fond": "sable",
+      "bloc": {
+        "type": "exemples",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "viticulture"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "coopérative"
+          }
+        ],
+        "exemples": [
+          {
+            "titre": "Une cave coopérative",
+            "texte": "Demandez qui suit les apports des adhérents et qui répond aux acheteurs : la direction et le bureau sont vos premiers interlocuteurs.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Un domaine familial avec des salariés",
+            "texte": "Une personne tient souvent le bureau pendant que les autres sont aux rangs. C'est elle qui sait ce qui déborde.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Un syndicat d'appellation",
+            "texte": "Convocations, adhésions et questions des membres occupent une petite équipe. Parlez à la personne qui anime le syndicat.",
+            "taille": "association-collectivite"
+          },
+          {
+            "titre": "Un vigneron qui travaille seul",
+            "texte": "Il passe de la vigne à la comptabilité dans la même journée. Soyez bref et laissez-le choisir l'heure.",
+            "taille": "petite"
+          }
+        ]
+      }
+    },
+    {
+      "id": "jamais",
+      "intertitre": "Sur quels sujets rester muet ?",
+      "accent": "muet",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "coches",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.3"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.4"
+          }
+        ],
+        "points": [
+          "Rien sur les aides, les registres à tenir ou les règles de vente du vin.",
+          "Aucune bouteille vendue en plus, aucun rendement amélioré : ce serait inventé.",
+          "Pas de conseil sur la conduite des vignes ni sur la vinification.",
+          "Vous lui achetez du vin ou lui en vendez les étiquettes ? Ne liez pas la suggestion à vos commandes."
+        ],
+        "croixDes": 0
+      }
+    },
+    {
+      "id": "offre",
+      "intertitre": "S'il dit oui, que se passe-t-il ?",
+      "accent": "oui",
+      "fond": "peche",
+      "bloc": {
+        "type": "offre",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.3"
+          }
+        ],
+        "paragraphes": [
+          "Vous déclarez le domaine dans votre espace avant tout échange de sa part avec nous. La réservation dure soixante jours.",
+          "La Journée IA se tient dans ses locaux. Axion-IA.com lui en détaille le contenu et les conditions, sans que vous ayez à le faire."
+        ]
+      }
+    },
+    {
+      "id": "commission",
+      "intertitre": "Que touchez-vous quand le domaine a payé ?",
+      "accent": "payé",
+      "fond": "sable",
+      "bloc": {
+        "type": "formule",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.2"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.1"
+          }
+        ],
+        "forme": "courte"
+      }
+    }
+  ],
+  "liens": [
+    {
+      "type": "cas",
+      "id": "SP-37"
+    },
+    {
+      "type": "cas",
+      "id": "SP-40"
+    },
+    {
+      "type": "cas",
+      "id": "SP-39"
+    },
+    {
+      "type": "page",
+      "slug": "recommander-la-journee-ia-industriel"
+    },
+    {
+      "type": "site",
+      "href": "/fr/journee-ia",
+      "libelle": "La page de La Journée IA"
+    }
+  ],
+  "appel": {
+    "intertitre": "Un vigneron vous a-t-il confié qu'il court partout ?",
+    "accent": "vigneron",
+    "texte": "Racontez-nous ce qui le déborde, lors d'un rendez-vous. Nous vous dirons si La Journée IA peut lui être proposée."
+  },
+  "droit": [
+    {
+      "phrase": "Service-Public a ses pages sur les déclarations des viticulteurs, non traitées ici : ceci est une information générale, pas un conseil.",
+      "adresseOfficielle": "https://entreprendre.service-public.gouv.fr/vosdroits/R33065",
+      "luLe": "2026-12-27",
+      "relecteurs": ["à relire : premier relecteur", "à relire : second relecteur"]
+    }
+  ]
+}
