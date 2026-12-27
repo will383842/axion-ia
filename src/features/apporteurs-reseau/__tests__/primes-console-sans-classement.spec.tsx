@@ -124,10 +124,27 @@ beforeEach(() => {
 
 describe("primes de la console : contrat sans les primes", () => {
   it("le blocage est expliqué avant le clic et le bouton est désactivé", async () => {
+    for (const a of h.apporteurs) a["signatureApporteur"] = { version: "2.6" };
     const html = await rendre();
     expect(html).toContain("ne prévoit pas encore cette prime");
+    expect(html).not.toContain("La version du contrat signé");
     expect(html).toMatch(/<button[^>]*disabled=""[^>]*>Valider</);
     expect(html).toContain("Refuser");
+  });
+  it("version du contrat non enregistrée : la vraie raison, jamais « faites accepter l'avenant »", async () => {
+    const html = await rendre();
+    expect(html).toContain("La version du contrat signé n");
+    expect(html).not.toContain("ne prévoit pas encore cette prime");
+    expect(html).toMatch(/<button[^>]*disabled=""[^>]*>Valider</);
+  });
+});
+
+describe("primes de la console : ce que l'apporteur voit après la validation", () => {
+  it("une prime due sans avenant n'apparaît pas dans l'espace : la page dit de prévenir la personne", async () => {
+    const html = (await rendre()).replace(/\s+/g, " ");
+    expect(html).toContain("apparaît dans l&#x27;espace quand son autofacture est établie");
+    expect(html).toContain("prévenez la personne et demandez-lui sa facture");
+    expect(html).not.toContain("comme une commission ordinaire");
   });
 });
 

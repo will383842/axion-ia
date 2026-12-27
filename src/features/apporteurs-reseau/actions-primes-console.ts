@@ -51,11 +51,16 @@ import { challengesPrimesActifs } from "./interrupteur-challenges-primes";
 import { ACTIVITE_PRIME_CHALLENGE, PREFIXE_PALIER_CHALLENGE } from "./prime-challenge";
 import {
   MESSAGE_CHALLENGE_FERME,
+  MESSAGE_CONTRAT_ILLISIBLE,
   MOTIF_FACTURE_APPORTEUR,
   reglementPaieEntrepriseFermee,
   reglementRegardeLaCommande,
 } from "./contrat-primes-reglement";
-import { contratEnCoursAuJour, recompteSousContrat } from "./prime-contrat-commande";
+import {
+  contratEnCoursAuJour,
+  recompteDeLaPrimeValidee,
+  recompteSousContrat,
+} from "./prime-contrat-commande";
 import { voiesDesPrimes } from "./primes-contrat-en-vigueur";
 import { versionContratSignee } from "./regles";
 import { siretDe } from "./siret-apporteur";
@@ -72,6 +77,7 @@ export type CodeErreurPrime =
   | "deja_decidee"
   | "contrat"
   | "contrat_primes"
+  | "contrat_illisible"
   | "avenant_refuse"
   | "registre"
   | "sous_seuil"
@@ -80,6 +86,8 @@ export type CodeErreurPrime =
   | "source"
   | "constat_source"
   | "constat_technique"
+  | "constat_prix_minimum"
+  | "constat_paliers"
   | "prix_minimum"
   | "motif"
   | "compte_remonte"
@@ -107,6 +115,7 @@ const MESSAGES: Record<CodeErreurPrime, string> = {
     "Pas assez de Journées pendant le contrat (jour de la commande ou du seuil, selon le règlement) : validation impossible.",
   contrat_primes:
     "Mandat non accepté : le contrat en vigueur ne prévoit pas encore cette prime. Elle reste « à valider » ; elle se valide dès que l'avenant qui la prévoit est accepté et enregistré.",
+  contrat_illisible: MESSAGE_CONTRAT_ILLISIBLE,
   avenant_refuse: MESSAGE_CHALLENGE_FERME,
   registre:
     "L'entreprise n'est pas active au registre public (indisponible, introuvable ou SIREN invalide).",
@@ -117,6 +126,10 @@ const MESSAGES: Record<CodeErreurPrime, string> = {
   constat_source:
     "Le constat n'a pas pu être relancé : une source de données est indisponible. Aucune prime n'a été modifiée. Réessayez plus tard.",
   constat_technique: "Le constat n'a pas pu être relancé. Réessayez plus tard.",
+  constat_prix_minimum:
+    "Le prix minimum demandé par le règlement n'est pas réglé sur le serveur, ou diffère du montant écrit. Aucune prime n'a été créée ni recalculée. Une prime dont les commandes ont été remboursées peut être passée à reprendre.",
+  constat_paliers:
+    "Les niveaux de ce challenge ne se lisent pas. Aucune prime n'a été créée ni recalculée. Une prime dont les commandes ont été remboursées peut être passée à reprendre.",
   prix_minimum:
     "Le prix minimum demandé par le règlement n'est pas réglé sur le serveur, ou diffère du montant écrit. Rien n'a été modifié.",
   motif: "Indiquez un motif de 3 à 300 caractères.",
@@ -303,9 +316,9 @@ export async function validerPrime(
       return refus(controle);
     }
 
-    if (!voie) return refus("contrat_primes");
     // La commission garde la version SIGNÉE, comme les autres commissions.
     const versionContrat = versionContratSignee(apporteur.signatureApporteur);
+    if (!voie) return refus(versionContrat === null ? "contrat_illisible" : "contrat_primes");
 
     // Registre, lu au clic SANS cache : l'établissement (SIRET) s'il existe, sinon l'entreprise (SIREN).
     const siret = await siretDe(prime.apporteurId);
@@ -477,8 +490,7 @@ export async function relancerConstat(
   if (!UUID.test(challengeId)) return refus("inconnu");
   try {
     const { creees, interrompu } = await constaterChallengesAvecEtat(new Date(), { challengeId });
-    if (interrompu === "prix_minimum") return refus("prix_minimum");
-    if (interrompu) return refus(interrompu === "source" ? "constat_source" : "constat_technique");
+    if (interrompu) return refus(`constat_${interrompu}`);
     await tracer("challenge.constat_relance", challengeId, s.adminId, { creees });
     return { ok: true, creees };
   } catch (err) {
@@ -611,7 +623,7 @@ export async function confirmerReprisePrime(id: string, motif: string): Promise<
     if (!challenge) return refus("inconnu");
 
     // Le compte est relu AU CLIC, par la même source que le constat.
-    const recompte = await recompterPrime(
+    const recompteBrut = await recompterPrime(
       {
         debutLe: challenge.debutLe,
         finLe: challenge.finLe,
@@ -622,6 +634,12 @@ export async function confirmerReprisePrime(id: string, motif: string): Promise<
         archiveAt: challenge.archiveAt,
       },
       prime.apporteurId,
+    );
+    const recompte = await recompteDeLaPrimeValidee(
+      recompteBrut,
+      prime.apporteurId,
+      challenge.reglement,
+      challenge.seuil,
     );
     if (seuilAtteint(recompte.nbJournees, challenge.seuil) && recompte.atteintLe !== null)
       return refus("compte_remonte");

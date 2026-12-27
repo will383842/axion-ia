@@ -519,20 +519,20 @@ describe("F8 : le contrat se vérifie au jour du recompte", () => {
 
 describe("contrat qui ne prévoit pas les primes", () => {
   it.each([
-    ["version non couverte", { version: "2.9" }],
-    ["signature sans version", {}],
-    ["version illisible", { version: "deux" }],
-    ["aucune signature", null],
-  ])("%s → refus `contrat_primes`, rien n'est écrit", async (_cas, signature) => {
+    [
+      "version non couverte",
+      { version: "2.9" },
+      "contrat_primes",
+      /^Mandat non accepté : .*avenant/,
+    ],
+    ["signature sans version", {}, "contrat_illisible", /^La version du contrat signé/],
+    ["version illisible", { version: "deux" }, "contrat_illisible", /^La version du contrat signé/],
+    ["aucune signature", null, "contrat_illisible", /^La version du contrat signé/],
+  ])("%s → refus, rien n'est écrit", async (_cas, signature, code, message) => {
     h.apporteur["signatureApporteur"] = signature;
     h.vigilance = { statut: "en_attente_vigilance", demander: true };
     const r = await validerPrime(PRIME, true);
-    expect(r).toEqual({
-      ok: false,
-      code: "contrat_primes",
-      message:
-        "Mandat non accepté : le contrat en vigueur ne prévoit pas encore cette prime. Elle reste « à valider » ; elle se valide dès que l'avenant qui la prévoit est accepté et enregistré.",
-    });
+    expect(r).toEqual({ ok: false, code, message: expect.stringMatching(message) });
     expect(h.prime).toEqual(primeDefaut());
     expect(h.commissions).toHaveLength(0);
     expect(h.journal).toHaveLength(0);
@@ -579,7 +579,7 @@ describe("avenant : c'est la version EN VIGUEUR au clic qui compte", () => {
   it("version signée illisible : l'avenant ne la remplace pas", async () => {
     h.apporteur["signatureApporteur"] = { version: "deux" };
     h.avenants = [avenant()];
-    expect(await validerPrime(PRIME, true)).toMatchObject({ ok: false, code: "contrat_primes" });
+    expect(await validerPrime(PRIME, true)).toMatchObject({ ok: false, code: "contrat_illisible" });
     expect(h.commissions).toHaveLength(0);
   });
 

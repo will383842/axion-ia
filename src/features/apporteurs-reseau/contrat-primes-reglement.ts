@@ -18,12 +18,16 @@ export const MOTIF_FACTURE_APPORTEUR = "la facture à établir par l'apporteur";
 export const MESSAGE_CHALLENGE_FERME =
   "Ce challenge n'est pas ouvert à cette personne : elle a préféré ne pas prendre l'avenant avant la publication du règlement, et aucun accord n'est enregistré au plus tard le dernier jour de sa période. Un accord donné au plus tard ce jour-là l'ouvre. Ses commissions ne changent pas.";
 
+/** Aucune version de contrat enregistrée : un avenant ne peut pas être proposé, il faut le contrat. */
+export const MESSAGE_CONTRAT_ILLISIBLE =
+  "La version du contrat signé n'est pas enregistrée dans ce dossier. La prime reste « à valider » : la personne ne perd rien. Retrouvez le contrat signé, puis prévenez l'équipe technique.";
+
 /** La prime reste-t-elle due sans l'avenant ? Règlement absent ou vide : non, rien n'est supposé. */
 export function reglementDuSansAvenant(reglement: string | undefined): boolean {
   const t = aPlat(reglement).trim();
   if (t === "") return false;
   if (/la prime vous reste due/.test(t)) return true;
-  return !/avenant|contrats? prévo|version \d/.test(t);
+  return !/avenant|contrats?\b[^.]{0,40}\bprév(?:oi|oy)|nouveau contrat|mandat|version \d/.test(t);
 }
 
 /** Le règlement ferme-t-il le challenge à qui a refusé l'avenant avant sa publication ? */

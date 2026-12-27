@@ -18,9 +18,13 @@ import {
   validerPrimeAction,
 } from "@/features/apporteurs-reseau/actions-primes-console";
 import { lireChallenge } from "@/features/apporteurs-reseau/challenge-donnees";
-import { MESSAGE_CHALLENGE_FERME } from "@/features/apporteurs-reseau/contrat-primes-reglement";
+import {
+  MESSAGE_CHALLENGE_FERME,
+  MESSAGE_CONTRAT_ILLISIBLE,
+} from "@/features/apporteurs-reseau/contrat-primes-reglement";
 import { challengesConsoleActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-console";
 import { challengesPrimesActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-primes";
+import { versionContratSignee } from "@/features/apporteurs-reseau/regles";
 import { voiesDesPrimes } from "@/features/apporteurs-reseau/primes-contrat-en-vigueur";
 import { gardeLectureEchanges } from "@/features/dossier-client/acces";
 import { decryptPii } from "@/lib/pii-crypto";
@@ -79,6 +83,7 @@ const MESSAGES_ERREUR: Readonly<Record<string, string>> = {
   contrat:
     "Pas assez de Journées pendant le contrat (jour de la commande ou du seuil, selon le règlement).",
   contrat_primes: CONTRAT_SANS_PRIMES,
+  contrat_illisible: MESSAGE_CONTRAT_ILLISIBLE,
   avenant_refuse: MESSAGE_CHALLENGE_FERME,
   registre: "L'entreprise n'est pas active au registre public.",
   sous_seuil: "Le recompte est repassé sous le seuil : la prime n'est plus due.",
@@ -88,6 +93,10 @@ const MESSAGES_ERREUR: Readonly<Record<string, string>> = {
   constat_source:
     "Le constat n'a pas pu être relancé : une source de données est indisponible. Aucune prime n'a été modifiée. Réessayez plus tard.",
   constat_technique: "Le constat n'a pas pu être relancé. Réessayez plus tard.",
+  constat_prix_minimum:
+    "Le prix minimum demandé par le règlement n'est pas réglé sur le serveur, ou diffère du montant écrit. Aucune prime n'a été créée ni recalculée. Une prime dont les commandes ont été remboursées peut être passée à reprendre.",
+  constat_paliers:
+    "Les niveaux de ce challenge ne se lisent pas. Aucune prime n'a été créée ni recalculée. Une prime dont les commandes ont été remboursées peut être passée à reprendre.",
   prix_minimum:
     "Le prix minimum demandé par le règlement n'est pas réglé sur le serveur, ou diffère du montant écrit. Rien n'a été modifié.",
   motif: "Indiquez un motif de 3 à 300 caractères.",
@@ -120,6 +129,8 @@ interface LignePrime {
   statut: string;
   /** La version en vigueur ne prévoit pas les primes : la validation serait refusée. */
   contratSansPrimes: boolean;
+  /** Aucune version de contrat enregistrée : un avenant ne peut pas être proposé. */
+  contratIllisible: boolean;
   /** Avenant refusé avant la publication, pas accepté à temps : la validation serait refusée. */
   ferme: boolean;
   /** Due sans avenant : la personne établira sa facture, aucune autofacture. */
@@ -205,6 +216,9 @@ export default async function PrimesChallengePage({ params, searchParams }: Page
   );
   // `null` : avenants illisibles, la validation est bloquée pour toutes les lignes.
   const voies = await voiesDesPrimes(apporteurs, challenge, new Date());
+  const sansVersion = new Set(
+    apporteurs.filter((a) => versionContratSignee(a.signatureApporteur) === null).map((a) => a.id),
+  );
   const commissionIds = primes.map((p) => p.commissionId).filter((c): c is string => !!c);
   const versees = new Set(
     commissionIds.length === 0
@@ -224,6 +238,8 @@ export default async function PrimesChallengePage({ params, searchParams }: Page
       atteintLe: dateFr(p.atteintLe.toISOString().slice(0, 10)),
       statut: p.statut,
       contratSansPrimes: !voies?.has(p.apporteurId),
+      contratIllisible:
+        voies !== null && !voies.has(p.apporteurId) && sansVersion.has(p.apporteurId),
       ferme: voies?.get(p.apporteurId) === "ferme",
       surFacture: voies?.get(p.apporteurId) === "facture_apporteur",
       versee: !!p.commissionId && versees.has(p.commissionId),
@@ -264,7 +280,9 @@ export default async function PrimesChallengePage({ params, searchParams }: Page
         Une prime « à reprendre » a sa commission gelée. Confirmer la reprise l&apos;annule, ou la
         retient si elle est déjà facturée. Une prime déjà virée est acquise.
       </p>
-      {lignes.some((l) => l.statut === "a_valider" && l.contratSansPrimes) ? (
+      {lignes.some(
+        (l) => l.statut === "a_valider" && l.contratSansPrimes && !l.contratIllisible,
+      ) ? (
         <p id="blocage-contrat" className="admin-alert admin-alert-error">
           Bouton « Valider » bloqué pour une ou plusieurs primes.{" "}
           {voies === null ? CONTRATS_ILLISIBLES : CONTRAT_SANS_PRIMES} La prime reste « à valider »
@@ -311,12 +329,12 @@ export default async function PrimesChallengePage({ params, searchParams }: Page
                             envoie sa facture.
                           </p>
                         ) : null}
-                        {l.ferme ? (
+                        {l.ferme || l.contratIllisible ? (
                           <p
                             id={`ferme-${l.id}`}
                             className="text-left text-[length:var(--text-admin-sm)]"
                           >
-                            {MESSAGE_CHALLENGE_FERME}
+                            {l.ferme ? MESSAGE_CHALLENGE_FERME : MESSAGE_CONTRAT_ILLISIBLE}
                           </p>
                         ) : null}
                         <button
@@ -324,7 +342,7 @@ export default async function PrimesChallengePage({ params, searchParams }: Page
                           className="admin-button"
                           disabled={l.contratSansPrimes || l.ferme}
                           aria-describedby={
-                            l.ferme
+                            l.ferme || l.contratIllisible
                               ? `ferme-${l.id}`
                               : l.contratSansPrimes
                                 ? "blocage-contrat"
@@ -412,8 +430,10 @@ export default async function PrimesChallengePage({ params, searchParams }: Page
         />
       </AdminCard>
       <p className="text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-muted)]">
-        Rien n&apos;est montré à l&apos;apporteur avant la validation. Après, la ligne « Prime
-        exceptionnelle » apparaît comme une commission ordinaire.
+        Rien n&apos;est montré à l&apos;apporteur avant la validation. Après la validation, la ligne
+        « Prime exceptionnelle » apparaît dans l&apos;espace quand son autofacture est établie. Une
+        prime due sans avenant n&apos;y apparaît pas : prévenez la personne et demandez-lui sa
+        facture.
       </p>
     </div>
   );

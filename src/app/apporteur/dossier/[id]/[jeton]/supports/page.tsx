@@ -104,6 +104,7 @@ export default async function MesSupportsPage({ params, searchParams }: PageProp
                 }
               : null,
           kitReseaux: kitReseauxActif(),
+          ...(kitReseauxActif() ? await lireKitPourVue(dossier.id, dossier.prenom) : {}),
           afficheJourneeIa: await afficheJourneeIaActive(),
         }),
       );

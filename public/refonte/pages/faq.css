@@ -1623,7 +1623,7 @@
 
 /* Titres de section : échelle de la maquette */
 .p27 .p27-h--2 {
-  font-size: clamp(1.85rem, 1rem + 4vw, 4.5rem);
+  font-size: var(--fs-h2);
   max-width: 20ch;
   margin: 0;
 }

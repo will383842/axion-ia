@@ -1,0 +1,53 @@
+<header class="bg-terracotta text-white">
+<div class="mx-auto w-full max-w-xl px-4 pt-4 pb-5 sm:px-6">
+<p class="text-[13px] font-bold tracking-[0.08em] uppercase">Axion-IA.com · Votre espace apporteur</p>
+<p class="mt-1 font-serif text-[26px] leading-tight font-medium">Bonjour Camille</p>
+</div>
+</header>
+<main class="mx-auto w-full max-w-xl px-4 pt-5 pb-16 sm:px-6">
+<section aria-labelledby="avenant-page-titre">
+<h1 id="avenant-page-titre" class="font-serif text-[26px] leading-tight font-medium tracking-tight">Avenant — Demandes reçues par votre page</h1>
+<p class="text-fg-soft mt-2 text-[16px] leading-relaxed">Cet avenant est facultatif. Ne pas l&#x27;accepter n&#x27;a aucune conséquence : votre page reste en ligne et votre contrat ne change pas.</p>
+<dl class="bg-paper border-border mt-5 grid gap-2 rounded-2xl border p-4 text-[15px]">
+<div class="flex flex-wrap gap-x-2">
+<dt class="text-fg-soft font-semibold">Proposé le</dt>
+<dd class="text-fg">5 janvier 2027</dd>
+</div>
+<div>
+<dt class="text-fg-soft font-semibold">Empreinte SHA-256 du texte</dt>
+<dd class="text-fg mt-1 font-mono text-[13px] break-all">1111111111111111111111111111111111111111111111111111111111111111</dd>
+</div>
+</dl>
+</section>
+<section aria-label="Avenant — Demandes reçues par votre page" class="mt-6">
+<div tabindex="0" role="region" aria-label="Avenant — Demandes reçues par votre page" class="bg-paper border-border focus-visible:outline-terracotta max-h-[60vh] overflow-y-auto rounded-2xl border p-4 focus-visible:outline-2">
+<div class="text-fg text-[15px] leading-relaxed break-words">
+<p class="my-2">Texte proposé inventé.</p>
+</div>
+</div>
+</section>
+<form class="mt-6 grid gap-4">
+<input type="hidden" name="id" value="6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b"/>
+<input type="hidden" name="jeton" value="jeton-valide"/>
+<input type="hidden" name="empreinteLue" value="1111111111111111111111111111111111111111111111111111111111111111"/>
+<label class="flex items-start gap-3 text-[16px]">
+<input type="checkbox" class="mt-1 h-6 w-6 shrink-0" name="cases" value="avenant_page_lu_accepte"/>
+<span>J&#x27;ai lu cet avenant et je l&#x27;accepte.</span>
+</label>
+<div class="flex flex-wrap gap-3">
+<button type="submit" class="bg-terracotta text-paper focus-visible:outline-terracotta inline-flex min-h-[48px] items-center rounded-full px-6 text-[16px] font-bold focus-visible:outline-2 focus-visible:outline-offset-2" formAction="javascript:throw new Error(&#x27;React form unexpectedly submitted.&#x27;)">Accepter l&#x27;avenant</button>
+<button type="submit" class="border-border-strong text-fg focus-visible:outline-terracotta inline-flex min-h-[48px] items-center rounded-full border px-6 text-[16px] font-bold focus-visible:outline-2 focus-visible:outline-offset-2" formAction="javascript:throw new Error(&#x27;React form unexpectedly submitted.&#x27;)">Ne pas l&#x27;accepter</button>
+</div>
+</form>
+<div data-liens-legaux="" class="text-fg-soft flex flex-wrap gap-x-5 text-[18px] border-border mt-8 border-t pt-4">
+<span class="sr-only">Informations légales</span>
+<a href="/fr/mentions-legales" target="_blank" rel="noreferrer noopener" referrerPolicy="no-referrer" class="inline-flex min-h-[48px] items-center underline underline-offset-4">Mentions légales<span class="sr-only"> (nouvel onglet)</span>
+</a>
+<a href="/fr/conditions-generales" target="_blank" rel="noreferrer noopener" referrerPolicy="no-referrer" class="inline-flex min-h-[48px] items-center underline underline-offset-4">CGV<span class="sr-only"> (nouvel onglet)</span>
+</a>
+<a href="/fr/politique-confidentialite" target="_blank" rel="noreferrer noopener" referrerPolicy="no-referrer" class="inline-flex min-h-[48px] items-center underline underline-offset-4">Confidentialité<span class="sr-only"> (nouvel onglet)</span>
+</a>
+</div>
+<p class="text-fg-muted border-border mt-10 border-t pt-4 text-[14px]">Astuce : ajoutez cette page à vos favoris, ou à l&#x27;écran d&#x27;accueil de votre téléphone, pour retrouver votre espace en un geste.</p>
+</main>
+<script>addEventListener("submit",function(a){if(!a.defaultPrevented){var c=a.target,d=a.submitter,e=c.action,b=d;if(d){var f=d.getAttribute("formAction");null!=f&&(e=f,b=null)}"javascript:throw new Error('React form unexpectedly submitted.')"===e&&(a.preventDefault(),b?(a=document.createElement("input"),a.name=b.name,a.value=b.value,b.parentNode.insertBefore(a,b),b=new FormData(c),a.parentNode.removeChild(a)):b=new FormData(c),a=c.ownerDocument||c,(a.$$reactFormReplay=a.$$reactFormReplay||[]).push(c,d,b))}});</script>
