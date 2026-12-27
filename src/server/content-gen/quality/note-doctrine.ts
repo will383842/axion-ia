@@ -24,7 +24,8 @@ const PRIX_NU = /^(?:tarifs?|prix)\s*(?:[:;=]|a partir de|des\b)/;
 /** « Budget : 3 500 € HT », « Dès 900 € HT par mois » : même chose, si « HT » le confirme. */
 const PRIX_NU_HT = /^(?:(?:investissement|budget)\s*[:;=]|(?:a partir de|des)\s+\d).*\bht\b/;
 /** « 3 500 € HT pour deux jours. » : un montant nu se lit avec l'intertitre qui nomme l'offre. */
-const MONTANT_EN_TETE = /^\d[\d\s.,]*k?\s*(?:€|euros?\b|eur\b)(?!\s*(?:de\s|d'))/;
+const MONTANT_EN_TETE =
+  /^(?:(?:environ|entre|de)\s+)?\d[\d\s.,]*k?\s*(?:(?:€\s*)?(?:a|et|-|–)\s*\d[\d\s.,]*k?\s*)?(?:€|euros?\b|eur\b)(?!\s*(?:de\s|d'))/;
 /** Après une question, ces sujets-là parlent encore du prix demandé. */
 const SUJET_DE_REPONSE =
   /^une?\s+(?:budget|enveloppe|journee|demi-journee|seance|session|investissement|forfait|tarif|prix)\b/;
@@ -70,7 +71,7 @@ function prixDUneOffre(phrase: string, precedente: string): boolean {
   const suite =
     (SUITE.test(phrase) || MONTANT_EN_TETE.test(phrase)) &&
     !nommeUneOffre(phrase) &&
-    nommeUneOffre(precedente);
+    nommeUneOffre(`${precedente} ${phrase}`);
   // « Un artisan facture 80 €. » après une question : une phrase qui a son propre sujet.
   const reponse =
     precedente.endsWith("?") &&
