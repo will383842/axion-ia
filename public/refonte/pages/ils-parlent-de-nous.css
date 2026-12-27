@@ -1,176 +1,286 @@
 /*
- * « Ils parlent de nous » (hub et fiche), refonte 2027. Liée seulement si la version nouvelle est rendue.
- * Tout est sous `.p27` ; aucun hex ; texte ≥ 1rem ; images aux dimensions réelles (aucune déformation).
+ * « Ils parlent de nous » (hub et fiche), refonte 2027, d'après les maquettes 32. Liée seulement si la version nouvelle
+ * est rendue. Tout est sous `.p27` ; aucun hex ; texte ≥ 1rem ; images aux dimensions réelles ; aucun JavaScript.
  */
+.p27 .ip-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
 
-/* Héros brique : fil d'Ariane et anneau de focus lisibles sur la brique, chapeau à largeur de lecture. */
-.p27 .p27-sec--brique .p27-fil a {
-  color: inherit;
+/* Héros : ivoire vers pêche, centré, liseré brique au pied. */
+.p27 .p27-sec:has(.ip-heros) {
+  padding-block: var(--s-1) calc(var(--s-6) + 24px);
+  background: linear-gradient(
+    180deg,
+    var(--color-bg) 0%,
+    var(--color-bg) 38%,
+    var(--color-terracotta-soft) 100%
+  );
+  box-shadow:
+    inset 0 -20px 0 var(--color-terracotta),
+    inset 0 -24px 0 var(--color-terracotta-on-mocha);
 }
-.p27 .p27-sec--brique :focus-visible,
-.p27 .p27-sec--mocha :focus-visible {
-  outline-color: var(--color-paper);
-}
-.p27 .p27-sec--brique [data-en-bref] {
-  max-width: 62ch;
-  margin: 0;
-  text-wrap: pretty;
-}
-.p27 .p27-sec--brique .p27-h--1 {
-  max-width: 22ch;
+.p27 .ip-heros {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-2);
   margin-top: var(--s-2);
+  text-align: center;
+}
+.p27 .ip-pastille {
+  margin: 0;
+  padding: 8px 16px;
+  background: var(--color-paper);
+  border: 1px solid var(--color-sand-deep);
+  border-radius: 18px;
+  box-shadow: var(--shadow-subtle);
+  font-size: var(--fs-small);
+  font-weight: 600;
+  line-height: 1.3;
+}
+.p27 .ip-pastille i {
+  color: var(--color-terracotta);
+  font-style: normal;
+  font-weight: 800;
+}
+/* H1 : 60 px au plus à l'ordinateur. */
+.p27 .ip-heros .p27-h--1 {
+  max-width: 24ch;
+  margin: 0;
+  font-size: clamp(2.25rem, 1.25rem + 4vw, 3.75rem);
   overflow-wrap: break-word;
 }
-/* Fiche : le titre du passage est long, donc plus petit que le grand titre du socle, mais toujours au-dessus des titres de section (`--fs-h2`). */
-.p27 #t-fiche {
-  font-size: clamp(2.125rem, 1.25rem + 3vw, 3.75rem);
+.p27 .ip-chapeau {
+  max-width: 62ch;
+  margin: 0;
+  color: var(--color-fg-soft);
+  font-weight: 500;
+  line-height: 1.55;
+  text-wrap: pretty;
 }
-/* Bouton sur fond sombre : ivoire chaud, texte brique foncé (charte § 9) ; la brique sur mocha ne fait que 2,61:1. */
-.p27 .p27-sec--mocha .p27-btn,
-.p27 .ip-facade .p27-btn {
-  background: var(--color-mocha-fg);
-  color: var(--color-terracotta-deep);
+.p27 .ip-court {
+  display: none;
 }
-.p27 .p27-sec--mocha .p27-btn:hover,
-.p27 .ip-facade:hover .p27-btn {
-  background: var(--color-pep-peche);
-}
-@media (max-width: 599px) {
-  .p27 .p27-sec--mocha .p27-btn {
-    width: 100%;
+@media (max-width: 767px) {
+  .p27 .ip-pastille,
+  .p27 .ip-long {
+    display: none;
+  }
+  .p27 .ip-court {
+    display: inline;
+  }
+  .p27 .ip-chapeau {
+    max-width: 24ch;
   }
 }
 
-/* Visuel du premier écran : sous le chapeau au téléphone, à droite sur ordinateur. */
-.p27 .ip-bulles {
-  display: block;
-  width: min(220px, 60%);
-  height: auto;
-  margin: var(--s-3) auto 0;
+/* Filtres : barre collante, une seule ligne ; au téléphone elle défile. */
+.p27 .ip-filtres {
+  position: sticky;
+  top: var(--header-total-h, 72px);
+  z-index: 6;
+  background: var(--color-bg);
+  border-bottom: 1px solid var(--color-sand-deep);
 }
-.p27 .ip-b1 {
-  fill: var(--color-pep-peche);
-}
-.p27 .ip-b2 {
-  fill: var(--color-pep-safran);
-}
-.p27 .ip-b1t,
-.p27 .ip-b2t {
-  fill: none;
-  stroke: var(--color-terracotta-deep);
-  stroke-width: 9;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.p27 .ip-b2t {
-  stroke: var(--color-ink);
-  stroke-width: 6;
-}
-@media (min-width: 900px) {
-  .p27 .p27-in:has(> .ip-bulles) {
-    position: relative;
-  }
-  .p27 .p27-in > *:has(~ .ip-bulles) {
-    max-width: calc(100% - 380px);
-  }
-  .p27 .p27-in > [data-en-bref]:has(~ .ip-bulles) {
-    max-width: min(62ch, 100% - 380px);
-  }
-  .p27 .ip-bulles {
-    position: absolute;
-    right: var(--gutter);
-    top: 50%;
-    width: 320px;
-    margin: 0;
-    transform: translateY(-50%);
-  }
-}
-
-/* Filtres : des ancres vers les groupes */
 .p27 .ip-filtres ul {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--s-1);
+  gap: 10px;
+  max-width: var(--container);
+  margin: 0 auto;
+  padding: 12px var(--gutter);
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
   list-style: none;
-  margin: 0;
-  padding: var(--s-3) 0 0;
+}
+.p27 .ip-filtres ul::-webkit-scrollbar {
+  display: none;
+}
+.p27 .ip-filtres li {
+  flex: none;
+  scroll-snap-align: center;
+}
+@media (min-width: 900px) {
+  .p27 .ip-filtres ul {
+    justify-content: center;
+  }
+}
+@media (max-width: 899px) {
+  .p27 .ip-filtres ul {
+    -webkit-mask-image: linear-gradient(90deg, black 88%, transparent);
+    mask-image: linear-gradient(90deg, black 88%, transparent);
+  }
 }
 .p27 .ip-filtres a {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
   min-height: 48px;
-  padding: 0 var(--s-2);
+  padding: 0 18px;
   background: var(--color-paper);
-  border: 1px solid var(--color-border);
+  border: 1.5px solid var(--color-sand-deep);
   border-radius: var(--radius-pill);
   color: var(--color-fg);
   font-size: var(--fs-small);
-  font-weight: 600;
+  font-weight: 700;
   text-decoration: none;
+  white-space: nowrap;
+}
+.p27 .ip-filtres a:focus-visible {
+  outline-offset: -3px;
 }
 .p27 .ip-filtres a:hover {
   border-color: var(--color-terracotta);
 }
+.p27 .ip-filtres svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
 .p27 .ip-filtres b {
-  font-weight: 800;
   color: var(--color-terracotta-deep);
+  font-weight: 800;
   font-variant-numeric: tabular-nums;
 }
-
-/* Groupes et cartes */
-.p27 .ip-intro {
-  max-width: 62ch;
-  margin: calc(var(--s-2) * -1) 0 var(--s-3);
-  color: var(--color-fg-soft);
+/* Filtre actif : la rubrique visée par l'adresse, sinon « Tout ». */
+.p27:has(#presse:target) .ip-filtres a[href="#presse"],
+.p27:has(#videos:target) .ip-filtres a[href="#videos"],
+.p27:has(#podcasts:target) .ip-filtres a[href="#podcasts"],
+.p27:has(#sites:target) .ip-filtres a[href="#sites"],
+.p27:not(:has(.ip-types > .p27-sec:target)) .ip-filtres a[href="#liste"] {
+  background: var(--color-mocha);
+  border-color: var(--color-mocha);
+  color: var(--color-mocha-fg);
 }
-.p27 .ip-grille {
+.p27:has(#presse:target) .ip-filtres a[href="#presse"] b,
+.p27:has(#videos:target) .ip-filtres a[href="#videos"] b,
+.p27:has(#podcasts:target) .ip-filtres a[href="#podcasts"] b,
+.p27:has(#sites:target) .ip-filtres a[href="#sites"] b,
+.p27:not(:has(.ip-types > .p27-sec:target)) .ip-filtres a[href="#liste"] b {
+  color: var(--color-pep-safran);
+}
+.p27 .ip-types:has(> .p27-sec:target) > .p27-sec:not(:target) {
+  display: none;
+}
+
+/* Rubriques */
+.p27 .ip-types,
+.p27 .ip-types .p27-sec,
+.p27 .ip-types [id] {
+  scroll-margin-top: calc(var(--header-total-h, 72px) + 74px);
+}
+.p27 .ip-types > .p27-sec + .p27-sec:not(:target) {
+  padding-top: 0;
+}
+.p27 .ip-tete {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: var(--s-3);
+}
+.p27 .ip-tete > svg {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  color: var(--color-terracotta-deep);
+}
+.p27 .ip-tete .p27-h {
+  margin: 0;
+}
+.p27 .ip-tete p {
+  margin: 4px 0 0;
+  color: var(--color-fg-muted);
+  font-size: var(--fs-small);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+/* Cartes : carrousel au téléphone, grille ensuite. */
+.p27 .ip-rail {
   display: grid;
   gap: var(--s-3);
-  grid-template-columns: minmax(0, 1fr);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.p27 .ip-rail > li {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.p27 .ip-pos {
+  display: none;
+}
+@media (max-width: 767px) {
+  .p27 .ip-rail {
+    display: flex;
+    gap: 14px;
+    margin-inline: calc(-1 * var(--gutter));
+    padding: 4px var(--gutter);
+    overflow-x: auto;
+    scroll-padding-inline: var(--gutter);
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .p27 .ip-rail::-webkit-scrollbar {
+    display: none;
+  }
+  .p27 .ip-rail > li {
+    flex: 0 0 min(86%, 360px);
+    scroll-snap-align: start;
+  }
+  .p27 .ip-rail > li:only-child {
+    flex-basis: 100%;
+  }
+  .p27 .ip-pos {
+    display: block;
+    margin: 10px 0 0;
+    color: var(--color-fg-muted);
+    font-size: var(--fs-small);
+    font-weight: 700;
+    line-height: 1.2;
+    text-align: center;
+  }
 }
 @media (min-width: 768px) {
-  .p27 .ip-grille {
+  .p27 .ip-rail {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 @media (min-width: 1100px) {
-  .p27 .ip-grille {
+  .p27 .ip-rail {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
-/* Un seul passage : la carte prend une largeur de lecture, sans colonnes vides à côté. */
-.p27 .ip-grille:has(> .ip-card:only-child) {
-  grid-template-columns: minmax(0, 760px);
-}
 .p27 .ip-card {
   display: flex;
+  flex: 1;
   flex-direction: column;
-  gap: var(--s-1);
+  gap: 12px;
   min-width: 0;
-  padding: var(--s-3);
+  padding: var(--s-2);
   background: var(--color-paper);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-card);
-  scroll-margin-top: 6rem;
+  border: 1px solid var(--color-sand-deep);
+  border-radius: 20px;
+  box-shadow: var(--shadow-subtle);
 }
 .p27 .ip-cap {
-  margin: 0 0 var(--s-1);
+  margin: 0;
 }
 .p27 .ip-cap img {
   display: block;
   width: 100%;
   height: auto;
-  border: 1px solid var(--color-border);
   border-radius: 12px;
 }
-.p27 .ip-cap--vid img {
-  aspect-ratio: 16 / 9;
-  object-fit: cover;
-}
 @media (max-width: 479px) {
-  /* Capture d'un titre illisible au téléphone : le titre est écrit en texte juste dessous. Une vignette reste. */
-  .p27 .ip-card .ip-cap:not(.ip-cap--vid) {
+  /* Capture d'un titre illisible au téléphone : le titre est écrit en texte juste dessous. */
+  .p27 .ip-cap {
     display: none;
   }
 }
@@ -179,66 +289,304 @@
 .p27 .ip-res {
   margin: 0;
   font-size: var(--fs-small);
+  line-height: 1.45;
+}
+.p27 .ip-meta {
+  color: var(--color-fg-muted);
+  font-weight: 600;
 }
 .p27 .ip-meta b {
   color: var(--color-terracotta-deep);
-}
-.p27 .ip-ver {
-  color: var(--color-fg-muted);
-}
-/* Titre de carte : h3 du socle (police, taille, graisse) ; interligne et approche de la charte § 7 pour plusieurs lignes. */
-.p27 .ip-card .p27-h--3 {
-  margin: 0;
-  letter-spacing: -0.02em;
-  line-height: 1.2;
-  text-wrap: pretty;
-  overflow-wrap: break-word;
-}
-.p27 .ip-cit {
-  margin: 4px 0;
-  padding-left: var(--s-2);
-  border-left: 3px solid var(--color-terracotta);
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-size: 1.0625rem;
-  line-height: 1.45;
+  font-weight: 800;
 }
 .p27 .ip-spons {
   font-weight: 700;
 }
-.p27 .ip-card .p27-btn {
-  margin-top: auto;
-  text-align: center;
+.p27 .ip-card .p27-h--3 {
+  margin: 0;
+  letter-spacing: -0.02em;
+  line-height: 1.22;
+  overflow-wrap: break-word;
 }
-.p27 .ip-card .ip-ver {
-  margin-bottom: var(--s-1);
+@media (max-width: 767px) {
+  .p27 .ip-aut {
+    display: none;
+  }
 }
 
-/* Comment nous choisissons : trois cartes */
+/* Résumé : replié au téléphone, ouvert d'office dès 768 px. Sans `::details-content`, le bouton de repli reste. */
+.p27 .ip-more > summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  color: var(--color-terracotta-deep);
+  font-size: var(--fs-small);
+  font-weight: 700;
+  list-style: none;
+  cursor: pointer;
+}
+.p27 .ip-more > summary::-webkit-details-marker,
+.p27 .ip-trans > summary::-webkit-details-marker {
+  display: none;
+}
+.p27 .ip-more > summary::after {
+  content: "";
+  width: 9px;
+  height: 9px;
+  margin-top: -4px;
+  border-right: 2px solid currentcolor;
+  border-bottom: 2px solid currentcolor;
+  transform: rotate(45deg);
+}
+.p27 .ip-more[open] > summary::after {
+  margin-top: 4px;
+  transform: rotate(-135deg);
+}
+.p27 .ip-res > b {
+  display: none;
+}
+@supports selector(::details-content) {
+  @media (min-width: 768px) {
+    .p27 .ip-more > summary {
+      display: none;
+    }
+    .p27 .ip-more::details-content {
+      display: block;
+      content-visibility: visible;
+    }
+    .p27 .ip-res > b {
+      display: inline;
+    }
+  }
+}
+.p27 .ip-cit {
+  margin: 0 0 10px;
+  padding: 6px 0 6px 14px;
+  border-left: 4px solid var(--color-pep-safran);
+  font-family: var(--font-serif);
+  font-size: 1.0625rem;
+  font-style: italic;
+  line-height: 1.5;
+}
+.p27 .ip-res {
+  color: var(--color-fg-soft);
+}
+.p27 .ip-res > b {
+  color: var(--color-fg);
+}
+.p27 .ip-ver {
+  margin-top: 6px;
+  color: var(--color-fg-muted);
+  font-weight: 600;
+}
+
+/* Boutons de la page : icône de la maquette à la place de la flèche du socle. */
+.p27 .ip-btn {
+  gap: 10px;
+  font-size: 1.0625rem;
+  font-weight: 800;
+  line-height: 1.2;
+  text-align: center;
+}
+.p27 .ip-btn svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+.p27 .ip-card .ip-btn {
+  margin-top: auto;
+}
+.p27 .ip-btn--sec {
+  background: var(--color-paper);
+  border: 2px solid var(--color-terracotta);
+  color: var(--color-terracotta-deep);
+}
+.p27 .ip-btn--sec:hover {
+  background: var(--color-terracotta-soft);
+}
+
+/* Affiche d'une vidéo ou d'un podcast */
+.p27 .ip-affiche {
+  position: relative;
+  display: block;
+  margin: 0;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  background: linear-gradient(
+    135deg,
+    var(--color-mocha),
+    var(--color-mocha-soft) 60%,
+    var(--color-terracotta)
+  );
+  border-radius: 12px;
+}
+.p27 .ip-affiche > img,
+.p27 .ip-fond {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.p27 .ip-c1,
+.p27 .ip-c2 {
+  fill: none;
+  stroke: var(--color-pep-safran);
+  stroke-opacity: 0.35;
+  stroke-width: 2;
+}
+.p27 .ip-c2 {
+  stroke: var(--color-terracotta-on-mocha);
+  stroke-opacity: 0.45;
+}
+.p27 .ip-vague {
+  fill: var(--color-ink);
+  fill-opacity: 0.35;
+}
+.p27 .ip-play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  background: var(--color-paper);
+  border-radius: 50%;
+  color: var(--color-terracotta);
+  transform: translate(-50%, -50%);
+}
+.p27 .ip-play svg {
+  width: 28px;
+  height: 28px;
+  margin-left: 4px;
+}
+.p27 .ip-play--micro svg {
+  margin-left: 0;
+}
+.p27 .ip-dur {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  padding: 3px 10px;
+  background: var(--color-ink);
+  border-radius: 8px;
+  color: var(--color-paper);
+  font-size: var(--fs-small);
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+/* Sites et blogs : lignes compactes */
+.p27 .ip-liste {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 900px) {
+  .p27 .ip-liste {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.p27 .ip-lig {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 14px;
+  align-items: center;
+  padding: 14px 16px 14px 14px;
+  background: var(--color-paper);
+  border: 1px solid var(--color-sand-deep);
+  border-radius: 16px;
+  box-shadow: var(--shadow-subtle);
+}
+.p27 .ip-ico {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  background: var(--color-terracotta-soft);
+  border-radius: 50%;
+  color: var(--color-terracotta-deep);
+}
+.p27 .ip-ico svg {
+  width: 26px;
+  height: 26px;
+}
+.p27 .ip-lig .p27-h--3 {
+  margin: 0;
+  font-size: 1.125rem;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+.p27 .ip-lig .p27-h--3 a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: inherit;
+  text-decoration: none;
+}
+.p27 .ip-lig .p27-h--3 a:hover {
+  color: var(--color-terracotta);
+  text-decoration: underline;
+}
+.p27 .ip-lig p {
+  margin: 0;
+  color: var(--color-fg-soft);
+  font-size: var(--fs-small);
+  line-height: 1.4;
+  overflow-wrap: break-word;
+}
+
+/* Comment nous choisissons : trois cartes à pictogramme (deux au téléphone, comme la maquette) */
 .p27 .ip-choix {
   display: grid;
   gap: var(--s-2);
-  list-style: none;
   margin: 0 0 var(--s-3);
   padding: 0;
+  list-style: none;
+}
+.p27 .ip-choix li {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 18px;
+  background: var(--color-paper);
+  border: 1px solid var(--color-sand-deep);
+  border-radius: 18px;
+}
+.p27 .ip-choix svg {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  padding: 12px;
+  background: var(--color-terracotta-soft);
+  border-radius: 50%;
+  color: var(--color-terracotta-deep);
+}
+.p27 .ip-choix .p27-h--3 {
+  margin: 0 0 4px;
+  font-size: 1.125rem;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+.p27 .ip-choix p {
+  margin: 0;
+  color: var(--color-fg-soft);
+  font-size: var(--fs-small);
+  line-height: 1.45;
+}
+@media (max-width: 767px) {
+  .p27 .ip-choix li:nth-child(3) {
+    display: none;
+  }
 }
 @media (min-width: 900px) {
   .p27 .ip-choix {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-}
-.p27 .ip-choix li {
-  padding: var(--s-3);
-  background: var(--color-paper);
-  border: 1px solid var(--color-border);
-  border-top: 4px solid var(--color-terracotta);
-  border-radius: var(--radius-card);
-  font-size: var(--fs-small);
-}
-.p27 .ip-choix b {
-  display: block;
-  margin-bottom: 4px;
-  font-size: 1.125rem;
 }
 
 /* Liens dans le texte : visibles, cible de 44 px sans changer l'interligne */
@@ -256,8 +604,11 @@
 .p27 .ip-liens a:hover {
   color: var(--color-terracotta);
 }
+.p27 .ip-retour {
+  margin-top: var(--s-3);
+}
 
-/* Questions et transcription : cartes repliables du socle (`p27-faq`) ; ici, seulement les largeurs de lecture. */
+/* Questions : cartes repliables du socle ; ici, seulement les largeurs de lecture. */
 .p27 .ip-faq {
   max-width: 78ch;
 }
@@ -271,124 +622,247 @@
   max-width: 62ch;
 }
 
-/* Fiche */
+/* Fiche : affiche et résumé à gauche, carte d'identité à droite */
 .p27 .ip-lecteur {
   display: grid;
-  gap: var(--s-3);
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-4);
   align-items: start;
 }
-@media (min-width: 900px) {
+@media (min-width: 1000px) {
   .p27 .ip-lecteur {
-    grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
-    gap: var(--s-4);
+    grid-template-columns: minmax(0, 1.9fr) minmax(280px, 1fr);
+  }
+  .p27 .ip-fiche {
+    position: sticky;
+    top: calc(var(--header-total-h, 72px) + 16px);
   }
 }
 .p27 .ip-facade {
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: var(--s-2);
-  aspect-ratio: 16 / 9;
-  background: var(--color-mocha) center / cover no-repeat;
-  border-radius: var(--radius-card);
-  color: var(--color-mocha-fg);
-  text-align: center;
-  padding: var(--s-2);
-  text-decoration: none;
+  border-radius: 18px;
+  box-shadow: var(--shadow-card);
 }
-/* Sans vignette : une bande basse avec le bouton, pas un grand rectangle vide. */
-.p27 .ip-facade[data-vignette="non"] {
-  aspect-ratio: auto;
-  min-height: 180px;
+.p27 .ip-facade .ip-play {
+  width: 68px;
+  height: 68px;
+  transition: transform var(--duration-fast) ease-out;
+}
+.p27 .ip-facade:hover .ip-play {
+  transform: translate(-50%, -50%) scale(1.06);
+}
+@media (min-width: 768px) {
+  .p27 .ip-facade .ip-play {
+    width: 84px;
+    height: 84px;
+  }
+  .p27 .ip-facade .ip-play svg {
+    width: 36px;
+    height: 36px;
+  }
+}
+.p27 .ip-bref {
+  margin-top: var(--s-4);
+  padding: 20px 22px;
+  background: var(--color-terracotta-soft);
+  border: 1px solid var(--color-pep-peche);
+  border-radius: 18px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+.p27 .ip-bref b {
+  color: var(--color-terracotta-deep);
+  font-weight: 800;
+}
+.p27 .ip-bref p {
+  margin: 6px 0 0;
 }
 .p27 .ip-fiche {
   display: grid;
   gap: var(--s-2);
-  padding: var(--s-3);
+  justify-items: start;
+  padding: 20px;
   background: var(--color-paper);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-card);
+  border: 1px solid var(--color-sand-deep);
+  border-radius: 18px;
+  box-shadow: var(--shadow-subtle);
+}
+.p27 .ip-fiche > p {
+  margin: 0;
+  font-size: var(--fs-small);
+  line-height: 1.45;
+}
+.p27 .ip-note {
+  color: var(--color-fg-muted);
+  font-weight: 600;
 }
 .p27 .ip-fiche-dl {
   display: grid;
   grid-template-columns: max-content minmax(0, 1fr);
-  gap: 0.5rem var(--s-2);
+  gap: 10px var(--s-2);
   margin: 0;
   font-size: var(--fs-small);
+  font-weight: 700;
+  line-height: 1.35;
 }
 .p27 .ip-fiche-dl dt {
   color: var(--color-fg-muted);
 }
 .p27 .ip-fiche-dl dd {
   margin: 0;
-  font-weight: 700;
   overflow-wrap: anywhere;
+}
+@media (max-width: 767px) {
+  .p27 .ip-large {
+    display: none;
+  }
+  .p27 .ip-fiche {
+    justify-items: stretch;
+  }
+}
+/* Titres de la fiche : plus petits que ceux du socle, comme la maquette. */
+.p27 .ip-lecteur ~ .p27-h--2 {
+  max-width: none;
+  margin: var(--s-6) 0 var(--s-2);
+  font-size: clamp(1.5rem, 1.1rem + 1.8vw, 2.25rem);
 }
 .p27 .ip-moments {
   display: grid;
   gap: var(--s-1);
-  list-style: none;
   margin: 0;
   padding: 0;
-  max-width: 78ch;
+  list-style: none;
+}
+.p27 .ip-moments li > * {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  min-height: 56px;
+  padding: 8px 14px;
+  background: var(--color-paper);
+  border: 1px solid var(--color-sand-deep);
+  border-radius: 14px;
+  color: var(--color-fg);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.35;
+  text-decoration: none;
 }
 .p27 .ip-moments a {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  min-height: 52px;
-  padding: 10px var(--s-2);
-  background: var(--color-paper);
-  border: 1px solid var(--color-border);
-  border-radius: 16px;
-  color: var(--color-fg);
-  font-size: var(--fs-small);
-  text-decoration: none;
+  position: relative;
 }
 .p27 .ip-moments a:hover {
   border-color: var(--color-terracotta);
 }
-.p27 .ip-moments b {
+.p27 .ip-moments time {
   flex: none;
-  min-width: 3.5rem;
-  padding: 2px 10px;
+  min-width: 64px;
+  padding: 4px 10px;
   background: var(--color-mocha);
   border-radius: var(--radius-pill);
   color: var(--color-mocha-fg);
+  font-size: var(--fs-small);
+  font-weight: 800;
   font-variant-numeric: tabular-nums;
   text-align: center;
 }
-.p27 .ip-transcription {
-  white-space: pre-line;
+
+/* Transcription : repliée au téléphone, ouverte d'office dès 1000 px. */
+.p27 .ip-trans {
+  padding: 6px 20px;
+  background: var(--color-paper);
+  border: 1px solid var(--color-sand-deep);
+  border-radius: 18px;
+}
+.p27 .ip-trans > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 56px;
+  font-size: 1.0625rem;
+  font-weight: 800;
+  list-style: none;
+  cursor: pointer;
+}
+.p27 .ip-trans > summary::after {
+  content: "+";
+  content: "+" / "";
+  color: var(--color-terracotta);
+  font-size: 1.5rem;
+}
+.p27 .ip-trans[open] > summary::after {
+  content: "\2212";
+  content: "\2212" / "";
+}
+.p27 .ip-trans p {
+  max-width: 100ch;
+  margin: 0 0 14px;
+  font-size: 1.0625rem;
+  line-height: 1.65;
+}
+.p27 .ip-trans p b {
+  color: var(--color-terracotta-deep);
+  font-weight: 800;
+}
+@supports selector(::details-content) {
+  @media (min-width: 1000px) {
+    .p27 .ip-trans {
+      padding-top: 20px;
+    }
+    .p27 .ip-trans > summary {
+      display: none;
+    }
+    .p27 .ip-trans::details-content {
+      display: block;
+      content-visibility: visible;
+    }
+  }
 }
 
-/* À lire aussi (fiche) : deux liens vers d'autres passages réels, en contour (un seul bouton plein par écran) */
+/* À lire aussi : deux liens en contour */
 .p27 .ip-lire {
   display: grid;
-  gap: 12px;
-  list-style: none;
+  gap: var(--s-2);
   margin: 0;
   padding: 0;
+  list-style: none;
 }
 @media (min-width: 768px) {
   .p27 .ip-lire {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
-.p27 .ip-lire .p27-btn {
+.p27 .ip-lire .ip-btn {
   width: 100%;
   height: 100%;
-  background: var(--color-paper);
-  border: 2px solid var(--color-terracotta);
-  color: var(--color-terracotta-deep);
-  text-align: center;
   text-wrap: balance;
 }
-.p27 .ip-lire .p27-btn:hover {
-  background: var(--color-terracotta-soft);
-}
 
-/* Appel final : de l'air entre la phrase et le bouton */
-.p27 #t-appel ~ p {
-  margin: 0 0 var(--s-3);
+/* Appel final : centré, bouton ivoire (charte § 9 : la brique sur mocha ne fait que 2,61:1). */
+.p27 .p27-sec--mocha .p27-in {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-2);
+  text-align: center;
+}
+.p27 .p27-sec--mocha .p27-in > * {
+  margin: 0;
+}
+.p27 .p27-sec--mocha .p27-acc {
+  color: var(--color-pep-safran);
+}
+.p27 .p27-sec--mocha :focus-visible {
+  outline-color: var(--color-paper);
+}
+.p27 .p27-sec--mocha .p27-btn {
+  background: var(--color-mocha-fg);
+  color: var(--color-terracotta-deep);
+}
+.p27 .p27-sec--mocha .p27-btn:hover {
+  background: var(--color-pep-peche);
+}
+@media (max-width: 599px) {
+  .p27 .p27-sec--mocha .p27-btn {
+    width: 100%;
+  }
 }

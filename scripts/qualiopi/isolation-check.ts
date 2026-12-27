@@ -504,6 +504,7 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   "src/server/partners-sync/producteurs/facturation.ts",
   //    · commissions d'apporteur : une facture d'essai ne fonde aucune commission.
   "src/features/apporteurs-reseau/passage-quotidien.ts",
+  "src/features/apporteurs-reseau/presentations-mesure.ts",
   // ── Espace formateur & portail stagiaire : consommateurs assumés du domaine,
   //    au même titre que `[locale]/portail/` déjà autorisé plus haut.
   "src/app/[locale]/espace-formateur/page.tsx",

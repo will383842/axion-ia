@@ -33,6 +33,8 @@ export interface DemandeTrace {
   readonly origine: string;
   /** Identifiant de la ligne effacée ; à défaut, l'empreinte de départ. */
   readonly cibleId: string;
+  /** Suivi impossible : LEVER au lieu d'une trace incomplète (le geste peut attendre). */
+  readonly sansSuivi?: "refuser";
 }
 
 export interface LigneTrace {
@@ -123,6 +125,7 @@ async function suivreSansEchec(
 async function lignesDe(d: DemandeTrace, p: PersonneSuivie | null): Promise<LigneTrace[]> {
   const { origine, cibleId, regle } = d;
   if (p === null) {
+    if (d.sansSuivi === "refuser") throw new Error("suivi de la personne impossible");
     // Trace minimale et incomplète : l'effacement n'est pas refusé, les envois sont arrêtés.
     console.error("[trace-effacement] trace incomplète : tous les envois du bouton sont arrêtés");
     const directes = empreintesDe({
@@ -178,6 +181,42 @@ export async function preparerTrace(
   options: Omit<DemandeTrace, "depart">,
 ): Promise<LigneTrace[]> {
   return (await preparerTraces([{ depart, ...options }]))[0]!;
+}
+
+/** La trace d'une adresse remplacée ou retirée n'a pas pu être posée : l'adresse reste. */
+export class ErreurTraceAdresse extends Error {
+  constructor() {
+    super(
+      "L'adresse e-mail n'a pas été modifiée : la trace de l'ancienne n'a pas pu être posée. Aucune modification enregistrée. Réessayez ; si le refus persiste, signalez-le.",
+    );
+    this.name = "ErreurTraceAdresse";
+  }
+}
+
+/**
+ * Une adresse va être remplacée ou retirée d'une fiche qui reste. La personne déjà opposée (ou
+ * effacée) garde sa trace ; les autres n'en ont aucune. À appeler AVANT l'écriture, puis écrire
+ * dans la même transaction. Ce n'est pas un droit à délai : impossible à tracer, on refuse.
+ */
+export async function preparerTraceRemplacement(
+  depart: DepartTrace,
+  origine: string,
+  cibleId: string,
+): Promise<LigneTrace[]> {
+  try {
+    return await preparerTrace(depart, {
+      regle: "si_interdite",
+      origine,
+      cibleId,
+      sansSuivi: "refuser",
+    });
+  } catch (err) {
+    console.error(
+      "[trace-effacement] adresse non modifiée, trace impossible :",
+      err instanceof Error ? err.name : "erreur",
+    );
+    throw new ErreurTraceAdresse();
+  }
 }
 
 /**

@@ -17,3 +17,6 @@
 .esp .lst-r li:has(>.acts){flex-wrap:wrap;gap:4px 16px}
 .esp .lst-r li>.grow{flex-basis:100%}
 }
+/* « Votre lien est parti » : le titre reçoit le focus après l'envoi ; il s'arrête sous l'en-tête collant du site, avec
+   l'icône d'état au-dessus de lui. */
+.esp .etat .et-t[tabindex]{scroll-margin-top:calc(var(--header-total-h,65px) + 120px)}

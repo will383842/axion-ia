@@ -106,6 +106,13 @@ export const EXCEPTIONS_PARITE: readonly ExceptionParite[] = [
     dossiers: ["preavis", "sansSiren", "signe"],
     note: "Même guide, sous les ancres « bien-imprimer » et « commander-mes-fiches ».",
   },
+  {
+    manque: "accueil | lien | ~/supports#remettre",
+    ligne: "FORME",
+    depuis,
+    dossiers: ["preavis", "sansSiren", "signe"],
+    note: "Le nouvel écran « Mes supports » n'a pas cette ancre : le lien mène à « #fiches ».",
+  },
   { manque: "accueil | date | 2026-12-31", ligne: "V-27", depuis, dossiers: ["sansSiren"] },
   {
     manque: "accueil | lien | ~/challenge/reglement/defi-courant",

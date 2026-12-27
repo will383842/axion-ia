@@ -350,17 +350,30 @@ export async function fusionnerFichesAction(fd: FormData): Promise<void> {
   redirect(base(`qualiopi/clients/${absorbante.data}?onglet=personnes`));
 }
 
+/** Ce que « Défaire » a laissé en place : un nombre, jamais un nom (la phrase passe dans l'adresse). */
+function phraseNonRendus(n: number): string {
+  return n === 1
+    ? "Fusion défaite. Un élément n'a pas bougé : il était déjà revenu sur sa fiche, rangé ailleurs ou retiré depuis."
+    : `Fusion défaite. ${n} éléments n'ont pas bougé : ils étaient déjà revenus sur leur fiche, rangés ailleurs ou retirés depuis.`;
+}
+
 /** « Défaire la fusion ». */
 export async function defaireFusionAction(fd: FormData): Promise<void> {
   const { userId } = await exigerAccesEchanges();
   const fusionId = uuid.parse(texte(fd, "fusionId"));
   const clientId = uuid.parse(texte(fd, "clientId"));
   const retour = `qualiopi/clients/${clientId}?onglet=personnes`;
-  await defaireFusion(prisma, { fusionId, motif: texte(fd, "motif"), parAdminId: userId }).catch(
-    (e: unknown) => erreurVers(retour, e),
-  );
+  const { nonRendus } = await defaireFusion(prisma, {
+    fusionId,
+    motif: texte(fd, "motif"),
+    parAdminId: userId,
+  }).catch((e: unknown) => erreurVers(retour, e));
   revalidatePath(base("qualiopi/clients"));
-  redirect(base(retour));
+  redirect(
+    nonRendus === 0
+      ? base(retour)
+      : avecMessageDeRetour(base(retour), "message", phraseNonRendus(nonRendus)),
+  );
 }
 
 /**

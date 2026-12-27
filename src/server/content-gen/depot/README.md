@@ -201,15 +201,41 @@ réserve Qualiopi, suspension) ; le coût réel est soldé au registre et ajout�
 
 ## Approbation humaine et point final de la porte (`CONTENT_PORTE_QUALITE`)
 
-**Non : une approbation humaine depuis la console ne peut pas être « retenue » par le point final,
-sur aucun critère.** `appliquerPointFinal` ne lit ni la fiche de relecture, ni `reviewedBy` : il
-rejoue `evaluerPorte` sur la sortie persistée, et seul le verdict `publiable` laisse passer
-(B17, coupe-circuit et plafond, mis à part : ils reportent). `bloque` et `a_corriger` sont
-retenus, le job repart en `needs_review`. La colonne « dérogeable » du registre n'est qu'un
-affichage de la console (`vue.ts`) : aucune dérogation humaine n'est lue par la publication.
-Ce que l'approbation humaine débloque, en amont, ce sont d'autres gardes du worker (relecture
-obligatoire, preuve de fact-check, plan 365) ; la porte, elle, a le dernier mot. Ce lot ne
-modifie pas la porte.
+Trois sortes d'approbation, que le worker de publication ne traite pas pareil. Porte éteinte
+(`CONTENT_PORTE_QUALITE` différent de `true`), `appliquerPointFinal` ne fait rien dans les trois cas.
+
+**1. Approbation ordinaire** (bouton de la console, `approuver.ts`, « malgré les réserves », « malgré
+le score »). Le point final est joué et **peut retenir** l'article. `appliquerPointFinal` reçoit
+`reviewedBy` (`validePar`) et rejoue `evaluerPorte` sur la sortie persistée ; la décision unique
+(`porte-qualite/decision-unique.ts`) tranche : seul le **fond** retient, un défaut de forme est noté
+sur la fiche et l'article passe. Retiennent aussi : sortie inexploitable, verdict impossible à
+enregistrer, réglages de la porte illisibles, erreur de la porte. Le coupe-circuit de la porte et le
+plafond de sécurité du jour reportent. Avec un validateur, le point final n'exige ni preuve de
+vérification des faits, ni contrôle de ressemblance par le sens, ni sujet non couvert. Une
+dérogation « malgré les réserves » est consignée au verdict.
+
+**2. « Approuver quand même »** (console, rôle qui peut écrire, motif obligatoire). Si le job porte
+`forcer` et qu'une personne a approuvé, le worker **ne joue pas** le point final (ni son coupe-circuit,
+ni son plafond de sécurité), ni la porte de complétude, ni la quarantaine sur la note de fact-check.
+Restent bloquants : prix de la maison, financement, certification, texte caché, interdits de
+publication, fait démenti (refusé par le bouton), adresse déjà prise et, pour un sujet du plan,
+doublon (la fiche revient « à relire »), job en quarantaine critique.
+
+**3. « Publier quand même »** (case cochée, super_admin seulement). Comme le 2, et tous les refus de
+**contenu** deviennent des avertissements : interdits et points ci-dessus, faits contredits ou
+démentis, quarantaine, adresse prise (adresse numérotée, de `-2` à `-20`), doublon. Le worker ne
+l'honore que si la trace est en base (`derogationEnBase` : note de la fiche et journal d'activité de
+la même personne, au même instant, sur le même texte).
+
+Dans les trois cas restent en vigueur : le coupe-circuit général du worker et le plafond de
+publications du jour (report), l'annulation ou la relance du job, un texte modifié pendant les
+contrôles, une régénération d'article refusée. La fenêtre horaire 8 h-22 h ne s'applique pas à un
+article approuvé par une personne.
+
+La console refuse d'avance une approbation ordinaire que le worker retiendrait (porte jouée à blanc,
+seuil de note, fait démenti, réécriture en cours). `approuver.ts` contrôle le seuil de note, le fait
+démenti et les refus de prix, financement, certification et texte caché, mais ne joue pas la porte à
+blanc.
 
 ## Réparer un job déjà déposé (B07 apports, B05 intention)
 
