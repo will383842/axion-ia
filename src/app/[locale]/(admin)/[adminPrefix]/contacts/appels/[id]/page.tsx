@@ -110,8 +110,15 @@ export default async function AppelDetailPage({ params }: PageProps): Promise<Re
 
   const event = await prisma.calendlyEvent.findUnique({ where: { id } });
   if (!event) notFound();
+  const session = await auth();
+  // Boîte de réception (2026-07-29) — « non lu » façon boîte mail : ouvrir la
+  // fiche vaut lecture, sans geste de l'utilisateur. Best-effort et JAMAIS
+  // await-bloquant sur l'affichage : `markInboxRead` ne throw pas, et une
+  // demande client doit s'afficher même si l'accusé de lecture échoue.
+  await markInboxRead(session?.user?.id, "calendly_event", event.id);
   // Créneau d'un candidat, rôle sans la rubrique apporteurs : ce qui dit QUAND, rien qui dise QUI.
-  // Avant toute autre lecture, et sans accusé de lecture.
+  // Avant toute autre lecture. L'accusé ci-dessus ne montre rien de la personne : sans lui, la
+  // ligne resterait « non lue » pour toujours.
   if (masqueLesCandidats(acces.role) && (await reservationsDeCandidats([event])).has(event.id)) {
     return (
       <>
@@ -134,13 +141,6 @@ export default async function AppelDetailPage({ params }: PageProps): Promise<Re
       </>
     );
   }
-  const session = await auth();
-  // Boîte de réception (2026-07-29) — « non lu » façon boîte mail : ouvrir la
-  // fiche vaut lecture, sans geste de l'utilisateur. Best-effort et JAMAIS
-  // await-bloquant sur l'affichage : `markInboxRead` ne throw pas, et une
-  // demande client doit s'afficher même si l'accusé de lecture échoue.
-  await markInboxRead(session?.user?.id, "calendly_event", event.id);
-
   const backHref = `/fr/${adminPrefix}/contacts/appels`;
   // Seulement sur un rendez-vous encore programmé : sur un appel annulé, le
   // bouton inviterait dans une salle que Calendly a déjà libérée.

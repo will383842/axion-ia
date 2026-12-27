@@ -194,7 +194,7 @@ export type CreateManualCalendlyEventState =
 export async function createManualCalendlyEventAction(
   input: z.input<typeof createManualSchema>,
 ): Promise<CreateManualCalendlyEventState> {
-  let auteur: { userId: string };
+  let auteur: { userId: string; role: string | undefined };
   try {
     auteur = await requireAdminWriteSession();
   } catch (e) {
@@ -207,6 +207,14 @@ export async function createManualCalendlyEventAction(
   const data = parsed.data;
   // Une saisie manuelle ne porte pas d'URI de type : classement par le nom.
   const typeRendezVous = classerParNom(data.eventTypeName);
+  // Sans la rubrique apporteurs : un échange apporteur saisi à la main créerait une fiche de
+  // candidat, puis un créneau illisible pour son auteur. Refus avant toute écriture.
+  if (
+    masqueLesCandidats(auteur.role) &&
+    estRendezVousApporteur({ eventTypeName: data.eventTypeName, typeRendezVous })
+  ) {
+    return { ok: false, error: "forbidden" };
+  }
 
   try {
     const event = await prisma.calendlyEvent.create({

@@ -104,7 +104,7 @@ describe("« À traiter » : badge = filtre = compteur", () => {
   it("les trois retiennent les mêmes lignes", async () => {
     const { status, replyStatus } = lireFiltreStatut({ status: "unanswered" });
     const filtre = buildSubmissionsWhere(listSubmissionsSchema.parse({ status, replyStatus }));
-    await getInboxActionCounts();
+    await getInboxActionCounts(false);
     const compteur = count.mock.calls[0]![0].where;
 
     const parBadge = JEU.filter((l) => statutAffiche(l).code === "a-traiter");
