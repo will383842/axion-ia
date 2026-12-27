@@ -17,6 +17,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
+import { refuserSiLocaleInconnue } from "@/server/auth/garde-route-console";
 import { etatDocumentsDevis } from "@/server/qualiopi/devis/interrupteur-documents";
 import { lireDocumentsDevis } from "@/server/qualiopi/devis/documents-devis";
 import { verifierTokenDocument } from "@/server/qualiopi/documents/signature/token-document";
@@ -33,6 +34,8 @@ interface PageProps {
 
 export default async function DocumentsDevisPage({ params }: PageProps) {
   const { locale, token } = await params;
+  // Locale inconnue : 404 avant toute lecture, comme la route du PDF.
+  if (refuserSiLocaleInconnue(locale) !== null) notFound();
 
   // Contrat du build SSG (ADR 0026).
   if (process.env["DATABASE_URL"]?.includes("stub.invalid")) notFound();
@@ -40,7 +43,7 @@ export default async function DocumentsDevisPage({ params }: PageProps) {
   const etat = await etatDocumentsDevis();
   if (etat === "eteint") notFound();
 
-  // Chargé à la demande, comme tout `_v2027/` : jamais d'import statique depuis une page.
+  // Écrans v2027 chargés à la demande, jamais importés statiquement.
   const { DocumentsDevis2027, LienDocumentsRefuse2027 } =
     await import("../../_v2027/DocumentsDevis");
 

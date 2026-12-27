@@ -77,8 +77,8 @@ const ligneDevis = (over: Record<string, unknown> = {}, piece: Record<string, un
   ...over,
 });
 
-async function rendu(token: string): Promise<string> {
-  const el = await DocumentsDevisPage({ params: Promise.resolve({ locale: "fr", token }) });
+async function rendu(token: string, locale = "fr"): Promise<string> {
+  const el = await DocumentsDevisPage({ params: Promise.resolve({ locale, token }) });
   return renderToStaticMarkup(el as never);
 }
 
@@ -103,6 +103,11 @@ describe("interrupteur", () => {
     await expect(rendu(await emettre())).rejects.toThrow("NOT_FOUND");
     expect(m.jeton).not.toHaveBeenCalled();
     expect(m.devis).not.toHaveBeenCalled();
+  });
+  it("locale inconnue : page introuvable, rien n'est lu", async () => {
+    await expect(rendu(await emettre(), "xx")).rejects.toThrow("NOT_FOUND");
+    expect(m.reglage).not.toHaveBeenCalled();
+    expect(m.jeton).not.toHaveBeenCalled();
   });
   it("base illisible : page introuvable", async () => {
     m.reglage.mockRejectedValue(new Error("base"));
@@ -304,6 +309,7 @@ describe("garde statique : rien du composeur ni de l'envoi", () => {
     const atteints = fermeture(PAGE);
     expect(atteints).toContain("src/server/qualiopi/documents/signature/token-document.ts");
     expect(atteints).toContain("src/server/qualiopi/devis/documents-devis.ts");
+    expect(atteints).toContain("src/app/[locale]/portail/_v2027/DocumentsDevis.tsx");
     expect(atteints.filter((f) => INTERDITS.test(f))).toEqual([]);
   });
   it("la garde mord : l'action d'envoi des devis est bien reconnue comme interdite", () => {
