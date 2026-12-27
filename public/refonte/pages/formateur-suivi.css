@@ -187,3 +187,23 @@
     font-size: 0.9375rem;
   }
 }
+/* Petits téléphones (320 px) : une étape par ligne, sinon « Cartographie » passe sous le disque voisin et la page déborde. */
+@media (max-width: 379px) {
+  .p27 .fd .fd-fil {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* Éditeur : intitulés d'une seule taille, blocs arrondis comme le reste de la fiche. */
+.p27 .fd-editeur label.efb-tp {
+  font-size: 1rem;
+}
+.p27 .fd-editeur :is(.border-sand, .border-border, .bg-sand):not(select, input, textarea, button) {
+  border-radius: 16px;
+}
+.p27 .fd-editeur .border-b:not(select, input, textarea, button) {
+  border-radius: 0;
+}
+.p27 .fd-editeur .border-sand {
+  padding: 14px;
+  border-color: var(--color-border);
+}

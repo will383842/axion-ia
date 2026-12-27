@@ -262,6 +262,12 @@ describe("feuilles de style", () => {
         new RegExp(`\\.${c} label:has\\(> input\\[type="checkbox"\\]\\) \\{[^}]*min-height: 44px`),
       );
   });
+  it("pages à jeton : contour des champs à 3:1, étoiles brique, rubriques en Manrope", () => {
+    const f = css("avis-jeton");
+    expect(f).toMatch(/\.avj-form\s+:is\([^{]*\{\s*border: 2px solid var\(--color-border-field\)/);
+    expect(f).toContain("-webkit-text-stroke: 1.5px var(--color-terracotta)");
+    expect(f).toMatch(/\.avj-form legend \{\s*font-family: var\(--font-sans\)/);
+  });
   it("aucune couleur écrite en dur dans les composants ni dans les pages à jeton", () => {
     const racine = resolve(__dirname, "../_v2027");
     const fichiers = [

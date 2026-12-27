@@ -346,11 +346,26 @@
 }
 .p27 .avj-form input[name="rating"] ~ label > span:first-child {
   color: transparent;
-  -webkit-text-stroke: 1.5px var(--color-fg-muted);
+  -webkit-text-stroke: 1.5px var(--color-terracotta);
 }
 .p27 .avj-form input[name="rating"]:checked ~ label > span:first-child,
 .p27 .avj-form input[name="rating"] ~ label:hover > span:first-child,
 .p27 .avj-form input[name="rating"] ~ label:hover ~ label > span:first-child {
   color: var(--color-terracotta);
   -webkit-text-stroke-color: var(--color-terracotta);
+}
+
+/* Comme la maquette : titres de rubrique en Manrope, contour des champs à 3:1 au moins, prénom déjà connu sur fond sable. */
+.p27 .avj-form legend {
+  font-family: var(--font-sans);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.p27 .avj-form :is(select, textarea, input:not([type="hidden"], [type="checkbox"], [type="radio"], [type="file"])) {
+  border: 2px solid var(--color-border-field);
+}
+.p27 .avj--collaborateur .avj-form span + p.font-medium {
+  padding: 0.625rem 1rem;
+  border-radius: 12px;
+  background: var(--color-sand);
 }
