@@ -201,6 +201,13 @@ export async function updateSubmissionAction(
     assignedTo: formData.has("assignedTo") ? formData.get("assignedTo") || null : undefined,
   });
   if (!parsed.success) return { ok: false, error: "Champs invalides." };
+  if (!peutOuvrirRubriqueApporteurs(session.role)) {
+    const fiche = await prisma.submission.findUnique({
+      where: { id: parsed.data.id },
+      select: { details: true },
+    });
+    if (estApporteur(fiche?.details)) return { ok: false, error: "Permission insuffisante." };
+  }
 
   const ip = await getClientIp();
   const data: Record<string, unknown> = {};

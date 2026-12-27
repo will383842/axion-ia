@@ -19,6 +19,7 @@ import {
 } from "@/components/admin/contacts/EtatCommercialFiche";
 import { AdminPageShell, AdminPageHeader } from "@/components/admin/ui";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
+import { peutOuvrirRubriqueApporteurs } from "@/server/auth/habilitations";
 import { lireFichePersonne } from "@/features/personne/fiche-personne";
 import { SubmissionUpdateForm } from "../[id]/SubmissionUpdateForm";
 import { BadgeStatut } from "./BadgeStatut";
@@ -87,7 +88,12 @@ export async function SubmissionDetailContent({
   // plus jamais. Le nombre dit s'il y a quelque chose à y voir.
   const empreintePersonne = hashEmailForLookup(submission.contactEmail);
   const autresTraces = empreintePersonne
-    ? (await lireFichePersonne(empreintePersonne)).traces.length - 1
+    ? (
+        await lireFichePersonne(
+          empreintePersonne,
+          peutOuvrirRubriqueApporteurs((session.user as { role?: string }).role),
+        )
+      ).traces.length - 1
     : 0;
 
   // Form v2 (2026-05-28) — extrait unifiedType depuis details JSON pour

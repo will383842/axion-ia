@@ -334,7 +334,7 @@ export async function listInbox(filters: InboxFilters = {}): Promise<InboxResult
   let all = perChannel.flat();
 
   // Candidats apporteurs : nom et adresse suivent le droit de la rubrique. La ligne reste comptée.
-  if (filters.roleAdmin !== undefined && !peutOuvrirRubriqueApporteurs(filters.roleAdmin)) {
+  if (!peutOuvrirRubriqueApporteurs(filters.roleAdmin)) {
     all = all.map((it) =>
       it.nature === "apporteur" ? { ...it, contactName: null, contactEmail: null } : it,
     );

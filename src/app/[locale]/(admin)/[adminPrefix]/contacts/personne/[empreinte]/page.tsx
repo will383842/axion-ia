@@ -44,6 +44,7 @@ import {
 import { lireFilPersonne } from "@/features/echanges/fil-personne";
 import { fichesDeLAdresse, findClientById } from "@/server/qualiopi/crm/entrees";
 import { gardePage } from "@/server/auth/garde-page";
+import { peutOuvrirRubriqueApporteurs } from "@/server/auth/habilitations";
 
 export const dynamic = "force-dynamic";
 
@@ -71,7 +72,7 @@ export default async function FichePersonnePage({ params }: PageProps) {
   const acces = await gardePage("consultation", `/fr/${adminPrefix}/login`);
   if (!acces.autorise) return null;
 
-  const fiche = await lireFichePersonne(empreinte);
+  const fiche = await lireFichePersonne(empreinte, peutOuvrirRubriqueApporteurs(acces.role));
   const base = `/fr/${adminPrefix}`;
 
   // Les e-mails envoyés à cette personne, relus PAR ADRESSE (les siennes, que la

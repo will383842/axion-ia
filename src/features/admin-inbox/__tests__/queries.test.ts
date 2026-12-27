@@ -318,4 +318,11 @@ describe("boîte de réception — candidats apporteurs", () => {
       expect((await lire(role)).contactName).toBe("Camille Exemple");
     },
   );
+
+  it("sans rôle donné : la ligne reste, sans nom ni adresse", async () => {
+    listSubmissionsMock.mockResolvedValue({ items: [candidat] });
+    const ligne = (await listInbox()).rows.find((l) => l.sourceId === "s9")!;
+    expect(ligne.contactName).toBeNull();
+    expect(ligne.contactEmail).toBeNull();
+  });
 });
