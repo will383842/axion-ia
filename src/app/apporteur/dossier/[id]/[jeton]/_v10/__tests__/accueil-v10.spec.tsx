@@ -523,7 +523,13 @@ describe("Accueil V10 : le contenu", () => {
 
   it("le menu garde les cinq entrées actuelles", async () => {
     const html = await rendre();
-    for (const e of ["Accueil", "Mes entreprises", "Mes supports", "Mes commissions", "Mon compte"])
+    for (const e of [
+      "Accueil",
+      "Mes entreprises",
+      "Mes supports",
+      "Mes commissions",
+      "Mes documents",
+    ])
       expect(texte(html)).toContain(e);
   });
 });

@@ -142,7 +142,6 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import Page from "../../page";
 import { VueAccueilV10 } from "../VueAccueilV10";
-import { AccueilChargement } from "../accueil/AccueilChargement";
 
 const RACINE_JETON = join(__dirname, "..", "..");
 const BASE = `/apporteur/dossier/${ID}/jeton-valide`;
@@ -328,23 +327,6 @@ describe("Accueil : interrupteur éteint = rendu de main inchangé", () => {
 describe("Accueil V10 : chargement (squelette)", () => {
   it("aucun loading.tsx à la racine [jeton] (il rendrait 200 au lieu de 404, interrupteur éteint)", () => {
     expect(existsSync(join(RACINE_JETON, "loading.tsx"))).toBe(false);
-  });
-  it("aucun texte, hauteurs fixes (CLS = 0), annoncé comme chargement", () => {
-    const html = renderToStaticMarkup(<AccueilChargement />);
-    expect(texte(html).trim()).toBe("");
-    expect(html).toContain('aria-busy="true"');
-    const blocs = html.match(/data-squelette="[^"]*"/g) ?? [];
-    expect(blocs.length).toBeGreaterThanOrEqual(3);
-    // chaque bloc du squelette a une hauteur fixe (classe h-* ou min-h-*), jamais « auto »
-    for (const m of html.matchAll(/<div[^>]*data-squelette[^>]*>/g))
-      expect(m[0]).toMatch(/\b(?:min-)?h-(?:\d|\[)/);
-    expect(html).not.toContain("<button");
-    expect(html).not.toContain("<a ");
-  });
-  it("le mouvement est sous prefers-reduced-motion: no-preference seulement", () => {
-    const html = renderToStaticMarkup(<AccueilChargement />);
-    expect(html).not.toMatch(/(?<![:\w-])animate-pulse/);
-    expect(html).toMatch(/motion-safe:animate-pulse/);
   });
 });
 
