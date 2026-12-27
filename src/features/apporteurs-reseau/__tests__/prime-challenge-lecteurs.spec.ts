@@ -30,6 +30,7 @@ vi.mock("../envois", () => ({ envoyer: vi.fn(async () => "envoye") }));
 vi.mock("../jeton", () => ({ urlDossier: () => null }));
 vi.mock("../tva-pieces", () => ({
   regimesDesPieces: async () => new Map(),
+  echeancesFigees: async () => new Map(),
   piecesFigees: async () => new Map(),
   piecesFigeesDisponible: async () => false,
   regimeApplicableAu: async () => ({ regimeTva: "franchise_293b", numeroTva: null }),
