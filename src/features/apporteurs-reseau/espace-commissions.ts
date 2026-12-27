@@ -17,7 +17,7 @@ import { detailExamenPresentations, type EtatExamenDetail } from "./examen-commi
 import { signalerErreurReseau } from "./signaler";
 import { tableAbsente } from "./reservation-presentation";
 import { paiementIntegralLe, paiementsIntegrauxParFacture } from "./paiement-integral";
-import { PREFIXE_MOTIF_PRIME_A_REPRENDRE } from "./challenge-regles";
+import { PREFIXES_GEL_RECOMPTE } from "./challenge-regles";
 import { PREFIXE_MOTIF_ENCAISSEMENT_REJETE } from "./encaissement-rejete";
 import { facturesClientDesLignes } from "./prime-challenge";
 import {
@@ -209,7 +209,7 @@ export async function lireEspaceCommissions(
             where: {
               apporteurId,
               id: { in: primesSuspendues },
-              litigeMotif: { startsWith: PREFIXE_MOTIF_PRIME_A_REPRENDRE },
+              OR: PREFIXES_GEL_RECOMPTE.map((x) => ({ litigeMotif: { startsWith: x } })),
             },
             select: { id: true },
           })
