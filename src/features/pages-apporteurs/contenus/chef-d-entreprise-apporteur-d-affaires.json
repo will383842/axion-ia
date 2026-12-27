@@ -43,11 +43,11 @@
           }
         ],
         "points": [
-          "Votre société a déjà un numéro SIREN actif, demandé pour signer.",
+          "Votre société signe avec son numéro SIREN actif.",
           "La commission entre dans les recettes de votre société.",
           "Vous connaissez déjà des pairs : fournisseurs, confrères, membres de votre syndicat professionnel.",
-          "Votre propre entreprise ne peut pas être présentée par vous.",
-          "Vous signalez tout lien d'affaires avec une entreprise que vous présentez."
+          "Vous présentez des entreprises autres que la vôtre.",
+          "Vous signalez tout lien d'affaires avec une entreprise présentée."
         ]
       }
     },
@@ -72,19 +72,23 @@
         "cartes": [
           {
             "titre": "Vos fournisseurs",
-            "texte": "Vous voyez leur organisation de près : délais, devis, suivi des commandes. Signalez ce lien à Axion-IA.com."
+            "texte": "Vous voyez leur organisation de près : délais, devis, suivi des commandes. Signalez ce lien à Axion-IA.com.",
+            "dessin": "atelier"
           },
           {
             "titre": "Vos clients professionnels",
-            "texte": "À présenter seulement avec leur accord, et en signalant ce lien à Axion-IA.com."
+            "texte": "À présenter seulement avec leur accord, et en signalant ce lien à Axion-IA.com.",
+            "dessin": "accord"
           },
           {
             "titre": "Vos confrères",
-            "texte": "Un syndicat professionnel, une zone d'activité, une chambre consulaire : on y parle d'organisation."
+            "texte": "Un syndicat professionnel, une zone d'activité, une chambre consulaire : on y parle d'organisation.",
+            "dessin": "reunion"
           },
           {
             "titre": "Vos anciens associés",
-            "texte": "Ils dirigent aujourd'hui d'autres entreprises et savent comment vous travaillez."
+            "texte": "Ils dirigent aujourd'hui d'autres entreprises et savent comment vous travaillez.",
+            "dessin": "conversation"
           }
         ]
       }
@@ -150,8 +154,8 @@
           }
         ],
         "paragraphes": [
-          "La Journée IA se tient chez l'entreprise, avec ses équipes, sur leur travail réel. Entre dirigeants, vous en parlez comme d'une piste d'organisation, pas comme d'un produit que vous porteriez.",
-          "Pour cette présentation, vous ne recevez rien de l'entreprise : votre commission vient d'Axion-IA.com, selon le contrat."
+          "La Journée IA se tient chez l'entreprise, avec ses équipes, sur leur travail réel. Entre dirigeants, vous en parlez comme d'une piste d'organisation.",
+          "Axion-IA.com réalise tout. Votre commission vient d'elle, selon le contrat, et l'entreprise présentée ne vous paie rien pour cette présentation."
         ]
       }
     },
@@ -197,17 +201,20 @@
           {
             "titre": "Un fabricant d'emballages",
             "texte": "Votre fournisseur de longue date : ses offres de prix se préparent encore à la main.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "quai"
           },
           {
             "titre": "Une société de maintenance de bâtiments",
             "texte": "Un confrère de votre zone d'activité : plannings et rapports d'intervention s'y ressaisissent.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "route"
           },
           {
             "titre": "Un club d'entreprises local",
             "texte": "Vous en êtes membre : convocations et comptes rendus y reposent sur un seul bénévole.",
-            "taille": "association-collectivite"
+            "taille": "association-collectivite",
+            "dessin": "table"
           }
         ]
       }
@@ -216,8 +223,8 @@
   "questionsIntertitre": "Et si votre situation est particulière ?",
   "questions": [
     {
-      "question": "Puis-je présenter ma propre société ?",
-      "reponse": "Non. Le contrat écarte l'entreprise qui porte le même numéro SIREN que l'apporteur, et sa commande n'ouvre pas de commission. Cela n'a aucune autre conséquence pour vous.",
+      "question": "Puis-je présenter ma propre société à Axion-IA.com ?",
+      "reponse": "Non, le contrat vise les entreprises autres que la vôtre. Votre société signe avec son numéro SIREN, puis présente des entreprises dirigées par des pairs.",
       "sources": [
         {
           "type": "site",
@@ -227,8 +234,8 @@
       ]
     },
     {
-      "question": "Et une autre société dans laquelle j'ai des intérêts ?",
-      "reponse": "Le contrat vise l'entreprise qui porte le même numéro SIREN que l'apporteur. Pour une autre société où vous avez des intérêts, signalez ce lien avant de la déclarer : sinon, la commission est perdue, même déjà payée.",
+      "question": "Et une autre société où je suis associé, comment la présenter ?",
+      "reponse": "Signalez ce lien à Axion-IA.com avant de la déclarer : le contrat le demande. La société dit ensuite comment la fiche est traitée.",
       "sources": [
         {
           "type": "site",
@@ -238,13 +245,65 @@
       ]
     },
     {
-      "question": "Dois-je en faire une activité à part entière ?",
-      "reponse": "Non. Le contrat ne fixe ni volume ni rythme : vous organisez cela librement, à côté de la conduite de votre entreprise.",
+      "question": "Un chef d'entreprise doit-il consacrer beaucoup de temps à l'apport d'affaires ?",
+      "reponse": "Non, vous choisissez le rythme : le contrat ne fixe ni volume ni horaires. Une conversation avec un pair, puis une déclaration au formulaire, suffisent pour démarrer.",
       "sources": [
         {
           "type": "site",
           "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**Aucun objectif, aucun quota, aucun volume minimum ne lui est assigné.**"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
           "citation": "Il organise librement son activité, ses horaires,"
+        }
+      ]
+    },
+    {
+      "question": "Comment parler de La Journée IA à un autre dirigeant sans paraître vendre ?",
+      "reponse": "Partez de ce qu'il vous raconte de son organisation, puis proposez de transmettre ses coordonnées. Axion-IA.com présente ensuite la journée, son prix et son contenu.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "de la transmission de ses coordonnées et de sa finalité"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "ne discute, ne présente, ne chiffre et ne commente"
+        }
+      ]
+    },
+    {
+      "question": "Combien une société touche-t-elle quand un pair commande La Journée IA ?",
+      "reponse": "À titre indicatif, selon le contrat : {{commission}} HT par Journée IA payée par le client, et {{taux}} des frais de mise en service payés.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Forfait de 500 € HT par Journée IA"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**15 % du montant hors taxes facturé** : (a) des frais de mise en service"
+        }
+      ]
+    },
+    {
+      "question": "Faut-il un contrat au nom de l'entreprise pour toucher cette commission ?",
+      "reponse": "Oui, votre société signe le contrat d'apporteur avec son numéro SIREN actif, avant de déclarer une première entreprise. Vous le lisez en entier avant de signer.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "c'est une condition de la signature du présent contrat"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.3"
         }
       ]
     }
@@ -275,7 +334,12 @@
   "appel": {
     "intertitre": "Vous dirigez une entreprise et vous en connaissez d'autres ?",
     "accent": "entreprise",
-    "texte": "Un rendez-vous permet de parcourir le contrat avec nous avant que votre société ne signe."
+    "texte": "Prenez rendez-vous pour parcourir le contrat avec nous avant que votre société ne signe."
   },
-  "avantages": []
+  "avantages": [],
+  "challenges": {
+    "intertitre": "Que gagne un dirigeant avec les challenges ?",
+    "accent": "challenges",
+    "texte": "Entre pairs, une recommandation peut en amener d'autres. Lors d'un challenge, avec son règlement et ses dates, les Journées IA facturées puis payées peuvent ajouter une prime à la commission de votre société. Participer reste libre."
+  }
 }
