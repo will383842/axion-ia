@@ -3,6 +3,7 @@
  * Challenges d'apporteurs — JEU D'ESSAI du bac à sable. Personnes, entreprises et montants INVENTÉS.
  *
  *   APPORTEUR_BAC_A_SABLE=1 DATABASE_URL=postgresql://…/axion_bac_test \
+ *     APPORTEUR_CHALLENGES_PRIX_MINIMUM_CENTS=123400 \
  *     pnpm exec tsx prisma/seeds/challenges-bac-a-sable.ts [AAAA-MM-JJ]
  *
  * Jamais lancé en production : `semerBacASable` refuse avant d'écrire (cible, nom de base, contenu).
@@ -13,8 +14,8 @@
  * commission suivent leur facture). On avance la date, puis on passe la même aux règles
  * (`constaterChallenges(maintenant)`). Les dossiers, les challenges et la présentation sont toujours là.
  *
- * Règle actuelle montrée par le jeu : une prime déjà versée dont la Journée est remboursée ensuite
- * passe « à reprendre » au constat suivant.
+ * Règle actuelle montrée par le jeu : une prime déjà versée reste acquise, même si la Journée est
+ * remboursée ensuite.
  *
  * Ce que le jeu ne porte PAS, faute de tables : « Premiers pas », la Carte de l'année et « Présenter
  * un contact » comme challenges. Pour valider une prime, le registre public des entreprises devra
@@ -268,6 +269,7 @@ export function construireBacASable(jusquAu?: Date) {
     seuil: number,
     primeHtCents: number,
     publie: string,
+    condition = "",
   ): Prisma.ChallengeApporteurCreateManyInput => {
     const regle = {
       titre,
@@ -278,7 +280,7 @@ export function construireBacASable(jusquAu?: Date) {
       critere: "facturees_dans_la_periode",
       seuil,
       primeHtCents,
-      reglement: `Règlement fictif du bac à sable : ${titre}.`,
+      reglement: `Règlement fictif du bac à sable : ${titre}.${condition}`,
     } as const;
     return {
       ...regle,
@@ -301,6 +303,8 @@ export function construireBacASable(jusquAu?: Date) {
       2,
       11_100,
       "2027-02-18",
+      // Seul challenge du jeu avec une condition de prix : le montant est PRIX_MINIMUM_ESSAI.
+      " Une Journée compte si son prix net hors taxes est d'au moins 1 234 €.",
     ),
     challenge(
       CHALLENGES.tempsFort,
@@ -563,6 +567,7 @@ export async function essaiABlanc() {
           finLe: c.finLe as Date,
           paiementJusquAu: c.paiementJusquAu as Date,
           seuil: c.seuil,
+          reglement: c.reglement,
           statut: "publie",
         },
         apporteurId,

@@ -13,9 +13,11 @@ import { prisma } from "@/lib/prisma";
 
 import { lireBrouillonDeLAuteur } from "./brouillon";
 import { echec, garde, journaliserGeste, type ActeurBrouillon, type Echec } from "./commun";
-import { blocageEnvoi } from "./eligibilite";
+import { AVANT_APERCU, blocageEnvoi } from "./eligibilite";
+import { informationDue } from "./information";
 import { choixDeLaFiche } from "./fiche";
 import { piecesJoignables, type PieceMontree } from "./pieces-envoi";
+import { prestationRefusee } from "./projet";
 import { RefusRendu, empreinteApercu, rendreEmailManuel, type RenduFige } from "./rendu";
 import { OPTIONS_TRANSACTION, brouillonNeutralise, lireEmailVerrouille } from "./verrou-email";
 
@@ -62,13 +64,20 @@ export async function gelerBrouillon(entree: {
   if (!choix) {
     return echec("inconnu", "Cette adresse n'est plus sur la fiche : choisissez-en une autre.");
   }
-  const blocage = await blocageEnvoi({
+  if (await prestationRefusee(ligne.projetId, choix.clientId)) return echec("projet");
+  const destinataire = {
     choix,
     clientId: choix.clientId,
     entiteType: ligne.entiteType,
     entiteId: ligne.entiteId,
-  });
+  };
+  const blocage = await blocageEnvoi({ ...destinataire, rendu: AVANT_APERCU });
   if (blocage !== null) return echec("bloque", blocage);
+  // Relu à CHAQUE aperçu : le bloc suit le destinataire et ce qui est déjà parti.
+  const information = await informationDue({ ...choix, clientId: choix.clientId });
+  const origine = information.due ? information.origine : ligne.origineAdresse;
+  // Une ligne sans origine ne garde pas un bloc qui n'est plus dû : elle ne pourrait plus le rendre.
+  const premierContact = information.due || (ligne.premierContact && ligne.origineAdresse !== null);
 
   let rendu: RenduFige;
   try {
@@ -77,13 +86,16 @@ export async function gelerBrouillon(entree: {
       corpsSource: ligne.corpsSource,
       signature: env.EMAIL_MANUEL_SIGNATURE,
       destinataire: adresse,
-      // L'origine de l'adresse n'a pas encore de colonne : un premier message est refusé ici.
-      premierContact: ligne.premierContact,
+      premierContact,
+      origineAdresse: origine,
     });
   } catch (e) {
     if (e instanceof RefusRendu) return echec(e.refus, e.message);
     throw e;
   }
+  // Le refus n'est levé que si le bloc est bien dans CE rendu.
+  const apresRendu = await blocageEnvoi({ ...destinataire, rendu: rendu.html });
+  if (apresRendu !== null) return echec("bloque", apresRendu);
 
   const ecrit = await prisma.$transaction(async (tx): Promise<Echec | null> => {
     const v = await lireEmailVerrouille(tx, ligne.id);
@@ -100,6 +112,7 @@ export async function gelerBrouillon(entree: {
         corpsSource: ligne.corpsSource,
       },
       data: {
+        premierContact,
         corpsHtml: rendu.html,
         corpsTexte: rendu.texte,
         messageId: messageIdEmailManuel(ligne.id),
@@ -125,6 +138,6 @@ export async function gelerBrouillon(entree: {
       ligne.destinataireHash,
       pieces.map((p) => p.id),
     ),
-    premierContact: ligne.premierContact,
+    premierContact,
   };
 }

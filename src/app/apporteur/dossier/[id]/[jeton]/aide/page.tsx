@@ -3,9 +3,9 @@
 // `/apporteur/dossier/<apporteurId>/<jeton>/aide` : un sujet, un message, et l'équipe est
 // prévenue par une alerte interne. Même contrôle que les pages sœurs (`lireDossierParLien` :
 // jeton et version du lien) ; l'action le refait côté serveur. Lien invalide, dossier refusé ou
-// résilié, lien d'exemple de l'aperçu : la page neutre, sans 404 brutal.
+// résilié sans argent dû, lien d'exemple de l'aperçu : la page neutre, sans 404 brutal.
 //
-// Ouverte aussi en MODE RESTREINT (retiré du réseau, argent encore en jeu) : c'est là qu'une
+// Ouverte aussi en MODE RESTREINT (retiré du réseau ou résilié, argent encore en jeu) : c'est là qu'une
 // question sur ses commissions a le plus de chances de se poser.
 
 import type { Metadata } from "next";
@@ -44,7 +44,7 @@ export default async function AideApporteurPage({ params, searchParams }: PagePr
   const sujetInitial = SUJETS_AIDE.find((s) => s.cle === sujetBrut)?.cle;
   const dossier =
     id.toLowerCase() === ID_DOSSIER_EXEMPLE ? null : await lireDossierOuAccueil(id, jeton);
-  if (!dossier || etatDeLaPage(dossier.statut) === "neutre") {
+  if (!dossier || (!dossier.restreint && etatDeLaPage(dossier.statut) === "neutre")) {
     return (
       <Coquille>
         <EcranInvalide />

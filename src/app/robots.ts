@@ -27,9 +27,10 @@ const PAGES_DE_DEMONSTRATION = [
   "/en/components",
 ];
 
-// Régénéré au fil de l'eau : sans cela le fichier est figé à la construction, où les variables
-// d'exécution n'existent pas, et l'interrupteur ne ferait rien.
-export const revalidate = 3600;
+// Calculé à chaque lecture : à la construction les variables d'exécution n'existent pas. Avec une
+// régénération horaire, chaque mise en ligne resservait pendant une heure le fichier de la
+// construction, interrupteur ignoré, et le cache de Cloudflare le gardait ensuite un jour.
+export const dynamic = "force-dynamic";
 
 const COMMON_DISALLOW = [
   "/api/",

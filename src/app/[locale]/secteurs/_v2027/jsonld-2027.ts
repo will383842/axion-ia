@@ -1,11 +1,12 @@
 /**
- * Données structurées des pages Secteurs v2027, identiques à celles des maquettes (27-secteurs, `build.py`).
- * Hub : CollectionPage (speakable) + ItemList (10) + FAQPage + BreadcrumbList. Fiche : Service + WebPage (speakable)
- * + ItemList (5 tâches) + FAQPage + BreadcrumbList. Le FAQPage est construit depuis les MÊMES chaînes que le texte
- * affiché. Aucun ImageObject : les photos de banque attendent la décision D-A0 de Williams (FICHE-SEO).
+ * Données structurées des pages Secteurs v2027, reprises des maquettes (27-secteurs, `build.py`).
+ * Hub : CollectionPage (speakable) + ItemList (10) + FAQPage + BreadcrumbList + ImageObject (les 10 photos des
+ * vignettes, lues au manifeste `page-images.ts`, avec leur licence et leur crédit). Fiche : Service + WebPage
+ * (speakable) + ItemList (5 tâches) + FAQPage + BreadcrumbList, sans ImageObject. Le FAQPage est construit depuis les
+ * MÊMES chaînes que le texte affiché.
  */
 import { buildBreadcrumbNode } from "@/lib/seo/breadcrumb-node";
-import { SITE_URL } from "@/lib/seo";
+import { buildPageImageGraphJsonLd, SITE_URL } from "@/lib/seo";
 
 import {
   CHEMIN_SECTEURS,
@@ -39,6 +40,7 @@ const sansTitreSite = (t: string) => t.replace(/ · Axion-IA\.com$/, "");
 
 export function jsonLdHub() {
   const u = url(CHEMIN_SECTEURS);
+  const images = buildPageImageGraphJsonLd({ locale: "fr", path: CHEMIN_SECTEURS });
   return [
     {
       "@type": "CollectionPage",
@@ -71,6 +73,7 @@ export function jsonLdHub() {
     },
     faqPage(u, HUB.faq),
     fil([{ name: "Secteurs", url: u }]),
+    ...(images?.["@graph"] ?? []),
   ];
 }
 

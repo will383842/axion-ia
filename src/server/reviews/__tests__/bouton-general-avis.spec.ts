@@ -127,6 +127,7 @@ describe("appliquerAffichage : ordre des effets", () => {
       "path:/llms.txt",
       "path:/sitemap-index.xml",
       "path:/sitemap-avis.xml",
+      "path:/sitemap/pages.xml",
       "path:/fr/avis/feed.xml",
       "indexnow:2",
       "verrou",

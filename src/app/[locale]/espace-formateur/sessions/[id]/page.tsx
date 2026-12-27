@@ -152,7 +152,7 @@ export default async function Page({
   );
   const horaires = formulerHoraires(session.jours);
   const effectif = formulerEffectif(session.inscrits.length, session.nbParticipantsPrevus);
-  const lieu = [session.lieuIntitule, adresse].filter((v): v is string => Boolean(v)).join(" — ");
+  const lieu = [session.lieuIntitule, adresse].filter((v): v is string => Boolean(v)).join(", ");
   const sessionAVenir = session.dateDebut.getTime() > new Date().getTime();
 
   // Refonte 2027 : vue « feuille de route » derrière la clé « espace-formateur ». Mêmes lectures (faites ci-dessus,

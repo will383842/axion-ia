@@ -17,6 +17,7 @@ export const TEXTES_COMPTE_V10 = {
     liste: "Vos avenants acceptés, chacun avec son document.",
     ouvrir: (v: string) => `Ouvrir l'avenant ${v} (PDF)`,
     ouvrirContrat: (v: string) => `Ouvrir le contrat ${v} (PDF)`,
+    ouvrirFiche: "Ouvrir la fiche des commissions jointe (PDF)",
     indisponible: "Le document est momentanément indisponible. Réessayez dans quelques minutes.",
     titreAutre: (v: string, date: string) => `Avenant, version ${v} (accepté le ${date})`,
     descriptionAutre: (v: string) =>

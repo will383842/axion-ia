@@ -393,8 +393,8 @@ export function CalendlySlotPicker({
                         data-cta="appel_cal_day"
                         aria-label={
                           isFr
-                            ? `${libelle} — ${day.slots.length} créneaux disponibles`
-                            : `${libelle} — ${day.slots.length} slots available`
+                            ? `${libelle} : ${day.slots.length} créneaux disponibles`
+                            : `${libelle}: ${day.slots.length} slots available`
                         }
                         className="bg-terracotta/10 text-terracotta hover:bg-terracotta hover:text-mocha-fg focus-visible:ring-terracotta flex h-11 w-11 items-center justify-center rounded-full text-sm font-semibold transition focus-visible:ring-2 focus-visible:outline-none md:h-10 md:w-10"
                       >

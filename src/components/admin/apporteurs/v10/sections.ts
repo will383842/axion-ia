@@ -43,6 +43,14 @@ export function sectionsConsoleV10(o: {
   annee: number;
   /** Droit « facturer » : sans lui, ni le DAS2 ni les photos ne sont proposés (pages refusées). */
   peutFacturer: boolean;
+  /** `false` : documents et modèles réservés aux administrateurs, liens non montrés. Absent = montrés. */
+  peutContresigner?: boolean;
+  /** `false` : la trame d'échange répond « introuvable » à ce rôle. Absent = montrée. */
+  peutVoirAppels?: boolean;
+  /** `false` : les cartes QR sont refusées à ce rôle. Absent = montrées. */
+  peutVoirCartesQr?: boolean;
+  /** `false` : rôle à qui la rubrique est fermée (lot 6-D), seule « Challenges et primes » reste. */
+  rubriqueOuverte?: boolean;
 }): ReadonlyArray<SectionBarre> {
   const pagesArgent: PageBarre[] = [
     { cle: "commissions", libelle: "Commissions", chemin: "/apporteurs/commissions" },
@@ -76,11 +84,15 @@ export function sectionsConsoleV10(o: {
         { cle: "candidats", libelle: "Candidats", chemin: "/contacts/commercial" },
         { cle: "provenance", libelle: "Provenance des annonces", chemin: "/annonces" },
         { cle: "liens", libelle: "Liens de campagne", chemin: "/annonces/liens" },
-        { cle: "trame", libelle: "Trame d'échange", chemin: "/imprimes/trame-apporteur" },
+        ...(o.peutVoirAppels === false
+          ? []
+          : [{ cle: "trame", libelle: "Trame d'échange", chemin: "/imprimes/trame-apporteur" }]),
       ],
       autres: [
         { cle: "tunnel", libelle: "Tunnel vidéo", chemin: "/tunnels/apporteurs" },
-        { cle: "cartes-qr", libelle: "Cartes QR", chemin: "/qr-codes/cartes-apporteurs" },
+        ...(o.peutVoirCartesQr === false
+          ? []
+          : [{ cle: "cartes-qr", libelle: "Cartes QR", chemin: "/qr-codes/cartes-apporteurs" }]),
       ],
     },
     {
@@ -109,8 +121,26 @@ export function sectionsConsoleV10(o: {
         },
       ],
       autres: [
-        { cle: "documents", libelle: "Documents du contrat", chemin: "/apporteurs/documents" },
-        { cle: "modeles", libelle: "Modèles d'e-mails", chemin: "/apporteurs/modeles-emails" },
+        ...(o.peutContresigner === false
+          ? []
+          : [
+              {
+                cle: "documents",
+                libelle: "Documents du contrat",
+                chemin: "/apporteurs/documents",
+              },
+              {
+                cle: "modeles",
+                libelle: "Modèles d'e-mails",
+                chemin: "/apporteurs/modeles-emails",
+              },
+            ]),
+        {
+          cle: "reglages",
+          libelle: "Réglages",
+          chemin: "/apporteurs/interrupteurs",
+          aussi: ["/apporteurs/reglages"],
+        },
         // Écrans réservés aux administrateurs : les mêmes rôles que « facturer » (test des photos).
         ...(o.peutFacturer
           ? [{ cle: "photos", libelle: "Photos", chemin: "/apporteurs/photos" }]
@@ -151,7 +181,7 @@ export function sectionsConsoleV10(o: {
       autres: [],
     });
   }
-  return sections;
+  return o.rubriqueOuverte === false ? sections.filter((s) => s.cle === "challenges") : sections;
 }
 
 export function hrefDe(base: string, p: PageBarre): string {

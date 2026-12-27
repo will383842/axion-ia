@@ -29,14 +29,6 @@ const e = (
 
 export const ECARTS_ARGENT_ATTENDUS: readonly EcartAttendu[] = [
   e(
-    "examen",
-    "nouveau",
-    "aucun-delai-promis",
-    "A-04",
-    "3-D",
-    "La phrase de vérification de la ligne en examen annonce « au plus tard le … ».",
-  ),
-  e(
     "reprise_apres_versement",
     "console",
     "verse",
