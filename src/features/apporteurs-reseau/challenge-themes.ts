@@ -51,9 +51,13 @@ export interface KitDuMois {
 
 /** Le message à copier : la phrase du mois, l'offre, et le lien d'intérêt dit clairement. */
 const message = (phrase: string) =>
-  `Bonjour, ${phrase} Axion-IA.com propose un premier échange gratuit, en visio ou au téléphone, ` +
-  "sans engagement. Je présente des entreprises à Axion-IA.com, et Axion-IA.com me rémunère si un " +
-  "contrat en découle. Voulez-vous que je vous transmette le lien ?";
+  [
+    "Bonjour,",
+    phrase,
+    "Axion-IA.com propose un premier échange gratuit, en visio ou au téléphone, sans engagement.",
+    "Je présente des entreprises à Axion-IA.com, et Axion-IA.com me rémunère si un contrat en découle.",
+    "Voulez-vous que je vous transmette le lien ?",
+  ].join(" ");
 
 const THEMES: Readonly<Record<string, Theme>> = {
   "2027-01": {
