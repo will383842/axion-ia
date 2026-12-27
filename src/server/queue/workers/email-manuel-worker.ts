@@ -374,8 +374,17 @@ export function adaptateurEmailManuel(payload: Record<string, unknown>) {
       }
       // Trace durable d'un effacement. Lecture impossible : l'erreur remonte, rien ne part.
       const trace = await lireTrace(personne);
-      if (trace !== null) {
-        return retenir(ligne.id, `retenu au départ : trace d'effacement (${trace})`);
+      if (trace === "effacement") {
+        return retenir(
+          ligne.id,
+          "retenu au départ : les informations sur cette personne ont été effacées",
+        );
+      }
+      if (trace === "opposition") {
+        return retenir(ligne.id, "retenu au départ : opposition sur une adresse de la personne");
+      }
+      if (trace === "inconnu") {
+        return retenir(ligne.id, "retenu au départ : traces d'effacement à vérifier");
       }
       // Information due (art. 14) : sans origine connue (personne effacée, doute), rien ne part,
       // bloc présent ou non ; avec une origine, le rendu figé doit porter le bloc.

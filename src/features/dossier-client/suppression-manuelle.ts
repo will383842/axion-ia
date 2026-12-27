@@ -635,18 +635,18 @@ export async function supprimerManuellement(
     };
   }
   // Client retiré : une trace par contact, seulement s'il est déjà opposé ou effacé.
-  const contacts =
-    args.type === "client"
-      ? await prisma.clientContact.findMany({
-          where: { clientId: args.id },
-          select: { id: true, adresses: { select: { email: true } } },
-        })
-      : [];
   const traces =
     args.type === "client"
       ? await preparerTraces(
-          contacts.map((c) => ({
-            depart: { contactId: c.id, adresses: c.adresses.map((a) => a.email) },
+          (
+            await base.$transaction(async (t) =>
+              (t as Tx).clientContact.findMany({
+                where: { clientId: args.id },
+                select: { id: true },
+              }),
+            )
+          ).map((c) => ({
+            depart: { contactId: c.id },
             regle: "si_interdite" as const,
             origine: "retrait_client",
             cibleId: c.id,

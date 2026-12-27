@@ -338,12 +338,8 @@ export async function retirerPersonne(
     return { ok: false, motif: "Cette validation ne vaut pas pour ce retrait : recommencez." };
   }
   // Trace seulement si la personne est déjà opposée ou effacée. Lue avant la transaction.
-  const adresses = await prisma.clientContactAdresse.findMany({
-    where: { contactId: args.contactId },
-    select: { email: true },
-  });
   const trace = await preparerTrace(
-    { contactId: args.contactId, adresses: adresses.map((a) => a.email) },
+    { contactId: args.contactId },
     { regle: "si_interdite", origine: "retrait_personne", cibleId: args.contactId },
   );
   return base.$transaction(
