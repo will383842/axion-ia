@@ -31,6 +31,7 @@
  */
 
 import { prisma } from "@/lib/prisma";
+import { ecrireTrace, preparerTrace } from "@/server/email-manuel/trace-effacement";
 
 import type { Tx } from "./base";
 import {
@@ -336,6 +337,15 @@ export async function retirerPersonne(
   if (contenu.t !== "personne" || contenu.i !== args.contactId || contenu.a !== args.acteurId) {
     return { ok: false, motif: "Cette validation ne vaut pas pour ce retrait : recommencez." };
   }
+  // Trace seulement si la personne est déjà opposée ou effacée. Lue avant la transaction.
+  const adresses = await prisma.clientContactAdresse.findMany({
+    where: { contactId: args.contactId },
+    select: { email: true },
+  });
+  const trace = await preparerTrace(
+    { contactId: args.contactId, adresses: adresses.map((a) => a.email) },
+    { regle: "si_interdite", origine: "retrait_personne", cibleId: args.contactId },
+  );
   return base.$transaction(
     async (t): Promise<ResultatRetrait> => {
       const tx = t as Tx;
@@ -363,6 +373,7 @@ export async function retirerPersonne(
             "Ce qui serait supprimé a changé depuis la première validation : relisez le bilan et recommencez.",
         };
       }
+      await ecrireTrace(tx, trace);
       await tx.clientContactAdresse.deleteMany({ where: { contactId: bilan.contactId } });
       const r = await tx.clientContact.deleteMany({
         where: { id: bilan.contactId, clientId: bilan.clientId },

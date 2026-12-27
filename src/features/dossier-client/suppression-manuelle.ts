@@ -39,6 +39,7 @@
  */
 
 import { prisma } from "@/lib/prisma";
+import { ecrireTrace, preparerTraces } from "@/server/email-manuel/trace-effacement";
 import { dechiffrerParole } from "@/lib/chiffrer-parole";
 
 import type { Tx } from "./base";
@@ -633,6 +634,25 @@ export async function supprimerManuellement(
       motif: "Cette validation ne vaut pas pour cette suppression : recommencez.",
     };
   }
+  // Client retiré : une trace par contact, seulement s'il est déjà opposé ou effacé.
+  const contacts =
+    args.type === "client"
+      ? await prisma.clientContact.findMany({
+          where: { clientId: args.id },
+          select: { id: true, adresses: { select: { email: true } } },
+        })
+      : [];
+  const traces =
+    args.type === "client"
+      ? await preparerTraces(
+          contacts.map((c) => ({
+            depart: { contactId: c.id, adresses: c.adresses.map((a) => a.email) },
+            regle: "si_interdite" as const,
+            origine: "retrait_client",
+            cibleId: c.id,
+          })),
+        )
+      : [];
   return base.$transaction(
     async (t): Promise<ResultatSuppression> => {
       const tx = t as Tx;
@@ -686,6 +706,7 @@ export async function supprimerManuellement(
             where: { id: { in: p.outboxRefuseIds }, clientId: args.id, statut: "refuse" },
           });
         }
+        await ecrireTrace(tx, traces.flat());
         if (p.contactIds.length > 0) {
           await tx.clientContactAdresse.deleteMany({ where: { contactId: { in: p.contactIds } } });
         }
