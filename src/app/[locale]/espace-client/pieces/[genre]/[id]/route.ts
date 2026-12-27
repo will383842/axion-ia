@@ -2,13 +2,18 @@
  * Espace client : ouvrir ou télécharger une pièce (ADR 0086, lot L7). Toute la décision est dans
  * `servirPiece`. Hors périmètre, hors rôle, annulée, mal formée ou absente : le même 404, octet pour octet.
  *
+ * Base en panne : l'écran d'échec, pour qui présente un cookie de session bien formé. Aux autres, le 404
+ * d'un espace éteint : la panne ne révèle pas que l'espace existe.
+ *
  * Aucune réponse ne se met en cache, redirection et 404 compris (`ENTETES_ESPACE_CLIENT`).
  */
 import { NextResponse, type NextRequest } from "next/server";
 
 import { dispositionDemandee } from "@/lib/content-disposition";
 import { refuserSiFerme, versPage } from "@/server/espace-client/acces/http";
+import { aFormeDeJeton } from "@/server/espace-client/acces/regles";
 import { lireSession, type MembreConnecte } from "@/server/espace-client/acces/session";
+import { lireInterrupteur } from "@/server/espace-client/interrupteur";
 import { CHEMIN_DOCUMENTS_ECHEC } from "@/server/espace-client/lecture/types";
 import { servirPiece } from "@/server/espace-client/pieces/servir";
 import {
@@ -22,18 +27,24 @@ export async function GET(
   { params }: { params: Promise<{ locale: string; genre: string; id: string }> },
 ): Promise<NextResponse> {
   const { locale, genre, id } = await params;
-  const ferme = await refuserSiFerme(locale);
+  const jeton = requete.cookies.get(COOKIE_SESSION)?.value;
+  const connu = aFormeDeJeton(jeton);
+  const ferme = await refuserSiFerme(locale, connu ? versPage(CHEMIN_DOCUMENTS_ECHEC) : null);
   if (ferme) return ferme;
 
   let membre: MembreConnecte | null;
   try {
-    membre = await lireSession(requete.cookies.get(COOKIE_SESSION)?.value);
+    membre = await lireSession(jeton);
   } catch (e) {
     // Base en panne : l'écran d'échec de l'espace. Le nom de l'erreur seulement, jamais son message.
     console.error(`[espace-client] session illisible : ${e instanceof Error ? e.name : "erreur"}`);
     return versPage(CHEMIN_DOCUMENTS_ECHEC);
   }
-  if (membre === null) return versPage(CHEMIN_DEMANDER);
+  if (membre === null) {
+    // `lireSession` relit l'interrupteur, et ne dit pas s'il l'a trouvé fermé ou illisible.
+    const panne = connu && (await lireInterrupteur()) === "illisible";
+    return versPage(panne ? CHEMIN_DOCUMENTS_ECHEC : CHEMIN_DEMANDER);
+  }
 
   const r = await servirPiece(membre, {
     genre,

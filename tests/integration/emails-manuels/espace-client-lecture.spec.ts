@@ -770,9 +770,11 @@ describe("servir une pièce", () => {
     await ouvrir(m, p, "?dl=1");
     const { numero: num } = await prisma.documentGenere.findUniqueOrThrow({ where: { id: p.id } });
     const cleAttendue = `documents/${new Date().getFullYear()}/convention/${num}.pdf`;
-    expect(d.signer.mock.calls.map(([k, s, o]) => [k, s, o.fichier.disposition])).toEqual([
-      [cleAttendue, 120, "inline"],
-      [cleAttendue, 120, "attachment"],
+    expect(
+      d.signer.mock.calls.map(([k, s, o]) => [k, s, o.fichier.disposition, o.cacheControl]),
+    ).toEqual([
+      [cleAttendue, 120, "inline", "private, no-store"],
+      [cleAttendue, 120, "attachment", "private, no-store"],
     ]);
     const ligne = {
       pieceType: "convention",
@@ -905,6 +907,55 @@ describe("servir une pièce", () => {
       expect(JSON.stringify(erreurs.mock.calls)).not.toContain(table);
     },
   );
+
+  describe("interrupteur illisible", () => {
+    const renommer = (de: string, vers: string) =>
+      prisma.$executeRawUnsafe(`ALTER TABLE ${de} RENAME TO ${vers}`);
+    async function sansReglages<T>(faire: () => Promise<T>): Promise<T> {
+      await renommer("settings", "settings_en_panne");
+      try {
+        return await faire();
+      } finally {
+        await renommer("settings_en_panne", "settings");
+      }
+    }
+
+    it("le membre voit l'écran d'échec ; sans session bien formée, le 404 d'un espace éteint", async () => {
+      const [m, p] = [await membre(a), await convention(a)];
+      const sansSession = { ...m, jeton: "" };
+      const [au, anonyme] = await sansReglages(async () => [
+        await ouvrir(m, p),
+        await ouvrir(sansSession, p),
+      ]);
+      expect([au.statut, au.vers, au.corps]).toEqual([303, ECHEC, ""]);
+      expect(d.signer).not.toHaveBeenCalled();
+      await regler("eteint");
+      const eteint = await ouvrir(m, p);
+      expect(eteint.statut).toBe(404);
+      expect(anonyme).toEqual(eteint);
+      expect(await ouvrir(sansSession, p)).toEqual(eteint);
+    });
+
+    it("panne ou extinction pendant la requête : l'échec, ou le 404 ; jamais la pièce", async () => {
+      const [m, p] = [await membre(a), await convention(a)];
+      d.existe.mockImplementationOnce(async () => {
+        await renommer("settings", "settings_en_panne");
+        return true;
+      });
+      try {
+        expect((await ouvrir(m, p)).vers).toBe(ECHEC);
+      } finally {
+        await renommer("settings_en_panne", "settings");
+      }
+      d.existe.mockImplementationOnce(async () => {
+        await regler("eteint");
+        return true;
+      });
+      expect((await ouvrir(m, p)).statut).toBe(404);
+      expect(d.signer).not.toHaveBeenCalled();
+      expect(await ouvertures(m)).toEqual([]);
+    });
+  });
 
   it("membre retiré entre la liste et le clic : renvoyé vers la demande de lien", async () => {
     const [m, p] = [await membre(a), await devis(a)];
