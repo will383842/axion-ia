@@ -120,7 +120,7 @@
           }
         ],
         "points": [
-          "Non : vous pouvez l'ignorer sans aucune conséquence sur votre contrat.",
+          "Participer est libre : vous pouvez continuer à présenter des entreprises à votre rythme.",
           "Aucun objectif ne vous est assigné, même pendant la période.",
           "Il n'y a pas de rang entre apporteurs et aucun nom n'est affiché."
         ]
@@ -151,16 +151,17 @@
           }
         ],
         "paragraphes": [
-          "Lisez les dates, le nombre de journées demandé et l'éventuelle date limite de paiement. Ces trois points décident du résultat.",
-          "La version 2.11 du contrat ne prévoit pas les primes : il faut un avenant signé. Sans lui, aucune prime n'est validée à votre nom.",
-          "La page du règlement reste lisible après la fin : gardez-la comme référence."
-        ]
+          "Lisez les dates, le nombre de journées demandé et l'éventuelle date limite de paiement.",
+          "Avec la version 2.11 du contrat, un avenant signé ajoute les primes à votre contrat : signez-le pour que vos primes soient validées.",
+          "La page du règlement reste lisible après la fin."
+        ],
+        "dessin": "contrat"
       }
     },
     {
       "id": "absent",
-      "intertitre": "Que ne trouverez-vous pas sur cette page publique ?",
-      "accent": "trouverez",
+      "intertitre": "Où lire les montants en cours ?",
+      "accent": "montants",
       "fond": "mocha",
       "bloc": {
         "type": "paragraphes",
@@ -176,9 +177,10 @@
           }
         ],
         "paragraphes": [
-          "Aucune somme : elle change d'un challenge à l'autre et un chiffre ancien vous tromperait.",
-          "Aucune règle en cours non plus. Elle se lit là où elle est tenue à jour, dans votre espace."
-        ]
+          "Les montants changent d'un challenge à l'autre : ils se lisent dans votre espace, là où ils sont tenus à jour.",
+          "Cette page explique le principe, l'espace apporteur donne la règle du moment."
+        ],
+        "dessin": "ecran"
       }
     },
     {
@@ -222,7 +224,8 @@
           }
         ],
         "paragraphes": [
-          "C'est l'offre la plus simple à faire connaître : une journée, chez le client. Axion-IA.com en explique le prix et le contenu. Les autres ventes gardent leur commission et n'entrent pas dans le décompte."
+          "C'est l'offre la plus simple à faire connaître : une journée chez le client.",
+          "Axion-IA.com en explique le prix et le contenu. Les autres ventes gardent leur commission et n'entrent pas dans le décompte."
         ]
       }
     },
@@ -248,22 +251,54 @@
           {
             "titre": "Un grossiste alimentaire",
             "texte": "Il fixe sa journée après les fêtes : sa facture peut tomber dans la période suivante.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "quai"
           },
           {
             "titre": "Une maison de retraite associative",
             "texte": "Son conseil se réunit à dates fixes, et la décision attend la prochaine séance.",
-            "taille": "association-collectivite"
+            "taille": "association-collectivite",
+            "dessin": "reunion"
           }
         ]
       }
     }
   ],
-  "questionsIntertitre": "Quels cas limites faut-il connaître ?",
+  "questionsIntertitre": "Des questions sur les challenges d'apporteurs ?",
   "questions": [
     {
-      "question": "Une journée facturée après le dernier jour compte-t-elle ?",
-      "reponse": "Non. Le critère est la date de facture dans la période. La commission, elle, suit sa propre règle.",
+      "question": "Qu'est-ce qu'un challenge d'apporteur d'affaires ?",
+      "reponse": "C'est une invitation libre, avec un règlement et des dates, liée à des Journées IA facturées puis payées. Sa prime s'ajoute à la commission habituelle.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.6"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/challenge-regles.ts",
+          "citation": "Un challenge est une INVITATION LIBRE"
+        }
+      ]
+    },
+    {
+      "question": "Faut-il s'inscrire à un challenge d'apporteur pour y participer ?",
+      "reponse": "Lisez le règlement publié dans votre espace : il dit comment participer. Vous restez libre, et aucun objectif n'est imposé à qui que ce soit.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.6"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/challenge-regles.ts",
+          "citation": "Un challenge est une INVITATION LIBRE"
+        }
+      ]
+    },
+    {
+      "question": "Comment obtenir une prime en plus de sa commission d'apporteur ?",
+      "reponse": "Présentez des entreprises qui achètent La Journée IA : les factures établies dans la période du challenge et payées en entier comptent selon le règlement.",
       "sources": [
         {
           "type": "site",
@@ -273,8 +308,8 @@
       ]
     },
     {
-      "question": "Faut-il attendre le prochain challenge pour présenter quelqu'un ?",
-      "reponse": "Non. La commission ne dépend d'aucun challenge, et un dirigeant prêt maintenant ne gagne rien à attendre.",
+      "question": "Les challenges d'apporteur sont-ils obligatoires pour toucher la commission ?",
+      "reponse": "Non. La commission ne dépend d'aucun challenge : elle est due quand le client a payé toute sa facture, que vous participiez ou pas.",
       "sources": [
         {
           "type": "plan12A",
@@ -283,6 +318,43 @@
         {
           "type": "plan12A",
           "ref": "A.3"
+        }
+      ]
+    },
+    {
+      "question": "Où voir les dates et les règles d'un challenge en cours ?",
+      "reponse": "Dans votre espace apporteur, sur la page du règlement, qui reste consultable après la fin du challenge. Commencez par lire les dates et conditions.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.7"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/challenge-regles.ts",
+          "citation": "Un challenge est une INVITATION LIBRE"
+        }
+      ]
+    },
+    {
+      "question": "Une entreprise présentée avant le challenge peut-elle compter pour la prime ?",
+      "reponse": "Le critère est la date de la facture de sa Journée IA dans la période, si l'entreprise vous est attribuée. Le règlement précise les autres conditions.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/challenge-regles.ts",
+          "citation": "facturees_dans_la_periode"
+        }
+      ]
+    },
+    {
+      "question": "Les noms des apporteurs sont-ils affichés pendant un challenge ?",
+      "reponse": "Non, aucun nom n'est affiché et aucun rang n'est établi : chacun avance à son rythme, avec les entreprises qu'il connaît, sans objectif à tenir.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/challenge-regles.ts",
+          "citation": "aucun objectif imposé, aucun classement nominatif"
         }
       ]
     }
@@ -305,7 +377,7 @@
   "appel": {
     "intertitre": "Voulez-vous voir comment un règlement se lit ?",
     "accent": "règlement",
-    "texte": "Posez la question en rendez-vous, avant de signer quoi que ce soit."
+    "texte": "Prenez rendez-vous : nous ouvrons avec vous un exemple de règlement et répondons à vos questions."
   },
   "avantages": ["espace-personnel", "liberte"],
   "droit": [
@@ -315,5 +387,10 @@
       "luLe": "2026-12-27",
       "relecteurs": ["Relecture à faire (première)", "Relecture à faire (seconde)"]
     }
-  ]
+  ],
+  "challenges": {
+    "intertitre": "Envie d'ajouter une prime à vos commissions ?",
+    "accent": "prime",
+    "texte": "Un challenge est une chance en plus : son règlement et ses dates sont dans votre espace, il porte sur des Journées IA facturées puis payées, et sa prime s'ajoute à la commission. Participation libre."
+  }
 }
