@@ -1,6 +1,6 @@
 /**
- * Notes de 1 à 5 : la page actuelle montre l'étoile, le portail 2027 la case chiffrée. L'échange se fait dans la
- * feuille du portail ; sans la classe `hidden`, la page actuelle montrerait les deux.
+ * Notes de 1 à 5 : la page actuelle montre l'étoile, le portail 2027 la case chiffrée. L'échange se fait dans les
+ * feuilles du portail ; sans la classe `hidden`, la page actuelle montrerait les deux.
  */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -29,8 +29,11 @@ describe("notes de 1 à 5 : étoile sur la page actuelle, chiffre sur le portail
     expect(classesDe(renderToStaticMarkup(<BoutsEchelle />), "rate-e")).toContain("hidden");
   });
 
-  it("la feuille du portail 2027 échange l'étoile et le chiffre", () => {
-    const css = readFileSync(resolve(process.cwd(), "public/refonte/pages/portail.css"), "utf8");
-    for (const repere of ["note-etoile", "note-chiffre", "rate-e"]) expect(css).toContain(repere);
+  it("les feuilles du portail 2027 cachent l'étoile et montrent le chiffre et les bouts", () => {
+    const feuille = (nom: string) =>
+      readFileSync(resolve(process.cwd(), "public/refonte/pages", nom), "utf8");
+    expect(feuille("portail.css")).toMatch(/\.esp \.note-etoile\s*\{\s*display:\s*none/);
+    expect(feuille("portail.css")).toMatch(/\.esp \.note-chiffre\s*\{\s*display:\s*inline/);
+    expect(feuille("espaces-connectes.css")).toMatch(/\.esp \.rate-e\s*\{\s*display:\s*flex/);
   });
 });
