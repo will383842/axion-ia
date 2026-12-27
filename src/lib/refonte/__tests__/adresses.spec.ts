@@ -58,6 +58,7 @@ describe("adresses des pages de la refonte", () => {
       "avis-collaborateur",
       "espace-formateur",
       "espace-ressources",
+      "espace-client",
       "confirmation-newsletter",
       "verifier-attestation",
       "questionnaire-client",

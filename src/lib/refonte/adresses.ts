@@ -329,6 +329,11 @@ export const ADRESSES_REFONTE: Readonly<Record<PageRefonte, AdresseRefonte>> = {
     libelle: "Espace ressources (accès par jeton)",
     modifiable: false,
   },
+  "espace-client": {
+    chemin: "/fr/espace-client/demander-acces",
+    libelle: "Espace client (accès par lien personnel)",
+    modifiable: false,
+  },
   "verifier-attestation": {
     chemin: "/fr",
     libelle: "Vérifier une attestation (page à jeton, lien vers l'accueil)",

@@ -10,11 +10,12 @@ import { Feuille } from "./Feuille";
 import { Picto } from "./Pictos";
 import { LIBELLE_ROLE, ROLES, type CadreEspace, type RoleEspace } from "./types";
 
+/** Ce que chaque rôle voit en V1 (`pieces-visibles.ts`). Inviter et retirer viennent avec le lot L10. */
 const DROITS: Readonly<Record<RoleEspace, string>> = {
-  responsable: "voit tout, invite et retire des personnes.",
+  responsable: "voit les prestations et tous les documents.",
   facturation: "voit les prestations, les devis, les factures et les conventions.",
-  formation_rh: "voit les prestations, les conventions, les attestations et les livrables.",
-  lecteur: "voit les prestations et les livrables.",
+  formation_rh: "voit les prestations, les conventions et les certificats de réalisation.",
+  lecteur: "voit les prestations.",
 };
 
 export interface PersonneEspace {
@@ -26,8 +27,8 @@ export interface PersonneEspace {
   readonly vous?: boolean;
   readonly enAttente?: boolean;
   readonly derniereConnexion?: string;
-  /** Adresse qui ouvre la feuille de cette personne. */
-  readonly gererHref: string;
+  /** Adresse qui ouvre la feuille de cette personne. Absente : la ligne se lit, sans se gérer (V1). */
+  readonly gererHref?: string;
 }
 
 /** La feuille ouverte. Les actions sont des emplacements : le lot L10 y pose ses formulaires. */
@@ -53,11 +54,14 @@ export type FeuilleCompte =
 
 export interface CompteProps {
   cadre: CadreEspace;
-  adresseEntreprise: string;
+  /** `null` : la fiche n'en porte pas. */
+  adresseEntreprise: string | null;
   profil: { readonly nom: string; readonly email: string };
-  /** Vide ou ignorée pour les autres rôles que Responsable. */
+  /** Absente en V1 (lot L10) : la page montre « Mon rôle ». Ignorée pour les autres rôles que Responsable. */
   personnes?: readonly PersonneEspace[];
   inviterHref?: string;
+  /** « Demander un lien » : une autre entreprise s'ouvre par son propre lien. Montré à TOUS, sans rien révéler. */
+  demanderLienHref: string;
   confirmation?: { readonly genre: "invitation" | "retrait"; readonly nom: string };
   droitsOuverts?: boolean;
   feuille?: FeuilleCompte;
@@ -77,32 +81,43 @@ function Section({ titre, children }: { titre: string; children: ReactNode }) {
 
 function LignePersonne({ personne: p }: { personne: PersonneEspace }) {
   const nom = p.vous ? `${p.nom} (vous)` : p.nom;
-  return (
-    <li>
-      <a className="pers" href={p.gererHref}>
-        <span className={`ini ${p.vous ? "" : "gr"}`} aria-hidden="true">
-          {p.enAttente ? <Picto nom="mail" /> : p.initiales}
-        </span>
-        <span className="grow">
-          <b>{nom}</b>
-          {p.enAttente ? (
-            <Etiquette ton="att" picto="clock">
-              Invitation envoyée
-            </Etiquette>
-          ) : (
-            <Etiquette ton="neu" picto={p.role === "responsable" ? "shield" : "user"}>
-              {LIBELLE_ROLE[p.role]}
-            </Etiquette>
-          )}
-          {!p.enAttente && p.derniereConnexion ? (
-            <span className="sub">{`Dernière connexion\u00a0: ${p.derniereConnexion}`}</span>
-          ) : null}
-          <span className="sr">, gérer</span>
-        </span>
+  const contenu = (
+    <>
+      <span className={`ini ${p.vous ? "" : "gr"}`} aria-hidden="true">
+        {p.enAttente ? <Picto nom="mail" /> : p.initiales}
+      </span>
+      <span className="grow">
+        <b>{nom}</b>
+        {p.enAttente ? (
+          <Etiquette ton="att" picto="clock">
+            Invitation envoyée
+          </Etiquette>
+        ) : (
+          <Etiquette ton="neu" picto={p.role === "responsable" ? "shield" : "user"}>
+            {LIBELLE_ROLE[p.role]}
+          </Etiquette>
+        )}
+        {!p.enAttente && p.derniereConnexion ? (
+          <span className="sub">{`Dernière connexion\u00a0: ${p.derniereConnexion}`}</span>
+        ) : null}
+        {p.gererHref ? <span className="sr">, gérer</span> : null}
+      </span>
+      {p.gererHref ? (
         <span className="chev">
           <Picto nom="chev" />
         </span>
-      </a>
+      ) : null}
+    </>
+  );
+  return (
+    <li>
+      {p.gererHref ? (
+        <a className="pers" href={p.gererHref}>
+          {contenu}
+        </a>
+      ) : (
+        <div className="pers">{contenu}</div>
+      )}
     </li>
   );
 }
@@ -253,8 +268,9 @@ export function Compte({
   cadre,
   adresseEntreprise,
   profil,
-  personnes = [],
+  personnes,
   inviterHref,
+  demanderLienHref,
   confirmation,
   droitsOuverts = false,
   feuille,
@@ -291,7 +307,7 @@ export function Compte({
         <div>
           <Section titre={cadre.entreprise}>
             <div className="card">
-              <p className="ligne-adr">{adresseEntreprise}</p>
+              {adresseEntreprise ? <p className="ligne-adr">{adresseEntreprise}</p> : null}
               <p className="suite-l">
                 <a className="lnk" href={ecrire}>
                   Signaler une modification
@@ -299,7 +315,7 @@ export function Compte({
               </p>
             </div>
           </Section>
-          {responsable ? (
+          {responsable && personnes ? (
             <Section titre="Les personnes de l’espace">
               <div className="card card-pers">
                 <ul>
@@ -321,13 +337,23 @@ export function Compte({
           ) : (
             <Section titre="Mon rôle">
               <div className="card">
-                <Etiquette ton="neu" picto="user">
+                <Etiquette ton="neu" picto={responsable ? "shield" : "user"}>
                   {LIBELLE_ROLE[cadre.role]}
                 </Etiquette>
               </div>
               <QuiPeutQuoi ouvert={droitsOuverts} />
             </Section>
           )}
+          <Section titre="Une autre entreprise">
+            <div className="card">
+              <p className="m">
+                Vous suivez une autre entreprise&nbsp;?{" "}
+                <a className="lnk" href={demanderLienHref}>
+                  Demandez un lien.
+                </a>
+              </p>
+            </div>
+          </Section>
         </div>
         <div className="col-d fixe">
           <Section titre="Mon profil">

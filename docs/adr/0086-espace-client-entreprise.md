@@ -166,7 +166,7 @@ Il faut une migration additive (par exemple `retiree_le` et l'origine de l'adres
 7. **Adresse changée** : une action, pas un motif. L'ancien accès a sa ligne `membre_retire` (`retrait`), le nouveau sa ligne `adresse_changee`. Rouvrir un accès écrit en plus `membre_invite`, avec le rôle : quelqu'un qui n'entrait plus entre de nouveau.
 8. **`lien_envoye`** veut dire « créé et confié à l'envoi ». L'échec d'un e-mail se lit au journal des e-mails.
 9. **Lecture** : 50 dernières lignes dans l'onglet de la fiche, droit `gerer_espace_client`. L'entreprise ne voit jamais ce journal. L'export d'une personne rend les lignes de ses propres accès, sans l'identifiant de l'auteur.
-10. **Sans émetteur pour l'instant** : `piece_ouverte` (avec le type et l'identifiant de la pièce) et `changement_espace` (reporté, voir L7).
+10. **Émetteurs** : `piece_ouverte` (avec le type et l'identifiant de la pièce) vient du téléchargement (L7). `changement_espace` n'en a aucun (reporté, voir L7).
 
 ## Précisions apportées par L7 : sessions
 

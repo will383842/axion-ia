@@ -60,10 +60,10 @@ const ALLOWED_PATTERNS: ReadonlyArray<RegExp> = [
   /^src\/app\/\[locale\]\/espace-formateur\/sessions\//,
   /^src\/components\/espace-formateur\/Emargement/,
   // Espace client entreprise (ADR 0086, lot L4) : les services d'accès (liens, sessions, membres) lisent
-  // du domaine la règle unique des rôles et l'empreinte des jetons ; la page d'accueil, le nom des rôles.
-  // Restreint aux services d'accès et à cette page : une nouvelle page qui lit le domaine se déclare.
-  /^src\/server\/espace-client\/acces\//,
-  /^src\/app\/\[locale\]\/espace-client\/page\.tsx$/,
+  // du domaine la règle unique des rôles et l'empreinte des jetons. Lot L7 : la lecture et le téléchargement
+  // appliquent son périmètre et sa liste blanche de pièces, qu'il ne faut surtout pas recopier.
+  // Aucune PAGE de l'espace n'y figure : elles ne connaissent que le contrat de lecture.
+  /^src\/server\/espace-client\/(?:acces|lecture|pieces|__tests__)\//,
   /^src\/app\/\[locale\]\/verifier-attestation\//,
   /^src\/app\/api\/qualiopi\//,
   /^src\/components\/admin\/qualiopi\//,

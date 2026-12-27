@@ -1,4 +1,4 @@
-/** Pages de l'espace client (ADR 0086, lot L4) : fermées = 404, jamais de jeton, textes et formulaires. */
+/** Pages d'ACCÈS de l'espace client (ADR 0086, lot L4 ; les autres : `pages-lecture.spec.tsx`) : fermées = 404, jamais de jeton, textes et formulaires. */
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -26,7 +26,6 @@ vi.mock("@/server/espace-client/acces/session", () => ({ lireSession: d.session 
 import AccesInvalide from "../acces-invalide/page";
 import Entrer from "../acces/entrer/page";
 import Demander from "../demander-acces/page";
-import Accueil from "../page";
 
 const args = (etat?: string, locale = "fr") => ({
   params: Promise.resolve({ locale }),
@@ -37,7 +36,6 @@ const PAGES: ReadonlyArray<readonly [string, Page]> = [
   ["entrer", Entrer],
   ["accès invalide", AccesInvalide],
   ["demander", Demander],
-  ["accueil", Accueil],
 ];
 const html = async (page: Page, etat?: string) => renderToStaticMarkup(await page(args(etat)));
 const texte = (h: string) =>
@@ -97,15 +95,6 @@ describe("contenu", () => {
     const t = texte(await html(AccesInvalide, "patientez"));
     expect(t).toContain("Ouvrez de nouveau le lien reçu par e-mail.");
     expect(t).not.toContain("Attendez une minute");
-  });
-
-  it("accueil sans session valide : demander un lien", async () => {
-    d.session.mockResolvedValue(null);
-    await expect(Accueil(args())).rejects.toThrow("vers /fr/espace-client/demander-acces");
-    d.session.mockResolvedValue({ role: "lecteur", personne: "A", entreprise: "B" });
-    expect(await html(Accueil)).toContain(
-      '<form action="/fr/espace-client/quitter" method="post">',
-    );
   });
 
   it("demander : libellé relié au champ, erreur reliée et annoncée", async () => {

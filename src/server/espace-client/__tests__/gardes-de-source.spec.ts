@@ -4,9 +4,10 @@
  *   1. un seul chemin vers une session et son cookie, limité en débit ; aucune session n'est prolongée ni
  *      passée à un autre membre (pas de changement d'espace en V1) ;
  *   2. la demande de lien n'a, avant sa réponse, aucun moyen de chercher une adresse ;
- *   3. les services d'accès ne lisent aucune pièce, aucun devis, aucun stagiaire ;
+ *   3. les services d'accès ne lisent aucune pièce, aucun devis, aucun stagiaire ; la lecture et le
+ *      téléchargement (L7) ont leur propre liste fermée ;
  *   4. tout POST contrôle l'origine avant d'agir, et ne répond que par `http.ts` (`no-store`) ;
- *   5. rien n'allume l'interrupteur ; toute page et toute route de l'espace le lit en premier.
+ *   5. rien n'allume l'interrupteur ; toute page et toute route de l'espace le lit en premier, puis la session.
  */
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
@@ -249,7 +250,7 @@ describe("les formulaires de l'espace", () => {
   });
 });
 
-describe("cloisonnement des services d'accès", () => {
+describe("cloisonnement des services", () => {
   const PERMIS = new Set([
     // Le nom du compte qui a fait le geste, pour le journal affiché à la console.
     "adminUser",
@@ -271,13 +272,40 @@ describe("cloisonnement des services d'accès", () => {
     "espaceClientSession",
     "setting",
   ]);
+  const LUS_EN_L7 = [
+    // Le passage en entreprise et la bascule inter : deux traces, en lecture.
+    "activityLog",
+    "auditMission",
+    "client",
+    "clientFusion",
+    "coachingContract",
+    "devis",
+    "documentGenere",
+    // Y a-t-il un lien de signature encore valable ? Jamais le jeton.
+    "documentSignatureToken",
+    "enrollment",
+    "espaceClientMembre",
+    "factureFormation",
+    "projet",
+    "projetDevis",
+    "trainingSession",
+  ];
   const modeles = (source: string) =>
     [...source.matchAll(/\b(?:tx|prisma|db)\s*\.\s*([a-z]\w*)/g)].map((m) => m[1] as string);
 
-  it("ils ne touchent qu'aux accès et à la personne", () => {
-    const lus = sous(SERVICES).flatMap((f) => modeles(code(f)));
+  const estLecture = (f: string) => /\/espace-client\/(?:lecture|pieces)\//.test(f);
+  const modelesDe = (fichiers: string[]) =>
+    [...new Set(fichiers.flatMap((f) => modeles(code(f))))].sort();
+
+  it("les accès ne touchent qu'aux accès et à la personne", () => {
+    const lus = modelesDe(sous(SERVICES).filter((f) => !estLecture(f)));
     expect(lus).toContain("espaceClientLien");
-    expect([...new Set(lus)].filter((m) => !PERMIS.has(m))).toEqual([]);
+    expect(lus.filter((m) => !PERMIS.has(m))).toEqual([]);
+  });
+
+  // Une table de plus se déclare ICI : jamais un stagiaire, une évaluation, un émargement, un message ou une note.
+  it("la lecture et le téléchargement : leur liste fermée, en égalité exacte", () => {
+    expect(modelesDe(sous(SERVICES).filter(estLecture))).toEqual(LUS_EN_L7);
   });
 
   it("contre-témoin", () => {
@@ -297,8 +325,9 @@ describe("le journal des accès", () => {
     expect(clients("await tracerAcces(prisma, { action })")).toEqual(["prisma"]);
   });
 
-  it("aucun émetteur pour une pièce ouverte ni un changement d'espace, avant leur lot", () => {
-    expect(appelants(/action: "(?:piece_ouverte|changement_espace)"/)).toEqual([]);
+  it("une pièce ouverte se trace au téléchargement seulement ; aucun changement d'espace en V1", () => {
+    expect(appelants(/action: "piece_ouverte"/)).toEqual([`${SERVICES}/pieces/servir.ts`]);
+    expect(appelants(/action: "changement_espace"/)).toEqual([]);
   });
 });
 
@@ -311,7 +340,37 @@ describe("l'interrupteur", () => {
   });
 
   const entrees = sous(ROUTES).filter((f) => /(?:page|route)\.tsx?$/.test(f));
-  it("toutes les entrées sont connues", () => expect(entrees).toHaveLength(8));
+  it("toutes les entrées sont connues", () => {
+    expect(entrees.map((f) => f.slice(ROUTES.length + 1)).sort()).toEqual([
+      "acces-invalide/page.tsx",
+      "acces/[jeton]/route.ts",
+      "acces/entrer/page.tsx",
+      "acces/valider/route.ts",
+      "compte/page.tsx",
+      "demander-acces/envoi/route.ts",
+      "demander-acces/page.tsx",
+      "documents/page.tsx",
+      "page.tsx",
+      "pieces/[genre]/[id]/route.ts",
+      "prestations/[cle]/page.tsx",
+      "quitter/partout/route.ts",
+      "quitter/route.ts",
+    ]);
+  });
+
+  it.each(["page.tsx", "documents/page.tsx", "prestations/[cle]/page.tsx", "compte/page.tsx"])(
+    "%s : l'espace ouvert, puis la session, puis seulement les lectures",
+    (f) => {
+      const c = code(`${ROUTES}/${f}`);
+      const corps = c.slice(c.indexOf("export default async function"));
+      const rangs = [/exigerEspaceOuvert\(/, /lireSession\(/, /lire(?:Mes|Ma|Mon)\w+\(/].map((m) =>
+        corps.search(m),
+      );
+      expect(rangs.every((r) => r > 0)).toBe(true);
+      expect([...rangs].sort((a, b) => a - b)).toEqual(rangs);
+      expect(c).not.toMatch(/@\/lib\/prisma|server\/qualiopi/);
+    },
+  );
 
   it.each(entrees)("%s le lit avant toute autre attente", (f) => {
     const corps =
