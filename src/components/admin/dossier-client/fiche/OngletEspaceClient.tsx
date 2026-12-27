@@ -641,7 +641,8 @@ function BlocRapport<L extends { readonly id: string }>({
       )}
       {rapport.borne ? (
         <p className={`mt-[var(--space-admin-2)] ${texteCls} ${mutedCls}`}>
-          Seules les plus récentes ont été comparées : il peut en manquer.
+          Recherche arrêtée aux {rapport.plafond.toLocaleString("fr-FR")} lignes les plus récentes :
+          il peut en manquer.
         </p>
       ) : null}
     </section>

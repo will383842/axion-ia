@@ -83,7 +83,7 @@ const OUVERT: EspaceDeLaFiche = {
   ],
   propose: "a2",
 };
-const VIDE = { lignes: [], total: 0, borne: false };
+const VIDE = { lignes: [], total: 0, borne: false, plafond: 10_000 };
 const RAPPORTS = {
   inscriptions: {
     lignes: [
@@ -98,11 +98,13 @@ const RAPPORTS = {
     ],
     total: 24,
     borne: true,
+    plafond: 10_000,
   },
   pieces: {
     lignes: [{ id: "f1", genre: "facture", numero: "FAC-1", date: JOUR, raison: "même SIREN" }],
     total: 1,
     borne: false,
+    plafond: 10_000,
   },
 };
 
@@ -150,12 +152,14 @@ describe("onglet Espace client", () => {
       "Et 23 autres.",
       "il peut en manquer",
     ]) {
-      expect(texte).toContain(attendu);
+      expect(texte.replace(/\s+/g, " ")).toContain(attendu);
     }
     const gestes = new Set([...doc.querySelectorAll("form")].map((f) => f.getAttribute("action")));
     expect([...gestes].sort()).toEqual(
       ["/adresse", "/couper", "/inviter", "/renvoyer", "/retirer", "/role"].sort(),
     );
+    // Le plafond de sécurité est écrit, en clair.
+    expect(texte.replace(/\s+/g, " ")).toContain("aux 10 000 lignes les plus récentes");
     expect(doc.querySelector('a[href="/fr/console/qualiopi/sessions/s1"]')).not.toBeNull();
     expect(doc.querySelector('a[href="/fr/console/qualiopi/facturation/f1"]')).not.toBeNull();
     expect(doc.querySelector<HTMLInputElement>('[name="confirme"]')?.required).toBe(true);

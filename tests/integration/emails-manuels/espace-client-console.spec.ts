@@ -1315,6 +1315,244 @@ describe("rapports", () => {
     expect(pieces.lignes.find((l) => l.numero === horsEspace.numero)?.raison).toMatch(/fusionnée/);
   });
 
+  const devis = (clientId: string) =>
+    prisma.devis.create({
+      data: {
+        numero: numero(),
+        clientId,
+        statut: "envoye",
+        lignes: [],
+        mentionTva: "Essai",
+        dateValidite: new Date("2027-01-01"),
+        montantTotalHtCents: 1000,
+      } as never,
+      select: { id: true, numero: true },
+    });
+  const convention = (plus: Record<string, unknown>) =>
+    prisma.documentGenere.create({
+      data: {
+        type: "convention",
+        numero: numero(),
+        hashSha256: "0".repeat(64),
+        suppressionPrevueAt: new Date("2031-01-01"),
+        ...plus,
+      } as never,
+      select: { numero: true },
+    });
+  const fusionner = (absorbeId: string, absorbantId: string, sirenAbsorbeAvant: string | null) =>
+    prisma.clientFusion.create({
+      data: { absorbeId, absorbantId, parAdminId: ADMIN, motif: "essai", sirenAbsorbeAvant },
+    });
+  const raisons = async (clientId: string) =>
+    new Map(
+      (await lireRapportsEspaceClient(clientId)).pieces.lignes.map((l) => [l.numero, l.raison]),
+    );
+
+  it("session sans client, trouvée par son devis : c'est le devis qui est nommé", async () => {
+    const f = await fiche();
+    const dv = await devis(f.id);
+    const lien = /liée au devis de cette entreprise/;
+    for (const interEntreprises of [true, false]) {
+      const s = await session({ interEntreprises, devisId: dv.id });
+      const c = await convention({ sessionId: s.id });
+      expect((await raisons(f.id)).get(c.numero)).toMatch(lien);
+    }
+    const inter = await session({ interEntreprises: true, devisId: dv.id });
+    const fa = await facture({ sessionId: inter.id });
+    expect((await raisons(f.id)).get(fa.numero)).toMatch(lien);
+  });
+
+  it("en inter, le devis de la session n'écarte ni ne prouve : seule la facture parle", async () => {
+    const [f, autre] = [await fiche({ raisonSociale: `Orme ${MARQUE}` }), await fiche()];
+    const dv = await devis(autre.id);
+    const inter = await session({ interEntreprises: true, devisId: dv.id });
+    const parNom = await facture({ sessionId: inter.id, destinataireNom: `ORME ${MARQUE}` });
+    expect((await raisons(f.id)).get(parNom.numero)).toMatch(/même nom de destinataire/);
+    // En intra, le devis d'une autre entreprise l'emporte sur le nom.
+    const intra = await session({ interEntreprises: false, devisId: dv.id });
+    const ecartee = await facture({ sessionId: intra.id, destinataireNom: `ORME ${MARQUE}` });
+    // Au nom de l'autre société : elle n'est pas signalée ici.
+    const alAutre = await facture({ sessionId: inter.id, destinataireNom: autre.raisonSociale });
+    const vues = await raisons(f.id);
+    expect(vues.has(ecartee.numero)).toBe(false);
+    expect(vues.has(alAutre.numero)).toBe(false);
+  });
+
+  it("pièces sans client d'une fiche absorbée refusée, par session, devis ou mission", async () => {
+    const [siren, ancien] = [sirenValide(), sirenValide()];
+    const f = await fiche({ siren });
+    const refusee = await fiche({ siren: ancien });
+    const tierce = await fiche();
+    await fusionner(refusee.id, f.id, ancien);
+    const dv = await devis(refusee.id);
+    const mission = await prisma.auditMission.create({
+      data: {
+        numero: numero(),
+        clientId: refusee.id,
+        titre: "Audit d'essai",
+        dateDebut: new Date("2026-11-02"),
+        dateFin: new Date("2026-11-03"),
+        montantHtCents: 1000,
+      } as never,
+      select: { id: true },
+    });
+    const [intra, inter, parDevis] = [
+      await session({ interEntreprises: false, clientId: refusee.id }),
+      await session({ interEntreprises: true, clientId: refusee.id }),
+      await session({ interEntreprises: false, devisId: dv.id }),
+    ];
+    const chezTierce = await session({ interEntreprises: false, clientId: tierce.id });
+    const attendues = [
+      await facture({ devisId: dv.id }),
+      await facture({ auditMissionId: mission.id }),
+      await facture({ sessionId: intra.id }),
+      await facture({ sessionId: inter.id }),
+      await facture({ sessionId: inter.id, destinataireSiret: `${ancien}00011` }),
+      await facture({ devisId: dv.id, destinataireSiret: `${ancien}00011` }),
+      await convention({ sessionId: intra.id }),
+      await convention({ sessionId: inter.id }),
+      await convention({ sessionId: parDevis.id }),
+    ];
+    const ecartees = [
+      await facture({ devisId: dv.id, destinataireSiret: `${sirenValide()}00011` }),
+      await facture({ devisId: dv.id, sessionId: chezTierce.id }),
+    ];
+    const vues = await raisons(f.id);
+    for (const p of attendues) {
+      expect(vues.get(p.numero)).toMatch(/fiche fusionnée « .* » : SIREN différent, sans client/);
+    }
+    for (const p of ecartees) expect(vues.has(p.numero)).toBe(false);
+    await prisma.factureFormation.deleteMany({ where: { auditMissionId: mission.id } });
+    await prisma.auditMission.delete({ where: { id: mission.id } });
+  });
+
+  it("fiche absorbée refusée : la vraie cause est dite", async () => {
+    const siren = sirenValide();
+    const f = await fiche({ siren });
+    const cas = [
+      ["sans SIREN avant", await fiche({ siren }), null, /n'avait pas de SIREN avant la fusion$/],
+      ["autre SIREN", await fiche({ siren: sirenValide() }), sirenValide(), /: SIREN différent$/],
+      ["particulier", await fiche({ type: "particulier" }), null, /c'était un particulier$/],
+    ] as const;
+    for (const [, absorbee, avant] of cas) await fusionner(absorbee.id, f.id, avant);
+    // Même SIREN, mais absorbée par la fiche au SIREN différent : c'est celle-là qui bloque.
+    const enChaine = await fiche({ siren });
+    await fusionner(enChaine.id, cas[1][1].id, siren);
+    const attendus: Array<[string, RegExp]> = [];
+    for (const [, absorbee, , motif] of cas) {
+      attendus.push([(await devis(absorbee.id)).numero, motif]);
+    }
+    attendus.push([(await devis(enChaine.id)).numero, /même SIREN, mais venue par une autre/]);
+    const vues = await raisons(f.id);
+    for (const [n, motif] of attendus) expect(vues.get(n)).toMatch(motif);
+
+    const sansSiren = await fiche();
+    const absorbee = await fiche({ siren });
+    await fusionner(absorbee.id, sansSiren.id, siren);
+    const dv = await devis(absorbee.id);
+    expect((await raisons(sansSiren.id)).get(dv.numero)).toMatch(/ouverte n'a pas de SIREN$/);
+  });
+
+  it("session au nom de l'entreprise, stagiaire d'une autre : son entreprise est écrite", async () => {
+    const f = await fiche();
+    const inter = await session({ interEntreprises: true, clientId: f.id });
+    await inscrire(inter.id, { nom: "Autre", entreprise: " Menuiserie Bois " });
+    await inscrire(inter.id, { nom: "Vide", entreprise: "  " });
+    const { inscriptions } = await lireRapportsEspaceClient(f.id);
+    expect(new Map(inscriptions.lignes.map((l) => [l.personne, l.raison]))).toEqual(
+      new Map([
+        [
+          "Alix Autre",
+          "session au nom de cette entreprise, mais le stagiaire indique « Menuiserie Bois »",
+        ],
+        ["Alix Vide", "session au nom de cette entreprise"],
+      ]),
+    );
+  });
+
+  describe("lecture par pages", () => {
+    /** `n` inscriptions sans intérêt, plus récentes que tout le reste. */
+    async function noyer(sessionId: string, n: number, inscription: object = {}) {
+      const lot = numero();
+      await prisma.trainee.createMany({
+        data: Array.from({ length: n }, (_, i) => ({
+          nom: "Bruit",
+          prenom: "Alix",
+          email: `${lot}-${i}@bruit.invalid`,
+        })),
+      });
+      const ids = await prisma.trainee.findMany({
+        where: { email: { startsWith: `${lot}-` } },
+        select: { id: true },
+      });
+      await prisma.enrollment.createMany({
+        // Toutes à la même date : l'ordre se départage sur l'identifiant, sans saut ni doublon.
+        data: ids.map((t) => ({
+          sessionId,
+          traineeId: t.id,
+          createdAt: new Date("2030-01-01"),
+          ...inscription,
+        })) as never,
+      });
+    }
+
+    it("une inscription ancienne se trouve derrière plus d'une page, sans doublon", async () => {
+      const f = await fiche({ raisonSociale: `Tilleul ${MARQUE}` });
+      const inter = await session({ interEntreprises: true });
+      await inscrire(inter.id, { nom: "Ancien", entreprise: `tilleul ${MARQUE}` });
+      await noyer(inter.id, 1_050);
+      const { inscriptions } = await lireRapportsEspaceClient(f.id);
+      expect(inscriptions.lignes.map((l) => l.personne)).toEqual(["Alix Ancien"]);
+      expect(inscriptions).toMatchObject({ total: 1, borne: false });
+    });
+
+    it("le plafond de sécurité arrête la lecture, et se dit ; pile au plafond, il se tait", async () => {
+      const f = await fiche();
+      const inter = await session({ interEntreprises: true, clientId: f.id });
+      for (let i = 0; i < 7; i++) await inscrire(inter.id, { nom: `N${i}` });
+      const n = await prisma.enrollment.count({
+        where: {
+          clientId: null,
+          session: { interEntreprises: true },
+          trainee: { deletedAt: null },
+          facturesFormation: { none: { destinataire: "stagiaire" } },
+          financementType: null,
+        },
+      });
+      const juste = await lireRapportsEspaceClient(f.id, { page: 100, plafond: n });
+      expect(juste.inscriptions).toMatchObject({ total: 7, borne: false, plafond: n });
+      const court = await lireRapportsEspaceClient(f.id, { page: 3, plafond: 5 });
+      expect(court.inscriptions).toMatchObject({ total: 5, borne: true, plafond: 5 });
+      const parPetites = await lireRapportsEspaceClient(f.id, { page: 3, plafond: 7 });
+      expect(parPetites.inscriptions.total).toBe(7);
+    });
+
+    it("places financées par la personne : écartées par la requête, elles n'usent pas le plafond", async () => {
+      const f = await fiche();
+      const inter = await session({ interEntreprises: true, clientId: f.id });
+      const cpf = await session({
+        interEntreprises: true,
+        clientId: f.id,
+        financementType: "france_travail",
+      });
+      await inscrire(inter.id, { nom: "Utile" });
+      await inscrire(cpf.id, { nom: "Employeur", inscription: { financementType: "opco" } });
+      const facturee = await inscrire(inter.id, { nom: "Payeur" });
+      await facture({
+        sessionId: inter.id,
+        enrollmentId: facturee.id,
+        destinataire: "stagiaire",
+      });
+      await noyer(inter.id, 10, { financementType: "cpf" });
+      await noyer(cpf.id, 10);
+      const { inscriptions } = await lireRapportsEspaceClient(f.id, { page: 2, plafond: 2 });
+      expect(inscriptions.lignes.map((l) => l.personne).sort()).toEqual([
+        "Alix Employeur",
+        "Alix Utile",
+      ]);
+    });
+  });
+
   it("bornés, et vides pour une fiche sans espace", async () => {
     const f = await fiche();
     const inter = await session({ interEntreprises: true, clientId: f.id });
