@@ -46,7 +46,7 @@ export const messageRougeInstable = (base: string, defauts: ReadonlyArray<Defaut
 export const messageEchecOuverture = (motif: string | null): string =>
   "Pages apporteurs : le groupe suivant n'a pas pu s'ouvrir. " +
   (motif ? `Raison : ${motif}. ` : "") +
-  "Les pages en ligne restent en ligne. Nouvel essai dans 10 minutes.";
+  "Les pages en ligne restent en ligne. Nouvel essai au prochain passage.";
 
 export const MESSAGE_CONTROLE_ARRETE =
   "Pages apporteurs : le contrôle des pages ne tourne plus depuis plus d'un jour. " +
