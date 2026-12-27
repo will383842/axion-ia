@@ -364,6 +364,9 @@ async function passage(deps: DepsHorloge): Promise<IssuePassage> {
   if (!route || !decision) return issue;
 
   if ("attendre" in decision) {
+    // Un contrôle vert vient d'être écrit et le site ne s'y reconnaît pas : sans message, rien ne s'ouvrirait jamais.
+    if (decision.code === "version" && resultat?.vert)
+      await prevenir(`version:${jour}`, messageEchecOuverture(decision.attendre));
     if (decision.code === "contrat")
       await prevenir(`contrat:${jour}`, messageContrat(decision.attendre));
     if (decision.code === "insuffisant" && (decision.jours ?? 0) >= SEUILS.alerteJours)

@@ -201,6 +201,13 @@ describe("l'horloge", () => {
     expect(w.messages.filter((x) => x.includes("2.12"))).toHaveLength(1);
   });
 
+  it("version refusée juste après un contrôle vert : signalée, jamais en silence", async () => {
+    const w = monde();
+    w.m.decision = { attendre: "version différente", code: "version" };
+    await w.passer(3);
+    expect(w.messages.filter((x) => x.includes("version différente"))).toHaveLength(1);
+  });
+
   it("Google insuffisant : silence avant 21 jours, puis une alerte par semaine", async () => {
     const w = monde();
     const alertes = () => w.messages.filter((x) => x.includes("Le groupe suivant attend"));
