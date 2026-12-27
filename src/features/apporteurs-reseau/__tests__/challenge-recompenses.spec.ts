@@ -12,6 +12,7 @@ const h = vi.hoisted(() => ({
   paliers: [] as Array<Record<string, unknown>>,
   apporteurs: [] as Array<Record<string, unknown>>,
   ecritures: 0,
+  verrous: 0,
 }));
 
 vi.mock("@/lib/pii-crypto", () => ({
@@ -56,7 +57,9 @@ vi.mock("@/lib/prisma", () => {
     },
   });
   const prisma: Record<string, unknown> = {
-    $executeRaw: async () => 0,
+    // Seul appel brut de ce genre : le verrou de la prime (`sousVerrouPrime`).
+    $executeRaw: async () => (h.verrous += 1),
+    $queryRaw: async () => [],
     $transaction: async (f: (tx: unknown) => unknown) => f(prisma),
     challengePrime: table(() => h.primes),
     challengePrimeVersement: table(() => h.versements),
@@ -327,6 +330,16 @@ describe("R32 : statuts", () => {
     expect((await refuserLot("L1", "adm", "rupture", true)).ok).toBe(true);
   });
 
+  it("prime déjà réglée : un lot commandé ne se refuse plus, l'apporteur perdrait sa prime", async () => {
+    await commander();
+    regler();
+    expect(await refuserLot("L1", "adm", "rupture", true)).toEqual({
+      ok: false,
+      code: "commission",
+    });
+    expect(h.lots[0]!["statut"]).toBe("commande");
+  });
+
   it("une remise notée par erreur redevient « commandé », motif obligatoire, puis se renote", async () => {
     await jusquARemis();
     expect((await annulerRemiseLot("L1", "adm", " ")).ok).toBe(false);
@@ -345,6 +358,24 @@ describe("R32 : statuts", () => {
     expect((await choisir()).ok).toBe(true);
     h.lots[1]!["statut"] = "remis";
     expect(await refuserLot("L2", "adm", "rupture")).toEqual({ ok: false, code: "statut" });
+  });
+});
+
+describe("verrou de la prime", () => {
+  it("choix, commande, remise, annulation, refus et effacement le prennent chacun une fois", async () => {
+    const pris = async (geste: () => Promise<unknown>) => {
+      h.verrous = 0;
+      await geste();
+      return h.verrous;
+    };
+    expect(await pris(choisir)).toBe(1);
+    vi.setSystemTime(new Date("2027-04-01T10:00:00Z"));
+    expect(await pris(() => marquerLotCommande("L1", "adm", COMMANDE))).toBe(1);
+    regler();
+    expect(await pris(() => marquerLotRemis("L1", "adm", REMIS))).toBe(1);
+    expect(await pris(() => annulerRemiseLot("L1", "adm", "mauvaise date"))).toBe(1);
+    expect(await pris(() => refuserLot("L1", "adm", "rupture", true))).toBe(1);
+    expect(await pris(() => neutraliserLotsDe(A))).toBe(1);
   });
 });
 
@@ -398,5 +429,6 @@ describe("droit d'accès et effacement", () => {
     expect(h.lots[0]!["statut"]).toBe("lot_a_commander");
     await neutraliserLotsDe(A);
     expect(h.lots[0]).toMatchObject({ statut: "refuse", motif: "effacement RGPD" });
+    expect(await lireLotsDe(A)).toEqual([expect.objectContaining({ motif: "effacement RGPD" })]);
   });
 });

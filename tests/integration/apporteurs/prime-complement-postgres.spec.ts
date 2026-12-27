@@ -325,6 +325,34 @@ describe.skipIf(!jetable)("prime à plusieurs niveaux sur Postgres réel", () =>
     expect(await lots.marquerLotRemis(id, "adm-1", remise)).toEqual({ ok: true, id });
   });
 
+  it("lot commandé pendant un virement : la commande attend, puis est refusée", async () => {
+    const lots = await import("@/features/apporteurs-reseau/challenge-recompenses");
+    await prisma.challengePalier.updateMany({
+      where: { challengeId, rang: 1 },
+      data: { typeRecompense: "coffret", libelleRecompense: "Coffret", valeurHtCents: 11_100 },
+    });
+    await commande(a1, 2);
+    await constater();
+    await valider();
+    const { id: primeId, commissionId } = await primeDe(a1);
+    const choix = await lots.choisirLot({ primeId, apporteurId: a1, index: 0 });
+    const jour = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris" }).format(new Date());
+    let geste: Promise<unknown> = Promise.resolve();
+    await prisma.$transaction(async (tx) => {
+      await tx.commissionApporteur.update({
+        where: { id: commissionId! },
+        data: { statut: "versee", verseeAt: new Date() },
+      });
+      geste = lots.marquerLotCommande((choix as { id: string }).id, "adm-1", {
+        fournisseur: "Maison",
+        commandeLe: jour,
+        montantTtcCents: 11_100,
+      });
+      await new Promise((r) => setTimeout(r, 500));
+    });
+    expect(await geste).toEqual({ ok: false, code: "commission" });
+  });
+
   it("deux clics et deux constats en même temps : jamais deux versements", async () => {
     await commande(a1, 2);
     await constater();

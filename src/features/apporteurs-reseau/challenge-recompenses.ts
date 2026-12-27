@@ -194,16 +194,18 @@ async function sousVerrouDuLot(
   });
 }
 
+/** Lu ligne VERROUILLÉE : le virement écrit la commission sans prendre le verrou de la prime. */
 const statutCommission = async (
   tx: Prisma.TransactionClient,
   commissionId: string,
-): Promise<string | null> =>
-  (
-    await tx.commissionApporteur.findUnique({
-      where: { id: commissionId },
-      select: { statut: true },
-    })
-  )?.statut ?? null;
+): Promise<string | null> => {
+  await tx.$queryRaw`SELECT id FROM "commissions_apporteur" WHERE id = ${commissionId}::uuid FOR UPDATE`;
+  const c = await tx.commissionApporteur.findUnique({
+    where: { id: commissionId },
+    select: { statut: true },
+  });
+  return c?.statut ?? null;
+};
 
 /**
  * La commande au fournisseur : refusée si la part HT est déjà partie par virement. Le montant demandé au
@@ -333,8 +335,15 @@ export async function refuserLot(
   if (!challengesNatureActifs()) return refus("eteint");
   const m = texte(motif, 300);
   if (!m || m.length < 3) return refus("saisie");
-  return sousVerrouDuLot(id, async (tx, lot) => {
+  return sousVerrouDuLot(id, async (tx, lot, prime) => {
     if (lot.statut === "commande" && !commandeRemboursee) return refus("commande_a_annuler");
+    // Prime déjà réglée : refuser le lot ne rendrait rien à l'apporteur, aucun virement ne repart.
+    if (
+      lot.statut === "commande" &&
+      prime?.commissionId &&
+      (await statutCommission(tx, prime.commissionId)) === "versee"
+    )
+      return refus("commission");
     const { count } = await tx.challengeRemiseLot.updateMany({
       where: { id, statut: { in: ["lot_a_commander", "commande"] } },
       data: { statut: "refuse", motif: m, modifiePar: adminId },
