@@ -283,7 +283,7 @@ import {
 } from "@/server/content-gen/keyword-selector";
 // B.6 P1.5 P0-4 — Assignment hero image depuis image-bank (read-only).
 import { selectHeroImage, type SelectedHero } from "@/server/content-gen/images/select-hero-image";
-import { altImagePourLocale } from "@/lib/image-alt-fr";
+import { altImageDeHero } from "@/server/content-gen/images/alt-hero-francais";
 import { altImageDescriptif } from "@/server/content-gen/chaine/branchement/alt-image-io";
 // B.7 P1.5 P0-6 — Outline SimHash dedup (couche A.3 post-IA).
 import { checkOutlineDedup } from "@/server/content-gen/quality/dedup-guard";
@@ -2368,15 +2368,15 @@ async function processJobInterne(
     const heroAlt = photoReprise
       ? photoReprise.alt
       : hero
-        ? altImagePourLocale(
+        ? altImageDeHero(
+            hero,
             await altImageDescriptif({
               altActuel: hero.alt,
               ...(output.title ? { titre: output.title } : {}),
               jobId: contentGenJobId,
               contentType,
             }),
-            output.title || hero.alt,
-            "fr",
+            output.title || resolvedKeyword || "article",
           )
         : null;
     if (hero && heroAlt) photoBrouillon = { ...hero, alt: heroAlt };
