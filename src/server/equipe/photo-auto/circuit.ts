@@ -14,7 +14,7 @@ import { prisma } from "@/lib/prisma";
 import { photoAutoActive } from "@/server/equipe/interrupteurs";
 import { estMotifRetraitPhotoConsole } from "@/features/apporteurs-reseau/page-equipe-regles";
 
-import { jetonDeUrl, nomDisque } from "../photo-variantes";
+import { empreintePhotoVue, jetonDeUrl, nomDisque } from "../photo-variantes";
 import { preparerCandidate, type Candidate } from "./candidate";
 import {
   CHANGEMENTS_PAR_JOUR,
@@ -512,12 +512,15 @@ export type ResultatRetraitConsole = { ok: true; photoId: string } | { ok: false
  * Retrait depuis la console (acte `retirer_photo_apporteur`, vérifié par l'appelant AVANT toute lecture).
  * Jamais d'effacement : la photo est mise à l'écart, l'original reste. Initiales à la place, accord gardé,
  * `photoEffaceeAt` NON posé (c'est le champ de la fin de contrat). La précédente n'est pas remise d'office (C-1).
+ * Sans `photoId`, la photo visée est celle que la fiche SERT (bouton de la fiche apporteur).
  */
 export async function retirerPhotoParLaConsole(e: {
   apporteurId: string;
   photoId?: string;
   motif: string;
   adminUserId: string;
+  /** `empreintePhotoVue` de la photo affichée à l'écran : refus si la fiche en sert une autre. */
+  photoVue?: string;
 }): Promise<ResultatRetraitConsole> {
   if (!estMotifRetraitPhotoConsole(e.motif))
     return { ok: false, erreur: "Motif de retrait inconnu." };
@@ -525,13 +528,24 @@ export async function retirerPhotoParLaConsole(e: {
   const fiche = await lireFiche(e.apporteurId);
   if (!fiche) return { ok: false, erreur: "Aucune fiche équipe pour cet apporteur." };
   if (ficheBloquee(fiche)) return { ok: false, erreur: "Fiche retirée ou en cours d'effacement." };
+  if (
+    e.photoVue !== undefined &&
+    (fiche.photoUrl256 === null || empreintePhotoVue(fiche.photoUrl256) !== e.photoVue)
+  ) {
+    return { ok: false, erreur: "La photo a changé entre-temps, rechargez la page." };
+  }
+  const jetonServi = jetonDeUrl(fiche.photoUrl256);
   try {
     const res = await prisma.$transaction(async (tx) => {
       await verrouillerFiche(tx, fiche.id);
       await reprendreExistant(tx, fiche, maintenant);
       const cible = e.photoId
         ? await tx.teamMemberPhoto.findUnique({ where: { id: e.photoId } })
-        : await tx.teamMemberPhoto.findFirst({ where: { memberId: fiche.id, etat: "publiee" } });
+        : jetonServi
+          ? await tx.teamMemberPhoto.findFirst({
+              where: { memberId: fiche.id, jeton: jetonServi },
+            })
+          : null;
       // Une photo d'une autre fiche, ou dans un autre état, n'existe pas pour cette action.
       if (
         !cible ||
@@ -539,8 +553,10 @@ export async function retirerPhotoParLaConsole(e: {
         (cible.etat !== "publiee" && cible.etat !== "precedente")
       )
         return null;
-      const etaitPubliee = cible.etat === "publiee";
-      if (etaitPubliee) {
+      // Une ligne « publiée » que la fiche ne sert plus est périmée : la retirer effacerait la photo actuelle.
+      const servie = jetonServi !== null && cible.jeton === jetonServi;
+      if (cible.etat === "publiee" && !servie) return null;
+      if (servie) {
         const maj = await tx.teamMember.updateMany({
           where: { id: fiche.id, updatedAt: fiche.updatedAt, erasureRequestedAt: null },
           data: pointeurRetire(false),
@@ -572,12 +588,12 @@ export async function retirerPhotoParLaConsole(e: {
       });
       return {
         photoId: cible.id,
-        jeton: etaitPubliee ? (cible.jeton ?? null) : null,
-        etaitPubliee,
+        jeton: servie ? jetonServi : null,
+        servie,
       };
     });
     if (res === null) return { ok: false, erreur: "Photo introuvable ou déjà retirée." };
-    if (res.etaitPubliee) await purgerApresChangement(fiche, res.jeton);
+    if (res.servie) await purgerApresChangement(fiche, res.jeton);
     return { ok: true, photoId: res.photoId };
   } catch (err) {
     console.error("[photo-auto] retrait console impossible", codeCourt(err));

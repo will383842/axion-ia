@@ -975,6 +975,9 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   // Retrait d'une photo d'apporteur depuis la console (6-C1) : la page n'emprunte au domaine que la garde
   // commune des rôles, `requireHabilitation`. Elle ne lit ni n'écrit aucune donnée du domaine.
   "src/app/[locale]/(admin)/[adminPrefix]/apporteurs/photos/actions.ts",
+  // Même garde de rôle, sur la fiche de l’équipe (train 99) : l’action n’emprunte au domaine que
+  // `requireHabilitation`. Elle ne lit ni n’écrit aucune donnée du domaine.
+  "src/server/actions/equipe/apporteur-fiche-equipe.ts",
   // Relance de devis (B3) : ce test d'intégration appelle la VRAIE `approuverEmailAction` contre un vrai
   // Postgres, car le verrou de ligne est une propriété de la vraie base (comme ses voisins
   // `envoi-concurrent-un-seul-envoye`, `versions-concurrentes`, `signature-version-remplacee`). Nommé seul.

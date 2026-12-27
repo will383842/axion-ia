@@ -9,12 +9,16 @@
 // question sur ses commissions a le plus de chances de se poser.
 
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 
 import { envoyerDemandeAide } from "@/features/apporteurs-reseau/demande-aide";
 import { SUJETS_AIDE, TEXTES_AIDE } from "@/features/apporteurs-reseau/demande-aide-textes";
 import { lireDossierOuAccueil } from "@/app/apporteur/dossier/[id]/[jeton]/lire-dossier-ou-accueil";
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
-import { espaceV10Pour } from "@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10";
+import {
+  espaceV10Actif,
+  espaceV10Pour,
+} from "@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
 
 import { Coquille, EcranInvalide } from "../Coquille";
@@ -45,6 +49,8 @@ export default async function AideApporteurPage({ params, searchParams }: PagePr
   const dossier =
     id.toLowerCase() === ID_DOSSIER_EXEMPLE ? null : await lireDossierOuAccueil(id, jeton);
   if (!dossier || (!dossier.restreint && etatDeLaPage(dossier.statut) === "neutre")) {
+    // Nouvel espace allumé : la même page neutre que les pages sœurs. Éteint : rien ne change.
+    if (espaceV10Actif()) notFound();
     return (
       <Coquille>
         <EcranInvalide />

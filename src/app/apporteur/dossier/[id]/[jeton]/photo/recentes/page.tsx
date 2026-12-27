@@ -1,8 +1,8 @@
 // « PHOTOS RÉCENTES » (DS-25) : `/apporteur/dossier/<id>/<jeton>/photo/recentes`. Même contrôle d'accès que « Ma photo » :
-// lien faux, dossier non signé, mode restreint ou V10 éteint : 404 neutre. Lecture de SA fiche seulement.
+// lien faux, dossier non signé, mode restreint : 404 neutre ; V10 éteint : retour à l'accueil. Lecture de SA fiche seulement.
 
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 
 import { lireDossierOuAccueil } from "@/app/apporteur/dossier/[id]/[jeton]/lire-dossier-ou-accueil";
 import { espaceV10Pour } from "@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10";
@@ -29,7 +29,9 @@ export default async function PhotosRecentesPage({
   if (id.toLowerCase() === ID_DOSSIER_EXEMPLE) notFound();
   const dossier = await lireDossierOuAccueil(id, jeton);
   if (!dossier || dossier.restreint || etatDeLaPage(dossier.statut) !== "signe") notFound();
-  if (!espaceV10Pour(dossier.id)) notFound();
+  // Réglage éteint (page restée ouverte) : retour à l'accueil, le lien est bon.
+  if (!espaceV10Pour(dossier.id))
+    redirect(`/apporteur/dossier/${dossier.id}/${encodeURIComponent(jeton)}`);
   const photos = await lirePhotosRecentes(dossier.id);
   return <VuePhotosRecentesV10 dossier={dossier} jeton={jeton} photos={photos} />;
 }
