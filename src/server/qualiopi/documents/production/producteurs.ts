@@ -92,6 +92,12 @@ import {
   inscriptionsActives,
 } from "@/server/qualiopi/inscriptions/inscriptions-actives";
 import {
+  inscriptionsDuClient,
+  refusAucunSalarie,
+  refusEntrepriseManquante,
+  type RefusInscriptions,
+} from "@/server/qualiopi/inscriptions/inscriptions-du-client";
+import {
   dureeReferenceHeures,
   minutesSuiviesPresence,
 } from "@/server/qualiopi/evaluations/heures-suivies";
@@ -239,6 +245,46 @@ export function mentionsStagiairesDe(session: {
   };
 }
 
+/**
+ * L'effectif et les stagiaires d'une convention, bipartite ou tripartite.
+ *
+ * Intra : l'effectif prévu et tous les inscrits. Inter : les seuls salariés du client. L'effectif
+ * prévu est celui de toute la session et n'est ventilé nulle part par entreprise : l'effectif
+ * imprimé est donc le nombre de salariés nommés, et il n'y a pas d'écart à dire.
+ */
+function participantsConvention(
+  session: Parameters<typeof refusEntrepriseManquante>[0] & {
+    readonly nbParticipantsPrevus: number;
+    readonly enrollments: ReadonlyArray<
+      Parameters<typeof mentionsStagiairesDe>[0]["enrollments"][number] &
+        Parameters<typeof refusEntrepriseManquante>[1][number]
+    >;
+  },
+  raisonSociale: string,
+):
+  | { ok: true; champs: ReturnType<typeof mentionsStagiairesDe> & { effectif: number } }
+  | RefusInscriptions {
+  if (!session.interEntreprises) {
+    return {
+      ok: true,
+      champs: { effectif: session.nbParticipantsPrevus, ...mentionsStagiairesDe(session) },
+    };
+  }
+  const refus = refusEntrepriseManquante(session, session.enrollments);
+  if (refus !== null) return refus;
+  const siens = inscriptionsDuClient(session, session.enrollments, session.clientId).filter((e) =>
+    estInscriptionActive(e.statut),
+  );
+  if (siens.length === 0) return refusAucunSalarie(raisonSociale);
+  return {
+    ok: true,
+    champs: {
+      effectif: siens.length,
+      ...mentionsStagiairesDe({ nbParticipantsPrevus: siens.length, enrollments: siens }),
+    },
+  };
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 // Contrat de résultat commun
 // ─────────────────────────────────────────────────────────────────────────────
@@ -253,7 +299,12 @@ export type ResultatProduction =
       /** Avertissement non bloquant à remonter à l'admin (ex. médiation absente). */
       avertissement?: string;
     }
-  | { ok: false; motif: string };
+  | {
+      ok: false;
+      motif: string;
+      /** Le même refus sans nom de personne, quand `motif` en porte : à journaliser à sa place. */
+      motifJournal?: string;
+    };
 
 export interface OptionsProduction {
   /** Régénération motivée = RECTIFICATION, pas duplicata (cf. documents-service). */
@@ -398,10 +449,14 @@ export async function produireConvention(
       modalite: true,
       ...LIEU_DOCUMENT_SELECT,
       nbParticipantsPrevus: true,
+      interEntreprises: true,
+      financementType: true,
       // Lot 1ter §6 — la convention doit NOMMER les stagiaires.
       enrollments: {
         select: {
           statut: true,
+          clientId: true,
+          financementType: true,
           trainee: { select: { nom: true, prenom: true, fonction: true } },
         },
       },
@@ -438,6 +493,8 @@ export async function produireConvention(
   // lieu n'est pas émise : le motif dit quoi saisir.
   const refusLieu = refusEmissionLieu(session);
   if (refusLieu !== null) return { ok: false, motif: refusLieu };
+  const participants = participantsConvention(session, session.client.raisonSociale);
+  if (!participants.ok) return participants;
 
   // Convention v8 — photo du réglage à la génération : sans certification obtenue, la clause
   // financeur, la 5 bis et la ligne Qualiopi ne s'impriment pas, donc la condition suspensive
@@ -487,8 +544,7 @@ export async function produireConvention(
           dateFin: formatDate(new Date(session.dateFin)),
           modalite: modaliteLabel(session.modalite),
           lieu: resolveLieuDocument(session, identite),
-          effectif: session.nbParticipantsPrevus,
-          ...mentionsStagiairesDe(session),
+          ...participants.champs,
           prixHt: session.montantHtCents / 100,
           // Absent → le gabarit applique `ACOMPTE_DEFAUT_PERCENT`, soit 0
           // depuis le 2026-09-05 : « payable en totalité à réception de
@@ -537,9 +593,13 @@ export async function produireConventionTripartite(
       modalite: true,
       ...LIEU_DOCUMENT_SELECT,
       nbParticipantsPrevus: true,
+      interEntreprises: true,
+      financementType: true,
       enrollments: {
         select: {
           statut: true,
+          clientId: true,
+          financementType: true,
           trainee: { select: { nom: true, prenom: true, fonction: true } },
         },
       },
@@ -580,6 +640,8 @@ export async function produireConventionTripartite(
   // 🔴 I17-01 — pas de lieu qui dise où : pas de convention tripartite.
   const refusLieu = refusEmissionLieu(session);
   if (refusLieu !== null) return { ok: false, motif: refusLieu };
+  const participants = participantsConvention(session, session.client.raisonSociale);
+  if (!participants.ok) return participants;
 
   let condition: ConditionPreparee | null = null;
   if (opts?.conditionSuspensiveOpco !== undefined) {
@@ -640,8 +702,7 @@ export async function produireConventionTripartite(
           dateFin: formatDate(new Date(session.dateFin)),
           modalite: modaliteLabel(session.modalite),
           lieu: resolveLieuDocument(session, identite),
-          effectif: session.nbParticipantsPrevus,
-          ...mentionsStagiairesDe(session),
+          ...participants.champs,
           prixHt,
           montantPrisEnCharge: priseEnChargeCents !== null ? priseEnChargeCents / 100 : null,
           resteAChargeClient: resteCents !== null ? resteCents / 100 : null,
@@ -1542,9 +1603,15 @@ export async function produireKitOpco(
       priseEnChargeMontantCents: true,
       priseEnChargeUnite: true,
       numeroDossierOpco: true,
+      clientId: true,
+      interEntreprises: true,
+      financementType: true,
       enrollments: {
         where: { ...inscriptionsActives() },
         select: {
+          statut: true,
+          clientId: true,
+          financementType: true,
           trainee: { select: { nom: true, prenom: true } },
           session: {
             select: {
@@ -1556,11 +1623,18 @@ export async function produireKitOpco(
         },
       },
       client: {
-        select: { opco: true, opcoIdentifie: true },
+        select: { raisonSociale: true, opco: true, opcoIdentifie: true },
       },
     },
   });
   if (!session) return { ok: false, motif: "Session introuvable" };
+  // Le kit est remis au client et déposé chez SON OPCO : en inter, ses seuls salariés.
+  const refus = refusEntrepriseManquante(session, session.enrollments);
+  if (refus !== null) return refus;
+  const inscrits = inscriptionsDuClient(session, session.enrollments, session.clientId);
+  if (session.interEntreprises && inscrits.length === 0) {
+    return refusAucunSalarie(session.client?.raisonSociale ?? "ce client");
+  }
 
   const identite = await getOrganismeIdentite();
   // Même source que l'encart de dépôt : OPCO typé d'abord, texte libre ensuite.
@@ -1568,8 +1642,9 @@ export async function produireKitOpco(
   const numeroDossier = session.numeroDossierOpco ?? "—";
   const baremeCents = session.priseEnChargeMontantCents ?? 0;
 
-  // Ventilation par participant
-  const ventilation = session.enrollments.map((e) => {
+  // Ventilation par participant. La part de chacun se calcule toujours sur TOUS les inscrits de la
+  // session (montants inchangés) ; seules les lignes imprimées se limitent au client.
+  const ventilation = inscrits.map((e) => {
     // Durée depuis le snapshot légal (WS5), repli LIVE si legacy.
     const fd = readFormationForDocs(e.session.formationSnapshot, e.session.formation);
     const dureeH = e.session.dureeReelleHeures ?? fd.dureeHeures ?? e.session.formation.dureeHeures;

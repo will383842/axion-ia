@@ -126,6 +126,45 @@ describe("preparerTransmissionRemboursementOpco", () => {
     expect(noms).not.toContain("AXI-DOC-2026-302");
   });
 
+  it.each([
+    ["INTER → seuls les certificats des salariés du client", true, false],
+    ["INTRA → tous les certificats, comme avant", false, true],
+  ])("🔴 RGPD : facture de SESSION, %s", async (_nom, interEntreprises, autresJoints) => {
+    const certificat = (id: string, traineeId: string | null) => ({
+      id,
+      type: "certificat_realisation",
+      numero: `AXI-DOC-${id}`,
+      createdAt: new Date("2026-10-14T10:00:00Z"),
+      annuleeAt: null,
+      traineeId,
+    });
+    m.facture = facture(
+      {},
+      {
+        interEntreprises,
+        clientId: "c-1",
+        enrollments: [
+          { traineeId: "t1", clientId: "c-1" },
+          { traineeId: "t2", clientId: "c-2" },
+          { traineeId: "t3", clientId: null },
+        ],
+        documents: [
+          certificat("301", "t1"),
+          certificat("302", "t2"),
+          certificat("303", "t3"),
+          // Relevé de toute la session : il nomme tout le monde.
+          { ...certificat("304", null), type: "releve_connexion" },
+        ],
+      },
+    );
+    await preparerTransmissionRemboursementOpco("f-210");
+    const envoi = JSON.stringify(m.enqueue.mock.calls[0]);
+    expect(envoi).toContain("AXI-DOC-301");
+    for (const autre of ["AXI-DOC-302", "AXI-DOC-303", "AXI-DOC-304"]) {
+      expect(envoi.includes(autre)).toBe(autresJoints);
+    }
+  });
+
   it("🔴 RGPD : facture par inscription sans stagiaire lisible → aucun certificat joint", async () => {
     m.facture = facture({ enrollmentId: "e-1", enrollment: null });
     await preparerTransmissionRemboursementOpco("f-210");

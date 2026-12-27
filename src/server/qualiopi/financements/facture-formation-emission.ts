@@ -55,6 +55,7 @@ import { choisirCreancePourFacture } from "@/server/qualiopi/financements/factur
 import { refusDestinataireFacture } from "@/server/qualiopi/financements/circuit-paiement-opco";
 import { resolveRibFacture } from "@/lib/legal-identity";
 import { periodePrestationSession } from "@/server/qualiopi/financements/periode-prestation";
+import { inscriptionsDuClient } from "@/server/qualiopi/inscriptions/inscriptions-du-client";
 import { designationFormation } from "@/server/qualiopi/financements/designation-facture";
 import { FacturePdf } from "@/server/qualiopi/documents/templates/facture";
 import { gabaritArchive } from "@/server/qualiopi/documents/templates/archives";
@@ -255,8 +256,9 @@ async function emettreSansVerrou(
       formation: { select: { titre: true, dureeHeures: true } },
       enrollments: {
         orderBy: { createdAt: "asc" },
-        select: { trainee: { select: { nom: true, prenom: true } } },
+        select: { clientId: true, trainee: { select: { nom: true, prenom: true } } },
       },
+      interEntreprises: true,
       // 🔴 Les créances du dossier — c'est elles qui disent QUI doit et COMBIEN.
       // Sans ce `select`, le destinataire était écrasé à « opco » en subrogation
       // et le reste à charge n'était facturable à personne.
@@ -410,7 +412,12 @@ async function emettreSansVerrou(
     periode: periodePrestationSession(trainingSession) ?? null,
     dureeHeures:
       trainingSession.dureeReelleHeures ?? trainingSession.formation?.dureeHeures ?? null,
-    stagiaires: (trainingSession.enrollments ?? []).map((e) => e.trainee),
+    // En inter, seulement les salariés du client facturé ; les autres ne sont pas nommés.
+    stagiaires: inscriptionsDuClient(
+      trainingSession,
+      trainingSession.enrollments ?? [],
+      trainingSession.clientId,
+    ).map((e) => e.trainee),
   };
   lignes = lignes.map((l) => ({
     ...l,

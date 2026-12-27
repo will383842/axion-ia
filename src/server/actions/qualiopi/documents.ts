@@ -104,6 +104,8 @@ import { buildCvFormateurData } from "@/server/qualiopi/documents/cv-formateur-d
 // Templates — seuls restent ceux des actions dont la construction vit encore
 // ici ; les gabarits des 12 pièces extraites sont importés par
 // `production/producteurs.ts`.
+import { refusEntrepriseManquante } from "@/server/qualiopi/inscriptions/inscriptions-du-client";
+import { payeurDe } from "@/server/qualiopi/notifications/champs-convocation";
 import { chargerDossierPretADeposer } from "@/server/qualiopi/financements/dossier-pret-a-deposer-lecture";
 import { construireZipPretADeposer } from "@/server/qualiopi/financements/dossier-pret-a-deposer-zip";
 import { KitCpfPdf } from "@/server/qualiopi/documents/templates/kit-cpf";
@@ -1024,6 +1026,8 @@ export async function genererMandatOpcoAction(input: {
     select: {
       id: true,
       clientId: true,
+      interEntreprises: true,
+      financementType: true,
       titreSession: true,
       dateDebut: true,
       dateFin: true,
@@ -1032,7 +1036,9 @@ export async function genererMandatOpcoAction(input: {
       enrollments: {
         where: { ...inscriptionsActives() },
         select: {
+          statut: true,
           clientId: true,
+          financementType: true,
           trainee: { select: { nom: true, prenom: true } },
         },
       },
@@ -1040,14 +1046,16 @@ export async function genererMandatOpcoAction(input: {
   });
   if (!session) return { error: "Session introuvable" };
 
-  // Un stagiaire relève du client que porte son inscription (inter-entreprises),
-  // à défaut du client de la session.
+  // Un stagiaire relève du client que porte son inscription ; à défaut, du client de la session,
+  // mais seulement en intra : en inter, sans entreprise renseignée, il n'est rattaché à personne.
   const stagiairesDuClient = session.enrollments.filter(
-    (e) => (e.clientId ?? session.clientId) === clientId,
+    (e) => payeurDe({ clientId: e.clientId, session }) === clientId,
   );
   if (session.clientId !== clientId && stagiairesDuClient.length === 0) {
     return { error: "Ce client n'est pas partie à cette session : aucun mandat à établir." };
   }
+  const refus = refusEntrepriseManquante(session, session.enrollments);
+  if (refus !== null) return { error: refus.motif };
 
   // Le mandat désigne UN OPCO : sans dossier OPCO ou mixte ouvert, il n'a pas
   // d'objet. Le dossier le plus récent est celui en instruction (jamais

@@ -60,9 +60,9 @@ export async function telechargerPiecesFacturationOpcoAction(input: {
   let emargement: { buffer: Buffer; mention: string } | null = null;
   try {
     // Relecture A8c (RGPD) : le tirage couvre TOUTE la session ; sur une facture
-    // par inscription, il exposerait les signatures des autres entreprises.
+    // par inscription, ou en inter-entreprises, il exposerait les signatures des autres.
     const tirage =
-      f.perimetreStagiaireId === null
+      f.perimetreStagiaires === null
         ? await rendreTirageEmargementAJour(f.session.id)
         : { ok: false as const };
     if (tirage.ok) emargement = { buffer: tirage.buffer, mention: tirage.mention };
