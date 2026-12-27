@@ -4,7 +4,7 @@
   "description": "Publier sur La Journée IA quand on est apporteur : ce que le contrat permet, ce qu'il écarte, et trois exemples de messages courts.",
   "h1": "Peut-on parler de l'offre sur les réseaux sociaux ?",
   "h1Accent": "réseaux sociaux",
-  "reponse": "Oui, librement et sans demander d'accord avant, en vous présentant comme apporteur d'affaires indépendant. Vous ne négociez aucun prix, n'annoncez ni remise, ni délai, ni résultat, et n'ouvrez aucun compte au nom d'Axion-IA.com.",
+  "reponse": "Oui, librement et sans demander d'accord avant, en vous présentant comme apporteur d'affaires indépendant. Pour le prix, renvoyez vers la page de l'offre, et n'annoncez ni remise, ni délai, ni résultat.",
   "chapo": "Un profil professionnel est souvent le premier endroit où un dirigeant de votre entourage vous lit. Voici la frontière entre ce qui se publie et ce qui reste hors ligne.",
   "fil": "Publier sur les réseaux",
   "illustration": {
@@ -70,7 +70,7 @@
         ],
         "croixDes": 0,
         "points": [
-          "Un tarif de votre composition, une réduction, une échéance, un gain ou un mode de financement.",
+          "Un commentaire sur le prix, une réduction, une échéance, un gain ou un mode de financement.",
           "Une page ou un compte créé sous le nom d'Axion-IA.com.",
           "Une annonce payée sur un moteur de recherche qui reprend ce nom.",
           "Une salve d'envois automatiques à des gens qui n'ont rien demandé.",

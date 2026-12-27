@@ -37,7 +37,7 @@ export interface ChiffresPages {
   affiches: boolean;
 }
 
-/** Contrat 2.11, article 3.1 ; contrat 2.13, article 5.3 (un virement par mois). */
+/** Contrat 2.11, articles 4.2, 4.3 et 5.3 ; contrat 2.13, article 5.3 (un virement par mois). */
 export const ECHEANCES = {
   trenteJours: "30 jours après",
   mensuelle: "le 10 du mois qui suit",

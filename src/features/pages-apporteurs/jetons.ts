@@ -21,7 +21,12 @@ export type Jeton = (typeof JETONS)[number];
 
 const MOTIF = /\{\{(\w+)\}\}/g;
 /** Jetons qui restent écrivables sans montant : ils ont une version sans chiffre. */
-const SANS_MONTANT: ReadonlySet<string> = new Set(["formule", "formuleCourte", "conditions", "echeance"]);
+const SANS_MONTANT: ReadonlySet<string> = new Set([
+  "formule",
+  "formuleCourte",
+  "conditions",
+  "echeance",
+]);
 
 function valeur(nom: string, c: ChiffresPages): string {
   switch (nom as Jeton) {
