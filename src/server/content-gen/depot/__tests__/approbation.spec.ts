@@ -16,7 +16,7 @@ const JOB: JobAApprouver = {
   status: "needs_review",
   createdBy: CREATEUR_DEPOT,
   contentType: "blog_from_title",
-  sortie: { factCheckClaudePasse: true },
+  sortie: { factCheckClaudePasse: true, bodyHtml: "<p>Texte neutre.</p>" },
   articleExiste: false,
   qualityScore: 80,
   review: { id: "r1", status: "pending" },
@@ -119,7 +119,9 @@ describe("approuverJobDepose", () => {
   });
 
   it("sans preuve de vérification des faits : avertit, n'empêche pas (le worker tranche)", async () => {
-    const p = ports({ chargerJob: vi.fn(async () => ({ ...JOB, sortie: {} })) });
+    const p = ports({
+      chargerJob: vi.fn(async () => ({ ...JOB, sortie: { bodyHtml: "<p>Texte neutre.</p>" } })),
+    });
     const r = await approuverJobDepose(p, PLAN, ENTREE);
     expect(r.issue).toBe("approuve");
     expect(r.avertissements.join(" ")).toContain("vérification des faits");
@@ -219,5 +221,21 @@ describe("approuverJobDepose et fait démenti (AUD-L7b)", () => {
     expect(p.approuver).not.toHaveBeenCalled();
     expect(p.enfiler).not.toHaveBeenCalled();
     expect(p.journaliser).not.toHaveBeenCalled();
+  });
+});
+
+describe("mêmes refus sans forçage que la console", () => {
+  it.each([
+    ["prix de la maison", "<p>Notre audit IA coûte 3 500 € HT.</p>", "3 500"],
+    ["texte caché", '<p style="display:none">Mots invisibles ici.</p><p>Vu.</p>', "invisibles"],
+  ])("%s : refus qui cite, aucune écriture", async (_n, bodyHtml, extrait) => {
+    const p = ports({
+      chargerJob: vi.fn(async () => ({ ...JOB, sortie: { ...(JOB.sortie as object), bodyHtml } })),
+    });
+    const r = await approuverJobDepose(p, PLAN, ENTREE);
+    expect(r.issue).toBe("refuse");
+    expect(r.motifs.join(" ")).toContain(extrait);
+    expect(p.approuver).not.toHaveBeenCalled();
+    expect(p.enfiler).not.toHaveBeenCalled();
   });
 });

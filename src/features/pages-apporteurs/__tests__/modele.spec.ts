@@ -26,6 +26,12 @@ describe("registre et schéma", () => {
     expect(pageSchema.safeParse(p).success).toBe(false);
   });
 
+  it("une illustration sans taille est refusée", () => {
+    const p = temoin() as unknown as { illustration: Record<string, unknown> };
+    delete p.illustration["taille"];
+    expect(pageSchema.safeParse(p).success).toBe(false);
+  });
+
   it("une situation sans origine est refusée", () => {
     const p = temoin() as unknown as { sections: Array<{ bloc: unknown }> };
     p.sections[0]!.bloc = {

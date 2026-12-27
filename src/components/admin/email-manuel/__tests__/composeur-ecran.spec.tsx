@@ -269,7 +269,7 @@ describe("pièce pas vérifiée", () => {
     await ouvrir();
     joindre();
     await screen.findByText("Antivirus indisponible.");
-    expect(screen.getByText(/Pas vérifié : retirez-le/)).toBeTruthy();
+    expect(await screen.findByText(/Pas vérifié : retirez-le/)).toBeTruthy();
     fireEvent.click(bouton("Retirer devis.pdf")!);
     await waitFor(() => expect(bouton("Retirer devis.pdf")).toBeNull());
     expect(a.retirer).toHaveBeenCalledWith({ emailManuelId: "e1", pieceId: "p9" });
