@@ -106,6 +106,16 @@ async function toutRemplirSaufCode() {
   fireEvent.click(pouvoir());
 }
 
+/**
+ * Le libellé « Recevoir un nouveau code » s'affiche avant la fin de l'envoi, bouton encore désactivé :
+ * un clic à cet instant est perdu (rouge en CI sur machine chargée). On attend qu'il soit actif.
+ */
+async function redemanderUnCode() {
+  const bouton = await screen.findByRole("button", { name: /recevoir un nouveau code/i });
+  await waitFor(() => expect(bouton).toHaveProperty("disabled", false));
+  fireEvent.click(bouton);
+}
+
 describe("signature renforcée — l'écran", () => {
   it("demande nom et fonction À SAISIR (jamais préremplis), la case du pouvoir et le code", () => {
     monter();
@@ -172,7 +182,7 @@ describe("signature renforcée — l'écran", () => {
         .mockResolvedValueOnce({ ok: false, raison: "code_indisponible", message }),
     });
     fireEvent.click(screen.getByRole("button", { name: /recevoir mon code/i }));
-    fireEvent.click(await screen.findByRole("button", { name: /recevoir un nouveau code/i }));
+    await redemanderUnCode();
     await waitFor(() => expect(screen.getByRole("alert").textContent).toBe(message));
     expect(screen.queryByText(/Code envoyé à/)).toBeNull();
   });
@@ -188,7 +198,7 @@ describe("signature renforcée — l'écran", () => {
         .mockResolvedValueOnce({ ok: false, raison: "trop_de_tentatives", message }),
     });
     fireEvent.click(screen.getByRole("button", { name: /recevoir mon code/i }));
-    fireEvent.click(await screen.findByRole("button", { name: /recevoir un nouveau code/i }));
+    await redemanderUnCode();
     await waitFor(() => expect(screen.getByRole("alert").textContent).toBe(message));
     expect(screen.getByText(/Code envoyé à c\*\*\*@client\.test/)).toBeTruthy();
     expect(code()).toBeTruthy();
