@@ -130,6 +130,7 @@ const ACTIVITE: Record<string, string> = {
   implementation: "Intégration",
   site_web: "Site web",
   conference: "Conférence",
+  prime_challenge: "Prime de challenge",
 };
 
 /** Pourquoi une commission est gelée : l'outil le dit, un client n'a pas toujours contesté. */
@@ -606,8 +607,12 @@ export default async function CommissionsApporteursPage({ params, searchParams }
                         </span>
                       </p>
                       <p className="text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-muted)]">
-                        {c.entreprise ?? "?"} · {ACTIVITE[c.activite] ?? c.activite} · facture{" "}
-                        {c.factureNumero ?? "?"} ({euros(c.factureHtCents)} HT)
+                        {/* Une prime n'a ni entreprise ni facture de client. */}
+                        {c.activite === "prime_challenge"
+                          ? ACTIVITE[c.activite]
+                          : `${c.entreprise ?? "?"} · ${ACTIVITE[c.activite] ?? c.activite} · facture ${
+                              c.factureNumero ?? "?"
+                            } (${euros(c.factureHtCents)} HT)`}
                       </p>
                     </div>
                     <div className="flex gap-[var(--space-admin-1)]">
@@ -714,7 +719,7 @@ export default async function CommissionsApporteursPage({ params, searchParams }
                       {c.autofactureNumero ? "Pas versée." : "Ni facturée ni versée."}
                     </p>
                   ) : null}
-                  {c.palier ? (
+                  {c.palier && c.activite !== "prime_challenge" ? (
                     <p className="text-[length:var(--text-admin-sm)]">
                       {c.palier === PALIER_CONFERENCE
                         ? "Conférence"
