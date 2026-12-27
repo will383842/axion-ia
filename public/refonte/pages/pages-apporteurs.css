@@ -897,7 +897,7 @@
   background: var(--color-pep-safran);
   color: var(--color-ink);
 }
-@media (min-width: 900px) {
+@media (min-width: 1000px) {
   .p27 .aa .aa-frise li:not(:last-child)::after {
     top: 20px;
     right: -24px;

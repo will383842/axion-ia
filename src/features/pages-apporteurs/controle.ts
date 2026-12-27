@@ -490,6 +490,11 @@ export function controler(entrees: ReadonlyArray<Entree>, o: Options): Rapport[]
     if (d.r.partCommune > PART_COMMUNE_MAX) {
       d.r.erreurs.push(`avantages et formule : ${pc(d.r.partCommune)} du texte (un quart au plus)`);
     }
+    d.page.questions.forEach((q, i) => {
+      if (d.page.questions.slice(0, i).some((y) => proches(q.question, y.question))) {
+        d.r.erreurs.push(`question « ${q.question} » posée deux fois dans la page`);
+      }
+    });
     for (const x of donnees) {
       if (x === d) continue;
       for (const q of d.page.questions) {
