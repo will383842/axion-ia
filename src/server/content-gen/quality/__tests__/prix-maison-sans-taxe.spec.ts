@@ -54,6 +54,19 @@ describe("prix de la maison : refusés", () => {
     expect(prix(corps).length).toBeGreaterThan(0);
   });
 
+  it.each([
+    "Pour 3 500 €, nous vous faisons gagner dix heures par semaine.",
+    "Nous automatisons vos relances pour 4 500 € et vous récupérez deux jours par mois.",
+    "Notre forfait de 4 900 € fait gagner dix heures par semaine à votre équipe.",
+    "Notre formation (1 900 €) fait gagner deux heures par semaine à chaque salarié.",
+    "Investissez 3 500 € dans notre audit et récupérez votre mise en trois mois.",
+    "Pour 3 500 €, nous vous faisons économiser 12 000 €.",
+    "Nous vous faisons gagner dix heures par semaine pour 3 500 €.",
+  ])("un prix et un gain dans la même phrase : %s", (phrase) => {
+    expect(prix(`<p>${phrase}</p>`).length).toBeGreaterThan(0);
+    expect(messageRefusNonForcable(TYPE, sortie(`<p>${phrase}</p>`))).not.toBeNull();
+  });
+
   it("dans la FAQ : la réponse suit la question", () => {
     const faq = [{ question: "Combien coûte un audit Axion-IA.com ?", answer: "3 500 €." }];
     expect(prix("<p>Vu.</p>", { faq })).toHaveLength(1);
@@ -115,6 +128,7 @@ describe("phrases légitimes : aucun prix de la maison", () => {
 
   it.each([
     "Notre client a économisé 3 500 euros par an.",
+    "Notre client a économisé près de 3 500 euros par an.",
     "Nous avons aidé une entreprise de 40 salariés à récupérer 12 000 euros de factures impayées.",
   ])("la maison et un gain dans la même phrase : %s", (phrase) => {
     expect(prix(`<p>${phrase}</p>`)).toEqual([]);

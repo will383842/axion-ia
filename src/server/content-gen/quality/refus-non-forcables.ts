@@ -333,12 +333,20 @@ function prixDeLaMaison(sections: ReadonlyArray<Section>, champs: ReadonlyArray<
   ];
 }
 
-const GAIN_OBTENU = /economis|\bgagn|recuper/;
-/** « Notre client a économisé 3 500 euros » : un gain, sans aucun mot de prix, n'est pas un prix. */
+/** Le verbe de gain est juste devant le montant : « économisé près de » 3 500 euros. */
+const GAIN_DEVANT =
+  /\b(?:economis|gagn|recuper)\w*\s+(?:(?:environ|pres de|jusqu'a|plus de|au moins|en moyenne)\s+)?$/;
+/**
+ * « Notre client a économisé 3 500 euros » : un gain, sans aucun mot de prix, n'est pas un prix.
+ * On juge chaque montant, pas la phrase : « Pour 3 500 €, nous vous faisons gagner dix heures »
+ * reste un prix.
+ */
 function gainSansPrix(phrase: string): boolean {
   const t = sansAccents(phrase);
+  const montants = horsGrille(t);
   return (
-    GAIN_OBTENU.test(t) &&
+    montants.length > 0 &&
+    montants.every(({ avant }) => GAIN_DEVANT.test(avant)) &&
     !/\b(?:ht|ttc|prix|tarifs?|cout\w*|comptez|devis|a partir de|factur(?:e|ons|ee|ees))\b/.test(t)
   );
 }
