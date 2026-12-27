@@ -196,6 +196,7 @@ describe("matrice d'habilitation — invariants de structure", () => {
       "deposer_demande_financeur",
       "ecrire_email_manuel",
       "facturer",
+      "gerer_espace_client",
       "habiliter_formateur",
       "piloter_interrupteurs",
       "piloter_interrupteurs_apporteurs",
@@ -624,6 +625,17 @@ describe("console des apporteurs — droits par rôle", () => {
       },
       60_000,
     );
+
+    it("origine des ventes : chaque action refuse l'administrateur, sans lire la base", async () => {
+      const f = ACTIONS.find((a) => a.endsWith("/actions-origine-console.ts"))!;
+      const actions = await actionsDe(f);
+      expect(actions).toHaveLength(4);
+      for (const [nom, action] of actions) {
+        const inconnu = await appeler(action, "role_inconnu");
+        expect(await appeler(action, "admin"), nom).toBe(inconnu);
+        expect(h.base, nom).toEqual([]);
+      }
+    }, 60_000);
 
     // Sans ce contrôle, une action SANS garde répondrait la même chose à tous et passerait.
     it.each(ACTIONS)(

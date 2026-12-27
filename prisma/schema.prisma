@@ -22234,7 +22234,8 @@ model EspaceClientMembre {
   /// Compte de la console, ou membre Responsable (lot L10) : deux tables, donc sans clé étrangère.
   invitePar           String?   @map("invite_par") @db.Uuid
   retireLe            DateTime? @map("retire_le") @db.Timestamptz(3)
-  /// retrait | contact_parti | fusion | fiche_archivee | effacement | dormant | acces_coupes (CHECK).
+  /// retrait | contact_parti | fusion | fiche_archivee | effacement | dormant | acces_coupes |
+  /// entreprise_changee (CHECK).
   retireMotif         String?   @map("retire_motif") @db.VarChar(20)
   derniereConnexionLe DateTime? @map("derniere_connexion_le") @db.Timestamptz(3)
   /// Revue annuelle de la liste des membres par le Responsable.
@@ -22268,6 +22269,7 @@ model EspaceClientLien {
   membre EspaceClientMembre @relation(fields: [membreId], references: [id], onDelete: Restrict)
 
   @@index([membreId, creeLe])
+  @@index([nature, creeLe])
   @@map("espace_client_liens")
 }
 
@@ -22288,4 +22290,35 @@ model EspaceClientSession {
 
   @@index([membreId])
   @@map("espace_client_sessions")
+}
+
+/// Journal des accès à l'espace client (ADR 0086, lot L6), en AJOUT SEUL : un déclencheur refuse UPDATE et
+/// TRUNCATE, et DELETE hors du drapeau d'effacement. Des identifiants seulement : jamais d'IP, de nom,
+/// d'adresse, de jeton ni de titre. Sans clé étrangère, comme `ProjetEvenement` ; après une fusion, les
+/// lignes restent à la fiche d'origine. Seul écrivain : `server/espace-client/acces/journal.ts`.
+/// rgpd: dossier-client
+model EspaceClientJournal {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clientId   String   @map("client_id") @db.Uuid
+  /// NULL seulement pour `acces_coupes`, qui vise toute la fiche (CHECK).
+  membreId   String?  @map("membre_id") @db.Uuid
+  /// `ACTIONS_JOURNAL` (CHECK). `piece_ouverte` et `changement_espace` n'ont pas encore d'émetteur.
+  action     String   @db.VarChar(30)
+  /// Rempli si et seulement si `membre_retire` ; les motifs de `EspaceClientMembre.retireMotif` (CHECK).
+  motif      String?  @db.VarChar(20)
+  /// Le rôle donné : rempli si et seulement si `membre_invite` ou `role_change` (CHECK).
+  role       String?  @db.VarChar(20)
+  /// membre | console | systeme | public (CHECK).
+  acteurType String   @map("acteur_type") @db.VarChar(10)
+  /// Obligatoire pour `membre` et `console`, NULL sinon (CHECK). Le nom se lit à l'affichage.
+  acteurId   String?  @map("acteur_id") @db.Uuid
+  /// Remplis si et seulement si `piece_ouverte` (CHECK). Jamais le titre de la pièce.
+  pieceType  String?  @map("piece_type") @db.VarChar(30)
+  pieceId    String?  @map("piece_id") @db.Uuid
+  creeLe     DateTime @default(now()) @map("cree_le") @db.Timestamptz(3)
+
+  @@index([clientId, creeLe])
+  @@index([membreId, creeLe])
+  @@index([creeLe])
+  @@map("espace_client_journal")
 }

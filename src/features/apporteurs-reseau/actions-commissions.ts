@@ -23,7 +23,12 @@ import { versementMensuelActif } from "./interrupteur-versement-mensuel";
 import { confirmerVersementDuMois } from "./versement-du-mois";
 import { parseMontantCents } from "./montant-vire";
 import { signalerPayeDepuisConsole } from "./paiement-telegram/console";
-import { estPrimeChallenge } from "./prime-challenge";
+import {
+  MESSAGE_PRIME_SUR_SA_PAGE,
+  MESSAGE_PRIME_SUSPENSION,
+  estCommissionDePrime,
+  estPrimeChallenge,
+} from "./prime-challenge";
 import { ouvrirRibAVirer } from "./rib-a-virer";
 import { leverSuspension, suspendreCommission } from "./litige";
 import { annulerRealisation, marquerPrestationRealisee } from "./realisation";
@@ -322,6 +327,13 @@ function versCommissions(cle: "retour" | "erreur", message: string): never {
   redirect(`${adminPath("fr", "apporteurs/commissions")}?${cle}=${encodeURIComponent(message)}`);
 }
 
+/** Suspendre et lever une prime restent ouverts au super administrateur : sa page n'a pas ces gestes. */
+async function primeReservee(id: string): Promise<boolean> {
+  const role = ((await auth())?.user as { role?: string } | undefined)?.role;
+  if (peutEngager(role, "valider_prime")) return false;
+  return estCommissionDePrime(id);
+}
+
 async function acteur(): Promise<string | null> {
   const session = await auth();
   return session?.user?.id ?? null;
@@ -334,7 +346,9 @@ export async function suspendreCommissionAction(fd: FormData): Promise<void> {
   if (!UUID.test(id)) versCommissions("erreur", "Commission inconnue.");
   let r: { ok: true } | { ok: false; message: string };
   try {
-    r = await suspendreCommission(id, texte(fd, "motif"), new Date(), await acteur());
+    r = (await primeReservee(id))
+      ? { ok: false, message: MESSAGE_PRIME_SUSPENSION }
+      : await suspendreCommission(id, texte(fd, "motif"), new Date(), await acteur());
   } catch (err) {
     Sentry.captureException(erreurNeutre(err, "apporteurs"), {
       tags: { action: "apporteurs-commission-suspendre" },
@@ -353,7 +367,9 @@ export async function leverSuspensionAction(fd: FormData): Promise<void> {
   if (!UUID.test(id)) versCommissions("erreur", "Commission inconnue.");
   let r: { ok: true } | { ok: false; message: string };
   try {
-    r = await leverSuspension(id, await acteur());
+    r = (await primeReservee(id))
+      ? { ok: false, message: MESSAGE_PRIME_SUSPENSION }
+      : await leverSuspension(id, await acteur());
   } catch (err) {
     Sentry.captureException(erreurNeutre(err, "apporteurs"), {
       tags: { action: "apporteurs-commission-lever" },
@@ -378,7 +394,9 @@ export async function marquerRealiseeAction(fd: FormData): Promise<void> {
     : new Date(NaN);
   let r: { ok: true } | { ok: false; message: string };
   try {
-    r = await marquerPrestationRealisee(id, realiseeLe, new Date(), await acteur());
+    r = (await estCommissionDePrime(id))
+      ? { ok: false, message: MESSAGE_PRIME_SUR_SA_PAGE }
+      : await marquerPrestationRealisee(id, realiseeLe, new Date(), await acteur());
   } catch (err) {
     Sentry.captureException(erreurNeutre(err, "apporteurs"), {
       tags: { action: "apporteurs-commission-realisee" },
@@ -399,7 +417,9 @@ export async function annulerRealisationAction(fd: FormData): Promise<void> {
   const motif = texte(fd, "motif");
   let r: { ok: true } | { ok: false; message: string };
   try {
-    r = await annulerRealisation(id, motif, await acteur());
+    r = (await estCommissionDePrime(id))
+      ? { ok: false, message: MESSAGE_PRIME_SUR_SA_PAGE }
+      : await annulerRealisation(id, motif, await acteur());
   } catch (err) {
     Sentry.captureException(erreurNeutre(err, "apporteurs"), {
       tags: { action: "apporteurs-commission-realisation-annulee" },
@@ -425,7 +445,9 @@ export async function ajusterCommissionAction(fd: FormData): Promise<void> {
   const motif = texte(fd, "motif");
   let r: Awaited<ReturnType<typeof reduireCommission>>;
   try {
-    if (mode === "annuler") {
+    if (await estCommissionDePrime(id)) {
+      r = { ok: false, message: MESSAGE_PRIME_SUR_SA_PAGE };
+    } else if (mode === "annuler") {
       r = await annulerCommission(id, motif, await acteur());
     } else {
       // Le PRIX HT net conservé est saisi ; la commission est recalculée par la règle du contrat.

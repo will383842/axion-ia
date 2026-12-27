@@ -65,6 +65,7 @@ import { clesQuiNeRetiennentPlus, lirePropositionsOuvertes } from "./proposition
 import { horsGesteCommercial } from "./geste-commercial";
 import { etapeConstatPrimes } from "./constat-primes-etape";
 import { etapeFactureRecue } from "./etape-facture-recue";
+import { etapePublicationProgrammee } from "./challenge-publication-programmee";
 import { etapeAnnonceChallenge } from "./etape-annonce-challenge";
 import { rafraichirAuChangementDeJour } from "./challenge-public-rafraichir";
 import { etapeEnveloppes } from "./enveloppes-etape";
@@ -473,6 +474,7 @@ export function dateDeCommande(f: {
 
 /** Étapes du passage, dans l'ordre. `facturation` = celles du job HORAIRE. */
 type NomEtape =
+  | "presentations"
   | "bascule-regle-rendez-vous"
   | "reprise-rendez-vous-avenant"
   | "confirmation-tacite"
@@ -516,6 +518,7 @@ type NomEtape =
   | "pages-equipe-invitations"
   | "pages-equipe-rappels"
   | "a-verifier-en-retard"
+  | "publication-programmee"
   | "annonce-challenge"
   | "codes-carte"
   | "demandes-compte-expirees"
@@ -646,6 +649,8 @@ async function passer(
     // pt 10 : contrat signé par l'apporteur, pas contresigné depuis plus de 2 jours ouvrés.
     ["a-verifier-en-retard", async () => void (await alerterAVerifierEnRetard(maintenant))],
     // Annonce unique, éteinte par défaut ; aucune dépendance avec les autres étapes.
+    // Lot 5-D3 : éteinte, ne lit rien. AVANT l'annonce, pour que l'ordre du plan soit tenu.
+    ["publication-programmee", async () => void (await etapePublicationProgrammee(maintenant))],
     ["annonce-challenge", () => etapeAnnonceChallenge(maintenant)],
     // Carte de visite : le code `/c/<code>` est créé sans que l'apporteur n'ouvre rien (200 au plus par passage ;
     // éteint avec l'interrupteur de la carte ; une erreur par apporteur est capturée dans l'étape).
@@ -654,6 +659,15 @@ async function passer(
       async () => {
         const { passerCodesCarte } = await import("./etape-code-carte");
         await passerCodesCarte();
+      },
+    ],
+    // « Présenté par » : reprise des rattachements en échec (éteint avec « Présenter un contact »).
+    // AVANT « constat-primes ».
+    [
+      "presentations",
+      async () => {
+        const { passerPresentations } = await import("./etape-presentations");
+        await passerPresentations();
       },
     ],
     // AVANT la confirmation par le silence : une présentation qui bascule aujourd'hui ne doit pas

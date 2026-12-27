@@ -2725,6 +2725,13 @@ export const EXCEPTIONS_EFFACEMENT_DOSSIER: ReadonlyArray<{
       "les sessions sont révoquées ; la ligne ne porte que l'empreinte d'un jeton et des dates",
   },
   {
+    modele: "EspaceClientJournal",
+    motif:
+      "journal en ajout seul, preuve de qui a eu accès : le retrait y ajoute une ligne `effacement`. Il ne " +
+      "porte que des identifiants, jamais de nom, d'adresse ni d'IP ; la personne visée est pseudonymisée. " +
+      "Rien ne le purge : la durée de garde reste à décider (lot L11a).",
+  },
+  {
     // Photos d'équipe (A0-01) : une photo est une donnée sur une personne ; décision de Will : aucune purge.
     modele: "TeamMemberPhoto",
     motif:
@@ -4008,6 +4015,11 @@ export async function eraseReseauApporteurForEmail(
       where: { personneEmailHash: empreinte },
       data: donneesPresentation,
     });
+  }
+  // Une seconde fois, présentation désormais marquée : une proposition écrite entre-temps est vidée aussi.
+  if (aAnonymiser.length > 0) {
+    const ids = aAnonymiser.map((l) => l.id);
+    await mettreALEcartLesComplements({ presentationId: { in: ids } }, { valeur: null });
   }
   const a = await prisma.apporteurReseau.findUnique({
     where: { emailHash: empreinte },

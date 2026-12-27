@@ -1,0 +1,138 @@
+/**
+ * Le job `deja-teste` de `main-tests-unitaires.yml` est EXÉCUTÉ avec un faux `gh` : on ne saute la
+ * suite que si l'ARBRE du commit de main est celui qu'ont testé les cinq morceaux de couverture,
+ * tous lancés et réussis. Tout doute = on teste.
+ */
+import { describe, expect, it } from "vitest";
+
+import { TOTAL } from "../../../scripts/ci/couverture-morceaux.mjs";
+import { jouer, scriptDeLEtape, type Route } from "./_faux-gh";
+import { codeYaml, corpsDuJob } from "./lire-un-workflow";
+
+const [MAIN, TETE, FUSION, ARBRE, AUTRE] = ["a", "b", "c", "d", "e"].map((c) => c.repeat(40));
+const ETAPE = "Vitest (with coverage) — morceau";
+
+const morceau = (n: number) => ({
+  id: 10 + n,
+  name: `Gate A · couverture (morceau ${n}/${TOTAL})`,
+  conclusion: "success",
+  steps: [{ name: ETAPE, conclusion: "success" }],
+});
+const VERDICT = { id: 1, name: "Gate A · couverture", conclusion: "success", steps: [] };
+const MORCEAUX = Array.from({ length: TOTAL }, (_, i) => morceau(i + 1));
+const journal = (sha: string) =>
+  [
+    "2026-12-27T19:31:40Z [command]/usr/bin/git log -1 --format=%H",
+    `2026-12-27T19:31:40Z ${sha}`,
+    // Ce qu'un test pourrait écrire ensuite ne compte pas : seul le premier `git log -1` est lu.
+    "2026-12-27T19:40:00Z [command]/usr/bin/git log -1 --format=%H",
+    `2026-12-27T19:40:00Z ${MAIN}`,
+    "",
+  ].join("\r\n");
+
+function joue(o: {
+  jobs?: unknown[] | null;
+  arbreTeste?: string | undefined;
+  journal?: string | null;
+  verts?: unknown;
+  event?: string;
+}) {
+  const routes: Route[] = [
+    ["main-tests-unitaires\\.yml/runs", o.verts === undefined ? { total_count: 0 } : o.verts],
+    [`git/commits/${MAIN}`, { tree: { sha: ARBRE } }],
+    [`git/commits/${FUSION}`, { tree: { sha: o.arbreTeste ?? ARBRE } }],
+    [`commits/${MAIN}/pulls`, [{ head: { sha: TETE } }]],
+    ["ci\\.yml/runs\\?head_sha=", { workflow_runs: [{ id: 77, status: "completed" }] }],
+    ["runs/77/jobs", o.jobs === null ? null : { jobs: o.jobs ?? [VERDICT, ...MORCEAUX] }],
+    ["jobs/\\d+/logs", o.journal === undefined ? journal(FUSION!) : o.journal],
+  ];
+  const script = scriptDeLEtape(
+    "main-tests-unitaires.yml",
+    "deja-teste",
+    "Chercher un passage vert sur ce commit, ou une couverture verte sur le même arbre",
+  );
+  return jouer(script, routes, {
+    GITHUB_REPOSITORY: "o/r",
+    GITHUB_SERVER_URL: "https://github.com",
+    GITHUB_SHA: MAIN!,
+    GITHUB_EVENT_NAME: o.event ?? "push",
+  });
+}
+
+const avec = (n: number, change: object) => [
+  VERDICT,
+  ...MORCEAUX.map((m, i) => (i === n ? { ...m, ...change } : m)),
+];
+
+describe("deja-teste : la preuve par l'arbre", () => {
+  it("arbre identique, cinq morceaux verts : on saute, avec le lien du run au résumé", () => {
+    const r = joue({});
+    expect(r.code, r.journal).toBe(0);
+    expect(r.sorties.a_tester).toBe("false");
+    expect(r.resume).toContain("https://github.com/o/r/actions/runs/77");
+    expect(r.appels.filter((a) => a.includes("/logs"))).toHaveLength(TOTAL);
+  });
+
+  const doutes: [string, Parameters<typeof joue>[0]][] = [
+    ["arbre différent", { arbreTeste: AUTRE }],
+    [
+      "couverture sautée (PR légère ou documents seulement)",
+      {
+        jobs: [
+          VERDICT,
+          {
+            id: 3,
+            name: "Gate A · couverture (morceau ${{ matrix.shard }}/5)",
+            conclusion: "skipped",
+          },
+          { id: 4, name: "Tests unitaires ciblés (PR pages)", conclusion: "success" },
+        ],
+      },
+    ],
+    ["un morceau rouge", { jobs: avec(2, { conclusion: "failure" }) }],
+    ["un morceau absent", { jobs: [VERDICT, ...MORCEAUX.slice(1)] }],
+    [
+      "un morceau vert dont l'étape Vitest a été sautée",
+      { jobs: avec(0, { steps: [{ name: ETAPE, conclusion: "skipped" }] }) },
+    ],
+    [
+      "verdict « Gate A · couverture » rouge",
+      { jobs: [{ ...VERDICT, conclusion: "failure" }, ...MORCEAUX] },
+    ],
+    ["API des jobs muette", { jobs: null }],
+    ["journal indisponible (expiré)", { journal: null }],
+    ["journal sans checkout lisible", { journal: "rien\n" }],
+  ];
+  it.each(doutes)("%s : on teste", (_nom, cas) => {
+    const r = joue(cas);
+    expect(r.code, r.journal).toBe(0);
+    expect(r.sorties.a_tester).toBe("true");
+    expect(r.resume).toBe("");
+  });
+
+  it.each(["schedule", "workflow_dispatch"])(
+    "%s : règle d'avant, aucune preuve par l'arbre",
+    (event) => {
+      const r = joue({ event });
+      expect(r.sorties.a_tester).toBe("true");
+      expect(r.appels).toHaveLength(1);
+    },
+  );
+
+  it("commit déjà testé vert : saute sans chercher ; API muette : continue vers la preuve", () => {
+    const deja = joue({ verts: { total_count: 1 }, event: "schedule" });
+    expect(deja.sorties.a_tester).toBe("false");
+    expect(joue({ verts: null, event: "schedule" }).sorties.a_tester).toBe("true");
+  });
+
+  it("le job lit sans rien écrire, et le nom d'étape exigé est bien celui de ci.yml", () => {
+    const job =
+      corpsDuJob(codeYaml(".github/workflows/main-tests-unitaires.yml"), "deja-teste") ?? "";
+    expect(job).toContain("contents: read");
+    expect(job).toContain("pull-requests: read");
+    const ci = corpsDuJob(codeYaml(".github/workflows/ci.yml"), "gate-a-couverture-morceau") ?? "";
+    expect(ci).toContain(`- name: ${ETAPE}`);
+    // Le checkout par défaut (commit de fusion) : un `ref:` ferait tester un autre arbre.
+    expect(ci).not.toMatch(/\n\s+ref:/);
+  });
+});

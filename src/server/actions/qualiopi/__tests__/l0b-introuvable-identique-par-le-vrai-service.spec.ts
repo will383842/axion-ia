@@ -121,7 +121,10 @@ import { signerReleveFormateurAction } from "@/server/actions/qualiopi/releve-si
 import { signerDocument } from "@/server/qualiopi/documents/signature/document-signature-service";
 import { REFUS_PIECE_INTROUVABLE } from "@/server/qualiopi/documents/signature/refus-piece-introuvable";
 
-const SIGNATURE = { methode: "confirmation_accessible" as const };
+const SIGNATURE = {
+  methode: "confirmation_accessible" as const,
+  mentionVersionAffichee: "doc-v4",
+};
 const lettre = (id: string) =>
   signerLettreMissionFormateurAction({ documentGenereId: id, ...SIGNATURE });
 const contrat = (id: string) =>

@@ -794,3 +794,483 @@
     justify-content: center;
   }
 }
+
+/* ───── Région et ville : contrôle à l'écran du 27/12/2026 ───── */
+/* signature : alignée sur la colonne du texte, jamais collée au bord de l'écran */
+.p27 .im-pg .im-signature {
+  max-width: var(--container);
+  margin: 0 auto;
+  padding: var(--s-3) var(--gutter);
+}
+/* liens de source : cible tactile de 44 px */
+.p27 .im-pg .p27-micro:not(.im-signature) a,
+.p27 .im-pg .im-appui a[rel="noopener"],
+.p27 .im-pg #fiche-locale p a {
+  padding-block: 0.75rem;
+}
+/* composants communs (fiche locale, communes proches) : titres de section du socle, colonne alignée à gauche */
+.p27 .im-pg #fiche-locale > section {
+  padding-block: 0 var(--sec-v);
+  border: 0;
+  background: none;
+}
+.p27 .im-pg #fiche-locale > section:last-child {
+  padding-bottom: 0;
+}
+.p27 .im-pg #fiche-locale > section > div {
+  max-width: none;
+  padding-inline: 0;
+}
+.p27 .im-pg #fiche-locale > section > div > div {
+  max-width: 62ch;
+  margin-inline: 0;
+}
+.p27 .im-pg #fiche-locale h2,
+.p27 .im-pg section[aria-labelledby^="ville-communes-proches"] h2 {
+  max-width: 24ch;
+  font: 800 var(--fs-h2) / 1.1 var(--font-sans);
+  letter-spacing: -0.03em;
+  overflow-wrap: break-word;
+}
+/* « Sources » : annexe de la fiche, titre discret */
+.p27 .im-pg #fiche-locale #ville-sources {
+  font-size: var(--fs-h3);
+}
+.p27 .im-pg #fiche-locale p,
+.p27 .im-pg #fiche-locale li,
+.p27 .im-pg #fiche-locale td,
+.p27 .im-pg #fiche-locale th,
+.p27 .im-pg #fiche-locale caption,
+.p27 .im-pg #fiche-locale summary {
+  font-size: var(--fs-small);
+}
+.p27 .im-pg #fiche-locale summary {
+  min-height: 44px;
+  align-content: center;
+}
+.p27 .im-pg #fiche-locale a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.p27 .im-pg #fiche-locale li a {
+  display: inline-flex;
+  align-items: center;
+  min-width: 44px;
+  min-height: 44px;
+}
+.p27 .im-pg section[aria-labelledby^="ville-communes-proches"] {
+  padding-block: var(--sec-v);
+}
+.p27 .im-pg section[aria-labelledby^="ville-communes-proches"] > div {
+  max-width: var(--container);
+  padding-inline: var(--gutter);
+}
+.p27 .im-pg section[aria-labelledby^="ville-communes-proches"] li a span {
+  font-size: var(--fs-small);
+}
+/* petits écrans : le tableau des entreprises tient dans la largeur (la colonne « Salariés » était coupée) */
+@media (max-width: 479px) {
+  .p27 .im-pg #fiche-locale table {
+    table-layout: fixed;
+  }
+  .p27 .im-pg #fiche-locale td,
+  .p27 .im-pg #fiche-locale th {
+    padding-right: 0.25rem;
+    font-size: 0.875rem;
+    overflow-wrap: break-word;
+    hyphens: auto;
+  }
+  .p27 .im-pg #fiche-locale thead th:first-child {
+    width: 40%;
+  }
+}
+/* départements dépliables : signe d'ouverture visible (`display: flex` retire la flèche du navigateur) */
+.p27 .im-dep summary::after {
+  content: "+";
+  content: "+" / "";
+  margin-left: var(--s-2);
+  color: var(--color-terracotta-deep);
+}
+.p27 .im-dep[open] summary::after {
+  content: "\2212";
+  content: "\2212" / "";
+}
+
+/* ───── Région et ville (`.im-loc`) : harmonie avec le hub et le département, 27/12/2026 ───── */
+/* Fonds alternés : une section sur deux en sable, comptée sur les sections VRAIMENT rendues (un bloc sans contenu
+   ne rend rien, l'alternance reste juste). La carte sur encre sépare les deux groupes. */
+.p27 .im-loc .im-alt > * {
+  max-width: none;
+  margin: 0;
+  padding-block: var(--sec-v);
+  border: 0;
+  background: var(--color-bg);
+}
+.p27 .im-loc .im-alt > *:nth-child(even) {
+  background: var(--color-sand);
+}
+/* composants partagés sans colonne interne : la section porte elle-même la marge de la colonne */
+.p27 .im-loc .im-alt > aside,
+.p27 .im-loc .im-alt > section[aria-labelledby="collaborateurs-proches-titre"] {
+  padding-inline: max(var(--gutter), calc((100% - var(--container)) / 2 + var(--gutter)));
+}
+.p27 .im-loc .im-alt > section > div {
+  max-width: var(--container);
+  padding-inline: var(--gutter);
+}
+.p27 .im-loc .im-alt h2:not(.p27-h):not(.im-prix-h):not(#ville-sources) {
+  max-width: 24ch;
+  margin: 0 0 var(--s-3);
+  font: 800 var(--fs-h2) / 1.08 var(--font-sans);
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.p27 .im-loc .im-alt h2.im-sr {
+  margin: 0;
+}
+/* composants partagés : ni texte sous 16 px, ni cible sous 44 px */
+.p27 .im-loc .im-alt > aside a,
+.p27 .im-loc .im-alt > aside a span,
+.p27 .im-loc .im-alt > aside p,
+.p27 .im-loc .im-alt > section[aria-labelledby="infographies-titre"] p,
+.p27 .im-loc .im-alt > section[aria-labelledby="infographies-titre"] figcaption,
+.p27 .im-loc .im-alt > section[aria-labelledby="collaborateurs-proches-titre"] p,
+.p27 .im-loc .im-alt > section.bg-sand p,
+.p27 .im-loc .im-alt > section.bg-sand span,
+.p27 .im-loc .im-alt > section.bg-sand a {
+  font-size: var(--fs-small);
+}
+.p27 .im-loc .im-alt > section[aria-labelledby="collaborateurs-proches-titre"] a,
+.p27 .im-loc .im-alt > section[aria-labelledby="infographies-titre"] figcaption a,
+.p27 .im-loc .im-alt > section.bg-sand a {
+  display: inline-flex;
+  align-items: center;
+  min-width: 44px;
+  min-height: 44px;
+}
+.p27 .im-loc .im-alt > section.bg-sand a {
+  color: var(--color-terracotta-deep);
+}
+
+/* avis : une carte ne dépasse jamais sa colonne, même à 320 px */
+.p27 .im-loc .im-alt > section.bg-sand li {
+  min-width: 0;
+}
+.p27 .im-loc .im-alt > section.bg-sand article > div:first-child,
+.p27 .im-loc .im-alt > section.bg-sand article footer {
+  flex-wrap: wrap;
+}
+
+/* premier écran : même dégradé et même liseré que le hub */
+.p27 .im-loc .im-hero {
+  overflow: hidden;
+  padding-block: clamp(20px, 2.4vw, 40px) clamp(36px, 4vw, 60px);
+  background: linear-gradient(
+    180deg,
+    var(--color-bg) 0%,
+    var(--color-bg) 38%,
+    var(--color-terracotta-soft) 100%
+  );
+  box-shadow:
+    inset 0 -10px 0 var(--color-terracotta),
+    inset 0 -13px 0 var(--color-pep-mandarine);
+}
+.p27 .im-loc .im-hero .im-chip {
+  margin-top: var(--s-2);
+  border: 1px solid var(--color-sand-deep);
+}
+.p27 .im-loc .im-hero .p27-h--1 {
+  overflow-wrap: break-word;
+}
+.p27 .im-loc .im-hero .p27-micro {
+  color: var(--color-fg-soft);
+}
+.p27 .im-loc .im-hero-v > :not(.im-galerie) {
+  display: none;
+}
+@media (min-width: 900px) {
+  .p27 .im-loc .im-hero-l {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(24px, 4vw, 72px);
+  }
+  .p27 .im-loc .im-hero .p27-h--1 {
+    font-size: clamp(2.6rem, 1rem + 3vw, 4rem);
+  }
+  .p27 .im-loc .im-hero-v > .im-photo {
+    display: block;
+    width: 100%;
+    max-width: 35rem;
+    height: auto;
+    margin-inline: auto;
+    border-radius: 32px;
+  }
+  .p27 .im-loc .im-hero-v > .im-plaque {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr));
+    align-content: center;
+    gap: 0.75rem var(--s-3);
+    min-height: 24rem;
+    padding: var(--s-4);
+    border-radius: 32px;
+    background:
+      radial-gradient(
+        circle at 100% 0%,
+        color-mix(in srgb, var(--color-pep-safran) 55%, transparent),
+        transparent 42%
+      ),
+      linear-gradient(135deg, var(--color-terracotta-deep), var(--color-terracotta) 70%);
+    color: var(--color-paper);
+    font: 800 clamp(3rem, 5vw, 4.75rem) / 0.95 var(--font-sans);
+    letter-spacing: -0.06em;
+    text-align: center;
+  }
+  .p27 .im-loc .im-hero-v > .im-plaque[data-nombre="2"] {
+    grid-template-columns: repeat(2, 1fr);
+    font-size: clamp(6rem, 9vw, 9.5rem);
+  }
+  .p27 .im-loc .im-hero-v > .im-plaque[data-nombre="1"] {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    font-size: clamp(8rem, 13vw, 13rem);
+    line-height: 0.8;
+  }
+}
+.p27 .im-loc .im-contour {
+  width: 12rem;
+  height: 12rem;
+  margin-top: var(--s-3);
+  transform: rotate(5deg);
+}
+.p27 .im-loc .im-contour .cdep-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.p27 .im-loc .im-contour .cdep-forme {
+  fill: var(--color-bg);
+}
+/* lien vers l'image de la ville dans la galerie : sous l'image, au téléphone sous le bouton */
+.p27 .im-loc .im-galerie > div {
+  max-width: 35rem;
+  margin-inline: 0;
+  padding: 0;
+}
+.p27 .im-loc .im-galerie p {
+  padding: var(--s-1) 0 0;
+}
+.p27 .im-loc .im-galerie a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: var(--fs-small);
+  text-decoration: underline;
+}
+
+/* carte de France : section sur encre, comme la page département */
+.p27 .im-loc .im-carte-l {
+  padding-block: var(--sec-v);
+  overflow: clip;
+  background:
+    radial-gradient(
+      circle at 0% 0%,
+      color-mix(in srgb, var(--color-pep-braise) 26%, transparent),
+      transparent 38%
+    ),
+    radial-gradient(
+      circle at 100% 100%,
+      color-mix(in srgb, var(--color-pep-framboise) 30%, transparent),
+      transparent 40%
+    ),
+    var(--color-ink);
+  color: var(--color-mocha-fg);
+}
+.p27 .im-loc .im-carte-l .p27-acc {
+  color: var(--color-pep-safran);
+}
+.p27 .im-loc .im-carte-l :focus-visible {
+  outline-color: var(--color-pep-safran);
+}
+
+/* cartes et pastilles : liseré du hub, pour se détacher de l'ivoire comme du sable */
+.p27 .im-loc .im-moments li,
+.p27 .im-loc .im-prestations a,
+.p27 .im-loc .im-villes a,
+.p27 .im-loc .im-communes a,
+.p27 .im-loc .im-taches li,
+.p27 .im-loc .im-dep {
+  border: 1px solid var(--color-sand-deep);
+}
+.p27 .im-loc .im-moments li {
+  box-shadow: var(--shadow-subtle);
+}
+/* quatre temps : deux par deux sur tablette, jamais trois puis un */
+@media (min-width: 768px) {
+  .p27 .im-loc .im-moments {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1100px) {
+  .p27 .im-loc .im-moments {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.p27 .im-loc .im-quand {
+  color: var(--color-terracotta);
+  letter-spacing: 0;
+  text-transform: none;
+}
+.p27 .im-loc .im-chiffres strong {
+  color: var(--color-terracotta);
+  font-size: clamp(2.25rem, 1.4rem + 2.6vw, 4rem);
+  letter-spacing: -0.045em;
+}
+/* communes : une carte par département, sur deux colonnes à l'ordinateur */
+.p27 .im-loc .im-deps {
+  display: grid;
+  align-items: start;
+  gap: 0.75rem;
+}
+@media (min-width: 900px) {
+  .p27 .im-loc .im-deps:not([data-seul]) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.p27 .im-loc .im-dep {
+  margin: 0;
+  padding: 0.35rem var(--s-3);
+  border-radius: 18px;
+  background: var(--color-paper);
+}
+.p27 .im-loc .im-dep summary span {
+  margin-left: 0.5rem;
+  font-weight: 500;
+  font-size: var(--fs-small);
+  color: var(--color-fg-soft);
+}
+.p27 .im-loc .im-dep summary::after {
+  margin-left: auto;
+  font-size: 1.5rem;
+}
+.p27 .im-loc .im-communes {
+  margin: var(--s-1) 0 var(--s-2);
+}
+/* départements : le numéro sur sa plaque, comme sur la page département */
+.p27 .im-loc .im-plaques {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.p27 .im-loc .im-plaques a {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 56px;
+  padding: 0.35rem 1rem 0.35rem 0.35rem;
+  border: 1px solid var(--color-sand-deep);
+  border-radius: 18px;
+  background: var(--color-paper);
+  color: var(--color-fg);
+  font-size: var(--fs-small);
+  font-weight: 800;
+  line-height: 1.2;
+  text-decoration: none;
+}
+.p27 .im-loc .im-plaques a:hover {
+  border-color: var(--color-terracotta);
+}
+.p27 .im-loc .im-plaques i {
+  display: grid;
+  flex: none;
+  place-items: center;
+  min-width: 3rem;
+  min-height: 2.75rem;
+  border-radius: 14px;
+  background: var(--color-terracotta);
+  color: var(--color-paper);
+  font-style: normal;
+}
+/* articles */
+.p27 .im-loc .im-articles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: var(--s-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.p27 .im-loc .im-articles li {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  max-width: 34rem;
+  padding: var(--s-3);
+  border: 1px solid var(--color-sand-deep);
+  border-radius: var(--radius-card);
+  background: var(--color-paper);
+  font-size: var(--fs-small);
+  color: var(--color-fg-soft);
+}
+.p27 .im-loc .im-articles h3 {
+  margin: 0;
+  font: 800 var(--fs-h3) / 1.2 var(--font-sans);
+}
+.p27 .im-loc .im-articles h3 a {
+  display: block;
+  min-height: 44px;
+  color: var(--color-fg);
+  text-decoration: underline;
+  text-decoration-color: var(--color-terracotta);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+.p27 .im-loc .im-articles p {
+  margin: 0;
+}
+.p27 .im-loc .im-articles time {
+  margin-top: auto;
+}
+/* prix : grand montant, puis la règle, en deux colonnes à l'ordinateur */
+.p27 .im-loc .im-prix {
+  max-width: none;
+}
+.p27 .im-loc .im-prix-v {
+  color: var(--color-terracotta);
+}
+.p27 .im-loc .im-prix-v:not([data-formule]) {
+  font-size: clamp(3.25rem, 2rem + 6vw, 7rem);
+  letter-spacing: -0.055em;
+}
+.p27 .im-loc .im-prix-h {
+  max-width: 20ch;
+  font-size: var(--fs-h2);
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+@media (min-width: 900px) {
+  .p27 .im-loc .im-prix {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: var(--s-6);
+    align-items: center;
+  }
+}
+/* questions : titre à gauche, réponses à droite, comme le hub */
+@media (min-width: 1000px) {
+  .p27 .im-loc .im-faq-g {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+    align-items: start;
+    gap: var(--s-6);
+  }
+}
+.p27 .im-loc .im-faq-g summary {
+  font-weight: 800;
+}

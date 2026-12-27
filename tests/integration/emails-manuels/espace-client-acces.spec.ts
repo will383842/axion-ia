@@ -599,14 +599,20 @@ describe("la session se relit en base à chaque requête", () => {
     const chef = await invite(f.id);
     const autre = await invite(f.id, "lecteur");
     const s = await connecter(autre.lien);
-    expect(await retirerMembre({ clientId: f.id, membreId: chef.membreId })).toBe(
+    expect(await retirerMembre({ clientId: f.id, membreId: chef.membreId, acteurId: PAR })).toBe(
       "dernier_responsable",
     );
-    expect(await retirerMembre({ clientId: (await fiche()).id, membreId: autre.membreId })).toBe(
-      "introuvable",
-    );
+    expect(
+      await retirerMembre({
+        clientId: (await fiche()).id,
+        membreId: autre.membreId,
+        acteurId: PAR,
+      }),
+    ).toBe("introuvable");
     expect(await lireSession(s)).not.toBeNull();
-    expect(await retirerMembre({ clientId: f.id, membreId: autre.membreId })).toBe("retire");
+    expect(await retirerMembre({ clientId: f.id, membreId: autre.membreId, acteurId: PAR })).toBe(
+      "retire",
+    );
     expect(await lireSession(s)).toBeNull();
     const m = await prisma.espaceClientMembre.findUniqueOrThrow({
       where: { id: autre.membreId },
@@ -620,7 +626,7 @@ describe("la session se relit en base à chaque requête", () => {
     const [a, b] = [await fiche(), await fiche()];
     const [ma, mb] = [await invite(a.id), await invite(b.id)];
     const [sa, sb] = [await connecter(ma.lien), await connecter(mb.lien)];
-    expect(await couperTousLesAcces(a.id)).toBe(1);
+    expect(await couperTousLesAcces(a.id, PAR)).toBe(1);
     expect(await lireSession(sa)).toBeNull();
     expect((await lireSession(sb))?.clientId).toBe(b.id);
   });
@@ -906,7 +912,12 @@ describe("ce que la fiche a fermé ne revit pas", () => {
     expect(await entrerParLien(vise.lien)).toBeNull();
     expect(await etatDuMembre(vise.membreId)).toEqual({ motif: "retrait", ouverts: 0 });
     expect(await lignes()).toEqual(avant);
-    // Rien ne bloque une nouvelle invitation, à la même adresse.
+    // Rien ne bloque une nouvelle invitation, à la même adresse, une fois passé le plafond de trois liens
+    // par heure et par personne (il vaut aussi à l'invitation).
+    await prisma.espaceClientLien.updateMany({
+      where: { membreId: vise.membreId },
+      data: { creeLe: new Date(Date.now() - 2 * 3_600_000) },
+    });
     expect(await ouvert(await ouvrir(f.clientId, { ...f, email }, "responsable"))).toEqual(OUI);
   });
 
@@ -1014,7 +1025,7 @@ describe("ce que la fiche a fermé ne revit pas", () => {
     await passer("entreprise", `${MARQUE} revenue`);
     expect(await Promise.all([vise, lecteur, voisin].map(ouvert))).toEqual([NON, NON, OUI]);
     for (const m of [vise, lecteur]) {
-      expect(await etatDuMembre(m.membreId)).toEqual({ motif: "acces_coupes", ouverts: 0 });
+      expect(await etatDuMembre(m.membreId)).toEqual({ motif: "entreprise_changee", ouverts: 0 });
     }
     expect(await ouvert(await ouvrir(a.id, await personne(a.id), "responsable"))).toEqual(OUI);
   });
@@ -1053,7 +1064,7 @@ describe("ce que la fiche a fermé ne revit pas", () => {
     prisma.client.findUniqueOrThrow({ where: { id }, select: { siren: true, siret: true } });
   const fermesPourDeBon = async (acces: readonly Acces[]) => {
     for (const m of acces.slice(0, 2)) {
-      expect(await etatDuMembre(m.membreId)).toEqual({ motif: "acces_coupes", ouverts: 0 });
+      expect(await etatDuMembre(m.membreId)).toEqual({ motif: "entreprise_changee", ouverts: 0 });
     }
   };
 
@@ -1218,7 +1229,7 @@ describe("ce que la fiche a fermé ne revit pas", () => {
     valider();
     await invitation;
     expect(await remplacement).toMatchObject({ data: { id: f.id } });
-    expect((await etatDuMembre(id)).motif).toBe("acces_coupes");
+    expect((await etatDuMembre(id)).motif).toBe("entreprise_changee");
   });
 });
 
@@ -1300,7 +1311,7 @@ describe("cloisonnement entre deux entreprises", () => {
     const ma = await invite(a.id, "responsable", email);
     const mb = await invite(b.id, "responsable", email);
     const [sa, sb] = [await connecter(ma.lien), await connecter(mb.lien)];
-    await couperTousLesAcces(a.id);
+    await couperTousLesAcces(a.id, PAR);
     expect(await lireSession(sa)).toBeNull();
     expect((await lireSession(sb))?.clientId).toBe(b.id);
     d.envois.length = 0;
@@ -1706,6 +1717,7 @@ describe("effacement, export, essai", () => {
         sessions: [
           { ouverteLe: expect.any(Date), derniereUtilisationLe: expect.any(Date), fermeeLe: null },
         ],
+        journal: expect.any(Array),
       },
     ]);
     expect(JSON.stringify(accesEspaceClient)).not.toMatch(
@@ -1718,7 +1730,7 @@ describe("effacement, export, essai", () => {
     const [vivant, retire] = [await invite(test.id), await invite(test.id, "lecteur")];
     const jamaisInvite = await personne(test.id);
     const s = await connecter(vivant.lien);
-    await retirerMembre({ clientId: test.id, membreId: retire.membreId });
+    await retirerMembre({ clientId: test.id, membreId: retire.membreId, acteurId: PAR });
     // Deux passages : le second ne change plus rien.
     for (let i = 0; i < 2; i++) {
       await purgerPilote();

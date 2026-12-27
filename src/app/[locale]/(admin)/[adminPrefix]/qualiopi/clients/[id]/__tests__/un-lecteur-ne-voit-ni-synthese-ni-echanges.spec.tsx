@@ -42,12 +42,16 @@ const d = vi.hoisted(() => ({
     personnesDecision: vi.fn(async () => null),
     questionnaireEnBref: vi.fn(async () => null),
     archivageFiche: vi.fn(async () => null),
+    ongletEspaceClient: vi.fn(async () => null),
   },
 }));
 
 vi.mock("@/components/admin/dossier-client/fiche/emplacements", async () => ({
   ...(await import("./_emplacements-vides")).emplacementsVides,
   ...d.emplacements,
+  // Le vrai prédicat est éprouvé dans `onglet-espace-client.spec.tsx`. Vrai ici pour TOUS les rôles : la
+  // page ne doit pas s'y fier seule.
+  voitOngletEspaceClient: () => true,
 }));
 vi.mock("@/auth", () => ({ auth: () => Promise.resolve(d.session) }));
 vi.mock("next/navigation", () => ({
@@ -105,7 +109,14 @@ describe("⛔ un lecteur ne voit ni synthèse ni échanges", () => {
     "rôle « %s » : aucun onglet du dossier, aucune lecture, message nommé",
     async (role) => {
       d.session = { user: { id: "u1", role } };
-      for (const onglet of [undefined, "synthese", "echanges", "personnes", "projets"]) {
+      for (const onglet of [
+        undefined,
+        "synthese",
+        "echanges",
+        "personnes",
+        "projets",
+        "espace-client",
+      ]) {
         const html = await rendreFiche(Page, onglet);
         for (const f of Object.values(d.lectures)) expect(f).not.toHaveBeenCalled();
         for (const [nom, f] of Object.entries(d.emplacements)) {
@@ -113,6 +124,7 @@ describe("⛔ un lecteur ne voit ni synthèse ni échanges", () => {
         }
         expect(html).not.toContain("Ce que fait la société");
         expect(html).not.toContain("?onglet=rendez-vous");
+        expect(html).not.toContain("?onglet=espace-client");
         expect(html).toContain(`votre rôle : ${LIBELLES[role]}`);
         expect(html).toContain("réservés à Williams et aux administrateurs");
       }
@@ -131,6 +143,10 @@ describe("⛔ un lecteur ne voit ni synthèse ni échanges", () => {
       expect(d.emplacements.compteursOnglets).toHaveBeenCalledTimes(1);
       expect(d.emplacements.resumeTaches).toHaveBeenCalledTimes(1);
       expect(html).toContain("?onglet=rendez-vous");
+      expect(html).toContain("?onglet=espace-client");
+      expect(d.emplacements.ongletEspaceClient).not.toHaveBeenCalled();
+      await rendreFiche(Page, "espace-client");
+      expect(d.emplacements.ongletEspaceClient).toHaveBeenCalledTimes(1);
       expect(html).toContain("Ce que fait la société");
       expect(html).not.toContain("réservés à Williams et aux administrateurs");
     },

@@ -89,14 +89,21 @@ describe("la demande de lien ne peut rien apprendre avant sa réponse", () => {
 
 describe("cloisonnement des services d'accès", () => {
   const PERMIS = new Set([
+    // Le nom du compte qui a fait le geste, pour le journal affiché à la console.
+    "adminUser",
     // L'alerte de plafond, sans adresse ni entreprise.
+    // La fiche a-t-elle changé d'entreprise depuis la fermeture d'un accès ? Deux traces, en lecture.
+    "activityLog",
     "alerteSysteme",
     "client",
     "clientContact",
     "clientContactAdresse",
+    // Une fusion a-t-elle déplacé cette personne depuis la fermeture de son accès ? Identifiants seuls.
+    "clientFusionElement",
     "clientTestInterne",
     // La seule marque « effacement demandé », par empreinte.
     "emailOpposition",
+    "espaceClientJournal",
     "espaceClientLien",
     "espaceClientMembre",
     "espaceClientSession",
@@ -113,6 +120,23 @@ describe("cloisonnement des services d'accès", () => {
 
   it("contre-témoin", () => {
     expect(modeles("await tx.factureFormation.findMany()")).toEqual(["factureFormation"]);
+  });
+});
+
+describe("le journal des accès", () => {
+  /** Le premier argument de chaque appel. Un autre client que `tx` écrirait hors de la transaction. */
+  const clients = (source: string) =>
+    [...source.matchAll(/(?<!function )\btracerAcces\(\s*([\w.]+)/g)].map((m) => m[1]);
+
+  it("chaque trace s'écrit avec le client de la transaction de l'acte", () => {
+    const tous = tout.flatMap((f) => clients(code(f)));
+    expect(tous.length).toBeGreaterThanOrEqual(10);
+    expect(new Set(tous)).toEqual(new Set(["tx"]));
+    expect(clients("await tracerAcces(prisma, { action })")).toEqual(["prisma"]);
+  });
+
+  it("aucun émetteur pour une pièce ouverte ni un changement d'espace, avant leur lot", () => {
+    expect(appelants(/action: "(?:piece_ouverte|changement_espace)"/)).toEqual([]);
   });
 });
 

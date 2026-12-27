@@ -11,14 +11,17 @@ import {
   type RoleEspaceClient,
 } from "@/server/qualiopi/espace-client/acces-membre";
 
-import { tracerAcces } from "./journal";
-import { creerLien, envoyerLien } from "./liens";
+import { acteurConsole, tracerAcces } from "./journal";
+import { creerLien, envoyerOuEteindre, refusDeLien, type Remise } from "./liens";
 import {
   effacementDemande,
   espaceOuvertPourFiche,
   ficheOuvrable,
+  responsablesUtilisables,
   SELECT_MEMBRE,
-  verrouillerFiche,
+  verrouillerFichePourRetirer,
+  type MembreComplet,
+  type Tx,
 } from "./membre";
 import { estBoitePartagee } from "./regles";
 
@@ -32,11 +35,48 @@ export type RefusInvitation =
   | "effacement_demande"
   | "boite_generique"
   | "deja_membre"
-  | "responsable_d_abord";
+  | "responsable_d_abord"
+  | "lien_recent"
+  | "trop_de_liens";
 
 export type ResultatInvitation =
-  | { readonly ok: true; readonly membreId: string; readonly emailEnFile: boolean }
+  | ({
+      readonly ok: true;
+      readonly membreId: string;
+      /** Le rôle de l'accès que celui-ci remplace (la personne en avait un, à une autre adresse). */
+      readonly ancienRole: string | null;
+    } & Remise)
   | { readonly ok: false; readonly refus: RefusInvitation };
+
+/**
+ * LA façon de donner un accès, et de le remplacer quand l'adresse change. L'ancien membre est retiré, daté,
+ * ses liens et ses connexions fermés ; un autre est créé. Écraser l'empreinte sur la même ligne perdrait la
+ * preuve de l'ancien accès, et la nouvelle adresse passerait pour « déjà connectée ».
+ *
+ * Retirer PUIS créer : les deux index uniques ne voient que les membres vivants. L'appelant tient le verrou
+ * de la fiche et a jugé toutes les règles ; le rôle se garde, donc l'unique Responsable peut changer
+ * d'adresse sans laisser sa fiche sans Responsable.
+ */
+export async function retirerPuisRecreer(
+  tx: Tx,
+  e: {
+    readonly clientId: string;
+    readonly contactId: string;
+    readonly emailHash: string;
+    readonly role: RoleEspaceClient;
+    readonly invitePar: string;
+    /** Le membre VIVANT à remplacer ; `null` : cette personne n'a pas d'accès en ce moment. */
+    readonly ancienId: string | null;
+  },
+): Promise<MembreComplet> {
+  const { ancienId, ...data } = e;
+  if (ancienId !== null) {
+    // Ce retrait écrit lui-même sa trace.
+    const vise = { clientId: e.clientId, id: ancienId };
+    await retirerMembresEspaceClient(tx, vise, "retrait", e.invitePar);
+  }
+  return tx.espaceClientMembre.create({ data, select: SELECT_MEMBRE });
+}
 
 export async function inviterMembre(e: {
   readonly clientId: string;
@@ -53,7 +93,8 @@ export async function inviterMembre(e: {
 
   const cree = await prisma.$transaction(async (tx) => {
     // Deux invitations de la même fiche, ou une fusion en cours : l'une après l'autre.
-    await verrouillerFiche(tx, e.clientId);
+    // Le verrou d'un retrait : cette invitation peut remplacer un accès.
+    await verrouillerFichePourRetirer(tx, e.clientId);
     if (!(await espaceOuvertPourFiche(e.clientId, tx))) return non("espace_ferme");
     const fiche = await tx.client.findUnique({
       where: { id: e.clientId },
@@ -88,40 +129,37 @@ export async function inviterMembre(e: {
     // Deux personnes de la fiche à la même adresse (doublon né d'une fusion) : la première qui a accès
     // garde l'adresse. L'index unique le refuserait aussi, mais sans le dire clairement.
     if (vivants.some((m) => m.emailHash === empreinte)) return non("adresse_deja_invitee");
-    if (e.role !== "responsable" && !vivants.some((m) => m.role === "responsable")) {
+    const responsables = await responsablesUtilisables(tx, e.clientId);
+    if (e.role !== "responsable" && !responsables.some((id) => id !== ancien?.id)) {
       return non("responsable_d_abord");
     }
-    if (ancien) {
-      await retirerMembresEspaceClient(tx, { clientId: e.clientId, id: ancien.id }, "retrait");
-      await tracerAcces(tx, {
-        action: "membre_retire",
-        clientId: e.clientId,
-        membreId: ancien.id,
-      });
-    }
+    const personne = { clientId: e.clientId, contactId: contact.id };
+    const plafond = await refusDeLien(tx, personne, new Date(), false);
+    if (plafond) return non(plafond);
 
-    const membre = await tx.espaceClientMembre.create({
-      data: {
-        clientId: e.clientId,
-        contactId: contact.id,
-        emailHash: empreinte,
-        role: e.role,
-        invitePar: e.invitePar,
-      },
-      select: SELECT_MEMBRE,
+    const membre = await retirerPuisRecreer(tx, {
+      clientId: e.clientId,
+      contactId: contact.id,
+      emailHash: empreinte,
+      role: e.role,
+      invitePar: e.invitePar,
+      ancienId: ancien?.id ?? null,
     });
     const jeton = await creerLien(tx, membre.id, "invitation");
-    await tracerAcces(tx, {
-      action: "membre_invite",
+    const trace = {
       clientId: e.clientId,
       membreId: membre.id,
-    });
-    return { ok: true, membre, jeton, adresse: adresse.email } as const;
+      acteur: acteurConsole(e.invitePar),
+    };
+    await tracerAcces(tx, { ...trace, action: "membre_invite", role: e.role });
+    await tracerAcces(tx, { ...trace, action: "lien_envoye" });
+    const ancienRole = ancien?.role ?? null;
+    return { ok: true, membre, jeton, adresse: adresse.email, ancienRole } as const;
   });
   if (!cree.ok) return cree;
 
-  // Après la transaction : un e-mail parti ne se rappelle pas. S'il n'est pas parti, la personne peut
-  // demander un lien elle-même, et la console le dit (`emailEnFile`).
-  const emailEnFile = await envoyerLien({ ...cree, nature: "invitation" });
-  return { ok: true, membreId: cree.membre.id, emailEnFile };
+  // Après la transaction : un e-mail parti ne se rappelle pas. S'il n'est pas parti, le lien est éteint,
+  // la console le dit, et « Renvoyer un lien » marche aussitôt.
+  const { membre, ancienRole } = cree;
+  return { ok: true, membreId: membre.id, ancienRole, ...(await envoyerOuEteindre(cree)) };
 }

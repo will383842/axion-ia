@@ -71,6 +71,11 @@ export function sessionVivante(s: SessionLue, maintenant: Date): boolean {
   return maintenant.getTime() - dernier.getTime() < INACTIVITE_MAX_MS;
 }
 
+/** Un accès fermé pour ces motifs ne se rouvre pas d'un geste : on invite de nouveau, rien n'est hérité. */
+const FERMETURES_DEFINITIVES = new Set(["fusion", "effacement", "entreprise_changee"]);
+export const accesRouvrable = (motif: string | null): boolean =>
+  !FERMETURES_DEFINITIVES.has(motif ?? "");
+
 /** Boîtes lues à plusieurs : jamais Responsable (qui invite, retire et voit tout). */
 const BOITES_PARTAGEES = new Set([
   "accueil",

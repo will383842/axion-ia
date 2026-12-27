@@ -5,6 +5,7 @@ import { getMessages, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { routing, STATIC_LOCALES } from "@/i18n/routing";
 import { messagesClient } from "@/i18n/messages-client";
+import { AideMailto } from "@/components/aide-mailto/AideMailto";
 import { SkipToContent } from "@/components/a11y/SkipToContent";
 import { ScrollToTop } from "@/components/nav/ScrollToTop";
 import { Header } from "@/components/nav/Header";
@@ -345,6 +346,8 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
         {/* Remonter en haut à chaque changement de page (hors ancre #… et
             bouton Précédent/Suivant). Composant client sans rendu, < 1 KB. */}
         <ScrollToTop />
+        {/* Liens « écrire un e-mail » : panneau d'aide au clic. Inactif sur la console. */}
+        <AideMailto />
         <NextIntlClientProvider messages={messagesClient(messages)} locale={locale}>
           {/* Header/Footer publics toujours rendus — masqués sur les routes admin
               via CSS :has() injecté dans le layout admin (force-dynamic).

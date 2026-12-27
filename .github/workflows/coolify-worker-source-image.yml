@@ -1,0 +1,125 @@
+name: Coolify — source de l'image du worker (manuel)
+
+# Bascule l'application WORKER de Coolify entre deux fichiers de construction :
+#   pull   : /Dockerfile.worker-pull (tire l'image bâtie par deploy-coolify.yml) et coupe
+#            l'auto-déploiement du worker ;
+#   source : /Dockerfile.worker (Coolify rebâtit depuis les sources). L'auto-déploiement reste tel quel.
+#
+# Essai par défaut : sans `appliquer`, rien n'est modifié. Ne lance AUCUN déploiement.
+# Ne touche jamais à l'application du site. Ordre de bascule et retour arrière : AGENTS.md,
+# « Worker en mode image ».
+
+on:
+  workflow_dispatch:
+    inputs:
+      cible:
+        description: "pull = tirer l'image ; source = rebâtir depuis les sources"
+        required: true
+        type: choice
+        options:
+          - pull
+          - source
+      appliquer:
+        description: "Écrire réellement (sinon : essai, lecture seule)"
+        required: true
+        default: false
+        type: boolean
+      confirmation:
+        description: "Taper BASCULER si appliquer est coché"
+        required: false
+        default: ""
+        type: string
+
+permissions: {}
+
+# Même groupe que les mises en ligne : jamais de PATCH pendant un POST de deploy-coolify.yml.
+concurrency:
+  group: deploy-coolify
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  basculer:
+    name: Source de l'image du worker
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CIBLE: ${{ inputs.cible }}
+      APPLIQUER: ${{ inputs.appliquer }}
+      CONFIRMATION: ${{ inputs.confirmation }}
+    steps:
+      - name: Contrôles avant tout appel
+        env:
+          COOLIFY_API_TOKEN: ${{ secrets.COOLIFY_API_TOKEN }}
+          COOLIFY_URL: ${{ secrets.COOLIFY_URL }}
+          COOLIFY_APP_UUID: ${{ secrets.COOLIFY_APP_UUID }}
+          COOLIFY_WORKER_APP_UUID: ${{ secrets.COOLIFY_WORKER_APP_UUID }}
+        run: |
+          set -euo pipefail
+          for nom in COOLIFY_API_TOKEN COOLIFY_URL COOLIFY_APP_UUID COOLIFY_WORKER_APP_UUID; do
+            [ -n "${!nom:-}" ] || { echo "::error::secret $nom absent"; exit 1; }
+          done
+          if [ "${COOLIFY_WORKER_APP_UUID}" = "${COOLIFY_APP_UUID}" ]; then
+            echo "::error::l'identifiant du worker est celui du site : arrêt."; exit 1
+          fi
+          if [ "${APPLIQUER}" = "true" ] && [ "${CONFIRMATION}" != "BASCULER" ]; then
+            echo "::error::confirmation attendue : BASCULER"; exit 1
+          fi
+
+      - name: Coolify au repos
+        timeout-minutes: 25
+        env:
+          COOLIFY_API_TOKEN: ${{ secrets.COOLIFY_API_TOKEN }}
+          COOLIFY_URL: ${{ secrets.COOLIFY_URL }}
+        run: |
+          set -euo pipefail
+          DEADLINE=$((SECONDS + 1200))  # 20 min
+          while :; do
+            occupes=""
+            reponse=$(curl -fsSL -m 15 -H "Authorization: Bearer ${COOLIFY_API_TOKEN}" \
+              "${COOLIFY_URL}/api/v1/deployments" 2>/dev/null || true)
+            # Ferme-en-cas-de-doute (même contrôle que le job `deploy`) : réponse muette, vide,
+            # non-tableau ou illisible => `occupes` n'est pas « 0 » => occupé.
+            occupes=$(printf '%s' "${reponse}" | jq -r \
+              'if type=="array" then [.[] | select(.status=="in_progress" or .status=="queued")] | length else "illisible" end' 2>/dev/null || true)
+            if [ "${occupes}" = "0" ]; then
+              echo "Coolify au repos ✓ (aucun déploiement en cours ni en file, toutes applications)."
+              exit 0
+            fi
+            echo "[$(date +%H:%M:%S)] Coolify occupé ou API muette (déploiements actifs : '${occupes:-?}') — nouvel essai dans 30 s"
+            if [ $SECONDS -ge $DEADLINE ]; then
+              echo "::error::Coolify toujours occupé après 20 min : réglage du worker NON modifié."
+              echo "::error::Action recommandée : gh workflow run coolify-diagnose.yml -f action=cancel-stuck"
+              exit 1
+            fi
+            sleep 30
+          done
+
+      - name: Lire, puis modifier le réglage du worker
+        timeout-minutes: 3
+        env:
+          COOLIFY_API_TOKEN: ${{ secrets.COOLIFY_API_TOKEN }}
+          COOLIFY_URL: ${{ secrets.COOLIFY_URL }}
+          COOLIFY_WORKER_APP_UUID: ${{ secrets.COOLIFY_WORKER_APP_UUID }}
+        run: |
+          set -euo pipefail
+          api="${COOLIFY_URL}/api/v1/applications/${COOLIFY_WORKER_APP_UUID}"
+          # Jamais la réponse entière : elle peut porter des secrets, et ce journal est public.
+          lire() {
+            curl -fsS -m 20 -H "Authorization: Bearer ${COOLIFY_API_TOKEN}" "$api" | jq -c '{
+              build_pack, dockerfile_location, git_branch, health_check_enabled, custom_healthcheck_found,
+              auto: (if (.settings|type)=="object" then .settings.is_auto_deploy_enabled else "non exposé" end)}'
+          }
+          avant=$(lire); echo "avant : ${avant}"
+          [ "$(jq -r .build_pack <<<"$avant")" = "dockerfile" ] || { echo "::error::build_pack inattendu"; exit 1; }
+          case "$CIBLE" in
+            pull)   corps='{"dockerfile_location":"/Dockerfile.worker-pull","is_auto_deploy_enabled":false}'; voulu=/Dockerfile.worker-pull ;;
+            source) corps='{"dockerfile_location":"/Dockerfile.worker"}'; voulu=/Dockerfile.worker ;;
+            *) echo "::error::cible inconnue"; exit 1 ;;
+          esac
+          [ "$APPLIQUER" = "true" ] || { echo "Essai : rien n'est modifié. Serait envoyé : ${corps}"; exit 0; }
+          code=$(curl -sS -m 20 -o /dev/null -w '%{http_code}' -X PATCH -H "Authorization: Bearer ${COOLIFY_API_TOKEN}" \
+            -H "Content-Type: application/json" -d "$corps" "$api")
+          [ "$code" = 200 ] || { echo "::error::PATCH refusé (${code})"; exit 1; }
+          apres=$(lire); echo "après : ${apres}"
+          [ "$(jq -r .dockerfile_location <<<"$apres")" = "$voulu" ] || { echo "::error::réglage non enregistré"; exit 1; }

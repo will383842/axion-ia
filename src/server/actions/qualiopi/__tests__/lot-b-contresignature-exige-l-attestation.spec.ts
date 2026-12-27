@@ -163,9 +163,17 @@ const MESSAGE_ATTESTATION =
   "Vérifiez d'abord l'attestation URSSAF (écran Vérifier et contresigner).";
 
 const contresignerUne = () =>
-  contresignerPieceAction({ documentGenereId: DOC, methode: "confirmation_accessible" });
+  contresignerPieceAction({
+    documentGenereId: DOC,
+    methode: "confirmation_accessible",
+    mentionVersionAffichee: "doc-v4",
+  });
 const contresignerLot = () =>
-  contresignerParLotAction({ ids: [DOC], methode: "confirmation_accessible" });
+  contresignerParLotAction({
+    ids: [DOC],
+    methode: "confirmation_accessible",
+    mentionVersionAffichee: "doc-v4",
+  });
 const signerParJeton = () =>
   signerPieceParJetonAction({
     token: "jeton",

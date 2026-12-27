@@ -64,7 +64,7 @@ import {
 } from "./challenge-recompenses";
 import type { ResultatLot } from "./challenge-recompenses";
 import { PrixMinimumNonRegle } from "./challenge-reglages-defaut";
-import { sousVerrouPrime } from "./challenge-verrou";
+import { sousVerrouPrime, verrouillerFacturesDesPreuves } from "./challenge-verrou";
 import { retenir } from "./manquement";
 import { retirerFactureRecue } from "./facture-recue-lecture";
 import { estFactureRecue, MESSAGE_PRIME_PAYEE_SUR_FACTURE } from "./facture-recue-regles";
@@ -411,22 +411,25 @@ export async function validerPrime(
     const seuil = paliers ? paliers[0]!.seuil : challenge.seuil;
 
     // Recompte par la même source que le constat : le seuil doit toujours être atteint.
-    let recompte = await recompterPrime(
-      {
-        debutLe: challenge.debutLe,
-        finLe: challenge.finLe,
-        paiementJusquAu: challenge.paiementJusquAu,
-        seuil,
-        reglement: challenge.reglement,
-        statut: challenge.statut,
-        archiveAt: challenge.archiveAt,
-        produit: challenge.produit,
-        produitsEligibles: challenge.produitsEligibles,
-        prixNetMinimumCents: challenge.prixNetMinimumCents,
-      },
-      prime.apporteurId,
-      estPrimeRetablie(prime.motif),
-    );
+    const recompter = () =>
+      recompterPrime(
+        {
+          debutLe: challenge.debutLe,
+          finLe: challenge.finLe,
+          paiementJusquAu: challenge.paiementJusquAu,
+          seuil,
+          reglement: challenge.reglement,
+          statut: challenge.statut,
+          archiveAt: challenge.archiveAt,
+          produit: challenge.produit,
+          produitsEligibles: challenge.produitsEligibles,
+          prixNetMinimumCents: challenge.prixNetMinimumCents,
+        },
+        prime.apporteurId,
+        estPrimeRetablie(prime.motif),
+      );
+    let recompte = await recompter();
+    const auClic = recompte;
     if (!seuilAtteint(recompte.nbJournees, seuil) || recompte.atteintLe === null)
       return refus("sous_seuil");
 
@@ -606,6 +609,7 @@ export async function validerPrime(
       : {};
 
     let origineChangee = false;
+    let compteBaisse = false;
     // Toutes les écritures de versement passent par le même verrou, donc au même niveau d'isolation.
     const ecrit = await sousVerrouPrime(
       id,
@@ -617,6 +621,14 @@ export async function validerPrime(
         ) {
           origineChangee = true;
           return null;
+        }
+        // Un encaissement rejeté a pu passer depuis le recompte : même verrou que lui, compte refait dessous.
+        if (process.env.APPORTEUR_ENCAISSEMENT_REJETE_ENABLED === "true") {
+          await verrouillerFacturesDesPreuves(tx, auClic.preuves);
+          if ((await recompter()).nbJournees < auClic.nbJournees) {
+            compteBaisse = true;
+            return null;
+          }
         }
         // Relue SOUS VERROU : un second clic arrivé entre-temps ne crée rien.
         const relue = await tx.challengePrime.findUnique({ where: { id } });
@@ -722,7 +734,7 @@ export async function validerPrime(
     );
     // « Réessayez » : le clic suivant recompte sans la vente retirée.
     if (origineChangee) return refus("technique");
-    if (!ecrit) return refus("deja_decidee");
+    if (!ecrit) return refus(compteBaisse ? "sous_seuil" : "deja_decidee");
     await tracer("challenge_prime.validee", id, s.adminId, {
       statut: "validee",
       challengeId: challenge.id,
@@ -876,6 +888,14 @@ export async function ramenerAuNiveau(id: string, motif: string): Promise<Result
           estFactureRecue(c.autofactureNumero) ||
           c.autofactureAttenteMotif === MOTIF_FACTURE_APPORTEUR,
       );
+      // Un lot commandé règle cette ligne : l'avoir ne reprendrait pas la récompense. La commande d'abord.
+      if (neutralisees.has(relue.commissionId)) {
+        const lotCommande = await tx.challengeRemiseLot.findFirst({
+          where: { primeId: id, statut: "commande" },
+          select: { id: true },
+        });
+        if (lotCommande) return { fin: refus("lot_commande") };
+      }
       for (const c of aRamener) {
         const r = await reprendreCommission(tx, c, {
           motif: m,
@@ -1707,7 +1727,8 @@ async function gesteSurLot(
       tags: { action: "apporteurs-lot" },
     });
   }
-  if (!r?.ok) return redirect(`${primesListe(challengeId)}?erreur=technique`);
+  if (!r) return redirect(`${primesListe(challengeId)}?erreur=technique`);
+  if (!r.ok) return redirect(`${primesListe(challengeId)}?erreur=lot_${r.code}`);
   await tracer(action, id, s.adminId, r.avant ? { avant: r.avant } : {}, "challenge_lot");
   revalidatePath(primesListe(challengeId));
   return redirect(`${primesListe(challengeId)}?retour=lot`);

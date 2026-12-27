@@ -111,7 +111,10 @@ import {
   contresignerDemiJourneeAction,
 } from "@/server/actions/qualiopi/emargement-formateur";
 
-const SIGNATURE = { methode: "confirmation_accessible" as const };
+const SIGNATURE = {
+  methode: "confirmation_accessible" as const,
+  mentionVersionAffichee: "doc-v4",
+};
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -166,6 +169,7 @@ describe("🔴 identifiant d'un autre formateur ≡ identifiant inconnu", () => 
           creneauId: randomUUID(),
           methode: "confirmation_accessible",
           nomConfirme: "X",
+          mentionVersionAffichee: "v3",
         }),
       h.SESSION_B,
     );
@@ -181,6 +185,7 @@ describe("🔴 identifiant d'un autre formateur ≡ identifiant inconnu", () => 
           creneauId: id,
           methode: "confirmation_accessible",
           nomConfirme: "X",
+          mentionVersionAffichee: "v3",
         }),
       h.CRENEAU_B,
     );
@@ -196,6 +201,7 @@ describe("🔴 identifiant d'un autre formateur ≡ identifiant inconnu", () => 
           demiJournee: "matin",
           methode: "confirmation_accessible",
           nomConfirme: "X",
+          mentionVersionAffichee: "cs-v2",
         }),
       h.SESSION_B,
     );

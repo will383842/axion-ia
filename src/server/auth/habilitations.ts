@@ -131,6 +131,12 @@ export type ActeEngageant =
    */
   | "ecrire_email_manuel"
   /**
+   * Ouvrir, modifier ou fermer l'accès d'une personne à l'espace client de son entreprise (ADR 0086,
+   * lot L5). Qui a accès voit les devis, les factures ou les attestations de l'entreprise : une erreur
+   * les montre à un tiers. À contrôler CÔTÉ SERVEUR dans chaque action, et pour lire l'onglet.
+   */
+  | "gerer_espace_client"
+  /**
    * Valider ou refuser le changement d'IBAN d'un apporteur après sa signature (plan
    * `docs/plans/apporteurs-changement-iban-2026-11-25.md`, §2.2 point 6).
    *
@@ -359,6 +365,7 @@ export const HABILITATIONS: Readonly<Record<ActeEngageant, ReadonlyArray<RoleAdm
   piloter_interrupteurs: ["super_admin", "admin"],
   piloter_interrupteurs_apporteurs: ["super_admin"],
   ecrire_email_manuel: ["super_admin", "admin"],
+  gerer_espace_client: ["super_admin", "admin"],
   // Règle du dirigeant : rôle le plus élevé. `admin` n'y figure PAS, volontairement.
   valider_changement_iban: ["super_admin"],
   valider_prime: ["super_admin"],
@@ -410,6 +417,9 @@ export const MOTIF_REFUS: Readonly<Record<ActeEngageant, string>> = {
   ecrire_email_manuel:
     "Écrire un e-mail à la main le fait partir au nom du fondateur et engage l'organisme : " +
     "acte réservé à la direction (administrateur).",
+  gerer_espace_client:
+    "Ouvrir ou fermer l'espace client d'une entreprise donne ou retire l'accès à ses documents : " +
+    "ce geste est réservé aux administrateurs.",
   valider_changement_iban:
     "Changer le compte bancaire sur lequel un apporteur est payé engage l'organisme : " +
     "acte réservé au rôle le plus élevé (super administrateur).",

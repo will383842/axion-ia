@@ -32,6 +32,8 @@ import {
 } from "@/server/actions/qualiopi/indemnite-annulation";
 import { instantParis } from "@/server/qualiopi/formateurs-independants/argent/dates";
 import { ContresignerLotButton } from "@/components/admin/qualiopi/ContresignerLotButton";
+import { getOrganismeIdentite } from "@/server/qualiopi/documents/organisme";
+import { mentionContresignatureLot } from "@/server/qualiopi/documents/signature/mention-contresignature";
 import { estContresignable } from "@/server/qualiopi/documents/signature/contresignables";
 import { peutSignerPourOrganisme } from "@/server/qualiopi/documents/signature/garde-engagement";
 import { listerPiecesEnAttente } from "@/server/qualiopi/documents/signature/pieces-en-attente";
@@ -146,18 +148,20 @@ export default async function MissionsFormateursPage({ params, searchParams }: P
   // l'organisme doit encore signer : contresignature groupée, une preuve par pièce
   // (`contresignerParLotAction`, mêmes gardes que la page « À traiter »).
   const aContresigner = peutSignerPourOrganisme(acces.role)
-    ? (await listerPiecesEnAttente().catch(() => []))
-        .filter(
-          (x) =>
-            (x.type === "lettre_mission" || x.type === "contrat_sous_traitance") &&
-            x.statutSignature === "partielle" &&
-            estContresignable(
-              x.type,
-              x.signatures.map((sig) => sig.partie),
-            ),
-        )
-        .map((x) => x.id)
+    ? (await listerPiecesEnAttente().catch(() => [])).filter(
+        (x) =>
+          (x.type === "lettre_mission" || x.type === "contrat_sous_traitance") &&
+          x.statutSignature === "partielle" &&
+          estContresignable(
+            x.type,
+            x.signatures.map((sig) => sig.partie),
+          ),
+      )
     : [];
+  const mentionLot =
+    aContresigner.length === 0
+      ? null
+      : mentionContresignatureLot(aContresigner, (await getOrganismeIdentite()).raisonSociale);
 
   return (
     <div className="mx-auto max-w-5xl space-y-[var(--space-admin-5)] p-[var(--space-admin-6)]">
@@ -179,7 +183,7 @@ export default async function MissionsFormateursPage({ params, searchParams }: P
           <h2 id="contresigner" className="text-[length:var(--text-admin-lg)] font-semibold">
             Lettres et contrats à contresigner ({aContresigner.length})
           </h2>
-          <ContresignerLotButton ids={aContresigner} />
+          <ContresignerLotButton ids={aContresigner.map((x) => x.id)} mention={mentionLot} />
         </section>
       )}
       {(lus === null || aRemettre === null) && (

@@ -26,11 +26,13 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { MentionAvantSignature } from "@/components/admin/qualiopi/MentionAvantSignature";
 import { SignaturePad } from "@/components/portail/SignaturePad";
 // ⚠️ Import de TYPE uniquement : effacé au build, aucun code serveur ne part
 // dans le bundle client. `components/admin/qualiopi/` est une zone autorisée du
 // cloisonnement, donc ce n'est pas une fuite.
 import type { PartieSignataire } from "@/server/qualiopi/documents/signature/document-signature-hash";
+import type { MentionASigner } from "@/server/qualiopi/documents/signature/mention-contresignature";
 import { TriangleAlert } from "lucide-react";
 import { nomPartie, complementPartie } from "@/server/qualiopi/documents/signature/parties-labels";
 
@@ -57,10 +59,13 @@ export interface PieceSignaturePanelProps {
   }) => Promise<
     { data: { url: string; expiresAt: Date; reemission: boolean } } | { error: string }
   >;
+  /** Mention scellée par la signature de l'organisme ; `null` si la pièce ne l'appelle pas. */
+  mentionOrganisme: MentionASigner | null;
   contresignerAction: (input: {
     documentGenereId: string;
     methode: "trace" | "confirmation_accessible";
     imageDataUrl?: string;
+    mentionVersionAffichee?: string;
   }) => Promise<
     | { ok: true; signatureId: string; statutSignature: string; activationRefusee?: string }
     | { ok: false; message: string }
@@ -106,6 +111,7 @@ export function PieceSignaturePanel({
   parties,
   signatures,
   emettreAction,
+  mentionOrganisme: mention,
   contresignerAction,
   envoyerParEmailAction,
   revoquerLiensAction,
@@ -161,6 +167,7 @@ export function PieceSignaturePanel({
         documentGenereId,
         methode: modeAccessible ? "confirmation_accessible" : "trace",
         ...(modeAccessible || trace === null ? {} : { imageDataUrl: trace }),
+        ...(mention === null ? {} : { mentionVersionAffichee: mention.version }),
       });
       if (res.ok) {
         setContresigneOuvert(false);
@@ -332,6 +339,7 @@ export function PieceSignaturePanel({
               Signature sans tracé manuscrit. Elle sera mentionnée comme telle sur le document.
             </p>
           )}
+          <MentionAvantSignature mention={mention} />
           <div className="mt-[var(--space-admin-2)] flex gap-[var(--space-admin-3)]">
             <button
               type="button"
