@@ -577,13 +577,22 @@ describe("console des apporteurs — droits par rôle", () => {
   });
 
   describe("droits des administrateurs inchangés", () => {
+    // Origine des ventes (lot 5-D7) : le super administrateur seul, lecture comprise.
+    const PAGES_SUPER_ADMIN_SEUL = new Set(
+      PAGES.filter((f) => f.endsWith("/apporteurs/ventes-origine/page.tsx")),
+    );
+
+    it("l'exception « super administrateur seul » désigne bien une page", () => {
+      expect(PAGES_SUPER_ADMIN_SEUL.size).toBe(1);
+    });
+
     it.each(PAGES)(
       "page ouverte au super-administrateur et à l'administrateur : %s",
       async (f) => {
         for (const role of ["super_admin", "admin"]) {
           h.role = role;
           const rendu = await rendrePage(f);
-          expect(estRefus(rendu), role).toBe(false);
+          expect(estRefus(rendu), role).toBe(role === "admin" && PAGES_SUPER_ADMIN_SEUL.has(f));
           // Une page qui plante n'est pas « ouverte » : seules les issues des doublures passent.
           if (rendu instanceof Error)
             expect(rendu.message, role).toMatch(/^(BASE_TOUCHEE|INTROUVABLE|REDIRECTION )/);

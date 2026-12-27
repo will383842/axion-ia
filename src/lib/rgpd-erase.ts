@@ -3017,11 +3017,6 @@ export const EXCEPTIONS_EFFACEMENT_DOSSIER: ReadonlyArray<{
       "table sans écrivain : facture reçue d'un apporteur, pièce comptable à conserver dix ans (art. L.123-22 du code de commerce).",
   },
   {
-    modele: "PresentationComplement",
-    motif:
-      "table sans écrivain : complément proposé sur une entreprise ; le lot qui l'écrit videra la valeur à l'effacement.",
-  },
-  {
     modele: "ApporteurListe",
     motif:
       "table sans écrivain : liste d'entreprises ; le lot qui l'écrit videra les champs et datera la ligne à l'effacement.",
@@ -3822,6 +3817,30 @@ export interface EraseReseauApporteurResult {
   contratSansPdf?: true;
 }
 
+/** Auteur d'un complément après effacement : aucun apporteur (la colonne n'admet pas le vide). */
+const AUTEUR_DETACHE = "00000000-0000-0000-0000-000000000000";
+
+/** Clôt d'abord les propositions en attente, puis applique `donnees`. Aucune ligne n'est supprimée. */
+async function mettreALEcartLesComplements(
+  where: { apporteurId: string } | { presentationId: { in: string[] } },
+  donnees: { apporteurId: string } | { valeur: null },
+): Promise<void> {
+  try {
+    // La valeur part dans la même écriture que la clôture : jamais de ligne en attente et sans valeur.
+    await prisma.presentationComplement.updateMany({
+      where: { ...where, statut: "propose" },
+      data: { ...donnees, statut: "refuse", decideLe: new Date() },
+    });
+    await prisma.presentationComplement.updateMany({
+      where: { ...where, statut: { not: "propose" } },
+      data: donnees,
+    });
+  } catch (err) {
+    // Table pas encore migrée (fenêtre app/worker) : rien à mettre à l'écart.
+    if ((err as { code?: unknown } | null)?.code !== "P2021") throw err;
+  }
+}
+
 export async function eraseReseauApporteurForEmail(
   email: string,
 ): Promise<EraseReseauApporteurResult> {
@@ -3848,6 +3867,9 @@ export async function eraseReseauApporteurForEmail(
   // Les demandes liées à ces présentations (atteintes par l'empreinte de la personne) : journal d'appel neutralisé.
   if (aAnonymiser.length > 0) {
     await neutraliserAppelsDesDemandes({ presentationId: { in: aAnonymiser.map((l) => l.id) } });
+    // « Compléter » : les valeurs proposées sur ces entreprises sont vidées, les lignes restent.
+    const ids = aAnonymiser.map((l) => l.id);
+    await mettreALEcartLesComplements({ presentationId: { in: ids } }, { valeur: null });
   }
   const donneesPresentation = {
     personneNom: ERASED_PLACEHOLDER,
@@ -3919,6 +3941,8 @@ export async function eraseReseauApporteurForEmail(
   } catch (err) {
     if ((err as { code?: unknown } | null)?.code !== "P2021") throw err;
   }
+  // « Compléter » : l'auteur est détaché, le contenu (sur l'entreprise, sans personne) reste.
+  await mettreALEcartLesComplements({ apporteurId: a.id }, { apporteurId: AUTEUR_DETACHE });
   // Historique de connexions à son espace (lot 7) : « on ne purge pas les personnes ». La demande
   // d'effacement MET À L'ÉCART les lignes (empreinte d'IP, appareil, système, navigateur, pays et
   // ville vidés, `allegee_at` posé), elle ne les SUPPRIME PAS ; l'appelant alerte Will avec le nombre.

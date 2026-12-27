@@ -195,7 +195,7 @@ const ETATS: Record<string, { libelle: string; ton: "att" | "neu"; icone: "clock
   abandon: { libelle: "Interrompue", ton: "neu", icone: "info" },
   exclu: { libelle: "Interrompue", ton: "neu", icone: "info" },
 };
-const TERMINEE = { libelle: "Terminée", ton: "neu", icone: "info" } as const;
+const TERMINEE = { libelle: "Terminée", ton: "ok", icone: "ok" } as const;
 
 export function Formations2027({
   espace,
