@@ -39,6 +39,8 @@ function verifierBaseJetable(): void {
   }
 }
 verifierBaseJetable();
+// Retirer une adresse relit les traces d'effacement, chiffrées : la clé d'essai commune à ce dossier.
+process.env["PII_ENCRYPTION_KEY"] = "ab".repeat(32);
 
 const { prisma } = await import("../../../src/lib/prisma");
 const { hashEmailForLookup } = await import("../../../src/lib/security/email-hash");
