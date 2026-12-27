@@ -55,7 +55,6 @@ const REFERENCES: Record<string, { spec: string; refs: string[] }[]> = {
     ),
   ],
   [`${J}/not-found.tsx`]: [acces],
-  [`${APP}/retrouver/page.tsx`]: [acces],
   [`${J}/aide/page.tsx`]: [compte("aide")],
   [`${J}/commissions/page.tsx`]: [compte("grille")],
   [`${J}/demandes/page.tsx`]: [
@@ -146,7 +145,7 @@ const aiguillages = sources("src/app/apporteur")
 
 describe("chaque page de l'espace actuel a sa référence figée", () => {
   it("tout fichier d'aiguillage est dans la table", () => {
-    expect(aiguillages.length).toBeGreaterThanOrEqual(15);
+    expect(aiguillages.length).toBeGreaterThanOrEqual(14);
     expect(aiguillages.filter((f) => !(f in REFERENCES))).toEqual([]);
   });
 

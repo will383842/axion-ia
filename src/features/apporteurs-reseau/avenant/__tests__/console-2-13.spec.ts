@@ -21,6 +21,8 @@ const h = vi.hoisted(() => ({
   fiche: null as { cle: string; sha256: string } | null,
 }));
 
+vi.mock("@/auth", () => ({ auth: async () => ({ user: { id: "U1", role: "super_admin" } }) }));
+vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("../pieces", () => ({ piecesDeLAvenantEnregistre: vi.fn() }));
 vi.mock("@/lib/pii-crypto", () => ({ decryptPii: (v: string | null) => v }));
 vi.mock("@/lib/r2-storage", () => ({
@@ -77,6 +79,7 @@ import {
   proposerAvenantATous,
   relancerAvenant,
 } from "../console";
+import { apercuTousEligiblesAction } from "../console-actions";
 import {
   TEXTE_AVENANT_2_13,
   TEXTE_AVENANT_2_13_SHA256,
@@ -249,5 +252,17 @@ describe("la fiche jointe à l'avenant n° 4, ouverte depuis la console", () => 
     });
     h.findFirstAvenant.mockResolvedValue({ id: "L4", preuve: { texteRempliSha256: "s" } });
     expect(await lirePdfAvenant(ID_29, "fiche", "L4")).toBeNull();
+  });
+});
+
+describe("aperçu de « Proposer à tous », avenant n° 4", () => {
+  it("sans fiche enregistrée : refusé dès l'aperçu ; avec la fiche : la liste", async () => {
+    h.fiche = null;
+    expect(await apercuTousEligiblesAction(4)).toMatchObject({
+      ok: false,
+      message: expect.stringContaining("fiche des commissions"),
+    });
+    h.fiche = { cle: "k", sha256: "s" };
+    expect(await apercuTousEligiblesAction(4)).toMatchObject({ ok: true });
   });
 });

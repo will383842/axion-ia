@@ -168,8 +168,8 @@ test("@apporteur parcours 35.a — le dossier non pilote garde les pages actuell
   }
   // Le réglage pilote agit vraiment : au moins l'accueil et les pages principales changent pour le pilote.
   const principales = ["", "/entreprises", "/demandes", "/documents", "/supports"];
-  // Fermées pour un dossier sans photo ni avenant ; toutes les autres sont comparées pour de vrai.
-  const fermees = ["/photo", "/photo/recentes", "/avenant", "/avenant-appel"];
+  // Fermées pour ce dossier ; « /avenant » répond « aucune mise à jour », elle est donc comparée aussi.
+  const fermees = ["/photo", "/photo/recentes", "/avenant-appel"];
   expect(ouvertes).toEqual(PAGES.filter((p) => !fermees.includes(p)));
   expect(changees).toEqual(expect.arrayContaining(principales));
 });

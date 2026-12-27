@@ -58,12 +58,13 @@ describe("verifierFaits (R6)", () => {
     expect(r).toMatchObject({ verdict: "verifie", corrections: [], codeRefus: null });
   });
 
-  it("fail-closed : une phrase chiffrée absente du tableau du modèle est à retirer", async () => {
+  it("une phrase chiffrée absente du tableau du modèle est notée à relire, jamais bloquante", async () => {
     const r = await verifierFaits(entree(), appelant([]), new CompteurCout());
     if (r.verdict === "illisible") throw new Error();
-    expect(r.verdict).toBe("a_corriger");
+    expect(r.verdict).toBe("verifie");
     expect(r.tableau[0]).toMatchObject({ verdict: "a_retirer", motif: "non_examinee" });
-    expect(r.codeRefus).toBe("chiffre_retire");
+    expect(r.corrections).toEqual([]);
+    expect(r.avertissements?.[0]).toMatchObject({ verification: { motif: "non_examinee" } });
   });
 
   it("« confirme » sans source du dossier ou lue par l'outil est rétrogradé en a_retirer", async () => {
@@ -86,15 +87,23 @@ describe("verifierFaits (R6)", () => {
     expect(r.tableau[0]).toMatchObject({ verdict: "a_retirer", motif: "extrait_introuvable" });
   });
 
-  it("a_retirer et a_nuancer deviennent des corrections localisées ; un chiffre sans source retourne en réécriture", async () => {
+  it("a_retirer devient une correction localisée, a_nuancer un avis à relire", async () => {
     const r = await verifierFaits(
       entree(),
       appelant([ligne({ verdict: "a_nuancer", sourceUrl: null, extrait: null })]),
       new CompteurCout(),
     );
     if (r.verdict === "illisible") throw new Error();
-    expect(r.verdict).toBe("a_corriger");
-    expect(r.corrections[0]).toMatchObject({ section: 0 });
+    expect(r.verdict).toBe("verifie");
+    expect(r.avertissements?.[0]).toMatchObject({ section: 0 });
+    const retire = await verifierFaits(
+      entree(),
+      appelant([ligne({ verdict: "a_retirer", sourceUrl: null, extrait: null })]),
+      new CompteurCout(),
+    );
+    if (retire.verdict === "illisible") throw new Error();
+    expect(retire.verdict).toBe("a_corriger");
+    expect(retire.corrections[0]).toMatchObject({ section: 0 });
   });
 
   it("une affirmation non chiffrée peut être absente du tableau sans bloquer", async () => {
@@ -301,15 +310,16 @@ describe("verifierFaits : exemple de calcul étiqueté « hypothèses »", () =>
     expect(r).toMatchObject({ verdict: "verifie", codeRefus: null });
   });
 
-  it("un chiffre factuel non sourcé hors du bloc reste à retirer (chiffre_retire)", async () => {
+  it("un chiffre factuel hors du bloc, non examiné, est un doute à relire", async () => {
     const r = await verifierFaits(
       entree({ bodyHtml: corps("<p>Le marché a progressé de 37 % en 2025.</p>") }),
       appelant([ligne()]),
       new CompteurCout(),
     );
     if (r.verdict === "illisible") throw new Error();
-    expect(r.verdict).toBe("a_corriger");
-    expect(r.codeRefus).toBe("chiffre_retire");
+    expect(r.avertissements?.map((a) => a.verification?.affirmation)).toContain(
+      "Le marché a progressé de 37 % en 2025.",
+    );
   });
 });
 
@@ -501,7 +511,7 @@ describe("C44 : lien non testable ou mort", () => {
 
   it("chaque affirmation refusée porte sa cible exacte et son motif", async () => {
     const r = await verifierFaits(entree(), appelant([]), new CompteurCout());
-    expect(r.verdict !== "illisible" && r.corrections[0]!.verification).toEqual({
+    expect(r.verdict !== "illisible" && r.avertissements![0]!.verification).toEqual({
       affirmation: PHRASE,
       motif: "non_examinee",
     });
@@ -553,7 +563,7 @@ describe("C44 : consigne et schéma du vérificateur", () => {
       appelant([ligne({ verdict: "a_nuancer", remarque: "REMARQUE-PRIVEE" })]),
       new CompteurCout(),
     );
-    expect(r.verdict).toBe("a_corriger");
+    expect(r.verdict).toBe("verifie");
     expect(JSON.stringify(r)).not.toContain("REMARQUE-PRIVEE");
   });
 

@@ -28,6 +28,7 @@ const p = vi.hoisted(() => ({
   contenuDeleteMany: vi.fn(),
   retraitUpdateMany: vi.fn(),
   changementEmailUpdateMany: vi.fn(),
+  presentationUpdateMany: vi.fn(),
   retraitUpsert: vi.fn(),
   retraitUpdate: vi.fn(),
   apporteurUpdateMany: vi.fn(),
@@ -63,6 +64,7 @@ vi.mock("@/lib/prisma", () => {
     // Changements d'adresse e-mail (plan 2026-12-12) : neutralisés dans la même transaction, jamais supprimés.
     siteSetting: { updateMany: async () => ({ count: 0 }), findUnique: async () => null },
     apporteurChangementEmail: { updateMany: p.changementEmailUpdateMany },
+    presentationContact: { updateMany: p.presentationUpdateMany },
     pieceApporteur: { deleteMany: p.pieceDeleteMany, updateMany: p.pieceUpdateMany },
     pieceApporteurContenu: { deleteMany: p.contenuDeleteMany, updateMany: p.contenuUpdateMany },
     // 🔴 La fiche CANDIDAT ne doit JAMAIS être écrite : toute écriture lève dans ce test.
@@ -351,6 +353,15 @@ describe("effacer le dossier (neutralisation, aucune suppression)", () => {
     expect(j).toMatchObject({ action: "apporteur.dossier_efface", targetId: ID });
     expect(JSON.stringify(j.changes)).not.toMatch(/Claire|Durand/);
     expect(j.changes).toMatchObject({ submissionId: "sub-1", piecesNeutralisees: 2 });
+  });
+
+  it("« présenté par » : le lien revient à la candidature, il n'est pas perdu", async () => {
+    p.apporteurFindUnique.mockResolvedValue(dossier());
+    await supprimerDefinitivement(ID, "admin-1", "Claire Durand");
+    expect(p.presentationUpdateMany).toHaveBeenCalledWith({
+      where: { presenteId: ID, submissionId: { not: null } },
+      data: { presenteId: null },
+    });
   });
 
   it("🔴 la ligne est VERROUILLÉE (FOR UPDATE) AVANT d'être relue et contrôlée", async () => {
