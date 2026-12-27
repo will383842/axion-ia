@@ -71,6 +71,11 @@ export function jetonDeUrl(url: string | null): string | null {
   return t && JETON_PHOTO.test(t) ? t : null;
 }
 
+/** Repère opaque de la photo qu'un écran a montrée, pour refuser un geste fait sur une page restée ouverte. */
+export function empreintePhotoVue(url: string): string {
+  return sha256(Buffer.from(url)).slice(0, 16);
+}
+
 /** Supprime tous les fichiers du jeton ; ignore ENOENT ; rend les chemins non supprimés. */
 export async function purgerVariantesDuJeton(racine: string, jeton: string): Promise<string[]> {
   if (!JETON_PHOTO.test(jeton)) return [];
