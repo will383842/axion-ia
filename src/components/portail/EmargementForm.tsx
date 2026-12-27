@@ -37,6 +37,9 @@ export interface CreneauAffiche {
   horairesDemiJournee?: string;
   /** Mentions propres À CE créneau — jamais celles d'un autre. */
   mentions: string[];
+  /** Habillage 2027 : dessinées par la page (`EtiquetteEmargement2027.tsx`), affichage seulement. */
+  etiquette?: React.ReactNode;
+  precision?: React.ReactNode;
 }
 
 export interface EmargementFormProps {
@@ -51,6 +54,11 @@ export interface EmargementFormProps {
    * adaptation. Absent = proposée, comme avant.
    */
   accessibleAutorise?: boolean;
+  /**
+   * Habillage 2027 : étiquettes d'état et demi-journée ouverte d'avance s'il n'en reste qu'une. AFFICHAGE seulement :
+   * mentions, tracé et données envoyées sont les mêmes. Absent = la page actuelle, inchangée.
+   */
+  v2027?: boolean;
   signerAction: (input: {
     token: string;
     creneauId: string;
@@ -67,10 +75,16 @@ export function EmargementForm({
   organisme,
   creneaux,
   accessibleAutorise = true,
+  v2027 = false,
   signerAction,
 }: EmargementFormProps): React.ReactElement {
   const router = useRouter();
-  const [ouvert, setOuvert] = useState<string | null>(null);
+  // Ouverte d'avance seulement s'il n'y a pas de choix à faire : avec plusieurs demi-journées à signer, une personne
+  // absente à la première signerait une présence fausse sans avoir choisi la ligne.
+  const [ouvert, setOuvert] = useState<string | null>(() => {
+    const aSigner = creneaux.filter((c) => c.etat === "signable");
+    return v2027 && aSigner.length === 1 ? aSigner[0]!.id : null;
+  });
   const [accessible, setAccessible] = useState(false);
   const [image, setImage] = useState<string | null>(null);
   const [nom, setNom] = useState("");
@@ -134,7 +148,11 @@ export function EmargementForm({
 
       <ul className="flex flex-col gap-4">
         {creneaux.map((c) => (
-          <li key={c.id} className="rounded-lg border border-gray-200 bg-white p-4">
+          <li
+            key={c.id}
+            className="rounded-lg border border-gray-200 bg-white p-4"
+            {...(v2027 && ouvert === c.id ? { "data-ouvert": "" } : {})}
+          >
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <div>
                 <p className="font-medium text-gray-900">
@@ -155,15 +173,17 @@ export function EmargementForm({
                     Signature ouverte pendant la demi-journée : {c.horairesDemiJournee}
                   </p>
                 )}
+                {c.precision}
               </div>
 
-              {c.etat === "deja_signe" && (
+              {c.etiquette}
+              {!v2027 && c.etat === "deja_signe" && (
                 <span className="text-sm font-medium text-green-700">Signé</span>
               )}
-              {c.etat === "pas_encore_commence" && (
+              {!v2027 && c.etat === "pas_encore_commence" && (
                 <span className="text-sm text-gray-500">Pas encore commencé</span>
               )}
-              {c.etat === "clos" && (
+              {!v2027 && c.etat === "clos" && (
                 <span className="text-sm text-gray-500">
                   Terminée, signature fermée. Prévenez votre organisme.
                 </span>
