@@ -451,7 +451,11 @@ interface PageProps {
 
 export default async function PrimesChallengePage({ params, searchParams }: PageProps) {
   const { adminPrefix, id } = await params;
-  const acces = await gardeLectureEchanges(`/fr/${adminPrefix}/login`);
+  const acces = await gardeLectureEchanges(
+    `/fr/${adminPrefix}/login`,
+    () =>
+      "Les primes d'un challenge montrent le nom des apporteurs : elles sont réservées à Williams et aux administrateurs.",
+  );
   if (!acces.autorise) return <AccesRefuse motif={acces.motif} retourHref={`/fr/${adminPrefix}`} />;
   if (!challengesConsoleActifs() || !challengesPrimesActifs()) return <ChallengesEteints />;
   if (!UUID.test(id)) notFound();

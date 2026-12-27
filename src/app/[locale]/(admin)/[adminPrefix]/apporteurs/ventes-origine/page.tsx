@@ -136,17 +136,14 @@ interface PageProps {
 
 export default async function OrigineDesVentesPage({ params, searchParams }: PageProps) {
   const { adminPrefix } = await params;
-  const acces = await gardeLectureEchanges(`/fr/${adminPrefix}/login`);
+  const motifRefus = "L'origine des ventes est réservée au super administrateur.";
+  const acces = await gardeLectureEchanges(`/fr/${adminPrefix}/login`, () => motifRefus);
   const retourHref = `/fr/${adminPrefix}`;
   if (!acces.autorise) return <AccesRefuse motif={acces.motif} retourHref={retourHref} />;
-  if (!peutEngager(acces.role, "valider_prime"))
-    return (
-      <AccesRefuse
-        motif="L'origine des ventes est réservée au super administrateur."
-        retourHref={retourHref}
-      />
-    );
+  // Le réglage d'abord : éteint, la page n'existe pour personne.
   if (!challengesConsoleActifs() || !challengesPaliersActifs()) notFound();
+  if (!peutEngager(acces.role, "valider_prime"))
+    return <AccesRefuse motif={motifRefus} retourHref={retourHref} />;
 
   const sp = await searchParams;
   const base = `/fr/${adminPrefix}/apporteurs/ventes-origine`;
