@@ -299,6 +299,30 @@ describe.skipIf(!jetable)("carte de l'année sur Postgres réel", () => {
     expect(await montants(a)).toEqual([11_100, 22_200, 44_400]);
   });
 
+  it("tout remboursé en cours d'année : la reprise attend la fin, et la prime revit si le compte remonte", async () => {
+    const c = await nouvelApporteur();
+    const mars = await commande(c, 2, "2020-03-05");
+    await constater("2020-03-12");
+    expect(await valider(c)).toEqual({ ok: true });
+    await prisma.commissionApporteur.update({ where: { id: mars }, data: { statut: "annulee" } });
+    await constater("2020-04-01");
+    const { id } = await primeDe(c);
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date("2020-04-02T10:00:00Z") });
+    try {
+      expect(await actions.confirmerReprisePrime(id, "remboursement")).toMatchObject({
+        code: "reprise_periode_ouverte",
+      });
+    } finally {
+      vi.useRealTimers();
+    }
+    expect((await primeDe(c)).statut).toBe("a_reprendre");
+    await commande(c, 4, "2020-05-01");
+    await constater("2020-05-10");
+    expect(await valider(c)).toEqual({ ok: true });
+    expect(await montants(c)).toEqual([11_100, 22_200]);
+    expect(await primeDe(c)).toMatchObject({ statut: "validee", palierRang: 2 });
+  });
+
   it("deux passages en même temps : une prime ; la même vente compte aussi pour le mois", async () => {
     const b = await nouvelApporteur();
     await commande(b, 2, "2020-03-05");

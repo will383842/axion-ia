@@ -20,10 +20,14 @@ vi.mock("../alerte-interne", () => ({
     return true;
   },
 }));
+vi.mock("../primes-contrat-en-vigueur", () => ({
+  voiesDesPrimes: async (l: Array<{ id: string }>) => new Map(l.map((a) => [a.id, "autofacture"])),
+}));
 vi.mock("../signaler", () => ({ signalerErreurReseau: vi.fn() }));
 vi.mock("@sentry/nextjs", () => ({ captureException: vi.fn() }));
 
 import { ordreDePaiement } from "../challenge-carte-annee";
+import { avancementChallenge } from "../challenge-avancement";
 import { constaterChallenges, recompterPrime } from "../challenge-constat";
 import { empreinteChallenge } from "../challenge-regles";
 
@@ -39,6 +43,7 @@ const PALIERS = NIVEAUX.map(([marche, seuil, montantHtCents]) => ({
   montantHtCents,
 }));
 
+const ATTENTE = "La prime attend 30 jours après la remise du rapport de chaque Journée.";
 const CARTE = {
   titre: "Carte d'essai",
   niveau: "annuel",
@@ -50,13 +55,13 @@ const CARTE = {
   primeHtCents: 1_000,
 };
 /** Le challenge tel que la publication le laisse : son empreinte porte ses niveaux. */
-const publie = () => {
-  const c = challenge(CARTE);
+const publie = (o: Record<string, unknown> = {}) => {
+  const c = challenge({ ...CARTE, ...o });
   const regle = {
     ...c,
     debutLe: "2027-01-01",
     finLe: "2027-12-31",
-    paiementJusquAu: "2028-02-14",
+    paiementJusquAu: c["paiementJusquAu"] === null ? null : "2028-02-14",
     affiche: undefined,
   } as unknown as Parameters<typeof empreinteChallenge>[0];
   return { ...c, reglementSha256: empreinteChallenge(regle, PALIERS) };
@@ -157,6 +162,12 @@ describe("la prime naît en cours d'année, niveau par niveau (R53)", () => {
     expect(await constater("2028-02-16")).toBe(1);
     expect(primeDe(A1)).toMatchObject({ nbJournees: 2 });
   });
+
+  it("le dernier jour de rattrapage crée encore, le lendemain ne crée plus", async () => {
+    vente(A1, "2027-12-30", "2028-02-01", 2);
+    expect(await constater("2028-04-16")).toBe(0);
+    expect(await constater("2028-04-15")).toBe(1);
+  });
 });
 
 describe("les Journées se comptent dans l'ordre des paiements", () => {
@@ -179,5 +190,82 @@ describe("les Journées se comptent dans l'ordre des paiements", () => {
     const a = { payeeIntegralementLe: "2027-03-05", jourFacture: "2027-03-01", factureId: "b" };
     const b = { payeeIntegralementLe: "2027-03-05", jourFacture: "2027-03-02", factureId: "a" };
     expect([b, a].sort(ordreDePaiement)).toEqual([a, b]);
+  });
+});
+
+/** Le rapport de chaque Journée d'une vente, remis ce jour-là. */
+function rapports(factureId: string, n: number, le: string) {
+  const devisId = h.e.factures.find((f) => f["id"] === factureId)!["devisId"] as string;
+  const clientId = `client-${devisId}`;
+  h.e.devis.find((x) => x["id"] === devisId)!["clientId"] = clientId;
+  (h.e.clients ??= []).push({ id: clientId, raisonSociale: "Entreprise d'essai" });
+  for (let j = 0; j < n; j++)
+    (h.e.garanties ??= []).push({
+      clientId,
+      devisId,
+      factureId: null,
+      auditMissionId: null,
+      dateJournee: new Date(d(le).getTime() - (j + 1) * 86_400_000),
+      rapportRemisLe: d(le),
+      demandeRecueLe: null,
+      decision: null,
+      archiveLe: null,
+    });
+}
+
+describe("la ligne d'avancement", () => {
+  beforeEach(() => {
+    vi.stubEnv("APPORTEUR_CHALLENGES_ESPACE_ENABLED", "true");
+    vi.stubEnv("APPORTEUR_ESPACE_V10_ENABLED", "true");
+    h.e.challenges = [publie({ version: 1, typeLigne: "marches", reglement: ATTENTE })];
+  });
+  const lire = async (le: string) => {
+    const r = await avancementChallenge(A1, CH, new Date(`${le}T10:00:00Z`));
+    if (r.etat !== "ok") throw new Error(r.etat);
+    return r.ligne;
+  };
+
+  it("chaque niveau s'allume en cours d'année, avec sa propre date", async () => {
+    // Exemple du règlement : payée le 10 juin, dernier rapport le 20 mai → au plus tard le 24 juillet.
+    rapports(vente(A1, "2027-05-01", "2027-06-10", 2), 2, "2027-05-20");
+    // Second niveau : payé le 1er juillet, rapport le 5 juillet → 65 jours après, le 8 septembre.
+    rapports(vente(A1, "2027-06-20", "2027-07-01", 2), 2, "2027-07-05");
+    await constater("2027-07-06");
+    const l = await lire("2027-07-06");
+    expect(l.periode.close).toBe(false);
+    expect(l.marches.map((m) => [m.etat, m.verseeAuPlusTard])).toEqual([
+      ["en_cours", "2027-07-24"],
+      ["en_cours", "2027-09-08"],
+      ["neutre", null],
+    ]);
+  });
+
+  it("niveau atteint avant la publication : le délai part de la publication", async () => {
+    rapports(vente(A1, "2027-01-02", "2027-01-03", 2), 2, "2027-01-02");
+    h.e.challenges[0]!["publieAt"] = new Date("2027-03-01T09:00:00Z");
+    await constater("2027-03-02");
+    expect((await lire("2027-03-02")).marches[0]!.verseeAuPlusTard).toBe("2027-04-05");
+  });
+});
+
+describe("rien ne se perd en silence", () => {
+  it("sans date limite de paiement : l'équipe est prévenue dès la première année", async () => {
+    h.e.challenges = [publie({ paiementJusquAu: null })];
+    vente(A1, "2027-03-02", "2027-03-03", 2);
+    expect(await constater("2027-03-10")).toBe(0);
+    expect(h.e.alertes).toContain("challenge_sans_date_limite");
+  });
+
+  it.each([
+    { statut: "reprise", decideePar: "adm-1" },
+    { statut: "refusee", decideePar: "adm-1", motif: "essai" },
+  ])("prime fermée plus tôt (%o), niveau atteint ensuite : alerte, rien d'écrit", async (o) => {
+    vente(A1, "2027-03-02", "2027-03-03", 2);
+    await constater("2027-03-10");
+    Object.assign(primeDe(A1)!, o);
+    vente(A1, "2027-05-02", "2027-05-03", 2);
+    await constater("2027-05-10");
+    expect(h.e.alertes).toContain("challenge_niveau_regagne");
+    expect(primeDe(A1)).toMatchObject({ statut: o.statut, palierRang: 1 });
   });
 });

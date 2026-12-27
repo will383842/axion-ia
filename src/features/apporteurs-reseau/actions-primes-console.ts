@@ -22,7 +22,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import * as Sentry from "@sentry/nextjs";
 
-import type { Prisma } from "../../../prisma/generated/client";
+import type { ChallengeApporteur, Prisma } from "../../../prisma/generated/client";
 
 import { auth } from "@/auth";
 import { adminPath } from "@/lib/admin-path";
@@ -35,6 +35,7 @@ import { annulerCommission } from "./ajustement";
 import { prevenirAjustement, prevenirRetenue } from "./avoir-client";
 import { afficheDepuisBase } from "./challenge-affiche-cartes";
 import { verifierAmelioration, type DemandeAmelioration } from "./challenge-avenant";
+import { creationCarteOuverte, estCarteDeLAnnee } from "./challenge-carte-annee";
 import {
   constaterChallengesAvecEtat,
   journeesTenuesAilleurs,
@@ -56,6 +57,7 @@ import {
   fenetreDeLaPrime,
   empreinteChallenge,
   type CritereChallenge,
+  type Fenetre,
   type ProduitChallenge,
   MARQUE_PRIME_RETABLIE,
   PREFIXE_MOTIF_NIVEAU_A_VERIFIER,
@@ -85,6 +87,7 @@ import {
   jourAtteint,
   journeesPretes,
   lirePaliers,
+  niveauDe,
   palierDu,
   paliersCouverts,
   rattraperPaliers,
@@ -147,6 +150,7 @@ export type CodeErreurPrime =
   | "prix_minimum"
   | "motif"
   | "compte_remonte"
+  | "reprise_periode_ouverte"
   | "reprise_impossible"
   | "commission_non_gardable"
   | "rapport_non_date"
@@ -196,6 +200,8 @@ const MESSAGES: Record<CodeErreurPrime, string> = {
     "Le prix minimum demandé par le règlement n'est pas réglé sur le serveur, ou diffère du montant écrit. Rien n'a été modifié.",
   motif: "Indiquez un motif de 3 à 300 caractères.",
   compte_remonte: "Le compte a remonté : la prime est de nouveau due.",
+  reprise_periode_ouverte:
+    "La période de cette prime court encore : le compte peut remonter. La somme reste suspendue ; confirmez la reprise une fois la période et ses paiements terminés.",
   reprise_impossible: "La reprise n'a pas pu être enregistrée.",
   commission_non_gardable:
     "La commission de cette prime n'est plus gardable (annulée, retenue ou déjà reprise) : confirmez la reprise pour terminer la prime.",
@@ -1367,6 +1373,23 @@ function motifValide(motif: string): string | null {
   return m.length < 3 || m.length > 300 ? null : m;
 }
 
+/** Un niveau peut-il encore naître sur la période de cette prime (paiements et rattrapage compris) ? */
+function periodeEncoreOuverte(
+  c: ChallengeApporteur,
+  prime: Parameters<typeof fenetreDeLaPrime>[0],
+): boolean {
+  let f: Fenetre | null = null;
+  if (estCarteDeLAnnee(c))
+    f = {
+      debutLe: c.debutLe.toISOString().slice(0, 10),
+      finLe: c.finLe.toISOString().slice(0, 10),
+      paiementJusquAu: c.paiementJusquAu?.toISOString().slice(0, 10) ?? null,
+    };
+  // Premiers pas : la période de l'apporteur, écrite avec sa prime.
+  else if (niveauDe(c) === "demarrage") f = fenetreDeLaPrime(prime);
+  return f !== null && creationCarteOuverte(f, jourParisDe(new Date()));
+}
+
 /**
  * Confirme la reprise d'une prime `a_reprendre` : CHACUNE de ses commissions pas encore virées suit la
  * règle des commissions. Ce qui est déjà viré reste acquis : la prime redevient alors « validée », réduite à
@@ -1402,6 +1425,10 @@ export async function confirmerReprisePrime(id: string, motif: string): Promise<
     );
     if (seuilAtteint(recompte.nbJournees, challenge.seuil) && recompte.atteintLe !== null)
       return refus("compte_remonte");
+    // Carte de l'année et Premiers pas : une reprise confirmée ferme la prime pour toute la période, alors que
+    // chaque niveau atteint ensuite resterait dû. Tant qu'il peut l'être, la somme reste suspendue.
+    if (challengesPaliersActifs() && periodeEncoreOuverte(challenge, prime))
+      return refus("reprise_periode_ouverte");
 
     const decision = await sousVerrouPrime(id, async (tx) => {
       // Relue SOUS VERROU, AVANT tout mouvement d'argent : « garder » a pu passer entre-temps.

@@ -10,7 +10,29 @@ import { randomUUID } from "node:crypto";
 
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
-vi.mock("@/features/apporteurs-reseau/alerte-interne", () => ({ alerteInterne: async () => true }));
+vi.mock("@/auth", () => ({ auth: async () => ({ user: { id: "adm-1", role: "super_admin" } }) }));
+vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
+vi.mock("@/features/apporteurs-reseau/avoir-client", async (original) => ({
+  ...(await original<typeof import("@/features/apporteurs-reseau/avoir-client")>()),
+  prevenirAjustement: vi.fn(),
+  prevenirRetenue: vi.fn(),
+}));
+const h = vi.hoisted(() => ({ alertes: [] as string[] }));
+vi.mock("@/features/apporteurs-reseau/alerte-interne", () => ({
+  alerteInterne: async (a: { code: string }) => {
+    h.alertes.push(a.code);
+    return true;
+  },
+}));
+vi.mock("@/features/apporteurs-reseau/annuaire", async (original) => ({
+  ...(await original<typeof import("@/features/apporteurs-reseau/annuaire")>()),
+  lireRegistre: async () => ({ ok: true, entreprise: { active: true } }),
+  lireEntrepriseParSiren: async () => ({ ok: true, entreprise: { active: true } }),
+}));
+vi.mock("@/features/apporteurs-reseau/primes-contrat-en-vigueur", () => ({
+  voiesDesPrimes: async (a: Array<{ id: string }>) => new Map(a.map((x) => [x.id, "autofacture"])),
+  apporteursCouvertsParLesPrimes: async (l: Array<{ id: string }>) => new Set(l.map((a) => a.id)),
+}));
 
 import { empreinteChallenge } from "@/features/apporteurs-reseau/challenge-regles";
 
@@ -42,6 +64,7 @@ describe.skipIf(!jetable)("premiers pas sur Postgres réel", () => {
   let prisma: typeof import("@/lib/prisma").prisma;
   let etapes: typeof import("@/features/apporteurs-reseau/challenge-premiers-pas");
   let constat: typeof import("@/features/apporteurs-reseau/challenge-constat");
+  let actions: typeof import("@/features/apporteurs-reseau/actions-primes-console");
   const clientId = randomUUID();
   const challengeId = randomUUID();
   const apporteurs: string[] = [];
@@ -100,7 +123,7 @@ describe.skipIf(!jetable)("premiers pas sur Postgres réel", () => {
         regimeTva: "assujetti",
       },
     });
-    await prisma.commissionApporteur.create({
+    const commission = await prisma.commissionApporteur.create({
       data: {
         apporteurId,
         factureId: facture.id,
@@ -110,6 +133,7 @@ describe.skipIf(!jetable)("premiers pas sur Postgres réel", () => {
         statut: "due",
       },
     });
+    return commission.id;
   };
 
   const franchir = (jour: string) => etapes.etapeConstatFranchissement(d(jour));
@@ -117,10 +141,12 @@ describe.skipIf(!jetable)("premiers pas sur Postgres réel", () => {
     prisma.challengePrime.findMany({ where: { challengeId, apporteurId } });
 
   beforeAll(async () => {
-    for (const n of ["PRIMES", "PALIERS"]) vi.stubEnv(`APPORTEUR_CHALLENGES_${n}_ENABLED`, "true");
+    for (const n of ["CONSOLE", "PRIMES", "PALIERS"])
+      vi.stubEnv(`APPORTEUR_CHALLENGES_${n}_ENABLED`, "true");
     ({ prisma } = await import("@/lib/prisma"));
     etapes = await import("@/features/apporteurs-reseau/challenge-premiers-pas");
     constat = await import("@/features/apporteurs-reseau/challenge-constat");
+    actions = await import("@/features/apporteurs-reseau/actions-primes-console");
     await prisma.client.create({
       data: {
         id: clientId,
@@ -214,5 +240,66 @@ describe.skipIf(!jetable)("premiers pas sur Postgres réel", () => {
     }
     expect(await primes(dedans)).toHaveLength(1);
     expect(await primes(dehors)).toHaveLength(0);
+  });
+
+  it("remboursé, reprise confirmée, puis de nouvelles Journées : la prime n'est pas perdue", async () => {
+    const a = await nouvelApporteur();
+    const premiere = await journee(a, "2033-03-10");
+    await franchir("2033-03-11");
+    const { id } = (await primes(a))[0]!;
+    const au = (j: string) =>
+      vi.useFakeTimers({ toFake: ["Date"], now: new Date(`${j}T10:00:00Z`) });
+    try {
+      au("2033-03-12");
+      expect(await actions.validerPrime(id, true)).toEqual({ ok: true });
+      await prisma.commissionApporteur.update({
+        where: { id: premiere },
+        data: { statut: "annulee" },
+      });
+      await constat.constaterChallenges(d("2033-04-01"), { challengeId });
+      expect((await primes(a))[0]!.statut).toBe("a_reprendre");
+      au("2033-04-02");
+      expect(await actions.confirmerReprisePrime(id, "remboursement")).toMatchObject({
+        code: "reprise_periode_ouverte",
+      });
+      await journee(a, "2033-05-01");
+      await journee(a, "2033-05-02");
+      await constat.constaterChallenges(d("2033-05-10"), { challengeId });
+      await franchir("2033-05-10");
+      au("2033-05-11");
+      expect(await actions.validerPrime(id, true)).toEqual({ ok: true });
+    } finally {
+      vi.useRealTimers();
+    }
+    expect(await primes(a)).toMatchObject([
+      { statut: "validee", palierRang: 2, montantHtCents: 3_300 },
+    ]);
+  });
+
+  it("période finie : la reprise se confirme ; un niveau atteint ensuite est signalé", async () => {
+    const a = await nouvelApporteur();
+    const premiere = await journee(a, "2033-04-10");
+    await franchir("2033-04-11");
+    const { id } = (await primes(a))[0]!;
+    try {
+      vi.useFakeTimers({ toFake: ["Date"], now: new Date("2033-04-12T10:00:00Z") });
+      expect(await actions.validerPrime(id, true)).toEqual({ ok: true });
+      await prisma.commissionApporteur.update({
+        where: { id: premiere },
+        data: { statut: "annulee" },
+      });
+      await constat.constaterChallenges(d("2033-05-01"), { challengeId });
+      vi.setSystemTime(new Date("2034-06-01T10:00:00Z"));
+      expect(await actions.confirmerReprisePrime(id, "remboursement")).toMatchObject({ ok: true });
+    } finally {
+      vi.useRealTimers();
+    }
+    // Des Journées de la période, constatées après la décision : rien n'est rouvert, l'équipe est prévenue.
+    await journee(a, "2033-05-02");
+    await journee(a, "2033-05-03");
+    h.alertes.length = 0;
+    await franchir("2033-05-10");
+    expect(h.alertes).toContain("challenge_niveau_regagne");
+    expect(await primes(a)).toMatchObject([{ statut: "reprise" }]);
   });
 });

@@ -931,6 +931,31 @@ export async function lireVentes(
   return paliersActifs ? sansFormationsNonConfirmees(await marquerVentesAxion(toutes)) : toutes;
 }
 
+/** Refusée ou reprise par une personne : ni le constat ni le franchissement ne la rouvrent. */
+export const primeFermeeParUnePersonne = (p: {
+  statut: string;
+  decideePar: string | null;
+}): boolean => p.statut === "reprise" || (p.statut === "refusee" && !!p.decideePar);
+
+/** Un niveau dû sur une prime fermée ne se perd jamais en silence. Une fois par prime et par niveau. */
+export async function alerterNiveauFerme(
+  primeId: string,
+  marche: number,
+  maintenant: Date,
+): Promise<void> {
+  await alerteInterne({
+    jobId: `challenge-niveau-ferme-${primeId}-${marche}`,
+    code: "challenge_niveau_regagne",
+    titre: "Challenge : un niveau atteint sur une prime fermée",
+    message:
+      "Une prime refusée ou reprise plus tôt dans la période atteint un niveau : rien ne sera versé seul. À décider sur la page des primes du challenge.",
+    cibleType: "challenge_prime",
+    cibleId: primeId,
+    niveau: "critique",
+    maintenant,
+  });
+}
+
 /**
  * Recompter un apporteur avec la MÊME source et la MÊME règle que le constat, sans rien écrire.
  * Une source manquante ou incomplète LÈVE (le clic refuse, rien n'est validé) ; un apporteur hors
@@ -1749,7 +1774,13 @@ export async function constaterChallengesAvecEtat(
           maintenant,
         });
       }
-      if (c.paiementJusquAu === null && fenetreDeCreation(periodeDe(c), aujourdhui)) {
+      const carte = paliersActifs && estCarteDeLAnnee(c);
+      if (
+        c.paiementJusquAu === null &&
+        (carte
+          ? creationCarteOuverte(periodeDe(c), aujourdhui)
+          : fenetreDeCreation(periodeDe(c), aujourdhui))
+      ) {
         // Règle publiée sans date limite de paiement : une vente payée après le lendemain de la fin serait
         // perdue en silence. On ne crée rien : décision de Will (cf. plan fiche 2464, lot I).
         await alerteInterne({
@@ -1807,6 +1838,15 @@ export async function constaterChallengesAvecEtat(
         // Créée à la main sur pièces : le constat n'y touche jamais.
         if (prime?.creeePar) continue;
         const du = paliers ? palierDu(paliers, r) : null;
+        // Carte de l'année et Premiers pas : une décision prise plus tôt dans la période ferme la prime. Le
+        // constat ne la rouvre pas, mais un niveau dû ne se perd jamais en silence. Une fois par prime et niveau.
+        if (
+          (carte || (paliersActifs && niveauDe(c) === "demarrage")) &&
+          du &&
+          prime &&
+          primeFermeeParUnePersonne(prime)
+        )
+          await alerterNiveauFerme(prime.id, du.palier.marche, maintenant);
         // La fenêtre propre est écrite avec la prime : création, validation et reprise lisent la même.
         const propre = aDesFenetresIndividuelles(regles) ? fenetres.get(apporteurId) : null;
         const donnees = {
