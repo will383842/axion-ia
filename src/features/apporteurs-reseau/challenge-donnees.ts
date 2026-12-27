@@ -554,10 +554,15 @@ export async function publierChallenge(
       // Sans date limite, le constat ne crée aucune prime : on ne publie pas une règle sans issue.
       if (c.paiementJusquAu === null) return refus("sans_date_limite");
       // Une formation ne se publie pas : aucun règlement n'écrit encore son attente, son prix minimum ni
-      // son poids, et le constat ne sait pas la compter. Liste illisible : refus aussi.
+      // son poids, et le constat ne sait pas la compter. Liste illisible ou vide : refus aussi.
       const produits: unknown = c.produitsEligibles ?? [c.produit];
       const journee = (p: unknown) => (PRODUITS_CHALLENGE as readonly unknown[]).includes(p);
-      if (!journee(c.produit) || !Array.isArray(produits) || !produits.every(journee))
+      if (
+        !journee(c.produit) ||
+        !Array.isArray(produits) ||
+        produits.length === 0 ||
+        !produits.every(journee)
+      )
         return refus("formation");
       // Cartes de l'affiche : rejouées ICI (le règlement a pu changer depuis l'enregistrement) et
       // confirmées par la case, qui n'est exigée que s'il y a des cartes.

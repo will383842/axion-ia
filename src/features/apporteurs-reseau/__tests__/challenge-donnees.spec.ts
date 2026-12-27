@@ -357,6 +357,7 @@ describe("publication d'un challenge à plusieurs niveaux", () => {
     ["son produit", { produit: "formation" }],
     ["sa liste de produits", { produitsEligibles: ["journee-ia", "formation"] }],
     ["une liste illisible", { produitsEligibles: "journee-ia" }],
+    ["une liste vide", { produitsEligibles: [] }],
   ])("une formation dans %s : refus, rien n'est écrit", async (_nom, ajout) => {
     h.ligne = { ...h.ligne, ...ajout };
     expect(await publier()).toMatchObject({ ok: false, code: "formation" });
