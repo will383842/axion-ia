@@ -47,6 +47,11 @@ const FAUTES: ReadonlyArray<[string, (p: PageApporteur) => void, RegExp]> = [
     /autre que le taux/,
   ],
   [
+    "pourcentage collé au signe",
+    (p) => texte(p, "Soit 30%, à titre indicatif, selon le contrat."),
+    /autre que le taux lu : 30%/,
+  ],
+  [
     "montant sans les deux mentions",
     (p) => texte(p, "Vous touchez {{commission}} HT."),
     /montant sans « à titre indicatif »/,
@@ -249,6 +254,27 @@ describe("chaque règle rougit sur un contenu fautif", () => {
       texte(p, "Allez vers le versant, au verso, dans la version inverse du contrat."),
     );
     expect(r.erreurs.join("\n")).not.toContain("« verser »");
+  });
+
+  it("pourcentage collé au signe : « 30% » est aussi un montant tapé", () => {
+    const e = rapport((p) => texte(p, "Soit 30%, à titre indicatif, selon le contrat.")).erreurs;
+    expect(e.join("\n")).toMatch(/tapé en dur/);
+  });
+
+  it.each([
+    "Vous n'avancez pas un euro.",
+    "Une inscription sans avancer un euro.",
+    "Une lettre écrite pour cent dirigeants.",
+    "Des outils pour cent salariés.",
+    "Le logo Axion-IA.com© et la marque® puis la marque™.",
+  ])("« %s » : ni montant, ni pourcentage, ni émoji", (phrase) => {
+    const e = rapport((p) => texte(p, phrase)).erreurs.join("\n");
+    expect(e).not.toMatch(/tapé en dur|selon le contrat » : zone « appel »|« émoji »/);
+  });
+
+  it("la négation ne couvre pas un montant : « pas cinq cents euros » reste refusé", () => {
+    const e = rapport((p) => texte(p, "Vous n'avancez pas cinq cents euros.")).erreurs;
+    expect(e.join("\n")).toMatch(/tapé en dur/);
   });
 
   it("montant au titre avec les deux mentions : pas d'erreur de mention", () => {

@@ -9,7 +9,8 @@
   "misAJour": "2026-12-26",
   "illustration": {
     "nom": "recu",
-    "mots": ["Journée IA payée", "Mise en service payée"]
+    "mots": ["Journée IA payée", "Mise en service payée"],
+    "taille": "pme"
   },
   "sections": [
     {
