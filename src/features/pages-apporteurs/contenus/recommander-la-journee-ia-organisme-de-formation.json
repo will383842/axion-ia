@@ -124,8 +124,8 @@
           }
         ],
         "paragraphes": [
-          "La journée a lieu chez lui. Il y confronte ses propres tâches à ce que l'IA peut faire, avec son équipe, et repart avec une vue plus nette. Le détail se lit sur la page de l'offre.",
-          "Vous ne promettez aucun résultat, ni sur les inscriptions ni sur la charge de travail."
+          "La journée a lieu chez lui : audit le matin, équipe formée l'après-midi.",
+          "Axion-IA.com présente l'offre, son prix public et la suite. Vous gardez la relation."
         ]
       }
     },
@@ -135,7 +135,7 @@
       "accent": "auto-école",
       "fond": "ivoire",
       "bloc": {
-        "type": "paragraphes",
+        "type": "cartes",
         "sources": [
           {
             "type": "site",
@@ -143,9 +143,17 @@
             "citation": "les élèves ne savent jamais combien de leçons il leur reste"
           }
         ],
-        "paragraphes": [
-          "Dans la fiche sur la conduite, la gérante rapproche les heures faites des heures achetées, et les élèves ignorent combien de leçons il leur reste.",
-          "Une école privée aura d'autres gestes : admissions, plannings de salles, relances. Écoutez avant de supposer."
+        "cartes": [
+          {
+            "titre": "L'auto-école",
+            "texte": "Dans la fiche sur la conduite, la gérante rapproche heures faites et heures achetées, et les élèves ignorent combien de leçons il leur reste.",
+            "dessin": "route"
+          },
+          {
+            "titre": "L'école privée",
+            "texte": "Admissions, plannings de salles, relances : écoutez ce qui l'occupe avant de supposer.",
+            "dessin": "agenda"
+          }
         ]
       }
     },
@@ -155,7 +163,7 @@
       "accent": "concurrent",
       "fond": "sable",
       "bloc": {
-        "type": "paragraphes",
+        "type": "cartes",
         "sources": [
           {
             "type": "plan12A",
@@ -166,9 +174,17 @@
             "ref": "B.3"
           }
         ],
-        "paragraphes": [
-          "La question se pose si son métier est de former à l'informatique. La Journée IA porte sur sa propre organisation. Son contenu est décrit sur la page de l'offre.",
-          "Laissez au dirigeant le soin de juger. S'il y voit un recouvrement, n'insistez pas et gardez la relation."
+        "cartes": [
+          {
+            "titre": "Son organisation",
+            "texte": "La Journée IA porte sur le fonctionnement de son propre centre, pas sur ce qu'il enseigne.",
+            "dessin": "reunion"
+          },
+          {
+            "titre": "Son jugement",
+            "texte": "S'il informe déjà ses stagiaires sur l'IA, laissez-le comparer avec la page de l'offre et gardez la relation.",
+            "dessin": "conversation"
+          }
         ]
       }
     },
@@ -191,8 +207,8 @@
         ],
         "points": [
           "« Je connais une équipe qui vient une journée regarder ce que l'IA change dans la marche d'un centre comme le vôtre. Je vous présente ? »",
-          "Ne citez aucun label ni dispositif de financement : ce n'est pas votre sujet.",
-          "Ne dites pas que la journée remplace une formation qu'il dispense.",
+          "Parlez de son organisation ; les labels et les financements ne sont pas votre sujet.",
+          "Présentez la journée comme une offre distincte des formations qu'il dispense.",
           "Obtenez son accord avant de donner ses coordonnées."
         ]
       }
@@ -220,17 +236,20 @@
           {
             "titre": "Un centre de formation d'apprentis",
             "texte": "Une trentaine de salariés, des conventions avec des employeurs et des preuves à tenir prêtes.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "reunion"
           },
           {
             "titre": "Une école de conduite à plusieurs agences",
             "texte": "Les moniteurs tiennent chacun leur carnet et la direction veut une vue commune.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "route"
           },
           {
             "titre": "Un petit organisme de langues",
             "texte": "Le fondateur jongle entre les cours, les devis et les relances.",
-            "taille": "petite"
+            "taille": "petite",
+            "dessin": "conversation"
           }
         ]
       }
@@ -348,6 +367,88 @@
   "appel": {
     "intertitre": "Un centre de formation vous fait confiance ?",
     "accent": "confiance",
-    "texte": "Prenez un rendez-vous pour nous dire ce que son dirigeant vous a confié sur son organisation."
-  }
+    "texte": "Prenez rendez-vous pour nous dire ce que sa direction vous a confié sur son organisation."
+  },
+  "challenges": {
+    "intertitre": "Un challenge en plus des sessions déclarées ?",
+    "accent": "challenge",
+    "texte": "Vous connaissez des directions de centres de formation : chaque Journée IA qu'elles paient peut compter dans un challenge, au règlement daté, et la prime s'ajoute à votre commission. Participer est libre."
+  },
+  "questionsIntertitre": "Que demander avant de présenter un centre ?",
+  "questions": [
+    {
+      "question": "Comment parler d'IA à un directeur d'organisme de formation ?",
+      "reponse": "Partez d'une corvée qu'il connaît, comme réunir les preuves d'une session avant un audit, puis demandez s'il accepte qu'Axion-IA.com le contacte.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        }
+      ]
+    },
+    {
+      "question": "Que gagne-t-on en recommandant La Journée IA à un centre de formation ?",
+      "reponse": "{{formuleCourte}} La somme est due quand le centre a payé toute sa facture.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.2"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        }
+      ]
+    },
+    {
+      "question": "Un formateur indépendant peut-il recommander un centre pour lequel il intervient ?",
+      "reponse": "Oui, avec l'accord de la direction et si votre contrat avec ce centre le permet. Signalez cette relation à Axion-IA.com au moment de la déclaration.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.8"
+        }
+      ]
+    },
+    {
+      "question": "Faut-il connaître les financements de la formation pour présenter un organisme ?",
+      "reponse": "Non. Vous signalez une direction intéressée : Axion-IA.com explique la journée et répond à ses questions. Laissez les dispositifs de financement hors de votre message.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        }
+      ]
+    },
+    {
+      "question": "Qui contacter dans un centre de formation : la direction ou le service pédagogique ?",
+      "reponse": "La direction, qui décide de la dépense. Un responsable pédagogique peut vous orienter et décrire les difficultés du planning, avant que vous ne demandiez l'accord du directeur.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        }
+      ]
+    },
+    {
+      "question": "La Journée IA peut-elle concerner le service administratif d'un CFA ?",
+      "reponse": "Oui : conventions, dossiers et preuves de présence sont des tâches répétées que l'audit du matin peut examiner avec l'équipe, sur place.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        }
+      ]
+    },
+    {
+      "question": "Combien de temps un centre de formation déclaré vous reste-t-il réservé ?",
+      "reponse": "Il vous est réservé 60 jours après votre déclaration, puis attribué 6 mois si sa direction prend elle-même rendez-vous dans ce délai.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        }
+      ]
+    }
+  ]
 }
