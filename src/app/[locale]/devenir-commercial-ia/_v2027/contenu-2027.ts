@@ -58,6 +58,8 @@ export interface CarteUnOuDix {
   mention: string;
 }
 
+/** Toujours affichée avec la mention qui suit, sous le même montant. */
+const PAR_JOURNEE = "par Journée IA payée par le client";
 const MENTION_CARTE = COMMISSION_VISIBLE
   ? "À titre indicatif, selon votre contrat"
   : "Montant détaillé dans votre contrat";
@@ -72,9 +74,7 @@ export const UN_OU_DIX = {
       id: "un",
       titre: "Vous connaissez un dirigeant\u00a0?",
       montant: COMMISSION_VISIBLE ? COMMISSION : null,
-      condition: COMMISSION_VISIBLE
-        ? "par Journée IA payée par le client"
-        : "Une commission par Journée IA payée par le client",
+      condition: COMMISSION_VISIBLE ? PAR_JOURNEE : `Une commission ${PAR_JOURNEE}`,
       mention: MENTION_CARTE,
     },
     {
