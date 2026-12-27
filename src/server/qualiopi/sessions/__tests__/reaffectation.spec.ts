@@ -195,13 +195,73 @@ describe("facture globale vivante", () => {
 
   it("sans facture : ni l'un ni l'autre ne refuse", async () => {
     expect(await refusPassageInter(fausseTx({}).tx, "s")).toBeNull();
-    expect(await refusFactureGlobale(fausseTx({}).tx, "s")).toBeNull();
+    expect(await refusFactureGlobale(fausseTx({}).tx, "s", null)).toBeNull();
   });
 
   it("les deux refus nomment la facture et disent quoi faire", async () => {
     const { tx } = fausseTx({ factures: [globale] });
     expect(await refusPassageInter(tx, "s")).toMatch(/F-1.*avoir total.*inter-entreprises/);
-    expect(await refusFactureGlobale(tx, "s")).toMatch(/facture globale \(F-1\).*avoir total/);
+    expect(await refusFactureGlobale(tx, "s", null)).toMatch(
+      /facture globale \(F-1\).*avoir total/,
+    );
+  });
+});
+
+describe("facture globale : reports et devis", () => {
+  type Maillon = { sessionReporteeId: string | null; devisId: string | null };
+  /** Rend le `where` des factures demandé pour la session « s3 » de cette chaîne de reports. */
+  async function demande(chaine: Record<string, Maillon>, employeur: string | null) {
+    let where: unknown;
+    const tx = {
+      trainingSession: {
+        findUnique: async (a: { where: { id: string } }) => chaine[a.where.id] ?? null,
+      },
+      factureFormation: {
+        findMany: async (a: { where: unknown }) => {
+          where = a.where;
+          return [];
+        },
+      },
+    } as unknown as Tx;
+    expect(await refusFactureGlobale(tx, "s3", employeur)).toBeNull();
+    return where;
+  }
+  const chaine = {
+    s3: { sessionReporteeId: "s2", devisId: null },
+    s2: { sessionReporteeId: "s1", devisId: null },
+    s1: { sessionReporteeId: null, devisId: "d1" },
+  };
+
+  it("remonte toute la chaîne ; le devis ne vaut que pour son client", async () => {
+    expect(await demande(chaine, "a")).toEqual({
+      avoirDeId: null,
+      enrollmentId: null,
+      OR: [
+        { sessionId: { in: ["s3", "s2", "s1"] } },
+        {
+          sessionId: null,
+          devisId: { in: ["d1"] },
+          OR: [{ clientId: null }, { clientId: "a" }],
+        },
+      ],
+    });
+  });
+
+  it("employeur inconnu : toute facture du devis compte", async () => {
+    expect(await demande(chaine, null)).toMatchObject({
+      OR: [{}, { sessionId: null, devisId: { in: ["d1"] } }],
+    });
+    expect(JSON.stringify(await demande(chaine, null))).not.toContain("clientId");
+  });
+
+  it("sans devis, aucune facture hors session ; une boucle de reports s'arrête", async () => {
+    const boucle = {
+      s3: { sessionReporteeId: "s2", devisId: null },
+      s2: { sessionReporteeId: "s3", devisId: null },
+    };
+    expect(await demande(boucle, "a")).toMatchObject({
+      OR: [{ sessionId: { in: ["s3", "s2"] } }],
+    });
   });
 });
 

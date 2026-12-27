@@ -98,11 +98,59 @@ export const facturesVivantesDeLaPlace = (tx: Pick<Tx, "factureFormation">, enro
   facturesVivantes(tx, { enrollmentId });
 
 /**
- * Les numéros des factures GLOBALES vivantes d'une session (sans inscription), ou `null`. Elles
- * couvrent toutes les places : en facturer une à part la ferait payer deux fois.
+ * La session et celles qu'elle remplace, de report en report, avec leurs devis. Un report déplace les
+ * inscriptions mais laisse la facture, et le lien au devis, sur la session d'origine.
  */
-async function facturesGlobales(tx: Tx, sessionId: string): Promise<string | null> {
-  const vivantes = await facturesVivantes(tx, { sessionId, enrollmentId: null });
+async function sessionsReportees(
+  tx: Tx,
+  sessionId: string,
+): Promise<{ sessions: string[]; devis: string[] }> {
+  const sessions = new Set<string>();
+  const devis = new Set<string>();
+  let suivante: string | null = sessionId;
+  while (suivante !== null && !sessions.has(suivante)) {
+    sessions.add(suivante);
+    const s: { sessionReporteeId: string | null; devisId: string | null } | null =
+      await tx.trainingSession.findUnique({
+        where: { id: suivante },
+        select: { sessionReporteeId: true, devisId: true },
+      });
+    if (s?.devisId) devis.add(s.devisId);
+    suivante = s?.sessionReporteeId ?? null;
+  }
+  return { sessions: [...sessions], devis: [...devis] };
+}
+
+/**
+ * Les numéros des factures GLOBALES vivantes d'une session (sans inscription), ou `null`. Elles
+ * couvrent toutes les places : en facturer une à part la ferait payer deux fois. Comptent aussi
+ * celles d'une session reportée vers celle-ci, et celles émises depuis le devis (acompte compris),
+ * qui ne portent pas de session.
+ *
+ * Un devis n'engage que SON client : avec `employeur`, sa facture ne compte pas pour la place d'une
+ * autre entreprise. Employeur inconnu : elle compte, le client de la session est alors le payeur.
+ */
+async function facturesGlobales(
+  tx: Tx,
+  sessionId: string,
+  employeur: string | null = null,
+): Promise<string | null> {
+  const { sessions, devis } = await sessionsReportees(tx, sessionId);
+  const vivantes = await facturesVivantes(tx, {
+    enrollmentId: null,
+    OR: [
+      { sessionId: { in: sessions } },
+      ...(devis.length > 0
+        ? [
+            {
+              sessionId: null,
+              devisId: { in: devis },
+              ...(employeur !== null ? { OR: [{ clientId: null }, { clientId: employeur }] } : {}),
+            },
+          ]
+        : []),
+    ],
+  });
   return vivantes.length === 0 ? null : vivantes.map((f) => f.numero).join(", ");
 }
 
@@ -114,8 +162,8 @@ export async function refusPassageInter(tx: Tx, sessionId: string): Promise<stri
   const numeros = await facturesGlobales(tx, sessionId);
   if (numeros === null) return null;
   return (
-    `Cette session est déjà facturée dans son ensemble (${numeros}). Annulez d'abord cette ` +
-    "facture par un avoir total (hors geste commercial), puis passez la session en inter-entreprises."
+    `Cette session est déjà facturée globalement, ou par son devis (${numeros}). Annulez d'abord ` +
+    "cette facture par un avoir total (hors geste commercial), puis passez la session en inter-entreprises."
   );
 }
 
@@ -123,11 +171,15 @@ export async function refusPassageInter(tx: Tx, sessionId: string): Promise<stri
  * Peut-on facturer une place de cette session ? Le passage en inter est refusé plus haut, mais une
  * facture globale peut aussi naître sur une session déjà inter, ou dater d'avant ce refus.
  */
-export async function refusFactureGlobale(tx: Tx, sessionId: string): Promise<string | null> {
-  const numeros = await facturesGlobales(tx, sessionId);
+export async function refusFactureGlobale(
+  tx: Tx,
+  sessionId: string,
+  employeur: string | null,
+): Promise<string | null> {
+  const numeros = await facturesGlobales(tx, sessionId, employeur);
   if (numeros === null) return null;
   return (
-    `Cette session porte déjà une facture globale (${numeros}), qui couvre toutes ses places. ` +
+    `Cette place est déjà couverte par une facture globale (${numeros}), de la session ou de son devis. ` +
     "Pour facturer par participant, annulez d'abord cette facture par un avoir total (hors geste commercial)."
   );
 }
