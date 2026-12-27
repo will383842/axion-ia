@@ -26,7 +26,7 @@ export function EtiquetteDocument({ document: d }: { document: DocumentClient })
   if (d.remplaceePar) {
     return (
       <Etiquette ton="neu" picto="info">
-        Annulé
+        Pièce annulée
       </Etiquette>
     );
   }
@@ -37,6 +37,12 @@ export function EtiquetteDocument({ document: d }: { document: DocumentClient })
       {e.libelle}
     </Etiquette>
   );
+}
+
+/** Accordé avec « pièce » : juste pour un devis comme pour une facture. */
+export function MentionRemplacement({ document: d }: { document: DocumentClient }) {
+  if (!d.remplaceePar) return null;
+  return <span className="sub">{`Remplacée par N°\u00a0${d.remplaceePar}`}</span>;
 }
 
 export function LigneDocument({ document: d }: { document: DocumentClient }) {
@@ -57,9 +63,7 @@ export function LigneDocument({ document: d }: { document: DocumentClient }) {
         )}
         {contexte ? <span className="sub">{contexte}</span> : null}
         <EtiquetteDocument document={d} />
-        {d.remplaceePar ? (
-          <span className="sub">{`Remplacé par N°\u00a0${d.remplaceePar}`}</span>
-        ) : null}
+        <MentionRemplacement document={d} />
         {d.signature ? <span className="sub">{d.signature}</span> : null}
       </div>
       {d.hrefTelechargement ? (

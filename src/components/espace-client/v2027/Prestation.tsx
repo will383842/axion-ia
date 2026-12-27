@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 
 import { EtiquetteStatut } from "./CartePrestation";
 import { ChassisClient } from "./ChassisClient";
-import { EtiquetteDocument } from "./LigneDocument";
+import { EtiquetteDocument, MentionRemplacement } from "./LigneDocument";
 import { Etiquette, LienAction } from "./Elements";
 import { Picto } from "./Pictos";
 import { Restitution, type RestitutionFormation } from "./Restitution";
@@ -86,8 +86,9 @@ function ListeCourte({ documents }: { documents: readonly DocumentClient[] }) {
             <Picto nom="doc" />
           </span>
           <div className="grow">
-            <b>{d.titre}</b>
+            <b>{d.remplaceePar ? <s>{d.titre}</s> : d.titre}</b>
             <EtiquetteDocument document={d} />
+            <MentionRemplacement document={d} />
           </div>
           {d.hrefTelechargement ? (
             <a

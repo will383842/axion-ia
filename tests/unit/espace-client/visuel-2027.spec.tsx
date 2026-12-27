@@ -221,7 +221,22 @@ describe("feuilles et documents", () => {
     expect(html).toContain("Facturé à l’OPCO");
     expect(html).not.toContain("Télécharger la facture FAC-EXEMPLE-0004");
     expect(html).toContain("<s>Devis DEV-EXEMPLE-0001</s>");
-    expect(html).toContain("Remplacé par N°\u00a0DEV-EXEMPLE-0003");
+    expect(html).toContain("Pièce annulée");
+    expect(html).toContain("Remplacée par N°\u00a0DEV-EXEMPLE-0003");
+  });
+
+  it("page d’une prestation : une pièce annulée y est aussi barrée et remplacée", () => {
+    const annulee = {
+      cle: "annulee",
+      famille: "conventions" as const,
+      titre: "Convention de formation",
+      titreAvecArticle: "la convention de formation",
+      remplaceePar: "CONV-EXEMPLE-0002",
+    };
+    const html = corps(formationTerminee({ documents: [annulee] }));
+    expect(html).toContain("<s>Convention de formation</s>");
+    expect(html).toContain("Pièce annulée");
+    expect(html).toContain("Remplacée par N°\u00a0CONV-EXEMPLE-0002");
   });
 
   it("au-delà de quatre prestations ouvertes, un lien vers toutes", () => {
