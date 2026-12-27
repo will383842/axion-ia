@@ -2985,7 +2985,7 @@ export const EXCEPTIONS_EFFACEMENT_DOSSIER: ReadonlyArray<{
   {
     modele: "ChallengeDecisionJournee",
     motif:
-      "table sans écrivain : décision motivée sur le calcul d'une prime, conservée avec elle (art. L.123-22 du code de commerce).",
+      "décision motivée sur le calcul d'une prime, conservée avec elle (art. L.123-22 du code de commerce) ; exportée avec le dossier du réseau.",
   },
   {
     modele: "ApporteurFactureRecue",

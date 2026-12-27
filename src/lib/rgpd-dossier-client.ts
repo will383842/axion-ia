@@ -321,7 +321,7 @@ export const EXCLUSIONS_EXPORT_DOSSIER: ReadonlyArray<{
   {
     modele: "ChallengeDecisionJournee",
     motif:
-      "décision à la main sur une Journée d'un challenge : table créée avant sa mise en service, rien n'y est écrit.",
+      "décision à la main sur une Journée d'un challenge : exportée avec le dossier du réseau d'apporteurs (`decisionsJourneesChallenge`), pas avec le dossier client.",
   },
   {
     modele: "ApporteurFactureRecue",

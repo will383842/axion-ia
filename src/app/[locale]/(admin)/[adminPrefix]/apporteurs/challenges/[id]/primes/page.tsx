@@ -12,7 +12,10 @@ import type { AdminTableColumn } from "@/components/admin/ui";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import {
   confirmerReprisePrimeAction,
+  corrigerMontantPrimeAction,
+  deciderJourneeAction,
   garderPrimeAction,
+  ramenerAuNiveauAction,
   refuserPrimeAction,
   relancerConstatAction,
   reprendrePrimePourFraudeAction,
@@ -23,6 +26,11 @@ import {
   MESSAGE_CHALLENGE_FERME,
   MESSAGE_CONTRAT_ILLISIBLE,
 } from "@/features/apporteurs-reseau/contrat-primes-reglement";
+import {
+  montantEnLettres,
+  PREFIXE_MOTIF_NIVEAU_A_VERIFIER,
+} from "@/features/apporteurs-reseau/challenge-regles";
+import { challengesPaliersActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-paliers";
 import { challengesConsoleActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-console";
 import { challengesPrimesActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-primes";
 import {
@@ -66,6 +74,11 @@ const MESSAGES_RETOUR: Readonly<Record<string, string>> = {
   refusee: "Prime refusée.",
   reprise: "Reprise confirmée : la commission de la prime est reprise, l'apporteur est prévenu.",
   gardee: "Prime gardée : la commission reprend son cours.",
+  corrigee: "Montant corrigé. L'ancien montant reste dans l'historique.",
+  corrigee_plafond:
+    "Montant corrigé. Attention : le plafond annuel de cette personne est dépassé (voir les alertes). La prime n'est pas réduite.",
+  journee: "Décision enregistrée, constat relancé.",
+  ramenee: "La ligne est ramenée au niveau atteint.",
   constat: "Constat relancé.",
   fraude:
     "Prime reprise pour fraude : elle sera déduite. L'apporteur n'est PAS prévenu par l'outil : écrivez-lui.",
@@ -121,6 +134,18 @@ const MESSAGES_ERREUR: Readonly<Record<string, string>> = {
     "Le virement de cette prime est fait : elle est acquise. Dans l'outil, seule une fraude la fait reprendre. Erreur de calcul ou double versement : à traiter avec la direction.",
   pas_versee: "La reprise pour fraude ne concerne qu'une prime dont le virement est fait.",
   lot_commande: "Un lot est commandé : annulez d'abord la commande.",
+  piece_existante:
+    "Une pièce ou un virement existe pour cette prime (autofacture, facture de la personne, virement) : elle ne se corrige plus ici.",
+  montant_invalide: "Indiquez un montant en euros, supérieur à 0, et un motif de la liste.",
+  hausse_validee:
+    "Cette prime est validée : son montant ne peut que baisser ici. Une hausse passe par un complément, avec ses contrôles.",
+  montant_identique: "La prime porte déjà ce montant.",
+  montant_corrige:
+    "Le montant de cette prime a été corrigé à la main : aucun complément ne se valide. Refusez-le.",
+  facture_inconnue: "Aucune facture de ce numéro pour cet apporteur.",
+  aucune_decision: "Aucune décision à la main à retirer pour cette facture.",
+  decision_sans_constat:
+    "La décision est enregistrée, mais le constat n'a pas pu tourner : relancez-le plus tard.",
   niveaux_modifies:
     "Les niveaux ou le règlement de ce challenge ne sont plus ceux de la publication : validation impossible. Rien n'a été modifié.",
   rien_a_ramener: "Aucune ligne de cette prime n'attend d'être ramenée au niveau atteint.",
@@ -150,6 +175,14 @@ interface LignePrime {
   resteAReprendre: boolean;
   /** Le dernier essai a buté sur une adresse ou un domaine d'e-mail en commun avec un client. */
   lienAVerifier: boolean;
+  apporteurId: string;
+  /** Lues seulement avec les paliers. */
+  niveau: number | null;
+  montantCents: number | null;
+  corrige: boolean;
+  journeesComptees: Array<{ numero: string; journees: number; forcee: boolean }>;
+  complement: { id: string; montantCents: number } | null;
+  aRamener: boolean;
 }
 
 const colonnes: ReadonlyArray<AdminTableColumn<LignePrime>> = [
@@ -164,6 +197,19 @@ const colonnes: ReadonlyArray<AdminTableColumn<LignePrime>> = [
         {LIBELLE_STATUT[l.statut] ?? l.statut}
       </AdminBadge>
     ),
+  },
+];
+
+const colonnesDesPaliers: ReadonlyArray<AdminTableColumn<LignePrime>> = [
+  { key: "niveau", header: "Niveau", cell: (l) => l.niveau ?? "", align: "right" },
+  {
+    key: "montant",
+    header: "Montant HT",
+    cell: (l) =>
+      l.montantCents === null
+        ? ""
+        : `${montantEnLettres(l.montantCents)}${l.corrige ? " (corrigé à la main)" : ""}`,
+    align: "right",
   },
 ];
 
@@ -192,6 +238,154 @@ function FormulaireFraude({ id, challengeId }: { id: string; challengeId: string
         Reprendre pour fraude
       </button>
     </form>
+  );
+}
+
+const champ = "flex flex-col gap-1 text-left text-[length:var(--text-admin-sm)]";
+const formulaire = "relative flex flex-col items-stretch gap-[var(--space-admin-2)]";
+
+function Caches({ l, challengeId }: { l: LignePrime; challengeId: string }) {
+  return (
+    <>
+      <input type="hidden" name="id" value={l.id} />
+      <input type="hidden" name="challengeId" value={challengeId} />
+    </>
+  );
+}
+
+function ChampMotif() {
+  return (
+    <label className={champ}>
+      Motif (obligatoire). N&apos;écrivez aucun nom.
+      <input
+        type="text"
+        name="motif"
+        required
+        minLength={3}
+        maxLength={300}
+        className="admin-input"
+      />
+    </label>
+  );
+}
+
+/** Lot 5-D12 : complément à décider, ligne à ramener, correction avant versement. */
+function GestesAvantVersement({ l, challengeId }: { l: LignePrime; challengeId: string }) {
+  const corrigeable = !l.versee && (l.statut === "a_valider" || l.statut === "validee");
+  return (
+    <div className="flex flex-col items-stretch gap-[var(--space-admin-3)] text-left">
+      {l.complement ? (
+        <>
+          <p className="text-[length:var(--text-admin-sm)]">
+            Complément à valider : {montantEnLettres(l.complement.montantCents)} HT
+          </p>
+          <form action={validerPrimeAction} className={formulaire}>
+            <Caches l={l} challengeId={challengeId} />
+            <input type="hidden" name="versement" value={l.complement.id} />
+            <label className="inline-flex items-center gap-[var(--space-admin-2)] text-[length:var(--text-admin-sm)]">
+              <input type="checkbox" name="origine" required />
+              Origine de chaque Journée contrôlée à la main
+            </label>
+            {l.lienAVerifier ? (
+              <label className={champ}>
+                Adresse ou domaine d&apos;e-mail en commun avec un client : ce que vous avez vérifié
+                <input type="text" name="lien" required maxLength={300} className="admin-input" />
+              </label>
+            ) : null}
+            <button type="submit" className="admin-button">
+              Valider le complément
+            </button>
+          </form>
+          <form action={refuserPrimeAction} className={formulaire}>
+            <Caches l={l} challengeId={challengeId} />
+            <input type="hidden" name="versement" value={l.complement.id} />
+            <ChampMotif />
+            <button type="submit" className="admin-button-danger">
+              Refuser le complément
+            </button>
+          </form>
+        </>
+      ) : null}
+      {l.aRamener ? (
+        <form action={ramenerAuNiveauAction} className={formulaire}>
+          <Caches l={l} challengeId={challengeId} />
+          <p className="text-[length:var(--text-admin-sm)]">
+            Le niveau atteint a baissé : une ligne déjà sur autofacture est suspendue.
+          </p>
+          <ChampMotif />
+          <button type="submit" className="admin-button">
+            Ramener au niveau atteint
+          </button>
+        </form>
+      ) : null}
+      {corrigeable ? (
+        <details>
+          <summary className="cursor-pointer text-[length:var(--text-admin-sm)] underline">
+            Corriger avant versement
+          </summary>
+          <div className="mt-[var(--space-admin-3)] flex flex-col gap-[var(--space-admin-4)]">
+            <form action={corrigerMontantPrimeAction} className={formulaire}>
+              <Caches l={l} challengeId={challengeId} />
+              <label className={champ}>
+                Nouveau montant total HT, en euros
+                <input
+                  type="text"
+                  name="montant"
+                  inputMode="decimal"
+                  required
+                  className="admin-input"
+                />
+              </label>
+              <label className={champ}>
+                Nature de la correction
+                <select name="code" required className="admin-input">
+                  <option value="erreur_calcul">Erreur de calcul</option>
+                  <option value="journee_mal_comptee">Journée mal comptée</option>
+                  <option value="reglage_errone">Réglage erroné</option>
+                  <option value="autre">Autre</option>
+                </select>
+              </label>
+              <ChampMotif />
+              <button type="submit" className="admin-button">
+                Corriger le montant
+              </button>
+            </form>
+            <form action={deciderJourneeAction} className={formulaire}>
+              <Caches l={l} challengeId={challengeId} />
+              <input type="hidden" name="apporteurId" value={l.apporteurId} />
+              <p className="text-[length:var(--text-admin-sm)]">
+                Journées comptées :{" "}
+                {l.journeesComptees.length === 0
+                  ? "aucune"
+                  : l.journeesComptees
+                      .map((j) => `${j.numero} (${j.journees}${j.forcee ? ", à la main" : ""})`)
+                      .join(", ")}
+              </p>
+              <label className={champ}>
+                Numéro de la facture
+                <input type="text" name="facture" required maxLength={80} className="admin-input" />
+              </label>
+              <label className={champ}>
+                Décision
+                <select name="geste" required className="admin-input">
+                  <option value="ecarter">Écarter</option>
+                  <option value="compter">Compter à la main</option>
+                  <option value="retirer">Retirer la décision à la main</option>
+                </select>
+              </label>
+              <label className={champ}>
+                Nombre de Journées à écarter (vide : toutes)
+                <input type="number" name="journees" min={1} max={1000} className="admin-input" />
+              </label>
+              <ChampMotif />
+              <button type="submit" className="admin-button">
+                Enregistrer la décision
+              </button>
+            </form>
+          </div>
+        </details>
+      ) : null}
+    </div>
   );
 }
 
@@ -255,6 +449,33 @@ export default async function PrimesChallengePage({ params, searchParams }: Page
     )
       resteAReprendre.add(p.id);
   }
+  // Lot 5-D12 : éteint, rien de plus n'est lu ni affiché.
+  const paliers = challengesPaliersActifs();
+  const complements = new Map<string, { id: string; montantCents: number }>();
+  const aRamener = new Set<string>();
+  if (paliers) {
+    const attente = await prisma.challengePrimeVersement.findMany({
+      where: { primeId: { in: primes.map((p) => p.id) }, statut: "a_valider" },
+      orderBy: { palierRang: "asc" },
+      select: { id: true, primeId: true, montantHtCents: true },
+    });
+    // Le plus haut l'emporte : c'est lui que la validation prend.
+    for (const v of attente)
+      complements.set(v.primeId, { id: v.id, montantCents: v.montantHtCents });
+    for (const p of primes) {
+      if (p.statut !== "validee") continue;
+      const sommes = await commissionsDeLaPrime(prisma, p);
+      if (
+        sommes.some(
+          ({ commission: c }) =>
+            c.statut !== "versee" &&
+            !!c.litigeDepuis &&
+            (c.litigeMotif ?? "").startsWith(PREFIXE_MOTIF_NIVEAU_A_VERIFIER),
+        )
+      )
+        aRamener.add(p.id);
+    }
+  }
   const lignes: LignePrime[] = primes
     .map((p) => ({
       id: p.id,
@@ -270,6 +491,16 @@ export default async function PrimesChallengePage({ params, searchParams }: Page
       versee: !!p.commissionId && versees.has(p.commissionId),
       resteAReprendre: resteAReprendre.has(p.id),
       lienAVerifier: (p.motif ?? "").startsWith("[contrôle] lien_client"),
+      apporteurId: p.apporteurId,
+      niveau: p.palierRang ?? null,
+      montantCents: p.montantCorrigeHtCents ?? p.montantHtCents ?? challenge.primeHtCents ?? null,
+      corrige: p.montantCorrigeHtCents != null,
+      journeesComptees: (paliers && Array.isArray(p.preuves)
+        ? (p.preuves as unknown as Array<{ numero: string; journees: number; forcee?: boolean }>)
+        : []
+      ).map((j) => ({ numero: j.numero, journees: j.journees, forcee: !!j.forcee })),
+      complement: (p.statut === "validee" ? complements.get(p.id) : null) ?? null,
+      aRamener: aRamener.has(p.id),
     }))
     .sort((a, b) => a.nom.localeCompare(b.nom, "fr") || a.id.localeCompare(b.id));
 
@@ -317,140 +548,150 @@ export default async function PrimesChallengePage({ params, searchParams }: Page
       ) : null}
       <AdminCard as="section">
         <AdminTable
-          columns={colonnes}
+          columns={paliers ? [...colonnes, ...colonnesDesPaliers] : colonnes}
           rows={lignes}
           getRowId={(l) => l.id}
           caption="Primes à valider ou à refuser"
           emptyState={<p>Aucune prime pour ce challenge.</p>}
           {...(peutDecider
             ? {
-                rowAction: (l: LignePrime) =>
-                  l.statut === "a_valider" ? (
-                    <div className="flex flex-wrap items-center justify-end gap-[var(--space-admin-3)]">
-                      <form action={validerPrimeAction}>
-                        <input type="hidden" name="id" value={l.id} />
-                        <input type="hidden" name="challengeId" value={id} />
-                        <label className="mr-[var(--space-admin-2)] inline-flex items-center gap-[var(--space-admin-2)] text-[length:var(--text-admin-sm)]">
-                          <input type="checkbox" name="origine" required />
-                          Origine de chaque Journée contrôlée à la main, selon le règlement de ce
-                          challenge
-                        </label>
-                        {l.lienAVerifier ? (
-                          <label className="flex flex-col gap-1 text-left text-[length:var(--text-admin-sm)]">
-                            Adresse ou domaine d&apos;e-mail en commun avec un client : ce que vous
-                            avez vérifié
-                            <input
-                              type="text"
-                              name="lien"
-                              required
-                              minLength={3}
-                              maxLength={300}
-                              className="admin-input"
-                            />
+                rowAction: (l: LignePrime) => {
+                  const decisions =
+                    l.statut === "a_valider" ? (
+                      <div className="flex flex-wrap items-center justify-end gap-[var(--space-admin-3)]">
+                        <form action={validerPrimeAction}>
+                          <input type="hidden" name="id" value={l.id} />
+                          <input type="hidden" name="challengeId" value={id} />
+                          <label className="mr-[var(--space-admin-2)] inline-flex items-center gap-[var(--space-admin-2)] text-[length:var(--text-admin-sm)]">
+                            <input type="checkbox" name="origine" required />
+                            Origine de chaque Journée contrôlée à la main, selon le règlement de ce
+                            challenge
                           </label>
-                        ) : null}
-                        {l.surFacture ? (
-                          <p className="text-left text-[length:var(--text-admin-sm)]">
-                            Due sans avenant : aucune autofacture ne partira. La personne vous
-                            envoie sa facture.
-                          </p>
-                        ) : null}
-                        {l.ferme || l.contratIllisible ? (
-                          <p
-                            id={`ferme-${l.id}`}
-                            className="text-left text-[length:var(--text-admin-sm)]"
-                          >
-                            {l.ferme ? MESSAGE_CHALLENGE_FERME : MESSAGE_CONTRAT_ILLISIBLE}
-                          </p>
-                        ) : null}
-                        <button
-                          type="submit"
-                          className="admin-button"
-                          disabled={l.contratSansPrimes || l.ferme}
-                          aria-describedby={
-                            l.ferme || l.contratIllisible
-                              ? `ferme-${l.id}`
-                              : l.contratSansPrimes
-                                ? "blocage-contrat"
-                                : undefined
-                          }
-                        >
-                          Valider
-                        </button>
-                      </form>
-                      <form
-                        action={refuserPrimeAction}
-                        className="flex items-center gap-[var(--space-admin-2)]"
-                      >
-                        <input type="hidden" name="id" value={l.id} />
-                        <input type="hidden" name="challengeId" value={id} />
-                        <label className="sr-only" htmlFor={`motif-${l.id}`}>
-                          Motif du refus
-                        </label>
-                        <input
-                          id={`motif-${l.id}`}
-                          type="text"
-                          name="motif"
-                          required
-                          minLength={3}
-                          maxLength={300}
-                          placeholder="Motif du refus"
-                          className="admin-input"
-                        />
-                        <button type="submit" className="admin-button-danger">
-                          Refuser
-                        </button>
-                      </form>
-                    </div>
-                  ) : l.statut === "a_reprendre" ? (
-                    <div className="flex flex-wrap items-start justify-end gap-[var(--space-admin-3)]">
-                      {[
-                        {
-                          action: confirmerReprisePrimeAction,
-                          bouton: "Confirmer la reprise",
-                          classe: "admin-button-danger",
-                          // Tout est déjà viré : elle est acquise, le serveur refuserait.
-                          cache: l.versee && !l.resteAReprendre,
-                        },
-                        {
-                          action: garderPrimeAction,
-                          bouton: "Garder la prime",
-                          classe: "admin-button",
-                          cache: false,
-                        },
-                      ]
-                        .filter((f) => !f.cache)
-                        .map((f) => (
-                          <form
-                            key={f.bouton}
-                            action={f.action}
-                            className="flex items-center gap-[var(--space-admin-2)]"
-                          >
-                            <input type="hidden" name="id" value={l.id} />
-                            <input type="hidden" name="challengeId" value={id} />
-                            <label className="sr-only" htmlFor={`motif-${f.bouton}-${l.id}`}>
-                              Motif : {f.bouton}
+                          {l.lienAVerifier ? (
+                            <label className="flex flex-col gap-1 text-left text-[length:var(--text-admin-sm)]">
+                              Adresse ou domaine d&apos;e-mail en commun avec un client : ce que
+                              vous avez vérifié
+                              <input
+                                type="text"
+                                name="lien"
+                                required
+                                minLength={3}
+                                maxLength={300}
+                                className="admin-input"
+                              />
                             </label>
-                            <input
-                              id={`motif-${f.bouton}-${l.id}`}
-                              type="text"
-                              name="motif"
-                              required
-                              minLength={3}
-                              maxLength={300}
-                              placeholder="Motif"
-                              className="admin-input"
-                            />
-                            <button type="submit" className={f.classe}>
-                              {f.bouton}
-                            </button>
-                          </form>
-                        ))}
-                      {l.versee ? <FormulaireFraude id={l.id} challengeId={id} /> : null}
+                          ) : null}
+                          {l.surFacture ? (
+                            <p className="text-left text-[length:var(--text-admin-sm)]">
+                              Due sans avenant : aucune autofacture ne partira. La personne vous
+                              envoie sa facture.
+                            </p>
+                          ) : null}
+                          {l.ferme || l.contratIllisible ? (
+                            <p
+                              id={`ferme-${l.id}`}
+                              className="text-left text-[length:var(--text-admin-sm)]"
+                            >
+                              {l.ferme ? MESSAGE_CHALLENGE_FERME : MESSAGE_CONTRAT_ILLISIBLE}
+                            </p>
+                          ) : null}
+                          <button
+                            type="submit"
+                            className="admin-button"
+                            disabled={l.contratSansPrimes || l.ferme}
+                            aria-describedby={
+                              l.ferme || l.contratIllisible
+                                ? `ferme-${l.id}`
+                                : l.contratSansPrimes
+                                  ? "blocage-contrat"
+                                  : undefined
+                            }
+                          >
+                            Valider
+                          </button>
+                        </form>
+                        <form
+                          action={refuserPrimeAction}
+                          className="relative flex flex-wrap items-center gap-[var(--space-admin-2)]"
+                        >
+                          <input type="hidden" name="id" value={l.id} />
+                          <input type="hidden" name="challengeId" value={id} />
+                          <label className="sr-only" htmlFor={`motif-${l.id}`}>
+                            Motif du refus
+                          </label>
+                          <input
+                            id={`motif-${l.id}`}
+                            type="text"
+                            name="motif"
+                            required
+                            minLength={3}
+                            maxLength={300}
+                            placeholder="Motif du refus"
+                            className="admin-input"
+                          />
+                          <button type="submit" className="admin-button-danger">
+                            Refuser
+                          </button>
+                        </form>
+                      </div>
+                    ) : l.statut === "a_reprendre" ? (
+                      <div className="flex flex-wrap items-start justify-end gap-[var(--space-admin-3)]">
+                        {[
+                          {
+                            action: confirmerReprisePrimeAction,
+                            bouton: "Confirmer la reprise",
+                            classe: "admin-button-danger",
+                            // Tout est déjà viré : elle est acquise, le serveur refuserait.
+                            cache: l.versee && !l.resteAReprendre,
+                          },
+                          {
+                            action: garderPrimeAction,
+                            bouton: "Garder la prime",
+                            classe: "admin-button",
+                            cache: false,
+                          },
+                        ]
+                          .filter((f) => !f.cache)
+                          .map((f) => (
+                            <form
+                              key={f.bouton}
+                              action={f.action}
+                              className="relative flex flex-wrap items-center gap-[var(--space-admin-2)]"
+                            >
+                              <input type="hidden" name="id" value={l.id} />
+                              <input type="hidden" name="challengeId" value={id} />
+                              <label className="sr-only" htmlFor={`motif-${f.bouton}-${l.id}`}>
+                                Motif : {f.bouton}
+                              </label>
+                              <input
+                                id={`motif-${f.bouton}-${l.id}`}
+                                type="text"
+                                name="motif"
+                                required
+                                minLength={3}
+                                maxLength={300}
+                                placeholder="Motif"
+                                className="admin-input"
+                              />
+                              <button type="submit" className={f.classe}>
+                                {f.bouton}
+                              </button>
+                            </form>
+                          ))}
+                        {l.versee ? <FormulaireFraude id={l.id} challengeId={id} /> : null}
+                      </div>
+                    ) : l.statut === "validee" && l.versee ? (
+                      <FormulaireFraude id={l.id} challengeId={id} />
+                    ) : null;
+                  return paliers ? (
+                    <div className="flex flex-col items-stretch gap-[var(--space-admin-3)]">
+                      {decisions}
+                      <GestesAvantVersement l={l} challengeId={id} />
                     </div>
-                  ) : l.statut === "validee" && l.versee ? (
-                    <FormulaireFraude id={l.id} challengeId={id} />
-                  ) : null,
+                  ) : (
+                    decisions
+                  );
+                },
               }
             : {})}
         />

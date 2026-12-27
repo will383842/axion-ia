@@ -6,6 +6,7 @@ const m = vi.hoisted(() => ({
   primes: vi.fn(),
   versements: [] as Array<Record<string, unknown>>,
   lots: [] as Array<Record<string, unknown>>,
+  decisions: [] as Array<Record<string, unknown>>,
 }));
 
 vi.mock("@/lib/prisma", () => ({
@@ -48,6 +49,10 @@ vi.mock("@/lib/prisma", () => ({
     challengePrime: { findMany: (...a: unknown[]) => m.primes(...a) },
     challengePrimeVersement: { findMany: async () => m.versements },
     challengeRemiseLot: { findMany: async () => m.lots },
+    challengeDecisionJournee: {
+      findMany: async ({ where }: { where: { apporteurId: string } }) =>
+        where.apporteurId ? m.decisions : [],
+    },
     apporteurReseauOpposition: { findUnique: async () => null },
     challengeAnnonce: { findMany: async () => [] },
     apporteurConnexion: { findMany: async () => [] },
@@ -121,6 +126,16 @@ describe("export : primes de challenge", () => {
       expect.objectContaining({ adresseLivraison: "1 rue d'Essai", preuveRemise: "bon 12" }),
     ]);
     m.lots = [];
+  });
+
+  it("ses Journées décidées à la main ; absentes quand il n'y en a aucune", async () => {
+    m.primes.mockResolvedValue([ancienne]);
+    const lire = async () =>
+      (await exporterReseauApporteurPour("a@exemple.fr")).apporteur!.decisionsJourneesChallenge;
+    expect(await lire()).toBeUndefined();
+    m.decisions = [{ decision: "ecarter", journees: 1, motif: "Motif d'essai", decideeAt: le }];
+    expect(await lire()).toEqual(m.decisions);
+    m.decisions = [];
   });
 
   it("colonnes des paliers absentes de la base (P2022) : les primes sortent sans elles", async () => {

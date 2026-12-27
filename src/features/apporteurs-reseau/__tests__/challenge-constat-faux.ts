@@ -245,6 +245,8 @@ export function creerPrisma(e: Etat) {
         return a.data;
       },
     },
+    // Lot 5-D12 : aucune décision à la main dans ces scénarios.
+    challengeDecisionJournee: { findMany: async () => [] },
     venteOrigine: {
       updateMany: async (a: { where: Record<string, unknown>; data: Record<string, unknown> }) => {
         const l = filtre(e.origines ?? [], a.where);
