@@ -279,10 +279,13 @@ export function descriptionHub(): string {
 
 // ─── Textes visibles ────────────────────────────────────────────────────────
 
-/** Le h1 d'une page ville. */
+/** Le h1 d'une page ville : il suit l'intention du titre (`titreVille`). */
 export function h1Ville(v: Pick<VilleLocale, "nameFr"> & { readonly slug?: string }): string {
   const texteMain = v.slug ? SURCHARGES_META[v.slug] : undefined;
   if (texteMain) return texteMain.h1;
+  if (v.slug && aPageDeReference(v.slug)) {
+    return `La Journée IA ${aVille(v.nameFr)} : vos gains chiffrés, dans vos locaux`;
+  }
   return `Formation IA en entreprise ${aVille(v.nameFr)} : une journée dans vos locaux`;
 }
 
