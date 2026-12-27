@@ -978,6 +978,11 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   // avec l'émission de facture ne se prouvent que sur un vrai Postgres, et Gate D ne lit que
   // `tests/integration/`. Le test appelle les vraies actions du domaine. Nommé seul.
   "tests/integration/verrou-dossier/reaffectations-postgres.spec.ts",
+  // Changement de type d'une fiche client (ADR 0086, point 7) : ce test appelle la VRAIE
+  // `changerTypeClientAction` contre un vrai Postgres, car l'annulation commune du type et de sa trace
+  // est une propriété de la vraie base ; un double ne prouverait rien. Il vit dans ce dossier parce que
+  // Gate D le joue en entier. Nommé seul.
+  "tests/integration/partners-sync/changement-type-client-trace.spec.ts",
   // E-mails en sommeil côté console (#4642) : liste, renvoi et état des gabarits lisent la seule
   // liste de `financements/sommeil` pour ne pas annoncer « actif » ni renvoyer un e-mail coupé ;
   // la recopier créerait une seconde vérité. Leurs tests font de même. Nommés seuls.
