@@ -21,6 +21,12 @@ export interface ComplementATraiter {
   proposeLe: Date;
 }
 
+export interface ComplementsATraiter {
+  lignes: ComplementATraiter[];
+  /** En attente mais impossibles à afficher (présentation, type ou valeur) : seul le refus reste. */
+  illisibles: string[];
+}
+
 export const LIMITE_COMPLEMENTS = 50;
 /** Présentations sur lesquelles un complément peut être proposé puis validé. */
 const STATUTS_OUVERTS = ["reservee", "confirmee"] as const;
@@ -33,7 +39,10 @@ const codeDe = (e: unknown): unknown => (e as { code?: unknown } | null)?.code;
 /** Table ou colonne pas encore migrée (fenêtre app/worker). */
 const absente = (e: unknown): boolean => codeDe(e) === "P2021" || codeDe(e) === "P2022";
 
-/** Présentation ouverte, à CET apporteur, lui-même sous contrat actif. */
+/** Marque posée par une demande d'effacement (`ERASED_PLACEHOLDER` de `rgpd-erase.ts`). */
+const EFFACE = "[erased-rgpd-art17]";
+
+/** Présentation ouverte, à CET apporteur, lui-même sous contrat actif ; personne présentée non effacée. */
 async function presentationOuverte(presentationId: string, apporteurId: string): Promise<boolean> {
   const [apporteur, presentation] = await Promise.all([
     prisma.apporteurReseau.findFirst({
@@ -47,11 +56,26 @@ async function presentationOuverte(presentationId: string, apporteurId: string):
       select: { id: true },
     }),
     prisma.presentationEntreprise.findFirst({
-      where: { id: presentationId, apporteurId, statut: { in: [...STATUTS_OUVERTS] } },
+      where: {
+        id: presentationId,
+        apporteurId,
+        statut: { in: [...STATUTS_OUVERTS] },
+        personneNom: { not: EFFACE },
+      },
       select: { id: true },
     }),
   ]);
   return apporteur !== null && presentation !== null;
+}
+
+/** La ville est une commune du référentiel public (`communes_geo`), sinon un nom de personne passerait. */
+async function communeConnue(ville: string): Promise<boolean> {
+  const nom = ville.replace(/ cedex(?: \d{1,2})?$/i, "");
+  const c = await prisma.communeGeo.findFirst({
+    where: { nom: { equals: nom, mode: "insensitive" } },
+    select: { codeInsee: true },
+  });
+  return c !== null;
 }
 
 /** `apporteurId` vient de la session de l'apporteur, jamais du formulaire. */
@@ -67,6 +91,16 @@ export async function proposerComplement(entree: {
   const c = normaliserComplement(entree.type, entree.valeur);
   if (!c.ok) return c;
   if (!(await presentationOuverte(presentationId, apporteurId))) return INDISPONIBLE;
+  if (c.type === "ville" && !(await communeConnue(c.valeur))) {
+    // Référentiel vide : ce n'est pas la saisie de l'apporteur qui est en cause.
+    const rempli = await prisma.communeGeo.findFirst({ select: { codeInsee: true } });
+    return {
+      ok: false,
+      message: rempli
+        ? "Commune inconnue : écrivez son nom complet, avec les accents."
+        : "La liste des communes n'est pas disponible : la ville ne peut pas être proposée.",
+    };
+  }
   try {
     await prisma.presentationComplement.create({
       data: { presentationId, apporteurId, type: c.type, valeur: encryptPii(c.valeur) },
@@ -80,8 +114,9 @@ export async function proposerComplement(entree: {
   }
 }
 
-export async function lireComplementsATraiter(): Promise<ComplementATraiter[]> {
-  if (!completerActif()) return [];
+export async function lireComplementsATraiter(): Promise<ComplementsATraiter> {
+  const rien: ComplementsATraiter = { lignes: [], illisibles: [] };
+  if (!completerActif()) return rien;
   try {
     const lignes = await prisma.presentationComplement.findMany({
       where: { statut: "propose", valeur: { not: null } },
@@ -89,16 +124,18 @@ export async function lireComplementsATraiter(): Promise<ComplementATraiter[]> {
       take: LIMITE_COMPLEMENTS,
       select: { id: true, presentationId: true, type: true, valeur: true, proposeLe: true },
     });
-    if (lignes.length === 0) return [];
+    if (lignes.length === 0) return rien;
     const presentations = await prisma.presentationEntreprise.findMany({
       where: { id: { in: lignes.map((l) => l.presentationId) } },
       select: { id: true, denomination: true, siren: true },
     });
     const parId = new Map(presentations.map((p) => [p.id, p]));
-    return lignes.flatMap((l) => {
+    const illisibles: string[] = [];
+    const lisibles = lignes.flatMap((l) => {
       const p = parId.get(l.presentationId);
       const type = TYPES_COMPLEMENT.find((t) => t === l.type);
       const valeur = decryptPii(l.valeur);
+      if (!p || !type || !valeur) illisibles.push(l.id);
       return p && type && valeur
         ? [
             {
@@ -112,8 +149,9 @@ export async function lireComplementsATraiter(): Promise<ComplementATraiter[]> {
           ]
         : [];
     });
+    return { lignes: lisibles, illisibles };
   } catch (e) {
-    if (absente(e)) return [];
+    if (absente(e)) return rien;
     throw e;
   }
 }

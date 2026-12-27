@@ -80,6 +80,18 @@ beforeAll(async () => {
     select: { id: true },
   });
   adminId = admin.id;
+  await prisma.communeGeo.createMany({
+    data: ["Grenoble", "Lyon"].map((nom, i) => ({
+      codeInsee: `9900${i}`,
+      nom,
+      codesPostaux: [],
+      latitude: 0,
+      longitude: 0,
+      departement: "99",
+      majAt: new Date(),
+    })),
+    skipDuplicates: true,
+  });
   a = await apporteur("a");
   b = await apporteur("b");
   const p = await prisma.presentationEntreprise.create({
@@ -132,7 +144,7 @@ describe("« Compléter » sur PostgreSQL", () => {
     const apres = (await lignes()).find((x) => x.type === "ville")!;
     expect(apres.decideParId).toBe(adminId);
     expect(apres.emisLe).toBeNull();
-    expect((await lireComplementsATraiter()).map((c) => c.id)).not.toContain(ville.id);
+    expect((await lireComplementsATraiter()).lignes.map((c) => c.id)).not.toContain(ville.id);
   });
 
   it("export : l'auteur voit ses propositions, l'autre apporteur rien, la personne sans l'auteur", async () => {
@@ -146,6 +158,10 @@ describe("« Compléter » sur PostgreSQL", () => {
     expect(Object.keys(complements[0]!).sort()).toEqual(
       ["decideLe", "proposeLe", "statut", "type", "valeur"].sort(),
     );
+  });
+
+  it("un nom de personne n'est pas une commune", async () => {
+    expect((await proposer(a, "ville", "Camille Exemple")).ok).toBe(false);
   });
 
   it("effacement de l'auteur : détaché, en attente close, tout le reste intact", async () => {
@@ -173,5 +189,15 @@ describe("« Compléter » sur PostgreSQL", () => {
     expect(apres).toHaveLength(avant.length);
     for (const [i, x] of apres.entries())
       expect(x).toEqual({ ...avant[i]!, valeur: null, updatedAt: expect.any(Date) });
+  });
+
+  it("personne présentée effacée : plus aucune proposition possible sur cette entreprise", async () => {
+    await prisma.presentationEntreprise.update({
+      where: { id: entreprise },
+      data: { apporteurId: b },
+    });
+    const avant = (await lignes()).length;
+    expect((await proposer(b, "adresse", "12 rue Haute")).ok).toBe(false);
+    expect(await lignes()).toHaveLength(avant);
   });
 });

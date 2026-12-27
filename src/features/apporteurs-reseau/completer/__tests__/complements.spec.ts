@@ -8,6 +8,7 @@ const h = vi.hoisted(() => ({
   updateMany: vi.fn(),
   journal: vi.fn(),
   findMany: vi.fn(),
+  commune: vi.fn(),
   role: { valeur: "admin" as string },
 }));
 
@@ -22,6 +23,7 @@ vi.mock("@/lib/prisma", () => {
       findMany: h.findMany,
       updateMany: h.updateMany,
     },
+    communeGeo: { findFirst: h.commune },
     activityLog: { create: h.journal },
     $transaction: async (f: (tx: unknown) => unknown) => f(prisma),
   };
@@ -65,6 +67,7 @@ beforeEach(() => {
   h.findUnique.mockResolvedValue(LIGNE);
   h.updateMany.mockResolvedValue({ count: 1 });
   h.create.mockResolvedValue({});
+  h.commune.mockResolvedValue({ codeInsee: "38185" });
 });
 
 describe("proposer", () => {
@@ -85,9 +88,41 @@ describe("proposer", () => {
   it("interrupteur éteint : ni lecture ni écriture", async () => {
     vi.stubEnv("APPORTEUR_COMPLETER_ENABLED", "1");
     expect((await proposerComplement(ENTREE)).ok).toBe(false);
-    await expect(lireComplementsATraiter()).resolves.toEqual([]);
+    await expect(lireComplementsATraiter()).resolves.toEqual({ lignes: [], illisibles: [] });
     expect(h.create).not.toHaveBeenCalled();
     expect(h.findMany).not.toHaveBeenCalled();
+  });
+
+  it("une ville inconnue du référentiel (un nom de personne) : rien n'est écrit", async () => {
+    h.commune.mockResolvedValue(null);
+    expect((await proposerComplement({ ...ENTREE, valeur: "Camille Exemple" })).ok).toBe(false);
+    expect(h.create).not.toHaveBeenCalled();
+  });
+
+  it("référentiel des communes vide : le refus le dit, sans accuser la saisie", async () => {
+    h.commune.mockResolvedValue(null);
+    const r = await proposerComplement({ ...ENTREE, valeur: "Grenoble" });
+    expect(r.ok === false && r.message).toContain("n'est pas disponible");
+    h.commune.mockResolvedValueOnce(null).mockResolvedValue({ codeInsee: "38185" });
+    const s = await proposerComplement({ ...ENTREE, valeur: "Grenobel" });
+    expect(s.ok === false && s.message).toContain("Commune inconnue");
+    expect(h.create).not.toHaveBeenCalled();
+  });
+
+  it("une proposition sans présentation est comptée illisible, pas avalée", async () => {
+    h.findMany
+      .mockResolvedValueOnce([
+        { id: "c9", presentationId: "p9", type: "ville", valeur: "enc:x", proposeLe: new Date(0) },
+      ])
+      .mockResolvedValueOnce([]);
+    await expect(lireComplementsATraiter()).resolves.toEqual({ lignes: [], illisibles: ["c9"] });
+  });
+
+  it("la personne présentée effacée est exclue de la recherche", async () => {
+    await proposerComplement(ENTREE);
+    expect(h.presentation.mock.calls[0]![0].where.personneNom).toEqual({
+      not: "[erased-rgpd-art17]",
+    });
   });
 
   it("doublon en attente et table absente", async () => {

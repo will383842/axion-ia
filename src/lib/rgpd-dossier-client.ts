@@ -330,7 +330,7 @@ export const EXCLUSIONS_EXPORT_DOSSIER: ReadonlyArray<{
   {
     modele: "PresentationComplement",
     motif:
-      "complément proposé sur une entreprise : rendu par l\'export du réseau d\'apporteurs, qui le déchiffre.",
+      "complément proposé sur une entreprise : rendu par l'export du réseau d'apporteurs, qui le déchiffre.",
   },
   {
     modele: "ApporteurListe",
@@ -372,6 +372,8 @@ const MODELES_CHALLENGES_HORS_NOTICE: ReadonlyArray<string> = [
   "ChallengeDecisionJournee",
   // Lot 4-F1 : à retirer avec son export.
   "ApporteurFactureRecue",
+  // « Compléter » : éteint ; à retirer d'ici à l'allumage de `APPORTEUR_COMPLETER_ENABLED`.
+  "PresentationComplement",
   // « Ma liste » et carnet : à retirer avec leur export (lots 10-D2 et 10-D4).
   "ApporteurListe",
   "ApporteurListeInterlocuteur",

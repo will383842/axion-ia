@@ -3794,11 +3794,15 @@ async function mettreALEcartLesComplements(
   donnees: { apporteurId: string } | { valeur: null },
 ): Promise<void> {
   try {
+    // La valeur part dans la même écriture que la clôture : jamais de ligne en attente et sans valeur.
     await prisma.presentationComplement.updateMany({
       where: { ...where, statut: "propose" },
-      data: { statut: "refuse", decideLe: new Date() },
+      data: { ...donnees, statut: "refuse", decideLe: new Date() },
     });
-    await prisma.presentationComplement.updateMany({ where, data: donnees });
+    await prisma.presentationComplement.updateMany({
+      where: { ...where, statut: { not: "propose" } },
+      data: donnees,
+    });
   } catch (err) {
     // Table pas encore migrée (fenêtre app/worker) : rien à mettre à l'écart.
     if ((err as { code?: unknown } | null)?.code !== "P2021") throw err;

@@ -278,7 +278,7 @@ export default async function EntreprisesPresenteesPage({ params, searchParams }
         />
       ) : null}
 
-      {complements ? <SectionComplements complements={complements} /> : null}
+      {complements ? <SectionComplements aTraiter={complements} /> : null}
 
       <ZoneConfirmation />
 

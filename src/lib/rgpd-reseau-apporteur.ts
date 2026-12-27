@@ -294,9 +294,9 @@ export interface ExportReseauApporteur {
     readonly presenteeLe: Date;
     /** Date du contact déclarée par l'apporteur (formulaire de déclaration). */
     readonly contactLe: Date | null;
-    /** Démenti CONFIRMÉ de cette présentation : qui le dit, noté le, confirmé le. */
     /** « Compléter » : ce qui a été proposé sur son entreprise ; absent sans proposition. */
     readonly complements?: ReadonlyArray<ComplementExport>;
+    /** Démenti CONFIRMÉ de cette présentation : qui le dit, noté le, confirmé le. */
     readonly dementi?: {
       readonly par: string;
       readonly noteLe: Date;
@@ -312,6 +312,8 @@ export interface ComplementExport {
   readonly statut: string;
   readonly proposeLe: Date;
   readonly decideLe: Date | null;
+  /** Dénomination de l'entreprise : dans les propositions de l'apporteur seulement. */
+  readonly entreprise?: string;
 }
 
 async function complementsDe(
@@ -614,6 +616,17 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
       ? await complementsDe({ presentationId: { in: presentee.map((p) => p.id) } })
       : [];
   const complementsProposes = a ? await complementsDe({ apporteurId: a.id }) : [];
+  // Sans la dénomination, l'apporteur ne sait pas sur quelle entreprise portait sa proposition.
+  const entreprises = new Map(
+    complementsProposes.length > 0
+      ? (
+          await prisma.presentationEntreprise.findMany({
+            where: { id: { in: complementsProposes.map((c) => c.presentationId) } },
+            select: { id: true, denomination: true },
+          })
+        ).map((p) => [p.id, p.denomination])
+      : [],
+  );
   const sansPresentation = (
     l: ComplementExport & { presentationId: string },
   ): ComplementExport => ({
@@ -954,7 +967,14 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
           })),
           contactsPresentes,
           ...(complementsProposes.length > 0
-            ? { complementsProposes: complementsProposes.map(sansPresentation) }
+            ? {
+                complementsProposes: complementsProposes.map((c) => ({
+                  ...sansPresentation(c),
+                  ...(entreprises.has(c.presentationId)
+                    ? { entreprise: entreprises.get(c.presentationId)! }
+                    : {}),
+                })),
+              }
             : {}),
           oppositionReseau: opposition
             ? { opposeeLe: opposition.opposeeLe, source: opposition.source }

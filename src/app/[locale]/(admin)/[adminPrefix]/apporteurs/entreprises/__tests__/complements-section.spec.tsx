@@ -127,24 +127,48 @@ beforeEach(() => {
   h.role = "admin";
   h.lire.mockResolvedValue({ lignes: [presentation], suite: false, curseurSuivant: null });
   h.compter.mockResolvedValue({ "a-traiter": 1, protegees: 0, toutes: 1 });
-  h.complements.mockReset().mockResolvedValue([
-    {
-      id: "c1",
-      entreprise: "Entreprise Test",
-      siren: "123456789",
-      type: "ville",
-      valeur: "Grenoble-témoin",
-      proposeLe: new Date("2026-11-02T09:00:00Z"),
-    },
-  ]);
+  h.complements.mockReset().mockResolvedValue({
+    lignes: [
+      {
+        id: "c1",
+        entreprise: "Entreprise Test",
+        siren: "123456789",
+        type: "ville",
+        valeur: "Grenoble-témoin",
+        proposeLe: new Date("2026-11-02T09:00:00Z"),
+      },
+    ],
+    illisibles: [],
+  });
   vi.stubEnv("APPORTEUR_COMPLETER_ENABLED", "true");
 });
 
 describe("console : compléments proposés", () => {
   it("vide puis rempli pour un administrateur", async () => {
     expect(await rendre()).toContain("Grenoble-témoin");
-    h.complements.mockResolvedValue([]);
+    h.complements.mockResolvedValue({ lignes: [], illisibles: [] });
     expect(await rendre()).toContain("Aucun complément à examiner.");
+  });
+
+  it("portable signalé, et propositions illisibles comptées avec le seul refus", async () => {
+    h.complements.mockResolvedValue({
+      lignes: [
+        {
+          id: "c2",
+          entreprise: "Entreprise Test",
+          siren: "123456789",
+          type: "telephone",
+          valeur: "+33612345678",
+          proposeLe: new Date("2026-11-02T09:00:00Z"),
+        },
+      ],
+      illisibles: ["c8", "c9"],
+    });
+    const html = await rendre();
+    expect(html).toContain("Numéro de portable");
+    expect(html).toContain("2 illisibles");
+    expect(html.match(/>Valider</g)).toHaveLength(1);
+    expect(html.match(/>Refuser</g)).toHaveLength(3);
   });
 
   it.each(["editor", "reader", "viewer"])("rôle « %s » : rien, aucune lecture", async (role) => {
