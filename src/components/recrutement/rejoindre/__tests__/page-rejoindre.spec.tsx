@@ -10,6 +10,7 @@ vi.mock("@/i18n/navigation", () => ({
   ),
 }));
 
+import { liensCommission, liensComprendre } from "@/features/pages-apporteurs/liens-entree";
 import { PageRejoindre } from "../PageRejoindre";
 import { jsonLdRejoindre } from "../jsonld";
 import { composerPresenceRegions } from "@/lib/equipe/presence-par-region";
@@ -106,6 +107,13 @@ describe("PageRejoindre", () => {
     expect(h).toContain("Devenez apporteur d’affaires");
     expect(h).toContain('href="/appel/apporteur?depuis=rejoindre"');
     expect(h).not.toMatch(/<script/);
+  });
+
+  it("mène aux guides ouverts de l'apport d'affaires", () => {
+    const h = rendu();
+    const liens = [...liensComprendre(), ...liensCommission()];
+    expect(liens.length).toBeGreaterThan(0);
+    for (const l of liens) expect(h).toContain(`href="${l.href}"`);
   });
 
   it("FAQPage = les Q/R visibles", () => {

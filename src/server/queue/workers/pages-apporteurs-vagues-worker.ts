@@ -10,6 +10,39 @@ import { captureWorkerError } from "@/server/queue/lib/sentry-worker";
 
 export const PAGES_APPORTEURS_VAGUES_QUEUE_NAME = "pages-apporteurs-vagues";
 
+/** L'arrêt passe toujours : si la trace échoue, le réglage est écrit seul et l'échec est signalé. */
+export async function arreterOuverturePages(): Promise<void> {
+  const [{ prisma }, { journaliser }, { CLE_OUVERTURE_AUTO: key }] = await Promise.all([
+    import("@/lib/prisma"),
+    import("@/server/journal/journaliser"),
+    import("@/features/pages-apporteurs/vagues/etat"),
+  ]);
+  const value = { mode: "arret" };
+  const reglage = {
+    where: { key },
+    create: { key, value },
+    update: { value, updatedBy: null },
+  };
+  try {
+    await prisma.$transaction(async (tx) => {
+      await journaliser(
+        tx,
+        {
+          action: "apporteurs_pages.ouverture_auto",
+          targetType: "setting",
+          changes: { avant: "marche", apres: "arret", cause: "page fermée visible" },
+          session: null,
+        },
+        { exiger: true },
+      );
+      await tx.setting.upsert(reglage);
+    });
+  } catch {
+    console.error("[pages-apporteurs-vagues] arrêt non tracé au journal, réglage écrit seul");
+    await prisma.setting.upsert(reglage);
+  }
+}
+
 export async function traiterPassagePagesApporteurs(_job?: Job): Promise<void> {
   const secret = process.env["REVALIDATE_SECRET"];
   if (!secret) {
@@ -51,6 +84,7 @@ export async function traiterPassagePagesApporteurs(_job?: Job): Promise<void> {
       const value = valeur as object;
       await prisma.setting.upsert({ where: { key }, create: { key, value }, update: { value } });
     },
+    arreter: arreterOuverturePages,
     creer: async (key, valeur) => {
       await prisma.setting.createMany({
         data: [{ key, value: valeur as object }],

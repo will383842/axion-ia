@@ -4,10 +4,12 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const h = vi.hoisted(() => ({ session: vi.fn(), upsert: vi.fn(), journal: vi.fn() }));
 vi.mock("@/server/actions/knowledge/_guards", () => ({ requireAdminRead: h.session }));
 vi.mock("@/server/journal/journaliser", () => ({ journaliser: h.journal }));
+vi.mock("@/server/qualiopi/journal/contexte-requete", () => ({ contexteRequeteQualiopi: vi.fn() }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
-vi.mock("@/lib/prisma", () => ({
-  prisma: { setting: { findUnique: async () => null, upsert: h.upsert } },
-}));
+vi.mock("@/lib/prisma", () => {
+  const tx = { setting: { findUnique: async () => null, upsert: h.upsert } };
+  return { prisma: { $transaction: (f: (t: typeof tx) => Promise<unknown>) => f(tx) } };
+});
 
 import { changerOuverturePagesAction } from "../ouverture-auto";
 
@@ -35,6 +37,13 @@ describe("changerOuverturePagesAction", () => {
       update: { value: { mode } },
     });
     expect(h.journal).toHaveBeenCalledTimes(1);
+  });
+
+  it("journal en échec : refus, réglage non écrit", async () => {
+    h.session.mockResolvedValue({ userId: "u", role: "super_admin" });
+    h.journal.mockRejectedValueOnce(new Error("journal"));
+    expect((await changerOuverturePagesAction("arret")).ok).toBe(false);
+    expect(h.upsert).not.toHaveBeenCalled();
   });
 
   it("mode inconnu : refus", async () => {

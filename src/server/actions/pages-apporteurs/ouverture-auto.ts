@@ -14,6 +14,7 @@ import { prisma } from "@/lib/prisma";
 import { requireAdminRead } from "@/server/actions/knowledge/_guards";
 import { MOTIF_REFUS, peutEngager } from "@/server/auth/habilitations";
 import { journaliser } from "@/server/journal/journaliser";
+import { contexteRequeteQualiopi } from "@/server/qualiopi/journal/contexte-requete";
 
 export interface ResultatOuverturePages {
   readonly ok: boolean;
@@ -40,23 +41,26 @@ export async function changerOuverturePagesAction(mode: string): Promise<Resulta
   if (!lu.success) return { ok: false, message: "Choix inconnu." };
 
   try {
-    const avant = await prisma.setting.findUnique({ where: { key: CLE_OUVERTURE_AUTO } });
+    const { userId } = session;
     const value = { mode: lu.data };
-    // Trace d'abord : un échec du journal ne laisse jamais un changement sans trace.
-    await journaliser(
-      prisma,
-      {
-        action: "apporteurs_pages.ouverture_auto",
-        targetType: "setting",
-        changes: { avant: lireModePages(avant?.value), apres: lu.data },
-        session: { userId: session.userId },
-      },
-      { exiger: true },
-    );
-    await prisma.setting.upsert({
-      where: { key: CLE_OUVERTURE_AUTO },
-      create: { key: CLE_OUVERTURE_AUTO, value, updatedBy: session.userId },
-      update: { value, updatedBy: session.userId },
+    // Une seule transaction : jamais un changement sans trace, jamais une trace sans changement.
+    await prisma.$transaction(async (tx) => {
+      const avant = await tx.setting.findUnique({ where: { key: CLE_OUVERTURE_AUTO } });
+      await journaliser(
+        tx,
+        {
+          action: "apporteurs_pages.ouverture_auto",
+          targetType: "setting",
+          changes: { avant: lireModePages(avant?.value), apres: lu.data },
+          session: { userId },
+        },
+        { exiger: true, contexte: contexteRequeteQualiopi },
+      );
+      await tx.setting.upsert({
+        where: { key: CLE_OUVERTURE_AUTO },
+        create: { key: CLE_OUVERTURE_AUTO, value, updatedBy: userId },
+        update: { value, updatedBy: userId },
+      });
     });
   } catch {
     return { ok: false, message: "Le réglage n'a pas pu être enregistré. Réessayez." };

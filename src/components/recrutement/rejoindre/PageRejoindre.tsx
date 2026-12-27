@@ -21,6 +21,7 @@ import { Container } from "@/components/layout/Container";
 import { FaqListe } from "@/components/pages-2027/socle/FaqListe";
 import { FeuillePage2027, FeuillePages2027 } from "@/components/pages-2027/socle/FeuillePages2027";
 import { PictoTrait } from "@/components/pages-2027/socle/PictoTrait";
+import { liensCommission, liensComprendre } from "@/features/pages-apporteurs/liens-entree";
 import type { PresenceRegion } from "@/lib/equipe/presence-par-region";
 import { CarteRegions } from "./CarteRegions";
 import { STYLE_TYPO, T_BOUTON, T_CHIFFRE, T_CORPS, T_H1, T_H2, T_H3, T_PETIT } from "./echelle";
@@ -269,6 +270,13 @@ export function PageRejoindre({ presence }: { presence: ReadonlyArray<PresenceRe
                   Présenter la Journée IA : la page des apporteurs
                 </Link>
               </li>
+              {[...liensComprendre(), ...liensCommission()].map((l) => (
+                <li key={l.href}>
+                  <Link href={l.href as never} prefetch={false}>
+                    {l.libelle}
+                  </Link>
+                </li>
+              ))}
             </ul>
             <p className={`text-fg-muted mt-4 ${T_PETIT}`}>
               Page mise à jour le <time dateTime={DATE_MAJ.iso}>{DATE_MAJ.lisible}</time>.

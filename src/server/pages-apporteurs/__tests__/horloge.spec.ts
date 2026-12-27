@@ -74,6 +74,7 @@ function monde() {
     maintenant: () => m.instant,
     lireReglages: async () => [...lignes].map(([key, value]) => ({ key, value })),
     ecrire: async (cle, valeur) => void lignes.set(cle, valeur),
+    arreter: async () => void lignes.set(CLE_OUVERTURE_AUTO, { mode: "arret" }),
     creer: async (cle, valeur) => void (lignes.has(cle) || lignes.set(cle, valeur)),
     memoire: {
       lire: async (c) => redis.get(c) ?? null,

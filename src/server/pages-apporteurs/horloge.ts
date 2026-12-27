@@ -56,6 +56,8 @@ export interface DepsHorloge {
   /** Les lignes `apporteurs_pages.*`. Lève si la base ne répond pas. */
   lireReglages: () => Promise<LigneReglage[]>;
   ecrire: (cle: string, valeur: unknown) => Promise<void>;
+  /** Arrêt décidé par le contrôle : réglage écrit et tracé comme acte du système. */
+  arreter: () => Promise<void>;
   /** Écrit seulement si la clé n'existe pas. */
   creer: (cle: string, valeur: unknown) => Promise<void>;
   memoire: Memoire;
@@ -315,9 +317,8 @@ async function passage(deps: DepsHorloge): Promise<IssuePassage> {
   // Une page qui doit rester fermée est visible, confirmé : arrêt, reprise à la main seulement.
   const visibles = new Set(pagesFermeesVisibles(confirmes));
   if (visibles.size > 0) {
-    const arret = { mode: "arret" };
-    await deps.ecrire(CLE_OUVERTURE_AUTO, arret);
-    noter(CLE_OUVERTURE_AUTO, arret);
+    if (mode !== "arret") await deps.arreter();
+    noter(CLE_OUVERTURE_AUTO, { mode: "arret" });
     mode = "arret";
     await prevenir(
       `fermee-visible:${jour}`,
