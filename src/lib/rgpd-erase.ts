@@ -51,6 +51,7 @@ import {
 import { prisma } from "@/lib/prisma";
 import { masquerAdresseDansJetonOp1 } from "@/server/email/opposition-jeton";
 import { neutraliserChangementsEmail } from "@/features/apporteurs-reseau/changement-email-effacement";
+import { MOTIF_EFFACEMENT_RGPD } from "@/features/apporteurs-reseau/prime-challenge";
 import { couperPresentations } from "@/lib/rgpd-presentation-coupure";
 import { neutraliserRappelGarde } from "@/server/equipe/demandes/rappel-garde";
 import { chargeClientAvant, emettreFaitClient } from "@/server/partners-sync/producteurs/client";
@@ -2947,7 +2948,7 @@ export const EXCEPTIONS_EFFACEMENT_DOSSIER: ReadonlyArray<{
     // M-CH1 (2026-12-26) : table créée par migration seule ; le traitement réel vient avec son écrivain.
     modele: "ChallengePrimeVersement",
     motif:
-      "table sans écrivain : versement d'une prime de challenge, pièce d'argent à conserver (art. L.123-22 du code de commerce).",
+      "versement d'une prime de challenge : pièce d'argent à conserver (art. L.123-22 du code de commerce) ; la ligne ne porte ni nom ni coordonnée.",
   },
   {
     modele: "VenteOrigine",
@@ -2957,7 +2958,12 @@ export const EXCEPTIONS_EFFACEMENT_DOSSIER: ReadonlyArray<{
   {
     modele: "ChallengeHistorique",
     motif:
-      "journal en ajout seul des écritures des challenges (identifiants, champs changés, motif pris dans une liste fermée : aucun nom ni texte libre), preuve d'une pièce d'argent (art. L.123-22 du code de commerce).",
+      "journal en ajout seul des écritures sur une prime, une vente, un réglage ou une enveloppe (identifiants, champs changés, motif pris dans une liste fermée : aucun nom ni texte libre), preuve d'une pièce d'argent (art. L.123-22 du code de commerce).",
+  },
+  {
+    modele: "ChallengeEnveloppe",
+    motif:
+      "budget annuel d'un bloc de primes : un montant global, aucune donnée d'apporteur (identifiant interne de l'auteur et motif sans nom).",
   },
   // M-CH2 (2026-12-26) : quatre tables créées par migration seule ; le traitement réel vient avec leur écrivain.
   {
@@ -3933,6 +3939,40 @@ export async function eraseReseauApporteurForEmail(
   }
   // Origine de ses ventes (lot 5-C1) : la ligne reste avec la facture ; preuve et motif sont vidés.
   await viderOriginesVentes(a.id);
+  // Compléments encore à valider : mis à l'écart de même (versés ou engagés : pièces d'argent, gardés). Une prime
+  // déjà validée reste due telle quelle, et porte la marque de l'effacement : le constat ne crée ensuite plus aucun
+  // complément de lui-même, il alerte l'équipe une fois et une personne décide.
+  try {
+    const primes = await prisma.challengePrime.findMany({
+      where: { apporteurId: a.id },
+      select: { id: true, statut: true, motif: true },
+    });
+    for (const p of primes) {
+      if (p.statut !== "validee" && p.statut !== "a_reprendre") continue;
+      if ((p.motif ?? "").includes(MOTIF_EFFACEMENT_RGPD)) continue;
+      await prisma.challengePrime.updateMany({
+        where: { id: p.id },
+        // Ajoutée à la fin : le début du motif dit au constat si la prime a été gardée.
+        data: {
+          motif: p.motif
+            ? `${p.motif.slice(0, 280)} (${MOTIF_EFFACEMENT_RGPD})`
+            : MOTIF_EFFACEMENT_RGPD,
+        },
+      });
+    }
+    if (primes.length > 0)
+      await prisma.challengePrimeVersement.updateMany({
+        where: {
+          primeId: { in: primes.map((p) => p.id) },
+          statut: "a_valider",
+          commissionId: null,
+        },
+        data: { statut: "refusee", motif: MOTIF_EFFACEMENT_RGPD, decideeAt: new Date() },
+      });
+  } catch (err) {
+    const code = (err as { code?: unknown } | null)?.code;
+    if (code !== "P2021" && code !== "P2022") throw err;
+  }
   // Opposition « réseau » (`apporteur_reseau_opposition`) : GARDÉE, dossier conservé ou non. Motif : c'est la
   // preuve que la personne a refusé l'animation du réseau, et la ligne ne porte ni nom ni adresse (identifiant,
   // date, source). La supprimer rouvrirait des envois qu'elle a refusés. Aucune écriture ici.

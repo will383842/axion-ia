@@ -64,6 +64,8 @@ export function texteEtat(etat: EtatAffiche, d: DonneesEtat): string | null {
   switch (etat) {
     case "suspendue":
       return "Suspendue : le client conteste la prestation. Nous vous avons écrit à ce sujet.";
+    case "suspendue_paiement":
+      return "Suspendue : le paiement du client n'a pas abouti. Elle reprendra une fois le paiement reçu.";
     case "suspendue_recompte":
       return "Suspendue : nous vérifions le nombre de Journées IA comptées.";
     case "facturee":

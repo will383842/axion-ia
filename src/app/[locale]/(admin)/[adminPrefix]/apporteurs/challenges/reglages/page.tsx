@@ -2,6 +2,7 @@
 // administrateur. Éteint (`APPORTEUR_CHALLENGES_PALIERS_ENABLED`) : la page n'existe pas.
 // Aucun nom d'apporteur ici.
 
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
@@ -31,6 +32,7 @@ import { gardePage } from "@/server/auth/garde-page";
 import { peutEngager } from "@/server/auth/habilitations";
 
 export const dynamic = "force-dynamic";
+export const metadata: Metadata = { title: "Réglages des challenges | Axion-IA.com Admin" };
 
 // Table fermée : un lien forgé n'affiche jamais un texte libre.
 const RETOURS: Record<string, string> = {
