@@ -12,6 +12,8 @@ const m = vi.hoisted(() => ({
   commissions: vi.fn(),
   demande: vi.fn(),
   creer: vi.fn(),
+  prime: vi.fn(),
+  challenge: vi.fn(),
 }));
 
 vi.mock("@/lib/prisma", () => ({
@@ -20,6 +22,8 @@ vi.mock("@/lib/prisma", () => ({
     commissionApporteur: { findMany: m.commissions },
     teamMemberDemande: { findUnique: m.demande },
     teamMemberEvent: { create: m.creer },
+    challengePrime: { findUnique: m.prime },
+    challengeApporteur: { findUnique: m.challenge },
   },
 }));
 vi.mock("../examen-commission", async (orig) => ({
@@ -91,6 +95,36 @@ describe("bornes d'un virement en attente d'examen", () => {
     expect(avant.liberees).toBe(0);
     const r = await passerBornesVersementsEnExamen(new Date("2026-12-10T10:00:00Z"));
     expect(r).toMatchObject({ liberees: 1, alertes: 1 });
+  });
+
+  it("prime sur la même pièce : sa date promise n'écourte pas l'examen de la commission", async () => {
+    monde(new Date("2026-12-02T09:00:00Z")); // échéance 01/01 ; 15e jour : 16/12
+    const lire = m.commissions.getMockImplementation()!;
+    m.commissions.mockImplementation(async (a: { where: { statut?: string } }) => [
+      ...(await lire(a)),
+      ...(a.where.statut === "due"
+        ? []
+        : [
+            {
+              autofactureNumero: "AF-1",
+              activite: "prime_challenge",
+              factureId: "prime-1",
+              autofactureEmiseAt: new Date("2026-12-02T09:00:00Z"),
+              majAt: new Date("2026-12-02T09:00:00Z"),
+            },
+          ]),
+    ]);
+    m.prime.mockResolvedValue({
+      id: "prime-1",
+      challengeId: "c1",
+      preuves: [{ journees: 1, payeeIntegralementLe: "2026-11-01" }],
+    });
+    m.challenge.mockResolvedValue({
+      reglement: "Versée au plus tard 30 jours après le paiement intégral de la première Journée.",
+      seuil: 1,
+    });
+    const r = await passerBornesVersementsEnExamen(new Date("2026-12-03T10:00:00Z"));
+    expect(r).toEqual({ liberees: 0, alertes: 0, echecs: [] });
   });
 
   it("examen clos avant (plus aucun examen en cours) : rien", async () => {

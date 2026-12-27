@@ -16,6 +16,7 @@ import { prisma } from "@/lib/prisma";
 import { detailExamenPresentations, type EtatExamenDetail } from "./examen-commission";
 import { signalerErreurReseau } from "./signaler";
 import { tableAbsente } from "./reservation-presentation";
+import { departDeLaPiece } from "./echeance-prime";
 import { paiementIntegralLe, paiementsIntegrauxParFacture } from "./paiement-integral";
 import { PREFIXES_GEL_RECOMPTE } from "./challenge-regles";
 import { PREFIXE_MOTIF_ENCAISSEMENT_REJETE } from "./encaissement-rejete";
@@ -128,17 +129,21 @@ export async function lireEspaceCommissions(
 
   // Échéance de « Mes commissions » : 30 jours après le paiement INTÉGRAL du client (comme le PDF),
   // une lecture par autofacture, bornée par `BORNE_COMMISSIONS`.
-  const parAutofacture = new Map<string, string[]>();
+  const parAutofacture = new Map<string, typeof mesCommissions>();
   for (const c of mesCommissions)
     if (c.autofactureNumero)
       parAutofacture.set(c.autofactureNumero, [
         ...(parAutofacture.get(c.autofactureNumero) ?? []),
-        // Une prime de challenge n'a pas de facture client : rien à lire pour elle.
-        ...facturesClientDesLignes([c]),
+        c,
       ]);
   const paiementsIntegraux = new Map<string, Date | null>();
-  for (const [numero, factureIds] of parAutofacture)
-    paiementsIntegraux.set(numero, await paiementIntegralLe(factureIds));
+  for (const [numero, lignes] of parAutofacture)
+    paiementsIntegraux.set(numero, (await departDeLaPiece(lignes)).depart);
+  // L'examen d'une commission suit le paiement de SON client, jamais la date d'une prime de la même pièce.
+  const paiementsClient = new Map<string, Date | null>();
+  for (const [numero, lignes] of parAutofacture)
+    if (lignes.some((l) => l.activite === "prime_challenge"))
+      paiementsClient.set(numero, await paiementIntegralLe(facturesClientDesLignes(lignes)));
 
   // « Pourquoi ce montant ? » : la date du paiement intégral de chaque commande, en une lecture.
   const paiementsParFacture = await paiementsIntegrauxParFacture(
@@ -254,6 +259,7 @@ export async function lireEspaceCommissions(
     regimes,
     paiementsIntegraux,
     recues,
+    paiementsClient,
     maintenant,
     presentations: mesPresentations,
     reservations,
