@@ -836,7 +836,7 @@ async function baisserAvantVersement(
   du: Palier,
   maintenant: Date,
 ): Promise<{ baissees: number; bloquees: number }> {
-  const motifGel = `${PREFIXE_MOTIF_NIVEAU_A_VERIFIER} le niveau atteint a baissé et la ligne est déjà sur autofacture.`;
+  const motifGel = `${PREFIXE_MOTIF_NIVEAU_A_VERIFIER} le niveau atteint a baissé et la ligne est déjà sur autofacture, ou réglée par un lot commandé.`;
   const fait = await sousVerrouPrime(primeId, async (tx) => {
     const baissees: Array<{ id: string; avantCents: number; apresCents: number }> = [];
     const bloquees: string[] = [];
@@ -859,12 +859,20 @@ async function baisserAvantVersement(
     const place = (
       await tx.challengePrimeVersement.findMany({ where: { primeId, palierRang: du.marche } })
     )[0];
+    // Un lot commandé règle la première ligne : la baisser laisserait le fournisseur payé au prix d'avant.
+    const lotCommande =
+      trop > 0
+        ? await tx.challengeRemiseLot.findFirst({
+            where: { primeId, statut: "commande" },
+            select: { id: true },
+          })
+        : null;
     for (const l of [...lignes].reverse()) {
       const c = l.commission;
       if (trop <= 0) break;
       if (c.statut === "versee") continue;
       const montant = c.montantCents ?? 0;
-      if (c.autofactureNumero) {
+      if (c.autofactureNumero || (lotCommande && c.id === prime.commissionId)) {
         bloquees.push(c.id);
         // Suspendue en entier, elle porte déjà ce qui est en trop : les lignes plus basses restent dues.
         trop -= Math.min(trop, montant);
@@ -1028,6 +1036,12 @@ export const primeFermeeParUnePersonne = (p: {
   statut: string;
   decideePar: string | null;
 }): boolean => p.statut === "reprise" || (p.statut === "refusee" && !!p.decideePar);
+
+/** Le niveau atteint est celui que la personne vient de refuser : rien de neuf à lui signaler. */
+export const niveauDejaRefuse = (
+  p: { statut: string; palierRang?: number | null },
+  marche: number,
+): boolean => p.statut === "refusee" && marche <= (p.palierRang ?? 0);
 
 /** Un niveau dû sur une prime fermée ne se perd jamais en silence. Une fois par prime et par niveau. */
 export async function alerterNiveauFerme(
@@ -1994,7 +2008,8 @@ export async function constaterChallengesAvecEtat(
           (carte || (paliersActifs && niveauDe(c) === "demarrage")) &&
           du &&
           prime &&
-          primeFermeeParUnePersonne(prime)
+          primeFermeeParUnePersonne(prime) &&
+          !niveauDejaRefuse(prime, du.palier.marche)
         )
           await alerterNiveauFerme(prime.id, du.palier.marche, maintenant);
         // La fenêtre propre est écrite avec la prime : création, validation et reprise lisent la même.

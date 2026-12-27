@@ -689,7 +689,7 @@ describe.skipIf(!jetable)("prime à plusieurs niveaux sur Postgres réel", () =>
       },
       { timeout: 10_000 },
     );
-    expect(await validation).toMatchObject({ ok: false, code: "sous_seuil" });
+    expect(await validation).toMatchObject({ ok: false, code: "compte_baisse" });
     expect(await montants()).toEqual([11_100]);
   }, 30_000);
 
@@ -1180,6 +1180,50 @@ describe.skipIf(!jetable)("prime à plusieurs niveaux sur Postgres réel", () =>
       await constater();
       expect(await ramener()).toEqual({ ok: true });
       expect(await vives()).toEqual([33_300]);
+    });
+
+    it.each([
+      ["commandé, ligne pas encore facturée : le constat la suspend, sans la baisser", true],
+      ["choisi, puis prime ramenée : la commande à l'ancienne valeur est refusée", false],
+    ])("lot %s", async (_, commandeAvant) => {
+      const lots = await import("@/features/apporteurs-reseau/challenge-recompenses");
+      await prisma.challengePalier.updateMany({
+        where: { challengeId, rang: 2 },
+        data: { typeRecompense: "coffret", libelleRecompense: "Coffret", valeurHtCents: 33_300 },
+      });
+      await commande(a1, 2);
+      const c = await commande(a1, 4);
+      await constater();
+      await valider();
+      const { id: primeId } = await primeDe(a1);
+      const choix = await lots.choisirLot({ primeId, apporteurId: a1, index: 0 });
+      const id = (choix as { id: string }).id;
+      const commander = () =>
+        lots.marquerLotCommande(id, "adm-1", {
+          fournisseur: "Maison",
+          commandeLe: new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris" }).format(
+            new Date(),
+          ),
+          montantTtcCents: 33_300,
+        });
+      if (commandeAvant) expect(await commander()).toMatchObject({ ok: true });
+      await annuler(c);
+      await constater();
+      if (!commandeAvant) {
+        expect(await vives()).toEqual([11_100]);
+        expect(await commander()).toEqual({ ok: false, code: "valeur" });
+        return;
+      }
+      expect(await vives()).toEqual([33_300]);
+      expect((await sommes())[0]!.litigeMotif).toContain("[niveau à vérifier]");
+      expect(await ramener()).toMatchObject({ ok: false, code: "lot_commande" });
+      // Commande annulée et remboursée : le constat suivant baisse la ligne et la libère.
+      expect(await lots.refuserLot(id, "adm-1", "commande annulée", true)).toMatchObject({
+        ok: true,
+      });
+      await constater();
+      expect(await vives()).toEqual([11_100]);
+      expect((await sommes())[0]!.litigeDepuis).toBeNull();
     });
 
     it("suspendue à la main avant la baisse, puis levée : rien de virable, puis 111", async () => {

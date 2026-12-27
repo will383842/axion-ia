@@ -152,6 +152,7 @@ export type CodeErreurPrime =
   | "avenant_refuse"
   | "registre"
   | "sous_seuil"
+  | "compte_baisse"
   | "niveaux_modifies"
   | "litige"
   | "challenge_annule"
@@ -211,6 +212,8 @@ const MESSAGES: Record<CodeErreurPrime, string> = {
   registre:
     "L'entreprise n'est pas active au registre public (indisponible, introuvable ou SIREN invalide).",
   sous_seuil: "Le recompte est repassé sous le seuil : la prime n'est plus due.",
+  compte_baisse:
+    "Le compte a baissé pendant la validation (encaissement rejeté) : rien n'a été versé. Relancez le constat, puis validez de nouveau si la prime reste due.",
   niveaux_modifies:
     "Les niveaux ou le règlement de ce challenge ne sont plus ceux de la publication : validation impossible. Rien n'a été modifié.",
   litige: "Une commission retenue est en litige : validation impossible.",
@@ -913,7 +916,9 @@ export async function validerPrime(
     if (origineChangee) return refus("technique");
     if (sommeChangee) return refus("somme_changee");
     if (!ecrit)
-      return refus(coupee ? "presentation_coupee" : compteBaisse ? "sous_seuil" : "deja_decidee");
+      return refus(
+        coupee ? "presentation_coupee" : compteBaisse ? "compte_baisse" : "deja_decidee",
+      );
     await tracer("challenge_prime.validee", id, s.adminId, {
       statut: "validee",
       challengeId: challenge.id,
@@ -2209,11 +2214,12 @@ export async function retirerCorrection(id: string, motif: string): Promise<Resu
     );
     const atteint = paliersCouverts(paliers, recompte.preuves, signataire).at(-1)?.palier;
     if (vue.statut === "validee" && !atteint) return refus("sous_seuil");
-    // Lue avant le verrou : la vigilance regarde la première commission à son montant rétabli.
+    // Lue avant le verrou : la vigilance regarde la première commission à son montant rétabli, plafonné au
+    // niveau encore atteint, comme la somme écrite plus bas.
     const vigilance = vue.commissionId
       ? await statutApresVigilance(
           vue.apporteurId,
-          montantDuRang(vue.palierRang),
+          Math.min(montantDuRang(vue.palierRang), atteint?.montantHtCents ?? Infinity),
           new Date(),
           vue.commissionId,
         )

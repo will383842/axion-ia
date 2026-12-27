@@ -19,6 +19,7 @@ import { alerteInterne } from "./alerte-interne";
 import {
   alerterNiveauFerme,
   lireVentes,
+  niveauDejaRefuse,
   niveauxPubliesIntacts,
   primeFermeeParUnePersonne,
   recompterPrime,
@@ -173,7 +174,8 @@ export async function etapeConstatFranchissement(maintenant: Date): Promise<numb
           const du = palierDu(paliers, r);
           if (!du) continue;
           if (prime && fermee) {
-            await alerterNiveauFerme(prime.id, du.palier.marche, maintenant);
+            if (!niveauDejaRefuse(prime, du.palier.marche))
+              await alerterNiveauFerme(prime.id, du.palier.marche, maintenant);
             continue;
           }
           const donnees = {

@@ -1125,7 +1125,7 @@ describe.skipIf(!jetable)("primes de présentation sur Postgres réel", () => {
       },
       { timeout: 10_000 },
     );
-    expect(await validation).toMatchObject({ ok: false, code: "sous_seuil" });
+    expect(await validation).toMatchObject({ ok: false, code: "compte_baisse" });
     expect(await sommes(parrain)).toHaveLength(0);
     vi.stubEnv("APPORTEUR_ENCAISSEMENT_REJETE_ENABLED", "false");
   }, 30_000);

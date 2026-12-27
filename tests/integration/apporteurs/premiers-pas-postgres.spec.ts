@@ -17,10 +17,11 @@ vi.mock("@/features/apporteurs-reseau/avoir-client", async (original) => ({
   prevenirAjustement: vi.fn(),
   prevenirRetenue: vi.fn(),
 }));
-const h = vi.hoisted(() => ({ alertes: [] as string[] }));
+const h = vi.hoisted(() => ({ alertes: [] as string[], signalees: [] as string[] }));
 vi.mock("@/features/apporteurs-reseau/alerte-interne", () => ({
-  alerteInterne: async (a: { code: string }) => {
+  alerteInterne: async (a: { code: string; cibleId: string }) => {
     h.alertes.push(a.code);
+    if (a.code === "challenge_niveau_regagne") h.signalees.push(a.cibleId);
     return true;
   },
 }));
@@ -301,5 +302,23 @@ describe.skipIf(!jetable)("premiers pas sur Postgres réel", () => {
     await franchir("2033-05-10");
     expect(h.alertes).toContain("challenge_niveau_regagne");
     expect(await primes(a)).toMatchObject([{ statut: "reprise" }]);
+  });
+
+  it("refusée pendant la période : le niveau refusé ne se signale pas, un niveau plus haut payé après la fin si", async () => {
+    const a = await nouvelApporteur();
+    await journee(a, "2033-04-10");
+    await franchir("2033-04-11");
+    const { id } = (await primes(a))[0]!;
+    expect(await actions.refuserPrime(id, "Motif d'essai")).toEqual({ ok: true });
+    h.signalees.length = 0;
+    await franchir("2033-04-12");
+    expect(h.signalees).not.toContain(id);
+    await journee(a, "2033-05-02");
+    await journee(a, "2033-05-03");
+    const fin = (await primes(a))[0]!.fenetreFinLe!;
+    const apres = new Date(fin.getTime() + 2 * 86_400_000);
+    await constat.constaterChallenges(apres, { challengeId });
+    expect(h.signalees).toContain(id);
+    expect(await primes(a)).toMatchObject([{ statut: "refusee", palierRang: 1 }]);
   });
 });

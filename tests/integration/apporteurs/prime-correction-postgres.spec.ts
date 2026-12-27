@@ -622,6 +622,29 @@ describe.skipIf(!jetable)("corriger une prime avant son versement, sur Postgres 
     ]);
   });
 
+  it("retombée au niveau 1 : la vigilance regarde la somme rendue, pas celle du niveau perdu", async () => {
+    await commande(a1, 2);
+    const seconde = await commande(a1, 4);
+    await constater();
+    await valider();
+    await corriger(5_000);
+    await prisma.factureFormation.update({
+      where: { numero: seconde },
+      data: { statut: "annulee", paidAt: null },
+    });
+    // 4 800 € de cumul : 111 € de plus restent sous 5 000 €, 333 € les dépasseraient.
+    const deux = await prisma.commissionApporteur.findMany({
+      where: { apporteurId: a1, activite: "formation" },
+    });
+    for (const [i, c] of deux.entries())
+      await prisma.commissionApporteur.update({
+        where: { id: c.id },
+        data: { montantCents: i === 0 ? 480_000 : 0 },
+      });
+    expect(await retirer()).toEqual({ ok: true });
+    expect(await commissions()).toMatchObject([{ montantCents: 11_100, statut: "due" }]);
+  });
+
   it("le motif d'une correction retirée et d'une décision retirée reste au journal", async () => {
     const numero = await commande(a1, 2);
     await constater();

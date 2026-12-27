@@ -91,7 +91,7 @@ const MESSAGES_RETOUR: Readonly<Record<string, string>> = {
   journee_sans_prime:
     "Décision enregistrée et constat relancé, mais cette personne n'a aucune prime pour ce challenge : seuil non atteint, ou délai de création terminé.",
   journee_reste_refusee:
-    "Décision enregistrée, constat relancé. La prime reste refusée : cliquez sur « Rétablir ».",
+    "Décision enregistrée, constat relancé. La prime reste refusée : si le seuil est de nouveau atteint, cliquez sur « Rétablir ».",
   correction_retiree:
     "Correction retirée : la prime revient au montant du niveau validé, sans dépasser le niveau encore atteint. Un niveau plus haut atteint est proposé en complément ; s'il avait été refusé, cliquez sur « Rétablir le complément refusé ».",
   retablie: "Rétabli : de nouveau à valider. Rien n'est versé.",
@@ -123,6 +123,8 @@ const MESSAGES_ERREUR: Readonly<Record<string, string>> = {
   avenant_refuse: MESSAGE_CHALLENGE_FERME,
   registre: "L'entreprise n'est pas active au registre public.",
   sous_seuil: "Le recompte est repassé sous le seuil : la prime n'est plus due.",
+  compte_baisse:
+    "Le compte a baissé pendant la validation (encaissement rejeté) : rien n'a été versé. Relancez le constat, puis validez de nouveau si la prime reste due.",
   litige: "Une commission retenue est en litige.",
   challenge_annule: "Ce challenge a été archivé avant de commencer : aucune prime n'est due.",
   source: "Le recompte est indisponible.",
