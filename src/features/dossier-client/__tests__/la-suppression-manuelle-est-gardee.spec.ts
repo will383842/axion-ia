@@ -118,6 +118,7 @@ function fabriquer() {
       findMany: vi.fn(async () => [{ id: "c1" }]),
       deleteMany: supprime("clientContact"),
     },
+    rencontreParticipant: { findMany: vi.fn(async () => [{ contactId: "c1" }]) },
     rencontre: {
       findMany: vi.fn(async () => [{ id: RID }]),
       findUnique: vi.fn(async (a: { select: Ligne }) =>
