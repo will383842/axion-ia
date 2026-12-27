@@ -1,0 +1,274 @@
+{
+  "slug": "commission-fixe-ou-pourcentage-apporteur-d-affaires",
+  "titre": "Commission fixe ou pourcentage : laquelle choisir ?",
+  "description": "Forfait ou pourcentage pour un apporteur d'affaires : ce que chaque calcul permet de prévoir, et sur quelle vente chacun porte chez Axion-IA.com.",
+  "h1": "Commission fixe ou pourcentage : laquelle choisir ?",
+  "h1Accent": "pourcentage",
+  "reponse": "Aucune n'est meilleure en soi : le forfait se connaît d'avance, le pourcentage suit la taille de la vente. Chez Axion-IA.com les deux existent, chacun sur une vente différente, et vous n'avez pas à choisir.",
+  "fil": "Forfait ou pourcentage",
+  "misAJour": "2026-12-27",
+  "illustration": {
+    "nom": "balance",
+    "mots": ["Montant connu", "Part du prix"],
+    "taille": "pme"
+  },
+  "sections": [
+    {
+      "id": "fixe",
+      "intertitre": "Qu'est-ce qu'une commission au forfait ?",
+      "accent": "forfait",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.2"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Forfait de 500 € HT par Journée IA"
+          }
+        ],
+        "paragraphes": [
+          "Un forfait est une somme décidée d'avance pour une vente précise. Vous la connaissez avant même d'avoir parlé à un dirigeant.",
+          "Son intérêt tient à sa lisibilité. Sa limite aussi : une vente plus grosse de la même prestation ne l'augmente pas."
+        ]
+      }
+    },
+    {
+      "id": "part",
+      "intertitre": "Et une commission en pourcentage ?",
+      "accent": "pourcentage",
+      "fond": "sable",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**15 % du montant hors taxes facturé** : (a) des frais de mise en service"
+          }
+        ],
+        "paragraphes": [
+          "Un pourcentage est une part du montant facturé hors taxes. Il grandit avec la vente et rétrécit avec elle.",
+          "Il oblige à connaître l'assiette, c'est-à-dire les lignes de la facture sur lesquelles on le calcule, et celles qu'on écarte."
+        ]
+      }
+    },
+    {
+      "id": "comparaison",
+      "intertitre": "Qu'est-ce qui distingue les deux calculs, critère par critère ?",
+      "accent": "critère",
+      "fond": "peche",
+      "bloc": {
+        "type": "tableau",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.2"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Forfait de 500 € HT par Journée IA"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**15 % du montant hors taxes facturé** : (a) des frais de mise en service"
+          }
+        ],
+        "entetes": ["Critère", "Forfait", "Pourcentage"],
+        "lignes": [
+          [
+            "Connu avant la vente",
+            "Oui, pour le prix de référence",
+            "Non, il faut attendre le devis"
+          ],
+          [
+            "Effet d'une remise",
+            "La somme baisse dans la même proportion",
+            "La part baisse avec le montant facturé"
+          ],
+          [
+            "Ce qu'il faut lire",
+            "Le prix de référence de la prestation",
+            "La liste des lignes retenues"
+          ],
+          ["Vérification", "Compter les journées facturées", "Retrouver le montant hors taxes"]
+        ]
+      }
+    },
+    {
+      "id": "chez-nous",
+      "intertitre": "Sur quelle vente porte chacun chez Axion-IA.com ?",
+      "accent": "vente",
+      "fond": "mocha",
+      "chapo": "Le forfait suit La Journée IA ; le pourcentage suit les automatisations, les intégrations et les développements.",
+      "bloc": {
+        "type": "formule",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.2"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Forfait de 500 € HT par Journée IA"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**15 % du montant hors taxes facturé** : (a) des frais de mise en service"
+          }
+        ],
+        "forme": "courte"
+      }
+    },
+    {
+      "id": "ailleurs",
+      "intertitre": "Que demander avant de signer, chez nous ou ailleurs ?",
+      "accent": "demander",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "coches",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Elle est acquise et due dès que la Société a encaissé l'intégralité"
+          }
+        ],
+        "points": [
+          "Sur quel montant le calcul se fait-il : hors taxes ou avec taxes ?",
+          "Quelles prestations sont écartées, et où est écrite cette liste ?",
+          "Que devient la somme si le prix est remisé ?",
+          "Quel événement la rend due : la signature, la livraison ou le paiement ?",
+          "Pendant combien de temps une somme déjà reçue peut-elle être reprise ?"
+        ]
+      }
+    },
+    {
+      "id": "constantes",
+      "intertitre": "Qu'est-ce qui reste identique dans les deux cas ?",
+      "accent": "identique",
+      "fond": "sable",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Elle est acquise et due dès que la Société a encaissé l'intégralité"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "vingt-quatre mois suivant **la date de l'annulation**"
+          }
+        ],
+        "paragraphes": [
+          "Dans notre contrat, les deux calculs attendent la même chose : que le client ait réglé toute la facture de la part concernée.",
+          "Un avoir les touche aussi l'un et l'autre, avec une reprise possible pendant 24 mois après l'annulation."
+        ]
+      }
+    },
+    {
+      "id": "cas",
+      "intertitre": "À quoi ressemblent ces deux ventes chez un client ?",
+      "accent": "client",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "exemples",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.3"
+          }
+        ],
+        "exemples": [
+          {
+            "titre": "Un négoce de matériaux",
+            "texte": "Une journée pour l'équipe du comptoir, puis peut-être l'automatisation de la saisie des bons de commande.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Une association sportive départementale",
+            "texte": "Des salariés qui gèrent licences et calendriers, pour qui une journée peut suffire.",
+            "taille": "association-collectivite"
+          }
+        ]
+      }
+    }
+  ],
+  "questionsIntertitre": "Quels détails font la différence au moment de compter ?",
+  "questions": [
+    {
+      "question": "Peut-on recevoir les deux pour la même entreprise ?",
+      "reponse": "Oui, si elle commande les deux types de prestation pendant la période où elle vous est rattachée. Chaque calcul reste séparé.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        }
+      ]
+    },
+    {
+      "question": "Le pourcentage s'applique-t-il à la maintenance ?",
+      "reponse": "Non. La maintenance, l'hébergement et les licences restent en dehors de l'assiette, même s'ils figurent sur le même devis.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        }
+      ]
+    }
+  ],
+  "liens": [
+    {
+      "type": "page",
+      "slug": "combien-gagne-un-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "pourquoi-un-montant-fixe-et-public"
+    },
+    {
+      "type": "page",
+      "slug": "simulateur-commission-apporteur-d-affaires"
+    }
+  ],
+  "appel": {
+    "intertitre": "Un de vos contacts aurait-il les deux besoins ?",
+    "accent": "besoins",
+    "texte": "Parlons-en en rendez-vous, avec le contrat à portée de main pour vérifier chaque ligne."
+  },
+  "avantages": ["deux-commissions", "contrat-lisible"]
+}
