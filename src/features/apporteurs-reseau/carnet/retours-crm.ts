@@ -1,0 +1,217 @@
+/**
+ * Retours du CRM sur un contact transmis depuis le carnet (lot 10-E1, R-01, MC-14).
+ * `subject_ref` = `site:transmission:<id de apporteur_transmissions>` : le lot qui transmet (10-E2)
+ * doit envoyer exactement cet identifiant.
+ *
+ * - Opposition : les fiches de la personne sont DATÉES « bloquées » (`bloqueLe`), rien de visible ne
+ *   change. `lireCarnet` ne lit pas ce champ : le lot qui transmet ne le regarde qu'au moment d'une
+ *   NOUVELLE transmission (phrase neutre, sans motif), pour ne jamais révéler un refus.
+ * - Effacement : champs vidés, lignes datées (`viderListeEtCarnet`), aucune suppression. Sans égard à
+ *   l'interrupteur du carnet : le droit d'une personne n'en dépend pas.
+ * - Pris en compte : accusé neutre, même effet quelle que soit la réponse du CRM à la réception.
+ *
+ * Rien n'est renvoyé au CRM, et aucune saisie n'est journalisée.
+ */
+
+import { createHash } from "node:crypto";
+
+import { decryptPii } from "@/lib/pii-crypto";
+import { prisma } from "@/lib/prisma";
+import { viderListeEtCarnet } from "@/lib/rgpd-erase";
+import { hashEmailForLookup, normalizeEmail } from "@/lib/security/email-hash";
+import { journaliser } from "@/server/journal/journaliser";
+
+/** Plafond du balayage des fiches quand l'adresse ne se retrouve pas par la transmission désignée. */
+export const MAX_SCAN_FICHES = 20_000;
+
+const SUJET = /^site:transmission:([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
+
+export const PREFIXE_SUJET = "site:transmission:";
+
+export function lireSujetTransmission(sujet: string): string | null {
+  return SUJET.exec(sujet)?.[1]?.toLowerCase() ?? null;
+}
+
+export interface PersonneTransmise {
+  readonly transmission: {
+    readonly id: string;
+    readonly apporteurId: string;
+    readonly interlocuteurId: string | null;
+  } | null;
+  /** L'adresse en clair, seulement si elle correspond à l'empreinte envoyée par le CRM. */
+  readonly adresse: string | null;
+  /** Le balayage a atteint son plafond sans trouver : à signaler par l'appelant. */
+  readonly plafonne?: boolean;
+}
+
+/** sha256 non salé de l'adresse en minuscules : l'empreinte que produit le CRM. */
+const correspond = (chiffre: string | null, empreinte: string): string | null => {
+  const adresse = chiffre ? decryptPii(chiffre) : null;
+  if (!adresse) return null;
+  const h = createHash("sha256").update(normalizeEmail(adresse)).digest("hex");
+  return h === empreinte ? adresse : null;
+};
+
+export async function trouverPersonneTransmise(
+  transmissionId: string,
+  empreinte: string | null,
+): Promise<PersonneTransmise> {
+  const transmission = await prisma.apporteurTransmission.findUnique({
+    where: { id: transmissionId },
+    select: { id: true, apporteurId: true, interlocuteurId: true },
+  });
+  if (!empreinte) return { transmission, adresse: null };
+
+  if (transmission?.interlocuteurId) {
+    const fiche = await prisma.apporteurListeInterlocuteur.findFirst({
+      where: { id: transmission.interlocuteurId },
+      select: { emailChiffre: true },
+    });
+    const adresse = correspond(fiche?.emailChiffre ?? null, empreinte);
+    if (adresse) return { transmission, adresse };
+  }
+  // Fiche corrigée ou déjà vidée : la personne peut être notée ailleurs.
+  const fiches = await prisma.apporteurListeInterlocuteur.findMany({
+    where: { emailHash: { not: null }, effaceLe: null },
+    orderBy: [{ creeLe: "desc" }, { id: "asc" }],
+    select: { emailChiffre: true },
+    take: MAX_SCAN_FICHES,
+  });
+  for (const f of fiches) {
+    const adresse = correspond(f.emailChiffre, empreinte);
+    if (adresse) return { transmission, adresse };
+  }
+  return { transmission, adresse: null, plafonne: fiches.length >= MAX_SCAN_FICHES };
+}
+
+const cleNom = (v: string | null) =>
+  (v ? (decryptPii(v) ?? "") : "")
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .trim();
+
+interface FicheLiee {
+  readonly id: string;
+  readonly apporteurId: string;
+}
+
+/**
+ * Les AUTRES fiches de la même personne, chez tous les apporteurs : même nom, à la même adresse ou au
+ * même numéro (règle du CRM). Une adresse ou un numéro partagés ne relient jamais deux noms ; nom de la
+ * personne inconnu, ou prénom noté d'un seul côté : aucune (doute).
+ */
+async function autresFichesDeLaPersonne(p: PersonneTransmise): Promise<FicheLiee[]> {
+  const designee = p.transmission?.interlocuteurId
+    ? await prisma.apporteurListeInterlocuteur.findFirst({
+        where: { id: p.transmission.interlocuteurId, effaceLe: null },
+        select: { id: true, nom: true, prenom: true, phoneHash: true },
+      })
+    : null;
+  const nom = cleNom(designee?.nom ?? null);
+  if (!designee || !nom) return [];
+  const prenom = cleNom(designee.prenom);
+  const emailHash = hashEmailForLookup(p.adresse);
+  const ou = [
+    ...(emailHash ? [{ emailHash }] : []),
+    ...(designee.phoneHash ? [{ phoneHash: designee.phoneHash }] : []),
+  ];
+  if (ou.length === 0) return [];
+  const fiches = await prisma.apporteurListeInterlocuteur.findMany({
+    where: { OR: ou, effaceLe: null, id: { not: designee.id } },
+    select: { id: true, apporteurId: true, nom: true, prenom: true },
+  });
+  return fiches
+    .filter((f) => cleNom(f.nom) === nom && cleNom(f.prenom) === prenom)
+    .map(({ id, apporteurId }) => ({ id, apporteurId }));
+}
+
+/** Trace exigée AVANT le geste : des identifiants, jamais une saisie. */
+async function tracer(
+  apporteurId: string,
+  action: "opposition_crm" | "effacement_crm",
+  changes: { transmissionId: string } | { personneId: string },
+) {
+  await journaliser(
+    prisma,
+    {
+      action: `apporteur.carnet.${action}`,
+      targetType: "ApporteurReseau",
+      targetId: apporteurId,
+      changes,
+      session: null,
+    },
+    { exiger: true },
+  );
+}
+
+/** `false` : rien du carnet ne correspond. */
+export async function bloquerPersonneTransmise(p: PersonneTransmise): Promise<boolean> {
+  const { transmission: t, adresse } = p;
+  const cles = [];
+  if (t?.interlocuteurId) cles.push({ id: t.interlocuteurId, apporteurId: t.apporteurId });
+  const emailHash = hashEmailForLookup(adresse);
+  if (emailHash) cles.push({ emailHash });
+  const autres = await autresFichesDeLaPersonne(p);
+  if (autres.length > 0) cles.push({ id: { in: autres.map((f) => f.id) } });
+  if (t) await tracer(t.apporteurId, "opposition_crm", { transmissionId: t.id });
+  if (cles.length === 0) return t !== null;
+  // La première date reste : un rejeu ne la déplace pas.
+  const aBloquer = await prisma.apporteurListeInterlocuteur.findMany({
+    where: { OR: cles, bloqueLe: null, effaceLe: null },
+    select: { id: true, apporteurId: true },
+  });
+  // Aucune fiche modifiée sans trace, chez quelque apporteur que ce soit.
+  for (const f of aBloquer) {
+    if (f.id !== t?.interlocuteurId) {
+      await tracer(f.apporteurId, "opposition_crm", { personneId: f.id });
+    }
+  }
+  const r = await prisma.apporteurListeInterlocuteur.updateMany({
+    where: { id: { in: aBloquer.map((f) => f.id) }, bloqueLe: null, effaceLe: null },
+    data: { bloqueLe: new Date() },
+  });
+  return t !== null || r.count > 0;
+}
+
+/** `false` : rien du carnet ne correspond. Chaque étape se rejoue sans effet de plus. */
+export async function effacerPersonneTransmise(p: PersonneTransmise): Promise<boolean> {
+  const { transmission: t, adresse } = p;
+  const emailHash = hashEmailForLookup(adresse);
+  // Les autres fiches D'ABORD : une fois la fiche désignée vidée, son nom ne se retrouve plus.
+  for (const f of await autresFichesDeLaPersonne(p)) {
+    await tracer(f.apporteurId, "effacement_crm", { personneId: f.id });
+    await viderListeEtCarnet({ apporteurId: f.apporteurId, id: f.id });
+  }
+  if (t) await tracer(t.apporteurId, "effacement_crm", { transmissionId: t.id });
+  if (t?.interlocuteurId) {
+    await viderListeEtCarnet({ apporteurId: t.apporteurId, id: t.interlocuteurId });
+  } else if (t) {
+    await prisma.apporteurTransmission.updateMany({
+      where: { id: t.id, effaceLe: null },
+      data: {
+        chargeChiffree: "[effacé]",
+        empreinte: "0".repeat(64),
+        dernierCode: null,
+        etat: "retiree",
+        effaceLe: new Date(),
+      },
+    });
+  }
+  return t !== null || emailHash !== null;
+}
+
+/** `false` : transmission inconnue. Une transmission retirée ou effacée ne change pas d'état. */
+export async function marquerPriseEnCompte(transmissionId: string, le: Date): Promise<boolean> {
+  const connue = await prisma.apporteurTransmission.findUnique({
+    where: { id: transmissionId },
+    select: { id: true },
+  });
+  if (!connue) return false;
+  await prisma.apporteurTransmission.updateMany({
+    where: { id: transmissionId, effaceLe: null, etat: { in: ["a_envoyer", "envoyee"] } },
+    data: { etat: "prise_en_compte", priseEnCompteLe: le },
+  });
+  return true;
+}
