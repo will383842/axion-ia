@@ -19,6 +19,8 @@ vi.mock("@/server/email-manuel/destinataires", () => ({
   resoudreDestinataires: vi.fn(),
   elargirAuxContacts: vi.fn(),
 }));
+// Effacement constaté sur d'autres e-mails : lu sur un vrai Postgres (tests d'intégration).
+vi.mock("@/server/email-manuel/information", () => ({ effacementConstate: async () => false }));
 vi.mock("@/features/email-manuel/actions", () => ({
   ouvrirComposeurAction: b.ouvrir,
   apercuAction: vi.fn(),

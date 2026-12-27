@@ -253,6 +253,7 @@ async function buildPageMetadataAncien(
     { fr: { hero: string }; en: { hero: string } } | undefined;
   const description = serviceCopy
     ? descriptionVilleService({
+        service,
         serviceName: isFr ? meta.nameFr : meta.nameEn,
         villeName: ville.nameFr,
         departement: ville.departementLabel ?? ville.departement,

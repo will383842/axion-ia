@@ -10,7 +10,7 @@ vi.mock("../../actions-declaration", () => ({
 }));
 
 import { DeclarationEntreprise } from "../../DeclarationEntreprise";
-import { Feuille } from "../blocs/Feuille";
+import { Feuille } from "../../_communs/Feuille";
 import { TEXTES_ENTREPRISES } from "../textes-v10/entreprises";
 
 // Le formulaire de 34 refuse désormais l'envoi sans les champs obligatoires (prénom, nom, SIRET, adresse,
