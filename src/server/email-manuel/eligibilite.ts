@@ -24,6 +24,7 @@ import { ficheDEssai } from "@/server/qualiopi/essai/fiche-d-essai";
 import { blocInformationPresent, informationDue } from "./information";
 import { suivrePersonne } from "./personne";
 import { suppressionDemandee } from "./suppression-stagiaire";
+import { lireTrace } from "./trace-effacement";
 
 export const BLOCAGES = {
   effacee: "Cette adresse a été effacée : on ne peut plus lui écrire.",
@@ -87,6 +88,10 @@ async function blocage(e: EntreeEligibilite): Promise<string | null> {
   // La demande d'abord : sa phrase est la plus précise (un stagiaire anonymisé a les deux).
   if (await suppressionDemandee(personne.stagiaires)) return BLOCAGES.effacement;
   if (personne.ficheVidee) return BLOCAGES.personneEffacee;
+  const trace = await lireTrace(personne);
+  if (trace === "effacement") return BLOCAGES.personneEffacee;
+  if (trace === "opposition") return BLOCAGES.oppose;
+  if (trace === "inconnu") return BLOCAGES.verification;
   if ((await lireRebondDur(adresse)) !== null) return BLOCAGES.rebond;
   const verdict = await verdictAvantEnvoi(adresse, {
     template: "email-manuel",
