@@ -76,7 +76,7 @@ export async function soumettreEnqueteEntrepriseAction(input: {
     return { error: "Ce lien n'est pas valide." };
   }
   if (questionnaire.reponduAt !== null) {
-    return { error: "Cette enquête a déjà été renseignée, merci !" };
+    return { error: "Cette enquête a déjà été renseignée, merci\u00a0!" };
   }
 
   const result = await soumettreReponses({
@@ -107,7 +107,7 @@ export async function soumettreEnqueteEntrepriseAction(input: {
       select: { reponduAt: true },
     });
     return relu !== null && relu.reponduAt !== null
-      ? { error: "Cette enquête a déjà été renseignée, merci !" }
+      ? { error: "Cette enquête a déjà été renseignée, merci\u00a0!" }
       : { error: "Ce lien n'est pas valide." };
   }
   return { data: { ok: true } };

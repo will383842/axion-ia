@@ -157,7 +157,7 @@ const verrouPrime = (tx: Tx, primeId: string) =>
   tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`prime-challenge:${primeId}`}))`;
 
 /** Attendre un geste sur une prime (envoi compris) peut dépasser les 5 s par défaut. */
-const DELAIS = { timeout: 120_000, maxWait: 15_000 };
+export const DELAIS = { timeout: 120_000, maxWait: 15_000 };
 
 /**
  * La vente fonde-t-elle déjà une prime VALIDÉE ? Alors elle ne peut plus être retirée. La fin de la période

@@ -76,6 +76,7 @@ import {
 import { genererFactureDepuisDevisAction } from "@/server/actions/qualiopi/facturation-hub";
 import { genererFactureParInscriptionAction } from "@/server/actions/qualiopi/factures-inter";
 import { emettreFactureFormationSession } from "@/server/qualiopi/financements/facture-formation-emission";
+import { REFUS_FACTURE_SESSION_INTER } from "@/server/qualiopi/financements/inter-entreprises";
 import { reportSessionAction } from "@/server/actions/qualiopi/sessions-recurrentes";
 import {
   alignerDossiersSurSubrogation,
@@ -1067,7 +1068,7 @@ describe("une session facturée globalement ne se facture pas une seconde fois p
     });
 
     it("une place facturée avant le report, ou une facture du devis : refus", async () => {
-      const e = await place(true);
+      const e = await place(false);
       const f = await facture(e);
       expect(await facturerSession((await reporter(e)).sessionId)).toEqual(
         refusNommant(await numeroDe(f.id)),
@@ -1551,15 +1552,28 @@ describe("une session facturée globalement ne se facture pas une seconde fois p
   });
 
   it("COURSE : place facturée pendant l'émission globale → refus, une seule facture", async () => {
-    const e = await place(true);
+    // Intra au départ : une session inter ne se facture jamais globalement. Elle devient inter pendant
+    // l'émission, par une écriture directe (l'action, elle, refuse).
+    const e = await place(false);
     let r: unknown;
     h.pendantEmission = async () => {
       h.pendantEmission = null;
+      await prisma.trainingSession.update({
+        where: { id: e.sessionId },
+        data: { interEntreprises: true },
+      });
       r = await facturerPlace(e.id);
     };
     expect(await facturerSession(e.sessionId)).toHaveProperty("data");
     expect(r).toEqual({ error: expect.stringMatching(/en cours/) });
     expect(await originales(e.sessionId)).toBe(1);
+  });
+
+  it("session inter : la facture globale est refusée, la place se facture", async () => {
+    const e = await place(true);
+    expect(await facturerSession(e.sessionId)).toEqual({ error: REFUS_FACTURE_SESSION_INTER });
+    expect(await originales(e.sessionId)).toBe(0);
+    expect(await facturerPlace(e.id)).toHaveProperty("data");
   });
 
   it("COURSE : émission globale demandée pendant celle d'une place → refus, une seule facture", async () => {

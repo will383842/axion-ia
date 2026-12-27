@@ -637,6 +637,24 @@ describe("documentsAutoHandler — le worker n'écrit jamais deux fois la même 
     }
   });
 
+  it("🔴 un refus qui nomme des personnes est journalisé SANS leurs noms", async () => {
+    mockPrisma.trainingSession.findMany.mockResolvedValue([sessionNominale()]);
+    mockProduireConvocation.mockResolvedValue({
+      ok: false,
+      motif: "Indiquez l'entreprise de : Alex Petit.",
+      motifJournal: "1 inscription(s) sans entreprise",
+    });
+    const erreurs = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      await documentsAutoHandler({ type: "documents-auto.production", tick: "t" });
+      const journal = erreurs.mock.calls.map((c) => c.map(String).join(" ")).join("\n");
+      expect(journal).toContain("1 inscription(s) sans entreprise");
+      expect(journal).not.toContain("Petit");
+    } finally {
+      erreurs.mockRestore();
+    }
+  });
+
   it("sélectionne par ÉTAT, jamais par fenêtre : statuts actifs + realisee bornée", async () => {
     await documentsAutoHandler({ type: "documents-auto.production", tick: "t" });
 

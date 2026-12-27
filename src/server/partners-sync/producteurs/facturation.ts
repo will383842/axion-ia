@@ -575,6 +575,8 @@ export async function transactionFaitFacturation<R>(
   travail: (tx: Prisma.TransactionClient) => Promise<R>,
   options: { readonly toujours?: boolean } = {},
 ): Promise<R> {
-  if (options.toujours !== true && !canalPartnersOuvert()) return travail(client);
+  if (!canalPartnersOuvert()) {
+    return options.toujours ? client.$transaction((tx) => travail(tx)) : travail(client);
+  }
   return client.$transaction((tx) => travail(tx));
 }

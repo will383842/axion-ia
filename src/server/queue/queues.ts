@@ -1441,6 +1441,13 @@ export async function enqueueEmail(
      * un ajout sans réponse à temps lève `MiseEnFileIncertaine` (l'issue est inconnue).
      */
     cleOutbox?: string;
+    /**
+     * Retirer la tâche dès qu'elle finit (ADR 0086, espace client) : une charge qui porte un lien d'accès
+     * ne reste pas dans Redis. `true` SEULEMENT : BullMQ appliquerait un âge ou un nombre à toute la file.
+     * Absentes = `defaultJobOptions`, comme pour tous les autres envois.
+     */
+    removeOnComplete?: true;
+    removeOnFail?: true;
   },
 ): Promise<{
   enqueued: boolean;
@@ -1568,6 +1575,8 @@ export async function enqueueEmail(
   if (options?.delayMs) addOptions["delay"] = options.delayMs;
   if (jobId) addOptions["jobId"] = jobId;
   if (options?.priority && options.priority > 0) addOptions["priority"] = options.priority;
+  if (options?.removeOnComplete === true) addOptions["removeOnComplete"] = true;
+  if (options?.removeOnFail === true) addOptions["removeOnFail"] = true;
 
   // 🔴 Audit du 2026-08-16 — la ligne « en attente » qui manquait.
   //

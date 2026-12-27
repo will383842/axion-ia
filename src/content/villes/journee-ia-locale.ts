@@ -17,6 +17,7 @@
 // consomme que des champs structurels, passés par l'appelant.
 
 import { DEPARTEMENTS } from "@/lib/commercial-application/model";
+import { SIEGE } from "@/lib/equipe/siege";
 import { VILLES_CORE } from "./core";
 import { SURCHARGES_META } from "./surcharges-meta";
 import { aPageDeReference, aVille } from "./page-de-reference";
@@ -332,7 +333,9 @@ export function secteursLisibles(bruts: ReadonlyArray<string>): ReadonlyArray<st
     const cle = propre.toLowerCase();
     if (vus.has(cle)) continue;
     vus.add(cle);
-    out.push(propre.charAt(0).toLowerCase() + propre.slice(1));
+    // Un sigle garde ses majuscules (« TPE artisanat », « PME », « R&D »).
+    const sigle = /^\p{Lu}[\p{Lu}&]/u.test(propre);
+    out.push(sigle ? propre : propre.charAt(0).toLowerCase() + propre.slice(1));
     if (out.length === 3) break;
   }
   return out;
@@ -345,6 +348,11 @@ function enumerer(items: ReadonlyArray<string>): string {
 
 function fmtHabitants(n: number): string {
   return new Intl.NumberFormat("fr-FR").format(n).replace(/ /g, " ");
+}
+
+/** Vrai pour la commune du siège social : elle seule ne dit pas « nous n'avons pas de bureau ». */
+function estVilleDuSiege(v: Pick<VilleLocale, "nameFr" | "departement" | "departementLabel">) {
+  return v.nameFr === SIEGE.ville && codeDepartement(v) === SIEGE.departement;
 }
 
 /**
@@ -372,7 +380,9 @@ export function enBrefVille(
     );
   }
   local.push(
-    `Nous n’avons pas de bureau ${a} : nous venons dans votre entreprise, à la date fixée avec vous.`,
+    estVilleDuSiege(v)
+      ? `Notre siège est ${a} : nos équipes viennent dans votre entreprise, à la date fixée avec vous.`
+      : `Nous n’avons pas de bureau ${a} : nous venons dans votre entreprise, à la date fixée avec vous.`,
   );
   return [
     `La Journée IA est une journée d’audit et de formation à l’IA que nous menons dans les locaux de votre entreprise ${a}, comme partout en France. Le matin, l’audit cartographie votre entreprise et repère vos plus gros gains, classés par priorité ; le rapport les chiffre en heures et en euros. L’après-midi, vos équipes sont formées sur leurs propres tâches, avec une attestation par participant.`,
@@ -388,10 +398,13 @@ export function enBrefVille(
 /** La FAQ courte d'une ville : chaque réponse redit ce que la page affiche déjà. */
 export function faqVille(v: VilleLocale): ReadonlyArray<{ q: string; a: string }> {
   const a = aVille(v.nameFr);
+  const presence = estVilleDuSiege(v)
+    ? `Notre siège est ${a}, et`
+    : "Nous n’avons pas de bureau sur place :";
   return [
     {
       q: `La Journée IA peut-elle se tenir dans nos locaux ${a} ?`,
-      a: `Oui. Nous venons dans votre entreprise ${a}, comme partout en France. Nous n’avons pas de bureau sur place : la journée se déroule chez vous, avec vos équipes et vos dossiers, à la date fixée avec vous pendant l’échange gratuit et sans engagement.`,
+      a: `Oui. Nous venons dans votre entreprise ${a}, comme partout en France. ${presence} la journée se déroule chez vous, avec vos équipes et vos dossiers, à la date fixée avec vous pendant l’échange gratuit et sans engagement.`,
     },
     {
       q: `Combien coûte la Journée IA ${a} ?`,

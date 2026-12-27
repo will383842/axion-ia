@@ -207,6 +207,9 @@ describe("état du programme", () => {
     const html = await rendre();
     expect(html).toContain("Manque : Niveaux");
     expect(html).toContain("(aucune prime créée) : Publié.");
+    // Il ne reste que le premier niveau : le constat refuse aussi, la page ne rassure pas.
+    h.paliers = lignes(300).slice(0, 1);
+    expect(await rendre()).toContain("(aucune prime créée) : Publié.");
   });
 
   it("passage trop ancien ou inconnu : en retard", async () => {

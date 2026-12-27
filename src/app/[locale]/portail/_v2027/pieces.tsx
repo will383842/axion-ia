@@ -77,14 +77,14 @@ function Pied({ complet }: { complet: boolean }) {
   );
 }
 
-/** Châssis d'une page à jeton ou d'une porte : logo + « Page privée » (ou « Espace stagiaire »), contenu étroit. */
+/** Châssis d'une page à jeton ou d'une porte : logo + « Page privée » (ou le nom de l'espace), contenu étroit. */
 export function ChassisJeton({
   children,
   etiquette = "privee",
   scene,
 }: {
   children: ReactNode;
-  etiquette?: "privee" | "stagiaire";
+  etiquette?: "privee" | "stagiaire" | "client";
   /** Illustration propre à la page : à droite à l'ordinateur, en vignette au-dessus au téléphone. */
   scene?: NomSceneUsage;
 }) {
@@ -108,7 +108,9 @@ export function ChassisJeton({
                   Page privée
                 </span>
               ) : (
-                <span className="hd-lbl">Espace stagiaire</span>
+                <span className="hd-lbl">
+                  {etiquette === "client" ? "Espace client" : "Espace stagiaire"}
+                </span>
               )}
             </div>
           </header>

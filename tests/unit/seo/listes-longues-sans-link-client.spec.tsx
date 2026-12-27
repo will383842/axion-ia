@@ -46,7 +46,7 @@ describe("longues listes de liens : <a> serveur", () => {
       ],
       [
         "src/app/[locale]/implantations/_v2027/CorpsRegion.tsx",
-        ["{principales.map((v) => (\n                <li", "{liste.map((v) => ("],
+        ["{principales.map((v) => (", "{liste.map((v) => (", "{region.departements.map((c) => ("],
       ],
       [
         "src/app/[locale]/implantations/_v2027/CorpsHub.tsx",

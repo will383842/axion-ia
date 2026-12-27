@@ -71,7 +71,7 @@ describe("Mes supports : familles visibles", () => {
         new RegExp(`<li[^>]*data-fiche="${f.cle}"[\\s\\S]*?</li>`).exec(html)?.[0] ?? "";
       if (f.audience === "client") {
         expect(carte, f.cle).toMatch(
-          /data-telecharger-fiche-imprimeur[\s\S]*<a href="#imprimer"[^>]*>Comment commander \?<\/a>/,
+          /data-telecharger-fiche-imprimeur[\s\S]*<a href="#imprimer"[^>]*>Comment commander\u00a0\?<\/a>/,
         );
       } else {
         expect(carte, f.cle).not.toContain("#imprimer");

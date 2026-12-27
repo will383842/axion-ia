@@ -13,6 +13,7 @@
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { TOTAL } from "./couverture-morceaux.mjs";
 
 const mediane = (v) => [...v].sort((a, b) => a - b)[Math.floor(v.length / 2)];
 
@@ -63,8 +64,10 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const fichiers = readdirSync(dossier, { recursive: true }).filter((f) =>
     /blob-\d+-\d+\.json$/.test(f),
   );
-  if (fichiers.length < 15) {
-    console.error(`${fichiers.length} blobs : il en faut 15 (3 runs de 5 morceaux).`);
+  if (fichiers.length < 3 * TOTAL) {
+    console.error(
+      `${fichiers.length} blobs : il en faut ${3 * TOTAL} (3 runs de ${TOTAL} morceaux).`,
+    );
     process.exit(1);
   }
   const durees = combiner(

@@ -59,6 +59,7 @@ import {
 import { refusDestinataireFacture } from "@/server/qualiopi/financements/circuit-paiement-opco";
 import { resolveRibFacture } from "@/lib/legal-identity";
 import { periodePrestationSession } from "@/server/qualiopi/financements/periode-prestation";
+import { REFUS_FACTURE_SESSION_INTER } from "@/server/qualiopi/financements/inter-entreprises";
 import { designationFormation } from "@/server/qualiopi/financements/designation-facture";
 import { FacturePdf } from "@/server/qualiopi/documents/templates/facture";
 import { gabaritArchive } from "@/server/qualiopi/documents/templates/archives";
@@ -272,6 +273,7 @@ async function emettreSansVerrou(
         orderBy: { createdAt: "asc" },
         select: { trainee: { select: { nom: true, prenom: true } } },
       },
+      interEntreprises: true,
       // 🔴 Les créances du dossier — c'est elles qui disent QUI doit et COMBIEN.
       // Sans ce `select`, le destinataire était écrasé à « opco » en subrogation
       // et le reste à charge n'était facturable à personne.
@@ -328,6 +330,10 @@ async function emettreSansVerrou(
 
   const reportee = refusSessionReportee(trainingSession);
   if (reportee !== null) return { error: reportee };
+
+  // Inter : `montantHtCents` est un prix de SIÈGE et chaque inscrit a son payeur. L'automate écarte
+  // déjà ces sessions (`facture-auto-regles.ts`, `inter_entreprises`).
+  if (trainingSession.interEntreprises) return { error: REFUS_FACTURE_SESSION_INTER };
 
   // OPCO accord BLOQUANT
   if (

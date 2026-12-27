@@ -740,8 +740,15 @@ describe("Accueil V10 : « Prime du mois » derrière son interrupteur (IMP-11)"
     expect(await rendre()).not.toContain("data-prime-du-mois");
   });
 
-  it("premier jour : rien, même allumé", async () => {
+  it("premier jour : la prime et son règlement restent visibles (P4)", async () => {
     process.env.APPORTEUR_CHALLENGES_ESPACE_ENABLED = "true";
+    h.declarations = [];
+    const html = await rendre();
+    expect(html).toContain("data-prime-du-mois");
+    expect(html).toContain(`href="${BASE}/challenge/reglement/ch-1"`);
+  });
+
+  it("premier jour, interrupteur éteint : aucun montant", async () => {
     h.declarations = [];
     const html = await rendre();
     expect(html).not.toContain("data-prime-du-mois");

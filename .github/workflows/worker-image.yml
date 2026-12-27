@@ -15,6 +15,7 @@ on:
     types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - "Dockerfile.worker"
+      - "Dockerfile.worker-pull"
       - "package.json"
       - "pnpm-lock.yaml"
       - "src/server/queue/worker.ts"

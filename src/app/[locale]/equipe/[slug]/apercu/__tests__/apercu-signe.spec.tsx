@@ -1,3 +1,4 @@
+import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const { trouver } = vi.hoisted(() => ({ trouver: vi.fn() }));
@@ -16,9 +17,18 @@ vi.mock("next/navigation", () => ({
   },
 }));
 vi.mock("@/server/equipe/textes/lecture", () => ({ lireTextesEnVigueur: vi.fn(async () => ({})) }));
+const { interrupteur } = vi.hoisted(() => ({ interrupteur: vi.fn(async () => false) }));
+vi.mock("@/server/equipe/interrupteurs", () => ({
+  CLES_EQUIPE: { contactPage: "equipe.contact_page" },
+  interrupteurEquipeActif: interrupteur,
+}));
 vi.mock("@/lib/seo", () => ({ buildProductMetadata: vi.fn(async () => ({ description: "d" })) }));
-vi.mock("@/components/equipe/FicheAvecPalette", () => ({ FicheAvecPalette: () => null }));
-vi.mock("@/components/equipe/ProfilCollaborateur", () => ({ ProfilCollaborateur: () => null }));
+vi.mock("@/components/equipe/FicheAvecPalette", () => ({
+  FicheAvecPalette: (p: { children: unknown }) => p.children,
+}));
+vi.mock("@/components/equipe/ProfilCollaborateur", () => ({
+  ProfilCollaborateur: (p: { contactPage?: boolean }) => `contactPage=${p.contactPage}`,
+}));
 vi.mock("@/components/marketing/JsonLdGraph", () => ({ JsonLdGraph: () => null }));
 vi.mock("@/lib/seo/collaborateur-jsonld", () => ({ buildGrapheCollaborateur: () => [] }));
 vi.mock("@/lib/equipe/palette", () => ({ paletteDe: () => "x" }));
@@ -56,6 +66,12 @@ describe("aperçu signé /fr/equipe/<slug>?apercu=", () => {
     const m = await generateMetadata({ params, searchParams: q(t) });
     expect(m.robots).toEqual(NOINDEX);
     expect(m.title).toEqual({ absolute: "Julie · Axion-IA.com" });
+  });
+  it.each([true, false])("transmet le réglage de la page de contact (%s)", async (actif) => {
+    interrupteur.mockResolvedValue(actif);
+    const page = await Page({ params, searchParams: q(creerJetonApercu("m1")!) });
+    expect(interrupteur).toHaveBeenCalledWith("equipe.contact_page");
+    expect(renderToStaticMarkup(page)).toContain(`contactPage=${actif}`);
   });
   it.each([
     ["absent", () => undefined],

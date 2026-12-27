@@ -188,6 +188,26 @@ describe("dates et montants", () => {
     expect(empreinteChallenge({ ...REGLE, affiche: null })).toBe(ATTENDU);
     expect(empreinteChallenge({ ...REGLE, affiche: { cartes: [] } })).toBe(ATTENDU);
   });
+  it("produits : la liste par défaut ne change pas l'empreinte d'un caractère", () => {
+    // Écrite en dur, comme ci-dessus : la forme canonique d'avant ce champ.
+    const ATTENDU = createHash("sha256")
+      .update(
+        '{"titre":"T","debutLe":"2026-12-01","finLe":"2026-12-31","paiementJusquAu":null,"produit":"journee-ia","critere":"facturees_dans_la_periode","seuil":10,"primeHtCents":200000,"reglement":"R"}',
+      )
+      .digest("hex");
+    for (const produitsEligibles of [undefined, null, ["journee-ia"]])
+      expect(empreinteChallenge({ ...REGLE, produitsEligibles })).toBe(ATTENDU);
+  });
+  it("produits : toute autre liste est couverte, l'ordre ne compte pas", () => {
+    const ATTENDU = empreinteChallenge(REGLE);
+    const avec = (produitsEligibles: unknown) =>
+      empreinteChallenge({ ...REGLE, produitsEligibles });
+    const deux = avec(["journee-ia", "formation"]);
+    expect(deux).not.toBe(ATTENDU);
+    expect(avec(["formation", "journee-ia"])).toBe(deux);
+    expect(avec(["formation"])).not.toBe(deux);
+    expect(avec("journee-ia")).not.toBe(ATTENDU);
+  });
   it("l'empreinte avec cartes change si une carte ou un paramètre change", () => {
     const v = (jours: number, cle = "virement") => ({
       ...REGLE,

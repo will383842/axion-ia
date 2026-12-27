@@ -71,7 +71,12 @@ const AUTRE_TRAINER = "99999999-9999-4999-8999-999999999999";
 const ADMIN = "44444444-4444-4444-8444-444444444444";
 const IMAGE = "data:image/png;base64,AAAA";
 
-const ENTREE = { documentGenereId: DOC, methode: "trace" as const, imageDataUrl: IMAGE };
+const ENTREE = {
+  documentGenereId: DOC,
+  methode: "trace" as const,
+  imageDataUrl: IMAGE,
+  mentionVersionAffichee: "doc-v4",
+};
 
 beforeEach(() => {
   vi.clearAllMocks();

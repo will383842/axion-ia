@@ -1,0 +1,181 @@
+// Challenges d'apporteurs — le CALENDRIER : importer, exporter, dupliquer, programmer une
+// publication. Administrateurs ; programmer : super administrateur. Aucun nom d'apporteur ici.
+// Éteint (`APPORTEUR_CHALLENGES_PALIERS_ENABLED`) : la page n'existe pas.
+
+import Link from "next/link";
+import { notFound } from "next/navigation";
+
+import {
+  CalendrierChallenges,
+  ProgrammerPublication,
+} from "@/components/admin/apporteurs/challenges/CalendrierChallenges";
+import { ChallengesEteints } from "@/components/admin/apporteurs/challenges/ChallengesEteints";
+import { AdminCard, AdminPageHeader } from "@/components/admin/ui";
+import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
+import { annulerProgrammationAction } from "@/features/apporteurs-reseau/actions-calendrier-console";
+import {
+  detailProgrammation,
+  empreinteProgrammee,
+  MOTIF_ACCORD_MAX,
+} from "@/features/apporteurs-reseau/challenge-publication-programmee";
+import {
+  jourParisDe,
+  montantEnLettres,
+  periodeEnLettres,
+} from "@/features/apporteurs-reseau/challenge-regles";
+import { challengesConsoleActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-console";
+import { challengesPaliersActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-paliers";
+import { publicationProgrammeeActive } from "@/features/apporteurs-reseau/interrupteur-challenges-publication-programmee";
+import { prisma } from "@/lib/prisma";
+import { gardePage } from "@/server/auth/garde-page";
+import { peutEngager } from "@/server/auth/habilitations";
+
+export const dynamic = "force-dynamic";
+
+const RETOURS: Record<string, string> = {
+  programme: "Publication programmée. Rien n'est visible avant le jour dit.",
+  annule: "Programmation annulée.",
+};
+const ERREURS: Record<string, string> = {
+  refus: "Ce geste est refusé (éteint, ou réservé au super administrateur).",
+  eteint: "Ce geste est éteint.",
+  programmation: "Aucune programmation à annuler.",
+};
+
+const enJour = (d: Date) => d.toISOString().slice(0, 10);
+
+export default async function CalendrierPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ adminPrefix: string }>;
+  searchParams?: Promise<Record<string, string | undefined>>;
+}) {
+  const { adminPrefix } = await params;
+  const acces = await gardePage("apporteurs_ecriture", `/fr/${adminPrefix}/login`);
+  if (!acces.autorise) return <AccesRefuse motif={acces.motif} retourHref={`/fr/${adminPrefix}`} />;
+  if (!challengesPaliersActifs()) notFound();
+  if (!challengesConsoleActifs()) return <ChallengesEteints />;
+  const base = `/fr/${adminPrefix}/apporteurs/challenges`;
+  if (!peutEngager(acces.role, "facturer"))
+    return <AccesRefuse motif="Réservé aux administrateurs." retourHref={base} />;
+  const sp = (await searchParams) ?? {};
+  const challenges = await prisma.challengeApporteur.findMany({
+    orderBy: [{ debutLe: "desc" }, { creeAt: "desc" }],
+    take: 200,
+  });
+  const peutAnnuler = peutEngager(acces.role, "publier_challenge");
+  const peutProgrammer = publicationProgrammeeActive() && peutAnnuler;
+  // Vu par tout administrateur, même réglage éteint sur le site : le worker a le sien.
+  const programmes = challenges.filter(
+    (c) => c.statut === "brouillon" && c.publicationProgrammeeLe !== null,
+  );
+  const details = await Promise.all(
+    programmes.map(async (c) => ({ c, d: await detailProgrammation(c) })),
+  );
+  const brouillons = peutProgrammer
+    ? await Promise.all(
+        challenges
+          .filter((c) => c.statut === "brouillon" && c.publicationProgrammeeLe === null)
+          .map(async (c) => ({ c, empreinte: await empreinteProgrammee(c) })),
+      )
+    : [];
+  const libelle = (c: (typeof challenges)[number]) =>
+    `${c.titre} (${periodeEnLettres(enJour(c.debutLe), enJour(c.finLe))})`;
+  const retour = sp.retour && Object.hasOwn(RETOURS, sp.retour) ? RETOURS[sp.retour] : null;
+  const erreur = sp.erreur && Object.hasOwn(ERREURS, sp.erreur) ? ERREURS[sp.erreur] : null;
+
+  return (
+    <div className="flex flex-col gap-[var(--space-admin-5)]">
+      <Link href={base} className="text-[length:var(--text-admin-sm)] underline">
+        ← Challenges
+      </Link>
+      <AdminPageHeader
+        title="Calendrier des challenges"
+        description="Tout ce qui est créé ici est un brouillon : rien n'est visible des apporteurs avant la publication."
+      />
+      {retour ? (
+        <p role="status" className="admin-alert admin-alert-success">
+          {retour}
+        </p>
+      ) : null}
+      {erreur ? (
+        <p role="alert" className="admin-alert admin-alert-error">
+          {erreur}
+        </p>
+      ) : null}
+      <CalendrierChallenges
+        challenges={challenges.map((c) => ({ id: c.id, libelle: libelle(c) }))}
+      />
+      {details.length > 0 ? (
+        <section className="flex flex-col gap-[var(--space-admin-3)]">
+          <h2 className="text-[length:var(--text-admin-lg)] font-semibold">
+            Publications programmées
+          </h2>
+          {details.map(({ c, d }) => (
+            <AdminCard key={c.id}>
+              <h3 className="font-semibold break-words">{libelle(c)}</h3>
+              <p>
+                {jourParisDe(c.publicationProgrammeeLe!) < jourParisDe(new Date())
+                  ? "Date passée, rien ne sera publié : "
+                  : "Programmé le "}
+                {jourParisDe(c.publicationProgrammeeLe!).split("-").reverse().join("/")}.
+              </p>
+              <p className="break-words">
+                Accord : {d.accord ?? "introuvable"}. Programmé par{" "}
+                {d.auteur ?? "un compte inconnu"}.
+              </p>
+              {d.niveaux.length > 0 ? (
+                <ul aria-label="Niveaux">
+                  {d.niveaux.map((n) => (
+                    <li key={n.rang}>
+                      À partir de {n.seuilJournees} Journée(s) :{" "}
+                      {montantEnLettres(n.montantHtCents)} HT en tout
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+              {peutAnnuler ? (
+                <form action={annulerProgrammationAction} className="mt-2">
+                  <input type="hidden" name="id" value={c.id} />
+                  <button type="submit" className="rounded border px-3 py-1">
+                    Annuler la programmation
+                  </button>
+                </form>
+              ) : (
+                <p>Seul le super administrateur peut l’annuler.</p>
+              )}
+            </AdminCard>
+          ))}
+        </section>
+      ) : null}
+      {peutProgrammer ? (
+        <section className="flex flex-col gap-[var(--space-admin-3)]">
+          <h2 className="text-[length:var(--text-admin-lg)] font-semibold">
+            Programmer une publication
+          </h2>
+          <p>
+            Le oui vaut pour ce challenge, ce règlement et cette date. Si le challenge change, ou si
+            le jour passe, rien n’est publié.
+          </p>
+          {brouillons.length === 0 ? <p>Aucun brouillon à programmer.</p> : null}
+          {brouillons.map(({ c, empreinte }) => (
+            <AdminCard key={c.id}>
+              <h3 className="font-semibold break-words">{libelle(c)}</h3>
+              <details>
+                <summary>Lire le règlement</summary>
+                <p className="break-words whitespace-pre-line">{c.reglement}</p>
+              </details>
+              <ProgrammerPublication
+                id={c.id}
+                version={c.majAt.toISOString()}
+                empreinte={empreinte}
+                accordMax={MOTIF_ACCORD_MAX}
+              />
+            </AdminCard>
+          ))}
+        </section>
+      ) : null}
+    </div>
+  );
+}

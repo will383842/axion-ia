@@ -105,6 +105,7 @@ export default async function FinancementSessionPage({ params }: PageProps) {
       numero: true,
       titreSession: true,
       statut: true,
+      interEntreprises: true,
       modalite: true,
       dateDebut: true,
       dateFin: true,
@@ -497,7 +498,11 @@ export default async function FinancementSessionPage({ params }: PageProps) {
             Résolvez les alertes bloquantes ci-dessus avant de générer une facture.
           </p>
         ) : (
-          <GenererFactureButton sessionId={id} defaultDestinataire={defaultDestinataire} />
+          <GenererFactureButton
+            sessionId={id}
+            defaultDestinataire={defaultDestinataire}
+            interEntreprises={trainingSession.interEntreprises}
+          />
         )}
       </section>
 
