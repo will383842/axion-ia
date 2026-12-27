@@ -21,8 +21,6 @@ import { etatDocumentsDevis } from "@/server/qualiopi/devis/interrupteur-documen
 import { lireDocumentsDevis } from "@/server/qualiopi/devis/documents-devis";
 import { verifierTokenDocument } from "@/server/qualiopi/documents/signature/token-document";
 
-import { DocumentsDevis2027, LienDocumentsRefuse2027 } from "../../_v2027/DocumentsDevis";
-
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Documents de votre devis",
@@ -41,6 +39,10 @@ export default async function DocumentsDevisPage({ params }: PageProps) {
 
   const etat = await etatDocumentsDevis();
   if (etat === "eteint") notFound();
+
+  // Chargé à la demande, comme tout `_v2027/` : jamais d'import statique depuis une page.
+  const { DocumentsDevis2027, LienDocumentsRefuse2027 } =
+    await import("../../_v2027/DocumentsDevis");
 
   const verif = await verifierTokenDocument(token);
   // Un devis se consulte au titre du client seulement.
