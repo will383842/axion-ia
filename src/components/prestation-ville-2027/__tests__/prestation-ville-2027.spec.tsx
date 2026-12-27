@@ -169,6 +169,31 @@ describe("prestation × ville v2027 : rendu", () => {
   });
 });
 
+describe("prestation × ville v2027 : apparence de la maquette", () => {
+  it("trois étapes et quatre tâches à pictogramme, cachet et flèches décoratifs", () => {
+    for (const { html } of pages) {
+      const etapes = html.match(/<ol class="pv-etapes">[\s\S]*?<\/ol>/)![0];
+      const traces = [
+        ...etapes.matchAll(/class="pv-num" aria-hidden="true"><svg[^>]*><path d="([^"]+)"/g),
+      ];
+      expect(new Set(traces.map((m) => m[1])).size).toBe(3);
+      expect(html.match(/class="pv-tache-i"/g) ?? []).toHaveLength(4);
+      expect(html.match(/<svg class="pv-cachet"[^>]*aria-hidden="true"/g) ?? []).toHaveLength(1);
+      expect(html.match(/<svg class="pv-fleche"/g)?.length ?? 0).toBe(
+        html.match(/class="pv-autre-i"/g)?.length ?? 0,
+      );
+    }
+  });
+
+  it("feuille : blocs sombres en encre, accent safran, appel final centré à bouton ivoire", () => {
+    const css = readFileSync(resolve(RACINE, "public/refonte/pages/prestation-ville.css"), "utf8");
+    expect(css).toMatch(/\.pv-pg \.p27-sec--mocha \{\s*background: var\(--color-ink\)/);
+    expect(css).toMatch(/\.p27-sec--mocha \.p27-acc \{\s*color: var\(--color-pep-safran\)/);
+    expect(css).toMatch(/\.pv-appel \{[^}]*justify-items: center/);
+    expect(css).toMatch(/\.pv-appel \.p27-btn \{\s*background: var\(--color-mocha-fg\)/);
+  });
+});
+
 describe("prestation × ville v2027 : faits locaux sourcés", () => {
   it("chaque fait local affiché a une source https, et la page la rend en lien", () => {
     let vus = 0;
