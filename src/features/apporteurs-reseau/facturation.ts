@@ -80,6 +80,7 @@ import {
   verrouillerDemandes,
 } from "./examen-commission";
 import { departDeLaPiece, type EcheancePrime } from "./echeance-prime";
+import { MOTIF_FACTURE_APPORTEUR } from "./contrat-primes-reglement";
 import {
   figerPiece,
   dateEmissionDeLaPiece,
@@ -180,6 +181,19 @@ async function scinderReprise(s: {
   });
 }
 
+/**
+ * Une prime due sans mandat n'entre dans AUCUNE autofacture : la personne établit sa facture. Le motif
+ * nul est écrit à part : en SQL, « différent de » écarte les valeurs nulles.
+ */
+const HORS_FACTURE_APPORTEUR = [
+  {
+    OR: [
+      { autofactureAttenteMotif: null },
+      { autofactureAttenteMotif: { not: MOTIF_FACTURE_APPORTEUR } },
+    ],
+  },
+];
+
 /** Lignes à facturer : commissions dues pas encore facturées + reprises pas encore imputées. */
 function lireAFacturer(
   db: Db,
@@ -192,6 +206,7 @@ function lireAFacturer(
       apporteurId,
       autofactureNumero: null,
       montantCents: { not: null },
+      AND: HORS_FACTURE_APPORTEUR,
       // Une commission suspendue (contestation écrite du client, art. 4.2 bis) n'est pas facturée.
       OR: [
         { statut: "due", ...hors, ...filtreHorsExamen(exclus) },
@@ -1053,6 +1068,7 @@ export async function facturerCommissionsDues(
       statut: "due",
       autofactureNumero: null,
       montantCents: { not: null },
+      AND: HORS_FACTURE_APPORTEUR,
       ...(await horsLitige()),
     },
   });
@@ -1177,7 +1193,8 @@ export async function marquerVerse(
         autofactureNumero: null,
         montantCents: { not: null },
         ...(await horsLitige()),
-        ...filtreHorsExamen(nonRetenues),
+        // Deux filtres `AND` : réunis à la main, l'un écraserait l'autre.
+        AND: [...HORS_FACTURE_APPORTEUR, ...(filtreHorsExamen(nonRetenues).AND ?? [])],
       },
     });
     if (sansPiece > 0) {

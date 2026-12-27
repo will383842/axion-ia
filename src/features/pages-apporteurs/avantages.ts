@@ -67,7 +67,7 @@ export const AVANTAGES: Readonly<Record<string, Avantage>> = {
   "entreprise-reservee": {
     titre: "Une entreprise réservée",
     texte: fixe(
-      "L'entreprise que vous déclarez vous est réservée 60 jours, puis attribuée 6 mois.",
+      "L'entreprise que vous déclarez vous est réservée 60 jours, puis 6 mois si elle prend rendez-vous dans ce délai.",
     ),
   },
   paiement: {

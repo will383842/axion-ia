@@ -9,6 +9,8 @@
 
 import { prisma } from "@/lib/prisma";
 
+import { MOTIF_FACTURE_APPORTEUR } from "./contrat-primes-reglement";
+
 import { ajouterMois } from "./regles";
 
 export const DELAI_IMPUTATION_MOIS = 12;
@@ -70,6 +72,11 @@ export async function lireSoldeNegatif(
         statut: { in: ["due", "en_attente_vigilance"] },
         autofactureNumero: null,
         montantCents: { not: null },
+        // Une prime payée sur la facture de la personne ne compense jamais une reprise.
+        OR: [
+          { autofactureAttenteMotif: null },
+          { autofactureAttenteMotif: { not: MOTIF_FACTURE_APPORTEUR } },
+        ],
       },
       select: { montantCents: true },
     }),

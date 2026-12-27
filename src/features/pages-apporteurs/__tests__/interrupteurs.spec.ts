@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import type { PageApporteur } from "../types";
 
 import { chiffresPages } from "../chiffres";
 import {
@@ -71,7 +72,12 @@ describe("ouverture à trois niveaux", () => {
   });
 
   it("gabarit pas encore écrit : page absente, sans erreur", async () => {
-    const etat = { ...tout, ouvertes: [GUIDE], lire: async () => datee() };
+    const etat: EtatPublication = {
+      ...tout,
+      ouvertes: [GUIDE],
+      lire: async () => datee(),
+      gabarit: async () => false,
+    };
     expect(await pagesOuvertes(etat)).toEqual([]);
     expect(await pageOuverteParSlug(GUIDE, etat)).toBeNull();
   });
@@ -87,7 +93,7 @@ describe("ouverture à trois niveaux", () => {
 
   it.each([
     ["sujet inconnu", { ouvertes: ["x"] }, /absent du registre/],
-    ["sans contenu", { ouvertes: ["questions-apporteur-d-affaires"] }, /aucun contenu/],
+    ["sans contenu", { lire: async (): Promise<PageApporteur | null> => null }, /aucun contenu/],
     [
       "page [D] non relue",
       {

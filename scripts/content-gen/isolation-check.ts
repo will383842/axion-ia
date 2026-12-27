@@ -911,6 +911,8 @@ const CONSOMMATEURS_ATTENDUS: ReadonlySet<string> = new Set([
   "src/server/seo-pilotage/bing/brancher-elargi.ts",
   // PR #4715 (Images) : test des articles sans image cachée, pas encore fusionné.
   "src/app/__tests__/articles-sans-image-cachee.spec.ts",
+  // Liste publique des adresses d'articles retirés (réponse 410), lue par le proxy.
+  "src/app/api/interne/articles/retires/route.ts",
 ]);
 
 /**
