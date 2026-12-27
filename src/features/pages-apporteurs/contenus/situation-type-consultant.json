@@ -207,7 +207,7 @@
     },
     {
       "question": "Son activité de conseil est-elle limitée par ce contrat ?",
-      "reponse": "Non. Aucune exclusivité n'est consentie, elle peut travailler avec qui elle veut, y compris des concurrents.",
+      "reponse": "Non. Aucune exclusivité n'est consentie : elle continue de travailler avec qui elle veut, y compris des concurrents, et garde ses missions comme avant.",
       "sources": [
         {
           "type": "site",
@@ -258,7 +258,7 @@
     },
     {
       "question": "Une consultante doit-elle connaître l'IA pour orienter son client ?",
-      "reponse": "Non. Elle présente une personne à contacter, et les explications techniques viennent d'Axion-IA.com, qui réalise la prestation.",
+      "reponse": "Non. Elle présente une personne à contacter, et les explications techniques viennent d'Axion-IA.com, qui mène le rendez-vous et réalise la prestation.",
       "sources": [
         {
           "type": "plan12A",

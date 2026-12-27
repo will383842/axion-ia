@@ -57,7 +57,7 @@
           ["Secteur", "Aucun territoire réservé", "Un secteur ou des clients fixés au contrat"],
           [
             "Paie",
-            "Une commission quand le client a payé",
+            "Une commission due quand le client a payé toute sa facture",
             "Un taux de rémunération fixé au contrat"
           ]
         ]
@@ -86,7 +86,8 @@
           "Celui qui apporte une affaire n'obtient pas de commande. Il nomme une personne, lui demande son accord pour le contact, puis laisse Axion-IA.com discuter du prix et du contenu.",
           "L'un défend une offre devant un client. L'autre ouvre seulement la porte, ce qui ne demande pas les mêmes compétences.",
           "Ces définitions sont une information générale, pas un conseil sur votre contrat."
-        ]
+        ],
+        "dessin": "conversation"
       }
     },
     {
@@ -116,7 +117,8 @@
           "La réponse se trouve dans votre contrat de travail, pas ici. La définition du métier parle d'une activité exclusive et constante : relisez-la avec vos clauses avant toute démarche.",
           "Et l'entreprise qui vous emploie ne se présente jamais chez nous. En cas d'hésitation sur un contact, interrogez votre employeur par écrit avant de le citer.",
           "L'activité indépendante demande en plus un SIREN actif, que le salariat ne fournit pas à lui seul."
-        ]
+        ],
+        "dessin": "contrat"
       }
     },
     {
@@ -142,17 +144,20 @@
           {
             "titre": "Un distributeur de matériel médical",
             "texte": "Un ancien collègue en dirige l'équipe administrative, sans lien avec ce que vous vendez aujourd'hui.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "quai"
           },
           {
             "titre": "Un fabricant de mobilier de bureau",
             "texte": "Votre cousine y gère les achats et cherche à gagner du temps sur ses relevés.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "atelier"
           },
           {
             "titre": "Une petite société de bricolage à domicile",
             "texte": "Un voisin la mène et rédige seul ses devis, le soir venu.",
-            "taille": "petite"
+            "taille": "petite",
+            "dessin": "route"
           }
         ]
       }
@@ -183,19 +188,18 @@
   "questionsIntertitre": "Et pour la commission, comment cela se passe ?",
   "questions": [
     {
-      "question": "Quand l'apporteur touche-t-il sa part ?",
-      "reponse": "Quand le client a payé toute sa facture. Aucun acompte ne déclenche de commission partielle, et un avoir la réduit ou l'annule.",
+      "question": "Quand un apporteur est-il payé, contrairement à un VRP ?",
+      "reponse": "Un VRP touche la rémunération fixée à son contrat de travail ; l'apporteur est commissionné quand le client a payé toute sa facture.",
       "sources": [
         {
-          "type": "site",
-          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
-          "citation": "**4.3 — Paiement partiel.** Aucune part de commission n'est due au titre d'un paiement partiel"
+          "type": "plan12A",
+          "ref": "A.3"
         }
       ]
     },
     {
       "question": "Un apporteur a-t-il un objectif comme un représentant ?",
-      "reponse": "Aucun objectif ni quota ne lui est fixé par le contrat d'Axion-IA.com, et aucun compte rendu d'activité n'est demandé.",
+      "reponse": "Aucun objectif ni quota ne lui est fixé par le contrat d'Axion-IA.com, aucun compte rendu d'activité n'est demandé, et les pauses sont permises.",
       "sources": [
         {
           "type": "site",
@@ -206,6 +210,61 @@
           "type": "site",
           "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
           "citation": "Aucun compte rendu d'activité ne lui est demandé"
+        }
+      ]
+    },
+    {
+      "question": "VRP et apporteur d'affaires : qui signe la commande avec le client ?",
+      "reponse": "Chez Axion-IA.com, l'apporteur ne signe rien : la société établit le devis et la facture. Le VRP, lui, vend pour son employeur.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**L'Apporteur n'est investi d'aucun mandat.**"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        }
+      ]
+    },
+    {
+      "question": "Un ancien VRP peut-il devenir apporteur d'affaires en indépendant ?",
+      "reponse": "Oui, avec un SIREN actif, en vérifiant d'abord toute clause de non-concurrence de son ancien contrat de travail avant de déclarer une entreprise.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Aucun versement ne peut intervenir sans numéro SIREN valide **et actif**"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.8"
+        }
+      ]
+    },
+    {
+      "question": "Un apporteur a-t-il un secteur réservé comme un représentant ?",
+      "reponse": "Non. Aucune exclusivité n'est consentie, ni sur un territoire ni sur un secteur : vous présentez des structures de vos relations.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**Aucune exclusivité n'est consentie**"
+        }
+      ]
+    },
+    {
+      "question": "Que gagne un VRP devenu apporteur sur une Journée IA ?",
+      "reponse": "Un forfait par Journée IA et un pourcentage sur la mise en service, écrits au contrat d'apporteur, dus après paiement complet.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.2"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.3"
         }
       ]
     }
@@ -236,5 +295,10 @@
       "luLe": "2026-12-27",
       "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
     }
-  ]
+  ],
+  "challenges": {
+    "intertitre": "Des challenges sans être VRP salarié ?",
+    "accent": "challenges",
+    "texte": "Sans quota ni territoire, l'apporteur choisit de suivre un challenge : son règlement et ses dates sont dans l'espace, et la prime s'ajoute à la commission sur les Journées IA payées."
+  }
 }

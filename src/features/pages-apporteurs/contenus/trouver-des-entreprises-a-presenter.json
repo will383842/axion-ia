@@ -125,9 +125,10 @@
           }
         ],
         "paragraphes": [
-          "L'écran Entreprises de votre espace sert à déclarer et à relire vos déclarations. Une entreprise déjà connue d'Axion-IA.com ou déjà occupée sera refusée, avec un motif.",
-          "Un refus ne se discute pas avec le dirigeant et ne vous pénalise pas. Passez simplement au nom suivant."
-        ]
+          "L'écran Entreprises de votre espace sert à déclarer et à relire vos déclarations. Une entreprise déjà connue d'Axion-IA.com ou déjà réservée y est signalée, avec un motif.",
+          "Passez alors au nom suivant : votre liste en contient d'autres."
+        ],
+        "dessin": "ecran"
       }
     },
     {
@@ -151,7 +152,8 @@
         "paragraphes": [
           "La fiche de déclaration demande le nom et la fonction de la personne rencontrée, une adresse électronique, un numéro et la date de votre contact. Prévoyez ces colonnes.",
           "Ajoutez une ligne pour vous : ce qu'elle vous a confié, et le moment où vous la reverrez. Ne notez rien qu'elle ne voudrait pas lire."
-        ]
+        ],
+        "dessin": "fiche"
       }
     },
     {
@@ -170,7 +172,8 @@
         "paragraphes": [
           "Commencez par ceux que vous verrez de toute façon bientôt. La conversation naît mieux d'un rendez-vous déjà prévu que d'un message isolé.",
           "Déclarez au fur et à mesure, pas toute la liste d'un coup : chaque établissement est réservé 60 jours, et l'entreprise doit réserver son rendez-vous dans ce délai pour vous être attribuée."
-        ]
+        ],
+        "dessin": "agenda"
       }
     },
     {
@@ -222,17 +225,20 @@
           {
             "titre": "Revoir les profils",
             "texte": "Un métier proche du vôtre suggère d'autres noms que vous aviez oubliés.",
-            "lien": "qui-peut-devenir-apporteur-d-affaires"
+            "lien": "qui-peut-devenir-apporteur-d-affaires",
+            "dessin": "route"
           },
           {
             "titre": "Parcourir les secteurs",
             "texte": "Une liste par activité réveille des souvenirs de dirigeants croisés.",
-            "lien": "secteurs-apporteur-d-affaires"
+            "lien": "secteurs-apporteur-d-affaires",
+            "dessin": "table"
           },
           {
             "titre": "Lire des situations",
             "texte": "Des exemples types montrent comment une rencontre ordinaire peut devenir une présentation.",
-            "lien": "situations-types-apporteur-d-affaires"
+            "lien": "situations-types-apporteur-d-affaires",
+            "dessin": "conversation"
           }
         ]
       }
@@ -258,17 +264,20 @@
           {
             "titre": "Une coopérative agricole",
             "texte": "Son responsable administratif était votre voisin de bureau il y a quelques années.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "atelier"
           },
           {
             "titre": "Une société de transport de voyageurs",
             "texte": "Elle assure les sorties de l'entreprise où vous avez travaillé, et sa directrice vous écrit encore.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "quai"
           },
           {
             "titre": "Un club de sport associatif",
             "texte": "Le trésorier, rencontré au bord du terrain, jongle avec les adhésions et les subventions.",
-            "taille": "association-collectivite"
+            "taille": "association-collectivite",
+            "dessin": "reunion"
           }
         ]
       }
@@ -278,7 +287,7 @@
   "questions": [
     {
       "question": "Puis-je acheter un fichier de dirigeants ?",
-      "reponse": "Ces noms ne pourraient pas être déclarés : il faut avoir rencontré ou joint un représentant de l'entreprise.",
+      "reponse": "Ces noms ne pourraient pas être déclarés : il faut avoir rencontré ou joint un représentant de l'entreprise avant de l'inscrire dans votre espace.",
       "sources": [
         {
           "type": "plan12A",
@@ -293,7 +302,7 @@
     },
     {
       "question": "Combien de noms faut-il réunir ?",
-      "reponse": "Aucun nombre n'est demandé. Quelques personnes que vous connaissez bien font une bonne base.",
+      "reponse": "Aucun nombre n'est demandé. Quelques dirigeants que vous connaissez bien, avec leur corvée notée à côté, font déjà une bonne base de départ.",
       "sources": [
         {
           "type": "plan12A",
@@ -303,6 +312,66 @@
           "type": "site",
           "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
           "citation": "**Aucun objectif, aucun quota, aucun volume minimum ne lui est assigné.**"
+        }
+      ]
+    },
+    {
+      "question": "Où trouver des dirigeants à qui parler de La Journée IA ?",
+      "reponse": "Parmi vos anciens collègues, clients, fournisseurs, voisins d'activité et membres d'associations : des personnes que vous avez déjà rencontrées et qui vous répondent.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "L'Apporteur ne déclare que des entreprises dont il a effectivement rencontré ou joint un représentant."
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        }
+      ]
+    },
+    {
+      "question": "Comment savoir quelles entreprises ont besoin d'aide sur l'IA ?",
+      "reponse": "Écoutez les corvées évoquées : saisie répétée, devis refaits, plannings bricolés. Ce sont de bons points de départ pour proposer un contact.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        }
+      ]
+    },
+    {
+      "question": "Une association ou une mairie compte-t-elle parmi les noms à présenter ?",
+      "reponse": "Oui : La Journée IA s'adresse aux entreprises, associations, collectivités et administrations, avec un audit le matin et une équipe formée sur place.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        }
+      ]
+    },
+    {
+      "question": "Dois-je appeler à froid pour remplir ma liste d'entreprises ?",
+      "reponse": "Non. Vous ne déclarez que des entreprises dont vous avez rencontré ou joint un représentant : partez de vos relations.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "L'Apporteur ne déclare que des entreprises dont il a effectivement rencontré ou joint un représentant."
+        }
+      ]
+    },
+    {
+      "question": "Que rapporte une entreprise trouvée et présentée qui passe commande ?",
+      "reponse": "Un forfait par Journée IA et un pourcentage sur la mise en service, prévus au contrat et dus après le paiement complet.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.2"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.3"
         }
       ]
     }
@@ -325,5 +394,10 @@
     "intertitre": "Votre liste a-t-elle un premier nom ?",
     "accent": "liste",
     "texte": "Prenez rendez-vous pour voir comment le déclarer et comment lire le contrat avant de signer."
+  },
+  "challenges": {
+    "intertitre": "Votre liste peut-elle servir un challenge ?",
+    "accent": "challenge",
+    "texte": "Une liste bien tenue aide à profiter d'un challenge quand il est publié : règlement et dates figurent dans l'espace, la prime s'ajoute à la commission sur les Journées IA payées."
   }
 }

@@ -280,7 +280,7 @@
     },
     {
       "question": "Axion-IA.com fournit-elle des listes à appeler ?",
-      "reponse": "Non. Aucune liste, aucun script et aucun objectif d'appels ne sont prévus. Vous choisissez vos contacts et votre rythme.",
+      "reponse": "Non. Aucune liste, aucun script et aucun objectif d'appels ne sont prévus. Vous choisissez vos contacts, votre façon d'en parler et votre rythme.",
       "sources": [
         {
           "type": "site",
@@ -317,7 +317,7 @@
     },
     {
       "question": "Un téléprospecteur peut-il travailler sans script pour recommander La Journée IA ?",
-      "reponse": "Oui : une phrase sincère suffit pour demander l'accord du dirigeant, et la société explique elle-même l'offre.",
+      "reponse": "Oui : une phrase sincère suffit pour demander l'accord du dirigeant, et la société explique elle-même l'offre, son contenu et son prix.",
       "sources": [
         {
           "type": "plan12A",
@@ -346,7 +346,7 @@
     },
     {
       "question": "Peut-on garder son poste en centre d'appels et recommander une entreprise ?",
-      "reponse": "Souvent oui, si votre contrat de travail le permet : faites-le hors des heures de travail, avec vos contacts personnels.",
+      "reponse": "Oui si votre contrat de travail le permet : relisez-le, travaillez hors de vos heures, avec votre matériel et vos seuls contacts personnels.",
       "sources": [
         {
           "type": "plan12A",

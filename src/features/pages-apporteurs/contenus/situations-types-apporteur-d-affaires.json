@@ -229,7 +229,7 @@
     },
     {
       "question": "Un commercial, un VDI et un retraité suivent-ils les mêmes règles ?",
-      "reponse": "Oui : un seul contrat, un SIREN actif, une personne réellement rencontrée ou jointe, et aucune exclusivité demandée.",
+      "reponse": "Oui : un seul contrat d'apporteur, un SIREN actif, une personne réellement rencontrée ou jointe, et aucune exclusivité demandée, quel que soit le profil.",
       "sources": [
         {
           "type": "site",
@@ -250,7 +250,7 @@
     },
     {
       "question": "Que se passe-t-il après la saisie d'une entreprise dans un scénario ?",
-      "reponse": "La déclaration réserve l'établissement ; Axion-IA.com contacte le dirigeant, présente l'offre, établit le devis et facture.",
+      "reponse": "La déclaration réserve l'établissement ; Axion-IA.com contacte ensuite le dirigeant, présente l'offre, établit le devis, réalise la prestation et la facture.",
       "sources": [
         {
           "type": "site",
