@@ -1,0 +1,310 @@
+{
+  "slug": "impot-sur-les-commissions-d-apporteur-d-affaires",
+  "titre": "Quel impôt sur une commission d'apporteur d'affaires ?",
+  "description": "Qui déclare quoi après le paiement : ce que fait Axion-IA.com, ce qui reste à l'apporteur selon son statut, et les fiches officielles à lire.",
+  "h1": "Quel impôt sur une commission d'apporteur d'affaires ?",
+  "h1Accent": "impôt",
+  "reponse": "La commission vous est payée brute et hors taxes, et l'impôt comme les cotisations restent à votre charge, selon votre statut. De son côté, Axion-IA.com fait la déclaration que la loi met à sa charge.",
+  "chapo": "Recevoir l'argent n'est pas la dernière étape. Voici qui déclare quoi, sans aucun calcul.",
+  "fil": "Impôt sur la commission",
+  "misAJour": "2026-12-27",
+  "illustration": {
+    "nom": "carnet",
+    "mots": ["Paiement reçu", "Déclaration", "Impôt"],
+    "taille": "pme"
+  },
+  "sections": [
+    {
+      "id": "brut",
+      "intertitre": "La commission est-elle nette d'impôt ?",
+      "accent": "nette",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "La commission est un montant brut, exprimé hors taxes"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "impositions dues à raison de son activité"
+          }
+        ],
+        "paragraphes": [
+          "Non. Le contrat la qualifie de montant brut, exprimé hors taxes. Rien n'est retenu pour vos cotisations ni pour votre impôt, et aucune de ces charges ne vient s'ajouter à la somme.",
+          "Mettre de côté une partie de chaque paiement évite une mauvaise surprise. La part à prévoir dépend de votre situation, que nous ne connaissons pas."
+        ]
+      }
+    },
+    {
+      "id": "chemin",
+      "intertitre": "Que se passe-t-il après le paiement ?",
+      "accent": "après",
+      "fond": "sable",
+      "bloc": {
+        "type": "frise",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "La commission est un montant brut, exprimé hors taxes"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "la déclaration prévue à l'article 240 du code général des impôts, dont un récapitulatif"
+          }
+        ],
+        "etapes": [
+          {
+            "titre": "La commission est payée",
+            "texte": "Vous recevez le montant brut, hors taxes."
+          },
+          {
+            "titre": "La société déclare",
+            "texte": "Elle transmet à l'administration la déclaration que la loi met à sa charge et met un récapitulatif à votre disposition."
+          },
+          {
+            "titre": "Vous déclarez",
+            "texte": "Vous reportez vos recettes selon les règles de votre statut et vous payez ce qui en découle."
+          }
+        ]
+      }
+    },
+    {
+      "id": "societe",
+      "intertitre": "Que déclare Axion-IA.com de son côté ?",
+      "accent": "déclare",
+      "fond": "peche",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "la déclaration prévue à l'article 240 du code général des impôts, dont un récapitulatif"
+          }
+        ],
+        "paragraphes": [
+          "Une entreprise qui paie des commissions les déclare à l'administration quand elles dépassent un seuil annuel pour un même bénéficiaire.",
+          "Le contrat prévoit cette déclaration, et un récapitulatif est mis à votre disposition. Le seuil se lit sur la fiche officielle, en bas de page. Ceci est une information générale, pas un conseil."
+        ]
+      }
+    },
+    {
+      "id": "recap",
+      "intertitre": "Que faire du récapitulatif que vous recevez ?",
+      "accent": "récapitulatif",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "coches",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "la déclaration prévue à l'article 240 du code général des impôts, dont un récapitulatif"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "impositions dues à raison de son activité"
+          }
+        ],
+        "points": [
+          "Rangez-le avec vos factures de l'année.",
+          "Comparez-le à ce que vous avez réellement encaissé, et signalez tout écart à la société.",
+          "Ne le prenez pas pour votre propre déclaration : elle reste à faire.",
+          "Montrez-le à la personne qui tient vos comptes, si vous en avez une."
+        ]
+      }
+    },
+    {
+      "id": "micro",
+      "intertitre": "Comment un micro-entrepreneur paie-t-il cet impôt ?",
+      "accent": "micro-entrepreneur",
+      "fond": "sable",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "impositions dues à raison de son activité"
+          }
+        ],
+        "paragraphes": [
+          "Pour un micro-entrepreneur, l'impôt suit par défaut la déclaration de revenus.",
+          "Sur option, il est payé à l'Urssaf chaque mois ou chaque trimestre, avec les cotisations.",
+          "L'option n'est pas automatique et ses conditions sont détaillées sur la fiche officielle. Ceci est une information générale, pas un conseil."
+        ]
+      }
+    },
+    {
+      "id": "statuts",
+      "intertitre": "Et selon votre situation, où chercher ?",
+      "accent": "situation",
+      "fond": "peche",
+      "bloc": {
+        "type": "tableau",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "impositions dues à raison de son activité"
+          }
+        ],
+        "entetes": ["Votre cas", "Où vous renseigner"],
+        "lignes": [
+          [
+            "Micro-entrepreneur",
+            "La fiche officielle sur le régime fiscal de la micro-entreprise, puis le service des impôts."
+          ],
+          [
+            "Activité exercée par une société",
+            "Votre expert-comptable, qui connaît la forme de la société et la façon dont vous en tirez un revenu."
+          ],
+          [
+            "Retraité avec une activité",
+            "Le service des impôts, et votre caisse de retraite pour les règles de cumul."
+          ],
+          [
+            "Plusieurs activités à la fois",
+            "La personne qui établit vos déclarations, avec le détail de chaque recette."
+          ]
+        ]
+      }
+    },
+    {
+      "id": "sources",
+      "intertitre": "Quelles fiches officielles lire ?",
+      "accent": "officielles",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "sites-officiels",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "la déclaration prévue à l'article 240 du code général des impôts, dont un récapitulatif"
+          }
+        ],
+        "sites": [
+          {
+            "nom": "Déclaration d'honoraires ou de commissions",
+            "adresse": "https://entreprendre.service-public.gouv.fr/vosdroits/F31431",
+            "texte": "Qui déclare les commissions payées, et à partir de quand."
+          },
+          {
+            "nom": "Régime fiscal de la micro-entreprise",
+            "adresse": "https://entreprendre.service-public.gouv.fr/vosdroits/F23267",
+            "texte": "Les deux façons de payer l'impôt et leurs conditions."
+          }
+        ]
+      }
+    },
+    {
+      "id": "situations",
+      "intertitre": "Qui peut se poser la question ?",
+      "accent": "question",
+      "fond": "sable",
+      "bloc": {
+        "type": "exemples",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "La commission est un montant brut, exprimé hors taxes"
+          }
+        ],
+        "exemples": [
+          {
+            "titre": "Une micro-entrepreneuse qui présente un fabricant d'emballages",
+            "texte": "Sa commission rejoint les recettes de son activité, à déclarer avec le reste.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Le dirigeant d'une société de conseil qui présente une fondation",
+            "texte": "La commission est une recette de sa société : son expert-comptable l'enregistre.",
+            "taille": "association-collectivite"
+          },
+          {
+            "titre": "Un retraité qui présente une chaîne de magasins de bricolage",
+            "texte": "Il a repris une petite activité et vérifie auprès du service des impôts ce qu'il doit déclarer.",
+            "taille": "pme"
+          }
+        ]
+      }
+    }
+  ],
+  "questionsIntertitre": "D'autres questions sur votre cas ?",
+  "questions": [
+    {
+      "question": "La société peut-elle vous dire combien d'impôt vous paierez ?",
+      "reponse": "Non. Elle ne connaît ni votre foyer ni vos autres revenus, et le contrat vous laisse la charge de vos déclarations.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "impositions dues à raison de son activité"
+        }
+      ]
+    },
+    {
+      "question": "À qui poser une question précise ?",
+      "reponse": "À un expert-comptable ou au service des impôts dont vous dépendez. Venez-y avec votre statut et vos recettes de l'année.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "impositions dues à raison de son activité"
+        }
+      ]
+    }
+  ],
+  "liens": [
+    {
+      "type": "page",
+      "slug": "facturer-une-commission-d-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "creer-une-micro-entreprise-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "vivre-de-l-apport-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "siren-apporteur-d-affaires"
+    }
+  ],
+  "appel": {
+    "intertitre": "Une question avant de vous lancer ?",
+    "accent": "lancer",
+    "texte": "Un rendez-vous permet de relire avec vous ce que le contrat prévoit sur les sommes et les déclarations."
+  },
+  "droit": [
+    {
+      "phrase": "Une entreprise qui paie des commissions les déclare à l'administration quand elles dépassent un seuil annuel pour un même bénéficiaire.",
+      "adresseOfficielle": "https://entreprendre.service-public.gouv.fr/vosdroits/F31431",
+      "luLe": "2026-12-27",
+      "relecteurs": ["à faire", "à faire (seconde lecture)"]
+    },
+    {
+      "phrase": "Pour un micro-entrepreneur, l'impôt suit par défaut la déclaration de revenus.",
+      "adresseOfficielle": "https://entreprendre.service-public.gouv.fr/vosdroits/F23267",
+      "luLe": "2026-12-27",
+      "relecteurs": ["à faire", "à faire (seconde lecture)"]
+    },
+    {
+      "phrase": "Sur option, il est payé à l'Urssaf chaque mois ou chaque trimestre, avec les cotisations.",
+      "adresseOfficielle": "https://entreprendre.service-public.gouv.fr/vosdroits/F23267",
+      "luLe": "2026-12-27",
+      "relecteurs": ["à faire", "à faire (seconde lecture)"]
+    }
+  ]
+}
