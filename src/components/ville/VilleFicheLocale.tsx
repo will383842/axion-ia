@@ -12,6 +12,7 @@ import { Container } from "@/components/layout/Container";
 import { JOURNEE_IA_TIER, formatTierPrice } from "@/content/pricing";
 import { CHEMIN_JOURNEE_IA } from "@/content/journee-ia-commun";
 import type { FicheLocale } from "@/content/villes/fiches-locales/types";
+import { deVille } from "@/content/villes/page-de-reference";
 import { descriptionInstitution } from "@/content/villes/fiches-locales/description-institution";
 
 /** Passe à `true` quand la page /fr/cartographie est en ligne (PR 2125 fusionnée, route en 200). */
@@ -83,7 +84,7 @@ export function VilleFicheLocale({ fiche }: { fiche: FicheLocale }) {
               id="ville-chiffres"
               className="text-fg text-[clamp(1.5rem,2.8vw,2.1rem)] leading-tight font-semibold tracking-tight"
             >
-              {`Les entreprises de ${v} en chiffres`}
+              {`Les entreprises ${deVille(v)} en chiffres`}
             </h2>
             <p className="text-fg-soft mt-5 text-base leading-relaxed">{fiche.prose.tissu}</p>
             <table className="mt-6 w-full border-collapse text-left text-[15px]">
@@ -153,7 +154,7 @@ export function VilleFicheLocale({ fiche }: { fiche: FicheLocale }) {
               id="ville-ecosysteme"
               className="text-fg text-[clamp(1.5rem,2.8vw,2.1rem)] leading-tight font-semibold tracking-tight"
             >
-              {`L’écosystème économique de ${v}`}
+              {`L’écosystème économique ${deVille(v)}`}
             </h2>
             <p className="text-fg-soft mt-5 text-base leading-relaxed">{fiche.prose.ecosysteme}</p>
             <ul className="mt-5 space-y-2 text-[15px]">
@@ -166,7 +167,7 @@ export function VilleFicheLocale({ fiche }: { fiche: FicheLocale }) {
             </ul>
             {fiche.identite ? (
               <div className="mt-8">
-                <h3 className="text-fg text-lg font-semibold">{`Les repères de ${v}`}</h3>
+                <h3 className="text-fg text-lg font-semibold">{`Les repères ${deVille(v)}`}</h3>
                 {fiche.identite.paragraphes.map((p, n) => (
                   <div key={n} className="mt-4">
                     <p className="text-fg-soft text-base leading-relaxed">{p.texte}</p>

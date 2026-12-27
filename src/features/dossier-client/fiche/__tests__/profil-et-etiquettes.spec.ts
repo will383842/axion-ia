@@ -113,7 +113,7 @@ describe("archivage", () => {
       }),
     ).toBe("fait");
     expect(retirer.mock.calls).toEqual([
-      [expect.anything(), { clientId: CLIENT }, "fiche_archivee"],
+      [expect.anything(), { clientId: CLIENT }, "fiche_archivee", SUPER.userId],
     ]);
     expect(profils.get(CLIENT)).toEqual({
       responsableLabel: "Camille",

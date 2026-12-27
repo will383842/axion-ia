@@ -449,7 +449,7 @@ export async function definirContactFacturation(
         }
       }
       await tx.clientContactAdresse.deleteMany({ where: retiree });
-      await retirerMembresSansLeurAdresse(tx, entree.clientId);
+      await retirerMembresSansLeurAdresse(tx, entree.clientId, entree.parAdminId);
     }
   }
 

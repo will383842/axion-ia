@@ -120,7 +120,7 @@ describe("SIREN d'une fiche et accès à son espace client", () => {
   it("remplacé : accès coupés dans la même transaction, tracés ; SIREN, fiche, membres, puis écriture", async () => {
     enBase(SIREN_A, null);
     await modifier({ siren: SIREN_B });
-    expect(m.retirer.mock.calls).toEqual([[m.tx, { clientId: ID }, "acces_coupes"]]);
+    expect(m.retirer.mock.calls).toEqual([[m.tx, { clientId: ID }, "entreprise_changee", "u1"]]);
     expect(m.ordre).toEqual([
       "contexte",
       "début",
@@ -239,7 +239,7 @@ describe("SIRET d'une autre entreprise, SIREN en base conservé (lot A9)", () =>
   it("écrit : accès fermés, les deux SIRET tracés, SIREN intact, l'avertissement le dit", async () => {
     enBase(SIREN_B, null);
     const avertissement = await modifier({ siret: SIRET_A });
-    expect(m.retirer.mock.calls).toEqual([[m.tx, { clientId: ID }, "acces_coupes"]]);
+    expect(m.retirer.mock.calls).toEqual([[m.tx, { clientId: ID }, "entreprise_changee", "u1"]]);
     expect(trace()).toEqual({
       sirenAvant: SIREN_B,
       sirenApres: SIREN_B,

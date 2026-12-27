@@ -71,7 +71,7 @@ describe("actions de départ", () => {
     await noter();
     expect(h.transaction).toHaveBeenCalledTimes(1);
     const personne = { clientId: ID, contactId: ID };
-    expect(h.retirer).toHaveBeenCalledWith("tx", personne, "contact_parti");
+    expect(h.retirer).toHaveBeenCalledWith("tx", personne, "contact_parti", "u");
     expect(h.noter).toHaveBeenCalledWith("tx", expect.objectContaining(personne));
     // L'un échoue : la transaction rejette, donc aucun des deux n'est écrit.
     h.retirer.mockRejectedValueOnce(new Error("panne"));
