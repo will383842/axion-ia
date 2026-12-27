@@ -215,7 +215,7 @@
     },
     {
       "question": "Le membre présenté paie-t-il quelque chose à celui qui l'a recommandé ?",
-      "reponse": "Non. L'apporteur ne reçoit rien de l'entreprise déclarée pour cette introduction.",
+      "reponse": "Non. L'apporteur ne reçoit rien de l'entreprise déclarée pour cette introduction : sa commission vient d'Axion-IA.com, selon le contrat d'apporteur signé.",
       "sources": [
         {
           "type": "site",
@@ -257,7 +257,7 @@
     },
     {
       "question": "Faut-il assister aux réunions du club chaque mois pour rester apporteur ?",
-      "reponse": "Non. Aucun objectif ni volume n'est fixé : vous présentez un membre quand l'occasion se présente, à votre rythme.",
+      "reponse": "Non. Aucun objectif ni volume n'est fixé : vous présentez un membre quand l'occasion se présente, au rythme qui convient à votre agenda.",
       "sources": [
         {
           "type": "site",
