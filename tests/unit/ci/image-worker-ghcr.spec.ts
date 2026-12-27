@@ -38,7 +38,7 @@ describe("job build_worker", () => {
     expect(w).toContain("\n    needs: precheck\n");
     expect(w).toContain("if: needs.precheck.outputs.go == 'true'");
     expect(w).not.toContain("concurrency:");
-    expect(w).toContain("timeout-minutes: 20");
+    expect(w).toContain("timeout-minutes: 25");
     expect(sansCommentaires(WORKFLOW)).not.toMatch(/needs:.*build_worker/);
   });
 
@@ -55,7 +55,7 @@ describe("job build_worker", () => {
 
   it("aucune étape faillible ne met le job en échec (`precheck` compte les jobs rouges)", () => {
     const faillibles = etapes(w).filter((e) => /\n?\s+uses:/.test(e));
-    expect(faillibles).toHaveLength(4);
+    expect(faillibles).toHaveLength(5);
     for (const e of faillibles) expect(e).toContain("continue-on-error: true");
     // La construction est bornée AVANT le job : un délai du job, lui, le mettrait en échec.
     const construire = etapes(w).find((e) => e.includes("id: image")) ?? "";
@@ -90,7 +90,8 @@ describe("worker-latest (job deploy)", () => {
   it("aucune longue attente (elle retarderait le lot suivant), et seulement si le site sert ce commit", () => {
     expect(etape).not.toMatch(/\bseq\b/);
     const pauses = [...etape.matchAll(/\bsleep (\d+)/g)].map((m) => Number(m[1]));
-    expect(pauses).toEqual([5]);
+    expect(pauses).toEqual([10, 5]);
+    expect(etape).toContain("for lecture in 1 2 3; do");
     expect(etape).toContain("for essai in 1 2 3; do");
     expect(etape).toContain("x-axion-build-sha");
     expect(etape).toContain(`[[ "${"$"}{SHA}" == "${"$"}{servi}"* ]]`);
@@ -148,6 +149,39 @@ describe("coolify-worker-source-image.yml", () => {
   });
 });
 
+describe("coolify-worker-source-image.yml › réponse de l'API et auto-déploiement", () => {
+  const b = sansCommentaires(lire(".github/workflows/coolify-worker-source-image.yml"));
+  // Une commande = une ligne logique (continuations recollées).
+  const lignes = b.replace(/\\\n\s*/g, " ").split("\n");
+
+  it("aucune réponse entière de l'API Coolify n'est affichée", () => {
+    const appels = lignes.filter((l) => /\bcurl\b/.test(l));
+    expect(appels).toHaveLength(3);
+    for (const l of appels) {
+      // Permis : corps jeté, gardé dans une variable, ou filtré par `jq` vers des champs nommés.
+      const jete = l.includes("-o /dev/null");
+      const variable = /reponse=\$\(curl\b/.test(l);
+      const filtre = /\|\s*jq -c '\{\s*$/.test(l);
+      expect(jete || variable || filtre, l.trim()).toBe(true);
+    }
+    // La variable gardée ne sert qu'à compter les déploiements actifs.
+    const usages = lignes.filter((l) => /\$\{?reponse\b/.test(l));
+    expect(usages).toHaveLength(1);
+    expect(usages[0]).toContain(`printf '%s' "\${reponse}" | jq -r`);
+    // Le filtre ne reprend jamais l'objet entier.
+    const filtre = /jq -c '(\{[\s\S]*?\})'/.exec(b)?.[1] ?? "";
+    expect(filtre).toContain("dockerfile_location");
+    expect(filtre).not.toMatch(/(^|[|,:{]\s*)\.\s*([,}|]|$)/m);
+    expect(b).not.toMatch(/\btee\b|set -[a-z]*x/);
+  });
+
+  it("`pull` : échec si l'auto-déploiement reste actif, avertissement s'il n'est pas exposé", () => {
+    expect(b).toContain('case "$(jq -r .auto <<<"$apres")" in');
+    expect(b).toMatch(/true\) echo "::error::[^\n]*exit 1 ;;/);
+    expect(b).toMatch(/\*\) echo "::warning::[^\n]*non exposé/);
+  });
+});
+
 describe("sans WORKER_PAR_IMAGE, rien ne change en production", () => {
   const w = texteJob(WORKFLOW, "deploy_worker");
   const prete = etapes(w).find((e) => e.includes("Image du worker prête")) ?? "";
@@ -194,5 +228,10 @@ describe("sans WORKER_PAR_IMAGE, rien ne change en production", () => {
     expect(code("inchangee")).toBe(0);
     expect(code("absente")).toBe(1);
     expect(code("")).toBe(1);
+    expect(code("illisible")).toBe(1);
+    expect(code("autre")).toBe(1);
+    expect(prete).toContain("Site illisible");
+    expect(prete).toContain("Image du worker absente");
+    expect(prete).toContain("gh workflow run deploy-coolify.yml --ref main");
   });
 });
