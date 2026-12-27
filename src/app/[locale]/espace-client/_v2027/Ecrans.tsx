@@ -54,7 +54,7 @@ export function AccesInvalide2027({ patientez }: { patientez: boolean }) {
         titre={patientez ? "Réessayez dans une minute" : "Ce lien ne fonctionne plus"}
         phrase={
           patientez
-            ? "L’accès est momentanément limité. Attendez une minute, puis ouvrez de nouveau le lien reçu par e-mail."
+            ? "L’accès est momentanément limité. Ouvrez de nouveau le lien reçu par e-mail."
             : "Un lien ne sert qu’une fois et expire. Demandez-en un nouveau, il arrive par e-mail."
         }
       >

@@ -93,6 +93,12 @@ describe("contenu", () => {
     await expect(Entrer(args())).rejects.toThrow("vers /fr/espace-client/acces-invalide");
   });
 
+  it("limite atteinte : rouvrir le lien, sans délai annoncé dans la phrase", async () => {
+    const t = texte(await html(AccesInvalide, "patientez"));
+    expect(t).toContain("Ouvrez de nouveau le lien reçu par e-mail.");
+    expect(t).not.toContain("Attendez une minute");
+  });
+
   it("accueil sans session valide : demander un lien", async () => {
     d.session.mockResolvedValue(null);
     await expect(Accueil(args())).rejects.toThrow("vers /fr/espace-client/demander-acces");
