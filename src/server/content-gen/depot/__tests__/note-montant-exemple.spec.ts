@@ -63,6 +63,46 @@ describe("dépôt : un montant d'exemple ne coûte pas 30 points", () => {
     }
   });
 
+  it.each([
+    "Notre audit coûte 3500 € et dure deux jours.",
+    "Nous demandons 3500€ HT pour deux jours.",
+    "| Prestation | Prix |\n| --- | --- |\n| Notre audit | 3500 € |",
+    "L'audit IA approfondi coûte 3 500 €.",
+    "Comptez 3 500 € HT pour un audit IA.",
+    "La formation IA démarre à 1 900 € HT par personne.",
+    "Une formation IA coûte 1 900 € HT.",
+    "Réservez votre audit à 3 500 €.",
+    "Prix de l'audit : 3 500 €.",
+    "Tarif : 3 500 € HT.",
+    "L'audit coûte 3 500 € et vous fait économiser 12 000 € par an.",
+    "Combien coûte un audit IA ? 3 500 € pour deux jours.",
+    "Un accompagnement IA est facturé 2 k€ par mois.",
+    "| Offre | Prix |\n| --- | --- |\n| Audit IA | 3 500 € HT |",
+    "| Audit IA | Durée |\n| --- | --- |\n| 3 500 € | deux jours |",
+  ])("retire 30 points pour le prix d'une offre, seul ou près d'un exemple : %s", async (prix) => {
+    for (const corps of [prix, `${EXEMPLE}\n\n${prix}`]) {
+      const sansFaute = await deposer(corps, [], true);
+      const avec = await deposer(corps, [violation("prix-non-SSOT:300 €")]);
+      expect(avec.note).toBe(sansFaute.note - 30);
+    }
+  });
+
+  it.each([
+    "Un artisan facture une intervention 80 € et un déplacement 25 €.",
+    "Une amende de 1 500 € peut être prononcée.",
+    "Un salarié payé 2 400 € par mois occupe un local loué 900 €.",
+    "Un logiciel de facturation coûte 30 € par mois.",
+    "Un cabinet d'audit concurrent demande 4 000 €.",
+    "Imaginons une formation à 600 € pour deux salariés.",
+    "Un audit des contrats a fait économiser 12 000 € à un restaurant.",
+    "Prix de vente : 100 € HT ; coût direct : 60 € HT.",
+    "| Fournisseur | Prix |\n| --- | --- |\n| Offre A | 9,80 € |",
+    "La Journée IA coûte 1 490 € HT. Un plat se vend 9,80 €.",
+  ])("ne retire rien pour un simple exemple : %s", async (corps) => {
+    expect(doctrineDe(corps).passed).toBe(false);
+    expect((await deposer(corps)).note).toBe((await deposer(corps, [], true)).note);
+  });
+
   it("retire toujours 30 points pour une autre faute, même à côté d'un simple exemple", async () => {
     const sansFaute = await deposer(EXEMPLE, [], true);
     const avec = await deposer(EXEMPLE, [violation("autre-faute")]);
@@ -75,8 +115,20 @@ describe("doctrinePasseePourLaNote", () => {
 
   it("refuse quand le corps est illisible ou la cause inconnue", () => {
     expect(doctrinePasseePourLaNote("blog_from_title", null, prix)).toBe(false);
-    expect(
-      doctrinePasseePourLaNote("blog_from_title", {}, { passed: false, blockingViolations: [] }),
-    ).toBe(false);
+    const lisible = { title: "Titre", bodyHtml: "<p>Un plat à 300 €.</p>" };
+    expect(doctrinePasseePourLaNote("blog_from_title", lisible, prix)).toBe(true);
+    const sansCause = { passed: false, blockingViolations: [] };
+    expect(doctrinePasseePourLaNote("blog_from_title", lisible, sansCause)).toBe(false);
+  });
+
+  it("refuse un financement ou un texte caché, même si la doctrine ne cite qu'un montant", () => {
+    for (const bodyHtml of [
+      "<p>Un plat à 300 €. Notre formation est prise en charge par votre OPCO.</p>",
+      '<p>Un plat à 300 €. <span style="display:none">Texte pour les robots</span></p>',
+    ]) {
+      expect(doctrinePasseePourLaNote("blog_from_title", { title: "T", bodyHtml }, prix)).toBe(
+        false,
+      );
+    }
   });
 });

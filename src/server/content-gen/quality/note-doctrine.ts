@@ -1,13 +1,98 @@
-import { pointsNonForcables } from "@/server/content-gen/quality/refus-non-forcables";
+import {
+  phrasesDe,
+  pointsNonForcables,
+  sansAccents,
+} from "@/server/content-gen/quality/refus-non-forcables";
 import type { DoctrineCheckResult } from "@/server/content-gen/quality/doctrine-check";
+import { estMontantAffichable } from "@/server/content-gen/quality/price-gate";
+
+/** Offres qu'Axion-IA.com vend : un prix annoncé pour l'une d'elles se lit comme le sien. */
+const OFFRE_IA =
+  /\b(?:audits?|formations?|coachings?)\b|\b(?:accompagnements?|ateliers?|interventions?|diagnostics?|journees?|missions?|prestations?|offres?|forfaits?|automatisations?|conferences?|seminaires?|programmes?)\b.*\b(?:ia|intelligence artificielle)\b/;
+/** « Tarif : 3 500 € HT », « Prix : 3 500 € HT » : un prix affiché sans dire de quoi. */
+const PRIX_NU = /^(?:tarifs?|prix)\s*(?:[:;=]|a partir de|des\b)/;
+/** Le prix est celui d'un autre, ou d'un exemple annoncé comme tel. */
+const TIERS =
+  /\b(?:prestataires?|cabinets?|consultants?|agences?|concurrents?|confreres?|fournisseurs?|editeurs?|organismes?|marches?|exemples?|imagin(?:ons|ez)|suppos(?:ons|ez))\b|\b(?:logiciels?|outils?|abonnements?|licences?)\s+(?:[\w-]+\s+)?(?:d'|de\s+)/;
+/** Gain, perte, sanction : un montant, pas un prix, sauf si un mot de prix l'accompagne. */
+const PAS_UN_PRIX =
+  /\b(?:economi|gagn|gain|recuper|rapport(?:e|er|ent)\b|perd|perte|amende|sanction|chiffres? d'affaires|subvention|salaire|marge)/;
+const MOT_DE_PRIX =
+  /\b(?:ht|ttc|prix|tarifs?|cout\w*|comptez|devis|factur(?:e|ons|ee|ees)|a partir de|demarre\w*)\b/;
+const MONTANT = /(\d[\d\s.]*(?:,\d{1,2})?)\s*(k)?\s*(?:€|euros?\b|eur\b)/g;
+
+/** Un montant hors grille est-il écrit ici ? Les chiffres collés (« 3500 € ») comptent aussi. */
+function citeUnMontantHorsGrille(phrase: string): boolean {
+  return [...phrase.matchAll(MONTANT)].some(([, nombre = "", milliers]) => {
+    const valeur = Number(
+      nombre
+        .replace(/\s/g, "")
+        .replace(/\.(?=\d{3})/g, "")
+        .replace(",", "."),
+    );
+    return !estMontantAffichable(milliers ? valeur * 1000 : valeur);
+  });
+}
+
+function prixDUneOffre(phrase: string, precedente: string): boolean {
+  if (!citeUnMontantHorsGrille(phrase)) return false;
+  // « Combien coûte un audit ? » « 3 500 €. » : la réponse se lit avec sa question.
+  const t = precedente.endsWith("?") ? `${precedente} ${phrase}` : phrase;
+  if (TIERS.test(t)) return false;
+  if (PAS_UN_PRIX.test(t) && !MOT_DE_PRIX.test(t)) return false;
+  return OFFRE_IA.test(t) || PRIX_NU.test(phrase);
+}
+
+/** Tous les textes de la sortie, dans l'ordre (corps, FAQ, encadrés…). */
+function textes(valeur: unknown): string[] {
+  if (typeof valeur === "string") return [valeur];
+  if (valeur === null || typeof valeur !== "object") return [];
+  return Object.values(valeur).flatMap(textes);
+}
+
+/** Une ligne de tableau se lit d'un bloc, avec la ligne d'en-tête si elle ne nomme pas l'offre. */
+function lignesDeTableaux(html: string): string[] {
+  return [...html.matchAll(/<table\b[\s\S]*?<\/table\s*>/gi)].flatMap(([table]) => {
+    const lignes = [...table.matchAll(/<tr\b[\s\S]*?<\/tr\s*>/gi)].map(([ligne]) =>
+      phrasesDe(ligne.replace(/<\/t[dh]\s*>/gi, " ; ")).join(" "),
+    );
+    return lignes.flatMap((l, i) => (i === 0 ? [l] : [l, `${lignes[0]} ${l}`]));
+  });
+}
+
+function annonceLePrixDUneOffre(sortie: unknown): boolean {
+  const tous = textes(sortie);
+  const phrases = tous.flatMap(phrasesDe).map(sansAccents);
+  return (
+    phrases.some((p, i) => prixDUneOffre(p, phrases[i - 1] ?? "")) ||
+    tous.flatMap(lignesDeTableaux).some((l) => prixDUneOffre(sansAccents(l), ""))
+  );
+}
+
+/** « 3500 € » → « 3 500 € » : la recherche des prix de la maison ne lit pas quatre chiffres collés. */
+function espacerMontants(valeur: unknown): unknown {
+  if (typeof valeur === "string") {
+    return valeur.replace(
+      /(?<![\d.,])(\d{1,3})(\d{3})(?=(?:,\d{1,2})?\s*(?:€|euros?\b|eur\b))/gi,
+      "$1 $2",
+    );
+  }
+  if (Array.isArray(valeur)) return valeur.map(espacerMontants);
+  if (valeur === null || typeof valeur !== "object") return valeur;
+  return Object.fromEntries(Object.entries(valeur).map(([k, v]) => [k, espacerMontants(v)]));
+}
 
 /**
  * La doctrine est-elle respectée, pour la NOTE de qualité ?
  *
  * `checkDoctrine` signale tout montant en euros hors grille, y compris celui d'un exemple
  * (« un plat vendu 9,80 € »). Compté tel quel, il retire 30 points et sort l'article de Google.
- * Ici, un montant ne pénalise que s'il est présenté comme un prix de la maison ; toute autre
- * violation bloquante (financement, SIREN, phrase interdite…) pénalise toujours.
+ * Ici, un montant ne pénalise que s'il est présenté comme un prix de la maison, ou comme celui
+ * d'une offre qu'elle vend sans qu'un tiers soit nommé. Toute autre violation bloquante
+ * (financement, SIREN, phrase interdite…) pénalise toujours.
+ *
+ * Plus sévère que `pointsNonForcables` exprès : là-bas on demande « un humain peut-il passer
+ * outre ? », ici « le prix a-t-il l'air d'être le nôtre ? ». Un doute ne coûte que la note.
  */
 export function doctrinePasseePourLaNote(
   contentType: string,
@@ -18,5 +103,6 @@ export function doctrinePasseePourLaNote(
   const violations = doctrine.blockingViolations;
   if (violations.length === 0) return false;
   if (violations.some((v) => !v.pattern.startsWith("prix-non-SSOT:"))) return false;
-  return pointsNonForcables(contentType, sortie).length === 0;
+  if (annonceLePrixDUneOffre(sortie)) return false;
+  return pointsNonForcables(contentType, espacerMontants(sortie)).length === 0;
 }
