@@ -19,7 +19,8 @@
  */
 import type { Prisma } from "../../../../prisma/generated/client";
 import { refusDePublication } from "./adresse-finale";
-import { derogationEnBase, porteMarqueDerogation } from "./derogation-totale";
+import { derogationEnBase, MARQUEUR_DEROGATION, porteMarqueDerogation } from "./derogation-totale";
+import { estEnQuarantaine, STATUTS_QUARANTAINE } from "./motifs-retenue";
 import { CLE_RETOUCHE_CHARGEE_LE } from "./marqueur-retouche";
 import {
   enqueuePublish,
@@ -55,17 +56,23 @@ function actualitePerimee(maintenant: Date): Prisma.ContentGenJobWhereInput {
 
 const STATUTS_JOB = ["needs_review", "approved", "publishing"] as const;
 
-/** Fiches PUBLIABLES : actualités de plus de 7 jours exclues. */
+/**
+ * Fiches PUBLIABLES : actualités de plus de 7 jours exclues. Un job en quarantaine n'est repris que
+ * si la fiche porte la marque de « Publier quand même » (la trace est ensuite relue en base).
+ */
 export function conditionFichesARattraper(
   maintenant: Date = new Date(),
 ): Prisma.ReviewQueueWhereInput {
+  const job = { outputBlogPostId: null, NOT: actualitePerimee(maintenant) };
   return {
     ...baseCondition(maintenant),
-    job: {
-      status: { in: [...STATUTS_JOB] },
-      outputBlogPostId: null,
-      NOT: actualitePerimee(maintenant),
-    },
+    OR: [
+      { job: { ...job, status: { in: [...STATUTS_JOB] } } },
+      {
+        reviewNotes: { startsWith: MARQUEUR_DEROGATION },
+        job: { ...job, status: { in: [...STATUTS_QUARANTAINE] } },
+      },
+    ],
   };
 }
 
@@ -98,7 +105,13 @@ export interface LigneBrute {
   id: string;
   jobId: string;
   reviewNotes?: string | null;
-  job: { contentType: string; createdAt: Date; inputPayload?: unknown; outputJsonRaw: unknown };
+  job: {
+    contentType: string;
+    createdAt: Date;
+    status?: string;
+    inputPayload?: unknown;
+    outputJsonRaw: unknown;
+  };
 }
 
 export interface PortRattrapage {
@@ -110,7 +123,13 @@ export interface PortRattrapage {
         jobId: true;
         reviewNotes: true;
         job: {
-          select: { contentType: true; createdAt: true; inputPayload: true; outputJsonRaw: true };
+          select: {
+            contentType: true;
+            createdAt: true;
+            status: true;
+            inputPayload: true;
+            outputJsonRaw: true;
+          };
         };
       };
       orderBy: { reviewedAt: "asc" };
@@ -164,7 +183,13 @@ async function listerBrut(
       jobId: true,
       reviewNotes: true,
       job: {
-        select: { contentType: true, createdAt: true, inputPayload: true, outputJsonRaw: true },
+        select: {
+          contentType: true,
+          createdAt: true,
+          status: true,
+          inputPayload: true,
+          outputJsonRaw: true,
+        },
       },
     },
     orderBy: { reviewedAt: "asc" },
@@ -319,6 +344,8 @@ export async function rattraperPublications(
       const { job, jobId, reviewNotes } = fiches[i]!;
       // « Publier quand même » : la dérogation, relue en base, suit la fiche remise en file.
       const derogee = porteMarqueDerogation(reviewNotes) && (await derogation(id));
+      // Quarantaine sans trace de dérogation en base : rien n'est enfilé ni modifié.
+      if (!derogee && estEnQuarantaine(fiches[i]!.job.status)) continue;
       const interdit = derogee
         ? null
         : refusDePublication({ ...job, id: jobId, inputPayload: job.inputPayload });

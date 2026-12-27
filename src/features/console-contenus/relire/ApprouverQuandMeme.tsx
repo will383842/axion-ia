@@ -10,7 +10,7 @@ import {
 } from "@/server/content-gen/approbation-forcee";
 import { approuverEnForcantDepuisConsole } from "./actions";
 import type { FicheARelire } from "./donnees";
-import type { MessageRelire } from "./message";
+import { NOTE_DELAI_PUBLICATION, type MessageRelire } from "./message";
 
 /** Vrai si la ligne porte un refus : retenue de la porte, ou refus de la dernière décision sur cette fiche. */
 export function ficheAUnRefus(
@@ -53,7 +53,9 @@ export function ApprouverQuandMeme({
               fiche déjà traitée. Votre identité, la date, votre motif et les problèmes sont
               enregistrés.
             </p>
-            {fiche.problemes && fiche.problemes.length > 0 ? (
+            {fiche.problemes === undefined ? (
+              <p>Contrôle impossible à lire : problèmes du texte.</p>
+            ) : fiche.problemes.length > 0 ? (
               <ul>
                 {fiche.problemes.map((p) => (
                   <li key={p}>{p}</li>
@@ -95,6 +97,7 @@ export function ApprouverQuandMeme({
         >
           {superAdmin ? "Publier quand même" : "Oui, approuver et publier"}
         </SubmitButton>
+        {superAdmin ? <p>{NOTE_DELAI_PUBLICATION}</p> : null}
       </form>
     </details>
   );

@@ -1,4 +1,5 @@
-// Fiches en attente SOUS le seuil de qualité (lot L2 de F156), section `#bloques`.
+// Fiches en attente SOUS le seuil de qualité (lot L2 de F156), section `#bloques` ; pour le
+// super_admin, aussi les fiches dont le job est en quarantaine.
 // Pas d'« Approuver » ordinaire ici : `approveReview` le refuserait. On lit pourquoi (sur place), on peut
 // « Approuver quand même » (C52, une confirmation) ou écarter la fiche (motif obligatoire, confirmation). Aucune action de masse.
 // Pas de bouton « Réécrire » (présent sur la maquette) : la seule action de régénération du dépôt,
@@ -62,7 +63,7 @@ export function Bloques({
                   fiche={f}
                   maintenant={maintenant}
                   bloque
-                  motif={`note sous le seuil de ${seuil}/100`}
+                  motif={f.quarantaine ?? `note sous le seuil de ${seuil}/100`}
                 />
                 {f.retenuePorte ? (
                   <p className="cc-relire-porte">{retenueLisible(f.retenuePorte)}</p>
@@ -74,9 +75,11 @@ export function Bloques({
                     Voir pourquoi<span className="cc-sr"> « {f.titre} »</span>
                   </summary>
                   <p className="cc-relire-pourquoi">
-                    {f.retenuePorte
-                      ? retenueLisible(f.retenuePorte)
-                      : `La note qualité (${f.note ?? "inconnue"}/100) est sous le seuil de ${seuil}/100.`}
+                    {f.quarantaine
+                      ? "Le contrôle qualité a rejeté ce texte : il est en quarantaine."
+                      : f.retenuePorte
+                        ? retenueLisible(f.retenuePorte)
+                        : `La note qualité (${f.note ?? "inconnue"}/100) est sous le seuil de ${seuil}/100.`}
                   </p>
                   <Link
                     className="cc-btn cc-btn-s cc-sm cc-relire-btn"

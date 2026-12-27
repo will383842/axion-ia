@@ -12,13 +12,16 @@ import { readContentGenConfigDirect } from "@/server/content-gen/config-store";
 import { seuilMinDepuisReglage } from "@/server/content-gen/quality/reglages-boucle-defauts";
 import { peutEcrire } from "@/server/auth/habilitations";
 import { Cadre, compterARelire } from "@/features/console-contenus/contrat-serveur";
-import { filtreARelire } from "@/features/console-contenus/compteurs-donnees";
+import {
+  filtreARelire,
+  filtreQuarantaineARelire,
+} from "@/features/console-contenus/compteurs-donnees";
+import { listerProblemesDesFiches } from "@/server/content-gen/publication/problemes-fiches";
 import { lienConsole } from "@/features/console-contenus/liens";
 import { Bloques } from "@/features/console-contenus/relire/Bloques";
 import { BandeauMessage, Liste } from "@/features/console-contenus/relire/Liste";
 import {
   FILTRES,
-  avecProblemes,
   compterParFamille,
   estSousSeuil,
   ficheDepuisLigne,
@@ -39,12 +42,9 @@ const MAX_FICHES = 500;
 
 // Aucune erreur n'est avalée : une panne de base remonte à `error.tsx` de la console.
 // Même définition de « à relire » que la pastille du menu : `filtreARelire()`.
-async function lireFiches(
-  superAdmin: boolean,
-  seuil: number,
-): Promise<ReadonlyArray<FicheARelire>> {
-  const jobs = await prisma.contentGenJob.findMany({
-    where: filtreARelire(),
+function lireJobs(where: ReturnType<typeof filtreARelire>) {
+  return prisma.contentGenJob.findMany({
+    where,
     orderBy: { createdAt: "desc" },
     take: MAX_FICHES,
     select: {
@@ -59,9 +59,35 @@ async function lireFiches(
       reviewQueue: { select: { id: true, status: true } },
       errorMessage: true,
       inputPayload: true,
+      status: true,
+      outputBlogPostId: true,
     },
   });
-  return jobs.map((j) => (superAdmin ? avecProblemes(j, seuil) : ficheDepuisLigne(j)));
+}
+
+/** Fiches à relire et, pour le super_admin, fiches en quarantaine, avec leurs problèmes. */
+async function lireFiches(superAdmin: boolean, seuil: number) {
+  const [jobs, quarantaine] = await Promise.all([
+    lireJobs(filtreARelire()),
+    superAdmin ? lireJobs(filtreQuarantaineARelire()) : Promise.resolve([]),
+  ]);
+  // Une lecture GROUPÉE pour toute la page (aucune requête par ligne).
+  const problemes = superAdmin
+    ? await listerProblemesDesFiches(
+        [...jobs, ...quarantaine].flatMap((j) =>
+          j.reviewQueue?.status === "pending"
+            ? [{ ...j, reviewId: j.reviewQueue.id, jobId: j.id }]
+            : [],
+        ),
+        { seuil },
+      )
+    : new Map<string, string[]>();
+  const fiche = (j: (typeof jobs)[number]): FicheARelire => {
+    const f = ficheDepuisLigne(j);
+    const liste = f.reviewId ? problemes.get(f.reviewId) : undefined;
+    return liste ? { ...f, problemes: liste } : f;
+  };
+  return { toutes: jobs.map(fiche), enQuarantaine: quarantaine.map(fiche) };
 }
 
 export default async function PageARelire({
@@ -83,10 +109,16 @@ export default async function PageARelire({
   const reglage = await readContentGenConfigDirect<unknown>("quality_loop", {}).catch(() => ({}));
   const seuil = seuilMinDepuisReglage(reglage);
 
-  const [toutes, total] = await Promise.all([lireFiches(superAdmin, seuil), compterARelire()]);
+  const [{ toutes, enQuarantaine }, total] = await Promise.all([
+    lireFiches(superAdmin, seuil),
+    compterARelire(),
+  ]);
   const comptes = { ...compterParFamille(toutes), tous: total };
   const visibles = filtrer(toutes, filtre);
-  const bloquees = visibles.filter((f) => estSousSeuil(f.note, seuil));
+  const bloquees = [
+    ...visibles.filter((f) => estSousSeuil(f.note, seuil)),
+    ...filtrer(enQuarantaine, filtre),
+  ];
   const aRelire = visibles.filter((f) => !estSousSeuil(f.note, seuil));
 
   const message = lireMessage((await cookies()).get(COOKIE_MESSAGE)?.value);

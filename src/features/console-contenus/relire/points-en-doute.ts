@@ -2,6 +2,7 @@
 // tolérante de `outputJsonRaw` (anciens jobs sans ces champs, valeurs mal formées) : jamais
 // d'exception, jamais de HTML (le texte est rendu tel quel par React, donc échappé).
 
+import type { CodeInterdit } from "@/lib/contenu/interdits-publication";
 import { LIBELLES_CRITERES } from "@/server/content-gen/porte-qualite/libelles";
 import { faitsContredits } from "@/server/content-gen/approbation-forcee";
 import { formuleRefuseeEstBloquante } from "@/server/content-gen/brand/formules-refusees";
@@ -15,8 +16,45 @@ export interface PointEnDoute {
   readonly motif: string;
 }
 
+/** Un libellé par interdit de publication : un code neuf sans libellé ne compile pas. */
+const LIBELLES_INTERDITS: Readonly<Record<CodeInterdit, string>> = {
+  "mention-ia": "Mention indiquant que le texte est écrit par une IA",
+  "depuis-2023": "Date de création de l'entreprise annoncée",
+  "siren-espace": "Numéro d'entreprise écrit dans le texte",
+  qualiopi: "Mention de Qualiopi",
+  cpf: "Mention du CPF",
+  "financement-100": "Promesse de financement à 100 %",
+  "financement-public": "Mention d'un financement public",
+  "numero-legal": "Numéro administratif écrit dans le texte",
+  partenariat: "Partenariat ou certification qui n'existe pas",
+  "temoignage-axion": "Témoignage présenté comme réel",
+  "citation-temoin": "Citation d'un témoin inventé",
+  "stat-axion": "Chiffre présenté comme un résultat d'Axion-IA.com",
+  "ancrage-local": "Présence locale affirmée",
+  "promesse-garantie": "Promesse de résultat",
+  "faites-le-vous-meme": "Conseil de le faire sans aide",
+  "etiquette-tpe-pme": "Étiquette réductrice sur les TPE et PME",
+  "slogan-recopie": "Slogan recopié",
+  "reservation-paiement": "Réservation ou paiement en ligne annoncé",
+  "tva-non-facturee": "TVA annoncée comme non facturée",
+  "texte-admin": "Consigne interne restée dans le texte",
+  "frais-deplacement": "Annonce sur les frais de déplacement",
+  "prix-barre": "Prix barré ou remise affichée",
+  "frais-venue": "Annonce sur les frais de venue",
+  "multiple-garantie": "Multiple de gain garanti",
+  "seuil-garantie-euros": "Seuil de garantie chiffré en euros",
+  "preuve-sociale-vague": "Preuve sociale vague, sans source",
+  "faux-client": "Client inventé",
+  "promesse-conformite": "Promesse de conformité",
+  "fausse-equipe-locale": "Équipe locale qui n'existe pas",
+  "superlatif-marche": "Superlatif sur le marché",
+  "ancienne-offre": "Ancienne offre citée",
+  "suppression-postes": "Suppression de postes annoncée",
+};
+
 /** Codes de la chaîne éditoriale et de la doctrine, en français simple. */
 const LIBELLES_CODES: Readonly<Record<string, string>> = {
+  ...LIBELLES_INTERDITS,
   affirmation_a_nuancer: "Affirmation à nuancer",
   arret_chaine: "La rédaction s'est arrêtée avant la fin",
   fait_non_source: "Un fait ou un chiffre n'a pas de source",
@@ -36,11 +74,13 @@ const LIBELLES_CODES: Readonly<Record<string, string>> = {
   conseil_faire_seul: "Conseil de le faire sans aide",
   longueur_hors_fourchette: "Longueur de l'article",
   "financement-interdit": "Financement interdit dans le texte",
+  "CPF-non-autorise": "Mention du CPF",
+  "partenariat-fabriqué": "Partenariat ou certification qui n'existe pas",
   "SIREN/SIRET/RCS": "Numéro d'entreprise écrit dans le texte",
   "AxionIA / Axion IA": "Nom de la marque mal écrit",
-  "temoignage-axion": "Témoignage présenté comme réel",
   "stat-fabriquée-Axion-IA": "Chiffre présenté comme un résultat d'Axion-IA.com",
-  "promesse-garantie": "Promesse de résultat",
+  "ancien-slogan": "Ancien slogan",
+  axionia_centric_ratio: "Le texte parle trop peu d'Axion-IA.com",
 };
 
 const A_VERIFIER = "Point à vérifier";
@@ -61,6 +101,9 @@ const estCodeBrut = (t: string): boolean => !/\s/.test(t) && /[_:/-]/.test(t);
 
 function libelleCode(code: string): string | undefined {
   if (code.startsWith("prix-non-SSOT")) return "Prix hors de la grille des tarifs";
+  if (code.startsWith("formule-refusee:")) {
+    return `Formule refusée « ${code.slice("formule-refusee:".length)} »`;
+  }
   return LIBELLES_CODES[code] ?? LIBELLES_CRITERES[code];
 }
 
@@ -194,7 +237,11 @@ export function problemesAvantPublication(
     if (dejaDit && /financement|cpf|qualiopi/i.test(v.code)) continue;
     points.push({
       phrase: v.extrait || null,
-      motif: `Interdit de publication : ${libelleCode(v.code) ?? v.code}`,
+      // Code inconnu : une phrase de la liste des formules refusées en base, sinon un code interne.
+      motif: `Interdit de publication : ${
+        libelleCode(v.code) ??
+        (estCodeBrut(v.code) ? "règle de la marque non respectée" : `formule « ${v.code} »`)
+      }`,
     });
   }
   if (contexte.porte) points.push({ phrase: null, motif: contexte.porte });
@@ -205,7 +252,12 @@ export function problemesAvantPublication(
       motif: `Note qualité ${note}/100, sous le seuil de ${contexte.seuil}/100`,
     });
   }
-  if (note !== undefined && (note === null || note < NOTE_INDEXATION)) {
+  // Une actualité n'est pas soumise à la barrière de note (`indexabilite-article`).
+  if (
+    contentType !== "blog_from_rss" &&
+    note !== undefined &&
+    (note === null || note < NOTE_INDEXATION)
+  ) {
     points.push({
       phrase: null,
       motif: `Note absente ou sous ${NOTE_INDEXATION}/100 : la page sera en ligne mais Google ne la montrera pas`,

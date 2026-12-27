@@ -25,7 +25,8 @@ vi.mock("@/components/admin/content-gen/SubmitButton", () => ({
 
 import { ApprouverQuandMeme } from "../ApprouverQuandMeme";
 import { approuverEnForcantDepuisConsole } from "../actions";
-import { avecProblemes, type LigneBrute } from "../donnees";
+import { ficheDepuisLigne, type LigneBrute } from "../donnees";
+import { enPhrases, problemesAvantPublication } from "../points-en-doute";
 
 const ligne = {
   id: "job1",
@@ -38,6 +39,16 @@ const ligne = {
   campaign: null,
   reviewQueue: { id: "r1", status: "pending" },
 } as LigneBrute;
+
+const avecProblemes = (l: LigneBrute, seuil: number) => ({
+  ...ficheDepuisLigne(l),
+  problemes: enPhrases(
+    problemesAvantPublication(l.contentType, l.outputJsonRaw, null, {
+      note: l.qualityScore,
+      seuil,
+    }),
+  ),
+});
 
 const formulaire = (champs: Record<string, string>) => {
   const f = new FormData();
@@ -86,5 +97,12 @@ describe("formulaire", () => {
     expect(action).toHaveBeenLastCalledWith("r1", "Motif assez long", undefined, true);
     await approuverEnForcantDepuisConsole(formulaire({}));
     expect(action).toHaveBeenLastCalledWith("r1", "Motif assez long", undefined);
+  });
+});
+
+describe("retour visible après « Publier quand même »", () => {
+  it("le message posé hors du formulaire dit que l'article part en publication", async () => {
+    await approuverEnForcantDepuisConsole(formulaire({ derogation: "oui", confirme: "oui" }));
+    expect(JSON.stringify(poser.mock.calls)).toContain("L'article part en publication.");
   });
 });

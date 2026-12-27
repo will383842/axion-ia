@@ -29,6 +29,7 @@ import {
   CONSIGNE_MIN,
   COOKIE_MESSAGE,
   MESSAGE_ECHEC,
+  MESSAGE_PART_EN_PUBLICATION,
   MESSAGE_ROLE_LECTURE,
   type MessageRelire,
 } from "./message";
@@ -161,6 +162,8 @@ export async function approuverEnForcantDepuisConsole(formData: FormData): Promi
       derogation
         ? approveReviewEnForcant(id, motif, empreinte || undefined, true)
         : approveReviewEnForcant(id, motif, empreinte || undefined),
-    "Fiche approuvée en forçant : elle part en publication.",
+    derogation
+      ? MESSAGE_PART_EN_PUBLICATION
+      : "Fiche approuvée en forçant : elle part en publication.",
   );
 }

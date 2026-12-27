@@ -48,6 +48,11 @@ import { adresseFinale, refusDePublication } from "@/server/content-gen/publicat
 import { messageRefusNonForcable } from "@/server/content-gen/quality/refus-non-forcables";
 import { ligneNotesForme } from "@/server/content-gen/porte-qualite/decision-unique";
 import { estApprobationForcee } from "@/server/content-gen/approbation-forcee";
+import { adresseEstPrise } from "@/server/content-gen/publication/adresse-prise";
+import {
+  MESSAGE_QUARANTAINE,
+  PREFIXE_RETENUE_DOUBLON,
+} from "@/server/content-gen/publication/motifs-retenue";
 import { derogationEnBase } from "@/server/content-gen/publication/derogation-totale";
 import { refusFaitDementi } from "@/server/content-gen/faits-dementis";
 import { appliquerPointFinalPorte } from "@/server/content-gen/porte-qualite-point-final-io";
@@ -454,6 +459,37 @@ async function executePublishPipeline(
       translations: { where: { locale: "fr" }, take: 1, select: { slug: true } },
     },
   });
+
+  // Approbation d'une PERSONNE arrêtée par un doublon : rien n'est rejeté, la fiche revient « à
+  // relire » avec le motif, pour qu'elle puisse ensuite choisir « Publier quand même ».
+  const rendreARelire = async (cause: string): Promise<void> => {
+    const motif = `${PREFIXE_RETENUE_DOUBLON}${cause}`.slice(0, 500);
+    if (
+      !(await retenirJobSiInchange(cgJob, reviewQueueId, {
+        status: "needs_review",
+        errorMessage: motif,
+      }))
+    )
+      return;
+    await retirerFicheApprouvee(reviewQueueId, "pending", motif, ["approved", "promoted_t1"]);
+    await prisma.reviewQueue.updateMany({
+      where: { id: reviewQueueId, status: "pending" },
+      data: { reviewedBy: null, reviewedAt: null, promotedToTier1At: null },
+    });
+  };
+
+  // Rejet ferme du juge (quarantaine) : sa fiche n'existe que pour « Publier quand même ».
+  if (!existingArticle && cgJob.status === "quarantined_critical" && !derogation) {
+    await logStep(cgJob.id, "publish", `Publication refusée : ${MESSAGE_QUARANTAINE}`, {
+      issue: "quarantaine",
+      review_queue_id: reviewQueueId,
+    });
+    await retirerFicheApprouvee(reviewQueueId, "pending", `[quarantaine] ${MESSAGE_QUARANTAINE}`, [
+      "approved",
+      "promoted_t1",
+    ]);
+    return;
+  }
 
   // Un job annulé ne se publie pas : sans article existant, l'annulation vaut refus, sauf
   // approbation humaine POSTÉRIEURE à l'annulation. La fiche reste visible et relançable
@@ -1473,21 +1509,7 @@ async function executePublishPipeline(
   // REFRESH est intact (rename historisé géré plus bas). Une race rarissime
   // entre ce check et l'insert reste couverte par la contrainte DB.
   if (!refreshArticleId && !existingArticle) {
-    // Pris = slug d'un article existant OU ancien slug redirigé (301) : un
-    // doublon fusionné le 2026-09-26 ne doit pas renaître sous son ancienne URL.
-    const adressePrise = async (slug: string): Promise<boolean> => {
-      const [current, redirected] = await Promise.all([
-        prisma.articleTranslation.findFirst({
-          where: { locale: "fr", slug },
-          select: { id: true },
-        }),
-        prisma.articleSlugHistory.findFirst({
-          where: { oldLocale: "fr", oldSlug: slug },
-          select: { id: true },
-        }),
-      ]);
-      return Boolean(current ?? redirected);
-    };
+    const adressePrise = (slug: string) => adresseEstPrise(prisma, slug);
     let freeSlug = await resolveNewArticleSlug(slugCandidate, adressePrise);
     // Deux pages ne peuvent pas avoir la même adresse : avec la dérogation, adresse numérotée.
     if (!freeSlug && derogation && slugCandidate.trim().length > 0) {
@@ -1506,6 +1528,11 @@ async function executePublishPipeline(
         `Doublon refusé : le slug "${slugCandidate}" est déjà publié`,
         { slug: slugCandidate, duplicate: true },
       );
+      if (review.reviewedBy && !derogation) {
+        return rendreARelire(
+          `une autre page a déjà l'adresse « ${slugCandidate} ». « Publier quand même » publie à une adresse numérotée.`,
+        );
+      }
       await markPublishJobFailed(reviewQueueId, `duplicate_slug: ${slugCandidate}`);
       await retirerFicheApprouvee(reviewQueueId, "rejected", `[doublon de slug] ${slugCandidate}`);
       return;
@@ -1530,6 +1557,11 @@ async function executePublishPipeline(
         duplicate: true,
         regle: doublonSujet.regle,
       });
+      if (review.reviewedBy) {
+        return rendreARelire(
+          `ce sujet est déjà traité par un autre contenu. ${doublonSujet.detail}`,
+        );
+      }
       try {
         await prisma.contentGenJob.updateMany({
           where: {

@@ -3,9 +3,8 @@
 import { libelleRetenuePorte } from "@/server/content-gen/porte-qualite/libelles";
 import { empreinteSortie } from "@/server/content-gen/porte-qualite/empreinte";
 import { extractJobTitle } from "@/server/content-gen/shared/admin-labels";
-import { adresseFinale } from "@/server/content-gen/publication/adresse-finale";
 import { familleDe, type Famille } from "../famille";
-import { enPhrases, problemesAvantPublication } from "./points-en-doute";
+import { estEnQuarantaine } from "@/server/content-gen/publication/motifs-retenue";
 
 export type FiltreRelire = "tous" | "guides" | "villes" | "actualites";
 
@@ -44,6 +43,8 @@ export interface FicheARelire {
   readonly retenuePorte: string | null;
   /** « Publier quand même » (super_admin seulement) : problèmes à lire avant de confirmer. */
   readonly problemes?: ReadonlyArray<string>;
+  /** Job en quarantaine : motif affiché dans « Bloqués » (super_admin seulement). */
+  readonly quarantaine?: string;
 }
 
 /** Un job `needs_review` tel que la page le lit (voir `filtreARelire()`). */
@@ -60,6 +61,8 @@ export interface LigneBrute {
   /** Message du job (`porte_…` quand la porte a retenu la fiche). Absent chez un appelant ancien. */
   readonly errorMessage?: string | null;
   readonly inputPayload?: unknown;
+  readonly status?: string;
+  readonly outputBlogPostId?: string | null;
 }
 
 export function ficheDepuisLigne(l: LigneBrute): FicheARelire {
@@ -73,25 +76,8 @@ export function ficheDepuisLigne(l: LigneBrute): FicheARelire {
     creeLe: l.completedAt ?? l.createdAt,
     empreinte: empreinteSortie(l.outputJsonRaw),
     retenuePorte: libelleRetenuePorte(l.errorMessage),
+    ...(estEnQuarantaine(l.status) ? { quarantaine: "rejeté par le contrôle qualité" } : {}),
   };
-}
-
-/** La fiche avec ses problèmes (lecture pure, sans base), pour « Publier quand même ». */
-export function avecProblemes(l: LigneBrute, seuil: number): FicheARelire {
-  const fiche = ficheDepuisLigne(l);
-  if (!fiche.reviewId) return fiche;
-  const adresse = adresseFinale({
-    id: l.id,
-    contentType: l.contentType,
-    inputPayload: l.inputPayload,
-    outputJsonRaw: l.outputJsonRaw,
-  });
-  const points = problemesAvantPublication(l.contentType, l.outputJsonRaw, adresse, {
-    note: l.qualityScore,
-    seuil,
-    porte: fiche.retenuePorte,
-  });
-  return { ...fiche, problemes: enPhrases(points) };
 }
 
 export function filtrer(

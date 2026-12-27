@@ -27,7 +27,6 @@ import {
 } from "@/server/content-gen/quality/barrieres-publication";
 import {
   adresseCorrigee,
-  adresseFinale,
   garderAdresseCorrigee,
   refusDePublication,
   type JobAPublier,
@@ -100,10 +99,8 @@ import {
 } from "@/server/content-gen/approbation-forcee";
 import { refusFaitDementi } from "@/server/content-gen/faits-dementis";
 import { notesDerogation } from "@/server/content-gen/publication/derogation-totale";
-import {
-  enPhrases,
-  problemesAvantPublication,
-} from "@/features/console-contenus/relire/points-en-doute";
+import { listerProblemesDesFiches } from "@/server/content-gen/publication/problemes-fiches";
+import { MESSAGE_QUARANTAINE } from "@/server/content-gen/publication/motifs-retenue";
 import { marqueRelectureObligatoire } from "@/server/content-gen/quality/marque-relecture";
 import { formuleRefuseeEstBloquante } from "@/server/content-gen/brand/formules-refusees";
 import { requireAdmin } from "./_auth";
@@ -289,6 +286,12 @@ const STATUTS_JOB_EN_REECRITURE = [
   "quality_improving",
 ] as const;
 
+/** Statuts qu'aucune approbation SANS dérogation ne franchit (rejoués dans la requête atomique). */
+const STATUTS_JOB_NON_APPROUVABLES = [
+  ...STATUTS_JOB_EN_REECRITURE,
+  "quarantined_critical",
+] as const;
+
 const MESSAGE_REECRITURE_EN_COURS =
   "Ce texte est en cours de réécriture : attendez qu'il soit terminé, puis relisez-le.";
 
@@ -363,20 +366,26 @@ async function lireRefusFiche(
   });
   const statut = fiche?.job?.status;
   const reecriture =
-    typeof statut === "string" &&
-    (STATUTS_JOB_EN_REECRITURE as ReadonlyArray<string>).includes(statut)
-      ? MESSAGE_REECRITURE_EN_COURS
-      : null;
+    statut === "quarantined_critical"
+      ? MESSAGE_QUARANTAINE
+      : typeof statut === "string" &&
+          (STATUTS_JOB_EN_REECRITURE as ReadonlyArray<string>).includes(statut)
+        ? MESSAGE_REECRITURE_EN_COURS
+        : null;
   return { reecriture, texte: refusDuTexte(fiche?.job) };
 }
 
-/** Message à renvoyer (jamais levé) si le job de la fiche réécrit son texte, sinon `null`. */
-async function refusReecriture(id: string): Promise<string | null> {
+/**
+ * Message à renvoyer (jamais levé) si le job de la fiche réécrit son texte, ou s'il est en
+ * quarantaine (rejet du juge) hors « Publier quand même », sinon `null`.
+ */
+async function refusReecriture(id: string, sousDerogation = false): Promise<string | null> {
   const fiche = await prisma.reviewQueue.findUnique({
     where: { id },
     select: { job: { select: { status: true } } },
   });
   const statut = fiche?.job?.status;
+  if (statut === "quarantined_critical" && !sousDerogation) return MESSAGE_QUARANTAINE;
   return typeof statut === "string" &&
     (STATUTS_JOB_EN_REECRITURE as ReadonlyArray<string>).includes(statut)
     ? MESSAGE_REECRITURE_EN_COURS
@@ -529,7 +538,7 @@ export async function approveReview(
           id,
           status: "pending",
           job: {
-            status: { notIn: [...STATUTS_JOB_EN_REECRITURE] },
+            status: { notIn: [...STATUTS_JOB_NON_APPROUVABLES] },
             OR: [{ qualityScore: null }, { qualityScore: { gte: seuilBoucle } }],
           },
         },
@@ -682,7 +691,7 @@ export async function approveReviewMalgreReserves(
             id,
             status: "pending",
             job: {
-              status: { notIn: [...STATUTS_JOB_EN_REECRITURE] },
+              status: { notIn: [...STATUTS_JOB_NON_APPROUVABLES] },
               OR: [{ qualityScore: null }, { qualityScore: { gte: seuilBoucle } }],
             },
           },
@@ -886,7 +895,7 @@ export async function approveReviewMalgreScore(
           where: {
             id,
             status: "pending",
-            job: { status: { notIn: [...STATUTS_JOB_EN_REECRITURE] } },
+            job: { status: { notIn: [...STATUTS_JOB_NON_APPROUVABLES] } },
           },
           data: {
             status: "approved",
@@ -1062,7 +1071,7 @@ export async function bulkApproveReviews(
           status: "pending",
           job: {
             qualityScore: { gte: minScore },
-            status: { notIn: [...STATUTS_JOB_EN_REECRITURE] },
+            status: { notIn: [...STATUTS_JOB_NON_APPROUVABLES] },
           },
         },
         include: {
@@ -1151,7 +1160,7 @@ export async function bulkApproveReviews(
             where: {
               id: r.id,
               status: "pending",
-              job: { status: { notIn: [...STATUTS_JOB_EN_REECRITURE] } },
+              job: { status: { notIn: [...STATUTS_JOB_NON_APPROUVABLES] } },
             },
             data: {
               status: "approved",
@@ -1731,7 +1740,7 @@ export async function promoteToTier1(id: string): Promise<ResultatAction> {
                 ? avant.status
                 : { in: ["pending", "approved"] },
             job: {
-              status: { notIn: [...STATUTS_JOB_EN_REECRITURE] },
+              status: { notIn: [...STATUTS_JOB_NON_APPROUVABLES] },
               OR: [{ qualityScore: null }, { qualityScore: { gte: seuilBoucle } }],
             },
           },
@@ -1831,10 +1840,7 @@ function texteExiste(sortie: unknown): boolean {
   return typeof corps === "string" && corps.replace(/<[^>]*>/g, "").trim().length > 0;
 }
 
-/**
- * Tous les problèmes de contenu d'une fiche, en phrases. Aide à la décision et trace : une lecture
- * qui échoue retire sa ligne et le dit, elle ne bloque rien et ne lève jamais.
- */
+/** Les problèmes d'une fiche, par la MÊME fonction que les écrans (trace et refus). */
 async function listerProblemes(
   id: string,
   job:
@@ -1843,45 +1849,31 @@ async function listerProblemes(
         contentType?: string | null;
         inputPayload?: unknown;
         outputJsonRaw?: unknown;
+        outputBlogPostId?: string | null;
         qualityScore?: number | null;
+        errorMessage?: string | null;
       }
     | null
     | undefined,
 ): Promise<string[]> {
   if (!job) return [];
-  const nonLus: string[] = [];
-  const lire = async <T>(quoi: string, f: () => Promise<T>): Promise<T | null> => {
-    try {
-      return await f();
-    } catch (e) {
-      nonLus.push(`Contrôle impossible à lire : ${quoi}`);
-      console.warn(`[review] ${quoi} illisible:`, e instanceof Error ? e.message : String(e));
-      return null;
-    }
-  };
-  const contentType = job.contentType ?? "";
-  const dementi = await lire("faits démentis", () => refusFaitDementi(prisma, id));
-  const porte = await lire("porte qualité", () => porteABlancPourFiche(id));
-  const seuil = await lire("seuil de la note", () => lireSeuilBoucle());
-  const points = await lire("contrôles du texte", async () =>
-    problemesAvantPublication(
-      contentType,
-      job.outputJsonRaw,
-      adresseFinale({
-        contentType,
-        id: job.id ?? id,
+  const seuil = await lireSeuilBoucle().catch(() => null);
+  const problemes = await listerProblemesDesFiches(
+    [
+      {
+        reviewId: id,
+        jobId: job.id ?? id,
+        contentType: job.contentType ?? "",
         inputPayload: job.inputPayload,
         outputJsonRaw: job.outputJsonRaw,
-      }),
-      {
-        note: job.qualityScore,
-        ...(seuil === null ? {} : { seuil }),
-        dementi,
-        porte: porte?.retenue ? porte.message : null,
+        outputBlogPostId: job.outputBlogPostId,
+        qualityScore: job.qualityScore,
+        errorMessage: job.errorMessage,
       },
-    ),
+    ],
+    { seuil },
   );
-  return [...enPhrases(points ?? []), ...nonLus];
+  return problemes.get(id) ?? [];
 }
 
 /**
@@ -1932,13 +1924,14 @@ export async function approveReviewEnForcant(
             outputJsonRaw: true,
             outputBlogPostId: true,
             qualityScore: true,
+            errorMessage: true,
           },
         },
       },
     });
     if (!review) throw new Error("review_not_found");
     if (review.status !== "pending") return ficheDejaTraitee();
-    const enReecriture = await refusReecriture(id);
+    const enReecriture = await refusReecriture(id, derogee);
     if (enReecriture) return { ok: false, message: enReecriture };
     const texteChange = refusTexteChange(empreinteTexteVu, review.job?.outputJsonRaw);
     if (texteChange) return { ok: false, message: texteChange };
@@ -2012,7 +2005,11 @@ export async function approveReviewEnForcant(
         where: {
           id,
           status: "pending",
-          job: { status: { notIn: [...STATUTS_JOB_EN_REECRITURE] } },
+          job: {
+            status: {
+              notIn: derogee ? [...STATUTS_JOB_EN_REECRITURE] : [...STATUTS_JOB_NON_APPROUVABLES],
+            },
+          },
         },
         data: {
           status: "approved",

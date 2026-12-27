@@ -33,13 +33,13 @@ import { lireIndexVersion, lireVersions } from "@/server/content-gen/correction/
 import { analyserReserves } from "@/server/content-gen/fact-check/derogation-reserves";
 import { readContentGenConfigDirect } from "@/server/content-gen/config-store";
 import { PointsEnDoute } from "@/features/console-contenus/relire/PointsEnDoute";
+import { pointsEnDoute } from "@/features/console-contenus/relire/points-en-doute";
 import {
-  enPhrases,
-  pointsEnDoute,
-  problemesAvantPublication,
-} from "@/features/console-contenus/relire/points-en-doute";
-import { refusFaitDementi } from "@/server/content-gen/faits-dementis";
-import { porteABlancPourFiche } from "@/server/content-gen/porte-qualite-a-blanc-io";
+  MESSAGE_PART_EN_PUBLICATION,
+  NOTE_DELAI_PUBLICATION,
+} from "@/features/console-contenus/relire/message";
+import { listerProblemesDesFiches } from "@/server/content-gen/publication/problemes-fiches";
+import { porteMarqueDerogation } from "@/server/content-gen/publication/derogation-totale";
 import { seuilMinDepuisReglage } from "@/server/content-gen/quality/reglages-boucle-defauts";
 import { FormulaireAvecRefus } from "@/components/admin/content-gen/FormulaireAvecRefus";
 import { BoutonRepasserPorte } from "@/components/admin/content-gen/BoutonRepasserPorte";
@@ -79,6 +79,7 @@ interface ReviewData {
     outputJsonRaw: unknown;
     qualityImprovementAttempts: number;
     outputBlogPostId?: string | null;
+    errorMessage?: string | null;
   };
 }
 
@@ -273,17 +274,19 @@ export async function ReviewDetailV2({ review }: Props): Promise<React.ReactElem
   // « Publier quand même » (super_admin) : la liste complète de ce que la publication ignorera.
   let problemes: string[] = [];
   if (estSuperAdmin && estEnAttente) {
-    const dementi = await refusFaitDementi(prisma, id).catch(() => null);
-    const porte = await porteABlancPourFiche(id).catch(() => null);
-    problemes = enPhrases(
-      problemesAvantPublication(review.job.contentType, review.job.outputJsonRaw, adresse, {
-        note: review.job.qualityScore,
-        seuil: seuilMin,
-        dementi,
-        porte: porte?.retenue ? porte.message : null,
-      }),
+    // Seuil illisible : la liste le dit (« Contrôle impossible à lire »).
+    const seuilLu = await readContentGenConfigDirect<unknown>("quality_loop", {})
+      .then(seuilMinDepuisReglage)
+      .catch(() => null);
+    const listes = await listerProblemesDesFiches(
+      [{ ...review.job, reviewId: id, jobId: review.jobId, inputPayload: review.job.inputPayload }],
+      { seuil: seuilLu },
     );
+    problemes = listes.get(id) ?? [];
   }
+  // Retour de « Publier quand même » : le formulaire est démonté dès que la fiche est approuvée.
+  const partEnPublication =
+    review.status === "approved" && !articleId && porteMarqueDerogation(review.reviewNotes);
   const sortieSansVersions: Record<string, unknown> =
     typeof review.job.outputJsonRaw === "object" &&
     review.job.outputJsonRaw !== null &&
@@ -314,6 +317,11 @@ export async function ReviewDetailV2({ review }: Props): Promise<React.ReactElem
 
   return (
     <AdminPageShell>
+      {partEnPublication ? (
+        <p role="status" className="admin-meta-block">
+          {MESSAGE_PART_EN_PUBLICATION} {NOTE_DELAI_PUBLICATION}
+        </p>
+      ) : null}
       <AdminPageHeader
         title={`Relecture · ${contentTypeLabelFr(review.job.contentType)}${review.job.anchorVilleSlug ? ` · ${review.job.anchorVilleSlug}` : ""}`}
         description={`Statut : ${REVIEW_STATUS_LABELS_FR[review.status as keyof typeof REVIEW_STATUS_LABELS_FR] ?? review.status} · Qualité ${review.job.qualityScore ?? "—"}/100 · SEO ${review.job.seoScore ?? "—"}/100`}
@@ -565,6 +573,7 @@ export async function ReviewDetailV2({ review }: Props): Promise<React.ReactElem
               <SubmitButton className="admin-button" pendingLabel="Publication…">
                 Publier quand même
               </SubmitButton>
+              <p className="admin-meta-block">{NOTE_DELAI_PUBLICATION}</p>
             </FormulaireAvecRefus>
           </details>
         ) : null}
