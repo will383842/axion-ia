@@ -39,6 +39,8 @@ import {
 } from "@/server/email-manuel/destinataires";
 import { prestationRefusee } from "@/server/email-manuel/projet";
 import { blocInformationPresent, informationDue } from "@/server/email-manuel/information";
+import { suivrePersonne } from "@/server/email-manuel/personne";
+import { suppressionDemandee } from "@/server/email-manuel/suppression-stagiaire";
 import { ficheDEssai } from "@/server/qualiopi/essai/fiche-d-essai";
 import { jetonOpposition } from "@/server/email/opposition-jeton";
 import { resoudrePiecesJointes } from "@/server/email/pieces-jointes";
@@ -346,10 +348,37 @@ export function adaptateurEmailManuel(payload: Record<string, unknown>) {
       if (await prestationRefusee(ligne.projetId, clientId)) {
         return echec(ligne.id, "la prestation n'est pas celle de ce client : rien n'est parti");
       }
+      // Toutes les adresses connues de la personne, anciennes comprises : même règle qu'à l'envoi.
+      const personne = await suivrePersonne({
+        empreintes: choix.flatMap((c) => c.empreintesDeLaPersonne),
+        contactId: duContact.contactId,
+        fiche: ligne,
+        adresses: [adresse],
+      });
+      if (personne === null) {
+        return echec(
+          ligne.id,
+          "impossible de vérifier toutes les adresses de cette personne : rien n'est parti",
+        );
+      }
+      const { empreintes } = personne;
+      if (await suppressionDemandee(personne.stagiaires)) {
+        return retenir(ligne.id, "retenu au départ : suppression demandée par un stagiaire");
+      }
+      if (personne.ficheVidee) {
+        return retenir(
+          ligne.id,
+          "retenu au départ : les informations sur cette personne ont été effacées",
+        );
+      }
       // Information due (art. 14) : sans origine connue (personne effacée, doute), rien ne part,
       // bloc présent ou non ; avec une origine, le rendu figé doit porter le bloc.
       // Jugé sur CE contact, comme à l'envoi.
-      const information = await informationDue({ ...duContact, clientId });
+      const information = await informationDue({
+        ...duContact,
+        empreintesDeLaPersonne: empreintes,
+        clientId,
+      });
       if (information.due && information.effacee) {
         return retenir(
           ligne.id,
@@ -362,7 +391,6 @@ export function adaptateurEmailManuel(payload: Record<string, unknown>) {
       ) {
         return retenir(ligne.id, "retenu au départ : information sur l'origine de l'adresse due");
       }
-      const empreintes = [...new Set(choix.flatMap((c) => c.empreintesDeLaPersonne))];
       const opposee = await prisma.emailOpposition.findFirst({
         where: { emailHash: { in: empreintes } },
         select: { id: true },

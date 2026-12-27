@@ -12,6 +12,7 @@
 
 import { useState, useTransition } from "react";
 
+import { BoutsEchelle, SigneNote } from "./EchelleNote";
 import {
   CLE_AMENAGEMENTS_UTILES,
   MESSAGE_AMENAGEMENTS_SANS_REPONSE,
@@ -82,7 +83,7 @@ export function SatisfactionPortailForm({
       {/* Note /5 */}
       <div>
         <p className="mb-2 text-sm text-gray-700">Votre satisfaction globale</p>
-        <div className="flex gap-1">
+        <div className="note-r flex gap-1">
           {[1, 2, 3, 4, 5].map((v) => (
             <button
               key={v}
@@ -90,17 +91,19 @@ export function SatisfactionPortailForm({
               onClick={() => setNote(v)}
               disabled={isPending}
               aria-label={`Note ${v} sur 5`}
+              aria-pressed={note === v}
               className={
                 "h-8 w-8 rounded text-xl transition-colors " +
                 (note !== null && v <= note
                   ? "text-amber-500"
-                  : "text-gray-300 hover:text-amber-400")
+                  : "text-border-field hover:text-amber-400")
               }
             >
-              ★
+              <SigneNote valeur={v} />
             </button>
           ))}
         </div>
+        <BoutsEchelle />
       </div>
 
       {questionAmenagements && (

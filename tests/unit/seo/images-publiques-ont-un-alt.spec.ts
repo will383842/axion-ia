@@ -15,6 +15,10 @@ const EXCLUS =
   /(\(admin\)|[\\/]components[\\/]admin[\\/]|[\\/]portail[\\/]|[\\/]server[\\/]|__tests__|\.(test|spec)\.)/;
 // Composants qui transmettent `alt` par un objet de props (vérifié : `alt` y est obligatoire).
 const PROPS_DEJA_TYPEES = new Set(["src/components/marketing/ZoomableImage.tsx"]);
+// Documents PDF : l'`Image` de `@react-pdf/renderer` n'a pas d'attribut `alt`. Hors du champ de cette garde.
+const DOCUMENTS_PDF = new Set([
+  "src/features/apporteurs-reseau/supports/rendu/carte-presentation.tsx",
+]);
 
 function fichiers(dir: string, out: string[] = []): string[] {
   for (const e of readdirSync(dir, { withFileTypes: true })) {
@@ -63,7 +67,7 @@ describe("images publiques : alt explicite", () => {
     const fautes: string[] = [];
     for (const f of fichiers(RACINE)) {
       const rel = f.slice(process.cwd().length + 1).replace(/\\/g, "/");
-      if (PROPS_DEJA_TYPEES.has(rel)) continue;
+      if (PROPS_DEJA_TYPEES.has(rel) || DOCUMENTS_PDF.has(rel)) continue;
       for (const l of imagesSansAlt(readFileSync(f, "utf8"))) fautes.push(`${rel}:${l}`);
     }
     expect(fautes).toEqual([]);

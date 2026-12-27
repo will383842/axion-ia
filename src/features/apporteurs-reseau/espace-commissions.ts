@@ -16,8 +16,9 @@ import { prisma } from "@/lib/prisma";
 import { detailExamenPresentations, type EtatExamenDetail } from "./examen-commission";
 import { signalerErreurReseau } from "./signaler";
 import { tableAbsente } from "./reservation-presentation";
-import { paiementIntegralLe } from "./paiement-integral";
+import { paiementIntegralLe, paiementsIntegrauxParFacture } from "./paiement-integral";
 import { PREFIXES_GEL_RECOMPTE } from "./challenge-regles";
+import { PREFIXE_MOTIF_ENCAISSEMENT_REJETE } from "./encaissement-rejete";
 import { facturesClientDesLignes } from "./prime-challenge";
 import {
   dateEmissionDeLaPiece,
@@ -88,6 +89,8 @@ export async function lireEspaceCommissions(
         litigeDepuis: true,
         verseeAt: true,
         majAt: true,
+        regleAppliquee: true,
+        motifNul: { select: { motif: true } },
         presentation: { select: { apporteurId: true } },
       },
     }),
@@ -135,6 +138,11 @@ export async function lireEspaceCommissions(
   const paiementsIntegraux = new Map<string, Date | null>();
   for (const [numero, factureIds] of parAutofacture)
     paiementsIntegraux.set(numero, await paiementIntegralLe(factureIds));
+
+  // « Pourquoi ce montant ? » : la date du paiement intégral de chaque commande, en une lecture.
+  const paiementsParFacture = await paiementsIntegrauxParFacture(
+    facturesClientDesLignes(mesCommissions.filter((c) => c.presentationId && !c.parrainage)),
+  );
 
   // Le régime de TVA FIGÉ de chaque pièce de CET apporteur : le virement affiché suit le PDF, pas la
   // fiche. Table absente : carte vide, repli sur la fiche.
@@ -207,6 +215,24 @@ export async function lireEspaceCommissions(
         ).map((c) => c.id),
   );
 
+  // Suspendue par un paiement rejeté (3-G3) ? Identifiants seuls, lus seulement s'il y a une ligne
+  // suspendue : une contestation du client se dit autrement.
+  const suspenduesIds = mesCommissions.flatMap((c) => (c.litigeDepuis ? [c.id] : []));
+  const rejetees = new Set(
+    suspenduesIds.length === 0
+      ? []
+      : (
+          await prisma.commissionApporteur.findMany({
+            where: {
+              apporteurId,
+              id: { in: suspenduesIds },
+              litigeMotif: { startsWith: PREFIXE_MOTIF_ENCAISSEMENT_REJETE },
+            },
+            select: { id: true },
+          })
+        ).map((c) => c.id),
+  );
+
   const vue = assemblerEspaceCommissions({
     apporteurId,
     presentationsSuspendues,
@@ -227,9 +253,13 @@ export async function lireEspaceCommissions(
     maintenant,
     presentations: mesPresentations,
     reservations,
-    commissions: mesCommissions.map(({ presentation, factureId: _factureId, ...c }) => ({
+    examenIllisible: lectureExamenEnPanne,
+    commissions: mesCommissions.map(({ presentation, factureId, motifNul, ...c }) => ({
       ...c,
+      motifNul: motifNul?.motif ?? null,
+      paiementIntegralLe: paiementsParFacture.get(factureId) ?? null,
       geleeParRecompte: geleesParRecompte.has(c.id),
+      rejetBancaire: rejetees.has(c.id),
       presentationApporteurId: presentation?.apporteurId ?? null,
     })),
     tronque,

@@ -49,7 +49,7 @@ import { ficheDepuisMembre } from "@/lib/equipe/depuis-membre";
 import { membresIndexablesEquipe } from "@/lib/equipe/hub";
 import { generiquesIndexables, listFichesProvisoires } from "@/lib/equipe/provisoire-lecture";
 import { dateMajPageGenerique } from "@/lib/equipe/revision-generique";
-import { dateRevisionFondateur } from "@/lib/equipe/date-fondateur";
+import { dateRevisionFondateur, lastmodFicheFondateur } from "@/lib/equipe/date-fondateur";
 import { videosPubliees } from "@/server/videos/lecture";
 import { derniereModification } from "@/server/videos/sitemap";
 import { TOUR_PUBLIC } from "@/features/tour-de-france/visibilite";
@@ -430,7 +430,7 @@ export async function GET(req?: Request): Promise<Response> {
     }
   }
 
-  // Fiches de l'équipe indexables (même filtre que le plan des pages) ; lecture tolérante aux stubs et aux pannes.
+  // Fiches de l'équipe indexables (même filtre que `equipe.xml`) ; lecture tolérante aux stubs et aux pannes.
   let fichesEquipe: Array<{ updatedAt: Date; avecPhoto: boolean }> = [];
   try {
     fichesEquipe = membresIndexablesEquipe(await listPublishedMembers()).map((m) => ({
@@ -544,7 +544,7 @@ export async function GET(req?: Request): Promise<Response> {
         null,
       );
       lm ??= lastmodForGeneratedId(String(id), lastmods);
-      // Les fiches de l'équipe sont dans le plan « pages » : il suit la plus récente, jamais dans le futur.
+      // Le hub /equipe (plan « pages ») change avec les fiches : le plan suit la plus récente, jamais dans le futur.
       if (String(id) === "pages") {
         const recent = plusRecent(fichesEquipe);
         if (recent && recent.toISOString() > lm) lm = recent.toISOString();
@@ -555,6 +555,7 @@ export async function GET(req?: Request): Promise<Response> {
 
   const isoEquipe = (l: ReadonlyArray<{ updatedAt: Date }>) =>
     (plusRecent(l) ?? new Date(lastmods.fallback)).toISOString();
+  const dateFicheFondateur = await lastmodFicheFondateur();
   const dateDe = (path: string): string | null => {
     const lue = datesLues.get(path);
     if (lue !== undefined) return lue;
@@ -563,11 +564,7 @@ export async function GET(req?: Request): Promise<Response> {
         return lastmodCasConcrets ?? lastmods.fallback;
       case "/sitemaps/equipe.xml":
         // Tout ce que liste `equipe.xml` : fondateur, fiches publiées, pages génériques.
-        return isoEquipe([
-          { updatedAt: dateRevisionFondateur() },
-          ...fichesEquipe,
-          ...generiquesEquipe,
-        ]);
+        return isoEquipe([{ updatedAt: dateFicheFondateur }, ...fichesEquipe, ...generiquesEquipe]);
       case "/sitemaps/images-equipe.xml":
         // Le portrait du fondateur (statique) figure toujours dans ce plan, à sa date de révision.
         return isoEquipe([{ updatedAt: dateRevisionFondateur() }, ...imagesEquipe]);

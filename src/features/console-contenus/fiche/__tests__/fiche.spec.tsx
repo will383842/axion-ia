@@ -177,3 +177,21 @@ describe("fiche d'un contenu", () => {
     expect(news.match(/<h1/g)).toHaveLength(1);
   });
 });
+
+describe("fiche d'un contenu : « Publier quand même » (super_admin)", () => {
+  const lien = 'href="/fr/pfx/contenus/relire#fiche-rq9"';
+  const aRelire = { ...FICHE_J, relectureId: "rq9" };
+  const quarantaine = { ...aRelire, aRelire: false, quarantaine: true };
+
+  it("à relire ou en quarantaine : lien vers la liste", async () => {
+    expect(await rendre("j-j1", aRelire)).toContain(lien);
+    const h = await rendre("j-j1", quarantaine);
+    expect(h).toContain(lien);
+    expect(h).toContain("en quarantaine");
+    expect(h).not.toContain("plus à relire");
+  });
+
+  it("autre rôle : aucun lien", async () => {
+    expect(await rendre("j-j1", quarantaine, "admin")).not.toContain(lien);
+  });
+});

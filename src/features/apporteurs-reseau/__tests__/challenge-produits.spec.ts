@@ -23,6 +23,8 @@ vi.mock("../signaler", () => ({ signalerErreurReseau: vi.fn() }));
 vi.mock("@sentry/nextjs", () => ({ captureException: vi.fn() }));
 
 import { constaterChallenges, lireJournees, recompterPrime } from "../challenge-constat";
+import { controlerRapports } from "../challenge-controle-comptage";
+import { preuveEcarteeSousVerrou } from "../origine-vente";
 import { produitsQuiComptent } from "../challenge-regles";
 
 const APRES = new Date("2027-01-01T08:00:00Z");
@@ -142,6 +144,18 @@ describe("le constat", () => {
   });
 });
 
+describe("ce qui n'est pas lisible n'est pas une formation", () => {
+  it.each([
+    ["Journée en quantité non entière", [{ offreCode: "journee-ia", quantite: 0.5 }]],
+    ["lignes illisibles", {}],
+  ])("%s, case non cochée : ne compte pas", async (_, lignes) => {
+    regler(["journee-ia", "formation"]);
+    formation({ origine: APPORTEUR });
+    h.e.devis.at(-1)!["lignes"] = lignes;
+    expect(await constaterChallenges(APRES)).toBe(0);
+  });
+});
+
 describe("le recompte et la lecture", () => {
   it("recompte avec la liste : même compte que le constat ; sans la liste : Journées seules", async () => {
     regler(["journee-ia", "formation"]);
@@ -158,5 +172,113 @@ describe("le recompte et la lecture", () => {
     expect((await lireJournees(false, true)).lues).toMatchObject([
       { produit: "formation", journees: 1 },
     ]);
+  });
+});
+
+/** Le solde, facturé après la pose : sa commission n'a aucune ligne d'origine. */
+function solde(acompte: string): string {
+  const f = h.e.factures.find((x) => x["id"] === acompte)!;
+  const id = `${acompte}-solde`;
+  h.e.factures.push({ ...f, id, numero: "FA-SOLDE" });
+  h.e.paiements.set(id, h.e.paiements.get(acompte)!);
+  const c = h.e.commissions.find((x) => x["factureId"] === acompte)!;
+  h.e.commissions.push({ ...c, id: `c${id}`, factureId: id });
+  return id;
+}
+
+describe("une formation en plusieurs factures", () => {
+  it.each(["acompte", "solde"])(
+    "origine posée sur l'acompte, %s lu d'abord : compte",
+    async (o) => {
+      regler(["journee-ia", "formation"], 2);
+      commande(h.e, { apporteurId: A1, journees: 1 });
+      solde(formation({ origine: APPORTEUR }));
+      if (o === "solde") h.e.commissions.reverse();
+      expect(await constaterChallenges(APRES)).toBe(1);
+      expect(primes()[0]).toMatchObject({ nbJournees: 2 });
+    },
+  );
+});
+
+describe("la relecture sous verrou d'une formation", () => {
+  const relire = (factureId: string, factureCleId = factureId) =>
+    preuveEcarteeSousVerrou(
+      { $executeRaw: async () => 1 } as never,
+      "p1",
+      "Règlement muet sur l'origine.",
+      [{ factureId, factureCleId, produit: "formation" }],
+    );
+
+  it("retirée à Axion-IA.com entre le recompte et l'écriture : écartée", async () => {
+    const f = formation({ origine: AXION });
+    expect(await relire(f)).toBe(true);
+  });
+
+  it("origine apportée posée sur une autre facture de la commande : gardée", async () => {
+    const f = formation({ origine: APPORTEUR });
+    expect(await relire(f, solde(f))).toBe(false);
+  });
+
+  it("origine disparue : écartée", async () => {
+    const f = formation();
+    expect(await relire(f)).toBe(true);
+  });
+});
+
+describe("le rapport", () => {
+  it("une formation reste « rapport non daté » : elle est interdite à la publication", async () => {
+    // TRANCHÉ : aucun passage pour elle tant qu'un règlement n'écrit pas son attente, son prix et son poids.
+    const f = formation({ origine: APPORTEUR });
+    h.e.devis.at(-1)!["clientId"] = "C1";
+    const [code] = await controlerRapports({
+      reglement: "La prime attend 30 jours après la remise du rapport de chaque Journée comptée.",
+      aujourdhui: "2027-06-01",
+      preuves: [
+        {
+          factureId: f,
+          numero: "FA",
+          jourFacture: "2026-12-10",
+          journees: 1,
+          payeeIntegralementLe: "2026-12-20",
+          produit: "formation",
+        },
+      ],
+    });
+    expect(code).toBe("rapport_non_date");
+  });
+
+  it("un dossier de Journée du même client prouve la Journée, jamais la formation", async () => {
+    const j = commande(h.e, { apporteurId: A1, journees: 1 });
+    h.e.devis.at(-1)!["clientId"] = "C1";
+    const f = formation({ origine: APPORTEUR });
+    h.e.devis.at(-1)!["clientId"] = "C1";
+    h.e.garanties = [
+      {
+        clientId: "C1",
+        devisId: null,
+        factureId: null,
+        auditMissionId: null,
+        dateJournee: new Date("2026-12-12"),
+        rapportRemisLe: new Date("2026-12-20"),
+        demandeRecueLe: null,
+        decision: null,
+        archiveLe: null,
+      },
+    ];
+    const preuve = {
+      numero: "FA",
+      jourFacture: "2026-12-10",
+      journees: 1,
+      payeeIntegralementLe: "2026-12-20",
+    };
+    const codes = await controlerRapports({
+      reglement: "La prime attend 30 jours après la remise du rapport de chaque Journée comptée.",
+      aujourdhui: "2027-06-01",
+      preuves: [
+        { ...preuve, factureId: j },
+        { ...preuve, factureId: f, produit: "formation" },
+      ],
+    });
+    expect(codes).toEqual([null, "rapport_non_date"]);
   });
 });

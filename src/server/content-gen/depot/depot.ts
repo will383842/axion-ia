@@ -24,6 +24,7 @@ import { evaluateSoft404 } from "../quality/soft-404-gate";
 import { evaluerBarrieresRelecture } from "../quality/barrieres-publication";
 import { fautesDures, surfaceDepuisSortie } from "../quality/doctrine-surface";
 import type { DoctrineCheckResult } from "../quality/doctrine-check";
+import { doctrinePasseePourLaNote } from "../quality/note-doctrine";
 import { detecterInterditsSurface } from "@/lib/contenu/interdits-publication";
 import { extractMentionedCitiesFromText } from "@/lib/geo/extract-mentioned-cities";
 import {
@@ -352,7 +353,12 @@ export async function preparerDepot(
       `maillage : ${internalLinkCount} lien(s) interne(s) (3 distincts attendus par la porte, critère B13) : ajouter des liens \`[texte](/fr/…)\``,
     );
   }
-  const quality = qualityFromScores(seo.score, readability.score, doctrine.passed);
+  // Un montant d'exemple ne coûte pas 30 points ; un prix maison hors grille, si.
+  const quality = qualityFromScores(
+    seo.score,
+    readability.score,
+    doctrinePasseePourLaNote("blog_from_title", sortie, doctrine),
+  );
   const soft404 = evaluateSoft404({
     wordCount,
     hasFullLocalBusinessJsonLd: false,

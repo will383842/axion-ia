@@ -81,3 +81,50 @@ describe("pages services × villes : JSON-LD", () => {
     expect(src).toMatch(/<JsonLdGraph schemas=\{jsonLdSchemas\} \/>/);
   });
 });
+
+describe("pages services × villes : nœuds propres", () => {
+  const etapes = [1, 2, 3].map((n) => ({ step: `Étape ${n}`, detail: "Détail." }));
+  const construire = (service: string, serviceNameFr: string) =>
+    buildVilleServiceJsonLdGraph({
+      locale: "fr",
+      isFr: true,
+      service,
+      serviceNameFr,
+      serviceNameEn: "English name",
+      serviceCanonical: "/audit",
+      servicePathFr: "/audit/par-ville",
+      ville: {
+        nameFr: "Lyon",
+        slug: "lyon",
+        geo: { lat: 45.76, lon: 4.83 },
+        region: "auvergne-rhone-alpes",
+      },
+      region: { nameFr: "Auvergne-Rhône-Alpes", slug: "auvergne-rhone-alpes" },
+      hero: "Un audit de votre activité à Lyon.",
+      faqItems: [],
+      methodologySteps: etapes,
+      nearbyVilles: [{ ville: { nameFr: "Vienne", slug: "vienne" } }],
+    } as unknown as Parameters<typeof buildVilleServiceJsonLdGraph>[0]) as ReadonlyArray<Noeud>;
+
+  it.each([
+    ["audit", "Audit IA", "l’audit IA"],
+    ["interventions", "Formation IA en entreprise", "la formation IA en entreprise"],
+    ["implementation", "Implémentation IA opérationnelle", "l’implémentation IA opérationnelle"],
+    ["un-a-un", "Accompagnement IA 1-to-1 dirigeant", "l’accompagnement IA 1-to-1 dirigeant"],
+    [
+      "sites-web-augmentes",
+      "Création de site web & SaaS augmentés par l'IA",
+      "la création de site web & SaaS augmentés par l'IA",
+    ],
+  ])("%s : types présents, serviceType en français, noms accordés", (cle, nom, avecArticle) => {
+    const g = construire(cle, nom);
+    for (const n of g) expect(n["@type"], JSON.stringify(n)).toBeTruthy();
+    expect(g.find((n) => n["@type"] === "Service")!["serviceType"]).toBe(nom);
+    expect(g.find((n) => n["@type"] === "HowTo")!["name"]).toBe(
+      `Comment se déroule ${avecArticle} à Lyon avec Axion-IA.com`,
+    );
+    expect(g.find((n) => n["@type"] === "ItemList")!["name"]).toBe(
+      `Villes proches couvertes pour ${avecArticle}`,
+    );
+  });
+});

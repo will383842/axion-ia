@@ -163,7 +163,11 @@ type RegleFigee = Pick<
  * (JSON à clés ordonnées) du titre, des dates, du produit, du critère, du seuil, de la prime et
  * du règlement. Ce que l'encart affiche et ce que le calcul de la prime lira est couvert.
  */
-export function empreinteChallenge(c: RegleFigee): string {
+export function empreinteChallenge(
+  c: RegleFigee,
+  /** Les niveaux, du plus bas au plus haut : dans l'empreinte SEULEMENT s'il y en a plus d'un. */
+  paliers: ReadonlyArray<{ marche: number; seuil: number; montantHtCents: number }> = [],
+): string {
   // `affiche` n'entre dans la forme canonique QUE s'il y a des cartes : l'empreinte d'un challenge
   // sans carte reste celle d'avant l'affiche (les challenges déjà publiés ne changent pas).
   const affiche = afficheCanonique(c.affiche);
@@ -178,6 +182,9 @@ export function empreinteChallenge(c: RegleFigee): string {
     primeHtCents: c.primeHtCents,
     reglement: c.reglement,
     ...(affiche ? { affiche } : {}),
+    ...(paliers.length > 1
+      ? { paliers: paliers.map((p) => [p.marche, p.seuil, p.montantHtCents]) }
+      : {}),
   });
   return createHash("sha256").update(canonique, "utf8").digest("hex");
 }
@@ -185,8 +192,9 @@ export function empreinteChallenge(c: RegleFigee): string {
 /** Vrai si l'empreinte enregistrée est celle de la règle telle qu'elle est lue maintenant. */
 export function verifierEmpreinteChallenge(
   c: RegleFigee & { reglementSha256: string | null },
+  paliers: Parameters<typeof empreinteChallenge>[1] = [],
 ): boolean {
-  return c.reglementSha256 !== null && c.reglementSha256 === empreinteChallenge(c);
+  return c.reglementSha256 !== null && c.reglementSha256 === empreinteChallenge(c, paliers);
 }
 
 /** Deux périodes (bornes incluses) se recouvrent-elles ? */
@@ -301,19 +309,46 @@ function plusJours(jour: string, n: number): string {
 }
 
 /**
+ * Le premier jour où un challenge peut être annoncé, selon sa durée (bornes incluses) : un ou deux jours,
+ * trois jours avant (J-3) ; une semaine au plus, sept jours avant (J-7) ; au-delà, ou sans `finLe`, le 20 du
+ * mois précédent.
+ */
+export function ouvertureAnnonce(c: { debutLe: string; finLe?: string }): string {
+  if (c.finLe) {
+    const jours = (Date.parse(c.finLe) - Date.parse(c.debutLe)) / 86_400_000 + 1;
+    if (jours <= 2) return plusJours(c.debutLe, -3);
+    if (jours <= 7) return plusJours(c.debutLe, -7);
+  }
+  return ouvertureReglement(c.debutLe);
+}
+
+/** « À venir » quand les paliers sont allumés : publié, annoncé (`ouvertureAnnonce`), pas encore commencé. */
+export function annonceAVenir(
+  c: { statut: StatutChallenge; debutLe: string; finLe?: string },
+  aujourdhui: string,
+): boolean {
+  return c.statut === "publie" && ouvertureAnnonce(c) <= aujourdhui && aujourdhui < c.debutLe;
+}
+
+/**
  * Le jour où l'e-mail d'annonce d'un challenge peut partir : le PLUS TARDIF de deux jours, le jour (de Paris)
- * de la décision d'annoncer (`annonceDecideeAt` : la publication, ou le geste explicite), et le 20 du mois qui
- * précède le mois de son premier jour. Une seule règle pour « publié avant le 20 », « publié après le 20 » et
+ * de la décision d'annoncer (`annonceDecideeAt` : la publication, ou le geste explicite), et le jour
+ * d'ouverture selon la durée (`ouvertureAnnonce`). Une seule règle pour « publié avant le 20 », « publié après le 20 » et
  * « publié en cours de mois ».
  *
  * Publié après le 20, l'annonce est donc due LE JOUR MÊME de la publication : rien ici ne la repousse au
- * lendemain (décision du dirigeant, 2026-12-05). Même règle d'ouverture que l'encart « À venir »
- * (`fenetreAnnonce`) : l'e-mail et l'encart apparaissent le même jour.
+ * lendemain (décision du dirigeant, 2026-12-05). Ouverture selon la durée (`ouvertureAnnonce`) ; l'encart
+ * « À venir » ne la suit que niveaux allumés. Éteints, il ouvre le 20 (`fenetreAnnonce`), même pour un
+ * temps fort : l'e-mail et l'encart n'apparaissent alors pas le même jour.
  */
-export function jourAnnonce(c: { debutLe: string; annonceDecideeAt: Date }): string {
-  const le20 = ouvertureReglement(c.debutLe);
+export function jourAnnonce(c: {
+  debutLe: string;
+  finLe?: string;
+  annonceDecideeAt: Date;
+}): string {
+  const ouverture = ouvertureAnnonce(c);
   const decision = jourParisDe(c.annonceDecideeAt);
-  return decision > le20 ? decision : le20;
+  return decision > ouverture ? decision : ouverture;
 }
 
 /**
@@ -323,11 +358,13 @@ export function jourAnnonce(c: { debutLe: string; annonceDecideeAt: Date }): str
 export function annonceDansSaFenetre(
   c: { debutLe: string; finLe: string; annonceDecideeAt: Date },
   aujourdhui: string,
+  /** Jours passés à attendre qu'un autre challenge ait fini de servir (une annonce par jour et par personne). */
+  joursDAttente = 0,
 ): boolean {
   const jour = jourAnnonce(c);
   return (
     jour <= aujourdhui &&
-    aujourdhui <= plusJours(jour, JOURS_DE_GRACE_ANNONCE) &&
+    aujourdhui <= plusJours(jour, JOURS_DE_GRACE_ANNONCE + joursDAttente) &&
     aujourdhui <= c.finLe
   );
 }
@@ -385,6 +422,15 @@ export function periodeEnLettres(debutLe: string, finLe: string): string {
     return `entre le ${d1 === 1 ? "1er" : d1} et le ${jourEnLettres(finLe, true)}`;
   }
   return `entre le ${jourEnLettres(debutLe, true)} et le ${jourEnLettres(finLe, true)}`;
+}
+
+/** « en décembre » pour un mois ENTIER, sinon les deux jours : « entre le 6 et le 7 décembre 2031 ». */
+export function facturationEnLettres(debutLe: string, finLe: string): string {
+  const [a, m] = finLe.split("-").map(Number) as [number, number];
+  const dernier = new Date(Date.UTC(a, m, 0)).getUTCDate();
+  const moisEntier =
+    debutLe === `${finLe.slice(0, 7)}-01` && finLe === `${finLe.slice(0, 7)}-${dernier}`;
+  return moisEntier ? `en ${MOIS[m - 1]}` : periodeEnLettres(debutLe, finLe);
 }
 
 export function nombreEnLettres(n: number): string {

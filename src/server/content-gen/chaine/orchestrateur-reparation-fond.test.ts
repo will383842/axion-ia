@@ -233,15 +233,11 @@ describe("réparation au plafond : la chaîne continue", () => {
   });
 });
 
-describe("réparation au plafond : abandon inchangé", () => {
-  const attendreAbandon = async (critere: string, raisonReparation: string) => {
+describe("réparation au plafond : impossible, le texte est déposé à relire", () => {
+  const attendreDepot = async (critere: string, raisonReparation: string) => {
     const { p, refus, journal, appel } = ports();
     const r = await lancerContenu(besoin, p);
-    expect(r).toMatchObject({
-      issue: "abandonne",
-      code: "plafond_atteint",
-      raison: "Plafond de réécritures atteint",
-    });
+    expect(r).toMatchObject({ issue: "a_relire", contenu: { relectureObligatoire: true } });
     const ligne = refus.at(-1)!;
     expect(ligne.critere).toBe(critere);
     expect(ligne.preuve).toContain(critere);
@@ -251,13 +247,18 @@ describe("réparation au plafond : abandon inchangé", () => {
     return r;
   };
 
-  it("défaut de marque restant : rien n'est retiré", async () => {
+  it("défaut de marque restant : le chiffre part, la marque reste signalée", async () => {
     preparer(article(HORS_DOSSIER), [
       { section: 0, probleme: "regle_de_marque", attendu: "Retirer : promesse" },
     ]);
-    const r = await attendreAbandon("chiffre_hors_dossier", "défaut non réparable");
-    if (r.issue !== "abandonne") return;
-    expect(r.texteConserve!.bodyHtml).toContain("58 %");
+    const { p } = ports();
+    const r = await lancerContenu(besoin, p);
+    expect(r).toMatchObject({ issue: "a_relire", contenu: { relectureObligatoire: true } });
+    if (r.issue !== "a_relire") return;
+    expect(r.contenu.article.bodyHtml).not.toContain("58 %");
+    expect(r.contenu.correctionsARelire).toEqual(
+      expect.arrayContaining([expect.objectContaining({ probleme: "regle_de_marque" })]),
+    );
   });
 
   it.each([
@@ -274,7 +275,7 @@ describe("réparation au plafond : abandon inchangé", () => {
     ],
   ])("%s", async (_n, apres, raison) => {
     preparer(apres);
-    await attendreAbandon("chiffre_hors_dossier", raison);
+    await attendreDepot("chiffre_hors_dossier", raison);
   });
 });
 
@@ -496,7 +497,7 @@ describe("voie dépôt : l'abandon au plafond porte critère et preuve", () => {
     } as never);
     const { p, refus } = ports();
     const r = await lancerRelecture(depot, p);
-    expect(r).toMatchObject({ issue: "abandonne", code: "plafond_atteint" });
+    expect(r).toMatchObject({ issue: "a_relire", contenu: { relectureObligatoire: true } });
     expect(refus.at(-1)).toMatchObject({ critere: "chiffre_hors_dossier" });
     expect(refus.at(-1)!.preuve).toContain("Retirer le chiffre");
   });

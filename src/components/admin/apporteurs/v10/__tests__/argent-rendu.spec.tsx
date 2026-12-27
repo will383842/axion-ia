@@ -5,7 +5,7 @@ import path from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
-import { CartesRelevesV10 } from "../argent/CartesRelevesV10";
+import { CartesRelevesV10, DEFINITION_VIRE } from "../argent/CartesRelevesV10";
 import { ComptesBancairesV10 } from "../argent/ComptesBancairesV10";
 import { OngletsCommissions } from "../argent/OngletsCommissions";
 import { TiroirVerse } from "../argent/TiroirVerse";
@@ -83,6 +83,16 @@ describe("TiroirVerse", () => {
 });
 
 describe("CartesRelevesV10", () => {
+  it("« Viré TTC » porte sa définition, une seule fois", () => {
+    const h = renderToStaticMarkup(
+      <CartesRelevesV10
+        cartes={
+          { ...cartes, source: "releves" } as Parameters<typeof CartesRelevesV10>[0]["cartes"]
+        }
+      />,
+    );
+    expect(h.split(DEFINITION_VIRE)).toHaveLength(2);
+  });
   const cartes = {
     periode: "2026-11",
     apporteursSignes: 11,

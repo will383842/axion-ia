@@ -277,7 +277,7 @@ describe("rattacherDevisGarantieJourneeIaAction", () => {
   const rattacher = () =>
     va(rattacherDevisGarantieJourneeIaAction(form({ id: ID, devisId: DEVIS })));
   beforeEach(() => {
-    prisma.devis.findUnique.mockResolvedValue({ clientId: CID });
+    prisma.devis.findUnique.mockResolvedValue({ clientId: CID, journeeIa: true });
     tx.garantieJourneeIa.updateMany.mockResolvedValue({ count: 1 });
   });
   it("ajoute le devis du même client et trace", async () => {
@@ -293,6 +293,11 @@ describe("rattacherDevisGarantieJourneeIaAction", () => {
       prisma.devis.findUnique.mockResolvedValue(d);
       expect(await rattacher()).toContain("erreur=");
     }
+    expect(prisma.$transaction).not.toHaveBeenCalled();
+  });
+  it("devis du même client qui n'est pas « Journée IA » : refus", async () => {
+    prisma.devis.findUnique.mockResolvedValue({ clientId: CID, journeeIa: false });
+    expect(await rattacher()).toContain("erreur=");
     expect(prisma.$transaction).not.toHaveBeenCalled();
   });
   it("avoir déjà émis : la commande ne change plus, rien n'est tracé", async () => {

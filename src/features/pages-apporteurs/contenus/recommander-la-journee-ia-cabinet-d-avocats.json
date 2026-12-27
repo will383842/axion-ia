@@ -1,0 +1,305 @@
+{
+  "slug": "recommander-la-journee-ia-cabinet-d-avocats",
+  "titre": "Comment présenter La Journée IA à un cabinet d'avocats ?",
+  "description": "Heures oubliées, pièces attendues, échéances : ouvrir la discussion avec un associé, en sachant que c'est le cabinet que vous présentez.",
+  "h1": "Comment présenter La Journée IA à un cabinet d'avocats ?",
+  "h1Accent": "avocats",
+  "reponse": "Vous présentez le cabinet à Axion-IA.com, et vous ne lui adressez aucun justiciable. Ouvrez le sujet par le temps qui échappe à la facture : chercher une pièce, réclamer un document, surveiller une date.",
+  "fil": "Auprès d'un cabinet d'avocats",
+  "misAJour": "2026-12-27",
+  "illustration": {
+    "nom": "cabinet",
+    "mots": ["Dossiers", "Délais", "Honoraires", "Pièces"],
+    "taille": "pme"
+  },
+  "faitMetier": {
+    "texte": "Dans l'exemple type sur les échéances, l'avocat confirme chaque délai calculé à partir de l'acte reçu, et le calcul final reste sous sa responsabilité.",
+    "sources": [
+      {
+        "type": "site",
+        "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+        "citation": "L'avocat confirme chaque délai calculé à partir de l'acte reçu ; le calcul final reste sous sa responsabilité."
+      }
+    ]
+  },
+  "casLies": ["ME-19", "ME-17", "JC-04"],
+  "sections": [
+    {
+      "id": "sens",
+      "intertitre": "Qui présentez-vous, et à qui ?",
+      "accent": "qui",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          }
+        ],
+        "paragraphes": [
+          "Ici, le mot recommandation peut prêter à confusion. Vous n'envoyez personne consulter un avocat : c'est la structure d'exercice qui devient l'entreprise présentée, en tant qu'acheteuse de La Journée IA.",
+          "Dites-le à l'associé en ces termes. Il saura que vous ne lui demandez rien en retour et que ses propres clients ne sont pas concernés."
+        ]
+      }
+    },
+    {
+      "id": "cas",
+      "intertitre": "Quels exemples types intéressent un associé ?",
+      "accent": "associé",
+      "fond": "peche",
+      "bloc": {
+        "type": "cas-concrets",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Le temps passé facturé dossier par dossier"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Les pièces des clients collectées et relancées sans y passer ses journées"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Les échéances et délais de procédure suivis sans rien laisser passer"
+          }
+        ],
+        "intro": "Des exemples publiés sur le site, à montrer tels quels : le décompte des heures, la collecte des documents auprès des clients et le calendrier commun des dates de procédure."
+      }
+    },
+    {
+      "id": "questions",
+      "intertitre": "Quelles questions ouvrent la porte d'un bureau ?",
+      "accent": "porte",
+      "fond": "sable",
+      "bloc": {
+        "type": "bulles",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "chaque collaborateur reconstitue de mémoire ses heures par dossier"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Les collaborateurs relancent à la main"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Elles vivent dans l'agenda de l'un, dans un carnet de l'autre"
+          }
+        ],
+        "bulles": [
+          {
+            "question": "En fin de mois, combien d'heures sont reconstituées de mémoire ?",
+            "origine": "cas-publie"
+          },
+          {
+            "question": "Qui relance le client dont le justificatif manque encore ?",
+            "origine": "cas-publie"
+          },
+          {
+            "question": "Les dates d'audience sont-elles réunies quelque part, ou chacun tient-il les siennes ?",
+            "origine": "cas-publie"
+          },
+          {
+            "question": "Que cherchez-vous le plus longtemps avant de rédiger ?",
+            "origine": "piste"
+          }
+        ]
+      }
+    },
+    {
+      "id": "secret",
+      "intertitre": "Que répondre si l'on vous oppose le secret des dossiers ?",
+      "accent": "secret",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.3"
+          }
+        ],
+        "paragraphes": [
+          "Une seule réponse : ce point se traite avec Axion-IA.com, directement, avant toute décision ; vous n'avez ni à le plaider ni à le minimiser.",
+          "La profession d'avocat a sa fiche sur Service-Public. Ce qui figure ici reste une information générale, pas un conseil."
+        ]
+      }
+    },
+    {
+      "id": "cabinets",
+      "intertitre": "Vers quelles structures vous tourner ?",
+      "accent": "structures",
+      "fond": "peche",
+      "bloc": {
+        "type": "exemples",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "cabinet d'affaires"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "propriété industrielle"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "personne_seule"
+          }
+        ],
+        "exemples": [
+          {
+            "titre": "Une société d'avocats à plusieurs associés",
+            "texte": "Plusieurs collaborateurs, un secrétariat et des spécialités différentes : chacun a ses habitudes de rangement, et un associé arbitre.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Un cabinet de conseil en propriété industrielle",
+            "texte": "Les marques et brevets suivis pour le compte des clients font beaucoup de dates à tenir et de courriers à préparer.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Un avocat installé seul",
+            "texte": "La recherche, la facture et l'accueil reposent sur la même personne. Le soir est souvent son moment de paperasse.",
+            "taille": "petite"
+          }
+        ]
+      }
+    },
+    {
+      "id": "jamais",
+      "intertitre": "Quels arguments garder pour vous ?",
+      "accent": "garder",
+      "fond": "sable",
+      "bloc": {
+        "type": "coches",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.3"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.4"
+          }
+        ],
+        "points": [
+          "Ne dites pas qu'une machine rédigera les conclusions ou dira le droit.",
+          "N'annoncez aucune heure gagnée ni aucune hausse d'honoraires.",
+          "Ne citez jamais une affaire en cours pour illustrer votre idée.",
+          "Si ce cabinet vous défend, séparez nettement votre dossier de cette proposition. Signalez aussi cette relation à Axion-IA.com, comme le contrat l'exige."
+        ],
+        "croixDes": 0
+      }
+    },
+    {
+      "id": "offre",
+      "intertitre": "Comment la présentation se poursuit-elle ?",
+      "accent": "poursuit",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "offre",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.3"
+          }
+        ],
+        "paragraphes": [
+          "Avec l'accord de l'associé, vous inscrivez la société dans votre espace. S'il réserve un rendez-vous pendant la réservation de soixante jours, elle vous est attribuée six mois.",
+          "Le programme, le tarif et les réponses aux objections viennent d'Axion-IA.com. Ne tentez pas de les résumer à sa place."
+        ]
+      }
+    },
+    {
+      "id": "commission",
+      "intertitre": "Que vous rapporte une journée achetée par ce cabinet ?",
+      "accent": "rapporte",
+      "fond": "sable",
+      "bloc": {
+        "type": "formule",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.2"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.1"
+          }
+        ],
+        "forme": "courte"
+      }
+    }
+  ],
+  "liens": [
+    {
+      "type": "cas",
+      "id": "ME-19"
+    },
+    {
+      "type": "cas",
+      "id": "ME-17"
+    },
+    {
+      "type": "cas",
+      "id": "JC-04"
+    },
+    {
+      "type": "page",
+      "slug": "recommander-la-journee-ia-cabinet-dentaire"
+    },
+    {
+      "type": "site",
+      "href": "/fr/cas-concrets",
+      "libelle": "Tous les exemples types"
+    }
+  ],
+  "appel": {
+    "intertitre": "Connaissez-vous un associé qui court après ses dates ?",
+    "accent": "associé",
+    "texte": "Réservez un créneau et décrivez ce qu'il vous a dit. Nous vous indiquerons ce qu'il est utile de lui proposer."
+  },
+  "droit": [
+    {
+      "phrase": "La profession d'avocat a sa fiche sur Service-Public. Ce qui figure ici reste une information générale, pas un conseil.",
+      "adresseOfficielle": "https://www.service-public.gouv.fr/particuliers/vosdroits/F2153",
+      "luLe": "2026-12-27",
+      "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
+    }
+  ]
+}
