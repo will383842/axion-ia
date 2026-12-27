@@ -16,6 +16,10 @@ vi.mock("@/i18n/navigation", () => ({
 vi.mock("@/components/ville/VilleCommunesProches", () => ({
   VilleCommunesProches: () => <div />,
 }));
+// Bloc asynchrone (lecture en base, éteint par défaut), testé chez lui.
+vi.mock("@/components/equipe/CollaborateursProches", () => ({
+  CollaborateursProches: () => null,
+}));
 
 import { CorpsRegion2027 } from "@/app/[locale]/implantations/_v2027/CorpsRegion";
 import { CorpsVille2027 } from "@/app/[locale]/implantations/_v2027/CorpsVille";

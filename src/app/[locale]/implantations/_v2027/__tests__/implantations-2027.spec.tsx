@@ -17,16 +17,22 @@ import {
   trouverInterdits,
 } from "../../../../../../tests/unit/refonte/outils/garde-valeurs";
 import { REGIONS } from "@/content/regions";
-import { VILLES, getVillesByRegion } from "@/content/villes";
+import { VILLES, getVillesByRegion, isVilleIndexable } from "@/content/villes";
+import { hasVilleHeroImage } from "@/content/villes/hero-images-map";
+import { villesPrincipalesIndexees } from "@/content/villes/principales-region";
 import { VILLES_INDEXEES } from "@/content/villes/villes-indexees";
 import {
+  ancresJourneeIa,
   estOutreMer,
+  h1Region,
+  h1Ville,
   FORMULE_TARIF_OUTRE_MER,
   secteursLisibles,
 } from "@/content/villes/journee-ia-locale";
 import { deVille } from "@/content/villes/page-de-reference";
 import { remplacerJetons } from "@/content/journee-ia-commun";
 import { REFONTE } from "@/lib/refonte/pages";
+import { porteeVille } from "@/lib/reviews/portees";
 
 vi.mock("@/lib/equipe/carte-source", () => ({
   lireCarteCollaborateurs: async () => ({ fiches: [] }),
@@ -42,6 +48,31 @@ vi.mock("@/i18n/navigation", () => ({
 // Composant asynchrone existant (communes voisines, déjà testé ailleurs) : remplacé ici par un marqueur.
 vi.mock("@/components/ville/VilleCommunesProches", () => ({
   VilleCommunesProches: () => <div data-communes-proches />,
+}));
+
+// Blocs asynchrones repris de l'ancienne page (testés chez eux) : un marqueur qui garde les propriétés reçues.
+const marqueur = vi.hoisted(
+  () => (nom: string) =>
+    function Marqueur(p: object) {
+      return <div data-bloc={nom} data-props={JSON.stringify(p)} />;
+    },
+);
+vi.mock("@/components/equipe/CollaborateursProches", () => ({
+  CollaborateursProches: marqueur("collaborateurs"),
+}));
+vi.mock("@/components/epingles/InfographiesDeLaPage", () => ({
+  InfographiesDeLaPage: marqueur("infographies"),
+}));
+vi.mock("@/components/galerie/LienImageVille", () => ({ LienImageVille: marqueur("galerie") }));
+vi.mock("@/components/reviews/BlocAvis", () => ({ BlocAvis: marqueur("avis") }));
+vi.mock("@/components/videos/EncartEnVideo", () => ({ EncartEnVideo: marqueur("video") }));
+const lireArticles = vi.hoisted(() => vi.fn());
+vi.mock("@/server/content-gen/blog/get-articles-by-ville", () => ({
+  getBlogArticlesByVille: lireArticles,
+}));
+vi.mock("../ArticlesVille", async (original) => ({
+  ...(await original<typeof import("../ArticlesVille")>()),
+  ArticlesVille: marqueur("articles"),
 }));
 
 import * as contenu from "../contenu-2027";
@@ -202,10 +233,6 @@ describe("pages rendues", () => {
     }
     expect(hub).not.toContain("Place libre");
     expect(l.some((x) => /grenoble/.test(x))).toBe(false);
-    for (const { nom, html } of toutes.filter((x) => x.nom !== "hub"))
-      expect(html.replace(/<style[\s\S]*?<\/style>/g, ""), nom).not.toContain(
-        "data-carte-france-unique",
-      );
   });
 
   it("le hub n'écrit « Ensuite » qu'une fois devant le rapport", () => {
@@ -328,6 +355,153 @@ describe("contrôle à l'écran du 27/12/2026", () => {
     expect(
       ["Lyon", "Angers", "Évry", "Le Havre", "Les Mureaux", "La Rochelle"].map(deVille),
     ).toEqual(["de Lyon", "d’Angers", "d’Évry", "du Havre", "des Mureaux", "de La Rochelle"]);
+  });
+});
+
+describe("rien de perdu par rapport à l'ancienne page (27/12/2026)", () => {
+  const blocs = (html: string) => [...html.matchAll(/data-bloc="([a-z]+)"/g)].map((m) => m[1]);
+  const bloc = (html: string, nom: string) =>
+    JSON.parse(
+      new RegExp(`data-bloc="${nom}" data-props="([^"]*)"`).exec(html)![1]!.replace(/&quot;/g, '"'),
+    ) as Record<string, unknown>;
+
+  it("région : un lien vers la page de CHAQUE département", () => {
+    for (const { r, html } of regions) {
+      const l = liens(html);
+      for (const c of r.departements)
+        expect(l, r.slug).toContain(`/fr/implantations/${r.slug}/departement/${c.toLowerCase()}`);
+    }
+  });
+
+  it("région : « Votre ville » = la règle de l'ancienne page (villes indexées) ; aucune : pas de section", () => {
+    let vides = 0;
+    for (const { r, html } of regions) {
+      const attendues = villesPrincipalesIndexees(
+        getVillesByRegion(r.slug),
+        contenu.NB_VILLES_REGION,
+      );
+      const section = /<ul class="im-villes">([\s\S]*?)<\/ul>/.exec(html)?.[1];
+      if (attendues.length === 0) {
+        vides++;
+        expect(section, r.slug).toBeUndefined();
+        expect(html, r.slug).not.toContain('id="villes-titre"');
+      } else
+        expect(liens(section!), r.slug).toEqual(
+          attendues.map((v) => `/fr/implantations/${r.slug}/${v.slug}`),
+        );
+      // La liste complète des communes reste entière.
+      const l = new Set(liens(html));
+      for (const v of getVillesByRegion(r.slug))
+        expect(l.has(`/fr/implantations/${r.slug}/${v.slug}`), v.slug).toBe(true);
+    }
+    expect(vides).toBeGreaterThan(0);
+  });
+
+  it("région et ville : deux ancres propres à la page vers la Journée IA, dans l'ordre", () => {
+    const pages = [
+      ...regions.map((x) => ({ slug: x.r.slug, html: x.html })),
+      ...villes.map((x) => ({ slug: x.v.slug, html: x.html })),
+    ];
+    for (const { slug, html } of pages) {
+      const fleches = [...html.matchAll(/<a[^>]*href="\/fr\/journee-ia"[^>]*>([^<]*)<\/a>/g)]
+        .filter((m) => m[0].includes('class="im-lien"'))
+        .map((m) => m[1]!.toLowerCase());
+      expect(fleches, slug).toEqual(ancresJourneeIa(slug).map((a) => a.toLowerCase()));
+    }
+  });
+
+  it("région : les autres régions sont nommées ; le nom d'un lien de ville est son texte visible", () => {
+    for (const { r, html } of regions) {
+      const autres = /<ul class="im-villes" data-regions[^>]*>([\s\S]*?)<\/ul>/.exec(html)?.[1];
+      expect(liens(autres!), r.slug).toEqual(
+        REGIONS.filter((x) => x.slug !== r.slug).map((x) => `/fr/implantations/${x.slug}`),
+      );
+      const principales = /<ul class="im-villes">([\s\S]*?)<\/ul>/.exec(html)?.[1];
+      if (principales) {
+        expect(principales, r.slug).not.toContain("aria-label");
+        expect(principales, r.slug).toContain("La Journée IA ");
+      }
+    }
+  });
+
+  it("chaque section étiquetée vise un titre, jamais un bloc entier", () => {
+    for (const { nom, html } of toutes)
+      for (const [, id] of html.matchAll(/<section[^>]*aria-labelledby="([^"]+)"/g))
+        expect(html, `${nom} ${id}`).toMatch(new RegExp(`<h[12][^>]*\\sid="${id}"`));
+  });
+
+  it("ville : les blocs de l'ancienne page, avec les mêmes réglages ; galerie et collaborateurs si indexée", () => {
+    for (const { v, html } of villes) {
+      const indexee = Boolean(v.copy) && isVilleIndexable(v.slug);
+      expect(blocs(html), v.slug).toEqual([
+        ...(indexee ? ["galerie"] : []),
+        ...(v.copy ? ["video", "articles", "infographies"] : []),
+        ...(indexee ? ["collaborateurs"] : []),
+        ...(v.copy ? ["avis"] : []),
+      ]);
+      if (!v.copy) continue;
+      expect(bloc(html, "infographies")).toEqual({
+        chemin: `/fr/implantations/${v.region}/${v.slug}`,
+        locale: "fr",
+      });
+      expect(bloc(html, "avis")).toEqual({ portee: porteeVille(v.slug, v.departement) });
+      expect(bloc(html, "video")).toEqual({ theme: "audit-ia" });
+      if (indexee)
+        expect(bloc(html, "collaborateurs")).toEqual({ regionSlug: v.region, citySlug: v.slug });
+    }
+    for (const { r, html } of regions)
+      expect(bloc(html, "collaborateurs"), r.slug).toEqual({ regionSlug: r.slug });
+  });
+
+  it("ville : son image quand elle existe, sinon le numéro et le contour de son département, jamais les deux", () => {
+    for (const { v, html } of villes) {
+      const image = html.includes(`villes-hero%2F${v.slug}.avif`);
+      expect(image, v.slug).toBe(hasVilleHeroImage(v.slug));
+      expect(html.includes('class="im-plaque"'), v.slug).toBe(!image);
+    }
+  });
+
+  it("ville : articles, trois au plus, guides et blog à leur adresse ; aucun article : rien", async () => {
+    const { ArticlesVille } =
+      await vi.importActual<typeof import("../ArticlesVille")>("../ArticlesVille");
+    lireArticles.mockResolvedValueOnce([]);
+    expect(await ArticlesVille({ slug: "lyon" })).toBeNull();
+    const a = {
+      publishedAt: new Date("2026-12-01T00:00:00Z"),
+      updatedAt: new Date(),
+      excerpt: "E",
+    };
+    lireArticles.mockResolvedValueOnce([
+      { ...a, id: "1", slug: "un-article", title: "Un" },
+      { ...a, id: "2", slug: "guide-deux", title: "Deux", publishedAt: null, excerpt: null },
+    ]);
+    const html = renderToStaticMarkup(await ArticlesVille({ slug: "lyon" }));
+    expect(lireArticles).toHaveBeenLastCalledWith("lyon", "fr", 3);
+    expect(liens(html)).toEqual(["/fr/blog/un-article", "/fr/guides/guide-deux"]);
+    expect(html).toContain("1 décembre 2026");
+  });
+
+  it("région et ville : la carte commune, une seule fois, avec le lieu marqué (outre-mer : dans son encart)", () => {
+    for (const { nom, html } of toutes.filter((x) => x.nom !== "hub")) {
+      expect(html.match(/data-carte-france-unique/g), nom).toHaveLength(1);
+      const horsMetropole = REGIONS.some((r) => estOutreMer(r.slug) && nom.startsWith(r.slug));
+      const marque = nom.includes("/") ? 'data-repere="ici"' : "data-ici-epingle";
+      expect(html.includes(marque), nom).toBe(!horsMetropole);
+    }
+  });
+
+  it("le mot d'accent ne change aucun caractère du h1", () => {
+    const h1 = (html: string) => texteDe(/<h1[^>]*>([\s\S]*?)<\/h1>/.exec(html)![1]!).trim();
+    const net = (html: string) => h1(html.replace(/<\/?em[^>]*>/g, ""));
+    const attendu = (t: string) => t.replace(/'/g, "’").replace(/[\u202f\u00a0]/g, " ");
+    for (const { r, html } of regions) {
+      expect(net(html), r.slug).toBe(attendu(h1Region(r)));
+      expect(html, r.slug).toMatch(/<h1[^>]*>[^<]*<em class="p27-acc">/);
+    }
+    for (const { v, html } of villes) {
+      expect(net(html), v.slug).toBe(attendu(h1Ville(v)));
+      expect(html, v.slug).toMatch(/<h1[^>]*>[^<]*<em class="p27-acc">/);
+    }
   });
 });
 
