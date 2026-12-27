@@ -37,12 +37,18 @@ import type {
 import { Prisma as PrismaRuntime } from "../../prisma/generated/client";
 import { capturerException } from "@/lib/observability/sentry-capture";
 import {
+  estDossierEssaiPoseParLEquipe,
+  PREFIXE_NOTE_ESSAI,
+} from "@/features/apporteurs-reseau/dossier-essai";
+import {
   envoisDuDirigeant,
   questionnairesDuDirigeant,
 } from "@/features/questionnaire-preaudit/portee-rgpd";
 import { prisma } from "@/lib/prisma";
 import { masquerAdresseDansJetonOp1 } from "@/server/email/opposition-jeton";
 import { neutraliserChangementsEmail } from "@/features/apporteurs-reseau/changement-email-effacement";
+import { MOTIF_EFFACEMENT_RGPD } from "@/features/apporteurs-reseau/prime-challenge";
+import { couperPresentations } from "@/lib/rgpd-presentation-coupure";
 import { neutraliserRappelGarde } from "@/server/equipe/demandes/rappel-garde";
 import { chargeClientAvant, emettreFaitClient } from "@/server/partners-sync/producteurs/client";
 import { hashEmailForLookup, normalizeEmail } from "@/lib/security/email-hash";
@@ -120,6 +126,13 @@ export async function eraseSubmissionsForEmail(email: string): Promise<EraseSubm
   );
   if (demandes.length > 0) {
     await neutraliserAppelsDesDemandes({ id: { in: demandes } });
+  }
+  // « Présenté par » : le lien est coupé AVANT l'anonymisation (même raison que le journal d'appel).
+  if (fiches.length > 0) {
+    await couperPresentations(
+      { submissionId: { in: fiches.map((f) => f.id) } },
+      { submissionId: null, presenteId: null },
+    );
   }
   const result = await prisma.submission.updateMany({
     where: ouFiche,
@@ -2928,7 +2941,7 @@ export const EXCEPTIONS_EFFACEMENT_DOSSIER: ReadonlyArray<{
     // M-CH1 (2026-12-26) : table créée par migration seule ; le traitement réel vient avec son écrivain.
     modele: "ChallengePrimeVersement",
     motif:
-      "table sans écrivain : versement d'une prime de challenge, pièce d'argent à conserver (art. L.123-22 du code de commerce).",
+      "versement d'une prime de challenge : pièce d'argent à conserver (art. L.123-22 du code de commerce) ; la ligne ne porte ni nom ni coordonnée.",
   },
   {
     modele: "VenteOrigine",
@@ -2938,7 +2951,12 @@ export const EXCEPTIONS_EFFACEMENT_DOSSIER: ReadonlyArray<{
   {
     modele: "ChallengeHistorique",
     motif:
-      "journal en ajout seul des écritures des challenges : aucune donnée d'apporteur à ce jour (identifiants d'administrateur), conservé comme preuve d'une pièce d'argent (art. L.123-22 du code de commerce).",
+      "journal en ajout seul des écritures sur une prime, une vente, un réglage ou une enveloppe (identifiant interne de l'auteur, aucun nom d'apporteur), conservé comme preuve d'une pièce d'argent (art. L.123-22 du code de commerce).",
+  },
+  {
+    modele: "ChallengeEnveloppe",
+    motif:
+      "budget annuel d'un bloc de primes : un montant global, aucune donnée d'apporteur (identifiant interne de l'auteur et motif sans nom).",
   },
   // M-CH2 (2026-12-26) : quatre tables créées par migration seule ; le traitement réel vient avec leur écrivain.
   {
@@ -2949,7 +2967,7 @@ export const EXCEPTIONS_EFFACEMENT_DOSSIER: ReadonlyArray<{
   {
     modele: "PresentationContact",
     motif:
-      "table sans écrivain : lien « présenté par » entre deux personnes ; le lot qui l'écrit coupera le lien à l'effacement de l'une d'elles.",
+      "lien « présenté par » : la ligne est gardée, sans coordonnée ; à l'effacement d'une des deux personnes son identifiant est vidé et le lien est coupé (couperPresentations).",
   },
   {
     modele: "ChallengeRemiseLot",
@@ -2965,6 +2983,26 @@ export const EXCEPTIONS_EFFACEMENT_DOSSIER: ReadonlyArray<{
     modele: "ApporteurFactureRecue",
     motif:
       "table sans écrivain : facture reçue d'un apporteur, pièce comptable à conserver dix ans (art. L.123-22 du code de commerce).",
+  },
+  {
+    modele: "PresentationComplement",
+    motif:
+      "table sans écrivain : complément proposé sur une entreprise ; le lot qui l'écrit videra la valeur à l'effacement.",
+  },
+  {
+    modele: "ApporteurListe",
+    motif:
+      "table sans écrivain : liste d'entreprises ; le lot qui l'écrit videra les champs et datera la ligne à l'effacement.",
+  },
+  {
+    modele: "ApporteurListeInterlocuteur",
+    motif:
+      "table sans écrivain : interlocuteurs du carnet ; le lot qui l'écrit videra les champs et datera la ligne à l'effacement.",
+  },
+  {
+    modele: "ApporteurTransmission",
+    motif:
+      "table sans écrivain : contacts transmis ; le lot qui l'écrit videra les champs et datera la ligne à l'effacement.",
   },
 ];
 
@@ -3748,6 +3786,8 @@ export interface EraseReseauApporteurResult {
    * ⚠️ Nombre à REMONTER à Will par l'appelant : rien n'est supprimé, il décide de la suite.
    */
   connexionsMisesAEcart?: number;
+  /** Présent et vrai : dossier gardé parce que le PDF du contrat manque. ⚠️ À signaler à la direction. */
+  contratSansPdf?: true;
 }
 
 export async function eraseReseauApporteurForEmail(
@@ -3803,13 +3843,28 @@ export async function eraseReseauApporteurForEmail(
     where: { emailHash: empreinte },
     select: {
       id: true,
+      submissionId: true,
       signeParSocieteAt: true,
       contratCle: true,
       contratSigneCle: true,
+      noteInterne: true,
       _count: { select: { commissions: true } },
     },
   });
   if (!a) return { apporteur: "aucun", presentationsAnonymisees: presentations.count };
+  // « Présenté par » : qu'il ait présenté ou été présenté, dossier conservé ou non, le lien est coupé. Le côté
+  // « présentateur » passe en second : il a besoin de `presentateur_id` pour retrouver ses lignes.
+  // Par la candidature AUSSI : le dossier peut ne pas être rattaché, ou son adresse avoir changé.
+  await couperPresentations(
+    { OR: [{ presenteId: a.id }, ...(a.submissionId ? [{ submissionId: a.submissionId }] : [])] },
+    { presenteId: null, submissionId: null },
+  );
+  await couperPresentations({ presentateurId: a.id }, { presentateurId: null, codeLien: null });
+  // Dossier conservé (contrat) : sans ceci son lien resterait actif et de nouvelles lignes le désigneraient.
+  await prisma.apporteurCarteCode.updateMany({
+    where: { apporteurId: a.id, desactiveLe: null },
+    data: { desactiveLe: new Date() },
+  });
   // File d'attente du réseau : une déclaration effacée ne doit ni rester premier rang, ni
   // recevoir d'e-mail (l'adresse est remplacée par le marqueur, en clair), ni bloquer les tiers.
   // On l'éteint, on ne la supprime pas. Table absente (fenêtre app/worker) : rien à éteindre.
@@ -3890,6 +3945,40 @@ export async function eraseReseauApporteurForEmail(
     // Table pas encore migrée (fenêtre app/worker) : rien à mettre à l'écart.
     if ((err as { code?: unknown } | null)?.code !== "P2021") throw err;
   }
+  // Compléments encore à valider : mis à l'écart de même (versés ou engagés : pièces d'argent, gardés). Une prime
+  // déjà validée reste due telle quelle, et porte la marque de l'effacement : le constat ne crée ensuite plus aucun
+  // complément de lui-même, il alerte l'équipe une fois et une personne décide.
+  try {
+    const primes = await prisma.challengePrime.findMany({
+      where: { apporteurId: a.id },
+      select: { id: true, statut: true, motif: true },
+    });
+    for (const p of primes) {
+      if (p.statut !== "validee" && p.statut !== "a_reprendre") continue;
+      if ((p.motif ?? "").includes(MOTIF_EFFACEMENT_RGPD)) continue;
+      await prisma.challengePrime.updateMany({
+        where: { id: p.id },
+        // Ajoutée à la fin : le début du motif dit au constat si la prime a été gardée.
+        data: {
+          motif: p.motif
+            ? `${p.motif.slice(0, 280)} (${MOTIF_EFFACEMENT_RGPD})`
+            : MOTIF_EFFACEMENT_RGPD,
+        },
+      });
+    }
+    if (primes.length > 0)
+      await prisma.challengePrimeVersement.updateMany({
+        where: {
+          primeId: { in: primes.map((p) => p.id) },
+          statut: "a_valider",
+          commissionId: null,
+        },
+        data: { statut: "refusee", motif: MOTIF_EFFACEMENT_RGPD, decideeAt: new Date() },
+      });
+  } catch (err) {
+    const code = (err as { code?: unknown } | null)?.code;
+    if (code !== "P2021" && code !== "P2022") throw err;
+  }
   // Opposition « réseau » (`apporteur_reseau_opposition`) : GARDÉE, dossier conservé ou non. Motif : c'est la
   // preuve que la personne a refusé l'animation du réseau, et la ligne ne porte ni nom ni adresse (identifiant,
   // date, source). La supprimer rouvrirait des envois qu'elle a refusés. Aucune écriture ici.
@@ -3904,8 +3993,18 @@ export async function eraseReseauApporteurForEmail(
   // Contresigné = date ET PDF signé référencé (posés ensemble, à la fin de la contresignature) :
   // une contresignature interrompue ne fait jamais conserver un dossier. Un contrat résilié
   // après contresignature reste conservé (obligation légale), d'où le PDF et non le statut.
+  // Contresigné SANS PDF référencé (hors dossier d'essai) : la date n'est posée qu'avec le contrat,
+  // le dossier est donc gardé et signalé, plutôt que d'effacer la dernière trace d'un vrai contrat.
+  const essai = estDossierEssaiPoseParLEquipe({ noteInterne: a.noteInterne ?? null });
+  const sansPdf = a.signeParSocieteAt !== null && a.contratSigneCle === null && !essai;
+  if (sansPdf)
+    capturerException(new Error("effacement : contrat contresigné sans PDF, dossier gardé"), {
+      tags: { action: "rgpd-erase", step: "contrat-sans-pdf" },
+    });
   const conserver =
-    (a.signeParSocieteAt !== null && a.contratSigneCle !== null) || a._count.commissions > 0;
+    (a.signeParSocieteAt !== null && a.contratSigneCle !== null) ||
+    sansPdf ||
+    a._count.commissions > 0;
   // Changements d'adresse e-mail (plan 2026-12-12) : « on ne purge pas les personnes ». Les adresses (ancienne et
   // nouvelle, chiffrées et masquées) sont vidées, la ligne est GARDÉE comme preuve de sécurité (ni suppression ni
   // retrait de la ligne), que le dossier soit conservé ou non. Table pas encore migrée (fenêtre app/worker) : rien.
@@ -3919,12 +4018,18 @@ export async function eraseReseauApporteurForEmail(
   if (conserver) {
     await prisma.apporteurReseau.update({
       where: { id: a.id },
-      data: { telephone: null, noteInterne: null, versionLien: { increment: 1 } },
+      data: {
+        telephone: null,
+        // La marque d'essai (sans le reste de la note) reste : sinon l'essai gardé passerait pour un vrai dossier.
+        noteInterne: essai ? `${PREFIXE_NOTE_ESSAI}: note vidée` : null,
+        versionLien: { increment: 1 },
+      },
     });
     return {
       apporteur: "conserve_obligation_legale",
       presentationsAnonymisees: presentations.count,
       connexionsMisesAEcart,
+      ...(sansPdf ? { contratSansPdf: true as const } : {}),
     };
   }
   // Dossier NON conservé par obligation légale : les PDF signés (nom tapé, identité du

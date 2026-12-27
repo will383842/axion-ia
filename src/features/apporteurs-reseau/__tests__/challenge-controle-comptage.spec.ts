@@ -36,7 +36,12 @@ vi.mock("@/lib/prisma", () => ({
   },
 }));
 
-import { controlerComptage, memeAdresse, memeDomainePro } from "../challenge-controle-comptage";
+import {
+  controlerComptage,
+  controlerRapports,
+  memeAdresse,
+  memeDomainePro,
+} from "../challenge-controle-comptage";
 import { compterParApporteur, type JourneeLue } from "../challenge-constat";
 import {
   attenteApresRapport,
@@ -64,8 +69,11 @@ const controle = (
 ) => controlerComptage({ reglement, apporteurId: "A1", aujourdhui, preuves });
 
 /** Un dossier de garantie comme la console le crée : sans devis ni facture. */
+let jourDeJournee = 0;
 const dossier = (rapport: string | null, plus: Record<string, unknown> = {}) => ({
   clientId: "C1",
+  // Chaque dossier parle d'une autre Journée, sauf date dite.
+  dateJournee: new Date(Date.UTC(2027, 0, ++jourDeJournee)),
   devisId: null,
   factureId: null,
   auditMissionId: null,
@@ -168,6 +176,79 @@ describe("dossier retrouvé même sans devis ni facture", () => {
     expect(await controle(TARD)).toBeNull();
     h.garanties = [dossier("2027-02-20", range), dossier(null, range)];
     expect(await controle(TARD)).toBe("rapport_non_date");
+  });
+});
+
+describe("de quelle Journée parle un dossier sans devis", () => {
+  const une = [preuve(1, 1)];
+  const autreCommande = (plus: Record<string, unknown> = {}) => {
+    h.devis = [
+      { id: "D1", clientId: "C1" },
+      { id: "D8", clientId: "C1", journeeIa: true, lignes: [], ...plus },
+    ];
+    h.factures.push({ id: "F8", devisId: "D8", clientId: "C1", auditMissionId: null });
+  };
+  it("le client a une autre Journée facturée : le dossier ne prouve rien, le devis indiqué suffit", async () => {
+    autreCommande();
+    h.garanties = [dossier("2026-12-20")];
+    expect(await controle(TARD, REGLEMENT, "2027-02-03", une)).toBe("rapport_non_date");
+    h.garanties = [dossier("2027-02-20", { devisId: "D1" }), dossier(null)];
+    expect(await controle(TARD, REGLEMENT, "2027-02-03", une)).toBeNull();
+  });
+  it("autre commande sans Journée : sans effet", async () => {
+    autreCommande({ journeeIa: false });
+    h.garanties = [dossier("2027-02-20")];
+    expect(await controle(TARD, REGLEMENT, "2027-02-03", une)).toBeNull();
+  });
+  it("autre Journée facturée sans devis : le dossier ne prouve rien non plus", async () => {
+    h.factures.push({
+      id: "F9",
+      devisId: null,
+      clientId: "C1",
+      lignes: [{ offreCode: "journee-ia", designation: "Journée IA", quantite: 1 }],
+    });
+    h.garanties = [dossier("2026-12-20")];
+    expect(await controle(TARD, REGLEMENT, "2027-02-03", une)).toBe("rapport_non_date");
+  });
+  it("deux commandes, un dossier avec devis et un sans : comptés ensemble", async () => {
+    h.devis = [
+      { id: "D1", clientId: "C1" },
+      { id: "D2", clientId: "C1" },
+    ];
+    h.garanties = [dossier("2027-02-20", { devisId: "D1" }), dossier("2027-02-21")];
+    const deux = [preuve(1, 1), preuve(2, 1)];
+    expect(await controle(TARD, REGLEMENT, "2027-02-03", deux)).toBeNull();
+  });
+  it("une commande de deux Journées : un dossier né de la mission, un saisi à la main", async () => {
+    h.garanties = [dossier("2027-02-20", { auditMissionId: "M1" }), dossier("2027-02-21")];
+    expect(await controle(TARD)).toBeNull();
+  });
+  it("la même Journée saisie deux fois n'en prouve qu'une", async () => {
+    const jour = { dateJournee: new Date("2027-01-12") };
+    h.garanties = [
+      dossier("2027-02-18", { ...jour, devisId: "D1", archiveLe: new Date("2027-02-19") }),
+      dossier("2027-02-20", { ...jour, devisId: "D1" }),
+    ];
+    expect(await controle(TARD)).toBe("rapport_non_date");
+    h.garanties = [dossier("2027-02-18", { ...jour, devisId: "D1" }), dossier("2027-02-20", jour)];
+    expect(await controle(TARD)).toBe("rapport_non_date");
+  });
+  it("commande par commande : la prête et celle qui attend", async () => {
+    h.devis = [
+      { id: "D1", clientId: "C1" },
+      { id: "D2", clientId: "C2" },
+    ];
+    h.garanties = [
+      dossier("2027-02-20", { devisId: "D1" }),
+      dossier(null, { devisId: "D2", clientId: "C2" }),
+    ];
+    expect(
+      await controlerRapports({
+        reglement: REGLEMENT,
+        aujourdhui: TARD,
+        preuves: [preuve(1, 1), preuve(2, 1)],
+      }),
+    ).toEqual([null, "rapport_non_date"]);
   });
 });
 

@@ -98,7 +98,7 @@ describe("L23 : source près des chiffres, auteur et date", () => {
   });
 
   it("la date de mise à jour est la même partout", () => {
-    expect(DATE_MAJ_IMPLANTATIONS).toBe("2026-12-23");
+    expect(DATE_MAJ_IMPLANTATIONS).toBe("2026-12-27");
     expect(DATE_MAJ_ISO).toBe(DATE_MAJ_IMPLANTATIONS);
   });
 
@@ -114,7 +114,7 @@ describe("L23 : source près des chiffres, auteur et date", () => {
     expect(html).toContain(`href="${url.replace(/&/g, "&amp;")}"`);
     const t = texte(html);
     expect(t).toContain("Williams Jullin");
-    expect(t).toMatch(/Mis à jour le 23 décembre 2026/);
+    expect(t).toMatch(/Mis à jour le 27 décembre 2026/);
     // Aucune relecture humaine n'est affirmée.
     expect(t).not.toMatch(/révision|\brelue?s?\b/i);
   });

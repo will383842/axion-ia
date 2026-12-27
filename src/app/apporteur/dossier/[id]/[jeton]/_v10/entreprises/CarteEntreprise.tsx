@@ -116,7 +116,7 @@ export function CarteEntreprise({
         </summary>
         <div className="text-fg-soft border-border space-y-1 border-t px-4 py-3 text-[18px]">
           <p>{T.declareeLe(date(d.recueAt))}</p>
-          {d.prestation && !contratDepuis2_8 ? (
+          {d.prestation && !contratDepuis2_8 && !d.sansRealisation ? (
             <p>
               {d.prestation.etat === "realisee"
                 ? TEXTES_DECLARATION.prestationRealisee(date(d.prestation.le))

@@ -121,7 +121,7 @@ describe("titles et descriptions des villes", () => {
     expect(descriptionVille(brest)).toMatch(
       /^La Journée IA en entreprise à Brest \(Finistère\) : une journée dans vos locaux, comme partout en France\./,
     );
-    expect(h1Ville(brest)).toBe("Formation IA en entreprise à Brest : une journée dans vos locaux");
+    expect(h1Ville(brest)).toBe("La Journée IA à Brest : vos gains chiffrés, dans vos locaux");
   });
 
   it("Grenoble (sans page de référence) : rien n'a bougé", () => {
@@ -130,6 +130,40 @@ describe("titles et descriptions des villes", () => {
     expect(descriptionVille(grenoble)).toBe(
       `Formation IA en entreprise à Grenoble (Isère) : une journée dans vos locaux, comme partout en France. Gains chiffrés en heures et en euros. ${PRIX}.`,
     );
+  });
+
+  it("h1 : « Journée IA » avec page de référence, texte d'avant sinon", () => {
+    const h1 = (slug: string) => h1Ville(VILLES_CORE.find((v) => v.slug === slug)!);
+    expect(h1("lyon")).toBe("La Journée IA à Lyon : vos gains chiffrés, dans vos locaux");
+    expect(h1("le-havre")).toBe("La Journée IA au Havre : vos gains chiffrés, dans vos locaux");
+    expect(h1("grenoble")).toBe(
+      "Formation IA en entreprise à Grenoble : une journée dans vos locaux",
+    );
+    expect(h1("poitiers")).toBe(
+      "Formation IA en entreprise à Poitiers : une journée dans vos locaux",
+    );
+    expect(h1Ville({ nameFr: "Lyon" })).toBe(
+      "Formation IA en entreprise à Lyon : une journée dans vos locaux",
+    );
+  });
+
+  it("Annecy et Besançon : titre, description et h1 sans « Formation IA »", () => {
+    const attendus = {
+      annecy: [
+        "Journée IA à Annecy et Annecy-le-Vieux · Axion-IA.com",
+        "La Journée IA à Annecy : vos gains chiffrés, dans vos locaux",
+      ],
+      besancon: [
+        "Journée IA à Besançon, bureaux et ateliers · Axion-IA.com",
+        "La Journée IA à Besançon : dans vos bureaux ou vos ateliers",
+      ],
+    } as const;
+    for (const [slug, [titre, h1]] of Object.entries(attendus)) {
+      const v = VILLES_CORE.find((x) => x.slug === slug)!;
+      expect(titreVille(v)).toBe(titre);
+      expect(h1Ville(v)).toBe(h1);
+      expect(descriptionVille(v)).not.toMatch(/formation IA/i);
+    }
   });
 
   it("une ville à page de référence ne vise pas le titre de sa page formation", () => {
@@ -323,11 +357,15 @@ describe("V2b : gabarits ville et région (F-V2b §1)", () => {
       if (d.length < minimum) fautes.push(`description trop courte ${v.slug} ${d.length}`);
       if (premiere.length > 120) fautes.push(`1re phrase ${v.slug} ${premiere.length}`);
       if (mots(p) < 40 || mots(p) > 60) fautes.push(`1er § ${v.slug} ${mots(p)} mots`);
-      // Page de référence = page service × ville : la page ville vise « Journée IA » (sauf
-      // titre écrit à la main).
-      if (aPageDeReference(v.slug) && !SURCHARGES_META[v.slug]) {
+      // Page de référence = page service × ville : la page ville vise « Journée IA ».
+      if (aPageDeReference(v.slug)) {
         if (!/^Journée IA /.test(t)) fautes.push(`titre sans « Journée IA » ${v.slug}`);
-        if (!/^(La )?Journée IA /.test(d)) fautes.push(`description sans « Journée IA » ${v.slug}`);
+        if (!/^La Journée IA /.test(h1Ville(v))) fautes.push(`h1 sans « Journée IA » ${v.slug}`);
+        // Une description écrite à la main peut commencer autrement (Besançon).
+        if (!SURCHARGES_META[v.slug] && !/^(La )?Journée IA /.test(d)) {
+          fautes.push(`description sans « Journée IA » ${v.slug}`);
+        }
+        if (/formation IA/i.test(d)) fautes.push(`description « formation IA » ${v.slug}`);
       } else if (!/formation IA/i.test(t)) {
         fautes.push(`titre sans « formation IA » ${v.slug}`);
       }

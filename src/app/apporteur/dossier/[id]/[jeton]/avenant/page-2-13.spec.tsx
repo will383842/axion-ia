@@ -44,10 +44,19 @@ vi.mock("@/features/apporteurs-reseau/avenant/fiche-acceptee", () => ({
   ficheEnService: async () => h.fiche,
 }));
 vi.mock("./AcceptationAvenant", () => ({
-  AcceptationAvenant: ({ cases, version }: { cases?: { cle: string }[]; version: string }) => (
+  AcceptationAvenant: ({
+    cases,
+    version,
+    ficheLue,
+  }: {
+    cases?: { cle: string }[];
+    version: string;
+    ficheLue?: string;
+  }) => (
     <div
       data-testid="acceptation"
       data-version={version}
+      data-fiche={ficheLue}
       data-cases={(cases ?? []).map((c) => c.cle).join(",")}
     />
   ),
@@ -115,7 +124,12 @@ describe("page de l'avenant n° 4", () => {
   });
 
   it("la fiche jointe s'ouvre avant d'accepter ; absente : rien à accepter", async () => {
-    expect(await rendre()).toContain(`/apporteur/dossier/${ID}/jeton-valide/fiche-commissions`);
+    const html = await rendre();
+    expect(html).toContain(
+      `/apporteur/dossier/${ID}/jeton-valide/fiche-commissions?quel=proposee"`,
+    );
+    // L'empreinte de la fiche montrée part avec la réponse.
+    expect(html).toContain('data-fiche="s"');
     h.fiche = null;
     expect(await rendre()).not.toContain('data-testid="acceptation"');
   });

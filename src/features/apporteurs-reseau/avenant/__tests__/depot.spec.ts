@@ -185,6 +185,14 @@ describe("dépôt des avenants", () => {
     await expect(changerStatut("nope", "retire")).rejects.toMatchObject({ code: "introuvable" });
   });
 
+  it("refus : la preuve transmise est écrite ; sans preuve, rien n'est ajouté", async () => {
+    const l = await creerProposition(entree());
+    const preuve = { refuseAt: "2027-01-05T10:00:00.000Z", empreinteTexte: "a" };
+    expect((await changerStatut(l.id, "decline", { preuve }))?.preuve).toEqual(preuve);
+    const autre = await creerProposition(entree());
+    expect((await changerStatut(autre.id, "decline"))?.preuve ?? null).toBeNull();
+  });
+
   it("accepte puis enregistre : preuve gardée, date d'effet fixée une seule fois", async () => {
     const l = await creerProposition(entree());
     const acc = await changerStatut(l.id, "accepte", { preuve: { cases: [true, true] } });
