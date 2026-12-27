@@ -154,7 +154,7 @@ export function PositionnementPortailForm({
   const [consentement, setConsentement] = useState(false);
   const [choix, setChoix] = useState<ChoixAdaptation | null>(null);
 
-  const { enCours: isPending, demarrer, signaler, lier, alerte } = useErreurChamp();
+  const [isPending, demarrer, signaler, lier, alerte] = useErreurChamp();
   const [success, setSuccess] = useState(false);
 
   function handleSubmit(e: React.FormEvent) {

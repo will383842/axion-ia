@@ -311,7 +311,7 @@ export function PieceSignatureForm({
   const [consent, setConsent] = useState(false);
   const [cgvOk, setCgvOk] = useState(false);
   const [signe, setSigne] = useState(false);
-  const { enCours, demarrer, signaler, lier, alerte } = useErreurChamp();
+  const [enCours, demarrer, signaler, lier, alerte] = useErreurChamp();
 
   // 🔴 Le bouton reste inactif tant que le consentement n'est pas donné ET que
   // la modalité choisie n'a pas produit ce qu'elle doit produire. Sans le second

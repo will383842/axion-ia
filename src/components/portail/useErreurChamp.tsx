@@ -13,33 +13,29 @@ import { useEffect, useId, useState, useTransition } from "react";
  */
 export function useErreurChamp() {
   const [enCours, demarrer] = useTransition();
-  const [erreur, setErreur] = useState<{ message: string; champ: string | undefined } | null>(null);
+  const [erreur, setErreur] = useState<[message: string, champ?: string | undefined] | []>([]);
   const id = useId();
 
   useEffect(() => {
-    // Pendant l'envoi les champs sont désactivés : le focus attend qu'ils soient de nouveau actifs.
-    if (erreur === null || enCours) return;
-    const champ = document.querySelector<HTMLElement>(`[aria-describedby="${id}"]`);
-    // Un groupe ne prend pas le focus : on va à son premier choix.
-    (champ?.querySelector<HTMLElement>("input:enabled,button:enabled") ?? champ)?.focus();
+    // `enCours` en dépendance : pendant l'envoi les champs sont désactivés, le focus repart quand ils se rouvrent.
+    // Un groupe ne prend pas le focus : on va à son premier choix actif.
+    const lie = `[aria-describedby="${id}"]`;
+    document.querySelector<HTMLElement>(`:is(input,button):is(${lie},${lie} *):enabled`)?.focus();
   }, [erreur, enCours, id]);
 
-  const signaler = (message?: string, champ?: string): void =>
-    setErreur(message === undefined ? null : { message, champ });
-
-  return {
+  return [
     enCours,
     demarrer,
-    signaler,
-    lier: (...cles: string[]) =>
-      erreur?.champ !== undefined && cles.includes(erreur.champ)
-        ? { "aria-invalid": true, "aria-describedby": id, onInput: () => setErreur(null) }
+    (...suivante: typeof erreur) => setErreur(suivante),
+    (...cles: string[]) =>
+      cles.includes(erreur[1]!)
+        ? { "aria-invalid": true, "aria-describedby": id, onInput: () => setErreur([]) }
         : undefined,
-    alerte: (classes: string) =>
-      erreur && (
+    (classes: string) =>
+      erreur[0] && (
         <p id={id} role="alert" className={classes}>
-          {erreur.message}
+          {erreur[0]}
         </p>
       ),
-  };
+  ] as const;
 }

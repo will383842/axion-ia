@@ -14,8 +14,8 @@
 import { useState } from "react";
 
 import {
-  CONTENUS_QUESTIONNAIRE,
   MISE_EN_PRATIQUE,
+  QUESTIONS_SATISFACTION_V2,
 } from "@/server/qualiopi/pedagogie/questionnaire-contenu";
 
 import { BoutsEchelle, SigneNote } from "./EchelleNote";
@@ -99,7 +99,7 @@ export function SatisfactionV2PortailForm({
   questionAmenagements = false,
   soumettreAction,
 }: Props): React.ReactElement {
-  const questions = CONTENUS_QUESTIONNAIRE[type][1]!.questions;
+  const questions = QUESTIONS_SATISFACTION_V2[type];
   const aQuestion = (id: string) => questions.find((q) => q.id === id);
 
   const [note, setNote] = useState<number | null>(null);
@@ -109,7 +109,7 @@ export function SatisfactionV2PortailForm({
   const [frein, setFrein] = useState("");
   const [commentaire, setCommentaire] = useState("");
   const [amenagementsUtiles, setAmenagementsUtiles] = useState<boolean | null>(null);
-  const { enCours: isPending, demarrer, signaler, lier, alerte } = useErreurChamp();
+  const [isPending, demarrer, signaler, lier, alerte] = useErreurChamp();
   const [success, setSuccess] = useState(false);
 
   function handleSubmit(e: React.FormEvent) {

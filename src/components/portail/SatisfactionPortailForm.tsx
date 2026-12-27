@@ -41,7 +41,7 @@ export function SatisfactionPortailForm({
   const [note, setNote] = useState<number | null>(null);
   const [amenagementsUtiles, setAmenagementsUtiles] = useState<boolean | null>(null);
   const [commentaire, setCommentaire] = useState("");
-  const { enCours: isPending, demarrer, signaler, lier, alerte } = useErreurChamp();
+  const [isPending, demarrer, signaler, lier, alerte] = useErreurChamp();
   const [success, setSuccess] = useState(false);
 
   function handleSubmit(e: React.FormEvent) {

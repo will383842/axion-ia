@@ -127,6 +127,12 @@ const FROID_V2: ContenuQuestionnaire = {
   ],
 };
 
+/** Les questions des avis v2, seules : le formulaire du portail n'embarque pas les autres contenus. */
+export const QUESTIONS_SATISFACTION_V2 = {
+  satisfaction_chaud: CHAUD_V2.questions,
+  satisfaction_froid: FROID_V2.questions,
+};
+
 /** L'index + 1 est le numéro de version. On AJOUTE à la fin ; on ne modifie jamais. */
 export const CONTENUS_QUESTIONNAIRE: Readonly<
   Record<TypeQuestionnaire, ReadonlyArray<ContenuQuestionnaire>>

@@ -90,7 +90,7 @@ export function EmargementForm({
   const [image, setImage] = useState<string | null>(null);
   const [nom, setNom] = useState("");
   const [atteste, setAtteste] = useState(false);
-  const { enCours: isPending, demarrer, signaler, lier, alerte } = useErreurChamp();
+  const [isPending, demarrer, signaler, lier, alerte] = useErreurChamp();
 
   function reinitialiser() {
     setImage(null);

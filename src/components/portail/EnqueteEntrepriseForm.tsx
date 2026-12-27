@@ -33,7 +33,7 @@ export function EnqueteEntrepriseForm({
   const [repondantNom, setRepondantNom] = useState("");
   const [repondantFonction, setRepondantFonction] = useState("");
   const [envoye, setEnvoye] = useState(false);
-  const { enCours: isPending, demarrer, signaler, lier, alerte } = useErreurChamp();
+  const [isPending, demarrer, signaler, lier, alerte] = useErreurChamp();
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();

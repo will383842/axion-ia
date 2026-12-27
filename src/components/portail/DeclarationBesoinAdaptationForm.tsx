@@ -50,7 +50,7 @@ export function DeclarationBesoinAdaptationForm({
   const [showForm, setShowForm] = useState(false);
   const [nature, setNature] = useState<Nature | null>(null);
   const [besoin, setBesoin] = useState("");
-  const { enCours: isPending, demarrer, signaler, lier, alerte } = useErreurChamp();
+  const [isPending, demarrer, signaler, lier, alerte] = useErreurChamp();
   const [declaree, setDeclaree] = useState(situationDeclaree);
 
   function handleSubmit(e: React.FormEvent) {
