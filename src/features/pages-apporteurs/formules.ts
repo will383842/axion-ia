@@ -7,7 +7,7 @@ export const PHRASE_SANS_MONTANT = `Une commission sur chaque Journée IA payée
 
 export function formuleLongue(c: ChiffresPages): string {
   if (!c.affiches) return PHRASE_SANS_MONTANT;
-  return `À titre indicatif, selon le contrat : ${c.commission}\u00a0HT par Journée IA payée par le client, et ${c.taux} du montant HT des frais de mise en service payés par le client.`;
+  return `À titre indicatif, selon le contrat\u00a0: ${c.commission}\u00a0HT par Journée IA payée par le client, et ${c.taux} du montant HT des frais de mise en service payés par le client.`;
 }
 
 export function formuleCourte(c: ChiffresPages): string {

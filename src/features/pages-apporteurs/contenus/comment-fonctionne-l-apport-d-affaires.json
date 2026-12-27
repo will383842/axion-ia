@@ -195,6 +195,7 @@
         "points": [
           "Aucun rendez-vous pris ni commande signée pendant les 60 jours",
           "Un rendez-vous fixé avant l'enregistrement de votre fiche : il ne valide pas l'attribution",
+          "Un rendez-vous réservé par vous : seule l'entreprise peut le réserver",
           "Une structure déjà cliente ou déjà réservée par un autre apporteur",
           "Une déclaration envoyée par courriel au lieu du formulaire"
         ],
