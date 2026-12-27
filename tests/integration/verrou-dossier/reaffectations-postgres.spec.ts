@@ -992,6 +992,30 @@ describe("une session facturée globalement ne se facture pas une seconde fois p
       },
     );
 
+    it("la session d'origine ne se facture plus : le refus nomme sa remplaçante", async () => {
+      const e = await place(false);
+      const { sessionId } = await reporter(e);
+      const { numero } = await prisma.trainingSession.findUniqueOrThrow({
+        where: { id: sessionId },
+      });
+      const refus = { error: expect.stringMatching(new RegExp(`reportée.*${numero}`)) };
+      expect(await facturerSession(e.sessionId)).toEqual(refus);
+      expect(await facturerSession(sessionId)).toHaveProperty("data");
+      expect(await facturerSession(e.sessionId)).toEqual(refus);
+      expect(await originales(e.sessionId)).toBe(0);
+    });
+
+    it("session reportée sans remplaçante : refus, sans numéro", async () => {
+      const e = await place(false);
+      await prisma.trainingSession.update({
+        where: { id: e.sessionId },
+        data: { statut: "reportee" },
+      });
+      expect(await facturerSession(e.sessionId)).toEqual({
+        error: "Cette session a été reportée : facturez la session qui la remplace.",
+      });
+    });
+
     it.each(cas)("facture d'avant le report « %s »", async (_n, statut, avoirs, permis) => {
       const { sessionId } = await reporter(await avecGlobale(false, statut, avoirs));
       expect(await facturerSession(sessionId)).toHaveProperty(permis ? "data" : "error");

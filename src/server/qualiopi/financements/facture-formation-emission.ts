@@ -233,6 +233,12 @@ async function emettreSansVerrou(
   const trainingSession = await prisma.trainingSession.findUnique({
     where: { id: sessionId },
     select: {
+      statut: true,
+      sessionRemplacement: {
+        orderBy: { createdAt: "desc" },
+        take: 1,
+        select: { numero: true },
+      },
       estTestInterne: true,
       financementType: true,
       opcoStatut: true,
@@ -312,6 +318,16 @@ async function emettreSansVerrou(
   if (!trainingSession) return { error: "Session introuvable" };
 
   // ── Validations bloquantes ────────────────────────────────────────────────
+
+  // Reportée : la prestation a lieu, et se facture, sur la session de remplacement.
+  if (trainingSession.statut === "reportee") {
+    const remplacante = trainingSession.sessionRemplacement[0]?.numero;
+    return {
+      error: remplacante
+        ? `Cette session a été reportée : facturez la session ${remplacante}, qui la remplace.`
+        : "Cette session a été reportée : facturez la session qui la remplace.",
+    };
+  }
 
   // OPCO accord BLOQUANT
   if (
