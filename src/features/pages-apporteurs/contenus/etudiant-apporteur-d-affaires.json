@@ -292,7 +292,7 @@
     },
     {
       "question": "Puis-je présenter l'entreprise de mes parents ?",
-      "reponse": "Oui si elle ne porte pas votre numéro SIREN et si elle ne vous emploie pas. Signalez ce lien à Axion-IA.com avant de la déclarer : sinon, la commission est perdue, même déjà payée.",
+      "reponse": "Oui si elle ne porte pas votre numéro SIREN et si elle ne vous emploie pas. Précisez ce lien avant de la déclarer : le cacher fait perdre la commission, même après paiement.",
       "sources": [
         {
           "type": "site",

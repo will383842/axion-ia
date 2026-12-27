@@ -31,6 +31,7 @@
  */
 
 import { prisma } from "@/lib/prisma";
+import { ecrireTrace, preparerTrace } from "@/server/email-manuel/trace-effacement";
 import { decryptPii } from "@/lib/pii-crypto";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
 import { deleteCv } from "@/server/careers/cv-storage";
@@ -106,6 +107,8 @@ export async function trouverCandidatures(email: string): Promise<{
   return { candidatures: [...parId.values()], tronque };
 }
 
+const empreinteDeDepart = (email: string): string => hashEmailForLookup(email) ?? "adresse-vide";
+
 /**
  * Efface les candidatures d'une personne — FICHIERS COMPRIS.
  *
@@ -136,6 +139,17 @@ export async function effacerCandidaturesPour(
   const { candidatures, tronque } = await trouverCandidatures(email);
   let fichiersSupprimes = 0;
   let supprimees = 0;
+
+  // La personne a demandé : la trace vaut aussi pour les candidatures conservées. Écrite d'abord,
+  // une trace posée pour un effacement interrompu est sans danger.
+  const trace = await preparerTrace(
+    {
+      adresses: [email],
+      fiches: candidatures.map((c) => ({ entiteType: "JobApplication", entiteId: c.id })),
+    },
+    { regle: "toujours", origine: "candidatures_adresse", cibleId: empreinteDeDepart(email) },
+  );
+  await ecrireTrace(prisma, trace);
 
   // Lot L3 (2026-10-07) — les réponses reçues par e-mail (objet, extrait).
   // La cascade les emporte avec chaque dossier ; on les efface AUSSI par
