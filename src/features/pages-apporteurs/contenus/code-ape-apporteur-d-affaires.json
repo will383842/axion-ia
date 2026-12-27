@@ -30,9 +30,10 @@
         ],
         "paragraphes": [
           "Le code APE compte quatre chiffres suivis d'une lettre et désigne l'activité principale d'une entreprise.",
-          "Il ne s'agit donc pas d'une liste de tout ce que vous savez faire. Si vous exercez plusieurs métiers, c'est celui qui pèse le plus qui sert de repère.",
-          "Nous ne citons aucun code comme étant le bon : aucune source ne permet de le dire pour l'apport d'affaires, et votre situation reste la vôtre."
-        ]
+          "Il repère l'activité qui pèse le plus, sans lister tous vos métiers.",
+          "Aucune source ne désigne un code pour l'apport d'affaires : votre situation reste la vôtre."
+        ],
+        "dessin": "fiche"
       }
     },
     {
@@ -82,9 +83,10 @@
         ],
         "paragraphes": [
           "Au premier janvier 2027, les codes de toutes les entreprises changent pour suivre la nouvelle nomenclature, la NAF 2025.",
-          "Un code noté sur un ancien document peut donc différer de celui que vous lirez ensuite. Vérifiez votre avis le plus récent avant de le reporter quelque part.",
-          "Ceci est une information générale, pas un conseil. La page de l'institut statistique et la fiche publique plus bas présentent cette nomenclature."
-        ]
+          "Un ancien document peut donc afficher un code différent. Vérifiez votre avis le plus récent avant de le reporter.",
+          "Ceci est une information générale, pas un conseil. Les pages officielles plus bas présentent cette nomenclature."
+        ],
+        "dessin": "agenda"
       }
     },
     {
@@ -145,17 +147,20 @@
           {
             "titre": "Un loueur de matériel de chantier",
             "texte": "Son code importe peu pour vous : c'est le numéro SIRET de l'établissement visité que le formulaire réclame.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "route"
           },
           {
             "titre": "Un négociant en vins",
             "texte": "Vous le connaissez pour ses commandes à l'export. Demandez son numéro d'établissement, lisible sur ses factures.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "quai"
           },
           {
             "titre": "Une petite agence de voyages",
             "texte": "Peu importe son code : avec l'accord de sa direction, déclarez le numéro SIRET de l'établissement que vous connaissez.",
-            "taille": "petite"
+            "taille": "petite",
+            "dessin": "table"
           }
         ]
       }
@@ -211,6 +216,58 @@
           "citation": "Aucun versement ne peut intervenir sans numéro SIREN valide **et actif**"
         }
       ]
+    },
+    {
+      "question": "Quel code APE choisir pour un apporteur d'affaires indépendant ?",
+      "reponse": "Aucun code précis n'est demandé par Axion-IA.com : décrivez votre activité principale avec vos mots, et l'organisme d'enregistrement attribue le code correspondant.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "c'est une condition de la signature du présent contrat"
+        },
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        }
+      ]
+    },
+    {
+      "question": "Où trouver mon code APE quand j'ai déjà un numéro SIREN ?",
+      "reponse": "Sur votre avis de situation au répertoire, qui l'affiche à côté du numéro. Vérifiez la version la plus récente, notamment avec la nomenclature de 2027.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        }
+      ]
+    },
+    {
+      "question": "Un code APE d'un autre métier empêche-t-il de signer le contrat d'apporteur ?",
+      "reponse": "Non, le contrat regarde un SIREN valide et actif, pas un code. Vous pouvez garder votre métier principal et ajouter l'apport d'affaires à côté.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "c'est une condition de la signature du présent contrat"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**Aucune exclusivité n'est consentie**"
+        }
+      ]
+    },
+    {
+      "question": "Faut-il connaître son code APE avant de prendre un premier rendez-vous ?",
+      "reponse": "Non, ce rendez-vous sert à découvrir l'activité et le contrat. Le numéro SIREN actif est demandé au moment de signer, le code se lit sur vos papiers.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "c'est une condition de la signature du présent contrat"
+        }
+      ]
     }
   ],
   "liens": [
@@ -230,7 +287,7 @@
   "appel": {
     "intertitre": "Votre activité est déjà enregistrée quelque part ?",
     "accent": "enregistrée",
-    "texte": "Un rendez-vous permet de vérifier ensemble ce que le contrat vous demandera de fournir."
+    "texte": "Prenez rendez-vous pour vérifier ensemble ce que le contrat vous demandera de fournir."
   },
   "droit": [
     {
@@ -245,5 +302,10 @@
       "luLe": "2026-12-27",
       "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
     }
-  ]
+  ],
+  "challenges": {
+    "intertitre": "Un code change-t-il l'accès aux challenges ?",
+    "accent": "challenges",
+    "texte": "Votre code APE ne décide de rien ici : avec un contrat signé, les challenges sont ouverts, chacun avec son règlement. Les Journées IA facturées puis payées peuvent y ajouter une prime à la commission. La participation reste libre."
+  }
 }
