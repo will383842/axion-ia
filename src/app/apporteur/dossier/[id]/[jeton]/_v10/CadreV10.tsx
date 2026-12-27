@@ -3,15 +3,16 @@
 // (ongletsVisibles : les entrées actuelles, plus « Ma page web » après « Accueil », lot DS-27).
 // Affiché seulement quand `espaceV10Pour(id)` est vrai (aiguillage d'une ligne dans EspaceCadre).
 
-import { changementEmailActif } from "@/features/apporteurs-reseau/interrupteur-changement-email";
+import { Fragment } from "react";
+
 import { challengesEspaceActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-espace";
+import { ongletJourneeIaActif } from "@/features/apporteurs-reseau/interrupteur-onglet-journee-ia";
 
 import { seDeconnecterAction } from "../actions-deconnexion";
 import { entreeDuMenu, menuSimplifie, ongletsVisibles, type EspaceCadre } from "../EspaceCadre";
 import { estConsole, lienOnglet, type ContexteEspace } from "../_vues/contexte";
 import {
   MENU_COURT,
-  MENU_DOCUMENTS_RENOMME,
   MENU_LONG,
   ONGLETS,
   SOUS_ONGLETS,
@@ -23,6 +24,8 @@ import { BoutonPrincipal } from "./blocs/BoutonPrincipal";
 import { OngletsSoulignes, type OngletSouligne } from "./blocs/OngletsSoulignes";
 import { PhotoCadre } from "./photo/PhotoCadre";
 import { Icone, type NomIcone } from "./icones";
+import { SUFFIXE_JOURNEE_IA } from "./journee-ia/lien";
+import { TEXTES_JOURNEE_IA } from "./journee-ia/textes";
 import { PlusFeuille } from "./PlusFeuille";
 import { TEXTES_CADRE as T } from "./textes-v10/cadre";
 
@@ -31,6 +34,8 @@ type PropsCadre = Parameters<typeof EspaceCadre>[0] & {
   signeLe?: Date | string | null;
   /** La vue pose elle-même ses sous-onglets (« Mes commissions », DS-7) : le cadre ne pose pas les siens. */
   sousOngletsParLaVue?: boolean;
+  /** La page est l'onglet « La Journée IA » : lui seul est alors marqué actif. */
+  surJourneeIa?: boolean;
 };
 
 const ICONE: Record<Onglet, NomIcone> = {
@@ -75,10 +80,8 @@ const TEXTE_BARRE = "font-sans text-[1.125rem] font-semibold tracking-normal whi
 const CASE_BARRE = `flex min-h-[56px] flex-col items-center justify-center gap-0.5 px-1 max-[239px]:min-h-[48px] max-[239px]:flex-row max-[239px]:justify-start max-[239px]:gap-3 max-[239px]:px-3 ${TEXTE_BARRE}`;
 
 function libelle(o: Onglet, court: boolean): string {
+  if (o === "documents") return T.mesDocuments;
   if (!menuSimplifie()) return ONGLETS[o];
-  if (o === "documents" && changementEmailActif()) {
-    return court ? MENU_DOCUMENTS_RENOMME.court : MENU_DOCUMENTS_RENOMME.long;
-  }
   return (court ? MENU_COURT : MENU_LONG)[o as OngletMenu] ?? ONGLETS[o];
 }
 
@@ -128,15 +131,28 @@ function Deconnexion({ id, jeton, surMocha }: { id: string; jeton: string; surMo
   );
 }
 
-function LienPanneau({ o, actif, href }: { o: Onglet; actif: boolean; href: string | null }) {
+function LienPanneau({
+  o,
+  actif,
+  href,
+  texte,
+  icone,
+}: {
+  o: Onglet;
+  actif: boolean;
+  href: string | null;
+  /** Une entrée qui n'est pas un onglet de l'espace actuel : son libellé et son icône. */
+  texte?: string;
+  icone?: NomIcone;
+}) {
   const contenu = (
     <>
       <span
         className={`grid size-9 shrink-0 place-items-center rounded-lg ${actif ? "bg-white/20" : "bg-white/10"}`}
       >
-        <Icone nom={ICONE[o]} taille={22} />
+        <Icone nom={icone ?? ICONE[o]} taille={22} />
       </span>
-      <span className="whitespace-nowrap">{libelle(o, false)}</span>
+      <span className="whitespace-nowrap">{texte ?? libelle(o, false)}</span>
     </>
   );
   const base = "flex min-h-[48px] items-center gap-3 rounded-xl px-2 text-[18px] font-semibold";
@@ -206,7 +222,11 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
 
   const visibles = ongletsVisibles();
   const simplifie = menuSimplifie();
-  const actifMenu = simplifie ? entreeDuMenu(actif) : actif;
+  const surJourneeIa = p.surJourneeIa === true;
+  const actifMenu = surJourneeIa ? null : simplifie ? entreeDuMenu(actif) : actif;
+  // « La Journée IA » (éteint par défaut) : juste après « Accueil » ; jamais en console.
+  const journeeIa =
+    !enConsole && ongletJourneeIaActif() ? lienOnglet(contexte, SUFFIXE_JOURNEE_IA) : null;
   // Barre du bas (P0-3) : Accueil · Entreprises · Commissions · Plus (4 cases : 5 ne tiennent pas à 18 px, cf. TEXTE_BARRE).
   // « Mes supports » (Journée IA) et tout le reste sont dans « Plus ».
   const casesBarre: CaseBarre[] = [];
@@ -235,7 +255,7 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
     );
   const horsBarre = visibles.filter((o) => !enBarre.includes(o));
   const dansPlus = horsBarre;
-  const plusActif = dansPlus.includes(actifMenu);
+  const plusActif = surJourneeIa || (actifMenu !== null && dansPlus.includes(actifMenu));
   const travail = visibles.filter((o) => TRAVAIL.includes(o));
   const ressources = visibles.filter((o) => !TRAVAIL.includes(o) && o !== "documents");
   const aMonCompte = visibles.includes("documents");
@@ -248,7 +268,7 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
       if (cle === "challenge" && !challengesEspaceActifs()) continue;
       sousOnglets.push({
         href: lien(cle),
-        libelle: table[cle] ?? ONGLETS[cle],
+        libelle: cle === "challenge" ? T.challenge : (table[cle] ?? ONGLETS[cle]),
         actif: cle === actif,
       });
     }
@@ -262,9 +282,22 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
         <p className="text-mocha-fg-muted px-2 text-[18px] font-bold">{titreGroupe}</p>
         <ul className="mt-1 flex flex-col gap-1">
           {liste.map((o) => (
-            <li key={o}>
-              <LienPanneau o={o} actif={o === actifMenu} href={lien(o)} />
-            </li>
+            <Fragment key={o}>
+              <li>
+                <LienPanneau o={o} actif={o === actifMenu} href={lien(o)} />
+              </li>
+              {o === "accueil" && journeeIa !== null ? (
+                <li>
+                  <LienPanneau
+                    o={o}
+                    actif={surJourneeIa}
+                    href={journeeIa}
+                    texte={TEXTES_JOURNEE_IA.menu}
+                    icone="journee"
+                  />
+                </li>
+              ) : null}
+            </Fragment>
           ))}
         </ul>
       </div>
@@ -273,6 +306,19 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
   const listePlus = (
     <nav aria-label={T.plusAutres}>
       <ul className="flex flex-col">
+        {/* La barre du bas ne porte pas une case de plus à 18 px : en tête de « Plus ». */}
+        {journeeIa === null ? null : (
+          <li>
+            <a
+              href={journeeIa}
+              aria-current={surJourneeIa ? "page" : undefined}
+              className="text-fg flex min-h-[48px] items-center gap-3 text-[18px] font-semibold"
+            >
+              <Icone nom="journee" taille={22} />
+              {TEXTES_JOURNEE_IA.menu}
+            </a>
+          </li>
+        )}
         {dansPlus.map((o) =>
           lien(o) === null ? null : (
             <li key={o}>
@@ -366,7 +412,7 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
           {aMonCompte && lien("documents") !== null ? (
             <a
               href={lien("documents") ?? undefined}
-              aria-label={changementEmailActif() ? MENU_DOCUMENTS_RENOMME.long : T.monCompte}
+              aria-label={T.mesDocuments}
               aria-current={actifMenu === "documents" ? "page" : undefined}
               className="flex size-[48px] items-center justify-center"
             >

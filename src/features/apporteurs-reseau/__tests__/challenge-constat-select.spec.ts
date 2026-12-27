@@ -22,7 +22,10 @@ describe("constat : lecture des challenges", () => {
   it("a un select limité aux champs utilisés, sans annonce_* ni affiche", async () => {
     await constaterChallenges(new Date("2027-02-01T08:00:00Z"));
     const a = h.appels[0] as { where: unknown; select?: Record<string, boolean> };
-    expect(a.where).toEqual({ statut: { in: ["publie", "archive"] } });
+    expect(a.where).toEqual({
+      statut: { in: ["publie", "archive"] },
+      publieAt: { not: null },
+    });
     expect(a.select).toBeDefined();
     const cles = Object.keys(a.select!);
     expect(cles.sort()).toEqual(
@@ -31,6 +34,7 @@ describe("constat : lecture des challenges", () => {
         "debutLe",
         "finLe",
         "id",
+        "niveau",
         "paiementJusquAu",
         "reglement",
         "seuil",

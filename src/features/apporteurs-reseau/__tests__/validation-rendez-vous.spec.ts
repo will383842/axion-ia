@@ -21,6 +21,10 @@ const { bd, tx } = vi.hoisted(() => {
     alertes: [] as Ligne[],
     prises: [] as Ligne[],
     avenants: [] as Ligne[],
+    /** Prises de contact revenues en erreur (identifiants de présentation). */
+    rebonds: [] as string[],
+    /** Résiliation enregistrée (une par apporteur). */
+    resiliations: [] as Ligne[],
     conflit: false,
     /** Appelée au début de la première écriture conditionnelle : simule une écriture concurrente. */
     avantEcriture: null as null | (() => void),
@@ -61,6 +65,11 @@ const { bd, tx } = vi.hoisted(() => {
       findUnique: async ({ where }: any) =>
         bd.reservations.find((r) => r.presentationId === where.presentationId) ?? null,
       findMany: async ({ where }: any) => bd.reservations.filter((r) => correspond(r, where)),
+      create: async ({ data }: any) => {
+        if (bd.reservations.some((r) => r.presentationId === data.presentationId))
+          throw Object.assign(new Error("unique"), { code: "P2002" });
+        bd.reservations.push({ echueAt: null, ...data });
+      },
       updateMany: async ({ where, data }: any) => {
         bd.avantEcriture?.();
         bd.avantEcriture = null;
@@ -74,6 +83,19 @@ const { bd, tx } = vi.hoisted(() => {
         bd.retraits.find(
           (r) => r.apporteurId === where.apporteurId && (where.remisLe !== null || !r.remisLe),
         ) ?? null,
+    },
+    emailLog: { findMany: async () => bd.rebonds.map((entityId) => ({ entityId })) },
+    apporteurReseau: {
+      findUnique: async ({ where }: any) => {
+        const a = bd.presentations.find((p) => p.apporteurId === where.id)?.apporteur;
+        return a
+          ? { ...a, resilieAt: a.statut === "resilie" ? new Date("2026-11-08T23:00:00Z") : null }
+          : null;
+      },
+    },
+    apporteurResiliation: {
+      findUnique: async ({ where }: any) =>
+        bd.resiliations.find((r) => r.apporteurId === where.apporteurId) ?? null,
     },
     apporteurAvenant: {
       findMany: async ({ where }: any) => bd.avenants.filter((a) => correspond(a, where)),
@@ -175,8 +197,10 @@ vi.mock("@/lib/prisma", () => ({
 
 import {
   ecarterProposition,
+  lireRendezVousADecider,
   MESSAGE_AUTRE_APPORTEUR,
   messageMotifRefuse,
+  termeSansLigne,
   validerParRendezVous,
 } from "../validation-rendez-vous";
 
@@ -267,6 +291,8 @@ beforeEach(() => {
     "ecartements",
     "alertes",
     "avenants",
+    "resiliations",
+    "rebonds",
     "prises",
   ] as const)
     bd[k].length = 0;
@@ -381,6 +407,39 @@ describe("validerParRendezVous", () => {
     expect(bd.presentations[0]!["statut"]).toBe("reservee");
   });
 
+  // Contrat terminé entre la prise et la tenue du rendez-vous : le droit suit la version et qui a résilié.
+  it.each([
+    ["2.11, la Société avec préavis", "2.11", "societe", "11.1", true],
+    ["2.11, l'apporteur", "2.11", "apporteur", "11.1", false],
+    ["2.11, manquement", "2.11", "societe", "11.2", false],
+    ["2.9, la Société avec préavis", "2.9", "societe", "11.1", false],
+    ["2.11, aucune résiliation enregistrée", "2.11", null, "", false],
+  ])(
+    "apporteur résilié (%s) : validée = %s",
+    async (_n, version, initiative, fondement, attendu) => {
+      entreprise("p1", A1, {
+        apporteur: { statut: "resilie", signatureApporteur: { version } },
+      });
+      if (initiative) bd.resiliations.push({ apporteurId: A1, initiative, fondement });
+      const r = await validerParRendezVous(saisie("p1"), MAINTENANT);
+      expect(r.ok).toBe(attendu);
+      expect(bd.presentations[0]!["statut"]).toBe(attendu ? "confirmee" : "reservee");
+      if (attendu)
+        expect(bd.presentations[0]!["protegeeJusquAt"]).toEqual(new Date("2027-05-10T10:00:00Z"));
+      else if (!r.ok) expect(r.message).toMatch(/contrat de cet apporteur est terminé/);
+    },
+  );
+
+  it("contrat résilié avec maintien : une présentation coupée (terminée, sans échéance) reste refusée", async () => {
+    entreprise("p1", A1, {
+      statut: "terminee",
+      confirmeeAt: null,
+      apporteur: { statut: "resilie", signatureApporteur: { version: "2.11" } },
+    });
+    bd.resiliations.push({ apporteurId: A1, initiative: "societe", fondement: "11.1" });
+    expect((await validerParRendezVous(saisie("p1"), MAINTENANT)).ok).toBe(false);
+  });
+
   it("apporteur retiré du réseau : permis, avec un avertissement", async () => {
     entreprise("p1", A1);
     bd.retraits.push({ apporteurId: A1 });
@@ -427,6 +486,14 @@ describe("validerParRendezVous", () => {
       apporteur: { statut: "signe", signatureApporteur: { version: "2.6" } },
     });
     expect((await validerParRendezVous(saisie("p1"), MAINTENANT)).ok).toBe(false);
+  });
+
+  it("version du contrat non enregistrée : refus, et la phrase le dit", async () => {
+    entreprise("p1", A1, { apporteur: { statut: "signe", signatureApporteur: {} } });
+    const r = await validerParRendezVous(saisie("p1"), MAINTENANT);
+    expect(r.ok).toBe(false);
+    expect(JSON.stringify(r)).toContain("n'est pas enregistrée");
+    expect(JSON.stringify(r)).not.toContain("antérieur");
   });
 
   it("signataire 2.6 + avenant enregistré + ligne « rendez_vous » : validé", async () => {
@@ -1426,5 +1493,224 @@ describe("L3c · rattrapage : une réservation échue se valide encore si le ren
       MAINT,
     );
     expect(r).toEqual({ ok: false, message: MESSAGE_AUTRE_APPORTEUR });
+  });
+});
+
+// Contrat signé avant la 2.8, entreprise en attente sans ligne de réservation, avenant 2.13 en vigueur le 1er février.
+describe("présentation sans ligne : rendez-vous réservé après la prise d'effet d'un avenant", () => {
+  const DECLAREE = new Date("2027-01-10T10:00:00Z");
+  const RESERVEE = new Date("2027-02-05T10:00:00Z");
+  const JOUR_J = new Date("2027-02-05T10:05:00Z");
+  const semer = (o: Ligne = {}, version = "2.6") => {
+    entreprise("p1", A1, {
+      recueAt: DECLAREE,
+      contactEnvoyeAt: new Date("2027-01-15T10:00:00Z"),
+      confirmeeAt: null,
+      apporteur: { statut: "signe", signatureApporteur: { version } },
+      ...o,
+    });
+    bd.reservations.length = 0;
+  };
+  const avenant = (versionCible = "2.13", le = "2027-02-01T09:00:00Z") =>
+    bd.avenants.push({
+      apporteurId: A1,
+      statut: "enregistre",
+      versionCible,
+      enregistreAt: new Date(le),
+    });
+  /** Le rendez-vous se tiendra plus tard : la réservation suffit. */
+  const valider = (o: Ligne = {}) =>
+    validerParRendezVous(
+      saisie("p1", { prisAt: RESERVEE, tenuAt: new Date("2027-03-20T10:00:00Z"), ...o }),
+      JOUR_J,
+    );
+  beforeEach(() => vi.stubEnv("APPORTEURS_RESERVATION_SUFFIT", "true"));
+
+  it("six mois à compter de la RÉSERVATION (5 août), pas de la déclaration (10 juillet)", async () => {
+    semer();
+    avenant();
+    expect(await valider()).toMatchObject({ ok: true });
+    expect(bd.presentations[0]).toMatchObject({
+      statut: "confirmee",
+      confirmeeAt: RESERVEE,
+      confirmationTacite: false,
+      protegeeJusquAt: new Date("2027-08-05T10:00:00Z"),
+    });
+    // La ligne naît validée, une seule, avec le terme du 60e jour (heure de Paris).
+    expect(bd.reservations).toEqual([
+      expect.objectContaining({
+        presentationId: "p1",
+        regle: "reservation",
+        reserveeJusquAt: new Date("2027-03-10T22:59:59.999Z"),
+        rendezVousPrisAt: RESERVEE,
+        valideeAt: JOUR_J,
+        validationSource: "calendly",
+      }),
+    ]);
+    expect(bd.journal[0]!["changes"]).toMatchObject({ mode: "reservation", ligneCreee: true });
+    expect(bd.annonces).toEqual(["p1"]);
+    expect((await valider()).ok).toBe(false);
+    expect(bd.reservations).toHaveLength(1);
+  });
+
+  it.each<[string, unknown, string | null, boolean]>([
+    ["2.6 + 2.13", { version: "2.6" }, "2.13", true],
+    ["2.6 + 2.11", { version: "2.6" }, "2.11", true],
+    ["2.6 + 2.8", { version: "2.6" }, "2.8", false],
+    ["2.6 seul", { version: "2.6" }, null, false],
+    ["2.8 + 2.13", { version: "2.8" }, "2.13", false],
+    ["2.9 + 2.13", { version: "2.9" }, "2.13", false],
+    ["2.11", { version: "2.11" }, null, false],
+    ["version illisible + 2.13", {}, "2.13", false],
+  ])("termeSansLigne : %s", (_nom, signature, cible, admis) => {
+    if (cible) avenant(cible);
+    const terme = termeSansLigne({
+      signature,
+      avenant: [...bd.avenants],
+      recueAt: DECLAREE,
+      prisAt: RESERVEE,
+      reservationSuffit: true,
+    });
+    expect(terme).toEqual(admis ? new Date("2027-03-10T22:59:59.999Z") : null);
+  });
+
+  it("double clic : une ligne, une annonce", async () => {
+    semer();
+    avenant();
+    const r = await Promise.all([valider(), valider()]);
+    expect(r.filter((x) => x.ok)).toHaveLength(1);
+    expect(bd.reservations).toHaveLength(1);
+    expect(bd.annonces).toEqual(["p1"]);
+  });
+
+  it.each<[string, () => void, Ligne?]>([
+    ["sans avenant", () => semer()],
+    ["avenant 2.8 seulement", () => (semer(), avenant("2.8"))],
+    ["réservé avant la prise d'effet", () => (semer(), avenant("2.13", "2027-02-06T09:00:00Z"))],
+    ["contrat signé en 2.9", () => (semer({}, "2.9"), avenant())],
+    ["réglage éteint", () => (semer(), avenant(), vi.stubEnv("APPORTEURS_RESERVATION_SUFFIT", ""))],
+    [
+      "déjà acquise par le silence avant la réservation",
+      () => (
+        semer({
+          contactEnvoyeAt: new Date("2027-01-10T12:00:00Z"),
+          recueAt: new Date("2027-01-04T10:00:00Z"),
+        }),
+        avenant()
+      ),
+      { prisAt: new Date("2027-02-09T13:00:00Z") },
+    ],
+  ])("%s : refusée, confirmation habituelle, aucune ligne", async (_nom, preparer, o) => {
+    preparer();
+    const r = await valider(o);
+    expect(r).toMatchObject({
+      ok: false,
+      message: expect.stringMatching(/confirmation habituelle/),
+    });
+    expect(bd.presentations[0]!["statut"]).toBe("reservee");
+    expect(bd.reservations).toHaveLength(0);
+    expect(bd.annonces).toHaveLength(0);
+  });
+
+  it("contact revenu en erreur : le silence est suspendu, la réservation compte", async () => {
+    semer({
+      contactEnvoyeAt: new Date("2027-01-10T12:00:00Z"),
+      recueAt: new Date("2027-01-04T10:00:00Z"),
+    });
+    avenant();
+    bd.rebonds.push("p1");
+    expect((await valider({ prisAt: new Date("2027-02-09T13:00:00Z") })).ok).toBe(true);
+  });
+
+  it("réservé après le 60e jour : refusée", async () => {
+    semer();
+    avenant();
+    bd.rebonds.push("p1");
+    const r = await valider({ prisAt: new Date("2027-03-11T00:00:00Z") });
+    expect(r).toEqual({ ok: false, message: messageMotifRefuse("pris_apres_reservation") });
+    expect(bd.reservations).toHaveLength(0);
+  });
+
+  it("une déclaration plus ancienne d'un autre apporteur passe en premier : rien n'est écrit", async () => {
+    semer();
+    avenant();
+    entreprise("p2", A2, { recueAt: new Date("2027-01-05T10:00:00Z") });
+    expect(await valider()).toEqual({ ok: false, message: MESSAGE_AUTRE_APPORTEUR });
+    expect(bd.reservations.map((r) => r["presentationId"])).toEqual(["p2"]);
+  });
+
+  // Deux refus d'unicité, deux messages : un double clic se réessaie, un rendez-vous déjà utilisé s'écarte.
+  it.each<[string, unknown, RegExp]>([
+    ["ligne née entre-temps", ["presentation_id"], /réessayez/],
+    ["cause inconnue", undefined, /réessayez/],
+    ["rendez-vous déjà utilisé (colonnes)", ["rendez_vous_cle"], /déjà validé une autre/],
+    [
+      "rendez-vous déjà utilisé (nom de l'index)",
+      "presentation_reservation_rendez_vous_cle_key",
+      /déjà validé une autre/,
+    ],
+  ])("refus d'unicité, %s", async (_nom, target, message) => {
+    semer();
+    avenant();
+    const creer = vi
+      .spyOn(tx.presentationReservation, "create")
+      .mockRejectedValueOnce(
+        Object.assign(new Error("unique"), { code: "P2002", meta: { target } }),
+      );
+    expect(await valider()).toMatchObject({ ok: false, message: expect.stringMatching(message) });
+    expect(bd.presentations[0]!["statut"]).toBe("reservee");
+    creer.mockRestore();
+  });
+
+  describe("lireRendezVousADecider", () => {
+    const proposer = (o: Ligne = {}) =>
+      bd.propositions.push({
+        id: "x1",
+        presentationId: "p1",
+        rendezVousCle: "calendly:x1",
+        prisAt: RESERVEE,
+        rendezVousAt: null,
+        ecarteeAt: null,
+        retenueAt: null,
+        ...o,
+      });
+    const aDecider = async () => [...(await lireRendezVousADecider(["p1"]))];
+    beforeEach(() => {
+      semer();
+      bd.propositions.length = 0;
+      avenant();
+    });
+
+    it("réservé avant la date du silence : à décider ; écarté : non", async () => {
+      proposer();
+      expect(await aDecider()).toEqual(["p1"]);
+      bd.propositions[0]!["ecarteeAt"] = JOUR_J;
+      expect(await aDecider()).toEqual([]);
+    });
+
+    it.each<[string, () => void]>([
+      ["réservé avant l'effet", () => proposer({ prisAt: new Date("2027-01-31T10:00:00Z") })],
+      ["réservé après le silence", () => proposer({ prisAt: new Date("2027-02-20T10:00:00Z") })],
+      ["sans avenant", () => (proposer(), (bd.avenants.length = 0))],
+      ["réglage éteint", () => (proposer(), vi.stubEnv("APPORTEURS_RESERVATION_SUFFIT", ""))],
+    ])("%s : la confirmation habituelle continue", async (_nom, preparer) => {
+      preparer();
+      expect(await aDecider()).toEqual([]);
+    });
+
+    it("contact revenu en erreur : la date du silence ne compte plus", async () => {
+      proposer({ prisAt: new Date("2027-02-20T10:00:00Z") });
+      bd.rebonds.push("p1");
+      expect(await aDecider()).toEqual(["p1"]);
+    });
+
+    it("rencontre saisie après le silence mais tenue avant : à décider", async () => {
+      proposer({
+        rendezVousCle: "rencontre:x1",
+        prisAt: new Date("2027-02-20T10:00:00Z"),
+        rendezVousAt: RESERVEE,
+      });
+      expect(await aDecider()).toEqual(["p1"]);
+    });
   });
 });

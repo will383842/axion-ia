@@ -46,6 +46,7 @@
  * html_coupe             : FOND  (a) section coupée net : son contenu a disparu, ou balise restée ouverte
  * affirmation_a_nuancer  : FORME phrase sans chiffre, loi, nom, prix ni promesse, jugée « à nuancer »
  * lien_non_testable      : FORME site vivant qui refuse les robots, page lue à la collecte : à ouvrir à la main
+ * texte_incomplet        : FORME texte très court ou sans fin ; doute, relecture humaine obligatoire
  * phrase_retiree         : FORME avis de la réparation mécanique, à lire par la personne qui relit
  * Le reste des codes (refus C4, barrières, SEO, titres) : voir CODES_FOND et CODES_FORME ci-dessous.
  *
@@ -147,6 +148,8 @@ export const CODES_FORME: ReadonlySet<string> = new Set([
   "cta_multiple",
   // Avis laissé par la réparation mécanique (`reparation-fond.ts`) : le défaut n'est plus dans le texte.
   "phrase_retiree",
+  // Texte très court ou sans fin : déposé avec un doute (relecture obligatoire), jamais jeté.
+  "texte_incomplet",
   // Avis du vérificateur : lien d'une source du dossier qui refuse les robots.
   "lien_non_testable",
   // Avis du vérificateur : phrase anodine « à nuancer » (roles/nuance-sans-risque.ts).

@@ -1,6 +1,7 @@
 // Réseau d'apporteurs (démarrage manuel, 2026-10-05) — la liste des apporteurs :
 // à vérifier, dossiers en cours, signés. Chaque ligne ouvre la fiche.
 
+import type { Metadata } from "next";
 import Link from "next/link";
 
 import {
@@ -20,6 +21,7 @@ import { ProposerAvenantATous } from "@/components/admin/apporteurs/fiche/Propos
 import { cookies } from "next/headers";
 import { contrat2_11Actif } from "@/features/apporteurs-reseau/interrupteur-contrat-2-11";
 import { contrat2_12Actif } from "@/features/apporteurs-reseau/interrupteur-contrat-2-12";
+import { contrat2_13Actif } from "@/features/apporteurs-reseau/interrupteur-contrat-2-13";
 import {
   LIBELLE_STATUT_APPORTEUR,
   PAR_PAGE,
@@ -28,7 +30,14 @@ import {
   listerApporteurs,
   rechercherApporteurs,
 } from "@/features/apporteurs-reseau/requetes-console";
-import { peutOuvrirDossierApporteur } from "@/server/auth/habilitations";
+import {
+  peutAgirSurLesApporteurs,
+  peutEngager,
+  peutOuvrirDossierApporteur,
+} from "@/server/auth/habilitations";
+import { ListeContratsSansPreuve } from "@/components/admin/apporteurs/v10/ListeContratsSansPreuve";
+import { FILE_CONTRATS_SANS_PREUVE } from "@/server/admin/apporteurs-contrats-sans-preuve";
+import { lireLignesSansPreuve } from "./_listes/contrats-sans-preuve";
 import { lireAvenantsDesApporteurs } from "@/features/apporteurs-reseau/avenant/console";
 import { lirePagesEquipeDesApporteurs } from "@/features/apporteurs-reseau/page-equipe-console";
 import { envoyerInvitationsSelectionFormAction } from "@/server/actions/equipe/page-equipe-invitation-groupee";
@@ -43,8 +52,11 @@ import { ListeApporteursV10 } from "@/components/admin/apporteurs/v10/ListeAppor
 import { consoleV10Active } from "@/features/apporteurs-reseau/design-v10/interrupteur-console-v10";
 import { lireCriteres } from "@/components/admin/apporteurs/v10/criteres-liste";
 import { enregistrerVueListe, retirerVueListe } from "./_listes/actions";
+import { executerActionGroupee } from "./_listes/actions-masse";
 import { lireListeApporteurs } from "./_listes/lecture";
 import { COOKIE_VUES, lireVues } from "./_listes/vues";
+
+export const metadata: Metadata = { title: "Apporteurs | Axion-IA.com Admin" };
 
 export const dynamic = "force-dynamic";
 
@@ -101,6 +113,9 @@ export default async function ApporteursPage({ params, searchParams }: PageProps
   if (!acces.autorise) return <AccesRefuse motif={acces.motif} retourHref={`/fr/${adminPrefix}`} />;
   const sp = await searchParams;
   const base = `/fr/${adminPrefix}/apporteurs`;
+  // Filtre de la file « À traiter » : administrateurs seulement (sinon le paramètre est ignoré).
+  if (sp.file === FILE_CONTRATS_SANS_PREUVE && peutAgirSurLesApporteurs(acces.role))
+    return <ListeContratsSansPreuve base={base} lignes={await lireLignesSansPreuve()} />;
   const { parStatut, commissionsDuesCents, retires } = await compterApporteurs();
   const compteStatuts = (statuts: readonly string[]) =>
     statuts.reduce((s, st) => s + (parStatut[st as keyof typeof parStatut] ?? 0), 0);
@@ -185,7 +200,8 @@ export default async function ApporteursPage({ params, searchParams }: PageProps
           enregistrer: enregistrerVueListe,
           retirer: retirerVueListe,
         }}
-        retour={{ retrait: sp.retrait, groupe: sp.groupe, message: sp.message }}
+        masse={peutEngager(acces.role, "facturer") ? executerActionGroupee : undefined}
+        retour={{ retrait: sp.retrait, groupe: sp.groupe, message: sp.message, refus: sp.refus }}
       />
     );
   return (
@@ -418,6 +434,11 @@ export default async function ApporteursPage({ params, searchParams }: PageProps
               {contrat2_12Actif() ? (
                 <AdminBlocRepliable titre="Avenant n° 3 (version 2.12)">
                   <ProposerAvenantATous numero={3} />
+                </AdminBlocRepliable>
+              ) : null}
+              {contrat2_13Actif() ? (
+                <AdminBlocRepliable titre="Avenant n° 4 (version 2.13)">
+                  <ProposerAvenantATous numero={4} />
                 </AdminBlocRepliable>
               ) : null}
             </>

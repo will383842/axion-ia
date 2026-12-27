@@ -185,7 +185,7 @@ describe("sortieDepotApresRelecture", () => {
       sujet,
     );
     expect((r["chaine"] as { corrections: unknown[] }).corrections).toEqual([
-      { section: 1, probleme: "chiffre sans source", demandeePar: "verificateur" },
+      { section: 1, probleme: "chiffre sans source", attendu: "x", demandeePar: "verificateur" },
     ]);
   });
 });

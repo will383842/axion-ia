@@ -25,10 +25,15 @@ import {
   requestEdits,
   restaurerVersionPrecedente,
 } from "@/server/actions/content-gen/review";
+import { corrigerPassageRelecture } from "@/server/actions/content-gen/corriger-passage";
+import { adresseFinale } from "@/server/content-gen/publication/adresse-finale";
+import { CorrigerPassage } from "@/features/console-contenus/relire/CorrigerPassage";
 import { empreinteSortie } from "@/server/content-gen/porte-qualite/empreinte";
 import { lireIndexVersion, lireVersions } from "@/server/content-gen/correction/versions";
 import { analyserReserves } from "@/server/content-gen/fact-check/derogation-reserves";
 import { readContentGenConfigDirect } from "@/server/content-gen/config-store";
+import { PointsEnDoute } from "@/features/console-contenus/relire/PointsEnDoute";
+import { pointsEnDoute } from "@/features/console-contenus/relire/points-en-doute";
 import { seuilMinDepuisReglage } from "@/server/content-gen/quality/reglages-boucle-defauts";
 import { FormulaireAvecRefus } from "@/components/admin/content-gen/FormulaireAvecRefus";
 import { BoutonRepasserPorte } from "@/components/admin/content-gen/BoutonRepasserPorte";
@@ -61,6 +66,7 @@ interface ReviewData {
   promotedToTier1At?: Date | null;
   job: {
     contentType: string;
+    inputPayload?: unknown;
     anchorVilleSlug: string | null;
     qualityScore: number | null;
     seoScore: number | null;
@@ -133,6 +139,19 @@ export async function ReviewDetailV2({ review }: Props): Promise<React.ReactElem
   // formulaires d'approbation. Le serveur la compare au texte du moment de l'envoi.
   const empreinteAffichee = empreinteSortie(review.job.outputJsonRaw);
   const peutPromouvoir = estEnAttente || review.status === "approved";
+
+  async function corriger(_etat: ResultatAction | null, formData: FormData) {
+    "use server";
+    const champ = (nom: string): string => String(formData.get(nom) ?? "");
+    return corrigerPassageRelecture(
+      id,
+      champ("ancien"),
+      champ("nouveau"),
+      champ("endroit") || undefined,
+      empreinteVue(formData),
+      { toutes: champ("toutes") === "oui", retirerCaches: champ("retirerCaches") === "oui" },
+    );
+  }
 
   async function approve(_etat: ResultatAction | null, formData: FormData) {
     "use server";
@@ -224,6 +243,14 @@ export async function ReviewDetailV2({ review }: Props): Promise<React.ReactElem
     extrait: texteBrutCourt(v.sortie.bodyHtml),
   }));
   const nonTraites = pointsNonTraites(review.job.outputJsonRaw);
+  const adresse = adresseFinale({
+    ...review.job,
+    id: review.jobId,
+    inputPayload: review.job.inputPayload,
+  });
+  const enDoute = estEnAttente
+    ? pointsEnDoute(review.job.contentType, review.job.outputJsonRaw, adresse)
+    : [];
   const sortieSansVersions: Record<string, unknown> =
     typeof review.job.outputJsonRaw === "object" &&
     review.job.outputJsonRaw !== null &&
@@ -278,6 +305,12 @@ export async function ReviewDetailV2({ review }: Props): Promise<React.ReactElem
           </p>
         )}
       </AdminCard>
+
+      {enDoute.length > 0 ? (
+        <AdminCard className="mb-[var(--space-admin-5)]">
+          <PointsEnDoute points={enDoute} />
+        </AdminCard>
+      ) : null}
 
       {nonTraites.length > 0 ? (
         <AdminCard className="mb-[var(--space-admin-5)]">
@@ -422,6 +455,10 @@ export async function ReviewDetailV2({ review }: Props): Promise<React.ReactElem
               review.status
             }). Il n'y a plus rien à décider ici.`}
           </p>
+        ) : null}
+
+        {estEnAttente ? (
+          <CorrigerPassage action={corriger} empreinte={empreinteAffichee} adresse={adresse} />
         ) : null}
 
         {estEnAttente && !sousSeuil ? (

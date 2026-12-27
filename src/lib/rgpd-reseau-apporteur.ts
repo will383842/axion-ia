@@ -118,6 +118,29 @@ export interface ExportReseauApporteur {
       readonly atteintLe: Date;
       readonly nbJournees: number;
       readonly creeLe: Date;
+      readonly palierRang?: number;
+      readonly montantHtCents?: number;
+      readonly versionReglement?: number;
+      readonly payableLe?: Date;
+      readonly fenetreDebutLe?: Date;
+      readonly fenetreFinLe?: Date;
+      readonly fenetrePaiementJusquAu?: Date;
+    }>;
+    /** Versements de ses primes à plusieurs niveaux (niveau, montant HT, statut, date). */
+    readonly versementsChallenge?: ReadonlyArray<{
+      readonly palierRang: number;
+      readonly montantHtCents: number;
+      readonly statut: string;
+      readonly creeLe: Date;
+    }>;
+    /**
+     * Ses « présenter un contact » : date, origine et coupure du lien. Jamais l'identité de la personne présentée
+     * (donnée d'un tiers).
+     */
+    readonly contactsPresentes?: ReadonlyArray<{
+      readonly presenteLe: Date;
+      readonly source: string;
+      readonly coupeLe: Date | null;
     }>;
     /** Son opposition à l'animation du réseau, reçue du CRM. Gardée comme preuve à l'effacement. */
     readonly oppositionReseau?: { readonly opposeeLe: Date; readonly source: string } | null;
@@ -251,6 +274,12 @@ export interface ExportReseauApporteur {
   } | null;
   /** Refus de page, avec sa date d'annulation éventuelle. */
   readonly pageRefus: { readonly refuseAt: Date; readonly annuleAt: Date | null } | null;
+  /** La personne PRÉSENTÉE à la candidature : qui l'a présentée (origine des données) et quand. */
+  readonly presentateurs?: ReadonlyArray<{
+    readonly nom: string;
+    readonly presenteLe: Date;
+    readonly source: string;
+  }>;
   readonly presenteePar: ReadonlyArray<{
     readonly entreprise: string;
     readonly nom: string;
@@ -270,6 +299,58 @@ export interface ExportReseauApporteur {
       readonly confirmeLe: Date | null;
     };
   }>;
+}
+
+/** Table « présenté par » : absente (fenêtre app/worker) = liste vide. */
+async function lireSiPresente<T>(lire: () => Promise<T[]>): Promise<T[]> {
+  try {
+    return await lire();
+  } catch (e) {
+    if (estTableAbsente(e)) return [];
+    throw e;
+  }
+}
+
+/** Qui a présenté cette personne : par sa fiche, ou par ses candidatures (empreinte de son adresse). */
+async function presentateursDe(
+  empreinte: string,
+  apporteurId: string | null,
+): Promise<NonNullable<ExportReseauApporteur["presentateurs"]>> {
+  const candidatures = await prisma.submission.findMany({
+    where: { contactEmailHash: empreinte },
+    select: { id: true },
+  });
+  // La candidature de la fiche AUSSI : dossier pas rattaché, ou adresse changée depuis.
+  const fiche = apporteurId
+    ? await prisma.apporteurReseau.findUnique({
+        where: { id: apporteurId },
+        select: { submissionId: true },
+      })
+    : null;
+  const ou = [
+    ...(apporteurId ? [{ presenteId: apporteurId }] : []),
+    ...(fiche?.submissionId ? [{ submissionId: fiche.submissionId }] : []),
+    ...(candidatures.length > 0 ? [{ submissionId: { in: candidatures.map((c) => c.id) } }] : []),
+  ];
+  if (ou.length === 0) return [];
+  const liens = await lireSiPresente(() =>
+    prisma.presentationContact.findMany({
+      where: { OR: ou },
+      select: { presentateurId: true, presenteLe: true, source: true },
+    }),
+  );
+  const ids = liens.flatMap((l) => (l.presentateurId ? [l.presentateurId] : []));
+  if (ids.length === 0) return [];
+  const fiches = await prisma.apporteurReseau.findMany({
+    where: { id: { in: ids } },
+    select: { id: true, prenom: true, nom: true },
+  });
+  return liens.flatMap((l) => {
+    const f = fiches.find((x) => x.id === l.presentateurId);
+    if (!f) return [];
+    const nom = `${decryptPii(f.prenom) ?? ""} ${decryptPii(f.nom) ?? ""}`.trim();
+    return [{ nom, presenteLe: l.presenteLe, source: l.source }];
+  });
 }
 
 /**
@@ -363,6 +444,65 @@ const SELECTION_FICHE = {
 
 const MASQUE_CLIENT = "[masqué]";
 const MASQUE_PERSONNE_JOINTE = "[masquée]";
+
+/** Les versements de ses primes (niveaux). Table pas encore migrée : liste vide. */
+async function lireVersementsDeChallenge(apporteurId: string) {
+  try {
+    const primes = await prisma.challengePrime.findMany({
+      where: { apporteurId },
+      select: { id: true },
+    });
+    if (primes.length === 0) return [];
+    return await prisma.challengePrimeVersement.findMany({
+      where: { primeId: { in: primes.map((p) => p.id) } },
+      orderBy: { creeAt: "asc" },
+      select: { palierRang: true, montantHtCents: true, statut: true, creeAt: true },
+    });
+  } catch (e) {
+    if (estTableOuColonneAbsente(e)) return [];
+    throw e;
+  }
+}
+
+/**
+ * Ses primes de challenge. Table pas encore migrée (fenêtre app/worker) : liste vide ; colonnes des
+ * paliers pas encore migrées : les primes sans elles.
+ */
+async function lirePrimesDeChallenge(apporteurId: string) {
+  const base = { statut: true, atteintLe: true, nbJournees: true, creeAt: true } as const;
+  const lire = <S extends Record<string, true>>(select: S) =>
+    prisma.challengePrime.findMany({
+      where: { apporteurId },
+      orderBy: { creeAt: "asc" },
+      select,
+    });
+  try {
+    return await lire({
+      ...base,
+      palierRang: true,
+      montantHtCents: true,
+      versionReglement: true,
+      payableLe: true,
+      fenetreDebutLe: true,
+      fenetreFinLe: true,
+      fenetrePaiementJusquAu: true,
+    });
+  } catch (e) {
+    if (estTableAbsente(e)) return [];
+    if (!estTableOuColonneAbsente(e)) throw e;
+    const anciennes = await lire(base);
+    return anciennes.map((p) => ({
+      ...p,
+      palierRang: null,
+      montantHtCents: null,
+      versionReglement: null,
+      payableLe: null,
+      fenetreDebutLe: null,
+      fenetreFinLe: null,
+      fenetrePaiementJusquAu: null,
+    }));
+  }
+}
 
 export async function exporterReseauApporteurPour(email: string): Promise<ExportReseauApporteur> {
   const empreinte = hashEmailForLookup(email);
@@ -612,18 +752,8 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
       })
     : [];
   // Primes de challenge (lot I, #2464) : table pas encore migrée (fenêtre app/worker) : liste vide.
-  const primes = a
-    ? await Promise.resolve(
-        prisma.challengePrime.findMany({
-          where: { apporteurId: a.id },
-          orderBy: { creeAt: "asc" },
-          select: { statut: true, atteintLe: true, nbJournees: true, creeAt: true },
-        }),
-      ).catch((e: unknown) => {
-        if (estTableAbsente(e)) return [];
-        throw e;
-      })
-    : [];
+  const primes = a ? await lirePrimesDeChallenge(a.id) : [];
+  const versements = a ? await lireVersementsDeChallenge(a.id) : [];
   // Pages des collaborateurs (M1a) : tables pas encore migrées (fenêtre app/worker) : `null`.
   const brouillon = a
     ? await Promise.resolve(
@@ -731,7 +861,18 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
       })
     : null;
   const ficheCrmPro = a ? await ficheCrmProDe(a.id) : null;
+  const contactsPresentes = a
+    ? await lireSiPresente(() =>
+        prisma.presentationContact.findMany({
+          where: { presentateurId: a.id },
+          orderBy: { presenteLe: "asc" },
+          select: { presenteLe: true, source: true, coupeLe: true },
+        }),
+      )
+    : [];
+  const presentateurs = await presentateursDe(empreinte, a?.id ?? null);
   return {
+    presentateurs,
     pageBrouillon: brouillon
       ? {
           reponses: brouillon.reponses,
@@ -764,6 +905,7 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
             declareeLe: x.creeAt,
             annuleeLe: x.annuleeAt,
           })),
+          contactsPresentes,
           oppositionReseau: opposition
             ? { opposeeLe: opposition.opposeeLe, source: opposition.source }
             : null,
@@ -800,12 +942,32 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
                 preuve: preuveDeChoix(accordProvisoire.preuve),
               }
             : null,
+          ...(versements.length
+            ? {
+                versementsChallenge: versements.map((v) => ({
+                  palierRang: v.palierRang,
+                  montantHtCents: v.montantHtCents,
+                  statut: v.statut,
+                  creeLe: v.creeAt,
+                })),
+              }
+            : {}),
           annoncesChallenge: annonces.map((x) => ({ issue: x.issue, creeLe: x.creeAt })),
           primesChallenge: primes.map((p) => ({
             statut: p.statut,
             atteintLe: p.atteintLe,
             nbJournees: p.nbJournees,
             creeLe: p.creeAt,
+            // Colonnes des paliers : rendues quand elles sont remplies.
+            ...(p.palierRang != null ? { palierRang: p.palierRang } : {}),
+            ...(p.montantHtCents != null ? { montantHtCents: p.montantHtCents } : {}),
+            ...(p.versionReglement != null ? { versionReglement: p.versionReglement } : {}),
+            ...(p.payableLe != null ? { payableLe: p.payableLe } : {}),
+            ...(p.fenetreDebutLe != null ? { fenetreDebutLe: p.fenetreDebutLe } : {}),
+            ...(p.fenetreFinLe != null ? { fenetreFinLe: p.fenetreFinLe } : {}),
+            ...(p.fenetrePaiementJusquAu != null
+              ? { fenetrePaiementJusquAu: p.fenetrePaiementJusquAu }
+              : {}),
           })),
           prenom: decryptPii(a.prenom) ?? "",
           nom: decryptPii(a.nom) ?? "",

@@ -144,3 +144,23 @@ describe("page « demandes de contact » : rendu après la prise", () => {
     expect(html).not.toContain("Demande reçue");
   });
 });
+
+describe("effacement : ce que la page annonce avant le clic", () => {
+  beforeEach(() => {
+    m.demandes.findMany.mockResolvedValue([ligne()]);
+    m.subs.findMany.mockResolvedValue([]);
+  });
+  it("rien n'est présenté comme déjà fait, et l'exception est dite", async () => {
+    const html = (await rendre()).replace(/&#x27;/g, "'");
+    expect(html).toContain("Si vous le demandez, Axion-IA.com ne vous enverra plus aucun e-mail");
+    expect(html).toContain("sauf le lien vers vos données si vous le demandez");
+    expect(html).not.toContain("mis à l'écart");
+    expect(html).not.toContain("Votre demande est enregistrée");
+  });
+
+  it("une adresse longue passe à la ligne au lieu de déborder", async () => {
+    m.demandes.findMany.mockResolvedValue([ligne({ regime: null })]);
+    m.subs.findMany.mockResolvedValue([soumission("Lyon")]);
+    expect(await rendre()).toMatch(/<ul class="[^"]*\[overflow-wrap:anywhere\]/);
+  });
+});

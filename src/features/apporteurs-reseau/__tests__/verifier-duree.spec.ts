@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { plafondVerifications, verifierActif } from "../interrupteur-verifier";
-import { aDureeFixe } from "../verifier-disponibilite";
+import { aDureeFixe, DUREE_REPONSE_MS } from "../verifier-disponibilite";
 
 vi.mock("server-only", () => ({}));
 
@@ -11,6 +11,10 @@ afterEach(() => {
 });
 
 describe("aDureeFixe", () => {
+  it("la durée de réponse est de deux secondes", () => {
+    expect(DUREE_REPONSE_MS).toBe(2000);
+  });
+
   it("un travail immédiat, réussi ou en erreur, ne rend rien avant la durée", async () => {
     vi.useFakeTimers();
     for (const travail of [async () => "ok", async () => Promise.reject(new Error("panne"))]) {

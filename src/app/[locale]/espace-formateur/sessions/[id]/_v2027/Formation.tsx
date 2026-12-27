@@ -279,7 +279,7 @@ export function Formation2027({
             </h2>
             <p>
               Le classeur des plans B : sorties de démonstration, grilles, corrigés et trames. À
-              imprimer <strong>avant</strong> la session — c&apos;est ce qui vous reste quand
+              imprimer <strong>avant</strong> la session : c&apos;est ce qui vous reste quand
               l&apos;outil tombe en panne devant la salle.
             </p>
             <p className="fn-kit-meta">
@@ -335,7 +335,7 @@ export function Formation2027({
                 <p className="fn-presence">
                   <span className="fn-presence-l">Présence</span>
                   <span className="fn-presence-v">
-                    {p.tauxPresencePct !== null ? `${p.tauxPresencePct} %` : "—"}
+                    {p.tauxPresencePct !== null ? `${p.tauxPresencePct} %` : "non renseignée"}
                   </span>
                   {p.tauxPresencePct !== null ? (
                     <span className="fn-barre" aria-hidden="true">

@@ -1,0 +1,308 @@
+{
+  "slug": "apporteur-d-affaires-definition",
+  "titre": "Qu'est-ce qu'un apporteur d'affaires ?",
+  "description": "La définition en mots courants : ce que fait un apporteur d'affaires, ce qu'il ne fait pas et les mots voisins à ne pas confondre.",
+  "h1": "Qu'est-ce qu'un apporteur d'affaires ?",
+  "h1Accent": "apporteur",
+  "reponse": "C'est une personne indépendante qui signale à une société un acheteur possible pour ses services. Elle ouvre la porte, et la société mène seule la discussion, la signature et la facturation.",
+  "fil": "La définition",
+  "misAJour": "2026-12-26",
+  "illustration": {
+    "nom": "porte",
+    "mots": ["Signaler", "Laisser conclure"],
+    "taille": "pme"
+  },
+  "sections": [
+    {
+      "id": "terme",
+      "intertitre": "Quelle définition retenir en mots simples ?",
+      "accent": "définition",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "definition",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**1.2** **L'Apporteur n'est investi d'aucun mandat.** Il ne représente pas la Société, ne négocie"
+          }
+        ],
+        "terme": "Apporteur d'affaires",
+        "definition": "Au sens du contrat d'Axion-IA.com : celui ou celle qui indique une organisation susceptible d'être intéressée, sans pouvoir parler ni s'engager au nom de la société."
+      }
+    },
+    {
+      "id": "sens",
+      "intertitre": "Pourquoi ce rôle existe-t-il ?",
+      "accent": "rôle",
+      "fond": "sable",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**1.2** **L'Apporteur n'est investi d'aucun mandat.** Il ne représente pas la Société, ne négocie"
+          }
+        ],
+        "paragraphes": [
+          "Un dirigeant écoute plus volontiers quelqu'un qu'il connaît qu'un inconnu. L'indication d'un proche fait gagner ce premier moment de confiance.",
+          "La société, elle, sait décrire son offre et la défendre. Chacun garde ce qu'il fait bien. Ceci est une information générale, pas un conseil."
+        ]
+      }
+    },
+    {
+      "id": "limites",
+      "intertitre": "Que fait-il, et que ne fait-il pas ?",
+      "accent": "pas",
+      "fond": "peche",
+      "bloc": {
+        "type": "coches",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**1.2** **L'Apporteur n'est investi d'aucun mandat.** Il ne représente pas la Société, ne négocie"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "L'Apporteur ne discute, ne présente, ne chiffre et ne commente aucune condition de l'offre de la"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "L'Apporteur supporte seul ses frais. Il ne perçoit aucune rémunération fixe"
+          }
+        ],
+        "points": [
+          "Il choisit librement les personnes dont il veut transmettre le nom.",
+          "Il ne fixe aucun tarif, n'accorde aucune remise et ne promet aucune échéance.",
+          "Il n'encaisse rien auprès de l'acheteur et ne lui facture rien.",
+          "Il n'a ni fiche de paie ni salaire fixe au titre de ce contrat."
+        ],
+        "croixDes": 1
+      }
+    },
+    {
+      "id": "remuneration",
+      "intertitre": "Comment est-il rémunéré chez Axion-IA.com ?",
+      "accent": "rémunéré",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "formule",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.2"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Elle est acquise et due dès que la Société a encaissé l'intégralité"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Aucun versement ne peut intervenir sans numéro SIREN valide **et actif**"
+          }
+        ],
+        "forme": "courte"
+      }
+    },
+    {
+      "id": "voisins",
+      "intertitre": "Quels mots voisins ne faut-il pas confondre ?",
+      "accent": "voisins",
+      "fond": "sable",
+      "bloc": {
+        "type": "tableau",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**1.2** **L'Apporteur n'est investi d'aucun mandat.** Il ne représente pas la Société, ne négocie"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Il ne se présente pas comme salarié, mandataire, agent ou représentant de la Société"
+          }
+        ],
+        "entetes": ["Mot entendu", "Ce qu'il faut regarder"],
+        "lignes": [
+          [
+            "Salarié chargé des ventes",
+            "Un contrat de travail existe : ce n'est pas le cadre décrit ici."
+          ],
+          [
+            "Prescripteur",
+            "Le mot a plusieurs sens : regardez s'il y a un contrat écrit et une commission."
+          ],
+          ["Vendeur à domicile indépendant", "Un statut à part : voyez la page qui le compare."],
+          [
+            "Mandataire",
+            "Il agit au nom d'autrui ; notre apporteur n'a reçu aucun pouvoir de ce genre."
+          ]
+        ]
+      }
+    },
+    {
+      "id": "officiel",
+      "intertitre": "Où vérifier le statut qui vous concerne ?",
+      "accent": "vérifier",
+      "fond": "peche",
+      "bloc": {
+        "type": "sites-officiels",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          }
+        ],
+        "sites": [
+          {
+            "nom": "Entreprendre, fiche officielle",
+            "adresse": "https://entreprendre.service-public.gouv.fr/vosdroits/F37410",
+            "texte": "La fiche publique qui explique ce que fait un apporteur d'affaires."
+          },
+          {
+            "nom": "Entreprendre, service public",
+            "adresse": "https://entreprendre.service-public.gouv.fr",
+            "texte": "Le portail public des démarches pour créer et suivre une activité."
+          }
+        ]
+      }
+    },
+    {
+      "id": "publics",
+      "intertitre": "Qui peut se trouver de l'autre côté de la porte ?",
+      "accent": "porte",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "exemples",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          }
+        ],
+        "exemples": [
+          {
+            "titre": "Une entreprise de nettoyage industriel",
+            "texte": "Des équipes sur plusieurs sites et des plannings refaits sans cesse.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Une maison de santé associative",
+            "texte": "Une association employeuse, avec accueil, secrétariat et comptabilité.",
+            "taille": "association-collectivite"
+          },
+          {
+            "titre": "Un traiteur de village",
+            "texte": "Deux personnes, des devis le soir : un cas parmi d'autres.",
+            "taille": "petite"
+          }
+        ]
+      }
+    }
+  ],
+  "questionsIntertitre": "Que veut-on souvent savoir sur ce terme ?",
+  "questions": [
+    {
+      "question": "Est-ce un métier à plein temps ?",
+      "reponse": "Pas forcément. Le contrat n'exige aucune durée de travail : certains n'indiquent un nom que lorsque l'occasion se présente.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.8"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**2.4** **Aucune exclusivité n'est consentie**"
+        }
+      ]
+    },
+    {
+      "question": "Le terme implique-t-il de vendre ?",
+      "reponse": "Ici, non. La vente appartient à la société, et l'apporteur ne prend part à aucun entretien de conclusion sans invitation écrite.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "L'Apporteur ne discute, ne présente, ne chiffre et ne commente aucune condition de l'offre de la"
+        }
+      ]
+    }
+  ],
+  "liens": [
+    {
+      "type": "page",
+      "slug": "vdi-ou-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "agent-commercial-ou-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "siren-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "combien-gagne-un-apporteur-d-affaires"
+    },
+    {
+      "type": "site",
+      "href": "/fr/devenir-commercial-ia",
+      "libelle": "La page d'entrée des apporteurs"
+    }
+  ],
+  "appel": {
+    "intertitre": "Ce rôle ressemble-t-il à ce que vous faites déjà ?",
+    "accent": "déjà",
+    "texte": "Prenez un rendez-vous pour confronter cette définition à votre situation."
+  },
+  "avantages": [],
+  "droit": [
+    {
+      "phrase": "Il agit au nom d'autrui",
+      "adresseOfficielle": "https://entreprendre.service-public.gouv.fr/vosdroits/F37410",
+      "luLe": "2026-12-27",
+      "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
+    }
+  ]
+}

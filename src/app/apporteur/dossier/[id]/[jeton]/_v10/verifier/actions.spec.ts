@@ -9,7 +9,10 @@ const h = vi.hoisted(() => ({
   calcul: vi.fn(async (..._a: unknown[]) => "disponible"),
   debit: vi.fn(),
   refus: null as string | null,
+  duree: vi.fn(),
+  cookie: vi.fn(),
 }));
+vi.mock("next/headers", () => ({ cookies: async () => ({ set: h.cookie }) }));
 vi.mock("server-only", () => ({}));
 vi.mock("@sentry/nextjs", () => ({ captureException: vi.fn() }));
 vi.mock("next/navigation", () => ({
@@ -28,8 +31,11 @@ vi.mock("@/features/apporteurs-reseau/emprunt/garde-acte", () => ({
 }));
 vi.mock("@/features/apporteurs-reseau/signature", () => ({ etatDeLaPage: (s: string) => s }));
 vi.mock("@/features/apporteurs-reseau/verifier-disponibilite", () => ({
-  DUREE_REPONSE_MS: 0,
-  aDureeFixe: (_ms: number, f: () => unknown) => f(),
+  DUREE_REPONSE_MS: 1234,
+  aDureeFixe: (ms: number, f: () => unknown) => {
+    h.duree(ms);
+    return f();
+  },
   verifierDisponibilite: h.calcul,
 }));
 vi.mock("@/lib/rate-limit", () => ({
@@ -58,6 +64,8 @@ beforeEach(() => {
   h.refus = null;
   h.calcul.mockClear();
   h.debit.mockClear();
+  h.duree.mockClear();
+  h.cookie.mockClear();
   vi.stubEnv("APPORTEUR_VERIFIER_ENABLED", "true");
   vi.stubEnv("APPORTEUR_ESPACE_V10_ENABLED", "true");
 });
@@ -101,6 +109,23 @@ describe("verifierEntrepriseAction", () => {
     await expect(lancer()).rejects.toThrow(vers("indisponible"));
     expect(h.debit).not.toHaveBeenCalled();
     expect(h.calcul).not.toHaveBeenCalled();
+  });
+
+  it("durée fixe demandée pour toute réponse ; rappel du numéro hors de l'adresse", async () => {
+    await expect(lancer()).rejects.toThrow(vers("disponible"));
+    await expect(lancer("123")).rejects.toThrow(vers("siret"));
+    expect(h.duree.mock.calls).toEqual([[1234], [1234]]);
+    const options = {
+      httpOnly: true,
+      sameSite: "strict",
+      secure: false,
+      path: "/apporteur/dossier/d1/jj/entreprises",
+      maxAge: 60,
+    };
+    expect(h.cookie.mock.calls).toEqual([
+      ["verification_entreprise", `disponible:${SIRET}`, options],
+      ["verification_entreprise", "siret", options],
+    ]);
   });
 
   it("panne du calcul : jamais « disponible »", async () => {

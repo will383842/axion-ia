@@ -18,6 +18,7 @@ import { PROTECTION_MOIS } from "@/features/apporteurs-reseau/regles";
 
 import { existeDemandeAppel, gardeAllumee } from "../demandes/garde-lecture";
 import { fenetreRappelAllumee } from "../demandes/lecture";
+import { lireAccueilAppel } from "../demandes/lecture-accueil-appel";
 import { EspaceCadre } from "../EspaceCadre";
 import { lignesComment } from "../textes-comment";
 import { lienOnglet, type ContexteEspace } from "../_vues/contexte";
@@ -51,12 +52,13 @@ export async function VueEntreprisesV10({
   verification?: string | undefined;
 }): Promise<React.JSX.Element> {
   const declarations = await lireDeclarationsDe(dossier.id);
-  // Une demande d'appel déjà reçue, ou l'offre de priorité allumée, ouvre l'onglet, même fenêtre de rappel
-  // éteinte : la page l'ouvre aussi.
+  // Une demande d'appel déjà reçue, l'offre de priorité allumée ou une offre déjà posée ouvre l'onglet, même
+  // fenêtre de rappel éteinte : la page l'ouvre aussi.
   const avecDemandes =
     (await fenetreRappelAllumee()) ||
     (await existeDemandeAppel(dossier.id)) ||
-    (await gardeAllumee());
+    (await gardeAllumee()) ||
+    (await lireAccueilAppel(dossier.id, new Date())).rubrique;
   const liens = liensReservation ? await liensReservation(declarations) : undefined;
   const groupes = grouperDeclarations(declarations);
   const filtre = filtreDepuis(etat);
@@ -116,9 +118,13 @@ export async function VueEntreprisesV10({
           </>
         )}
 
-        {contexte.mode === "apporteur" && verifierActif() ? (
-          <VerifierEntreprise id={dossier.id} jeton={contexte.jeton} resultat={verification} />
-        ) : null}
+        {contexte.mode === "apporteur" && verifierActif()
+          ? await VerifierEntreprise({
+              id: dossier.id,
+              jeton: contexte.jeton,
+              resultat: verification,
+            })
+          : null}
 
         <FeuilleDeclaration
           contexte={contexte}

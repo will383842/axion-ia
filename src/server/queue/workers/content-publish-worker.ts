@@ -43,6 +43,9 @@ import {
 } from "@/server/content-gen/plan-365/publication-auto";
 import { planAllumePourPublicationIo } from "@/server/content-gen/plan-365/plan-365-io";
 import { doubleConditionArticleVerifiee } from "@/server/content-gen/quality/double-condition-article";
+import { marqueRelectureObligatoire } from "@/server/content-gen/quality/marque-relecture";
+import { adresseFinale, refusDePublication } from "@/server/content-gen/publication/adresse-finale";
+import { messageRefusNonForcable } from "@/server/content-gen/quality/refus-non-forcables";
 import { ligneNotesForme } from "@/server/content-gen/porte-qualite/decision-unique";
 import { estApprobationForcee } from "@/server/content-gen/approbation-forcee";
 import { refusFaitDementi } from "@/server/content-gen/faits-dementis";
@@ -156,7 +159,6 @@ import {
   refreshRenommeLeSlug,
   resolveNewArticleSlug,
   slugAsciiArticle,
-  slugNouvelArticle,
 } from "@/server/content-gen/lib/new-article-slug";
 import { resolveCategoryIdForSector } from "@/server/content-gen/lib/category-mapper";
 // SSOT slug-history 2026-06-25 — toute mutation de slug (publish ET refresh)
@@ -540,6 +542,58 @@ async function executePublishPipeline(
   // MIN-1 : « Axion-IA » seul devient « Axion-IA.com » (nouvelles générations ; jamais bloquant).
   normaliserNomMarqueDansSortie(output);
 
+  // C44 : `chaine.relectureObligatoire` sans approbation d'une PERSONNE (`reviewedBy`) = aucune voie
+  // ne publie. Garde placée avant tout réglage (politique « sans relecture », blog, plan 365, note).
+  // Marque abîmée comprise : sur un article « à relire », seul `false` libère.
+  if (!existingArticle && !review.reviewedBy && marqueRelectureObligatoire(output)) {
+    const motif =
+      "[relecture obligatoire] article marqué « à relire » à la rédaction : une personne doit l'approuver avant toute publication";
+    await logStepError(cgJob.id, "validation", `Publication refusée : ${motif}`, {
+      relecture_obligatoire_chaine: true,
+    });
+    if (
+      !(await retenirJobSiInchange(cgJob, reviewQueueId, {
+        status: "needs_review",
+        errorMessage: "relecture_humaine_obligatoire",
+      }))
+    )
+      return;
+    await prisma.reviewQueue.update({
+      where: { id: reviewQueueId },
+      data: {
+        status: "pending",
+        reviewNotes: [review.reviewNotes?.slice(0, 500), motif].filter(Boolean).join("\n"),
+      },
+    });
+    rafraichirPastillesConsole();
+    return;
+  }
+
+  // Prix de la maison, financement (adresse publiée comprise), certification, texte caché : aucun
+  // article n'est créé, quels que soient `reviewedBy` et « forcer », porte éteinte comprise.
+  const retenirInterdit = async (interdit: string): Promise<void> => {
+    await logStepError(cgJob.id, "validation", `Publication refusée : ${interdit}`, {
+      interdit_non_forcable: true,
+    });
+    if (
+      !(await retenirJobSiInchange(cgJob, reviewQueueId, {
+        status: "needs_review",
+        errorMessage: "interdit_non_forcable",
+      }))
+    )
+      return;
+    await prisma.reviewQueue.update({
+      where: { id: reviewQueueId },
+      data: {
+        status: "pending",
+        reviewNotes: [review.reviewNotes?.slice(0, 500), interdit].filter(Boolean).join("\n"),
+      },
+    });
+    rafraichirPastillesConsole();
+  };
+  const interdit = existingArticle ? null : refusDePublication(cgJob);
+  if (interdit) return retenirInterdit(interdit);
+
   // Audit 24/10/2026 (lot L2) — la doctrine de surface est REJOUÉE ici, sur le
   // JSON persisté, pour TOUS les chemins (juge, relecture humaine, actualités) :
   // titre, méta, slug, réponse directe, FAQ, point clé, avis d'expert, tags,
@@ -672,15 +726,10 @@ async function executePublishPipeline(
   // Deux conditions de plus : (1) la PREUVE DES FAITS complète (fact-check actif, marqueur, couverture),
   // la même que pour le plan 365 : sans elle l'article part en relecture humaine ; (2) un contenu du
   // plan 365 ne passe JAMAIS par ici : l'arrêt du plan (variable ET console) le coupe toujours.
-  // Correction finale : un défaut de FOND non corrigé (plafond de coût atteint) pose
-  // `chaine.relectureObligatoire` (lot 1) ; lu de façon tolérante, il envoie l'article en relecture humaine.
-  const chaineExigeRelecture =
-    (output as { chaine?: { relectureObligatoire?: unknown } } | null | undefined)?.chaine
-      ?.relectureObligatoire === true;
+  // La marque `chaine.relectureObligatoire` est déjà traitée plus haut (retour en relecture).
   const blogAuto =
     !existingArticle &&
     !review.reviewedBy &&
-    !chaineExigeRelecture &&
     !relectureExigeeParOrigine(cgJob.inputPayload) &&
     verifierPreuveDesFaits({ contentType: cgJob.contentType, output, env: process.env }).autorise &&
     blogSansRelectureHumaine(
@@ -693,7 +742,6 @@ async function executePublishPipeline(
   const autoPlan365 =
     !existingArticle &&
     !review.reviewedBy &&
-    !chaineExigeRelecture &&
     verifierPlanAllume(planAllume).autorise &&
     verifierConditionsAvantPorte({
       inputPayload: cgJob.inputPayload,
@@ -1378,12 +1426,16 @@ async function executePublishPipeline(
   const refreshSlugChanged = refreshRenommeLeSlug(refreshPreservedSlug, regeneratedSlug);
   // NOUVEL article seulement (ni refresh ni relance sur un article déjà créé) : slug du mot-clé
   // (`slugSeo`), repli sur le slug du générateur. Le chemin refresh reste strictement inchangé.
+  // Une adresse corrigée à la main l'emporte sur le mot-clé (`adresseFinale`).
+  const adresseNouvelle = existingArticle ? null : adresseFinale(cgJob, title);
   const slugCandidate =
-    !refreshArticleId && !existingArticle
-      ? slugNouvelArticle(primaryKeyword, output.slug, title, `article-${cgJob.id.slice(0, 8)}`)
-      : refreshSlugChanged
-        ? regeneratedSlug
-        : (refreshPreservedSlug ?? regeneratedSlug);
+    adresseNouvelle ??
+    (refreshSlugChanged ? regeneratedSlug : (refreshPreservedSlug ?? regeneratedSlug));
+  // Dernier contrôle, sur l'adresse qui part vraiment (le titre final a pu la changer).
+  const interditFinal = adresseNouvelle
+    ? messageRefusNonForcable(cgJob.contentType, output, adresseNouvelle)
+    : null;
+  if (interditFinal) return retenirInterdit(interditFinal);
   // Slug déjà pris (2026-09-26) — NOUVEL article uniquement : le sujet est déjà
   // couvert, on REFUSE de publier au lieu de suffixer -2, -3 (cf.
   // new-article-slug.ts : les suffixes publiaient de vrais doublons). Le chemin

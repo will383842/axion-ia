@@ -8,7 +8,7 @@
 export const TEXTES_ENTREPRISES = {
   titre: "Mes entreprises",
   etiquetteOnglets: "Dans cette rubrique",
-  ongletDeclarations: "Mes déclarations",
+  ongletDeclarations: "Vos déclarations",
   ongletDemandes: "Demandes reçues",
 
   declarer: "Déclarer une entreprise",
@@ -38,7 +38,7 @@ export const TEXTES_ENTREPRISES = {
     annulee: "Commission annulée",
     a_qualifier: "Commission à qualifier",
     en_attente_vigilance: "Commission en attente de pièces",
-    reprise: "Journée qui ne compte plus",
+    reprise: "Commission à déduire",
     retenue: "Commission retenue",
   } as Readonly<Record<string, string>>,
 

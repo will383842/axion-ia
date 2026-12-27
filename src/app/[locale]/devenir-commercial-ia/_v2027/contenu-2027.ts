@@ -22,10 +22,9 @@ const c = chiffresApporteurs();
 export const COMMISSION_VISIBLE = COMMISSIONS_PUBLIQUES_AFFICHEES && c.commissionPublique;
 export const COMMISSION = c.commission;
 
-export const TITRE_META = "Devenir collaborateur : apporteur d’affaires | Axion-IA.com";
-export const DESCRIPTION_META = COMMISSION_VISIBLE
-  ? `Présentez des entreprises à Axion-IA.com : ${COMMISSION} HT à titre indicatif par Journée IA payée, une page web à votre nom, des primes et un espace personnel.`
-  : "Présentez des entreprises à Axion-IA.com : une commission sur chaque Journée IA payée, une page web à votre nom, des primes et un espace personnel.";
+export const TITRE_META = "Devenir apporteur d’affaires IA · Axion-IA.com";
+export const DESCRIPTION_META =
+  "Devenez apporteur d’affaires indépendant pour Axion-IA.com : une commission sur chaque Journée IA payée, sans exclusivité ni frais d’entrée. Postulez.";
 
 export const FIL = [
   { nom: "Accueil", href: "/" },

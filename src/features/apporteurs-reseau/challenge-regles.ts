@@ -163,7 +163,11 @@ type RegleFigee = Pick<
  * (JSON à clés ordonnées) du titre, des dates, du produit, du critère, du seuil, de la prime et
  * du règlement. Ce que l'encart affiche et ce que le calcul de la prime lira est couvert.
  */
-export function empreinteChallenge(c: RegleFigee): string {
+export function empreinteChallenge(
+  c: RegleFigee,
+  /** Les niveaux, du plus bas au plus haut : dans l'empreinte SEULEMENT s'il y en a plus d'un. */
+  paliers: ReadonlyArray<{ marche: number; seuil: number; montantHtCents: number }> = [],
+): string {
   // `affiche` n'entre dans la forme canonique QUE s'il y a des cartes : l'empreinte d'un challenge
   // sans carte reste celle d'avant l'affiche (les challenges déjà publiés ne changent pas).
   const affiche = afficheCanonique(c.affiche);
@@ -178,6 +182,9 @@ export function empreinteChallenge(c: RegleFigee): string {
     primeHtCents: c.primeHtCents,
     reglement: c.reglement,
     ...(affiche ? { affiche } : {}),
+    ...(paliers.length > 1
+      ? { paliers: paliers.map((p) => [p.marche, p.seuil, p.montantHtCents]) }
+      : {}),
   });
   return createHash("sha256").update(canonique, "utf8").digest("hex");
 }
@@ -185,8 +192,9 @@ export function empreinteChallenge(c: RegleFigee): string {
 /** Vrai si l'empreinte enregistrée est celle de la règle telle qu'elle est lue maintenant. */
 export function verifierEmpreinteChallenge(
   c: RegleFigee & { reglementSha256: string | null },
+  paliers: Parameters<typeof empreinteChallenge>[1] = [],
 ): boolean {
-  return c.reglementSha256 !== null && c.reglementSha256 === empreinteChallenge(c);
+  return c.reglementSha256 !== null && c.reglementSha256 === empreinteChallenge(c, paliers);
 }
 
 /** Deux périodes (bornes incluses) se recouvrent-elles ? */
@@ -387,6 +395,15 @@ export function periodeEnLettres(debutLe: string, finLe: string): string {
   return `entre le ${jourEnLettres(debutLe, true)} et le ${jourEnLettres(finLe, true)}`;
 }
 
+/** « en décembre » pour un mois ENTIER, sinon les deux jours : « entre le 6 et le 7 décembre 2031 ». */
+export function facturationEnLettres(debutLe: string, finLe: string): string {
+  const [a, m] = finLe.split("-").map(Number) as [number, number];
+  const dernier = new Date(Date.UTC(a, m, 0)).getUTCDate();
+  const moisEntier =
+    debutLe === `${finLe.slice(0, 7)}-01` && finLe === `${finLe.slice(0, 7)}-${dernier}`;
+  return moisEntier ? `en ${MOIS[m - 1]}` : periodeEnLettres(debutLe, finLe);
+}
+
 export function nombreEnLettres(n: number): string {
   return n >= 0 && n <= 20 ? NOMBRES[n]! : String(n);
 }
@@ -572,11 +589,15 @@ export function prixCiteSansEtreLu(reglement: string, primesHtCents: readonly nu
   const connus = new Set([...primesHtCents, ...(c.etat === "minimum" ? [c.cents] : [])]);
   if ([...t.matchAll(new RegExp(MONTANT, "g"))].some((m) => !connus.has(enCents(m[1]!, m[2]))))
     return true;
-  return (
-    c.etat === "aucune" &&
-    /(prix|tarif|remise)[^.]{0,80}(au moins|au plus|minimum|minimal|plancher|inférieur|supérieur|dessous|moins de|plus de)/.test(
-      t,
-    )
+  // Le calcul est en HT : un montant TTC serait lu de travers.
+  if (/\bttc\b|\bt\.t\.c\b|toutes taxes comprises/.test(t)) return true;
+  // La phrase du prix minimum est lue ; toute AUTRE condition de prix ne l'est pas.
+  const phraseLue = new RegExp(
+    String.raw`[^.]*prix net[^.€]{0,120}?(?:au moins|au minimum|supérieur ou égal à) ${MONTANT}`,
+    "g",
+  );
+  return /(prix|tarif|remise)[^.]{0,80}(au moins|au plus|minimum|minimal|plancher|inférieur|supérieur|dessous|moins de|plus de)/.test(
+    t.replace(phraseLue, ""),
   );
 }
 
@@ -591,6 +612,42 @@ export function journeesAuPrixMinimum(
 ): number {
   if (journeesDevis < 1 || netCents < minimumCents * journeesDevis) return 0;
   return journeesDevis;
+}
+
+const aPlat = (t: string | undefined): string =>
+  (t ?? "").replace(/’/g, "'").replace(/\s+/g, " ").toLowerCase();
+
+/** Le règlement DU challenge fait-il attendre le rapport ? Sinon, rien ne s'ajoute à sa règle. */
+export function reglementAttendLeRapport(reglement: string | undefined): boolean {
+  return attenteApresRapport(reglement) !== null;
+}
+
+/** Jours d'attente écrits au règlement (« attend 30 jours après la remise du rapport »), sinon `null`. Un délai de VERSEMENT n'est pas une attente. */
+export function attenteApresRapport(reglement: string | undefined): number | null {
+  const m = /\battend(?:re|ons)? (\d{1,3}) jours après la remise du (?:dernier )?rapport/.exec(
+    aPlat(reglement),
+  );
+  return m ? Number(m[1]) : null;
+}
+
+/** À la PUBLICATION seulement : le règlement parle-t-il du rapport ou d'un auto-achat que le contrôle ne sait pas lire ? */
+export function clauseNonLue(reglement: string): "rapport" | "auto_achat" | null {
+  const t = aPlat(reglement);
+  if (/(?<!par )rapport/.test(t) && attenteApresRapport(reglement) === null) return "rapport";
+  const parleDAutoAchat =
+    /propre (entreprise|société|compte)|auto-achat|vous commandez|(command|achet|pass)ées? (par|pour) (vous|votre)/;
+  return parleDAutoAchat.test(t) && !reglementExclutLAutoAchat(reglement) ? "auto_achat" : null;
+}
+
+/** Le règlement DU challenge écarte-t-il une Journée commandée par l'apporteur lui-même ? */
+export function reglementExclutLAutoAchat(reglement: string | undefined): boolean {
+  return /commandée par vous ou (par )?votre (propre )?entreprise/.test(aPlat(reglement));
+}
+
+/** Jour à partir duquel une Journée permet de valider : le plus tardif du paiement et du rapport + 30 jours. */
+export function validableAPartirDe(payeeLe: string, rapportRemisLe: string, jours: number): string {
+  const apresRapport = plusJours(rapportRemisLe, jours);
+  return apresRapport > payeeLe ? apresRapport : payeeLe;
 }
 
 /** Chaque apporteur qui atteint le seuil gagne : aucun palier, aucun classement. */

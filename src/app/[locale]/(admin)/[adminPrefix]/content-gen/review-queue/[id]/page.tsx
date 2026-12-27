@@ -36,6 +36,7 @@ export default async function ReviewDetailPage({ params }: PageProps) {
         promotedToTier1At: review.promotedToTier1At,
         job: {
           contentType: review.job.contentType,
+          inputPayload: review.job.inputPayload,
           anchorVilleSlug: review.job.anchorVilleSlug,
           qualityScore: review.job.qualityScore,
           seoScore: review.job.seoScore,
