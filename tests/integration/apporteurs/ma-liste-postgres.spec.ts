@@ -259,8 +259,18 @@ describe("export et effacement", () => {
         prisma.apporteurTransmission.count({ where: { apporteurId: a } }),
       ]);
     const avant = await compte();
+    // La date d'un premier effacement (celui de la personne notée) est une preuve : jamais réécrite.
+    const dejaEffacees = () =>
+      prisma.apporteurListeInterlocuteur.findMany({
+        where: { apporteurId: a, effaceLe: { not: null } },
+        select: { id: true, effaceLe: true },
+        orderBy: { id: "asc" },
+      });
+    const dates = await dejaEffacees();
+    expect(dates).toHaveLength(1);
     await eraseReseauApporteurForEmail(mail("a"));
     expect(await compte()).toEqual(avant);
+    expect(await dejaEffacees()).toEqual(expect.arrayContaining(dates));
 
     for (const l of await prisma.apporteurListe.findMany({ where: { apporteurId: a } })) {
       expect(l).toMatchObject({

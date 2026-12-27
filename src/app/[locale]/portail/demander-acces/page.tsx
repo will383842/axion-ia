@@ -24,7 +24,7 @@ export default async function DemanderAccesPage() {
     const { DemanderAcces2027 } = await import("../_v2027/Ecrans");
     return (
       <DemanderAcces2027>
-        <DemanderAccesForm />
+        <DemanderAccesForm v2027 />
       </DemanderAcces2027>
     );
   }

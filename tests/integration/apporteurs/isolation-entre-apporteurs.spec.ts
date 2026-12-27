@@ -50,6 +50,7 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
+import { decryptPii } from "@/lib/pii-crypto";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 /**
@@ -277,6 +278,9 @@ const challengesCrees: string[] = [];
 const interrupteursPoses: string[] = [];
 let dossierPhotos = "";
 let CHALLENGE_ID = "";
+/** La phrase qui demande l'accord (lot 5-E1) : sans elle, rien n'est exigé. */
+const REGLEMENT_A_ACCEPTER =
+  "Vous acceptez ce règlement dans votre espace avant le versement d’une prime.";
 let A: Apporteur;
 let B: Apporteur;
 let AE: Apporteur;
@@ -906,10 +910,12 @@ beforeAll(async () => {
       critere: "facturees_dans_la_periode",
       seuil: 3,
       primeHtCents: 50000,
-      reglement: "Règlement d'essai.",
-      reglementSha256: sha256("Règlement d'essai."),
+      reglement: REGLEMENT_A_ACCEPTER,
+      reglementSha256: sha256(REGLEMENT_A_ACCEPTER),
       statut: "publie",
       publieAt: new Date("2026-01-01T00:00:00Z"),
+      // Lot 5-E1 : ne compte que challenges à paliers allumés.
+      acceptationRequise: true,
     },
     select: { id: true },
   });
@@ -1815,6 +1821,35 @@ const ACTIONS: Action[] = [
     attendu: (i) => expect(i).toBe('OK:{"ok":true}'),
     ecrit: true,
   },
+  // ── challenge/actions.ts (lot 5-E1 ; réglage à paliers allumé le temps de l'appel) ──
+  {
+    nom: "accepterReglementAction",
+    famille: "signe",
+    appel: async (c) => {
+      const { accepterReglementAction } = await import(`${D}/challenge/actions`);
+      const avant = process.env["APPORTEUR_CHALLENGES_PALIERS_ENABLED"];
+      process.env["APPORTEUR_CHALLENGES_PALIERS_ENABLED"] = "true";
+      try {
+        return await accepterReglementAction(
+          formulaire({
+            id: c.id,
+            jeton: c.jeton,
+            challengeId: CHALLENGE_ID,
+            accepte: "oui",
+            empreinte: sha256(REGLEMENT_A_ACCEPTER),
+          }),
+        );
+      } finally {
+        if (avant === undefined) delete process.env["APPORTEUR_CHALLENGES_PALIERS_ENABLED"];
+        else process.env["APPORTEUR_CHALLENGES_PALIERS_ENABLED"] = avant;
+      }
+    },
+    attendu: (i) =>
+      expect(i).toBe(
+        `LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/challenge/reglement/${CHALLENGE_ID}#accord`,
+      ),
+    ecrit: true,
+  },
   // ── actions-declaration.ts ─────────────────────────────────────────────────
   {
     nom: "rechercherEntrepriseDeclarationAction",
@@ -1860,6 +1895,70 @@ const ACTIONS: Action[] = [
     attendu: (i) =>
       expect(i).toBe(
         "LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/entreprises?verification=siret#verifier-reponse",
+      ),
+    ecrit: false,
+  },
+  // ── _v10/entreprises/actions-ma-liste.ts (lot 10-D4) ───────────────────────
+  {
+    nom: "ajouterLigneAction",
+    v10: true,
+    famille: "signe",
+    appel: async (c) => {
+      const { ajouterLigneAction } = await import(`${D}/_v10/entreprises/actions-ma-liste`);
+      process.env["APPORTEUR_CARNET_ENABLED"] = "true";
+      try {
+        return await ajouterLigneAction(
+          formulaire({ id: c.id, jeton: c.jeton, nom: "Atelier inventé" }),
+        );
+      } finally {
+        delete process.env["APPORTEUR_CARNET_ENABLED"];
+      }
+    },
+    attendu: (i) =>
+      expect(i).toBe(
+        "LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/entreprises?liste=ajoutee#ma-liste",
+      ),
+    ecrit: true,
+  },
+  {
+    nom: "noterLigneAction",
+    v10: true,
+    famille: "signe",
+    appel: async (c) => {
+      const { noterLigneAction } = await import(`${D}/_v10/entreprises/actions-ma-liste`);
+      process.env["APPORTEUR_CARNET_ENABLED"] = "true";
+      try {
+        return await noterLigneAction(
+          formulaire({ id: c.id, jeton: c.jeton, ligne: "ligne-inexistante", note: "note" }),
+        );
+      } finally {
+        delete process.env["APPORTEUR_CARNET_ENABLED"];
+      }
+    },
+    attendu: (i) =>
+      expect(i).toBe(
+        "LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/entreprises?liste=indisponible#ma-liste",
+      ),
+    ecrit: false,
+  },
+  {
+    nom: "retirerLigneAction",
+    v10: true,
+    famille: "signe",
+    appel: async (c) => {
+      const { retirerLigneAction } = await import(`${D}/_v10/entreprises/actions-ma-liste`);
+      process.env["APPORTEUR_CARNET_ENABLED"] = "true";
+      try {
+        return await retirerLigneAction(
+          formulaire({ id: c.id, jeton: c.jeton, ligne: "ligne-inexistante" }),
+        );
+      } finally {
+        delete process.env["APPORTEUR_CARNET_ENABLED"];
+      }
+    },
+    attendu: (i) =>
+      expect(i).toBe(
+        "LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/entreprises?liste=indisponible#ma-liste",
       ),
     ecrit: false,
   },
@@ -2740,5 +2839,53 @@ describe("isolation A/B : « recevoir un nouveau lien » (lien expiré, 30 jours
     expect(await demander(randomUUID(), A.jeton)).toEqual(attaque);
     expect(h.courriels).toEqual([]);
     expect(await instantane(B.id)).toEqual(avant);
+  });
+});
+
+describe("acceptation d'un règlement (lot 5-E1) : preuve, export et effacement", () => {
+  it("la preuve reste, l'empreinte d'adresse IP est vidée une seule fois, et rien ne passe à l'autre", async () => {
+    const [{ accepterReglement }, { eraseReseauApporteurForEmail }, rgpd] = await Promise.all([
+      import("@/features/apporteurs-reseau/acceptation-reglement"),
+      import("@/lib/rgpd-erase"),
+      import("@/lib/rgpd-reseau-apporteur"),
+    ]);
+    const moi = await semer("accord");
+    const autre = await semer("accord-autre");
+    const avant = process.env["APPORTEUR_CHALLENGES_PALIERS_ENABLED"];
+    process.env["APPORTEUR_CHALLENGES_PALIERS_ENABLED"] = "true";
+    try {
+      for (const a of [moi, autre]) {
+        await accepterReglement({
+          challengeId: CHALLENGE_ID,
+          apporteurId: a.id,
+          ipHash: "h",
+          empreinte: sha256(REGLEMENT_A_ACCEPTER),
+        });
+      }
+    } finally {
+      if (avant === undefined) delete process.env["APPORTEUR_CHALLENGES_PALIERS_ENABLED"];
+      else process.env["APPORTEUR_CHALLENGES_PALIERS_ENABLED"] = avant;
+    }
+    const lire = (id: string) =>
+      prisma.challengeAcceptation.findFirstOrThrow({ where: { apporteurId: id } });
+    const { emailHash, email } = await prisma.apporteurReseau.findUniqueOrThrow({
+      where: { id: moi.id },
+      select: { emailHash: true, email: true },
+    });
+    const adresse = decryptPii(email)!;
+    expect(emailHash).toBe(hashEmailForLookup(adresse));
+
+    const exporte = await rgpd.exporterReseauApporteurPour(adresse);
+    expect(exporte.apporteur?.reglementsAcceptes).toHaveLength(1);
+    expect(exporte.apporteur?.reglementsAcceptes?.[0]?.challengeId).toBe(CHALLENGE_ID);
+
+    await eraseReseauApporteurForEmail(adresse);
+    const efface = await lire(moi.id);
+    expect(efface.ipHash).toBeNull();
+    expect(efface.ipVideeLe).not.toBeNull();
+    expect((await lire(autre.id)).ipHash).toBe("h");
+
+    await eraseReseauApporteurForEmail(adresse);
+    expect((await lire(moi.id)).ipVideeLe).toEqual(efface.ipVideeLe);
   });
 });

@@ -83,6 +83,8 @@ export function evaluerTexteABlanc(entree: {
   readonly reglages: ReglagesPorte;
   readonly maintenant: Date;
   readonly env: Readonly<Record<string, string | undefined>>;
+  /** Approbation par un humain (jamais à la génération) : cf. `ContenuPorte.relectureHumaine`. */
+  readonly relectureHumaine?: boolean;
 }): {
   readonly echecs: EchecTexte[];
   readonly inexploitable: boolean;
@@ -95,8 +97,9 @@ export function evaluerTexteABlanc(entree: {
     entree.entreeJob,
     entree.catalogue,
   );
-  const contenu = contenuDepuisSortie(entree.contentType, jugee, entree.maintenant);
-  if (!contenu) return { echecs: [], inexploitable: true };
+  const lu = contenuDepuisSortie(entree.contentType, jugee, entree.maintenant);
+  if (!lu) return { echecs: [], inexploitable: true };
+  const contenu = entree.relectureHumaine === true ? { ...lu, relectureHumaine: true } : lu;
   const contexte = contexteDepuisEnv(entree.reglages, entree.maintenant, entree.env);
   const verdict = evaluerPorte(contenu, contexte);
   // Apport D : la donnée propre n'est pas connue à blanc, B07 n'est pas concluant ; le worker tranchera.
