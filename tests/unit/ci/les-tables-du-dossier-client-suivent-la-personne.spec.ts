@@ -199,8 +199,7 @@ describe("les tables du dossier client suivent la personne", () => {
     // M-CH1 (2026-12-26) : trois tables créées par migration seule ; les lots qui les remplissent les retirent d'ici
     // (versements : retirés au lot 5-B3 ; origine des ventes et historique : écrits, lot 5-C1).
     const TABLES_SANS_ECRIVAIN: readonly TableSansEcrivain[] = [
-      // M-CH2 (2026-12-26) : idem ; lots 5-E1, 5-G1 et 5-D12 (« présenté par » a son export et son effacement : lot 5-F1).
-      { modele: "ChallengeAcceptation", table: "challenges_acceptations" },
+      // M-CH2 (2026-12-26) : idem ; lot 5-D12 (acceptations : écrites depuis le lot 5-E1 ; lots remis : lot 5-G1 ; « présenté par » a son export et son effacement : lot 5-F1).
       { modele: "ChallengeDecisionJournee", table: "challenges_decisions_journees" },
       { modele: "ApporteurFactureRecue", table: "apporteur_factures_recues" },
       // « Ma liste » et carnet (2026-12-26) : migration seule ; lots 10-D2 et 10-D4.

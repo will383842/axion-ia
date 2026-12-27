@@ -1,3 +1,6 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
+
 import { describe, expect, it } from "vitest";
 
 import { ROLES_ESPACE_CLIENT, roleEffectif, type MembreLu } from "../acces-membre";
@@ -25,6 +28,18 @@ describe("matrice des rôles", () => {
     documents_projet: [true, false, true, true],
     agregats: [true, false, true, true],
   };
+
+  it("les rôles admis en base sont ceux du code", () => {
+    const migration = readFileSync(
+      path.join(
+        process.cwd(),
+        "prisma/migrations/20261227150000_espace_client_acces/migration.sql",
+      ),
+      "utf8",
+    );
+    const liste = /CHECK \("role" IN \(([^)]*)\)/.exec(migration)?.[1] ?? "";
+    expect([...liste.matchAll(/'(\w+)'/g)].map((m) => m[1])).toEqual([...ROLES_ESPACE_CLIENT]);
+  });
 
   it.each(Object.entries(MATRICE))("%s", (famille, attendu) => {
     expect(ROLES_ESPACE_CLIENT.map((r) => peutVoir(r, famille as FamillePiece))).toEqual(attendu);
