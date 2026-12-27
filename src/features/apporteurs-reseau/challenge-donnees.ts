@@ -197,13 +197,14 @@ export async function lireAnnonceChallenge(aujourdhui: string): Promise<VueEncar
   const c = await prisma.challengeApporteur.findFirst({
     where: {
       statut: "publie",
+      suspenduLe: null,
       debutLe: { gte: deJour(fenetre.debutMin), lte: deJour(fenetre.debutMax) },
     },
     orderBy: { debutLe: "asc" },
     select: selectEncart(),
   });
   // Un challenge suspendu ne s'annonce pas.
-  return c && !c.suspenduLe ? versEncart(c) : null;
+  return c ? versEncart(c) : null;
 }
 
 /** Ce que l'e-mail du contrat dit du challenge du mois : titre, période et règlement PUBLIÉS. */
@@ -229,13 +230,14 @@ export async function lireChallengeDuMois(
     const c = await prisma.challengeApporteur.findFirst({
       where: {
         statut: "publie",
+        suspenduLe: null,
         debutLe: { lte: deJour(aujourdhui) },
         finLe: { gte: deJour(aujourdhui) },
       },
       orderBy: { debutLe: "desc" },
-      select: { titre: true, reglement: true, debutLe: true, finLe: true, suspenduLe: true },
+      select: { titre: true, reglement: true, debutLe: true, finLe: true },
     });
-    if (!c || c.suspenduLe) return null;
+    if (!c) return null;
     if (formulesInterdites(c.titre).length > 0 || formulesInterdites(c.reglement).length > 0) {
       console.warn(
         "[challenge] titre ou règlement refusé par le filtre des formules de pression : l'e-mail part sans le bloc",
@@ -764,7 +766,7 @@ export async function deciderAnnonce(
   if (c.annonceDecision) return refus("annonce_deja_decidee");
   const decider = (db: Pick<Prisma.TransactionClient, "challengeApporteur">) =>
     db.challengeApporteur.updateMany({
-      where: { id, statut: "publie", annonceDecision: null },
+      where: { id, statut: "publie", annonceDecision: null, suspenduLe: null },
       data: {
         annonceDecision: "a_envoyer",
         annonceDecideePar: auteur,

@@ -164,10 +164,7 @@ export async function reprendreChallenge(
       if (c.majAt.toISOString() !== version) return refus("modifie");
       if (!c.suspenduLe) return refus("pas_suspendu");
       // Annonce annulée par la suspension et jamais partie : elle redevient à décider, jamais seule.
-      const aRedecider =
-        c.annonceDecision === "annulee" &&
-        c.statut === "publie" &&
-        (await tx.challengeAnnonce.count({ where: { challengeId: id } })) === 0;
+      const aRedecider = c.annonceDecision === "annulee" && c.statut === "publie";
       const r = await tx.challengeApporteur.updateMany({
         where: { id },
         data: {

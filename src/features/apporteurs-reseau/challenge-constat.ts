@@ -895,10 +895,20 @@ export async function constaterChallengesAvecEtat(
         });
       }
       // Prix illisible : un prix de ligne manquant ne vaut pas un remboursement, on prend le net entier.
+      // Suspendu : seules comptent les Journées facturées ET payées au plus tard le jour de la suspension.
+      const arret = c.suspenduLe ? jourParisDe(c.suspenduLe) : null;
+      const acquises = arret
+        ? lues.filter(
+            (l) =>
+              l.jourFacture <= arret &&
+              l.payeeIntegralementLe !== null &&
+              l.payeeIntegralementLe <= arret,
+          )
+        : lues;
       const comptes = compterParApporteur(
         illisible
-          ? lues.map((l) => ({ ...l, netJourneesCents: l.netJourneesCents ?? l.netHtCents }))
-          : lues,
+          ? acquises.map((l) => ({ ...l, netJourneesCents: l.netJourneesCents ?? l.netHtCents }))
+          : acquises,
         periode,
       );
       if (typeof condition === "number") {
@@ -969,8 +979,7 @@ export async function constaterChallengesAvecEtat(
           : {}),
       });
       for (const [apporteurId, r] of comptes) {
-        // Suspendu : aucune prime nouvelle, ni réouverte, ni relevée.
-        if (!enFenetre.has(c.id) || bloque || c.suspenduLe) break;
+        if (!enFenetre.has(c.id) || bloque) break;
         if (c.paiementJusquAu === null) break; // création suspendue (alerte plus haut)
         if (!seuilAtteint(r.nbJournees, seuil) || r.atteintLe === null) continue;
         if (essais.has(apporteurId)) continue;
@@ -1094,7 +1103,7 @@ export async function constaterChallengesAvecEtat(
             // passage en retard) : lui seul est levé.
             if (p.statut === "validee" && !bloque) {
               await leverGelPrime(p, maintenant);
-              if (paliers && c.paiementJusquAu && !c.suspenduLe) {
+              if (paliers && c.paiementJusquAu) {
                 const fiche = fiches.get(p.apporteurId);
                 const vu =
                   r && fiche ? await preuvesSousContrat(r, fiche, c.reglement, seuil) : null;
@@ -1146,8 +1155,7 @@ export async function constaterChallengesAvecEtat(
               }
             }
             // Fenêtre de création fermée : le palier d'une prime encore à valider suit toujours le compte.
-            const du =
-              paliers && !enFenetre.has(c.id) && !c.suspenduLe ? palierDu(paliers, r) : null;
+            const du = paliers && !enFenetre.has(c.id) ? palierDu(paliers, r) : null;
             if (p.statut === "a_valider" && du && du.palier.marche !== p.palierRang)
               await prisma.challengePrime.updateMany({
                 where: { id: p.id, statut: "a_valider" },

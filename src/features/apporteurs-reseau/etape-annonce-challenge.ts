@@ -236,7 +236,7 @@ export async function etapeAnnonceChallenge(maintenant: Date): Promise<void> {
   let challenges: Array<ChallengeAAnnoncer & { statut: string; reglement: string }>;
   try {
     challenges = (await prisma.challengeApporteur.findMany({
-      where: { statut: "publie", annonceDecision: "a_envoyer" },
+      where: { statut: "publie", annonceDecision: "a_envoyer", suspenduLe: null },
       orderBy: { id: "asc" },
     })) as unknown as typeof challenges;
   } catch (err) {
@@ -359,6 +359,12 @@ export async function etapeAnnonceChallenge(maintenant: Date): Promise<void> {
     let indisponibles = 0;
     let envoyes = 0;
     for (const a of lot) {
+      // Suspendu pendant la vague : plus rien ne part.
+      const encore = await prisma.challengeApporteur.findUnique({
+        where: { id: c.id },
+        select: { suspenduLe: true },
+      });
+      if (encore?.suspenduLe) break;
       const jobId = `apporteur-challenge-annonce-${c.id}-${a.id}`;
       let issue: string;
       if (await dejaEnvoye(jobId)) {
