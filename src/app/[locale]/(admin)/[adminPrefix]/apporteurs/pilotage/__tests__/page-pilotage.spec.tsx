@@ -61,6 +61,18 @@ describe("page de pilotage", () => {
     expect(html).not.toContain("Dates illisibles");
   });
 
+  it("les dates ont leur propre formulaire, qui demande toujours la période « libre »", async () => {
+    vi.stubEnv("APPORTEUR_PILOTAGE_CONSOLE_ENABLED", "true");
+    h.vue = { recrutement: null, activite: null, courbe: null };
+    const formulaires = (await rendre()).match(/<form[\s\S]*?<\/form>/g) ?? [];
+    expect(formulaires).toHaveLength(2);
+    expect(formulaires[0]).toContain('<select name="periode"');
+    expect(formulaires[0]).not.toContain('type="date"');
+    expect(formulaires[1]).toContain('<input type="hidden" name="periode" value="libre"/>');
+    expect(formulaires[1]).toContain('name="du"');
+    expect(formulaires[1]).toContain('name="au"');
+  });
+
   it("dates à l'envers : le dire", async () => {
     vi.stubEnv("APPORTEUR_PILOTAGE_CONSOLE_ENABLED", "true");
     h.vue = { recrutement: null, activite: null, courbe: null };
