@@ -107,7 +107,11 @@ describe("ParrainEtNote", () => {
     render(<ParrainEtNote apporteurId={ID} parrainId={null} parrainsPossibles={[]} note={null} />);
     await u.type(screen.getByRole("textbox"), "Rappeler lundi");
     await u.click(screen.getByRole("button", { name: "Enregistrer la note" }));
-    expect(h.note).toHaveBeenCalledWith({ apporteurId: ID, note: "Rappeler lundi" });
+    expect(h.note).toHaveBeenCalledWith({
+      apporteurId: ID,
+      note: "Rappeler lundi",
+      noteLue: null,
+    });
   });
 });
 

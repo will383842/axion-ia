@@ -399,6 +399,8 @@ export function ParrainEtNote({
 }) {
   const [parrain, setParrain] = useState(parrainId ?? "");
   const [texte, setTexte] = useState(note ?? "");
+  // N5 : la note sur laquelle on a écrit. Elle n'avance qu'après un enregistrement réussi.
+  const [noteLue, setNoteLue] = useState(note);
   const [retour, setRetour] = useState<{ ok: boolean; message: string } | null>(null);
   const [enCours, demarrer] = useTransition();
   if (!peutModifier)
@@ -462,11 +464,13 @@ export function ParrainEtNote({
             className="admin-button-secondary"
             disabled={enCours}
             onClick={() =>
-              demarrer(async () =>
-                setRetour(
-                  await appelSur(() => enregistrerNoteAction({ apporteurId, note: texte })),
-                ),
-              )
+              demarrer(async () => {
+                const r = await appelSur(() =>
+                  enregistrerNoteAction({ apporteurId, note: texte, noteLue }),
+                );
+                if (r.ok) setNoteLue(texte.slice(0, 5000) || null);
+                setRetour(r);
+              })
             }
           >
             Enregistrer la note
