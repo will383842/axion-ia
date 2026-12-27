@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 
 import { verifierEntrepriseAction } from "../verifier/actions";
+import { BoutonVerifier } from "./BoutonVerifier";
 import { COOKIE_VERIFICATION, TEXTES_VERIFIER as T } from "./textes-verifier";
 
 /**
@@ -66,13 +67,7 @@ export async function VerifierEntreprise({
             />
           </label>
           <p id="verifier-attente">{T.attente}</p>
-          <button
-            type="submit"
-            aria-describedby="verifier-attente"
-            className="bg-terracotta-deep text-paper focus-visible:outline-terracotta min-h-[48px] w-full rounded-xl px-5 text-[18px] font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid min-[500px]:w-auto"
-          >
-            {T.bouton}
-          </button>
+          <BoutonVerifier repondu={message !== null} />
         </form>
       </div>
     </details>
