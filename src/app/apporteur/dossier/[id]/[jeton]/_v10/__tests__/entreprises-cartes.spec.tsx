@@ -147,7 +147,12 @@ describe("groupes par état, avec intertitres", () => {
     const titres = [...html.matchAll(/<h2[^>]*data-intertitre[^>]*>([\s\S]*?)<\/h2>/g)].map((m) =>
       texte(m[1]!).trim(),
     );
-    expect(titres).toEqual(["À suivre en ce moment", "Réservées", "Terminées", "Pas disponible"]);
+    expect(titres).toEqual([
+      "À suivre en ce moment",
+      "Réservées et confirmées",
+      "Terminées",
+      "Pas disponible",
+    ]);
   });
 
   it("chaque groupe porte ses déclarations, une carte chacune", async () => {
@@ -155,7 +160,7 @@ describe("groupes par état, avec intertitres", () => {
     const noms = (t: string) =>
       [...groupe(html, t).matchAll(/data-carte="([^"]+)"/g)].map((m) => m[1]);
     expect(noms("À suivre en ce moment")).toEqual(["a", "b", "c"]);
-    expect(noms("Réservées")).toEqual(["d", "e"]);
+    expect(noms("Réservées et confirmées")).toEqual(["d", "e"]);
     expect(noms("Terminées")).toEqual(["f"]);
     expect(noms("Pas disponible")).toEqual(["g"]);
   });
@@ -195,8 +200,8 @@ describe("la carte", () => {
     const aSuivre = groupe(html, "À suivre en ce moment");
     expect(aSuivre).toContain("<svg");
     expect(texte(aSuivre)).toContain("À l'étude");
-    expect(texte(groupe(html, "Réservées"))).toContain("Confirmée");
-    expect(texte(groupe(html, "Réservées"))).toContain("Réservée");
+    expect(texte(groupe(html, "Réservées et confirmées"))).toContain("Confirmée");
+    expect(texte(groupe(html, "Réservées et confirmées"))).toContain("Réservée");
   });
 
   it("« Réservée jusqu'au <date> » et « Confirmée jusqu'au <date> » ; sans jours restants lus, aucun décompte", async () => {
@@ -253,7 +258,9 @@ describe("parité avec ListeDeclarations : une seule phrase d'état datée (la P
   it("Validée, à vous jusqu'au <date> : rangée dans « Protégées »", async () => {
     h.declarations = [decl("v", "validee", { jusquAu: new Date("2027-03-05T10:00:00Z") })];
     const html = await vue();
-    expect(texte(groupe(html, "Réservées"))).toContain("Validée, à vous jusqu'au 5 mars 2027");
+    expect(texte(groupe(html, "Réservées et confirmées"))).toContain(
+      "Validée, à vous jusqu'au 5 mars 2027",
+    );
   });
 
   it("Expirée : jamais « Expirée jusqu'au », jamais de date future sans réservation", async () => {
@@ -270,7 +277,7 @@ describe("parité avec ListeDeclarations : une seule phrase d'état datée (la P
 
   it("la phrase est écrite UNE fois par carte (pas de mot d'état répété avant la date)", async () => {
     const t = texte(
-      groupe(await vue(), "À suivre en ce moment") + groupe(await vue(), "Réservées"),
+      groupe(await vue(), "À suivre en ce moment") + groupe(await vue(), "Réservées et confirmées"),
     );
     expect((t.match(/Réservée(?!s)/g) ?? []).length).toBe(1); // « Réservées » est l'intertitre
   });

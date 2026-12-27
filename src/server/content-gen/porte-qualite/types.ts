@@ -72,6 +72,11 @@ export interface ContenuPorte {
   readonly apportsConserves?:
     ReadonlyArray<{ readonly type: "A" | "B" | "C" | "D"; readonly html: string }> | undefined;
   readonly keyTakeaway: string | null;
+  /**
+   * `true` quand un humain approuve (ou a approuvé) ce texte : B03 retrouve alors les exemples
+   * étiquetés gardés dans `apportsConserves`. Jamais posé pour une publication automatique.
+   */
+  readonly relectureHumaine?: boolean | undefined;
   /** Autres champs à passer à la doctrine (alt, JSON-LD, FAQ…), nom du champ → texte. */
   readonly champsSupplementaires: Readonly<Record<string, string | undefined>>;
   /**

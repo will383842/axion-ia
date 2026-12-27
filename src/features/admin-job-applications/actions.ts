@@ -8,6 +8,7 @@ import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
+import { ecrireTrace, preparerTrace } from "@/server/email-manuel/trace-effacement";
 import { getClientIp } from "@/lib/client-ip";
 import { adminPath } from "@/lib/admin-path";
 import { estSuperAdmin } from "@/server/auth/habilitations";
@@ -552,10 +553,18 @@ export async function deleteApplicationAction(
   });
   if (!a) return { ok: false, error: "Candidature introuvable." };
 
+  // Aucun motif demandé à la console : on suppose que la personne l'a voulu.
+  const trace = await preparerTrace(
+    { fiches: [{ entiteType: "JobApplication", entiteId: id }] },
+    { regle: "toujours", origine: "candidature", cibleId: id },
+  );
   await deleteCv(a.cvStoragePath); // purge CV AVANT le delete
   await deleteCv(a.photoStoragePath); // purge photo AVANT le delete (RGPD)
   await supprimerVideosCandidature(id); // vidéos déposées (2026-09-28), même règle
-  await prisma.jobApplication.delete({ where: { id } });
+  await prisma.$transaction(async (tx) => {
+    await tx.jobApplication.delete({ where: { id } });
+    await ecrireTrace(tx, trace);
+  });
   await prisma.activityLog.create({
     data: {
       adminUserId: session.userId,

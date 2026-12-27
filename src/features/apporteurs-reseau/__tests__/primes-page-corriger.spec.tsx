@@ -71,18 +71,28 @@ const prime = (id: string, statut: string, o: Record<string, unknown> = {}) => (
   ...o,
 });
 
+/** Compléments refusés par une personne. */
+const refuses = vi.hoisted(() => [] as Array<{ id: string; primeId: string }>);
+
 vi.mock("@/lib/prisma", () => ({
   prisma: {
+    // Aucun accord demandé par le règlement d'essai.
+    challengeApporteur: {
+      findUnique: async () => ({ id: CH, acceptationRequise: false, version: null, reglement: "" }),
+    },
     challengePrime: {
       findMany: async () => [
         prime("p1", "a_valider", { montantCorrigeHtCents: 15_000 }),
         prime("p2", "validee"),
         prime("p3", "refusee"),
+        ...(refuses.length ? [prime("p4", "validee", { montantCorrigeHtCents: 20_000 })] : []),
       ],
     },
     challengePrimeVersement: {
-      findMany: async (a: { where: { statut: string } }) =>
-        a.where.statut === "a_valider" ? [{ id: "v9", primeId: "p2", montantHtCents: 44_400 }] : [],
+      findMany: async (a: { where: { statut: unknown } }) =>
+        a.where.statut === "a_valider"
+          ? [{ id: "v9", primeId: "p2", montantHtCents: 44_400 }]
+          : refuses,
     },
     apporteurReseau: { findMany: async () => [] },
     commissionApporteur: { findMany: async () => [] },
@@ -117,6 +127,15 @@ describe("primes de la console : avant le versement", () => {
     expect(html.match(/>Rétablir</g)).toHaveLength(1);
     expect(html.match(/Retirer la correction<\/button>/g)).toHaveLength(1);
     expect(html).toContain("du niveau qu'il atteint");
+  });
+
+  it("complément refusé : rétablissable, sauf sur une prime corrigée à la main", async () => {
+    vi.stubEnv("APPORTEUR_CHALLENGES_PALIERS_ENABLED", "true");
+    refuses.push({ id: "v2", primeId: "p2" }, { id: "v4", primeId: "p4" });
+    const html = await rendre();
+    refuses.length = 0;
+    expect(html).toContain('name="versement" value="v2"');
+    expect(html).not.toContain('name="versement" value="v4"');
   });
 
   it("paliers éteints : rien de tout cela", async () => {

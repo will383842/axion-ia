@@ -65,11 +65,11 @@ interface PageProps {
   searchParams: Promise<Record<string, string | undefined>>;
 }
 
-// Décision de Will (07/10) : un apporteur signé est un apporteur ACTIF (onglet par défaut) ;
+// Un apporteur signé est « Sous contrat » (onglet par défaut) ; « actif » = au moins 1 € de vente (`estActif`) ;
 // « Dossier en cours » regroupe tout ce qui précède la contresignature. L'onglet « Retirés »
 // arrive avec la PR 1353 (place réservée juste après « Dossier en cours »).
 const ONGLETS = [
-  { cle: "actifs", libelle: "Actifs", statuts: ["signe"] },
+  { cle: "actifs", libelle: "Sous contrat", statuts: ["signe"] },
   { cle: "a_verifier", libelle: "À vérifier", statuts: ["a_verifier"] },
   {
     cle: "en_cours",
@@ -230,7 +230,11 @@ export default async function ApporteursPage({ params, searchParams }: PageProps
           </p>
         ) : null}
         <div className="grid grid-cols-2 gap-[var(--space-admin-3)] md:grid-cols-4">
-          <AdminStatCard label="Actifs" value={compte(["signe"])} href={`${base}?onglet=actifs`} />
+          <AdminStatCard
+            label="Sous contrat"
+            value={compte(["signe"])}
+            href={`${base}?onglet=actifs`}
+          />
           <AdminStatCard
             label="À vérifier"
             value={compte(["a_verifier"])}

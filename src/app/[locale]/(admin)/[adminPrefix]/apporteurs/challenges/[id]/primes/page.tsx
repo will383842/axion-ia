@@ -11,6 +11,7 @@ import { ChallengesEteints } from "@/components/admin/apporteurs/challenges/Chal
 import { AdminBadge, AdminCard, AdminPageHeader, AdminTable } from "@/components/admin/ui";
 import type { AdminTableColumn } from "@/components/admin/ui";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
+import { accordsManquants } from "@/features/apporteurs-reseau/acceptation-reglement";
 import {
   confirmerReprisePrimeAction,
   corrigerMontantPrimeAction,
@@ -85,8 +86,10 @@ const MESSAGES_RETOUR: Readonly<Record<string, string>> = {
     "Décision enregistrée, mais cette Journée ne compte toujours pas : période, paiement, prix minimum, achat par l'apporteur ou origine Axion.",
   journee_sans_prime:
     "Décision enregistrée et constat relancé, mais cette personne n'a aucune prime pour ce challenge : seuil non atteint, ou délai de création terminé.",
+  journee_reste_refusee:
+    "Décision enregistrée, constat relancé. La prime reste refusée : cliquez sur « Rétablir ».",
   correction_retiree:
-    "Correction retirée : la prime revient au montant du niveau validé. Un niveau plus haut atteint est proposé en complément.",
+    "Correction retirée : la prime revient au montant du niveau validé, sans dépasser le niveau encore atteint. Un niveau plus haut atteint est proposé en complément ; s'il avait été refusé, cliquez sur « Rétablir le complément refusé ».",
   retablie: "Rétabli : de nouveau à valider. Rien n'est versé.",
   ramenee: "La ligne est ramenée au niveau atteint.",
   constat: "Constat relancé.",
@@ -140,6 +143,8 @@ const MESSAGES_ERREUR: Readonly<Record<string, string>> = {
     "Une entreprise cliente partage une adresse ou un domaine d'e-mail avec l'apporteur. Vérifiez : SIREN différents, dirigeants différents, commande non passée par l'apporteur. Écrivez ce que vous avez vérifié, puis validez ; si le lien est réel, refusez la prime.",
   origine_non_controlee:
     "Cochez la case : l'origine de chaque Journée doit être contrôlée à la main avant de valider.",
+  reglement_non_accepte:
+    "Le règlement demande un accord avant le versement, et cette personne ne l'a pas encore donné. La prime reste « à valider » : rien n'est perdu.",
   prime_acquise:
     "Le virement de cette prime est fait : elle est acquise. Dans l'outil, seule une fraude la fait reprendre. Erreur de calcul ou double versement : à traiter avec la direction.",
   pas_versee: "La reprise pour fraude ne concerne qu'une prime dont le virement est fait.",
@@ -191,6 +196,8 @@ interface LignePrime {
   resteAReprendre: boolean;
   /** Le dernier essai a buté sur une adresse ou un domaine d'e-mail en commun avec un client. */
   lienAVerifier: boolean;
+  /** Le règlement demande un accord, et cette personne ne l'a pas encore donné. */
+  sansAccord: boolean;
   apporteurId: string;
   /** Lues seulement avec les paliers. */
   niveau: number | null;
@@ -211,9 +218,12 @@ const colonnes: ReadonlyArray<AdminTableColumn<LignePrime>> = [
     key: "statut",
     header: "Statut",
     cell: (l) => (
-      <AdminBadge tone={TON_STATUT[l.statut] ?? "neutral"}>
-        {LIBELLE_STATUT[l.statut] ?? l.statut}
-      </AdminBadge>
+      <span className="inline-flex flex-wrap items-center gap-[var(--space-admin-2)]">
+        <AdminBadge tone={TON_STATUT[l.statut] ?? "neutral"}>
+          {LIBELLE_STATUT[l.statut] ?? l.statut}
+        </AdminBadge>
+        {l.sansAccord ? <AdminBadge tone="warning">Accord pas encore donné</AdminBadge> : null}
+      </span>
     ),
   },
 ];
@@ -343,7 +353,8 @@ function GestesAvantVersement({ l, challengeId }: { l: LignePrime; challengeId: 
           <BoutonEnvoi className="admin-button">Rétablir</BoutonEnvoi>
         </form>
       ) : null}
-      {l.complementRefuse ? (
+      {/* Corrigée à la main : la validation refuserait, et le constat retirerait le complément. */}
+      {l.complementRefuse && !l.corrige ? (
         <form action={retablirPrimeAction} className={formulaire}>
           <Caches l={l} challengeId={challengeId} />
           <input type="hidden" name="versement" value={l.complementRefuse} />
@@ -466,6 +477,11 @@ export default async function PrimesChallengePage({ params, searchParams }: Page
   const sansVersion = new Set(
     apporteurs.filter((a) => versionContratSignee(a.signatureApporteur) === null).map((a) => a.id),
   );
+  // L'équipe l'apprend ici, sans avoir à cliquer sur « Valider ».
+  const sansAccord = await accordsManquants(
+    id,
+    primes.filter((p) => p.statut === "a_valider").map((p) => p.apporteurId),
+  );
   const commissionIds = primes.map((p) => p.commissionId).filter((c): c is string => !!c);
   const versees = new Set(
     commissionIds.length === 0
@@ -544,6 +560,7 @@ export default async function PrimesChallengePage({ params, searchParams }: Page
       versee: !!p.commissionId && versees.has(p.commissionId),
       resteAReprendre: resteAReprendre.has(p.id),
       lienAVerifier: (p.motif ?? "").startsWith("[contrôle] lien_client"),
+      sansAccord: p.statut === "a_valider" && sansAccord.has(p.apporteurId),
       apporteurId: p.apporteurId,
       niveau: p.palierRang ?? null,
       montantCents: p.montantCorrigeHtCents ?? p.montantHtCents ?? challenge.primeHtCents ?? null,

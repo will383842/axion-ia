@@ -4,16 +4,36 @@ import { FilAriane } from "@/components/pages-2027/socle/FilAriane";
 import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
 import { Section } from "@/components/pages-2027/socle/Section";
 import { Titre } from "@/components/pages-2027/socle/Titre";
-import { passagesVisibles, type Passage, type PassageVideo } from "@/content/ils-parlent-de-nous";
-import { AppelFinal2027, Feuille2027, dateLisible, horodatage, typo } from "./commun";
-import { jsonLdFiche2027 } from "./jsonld-2027";
+import {
+  estVideo,
+  passagesVisibles,
+  type Passage,
+  type PassageVideo,
+} from "@/content/ils-parlent-de-nous";
+import {
+  AppelFinal2027,
+  Feuille2027,
+  dateLisible,
+  dureeLisible,
+  horodatage,
+  relSource,
+  titreAccentue,
+  typo,
+  vignetteLocale,
+} from "./commun";
+import { Affiche, Icone } from "./icones";
+import { jsonLdFiche2027, lienHorodate } from "./jsonld-2027";
 
-const relSource = (p: PassageVideo) =>
-  p.sponsorise ? "sponsored noopener noreferrer external" : "noopener noreferrer external";
+/** Prise de parole « [Nom] texte » : le nom entre crochets passe en gras (maquette). */
+function Replique({ ligne }: { ligne: string }) {
+  const m = /^(\[[^\]]+\])\s*(.*)$/.exec(ligne);
+  return <p>{m ? [<b key="nom">{m[1]}</b>, ` ${m[2]}`] : ligne}</p>;
+}
 
 /**
- * Fiche d'un passage riche (vidéo ou podcast). Aucun lecteur intégré : le socle interdit tout JavaScript client dans
- * `_v2027/` (la façade `youtube-nocookie` avec consentement est à décider, cf. PR) ; `embedUrl` reste dans le VideoObject.
+ * Fiche d'un passage riche (vidéo ou podcast). Aucun lecteur intégré : `frame-src` de la CSP (`src/lib/csp.ts`)
+ * n'autorise aucune plateforme vidéo, et le socle interdit le JavaScript client dans `_v2027/`. L'affiche et les moments
+ * clés sont donc des liens vers la source, à la bonne seconde quand la plateforme le permet.
  */
 export function CorpsFiche2027({
   p,
@@ -29,38 +49,57 @@ export function CorpsFiche2027({
   // Un podcast s'écoute : mêmes libellés que la carte du hub (« Écouter »), jamais « la vidéo ».
   const podcast = p.type === "podcasts";
   const verbe = podcast ? "Écouter" : "Voir la vidéo";
+  const nomType = podcast ? "Podcast" : "Vidéo";
+  const genre = p.genre ?? (podcast ? "épisode" : null);
+  const duree = dureeLisible(p.duree);
   return (
     <CadrePage2027 cle="ils-parlent-de-nous">
       <Feuille2027 />
       <JsonLd graphe={jsonLdFiche2027(p)} />
-      <Section fond="brique" etiquette="t-fiche">
+      <Section etiquette="t-fiche">
         <FilAriane
           items={[
             { nom: "Accueil", href: "/" },
             { nom: "Ils parlent de nous", href: "/ils-parlent-de-nous" },
-            { nom: p.titre, href: `/ils-parlent-de-nous/${slug}` },
+            { nom: p.titre, nomVisible: nomType, href: `/ils-parlent-de-nous/${slug}` },
           ]}
         />
-        <Titre niveau={1} texte={typo(p.titre)} id="t-fiche" large />
-        <p data-en-bref>
-          {p.media}, {dateLisible(p.date)}. {p.resume}
-        </p>
+        <div className="ip-heros">
+          <p className="ip-pastille">
+            {nomType}
+            {genre ? (
+              <>
+                {" "}
+                <i>·</i> {genre}
+              </>
+            ) : null}
+          </p>
+          <Titre niveau={1} texte={titreAccentue(p.titre)} id="t-fiche" large />
+        </div>
       </Section>
-      <Section etiquette="t-lecteur">
-        <Titre niveau={2} texte={podcast ? "Le podcast" : "La vidéo"} id="t-lecteur" />
+      <Section>
         <div className="ip-lecteur">
-          <a
-            className="ip-facade"
-            data-vignette={p.vignette ? "oui" : "non"}
-            href={p.url}
-            target="_blank"
-            rel={relSource(p)}
-            aria-label={`${verbe} chez ${p.media} (nouvel onglet)`}
-            style={p.vignette ? { backgroundImage: `url(${p.vignette})` } : undefined}
+          <div>
+            <a
+              className="ip-affiche ip-facade"
+              href={p.url}
+              target="_blank"
+              rel={relSource(p)}
+              aria-label={`${verbe} chez ${p.media}${duree ? `, ${duree}` : ""} (nouvel onglet)`}
+            >
+              <Affiche podcast={podcast} duree={duree} vignette={vignetteLocale(p.vignette)} />
+            </a>
+            <div className="ip-bref">
+              <b>Notre résumé</b>
+              <p data-en-bref>
+                {p.media}, {dateLisible(p.date)}. {p.resume}
+              </p>
+            </div>
+          </div>
+          <aside
+            className="ip-fiche"
+            aria-label={podcast ? "Fiche du podcast" : "Fiche de la vidéo"}
           >
-            <span className="p27-btn">{verbe}</span>
-          </a>
-          <div className="ip-fiche">
             <dl className="ip-fiche-dl">
               <dt>Média</dt>
               <dd>{p.media}</dd>
@@ -68,74 +107,108 @@ export function CorpsFiche2027({
               <dd>
                 <time dateTime={p.date}>{dateLisible(p.date)}</time>
               </dd>
+              {duree ? (
+                <>
+                  <dt>Durée</dt>
+                  <dd>{duree}</dd>
+                </>
+              ) : null}
               {p.auteur ? (
                 <>
                   <dt>Intervenant</dt>
                   <dd>{p.auteur}</dd>
                 </>
               ) : null}
+              <dt className="ip-large">Langue</dt>
+              <dd className="ip-large">Français</dd>
               <dt>Vérifié le</dt>
               <dd>
                 <time dateTime={p.verifieLe}>{dateLisible(p.verifieLe)}</time>
               </dd>
             </dl>
-            <p className="ip-liens">
-              <a href={p.url} target="_blank" rel={relSource(p)}>
-                {podcast ? "Écouter" : "Voir"} chez {p.media} (nouvel onglet)
-              </a>
+            {p.sponsorise ? <p className="ip-spons">Contenu sponsorisé</p> : null}
+            <a
+              className="p27-btn btn-p ip-btn"
+              href={p.url}
+              target="_blank"
+              rel={relSource(p)}
+              aria-label={`${podcast ? "Écouter" : "Voir"} sur la chaîne ${p.media} (nouvel onglet)`}
+            >
+              {podcast ? "Écouter" : "Voir"} sur la chaîne
+              <Icone nom="sortie" />
+            </a>
+            <p className="ip-note ip-large">
+              {podcast ? "Podcast à nous ou publié" : "Vidéo à nous ou publiée"} avec l’accord du
+              média&nbsp;; sinon la fiche garde le résumé, sans transcription.
             </p>
-          </div>
+          </aside>
         </div>
-      </Section>
-      {moments.length ? (
-        <Section fond="sable" etiquette="t-moments">
-          <Titre niveau={2} texte={{ avant: "Les moments ", accent: "clés" }} id="t-moments" />
-          <ol className="ip-moments">
-            {moments.map((m) => (
-              <li key={m.debut}>
-                <Link href={`/fr/ils-parlent-de-nous/${slug}?t=${m.debut}`} prefetch={false}>
-                  <b>{horodatage(m.debut)}</b> {typo(m.titre)}
-                </Link>
-              </li>
-            ))}
-          </ol>
-        </Section>
-      ) : null}
-      {p.transcription && p.transcriptionAutorisee ? (
-        <Section etiquette="t-transcription">
-          <Titre niveau={2} texte="Transcription" id="t-transcription" />
-          <div className="p27-faq ip-faq">
-            <details>
+        {moments.length ? (
+          <>
+            <Titre niveau={2} texte={{ avant: "Les moments ", accent: "clés" }} id="t-moments" />
+            <ol className="ip-moments">
+              {moments.map((m) => {
+                const lien = lienHorodate(p, m.debut);
+                const contenu = (
+                  <>
+                    <time dateTime={`PT${m.debut}S`}>{horodatage(m.debut)}</time>
+                    <span>{typo(m.titre)}</span>
+                  </>
+                );
+                return (
+                  <li key={m.debut}>
+                    {lien ? (
+                      <a href={lien} target="_blank" rel={relSource(p)}>
+                        {contenu}
+                        <span className="ip-sr">(nouvel onglet)</span>
+                      </a>
+                    ) : (
+                      <div>{contenu}</div>
+                    )}
+                  </li>
+                );
+              })}
+            </ol>
+          </>
+        ) : null}
+        {p.transcription && p.transcriptionAutorisee ? (
+          <>
+            <Titre niveau={2} texte="Transcription" id="t-transcription" />
+            {/* Repliée au téléphone, toujours ouverte dès 1000 px (feuille de la page), sans JavaScript. */}
+            <details className="ip-trans">
               <summary>Lire la transcription</summary>
-              <p className="p27-rep ip-transcription">{p.transcription}</p>
+              {p.transcription
+                .split(/\n+/)
+                .filter((l) => l.trim())
+                .map((l, i) => (
+                  <Replique key={i} ligne={l.trim()} />
+                ))}
             </details>
-          </div>
-        </Section>
-      ) : null}
-      {aLire.length ? (
-        <Section fond="sable" etiquette="t-lire">
-          <Titre niveau={2} texte={{ avant: "À lire ", accent: "aussi" }} id="t-lire" />
-          <ul className="ip-lire">
-            {aLire.map((x) => (
-              <li key={x.id}>
-                <Link
-                  className="p27-btn"
-                  href={
-                    (x.type === "videos" || x.type === "podcasts") && x.slug
-                      ? `/fr/ils-parlent-de-nous/${x.slug}`
-                      : `/fr/ils-parlent-de-nous#carte-${x.id}`
-                  }
-                  prefetch={false}
-                >
-                  {typo(x.titre)}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </Section>
-      ) : null}
-      <Section etiquette="t-retour">
-        <p className="ip-liens">
+          </>
+        ) : null}
+        {aLire.length ? (
+          <>
+            <Titre niveau={2} texte={{ avant: "À lire ", accent: "aussi" }} id="t-lire" />
+            <ul className="ip-lire">
+              {aLire.map((x) => (
+                <li key={x.id}>
+                  <Link
+                    className="p27-btn btn-p ip-btn ip-btn--sec"
+                    href={
+                      estVideo(x) && x.slug
+                        ? `/fr/ils-parlent-de-nous/${x.slug}`
+                        : `/fr/ils-parlent-de-nous#carte-${x.id}`
+                    }
+                    prefetch={false}
+                  >
+                    {typo(x.titre)}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </>
+        ) : null}
+        <p className="ip-liens ip-retour">
           <Link href="/fr/ils-parlent-de-nous" prefetch={false}>
             ← Retour à « Ils parlent de nous »
           </Link>

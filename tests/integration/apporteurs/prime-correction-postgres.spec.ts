@@ -19,7 +19,21 @@ const h = vi.hoisted(() => ({
   admin: "7a1c2e90-5d12-4b7e-9c31-0f6a1b2c3d4e",
   /** Joué entre la lecture et l'écriture d'une validation. */
   pendantRegistre: null as null | (() => Promise<unknown>),
+  /** Le constat des gestes ne tourne pas. */
+  constatEnPanne: false,
 }));
+vi.mock("@/features/apporteurs-reseau/challenge-constat", async (original) => {
+  const vrai = await original<typeof import("@/features/apporteurs-reseau/challenge-constat")>();
+  return {
+    ...vrai,
+    constaterChallengesAvecEtat: async (
+      ...a: Parameters<typeof vrai.constaterChallengesAvecEtat>
+    ) =>
+      h.constatEnPanne
+        ? { creees: 0, interrompu: "technique" as const }
+        : vrai.constaterChallengesAvecEtat(...a),
+  };
+});
 vi.mock("@/auth", () => ({ auth: async () => ({ user: { id: h.admin, role: h.role } }) }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("@/features/apporteurs-reseau/alerte-interne", () => ({
@@ -207,6 +221,7 @@ describe.skipIf(!jetable)("corriger une prime avant son versement, sur Postgres 
     h.alertes.length = 0;
     h.role = "super_admin";
     h.pendantRegistre = null;
+    h.constatEnPanne = false;
     await prisma.commissionApporteur.updateMany({
       where: { apporteurId: { in: apporteurs } },
       data: { statut: "annulee" },
@@ -533,6 +548,106 @@ describe.skipIf(!jetable)("corriger une prime avant son versement, sur Postgres 
     expect(await actions.retirerCorrection((await primeDe()).id, "Retour")).toEqual({ ok: true });
     expect(await valider()).toEqual({ ok: true });
     expect(await sommes()).toEqual([11_100, 22_200]);
+  });
+
+  const retirer = async (apporteurId = a1) =>
+    actions.retirerCorrection((await primeDe(apporteurId)).id, "Motif du retrait");
+
+  it("prime gardée, plus aucun niveau atteint : retirer la correction est refusé", async () => {
+    const numero = await commande(a1, 6);
+    await constater();
+    await valider();
+    await corriger(20_000);
+    expect(await decider("ecarter", numero)).toEqual({ ok: true });
+    expect(await actions.garderPrime((await primeDe()).id, "Gardée pour l'essai")).toEqual({
+      ok: true,
+    });
+    expect(await retirer()).toMatchObject({ ok: false, code: "sous_seuil" });
+    expect(await sommes()).toEqual([20_000]);
+    expect(await primeDe()).toMatchObject({ montantCorrigeHtCents: 20_000 });
+  });
+
+  it("retombée au niveau 1, constat en panne : retirer la correction ne dépasse pas ce niveau", async () => {
+    await commande(a1, 2);
+    const seconde = await commande(a1, 4);
+    await constater();
+    await valider();
+    await corriger(5_000);
+    // La facture de la seconde commande n'est plus payée ; le constat n'a pas encore tourné.
+    await prisma.factureFormation.update({
+      where: { numero: seconde },
+      data: { statut: "annulee", paidAt: null },
+    });
+    h.constatEnPanne = true;
+    expect(await retirer()).toMatchObject({ ok: false, code: "correction_sans_constat" });
+    h.constatEnPanne = false;
+    expect(await sommes()).toEqual([11_100]);
+    expect(await primeDe()).toMatchObject({ palierRang: 1, montantCorrigeHtCents: null });
+    // Le niveau 2 revient : le complément est proposé.
+    await prisma.factureFormation.update({
+      where: { numero: seconde },
+      data: { statut: "payee", paidAt: new Date("2020-01-20T10:00:00Z") },
+    });
+    await constater();
+    expect(await valider()).toEqual({ ok: true });
+    expect(await sommes()).toEqual([11_100, 22_200]);
+  });
+
+  it("retirer la correction : réservé aux administrateurs, refusé dès qu'une autofacture existe", async () => {
+    await commande(a1, 2);
+    await constater();
+    await valider();
+    await corriger(5_000);
+    h.role = "editor";
+    expect(await retirer()).toMatchObject({ ok: false, code: "role" });
+    h.role = "super_admin";
+    await autofacturer();
+    expect(await retirer()).toMatchObject({ ok: false, code: "piece_existante" });
+    expect(await sommes()).toEqual([5_000]);
+  });
+
+  it("retrait qui franchit le seuil de vigilance : la commission passe en attente", async () => {
+    await commande(a1, 2);
+    await constater();
+    await valider();
+    await corriger(1_000);
+    // Une autre commission (montant d'essai) porte le cumul juste sous le seuil.
+    await prisma.commissionApporteur.updateMany({
+      where: { apporteurId: a1, activite: "formation" },
+      data: { montantCents: 495_000 },
+    });
+    expect(await retirer()).toEqual({ ok: true });
+    expect(await commissions()).toMatchObject([
+      { montantCents: 11_100, statut: "en_attente_vigilance" },
+    ]);
+  });
+
+  it("le motif d'une correction retirée et d'une décision retirée reste au journal", async () => {
+    const numero = await commande(a1, 2);
+    await constater();
+    await corriger(5_000);
+    const { id } = await primeDe();
+    await retirer();
+    await decider("ecarter", numero);
+    await decider("retirer", numero);
+    const traces = await prisma.activityLog.findMany({
+      where: { targetId: id, adminUserId: h.admin },
+    });
+    const de = (action: string) =>
+      JSON.stringify(traces.filter((t) => t.action === action).map((t) => t.changes));
+    expect(de("challenge_prime.correction_retiree")).toContain("Motif du retrait");
+    expect(de("challenge_prime.journee_decidee")).toContain("Motif d'essai");
+  });
+
+  it("fenêtre de création fermée : Journée remise, la prime reste refusée et le geste le dit", async () => {
+    const numero = await commande(a1, 2);
+    await constater();
+    expect(await decider("ecarter", numero)).toEqual({ ok: true });
+    expect((await primeDe()).statut).toBe("refusee");
+    // Les gestes relancent le constat à la date du jour : la fenêtre de 2020 est fermée.
+    const r = await decider("retirer", numero);
+    expect((await primeDe()).statut).toBe("refusee");
+    expect(r).toEqual({ ok: true, effet: "reste_refusee" });
   });
 
   it("une hausse ou une décision pendant la validation : refus qui le dit, rien n'est payé", async () => {

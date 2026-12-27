@@ -29,6 +29,7 @@ import { adminPath } from "@/lib/admin-path";
 import { prisma } from "@/lib/prisma";
 import { peutEngager } from "@/server/auth/habilitations";
 
+import { acceptationSuffisante } from "./acceptation-reglement";
 import { lireEntrepriseParSiren, lireRegistre } from "./annuaire";
 import { jourParis } from "./autofacture-donnees";
 import { annulerCommission } from "./ajustement";
@@ -137,6 +138,7 @@ export type CodeErreurPrime =
   | "constat_prix_minimum"
   | "constat_paliers"
   | "prix_minimum"
+  | "reglement_non_accepte"
   | "motif"
   | "compte_remonte"
   | "reprise_impossible"
@@ -195,6 +197,8 @@ const MESSAGES: Record<CodeErreurPrime, string> = {
     "Les niveaux de ce challenge ne se lisent pas. Aucune prime n'a été créée ni recalculée. Une prime dont les commandes ont été remboursées peut être passée à reprendre.",
   prix_minimum:
     "Le prix minimum demandé par le règlement n'est pas réglé sur le serveur, ou diffère du montant écrit. Rien n'a été modifié.",
+  reglement_non_accepte:
+    "Le règlement demande à être accepté avant le versement, et cette personne ne l'a pas encore accepté (page « Challenge » de son espace).",
   motif: "Indiquez un motif de 3 à 300 caractères.",
   compte_remonte: "Le compte a remonté : la prime est de nouveau due.",
   reprise_impossible: "La reprise n'a pas pu être enregistrée.",
@@ -546,10 +550,11 @@ export async function validerPrime(
     // Adresse ou domaine en commun : un INDICE, jamais une preuve. Le super administrateur a vérifié et dit
     // quoi. Aucun autre refus ne se passe outre.
     const motifLien = controle === "lien_client" ? motifValide(lienVerifie) : null;
-    if (controle && !motifLien) {
+    // Un refus du contrôle laisse son motif sur la prime (ou le complément) et une trace au journal.
+    const refuserAuControle = async (code: CodeErreurPrime) => {
       // La marque « rétablie » survit au motif du contrôle.
       const marque = estPrimeRetablie(prime.motif) ? ` ${MARQUE_PRIME_RETABLIE}` : "";
-      const motif = `${`[contrôle] ${controle} : ${MESSAGES[controle]}`.slice(0, 300 - marque.length)}${marque}`;
+      const motif = `${`[contrôle] ${code} : ${MESSAGES[code]}`.slice(0, 300 - marque.length)}${marque}`;
       if (complement)
         await prisma.challengePrimeVersement.updateMany({
           where: { id: complement.id, statut: "a_valider" },
@@ -561,17 +566,22 @@ export async function validerPrime(
           data: { motif },
         });
       await tracer("challenge_prime.validation_refusee", id, s.adminId, {
-        controle,
+        controle: code,
+        ...(motifLien ? { lienClientVerifie: motifLien } : {}),
         ...(complement ? { complement: true, palierRang: complement.palierRang } : {}),
       });
-      return refus(controle);
-    }
+      return refus(code);
+    };
+    if (controle && !motifLien) return refuserAuControle(controle);
     const palier = retenu?.palier ?? null;
     const atteintLeRecompte = new Date(`${retenu?.atteintLe ?? recompte.atteintLe}T00:00:00.000Z`);
 
     // La commission garde la version SIGNÉE, comme les autres commissions.
     const versionContrat = versionContratSignee(apporteur.signatureApporteur);
     if (!voie) return refus(versionContrat === null ? "contrat_illisible" : "contrat_primes");
+    // Vaut aussi pour un complément. Rien n'est lu si le règlement publié ne demande pas d'accord.
+    if (!(await acceptationSuffisante(challenge, prime.apporteurId)))
+      return refuserAuControle("reglement_non_accepte");
 
     // Registre, lu au clic SANS cache : l'établissement (SIRET) s'il existe, sinon l'entreprise (SIREN).
     const siret = await siretDe(prime.apporteurId);
@@ -2015,6 +2025,18 @@ export async function retirerCorrection(id: string, motif: string): Promise<Resu
     if (!paliers) return refus("source");
     const montantDuRang = (rang: number | null | undefined): number =>
       paliers.find((p) => p.marche === rang)?.montantHtCents ?? challenge.primeHtCents;
+    const signataire = await prisma.apporteurReseau.findUnique({
+      where: { id: vue.apporteurId },
+      select: { signatureApporteur: true, signeParSocieteAt: true, resilieAt: true },
+    });
+    if (!signataire) return refus("inconnu");
+    const recompte = await recompterPrime(
+      { ...challenge, seuil: paliers[0]!.seuil },
+      vue.apporteurId,
+      estPrimeRetablie(vue.motif),
+    );
+    const atteint = paliersCouverts(paliers, recompte.preuves, signataire).at(-1)?.palier;
+    if (vue.statut === "validee" && !atteint) return refus("sous_seuil");
     // Lue avant le verrou : la vigilance regarde la première commission à son montant rétabli.
     const vigilance = vue.commissionId
       ? await statutApresVigilance(
@@ -2069,7 +2091,14 @@ export async function retirerCorrection(id: string, motif: string): Promise<Resu
             });
         }
       }
+      // Jamais plus que le niveau encore atteint : sinon une panne du constat laisserait la somme trop haute.
+      if (premiere && atteint && atteint.montantHtCents < montantDuRang(rang))
+        rang = atteint.marche;
       const cible = montantDuRang(rang);
+      const marcheLibre =
+        rang !== null &&
+        (await tx.challengePrimeVersement.count({ where: { primeId: id, palierRang: rang } })) ===
+          0;
       await retirerComplements(tx, prime, maintenant);
       // La prime avant sa première somme : une hausse ne passerait pas dans l'autre ordre.
       const u = await tx.challengePrime.updateMany({
@@ -2104,7 +2133,7 @@ export async function retirerCorrection(id: string, motif: string): Promise<Resu
         if (premiere.versementId)
           await tx.challengePrimeVersement.updateMany({
             where: { id: premiere.versementId },
-            data: { montantHtCents: cible },
+            data: { montantHtCents: cible, ...(marcheLibre ? { palierRang: rang! } : {}) },
           });
       }
       await tx.challengeHistorique.create({
@@ -2123,6 +2152,7 @@ export async function retirerCorrection(id: string, motif: string): Promise<Resu
     await tracer("challenge_prime.correction_retiree", id, s.adminId, {
       avant: { montantCents: decision.avantCents },
       apres: { montantCents: decision.cible },
+      motif: m,
     });
     if (vigilance?.demander && decision.cible > decision.avantCents) {
       try {
@@ -2148,9 +2178,12 @@ export async function retirerCorrection(id: string, motif: string): Promise<Resu
 
 export type GesteJournee = "compter" | "ecarter" | "retirer";
 
-/** `effet` : la décision est écrite, mais elle ne change rien de ce qu'on attendait. */
+/**
+ * `effet` : la décision est écrite, mais elle ne change rien de ce qu'on attendait, ou la prime reste
+ * refusée et demande un geste de plus.
+ */
 export type ResultatJournee =
-  | { ok: true; effet?: "sans_prime" | "non_comptee" }
+  | { ok: true; effet?: "sans_prime" | "non_comptee" | "reste_refusee" }
   | { ok: false; code: CodeErreurPrime; message: string };
 
 /**
@@ -2275,6 +2308,7 @@ export async function deciderJournee(e: {
         geste,
         factureId,
         journees,
+        motif: m,
       });
     const { interrompu } = await constaterChallengesAvecEtat(new Date(), { challengeId });
     if (interrompu) return refus("decision_sans_constat");
@@ -2299,7 +2333,8 @@ export async function deciderJournee(e: {
         });
       }
     }
-    return { ok: true };
+    // Fenêtre de création fermée : le constat ne rouvre plus une prime refusée.
+    return apres.statut === "refusee" ? { ok: true, effet: "reste_refusee" } : { ok: true };
   } catch (err) {
     if (estDejaDecidee(err)) return refus("deja_decidee");
     Sentry.captureException(erreurNeutre(err, "apporteurs"), {
