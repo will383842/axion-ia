@@ -92,6 +92,7 @@ import {
   echeancesContratParPiece,
   lignesDuPlusAncienMois,
 } from "./echeance-contrat";
+import { PREFIXE_PALIER_REPRISE } from "./resiliation";
 import { versementMensuelActif } from "./interrupteur-versement-mensuel";
 import { MOTIF_FACTURE_APPORTEUR } from "./contrat-primes-reglement";
 import { lireEcheancesRecues } from "./facture-recue-lecture";
@@ -1673,8 +1674,9 @@ export async function marquerVerse(
   // Seules les lignes SUSPENDUES (contestation écrite, art. 4.2 bis) restent à verser plus tard :
   // les autres lignes de l'autofacture sont versées (art. 5.4).
   const hors = await horsLitige();
-  const lireAVerser = (db: Db, exclus: readonly string[]) =>
-    db.commissionApporteur.findMany({
+  const lireAVerser = async (db: Db, exclus: readonly string[]) => {
+    const sansAvoirsEnAttente = await horsAvoirsDesLignesEnAttente(db, apporteurId, exclus);
+    return db.commissionApporteur.findMany({
       where: {
         apporteurId,
         montantCents: { not: null },
@@ -1685,7 +1687,7 @@ export async function marquerVerse(
           : { NOT: { autofactureNumero: { startsWith: PREFIXE_FACTURE_RECUE } } }),
         OR: [
           { statut: "due", ...hors, ...filtreHorsExamen(exclus) },
-          { statut: "reprise", verseeAt: null },
+          { statut: "reprise", verseeAt: null, ...sansAvoirsEnAttente },
         ],
       },
       select: {
@@ -1698,6 +1700,7 @@ export async function marquerVerse(
       },
       orderBy: { creeAt: "asc" },
     });
+  };
 
   const avant = await lireAVerser(prisma, retenues);
   const dues = avant.filter((c) => c.statut === "due");
@@ -1907,6 +1910,10 @@ export async function marquerVerse(
           const e = await etatExamenDansTransaction(tx);
           retenuesTx = [...e.nonRetenues, ...e.enExamen];
         }
+        // Verrou des lignes AVANT la relecture : un avoir écrit au même instant est attendu, puis vu.
+        if (versementMensuelActif()) {
+          await tx.$queryRaw`SELECT id FROM "commissions_apporteur" WHERE id = ANY(${dues.map((c) => c.id)}::uuid[]) ORDER BY id FOR UPDATE`;
+        }
         const lues = await lireAVerser(tx, retenuesTx);
         const memes =
           lues.length === avant.length &&
@@ -2048,6 +2055,37 @@ async function suspenduesParNumero(
   return out;
 }
 
+/**
+ * L'avoir qui réduit une ligne part avec ELLE : tant que la ligne est suspendue ou en examen, il
+ * n'est pas déduit des autres lignes de la facture (art. 4.5 et 5.4). Versement mensuel éteint :
+ * aucun filtre, comme avant.
+ */
+async function horsAvoirsDesLignesEnAttente(
+  db: Db,
+  apporteurId: string | undefined,
+  enAttente: readonly string[],
+): Promise<{ OR?: Array<{ palier: null } | { palier: { notIn: string[] } }> }> {
+  if (!versementMensuelActif()) return {};
+  const ou = [
+    ...((await litigeDisponible()) ? [{ litigeDepuis: { not: null } }] : []),
+    ...(enAttente.length > 0 ? [{ presentationId: { in: [...enAttente] } }] : []),
+  ];
+  if (ou.length === 0) return {};
+  const ls = await db.commissionApporteur.findMany({
+    where: {
+      ...(apporteurId ? { apporteurId } : {}),
+      statut: "due",
+      autofactureNumero: { not: null },
+      OR: ou,
+    },
+    select: { id: true },
+  });
+  if (ls.length === 0) return {};
+  const paliers = ls.map((l) => `${PREFIXE_PALIER_REPRISE}${l.id}`);
+  // `notIn` seul écarterait aussi les reprises sans palier.
+  return { OR: [{ palier: null }, { palier: { notIn: paliers } }] };
+}
+
 /** Les autofactures émises dont le virement n'est pas confirmé. */
 export async function lireVirementsAFaire(): Promise<VirementAFaire[]> {
   // Une ligne suspendue (contestation écrite, art. 4.2 bis) n'est pas à virer tant qu'elle l'est.
@@ -2055,13 +2093,14 @@ export async function lireVirementsAFaire(): Promise<VirementAFaire[]> {
   // Appel d'origine en examen ou non retenu : la ligne n'est pas à virer (virement partiel).
   const etatExamen = (await examenDisponible()) ? await etatExamenPresentations(prisma) : null;
   const retenues = etatExamen ? [...etatExamen.nonRetenues, ...etatExamen.enExamen] : [];
+  const sansAvoirsEnAttente = await horsAvoirsDesLignesEnAttente(prisma, undefined, retenues);
   const lignes = await prisma.commissionApporteur.findMany({
     where: {
       autofactureNumero: { not: null },
       montantCents: { not: null },
       OR: [
         { statut: "due", ...hors, ...filtreHorsExamen(retenues) },
-        { statut: "reprise", verseeAt: null },
+        { statut: "reprise", verseeAt: null, ...sansAvoirsEnAttente },
       ],
     },
     select: {

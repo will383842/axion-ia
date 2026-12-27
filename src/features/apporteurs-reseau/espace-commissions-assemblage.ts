@@ -8,6 +8,8 @@
  */
 
 import { groupesDeVersement, phraseDuGroupe, quandVerse } from "./versement-affiche";
+import { PREFIXE_PALIER_REPRISE } from "./releve-mensuel/calcul";
+import { versementMensuelActif } from "./interrupteur-versement-mensuel";
 import { echeancePaiement, aVirerPartielCents, jourParis } from "./autofacture-donnees";
 import { estFactureRecue } from "./facture-recue-regles";
 import { etatPourApporteur, type EtatDeclaration } from "./declaration-regles";
@@ -337,10 +339,18 @@ function virements(
   for (const [numero, ls] of parNumero) {
     const suspendue = (l: CommissionLue) =>
       l.statut === "retenue" || (l.statut === "due" && (l.litigeDepuis !== null || examen(l)));
+    // Versement mensuel : l'avoir d'une ligne en attente attend avec elle, comme au virement.
+    const attendent = new Set(
+      versementMensuelActif()
+        ? ls
+            .filter((l) => l.statut === "due" && suspendue(l))
+            .map((l) => `${PREFIXE_PALIER_REPRISE}${l.id}`)
+        : [],
+    );
     const aVirer = ls.filter(
       (l) =>
         (l.statut === "due" && l.litigeDepuis === null && !examen(l)) ||
-        (l.statut === "reprise" && !l.verseeAt),
+        (l.statut === "reprise" && !l.verseeAt && !(l.palier && attendent.has(l.palier))),
     );
     if (!aVirer.some((l) => l.statut === "due")) continue;
     const suspendues = ls.filter(suspendue).map((l) => l.montantCents ?? 0);
