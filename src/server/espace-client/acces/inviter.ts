@@ -12,7 +12,13 @@ import {
 
 import { tracerAcces } from "./journal";
 import { creerLien, envoyerLien } from "./liens";
-import { espaceOuvertPourFiche, ficheOuvrable, SELECT_MEMBRE, verrouillerFiche } from "./membre";
+import {
+  effacementDemande,
+  espaceOuvertPourFiche,
+  ficheOuvrable,
+  SELECT_MEMBRE,
+  verrouillerFiche,
+} from "./membre";
 import { estBoitePartagee } from "./regles";
 
 export type RefusInvitation =
@@ -22,6 +28,7 @@ export type RefusInvitation =
   | "personne_introuvable"
   | "adresse_introuvable"
   | "adresse_deja_invitee"
+  | "effacement_demande"
   | "boite_generique"
   | "deja_membre"
   | "responsable_d_abord";
@@ -57,12 +64,15 @@ export async function inviterMembre(e: {
       where: { id: e.contactId, clientId: e.clientId, statut: "actif", partiLe: null },
       select: {
         id: true,
-        adresses: { where: { emailHash: empreinte, effaceLe: null }, select: { email: true } },
+        adresses: { select: { email: true, emailHash: true, effaceLe: true } },
       },
     });
     if (!contact) return non("personne_introuvable");
-    const adresse = contact.adresses[0];
+    const adresse = contact.adresses.find((a) => a.emailHash === empreinte && !a.effaceLe);
     if (!adresse) return non("adresse_introuvable");
+    // Lu APRÈS le verrou de la fiche : une demande d'effacement en cours attend, puis ferme cet accès.
+    const portees = contact.adresses.map((a) => a.emailHash);
+    if (await effacementDemande(tx, portees)) return non("effacement_demande");
     if (e.role === "responsable" && estBoitePartagee(adresse.email)) return non("boite_generique");
 
     const vivants = await tx.espaceClientMembre.findMany({

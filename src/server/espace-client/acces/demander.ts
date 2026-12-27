@@ -8,7 +8,13 @@ import { hashEmailForLookup } from "@/lib/security/email-hash";
 import { lireEtatEspaceClient } from "../interrupteur";
 import { tracerAcces } from "./journal";
 import { creerLien, envoyerLien } from "./liens";
-import { accesOuvert, SELECT_MEMBRE, verrouillerMembre, type MembreComplet } from "./membre";
+import {
+  accesOuvert,
+  effacementDemande,
+  SELECT_MEMBRE,
+  verrouillerMembre,
+  type MembreComplet,
+} from "./membre";
 import {
   FENETRE_LIENS_MS,
   LIENS_MAX_PAR_MEMBRE_ET_HEURE,
@@ -22,6 +28,7 @@ async function creerSousPlafond(
   return prisma.$transaction(async (tx) => {
     const membre = await verrouillerMembre(tx, vise.clientId, vise.id);
     if (!membre || (await accesOuvert(membre, tx)) === null) return null;
+    if (await effacementDemande(tx, [membre.emailHash])) return null;
     // Sans ce verrou, deux demandes simultanées compteraient chacune sans voir l'autre.
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('espace_client.liens'))`;
     const maintenant = new Date();

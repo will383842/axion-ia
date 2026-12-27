@@ -93,6 +93,8 @@ describe("cloisonnement des services d'accès", () => {
     "clientContact",
     "clientContactAdresse",
     "clientTestInterne",
+    // La seule marque « effacement demandé », par empreinte.
+    "emailOpposition",
     "espaceClientLien",
     "espaceClientMembre",
     "espaceClientSession",

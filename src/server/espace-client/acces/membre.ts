@@ -68,6 +68,21 @@ export async function accesOuvert(
   return (await espaceOuvertPourFiche(membre.clientId, db)) ? role : null;
 }
 
+/**
+ * Une demande d'effacement a été reçue pour l'une de ces adresses : ni invitation, ni nouveau lien
+ * (`server/rgpd/ecarter-au-lieu-d-effacer.ts`). La marque ne se retire jamais.
+ */
+export async function effacementDemande(
+  tx: Pick<Tx, "emailOpposition">,
+  empreintes: readonly string[],
+): Promise<boolean> {
+  const marque = await tx.emailOpposition.findFirst({
+    where: { emailHash: { in: [...empreintes] }, effacementDemandeLe: { not: null } },
+    select: { id: true },
+  });
+  return marque !== null;
+}
+
 /** « Camille D. » : de quoi se reconnaître. `nom` ne se découpe jamais (schéma) : sans prénom, il reste entier. */
 export function nomAffiche(c: MembreComplet["contact"]): string {
   const prenom = c.prenom?.trim();

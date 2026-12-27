@@ -10,6 +10,13 @@ import { NextRequest } from "next/server";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
+// Le service d'alertes et la console tirent `next-auth`, qui ne se charge pas sous Vitest.
+vi.mock("next-auth", () => ({
+  default: () => ({ auth: async () => null, handlers: {}, signIn: vi.fn(), signOut: vi.fn() }),
+  AuthError: class extends Error {},
+  CredentialsSignin: class extends Error {},
+}));
+vi.mock("next-auth/providers/credentials", () => ({ default: () => ({}) }));
 
 const d = vi.hoisted(() => ({
   apres: [] as Array<() => unknown>,
@@ -61,6 +68,9 @@ const { retirerMembresEspaceClient } =
 const { effacerCibleParAdresses, purgerPilote } = await import("../../../src/lib/rgpd-erase");
 const { exporterDossierClientPour } = await import("../../../src/lib/rgpd-dossier-client");
 const { CLE_ESPACE_CLIENT } = await import("../../../src/server/espace-client/interrupteur");
+const { ecarterPourDemandeEffacement } =
+  await import("../../../src/server/rgpd/ecarter-au-lieu-d-effacer");
+const { cibleIdAlerteDepuisEmpreinte } = await import("../../../src/server/rgpd/constantes");
 const R = await import("../../../src/server/espace-client/routes");
 const { LIENS_REDEMANDES_MAX_PAR_HEURE } =
   await import("../../../src/server/espace-client/acces/regles");
@@ -183,6 +193,15 @@ const demander = (email: string): Promise<Response> =>
 const jouerApres = async () => {
   for (const f of d.apres.splice(0)) await f();
 };
+
+/** Une autre transaction attend un verrou : elle est arrivée où on l'attendait. */
+const attendreUnVerrou = () =>
+  vi.waitFor(async () => {
+    const [r] = await prisma.$queryRaw<{ n: bigint }[]>`
+      SELECT count(*) AS n FROM pg_stat_activity
+      WHERE datname = current_database() AND wait_event_type = 'Lock'`;
+    expect(Number(r?.n)).toBeGreaterThan(0);
+  });
 
 const PERMIS = { allowed: true, count: 1, remaining: 1, resetAt: 0, panne: false };
 
@@ -671,12 +690,7 @@ describe("cloisonnement entre deux entreprises", () => {
     await prisma.$transaction(async (tx) => {
       await tx.$queryRaw`SELECT id FROM clients WHERE id = ${f.id}::uuid FOR UPDATE`;
       entree = entrerParLien(m.lien);
-      await vi.waitFor(async () => {
-        const [r] = await prisma.$queryRaw<{ n: bigint }[]>`
-          SELECT count(*) AS n FROM pg_stat_activity
-          WHERE datname = current_database() AND wait_event_type = 'Lock'`;
-        expect(Number(r?.n)).toBeGreaterThan(0);
-      });
+      await attendreUnVerrou();
       await retirerMembresEspaceClient(tx, { clientId: f.id }, "acces_coupes");
     });
     expect(await entree).toBeNull();
@@ -916,5 +930,131 @@ describe("effacement, export, essai", () => {
     await purgerPilote();
     expect(await prisma.espaceClientMembre.count({ where: { clientId: test.id } })).toBe(0);
     expect(await prisma.clientContact.count({ where: { id: m.contactId } })).toBe(0);
+  });
+});
+
+// ── La demande d'effacement réelle : on écarte, on ne supprime rien ───────────
+
+/** L'état d'un membre : son retrait, et ce qui reste ouvert. */
+async function etatDuMembre(id: string) {
+  const m = await prisma.espaceClientMembre.findUniqueOrThrow({
+    where: { id },
+    include: { liens: true, sessions: true },
+  });
+  return {
+    motif: m.retireMotif,
+    ouverts: [...m.liens, ...m.sessions].filter((x) => x.revokedAt === null).length,
+  };
+}
+
+describe("demande d'effacement (/api/gdpr-erase et console)", () => {
+  const empreintes: string[] = [];
+  const demanderEffacement = async (
+    email: string,
+    origine: "libre-service" | "console" | "message-prive" = "libre-service",
+  ) => {
+    empreintes.push(hashEmailForLookup(email) as string);
+    return ecarterPourDemandeEffacement({ email, origine });
+  };
+  afterAll(async () => {
+    await prisma.emailOpposition.deleteMany({ where: { emailHash: { in: empreintes } } });
+    const alertes = empreintes.map((e) => cibleIdAlerteDepuisEmpreinte(e));
+    await prisma.alerteSysteme.deleteMany({ where: { cibleId: { in: alertes } } });
+  });
+
+  it("ferme l'accès de l'adresse, dans toutes ses fiches ; rien n'est supprimé, un collègue reste", async () => {
+    const [a, b] = [await fiche(), await fiche()];
+    const email = `efface-${randomUUID()}@exemple.invalid`;
+    const [ma, mb] = [
+      await invite(a.id, "responsable", email),
+      await invite(b.id, "responsable", email),
+    ];
+    const collegue = await invite(a.id, "lecteur");
+    const [sa, sCollegue] = [await connecter(ma.lien), await connecter(collegue.lien)];
+    const r = await demanderEffacement(email.toUpperCase());
+    expect(r.etapesEnEchec).toEqual([]);
+    expect(r.accesEspaceClientRetires).toBe(2);
+    for (const m of [ma, mb]) {
+      expect(await etatDuMembre(m.membreId)).toEqual({ motif: "effacement", ouverts: 0 });
+    }
+    expect(await lireSession(sa)).toBeNull();
+    expect(await lireSession(sCollegue)).not.toBeNull();
+    const garde = await prisma.clientContact.findUniqueOrThrow({
+      where: { id: ma.contactId },
+      include: { adresses: true },
+    });
+    expect([garde.nom, garde.adresses[0]?.email]).toEqual(["Camille Dupré", email]);
+  });
+
+  it("l'adresse demandée est une AUTRE adresse de la personne : son accès se ferme aussi", async () => {
+    const autre = `autre-${randomUUID()}@exemple.invalid`;
+    const m = await invite(
+      (await fiche()).id,
+      "responsable",
+      `invitee-${randomUUID()}@exemple.invalid`,
+      autre,
+    );
+    await demanderEffacement(autre, "console");
+    expect((await etatDuMembre(m.membreId)).motif).toBe("effacement");
+  });
+
+  it("adresse non prouvée (message privé) : l'accès reste", async () => {
+    const m = await invite((await fiche()).id);
+    await demanderEffacement(m.email, "message-prive");
+    expect(await etatDuMembre(m.membreId)).toEqual({ motif: null, ouverts: 1 });
+  });
+
+  it("adresse marquée : ni invitation, ni nouveau lien", async () => {
+    const f = await fiche();
+    const autre = `autre-${randomUUID()}@exemple.invalid`;
+    const p = await personne(f.id, `marquee-${randomUUID()}@exemple.invalid`, autre);
+    await demanderEffacement(p.email);
+    for (const email of [p.email, autre]) {
+      expect(
+        await inviterMembre({
+          clientId: f.id,
+          contactId: p.contactId,
+          email,
+          role: "responsable",
+          invitePar: PAR,
+        }),
+      ).toEqual({ ok: false, refus: "effacement_demande" });
+    }
+    // Un membre resté vivant malgré la marque (étape en échec, par exemple) ne reçoit plus de lien.
+    const m = await invite((await fiche()).id);
+    empreintes.push(hashEmailForLookup(m.email) as string);
+    await prisma.emailOpposition.create({
+      data: {
+        emailHash: hashEmailForLookup(m.email) as string,
+        effacementDemandeLe: new Date(),
+      },
+    });
+    d.envois.length = 0;
+    await demander(m.email);
+    await jouerApres();
+    expect(d.envois).toHaveLength(0);
+    expect(await prisma.espaceClientLien.count({ where: { membreId: m.membreId } })).toBe(1);
+  });
+
+  it("une invitation en cours est attendue, puis fermée", async () => {
+    const f = await fiche();
+    const p = await personne(f.id);
+    let demande: ReturnType<typeof demanderEffacement> | undefined;
+    await prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM clients WHERE id = ${f.id}::uuid FOR NO KEY UPDATE`;
+      demande = demanderEffacement(p.email);
+      await attendreUnVerrou();
+      await tx.espaceClientMembre.create({
+        data: {
+          clientId: f.id,
+          contactId: p.contactId,
+          emailHash: hashEmailForLookup(p.email) as string,
+          role: "responsable",
+        },
+      });
+    });
+    await demande;
+    const vivants = { clientId: f.id, retireLe: null };
+    expect(await prisma.espaceClientMembre.count({ where: vivants })).toBe(0);
   });
 });

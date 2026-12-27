@@ -12,7 +12,10 @@
  * `__tests__/la-fusion-coupe-les-acces-de-l-espace-client.spec.ts`).
  */
 
-import type { Tx } from "./base";
+import { reessayerSiInterblocage } from "@/features/questionnaire-preaudit/interblocage";
+import { hashEmailForLookup } from "@/lib/security/email-hash";
+
+import type { BaseTransactionnelle, Tx } from "./base";
 
 /**
  * Les fiches concernées ont changé entre leur lecture et le verrou (une autre fusion vient d'aboutir).
@@ -159,4 +162,89 @@ export async function retirerMembresEspaceClient(
     data: { retireLe: le, retireMotif: motif },
   });
   return r.count;
+}
+
+/** Au-delà, une fusion en rafale : on rend la main à `reessayerSiInterblocage`. */
+const TOURS_MAX = 5;
+
+/**
+ * Verrouille les fiches de ces personnes, MÊME SANS MEMBRE : une invitation en cours tient sa fiche, on
+ * attend donc sa fin, et la lecture qui suit voit le membre qu'elle a créé. Une fusion validée pendant
+ * l'attente a pu déplacer une personne : on relit jusqu'à ce que toutes leurs fiches soient tenues.
+ * À appeler en PREMIER dans la transaction : les fiches se verrouillent avant tout le reste (ADR 0086).
+ */
+export async function verrouillerFichesDesPersonnes(
+  tx: Tx,
+  contacts: readonly string[],
+): Promise<void> {
+  if (contacts.length === 0) return;
+  const tenues = new Set<string>();
+  for (let tour = 0; tour < TOURS_MAX; tour++) {
+    const personnes = await tx.clientContact.findMany({
+      where: { id: { in: [...contacts] } },
+      select: { clientId: true },
+    });
+    const manquantes = personnes.map((p) => p.clientId).filter((id) => !tenues.has(id));
+    if (manquantes.length === 0) return;
+    await tx.$queryRaw`SELECT id FROM clients WHERE id = ANY(${manquantes}::uuid[]) ORDER BY id FOR NO KEY UPDATE`;
+    for (const id of manquantes) tenues.add(id);
+  }
+  throw new FichesDeplaceesPendantLeVerrou();
+}
+
+/**
+ * Ferme l'espace client de ces personnes : membres retirés, liens et sessions révoqués. Rien n'est
+ * supprimé, les lignes n'ont ni nom ni adresse. Idempotent. Rend le nombre de retraits.
+ */
+export async function retirerPersonnesEspaceClient(
+  tx: Tx,
+  contacts: readonly string[],
+  motif: MotifRetraitAcces,
+): Promise<number> {
+  if (contacts.length === 0) return 0;
+  await verrouillerFichesDesPersonnes(tx, contacts);
+  await verrouillerMembres(tx, [], contacts);
+  const membres = await tx.espaceClientMembre.findMany({
+    where: { contactId: { in: [...contacts] } },
+    select: { id: true },
+  });
+  if (membres.length === 0) return 0;
+  const le = new Date();
+  await revoquerLiensEtSessions(tx, membres, le);
+  const r = await tx.espaceClientMembre.updateMany({
+    where: { id: { in: membres.map((m) => m.id) }, retireLe: null },
+    data: { retireLe: le, retireMotif: motif },
+  });
+  return r.count;
+}
+
+/**
+ * Demande d'effacement reçue (adresse prouvée) : ferme l'accès des personnes qui portent cette adresse,
+ * et des membres invités à cette adresse, dans toutes les fiches. La marque « effacement demandé » est
+ * posée AVANT : une invitation qui commence ensuite est refusée, une invitation commencée est attendue.
+ */
+export async function fermerEspaceClientPourEmail(
+  db: BaseTransactionnelle,
+  email: string,
+): Promise<number> {
+  const empreinte = hashEmailForLookup(email);
+  if (!empreinte) return 0;
+  return reessayerSiInterblocage(() =>
+    db.$transaction(async (tx) => {
+      const personnes = await tx.clientContact.findMany({
+        where: {
+          OR: [
+            { adresses: { some: { emailHash: empreinte } } },
+            { espaceClientMembres: { some: { emailHash: empreinte } } },
+          ],
+        },
+        select: { id: true },
+      });
+      return retirerPersonnesEspaceClient(
+        tx,
+        personnes.map((p) => p.id),
+        "effacement",
+      );
+    }),
+  );
 }
