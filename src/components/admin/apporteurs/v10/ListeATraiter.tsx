@@ -6,6 +6,8 @@
  */
 import Link from "next/link";
 
+import { versementMensuelActif } from "@/features/apporteurs-reseau/interrupteur-versement-mensuel";
+
 import {
   FAMILLES_A_TRAITER,
   type AjoutATraiter,
@@ -41,6 +43,8 @@ export const JOURS_AVANT_RETARD = 3;
 
 /** Le virement est dû au plus tard 30 jours après l'encaissement (contrat). */
 const DELAI_DE_FILE: Partial<Record<CleFileATraiter, number>> = { "a-verser": 30 };
+
+const DELAI_VERSEMENT_MENSUEL = 40;
 
 type Ligne = Omit<AjoutATraiter, "href"> & { href: string | null };
 
@@ -79,7 +83,11 @@ export function ListeATraiter({
     href: cle === "passage-quotidien-en-erreur" ? null : hrefDeFile(base, cle),
     nombre: compteurs[cle].compte,
     plusAncien: ages[cle] ?? null,
-    delaiJours: DELAI_DE_FILE[cle] ?? JOURS_AVANT_RETARD,
+    // Versement mensuel : un paiement du 1er d'un mois peut attendre le 10 du suivant (40 jours).
+    delaiJours:
+      cle === "a-verser" && versementMensuelActif()
+        ? DELAI_VERSEMENT_MENSUEL
+        : (DELAI_DE_FILE[cle] ?? JOURS_AVANT_RETARD),
   }));
   const lignes: Ligne[] = [...files, ...ajouts];
   return (

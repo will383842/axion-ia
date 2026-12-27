@@ -88,6 +88,7 @@ export function VerserForm({
   fin4Exigee = false,
   compteFin4 = null,
   precedentFin4 = null,
+  groupe,
 }: {
   apporteurId: string;
   numero: string;
@@ -106,6 +107,8 @@ export function VerserForm({
   compteFin4?: string | null;
   /** Lot 7 : 10 jours après une validation, le compte précédent est proposé. */
   precedentFin4?: string | null;
+  /** Versement du mois : la liste exacte des factures et des avoirs affichés (`numero` vide). */
+  groupe?: { numeros: readonly string[]; avoirs: readonly string[] };
 }) {
   const [etat, action, enCours] = useActionState(marquerVerseAction, INITIAL);
   const [fin4, setFin4] = useState("");
@@ -123,6 +126,12 @@ export function VerserForm({
     <form action={action} className="flex flex-col gap-[var(--space-admin-2)]">
       <input type="hidden" name="apporteurId" value={apporteurId} />
       <input type="hidden" name="numero" value={numero} />
+      {groupe ? (
+        <>
+          <input type="hidden" name="numeros" value={groupe.numeros.join(",")} />
+          <input type="hidden" name="avoirs" value={groupe.avoirs.join(",")} />
+        </>
+      ) : null}
       <input type="hidden" name="attenduCents" value={attenduCents} />
       <h4 className="font-medium">Virement fait ?</h4>
       <p className="text-[length:var(--text-admin-sm)]">
