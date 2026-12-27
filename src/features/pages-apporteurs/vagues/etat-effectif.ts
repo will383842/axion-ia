@@ -57,11 +57,11 @@ async function lireLignes(): Promise<LigneReglage[]> {
 }
 
 /** La page passe-t-elle SEULE les règles de publication ? Jamais d'exception. */
-async function publiable(slug: string, etat: EtatPublication): Promise<boolean> {
+async function publiable(slug: string, etat: EtatPublication, signaler = true): Promise<boolean> {
   try {
     return (await pagesOuvertes({ ...etat, ouvertes: [slug] })).length === 1;
   } catch (err) {
-    console.error(`[pages-apporteurs] page ${slug} ignorée :`, err);
+    if (signaler) console.error(`[pages-apporteurs] page ${slug} ignorée :`, err);
     return false;
   }
 }
@@ -104,7 +104,7 @@ export async function pagesOuvrables(
     ...etatReel(),
     lire: datee(new Map(essais.map((s) => [s, jour]))),
   };
-  for (const slug of essais) if (await publiable(slug, etat)) ouvrables.add(slug);
+  for (const slug of essais) if (await publiable(slug, etat, false)) ouvrables.add(slug);
   return ouvrables;
 }
 

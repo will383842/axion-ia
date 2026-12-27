@@ -17,6 +17,8 @@ vi.mock("@/lib/prisma", () => ({
   },
 }));
 
+// Le plan du site est un des deux consommateurs de l'état : on l'éprouve ici.
+// eslint-disable-next-line no-restricted-imports
 import { GET as planDuSite } from "@/app/sitemap-recrutement.xml/route";
 import { PAGES_OUVERTES } from "../../interrupteurs";
 import { entreesPlan } from "../../plan-et-llms";
