@@ -89,6 +89,7 @@ vi.mock("@/lib/security/email-hash", () => ({
 }));
 
 import {
+  DELAI_RATTACHEMENT_MS,
   codeSaisi,
   enregistrerPresentation,
   lienPresentation,
@@ -407,6 +408,23 @@ describe("pannes et limite", () => {
     h.prisma.presentationContact.findUnique.mockRejectedValueOnce(new Error("panne"));
     await expect(rattacherPresentation("f-c")).resolves.toBeUndefined();
     expect(h.sentry).toHaveBeenCalledTimes(1);
+  });
+
+  it("base qui ne répond pas : l'appelant n'attend que le délai, et le retard est signalé", async () => {
+    vi.useFakeTimers();
+    try {
+      h.sentry.mockClear();
+      h.prisma.presentationContact.findUnique.mockReturnValueOnce(new Promise(() => {}));
+      const fini = vi.fn();
+      void rattacherPresentation("f-c").then(fini);
+      await vi.advanceTimersByTimeAsync(DELAI_RATTACHEMENT_MS - 1);
+      expect(fini).not.toHaveBeenCalled();
+      await vi.advanceTimersByTimeAsync(1);
+      expect(fini).toHaveBeenCalledTimes(1);
+      expect(h.sentry).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("limite de débit atteinte : rien d'enregistré, signalé sans donnée personnelle", async () => {
