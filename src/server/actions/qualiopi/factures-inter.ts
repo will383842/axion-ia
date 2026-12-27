@@ -49,8 +49,12 @@ import {
   emettreFaitFacture,
   transactionFaitFacturation,
 } from "@/server/partners-sync/producteurs/facturation";
+import { verrouillerInscription } from "@/server/qualiopi/sessions/reaffectation";
 
 type ActionResult<T> = { data: T } | { error: string };
+
+/** L'employeur de la place a changé entre la lecture et l'émission. */
+class EmployeurChange extends Error {}
 
 const schema = z.object({ enrollmentId: z.string().uuid() });
 
@@ -260,37 +264,52 @@ export async function genererFactureParInscriptionAction(
         ? await genererNumeroFacture(annee)
         : numeroEssai("facture");
       // INT-T05 : l'émission et `facture.emise` vivent et meurent ensemble.
-      return transactionFaitFacturation(prisma, async (tx) => {
-        const creee = await tx.factureFormation.create({
-          data: {
-            numero,
-            sessionId: enrollment.session.id,
-            enrollmentId: enrollment.id,
-            destinataire,
-            destinataireNom,
-            ...(destinataireSiret !== undefined ? { destinataireSiret } : {}),
-            ...(destinataireAdresse !== undefined ? { destinataireAdresse } : {}),
-            montantHtCents: resolved.montantHtCents,
-            tvaExoneree: totaux.totalTvaCents === 0,
-            regimeTva,
-            montantTvaCents: totaux.totalTvaCents,
-            montantTtcCents: totaux.totalTtcCents,
-            lignes: lignes as never,
-            subrogation: resolved.financementType === "opco" && enrollment.session.opcoSubrogation,
-            ...(resolved.numeroDossierOpco !== null
-              ? { numeroDossierOpco: resolved.numeroDossierOpco }
-              : {}),
-            statut: "emise",
-            emiseAt,
-            echeanceAt,
-          },
-          select: { id: true, numero: true },
-        });
-        await emettreFaitFacture(tx, creee.id);
-        return creee;
-      });
+      return transactionFaitFacturation(
+        prisma,
+        async (tx) => {
+          // Le destinataire vient d'une lecture faite plus haut : sous verrou, on vérifie que
+          // l'employeur est toujours le même. Sinon la facture de l'un suivrait la place de l'autre.
+          const actuelle = await verrouillerInscription(tx, enrollment.id);
+          if (actuelle?.clientId !== enrollment.clientId) throw new EmployeurChange();
+          const creee = await tx.factureFormation.create({
+            data: {
+              numero,
+              sessionId: enrollment.session.id,
+              enrollmentId: enrollment.id,
+              destinataire,
+              destinataireNom,
+              ...(destinataireSiret !== undefined ? { destinataireSiret } : {}),
+              ...(destinataireAdresse !== undefined ? { destinataireAdresse } : {}),
+              montantHtCents: resolved.montantHtCents,
+              tvaExoneree: totaux.totalTvaCents === 0,
+              regimeTva,
+              montantTvaCents: totaux.totalTvaCents,
+              montantTtcCents: totaux.totalTtcCents,
+              lignes: lignes as never,
+              subrogation:
+                resolved.financementType === "opco" && enrollment.session.opcoSubrogation,
+              ...(resolved.numeroDossierOpco !== null
+                ? { numeroDossierOpco: resolved.numeroDossierOpco }
+                : {}),
+              statut: "emise",
+              emiseAt,
+              echeanceAt,
+            },
+            select: { id: true, numero: true },
+          });
+          await emettreFaitFacture(tx, creee.id);
+          return creee;
+        },
+        { toujours: true },
+      );
     });
-  } catch {
+  } catch (err) {
+    if (err instanceof EmployeurChange) {
+      return {
+        error:
+          "L'entreprise de cette place vient de changer. Rechargez la page, puis relancez la facture.",
+      };
+    }
     return { error: "Erreur lors de la création de la facture." };
   }
 

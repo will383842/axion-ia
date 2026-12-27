@@ -567,11 +567,14 @@ export async function emettreFaitPaiement(
  * La transaction d'un écrivain de facturation. Canal ouvert : `client.$transaction` interactive,
  * l'écriture et l'émission dedans. Canal fermé : le travail sur `client` lui-même, sans
  * transaction — le comportement d'avant INT-T05, à l'identique (REQ-INT-008).
+ *
+ * `toujours` : une transaction même canal fermé, pour un travail qui pose un verrou de ligne.
  */
 export async function transactionFaitFacturation<R>(
   client: PrismaClient,
   travail: (tx: Prisma.TransactionClient) => Promise<R>,
+  options: { readonly toujours?: boolean } = {},
 ): Promise<R> {
-  if (!canalPartnersOuvert()) return travail(client);
+  if (options.toujours !== true && !canalPartnersOuvert()) return travail(client);
   return client.$transaction((tx) => travail(tx));
 }
