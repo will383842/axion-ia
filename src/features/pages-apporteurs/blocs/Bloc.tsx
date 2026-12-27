@@ -58,10 +58,12 @@ function Duo({
   textes,
   dessin,
   rang,
+  children,
 }: {
   textes: ReadonlyArray<string>;
   dessin: NomScene;
   rang: number;
+  children?: React.ReactNode;
 }) {
   return (
     <div className={rang % 2 === 0 ? "aa-duo" : "aa-duo aa-duo--inverse"}>
@@ -75,6 +77,7 @@ function Duo({
             <p>{t}</p>
           </li>
         ))}
+        {children ? <li className="aa-duo-suite">{children}</li> : null}
       </ul>
     </div>
   );
@@ -234,15 +237,14 @@ export function Bloc({ bloc, ctx }: { bloc: BlocPage; ctx: Contexte }) {
       );
     case "offre":
       return (
-        <div className="aa-carte aa-offre">
-          <Paragraphes textes={bloc.paragraphes} classe="aa-texte" />
+        <Duo textes={bloc.paragraphes} dessin={dessin(0)} rang={rang}>
           {/* Lien HTML simple, voulu : `next/link` est un module client (aucun sur ces pages). */}
           {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
           <a className="aa-lien" href="/fr/journee-ia">
             Voir la page de La Journée IA
             <PictoTrait nom="fleche" classe="aa-ic" />
           </a>
-        </div>
+        </Duo>
       );
     case "definition":
       return (
@@ -251,12 +253,29 @@ export function Bloc({ bloc, ctx }: { bloc: BlocPage; ctx: Contexte }) {
           <dd>{bloc.definition}</dd>
         </dl>
       );
-    case "sites-officiels":
-      return (
+    case "sites-officiels": {
+      const cartes = (
         <Cartes
-          cartes={bloc.sites.map((s) => ({ titre: s.nom, texte: s.texte, href: s.adresse }))}
+          cartes={bloc.sites.map((s) => ({
+            titre: s.nom,
+            texte: s.texte,
+            href: s.adresse,
+            picto: "livre",
+          }))}
+          classe={bloc.sites.length > 2 ? "aa-g" : "aa-duo-t aa-officiels"}
         />
       );
+      if (bloc.sites.length > 2) return cartes;
+      // Une ou deux fiches laisseraient un grand vide : un dessin prend la place.
+      return (
+        <div className={rang % 2 === 0 ? "aa-duo" : "aa-duo aa-duo--inverse"}>
+          <div className="aa-duo-d">
+            <Scene rang={rang} dessin={dessin(0)} />
+          </div>
+          {cartes}
+        </div>
+      );
+    }
     case "cas-concrets":
       return (
         <>

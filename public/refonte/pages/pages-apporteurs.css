@@ -794,6 +794,14 @@
 .p27 .aa .aa-duo-t p {
   margin: 0;
 }
+/* La suite du texte : un lien seul, sans carte autour */
+.p27 .aa .aa-duo-t .aa-duo-suite {
+  padding: 4px 20px;
+  background: none;
+}
+.p27 .aa .aa-duo-t.aa-officiels > .aa-carte {
+  display: block;
+}
 .p27 .aa .aa-duo-ic {
   flex: none;
   width: 44px;
