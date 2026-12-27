@@ -143,7 +143,7 @@ export function AccueilPremierJour({
             </li>
             {fiche ? (
               <li>
-                <a href={lienOnglet(contexte, "/supports#remettre")} className={LIEN_LIGNE}>
+                <a href={lienOnglet(contexte, "/supports#fiches")} className={LIEN_LIGNE}>
                   {ACCUEIL.jour2}
                 </a>
               </li>
