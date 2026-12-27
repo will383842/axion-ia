@@ -353,6 +353,7 @@ export function adaptateurEmailManuel(payload: Record<string, unknown>) {
         empreintes: choix.flatMap((c) => c.empreintesDeLaPersonne),
         contactId: duContact.contactId,
         fiche: ligne,
+        adresses: [adresse],
       });
       if (personne === null) {
         return echec(
@@ -361,14 +362,14 @@ export function adaptateurEmailManuel(payload: Record<string, unknown>) {
         );
       }
       const { empreintes } = personne;
-      if (personne.demandeVidee) {
+      if (await suppressionDemandee(personne.stagiaires)) {
+        return retenir(ligne.id, "retenu au départ : suppression demandée par un stagiaire");
+      }
+      if (personne.ficheVidee) {
         return retenir(
           ligne.id,
           "retenu au départ : les informations sur cette personne ont été effacées",
         );
-      }
-      if (await suppressionDemandee(personne.stagiaires)) {
-        return retenir(ligne.id, "retenu au départ : suppression demandée par un stagiaire");
       }
       // Information due (art. 14) : sans origine connue (personne effacée, doute), rien ne part,
       // bloc présent ou non ; avec une origine, le rendu figé doit porter le bloc.

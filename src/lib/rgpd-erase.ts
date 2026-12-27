@@ -45,6 +45,7 @@ import {
   questionnairesDuDirigeant,
 } from "@/features/questionnaire-preaudit/portee-rgpd";
 import { prisma } from "@/lib/prisma";
+import { PERSONNE_EFFACEE } from "@/lib/rgpd-marqueurs";
 import { masquerAdresseDansJetonOp1 } from "@/server/email/opposition-jeton";
 import { neutraliserChangementsEmail } from "@/features/apporteurs-reseau/changement-email-effacement";
 import { couperPresentations } from "@/lib/rgpd-presentation-coupure";
@@ -1403,8 +1404,7 @@ export async function eraseCalendlyEventsForEmail(email: string): Promise<EraseC
 // passe par les fonctions ci-dessous ; aucun ne pose le drapeau lui-même.
 // ═════════════════════════════════════════════════════════════════════════════
 
-/** Texte mis à la place d'un nom effacé dans le dossier client. */
-export const PERSONNE_EFFACEE = "Personne effacée";
+export { PERSONNE_EFFACEE };
 
 /** Ce dont `executerSousDrapeauEffacement` a besoin : un client qui ouvre une transaction. */
 export type OuvreurDeTransaction = Pick<PrismaClient, "$transaction">;
