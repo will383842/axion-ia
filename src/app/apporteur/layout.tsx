@@ -5,6 +5,7 @@
 // en-têtes (`no-store`, `Referrer-Policy`, `noindex`, CSP) sont posés par `next.config.ts`.
 // Polices : les mêmes fichiers que le site (`src/fonts/`), Manrope et Fraunces.
 
+import { AideMailto } from "@/components/aide-mailto/AideMailto";
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "../globals.css";
@@ -47,7 +48,10 @@ export function generateMetadata(): Metadata {
 export default function ApporteurLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="fr" className={`${manrope.variable} ${fraunces.variable}`}>
-      <body className="bg-bg text-fg min-h-screen font-sans antialiased">{children}</body>
+      <body className="bg-bg text-fg min-h-screen font-sans antialiased">
+        {children}
+        <AideMailto />
+      </body>
     </html>
   );
 }

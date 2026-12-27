@@ -9,6 +9,7 @@ import { Cta } from "@/components/marketing/Cta";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { buildProductMetadata } from "@/lib/seo";
 import { pageNouvelle } from "@/lib/refonte/choix";
+import { MAILTO_DROITS } from "./_v2027/contenu-2027";
 
 interface Props {
   params: Promise<{ locale: string }>;
@@ -102,7 +103,7 @@ export default async function MyDataPage({ params }: Props) {
                   CI — ce run avait été tronqué par son plafond de temps. Il a été trouvé
                   en allant voir les voisins de même nature après le premier correctif.
                   C'est aussi, ici, l'adresse d'exercice des droits RGPD (art. 12). */}
-              <a className="text-primary underline" href="mailto:contact@axion-ia.com">
+              <a className="text-primary underline" href={MAILTO_DROITS}>
                 contact@axion-ia.com
               </a>{" "}
               {isFr

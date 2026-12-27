@@ -1,6 +1,12 @@
 /** Textes de « Mes données » v2027 (les délais et la CNIL sont ceux de la page actuelle). */
 export const MAIL = "contact@axion-ia.com";
 
+const OBJET = "Exercer un droit sur mes données";
+const CORPS = "Bonjour,\r\n\r\nDroit demandé : \r\nNom : \r\nAdresse e-mail concernée : \r\n";
+
+/** Message préparé pour exercer un droit (objet et corps à compléter). */
+export const MAILTO_DROITS = `mailto:${MAIL}?subject=${encodeURIComponent(OBJET)}&body=${encodeURIComponent(CORPS)}`;
+
 export const DROITS: ReadonlyArray<readonly [string, string]> = [
   ["Droit d’accès", "Obtenir une copie de toutes vos données traitées."],
   ["Droit de rectification", "Corriger les données inexactes ou incomplètes."],
