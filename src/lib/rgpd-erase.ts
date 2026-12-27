@@ -2974,6 +2974,11 @@ export const EXCEPTIONS_EFFACEMENT_DOSSIER: ReadonlyArray<{
     motif:
       "table sans écrivain : facture reçue d'un apporteur, pièce comptable à conserver dix ans (art. L.123-22 du code de commerce).",
   },
+  {
+    modele: "PresentationComplement",
+    motif:
+      "table sans écrivain : complément proposé sur une entreprise ; le lot qui l'écrit videra la valeur à l'effacement.",
+  },
 ];
 
 // ═════════════════════════════════════════════════════════════════════════════
