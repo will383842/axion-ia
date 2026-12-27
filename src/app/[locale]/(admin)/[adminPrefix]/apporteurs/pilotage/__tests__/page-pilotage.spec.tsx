@@ -73,6 +73,7 @@ describe("page de pilotage", () => {
     expect(html).toContain("Contrats de janvier 2027");
     expect(html).toContain("Contrats d&#x27;août 2026");
     expect(html).toContain("taux masqué");
+    expect(html).not.toContain("taux masqué (");
     expect(html).toContain("Aucun écart");
     // Lecteur : les noms ne sont pas demandés, l'export ne lui est pas proposé.
     expect(h.options).toEqual({ avecNoms: false });
@@ -107,7 +108,13 @@ describe("page de pilotage", () => {
 
   it("les dates ont leur propre formulaire, qui demande toujours la période « libre »", async () => {
     vi.stubEnv("APPORTEUR_PILOTAGE_CONSOLE_ENABLED", "true");
-    h.vue = { recrutement: null, activite: null, courbe: null };
+    h.vue = {
+      recrutement: null,
+      activite: null,
+      courbe: null,
+      cohortes: null,
+      incoherences: null,
+    };
     const formulaires = (await rendre()).match(/<form[\s\S]*?<\/form>/g) ?? [];
     expect(formulaires).toHaveLength(2);
     expect(formulaires[0]).toContain('<select name="periode"');

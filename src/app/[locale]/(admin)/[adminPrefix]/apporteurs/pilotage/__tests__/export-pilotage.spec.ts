@@ -6,6 +6,7 @@ const h = vi.hoisted(() => ({
   journal: [] as unknown[],
   lectures: 0,
   panne: false,
+  vide: false,
 }));
 vi.mock("@/auth", () => ({ auth: async () => ({ user: { id: "u", role: h.role } }) }));
 vi.mock("@/server/auth/garde-route-console", () => ({ refuserSiHorsConsole: async () => null }));
@@ -26,8 +27,12 @@ vi.mock("@/features/apporteurs-reseau/console/pilotage/lecture", () => ({
       recrutement: null,
       activite: null,
       courbe: [{ cle: "2027-03", libelle: "mars", cents: 1250 }],
-      cohortes: [{ mois: "2027-01", effectif: 4, points: [{ rang: 1, etat: "masque" }] }],
-      incoherences: [{ regle: "signe-sans-date", libelle: "Sans date", nombre: 1, fiches: [] }],
+      cohortes: h.vide
+        ? []
+        : [{ mois: "2027-01", effectif: 4, points: [{ rang: 1, etat: "masque" }] }],
+      incoherences: h.vide
+        ? []
+        : [{ regle: "signe-sans-date", libelle: "Sans date", nombre: 1, fiches: [] }],
     };
   },
 }));
@@ -45,6 +50,7 @@ afterEach(() => {
   vi.unstubAllEnvs();
   h.role = "admin";
   h.panne = false;
+  h.vide = false;
   h.journal.length = 0;
   h.lectures = 0;
 });
@@ -72,6 +78,14 @@ describe("export du pilotage", () => {
     expect(texte).toContain("Période;Du;");
     expect(texte).toContain('Versé par mois (euros HT);2027-03;"12,50"');
     expect(JSON.stringify(h.journal)).toContain("apporteur.pilotage_exporte");
+  });
+
+  it("rien à signaler : le fichier le dit, au lieu de se taire", async () => {
+    vi.stubEnv("APPORTEUR_PILOTAGE_CONSOLE_ENABLED", "true");
+    h.vide = true;
+    const texte = await (await appeler()).text();
+    expect(texte).toContain("Incohérences;Aucun écart;0");
+    expect(texte).toContain("Groupes de départ;Aucun contrat signé;0");
   });
 
   it("journal en panne : aucun fichier ne part", async () => {
