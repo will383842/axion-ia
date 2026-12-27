@@ -50,7 +50,7 @@ export const PAGE: PageSurMesure = ({ m, fp }) => {
         taille={30}
         segments={[{ texte: hero.avant }, { texte: hero.accent, accent: true }]}
       />
-      <Chapo fp={fp} x={P} y={29.6} w={84} texte={hero.chapo} />
+      <Chapo fp={fp} x={P} y={29.6} w={110} texte={hero.chapo} />
 
       <BandeSafran l={L5} y={52} h={34} fp={fp} disque={23} />
       {appel ? (
@@ -70,15 +70,16 @@ export const PAGE: PageSurMesure = ({ m, fp }) => {
           >
             <View
               style={{
-                width: mm(14),
+                minWidth: mm(14),
                 height: mm(14),
+                paddingHorizontal: mm(2.5),
                 borderRadius: 99,
                 backgroundColor: C.encre,
                 alignItems: "center",
                 justifyContent: "center",
               }}
             >
-              <Text style={{ fontFamily: F.sans, fontWeight: GRAS, fontSize: 15, color: C.papier }}>
+              <Text style={{ fontFamily: F.sans, fontWeight: GRAS, fontSize: 13, color: C.papier }}>
                 {txt(appel.grand)}
               </Text>
             </View>

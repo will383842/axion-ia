@@ -8,10 +8,10 @@ import type { FicheTextes } from "../types";
 export const MAQUETTE_DIRIGEANTS = {
   titreTuiles: { avant: "Quatre façons de ", accent: "commencer" },
   titreDeroule: { avant: "Le déroulé, ", accent: "simple" },
-  /** Les quatre étapes de la frise ; la deuxième porte l'appel au premier échange gratuit. */
+  /** Les quatre étapes de la frise ; la deuxième porte l'appel à l’échange avec l’équipe, gratuit. */
   etapes: [
     "Préparation sur votre poste",
-    "Premier échange gratuit",
+    "Un échange avec l’équipe",
     "Journée de 7 à 8 h",
     "Livrable écrit",
   ],
