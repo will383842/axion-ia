@@ -35,6 +35,8 @@ export const MESSAGES_ERREUR = {
   cartes_trop_recent:
     "Ce challenge a été publié avec la fonction « cartes de l'affiche » : ses cartes se posent à la publication.",
   cartes_reglement: "Le règlement publié ne contient pas ce que dit la carte : rien n'est ajouté.",
+  montant_prime:
+    "Le montant de la prime n'est pas celui du règlement : corrigez l'un ou l'autre, puis enregistrez.",
   prix_non_lu:
     "Le règlement parle d'un prix que le calcul ne sait pas lire. Écrivez : « son prix net facturé est d'au moins … € HT », ou retirez la phrase.",
   prix_minimum_non_regle:

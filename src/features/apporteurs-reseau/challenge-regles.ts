@@ -643,6 +643,20 @@ export function prixCiteSansEtreLu(reglement: string, primesHtCents: readonly nu
 }
 
 /**
+ * Le règlement annonce-t-il une prime d'un montant différent de celui saisi ? Sert au seul MESSAGE du
+ * refus : ce qui est refusé reste décidé par `prixCiteSansEtreLu`.
+ */
+export function primeAbsenteDuReglement(
+  reglement: string,
+  primesHtCents: readonly number[],
+): boolean {
+  const re = new RegExp(String.raw`\bprimes? (?:de |d'un montant de |: ?)?${MONTANT}`, "g");
+  return [...aPlatPrix(reglement).matchAll(re)].some(
+    (m) => !primesHtCents.includes(enCents(m[1]!, m[2])),
+  );
+}
+
+/**
  * Avec la condition de prix : le prix net restant de la commande, divisé par le nombre de Journées du
  * devis, atteint le minimum (pile compris) → toutes les Journées comptent ; sinon aucune.
  */
