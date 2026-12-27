@@ -32,6 +32,7 @@ import {
   enregistrerPaiementFacture,
 } from "@/server/qualiopi/financements/facture-libre";
 import {
+  AVERTISSEMENT_PARTS_NON_RECALCULEES,
   transitionnerDossier,
   creerDossierDepuisSession,
   enregistrerAccordEcrit,
@@ -564,7 +565,8 @@ const GenererAvoirSchema = z.object({
 export async function genererAvoirAction(
   rawInput: unknown,
 ): Promise<
-  { data: { avoirId: string; numero: string } } | { error: string; confirmationRequise?: true }
+  | { data: { avoirId: string; numero: string; avertissement?: string } }
+  | { error: string; confirmationRequise?: true }
 > {
   if (process.env["DATABASE_URL"]?.includes("stub.invalid")) {
     return { error: "Indisponible au build." };
@@ -606,10 +608,17 @@ export async function genererAvoirAction(
         confirmerReprise: parsed.data.confirmerReprise === true,
         gesteCommercial: parsed.data.gesteCommercial === true,
         soldeeParAvoir: result.soldeeParAvoir,
+        partsAJour: result.partsAJour,
       },
       session,
     });
-    return { data: { avoirId: result.avoirId, numero: result.numero } };
+    return {
+      data: {
+        avoirId: result.avoirId,
+        numero: result.numero,
+        ...(result.partsAJour ? {} : { avertissement: AVERTISSEMENT_PARTS_NON_RECALCULEES }),
+      },
+    };
   } catch (err) {
     return { error: err instanceof Error ? err.message : "Avoir impossible." };
   }

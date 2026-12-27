@@ -44,6 +44,7 @@ vi.mock("@/server/qualiopi/financements/facture-libre", () => ({
   enregistrerPaiementFacture: vi.fn(),
 }));
 vi.mock("@/server/qualiopi/financements/dossier-financement", () => ({
+  AVERTISSEMENT_PARTS_NON_RECALCULEES: "parts à vérifier",
   transitionnerDossier: vi.fn(),
   creerDossierDepuisSession: vi.fn(),
 }));
@@ -69,7 +70,11 @@ beforeEach(() => {
   });
   mockFactureFindMany.mockResolvedValue([{ id: FACTURE_ID }, { id: SOEUR_ID }]);
   mockCommissionCount.mockResolvedValue(0);
-  mockGenererAvoir.mockResolvedValue({ avoirId: "av-1", numero: "AXI-AVO-2026-001" });
+  mockGenererAvoir.mockResolvedValue({
+    avoirId: "av-1",
+    numero: "AXI-AVO-2026-001",
+    partsAJour: true,
+  });
 });
 
 describe("genererAvoirAction — facture commissionnée", () => {
@@ -201,11 +206,24 @@ describe("genererAvoirAction — facture commissionnée", () => {
     expect(mockLogActivity).not.toHaveBeenCalled();
   });
 
+  it("parts du dossier non recalculées : l'avoir est annoncé, avec l'avertissement, et noté", async () => {
+    mockGenererAvoir.mockResolvedValueOnce({
+      avoirId: "av-1",
+      numero: "AXI-AVO-2026-001",
+      partsAJour: false,
+    });
+    expect(await genererAvoirAction(base)).toEqual({
+      data: { avoirId: "av-1", numero: "AXI-AVO-2026-001", avertissement: "parts à vérifier" },
+    });
+    expect(mockLogActivity.mock.calls[0]?.[0]).toMatchObject({ changes: { partsAJour: false } });
+  });
+
   it.each([true, false])("le journal note soldeeParAvoir = %s", async (soldeeParAvoir) => {
     mockGenererAvoir.mockResolvedValueOnce({
       avoirId: "av-1",
       numero: "AXI-AVO-2026-001",
       soldeeParAvoir,
+      partsAJour: true,
     });
     await genererAvoirAction(base);
     expect(mockLogActivity.mock.calls[0]?.[0]).toMatchObject({ changes: { soldeeParAvoir } });

@@ -30,6 +30,7 @@ import {
   type ContexteSessionPayeurs,
 } from "./dossier-payeurs";
 import { factureVivante, htFactureNetCents } from "./facture-vivante";
+import { attendreFacturationSession } from "./verrou-facture-session";
 import type { DossierFinancementStatut, Prisma } from "../../../../prisma/generated/client";
 
 /**
@@ -330,7 +331,13 @@ export async function enregistrerAccordEcrit(input: {
  * Recalcule les créances d'un dossier après une décision du financeur.
  *
  * @param plafondForce `0` pour un refus/une annulation ; `null` pour reprendre
- *   le montant accordé s'il existe, sinon celui demandé.
+ *   le montant accordé s'il existe, sinon celui demandé ; `"selon_decision"` pour déduire l'un ou
+ *   l'autre du statut relu sous verrou, sans rien faire si le financeur n'a pas décidé.
+ * @returns `false` si le recalcul a échoué : rien n'est alors écrit.
+ *
+ * 🔒 Sous le verrou de facturation de la session : aucune facture ne naît, et aucun autre recalcul ne
+ * passe, entre la lecture des parts engagées et l'écriture des autres. Ne jamais l'appeler depuis
+ * une transaction ou une émission qui tient déjà ce verrou.
  *
  * Best-effort : une transition déjà écrite ne doit pas être annulée parce que
  * la ventilation n'a pas pu être refaite. L'échec est journalisé ; la
@@ -342,90 +349,154 @@ export async function enregistrerAccordEcrit(input: {
  */
 export async function reventilerPayeurs(
   dossierId: string,
-  plafondForce: number | null,
-): Promise<void> {
+  plafondForce: number | null | "selon_decision",
+): Promise<boolean> {
   try {
-    const dossier = await prisma.dossierFinancement.findUnique({
+    const rattachement = await prisma.dossierFinancement.findUnique({
       where: { id: dossierId },
-      select: {
-        montantDemandeCents: true,
-        montantAccordeCents: true,
-        trainingSession: { select: SELECT_SESSION_PAYEURS },
-      },
+      select: { trainingSession: { select: { id: true } } },
     });
-    const session = dossier?.trainingSession;
+    const sessionId = rattachement?.trainingSession?.id;
     // Sans session rattachée (dossier de coaching, d'audit, ou facture libre),
     // la ventilation par siège n'a pas de sens : on ne touche à rien.
-    if (!dossier || !session) return;
-
-    const plafond =
-      plafondForce !== null
-        ? plafondForce
-        : (dossier.montantAccordeCents ?? dossier.montantDemandeCents);
-
-    const lignes = construireLignesPayeurs(session.enrollments, contexteDepuisSession(session), {
-      plafondFinanceurCents: plafond,
-    });
-
-    // ── 🔴 UNE CRÉANCE DÉJÀ FACTURÉE NE SE REVENTILE PAS ─────────────────────
-    //
-    // Une créance à facture VIVANTE est ENGAGÉE : une pièce comptable est partie, avec un numéro
-    // légal, chez un débiteur nommé. Effacer sa ligne casserait le lien de cette facture ; la
-    // modifier changerait après coup ce qui a été réclamé. On ne redistribue que le reste.
-    //
-    // Annulée, ou éteinte par un avoir total, la facture n'engage plus rien : sa ligne se
-    // reventile comme les autres. Seule la LIGNE part. La facture, ses avoirs et leur
-    // rattachement au dossier (`FactureFormation.dossierFinancementId`) restent.
-    //
-    // Les parts engagées d'un AUTRE dossier de la session comptent aussi dans le prix.
-    const facturees = await prisma.dossierPayeur.findMany({
-      where: { factureFormationId: { not: null }, dossier: { trainingSessionId: session.id } },
-      select: {
-        payeurType: true,
-        payeurNom: true,
-        montantAttenduCents: true,
-        factureFormationId: true,
-        factureFormation: { select: SELECT_FACTURE_ENGAGEANTE },
+    if (sessionId === undefined) return true;
+    await prisma.$transaction(
+      async (tx) => {
+        await attendreFacturationSession(tx, sessionId);
+        await ecrireVentilation(tx, dossierId, plafondForce);
       },
-    });
-    const engagees = facturees.filter(estEngagee);
-    const facturesEteintes = facturees
-      .filter((c) => !estEngagee(c))
-      .flatMap((c) => c.factureFormationId ?? []);
-
-    const aReecrire = plafonnerParts(
-      lignes,
-      // Un avoir partiel libère ce qu'il rend : seul le montant encore facturé est engagé.
-      engagees.map((c) => ({
-        payeurType: c.payeurType,
-        payeurNom: c.payeurNom,
-        montantAttenduCents: c.factureFormation
-          ? htFactureNetCents(c.factureFormation)
-          : c.montantAttenduCents,
-      })),
-      session.interEntreprises ? null : session.montantHtCents,
+      { maxWait: 10_000, timeout: 30_000 },
     );
-
-    await prisma.$transaction([
-      // ⚠️ Le `where` EXCLUT les lignes à facture vivante : c'est toute la garde. Il vise la facture
-      // éteinte et non la ligne, qu'une nouvelle facture a pu reprendre depuis la lecture.
-      prisma.dossierPayeur.deleteMany({
-        where: {
-          dossierId,
-          OR: [{ factureFormationId: null }, { factureFormationId: { in: facturesEteintes } }],
-        },
-      }),
-      prisma.dossierPayeur.createMany({
-        data: aReecrire.map((l) => ({ ...l, dossierId })),
-      }),
-    ]);
+    return true;
   } catch (err) {
     console.error("[dossier-financement] reventilation impossible", {
       dossierId,
       err: err instanceof Error ? err.message : String(err),
     });
+    return false;
   }
 }
+
+/** Le recalcul lui-même. Lit et écrit dans `tx`, qui tient déjà la facturation de la session. */
+async function ecrireVentilation(
+  tx: Prisma.TransactionClient,
+  dossierId: string,
+  plafondForce: number | null | "selon_decision",
+): Promise<void> {
+  const dossier = await tx.dossierFinancement.findUnique({
+    where: { id: dossierId },
+    select: {
+      statut: true,
+      montantDemandeCents: true,
+      montantAccordeCents: true,
+      trainingSession: { select: SELECT_SESSION_PAYEURS },
+    },
+  });
+  const session = dossier?.trainingSession;
+  if (!dossier || !session) return;
+  if (
+    plafondForce === "selon_decision" &&
+    dossier.statut !== "refuse" &&
+    dossier.statut !== "accord_recu"
+  ) {
+    return;
+  }
+  const force =
+    plafondForce === "selon_decision" ? (dossier.statut === "refuse" ? 0 : null) : plafondForce;
+
+  const plafond = force ?? dossier.montantAccordeCents ?? dossier.montantDemandeCents;
+
+  const lignes = construireLignesPayeurs(session.enrollments, contexteDepuisSession(session), {
+    plafondFinanceurCents: plafond,
+  });
+
+  // ── 🔴 UNE CRÉANCE DÉJÀ FACTURÉE NE SE REVENTILE PAS ─────────────────────
+  //
+  // Une créance à facture VIVANTE est ENGAGÉE : une pièce comptable est partie, avec un numéro
+  // légal, chez un débiteur nommé. Effacer sa ligne casserait le lien de cette facture ; la
+  // modifier changerait après coup ce qui a été réclamé. On ne redistribue que le reste.
+  //
+  // Annulée, ou éteinte par un avoir total, la facture n'engage plus rien : sa ligne se
+  // reventile comme les autres. Seule la LIGNE part. La facture, ses avoirs et leur
+  // rattachement au dossier (`FactureFormation.dossierFinancementId`) restent.
+  //
+  // Les parts engagées d'un AUTRE dossier de la session comptent aussi dans le prix.
+  const facturees = await tx.dossierPayeur.findMany({
+    where: { factureFormationId: { not: null }, dossier: { trainingSessionId: session.id } },
+    select: {
+      payeurType: true,
+      payeurNom: true,
+      montantAttenduCents: true,
+      factureFormationId: true,
+      factureFormation: { select: SELECT_FACTURE_ENGAGEANTE },
+    },
+  });
+  const engagees = facturees.filter(estEngagee);
+  const facturesEteintes = facturees
+    .filter((c) => !estEngagee(c))
+    .flatMap((c) => c.factureFormationId ?? []);
+
+  const aReecrire = plafonnerParts(
+    lignes,
+    // Un avoir partiel libère ce qu'il rend : seul le montant encore facturé est engagé.
+    engagees.map((c) => ({
+      payeurType: c.payeurType,
+      payeurNom: c.payeurNom,
+      montantAttenduCents: c.factureFormation
+        ? htFactureNetCents(c.factureFormation)
+        : c.montantAttenduCents,
+    })),
+    session.interEntreprises ? null : session.montantHtCents,
+  );
+
+  // ⚠️ Le `where` EXCLUT les lignes à facture vivante : c'est toute la garde. Il vise la facture
+  // éteinte et non la ligne.
+  await tx.dossierPayeur.deleteMany({
+    where: {
+      dossierId,
+      OR: [{ factureFormationId: null }, { factureFormationId: { in: facturesEteintes } }],
+    },
+  });
+  await tx.dossierPayeur.createMany({
+    data: aReecrire.map((l) => ({ ...l, dossierId })),
+  });
+}
+
+/**
+ * Un avoir vient d'annuler cette facture en entier : la part qu'elle engageait redevient libre, et se
+ * partage selon la décision déjà rendue par le financeur (refus : tout à l'entreprise ; accord : le
+ * montant accordé, puis le reste). Dossier sans décision, facture encore vivante ou sans créance :
+ * rien à faire. `false` = le recalcul a échoué, à dire à l'écran.
+ *
+ * À appeler APRÈS la validation de l'avoir, dans aucune transaction : un échec ne doit défaire ni
+ * l'avoir ni son numéro. Une décision enregistrée au même moment se recalcule sous le même verrou :
+ * le dernier passé relit l'avoir ET la décision, quel que soit l'ordre.
+ */
+export async function reventilerApresAvoir(factureId: string): Promise<boolean> {
+  try {
+    const facture = await prisma.factureFormation.findUnique({
+      where: { id: factureId },
+      select: { ...SELECT_FACTURE_ENGAGEANTE, dossierPayeurs: { select: { dossierId: true } } },
+    });
+    if (!facture || factureVivante(facture)) return true;
+    let toutes = true;
+    for (const id of new Set(facture.dossierPayeurs.map((c) => c.dossierId))) {
+      if (!(await reventilerPayeurs(id, "selon_decision"))) toutes = false;
+    }
+    return toutes;
+  } catch (err) {
+    console.error("[dossier-financement] reventilation après avoir impossible", {
+      factureId,
+      err: err instanceof Error ? err.message : String(err),
+    });
+    return false;
+  }
+}
+
+/** Dit à l'écran quand `reventilerApresAvoir` rend `false`. L'avoir, lui, est bien émis. */
+export const AVERTISSEMENT_PARTS_NON_RECALCULEES =
+  "Les parts du dossier de financement n'ont pas pu être recalculées. Ne refacturez pas cette " +
+  "session avant de les avoir vérifiées sur le dossier.";
 
 /**
  * Statuts où les créances ne sont pas encore ENGAGÉES par une facture : la

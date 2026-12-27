@@ -64,6 +64,20 @@ export async function reserverFacturationSession(
   return lignes[0]?.acquis === true;
 }
 
+/**
+ * Le verrou EXCLUSIF, en ATTENDANT son tour (10 s au plus, puis erreur), jusqu'à la fin de `tx`. Pour
+ * une écriture qui n'a personne à qui dire « réessayez » : le recalcul des parts d'un dossier. À
+ * appeler en PREMIER dans une transaction neuve : elle ne tient alors rien que l'émission en cours
+ * puisse attendre, donc aucun interblocage.
+ */
+export async function attendreFacturationSession(
+  tx: Prisma.TransactionClient,
+  sessionId: string,
+): Promise<void> {
+  await tx.$executeRaw`SELECT set_config('lock_timeout', '10s', true)`;
+  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${cleVerrouFactureSession(sessionId)}))`;
+}
+
 export type IssueVerrou<T> = { acquis: true; valeur: T } | { acquis: false };
 
 export async function avecVerrouFactureSession<T>(

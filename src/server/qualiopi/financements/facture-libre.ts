@@ -47,7 +47,10 @@ import { resolveRibFacture } from "@/lib/legal-identity";
 import { destinataireEstPersonnePhysique } from "./destinataire-facture";
 import { resoudreConditions } from "./conditions-client";
 import { factureEteinteParAvoir, ttcCents } from "./facture-vivante";
-import { marquerPaiementRecuSiSoldee } from "@/server/qualiopi/financements/dossier-financement";
+import {
+  marquerPaiementRecuSiSoldee,
+  reventilerApresAvoir,
+} from "@/server/qualiopi/financements/dossier-financement";
 import { preparerTransmissionRemboursementOpco } from "./transmission-remboursement-opco";
 import {
   emettreFaitFacture,
@@ -360,6 +363,16 @@ export interface GenererAvoirResult {
   montantTtcCents: number;
   /** Vrai quand cet avoir a fait passer la facture d'origine `payee`. */
   soldeeParAvoir: boolean;
+  /**
+   * `false` : l'avoir est émis, mais les parts du dossier de financement n'ont pas pu être
+   * recalculées. À dire à l'écran (`AVERTISSEMENT_PARTS_NON_RECALCULEES`).
+   */
+  partsAJour: boolean;
+  /**
+   * Présent seulement avec `options.tx` : recalcule les parts du dossier de financement une fois la
+   * transaction validée. Même sens que `partsAJour`, qui vaut `true` en attendant.
+   */
+  recalculerParts?: () => Promise<boolean>;
   /** Présent seulement avec `options.tx` : produit le PDF (fail-soft) une fois la transaction validée. */
   produirePdf?: () => Promise<string | null>;
 }
@@ -382,7 +395,8 @@ export interface OptionsAvoir {
    * facture, tous ou aucun). L'avoir y est créé sans transaction propre ; le numéro est lu dans cette
    * transaction (les avoirs non validés y sont visibles) ; pas de nouvel essai sur conflit de numéro
    * (la transaction est déjà abandonnée par la base : l'erreur remonte, tout est annulé) ; le PDF n'est
-   * PAS produit ici (rien n'est validé) : l'appelant appelle `produirePdf()` du résultat APRÈS commit.
+   * PAS produit ici (rien n'est validé) : l'appelant appelle `produirePdf()` et `recalculerParts()` du
+   * résultat APRÈS commit.
    */
   tx?: Prisma.TransactionClient;
   avant?: (tx: Prisma.TransactionClient) => Promise<void>;
@@ -490,6 +504,7 @@ export async function genererAvoirFacture(
       montantHtCents: 0,
       montantTtcCents: 0,
       soldeeParAvoir: false,
+      partsAJour: true,
     };
   }
   if (input.montantTtcCents !== undefined && input.montantPartielHtCents !== undefined) {
@@ -767,6 +782,11 @@ export async function genererAvoirFacture(
     await marquerPaiementRecuSiSoldee(origine.dossierFinancementId);
   }
 
+  // Facture annulée en entier : la part du financeur se repartage. Jamais pour un geste commercial.
+  const recalculerParts = async (): Promise<boolean> =>
+    input.gesteCommercial === true ? true : reventilerApresAvoir(origine.id);
+  const partsAJour = options.tx ? true : await recalculerParts();
+
   // PDF APRÈS le create réussi (revue C2) : numéro DB, jamais celui du registre.
   const factureData: FactureData = {
     numero: avoirCree.numero,
@@ -824,6 +844,8 @@ export async function genererAvoirFacture(
       montantHtCents: avoirCree.montantHtCents,
       montantTtcCents: avoirCree.montantTtcCents,
       soldeeParAvoir,
+      partsAJour,
+      recalculerParts,
       produirePdf,
     };
   }
@@ -836,6 +858,7 @@ export async function genererAvoirFacture(
     montantHtCents: avoirCree.montantHtCents,
     montantTtcCents: avoirCree.montantTtcCents,
     soldeeParAvoir,
+    partsAJour,
   };
 }
 

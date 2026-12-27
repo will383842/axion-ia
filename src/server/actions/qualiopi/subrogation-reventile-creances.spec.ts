@@ -39,8 +39,8 @@ const m = vi.hoisted(() => ({
   opcoSubrogationEcrite: false,
 }));
 
-vi.mock("@/lib/prisma", () => ({
-  prisma: {
+vi.mock("@/lib/prisma", () => {
+  const prisma = {
     trainingSession: {
       findUnique: vi.fn(async () => m.avant),
       update: vi.fn(async (a: { data: { opcoSubrogation?: boolean } }) => {
@@ -84,9 +84,11 @@ vi.mock("@/lib/prisma", () => ({
       deleteMany: (a: unknown) => m.deleteMany(a),
       createMany: (a: unknown) => m.createMany(a),
     },
-    $transaction: vi.fn(async (ops: unknown) => ops),
-  },
-}));
+    $executeRaw: vi.fn(async () => 1),
+    $transaction: vi.fn(async (travail: (tx: unknown) => unknown) => travail(prisma)),
+  };
+  return { prisma };
+});
 
 vi.mock("@/server/actions/qualiopi/_guards", () => ({
   requireAdminWrite: vi.fn().mockResolvedValue({ userId: "admin-uuid", role: "super_admin" }),
