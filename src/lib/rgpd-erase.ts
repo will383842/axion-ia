@@ -3760,7 +3760,7 @@ export interface EraseReseauApporteurResult {
    * ⚠️ Nombre à REMONTER à Will par l'appelant : rien n'est supprimé, il décide de la suite.
    */
   connexionsMisesAEcart?: number;
-  /** Présent et vrai : dossier gardé parce que le PDF du contrat manque. ⚠️ À REMONTER à Will. */
+  /** Présent et vrai : dossier gardé parce que le PDF du contrat manque. ⚠️ À signaler à la direction. */
   contratSansPdf?: true;
 }
 
