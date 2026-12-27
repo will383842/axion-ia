@@ -24,6 +24,10 @@
  */
 
 import {
+  viderOriginesVentes,
+  viderOriginesVentesClients,
+} from "@/features/apporteurs-reseau/origine-vente-rgpd";
+import {
   MERCI_STATUT_ECARTE,
   MERCI_STATUTS_ECARTES_LUS,
 } from "@/server/guides-reseau/merci-statut";
@@ -49,6 +53,7 @@ import { ecrireTrace, preparerTrace } from "@/server/email-manuel/trace-effaceme
 import { PERSONNE_EFFACEE } from "@/lib/rgpd-marqueurs";
 import { masquerAdresseDansJetonOp1 } from "@/server/email/opposition-jeton";
 import { neutraliserChangementsEmail } from "@/features/apporteurs-reseau/changement-email-effacement";
+import { MOTIF_EFFACEMENT_RGPD } from "@/features/apporteurs-reseau/prime-challenge";
 import { couperPresentations } from "@/lib/rgpd-presentation-coupure";
 import { neutraliserRappelGarde } from "@/server/equipe/demandes/rappel-garde";
 import { chargeClientAvant, emettreFaitClient } from "@/server/partners-sync/producteurs/client";
@@ -1096,6 +1101,9 @@ export async function eraseClientsForEmail(email: string): Promise<EraseClientsR
     });
     anonymises += 1;
   }
+  // Origine des ventes d'apporteurs (lot 5-C1) : preuve et motif, texte libre, peuvent nommer le contact. Vidés
+  // aussi sur une fiche retenue : ce ne sont pas des pièces comptables.
+  await viderOriginesVentesClients(fiches.map((c) => c.id));
 
   return { anonymises, retenusObligationComptable: retenus.length };
 }
@@ -2965,17 +2973,22 @@ export const EXCEPTIONS_EFFACEMENT_DOSSIER: ReadonlyArray<{
     // M-CH1 (2026-12-26) : table créée par migration seule ; le traitement réel vient avec son écrivain.
     modele: "ChallengePrimeVersement",
     motif:
-      "table sans écrivain : versement d'une prime de challenge, pièce d'argent à conserver (art. L.123-22 du code de commerce).",
+      "versement d'une prime de challenge : pièce d'argent à conserver (art. L.123-22 du code de commerce) ; la ligne ne porte ni nom ni coordonnée.",
   },
   {
     modele: "VenteOrigine",
     motif:
-      "table sans écrivain : origine d'une vente, rattachée à une facture et conservée avec elle (art. L.123-22 du code de commerce).",
+      "origine d'une vente, rattachée à une facture et conservée avec elle (art. L.123-22 du code de commerce) ; à l'effacement de l'apporteur, la preuve et le motif (texte libre) sont vidés.",
   },
   {
     modele: "ChallengeHistorique",
     motif:
-      "journal en ajout seul des écritures des challenges : aucune donnée d'apporteur à ce jour (identifiants d'administrateur), conservé comme preuve d'une pièce d'argent (art. L.123-22 du code de commerce).",
+      "journal en ajout seul des écritures sur une prime, une vente, un réglage ou une enveloppe (identifiants, champs changés, motif pris dans une liste fermée : aucun nom ni texte libre), preuve d'une pièce d'argent (art. L.123-22 du code de commerce).",
+  },
+  {
+    modele: "ChallengeEnveloppe",
+    motif:
+      "budget annuel d'un bloc de primes : un montant global, aucune donnée d'apporteur (identifiant interne de l'auteur et motif sans nom).",
   },
   // M-CH2 (2026-12-26) : quatre tables créées par migration seule ; le traitement réel vient avec leur écrivain.
   {
@@ -3964,6 +3977,42 @@ export async function eraseReseauApporteurForEmail(
   } catch (err) {
     // Table pas encore migrée (fenêtre app/worker) : rien à mettre à l'écart.
     if ((err as { code?: unknown } | null)?.code !== "P2021") throw err;
+  }
+  // Origine de ses ventes (lot 5-C1) : la ligne reste avec la facture ; preuve et motif sont vidés.
+  await viderOriginesVentes(a.id);
+  // Compléments encore à valider : mis à l'écart de même (versés ou engagés : pièces d'argent, gardés). Une prime
+  // déjà validée reste due telle quelle, et porte la marque de l'effacement : le constat ne crée ensuite plus aucun
+  // complément de lui-même, il alerte l'équipe une fois et une personne décide.
+  try {
+    const primes = await prisma.challengePrime.findMany({
+      where: { apporteurId: a.id },
+      select: { id: true, statut: true, motif: true },
+    });
+    for (const p of primes) {
+      if (p.statut !== "validee" && p.statut !== "a_reprendre") continue;
+      if ((p.motif ?? "").includes(MOTIF_EFFACEMENT_RGPD)) continue;
+      await prisma.challengePrime.updateMany({
+        where: { id: p.id },
+        // Ajoutée à la fin : le début du motif dit au constat si la prime a été gardée.
+        data: {
+          motif: p.motif
+            ? `${p.motif.slice(0, 280)} (${MOTIF_EFFACEMENT_RGPD})`
+            : MOTIF_EFFACEMENT_RGPD,
+        },
+      });
+    }
+    if (primes.length > 0)
+      await prisma.challengePrimeVersement.updateMany({
+        where: {
+          primeId: { in: primes.map((p) => p.id) },
+          statut: "a_valider",
+          commissionId: null,
+        },
+        data: { statut: "refusee", motif: MOTIF_EFFACEMENT_RGPD, decideeAt: new Date() },
+      });
+  } catch (err) {
+    const code = (err as { code?: unknown } | null)?.code;
+    if (code !== "P2021" && code !== "P2022") throw err;
   }
   // Opposition « réseau » (`apporteur_reseau_opposition`) : GARDÉE, dossier conservé ou non. Motif : c'est la
   // preuve que la personne a refusé l'animation du réseau, et la ligne ne porte ni nom ni adresse (identifiant,

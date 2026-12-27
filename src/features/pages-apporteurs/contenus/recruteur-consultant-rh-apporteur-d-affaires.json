@@ -1,0 +1,281 @@
+{
+  "slug": "recruteur-consultant-rh-apporteur-d-affaires",
+  "misAJour": "2026-12-27",
+  "titre": "Recruteur ou consultant RH : devenir apporteur d'affaires ?",
+  "description": "Recruteur ou consultant RH : quand un poste manque ou change, présenter l'entreprise à Axion-IA.com sans sortir de votre mission.",
+  "h1": "Recruteur ou consultant RH : devenir apporteur d'affaires ?",
+  "h1Accent": "apporteur",
+  "reponse": "Oui, un recruteur ou un consultant RH peut le devenir. Vous rencontrez des dirigeants quand un poste manque ou change, et c'est souvent là que la question de l'organisation se pose.",
+  "chapo": "Le moment de l'embauche ouvre des conversations qu'un catalogue ne provoque pas.",
+  "fil": "Recruteur ou consultant RH",
+  "illustration": {
+    "nom": "chemin",
+    "mots": ["Un poste à pourvoir", "Une autre question", "Une personne à citer"],
+    "taille": "pme"
+  },
+  "sections": [
+    {
+      "id": "embauche",
+      "intertitre": "Pourquoi l'embauche ouvre-t-elle le sujet ?",
+      "accent": "embauche",
+      "fond": "sable",
+      "bloc": {
+        "type": "coches",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "a effectivement rencontré ou joint un"
+          }
+        ],
+        "points": [
+          "Au brief de poste, le dirigeant décrit la journée type, avec ses doubles saisies et ses fichiers envoyés de main en main.",
+          "Quand une équipe peine à recruter, on cherche aussi à soulager ceux qui restent.",
+          "Un départ en retraite oblige à écrire des méthodes que personne n'avait notées."
+        ]
+      }
+    },
+    {
+      "id": "vacant",
+      "intertitre": "Que dire quand un poste reste vacant ?",
+      "accent": "vacant",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "promesse sur les prix, les délais, les résultats"
+          }
+        ],
+        "paragraphes": [
+          "Ne liez jamais la journée à une baisse d'effectif : elle sert à comprendre où le temps se perd et à former les personnes en place.",
+          "Vous pouvez dire simplement qu'un regard extérieur sur l'organisation peut rendre le poste plus tenable, sans rien promettre sur ce qu'il en sortira."
+        ]
+      }
+    },
+    {
+      "id": "regard",
+      "intertitre": "Qu'avez-vous sous les yeux que personne d'autre n'observe ?",
+      "accent": "observe",
+      "fond": "peche",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "a effectivement rencontré ou joint un"
+          }
+        ],
+        "paragraphes": [
+          "Vous lisez les fiches de poste d'entreprises différentes. Les mêmes corvées de bureau reviennent sous des intitulés variés, et vous le remarquez avant que le dirigeant fasse le rapprochement."
+        ]
+      }
+    },
+    {
+      "id": "gestes",
+      "intertitre": "Comment se passe la présentation d'un client ?",
+      "accent": "client",
+      "fond": "sable",
+      "bloc": {
+        "type": "frise",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "La réservation naît de la **déclaration** de l'entreprise"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Il renvoie toute question de cette nature à la Société"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "L'Apporteur ne perçoit de l'entreprise qu'il déclare aucune rémunération"
+          }
+        ],
+        "etapes": [
+          {
+            "titre": "Attendre la fin du brief",
+            "texte": "Terminez votre mission, puis abordez la question de l'organisation comme un sujet à part."
+          },
+          {
+            "titre": "Dire qui vous recommandez",
+            "texte": "Nommez Axion-IA.com et La Journée IA, et précisez que vous serez payé si le client achète."
+          },
+          {
+            "titre": "Enregistrer l'établissement",
+            "texte": "La fiche part de votre lien personnel, avec le nom de la personne jointe."
+          },
+          {
+            "titre": "Laisser répondre",
+            "texte": "Prix, contenu et calendrier relèvent de la société, qui est seule habilitée à en parler."
+          }
+        ]
+      }
+    },
+    {
+      "id": "limite",
+      "intertitre": "Quelle limite garder avec votre mission de recrutement ?",
+      "accent": "limite",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "offre",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "à l'exception des seules informations"
+          }
+        ],
+        "paragraphes": [
+          "La Journée IA est menée chez le client par Axion-IA.com : audit puis formation des équipes. Elle ne fait pas partie de vos honoraires et ne se facture pas avec eux.",
+          "Les candidats, leurs dossiers et vos évaluations restent hors de la conversation. Seuls comptent l'établissement et la personne que vous avez rencontrée."
+        ]
+      }
+    },
+    {
+      "id": "clients",
+      "intertitre": "Chez quels employeurs la question de l'embauche se pose-t-elle ?",
+      "accent": "embauche",
+      "fond": "peche",
+      "bloc": {
+        "type": "exemples",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.3"
+          }
+        ],
+        "exemples": [
+          {
+            "titre": "Un transporteur frigorifique",
+            "texte": "Vous cherchez un exploitant ; l'équipe en place saisit les tournées dans deux outils.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Une mutuelle",
+            "texte": "Vous l'aidez à remplacer un gestionnaire, et les réponses aux adhérents se rédigent une par une.",
+            "taille": "association-collectivite"
+          }
+        ]
+      }
+    },
+    {
+      "id": "argent",
+      "intertitre": "Que touchez-vous quand le client paie ?",
+      "accent": "paie",
+      "fond": "mocha",
+      "bloc": {
+        "type": "formule",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.2"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Forfait de 500 € HT par Journée IA"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**15 % du montant hors taxes facturé** : (a) des frais de mise en service"
+          }
+        ],
+        "forme": "longue"
+      }
+    }
+  ],
+  "questionsIntertitre": "Que se demande un recruteur avant de signer ?",
+  "questions": [
+    {
+      "question": "Mon client est aussi celui qui me paie des honoraires : est-ce compatible ?",
+      "reponse": "Il faut le signaler à Axion-IA.com comme une relation d'affaires. Vos honoraires de recrutement restent les vôtres ; la recommandation n'est pas facturée au client.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Il informe la Société de toute relation d'affaires ou"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "L'Apporteur ne perçoit de l'entreprise qu'il déclare aucune rémunération"
+        }
+      ]
+    },
+    {
+      "question": "Suis-je tenu de rendre compte de mes entretiens avec lui ?",
+      "reponse": "Non. Aucun compte rendu d'activité n'est demandé, en dehors des informations d'identification de la déclaration.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**Aucun compte rendu d'activité ne lui est demandé**"
+        }
+      ]
+    },
+    {
+      "question": "Mon cabinet a une clause d'exclusivité avec ce client : que faire ?",
+      "reponse": "Vérifiez-la avant tout. En signant, vous déclarez que votre activité d'apporteur ne contrevient à aucune clause de non-concurrence ni d'exclusivité.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "ni à un statut ou à une réglementation professionnelle"
+        }
+      ]
+    }
+  ],
+  "liens": [
+    {
+      "type": "page",
+      "slug": "consultant-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "coach-de-dirigeants-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "situation-type-consultant"
+    },
+    {
+      "type": "site",
+      "href": "/fr/journee-ia",
+      "libelle": "La page de La Journée IA"
+    }
+  ],
+  "appel": {
+    "intertitre": "Un poste difficile à pourvoir en ce moment ?",
+    "accent": "pourvoir",
+    "texte": "Venez en parler en rendez-vous, puis décidez si la présentation a du sens."
+  },
+  "avantages": []
+}

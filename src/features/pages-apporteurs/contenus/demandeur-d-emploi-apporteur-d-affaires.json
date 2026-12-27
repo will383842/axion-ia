@@ -1,0 +1,283 @@
+{
+  "avantages": [],
+  "misAJour": "2026-12-27",
+  "slug": "demandeur-d-emploi-apporteur-d-affaires",
+  "titre": "Un demandeur d'emploi peut-il devenir apporteur d'affaires ?",
+  "description": "Inscrit à France Travail et intéressé par l'apport d'affaires : déclaration mensuelle, SIREN actif, et une commission seulement après paiement du client.",
+  "h1": "Un demandeur d'emploi peut-il devenir apporteur d'affaires ?",
+  "h1Accent": "demandeur",
+  "reponse": "Oui, sous conditions : il faut une structure avec un SIREN actif, et déclarer l'activité à France Travail. Ce n'est pas un revenu rapide, car une commission n'arrive qu'après le paiement du client.",
+  "chapo": "Avant de commencer, posez vos questions à votre conseiller : votre dossier est le seul qui compte pour vos droits.",
+  "fil": "En recherche d'emploi",
+  "illustration": {
+    "nom": "table",
+    "mots": ["Démarche", "Structure", "Délai"],
+    "taille": "pme"
+  },
+  "sections": [
+    {
+      "id": "declarer",
+      "intertitre": "Que faut-il déclarer à France Travail ?",
+      "accent": "déclarer",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "coches",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Aucun versement ne peut intervenir sans numéro SIREN valide **et actif**"
+          }
+        ],
+        "points": [
+          "Cumuler des allocations et une activité indépendante est possible sous conditions.",
+          "Les revenus de cette activité se déclarent en principe chaque mois à France Travail.",
+          "Parlez-en à votre conseiller avant de créer quoi que ce soit, et notez sa réponse.",
+          "Demandez quel effet une activité indépendante aurait sur votre propre situation.",
+          "Créez ensuite une structure : le contrat ne se signe pas sans SIREN actif."
+        ]
+      }
+    },
+    {
+      "id": "chemin",
+      "intertitre": "Quand arrive une première commission ?",
+      "accent": "commission",
+      "fond": "sable",
+      "chapo": "Plusieurs étapes séparent votre conversation d'une somme reçue, et aucune n'est entre vos seules mains.",
+      "bloc": {
+        "type": "frise",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**4.3 — Paiement partiel.** Aucune part de commission n'est due au titre d'un paiement partiel"
+          }
+        ],
+        "etapes": [
+          {
+            "titre": "Un échange",
+            "texte": "Vous parlez à un responsable que vous connaissez, et vous lui demandez s'il souhaite être recontacté."
+          },
+          {
+            "titre": "Une commande",
+            "texte": "S'il y donne suite, il commande sa journée auprès d'Axion-IA.com, à son propre rythme."
+          },
+          {
+            "titre": "Une réalisation",
+            "texte": "La prestation a lieu puis fait l'objet d'une facture, sans que vous ayez à intervenir."
+          },
+          {
+            "titre": "Un paiement complet",
+            "texte": "La commission est due quand le client a payé toute sa facture, et pas avant."
+          }
+        ]
+      }
+    },
+    {
+      "id": "offre",
+      "intertitre": "Qu'avez-vous à proposer à vos contacts ?",
+      "accent": "contacts",
+      "fond": "peche",
+      "bloc": {
+        "type": "offre",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "L'Apporteur supporte seul ses frais. Il ne perçoit aucune rémunération fixe"
+          }
+        ],
+        "paragraphes": [
+          "Vous signalez La Journée IA, une journée tenue dans l'entreprise. Vous n'avez rien à vendre : Axion-IA.com échange ensuite avec la direction.",
+          "Il n'y a ni droit d'entrée ni objectif à tenir. En contrepartie, aucune somme fixe ne vous est payée, et vos dépenses restent à votre charge."
+        ]
+      }
+    },
+    {
+      "id": "montant",
+      "intertitre": "Combien prévoit le contrat ?",
+      "accent": "prévoit",
+      "fond": "ivoire",
+      "chapo": "Ces montants ne sont pas un salaire : ils dépendent entièrement des commandes payées.",
+      "bloc": {
+        "type": "formule",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.2"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Aucun versement ne peut intervenir sans numéro SIREN valide **et actif**"
+          }
+        ],
+        "forme": "courte"
+      }
+    },
+    {
+      "id": "urgence",
+      "intertitre": "Pourquoi ce n'est pas une réponse à un besoin urgent ?",
+      "accent": "urgent",
+      "fond": "sable",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**4.3 — Paiement partiel.** Aucune part de commission n'est due au titre d'un paiement partiel"
+          }
+        ],
+        "paragraphes": [
+          "Une facture à payer ce mois-ci ne peut pas reposer sur cette activité : aucune date ne peut vous être annoncée d'avance, et rien ne dit qu'une entreprise commandera.",
+          "Traitez-la comme un complément possible, à côté de vos recherches, et non à leur place. Ceci est une information générale, pas un conseil."
+        ]
+      }
+    },
+    {
+      "id": "cas",
+      "intertitre": "Qui connaissez-vous à présenter ?",
+      "accent": "présenter",
+      "fond": "ivoire",
+      "chapo": "Partez des personnes que vous avez réellement rencontrées, pas d'un fichier acheté ou recopié.",
+      "bloc": {
+        "type": "exemples",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "L'Apporteur ne déclare que des entreprises dont il a effectivement rencontré ou joint un représentant."
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2-11.ts",
+            "citation": "la propre entreprise de l'Apporteur, au sens de l'article 4.5 ter, ou son employeur"
+          }
+        ],
+        "exemples": [
+          {
+            "titre": "Un fabricant de pièces plastiques",
+            "texte": "Ancien responsable commercial entre deux postes, vous y avez gardé un contact au service achats.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Une société de transport frigorifique",
+            "texte": "Son dirigeant vous a rencontré au club de sport, hors de toute activité professionnelle.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Une petite menuiserie",
+            "texte": "Un proche la gère et passe ses soirées à chiffrer des chantiers.",
+            "taille": "petite",
+            "artisan": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "sources",
+      "intertitre": "Où poser vos questions, et quoi lire ?",
+      "accent": "lire",
+      "fond": "peche",
+      "bloc": {
+        "type": "sites-officiels",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          }
+        ],
+        "sites": [
+          {
+            "nom": "Allocations et activité indépendante",
+            "adresse": "https://entreprendre.service-public.gouv.fr/vosdroits/F36613",
+            "texte": "La fiche publique sur le cumul, avec ses conditions."
+          },
+          {
+            "nom": "France Travail : créer une entreprise",
+            "adresse": "https://www.francetravail.fr/candidat/je-creereprends-une-entreprise.html",
+            "texte": "La rubrique de l'organisme pour les créateurs inscrits."
+          }
+        ]
+      }
+    }
+  ],
+  "questionsIntertitre": "Quelles questions se poser avant de se lancer ?",
+  "questions": [
+    {
+      "question": "Mes allocations seront-elles modifiées ?",
+      "reponse": "Seul votre conseiller peut le dire pour votre dossier. Ne supposez rien et ne comptez pas sur un calcul trouvé en ligne : demandez-lui avant de commencer.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.3"
+        }
+      ]
+    },
+    {
+      "question": "Faut-il payer pour entrer dans le réseau ?",
+      "reponse": "Non, aucun droit d'entrée n'est demandé. Vos frais personnels, eux, restent entièrement les vôtres.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "n'est redevable d'aucun droit d'entrée ni d'aucune contribution"
+        }
+      ]
+    }
+  ],
+  "liens": [
+    {
+      "type": "page",
+      "slug": "reconversion-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "vivre-de-l-apport-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "creer-une-micro-entreprise-apporteur-d-affaires"
+    }
+  ],
+  "appel": {
+    "intertitre": "Envie de comprendre avant de vous engager ?",
+    "accent": "comprendre",
+    "texte": "Lors d'un rendez-vous, nous lisons le contrat avec vous, sans rien vous faire signer."
+  },
+  "droit": [
+    {
+      "phrase": "Cumuler des allocations et une activité indépendante est possible sous conditions.",
+      "adresseOfficielle": "https://entreprendre.service-public.gouv.fr/vosdroits/F36613",
+      "luLe": "2026-12-27",
+      "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
+    },
+    {
+      "phrase": "Les revenus de cette activité se déclarent en principe chaque mois à France Travail.",
+      "adresseOfficielle": "https://entreprendre.service-public.gouv.fr/vosdroits/F36613",
+      "luLe": "2026-12-27",
+      "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
+    }
+  ]
+}

@@ -49,7 +49,7 @@ const MAX_PHRASE = 300;
 const court = (t: string): string => (t.length > MAX_PHRASE ? `${t.slice(0, MAX_PHRASE)}…` : t);
 const sansEspaces = (t: string): string => t.replace(/\s+/g, " ").trim();
 
-const sansAccents = (t: string): string =>
+export const sansAccents = (t: string): string =>
   t
     .toLowerCase()
     .normalize("NFD")
@@ -363,7 +363,7 @@ const CERTIFICATION_OBTENUE =
   /\b(?:nous avons|(?:axion-?ia(?:\.com)?|notre (?:cabinet|equipe|organisme|entreprise)(?: de formation)?) a)\s+(?:(?:officiellement|bien|recemment|aussi|egalement)\s+)?(?:obtenu|decroche|recu)\s+(?:(?:la|le|une|un|notre)\s+|l')?(?:certification|agrement|label|accreditation|homologation)\b/;
 
 /** Phrases lisibles d'un champ : une fin de bloc coupe la phrase. */
-function phrasesDe(html: string): string[] {
+export function phrasesDe(html: string): string[] {
   return texteDe(
     html.replace(/<\/(?:h[1-6]|p|li|td|th|tr|dd|dt|blockquote|div|section)\s*>/gi, "$&. "),
   )

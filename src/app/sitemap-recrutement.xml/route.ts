@@ -16,6 +16,8 @@ import {
   APPORTEUR_JOB_POSTING_DATE_POSTED,
   COMMERCIAL_OFFER_DATE_POSTED,
 } from "@/content/recrutement/dates";
+import { entreesPlan } from "@/features/pages-apporteurs/plan-et-llms";
+import { etatEffectifPages } from "@/features/pages-apporteurs/vagues/etat-effectif";
 import { SITE_URL } from "@/lib/seo";
 
 export const dynamic = "force-static";
@@ -42,7 +44,16 @@ export async function GET(): Promise<Response> {
     // 2026-11-09 elle affiche la même offre que la page principale, en `noindex, follow`.
   ];
 
-  const urls = entries
+  // Guides des apporteurs : les pages du code et celles ouvertes en base. Base illisible sans lecture précédente :
+  // on lève, et la version déjà servie est conservée.
+  const guides = (await entreesPlan(await etatEffectifPages())).map(({ loc, lastmod }) => ({
+    path: loc.slice(`${SITE_URL}/fr`.length),
+    priority: "0.7",
+    freq: "monthly",
+    lastmod,
+  }));
+
+  const urls = [...entries, ...guides]
     .map((e) => {
       const loc = `${SITE_URL}/fr${e.path}`;
       return `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${e.lastmod}</lastmod>\n    <changefreq>${e.freq}</changefreq>\n    <priority>${e.priority}</priority>\n  </url>`;

@@ -30,3 +30,11 @@ export function estARelire(e: {
 export function filtreARelire(): Prisma.ContentGenJobWhereInput {
   return { status: "needs_review", reviewQueue: { is: { status: "pending" } } };
 }
+
+/** Fiches en attente dont le job est en quarantaine : « Bloqués », pour le super_admin. */
+export function filtreQuarantaineARelire(): Prisma.ContentGenJobWhereInput {
+  return {
+    status: { in: ["quarantined_critical", "quarantined_factcheck"] },
+    reviewQueue: { is: { status: "pending" } },
+  };
+}

@@ -1,6 +1,7 @@
 // Export art. 15 du réseau d'apporteurs : module à part de `rgpd-dossier-client.ts`, car
 // ses colonnes sont chiffrées par `encryptPii` (formulaire), pas par `chiffrer-parole`.
 
+import { lireOriginesVentes } from "@/features/apporteurs-reseau/origine-vente-rgpd";
 import {
   estTableAbsente,
   estTableOuColonneAbsente,
@@ -125,6 +126,26 @@ export interface ExportReseauApporteur {
       readonly fenetreDebutLe?: Date;
       readonly fenetreFinLe?: Date;
       readonly fenetrePaiementJusquAu?: Date;
+    }>;
+    /** Origine de ses ventes (trouvée par lui ou par Axion) et les écritures qui l'ont changée. */
+    readonly originesVentes?: ReadonlyArray<{
+      readonly origine: string;
+      readonly preuve: string | null;
+      readonly motif: string | null;
+      readonly poseeLe: Date;
+      readonly historique: ReadonlyArray<{
+        readonly avant: unknown;
+        readonly apres: unknown;
+        readonly evenement: string | null;
+        readonly le: Date;
+      }>;
+    }>;
+    /** Versements de ses primes à plusieurs niveaux (niveau, montant HT, statut, date). */
+    readonly versementsChallenge?: ReadonlyArray<{
+      readonly palierRang: number;
+      readonly montantHtCents: number;
+      readonly statut: string;
+      readonly creeLe: Date;
     }>;
     /**
      * Ses « présenter un contact » : date, origine et coupure du lien. Jamais l'identité de la personne présentée
@@ -438,6 +459,25 @@ const SELECTION_FICHE = {
 const MASQUE_CLIENT = "[masqué]";
 const MASQUE_PERSONNE_JOINTE = "[masquée]";
 
+/** Les versements de ses primes (niveaux). Table pas encore migrée : liste vide. */
+async function lireVersementsDeChallenge(apporteurId: string) {
+  try {
+    const primes = await prisma.challengePrime.findMany({
+      where: { apporteurId },
+      select: { id: true },
+    });
+    if (primes.length === 0) return [];
+    return await prisma.challengePrimeVersement.findMany({
+      where: { primeId: { in: primes.map((p) => p.id) } },
+      orderBy: { creeAt: "asc" },
+      select: { palierRang: true, montantHtCents: true, statut: true, creeAt: true },
+    });
+  } catch (e) {
+    if (estTableOuColonneAbsente(e)) return [];
+    throw e;
+  }
+}
+
 /**
  * Ses primes de challenge. Table pas encore migrée (fenêtre app/worker) : liste vide ; colonnes des
  * paliers pas encore migrées : les primes sans elles.
@@ -727,6 +767,8 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
     : [];
   // Primes de challenge (lot I, #2464) : table pas encore migrée (fenêtre app/worker) : liste vide.
   const primes = a ? await lirePrimesDeChallenge(a.id) : [];
+  const originesVentes = a ? await lireOriginesVentes(a.id) : [];
+  const versements = a ? await lireVersementsDeChallenge(a.id) : [];
   // Pages des collaborateurs (M1a) : tables pas encore migrées (fenêtre app/worker) : `null`.
   const brouillon = a
     ? await Promise.resolve(
@@ -915,6 +957,17 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
                 preuve: preuveDeChoix(accordProvisoire.preuve),
               }
             : null,
+          ...(originesVentes.length > 0 ? { originesVentes } : {}),
+          ...(versements.length
+            ? {
+                versementsChallenge: versements.map((v) => ({
+                  palierRang: v.palierRang,
+                  montantHtCents: v.montantHtCents,
+                  statut: v.statut,
+                  creeLe: v.creeAt,
+                })),
+              }
+            : {}),
           annoncesChallenge: annonces.map((x) => ({ issue: x.issue, creeLe: x.creeAt })),
           primesChallenge: primes.map((p) => ({
             statut: p.statut,
