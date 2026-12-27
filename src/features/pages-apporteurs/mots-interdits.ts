@@ -28,7 +28,8 @@ const SUPPLEMENT: ReadonlyArray<{ nom: string; motif: RegExp }> = [
     motif:
       /(?<!\p{L})vers(e|es|er|é|ée|és|ées|ement|ements|ent|ons|ez|era|eras|erai|erons|erez|eront|erait|eraient)(?!\p{L})/iu,
   },
-  { nom: "émoji", motif: /\p{Extended_Pictographic}/u },
+  // ©, ® et ™ sont des signes typographiques, pas des émojis.
+  { nom: "émoji", motif: /(?![©®™])\p{Extended_Pictographic}/u },
   { nom: "TPE", motif: /(?<!\p{L})TPE(?!\p{L})/iu },
   { nom: "parrainage", motif: /parrain/i },
   { nom: "montant de prime", motif: /(prime|challenge)s?[^.?]{0,60}?(\{\{|\d[\d\s]*€|€)/i },

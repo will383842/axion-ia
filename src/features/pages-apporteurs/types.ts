@@ -148,7 +148,7 @@ export const pageSchema = z
         nom: texte,
         mots: z.array(texte).optional(),
         /** Taille de l'entreprise dessinée : jamais « petite » (F.11). */
-        taille: z.enum(TAILLES).optional(),
+        taille: z.enum(TAILLES),
       })
       .strict(),
     sections: z.array(sectionSchema).min(2),
