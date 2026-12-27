@@ -4,6 +4,7 @@
  * Seulement celles dont elle est participante, sur sa fiche. Ni objet, ni lieu, ni lien, ni participant
  * n'est lu. `null` : accès retiré ; une panne lève (contrat de `types.ts`).
  */
+import { HORS_RENCONTRES_DE_TEST } from "@/features/dossier-client/client-test";
 import { prisma } from "@/lib/prisma";
 
 import type { MembreConnecte } from "../acces/session";
@@ -26,7 +27,7 @@ export async function lireMesRencontres(
     where: {
       clientId: membre.clientId,
       rattachementStatut: "valide",
-      estTestInterne: false,
+      ...HORS_RENCONTRES_DE_TEST,
       fusionneeDansId: null,
       debutPrevu: { gte: debutDuJourParis(maintenant) },
       // `statut` reste nul tant que le lien Calendly vit : l'annulation se lit alors chez Calendly.
