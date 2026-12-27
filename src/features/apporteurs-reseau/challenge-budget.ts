@@ -86,6 +86,8 @@ export interface Vente {
   /** Part des Journées dans le prix du devis (0 à 1) : partage la commission, même si tout est remboursé. */
   partJournees: number;
   journees: number;
+  /** Une ligne du devis n'a pas de prix : la part des Journées n'est pas connue. */
+  prixManquant?: true;
 }
 
 export interface Chiffres {
@@ -293,6 +295,7 @@ export async function lireArgent(): Promise<{
       partJournees:
         prevues > 0 ? (prix > 0 ? (netDesJournees(duDevis!.lignes, prix) ?? prix) / prix : 1) : 0,
       // Rapporté au prix du devis : une facture remboursée puis refaite ne double pas le brut.
+      ...(prevues > 0 && netDesJournees(duDevis!.lignes, net) === null && { prixManquant: true }),
       journees:
         duDevis === undefined
           ? 0

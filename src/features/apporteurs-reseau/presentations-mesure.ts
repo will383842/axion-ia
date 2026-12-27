@@ -76,6 +76,7 @@ export interface MesurePresentations {
 const MOTIFS = {
   peu: `Moins de ${PRESENTES_MINIMUM} personnes présentées avec une Journée et ${RECUL_MOIS} mois de recul.`,
   cout: "Le coût de production d'une Journée n'est pas réglé.",
+  prix: "Une ligne de devis n'a pas de prix.",
   montant: "Des commissions n'ont pas encore de montant.",
   vert: "Les Journées des personnes présentées couvrent leurs commissions, leurs primes et leur coût.",
   rouge:
@@ -88,11 +89,14 @@ const MOTIFS = {
 export function jugerPresentes(e: {
   chiffres: ChiffresPresentes;
   nbAQualifier: number;
+  /** Une vente avec Journée dont le devis a une ligne sans prix. */
+  prixManquant?: boolean;
 }): IndicateurPresentations {
   const c = e.chiffres;
   const dire = (etat: EtatIndicateur, motif: string) => ({ etat, motif });
   if (c.avecJournee < PRESENTES_MINIMUM) return dire("pas_assez_de_recul", MOTIFS.peu);
   if (c.resultatJourneesCents === null) return dire("pas_assez_de_recul", MOTIFS.cout);
+  if (e.prixManquant) return dire("pas_assez_de_recul", MOTIFS.prix);
   const manque = -c.resultatJourneesCents;
   // Un montant manquant ne fait que creuser le manque : « rouge » reste certain, « vert » non.
   if (manque > 0 && c.complementairesHtCents < manque) return dire("rouge", MOTIFS.rouge);
@@ -269,6 +273,12 @@ async function mesurerGroupe(
     commandes.set(v.commande, v.journees);
     journeesDe.set(l.apporteurId, commandes);
   }
+  const prixManquant = siennes.some(
+    (l) =>
+      l.statut !== "annulee" &&
+      l.statut !== "retenue" &&
+      a.ventes.get(l.factureId)!.prixManquant === true,
+  );
   const totaux = [...journeesDe.values()].map((c) => [...c.values()].reduce((s, j) => s + j, 0));
 
   // Leurs primes, et celles que leur présentation a fait naître (chez qui les a présentées).
@@ -303,7 +313,11 @@ async function mesurerGroupe(
     presentes: ids.size,
     // Trop peu de personnes avec une Journée : l'argent affiché serait le leur.
     chiffres: resume.avecJournee < PRESENTES_MINIMUM ? null : resume,
-    indicateur: jugerPresentes({ chiffres: resume, nbAQualifier: chiffres.nbAQualifier }),
+    indicateur: jugerPresentes({
+      chiffres: resume,
+      nbAQualifier: chiffres.nbAQualifier,
+      prixManquant,
+    }),
   };
 }
 

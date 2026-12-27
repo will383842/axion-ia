@@ -202,6 +202,40 @@ describe.skipIf(!jetable)("mesures des présentations sur Postgres réel", () =>
     expect(texte).not.toContain("Exemple");
   });
 
+  it("vente commissionnée, Journée et accompagnement sans prix : aucun verdict", async () => {
+    const vendre = async (autreHtCents: number, prixConnu: boolean) => {
+      const factureId = await facture(clients[0]!, 100_000 + autreHtCents, 1);
+      const f = (await prisma.factureFormation.findUnique({ where: { id: factureId } }))!;
+      await prisma.devis.update({
+        where: { id: f.devisId! },
+        data: {
+          lignes: [
+            {
+              offreCode: "journee-ia",
+              designation: "Journée IA",
+              quantite: 1,
+              prixUnitaireHtCents: 100_000,
+            },
+            {
+              designation: "Accompagnement",
+              quantite: 1,
+              ...(prixConnu && { prixUnitaireHtCents: autreHtCents }),
+            },
+          ],
+        },
+      });
+      const c = await commission(presentes[1]!, factureId, (100_000 + autreHtCents) / 5);
+      const { etat } = (await lire()).ensemble.indicateur;
+      await prisma.commissionApporteur.delete({ where: { id: c.id } });
+      await prisma.factureFormation.delete({ where: { id: factureId } });
+      return etat;
+    };
+    expect(await vendre(120_000, true)).toBe("a_trancher");
+    // Sans le prix, tout passerait en Journées : « rouge » puis « vert », tous deux faux.
+    expect(await vendre(120_000, false)).toBe("pas_assez_de_recul");
+    expect(await vendre(400_000, false)).toBe("pas_assez_de_recul");
+  });
+
   it("présentation coupée, personne effacée : elles ne comptent pas", async () => {
     for (const [plus, fiche] of [
       [{ coupeLe: new Date() }, {}],
