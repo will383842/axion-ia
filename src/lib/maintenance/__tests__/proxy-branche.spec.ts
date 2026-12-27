@@ -7,7 +7,7 @@
  */
 import { unstable_doesMiddlewareMatch as proxyConcerne } from "next/experimental/testing/server";
 import { NextRequest } from "next/server";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("next-auth", () => ({
   default: () => ({
@@ -71,9 +71,18 @@ function regler(maintenance: string | undefined): void {
   vi.stubEnv("MAINTENANCE_SITE", maintenance);
 }
 
+// Le proxy lit la liste des articles retirés : jamais d'appel réseau depuis les tests.
+beforeEach(() => {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async () => new Response("")),
+  );
+});
+
 afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
   vi.doUnmock("@/lib/maintenance/reponse");
   vi.resetModules();
 });
