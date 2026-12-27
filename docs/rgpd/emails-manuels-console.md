@@ -99,6 +99,8 @@ Inventaire du 27/12/2026, fait en lisant toutes les colonnes de `prisma/schema.p
 
 Une ligne sans empreinte (demande, candidature, changement d'apporteur) est relue en clair pour recalculer la sienne. Une adresse ou une empreinte neutralisée ne relie jamais deux personnes. Adresse illisible, lignes trop nombreuses ou lecture impossible : refus.
 
+`rgpd_demandes` (demandes des stagiaires) est lue à la composition et au départ, sans rien écrire : suppression demandée ou traitée = refus ; demande d'accès ou suppression refusée = pas de blocage ; type ou état inconnu, ou lecture impossible = refus (`src/server/email-manuel/suppression-stagiaire.ts`).
+
 **Écartées**, avec la raison :
 
 | Colonnes                                                                                                                                                                                     | Raison                                                                                                             |
@@ -127,6 +129,7 @@ Une ligne sans empreinte (demande, candidature, changement d'apporteur) est relu
 - **Changement d'apporteur annulé (`annulee_retour`) : non suivi.** La personne a déclaré que le changement n'était pas d'elle, donc la nouvelle adresse peut être celle d'un tiers. Si elle était en réalité la sienne, une demande posée sur cette seule adresse n'est pas vue depuis l'ancienne. Rien en base ne distingue les deux cas.
 - **Copies figées non lues** : adresse du signataire (`emargement_signatures`, `document_signatures`, `coaching_seance_signatures`, jetons de signature et d'émargement) et journaux d'envoi (`email_logs`, `email_outbox`, `emails_suivi`, `emails_zoho_envoyes`). Elles peuvent porter une ancienne adresse de stagiaire que sa fiche n'a plus.
 - **Adresse que la base n'a plus** : ancienne adresse d'un stagiaire ou d'un rendez-vous à qui rien n'a été écrit d'ici, avant-dernière adresse d'un formateur, demande liée dont l'adresse a déjà été effacée.
+- **Stagiaire déjà anonymisé** : sa fiche ne porte plus son adresse. Sa demande traitée n'est retrouvée depuis une autre fiche que si un e-mail lui avait été écrit depuis la sienne.
 - **Adresse partagée** : elle relie ses porteurs. L'opposition de l'un bloque les autres ; c'est voulu.
 
 ## 2. Ligne à importer dans Conformité RGPD

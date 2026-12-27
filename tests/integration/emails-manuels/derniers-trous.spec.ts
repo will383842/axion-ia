@@ -283,3 +283,72 @@ describe("point 28 : contact client, rencontre et rendez-vous sont reliés", () 
     expect(await ouvrir("Client", k.clientId)).toMatchObject({ ok: true });
   });
 });
+
+const stagiaire = (a: string) =>
+  garder(
+    "stagiaires",
+    db.trainee.create({ data: { prenom: "Camille", nom: "Fictive", email: a } }),
+  );
+const demanderRgpd = (
+  traineeId: string,
+  type: "export" | "suppression",
+  statut: "demandee" | "traitee" | "refusee" = "demandee",
+) => db.rgpdDemande.create({ data: { traineeId, type, statut, demandeAt: new Date() } });
+
+describe("point 29 : la demande de suppression d'un stagiaire est lue", () => {
+  const REFUS = { ok: false, message: BLOCAGES.effacement };
+  const fiches = async (a: string) => {
+    const traineeId = await stagiaire(a);
+    return { traineeId, k: await client(a) };
+  };
+
+  it.each(["demandee", "traitee"] as const)(
+    "suppression « %s » : refus depuis la fiche stagiaire et depuis un contact à la même adresse",
+    async (statut) => {
+      const { traineeId, k } = await fiches(neuve());
+      await demanderRgpd(traineeId, "suppression", statut);
+      expect(await ouvrir("Trainee", traineeId)).toMatchObject(REFUS);
+      expect(await ouvrir("Client", k.clientId)).toMatchObject(REFUS);
+    },
+  );
+
+  it.each([
+    ["export", "demandee"],
+    ["export", "traitee"],
+    ["suppression", "refusee"],
+  ] as const)(
+    "témoin : demande « %s » à l'état « %s », rien n'est bloqué",
+    async (type, statut) => {
+      const a = neuve();
+      const { traineeId, k } = await fiches(a);
+      await demanderRgpd(traineeId, type, statut);
+      const depart = await enFile("Trainee", traineeId);
+      expect(await depart(a)).toMatchObject(PARTI);
+      expect(await ouvrir("Client", k.clientId)).toMatchObject({ ok: true });
+    },
+  );
+
+  it.each(["Trainee", "Client"] as const)(
+    "demande déposée après la mise en file (fiche %s) : retenu au départ, aucune opposition écrite",
+    async (type) => {
+      const a = neuve();
+      const { traineeId, k } = await fiches(a);
+      const depart = await enFile(type, type === "Trainee" ? traineeId : k.clientId);
+      await demanderRgpd(traineeId, "suppression");
+      expect(await depart(a)).toMatchObject(RETENU);
+      expect(await db.emailOpposition.count({ where: { emailHash: hash(a) } })).toBe(0);
+    },
+  );
+
+  it("stagiaire anonymisé : l'e-mail déjà écrit depuis sa fiche garde le refus", async () => {
+    const a = neuve();
+    const { traineeId, k } = await fiches(a);
+    expect(await ouvrir("Trainee", traineeId)).toMatchObject({ ok: true });
+    await demanderRgpd(traineeId, "suppression", "traitee");
+    await db.trainee.update({
+      where: { id: traineeId },
+      data: { email: `supprime-${traineeId}@anonymise.invalid`, deletedAt: new Date() },
+    });
+    expect(await ouvrir("Client", k.clientId)).toMatchObject(REFUS);
+  });
+});

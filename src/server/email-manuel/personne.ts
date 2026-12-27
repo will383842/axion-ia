@@ -480,6 +480,8 @@ export interface PersonneSuivie {
   readonly empreintes: string[];
   /** Une demande liée a été vidée par un effacement : son adresse ne se retrouve plus. */
   readonly demandeVidee: boolean;
+  /** Ses fiches stagiaire : leurs demandes de suppression se lisent (`suppression-stagiaire.ts`). */
+  readonly stagiaires: string[];
 }
 
 /** Une lecture groupée par pas, quel que soit le nombre de personnes. */
@@ -545,6 +547,9 @@ async function suivre(personnes: ReadonlyArray<PersonneVisee>): Promise<Personne
       return suivis.map((s) => ({
         empreintes: [...s.empreintes],
         demandeVidee: [...videes].some((d) => s.fiches.has(d)),
+        stagiaires: [...s.fiches]
+          .filter((f) => f.startsWith("Trainee:"))
+          .map((f) => f.slice("Trainee:".length)),
       }));
     }
   }

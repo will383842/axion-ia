@@ -40,6 +40,7 @@ import {
 import { prestationRefusee } from "@/server/email-manuel/projet";
 import { blocInformationPresent, informationDue } from "@/server/email-manuel/information";
 import { suivrePersonne } from "@/server/email-manuel/personne";
+import { suppressionDemandee } from "@/server/email-manuel/suppression-stagiaire";
 import { ficheDEssai } from "@/server/qualiopi/essai/fiche-d-essai";
 import { jetonOpposition } from "@/server/email/opposition-jeton";
 import { resoudrePiecesJointes } from "@/server/email/pieces-jointes";
@@ -365,6 +366,9 @@ export function adaptateurEmailManuel(payload: Record<string, unknown>) {
           ligne.id,
           "retenu au départ : les informations sur cette personne ont été effacées",
         );
+      }
+      if (await suppressionDemandee(personne.stagiaires)) {
+        return retenir(ligne.id, "retenu au départ : suppression demandée par un stagiaire");
       }
       // Information due (art. 14) : sans origine connue (personne effacée, doute), rien ne part,
       // bloc présent ou non ; avec une origine, le rendu figé doit porter le bloc.
