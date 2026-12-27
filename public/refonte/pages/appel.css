@@ -55,6 +55,7 @@
 .p27 .rdm .aig svg{flex:none;width:22px;height:22px;color:var(--terra)}
 .p27 .rdm svg{flex:none}
 @media(min-width:900px){.p27 .rdm .corps{grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:28px 40px;padding:40px 0 76px;align-items:start}
+.p27 .rdm .corps>.cote{position:sticky;top:calc(var(--header-h,72px) + 24px);align-self:start}
 }
 .p27 .rdm .portes{display:grid;gap:14px;border:0;padding:0;margin:0;grid-template-columns:1fr 1fr}
 @media(min-width:900px){.p27 .rdm .portes{grid-column:1/-1;gap:20px}
