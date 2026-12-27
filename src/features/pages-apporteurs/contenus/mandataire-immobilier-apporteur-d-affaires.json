@@ -17,7 +17,6 @@
     {
       "id": "croises",
       "intertitre": "Quels dirigeants croisez-vous déjà ?",
-      "accent": "dirigeants",
       "fond": "sable",
       "bloc": {
         "type": "coches",
@@ -37,12 +36,12 @@
           "Le promoteur ou le constructeur avec qui vous montez des programmes.",
           "Le gérant qui vend sa maison et vous parle de son équipe en signant."
         ]
-      }
+      },
+      "accent": "dirigeants"
     },
     {
       "id": "particuliers",
       "intertitre": "Comment passer des familles aux chefs d'entreprise ?",
-      "accent": "familles",
       "fond": "ivoire",
       "bloc": {
         "type": "paragraphes",
@@ -59,15 +58,16 @@
           }
         ],
         "paragraphes": [
-          "Ne transformez pas une estimation de pavillon en démarche commerciale. Retenez seulement les personnes qui dirigent une structure et évoquent leur organisation.",
-          "Une visite de bureaux à louer est un bon moment : on y parle d'effectifs, d'accueil, de rangement et de ce qui déborde."
-        ]
-      }
+          "Retenez seulement les personnes qui dirigent une structure et évoquent leur organisation.",
+          "Une visite de bureaux à louer est un bon moment : on y parle d'effectifs, d'accueil et de ce qui déborde."
+        ],
+        "dessin": "conversation"
+      },
+      "accent": "familles"
     },
     {
       "id": "entreprise",
       "intertitre": "Et si vous faites de l'immobilier d'entreprise ?",
-      "accent": "immobilier d'entreprise",
       "fond": "sable",
       "bloc": {
         "type": "paragraphes",
@@ -83,18 +83,19 @@
           }
         ],
         "paragraphes": [
-          "Bureaux, locaux d'activité, plateaux à diviser : ici, chaque dossier vous assoit face à un dirigeant. Vous savez combien de postes il lui faut, où il veut grandir et ce qui coince dans ses murs actuels.",
-          "Vous l'avez donc réellement rencontré, ce que le contrat attend avant une déclaration. Tenez pourtant la recommandation à l'écart de la négociation du bail ou de la vente."
-        ]
-      }
+          "Chaque dossier vous assoit face à un dirigeant : vous savez combien de postes il lui faut et où il veut grandir.",
+          "Tenez la recommandation à l'écart de la négociation du bail ou de la vente."
+        ],
+        "dessin": "siege"
+      },
+      "accent": "immobilier d'entreprise"
     },
     {
       "id": "immatriculation",
       "intertitre": "Votre immatriculation suffit-elle ?",
-      "accent": "immatriculation",
       "fond": "peche",
       "bloc": {
-        "type": "paragraphes",
+        "type": "coches",
         "sources": [
           {
             "type": "site",
@@ -107,19 +108,19 @@
             "citation": "ni à un statut ou à une réglementation professionnelle"
           }
         ],
-        "paragraphes": [
-          "Le contrat demande un SIREN actif. Il vous fait aussi déclarer que cette activité ne heurte aucune règle propre à votre métier.",
-          "C'est à vous de le vérifier avant de signer ; cette page n'affirme rien sur les règles de votre profession."
+        "points": [
+          "Un SIREN actif est demandé pour signer.",
+          "Vous déclarez que l'activité ne heurte aucune règle propre à votre métier : vérifiez-le avant."
         ]
-      }
+      },
+      "accent": "immatriculation"
     },
     {
       "id": "reseau",
       "intertitre": "Est-ce compatible avec votre réseau ?",
-      "accent": "réseau",
       "fond": "ivoire",
       "bloc": {
-        "type": "paragraphes",
+        "type": "cartes",
         "sources": [
           {
             "type": "site",
@@ -137,16 +138,24 @@
             "citation": "Il ne se présente pas comme salarié, mandataire, agent ou représentant"
           }
         ],
-        "paragraphes": [
-          "Relisez votre contrat de mandataire avant tout. Une enseigne peut limiter les activités que vous ajoutez.",
-          "Côté Axion-IA.com, aucune exclusivité n'est demandée. Vous vous présentez comme apporteur d'affaires indépendant, jamais comme salarié ou représentant."
+        "cartes": [
+          {
+            "titre": "Votre contrat de mandataire",
+            "texte": "Relisez-le : une enseigne peut limiter les activités que vous ajoutez.",
+            "dessin": "contrat"
+          },
+          {
+            "titre": "Côté Axion-IA.com",
+            "texte": "Aucune exclusivité. Vous vous présentez comme apporteur indépendant, jamais comme salarié ou représentant.",
+            "dessin": "accord"
+          }
         ]
-      }
+      },
+      "accent": "réseau"
     },
     {
       "id": "parler",
       "intertitre": "Comment en parler ?",
-      "accent": "parler",
       "fond": "sable",
       "bloc": {
         "type": "frise",
@@ -185,12 +194,12 @@
             "texte": "Le dirigeant réserve son rendez-vous lui-même, quand il le souhaite."
           }
         ]
-      }
+      },
+      "accent": "parler"
     },
     {
       "id": "offre",
       "intertitre": "Que dire de La Journée IA sans la vendre ?",
-      "accent": "vendre",
       "fond": "ivoire",
       "bloc": {
         "type": "offre",
@@ -209,12 +218,12 @@
           "Une phrase suffit : une journée dans les locaux, avec un audit le matin et une formation des équipes l'après-midi.",
           "Vous n'avez pas de mandat sur cette offre. Toute question sur le prix ou le contenu revient à Axion-IA.com."
         ]
-      }
+      },
+      "accent": "vendre"
     },
     {
       "id": "exemples",
       "intertitre": "Quels contacts méritent une fiche ?",
-      "accent": "fiche",
       "fond": "peche",
       "bloc": {
         "type": "exemples",
@@ -232,25 +241,29 @@
           {
             "titre": "Une entreprise de logistique en quête d'un entrepôt",
             "texte": "Préparations, tournées et bons de livraison à rapprocher.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "quai"
           },
           {
             "titre": "Un promoteur régional",
             "texte": "Permis, lots et réclamations d'acquéreurs à suivre par programme.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "route"
           },
           {
             "titre": "L'opticien qui vous demande un second local",
             "texte": "Devis, mutuelles et commandes de verres à saisir entre deux clients.",
-            "taille": "petite"
+            "taille": "petite",
+            "dessin": "ecran",
+            "artisan": true
           }
         ]
-      }
+      },
+      "accent": "fiche"
     },
     {
       "id": "somme",
       "intertitre": "Qu'est-ce qui vous est payé ?",
-      "accent": "payé",
       "fond": "mocha",
       "bloc": {
         "type": "formule",
@@ -275,14 +288,58 @@
           }
         ],
         "forme": "courte"
-      }
+      },
+      "accent": "payé"
     }
   ],
-  "questionsIntertitre": "Que veut savoir un mandataire avant de commencer ?",
+  "questionsIntertitre": "Mandataire immobilier : que veut-on savoir avant de commencer ?",
   "questions": [
     {
-      "question": "Faut-il abandonner mes ventes en cours pour vous ?",
-      "reponse": "Non. Vous organisez librement vos journées et aucun volume ne vous est fixé.",
+      "question": "Un agent mandataire en immobilier peut-il être apporteur d'affaires ?",
+      "reponse": "Oui si votre immatriculation est active et si ni votre contrat de réseau ni les règles de votre métier ne s'y opposent : vérifiez-le avant de signer.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Aucun versement ne peut intervenir sans numéro SIREN valide **et actif**"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "ni à un statut ou à une réglementation professionnelle"
+        }
+      ]
+    },
+    {
+      "question": "Comment proposer une offre d'IA à un dirigeant rencontré pour un local ?",
+      "reponse": "Terminez la visite, puis posez une question sur ce qui prend du temps à son équipe. S'il est intéressé, demandez son accord pour transmettre ses coordonnées.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Il garantit avoir informé cette personne"
+        }
+      ]
+    },
+    {
+      "question": "La commission d'apporteur se cumule-t-elle avec mes honoraires immobiliers ?",
+      "reponse": "Elles sont distinctes : la commission d'Axion-IA.com porte sur les commandes payées de l'entreprise présentée, sans lien avec vos mandats de vente ou de location.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Elle est acquise et due dès que la Société a encaissé l'intégralité"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "L'Apporteur n'est investi d'aucun mandat"
+        }
+      ]
+    },
+    {
+      "question": "Dois-je libérer du temps pris sur mes mandats ?",
+      "reponse": "Non : vous organisez librement vos journées et aucun volume ne vous est fixé. Une présentation se glisse dans une visite déjà prévue.",
       "sources": [
         {
           "type": "site",
@@ -297,24 +354,29 @@
       ]
     },
     {
-      "question": "Qui supporte mes déplacements ?",
-      "reponse": "Vous seul. Le contrat ne prévoit ni remboursement ni avance.",
+      "question": "Puis-je déclarer une entreprise repérée depuis la vitrine ?",
+      "reponse": "Non : il faut avoir rencontré ou joint quelqu'un de l'entreprise. Une enseigne aperçue ne suffit pas pour la réserver.",
       "sources": [
         {
           "type": "site",
           "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
-          "citation": "L'Apporteur supporte seul ses frais"
+          "citation": "L'Apporteur ne déclare que des entreprises dont il a effectivement rencontré ou joint un représentant."
         }
       ]
     },
     {
-      "question": "Puis-je déclarer un établissement sans avoir parlé à personne ?",
-      "reponse": "Non. Une vitrine aperçue ne suffit pas : il faut avoir rencontré ou joint quelqu'un de l'entreprise.",
+      "question": "Un vendeur de maison qui dirige une société peut-il être présenté ?",
+      "reponse": "Oui s'il accepte que vous transmettiez les coordonnées de son entreprise, à part de la vente en cours. Il réserve ensuite son rendez-vous lui-même.",
       "sources": [
         {
           "type": "site",
           "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
-          "citation": "a effectivement rencontré ou joint un"
+          "citation": "L'Apporteur ne déclare que des entreprises dont il a effectivement rencontré ou joint un représentant."
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Il garantit avoir informé cette personne"
         }
       ]
     }
@@ -345,7 +407,12 @@
   "appel": {
     "intertitre": "Un local visité vous a fait penser à quelqu'un ?",
     "accent": "local",
-    "texte": "Réservez un rendez-vous et venez avec votre contrat de réseau relu."
+    "texte": "Prenez un rendez-vous, après avoir relu votre contrat de réseau."
   },
-  "avantages": []
+  "avantages": [],
+  "challenges": {
+    "intertitre": "Vos visites peuvent-elles nourrir un challenge ?",
+    "accent": "challenge",
+    "texte": "Un local visité peut mener à une Journée IA : quand elle est facturée puis payée pendant un challenge, une prime s'ajoute à la commission. Règlement et dates sont publiés dans votre espace apporteur."
+  }
 }
