@@ -13,6 +13,9 @@ export const VAGUES_PAGES: ReadonlyArray<VaguePages> = [
     slugs: [
       "devenir-apporteur-d-affaires-dans-l-ia",
       "vdi-ou-apporteur-d-affaires",
+      "salarie-apporteur-d-affaires",
+      "commercial-salarie-ou-apporteur-d-affaires",
+      "vrp-ou-apporteur-d-affaires",
       "offre-apporteur-d-affaires-serieuse",
       "agent-commercial-ou-apporteur-d-affaires",
       "apporteur-d-affaires-definition",
@@ -22,15 +25,13 @@ export const VAGUES_PAGES: ReadonlyArray<VaguePages> = [
       "situation-type-consultant",
       "situation-type-retraite",
       "situation-type-agent",
-      "situation-type-club",
-      "recommander-la-journee-ia-industriel",
-      "recommander-la-journee-ia-transporteur",
     ],
   },
   {
     nom: "vague-3",
     slugs: [
       "commission-fixe-ou-pourcentage-apporteur-d-affaires",
+      "situation-type-club",
       "presenter-un-dirigeant-sans-rien-vendre",
       "entreprises-qui-recherchent-des-apporteurs-d-affaires",
       "apporteur-d-affaires-sans-exclusivite",
@@ -66,6 +67,8 @@ export const VAGUES_PAGES: ReadonlyArray<VaguePages> = [
     nom: "vague-5",
     slugs: [
       "secteurs-apporteur-d-affaires",
+      "recommander-la-journee-ia-industriel",
+      "recommander-la-journee-ia-transporteur",
       "recommander-la-journee-ia-reseau-de-magasins",
       "recommander-la-journee-ia-societe-de-services",
       "recommander-la-journee-ia-grossiste",
@@ -100,8 +103,6 @@ export const VAGUES_PAGES: ReadonlyArray<VaguePages> = [
     slugs: [
       "vivre-de-l-apport-d-affaires",
       "courtier-assurance-apporteur-d-affaires",
-      "salarie-apporteur-d-affaires",
-      "commercial-salarie-ou-apporteur-d-affaires",
       "creer-une-micro-entreprise-apporteur-d-affaires",
       "facturer-une-commission-d-apporteur-d-affaires",
       "contrat-apporteur-d-affaires-clause-par-clause",
@@ -117,7 +118,6 @@ export const VAGUES_PAGES: ReadonlyArray<VaguePages> = [
     slugs: [
       "fonctionnaire-apporteur-d-affaires",
       "demandeur-d-emploi-apporteur-d-affaires",
-      "vrp-ou-apporteur-d-affaires",
       "parler-de-l-offre-sur-les-reseaux-sociaux",
       "recommander-la-journee-ia-cabinet-dentaire",
       "recommander-la-journee-ia-cabinet-d-avocats",
