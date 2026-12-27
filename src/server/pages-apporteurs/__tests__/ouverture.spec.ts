@@ -43,6 +43,14 @@ vi.mock("@/server/cache/revalidate-and-purge", () => ({
     return { purgee: !h.purgeRatee, configure: true };
   },
 }));
+// Une page de droit redevient « non relue » : la règle reste éprouvée quand toutes le sont pour de vrai.
+vi.mock("@/features/pages-apporteurs/interrupteurs", async (original) => {
+  const m = await original<typeof import("@/features/pages-apporteurs/interrupteurs")>();
+  return {
+    ...m,
+    DROIT_VERIFIE: m.DROIT_VERIFIE.filter((r) => r.slug !== "vdi-ou-apporteur-d-affaires"),
+  };
+});
 vi.mock("@/lib/rate-limit", () => ({ checkRateLimit: async () => ({ allowed: true }) }));
 
 // eslint-disable-next-line no-restricted-imports

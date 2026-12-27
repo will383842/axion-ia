@@ -37,9 +37,11 @@ describe("le worker des pages d'apporteurs", () => {
         if (r) pile.push(r);
       }
     }
+    // Windows écrit les chemins avec des barres inverses.
+    const chemins = [...vus].map((f) => f.replaceAll("\\", "/"));
     expect(vus.size).toBeGreaterThan(15);
-    expect([...vus].some((f) => f.endsWith("pages-apporteurs/horloge.ts"))).toBe(true);
-    expect([...vus].filter((f) => /pages-apporteurs\/publication\.ts$/.test(f))).toEqual([]);
+    expect(chemins.some((f) => f.endsWith("pages-apporteurs/horloge.ts"))).toBe(true);
+    expect(chemins.filter((f) => /pages-apporteurs\/publication\.ts$/.test(f))).toEqual([]);
     expect(fautifs).toEqual([]);
   });
 });

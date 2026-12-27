@@ -16,6 +16,14 @@ vi.mock("@/lib/prisma", () => ({
     },
   },
 }));
+// Une page de droit redevient « non relue » : la règle reste éprouvée quand toutes le sont pour de vrai.
+vi.mock("../../interrupteurs", async (original) => {
+  const m = await original<typeof import("../../interrupteurs")>();
+  return {
+    ...m,
+    DROIT_VERIFIE: m.DROIT_VERIFIE.filter((r) => r.slug !== "vdi-ou-apporteur-d-affaires"),
+  };
+});
 
 // Le plan du site est un des deux consommateurs de l'état : on l'éprouve ici.
 // eslint-disable-next-line no-restricted-imports
