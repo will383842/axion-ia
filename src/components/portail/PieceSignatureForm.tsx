@@ -411,9 +411,15 @@ export function PieceSignatureForm({
     if (demanderCodeAction === undefined) return;
     setErreur(null);
     startEnvoiCode(async () => {
-      const res = await demanderCodeAction({ token });
-      if (res.ok) setCodeEnvoyeA(res.destinataireMasque);
-      else setErreur(res.message);
+      // Échec : « Code envoyé à … » d'une demande précédente ne reste pas à côté de l'erreur.
+      try {
+        const res = await demanderCodeAction({ token });
+        setCodeEnvoyeA(res.ok ? res.destinataireMasque : null);
+        if (!res.ok) setErreur(res.message);
+      } catch {
+        setCodeEnvoyeA(null);
+        setErreur("Le code n'a pas pu être envoyé. Réessayez dans quelques minutes.");
+      }
     });
   }
 
