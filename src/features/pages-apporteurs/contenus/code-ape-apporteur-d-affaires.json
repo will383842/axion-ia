@@ -237,13 +237,13 @@
       "phrase": "Le code APE compte quatre chiffres suivis d'une lettre et désigne l'activité principale d'une entreprise.",
       "adresseOfficielle": "https://entreprendre.service-public.gouv.fr/vosdroits/F33050",
       "luLe": "2026-12-27",
-      "relecteurs": ["Relecture Opus", "Seconde lecture à faire"]
+      "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
     },
     {
       "phrase": "Au premier janvier 2027, les codes de toutes les entreprises changent pour suivre la nouvelle nomenclature, la NAF 2025.",
       "adresseOfficielle": "https://entreprendre.service-public.gouv.fr/vosdroits/F33050",
       "luLe": "2026-12-27",
-      "relecteurs": ["Relecture Opus", "Seconde lecture à faire"]
+      "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
     }
   ]
 }

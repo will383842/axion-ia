@@ -209,9 +209,9 @@
         ],
         "sites": [
           {
-            "nom": "Ministère de l'Économie",
-            "adresse": "https://www.economie.gouv.fr/files/files/directions_services/daj/media-document/FT28_Les_marches_publics_a_procedure_adaptee.pdf",
-            "texte": "La fiche de la direction des affaires juridiques sur les marchés à procédure adaptée."
+            "nom": "Entreprendre.Service-Public.fr",
+            "adresse": "https://entreprendre.service-public.gouv.fr/vosdroits/F32048",
+            "texte": "La fiche officielle qui explique ce qu'est un marché public et ses trois grands principes."
           },
           {
             "nom": "Collectivités-locales.gouv.fr",
@@ -290,9 +290,9 @@
   "droit": [
     {
       "phrase": "La commande publique repose sur la liberté d'accès, l'égalité de traitement et la transparence.",
-      "adresseOfficielle": "https://www.economie.gouv.fr/files/files/directions_services/daj/media-document/FT28_Les_marches_publics_a_procedure_adaptee.pdf",
+      "adresseOfficielle": "https://entreprendre.service-public.gouv.fr/vosdroits/F32048",
       "luLe": "2026-12-27",
-      "relecteurs": ["en attente de la première relecture", "en attente de la seconde relecture"]
+      "relecteurs": ["Relecture Opus", "Seconde lecture de la source"]
     }
   ]
 }
