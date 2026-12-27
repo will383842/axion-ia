@@ -8,7 +8,7 @@
  */
 import { z } from "zod";
 
-import { natureAdresse } from "@/lib/email/nature-adresse";
+import { domaineDe, natureAdresse, natureDuDomaine } from "@/lib/email/nature-adresse";
 import { prisma } from "@/lib/prisma";
 import { hashEmailForLookup, normalizeEmail } from "@/lib/security/email-hash";
 import {
@@ -17,6 +17,12 @@ import {
   type RoleEspaceClient,
 } from "@/server/qualiopi/espace-client/acces-membre";
 
+import {
+  confirmationValable,
+  scellerConfirmation,
+  type RaisonDeDoute,
+} from "./confirmation-adresse";
+import { retirerPuisRecreer } from "./inviter";
 import { tracerAcces } from "./journal";
 import { creerLien, envoyerOuEteindre, type Remise } from "./liens";
 import {
@@ -25,12 +31,17 @@ import {
   espaceOuvertPourFiche,
   estLeDernierResponsable,
   ficheOuvrable,
-  SELECT_MEMBRE,
+  responsablesUtilisables,
   verrouillerMembre,
   type MembreComplet,
   type Tx,
 } from "./membre";
-import { estBoitePartagee, FENETRE_LIENS_MS, LIENS_MAX_PAR_MEMBRE_ET_HEURE } from "./regles";
+import {
+  accesRouvrable,
+  estBoitePartagee,
+  FENETRE_LIENS_MS,
+  LIENS_MAX_PAR_MEMBRE_ET_HEURE,
+} from "./regles";
 
 export type RefusModification =
   | "introuvable"
@@ -46,6 +57,9 @@ export type RefusModification =
   | "adresse_identique"
   | "adresse_deja_invitee"
   | "adresse_d_une_autre_personne"
+  | "adresse_non_repetee"
+  | "deja_membre"
+  | "responsable_d_abord"
   | "lien_recent"
   | "trop_de_liens";
 
@@ -116,14 +130,15 @@ export async function changerRole(
 /** Un second clic ne doit pas envoyer un second e-mail. */
 const ECART_ENTRE_LIENS_MS = 60_000;
 
+/** Compté par PERSONNE : changer d'adresse crée un autre membre, et ne remet pas le compteur à zéro. */
 async function refusDeLien(
   tx: Tx,
-  membreId: string,
+  personne: { readonly clientId: string; readonly contactId: string },
   maintenant: Date,
   ecartExige: boolean,
 ): Promise<RefusModification | null> {
   const liens = await tx.espaceClientLien.findMany({
-    where: { membreId, creeLe: { gt: new Date(maintenant.getTime() - FENETRE_LIENS_MS) } },
+    where: { membre: personne, creeLe: { gt: new Date(maintenant.getTime() - FENETRE_LIENS_MS) } },
     select: { creeLe: true, revokedAt: true },
   });
   const recent = (l: (typeof liens)[number]) =>
@@ -143,16 +158,17 @@ export async function renvoyerLien(e: Vise): Promise<({ readonly ok: true } & Re
     const membre = await membreVivant(tx, e);
     if (estRefus(membre)) return membre;
     const maintenant = new Date();
-    const refus =
-      (await refusDEnvoi(tx, membre)) ?? (await refusDeLien(tx, membre.id, maintenant, true));
-    if (refus) return non(refus);
-    const adresse = await adresseInvitee(tx, membre.id, membre.emailHash);
-    if (adresse === null) return non("adresse_introuvable");
-    // La marque vaut pour la personne : toutes ses adresses, pas seulement l'invitée.
     const { contactId } = await tx.espaceClientMembre.findUniqueOrThrow({
       where: { id: membre.id },
       select: { contactId: true },
     });
+    const refus =
+      (await refusDEnvoi(tx, membre)) ??
+      (await refusDeLien(tx, { clientId: e.clientId, contactId }, maintenant, true));
+    if (refus) return non(refus);
+    const adresse = await adresseInvitee(tx, membre.id, membre.emailHash);
+    if (adresse === null) return non("adresse_introuvable");
+    // La marque vaut pour la personne : toutes ses adresses, pas seulement l'invitée.
     const portees = await empreintesDeLaPersonne(tx, contactId);
     if (await effacementDemande(tx, [membre.emailHash, ...portees])) {
       return non("effacement_demande");
@@ -173,21 +189,82 @@ export async function renvoyerLien(e: Vise): Promise<({ readonly ok: true } & Re
 
 const ADRESSE = z.string().trim().email().max(254);
 
+/** Ce qui surprend dans une adresse saisie. Dit la RAISON, jamais la fiche où elle a été trouvée. */
+async function raisonsDeDouter(
+  tx: Tx,
+  e: { clientId: string; adresse: string; empreinte: string; dejaSienne: boolean },
+): Promise<RaisonDeDoute[]> {
+  const raisons: RaisonDeDoute[] = [];
+  // Une fiche fusionnée dans une autre n'est plus « une autre fiche » : ses personnes ont suivi.
+  const ailleurs = {
+    id: { not: e.clientId },
+    fusionsAbsorbee: { none: { defaiteLe: null } },
+  };
+  const portee =
+    (await tx.clientContactAdresse.findFirst({
+      where: { emailHash: e.empreinte, effaceLe: null, contact: { client: ailleurs } },
+      select: { id: true },
+    })) ??
+    (await tx.client.findFirst({
+      where: { ...ailleurs, contactEmail: e.adresse },
+      select: { id: true },
+    }));
+  if (portee) raisons.push("autre_fiche");
+  if (e.dejaSienne) return raisons;
+
+  const connues = await tx.clientContactAdresse.findMany({
+    where: { contact: { clientId: e.clientId }, effaceLe: null },
+    select: { email: true },
+  });
+  const fiche = await tx.client.findUnique({
+    where: { id: e.clientId },
+    select: { contactEmail: true },
+  });
+  const domaine = domaineDe(e.adresse);
+  const memeFin = [...connues.map((a) => a.email), fiche?.contactEmail ?? ""].some(
+    (a) => domaineDe(a) === domaine,
+  );
+  // Une messagerie grand public est commune à tout le monde : la partager ne rassure pas.
+  if (!memeFin || natureDuDomaine(domaine) === "perso") raisons.push("autre_domaine");
+  return raisons;
+}
+
+interface AConfirmer {
+  readonly ok: false;
+  readonly refus: "adresse_a_confirmer";
+  readonly raisons: readonly RaisonDeDoute[];
+  /** À renvoyer avec la case cochée. Ne porte ni adresse, ni nom, ni fiche. */
+  readonly confirmation: string;
+}
+
 /**
- * L'adresse par laquelle cette personne entre. Ses liens et ses connexions se ferment ; une invitation
- * ne part que si `inviter`. Une adresse nouvelle s'AJOUTE à la personne : l'ancienne reste, et l'adresse
- * de facturation de la fiche ne change pas.
+ * L'adresse par laquelle cette personne entre. L'ancien accès est RETIRÉ et un autre est créé, avec le même
+ * rôle (`retirerPuisRecreer`) ; une invitation ne part que si `inviter`. Une adresse nouvelle s'AJOUTE à la
+ * personne : l'ancienne reste, et l'adresse de facturation de la fiche ne change pas.
+ *
+ * Vaut aussi pour un accès déjà retiré, si la personne est toujours là et n'en a pas d'autre : c'est la seule
+ * réparation quand la fiche n'a plus aucune adresse pour elle. L'invitation part alors toujours.
  */
 export async function changerAdresse(
-  e: Vise & { readonly email: string; readonly inviter: boolean },
+  e: Vise & {
+    readonly email: string;
+    /** La seconde saisie, exigée si l'adresse est nouvelle pour cette personne. */
+    readonly emailRepete: string;
+    readonly inviter: boolean;
+    readonly acteurId: string;
+    /** Le sceau rendu par un premier essai, si l'administrateur a coché « j'ai vérifié ». */
+    readonly confirmation: string | null;
+  },
 ): Promise<
   | {
       readonly ok: true;
+      readonly membreId: string;
       readonly adresse: string;
       /** `null` : aucune invitation demandée. */
       readonly remise: Remise | null;
     }
   | Refus
+  | AConfirmer
 > {
   const lue = ADRESSE.safeParse(e.email);
   const adresse = lue.success ? normalizeEmail(lue.data) : "";
@@ -195,25 +272,39 @@ export async function changerAdresse(
   if (empreinte === null) return non("adresse_illisible");
 
   const fait = await prisma.$transaction(async (tx) => {
-    const membre = await membreVivant(tx, e);
-    if (estRefus(membre)) return membre;
+    const ancien = await verrouillerMembre(tx, e.clientId, e.membreId);
+    if (!ancien) return non("introuvable");
+    const { contactId, retireMotif } = await tx.espaceClientMembre.findUniqueOrThrow({
+      where: { id: ancien.id },
+      select: { contactId: true, retireMotif: true },
+    });
+    const vivant = ancien.retireLe === null;
+    if (!vivant && !accesRouvrable(retireMotif)) return non("introuvable");
+    const role = roleEffectif({ ...ancien, retireLe: null });
+    if (role === null) return non("personne_partie");
+    if (vivant && ancien.emailHash === empreinte) return non("adresse_identique");
+    if (!vivant) {
+      const autre = await tx.espaceClientMembre.count({
+        where: { clientId: e.clientId, contactId, retireLe: null },
+      });
+      if (autre > 0) return non("deja_membre");
+      const responsables = await responsablesUtilisables(tx, e.clientId);
+      if (role !== "responsable" && responsables.length === 0) return non("responsable_d_abord");
+    }
     const maintenant = new Date();
-    if (membre.emailHash === empreinte) return non("adresse_identique");
-    if (e.inviter) {
+    const inviter = e.inviter || !vivant;
+    if (inviter) {
       const refus =
-        (await refusDEnvoi(tx, membre)) ?? (await refusDeLien(tx, membre.id, maintenant, false));
+        (await refusDEnvoi(tx, ancien)) ??
+        (await refusDeLien(tx, { clientId: e.clientId, contactId }, maintenant, false));
       if (refus) return non(refus);
     }
-    if (membre.role === "responsable" && estBoitePartagee(adresse)) return non("boite_generique");
+    if (role === "responsable" && estBoitePartagee(adresse)) return non("boite_generique");
     const dejaInvitee = await tx.espaceClientMembre.count({
       where: { clientId: e.clientId, emailHash: empreinte, retireLe: null },
     });
     if (dejaInvitee > 0) return non("adresse_deja_invitee");
 
-    const { contactId } = await tx.espaceClientMembre.findUniqueOrThrow({
-      where: { id: membre.id },
-      select: { contactId: true },
-    });
     // La marque vaut pour la personne : ni sa nouvelle adresse, ni aucune des siennes.
     const portees = await empreintesDeLaPersonne(tx, contactId);
     if (await effacementDemande(tx, [empreinte, ...portees])) {
@@ -226,36 +317,54 @@ export async function changerAdresse(
     const sienne = connues.find((a) => a.contactId === contactId);
     // Une adresse effacée à la demande de la personne ne revient pas par cette porte.
     if (sienne?.effaceLe) return non("adresse_introuvable");
-    if (!sienne) {
-      // Deux personnes de la fiche à la même adresse : on ne saurait plus qui est qui.
-      if (connues.some((a) => a.effaceLe === null)) return non("adresse_d_une_autre_personne");
+    // Deux personnes de la fiche à la même adresse : on ne saurait plus qui est qui.
+    if (!sienne && connues.some((a) => a.effaceLe === null)) {
+      return non("adresse_d_une_autre_personne");
+    }
+    if (!sienne && normalizeEmail(e.emailRepete) !== adresse) return non("adresse_non_repetee");
+
+    const dejaSienne = sienne !== undefined;
+    const raisons = await raisonsDeDouter(tx, {
+      clientId: e.clientId,
+      adresse,
+      empreinte,
+      dejaSienne,
+    });
+    const doute = {
+      acteurId: e.acteurId,
+      clientId: e.clientId,
+      membreId: ancien.id,
+      empreinte,
+      raisons,
+    };
+    if (raisons.length > 0 && !confirmationValable(e.confirmation, doute, maintenant)) {
+      const confirmation = scellerConfirmation(doute, maintenant);
+      return { ok: false, refus: "adresse_a_confirmer", raisons, confirmation } as const;
+    }
+
+    if (!dejaSienne) {
       await tx.clientContactAdresse.create({
         data: { contactId, email: adresse, emailHash: empreinte, nature: natureAdresse(adresse) },
       });
     }
-
-    // Relu : l'envoi vérifie que la personne porte bien l'adresse invitée.
-    const aJour = await tx.espaceClientMembre.update({
-      where: { id: membre.id },
-      data: { emailHash: empreinte },
-      select: SELECT_MEMBRE,
+    const membre = await retirerPuisRecreer(tx, {
+      clientId: e.clientId,
+      contactId,
+      emailHash: empreinte,
+      role,
+      invitePar: e.acteurId,
+      ancienId: vivant ? ancien.id : null,
     });
-    const aFermer = {
-      where: { membreId: membre.id, revokedAt: null },
-      data: { revokedAt: maintenant },
-    };
-    await tx.espaceClientLien.updateMany(aFermer);
-    await tx.espaceClientSession.updateMany(aFermer);
     await tracerAcces(tx, {
       action: "adresse_changee",
       clientId: e.clientId,
       membreId: membre.id,
     });
-    const jeton = e.inviter ? await creerLien(tx, membre.id, "invitation", maintenant) : null;
-    return { ok: true, membre: aJour, jeton } as const;
+    const jeton = inviter ? await creerLien(tx, membre.id, "invitation", maintenant) : null;
+    return { ok: true, membre, jeton } as const;
   });
   if (!fait.ok) return fait;
   const { membre, jeton } = fait;
   const remise = jeton === null ? null : await envoyerOuEteindre({ membre, jeton, adresse });
-  return { ok: true, adresse, remise };
+  return { ok: true, membreId: membre.id, adresse, remise };
 }

@@ -629,29 +629,67 @@ describe("renvoyer un lien", () => {
 
 // ── Changer l'adresse ────────────────────────────────────────────────────────
 
-describe("changer l'adresse d'une personne", () => {
-  const changer = (clientId: string, membreId: string, email: string, inviter = false) =>
-    jouer(A.changerAdresseEspaceClientFormAction, {
-      clientId,
-      membreId,
-      email,
-      ...(inviter ? { inviter: "oui" } : {}),
-    });
-  const neuve = () => `neuve-${randomUUID()}@exemple.invalid`;
+const neuve = (domaine = "exemple.invalid") => `neuve-${randomUUID()}@${domaine}`;
+/** Le formulaire, avec ses deux saisies identiques sauf si `plus` en décide autrement. */
+const changerAdresse = (
+  clientId: string,
+  membreId: string,
+  email: string,
+  plus: Record<string, string> = {},
+) =>
+  jouer(A.changerAdresseEspaceClientFormAction, {
+    clientId,
+    membreId,
+    email,
+    emailRepete: email,
+    ...plus,
+  });
+const INVITER = { inviter: "oui" };
+const sceauDe = (url: string): string =>
+  new URL(url, "https://exemple.invalid").searchParams.get("verifier") ?? "";
+/** Coche « j'ai vérifié », avec le sceau rendu par le premier essai. */
+const cocher = (url: string) => ({ verifiee: "oui", confirmation: sceauDe(url) });
+const vivantDe = (clientId: string, contactId: string) =>
+  prisma.espaceClientMembre.findFirstOrThrow({ where: { clientId, contactId, retireLe: null } });
 
-  it("ferme liens et connexions ; n'invite que si on le demande ; l'ancienne adresse reste", async () => {
+describe("changer l'adresse d'une personne", () => {
+  it("l'ancien accès est retiré et daté, un autre naît avec le même rôle ; la preuve reste", async () => {
     const f = await fiche();
     const m = await membre(f.id);
     const s = await connecter(m.lien);
     d.envois.length = 0;
     const email = neuve();
-    const r = await changer(f.id, m.membreId, ` ${email.toUpperCase()} `);
+    const r = await changerAdresse(f.id, m.membreId, ` ${email.toUpperCase()} `);
     expect(r.erreur).toBeNull();
     expect(d.envois).toEqual([]);
     expect(await lireSession(s)).toBeNull();
-    const base = await lire(m.membreId);
-    expect(base.emailHash).toBe(hashEmailForLookup(email));
-    expect([...base.liens, ...base.sessions].every((x) => x.revokedAt !== null)).toBe(true);
+
+    const ancien = await lire(m.membreId);
+    expect(ancien).toMatchObject({
+      emailHash: hashEmailForLookup(m.email),
+      retireLe: expect.any(Date),
+      retireMotif: "retrait",
+      derniereConnexionLe: expect.any(Date),
+    });
+    expect([...ancien.liens, ...ancien.sessions].every((x) => x.revokedAt !== null)).toBe(true);
+    const nouveau = await vivantDe(f.id, m.contactId);
+    expect(nouveau.id).not.toBe(m.membreId);
+    expect(nouveau).toMatchObject({
+      emailHash: hashEmailForLookup(email),
+      role: "responsable",
+      invitePar: ADMIN,
+      derniereConnexionLe: null,
+    });
+    // À l'écran : la nouvelle adresse n'est jamais « déjà connectée », l'ancien accès a sa trace.
+    const vue = await lireEspaceDeLaFiche(f.id);
+    expect(vue.membres).toMatchObject([{ id: nouveau.id, etat: "invitee", email }]);
+    expect(vue.retires).toMatchObject([
+      {
+        id: m.membreId,
+        motif: "Remplacé par un nouvel accès",
+        derniereConnexionLe: expect.any(Date),
+      },
+    ]);
     const adresses = await prisma.clientContactAdresse.findMany({
       where: { contactId: m.contactId },
       select: { email: true },
@@ -659,11 +697,50 @@ describe("changer l'adresse d'une personne", () => {
     expect(adresses.map((a) => a.email).sort()).toEqual([m.email, email].sort());
 
     const autre = neuve();
-    expect((await changer(f.id, m.membreId, autre, true)).erreur).toBeNull();
+    expect((await changerAdresse(f.id, nouveau.id, autre, INVITER)).erreur).toBeNull();
     expect(d.envois.map((e) => [e.gabarit, e.a])).toEqual([["espace-client-invitation", autre]]);
     expect((await lireSession(await connecter(jetonEnvoye() as string)))?.membreId).toBe(
-      m.membreId,
+      (await vivantDe(f.id, m.contactId)).id,
     );
+  });
+
+  it("aller et retour vers l'ancienne adresse : trois accès successifs, un seul vivant", async () => {
+    const f = await fiche();
+    const m = await membre(f.id);
+    expect((await changerAdresse(f.id, m.membreId, neuve())).erreur).toBeNull();
+    const deux = await vivantDe(f.id, m.contactId);
+    // Déjà sur la fiche de cette personne : la seconde saisie n'est pas exigée.
+    const retour = await changerAdresse(f.id, deux.id, m.email, { emailRepete: "" });
+    expect(retour.erreur).toBeNull();
+    expect((await vivantDe(f.id, m.contactId)).emailHash).toBe(hashEmailForLookup(m.email));
+    expect(await prisma.espaceClientMembre.count({ where: { contactId: m.contactId } })).toBe(3);
+    expect(await prisma.clientContactAdresse.count({ where: { contactId: m.contactId } })).toBe(2);
+  });
+
+  it("retirer ensuite l'ANCIENNE adresse de la fiche ne coupe pas l'accès passé sur la nouvelle", async () => {
+    const f = await fiche();
+    const m = await membre(f.id);
+    expect((await changerAdresse(f.id, m.membreId, neuve(), INVITER)).erreur).toBeNull();
+    const s = await connecter(jetonEnvoye() as string);
+    await prisma.clientContactAdresse.deleteMany({
+      where: { contactId: m.contactId, email: m.email },
+    });
+    expect(await lireSession(s)).not.toBeNull();
+    expect((await lireEspaceDeLaFiche(f.id)).membres).toMatchObject([{ etat: "active" }]);
+  });
+
+  it("changer d'adresse ne remet pas à zéro le plafond de liens de la personne", async () => {
+    const f = await fiche();
+    const { membreId: premier, contactId } = await membre(f.id);
+    let membreId = premier;
+    for (let i = 0; i < 2; i++) {
+      expect((await changerAdresse(f.id, membreId, neuve(), INVITER)).erreur).toBeNull();
+      membreId = (await vivantDe(f.id, contactId)).id;
+    }
+    expect((await changerAdresse(f.id, membreId, neuve(), INVITER)).erreur).toMatch(
+      /dans une heure/,
+    );
+    expect((await vivantDe(f.id, contactId)).id).toBe(membreId);
   });
 
   it("refus : illisible, identique, partagée pour un Responsable, déjà prise sur la fiche", async () => {
@@ -678,9 +755,25 @@ describe("changer l'adresse d'une personne", () => {
       [autre.email, /déjà un accès/],
       [sansAcces.email, /autre personne/],
     ] as const) {
-      expect((await changer(f.id, chef.membreId, email, true)).erreur).toMatch(motif);
+      expect((await changerAdresse(f.id, chef.membreId, email, INVITER)).erreur).toMatch(motif);
     }
     expect(JSON.stringify(await lire(chef.membreId))).toBe(avant);
+  });
+
+  it("adresse nouvelle : les deux saisies doivent concorder, au serveur", async () => {
+    const f = await fiche();
+    const m = await membre(f.id);
+    const avant = JSON.stringify(await lire(m.membreId));
+    for (const emailRepete of ["", neuve()]) {
+      const r = await changerAdresse(f.id, m.membreId, neuve(), { emailRepete });
+      expect(r.erreur).toMatch(/saisies de l'adresse sont différentes/);
+    }
+    expect(JSON.stringify(await lire(m.membreId))).toBe(avant);
+    expect(await prisma.clientContactAdresse.count({ where: { contactId: m.contactId } })).toBe(1);
+    // La casse et les espaces ne comptent pas.
+    const email = neuve();
+    const emailRepete = ` ${email.toUpperCase()} `;
+    expect((await changerAdresse(f.id, m.membreId, email, { emailRepete })).erreur).toBeNull();
   });
 
   it("deux changements identiques en même temps : une adresse, une invitation", async () => {
@@ -688,19 +781,186 @@ describe("changer l'adresse d'une personne", () => {
     const m = await membre(f.id);
     d.envois.length = 0;
     const email = neuve();
-    const r = await Promise.all([1, 2].map(() => changer(f.id, m.membreId, email, true)));
+    const r = await Promise.all([1, 2].map(() => changerAdresse(f.id, m.membreId, email, INVITER)));
     expect(r.filter((x) => x.message !== null)).toHaveLength(1);
     expect(d.envois).toHaveLength(1);
     expect(await prisma.clientContactAdresse.count({ where: { contactId: m.contactId } })).toBe(2);
+    expect(
+      await prisma.espaceClientMembre.count({ where: { clientId: f.id, retireLe: null } }),
+    ).toBe(1);
   });
 
   it("deux personnes vers la même adresse en même temps : une seule l'obtient", async () => {
     const f = await fiche();
     const [un, deux] = [await membre(f.id), await membre(f.id, "lecteur")];
     const email = neuve();
-    const r = await Promise.all([un, deux].map((m) => changer(f.id, m.membreId, email)));
+    const r = await Promise.all([un, deux].map((m) => changerAdresse(f.id, m.membreId, email)));
     expect(r.filter((x) => x.message !== null)).toHaveLength(1);
     expect(r.filter((x) => x.erreur !== null)).toHaveLength(1);
+  });
+});
+
+describe("une adresse saisie qui surprend se confirme", () => {
+  const AUTRE_FICHE = /déjà dans une autre fiche/;
+  const AUTRE_FIN = /n'a la même fin/;
+
+  it("déjà sur une autre fiche : dit, sans la nommer nulle part ; confirmée, elle passe", async () => {
+    const [f, voisine] = [await fiche(), await fiche({ raisonSociale: `${MARQUE} Voisine` })];
+    const [m, la] = [await membre(f.id), await personne(voisine.id)];
+    const journaux = (["log", "info", "warn", "error"] as const).map((n) =>
+      vi.spyOn(console, n).mockImplementation(() => undefined),
+    );
+    const avant = JSON.stringify(await lire(m.membreId));
+    const r = await changerAdresse(f.id, m.membreId, la.email, INVITER);
+    const ecrit = JSON.stringify(journaux.flatMap((j) => j.mock.calls));
+    for (const j of journaux) j.mockRestore();
+    expect(r.erreur).toMatch(AUTRE_FICHE);
+    expect(r.erreur).not.toMatch(AUTRE_FIN);
+    expect(JSON.stringify(await lire(m.membreId))).toBe(avant);
+    for (const secret of ["Voisine", voisine.id, la.contactId, la.email, m.email]) {
+      expect(decodeURIComponent(r.url)).not.toContain(secret);
+      expect(ecrit).not.toContain(secret);
+    }
+    const ok = await changerAdresse(f.id, m.membreId, la.email, { ...INVITER, ...cocher(r.url) });
+    expect(ok.message).toMatch(/Invitation envoyée/);
+  });
+
+  it("contact de facturation d'une autre fiche : aussi ; fiche fusionnée dans celle-ci : non", async () => {
+    const f = await fiche();
+    const m = await membre(f.id);
+    const email = neuve();
+    const absorbee = await fiche({ contactEmail: email });
+    expect((await changerAdresse(f.id, m.membreId, email)).erreur).toMatch(AUTRE_FICHE);
+    await prisma.clientFusion.create({
+      data: { absorbeId: absorbee.id, absorbantId: f.id, parAdminId: ADMIN, motif: "essai" },
+    });
+    expect((await changerAdresse(f.id, m.membreId, email)).erreur).toBeNull();
+  });
+
+  it.each(["ailleurs.invalid", "gmail.com"])(
+    "autre fin d'adresse (%s) : à confirmer",
+    async (fin) => {
+      const f = await fiche();
+      // Une messagerie grand public déjà sur la fiche ne rend pas les autres sûres.
+      await personne(f.id, `x-${randomUUID()}@gmail.com`);
+      const m = await membre(f.id);
+      const email = neuve(fin);
+      const r = await changerAdresse(f.id, m.membreId, email);
+      expect(r.erreur).toMatch(AUTRE_FIN);
+      expect(r.erreur).not.toMatch(AUTRE_FICHE);
+      expect((await changerAdresse(f.id, m.membreId, email, cocher(r.url))).erreur).toBeNull();
+    },
+  );
+
+  it("la confirmation est jugée au serveur : ni case seule, ni sceau d'un autre cas", async () => {
+    const f = await fiche();
+    const [m, autre] = [await membre(f.id), await membre(f.id, "lecteur")];
+    const [email, seconde] = [neuve("ailleurs.invalid"), neuve("ailleurs.invalid")];
+    const premier = await changerAdresse(f.id, m.membreId, email);
+    const bon = sceauDe(premier.url);
+    const [qui, expire, sceau] = bon.split(".") as [string, string, string];
+    const avant = await prisma.espaceClientMembre.count({ where: { clientId: f.id } });
+    for (const [membreId, saisie, plus] of [
+      [m.membreId, email, { verifiee: "oui" }],
+      [m.membreId, email, { confirmation: bon }],
+      [m.membreId, email, { verifiee: "oui", confirmation: `${qui}.${expire}.${"A".repeat(43)}` }],
+      [
+        m.membreId,
+        email,
+        { verifiee: "oui", confirmation: `${qui}.${Number(expire) + 1}.${sceau}` },
+      ],
+      [m.membreId, seconde, { verifiee: "oui", confirmation: bon }],
+      [autre.membreId, email, { verifiee: "oui", confirmation: bon }],
+    ] as Array<[string, string, Record<string, string>]>) {
+      expect((await changerAdresse(f.id, membreId, saisie, plus)).erreur).toMatch(AUTRE_FIN);
+    }
+    // Une raison de plus, apparue entre-temps : elle n'a pas été montrée, on redemande.
+    const voisine = await fiche({ contactEmail: email });
+    const encore = await changerAdresse(f.id, m.membreId, email, cocher(premier.url));
+    expect(encore.erreur).toMatch(AUTRE_FICHE);
+    expect(await prisma.espaceClientMembre.count({ where: { clientId: f.id } })).toBe(avant);
+    expect(await prisma.clientContactAdresse.count({ where: { email } })).toBe(0);
+    expect(voisine.id).not.toBe(f.id);
+  });
+
+  it("un quart d'heure plus tard, le sceau ne vaut plus", async () => {
+    const f = await fiche();
+    const m = await membre(f.id);
+    const email = neuve("ailleurs.invalid");
+    const r = await changerAdresse(f.id, m.membreId, email);
+    vi.useFakeTimers({ now: Date.now() + 16 * 60_000, toFake: ["Date"] });
+    const tard = await changerAdresse(f.id, m.membreId, email, cocher(r.url)).finally(() =>
+      vi.useRealTimers(),
+    );
+    expect(tard.erreur).toMatch(AUTRE_FIN);
+  });
+});
+
+describe("rouvrir l'accès d'une personne dont la fiche n'a plus d'adresse", () => {
+  const retirerParL4 = (contactId: string, retireMotif = "retrait") =>
+    prisma.$transaction([
+      prisma.clientContactAdresse.deleteMany({ where: { contactId } }),
+      prisma.espaceClientMembre.updateMany({
+        where: { contactId, retireLe: null },
+        data: { retireLe: new Date(), retireMotif },
+      }),
+    ]);
+
+  it("unique Responsable retiré avec son adresse : visible, réparable, même rôle", async () => {
+    const f = await fiche();
+    const m = await membre(f.id);
+    await retirerParL4(m.contactId);
+    const vue = await lireEspaceDeLaFiche(f.id);
+    expect(vue).toMatchObject({ membres: [], invitables: [], aUnResponsable: false });
+    expect(vue.aRouvrir).toMatchObject([{ id: m.membreId, roleLibelle: "Responsable" }]);
+    d.envois.length = 0;
+    const email = neuve();
+    // Plus aucune adresse à laquelle comparer : l'administrateur confirme. L'invitation part toujours.
+    const r = await changerAdresse(f.id, m.membreId, email);
+    expect((await changerAdresse(f.id, m.membreId, email, cocher(r.url))).message).toMatch(
+      /Invitation envoyée/,
+    );
+    expect(d.envois.map((e) => e.a)).toEqual([email]);
+    expect(await vivantDe(f.id, m.contactId)).toMatchObject({ role: "responsable" });
+    expect((await lireEspaceDeLaFiche(f.id)).aRouvrir).toEqual([]);
+    // Une seconde fois, depuis une page restée ouverte : refusé.
+    expect((await changerAdresse(f.id, m.membreId, neuve())).erreur).toMatch(/déjà un accès/);
+  });
+
+  it("jamais après une fusion, un effacement ou un départ ; pas de Lecteur sans Responsable", async () => {
+    for (const [motif, attendu] of [
+      ["fusion", /n'a pas d'accès sur cette fiche/],
+      ["effacement", /n'a pas d'accès sur cette fiche/],
+      ["retrait", /quitté l'entreprise/],
+    ] as const) {
+      const f = await fiche();
+      await membre(f.id);
+      const m = await membre(f.id, "lecteur");
+      await retirerParL4(m.contactId, motif);
+      if (motif === "retrait") {
+        await prisma.clientContact.update({
+          where: { id: m.contactId },
+          data: { statut: "parti" },
+        });
+      }
+      expect((await lireEspaceDeLaFiche(f.id)).aRouvrir).toEqual([]);
+      expect((await changerAdresse(f.id, m.membreId, neuve())).erreur).toMatch(attendu);
+    }
+    const f = await fiche();
+    const [chef, lecteur] = [await membre(f.id), await membre(f.id, "lecteur")];
+    await retirerParL4(chef.contactId);
+    await retirerParL4(lecteur.contactId);
+    expect((await changerAdresse(f.id, lecteur.membreId, neuve())).erreur).toMatch(
+      /d'abord un Responsable/,
+    );
+  });
+
+  it("espace fermé : rien ne se rouvre", async () => {
+    const f = await fiche();
+    const m = await membre(f.id);
+    await retirerParL4(m.contactId);
+    await reglerEspace("eteint");
+    expect((await changerAdresse(f.id, m.membreId, neuve())).erreur).toMatch(/fermé/);
   });
 });
 
@@ -770,11 +1030,12 @@ describe("effacement demandé, adresse retirée, fiche archivée", () => {
       etat: "sans_adresse",
       email: null,
     });
-    const email = `n-${randomUUID()}@exemple.invalid`;
-    const champs = { clientId: f.id, membreId: m.membreId, email, inviter: "oui" };
-    expect((await jouer(A.changerAdresseEspaceClientFormAction, champs)).message).toMatch(
-      /Invitation envoyée/,
-    );
+    const email = neuve();
+    // La fiche n'a plus d'adresse à laquelle comparer : l'administrateur confirme.
+    const r = await changerAdresse(f.id, m.membreId, email, INVITER);
+    expect(
+      (await changerAdresse(f.id, m.membreId, email, { ...INVITER, ...cocher(r.url) })).message,
+    ).toMatch(/Invitation envoyée/);
     expect(await lireSession(await connecter(jetonEnvoye() as string))).not.toBeNull();
   });
 
@@ -822,9 +1083,11 @@ describe("espace fermé", () => {
 
       const role = { ...base, role: "facturation" };
       expect((await jouer(A.changerRoleEspaceClientFormAction, role)).erreur).toBeNull();
-      const sansInviter = { ...base, email: `n-${randomUUID()}@exemple.invalid` };
-      expect((await jouer(A.changerAdresseEspaceClientFormAction, sansInviter)).erreur).toBeNull();
-      expect((await jouer(A.retirerAccesEspaceClientFormAction, base)).erreur).toBeNull();
+      expect((await changerAdresse(f.id, autre.membreId, neuve())).erreur).toBeNull();
+      const membreId = (await vivantDe(f.id, autre.contactId)).id;
+      expect(
+        (await jouer(A.retirerAccesEspaceClientFormAction, { ...base, membreId })).erreur,
+      ).toBeNull();
       expect(d.envois).toEqual([]);
       expect((await lire(chef.membreId)).retireLe).toBeNull();
     },

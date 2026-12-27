@@ -19,7 +19,7 @@ import {
   responsablesUtilisables,
   SELECT_MEMBRE,
 } from "./membre";
-import { estBoitePartagee } from "./regles";
+import { accesRouvrable, estBoitePartagee } from "./regles";
 
 export const CHOIX_DE_ROLE = ROLES_ESPACE_CLIENT.map((value) => ({
   value,
@@ -66,6 +66,13 @@ export interface AccesRetire {
   readonly derniereConnexionLe: Date | null;
 }
 
+/** Accès fermé d'une personne toujours là, dont la fiche n'a plus d'adresse libre : on lui en donne une. */
+export interface AccesARouvrir {
+  readonly id: string;
+  readonly nom: string;
+  readonly roleLibelle: string;
+}
+
 export interface PersonneInvitable {
   readonly adresseId: string;
   readonly nom: string;
@@ -81,6 +88,7 @@ export interface EspaceDeLaFiche {
   readonly aUnResponsable: boolean;
   readonly membres: readonly MembreDeLaListe[];
   readonly retires: readonly AccesRetire[];
+  readonly aRouvrir: readonly AccesARouvrir[];
   readonly invitables: readonly PersonneInvitable[];
   /** L'adresse proposée pour le premier Responsable : celle du contact de facturation. */
   readonly propose: string | null;
@@ -119,6 +127,7 @@ export async function lireEspaceDeLaFiche(clientId: string): Promise<EspaceDeLaF
       take: RETIRES_MAX,
       select: {
         id: true,
+        contactId: true,
         role: true,
         retireLe: true,
         retireMotif: true,
@@ -136,6 +145,7 @@ export async function lireEspaceDeLaFiche(clientId: string): Promise<EspaceDeLaF
       orderBy: [{ estContactFacturation: "desc" }, { nom: "asc" }],
       take: CONTACTS_MAX,
       select: {
+        id: true,
         nom: true,
         estContactFacturation: true,
         adresses: {
@@ -152,6 +162,10 @@ export async function lireEspaceDeLaFiche(clientId: string): Promise<EspaceDeLaF
     ...c,
     adresses: c.adresses.filter((a) => !prises.has(a.emailHash)),
   }));
+  const sansAdresseLibre = new Set(libres.filter((c) => c.adresses.length === 0).map((c) => c.id));
+  // Du plus récent au plus ancien : le premier de chaque personne est son dernier accès.
+  const dernierRetrait = new Map([...retires].reverse().map((m) => [m.contactId, m.id]));
+  const ontUnAcces = new Set(vivants.map((m) => m.contactId));
   // Une boîte partagée ne peut pas être Responsable : ne pas la proposer d'office.
   const propose = libres
     .find((c) => c.estContactFacturation)
@@ -190,12 +204,24 @@ export async function lireEspaceDeLaFiche(clientId: string): Promise<EspaceDeLaF
               id: m.id,
               nom: m.contact.nom,
               roleLibelle: libelleRole(m.role),
-              motif: MOTIFS[m.retireMotif ?? ""] ?? "Accès retiré",
+              motif:
+                m.retireMotif === "retrait" &&
+                (ontUnAcces.has(m.contactId) || dernierRetrait.get(m.contactId) !== m.id)
+                  ? "Remplacé par un nouvel accès"
+                  : (MOTIFS[m.retireMotif ?? ""] ?? "Accès retiré"),
               retireLe: m.retireLe,
               derniereConnexionLe: m.derniereConnexionLe,
             },
           ],
     ),
+    aRouvrir: retires
+      .filter(
+        (m) =>
+          sansAdresseLibre.has(m.contactId) &&
+          dernierRetrait.get(m.contactId) === m.id &&
+          accesRouvrable(m.retireMotif),
+      )
+      .map((m) => ({ id: m.id, nom: m.contact.nom, roleLibelle: libelleRole(m.role) })),
     invitables: libres.flatMap((c) =>
       c.adresses.map((a) => ({
         adresseId: a.id,

@@ -16,6 +16,7 @@ import { MessagePourWill, messageAffichable } from "@/features/dossier-client/me
 import { avecMessageDeRetour } from "@/features/dossier-client/message-de-retour";
 import { MOTIF_REFUS, peutEngager } from "@/server/auth/habilitations";
 import { avertissementAdresse } from "@/server/espace-client/acces/avertissements";
+import { PARAMETRE_CONFIRMATION } from "@/server/espace-client/acces/confirmation-adresse";
 import { estRoleConnu, inviterDepuisLaFiche } from "@/server/espace-client/acces/console";
 import { changerAdresse, changerRole, renvoyerLien } from "@/server/espace-client/acces/modifier";
 import { couperTousLesAcces, retirerMembre } from "@/server/espace-client/acces/retirer";
@@ -23,6 +24,7 @@ import { couperTousLesAcces, retirerMembre } from "@/server/espace-client/acces/
 import {
   ADRESSE_RETENUE,
   phraseDeRemise,
+  phraseDuDoute,
   PHRASE_AVERTISSEMENT,
   PHRASE_DU_REFUS,
 } from "./messages-espace-client";
@@ -44,6 +46,16 @@ function identifiant(fd: FormData, cle: string): string {
 const refuser = (refus: keyof typeof PHRASE_DU_REFUS): never => {
   throw new MessagePourWill(PHRASE_DU_REFUS[refus]);
 };
+
+/** Porte le sceau jusqu'à l'adresse de retour : la case à cocher n'apparaît qu'avec lui. */
+class AdresseAConfirmer extends MessagePourWill {
+  constructor(
+    message: string,
+    readonly sceau: string,
+  ) {
+    super(message);
+  }
+}
 
 async function exigerDroit(): Promise<string> {
   const session = await auth();
@@ -68,6 +80,7 @@ async function agir(
     url = avecMessageDeRetour(retour, "message", await travail(clientId, acteurId));
   } catch (e) {
     url = avecMessageDeRetour(retour, "erreur", messageAffichable(e));
+    if (e instanceof AdresseAConfirmer) url += `&${PARAMETRE_CONFIRMATION}=${e.sceau}`;
   }
   redirect(url);
 }
@@ -134,15 +147,21 @@ export async function couperAccesEspaceClientFormAction(fd: FormData): Promise<v
 }
 
 export async function changerAdresseEspaceClientFormAction(fd: FormData): Promise<void> {
-  await agir(fd, async (clientId) => {
+  await agir(fd, async (clientId, acteurId) => {
     const r = await changerAdresse({
       clientId,
       membreId: identifiant(fd, "membreId"),
       email: champ(fd, "email"),
+      emailRepete: champ(fd, "emailRepete"),
       inviter: champ(fd, "inviter") === "oui",
+      acteurId,
+      confirmation: champ(fd, "verifiee") === "oui" ? champ(fd, "confirmation") : null,
     });
-    if (!r.ok) return refuser(r.refus);
+    if (!r.ok) {
+      if (r.refus !== "adresse_a_confirmer") return refuser(r.refus);
+      throw new AdresseAConfirmer(phraseDuDoute(r.raisons), r.confirmation);
+    }
     const suite = r.remise === null ? "Aucun e-mail n'est parti." : phraseDeRemise(r.remise);
-    return avecPrudence(`Adresse changée, anciens liens fermés. ${suite}`, r.adresse);
+    return avecPrudence(`Adresse changée, ancien accès fermé. ${suite}`, r.adresse);
   });
 }

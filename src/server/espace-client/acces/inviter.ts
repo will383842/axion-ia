@@ -3,6 +3,7 @@
  * par un Responsable (L10) : L'APPELANT vérifie qui a le droit d'inviter. Seule porte de création d'un
  * membre.
  */
+import { retirerMembresEspaceClient } from "@/features/dossier-client/couper-acces-espace-client";
 import { prisma } from "@/lib/prisma";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
 import {
@@ -19,6 +20,8 @@ import {
   responsablesUtilisables,
   SELECT_MEMBRE,
   verrouillerFiche,
+  type MembreComplet,
+  type Tx,
 } from "./membre";
 import { estBoitePartagee } from "./regles";
 
@@ -37,6 +40,39 @@ export type RefusInvitation =
 export type ResultatInvitation =
   | ({ readonly ok: true; readonly membreId: string } & Remise)
   | { readonly ok: false; readonly refus: RefusInvitation };
+
+/**
+ * LA façon de donner un accès, et de le remplacer quand l'adresse change. L'ancien membre est retiré, daté,
+ * ses liens et ses connexions fermés ; un autre est créé. Écraser l'empreinte sur la même ligne perdrait la
+ * preuve de l'ancien accès, et la nouvelle adresse passerait pour « déjà connectée ».
+ *
+ * Retirer PUIS créer : les deux index uniques ne voient que les membres vivants. L'appelant tient le verrou
+ * de la fiche et a jugé toutes les règles ; le rôle se garde, donc l'unique Responsable peut changer
+ * d'adresse sans laisser sa fiche sans Responsable.
+ */
+export async function retirerPuisRecreer(
+  tx: Tx,
+  e: {
+    readonly clientId: string;
+    readonly contactId: string;
+    readonly emailHash: string;
+    readonly role: RoleEspaceClient;
+    readonly invitePar: string;
+    /** Le membre VIVANT à remplacer ; `null` : cette personne n'a pas d'accès en ce moment. */
+    readonly ancienId: string | null;
+  },
+): Promise<MembreComplet> {
+  const { ancienId, ...data } = e;
+  if (ancienId !== null) {
+    await retirerMembresEspaceClient(tx, { clientId: e.clientId, id: ancienId }, "retrait");
+    await tracerAcces(tx, {
+      action: "membre_retire",
+      clientId: e.clientId,
+      membreId: ancienId,
+    });
+  }
+  return tx.espaceClientMembre.create({ data, select: SELECT_MEMBRE });
+}
 
 export async function inviterMembre(e: {
   readonly clientId: string;
@@ -88,15 +124,13 @@ export async function inviterMembre(e: {
       return non("responsable_d_abord");
     }
 
-    const membre = await tx.espaceClientMembre.create({
-      data: {
-        clientId: e.clientId,
-        contactId: contact.id,
-        emailHash: empreinte,
-        role: e.role,
-        invitePar: e.invitePar,
-      },
-      select: SELECT_MEMBRE,
+    const membre = await retirerPuisRecreer(tx, {
+      clientId: e.clientId,
+      contactId: contact.id,
+      emailHash: empreinte,
+      role: e.role,
+      invitePar: e.invitePar,
+      ancienId: null,
     });
     const jeton = await creerLien(tx, membre.id, "invitation");
     await tracerAcces(tx, {

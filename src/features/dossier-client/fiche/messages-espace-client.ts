@@ -1,5 +1,6 @@
 /** Espace client (ADR 0086, lot L5) : les phrases de l'onglet, une par issue. Aucun mot technique. PUR. */
 import type { AvertissementAdresse } from "@/server/espace-client/acces/avertissements";
+import type { RaisonDeDoute } from "@/server/espace-client/acces/confirmation-adresse";
 import type { RefusInvitation } from "@/server/espace-client/acces/inviter";
 import type { Remise } from "@/server/espace-client/acces/liens";
 import type { RefusModification } from "@/server/espace-client/acces/modifier";
@@ -24,6 +25,7 @@ export const PHRASE_DU_REFUS: Readonly<Record<RefusInvitation | RefusModificatio
   adresse_identique: "Cette personne utilise déjà cette adresse.",
   adresse_deja_invitee: "Une personne de cette fiche a déjà un accès avec cette adresse.",
   adresse_d_une_autre_personne: "Cette adresse est celle d'une autre personne de la fiche.",
+  adresse_non_repetee: "Les deux saisies de l'adresse sont différentes. Rien n'est changé.",
   boite_generique: BOITE_PARTAGEE,
   deja_membre: "Cette personne a déjà un accès.",
   responsable_d_abord: "Désignez d'abord un Responsable pour cette entreprise.",
@@ -32,6 +34,16 @@ export const PHRASE_DU_REFUS: Readonly<Record<RefusInvitation | RefusModificatio
   lien_recent: "Un lien a été créé il y a moins d'une minute. Attendez un instant.",
   trop_de_liens: "Trois liens ont déjà été créés pour cette personne. Réessayez dans une heure.",
 };
+
+const PHRASE_DU_DOUTE: Readonly<Record<RaisonDeDoute, string>> = {
+  // La fiche n'est pas nommée : ce texte passe par une adresse de page.
+  autre_fiche: "Cette adresse est déjà dans une autre fiche.",
+  autre_domaine: "Aucune adresse d'entreprise de cette fiche n'a la même fin.",
+};
+
+/** Rien n'est fait : l'administrateur vérifie, saisit de nouveau et coche la case. */
+export const phraseDuDoute = (raisons: readonly RaisonDeDoute[]): string =>
+  `${raisons.map((r) => PHRASE_DU_DOUTE[r]).join(" ")} Rien n'est changé. Vérifiez-la, saisissez-la de nouveau et cochez la case.`;
 
 export const PHRASE_AVERTISSEMENT: Readonly<Record<AvertissementAdresse, string>> = {
   boite_partagee: "Attention : cette adresse est sans doute lue par plusieurs personnes.",

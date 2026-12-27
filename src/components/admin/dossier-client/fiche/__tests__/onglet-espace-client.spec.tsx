@@ -27,8 +27,10 @@ vi.mock("@/features/dossier-client/fiche/actions-espace-client", () => ({
 }));
 
 import {
+  ADRESSE_RETENUE,
   PHRASE_AVERTISSEMENT,
   PHRASE_DU_REFUS,
+  phraseDuDoute,
 } from "@/features/dossier-client/fiche/messages-espace-client";
 import type { EspaceDeLaFiche } from "@/server/espace-client/acces/console";
 
@@ -74,6 +76,7 @@ const OUVERT: EspaceDeLaFiche = {
       derniereConnexionLe: null,
     },
   ],
+  aRouvrir: [],
   invitables: [
     { adresseId: "a1", nom: "Noa Petit", email: "noa@exemple.invalid", avertissement: null },
     { adresseId: "a2", nom: "Lou Roy", email: "lou@exemple.invalid", avertissement: null },
@@ -110,6 +113,7 @@ const rendre = async (plus: Partial<ContexteFiche> = {}): Promise<string> => {
     role: "admin",
     message: null,
     erreur: null,
+    sp: {},
     ...plus,
   } as ContexteFiche);
   return e === null ? "" : renderToStaticMarkup(e);
@@ -167,6 +171,54 @@ describe("onglet Espace client", () => {
     expect(new Set(noms).size).toBe(noms.length);
   });
 
+  it("adresse : deux saisies ; la case « j'ai vérifié » n'apparaît qu'avec un sceau, pour SA personne", async () => {
+    const [id1, id2] = [1, 2].map((n) => `00000000-0000-4000-8000-00000000000${n}`) as [
+      string,
+      string,
+    ];
+    const membres = OUVERT.membres.map((m, i) => ({ ...m, id: i === 0 ? id1 : id2 }));
+    d.espace.mockResolvedValue({ ...OUVERT, membres });
+    const cases = (doc: Document) =>
+      [...doc.querySelectorAll('form[action="/adresse"]')].map((f) => [
+        f.querySelector('[name="membreId"]')?.getAttribute("value"),
+        f.querySelectorAll('input[type="email"][required]').length,
+        f.querySelector('[name="verifiee"]') !== null,
+        f.closest("details")?.hasAttribute("open"),
+      ]);
+    const sans = page(await rendre());
+    expect(cases(sans)).toEqual([
+      [id1, 2, false, false],
+      [id2, 2, false, false],
+    ]);
+    const sceau = `${id2}.1798000000000.${"A".repeat(43)}`;
+    const avec = page(await rendre({ sp: { verifier: sceau } }));
+    expect(cases(avec)).toEqual([
+      [id1, 2, false, false],
+      [id2, 2, true, true],
+    ]);
+    expect(avec.querySelector('[name="confirmation"]')?.getAttribute("value")).toBe(sceau);
+    expect(avec.querySelector<HTMLInputElement>('[name="verifiee"]')?.required).toBe(true);
+    // Une valeur forgée, ou répétée dans l'adresse de la page, n'affiche rien.
+    for (const verifier of ["<b>x</b>", `${id2}.1.x`, [sceau, sceau]]) {
+      expect(cases(page(await rendre({ sp: { verifier } as never })))).toEqual(cases(sans));
+    }
+  });
+
+  it.each([true, false])(
+    "accès à rouvrir : visible ; le geste suit l'interrupteur (%s)",
+    async (ouvert) => {
+      d.espace.mockResolvedValue({
+        ...OUVERT,
+        etat: ouvert ? "ouvert" : "ferme",
+        aRouvrir: [{ id: "m9", nom: "Maud Blanc", roleLibelle: "Responsable" }],
+      });
+      const doc = page(await rendre());
+      expect(doc.body.textContent).toContain("Maud Blanc");
+      expect(doc.body.textContent).toContain("sans adresse sur la fiche");
+      expect(doc.querySelector('[name="membreId"][value="m9"]') !== null).toBe(ouvert);
+    },
+  );
+
   it("premier Responsable : le contact de facturation est proposé, le rôle ne se choisit pas", async () => {
     d.espace.mockResolvedValue({ ...OUVERT, aUnResponsable: false, membres: [] });
     const doc = page(await rendre());
@@ -206,6 +258,8 @@ describe("onglet Espace client", () => {
       page(await rendre()).body.textContent ?? "",
       ...Object.values(PHRASE_DU_REFUS),
       ...Object.values(PHRASE_AVERTISSEMENT),
+      ADRESSE_RETENUE,
+      phraseDuDoute(["autre_fiche", "autre_domaine"]),
     ].join("\n");
     expect(textes).not.toMatch(/—|token|jeton|révoqu|interrupteur|\bmembre/i);
   });

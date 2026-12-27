@@ -23,10 +23,15 @@ import { peutEngager } from "@/server/auth/habilitations";
 import {
   CHOIX_DE_ROLE,
   lireEspaceDeLaFiche,
+  type AccesARouvrir,
   type AccesRetire,
   type EspaceDeLaFiche,
   type MembreDeLaListe,
 } from "@/server/espace-client/acces/console";
+import {
+  PARAMETRE_CONFIRMATION,
+  personneAConfirmer,
+} from "@/server/espace-client/acces/confirmation-adresse";
 import {
   lireRapportsEspaceClient,
   type PieceNonRattachee,
@@ -71,7 +76,7 @@ export async function ongletEspaceClient(ctx: ContexteFiche): Promise<React.Reac
   return <VueEspaceClient ctx={ctx} espace={espace} rapports={rapports} />;
 }
 
-type Contexte = Pick<ContexteFiche, "clientId" | "qBase" | "message" | "erreur">;
+type Contexte = Pick<ContexteFiche, "clientId" | "qBase" | "message" | "erreur" | "sp">;
 
 /** Le rendu, séparé des lectures. */
 export function VueEspaceClient({
@@ -84,6 +89,8 @@ export function VueEspaceClient({
   rapports: RapportsEspaceClient | null;
 }): React.ReactElement {
   const peutInviter = espace.etat === "ouvert" && espace.ficheOuvrable;
+  // Rendu tel quel au serveur, qui seul le juge ; une forme inconnue n'affiche rien.
+  const sceau = ctx.sp[PARAMETRE_CONFIRMATION];
   return (
     <div>
       {ctx.message !== null ? (
@@ -100,7 +107,12 @@ export function VueEspaceClient({
         </p>
       ) : null}
       <EtatDeLEspace espace={espace} />
-      <PersonnesAyantAcces clientId={ctx.clientId} espace={espace} peutInviter={peutInviter} />
+      <PersonnesAyantAcces
+        clientId={ctx.clientId}
+        espace={espace}
+        peutInviter={peutInviter}
+        sceauPour={(id) => (personneAConfirmer(sceau) === id ? (sceau ?? null) : null)}
+      />
       {peutInviter ? <Inviter clientId={ctx.clientId} espace={espace} /> : null}
       {espace.membres.length > 0 ? (
         <CouperTout clientId={ctx.clientId} n={espace.membres.length} />
@@ -150,14 +162,18 @@ function Bandeau({
 const derniereVisite = (d: Date | null): string =>
   d === null ? "Jamais connectée" : `Dernière connexion le ${formatDateFrShort(d)}`;
 
+type SceauPour = (membreId: string) => string | null;
+
 function PersonnesAyantAcces({
   clientId,
   espace,
   peutInviter,
+  sceauPour,
 }: {
   clientId: string;
   espace: EspaceDeLaFiche;
   peutInviter: boolean;
+  sceauPour: SceauPour;
 }): React.ReactElement {
   return (
     <section className={carteCls} aria-labelledby="espace-client-personnes">
@@ -170,11 +186,19 @@ function PersonnesAyantAcces({
         <ul className="divide-y divide-[color:var(--color-admin-border)]">
           {espace.membres.map((m) => (
             <li key={m.id} className="py-[var(--space-admin-4)] first:pt-0" data-membre={m.id}>
-              <Membre clientId={clientId} m={m} peutInviter={peutInviter} />
+              <Membre clientId={clientId} m={m} peutInviter={peutInviter} sceau={sceauPour(m.id)} />
             </li>
           ))}
         </ul>
       )}
+      {espace.aRouvrir.length > 0 ? (
+        <ARouvrir
+          clientId={clientId}
+          personnes={espace.aRouvrir}
+          peutInviter={peutInviter}
+          sceauPour={sceauPour}
+        />
+      ) : null}
       {espace.retires.length > 0 ? <AccesRetires retires={espace.retires} /> : null}
     </section>
   );
@@ -184,10 +208,12 @@ function Membre({
   clientId,
   m,
   peutInviter,
+  sceau,
 }: {
   clientId: string;
   m: MembreDeLaListe;
   peutInviter: boolean;
+  sceau: string | null;
 }): React.ReactElement {
   const etat = ETAT[m.etat];
   const cachees = (
@@ -212,7 +238,7 @@ function Membre({
         {m.email ?? "Adresse retirée de la fiche"} · {derniereVisite(m.derniereConnexionLe)} ·
         Invitée le {formatDateFrShort(m.inviteLe)}
       </p>
-      <details className="mt-[var(--space-admin-2)]">
+      <details className="mt-[var(--space-admin-2)]" open={sceau !== null}>
         <summary className={resumeCls}>
           Modifier l&apos;accès<span className="sr-only"> de {m.nom}</span>
         </summary>
@@ -229,35 +255,11 @@ function Membre({
                   Changer le rôle
                 </AdminButton>
               </form>
-              <form
-                action={changerAdresseEspaceClientFormAction}
-                className="flex min-w-0 flex-col items-start gap-[var(--space-admin-3)]"
-              >
-                {cachees}
-                <label className={`${etiquetteCls} w-full`}>
-                  Nouvelle adresse e-mail
-                  <input
-                    type="email"
-                    name="email"
-                    required
-                    maxLength={254}
-                    autoComplete="off"
-                    className={champCls}
-                  />
-                </label>
-                {peutInviter ? (
-                  <label className={caseCls}>
-                    <input type="checkbox" name="inviter" value="oui" className="mt-1" />
-                    Envoyer une invitation à cette adresse
-                  </label>
-                ) : null}
-                <p className={`text-[length:var(--text-admin-xs)] ${mutedCls}`}>
-                  Ses anciens liens ne marcheront plus. L&apos;adresse de facturation ne change pas.
-                </p>
-                <AdminButton type="submit" variant="secondary">
-                  Changer l&apos;adresse
-                </AdminButton>
-              </form>
+              <FormulaireAdresse
+                cachees={cachees}
+                sceau={sceau}
+                invitation={peutInviter ? "au_choix" : "aucune"}
+              />
             </>
           )}
           <div className="flex flex-wrap items-start gap-[var(--space-admin-3)] md:col-span-2">
@@ -282,6 +284,68 @@ function Membre({
   );
 }
 
+/**
+ * Deux saisies, comparées au serveur. La case « j'ai vérifié » n'apparaît qu'après un avertissement, avec le
+ * sceau rendu pour cette personne : elle ne se coche donc jamais d'avance.
+ */
+function FormulaireAdresse({
+  cachees,
+  sceau,
+  invitation,
+}: {
+  cachees: React.ReactNode;
+  sceau: string | null;
+  invitation: "au_choix" | "aucune" | "toujours";
+}): React.ReactElement {
+  return (
+    <form
+      action={changerAdresseEspaceClientFormAction}
+      className="flex min-w-0 flex-col items-start gap-[var(--space-admin-3)]"
+    >
+      {cachees}
+      {(
+        [
+          ["email", "Nouvelle adresse e-mail"],
+          ["emailRepete", "La même adresse, une seconde fois"],
+        ] as const
+      ).map(([name, libelle]) => (
+        <label key={name} className={`${etiquetteCls} w-full`}>
+          {libelle}
+          <input
+            type="email"
+            name={name}
+            required
+            maxLength={254}
+            autoComplete="off"
+            className={champCls}
+          />
+        </label>
+      ))}
+      {sceau === null ? null : (
+        <label className={caseCls}>
+          <input type="hidden" name="confirmation" value={sceau} />
+          <input type="checkbox" name="verifiee" value="oui" required className="mt-1" />
+          J&apos;ai vérifié : cette adresse est bien celle de cette personne
+        </label>
+      )}
+      {invitation === "au_choix" ? (
+        <label className={caseCls}>
+          <input type="checkbox" name="inviter" value="oui" className="mt-1" />
+          Envoyer une invitation à cette adresse
+        </label>
+      ) : null}
+      <p className={`text-[length:var(--text-admin-xs)] ${mutedCls}`}>
+        {invitation === "toujours"
+          ? "Un e-mail part tout de suite, avec un lien personnel."
+          : "Son accès actuel est fermé et remplacé. L'adresse de facturation ne change pas."}
+      </p>
+      <AdminButton type="submit" variant="secondary">
+        {invitation === "toujours" ? "Rouvrir l'accès" : "Changer l'adresse"}
+      </AdminButton>
+    </form>
+  );
+}
+
 function ChampRole({ defaut }: { defaut: string }): React.ReactElement {
   return (
     <label className={`${etiquetteCls} w-full`}>
@@ -294,6 +358,53 @@ function ChampRole({ defaut }: { defaut: string }): React.ReactElement {
         ))}
       </select>
     </label>
+  );
+}
+
+/** Accès fermé, personne toujours là, plus d'adresse libre sur la fiche : la liste « Inviter » ne la montre pas. */
+function ARouvrir({
+  clientId,
+  personnes,
+  peutInviter,
+  sceauPour,
+}: {
+  clientId: string;
+  personnes: readonly AccesARouvrir[];
+  peutInviter: boolean;
+  sceauPour: SceauPour;
+}): React.ReactElement {
+  return (
+    <div className="mt-[var(--space-admin-4)]">
+      <h3 className={`font-semibold ${texteCls}`}>Accès fermés, sans adresse sur la fiche</h3>
+      <ul className="divide-y divide-[color:var(--color-admin-border)]">
+        {personnes.map((p) => (
+          <li key={p.id} className="py-[var(--space-admin-3)]">
+            <p className={`break-words ${texteCls}`}>
+              <span className="font-medium">{p.nom}</span> ({p.roleLibelle})
+            </p>
+            {peutInviter ? (
+              <details open={sceauPour(p.id) !== null}>
+                <summary className={resumeCls}>
+                  Rouvrir avec une autre adresse<span className="sr-only"> pour {p.nom}</span>
+                </summary>
+                <div className="mt-[var(--space-admin-3)] md:max-w-md">
+                  <FormulaireAdresse
+                    cachees={
+                      <>
+                        <input type="hidden" name="clientId" value={clientId} />
+                        <input type="hidden" name="membreId" value={p.id} />
+                      </>
+                    }
+                    sceau={sceauPour(p.id)}
+                    invitation="toujours"
+                  />
+                </div>
+              </details>
+            ) : null}
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 
