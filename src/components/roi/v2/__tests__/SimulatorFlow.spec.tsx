@@ -13,11 +13,10 @@
 
 import * as React from "react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import type { RoiAnswers } from "@/content/roi/model/types";
 import { SimulatorFlow } from "../SimulatorFlow";
-import { SECTOR_DEFAULT_FUNCTIONS, VOLUME_DEFS } from "@/content/roi/model/functions";
+import { SECTOR_DEFAULT_FUNCTIONS } from "@/content/roi/model/functions";
 
 // L'action serveur et Turnstile tirent Prisma, Redis et un script tiers : hors
 // sujet ici, et impossibles à charger en jsdom.
@@ -62,15 +61,6 @@ beforeEach(() => {
   // que d'ajouter une garde défensive dans le produit pour un cas qui n'existe
   // que dans l'environnement de test.
   Element.prototype.scrollIntoView = vi.fn();
-  // Le rapport observe son en-tête ; jsdom n'a pas d'`IntersectionObserver`.
-  vi.stubGlobal(
-    "IntersectionObserver",
-    class {
-      observe() {}
-      unobserve() {}
-      disconnect() {}
-    },
-  );
 });
 
 describe("pré-cochage sectoriel — chemin d'affichage", () => {
@@ -130,58 +120,6 @@ describe("enchaînement des écrans", () => {
     // La radio du secteur choisi doit être retrouvée cochée.
     const radios = screen.getAllByRole("radio") as HTMLInputElement[];
     expect(radios.filter((r) => r.checked).map((r) => r.value)).toEqual(["juridique"]);
-  });
-});
-
-const REPONSES_COMPLETES: RoiAnswers = {
-  sector: "btp_immobilier",
-  headcount: "11-20",
-  maturity: "bureautique",
-  functions: [...SECTOR_DEFAULT_FUNCTIONS.btp_immobilier],
-  volumes: Object.fromEntries(VOLUME_DEFS.map((v) => [v.key, 50])),
-};
-
-describe("rapport livré à part", () => {
-  it("s'affiche à la fin du parcours, et « revenir » ramène à la dernière question", async () => {
-    const user = userEvent.setup();
-    renderFlow();
-    await allerAuxFonctions(user, "BTP, immobilier");
-    await user.click(screen.getByRole("button", { name: "Continuer" }));
-
-    // On répond au premier choix de chaque écran de volume, jusqu'au rapport.
-    for (let i = 0; i < 20 && !screen.queryByText("Votre estimation"); i += 1) {
-      const barre = screen.getByRole("progressbar");
-      const etape = barre.getAttribute("aria-label");
-      await user.click(screen.getAllByRole("radio")[1]!);
-      await waitFor(() => {
-        const suivante = screen.queryByRole("progressbar")?.getAttribute("aria-label");
-        expect(suivante).not.toBe(etape);
-      });
-      // Jamais de vide : une question ou le rapport.
-      expect(
-        screen.queryByRole("progressbar") ?? screen.queryByText("Votre estimation"),
-      ).toBeTruthy();
-    }
-
-    expect(await screen.findByText("Votre estimation")).toBeInTheDocument();
-    expect(new URLSearchParams(window.location.search).get("r")).toBe("1");
-
-    await user.click(screen.getAllByRole("button", { name: /revenir|modifier/i })[0]!);
-    expect(await screen.findByRole("progressbar")).toBeInTheDocument();
-  }, 20_000);
-
-  it("un lien partagé vers un rapport affiche le rapport", async () => {
-    render(<SimulatorFlow locale="fr" initialShowReport initialAnswers={REPONSES_COMPLETES} />);
-    expect(await screen.findByText("Votre estimation")).toBeInTheDocument();
-  });
-
-  it("le HTML du serveur contient déjà le rapport d'un lien partagé", async () => {
-    const { renderToReadableStream } = await import("react-dom/server.edge");
-    const flux = await renderToReadableStream(
-      <SimulatorFlow locale="fr" initialShowReport initialAnswers={REPONSES_COMPLETES} />,
-    );
-    await flux.allReady;
-    expect(await new Response(flux).text()).toContain("Votre estimation");
   });
 });
 

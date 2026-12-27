@@ -37,20 +37,7 @@ import {
   type Step,
 } from "./steps";
 import { ChoiceScreen } from "./ChoiceScreen";
-
-/**
- * L'écran de rapport (et son formulaire) ne s'affiche qu'après une dizaine de
- * questions : il est livré à part, au lieu d'alourdir l'ouverture de `/roi` et
- * de `/simulateur`. `React.lazy` et non `next/dynamic`, qui tire son propre
- * chargeur dans la page (mesuré sur `PositionnementPortailForm`).
- */
-const chargerRapport = () => import("./ReportView");
-const ReportView = React.lazy(() =>
-  // Une coupure passagère ne doit pas coûter le rapport : un second essai.
-  chargerRapport()
-    .catch(chargerRapport)
-    .then((m) => ({ default: m.ReportView })),
-);
+import { ReportView } from "./ReportView";
 
 const EMPTY_ANSWERS: RoiAnswers = {
   sector: "generique",
@@ -170,11 +157,6 @@ export function SimulatorFlow({
 
   const report = React.useMemo(() => diagnose(answers), [answers]);
 
-  // Le rapport se charge dès la première réponse : il est là bien avant la fin.
-  React.useEffect(() => {
-    if (stepIndex > 0) void chargerRapport().catch(() => undefined);
-  }, [stepIndex]);
-
   // ── Mesure du tunnel ────────────────────────────────────────────────────
   // Sans événement par écran, on ne saurait qu'une chose — combien de gens
   // arrivent au bout — ce qui n'indique jamais QUELLE question fait décrocher.
@@ -209,9 +191,7 @@ export function SimulatorFlow({
         stepTotal: nextSteps.length,
       });
 
-      // En transition : si le rapport n'est pas encore arrivé, la dernière
-      // question reste à l'écran au lieu de laisser un vide.
-      if (stepIndex + 1 >= nextSteps.length) React.startTransition(() => setShowReport(true));
+      if (stepIndex + 1 >= nextSteps.length) setShowReport(true);
       else setStepIndex(stepIndex + 1);
     },
     [stepIndex],
@@ -264,20 +244,16 @@ export function SimulatorFlow({
   if (showReport) {
     return (
       <div ref={topRef} data-tone={tone} className={cn("sim-scope scroll-mt-24", className)}>
-        {/* Même frontière que l'écran des questions : c'est elle qui permet à la
-            transition de garder la dernière question en attendant le rapport. */}
-        <React.Suspense fallback={null}>
-          <div ref={headingRef} tabIndex={-1} className="outline-none">
-            <ReportView
-              locale={locale}
-              report={report}
-              funnel={funnel}
-              onBack={goBack}
-              onRestart={restart}
-              onHourlyCostChange={setHourlyCost}
-            />
-          </div>
-        </React.Suspense>
+        <div ref={headingRef} tabIndex={-1} className="outline-none">
+          <ReportView
+            locale={locale}
+            report={report}
+            funnel={funnel}
+            onBack={goBack}
+            onRestart={restart}
+            onHourlyCostChange={setHourlyCost}
+          />
+        </div>
       </div>
     );
   }
@@ -316,83 +292,81 @@ export function SimulatorFlow({
 
   return (
     <div ref={topRef} data-tone={tone} className={cn("sim-scope scroll-mt-24", className)}>
-      <React.Suspense fallback={null}>
-        {/* ── Progression ─────────────────────────────────────────────────── */}
-        <div className="mb-7">
-          <div className="mb-2 flex items-baseline justify-between text-[12px] font-bold tracking-[0.14em] text-[var(--sim-fg-muted)] uppercase">
-            <span>{phaseLabel}</span>
-            <span className="tabular-nums">
-              {phaseIndex + 1} / {phaseTotal}
-            </span>
-          </div>
-          <div
-            role="progressbar"
-            aria-valuenow={pct}
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-label={`Progression : ${phaseLabel}, étape ${phaseIndex + 1} sur ${phaseTotal}`}
-            className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--sim-border)]/70"
-          >
-            <div
-              className="bg-terracotta h-full rounded-full transition-[width] duration-300 ease-out"
-              style={{ width: `${pct}%` }}
-            />
-          </div>
+      {/* ── Progression ─────────────────────────────────────────────────── */}
+      <div className="mb-7">
+        <div className="mb-2 flex items-baseline justify-between text-[12px] font-bold tracking-[0.14em] text-[var(--sim-fg-muted)] uppercase">
+          <span>{phaseLabel}</span>
+          <span className="tabular-nums">
+            {phaseIndex + 1} / {phaseTotal}
+          </span>
         </div>
-
-        {/* ── Question ────────────────────────────────────────────────────── */}
-        <div ref={headingRef} tabIndex={-1} className="outline-none">
-          <ChoiceScreen
-            key={step.id}
-            step={step}
-            selected={selected}
-            onSelect={handleSelect}
-            onContinue={handleContinue}
+        <div
+          role="progressbar"
+          aria-valuenow={pct}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-label={`Progression : ${phaseLabel}, étape ${phaseIndex + 1} sur ${phaseTotal}`}
+          className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--sim-border)]/70"
+        >
+          <div
+            className="bg-terracotta h-full rounded-full transition-[width] duration-300 ease-out"
+            style={{ width: `${pct}%` }}
           />
         </div>
+      </div>
 
-        {/* ── Retour de valeur en cours de route ──────────────────────────── */}
-        {/* Entre la cinquième et la dixième question, l'utilisateur n'a encore
+      {/* ── Question ────────────────────────────────────────────────────── */}
+      <div ref={headingRef} tabIndex={-1} className="outline-none">
+        <ChoiceScreen
+          key={step.id}
+          step={step}
+          selected={selected}
+          onSelect={handleSelect}
+          onContinue={handleContinue}
+        />
+      </div>
+
+      {/* ── Retour de valeur en cours de route ──────────────────────────── */}
+      {/* Entre la cinquième et la dixième question, l'utilisateur n'a encore
           rien reçu : c'est là qu'on le perd. Ce compteur lui montre que son
           effort produit déjà quelque chose. Il est exact — ce sont les tâches
           réellement chiffrées à cet instant — donc il ne promet rien de faux. */}
-        {!isFraming && identifiedTasks > 0 ? (
-          <p
-            aria-live="polite"
-            className="mt-6 flex items-center gap-2.5 rounded-2xl border border-[var(--sim-accent-border)]/30 bg-[var(--sim-accent-soft)] px-4 py-3 text-[14px] leading-snug font-medium text-[var(--sim-fg)]"
-          >
-            <Sparkles
-              aria-hidden="true"
-              className="h-4 w-4 shrink-0 text-[var(--sim-accent-strong)]"
-            />
-            <span>
-              {identifiedTasks} tâche{identifiedTasks > 1 ? "s" : ""} automatisable
-              {identifiedTasks > 1 ? "s" : ""} déjà identifiée{identifiedTasks > 1 ? "s" : ""} chez
-              vous.
-            </span>
-          </p>
-        ) : null}
-
-        {/* ── Retour ──────────────────────────────────────────────────────── */}
-        {stepIndex > 0 ? (
-          <div className="mt-6">
-            <button
-              type="button"
-              onClick={goBack}
-              className="focus-visible:ring-terracotta inline-flex min-h-[48px] items-center gap-2 rounded-full px-4 text-[15px] font-semibold text-[var(--sim-fg-soft)] transition hover:text-[var(--sim-accent-text)] focus-visible:ring-2 focus-visible:outline-none"
-            >
-              <ArrowLeft aria-hidden="true" className="h-4 w-4" />
-              Revenir à la question précédente
-            </button>
-          </div>
-        ) : null}
-
-        <p className="mt-8 text-[12.5px] leading-relaxed text-[var(--sim-fg-muted)]">
-          {stepIndex === 0
-            ? "Une dizaine de questions, environ trois minutes. Aucune inscription, et rien n'est transmis : tout se calcule dans votre navigateur."
-            : "Aucune inscription, aucune donnée transmise pendant le questionnaire : tout se calcule dans votre navigateur."}
+      {!isFraming && identifiedTasks > 0 ? (
+        <p
+          aria-live="polite"
+          className="mt-6 flex items-center gap-2.5 rounded-2xl border border-[var(--sim-accent-border)]/30 bg-[var(--sim-accent-soft)] px-4 py-3 text-[14px] leading-snug font-medium text-[var(--sim-fg)]"
+        >
+          <Sparkles
+            aria-hidden="true"
+            className="h-4 w-4 shrink-0 text-[var(--sim-accent-strong)]"
+          />
+          <span>
+            {identifiedTasks} tâche{identifiedTasks > 1 ? "s" : ""} automatisable
+            {identifiedTasks > 1 ? "s" : ""} déjà identifiée{identifiedTasks > 1 ? "s" : ""} chez
+            vous.
+          </span>
         </p>
-      </React.Suspense>
+      ) : null}
+
+      {/* ── Retour ──────────────────────────────────────────────────────── */}
+      {stepIndex > 0 ? (
+        <div className="mt-6">
+          <button
+            type="button"
+            onClick={goBack}
+            className="focus-visible:ring-terracotta inline-flex min-h-[48px] items-center gap-2 rounded-full px-4 text-[15px] font-semibold text-[var(--sim-fg-soft)] transition hover:text-[var(--sim-accent-text)] focus-visible:ring-2 focus-visible:outline-none"
+          >
+            <ArrowLeft aria-hidden="true" className="h-4 w-4" />
+            Revenir à la question précédente
+          </button>
+        </div>
+      ) : null}
+
+      <p className="mt-8 text-[12.5px] leading-relaxed text-[var(--sim-fg-muted)]">
+        {stepIndex === 0
+          ? "Une dizaine de questions, environ trois minutes. Aucune inscription, et rien n'est transmis : tout se calcule dans votre navigateur."
+          : "Aucune inscription, aucune donnée transmise pendant le questionnaire : tout se calcule dans votre navigateur."}
+      </p>
     </div>
   );
 }
