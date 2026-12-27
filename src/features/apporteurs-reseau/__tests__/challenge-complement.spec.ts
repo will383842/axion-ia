@@ -1,6 +1,7 @@
 // Lot 5-B3 : verser un palier, puis seulement son complément. Montants INVENTÉS.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { empreinteChallenge } from "../challenge-regles";
 import { A1, A2, CH, challenge, commande, Etat, neuf } from "./challenge-constat-faux";
 
 const h = vi.hoisted(() => ({
@@ -35,6 +36,7 @@ vi.mock("../annuaire", () => ({
 }));
 vi.mock("../siret-apporteur", () => ({ siretDe: async () => null }));
 vi.mock("../primes-contrat-en-vigueur", () => ({
+  voiesDesPrimes: async (a: Array<{ id: string }>) => new Map(a.map((x) => [x.id, "autofacture"])),
   apporteursCouvertsParLesPrimes: async (l: Array<{ id: string }>) => new Set(l.map((a) => a.id)),
 }));
 // Les trois mouvements d'argent, réduits à leur effet sur la commission.
@@ -157,10 +159,30 @@ beforeEach(() => {
       },
     ],
   });
+  h.e.challenges[0]!["reglementSha256"] = empreinte(h.e.challenges[0]!);
 });
 afterEach(() => {
   delete process.env.APPORTEUR_CHALLENGES_PALIERS_ENABLED;
 });
+
+/** Empreinte de publication, niveaux compris : le second argument sert dès que la fonction le lit. */
+const empreinte = (c: Record<string, unknown>) => {
+  const jour = (d: unknown) => (d as Date).toISOString().slice(0, 10);
+  return (empreinteChallenge as (regle: unknown, paliers: unknown) => string)(
+    {
+      ...c,
+      debutLe: jour(c["debutLe"]),
+      finLe: jour(c["finLe"]),
+      paiementJusquAu: jour(c["paiementJusquAu"]),
+      affiche: undefined,
+    },
+    h.e.paliers!.map((p) => ({
+      marche: p["rang"],
+      seuil: p["seuilJournees"],
+      montantHtCents: p["montantHtCents"],
+    })),
+  );
+};
 
 describe("palier puis complément", () => {
   it("premier palier versé, puis la différence seulement, deux fois de suite", async () => {
@@ -307,6 +329,7 @@ describe("quel palier, quel montant", () => {
 
   it("2, 6, 7 puis 10 Journées, avec les seuils 2, 6 et 10 : la différence, puis rien à 7", async () => {
     h.e.paliers!.forEach((p, i) => (p["seuilJournees"] = [2, 6, 10][i]));
+    h.e.challenges[0]!["reglementSha256"] = empreinte(h.e.challenges[0]!);
     await gagner(2);
     expect(verse()).toBe(11_100);
     await gagner(4);
@@ -478,6 +501,67 @@ describe("remboursement : toutes les commissions de la prime suivent", () => {
   });
 });
 
+describe("reprise coupée, puis compte remonté", () => {
+  it("la prime redevient validée avec une somme annulée : alerte critique", async () => {
+    await gagner(2);
+    await gagner(3);
+    const avant = h.e.commissions.filter((c) => c["activite"] === "formation");
+    toutRembourser();
+    await constater();
+    expect(prime()["statut"]).toBe("a_reprendre");
+    // Coupure avant la dernière écriture : les commissions sont déjà annulées.
+    for (const c of commissions()) c["statut"] = "annulee";
+    h.e.commissions.push(...avant);
+    await constater();
+    expect(prime()["statut"]).toBe("validee");
+    expect(h.e.alertes).toContain(`challenge-prime-remise-eteinte-${PRIME}`);
+  });
+});
+
+describe("niveau regagné après une reprise : jamais perdu en silence", () => {
+  const alertes = () => h.e.alertes.filter((a) => a.startsWith("challenge-niveau-regagne-"));
+  const reprendreTout = async () => {
+    const avant = h.e.commissions.filter((c) => c["activite"] === "formation");
+    toutRembourser();
+    await constater();
+    expect(await confirmerReprisePrime(PRIME, "client remboursé")).toEqual({ ok: true });
+    h.e.commissions.push(...avant);
+  };
+
+  it("première somme virée, compléments repris : le niveau revient, une personne est prévenue", async () => {
+    await gagner(2);
+    commissions()[0]!["statut"] = "versee";
+    await gagner(2);
+    await gagner(3);
+    await reprendreTout();
+    await constater();
+    expect(net()).toBe(11_100);
+    expect(enAttente()).toEqual([]);
+    expect(alertes()).toEqual([`challenge-niveau-regagne-${PRIME}-3`]);
+  });
+
+  it("complément viré, première somme reprise : même alerte", async () => {
+    await gagner(2);
+    commissions()[0]!["litigeDepuis"] = new Date();
+    await gagner(2);
+    commissions()[1]!["statut"] = "versee";
+    await reprendreTout();
+    await constater();
+    expect(net()).toBe(22_200);
+    expect(alertes()).toEqual([`challenge-niveau-regagne-${PRIME}-2`]);
+  });
+
+  it("première somme annulée à la main : silence au même niveau, alerte au niveau suivant", async () => {
+    await gagner(2);
+    commissions()[0]!["statut"] = "annulee";
+    await constater();
+    expect(alertes()).toEqual([]);
+    commande(h.e, { apporteurId: A1, journees: 2 });
+    await constater();
+    expect(alertes()).toEqual([`challenge-niveau-regagne-${PRIME}-2`]);
+  });
+});
+
 describe("une erreur sur une personne n'arrête jamais les suivantes", () => {
   it("le complément de la première échoue : la seconde est tout de même mise à reprendre", async () => {
     await gagner(2);
@@ -565,6 +649,7 @@ describe("contrôle niveau par niveau", () => {
     vi.useFakeTimers({ toFake: ["Date"], now: new Date("2027-03-01T10:00:00Z") });
     h.e.garanties = [];
     h.e.challenges[0]!["reglement"] = REGLEMENT;
+    h.e.challenges[0]!["reglementSha256"] = empreinte(h.e.challenges[0]!);
   });
   afterEach(() => void vi.useRealTimers());
 
@@ -590,6 +675,7 @@ describe("contrôle niveau par niveau", () => {
 
   it("une Journée contestée : le palier atteint sans elle se verse, elle attend", async () => {
     h.e.challenges[0]!["reglement"] = "Règlement d'essai.";
+    h.e.challenges[0]!["reglementSha256"] = empreinte(h.e.challenges[0]!);
     vente(2, null);
     const contestee = vente(2, null);
     contester(contestee);

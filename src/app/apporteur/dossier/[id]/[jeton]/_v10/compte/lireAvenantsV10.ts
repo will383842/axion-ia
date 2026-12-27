@@ -5,7 +5,9 @@ import { CONSULTATION } from "@/lib/content-disposition";
 import { getSignedUrlR2, isR2Configured } from "@/lib/r2-storage";
 
 import { avenantsAcceptes } from "@/features/apporteurs-reseau/avenant/depot";
+import { cleFicheDeLaPreuve } from "@/features/apporteurs-reseau/avenant/fiche-acceptee";
 import {
+  NOM_FICHE_4_JOINTE,
   cleContratDeLaLigne,
   nomsDesPieces,
 } from "@/features/apporteurs-reseau/avenant/noms-pieces";
@@ -19,7 +21,7 @@ import { dateFrancaise } from "@/features/apporteurs-reseau/signature-regles";
 import { TEXTES_COMPTE_V10 as T } from "../textes-v10/compte";
 
 const VALIDITE_LIEN_S = 15 * 60;
-const VERSIONS_CONNUES: readonly string[] = ["2.8", "2.11", "2.12"];
+const VERSIONS_CONNUES: readonly string[] = ["2.8", "2.11", "2.12", "2.13"];
 
 /** Lien signé (15 min), émis après la vérification du lien du dossier ; `null` en cas de panne. */
 async function lienSigne(cle: string | null, nom: string): Promise<string | null> {
@@ -38,6 +40,8 @@ export interface AvenantCompte {
   readonly version: string;
   readonly vue: Avenant28Affiche;
   readonly lienContrat: string | null;
+  /** Avenant n° 4 seulement : la fiche des commissions figée dans la preuve. */
+  readonly lienFiche: string | null;
 }
 
 export interface AvenantsCompte {
@@ -59,7 +63,10 @@ export async function lireAvenantsV10(
   const sorties: AvenantCompte[] = [];
   // Les contrats joints : même condition que l'espace actuel, décidée pour le DOSSIER.
   const contratsOuverts =
-    contrat2_11Actif() || versionActive === "2.11" || versionActive === "2.12";
+    contrat2_11Actif() ||
+    versionActive === "2.11" ||
+    versionActive === "2.12" ||
+    versionActive === "2.13";
   for (const l of lignes) {
     const version = l.versionCible;
     const connue = VERSIONS_CONNUES.includes(version);
@@ -97,6 +104,10 @@ export async function lireAvenantsV10(
       lienContrat: avecContrat
         ? await lienSigne(cleContratDeLaLigne(dossierId, l), noms.contrat)
         : null,
+      lienFiche:
+        !enConsole && version === "2.13"
+          ? await lienSigne(cleFicheDeLaPreuve(l.preuve), NOM_FICHE_4_JOINTE)
+          : null,
     });
   }
   // « Votre contrat en vigueur » : seulement sur le DERNIER avenant pris d'effet.

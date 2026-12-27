@@ -113,6 +113,12 @@ vi.mock("@/lib/prisma", () => ({
         },
       ),
     },
+    // Ni avenant n° 4, ni version enregistrée : la fiche reste à sa clé fixe.
+    apporteurAvenant: { findMany: vi.fn().mockResolvedValue([]) },
+    documentAnnexeVersion: {
+      findMany: vi.fn().mockResolvedValue([]),
+      findFirst: vi.fn().mockResolvedValue(null),
+    },
     activityLog: { create: vi.fn() },
     pieceApporteur: { findMany: vi.fn().mockResolvedValue([]) },
     emailLog: { findFirst: vi.fn().mockResolvedValue(null) },

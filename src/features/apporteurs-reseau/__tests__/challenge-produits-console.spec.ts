@@ -36,6 +36,7 @@ vi.mock("../annuaire", () => ({
 }));
 vi.mock("../siret-apporteur", () => ({ siretDe: async () => null }));
 vi.mock("../primes-contrat-en-vigueur", () => ({
+  voiesDesPrimes: async (a: Array<{ id: string }>) => new Map(a.map((x) => [x.id, "autofacture"])),
   apporteursCouvertsParLesPrimes: async (l: Array<{ id: string }>) => new Set(l.map((a) => a.id)),
 }));
 // Les trois mouvements d'argent, réduits à leur effet sur la commission.
@@ -81,6 +82,7 @@ vi.mock("../commissions", () => ({
 
 import { confirmerReprisePrime, validerPrime } from "../actions-primes-console";
 import { constaterChallenges } from "../challenge-constat";
+import { empreinteChallenge } from "../challenge-regles";
 
 const APRES = new Date("2027-01-01T08:00:00Z");
 const PRIME = "9c1d0f3a-2b4e-4c8a-8f55-3a7e6d5c4b21";
@@ -143,6 +145,19 @@ beforeEach(() => {
       },
     ],
   });
+  // Empreinte de publication, niveaux compris : sans elle, les niveaux ne se lisent pas.
+  const c = h.e.challenges[0]!;
+  const jour = (d: unknown) => (d as Date).toISOString().slice(0, 10);
+  c["reglementSha256"] = empreinteChallenge(
+    {
+      ...(c as unknown as Parameters<typeof empreinteChallenge>[0]),
+      debutLe: jour(c["debutLe"]),
+      finLe: jour(c["finLe"]),
+      paiementJusquAu: jour(c["paiementJusquAu"]),
+      affiche: null,
+    },
+    PALIERS.map(([marche, seuil, montantHtCents]) => ({ marche, seuil, montantHtCents })),
+  );
 });
 afterEach(() => {
   delete process.env.APPORTEUR_CHALLENGES_PALIERS_ENABLED;

@@ -72,6 +72,7 @@ import {
   remplirTexteAvenant2_13,
 } from "./texte-avenant-2-13";
 import { numeroDeVersionCible } from "./noms-pieces";
+import { ficheEnService } from "./fiche-acceptee";
 
 export type DecisionAvenant = "accepte" | "decline";
 
@@ -363,6 +364,8 @@ export async function deciderAvenant(e: {
   userAgent: string | null;
   /** SHA-256 du texte de l'avenant AFFICHÉ (exigé pour « accepte » comme pour « decline »). */
   empreinteLue: string;
+  /** Avenant n° 4 : SHA-256 de la fiche jointe que la page montrait. Exigé pour « accepte ». */
+  ficheLue?: string;
   maintenant?: Date;
 }): Promise<ResultatDecision> {
   // « Voir en tant que » sur un apporteur RÉEL : aucune réponse à un avenant, même en « Agir comme
@@ -454,6 +457,22 @@ export async function deciderAvenant(e: {
       return { ok: false, raison: "panne", message: LIBELLE_REFUS_AVENANT.texte_modifie };
     }
 
+    // Avenant n° 4 : la fiche jointe fait partie de ce qui est accepté (« annexes comprises »). Absente : rien.
+    const fiche =
+      avenant.versionCible === CONTRAT_VERSION_2_13 ? await ficheEnService() : undefined;
+    if (fiche === null) {
+      signalerErreurReseau(
+        "avenant : fiche des commissions absente à l'acceptation",
+        new Error("aucune version en service de la fiche des commissions"),
+      );
+      return { ok: false, raison: "panne", message: LIBELLE_REFUS_AVENANT.fiche_absente };
+    }
+
+    // Une autre fiche déposée depuis l'affichage : la personne ne l'a pas lue.
+    if (fiche && !empreintesEgales(e.ficheLue ?? "", fiche.sha256)) {
+      return { ok: false, raison: "refus", message: LIBELLE_REFUS_AVENANT.texte_modifie };
+    }
+
     // Le texte ACCEPTÉ est le texte rempli (date du clic comprise) : on le fige dans la
     // preuve JSON, à côté de l'empreinte du modèle déjà stockée en base.
     let rempli: { texte: string; sha256: string };
@@ -497,6 +516,7 @@ export async function deciderAvenant(e: {
       ...(contratRempli
         ? { contratRempli: contratRempli.texte, contratRempliSha256: contratRempli.sha256 }
         : {}),
+      ...(fiche ? { ficheCommissions: fiche } : {}),
       versionDepart: avenant.versionDepart,
       versionCible: avenant.versionCible,
     };
@@ -548,7 +568,23 @@ export async function deciderAvenant(e: {
   }
 
   try {
-    await changerStatut(avenant.id, "decline", {});
+    // Avenant n° 4 : un refus a une conséquence (article 8.3). Sa date et le texte refusé sont gardés.
+    await changerStatut(
+      avenant.id,
+      "decline",
+      avenant.versionCible === CONTRAT_VERSION_2_13
+        ? {
+            preuve: {
+              refuseAt: maintenant.toISOString(),
+              ipHash: e.ipHash,
+              navigateur: resumerNavigateur(e.userAgent),
+              empreinteTexte: avenant.texteAvenantSha256,
+              versionDepart: avenant.versionDepart,
+              versionCible: avenant.versionCible,
+            },
+          }
+        : {},
+    );
     return { ok: true, statut: "decline" };
   } catch (err) {
     return rattraperCourse("decline", err);

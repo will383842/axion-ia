@@ -49,6 +49,9 @@ L'alerte « entreprise présentée » a son propre salon : `TELEGRAM_CHAT_ID_PRE
    worker **et** sur le site. Éteindre l'un des deux suffit à tout arrêter : plus aucune publication ne
    décide d'une annonce, plus aucun envoi ne part. Se pose par le workflow `coolify-drapeau.yml`
    (cible « les-deux », imposée), avec la confirmation écrite (voir « Poser par les workflows »).
+   ⛔ **Aucun temps fort** (challenge d'une semaine au plus) **n'est annoncé tant que les niveaux ne sont pas
+   allumés** (`APPORTEUR_CHALLENGES_PALIERS_ENABLED`), sur le site **et** le worker : l'e-mail partirait
+   quelques jours avant le temps fort et renverrait à un onglet qui ne le montre pas encore.
    Pour le constat des primes, voir `APPORTEUR_CHALLENGES_PRIMES_ENABLED`
    (le règlement publié doit porter une date limite de paiement).
    **Un challenge publié avant la fonction** n'est jamais annoncé tout seul : le rôle le plus élevé
@@ -123,5 +126,17 @@ node scripts/telegram-paiements-webhook.ts --purger   # s'ajoute à la pose du w
 ```
 
 **Supergroupe.** Quand le bot est promu administrateur du groupe, Telegram convertit le groupe en supergroupe et son identifiant change : relever le nouvel identifiant, mettre à jour `TELEGRAM_CHAT_ID_PAIEMENTS_APPORTEURS`, redémarrer, puis vérifier avec `--info`. Tant que l'identifiant est ancien, le webhook ignore le salon.
+
+**Encaissement rejeté** : `APPORTEUR_ENCAISSEMENT_REJETE_ENABLED` (site et worker, éteint). Allumé, il ajoute en console (super administrateur) le geste qui rouvre une facture client, et refuse tout versement sur une facture dont les encaissements ne sont pas enregistrés : avant d'allumer, vérifier que les factures « payées » des commissions dues ont leurs encaissements.
+
+À savoir avant d'allumer :
+
+- Après un rejet, la suspension se lève à la main, une fois le nouveau paiement enregistré. Ne reprenez pas à la main une commission déjà versée tant que le client peut repayer : s'il ne paie pas, l'avoir de la facture déclenche la reprise.
+- Mauvais encaissement choisi : ressaisissez-le à sa vraie date, puis levez la suspension. Restent la ligne en échec et le journal. Aucun e-mail n'est envoyé à la levée d'une suspension venue d'un rejet.
+- Un paiement reçu mais non enregistré bloque le virement : enregistrer l'encaissement sans attendre.
+- Un client qui repaie après la date limite de paiement d'un challenge : la Journée ne compte plus (conforme au règlement).
+- Éteindre le réglage après un rejet : la suspension reste, mais le contrôle des encaissements avant virement s'arrête.
+- Un rejet sur une commande qui n'a pas encore de commission est refusé. La liste montre les 100 derniers encaissements, tirés des 500 dernières lignes de commission.
+- Rien n'est émis vers Partners, qui garde le « paiement reçu » : à décider avant d'allumer avec le lien Partners. Les dossiers de financement et le relevé mensuel (« en litige ») ne sont pas adaptés.
 
 **Outil de test 1 €** : `APPORTEUR_COMMISSION_TEST_ENABLED` (valeur exacte `true`). Il est posé à la main dans Coolify (site, runtime) et se pose aussi par `coolify-drapeau.yml` (cible `site`). Il crée UNE commission de 1,00 € HT (1,20 € TTC si l'apporteur facture la TVA) par apporteur signé, pour essayer le circuit complet ; réservé au super administrateur. Éteindre (retirer la variable) après l'essai.

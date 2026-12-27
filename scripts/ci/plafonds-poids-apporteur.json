@@ -149,6 +149,10 @@
     "/[locale]/equipe/[slug]/contact": {
       "mesure_ko": 132.7,
       "plafond_ko": 137.7
+    },
+    "/[locale]/devenir-commercial-ia/guide/[slug]": {
+      "mesure_ko": 135.3,
+      "plafond_ko": 140.3
     }
   }
 }

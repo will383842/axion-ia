@@ -10,8 +10,7 @@ export function EncartApercu({ vue }: { vue: VueEncartChallenge }) {
     return (
       <p role="alert" className="admin-alert admin-alert-error">
         Les apporteurs ne voient pas ce challenge dans leur espace : ses niveaux sont absents ou
-        incohérents, ou sa période est propre à chacun. L&apos;affiche ci-dessus n&apos;est pas
-        valable.
+        incohérents, ou sa période est propre à chacun. Aucune affiche n&apos;est proposée.
       </p>
     );
   const p = phrasesDeLEncart(vue);

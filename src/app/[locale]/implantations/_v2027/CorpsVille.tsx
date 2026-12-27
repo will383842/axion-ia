@@ -19,6 +19,7 @@ import { VilleFicheLocale } from "@/components/ville/VilleFicheLocale";
 import { getRegion } from "@/content/regions";
 import type { Ville } from "@/content/villes";
 import { ficheLocale } from "@/content/villes/fiches-locales";
+import { liensReference } from "@/content/villes/page-de-reference";
 import {
   aVille,
   enBrefVille,
@@ -73,6 +74,7 @@ export function CorpsVille2027({ ville }: { ville: Ville }) {
     r: f.a,
   }));
   const cheminRegion = `/implantations/${region.slug}`;
+  const liensVille = liensReference(ville);
   const fil = [
     { nom: "Accueil", href: "/" },
     { nom: "Implantations", href: "/implantations" },
@@ -146,6 +148,25 @@ export function CorpsVille2027({ ville }: { ville: Ville }) {
               </li>
             ))}
           </ul>
+          {liensVille.length > 0 ? (
+            <>
+              <p className="im-appui">{`Nos pages détaillées ${a} :`}</p>
+              <ul>
+                {liensVille.map((l) => (
+                  <li key={l.href}>
+                    <Link
+                      href={adresse(l.href)}
+                      prefetch={false}
+                      className="im-lien"
+                      data-cta-tracking="ville_page_reference"
+                    >
+                      {l.ancre}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : null}
         </Section>
 
         <Section etiquette="reperes-titre">

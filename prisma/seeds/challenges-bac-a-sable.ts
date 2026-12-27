@@ -14,8 +14,8 @@
  * commission suivent leur facture). On avance la date, puis on passe la même aux règles
  * (`constaterChallenges(maintenant)`). Les dossiers, les challenges et la présentation sont toujours là.
  *
- * Règle actuelle montrée par le jeu : une prime déjà versée dont la Journée est remboursée ensuite
- * passe « à reprendre » au constat suivant.
+ * Règle actuelle montrée par le jeu : une prime déjà versée reste acquise, même si la Journée est
+ * remboursée ensuite.
  *
  * Ce que le jeu ne porte PAS, faute de tables : « Premiers pas », la Carte de l'année et « Présenter
  * un contact » comme challenges. Pour valider une prime, le registre public des entreprises devra
