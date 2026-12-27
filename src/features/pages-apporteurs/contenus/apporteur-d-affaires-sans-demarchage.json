@@ -9,10 +9,7 @@
   "misAJour": "2026-12-27",
   "illustration": {
     "nom": "carnet",
-    "mots": [
-      "Des gens connus",
-      "Aucun volume"
-    ],
+    "mots": ["Des gens connus", "Aucun volume"],
     "taille": "pme"
   },
   "sections": [
@@ -35,9 +32,10 @@
           }
         ],
         "paragraphes": [
-          "Aller chercher des clients, c'est contacter des inconnus à la chaîne pour les convaincre. Ce n'est pas ce que demande le rôle.",
-          "La déclaration suppose au contraire un représentant de l'entreprise que vous avez réellement rencontré ou joint. Un nom relevé dans un annuaire n'entre donc pas."
-        ]
+          "Démarcher, c'est contacter des inconnus à la chaîne pour les convaincre. Ici, vous partez de personnes qui vous connaissent.",
+          "La déclaration suppose un représentant de l'entreprise que vous avez réellement rencontré ou joint."
+        ],
+        "dessin": "table"
       }
     },
     {
@@ -76,6 +74,26 @@
           "Réserver votre activité à Axion-IA.com."
         ],
         "croixDes": 1
+      }
+    },
+    {
+      "id": "gain",
+      "intertitre": "Que gagnez-vous sans frapper à une porte ?",
+      "accent": "gagnez",
+      "fond": "mocha",
+      "bloc": {
+        "type": "formule",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.2"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          }
+        ],
+        "forme": "courte"
       }
     },
     {
@@ -122,7 +140,7 @@
       "accent": "commencer",
       "fond": "ivoire",
       "bloc": {
-        "type": "paragraphes",
+        "type": "frise",
         "sources": [
           {
             "type": "plan12A",
@@ -133,10 +151,19 @@
             "ref": "A.8"
           }
         ],
-        "paragraphes": [
-          "Par ceux qui vous appellent encore : un ancien client, un fournisseur avec qui vous avez bien travaillé, le voisin d'atelier qui vous salue chaque matin.",
-          "Abordez le sujet à la fin d'une conversation prévue pour autre chose. Si le moment est mauvais, laissez tomber : aucun calendrier ne vous presse.",
-          "Si vous ne connaissez encore personne qui dirige une structure, ne fabriquez pas de liste. Attendez qu'une vraie rencontre se présente, ou évoquez votre situation avec Axion-IA.com."
+        "etapes": [
+          {
+            "titre": "Ceux qui vous appellent encore",
+            "texte": "Un ancien client, un fournisseur apprécié, le voisin d'atelier qui vous salue le matin."
+          },
+          {
+            "titre": "À la fin d'une conversation",
+            "texte": "Abordez le sujet après le point prévu, sans calendrier qui vous presse."
+          },
+          {
+            "titre": "Au bon moment",
+            "texte": "Si ce n'est pas le jour, reprenez plus tard, quand la personne y revient."
+          }
         ]
       }
     },
@@ -159,9 +186,10 @@
           }
         ],
         "paragraphes": [
-          "Rien. Vous laissez ce nom de côté. Une entreprise déjà déclarée qui ne réserve aucun rendez-vous dans le délai de 60 jours redevient simplement libre.",
-          "Votre relation reste intacte, ce qui est souvent le plus précieux. Vous pourrez en reparler si la personne revient sur le sujet d'elle-même."
-        ]
+          "Vous gardez la relation intacte. Une entreprise déclarée qui ne réserve aucun rendez-vous sous les 60 jours redevient simplement libre.",
+          "Vous pourrez la redéclarer après une nouvelle conversation, sans pénalité d'aucune sorte."
+        ],
+        "dessin": "accord"
       }
     },
     {
@@ -185,12 +213,14 @@
           {
             "titre": "Une société de maintenance d'ascenseurs",
             "texte": "Le gérant de votre immeuble de bureaux vous en a présenté le responsable, qui vous tutoie depuis.",
-            "taille": "pme"
+            "taille": "pme",
+            "dessin": "siege"
           },
           {
             "titre": "Un centre de formation d'apprentis associatif",
             "texte": "Vous y intervenez une fois l'an, et la directrice vous confie ses soucis de dossiers d'inscription.",
-            "taille": "association-collectivite"
+            "taille": "association-collectivite",
+            "dessin": "reunion"
           }
         ]
       }
@@ -199,32 +229,93 @@
   "questionsIntertitre": "Qu'est-ce qui inquiète souvent avant de commencer ?",
   "questions": [
     {
-      "question": "Dois-je publier des annonces pour trouver des entreprises ?",
-      "reponse": "Rien ne vous l'impose. Si vous communiquez, faites-le en tant qu'apporteur indépendant, sans commenter ni négocier de prix, ni promettre de résultat.",
+      "question": "Peut-on devenir apporteur d'affaires sans prospection téléphonique ni porte à porte ?",
+      "reponse": "Oui, vous présentez des dirigeants déjà rencontrés, sans liste d'appels ni volume exigé. Axion-IA.com mène ensuite les rendez-vous et la vente.",
       "sources": [
         {
-          "type": "plan12A",
-          "ref": "A.8"
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "a effectivement rencontré ou joint un"
         },
         {
           "type": "site",
           "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
-          "citation": "promesse sur les prix, les délais, les résultats"
+          "citation": "**2.2** **Aucun objectif, aucun quota, aucun volume minimum ne lui est assigné.**"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**1.3** La Société conserve la totalité de la relation commerciale"
         }
       ]
     },
     {
-      "question": "Un long silence de ma part met-il fin au contrat ?",
-      "reponse": "L'absence d'activité, quelle qu'en soit la durée, n'est pas un manquement au contrat.",
+      "question": "Comment trouver des entreprises à présenter sans les démarcher ?",
+      "reponse": "Regardez votre entourage professionnel : anciens clients, fournisseurs, voisins d'activité, parents d'élèves chefs d'entreprise. Il suffit d'une vraie rencontre pour pouvoir proposer de présenter.",
       "sources": [
         {
-          "type": "plan12A",
-          "ref": "A.8"
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "a effectivement rencontré ou joint un"
+        }
+      ]
+    },
+    {
+      "question": "Dois-je publier des annonces pour trouver des clients à Axion-IA.com ?",
+      "reponse": "Non, rien ne vous l'impose. Si vous communiquez, faites-le comme apporteur indépendant, sans commenter de prix ni promettre de résultat.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**2.2** **Aucun objectif, aucun quota, aucun volume minimum ne lui est assigné.**"
         },
         {
           "type": "site",
           "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
-          "citation": "**Aucun objectif, aucun quota, aucun volume minimum ne lui est assigné.**"
+          "citation": "promesse sur les prix, les délais, les résult"
+        }
+      ]
+    },
+    {
+      "question": "Un apporteur d'affaires discret peut-il rester inactif plusieurs mois ?",
+      "reponse": "Oui, l'absence d'activité, quelle qu'en soit la durée, n'est pas un manquement. Vous reprenez quand une occasion se présente, sans justification.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**2.2** **Aucun objectif, aucun quota, aucun volume minimum ne lui est assigné.**"
+        }
+      ]
+    },
+    {
+      "question": "Que dire à un ami dirigeant sans avoir l'air de lui vendre quelque chose ?",
+      "reponse": "Parlez d'une tâche qu'il vous a confiée et proposez de le faire contacter par Axion-IA.com. S'il accepte, vous transmettez ; la suite lui appartient.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Il garantit avoir informé cette personne"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**1.3** La Société conserve la totalité de la relation commerciale"
+        }
+      ]
+    },
+    {
+      "question": "Un envoi groupé à tout mon carnet est-il une bonne idée ?",
+      "reponse": "Non, mieux vaut un échange personnel avec chaque dirigeant. Chaque déclaration suppose un contact réel, et les envois en masse sortent des règles du contrat.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "les envois de messages en masse ou automatisés non sollicités"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "a effectivement rencontré ou joint un"
         }
       ]
     }
@@ -256,5 +347,10 @@
     "intertitre": "Avez-vous déjà un ou deux responsables en tête ?",
     "accent": "tête",
     "texte": "Prenez rendez-vous pour voir si leur entreprise peut être déclarée et comment leur en parler."
+  },
+  "challenges": {
+    "intertitre": "Les primes demandent-elles de prospecter davantage ?",
+    "accent": "primes",
+    "texte": "Non : une prime vient des Journées IA facturées puis payées par le client, et un challenge n'impose aucun objectif. Vos dirigeants déjà connus suffisent pour participer librement, selon le règlement publié dans votre espace."
   }
 }
