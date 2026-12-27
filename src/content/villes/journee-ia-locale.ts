@@ -63,7 +63,7 @@ export const DESCRIPTION_MAX = 155;
 export { CHEMIN_JOURNEE_IA };
 
 /** Dernière mise à jour des pages implantations : affichée sur la page et dans `WebPage.dateModified`. */
-export const DATE_MAJ_IMPLANTATIONS = "2026-12-23";
+export const DATE_MAJ_IMPLANTATIONS = "2026-12-27";
 
 const MARQUE = " · Axion-IA.com";
 
