@@ -1,6 +1,6 @@
 /**
- * L11-S1 — la mention « doc-v2 » n'est plus la mention courante : une page de signature
- * ouverte avant la mise en ligne de « doc-v3 » est refusée (`mention_perimee`), rien n'est écrit.
+ * Les mentions « doc-v2 » et « doc-v3 » ne sont plus courantes : une page de signature
+ * ouverte avant la mise en ligne de « doc-v4 » est refusée (`mention_perimee`), rien n'est écrit.
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -78,21 +78,24 @@ function entree(version: string) {
   };
 }
 
-describe("mention « doc-v2 » périmée depuis « doc-v3 »", () => {
-  it("une page affichant doc-v2 est refusée, rien n'est écrit", async () => {
-    const res = await signerPieceParJetonAction(entree("doc-v2"));
-    expect(res).toMatchObject({ ok: false, raison: "mention_perimee" });
-    expect(signerDocument).not.toHaveBeenCalled();
-  });
+describe("mentions « doc-v2 » et « doc-v3 » périmées depuis « doc-v4 »", () => {
+  it.each(["doc-v2", "doc-v3"])(
+    "une page affichant %s est refusée, rien n'est écrit",
+    async (v) => {
+      const res = await signerPieceParJetonAction(entree(v));
+      expect(res).toMatchObject({ ok: false, raison: "mention_perimee" });
+      expect(signerDocument).not.toHaveBeenCalled();
+    },
+  );
 
-  it("contre-témoin : doc-v3 passe la garde de version", async () => {
+  it("contre-témoin : doc-v4 passe la garde de version", async () => {
     (signerDocument as unknown as Mock).mockResolvedValue({
       ok: true,
       signatureId: "sig-1",
       selfHash: "a".repeat(64),
       statutSignature: "partielle",
     });
-    const res = await signerPieceParJetonAction(entree("doc-v3"));
+    const res = await signerPieceParJetonAction(entree("doc-v4"));
     expect(res).toMatchObject({ ok: true });
   });
 });

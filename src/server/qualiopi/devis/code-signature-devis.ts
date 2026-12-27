@@ -42,10 +42,12 @@ export type ResultatEnvoiCodeDevis =
 const MESSAGES: Readonly<Record<RaisonRefusEnvoiCodeDevis, string>> = {
   bloque:
     "Trop d'essais. Par sécurité, la signature est bloquée pendant quelques minutes : réessayez plus tard.",
-  trop_tot: "Un code vient de vous être envoyé. Patientez une minute avant d'en demander un autre.",
+  // Ne dit pas qu'un code a été ENVOYÉ : la demande précédente a pu échouer à l'envoi.
+  trop_tot:
+    "Une demande de code vient d'être faite. Patientez une minute avant d'en demander un autre.",
   trop_de_codes:
     "Plusieurs codes ont déjà été demandés en une heure. Utilisez le plus récent reçu, ou réessayez plus tard.",
-  envoi_impossible: "Le code n'a pas pu vous être envoyé. Réessayez dans un instant.",
+  envoi_impossible: "Le code n'a pas pu être envoyé. Réessayez dans quelques minutes.",
 };
 
 const refus = (raison: RaisonRefusEnvoiCodeDevis): ResultatEnvoiCodeDevis => ({
@@ -128,11 +130,22 @@ export async function envoyerCodeDevis(input: {
 
   // Deux demandes simultanées passent toutes deux les contrôles : chaque émission invalide la
   // précédente, donc seule la demande dont le code est resté VIVANT envoie l'e-mail.
-  const vivant = await prisma.documentSignatureCode.findFirst({
-    where: { documentGenereId: input.documentGenereId, partie, utiliseAt: null, invalideAt: null },
-    orderBy: { createdAt: "desc" },
-    select: { id: true },
-  });
+  // Lecture impossible : rien n'est parti, donc un refus, jamais une erreur technique à l'écran.
+  let vivant: { id: string } | null;
+  try {
+    vivant = await prisma.documentSignatureCode.findFirst({
+      where: {
+        documentGenereId: input.documentGenereId,
+        partie,
+        utiliseAt: null,
+        invalideAt: null,
+      },
+      orderBy: { createdAt: "desc" },
+      select: { id: true },
+    });
+  } catch {
+    return refus("envoi_impossible");
+  }
   if (vivant === null || vivant.id !== emis.id) return refus("trop_tot");
 
   try {

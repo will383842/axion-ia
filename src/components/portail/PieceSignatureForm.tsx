@@ -30,7 +30,7 @@
  */
 
 import { estEmailSimple } from "@/lib/email-simple";
-import { useEffect, useMemo, useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { SignaturePad } from "@/components/portail/SignaturePad";
 
 export interface LigneAffichee {
@@ -118,15 +118,12 @@ function avecDependances(
   autos: OffreAffichee["automatisations"],
   courant: readonly string[],
 ): string[] {
-  const parCode = new Map(autos.map((a) => [a.code, a]));
   const res = new Set(courant);
-  const pile = [code];
-  while (pile.length > 0) {
-    const c = pile.pop()!;
-    if (res.has(c) && c !== code) continue;
+  const ajouter = (c: string): void => {
     res.add(c);
-    for (const d of parCode.get(c)?.dependDe ?? []) if (!res.has(d)) pile.push(d);
-  }
+    autos.find((a) => a.code === c)?.dependDe.forEach((d) => res.has(d) || ajouter(d));
+  };
+  ajouter(code);
   return [...res];
 }
 
@@ -138,16 +135,9 @@ function sansDependants(
 ): string[] {
   const res = new Set(courant);
   res.delete(code);
-  let change = true;
-  while (change) {
-    change = false;
-    for (const a of autos) {
-      if (res.has(a.code) && a.dependDe.some((d) => !res.has(d))) {
-        res.delete(a.code);
-        change = true;
-      }
-    }
-  }
+  // Une passe par automatisation suffit : chacune retire au moins un dépendant, ou plus rien.
+  for (const _ of autos)
+    for (const a of autos) if (a.dependDe.some((d) => !res.has(d))) res.delete(a.code);
   return [...res];
 }
 
@@ -270,7 +260,9 @@ export interface PieceSignatureFormProps {
    */
   demanderCodeAction?: (input: {
     token: string;
-  }) => Promise<{ ok: true; destinataireMasque: string } | { ok: false; message: string }>;
+  }) => Promise<
+    { ok: true; destinataireMasque: string } | { ok: false; raison: string; message: string }
+  >;
 }
 
 /** Cellule chiffrée en mode carte : étiquette à gauche (attribut `data-label`), valeur à droite. */
@@ -353,26 +345,17 @@ export function PieceSignatureForm({
   const maintenanceEffective =
     formule !== "achat" ? false : maintenanceObligatoire ? true : maintenance;
 
-  const choix: ChoixFormules | null = useMemo(() => {
-    if (formule === null) return null;
-    if (formule === "abonnement") {
-      if (periode === null) return null;
-      return {
-        formule,
-        automatisationsRetenues: autos,
-        maintenanceRetenue: null,
-        periodiciteMois: periode,
-      };
-    }
-    if (maintenanceEffective === null) return null;
-    if (maintenanceEffective && periode === null) return null;
-    return {
-      formule,
-      automatisationsRetenues: autos,
-      maintenanceRetenue: maintenanceEffective,
-      periodiciteMois: maintenanceEffective ? periode : null,
-    };
-  }, [formule, autos, periode, maintenanceEffective]);
+  // Abonnement ou maintenance retenue : la durée payée d'avance est à choisir.
+  const avecPeriode = formule === "abonnement" || maintenanceEffective === true;
+  const choix: ChoixFormules | null =
+    formule === null || maintenanceEffective === null || (avecPeriode && periode === null)
+      ? null
+      : {
+          formule,
+          automatisationsRetenues: autos,
+          maintenanceRetenue: formule === "abonnement" ? null : maintenanceEffective,
+          periodiciteMois: avecPeriode ? periode : null,
+        };
   const cleChoix = choix === null ? null : JSON.stringify(choix);
 
   const apercuAction = formules?.apercuAction;
@@ -411,9 +394,19 @@ export function PieceSignatureForm({
     if (demanderCodeAction === undefined) return;
     setErreur(null);
     startEnvoiCode(async () => {
-      const res = await demanderCodeAction({ token });
+      // Trop tôt, plafond, blocage : aucun code n'est réémis, le précédent reste valable et
+      // « Code envoyé à … » reste affiché. Il ne disparaît que si l'envoi lui-même a échoué :
+      // le serveur traduit `envoi_impossible` en `code_indisponible`.
+      const res = await demanderCodeAction({ token }).catch(() => ({
+        ok: false as const,
+        raison: "code_indisponible",
+        message: "Le code n'a pas pu être envoyé. Réessayez dans quelques minutes.",
+      }));
       if (res.ok) setCodeEnvoyeA(res.destinataireMasque);
-      else setErreur(res.message);
+      else {
+        if (res.raison === "code_indisponible") setCodeEnvoyeA(null);
+        setErreur(res.message);
+      }
     });
   }
 
@@ -777,7 +770,7 @@ export function PieceSignatureForm({
             </fieldset>
           )}
 
-          {(formule === "abonnement" || (formule === "achat" && maintenanceEffective === true)) && (
+          {avecPeriode && (
             <fieldset className="mt-5">
               <legend className="text-fg-soft text-sm">Durée payée d&apos;avance</legend>
               <div className="text-fg mt-2 space-y-2 text-sm">
