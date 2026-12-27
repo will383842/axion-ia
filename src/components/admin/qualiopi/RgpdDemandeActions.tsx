@@ -36,7 +36,14 @@ export function RgpdDemandeActions({
     setSuccessMsg(null);
 
     startTransition(async () => {
-      const result = await traiterAction({ demandeId });
+      let result: Awaited<ReturnType<typeof traiterDemandeRgpdAction>>;
+      try {
+        result = await traiterAction({ demandeId });
+      } catch {
+        // Panne en cours de traitement : on ne sait pas dire ce qui a été fait.
+        setError("Traitement interrompu. Rechargez la page avant de réessayer.");
+        return;
+      }
       if ("error" in result) {
         setError(result.error);
         return;

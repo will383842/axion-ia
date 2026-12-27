@@ -257,6 +257,14 @@ export const VARIABLES_APPORTEUR: readonly VariableApporteur[] = [
     conteneur: "site-et-worker",
   },
   {
+    nom: "APPORTEUR_CHALLENGES_PUBLICATION_PROGRAMMEE_ENABLED",
+    libelle: "Challenges : publication programmée",
+    effet:
+      "Un challenge peut être publié tout seul à la date d'un accord enregistré pour lui, ce règlement et cette date.",
+    risque: "argent",
+    conteneur: "site-et-worker",
+  },
+  {
     nom: "APPORTEUR_CHALLENGES_PAGE_PUBLIQUE_ENABLED",
     libelle: "Challenges : pages publiques",
     effet: "Le challenge publié en cours peut être lu pour les pages publiques des apporteurs.",

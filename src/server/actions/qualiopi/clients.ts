@@ -19,6 +19,7 @@ import {
   AVERTISSEMENT_SIREN_CONTRAIRE,
   SIREN_SAISIE_LONGUEUR_MAX,
   checkSirenFormat,
+  normalizeSiret,
   resoudreSiren,
   sirenContreditLeSiret,
   sirenDuClient,
@@ -31,6 +32,7 @@ import { inferOpcoDepuisTable } from "@/server/qualiopi/crm/naf-opco";
 import { OPCO_IDS, isOpcoId, type OpcoId } from "@/server/qualiopi/financements/opco-referentiel";
 import { parisDateISO } from "@/server/qualiopi/presence/time";
 import { DELAI_PAIEMENT_MAX_JOURS } from "@/server/qualiopi/financements/conditions-client";
+import { retirerMembresEspaceClient } from "@/features/dossier-client/couper-acces-espace-client";
 import { definirContactFacturation } from "@/server/qualiopi/crm/contact-facturation";
 import { ErreurTraceAdresse } from "@/server/email-manuel/trace-effacement";
 import {
@@ -49,6 +51,8 @@ import {
   type BasePieces,
 } from "@/server/qualiopi/crm/changer-type-client";
 import { chargeClientAvant, emettreFaitClient } from "@/server/partners-sync/producteurs/client";
+import { journaliser, type ContexteJournal } from "@/server/journal/journaliser";
+import { contexteRequeteQualiopi } from "@/server/qualiopi/journal/contexte-requete";
 import {
   creerOuRetrouverClient,
   ErreurSirenDejaPris,
@@ -478,6 +482,8 @@ export async function createClientAction(
     targetId: resultat.id,
     changes: {
       numero: resultat.numero,
+      // Type de départ de la fiche. Absent de la saisie : la valeur par défaut de la base.
+      type: v.type ?? "entreprise",
       raisonSociale: v.raisonSociale,
       opcoIdentifie,
       ...(opcoTypeInfere !== null ? { opco: opcoTypeInfere } : {}),
@@ -548,6 +554,78 @@ export async function rafraichirEffectifInseeAction(
   } catch {
     return { error: MESSAGE_RELEVE_EFFECTIF.indisponible };
   }
+}
+
+const AVERTISSEMENT_ACCES_FERMES = "Les accès à l'espace client ont été fermés.";
+
+/** La trace d'un changement de SIREN ou de SIRET n'a pas pu être écrite : la transaction est annulée. */
+class ErreurTraceSiren extends Error {
+  constructor() {
+    super(
+      "La fiche n'a pas été enregistrée : la trace du changement de SIREN ou de SIRET n'a pas pu être écrite. Aucune modification faite. Réessayez ; si le refus persiste, signalez-le.",
+    );
+    this.name = "ErreurTraceSiren";
+  }
+}
+
+/** Joue une étape de la trace ; en échec, un refus lisible (l'erreur d'origine peut citer des valeurs). */
+async function exigerTraceSiren<T>(etape: () => Promise<T>): Promise<T> {
+  try {
+    return await etape();
+  } catch (err) {
+    console.error(
+      "[qualiopi.client.siren_change] fiche non modifiée, trace impossible :",
+      err instanceof Error ? err.name : "erreur",
+    );
+    throw new ErreurTraceSiren();
+  }
+}
+
+/**
+ * ADR 0086, point 13 : un SIREN remplacé ou vidé, ou le SIRET d'une autre entreprise, ferme tous les
+ * accès à l'espace client. Relit la fiche, que l'appelant a DÉJÀ verrouillée. Rend ce qui doit être
+ * tracé, `null` si l'entreprise ne change pas.
+ */
+async function fermerAccesSiAutreEntreprise(
+  tx: Prisma.TransactionClient,
+  id: string,
+  ecrit: { readonly siren: string | null | undefined; readonly siret: string | null | undefined },
+) {
+  const enBase = await tx.client.findUnique({
+    where: { id },
+    select: { siren: true, siret: true },
+  });
+  const sirenBrut = enBase?.siren ?? null;
+  const siretAvant = enBase?.siret ?? null;
+  const sirenAvant = sirenDuClient({ siren: sirenBrut, siret: siretAvant });
+  const sirenApres = sirenDuClient({
+    siren: ecrit.siren !== undefined ? ecrit.siren : sirenBrut,
+    siret: ecrit.siret !== undefined ? ecrit.siret : siretAvant,
+  });
+  // Lot A9 : le SIREN en base est conservé, mais le SIRET écrit désigne une autre entreprise. Le même
+  // SIRET réenregistré ne compte pas : chaque enregistrement de la fiche couperait les accès.
+  const sirenDuSiretEcrit = sirenDuClient({ siret: ecrit.siret ?? null });
+  const siretDUneAutre =
+    sirenAvant !== null &&
+    sirenDuSiretEcrit !== null &&
+    sirenDuSiretEcrit !== sirenAvant &&
+    normalizeSiret(ecrit.siret ?? "") !== normalizeSiret(siretAvant ?? "");
+  if (sirenAvant === sirenApres && !siretDUneAutre) return null;
+
+  // Premier SIREN posé (aucun avant) : la même entreprise, enfin identifiée. Rien n'est coupé.
+  const accesEspaceClientRetires =
+    sirenAvant === null
+      ? 0
+      : await retirerMembresEspaceClient(tx, { clientId: id }, "acces_coupes");
+  // Mal formé, le SIREN en base compte comme vide ; la trace garde ce qui était écrit.
+  const malForme = sirenBrut !== null && sirenDuClient({ siren: sirenBrut }) === null;
+  return {
+    sirenAvant,
+    ...(malForme ? { sirenAvantBrut: sirenBrut } : {}),
+    sirenApres,
+    ...(siretDUneAutre ? { siretAvant, siretApres: ecrit.siret } : {}),
+    accesEspaceClientRetires,
+  };
 }
 
 /**
@@ -754,12 +832,30 @@ export async function updateClientAction(
 
   let nomAVerifier = false;
   let identiteContactVidee = false;
+  const identifiantTransmis = sirenAEcrire !== undefined || fields.siret !== undefined;
+  let accesFermes = 0;
   try {
+    // Lu AVANT la transaction : les en-têtes n'ont pas à allonger les verrous.
+    const contexte: ContexteJournal | null = identifiantTransmis
+      ? await exigerTraceSiren(contexteRequeteQualiopi)
+      : null;
     await prisma.$transaction(async (tx) => {
       // B18 : un SIREN écrit sur une fiche EXISTANTE passe par le même verrou et
       // la même recherche que la création — jamais deux fiches vivantes au même
       // SIREN (« C'est elle », SIRET saisi dans « Éditer »).
       if (typeof sirenAEcrire === "string") await exigerSirenLibre(tx, id, sirenAEcrire);
+      // Espace client (ADR 0086, point 13). Verrous : SIREN, puis fiche, puis membres. FOR UPDATE dès le
+      // premier : le retrait des accès l'exige, et un verrou qui se renforce s'interbloque avec l'ajout
+      // d'une facture (40P01).
+      let traceSiren: Awaited<ReturnType<typeof fermerAccesSiAutreEntreprise>> = null;
+      if (identifiantTransmis) {
+        await tx.$queryRaw`SELECT 1 FROM clients WHERE id = ${id}::uuid FOR UPDATE`;
+        traceSiren = await fermerAccesSiAutreEntreprise(tx, id, {
+          siren: sirenAEcrire,
+          siret: fields.siret,
+        });
+        accesFermes = traceSiren?.accesEspaceClientRetires ?? 0;
+      }
       // Axion Partners (INT-T03) : la charge AVANT l'écriture (rien n'est lu canal fermé).
       const avant = await chargeClientAvant(tx, id);
       await tx.client.update({
@@ -834,6 +930,23 @@ export async function updateClientAction(
         nomAVerifier = contact?.nomAVerifier === true;
         identiteContactVidee = contact?.identiteVidee === true;
       }
+      // La trace du SIREN, exigée : si elle échoue, tout est annulé et aucun fait n'est émis.
+      if (traceSiren !== null) {
+        const changes = traceSiren;
+        await exigerTraceSiren(() =>
+          journaliser(
+            tx,
+            {
+              action: "qualiopi.client.siren_change",
+              targetType: "Client",
+              targetId: id,
+              changes,
+              session,
+            },
+            { exiger: true, ...(contexte !== null ? { contexte: () => contexte } : {}) },
+          ),
+        );
+      }
       // `client.mis_a_jour` si la charge a changé. APRÈS la dernière écriture de la fiche :
       // la clé du fait est son `updatedAt` relu.
       await emettreFaitClient(tx, id, { avant });
@@ -841,7 +954,11 @@ export async function updateClientAction(
   } catch (e) {
     if (e instanceof ErreurSirenDejaPris) return { error: e.message };
     if (e instanceof ErreurTraceAdresse) return { error: e.message };
+    if (e instanceof ErreurTraceSiren) return { error: e.message };
     throw e;
+  }
+  if (avertissement !== undefined && accesFermes > 0) {
+    avertissement = `${avertissement} ${AVERTISSEMENT_ACCES_FERMES}`;
   }
 
   await logQualiopiActivity({
@@ -885,12 +1002,38 @@ const changerTypeSchema = z.object({
 /** Les modèles de pièces lus par `compterPiecesClient`, tels que `tx` les expose. */
 type TxPieces = Prisma.TransactionClient & BasePieces;
 
+/** La trace d'un changement de type n'a pas pu être écrite : la transaction est annulée. */
+class ErreurTraceChangementType extends Error {
+  constructor() {
+    super(
+      "Le type n'a pas été changé : la trace du changement n'a pas pu être enregistrée. Aucune modification faite. Réessayez ; si le refus persiste, signalez-le.",
+    );
+    this.name = "ErreurTraceChangementType";
+  }
+}
+
+/** Joue une étape de la trace ; en échec, un refus lisible (l'erreur d'origine peut citer un nom). */
+async function exigerTraceChangementType<T>(etape: () => Promise<T>): Promise<T> {
+  try {
+    return await etape();
+  } catch (err) {
+    console.error(
+      "[qualiopi.client.type_change] type non changé, trace impossible :",
+      err instanceof Error ? err.name : "erreur",
+    );
+    throw new ErreurTraceChangementType();
+  }
+}
+
 /**
  * Change le type « particulier / entreprise » d'une fiche SANS pièce.
  *
  * Écrit `type` et `raisonSociale`, rien d'autre : ni les personnes, ni les champs d'employeur
  * (vers « particulier », s'il en reste, c'est un refus — rien n'est effacé). La synchro vers le
  * CRM Pro n'est pas appelée ici : le balayage du worker prend la fiche au passage suivant.
+ *
+ * La trace `qualiopi.client.type_change` est écrite DANS la transaction et exigée : pas de
+ * changement sans trace, pas de trace sans changement (ADR 0086, point 7).
  */
 export async function changerTypeClientAction(
   input: z.input<typeof changerTypeSchema>,
@@ -915,6 +1058,8 @@ export async function changerTypeClientAction(
 
   let resultat;
   try {
+    // Lu AVANT la transaction : les en-têtes n'ont pas à allonger les verrous.
+    const contexte = await exigerTraceChangementType(contexteRequeteQualiopi);
     resultat = await prisma.$transaction(async (db) => {
       const tx = db as TxPieces;
       // ORDRE DES VERROUS, le même que `updateClientAction` et que la création : le SIREN
@@ -984,6 +1129,9 @@ export async function changerTypeClientAction(
 
       // Axion Partners : la charge AVANT l'écriture, le fait APRÈS, dans la même transaction.
       const avant = await chargeClientAvant(tx, id);
+      // Espace client (ADR 0086) : un particulier n'en a pas. Les accès se ferment pour de bon, sinon
+      // une ancienne session revivrait au retour en entreprise. La fiche est déjà verrouillée.
+      const accesRetires = await retirerMembresEspaceClient(tx, { clientId: id }, "acces_coupes");
       await tx.client.update({
         where: { id },
         data: {
@@ -992,8 +1140,37 @@ export async function changerTypeClientAction(
           ...(sirenAEcrire !== undefined ? { siren: sirenAEcrire } : {}),
         },
       });
+      // La trace, exigée : si elle échoue, le changement est annulé et aucun fait n'est émis.
+      await exigerTraceChangementType(() =>
+        journaliser(
+          tx,
+          {
+            action: "qualiopi.client.type_change",
+            targetType: "Client",
+            targetId: id,
+            changes: {
+              typeAvant: fiche.type,
+              typeApres: type,
+              // Pour un particulier, la « raison sociale » est le NOM d'une personne : jamais
+              // recopié au journal. Seule une raison sociale d'entreprise (publique) y figure ;
+              // sinon on n'écrit qu'un drapeau. Les lignes DÉJÀ écrites restent telles quelles.
+              ...(fiche.type === "entreprise" ? { raisonSocialeAvant: fiche.raisonSociale } : {}),
+              ...(type === "entreprise" ? { raisonSocialeApres: raisonSociale } : {}),
+              ...(fiche.type !== "entreprise" || type !== "entreprise"
+                ? { nomDePersonneNonRecopie: true }
+                : {}),
+              // Donnée d'entreprise, publique : elle peut figurer au journal.
+              ...(sirenAEcrire !== undefined ? { siren: sirenAEcrire } : {}),
+              ...(motif !== undefined && motif !== "" ? { motif } : {}),
+              ...(accesRetires > 0 ? { accesEspaceClientRetires: accesRetires } : {}),
+            },
+            session,
+          },
+          { exiger: true, contexte: () => contexte },
+        ),
+      );
       await emettreFaitClient(tx, id, { avant });
-      return { ok: true, typeAvant: fiche.type, raisonSocialeAvant: fiche.raisonSociale } as const;
+      return { ok: true } as const;
     });
   } catch (e) {
     if (e instanceof ErreurSirenDejaPris) {
@@ -1004,33 +1181,10 @@ export async function changerTypeClientAction(
           "« Fusionner cette fiche » pour regrouper les deux : une entreprise n'a qu'une fiche.",
       };
     }
+    if (e instanceof ErreurTraceChangementType) return { error: e.message };
     throw e;
   }
   if ("error" in resultat) return { error: resultat.error };
-
-  await logQualiopiActivity({
-    action: "qualiopi.client.type_change",
-    targetType: "Client",
-    targetId: id,
-    changes: {
-      typeAvant: resultat.typeAvant,
-      typeApres: type,
-      // Pour un particulier, la « raison sociale » est le NOM d'une personne : jamais recopié au
-      // journal. Seule une raison sociale d'entreprise (publique) y figure ; sinon on n'écrit
-      // qu'un drapeau. Les lignes DÉJÀ écrites restent telles quelles : on ne purge rien ici.
-      ...(resultat.typeAvant === "entreprise"
-        ? { raisonSocialeAvant: resultat.raisonSocialeAvant }
-        : {}),
-      ...(type === "entreprise" ? { raisonSocialeApres: raisonSociale } : {}),
-      ...(resultat.typeAvant !== "entreprise" || type !== "entreprise"
-        ? { nomDePersonneNonRecopie: true }
-        : {}),
-      // Donnée d'entreprise, publique : elle peut figurer au journal.
-      ...(sirenAEcrire !== undefined ? { siren: sirenAEcrire } : {}),
-      ...(motif !== undefined && motif !== "" ? { motif } : {}),
-    },
-    session,
-  });
 
   revalidatePath(adminPath("fr", `qualiopi/clients/${id}`));
   revalidatePath(adminPath("fr", `qualiopi/clients/${id}/edit`));

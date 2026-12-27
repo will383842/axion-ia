@@ -59,6 +59,11 @@ const ALLOWED_PATTERNS: ReadonlyArray<RegExp> = [
   // formateur au domaine qualiopi serait plus large que nécessaire.
   /^src\/app\/\[locale\]\/espace-formateur\/sessions\//,
   /^src\/components\/espace-formateur\/Emargement/,
+  // Espace client entreprise (ADR 0086, lot L4) : les services d'accès (liens, sessions, membres) lisent
+  // du domaine la règle unique des rôles et l'empreinte des jetons ; la page d'accueil, le nom des rôles.
+  // Restreint aux services d'accès et à cette page : une nouvelle page qui lit le domaine se déclare.
+  /^src\/server\/espace-client\/acces\//,
+  /^src\/app\/\[locale\]\/espace-client\/page\.tsx$/,
   /^src\/app\/\[locale\]\/verifier-attestation\//,
   /^src\/app\/api\/qualiopi\//,
   /^src\/components\/admin\/qualiopi\//,
@@ -977,6 +982,11 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   // Postgres, car le verrou de ligne est une propriété de la vraie base (comme ses voisins
   // `envoi-concurrent-un-seul-envoye`, `versions-concurrentes`, `signature-version-remplacee`). Nommé seul.
   "tests/integration/devis/relance-version-remplacee.spec.ts",
+  // Changement de type d'une fiche client (ADR 0086, point 7) : ce test appelle la VRAIE
+  // `changerTypeClientAction` contre un vrai Postgres, car l'annulation commune du type et de sa trace
+  // est une propriété de la vraie base ; un double ne prouverait rien. Il vit dans ce dossier parce que
+  // Gate D le joue en entier. Nommé seul.
+  "tests/integration/partners-sync/changement-type-client-trace.spec.ts",
   // E-mails en sommeil côté console (#4642) : liste, renvoi et état des gabarits lisent la seule
   // liste de `financements/sommeil` pour ne pas annoncer « actif » ni renvoyer un e-mail coupé ;
   // la recopier créerait une seconde vérité. Leurs tests font de même. Nommés seuls.
