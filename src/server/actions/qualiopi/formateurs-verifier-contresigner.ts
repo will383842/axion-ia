@@ -47,6 +47,11 @@ import {
   refuserDossier,
   type ResultatDossier,
 } from "@/server/qualiopi/formateurs-independants/envois-dossier";
+import {
+  champMentionVersionAffichee,
+  refusSiMentionPerimee,
+} from "@/server/qualiopi/documents/signature/mention-affichee";
+import { MENTION_VERSION_DOCUMENT } from "@/server/qualiopi/documents/signature/mentions-document";
 import { lireDrapeauEnvoi } from "@/server/qualiopi/formateurs-independants/interrupteurs";
 import { lireEtatsInterrupteurs } from "@/server/qualiopi/formateurs-independants/interrupteurs-etat";
 import { validerAttestationVigilance } from "@/server/qualiopi/formateurs-independants/validation-vigilance";
@@ -89,6 +94,8 @@ const contresignerSchema = z
     formationIds: z.array(z.string().uuid()).max(200),
     orangeVerifie: z.boolean(),
     motifOrange: z.enum(MOTIFS_ORANGE).nullable(),
+    /** Version de la mention AFFICHÉE par l'écran ; exigée seulement s'il reste à contresigner. */
+    mentionVersionAffichee: champMentionVersionAffichee,
   })
   .strict();
 
@@ -112,6 +119,13 @@ export async function contresignerEtOuvrirEspaceAction(
   // La MÊME règle que le bouton grisé : rien n'est écrit si un bloc est à faire.
   const manques = manquesPourContresigner(f, s);
   if (manques.length > 0) return { ok: false, error: raisonGrise(manques) };
+
+  // La mention scellée doit être celle que l'écran a montrée : comparée AVANT la première
+  // écriture (attestation, pièces, habilitations). Contrat déjà contresigné : rien à sceller.
+  if (f.contrat?.statutSignature === "partielle") {
+    const perimee = refusSiMentionPerimee(s.mentionVersionAffichee, MENTION_VERSION_DOCUMENT);
+    if (perimee !== null) return { ok: false, error: perimee.message };
+  }
 
   try {
     // 1. Attestation URSSAF (L4b). Lot G1 : sous le seuil de vigilance, elle n'est
@@ -156,6 +170,9 @@ export async function contresignerEtOuvrirEspaceAction(
       const r = await contresignerPieceAction({
         documentGenereId: f.contrat.id,
         methode: "confirmation_accessible",
+        ...(s.mentionVersionAffichee === undefined
+          ? {}
+          : { mentionVersionAffichee: s.mentionVersionAffichee }),
       });
       // Double clic : la seconde contresignature est refusée par l'unicité —
       // le contrat EST contresigné, on poursuit.

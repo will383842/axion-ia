@@ -159,7 +159,7 @@ export function CorpsRegion2027({ slug }: { slug: string }) {
         <Section fond="sable" etiquette="matin-titre">
           <Titre niveau={2} id="matin-titre" texte="Ce que nous regardons le matin" />
           <p className="im-appui">
-            Exemples de tâches, selon votre activité. La vôtre est la vôtre.
+            Quelques exemples. Nous partons de vos tâches, selon votre activité.
           </p>
           <ul className="im-taches">
             {TACHES_EXEMPLES.map((t) => (
@@ -187,14 +187,14 @@ export function CorpsRegion2027({ slug }: { slug: string }) {
           <LienFleche href="/implantations">Toutes les régions</LienFleche>
         </Section>
 
-        <Section fond="mocha" etiquette="appel-titre">
+        <Section fond="mocha" etiquette="appel-titre" appelFinal>
           <AppelFinal
-            titre={`Une journée chez vous, ${en} : parlons-en ?`}
+            titre={`Une journée chez vous, ${en}\u00a0: parlons-en\u00a0?`}
             depuis={`region-${region.slug}-bas`}
             titreId="appel-titre"
           />
         </Section>
-        <SignaturePageLocale className="p27-micro" />
+        <SignaturePageLocale className="p27-micro im-signature" />
       </div>
     </CadrePage2027>
   );

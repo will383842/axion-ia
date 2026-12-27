@@ -19,6 +19,10 @@
  * depuis les blobs : à préférer. À refaire quand un morceau dépasse les autres de 20 % sur plusieurs CI
  * (1 000 fichiers neufs en 4 jours).
  *
+ * 2026-12-27 : répartition recalculée avec les durées des runs 52159805233, 52158054981 et 52158049803 : temps des
+ * tests MESURÉ par fichier (journaux) ; préparation, collecte et jsdom ESTIMÉS depuis les totaux mesurés de chaque
+ * morceau. On reste à 5 morceaux : à 6, une seule CI met 8 tâches en file et déclenche `garde-file-pret.yml`.
+ *
  * Usage :
  *   node scripts/ci/couverture-morceaux.mjs <n>            fichiers du morceau n (1 à 5), un par ligne
  *   node scripts/ci/couverture-morceaux.mjs repartir <durees.json>

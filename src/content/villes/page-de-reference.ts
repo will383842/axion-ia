@@ -15,6 +15,19 @@ export function aVille(nom: string): string {
   return `à ${nom}`;
 }
 
+// Communes en H muet ou en Y voyelle du catalogue. Les autres (Haguenau, Houilles, Yutz…)
+// gardent « de » : l'initiale seule ne permet pas de trancher.
+const H_OU_Y_ELIDE =
+  /^(?:Hendaye|Hénin|Hennebont|Herbignac|Herblay|Héric|Héricourt|Hérouville|Hirson|Hyères|Yerres|Yffiniac|Yssingeaux|Yvetot|Yzeure)(?![\p{L}])/u;
+
+/** « de Lyon », « d’Angers », « du Havre », « des Mureaux », « de La Rochelle ». */
+export function deVille(nom: string): string {
+  if (nom.startsWith("Le ")) return `du ${nom.slice(3)}`;
+  if (nom.startsWith("Les ")) return `des ${nom.slice(4)}`;
+  const elide = /^[aeiouœ]/i.test(nom.normalize("NFD")) || H_OU_Y_ELIDE.test(nom.normalize("NFC"));
+  return elide ? `d’${nom}` : `de ${nom}`;
+}
+
 export function aPageDeReference(villeSlug: string): boolean {
   return AVEC_PAGE.has(villeSlug);
 }

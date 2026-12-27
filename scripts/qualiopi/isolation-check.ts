@@ -986,6 +986,10 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   // Postgres, car le verrou de ligne est une propriété de la vraie base (comme ses voisins
   // `envoi-concurrent-un-seul-envoye`, `versions-concurrentes`, `signature-version-remplacee`). Nommé seul.
   "tests/integration/devis/relance-version-remplacee.spec.ts",
+  // Réaffectation d'une inscription et retour d'une session en intra : les verrous et les courses
+  // avec l'émission de facture ne se prouvent que sur un vrai Postgres, et Gate D ne lit que
+  // `tests/integration/`. Le test appelle les vraies actions du domaine. Nommé seul.
+  "tests/integration/verrou-dossier/reaffectations-postgres.spec.ts",
   // Changement de type d'une fiche client (ADR 0086, point 7) : ce test appelle la VRAIE
   // `changerTypeClientAction` contre un vrai Postgres, car l'annulation commune du type et de sa trace
   // est une propriété de la vraie base ; un double ne prouverait rien. Il vit dans ce dossier parce que

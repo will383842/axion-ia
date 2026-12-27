@@ -112,31 +112,3 @@ export function refusAucunSalarie(raisonSociale: string): RefusInscriptions {
     motifJournal: "session inter-entreprises : aucun salarié du client inscrit",
   };
 }
-
-/**
- * Passage d'inter en intra : en intra, toutes les pièces nomment TOUS les inscrits. Refusé tant
- * qu'un inscrit actif relève d'une autre entreprise que celle de la session. Une inscription sans
- * entreprise reste acceptée : en intra, elle relève du client de la session.
- */
-export function refusPassageIntra(
-  clientIdSession: string | null,
-  inscriptions: ReadonlyArray<{
-    readonly clientId: string | null;
-    readonly statut: string;
-    readonly trainee: { readonly nom: string; readonly prenom: string };
-  }>,
-): RefusInscriptions | null {
-  const autres = inscriptions.filter(
-    (i) => estInscriptionActive(i.statut) && i.clientId !== null && i.clientId !== clientIdSession,
-  );
-  if (autres.length === 0) return null;
-  const noms = autres.map((i) => `${i.trainee.prenom} ${i.trainee.nom}`.trim()).join(", ");
-  return {
-    ok: false,
-    motif:
-      `Cette session ne peut pas repasser en intra-entreprise : ${noms} relève(nt) d'une autre ` +
-      "entreprise que le client de la session, et ses pièces les nommeraient. Corrigez leur " +
-      "entreprise ou retirez leur inscription, puis recommencez.",
-    motifJournal: `passage en intra : ${autres.length} inscription(s) d'une autre entreprise`,
-  };
-}

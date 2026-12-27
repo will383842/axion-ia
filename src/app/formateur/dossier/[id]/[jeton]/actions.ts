@@ -61,10 +61,12 @@ import {
 import {
   demanderCodeDuDossier,
   lienPdfContratDossier,
+  mentionContratDossier,
   modeContratDossier,
   signerContratDuDossier,
   type FormateurDuDossier,
 } from "@/server/qualiopi/formateurs-independants/contrat-dans-le-dossier";
+import type { MentionASigner } from "@/server/qualiopi/documents/signature/mention-contresignature";
 import { envoyerAccuseDossier } from "@/server/qualiopi/formateurs-independants/accuse-dossier";
 import { sourceRegistreCommune } from "@/server/qualiopi/formateurs-independants/source-registre";
 import {
@@ -426,7 +428,8 @@ async function apresEnvoi(d: DossierVue, maintenant: Date): Promise<void> {
 // ── Étape 4, contrat signé dans le dossier (lot B, M3) ───────────────────
 
 export type ResultatCodeContrat =
-  { ok: true; adresse: string; pdfUrl: string | null } | { ok: false; message: string };
+  | { ok: true; adresse: string; pdfUrl: string | null; mention: MentionASigner | null }
+  | { ok: false; message: string };
 
 const formateur = (d: DossierVue): FormateurDuDossier => ({
   id: d.id,
@@ -457,7 +460,12 @@ export async function demanderCodeContratAction(fd: FormData): Promise<ResultatC
   try {
     const r = await demanderCodeDuDossier(formateur(d), maintenant);
     if (!r.ok) return r;
-    return { ok: true, adresse: r.destinataireMasque, pdfUrl: await lienPdfContratDossier(d.id) };
+    const [pdfUrl, mention] = await Promise.all([
+      lienPdfContratDossier(d.id),
+      // Le contrat vient peut-être d'être créé : sa mention s'affiche avant la signature.
+      mentionContratDossier(d.id),
+    ]);
+    return { ok: true, adresse: r.destinataireMasque, pdfUrl, mention };
   } catch (e) {
     signaler("code-contrat", e);
     return { ok: false, message: ECHEC_MESSAGE };
@@ -489,7 +497,12 @@ export async function signerEtEnvoyerDossierAction(fd: FormData): Promise<Result
   }
   let documentId: string;
   try {
-    const s = await signerContratDuDossier(formateur(d), code, maintenant);
+    const s = await signerContratDuDossier(
+      formateur(d),
+      code,
+      maintenant,
+      champ(fd, "mentionVersionAffichee", 40),
+    );
     if (!s.ok) return s;
     documentId = s.documentId;
     const r = await envoyerDossier(d, { bloquante }, maintenant);

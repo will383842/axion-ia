@@ -117,6 +117,7 @@ import {
 import { contresignerPieceAction } from "@/server/actions/qualiopi/piece-signature";
 import { champsIdentiteManquants } from "@/server/qualiopi/documents/conformite";
 import { getOrganismeIdentite } from "@/server/qualiopi/documents/organisme";
+import { mentionContresignature } from "@/server/qualiopi/documents/signature/mention-contresignature";
 import type { TrainingSessionStatut } from "../../../../../../../../prisma/generated/client";
 import { AncresHubSession } from "@/features/admin-qualiopi/session-hub/AncresHubSession";
 import {
@@ -1326,6 +1327,7 @@ export default async function SessionHubPage({ params, searchParams }: PageProps
                       signatures={signaturesParPiece.get(d.id) ?? []}
                       emettreAction={emettreLienSignatureAction}
                       revoquerLiensAction={revoquerLiensSignatureAction}
+                      mentionOrganisme={mentionContresignature(d, identiteOf.raisonSociale)}
                       contresignerAction={contresignerPieceAction}
                       envoyerParEmailAction={envoyerLienSignatureParEmailAction}
                     />

@@ -42,6 +42,7 @@ import {
 import { etatConfirmationCommande } from "@/server/qualiopi/devis/confirmation-commande";
 import { signatureClientDuDevis } from "@/server/qualiopi/devis/signature-client-du-devis";
 import { getOrganismeIdentite } from "@/server/qualiopi/documents/organisme";
+import { mentionContresignature } from "@/server/qualiopi/documents/signature/mention-contresignature";
 import { DevisSuiviLivraison } from "@/components/admin/qualiopi/DevisSuiviLivraison";
 import { peutDemarrerLivraison, peutMarquerLivre } from "@/server/qualiopi/devis/suivi-livraison";
 import { formulesActives } from "@/server/qualiopi/devis/interrupteur-formules";
@@ -1004,6 +1005,10 @@ export default async function QualiopiDevisDetailPage({ params, searchParams }: 
           <DevisContresignature
             documentGenereId={devis.documentGenereId}
             organismeNom={identiteOrganisme.raisonSociale}
+            mention={mentionContresignature(
+              { type: "devis", numero: devis.numero, numeroDevis: devis.numero },
+              identiteOrganisme.raisonSociale,
+            )}
             contresignerAction={contresignerPieceAction}
           />
         )}

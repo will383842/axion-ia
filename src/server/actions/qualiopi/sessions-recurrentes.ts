@@ -463,6 +463,7 @@ export async function reportSessionAction(input: z.infer<typeof reportSessionSch
     montantHtCents: number;
     formationSnapshot: unknown;
     clientId: string | null;
+    interEntreprises: boolean;
     financementType: string | null;
     opcoStatut: string | null;
     conventionTripartiteSigneeAt: Date | null;
@@ -508,6 +509,7 @@ export async function reportSessionAction(input: z.infer<typeof reportSessionSch
         // du catalogue, qui aurait pu dériver entre-temps).
         formationSnapshot: true,
         clientId: true,
+        interEntreprises: true,
         financementType: true,
         // 🔴 `D2-5-01` (2026-08-20) — l'ACCORD de financement ne suit PAS le
         // report, et c'est délibéré : il portait sur les ANCIENNES dates. Le
@@ -729,6 +731,9 @@ export async function reportSessionAction(input: z.infer<typeof reportSessionSch
           montantHtCents: ancienne!.montantHtCents,
           statut: "planifiee",
           sessionReporteeId: ancienne!.id,
+          // Les places suivent avec leur employeur : sans cette ligne, une session inter
+          // reportée renaissait en intra, donc tout entière au client de la session.
+          interEntreprises: ancienne!.interEntreprises,
           ...(ancienne!.estTestInterne ? { estTestInterne: true } : {}),
           // 🔴 Le LIEU suit la prestation (off.9 / L.6353-1). Recopié colonne à
           // colonne, `null` compris : un report qui n'emporte pas le lieu produit

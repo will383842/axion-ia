@@ -15,6 +15,7 @@ import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { listClientResources } from "@/lib/knowledge/client-surface";
 import { getKbTypeMeta } from "@/content/knowledge/types";
 import { auth } from "@/auth";
+import { signOutAction } from "@/features/admin-auth/actions";
 import { pageNouvelle } from "@/lib/refonte/choix";
 
 interface Props {
@@ -56,6 +57,7 @@ export default async function MesRessourcesPage({ params }: Props) {
     return (
       <MesRessources2027
         personne={session.user.email ?? session.user.name ?? null}
+        quitter={signOutAction}
         ressources={resources.map((r) => ({
           entryId: r.entryId,
           titre: r.title,

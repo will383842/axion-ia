@@ -98,7 +98,8 @@ export async function archiver(
     const avant = await lireProfil(tx, p.clientId);
     if (avant.archiveLe !== null) return "deja";
     // L'accès d'abord : la fiche se verrouille avant le reste, comme dans la fusion.
-    await retirerMembresEspaceClient(tx, { clientId: p.clientId }, "fiche_archivee");
+    const fiche = { clientId: p.clientId };
+    await retirerMembresEspaceClient(tx, fiche, "fiche_archivee", p.acteur.userId);
     const archive = { archiveLe: p.maintenant, archiveMotif: motif === "" ? null : motif };
     await tx.clientProfil.upsert({
       where: { clientId: p.clientId },

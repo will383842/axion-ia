@@ -51,4 +51,29 @@ describe("CorpsDiffere", () => {
     expect(await screen.findByText("Contenu arrivé")).toBeTruthy();
     expect(charger).toHaveBeenCalledTimes(2);
   });
+
+  it("après un second échec (site mis à jour entre-temps), propose de recharger la page", async () => {
+    const charger = vi
+      .fn<() => Promise<() => React.ReactElement>>()
+      .mockRejectedValue(new Error("fichier disparu"));
+    render(<CorpsDiffere isFr charger={charger} />);
+
+    fireEvent.click(await screen.findByRole("button", { name: "Réessayer" }));
+
+    expect(await screen.findByText(/Rechargez la page/)).toBeTruthy();
+  });
+
+  it("à la réouverture, le contenu déjà reçu s'affiche tout de suite", async () => {
+    function ContenuArrive() {
+      return <p>Contenu arrivé</p>;
+    }
+    const charger = async () => ContenuArrive;
+    const { unmount } = render(<CorpsDiffere isFr charger={charger} />);
+    await screen.findByText("Contenu arrivé");
+    unmount();
+
+    render(<CorpsDiffere isFr charger={charger} />);
+    expect(screen.getByText("Contenu arrivé")).toBeTruthy();
+    expect(screen.queryByText("Chargement…")).toBeNull();
+  });
 });

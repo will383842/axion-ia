@@ -1,0 +1,995 @@
+/**
+ * Changer l'entreprise d'une place, repasser une session d'inter à intra : contre un VRAI Postgres.
+ *
+ *   DATABASE_URL=… DIRECT_URL=… pnpm test:integration tests/integration/verrou-dossier
+ *
+ * Données FICTIVES, semées puis supprimées par ce fichier. Les courses sont jouées avec de vraies
+ * transactions concurrentes : ce sont elles qui prouvent les verrous de ligne.
+ */
+import { randomUUID } from "node:crypto";
+
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+
+type Tx = Parameters<Parameters<typeof prisma.$transaction>[0]>[0];
+
+const h = vi.hoisted(() => ({
+  userId: "",
+  /** Exécuté entre la LECTURE de l'inscription et la CRÉATION de la facture. */
+  pendantEmission: null as null | (() => Promise<void>),
+  /** Exécuté dans la transaction qui vient de verrouiller une inscription. */
+  placeVerrouillee: null as null | ((tx: Tx) => Promise<void>),
+}));
+
+vi.mock("next/headers", () => ({ headers: async () => new Headers() }));
+vi.mock("@/server/actions/knowledge/_guards", () => {
+  const s = async () => ({ userId: h.userId, role: "super_admin", email: "dir@exemple.invalid" });
+  return {
+    requireAdminRead: s,
+    requireAdminWrite: s,
+    requireAdminPublish: s,
+    requireAdminDelete: s,
+    requireSuperAdmin: s,
+  };
+});
+vi.mock("@/server/qualiopi/sessions/reaffectation", async (original) => {
+  const vrai = await original<typeof import("@/server/qualiopi/sessions/reaffectation")>();
+  return {
+    ...vrai,
+    verrouillerInscription: async (tx: Tx, id: string) => {
+      const place = await vrai.verrouillerInscription(tx, id);
+      await h.placeVerrouillee?.(tx);
+      return place;
+    },
+  };
+});
+vi.mock("@/server/qualiopi/documents/organisme", async (original) => ({
+  ...(await original<typeof import("@/server/qualiopi/documents/organisme")>()),
+  getOrganismeIdentite: async () => {
+    await h.pendantEmission?.();
+    return {};
+  },
+}));
+vi.mock("@/server/qualiopi/documents/conformite", async (original) => ({
+  ...(await original<typeof import("@/server/qualiopi/documents/conformite")>()),
+  champsIdentiteManquants: () => [],
+}));
+
+import { prisma } from "@/lib/prisma";
+import {
+  setEnrollmentFinancementAction,
+  setSessionInterEntreprisesAction,
+} from "@/server/actions/qualiopi/inter-entreprises";
+import { genererFactureParInscriptionAction } from "@/server/actions/qualiopi/factures-inter";
+import { emettreFactureFormationSession } from "@/server/qualiopi/financements/facture-formation-emission";
+import { reportSessionAction } from "@/server/actions/qualiopi/sessions-recurrentes";
+
+const SIREN_A = "732829320";
+const SIREN_B = "552100554";
+const marque = `REAFF-${randomUUID().slice(0, 8)}`;
+const ids = { offre: "", formation: "", a: "", b: "", sessions: [] as string[] };
+const stagiaires: string[] = [];
+let compteur = 0;
+const suivant = () => `${marque}-${++compteur}`;
+
+async function session(p: { inter: boolean; clientId: string | null }): Promise<string> {
+  const s = await prisma.trainingSession.create({
+    data: {
+      numero: suivant(),
+      titreSession: "Session d'essai",
+      formationId: ids.formation,
+      dateDebut: new Date("2027-03-01T09:00:00Z"),
+      dateFin: new Date("2027-03-01T17:00:00Z"),
+      modalite: "presentiel",
+      montantHtCents: 100_000,
+      nbParticipantsPrevus: 2,
+      interEntreprises: p.inter,
+      clientId: p.clientId,
+    },
+    select: { id: true },
+  });
+  ids.sessions.push(s.id);
+  return s.id;
+}
+
+async function inscription(
+  sessionId: string,
+  clientId: string | null,
+  statut: "planifiee" | "abandon" | "exclu" = "planifiee",
+): Promise<{ id: string; traineeId: string; sessionId: string }> {
+  const t = await prisma.trainee.create({
+    data: { nom: "Essai", prenom: "Alex", email: `${suivant()}@exemple.invalid` },
+    select: { id: true },
+  });
+  stagiaires.push(t.id);
+  const e = await prisma.enrollment.create({
+    data: {
+      sessionId,
+      traineeId: t.id,
+      clientId,
+      statut,
+      ...(statut === "planifiee" ? {} : { sortieAt: new Date(), sortieMotif: "Départ (essai)" }),
+    },
+    select: { id: true },
+  });
+  return { id: e.id, traineeId: t.id, sessionId };
+}
+
+const donneesFacture = (
+  e: { id: string; sessionId: string },
+  p: {
+    siret?: string;
+    statut?: "brouillon" | "emise" | "annulee";
+    ht?: number;
+    avoirDeId?: string;
+    geste?: boolean;
+    /** Facture de la session entière, sans inscription. */
+    globale?: boolean;
+  } = {},
+) => ({
+  numero: suivant(),
+  sessionId: e.sessionId,
+  ...(p.avoirDeId
+    ? { avoirDeId: p.avoirDeId, gesteCommercial: p.geste === true }
+    : p.globale === true
+      ? {}
+      : { enrollmentId: e.id }),
+  destinataire: "entreprise" as const,
+  destinataireNom: "Entreprise d'essai",
+  destinataireSiret: p.siret ?? null,
+  montantHtCents: p.ht ?? 100_000,
+  statut: p.statut ?? ("emise" as const),
+});
+
+const facture = (...a: Parameters<typeof donneesFacture>) =>
+  prisma.factureFormation.create({ data: donneesFacture(...a), select: { id: true } });
+
+const piece = (
+  e: { traineeId: string; sessionId: string },
+  type: "attestation" | "attestation_partielle" | "certificat_realisation" | "convocation",
+  p: { annulee?: boolean; specimen?: boolean } = {},
+) =>
+  prisma.documentGenere.create({
+    data: {
+      type,
+      numero: suivant(),
+      sessionId: e.sessionId,
+      traineeId: e.traineeId,
+      hashSha256: "0".repeat(64),
+      suppressionPrevueAt: new Date("2040-01-01"),
+      ...(p.annulee ? { annuleeAt: new Date(), annuleeMotif: "Annulée pour l'essai" } : {}),
+      ...(p.specimen ? { metadata: { specimen: true } } : { metadata: { renderData: {} } }),
+    },
+  });
+
+const employeur = async (id: string) =>
+  (await prisma.enrollment.findUniqueOrThrow({ where: { id }, select: { clientId: true } }))
+    .clientId;
+const estInter = async (id: string) =>
+  (
+    await prisma.trainingSession.findUniqueOrThrow({
+      where: { id },
+      select: { interEntreprises: true },
+    })
+  ).interEntreprises;
+const traces = (targetId: string) =>
+  prisma.activityLog.findMany({ where: { targetId }, orderBy: { createdAt: "asc" } });
+
+/**
+ * Attend qu'une autre connexion soit BLOQUÉE par un verrou que tient `tx` (lu dans `pg_locks`),
+ * au lieu de dormir un temps fixe. Si `action` se termine sans jamais attendre, le verrou manque.
+ */
+async function attendreUnBloque(tx: Tx, action: Promise<unknown>): Promise<void> {
+  let finie = false;
+  const fin = () => void (finie = true);
+  action.then(fin, fin);
+  const [moi] = await tx.$queryRaw<[{ pid: number }]>`SELECT pg_backend_pid() AS pid`;
+  const limite = Date.now() + 4_000; // sous le délai de 5 s d'une transaction Prisma
+  while (Date.now() < limite) {
+    const [{ n }] = await prisma.$queryRaw<[{ n: number }]>`
+      SELECT count(*)::int AS n FROM pg_locks
+      WHERE NOT granted AND ${moi.pid}::int = ANY(pg_blocking_pids(pid))`;
+    if (n > 0) return;
+    if (finie) throw new Error("l'action s'est terminée sans attendre le verrou");
+    await new Promise((r) => setTimeout(r, 10));
+  }
+  throw new Error("aucune connexion bloquée par cette transaction");
+}
+
+/** Garde `travail` dans une transaction ouverte, lance `action`, valide, puis rend son résultat. */
+async function pendantUneTransaction<T>(
+  travail: (tx: Tx) => Promise<unknown>,
+  action: () => Promise<T>,
+): Promise<T> {
+  let enCours!: Promise<T>;
+  await prisma.$transaction(async (tx) => {
+    await travail(tx);
+    enCours = action();
+    await attendreUnBloque(tx, enCours);
+  });
+  return enCours;
+}
+
+beforeAll(async () => {
+  const admin = await prisma.adminUser.create({
+    data: { name: "Direction (essai)", email: `${marque}@exemple.invalid`, passwordHash: "x" },
+    select: { id: true },
+  });
+  h.userId = admin.id;
+  const offre = await prisma.offreSite.create({
+    data: {
+      code: marque,
+      titreFr: "Offre d'essai",
+      slug: marque.toLowerCase(),
+      formatPedagogique: "collectif_1jour",
+      publicViseFr: "Public",
+      dureeHeuresMin: 7,
+      dureeHeuresMax: 7,
+      tarifType: "fixe",
+      promessePrincipaleFr: "Promesse",
+      anglePedagogiqueFr: "Angle",
+    },
+    select: { id: true },
+  });
+  ids.offre = offre.id;
+  const formation = await prisma.formation.create({
+    data: {
+      numero: marque,
+      titre: "Formation d'essai",
+      slug: marque.toLowerCase(),
+      offreSiteId: offre.id,
+      dureeHeures: 7,
+    },
+    select: { id: true },
+  });
+  ids.formation = formation.id;
+  const client = (nom: string, siren: string) =>
+    prisma.client.create({
+      data: { numero: suivant(), raisonSociale: nom, siren, siret: `${siren}00013` },
+      select: { id: true },
+    });
+  ids.a = (await client("Entreprise A (essai)", SIREN_A)).id;
+  ids.b = (await client("Entreprise B (essai)", SIREN_B)).id;
+});
+
+beforeEach(() => {
+  h.pendantEmission = null;
+  h.placeVerrouillee = null;
+});
+
+afterAll(async () => {
+  const desSessions = { sessionId: { in: ids.sessions } };
+  await prisma.factureFormation.deleteMany({ where: { ...desSessions, avoirDeId: { not: null } } });
+  await prisma.factureFormation.deleteMany({ where: desSessions });
+  await prisma.documentGenere.deleteMany({ where: desSessions });
+  await prisma.formationTransition.deleteMany({ where: desSessions });
+  await prisma.factureFormation.deleteMany({
+    where: { devis: { numero: { startsWith: marque } } },
+  });
+  await prisma.trainingSession.deleteMany({ where: { formationId: ids.formation } });
+  await prisma.devis.deleteMany({ where: { numero: { startsWith: marque } } });
+  await prisma.trainee.deleteMany({ where: { id: { in: stagiaires } } });
+  await prisma.client.deleteMany({ where: { id: { in: [ids.a, ids.b] } } });
+  await prisma.formation.deleteMany({ where: { id: ids.formation } });
+  await prisma.offreSite.deleteMany({ where: { id: ids.offre } });
+  await prisma.activityLog.deleteMany({ where: { adminUserId: h.userId } });
+  await prisma.adminUser.deleteMany({ where: { id: h.userId } });
+  await prisma.$disconnect();
+});
+
+describe("changer l'entreprise d'une place", () => {
+  const changer = (enrollmentId: string, clientId: string | null) =>
+    setEnrollmentFinancementAction({ enrollmentId, clientId });
+
+  async function place(clientId: string | null) {
+    return inscription(await session({ inter: true, clientId: null }), clientId);
+  }
+
+  it("sans aucune pièce : le changement passe, et la trace garde l'ancien et le nouvel employeur", async () => {
+    const e = await place(ids.a);
+    expect(await changer(e.id, ids.b)).toEqual({ data: { enrollmentId: e.id } });
+    expect(await employeur(e.id)).toBe(ids.b);
+    const [t] = await traces(e.id);
+    expect(t).toMatchObject({
+      action: "qualiopi.enrollment.financement",
+      adminUserId: h.userId,
+      changes: { clientId: ids.b, employeur: { avant: ids.a, apres: ids.b } },
+    });
+  });
+
+  it.each(["brouillon", "emise"] as const)(
+    "facture « %s » : refus, rien n'est écrit",
+    async (s) => {
+      const e = await place(ids.a);
+      await facture(e, { statut: s, siret: `${SIREN_A}00013` });
+      for (const vers of [ids.b, null]) {
+        const r = await setEnrollmentFinancementAction({
+          enrollmentId: e.id,
+          clientId: vers,
+          montantHtEuros: 12,
+        });
+        expect(r).toEqual({ error: expect.stringMatching(/facture.*avoir/i) });
+      }
+      const relu = await prisma.enrollment.findUniqueOrThrow({ where: { id: e.id } });
+      expect(relu).toMatchObject({ clientId: ids.a, montantHtCents: null });
+      expect(await traces(e.id)).toEqual([]);
+    },
+  );
+
+  it("facture annulée : ne bloque pas", async () => {
+    const e = await place(ids.a);
+    await facture(e, { statut: "annulee" });
+    expect(await changer(e.id, ids.b)).toHaveProperty("data");
+  });
+
+  it("avoir total : ne bloque pas ; avoir partiel ou avoir annulé : bloque", async () => {
+    const total = await place(ids.a);
+    const f = await facture(total);
+    await facture(total, { avoirDeId: f.id, ht: -100_000 });
+    expect(await changer(total.id, ids.b)).toHaveProperty("data");
+
+    const partiel = await place(ids.a);
+    const g = await facture(partiel);
+    await facture(partiel, { avoirDeId: g.id, ht: -99_999 });
+    expect(await changer(partiel.id, ids.b)).toHaveProperty("error");
+
+    const annule = await place(ids.a);
+    const k = await facture(annule);
+    await facture(annule, { avoirDeId: k.id, ht: -100_000, statut: "annulee" });
+    expect(await changer(annule.id, ids.b)).toHaveProperty("error");
+  });
+
+  it.each(["attestation", "attestation_partielle", "certificat_realisation"] as const)(
+    "%s émise : refus ; annulée ou spécimen : permis",
+    async (type) => {
+      const e = await place(ids.a);
+      await piece(e, type, { annulee: true });
+      await piece(e, type, { specimen: true });
+      expect(await changer(e.id, ids.b)).toHaveProperty("data");
+      await piece(e, type);
+      expect(await changer(e.id, ids.a)).toEqual({
+        error: expect.stringMatching(/attestation ou un certificat.*Annulez/i),
+      });
+      expect(await employeur(e.id)).toBe(ids.b);
+    },
+  );
+
+  it("la pièce d'un autre stagiaire, d'une autre session, ou une convocation ne bloquent pas", async () => {
+    const e = await place(ids.a);
+    const voisin = await inscription(e.sessionId, ids.a);
+    await piece(voisin, "attestation");
+    await facture(voisin);
+    await piece({ ...e, sessionId: voisin.sessionId }, "convocation");
+    const ailleurs = await session({ inter: true, clientId: null });
+    await piece({ traineeId: e.traineeId, sessionId: ailleurs }, "attestation");
+    expect(await changer(e.id, ids.b)).toHaveProperty("data");
+  });
+
+  it("même employeur : les autres champs restent modifiables malgré la facture", async () => {
+    const e = await place(ids.a);
+    await facture(e);
+    await piece(e, "attestation");
+    const r = await setEnrollmentFinancementAction({
+      enrollmentId: e.id,
+      clientId: ids.a,
+      montantHtEuros: 250,
+      numeroDossierOpco: "D-1",
+    });
+    expect(r).toHaveProperty("data");
+    expect(await prisma.enrollment.findUniqueOrThrow({ where: { id: e.id } })).toMatchObject({
+      clientId: ids.a,
+      montantHtCents: 25_000,
+      numeroDossierOpco: "D-1",
+    });
+    const vide = await place(null);
+    await facture(vide);
+    expect(await changer(vide.id, null)).toHaveProperty("data");
+  });
+
+  it("aucun employeur → l'entreprise facturée (même SIREN) : permis ; une autre, ou SIRET absent : refus", async () => {
+    const e = await place(null);
+    await facture(e, { siret: "732 829 320 00099" });
+    expect(await changer(e.id, ids.b)).toHaveProperty("error");
+    expect(await changer(e.id, ids.a)).toHaveProperty("data");
+
+    const sansSiret = await place(null);
+    await facture(sansSiret, { siret: `${SIREN_A}00013` });
+    await facture(sansSiret);
+    expect(await changer(sansSiret.id, ids.a)).toHaveProperty("error");
+  });
+
+  it("aucun employeur, session intra de A et attestation, passée en inter : B refusé, A permis", async () => {
+    const s = await session({ inter: false, clientId: ids.a });
+    const e = await inscription(s, null);
+    await piece(e, "attestation");
+    expect(
+      await setSessionInterEntreprisesAction({ sessionId: s, interEntreprises: true }),
+    ).toHaveProperty("data");
+    expect(await changer(e.id, ids.b)).toEqual({
+      error: expect.stringMatching(/attestation ou un certificat/i),
+    });
+    expect(await employeur(e.id)).toBeNull();
+    expect(await changer(e.id, ids.a)).toHaveProperty("data");
+  });
+
+  it("aucun employeur, session de A : pièce annulée ou spécimen, B permis", async () => {
+    const e = await inscription(await session({ inter: true, clientId: ids.a }), null);
+    await piece(e, "attestation", { annulee: true });
+    await piece(e, "certificat_realisation", { specimen: true });
+    expect(await changer(e.id, ids.b)).toHaveProperty("data");
+  });
+
+  it("aucun employeur, session sans client et attestation : permis", async () => {
+    const e = await place(null);
+    await piece(e, "attestation");
+    expect(await changer(e.id, ids.b)).toHaveProperty("data");
+  });
+
+  it("d'une entreprise à celle de la facture : refus (l'exception ne vaut que depuis « aucun »)", async () => {
+    const e = await place(ids.b);
+    await facture(e, { siret: `${SIREN_A}00013` });
+    expect(await changer(e.id, ids.a)).toHaveProperty("error");
+  });
+
+  it("trace impossible à écrire : le changement est annulé avec elle", async () => {
+    const e = await place(ids.a);
+    const vrai = h.userId;
+    h.userId = randomUUID(); // aucun compte : la clé étrangère du journal refuse
+    const r = await changer(e.id, ids.b).finally(() => (h.userId = vrai));
+    expect(r).toHaveProperty("error");
+    expect(await employeur(e.id)).toBe(ids.a);
+  });
+
+  it("COURSE : une facture en cours d'écriture est attendue, puis bloque", async () => {
+    const e = await place(ids.a);
+    const r = await pendantUneTransaction(
+      (tx) => tx.factureFormation.create({ data: donneesFacture(e) }),
+      () => changer(e.id, ids.b),
+    );
+    expect(r).toHaveProperty("error");
+    expect(await employeur(e.id)).toBe(ids.a);
+  });
+
+  it("COURSE : l'employeur change pendant l'émission → la facture n'est pas créée à l'ancien nom", async () => {
+    const e = await place(ids.a);
+    await prisma.enrollment.update({
+      where: { id: e.id },
+      data: { financementType: "direct", montantHtCents: 50_000 },
+    });
+    h.pendantEmission = async () => {
+      h.pendantEmission = null;
+      expect(await changer(e.id, ids.b)).toHaveProperty("data");
+    };
+    expect(await genererFactureParInscriptionAction({ enrollmentId: e.id })).toEqual({
+      error: expect.stringMatching(/vient de changer/),
+    });
+    expect(await prisma.factureFormation.count({ where: { enrollmentId: e.id } })).toBe(0);
+    // Relancée, elle part au nom de la nouvelle entreprise.
+    expect(await genererFactureParInscriptionAction({ enrollmentId: e.id })).toHaveProperty("data");
+    expect(
+      await prisma.factureFormation.findFirstOrThrow({ where: { enrollmentId: e.id } }),
+    ).toMatchObject({ destinataireSiret: `${SIREN_B}00013`, statut: "emise" });
+  });
+});
+
+describe("refacturer une place", () => {
+  const facturer = (enrollmentId: string) => genererFactureParInscriptionAction({ enrollmentId });
+  const facturesDe = (enrollmentId: string) =>
+    prisma.factureFormation.findMany({ where: { enrollmentId }, orderBy: { createdAt: "asc" } });
+
+  async function placeFacturable() {
+    const e = await inscription(await session({ inter: true, clientId: null }), ids.a);
+    await prisma.enrollment.update({
+      where: { id: e.id },
+      data: { financementType: "direct", montantHtCents: 50_000 },
+    });
+    return e;
+  }
+
+  async function avecAvoir(p: { ht: number; geste?: boolean }) {
+    const e = await placeFacturable();
+    expect(await facturer(e.id)).toHaveProperty("data");
+    const [origine] = await facturesDe(e.id);
+    await facture(e, { avoirDeId: origine!.id, ...p });
+    return e;
+  }
+
+  it("avoir d'annulation total : l'entreprise change, puis la place se refacture à son nom", async () => {
+    const e = await avecAvoir({ ht: -50_000 });
+    expect(
+      await setEnrollmentFinancementAction({ enrollmentId: e.id, clientId: ids.b }),
+    ).toHaveProperty("data");
+    expect(await facturer(e.id)).toHaveProperty("data");
+    const factures = await facturesDe(e.id);
+    expect(factures.map((f) => f.destinataireSiret)).toEqual([
+      `${SIREN_A}00013`,
+      `${SIREN_B}00013`,
+    ]);
+    // La nouvelle facture est vivante : pas de troisième.
+    expect(await facturer(e.id)).toEqual({ error: expect.stringContaining(factures[1]!.numero) });
+  });
+
+  it.each([
+    ["partiel", { ht: -49_999 }],
+    ["total de geste commercial", { ht: -50_000, geste: true }],
+  ])("avoir %s : ni refacturation, ni changement d'entreprise", async (_n, avoir) => {
+    const e = await avecAvoir(avoir);
+    expect(await facturer(e.id)).toEqual({ error: expect.stringMatching(/déjà facturée/) });
+    expect(await setEnrollmentFinancementAction({ enrollmentId: e.id, clientId: ids.b })).toEqual({
+      error: expect.stringMatching(/facture.*avoir/i),
+    });
+    expect(await facturesDe(e.id)).toHaveLength(1);
+  });
+
+  it("COURSE : deux clics simultanés → une facture, un numéro", async () => {
+    const e = await placeFacturable();
+    // Les deux clics ont passé le premier contrôle quand la barrière s'ouvre.
+    let arrives = 0;
+    let ouvrir!: () => void;
+    const barriere = new Promise<void>((r) => (ouvrir = r));
+    h.pendantEmission = async () => {
+      if (++arrives === 2) ouvrir();
+      await barriere;
+    };
+    const resultats = await Promise.all([facturer(e.id), facturer(e.id)]);
+    expect(arrives).toBe(2);
+    const factures = await facturesDe(e.id);
+    expect(factures).toHaveLength(1);
+    expect(resultats.filter((r) => "data" in r)).toHaveLength(1);
+    expect(resultats.filter((r) => "error" in r)).toEqual([
+      { error: expect.stringContaining(`déjà facturée (${factures[0]!.numero})`) },
+    ]);
+    // Le refus n'a pas entamé la série : la facture suivante porte le numéro d'après.
+    h.pendantEmission = null;
+    const autre = await placeFacturable();
+    expect(await facturer(autre.id)).toHaveProperty("data");
+    const rang = (numero: string) => Number(numero.split("-").at(-1));
+    const [suivante] = await facturesDe(autre.id);
+    expect(rang(suivante!.numero)).toBe(rang(factures[0]!.numero) + 1);
+  });
+});
+
+describe("repasser une session d'inter à intra", () => {
+  const basculer = (sessionId: string, interEntreprises: boolean) =>
+    setSessionInterEntreprisesAction({ sessionId, interEntreprises });
+
+  it("toutes les places chez le client de la session : permis, avec trace avant / après", async () => {
+    const s = await session({ inter: true, clientId: ids.a });
+    await inscription(s, ids.a);
+    expect(await basculer(s, false)).toEqual({ data: { sessionId: s } });
+    expect(await estInter(s)).toBe(false);
+    const [t] = await traces(s);
+    expect(t).toMatchObject({
+      action: "qualiopi.session.inter_entreprises",
+      changes: { interEntreprises: false, avant: true, apres: false },
+    });
+  });
+
+  it.each([
+    ["sans employeur", () => null],
+    ["d'une autre entreprise", () => ids.b],
+  ])("une place %s : refus, rien n'est écrit", async (_n, autre) => {
+    const s = await session({ inter: true, clientId: ids.a });
+    await inscription(s, ids.a);
+    await inscription(s, autre());
+    expect(await basculer(s, false)).toEqual({
+      error: expect.stringMatching(/^1 place .*Payeur/s),
+    });
+    expect(await estInter(s)).toBe(true);
+    expect(await traces(s)).toEqual([]);
+  });
+
+  // Avant le 27/12/2026, une session sans client était refusée même vide : une case cochée par
+  // erreur ne se décochait plus. Seule une place COMPTÉE justifie le refus.
+  it("session sans client et vide : permis (case cochée par erreur)", async () => {
+    const s = await session({ inter: true, clientId: null });
+    expect(await basculer(s, false)).toEqual({ data: { sessionId: s } });
+    expect(await estInter(s)).toBe(false);
+  });
+
+  it.each([
+    ["avec employeur", () => ids.a],
+    ["sans employeur", () => null],
+  ])("session sans client, une place %s : refus", async (_n, qui) => {
+    const s = await session({ inter: true, clientId: null });
+    await inscription(s, qui());
+    expect(await basculer(s, false)).toEqual({
+      error: expect.stringMatching(/entreprise cliente/),
+    });
+    expect(await estInter(s)).toBe(true);
+  });
+
+  it("session sans client, un abandon : permis sans pièce, refus avec", async () => {
+    const nue = await session({ inter: true, clientId: null });
+    await inscription(nue, ids.a, "abandon");
+    expect(await basculer(nue, false)).toHaveProperty("data");
+
+    const avecPiece = await session({ inter: true, clientId: null });
+    await piece(await inscription(avecPiece, ids.a, "abandon"), "attestation");
+    expect(await basculer(avecPiece, false)).toHaveProperty("error");
+  });
+
+  it.each(["abandon", "exclu"] as const)(
+    "place « %s » d'une autre entreprise : sans pièce, permis ; avec pièce ou facture, refus",
+    async (statut) => {
+      const nue = await session({ inter: true, clientId: ids.a });
+      const e = await inscription(nue, ids.b, statut);
+      await piece(e, "convocation", { annulee: true });
+      expect(await basculer(nue, false)).toHaveProperty("data");
+
+      const avecPiece = await session({ inter: true, clientId: ids.a });
+      await piece(await inscription(avecPiece, ids.b, statut), "convocation");
+      expect(await basculer(avecPiece, false)).toHaveProperty("error");
+
+      const avecFacture = await session({ inter: true, clientId: ids.a });
+      const sortie = await inscription(avecFacture, null, statut);
+      const f = await facture(sortie);
+      expect(await basculer(avecFacture, false)).toHaveProperty("error");
+      // Un geste commercial ne l'éteint pas ; l'avoir qui annule le reste, si.
+      await facture(sortie, { avoirDeId: f.id, ht: -10_000, geste: true });
+      expect(await basculer(avecFacture, false)).toHaveProperty("error");
+      await facture(sortie, { avoirDeId: f.id, ht: -90_000 });
+      expect(await basculer(avecFacture, false)).toHaveProperty("data");
+    },
+  );
+
+  it("intra → inter, et intra → intra, restent permis avec des places sans employeur", async () => {
+    const s = await session({ inter: false, clientId: ids.a });
+    await inscription(s, null);
+    expect(await basculer(s, false)).toHaveProperty("data");
+    expect(await basculer(s, true)).toHaveProperty("data");
+    expect(await estInter(s)).toBe(true);
+    // Inter → inter : jamais refusé non plus.
+    expect(await basculer(s, true)).toHaveProperty("data");
+  });
+
+  it("trace impossible à écrire : la bascule est annulée avec elle", async () => {
+    const s = await session({ inter: false, clientId: ids.a });
+    const vrai = h.userId;
+    h.userId = randomUUID();
+    const r = await basculer(s, true).finally(() => (h.userId = vrai));
+    expect(r).toHaveProperty("error");
+    expect(await estInter(s)).toBe(false);
+  });
+
+  it("COURSE : un changement d'employeur en cours est attendu, puis bloque", async () => {
+    const s = await session({ inter: true, clientId: ids.a });
+    const e = await inscription(s, ids.a);
+    const r = await pendantUneTransaction(
+      (tx) => tx.enrollment.update({ where: { id: e.id }, data: { clientId: ids.b } }),
+      () => basculer(s, false),
+    );
+    expect(r).toHaveProperty("error");
+    expect(await estInter(s)).toBe(true);
+  });
+
+  it("COURSE : une inscription en cours d'ajout est attendue, puis bloque", async () => {
+    const s = await session({ inter: true, clientId: ids.a });
+    const t = await inscription(await session({ inter: true, clientId: null }), null);
+    const r = await pendantUneTransaction(
+      (tx) => tx.enrollment.create({ data: { sessionId: s, traineeId: t.traineeId } }),
+      () => basculer(s, false),
+    );
+    expect(r).toHaveProperty("error");
+    expect(await estInter(s)).toBe(true);
+  });
+});
+
+describe("émettre une facture pendant un retour en intra", () => {
+  const basculer = (sessionId: string) =>
+    setSessionInterEntreprisesAction({ sessionId, interEntreprises: false });
+
+  async function placeFacturable() {
+    const e = await inscription(await session({ inter: true, clientId: ids.a }), ids.a);
+    await prisma.enrollment.update({
+      where: { id: e.id },
+      data: { financementType: "direct", montantHtCents: 50_000 },
+    });
+    return e;
+  }
+
+  it("COURSE : l'émission tient la place, la bascule attend : aucun interblocage", async () => {
+    const e = await placeFacturable();
+    let bascule!: ReturnType<typeof basculer>;
+    h.placeVerrouillee = async (tx) => {
+      h.placeVerrouillee = null;
+      bascule = basculer(e.sessionId);
+      // Prise dans le mauvais ordre, la bascule tiendrait ici la session et attendrait la place :
+      // la création de la facture, juste après, fermerait la boucle.
+      await attendreUnBloque(tx, bascule);
+    };
+    expect(await genererFactureParInscriptionAction({ enrollmentId: e.id })).toHaveProperty("data");
+    expect(await bascule).toEqual({ data: { sessionId: e.sessionId } });
+    expect(await prisma.factureFormation.count({ where: { enrollmentId: e.id } })).toBe(1);
+    expect(await estInter(e.sessionId)).toBe(false);
+  });
+
+  it("COURSE : la bascule est en cours : l'émission l'attend, puis refuse", async () => {
+    const e = await placeFacturable();
+    const r = await pendantUneTransaction(
+      async (tx) => {
+        await tx.$queryRaw`SELECT id FROM "training_sessions" WHERE id = ${e.sessionId}::uuid FOR UPDATE`;
+        await tx.trainingSession.update({
+          where: { id: e.sessionId },
+          data: { interEntreprises: false },
+        });
+      },
+      () => genererFactureParInscriptionAction({ enrollmentId: e.id }),
+    );
+    expect(r).toEqual({ error: expect.stringMatching(/repasser en intra/) });
+    expect(await prisma.factureFormation.count({ where: { enrollmentId: e.id } })).toBe(0);
+  });
+
+  it("la session repasse en intra entre la lecture et l'émission : refus, aucune facture", async () => {
+    const e = await placeFacturable();
+    h.pendantEmission = async () => {
+      expect(await basculer(e.sessionId)).toHaveProperty("data");
+    };
+    expect(await genererFactureParInscriptionAction({ enrollmentId: e.id })).toEqual({
+      error: expect.stringMatching(/repasser en intra/),
+    });
+    expect(await prisma.factureFormation.count({ where: { enrollmentId: e.id } })).toBe(0);
+  });
+
+  it("la place change de session entre la lecture et l'émission : refus, aucune facture", async () => {
+    const e = await placeFacturable();
+    const autre = await session({ inter: true, clientId: ids.a });
+    h.pendantEmission = async () => {
+      await prisma.enrollment.update({ where: { id: e.id }, data: { sessionId: autre } });
+    };
+    expect(await genererFactureParInscriptionAction({ enrollmentId: e.id })).toEqual({
+      error: expect.stringMatching(/changer de session/),
+    });
+    expect(await prisma.factureFormation.count({ where: { enrollmentId: e.id } })).toBe(0);
+  });
+});
+
+describe("une session facturée globalement ne se facture pas une seconde fois par place", () => {
+  const versInter = (sessionId: string) =>
+    setSessionInterEntreprisesAction({ sessionId, interEntreprises: true });
+  const facturerPlace = (enrollmentId: string) =>
+    genererFactureParInscriptionAction({ enrollmentId });
+  const facturerSession = (sessionId: string) =>
+    emettreFactureFormationSession({
+      sessionId,
+      destinataire: "entreprise",
+      ventilation: "forfait",
+    });
+  const originales = (sessionId: string) =>
+    prisma.factureFormation.count({ where: { sessionId, avoirDeId: null } });
+
+  async function place(inter: boolean) {
+    const e = await inscription(await session({ inter, clientId: ids.a }), ids.a);
+    await prisma.enrollment.update({
+      where: { id: e.id },
+      data: { financementType: "direct", montantHtCents: 50_000 },
+    });
+    return e;
+  }
+
+  it("intra réellement facturée, puis inter : refus qui nomme la facture, rien n'est écrit", async () => {
+    const e = await place(false);
+    const emise = await facturerSession(e.sessionId);
+    if (!("data" in emise)) throw new Error(emise.error);
+    const r = await versInter(e.sessionId);
+    expect(r).toEqual({ error: expect.stringMatching(/déjà facturée.*avoir total/) });
+    expect(r).toEqual({ error: expect.stringContaining(emise.data.numero) });
+    expect(await estInter(e.sessionId)).toBe(false);
+    expect(await traces(e.sessionId)).toEqual([]);
+  });
+
+  // `montants` : les avoirs posés sur une facture globale de 100 000 centimes.
+  const cas = [
+    ["brouillon", "brouillon", [], false],
+    ["émise", "emise", [], false],
+    ["annulée", "annulee", [], true],
+    ["avoir total", "emise", [{ ht: -100_000 }], true],
+    ["avoir partiel", "emise", [{ ht: -99_999 }], false],
+    ["avoir total lui-même annulé", "emise", [{ ht: -100_000, statut: "annulee" }], false],
+    ["geste commercial, même total", "emise", [{ ht: -100_000, geste: true }], false],
+    [
+      "geste, puis annulation du reste",
+      "emise",
+      [{ ht: -100, geste: true }, { ht: -99_900 }],
+      true,
+    ],
+  ] as const;
+
+  async function avecGlobale(
+    inter: boolean,
+    statut: (typeof cas)[number][1],
+    avoirs: (typeof cas)[number][2],
+  ) {
+    const e = await place(inter);
+    const f = await facture(e, { globale: true, statut });
+    for (const a of avoirs) await facture(e, { ...a, avoirDeId: f.id });
+    return e;
+  }
+
+  it.each(cas)("passage en inter, facture globale « %s »", async (_n, statut, avoirs, permis) => {
+    const e = await avecGlobale(false, statut, avoirs);
+    expect(await versInter(e.sessionId)).toHaveProperty(permis ? "data" : "error");
+    expect(await estInter(e.sessionId)).toBe(permis);
+  });
+
+  it.each(cas)(
+    "émission par place, session déjà en inter, facture globale « %s »",
+    async (_n, statut, avoirs, permis) => {
+      const e = await avecGlobale(true, statut, avoirs);
+      const r = await facturerPlace(e.id);
+      if (permis) expect(r).toHaveProperty("data");
+      else expect(r).toEqual({ error: expect.stringMatching(/facture globale.*avoir total/) });
+      expect(await prisma.factureFormation.count({ where: { enrollmentId: e.id } })).toBe(
+        permis ? 1 : 0,
+      );
+    },
+  );
+
+  it("la facture d'une AUTRE place, ou d'une autre session, ne bloque pas", async () => {
+    const e = await place(true);
+    await facture(await inscription(e.sessionId, ids.b));
+    await facture(await place(false), { globale: true });
+    expect(await facturerPlace(e.id)).toHaveProperty("data");
+    const intra = await place(false);
+    await facture(intra);
+    expect(await versInter(intra.sessionId)).toHaveProperty("data");
+  });
+
+  const reporter = async (e: { id: string; sessionId: string }) => {
+    const r = await reportSessionAction({
+      sessionId: e.sessionId,
+      nouvelleDateDebut: new Date("2027-04-01T09:00:00Z"),
+      nouvelleDateFin: new Date("2027-04-01T17:00:00Z"),
+      motif: "Report d'essai",
+    });
+    expect(r).toHaveProperty("data");
+    const { sessionId } = await prisma.enrollment.findUniqueOrThrow({ where: { id: e.id } });
+    ids.sessions.push(sessionId);
+    expect(sessionId).not.toBe(e.sessionId);
+    return { ...e, sessionId };
+  };
+  /** Une facture émise depuis le devis de la session : elle ne porte pas de session. */
+  async function factureDuDevis(sessionId: string, clientId: string) {
+    const devis = await prisma.devis.create({
+      data: {
+        numero: suivant(),
+        clientId,
+        lignes: [],
+        montantTotalHtCents: 100_000,
+        mentionTva: "Essai",
+        dateValidite: new Date("2027-12-31"),
+      },
+      select: { id: true },
+    });
+    await prisma.trainingSession.update({
+      where: { id: sessionId },
+      data: { devisId: devis.id },
+    });
+    return prisma.factureFormation.create({
+      data: {
+        numero: suivant(),
+        devisId: devis.id,
+        clientId,
+        destinataire: "entreprise",
+        destinataireNom: "Entreprise d'essai",
+        montantHtCents: 30_000,
+        statut: "emise",
+      },
+      select: { id: true, numero: true },
+    });
+  }
+
+  it("facturée, puis reportée DEUX fois : ni passage en inter, ni facture de place", async () => {
+    const intra = await place(false);
+    await facture(intra, { globale: true });
+    const versDeux = await reporter(await reporter(intra));
+    expect(await versInter(versDeux.sessionId)).toEqual({
+      error: expect.stringMatching(/déjà facturée.*avoir total/),
+    });
+    const inter = await place(true);
+    await facture(inter, { globale: true });
+    expect(await facturerPlace((await reporter(inter)).id)).toEqual({
+      error: expect.stringMatching(/facture globale.*avoir total/),
+    });
+  });
+
+  it("facture du devis (acompte) : refus, même après un report ; annulée, elle libère", async () => {
+    const intra = await place(false);
+    const f = await factureDuDevis(intra.sessionId, ids.a);
+    expect(await versInter(intra.sessionId)).toEqual({ error: expect.stringContaining(f.numero) });
+    const reportee = await reporter(intra);
+    expect(await versInter(reportee.sessionId)).toEqual({
+      error: expect.stringContaining(f.numero),
+    });
+    await prisma.factureFormation.update({ where: { id: f.id }, data: { statut: "annulee" } });
+    expect(await versInter(reportee.sessionId)).toHaveProperty("data");
+  });
+
+  it("inter, facture du devis de A : la place de A est refusée, celle de B se facture", async () => {
+    const deA = await place(true);
+    const deB = await inscription(deA.sessionId, ids.b);
+    await prisma.enrollment.update({
+      where: { id: deB.id },
+      data: { financementType: "direct", montantHtCents: 50_000 },
+    });
+    await factureDuDevis(deA.sessionId, ids.a);
+    expect(await facturerPlace(deA.id)).toEqual({
+      error: expect.stringMatching(/facture globale.*avoir total/),
+    });
+    expect(await facturerPlace(deB.id)).toHaveProperty("data");
+  });
+
+  it("COURSE : bascule demandée pendant l'émission globale → refus, la session reste intra", async () => {
+    const e = await place(false);
+    let r: unknown;
+    h.pendantEmission = async () => {
+      h.pendantEmission = null;
+      r = await versInter(e.sessionId);
+    };
+    expect(await facturerSession(e.sessionId)).toHaveProperty("data");
+    expect(r).toEqual({ error: expect.stringMatching(/en cours/) });
+    expect(await estInter(e.sessionId)).toBe(false);
+  });
+
+  it("COURSE : place facturée pendant l'émission globale → refus, une seule facture", async () => {
+    const e = await place(true);
+    let r: unknown;
+    h.pendantEmission = async () => {
+      h.pendantEmission = null;
+      r = await facturerPlace(e.id);
+    };
+    expect(await facturerSession(e.sessionId)).toHaveProperty("data");
+    expect(r).toEqual({ error: expect.stringMatching(/en cours/) });
+    expect(await originales(e.sessionId)).toBe(1);
+  });
+
+  it("COURSE : émission globale demandée pendant celle d'une place → refus, une seule facture", async () => {
+    const e = await place(true);
+    let r: unknown;
+    h.placeVerrouillee = async () => {
+      h.placeVerrouillee = null;
+      r = await facturerSession(e.sessionId);
+    };
+    expect(await facturerPlace(e.id)).toHaveProperty("data");
+    expect(r).toMatchObject({ code: "verrou_pris" });
+    expect(await originales(e.sessionId)).toBe(1);
+  });
+
+  it("deux places de la même session se facturent en même temps", async () => {
+    const e = await place(true);
+    const voisine = await inscription(e.sessionId, ids.a);
+    await prisma.enrollment.update({
+      where: { id: voisine.id },
+      data: { financementType: "direct", montantHtCents: 50_000 },
+    });
+    let r: unknown;
+    h.placeVerrouillee = async () => {
+      h.placeVerrouillee = null;
+      r = await facturerPlace(voisine.id);
+    };
+    const premiere = await facturerPlace(e.id);
+    expect(r).toHaveProperty("data");
+    expect(premiere).toHaveProperty("data");
+    expect(await originales(e.sessionId)).toBe(2);
+  });
+});
+
+describe("reporter une session", () => {
+  it.each([true, false])(
+    "inter = %s : la session de remplacement garde la valeur",
+    async (inter) => {
+      const s = await session({ inter, clientId: ids.a });
+      const e = await inscription(s, ids.b);
+      const r = await reportSessionAction({
+        sessionId: s,
+        nouvelleDateDebut: new Date("2027-04-01T09:00:00Z"),
+        nouvelleDateFin: new Date("2027-04-01T17:00:00Z"),
+        motif: "Report d'essai",
+      });
+      expect(r).toHaveProperty("data");
+      const { sessionId } = await prisma.enrollment.findUniqueOrThrow({ where: { id: e.id } });
+      ids.sessions.push(sessionId);
+      expect(sessionId).not.toBe(s);
+      expect(await estInter(sessionId)).toBe(inter);
+    },
+  );
+});

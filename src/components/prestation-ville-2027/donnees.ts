@@ -52,6 +52,9 @@ const urlPublique = (s: string): boolean => /^https:\/\//.test(s);
 /** Ponctuation du registre : les libellés du dépôt portent des tirets longs, la page n'en affiche aucun. */
 const sansTiretLong = (s: string): string => s.replace(/\s+[—–]\s+/g, ", ").replace(/[—–]/g, "-");
 
+/** Espace insécable devant « : », « ? » et « ! », y compris dans les libellés du dépôt : jamais un signe seul à la ligne. */
+export const insecable = (s: string): string => s.replace(/ ([:?!])/g, "\u00a0$1");
+
 /** Un fait qui cite un nombre de personnes (étudiants, salariés…) n'est jamais affiché. */
 const NOMBRE_DE_PERSONNES =
   /\d[\s\u00a0\u202f]*(?:étudiants|élèves|salariés|personnes|employés|collaborateurs|chercheurs|emplois)/i;
@@ -88,18 +91,18 @@ export function localReel(ville: Ville, _famille: FamillePrestation): LocalReel 
       faits.push({ texte: `Enseignement supérieur : ${u.nom}.`, source: u.source });
   }
   const raisons = faits
-    .map((f) => ({ ...f, texte: sansTiretLong(f.texte) }))
+    .map((f) => ({ ...f, texte: insecable(sansTiretLong(f.texte)) }))
     .filter((f) => texteSur(f.texte) && !NOMBRE_DE_PERSONNES.test(f.texte))
     .slice(0, 4);
   const sect = raisons
     .filter((f) => f.texte.endsWith("(INSEE)."))
-    .map((f) => f.texte.split(" : ")[0]);
+    .map((f) => f.texte.split("\u00a0: ")[0]);
   const faq =
     sect.length > 0 && texteSur(sect.join(" "))
       ? [
           {
-            q: `Quels secteurs comptent le plus d’établissements à ${ville.nameFr} ?`,
-            r: `Selon l’INSEE : ${sect.join(" ; ")}. Nous adaptons les exemples à votre secteur.`,
+            q: `Quels secteurs comptent le plus d’établissements à ${ville.nameFr}\u00a0?`,
+            r: `Selon l’INSEE\u00a0: ${sect.join(" ; ")}. Nous adaptons les exemples à votre secteur.`,
           },
         ]
       : [];

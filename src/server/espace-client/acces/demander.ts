@@ -7,7 +7,7 @@ import { hashEmailForLookup } from "@/lib/security/email-hash";
 
 import { lireEtatEspaceClient } from "../interrupteur";
 import { signalerPlafondAtteint } from "./alerte-plafond";
-import { tracerAcces } from "./journal";
+import { SYSTEME, tracerAcces } from "./journal";
 import { creerLien, envoyerLien } from "./liens";
 import {
   accesOuvert,
@@ -38,11 +38,10 @@ async function creerSousPlafond(vise: MembreComplet): Promise<Creation | null> {
     const plafond = plafondLiensParHeure(membresActifs);
     if (enTout >= plafond) return { plafond };
     const jeton = await creerLien(tx, membre.id, "redemande", maintenant);
-    await tracerAcces(tx, {
-      action: "lien_demande",
-      clientId: membre.clientId,
-      membreId: membre.id,
-    });
+    // Une adresse inconnue n'arrive jamais ici : elle ne laisse aucune trace.
+    const trace = { clientId: membre.clientId, membreId: membre.id };
+    await tracerAcces(tx, { ...trace, action: "lien_demande", acteur: { type: "public" } });
+    await tracerAcces(tx, { ...trace, action: "lien_envoye", acteur: SYSTEME });
     return { membre, jeton };
   });
 }
