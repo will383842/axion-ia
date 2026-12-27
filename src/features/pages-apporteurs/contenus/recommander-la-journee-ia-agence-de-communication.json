@@ -1,0 +1,303 @@
+{
+  "slug": "recommander-la-journee-ia-agence-de-communication",
+  "titre": "Présenter La Journée IA à une agence de communication",
+  "description": "Retouches jamais comptées, plan de charge, comptes rendus de campagne : les sujets à ouvrir avec qui dirige une agence ou un studio.",
+  "h1": "Présenter La Journée IA à une agence de communication",
+  "h1Accent": "agence",
+  "reponse": "Parlez au dirigeant des heures que l'agence fait sans les facturer et des allers-retours avec ses clients. S'il reconnaît son quotidien, proposez-lui qu'Axion-IA.com le contacte.",
+  "fil": "Auprès d'une agence",
+  "misAJour": "2026-12-27",
+  "illustration": {
+    "nom": "cabinet",
+    "mots": ["Brief", "Maquette", "Facture"],
+    "taille": "pme"
+  },
+  "faitMetier": {
+    "texte": "Dans l'exemple type sur les demandes hors contrat, chaque nouvelle demande est comparée à ce qui était prévu, et le chef de projet est averti quand elle déborde.",
+    "sources": [
+      {
+        "type": "site",
+        "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+        "citation": "Chaque demande est comparée à ce qui était prévu au contrat."
+      }
+    ]
+  },
+  "casLies": ["SP-49", "SP-50", "ME-48", "ME-47", "SP-51", "NV-19"],
+  "sections": [
+    {
+      "id": "cas",
+      "intertitre": "Où s'échappent les heures d'un studio ou d'une agence ?",
+      "accent": "heures",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "cas-concrets",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Les demandes hors périmètre repérées et facturées au lieu d'être offertes"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Le plan de charge de toute l'équipe sur tous les projets"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Les retours sur une maquette, rassemblés et tranchés une fois"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "La clôture d'un projet et la facture finale"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Les rapports clients préparés à partir des vrais chiffres"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Facturez plus d'heures avec la même équipe et allégez vos charges"
+          }
+        ],
+        "intro": "Une version de plus, un graphiste débordé pendant qu'un autre attend, un bilan de campagne envoyé en retard : le catalogue du site décrit ces situations types, une par fiche."
+      }
+    },
+    {
+      "id": "phrases",
+      "intertitre": "Quelle question lui poser sur ses projets ?",
+      "accent": "projets",
+      "fond": "sable",
+      "bloc": {
+        "type": "bulles",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Le client demande une petite modification, puis une autre"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Un designer est surchargé, un autre attend du travail"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Le projet est livré, mais personne ne sait si tout ce qui avait été convenu a été facturé"
+          }
+        ],
+        "bulles": [
+          {
+            "question": "La petite retouche demandée hier soir, qui la comptera sur la facture ?",
+            "origine": "cas-publie"
+          },
+          {
+            "question": "Voyez-vous venir la semaine où tout le monde sera pris à la fois ?",
+            "origine": "cas-publie"
+          },
+          {
+            "question": "À la livraison, retrouvez-vous tout ce qui avait été ajouté en route ?",
+            "origine": "cas-publie"
+          }
+        ]
+      }
+    },
+    {
+      "id": "deja",
+      "intertitre": "Une agence n'utilise-t-elle pas déjà l'IA ?",
+      "accent": "déjà",
+      "fond": "peche",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Les chiffres des différents outils sont rassemblés automatiquement pour chaque client"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**8.3** L'Apporteur ne discute, ne présente, ne chiffre et ne commente aucune condition de l'offre de la"
+          }
+        ],
+        "paragraphes": [
+          "Souvent pour créer : des textes, des visuels, des idées. Les exemples ci-dessus portent sur la gestion, c'est-à-dire le suivi des demandes, la répartition du travail et la facturation.",
+          "Ne jugez pas ses outils et ne lui en conseillez aucun. Demandez seulement ce que son équipe refait à la main autour des projets.",
+          "Les agences de publicité relèvent du code d'activité 73.11Z, et le conseil en relations publiques et communication du 70.21Z. Le code de l'entreprise aide à la reconnaître, sans rien dire de ses besoins."
+        ]
+      }
+    },
+    {
+      "id": "structures",
+      "intertitre": "Quelles maisons de création ou d'études avoir en tête ?",
+      "accent": "études",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "exemples",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "Une agence de bonne taille"
+          },
+          {
+            "type": "site",
+            "fichier": "src/content/cas-concrets/catalogue-cas-concrets.json",
+            "citation": "bureau d'études"
+          }
+        ],
+        "exemples": [
+          {
+            "titre": "Une agence de publicité installée",
+            "texte": "Des chefs de projet, des indépendants en renfort et des dizaines de campagnes ouvertes en même temps.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Un bureau d'études de dessinateurs",
+            "texte": "Les reprises de plans demandées en cours de mission se perdent entre deux livraisons.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Un studio graphique de quelques associés",
+            "texte": "La même personne crée, répond aux clients et prépare les factures.",
+            "taille": "petite"
+          }
+        ]
+      }
+    },
+    {
+      "id": "phrase",
+      "intertitre": "Que dire en une phrase à son dirigeant ?",
+      "accent": "phrase",
+      "fond": "sable",
+      "bloc": {
+        "type": "coches",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**8.3** L'Apporteur ne discute, ne présente, ne chiffre et ne commente aucune condition de l'offre de la"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "promesse sur les prix, les délais, les résultats"
+          }
+        ],
+        "points": [
+          "« Je connais une équipe qui regarde, sur place, où partent les heures non facturées. »",
+          "« Tu factureras davantage dès le mois prochain. »",
+          "« Je te dis tout de suite ce que ça coûte. »",
+          "« Vos créatifs seront remplacés pour les premières versions. »"
+        ],
+        "croixDes": 1
+      }
+    },
+    {
+      "id": "offre",
+      "intertitre": "Comment se déroule la suite après votre introduction ?",
+      "accent": "suite",
+      "fond": "peche",
+      "bloc": {
+        "type": "offre",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "L'Apporteur ne déclare que des entreprises dont il a effectivement rencontré ou joint un représentant."
+          },
+          {
+            "type": "site",
+            "fichier": "src/app/[locale]/journee-ia/_v2027/contenu-2027.ts",
+            "citation": "audit le matin, équipes formées l’après-midi"
+          }
+        ],
+        "paragraphes": [
+          "Vous déclarez l'entreprise avec son accord. Axion-IA.com présente ensuite La Journée IA : audit le matin, équipes formées l'après-midi, dans les locaux de l'agence.",
+          "Le brief, le devis et les explications ne vous reviennent pas. Vous avez fait se rencontrer deux professionnels, rien de plus."
+        ]
+      }
+    },
+    {
+      "id": "commission",
+      "intertitre": "Quelle commission si l'agence passe commande ?",
+      "accent": "commission",
+      "fond": "mocha",
+      "bloc": {
+        "type": "formule",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.2"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.1"
+          }
+        ],
+        "forme": "courte"
+      }
+    }
+  ],
+  "liens": [
+    {
+      "type": "cas",
+      "id": "SP-49"
+    },
+    {
+      "type": "cas",
+      "id": "SP-50"
+    },
+    {
+      "type": "cas",
+      "id": "ME-48"
+    },
+    {
+      "type": "cas",
+      "id": "ME-47"
+    },
+    {
+      "type": "cas",
+      "id": "SP-51"
+    },
+    {
+      "type": "cas",
+      "id": "NV-19"
+    },
+    {
+      "type": "page",
+      "slug": "agence-web-freelance-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "recommander-la-journee-ia-societe-de-services"
+    },
+    {
+      "type": "page",
+      "slug": "secteurs-apporteur-d-affaires"
+    },
+    {
+      "type": "site",
+      "href": "/fr/journee-ia",
+      "libelle": "La page de La Journée IA"
+    }
+  ],
+  "appel": {
+    "intertitre": "Une agence de votre carnet déborde-t-elle en silence ?",
+    "accent": "déborde",
+    "texte": "Prenez rendez-vous et racontez ce que vous savez d'elle. Nous verrons ensemble si elle peut être déclarée."
+  }
+}
