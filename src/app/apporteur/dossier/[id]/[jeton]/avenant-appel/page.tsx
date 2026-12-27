@@ -41,6 +41,7 @@ import { prisma } from "@/lib/prisma";
 
 import { ContratLisible } from "../ContratLisible";
 import { Coquille, EcranEtat } from "../Coquille";
+import { RetourEspace } from "../RetourEspace";
 import { TEXTES } from "../textes";
 import { accepterAvenantAppelAction, refuserAvenantAppelAction } from "./actions";
 
@@ -116,6 +117,7 @@ export default async function AvenantAppelPage({ params, searchParams }: PagePro
     return (
       <Coquille titre={titre}>
         <EcranEtat pastilleTexte={T.titre} titre={T.aucun} ligne={T.facultatif} />
+        <RetourEspace id={id} jeton={jeton} />
       </Coquille>
     );
   }
