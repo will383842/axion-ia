@@ -59,6 +59,11 @@ const ALLOWED_PATTERNS: ReadonlyArray<RegExp> = [
   // formateur au domaine qualiopi serait plus large que nécessaire.
   /^src\/app\/\[locale\]\/espace-formateur\/sessions\//,
   /^src\/components\/espace-formateur\/Emargement/,
+  // Espace client entreprise (ADR 0086, lot L4) : les services d'accès (liens, sessions, membres) lisent
+  // du domaine la règle unique des rôles et l'empreinte des jetons ; la page d'accueil, le nom des rôles.
+  // Restreint aux services d'accès et à cette page : une nouvelle page qui lit le domaine se déclare.
+  /^src\/server\/espace-client\/acces\//,
+  /^src\/app\/\[locale\]\/espace-client\/page\.tsx$/,
   /^src\/app\/\[locale\]\/verifier-attestation\//,
   /^src\/app\/api\/qualiopi\//,
   /^src\/components\/admin\/qualiopi\//,

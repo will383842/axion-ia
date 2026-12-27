@@ -28,6 +28,10 @@ vi.mock("@/lib/prisma", async () => {
   const m = await import("./_base-en-memoire");
   return { prisma: m.baseEnMemoire() };
 });
+// Hors d'une requête, les en-têtes n'existent pas ; la trace d'un changement de SIREN les exige.
+vi.mock("@/server/qualiopi/journal/contexte-requete", () => ({
+  contexteRequeteQualiopi: async () => ({ ipAddress: null, userAgent: null }),
+}));
 vi.mock("@/server/actions/qualiopi/_guards", () => ({
   requireAdminWrite: vi.fn().mockResolvedValue({ userId: "admin-1", role: "editor" }),
   logQualiopiActivity: vi.fn(),
