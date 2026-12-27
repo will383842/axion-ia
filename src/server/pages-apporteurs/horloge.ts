@@ -233,7 +233,12 @@ async function passage(deps: DepsHorloge): Promise<IssuePassage> {
     }
     return "version-changee";
   }
-  etat = { ...etat, sha: route.sha ?? etat.sha };
+  // Même version (ou retour à l'ancienne) : plus rien à relire, le compte repart de zéro.
+  etat = {
+    ...etat,
+    sha: route.sha ?? etat.sha,
+    relecturesRatees: route.sha ? 0 : etat.relecturesRatees,
+  };
 
   let lignes = await deps.lireReglages();
   const valeur = (cle: string): unknown => lignes.find((l) => l.key === cle)?.value;

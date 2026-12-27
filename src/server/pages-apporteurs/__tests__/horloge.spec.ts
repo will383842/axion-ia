@@ -168,6 +168,22 @@ describe("l'horloge", () => {
     expect(w.messages).toHaveLength(1);
   });
 
+  it("retour à la version d'avant : le compte des relectures ratées repart de zéro", async () => {
+    const w = monde();
+    await w.passer();
+    const avant = w.s.sha;
+    w.s.sha = "def";
+    w.m.relectureEnPanne = true;
+    await w.passer(2);
+    w.s.sha = avant;
+    await w.passer();
+    w.s.sha = "ghi";
+    await w.passer(2);
+    expect(w.messages).toEqual([]);
+    await w.passer();
+    expect(w.messages).toHaveLength(1);
+  });
+
   it("relecture en panne, ouvertures arrêtées : silence", async () => {
     const w = monde();
     await w.passer();
