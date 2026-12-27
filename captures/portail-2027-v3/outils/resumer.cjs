@@ -1,0 +1,30 @@
+// Résume les mesures : node resumer.cjs <dossier des mesures>
+const fs = require("node:fs");
+const d = process.argv[2];
+const M = Object.assign({}, ...fs.readdirSync(d).map((f) => JSON.parse(fs.readFileSync(`${d}/${f}`, "utf8"))));
+const L = Object.entries(M).sort();
+const compte = {};
+const voir = (titre, f) => {
+  const g = {};
+  for (const [k, m] of L) for (const x of f(m, k) || []) (g[x] ??= []).push(k);
+  console.log(`\n== ${titre}`);
+  for (const [x, ks] of Object.entries(g)) console.log(`${x}  [${ks.length}] ${ks.slice(0, 4).join(", ")}`);
+};
+console.log(L.length, "mesures");
+voir("échecs", (m) => m.echec && [m.echec]);
+voir("débordement", (m) => m.debordement > 0 && [`${m.debordement}px ${m.larges}`]);
+voir("h1 ≠ 1", (m) => m.h1 !== 1 && [`${m.h1} ${m.h1Textes}`]);
+voir("pas en 2027", (m) => !m.v2027 && ["ancienne"]);
+voir("mots visibles", (m) => (m.mots ?? []).flatMap((x) => x.extraits.map((e) => `${x.mot}: ${e}`)));
+voir("mots repliés", (m) => (m.motsCaches ?? []).flatMap((x) => x.extraits.map((e) => `${x.mot}: ${e}`)));
+voir("cibles < 44 (≤ 390)", (m) => m.largeur <= 390 && (m.sous44 ?? []).map((x) => `${x.l}×${x.h} ${x.quoi}`));
+voir("châssis < 44 (≤ 390)", (m) => m.largeur <= 390 && (m.sous44Chassis ?? []).map((x) => `${x.l}×${x.h} ${x.quoi}`));
+voir("textes < 14 px", (m) => m.petits);
+voir("axe", (m) => (m.contrastes?.fautes ?? []).map((x) => `${x.ratio} ${x.quoi}`));
+voir("pixels", (m) => (m.contrastesPixels?.fautes ?? []).filter((x) => !x.inactif).map((x) => `${x.ratio}/${x.seuil} ${x.quoi} ${x.texte}`));
+voir("console", (m) => m.erreurs);
+voir("accents", (m) => m.accents);
+voir("polices", (m) => m.polices);
+voir("images cassées", (m) => m.imagesCassees);
+voir("titre", (m) => m.largeur === 390 && [m.titre]);
+voir("boutons", (m) => m.largeur === 390 && (m.boutons ?? []).map((b) => b.replace(/^.* fond/, "fond")));
