@@ -5,7 +5,7 @@
  *      déplacement des personnes. Une table ajoutée et oubliée fait échouer la PR.
  *   2. Comportement, sur la base en mémoire. Les clés et la cascade sont prouvées sur Postgres :
  *      `tests/integration/emails-manuels/espace-client-et-fusion.spec.ts`.
- *   3. Aucun code ne crée encore d'accès.
+ *   3. Seuls les services d'accès (lot L4) créent un membre, un lien ou une session.
  */
 
 import { readdirSync, readFileSync } from "node:fs";
@@ -253,19 +253,27 @@ describe("« Défaire » coupe les accès et n'en rend aucun", () => {
   });
 });
 
-// ── 3. Aucun créateur d'accès ────────────────────────────────────────────────
+// ── 3. Les seuls créateurs d'accès ───────────────────────────────────────────
 
 const CREE_UN_ACCES =
   /\.\s*espaceClient(?:Membre|Lien|Session)\s*\.\s*(?:create|upsert)|\bespaceClientMembres\s*:\s*\{\s*(?:create|connect|upsert)|insert\s+into\s+(?:"?public"?\.)?"?espace_client_/i;
 
-describe("aucun code ne crée encore d'accès", () => {
-  it("le premier créateur (lot L4) branche d'abord l'export et l'effacement RGPD", () => {
+describe("un accès ne se crée que dans les services de l'espace client", () => {
+  it("membre, lien, session : un seul créateur chacun, l'effacement et l'export sont branchés", () => {
     const createurs = ["src", "scripts"].flatMap((racine) =>
       readdirSync(path.join(RACINE, racine), { recursive: true, encoding: "utf8" })
         .filter((f) => /\.tsx?$/.test(f) && !f.includes("__tests__") && !/\.spec\./.test(f))
-        .filter((f) => CREE_UN_ACCES.test(lire(path.join(racine, f)))),
+        .map((f) => path.posix.join(racine, f.split(path.sep).join("/")))
+        .filter((f) => CREE_UN_ACCES.test(lire(f))),
     );
-    expect(createurs).toEqual([]);
+    const SERVICES = "src/server/espace-client/acces/";
+    expect(createurs.sort()).toEqual(
+      ["entrer.ts", "inviter.ts", "liens.ts"].map((f) => SERVICES + f),
+    );
+    for (const modele of ["espaceClientMembre", "espaceClientLien", "espaceClientSession"]) {
+      expect(lire("src/lib/rgpd-erase.ts")).toContain(`.${modele}.updateMany(`);
+      expect(lire("src/lib/rgpd-dossier-client.ts")).toContain(`.${modele}.findMany(`);
+    }
   }, 60_000);
 
   it.each([

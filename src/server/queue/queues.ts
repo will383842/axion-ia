@@ -9,7 +9,7 @@
 import { poserChargeurEnfileurEmail } from "@/server/notifications/enfileur-email";
 import { randomUUID } from "node:crypto";
 import { redactEmail } from "@/lib/pii-redaction";
-import { Queue } from "bullmq";
+import { Queue, type JobsOptions } from "bullmq";
 import {
   FUSEAU_SEO_PILOTAGE,
   PATTERN_SEO_CITABILITE,
@@ -1441,6 +1441,12 @@ export async function enqueueEmail(
      * un ajout sans réponse à temps lève `MiseEnFileIncertaine` (l'issue est inconnue).
      */
     cleOutbox?: string;
+    /**
+     * Rétention propre à cet envoi (ADR 0086, espace client) : une charge qui porte un lien d'accès ne
+     * reste pas dans Redis. Absentes = `defaultJobOptions` de la file, comme pour tous les autres envois.
+     */
+    removeOnComplete?: JobsOptions["removeOnComplete"];
+    removeOnFail?: JobsOptions["removeOnFail"];
   },
 ): Promise<{
   enqueued: boolean;
@@ -1568,6 +1574,10 @@ export async function enqueueEmail(
   if (options?.delayMs) addOptions["delay"] = options.delayMs;
   if (jobId) addOptions["jobId"] = jobId;
   if (options?.priority && options.priority > 0) addOptions["priority"] = options.priority;
+  if (options?.removeOnComplete !== undefined) {
+    addOptions["removeOnComplete"] = options.removeOnComplete;
+  }
+  if (options?.removeOnFail !== undefined) addOptions["removeOnFail"] = options.removeOnFail;
 
   // 🔴 Audit du 2026-08-16 — la ligne « en attente » qui manquait.
   //

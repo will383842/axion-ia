@@ -3,8 +3,7 @@
  * qui ouvre l'espace : elle ne doit pas rester dans Redis comme celle des autres e-mails (7 jours
  * après succès, 30 jours après échec, `queues.ts`).
  *
- * PAS ENCORE APPELÉES : l'émetteur arrive au lot L4, qui devra les faire passer par `enqueueEmail`
- * (il n'accepte pas ces deux options aujourd'hui).
+ * Un seul appelant : `server/espace-client/acces/liens.ts` (lot L4), par `enqueueEmail`.
  *
  * ⚠️ BullMQ n'applique `age` qu'au passage de la tâche en échec SUIVANTE : une tâche en échec peut donc
  * rester un peu plus d'une heure. Le motif de l'échec reste au journal des e-mails, sans la charge.

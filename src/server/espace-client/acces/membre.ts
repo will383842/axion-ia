@@ -1,0 +1,84 @@
+/**
+ * Espace client : lire un membre et dire si son accès est ouvert, MAINTENANT (ADR 0086, lot L4).
+ *
+ * Tout passe par `accesOuvert`, à chaque requête, sur une ligne relue en base. Rien n'est gardé en
+ * session : ni le rôle, ni le statut de la personne, ni l'état de la fiche.
+ */
+import { estClientTestInterne } from "@/features/dossier-client/client-test";
+import { prisma } from "@/lib/prisma";
+import { roleEffectif, type RoleEspaceClient } from "@/server/qualiopi/espace-client/acces-membre";
+
+import { lireEtatEspaceClient, ouvertPour } from "../interrupteur";
+import type { Prisma } from "../../../../prisma/generated/client";
+
+export type Tx = Prisma.TransactionClient;
+
+export const SELECT_MEMBRE = {
+  id: true,
+  clientId: true,
+  role: true,
+  retireLe: true,
+  contact: {
+    select: {
+      clientId: true,
+      statut: true,
+      partiLe: true,
+      nom: true,
+      prenom: true,
+      nomFamille: true,
+    },
+  },
+  client: {
+    select: {
+      type: true,
+      raisonSociale: true,
+      fusionsAbsorbee: { where: { defaiteLe: null }, select: { id: true }, take: 1 },
+    },
+  },
+} as const satisfies Prisma.EspaceClientMembreSelect;
+
+export type MembreComplet = Prisma.EspaceClientMembreGetPayload<{ select: typeof SELECT_MEMBRE }>;
+
+/** Une fiche absorbée ou passée en particulier n'a pas d'espace (ADR 0086, Q6). */
+export function ficheOuvrable(
+  client: Pick<MembreComplet["client"], "type" | "fusionsAbsorbee">,
+): boolean {
+  return client.type === "entreprise" && client.fusionsAbsorbee.length === 0;
+}
+
+type Lecteur = Pick<Tx, "setting" | "clientTestInterne">;
+
+/** L'interrupteur est-il ouvert pour CETTE fiche ? La fiche de test n'est lue qu'en `essai`. */
+export async function espaceOuvertPourFiche(
+  clientId: string,
+  db: Lecteur = prisma,
+): Promise<boolean> {
+  const etat = await lireEtatEspaceClient(db);
+  return ouvertPour(etat, etat === "essai" && (await estClientTestInterne(db, clientId)));
+}
+
+/** Le rôle si l'accès est ouvert, sinon `null` : membre, personne, fiche, puis interrupteur. */
+export async function accesOuvert(
+  membre: MembreComplet,
+  db: Lecteur = prisma,
+): Promise<RoleEspaceClient | null> {
+  const role = roleEffectif(membre);
+  if (role === null || !ficheOuvrable(membre.client)) return null;
+  return (await espaceOuvertPourFiche(membre.clientId, db)) ? role : null;
+}
+
+/** « Camille D. » : de quoi se reconnaître. `nom` ne se découpe jamais (schéma) : sans prénom, il reste entier. */
+export function nomAffiche(c: MembreComplet["contact"]): string {
+  const prenom = c.prenom?.trim();
+  if (!prenom) return c.nom.trim();
+  const famille = c.nomFamille?.trim();
+  return famille ? `${prenom} ${famille.charAt(0).toUpperCase()}.` : prenom;
+}
+
+/**
+ * Verrouille la fiche : une entrée, une invitation, un retrait et une fusion passent l'un après
+ * l'autre. `NO KEY UPDATE` attend la fusion (`FOR UPDATE`) sans bloquer l'ajout d'une facture.
+ */
+export async function verrouillerFiche(tx: Tx, clientId: string): Promise<void> {
+  await tx.$queryRaw`SELECT id FROM clients WHERE id = ${clientId}::uuid FOR NO KEY UPDATE`;
+}

@@ -1,0 +1,918 @@
+/**
+ * Espace client (ADR 0086, lot L4) : inviter, entrer, redemander, retirer, contre un vrai Postgres
+ * migré et par les VRAIES routes. Seuls sont doublés la file d'e-mails (le lien envoyé s'y lit) et le
+ * compteur de débit (ses pannes se commandent). Sans `DATABASE_URL`, il ÉCHOUE. Rangé ici, à côté de
+ * `espace-client-et-fusion.spec.ts`, car Gate D joue ce dossier.
+ */
+import { randomUUID } from "node:crypto";
+
+import { NextRequest } from "next/server";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+
+vi.mock("server-only", () => ({}));
+
+const d = vi.hoisted(() => ({
+  apres: [] as Array<() => unknown>,
+  envois: [] as Array<{
+    gabarit: string;
+    a: string;
+    charge: Record<string, unknown>;
+    options: unknown;
+  }>,
+  limite: vi.fn(),
+  file: vi.fn(),
+}));
+vi.mock("next/server", async (o) => ({
+  ...(await o<typeof import("next/server")>()),
+  after: (f: () => unknown) => void d.apres.push(f),
+}));
+vi.mock("@/lib/rate-limit", async (o) => ({
+  ...(await o<typeof import("@/lib/rate-limit")>()),
+  checkRateLimit: d.limite,
+}));
+vi.mock("@/server/queue/queues", () => ({ enqueueEmail: d.file }));
+
+/** GARDE : ce test écrit et supprime. Base locale jetable seulement. */
+function verifierBaseJetable(): void {
+  const brut = process.env["DATABASE_URL"];
+  if (!brut) throw new Error("DATABASE_URL absent : ce test exige Postgres");
+  const u = new URL(brut);
+  const base = decodeURIComponent(u.pathname.replace(/^\//, ""));
+  const locale = ["localhost", "127.0.0.1"].includes(u.hostname);
+  if (!locale || !(/test/i.test(base) || base === "axion_ia_ci")) {
+    throw new Error(`REFUS : base jetable seulement. Reçu : « ${u.hostname}/${base} ».`);
+  }
+}
+verifierBaseJetable();
+
+const { prisma } = await import("../../../src/lib/prisma");
+const { hashEmailForLookup } = await import("../../../src/lib/security/email-hash");
+const { hacherToken } = await import("../../../src/server/qualiopi/tokens/hacher-token");
+const { SITE_URL } = await import("../../../src/lib/site-url");
+const { inviterMembre } = await import("../../../src/server/espace-client/acces/inviter");
+const { entrerParLien } = await import("../../../src/server/espace-client/acces/entrer");
+const { verifierLien } = await import("../../../src/server/espace-client/acces/liens");
+const { fermerSession, lireSession } =
+  await import("../../../src/server/espace-client/acces/session");
+const { couperTousLesAcces, retirerMembre, revoquerAccesDuMembre } =
+  await import("../../../src/server/espace-client/acces/retirer");
+const { retirerMembresEspaceClient } =
+  await import("../../../src/features/dossier-client/couper-acces-espace-client");
+const { effacerCibleParAdresses, purgerPilote } = await import("../../../src/lib/rgpd-erase");
+const { exporterDossierClientPour } = await import("../../../src/lib/rgpd-dossier-client");
+const { CLE_ESPACE_CLIENT } = await import("../../../src/server/espace-client/interrupteur");
+const R = await import("../../../src/server/espace-client/routes");
+const { LIENS_REDEMANDES_MAX_PAR_HEURE } =
+  await import("../../../src/server/espace-client/acces/regles");
+const APP = "../../../src/app/[locale]/espace-client";
+const routeLien = await import(/* @vite-ignore */ `${APP}/acces/[jeton]/route`);
+const routeEntrer = await import(/* @vite-ignore */ `${APP}/acces/valider/route`);
+const routeDemande = await import(/* @vite-ignore */ `${APP}/demander-acces/envoi/route`);
+const routeQuitter = await import(/* @vite-ignore */ `${APP}/quitter/route`);
+
+// ── Le décor ─────────────────────────────────────────────────────────────────
+
+const MARQUE = `ec-acces-${Date.now()}`;
+const crees: string[] = [];
+let reglageDAvant: { value: unknown } | null = null;
+
+const reglerEspace = (etat: string | null) =>
+  etat === null
+    ? prisma.setting.deleteMany({ where: { key: CLE_ESPACE_CLIENT } })
+    : prisma.setting.upsert({
+        where: { key: CLE_ESPACE_CLIENT },
+        create: { key: CLE_ESPACE_CLIENT, value: { etat } },
+        update: { value: { etat } },
+      });
+
+async function fiche(plus: { type?: "entreprise" | "particulier"; test?: boolean } = {}) {
+  const c = await prisma.client.create({
+    data: {
+      numero: `T-${randomUUID().slice(0, 20)}`,
+      type: plus.type ?? "entreprise",
+      raisonSociale: `${MARQUE} ${crees.length}`,
+    },
+    select: { id: true, raisonSociale: true },
+  });
+  crees.push(c.id);
+  if (plus.test) await prisma.clientTestInterne.create({ data: { clientId: c.id } });
+  return c;
+}
+
+async function personne(clientId: string, ...emails: string[]) {
+  const adresses = emails.length > 0 ? emails : [`p-${randomUUID()}@exemple.invalid`];
+  const c = await prisma.clientContact.create({
+    data: {
+      clientId,
+      nom: "Camille Dupré",
+      prenom: "Camille",
+      nomFamille: "Dupré",
+      origine: "saisie",
+      adresses: {
+        create: adresses.map((email) => ({
+          email,
+          emailHash: hashEmailForLookup(email) as string,
+          nature: "pro" as const,
+        })),
+      },
+    },
+    select: { id: true },
+  });
+  return { contactId: c.id, email: adresses[0] as string };
+}
+
+const PAR = randomUUID();
+const jetonEnvoye = (i = d.envois.length - 1): string =>
+  String(d.envois[i]?.charge["lienEspaceClient"]).split("/").at(-1) as string;
+
+/** Un membre invité ; rend son lien. */
+async function invite(clientId: string, role = "responsable", ...emails: string[]) {
+  const p = await personne(clientId, ...emails);
+  const r = await inviterMembre({ clientId, ...p, role: role as never, invitePar: PAR });
+  if (!r.ok) throw new Error(`invitation refusée : ${r.refus}`);
+  return { ...p, membreId: r.membreId, lien: jetonEnvoye() };
+}
+
+const connecter = async (lien: string): Promise<string> => {
+  const s = await entrerParLien(lien);
+  if (s === null) throw new Error("entrée refusée");
+  return s;
+};
+
+const FR = { locale: "fr" };
+const ctx = <T>(p: T) => ({ params: Promise.resolve(p) });
+const cookies = (r: Response) => r.headers.getSetCookie();
+const vers = (r: Response) => r.headers.get("location")?.replace(SITE_URL, "");
+
+const ouvrirLien = (jeton: string, locale = "fr"): Promise<Response> =>
+  routeLien.GET(new NextRequest(`${SITE_URL}${R.CHEMIN_ACCES}/${jeton}`), ctx({ locale, jeton }));
+
+const poster = (
+  chemin: string,
+  plus: { cookie?: string; entetes?: Record<string, string>; corps?: string } = {},
+) =>
+  new NextRequest(`${SITE_URL}${chemin}`, {
+    method: "POST",
+    headers: {
+      "sec-fetch-site": "same-origin",
+      origin: "null",
+      ...(plus.cookie ? { cookie: plus.cookie } : {}),
+      ...(plus.corps === undefined
+        ? {}
+        : {
+            "content-type": "application/x-www-form-urlencoded",
+            "content-length": String(plus.corps.length),
+          }),
+      ...plus.entetes,
+    },
+    ...(plus.corps === undefined ? {} : { body: plus.corps }),
+  });
+
+const cliquerEntrer = (lien: string, entetes: Record<string, string> = {}): Promise<Response> =>
+  routeEntrer.POST(
+    poster(R.CHEMIN_VALIDER, { cookie: `${R.COOKIE_PRE_ENTREE}=${lien}`, entetes }),
+    ctx(FR),
+  );
+
+const demander = (email: string): Promise<Response> =>
+  routeDemande.POST(
+    poster(R.CHEMIN_DEMANDER_ENVOI, { corps: new URLSearchParams({ email }).toString() }),
+    ctx(FR),
+  );
+/** Le travail remis à plus tard par `after`. */
+const jouerApres = async () => {
+  for (const f of d.apres.splice(0)) await f();
+};
+
+const PERMIS = { allowed: true, count: 1, remaining: 1, resetAt: 0, panne: false };
+
+beforeAll(async () => {
+  reglageDAvant = await prisma.setting.findUnique({
+    where: { key: CLE_ESPACE_CLIENT },
+    select: { value: true },
+  });
+});
+
+beforeEach(async () => {
+  d.apres.length = 0;
+  d.envois.length = 0;
+  d.limite.mockReset().mockResolvedValue(PERMIS);
+  d.file.mockReset().mockImplementation(async (gabarit, a, _l, charge, options) => {
+    d.envois.push({ gabarit, a, charge, options });
+    return { enqueued: true };
+  });
+  await reglerEspace("ouvert");
+  // Les plafonds se comptent sur une heure : chaque test repart de zéro, pour ses seules fiches.
+  await prisma.espaceClientLien.deleteMany({ where: { membre: { clientId: { in: crees } } } });
+});
+
+afterAll(async () => {
+  try {
+    verifierBaseJetable();
+    await prisma.$transaction(async (tx) => {
+      const membres = { membre: { clientId: { in: crees } } };
+      await tx.espaceClientLien.deleteMany({ where: membres });
+      await tx.espaceClientSession.deleteMany({ where: membres });
+      await tx.espaceClientMembre.deleteMany({ where: { clientId: { in: crees } } });
+      await tx.clientContact.deleteMany({ where: { clientId: { in: crees } } });
+      await tx.clientTestInterne.deleteMany({ where: { clientId: { in: crees } } });
+      await tx.client.deleteMany({ where: { id: { in: crees } } });
+    });
+    await prisma.setting.deleteMany({ where: { key: CLE_ESPACE_CLIENT } });
+    if (reglageDAvant) {
+      await prisma.setting.create({
+        data: { key: CLE_ESPACE_CLIENT, value: reglageDAvant.value as never },
+      });
+    }
+    expect(await prisma.client.count({ where: { id: { in: crees } } })).toBe(0);
+  } finally {
+    await prisma.$disconnect();
+  }
+});
+
+// ── Inviter ──────────────────────────────────────────────────────────────────
+
+describe("inviter", () => {
+  it("crée le membre et le lien, envoie l'invitation ; aucun jeton en clair en base", async () => {
+    const f = await fiche();
+    const m = await invite(f.id);
+    expect(d.envois).toEqual([
+      {
+        gabarit: "espace-client-invitation",
+        a: m.email,
+        charge: {
+          prenom: "Camille",
+          entreprise: f.raisonSociale,
+          lienEspaceClient: `${SITE_URL}/fr/espace-client/acces/${m.lien}`,
+        },
+        options: expect.objectContaining({
+          removeOnComplete: true,
+          removeOnFail: { age: 3600, count: 20 },
+        }),
+      },
+    ]);
+    const session = await connecter(m.lien);
+    const base = await prisma.espaceClientMembre.findUniqueOrThrow({
+      where: { id: m.membreId },
+      include: { liens: true, sessions: true },
+    });
+    expect(base).toMatchObject({ role: "responsable", invitePar: PAR, retireLe: null });
+    expect(base.liens[0]?.tokenHash).toBe(hacherToken(m.lien));
+    expect(base.sessions[0]?.tokenHash).toBe(hacherToken(session));
+    expect(JSON.stringify(base)).not.toMatch(new RegExp(`${m.lien}|${session}`));
+    expect(session).not.toBe(m.lien);
+  });
+
+  it("invitation : 7 jours ; lien redemandé : 24 heures", async () => {
+    const m = await invite((await fiche()).id);
+    await demander(m.email);
+    await jouerApres();
+    const liens = await prisma.espaceClientLien.findMany({
+      where: { membreId: m.membreId },
+      orderBy: { creeLe: "asc" },
+    });
+    const heures = liens.map((l) => [
+      l.nature,
+      Math.round((l.expiresAt.getTime() - l.creeLe.getTime()) / 3_600_000),
+    ]);
+    expect(heures).toEqual([
+      ["invitation", 168],
+      ["redemande", 24],
+    ]);
+  });
+
+  it("refuse tout ce qui n'est pas une personne active de CETTE fiche", async () => {
+    const [a, b] = [await fiche(), await fiche()];
+    const chezB = await personne(b.id);
+    const refus = async (
+      clientId: string,
+      p: { contactId: string; email: string },
+      role: string,
+    ) => {
+      const r = await inviterMembre({ clientId, ...p, role: role as never, invitePar: PAR });
+      return r.ok ? "accepté" : r.refus;
+    };
+    expect(await refus(a.id, chezB, "responsable")).toBe("personne_introuvable");
+    expect(await refus(a.id, await personne(a.id), "lecteur")).toBe("responsable_d_abord");
+    expect(await refus(a.id, await personne(a.id), "patron")).toBe("role_inconnu");
+    const p = await personne(a.id);
+    expect(await refus(a.id, { ...p, email: chezB.email }, "responsable")).toBe(
+      "adresse_introuvable",
+    );
+    const parti = await personne(a.id);
+    await prisma.clientContact.update({
+      where: { id: parti.contactId },
+      data: { statut: "parti" },
+    });
+    expect(await refus(a.id, parti, "responsable")).toBe("personne_introuvable");
+    const boite = await personne(a.id, `rh@${randomUUID()}.invalid`);
+    expect(await refus(a.id, boite, "responsable")).toBe("boite_generique");
+    await invite(a.id);
+    expect(await refus(a.id, boite, "formation_rh")).toBe("accepté");
+    const seul = await fiche({ type: "particulier" });
+    expect(await refus(seul.id, await personne(seul.id), "responsable")).toBe("fiche_sans_espace");
+    expect(await prisma.espaceClientMembre.count({ where: { clientId: seul.id } })).toBe(0);
+  });
+
+  it("un seul membre par adresse et par fiche ; deux invitations simultanées : une seule passe", async () => {
+    const f = await fiche();
+    const commune = `x-${randomUUID()}@exemple.invalid`;
+    const [un, deux] = [await personne(f.id, commune), await personne(f.id, commune)];
+    const inviter = (p: { contactId: string; email: string }) =>
+      inviterMembre({ clientId: f.id, ...p, role: "responsable", invitePar: PAR });
+    expect(await inviter(un)).toEqual({ ok: false, refus: "adresse_partagee" });
+    expect(await inviter(deux)).toEqual({ ok: false, refus: "adresse_partagee" });
+
+    const p = await personne(f.id);
+    const r = await Promise.all([inviter(p), inviter(p), inviter(p)]);
+    expect(r.filter((x) => x.ok)).toHaveLength(1);
+    expect(r.filter((x) => !x.ok && x.refus === "deja_membre")).toHaveLength(2);
+  });
+
+  it("file d'e-mails en panne : le membre existe, l'échec se voit, sans jeton ni adresse au journal", async () => {
+    const f = await fiche();
+    const p = await personne(f.id);
+    const journal = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    d.file.mockImplementation(async (_g, a, _l, charge) => {
+      throw new Error(`panne ${a} ${JSON.stringify(charge)}`);
+    });
+    const r = await inviterMembre({ clientId: f.id, ...p, role: "responsable", invitePar: PAR });
+    expect(r).toMatchObject({ ok: true, emailEnFile: false });
+    const ecrit = journal.mock.calls.flat().join(" ");
+    journal.mockRestore();
+    expect(ecrit).toContain("NON REMIS");
+    expect(ecrit).not.toContain(p.email);
+    expect(ecrit).not.toContain("/acces/");
+  });
+});
+
+// ── Entrer ───────────────────────────────────────────────────────────────────
+
+describe("le lien", () => {
+  it("GET : pose la pré-entrée, renvoie vers une adresse sans jeton, ne consomme rien", async () => {
+    const m = await invite((await fiche()).id);
+    for (let i = 0; i < 3; i++) {
+      const r = await ouvrirLien(m.lien);
+      expect([r.status, vers(r)]).toEqual([303, R.CHEMIN_ENTRER]);
+      expect(await r.text()).toBe("");
+      expect(cookies(r)).toHaveLength(1);
+      const c = cookies(r)[0] ?? "";
+      expect(c).toMatch(new RegExp(`^${R.COOKIE_PRE_ENTREE}=${m.lien};`));
+      for (const attribut of [
+        "Path=/fr/espace-client/acces",
+        "Max-Age=600",
+        "Secure",
+        "HttpOnly",
+        "SameSite=lax",
+      ]) {
+        expect(c.split("; ")).toContain(attribut);
+      }
+      expect(r.headers.get("referrer-policy")).toBe("no-referrer");
+      expect(r.headers.get("cache-control")).toContain("no-store");
+      expect(r.headers.get("x-robots-tag")).toContain("noindex");
+    }
+    const [lien] = await prisma.espaceClientLien.findMany({ where: { membreId: m.membreId } });
+    expect(lien?.usedAt).toBeNull();
+    expect(await prisma.espaceClientSession.count({ where: { membreId: m.membreId } })).toBe(0);
+  });
+
+  it("POST : consomme, ouvre une session, ôte la pré-entrée ; le second POST est refusé", async () => {
+    const m = await invite((await fiche()).id);
+    const r = await cliquerEntrer(m.lien);
+    expect([r.status, vers(r)]).toEqual([303, "/fr/espace-client"]);
+    const [pre, session] = cookies(r);
+    expect(pre).toMatch(new RegExp(`^${R.COOKIE_PRE_ENTREE}=;.*Max-Age=0`));
+    expect(session).toMatch(new RegExp(`^${R.COOKIE_SESSION}=[\\w-]{43};`));
+    for (const attribut of [
+      "Path=/fr/espace-client",
+      "Max-Age=2592000",
+      "Secure",
+      "HttpOnly",
+      "SameSite=lax",
+    ]) {
+      expect(session?.split("; ")).toContain(attribut);
+    }
+    const encore = await cliquerEntrer(m.lien);
+    expect(vers(encore)).toBe(R.CHEMIN_ACCES_INVALIDE);
+    expect(cookies(encore).join()).not.toContain(R.COOKIE_SESSION);
+  });
+
+  it("dix entrées simultanées : une seule réussit, une seule session existe", async () => {
+    const m = await invite((await fiche()).id);
+    const r = await Promise.all(Array.from({ length: 10 }, () => entrerParLien(m.lien)));
+    expect(r.filter((s) => s !== null)).toHaveLength(1);
+    expect(await prisma.espaceClientSession.count({ where: { membreId: m.membreId } })).toBe(1);
+  });
+
+  it("inconnu, falsifié, expiré, révoqué, déjà servi : même réponse, au GET comme au POST", async () => {
+    const f = await fiche();
+    const m = await invite(f.id);
+    const etats: Record<string, string> = {
+      inconnu: "A".repeat(43),
+      falsifie: `${m.lien.slice(0, -1)}${m.lien.endsWith("A") ? "B" : "A"}`,
+      malforme: "x",
+    };
+    const poser = async (nom: string, data: object) => {
+      const jeton = nom.padEnd(43, "z").slice(0, 43);
+      await prisma.espaceClientLien.create({
+        data: {
+          membreId: m.membreId,
+          tokenHash: hacherToken(jeton),
+          nature: "redemande",
+          expiresAt: new Date(Date.now() + 3_600_000),
+          ...data,
+        },
+      });
+      etats[nom] = jeton;
+    };
+    const tag = randomUUID().slice(0, 8);
+    await poser(`expire-${tag}`, { expiresAt: new Date(Date.now() - 1000) });
+    await poser(`revoque-${tag}`, { revokedAt: new Date() });
+    await poser(`servi-${tag}`, { usedAt: new Date() });
+    for (const [nom, jeton] of Object.entries(etats)) {
+      const [g, p] = [await ouvrirLien(jeton), await cliquerEntrer(jeton)];
+      expect([nom, g.status, vers(g), cookies(g)]).toEqual([nom, 303, R.CHEMIN_ACCES_INVALIDE, []]);
+      expect([nom, p.status, vers(p)]).toEqual([nom, 303, R.CHEMIN_ACCES_INVALIDE]);
+      expect(cookies(p).join()).not.toContain(R.COOKIE_SESSION);
+      expect(await entrerParLien(jeton)).toBeNull();
+    }
+    // Contre-témoin : le vrai lien, lui, marche toujours.
+    expect(await verifierLien(m.lien)).toEqual({
+      personne: "Camille D.",
+      entreprise: f.raisonSociale,
+    });
+    expect(await entrerParLien(m.lien)).not.toBeNull();
+  });
+
+  it.each([
+    ["un autre site", { "sec-fetch-site": "cross-site" }],
+    ["un sous-domaine", { "sec-fetch-site": "same-site" }],
+    ["une autre origine", { origin: "https://exemple.invalid" }],
+  ])("POST depuis %s : refusé, lien intact", async (_, entetes) => {
+    const m = await invite((await fiche()).id);
+    const r = await cliquerEntrer(m.lien, entetes as Record<string, string>);
+    expect(vers(r)).toBe(R.CHEMIN_ACCES_INVALIDE);
+    expect(cookies(r)).toEqual([]);
+    expect(await verifierLien(m.lien)).not.toBeNull();
+  });
+
+  it("entrer éteint les autres liens en attente du membre", async () => {
+    const m = await invite((await fiche()).id);
+    await demander(m.email);
+    await jouerApres();
+    const second = jetonEnvoye();
+    expect(second).not.toBe(m.lien);
+    await connecter(second);
+    expect(await verifierLien(m.lien)).toBeNull();
+  });
+
+  it("compteur en panne ou dépassé : ni pré-entrée, ni session, lien intact", async () => {
+    const m = await invite((await fiche()).id);
+    d.limite.mockResolvedValue({ ...PERMIS, allowed: false, panne: true });
+    for (const r of [await ouvrirLien(m.lien), await cliquerEntrer(m.lien)]) {
+      expect(vers(r)).toBe(`${R.CHEMIN_ACCES_INVALIDE}?etat=patientez`);
+      expect(cookies(r)).toEqual([]);
+    }
+    for (const [, config] of d.limite.mock.calls) {
+      expect(config).toMatchObject({ surPanne: "refuser" });
+    }
+    expect(await verifierLien(m.lien)).not.toBeNull();
+  });
+});
+
+// ── La session ───────────────────────────────────────────────────────────────
+
+describe("la session se relit en base à chaque requête", () => {
+  it("rôle changé : effet à la requête suivante", async () => {
+    const m = await invite((await fiche()).id);
+    const s = await connecter(m.lien);
+    expect((await lireSession(s))?.role).toBe("responsable");
+    await prisma.espaceClientMembre.update({
+      where: { id: m.membreId },
+      data: { role: "lecteur" },
+    });
+    expect((await lireSession(s))?.role).toBe("lecteur");
+  });
+
+  it("membre retiré SANS révocation écrite : la session tombe quand même tout de suite", async () => {
+    const m = await invite((await fiche()).id);
+    const s = await connecter(m.lien);
+    await prisma.espaceClientMembre.update({
+      where: { id: m.membreId },
+      data: { retireLe: new Date(), retireMotif: "retrait" },
+    });
+    expect(
+      await prisma.espaceClientSession.count({ where: { membreId: m.membreId, revokedAt: null } }),
+    ).toBe(1);
+    expect(await lireSession(s)).toBeNull();
+  });
+
+  it("retirer : liens et sessions révoqués ; le dernier Responsable ne se retire pas", async () => {
+    const f = await fiche();
+    const chef = await invite(f.id);
+    const autre = await invite(f.id, "lecteur");
+    const s = await connecter(autre.lien);
+    expect(await retirerMembre({ clientId: f.id, membreId: chef.membreId })).toBe(
+      "dernier_responsable",
+    );
+    expect(await retirerMembre({ clientId: (await fiche()).id, membreId: autre.membreId })).toBe(
+      "introuvable",
+    );
+    expect(await lireSession(s)).not.toBeNull();
+    expect(await retirerMembre({ clientId: f.id, membreId: autre.membreId })).toBe("retire");
+    expect(await lireSession(s)).toBeNull();
+    const m = await prisma.espaceClientMembre.findUniqueOrThrow({
+      where: { id: autre.membreId },
+      include: { liens: true, sessions: true },
+    });
+    expect(m.retireMotif).toBe("retrait");
+    expect([...m.liens, ...m.sessions].every((x) => x.revokedAt !== null)).toBe(true);
+  });
+
+  it("couper tout : dernier Responsable compris, l'autre fiche intacte", async () => {
+    const [a, b] = [await fiche(), await fiche()];
+    const [ma, mb] = [await invite(a.id), await invite(b.id)];
+    const [sa, sb] = [await connecter(ma.lien), await connecter(mb.lien)];
+    expect(await couperTousLesAcces(a.id)).toBe(1);
+    expect(await lireSession(sa)).toBeNull();
+    expect((await lireSession(sb))?.clientId).toBe(b.id);
+  });
+
+  it("révoquer sans retirer : la session tombe, le membre peut redemander un lien", async () => {
+    const f = await fiche();
+    const m = await invite(f.id);
+    const s = await connecter(m.lien);
+    await revoquerAccesDuMembre({ clientId: (await fiche()).id, membreId: m.membreId });
+    expect(await lireSession(s)).not.toBeNull();
+    await revoquerAccesDuMembre({ clientId: f.id, membreId: m.membreId });
+    expect(await lireSession(s)).toBeNull();
+    d.envois.length = 0;
+    await demander(m.email);
+    await jouerApres();
+    expect(d.envois).toHaveLength(1);
+  });
+
+  it.each([
+    [
+      "personne partie",
+      (m: { contactId: string }) =>
+        prisma.clientContact.update({ where: { id: m.contactId }, data: { statut: "parti" } }),
+    ],
+    [
+      "fiche passée en particulier",
+      (_: unknown, clientId: string) =>
+        prisma.client.update({ where: { id: clientId }, data: { type: "particulier" } }),
+    ],
+    ["espace refermé", () => reglerEspace("eteint")],
+    ["espace en essai, vraie fiche", () => reglerEspace("essai")],
+  ])("%s : session et lien ne valent plus rien", async (_, geste) => {
+    const f = await fiche();
+    const [m, n] = [await invite(f.id), await invite(f.id, "lecteur")];
+    const s = await connecter(m.lien);
+    await geste(m, f.id);
+    expect(await lireSession(s)).toBeNull();
+    // Le second membre partage la fiche ; son lien ne vaut plus rien si c'est elle, ou l'espace, qui ferme.
+    if (_ !== "personne partie") expect(await entrerParLien(n.lien)).toBeNull();
+  });
+
+  it("30 jours au plus, 7 jours sans visite", async () => {
+    const m = await invite((await fiche()).id);
+    const s = await connecter(m.lien);
+    const regler = (data: object) =>
+      prisma.espaceClientSession.update({ where: { tokenHash: hacherToken(s) }, data });
+    const jours = (n: number) => new Date(Date.now() - n * 86_400_000);
+    await regler({ lastUsedAt: jours(6.9) });
+    expect(await lireSession(s)).not.toBeNull();
+    const lue = await prisma.espaceClientSession.findUniqueOrThrow({
+      where: { tokenHash: hacherToken(s) },
+    });
+    expect(Date.now() - (lue.lastUsedAt?.getTime() ?? 0)).toBeLessThan(60_000);
+    await regler({ lastUsedAt: jours(7.1) });
+    expect(await lireSession(s)).toBeNull();
+    await regler({ lastUsedAt: new Date(), expiresAt: jours(0.01) });
+    expect(await lireSession(s)).toBeNull();
+  });
+
+  it("un jeton de lien n'est pas une session, et l'inverse", async () => {
+    const m = await invite((await fiche()).id);
+    expect(await lireSession(m.lien)).toBeNull();
+    expect(await entrerParLien(await connecter(m.lien))).toBeNull();
+  });
+
+  it("se déconnecter : cette session seulement, et pas depuis un autre site", async () => {
+    const m = await invite((await fiche()).id);
+    const un = await connecter(m.lien);
+    await demander(m.email);
+    await jouerApres();
+    const deux = await connecter(jetonEnvoye());
+    const quitter = (entetes = {}): Promise<Response> =>
+      routeQuitter.POST(
+        poster(R.CHEMIN_QUITTER, { cookie: `${R.COOKIE_SESSION}=${un}`, entetes }),
+        ctx(FR),
+      );
+    await quitter({ "sec-fetch-site": "cross-site" });
+    expect(await lireSession(un)).not.toBeNull();
+    const r = await quitter();
+    expect(cookies(r)[0]).toMatch(new RegExp(`^${R.COOKIE_SESSION}=;.*Max-Age=0`));
+    expect(await lireSession(un)).toBeNull();
+    expect(await lireSession(deux)).not.toBeNull();
+    await fermerSession("n'importe quoi");
+  });
+});
+
+// ── Deux entreprises ─────────────────────────────────────────────────────────
+
+describe("cloisonnement entre deux entreprises", () => {
+  it("la même adresse dans deux fiches : un lien par fiche, chacun n'ouvre que la sienne", async () => {
+    const [a, b] = [await fiche(), await fiche()];
+    const email = `double-${randomUUID()}@exemple.invalid`;
+    await invite(a.id, "responsable", email);
+    await invite(b.id, "responsable", email);
+    d.envois.length = 0;
+    await demander(email.toUpperCase());
+    await jouerApres();
+    expect(d.envois.map((e) => e.charge["entreprise"]).sort()).toEqual(
+      [a.raisonSociale, b.raisonSociale].sort(),
+    );
+    expect(d.envois.map((e) => e.a)).toEqual([email, email]);
+    for (const [i, e] of d.envois.entries()) {
+      const attendue = e.charge["entreprise"] === a.raisonSociale ? a : b;
+      const s = await lireSession(await connecter(jetonEnvoye(i)));
+      expect(s).toMatchObject({ clientId: attendue.id, entreprise: attendue.raisonSociale });
+    }
+  });
+
+  it("retirée de A, elle garde B ; ni session ni lien de A ne revient", async () => {
+    const [a, b] = [await fiche(), await fiche()];
+    const email = `double-${randomUUID()}@exemple.invalid`;
+    const ma = await invite(a.id, "responsable", email);
+    const mb = await invite(b.id, "responsable", email);
+    const [sa, sb] = [await connecter(ma.lien), await connecter(mb.lien)];
+    await couperTousLesAcces(a.id);
+    expect(await lireSession(sa)).toBeNull();
+    expect((await lireSession(sb))?.clientId).toBe(b.id);
+    d.envois.length = 0;
+    await demander(email);
+    await jouerApres();
+    expect(d.envois.map((e) => e.charge["entreprise"])).toEqual([b.raisonSociale]);
+  });
+
+  it("une entrée pendant un retrait attend sa fin, puis échoue", async () => {
+    const f = await fiche();
+    const m = await invite(f.id);
+    let entree: Promise<string | null> | undefined;
+    await prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM clients WHERE id = ${f.id}::uuid FOR UPDATE`;
+      entree = entrerParLien(m.lien);
+      await vi.waitFor(async () => {
+        const [r] = await prisma.$queryRaw<{ n: bigint }[]>`
+          SELECT count(*) AS n FROM pg_stat_activity
+          WHERE datname = current_database() AND wait_event_type = 'Lock'`;
+        expect(Number(r?.n)).toBeGreaterThan(0);
+      });
+      await retirerMembresEspaceClient(tx, { clientId: f.id }, "acces_coupes");
+    });
+    expect(await entree).toBeNull();
+    expect(await prisma.espaceClientSession.count({ where: { membreId: m.membreId } })).toBe(0);
+  });
+});
+
+// ── Demander un lien ─────────────────────────────────────────────────────────
+
+describe("demander un lien ne dit jamais si l'adresse est connue", () => {
+  const empreinteDe = async (r: Response) => ({
+    status: r.status,
+    corps: await r.text(),
+    entetes: [...r.headers.entries()].sort(),
+  });
+
+  it("même réponse, même travail avant la réponse : deux compteurs, un `after`, aucun lien créé", async () => {
+    const f = await fiche();
+    const m = await invite(f.id);
+    const sansAcces = await personne(f.id);
+    d.envois.length = 0;
+    const compter = () => prisma.espaceClientLien.count({ where: { membreId: m.membreId } });
+    const vues = [];
+    for (const email of [m.email, sansAcces.email, `inconnu-${randomUUID()}@exemple.invalid`]) {
+      d.limite.mockClear();
+      const liensAvant = await compter();
+      const r = await demander(email);
+      vues.push({
+        ...(await empreinteDe(r)),
+        apres: d.apres.length,
+        compteurs: d.limite.mock.calls.length,
+      });
+      expect(await compter()).toBe(liensAvant);
+      expect(d.envois).toHaveLength(0);
+      const cles = d.limite.mock.calls.map(([cle]) => String(cle)).join(" ");
+      expect(cles).not.toContain("@");
+      const avant = d.envois.length;
+      await jouerApres();
+      expect(d.envois.length - avant).toBe(email === m.email ? 1 : 0);
+      d.envois.length = 0;
+    }
+    expect(vues[0]).toMatchObject({ status: 303, apres: 1, compteurs: 2 });
+    expect(vues[1]).toEqual(vues[0]);
+    expect(vues[2]).toEqual(vues[0]);
+  });
+
+  it("compteur en panne : refus, rien n'est tenté, que l'adresse soit connue ou non", async () => {
+    const m = await invite((await fiche()).id);
+    const panne = { ...PERMIS, allowed: false, panne: true };
+    for (const reponses of [[panne], [PERMIS, panne]]) {
+      for (const email of [m.email, "inconnu@exemple.invalid"]) {
+        d.limite.mockReset();
+        for (const v of reponses) d.limite.mockResolvedValueOnce(v);
+        const r = await demander(email);
+        expect(vers(r)).toBe(`${R.CHEMIN_DEMANDER}?etat=patientez`);
+        expect(d.apres).toHaveLength(0);
+      }
+    }
+  });
+
+  it("trop de demandes pour UNE adresse : même réponse, aucun travail", async () => {
+    const m = await invite((await fiche()).id);
+    d.limite.mockResolvedValueOnce(PERMIS).mockResolvedValueOnce({ ...PERMIS, allowed: false });
+    expect(vers(await demander(m.email))).toBe(`${R.CHEMIN_DEMANDER}?etat=envoye`);
+    expect(d.apres).toHaveLength(0);
+  });
+
+  it("au plus 3 liens par membre et par heure, comptés en base, même en rafale", async () => {
+    const m = await invite((await fiche()).id); // Le premier : l'invitation.
+    d.envois.length = 0;
+    await Promise.all(Array.from({ length: 6 }, () => demander(m.email)));
+    await Promise.all(d.apres.splice(0).map((f) => f()));
+    expect(d.envois).toHaveLength(2);
+    expect(await prisma.espaceClientLien.count({ where: { membreId: m.membreId } })).toBe(3);
+  });
+
+  it("plafond global par heure : au-delà, plus aucun lien redemandé", async () => {
+    const [plein, m] = [await invite((await fiche()).id), await invite((await fiche()).id)];
+    const deja = await prisma.espaceClientLien.count({ where: { nature: "redemande" } });
+    await prisma.espaceClientLien.createMany({
+      data: Array.from({ length: LIENS_REDEMANDES_MAX_PAR_HEURE - deja }, () => ({
+        membreId: plein.membreId,
+        tokenHash: hacherToken(randomUUID()),
+        nature: "redemande",
+        expiresAt: new Date(Date.now() + 1000),
+      })),
+    });
+    const journal = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    d.envois.length = 0;
+    await demander(m.email);
+    await jouerApres();
+    expect(d.envois).toHaveLength(0);
+    expect(journal.mock.calls.flat().join()).toContain("plafond horaire");
+    journal.mockRestore();
+  });
+
+  it("adresse effacée, ajoutée à deux membres d'une fiche, ou personne partie : silence", async () => {
+    const f = await fiche();
+    const [un, deux] = [await invite(f.id), await invite(f.id, "lecteur")];
+    const commune = `apres-${randomUUID()}@exemple.invalid`;
+    for (const { contactId } of [un, deux]) {
+      await prisma.clientContactAdresse.create({
+        data: {
+          contactId,
+          email: commune,
+          emailHash: hashEmailForLookup(commune) as string,
+          nature: "pro",
+        },
+      });
+    }
+    await prisma.clientContactAdresse.updateMany({
+      where: { contactId: un.contactId, email: un.email },
+      data: { effaceLe: new Date() },
+    });
+    await prisma.clientContact.update({ where: { id: deux.contactId }, data: { statut: "parti" } });
+    d.envois.length = 0;
+    const journal = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    for (const email of [un.email, deux.email]) await demander(email);
+    await jouerApres();
+    expect(d.envois).toHaveLength(0);
+    await prisma.clientContact.update({ where: { id: deux.contactId }, data: { statut: "actif" } });
+    await demander(commune);
+    await jouerApres();
+    journal.mockRestore();
+    expect(d.envois).toHaveLength(0);
+  });
+
+  it("adresse mal écrite, corps énorme, autre site : refusés sans travail", async () => {
+    expect(vers(await demander("pas une adresse"))).toBe(`${R.CHEMIN_DEMANDER}?etat=adresse`);
+    expect(vers(await demander(`${"a".repeat(5000)}@exemple.invalid`))).toBe(
+      `${R.CHEMIN_DEMANDER}?etat=adresse`,
+    );
+    const r: Response = await routeDemande.POST(
+      poster(R.CHEMIN_DEMANDER_ENVOI, {
+        corps: "email=a%40exemple.invalid",
+        entetes: { "sec-fetch-site": "cross-site" },
+      }),
+      ctx(FR),
+    );
+    expect(vers(r)).toBe(`${R.CHEMIN_DEMANDER}?etat=patientez`);
+    expect(d.apres).toHaveLength(0);
+  });
+});
+
+// ── L'interrupteur ───────────────────────────────────────────────────────────
+
+describe("interrupteur", () => {
+  it.each([null, "eteint", "actif", "OUVERT"])(
+    "« %s » : 404 partout, aucun envoi",
+    async (etat) => {
+      const f = await fiche();
+      const m = await invite(f.id);
+      d.envois.length = 0;
+      d.limite.mockClear();
+      await reglerEspace(etat);
+      const reponses: Response[] = [
+        await ouvrirLien(m.lien),
+        await cliquerEntrer(m.lien),
+        await demander(m.email),
+        await routeQuitter.POST(poster(R.CHEMIN_QUITTER), ctx(FR)),
+      ];
+      for (const r of reponses) {
+        expect(r.status).toBe(404);
+        expect(cookies(r)).toEqual([]);
+        expect(r.headers.get("location")).toBeNull();
+      }
+      expect(d.apres).toHaveLength(0);
+      expect(d.limite).not.toHaveBeenCalled();
+      const p = await personne(f.id);
+      expect(
+        await inviterMembre({ clientId: f.id, ...p, role: "lecteur", invitePar: PAR }),
+      ).toEqual({ ok: false, refus: "espace_ferme" });
+      const { traiterDemandeDeLien } =
+        await import("../../../src/server/espace-client/acces/demander");
+      await traiterDemandeDeLien(m.email);
+      expect(d.envois).toHaveLength(0);
+    },
+  );
+
+  it("« essai » : les fiches de test seulement", async () => {
+    await reglerEspace("essai");
+    const [vraie, test] = [await fiche(), await fiche({ test: true })];
+    const p = await personne(vraie.id);
+    expect(
+      await inviterMembre({ clientId: vraie.id, ...p, role: "responsable", invitePar: PAR }),
+    ).toEqual({ ok: false, refus: "espace_ferme" });
+    const m = await invite(test.id);
+    expect((await lireSession(await connecter(m.lien)))?.clientId).toBe(test.id);
+  });
+
+  it("hors du français : 404", async () => {
+    const m = await invite((await fiche()).id);
+    expect((await ouvrirLien(m.lien, "en")).status).toBe(404);
+  });
+});
+
+// ── RGPD ─────────────────────────────────────────────────────────────────────
+
+describe("effacement, export, essai", () => {
+  it("effacer la personne ferme son accès ; un collègue garde le sien", async () => {
+    const f = await fiche();
+    const [m, autre] = [await invite(f.id), await invite(f.id, "lecteur")];
+    const [s, sAutre] = [await connecter(m.lien), await connecter(autre.lien)];
+    await effacerCibleParAdresses([m.email]);
+    expect(await lireSession(s)).toBeNull();
+    expect(await lireSession(sAutre)).not.toBeNull();
+    const lu = await prisma.espaceClientMembre.findUniqueOrThrow({
+      where: { id: m.membreId },
+      include: { liens: true, sessions: true },
+    });
+    expect(lu.retireMotif).toBe("effacement");
+    expect([...lu.liens, ...lu.sessions].every((x) => x.revokedAt !== null)).toBe(true);
+  });
+
+  it("l'export rend ses accès, et rien de ceux d'un collègue", async () => {
+    const f = await fiche();
+    const [m] = [await invite(f.id), await invite(f.id, "lecteur")];
+    const s = await connecter(m.lien);
+    const { accesEspaceClient } = await exporterDossierClientPour(m.email);
+    expect(accesEspaceClient).toEqual([
+      {
+        entreprise: f.raisonSociale,
+        role: "responsable",
+        inviteLe: expect.any(Date),
+        retireLe: null,
+        derniereConnexionLe: expect.any(Date),
+        liensEnvoyes: [{ creeLe: expect.any(Date), utiliseLe: expect.any(Date) }],
+        sessions: [
+          { ouverteLe: expect.any(Date), derniereUtilisationLe: expect.any(Date), fermeeLe: null },
+        ],
+      },
+    ]);
+    expect(JSON.stringify(accesEspaceClient)).not.toMatch(
+      new RegExp([hacherToken(s), hacherToken(m.lien), PAR].join("|")),
+    );
+  });
+
+  it("la purge du pilote passe sur une fiche de test qui a un membre", async () => {
+    const test = await fiche({ test: true });
+    const m = await invite(test.id);
+    await connecter(m.lien);
+    await purgerPilote();
+    expect(await prisma.espaceClientMembre.count({ where: { clientId: test.id } })).toBe(0);
+    expect(await prisma.clientContact.count({ where: { id: m.contactId } })).toBe(0);
+  });
+});

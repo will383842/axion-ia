@@ -1,0 +1,70 @@
+/**
+ * Espace client : entrer par un lien (ADR 0086, lot L4). Le lien est consommé et la session ouverte
+ * dans UNE transaction. Deux entrées simultanées : une seule réussit.
+ */
+import { prisma } from "@/lib/prisma";
+import { hacherToken } from "@/server/qualiopi/tokens/hacher-token";
+
+import { tracerAcces } from "./journal";
+import { accesOuvert, SELECT_MEMBRE, verrouillerFiche, type Tx } from "./membre";
+import { aFormeDeJeton, DUREE_SESSION_MS, nouveauJeton } from "./regles";
+
+/** Non exportée : une session ne s'ouvre qu'en consommant un lien. */
+async function ouvrirSession(tx: Tx, membreId: string, maintenant: Date): Promise<string> {
+  const jeton = nouveauJeton();
+  await tx.espaceClientSession.create({
+    data: {
+      membreId,
+      tokenHash: hacherToken(jeton),
+      creeLe: maintenant,
+      lastUsedAt: maintenant,
+      expiresAt: new Date(maintenant.getTime() + DUREE_SESSION_MS),
+    },
+  });
+  await tx.espaceClientMembre.update({
+    where: { id: membreId },
+    data: { derniereConnexionLe: maintenant },
+  });
+  return jeton;
+}
+
+/** Consomme le lien et rend le jeton de session, ou `null`. */
+export async function entrerParLien(jetonDuLien: unknown): Promise<string | null> {
+  if (!aFormeDeJeton(jetonDuLien)) return null;
+  const tokenHash = hacherToken(jetonDuLien);
+  const vise = await prisma.espaceClientLien.findUnique({
+    where: { tokenHash },
+    select: { id: true, membreId: true, membre: { select: { clientId: true } } },
+  });
+  if (!vise) return null;
+
+  return prisma.$transaction(async (tx) => {
+    // Le verrou d'abord, la lecture ensuite : une fusion ou un retrait en cours est vu fini.
+    await verrouillerFiche(tx, vise.membre.clientId);
+    const membre = await tx.espaceClientMembre.findUnique({
+      where: { id: vise.membreId },
+      select: SELECT_MEMBRE,
+    });
+    if (!membre || membre.clientId !== vise.membre.clientId) return null;
+    if ((await accesOuvert(membre, tx)) === null) return null;
+
+    const maintenant = new Date();
+    const consomme = await tx.espaceClientLien.updateMany({
+      where: { id: vise.id, usedAt: null, revokedAt: null, expiresAt: { gt: maintenant } },
+      data: { usedAt: maintenant },
+    });
+    if (consomme.count !== 1) return null;
+    // Les autres liens en attente de ce membre ne servent plus à rien, sauf à un tiers.
+    await tx.espaceClientLien.updateMany({
+      where: { membreId: membre.id, usedAt: null, revokedAt: null },
+      data: { revokedAt: maintenant },
+    });
+    const session = await ouvrirSession(tx, membre.id, maintenant);
+    await tracerAcces(tx, {
+      action: "connexion",
+      clientId: membre.clientId,
+      membreId: membre.id,
+    });
+    return session;
+  });
+}

@@ -82,3 +82,26 @@ export async function couperAccesAvantDefusion(
     data: { revokedAt: le },
   });
 }
+
+export type MotifRetraitAcces =
+  "retrait" | "contact_parti" | "fiche_archivee" | "effacement" | "dormant" | "acces_coupes";
+
+/**
+ * Retire des membres et révoque TOUS leurs liens et sessions (lot L4). Membres déjà retirés compris
+ * pour la révocation ; leur date et leur motif de retrait ne changent pas. Rend le nombre de retraits.
+ */
+export async function retirerMembresEspaceClient(
+  tx: Tx,
+  qui: { readonly id: string } | { readonly contactId: string } | { readonly clientId: string },
+  motif: MotifRetraitAcces,
+): Promise<number> {
+  const le = new Date();
+  const membres = await tx.espaceClientMembre.findMany({ where: qui, select: { id: true } });
+  if (membres.length === 0) return 0;
+  await revoquerLiensEtSessions(tx, membres, le);
+  const r = await tx.espaceClientMembre.updateMany({
+    where: { id: { in: membres.map((m) => m.id) }, retireLe: null },
+    data: { retireLe: le, retireMotif: motif },
+  });
+  return r.count;
+}

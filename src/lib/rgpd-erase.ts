@@ -1541,7 +1541,31 @@ async function effacerCeQuiSuitLesPersonnes(
   });
   await tx.emailSuivi.deleteMany({ where: { contactId: { in: ids } } });
   await tx.projetContact.deleteMany({ where: { contactId: { in: ids } } });
+  await fermerEspaceClientDe(tx, ids);
   return questions.count;
+}
+
+/**
+ * Espace client (ADR 0086, lot L4) : la personne effacée perd son accès. Le membre est retiré, ses liens
+ * et ses sessions révoqués ; les lignes restent, elles n'ont ni nom ni adresse. Idempotent (rejeu).
+ */
+async function fermerEspaceClientDe(
+  tx: Prisma.TransactionClient,
+  contactIds: readonly string[],
+): Promise<void> {
+  const membres = await tx.espaceClientMembre.findMany({
+    where: { contactId: { in: [...contactIds] } },
+    select: { id: true },
+  });
+  if (membres.length === 0) return;
+  const le = new Date();
+  const aRevoquer = { membreId: { in: membres.map((m) => m.id) }, revokedAt: null };
+  await tx.espaceClientLien.updateMany({ where: aRevoquer, data: { revokedAt: le } });
+  await tx.espaceClientSession.updateMany({ where: aRevoquer, data: { revokedAt: le } });
+  await tx.espaceClientMembre.updateMany({
+    where: { id: { in: membres.map((m) => m.id) }, retireLe: null },
+    data: { retireLe: le, retireMotif: "effacement" },
+  });
 }
 
 /** Nom pseudonymisé dans ses participations et dans sa fiche. Rend le nombre de fiches. */
@@ -1970,6 +1994,12 @@ async function supprimerDonneesPilote(
   // Suivi de prestation (type, étape, montant) : données de test, purgées sur ordre.
   await tx.projetSuivi.deleteMany({ where: { projetId: { in: [...p.projetIds] } } });
   await tx.projet.deleteMany({ where: { id: { in: projetsASupprimer } } });
+  // Espace client (ADR 0086) : clés RESTRICT vers la personne, donc avant elle. Essais compris pour les
+  // personnes gardées : aucun accès d'essai ne survit à la purge.
+  const membres = { membre: { contactId: { in: [...p.contactIds] } } };
+  await tx.espaceClientLien.deleteMany({ where: membres });
+  await tx.espaceClientSession.deleteMany({ where: membres });
+  await tx.espaceClientMembre.deleteMany({ where: { contactId: { in: [...p.contactIds] } } });
   await tx.clientContact.deleteMany({ where: { id: { in: contactsASupprimer } } });
   return {
     faits: faits.count,
@@ -3010,27 +3040,6 @@ export const EXCEPTIONS_EFFACEMENT_DOSSIER: ReadonlyArray<{
     modele: "ApporteurTransmission",
     motif:
       "table sans écrivain : contacts transmis ; le lot qui l'écrit videra les champs et datera la ligne à l'effacement.",
-  },
-  {
-    // Espace client entreprise (ADR 0086, lot L2) : aucun code ne crée d'accès. Le lot qui invite (L4)
-    // doit brancher ici le retrait (`retireMotif: "effacement"`) et la révocation, puis retirer ces trois
-    // exceptions ; `la-fusion-coupe-les-acces-de-l-espace-client.spec.ts` l'y oblige.
-    modele: "EspaceClientMembre",
-    motif:
-      "aucun nom ni adresse dans la ligne (ils sont dans `client_contacts`, pseudonymisé ici) ; aucun " +
-      "accès ne peut encore être créé ; le retrait à l'effacement est livré avec l'invitation (lot L4).",
-  },
-  {
-    modele: "EspaceClientLien",
-    motif:
-      "dates et empreinte d'un jeton, aucune donnée nominative ; aucun lien ne peut encore être créé ; " +
-      "la révocation à l'effacement est livrée avec l'invitation (lot L4).",
-  },
-  {
-    modele: "EspaceClientSession",
-    motif:
-      "dates et empreinte d'un jeton, aucune donnée nominative ; aucune session ne peut encore être " +
-      "ouverte ; la révocation à l'effacement est livrée avec l'invitation (lot L4).",
   },
 ];
 

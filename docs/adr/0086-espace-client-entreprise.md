@@ -105,11 +105,25 @@ La liste blanche contient le programme, avec les conventions dont il est l'annex
 4. **`invite_par` sans clé étrangère** : ce sera un compte de la console (L5) ou un membre Responsable (L10).
 5. **Gardes statiques.** Elles suivent les alias (import, constante, déstructuration, clé calculée, alias de type) et limitent `pieces-visibles.ts` à deux mentions de la lecture nominative. Les imports extérieurs au dossier sont une liste fermée. Angle mort : une valeur passée en paramètre à une fonction.
 
+## Précisions apportées par L4
+
+Les services vivent dans `src/server/espace-client/acces/` (hors du dossier de L1, qui n'a le droit ni à Prisma ni aux e-mails). Le module Edge est `src/server/espace-client/routes.ts`.
+
+1. **Espace fermé = 404 partout.** Le proxy ne lit pas la base. Sans cookie de session, il **réécrit** vers « demander un lien » au lieu de rediriger : la page rendue répond 404 tant que l'espace est éteint, et rien ne trahit qu'il existe.
+2. **Verrou.** Entrée, invitation, redemande et retrait verrouillent d'abord la fiche, comme la fusion (L2). Une entrée pendant un retrait attend sa fin, puis échoue.
+3. **Entrer éteint les autres liens en attente** du même membre.
+4. **Adresse commune à deux membres d'une même fiche** (ajoutée après coup) : aucun lien, on ne sait pas qui demande.
+5. **Plafonds** : 3 liens par membre et par heure, 15 liens redemandés par heure en tout, comptés en base. Par IP : 10 par minute sur le lien et l'entrée, 5 par quart d'heure sur la demande. Par adresse : 5 par heure. Un compteur en panne refuse.
+6. **Trop de demandes pour une adresse** : même réponse que les autres. Le dire apprendrait à un tiers que quelqu'un vient de la saisir.
+7. **Effacement** : la personne effacée perd son accès (`retire_motif = 'effacement'`), rejeu compris ; l'export rend ses accès. La purge du pilote supprime les accès d'essai. Le retrait d'une personne et la suppression manuelle d'une fiche **refusent** proprement si un accès existe, même retiré : c'est la preuve de qui avait accès (12 mois, purge au lot L11a).
+8. **Départ noté** : l'accès est aussi retiré par écrit. « Annuler le départ » ne le rend pas.
+9. **Journal** : un seul point d'appel, `acces/journal.ts`, sans effet jusqu'à M2.
+
 ## À faire aux lots suivants
 
 Ces points ne peuvent pas être tenus par un module pur. Chacun conditionne le lot qui le rencontre.
 
-- **Effacement et suppression (L4, avant le premier membre créé).** La clé vers la personne et la fiche est en RESTRICT : le retrait d'une personne, la suppression manuelle d'une fiche et la purge du pilote échoueraient sur une fiche qui a un membre. Le lot qui crée le premier membre traite ces trois gestes, et branche l'export et l'effacement RGPD. Un test interdit tout créateur d'accès d'ici là.
+- **Catalogue des e-mails (jour de l'ouverture).** Les deux gabarits y restent « en sommeil » (`source: null`) tant que l'interrupteur est éteint ; poser leur émetteur en l'ouvrant.
 - **Rôle relu à chaque requête (L4, L7).** `roleEffectif` doit recevoir un membre relu en base à chaque requête : `retireLe` du membre, `statut`, `partiLe` et `clientId` du contact. Jamais une copie gardée en session. Test d'intégration exigé.
 - **Pièces nominatives (L7).** `documentsNominatifsVisiblesPar` ne doit recevoir que des inscriptions lues avec `inscriptionsVisiblesPar`. Le module les revérifie, et un test prouve que la clause est la même avec ou sans ce filtre. Une garde statique interdit de l'appeler hors de `clausesPiecesPour`.
 - **Périmètre (tous les lots).** `PerimetreClient` ne se construit que par `construirePerimetre`. Une garde statique interdit toute conversion de type vers `PerimetreClient` dans `src`, hors du module. Elle ne voit pas une valeur `any` affectée sans conversion : la relecture reste nécessaire.

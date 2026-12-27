@@ -13,6 +13,7 @@ import { adminPath } from "@/lib/admin-path";
 import { exigerAccesEchanges } from "@/features/dossier-client/acces";
 import { messageAffichable } from "@/features/dossier-client/message-affichable";
 import { avecMessageDeRetour } from "@/features/dossier-client/message-de-retour";
+import { retirerMembresEspaceClient } from "../couper-acces-espace-client";
 import { annulerDepart, noterDepart } from "./depart-personne";
 
 const uuid = z.string().uuid();
@@ -55,6 +56,15 @@ export async function noterDepartFormAction(fd: FormData): Promise<void> {
       maintenant: new Date(),
       acteur,
     });
+    // Espace client (ADR 0086) : l'accès est déjà fermé à la lecture (statut « parti »). On l'écrit
+    // aussi ; un échec ici ne défait pas le départ. « Annuler le départ » ne rend pas l'accès.
+    try {
+      await prisma.$transaction((tx) =>
+        retirerMembresEspaceClient(tx, { contactId }, "contact_parti"),
+      );
+    } catch {
+      console.error("[espace-client] départ noté, retrait de l'accès non écrit");
+    }
     if (issue === "deja") return "Départ déjà noté.";
     return contactFacturation
       ? "Départ noté. C'est le contact de facturation : les factures partent encore à son adresse, désignez un autre contact."

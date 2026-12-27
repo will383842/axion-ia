@@ -102,6 +102,8 @@ const NOMS_TABLES: Readonly<Record<string, string>> = {
   audit_terrain_rapports: "rapport(s) d'audit sur place",
   emails_manuels: "e-mail(s) écrit(s) à la main",
   emails_manuels_pieces_jointes: "pièce(s) jointe(s) d'e-mail(s) écrit(s) à la main",
+  // ADR 0086 : la trace de qui avait accès se garde 12 mois ; elle bloque aussi le retrait d'une personne.
+  espace_client_membres: "accès, en cours ou retiré(s), à l'espace client",
 };
 
 const nomTable = (t: string) => NOMS_TABLES[t.replace(/"/g, "")] ?? `table ${t}`;
