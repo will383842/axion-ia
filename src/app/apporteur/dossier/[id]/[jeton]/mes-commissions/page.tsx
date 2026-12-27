@@ -15,6 +15,7 @@ import { notFound } from "next/navigation";
 import { lireDossierOuAccueil } from "@/app/apporteur/dossier/[id]/[jeton]/lire-dossier-ou-accueil";
 import { espaceV10Pour } from "@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10";
 import { lireEspaceCommissions } from "@/features/apporteurs-reseau/espace-commissions";
+import type { CommissionVue } from "@/features/apporteurs-reseau/espace-commissions-assemblage";
 import { mesCommissionsActive } from "@/features/apporteurs-reseau/interrupteur-mes-commissions";
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 import { relevesDeLEspace } from "@/features/apporteurs-reseau/releve-mensuel/espace";
@@ -22,7 +23,7 @@ import { relevesDeLEspace } from "@/features/apporteurs-reseau/releve-mensuel/es
 import { Coquille, EcranEtat } from "../Coquille";
 import { TEXTES } from "../textes";
 import { VueMesCommissions } from "../_vues/VueMesCommissions";
-import { VueMesCommissionsV10 } from "../_v10/VueMesCommissionsV10";
+import { lireChallengesDesCommissions, VueMesCommissionsV10 } from "../_v10/VueMesCommissionsV10";
 
 export const dynamic = "force-dynamic";
 
@@ -54,9 +55,12 @@ export default async function MesCommissionsPage({
   if (!dossier || !peutLireSesPieces(dossier)) notFound();
 
   const base = `/apporteur/dossier/${dossier.id}/${jeton}`;
+  // Identifiant de la commission de chaque ligne, gardé côté serveur (lot 5-E8).
+  const lignes = new Map<CommissionVue, string>();
   const vue = await lireEspaceCommissions(
     { id: dossier.id, regimeTva: dossier.regimeTva },
     new Date(),
+    lignes,
   );
   // Seuls les relevés ENVOYÉS apparaissent ; la phrase d'annonce attend un premier relevé reçu.
   const releves = await relevesDeLEspace(dossier.id);
@@ -72,6 +76,7 @@ export default async function MesCommissionsPage({
         vue={vue}
         releves={releves}
         sousContrat={sousContrat}
+        challenges={await lireChallengesDesCommissions(dossier.id, lignes)}
       />
     );
   return (
