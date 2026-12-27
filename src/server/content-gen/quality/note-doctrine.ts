@@ -12,7 +12,8 @@ const OFFRE_IA =
 /** Offres de la maison citées sans « IA » : le mot de prix, « HT » ou l'article les désigne. */
 const OFFRE_SANS_IA =
   /\b(?:accompagnements?|automatisations?|mises? en place)\b[^,;]*?\b(?:coute(?:nt)?|(?:est|sont) facture(?:e|s|es)?|demarre\w*|a partir de|ht|ttc|tarifs?)\b/;
-const OFFRE_COURANTE = /\b(?:ateliers?|interventions?|forfaits?)\b/;
+const OFFRE_COURANTE =
+  /\b(?:ateliers?|interventions?|forfaits?|missions?|prestations?|programmes?|conferences?|diagnostics?|seminaires?|offres?)\b/;
 const OFFRE_COURANTE_DESIGNEE =
   /\b(?:notre|nos)\s+(?:ateliers?|interventions?|forfaits?)\b|\bl'(?:atelier|intervention)\s+(?:coute|demarre|est (?:facture|propose|a)e?)\b/;
 /** Une phrase qui continue la précédente : « Il coûte… », « Le prix est de… », « Comptez… ». */
@@ -20,6 +21,11 @@ const SUITE =
   /^(?:comptez|a partir de|(?:ils?|elles?|cela|ca|celui-ci|celle-ci|le tout)\s+(?:vous\s+)?(?:coute(?:nt)?|revient|demarre\w*|commence\w*|(?:est|sont) (?:facture|propose|a)(?:e|s|es)?)|(?:(?:le|les|son|leur)\s+)?(?:prix|tarifs?|couts?)\s*(?:est|sont|demarre\w*|commence\w*|:))(?!\w)/;
 /** « Tarif : 3 500 € HT », « Prix : 3 500 € HT » : un prix affiché sans dire de quoi. */
 const PRIX_NU = /^(?:tarifs?|prix)\s*(?:[:;=]|a partir de|des\b)/;
+/** « Budget : 3 500 € HT », « Dès 900 € HT par mois » : même chose, si « HT » le confirme. */
+const PRIX_NU_HT = /^(?:(?:investissement|budget)\s*[:;=]|(?:a partir de|des)\s+\d).*\bht\b/;
+/** « Contrairement aux agences, », « sous le marché » : le tiers sert à comparer, le prix est le nôtre. */
+const COMPARAISON =
+  /\b(?:contrairement a(?:ux?)?|a la difference d(?:es?|u)|par rapport a(?:ux?)?|face a(?:ux?)?|moins cher(?:e|s|es)? qu[e']|(?:en )?dessous d(?:es?|u)|sous|sans)\s[^,;:.]*/g;
 /** Le prix est celui d'un autre, ou d'un exemple annoncé comme tel. */
 const TIERS =
   /\b(?:prestataires?|cabinets?|consultants?|agences?|concurrents?|confreres?|fournisseurs?|editeurs?|organismes?|marches?|exemples?|imagin(?:ons|ez)|suppos(?:ons|ez))\b|\b(?:logiciels?|outils?|abonnements?|licences?)\s+(?:[\w-]+\s+)?(?:d'|de\s+)/;
@@ -28,7 +34,7 @@ const PAS_UN_PRIX =
   /\b(?:economi|gagn|gain|recuper|rapport(?:e|er|ent)\b|perd|perte|amende|sanction|chiffres? d'affaires|subvention|salaire|marge)/;
 const MOT_DE_PRIX =
   /\b(?:ht|ttc|prix|tarifs?|cout\w*|comptez|devis|factur(?:e|ons|ee|ees)|a partir de|demarre\w*)\b/;
-const MONTANT = /(\d[\d\s.]*(?:,\d{1,2})?)\s*(k)?\s*(?:€|euros?\b|eur\b)/g;
+const MONTANT = /(\d[\d\s.]{0,14}(?:,\d{1,2})?)\s*(k)?\s*(?:€|euros?\b|eur\b)/g;
 
 /** Un montant hors grille est-il écrit ici ? Les chiffres collés (« 3500 € ») comptent aussi. */
 function citeUnMontantHorsGrille(phrase: string): boolean {
@@ -57,17 +63,22 @@ function prixDUneOffre(phrase: string, precedente: string): boolean {
   // « Combien coûte un audit ? » « 3 500 €. » : la réponse se lit avec sa question.
   // « Nous réalisons un audit IA. Il coûte 3 500 €. » : le prix se lit avec l'offre nommée avant.
   const suite = SUITE.test(phrase) && !nommeUneOffre(phrase) && nommeUneOffre(precedente);
-  const t = precedente.endsWith("?") || suite ? `${precedente} ${phrase}` : phrase;
-  if (TIERS.test(t)) return false;
+  // « Un artisan facture 80 €. » après une question : une phrase qui a son propre sujet.
+  const reponse = precedente.endsWith("?") && (!/^une?\s/.test(phrase) || /\bht\b/.test(phrase));
+  const t = reponse || suite ? `${precedente} ${phrase}` : phrase;
+  if (TIERS.test(t.replace(COMPARAISON, " "))) return false;
   if (PAS_UN_PRIX.test(t) && !MOT_DE_PRIX.test(t)) return false;
-  return nommeUneOffre(t) || PRIX_NU.test(phrase);
+  return nommeUneOffre(t) || PRIX_NU.test(phrase) || PRIX_NU_HT.test(phrase);
 }
 
 /** Tous les textes de la sortie, dans l'ordre (corps, FAQ, encadrés…). */
 function textes(valeur: unknown): string[] {
   if (typeof valeur === "string") return [valeur];
   if (valeur === null || typeof valeur !== "object") return [];
-  return Object.values(valeur).flatMap(textes);
+  const { bodyText, ...reste } = valeur as Record<string, unknown>;
+  // `bodyText` recopie le corps en collant l'intertitre à la phrase suivante : le HTML suffit.
+  const corpsHtml = typeof reste.bodyHtml === "string" && reste.bodyHtml.trim() !== "";
+  return Object.values(corpsHtml ? reste : { ...reste, bodyText }).flatMap(textes);
 }
 
 /** Une ligne de tableau se lit d'un bloc, avec la ligne d'en-tête si elle ne nomme pas l'offre. */
