@@ -18,6 +18,9 @@ const h = vi.hoisted(() => ({
   rdv: true,
   carte: null as string | null,
 }));
+vi.mock("@/features/apporteurs-reseau/supports/affiche-journee-ia-donnees", () => ({
+  afficheJourneeIaActive: async () => true,
+}));
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/prisma", () => ({
   prisma: { apporteurAvenant: { findFirst: vi.fn(async () => h.avenant) } },

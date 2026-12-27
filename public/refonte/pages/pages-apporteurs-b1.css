@@ -1,0 +1,480 @@
+/*
+ * Gabarits Guide, Question, Comparatif et Sommaire des pages apporteurs (lot 0b1). Une section par gabarit.
+ * Toutes les règles sous `.p27 .aa`, aucune couleur écrite ici, aucune taille de caractères hors `--aa-t-*`.
+ */
+
+/* ---- Commun à ces quatre gabarits ---- */
+.p27 .aa .aa-b1-grande-ic {
+  flex: none;
+  width: 40px;
+  height: 40px;
+}
+.p27 .aa .aa-b1-geante {
+  width: clamp(56px, 6vw, 96px);
+  height: clamp(56px, 6vw, 96px);
+}
+/* Tableau du bloc commun (au plus étroit) : rien ne sort de la page. */
+.p27 .aa .aa-table {
+  table-layout: fixed;
+}
+.p27 .aa .aa-table th,
+.p27 .aa .aa-table td {
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+.p27 .aa .aa-b1-sceau {
+  display: grid;
+  place-items: center;
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: var(--color-terracotta);
+  color: var(--color-paper);
+}
+
+/* ---- Guide : un trajet ---- */
+.p27 .aa--guide .aa-hero {
+  background: var(--color-sand);
+}
+.p27 .aa--guide .aa-b1-iti {
+  position: relative;
+  display: grid;
+  gap: 8px;
+  padding: clamp(16px, 2vw, 32px);
+  min-width: 0;
+}
+.p27 .aa--guide .aa-b1-tache {
+  position: absolute;
+  inset: 8% 4% 8% 14%;
+  border-radius: 46% 54% 40% 60%;
+  background: var(--color-pep-peche);
+}
+.p27 .aa--guide .aa-b1-iti ol {
+  position: relative;
+  display: grid;
+  gap: 14px;
+}
+.p27 .aa--guide .aa-b1-iti li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 18px 12px 12px;
+  border-radius: 999px;
+  background: var(--color-paper);
+  font-weight: 700;
+  min-width: 0;
+}
+.p27 .aa--guide .aa-b1-iti li:nth-child(even) {
+  margin-left: clamp(16px, 4vw, 56px);
+}
+.p27 .aa--guide .aa-b1-iti li:nth-child(odd) {
+  margin-right: clamp(16px, 4vw, 56px);
+}
+.p27 .aa--guide .aa-b1-iti b {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--color-terracotta);
+  color: var(--color-paper);
+}
+.p27 .aa--guide .aa-b1-arrivee {
+  position: relative;
+  justify-self: end;
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: var(--color-pep-safran);
+}
+.p27 .aa--guide .aa-b1-escalier {
+  display: grid;
+  gap: 16px;
+}
+.p27 .aa--guide .aa-b1-escalier li {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  min-width: 0;
+  padding: clamp(1.15rem, 0.9rem + 1vw, 2rem);
+  border-top: 6px solid var(--color-terracotta);
+  border-radius: 0 0 24px 24px;
+  background: var(--color-paper);
+  color: var(--color-fg);
+}
+.p27 .aa--guide .aa-b1-num {
+  font-size: var(--aa-t-h1);
+  font-weight: 800;
+  line-height: 1;
+  color: var(--color-terracotta);
+}
+.p27 .aa--guide .aa-b1-voies {
+  display: grid;
+  gap: 24px;
+}
+.p27 .aa--guide .aa-b1-voie {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+  min-width: 0;
+  padding: clamp(1.25rem, 1rem + 2vw, 3rem);
+  border-radius: 40px;
+  background: var(--color-paper);
+  color: var(--color-fg);
+}
+.p27 .aa--guide .aa-b1-voie + .aa-b1-voie {
+  background: var(--color-mocha);
+  color: var(--color-mocha-fg);
+}
+.p27 .aa--guide .aa-b1-voie ul {
+  display: grid;
+  gap: 12px;
+}
+.p27 .aa--guide .aa-b1-voie li {
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--color-border-strong);
+}
+.p27 .aa--guide .aa-b1-offre {
+  display: grid;
+  gap: 24px;
+  justify-items: start;
+}
+
+/* ---- Question : la réponse en grand ---- */
+.p27 .aa--question .aa-hero {
+  background: var(--color-pep-peche);
+}
+.p27 .aa--question .aa-b1-reponse {
+  font-size: var(--aa-t-h3);
+  padding: clamp(1rem, 0.8rem + 1vw, 1.75rem);
+  border-left: 8px solid var(--color-terracotta);
+  border-radius: 8px 24px 24px 8px;
+  background: var(--color-paper);
+  color: var(--color-fg);
+}
+.p27 .aa--question .aa-b1-enigme,
+.p27 .aa--question .aa-b1-fiche {
+  display: grid;
+  gap: 16px;
+  justify-items: center;
+  align-content: center;
+  min-width: 0;
+}
+.p27 .aa--question .aa-b1-dessin {
+  display: block;
+  width: 100%;
+  max-width: 380px;
+  height: auto;
+}
+.p27 .aa--question .aa-b1-d-fond {
+  fill: var(--color-paper);
+}
+.p27 .aa--question .aa-b1-d-safran {
+  fill: var(--color-pep-safran);
+}
+.p27 .aa--question .aa-b1-d-trait {
+  fill: none;
+  stroke: var(--color-terracotta);
+  stroke-width: 30;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.p27 .aa--question .aa-b1-d-point {
+  fill: var(--color-mocha);
+}
+.p27 .aa--question .aa-b1-etiquettes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.p27 .aa--question .aa-b1-etiquettes li {
+  padding: 0.4rem 0.9rem;
+  border-radius: 999px;
+  background: var(--color-mocha);
+  color: var(--color-mocha-fg);
+  font-weight: 700;
+}
+.p27 .aa--question .aa-b1-fiche {
+  justify-items: start;
+  padding: clamp(1.5rem, 1rem + 2vw, 3rem);
+  border-radius: 8px 40px 40px 8px;
+  border-left: 16px solid var(--color-mocha);
+  background: var(--color-paper);
+}
+.p27 .aa--question .aa-b1-terme {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: var(--aa-t-h1);
+  line-height: 1.05;
+  color: var(--color-terracotta);
+}
+.p27 .aa--question .aa-b1-lignes {
+  width: 100%;
+  height: 96px;
+  background: repeating-linear-gradient(
+    var(--color-sand-deep) 0 10px,
+    var(--color-paper) 10px 24px
+  );
+  border-radius: 6px;
+}
+.p27 .aa--question .aa-b1-tuiles {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.p27 .aa--question .aa-b1-tuiles li {
+  display: grid;
+  gap: 14px;
+  align-content: start;
+  min-width: 0;
+  padding: clamp(1.15rem, 0.9rem + 1vw, 2rem);
+  border-radius: 40px 8px;
+  background: var(--color-paper);
+  color: var(--color-terracotta);
+}
+.p27 .aa--question .aa-b1-tuiles span {
+  color: var(--color-fg);
+  font-weight: 700;
+}
+.p27 .aa--question .aa-b1-dico .aa-def {
+  gap: 20px;
+  max-width: 72ch;
+}
+
+/* ---- Comparatif : face à face ---- */
+.p27 .aa--comparatif .aa-b1-nuit {
+  background: var(--color-mocha);
+  color: var(--color-mocha-fg);
+}
+.p27 .aa--comparatif .aa-b1-nuit :focus-visible {
+  outline-color: var(--color-terracotta-on-mocha);
+}
+.p27 .aa--comparatif .aa-b1-nuit .aa-acc {
+  color: var(--color-terracotta-on-mocha);
+}
+.p27 .aa--comparatif .aa-b1-nuit .aa-fil ol,
+.p27 .aa--comparatif .aa-b1-nuit .aa-maj {
+  color: var(--color-mocha-fg);
+}
+.p27 .aa--comparatif .aa-b1-duel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: stretch;
+  gap: 8px;
+  min-width: 0;
+}
+.p27 .aa--comparatif .aa-b1-cote {
+  display: grid;
+  gap: 16px;
+  justify-items: center;
+  align-content: center;
+  min-width: 0;
+  padding: clamp(12px, 2vw, 32px) 8px;
+  border-radius: 200px 200px 24px 24px;
+  background: var(--color-paper);
+  color: var(--color-terracotta);
+  text-align: center;
+}
+.p27 .aa--comparatif .aa-b1-cote p {
+  color: var(--color-fg);
+  font-weight: 800;
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}
+.p27 .aa--comparatif .aa-b1-cote--b {
+  background: var(--color-pep-peche);
+}
+.p27 .aa--comparatif .aa-b1-pivot {
+  align-self: center;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--color-terracotta);
+  color: var(--color-paper);
+}
+.p27 .aa--comparatif .aa-b1-face {
+  display: block;
+  width: 100%;
+  color: var(--color-fg);
+}
+.p27 .aa--comparatif .aa-b1-face thead,
+.p27 .aa--comparatif .aa-b1-face tbody {
+  display: grid;
+  gap: 12px;
+}
+.p27 .aa--comparatif .aa-b1-face thead {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.p27 .aa--comparatif .aa-b1-face tr {
+  display: grid;
+  gap: 4px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.p27 .aa--comparatif .aa-b1-face th,
+.p27 .aa--comparatif .aa-b1-face td {
+  display: block;
+  min-width: 0;
+  padding: 16px 20px;
+  border-radius: 20px;
+  text-align: left;
+  background: var(--color-paper);
+}
+.p27 .aa--comparatif .aa-b1-face tbody th {
+  background: var(--color-mocha);
+  color: var(--color-mocha-fg);
+  text-align: center;
+}
+.p27 .aa--comparatif .aa-b1-qui {
+  display: block;
+  font-size: var(--aa-t-etiquette);
+  font-weight: 800;
+  color: var(--color-terracotta);
+}
+.p27 .aa--comparatif .aa-b1-feuillet .aa-texte {
+  max-width: none;
+  padding: clamp(1.25rem, 1rem + 2vw, 3rem);
+  border-radius: 8px;
+  border-top: 10px solid var(--color-terracotta);
+  background: var(--color-paper);
+  color: var(--color-fg);
+}
+
+/* ---- Sommaire : mosaïque ---- */
+.p27 .aa--sommaire .aa-b1-mosaique {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: minmax(120px, auto);
+  min-width: 0;
+}
+.p27 .aa--sommaire .aa-b1-mosaique li {
+  display: grid;
+  gap: 12px;
+  align-content: space-between;
+  min-width: 0;
+  padding: 20px;
+  border-radius: 24px;
+  background: var(--color-sand-deep);
+  font-weight: 800;
+  hyphens: auto;
+}
+.p27 .aa--sommaire .aa-b1-mosaique li:nth-child(1) {
+  grid-row: span 2;
+  background: var(--color-terracotta);
+  color: var(--color-paper);
+}
+/* Deux ou quatre tuiles : la dernière remplit la case qui resterait vide. */
+.p27 .aa--sommaire .aa-b1-mosaique li:nth-child(2):last-child {
+  grid-row: span 2;
+}
+.p27 .aa--sommaire .aa-b1-mosaique li:nth-child(4):last-child {
+  grid-column: 1 / -1;
+}
+.p27 .aa--sommaire .aa-b1-mosaique li:nth-child(4) {
+  background: var(--color-mocha);
+  color: var(--color-mocha-fg);
+}
+.p27 .aa--sommaire .aa-b1-mosaique li:nth-child(3) {
+  background: var(--color-pep-safran);
+  color: var(--color-ink);
+}
+.p27 .aa--sommaire .aa-b1-themes {
+  display: grid;
+  gap: 32px;
+}
+.p27 .aa--sommaire .aa-b1-theme {
+  display: grid;
+  gap: 16px;
+  padding-top: 24px;
+  border-top: 3px solid var(--color-mocha);
+}
+.p27 .aa--sommaire .aa-b1-theme ul {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.p27 .aa--sommaire .aa-b1-theme a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 100%;
+  padding: 20px;
+  border-radius: 20px;
+  background: var(--color-paper);
+  color: var(--color-fg);
+  font-weight: 800;
+  text-decoration: none;
+}
+
+/* ---- Largeurs ---- */
+@media (min-width: 760px) {
+  .p27 .aa--guide .aa-b1-voies {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .p27 .aa--guide .aa-b1-offre {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+  }
+  .p27 .aa--question .aa-b1-tuiles {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .p27 .aa--comparatif .aa-b1-face tr {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 3fr) minmax(0, 5fr);
+    align-items: stretch;
+  }
+  .p27 .aa--comparatif .aa-b1-face tbody th {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: center;
+  }
+  .p27 .aa--comparatif .aa-b1-face tbody td:first-of-type {
+    grid-column: 1;
+    grid-row: 1;
+    text-align: right;
+  }
+  .p27 .aa--comparatif .aa-b1-face tbody td:last-of-type {
+    grid-column: 3;
+    grid-row: 1;
+  }
+  .p27 .aa--sommaire .aa-b1-theme {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+  }
+  .p27 .aa--sommaire .aa-b1-theme ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 900px) {
+  .p27 .aa--question .aa-b1-magazine > .p27-in {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 48px;
+    align-items: start;
+  }
+}
+@media (min-width: 1000px) {
+  .p27 .aa--guide .aa-b1-escalier {
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+  .p27 .aa--guide .aa-b1-escalier li:nth-child(2) {
+    margin-top: 32px;
+  }
+  .p27 .aa--guide .aa-b1-escalier li:nth-child(3) {
+    margin-top: 64px;
+  }
+  .p27 .aa--guide .aa-b1-escalier li:nth-child(n + 4) {
+    margin-top: 96px;
+  }
+}
