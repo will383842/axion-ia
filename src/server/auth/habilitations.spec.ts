@@ -39,7 +39,11 @@ vi.mock("@/lib/prisma", () => {
         cle === "then" || typeof cle === "symbol" ? undefined : piege(`${chemin}.${cle}`),
       apply: () => {
         h.base.push(chemin);
-        throw new Error("BASE_TOUCHEE");
+        // Comme Prisma : une promesse rejetée, jamais un jet immédiat (sinon, dans un `Promise.all`,
+        // les lectures déjà lancées restent sans personne pour recevoir leur erreur).
+        const refusee = Promise.reject(new Error("BASE_TOUCHEE"));
+        refusee.catch(() => {});
+        return refusee;
       },
     });
   return { prisma: piege("prisma") };
@@ -488,6 +492,7 @@ beforeEach(() => {
     "CHALLENGES_ANNONCE",
     "CHALLENGES_CONSOLE",
     "CHALLENGES_ESPACE",
+    "CHALLENGES_PALIERS",
     "CHALLENGES_PRIMES",
     "CHANGEMENT_IBAN",
     "COMMISSION_TEST",
