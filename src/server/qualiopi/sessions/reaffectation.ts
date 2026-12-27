@@ -10,6 +10,11 @@
  * Chaque fonction s'appelle DANS la transaction de l'écriture : elle pose d'abord le verrou de
  * ligne, puis lit. Un refus est une phrase affichée telle quelle à l'écran ; `null` = permis.
  *
+ * ⚠️ Futur espace client : une facture de place (`FactureFormation.enrollmentId`) ne se montre PAS à
+ * l'entreprise au seul motif que l'inscription est la sienne. Après un avoir d'annulation total,
+ * l'inscription a pu changer de main et garder les factures de l'ancienne entreprise. La visibilité
+ * devra comparer le SIREN de `destinataireSiret` à celui de l'entreprise connectée.
+ *
  * Module sans `"use server"` : ce n'est pas un point d'entrée HTTP.
  */
 
@@ -28,7 +33,7 @@ const TYPES_NOMINATIFS = [
 ] as const satisfies readonly DocumentType[];
 
 const REFUS_FACTURE =
-  "Une facture est déjà émise pour cette place. Annulez-la par un avoir avant de changer d'entreprise.";
+  "Une facture est déjà émise pour cette place. Annulez-la par un avoir total (hors geste commercial) avant de changer d'entreprise.";
 const REFUS_PIECE =
   "Une attestation ou un certificat est déjà émis pour cette place. Annulez cette pièce avant de changer d'entreprise.";
 const REFUS_SANS_CLIENT =
@@ -45,6 +50,32 @@ function pieceValable(d: { metadata: unknown }): boolean {
   // Filtré ici et pas en SQL : `NOT (metadata->'specimen' = true)` écarterait aussi les pièces
   // sans la clé (NULL), c'est-à-dire presque toutes.
   return (d.metadata as { specimen?: unknown } | null)?.specimen !== true;
+}
+
+/**
+ * Les factures VIVANTES d'une place : ni annulées, ni entièrement couvertes par des avoirs
+ * d'annulation (`factureVivante`, la définition partagée du dépôt). Un avoir de geste commercial
+ * (`gesteCommercial`) rend de l'argent sans annuler la vente : il n'est pas compté, donc ne libère
+ * rien. Une seule réponse pour deux questions : peut-on changer l'employeur, peut-on refacturer.
+ */
+export async function facturesVivantesDeLaPlace(
+  tx: Pick<Tx, "factureFormation">,
+  enrollmentId: string,
+): Promise<Array<{ numero: string; destinataireSiret: string | null }>> {
+  const factures = await tx.factureFormation.findMany({
+    where: { enrollmentId, avoirDeId: null },
+    orderBy: { createdAt: "asc" },
+    select: {
+      numero: true,
+      statut: true,
+      montantHtCents: true,
+      destinataireSiret: true,
+      avoirs: { select: { statut: true, montantHtCents: true, gesteCommercial: true } },
+    },
+  });
+  return factures.filter((f) =>
+    factureVivante({ ...f, avoirs: f.avoirs.filter((a) => !a.gesteCommercial) }),
+  );
 }
 
 /**
@@ -77,17 +108,7 @@ export async function refusChangementEmployeur(
 ): Promise<string | null> {
   if (nouveau === inscription.clientId) return null;
 
-  const factures = await tx.factureFormation.findMany({
-    where: { enrollmentId, avoirDeId: null },
-    select: {
-      statut: true,
-      montantHtCents: true,
-      destinataireSiret: true,
-      avoirs: { select: { statut: true, montantHtCents: true } },
-    },
-  });
-  // Ni annulée, ni entièrement rectifiée par un avoir : la définition partagée du dépôt.
-  const bloquantes = factures.filter(factureVivante);
+  const bloquantes = await facturesVivantesDeLaPlace(tx, enrollmentId);
 
   if (inscription.clientId === null && nouveau !== null) {
     // Renseigner l'employeur d'une place qui n'en avait pas ne retire rien à personne, si les

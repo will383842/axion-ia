@@ -49,12 +49,22 @@ import {
   emettreFaitFacture,
   transactionFaitFacturation,
 } from "@/server/partners-sync/producteurs/facturation";
-import { verrouillerInscription } from "@/server/qualiopi/sessions/reaffectation";
+import {
+  facturesVivantesDeLaPlace,
+  verrouillerInscription,
+} from "@/server/qualiopi/sessions/reaffectation";
 
 type ActionResult<T> = { data: T } | { error: string };
 
 /** L'employeur de la place a changé entre la lecture et l'émission. */
 class EmployeurChange extends Error {}
+
+/** Une facture vivante de la place est apparue entre la lecture et l'émission. */
+class DejaFacturee extends Error {}
+
+const refusDejaFacturee = (vivantes: ReadonlyArray<{ numero: string }>): string =>
+  `Cette inscription est déjà facturée (${vivantes.map((f) => f.numero).join(", ")}). ` +
+  "Pour refacturer, annulez d'abord cette facture par un avoir total (hors geste commercial).";
 
 const schema = z.object({ enrollmentId: z.string().uuid() });
 
@@ -152,24 +162,13 @@ export async function genererFactureParInscriptionAction(
   });
   if (!readiness.ok) return { error: `Facture impossible : ${readiness.raison}` };
 
-  // 🔴 Anti-DOUBLE ÉMISSION : une inscription déjà facturée (facture non annulée)
-  // ne doit pas en générer une seconde — chacune consomme un NUMÉRO LÉGAL et
-  // facturerait le participant deux fois. Une facture annulée autorise une réémission.
-  // ⚠️ LIMITE : cette garde applicative (lecture puis écriture, hors transaction)
-  // ferme le DOUBLE-CLIC séquentiel mais PAS une course concurrente stricte (deux
-  // requêtes simultanées lisent `null` avant que l'une commite). La fermeture
-  // complète exige un INDEX UNIQUE PARTIEL Postgres sur `enrollment_id WHERE statut
-  // <> 'annulee'` — migration + confirmation métier (une inscription a-t-elle
-  // toujours au plus UNE facture active ?). Voir _AUDIT/QUALIOPI-RESTE-WILL-2026-07-24.md.
-  const dejaFacturee = await prisma.factureFormation.findFirst({
-    where: { enrollmentId: enrollment.id, statut: { not: "annulee" } },
-    select: { numero: true },
-  });
-  if (dejaFacturee !== null) {
-    return {
-      error: `Cette inscription est déjà facturée (${dejaFacturee.numero}). Annulez la facture existante avant d'en émettre une nouvelle.`,
-    };
-  }
+  // 🔴 Anti-DOUBLE ÉMISSION : une place qui porte une facture vivante n'en reçoit pas une seconde
+  // (chacune consomme un NUMÉRO LÉGAL et facturerait le participant deux fois). Annulée, ou
+  // couverte par un avoir d'annulation total, elle laisse la place refacturable.
+  // Ce premier contrôle évite un travail inutile ; celui qui FAIT FOI est refait plus bas, dans la
+  // transaction et sous le verrou de l'inscription : deux clics simultanés y passent un par un.
+  const dejaFacturee = await facturesVivantesDeLaPlace(prisma, enrollment.id);
+  if (dejaFacturee.length > 0) return { error: refusDejaFacturee(dejaFacturee) };
 
   // 🔴 La subrogation décide de QUI est facturé, pas seulement de qui paie.
   // Sans elle, l'OPCO rembourse son adhérent : la facture va à l'entreprise.
@@ -271,6 +270,10 @@ export async function genererFactureParInscriptionAction(
           // l'employeur est toujours le même. Sinon la facture de l'un suivrait la place de l'autre.
           const actuelle = await verrouillerInscription(tx, enrollment.id);
           if (actuelle?.clientId !== enrollment.clientId) throw new EmployeurChange();
+          // Le numéro alloué plus haut n'est qu'un « prochain numéro » lu : refuser ici n'en
+          // consomme aucun et ne laisse pas de trou dans la série.
+          const vivantes = await facturesVivantesDeLaPlace(tx, enrollment.id);
+          if (vivantes.length > 0) throw new DejaFacturee(refusDejaFacturee(vivantes));
           const creee = await tx.factureFormation.create({
             data: {
               numero,
@@ -310,6 +313,7 @@ export async function genererFactureParInscriptionAction(
           "L'entreprise de cette place vient de changer. Rechargez la page, puis relancez la facture.",
       };
     }
+    if (err instanceof DejaFacturee) return { error: err.message };
     return { error: "Erreur lors de la création de la facture." };
   }
 

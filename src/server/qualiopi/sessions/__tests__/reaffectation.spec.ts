@@ -16,7 +16,7 @@ const FACTURE = {
   statut: "emise",
   montantHtCents: 1000,
   destinataireSiret: "73282932000074",
-  avoirs: [] as Array<{ statut: string; montantHtCents: number }>,
+  avoirs: [] as Array<{ statut: string; montantHtCents: number; gesteCommercial?: boolean }>,
 };
 
 function fausseTx(p: {
@@ -61,10 +61,17 @@ describe("refusChangementEmployeur", () => {
 
   it("une facture vivante bloque et dit quoi faire ; un avoir total la libère", async () => {
     expect(await changer({ factures: [FACTURE] }, "a", "b")).toBe(
-      "Une facture est déjà émise pour cette place. Annulez-la par un avoir avant de changer d'entreprise.",
+      "Une facture est déjà émise pour cette place. Annulez-la par un avoir total (hors geste commercial) avant de changer d'entreprise.",
     );
     const rectifiee = { ...FACTURE, avoirs: [{ statut: "emise", montantHtCents: -1000 }] };
     expect(await changer({ factures: [rectifiee] }, "a", "b")).toBeNull();
+  });
+
+  it("un avoir de geste commercial ne libère pas, même s'il couvre tout", async () => {
+    const geste = { statut: "emise", montantHtCents: -1000, gesteCommercial: true };
+    expect(await changer({ factures: [{ ...FACTURE, avoirs: [geste] }] }, "a", "b")).toMatch(
+      /facture/,
+    );
   });
 
   it("une pièce bloque, un spécimen non, quelle que soit la forme de metadata", async () => {

@@ -105,11 +105,14 @@ const donneesFacture = (
     statut?: "brouillon" | "emise" | "annulee";
     ht?: number;
     avoirDeId?: string;
+    geste?: boolean;
   } = {},
 ) => ({
   numero: suivant(),
   sessionId: e.sessionId,
-  ...(p.avoirDeId ? { avoirDeId: p.avoirDeId } : { enrollmentId: e.id }),
+  ...(p.avoirDeId
+    ? { avoirDeId: p.avoirDeId, gesteCommercial: p.geste === true }
+    : { enrollmentId: e.id }),
   destinataire: "entreprise" as const,
   destinataireNom: "Entreprise d'essai",
   destinataireSiret: p.siret ?? null,
@@ -420,6 +423,83 @@ describe("changer l'entreprise d'une place", () => {
     expect(
       await prisma.factureFormation.findFirstOrThrow({ where: { enrollmentId: e.id } }),
     ).toMatchObject({ destinataireSiret: `${SIREN_B}00013`, statut: "emise" });
+  });
+});
+
+describe("refacturer une place", () => {
+  const facturer = (enrollmentId: string) => genererFactureParInscriptionAction({ enrollmentId });
+  const facturesDe = (enrollmentId: string) =>
+    prisma.factureFormation.findMany({ where: { enrollmentId }, orderBy: { createdAt: "asc" } });
+
+  async function placeFacturable() {
+    const e = await inscription(await session({ inter: true, clientId: null }), ids.a);
+    await prisma.enrollment.update({
+      where: { id: e.id },
+      data: { financementType: "direct", montantHtCents: 50_000 },
+    });
+    return e;
+  }
+
+  async function avecAvoir(p: { ht: number; geste?: boolean }) {
+    const e = await placeFacturable();
+    expect(await facturer(e.id)).toHaveProperty("data");
+    const [origine] = await facturesDe(e.id);
+    await facture(e, { avoirDeId: origine!.id, ...p });
+    return e;
+  }
+
+  it("avoir d'annulation total : l'entreprise change, puis la place se refacture à son nom", async () => {
+    const e = await avecAvoir({ ht: -50_000 });
+    expect(
+      await setEnrollmentFinancementAction({ enrollmentId: e.id, clientId: ids.b }),
+    ).toHaveProperty("data");
+    expect(await facturer(e.id)).toHaveProperty("data");
+    const factures = await facturesDe(e.id);
+    expect(factures.map((f) => f.destinataireSiret)).toEqual([
+      `${SIREN_A}00013`,
+      `${SIREN_B}00013`,
+    ]);
+    // La nouvelle facture est vivante : pas de troisième.
+    expect(await facturer(e.id)).toEqual({ error: expect.stringContaining(factures[1]!.numero) });
+  });
+
+  it.each([
+    ["partiel", { ht: -49_999 }],
+    ["total de geste commercial", { ht: -50_000, geste: true }],
+  ])("avoir %s : ni refacturation, ni changement d'entreprise", async (_n, avoir) => {
+    const e = await avecAvoir(avoir);
+    expect(await facturer(e.id)).toEqual({ error: expect.stringMatching(/déjà facturée/) });
+    expect(await setEnrollmentFinancementAction({ enrollmentId: e.id, clientId: ids.b })).toEqual({
+      error: expect.stringMatching(/facture.*avoir/i),
+    });
+    expect(await facturesDe(e.id)).toHaveLength(1);
+  });
+
+  it("COURSE : deux clics simultanés → une facture, un numéro", async () => {
+    const e = await placeFacturable();
+    // Les deux clics ont passé le premier contrôle quand la barrière s'ouvre.
+    let arrives = 0;
+    let ouvrir!: () => void;
+    const barriere = new Promise<void>((r) => (ouvrir = r));
+    h.pendantEmission = async () => {
+      if (++arrives === 2) ouvrir();
+      await barriere;
+    };
+    const resultats = await Promise.all([facturer(e.id), facturer(e.id)]);
+    expect(arrives).toBe(2);
+    const factures = await facturesDe(e.id);
+    expect(factures).toHaveLength(1);
+    expect(resultats.filter((r) => "data" in r)).toHaveLength(1);
+    expect(resultats.filter((r) => "error" in r)).toEqual([
+      { error: expect.stringContaining(`déjà facturée (${factures[0]!.numero})`) },
+    ]);
+    // Le refus n'a pas entamé la série : la facture suivante porte le numéro d'après.
+    h.pendantEmission = null;
+    const autre = await placeFacturable();
+    expect(await facturer(autre.id)).toHaveProperty("data");
+    const rang = (numero: string) => Number(numero.split("-").at(-1));
+    const [suivante] = await facturesDe(autre.id);
+    expect(rang(suivante!.numero)).toBe(rang(factures[0]!.numero) + 1);
   });
 });
 
