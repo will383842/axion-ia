@@ -284,11 +284,13 @@ async function rattacher(apporteurId: string): Promise<void> {
     lien.presentateurId === apporteurId ||
     coordonneesCommunes(identite(fiche), identite(presentateur)).length > 0;
   if (!soiMeme && lien.presenteId) return;
-  await prisma.presentationContact.update({
-    where: { id: lien.id },
-    data: soiMeme
-      ? { coupeLe: new Date(), coupeMotif: MOTIF_AUTO_PRESENTATION }
-      : { presenteId: apporteurId },
+  // Conditionné à ce qui a été lu : une demande d'effacement passée entre-temps n'est jamais défaite.
+  await prisma.presentationContact.updateMany({
+    where: { id: lien.id, coupeLe: null, presentateurId: lien.presentateurId },
+    data: {
+      presenteId: apporteurId,
+      ...(soiMeme ? { coupeLe: new Date(), coupeMotif: MOTIF_AUTO_PRESENTATION } : {}),
+    },
   });
 }
 
