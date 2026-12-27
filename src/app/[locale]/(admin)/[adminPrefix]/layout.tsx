@@ -138,7 +138,11 @@ import {
   type ApporteursNavCounts,
 } from "@/server/admin/apporteurs-nav-counts";
 
-import { peutConsulter, peutOuvrirRubriqueApporteurs } from "@/server/auth/habilitations";
+import {
+  peutAgirSurLesApporteurs,
+  peutConsulter,
+  peutOuvrirRubriqueApporteurs,
+} from "@/server/auth/habilitations";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import { prefixeAdminAttendu, segmentConsole } from "@/lib/prefixe-admin";
 import { metadataConsole } from "@/lib/titre-console";
@@ -444,7 +448,9 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
       // Lot 6-D : rien n'est lu ni envoyé pour un rôle à qui la rubrique est fermée.
       apporteursV10?.rubriqueOuverte === false
         ? APPORTEURS_NAV_VIDES
-        : compterApporteursNav().catch(() => APPORTEURS_NAV_VIDES),
+        : compterApporteursNav(new Date(), {
+            contrats: peutAgirSurLesApporteurs(roleSession),
+          }).catch(() => APPORTEURS_NAV_VIDES),
       formateursFreelance
         ? compterFormateursNav({
             dossiers: dossiersEtContrats,

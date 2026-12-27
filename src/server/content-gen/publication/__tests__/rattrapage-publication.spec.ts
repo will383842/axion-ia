@@ -34,7 +34,7 @@ const F = (n: number) =>
     job: {
       contentType: "blog_article",
       createdAt: new Date("2026-12-01"),
-      outputJsonRaw: { title: `T${i}` },
+      outputJsonRaw: { title: `T${i}`, bodyHtml: "<p>Texte neutre.</p>" },
     },
   }));
 
