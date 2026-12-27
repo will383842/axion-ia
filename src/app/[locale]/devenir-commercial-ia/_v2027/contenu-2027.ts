@@ -7,15 +7,20 @@
  * recrutement (jamais sur un support vu par un client).
  */
 import { COMMISSIONS_PUBLIQUES_AFFICHEES } from "@/content/recrutement/commission-publique";
-import { chiffresApporteurs } from "@/components/recrutement/landings/chiffres";
+import {
+  JOURNEES_CARTE_DIX,
+  chiffresApporteurs,
+  commissionPourJournees,
+  tauxMiseEnService,
+} from "@/components/recrutement/landings/chiffres";
 import type { TexteAccent } from "@/components/pages-2027/socle/texte";
 
 export const CLE_PAGE = "landing-apporteurs" as const;
 export const CHEMIN = "/devenir-commercial-ia";
 export const RESERVATION = "/fr/appel/apporteur";
 export const LIBELLE_BOUTON = "Devenir collaborateur Axion-IA.com";
-export const DATE_MAJ_ISO = "2026-12-17";
-export const DATE_MAJ_LISIBLE = "17 décembre 2026";
+export const DATE_MAJ_ISO = "2026-12-27";
+export const DATE_MAJ_LISIBLE = "27 décembre 2026";
 
 const c = chiffresApporteurs();
 /** Vrai tant que la commission de la Journée IA peut s'afficher chiffrée (interrupteur R7). */
@@ -41,6 +46,77 @@ export const HERO = {
   prudence:
     "Le montant perçu dépend uniquement des Journées IA réellement payées : aucun revenu n’est promis.",
   secondaire: "Comment ça marche",
+};
+
+/** Ce que montre une carte : sa condition est DANS la carte, jamais en note. */
+export interface CarteUnOuDix {
+  id: "un" | "dix";
+  titre: string;
+  /** `null` : interrupteur R7 éteint, aucun montant. */
+  montant: string | null;
+  condition: string;
+  mention: string;
+}
+
+const MENTION_CARTE = COMMISSION_VISIBLE
+  ? "À titre indicatif, selon votre contrat"
+  : "Montant détaillé dans votre contrat";
+
+/** Taux des frais de mise en service ; `null` : éteint, ou absent de `pricing.ts`. */
+export const TAUX_MISE_EN_SERVICE = COMMISSION_VISIBLE ? tauxMiseEnService() : null;
+
+export const UN_OU_DIX = {
+  titre: { avant: "Et autour de ", accent: "vous", apres: "\u00a0?" } as TexteAccent,
+  cartes: [
+    {
+      id: "un",
+      titre: "Vous connaissez un dirigeant\u00a0?",
+      montant: COMMISSION_VISIBLE ? COMMISSION : null,
+      condition: COMMISSION_VISIBLE
+        ? "par Journée IA payée par le client"
+        : "Une commission par Journée IA payée par le client",
+      mention: MENTION_CARTE,
+    },
+    {
+      id: "dix",
+      titre: "Vous en connaissez dix\u00a0?",
+      montant: COMMISSION_VISIBLE ? commissionPourJournees(JOURNEES_CARTE_DIX) : null,
+      condition: COMMISSION_VISIBLE
+        ? "pour dix Journées IA payées par les clients"
+        : "Dix commissions pour dix Journées IA payées par les clients",
+      mention: MENTION_CARTE,
+    },
+  ] satisfies CarteUnOuDix[] as ReadonlyArray<CarteUnOuDix>,
+  /** À part des deux cartes : une autre prestation, un autre calcul. */
+  miseEnService: {
+    titre: "Une mise en service ensuite\u00a0?",
+    condition: "du montant HT des frais de mise en service, une fois payés par le client",
+  },
+  regle:
+    "Connaître un dirigeant ne suffit pas\u00a0: sans vente payée par le client, pas de commission.",
+  rythme: {
+    avant: "Une fois par an ou ",
+    fort: "500 fois",
+    apres: "\u00a0: c’est vous qui choisissez.",
+  },
+};
+
+export const PROFILS = {
+  titre: { avant: "Trois ", accent: "profils", apres: ", et le vôtre\u00a0?" } as TexteAccent,
+  cartes: [
+    { titre: "Commerçants", texte: "Des dirigeants poussent la porte de votre commerce." },
+    {
+      titre: "Chefs d’entreprise",
+      texte: "Vos fournisseurs et vos confrères dirigent aussi une entreprise.",
+    },
+    {
+      titre: "Entreprises qui travaillent déjà avec des entreprises",
+      texte: "Vos propres clients peuvent accueillir une Journée IA.",
+    },
+  ],
+  /** Le lien n'est rendu que si le guide est ouvert (`liensComprendre`). */
+  guide: "qui-peut-devenir-apporteur-d-affaires",
+  lien: "Un autre métier\u00a0? Voir à qui cela convient",
 };
 
 export const COMMENT = {
