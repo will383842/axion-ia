@@ -44,7 +44,7 @@ on:
   # 🟢 2026-12-20 (CI-LOT1, PR A) — DOCTRINE REVUE : un brouillon ne paraît JAMAIS vert.
   # Un job unique `brouillon-differe` part sur une PR en brouillon et ANNULE le run
   # (`gh run cancel`) ; Gate A et Gate D SAUTENT aussi en brouillon (condition
-  # `draft == false`), la couverture attend Gate A. Les verdicts gardent leur étape
+  # `draft == false`), la couverture saute aussi en brouillon. Les verdicts gardent leur étape
   # « Refus en brouillon » (filet si le run n'est pas annulé), mais s'écrivent
   # `!cancelled()` et non plus `always()` : un run annulé ne rend plus de verdict inutile.
   # Gain : ~1 500 min-machine par jour et ~278 faux rouges en moins.
@@ -122,7 +122,7 @@ env:
   PNPM_VERSION: 10.33.4
 
 # ─────────────────────────────────────────────────────────────────────────────
-# POURQUOI B ET D N'ATTENDENT PLUS A (2026-08-18) — ET POURQUOI LA COUVERTURE ATTEND A (2026-12-20)
+# POURQUOI B, D ET LA COUVERTURE N'ATTENDENT PAS A (2026-08-18, couverture : 2026-12-27)
 #
 # Les trois portaient `needs: gate-a`. Mesuré sur le run de #717 : A dure
 # 16 min 49, puis C démarre et dure 32 min → 49 min de cycle. En parallèle, le
@@ -135,10 +135,9 @@ env:
 # 🔵 2026-11-27 (CI rapide, PR 1) — le `coupe-circuit` annule le run quand Gate A
 # rougit sur une PR prête. Verrouillé par `coupe-circuit-ne-rend-jamais-vert.spec.ts`.
 #
-# 🟢 2026-12-20 (CI-LOT1) — SEULE la couverture (5 morceaux, ~48 min-machine)
-# attend Gate A : `needs: [portee, gate-a]` et `gate-a.result == 'success'` sur une PR.
-# Une PR dont Gate A est rouge n'allume plus les cinq morceaux pour rien ; le verdict
-# « Gate A · couverture » (`!cancelled()`) rend alors ROUGE, comme avant.
+# 🟢 2026-12-27 — la couverture attendait Gate A depuis le 2026-12-20 (CI-LOT1) pour épargner ses cinq morceaux
+# quand A est rouge. Mesuré : ce choix retardait CHAQUE PR verte de 3,4 min (jusqu'à 6). Elle repart avec les
+# autres ; si A rougit, le `coupe-circuit` annule le run (20 à 30 min-machine perdues, sur les seules PR rouges).
 # ─────────────────────────────────────────────────────────────────────────────
 
 jobs:
@@ -858,8 +857,8 @@ jobs:
   # couverture », qui ne peut être vert que si les cinq morceaux le sont.
   gate-a-couverture-morceau:
     name: Gate A · couverture (morceau ${{ matrix.shard }}/5)
-    # 2026-12-20 (CI-LOT1) : seule la couverture attend Gate A (voir « POURQUOI LA COUVERTURE ATTEND A »).
-    needs: [portee, gate-a]
+    # 2026-12-27 : n'attend plus Gate A (voir « POURQUOI B, D ET LA COUVERTURE N'ATTENDENT PAS A »).
+    needs: portee
     runs-on: ubuntu-latest
     # Un cinquième de la suite : durée à reconstater après le premier run. 30 min laissent une marge
     # réelle (le job unique était plafonné à 40 pour la suite entière).
@@ -874,7 +873,6 @@ jobs:
     # (`portee.lourd == 'false'`, job `portee`) : le verdict ci-dessous rend alors vert.
     if: >-
       ${{ !cancelled() && needs.portee.result == 'success' &&
-      (github.event_name != 'pull_request' || needs.gate-a.result == 'success') &&
       github.event_name != 'push' && needs.portee.outputs.lourd != 'false' &&
       needs.portee.outputs.pages_seulement != 'true' &&
       (github.event_name != 'pull_request' || github.event.pull_request.draft == false) }}
