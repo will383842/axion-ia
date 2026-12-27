@@ -22,7 +22,15 @@ import "server-only";
 import { createHash } from "node:crypto";
 
 import { prisma } from "@/lib/prisma";
-import { ecrireTrace, preparerTrace } from "@/server/email-manuel/trace-effacement";
+import {
+  ecrireTrace,
+  preparerTrace,
+  type LigneTrace,
+} from "@/server/email-manuel/trace-effacement";
+import {
+  journaliserTraceImpossible,
+  MESSAGE_TRACE_NON_PREPAREE,
+} from "@/server/email-manuel/trace-refus";
 import { enqueueEmail } from "@/server/queue/queues";
 import { hacherJetonEquipe } from "@/lib/equipe/jeton-pur";
 import { decryptPii } from "@/lib/pii-crypto";
@@ -441,10 +449,16 @@ export async function effacerDefinitivement(entree: {
   ]);
 
   // Seule la page disparaît : trace seulement si la personne s'était opposée ou effacée.
-  const trace = await preparerTrace(
-    { fiches: [{ entiteType: "TeamMember", entiteId: m.id }] },
-    { regle: "si_interdite", origine: "page_equipe", cibleId: m.id },
-  );
+  let trace: LigneTrace[];
+  try {
+    trace = await preparerTrace(
+      { fiches: [{ entiteType: "TeamMember", entiteId: m.id }] },
+      { regle: "si_interdite", origine: "page_equipe", cibleId: m.id },
+    );
+  } catch (err) {
+    journaliserTraceImpossible("page Équipe", err);
+    return { ok: false, erreur: MESSAGE_TRACE_NON_PREPAREE };
+  }
 
   // 1. Fichiers d'abord (idempotent). Un fichier qui résiste ne bloque PAS l'effacement des
   // données : son chemin (aléatoire, sans donnée personnelle) est journalisé ici et consigné dans

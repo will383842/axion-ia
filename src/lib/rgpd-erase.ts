@@ -49,7 +49,17 @@ import {
   questionnairesDuDirigeant,
 } from "@/features/questionnaire-preaudit/portee-rgpd";
 import { prisma } from "@/lib/prisma";
-import { ecrireTrace, preparerTrace, preparerTraces } from "@/server/email-manuel/trace-effacement";
+import {
+  ecrireTrace,
+  preparerTrace,
+  preparerTraces,
+  type LigneTrace,
+} from "@/server/email-manuel/trace-effacement";
+import {
+  ErreurTraceNonPreparee,
+  journaliserTraceImpossible,
+  MESSAGE_MENAGE_REFUSE,
+} from "@/server/email-manuel/trace-refus";
 import { PERSONNE_EFFACEE } from "@/lib/rgpd-marqueurs";
 import { masquerAdresseDansJetonOp1 } from "@/server/email/opposition-jeton";
 import { neutraliserChangementsEmail } from "@/features/apporteurs-reseau/changement-email-effacement";
@@ -3383,19 +3393,25 @@ export async function purgerPreuvesAccordEchues(maintenant: Date): Promise<{
           distinct: ["contactId"],
           select: { contactId: true },
         });
-  const traces =
-    participants.length === 0
-      ? []
-      : await preparerTraces(
-          participants
-            .flatMap((x) => x.contactId ?? [])
-            .map((contactId) => ({
-              depart: { contactId },
-              regle: "si_interdite" as const,
-              origine: "fin_conservation",
-              cibleId: contactId,
-            })),
-        );
+  let traces: LigneTrace[][] = [];
+  if (participants.length > 0) {
+    try {
+      traces = await preparerTraces(
+        participants
+          .flatMap((x) => x.contactId ?? [])
+          .map((contactId) => ({
+            depart: { contactId },
+            regle: "si_interdite" as const,
+            origine: "fin_conservation",
+            cibleId: contactId,
+            sansSuivi: "refuser" as const,
+          })),
+      );
+    } catch (err) {
+      journaliserTraceImpossible("fin de conservation", err);
+      throw new ErreurTraceNonPreparee(MESSAGE_MENAGE_REFUSE);
+    }
+  }
 
   return executerSousDrapeauEffacement(prisma, async (tx) => {
     await ecrireTrace(tx, traces.flat());

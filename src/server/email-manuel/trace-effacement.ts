@@ -225,45 +225,35 @@ export async function preparerTraceRemplacement(
   }
 }
 
-/** Un geste relancé qui aboutit répare ses lignes incomplètes, levées ou non. */
-function reparations(
-  db: Pick<Prisma.TransactionClient, "empreinteInterdite">,
-  lignes: ReadonlyArray<LigneTrace>,
-) {
-  const entieres = lignes.filter((l) => l.complete);
-  return [...new Set(entieres.map((l) => l.nature))].map((nature) => {
-    // Par geste, pas par empreinte : la trace minimale peut en porter une que le suivi ne rend pas.
-    const gestes = new Map(
-      entieres
-        .filter((l) => l.nature === nature)
-        .map(({ origine, cibleId }) => [`${origine}\n${cibleId}`, { origine, cibleId }]),
-    );
-    return db.empreinteInterdite.updateMany({
-      where: { complete: false, OR: [...gestes.values()] },
-      data: { complete: true, nature },
-    });
-  });
-}
-
 /**
  * Les écritures, à passer à `$transaction([...])` avec l'effacement. Rejouables : pas de doublon.
  * Un nouveau geste sur une trace levée la repose (la levée valait pour l'ancienne demande).
+ *
+ * Une ligne incomplète NON levée le reste, même si le geste relancé aboutit : le premier passage a
+ * pu effacer la ligne qui reliait la personne à une autre fiche, le suivi ne la voit plus et rien ne
+ * le dirait. Seule la levée à la main, adresses connues mises à l'écart, met fin à l'arrêt général.
  */
 export function operationsTrace(
   db: Pick<Prisma.TransactionClient, "empreinteInterdite">,
   lignes: ReadonlyArray<LigneTrace>,
 ) {
   if (lignes.length === 0) return [];
+  const reposer = (complete: boolean) => {
+    const cles = lignes
+      .filter((l) => l.complete === complete)
+      .map(({ empreinte, origine, cibleId }) => ({ empreinte, origine, cibleId }));
+    if (cles.length === 0) return [];
+    return [
+      db.empreinteInterdite.updateMany({
+        where: { leveeLe: { not: null }, OR: cles },
+        data: { leveeLe: null, creeLe: new Date(), complete },
+      }),
+    ];
+  };
   return [
     db.empreinteInterdite.createMany({ data: [...lignes], skipDuplicates: true }),
-    db.empreinteInterdite.updateMany({
-      where: {
-        leveeLe: { not: null },
-        OR: lignes.map(({ empreinte, origine, cibleId }) => ({ empreinte, origine, cibleId })),
-      },
-      data: { leveeLe: null, creeLe: new Date() },
-    }),
-    ...reparations(db, lignes),
+    ...reposer(true),
+    ...reposer(false),
   ];
 }
 

@@ -39,7 +39,15 @@
  */
 
 import { prisma } from "@/lib/prisma";
-import { ecrireTrace, preparerTraces } from "@/server/email-manuel/trace-effacement";
+import {
+  ecrireTrace,
+  preparerTraces,
+  type LigneTrace,
+} from "@/server/email-manuel/trace-effacement";
+import {
+  journaliserTraceImpossible,
+  MESSAGE_MENAGE_REFUSE,
+} from "@/server/email-manuel/trace-refus";
 import { dechiffrerParole } from "@/lib/chiffrer-parole";
 
 import type { Tx } from "./base";
@@ -654,17 +662,23 @@ export async function supprimerManuellement(
                 })
               ).flatMap((p) => p.contactId ?? []),
         );
-  const traces =
-    args.type === "questionnaire"
-      ? []
-      : await preparerTraces(
-          [...new Set(contacts)].map((id) => ({
-            depart: { contactId: id },
-            regle: "si_interdite" as const,
-            origine: args.type === "client" ? "retrait_client" : "retrait_rencontre",
-            cibleId: id,
-          })),
-        );
+  let traces: LigneTrace[][] = [];
+  if (args.type !== "questionnaire") {
+    try {
+      traces = await preparerTraces(
+        [...new Set(contacts)].map((id) => ({
+          depart: { contactId: id },
+          regle: "si_interdite" as const,
+          origine: args.type === "client" ? "retrait_client" : "retrait_rencontre",
+          cibleId: id,
+          sansSuivi: "refuser" as const,
+        })),
+      );
+    } catch (err) {
+      journaliserTraceImpossible("suppression à la main", err);
+      return { ok: false, motif: MESSAGE_MENAGE_REFUSE };
+    }
+  }
   return base.$transaction(
     async (t): Promise<ResultatSuppression> => {
       const tx = t as Tx;

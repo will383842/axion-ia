@@ -6,7 +6,15 @@
 
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
-import { operationsTrace, preparerTrace } from "@/server/email-manuel/trace-effacement";
+import {
+  operationsTrace,
+  preparerTrace,
+  type LigneTrace,
+} from "@/server/email-manuel/trace-effacement";
+import {
+  journaliserTraceImpossible,
+  MESSAGE_MENAGE_REFUSE,
+} from "@/server/email-manuel/trace-refus";
 import { logActivity } from "@/server/intervention-documents/activity-log";
 import { requireAdminWrite } from "./_guards";
 
@@ -76,13 +84,24 @@ export async function deleteRecipientAction(
   });
   // Ménage : une trace seulement si la personne est déjà opposée ou effacée (cette ligne peut être
   // le seul lien vers son autre adresse).
-  const trace = await preparerTrace(
-    {
-      adresses: [ligne?.email],
-      fiches: ligne?.trainerId ? [{ entiteType: "Trainer", entiteId: ligne.trainerId }] : [],
-    },
-    { regle: "si_interdite", origine: "retrait_annuaire", cibleId: id },
-  );
+  let trace: LigneTrace[];
+  try {
+    trace = await preparerTrace(
+      {
+        adresses: [ligne?.email],
+        fiches: ligne?.trainerId ? [{ entiteType: "Trainer", entiteId: ligne.trainerId }] : [],
+      },
+      {
+        regle: "si_interdite",
+        origine: "retrait_annuaire",
+        cibleId: id,
+        sansSuivi: "refuser",
+      },
+    );
+  } catch (err) {
+    journaliserTraceImpossible("ligne d'annuaire", err);
+    return { ok: false, error: MESSAGE_MENAGE_REFUSE };
+  }
   await prisma.$transaction([
     ...operationsTrace(prisma, trace),
     prisma.documentRecipient.delete({ where: { id } }),
