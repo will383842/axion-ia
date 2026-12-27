@@ -794,3 +794,104 @@
     justify-content: center;
   }
 }
+
+/* ───── Région et ville : contrôle à l'écran du 27/12/2026 ───── */
+/* signature : alignée sur la colonne du texte, jamais collée au bord de l'écran */
+.p27 .im-pg .im-signature {
+  max-width: var(--container);
+  margin: 0 auto;
+  padding: var(--s-3) var(--gutter);
+}
+/* liens de source : cible tactile de 44 px */
+.p27 .im-pg .p27-micro:not(.im-signature) a,
+.p27 .im-pg .im-appui a[rel="noopener"],
+.p27 .im-pg #fiche-locale p a {
+  padding-block: 0.75rem;
+}
+/* composants communs (fiche locale, communes proches) : titres de section du socle, colonne alignée à gauche */
+.p27 .im-pg #fiche-locale > section {
+  padding-block: 0 var(--sec-v);
+  border: 0;
+  background: none;
+}
+.p27 .im-pg #fiche-locale > section:last-child {
+  padding-bottom: 0;
+}
+.p27 .im-pg #fiche-locale > section > div {
+  max-width: none;
+  padding-inline: 0;
+}
+.p27 .im-pg #fiche-locale > section > div > div {
+  max-width: 62ch;
+  margin-inline: 0;
+}
+.p27 .im-pg #fiche-locale h2,
+.p27 .im-pg section[aria-labelledby^="ville-communes-proches"] h2 {
+  max-width: 24ch;
+  font: 800 var(--fs-h2) / 1.1 var(--font-sans);
+  letter-spacing: -0.03em;
+  overflow-wrap: break-word;
+}
+/* « Sources » : annexe de la fiche, titre discret */
+.p27 .im-pg #fiche-locale #ville-sources {
+  font-size: var(--fs-h3);
+}
+.p27 .im-pg #fiche-locale p,
+.p27 .im-pg #fiche-locale li,
+.p27 .im-pg #fiche-locale td,
+.p27 .im-pg #fiche-locale th,
+.p27 .im-pg #fiche-locale caption,
+.p27 .im-pg #fiche-locale summary {
+  font-size: var(--fs-small);
+}
+.p27 .im-pg #fiche-locale summary {
+  min-height: 44px;
+  align-content: center;
+}
+.p27 .im-pg #fiche-locale a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.p27 .im-pg #fiche-locale li a {
+  display: inline-flex;
+  align-items: center;
+  min-width: 44px;
+  min-height: 44px;
+}
+.p27 .im-pg section[aria-labelledby^="ville-communes-proches"] {
+  padding-block: var(--sec-v);
+}
+.p27 .im-pg section[aria-labelledby^="ville-communes-proches"] > div {
+  max-width: var(--container);
+  padding-inline: var(--gutter);
+}
+.p27 .im-pg section[aria-labelledby^="ville-communes-proches"] li a span {
+  font-size: var(--fs-small);
+}
+/* petits écrans : le tableau des entreprises tient dans la largeur (la colonne « Salariés » était coupée) */
+@media (max-width: 479px) {
+  .p27 .im-pg #fiche-locale table {
+    table-layout: fixed;
+  }
+  .p27 .im-pg #fiche-locale td,
+  .p27 .im-pg #fiche-locale th {
+    padding-right: 0.25rem;
+    font-size: 0.875rem;
+    overflow-wrap: break-word;
+    hyphens: auto;
+  }
+  .p27 .im-pg #fiche-locale thead th:first-child {
+    width: 40%;
+  }
+}
+/* départements dépliables : signe d'ouverture visible (`display: flex` retire la flèche du navigateur) */
+.p27 .im-dep summary::after {
+  content: "+";
+  content: "+" / "";
+  margin-left: var(--s-2);
+  color: var(--color-terracotta-deep);
+}
+.p27 .im-dep[open] summary::after {
+  content: "\2212";
+  content: "\2212" / "";
+}
