@@ -295,7 +295,7 @@
     },
     {
       "question": "Mon client doit-il citer mon nom pour que cela compte ?",
-      "reponse": "Non. Axion-IA.com retrouve les rendez-vous et les commandes dans ses propres données.",
+      "reponse": "Non, Axion-IA.com retrouve dans ses propres données les rendez-vous et les commandes de l'entreprise : votre client n'a pas à citer votre nom.",
       "sources": [
         {
           "type": "site",

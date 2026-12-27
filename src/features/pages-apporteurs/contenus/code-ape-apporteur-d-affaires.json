@@ -145,7 +145,7 @@
         ],
         "exemples": [
           {
-            "titre": "Un loueur de matériel de chantier",
+            "titre": "Un loueur d'engins de travaux publics",
             "texte": "Son code importe peu pour vous : c'est le numéro SIRET de l'établissement visité que le formulaire réclame.",
             "taille": "pme",
             "dessin": "route"
@@ -208,7 +208,7 @@
     },
     {
       "question": "Dois-je changer de code avant de présenter une entreprise ?",
-      "reponse": "Rien de tel n'est prévu par le contrat. En revanche, votre numéro doit être actif au moment de signer.",
+      "reponse": "Rien de tel n'est prévu par le contrat : le code peut rester le vôtre. En revanche, votre numéro SIREN doit être actif au moment de signer.",
       "sources": [
         {
           "type": "site",

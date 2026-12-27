@@ -213,7 +213,7 @@
   "questions": [
     {
       "question": "Puis-je recevoir un cadeau de l'entreprise à qui je recommande une journée d'IA ?",
-      "reponse": "Non, le contrat écarte toute rémunération ou avantage reçu d'elle pour cette présentation. Votre commission vient d'Axion-IA.com.",
+      "reponse": "Non, le contrat écarte toute rémunération ou tout avantage reçu d'elle pour cette présentation. Votre commission vient d'Axion-IA.com, qui la paie selon le contrat.",
       "sources": [
         {
           "type": "site",

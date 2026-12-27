@@ -268,7 +268,7 @@
   "questions": [
     {
       "question": "Puis-je imprimer la grille pour un rendez-vous ?",
-      "reponse": "Oui, la fonction d'impression du navigateur suffit. Apportez une feuille par société et remplissez la dernière colonne pendant l'échange.",
+      "reponse": "Oui, la fonction d'impression du navigateur suffit. Apportez une feuille par société, puis remplissez la dernière colonne pendant chaque échange.",
       "sources": [
         {
           "type": "plan12A",

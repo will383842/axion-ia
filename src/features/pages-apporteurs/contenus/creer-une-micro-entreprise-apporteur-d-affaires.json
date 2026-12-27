@@ -271,7 +271,7 @@
   "questions": [
     {
       "question": "Faut-il créer l'activité avant le premier rendez-vous ?",
-      "reponse": "Non, pas pour vous informer. Le numéro actif est demandé au moment de signer le contrat.",
+      "reponse": "Non, pas pour vous informer lors d'un rendez-vous. Le numéro SIREN actif est demandé seulement au moment de signer le contrat d'apporteur.",
       "sources": [
         {
           "type": "site",
@@ -282,7 +282,7 @@
     },
     {
       "question": "Une activité de salarié empêche-t-elle de créer ?",
-      "reponse": "Cela dépend de votre contrat de travail, à relire avant de déposer le dossier. Information générale, pas un conseil.",
+      "reponse": "Cela dépend de votre contrat de travail, à relire avant de déposer le dossier de création. Ceci reste une information générale, pas un conseil.",
       "sources": [
         {
           "type": "site",

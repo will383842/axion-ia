@@ -167,7 +167,7 @@
     },
     {
       "id": "commission",
-      "intertitre": "Que prévoit le contrat pour la commission ?",
+      "intertitre": "Comment le contrat écrit-il votre commission ?",
       "accent": "commission",
       "fond": "sable",
       "chapo": "Deux phrases des articles 4.2 et 4.3 fixent le calcul et le moment. Les montants, eux, figurent dans la grille de l'annexe 1.",
@@ -317,7 +317,7 @@
           }
         ],
         "paragraphes": [
-          "Vous faites connaître La Journée IA : une journée passée dans l'entreprise, pour regarder le travail tel qu'il se fait et former les équipes. L'article 22 prévoit que les documents de présentation vous sont remis.",
+          "Vous faites connaître La Journée IA : une journée dans l'entreprise pour regarder le travail et former les équipes. L'article 22 prévoit la remise de documents de présentation.",
           "L'article 8.3 limite votre parole sur l'offre : vous ne discutez ni prix, ni remise, ni délai, ni contenu. Axion-IA.com s'en charge."
         ]
       }
@@ -420,7 +420,7 @@
     },
     {
       "question": "Une assurance professionnelle est-elle exigée par le contrat ?",
-      "reponse": "Non. Le contrat vous laisse libre d'en souscrire une.",
+      "reponse": "Non, le contrat n'exige pas d'assurance professionnelle : il vous laisse libre d'en souscrire une si votre activité ou votre situation vous y invite.",
       "sources": [
         {
           "type": "site",

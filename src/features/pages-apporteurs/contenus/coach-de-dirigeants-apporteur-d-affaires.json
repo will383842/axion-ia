@@ -257,7 +257,7 @@
   "questions": [
     {
       "question": "La société dira-t-elle à la personne que ses coordonnées viennent de moi ?",
-      "reponse": "Oui. Le premier message qu'elle reçoit cite vos prénom et nom comme source de ses coordonnées.",
+      "reponse": "Oui, le premier message que la personne reçoit d'Axion-IA.com cite vos prénom et nom comme source de ses coordonnées : elle sait d'où vient la proposition.",
       "sources": [
         {
           "type": "site",
@@ -268,7 +268,7 @@
     },
     {
       "question": "Puis-je lui présenter les documents remis par la société ?",
-      "reponse": "Oui, tels qu'ils sont, sans les modifier.",
+      "reponse": "Oui, vous pouvez présenter les documents remis par la société à la personne accompagnée, à condition de les montrer tels qu'ils sont, sans les modifier.",
       "sources": [
         {
           "type": "site",
@@ -279,7 +279,7 @@
     },
     {
       "question": "Puis-je en parler à plusieurs dirigeants que j'accompagne ?",
-      "reponse": "Oui, autant que vous le souhaitez, un échange à la fois. Les messages en masse non sollicités restent interdits.",
+      "reponse": "Oui, autant de dirigeants accompagnés que vous le souhaitez, un échange à la fois et avec leur accord. Les messages en masse non sollicités restent interdits.",
       "sources": [
         {
           "type": "site",

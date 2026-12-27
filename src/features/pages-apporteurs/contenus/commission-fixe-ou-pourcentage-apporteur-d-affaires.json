@@ -241,7 +241,7 @@
     },
     {
       "question": "Le pourcentage s'applique-t-il à la maintenance ?",
-      "reponse": "Non. La maintenance, l'hébergement et les licences restent en dehors de l'assiette, même s'ils figurent sur le même devis.",
+      "reponse": "Non, la maintenance, l'hébergement et les licences restent en dehors de la base de calcul du pourcentage, même quand ils figurent sur le même devis.",
       "sources": [
         {
           "type": "plan12A",
