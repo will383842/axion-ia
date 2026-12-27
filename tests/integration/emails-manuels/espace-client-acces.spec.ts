@@ -79,8 +79,7 @@ const { annulerDepartFormAction, noterDepartFormAction } =
   await import("../../../src/features/dossier-client/fiche/actions-depart");
 const { cibleIdAlerteDepuisEmpreinte } = await import("../../../src/server/rgpd/constantes");
 const R = await import("../../../src/server/espace-client/routes");
-const { LIENS_REDEMANDES_MAX_PAR_HEURE } =
-  await import("../../../src/server/espace-client/acces/regles");
+const { plafondLiensParHeure } = await import("../../../src/server/espace-client/acces/regles");
 const APP = "../../../src/app/[locale]/espace-client";
 const routeLien = await import(/* @vite-ignore */ `${APP}/acces/[jeton]/route`);
 const routeEntrer = await import(/* @vite-ignore */ `${APP}/acces/valider/route`);
@@ -966,24 +965,70 @@ describe("demander un lien ne dit jamais si l'adresse est connue", () => {
     expect(await prisma.espaceClientLien.count({ where: { membreId: m.membreId } })).toBe(3);
   });
 
-  it("plafond global par heure : au-delà, plus aucun lien redemandé", async () => {
-    const [plein, m] = [await invite((await fiche()).id), await invite((await fiche()).id)];
-    const deja = await prisma.espaceClientLien.count({ where: { nature: "redemande" } });
-    await prisma.espaceClientLien.createMany({
-      data: Array.from({ length: LIENS_REDEMANDES_MAX_PAR_HEURE - deja }, () => ({
-        membreId: plein.membreId,
-        tokenHash: hacherToken(randomUUID()),
-        nature: "redemande",
-        expiresAt: new Date(Date.now() + 1000),
-      })),
+  describe("plafond global par heure", () => {
+    const ALERTE = { code: "espace_client_plafond_liens" };
+    const oterAlertes = () => prisma.alerteSysteme.deleteMany({ where: ALERTE });
+    beforeEach(oterAlertes);
+    afterAll(oterAlertes);
+
+    /** Remplit l'heure jusqu'au plafond du moment. */
+    const remplir = async () => {
+      const plein = await invite((await fiche()).id);
+      const membres = await prisma.espaceClientMembre.count({ where: { retireLe: null } });
+      const deja = await prisma.espaceClientLien.count({ where: { nature: "redemande" } });
+      await prisma.espaceClientLien.createMany({
+        data: Array.from({ length: plafondLiensParHeure(membres) - deja }, () => ({
+          membreId: plein.membreId,
+          tokenHash: hacherToken(randomUUID()),
+          nature: "redemande",
+          expiresAt: new Date(Date.now() + 1000),
+        })),
+      });
+    };
+    const demanderPour = async (email: string) => {
+      const journal = vi.spyOn(console, "error").mockImplementation(() => undefined);
+      d.envois.length = 0;
+      await demander(email);
+      await jouerApres();
+      const ecrit = journal.mock.calls.flat().join();
+      journal.mockRestore();
+      return ecrit;
+    };
+
+    it("au-delà : aucun lien, une alerte à l'équipe, sans adresse ni entreprise", async () => {
+      const f = await fiche();
+      const m = await invite(f.id);
+      await remplir();
+      expect(await demanderPour(m.email)).toContain("plafond horaire");
+      expect(d.envois).toHaveLength(0);
+      const [alerte, ...reste] = await prisma.alerteSysteme.findMany({ where: ALERTE });
+      expect(reste).toEqual([]);
+      expect(alerte).toMatchObject({ niveau: "important", resolue: false, cibleId: null });
+      const texte = JSON.stringify(alerte);
+      for (const secret of [m.email, "@", f.raisonSociale, f.id, m.membreId]) {
+        expect(texte).not.toContain(secret);
+      }
     });
-    const journal = vi.spyOn(console, "error").mockImplementation(() => undefined);
-    d.envois.length = 0;
-    await demander(m.email);
-    await jouerApres();
-    expect(d.envois).toHaveLength(0);
-    expect(journal.mock.calls.flat().join()).toContain("plafond horaire");
-    journal.mockRestore();
+
+    it("au plus une alerte par heure, même close entre-temps, même en rafale ; puis de nouveau", async () => {
+      const membres = [await invite((await fiche()).id), await invite((await fiche()).id)];
+      await remplir();
+      const nombre = () => prisma.alerteSysteme.count({ where: ALERTE });
+      await Promise.all(membres.map((m) => demanderPour(m.email)));
+      expect(await nombre()).toBe(1);
+      const resoudre = (createdAt: Date) =>
+        prisma.alerteSysteme.updateMany({
+          where: ALERTE,
+          // Une alerte d'une autre heure porte une autre heure dans son texte.
+          data: { resolue: true, createdAt, message: "alerte d'avant" },
+        });
+      await resoudre(new Date(Date.now() - 50 * 60_000));
+      await demanderPour(membres[0]?.email as string);
+      expect(await nombre()).toBe(1);
+      await resoudre(new Date(Date.now() - 61 * 60_000));
+      await demanderPour(membres[0]?.email as string);
+      expect(await nombre()).toBe(2);
+    });
   });
 
   it("seule l'adresse invitée compte ; effacée, changée ou personne partie : silence", async () => {

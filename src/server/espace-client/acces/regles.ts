@@ -22,8 +22,20 @@ export const DUREE_SESSION_MS = 30 * JOUR_MS;
 export const INACTIVITE_MAX_MS = 7 * JOUR_MS;
 
 export const LIENS_MAX_PAR_MEMBRE_ET_HEURE = 3;
-/** Le limiteur d'envoi est partagé (40 e-mails par heure) : convocations et factures passent d'abord. */
-export const LIENS_REDEMANDES_MAX_PAR_HEURE = 15;
+/**
+ * Liens redemandés par heure, toutes entreprises confondues. Le limiteur d'envoi est partagé (40 e-mails
+ * par heure) : le plafond suit le nombre de membres actifs, un pour dix, mais reste sous cette limite pour
+ * que convocations et factures passent toujours.
+ */
+const PLAFOND_LIENS_BAS = 15;
+const PLAFOND_LIENS_HAUT = 30;
+const MEMBRES_PAR_LIEN = 10;
+export function plafondLiensParHeure(membresActifs: number): number {
+  const voulu = Math.ceil(membresActifs / MEMBRES_PAR_LIEN);
+  // `NaN` rendrait le plafond inopérant : toute valeur illisible vaut la borne basse.
+  if (!(voulu > PLAFOND_LIENS_BAS)) return PLAFOND_LIENS_BAS;
+  return Math.min(voulu, PLAFOND_LIENS_HAUT);
+}
 export const FENETRE_LIENS_MS = HEURE_MS;
 
 /** 32 octets au hasard, en base64url (43 caractères). Seule son empreinte va en base. */

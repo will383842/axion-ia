@@ -1,5 +1,7 @@
 // @vitest-environment node
 /** Espace client (ADR 0086, lot L4) : règles pures, chemins, interrupteur, origine des formulaires. */
+import { readFileSync } from "node:fs";
+
 import { describe, expect, it, vi } from "vitest";
 
 const d = vi.hoisted(() => ({ lire: vi.fn() }));
@@ -13,6 +15,7 @@ import {
   estBoitePartagee,
   lienUtilisable,
   nouveauJeton,
+  plafondLiensParHeure,
   sessionVivante,
 } from "../acces/regles";
 import { etatDepuisReglage, lireEtatEspaceClient, ouvertPour } from "../interrupteur";
@@ -165,4 +168,25 @@ describe("origine d'un formulaire", () => {
     { origin: "https://exemple.invalid" },
     { "sec-fetch-site": "same-origin", origin: "https://exemple.invalid" },
   ])("refuse %j", (h) => expect(de(h)).toBe(false));
+});
+
+describe("plafond de liens redemandés par heure", () => {
+  it.each([
+    [0, 15],
+    [1, 15],
+    [150, 15],
+    [151, 16],
+    [240, 24],
+    [300, 30],
+    [100_000, 30],
+    [Number.NaN, 15],
+  ])("%s membres actifs : %s liens", (membres, attendu) => {
+    expect(plafondLiensParHeure(membres)).toBe(attendu);
+  });
+
+  it("reste sous la limite d'envoi du worker, partagée avec les convocations et les factures", () => {
+    const worker = readFileSync("src/server/queue/workers/email-worker.ts", "utf8");
+    const limite = Number(/LIMITE_ENVOIS_PAR_HEURE = (\d+)/.exec(worker)?.[1]);
+    expect(plafondLiensParHeure(Number.MAX_SAFE_INTEGER)).toBeLessThan(limite);
+  });
 });

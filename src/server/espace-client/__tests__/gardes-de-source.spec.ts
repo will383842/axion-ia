@@ -89,6 +89,8 @@ describe("la demande de lien ne peut rien apprendre avant sa réponse", () => {
 
 describe("cloisonnement des services d'accès", () => {
   const PERMIS = new Set([
+    // L'alerte de plafond, sans adresse ni entreprise.
+    "alerteSysteme",
     "client",
     "clientContact",
     "clientContactAdresse",
