@@ -71,7 +71,12 @@ async function partieA() {
     // File suspendue : la voie sans priorité s'appelle « paused » le temps de la pause.
     const voie = async (etats: Array<"wait" | "paused" | "prioritized">) =>
       (await file.getJobs(etats, 0, 500)).filter((j) => j.data.to === t.email);
-    const attente = await voie(["wait", "paused"]);
+    // Le lien de connexion entre en file APRÈS la réponse de l'action : on l'attend.
+    const attente = await attendre(
+      () => voie(["wait", "paused"]),
+      (jobs) => jobs.some((j) => j.name === "formateur-magic-link"),
+      15_000,
+    );
     const prioritaires = await voie(["prioritized"]);
     files = {
       attente: attente.map((j) => j.name).sort(),

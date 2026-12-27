@@ -261,7 +261,7 @@
     },
     {
       "question": "Ai-je le droit de parler du prix au dirigeant ?",
-      "reponse": "Non, le contrat le réserve à la société. Dites simplement que le prix est affiché sur la page de La Journée IA.",
+      "reponse": "Vous ne le discutez pas et ne le négociez pas. Dites simplement que le prix est affiché sur la page de La Journée IA.",
       "sources": [
         {
           "type": "plan12A",
