@@ -5,7 +5,7 @@
   "description": "Téléprospecteur salarié ou indépendant : ce qui vous est ouvert chez Axion-IA.com, sans campagne d'appels et sans les fichiers de votre employeur.",
   "h1": "Téléprospecteur : devenir apporteur d'affaires ?",
   "h1Accent": "Téléprospecteur",
-  "reponse": "Oui, avec un numéro SIREN actif, et sans campagne d'appels pour Axion-IA.com. Vous présentez des dirigeants avec qui vous avez réellement échangé, jamais ceux des fichiers de votre employeur.",
+  "reponse": "Oui, avec un SIREN actif, et si votre contrat de travail le permet quand vous êtes salarié. Aucune campagne d'appels pour Axion-IA.com, aucun contact tiré des fichiers de votre employeur.",
   "chapo": "Vous savez ouvrir une conversation avec un dirigeant. Ici, ce savoir-faire sert autrement : peu de contacts, choisis, et chacun d'accord.",
   "fil": "Téléprospecteur et apport d'affaires",
   "illustration": {
@@ -143,7 +143,7 @@
           },
           {
             "titre": "Déclarer",
-            "texte": "L'entreprise est enregistrée à votre nom, avec la date de votre échange."
+            "texte": "Vous la déclarez avec la date de votre échange ; si elle est disponible, elle vous est réservée."
           },
           {
             "titre": "Laisser faire",
@@ -264,7 +264,7 @@
   "questions": [
     {
       "question": "Puis-je présenter un dirigeant appelé pour mon employeur ?",
-      "reponse": "Non si vous le connaissez seulement par les fichiers de votre travail. Ces contacts viennent de votre travail ; la fiche officielle rappelle la discrétion sur les informations secrètes de l'employeur. Information générale, pas un conseil.",
+      "reponse": "Non, si vous le connaissez seulement par les fichiers de votre employeur. La fiche officielle rappelle la discrétion sur ses informations secrètes. Information générale, pas un conseil.",
       "sources": [
         {
           "type": "site",
@@ -285,8 +285,8 @@
       ]
     },
     {
-      "question": "Et si le dirigeant dit ne pas me connaître ?",
-      "reponse": "La réservation de l'entreprise s'éteint et elle peut de nouveau être déclarée. C'est pourquoi vous ne présentez qu'une personne avec qui vous avez vraiment échangé.",
+      "question": "Et si le dirigeant dit n'avoir jamais échangé avec moi ?",
+      "reponse": "S'il l'indique expressément à Axion-IA.com, la réservation s'éteint et l'entreprise peut de nouveau être déclarée. Un simple oubli ne suffit pas.",
       "sources": [
         {
           "type": "site",

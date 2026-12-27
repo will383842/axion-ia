@@ -2,7 +2,7 @@
   "slug": "chef-d-entreprise-apporteur-d-affaires",
   "misAJour": "2026-12-27",
   "titre": "Chef d'entreprise : devenir apporteur d'affaires ?",
-  "description": "Dirigeant de société : votre entreprise peut signer le contrat d'apporteur avec son propre SIREN et présenter d'autres dirigeants, sauf elle-même.",
+  "description": "Dirigeant de société : votre entreprise peut signer le contrat d'apporteur avec son propre SIREN et présenter des entreprises autres que la vôtre.",
   "h1": "Chef d'entreprise : devenir apporteur d'affaires ?",
   "h1Accent": "Chef d'entreprise",
   "reponse": "Oui : votre société peut signer le contrat d'apporteur avec son propre numéro SIREN actif. Vous présentez d'autres entreprises que la vôtre, celles de dirigeants que vous côtoyez déjà.",
@@ -16,8 +16,8 @@
   "sections": [
     {
       "id": "depart",
-      "intertitre": "Qu'est-ce qui est déjà en place chez vous ?",
-      "accent": "en place",
+      "intertitre": "Qu'est-ce qui vaut pour votre société ?",
+      "accent": "votre société",
       "fond": "ivoire",
       "bloc": {
         "type": "coches",
@@ -45,7 +45,7 @@
         "points": [
           "Votre société a déjà un numéro SIREN actif, demandé pour signer.",
           "La commission entre dans les recettes de votre société.",
-          "Vos pairs vous écoutent : fournisseurs, confrères, membres de votre syndicat professionnel.",
+          "Vous connaissez déjà des pairs : fournisseurs, confrères, membres de votre syndicat professionnel.",
           "Votre propre entreprise ne peut pas être présentée par vous.",
           "Vous signalez tout lien d'affaires avec une entreprise que vous présentez."
         ]
@@ -72,11 +72,11 @@
         "cartes": [
           {
             "titre": "Vos fournisseurs",
-            "texte": "Vous voyez leur organisation de près : délais, devis, suivi des commandes."
+            "texte": "Vous voyez leur organisation de près : délais, devis, suivi des commandes. Signalez ce lien à Axion-IA.com."
           },
           {
             "titre": "Vos clients professionnels",
-            "texte": "À présenter seulement avec leur accord, et en disant ce lien à Axion-IA.com."
+            "texte": "À présenter seulement avec leur accord, et en signalant ce lien à Axion-IA.com."
           },
           {
             "titre": "Vos confrères",
@@ -151,7 +151,7 @@
         ],
         "paragraphes": [
           "La Journée IA se tient chez l'entreprise, avec ses équipes, sur leur travail réel. Entre dirigeants, vous en parlez comme d'une piste d'organisation, pas comme d'un produit que vous porteriez.",
-          "Vous ne recevez rien de l'entreprise présentée : seule Axion-IA.com vous paie, selon le contrat."
+          "Pour cette présentation, vous ne recevez rien de l'entreprise : votre commission vient d'Axion-IA.com, selon le contrat."
         ]
       }
     },
