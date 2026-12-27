@@ -12,8 +12,13 @@ import { randomUUID } from "node:crypto";
 
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
-const h = vi.hoisted(() => ({ alertes: [] as string[] }));
-vi.mock("@/auth", () => ({ auth: async () => ({ user: { id: "adm-1", role: "super_admin" } }) }));
+const h = vi.hoisted(() => ({ alertes: [] as string[], role: "super_admin" }));
+vi.mock("@/auth", () => ({ auth: async () => ({ user: { id: "adm-1", role: h.role } }) }));
+vi.mock("next/navigation", () => ({
+  redirect: (url: string) => {
+    throw new Error(decodeURIComponent(url));
+  },
+}));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("@/features/apporteurs-reseau/avoir-client", async (original) => ({
   ...(await original<typeof import("@/features/apporteurs-reseau/avoir-client")>()),
@@ -182,6 +187,7 @@ describe.skipIf(!jetable)("prime à plusieurs niveaux sur Postgres réel", () =>
 
   beforeEach(async () => {
     h.alertes.length = 0;
+    h.role = "super_admin";
     // Même période pour chaque essai : les Journées des essais d'avant ne comptent plus.
     await prisma.commissionApporteur.updateMany({
       where: { apporteurId: { in: apporteurs } },
@@ -283,6 +289,103 @@ describe.skipIf(!jetable)("prime à plusieurs niveaux sur Postgres réel", () =>
     expect(await primeDe(a1)).toMatchObject({ palierRang: 3, montantHtCents: 77_700 });
     expect((await constater()).interrompu).toBeNull();
     expect((await versements()).map((v) => v.statut)).toEqual(["validee", "validee", "validee"]);
+  });
+
+  it("page Commissions : une prime ne s'y décide pas, et la reprise marche toujours", async () => {
+    const commissions = await import("@/features/apporteurs-reseau/actions-commissions");
+    const fiche = await import("@/features/apporteurs-reseau/actions-prestation-fiche");
+    await commande(a1, 2);
+    await constater();
+    expect(await valider()).toEqual({ ok: true });
+    const [prime] = await sommes();
+    const lire = () =>
+      prisma.commissionApporteur.findUniqueOrThrow({
+        where: { id: prime!.id },
+        select: {
+          statut: true,
+          montantCents: true,
+          prestationRealiseeAt: true,
+          litigeDepuis: true,
+        },
+      });
+    const avant = await lire();
+    const geste = async (
+      action: (fd: FormData) => Promise<void>,
+      champs: Record<string, string>,
+    ) => {
+      const fd = new FormData();
+      for (const [k, v] of Object.entries({ id: prime!.id, ...champs })) fd.set(k, v);
+      return action(fd).then(
+        () => "",
+        (e: Error) => e.message,
+      );
+    };
+    for (const role of ["admin", "super_admin"]) {
+      h.role = role;
+      const ajuster = commissions.ajusterCommissionAction;
+      const commun = { confirmer: "oui", motif: "Essai" };
+      expect(await geste(ajuster, { ...commun, mode: "annuler" })).toContain("page des primes");
+      expect(await geste(ajuster, { ...commun, mode: "reduire", prix: "10" })).toContain(
+        "page des primes",
+      );
+      const realisee = { realiseeLe: "2020-01-31" };
+      expect(await geste(commissions.marquerRealiseeAction, realisee)).toContain("page des primes");
+      expect(await geste(fiche.marquerRealiseeFicheAction, realisee)).toContain("page+des+primes");
+      expect(await geste(commissions.annulerRealisationAction, { motif: "Essai" })).toContain(
+        "page des primes",
+      );
+    }
+    h.role = "admin";
+    expect(await geste(commissions.suspendreCommissionAction, { motif: "Essai" })).toContain(
+      "super administrateur",
+    );
+    expect(await geste(commissions.leverSuspensionAction, {})).toContain("super administrateur");
+    expect(await lire()).toEqual(avant);
+    // Le super administrateur garde la suspension et sa levée : la page des primes ne les a pas.
+    h.role = "super_admin";
+    await geste(commissions.suspendreCommissionAction, { motif: "Contestation d'essai" });
+    expect((await lire()).litigeDepuis).not.toBeNull();
+    await geste(commissions.leverSuspensionAction, {});
+    expect((await lire()).litigeDepuis).toBeNull();
+    // La reprise d'une prime non versée, depuis sa page : la commande tombe, le constat la passe « à
+    // reprendre », la confirmation annule bien sa commission.
+    await prisma.commissionApporteur.updateMany({
+      where: { apporteurId: a1, activite: "formation" },
+      data: { statut: "annulee" },
+    });
+    await constater();
+    const { id: primeId, statut } = await primeDe(a1);
+    expect(statut).toBe("a_reprendre");
+    expect(await actions.confirmerReprisePrime(primeId, "Essai")).toMatchObject({ ok: true });
+    expect((await lire()).statut).toBe("annulee");
+  });
+
+  it("page Commissions : la commission de test de 1 € s'annule toujours", async () => {
+    const commissions = await import("@/features/apporteurs-reseau/actions-commissions");
+    await commande(a1, 2);
+    await constater();
+    expect(await valider()).toEqual({ ok: true });
+    const [prime] = await sommes();
+    // La forme écrite par `commission-test.ts` : même activité qu'une prime, sans challenge.
+    await prisma.commissionApporteur.update({
+      where: { id: prime!.id },
+      data: { palier: "TEST 1 €" },
+    });
+    h.role = "admin";
+    const fd = new FormData();
+    for (const [k, v] of Object.entries({
+      id: prime!.id,
+      confirmer: "oui",
+      motif: "Essai",
+      mode: "annuler",
+    }))
+      fd.set(k, v);
+    await commissions.ajusterCommissionAction(fd).catch(() => undefined);
+    const apres = await prisma.commissionApporteur.findUniqueOrThrow({
+      where: { id: prime!.id },
+      select: { statut: true },
+    });
+    expect(apres.statut).toBe("annulee");
   });
 
   it("encaissement rejeté : le complément est suspendu aussi, et sa levée regarde son niveau", async () => {
@@ -665,6 +768,7 @@ describe.skipIf(!jetable)("prime à plusieurs niveaux sur Postgres réel", () =>
   /** Constat au niveau regagné : une alerte, aucune somme créée. */
   const regagne = async () => {
     h.alertes.length = 0;
+    h.role = "super_admin";
     const avant = await montants();
     expect((await constater()).interrompu).toBeNull();
     expect(h.alertes).toContain("challenge_niveau_regagne");
@@ -696,6 +800,7 @@ describe.skipIf(!jetable)("prime à plusieurs niveaux sur Postgres réel", () =>
     await gagner(4);
     await sommeDe(11_100, { statut: "annulee" });
     h.alertes.length = 0;
+    h.role = "super_admin";
     await constater();
     expect(h.alertes).not.toContain("challenge_niveau_regagne");
     await commande(a1, 4);
