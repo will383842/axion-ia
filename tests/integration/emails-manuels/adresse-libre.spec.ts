@@ -1713,15 +1713,17 @@ describe("25. liens déjà en base, adresse saisie librement", () => {
       data: { prenom: "N", nom: "F", email: encryptPii(b), emailHash: hash(b) },
     });
     autres.apporteur.push(apporteur.id);
+    const id = randomUUID();
     await db.apporteurChangementEmail.create({
       data: {
+        id,
         apporteurId: apporteur.id,
         statut: "confirmee",
         confirmeeAt: new Date(),
         origine: "espace",
-        ancienEmail: `enc:v2:${"a".repeat(24)}:aa:${"b".repeat(32)}`,
+        ancienEmail: encryptPii(a, { aad: `changement-email:${id}:ancien` }),
         ancienEmailHash: hash(a),
-        nouvelEmail: `enc:v2:${"a".repeat(24)}:aa:${"b".repeat(32)}`,
+        nouvelEmail: encryptPii(b, { aad: `changement-email:${id}:nouvel` }),
         nouvelEmailHash: hash(b),
         ancienMasque: "x",
         nouveauMasque: "x",

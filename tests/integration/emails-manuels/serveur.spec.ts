@@ -1878,15 +1878,17 @@ describe("ancienne adresse : demande ou opposition, e-mails pas encore vidés", 
   const CHANGEMENTS = {
     "apporteur (changement confirmé)": async (a: string, b: string) => {
       const apporteurId = await FICHES.ApporteurReseau(b);
+      const id = randomUUID();
       await db.apporteurChangementEmail.create({
         data: {
+          id,
           apporteurId,
           statut: "confirmee",
           confirmeeAt: new Date(),
           origine: "espace",
-          ancienEmail: CHIFFRE_V2,
+          ancienEmail: encryptPii(a, { aad: `changement-email:${id}:ancien` }),
           ancienEmailHash: hash(a),
-          nouvelEmail: CHIFFRE_V2,
+          nouvelEmail: encryptPii(b, { aad: `changement-email:${id}:nouvel` }),
           nouvelEmailHash: hash(b),
           ancienMasque: "x",
           nouveauMasque: "x",

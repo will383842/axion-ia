@@ -15,6 +15,11 @@ const b = vi.hoisted(() => ({
   rdvs: vi.fn(),
   contacts: vi.fn(),
   changements: vi.fn(),
+  demandes: vi.fn(),
+  candidatures: vi.fn(),
+  annuaire: vi.fn(),
+  equipe: vi.fn(),
+  releves: vi.fn(),
 }));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
@@ -25,6 +30,11 @@ vi.mock("@/lib/prisma", () => ({
     trainee: { findMany: b.stagiaires },
     calendlyEvent: { findMany: b.rdvs },
     apporteurChangementEmail: { findMany: b.changements },
+    submission: { findMany: b.demandes },
+    jobApplication: { findMany: b.candidatures },
+    documentRecipient: { findMany: b.annuaire },
+    teamMember: { findMany: b.equipe },
+    rencontreParticipant: { findMany: b.releves },
   },
 }));
 vi.mock("../destinataires", () => ({ elargirAuxContacts: b.contacts }));
@@ -60,6 +70,11 @@ beforeEach(() => {
     b.stagiaires,
     b.rdvs,
     b.changements,
+    b.demandes,
+    b.candidatures,
+    b.annuaire,
+    b.equipe,
+    b.releves,
   ]) {
     l.mockResolvedValue([]);
   }
@@ -86,23 +101,39 @@ describe("adresses connues d'une personne", () => {
     expect(await empreintesDeLaPersonne(personne())).toBeNull();
     b.lignes.mockResolvedValueOnce(Array.from({ length: 2000 }, () => ligne()));
     expect(await empreintesDeLaPersonne(personne())).toBeNull();
-    for (const lecture of [b.apporteurs, b.formateurs, b.stagiaires, b.rdvs, b.changements]) {
-      lecture.mockResolvedValueOnce(
-        Array.from({ length: 500 }, (_v, i) => ({
-          id: `x${i}`,
-          emailHash: "h1",
-          email: "a@exemple.example",
-          inviteeEmail: "a@exemple.example",
-        })),
-      );
+    const pleine = (n: number) =>
+      Array.from({ length: n }, (_v, i) => ({
+        id: `x${i}`,
+        emailHash: "h1",
+        email: "a@exemple.example",
+        interviews: [],
+        invites: [],
+      }));
+    for (const lecture of [
+      b.apporteurs,
+      b.formateurs,
+      b.stagiaires,
+      b.rdvs,
+      b.annuaire,
+      b.equipe,
+    ]) {
+      lecture.mockResolvedValueOnce(pleine(500));
       expect(await empreintesDeLaPersonne(personne())).toBeNull();
     }
+    // Lues deux fois : les lignes sans empreinte d'abord, puis celles de la personne.
+    for (const lecture of [b.changements, b.demandes, b.candidatures]) {
+      lecture.mockResolvedValueOnce(pleine(2000));
+      expect(await empreintesDeLaPersonne(personne())).toBeNull();
+      lecture.mockResolvedValueOnce([]).mockResolvedValueOnce(pleine(500));
+      expect(await empreintesDeLaPersonne(personne())).toBeNull();
+    }
+    b.releves.mockResolvedValueOnce(pleine(2000));
+    expect(await empreintesDeLaPersonne(personne())).toBeNull();
     b.adresses.mockResolvedValueOnce(
       Array.from({ length: 2000 }, () => ({
         contactId: "c1",
         emailHash: "h1",
         email: "a@exemple.example",
-        effaceLe: null,
       })),
     );
     expect(await empreintesDeLaPersonne(personne())).toBeNull();
