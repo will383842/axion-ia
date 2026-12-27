@@ -79,8 +79,10 @@ describe("/apporteur-affaires : le menu complet du site", () => {
     expect(html).toContain('header[data-chrome="entete-public"]');
     // Charte § 3 : le logo officiel, jamais le nom recomposé en texte ; § 0 : « Axion-IA » seul n'est jamais écrit.
     expect(html).toMatch(
-      /<img(?=[^>]*src="\/images\/axion-ia-logo-vectoriel-couleur\.svg")(?=[^>]*alt="Axion-IA\.com")[^>]*>/,
+      /<span(?=[^>]*role="img")(?=[^>]*aria-label="Axion-IA\.com")(?=[^>]*axion-ia-logo-vectoriel-couleur\.svg)[^>]*>/,
     );
-    expect(html).not.toMatch(/alt="Axion-IA"/);
+    expect(html).not.toMatch(/(?:alt|aria-label)="Axion-IA"/);
+    // Aucune <img> avant le titre : elle serait préchargée et passerait devant lui.
+    expect(html).not.toContain("<img");
   });
 });

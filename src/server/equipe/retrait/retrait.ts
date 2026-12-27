@@ -22,6 +22,7 @@ import "server-only";
 import { createHash } from "node:crypto";
 
 import { prisma } from "@/lib/prisma";
+import { ecrireTrace, preparerTrace } from "@/server/email-manuel/trace-effacement";
 import { enqueueEmail } from "@/server/queue/queues";
 import { hacherJetonEquipe } from "@/lib/equipe/jeton-pur";
 import { decryptPii } from "@/lib/pii-crypto";
@@ -442,6 +443,12 @@ export async function effacerDefinitivement(entree: {
     }),
   ]);
 
+  // Seule la page disparaît : trace seulement si la personne s'était opposée ou effacée.
+  const trace = await preparerTrace(
+    { fiches: [{ entiteType: "TeamMember", entiteId: m.id }] },
+    { regle: "si_interdite", origine: "page_equipe", cibleId: m.id },
+  );
+
   // 1. Fichiers d'abord (idempotent). Un fichier qui résiste ne bloque PAS l'effacement des
   // données : son chemin (aléatoire, sans donnée personnelle) est journalisé ici et consigné dans
   // la trace, à supprimer à la main.
@@ -515,6 +522,7 @@ export async function effacerDefinitivement(entree: {
           });
         }
       }
+      await ecrireTrace(tx, trace);
       await tx.teamMember.delete({ where: { id: m.id } });
       // Trace minimale : aucune référence à la personne (ni prénom, ni slug, ni e-mail, ni
       // identifiant). Seuls les chemins de fichiers photo non supprimés (aléatoires, sans donnée
