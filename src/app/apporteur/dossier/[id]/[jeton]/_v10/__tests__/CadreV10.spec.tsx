@@ -76,6 +76,32 @@ beforeEach(() =>
   Object.assign(h, { commissions: true, challenges: false, carte: false, fiches: true }),
 );
 
+describe("CadreV10 : « La Journée IA »", () => {
+  const adresse = `${BASE}/supports?vue=journee-ia`;
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("allumé : juste après « Accueil », en tête de « Plus », seul actif sur sa page", () => {
+    vi.stubEnv("APPORTEUR_ONGLET_JOURNEE_IA_ENABLED", "true");
+    const html = cadre("supports", { surJourneeIa: true });
+    const colonne = [...aside(html).matchAll(/<a href="([^"]*)"/g)].map((m) => m[1]);
+    expect(colonne[colonne.indexOf(BASE) + 1]).toBe(adresse);
+    expect(barre(html)).toContain("<details");
+    expect(
+      barre(html)
+        .split("<details")[1]!
+        .match(/<li><a href="([^"]*)"/)?.[1],
+    ).toBe(adresse);
+    expect(aside(html).match(/aria-current="page"/g)).toHaveLength(1);
+    expect(aside(html)).toContain(`href="${adresse}" aria-current="page"`);
+  });
+
+  it("éteint, ou en console même allumé : absent", () => {
+    expect(cadre()).not.toContain("journee-ia");
+    vi.stubEnv("APPORTEUR_ONGLET_JOURNEE_IA_ENABLED", "true");
+    expect(cadre("accueil", console_)).not.toContain("journee-ia");
+  });
+});
+
 describe("CadreV10 : les entrées sont celles de ongletsVisibles()", () => {
   for (const fiches of [false, true])
     for (const commissions of [false, true])
