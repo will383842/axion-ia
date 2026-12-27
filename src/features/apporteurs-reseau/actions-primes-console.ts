@@ -66,6 +66,8 @@ import type { ResultatLot } from "./challenge-recompenses";
 import { PrixMinimumNonRegle } from "./challenge-reglages-defaut";
 import { sousVerrouPrime, verrouillerFacturesDesPreuves } from "./challenge-verrou";
 import { retenir } from "./manquement";
+import { retirerFactureRecue } from "./facture-recue-lecture";
+import { estFactureRecue, MESSAGE_PRIME_PAYEE_SUR_FACTURE } from "./facture-recue-regles";
 import { enregistrerReprise, PREFIXE_PALIER_REPRISE } from "./resiliation";
 import { demanderVigilance, statutApresVigilance } from "./commissions";
 import { challengesConsoleActifs } from "./interrupteur-challenges-console";
@@ -151,7 +153,8 @@ export type CodeErreurPrime =
   | "lot_commande"
   | "technique";
 
-export type ResultatPrime = { ok: true } | { ok: false; code: CodeErreurPrime; message: string };
+export type ResultatPrime =
+  { ok: true; factureRetiree?: true } | { ok: false; code: CodeErreurPrime; message: string };
 
 const MESSAGES: Record<CodeErreurPrime, string> = {
   eteint: "La validation des primes est éteinte.",
@@ -887,6 +890,12 @@ export async function ramenerAuNiveau(id: string, motif: string): Promise<Result
         });
         if (lotCommande) return { fin: refus("lot_commande") };
       }
+      // Le motif couvre le second clic : la facture déjà retirée, la ligne n'en porte plus la référence.
+      const surFacture = aRamener.some(
+        (c) =>
+          estFactureRecue(c.autofactureNumero) ||
+          c.autofactureAttenteMotif === MOTIF_FACTURE_APPORTEUR,
+      );
       for (const c of aRamener) {
         const r = await reprendreCommission(tx, c, {
           motif: m,
@@ -925,6 +934,13 @@ export async function ramenerAuNiveau(id: string, motif: string): Promise<Result
             statut: vigilance.statut,
             regleAppliquee: "prime_challenge",
             versionContrat,
+            // Sans mandat, la ligne ramenée attend elle aussi la facture de la personne.
+            ...(surFacture
+              ? {
+                  autofactureAttenteMotif: MOTIF_FACTURE_APPORTEUR,
+                  autofactureAttenteDepuis: maintenant,
+                }
+              : {}),
           },
           select: { id: true },
         });
@@ -1239,6 +1255,9 @@ async function reprendreVersee(
   maintenant: Date,
   prevenir = true,
 ): Promise<ResultatPrime | { ok: true }> {
+  // Payée sur la facture de la personne : un avoir d'autofacture de notre part serait faux.
+  if (estFactureRecue(commission.autofactureNumero))
+    return { ok: false, code: "reprise_impossible", message: MESSAGE_PRIME_PAYEE_SUR_FACTURE };
   const montant = commission.montantCents ?? 0;
   const deja = await repriseLiee(tx, commission);
   let repriseId: string | undefined = deja?.id;
@@ -1289,9 +1308,13 @@ type Argent = "rien" | "annulee" | "retenue" | "reprise";
  */
 async function reprendreCommission(
   tx: Tx,
-  commission: Commission,
+  lue: Commission,
   o: { motif: string; annulationLe: Date; maintenant: Date; adminId: string; prevenir: boolean },
-): Promise<{ argent: Argent } | { fin: ResultatPrime }> {
+): Promise<{ argent: Argent; factureRetiree?: true } | { fin: ResultatPrime }> {
+  // Relue : une ligne d'avant, sur la même facture reçue, a pu la retirer et libérer celle-ci.
+  const commission = estFactureRecue(lue.autofactureNumero)
+    ? ((await tx.commissionApporteur.findUnique({ where: { id: lue.id } })) ?? lue)
+    : lue;
   const montant = commission.montantCents ?? 0;
   const echec = (message: string) => ({
     fin: { ok: false, code: "reprise_impossible", message } as const,
@@ -1306,6 +1329,16 @@ async function reprendreCommission(
       o.prevenir,
     );
     return r.ok ? { argent: "reprise" } : { fin: r };
+  }
+  if (estFactureRecue(commission.autofactureNumero)) {
+    // Facture reçue pas encore virée : elle est retirée, puis la commission s'annule. Aucun avoir de nous.
+    const reference = commission.autofactureNumero!;
+    if (!(await retirerFactureRecue(tx, reference, o.adminId, o.maintenant)))
+      return echec("La facture de la personne ne peut plus être retirée.");
+    const r = await annulerCommission(commission.id, o.motif, o.adminId, undefined, tx);
+    // L'erreur annule la transaction : la facture reste acceptée.
+    if (!r.ok) throw new Error(r.message);
+    return { argent: "annulee", factureRetiree: true };
   }
   if (commission.statut === "due" && commission.autofactureNumero) {
     const r = await retenir(
@@ -1330,9 +1363,11 @@ async function reprendreCommission(
     return { argent: "retenue" };
   }
   if (["a_qualifier", "due", "en_attente_vigilance"].includes(commission.statut)) {
-    const r = await annulerCommission(commission.id, o.motif, o.adminId);
+    // Dans la transaction : le retrait de la facture vient d'écrire sur cette ligne.
+    const r = await annulerCommission(commission.id, o.motif, o.adminId, undefined, tx);
     if (!r.ok) return echec(r.message);
-    if (o.prevenir)
+    // Ligne libérée par le retrait de sa facture : aucun e-mail, comme pour la première ligne.
+    if (o.prevenir && !estFactureRecue(lue.autofactureNumero))
       await sansBloquer(() =>
         prevenirAjustement({
           apporteurId: commission.apporteurId,
@@ -1438,6 +1473,7 @@ export async function confirmerReprisePrime(id: string, motif: string): Promise<
       if (lotCommande && aReprendre.some((l) => l.commission.id === relue.commissionId))
         return { fin: refus("lot_commande") };
       const argents: Argent[] = [];
+      let factureRetiree = false;
       for (const l of aReprendre) {
         const r = await reprendreCommission(tx, l.commission, {
           motif: m,
@@ -1448,6 +1484,7 @@ export async function confirmerReprisePrime(id: string, motif: string): Promise<
         });
         if ("fin" in r) return { fin: r.fin };
         argents.push(r.argent);
+        if (r.factureRetiree) factureRetiree = true;
       }
       // Les versements d'abord, le montant de la prime ensuite : elle ne passe jamais sous ce qui est versé.
       await retirerComplements(tx, relue, maintenant);
@@ -1509,11 +1546,12 @@ export async function confirmerReprisePrime(id: string, motif: string): Promise<
             }
           : {}),
         statut: acquises.length > 0 ? "validee" : "reprise",
+        ...(factureRetiree ? { factureRetiree: true as const } : {}),
       };
     });
     if ("fin" in decision) return decision.fin;
     await tracer("challenge_prime.reprise", id, s.adminId, { ...decision, motif: m });
-    return { ok: true };
+    return "factureRetiree" in decision ? { ok: true, factureRetiree: true } : { ok: true };
   } catch (err) {
     if (err instanceof PrixMinimumNonRegle) return refus("prix_minimum");
     Sentry.captureException(erreurNeutre(err, "apporteurs"), {
@@ -1656,7 +1694,9 @@ export async function confirmerReprisePrimeAction(fd: FormData): Promise<void> {
   const r = await confirmerReprisePrime(texte(fd, "id"), texte(fd, "motif"));
   if (!r.ok) return redirect(`${primesListe(challengeId)}?erreur=${r.code}`);
   revalidatePath(primesListe(challengeId));
-  redirect(`${primesListe(challengeId)}?retour=reprise`);
+  redirect(
+    `${primesListe(challengeId)}?retour=${r.factureRetiree ? "reprise_facture" : "reprise"}`,
+  );
 }
 
 export async function garderPrimeAction(fd: FormData): Promise<void> {

@@ -329,11 +329,6 @@ export const EXCLUSIONS_EXPORT_DOSSIER: ReadonlyArray<{
       "décision à la main sur une Journée d'un challenge : table créée avant sa mise en service, rien n'y est écrit.",
   },
   {
-    modele: "ApporteurFactureRecue",
-    motif:
-      "facture reçue d'un apporteur : table créée avant sa mise en service, rien n'y est écrit.",
-  },
-  {
     modele: "PresentationComplement",
     motif:
       "complément proposé sur une entreprise : rendu par l'export du réseau d'apporteurs, qui le déchiffre.",
@@ -392,8 +387,6 @@ export const MODELES_IBAN_HORS_NOTICE_JUSQU_AU_LOT_8: ReadonlyArray<string> = [
 const MODELES_CHALLENGES_HORS_NOTICE: ReadonlyArray<string> = [
   // M-CH2 : à retirer avec leur export (lot 5-D12).
   "ChallengeDecisionJournee",
-  // Lot 4-F1 : à retirer avec son export.
-  "ApporteurFactureRecue",
   // « Compléter » : éteint ; à retirer d'ici à l'allumage de `APPORTEUR_COMPLETER_ENABLED`.
   "PresentationComplement",
   // « Ma liste » et carnet : à retirer avec leur export (lots 10-D2 et 10-D4).

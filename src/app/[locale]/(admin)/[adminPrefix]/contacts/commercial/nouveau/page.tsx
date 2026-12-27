@@ -21,9 +21,8 @@
  */
 
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
 
-import { auth } from "@/auth";
+import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import { AdminCard } from "@/components/admin/ui/AdminCard";
 import { AdminPageHeader } from "@/components/admin/ui/AdminPageHeader";
 import { AdminPageShell } from "@/components/admin/ui/AdminPageShell";
@@ -34,6 +33,7 @@ import {
   ORIGINES_SAISIE,
 } from "@/lib/commercial-application/saisie-manuelle";
 import { env } from "@/env";
+import { gardePage } from "@/server/auth/garde-page";
 
 // 🔴 RÉDUIT ICI, dans un composant SERVEUR. `saisie-manuelle.ts` porte le schéma
 // Zod de l'écran : l'importer depuis le composant client créait une arête de
@@ -66,8 +66,8 @@ interface PageProps {
 
 export default async function NouveauContactPage({ params }: PageProps) {
   const { adminPrefix } = await params;
-  const session = await auth();
-  if (!session?.user) redirect(`/fr/${adminPrefix}/login`);
+  const acces = await gardePage("apporteurs_ecriture", `/fr/${adminPrefix}/login`);
+  if (!acces.autorise) return <AccesRefuse motif={acces.motif} retourHref={`/fr/${adminPrefix}`} />;
 
   return (
     <AdminPageShell>

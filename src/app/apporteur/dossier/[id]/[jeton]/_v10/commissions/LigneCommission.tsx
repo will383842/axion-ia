@@ -73,9 +73,16 @@ function pastilleDe(c: CommissionVue): { mot: string; fini: boolean } {
 export function texteDeLaLigne(c: CommissionVue): string | null {
   // Aucune date sur une ligne en examen ou sans date : la carte dit la même chose que son tiroir.
   // Une prime tient sa date du règlement du challenge : jamais celle de la facture à côté.
+  // Facture reçue : l'échéance fixée au contrôle part de la réception, pas de la date écrite par la personne.
   const sansDate =
-    Boolean(c.prime) || c.versementSansDate === true || c.verification?.phase === "en_cours";
-  const echeance = sansDate ? null : dateAffichable(c.echeanceLe, c.factureLe);
+    (Boolean(c.prime) && !c.factureRecue) ||
+    c.versementSansDate === true ||
+    c.verification?.phase === "en_cours";
+  const echeance = sansDate
+    ? null
+    : c.factureRecue
+      ? c.echeanceLe
+      : dateAffichable(c.echeanceLe, c.factureLe);
   return texteEtat(c.etat, {
     facture: c.numeroFacture,
     factureLe: c.factureLe ? dateLongue(c.factureLe) : null,
@@ -152,7 +159,7 @@ export function LigneCommission({
         {c.verification ? (
           <p className="mt-1">{texteVerification(c.verification, dateLongue)}</p>
         ) : null}
-        {c.numeroFacture && (c.etat === "facturee" || c.etat === "versee") ? (
+        {c.numeroFacture && !c.factureRecue && (c.etat === "facturee" || c.etat === "versee") ? (
           href === null ? (
             <LienInerte texte={`↓ ${libelleFacture}`} />
           ) : (
