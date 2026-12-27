@@ -1,0 +1,254 @@
+{
+  "avantages": [],
+  "misAJour": "2026-12-27",
+  "slug": "accord-du-dirigeant-avant-de-donner-son-contact",
+  "titre": "Faut-il l'accord du dirigeant pour donner son contact ?",
+  "description": "Avant de transmettre les coordonnées d'un dirigeant à Axion-IA.com : ce que demande le formulaire, ce que la personne reçoit ensuite, et où lire les règles.",
+  "h1": "Faut-il l'accord du dirigeant pour donner son contact ?",
+  "h1Accent": "accord",
+  "reponse": "Prévenez-le avant, toujours : le contrat le demande et le formulaire vous le fait confirmer. Lui demander au même moment s'il est d'accord évite une mauvaise surprise à tout le monde.",
+  "chapo": "Une coordonnée confiée de vive voix n'est pas un fichier. La personne doit savoir qu'elle circule, et vers qui.",
+  "fil": "Accord du dirigeant",
+  "illustration": {
+    "nom": "relais",
+    "mots": ["Prévenir", "Transmettre"],
+    "taille": "pme"
+  },
+  "sections": [
+    {
+      "id": "pourquoi",
+      "intertitre": "Pourquoi prévenir le dirigeant avant ?",
+      "accent": "prévenir",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Il garantit avoir informé cette personne"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "ce message lui indique que ses coordonnées lui ont été transmises par l'Apporteur"
+          }
+        ],
+        "paragraphes": [
+          "Le premier message qu'elle recevra dit d'où viennent ses coordonnées : de vous, avec votre prénom et votre nom. Si elle l'ignore, ce message tombe mal et votre relation en souffre.",
+          "Prévenue, elle reconnaît l'expéditeur et lit avec un autre regard. Vous protégez la confiance qui vous a valu son numéro, et vous lui laissez le choix.",
+          "Selon l'article sept du contrat, vous confirmez avoir donné cette information. Il porte sur des coordonnées professionnelles, celles d'une personne dans son rôle au travail."
+        ]
+      }
+    },
+    {
+      "id": "formulaire",
+      "intertitre": "Que demande le formulaire de présentation ?",
+      "accent": "formulaire",
+      "fond": "sable",
+      "bloc": {
+        "type": "coches",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/app/apporteur/dossier/[id]/[jeton]/textes-declaration.ts",
+            "citation": "Je l'ai prévenue qu'Axion-IA.com va lui écrire de ma part"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "La déclaration comporte l'identification de l'entreprise et le **numéro SIRET de l'établissement** visité"
+          }
+        ],
+        "points": [
+          "Une case à cocher : « Je l'ai prévenue qu'Axion-IA.com va lui écrire de ma part ».",
+          "L'entreprise, avec le numéro SIRET de l'établissement que vous avez visité.",
+          "La personne rencontrée : son nom, sa fonction et un moyen direct de la joindre.",
+          "La date de votre échange, pour situer la rencontre.",
+          "Rien de sensible : ni santé, ni opinions, ni autre donnée de ce genre."
+        ]
+      }
+    },
+    {
+      "id": "frise",
+      "intertitre": "Dans quel ordre les choses se passent-elles ?",
+      "accent": "ordre",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "frise",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "ce message lui indique que ses coordonnées lui ont été transmises par l'Apporteur"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "au plus tard dans le délai d'un mois à compter de l'enregistrement de la déclaration"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "L'Apporteur ne collecte ni ne transmet aucune donnée relevant de l'article 9"
+          }
+        ],
+        "etapes": [
+          {
+            "titre": "Prévenir",
+            "texte": "Dites à la personne que vous voulez transmettre ses coordonnées, et pour quelle raison."
+          },
+          {
+            "titre": "Déclarer",
+            "texte": "Remplissez le formulaire depuis votre espace, une fois la case cochée en toute sincérité."
+          },
+          {
+            "titre": "Être informé",
+            "texte": "Axion-IA.com écrit à la personne, au plus tard un mois après l'enregistrement, et nomme la source."
+          },
+          {
+            "titre": "Choisir",
+            "texte": "Elle peut répondre, s'opposer à la prospection ou demander l'effacement de ses données."
+          }
+        ]
+      }
+    },
+    {
+      "id": "cas",
+      "intertitre": "Et si le dirigeant préfère dire non ?",
+      "accent": "non",
+      "fond": "peche",
+      "chapo": "Un refus ferme la porte pour aujourd'hui, rien de plus. Trois situations pour s'y retrouver.",
+      "bloc": {
+        "type": "exemples",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "L'Apporteur ne déclare que des entreprises dont il a effectivement rencontré ou joint un représentant."
+          }
+        ],
+        "exemples": [
+          {
+            "titre": "Une entreprise de génie climatique",
+            "texte": "Le responsable des travaux préfère y réfléchir. Vous ne saisissez rien, et vous reparlez du sujet le jour où il le relance.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Un cabinet d'architectes",
+            "texte": "L'associé accepte et précise son adresse directe. Vous la reprenez telle quelle, sans ajouter un numéro trouvé ailleurs.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Une petite agence de communication",
+            "texte": "La gérante préfère appeler elle-même : donnez-lui votre lien personnel et laissez-la réserver quand elle veut.",
+            "taille": "petite"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sources",
+      "intertitre": "Où lire les règles officielles ?",
+      "accent": "règles",
+      "fond": "sable",
+      "bloc": {
+        "type": "sites-officiels",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          }
+        ],
+        "sites": [
+          {
+            "nom": "CNIL : la prospection par courrier électronique",
+            "adresse": "https://www.cnil.fr/fr/la-prospection-commerciale-par-courrier-electronique",
+            "texte": "La page de l'autorité sur les coordonnées utilisées pour écrire à quelqu'un."
+          }
+        ]
+      }
+    },
+    {
+      "id": "retenir",
+      "intertitre": "Que retenir avant de cliquer sur envoyer ?",
+      "accent": "retenir",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**8.2** Il ne se présente pas comme salarié, mandataire, agent ou représentant de la Société"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          }
+        ],
+        "paragraphes": [
+          "La CNIL indique que, pour un courrier de prospection, un professionnel doit être informé et pouvoir s'opposer, alors qu'un particulier donne son accord au préalable.",
+          "Ce résumé ne remplace pas la page officielle, qui fait foi et précise les cas. Ceci est une information générale, pas un conseil.",
+          "Lorsque vous prévenez quelqu'un, restez vous-même : vous n'êtes ni son salarié ni notre représentant. Une phrase simple suffit, comme à un ami."
+        ]
+      }
+    }
+  ],
+  "questionsIntertitre": "Quelles questions reviennent sur ce consentement ?",
+  "questions": [
+    {
+      "question": "Un accord oral suffit-il avant de déclarer ?",
+      "reponse": "Aucun écrit n'est demandé par le formulaire : vous cochez une case. Gardez tout de même une trace personnelle de la conversation, avec sa date, pour vous souvenir de ce qui a été dit.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/app/apporteur/dossier/[id]/[jeton]/textes-declaration.ts",
+          "citation": "Je l'ai prévenue qu'Axion-IA.com va lui écrire de ma part"
+        }
+      ]
+    },
+    {
+      "question": "Puis-je envoyer la carte de visite d'une personne croisée une fois ?",
+      "reponse": "Seulement si vous l'avez prévenue et si une vraie rencontre a eu lieu. Une carte ramassée sur un présentoir ne compte pas.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "L'Apporteur ne déclare que des entreprises dont il a effectivement rencontré ou joint un représentant."
+        }
+      ]
+    }
+  ],
+  "liens": [
+    {
+      "type": "page",
+      "slug": "presenter-un-dirigeant-sans-rien-vendre"
+    },
+    {
+      "type": "page",
+      "slug": "parler-d-ia-a-un-dirigeant-que-vous-connaissez"
+    },
+    {
+      "type": "page",
+      "slug": "comment-fonctionne-l-apport-d-affaires"
+    }
+  ],
+  "appel": {
+    "intertitre": "Vous hésitez avant d'en parler à quelqu'un ?",
+    "accent": "hésitez",
+    "texte": "Lors d'un rendez-vous, voyez avec nous comment amener le sujet sans gêne pour personne."
+  },
+  "droit": [
+    {
+      "phrase": "La CNIL indique que, pour un courrier de prospection, un professionnel doit être informé et pouvoir s'opposer, alors qu'un particulier donne son accord au préalable.",
+      "adresseOfficielle": "https://www.cnil.fr/fr/la-prospection-commerciale-par-courrier-electronique",
+      "luLe": "2026-12-27",
+      "relecteurs": ["Relecture à faire (première)", "Relecture à faire (seconde)"]
+    }
+  ]
+}

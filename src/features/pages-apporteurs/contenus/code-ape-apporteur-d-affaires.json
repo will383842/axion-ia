@@ -1,0 +1,249 @@
+{
+  "avantages": [],
+  "misAJour": "2026-12-27",
+  "slug": "code-ape-apporteur-d-affaires",
+  "titre": "Quel code APE pour une activité d'apporteur d'affaires ?",
+  "description": "Le code APE décrit l'activité principale : ce qu'il montre, pourquoi il change avec la NAF 2025, et ce que le contrat d'apporteur demande vraiment.",
+  "h1": "Quel code APE pour une activité d'apporteur d'affaires ?",
+  "h1Accent": "APE",
+  "reponse": "Aucun code n'est à viser pour apporter des affaires chez Axion-IA.com : le contrat demande un SIREN actif. Le code qui vous est attribué décrit votre activité principale.",
+  "chapo": "Beaucoup cherchent un numéro à recopier. Mieux vaut comprendre ce qu'il dit et décrire clairement ce que vous faites.",
+  "fil": "Code APE",
+  "illustration": {
+    "nom": "carte",
+    "mots": ["Activité", "Code"],
+    "taille": "pme"
+  },
+  "sections": [
+    {
+      "id": "definir",
+      "intertitre": "Que désigne exactement le code APE ?",
+      "accent": "désigne",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          }
+        ],
+        "paragraphes": [
+          "Le code APE compte quatre chiffres suivis d'une lettre et désigne l'activité principale d'une entreprise.",
+          "Il ne s'agit donc pas d'une liste de tout ce que vous savez faire. Si vous exercez plusieurs métiers, c'est celui qui pèse le plus qui sert de repère.",
+          "Nous ne citons aucun code comme étant le bon : aucune source ne permet de le dire pour l'apport d'affaires, et votre situation reste la vôtre."
+        ]
+      }
+    },
+    {
+      "id": "decrire",
+      "intertitre": "Comment décrire votre activité sans vous tromper ?",
+      "accent": "décrire",
+      "fond": "sable",
+      "bloc": {
+        "type": "coches",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**L'Apporteur n'est investi d'aucun mandat.**"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**8.3** L'Apporteur ne discute, ne présente, ne chiffre et ne commente aucune condition de l'offre de la"
+          }
+        ],
+        "points": [
+          "Écrivez ce que vous ferez le plus souvent, avec des mots de tous les jours.",
+          "Distinguez la présentation d'entreprises de la vente : vous ne négociez aucun contrat.",
+          "Si l'apport d'affaires s'ajoute à un autre métier, gardez ce métier en premier.",
+          "Relisez votre description avant de l'envoyer : elle accompagne votre dossier d'enregistrement.",
+          "Conservez l'avis reçu, avec le code, dans vos papiers d'activité."
+        ]
+      }
+    },
+    {
+      "id": "change",
+      "intertitre": "La liste des codes change-t-elle ?",
+      "accent": "change",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          }
+        ],
+        "paragraphes": [
+          "Au premier janvier 2027, les codes de toutes les entreprises changent pour suivre la nouvelle nomenclature, la NAF 2025.",
+          "Un code noté sur un ancien document peut donc différer de celui que vous lirez ensuite. Vérifiez votre avis le plus récent avant de le reporter quelque part.",
+          "Ceci est une information générale, pas un conseil. La page de l'institut statistique et la fiche publique plus bas présentent cette nomenclature."
+        ]
+      }
+    },
+    {
+      "id": "contrat",
+      "intertitre": "Que demande le contrat d'apporteur sur ce point ?",
+      "accent": "contrat",
+      "fond": "sable",
+      "bloc": {
+        "type": "coches",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Aucun versement ne peut intervenir sans numéro SIREN valide **et actif**"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "c'est une condition de la signature du présent contrat"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "régime de"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          }
+        ],
+        "points": [
+          "Un numéro SIREN valide et actif pour signer, puis pour recevoir une commission.",
+          "Un statut régulièrement déclaré, et des obligations sociales et fiscales à jour.",
+          "Le régime de taxe sur la valeur ajoutée déclaré, avec des coordonnées bancaires à votre nom.",
+          "Aucun contrat n'est signé sans SIREN actif, quel que soit le code affiché à côté."
+        ]
+      }
+    },
+    {
+      "id": "cas",
+      "intertitre": "Et pour les entreprises que vous présentez ?",
+      "accent": "entreprises",
+      "fond": "peche",
+      "bloc": {
+        "type": "exemples",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "La déclaration comporte l'identification de l'entreprise et le **numéro SIRET de l'établissement** visité"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          }
+        ],
+        "exemples": [
+          {
+            "titre": "Un loueur de matériel de chantier",
+            "texte": "Son code importe peu pour vous : c'est le numéro SIRET de l'établissement visité que le formulaire réclame.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Un négociant en vins",
+            "texte": "Vous le connaissez pour ses commandes à l'export. Demandez son numéro d'établissement, lisible sur ses factures.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Une consultante indépendante",
+            "texte": "Elle ajoute l'apport d'affaires à son métier et garde sa description principale telle quelle.",
+            "taille": "petite"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sources",
+      "intertitre": "Où lire la liste officielle ?",
+      "accent": "liste",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "sites-officiels",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          }
+        ],
+        "sites": [
+          {
+            "nom": "Fiche publique sur le code APE",
+            "adresse": "https://entreprendre.service-public.gouv.fr/vosdroits/F33050",
+            "texte": "Ce qu'est ce code et à quoi il renvoie."
+          },
+          {
+            "nom": "INSEE : la nomenclature d'activités",
+            "adresse": "https://www.insee.fr/fr/information/2406147",
+            "texte": "La présentation de la nouvelle liste des activités."
+          }
+        ]
+      }
+    }
+  ],
+  "questionsIntertitre": "Que faire si le code reçu vous surprend ?",
+  "questions": [
+    {
+      "question": "Mon code parle d'un autre métier, est-ce grave ?",
+      "reponse": "Pour signer avec Axion-IA.com, le contrat regarde le SIREN actif, pas un code précis. Si la description vous semble fausse, renseignez-vous auprès de l'organisme qui a enregistré votre activité.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "c'est une condition de la signature du présent contrat"
+        }
+      ]
+    },
+    {
+      "question": "Dois-je changer de code avant de présenter une entreprise ?",
+      "reponse": "Rien de tel n'est prévu par le contrat. En revanche, votre numéro doit être actif au moment de signer.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "Aucun versement ne peut intervenir sans numéro SIREN valide **et actif**"
+        }
+      ]
+    }
+  ],
+  "liens": [
+    {
+      "type": "page",
+      "slug": "creer-une-micro-entreprise-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "siren-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "glossaire-apporteur-d-affaires"
+    }
+  ],
+  "appel": {
+    "intertitre": "Votre activité est déjà enregistrée quelque part ?",
+    "accent": "enregistrée",
+    "texte": "Un rendez-vous permet de vérifier ensemble ce que le contrat vous demandera de fournir."
+  },
+  "droit": [
+    {
+      "phrase": "Le code APE compte quatre chiffres suivis d'une lettre et désigne l'activité principale d'une entreprise.",
+      "adresseOfficielle": "https://entreprendre.service-public.gouv.fr/vosdroits/F33050",
+      "luLe": "2026-12-27",
+      "relecteurs": ["Relecture à faire (première)", "Relecture à faire (seconde)"]
+    },
+    {
+      "phrase": "Au premier janvier 2027, les codes de toutes les entreprises changent pour suivre la nouvelle nomenclature, la NAF 2025.",
+      "adresseOfficielle": "https://www.insee.fr/fr/information/2406147",
+      "luLe": "2026-12-27",
+      "relecteurs": ["Relecture à faire (première)", "Relecture à faire (seconde)"]
+    }
+  ]
+}
