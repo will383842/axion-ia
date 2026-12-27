@@ -1,0 +1,278 @@
+{
+  "slug": "a-quelle-entreprise-proposer-la-journee-ia",
+  "titre": "À quelle entreprise proposer La Journée IA ?",
+  "description": "Comment reconnaître la bonne structure : des tâches qui reviennent, plusieurs personnes concernées, et les cas où la déclaration est refusée.",
+  "h1": "À quelle entreprise proposer La Journée IA ?",
+  "h1Accent": "entreprise",
+  "reponse": "À une entreprise ou une structure où des tâches reviennent chaque semaine et occupent plusieurs personnes. La taille compte moins que ce signe.",
+  "fil": "Quelle entreprise",
+  "misAJour": "2026-12-27",
+  "illustration": {
+    "nom": "loupe",
+    "mots": ["Tâches répétées", "Plusieurs personnes"],
+    "taille": "pme"
+  },
+  "sections": [
+    {
+      "id": "principe",
+      "intertitre": "Pourquoi regarder les tâches plutôt que le secteur ?",
+      "accent": "tâches",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "site",
+            "fichier": "src/app/[locale]/journee-ia/_v2027/contenu-2027.ts",
+            "citation": "audit le matin, équipes formées l’après-midi"
+          }
+        ],
+        "paragraphes": [
+          "La Journée IA commence par un audit des tâches, puis forme les équipes. Une structure où personne ne répète rien aura peu de matière à examiner.",
+          "Le secteur vient après. Un bureau d'études comme une coopérative peuvent réunir ce signe, à condition que des gens y ressaisissent, relancent ou classent souvent."
+        ]
+      }
+    },
+    {
+      "id": "signes",
+      "intertitre": "Quels signes observer avant d'en parler ?",
+      "accent": "signes",
+      "fond": "sable",
+      "bloc": {
+        "type": "tableau",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.3"
+          }
+        ],
+        "entetes": ["Signe", "Ce que vous entendez ou voyez"],
+        "lignes": [
+          [
+            "Saisie en double",
+            "Une commande reçue par courrier est retapée dans un autre logiciel"
+          ],
+          ["Relances à la main", "Quelqu'un passe en revue les impayés ou les dossiers incomplets"],
+          [
+            "Documents récurrents",
+            "Devis, comptes rendus ou attestations suivent toujours la même trame"
+          ],
+          ["Demandes répétées", "L'accueil répond sans cesse aux mêmes questions"],
+          [
+            "Dirigeant débordé",
+            "Le responsable rattrape le soir ce que la journée n'a pas laissé faire"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "tri",
+      "intertitre": "Faut-il que le dirigeant s'intéresse déjà à l'IA ?",
+      "accent": "dirigeant",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "coches",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "L'Apporteur ne déclare que des entreprises dont il a effectivement rencontré ou joint un représentant."
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**8.3** L'Apporteur ne discute, ne présente, ne chiffre et ne commente aucune condition de l'offre de la"
+          }
+        ],
+        "points": [
+          "Pouvoir lui parler d'une gêne concrète suffit pour commencer.",
+          "Une curiosité pour l'IA aide, sans être indispensable.",
+          "Vous devez pouvoir citer un interlocuteur que vous avez rencontré.",
+          "Une structure que vous ne connaissez que de nom n'est pas à déclarer."
+        ],
+        "croixDes": 3
+      }
+    },
+    {
+      "id": "taille",
+      "intertitre": "Quelle taille d'entreprise convient ?",
+      "accent": "taille",
+      "fond": "peche",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "site",
+            "fichier": "src/app/[locale]/journee-ia/_v2027/contenu-2027.ts",
+            "citation": "Pour une grande organisation, la journée se fait par site, par service ou par équipe"
+          }
+        ],
+        "paragraphes": [
+          "Aucun seuil n'est posé ici. Les sociétés de plusieurs services sont les plus faciles à reconnaître, car les mêmes tâches y passent de main en main.",
+          "Pour une grande organisation, la journée peut se tenir par site, par service ou par équipe. Associations, collectivités et administrations sont aussi concernées."
+        ]
+      }
+    },
+    {
+      "id": "refus",
+      "intertitre": "Quelles entreprises ne peuvent pas être déclarées ?",
+      "accent": "déclarées",
+      "fond": "sable",
+      "bloc": {
+        "type": "exclusions",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**3.3 — Antériorité de la Société.**"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**3.3 bis — Autres cas de refus.**"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2-11.ts",
+            "citation": "(e) la propre entreprise de l'Apporteur, au sens de l'article 4.5 ter, ou son employeur"
+          }
+        ],
+        "lignes": [
+          "Un client facturé au cours des vingt-quatre derniers mois, ou un devis de moins de six mois.",
+          "Une administration inscrite sur la liste des organismes en relation avec la société.",
+          "Un établissement fermé administrativement.",
+          "Votre propre société, ou celle qui vous emploie."
+        ]
+      }
+    },
+    {
+      "id": "lieu",
+      "intertitre": "Et une entreprise située loin de chez vous ?",
+      "accent": "loin",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "site",
+            "fichier": "src/app/[locale]/journee-ia/_v2027/contenu-2027.ts",
+            "citation": "Dans vos locaux, partout en France."
+          }
+        ],
+        "paragraphes": [
+          "La Journée IA se tient dans les locaux du client, partout en France. Vous n'avez donc pas à vous limiter à votre département.",
+          "Pour une structure située hors de métropole, n'avancez aucun tarif : laissez la page de La Journée IA et Axion-IA.com répondre."
+        ]
+      }
+    },
+    {
+      "id": "exemples",
+      "intertitre": "À quoi ressemble une bonne candidate ?",
+      "accent": "candidate",
+      "fond": "mocha",
+      "bloc": {
+        "type": "exemples",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.3"
+          }
+        ],
+        "exemples": [
+          {
+            "titre": "Un distributeur de fournitures de bureau",
+            "texte": "Les commerciaux saisissent les commandes le soir, et le service clients répond aux mêmes questions de stock.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Un syndicat des eaux",
+            "texte": "Les courriers d'usagers et les comptes rendus de séance occupent plusieurs agents.",
+            "taille": "association-collectivite"
+          },
+          {
+            "titre": "Une clinique vétérinaire",
+            "texte": "Rappels de vaccins et comptes rendus de consultation reviennent sans arrêt à une petite équipe.",
+            "taille": "petite"
+          }
+        ]
+      }
+    }
+  ],
+  "questionsIntertitre": "Quels doutes reviennent au moment de choisir ?",
+  "questions": [
+    {
+      "question": "Une entreprise en difficulté est-elle un bon choix ?",
+      "reponse": "Présentez-la seulement si vous la connaissez bien. Axion-IA.com appréciera la suite avec son dirigeant.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**8.3** L'Apporteur ne discute, ne présente, ne chiffre et ne commente aucune condition de l'offre de la"
+        }
+      ]
+    },
+    {
+      "question": "Puis-je présenter un seul site d'une société qui en compte plusieurs ?",
+      "reponse": "Oui, l'attribution porte sur l'établissement déclaré, identifié par son SIRET.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**3.1 — Clé d'attribution.** L'attribution porte sur l'**établissement déclaré**"
+        }
+      ]
+    }
+  ],
+  "liens": [
+    {
+      "type": "page",
+      "slug": "trouver-des-entreprises-a-presenter"
+    },
+    {
+      "type": "page",
+      "slug": "secteurs-apporteur-d-affaires"
+    },
+    {
+      "type": "site",
+      "href": "/fr/journee-ia",
+      "libelle": "La page de La Journée IA"
+    }
+  ],
+  "appel": {
+    "intertitre": "Hésitez-vous sur une entreprise précise ?",
+    "accent": "entreprise",
+    "texte": "Parlez-nous de ce que vous y avez observé, lors d'un rendez-vous avant toute déclaration."
+  }
+}

@@ -1,0 +1,301 @@
+{
+  "slug": "contact-deja-equipe-prestataire-informatique",
+  "titre": "Mon contact a déjà un prestataire informatique : que faire ?",
+  "description": "Un contact suivi par un prestataire peut tout de même être présenté : La Journée IA part des tâches des équipes, avec leurs outils habituels.",
+  "h1": "Mon contact a déjà un prestataire informatique : que faire ?",
+  "h1Accent": "prestataire",
+  "reponse": "Vous pouvez tout de même le présenter. La Journée IA part des tâches des équipes et de leurs outils habituels, sans rien demander de changer chez le prestataire.",
+  "fil": "Déjà un prestataire",
+  "misAJour": "2026-12-27",
+  "illustration": {
+    "nom": "carte",
+    "mots": ["Outils gardés", "Équipes formées"],
+    "taille": "pme"
+  },
+  "sections": [
+    {
+      "id": "frein",
+      "intertitre": "Pourquoi cette objection revient-elle si souvent ?",
+      "accent": "objection",
+      "fond": "sable",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          }
+        ],
+        "paragraphes": [
+          "Pour beaucoup de dirigeants, tout ce qui touche à un écran relève de la personne qui dépanne le réseau. L'IA se retrouve rangée dans la même case.",
+          "La confusion est compréhensible. Elle se lève en disant de quoi la journée s'occupe : le travail que font les équipes, poste par poste."
+        ]
+      }
+    },
+    {
+      "id": "perimetre",
+      "intertitre": "Que regarde La Journée IA, et pas un dépannage ?",
+      "accent": "regarde",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "colonnes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "site",
+            "fichier": "src/app/[locale]/journee-ia/_v2027/contenu-2027.ts",
+            "citation": "audit le matin, équipes formées l’après-midi"
+          },
+          {
+            "type": "site",
+            "fichier": "src/app/[locale]/journee-ia/_v2027/contenu-2027.ts",
+            "citation": "avec vos outils habituels"
+          }
+        ],
+        "colonnes": [
+          {
+            "titre": "Le prestataire informatique",
+            "points": [
+              "Le matériel et les postes",
+              "La messagerie et les sauvegardes",
+              "Les logiciels installés"
+            ]
+          },
+          {
+            "titre": "La Journée IA",
+            "points": [
+              "Un audit des tâches le matin",
+              "Une formation des équipes l'après-midi",
+              "Les outils habituels de l'entreprise"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "dire",
+      "intertitre": "Que dire à votre contact ?",
+      "accent": "contact",
+      "fond": "peche",
+      "bloc": {
+        "type": "bulles",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**8.3** L'Apporteur ne discute, ne présente, ne chiffre et ne commente aucune condition de l'offre de la"
+          }
+        ],
+        "bulles": [
+          {
+            "question": "Gardez votre prestataire : on vous parle de la façon dont vos équipes travaillent.",
+            "origine": "piste"
+          },
+          {
+            "question": "Il peut entendre le sujet avec vous, si cela vous rassure.",
+            "origine": "piste"
+          },
+          {
+            "question": "Pour savoir ce que la journée touche ou non, demandez-leur directement.",
+            "origine": "piste"
+          }
+        ]
+      }
+    },
+    {
+      "id": "avis",
+      "intertitre": "Et s'il veut d'abord l'avis de son prestataire ?",
+      "accent": "avis",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**8.3** L'Apporteur ne discute, ne présente, ne chiffre et ne commente aucune condition de l'offre de la"
+          }
+        ],
+        "paragraphes": [
+          "Laissez-le faire : c'est une prudence normale. Transmettez-lui la page de La Journée IA pour qu'il la partage telle quelle.",
+          "Ne cherchez pas à contrer une réserve technique. Les questions sur le contenu reviennent à Axion-IA.com, qui peut répondre aux deux."
+        ]
+      }
+    },
+    {
+      "id": "reflexes",
+      "intertitre": "Quels réflexes garder dans cette situation ?",
+      "accent": "réflexes",
+      "fond": "sable",
+      "bloc": {
+        "type": "coches",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "promesse sur les prix, les délais, les résultats"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**8.3** L'Apporteur ne discute, ne présente, ne chiffre et ne commente aucune condition de l'offre de la"
+          }
+        ],
+        "points": [
+          "Dire clairement que vous ne connaissez pas son contrat d'infogérance.",
+          "Critiquer le travail du prestataire en place.",
+          "Affirmer que la journée remplacera un logiciel ou un fournisseur.",
+          "Assurer qu'aucune question technique ne se posera."
+        ],
+        "croixDes": 1
+      }
+    },
+    {
+      "id": "concurrence",
+      "intertitre": "Et si le prestataire présente lui-même l'entreprise ?",
+      "accent": "lui-même",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**la première déclaration ou prise en charge prime**"
+          }
+        ],
+        "paragraphes": [
+          "C'est possible : un prestataire informatique peut être apporteur. Quand deux personnes déclarent le même établissement, la première déclaration enregistrée l'emporte.",
+          "Si la vôtre arrive après, vous en êtes informé, sans que le nom de l'autre vous soit communiqué. Rien ne vous est reproché."
+        ]
+      }
+    },
+    {
+      "id": "connue",
+      "intertitre": "Que se passe-t-il si Axion-IA.com connaît déjà cette entreprise ?",
+      "accent": "connaît",
+      "fond": "peche",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.8"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**3.3 — Antériorité de la Société.**"
+          }
+        ],
+        "paragraphes": [
+          "Axion-IA.com écarte alors la fiche et vous explique pourquoi. Un client facturé récemment, ou un prospect chiffré il y a peu, est dans ce cas.",
+          "Vous pouvez le découvrir sans gêne devant votre contact : un refus n'a aucune suite pour vous."
+        ]
+      }
+    },
+    {
+      "id": "exemples",
+      "intertitre": "Où croise-t-on ce cas de figure ?",
+      "accent": "cas",
+      "fond": "mocha",
+      "bloc": {
+        "type": "exemples",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.3"
+          }
+        ],
+        "exemples": [
+          {
+            "titre": "Une entreprise de travaux publics",
+            "texte": "Un infogérant suit ses postes, mais les conducteurs de travaux ressaisissent encore leurs rapports de chantier.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Un office public de l'habitat",
+            "texte": "La direction informatique gère le parc ; les agents d'accueil répondent toute la journée aux mêmes demandes de locataires.",
+            "taille": "association-collectivite"
+          }
+        ]
+      }
+    }
+  ],
+  "questionsIntertitre": "Qu'est-ce qu'un dirigeant peut encore demander ?",
+  "questions": [
+    {
+      "question": "Faudra-t-il installer un nouveau matériel ?",
+      "reponse": "Ne répondez pas à sa place. Le matin, l'audit part de l'existant, et Axion-IA.com précise ce qu'il faut.",
+      "sources": [
+        {
+          "type": "plan12A",
+          "ref": "A.9"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**8.3** L'Apporteur ne discute, ne présente, ne chiffre et ne commente aucune condition de l'offre de la"
+        }
+      ]
+    },
+    {
+      "question": "Mon contact peut-il refuser de partager certaines données ?",
+      "reponse": "La journée se prépare avec lui : rien n'est confié à l'IA sans son accord.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/app/[locale]/journee-ia/_v2027/contenu-2027.ts",
+          "citation": "Rien ne part sans votre accord"
+        }
+      ]
+    }
+  ],
+  "liens": [
+    {
+      "type": "page",
+      "slug": "prestataire-informatique-apporteur-d-affaires"
+    },
+    {
+      "type": "page",
+      "slug": "la-journee-ia-ce-que-vous-recommandez"
+    },
+    {
+      "type": "site",
+      "href": "/fr/journee-ia",
+      "libelle": "La page de La Journée IA"
+    }
+  ],
+  "appel": {
+    "intertitre": "Votre contact vous a-t-il opposé cette réponse ?",
+    "accent": "réponse",
+    "texte": "Décrivez la situation lors d'un rendez-vous et voyez comment déclarer son entreprise."
+  }
+}
