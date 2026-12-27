@@ -278,6 +278,12 @@ describe("feuilles et documents", () => {
     expect(lu(etat("prestation-v1"))).toContain("Aucun document parmi les 200");
   });
 
+  it("un numéro de pièce ne se coupe pas à un tiret", () => {
+    expect(lire("public/refonte/pages/espace-client.css")).toContain(
+      ".esp .ref{white-space:nowrap}",
+    );
+  });
+
   it("le lien de signature n'est dit envoyé que s'il l'est", () => {
     expect(lu(etat("documents-a-signer"))).toContain("Le lien vous a été envoyé par e-mail");
     const sans = lu(etat("documents-sans-lien"));

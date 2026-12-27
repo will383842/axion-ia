@@ -133,6 +133,7 @@
 .esp .doc:first-child{border-top:0}
 .esp .doc .grow{display:grid;gap:2px;justify-items:start}
 .esp .doc .tl{font-weight:800;color:var(--mocha);font-size:1.0625rem;text-decoration:none;display:flex;align-items:center;min-height:44px}
+.esp .ref{white-space:nowrap}
 .esp .doc a.tl::after{content:"";position:absolute;inset:0 56px 0 0}
 .esp .doc a.tl:hover{text-decoration:underline;text-underline-offset:3px}
 .esp .dlb{position:relative;z-index:2;flex:none;width:44px;height:44px;display:grid;place-items:center;border-radius:var(--r-s);border:2px solid var(--mocha);background:var(--paper);color:var(--mocha)}

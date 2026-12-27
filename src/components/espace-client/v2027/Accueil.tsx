@@ -2,6 +2,7 @@
 import { CartePrestation } from "./CartePrestation";
 import { ChassisClient } from "./ChassisClient";
 import { Etiquette, LienAction } from "./Elements";
+import { TitreDocument } from "./LigneDocument";
 import { Picto } from "./Pictos";
 import {
   LIBELLE_ROLE,
@@ -60,7 +61,9 @@ function CarteEtape({ etape }: { etape: ProchaineEtape }) {
           À jour
         </Etiquette>
       )}
-      <p className="tache">{etape.titre}</p>
+      <p className="tache">
+        <TitreDocument titre={etape.titre} />
+      </p>
       {etape.texte ? <p className="m">{etape.texte}</p> : null}
       {etape.action ? <LienAction lien={etape.action} /> : null}
       {etape.autres && etape.autres.total > 1 ? (

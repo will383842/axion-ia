@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
 
 import { ChassisClient } from "./ChassisClient";
 import { Bandeau, Etiquette, LienAction } from "./Elements";
-import { LigneDocument } from "./LigneDocument";
+import { LigneDocument, TitreDocument } from "./LigneDocument";
 import { Picto } from "./Pictos";
 import {
   LIBELLE_ROLE,
@@ -88,7 +88,9 @@ function ASigner({
               <Etiquette ton="att" picto="pen">
                 À signer
               </Etiquette>
-              <h3>{d.titre}</h3>
+              <h3>
+                <TitreDocument titre={d.titre} />
+              </h3>
               {d.prestation ? <p className="m">{d.prestation}</p> : null}
             </div>
           </div>
@@ -217,7 +219,9 @@ export function Documents({
               <>
                 <p className="nb">
                   {tronque
-                    ? `Les ${MAX_AFFICHES} plus récents sont affichés.`
+                    ? filtre
+                      ? `Parmi les ${MAX_AFFICHES} documents les plus récents.`
+                      : `Les ${MAX_AFFICHES} plus récents sont affichés.`
                     : `${documents.length} ${documents.length > 1 ? "documents" : "document"}`}
                 </p>
                 <ul className="docs">

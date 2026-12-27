@@ -141,7 +141,7 @@ export function Prestation({
         <a className="retour" href={cadre.liens.accueil}>
           <Picto nom="chev" /> Accueil
         </a>
-        {numero ? <span className="type">{`N°\u00a0${numero}`}</span> : null}
+        {numero ? <span className="type ref">{`N°\u00a0${numero}`}</span> : null}
         <h1>{libelle}</h1>
         <EtiquetteStatut statut={statut} />
       </header>
@@ -212,7 +212,12 @@ export function Prestation({
           <Bloc id="ec-documents" titre="Documents de cette prestation">
             <div className="card">
               {documents.length > 0 ? (
-                <ListeCourte documents={documents} />
+                <>
+                  <ListeCourte documents={documents} />
+                  {tronque ? (
+                    <p className="m">Des documents plus anciens peuvent manquer.</p>
+                  ) : null}
+                </>
               ) : (
                 <p className="m">{phraseVide("Aucun document", tronque)}</p>
               )}

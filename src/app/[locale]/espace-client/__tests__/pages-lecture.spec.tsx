@@ -231,6 +231,16 @@ describe("accueil", () => {
     expect(t).toContain("À faire");
   });
 
+  it("liste tronquée : la tâche reste, sans total ni pastille", async () => {
+    const autre = { ...aSigner(false), id: "00000000-0000-4000-8000-000000000009" };
+    mesPieces([aSigner(true), autre]);
+    expect(texte(await html(Accueil as Page))).toMatch(/1 sur 2\..*Voir les 2 à faire/);
+    mesPieces([aSigner(true), autre], true);
+    const t = texte(await html(Accueil as Page));
+    expect(t).toContain("Signer la convention de formation");
+    expect(t).not.toMatch(/1 sur 2|Voir les 2|2 documents à signer/);
+  });
+
   it("sinon la prochaine date connue, jamais une date passée ni annulée", async () => {
     expect(texte(await html(Accueil as Page))).toContain("Du 18 au 19 janvier 2099");
     const s = prestation().sessions[0]!;
@@ -319,11 +329,21 @@ describe("documents", () => {
     expect(texte(await html(Documents as Page))).not.toContain("envoyé");
   });
 
+  it("numéro de pièce : d'un seul tenant dans la liste et dans « À signer »", async () => {
+    const bloc = '<span class="ref">N°\u00a0CONV-EXEMPLE-0001</span>';
+    mesPieces([aSigner(true)]);
+    expect((await html(Documents as Page)).split(bloc)).toHaveLength(3);
+    expect(await html(Accueil as Page)).toContain(bloc);
+  });
+
   it("liste tronquée : la phrase, aucun total", async () => {
     mesPieces([piece(), facture], true);
     const t = texte(await html(Documents as Page));
     expect(t).toContain("Les 200 plus récents sont affichés.");
     expect(t).not.toContain("2 documents");
+    const filtre = texte(await html(Documents as Page, { famille: "factures" }));
+    expect(filtre).toContain("Parmi les 200 documents les plus récents.");
+    expect(filtre).not.toContain("Les 200 plus récents sont affichés.");
   });
 });
 
@@ -343,6 +363,26 @@ describe("prestation", () => {
     const t = texte(await html(Prestation as Page));
     expect(t).toMatch(/Accord.*Formation.*Du 18 au 19 janvier 2099/);
     expect(t).not.toMatch(/Votre contact|Ensuite|Préparation|Certificats/);
+  });
+
+  it("certificats : l'étape n'est faite que si toutes les séances le sont", async () => {
+    const s = prestation().sessions[0]!;
+    const pieces = [piece({ type: "certificat_realisation", famille: "attestations" })];
+    const faite = { ...s, statut: "realisee" };
+    maPrestation({ prestation: prestation(1, { sessions: [faite] }), pieces });
+    expect(texte(await html(Prestation as Page))).toContain("Certificats de réalisation");
+    maPrestation({ prestation: prestation(1, { sessions: [faite, s] }), pieces });
+    expect(texte(await html(Prestation as Page))).not.toContain("Certificats de réalisation");
+  });
+
+  it("documents tronqués : la page le dit, même quand elle en montre", async () => {
+    const phrase = "Des documents plus anciens peuvent manquer.";
+    maPrestation({ pieces: [piece()] });
+    expect(await html(Prestation as Page)).not.toContain(phrase);
+    maPrestation({ pieces: [piece()], tronque: true });
+    const h = await html(Prestation as Page);
+    expect(h).toContain("CONV-EXEMPLE-0001");
+    expect(h).toContain(phrase);
   });
 
   it("rien de prouvé : aucune frise", async () => {

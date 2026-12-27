@@ -89,14 +89,17 @@ const quitter = (
   </form>
 );
 
-function cadreDe(membre: MembreConnecte, pieces?: readonly PieceVue[]): CadreEspace {
+/** Liste tronquée : le nombre à signer serait peut-être trop bas, donc aucune pastille. */
+function cadreDe(membre: MembreConnecte, mesPieces?: MesPieces): CadreEspace {
   return {
     personne: membre.personne,
     entreprise: membre.entreprise,
     role: membre.role,
     liens,
     quitter,
-    ...(pieces ? { aSigner: documentsASigner(pieces).length } : {}),
+    ...(mesPieces && !mesPieces.tronque
+      ? { aSigner: documentsASigner(mesPieces.pieces).length }
+      : {}),
   };
 }
 
@@ -141,7 +144,7 @@ function prochaineEtape(
       titre: `Signer ${versDocumentClient(premier).titreAvecArticle}`,
       ...(premier.prestation ? { texte: premier.prestation.libelle } : {}),
       action: { libelle: "Voir le document", href: CHEMIN_DOCUMENTS, picto: "doc" },
-      autres: { total: aSigner.length, href: CHEMIN_DOCUMENTS },
+      ...(tronque ? {} : { autres: { total: aSigner.length, href: CHEMIN_DOCUMENTS } }),
     };
   }
   const aVenir = prestations
@@ -176,7 +179,7 @@ export function AccueilEspace2027({
   const cartes = prestations.map((p) => versPrestationResumee(p, mesPieces.pieces));
   return (
     <Accueil
-      cadre={cadreDe(membre, mesPieces.pieces)}
+      cadre={cadreDe(membre, mesPieces)}
       prenom={membre.personne}
       prochaineEtape={prochaineEtape(prestations, mesPieces, membre.role, maintenant)}
       ouvertes={cartes.filter((c) => c.statut !== "terminee")}
@@ -202,7 +205,7 @@ function versASigner(p: PieceVue): DocumentASigner {
 
 export function DocumentsEspace2027({
   membre,
-  mesPieces: { pieces, tronque },
+  mesPieces,
   famille,
   echec,
 }: {
@@ -211,10 +214,11 @@ export function DocumentsEspace2027({
   famille: FamilleVisible | null;
   echec: boolean;
 }) {
+  const { pieces, tronque } = mesPieces;
   const montrees = famille === null ? pieces : pieces.filter((p) => p.famille === famille);
   return (
     <Documents
-      cadre={cadreDe(membre, pieces)}
+      cadre={cadreDe(membre, mesPieces)}
       aSigner={documentsASigner(pieces).map(versASigner)}
       documents={montrees.map(enDocument)}
       familles={famillesVisibles(membre.role).map((f) => ({
@@ -255,7 +259,10 @@ function etapesProuvees(p: PrestationLue, pieces: readonly PieceVue[]): EtapeFri
   ]
     .filter(({ x }) => x.statut in ETAT_EXECUTION)
     .sort((a, b) => a.x.dateDebut.getTime() - b.x.dateDebut.getTime());
-  const certificat = pieces.some((x) => x.type === "certificat_realisation" && x.servable);
+  // Une séance reste à faire : un premier certificat ne termine pas l’étape.
+  const toutRealise = executions.every(({ x }) => x.statut === "realisee");
+  const certificat =
+    toutRealise && pieces.some((x) => x.type === "certificat_realisation" && x.servable);
   return [
     ...(accord ? [{ nom: "Accord", etat: "faite" as const }] : []),
     ...executions.map(({ nom, x }) => ({
@@ -281,7 +288,7 @@ export function PrestationEspace2027({
   const presence = prestation.sessions.find((s) => s.presence !== null)?.presence?.phrase;
   return (
     <Prestation
-      cadre={cadreDe(membre, mesPieces.pieces)}
+      cadre={cadreDe(membre, mesPieces)}
       type={resume.type}
       libelle={resume.libelle}
       numero={resume.numero}
