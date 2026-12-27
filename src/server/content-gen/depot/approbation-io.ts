@@ -38,6 +38,7 @@ export function creerPortsApprobation(): PortsApprobation {
           status: true,
           createdBy: true,
           contentType: true,
+          inputPayload: true,
           outputJsonRaw: true,
           qualityScore: true,
           reviewQueue: { select: { id: true, status: true } },
@@ -54,6 +55,7 @@ export function creerPortsApprobation(): PortsApprobation {
         status: job.status,
         createdBy: job.createdBy,
         contentType: job.contentType,
+        inputPayload: job.inputPayload,
         sortie:
           o && typeof o === "object" && !Array.isArray(o) ? (o as Record<string, unknown>) : null,
         articleExiste: article !== null,

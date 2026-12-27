@@ -171,6 +171,7 @@ describe.skipIf(!jetable)("avenant n° 4 sur Postgres réel", () => {
         ipHash: "ip-hachee",
         userAgent: "Mozilla/5.0 Firefox/130.0",
         empreinteLue: texte.TEXTE_AVENANT_2_13_SHA256,
+        ficheLue: ancienne,
       }),
     ).toEqual({ ok: true, statut: "accepte" });
 

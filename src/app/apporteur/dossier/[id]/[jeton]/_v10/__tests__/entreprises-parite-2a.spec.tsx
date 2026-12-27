@@ -185,6 +185,24 @@ describe("jours restants : les mêmes que dans l'espace actuel", () => {
   });
 });
 
+describe("ligne « prestation » : entreprise par entreprise, dans les deux espaces", () => {
+  it("absente pour l'entreprise déclarée sous l'avenant, gardée pour l'ancienne", async () => {
+    const LIGNE = "Prestation commandée, en attente de réalisation";
+    const prestation = { etat: "en_attente" };
+    const ancienne = decl("a", "confirmee", { prestation });
+    const nouvelle = decl("a2", "confirmee", { prestation, sansRealisation: true });
+    h.dossier = dossierDe(A, { contratDepuis2_8: false });
+    h.declarations.set(A, [ancienne, nouvelle]);
+    const html = await rendre();
+    expect(texte(carte(html, "a"))).toContain(LIGNE);
+    expect(texte(carte(html, "a2"))).not.toContain(LIGNE);
+    const actuel = (d: unknown) =>
+      texte(renderToStaticMarkup(<ListeDeclarations declarations={[d as never]} />));
+    expect(actuel(ancienne)).toContain(LIGNE);
+    expect(actuel(nouvelle)).not.toContain(LIGNE);
+  });
+});
+
 describe("texte « Comment ça se passe » selon le contrat signé", () => {
   const RESERVE = "est réservé pendant ces 60 jours";
   beforeEach(() => {

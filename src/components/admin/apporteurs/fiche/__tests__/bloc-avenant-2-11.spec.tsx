@@ -235,4 +235,14 @@ describe("avenant n° 4 sur la fiche", () => {
     expect(html).toContain("Avenant n° 4 (PDF)");
     expect(html).not.toContain("Avenant 2.8 (PDF)");
   });
+
+  it("refusé : la preuve gardée est celle du refus, jamais une acceptation", () => {
+    const rendu = (statut: LigneAvenantAffichee["statut"]) =>
+      renderToStaticMarkup(
+        bloc({ ligne: ligne({ statut, versionCible: "2.13", aPreuve: true }), aProposer: null }),
+      );
+    expect(rendu("decline")).toContain("Preuve du refus enregistrée.");
+    expect(rendu("decline")).not.toContain("acceptation");
+    expect(rendu("accepte")).toContain("acceptation enregistrée.");
+  });
 });

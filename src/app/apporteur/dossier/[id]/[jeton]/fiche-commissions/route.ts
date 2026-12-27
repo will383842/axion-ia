@@ -1,4 +1,5 @@
 // La FICHE DES COMMISSIONS en PDF : `/apporteur/dossier/<id>/<jeton>/fiche-commissions` (`?dl=1` : enregistrer).
+// Chacun reçoit CELLE QU'IL A SIGNÉE ; `?quel=proposee` : celle jointe à l'avenant n° 4 en cours.
 //
 // Réservé à l'apporteur qui arrive par SON lien personnel (`lireDossierParLien` : identifiant ET
 // jeton, version du lien), AVANT comme APRÈS la signature (dossier modifiable, à vérifier ou
@@ -16,8 +17,9 @@ import { lireDossierParLien } from "@/features/apporteurs-reseau/donnees";
 import {
   documentsOuvertsPour,
   NOM_FICHIER_FICHE_COMMISSIONS,
-  lireFicheCommissions,
+  lirePdfPrive,
 } from "@/features/apporteurs-reseau/documents-prives";
+import { cleFicheDuDossier } from "@/features/apporteurs-reseau/avenant/fiche-du-dossier";
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
 
@@ -61,7 +63,9 @@ export async function GET(
     return introuvable();
   }
 
-  const pdf = await lireFicheCommissions();
+  const proposee = new URL(req.url).searchParams.get("quel") === "proposee";
+  const cle = await cleFicheDuDossier(dossier, { proposee });
+  const pdf = cle ? await lirePdfPrive(cle, "fiche des commissions") : null;
   if (!pdf) return introuvable();
   return new NextResponse(new Uint8Array(pdf), {
     status: 200,

@@ -238,18 +238,18 @@ describe("tableau du sort avec un échec B06 seul", () => {
         }
     expect(table).toMatchInlineSnapshot(`
       [
-        "normale 90 avec réécriture restante : a_trancher",
-        "normale 90 sans réécriture restante : a_trancher",
-        "normale 78 avec réécriture restante : a_trancher",
-        "normale 78 sans réécriture restante : a_trancher",
-        "normale 60 avec réécriture restante : abandonne doublon_semantique",
-        "normale 60 sans réécriture restante : abandonne plafond_atteint",
-        "depot 90 avec réécriture restante : a_trancher",
-        "depot 90 sans réécriture restante : a_trancher",
-        "depot 78 avec réécriture restante : a_trancher",
-        "depot 78 sans réécriture restante : a_trancher",
-        "depot 60 avec réécriture restante : abandonne doublon_semantique",
-        "depot 60 sans réécriture restante : abandonne plafond_atteint",
+        "normale 90 avec réécriture restante : a_relire",
+        "normale 90 sans réécriture restante : a_relire",
+        "normale 78 avec réécriture restante : a_relire",
+        "normale 78 sans réécriture restante : a_relire",
+        "normale 60 avec réécriture restante : a_relire",
+        "normale 60 sans réécriture restante : a_relire",
+        "depot 90 avec réécriture restante : a_relire",
+        "depot 90 sans réécriture restante : a_relire",
+        "depot 78 avec réécriture restante : a_relire",
+        "depot 78 sans réécriture restante : a_relire",
+        "depot 60 avec réécriture restante : a_relire",
+        "depot 60 sans réécriture restante : a_relire",
       ]
     `);
   });

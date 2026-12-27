@@ -9,7 +9,9 @@ export const TEXTES_CADRE = {
   /** « avec Axion-IA.com depuis mars 2026 » : le mois et l'année viennent de la contresignature. */
   depuis: (moisAnnee: string) => `avec Axion-IA.com depuis ${moisAnnee}`,
   aide: "Aide",
-  monCompte: "Mon compte",
+  /** Les noms que les e-mails citent déjà : le nouvel espace s'aligne sur eux. */
+  mesDocuments: "Mes documents",
+  challenge: "Challenge",
   autresPages: "Autres pages de l'espace",
   /** Barre du bas (téléphone) : cinq cases, un mot chacune (P0-3). */
   barre: {
