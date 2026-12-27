@@ -59,8 +59,10 @@ function pieceValable(d: { metadata: unknown }): boolean {
 /**
  * Les factures VIVANTES d'une place : ni annulées, ni entièrement couvertes par des avoirs
  * d'annulation (`factureVivante`, la définition partagée du dépôt). Un avoir de geste commercial
- * (`gesteCommercial`) rend de l'argent sans annuler la vente : il n'est pas compté, donc ne libère
- * rien. Une seule réponse pour deux questions : peut-on changer l'employeur, peut-on refacturer.
+ * (`gesteCommercial`) rend de l'argent sans annuler la vente : seul, il ne libère rien. Dès qu'un
+ * avoir d'annulation existe, il compte dans la somme : le plafond d'un avoir déduit les gestes déjà
+ * accordés, donc l'annulation du reste ne peut jamais atteindre seule le montant d'origine.
+ * Une seule réponse pour deux questions : peut-on changer l'employeur, peut-on refacturer.
  */
 export async function facturesVivantesDeLaPlace(
   tx: Pick<Tx, "factureFormation">,
@@ -77,9 +79,10 @@ export async function facturesVivantesDeLaPlace(
       avoirs: { select: { statut: true, montantHtCents: true, gesteCommercial: true } },
     },
   });
-  return factures.filter((f) =>
-    factureVivante({ ...f, avoirs: f.avoirs.filter((a) => !a.gesteCommercial) }),
-  );
+  return factures.filter((f) => {
+    const annulation = f.avoirs.some((a) => !a.gesteCommercial && a.statut !== "annulee");
+    return factureVivante(annulation ? f : { ...f, avoirs: [] });
+  });
 }
 
 /**

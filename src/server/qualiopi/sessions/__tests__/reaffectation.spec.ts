@@ -75,6 +75,20 @@ describe("refusChangementEmployeur", () => {
     );
   });
 
+  it("geste commercial puis annulation du reste : libre au centime près", async () => {
+    const avec = (reste: number, statut = "emise") => ({
+      ...FACTURE,
+      avoirs: [
+        { statut: "emise", montantHtCents: -100, gesteCommercial: true },
+        { statut, montantHtCents: -reste, gesteCommercial: false },
+      ],
+    });
+    expect(await changer({ factures: [avec(900)] }, "a", "b")).toBeNull();
+    expect(await changer({ factures: [avec(899)] }, "a", "b")).toMatch(/facture/);
+    // Un avoir d'annulation lui-même annulé ne fait pas compter le geste.
+    expect(await changer({ factures: [avec(900, "annulee")] }, "a", "b")).toMatch(/facture/);
+  });
+
   it("une pièce bloque, un spécimen non, quelle que soit la forme de metadata", async () => {
     for (const metadata of [{}, null, { specimen: false }]) {
       expect(await changer({ pieces: [{ metadata }] }, "a", null)).toMatch(/attestation/);
