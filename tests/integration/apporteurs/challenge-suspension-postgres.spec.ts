@@ -91,11 +91,17 @@ const creerFiche = async (o: object = {}) => {
     },
   });
 };
+// La base migrée interdit de supprimer (journal en ajout seul, challenge publié) : les challenges de
+// l'essai sont archivés et datés d'avant toute période lue, les fiches retirées du réseau.
 const nettoyer = async () => {
-  await prisma.challengeHistorique.deleteMany({ where: { objetId: { in: challenges } } });
-  await prisma.challengeAnnonce.deleteMany({ where: { challengeId: { in: challenges } } });
-  await prisma.challengeApporteur.deleteMany({ where: { id: { in: challenges.splice(0) } } });
-  await prisma.apporteurReseau.deleteMany({ where: { id: { in: fiches.splice(0) } } });
+  await prisma.challengeApporteur.updateMany({
+    where: { id: { in: challenges.splice(0) } },
+    data: { statut: "archive", annonceDecision: "annulee" },
+  });
+  await prisma.apporteurReseau.updateMany({
+    where: { id: { in: fiches.splice(0) } },
+    data: { statut: "resilie" },
+  });
 };
 const v = async (id: string) =>
   (await prisma.challengeApporteur.findUniqueOrThrow({ where: { id } })).majAt.toISOString();
@@ -203,9 +209,15 @@ describe.skipIf(!jetable)("suspension sur Postgres réel", () => {
         titre: "Autre à venir",
         debutLe: d("2031-05-01"),
         finLe: d("2031-05-31"),
+        paiementJusquAu: d("2031-07-31"),
         suspenduLe,
       });
-      await creer({ titre: "Bon à venir", debutLe: d("2031-05-02"), finLe: d("2031-06-30") });
+      await creer({
+        titre: "Bon à venir",
+        debutLe: d("2031-05-02"),
+        finLe: d("2031-06-30"),
+        paiementJusquAu: d("2031-07-31"),
+      });
       expect((await d_.lireEncartChallenge(auj))?.suspendu).toBeUndefined();
       expect((await d_.lireChallengeDuMois(auj))?.titre).toBeTruthy();
       expect((await d_.lireAnnonceChallenge("2031-04-25"))?.titre).toBeTruthy();

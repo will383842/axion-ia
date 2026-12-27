@@ -53,6 +53,7 @@ describe("lireAnnonceChallenge : la fenêtre d'annonce commande la requête", ()
     const a = h.findFirst.mock.calls[0]![0];
     expect(a.where).toEqual({
       statut: "publie",
+      suspenduLe: null,
       debutLe: { gte: j("2026-12-01"), lte: j("2026-12-31") },
     });
     expect(a.orderBy).toEqual({ debutLe: "asc" });
