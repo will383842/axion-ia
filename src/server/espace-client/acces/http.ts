@@ -2,7 +2,7 @@
  * Espace client : ce que partagent ses gestionnaires de route (ADR 0086, lot L4) : 404 tant que l'espace
  * est fermé, origine des formulaires, cookies, limites de débit.
  *
- * `poserSession` n'a qu'UN appelant, la route qui consomme un lien (garde : `un-seul-chemin.spec.ts`).
+ * `poserSession` n'a qu'UN appelant, la route qui consomme un lien (garde : `gardes-de-source.spec.ts`).
  */
 import { NextResponse } from "next/server";
 
