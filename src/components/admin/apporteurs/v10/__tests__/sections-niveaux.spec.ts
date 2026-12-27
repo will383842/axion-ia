@@ -44,4 +44,13 @@ describe("Challenges et primes : les écrans des niveaux", () => {
     });
     expect(resoudre(s, "/apporteurs/ventes-origine").section.cle).toBe("challenges");
   });
+  it("même pour un rôle à qui elle est refusée (absente de son menu)", () => {
+    const s = sectionsConsoleV10({
+      challengesActifs: true,
+      paliersActifs: true,
+      annee: 2026,
+      peutFacturer: true,
+    });
+    expect(resoudre(s, "/apporteurs/ventes-origine").section.cle).toBe("challenges");
+  });
 });

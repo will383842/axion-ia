@@ -245,6 +245,10 @@ export function resoudre(sections: ReadonlyArray<SectionBarre>, rel: string): Re
       if (longueur > (gagnant?.longueur ?? -1)) gagnant = { section, page, longueur };
     }
   }
+  // « Origine des ventes » absente du menu d'un rôle refusé : elle reste une page des challenges.
+  const horsMenu = rel === "/apporteurs/ventes-origine" && gagnant?.page.chemin !== rel;
+  const challenges = horsMenu ? sections.find((s) => s.cle === "challenges") : undefined;
+  if (challenges) return { section: challenges };
   if (!gagnant) {
     return { section: (sections.find((s) => s.cle === "apporteurs") ?? sections[0])! };
   }
