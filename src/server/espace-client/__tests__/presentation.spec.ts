@@ -141,6 +141,31 @@ describe("prestation", () => {
     expect(estMontree(prestation({ devis: [devis("refuse")], missions: [objet] }))).toBe(true);
   });
 
+  it("toutes ses exécutions annulées : montrée seulement avec un devis vivant", () => {
+    const annulee = { ...objet, statut: "annulee" };
+    const session = (statut: string) => ({ ...objet, statut, nbInscrits: 1, presence: null });
+    const devis = (statut: string) => ({ id: ID, numero: "D-1", statut });
+    expect(estMontree(prestation({ sessions: [session("annulee")] }))).toBe(false);
+    expect(estMontree(prestation({ missions: [annulee] }))).toBe(false);
+    expect(
+      estMontree(prestation({ sessions: [session("annulee")], devis: [devis("refuse")] })),
+    ).toBe(false);
+    expect(
+      estMontree(prestation({ sessions: [session("annulee")], devis: [devis("accepte")] })),
+    ).toBe(true);
+    expect(estMontree(prestation({ sessions: [session("annulee"), session("planifiee")] }))).toBe(
+      true,
+    );
+    expect(estMontree(prestation({ sessions: [session("annulee")], missions: [objet] }))).toBe(
+      true,
+    );
+    expect(
+      estMontree(
+        prestation({ missions: [annulee], contratsCoaching: [{ id: ID, numero: "C-1" }] }),
+      ),
+    ).toBe(true);
+  });
+
   it("l'adresse et la clé se répondent ; tout le reste est refusé", () => {
     const segment = cheminPrestation(`projet:${ID}`).split("/").at(-1)!;
     expect(cleDepuisAdresse(segment)).toBe(`projet:${ID}`);

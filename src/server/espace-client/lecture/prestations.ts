@@ -122,10 +122,14 @@ async function lireSources(
 
 const DEVIS_SANS_SUITE = ["refuse", "expire"];
 
-/** PURE. Un projet perdu est un jugement interne ; un devis resté sans suite n'est pas une prestation. */
+/**
+ * PURE. Un projet perdu est un jugement interne ; un devis resté sans suite n'est pas une prestation, ni
+ * des exécutions toutes annulées : « en cours » y serait faux. Leurs pièces restent dans les documents.
+ */
 export function estMontree(p: PrestationVue): boolean {
   if (p.etape === "perdue") return false;
-  if (p.sessions.length + p.missions.length + p.contratsCoaching.length > 0) return true;
+  const executions = [...p.sessions, ...p.missions];
+  if (p.contratsCoaching.length > 0 || executions.some((x) => x.statut !== "annulee")) return true;
   return p.devis.some((d) => !DEVIS_SANS_SUITE.includes(d.statut));
 }
 
