@@ -131,7 +131,10 @@ function adresseClient(client: {
  */
 export async function genererFactureLibre(
   input: GenererFactureLibreInput,
-  options: { avant?: (tx: Prisma.TransactionClient) => Promise<void> } = {},
+  options: {
+    /** Dans la transaction de création, juste avant l'écriture. Des lignes rendues REMPLACENT celles de `input`. */
+    avant?: (tx: Prisma.TransactionClient) => Promise<LigneFacture[] | void>;
+  } = {},
 ): Promise<GenererFactureLibreResult> {
   if (process.env["DATABASE_URL"]?.includes("stub.invalid")) {
     return {
@@ -169,13 +172,8 @@ export async function genererFactureLibre(
   const regimeTvaConfig = await getQualiopiConfig("regime_tva");
   const regimeTva: RegimeTva = regimeTvaDepuisConfig(regimeTvaConfig);
   const tauxStandard = (await getQualiopiConfig("taux_tva_standard_percent")) || TAUX_TVA_STANDARD;
-  const lignes = normaliserLignesPourActivite(
-    input.lignes,
-    input.activite,
-    regimeTva,
-    tauxStandard,
-  );
-  const totaux = computeTotauxFacture(lignes, regimeTva, tauxStandard);
+  let lignes = normaliserLignesPourActivite(input.lignes, input.activite, regimeTva, tauxStandard);
+  let totaux = computeTotauxFacture(lignes, regimeTva, tauxStandard);
 
   // Échéance (délai client — une facture libre n'est pas subrogée) + RIB.
   //
@@ -223,7 +221,11 @@ export async function genererFactureLibre(
         ? prisma
         : { $transaction: (f) => transactionFaitFacturation(prisma, f) };
       const facture = await executeur.$transaction(async (tx) => {
-        await options.avant?.(tx);
+        const relues = await options.avant?.(tx);
+        if (relues) {
+          lignes = normaliserLignesPourActivite(relues, input.activite, regimeTva, tauxStandard);
+          totaux = computeTotauxFacture(lignes, regimeTva, tauxStandard);
+        }
         const creee = await tx.factureFormation.create({
           data: {
             numero,

@@ -330,11 +330,14 @@ describe("une session du devis", () => {
     h.queryRaw.mockResolvedValue([{ acquis: true }]);
     const commun = { destinataire: "entreprise", dossierPayeurs: [], enrollmentId: null };
     h.factureFind.mockImplementation(
-      async (q: { where: { devisId?: string; enrollmentId?: null; OR?: unknown[] } }) => {
+      async (q: {
+        where: { devisId?: string; enrollmentId?: null; sessionId?: unknown; OR?: unknown[] };
+      }) => {
         if (q.where.devisId) return [a];
         if (q.where.enrollmentId !== null) return [];
         return [
-          { ...a, ...commun, sessionId: null },
+          // La lecture des seules factures de session n'a pas l'acompte du devis.
+          ...(q.where.sessionId ? [] : [{ ...a, ...commun, sessionId: null }]),
           ...(globale
             ? [{ ...facture("g", 100000), ...commun, sessionId: "s-1", ...globale }]
             : []),
@@ -355,12 +358,47 @@ describe("une session du devis", () => {
     expect(h.create).not.toHaveBeenCalled();
   });
 
-  it("part d'un financeur : permise jusqu'au total du devis, refusée au-delà", async () => {
-    const opco = { destinataire: "opco", dossierPayeurs: [{ payeurType: "opco_subroge" }] };
+  const opco = { destinataire: "opco", dossierPayeurs: [{ payeurType: "opco_subroge" }] };
+
+  it("part d'un financeur : l'acompte est permis jusqu'au total du devis, refusé au-delà", async () => {
     avecSession({ ...opco, montantHtCents: 60000 });
-    expect(await solder()).toEqual({ error: expect.stringMatching(/F-g.*100,00 € HT/) });
+    expect(await acompte(11)).toEqual({ error: expect.stringMatching(/F-g.*100,00 € HT/) });
     expect(await acompte(10)).toHaveProperty("data");
     expect(totalCree()).toBe(10000);
+  });
+
+  it.each([
+    ["655,50 € : il reste 44,50 €", { montantHtCents: 65550, montantTvaCents: 13110 }, 4450, 890],
+    [
+      "655,50 € moins un avoir partiel de 100 €",
+      { montantHtCents: 65550, montantTvaCents: 13110, avoirs: [avoir(10000)] },
+      14450,
+      2890,
+    ],
+    [
+      "655,50 € et un geste commercial, qui ne libère rien",
+      { montantHtCents: 65550, montantTvaCents: 13110, avoirs: [avoir(10000, "emise", true)] },
+      4450,
+      890,
+    ],
+    ["699,99 € : il reste un centime", { montantHtCents: 69999, montantTvaCents: 14000 }, 1, 0],
+  ])("solde après une part OPCO de %s", async (_nom, part, ht, tva) => {
+    avecSession({ ...opco, ...part });
+    expect(await solder()).toHaveProperty("data");
+    expect(h.create.mock.calls[0]![0].data).toMatchObject({
+      montantHtCents: ht,
+      montantTvaCents: tva,
+      montantTtcCents: ht + tva,
+    });
+    expect(lignesCreees()).toHaveLength(3);
+  });
+
+  it("il ne reste rien : refus clair, qui nomme la facture", async () => {
+    avecSession({ ...opco, montantHtCents: 70000 });
+    expect(await solder()).toEqual({
+      error: expect.stringMatching(/F-g.*Il ne reste rien à facturer/),
+    });
+    expect(h.create).not.toHaveBeenCalled();
   });
 });
 

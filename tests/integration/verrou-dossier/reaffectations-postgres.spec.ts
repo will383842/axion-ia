@@ -1417,23 +1417,59 @@ describe("une session facturée globalement ne se facture pas une seconde fois p
       expect(await facturerDevis(devis.id)).toHaveProperty("data");
     });
 
-    it("part OPCO de 600 € facturée : le devis de 1 000 € se facture encore pour 400 €, pas plus", async () => {
+    it("acompte de 300 €, part OPCO de 655,50 € : le solde vaut 44,50 € HT, 53,40 € TTC", async () => {
+      const e = await place(false);
+      const devis = await devisDe(e.sessionId, ids.a);
+      await enSubrogation(e.sessionId, 65_550);
+      const opco = await facturerA(e.sessionId, "opco");
+      if (!("data" in opco)) throw new Error(opco.error);
+      expect(await acompteDevis(devis.id, 30)).toHaveProperty("data");
+      const solde = await facturerDevis(devis.id);
+      if (!("data" in solde)) throw new Error(solde.error);
+      const emise = await prisma.factureFormation.findUniqueOrThrow({
+        where: { id: solde.data.factureId },
+      });
+      expect(emise).toMatchObject({
+        montantHtCents: 4_450,
+        montantTvaCents: 890,
+        montantTtcCents: 5_340,
+      });
+      expect(JSON.stringify(emise.lignes)).toContain(
+        `Part déjà facturée, facture ${opco.data.numero}`,
+      );
+      // Les trois factures font exactement le devis : 1 000 € HT, 200 € de TVA, 1 200 € TTC.
+      const total = await prisma.factureFormation.aggregate({
+        where: { OR: [{ sessionId: e.sessionId }, { devisId: devis.id }] },
+        _sum: { montantHtCents: true, montantTvaCents: true, montantTtcCents: true },
+      });
+      expect(total._sum).toEqual({
+        montantHtCents: 100_000,
+        montantTvaCents: 20_000,
+        montantTtcCents: 120_000,
+      });
+      expect(await facturerDevis(devis.id)).toHaveProperty("error");
+    });
+
+    it("part OPCO de 600 € facturée : les acomptes du devis s'arrêtent à 400 €, puis plus de solde", async () => {
       const e = await place(false);
       const devis = await devisDe(e.sessionId, ids.a);
       await enSubrogation(e.sessionId);
       const opco = await facturerA(e.sessionId, "opco");
       if (!("data" in opco)) throw new Error(opco.error);
-      // Le solde vaudrait 1 000 € : le devis ne déduit pas la part facturée depuis la session.
-      expect(await facturerDevis(devis.id)).toEqual({
+      expect(await acompteDevis(devis.id, 41)).toEqual({
         error: expect.stringMatching(new RegExp(`${opco.data.numero}.*400,00 € HT`)),
       });
-      expect(await acompteDevis(devis.id, 41)).toHaveProperty("error");
       expect(await acompteDevis(devis.id, 30)).toHaveProperty("data");
       expect(await acompteDevis(devis.id, 11)).toEqual({
         error: expect.stringMatching(/100,00 € HT/),
       });
       expect(await acompteDevis(devis.id, 10)).toHaveProperty("data");
       expect(await acompteDevis(devis.id, 1)).toHaveProperty("error");
+      expect(await facturerDevis(devis.id)).toEqual({
+        error: expect.stringMatching(
+          new RegExp(`${opco.data.numero}.*Il ne reste rien à facturer`),
+        ),
+      });
     });
 
     it("part OPCO réduite par un avoir partiel : elle compte pour son montant net", async () => {

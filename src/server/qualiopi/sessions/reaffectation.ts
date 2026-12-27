@@ -84,6 +84,7 @@ async function facturesVivantes(
       enrollmentId: true,
       statut: true,
       montantHtCents: true,
+      montantTvaCents: true,
       destinataire: true,
       destinataireNom: true,
       destinataireSiret: true,
@@ -201,6 +202,10 @@ export async function refusDevisPlacesFacturees(
     "factures par un avoir total (hors geste commercial), ou continuez à facturer place par place."
   );
 }
+
+/** Les factures globales vivantes des sessions d'un devis : le solde du devis les déduit. */
+export const facturesDesSessions = (tx: Pick<Tx, "factureFormation">, sessions: string[]) =>
+  facturesVivantes(tx, { enrollmentId: null, sessionId: { in: sessions } });
 
 /**
  * Peut-on facturer `aEmettreHtCents` sur ce devis, dont des sessions ont des factures GLOBALES (sans

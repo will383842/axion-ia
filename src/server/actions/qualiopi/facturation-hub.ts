@@ -66,6 +66,7 @@ import { cleSalutation } from "@/server/qualiopi/crm/salutation-payload";
 import {
   factureEteinteParAvoir,
   factureEteinteSansPaiement,
+  htFactureNetCents,
   SELECT_FACTURE_LIEE_DEVIS,
   ttcCents,
 } from "@/server/qualiopi/financements/facture-vivante";
@@ -73,6 +74,7 @@ import { reserverFacturationSession } from "@/server/qualiopi/financements/verro
 import {
   REFUS_EMISSION_EN_COURS,
   refusDevisPlacesFacturees,
+  facturesDesSessions,
   refusDevisSessionsFacturees,
   sessionsDuDevis,
 } from "@/server/qualiopi/sessions/reaffectation";
@@ -349,11 +351,12 @@ export async function genererFactureDepuisDevisAction(
   }
 
   // Taux effectivement facturé sur chaque facture liée (le régime a pu évoluer).
+  const tauxFacture = (f: { montantHtCents: number; montantTvaCents: number }): number =>
+    f.montantHtCents > 0 ? Math.round((f.montantTvaCents / f.montantHtCents) * 100) : 0;
   const facturesLiees = comptees.map((f) => ({
     numero: f.numero,
     montantHtCents: f.montantHtCents,
-    tauxEffectifPercent:
-      f.montantHtCents > 0 ? Math.round((f.montantTvaCents / f.montantHtCents) * 100) : 0,
+    tauxEffectifPercent: tauxFacture(f),
   }));
 
   // ── Art. L6353-6 — plafond de l'acompte demandé à un PARTICULIER ──
@@ -440,15 +443,18 @@ export async function genererFactureDepuisDevisAction(
     }
   }
 
-  const plan = planifierFacturationDevis({
-    lignesDevis: lignesParsed.data as LigneFacture[],
-    facturesLiees,
-    devisNumero: devis.numero,
-    ...(parsed.data.acomptePercent !== undefined
-      ? { acomptePercent: parsed.data.acomptePercent }
-      : {}),
-    ...(montantAcompteHtCents !== undefined ? { montantAcompteHtCents } : {}),
-  });
+  /** `parts` : ce qui est déjà facturé depuis les sessions du devis (solde seulement). */
+  const planifier = (parts: typeof facturesLiees) =>
+    planifierFacturationDevis({
+      lignesDevis: lignesParsed.data as LigneFacture[],
+      facturesLiees: [...facturesLiees, ...parts],
+      devisNumero: devis.numero,
+      ...(parsed.data.acomptePercent !== undefined
+        ? { acomptePercent: parsed.data.acomptePercent }
+        : {}),
+      ...(montantAcompteHtCents !== undefined ? { montantAcompteHtCents } : {}),
+    });
+  const plan = planifier([]);
   if (!plan.ok) return { error: plan.erreur };
 
   // Le calcul ci-dessus a lu les factures hors transaction : on les reverrouille et on les relit
@@ -459,7 +465,7 @@ export async function genererFactureDepuisDevisAction(
       .sort()
       .join("|");
   const vues = empreinte(comptees);
-  const avant = async (tx: Prisma.TransactionClient): Promise<void> => {
+  const avant = async (tx: Prisma.TransactionClient): Promise<LigneFacture[]> => {
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`facturation-devis:${devis.id}`}))`;
     await tx.$queryRaw`SELECT id FROM "factures_formation" WHERE devis_id = ${devis.id}::uuid ORDER BY id FOR UPDATE`;
     const relues = await tx.factureFormation.findMany({
@@ -482,12 +488,29 @@ export async function genererFactureDepuisDevisAction(
     }
     const places = await refusDevisPlacesFacturees(tx, sessions, devis.clientId);
     if (places !== null) throw new Error(places);
+    // Le solde déduit ce qui est déjà facturé depuis les sessions, pour son montant net d'avoirs.
+    // Lu ici, sous les verrous ci-dessus : aucune part ne peut s'y ajouter avant la création.
+    const parts = plan.estAcompte
+      ? []
+      : (await facturesDesSessions(tx, sessions)).map((f) => ({
+          numero: f.numero,
+          montantHtCents: htFactureNetCents(f),
+          tauxEffectifPercent: tauxFacture(f),
+          libelle: `Part déjà facturée, facture ${f.numero}`,
+        }));
+    const aEmettreHtCents =
+      plan.lignes.reduce((acc, l) => acc + htLigneCents(l), 0) -
+      parts.reduce((acc, p) => acc + p.montantHtCents, 0);
     const globales = await refusDevisSessionsFacturees(tx, sessions, {
       id: devis.id,
       totalHtCents: totalLignesHtCents,
-      aEmettreHtCents: plan.lignes.reduce((acc, l) => acc + htLigneCents(l), 0),
+      // Au moins un centime : un solde nul est refusé comme « il ne reste rien ».
+      aEmettreHtCents: Math.max(1, aEmettreHtCents),
     });
     if (globales !== null) throw new Error(globales);
+    const definitif = planifier(parts);
+    if (!definitif.ok) throw new Error(definitif.erreur);
+    return definitif.lignes;
   };
 
   try {
