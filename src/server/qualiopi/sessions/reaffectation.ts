@@ -161,17 +161,22 @@ export async function verrouillerSession(
  * Une session INTER, déjà verrouillée, peut-elle repasser en intra ? En intra, tout le dossier est
  * celui du client de la session : chaque place doit donc déjà être la sienne. Une place abandonnée
  * ou exclue ne compte que si elle porte une pièce ou une facture.
+ *
+ * Sans client de session, aucune place ne peut être « la sienne » : une seule place comptée suffit
+ * à refuser. Session vide : permis, pour décocher une case cochée par erreur.
  */
 export async function refusRetourIntra(
   tx: Tx,
   sessionId: string,
   clientId: string | null,
 ): Promise<string | null> {
-  if (clientId === null) return REFUS_SANS_CLIENT;
   // Un changement d'employeur en cours sur une place se termine avant la lecture.
   await tx.$queryRaw`SELECT id FROM "enrollments" WHERE session_id = ${sessionId}::uuid ORDER BY id FOR UPDATE`;
   const ailleurs = await tx.enrollment.findMany({
-    where: { sessionId, OR: [{ clientId: null }, { clientId: { not: clientId } }] },
+    where: {
+      sessionId,
+      ...(clientId === null ? {} : { OR: [{ clientId: null }, { clientId: { not: clientId } }] }),
+    },
     select: {
       statut: true,
       traineeId: true,
@@ -197,6 +202,7 @@ export async function refusRetourIntra(
     (e) => !sortiesSansFacture.includes(e) || avecPiece.has(e.traineeId),
   ).length;
   if (n === 0) return null;
+  if (clientId === null) return REFUS_SANS_CLIENT;
   return (
     `${n} place${n > 1 ? "s" : ""} de cette session ${n > 1 ? "n'ont" : "n'a"} pas de payeur, ou ` +
     `${n > 1 ? "ont" : "a"} une autre entreprise que celle de la session. Choisissez l'entreprise ` +

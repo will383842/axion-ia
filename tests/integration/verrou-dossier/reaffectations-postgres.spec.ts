@@ -533,11 +533,34 @@ describe("repasser une session d'inter à intra", () => {
     expect(await traces(s)).toEqual([]);
   });
 
-  it("session sans client : refus, même sans inscription", async () => {
+  // Avant le 27/12/2026, une session sans client était refusée même vide : une case cochée par
+  // erreur ne se décochait plus. Seule une place COMPTÉE justifie le refus.
+  it("session sans client et vide : permis (case cochée par erreur)", async () => {
     const s = await session({ inter: true, clientId: null });
+    expect(await basculer(s, false)).toEqual({ data: { sessionId: s } });
+    expect(await estInter(s)).toBe(false);
+  });
+
+  it.each([
+    ["avec employeur", () => ids.a],
+    ["sans employeur", () => null],
+  ])("session sans client, une place %s : refus", async (_n, qui) => {
+    const s = await session({ inter: true, clientId: null });
+    await inscription(s, qui());
     expect(await basculer(s, false)).toEqual({
       error: expect.stringMatching(/entreprise cliente/),
     });
+    expect(await estInter(s)).toBe(true);
+  });
+
+  it("session sans client, un abandon : permis sans pièce, refus avec", async () => {
+    const nue = await session({ inter: true, clientId: null });
+    await inscription(nue, ids.a, "abandon");
+    expect(await basculer(nue, false)).toHaveProperty("data");
+
+    const avecPiece = await session({ inter: true, clientId: null });
+    await piece(await inscription(avecPiece, ids.a, "abandon"), "attestation");
+    expect(await basculer(avecPiece, false)).toHaveProperty("error");
   });
 
   it.each(["abandon", "exclu"] as const)(

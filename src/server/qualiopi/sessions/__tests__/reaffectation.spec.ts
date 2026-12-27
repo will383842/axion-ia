@@ -129,8 +129,12 @@ describe("refusRetourIntra", () => {
     facturesFormation: Array.from({ length: factures }, () => ({ id: "f" })),
   });
 
-  it("sans client de session : refus", async () => {
-    expect(await refusRetourIntra(fausseTx({}).tx, "s", null)).toMatch(/pas d'entreprise cliente/);
+  it("sans client de session : refus dès qu'une place compte, permis sinon", async () => {
+    const pour = (p: Parameters<typeof fausseTx>[0]) => refusRetourIntra(fausseTx(p).tx, "s", null);
+    expect(await pour({ places: [place("planifiee")] })).toMatch(/pas d'entreprise cliente/);
+    expect(await pour({ places: [place("abandon", 1)] })).toMatch(/pas d'entreprise cliente/);
+    expect(await pour({ places: [place("abandon")] })).toBeNull();
+    expect(await pour({})).toBeNull();
   });
 
   it("compte les places à corriger, au singulier et au pluriel", async () => {
