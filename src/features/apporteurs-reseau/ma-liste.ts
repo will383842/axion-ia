@@ -8,7 +8,7 @@
  * Ne déclare rien, ne réserve rien, n'alimente aucun compteur, seuil ni challenge. Aucune suppression :
  * « Retirer » date la ligne et vide la note. La note est chiffrée.
  *
- * Carnet (lot 10-D2, pas encore écrit) : `interlocuteur_id` devra être obligatoire sur chaque transmission
+ * Carnet (personnes notées : `./carnet/service`). Transmissions (pas encore écrites) : `interlocuteur_id` devra être obligatoire sur chaque transmission
  * écrite, sinon l'effacement d'une personne ne la retrouve pas ; les empreintes de téléphone se calculent
  * par `empreinteTelephone` et nulle part ailleurs.
  */
@@ -19,13 +19,9 @@ import { decryptPii, encryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
 import { secretEmpreinte } from "@/lib/security/empreinte-secret";
 
-/**
- * ABSENT = ÉTEINT : allumé SEULEMENT si `APPORTEUR_CARNET_ENABLED` vaut exactement "true". Lu à chaque
- * appel, côté serveur seulement.
- */
-export function carnetActif(): boolean {
-  return process.env.APPORTEUR_CARNET_ENABLED === "true";
-}
+import { carnetActif } from "./interrupteur-carnet";
+
+export { carnetActif };
 
 export const LONGUEUR_NOM = 200;
 export const LONGUEUR_VILLE = 100;
@@ -41,7 +37,7 @@ export interface LigneMaListe {
 const FORME_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** Texte saisi : espaces repliés, caractères de contrôle retirés, borné. Vide = `null`. */
-function propre(v: string, max: number): string | null {
+export function propre(v: string, max: number): string | null {
   const t = v
     .replace(/[\u0000-\u001f\u007f]+/g, " ")
     .replace(/\s+/g, " ")

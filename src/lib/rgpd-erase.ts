@@ -3858,9 +3858,17 @@ const CHARGE_EFFACEE = "[effacé]";
  * Les empreintes (e-mail, téléphone, copie transmise) sont vidées AUSSI : aucun contrôle d'opposition ne
  * s'appuie dessus, les garder ne servirait qu'à reconnaître la personne. La transmission passe à
  * « retiree » : plus aucun envoi ne la prendra. Table pas encore migrée (fenêtre app/worker) : rien.
+ *
+ * Trois cibles : la personne notée (`emailHash`), tout le carnet d'un apporteur, ou, à SA demande
+ * (`features/apporteurs-reseau/carnet/service`), une fiche (`id`) ou une entreprise (`listeId`).
+ * La liste elle-même n'est vidée que pour le carnet entier.
  */
-async function viderListeEtCarnet(
-  cible: { apporteurId: string } | { emailHash: string },
+export async function viderListeEtCarnet(
+  cible:
+    | { apporteurId: string }
+    | { apporteurId: string; id: string }
+    | { apporteurId: string; listeId: string }
+    | { emailHash: string },
 ): Promise<void> {
   const effaceLe = new Date();
   const tolerer = (err: unknown) => {
@@ -3877,10 +3885,15 @@ async function viderListeEtCarnet(
           })
         : null;
     if (fiches?.length === 0) return;
+    // Une transmission désigne sa fiche par `interlocuteurId`, et son entreprise par `listeId`.
+    const transmissions =
+      "emailHash" in cible
+        ? { interlocuteurId: { in: (fiches ?? []).map((f) => f.id) } }
+        : "id" in cible
+          ? { apporteurId: cible.apporteurId, interlocuteurId: cible.id }
+          : cible;
     await prisma.apporteurTransmission.updateMany({
-      where: fiches
-        ? { interlocuteurId: { in: fiches.map((f) => f.id) }, effaceLe: null }
-        : { apporteurId: (cible as { apporteurId: string }).apporteurId, effaceLe: null },
+      where: { ...transmissions, effaceLe: null },
       data: {
         chargeChiffree: CHARGE_EFFACEE,
         empreinte: "0".repeat(64),
@@ -3905,7 +3918,7 @@ async function viderListeEtCarnet(
   } catch (err) {
     tolerer(err);
   }
-  if (!("apporteurId" in cible)) return;
+  if (!("apporteurId" in cible) || "id" in cible || "listeId" in cible) return;
   try {
     // Lignes retirées comprises : elles portent encore le nom et la ville.
     await prisma.apporteurListe.updateMany({
