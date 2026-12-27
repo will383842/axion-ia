@@ -8,14 +8,14 @@
 // - `rating` coercé entier 1..5 (contrainte DB CHECK en défense supplémentaire).
 
 import { z } from "zod";
+import { REVIEW_COMMENT_MIN, REVIEW_COMMENT_MAX } from "@/lib/forms/review-submission-limites";
 import { isOffre } from "@/lib/reviews/offres";
 import { TAILLES_ENTREPRISE } from "@/lib/reviews/config";
 
+export { REVIEW_COMMENT_MIN, REVIEW_COMMENT_MAX } from "@/lib/forms/review-submission-limites";
+
 const optStr = (max: number) =>
   z.preprocess((v) => (v === "" || v == null ? undefined : v), z.string().max(max).optional());
-
-export const REVIEW_COMMENT_MIN = 60;
-export const REVIEW_COMMENT_MAX = 1500;
 
 /** Case à cocher HTML : absente = faux ; « on » / « true » = vrai. */
 const caseCochee = z.preprocess((v) => v === "on" || v === "true" || v === true, z.boolean());

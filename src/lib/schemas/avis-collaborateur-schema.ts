@@ -7,15 +7,21 @@
 // - Les noms de champs (`rating`, `comment`…) sont ceux du formulaire client : mêmes composants.
 
 import { z } from "zod";
+import {
+  AVIS_COLLABORATEUR_COMMENT_MIN,
+  AVIS_COLLABORATEUR_COMMENT_MAX,
+} from "@/lib/forms/avis-collaborateur-limites";
+
+export {
+  AVIS_COLLABORATEUR_COMMENT_MIN,
+  AVIS_COLLABORATEUR_COMMENT_MAX,
+} from "@/lib/forms/avis-collaborateur-limites";
 
 const optStr = (max: number) =>
   z.preprocess(
     (v) => (v === "" || v == null ? undefined : v),
     z.string().trim().max(max).optional(),
   );
-
-export const AVIS_COLLABORATEUR_COMMENT_MIN = 60;
-export const AVIS_COLLABORATEUR_COMMENT_MAX = 1500;
 
 export const avisCollaborateurSchema = z.object({
   firstName: optStr(80),

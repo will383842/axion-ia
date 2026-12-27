@@ -12,7 +12,7 @@ import { Check, Mic } from "lucide-react";
 import { submitPodcastRequestAction } from "@/features/podcast-request/actions";
 import { useTurnstileToken } from "@/components/forms/TurnstileWidget";
 import { HoneypotField } from "@/components/forms/HoneypotField";
-import { PODCAST_ACTIVITY_MAX } from "@/lib/schemas/podcast-request-schema";
+import { PODCAST_ACTIVITY_MAX } from "@/lib/forms/podcast-request-limites";
 
 // 16 px sous `sm` : en dessous, Safari iOS zoome sur le champ dès qu'on le
 // touche (garde : `formulaires-mobile-first.spec.ts`).
