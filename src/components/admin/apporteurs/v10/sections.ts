@@ -41,7 +41,7 @@ export interface Resolution {
 export function sectionsConsoleV10(o: {
   challengesActifs: boolean;
   annee: number;
-  /** Droit « facturer » : sans lui, la route du DAS2 répond 403, le lien n'est pas montré. */
+  /** Droit « facturer » : sans lui, ni le DAS2 ni les photos ne sont proposés (pages refusées). */
   peutFacturer: boolean;
   /** `false` : documents et modèles réservés aux administrateurs, liens non montrés. Absent = montrés. */
   peutContresigner?: boolean;
@@ -141,6 +141,10 @@ export function sectionsConsoleV10(o: {
           chemin: "/apporteurs/interrupteurs",
           aussi: ["/apporteurs/reglages"],
         },
+        // Écrans réservés aux administrateurs : les mêmes rôles que « facturer » (test des photos).
+        ...(o.peutFacturer
+          ? [{ cle: "photos", libelle: "Photos", chemin: "/apporteurs/photos" }]
+          : []),
       ],
     },
     {

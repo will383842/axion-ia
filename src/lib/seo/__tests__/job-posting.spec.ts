@@ -90,6 +90,13 @@ describe("buildJobPostingJsonLd", () => {
     expect(j!.directApply).toBe(true);
   });
 
+  it("datePosted = publishedAt, même quand updatedAt est plus récent", () => {
+    const j = buildJobPostingJsonLd(
+      makeOffer({ updatedAt: new Date("2026-11-15T08:30:00.000Z") }),
+    )!;
+    expect(j.datePosted).toBe("2026-06-01T00:00:00.000Z");
+  });
+
   it("émet validThrough UNIQUEMENT si fixé par l'admin (jamais de +1 an auto)", () => {
     expect(buildJobPostingJsonLd(makeOffer())!.validThrough).toBeUndefined();
     const avec = buildJobPostingJsonLd(

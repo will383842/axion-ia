@@ -95,7 +95,11 @@ export function CorpsCandidatureSpontanee2027({ children }: { children: ReactNod
           <>
             <p>{APPUI}</p>
             <p>
-              <Link href="/fr/carrieres" prefetch={false}>
+              <Link
+                href="/fr/carrieres"
+                prefetch={false}
+                className="inline-flex min-h-11 items-center"
+              >
                 Voir les offres ouvertes
               </Link>
             </p>
