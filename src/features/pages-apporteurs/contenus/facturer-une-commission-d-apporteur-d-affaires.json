@@ -56,7 +56,7 @@
           },
           {
             "titre": "Le virement part",
-            "texte": "Au plus tard {{echeance}} le paiement complet du client."
+            "texte": "Le client a tout payé : votre commission suit, dans le délai écrit dans votre contrat."
           }
         ]
       }

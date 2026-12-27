@@ -71,9 +71,10 @@ export const AVANTAGES: Readonly<Record<string, Avantage>> = {
     ),
   },
   paiement: {
-    titre: "Un paiement daté",
-    texte: (c) =>
-      `Commission payée au plus tard ${c.echeance} le paiement complet du client, si vos pièces sont à jour.`,
+    titre: "Un paiement prévu au contrat",
+    texte: fixe(
+      "Le client a tout payé : votre commission vous est virée, dans le délai écrit dans votre contrat, si vos pièces sont à jour.",
+    ),
   },
   "arret-libre": {
     titre: "Vous arrêtez quand vous voulez",

@@ -122,7 +122,7 @@
           },
           {
             "titre": "Le virement arrive",
-            "texte": "Il intervient au plus tard {{echeance}} l'encaissement de la totalité, si vos pièces sont à jour."
+            "texte": "Il suit l'encaissement de la totalité, dans le délai écrit dans votre contrat, si vos pièces sont à jour."
           }
         ]
       }

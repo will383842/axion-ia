@@ -85,7 +85,7 @@
           },
           {
             "titre": "La facture est soldée",
-            "texte": "Alors seulement la commission vous est due, et le paiement suit au plus tard {{echeance}} ce règlement."
+            "texte": "Alors seulement la commission vous est due, et le paiement suit, dans le délai écrit dans votre contrat."
           }
         ]
       }

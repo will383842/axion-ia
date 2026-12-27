@@ -6,8 +6,6 @@ import {
 } from "@/content/pricing";
 import { COMMISSIONS_PUBLIQUES_AFFICHEES } from "@/content/recrutement/commission-publique";
 
-import { contrat2_13Actif } from "@/features/apporteurs-reseau/interrupteur-contrat-2-13";
-
 import { MONTANTS_AFFICHES } from "./interrupteurs";
 
 /** Base de l'exemple écrit à l'annexe 1 (A1.5) du contrat ; le résultat est calculé avec le taux lu. */
@@ -31,21 +29,12 @@ export interface ChiffresPages {
   prix: string;
   exempleBase: string;
   exempleResultat: string;
-  /** Se place entre « au plus tard » et l'encaissement ; suit la version du contrat proposée aux nouveaux apporteurs. */
-  echeance: string;
   /** Faux : aucun montant, aucun tableau, aucun simulateur. */
   affiches: boolean;
 }
 
-/** Contrat 2.11, articles 4.2, 4.3 et 5.3 ; contrat 2.13, article 5.3 (un virement par mois). */
-export const ECHEANCES = {
-  trenteJours: "30 jours après",
-  mensuelle: "le 10 du mois qui suit",
-} as const;
-
 export function chiffresPages(
   affiches: boolean = COMMISSIONS_PUBLIQUES_AFFICHEES && MONTANTS_AFFICHES,
-  versementMensuel: boolean = contrat2_13Actif(),
 ): ChiffresPages {
   const commissionEur = COMMISSION_FORMATION_PAR_JOURNEE_EUR;
   const tauxPourcent = getCommissionById("com-integration").percent;
@@ -62,7 +51,6 @@ export function chiffresPages(
     prix: euros(prixEur),
     exempleBase: euros(EXEMPLE_CONTRAT_BASE_EUR),
     exempleResultat: euros((EXEMPLE_CONTRAT_BASE_EUR * tauxPourcent) / 100),
-    echeance: versementMensuel ? ECHEANCES.mensuelle : ECHEANCES.trenteJours,
     affiches,
   };
 }

@@ -151,7 +151,7 @@
             "points": [
               "La société établit le devis puis la facture.",
               "Le commercial suit sa commission dans son espace personnel.",
-              "Le virement part au plus tard {{echeance}} l'encaissement complet."
+              "Le virement part après l'encaissement complet, dans le délai écrit dans le contrat."
             ]
           },
           {
