@@ -1,0 +1,316 @@
+{
+  "slug": "coach-de-dirigeants-apporteur-d-affaires",
+  "misAJour": "2026-12-27",
+  "titre": "Coach de dirigeants : recommander La Journée IA ?",
+  "description": "Coach de dirigeants : recommander La Journée IA à la personne que vous accompagnez, en disant clairement que vous serez rémunéré.",
+  "h1": "Coach de dirigeants : recommander La Journée IA ?",
+  "h1Accent": "recommander",
+  "reponse": "Oui, à condition de le dire clairement à la personne accompagnée. Vous présentez, et la décision reste entièrement la sienne.",
+  "chapo": "Une recommandation payée ne se glisse pas dans une séance : elle se dit à voix haute.",
+  "fil": "Coach de dirigeants",
+  "illustration": {
+    "nom": "carnet",
+    "mots": ["En confiance", "Dit clairement", "Sa décision"],
+    "taille": "pme"
+  },
+  "sections": [
+    {
+      "id": "confiance",
+      "intertitre": "Une recommandation payée abîme-t-elle la confiance ?",
+      "accent": "confiance",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "coches",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "L'Apporteur ne perçoit de l'entreprise qu'il déclare aucune rémunération"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          }
+        ],
+        "points": [
+          "La confiance tient à la clarté : la personne sait que vous serez rémunéré avant d'entendre le nom.",
+          "Elle reste libre de refuser, et votre accompagnement ne dépend pas de sa réponse.",
+          "Vous parlez d'une journée que vous connaissez par ses pages publiques, sans ajouter d'éloge."
+        ]
+      }
+    },
+    {
+      "id": "dire",
+      "intertitre": "Comment le dire à la personne accompagnée ?",
+      "accent": "dire",
+      "fond": "peche",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "jamais comme salarié ou représentant de la Société"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "L'Apporteur ne perçoit de l'entreprise qu'il déclare aucune rémunération"
+          }
+        ],
+        "paragraphes": [
+          "Une formule simple suffit : si vous donnez suite et achetez, je touche une commission d'Axion-IA.com. Vous jugez ensuite en connaissance de cause.",
+          "Ne vous présentez pas comme membre de la société. Vous êtes apporteur d'affaires indépendant, et elle ne vous paie rien pour ce conseil."
+        ]
+      }
+    },
+    {
+      "id": "moment",
+      "intertitre": "À quel moment de l'accompagnement en parler ?",
+      "accent": "moment",
+      "fond": "sable",
+      "bloc": {
+        "type": "frise",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "La réservation naît de la **déclaration** de l'entreprise"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "L'Apporteur en informe la personne lorsqu'il recueille ses coordonnées"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**Aucun compte rendu d'activité ne lui est demandé**"
+          }
+        ],
+        "etapes": [
+          {
+            "titre": "Hors de la séance",
+            "texte": "Proposez-le à la fin, ou dans un échange séparé, pour ne pas mêler les deux sujets."
+          },
+          {
+            "titre": "Demander son accord",
+            "texte": "Elle dit si elle souhaite que ses coordonnées soient transmises ; informez-la de leur usage."
+          },
+          {
+            "titre": "Déclarer l'entreprise",
+            "texte": "Vous remplissez la fiche avec l'établissement et la date de votre échange."
+          },
+          {
+            "titre": "Revenir à son objectif",
+            "texte": "La séance suivante reprend votre travail commun, sans relance ni suivi."
+          }
+        ]
+      }
+    },
+    {
+      "id": "accompagnement",
+      "intertitre": "Que voyez-vous dans vos séances que les autres ignorent ?",
+      "accent": "ignorent",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "à l'exception des seules informations"
+          }
+        ],
+        "paragraphes": [
+          "Un dirigeant accompagné dit ce qu'il n'avoue pas en comité : des soirées passées à répondre, des décisions repoussées faute de chiffres. Vous entendez la charge avant l'organigramme.",
+          "Ces confidences restent entre vous. Rien de vos séances ne remonte à la société."
+        ]
+      }
+    },
+    {
+      "id": "offre",
+      "intertitre": "Que recommandez-vous exactement ?",
+      "accent": "recommandez",
+      "fond": "peche",
+      "bloc": {
+        "type": "offre",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.3"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "vendu à la séance ou à la journée, ne donne lieu à aucune commission"
+          }
+        ],
+        "paragraphes": [
+          "La Journée IA se déroule chez l'entreprise : audit le matin, formation des équipes l'après-midi.",
+          "Votre coaching n'est pas concerné : un accompagnement individuel n'ouvre aucune commission, et cette recommandation ne le transforme pas."
+        ]
+      }
+    },
+    {
+      "id": "refus",
+      "intertitre": "Que faire si elle refuse ?",
+      "accent": "refuse",
+      "fond": "sable",
+      "bloc": {
+        "type": "paragraphes",
+        "sources": [
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**Aucun objectif, aucun quota, aucun volume minimum ne lui est assigné.**"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**Aucun compte rendu d'activité ne lui est demandé**"
+          }
+        ],
+        "paragraphes": [
+          "Rien de plus. Aucun objectif ne vous lie, et vous n'avez personne à informer de ce refus. N'insistez pas : la relation que vous avez construite vaut davantage qu'une présentation."
+        ]
+      }
+    },
+    {
+      "id": "profils",
+      "intertitre": "Auprès de quelles directions la question vient-elle ?",
+      "accent": "question",
+      "fond": "ivoire",
+      "bloc": {
+        "type": "exemples",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.9"
+          },
+          {
+            "type": "plan12A",
+            "ref": "B.3"
+          }
+        ],
+        "exemples": [
+          {
+            "titre": "Un groupe de pharmacies",
+            "texte": "Vous accompagnez son dirigeant, qui passe ses dimanches sur les plannings des officines.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Une entreprise familiale de négoce de vin",
+            "texte": "Vous suivez la relève, qui veut écrire les méthodes avant de reprendre la main.",
+            "taille": "pme"
+          },
+          {
+            "titre": "Une fondation qui gère plusieurs établissements",
+            "texte": "Vous épaulez sa direction générale, prise entre les rapports et les conseils.",
+            "taille": "association-collectivite"
+          }
+        ]
+      }
+    },
+    {
+      "id": "argent",
+      "intertitre": "Qu'est-ce que le contrat vous paie ?",
+      "accent": "contrat",
+      "fond": "mocha",
+      "bloc": {
+        "type": "formule",
+        "sources": [
+          {
+            "type": "plan12A",
+            "ref": "A.2"
+          },
+          {
+            "type": "plan12A",
+            "ref": "A.3"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "Forfait de 500 € HT par Journée IA"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+            "citation": "**15 % du montant hors taxes facturé** : (a) des frais de mise en service"
+          }
+        ],
+        "forme": "courte"
+      }
+    }
+  ],
+  "questionsIntertitre": "Que se demande un coach avant de signer ?",
+  "questions": [
+    {
+      "question": "La société contactera-t-elle la personne que j'accompagne sans la prévenir ?",
+      "reponse": "Le premier message qu'elle reçoit cite vos prénom et nom comme source de ses coordonnées.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "ses prénom et nom sont communiqués à la personne qu'il déclare"
+        }
+      ]
+    },
+    {
+      "question": "Puis-je lui présenter les documents remis par la société ?",
+      "reponse": "Oui, tels qu'ils sont, sans les modifier.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**en l'état, sans aucune modification**"
+        }
+      ]
+    },
+    {
+      "question": "Puis-je en parler à plusieurs dirigeants que j'accompagne ?",
+      "reponse": "Oui, autant que vous le souhaitez, un échange à la fois. Les messages en masse non sollicités restent interdits.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "**Aucun objectif, aucun quota, aucun volume minimum ne lui est assigné.**"
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
+          "citation": "les envois de messages en masse ou automatisés non sollicités"
+        }
+      ]
+    }
+  ],
+  "liens": [
+    {
+      "type": "page",
+      "slug": "presenter-un-dirigeant-sans-rien-vendre"
+    },
+    {
+      "type": "page",
+      "slug": "recruteur-consultant-rh-apporteur-d-affaires"
+    },
+    {
+      "type": "site",
+      "href": "/fr/journee-ia",
+      "libelle": "La page de La Journée IA"
+    },
+    {
+      "type": "page",
+      "slug": "qui-peut-devenir-apporteur-d-affaires"
+    }
+  ],
+  "appel": {
+    "intertitre": "La manière de le dire vous retient ?",
+    "accent": "dire",
+    "texte": "Prenez rendez-vous pour relire ensemble votre façon de présenter la commission."
+  },
+  "avantages": []
+}
